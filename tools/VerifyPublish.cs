@@ -16,7 +16,9 @@ string[] required =
     "Jint.dll", "Acornima.dll", "MonoTorrent.dll", "MonoTorrent.Client.dll", "MonoTorrent.Dht.dll",
     "FlyleafLib.dll", "Flyleaf.FFmpeg.ABI.dll", "Vortice.Direct3D11.dll", "Vortice.DXGI.dll",
     "Vortice.MediaFoundation.dll", "Vortice.XAudio2.dll", "PresentationFramework.dll",
-    "FFmpeg/LICENSE.txt", "FFmpeg/SHA256SUMS", "audio_sync_NOTICE.md",
+    "FFmpeg/LICENSE.txt", "FFmpeg/SHA256SUMS", "FFmpeg/NOTICE.md", "FFmpeg/COPYING.GPLv3", "audio_sync_NOTICE.md",
+    "FFmpeg/Flyleaf.FFmpeg.ABI-LICENSE.txt", "FFmpeg/Vortice.Windows-LICENSE.txt",
+    "FFmpeg/Vortice.Mathematics-LICENSE.txt", "FFmpeg/SharpGenTools-LICENSE.txt",
     "Plugins/LibAss/FlyleafLib.Plugins.LibAss.dll", "Plugins/LibAss/native/win-x64/ass.dll",
     "Plugins/LibAss/native/win-x64/LICENSES/libass.txt"
 ];
