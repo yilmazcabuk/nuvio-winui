@@ -2,16 +2,19 @@ namespace Nuvio.Application.Accounts;
 
 public enum ProviderList { Addons, Plugins }
 
-/// <summary>Only an add-on can supply a manifest. Script repository addresses are discarded by the adapter.</summary>
+/// <summary>Keep profile configuration out of labels. Resolving a repository requires an explicit choice.</summary>
 public sealed record RemoteProvider
 {
     public string Origin { get; }
     internal string? AddonAddress { get; }
 
-    public RemoteProvider(string origin, string? addonAddress = null)
+    internal string? RepositoryAddress { get; }
+
+    public RemoteProvider(string origin, string? addonAddress = null, string? repositoryAddress = null)
     {
         Origin = origin;
         AddonAddress = addonAddress;
+        RepositoryAddress = repositoryAddress;
     }
 
     public override string ToString() => Origin;

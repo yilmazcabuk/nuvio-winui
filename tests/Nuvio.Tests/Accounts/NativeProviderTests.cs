@@ -48,6 +48,9 @@ public sealed partial class NativeAccountTests
         var plugin = Assert.Single(providers.Repositories);
         Assert.Equal("https://plugins.invalid", plugin.ToString());
         Assert.Throws<AccountException>(() => providers.ResolveAddon(plugin));
+        Assert.Contains("private", providers.ResolveRepository(plugin));
+        Assert.Throws<AccountException>(() => providers.ResolveRepository(new ProviderChoice(plugin.Label)));
+        Assert.Throws<AccountException>(() => providers.ResolveRepository(providers.Addons[0]));
         Assert.Throws<AccountException>(() => providers.ResolveAddon(new ProviderChoice(providers.Addons[0].Label)));
         Assert.Equal("http://127.0.0.1:8765/manifest.json", providers.ResolveAddon(providers.Addons[0]));
         Assert.Equal("https://addons.invalid/hidden/manifest.json", providers.ResolveAddon(providers.Addons[1]));

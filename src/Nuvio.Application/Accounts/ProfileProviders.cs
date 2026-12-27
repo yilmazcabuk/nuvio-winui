@@ -40,6 +40,16 @@ public sealed class ProfileProviders(UnlockedProfile profile)
         throw new AccountException("The selected add-on is unavailable. Sync the profile and select it again.");
     }
 
+    public string ResolveRepository(ProviderChoice choice)
+    {
+        var selected = plugins;
+        for (int i = 0; i < selected.Choices.Count; i++)
+            if (ReferenceEquals(selected.Choices[i], choice) && selected.Entries[i].RepositoryAddress is { } address &&
+                ReferenceEquals(selected, plugins) && profile.ProvidersAvailable)
+                return address;
+        throw new AccountException("The selected plugin repository is unavailable. Sync the profile and select it again.");
+    }
+
     public async Task<bool> SyncAsync(ProviderList list, CancellationToken ct = default)
     {
         await gate.WaitAsync(ct).ConfigureAwait(false);

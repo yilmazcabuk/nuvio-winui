@@ -47,7 +47,7 @@ public sealed partial class NativeAccountGateway
                     address += "/manifest.json";
                 if (address.Length > 8192) continue;
                 var item = new RemoteProvider(safe.GetLeftPart(UriPartial.Authority),
-                    list == ProviderList.Addons ? address : null);
+                    list == ProviderList.Addons ? address : null, list == ProviderList.Plugins ? address : null);
                 options.Add((order, address, item));
             }
             return options.OrderBy(option => option.Order)
