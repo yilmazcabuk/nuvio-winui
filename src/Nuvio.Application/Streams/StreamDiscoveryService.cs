@@ -1,3 +1,4 @@
+using Nuvio.Application.Catalog;
 using Nuvio.Domain.Accounts;
 using Nuvio.Domain.Streams;
 
@@ -5,10 +6,15 @@ namespace Nuvio.Application.Streams;
 
 public sealed class StreamDiscoveryService(IStreamProvider provider)
 {
+    public CatalogPages? Pages { get; } = provider is ICatalogPages source ? new CatalogPages(source) : null;
     public string ValidateProvider(string url) => provider.ValidateProvider(url);
 
     public async Task<IReadOnlyList<LibraryTitle>> CatalogAsync(
-        string addonUrl, CancellationToken ct = default, IReadOnlyList<LibraryTitle>? cached = null)
+        string addonUrl, CancellationToken ct = default, IReadOnlyList<LibraryTitle>? cached = null) =>
+        (await SnapshotAsync(addonUrl, ct, cached).ConfigureAwait(false)).Titles;
+
+    internal async Task<(IReadOnlyList<AddonCatalog> Catalogs, IReadOnlyList<LibraryTitle> Titles)> SnapshotAsync(
+        string addonUrl, CancellationToken ct, IReadOnlyList<LibraryTitle>? cached)
     {
         ct.ThrowIfCancellationRequested();
         var manifest = ValidateProvider(addonUrl);
@@ -25,13 +31,17 @@ public sealed class StreamDiscoveryService(IStreamProvider provider)
             throw new StreamDiscoveryException("The add-on could not load its catalogs.");
 
         // Keep manifest order. Only failed pages fall back to cache. An empty page replaces stale titles.
-        return pages.SelectMany(page => page.Titles ?? cached?.Where(item => item.CatalogType() == page.Type) ?? [])
+        return (catalogs, pages.SelectMany(page => page.Titles ?? cached?.Where(item => item.CatalogType() == page.Type) ?? [])
             .Where(item => item.CatalogType() != null)
-            .DistinctBy(item => item.CatalogKey()).ToArray();
+            .DistinctBy(item => item.CatalogKey()).ToArray());
 
         async Task<(string Type, IReadOnlyList<LibraryTitle>? Titles)> LoadAsync(AddonCatalog catalog)
         {
-            try { return (catalog.Type, await provider.ReadCatalogAsync(manifest, catalog, ct).ConfigureAwait(false)); }
+            try
+            {
+                var task = Pages?.LoadAsync(new(manifest, catalog), ct) ?? provider.ReadCatalogAsync(manifest, catalog, ct);
+                return (catalog.Type, await task.ConfigureAwait(false));
+            }
             catch (StreamDiscoveryException) { return (catalog.Type, null); }
         }
     }

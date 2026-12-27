@@ -139,6 +139,32 @@ public sealed class ProfileCatalogTests : IDisposable
         Assert.Equal(initial.Manifest, (await Store().ReadAsync(default))!.Manifest);
     }
 
+    [Fact]
+    public async Task InstalledOrderAndDisabledStateSurviveOfflinePerProfile()
+    {
+        var handler = new Responses();
+        using var provider = new AddonStreamProvider(handler);
+        var catalog = new ProfileCatalog(new(provider), Store());
+        await catalog.InstallAsync("https://one.test");
+        await catalog.InstallAsync("https://two.test");
+        await catalog.InstallAsync("https://one.test/manifest.json");
+        Assert.Equal(2, catalog.Installed.Count);
+        await catalog.EditAsync(catalog.Installed[1], 0, false);
+        handler.Offline = true;
+        await Assert.ThrowsAsync<StreamDiscoveryException>(() => catalog.InstallAsync("https://two.test"));
+        var restored = new ProfileCatalog(new(provider), Store());
+        await restored.RestoreAsync();
+        Assert.False(restored.Installed[0].Enabled);
+        Assert.Equal("https://two.test/manifest.json", restored.Current!.Manifest);
+        Assert.Single(restored.Discover([]));
+        Assert.Null(await Store("two").ReadAsync(default));
+        await restored.EditAsync(restored.Current, -1, false);
+        Assert.Null(restored.Current);
+        Assert.Empty(restored.Discover([]));
+        await restored.EditAsync(restored.Installed[0], 0, true);
+        Assert.Equal("https://one.test/manifest.json", restored.Current!.Manifest);
+    }
+
     private sealed class Responses : HttpMessageHandler
     {
         public int Calls { get; private set; }

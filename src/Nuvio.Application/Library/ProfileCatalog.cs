@@ -1,5 +1,6 @@
 using Nuvio.Application.Streams;
 using Nuvio.Domain.Accounts;
+using Nuvio.Domain.Streams;
 
 namespace Nuvio.Application.Library;
 
@@ -7,6 +8,9 @@ public sealed class SavedCatalog(string manifest, IReadOnlyList<LibraryTitle> ti
 {
     public string Manifest { get; } = manifest;
     public IReadOnlyList<LibraryTitle> Titles { get; } = titles;
+    public IReadOnlyList<AddonCatalog> Catalogs { get; init; } = [];
+    public bool Enabled { get; init; } = true;
+    public IReadOnlyList<SavedCatalog> Others { get; init; } = [];
 
     // The native saved-library format omits original language. Look up a single title only
     // when opening a player, without replacing user metadata or copying the whole library.
@@ -23,18 +27,21 @@ public interface IProfileCatalogStore
     Task ReplaceAsync(SavedCatalog? catalog, CancellationToken ct);
 }
 
-/// <summary>One profile's explicit provider choice, including its last usable offline catalog.</summary>
-public sealed class ProfileCatalog(StreamDiscoveryService streams, IProfileCatalogStore store)
+/// <summary>Explicit provider choices, ordered within a profile. All changes commit in one protected file.</summary>
+public sealed partial class ProfileCatalog(StreamDiscoveryService streams, IProfileCatalogStore store)
 {
     public StreamDiscoveryService Streams => streams;
-    public SavedCatalog? Current { get; private set; }
+    public IReadOnlyList<SavedCatalog> Installed { get; private set; } = [];
+    public SavedCatalog? Current => Installed.FirstOrDefault(addon => addon.Enabled);
 
     public async Task RestoreAsync(CancellationToken ct = default)
     {
         var saved = await store.ReadAsync(ct).ConfigureAwait(false);
-        if (saved is not null) streams.ValidateProvider(saved.Manifest);
         ct.ThrowIfCancellationRequested();
-        Current = saved;
+        if (saved == null) { Installed = []; return; }
+        var list = saved.Others.Prepend(saved);
+        Installed = list.Select(item => Copy(item, streams.ValidateProvider(item.Manifest), item.Enabled))
+            .DistinctBy(item => item.Manifest, StringComparer.Ordinal).ToArray();
     }
 
     public async Task ConnectAsync(string address, CancellationToken ct = default)
@@ -42,27 +49,25 @@ public sealed class ProfileCatalog(StreamDiscoveryService streams, IProfileCatal
         var manifest = streams.ValidateProvider(address);
         // A new configuration, even on the same host, must never inherit the previous provider's results.
         var cached = Current is { } saved && saved.Manifest == manifest ? saved.Titles : null;
-        var titles = await streams.CatalogAsync(manifest, ct, cached).ConfigureAwait(false);
+        var (catalogs, titles) = await streams.SnapshotAsync(manifest, ct, cached).ConfigureAwait(false);
         ct.ThrowIfCancellationRequested();
         // Stream-only add-ons legitimately have no catalogs. Retain the old provider until commit succeeds.
-        var updated = new SavedCatalog(manifest, titles);
-        await store.ReplaceAsync(updated, ct).ConfigureAwait(false);
-        Current = updated;
+        await SaveAsync([new(manifest, titles) { Catalogs = catalogs }], ct).ConfigureAwait(false);
     }
 
     public async Task DisconnectAsync(CancellationToken ct = default)
     {
-        await store.ReplaceAsync(null, ct).ConfigureAwait(false);
-        Current = null;
+        await SaveAsync([], ct).ConfigureAwait(false);
     }
 
     public IReadOnlyList<LibraryTitle> Discover(IReadOnlyList<LibraryTitle> library)
     {
-        if (Current is not { Titles.Count: > 0 } catalog) return [];
+        if (Current == null) return [];
         // Preserve the user's own metadata and ordering for titles returned by both sources.
         var keys = new HashSet<(string Type, string Id)>();
         foreach (var item in library)
             if (item.CatalogKey() is { } key) keys.Add(key);
-        return catalog.Titles.Where(title => title.CatalogKey() is { } key && keys.Add(key)).ToArray();
+        return Installed.Where(addon => addon.Enabled).SelectMany(addon => addon.Titles)
+            .Where(title => title.CatalogKey() is { } key && keys.Add(key)).ToArray();
     }
 }

@@ -30,7 +30,10 @@ public sealed class ProtectedCatalogStore(
             try
             {
                 var saved = JsonSerializer.Deserialize<SavedCatalog>(plain, Json);
-                if (saved == null || saved.Titles.Any(item => item == null)) throw InvalidCache();
+                if (saved == null || saved.Others.Count >= 32 ||
+                    saved.Others.Prepend(saved).Any(entry => entry == null ||
+                        entry.Titles.Any(item => item == null) || entry.Catalogs.Any(row => row == null) ||
+                        entry != saved && entry.Others.Count > 0)) throw InvalidCache();
                 return saved;
             }
             finally { CryptographicOperations.ZeroMemory(plain); }
