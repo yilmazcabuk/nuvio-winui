@@ -50,9 +50,11 @@ The tool selects one slot from 1 through 6. Missing stores are allowed when at l
 | `nuvio_continue_watching_preferences.properties` | `continue_watching_preferences_N` | [Continue Watching][watching] visibility, Card/Wide/Poster style, ordering, click action, furthest episode preference, unaired episodes, episode thumbnails, Next Up blur, premieres and the resume prompt at launch. |
 | `nuvio_theme_settings.properties` | `selected_theme_N`, `amoled_enabled_N` | [Named theme and pure black background][theme]. Custom color data stays in the Kotlin copy. |
 | `nuvio_search_history.properties` | `recent_searches_enabled_N` | [Remember recent searches][search] toggle only. Neither client receives the other client's query text. |
-| `nuvio_player_settings.properties` | `preferred_audio_language_N`, `preferred_subtitle_language_N` | [Primary language choices][player]. Regional codes such as `pt-br` become `pt-BR` in WinUI. Secondary languages and API keys stay in the Kotlin copy. |
+| `nuvio_player_settings.properties` | `preferred_audio_language_N`, `preferred_subtitle_language_N`, `secondary_preferred_audio_language_N`, `secondary_preferred_subtitle_language_N` | [Preferred and secondary languages][player]. Regional codes such as `pt-br` become `pt-BR` in WinUI. The fixture uses Turkish as its secondary audio language. API keys stay in the Kotlin copy. |
 
 Missing preferences use WinUI defaults. Unsupported choices such as custom colors, original-language audio or forced subtitles retain their source values unless you change that specific field. The original [Next Up dismissal set][dismissals] identifies entire series. WinUI tracks individual episodes. Each client keeps its own dismissals.
+
+An absent secondary language means **None**. Clearing a fallback removes all definitions of that slot's key, including escaped duplicates, so an older value cannot reappear. If the last supported key in a minimal copy was a fallback, export records the device audio default to keep the slot readable. [Preference tests](../tests/Nuvio.Tests/Migration/PreferenceMigrationTests.cs) check these cases.
 
 The three optional flags follow the Kotlin defaults. `blur_continue_watching_next_up` defaults to false. Both `show_premieres_in_cw` and `showResumePromptOnLaunch` default to true. The personalization fixture reverses all three so you can verify that explicit choices survive a round trip.
 
@@ -119,6 +121,10 @@ A Debug CLI rehearsal used all eight synthetic stores. After changing the guest 
 The published x64 client at `f518eb7` opened all eight synthetic stores for slot 2, displayed **Resume S3 E4 at 00:35** and selected **Wide**. All three Continue Watching switches matched the fixture. Changing the guest layout to **Poster** and sort order to **Oldest added** returned both edits in the export. SHA-256 checks confirmed that rollback restored all eight original files.
 
 An offline harness loaded the packaged Kotlin desktop storage classes and serializers against that export in a separate AppData folder. It checked the two titles, watched marks, exact progress key including spaces, pending sets, cursors, layout, sort order, language, search and theme values. Kotlin wrote a 55-second checkpoint, Wide layout, descending title order and reversed the three switches. A fresh import displayed **Resume S3 E4 at 00:55** in WinUI with the updated preferences. An unchanged export then matched all eight files written by Kotlin byte for byte.
+
+At `908a458`, WinUI transferred 22 preferences. Packaged Kotlin storage read all 18 mapped choices. Featured rotation, its interval, fullscreen startup and the watched filter remain WinUI-specific. Both selectors agreed on the 78 concrete language codes in order and on secondary-only targets. Clearing a fallback in WinUI returned a missing Kotlin key. Clearing it in Kotlin reimported as **None**. All 12 values in a separate slot survived the five test stages. Two unchanged exports and rollback matched the eight original hashes.
+
+In a separate guest trial, the WinUI Details screen marked a movie watched. Kotlin read one entry after export. WinUI reimported the result and marked it unwatched. Kotlin then read zero entries. Both exports kept the unrelated pending key and cursor 507. Both rollbacks matched their inputs by hash.
 
 This covers the packaged storage code and the WinUI guest interface. A signed-in round trip through both running applications with independent credentials, additional profile stores and live pending changes remains open.
 
