@@ -6,6 +6,20 @@ public sealed record StreamOption(string Name, string Description, string Url)
     public override string ToString() => Name;
 }
 
-public sealed record Episode(string VideoId, int Season, int Number, string Title);
+public sealed record Episode(string VideoId, int Season, int Number, string Title)
+{
+    // Providers can reassign a video ID. Only resume an unambiguous episode of the same series.
+    public Episode? ResolveForResume(IEnumerable<Episode> current)
+    {
+        Episode? match = null;
+        foreach (var episode in current)
+        {
+            if (episode.Season != Season || episode.Number != Number) continue;
+            if (match != null) return null;
+            match = episode;
+        }
+        return match;
+    }
+}
 
 public sealed record AddonCatalog(string Type, string Id, bool RequiresExtras);

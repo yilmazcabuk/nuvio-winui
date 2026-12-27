@@ -77,16 +77,22 @@ public sealed partial class StreamsView : UserControl
         ShowStatus(ChoosingEpisode ? "Loading episodes…" : "Finding streams…", loading: true);
         try
         {
+            if (_labels.IsSeries && _episodes == null)
+            {
+                var episodes = await _service.EpisodesAsync(_addonUrl, _title.ContentId, request.Token);
+                if (request.IsCancellationRequested) return;
+                _episodes = episodes;
+                if (_episode != null)
+                {
+                    _previousEpisode = _episode;
+                    _episode = _episode.ResolveForResume(episodes);
+                    UpdateHeading();
+                }
+            }
             if (ChoosingEpisode)
             {
-                var episodes = _episodes ?? await _service.EpisodesAsync(_addonUrl, _title.ContentId, request.Token);
-                if (request.IsCancellationRequested) return;
-                if (episodes.Count == 0) ShowStatus("This provider has no episodes for this series.");
-                else
-                {
-                    _episodes = episodes;
-                    ShowSeasons(episodes);
-                }
+                if (_episodes is { Count: > 0 }) ShowSeasons(_episodes);
+                else ShowStatus("This provider has no episodes for this series.");
             }
             else
             {
