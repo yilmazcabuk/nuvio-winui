@@ -12,9 +12,72 @@ public sealed partial class AccountService(IAccountGateway gateway)
         public bool IsRemembered => connection.IsRemembered;
         public bool IsLegacy => connection is ILegacyAccountConnection;
         public IAccountConnection Connection => connection;
-        public IReadOnlyList<AccountProfile> Profiles { get; set; } = [];
-        public bool Closed { get; set; }
-        public long Selection;
+        private readonly Lock gate = new();
+        private long directoryVersion;
+        private long selection;
+        private volatile bool closed;
+        private IReadOnlyList<AccountProfile> profiles = [];
+        public bool Closed => closed;
+        public IReadOnlyList<AccountProfile> Profiles { get { lock (gate) return profiles; } }
+
+        public long BeginDirectoryRead()
+        {
+            lock (gate)
+            {
+                if (closed) throw StaleDirectory();
+                return ++directoryVersion;
+            }
+        }
+
+        public IReadOnlyList<AccountProfile> PublishDirectory(long version, IReadOnlyList<AccountProfile> updated)
+        {
+            lock (gate)
+            {
+                if (closed || version != directoryVersion) throw StaleDirectory();
+                selection++;
+                return profiles = updated;
+            }
+        }
+
+        public void InvalidateDirectory(IReadOnlyList<AccountProfile> expected)
+        {
+            lock (gate)
+            {
+                if (closed || !ReferenceEquals(expected, profiles)) throw StaleDirectory();
+                ClearDirectory();
+            }
+        }
+
+        public void Close()
+        {
+            lock (gate)
+            {
+                if (closed) throw new AccountException("Sign in again.");
+                closed = true;
+                ClearDirectory();
+            }
+        }
+
+        private void ClearDirectory()
+        {
+            directoryVersion++;
+            selection++;
+            profiles = [];
+        }
+
+        public Func<bool> BeginSelection(AccountProfile profile)
+        {
+            long attempt;
+            lock (gate)
+            {
+                if (closed || !profiles.Any(p => ReferenceEquals(p, profile)))
+                    throw new AccountException("Select a profile from this account.");
+                attempt = ++selection;
+            }
+            return () => { lock (gate) return !closed && attempt == selection; };
+        }
+
+        private static AccountException StaleDirectory() => new("Profiles changed. Refresh the list and try again.");
     }
 
     public async Task<IAccountSession> LoginAsync(
@@ -50,16 +113,24 @@ public sealed partial class AccountService(IAccountGateway gateway)
     private static Session Active(IAccountSession account) =>
         account is Session { Closed: false } session ? session : throw new AccountException("Sign in again.");
 
+    internal static void ValidateDirectory(IReadOnlyList<AccountProfile> profiles)
+    {
+        if (profiles.Any(p => p is null || !p.HasValidSlot || string.IsNullOrWhiteSpace(p.Id)) ||
+            profiles.DistinctBy(p => p.Id).Count() != profiles.Count ||
+            profiles.DistinctBy(p => p.ProfileIndex).Count() != profiles.Count)
+            throw new AccountException("The server returned invalid profiles.");
+    }
+
     public async Task<IReadOnlyList<AccountProfile>> ProfilesAsync(
         IAccountSession session, CancellationToken ct = default)
     {
         var active = Active(session);
-        var profiles = await active.Connection.ProfilesAsync(ct).ConfigureAwait(false);
-        if (profiles.Any(p => p is null || !p.HasValidSlot || string.IsNullOrWhiteSpace(p.Id)) ||
-            profiles.DistinctBy(p => p.ProfileIndex).Count() != profiles.Count)
-            throw new AccountException("The server returned invalid profiles.");
         ct.ThrowIfCancellationRequested();
-        return Active(session).Profiles = Array.AsReadOnly(profiles.ToArray());
+        long version = active.BeginDirectoryRead();
+        var profiles = await active.Connection.ProfilesAsync(ct).ConfigureAwait(false);
+        ValidateDirectory(profiles);
+        ct.ThrowIfCancellationRequested();
+        return active.PublishDirectory(version, Array.AsReadOnly(profiles.ToArray()));
     }
 
     public async Task<IReadOnlyList<LibraryTitle>> LibraryAsync(
@@ -75,12 +146,8 @@ public sealed partial class AccountService(IAccountGateway gateway)
     {
         var active = Active(session);
         ct.ThrowIfCancellationRequested();
-        long selection = Interlocked.Increment(ref active.Selection);
-        bool Current() => selection == Volatile.Read(ref active.Selection) && !active.Closed &&
-            active.Profiles.Any(p => ReferenceEquals(p, profile));
         // A different account or an updated profile can reuse a slot with a different PIN policy.
-        if (!Current())
-            throw new AccountException("Select a profile from this account.");
+        var current = active.BeginSelection(profile);
         if (profile.PinEnabled)
         {
             if (!AccountProfile.IsPin(pin)) throw new AccountException("Enter the four-digit profile PIN.");
@@ -90,8 +157,8 @@ public sealed partial class AccountService(IAccountGateway gateway)
                     ? $"Try again in {result.RetryAfterSeconds} seconds." : "Incorrect profile PIN.");
         }
         ct.ThrowIfCancellationRequested();
-        if (!Current()) throw new AccountException("Select a profile again.");
-        var unlocked = new UnlockedProfile(profile, active.Connection, Current);
+        if (!current()) throw new AccountException("Select a profile again.");
+        var unlocked = new UnlockedProfile(profile, active.Connection, current);
         // The picker may have been open for a while. Check before showing even the local cache.
         await unlocked.VerifyOwnerAsync(profile.ProfileIndex, ct).ConfigureAwait(false);
         if (active.Connection is ILegacyAccountConnection legacy)
@@ -122,9 +189,7 @@ public sealed partial class AccountService(IAccountGateway gateway)
     private static Task DisconnectAsync(IAccountSession session, bool preserveRememberedSession, CancellationToken ct)
     {
         var active = Active(session);
-        active.Closed = true;
-        Interlocked.Increment(ref active.Selection);
-        active.Profiles = [];
+        active.Close();
         return active.Connection.DisconnectAsync(preserveRememberedSession, ct);
     }
 }

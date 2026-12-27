@@ -55,7 +55,7 @@ public sealed partial class AccountService
         var current = await active.Connection.ProfilesAsync(ct).ConfigureAwait(false);
         if (!snapshot.SequenceEqual(current))
         {
-            active.Profiles = [];
+            active.InvalidateDirectory(snapshot);
             throw new AccountException("Profiles changed on another device. Refresh the list and try again.");
         }
         if (profile is { PinEnabled: true })
@@ -66,10 +66,8 @@ public sealed partial class AccountService
                     ? $"Try again in {result.RetryAfterSeconds} seconds." : "Incorrect profile PIN.");
         }
         ct.ThrowIfCancellationRequested();
-        if (!ReferenceEquals(Active(session).Profiles, snapshot))
-            throw new AccountException("Profiles changed. Refresh the list and try again.");
         // A timeout may follow an accepted write. No previous profile can unlock a slot until reloaded.
-        active.Profiles = [];
+        active.InvalidateDirectory(snapshot);
         await change(Management(active)).ConfigureAwait(false);
     }
 }
