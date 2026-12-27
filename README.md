@@ -2,7 +2,7 @@
 
 This is the Windows client rewrite in C# and WinUI 3. The [solution](Nuvio.slnx) builds the core, platform adapters and desktop executable together. The existing Nuvio API remains a separately deployed service.
 
-**Development preview.** Watch a local file or direct stream, resume playback, manage profiles and save titles. Native accounts can sync their saved library. Playback history and preferences stay on this PC. See the [roadmap](docs/roadmap.md) and [34-area checklist](docs/rewrite-checklist.md) for the full migration.
+**Development preview.** Watch a local file or direct stream, resume playback, manage profiles and save titles. Native accounts sync saved titles, streaming progress, watched status and WinUI preferences. All 12 themes are available to everyone, including offline guests. See the [roadmap](docs/roadmap.md) and [34-area checklist](docs/rewrite-checklist.md) for the full migration.
 
 ## Build on Windows x64
 
@@ -23,18 +23,21 @@ Keep the publish folder together. It contains the Windows App SDK runtime, .NET,
 
 - Select **Continue Without Account** and **Open video**. In a populated profile, use **Library → Open video**. The app stores the path without copying the video. Removing the library entry leaves the file on disk.
 - The player supports Space to pause, Left and Right to seek, M to mute, F for fullscreen and Escape to return. The existing progress rules ignore known durations below 121 seconds and mark titles watched at 90%. For a repeatable resume check, use the bundled 150-second silent blue clip.
-- For a self-hosted account, open the upper-left menu to choose an HTTPS server or a local loopback server. The client requires native discovery v2 with API v1. Password, registration and device linking depend on server capabilities. A PIN-protected profile must be unlocked before its library loads.
+- For a self-hosted account, open the upper-left menu to choose an HTTPS server or a local loopback server. Native servers use discovery v2 with API v1. Password, registration and device linking depend on server capabilities. A PIN-protected profile must be unlocked before its library loads.
+- Legacy discovery v1 supports temporary email sign-in to a same-origin Supabase service. Leave **Stay signed in on this PC** unchecked. The client can read profiles and saved titles. Changes to playback and preferences stay on this PC.
 - To restore an account on startup, select **Stay signed in on this PC** in **Server connection** before signing in. The app still requires the profile PIN. Use **Sign Out** to remove the saved sign-in. If restoration or removal fails, **Server connection → Forget sign-in** lets you retry local removal without contacting the server.
 
 ### Profiles, saved titles and preferences
 
-**Use a disposable account for testing.** Profile changes, confirmed profile deletions and signed-in library edits affect the selected server. A test data folder isolates local files only.
+**Use a disposable account for testing.** Native profile edits, confirmed deletions, saved titles, streaming history and preferences reach the selected server. A test data folder isolates local files only.
 
 - Select **Manage Profiles** to create or edit a profile, choose public artwork or manage a PIN. Deleting a secondary profile requires confirmation. The primary profile cannot be deleted.
 - Open an add-on title and select **View Details → More actions → Add to library**. Removing a saved title leaves the provider catalog intact. Guest saves stay local. The offline fixture catalog has a fixed list of titles.
-- Signed-in edits are saved locally first. If a sync fails, reopen the profile to retry or select **Settings → Sync library** to reload the server snapshot and send pending edits. Sign-in and profile selection require a connection.
-- Use **More actions** to mark a movie watched or hide a resume point. Undo a manual mark or restore the title to recover its previous position. Use the episode chooser to update a single episode.
-- **Settings** controls featured rotation, its interval, Continue Watching visibility, library order, watched filtering and fullscreen playback. Choose **Done** to save. Scroll to **Profile preferences** to restore defaults or transfer these six preferences as JSON. Review imported values and choose **Apply import** to save. These files exclude credentials, providers and playback history.
+- Native library, playback and preference edits are saved locally first. Reopen the profile to retry pending changes or select **Settings → Sync now** to refresh from the server. Sign-in and profile selection require a connection.
+- Use **More actions** to mark a movie watched or hide a resume point. Use the episode chooser to update a single episode. Hiding a synced position removes it from the server. Restore it on a device that retained the checkpoint. Play counts stay local.
+- In **Settings**, choose a theme, pure black background, featured rotation, Continue Watching visibility, library order, watched filter, fullscreen playback and preferred track languages. Audio defaults to the device language and subtitles to **None**. Choose **Done** to save.
+- **Remember recent searches** stores up to ten successful searches per profile on this PC. Turning it off hides the list. Clear the list in Search to delete it. Only the on/off preference syncs.
+- Scroll to **Profile preferences** to restore defaults or transfer preferences as JSON. Review imported values and choose **Apply import** to save. Transfers exclude search terms, credentials, providers and playback history. Native sync uses the separate `settings/winui` document, leaving Kotlin's `settings/desktop` untouched.
 
 ### Try a streaming add-on
 
@@ -58,11 +61,13 @@ The first command opens an isolated offline catalog with ten synthetic titles. T
 
 The [domain](src/Nuvio.Domain/) owns identity and progress rules. The [application layer](src/Nuvio.Application/) coordinates profile and playback workflows through ports. [Infrastructure](src/Nuvio.Infrastructure/), [Windows](src/Nuvio.Windows/) and [Media](src/Nuvio.Media/) contain the external implementations. [DesktopServices](src/Nuvio.Desktop/DesktopServices.cs) wires them to the WinUI client. [Architecture tests](tests/Nuvio.Tests/Architecture/DependencyTests.cs) check references, core API use and direct adapter calls in UI code.
 
-Preview files live under `%LOCALAPPDATA%\Nuvio.WinUI\Preview`. Guest, offline catalog and server/account/profile data have separate directories. Local file paths, playback IDs, positions, watch counts and preferences are plain JSON. The progress store excludes stream URLs. Windows DPAPI protects the selected manifest, cached catalog, saved library, pending library edits and optional refresh credential for the current Windows user. The preview does not import existing Kotlin profiles or upload playback history.
+Preview files live under `%LOCALAPPDATA%\Nuvio.WinUI\Preview`. Guest, offline catalog and server/account/profile data have separate directories. Local file paths, playback IDs, positions, watch counts, pending history changes, preferences and optional search terms are plain JSON. Local video paths and playback stay on this PC. The history store excludes stream URLs. Windows DPAPI protects the selected manifest, cached catalog, saved library, pending library edits and optional refresh credential for the current Windows user.
+
+To rehearse an upgrade, use the [offline migration tool](docs/migration.md) on copies. Opening a staged workspace with `--profile-copy` uses a separate guest profile. It never signs in or uploads the imported rows.
 
 Sign-in is temporary by default. A remembered account needs a reachable server to refresh its session and open the library. Guest Home can reopen cached titles offline. Remote artwork and playback still need their respective services. For isolated test runs, set `$env:NUVIO_TEST_PROFILE = [Guid]::NewGuid().ToString('N')` before launching. Keep that value across restarts or remove it with `Remove-Item Env:NUVIO_TEST_PROFILE` to return to the regular preview.
 
-The renderer currently produces 1280 × 720 software-composited frames. Full sync, the rest of settings, advanced playback, hardware parity, profile migration and MSI upgrade testing remain open. Use the existing release for daily use.
+The renderer currently produces 1280 × 720 software-composited frames. [Stage 5](docs/roadmap.md#player-acceptance) will replace libmpv with Flyleaf. Additional sync resources, advanced playback, full profile migration and MSI upgrade testing remain open. Use the existing release for daily use.
 
 ## References
 
