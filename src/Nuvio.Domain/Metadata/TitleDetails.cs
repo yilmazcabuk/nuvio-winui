@@ -1,0 +1,69 @@
+using Nuvio.Domain.Accounts;
+using Nuvio.Domain.Streams;
+
+namespace Nuvio.Domain.Metadata;
+
+public sealed record EpisodeDetails(Episode Video, string? Overview = null, float? Rating = null)
+{
+    public bool Upcoming(DateTimeOffset now) => Video.Released > now;
+}
+
+public sealed record TitleDetails(LibraryTitle Title, EpisodeDetails[] Episodes)
+{
+    public string? ImdbId { get; init; }
+    public int? TmdbId { get; init; }
+    public bool Localized { get; init; }
+    public float? TmdbRating { get; init; }
+    public string? OriginalTitle { get; init; }
+    public string[] Cast { get; init; } = [];
+    public string[] Directors { get; init; } = [];
+    public string? Country { get; init; }
+    public string? Certification { get; init; }
+
+    // IDs on the originating catalog are authoritative for both playback and history.
+    // Enrichment is a display projection. Missing translations and artwork never clear good data.
+    public TitleDetails Overlay(TitleDetails other)
+    {
+        var display = other.Title;
+        return this with
+        {
+            Title = Title with
+            {
+                Name = string.IsNullOrWhiteSpace(display.Name) ? Title.Name : display.Name,
+                Poster = display.Poster ?? Title.Poster,
+                Background = display.Background ?? Title.Background,
+                ReleaseInfo = display.ReleaseInfo ?? Title.ReleaseInfo,
+                Description = display.Description ?? Title.Description,
+                Runtime = display.Runtime ?? Title.Runtime,
+                Genres = display.Genres.Length == 0 ? Title.Genres : display.Genres,
+                ImdbRating = display.ImdbRating ?? Title.ImdbRating,
+                OriginalLanguage = display.OriginalLanguage ?? Title.OriginalLanguage
+            },
+            Episodes = other.Episodes.Length == 0 ? Episodes : other.Episodes,
+            ImdbId = other.ImdbId ?? ImdbId, TmdbId = other.TmdbId ?? TmdbId,
+            Localized = Localized || other.Localized,
+            OriginalTitle = other.OriginalTitle ?? OriginalTitle, TmdbRating = other.TmdbRating ?? TmdbRating,
+            Cast = other.Cast.Length == 0 ? Cast : other.Cast,
+            Directors = other.Directors.Length == 0 ? Directors : other.Directors,
+            Country = other.Country ?? Country, Certification = other.Certification ?? Certification
+        };
+    }
+
+    public TitleDetails LocalizeEpisodes(IEnumerable<EpisodeDetails> translations)
+    {
+        var lookup = translations.DistinctBy(e => (e.Video.Season, e.Video.Number))
+            .ToDictionary(e => (e.Video.Season, e.Video.Number));
+        var episodes = Episodes.Select(row =>
+        {
+            var video = row.Video;
+            if (!lookup.TryGetValue((video.Season, video.Number), out var match)) return row;
+            return new EpisodeDetails(video with
+            {
+                Title = string.IsNullOrWhiteSpace(match.Video.Title) ? video.Title : match.Video.Title,
+                Thumbnail = match.Video.Thumbnail ?? video.Thumbnail,
+                Released = video.Released ?? match.Video.Released
+            }, match.Overview ?? row.Overview, match.Rating ?? row.Rating);
+        });
+        return this with { Episodes = episodes.ToArray() };
+    }
+}

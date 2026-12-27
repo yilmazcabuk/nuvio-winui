@@ -1,0 +1,113 @@
+using Nuvio.Application.Library;
+using Nuvio.Domain.Accounts;
+using Nuvio.Domain.Metadata;
+
+namespace Nuvio.Application.Details;
+
+public sealed record DetailResult(TitleDetails Data, DateTimeOffset? FetchedAt = null,
+    bool Offline = false, bool TranslationFailed = false, bool SaveFailed = false);
+
+public sealed partial class DetailService(ProfileCatalog catalog, IMetadataProvider provider, IMetadataStore store, TimeProvider clock)
+{
+    public DateTimeOffset Now => clock.GetUtcNow();
+    public bool TranslationsEnabled => provider.Locale.Length > 0;
+
+    private MetadataKey Key(LibraryTitle title) => new(catalog.Installed.Where(item => item.Enabled)
+        .OrderByDescending(item => item.Titles.Any(t => t.CatalogKey() == title.CatalogKey()))
+        .Select(item => item.Manifest).ToArray(), title.CatalogType() ?? "", title.ContentId, provider.Locale);
+
+    private static bool Unavailable(Exception e) => e is IOException or InvalidDataException or UnauthorizedAccessException;
+
+    private async Task<T?> ReadAsync<T>(MetadataKey key, string section, CancellationToken ct) where T : class
+    {
+        try { return await store.ReadAsync<T>(key, section, ct).ConfigureAwait(false); }
+        catch (Exception e) when (Unavailable(e)) { return null; }
+    }
+
+    private async Task<bool> WriteAsync<T>(MetadataKey key, string section, T item, CancellationToken ct) where T : class
+    {
+        try
+        {
+            await store.WriteAsync(key, section, item, ct).ConfigureAwait(false);
+            return true;
+        }
+        catch (Exception e) when (Unavailable(e)) { return false; }
+    }
+
+    public Task<DetailResult> LoadAsync(LibraryTitle title, bool refresh = false, CancellationToken ct = default) =>
+        LoadAsync(title, Key(title), refresh, ct);
+
+    private async Task<DetailResult> LoadAsync(LibraryTitle title, MetadataKey key, bool refresh, CancellationToken ct)
+    {
+        var fallback = new TitleDetails(title, []);
+        if (key.Type == "") return new(fallback);
+        var installed = catalog.Installed;
+        var cached = await ReadAsync<DetailResult>(key, "title", ct).ConfigureAwait(false);
+        ct.ThrowIfCancellationRequested();
+        if (cached != null)
+        {
+            if (cached.Data.Title.CatalogKey() != title.CatalogKey() ||
+                cached.Data.Episodes.Any(row => row == null) || cached.FetchedAt > Now)
+                cached = null;
+            else
+            {
+                cached = cached with { Data = fallback.Overlay(cached.Data) };
+                if (!refresh && !cached.TranslationFailed && cached.FetchedAt > Now.AddHours(-6)) return cached;
+            }
+        }
+
+        TitleDetails? fetched = null;
+        foreach (var manifest in key.Manifests)
+        {
+            ct.ThrowIfCancellationRequested();
+            var next = await provider.FetchAsync(manifest, title, ct).ConfigureAwait(false);
+            if (next == null || next.Title.CatalogKey() != title.CatalogKey()) continue;
+            fetched = next;
+            if (key.Type == "movie" || next.Episodes.Length > 0) break;
+        }
+
+        var data = fetched == null ? fallback : fallback.Overlay(fetched);
+        var translationFailed = false;
+        if (TranslationsEnabled)
+        {
+            var translated = await provider.TranslateAsync(data, ct).ConfigureAwait(false);
+            if (translated != null) data = data.Overlay(translated);
+            else translationFailed = true;
+        }
+
+        ct.ThrowIfCancellationRequested();
+        if (!ReferenceEquals(installed, catalog.Installed)) return new(fallback, Offline: true);
+        // A transient missing/empty episode list must not evict a playable offline series.
+        if (fetched == null && !data.Localized || key.Type == "series" && data.Episodes.Length == 0)
+            return cached is not null ? cached with { Offline = true }
+                : new(data, Offline: key.Manifests.Length != 0, TranslationFailed: translationFailed);
+        if (translationFailed && cached is { Data.Localized: true })
+            return new(data, TranslationFailed: true);
+        var result = new DetailResult(data, Now, TranslationFailed: translationFailed);
+        var saved = await WriteAsync(key, "title", result, ct).ConfigureAwait(false);
+        return result with { SaveFailed = !saved };
+    }
+
+    public async Task<TitleDetails> SeasonAsync(TitleDetails details, int season, bool refresh, CancellationToken ct)
+    {
+        if (!TranslationsEnabled || !details.Localized || details.TmdbId is not { } id ||
+            !details.Episodes.Any(row => row.Video.Season == season)) return details;
+        var key = Key(details.Title);
+        string section = $"season-{id}-{season}";
+        var cached = await ReadAsync<SeasonTranslation>(key, section, ct).ConfigureAwait(false);
+        if (cached?.Rows.Any(row => row == null) == true) cached = null;
+        if (refresh || cached == null || cached.At <= Now.AddDays(-1))
+        {
+            var rows = await provider.TranslateSeasonAsync(id, season, ct).ConfigureAwait(false);
+            if (rows is { Length: > 0 })
+            {
+                cached = new(Now, rows);
+                await WriteAsync(key, section, cached, ct).ConfigureAwait(false);
+            }
+        }
+        ct.ThrowIfCancellationRequested();
+        return cached is null ? details : details.LocalizeEpisodes(cached.Rows);
+    }
+
+    private sealed record SeasonTranslation(DateTimeOffset At, EpisodeDetails[] Rows);
+}
