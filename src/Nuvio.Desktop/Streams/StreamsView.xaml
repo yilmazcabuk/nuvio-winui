@@ -7,6 +7,8 @@
     Loaded="ViewLoaded" Unloaded="ViewUnloaded" SizeChanged="Resize"
     PreviewKeyDown="NavigateBack" PointerPressed="HandleMouseButton">
     <UserControl.Resources>
+        <CornerRadius x:Key="ListViewItemCornerRadius">12</CornerRadius>
+        <SolidColorBrush x:Key="ListViewItemBackgroundPointerOver" Color="#0BFFFFFF"/>
         <Style x:Key="Pill" TargetType="Button" BasedOn="{StaticResource NuvioButton}">
             <Setter Property="Height" Value="38"/>
             <Setter Property="Padding" Value="16,0"/>
@@ -15,11 +17,9 @@
         </Style>
         <Style x:Key="Choice" TargetType="ListViewItem">
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-            <Setter Property="Background" Value="#0DFFFFFF"/>
-            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Margin" Value="0,0,0,8"/>
-            <Setter Property="Padding" Value="14"/>
-            <Setter Property="MinHeight" Value="68"/>
+            <Setter Property="Padding" Value="0"/>
         </Style>
     </UserControl.Resources>
     <Grid>
@@ -50,7 +50,10 @@
                            MaxLines="2" TextAlignment="Center" TextTrimming="CharacterEllipsis" Visibility="Collapsed"/>
             </StackPanel>
             <Grid x:Name="Panel" Grid.Row="1" Grid.Column="1" RowDefinitions="Auto,Auto,*" RowSpacing="10"
-                  Margin="0,0,12,12" Padding="16" Background="#D4101012" CornerRadius="24">
+                  Margin="0,0,12,12" Padding="16" CornerRadius="24">
+                <Grid.Background>
+                    <AcrylicBrush TintColor="Black" TintOpacity="0.36" FallbackColor="#E6101012"/>
+                </Grid.Background>
                 <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
                     <TextBlock x:Name="Heading" FontFamily="{StaticResource StrongFace}" FontWeight="SemiBold"
                                FontSize="20" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
@@ -83,9 +86,10 @@
                           ScrollViewer.HorizontalScrollMode="Disabled" AutomationProperties.AutomationId="StreamsChoices">
                     <ListView.ItemTemplate>
                         <DataTemplate>
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14" AutomationProperties.Name="{Binding Name}">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14" AutomationProperties.Name="{Binding Name}"
+                                  Padding="14" MinHeight="68" Background="#0DFFFFFF" CornerRadius="12">
                                 <StackPanel Spacing="2" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding Name}" FontFamily="{StaticResource StrongFace}" FontSize="16"
+                                    <TextBlock Text="{Binding Name}" FontFamily="{StaticResource StrongFace}" FontSize="15.12"
                                                TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
                                     <TextBlock Text="{Binding Description}" FontFamily="{StaticResource BodyFace}"
                                                Visibility="{Binding HasDescription}" FontSize="13" LineHeight="18"
