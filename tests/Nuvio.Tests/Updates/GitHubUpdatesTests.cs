@@ -280,6 +280,12 @@ public sealed class GitHubUpdatesTests : IDisposable
     {
         public string? Path { get; private set; }
 
+        public Task VerifyAsync(string path, CancellationToken ct)
+        {
+            Assert.Throws<IOException>(() => File.OpenWrite(path).Dispose());
+            return Task.CompletedTask;
+        }
+
         public Task StartAsync(string path, CancellationToken ct)
         {
             Path = path;

@@ -22,6 +22,8 @@ public interface IUpdatePackage : IDisposable
 
 public interface IUpdateInstaller
 {
+    // Validate platform trust while the caller still has a working profile.
+    Task VerifyAsync(string path, CancellationToken ct);
     // Return only after Windows has accepted the launch. Never report cancellation after a successful launch.
     Task StartAsync(string path, CancellationToken ct);
 }
@@ -77,6 +79,8 @@ public sealed class UpdateService(IUpdateFeed feed, string installedVersion)
                 ?? throw new UpdateException("This download has already been used or discarded.");
             try
             {
+                ct.ThrowIfCancellationRequested();
+                await installer.VerifyAsync(current.Path, ct);
                 ct.ThrowIfCancellationRequested();
                 await flush(ct).ConfigureAwait(false);
                 ct.ThrowIfCancellationRequested();

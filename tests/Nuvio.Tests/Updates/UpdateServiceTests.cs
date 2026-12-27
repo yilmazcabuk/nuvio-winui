@@ -99,12 +99,25 @@ public sealed class UpdateServiceTests
         Assert.Equal(["download", "launch", "discard"], feed.Events);
     }
 
+    [Fact]
+    public async Task RejectedPublisherLeavesProfileOpen()
+    {
+        using var verified = await Service.DownloadAsync(Offer);
+        feed.Untrusted = true;
+        await Assert.ThrowsAsync<UpdateException>(() =>
+            verified.InstallAsync(feed, _ => { feed.Events.Add("saving"); return Task.CompletedTask; }));
+        Assert.Equal(["download", "discard"], feed.Events);
+    }
+
     private sealed class Feed : IUpdateFeed, IUpdateInstaller, IUpdatePackage
     {
         public readonly List<string> Events = [];
         public IReadOnlyList<UpdateRelease> Releases = [Release("0.1.46")];
         public Action? OnDownload;
         public bool FailLaunch;
+        public bool Untrusted;
+        public Task VerifyAsync(string path, CancellationToken ct) =>
+            Untrusted ? throw new UpdateException("Wrong publisher.") : Task.CompletedTask;
         private bool retained;
 
         public string Path => "verified";

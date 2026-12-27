@@ -21,7 +21,7 @@ public sealed class WindowsInstallerTests
         {
             await File.WriteAllTextAsync(path, "bad");
             Assert.False(WindowsUpdateInstaller.MatchesPackage(path, update.ProductVersion));
-            await Assert.ThrowsAsync<UpdateException>(() => new WindowsUpdateInstaller(update).StartAsync(path, default));
+            await Assert.ThrowsAsync<UpdateException>(() => new WindowsUpdateInstaller(update).VerifyAsync(path, default));
         }
         finally
         {
@@ -34,7 +34,7 @@ public sealed class WindowsInstallerTests
     public async Task UnrelatedAssetIsRejectedBeforeOpeningThePath()
     {
         var setup = new WindowsUpdateInstaller(Candidate());
-        await Assert.ThrowsAsync<UpdateException>(() => setup.StartAsync("not-the-installer.msi", default));
+        await Assert.ThrowsAsync<UpdateException>(() => setup.VerifyAsync("not-the-installer.msi", default));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
             setup.StartAsync("do-not-start.msi", new CancellationToken(true)));
     }

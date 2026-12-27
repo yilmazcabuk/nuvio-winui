@@ -9,7 +9,9 @@ namespace Nuvio.Windows.Updates;
 /// <summary>The application retains its verified read lease through launch. Only Windows Installer handles elevation.</summary>
 public sealed class WindowsUpdateInstaller(DesktopUpdate release) : IUpdateInstaller
 {
-    public Task StartAsync(string path, CancellationToken ct) => Task.Run(() =>
+    private string? verifiedPath;
+
+    public Task VerifyAsync(string path, CancellationToken ct) => Task.Run(() =>
     {
         if (!Path.IsPathFullyQualified(path) || Path.GetFileName(path) != release.AssetName ||
             Environment.ProcessPath is not { } client || !SamePublisher(client, path))
@@ -17,6 +19,13 @@ public sealed class WindowsUpdateInstaller(DesktopUpdate release) : IUpdateInsta
         if (!MatchesPackage(path, release.ProductVersion))
             throw new UpdateException("The installer does not match this Nuvio release.");
 
+        Interlocked.Exchange(ref verifiedPath, path);
+    }, ct);
+
+    public Task StartAsync(string path, CancellationToken ct) => Task.Run(() =>
+    {
+        if (Interlocked.Exchange(ref verifiedPath, null) != path)
+            throw new UpdateException("Verify the installer before opening it.");
         var command = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "msiexec.exe"))
         {
             UseShellExecute = false,
