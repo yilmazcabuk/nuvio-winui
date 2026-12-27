@@ -66,7 +66,7 @@ internal sealed class IsolatedActivation
                 throw new Win32Exception(Marshal.GetLastWin32Error());
             using var thread = new SafeWaitHandle(child.Thread, true);
             using var process = new SafeProcessHandle(child.Process, true);
-            Require(WaitForSingleObject(process, 135_000) == 0, "Private desktop test timed out");
+            Require(WaitForSingleObject(process, 270_000) == 0, "Private desktop test timed out");
             var report = Path.Combine(scratch.FullName, "result.txt");
             if (File.Exists(report)) Console.Write(File.ReadAllText(report));
             Require(GetExitCodeProcess(process, out var exit) && exit == 0, "Private activation checks failed");
@@ -88,10 +88,15 @@ internal sealed class IsolatedActivation
             {
                 probe.AssertDesktop(GetCurrentThreadId());
                 Require(!Path.Exists(probe.root), "The new test sandbox already exists");
-                Activation.Verify(CheckImage(GetEnvironmentVariable(Image)!), probe);
-                File.Delete(Path.Combine(probe.root, "instance.lock"));
-                Directory.Delete(probe.root);
-                Console.WriteLine("Verified private shell classes removed. No URL sent to the system resolver.");
+                var image = CheckImage(GetEnvironmentVariable(Image)!);
+                if (GetEnvironmentVariable("NUVIO_PLAYBACK_ONLY") != "1")
+                {
+                    Activation.Verify(image, probe);
+                    File.Delete(Path.Combine(probe.root, "instance.lock"));
+                    Directory.Delete(probe.root);
+                    Console.WriteLine("Verified private shell classes removed. No URL sent to the system resolver.");
+                }
+                InstalledPlayback.Verify(image);
             }
             catch (Exception e) { error = e; }
         });
