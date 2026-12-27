@@ -4,13 +4,17 @@
 
 Open **Profile → Check for updates**. The installed version and release channel appear above the manual check. The initial channel is **All releases**. **Stable** excludes previews. **Beta** includes eligible stable builds. The channel and the optional launch check are device preferences.
 
-**Check when I open Nuvio** is off initially. With it enabled, the first open profile starts one check per process. An available release adds a small dot to the profile button and the new version to the menu. **Later** dismisses that tag. A manual check can bring it back. The preview does not schedule a background task, post a Windows toast or send profile data to the feed.
+**Check when I open Nuvio** is off initially. With it enabled, the first open profile starts one check per process. An available release shows a banner above Home, a dot on the profile button and the version in the menu. Choose **Update** to start the download or the information icon to read the notes. The close button and **Later** dismiss just that tag. A manual check can bring it back. The preview does not schedule a background task, post a Windows toast or send profile data to the feed.
 
 Choose **Download** to stage the matching x64 MSI. Choose **Install** separately to close Nuvio and open Windows Installer. Closing the dialog instead discards the download. Isolated test profiles cannot install updates. If a check fails, the current release remains usable.
 
 ## WinUI acceptance
 
-Run the [native test executable](player-controls.md#repeatable-checks) with `--check-updates` and `--check-updates-rtl`. Read `player-checks.txt` after each run. Both English and Arabic passed ten checks at `5a72c8f`. A [synthetic release](../tests/PlayerControls.Native/UpdatesDialog.Checks.cs) appeared in the real Home profile menu with a badge and an accessible version. Dismissal removed all three. Refusing a preferences write restored the previous channel. Switching to Stable excluded the beta. Closing the confirmation discarded the verified download. These UI Automation checks did not exercise speech output from Narrator.
+Run the [native test executable](player-controls.md#repeatable-checks) with `--check-updates` and `--check-updates-rtl`. Read `player-checks.txt` after each run. Both English and Arabic passed fifteen checks at `ad4b2ff`. A [synthetic release](../tests/PlayerControls.Native/UpdatesDialog.Checks.cs) appeared in the real Home profile menu with a badge and an accessible version. Dismissal removed all three. Refusing a preferences write restored the previous channel. Switching to Stable excluded the beta. Closing the confirmation discarded the verified download. These UI Automation checks did not exercise speech output from Narrator.
+
+The [original banner](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/commonMain/kotlin/com/nuvio/app/features/updater/AppUpdaterBanner.kt#L193-L299) sets a 68-unit minimum height, 16-unit side insets, a 24-unit cloud and 40-unit actions. [WinUI](../src/Nuvio.Desktop/Home/HomeView.xaml) uses those dimensions, the existing typefaces and the 180 ms fade when Windows allows motion. It reserves space above the feed. The size moves to the dialog when the label has less than 220 logical pixels. Progress and install confirmation use a native modal dialog. The full expansion and dismissal animation differs from Compose.
+
+The control host rendered the same synthetic release at 150% scaling in [English](reference/stage6/banner-en.png), [compact English](reference/stage6/narrow-en.png) and [compact Arabic](reference/stage6/narrow-rtl.png). The test window has system chrome. The release uses the app title bar. The check confirmed placement, size and action routing. A pixel comparison with a live Kotlin release notice is still outstanding.
 
 ## Deployment status
 
