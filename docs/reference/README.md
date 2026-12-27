@@ -2,6 +2,8 @@
 
 ## Comparison at 150% scale
 
+The [Stage 4 evidence](../stage4.md) pairs [original browsing controls](kotlin-stage4/) with [WinUI screenshots](stage4/) for catalogs, Details, providers, downloads and parties. See [comparison limits](../stage4.md#visual-checks-and-operating-limits) for the original guest-only views and WinUI dialog differences.
+
 [Packaged Kotlin components](kotlin-stage3.md) provide the reference for profiles, playback languages and Continue Watching. The [size checks](profile-sizes.md) cover 100%, 150% and 200% XAML scales. These compare individual controls and layouts. The complete window still differs in navigation, chrome and dialog presentation.
 
 | Screen | Kotlin | WinUI 3 |
