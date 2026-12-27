@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml.Media;
 using Nuvio.Application.Accounts;
 using Nuvio.Application.Library;
 using Nuvio.Desktop.Settings;
+using Nuvio.Domain.Settings;
 using Windows.System;
 
 namespace Nuvio.Desktop.Home;
@@ -65,9 +66,23 @@ public sealed partial class HomeView : UserControl
     {
         ApplyProfileAppearance();
         var current = model.Settings.Current;
+        ApplyCardStyle();
         RecentSection.Visibility = current.ShowContinueWatching ? model.HasRecent : Visibility.Collapsed;
         rotation.Interval = TimeSpan.FromSeconds(current.RotationSeconds);
         ScheduleRotation();
+    }
+
+    private void ApplyCardStyle()
+    {
+        var (key, height) = model.Settings.Current.WatchStyle switch
+        {
+            ContinueWatchingStyle.Wide => ("ContinueWide", model.Layout.Size.Height + 27),
+            ContinueWatchingStyle.Poster => ("ContinuePoster", 338d),
+            _ => ("ContinueCard", 222d)
+        };
+        var template = (DataTemplate)Resources[key];
+        RecentRow.Height = UpcomingRow.Height = height;
+        if (RecentRow.ItemTemplate != template) RecentRow.ItemTemplate = UpcomingRow.ItemTemplate = template;
     }
 
     internal void SetCovered(bool value)
@@ -96,6 +111,7 @@ public sealed partial class HomeView : UserControl
     private void Resize(object sender, SizeChangedEventArgs args)
     {
         var size = args.NewSize;
+        if (model.Layout.Resize(size.Width)) ApplyCardStyle();
         var scale = Math.Clamp(Math.Min(size.Width / 1280, size.Height / 820), 1, 1.18);
         var wide = Math.Clamp(size.Width / Math.Max(size.Height, 1) * 9 / 16 - 1, 0, 1);
         var baseline = Math.Clamp(size.Width * .56, 460, 640 * scale);

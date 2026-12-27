@@ -15,7 +15,7 @@ internal sealed partial class HomeViewModel
         resolving?.Cancel();
         suggestions.Clear();
         var preferences = Settings.Current;
-        Recent = preferences.ShowContinueWatching ? new(resumes.Select(entry => new TitleCard(entry))) : [];
+        Recent = preferences.ShowContinueWatching ? new(resumes.Select(entry => new ContinuationCard(entry, Layout))) : [];
         Upcoming = [];
         OnPropertyChanged(nameof(Recent));
         OnPropertyChanged(nameof(Upcoming));
@@ -42,7 +42,7 @@ internal sealed partial class HomeViewModel
                 }
                 var row = LibraryQuery.SeparateUpcoming(item, preferences.WatchOrder) ? Upcoming : Recent;
                 var index = LibraryQuery.NextUpPosition(row.Select(card => card.Entry), item, preferences.WatchOrder);
-                if (index >= 0) row.Insert(index, new(item, preferences.UseEpisodeThumbnails));
+                if (index >= 0) row.Insert(index, new(item, Layout, preferences.UseEpisodeThumbnails));
                 if (previous != HasRecent) OnPropertyChanged(nameof(HasRecent));
                 if (hadUpcoming != HasUpcoming) OnPropertyChanged(nameof(HasUpcoming));
                 ContinuationChanged?.Invoke(item.Title.ContentId);

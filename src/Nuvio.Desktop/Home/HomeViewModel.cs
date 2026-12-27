@@ -11,7 +11,7 @@ using Nuvio.Domain.Library;
 
 namespace Nuvio.Desktop.Home;
 
-internal sealed class TitleCard(LibraryEntry entry, bool useEpisodeThumbnails = true)
+internal class TitleCard(LibraryEntry entry)
 {
     public LibraryEntry Entry => entry;
     public string Name => entry.Title.Name;
@@ -39,10 +39,6 @@ internal sealed class TitleCard(LibraryEntry entry, bool useEpisodeThumbnails = 
     public string? VideoPath => entry.File?.Path;
     public string? Cover => entry.Title.Poster ?? entry.Title.Background;
     public string? Backdrop => entry.Title.Background ?? entry.Title.Poster;
-    private string? Thumbnail => useEpisodeThumbnails ? entry.NextEpisode?.Thumbnail : null;
-    public string? ContinuationImage => Thumbnail ?? Backdrop;
-    public string? WideImage => Thumbnail ?? Cover;
-    public string? PosterImage => Cover ?? Thumbnail;
     public string Description => entry.Title.Description ?? "";
     public string Rating => entry.Title.ImdbRating?.ToString("0.0", CultureInfo.InvariantCulture) ?? "";
     public Visibility HasRating => entry.Title.ImdbRating.HasValue ? Visibility.Visible : Visibility.Collapsed;
@@ -88,8 +84,9 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
     public IReadOnlyList<TitleCard> Saved { get; private set; } = [];
     public IReadOnlyList<TitleCard> Movies { get; private set; } = [];
     public IReadOnlyList<TitleCard> Series { get; private set; } = [];
-    public ObservableCollection<TitleCard> Recent { get; private set; } = [];
-    public ObservableCollection<TitleCard> Upcoming { get; private set; } = [];
+    public ContinuationLayout Layout { get; } = new();
+    public ObservableCollection<ContinuationCard> Recent { get; private set; } = [];
+    public ObservableCollection<ContinuationCard> Upcoming { get; private set; } = [];
     public IReadOnlyList<TitleCard> Results { get; private set; } = [];
     public Visibility Populated => entries.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     public Visibility Empty => entries.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
