@@ -1,0 +1,222 @@
+using System.Globalization;
+using System.Threading.Channels;
+using FlyleafLib;
+using FlyleafLib.MediaPlayer;
+using Nuvio.Application.Player;
+using Nuvio.Domain.Playback;
+using EnginePlayer = FlyleafLib.MediaPlayer.Player;
+
+namespace Nuvio.Media.Player;
+
+/// <summary>Serializes player mutations outside the UI thread. Flyleaf owns frame timing and presentation.</summary>
+public sealed partial class FlyleafPlayer : IVideoPlayer, IVideoSurface, IPlaybackControls
+{
+    private readonly Lock gate = new();
+    private readonly Channel<Action<EnginePlayer>> commands = Channel.CreateUnbounded<Action<EnginePlayer>>(
+        new UnboundedChannelOptions { SingleReader = true });
+    private readonly CancellationTokenSource lifetime = new();
+    private readonly Task worker;
+    private readonly string deviceLanguage = CultureInfo.CurrentUICulture.Name;
+    private EnginePlayer? engine;
+    private bool closing, ready, userSeek, paused;
+    private int? seeking;
+    private long? pendingSeek;
+    private double volume;
+    private string? error;
+    private readonly TimeSpan start;
+
+    public string Source { get; }
+    public int Width { get; }
+    public int Height { get; }
+
+    public FlyleafPlayer(string source, int width, int height, TimeSpan start = default, bool paused = false,
+        double volume = 100, TrackLanguages? languages = null)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(source);
+        if (source.Contains('\0')) throw new ArgumentException("Invalid media path.", nameof(source));
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
+        (Source, Width, Height) = (source, width, height);
+        this.start = start < TimeSpan.Zero ? TimeSpan.Zero : start;
+        this.paused = paused;
+        this.volume = ClampVolume(volume);
+        worker = Task.Run(() => RunAsync(languages));
+    }
+
+    public PlaybackSnapshot Snapshot
+    {
+        get
+        {
+            lock (gate)
+            {
+                if (engine is not { } p || !ready || closing)
+                    return new(start, default, false, paused, false, volume, error);
+                var ended = p.Status == Status.Ended;
+                var failure = error ?? (p.Status == Status.Failed || !string.IsNullOrEmpty(p.LastError)
+                    ? "Playback was interrupted. Try another source." : null);
+                return new(TimeSpan.FromTicks(Math.Max(0, p.CurTime)), TimeSpan.FromTicks(Math.Max(0, p.Duration)),
+                    true, ended || p.Status == Status.Paused, ended, volume, failure)
+                { AudioLanguage = audioLanguage, HasUserSeek = userSeek };
+            }
+        }
+    }
+
+    public void SetPaused(bool value)
+    {
+        lock (gate)
+        {
+            if (closing) return;
+            paused = value;
+            if (!ready) return;
+            Post(p =>
+            {
+                if (value) p.Pause();
+                else if (p.Status == Status.Ended) p.SeekAccurate(0);
+                else p.Play();
+            });
+        }
+    }
+
+    public void Seek(TimeSpan position)
+    {
+        lock (gate)
+        {
+            if (closing) return;
+            if (!pendingSeek.HasValue) Post(p =>
+            {
+                int ms;
+                lock (gate)
+                {
+                    ms = (int)Math.Clamp(pendingSeek.GetValueOrDefault(), 0, int.MaxValue);
+                    pendingSeek = null;
+                    seeking = ms;
+                }
+                p.SeekAccurate(ms);
+            });
+            pendingSeek = (long)position.TotalMilliseconds;
+        }
+    }
+
+    private void OnSeek(object? sender, FlyleafSeekResult result)
+    {
+        if (result.Cancelled) return;
+        lock (gate)
+        {
+            if (closing) return;
+            if (seeking == result.Milliseconds)
+            {
+                userSeek = true;
+                seeking = null;
+            }
+            ready = true;
+            if (!paused) Post(p => { if (p.Status == Status.Paused) p.Play(); });
+        }
+    }
+
+    public void SetVolume(double value)
+    {
+        lock (gate)
+        {
+            volume = ClampVolume(value);
+            Post(p => p.Audio.Volume = (int)Math.Round(volume));
+        }
+    }
+
+    private static double ClampVolume(double value) =>
+        double.IsFinite(value) ? Math.Clamp(value, 0, 150) : throw new ArgumentOutOfRangeException(nameof(value));
+
+    private void Post(Action<EnginePlayer> action) => commands.Writer.TryWrite(action);
+
+    private static unsafe bool CanSeek(EnginePlayer p)
+    {
+        var context = p.MainDemuxer.FormatContext;
+        return !p.IsLive && (context == null || context->pb == null || (int)context->pb->seekable != 0);
+    }
+
+    private async Task RunAsync(TrackLanguages? languages)
+    {
+        EnginePlayer? player = null;
+        var ct = lifetime.Token;
+        try
+        {
+            ct.ThrowIfCancellationRequested();
+            FlyleafRuntime.EnsureStarted();
+            ct.ThrowIfCancellationRequested();
+            var config = new Config();
+            config.Playback.AutoPlay = false;
+            config.Video.ClearScreen = false;
+            config.Video.DecoderThreads = Math.Min(8, Environment.ProcessorCount);
+            config.Subtitles.SearchLocal = false;
+            config.Subtitles.SearchOnline = false;
+            player = new EnginePlayer(config);
+            lock (gate)
+            {
+                engine = player;
+                player.Audio.Volume = (int)Math.Round(volume);
+            }
+            ct.ThrowIfCancellationRequested();
+            player.SeekResultCompleted += OnSeek;
+            SetupOutput(player);
+            var opened = player.Open(Source, defaultSubtitles: false);
+            ct.ThrowIfCancellationRequested();
+            if (!opened.Success || !player.CanPlay)
+                throw new InvalidOperationException("No playable media.");
+            PrepareTracks(player, languages);
+            ct.ThrowIfCancellationRequested();
+            var seekable = CanSeek(player);
+            bool beginPaused;
+            lock (gate)
+            {
+                beginPaused = paused;
+                if (!seekable || start == TimeSpan.Zero && !paused) ready = true;
+            }
+            if (seekable && (start != TimeSpan.Zero || beginPaused))
+                player.SeekAccurate((int)Math.Min(start.TotalMilliseconds, int.MaxValue));
+            else if (!beginPaused) player.Play();
+            else player.Seek(0);
+            await foreach (var command in commands.Reader.ReadAllAsync(ct).ConfigureAwait(false))
+            {
+                ct.ThrowIfCancellationRequested();
+                command(player);
+            }
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+        catch (Exception)
+        {
+            // Native errors can contain signed media URLs. Keep them out of user-visible state.
+            lock (gate)
+                if (!closing) error = "Could not play this source. Check the file or choose another stream.";
+        }
+        finally
+        {
+            commands.Writer.TryComplete();
+            await secondaryLoad.ConfigureAwait(false);
+            lock (gate)
+            {
+                ready = false;
+                engine = null;
+            }
+            if (player != null)
+            {
+                player.SeekResultCompleted -= OnSeek;
+                ReleaseOutput();
+                player.Dispose();
+            }
+        }
+    }
+
+    public void Dispose() => DisposeAsync().AsTask().GetAwaiter().GetResult();
+
+    public ValueTask DisposeAsync()
+    {
+        lock (gate)
+        {
+            if (closing) return new(worker);
+            closing = true;
+            lifetime.Cancel();
+            commands.Writer.TryComplete();
+            engine?.CancelCurrentOperation();
+        }
+        return new(worker);
+    }
+}

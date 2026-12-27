@@ -1,0 +1,208 @@
+using FlyleafLib;
+using FlyleafLib.MediaFramework.MediaPlaylist;
+using FlyleafLib.MediaFramework.MediaStream;
+using FlyleafLib.Plugins;
+using Nuvio.Application.Alignment;
+using Nuvio.Application.Player;
+using Nuvio.Domain.Alignment;
+using Nuvio.Domain.Playback;
+using Nuvio.Media.Alignment;
+using EnginePlayer = FlyleafLib.MediaPlayer.Player;
+
+namespace Nuvio.Media.Player;
+
+public sealed partial class FlyleafPlayer
+{
+    private readonly Dictionary<int, string> captions = [];
+    private readonly Dictionary<int, ExternalAudioStream> audioFiles = [];
+    private string? audioLanguage;
+    private int secondaryRevision;
+    private volatile TimedCue[] cues = [];
+    private Task secondaryLoad = Task.CompletedTask;
+
+    public IReadOnlyList<PlaybackTrack> AudioTracks { get; private set; } = [];
+    public IReadOnlyList<PlaybackTrack> SubtitleTracks { get; private set; } = [];
+    public int? AudioId { get; private set; }
+    public int? SubtitleId { get; private set; }
+    public int? SecondarySubtitleId { get; private set; }
+    public string? ExternalSubtitlePath { get; private set; }
+    public TimeSpan AudioDelay { get; private set; }
+    public TimeSpan SubtitleDelay { get; private set; }
+    public TimeSpan SecondarySubtitleDelay { get; private set; }
+    public double Rate { get; private set; } = 1;
+    public bool HardwareAvailable { get; private set; }
+    public bool HardwareEnabled { get; private set; }
+
+    public string SubtitleText
+    {
+        get
+        {
+            lock (gate)
+                return ready && engine?.Subtitles.SubsRenderer?.Mode == SubtitlesRenderMode.Text
+                    ? engine.Subtitles.SubsText ?? "" : "";
+        }
+    }
+
+    public string SecondarySubtitleText
+    {
+        get
+        {
+            var items = cues;
+            if (items.Length == 0) return "";
+            var ms = (long)(Snapshot.Position - SecondarySubtitleDelay).TotalMilliseconds;
+            int low = 0, high = items.Length;
+            while (low < high)
+            {
+                var mid = low + (high - low) / 2;
+                if (items[mid].StartMs <= ms) low = mid + 1;
+                else high = mid;
+            }
+            return low > 0 && items[low - 1].EndMs > ms ? items[low - 1].Text : "";
+        }
+    }
+
+    private static string? Tag(StreamBase stream) =>
+        stream.Metadata.GetValueOrDefault("language") ?? stream.Language?.Culture?.ThreeLetterISOLanguageName;
+
+    private static PlaybackTrack Describe(StreamBase stream) => new(stream.StreamIndex,
+        stream.Title ?? stream.Language?.TopEnglishName ?? $"Track {stream.StreamIndex + 1}", Tag(stream));
+
+    private static unsafe bool Forced(StreamBase stream) => ((int)stream.AVStream->disposition & 64) != 0;
+
+    private void PrepareTracks(EnginePlayer player, TrackLanguages? preferences)
+    {
+        HardwareAvailable = player.Video.HWAcceleration || player.Renderer.Device != null;
+        HardwareEnabled = player.Video.HWAcceleration;
+        AudioTracks = player.Audio.Streams.Select(Describe).ToArray();
+        SubtitleTracks = player.Subtitles.Streams.Select(Describe).ToArray();
+        FindSidecars();
+        if (preferences != null && AudioSelection.Choose(preferences, deviceLanguage,
+                AudioTracks.Select(t => (t.Id, t.Language)).ToArray()) is { } selected && selected != player.Audio.StreamIndex)
+            player.Open(player.Audio.Streams.First(t => t.StreamIndex == selected), resync: false);
+        AudioId = player.Audio.Stream?.StreamIndex;
+        audioLanguage = AudioTracks.FirstOrDefault(t => t.Id == AudioId)?.Language;
+        if (preferences == null) return;
+        var choices = SubtitleTracks.Select(t => new SubtitleTrack(t.Id, t.Language, t.Label,
+            !t.IsExternal && Forced(player.Subtitles.Streams.First(s => s.StreamIndex == t.Id)))).ToArray();
+        if (SubtitleSelection.Choose(preferences, deviceLanguage, audioLanguage, choices) is { } id)
+            OpenCaption(player, (int)id);
+    }
+
+    private void FindSidecars()
+    {
+        if (!Path.IsPathFullyQualified(Source) || Path.GetDirectoryName(Source) is not { } folder) return;
+        var prefix = Path.GetFileNameWithoutExtension(Source);
+        try
+        {
+            foreach (var path in Directory.EnumerateFiles(folder, prefix + ".*").Take(128))
+                if (Path.GetExtension(path).ToLowerInvariant() is ".srt" or ".ass" or ".ssa" or ".vtt")
+                    RegisterCaption(path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+    }
+
+    private int RegisterCaption(string path)
+    {
+        foreach (var item in captions)
+            if (string.Equals(path, item.Value, StringComparison.OrdinalIgnoreCase)) return item.Key;
+        int id = -1 - captions.Count;
+        var name = Path.GetFileNameWithoutExtension(path);
+        var tag = name.Split('.').Skip(1).Select(ContentLanguage.Normalize).FirstOrDefault(t => t != null);
+        captions[id] = path;
+        SubtitleTracks = [.. SubtitleTracks, new(id, name, tag, true)];
+        return id;
+    }
+
+    public void SelectAudio(int id) => Post(p =>
+    {
+        if (audioFiles.TryGetValue(id, out var file))
+        {
+            if (!p.Open(file).Success) return;
+        }
+        else if (p.Audio.Streams.FirstOrDefault(t => t.StreamIndex == id) is not { } track || !p.Open(track).Success) return;
+        AudioId = id;
+        audioLanguage = AudioTracks.FirstOrDefault(t => t.Id == id)?.Language;
+        p.Audio.Delay = AudioDelay.Ticks;
+    });
+
+    public void LoadAudio(string path) => Post(p =>
+    {
+        if (!File.Exists(path)) return;
+        var audio = new ExternalAudioStream { Url = path, Language = Language.Unknown };
+        PlaylistItem.AddExternalStream(audio, p.Playlist.Selected, "OpenDefault");
+        int id = -1 - audioFiles.Count;
+        audioFiles.Add(id, audio);
+        AudioTracks = [.. AudioTracks, new(id, Path.GetFileName(path), null, true)];
+        SelectAudio(id);
+    });
+
+    public void LoadSubtitle(string path, bool secondary = false) => Post(p =>
+    {
+        if (File.Exists(path)) OpenCaption(p, RegisterCaption(path), secondary);
+    });
+
+    public void SelectSubtitle(int? id, bool secondary = false) => Post(p => OpenCaption(p, id, secondary));
+
+    private void OpenCaption(EnginePlayer player, int? id, bool secondary = false)
+    {
+        if (secondary)
+        {
+            var revision = Interlocked.Increment(ref secondaryRevision);
+            cues = [];
+            SecondarySubtitleId = null;
+            if (id.HasValue)
+            {
+                var path = captions.GetValueOrDefault(id.Value);
+                secondaryLoad = LoadSecondaryAsync(path ?? Source, id.Value, path != null, revision, lifetime.Token);
+            }
+            return;
+        }
+
+        string? external = null;
+        if (id == null) player.Subtitles.Enabled = false;
+        else if (captions.TryGetValue(id.Value, out external))
+        {
+            if (!player.Open(external, forceSubtitles: true).Success) return;
+        }
+        else if (player.Subtitles.Streams.FirstOrDefault(t => t.StreamIndex == id) is not { } track ||
+            !player.Open(track).Success) return;
+        SubtitleId = id;
+        ExternalSubtitlePath = external;
+        if (id.HasValue) player.Subtitles.Delay = SubtitleDelay.Ticks;
+    }
+
+    private async Task LoadSecondaryAsync(string path, int id, bool external, int revision, CancellationToken ct)
+    {
+        try
+        {
+            var items = await AlignmentServices.ReadCuesAsync(path, external ? null : id, ct).ConfigureAwait(false);
+            if (revision == Volatile.Read(ref secondaryRevision) && !ct.IsCancellationRequested && items.Count > 0)
+            {
+                cues = items.OrderBy(t => t.StartMs).ToArray();
+                SecondarySubtitleId = id;
+            }
+        }
+        catch (Exception ex) when (ex is IOException or AlignmentException or UnauthorizedAccessException or OperationCanceledException) { }
+    }
+
+    public void SetAudioDelay(TimeSpan delay) => Post(p => p.Audio.Delay = (AudioDelay = delay).Ticks);
+
+    public void SetSubtitleDelay(TimeSpan delay, bool secondary = false) => Post(p =>
+    {
+        if (secondary) SecondarySubtitleDelay = delay;
+        else p.Subtitles.Delay = (SubtitleDelay = delay).Ticks;
+    });
+
+    public void SetRate(double rate)
+    {
+        if (double.IsFinite(rate)) Post(p => p.Speed = Rate = Math.Clamp(rate, 0.2, 4.2));
+    }
+
+    public void SetHardware(bool enabled) => Post(p =>
+    {
+        if (p.Video.Stream is not { } video || p.Video.HWAcceleration == enabled) return;
+        p.Config.Video.HWAcceleration = enabled;
+        p.Open(video);
+        HardwareEnabled = p.Video.HWAcceleration;
+    });
+}
