@@ -5,6 +5,11 @@ using Nuvio.Domain.Tracking;
 
 namespace Nuvio.Desktop.Tracking;
 
+internal static class TrackerLabels
+{
+    public static string DisplayName(this Tracker provider) => provider == Tracker.MdbList ? "MDBList" : provider.ToString();
+}
+
 public sealed partial class TrackingPanel : UserControl
 {
     private readonly TrackingService service;
@@ -16,7 +21,7 @@ public sealed partial class TrackingPanel : UserControl
     private TrackingList[] lists = [];
     private TrackingTitle? selected;
     private bool populating;
-    private string NameOfService => provider == Tracker.MdbList ? "MDBList" : provider.ToString();
+    private string NameOfService => provider.DisplayName();
     private TrackingConnection? Account => service.Connection(provider);
     private TrackingList? CurrentList => Lists.SelectedIndex >= 0 && Lists.SelectedIndex < lists.Length
         ? lists[Lists.SelectedIndex] : null;
@@ -50,9 +55,9 @@ public sealed partial class TrackingPanel : UserControl
 
     private void Render()
     {
-        foreach (var (key, button, name) in new[] { (Tracker.Trakt, Trakt, "Trakt"), (Tracker.Simkl, Simkl, "Simkl"),
-                     (Tracker.MdbList, MdbList, "MDBList") })
+        foreach (var (key, button) in new[] { (Tracker.Trakt, Trakt), (Tracker.Simkl, Simkl), (Tracker.MdbList, MdbList) })
         {
+            var name = key.DisplayName();
             bool expanded = key == provider && Editor.Visibility == Visibility.Visible;
             button.Content = expanded ? $"Close {name}" : service.Connection(key) == null ? $"Connect {name}" : $"Manage {name}";
         }

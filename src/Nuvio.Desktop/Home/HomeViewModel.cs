@@ -11,6 +11,7 @@ using Nuvio.Application.Streams;
 using Nuvio.Application.Tracking;
 using Nuvio.Domain.Accounts;
 using Nuvio.Domain.Library;
+using Nuvio.Desktop.Tracking;
 
 namespace Nuvio.Desktop.Home;
 
@@ -107,7 +108,7 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
     }
     public IReadOnlyList<TitleCard> Tracked { get; private set; } = [];
     public Visibility HasTracked => Tracked.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
-    public string TrackingName => tracking?.Source?.ToString() ?? "";
+    public string TrackingName => tracking?.Source?.DisplayName() ?? "";
 
     public async void UpdateTracking(bool refresh = false)
     {
