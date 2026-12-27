@@ -59,7 +59,7 @@
                                                             <TextBlock Text="{Binding Initial}" Foreground="{Binding Accent}" FontSize="41.04"
                                                                        FontFamily="{StaticResource DisplayFace}" FontWeight="Bold"
                                                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                            <art:CoverImage SourcePath="{Binding Image}" DecodeWidth="224"/>
+                                                            <art:CoverImage BuiltInServer="{Binding BuiltInServer}" SourcePath="{Binding Image}" DecodeWidth="224"/>
                                                         </Grid>
                                                     </Border>
                                                     <Border Width="30" Height="30" CornerRadius="15" Background="#F0F2F5"

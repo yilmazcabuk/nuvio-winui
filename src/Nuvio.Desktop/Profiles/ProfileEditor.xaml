@@ -19,7 +19,7 @@
                         <StackPanel Orientation="Horizontal" Spacing="12">
                             <Grid CornerRadius="16" Height="32" Width="32" Background="#2A2A30">
                                 <FontIcon Glyph="&#xE77B;" FontSize="16"/>
-                                <art:CoverImage SourcePath="{Binding Url}" DecodeWidth="80"/>
+                                <art:CoverImage BuiltInServer="{Binding BuiltInServer}" SourcePath="{Binding Url}" DecodeWidth="80"/>
                             </Grid>
                             <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
                         </StackPanel>
@@ -50,7 +50,7 @@
                                         <GradientStop Color="#0B0D11" Offset="1"/>
                                     </LinearGradientBrush>
                                 </Grid.Background>
-                                <art:CoverImage SourcePath="{Binding Url}" DecodeWidth="200"/>
+                                <art:CoverImage BuiltInServer="{Binding BuiltInServer}" SourcePath="{Binding Url}" DecodeWidth="200"/>
                             </Grid>
                             <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
                         </StackPanel>

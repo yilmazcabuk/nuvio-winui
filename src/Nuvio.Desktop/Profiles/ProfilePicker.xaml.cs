@@ -39,9 +39,17 @@ public sealed partial class ProfilePicker : UserControl
         model.Arrange(Math.Clamp((int)((width - 16) / 170), 1, compact ? 2 : 6));
     }
 
-    private void SetAccent(Color color, string? background = null)
+    private void ShowBackdrop(string? url, string? server)
     {
-        Backdrop.SourcePath = background;
+        if (Backdrop.SourcePath == url && Backdrop.BuiltInServer == server) return;
+        Backdrop.SourcePath = null;
+        Backdrop.BuiltInServer = server;
+        Backdrop.SourcePath = url;
+    }
+
+    private void SetAccent(Color color, AccountProfile? profile = null)
+    {
+        ShowBackdrop(model.BackgroundFor(profile), profile is { ProfileBackgroundUrl: null } ? model.Server : null);
         Accent.Color = Color.FromArgb(84, color.R, color.G, color.B);
         Highlight.Color = Color.FromArgb(42, color.R, color.G, color.B);
         AccentEdge.Color = HighlightEdge.Color = Color.FromArgb(0, color.R, color.G, color.B);
@@ -49,7 +57,7 @@ public sealed partial class ProfilePicker : UserControl
 
     private void Preview(object sender)
     {
-        if (sender is Button { DataContext: ProfileCard card }) SetAccent(card.Accent.Color, model.BackgroundFor(card.Profile));
+        if (sender is Button { DataContext: ProfileCard card }) SetAccent(card.Accent.Color, card.Profile);
     }
 
     private void Hover(object sender, PointerRoutedEventArgs args) => Preview(sender);
@@ -63,11 +71,11 @@ public sealed partial class ProfilePicker : UserControl
         if (model.Managing)
         {
             if (editor != null || !model.Available) return;
-            var dialog = editor = new ProfileEditor(card.Profile, model.Avatars) { XamlRoot = XamlRoot };
+            var dialog = editor = new ProfileEditor(card.Profile, model.Avatars, model.Server) { XamlRoot = XamlRoot };
             using var loading = new CancellationTokenSource();
             if (card.Profile != null)
             {
-                dialog.PreviewBackground += url => Backdrop.SourcePath = url;
+                dialog.PreviewBackground += ShowBackdrop;
                 dialog.Loaded += async (_, _) =>
                 {
                     var items = await model.LoadBackgroundsAsync(loading.Token);
@@ -91,7 +99,7 @@ public sealed partial class ProfilePicker : UserControl
         await model.SelectAsync(card);
         if (model.Locked != null)
         {
-            SetAccent(card.Accent.Color, model.BackgroundFor(card.Profile));
+            SetAccent(card.Accent.Color, card.Profile);
             Pin.Focus(FocusState.Programmatic);
         }
     }

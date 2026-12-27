@@ -12,7 +12,8 @@ public sealed partial class ProfileEditor : ContentDialog
     {
         public override string ToString() => Name;
     }
-    private sealed record Picture(string Name, string? Url, ProfileAvatar? Avatar = null, bool Initials = false)
+    private sealed record Picture(string Name, string? Url, ProfileAvatar? Avatar = null, bool Initials = false,
+        string? BuiltInServer = null)
     {
         public override string ToString() => Name;
     }
@@ -21,18 +22,21 @@ public sealed partial class ProfileEditor : ContentDialog
         public SolidColorBrush Brush { get; } = new(ProfileCard.Parse(Hex));
         public override string ToString() => Name;
     }
-    private sealed record BackdropChoice(string Name, string? Url, ProfileBackground? Image = null, bool Reset = false)
+    private sealed record BackdropChoice(string Name, string? Url, ProfileBackground? Image = null, bool Reset = false,
+        string? BuiltInServer = null)
     {
         public override string ToString() => Name;
     }
 
     private readonly AccountProfile? profile;
+    private readonly string server;
     private Operation Action => (ActionPicker.SelectedItem as Choice)?.Kind ?? Operation.Identity;
-    internal event Action<string?>? PreviewBackground;
+    internal event Action<string?, string?>? PreviewBackground;
 
-    internal ProfileEditor(AccountProfile? profile, IReadOnlyList<ProfileAvatar> avatars)
+    internal ProfileEditor(AccountProfile? profile, IReadOnlyList<ProfileAvatar> avatars, string server)
     {
         this.profile = profile;
+        this.server = server;
         InitializeComponent();
         Title = profile == null ? "Add Profile" : $"Manage {profile.Name}";
         PrimaryButtonText = profile == null ? "Create profile" : "Save changes";
@@ -52,9 +56,10 @@ public sealed partial class ProfileEditor : ContentDialog
 
         var pictures = new List<Picture>();
         if (profile != null && (profile.AvatarId != null || profile.AvatarUrl != null))
-            pictures.Add(new("Keep current avatar", profile.AvatarUrl ?? avatars.FirstOrDefault(a => a.Id == profile.AvatarId)?.Url));
+            pictures.Add(new("Keep current avatar", profile.AvatarUrl ?? avatars.FirstOrDefault(a => a.Id == profile.AvatarId)?.Url,
+                BuiltInServer: profile.AvatarUrl == null ? server : null));
         pictures.Add(new("Initials", null, Initials: true));
-        pictures.AddRange(avatars.Select(a => new Picture(a.Name, a.Url, a)));
+        pictures.AddRange(avatars.Select(a => new Picture(a.Name, a.Url, a, BuiltInServer: server)));
         Avatars.ItemsSource = pictures;
         Avatars.SelectedIndex = 0;
 
@@ -86,22 +91,25 @@ public sealed partial class ProfileEditor : ContentDialog
             else
             {
                 var current = catalog.FirstOrDefault(item => item.Id == builtIn);
-                choices.Add(new(current?.Name ?? "Current background", current?.Url));
+                choices.Add(new(current?.Name ?? "Current background", current?.Url, BuiltInServer: server));
             }
             selected = 1;
         }
         foreach (var item in catalog)
         {
             if (string.IsNullOrEmpty(custom) && builtIn == item.Id) continue;
-            choices.Add(new(item.Name, item.Url, item));
+            choices.Add(new(item.Name, item.Url, item, BuiltInServer: server));
         }
         Backgrounds.ItemsSource = choices;
         Backgrounds.SelectedIndex = selected;
         Backgrounds.IsEnabled = choices.Count > 1;
     }
 
-    private void BackgroundChanged(object sender, SelectionChangedEventArgs args) =>
-        PreviewBackground?.Invoke((Backgrounds.SelectedItem as BackdropChoice)?.Url);
+    private void BackgroundChanged(object sender, SelectionChangedEventArgs args)
+    {
+        var item = Backgrounds.SelectedItem as BackdropChoice;
+        PreviewBackground?.Invoke(item?.Url, item?.BuiltInServer);
+    }
 
     private void ActionChanged(object sender, SelectionChangedEventArgs args)
     {

@@ -17,6 +17,15 @@ public sealed partial class CoverImage : UserControl
         nameof(DecodeWidth), typeof(int), typeof(CoverImage), new PropertyMetadata(480, SourceChanged));
     public static readonly DependencyProperty VideoPathProperty = DependencyProperty.Register(
         nameof(VideoPath), typeof(string), typeof(CoverImage), new PropertyMetadata(null, SourceChanged));
+    public static readonly DependencyProperty BuiltInServerProperty = DependencyProperty.Register(
+        nameof(BuiltInServer), typeof(string), typeof(CoverImage), new PropertyMetadata(null, SourceChanged));
+
+    // Set only for native profile catalog entries, never for an add-on poster or custom URL.
+    public string? BuiltInServer
+    {
+        get => (string?)GetValue(BuiltInServerProperty);
+        set => SetValue(BuiltInServerProperty, value);
+    }
 
     // Only library files selected on this PC may use the Windows thumbnail provider.
     public string? VideoPath
@@ -68,6 +77,7 @@ public sealed partial class CoverImage : UserControl
         Reset();
         var path = VideoPath ?? SourcePath;
         var local = VideoPath != null;
+        var server = BuiltInServer;
         if (!IsLoaded || string.IsNullOrWhiteSpace(path)) return;
 
         using var request = new CancellationTokenSource();
@@ -78,7 +88,7 @@ public sealed partial class CoverImage : UserControl
             await PendingLoads.WaitAsync(request.Token);
             try
             {
-                var picture = await DecodeAsync(path, local, width, request.Token);
+                var picture = await DecodeAsync(path, local, server, width, request.Token);
                 if (ReferenceEquals(request, _request) && IsLoaded)
                     _image.Source = picture;
             }
@@ -97,7 +107,8 @@ public sealed partial class CoverImage : UserControl
         }
     }
 
-    private static async Task<BitmapImage?> DecodeAsync(string source, bool local, int width, CancellationToken ct)
+    private static async Task<BitmapImage?> DecodeAsync(
+        string source, bool local, string? server, int width, CancellationToken ct)
     {
         var picture = new BitmapImage { DecodePixelWidth = width, AutoPlay = false };
         if (local)
@@ -111,7 +122,8 @@ public sealed partial class CoverImage : UserControl
         }
         else
         {
-            using var input = await CoverSource.OpenPictureAsync(source, ct);
+            using var input = server == null ? await CoverSource.OpenPictureAsync(source, ct) :
+                await CoverSource.OpenBuiltInAsync(server, source, ct);
             if (input == null) return null;
             ct.ThrowIfCancellationRequested();
             using var stream = input.AsRandomAccessStream();

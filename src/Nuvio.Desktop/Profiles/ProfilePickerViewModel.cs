@@ -9,13 +9,14 @@ using Windows.UI;
 
 namespace Nuvio.Desktop.Profiles;
 
-internal sealed class ProfileCard(AccountProfile? profile, bool managing, IReadOnlyList<ProfileAvatar> avatars)
+internal sealed class ProfileCard(AccountProfile? profile, bool managing, IReadOnlyList<ProfileAvatar> avatars, string server)
 {
     public AccountProfile? Profile => profile;
     public string Name { get; } = profile == null ? "Add Profile" :
         string.IsNullOrWhiteSpace(profile.Name) ? $"Profile {profile.ProfileIndex}" : profile.Name.Trim();
     public string Initial => profile == null ? "+" : StringInfo.GetNextTextElement(Name).ToUpperInvariant();
     public string? Image { get; } = profile?.AvatarUrl ?? avatars.FirstOrDefault(a => a.Id == profile?.AvatarId)?.Url;
+    public string? BuiltInServer => profile?.AvatarUrl == null && Image != null ? server : null;
     public string Label => managing && profile != null ? $"Edit {Name}" : profile?.PinEnabled == true ? $"{Name}, PIN required" : Name;
     public string AutomationId => profile == null ? "AddProfile" : $"Profile{profile.ProfileIndex}";
     public Visibility LockVisible => profile?.PinEnabled == true ? Visibility.Visible : Visibility.Collapsed;
@@ -47,6 +48,7 @@ internal sealed class ProfilePickerViewModel : ObservableObject
     public ProfileCard[][] Rows { get; private set; } = [];
     public ProfileCard? Locked { get; private set; }
     public bool Managing { get; private set; }
+    public string Server => session.Server;
     public string ManageLabel => Managing ? "Done" : "Manage Profiles";
     public string Heading => Managing ? "Manage Profiles" : Locked == null ? "Who's Watching?" : $"Enter PIN for {Locked.Name}";
     public string BusyLabel => Managing ? "Updating profiles…" : "Opening your profile…";
@@ -84,9 +86,9 @@ internal sealed class ProfilePickerViewModel : ObservableObject
 
     private void Rebuild()
     {
-        var cards = profiles.Select(p => new ProfileCard(p, Managing, Avatars)).ToList();
+        var cards = profiles.Select(p => new ProfileCard(p, Managing, Avatars, Server)).ToList();
         if (Managing && AccountProfile.AvailableSlot(profiles) != null && RetryVisible == Visibility.Collapsed)
-            cards.Add(new ProfileCard(null, true, []));
+            cards.Add(new ProfileCard(null, true, [], Server));
         Rows = cards.Chunk(columns).ToArray();
         OnPropertyChanged(nameof(Rows));
     }
