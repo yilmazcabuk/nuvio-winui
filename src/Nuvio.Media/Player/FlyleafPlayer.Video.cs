@@ -6,11 +6,16 @@ namespace Nuvio.Media.Player;
 
 public sealed partial class FlyleafPlayer : IVideoAdjustments
 {
+    private bool brightnessEdited;
     public float Brightness { get; private set; } = .5f;
 
     public void SetBrightness(float level)
     {
-        if (float.IsFinite(level)) Post(p => ApplyBrightness(p, Math.Clamp(level, 0, 1)));
+        if (float.IsFinite(level)) Post(p =>
+        {
+            // While dragging, render immediately and persist only the final applied level on release of this player.
+            if (ApplyBrightness(p, Math.Clamp(level, 0, 1)) != null) brightnessEdited = true;
+        });
     }
 
     private float? ApplyBrightness(EnginePlayer p, float level)

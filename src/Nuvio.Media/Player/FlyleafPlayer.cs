@@ -25,13 +25,15 @@ public sealed partial class FlyleafPlayer : IVideoPlayer, IVideoSurface, IPlayba
     private string? error;
     private readonly TimeSpan start;
     private readonly bool textCaptions;
+    private readonly PlaybackPreferences? settings;
 
     public string Source { get; }
     public int Width { get; }
     public int Height { get; }
 
     public FlyleafPlayer(string source, int width, int height, TimeSpan start = default, bool paused = false,
-        double volume = 100, TrackLanguages? languages = null, bool textCaptions = false)
+        double volume = 100, TrackLanguages? languages = null, bool textCaptions = false,
+        PlaybackPreferences? preferences = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(source);
         if (source.Contains('\0')) throw new ArgumentException("Invalid media path.", nameof(source));
@@ -41,6 +43,7 @@ public sealed partial class FlyleafPlayer : IVideoPlayer, IVideoSurface, IPlayba
         this.start = start < TimeSpan.Zero ? TimeSpan.Zero : start;
         this.paused = paused;
         this.textCaptions = textCaptions;
+        settings = preferences;
         this.volume = ClampVolume(volume);
         worker = Task.Run(() => RunAsync(languages));
     }
@@ -203,6 +206,7 @@ public sealed partial class FlyleafPlayer : IVideoPlayer, IVideoSurface, IPlayba
                 ReleaseOutput();
                 player.Dispose();
             }
+            if (brightnessEdited) settings?.SaveBrightness(Brightness);
             secondaryRequest?.Cancel();
             try { await secondaryLoad.ConfigureAwait(false); }
             finally { secondaryRequest?.Dispose(); }

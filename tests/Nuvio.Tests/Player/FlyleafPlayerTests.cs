@@ -143,6 +143,40 @@ public sealed class FlyleafPlayerTests
         await WaitFor(player, s => s.Position.TotalMilliseconds > 150);
     }
 
+    [Fact]
+    public async Task ReopeningTheSameVideoRestoresAppliedTracksDelaysAndBrightness()
+    {
+        var folder = Directory.CreateTempSubdirectory();
+        var file = Path.Combine(AppContext.BaseDirectory, "Fixtures", "captions.mkv");
+        FlyleafPlayer Create() => new(file, 320, 180, paused: true, volume: 0, preferences:
+            new PlaybackPreferences(new(new Nuvio.Windows.Playback.DpapiPlaybackPreferenceStore(folder.FullName)),
+                new(1, "show", "episode", "Episode")));
+        try
+        {
+            int audio, caption;
+            await using (var first = Create())
+            {
+                await WaitFor(first, s => s.IsReady);
+                audio = first.AudioTracks.Last().Id;
+                caption = first.SubtitleTracks.Single(t => t.IsForced).Id;
+                first.SelectAudio(audio);
+                first.SelectSubtitle(caption);
+                first.SetSubtitleDelay(TimeSpan.FromMilliseconds(150));
+                first.SetSubtitleDelay(TimeSpan.FromMilliseconds(-350), secondary: true);
+                first.SetBrightness(.6f);
+                await WaitFor(first, _ => first.Brightness == .6f && first.AudioId == audio && first.SubtitleId == caption);
+            }
+            await using var second = Create();
+            await WaitFor(second, s => s.IsReady);
+            Assert.Equal(audio, second.AudioId);
+            Assert.Equal(caption, second.SubtitleId);
+            Assert.Equal(150, second.SubtitleDelay.TotalMilliseconds);
+            Assert.Equal(-350, second.SecondarySubtitleDelay.TotalMilliseconds);
+            Assert.Equal(.6f, second.Brightness);
+        }
+        finally { folder.Delete(true); }
+    }
+
     private static async Task WaitFor(IVideoPlayer player, Func<PlaybackSnapshot, bool> predicate)
     {
         var timer = Stopwatch.StartNew();
