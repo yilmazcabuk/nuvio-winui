@@ -45,7 +45,7 @@ public sealed partial class DetailsView
         var ct = load.Token;
         bool series = Entry.Title.CatalogType() == "series";
         Supplement.Visibility = Visibility.Visible;
-        Section.Text = series ? UiStrings.Current[LabelKey.ComposePlayerEpisodes] : "More information";
+        Section.Text = series ? UiStrings.Current[LabelKey.ComposePlayerEpisodes] : UiStrings.Current[LabelKey.WindowsMoreInformation];
         BusyRing.IsActive = true;
         BusyRing.Visibility = Visibility.Visible;
         Refresh.IsEnabled = false;

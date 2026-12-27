@@ -76,7 +76,7 @@
                 </Grid>
                 <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
                     <ComboBox x:Name="Seasons" CornerRadius="16" Visibility="Collapsed" DisplayMemberPath="Label"
-                              SelectionChanged="SeasonChanged" AutomationProperties.Name="Season"
+                              SelectionChanged="SeasonChanged" AutomationProperties.Name="{loc:Label Key=WindowsSeason}"
                               AutomationProperties.AutomationId="StreamsSeason"/>
                     <Button x:Name="ChangeEpisode" Style="{StaticResource Pill}" Click="GoBack" Visibility="Collapsed"
                             Content="Change episode" AutomationProperties.AutomationId="StreamsChangeEpisode"/>

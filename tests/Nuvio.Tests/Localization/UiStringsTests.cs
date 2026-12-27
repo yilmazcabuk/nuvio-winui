@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Resources;
 using System.Runtime.CompilerServices;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using Nuvio.Application.Localization;
 using Nuvio.Domain.Localization;
@@ -30,6 +31,40 @@ public sealed class UiStringsTests
         Assert.Equal("تعديل الملف الشخصي", arabic[LabelKey.ProfileEditEditTitle]);
         Assert.Equal("الاستئناف من 10:24", arabic.Format(LabelKey.StreamsResumeFromTime, "10:24"));
         Assert.Equal("Next up S2 E3", new UiStrings("unknown").Format(LabelKey.ContinueWatchingUpNextEpisode, 2, 3));
+    }
+
+    [Fact]
+    public void TranslatedLabelsKeepEveryFormatArgument()
+    {
+        static Dictionary<string, string[]> Read(string file) =>
+            XDocument.Load(file).Root!.Elements("data")
+                .Where(item => !item.Attribute("name")!.Value.Contains('_'))
+                .ToDictionary(item => item.Attribute("name")!.Value, item =>
+                    Regex.Matches(item.Element("value")!.Value, @"%(?:\d+\$)?[ds]")
+                        .Select(match => match.Value).Order(StringComparer.Ordinal).ToArray());
+
+        var neutral = Read(Path.Combine(ResourceFolder(), "Labels.resx"));
+        foreach (var file in Directory.GetFiles(ResourceFolder(), "Labels.*.resx"))
+        {
+            var translation = Read(file);
+            foreach (var (key, arguments) in translation)
+                Assert.True(neutral[key].SequenceEqual(arguments), $"{file} {key}");
+            foreach (var key in neutral.Keys.Where(key => key.StartsWith("Windows", StringComparison.Ordinal)))
+                Assert.True(translation.ContainsKey(key), $"{file} {key}");
+        }
+    }
+
+    [Theory]
+    [InlineData("Home/HomeView.xaml", "Nuvio", "Wordmark.png")]
+    [InlineData("Profiles/ProfilePicker.xaml", "Nuvio", "Wordmark.png")]
+    [InlineData("Details/DetailsView.xaml", "TMDB", "Details/rating_tmdb.png")]
+    public void BrandAssetsKeepTheirNameAndDirection(string view, string brand, string resource)
+    {
+        var path = Path.Combine(ResourceFolder(), "../../Nuvio.Desktop", view);
+        var image = Assert.Single(XDocument.Load(path).Descendants(), item =>
+            item.Name.LocalName == "Image" && item.Attribute("Source")?.Value == "ms-appx:///Assets/" + resource);
+        Assert.Equal(brand, image.Attribute("AutomationProperties.Name")?.Value);
+        Assert.Equal("LeftToRight", image.Attribute("FlowDirection")?.Value);
     }
 
     [Fact]

@@ -89,7 +89,7 @@
                                            FontSize="15" FontWeight="Bold"/>
                             </StackPanel>
                             <StackPanel x:Name="Tmdb" Visibility="Collapsed" Orientation="Horizontal" Spacing="6">
-                                <Image Width="42" Source="ms-appx:///Assets/Details/rating_tmdb.png" AutomationProperties.Name="TMDB"/>
+                                <Image Width="42" Source="ms-appx:///Assets/Details/rating_tmdb.png" FlowDirection="LeftToRight" AutomationProperties.Name="TMDB"/>
                                 <TextBlock x:Name="TmdbScore" FontFamily="{StaticResource DisplayFace}" FontSize="15" Foreground="#64DDC5"/>
                             </StackPanel>
                         </StackPanel>
@@ -117,7 +117,7 @@
                                     <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#111111"/>
                                 </Button.Resources>
                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Viewbox Width="20" Height="20">
+                                    <Viewbox Width="20" Height="20" FlowDirection="LeftToRight">
                                         <Canvas Width="24" Height="24">
                                             <Path Fill="{Binding Foreground, ElementName=PlayText}" Data="M20.4086 9.35258C22.5305 10.5065 22.5305 13.4935 20.4086 14.6474L7.59662 21.6145C5.53435 22.736 3 21.2763 3 18.9671L3 5.0329C3 2.72368 5.53435 1.26402 7.59661 2.38548L20.4086 9.35258Z"/>
                                         </Canvas>
@@ -157,7 +157,7 @@
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                         <StackPanel Orientation="Horizontal" Spacing="12">
                             <ProgressRing x:Name="BusyRing" Width="20" Height="20" IsActive="False" Visibility="Collapsed"/>
-                            <TextBlock x:Name="Section" Text="More information" FontFamily="{StaticResource DisplayFace}"
+                            <TextBlock x:Name="Section" Text="{loc:Label Key=WindowsMoreInformation}" FontFamily="{StaticResource DisplayFace}"
                                        FontSize="22" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                         <Button x:Name="Refresh" Style="{StaticResource IconButton}" Grid.Column="1" Click="RefreshTitle"
@@ -171,7 +171,7 @@
                     <StackPanel x:Name="Episodes" Spacing="14" Visibility="Collapsed">
                         <StackPanel Orientation="Horizontal" Spacing="14">
                             <ComboBox x:Name="Seasons" MinWidth="132" VerticalAlignment="Center" CornerRadius="16"
-                                      AutomationProperties.AutomationId="DetailsSeason" AutomationProperties.Name="Season"
+                                      AutomationProperties.AutomationId="DetailsSeason" AutomationProperties.Name="{loc:Label Key=WindowsSeason}"
                                       SelectionChanged="SeasonChanged"/>
                             <Button x:Name="ShuffleButton" Style="{StaticResource DialogAction}" Padding="16,0" Click="Shuffle"
                                     AutomationProperties.AutomationId="DetailsShuffle" AutomationProperties.Name="Shuffle episodes">

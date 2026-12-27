@@ -93,7 +93,7 @@ public sealed partial class DetailsView : UserControl
         if (entry.File != null)
         {
             var extension = Path.GetExtension(entry.File.Path).TrimStart('.').ToUpperInvariant();
-            Metadata.Text = $"Local video    {extension}";
+            Metadata.Text = $"{UiStrings.Current[LabelKey.WindowsLocalVideo]}    {extension}";
             if (entry.Progress is { DurationMs: > 0 } stored)
                 Metadata.Text += $"    {PlaybackLabels.Clock(stored.DurationMs)}";
         }

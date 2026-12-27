@@ -246,4 +246,17 @@
   <data name="StreamsFindingStreams" xml:space="preserve"><value>Szukanie strumieni…</value></data>
   <data name="StreamsResumeFromTime" xml:space="preserve"><value>Wznów od %1$s</value></data>
   <data name="TrailerClose" xml:space="preserve"><value>Zamknij zwiastun</value></data>
+  <data name="WindowsBackToSignIn" xml:space="preserve"><value>Wróć do logowania</value></data>
+  <data name="WindowsChooseEpisode" xml:space="preserve"><value>Wybierz odcinek</value></data>
+  <data name="WindowsClearRecentSearches" xml:space="preserve"><value>Wyczyść ostatnie wyszukiwania</value></data>
+  <data name="WindowsGuest" xml:space="preserve"><value>Gość</value></data>
+  <data name="WindowsGuestHint" xml:space="preserve"><value>Otwórz wideo na tym komputerze lub przejrzyj katalog dodatku.</value></data>
+  <data name="WindowsLoadMore" xml:space="preserve"><value>Wczytaj więcej</value></data>
+  <data name="WindowsLocalVideo" xml:space="preserve"><value>Lokalne wideo</value></data>
+  <data name="WindowsMoreInformation" xml:space="preserve"><value>Więcej informacji</value></data>
+  <data name="WindowsOpenVideo" xml:space="preserve"><value>Otwórz wideo</value></data>
+  <data name="WindowsSearchLibrary" xml:space="preserve"><value>Szukaj w bibliotece</value></data>
+  <data name="WindowsSearchPlaceholder" xml:space="preserve"><value>Szukaj według tytułu lub gatunku</value></data>
+  <data name="WindowsSeason" xml:space="preserve"><value>Sezon</value></data>
+  <data name="WindowsTitles" xml:space="preserve"><value>Tytuły</value></data>
 </root>

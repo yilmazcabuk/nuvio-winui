@@ -54,7 +54,7 @@
                       VerticalContentAlignment="Center" HorizontalContentAlignment="Center"
                       Margin="{Binding Inset, Source={StaticResource TitleBarLayout}}">
             <StackPanel x:Name="Choices" Margin="16,56,16,32" HorizontalAlignment="Center">
-                <Image x:Name="Wordmark" Height="42" Source="ms-appx:///Assets/Wordmark.png"
+                <Image x:Name="Wordmark" Height="42" Source="ms-appx:///Assets/Wordmark.png" FlowDirection="LeftToRight"
                        HorizontalAlignment="Center" AutomationProperties.Name="Nuvio"/>
                 <TextBlock x:Name="Heading" Margin="0,22,0,28" Text="{Binding Heading}" FontSize="32.4" TextWrapping="Wrap"
                            TextAlignment="Center" FontFamily="{StaticResource DisplayFace}" FontWeight="Bold"

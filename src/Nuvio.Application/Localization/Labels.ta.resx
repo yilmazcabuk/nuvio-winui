@@ -223,4 +223,17 @@
   <data name="StreamsFindingStreams" xml:space="preserve"><value>ஸ்ட்ரீம்களைத் தேடுகிறது…</value></data>
   <data name="StreamsResumeFromTime" xml:space="preserve"><value>%1$s-இலிருந்து தொடரவும்</value></data>
   <data name="TrailerClose" xml:space="preserve"><value>டிரெய்லரை மூடு</value></data>
+  <data name="WindowsBackToSignIn" xml:space="preserve"><value>உள்நுழைவுக்குத் திரும்பு</value></data>
+  <data name="WindowsChooseEpisode" xml:space="preserve"><value>அத்தியாயத்தைத் தேர்ந்தெடு</value></data>
+  <data name="WindowsClearRecentSearches" xml:space="preserve"><value>சமீபத்திய தேடல்களை அழி</value></data>
+  <data name="WindowsGuest" xml:space="preserve"><value>விருந்தினர்</value></data>
+  <data name="WindowsGuestHint" xml:space="preserve"><value>இந்தக் கணினியில் ஒரு காணொளியைத் திறக்கவும் அல்லது துணை நிரலின் பட்டியலைப் பார்க்கவும்.</value></data>
+  <data name="WindowsLoadMore" xml:space="preserve"><value>மேலும் ஏற்று</value></data>
+  <data name="WindowsLocalVideo" xml:space="preserve"><value>உள்ளூர் காணொளி</value></data>
+  <data name="WindowsMoreInformation" xml:space="preserve"><value>மேலும் தகவல்</value></data>
+  <data name="WindowsOpenVideo" xml:space="preserve"><value>காணொளியைத் திற</value></data>
+  <data name="WindowsSearchLibrary" xml:space="preserve"><value>நூலகத்தில் தேடு</value></data>
+  <data name="WindowsSearchPlaceholder" xml:space="preserve"><value>தலைப்பு அல்லது வகை மூலம் தேடு</value></data>
+  <data name="WindowsSeason" xml:space="preserve"><value>பருவம்</value></data>
+  <data name="WindowsTitles" xml:space="preserve"><value>தலைப்புகள்</value></data>
 </root>

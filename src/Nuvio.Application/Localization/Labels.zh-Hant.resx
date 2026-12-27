@@ -250,4 +250,17 @@
   <data name="StreamsFindingStreams" xml:space="preserve"><value>正在尋找串流…</value></data>
   <data name="StreamsResumeFromTime" xml:space="preserve"><value>從 %1$s 繼續</value></data>
   <data name="TrailerClose" xml:space="preserve"><value>關閉預告片</value></data>
+  <data name="WindowsBackToSignIn" xml:space="preserve"><value>返回登入</value></data>
+  <data name="WindowsChooseEpisode" xml:space="preserve"><value>選擇集數</value></data>
+  <data name="WindowsClearRecentSearches" xml:space="preserve"><value>清除最近搜尋</value></data>
+  <data name="WindowsGuest" xml:space="preserve"><value>訪客</value></data>
+  <data name="WindowsGuestHint" xml:space="preserve"><value>開啟這部電腦上的影片，或瀏覽附加元件目錄。</value></data>
+  <data name="WindowsLoadMore" xml:space="preserve"><value>載入更多</value></data>
+  <data name="WindowsLocalVideo" xml:space="preserve"><value>本機影片</value></data>
+  <data name="WindowsMoreInformation" xml:space="preserve"><value>更多資訊</value></data>
+  <data name="WindowsOpenVideo" xml:space="preserve"><value>開啟影片</value></data>
+  <data name="WindowsSearchLibrary" xml:space="preserve"><value>搜尋媒體庫</value></data>
+  <data name="WindowsSearchPlaceholder" xml:space="preserve"><value>依片名或類型搜尋</value></data>
+  <data name="WindowsSeason" xml:space="preserve"><value>季</value></data>
+  <data name="WindowsTitles" xml:space="preserve"><value>影片</value></data>
 </root>

@@ -16,7 +16,7 @@ internal sealed class CatalogShelf(CatalogRow row) : ObservableObject
     public Visibility Visible => row.Finished && Items.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
     public Visibility ActionVisible => row.Finished || row.Loading ? Visibility.Collapsed : Visibility.Visible;
     public Visibility Loading => row.Loading ? Visibility.Visible : Visibility.Collapsed;
-    public string Action => row.Failed ? UiStrings.Current[LabelKey.ActionRetry] : "Load more";
+    public string Action => row.Failed ? UiStrings.Current[LabelKey.ActionRetry] : UiStrings.Current[LabelKey.WindowsLoadMore];
 
     public void Render()
     {

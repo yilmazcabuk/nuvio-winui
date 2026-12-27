@@ -1,6 +1,7 @@
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Nuvio.Application.Accounts;
+using Nuvio.Application.Localization;
 using Nuvio.Desktop.Accounts;
 using Nuvio.Desktop.Home;
 using Nuvio.Desktop.Profiles;
@@ -26,7 +27,7 @@ public sealed partial class MainWindow : Window
     public MainWindow(string root, LocalDiagnostics diagnostics, bool sandbox)
     {
         InitializeComponent();
-        if (Nuvio.Application.Localization.UiStrings.Current.IsRightToLeft) Root.FlowDirection = FlowDirection.RightToLeft;
+        if (UiStrings.Current.IsRightToLeft) Root.FlowDirection = FlowDirection.RightToLeft;
         preferences = new WindowsPreferencesStore(root);
         this.diagnostics = diagnostics;
         this.sandbox = sandbox;
@@ -159,18 +160,19 @@ public sealed partial class MainWindow : Window
         if (lifetime.IsCancellationRequested || account is not { } session) return;
         if (refresh) profiles = [];
         var picker = new ProfilePicker(services.Accounts, session, profiles,
-            (profile, unlocked) => Browse(services.ForAccount(session, unlocked), profile, unlocked.LegacyTitles, "Library", null),
+            (profile, unlocked) => Browse(services.ForAccount(session, unlocked), profile, unlocked.LegacyTitles,
+                UiStrings.Current[LabelKey.ComposeNavLibrary], null),
             SignOut, updated => profiles = updated);
         Screen.Content = picker;
         if (refresh) await picker.RefreshAfterRetirementAsync();
     }
 
     private void ShowGuest(string? catalog = null, IReadOnlyList<LibraryTitle>? titles = null,
-        string? video = null, string heading = "Library")
+        string? video = null, string? heading = null)
     {
         if (signIn != null) server = signIn.Server;
         signIn = null;
-        Browse(services.ForGuest(catalog), null, titles ?? [], heading, video);
+        Browse(services.ForGuest(catalog), null, titles ?? [], heading ?? UiStrings.Current[LabelKey.ComposeNavLibrary], video);
     }
 
     private void Browse(ProfileServices profile, AccountProfile? identity,

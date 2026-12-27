@@ -258,4 +258,17 @@
   <data name="StreamsFindingStreams" xml:space="preserve"><value>Yayınlar bulunuyor…</value></data>
   <data name="StreamsResumeFromTime" xml:space="preserve"><value>%1$s konumundan devam et</value></data>
   <data name="TrailerClose" xml:space="preserve"><value>Fragmanı kapat</value></data>
+  <data name="WindowsBackToSignIn" xml:space="preserve"><value>Giriş ekranına dön</value></data>
+  <data name="WindowsChooseEpisode" xml:space="preserve"><value>Bölüm seç</value></data>
+  <data name="WindowsClearRecentSearches" xml:space="preserve"><value>Son aramaları temizle</value></data>
+  <data name="WindowsGuest" xml:space="preserve"><value>Misafir</value></data>
+  <data name="WindowsGuestHint" xml:space="preserve"><value>Bu bilgisayarda bir video açın veya bir eklentinin kataloğuna göz atın.</value></data>
+  <data name="WindowsLoadMore" xml:space="preserve"><value>Daha fazla yükle</value></data>
+  <data name="WindowsLocalVideo" xml:space="preserve"><value>Yerel video</value></data>
+  <data name="WindowsMoreInformation" xml:space="preserve"><value>Daha fazla bilgi</value></data>
+  <data name="WindowsOpenVideo" xml:space="preserve"><value>Video aç</value></data>
+  <data name="WindowsSearchLibrary" xml:space="preserve"><value>Kitaplıkta ara</value></data>
+  <data name="WindowsSearchPlaceholder" xml:space="preserve"><value>Başlığa veya türe göre ara</value></data>
+  <data name="WindowsSeason" xml:space="preserve"><value>Sezon</value></data>
+  <data name="WindowsTitles" xml:space="preserve"><value>Başlıklar</value></data>
 </root>

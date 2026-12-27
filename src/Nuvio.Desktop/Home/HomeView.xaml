@@ -315,11 +315,11 @@
             </Grid>
             <StackPanel Visibility="{Binding Empty}" HorizontalAlignment="Center" VerticalAlignment="Center"
                         Spacing="16" Margin="82,30,40,30">
-                <Image Source="ms-appx:///Assets/Wordmark.png" Width="210" AutomationProperties.Name="Nuvio" Margin="0,0,0,18"/>
+                <Image Source="ms-appx:///Assets/Wordmark.png" FlowDirection="LeftToRight" Width="210" AutomationProperties.Name="Nuvio" Margin="0,0,0,18"/>
                 <TextBlock Text="{loc:Label Key=LibraryEmptyTitle}" FontFamily="{StaticResource StrongFace}" FontSize="24" TextAlignment="Center"/>
                 <TextBlock Foreground="{StaticResource SecondaryText}" TextWrapping="Wrap" TextAlignment="Center"
-                           Text="Open a video on this PC or browse an add-on catalog." FontSize="16"/>
-                <Button Content="Open video" Style="{StaticResource Pill}" Click="Pick" Margin="0,12,0,0"
+                           Text="{loc:Label Key=WindowsGuestHint}" FontSize="16"/>
+                <Button Content="{loc:Label Key=WindowsOpenVideo}" Style="{StaticResource Pill}" Click="Pick" Margin="0,12,0,0"
                         HorizontalAlignment="Center" AutomationProperties.AutomationId="OpenVideo"/>
                 <Button Content="{Binding ProviderLabel}" Style="{StaticResource NuvioButton}" Click="ConfigureProvider"
                         HorizontalAlignment="Center" Height="48" CornerRadius="24" Padding="22,0"
@@ -334,14 +334,14 @@
             </Grid.RowDefinitions>
             <TextBlock x:Name="PageTitle" FontSize="34" FontFamily="{StaticResource DisplayFace}" FontWeight="Bold"/>
             <StackPanel Grid.Row="1" Spacing="12">
-                <TextBox x:Name="Query" MaxLength="256" PlaceholderText="Search by title or genre" AutomationProperties.Name="Search library"
+                <TextBox x:Name="Query" MaxLength="256" PlaceholderText="{loc:Label Key=WindowsSearchPlaceholder}" AutomationProperties.Name="{loc:Label Key=WindowsSearchLibrary}"
                          AutomationProperties.AutomationId="SearchQuery" Height="48" CornerRadius="14" Padding="15,11"
                          TextChanged="Search" PreviewKeyDown="RememberSubmittedQuery"/>
                 <StackPanel x:Name="RecentQueries" Spacing="8" Visibility="Collapsed">
                     <Grid ColumnDefinitions="*,Auto">
                         <TextBlock Text="{loc:Label Key=ComposeSearchRecentSearches}" Style="{StaticResource Section}" VerticalAlignment="Center" Margin="0"/>
                         <Button Grid.Column="1" Style="{StaticResource DialogAction}" Content="{loc:Label Key=ActionClear}" Padding="14,0"
-                                Click="ClearSearches" AutomationProperties.Name="Clear recent searches"
+                                Click="ClearSearches" AutomationProperties.Name="{loc:Label Key=WindowsClearRecentSearches}"
                                 AutomationProperties.AutomationId="ClearSearches"/>
                     </Grid>
                     <ScrollViewer HorizontalScrollMode="Enabled" HorizontalScrollBarVisibility="Auto"
@@ -371,13 +371,13 @@
                 </StackPanel>
             </StackPanel>
             <StackPanel x:Name="Open" Grid.Row="1" Orientation="Horizontal" Spacing="12">
-                <Button Style="{StaticResource Pill}" Content="Open video" Click="Pick" AutomationProperties.AutomationId="LibraryOpen"/>
+                <Button Style="{StaticResource Pill}" Content="{loc:Label Key=WindowsOpenVideo}" Click="Pick" AutomationProperties.AutomationId="LibraryOpen"/>
                 <Button Style="{StaticResource DialogAction}" Content="{loc:Label Key=CollectionsHeader}" Click="ManageCollections"
                         AutomationProperties.AutomationId="CollectionsLink" Padding="18,0"/>
             </StackPanel>
             <TextBlock Grid.Row="2" Visibility="{Binding NoResults}" Text="{loc:Label Key=CatalogEmptyTitle}" Foreground="{StaticResource SecondaryText}"/>
             <GridView Grid.Row="2" x:Name="ResultGrid" ItemsSource="{Binding Results}" ItemTemplate="{StaticResource Poster}" IsItemClickEnabled="True"
-                      ItemContainerStyle="{StaticResource PosterItem}" ItemClick="Inspect" SelectionMode="None" AutomationProperties.Name="Titles"/>
+                      ItemContainerStyle="{StaticResource PosterItem}" ItemClick="Inspect" SelectionMode="None" AutomationProperties.Name="{loc:Label Key=WindowsTitles}"/>
         </Grid>
         <Button Grid.Row="1" x:Name="Avatar" Style="{StaticResource IconButton}" CornerRadius="16" Width="32" Height="32" Margin="18,31,0,0"
                 Background="#142433" BorderBrush="#195C96" BorderThickness="1.6" Foreground="#1E88E5" FontWeight="Bold"

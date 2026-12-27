@@ -27,7 +27,7 @@ internal class TitleCard(LibraryEntry entry)
         : entry.Progress?.Session is { SeasonNumber: int s, EpisodeNumber: int e }
             ? UiStrings.Current.Format(LabelKey.ComposePlayerEpisodeCodeFull, s, e) : "";
     public string ContinuationSubtitle => EpisodeLabel.Length != 0 ? EpisodeLabel :
-        entry.File != null ? "Local video" : UiStrings.Current[LabelKey.MediaMovie];
+        entry.File != null ? UiStrings.Current[LabelKey.WindowsLocalVideo] : UiStrings.Current[LabelKey.MediaMovie];
     public Visibility HasSuggestion => entry.NextEpisode == null ? Visibility.Collapsed : Visibility.Visible;
     public Visibility HasEpisode => EpisodeLabel.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
     public string ContinuationName => $"{Name} {EpisodeLabel} · {Badge}";
@@ -74,7 +74,7 @@ internal class TitleCard(LibraryEntry entry)
     {
         entry.Title.CatalogType() switch
         {
-            "movie" => UiStrings.Current[LabelKey.MediaMovie], "series" => UiStrings.Current[LabelKey.MediaSeries], _ => entry.File != null ? "Local video" : entry.Title.ContentType
+            "movie" => UiStrings.Current[LabelKey.MediaMovie], "series" => UiStrings.Current[LabelKey.MediaSeries], _ => entry.File != null ? UiStrings.Current[LabelKey.WindowsLocalVideo] : entry.Title.ContentType
         },
         entry.Title.Genres.FirstOrDefault(), entry.Title.Runtime, entry.Title.ReleaseInfo
     }.Where(value => !string.IsNullOrWhiteSpace(value)));
@@ -152,10 +152,10 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
     public CancellationToken Lifetime => lifetime.Token;
     public string ProviderLabel => catalog.Installed.Count == 0 ? UiStrings.Current[LabelKey.AddonsSectionAddAddon] : UiStrings.Current[LabelKey.AddonsConfigure];
 
-    public string ProfileName => string.IsNullOrWhiteSpace(profile?.Name) ? "Guest" : profile.Name;
+    public string ProfileName => string.IsNullOrWhiteSpace(profile?.Name) ? UiStrings.Current[LabelKey.WindowsGuest] : profile.Name;
     public string Initial => StringInfo.GetNextTextElement(ProfileName).ToUpperInvariant();
     public Visibility SignedIn => profile is null ? Visibility.Collapsed : Visibility.Visible;
-    public string SignOutLabel => profile is null ? "Back to sign in" : UiStrings.Current[LabelKey.SettingsAccountSignOut];
+    public string SignOutLabel => profile is null ? UiStrings.Current[LabelKey.WindowsBackToSignIn] : UiStrings.Current[LabelKey.SettingsAccountSignOut];
     public string ShelfName => shelfName;
     public TitleCard? Featured { get => field ?? Tracked.FirstOrDefault() ?? Folders.FirstOrDefault()?.Items.FirstOrDefault(); private set; }
     public IReadOnlyList<LibraryEntry> Entries => entries;
