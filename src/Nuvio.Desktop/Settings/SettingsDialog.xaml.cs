@@ -122,6 +122,33 @@ public sealed partial class SettingsDialog : ContentDialog
         Populate(opened);
     }
 
+    private void SettingsOpened(ContentDialog sender, ContentDialogOpenedEventArgs args)
+    {
+        XamlRoot.Changed += Resize;
+        Resize(XamlRoot, null);
+    }
+
+    private void SettingsClosed(ContentDialog sender, ContentDialogClosedEventArgs args) =>
+        XamlRoot.Changed -= Resize;
+
+    private void Resize(XamlRoot root, XamlRootChangedEventArgs? args)
+    {
+        // WinUI reports logical units. Applying the raster scale again would hide the sidebar on high-DPI screens.
+        var wide = root.Size.Width >= 960;
+        Pane.Width = Math.Clamp(root.Size.Width - 80, 264, 1700);
+        Pane.Height = Math.Max(180, root.Size.Height - 144);
+        Sidebar.Visibility = wide ? Visibility.Visible : Visibility.Collapsed;
+        Grid.SetColumn(SettingsTitle, wide ? 0 : 1);
+        Grid.SetRow(Preferences, wide ? 0 : 1);
+        Grid.SetRowSpan(Preferences, wide ? 2 : 1);
+    }
+
+    private void GoToSection(object sender, RoutedEventArgs args)
+    {
+        if (sender is not Button { Tag: string name } || FindName(name) is not FrameworkElement header) return;
+        header.StartBringIntoView(new BringIntoViewOptions { VerticalAlignmentRatio = 0, AnimationDesired = false });
+    }
+
     private void Populate(ProfileSettings value)
     {
         ThemePicker.SelectedIndex = Array.IndexOf(Themes, value.ColorTheme);
@@ -220,7 +247,7 @@ public sealed partial class SettingsDialog : ContentDialog
                 if (lifetime.IsCancellationRequested) return;
                 Populate(preview);
                 PreviewingImport = true;
-                Sync.Visibility = FileActions.Visibility = Failure.Visibility = Visibility.Collapsed;
+                Sync.Visibility = FilesLink.Visibility = FileActions.Visibility = Failure.Visibility = Visibility.Collapsed;
                 PrimaryButtonText = "Apply import";
                 SecondaryButtonText = "";
                 CloseButtonText = "Cancel";
