@@ -134,6 +134,8 @@ internal sealed class ProfilePickerViewModel : ObservableObject
 
     public async Task RefreshAfterRetirementAsync()
     {
+        profiles = [];
+        Locked = null;
         Managing = false;
         Rebuild();
         await RefreshAsync();
@@ -219,7 +221,7 @@ internal sealed class ProfilePickerViewModel : ObservableObject
             return;
         }
 
-        using var operation = new CancellationTokenSource();
+        using var operation = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
         pending = operation;
         OnPropertyChanged(string.Empty);
         try
@@ -228,6 +230,12 @@ internal sealed class ProfilePickerViewModel : ObservableObject
             if (!operation.IsCancellationRequested) selected(profile, access);
         }
         catch (OperationCanceledException) when (operation.IsCancellationRequested) { }
+        catch (AccountException error) when (error.ProfileRetired)
+        {
+            if (operation.IsCancellationRequested) return;
+            pending = null;
+            await RefreshAfterRetirementAsync();
+        }
         catch (AccountException error) { if (!operation.IsCancellationRequested) Error = error.Message; }
         finally
         {

@@ -121,6 +121,7 @@ public sealed partial class ProfilePicker : UserControl
         Pin.Password = "";
         await model.SelectAsync(card, value);
         if (IsLoaded && model.Locked != null && model.Available) Pin.Focus(FocusState.Programmatic);
+        else if (IsLoaded && model.Locked == null) SetAccent(model.DefaultColor);
     }
 
     private async void Unlock(object sender, RoutedEventArgs args) => await SubmitPinAsync();

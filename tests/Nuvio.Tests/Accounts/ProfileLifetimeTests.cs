@@ -13,6 +13,24 @@ namespace Nuvio.Tests.Accounts;
 public sealed partial class NativeAccountTests
 {
     [Fact]
+    public async Task ReplacedSlotFailsUnlockBeforeOpeningItsCacheAndAllowsFreshSelection()
+    {
+        var session = await SignIn();
+        handler.Reply(Profiles);
+        var stale = await accounts.ProfilesAsync(session);
+        var replaced = Profiles.Replace("profile-1", "replacement");
+        handler.Reply(replaced);
+        var error = await Assert.ThrowsAsync<AccountException>(() => accounts.UnlockAsync(session, stale[0], null));
+        Assert.True(error.ProfileRetired);
+        handler.Reply(replaced);
+        var fresh = await accounts.ProfilesAsync(session);
+        handler.Reply(replaced);
+        var access = await accounts.UnlockAsync(session, fresh[0], null);
+        Assert.Equal("replacement", access.Profile.Id);
+        await Assert.ThrowsAsync<AccountException>(() => accounts.UnlockAsync(session, stale[0], null));
+    }
+
+    [Fact]
     public async Task SupersededDirectoryResponseCannotReplaceTheMoreRecentSelection()
     {
         var session = await SignIn();
