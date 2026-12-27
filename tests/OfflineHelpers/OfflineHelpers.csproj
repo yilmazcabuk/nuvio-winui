@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Reuse the real tests, fixtures and production code without an SDK or test runner on the target. -->
+    <ProjectReference Include="../Nuvio.Tests/Nuvio.Tests.csproj" />
+  </ItemGroup>
+</Project>
