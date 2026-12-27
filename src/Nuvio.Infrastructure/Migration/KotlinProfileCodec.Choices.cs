@@ -47,24 +47,34 @@ public sealed partial class KotlinProfileCodec
         var recent = Read(Store(Search), "recent_searches_enabled");
         var audio = Read(player, "preferred_audio_language");
         var subtitles = Read(player, "preferred_subtitle_language");
-        hasChoices = selected != null || amoled != null || recent != null || audio != null || subtitles != null;
+        var secondaryAudio = Read(player, "secondary_preferred_audio_language");
+        var secondarySubtitles = Read(player, "secondary_preferred_subtitle_language");
+        hasChoices = selected != null || amoled != null || recent != null || audio != null || subtitles != null ||
+            secondaryAudio != null || secondarySubtitles != null;
         return defaults with
         {
             ColorTheme = selected != null && Themes.TryGetValue(selected, out var value) ? value : defaults.ColorTheme,
             Amoled = Flag(amoled, defaults.Amoled),
             RecentSearchesEnabled = Flag(recent, defaults.RecentSearchesEnabled),
             PreferredAudioLanguage = Language(audio, PlaybackLanguages.Audio, defaults.PreferredAudioLanguage),
-            PreferredSubtitleLanguage = Language(subtitles, PlaybackLanguages.Subtitles, defaults.PreferredSubtitleLanguage)
+            PreferredSubtitleLanguage = Language(subtitles, PlaybackLanguages.Subtitles, defaults.PreferredSubtitleLanguage),
+            SecondaryAudioLanguage = Language(secondaryAudio, PlaybackLanguages.Secondary, defaults.SecondaryAudioLanguage),
+            SecondarySubtitleLanguage = Language(secondarySubtitles, PlaybackLanguages.Secondary, defaults.SecondarySubtitleLanguage)
         };
     }
 
     private static void PatchChoices(Dictionary<string, byte[]> files, int slot, ProfileSettings before, ProfileSettings current)
     {
-        void Set(string name, string key, string value)
+        bool removed = false;
+        void Set(string name, string key, string? value)
         {
             var store = new JavaProperties(files.GetValueOrDefault(name) ?? []);
-            files[name] = store.Set(Scoped(key, slot), value);
+            var scoped = Scoped(key, slot);
+            files[name] = value == null ? store.Remove(scoped) : store.Set(scoped, value);
+            removed |= value == null;
         }
+
+        static string? OptionalLanguage(string code) => code == "none" ? null : code.ToLowerInvariant();
 
         if (before.ColorTheme != current.ColorTheme) Set(Theme, "selected_theme", ThemeName(current.ColorTheme));
         if (before.Amoled != current.Amoled) Set(Theme, "amoled_enabled", FlagText(current.Amoled));
@@ -74,5 +84,16 @@ public sealed partial class KotlinProfileCodec
             Set(Player, "preferred_audio_language", current.PreferredAudioLanguage.ToLowerInvariant());
         if (before.PreferredSubtitleLanguage != current.PreferredSubtitleLanguage)
             Set(Player, "preferred_subtitle_language", current.PreferredSubtitleLanguage.ToLowerInvariant());
+        if (before.SecondaryAudioLanguage != current.SecondaryAudioLanguage)
+            Set(Player, "secondary_preferred_audio_language", OptionalLanguage(current.SecondaryAudioLanguage));
+        if (before.SecondarySubtitleLanguage != current.SecondarySubtitleLanguage)
+            Set(Player, "secondary_preferred_subtitle_language", OptionalLanguage(current.SecondarySubtitleLanguage));
+
+        // Keep a minimal copy reimportable if an optional language was its only slot key.
+        if (!removed) return;
+        ReadChoices(new(slot, files), new(), out var hasChoices);
+        if (!hasChoices && !files.Any(pair => pair.Key is Display or Library or Progress or Watched or Watching &&
+            new JavaProperties(pair.Value).Read(Key(pair.Key, slot)) != null))
+            Set(Player, "preferred_audio_language", current.PreferredAudioLanguage.ToLowerInvariant());
     }
 }

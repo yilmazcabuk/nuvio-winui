@@ -212,10 +212,54 @@ public sealed class PreferenceMigrationTests : IDisposable
     }
 
     [Fact]
+    public async Task ClearingFallbackRemovesEveryDefinitionOnlyForTheSelectedSlot()
+    {
+        const string other = "# untouched\r\nsecondary_preferred_audio_language_4=tr\r\n";
+        const string preferences = "secondary_preferred_audio_language_3=fr\r\n" + other +
+            "secondary_preferred_audio_language_\\u0033 : pt-\\\r\n  br\r\n" +
+            "secondary_preferred_subtitle_language_3=zh_TW\r\n";
+        await File.WriteAllTextAsync(Path.Combine(Source, Player), preferences);
+        var service = await ImportAsync();
+        Assert.Equal(new ProfileSettings(SecondaryAudioLanguage: "pt-BR", SecondarySubtitleLanguage: "zh-TW"), service.Current);
+        var edited = new ProfileSettings(SecondarySubtitleLanguage: "es-419");
+        await service.SaveAsync(edited);
+        await Tool.ExportAsync(Work, Output);
+        Assert.Equal(other + "secondary_preferred_subtitle_language_3=es-419\r\n",
+            await File.ReadAllTextAsync(Path.Combine(Output, Player)));
+        await VerifyReturnAsync(edited);
+    }
+
+    [Fact]
+    public async Task ResettingTheLastSlotKeyRetainsAReimportableDefault()
+    {
+        await File.WriteAllTextAsync(Path.Combine(Source, Player), "secondary_preferred_audio_language_3=tr");
+        var service = await ImportAsync();
+        Assert.Equal("tr", service.Current.SecondaryAudioLanguage);
+        await service.SaveAsync(new());
+        await Tool.ExportAsync(Work, Output);
+        Assert.Equal("preferred_audio_language_3=device\n", await File.ReadAllTextAsync(Path.Combine(Output, Player)));
+        await VerifyReturnAsync(new());
+    }
+
+    [Fact]
+    public async Task ClearingTheOnlySecondaryLanguageLeavesNoHiddenSelection()
+    {
+        await File.WriteAllTextAsync(Path.Combine(Source, Player),
+            "preferred_audio_language_3=device\nsecondary_preferred_subtitle_language_3=ja");
+        var service = await ImportAsync();
+        Assert.Equal("ja", service.Current.SecondarySubtitleLanguage);
+        await service.SaveAsync(new());
+        await Tool.ExportAsync(Work, Output);
+        Assert.Equal("preferred_audio_language_3=device\n", await File.ReadAllTextAsync(Path.Combine(Output, Player)));
+        await VerifyReturnAsync(new());
+    }
+
+    [Fact]
     public async Task UnknownThemesAndUnsupportedTrackPoliciesSurviveUnrelatedEdits()
     {
         const string appearance = "selected_theme_3=CUSTOM\namoled_enabled_3=false";
-        const string player = "preferred_audio_language_3=original\npreferred_subtitle_language_3=forced";
+        const string player = "preferred_audio_language_3=original\npreferred_subtitle_language_3=forced\n" +
+            "secondary_preferred_audio_language_3=original\nsecondary_preferred_subtitle_language_3=forced";
         await File.WriteAllTextAsync(Path.Combine(Source, Theme), appearance);
         await File.WriteAllTextAsync(Path.Combine(Source, Player), player);
         var service = await ImportAsync();

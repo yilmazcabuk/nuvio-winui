@@ -90,7 +90,9 @@ public sealed record GuestProfile(int Slot, ProfileSettings Settings, IReadOnlyL
         Settings.ColorTheme == other.Settings.ColorTheme && Settings.Amoled == other.Settings.Amoled &&
         Settings.RecentSearchesEnabled == other.Settings.RecentSearchesEnabled &&
         Settings.PreferredAudioLanguage == other.Settings.PreferredAudioLanguage &&
-        Settings.PreferredSubtitleLanguage == other.Settings.PreferredSubtitleLanguage;
+        Settings.PreferredSubtitleLanguage == other.Settings.PreferredSubtitleLanguage &&
+        Settings.SecondaryAudioLanguage == other.Settings.SecondaryAudioLanguage &&
+        Settings.SecondarySubtitleLanguage == other.Settings.SecondarySubtitleLanguage;
 
     public static LibrarySort Sort(string? token) => token switch
     {

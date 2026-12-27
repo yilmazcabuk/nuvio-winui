@@ -95,7 +95,7 @@ public sealed class ProfileMigrationTests : IDisposable
             WatchStyle: ContinueWatchingStyle.Wide, WatchOrder: ContinueWatchingOrder.Streaming,
             WatchAction: ContinueWatchingAction.DetailsForUpcoming, PreferFurthestEpisode: false,
             ShowUnairedNextUp: false, UseEpisodeThumbnails: false, BlurNextUp: true, ShowPremieres: false,
-            ResumePromptOnLaunch: false), settings.Current);
+            ResumePromptOnLaunch: false, SecondaryAudioLanguage: "tr"), settings.Current);
         Assert.Empty(settings.RecentSearches);
         await settings.SaveAsync(settings.Current with { Sort = LibrarySort.AddedAscending, WatchStyle = ContinueWatchingStyle.Poster });
         Assert.Equal(new MigrationSummary(2, 8, 2, 3, "ADDED_ASC"), await Tool.ExportAsync(Work, Output));

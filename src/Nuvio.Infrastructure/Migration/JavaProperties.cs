@@ -39,7 +39,21 @@ internal sealed class JavaProperties(byte[] bytes)
         return Encoding.Latin1.GetBytes(result);
     }
 
-    private (string Value, int Start, int End)? Find(string key)
+    // Kotlin removes the key for an unset optional value. Dropping only the last definition
+    // would unexpectedly restore an older value on the next Properties.load.
+    public byte[] Remove(string key)
+    {
+        var kept = new StringBuilder();
+        var position = 0;
+        Find(key, (start, next) =>
+        {
+            kept.Append(text, position, start - position);
+            position = next;
+        });
+        return position == 0 ? bytes : Encoding.Latin1.GetBytes(kept.Append(text, position, text.Length - position).ToString());
+    }
+
+    private (string Value, int Start, int End)? Find(string key, Action<int, int>? onMatch = null)
     {
         (string Value, int Start, int End)? last = null;
         int offset = 0;
@@ -76,6 +90,7 @@ internal sealed class JavaProperties(byte[] bytes)
             if (i < logical.Length && logical[i] is ':' or '=') i++;
             while (i < logical.Length && Space(logical[i])) i++;
             last = (Unescape(logical[i..]), start, end);
+            onMatch?.Invoke(start, offset);
         }
         return last;
     }
