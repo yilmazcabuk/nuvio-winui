@@ -8,7 +8,7 @@ using Nuvio.Domain.Streams;
 
 namespace Nuvio.Infrastructure.Streams;
 
-internal static class AddonPayload
+internal static partial class AddonPayload
 {
     internal static bool ValidId([NotNullWhen(true)] string? id) =>
         !string.IsNullOrWhiteSpace(id) && id.Length <= 1024 && !id.Any(char.IsControl) && !id.Contains("://");
@@ -28,7 +28,17 @@ internal static class AddonPayload
             var needsInput = required.ValueKind == JsonValueKind.Array && required.GetArrayLength() > 0 ||
                 extra.ValueKind == JsonValueKind.Array && extra.EnumerateArray().Any(field =>
                     Value(field, "isRequired").ToString().Equals("true", StringComparison.OrdinalIgnoreCase));
-            catalogs.Add(new AddonCatalog(type, id, needsInput));
+            var supported = Value(item, "extraSupported");
+            bool Supports(string name) =>
+                extra.ValueKind == JsonValueKind.Array && extra.EnumerateArray().Any(field => Text(field, "name") == name) ||
+                supported.ValueKind == JsonValueKind.Array && supported.EnumerateArray().Any(field => field.ToString() == name) ||
+                required.ValueKind == JsonValueKind.Array && required.EnumerateArray().Any(field => field.ToString() == name);
+            catalogs.Add(new AddonCatalog(type, id, needsInput)
+            {
+                Name = Label(item, "name"),
+                SupportsSearch = Supports("search"),
+                SupportsSkip = Supports("skip")
+            });
         }
         // A provider can legitimately be stream-only. An arbitrary HTTP 200 object cannot replace a saved catalog.
         if (!catalogs.Any(c => !c.RequiresExtras) && !OffersStreams(root))

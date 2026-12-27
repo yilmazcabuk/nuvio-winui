@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
+using Nuvio.Application.Catalog;
 using Nuvio.Application.Streams;
 using Nuvio.Domain.Accounts;
 using Nuvio.Domain.Streams;
@@ -7,7 +8,7 @@ using Nuvio.Domain.Streams;
 namespace Nuvio.Infrastructure.Streams;
 
 /// <summary>Reads one user-selected add-on. The provider never receives account credentials.</summary>
-public sealed class AddonStreamProvider : IStreamProvider, IDisposable
+public sealed partial class AddonStreamProvider : IStreamProvider, ICatalogPages, IDisposable
 {
     private const string ManifestSuffix = "/manifest.json";
     private readonly HttpClient client;
@@ -73,6 +74,19 @@ public sealed class AddonStreamProvider : IStreamProvider, IDisposable
         RequestAsync(Resource(manifest, "catalog", catalog.Type, catalog.Id),
             json => AddonPayload.Titles(json, catalog.Type), ct);
 
+    public Task<IReadOnlyList<LibraryTitle>> ReadAsync(CatalogRequest request, CancellationToken ct)
+    {
+        var (manifest, catalog, offset, query) = request;
+        if (offset < 0 || offset > 0 && !catalog.SupportsSkip || query.Length > 256 ||
+            query.Length > 0 && !catalog.SupportsSearch || query.Any(char.IsControl))
+            throw new StreamDiscoveryException("This catalog cannot load the requested page.");
+        var extra = new List<string>(2);
+        if (query.Length > 0) extra.Add("search=" + Uri.EscapeDataString(query));
+        if (offset > 0) extra.Add($"skip={offset}");
+        return RequestAsync(Resource(manifest, "catalog", catalog.Type, catalog.Id,
+            extra.Count == 0 ? "" : "/" + string.Join('&', extra)), json => AddonPayload.Titles(json, catalog.Type), ct);
+    }
+
     public Task<IReadOnlyList<Episode>> EpisodesAsync(string manifest, string seriesId, CancellationToken ct) =>
         RequestAsync(Resource(manifest, "meta", "series", seriesId), AddonPayload.Episodes, ct);
 
@@ -80,13 +94,13 @@ public sealed class AddonStreamProvider : IStreamProvider, IDisposable
         string manifest, string type, string videoId, CancellationToken ct) =>
         RequestAsync(Resource(manifest, "stream", type, videoId), AddonPayload.Streams, ct);
 
-    private string Resource(string manifest, string resource, string type, string id)
+    private string Resource(string manifest, string resource, string type, string id, string extra = "")
     {
         if (type is not ("movie" or "series") || !AddonPayload.ValidId(id))
             throw new StreamDiscoveryException("The add-on needs a valid title identifier.");
         var address = new Uri(ValidateProvider(manifest));
         var prefix = address.GetLeftPart(UriPartial.Path)[..^ManifestSuffix.Length];
-        return $"{prefix}/{resource}/{type}/{Uri.EscapeDataString(id)}.json{address.Query}";
+        return $"{prefix}/{resource}/{type}/{Uri.EscapeDataString(id)}{extra}.json{address.Query}";
     }
 
     private async Task<T> RequestAsync<T>(string url, Func<JsonElement, T> read, CancellationToken ct)

@@ -27,4 +27,9 @@ public sealed record Episode(string VideoId, int Season, int Number, string Titl
     }
 }
 
-public sealed record AddonCatalog(string Type, string Id, bool RequiresExtras);
+public sealed record AddonCatalog(string Type, string Id, bool RequiresExtras)
+{
+    public string? Name { get; init; }
+    public bool SupportsSearch { get; init; }
+    public bool SupportsSkip { get; init; }
+}
