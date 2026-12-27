@@ -3,13 +3,18 @@ using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Security.Principal;
 using System.Text;
+using System.Text.Json;
 using Microsoft.Win32;
+using Nuvio.Domain.Accounts;
+using Nuvio.Domain.Library;
+using Nuvio.Windows.Accounts;
 using static System.Environment;
 
 internal static class Rehearsal
 {
     private static readonly string InstallRoot = Path.Combine(GetFolderPath(SpecialFolder.ProgramFiles), "Nuvio");
     private static readonly string LegacyRoot = Path.Combine(GetFolderPath(SpecialFolder.ApplicationData), "Nuvio");
+    private static readonly string NativeRoot = Path.Combine(GetFolderPath(SpecialFolder.LocalApplicationData), "Nuvio.WinUI");
     private static readonly string Desktop = Path.Combine(GetFolderPath(SpecialFolder.CommonDesktopDirectory), "Nuvio.lnk");
     private static readonly string Menu = Path.Combine(GetFolderPath(SpecialFolder.CommonPrograms), "Nuvio", "Nuvio.lnk");
     private const string Association = @"SOFTWARE\Nuvio Media\Nuvio\Capabilities\URLAssociations";
@@ -32,7 +37,7 @@ internal static class Rehearsal
         using var identity = WindowsIdentity.GetCurrent();
         Require(Is64BitProcess && new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator),
             "An elevated disposable x64 Windows system is required");
-        Require(!Path.Exists(LegacyRoot) && !Path.Exists(Path.Combine(GetFolderPath(SpecialFolder.LocalApplicationData), "Nuvio.WinUI")) &&
+        Require(!Path.Exists(LegacyRoot) && !Path.Exists(NativeRoot) &&
             GetEnvironmentVariable("NUVIO_TEST_PROFILE") == null && Process.GetProcessesByName("Nuvio").Length == 0 &&
             Process.GetProcessesByName("Nuvio.Desktop").Length == 0, "Expected a new Windows profile");
         RequireAbsent();
@@ -51,7 +56,9 @@ internal static class Rehearsal
         var logs = Directory.CreateTempSubdirectory("Nuvio-MSI-").FullName;
         Console.WriteLine($"Rehearsal directory {logs}");
         var transform = RollbackTransform.Create(candidate, logs);
-        var fixtures = SeedPendingChanges();
+        // Distinct account/profile folders keep the synthetic pending queue out of Guest.
+        var fixtures = SeedPendingChanges(LegacyRoot, Path.Combine(NativeRoot, "Preview",
+            new string('A', 64), new string('B', 64), new string('C', 64)));
         var expected = Image("candidate", candidate);
         var expectedNext = next == null ? null : Image("next", next);
         CheckData();
@@ -88,8 +95,8 @@ internal static class Rehearsal
 
         void CheckData()
         {
-            foreach (var (name, hash) in fixtures)
-                Require(Hash(Path.Combine(LegacyRoot, name)) == hash, "Changed pending profile data");
+            foreach (var (path, hash) in fixtures)
+                Require(Hash(path) == hash, "Changed pending profile data");
             Require(originalStremio == Value(Classes + "stremio" + Command), "Third-party Stremio command changed");
         }
 
@@ -108,7 +115,9 @@ internal static class Rehearsal
         void FailUpgrade(string step)
         {
             var log = Execute(step, 1603, "/i", candidate.FilePath, "TRANSFORMS=" + transform);
-            Require(File.ReadAllText(log).Contains(RollbackTransform.Failure, StringComparison.Ordinal),
+            var bytes = File.ReadAllBytes(log).AsSpan();
+            Require(bytes.IndexOf(Encoding.Unicode.GetBytes(RollbackTransform.Failure)) >= 0 ||
+                bytes.IndexOf(Encoding.ASCII.GetBytes(RollbackTransform.Failure)) >= 0,
                 "MSI failed before reaching the rollback trigger");
         }
 
@@ -135,19 +144,30 @@ internal static class Rehearsal
         }
     }
 
-    private static Dictionary<string, string> SeedPendingChanges()
+    internal static Dictionary<string, string> SeedPendingChanges(string kotlin, string winui)
     {
         var hashes = new Dictionary<string, string>();
-        Directory.CreateDirectory(LegacyRoot);
+        Directory.CreateDirectory(kotlin);
         foreach (string name in new[] { "nuvio_library.properties", "nuvio_watch_progress.properties" })
         {
             using var source = typeof(Rehearsal).Assembly.GetManifestResourceStream(name) ??
                 throw new InvalidOperationException("Missing synthetic pending edits");
-            var path = Path.Combine(LegacyRoot, name);
+            var path = Path.Combine(kotlin, name);
             using (var output = File.Open(path, FileMode.CreateNew, FileAccess.Write))
                 source.CopyTo(output);
-            hashes.Add(name, Hash(path));
+            hashes.Add(path, Hash(path));
         }
+
+        Directory.CreateDirectory(winui);
+        var state = SavedLibraryState.Empty.Edit("add", new LibraryTitle("add", "movie", "Pending"), true)
+            .Edit("remove", null, true) with { Cursor = 42 };
+        var library = Path.Combine(winui, "saved-library-1.bin");
+        var bytes = JsonSerializer.SerializeToUtf8Bytes(state);
+        using (var output = File.Open(library, FileMode.CreateNew, FileAccess.Write))
+            output.Write(DpapiProtector.Protect(bytes));
+        Require(bytes.AsSpan().SequenceEqual(DpapiProtector.Unprotect(File.ReadAllBytes(library))),
+            "Cannot recover the synthetic pending queue");
+        hashes.Add(library, Hash(library));
         return hashes;
     }
 

@@ -30,7 +30,10 @@ switch (args)
             Console.WriteLine($"Verified Kotlin recovery image {Package.ReadLegacy(legacy[0]).Release}.");
         var scratch = Directory.CreateTempSubdirectory("NuvioInstaller-");
         File.Delete(RollbackTransform.Create(package, scratch.FullName));
+        var pending = Rehearsal.SeedPendingChanges(scratch.FullName, scratch.FullName);
+        foreach (var path in pending.Keys) File.Delete(path);
         scratch.Delete();
+        Console.WriteLine("Verified synthetic Kotlin edits and the Windows-protected queue in scratch storage.");
         break;
     default:
         throw new ArgumentException("Pass the x64 Nuvio MSI path. See docs/windows-installer.md for rehearsal commands.");
