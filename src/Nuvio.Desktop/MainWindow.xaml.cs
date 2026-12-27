@@ -56,8 +56,8 @@ public sealed partial class MainWindow : Window
         {
             try
             {
-                var titles = await DesktopServices.ReadCatalogAsync(directory, lifetime.Token);
-                ShowGuest(directory, titles, command.Length == 4 ? command[3] : null);
+                var catalog = await DesktopServices.ReadCatalogAsync(directory, lifetime.Token);
+                ShowGuest(directory, catalog.Titles, command.Length == 4 ? command[3] : null, catalog.Name);
             }
             catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
             catch (Exception e) when (e is IOException or InvalidDataException or ArgumentException or UnauthorizedAccessException)
@@ -95,12 +95,12 @@ public sealed partial class MainWindow : Window
             (profile, titles) => Browse(services.ForAccount(session, profile), profile, titles, "Library", null), SignOut);
     }
 
-    private void ShowGuest(string? catalog = null, IReadOnlyList<LibraryTitle>? titles = null, string? video = null)
+    private void ShowGuest(string? catalog = null, IReadOnlyList<LibraryTitle>? titles = null,
+        string? video = null, string heading = "Library")
     {
         if (signIn != null) server = signIn.Server;
         signIn = null;
-        Browse(services.ForGuest(catalog), null, titles ?? [],
-            catalog == null ? "Library" : "Featured documentaries - Movies", video);
+        Browse(services.ForGuest(catalog), null, titles ?? [], heading, video);
     }
 
     private void Browse(ProfileServices profile, AccountProfile? identity,

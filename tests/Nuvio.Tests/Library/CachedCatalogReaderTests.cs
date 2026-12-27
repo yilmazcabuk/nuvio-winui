@@ -13,7 +13,9 @@ public sealed class CachedCatalogReaderTests
             root = root.Parent;
         Assert.NotNull(root);
         var directory = Path.Combine(root.FullName, "tests", "VisualFixtures");
-        var titles = await new CachedCatalogReader(directory).ReadAsync();
+        var catalog = await new CachedCatalogReader(directory).ReadAsync();
+        Assert.Equal("Featured documentaries - Movies", catalog.Name);
+        var titles = catalog.Titles;
         Assert.Equal(10, titles.Count);
         var first = titles[0];
         Assert.Equal("movie-0", first.ContentId);

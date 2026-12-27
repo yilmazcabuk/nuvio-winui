@@ -3,6 +3,8 @@ using Nuvio.Domain.Accounts;
 
 namespace Nuvio.Infrastructure.Library;
 
+public sealed record CachedCatalog(string Name, IReadOnlyList<LibraryTitle> Titles);
+
 /// <summary>Reads a local add-on catalog with artwork stored beside its manifest.</summary>
 public sealed class CachedCatalogReader
 {
@@ -21,7 +23,7 @@ public sealed class CachedCatalogReader
             throw new ArgumentException("A local catalog directory is required.", nameof(directory));
     }
 
-    public async Task<IReadOnlyList<LibraryTitle>> ReadAsync(CancellationToken ct = default)
+    public async Task<CachedCatalog> ReadAsync(CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
         await using var stream = File.OpenRead(LocalFile("films.json"));
@@ -55,7 +57,7 @@ public sealed class CachedCatalogReader
                 Genres = item.Genres ?? []
             });
         }
-        return titles.AsReadOnly();
+        return new(string.IsNullOrWhiteSpace(catalog.Name) ? "Catalog" : catalog.Name.Trim(), titles.AsReadOnly());
     }
 
     private string? Artwork(string? name)
@@ -76,7 +78,7 @@ public sealed class CachedCatalogReader
         return file.FullName;
     }
 
-    private sealed record Catalog(Meta[] Metas);
+    private sealed record Catalog(Meta[] Metas, string? Name = null);
     private sealed record Meta(
         string Id, string Type, string Name, string? Poster = null, string? PosterShape = null,
         string? Background = null, string? Description = null, string? ReleaseInfo = null,

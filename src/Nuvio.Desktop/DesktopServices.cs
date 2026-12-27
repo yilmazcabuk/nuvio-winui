@@ -34,12 +34,13 @@ internal sealed class DesktopServices : IDisposable
         ? Path.Combine(root, "Guest")
         : ProfileDirectory.ForAccount(root, "Catalog", "Guest", Path.GetFullPath(catalog)), 1);
 
-    public static async Task<IReadOnlyList<LibraryTitle>> ReadCatalogAsync(string directory, CancellationToken ct)
+    public static async Task<(string Name, IReadOnlyList<LibraryTitle> Titles)> ReadCatalogAsync(
+        string directory, CancellationToken ct)
     {
-        var titles = await new CachedCatalogReader(directory).ReadAsync(ct);
+        var catalog = await new CachedCatalogReader(directory).ReadAsync(ct);
         ct.ThrowIfCancellationRequested();
         CoverSource.AllowCatalogDirectory(directory);
-        return titles;
+        return (catalog.Name, catalog.Titles);
     }
 
     public static void ResetCatalog() => CoverSource.AllowCatalogDirectory(null);
