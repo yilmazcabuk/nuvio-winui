@@ -13,7 +13,9 @@ internal static partial class AddonPayload
     internal static bool ValidId([NotNullWhen(true)] string? id) =>
         !string.IsNullOrWhiteSpace(id) && id.Length <= 1024 && !id.Any(char.IsControl) && !id.Contains("://");
 
-    internal static IReadOnlyList<AddonCatalog> Catalogs(JsonElement root)
+    internal static IReadOnlyList<AddonCatalog> Catalogs(JsonElement root) => Catalogs(root, false);
+
+    internal static IReadOnlyList<AddonCatalog> Catalogs(JsonElement root, bool allowSearch)
     {
         if (Value(root, "error").ValueKind is not (JsonValueKind.Undefined or JsonValueKind.Null or JsonValueKind.False))
             throw new StreamDiscoveryException("The add-on reported an error. Check its configuration.");
@@ -41,7 +43,7 @@ internal static partial class AddonPayload
             });
         }
         // A provider can legitimately be stream-only. An arbitrary HTTP 200 object cannot replace a saved catalog.
-        if (!catalogs.Any(c => !c.RequiresExtras) && !OffersStreams(root))
+        if (!catalogs.Any(c => !c.RequiresExtras || allowSearch && c.SupportsSearch) && !OffersStreams(root))
             throw new StreamDiscoveryException("This add-on has no supported catalogs or streams.");
         return catalogs;
     }

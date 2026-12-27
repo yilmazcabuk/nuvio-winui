@@ -13,7 +13,7 @@ public sealed class CatalogRow(CatalogRequest request, IReadOnlyList<LibraryTitl
     public IReadOnlyList<LibraryTitle> Titles { get; private set; } = cached;
     public IReadOnlyList<LibraryTitle> FirstPage { get; private set; } = cached;
     public bool Failed { get; private set; }
-    public bool Finished { get; private set; }
+    public bool Finished { get; private set; } = request.Catalog.Id.Length == 0;
     public bool Loading => Volatile.Read(ref reading) == 1;
 
     public async Task LoadAsync(CatalogPages pages, CancellationToken ct)
@@ -49,6 +49,15 @@ public sealed class CatalogFeed
         var rows = new List<CatalogRow>();
         foreach (var addon in installed.Where(item => item.Enabled))
         {
+            // Older protected profiles contain the first page per type but no catalog IDs.
+            // Keep their offline shelves visible until an explicit refresh obtains the manifest.
+            if (addon.Catalogs.Count == 0 && query.Length == 0)
+            {
+                foreach (var type in addon.Titles.GroupBy(t => t.CatalogType()))
+                    if (type.Key != null)
+                        rows.Add(new(new(addon.Manifest, new(type.Key, "", false)), type.ToArray()));
+                continue;
+            }
             var seeded = new HashSet<string>();
             foreach (var entry in addon.Catalogs
                 .Where(c => query.Length == 0 ? !c.RequiresExtras : c.SupportsSearch)
@@ -75,14 +84,19 @@ public sealed class CatalogFeed
 /// <summary>Replace a search as one operation, suppressing late results even from uncooperative transports.</summary>
 public sealed class CatalogSearch(CatalogPages pages, IReadOnlyList<SavedCatalog> installed)
 {
+    private readonly Lock selection = new();
     private CancellationTokenSource? pending;
 
     public async Task SearchAsync(string query, Action<IReadOnlyList<LibraryTitle>, bool> publish,
         CancellationToken ct, TimeSpan debounce = default)
     {
         using var request = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        var previous = Interlocked.Exchange(ref pending, request);
-        previous?.Cancel();
+        lock (selection)
+        {
+            var previous = pending;
+            pending = request;
+            previous?.Cancel();
+        }
         try
         {
             query = query.Trim();
@@ -91,7 +105,7 @@ public sealed class CatalogSearch(CatalogPages pages, IReadOnlyList<SavedCatalog
             var results = new CatalogFeed(pages, installed, query);
             await results.LoadAsync(_ =>
             {
-                lock (results)
+                lock (selection)
                 {
                     if (request.IsCancellationRequested || pending != request) return;
                     publish(results.Rows.SelectMany(r => r.Titles).DistinctBy(t => t.CatalogKey()).ToArray(),
@@ -100,6 +114,10 @@ public sealed class CatalogSearch(CatalogPages pages, IReadOnlyList<SavedCatalog
             }, request.Token);
         }
         catch (OperationCanceledException) when (request.IsCancellationRequested && !ct.IsCancellationRequested) { }
-        finally { Interlocked.CompareExchange(ref pending, null, request); }
+        finally
+        {
+            lock (selection)
+                if (pending == request) pending = null;
+        }
     }
 }

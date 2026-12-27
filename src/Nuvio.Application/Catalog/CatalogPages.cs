@@ -20,10 +20,10 @@ public sealed class CatalogPages(ICatalogPages source)
     private readonly Dictionary<CatalogRequest, Read> pending = [];
     private readonly SemaphoreSlim slots = new(6);
 
-    private sealed class Read
+    private sealed class Read(CancellationTokenSource lifetime, Task<IReadOnlyList<LibraryTitle>> task)
     {
-        public readonly CancellationTokenSource Lifetime = new();
-        public required Task<IReadOnlyList<LibraryTitle>> Task;
+        public CancellationTokenSource Lifetime => lifetime;
+        public Task<IReadOnlyList<LibraryTitle>> Task => task;
         public int Readers;
     }
 
@@ -35,8 +35,8 @@ public sealed class CatalogPages(ICatalogPages source)
         {
             if (!pending.TryGetValue(request, out read!) || read.Task.IsCompleted)
             {
-                read = new Read { Task = null! };
-                read.Task = FetchAsync(request, read.Lifetime.Token);
+                var lifetime = new CancellationTokenSource();
+                read = new(lifetime, FetchAsync(request, lifetime.Token));
                 pending[request] = read;
             }
             read.Readers++;

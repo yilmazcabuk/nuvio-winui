@@ -69,6 +69,9 @@ public sealed partial class AddonStreamProvider : IStreamProvider, ICatalogPages
     public Task<IReadOnlyList<AddonCatalog>> CatalogsAsync(string manifest, CancellationToken ct) =>
         RequestAsync(ValidateProvider(manifest), AddonPayload.Catalogs, ct);
 
+    public Task<IReadOnlyList<AddonCatalog>> DiscoverableCatalogsAsync(string manifest, CancellationToken ct) =>
+        RequestAsync(ValidateProvider(manifest), json => AddonPayload.Catalogs(json, true), ct);
+
     public Task<IReadOnlyList<LibraryTitle>> ReadCatalogAsync(
         string manifest, AddonCatalog catalog, CancellationToken ct) =>
         RequestAsync(Resource(manifest, "catalog", catalog.Type, catalog.Id),

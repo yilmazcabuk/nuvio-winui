@@ -187,6 +187,41 @@ public sealed class ProfileCatalogTests : IDisposable
         Assert.Null(await Store().ReadAsync(default));
     }
 
+    [Fact]
+    public async Task SearchOnlyCatalogIsQueriedOnlyWhenSearching()
+    {
+        var handler = new Responses { Manifest = """
+            {"catalogs":[{"type":"movie","id":"find","extraRequired":["search"]}]}
+            """ };
+        using var provider = new AddonStreamProvider(handler);
+        var catalog = new ProfileCatalog(new(provider), Store());
+        await catalog.InstallAsync("https://search.test", deferPages: true);
+        var pages = catalog.Streams.Pages!;
+        Assert.Empty(new Nuvio.Application.Catalog.CatalogFeed(pages, catalog.Installed).Rows);
+        var search = new Nuvio.Application.Catalog.CatalogFeed(pages, catalog.Installed, "eclipse");
+        await search.LoadAsync(_ => { }, default);
+        Assert.Equal(2, handler.Calls);
+        Assert.Equal("Eclipse", Assert.Single(Assert.Single(search.Rows).Titles).Name);
+        await catalog.CacheAsync(catalog.Installed, search, default);
+        Assert.Empty((await Store().ReadAsync(default))!.Titles);
+    }
+
+    [Fact]
+    public async Task PrePagingProfilesKeepTheirOfflineShelfWithoutGuessingEndpoints()
+    {
+        var handler = new Responses { Offline = true };
+        using var provider = new AddonStreamProvider(handler);
+        var catalog = new ProfileCatalog(new(provider), Store());
+        await Store().ReplaceAsync(new SavedCatalog("https://example.test/manifest.json",
+            [new("old", "movie", "Before")]), default);
+        await catalog.RestoreAsync();
+        var feed = new Nuvio.Application.Catalog.CatalogFeed(catalog.Streams.Pages!, catalog.Installed);
+        await feed.LoadAsync(_ => { }, default);
+        Assert.True(Assert.Single(feed.Rows).Finished);
+        Assert.Equal("Before", feed.Banner!.Name);
+        Assert.Equal(0, handler.Calls);
+    }
+
     private sealed class Responses : HttpMessageHandler
     {
         public int Calls { get; private set; }

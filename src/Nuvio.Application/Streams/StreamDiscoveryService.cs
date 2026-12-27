@@ -8,7 +8,7 @@ public sealed class StreamDiscoveryService(IStreamProvider provider)
 {
     public CatalogPages? Pages { get; } = provider is ICatalogPages source ? new CatalogPages(source) : null;
     internal Task<IReadOnlyList<AddonCatalog>> DescribeAsync(string manifest, CancellationToken ct) =>
-        provider.CatalogsAsync(manifest, ct);
+        provider.DiscoverableCatalogsAsync(manifest, ct);
 
     public string ValidateProvider(string url) => provider.ValidateProvider(url);
 

@@ -40,7 +40,9 @@ public sealed partial class ProfileCatalog
         {
             if (Installed != expected || feed.Rows.Count == 0 || feed.Rows.Any(row => row.Request.Query.Length > 0) ||
                 feed.Rows.All(row => row.Failed)) return;
-            var groups = feed.Rows.ToLookup(row => row.Request.Manifest);
+            var groups = feed.Rows.Where(row => row.Request.Catalog.Id.Length != 0)
+                .ToLookup(row => row.Request.Manifest);
+            if (groups.Count == 0) return;
             var next = expected.Select(provider =>
             {
                 var rows = groups[provider.Manifest];
