@@ -124,6 +124,10 @@ internal sealed class HomeViewModel(BrowseLibrary library, ProfileCatalog catalo
 
     public bool CanEdit(LibraryEntry entry) => !fixtures.Any(item => ReferenceEquals(item, entry.Title));
 
+    public LibraryEntry? Find(LibraryEntry selected) => selected.File is { } file
+        ? entries.FirstOrDefault(entry => entry.File?.Matches(file.Path) == true)
+        : entries.FirstOrDefault(entry => entry.File == null && entry.Title.CatalogKey() == selected.Title.CatalogKey());
+
     public async Task SetSavedAsync(LibraryEntry entry, bool keep)
     {
         if (!CanEdit(entry)) return;

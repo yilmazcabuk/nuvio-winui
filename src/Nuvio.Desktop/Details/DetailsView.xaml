@@ -6,6 +6,15 @@
     Background="#0D0D0D" FontFamily="{StaticResource BodyFace}" Foreground="{StaticResource PrimaryText}"
     Loaded="ViewLoaded" PreviewKeyDown="NavigateBack" PointerPressed="HandleMouseButton"
     SizeChanged="UpdateLayoutMetrics">
+    <UserControl.Resources>
+        <Style x:Key="HeroAction" TargetType="Button" BasedOn="{StaticResource IconButton}">
+            <Setter Property="Height" Value="56"/>
+            <Setter Property="Width" Value="56"/>
+            <Setter Property="Margin" Value="12,0,0,0"/>
+            <Setter Property="CornerRadius" Value="28"/>
+            <Setter Property="Background" Value="#D1222222"/>
+        </Style>
+    </UserControl.Resources>
     <Grid>
         <Grid.Background>
             <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
@@ -79,7 +88,7 @@
                                 <FontIcon x:Name="Chevron" Glyph="&#xE70D;" FontSize="12" Foreground="{StaticResource SecondaryText}"/>
                             </StackPanel>
                         </Button>
-                        <Grid x:Name="Actions" ColumnDefinitions="*,Auto"
+                        <Grid x:Name="Actions" ColumnDefinitions="*,Auto,Auto"
                               Margin="0,28,0,0" HorizontalAlignment="Left">
                             <Button x:Name="Play" Style="{StaticResource PrimaryButton}" Click="StartPlayback" AutomationProperties.AutomationId="DetailsPlay"
                                     Background="{StaticResource PrimaryText}" CornerRadius="28" BorderThickness="0">
@@ -98,15 +107,16 @@
                                     <TextBlock x:Name="PlayText" VerticalAlignment="Center" Text="Play"/>
                                 </StackPanel>
                             </Button>
-                            <Button x:Name="LocalActions" Grid.Column="1" Width="56" Height="56" Margin="12,0,0,0" CornerRadius="28" Background="#D1222222"
-                                    Padding="0" BorderThickness="0" ToolTipService.ToolTip="More actions"
-                                    AutomationProperties.Name="More actions" AutomationProperties.AutomationId="DetailsActions">
-                                <FontIcon Glyph="&#xE712;" FontSize="20"/>
-                                <Button.Flyout>
-                                    <MenuFlyout>
-                                        <MenuFlyoutItem Text="Remove from library" Click="RemoveFromLibrary" AutomationProperties.AutomationId="RemoveVideo"/>
-                                    </MenuFlyout>
-                                </Button.Flyout>
+                            <StackPanel x:Name="SecondaryActions" Grid.Column="1" Orientation="Horizontal" Visibility="Collapsed">
+                                <Button x:Name="Save" Style="{StaticResource HeroAction}" Click="ToggleSaved"
+                                        AutomationProperties.AutomationId="DetailsSave">
+                                    <FontIcon x:Name="SaveIcon" FontSize="21"/>
+                                </Button>
+                            </StackPanel>
+                            <Button x:Name="More" Grid.Column="2" Style="{StaticResource HeroAction}" Click="MoreActions"
+                                    ToolTipService.ToolTip="More actions" AutomationProperties.Name="More actions"
+                                    AutomationProperties.AutomationId="DetailsActions">
+                                <FontIcon x:Name="MoreIcon" Glyph="&#xE712;" FontSize="21"/>
                             </Button>
                         </Grid>
                         <Grid x:Name="Unavailable" Margin="0,28,0,0" ColumnDefinitions="Auto,*" ColumnSpacing="10">

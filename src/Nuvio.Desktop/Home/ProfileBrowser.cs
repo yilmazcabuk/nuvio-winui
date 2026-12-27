@@ -111,12 +111,12 @@ internal sealed class ProfileBrowser
     private void Inspect(LibraryEntry entry)
     {
         if (busy || cancelled) return;
-        var details = new DetailsView(entry);
+        var details = new DetailsView(entry, model.CanEdit(entry));
         details.BackRequested += (_, _) => ShowFeed();
         if (entry.File is { } video)
         {
             details.PlayRequested += (_, _) => RunAsync(() => PlayAsync(profile.Library.LocalPlayback(video)));
-            details.RemoveRequested += (_, _) => RunAsync(async () =>
+            details.SaveRequested += (_, _) => RunAsync(async () =>
             {
                 await model.RemoveAsync(video);
                 if (!cancelled) ShowFeed();
@@ -125,6 +125,14 @@ internal sealed class ProfileBrowser
         else
         {
             details.SourcesRequested += (_, _) => RunAsync(() => FindSourcesAsync(entry, details));
+            details.SaveRequested += (_, _) => RunAsync(async () =>
+            {
+                await model.SetSavedAsync(entry, !entry.InLibrary);
+                if (cancelled) return;
+                var updated = model.Find(entry);
+                if (updated == null) ShowFeed();
+                else details.UpdateEntry(entry = updated);
+            });
         }
         ShowOverlay(details);
     }

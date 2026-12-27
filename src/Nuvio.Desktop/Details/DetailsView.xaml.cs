@@ -14,16 +14,19 @@ namespace Nuvio.Desktop.Details;
 public sealed partial class DetailsView : UserControl
 {
     private readonly bool _local;
+    private readonly bool editable;
+    private readonly string metadata;
     private bool _expanded;
 
     public event EventHandler? BackRequested;
     public event EventHandler? PlayRequested;
     public event EventHandler? SourcesRequested;
-    public event EventHandler? RemoveRequested;
+    public event EventHandler? SaveRequested;
 
-    public DetailsView(LibraryEntry entry)
+    internal DetailsView(LibraryEntry entry, bool editable)
     {
         InitializeComponent();
+        this.editable = editable;
         _local = entry.File != null;
         var title = entry.Title;
         Heading.Text = title.Name;
@@ -52,8 +55,16 @@ public sealed partial class DetailsView : UserControl
         Synopsis.Text = title.Description?.Trim() ?? "";
         if (Synopsis.Text.Length == 0) Synopsis.Visibility = Visibility.Collapsed;
 
+        metadata = Metadata.Text;
+        UpdateEntry(entry);
+    }
+
+    internal void UpdateEntry(LibraryEntry entry)
+    {
+        Metadata.Text = metadata;
         var labels = new PlaybackLabels(entry);
-        LocalActions.Visibility = _local ? Visibility.Visible : Visibility.Collapsed;
+        More.Visibility = Save.Visibility = editable ? Visibility.Visible : Visibility.Collapsed;
+        SetAction(Save, SaveIcon, entry.InLibrary, "Add to library", "Remove from library", "\uE710", "\uE73E");
         Actions.Visibility = labels.CanOpen ? Visibility.Visible : Visibility.Collapsed;
         Unavailable.Visibility = labels.CanOpen ? Visibility.Collapsed : Visibility.Visible;
         if (entry.File != null)
@@ -124,8 +135,25 @@ public sealed partial class DetailsView : UserControl
         else SourcesRequested?.Invoke(this, EventArgs.Empty);
     }
 
-    private void RemoveFromLibrary(object sender, RoutedEventArgs args)
+    private void ToggleSaved(object sender, RoutedEventArgs args) => SaveRequested?.Invoke(this, EventArgs.Empty);
+
+    private void MoreActions(object sender, RoutedEventArgs args)
     {
-        if (_local) RemoveRequested?.Invoke(this, EventArgs.Empty);
+        bool open = SecondaryActions.Visibility != Visibility.Visible;
+        SecondaryActions.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+        SetAction(More, MoreIcon, open, "More actions", "Close actions", "\uE712", "\uE711");
+    }
+
+    private void SetAction(Button button, FontIcon icon, bool active, string label, string activeLabel,
+        string glyph, string activeGlyph)
+    {
+        var name = active ? activeLabel : label;
+        ToolTipService.SetToolTip(button, name);
+        AutomationProperties.SetName(button, name);
+        icon.Glyph = active ? activeGlyph : glyph;
+        button.Foreground = (Microsoft.UI.Xaml.Media.Brush)global::Microsoft.UI.Xaml.Application.Current.Resources[
+            active ? "Surface" : "PrimaryText"];
+        if (active) button.Background = (Microsoft.UI.Xaml.Media.Brush)global::Microsoft.UI.Xaml.Application.Current.Resources["PrimaryText"];
+        else button.ClearValue(BackgroundProperty);
     }
 }
