@@ -131,6 +131,10 @@ public sealed class ProfileSettingsTests : IDisposable
         public TaskCompletionSource<ProfileSettings?> Snapshot { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public ProfileSettings? Written { get; private set; }
         public Task<ProfileSettings?> ReadAsync(CancellationToken ct) => Snapshot.Task.WaitAsync(ct);
+        public Task<ProfileSettings> ReadImportAsync(string path, ProfileSettings defaults, CancellationToken ct) =>
+            throw new NotSupportedException();
+        public Task ExportAsync(string path, ProfileSettings value, CancellationToken ct) =>
+            throw new NotSupportedException();
         public Task WriteAsync(ProfileSettings value, CancellationToken ct)
         {
             Written = value;

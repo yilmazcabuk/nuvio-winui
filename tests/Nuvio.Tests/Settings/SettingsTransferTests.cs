@@ -1,0 +1,94 @@
+using System.Text.Json;
+using Nuvio.Application.Settings;
+using Nuvio.Domain.Settings;
+using Nuvio.Infrastructure.Settings;
+
+namespace Nuvio.Tests.Settings;
+
+public sealed class SettingsTransferTests : IDisposable
+{
+    private readonly DirectoryInfo root = Directory.CreateTempSubdirectory("nuvio-transfer-");
+    private readonly ProfileSettings custom = new(false, 30, false, true, LibrarySort.TitleDescending, LibraryFilter.Watched);
+    private string Transfer => Path.Combine(root.FullName, "preferences.json");
+    private string Active => Path.Combine(root.FullName, "settings.json");
+    private ProfileSettingsService Open() => new(new JsonProfileSettingsStore(root.FullName));
+
+    [Fact]
+    public async Task ExportIncludesOnlyAllowedSettingsAndPreviewNeverCommits()
+    {
+        await File.WriteAllTextAsync(Active, """
+            {"Version":1,"Future":{"flag":true},"Settings":{"ProviderToken":"secret","Theme":"night"}}
+            """);
+        var settings = Open();
+        await settings.LoadAsync();
+        await settings.ExportAsync(Transfer, custom);
+        var text = await File.ReadAllTextAsync(Transfer);
+        Assert.DoesNotContain("secret", text);
+        using var json = JsonDocument.Parse(text);
+        Assert.Equal("nuvio-winui.preferences", json.RootElement.GetProperty("Format").GetString());
+        Assert.Equal(1, json.RootElement.GetProperty("Version").GetInt32());
+        Assert.Equal(6, json.RootElement.GetProperty("Settings").EnumerateObject().Count());
+        var before = await File.ReadAllTextAsync(Active);
+        var draft = await settings.PreviewImportAsync(Transfer, settings.Current);
+        Assert.Equal(custom, draft);
+        Assert.Equal(new ProfileSettings(), settings.Current);
+        Assert.Equal(before, await File.ReadAllTextAsync(Active));
+
+        await settings.SaveAsync(draft);
+        var restarted = Open();
+        await restarted.LoadAsync();
+        Assert.Equal(custom, restarted.Current);
+        var saved = await File.ReadAllTextAsync(Active);
+        Assert.Contains("night", saved);
+        Assert.Contains("Future", saved);
+    }
+
+    [Fact]
+    public async Task PartialImportsKeepUnspecifiedChoicesAndDiscardUnknownExternalFields()
+    {
+        await File.WriteAllTextAsync(Transfer, """
+            {"Format":"nuvio-winui.preferences","Version":1,"Settings":{"StartFullscreen":false,"Token":"unused"}}
+            """);
+        var settings = Open();
+        var candidate = await settings.PreviewImportAsync(Transfer, custom);
+        Assert.Equal(custom with { StartFullscreen = false }, candidate);
+        await settings.SaveAsync(candidate);
+        Assert.DoesNotContain("unused", await File.ReadAllTextAsync(Active));
+    }
+
+    [Theory]
+    [InlineData("""{"Version":1,"Settings":{"RotationSeconds":5}}""")]
+    [InlineData("""{"Format":"other","Version":1,"Settings":{"RotationSeconds":5}}""")]
+    [InlineData("""{"Format":"nuvio-winui.preferences","Version":2,"Settings":{"RotationSeconds":5}}""")]
+    [InlineData("""{"Format":"nuvio-winui.preferences","Version":1,"Settings":{"Token":"unsupported"}}""")]
+    [InlineData("""{"Format":"nuvio-winui.preferences","Version":1,"Settings":{"RotationSeconds":0}}""")]
+    [InlineData("""{"Format":"nuvio-winui.preferences","Version":1,"Settings":{"Filter":"unexpected"}}""")]
+    [InlineData("""{"Format":"nuvio-winui.preferences","Version":1,"Settings":{"Filter":null}}""")]
+    [InlineData("""{"Format":"nuvio-winui.preferences","Version":1,"Settings":{"Filter":"All","Filter":"Watched"}}""")]
+    [InlineData("""{"Format":"nuvio-winui.preferences","Version":1,"Settings":null}""")]
+    public async Task IncompatibleFilesAreRejectedWithoutChangingTheActiveProfile(string text)
+    {
+        await File.WriteAllTextAsync(Transfer, text);
+        var settings = Open();
+        await settings.SaveAsync(custom);
+        await Assert.ThrowsAsync<InvalidDataException>(() => settings.PreviewImportAsync(Transfer, new()));
+        Assert.Equal(custom, settings.Current);
+        await settings.LoadAsync();
+        Assert.Equal(custom, settings.Current);
+    }
+
+    [Fact]
+    public async Task InterruptedExportsLeaveTheDestinationIntact()
+    {
+        var settings = Open();
+        await File.WriteAllTextAsync(Transfer, new string('x', 18 * 1024));
+        await Assert.ThrowsAsync<InvalidDataException>(() => settings.PreviewImportAsync(Transfer, new()));
+        await Assert.ThrowsAsync<InvalidDataException>(() => settings.ExportAsync(Active, custom));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            settings.ExportAsync(Transfer, custom, new CancellationToken(true)));
+        Assert.Equal(18 * 1024, new FileInfo(Transfer).Length);
+        Assert.Single(root.GetFiles());
+    }
+
+    public void Dispose() => root.Delete(true);
+}

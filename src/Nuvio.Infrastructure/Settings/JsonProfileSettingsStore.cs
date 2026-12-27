@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using Nuvio.Application.Settings;
 using Nuvio.Domain.Settings;
@@ -9,12 +10,19 @@ namespace Nuvio.Infrastructure.Settings;
 public sealed class JsonProfileSettingsStore(string profileDirectory) : IProfileSettingsStore
 {
     private const int Version = 1;
-    private sealed record Document(int Version, ProfileSettings Settings);
+    private const int MaxBytes = 16 * 1024;
+    private const string PortableFormat = "nuvio-winui.preferences";
+    private sealed record Document(int Version, JsonObject Settings, string? Format = null)
+    {
+        [JsonExtensionData] public Dictionary<string, JsonElement>? Other { get; init; }
+    }
 
     private static readonly JsonSerializerOptions Json = new()
     {
         RespectNullableAnnotations = true,
         RespectRequiredConstructorParameters = true,
+        AllowDuplicateProperties = false,
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
         Converters =
         {
             new JsonStringEnumConverter<LibrarySort>(allowIntegerValues: false),
@@ -23,39 +31,110 @@ public sealed class JsonProfileSettingsStore(string profileDirectory) : IProfile
     };
 
     private readonly string path = Path.Combine(Path.GetFullPath(profileDirectory), "settings.json");
+    private Document? original;
 
     public async Task<ProfileSettings?> ReadAsync(CancellationToken ct)
     {
-        ct.ThrowIfCancellationRequested();
+        original = null;
         try
         {
-            await using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete,
-                4096, FileOptions.Asynchronous);
-            if (file.Length > 16 * 1024) throw new InvalidDataException("Saved settings are too large.");
-            var data = await JsonSerializer.DeserializeAsync<Document>(file, Json, ct).ConfigureAwait(false);
-            return data is { Version: Version } ? data.Settings :
-                throw new InvalidDataException("Unsupported settings format.");
+            var document = await ReadDocumentAsync(path, null, ct).ConfigureAwait(false);
+            var value = Decode(document.Settings);
+            original = document;
+            return value;
         }
         catch (FileNotFoundException) { return null; }
         catch (DirectoryNotFoundException) { return null; }
-        catch (JsonException e) { throw new InvalidDataException("Could not read profile settings.", e); }
     }
 
     public async Task WriteAsync(ProfileSettings value, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        var pending = $"{path}.{Guid.NewGuid():N}.tmp";
+        // Keep unknown keys from this profile locally. Never transfer them to another profile.
+        var fields = JsonSerializer.SerializeToNode(value, Json)!.AsObject();
+        if (original != null)
+            foreach (var (name, data) in original.Settings)
+                if (!fields.ContainsKey(name)) fields[name] = data?.DeepClone();
+        var document = new Document(Version, fields) { Other = original?.Other };
+        await PublishAsync(path, document, ct).ConfigureAwait(false);
+        original = document;
+    }
+
+    public Task ExportAsync(string destination, ProfileSettings value, CancellationToken ct)
+    {
+        if (string.Equals(path, Path.GetFullPath(destination), StringComparison.OrdinalIgnoreCase) ||
+            !Path.GetExtension(destination).Equals(".json", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("Choose a separate JSON file.");
+        return PublishAsync(destination, new Document(Version, PortableFields(value), PortableFormat), ct);
+    }
+
+    public async Task<ProfileSettings> ReadImportAsync(string source, ProfileSettings defaults, CancellationToken ct)
+    {
+        var document = await ReadDocumentAsync(source, PortableFormat, ct).ConfigureAwait(false);
+        var fields = PortableFields(defaults);
+        var recognized = false;
+        foreach (var (name, data) in document.Settings)
+        {
+            if (!fields.ContainsKey(name)) continue;
+            fields[name] = data?.DeepClone();
+            recognized = true;
+        }
+        if (!recognized) throw new InvalidDataException("No supported preferences found.");
+        return Decode(fields);
+    }
+
+    // Explicit allowlist, independent of future additions to the on-disk profile.
+    private static JsonObject PortableFields(ProfileSettings value) => new()
+    {
+        [nameof(value.RotateFeatured)] = value.RotateFeatured,
+        [nameof(value.RotationSeconds)] = value.RotationSeconds,
+        [nameof(value.ShowContinueWatching)] = value.ShowContinueWatching,
+        [nameof(value.StartFullscreen)] = value.StartFullscreen,
+        [nameof(value.Sort)] = value.Sort.ToString(),
+        [nameof(value.Filter)] = value.Filter.ToString()
+    };
+
+    private static ProfileSettings Decode(JsonObject fields)
+    {
+        try { return fields.Deserialize<ProfileSettings>(Json) ?? throw new InvalidDataException("Missing preferences."); }
+        catch (JsonException e) { throw new InvalidDataException("Invalid preferences.", e); }
+    }
+
+    private static async Task<Document> ReadDocumentAsync(string source, string? format, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        try
+        {
+            await using var file = new FileStream(source, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete,
+                4096, FileOptions.Asynchronous);
+            if (file.Length > MaxBytes) throw new InvalidDataException("Saved settings are too large.");
+            var data = await JsonSerializer.DeserializeAsync<Document>(file, Json, ct).ConfigureAwait(false);
+            return data is { Version: Version } && data.Format == format ? data :
+                throw new InvalidDataException("Unsupported settings format.");
+        }
+        // JsonObject can surface a duplicate property as an ArgumentException.
+        catch (Exception e) when (e is JsonException or ArgumentException)
+        {
+            throw new InvalidDataException("Could not read profile settings.", e);
+        }
+    }
+
+    private static async Task PublishAsync(string destination, Document document, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        var pending = $"{destination}.{Guid.NewGuid():N}.tmp";
         try
         {
             await using (var file = new FileStream(pending, FileMode.CreateNew, FileAccess.Write, FileShare.None,
                 4096, FileOptions.Asynchronous))
             {
-                await JsonSerializer.SerializeAsync(file, new Document(Version, value), Json, ct).ConfigureAwait(false);
+                await JsonSerializer.SerializeAsync(file, document, Json, ct).ConfigureAwait(false);
                 await file.FlushAsync(ct).ConfigureAwait(false);
+                if (file.Length > MaxBytes) throw new InvalidDataException("Saved settings are too large.");
             }
             ct.ThrowIfCancellationRequested();
-            File.Move(pending, path, overwrite: true);
+            File.Move(pending, destination, overwrite: true);
         }
         finally { File.Delete(pending); }
     }
