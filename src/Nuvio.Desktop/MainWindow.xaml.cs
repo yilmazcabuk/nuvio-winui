@@ -5,6 +5,7 @@ using Nuvio.Desktop.Accounts;
 using Nuvio.Desktop.Home;
 using Nuvio.Desktop.Profiles;
 using Nuvio.Domain.Accounts;
+using Nuvio.Domain.Migration;
 using Windows.Graphics;
 using Windows.UI;
 
@@ -51,6 +52,21 @@ public sealed partial class MainWindow : Window
         var command = Environment.GetCommandLineArgs().Skip(1).ToArray();
         if (command is ["--guest"]) ShowGuest();
         else if (command is ["--play", var path]) ShowGuest(video: path);
+        else if (command is ["--profile-copy", ..])
+        {
+            try
+            {
+                if (command.Length != 2) throw new ArgumentException();
+                var copy = await services.OpenGuestCopyAsync(command[1], lifetime.Token);
+                Browse(copy, null, [], "Imported library", null);
+            }
+            catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+            catch (Exception e) when (e is MigrationException or IOException or InvalidDataException or
+                ArgumentException or UnauthorizedAccessException)
+            {
+                ShowSignIn("Could not open the guest copy. Choose the workspace created by ProfileMigration on this PC.");
+            }
+        }
         else if (command is ["--catalog", var directory, ..] &&
                  (command.Length == 2 || command is [_, _, "--play", _]))
         {

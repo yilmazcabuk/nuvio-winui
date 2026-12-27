@@ -1,11 +1,13 @@
 using Nuvio.Application.Accounts;
 using Nuvio.Application.Library;
+using Nuvio.Application.Migration;
 using Nuvio.Application.Playback;
 using Nuvio.Application.Settings;
 using Nuvio.Application.Streams;
 using Nuvio.Domain.Accounts;
 using Nuvio.Infrastructure.Accounts;
 using Nuvio.Infrastructure.Library;
+using Nuvio.Infrastructure.Migration;
 using Nuvio.Infrastructure.Playback;
 using Nuvio.Infrastructure.Settings;
 using Nuvio.Infrastructure.Storage;
@@ -53,6 +55,23 @@ internal sealed class DesktopServices : IDisposable
     public ProfileServices ForGuest(string? catalog) => Create(catalog is null
         ? Path.Combine(root, "Guest")
         : ProfileDirectory.ForAccount(root, "Catalog", "Guest", Path.GetFullPath(catalog)), 1);
+
+    public async Task<ProfileServices> OpenGuestCopyAsync(string workspace, CancellationToken ct)
+    {
+        var migration = new ProfileMigration(
+            new MigrationWorkspace(DpapiProtector.Protect, DpapiProtector.Unprotect), new KotlinProfileCodec());
+        try
+        {
+            var copy = await migration.InspectWorkspaceAsync(workspace, ct).ConfigureAwait(false);
+            ct.ThrowIfCancellationRequested();
+            return Create(Path.Combine(workspace, "profile"), copy.Slot);
+        }
+        catch (Exception error) when (error is System.Security.Cryptography.CryptographicException or
+            System.Text.Json.JsonException or NotSupportedException)
+        {
+            throw new InvalidDataException("Invalid profile copy.", error);
+        }
+    }
 
     public static async Task<(string Name, IReadOnlyList<LibraryTitle> Titles)> ReadCatalogAsync(
         string directory, CancellationToken ct)
