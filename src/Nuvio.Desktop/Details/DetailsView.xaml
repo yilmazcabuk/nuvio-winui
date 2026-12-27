@@ -79,7 +79,7 @@
                                 <FontIcon x:Name="Chevron" Glyph="&#xE70D;" FontSize="12" Foreground="{StaticResource SecondaryText}"/>
                             </StackPanel>
                         </Button>
-                        <Grid x:Name="Actions" ColumnDefinitions="*,56" ColumnSpacing="12"
+                        <Grid x:Name="Actions" ColumnDefinitions="*,Auto"
                               Margin="0,28,0,0" HorizontalAlignment="Left">
                             <Button x:Name="Play" Style="{StaticResource PrimaryButton}" Click="StartPlayback" AutomationProperties.AutomationId="DetailsPlay"
                                     Background="{StaticResource PrimaryText}" CornerRadius="28" BorderThickness="0">
@@ -98,7 +98,7 @@
                                     <TextBlock x:Name="PlayText" VerticalAlignment="Center" Text="Play"/>
                                 </StackPanel>
                             </Button>
-                            <Button Grid.Column="1" Width="56" Height="56" CornerRadius="28" Background="#D1222222"
+                            <Button x:Name="LocalActions" Grid.Column="1" Width="56" Height="56" Margin="12,0,0,0" CornerRadius="28" Background="#D1222222"
                                     Padding="0" BorderThickness="0" ToolTipService.ToolTip="More actions"
                                     AutomationProperties.Name="More actions" AutomationProperties.AutomationId="DetailsActions">
                                 <FontIcon Glyph="&#xE712;" FontSize="20"/>
@@ -111,7 +111,7 @@
                         </Grid>
                         <Grid x:Name="Unavailable" Margin="0,28,0,0" ColumnDefinitions="Auto,*" ColumnSpacing="10">
                             <FontIcon Glyph="&#xE946;" FontSize="18" Foreground="#CCD3DC"/>
-                            <TextBlock Grid.Column="1" Text="Streaming isn’t available for this catalog title."
+                            <TextBlock Grid.Column="1" Text="Streams are available for movies and series."
                                        FontFamily="{StaticResource BodyFace}" Foreground="#CCD3DC"
                                        FontSize="16" TextWrapping="Wrap"/>
                         </Grid>

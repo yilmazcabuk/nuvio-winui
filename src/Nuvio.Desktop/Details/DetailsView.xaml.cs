@@ -17,6 +17,7 @@ public sealed partial class DetailsView : UserControl
 
     public event EventHandler? BackRequested;
     public event EventHandler? PlayRequested;
+    public event EventHandler? SourcesRequested;
     public event EventHandler? RemoveRequested;
 
     public DetailsView(LibraryEntry entry)
@@ -51,19 +52,29 @@ public sealed partial class DetailsView : UserControl
         Synopsis.Text = title.Description?.Trim() ?? "";
         if (Synopsis.Text.Length == 0) Synopsis.Visibility = Visibility.Collapsed;
 
-        Actions.Visibility = _local ? Visibility.Visible : Visibility.Collapsed;
-        Unavailable.Visibility = _local ? Visibility.Collapsed : Visibility.Visible;
+        bool series = title.ContentType.Equals("series", StringComparison.OrdinalIgnoreCase);
+        bool playable = _local || series || title.ContentType.Equals("movie", StringComparison.OrdinalIgnoreCase);
+        LocalActions.Visibility = _local ? Visibility.Visible : Visibility.Collapsed;
+        Actions.Visibility = playable ? Visibility.Visible : Visibility.Collapsed;
+        Unavailable.Visibility = playable ? Visibility.Collapsed : Visibility.Visible;
         if (entry.File != null)
         {
             var extension = Path.GetExtension(entry.File.Path).TrimStart('.').ToUpperInvariant();
             Metadata.Text = $"Local video    {extension}";
             if (entry.Progress is { DurationMs: > 0 } stored)
                 Metadata.Text += $"    {Clock(stored.DurationMs)}";
-            if (entry.Progress is { IsCompleted: true }) Metadata.Text += "    Watched";
-            if (entry.CanResume && entry.Progress != null)
-                PlayText.Text = $"Resume at {Clock(entry.Progress.ResumePosition(0))}";
-            AutomationProperties.SetName(Play, PlayText.Text);
         }
+        if (entry.Progress is { IsCompleted: true } && !series) Metadata.Text += "    Watched";
+        if (series) PlayText.Text = "Choose episode";
+        if (entry.CanResume && entry.Progress is { } resume)
+        {
+            string at = Clock(resume.ResumePosition(0));
+            if (!series) PlayText.Text = $"Resume at {at}";
+            else if (resume.Session is { SeasonNumber: int season, EpisodeNumber: int number } &&
+                     !string.IsNullOrWhiteSpace(resume.Session.VideoId))
+                PlayText.Text = $"Resume S{season} E{number} at {at}";
+        }
+        AutomationProperties.SetName(Play, PlayText.Text);
     }
 
     private static string Clock(long milliseconds)
@@ -75,7 +86,7 @@ public sealed partial class DetailsView : UserControl
     }
 
     private void ViewLoaded(object sender, RoutedEventArgs args) =>
-        (_local ? Play : Back).Focus(FocusState.Programmatic);
+        (Actions.Visibility == Visibility.Visible ? Play : Back).Focus(FocusState.Programmatic);
 
     private void UpdateLayoutMetrics(object sender, SizeChangedEventArgs args)
     {
@@ -127,6 +138,7 @@ public sealed partial class DetailsView : UserControl
     private void StartPlayback(object sender, RoutedEventArgs args)
     {
         if (_local) PlayRequested?.Invoke(this, EventArgs.Empty);
+        else SourcesRequested?.Invoke(this, EventArgs.Empty);
     }
 
     private void RemoveFromLibrary(object sender, RoutedEventArgs args)
