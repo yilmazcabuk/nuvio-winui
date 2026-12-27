@@ -1,9 +1,10 @@
 <Project Sdk="WixToolset.Sdk/5.0.2">
+  <Import Project="Release.props" />
   <PropertyGroup>
     <InstallerPlatform>x64</InstallerPlatform>
-    <OutputName>Nuvio-Windows-x64-0.1.45-beta</OutputName>
+    <OutputName>$(NuvioAssetName)</OutputName>
     <PublishDirectory Condition="'$(PublishDirectory)' == ''">$(MSBuildThisFileDirectory)..\artifacts\win-x64</PublishDirectory>
-    <DefineConstants>PublishDirectory=$([System.IO.Path]::GetFullPath('$(PublishDirectory)'))</DefineConstants>
+    <DefineConstants>PublishDirectory=$([System.IO.Path]::GetFullPath('$(PublishDirectory)'));InstallerVersion=$(NuvioInstallerVersion)</DefineConstants>
   </PropertyGroup>
   <Target Name="RequirePublishedApplication" BeforeTargets="BeforeBuild">
     <Error Condition="!Exists('$(PublishDirectory)\Nuvio.Desktop.exe') or !Exists('$(PublishDirectory)\Nuvio.Desktop.dll') or !Exists('$(PublishDirectory)\Assets\Nuvio.ico')"

@@ -1,0 +1,13 @@
+<Project>
+  <PropertyGroup>
+    <NuvioReleaseVersion Condition="'$(NuvioReleaseVersion)' == ''">0.1.45-beta</NuvioReleaseVersion>
+    <!-- Match the Kotlin installer. Windows Installer only compares three numeric fields. -->
+    <_VersionCore>$([System.Text.RegularExpressions.Regex]::Replace('$(NuvioReleaseVersion)', '-.*$', ''))</_VersionCore>
+    <NuvioInstallerVersion>$([System.Text.RegularExpressions.Regex]::Replace('$(_VersionCore)', '^0\.', '1.'))</NuvioInstallerVersion>
+    <NuvioAssetName>Nuvio-Windows-x64-$(NuvioReleaseVersion)</NuvioAssetName>
+  </PropertyGroup>
+  <Target Name="ValidateNuvioRelease" BeforeTargets="BeforeBuild">
+    <Error Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch('$(NuvioReleaseVersion)', '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-beta)?$'))"
+           Text="Use a three-part NuvioReleaseVersion with optional -beta suffix." />
+  </Target>
+</Project>

@@ -1,8 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../packaging/Release.props" />
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <Version>0.1.45-beta</Version>
-    <FileVersion>1.1.45.0</FileVersion>
+    <Version>$(NuvioReleaseVersion)</Version>
+    <FileVersion>$(NuvioInstallerVersion).0</FileVersion>
     <Product>Nuvio</Product>
     <Company>Nuvio Media</Company>
     <TargetFramework>net11.0-windows10.0.26100.0</TargetFramework>

@@ -1,5 +1,5 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
-  <Package Name="Nuvio" Manufacturer="Nuvio Media" Language="1033" Version="1.1.45"
+  <Package Name="Nuvio" Manufacturer="Nuvio Media" Language="1033" Version="$(var.InstallerVersion)"
            UpgradeCode="395990ee-9b8a-3548-922c-e7a23a495b8d" Scope="perMachine" InstallerVersion="500">
     <!-- The old machine-wide uninstaller removes its installation tree. Run it before copying
          replacement files, inside the Windows Installer rollback transaction. -->
