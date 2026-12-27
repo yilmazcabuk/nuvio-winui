@@ -237,6 +237,37 @@ public sealed class NextUpResolverTests
         Assert.Equal(expectedUpcoming, string.Join(",", premieres.Select(entry => entry.Title.ContentId)));
     }
 
+    [Fact]
+    public async Task ArtworkNeverChangesTheResumeTargetOrReusesANextUpResult()
+    {
+        var catalog = new ProfileCatalog(new(source), source);
+        await catalog.RestoreAsync();
+        var resolver = new NextUpResolver(catalog, new Clock());
+        var completed = Show("show");
+        var partial = PlaybackProgress.Capture(completed.Progress!.Session, 35000, 600000, false, 40)!;
+        var resume = Assert.Single(BrowseLibrary.Project([], [partial], [completed.Title]));
+        var hidden = resume with { Progress = partial with { HistoryOnly = true } };
+        Assert.Empty(await resolver.ResolveAsync([resume], [], default).ToArrayAsync());
+        Assert.Empty(await resolver.ResolveAsync([hidden], [], default, includeResumeArtwork: true).ToArrayAsync());
+        Assert.Equal(0, source.Requests);
+        var next = Assert.Single(await resolver.ResolveAsync([completed], [], default).ToArrayAsync());
+        Assert.Equal(2, next.NextEpisode!.Number);
+        for (var attempt = 0; attempt < 2; attempt++)
+        {
+            var enriched = Assert.Single(await resolver.ResolveAsync([resume], [completed.Completion!.Key],
+                default, includeResumeArtwork: true).ToArrayAsync());
+            Assert.True(enriched.CanResume);
+            Assert.Null(enriched.NextEpisode);
+            Assert.Equal("https://images.test/one", enriched.ResumeMetadata!.Thumbnail);
+            Assert.Equal("reassigned", enriched.ResumeMetadata.VideoId);
+            Assert.Same(partial, enriched.Progress);
+            Assert.Equal("previous", enriched.Progress!.Session.VideoId);
+        }
+        Assert.Equal(2, source.Requests);
+        var again = Assert.Single(await resolver.ResolveAsync([completed], [], default).ToArrayAsync());
+        Assert.Equal(2, again.NextEpisode!.Number);
+    }
+
     private sealed class Clock : TimeProvider
     {
         public DateTimeOffset Now { get; set; } = DateTimeOffset.UnixEpoch;
@@ -262,7 +293,8 @@ public sealed class NextUpResolverTests
             if (OnRequest != null) await OnRequest(ct);
             if (seriesId == "slow") await Block.WaitAsync(ct);
             if (seriesId == "broken") throw new StreamDiscoveryException("Unavailable");
-            return [new("new", 1, 2, "Next") { Released = Released }, new("reassigned", 1, 1, "First")];
+            return [new("new", 1, 2, "Next") { Released = Released },
+                new("reassigned", 1, 1, "First") { Thumbnail = "https://images.test/one" }];
         }
         public Task<IReadOnlyList<LibraryTitle>> ReadCatalogAsync(string manifest, AddonCatalog catalog, CancellationToken ct) =>
             throw new InvalidOperationException();

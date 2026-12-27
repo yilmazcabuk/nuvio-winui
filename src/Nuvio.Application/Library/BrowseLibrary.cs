@@ -15,6 +15,8 @@ public sealed record LibraryEntry(LibraryTitle Title, LocalVideo? File, Playback
         && Progress.ResumePosition(0) > 0;
     public NextUp? Completion { get; internal init; }
     public Episode? NextEpisode { get; internal init; }
+    // Optional display metadata. Playback always rechecks the saved episode against the current provider.
+    public Episode? ResumeMetadata { get; internal init; }
     public bool IsUpcoming { get; internal init; }
     public bool NextUpHidden { get; internal init; }
     public bool HasNextUp => NextEpisode != null || NextUpHidden;
