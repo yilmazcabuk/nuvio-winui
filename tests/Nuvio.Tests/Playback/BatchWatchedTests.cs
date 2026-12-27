@@ -41,11 +41,42 @@ public sealed class BatchWatchedTests
         finally { root.Delete(true); }
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task FailedPreferenceWriteLeavesTheCommittedMarkReadyToSync(bool tooManyPending)
+    {
+        var root = Directory.CreateTempSubdirectory("nuvio-watched-");
+        try
+        {
+            var clock = new Clock();
+            var history = new JsonHistoryStore(root.FullName);
+            var restore = new Restorer { Failure = tooManyPending ? new InvalidDataException() : new IOException() };
+            var edits = new PlaybackProgressService(new AccountPlaybackStore(history, clock), clock, restore);
+            var episode = new PlaybackSession(1, "show-1", "1", "E1", 1, 1) { IsCatalog = true };
+
+            var warning = await Assert.ThrowsAsync<NextUpRestoreException>(() => edits.MarkWatchedAsync(episode, true));
+            Assert.Same(restore.Failure, warning.InnerException);
+            var committed = Assert.Single((await history.ReadAsync(1, default)).Rows);
+            Assert.True(committed.WatchedRevision > 0);
+            Assert.True(committed.Value.IsCompleted);
+            Assert.Equal(new WatchedHistory(1, 1000), committed.Value.Watched);
+
+            restore.Failure = null;
+            await edits.MarkWatchedAsync(episode, true);
+            Assert.Equal(committed, Assert.Single((await history.ReadAsync(1, default)).Rows));
+            Assert.Equal(["show-1"], Assert.Single(restore.Batches));
+        }
+        finally { root.Delete(true); }
+    }
+
     private sealed class Restorer : INextUpRestorer
     {
+        public Exception? Failure { get; set; }
         public List<IReadOnlyList<string>> Batches { get; } = [];
         public Task RestoreNextUpAsync(IReadOnlyList<string> seriesIds, CancellationToken ct)
         {
+            if (Failure != null) return Task.FromException(Failure);
             Batches.Add(seriesIds);
             return Task.CompletedTask;
         }

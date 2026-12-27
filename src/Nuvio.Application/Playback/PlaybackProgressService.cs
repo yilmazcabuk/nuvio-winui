@@ -7,6 +7,10 @@ public interface INextUpRestorer
     Task RestoreNextUpAsync(IReadOnlyList<string> seriesIds, CancellationToken ct);
 }
 
+/// <summary>The history transaction succeeded. Callers should publish and sync the committed marks.</summary>
+public sealed class NextUpRestoreException(Exception cause)
+    : Exception("Watch history was saved, but Next Up could not be restored.", cause);
+
 public sealed class PlaybackProgressService(IPlaybackProgressStore store, TimeProvider clock,
     INextUpRestorer? nextUp = null)
 {
@@ -74,7 +78,14 @@ public sealed class PlaybackProgressService(IPlaybackProgressStore store, TimePr
         {
             var series = items.Where(s => s.IsCatalog && s.SeasonNumber != null && s.EpisodeNumber != null)
                 .Select(s => s.ParentMetaId).Distinct(StringComparer.Ordinal).ToArray();
-            if (series.Length != 0) await nextUp.RestoreNextUpAsync(series, ct).ConfigureAwait(false);
+            if (series.Length != 0)
+            {
+                try { await nextUp.RestoreNextUpAsync(series, ct).ConfigureAwait(false); }
+                catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException)
+                {
+                    throw new NextUpRestoreException(error);
+                }
+            }
         }
         return marked;
     }

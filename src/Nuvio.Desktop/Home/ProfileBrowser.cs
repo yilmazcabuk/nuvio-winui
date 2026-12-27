@@ -233,13 +233,21 @@ internal sealed partial class ProfileBrowser
 
     private async Task EditHistoryAsync(DetailsView details, Task edit)
     {
-        await edit;
+        string? warning = null;
+        try { await edit; }
+        catch (NextUpRestoreException error) { warning = error.Message; }
         if (cancelled) return;
         await model.ReloadAsync();
+        if (cancelled) return;
         UpdateDetails(details);
         if (details.Entry.File == null)
             model.RequestSync(ProfileResources.History |
                 (profile.Settings.HasPendingChanges ? ProfileResources.Preferences : ProfileResources.None));
+        if (warning != null)
+        {
+            ShowFeed();
+            model.Error = warning;
+        }
     }
 
     private void UpdateDetails(DetailsView details)
