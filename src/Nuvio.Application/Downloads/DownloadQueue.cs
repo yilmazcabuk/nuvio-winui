@@ -174,6 +174,7 @@ public sealed partial class DownloadQueue(int slot, IDownloadStore store, params
 
     private async Task StopCoreAsync()
     {
+        lifetime.Cancel();
         Task drain;
         await writer.WaitAsync().ConfigureAwait(false);
         try
@@ -182,7 +183,7 @@ public sealed partial class DownloadQueue(int slot, IDownloadStore store, params
             drain = CancelActive(null);
         }
         finally { writer.Release(); }
-        await drain.ConfigureAwait(false);
+        await Task.WhenAll(drain, EndPreviewAsync()).ConfigureAwait(false);
         foreach (var engine in engines) engine.Dispose();
         store.Dispose();
     }

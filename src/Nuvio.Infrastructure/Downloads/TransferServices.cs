@@ -1,4 +1,5 @@
 using Nuvio.Application.Downloads;
+using Nuvio.Infrastructure.Torrents;
 
 namespace Nuvio.Infrastructure.Downloads;
 
@@ -9,6 +10,6 @@ public static class TransferServices
     {
         var files = new DownloadFiles(directory, slot);
         return new DownloadQueue(slot, new DownloadStore(files, slot, protect, unprotect),
-            new DirectTransfer(files, handler));
+            new DirectTransfer(files, handler), new TorrentEngine(files.Root));
     }
 }
