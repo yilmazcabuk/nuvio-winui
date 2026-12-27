@@ -7,7 +7,7 @@ using Nuvio.Domain.Updates;
 using Nuvio.Infrastructure.Updates;
 using Nuvio.Windows.Updates;
 
-/// <summary>Exercise the feed and read-only MSI inspection with real package bytes. Never invoke the installer.</summary>
+/// <summary>Exercise the feed and a cancelled handoff with real package bytes. Never invoke the installer.</summary>
 internal static class OfflineUpdate
 {
     private const string Repository = "fixture/windows-releases";
@@ -20,27 +20,71 @@ internal static class OfflineUpdate
             CheckRejections(image, root.FullName);
             using var feed = new GitHubUpdates(root.FullName, Repository, new Assets(image));
             var client = new UpdateService(feed, "0.1.44-beta");
-            var check = await client.CheckAsync(UpdateChannel.AllReleases);
-            if (check.Available is not { } offer || offer.ProductVersion != image.Version)
-                throw new InvalidDataException("The updater could not select this MSI for the original installation.");
-
-            using var verified = await feed.DownloadVerifiedAsync(offer, null, default);
-            if (!WindowsUpdateInstaller.MatchesPackage(verified.Path, offer.ProductVersion) ||
-                WindowsUpdateInstaller.MatchesPackage(verified.Path, new Version(1, 1, 44)))
-                throw new InvalidDataException("The read-locked download failed MSI identity validation.");
+            var offer = await CheckChannelsAsync(image, feed, client);
+            using var verified = await client.DownloadAsync(offer);
+            using var cancellation = new CancellationTokenSource();
             try
             {
-                using var writer = File.Open(verified.Path, FileMode.Open, FileAccess.Write, FileShare.ReadWrite);
-                throw new InvalidDataException("The verified installer is writable before handoff.");
+                await verified.InstallAsync(new Inspection(offer), _ =>
+                {
+                    cancellation.Cancel();
+                    return Task.CompletedTask;
+                }, cancellation.Token);
+                throw new InvalidDataException("Cancellation did not stop the update.");
             }
-            catch (IOException error) when ((error.HResult & 0xffff) == 32) { } // ERROR_SHARING_VIOLATION
+            catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
         }
         finally
         {
             // Disposal must discard the verified copy and its private directory.
             root.Delete(recursive: false);
         }
-        Console.WriteLine("Verified offline feed, read-locked installer identity and discard. No installer launched.");
+        Console.WriteLine("Verified offline channels, read-locked installer identity and discard on cancellation.");
+    }
+
+    private static async Task<DesktopUpdate> CheckChannelsAsync(Package image, IUpdateFeed feed, UpdateService client)
+    {
+        var check = await client.CheckAsync(UpdateChannel.AllReleases);
+        if (!check.ShouldNotify || check.Available is not { } offer || offer.Tag != image.Release ||
+            offer.ProductVersion != image.Version)
+            throw new InvalidDataException("The updater could not select this MSI for the original installation.");
+
+        var beta = await client.CheckAsync(UpdateChannel.Beta);
+        var stable = await client.CheckAsync(UpdateChannel.Stable);
+        bool preview = image.Release.Contains('-');
+        if (beta.Available?.Tag != offer.Tag || stable.WaitingForStable != preview ||
+            stable.Available?.Tag != (preview ? null : offer.Tag))
+            throw new InvalidDataException("This release appeared on the wrong update channel.");
+
+        var installed = new UpdateService(feed, image.Release);
+        if ((await installed.CheckAsync(UpdateChannel.AllReleases)).Available != null ||
+            (await client.CheckAsync(UpdateChannel.AllReleases, offer.Tag)).ShouldNotify ||
+            !(await client.CheckAsync(UpdateChannel.AllReleases, offer.Tag, force: true)).ShouldNotify)
+            throw new InvalidDataException("The same version or dismissed release produced an unexpected notice.");
+        return offer;
+    }
+
+    // Exercise the same verified lease used during confirmation. This adapter has no process launcher.
+    private sealed class Inspection(DesktopUpdate offer) : IUpdateInstaller
+    {
+        public Task VerifyAsync(string path, CancellationToken ct)
+        {
+            ct.ThrowIfCancellationRequested();
+            if (Path.GetFileName(path) != offer.AssetName ||
+                !WindowsUpdateInstaller.MatchesPackage(path, offer.ProductVersion) ||
+                WindowsUpdateInstaller.MatchesPackage(path, new Version(1, 1, 44)))
+                throw new InvalidDataException("The read-locked download failed MSI identity validation.");
+            try
+            {
+                using var writer = File.Open(path, FileMode.Open, FileAccess.Write, FileShare.ReadWrite);
+                throw new InvalidDataException("The verified installer is writable before handoff.");
+            }
+            catch (IOException error) when ((error.HResult & 0xffff) == 32) { } // ERROR_SHARING_VIOLATION
+            return Task.CompletedTask;
+        }
+
+        public Task StartAsync(string path, CancellationToken ct) =>
+            throw new InvalidOperationException("The cancelled update reached the installer.");
     }
 
     // Change one table or summary field per scratch image. Never install a copy or edit the input.
