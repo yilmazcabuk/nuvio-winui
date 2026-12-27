@@ -1,5 +1,13 @@
+using Nuvio.Windows.Updates;
+
 switch (args)
 {
+    case ["--signed", var launcher, var msi]:
+        var signed = Package.ReadImage(msi);
+        if (!WindowsUpdateInstaller.SamePublisher(Path.GetFullPath(launcher), signed.FilePath))
+            throw new InvalidDataException("The updater could not confirm a trusted matching publisher.");
+        signed.Checksum(write: true);
+        break;
     case ["--hosted-ci", var current]:
         Rehearsal.Run(current, null, null);
         break;

@@ -5,6 +5,7 @@
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="../../src/Nuvio.Windows/Nuvio.Windows.csproj" />
     <EmbeddedResource Include="../Nuvio.Tests/Migration/Fixtures/nuvio_library.properties;../Nuvio.Tests/Migration/Fixtures/nuvio_watch_progress.properties">
       <LogicalName>%(Filename)%(Extension)</LogicalName>
     </EmbeddedResource>

@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
+using Nuvio.Windows.Updates;
 
 internal sealed record Package(string FilePath, string ProductCode, Version Version, string Release)
 {
@@ -26,8 +27,11 @@ internal sealed record Package(string FilePath, string ProductCode, Version Vers
         try
         {
             dynamic database = installer.OpenDatabase(path, 0);
-            try { return Inspect(database, path); }
+            Package image;
+            try { image = Inspect(database, path); }
             finally { Marshal.FinalReleaseComObject(database); }
+            Require(WindowsUpdateInstaller.MatchesPackage(path, image.Version), "updater compatibility");
+            return image;
         }
         finally { Marshal.FinalReleaseComObject(installer); }
     }
