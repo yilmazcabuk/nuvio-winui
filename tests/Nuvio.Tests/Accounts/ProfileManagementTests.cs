@@ -76,6 +76,48 @@ public sealed partial class NativeAccountTests
     }
 
     [Fact]
+    public async Task NativeBackgroundCatalogIsOnDemandPublicAndVersioned()
+    {
+        var (account, _) = await ProfileListAsync();
+        handler.Reply("""
+            [{"id":"sky-lagoon","display_name":"Lagoon","storage_path":"sky/lagoon.jpg","asset_version":9},
+             {"id":"sky-ember","display_name":"Ember","storage_path":"../invalid","asset_version":1}]
+            """);
+        var background = Assert.Single(await accounts.BackgroundsAsync(account));
+        Assert.Equal(new Call("GET", Server + "/v1/backgrounds/catalog", null, null), Assert.Single(handler.Calls));
+        Assert.Equal("Lagoon", background.Name);
+        Assert.Equal(Server + "/v1/storage/membership-profile-backgrounds/sky/lagoon.jpg?v=9", background.Url);
+    }
+
+    [Theory]
+    [InlineData("keep")]
+    [InlineData("reset")]
+    [InlineData("replace")]
+    public async Task ProfileEditOnlyChangesBackgroundWhenExplicitlySelected(string action)
+    {
+        var custom = Profiles.Replace("\"name\":\"Alex\"",
+            "\"name\":\"Alex\",\"profile_background_url\":\"https://custom.invalid/photo\",\"profile_background_id\":null");
+        var (account, profiles) = await ProfileListAsync(custom);
+        Assert.Equal("https://custom.invalid/photo", profiles[0].ProfileBackgroundUrl);
+        var identity = new ProfileIdentity("Renamed", "#BCAD22",
+            Background: action == "replace" ? new("sky-ember", "Ember", "https://fixture.invalid/asset") : null,
+            ResetBackground: action == "reset");
+        handler.Reply(custom);
+        handler.Reply(Profiles);
+        await accounts.SaveProfileAsync(account, profiles[0], identity, null);
+        var row = handler.Calls[^1].Data.GetProperty("profiles")[0];
+        if (action == "keep")
+        {
+            Assert.False(row.TryGetProperty("profile_background_url", out _));
+            Assert.False(row.TryGetProperty("profile_background_id", out _));
+            return;
+        }
+        Assert.Null(row.GetProperty("profile_background_url").GetString());
+        Assert.Equal(action == "reset" ? null : "sky-ember", row.GetProperty("profile_background_id").GetString());
+        Assert.False(row.TryGetProperty("avatar_url", out _));
+    }
+
+    [Fact]
     public async Task StaleReusedOrUnverifiedSlotsAreNeverMutated()
     {
         var (account, list) = await ProfileListAsync();

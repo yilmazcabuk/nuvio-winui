@@ -10,6 +10,9 @@ public sealed partial class AccountService
     public Task<IReadOnlyList<ProfileAvatar>> AvatarsAsync(IAccountSession session, CancellationToken ct = default) =>
         Management(Active(session)).AvatarsAsync(ct);
 
+    public Task<IReadOnlyList<ProfileBackground>> BackgroundsAsync(IAccountSession session, CancellationToken ct = default) =>
+        Management(Active(session)).BackgroundsAsync(ct);
+
     public Task SaveProfileAsync(IAccountSession session, AccountProfile? profile, ProfileIdentity identity,
         string? currentPin, CancellationToken ct = default)
     {

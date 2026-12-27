@@ -5,23 +5,34 @@ namespace Nuvio.Infrastructure.Accounts;
 
 public sealed partial class NativeAccountGateway
 {
-    private sealed record AvatarRow(string Id, string DisplayName, string StoragePath);
+    private sealed record ImageRow(string Id, string DisplayName, string StoragePath, int? AssetVersion = null);
 
     private sealed partial class Connection : IProfileManagement
     {
-        public async Task<IReadOnlyList<ProfileAvatar>> AvatarsAsync(CancellationToken ct)
+        public Task<IReadOnlyList<ProfileAvatar>> AvatarsAsync(CancellationToken ct) =>
+            ImagesAsync("avatars", "avatars", (row, url) => new ProfileAvatar(row.Id, row.DisplayName, url), ct);
+
+        public Task<IReadOnlyList<ProfileBackground>> BackgroundsAsync(CancellationToken ct) =>
+            ImagesAsync("backgrounds", "membership-profile-backgrounds",
+                (row, url) => new ProfileBackground(row.Id, row.DisplayName, url), ct);
+
+        private async Task<IReadOnlyList<T>> ImagesAsync<T>(
+            string resource, string bucket, Func<ImageRow, string, T> project, CancellationToken ct)
         {
-            var rows = await endpoint.SendAsync<AvatarRow[]>("avatars/catalog", null, ct).ConfigureAwait(false);
-            var result = new List<ProfileAvatar>();
+            var rows = await endpoint.SendAsync<ImageRow[]>($"{resource}/catalog", null, ct).ConfigureAwait(false);
+            var result = new List<T>();
+            var ids = new HashSet<string>();
             foreach (var row in rows)
             {
                 if (row == null || string.IsNullOrWhiteSpace(row.Id) || string.IsNullOrWhiteSpace(row.DisplayName)) continue;
                 var parts = row.StoragePath.Split('/');
-                if (parts.Any(p => p is "" or "." or ".." || p.Any(c => char.IsControl(c) || c == '\\'))) continue;
+                if (parts.Any(p => p is "" or "." or ".." || p.Any(c => char.IsControl(c) || c == '\\')) || !ids.Add(row.Id))
+                    continue;
                 var path = string.Join('/', parts.Select(Uri.EscapeDataString));
-                result.Add(new ProfileAvatar(row.Id, row.DisplayName, $"{Server}/v1/storage/avatars/{path}"));
+                var version = row.AssetVersion is int number ? FormattableString.Invariant($"?v={number}") : "";
+                result.Add(project(row, $"{Server}/v1/storage/{bucket}/{path}{version}"));
             }
-            return result.DistinctBy(a => a.Id).ToArray();
+            return result;
         }
 
         public Task UpsertAsync(int slot, ProfileIdentity identity, bool primaryAddons, bool primaryPlugins, CancellationToken ct)
@@ -36,6 +47,11 @@ public sealed partial class NativeAccountGateway
             {
                 item["avatar_url"] = null;
                 item["avatar_id"] = identity.UseInitials ? null : identity.Avatar?.Id;
+            }
+            if (identity.ResetBackground || identity.Background != null)
+            {
+                item["profile_background_url"] = null;
+                item["profile_background_id"] = identity.ResetBackground ? null : identity.Background?.Id;
             }
             return AuthorizedAsync<AccountProfile[]>("profiles", new { Profiles = new[] { item } }, ct, HttpMethod.Put);
         }
