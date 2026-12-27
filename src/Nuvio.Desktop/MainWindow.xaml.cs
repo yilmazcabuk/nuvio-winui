@@ -35,6 +35,7 @@ public sealed partial class MainWindow : Window
             // Keep the system drag region and caption buttons over the app's own background.
             ExtendsContentIntoTitleBar = true;
             var bar = AppWindow.TitleBar;
+            bar.PreferredHeightOption = TitleBarHeightOption.Tall;
             bar.ButtonBackgroundColor = bar.ButtonInactiveBackgroundColor = Microsoft.UI.Colors.Transparent;
             bar.ButtonForegroundColor = Microsoft.UI.Colors.White;
             bar.ButtonInactiveForegroundColor = Microsoft.UI.Colors.LightGray;
