@@ -45,6 +45,7 @@ public sealed partial class PlayerView : UserControl
     public event EventHandler? FullscreenRequested;
     public event EventHandler? Paused;
     internal event Action<PlaybackSnapshot>? Sample;
+    internal event Action? PlaybackFailed;
     internal event Action? Seeking;
     public bool Failed => _player.Snapshot.Error != null;
 
@@ -129,7 +130,7 @@ public sealed partial class PlayerView : UserControl
         if (_detached) return;
         var state = _player.Snapshot;
         if (state.IsReady && state.Error is null) Sample?.Invoke(state);
-        if (state.IsEnded)
+        if (state.IsEnded && state.Error == null)
         {
             RequestBack();
             return;
@@ -165,6 +166,7 @@ public sealed partial class PlayerView : UserControl
             MessagePanel.Visibility = Visibility.Visible;
             Reveal();
             _timer.Stop();
+            PlaybackFailed?.Invoke();
             return;
         }
         bool loading = !state.IsReady || !_hasPicture;

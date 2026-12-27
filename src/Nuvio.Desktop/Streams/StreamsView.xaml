@@ -72,7 +72,7 @@
                         <FontIcon Glyph="&#xE72C;" FontSize="16"/>
                     </Button>
                 </Grid>
-                <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
                     <ComboBox x:Name="Seasons" CornerRadius="16" Visibility="Collapsed" DisplayMemberPath="Label"
                               SelectionChanged="SeasonChanged" AutomationProperties.Name="Season"
                               AutomationProperties.AutomationId="StreamsSeason"/>
@@ -80,6 +80,9 @@
                             Content="Change episode" AutomationProperties.AutomationId="StreamsChangeEpisode"/>
                     <TextBlock x:Name="Resume" Grid.Column="1" TextTrimming="CharacterEllipsis" Visibility="Collapsed"
                                FontFamily="{StaticResource StrongFace}" FontSize="14" VerticalAlignment="Center"/>
+                    <Button x:Name="AutoPlay" Grid.Column="3" Visibility="Collapsed" Style="{StaticResource Pill}"
+                            Content="Autoplay" Click="StartAutomatic" AutomationProperties.AutomationId="Autoplay"
+                            ToolTipService.ToolTip="Play the highest ranked stream. Try the next if startup fails."/>
                     <Button x:Name="Mark" Grid.Column="2" Style="{StaticResource Pill}" Click="ToggleWatched"
                             Visibility="Collapsed" AutomationProperties.AutomationId="EpisodeWatched">
                         <FontIcon x:Name="WatchIcon" FontSize="18"/>

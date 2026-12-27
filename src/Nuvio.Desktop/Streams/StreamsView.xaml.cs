@@ -16,8 +16,9 @@ public sealed partial class StreamsView : UserControl
 {
     private readonly LibraryTitle _title;
     private PlaybackLabels _labels;
-    private readonly StreamDiscoveryService _service;
-    private readonly string _addonUrl;
+    private readonly StreamSources _service;
+    private readonly int? _tmdb;
+    private IReadOnlyList<StreamOption> _options = [];
     private CancellationTokenSource? _request;
     private Episode? _episode;
     private bool _resolved;
@@ -26,7 +27,7 @@ public sealed partial class StreamsView : UserControl
     private bool _finished;
     private bool _closed;
 
-    public event Action<StreamOption, Episode?>? PlayRequested;
+    public event Action<StreamPlan, Episode?>? PlayRequested;
     public event Action<StreamOption, Episode?>? DownloadRequested;
     internal void NotifyDownload(string message)
     {
@@ -44,14 +45,14 @@ public sealed partial class StreamsView : UserControl
     public event EventHandler? ChangeProviderRequested;
 
     internal Episode? SelectedEpisode => _episode;
-    public StreamsView(LibraryEntry entry, StreamDiscoveryService service, string addonUrl, Episode? selected = null, bool changedProvider = false)
+    public StreamsView(LibraryEntry entry, StreamSources service, int? tmdb, Episode? selected = null, bool changedProvider = false)
     {
         _title = entry.Title;
         _labels = new PlaybackLabels(entry);
         _episode = selected ?? _labels.ResumeEpisode;
         _resolved = selected != null && !changedProvider;
         _service = service;
-        _addonUrl = addonUrl;
+        _tmdb = tmdb;
         InitializeComponent();
         Title.Text = _title.Name;
         Backdrop.SourcePath = _title.Background ?? _title.Poster;
@@ -99,6 +100,8 @@ public sealed partial class StreamsView : UserControl
         using var request = new CancellationTokenSource();
         _request = request;
         _finished = false;
+        _options = [];
+        AutoPlay.Visibility = Visibility.Collapsed;
         Back.Focus(FocusState.Programmatic);
         UpdateHeading();
         ShowStatus(ChoosingEpisode ? "Loading episodes…" : "Finding streams…", loading: true);
@@ -106,7 +109,7 @@ public sealed partial class StreamsView : UserControl
         {
             if (_labels.IsSeries && _episodes == null && (!_resolved || _episode == null))
             {
-                var episodes = await _service.EpisodesAsync(_addonUrl, _title.ContentId, request.Token);
+                var episodes = await _service.EpisodesAsync(_title, request.Token);
                 if (request.IsCancellationRequested) return;
                 _episodes = episodes;
                 if (_episode != null)
@@ -124,9 +127,10 @@ public sealed partial class StreamsView : UserControl
             }
             else
             {
-                var options = await _service.StreamsAsync(_addonUrl, _title.ContentType,
-                    _episode?.VideoId ?? _title.ContentId, request.Token);
+                var options = await _service.FindAsync(_title, _tmdb, _episode, request.Token);
                 if (request.IsCancellationRequested) return;
+                _options = options;
+                AutoPlay.Visibility = VisibleWhen(options.Count > 0);
                 if (options.Count == 0) ShowStatus("This provider has no playable streams for this title.");
                 else ShowChoices(options.Select(item => new StreamChoice(item)).ToArray());
             }
@@ -222,7 +226,12 @@ public sealed partial class StreamsView : UserControl
             _episode = choice.Episode;
             LoadChoices();
         }
-        else if (choice.Stream != null) PlayRequested?.Invoke(choice.Stream, _episode);
+        else if (choice.Stream != null) PlayRequested?.Invoke(StreamPlan.Manual(choice.Stream), _episode);
+    }
+
+    private void StartAutomatic(object sender, RoutedEventArgs args)
+    {
+        if (!_closed && _options.Count > 0) PlayRequested?.Invoke(StreamPlan.Automatic(_options), _episode);
     }
 
     private void ChangeProvider(object sender, RoutedEventArgs args) =>

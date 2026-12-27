@@ -6,6 +6,7 @@ using Nuvio.Application.Downloads;
 using Nuvio.Application.Library;
 using Nuvio.Desktop.Downloads;
 using Nuvio.Application.Playback;
+using Nuvio.Application.Streams;
 using Nuvio.Desktop.Details;
 using Nuvio.Desktop.Player;
 using Nuvio.Desktop.Plugins;
@@ -212,18 +213,20 @@ internal sealed class ProfileBrowser
 
     private async Task FindSourcesAsync(DetailsView details, bool changeProvider = false, Episode? selected = null)
     {
-        if (changeProvider || profile.Catalog.Current == null)
+        var streams = new StreamSources(profile.Catalog, profile.Plugins);
+        if (changeProvider || !streams.CanSearch(details.Entry.Title, details.TmdbId))
         {
             if (!await ConfigureAsync() || cancelled) return;
         }
-        if (profile.Catalog.Current is not { } catalog)
+        var catalog = profile.Catalog.Current;
+        if (!streams.CanSearch(details.Entry.Title, details.TmdbId))
         {
             ShowFeed();
             return;
         }
 
         sources?.Cancel();
-        var choices = new StreamsView(details.Entry, profile.Catalog.Streams, catalog.Manifest, selected, changeProvider);
+        var choices = new StreamsView(details.Entry, streams, details.TmdbId, selected, changeProvider);
         sources = choices;
         choices.BackRequested += (_, _) =>
         {
@@ -246,8 +249,8 @@ internal sealed class ProfileBrowser
             }
             catch (DownloadException ex) { if (!cancelled) choices.NotifyDownload(ex.Message); }
         });
-        choices.PlayRequested += (option, episode) =>
-            RunAsync(() => PlayAsync(profile.Library.CatalogPlayback(details.Entry.Title, option, episode, catalog)));
+        choices.PlayRequested += (plan, episode) =>
+            RunAsync(() => PlayAsync(profile.Library.CatalogPlayback(details.Entry.Title, plan.Current, episode, catalog), plan));
         ShowOverlay(choices);
     }
 
@@ -293,7 +296,7 @@ internal sealed class ProfileBrowser
         home.SetFullscreen(Fullscreen);
     }
 
-    private async Task PlayAsync(PlaybackRequest request)
+    private async Task PlayAsync(PlaybackRequest request, StreamPlan? plan = null)
     {
         if (cancelled || playback != null) return;
         playback = new PlaybackHost(profile.CreatePlayback(), profile.Tracking);
@@ -305,7 +308,28 @@ internal sealed class ProfileBrowser
         automaticFullscreen = !Fullscreen && profile.Settings.Current.StartFullscreen;
         if (automaticFullscreen) ToggleFullscreen();
         var player = await playback.OpenAsync(request, Fullscreen);
-        if (player != null && !cancelled) ShowOverlay(player);
+        if (player == null || cancelled) return;
+        if (plan != null)
+        {
+            player.Sample += OnStarted;
+            player.PlaybackFailed += () =>
+            {
+                if (cancelled || busy || !ReferenceEquals(overlay.Content, player) || !plan.AdvanceAfterFailure()) return;
+                RunAsync(async () =>
+                {
+                    await ClosePlayerAsync();
+                    if (!cancelled) await PlayAsync(new(request.Session, plan.Current.Url, request.OriginalLanguage), plan);
+                });
+            };
+
+            void OnStarted(Nuvio.Application.Player.PlaybackSnapshot state)
+            {
+                if (state.Position <= TimeSpan.Zero) return;
+                plan.Started();
+                player.Sample -= OnStarted;
+            }
+        }
+        ShowOverlay(player);
     }
 
     private void ReturnFromPlayback()
