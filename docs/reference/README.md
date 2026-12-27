@@ -7,11 +7,15 @@
 | Sign-in | [Original](sign-in.png) | [Preview](winui/sign-in.png) |
 | Guest Home | [Original](home.png) | [Preview](winui/home.png) |
 | Catalog details | Capture pending | [Preview](winui/catalog-details.png) |
+| Movie marked watched | Capture pending | [Preview](winui/movie-actions.png) |
+| Guest settings | Capture pending | [Preview](winui/settings.png) |
 | Movie streams | Capture pending | [Preview](winui/streams.png) |
 
 The WinUI captures use a 1920 × 1230 window including the system frame. Start the [published client](../../README.md#try-the-preview) with no arguments for sign-in. Use the offline catalog for Home and select **View Details** for the first title. Capture Home before the carousel advances at eight seconds.
 
-The Details and Streams captures show the same **The Last Eclipse** fixture in the self-contained x64 preview. The stream capture reflects `1d7974e`. Select **Play** in Details and connect a loopback add-on that returns two movie sources for `movie-0`. The sample labels are **Test Cinema** (1080p · English) and **Backup** (720p · English). They are synthetic and make no claims about decoded resolution.
+The Details and Streams captures show the same **The Last Eclipse** fixture in the self-contained x64 preview. The Details captures at `13c4de0` show the initial keyboard focus and the result of **More actions → Mark as watched**. The Settings capture uses an empty guest profile with Continue Watching turned off and fullscreen playback turned on. Scroll below Playback to reach import, export and reset.
+
+The stream capture reflects `1d7974e`. Select **Play** in Details and connect a loopback add-on that returns two movie sources for `movie-0`. The sample labels are **Test Cinema** (1080p · English) and **Backup** (720p · English). They are synthetic and make no claims about decoded resolution.
 
 The wide stream chooser follows the original [panel geometry](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/commonMain/kotlin/com/nuvio/app/features/streams/StreamsTabletLayout.kt#L181-L230) and [card spacing](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/commonMain/kotlin/com/nuvio/app/features/streams/StreamCard.kt#L87-L141). WinUI draws the translucent panel with in-app acrylic and a dark fallback. Blur, focus and provider controls still need side-by-side comparison.
 
