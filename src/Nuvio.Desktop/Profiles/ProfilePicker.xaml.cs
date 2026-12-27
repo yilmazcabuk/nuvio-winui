@@ -37,7 +37,7 @@ public sealed partial class ProfilePicker : UserControl
     {
         var width = args.NewSize.Width;
         var compact = width < 768;
-        Wordmark.Height = compact ? 34 : 42;
+        VisualStateManager.GoToState(this, compact ? "CompactPicker" : "WidePicker", false);
         model.Arrange(Math.Clamp((int)((width - 16) / 170), 1, compact ? 2 : 6));
     }
 
@@ -59,7 +59,7 @@ public sealed partial class ProfilePicker : UserControl
 
     private void Preview(object sender)
     {
-        if (sender is Button { DataContext: ProfileCard card }) SetAccent(card.Accent.Color, card.Profile);
+        if (sender is Button { DataContext: ProfileCard { Profile: not null } card }) SetAccent(card.Accent.Color, card.Profile);
     }
 
     private void Hover(object sender, PointerRoutedEventArgs args) => Preview(sender);

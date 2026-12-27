@@ -14,16 +14,18 @@ internal sealed class ProfileCard(AccountProfile? profile, bool managing, IReadO
     public AccountProfile? Profile => profile;
     public string Name { get; } = profile == null ? "Add Profile" :
         string.IsNullOrWhiteSpace(profile.Name) ? $"Profile {profile.ProfileIndex}" : profile.Name.Trim();
-    public string Initial => profile == null ? "+" : StringInfo.GetNextTextElement(Name).ToUpperInvariant();
+    public string Initial => profile == null ? "" : StringInfo.GetNextTextElement(Name).ToUpperInvariant();
     public string? Image { get; } = profile?.AvatarUrl ?? avatars.FirstOrDefault(a => a.Id == profile?.AvatarId)?.Url;
     public string? BuiltInServer => profile?.AvatarUrl == null && Image != null ? server : null;
     public string Label => managing && profile != null ? $"Edit {Name}" : profile?.PinEnabled == true ? $"{Name}, PIN required" : Name;
     public string AutomationId => profile == null ? "AddProfile" : $"Profile{profile.ProfileIndex}";
     public Visibility LockVisible => !managing && profile?.PinEnabled == true ? Visibility.Visible : Visibility.Collapsed;
     public Visibility Editing => managing && profile != null ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility Adding => profile == null ? Visibility.Visible : Visibility.Collapsed;
     public SolidColorBrush Accent { get; } = new(Parse(profile?.AvatarColorHex ?? "969CA3"));
-    public SolidColorBrush Fill { get; } = new(Parse(profile?.AvatarColorHex ?? "969CA3", 38));
-    public SolidColorBrush Outline { get; } = new(Parse(profile?.AvatarColorHex ?? "969CA3", 102));
+    public SolidColorBrush? LabelForeground => profile == null ? Accent : null;
+    public SolidColorBrush Fill { get; } = new(profile == null ? Parse("222222", 128) : Parse(profile.AvatarColorHex, 38));
+    public SolidColorBrush Outline { get; } = new(profile == null ? Parse("969CA3", 51) : Parse(profile.AvatarColorHex, 102));
 
     internal static Color Parse(string hex, byte alpha = 255)
     {
@@ -50,7 +52,7 @@ internal sealed class ProfilePickerViewModel : ObservableObject
     public bool Managing { get; private set; }
     public string Server => session.Server;
     public string ManageLabel => Managing ? "Done" : "Manage Profiles";
-    public string Heading => Managing ? "Manage Profiles" : Locked == null ? "Who's Watching?" : $"Enter PIN for {Locked.Name}";
+    public string Heading => Locked == null ? "Who's watching?" : $"Enter PIN for {Locked.Name}";
     public string BusyLabel => Managing ? "Updating profiles…" : "Opening your profile…";
     public IReadOnlyList<ProfileAvatar> Avatars { get; private set; } = [];
     private IReadOnlyList<ProfileBackground>? backgrounds;

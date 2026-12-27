@@ -8,6 +8,18 @@
     <Grid Background="Black" SizeChanged="Resize">
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup>
+                <VisualState x:Name="WidePicker"/>
+                <VisualState x:Name="CompactPicker">
+                    <VisualState.Setters>
+                        <Setter Target="Chooser.VerticalAlignment" Value="Top"/>
+                        <Setter Target="Choices.Margin" Value="16,60,16,32"/>
+                        <Setter Target="Wordmark.Height" Value="34"/>
+                        <Setter Target="Heading.Margin" Value="0,18,0,48"/>
+                        <Setter Target="ManageButton.Margin" Value="0,48,0,0"/>
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+            <VisualStateGroup>
                 <VisualState x:Name="EditingProfiles">
                     <VisualState.StateTriggers>
                         <StateTrigger IsActive="{Binding Managing}"/>
@@ -37,12 +49,12 @@
             </Rectangle.Fill>
         </Rectangle>
         <art:CoverImage x:Name="Backdrop" DecodeWidth="1600" Opacity="0.72"/>
-        <ScrollViewer VerticalAlignment="Center" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
+        <ScrollViewer x:Name="Chooser" VerticalAlignment="Center" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
                       VerticalContentAlignment="Center" HorizontalContentAlignment="Center">
-            <StackPanel Margin="16,32" HorizontalAlignment="Center">
+            <StackPanel x:Name="Choices" Margin="16,56,16,32" HorizontalAlignment="Center">
                 <Image x:Name="Wordmark" Height="42" Source="ms-appx:///Assets/Wordmark.png"
                        HorizontalAlignment="Center" AutomationProperties.Name="Nuvio"/>
-                <TextBlock Margin="0,22,0,28" Text="{Binding Heading}" FontSize="32.4" TextWrapping="Wrap"
+                <TextBlock x:Name="Heading" Margin="0,22,0,28" Text="{Binding Heading}" FontSize="32.4" TextWrapping="Wrap"
                            TextAlignment="Center" FontFamily="{StaticResource DisplayFace}" FontWeight="Bold"
                            LineHeight="38" LineStackingStrategy="BlockLineHeight"/>
                 <ItemsControl ItemsSource="{Binding Rows}" Visibility="{Binding ShowProfiles}" IsEnabled="{Binding Available}">
@@ -68,26 +80,40 @@
                                             <StackPanel Spacing="12">
                                                 <Grid Width="110" Height="110" HorizontalAlignment="Center">
                                                     <Border Width="100" Height="100" CornerRadius="50" BorderThickness="2"
-                                                            Background="{Binding Fill}" BorderBrush="{Binding Outline}">
+                                                            Background="{Binding Fill}" BorderBrush="{Binding Outline}" BackgroundSizing="OuterBorderEdge">
                                                         <Grid CornerRadius="48">
                                                             <TextBlock Text="{Binding Initial}" Foreground="{Binding Accent}" FontSize="41.04"
                                                                        FontFamily="{StaticResource DisplayFace}" FontWeight="Bold"
                                                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                             <art:CoverImage BuiltInServer="{Binding BuiltInServer}" SourcePath="{Binding Image}" DecodeWidth="224"/>
+                                                            <Viewbox Width="40" Height="40" Visibility="{Binding Adding}" Opacity="0.7"
+                                                                     IsHitTestVisible="False">
+                                                                <Path Width="24" Height="24" Stroke="{StaticResource SecondaryText}"
+                                                                      StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                                                      Data="M2 12A10 10 0 1 0 22 12A10 10 0 1 0 2 12Z M9 12H15 M12 9V15"/>
+                                                            </Viewbox>
                                                         </Grid>
                                                     </Border>
                                                     <Border Width="34" Height="34" CornerRadius="17" Background="{StaticResource PrimaryText}"
                                                             BorderThickness="2" BorderBrush="#0D0D0D"
                                                             HorizontalAlignment="Right" VerticalAlignment="Bottom" Visibility="{Binding Editing}">
-                                                        <FontIcon Glyph="&#xE70F;" FontSize="16" Foreground="Black"/>
+                                                        <Viewbox Width="16" Height="16" IsHitTestVisible="False">
+                                                            <Path Width="24" Height="24" Stroke="{StaticResource AccentForeground}" StrokeThickness="1.5"
+                                                                  StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                                                  Data="M4 22H20 M6 12L14.6 3A3.15 3.15 0 0 1 19 7.4L10 16L4 18Z M14 4Q14.4 7.6 18 8"/>
+                                                        </Viewbox>
                                                     </Border>
                                                     <Border Width="30" Height="30" CornerRadius="15" BorderThickness="2" Background="#212121"
                                                             BorderBrush="#0D0D0D" HorizontalAlignment="Right" VerticalAlignment="Bottom"
                                                             Visibility="{Binding LockVisible}">
-                                                        <FontIcon Glyph="&#xE72E;" FontSize="14" Foreground="{StaticResource SecondaryText}"/>
+                                                        <Viewbox Width="14" Height="14" IsHitTestVisible="False">
+                                                            <Path Width="24" Height="24" Stroke="{StaticResource SecondaryText}" StrokeThickness="1.5"
+                                                                  Data="M6 10V8A6 6 0 0 1 18 8V10 M8 10H16Q22 10 22 16Q22 22 16 22H8Q2 22 2 16Q2 10 8 10Z"/>
+                                                        </Viewbox>
                                                     </Border>
                                                 </Grid>
                                                 <TextBlock Text="{Binding Name}" TextAlignment="Center" FontFamily="{StaticResource StrongFace}"
+                                                           Foreground="{Binding LabelForeground, TargetNullValue={StaticResource PrimaryText}}"
                                                            FontSize="17.28" FontWeight="SemiBold" MaxWidth="134" TextTrimming="CharacterEllipsis"/>
                                             </StackPanel>
                                         </Button>
