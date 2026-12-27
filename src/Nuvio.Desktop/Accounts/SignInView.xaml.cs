@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Nuvio.Application.Accounts;
 using Windows.Foundation;
 using Windows.System;
 
@@ -48,10 +49,13 @@ public sealed partial class SignInView : UserControl
     }
 
     private async void ChangeServer(object sender, RoutedEventArgs args) => await ChooseServerAsync();
+    private async void RetryRestore(object sender, RoutedEventArgs args) => await model.RestoreAsync();
 
     private async Task<bool> ChooseServerAsync()
     {
-        var input = new TextBox { Text = model.Server, Header = "Nuvio server URL", PlaceholderText = "https://…" };
+        var previous = model.Server;
+        var input = new TextBox { Text = previous, Header = "Nuvio server URL", PlaceholderText = "https://…" };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(input, "ServerAddress");
         var remember = new CheckBox
         {
             Content = "Stay signed in on this PC", IsChecked = model.Remember
@@ -62,20 +66,47 @@ public sealed partial class SignInView : UserControl
             Text = "Legacy servers support email sign-in for this session only. Leave the box unchecked to view your profiles and library in read-only mode.",
             TextWrapping = TextWrapping.Wrap, FontSize = 13, Opacity = .78
         };
+        var status = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 13 };
+        var panel = new StackPanel { Spacing = 12, Children = { input, remember, legacyNote } };
+        if (model.CanForget) panel.Children.Add(new TextBlock
+        {
+            Text = "Using this server will remove the previous saved sign-in on this PC.",
+            TextWrapping = TextWrapping.Wrap
+        });
+        panel.Children.Add(status);
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot, Title = "Server connection",
-            Content = new StackPanel { Spacing = 12, Children = { input, remember, legacyNote } },
+            Content = panel,
             SecondaryButtonText = model.CanForget ? "Forget sign-in" : "",
             PrimaryButtonText = "Use server", CloseButtonText = "Cancel", RequestedTheme = ElementTheme.Dark
         };
+        dialog.PrimaryButtonClick += async (_, e) =>
+        {
+            var deferral = e.GetDeferral();
+            try
+            {
+                input.IsEnabled = remember.IsEnabled = false;
+                status.Text = "Checking server…";
+                await model.SelectServerAsync(input.Text.Trim(), remember.IsChecked == true);
+            }
+            catch (AccountException error) { status.Text = error.Message; e.Cancel = true; }
+            catch (OperationCanceledException) { status.Text = "Server check cancelled."; e.Cancel = true; }
+            finally
+            {
+                input.IsEnabled = remember.IsEnabled = true;
+                deferral.Complete();
+            }
+        };
         var result = await dialog.ShowAsync();
         if (result == ContentDialogResult.Secondary) await model.ForgetAsync();
-        if (result != ContentDialogResult.Primary || string.IsNullOrWhiteSpace(input.Text))
-            return false;
-        if (model.Server.Length != 0) Password.Password = string.Empty;
-        model.Server = input.Text.Trim();
-        model.Remember = remember.IsChecked == true;
+        if (result != ContentDialogResult.Primary) return false;
+        if (previous.Length != 0)
+        {
+            Password.Password = string.Empty;
+            Password.PasswordRevealMode = PasswordRevealMode.Hidden;
+            Eye.Glyph = "\uE7B3";
+        }
         return true;
     }
 
@@ -83,8 +114,11 @@ public sealed partial class SignInView : UserControl
 
     private async Task SubmitAsync()
     {
-        if (!model.Available) return;
+        if (!model.CanSubmit) return;
+        var mode = model.SigningUp;
         if (model.Server.Length == 0 && !await ChooseServerAsync()) return;
+        // Do not turn a pending registration into a login when the server disables sign-up.
+        if (model.SigningUp != mode || !model.CanSubmit) return;
         await model.SubmitAsync(Email.Text, Password.Password);
     }
 

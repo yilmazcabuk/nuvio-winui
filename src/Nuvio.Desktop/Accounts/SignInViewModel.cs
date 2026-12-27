@@ -17,9 +17,16 @@ internal sealed class SignInViewModel : ObservableObject
     private bool restoring;
     private TaskCompletionSource? finished;
     private string? code;
+    private SignInServer? selection;
+    private bool retryRestore;
 
-    public string Server { get; set; }
-    public bool Remember { get; set; }
+    public string Server { get; private set; }
+    public bool Remember { get; private set; }
+    public string ServerLabel => selection?.IsLegacy == true ? $"Legacy · {Server}" : Server;
+    public Visibility ShowServer => Server.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+    public Visibility ShowRetry => retryRestore && Available ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility ShowRegistration => selection?.SignupEnabled == false ? Visibility.Collapsed : Visibility.Visible;
+    public bool CanSubmit => Available && selection?.PasswordEnabled != false;
     public bool CanForget { get; private set; }
     public string Heading => registering ? "Create Account" : "Welcome Back";
     public string Subtitle => registering ? "Sign up to sync your data across devices" : "Sign in to access your library and progress";
@@ -30,7 +37,7 @@ internal sealed class SignInViewModel : ObservableObject
     public string LinkLabel => restoring ? "Cancel" :
         linking ? (code is null ? "Cancel" : $"Code  {code}     ·     Cancel") : "Sign In with Link";
     public Visibility SigningUp => registering ? Visibility.Visible : Visibility.Collapsed;
-    public Visibility ShowLink => registering ? Visibility.Collapsed : Visibility.Visible;
+    public Visibility ShowLink => registering || selection?.LinkEnabled == false ? Visibility.Collapsed : Visibility.Visible;
     public Visibility HasError => string.IsNullOrEmpty(Error) ? Visibility.Collapsed : Visibility.Visible;
     public string Error { get; private set; } = "";
     public bool Available => pending is null;
@@ -66,13 +73,39 @@ internal sealed class SignInViewModel : ObservableObject
 
     public Task RestoreAsync() => AuthenticateAsync(false, null);
 
+    public async Task SelectServerAsync(string address, bool remember)
+    {
+        if (!Available) throw new AccountException("Finish the current sign-in first.");
+        using var request = new CancellationTokenSource();
+        pending = request;
+        var done = finished = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        Refresh();
+        try
+        {
+            var choice = await accounts.SelectServerAsync(address, remember, CanForget, request.Token);
+            selection = choice;
+            Server = choice.Address;
+            Remember = remember;
+            CanForget = retryRestore = false;
+            if (!choice.SignupEnabled) registering = false;
+            Error = choice.PasswordEnabled ? "" : "Use Sign In with Link on this server.";
+        }
+        finally
+        {
+            pending = null;
+            finished = null;
+            Refresh();
+            done.TrySetResult();
+        }
+    }
+
     public async Task ForgetAsync()
     {
         if (!CanForget || !Available) return;
         try
         {
             await accounts.ForgetAsync();
-            CanForget = false;
+            CanForget = retryRestore = false;
             Remember = false;
             Error = "";
         }
@@ -93,11 +126,11 @@ internal sealed class SignInViewModel : ObservableObject
                 if (pending?.Token != token) return;
                 code = value;
                 OnPropertyChanged(nameof(LinkLabel));
-            }), token));
+            }), token, selection));
     }
 
     public Task SubmitAsync(string email, string password) =>
-        AuthenticateAsync(false, token => accounts.LoginAsync(Server, email, password, registering, token));
+        AuthenticateAsync(false, token => accounts.LoginAsync(Server, email, password, registering, token, selection));
 
     private async Task AuthenticateAsync(bool link, Func<CancellationToken, Task<IAccountSession>>? signIn)
     {
@@ -114,18 +147,24 @@ internal sealed class SignInViewModel : ObservableObject
             var result = signIn == null
                 ? await entry.RestoreAsync(request.Token)
                 : await entry.SignInAsync(signIn, Remember, request.Token);
-            if (result == null) return;
+            if (result == null)
+            {
+                CanForget = retryRestore = false;
+                return;
+            }
             if (request.IsCancellationRequested) await entry.CloseAsync(result.Session);
             else authenticated(result.Session, result.Profiles);
         }
         catch (AccountException e)
         {
             CanForget |= restoring;
+            retryRestore |= restoring;
             Error = e.Message;
         }
         catch (OperationCanceledException)
         {
             CanForget |= restoring;
+            retryRestore |= restoring;
             if (!request.IsCancellationRequested) Error = "The request timed out.";
         }
         finally

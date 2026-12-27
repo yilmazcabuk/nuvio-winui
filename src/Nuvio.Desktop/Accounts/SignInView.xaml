@@ -54,6 +54,9 @@
                                    FontSize="32.4" CharacterSpacing="-25" LineHeight="35.64" LineStackingStrategy="BlockLineHeight"/>
                         <TextBlock Text="{Binding Subtitle}" Margin="0,6,0,31" FontSize="16.2" TextWrapping="Wrap"
                                    LineHeight="22.68" LineStackingStrategy="BlockLineHeight" Foreground="{StaticResource SecondaryText}"/>
+                        <TextBlock Text="{Binding ServerLabel}" Visibility="{Binding ShowServer}" FontSize="13" Margin="0,-15,0,14"
+                                   Foreground="{StaticResource SecondaryText}" TextTrimming="CharacterEllipsis"
+                                   ToolTipService.ToolTip="{Binding ServerLabel}" AutomationProperties.AutomationId="SelectedServer"/>
                         <Border Style="{StaticResource Field}">
                             <Grid ColumnSpacing="12">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="20"/><ColumnDefinition/></Grid.ColumnDefinitions>
@@ -85,7 +88,7 @@
                             By creating an account, you agree to the <Hyperlink NavigateUri="https://nuvio.tv/terms">terms of service</Hyperlink>.
                         </TextBlock>
                         <Button Style="{StaticResource PrimaryButton}" Content="{Binding SubmitLabel}" Margin="0,24,0,0"
-                                AutomationProperties.AutomationId="Submit" Click="Submit" IsEnabled="{Binding Available}">
+                                AutomationProperties.AutomationId="Submit" Click="Submit" IsEnabled="{Binding CanSubmit}">
                             <Button.Resources>
                                 <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#E4E4E5"/>
                                 <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#111111"/>
@@ -93,7 +96,10 @@
                                 <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#111111"/>
                             </Button.Resources>
                         </Button>
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,16,0,0" Height="25">
+                        <Button Style="{StaticResource NuvioButton}" Visibility="{Binding ShowRetry}" Content="Retry saved sign-in"
+                                AutomationProperties.AutomationId="RetryRestore" Click="RetryRestore" Margin="0,12,0,0"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,16,0,0" Height="25"
+                                    Visibility="{Binding ShowRegistration}">
                             <TextBlock Text="{Binding Prompt}" VerticalAlignment="Center" Foreground="{StaticResource SecondaryText}" FontSize="15.12"/>
                             <Button Background="Transparent" BorderThickness="0" Padding="6,0" FontFamily="{StaticResource StrongFace}"
                                     FontWeight="SemiBold" FontSize="15.12" Command="{Binding ToggleMode}" Content="{Binding ToggleLabel}"/>
