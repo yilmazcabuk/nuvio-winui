@@ -138,14 +138,15 @@ public sealed partial class KotlinProfileCodec(IKotlinValueProtection? protectio
             item["source"]?.GetValue<string>() is "trakt_history" or "trakt_show_progress").Normalize();
     }
 
-    // Patch existing rows only. Never infer changes to saved titles, tracker state or pending queues.
+    // Never infer changes to saved titles, tracker state or pending queues.
     public LegacyCopy Export(LegacyCopy original, GuestProfile before, GuestProfile current) => ReadJson(() =>
     {
         var files = new Dictionary<string, byte[]>(original.Files, StringComparer.Ordinal);
-        if (current.Slot != before.Slot || current.Progress.Count != before.Progress.Count ||
+        if (current.Slot != before.Slot || current.Slot != original.Slot ||
+            before.Progress.Select(p => p.ProgressKey).Except(current.Progress.Select(p => p.ProgressKey)).Any() ||
             !before.Titles.Select(t => (t.ContentId, t.ContentType)).ToHashSet()
                 .SetEquals(current.Titles.Select(t => (t.ContentId, t.ContentType))))
-            throw new MigrationException("Only existing playback rows and supported preferences can be returned.");
+            throw new MigrationException("Saved titles and playback keys must stay intact.");
         PatchWatching(files, original, before.Settings, current.Settings);
         PatchChoices(files, original.Slot, before.Settings, current.Settings);
         if (before.Settings.Sort != current.Settings.Sort)
@@ -160,9 +161,11 @@ public sealed partial class KotlinProfileCodec(IKotlinValueProtection? protectio
         var baseline = before.Progress.ToDictionary(p => p.ProgressKey, StringComparer.Ordinal);
         var edits = current.Progress.Where(p => !baseline.TryGetValue(p.ProgressKey, out var prior) || prior != p)
             .ToDictionary(p => p.ProgressKey, StringComparer.Ordinal);
-        if (edits.Count != 0 && Payload(original, Progress) is { } progress)
+        var progress = edits.Count == 0 ? null : Payload(original, Progress);
+        var dirty = Keys(progress, "dirtyProgressKeys").ToHashSet(StringComparer.Ordinal);
+        PatchWatched(files, original, baseline, edits, dirty);
+        if (edits.Count != 0 && progress != null)
         {
-            var dirty = progress["dirtyProgressKeys"]?.AsArray().Select(k => k?.GetValue<string>()).ToHashSet();
             var changed = false;
             foreach (var row in Rows(progress, "entries"))
             {
@@ -170,8 +173,7 @@ public sealed partial class KotlinProfileCodec(IKotlinValueProtection? protectio
                 if (!edits.Remove(prior.ProgressKey, out var edit)) continue;
                 if (prior.Session != edit.Session)
                     throw new MigrationException("Playback identities changed. Keep the original copy.");
-                if (dirty?.Contains(prior.ProgressKey) == true || edit.HistoryOnly || prior.HistoryOnly ||
-                    edit.ManualCompletion || edit.ClearedWatch != null ||
+                if (dirty.Contains(prior.ProgressKey) || edit.HistoryOnly || prior.HistoryOnly ||
                     baseline[prior.ProgressKey].Watched != null && edit.Watched == null)
                     throw new MigrationException("A pending, hidden or manually edited row cannot be returned safely.");
                 row["lastPositionMs"] = edit.LastPositionMs;

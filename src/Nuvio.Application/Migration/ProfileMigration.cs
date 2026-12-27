@@ -1,4 +1,5 @@
 using Nuvio.Domain.Migration;
+using Nuvio.Domain.Playback;
 
 namespace Nuvio.Application.Migration;
 
@@ -59,17 +60,42 @@ public sealed class ProfileMigration(IMigrationWorkspace files, ILegacyProfileCo
         var copy = await files.ReadBackupAsync(workspace, ct).ConfigureAwait(false);
         var guest = await files.ReadGuestAsync(workspace, copy.Slot, ct).ConfigureAwait(false);
         guest.Validate();
-        var exported = codec.Export(copy, Read(copy), guest);
+        var original = Read(copy);
+        var exported = codec.Export(copy, original, guest);
         var check = Read(exported);
-        var rows = check.Progress.ToDictionary(p => p.ProgressKey, StringComparer.Ordinal);
-        if (!guest.SameReturnableSettings(check) || guest.Progress.Count != rows.Count ||
-            guest.Progress.Any(p => !rows.TryGetValue(p.ProgressKey, out var copyRow) ||
-                p.Session != copyRow.Session || p.LastPositionMs != copyRow.LastPositionMs ||
-                p.DurationMs != copyRow.DurationMs || p.LastUpdatedEpochMs != copyRow.LastUpdatedEpochMs ||
-                p.IsCompleted != copyRow.IsCompleted || p.ProgressPercent != copyRow.ProgressPercent))
+        if (!guest.SameReturnableSettings(check) || !PreservesProgress(original, guest, check))
             throw new MigrationException("The returned copy could not preserve the requested edits.");
         await files.RestoreAsync(workspace, destination, exported, ct).ConfigureAwait(false);
         return Summary(exported, check);
+    }
+
+    private static bool PreservesProgress(GuestProfile original, GuestProfile guest, GuestProfile check)
+    {
+        var rows = check.Progress.ToDictionary(p => p.ProgressKey, StringComparer.Ordinal);
+        Dictionary<string, PlaybackProgress>? baseline = null;
+        foreach (var edit in guest.Progress)
+        {
+            if (!rows.Remove(edit.ProgressKey, out var row))
+            {
+                // A standalone mark has no underlying checkpoint. Clearing it leaves only
+                // WinUI's local undo information, which must never become an invented seek.
+                baseline ??= original.Progress.ToDictionary(p => p.ProgressKey, StringComparer.Ordinal);
+                if (!baseline.TryGetValue(edit.ProgressKey, out var prior) || !prior.ManualCompletion ||
+                    prior.HistoryOnly || prior.LastPositionMs != 0 || prior.DurationMs != 0 ||
+                    prior.ProgressPercent != null || prior.ProgressKey != prior.Session.DefaultProgressKey() ||
+                    prior.Watched?.LastWatchedEpochMs != prior.LastUpdatedEpochMs ||
+                    prior.MarkWatched(false, 0) != edit) return false;
+            }
+            else if (edit.ManualCompletion || edit.ClearedWatch != null || row.ManualCompletion)
+            {
+                if (edit with { ClearedWatch = null } != row) return false;
+            }
+            else if (edit.Session != row.Session || edit.LastPositionMs != row.LastPositionMs ||
+                     edit.DurationMs != row.DurationMs || edit.LastUpdatedEpochMs != row.LastUpdatedEpochMs ||
+                     edit.IsCompleted != row.IsCompleted || edit.ProgressPercent != row.ProgressPercent ||
+                     edit.HistoryOnly != row.HistoryOnly) return false;
+        }
+        return rows.Count == 0;
     }
 
     // Recovery works even after an interrupted or invalid edit in the guest profile.
