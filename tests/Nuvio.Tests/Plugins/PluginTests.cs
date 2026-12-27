@@ -70,6 +70,29 @@ public sealed class PluginTests
         finally { folder.Delete(true); }
     }
 
+    [Fact]
+    public async Task RefreshCannotReinstallARepositoryRemovedWhileManifestWasInFlight()
+    {
+        var folder = Directory.CreateTempSubdirectory();
+        try
+        {
+            var store = new ProtectedProfileSnapshot<PluginRepository[]>(folder.FullName, "plugins",
+                DpapiProtector.Protect, DpapiProtector.Unprotect);
+            var original = new PluginRepository(Address, "Catalog", "1", [Script("")]);
+            await store.SaveAsync([original], default);
+            var runtime = new Deferred();
+            using var plugins = new ProfilePlugins(store, runtime);
+            await plugins.LoadAsync(default);
+            var refresh = plugins.InstallAsync(Address, default);
+            await plugins.RemoveAsync(Assert.Single(plugins.Repositories), default);
+            runtime.Manifest.SetResult(original with { Version = "2" });
+            await Assert.ThrowsAsync<StreamDiscoveryException>(() => refresh);
+            Assert.Empty(plugins.Repositories);
+            Assert.Empty((await store.LoadAsync(default))!);
+        }
+        finally { folder.Delete(true); }
+    }
+
     [Theory]
     [InlineData("while(true){}")]
     [InlineData("module.exports.getStreams = () => System.IO.File.ReadAllText('secret')")]
@@ -109,7 +132,8 @@ public sealed class PluginTests
     {
         public readonly TaskCompletionSource<IReadOnlyList<StreamOption>> Streams = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public Task<IReadOnlyList<StreamOption>> RunAsync(Scraper script, ScriptQuery query, CancellationToken ct) => Streams.Task;
-        public Task<PluginRepository> ReadAsync(string url, CancellationToken ct) => throw new NotSupportedException();
+        public readonly TaskCompletionSource<PluginRepository> Manifest = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public Task<PluginRepository> ReadAsync(string url, CancellationToken ct) => Manifest.Task;
         public void ValidateSettings(string json) => throw new NotSupportedException();
     }
 }
