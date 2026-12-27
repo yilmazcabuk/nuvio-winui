@@ -9,8 +9,8 @@ using Nuvio.Infrastructure.Settings;
 
 namespace Nuvio.Infrastructure.Migration;
 
-public sealed class MigrationWorkspace(
-    Func<byte[], byte[]> protect, Func<byte[], byte[]> unprotect) : IMigrationWorkspace
+public sealed partial class MigrationWorkspace(
+    Func<byte[], byte[]> protect, Func<byte[], byte[]> unprotect) : IMigrationWorkspace, ISessionCopyStorage
 {
     private const int StoreLimit = 16 * 1024 * 1024;
     private const string Format = "nuvio-kotlin-copy-v1";
@@ -123,10 +123,14 @@ public sealed class MigrationWorkspace(
     private static string ExistingDirectory(string path)
     {
         var root = new DirectoryInfo(Path.GetFullPath(path));
-        if (!root.Exists || root.FullName.StartsWith(@"\\", StringComparison.Ordinal))
+        if (root.FullName.StartsWith(@"\\", StringComparison.Ordinal) ||
+            new DriveInfo(root.Root.FullName).DriveType is not (DriveType.Fixed or DriveType.Removable))
             throw new MigrationException("Use an existing local directory.");
+        var ancestors = new Stack<DirectoryInfo>();
         for (var dir = root; dir != null; dir = dir.Parent)
-            if (dir.Attributes.HasFlag(FileAttributes.ReparsePoint) || IsLive(dir))
+            ancestors.Push(dir);
+        foreach (var dir in ancestors)
+            if (!dir.Exists || dir.Attributes.HasFlag(FileAttributes.ReparsePoint) || IsLive(dir))
                 throw new MigrationException("Use an independent copy outside live storage and linked directories.");
         return Path.TrimEndingDirectorySeparator(root.FullName);
     }
@@ -148,7 +152,8 @@ public sealed class MigrationWorkspace(
         var destination = Path.TrimEndingDirectorySeparator(Path.GetFullPath(output));
         var parent = ExistingDirectory(Path.GetDirectoryName(destination) ?? throw new MigrationException("Invalid output."));
         if (File.Exists(destination) || Directory.Exists(destination) || IsLive(new DirectoryInfo(destination)) ||
-            destination.StartsWith(source + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            destination.StartsWith(Path.EndsInDirectorySeparator(source) ? source : source + Path.DirectorySeparatorChar,
+                StringComparison.OrdinalIgnoreCase))
             throw new MigrationException("Choose a new output directory outside the input copy.");
 
         var stage = Path.Combine(parent, $".nuvio-copy-{Guid.NewGuid():N}");

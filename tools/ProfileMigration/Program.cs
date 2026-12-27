@@ -6,8 +6,10 @@ using Nuvio.Windows.Migration;
 
 using var stop = new CancellationTokenSource();
 Console.CancelKeyPress += (_, e) => { e.Cancel = true; stop.Cancel(); };
-var tool = new ProfileMigration(
-    new MigrationWorkspace(DpapiProtector.Protect, DpapiProtector.Unprotect), new KotlinProfileCodec(new KotlinDataProtection()));
+var files = new MigrationWorkspace(DpapiProtector.Protect, DpapiProtector.Unprotect);
+var protection = new KotlinDataProtection();
+var tool = new ProfileMigration(files, new KotlinProfileCodec(protection));
+var sessions = new SessionRecovery(files, protection);
 try
 {
     switch (args)
@@ -27,6 +29,14 @@ try
             await tool.RollbackAsync(workspace, destination, stop.Token);
             Console.WriteLine("Restored the original store bytes to a new directory.");
             break;
+        case ["backup-session", var source, var backend, var archive]:
+            await sessions.BackupAsync(source, backend, archive, stop.Token);
+            Console.WriteLine("Archived one encrypted session separately. Sign in again to use WinUI.");
+            break;
+        case ["rollback-session", var archive, var backend, var destination]:
+            await sessions.RollbackAsync(archive, backend, destination, stop.Token);
+            Console.WriteLine("Recovered the encrypted bytes in a new directory. No sign-in restored. Sign in again.");
+            break;
         default:
             Console.Error.WriteLine("""
                 Use only offline copies. Output directories must be new.
@@ -34,6 +44,9 @@ try
                 ProfileMigration import <copy> <slot> <workspace>
                 ProfileMigration export <workspace> <new-copy>
                 ProfileMigration rollback <workspace> <new-copy>
+                ProfileMigration backup-session <copy> <backend-url> <new-archive>
+                ProfileMigration rollback-session <archive> <backend-url> <new-copy>
+                Use only synthetic sessions. Never put a token in the URL. Sign in separately in each client.
                 """);
             return 2;
     }
