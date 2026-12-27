@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Nuvio.Application.Library;
+using Nuvio.Desktop.Streams;
 using global::Windows.System;
 using global::Windows.UI.Core;
 
@@ -52,37 +53,20 @@ public sealed partial class DetailsView : UserControl
         Synopsis.Text = title.Description?.Trim() ?? "";
         if (Synopsis.Text.Length == 0) Synopsis.Visibility = Visibility.Collapsed;
 
-        bool series = title.ContentType.Equals("series", StringComparison.OrdinalIgnoreCase);
-        bool playable = _local || series || title.ContentType.Equals("movie", StringComparison.OrdinalIgnoreCase);
+        var labels = new PlaybackLabels(entry);
         LocalActions.Visibility = _local ? Visibility.Visible : Visibility.Collapsed;
-        Actions.Visibility = playable ? Visibility.Visible : Visibility.Collapsed;
-        Unavailable.Visibility = playable ? Visibility.Collapsed : Visibility.Visible;
+        Actions.Visibility = labels.CanOpen ? Visibility.Visible : Visibility.Collapsed;
+        Unavailable.Visibility = labels.CanOpen ? Visibility.Collapsed : Visibility.Visible;
         if (entry.File != null)
         {
             var extension = Path.GetExtension(entry.File.Path).TrimStart('.').ToUpperInvariant();
             Metadata.Text = $"Local video    {extension}";
             if (entry.Progress is { DurationMs: > 0 } stored)
-                Metadata.Text += $"    {Clock(stored.DurationMs)}";
+                Metadata.Text += $"    {PlaybackLabels.Clock(stored.DurationMs)}";
         }
-        if (entry.Progress is { IsCompleted: true } && !series) Metadata.Text += "    Watched";
-        if (series) PlayText.Text = "Choose episode";
-        if (entry.CanResume && entry.Progress is { } resume)
-        {
-            string at = Clock(resume.ResumePosition(0));
-            if (!series) PlayText.Text = $"Resume at {at}";
-            else if (resume.Session is { SeasonNumber: int season, EpisodeNumber: int number } &&
-                     !string.IsNullOrWhiteSpace(resume.Session.VideoId))
-                PlayText.Text = $"Resume S{season} E{number} at {at}";
-        }
+        if (entry.Progress is { IsCompleted: true } && !labels.IsSeries) Metadata.Text += "    Watched";
+        PlayText.Text = labels.Action;
         AutomationProperties.SetName(Play, PlayText.Text);
-    }
-
-    private static string Clock(long milliseconds)
-    {
-        long seconds = milliseconds / 1000;
-        return seconds >= 3600
-            ? $"{seconds / 3600}:{seconds / 60 % 60:00}:{seconds % 60:00}"
-            : $"{seconds / 60:00}:{seconds % 60:00}";
     }
 
     private void ViewLoaded(object sender, RoutedEventArgs args) =>
