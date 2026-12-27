@@ -14,7 +14,10 @@ public sealed partial class FlyleafPlayer
     {
         lock (gate)
         {
-            if (closing || !ready || engine is not { } player) return false;
+            // Flyleaf publishes CurTime when it queues a seek, before replacing the retained frame.
+            // Never cache pixels from the previous frame under the requested timestamp.
+            if (closing || !ready || pendingSeek.HasValue || seeking.HasValue || engine is not { } player)
+                return false;
             var stamp = player.CurTime;
             IReadOnlyList<SubtitlesOverlayRect>? overlays = null;
             if (player.Subtitles.SubsRenderer?.Mode == SubtitlesRenderMode.Overlay)

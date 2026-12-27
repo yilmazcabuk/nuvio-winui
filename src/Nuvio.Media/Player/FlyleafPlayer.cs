@@ -112,7 +112,9 @@ public sealed partial class FlyleafPlayer : IVideoPlayer, IVideoSurface, IPlayba
             {
                 userSeek = true;
                 seeking = null;
+                lastFrame = -1;
             }
+            else if (result.Milliseconds < 0) seeking = null;
             ready = true;
             if (!paused) Post(p => { if (p.Status == Status.Paused) p.Play(); });
         }
@@ -172,16 +174,22 @@ public sealed partial class FlyleafPlayer : IVideoPlayer, IVideoSurface, IPlayba
             PrepareTracks(player, languages);
             ct.ThrowIfCancellationRequested();
             var seekable = CanSeek(player);
-            bool beginPaused;
+            bool beginPaused, queuedSeek;
             lock (gate)
             {
                 beginPaused = paused;
-                if (!seekable || start == TimeSpan.Zero && !paused) ready = true;
+                queuedSeek = seekable && pendingSeek.HasValue;
+                if (!seekable || !queuedSeek && start == TimeSpan.Zero && !paused) ready = true;
             }
-            if (seekable && (start != TimeSpan.Zero || beginPaused))
-                player.SeekAccurate((int)Math.Min(start.TotalMilliseconds, int.MaxValue));
-            else if (!beginPaused) player.Play();
-            else player.Seek(0);
+            // A seek issued while opening already supplies the initial frame. Avoid decoding a
+            // second (often zero) position and letting its callback start playback prematurely.
+            if (!queuedSeek)
+            {
+                if (seekable && (start != TimeSpan.Zero || beginPaused))
+                    player.SeekAccurate((int)Math.Min(start.TotalMilliseconds, int.MaxValue));
+                else if (!beginPaused) player.Play();
+                else player.Seek(0);
+            }
             await foreach (var command in commands.Reader.ReadAllAsync(ct).ConfigureAwait(false))
             {
                 ct.ThrowIfCancellationRequested();

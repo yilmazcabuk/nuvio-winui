@@ -54,11 +54,17 @@ public sealed class FlyleafPlayerTests
         player.Seek(TimeSpan.FromSeconds(5));
         await WaitFor(player, state => state.IsReady && state.IsPaused &&
             state.Position.TotalSeconds >= 4.9 && player.TryCopyFrame(pixels));
+        Assert.True(player.Snapshot.HasUserSeek);
         // Bundled #2255aa fixture in BGRA order, allowing for YUV conversion.
         Assert.InRange(pixels[0], 165, 175);
         Assert.InRange(pixels[1], 80, 90);
         Assert.InRange(pixels[2], 28, 40);
         Assert.Equal(255, pixels[3]);
+        Assert.False(player.TryCopyFrame(pixels));
+        // A new seek to the same timestamp supplies a fresh frame despite an unchanged clock.
+        player.Seek(TimeSpan.FromSeconds(5));
+        await WaitFor(player, state => state.IsPaused && player.TryCopyFrame(pixels));
+        Assert.InRange(pixels[0], 165, 175);
     }
 
     [Fact]
