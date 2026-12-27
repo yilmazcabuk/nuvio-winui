@@ -12,7 +12,12 @@ public sealed partial class UpdatesDialog
 {
     internal static async Task CheckReleaseUiAsync(Window window, List<string> results)
     {
-        var host = new Grid();
+        Environment.SetEnvironmentVariable("NUVIO_TEST_PROFILE", Guid.NewGuid().ToString("N"));
+        using var services = new DesktopServices();
+        var profile = services.ForGuest(null);
+        var model = new Home.HomeViewModel(profile.Library, profile.Catalog, profile.Saved, profile.Settings, profile.Sync,
+            profile.NextUp, [], null, "Test", profile.Tracking, profile.Collections);
+        var host = new Home.HomeView(model, window.AppWindow.Id);
         var loaded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         host.Loaded += (_, _) => loaded.TrySetResult();
         window.Content = host;
@@ -21,6 +26,7 @@ public sealed partial class UpdatesDialog
         var feed = new SyntheticRelease();
         var service = new UpdateCenter(new UpdateService(feed, "0.1.44-beta"), feed, "0.1.44-beta");
 
+        service.Changed += () => host.ShowUpdateNotice(service.Notice);
         using (var dialog = new UpdatesDialog(service, true) { XamlRoot = host.XamlRoot })
         {
             var opened = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -41,7 +47,9 @@ public sealed partial class UpdatesDialog
                 await Invoke(dialog.CheckButton);
                 AssertUi(service.Notice != null && dialog.ReleasePanel.Visibility == Visibility.Visible &&
                     dialog.ReleaseTitle.Text.Contains("0.1.45-beta"), "Matching Windows update appears");
+                AssertUi(host.HasReleaseIndicator("0.1.45-beta"), "Profile menu, badge and accessible status show the release");
                 await Invoke(dialog.Later);
+                AssertUi(host.HasReleaseIndicator(null), "Dismissal clears the badge and accessible status");
                 AssertUi(service.Notice == null && service.Preferences.IgnoredTag == "v0.1.45-beta",
                     "Dismissal hides this tag");
                 dialog.Channel.SelectedIndex = 0;
@@ -60,6 +68,7 @@ public sealed partial class UpdatesDialog
                 await showing;
             }
         }
+        model.Cancel();
         AssertUi(feed.Discarded && !feed.Retained, "Closing discards the verified download");
 
         static async Task Invoke(Button button)

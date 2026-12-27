@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Nuvio.Application.Localization;
 using Nuvio.Application.Updates;
@@ -17,6 +18,7 @@ public sealed partial class HomeView
         var text = UiStrings.Current[update == null ? LabelKey.ComposeSettingsRootCheckUpdatesTitle : LabelKey.UpdatesTitleAvailable];
         UpdatesLink.Text = update == null ? text : $"{text} · {update.Version}";
         UpdateDot.Visibility = update == null ? Visibility.Collapsed : Visibility.Visible;
+        AutomationProperties.SetItemStatus(Avatar, update == null ? "" : UpdatesLink.Text);
     }
 }
 
