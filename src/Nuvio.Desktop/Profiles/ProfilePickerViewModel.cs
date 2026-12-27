@@ -19,7 +19,7 @@ internal sealed class ProfileCard(AccountProfile? profile, bool managing, IReadO
     public string? BuiltInServer => profile?.AvatarUrl == null && Image != null ? server : null;
     public string Label => managing && profile != null ? $"Edit {Name}" : profile?.PinEnabled == true ? $"{Name}, PIN required" : Name;
     public string AutomationId => profile == null ? "AddProfile" : $"Profile{profile.ProfileIndex}";
-    public Visibility LockVisible => profile?.PinEnabled == true ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility LockVisible => !managing && profile?.PinEnabled == true ? Visibility.Visible : Visibility.Collapsed;
     public Visibility Editing => managing && profile != null ? Visibility.Visible : Visibility.Collapsed;
     public SolidColorBrush Accent { get; } = new(Parse(profile?.AvatarColorHex ?? "969CA3"));
     public SolidColorBrush Fill { get; } = new(Parse(profile?.AvatarColorHex ?? "969CA3", 38));
