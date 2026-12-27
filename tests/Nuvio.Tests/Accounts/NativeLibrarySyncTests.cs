@@ -12,6 +12,7 @@ public sealed partial class NativeAccountTests
         var session = await SignIn();
         handler.Reply(Profiles);
         var profile = (await accounts.ProfilesAsync(session))[0];
+        handler.Reply(Profiles);
         return (session, await accounts.UnlockAsync(session, profile, null));
     }
 
@@ -20,15 +21,16 @@ public sealed partial class NativeAccountTests
     {
         var (session, profile) = await OpenFirstProfileAsync();
         await Assert.ThrowsAsync<AccountException>(() => profile.DeleteAsync(2, "movie", default));
-        Assert.Equal(3, handler.Calls.Count);
+        Assert.Equal(4, handler.Calls.Count);
         handler.Reply(Profiles);
         var refreshed = await accounts.ProfilesAsync(session);
         await Assert.ThrowsAsync<AccountException>(() => profile.SnapshotAsync(1, default));
+        handler.Reply(Profiles);
         var next = await accounts.UnlockAsync(session, refreshed[0], null);
         handler.Reply("", HttpStatusCode.NoContent);
         await accounts.LogoutAsync(session);
         await Assert.ThrowsAsync<AccountException>(() => next.GetCursorAsync(1, default));
-        Assert.Equal(5, handler.Calls.Count);
+        Assert.Equal(7, handler.Calls.Count);
     }
 
     [Fact]
@@ -41,14 +43,16 @@ public sealed partial class NativeAccountTests
             """);
         Assert.Equal(24, await profile.GetCursorAsync(1, default));
         handler.Reply(Library);
+        handler.Reply(Profiles);
         var snapshot = await profile.SnapshotAsync(1, default);
         handler.Reply("""
             {"events":[{"event_id":29,"operation":"delete","item":{"content_id":"film-1","content_type":"movie","name":""}}],
              "has_more":false,"next_cursor":29}
             """);
+        handler.Reply(Profiles);
         var page = await profile.DeltasAsync(1, snapshot.Cursor, 500, default);
-        Assert.Equal(Server + "/v1/sync/overview", handler.Calls[3].Address);
-        Assert.Equal(Server + "/v1/sync/profiles/1/library/deltas?since_event_id=24&limit=500", handler.Calls[^1].Address);
+        Assert.Equal(Server + "/v1/sync/overview", handler.Calls[4].Address);
+        Assert.Equal(Server + "/v1/sync/profiles/1/library/deltas?since_event_id=24&limit=500", handler.Calls[^2].Address);
         var delta = Assert.Single(page.Events);
         Assert.Equal(29, page.NextCursor);
         Assert.Equal("delete", delta.Operation);
@@ -77,6 +81,32 @@ public sealed partial class NativeAccountTests
         await profile.DeleteAsync(1, id, default);
         Assert.Equal(new Call("DELETE", Server + "/v1/sync/profiles/1/library/movie%2F%23%3F%25%3A%C3%9F",
             "Bearer new-token", null), handler.Calls[^1]);
+    }
+
+    [Fact]
+    public async Task ANewPinWhileThePickerIsOpenPreventsLocalAccess()
+    {
+        var session = await SignIn();
+        handler.Reply(Profiles);
+        var selected = (await accounts.ProfilesAsync(session))[0];
+        handler.Reply(Profiles.Replace("\"pin_enabled\":false", "\"pin_enabled\":true"));
+        await Assert.ThrowsAsync<AccountException>(() => accounts.UnlockAsync(session, selected, null));
+        Assert.DoesNotContain(handler.Calls, call => call.Address.Contains("/sync/"));
+    }
+
+    [Fact]
+    public async Task NeverCacheARemoteReadAfterItsSlotHasChanged()
+    {
+        var (_, profile) = await OpenFirstProfileAsync();
+        handler.Reply(Library);
+        handler.Reply(Profiles.Replace("profile-1", "another-id"));
+        await Assert.ThrowsAsync<AccountException>(() => profile.SnapshotAsync(1, default));
+        handler.Reply("""
+            {"events":[{"event_id":29,"operation":"delete","item":{"content_id":"film-1","content_type":"movie","name":""}}],
+             "has_more":false,"next_cursor":29}
+            """);
+        handler.Reply(Profiles.Replace("\"pin_enabled\":false", "\"pin_enabled\":true"));
+        await Assert.ThrowsAsync<AccountException>(() => profile.DeltasAsync(1, 24, 500, default));
     }
 
     [Fact]

@@ -86,7 +86,10 @@ public sealed partial class AccountService(IAccountGateway gateway)
         }
         ct.ThrowIfCancellationRequested();
         if (!Current()) throw new AccountException("Select a profile again.");
-        return new UnlockedProfile(profile, active.Connection, Current);
+        var unlocked = new UnlockedProfile(profile, active.Connection, Current);
+        // The picker may have been open for a while. Check before showing even the local cache.
+        await unlocked.VerifyOwnerAsync(profile.ProfileIndex, ct).ConfigureAwait(false);
+        return unlocked;
     }
 
     /// <summary>Returns null for no saved sign-in or a rejected credential. Transient errors can be retried.</summary>

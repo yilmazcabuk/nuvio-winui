@@ -143,7 +143,9 @@ public sealed partial class NativeAccountTests : IDisposable
         var denied = await Assert.ThrowsAsync<AccountException>(() => accounts.LibraryAsync(session, profile, "0123"));
         Assert.Contains("12 seconds", denied.Message);
         handler.Reply("""{"unlocked":true,"retry_after_seconds":0}""");
+        handler.Reply(Profiles);
         handler.Reply(Library);
+        handler.Reply(Profiles);
         var film = Assert.Single(await accounts.LibraryAsync(session, profile, "4321"));
         Assert.Equal("Eclipse", film.Name);
         Assert.Null(film.Runtime);
@@ -155,7 +157,7 @@ public sealed partial class NativeAccountTests : IDisposable
         Assert.Equal(Server + "/v1/profiles", handler.Calls[2].Address);
         Assert.Equal(Server + "/v1/profiles/2/pin/verify", handler.Calls[3].Address);
         Assert.Equal("0123", handler.Calls[3].Data.GetProperty("pin").GetString());
-        Assert.Equal(Server + "/v1/sync/profiles/2/library", handler.Calls[5].Address);
+        Assert.Equal(Server + "/v1/sync/profiles/2/library", handler.Calls[6].Address);
         Assert.All(handler.Calls.Skip(2), call => Assert.Equal("Bearer access", call.Auth));
     }
 
@@ -167,7 +169,9 @@ public sealed partial class NativeAccountTests : IDisposable
         handler.Reply(Tokens.Replace("access\"", "access-2\"").Replace("refresh\"", "refresh-2\""));
         handler.Reply(Profiles);
         var profile = (await accounts.ProfilesAsync(session))[0];
+        handler.Reply(Profiles);
         handler.Reply(Library);
+        handler.Reply(Profiles);
         Assert.Single(await accounts.LibraryAsync(session, profile, null));
         handler.Reply("", HttpStatusCode.NoContent);
         await accounts.LogoutAsync(session);
@@ -176,8 +180,8 @@ public sealed partial class NativeAccountTests : IDisposable
         Assert.Equal("refresh", handler.Calls[3].Data.GetProperty("refresh_token").GetString());
         Assert.Equal("Bearer access-2", handler.Calls[4].Auth);
         Assert.Equal("Bearer access-2", handler.Calls[5].Auth);
-        Assert.Equal(Server + "/v1/auth/logout", handler.Calls[6].Address);
-        Assert.Equal("refresh-2", handler.Calls[6].Data.GetProperty("refresh_token").GetString());
+        Assert.Equal(Server + "/v1/auth/logout", handler.Calls[^1].Address);
+        Assert.Equal("refresh-2", handler.Calls[^1].Data.GetProperty("refresh_token").GetString());
         await Assert.ThrowsAsync<AccountException>(() => accounts.ProfilesAsync(session));
         await Assert.ThrowsAsync<AccountException>(() => accounts.LibraryAsync(session, profile, null));
     }
@@ -196,7 +200,9 @@ public sealed partial class NativeAccountTests : IDisposable
         var session = await SignIn();
         handler.Reply(Profiles);
         var profile = (await accounts.ProfilesAsync(session))[0];
+        handler.Reply(Profiles);
         handler.Reply(Library.Replace("\"added_at\":24", $"\"added_at\":24,\"runtime\":\"{runtime}\""));
+        handler.Reply(Profiles);
         Assert.Equal(expected, Assert.Single(await accounts.LibraryAsync(session, profile, null)).Runtime);
     }
 

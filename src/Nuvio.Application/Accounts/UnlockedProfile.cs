@@ -36,13 +36,22 @@ public sealed class UnlockedProfile : ILibraryRemote
     public Task<long> GetCursorAsync(int slot, CancellationToken ct) =>
         ReadAsync(slot, ct, () => Remote.GetCursorAsync(slot, ct));
 
-    public Task<LibrarySnapshot> SnapshotAsync(int slot, CancellationToken ct) =>
-        ReadAsync(slot, ct, () => Remote.SnapshotAsync(slot, ct));
+    public async Task<LibrarySnapshot> SnapshotAsync(int slot, CancellationToken ct)
+    {
+        var snapshot = await ReadAsync(slot, ct, () => Remote.SnapshotAsync(slot, ct)).ConfigureAwait(false);
+        await VerifyOwnerAsync(slot, ct).ConfigureAwait(false);
+        return snapshot;
+    }
 
-    public Task<LibraryDeltaPage> DeltasAsync(int slot, long since, int limit, CancellationToken ct) =>
-        ReadAsync(slot, ct, () => Remote.DeltasAsync(slot, since, limit, ct));
+    public async Task<LibraryDeltaPage> DeltasAsync(int slot, long since, int limit, CancellationToken ct)
+    {
+        var page = await ReadAsync(slot, ct, () => Remote.DeltasAsync(slot, since, limit, ct)).ConfigureAwait(false);
+        // Empty polls never replace cached data. Validate every page that could change it.
+        if (page.Events.Count > 0) await VerifyOwnerAsync(slot, ct).ConfigureAwait(false);
+        return page;
+    }
 
-    private async Task VerifyOwnerAsync(int slot, CancellationToken ct)
+    internal async Task VerifyOwnerAsync(int slot, CancellationToken ct)
     {
         // A different device may have deleted the profile and assigned its slot to a new one.
         var profiles = await ReadAsync(slot, ct, () => connection.ProfilesAsync(ct)).ConfigureAwait(false);
