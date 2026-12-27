@@ -1,4 +1,5 @@
 using Nuvio.Domain.Settings;
+using Nuvio.Domain.Playback;
 
 namespace Nuvio.Application.Settings;
 
@@ -17,7 +18,22 @@ public sealed partial class ProfileSettingsService(IProfileSettingsStore store, 
     private volatile ProfileSettingsState state = new(new());
     private bool loaded;
     public ProfileSettings Current => state.Value;
-    public bool HasPendingChanges => state.Pending != PreferenceFields.None;
+    public bool HasPendingChanges => state.Pending != PreferenceFields.None || state.NextUp.Pending.Count > 0;
+    public IReadOnlyList<NextUpKey> HiddenNextUp => state.NextUp.Hidden;
+
+    public async Task SetNextUpHiddenAsync(NextUpKey key, bool hidden, CancellationToken ct = default)
+    {
+        await gate.WaitAsync(ct).ConfigureAwait(false);
+        try
+        {
+            var updated = state with { NextUp = state.NextUp.Edit(key, hidden, remote != null) };
+            if (updated == state) return;
+            if (!updated.IsValid()) throw new InvalidDataException("Too many hidden episodes.");
+            await store.WriteAsync(updated, ct).ConfigureAwait(false);
+            state = updated;
+        }
+        finally { gate.Release(); }
+    }
 
     // An import is a draft. Only an explicit SaveAsync can publish it to the active profile.
     public async Task<ProfileSettings> PreviewImportAsync(string path, ProfileSettings draft, CancellationToken ct = default)
@@ -51,7 +67,11 @@ public sealed partial class ProfileSettingsService(IProfileSettingsStore store, 
             var saved = await store.ReadAsync(ct).ConfigureAwait(false) ?? new ProfileSettingsState(new());
             ct.ThrowIfCancellationRequested();
             if (!saved.IsValid()) throw new InvalidDataException("Invalid profile settings.");
-            state = remote == null ? saved with { Pending = PreferenceFields.None } : saved;
+            state = remote == null ? saved with
+            {
+                Pending = PreferenceFields.None,
+                NextUp = saved.NextUp with { Pending = [] }
+            } : saved;
             loaded = true;
         }
         finally { gate.Release(); }

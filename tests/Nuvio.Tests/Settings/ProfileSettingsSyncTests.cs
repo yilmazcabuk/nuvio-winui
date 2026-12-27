@@ -1,4 +1,5 @@
 using Nuvio.Application.Settings;
+using Nuvio.Domain.Playback;
 using Nuvio.Domain.Settings;
 using Nuvio.Infrastructure.Settings;
 
@@ -184,8 +185,37 @@ public sealed class ProfileSettingsSyncTests : IDisposable
         Assert.Equal(client.Current, server.Saved);
     }
 
+    [Fact]
+    public async Task EpisodeVisibilitySurvivesRestartAndMergesWithAnOfflineRestoreOnAnotherDevice()
+    {
+        var a = Open();
+        var b = Open("b");
+        NextUpKey first = new("private-series", 1, 2);
+        NextUpKey second = new("other", 2, 7);
+        await a.SetNextUpHiddenAsync(first, true);
+        var backup = Path.Combine(root.FullName, "prefs.json");
+        await a.ExportAsync(backup, a.Current);
+        Assert.DoesNotContain("private-series", await File.ReadAllTextAsync(backup));
+        a = Open();
+        await a.SyncAsync();
+        Assert.True(await b.SyncAsync());
+        Assert.Equal([first], b.HiddenNextUp);
+        await b.SetNextUpHiddenAsync(first, false);
+        await a.SetNextUpHiddenAsync(second, true);
+        await a.SyncAsync();
+        b = Open("b");
+        await b.SyncAsync();
+        Assert.True(await a.SyncAsync());
+        Assert.Equal([second], a.HiddenNextUp);
+        Assert.Equal(a.HiddenNextUp, b.HiddenNextUp);
+        Assert.False(b.HasPendingChanges);
+        Assert.False(await a.SyncAsync());
+        Assert.Equal(3, server.Uploads);
+    }
+
     private sealed class Remote : IProfileSettingsRemote
     {
+        private IReadOnlyList<NextUpKey> hidden = [];
         public ProfileSettings? Saved { get; set; }
         public int Uploads { get; private set; }
         public Func<CancellationToken, Task>? BeforeAck { get; set; }
@@ -193,7 +223,7 @@ public sealed class ProfileSettingsSyncTests : IDisposable
         public Task<RemoteProfileSettings> ReadSettingsAsync(int slot, CancellationToken ct)
         {
             Assert.Equal(2, slot);
-            return Task.FromResult(new RemoteProfileSettings(Saved));
+            return Task.FromResult(new RemoteProfileSettings(Saved) { HiddenNextUp = hidden });
         }
 
         public async Task PushSettingsAsync(int slot, RemoteProfileSettings basis, ProfileSettingsUpdate update, CancellationToken ct)
@@ -201,6 +231,7 @@ public sealed class ProfileSettingsSyncTests : IDisposable
             Assert.Equal(2, slot);
             if (BeforeAck != null) await BeforeAck(ct);
             Saved = update.Preferences;
+            hidden = update.HiddenNextUp;
             Uploads++;
         }
     }

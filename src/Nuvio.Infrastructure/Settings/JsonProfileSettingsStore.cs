@@ -10,10 +10,12 @@ namespace Nuvio.Infrastructure.Settings;
 public sealed class JsonProfileSettingsStore(string profileDirectory) : IProfileSettingsStore
 {
     private const int Version = 1;
-    private const int MaxBytes = 16 * 1024;
+    private const int MaxPortableBytes = 16 * 1024;
+    // Local hidden and pending episode keys can each contain 300 escaped provider IDs.
+    private const int MaxLocalBytes = 4 * 1024 * 1024;
     private const string PortableFormat = "nuvio-winui.preferences";
     private sealed record Document(int Version, JsonObject Settings, string? Format = null,
-        PreferenceFields? Pending = null, IReadOnlyList<string>? LocalSearches = null)
+        PreferenceFields? Pending = null, IReadOnlyList<string>? LocalSearches = null, NextUpVisibility? NextUp = null)
     {
         [JsonExtensionData] public Dictionary<string, JsonElement>? Other { get; init; }
     }
@@ -55,7 +57,8 @@ public sealed class JsonProfileSettingsStore(string profileDirectory) : IProfile
             }
             return ProfileSettingsState.Restore(value, pending) with
             {
-                LocalSearches = SearchHistory.Normalize(document.LocalSearches ?? [])
+                LocalSearches = SearchHistory.Normalize(document.LocalSearches ?? []),
+                NextUp = document.NextUp ?? NextUpVisibility.Empty
             };
         }
         catch (FileNotFoundException) { return null; }
@@ -72,7 +75,8 @@ public sealed class JsonProfileSettingsStore(string profileDirectory) : IProfile
             foreach (var (name, data) in original.Settings)
                 if (!fields.ContainsKey(name)) fields[name] = data?.DeepClone();
         var document = new Document(Version, fields, Pending: value.Pending,
-            LocalSearches: value.LocalSearches.Count == 0 ? null : value.LocalSearches) { Other = original?.Other };
+            LocalSearches: value.LocalSearches.Count == 0 ? null : value.LocalSearches,
+            NextUp: value.NextUp is { Hidden.Count: 0, Pending.Count: 0 } ? null : value.NextUp) { Other = original?.Other };
         await PublishAsync(path, document, ct).ConfigureAwait(false);
         original = document;
     }
@@ -134,7 +138,8 @@ public sealed class JsonProfileSettingsStore(string profileDirectory) : IProfile
         {
             await using var file = new FileStream(source, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete,
                 4096, FileOptions.Asynchronous);
-            if (file.Length > MaxBytes) throw new InvalidDataException("Saved settings are too large.");
+            if (file.Length > (format == null ? MaxLocalBytes : MaxPortableBytes))
+                throw new InvalidDataException("Saved settings are too large.");
             var data = await JsonSerializer.DeserializeAsync<Document>(file, Json, ct).ConfigureAwait(false);
             return data is { Version: Version } && data.Format == format ? data :
                 throw new InvalidDataException("Unsupported settings format.");
@@ -157,7 +162,8 @@ public sealed class JsonProfileSettingsStore(string profileDirectory) : IProfile
             {
                 await JsonSerializer.SerializeAsync(file, document, Json, ct).ConfigureAwait(false);
                 await file.FlushAsync(ct).ConfigureAwait(false);
-                if (file.Length > MaxBytes) throw new InvalidDataException("Saved settings are too large.");
+                if (file.Length > (document.Format == null ? MaxLocalBytes : MaxPortableBytes))
+                    throw new InvalidDataException("Saved settings are too large.");
             }
             ct.ThrowIfCancellationRequested();
             File.Move(pending, destination, overwrite: true);

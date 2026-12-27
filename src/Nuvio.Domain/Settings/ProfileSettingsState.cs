@@ -22,12 +22,14 @@ public enum PreferenceFields
 public sealed record ProfileSettingsState(ProfileSettings Value, PreferenceFields Pending = PreferenceFields.None)
 {
     public IReadOnlyList<string> LocalSearches { get; init; } = [];
+    public NextUpVisibility NextUp { get; init; } = NextUpVisibility.Empty;
 
     // Earlier local-only files had no change mask. Keep their non-default choices on the first pull.
     public static ProfileSettingsState Restore(ProfileSettings value, PreferenceFields? pending) =>
         new(value, pending ?? Difference(new ProfileSettings(), value));
 
-    public bool IsValid() => Value.IsValid() && (Pending & ~PreferenceFields.All) == 0;
+    public bool IsValid() => Value.IsValid() && (Pending & ~PreferenceFields.All) == 0 &&
+        NextUpVisibility.Valid(NextUp.Hidden) && NextUpVisibility.Valid(NextUp.Pending);
 
     public ProfileSettingsState Edit(ProfileSettings original, ProfileSettings draft, bool syncEnabled)
     {
