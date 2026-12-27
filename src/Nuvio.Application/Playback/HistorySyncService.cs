@@ -21,7 +21,7 @@ public sealed class HistorySyncService(IHistoryStore store, int slot, IHistoryRe
             state = await PullAsync(state, ct).ConfigureAwait(false);
             if (state.Rows.Any(row => row.ProgressRevision != 0 || row.WatchedRevision != 0))
             {
-                await PushAsync(state, ct).ConfigureAwait(false);
+                await PushAsync(ct).ConfigureAwait(false);
                 // Never jump to an acknowledgement cursor. Another device may have written in between.
                 state = await PullAsync(state, ct).ConfigureAwait(false);
             }
@@ -90,43 +90,54 @@ public sealed class HistorySyncService(IHistoryStore store, int slot, IHistoryRe
         }
     }
 
-    private async Task PushAsync(HistoryState state, CancellationToken ct)
+    private async Task PushAsync(CancellationToken ct)
     {
+        // Empty delta pages do not touch storage. Capture any edits made while awaiting those requests.
+        var state = await store.ReadAsync(slot, ct).ConfigureAwait(false);
+        var latest = state;
         var progress = state.Rows.Where(row => row.ProgressRevision != 0).ToArray();
         var watches = state.Rows.Where(row => row.WatchedRevision != 0).ToArray();
         foreach (var batch in progress.Where(row => !row.RemovesProgress()).Chunk(Limit))
-            await SendAsync(batch, false, (rows, token) => remote.PushProgressAsync(slot,
-                rows.Select(r => r.AsProgress()).ToArray(), token), ct).ConfigureAwait(false);
+            await SendAsync(batch, false, rows => remote.PushProgressAsync(slot,
+                rows.Select(r => r.AsProgress()).ToArray(), ct)).ConfigureAwait(false);
         foreach (var row in progress.Where(row => row.RemovesProgress()))
-            await SendAsync([row], false, (_, token) => remote.DeleteProgressAsync(slot,
-                row.Value.ProgressKey, token), ct).ConfigureAwait(false);
+            await SendAsync([row], false, _ => remote.DeleteProgressAsync(slot, row.Value.ProgressKey, ct))
+                .ConfigureAwait(false);
         foreach (var group in watches.GroupBy(row => row.Value.Watched == null))
         {
             foreach (var batch in group.Chunk(Limit))
-                await SendAsync(batch, true, (rows, token) =>
+                await SendAsync(batch, true, rows =>
                 {
                     var items = rows.Select(r => r.AsWatched()).ToArray();
-                    return group.Key ? remote.DeleteWatchedAsync(slot, items, token) :
-                        remote.PushWatchedAsync(slot, items, token);
-                }, ct).ConfigureAwait(false);
+                    return group.Key ? remote.DeleteWatchedAsync(slot, items, ct) :
+                        remote.PushWatchedAsync(slot, items, ct);
+                }).ConfigureAwait(false);
         }
-    }
 
-    private async Task SendAsync(HistoryRow[] batch, bool watched,
-        Func<HistoryRow[], CancellationToken, Task> send, CancellationToken ct)
-    {
-        ct.ThrowIfCancellationRequested();
-        if (batch.Any(r => !r.CanUpload())) throw new HistorySyncException("Unsafe playback identity.");
-        try { await send(batch, ct).ConfigureAwait(false); }
-        catch (HistoryBatchTooLargeException) when (batch.Length > 1)
+        async Task SendAsync(HistoryRow[] batch, bool watched, Func<HistoryRow[], Task> send)
         {
-            var middle = batch.Length / 2;
-            await SendAsync(batch[..middle], watched, send, ct).ConfigureAwait(false);
-            await SendAsync(batch[middle..], watched, send, ct).ConfigureAwait(false);
-            return;
+            ct.ThrowIfCancellationRequested();
+            if (latest.Revision != state.Revision)
+            {
+                // An edit during an earlier batch may have canceled an unsent operation.
+                long Revision(HistoryRow row) => watched ? row.WatchedRevision : row.ProgressRevision;
+                var active = latest.Rows.Select(Revision).ToHashSet();
+                batch = batch.Where(row => active.Contains(Revision(row))).ToArray();
+                if (batch.Length == 0) return;
+            }
+            if (batch.Any(r => !r.CanUpload())) throw new HistorySyncException("Unsafe playback identity.");
+            try { await send(batch).ConfigureAwait(false); }
+            catch (HistoryBatchTooLargeException) when (batch.Length > 1)
+            {
+                var middle = batch.Length / 2;
+                await SendAsync(batch[..middle], watched, send).ConfigureAwait(false);
+                await SendAsync(batch[middle..], watched, send).ConfigureAwait(false);
+                return;
+            }
+            ct.ThrowIfCancellationRequested();
+            latest = await store.EditAsync(slot, current => current.Acknowledge(batch, watched), ct)
+                .ConfigureAwait(false);
         }
-        ct.ThrowIfCancellationRequested();
-        await store.EditAsync(slot, current => current.Acknowledge(batch, watched), ct).ConfigureAwait(false);
     }
 
     private static HistorySyncException InvalidPage() => new("The server returned inconsistent playback history.");

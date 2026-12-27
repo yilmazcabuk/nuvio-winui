@@ -89,6 +89,69 @@ public sealed class HistorySyncTests : IDisposable
     }
 
     [Fact]
+    public async Task UnmarkDuringPositionUploadCancelsTheUnsentWatchedUpload()
+    {
+        await Play("A").RecordAsync(Episode, 175000, 180000);
+        server.DuringProgress = async () => await Play("A").MarkWatchedAsync(Episode, false);
+        await Sync("A").SyncAsync();
+        Assert.Empty(server.WatchEvents);
+        var pending = Assert.Single((await Store("A").ReadAsync(2, default)).Rows);
+        Assert.Null(pending.Value.Watched);
+        Assert.True(pending.WatchedRevision > 0);
+        await Sync("A").SyncAsync();
+        await Sync("B").SyncAsync();
+        Assert.Empty(server.Progress);
+        Assert.Empty(server.Watches);
+        Assert.Empty(await Play("B").ListAsync(2));
+    }
+
+    [Fact]
+    public async Task SeekDuringAnEmptyPullUploadsOnlyTheLatestPosition()
+    {
+        await Sync("A").SyncAsync();
+        await Play("A").RecordAsync(Episode, 17000, 180000);
+        server.DuringProgressRead = async () => await Play("A").RecordAsync(Episode, 40000, 180000);
+        await Sync("A").SyncAsync();
+        Assert.Single(server.Batches);
+        Assert.Equal(40000, Assert.Single(server.Progress.Values).Position);
+        Assert.Equal(0, Assert.Single((await Store("A").ReadAsync(2, default)).Rows).ProgressRevision);
+    }
+
+    [Fact]
+    public async Task ConcurrentSyncCannotDuplicateAnUploadOrBlockNewLocalEdits()
+    {
+        var sync = Sync("A");
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var resume = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        server.DuringProgress = () =>
+        {
+            entered.SetResult();
+            return resume.Task;
+        };
+        await Play("A").RecordAsync(Episode, 9000, 180000);
+        var first = sync.SyncAsync();
+        try
+        {
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            using var cancel = new CancellationTokenSource();
+            var second = sync.SyncAsync(ct: cancel.Token);
+            cancel.Cancel();
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => second);
+            await Assert.ThrowsAnyAsync<IOException>(() => Sync("A").SyncAsync());
+            await Play("A").RecordAsync(Episode, 27000, 180000);
+        }
+        finally
+        {
+            resume.SetResult();
+            await first;
+        }
+        Assert.Single(server.Batches);
+        await sync.SyncAsync();
+        Assert.Equal(27000, Assert.Single(server.Progress.Values).Position);
+        Assert.Equal(2, server.Batches.Count);
+    }
+
+    [Fact]
     public async Task DelayedReplyCannotAcknowledgeAConcurrentSeek()
     {
         await Play("A").RecordAsync(Episode, 30000, 180000);
@@ -180,6 +243,7 @@ public sealed class HistorySyncTests : IDisposable
         public readonly List<HistoryDelta<WatchedItem>> WatchEvents = [];
         public List<int> Batches { get; } = [];
         public Func<Task>? DuringProgress { get; set; }
+        public Func<Task>? DuringProgressRead { get; set; }
         public int FailBatch { get; set; }
         public bool FailWatch { get; set; }
         public bool LoseWatchReply { get; set; }
@@ -197,9 +261,13 @@ public sealed class HistorySyncTests : IDisposable
         public Task<HistorySnapshot<WatchedItem>> WatchedSnapshotAsync(int slot, CancellationToken ct) =>
             Task.FromResult(new HistorySnapshot<WatchedItem>(Watches.Values.ToArray(), WatchEvents.Count));
 
-        public Task<HistoryPage<ProgressEntry>> ProgressDeltasAsync(int slot, long since, int limit, CancellationToken ct) =>
-            Task.FromResult(since == BrokenPageAt ? new HistoryPage<ProgressEntry>([], since, true) :
-                Page(progressEvents, since, limit));
+        public async Task<HistoryPage<ProgressEntry>> ProgressDeltasAsync(int slot, long since, int limit, CancellationToken ct)
+        {
+            if (DuringProgressRead != null) await DuringProgressRead();
+            DuringProgressRead = null;
+            return since == BrokenPageAt ? new HistoryPage<ProgressEntry>([], since, true) :
+                Page(progressEvents, since, limit);
+        }
 
         public Task<HistoryPage<WatchedItem>> WatchedDeltasAsync(int slot, long since, int limit, CancellationToken ct) =>
             Task.FromResult(Page(WatchEvents, since, limit));
