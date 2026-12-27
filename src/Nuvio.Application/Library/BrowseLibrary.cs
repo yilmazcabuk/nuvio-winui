@@ -9,6 +9,7 @@ namespace Nuvio.Application.Library;
 public sealed record LibraryEntry(LibraryTitle Title, LocalVideo? File, PlaybackProgress? Progress)
 {
     public bool InLibrary { get; init; } = true;
+    public bool WasWatched => Progress is { IsCompleted: true } or { Watched: not null };
     public bool CanResume => Progress is { IsCompleted: false, HistoryOnly: false } && Progress.ResumePosition(0) > 0;
     internal IReadOnlyDictionary<(int Season, int Number), PlaybackProgress>? Episodes { get; init; }
 
