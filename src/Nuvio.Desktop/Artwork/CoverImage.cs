@@ -1,8 +1,10 @@
+using System.Runtime.InteropServices.WindowsRuntime;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Nuvio.Windows.Artwork;
+using global::Windows.Graphics.Imaging;
 using global::Windows.Storage;
 using global::Windows.Storage.FileProperties;
 
@@ -17,6 +19,8 @@ public sealed partial class CoverImage : UserControl
         nameof(DecodeWidth), typeof(int), typeof(CoverImage), new PropertyMetadata(480, SourceChanged));
     public static readonly DependencyProperty VideoPathProperty = DependencyProperty.Register(
         nameof(VideoPath), typeof(string), typeof(CoverImage), new PropertyMetadata(null, SourceChanged));
+    public static readonly DependencyProperty ObscureProperty = DependencyProperty.Register(
+        nameof(Obscure), typeof(bool), typeof(CoverImage), new PropertyMetadata(false, SourceChanged));
     public static readonly DependencyProperty BuiltInServerProperty = DependencyProperty.Register(
         nameof(BuiltInServer), typeof(string), typeof(CoverImage), new PropertyMetadata(null, SourceChanged));
 
@@ -40,6 +44,12 @@ public sealed partial class CoverImage : UserControl
         set => SetValue(SourcePathProperty, value);
     }
 
+    public bool Obscure
+    {
+        get => (bool)GetValue(ObscureProperty);
+        set => SetValue(ObscureProperty, value);
+    }
+
     public int DecodeWidth
     {
         get => (int)GetValue(DecodeWidthProperty);
@@ -49,6 +59,7 @@ public sealed partial class CoverImage : UserControl
     private static readonly SemaphoreSlim PendingLoads = new(6);
     private readonly Image _image = new() { Stretch = Stretch.UniformToFill };
     private CancellationTokenSource? _request;
+    private bool queued;
 
     public CoverImage()
     {
@@ -61,8 +72,18 @@ public sealed partial class CoverImage : UserControl
         Unloaded += (_, _) => Reset();
     }
 
-    private static void SourceChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args) =>
-        ((CoverImage)sender).LoadImage();
+    private static void SourceChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
+    {
+        var cover = (CoverImage)sender;
+        cover.Reset();
+        if (!cover.IsLoaded || cover.queued) return;
+        // Read path and spoiler policy together after all bindings on a recycled card have settled.
+        cover.queued = cover.DispatcherQueue.TryEnqueue(() =>
+        {
+            cover.queued = false;
+            if (cover.IsLoaded) cover.LoadImage();
+        });
+    }
 
     private void Reset()
     {
@@ -77,6 +98,7 @@ public sealed partial class CoverImage : UserControl
         Reset();
         var path = VideoPath ?? SourcePath;
         var local = VideoPath != null;
+        var obscure = Obscure;
         var server = BuiltInServer;
         if (!IsLoaded || string.IsNullOrWhiteSpace(path)) return;
 
@@ -88,7 +110,7 @@ public sealed partial class CoverImage : UserControl
             await PendingLoads.WaitAsync(request.Token);
             try
             {
-                var picture = await DecodeAsync(path, local, server, width, request.Token);
+                var picture = await DecodeAsync(path, local, server, width, obscure, request.Token);
                 if (ReferenceEquals(request, _request) && IsLoaded)
                     _image.Source = picture;
             }
@@ -107,8 +129,8 @@ public sealed partial class CoverImage : UserControl
         }
     }
 
-    private static async Task<BitmapImage?> DecodeAsync(
-        string source, bool local, string? server, int width, CancellationToken ct)
+    private static async Task<ImageSource?> DecodeAsync(
+        string source, bool local, string? server, int width, bool obscure, CancellationToken ct)
     {
         var picture = new BitmapImage { DecodePixelWidth = width, AutoPlay = false };
         if (local)
@@ -127,8 +149,32 @@ public sealed partial class CoverImage : UserControl
             if (input == null) return null;
             ct.ThrowIfCancellationRequested();
             using var stream = input.AsRandomAccessStream();
+            if (obscure) return await ObscuredPreviewAsync(stream, ct);
             await picture.SetSourceAsync(stream).AsTask(ct);
         }
         return picture;
+    }
+
+    private static async Task<WriteableBitmap> ObscuredPreviewAsync(global::Windows.Storage.Streams.IRandomAccessStream input,
+        CancellationToken ct)
+    {
+        var decoder = await BitmapDecoder.CreateAsync(input).AsTask(ct);
+        var scale = Math.Min(1d, (double)SpoilerBlur.MaxEdge / Math.Max(decoder.PixelWidth, decoder.PixelHeight));
+        var width = Math.Max(1, (int)Math.Round(decoder.PixelWidth * scale));
+        var height = Math.Max(1, (int)Math.Round(decoder.PixelHeight * scale));
+        var transform = new BitmapTransform
+        {
+            ScaledWidth = (uint)width, ScaledHeight = (uint)height, InterpolationMode = BitmapInterpolationMode.Fant
+        };
+        var data = await decoder.GetPixelDataAsync(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied, transform,
+            ExifOrientationMode.IgnoreExifOrientation, ColorManagementMode.DoNotColorManage).AsTask(ct);
+        var pixels = data.DetachPixelData();
+        await Task.Run(() => SpoilerBlur.Apply(pixels, width, height), ct);
+        ct.ThrowIfCancellationRequested();
+        var bitmap = new WriteableBitmap(width, height);
+        using var buffer = bitmap.PixelBuffer.AsStream();
+        buffer.Write(pixels);
+        bitmap.Invalidate();
+        return bitmap;
     }
 }
