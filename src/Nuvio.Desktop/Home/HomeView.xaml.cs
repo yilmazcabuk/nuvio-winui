@@ -11,6 +11,11 @@ namespace Nuvio.Desktop.Home;
 public sealed partial class HomeView : UserControl
 {
     private readonly HomeViewModel model;
+    private readonly DispatcherTimer rotation = new() { Interval = TimeSpan.FromSeconds(8) };
+    private readonly global::Windows.UI.ViewManagement.UISettings preferences = new();
+    private bool autoRotate = true;
+    private bool reading;
+    private bool covered;
     private Button active = null!;
     public event Action<LibraryEntry>? DetailsRequested;
     public event Action? OpenRequested;
@@ -23,6 +28,18 @@ public sealed partial class HomeView : UserControl
         this.model = model;
         InitializeComponent();
         DataContext = model;
+        rotation.Tick += (_, _) =>
+        {
+            if (Dots.Children.Count > 1 && preferences.AnimationsEnabled)
+                model.Select((model.SelectedIndex + 1) % Dots.Children.Count);
+        };
+        Loaded += (_, _) => ScheduleRotation();
+        Unloaded += (_, _) => rotation.Stop();
+        Feed.ViewChanged += (_, _) => ScheduleRotation();
+        HeroInfo.PointerEntered += (_, _) => { reading = true; rotation.Stop(); };
+        HeroInfo.PointerExited += (_, _) => { reading = false; ScheduleRotation(); };
+        Hero.GotFocus += (_, _) => ScheduleRotation();
+        Hero.LostFocus += (_, _) => ScheduleRotation();
         model.PropertyChanged += (_, change) =>
         {
             if (string.IsNullOrEmpty(change.PropertyName) || change.PropertyName == nameof(model.Featured))
@@ -31,6 +48,22 @@ public sealed partial class HomeView : UserControl
         };
         ShowPage(HomeTab);
         SetFullscreen(false);
+    }
+
+    internal void SetCovered(bool value)
+    {
+        covered = value;
+        ScheduleRotation();
+    }
+
+    private void ScheduleRotation()
+    {
+        rotation.Stop();
+        if (IsLoaded && autoRotate && !covered && !reading && preferences.AnimationsEnabled &&
+            ReferenceEquals(active, HomeTab) && Dots.Children.Count > 1 &&
+            Feed.VerticalOffset < Hero.Height / 2 &&
+            FocusManager.GetFocusedElement(XamlRoot) is not Button { FocusState: FocusState.Keyboard })
+            rotation.Start();
     }
 
     public void SetFullscreen(bool enabled)
@@ -74,6 +107,7 @@ public sealed partial class HomeView : UserControl
         Query.Visibility = search ? Visibility.Visible : Visibility.Collapsed;
         if (search) Query.Focus(FocusState.Programmatic);
         else Query.Text = "";
+        ScheduleRotation();
     }
 
     private static Brush Brush(string key) => (Brush)Microsoft.UI.Xaml.Application.Current.Resources[key];
@@ -104,6 +138,7 @@ public sealed partial class HomeView : UserControl
             ((Border)dot.Content).Width = selected ? 32 : 8;
             AutomationProperties.SetName(dot, model.Shelf[index].Name);
         }
+        ScheduleRotation();
     }
 
     private void HandleKey(object sender, KeyRoutedEventArgs args)
@@ -118,17 +153,30 @@ public sealed partial class HomeView : UserControl
 
     private async void Settings(object sender, RoutedEventArgs args)
     {
+        rotation.Stop();
+        var rotate = new ToggleSwitch
+        {
+            Header = "Rotate featured titles", IsOn = autoRotate && preferences.AnimationsEnabled,
+            IsEnabled = preferences.AnimationsEnabled
+        };
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot, Title = "Settings", RequestedTheme = ElementTheme.Dark,
-            Content = new TextBlock
+            Content = new StackPanel
             {
-                Text = $"Watching as {model.ProfileName}\n\nLocal video history stays on this PC.",
-                TextWrapping = TextWrapping.Wrap
+                Spacing = 18,
+                Children =
+                {
+                    new TextBlock { Text = $"Watching as {model.ProfileName}", TextWrapping = TextWrapping.Wrap },
+                    rotate,
+                    new TextBlock { Text = "Local video history stays on this PC.", TextWrapping = TextWrapping.Wrap }
+                }
             },
             PrimaryButtonText = "Toggle fullscreen", SecondaryButtonText = model.SignOutLabel, CloseButtonText = "Close"
         };
         var result = await dialog.ShowAsync();
+        if (rotate.IsEnabled) autoRotate = rotate.IsOn;
+        ScheduleRotation();
         if (result == ContentDialogResult.Primary) FullscreenRequested?.Invoke();
         if (result == ContentDialogResult.Secondary) ExitRequested?.Invoke();
     }

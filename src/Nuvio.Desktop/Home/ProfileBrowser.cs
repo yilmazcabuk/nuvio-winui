@@ -100,10 +100,12 @@ internal sealed class ProfileBrowser
         overlay.Content = null;
         overlay.Visibility = Visibility.Collapsed;
         screen.Visibility = Visibility.Visible;
+        home.SetCovered(false);
     }
 
     private void ShowOverlay(UIElement content)
     {
+        home.SetCovered(true);
         screen.Visibility = Visibility.Collapsed;
         overlay.Content = content;
         overlay.Visibility = Visibility.Visible;
@@ -156,6 +158,7 @@ internal sealed class ProfileBrowser
     public void Cancel()
     {
         cancelled = true;
+        home.SetCovered(true);
         model.Cancel();
     }
 
