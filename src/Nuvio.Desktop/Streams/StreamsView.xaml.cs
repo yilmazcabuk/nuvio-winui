@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Nuvio.Application.Library;
+using Nuvio.Application.Localization;
 using Nuvio.Application.Streams;
 using Nuvio.Domain.Accounts;
 using Nuvio.Domain.Streams;
@@ -105,7 +106,7 @@ public sealed partial class StreamsView : UserControl
         AutoPlay.Visibility = Visibility.Collapsed;
         Back.Focus(FocusState.Programmatic);
         UpdateHeading();
-        ShowStatus(ChoosingEpisode ? "Loading episodes…" : "Finding streams…", loading: true);
+        ShowStatus(UiStrings.Current[ChoosingEpisode ? LabelKey.RandomEpisodeLoading : LabelKey.StreamsFindingStreams], loading: true);
         try
         {
             if (_labels.IsSeries && _episodes == null && (!_resolved || _episode == null))
@@ -154,18 +155,18 @@ public sealed partial class StreamsView : UserControl
 
     private void UpdateHeading()
     {
-        Heading.Text = ChoosingEpisode ? "Episodes" : "Streams";
+        Heading.Text = UiStrings.Current[ChoosingEpisode ? LabelKey.ComposePlayerEpisodes : LabelKey.ComposePlayerPanelStreams];
         AutomationProperties.SetName(Choices, Heading.Text);
         Seasons.Visibility = Visibility.Collapsed;
         ChangeEpisode.Visibility = Subtitle.Visibility = Mark.Visibility = VisibleWhen(_episode != null);
         if (_episode is { } episode)
         {
             bool watched = _labels.Watched(episode);
-            var action = watched ? "Mark episode as unwatched" : "Mark episode as watched";
+            var action = UiStrings.Current[watched ? LabelKey.EpisodeMarkUnwatched : LabelKey.EpisodeMarkWatched];
             AutomationProperties.SetName(Mark, action);
             ToolTipService.SetToolTip(Mark, action);
             WatchIcon.Glyph = watched ? "\uE930" : "\uECCA";
-            Subtitle.Text = $"S{episode.Season} E{episode.Number}";
+            Subtitle.Text = UiStrings.Current.Format(LabelKey.ComposePlayerEpisodeCodeFull, episode.Season, episode.Number);
             if (!string.IsNullOrEmpty(episode.Title)) Subtitle.Text += $"  •  {episode.Title}";
         }
         Resume.Text = _labels.Status(_episode);
@@ -294,7 +295,7 @@ public sealed partial class StreamsView : UserControl
 internal sealed class SeasonChoice(int number)
 {
     public int Number => number;
-    public string Label => number == 0 ? "Specials" : $"Season {number}";
+    public string Label => number == 0 ? UiStrings.Current[LabelKey.EpisodesSpecials] : UiStrings.Current.Format(LabelKey.EpisodesSeason, number);
 }
 
 internal sealed class StreamChoice
@@ -310,7 +311,7 @@ internal sealed class StreamChoice
     public StreamChoice(Episode episode, string status)
     {
         Episode = episode;
-        Name = $"Episode {episode.Number}";
+        Name = $"{UiStrings.Current[LabelKey.StreamsEpisodeFallbackTitle]} {episode.Number}";
         Description = episode.Title == Name ? "" : episode.Title;
         if (status.Length > 0) Description = Description.Length == 0 ? status : $"{status}  •  {Description}";
     }

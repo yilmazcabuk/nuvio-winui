@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Nuvio.Application.Details;
 using Nuvio.Application.Library;
+using Nuvio.Application.Localization;
 using Nuvio.Desktop.Streams;
 using Nuvio.Domain.Accounts;
 using Nuvio.Domain.Settings;
@@ -53,8 +54,8 @@ public sealed partial class DetailsView : UserControl
         {
             Metadata.Text = title.CatalogType() switch
             {
-                "movie" => "Movie",
-                "series" => "Series",
+                "movie" => UiStrings.Current[LabelKey.MediaMovie],
+                "series" => UiStrings.Current[LabelKey.MediaSeries],
                 _ => title.ContentType
             };
         }
@@ -83,10 +84,10 @@ public sealed partial class DetailsView : UserControl
         var canHide = entry.CanToggleHistory || entry.HasNextUp;
         History.Visibility = canHide ? Visibility.Visible : Visibility.Collapsed;
         More.Visibility = editable || !labels.IsSeries || canHide ? Visibility.Visible : Visibility.Collapsed;
-        SetAction(Watched, WatchIcon, entry.WasWatched, "Mark as watched", "Mark as unwatched", "\uECCA", "\uE930");
+        SetAction(Watched, WatchIcon, entry.WasWatched, UiStrings.Current[LabelKey.HeroMarkWatched], UiStrings.Current[LabelKey.HeroMarkUnwatched], "\uECCA", "\uE930");
         SetAction(History, HistoryIcon, IsHidden, "Hide from Continue Watching",
             "Restore to Continue Watching", "\uED1A", "\uE7B3");
-        SetAction(Save, SaveIcon, entry.InLibrary, "Add to library", "Remove from library", "\uE710", "\uE73E");
+        SetAction(Save, SaveIcon, entry.InLibrary, UiStrings.Current[LabelKey.HeroAddToLibrary], UiStrings.Current[LabelKey.HeroRemoveFromLibrary], "\uE710", "\uE73E");
         Actions.Visibility = labels.CanOpen ? Visibility.Visible : Visibility.Collapsed;
         Unavailable.Visibility = labels.CanOpen ? Visibility.Collapsed : Visibility.Visible;
         if (entry.File != null)
@@ -138,7 +139,7 @@ public sealed partial class DetailsView : UserControl
     {
         _expanded = !_expanded;
         Synopsis.MaxLines = _expanded ? 0 : 4;
-        ExpandText.Text = _expanded ? "Show less" : "Show more";
+        ExpandText.Text = UiStrings.Current[_expanded ? LabelKey.DetailsShowLess : LabelKey.DetailsShowMore];
         Chevron.Glyph = _expanded ? "\uE70E" : "\uE70D";
         RefreshExpandButton();
     }
@@ -177,7 +178,7 @@ public sealed partial class DetailsView : UserControl
     {
         bool open = SecondaryActions.Visibility != Visibility.Visible;
         SecondaryActions.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
-        SetAction(More, MoreIcon, open, "More actions", "Close actions", "\uE712", "\uE711");
+        SetAction(More, MoreIcon, open, UiStrings.Current[LabelKey.DetailsActionsMenuLabel], "Close actions", "\uE712", "\uE711");
     }
 
     private void SetAction(Button button, FontIcon icon, bool active, string label, string activeLabel,

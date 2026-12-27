@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Nuvio.Application.Localization;
 using Nuvio.Application.Trailers;
 using Nuvio.Desktop.Player;
 using Nuvio.Domain.Metadata;
@@ -26,7 +27,7 @@ public sealed partial class DetailsView
         var clip = titleDetails?.Trailer;
         TrailerControls.Visibility = Show(clip != null);
         TrailerToggle.Content = clip?.YouTubeId != null ? "Trailer on YouTube"
-            : !preview.Active ? "Trailer" : preview.Paused ? "Resume trailer" : "Pause trailer";
+            : !preview.Active ? UiStrings.Current[LabelKey.DetailTabTrailer] : preview.Paused ? "Resume trailer" : "Pause trailer";
         TrailerStop.Visibility = TrailerSound.Visibility = Show(preview.Active);
         TrailerSoundIcon.Glyph = preview.Muted ? "\uE74F" : "\uE767";
         var label = preview.Muted ? "Unmute trailer" : "Mute trailer";

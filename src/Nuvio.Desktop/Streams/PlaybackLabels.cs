@@ -1,4 +1,5 @@
 using Nuvio.Application.Library;
+using Nuvio.Application.Localization;
 using Nuvio.Domain.Streams;
 
 namespace Nuvio.Desktop.Streams;
@@ -19,11 +20,11 @@ internal sealed class PlaybackLabels
         var type = entry.Title.CatalogType();
         IsSeries = type == "series";
         CanOpen = entry.File != null || type != null;
-        Action = IsSeries ? "Choose episode" : "Play";
+        Action = IsSeries ? "Choose episode" : UiStrings.Current[LabelKey.ActionPlay];
         if (entry.NextEpisode is { } next)
         {
             ResumeEpisode = next;
-            Action = $"Next up S{next.Season} E{next.Number}";
+            Action = UiStrings.Current.Format(LabelKey.ContinueWatchingUpNextEpisode, next.Season, next.Number);
             return;
         }
         if (!entry.CanResume || entry.Progress is not { } progress) return;
@@ -35,8 +36,8 @@ internal sealed class PlaybackLabels
             ResumeEpisode = new Episode(progress.Session.VideoId, season, number, "");
             Action = $"Resume S{season} E{number} at {at}";
         }
-        else Action = $"Resume at {at}";
-        ResumeText = $"Resume at {at}";
+        else Action = UiStrings.Current.Format(LabelKey.StreamsResumeFromTime, at);
+        ResumeText = UiStrings.Current.Format(LabelKey.StreamsResumeFromTime, at);
     }
 
     public bool Watched(Episode episode) => entry.ProgressFor(episode) is { IsCompleted: true } or { Watched: not null };
@@ -46,9 +47,9 @@ internal sealed class PlaybackLabels
         if (episode == null) return ResumeText;
         var progress = entry.ProgressFor(episode);
         if (progress == null) return "";
-        if (progress.IsCompleted) return "Watched";
+        if (progress.IsCompleted) return UiStrings.Current[LabelKey.EpisodesCdWatched];
         var position = progress.ResumePosition(0);
-        return position > 0 ? $"Resume at {Clock(position)}" : "";
+        return position > 0 ? UiStrings.Current.Format(LabelKey.StreamsResumeFromTime, Clock(position)) : "";
     }
 
     public static string Clock(long milliseconds)

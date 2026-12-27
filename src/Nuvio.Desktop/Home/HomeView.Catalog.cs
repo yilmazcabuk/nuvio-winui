@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Nuvio.Application.Localization;
 
 namespace Nuvio.Desktop.Home;
 
@@ -27,10 +28,10 @@ public sealed partial class HomeView
         updatingFilters = true;
         var genre = Genres.SelectedItem;
         var rows = model.Catalogs.ToList();
-        Providers.ItemsSource = rows.Select(s => s.Heading).Prepend("Catalog").ToArray();
+        Providers.ItemsSource = rows.Select(s => s.Heading).Prepend(UiStrings.Current[LabelKey.DiscoverCatalog]).ToArray();
         Providers.SelectedIndex = selectedCatalog == null ? 0 : rows.IndexOf(selectedCatalog) + 1;
         var tags = model.Shelf.Concat(model.Tracked).Concat(rows.SelectMany(row => row.Items))
-            .SelectMany(c => c.Entry.Title.Genres).Distinct(StringComparer.OrdinalIgnoreCase).Order().Prepend("All genres").ToArray();
+            .SelectMany(c => c.Entry.Title.Genres).Distinct(StringComparer.OrdinalIgnoreCase).Order().Prepend(UiStrings.Current[LabelKey.DiscoverAllGenres]).ToArray();
         Genres.ItemsSource = tags;
         Genres.SelectedIndex = Math.Max(0, Array.IndexOf(tags, genre as string ?? ""));
         if (Kinds.SelectedIndex == -1) Kinds.SelectedIndex = 0;

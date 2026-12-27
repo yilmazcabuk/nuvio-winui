@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
+using Nuvio.Application.Localization;
 using Nuvio.Domain.Accounts;
 
 namespace Nuvio.Desktop.Profiles;
@@ -38,17 +39,17 @@ public sealed partial class ProfileEditor : ContentDialog
         this.profile = profile;
         this.server = server;
         InitializeComponent();
-        Title = profile == null ? "Add Profile" : $"Manage {profile.Name}";
-        PrimaryButtonText = profile == null ? "Create profile" : "Save changes";
+        Title = profile == null ? UiStrings.Current[LabelKey.ComposeProfileAddProfile] : $"Manage {profile.Name}";
+        PrimaryButtonText = profile == null ? UiStrings.Current[LabelKey.ProfileCreateProfile] : UiStrings.Current[LabelKey.CollectionsEditorSaveChanges];
         ProfileName.Text = profile?.Name ?? "";
         CurrentPin.Visibility = Visible(profile?.PinEnabled == true);
         Backgrounds.Visibility = Visible(profile != null);
-        var actions = new List<Choice> { new("Edit profile", Operation.Identity) };
+        var actions = new List<Choice> { new(UiStrings.Current[LabelKey.ProfileEditEditTitle], Operation.Identity) };
         if (profile != null)
         {
-            actions.Add(new(profile.PinEnabled ? "Change PIN" : "Set PIN", Operation.SetPin));
-            if (profile.PinEnabled) actions.Add(new("Remove PIN", Operation.ClearPin));
-            if (profile.CanDelete()) actions.Add(new("Delete profile", Operation.Delete));
+            actions.Add(new(profile.PinEnabled ? "Change PIN" : UiStrings.Current[LabelKey.ProfileSetPinLock], Operation.SetPin));
+            if (profile.PinEnabled) actions.Add(new(UiStrings.Current[LabelKey.ProfileRemovePinLock], Operation.ClearPin));
+            if (profile.CanDelete()) actions.Add(new(UiStrings.Current[LabelKey.ProfileDeleteTitle], Operation.Delete));
         }
         ActionPicker.ItemsSource = actions;
         ActionPicker.Visibility = Visible(profile != null);
@@ -83,11 +84,11 @@ public sealed partial class ProfileEditor : ContentDialog
         var custom = profile.ProfileBackgroundUrl?.Trim();
         var builtIn = profile.ProfileBackgroundId;
         var hasSelection = !string.IsNullOrEmpty(custom) || !string.IsNullOrEmpty(builtIn);
-        var choices = new List<BackdropChoice> { new("Normal", null, Reset: hasSelection) };
+        var choices = new List<BackdropChoice> { new(UiStrings.Current[LabelKey.ProfileBackgroundNormal], null, Reset: hasSelection) };
         var selected = 0;
         if (hasSelection)
         {
-            if (!string.IsNullOrEmpty(custom)) choices.Add(new("Custom", custom));
+            if (!string.IsNullOrEmpty(custom)) choices.Add(new(UiStrings.Current[LabelKey.ProfileBackgroundCustom], custom));
             else
             {
                 var current = catalog.FirstOrDefault(item => item.Id == builtIn);
@@ -121,10 +122,10 @@ public sealed partial class ProfileEditor : ContentDialog
         ClearPins();
         PrimaryButtonText = Action switch
         {
-            Operation.Delete => "Delete profile",
-            Operation.ClearPin => "Remove PIN",
+            Operation.Delete => UiStrings.Current[LabelKey.ProfileDeleteTitle],
+            Operation.ClearPin => UiStrings.Current[LabelKey.ProfileRemovePinLock],
             Operation.SetPin => "Save PIN",
-            _ => profile == null ? "Create profile" : "Save changes"
+            _ => profile == null ? UiStrings.Current[LabelKey.ProfileCreateProfile] : UiStrings.Current[LabelKey.CollectionsEditorSaveChanges]
         };
     }
 

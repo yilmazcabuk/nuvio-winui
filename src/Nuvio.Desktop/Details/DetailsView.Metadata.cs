@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Nuvio.Application.Details;
+using Nuvio.Application.Localization;
 using Nuvio.Domain.Metadata;
 using Nuvio.Domain.Settings;
 using Nuvio.Domain.Streams;
@@ -44,7 +45,7 @@ public sealed partial class DetailsView
         var ct = load.Token;
         bool series = Entry.Title.CatalogType() == "series";
         Supplement.Visibility = Visibility.Visible;
-        Section.Text = series ? "Episodes" : "More information";
+        Section.Text = series ? UiStrings.Current[LabelKey.ComposePlayerEpisodes] : "More information";
         BusyRing.IsActive = true;
         BusyRing.Visibility = Visibility.Visible;
         Refresh.IsEnabled = false;
@@ -63,8 +64,8 @@ public sealed partial class DetailsView
             Credits.Text = string.Join("\n", new[]
             {
                 data.OriginalTitle != data.Title.Name ? data.OriginalTitle : null,
-                data.Directors.Length == 0 ? null : (series ? "Creators    " : "Director    ") + string.Join(", ", data.Directors),
-                data.Cast.Length == 0 ? null : "Cast    " + string.Join(", ", data.Cast.Take(12)),
+                data.Directors.Length == 0 ? null : UiStrings.Current[series ? LabelKey.PersonRoleCreator : LabelKey.DetailsDirector] + "    " + string.Join(", ", data.Directors),
+                data.Cast.Length == 0 ? null : UiStrings.Current[LabelKey.SettingsMetaCast] + "    " + string.Join(", ", data.Cast.Take(12)),
                 string.Join("    ", new[] { data.Country, data.Certification }.OfType<string>())
             }.Where(s => !string.IsNullOrWhiteSpace(s)));
             Credits.Visibility = Show(Credits.Text.Length > 0);
@@ -78,7 +79,7 @@ public sealed partial class DetailsView
             seasons = data.Episodes.Select(row => row.Video.Season).Distinct().OrderBy(n => n == 0).ThenBy(n => n).ToArray();
             Episodes.Visibility = Show(seasons.Length > 0);
             Reveal.Visibility = Show(preferences.BlurNextUp);
-            Seasons.ItemsSource = seasons.Select(n => n == 0 ? "Specials" : $"Season {n}").ToArray();
+            Seasons.ItemsSource = seasons.Select(n => n == 0 ? UiStrings.Current[LabelKey.EpisodesSpecials] : UiStrings.Current.Format(LabelKey.EpisodesSeason, n)).ToArray();
             Seasons.SelectedIndex = seasons.Length == 0 ? -1 : Math.Max(0, Array.IndexOf(seasons, preferred ?? seasons[0]));
             updating = false;
             await SelectSeasonAsync(refresh);
@@ -156,7 +157,7 @@ public sealed partial class DetailsView
             var result = await service.ShuffleAsync(Entry, titleDetails, IncludeWatched.IsChecked == true, Guid.NewGuid(), ct);
             if (ct.IsCancellationRequested) return;
             ShuffleMessage.Text = result.Pick == null
-                ? IncludeWatched.IsChecked == true ? "No released episodes to shuffle." : "No unwatched episodes. Try including watched episodes."
+                ? IncludeWatched.IsChecked == true ? UiStrings.Current[LabelKey.RandomEpisodeEmptySubtitle] : "No unwatched episodes. Try including watched episodes."
                 : result.SaveFailed ? "Shuffle history could not be saved." : "";
             ShuffleMessage.Visibility = Show(ShuffleMessage.Text.Length > 0);
             if (result.Pick != null) EpisodeRequested?.Invoke(result.Pick);
@@ -171,8 +172,8 @@ public sealed record EpisodeItem(EpisodeCard Card)
     public override string ToString() => PlayLabel;
     public string AutomationId => $"DetailsEpisode-{Card.Video.Season}-{Card.Video.Number}";
     public string MarkId => $"MarkEpisode-{Card.Video.Season}-{Card.Video.Number}";
-    public string Number => $"S{Card.Video.Season} E{Card.Video.Number}";
-    public string Title => Card.Obscured ? $"Episode {Card.Video.Number}" : Card.Video.Title;
+    public string Number => UiStrings.Current.Format(LabelKey.ComposePlayerEpisodeCodeFull, Card.Video.Season, Card.Video.Number);
+    public string Title => Card.Obscured ? $"{UiStrings.Current[LabelKey.StreamsEpisodeFallbackTitle]} {Card.Video.Number}" : Card.Video.Title;
     public string? Summary => Card.Synopsis;
     public bool Obscured => Card.Obscured;
     public string? Thumbnail => Card.Video.Thumbnail;
@@ -185,7 +186,7 @@ public sealed record EpisodeItem(EpisodeCard Card)
     public string MarkGlyph => Card.Watched ? "\uE930" : "\uECCA";
     public string Subtitle => string.Join("   ", new[]
     {
-        Card.Upcoming ? "Upcoming" : Card.Watched ? "Watched" : null,
+        Card.Upcoming ? UiStrings.Current[LabelKey.UpcomingSectionTitle] : Card.Watched ? UiStrings.Current[LabelKey.EpisodesCdWatched] : null,
         Card.Video.Released?.ToLocalTime().ToString("d MMM yyyy"),
         Card.Rating is { } score ? $"★ {score:0.0}" : null
     }.OfType<string>());

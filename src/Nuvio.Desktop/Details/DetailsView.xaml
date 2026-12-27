@@ -63,7 +63,7 @@
                     <FontIcon x:Name="TrailerSoundIcon" FontSize="18"/>
                 </Button>
                 <Button x:Name="TrailerStop" Style="{StaticResource IconButton}" Click="CloseTrailer"
-                        AutomationProperties.Name="Stop trailer" Visibility="Collapsed" Width="44" Height="44">
+                        AutomationProperties.Name="{loc:Label Key=TrailerClose}" Visibility="Collapsed" Width="44" Height="44">
                     <FontIcon Glyph="&#xE711;" FontSize="16"/>
                 </Button>
             </StackPanel>
@@ -101,7 +101,7 @@
                         <Button x:Name="Expand" Background="Transparent" BorderThickness="0" Margin="0,4,0,0"
                                 Padding="12,4" Visibility="Collapsed" Click="ToggleSynopsis" AutomationProperties.AutomationId="DetailsSynopsis">
                             <StackPanel Orientation="Horizontal" Spacing="5">
-                                <TextBlock x:Name="ExpandText" Text="Show more" Foreground="{StaticResource SecondaryText}"
+                                <TextBlock x:Name="ExpandText" Text="{loc:Label Key=DetailsShowMore}" Foreground="{StaticResource SecondaryText}"
                                            FontFamily="{StaticResource BodyFace}" FontSize="15"/>
                                 <FontIcon x:Name="Chevron" Glyph="&#xE70D;" FontSize="12" Foreground="{StaticResource SecondaryText}"/>
                             </StackPanel>
@@ -182,7 +182,7 @@
                             </Button>
                         </StackPanel>
                         <StackPanel x:Name="EpisodeOptions" Orientation="Horizontal" Spacing="12">
-                            <CheckBox x:Name="IncludeWatched" Content="Include watched" AutomationProperties.AutomationId="ShuffleWatched"/>
+                            <CheckBox x:Name="IncludeWatched" Content="{loc:Label Key=RandomEpisodeIncludeWatched}" AutomationProperties.AutomationId="ShuffleWatched"/>
                             <CheckBox x:Name="Reveal" Content="Reveal spoilers" Click="RevealSpoilers" Visibility="Collapsed"/>
                         </StackPanel>
                         <TextBlock x:Name="ShuffleMessage" Visibility="Collapsed" TextWrapping="Wrap"

@@ -7,7 +7,7 @@
     Background="{StaticResource Surface}" CornerRadius="20" CloseButtonText="{loc:Label Key=ActionCancel}"
     CloseButtonStyle="{StaticResource DialogAction}" Closing="DialogClosing">
     <ContentDialog.Title>
-        <TextBlock Text="Add-ons" FontFamily="{StaticResource DisplayFace}" FontSize="34"/>
+        <TextBlock Text="{loc:Label Key=ComposeSettingsPageAddons}" FontFamily="{StaticResource DisplayFace}" FontSize="34"/>
     </ContentDialog.Title>
     <ScrollViewer x:Name="Editor" HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
     <StackPanel Spacing="14" Padding="0,4,12,4">
@@ -15,7 +15,7 @@
         <Grid ColumnDefinitions="*,*,*" Background="{StaticResource FieldSurface}" Padding="14" CornerRadius="20">
             <StackPanel HorizontalAlignment="Center">
                 <TextBlock x:Name="Count" FontSize="26" FontFamily="{StaticResource DisplayFace}" HorizontalAlignment="Center"/>
-                <TextBlock Text="Add-ons" Foreground="{StaticResource SecondaryText}"/>
+                <TextBlock Text="{loc:Label Key=ComposeSettingsPageAddons}" Foreground="{StaticResource SecondaryText}"/>
             </StackPanel>
             <StackPanel Grid.Column="1" HorizontalAlignment="Center">
                 <TextBlock x:Name="ActiveCount" FontSize="26" FontFamily="{StaticResource DisplayFace}" HorizontalAlignment="Center"/>
@@ -29,7 +29,7 @@
         <TextBlock TextWrapping="Wrap" Foreground="{StaticResource SecondaryText}" LineHeight="21"
                    Text="Choose a trusted add-on. Enabled providers receive searches, opened titles and recently watched series used for Next Up."/>
         <StackPanel x:Name="Installed" Visibility="Collapsed" Spacing="12" Padding="16" Background="{StaticResource FieldSurface}" CornerRadius="20">
-            <ComboBox x:Name="Selection" Header="Installed on this profile" CornerRadius="12"
+            <ComboBox x:Name="Selection" Header="{loc:Label Key=AddonsSectionInstalled}" CornerRadius="12"
                       HorizontalAlignment="Stretch" SelectionChanged="Selected" AutomationProperties.AutomationId="InstalledAddons"/>
             <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
                 <Button x:Name="Toggle" Style="{StaticResource DialogAction}" Click="ToggleEnabled"/>
@@ -39,7 +39,7 @@
         <ComboBox x:Name="Options" Header="Profile add-ons" Visibility="Collapsed"
                   AutomationProperties.AutomationId="ProfileAddons" HorizontalAlignment="Stretch"
                   SelectionChanged="OptionChanged" CornerRadius="12" MaxDropDownHeight="240"/>
-        <TextBox x:Name="Address" Header="Manifest URL" PlaceholderText="https://…/manifest.json"
+        <TextBox x:Name="Address" Header="{loc:Label Key=AddonsInputPlaceholder}" PlaceholderText="https://…/manifest.json"
                  AutomationProperties.AutomationId="ProviderAddress" Padding="12,10"
                  FontFamily="{StaticResource BodyFace}" CornerRadius="12" TextChanged="AddressChanged"
                  IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" KeyDown="OnInput"/>
@@ -64,7 +64,7 @@
         <ProgressBar x:Name="BusyBar" Visibility="Collapsed" IsIndeterminate="True"/>
         <Button x:Name="ConnectButton" Style="{StaticResource PrimaryButton}" Click="Apply"
                 AutomationProperties.AutomationId="ConnectProvider"/>
-        <Button x:Name="Remove" Content="Remove add-on" Style="{StaticResource NuvioButton}" Click="Disconnect"
+        <Button x:Name="Remove" Content="{loc:Label Key=AddonsDelete}" Style="{StaticResource NuvioButton}" Click="Disconnect"
                 AutomationProperties.AutomationId="RemoveProvider"/>
     </StackPanel>
     </ScrollViewer>

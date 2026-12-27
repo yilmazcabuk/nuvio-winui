@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Controls;
 using Nuvio.Application.Accounts;
 using Nuvio.Application.Downloads;
 using Nuvio.Application.Library;
+using Nuvio.Application.Localization;
 using Nuvio.Desktop.Cloud;
 using Nuvio.Desktop.Downloads;
 using Nuvio.Application.Playback;
@@ -125,7 +126,7 @@ internal sealed partial class ProfileBrowser
             var dialog = new ContentDialog
             {
                 XamlRoot = screen.XamlRoot, RequestedTheme = ElementTheme.Dark, Content = panel,
-                CloseButtonText = "Done", CornerRadius = new(20),
+                CloseButtonText = UiStrings.Current[LabelKey.ActionDone], CornerRadius = new(20),
                 CloseButtonStyle = (Style)Microsoft.UI.Xaml.Application.Current.Resources["DialogAction"]
             };
             home.SetCovered(true);

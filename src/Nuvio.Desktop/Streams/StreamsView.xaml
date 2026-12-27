@@ -121,7 +121,7 @@
                         <ProgressRing x:Name="Spinner" IsActive="True" Width="32" Height="32" Foreground="{StaticResource PrimaryText}"/>
                         <TextBlock x:Name="Message" FontSize="16" TextAlignment="Center" TextWrapping="Wrap"
                                    AutomationProperties.LiveSetting="Polite"/>
-                        <Button x:Name="Retry" Style="{StaticResource Pill}" Content="Try again" Click="RetryLoading"
+                        <Button x:Name="Retry" Style="{StaticResource Pill}" Content="{loc:Label Key=ComposeAuthLinkTryAgain}" Click="RetryLoading"
                                 Visibility="Collapsed" HorizontalAlignment="Center" AutomationProperties.AutomationId="StreamsRetry"/>
                     </StackPanel>
                 </ScrollViewer>

@@ -142,7 +142,7 @@ public sealed partial class HomeView : UserControl
 
     public void SetFullscreen(bool enabled)
     {
-        var label = enabled ? "Exit fullscreen" : "Enter fullscreen";
+        var label = UiStrings.Current[enabled ? LabelKey.ActionExitFullscreen : LabelKey.TrailerEnterFullscreen];
         AutomationProperties.SetName(Full, label);
         ToolTipService.SetToolTip(Full, label);
     }

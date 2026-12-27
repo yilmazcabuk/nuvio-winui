@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.UI.Xaml;
 using Nuvio.Application.Catalog;
 using Nuvio.Application.Library;
+using Nuvio.Application.Localization;
 using Nuvio.Domain.Accounts;
 
 namespace Nuvio.Desktop.Home;
@@ -10,12 +11,12 @@ namespace Nuvio.Desktop.Home;
 internal sealed class CatalogShelf(CatalogRow row) : ObservableObject
 {
     public CatalogRow Row => row;
-    public string Heading => row.Request.Catalog.Name ?? (row.Request.Catalog.Type == "series" ? "Series" : "Movies");
+    public string Heading => row.Request.Catalog.Name ?? (row.Request.Catalog.Type == "series" ? UiStrings.Current[LabelKey.MediaSeries] : UiStrings.Current[LabelKey.MediaMovies]);
     public ObservableCollection<TitleCard> Items { get; } = [];
     public Visibility Visible => row.Finished && Items.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
     public Visibility ActionVisible => row.Finished || row.Loading ? Visibility.Collapsed : Visibility.Visible;
     public Visibility Loading => row.Loading ? Visibility.Visible : Visibility.Collapsed;
-    public string Action => row.Failed ? "Retry" : "Load more";
+    public string Action => row.Failed ? UiStrings.Current[LabelKey.ActionRetry] : "Load more";
 
     public void Render()
     {

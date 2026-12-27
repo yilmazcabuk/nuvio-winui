@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Automation;
 using Nuvio.Application.Collections;
+using Nuvio.Application.Localization;
 using Nuvio.Domain.Accounts;
 using Nuvio.Domain.Collections;
 
@@ -29,7 +30,7 @@ public sealed partial class CollectionDialog : ContentDialog
             .DistinctBy(t => t.CatalogKey()).OrderBy(t => t.Name).ToArray();
         catalogs = model.Catalogs.Select(s => new CollectionSource("addon", s.Row.Request.Manifest,
             s.Row.Request.Catalog.Type, s.Row.Request.Catalog.Id)).ToArray();
-        Available.ItemsSource = model.Catalogs.Select(s => $"Catalog · {s.Heading}")
+        Available.ItemsSource = model.Catalogs.Select(s => $"{UiStrings.Current[LabelKey.DiscoverCatalog]} · {s.Heading}")
             .Concat(titles.Select(t => t.Name)).ToArray();
         Actions(GroupActions, Groups, "collection", EditGroup, true);
         Actions(FolderActions, Folders, "folder", EditFolder, true);
@@ -40,10 +41,10 @@ public sealed partial class CollectionDialog : ContentDialog
 
     private static void Actions(StackPanel parent, ComboBox list, string type, Action<int> action, bool create = false)
     {
-        if (create) AddButton("\uE710", "Create", -2);
+        if (create) AddButton("\uE710", UiStrings.Current[LabelKey.LibraryCreateListAction], -2);
         AddButton("\uE74A", "Move up", 1);
         AddButton("\uE74B", "Move down", 2);
-        AddButton("\uE711", "Remove", -1);
+        AddButton("\uE711", UiStrings.Current[LabelKey.ActionRemove], -1);
 
         void AddButton(string glyph, string label, int kind)
         {

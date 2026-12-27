@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Nuvio.Application.Accounts;
 using Nuvio.Application.Library;
+using Nuvio.Application.Localization;
 using Nuvio.Application.Streams;
 using Nuvio.Domain.Streams;
 using Windows.System;
@@ -70,7 +71,7 @@ public sealed partial class ProviderDialog : ContentDialog
     {
         var empty = Options.SelectedItem is not ProviderChoice && string.IsNullOrWhiteSpace(Address.Text);
         ConnectButton.IsEnabled = !empty || SelectedAddon != null;
-        ConnectButton.Content = SelectedAddon == null ? "Connect" : empty ? "Refresh catalog" : "Install add-on";
+        ConnectButton.Content = SelectedAddon == null ? UiStrings.Current[LabelKey.ServersConnect] : empty ? UiStrings.Current[LabelKey.AddonsRefresh] : UiStrings.Current[LabelKey.AddonsInstallButton];
     }
 
     private void OptionChanged(object sender, SelectionChangedEventArgs args)

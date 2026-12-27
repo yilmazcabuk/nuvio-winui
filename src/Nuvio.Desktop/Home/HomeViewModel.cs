@@ -74,7 +74,7 @@ internal class TitleCard(LibraryEntry entry)
     {
         entry.Title.CatalogType() switch
         {
-            "movie" => "Movie", "series" => "Series", _ => entry.File != null ? "Local video" : entry.Title.ContentType
+            "movie" => UiStrings.Current[LabelKey.MediaMovie], "series" => UiStrings.Current[LabelKey.MediaSeries], _ => entry.File != null ? "Local video" : entry.Title.ContentType
         },
         entry.Title.Genres.FirstOrDefault(), entry.Title.Runtime, entry.Title.ReleaseInfo
     }.Where(value => !string.IsNullOrWhiteSpace(value)));
@@ -150,12 +150,12 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
     private string error = "";
     private bool searching;
     public CancellationToken Lifetime => lifetime.Token;
-    public string ProviderLabel => catalog.Installed.Count == 0 ? "Connect an add-on" : "Manage add-on";
+    public string ProviderLabel => catalog.Installed.Count == 0 ? UiStrings.Current[LabelKey.AddonsSectionAddAddon] : UiStrings.Current[LabelKey.AddonsConfigure];
 
     public string ProfileName => string.IsNullOrWhiteSpace(profile?.Name) ? "Guest" : profile.Name;
     public string Initial => StringInfo.GetNextTextElement(ProfileName).ToUpperInvariant();
     public Visibility SignedIn => profile is null ? Visibility.Collapsed : Visibility.Visible;
-    public string SignOutLabel => profile is null ? "Back to sign in" : "Sign Out";
+    public string SignOutLabel => profile is null ? "Back to sign in" : UiStrings.Current[LabelKey.SettingsAccountSignOut];
     public string ShelfName => shelfName;
     public TitleCard? Featured { get => field ?? Tracked.FirstOrDefault() ?? Folders.FirstOrDefault()?.Items.FirstOrDefault(); private set; }
     public IReadOnlyList<LibraryEntry> Entries => entries;

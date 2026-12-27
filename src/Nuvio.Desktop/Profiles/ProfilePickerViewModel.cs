@@ -14,7 +14,7 @@ internal sealed class ProfileCard(AccountProfile? profile, bool managing, IReadO
 {
     public AccountProfile? Profile => profile;
     public string Name { get; } = profile == null ? UiStrings.Current[LabelKey.ComposeProfileAddProfile] :
-        string.IsNullOrWhiteSpace(profile.Name) ? $"Profile {profile.ProfileIndex}" : profile.Name.Trim();
+        string.IsNullOrWhiteSpace(profile.Name) ? UiStrings.Current.Format(LabelKey.ProfileLabelNumber, profile.ProfileIndex) : profile.Name.Trim();
     public string Initial => profile == null ? "" : StringInfo.GetNextTextElement(Name).ToUpperInvariant();
     public string? Image { get; } = profile?.AvatarUrl ?? avatars.FirstOrDefault(a => a.Id == profile?.AvatarId)?.Url;
     public string? BuiltInServer => profile?.AvatarUrl == null && Image != null ? server : null;
