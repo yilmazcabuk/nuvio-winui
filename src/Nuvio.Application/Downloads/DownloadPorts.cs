@@ -1,0 +1,32 @@
+using Nuvio.Domain.Downloads;
+
+namespace Nuvio.Application.Downloads;
+
+public sealed class DownloadException(string message) : Exception(message);
+
+// The persisted record includes secrets. Only its Item is published in the downloads list.
+public sealed record DownloadRecord(Download Item, string Source, string? OriginalLanguage = null,
+    string? Validator = null)
+{
+    public override string ToString() => Item.Id.ToString();
+}
+
+public interface IDownloadStore : IDisposable
+{
+    Task<DownloadRecord[]> OpenAsync(CancellationToken ct);
+    Task SaveAsync(DownloadRecord[] records, CancellationToken ct);
+    Task DeleteAsync(Guid id);
+    Task<string?> PlaybackPathAsync(Download item, CancellationToken ct);
+}
+
+public interface IDownloadEngine : IDisposable
+{
+    DownloadKind Kind { get; }
+    void Validate(string source);
+    Task<long> TransferAsync(DownloadRecord record, Func<DownloadCheckpoint, Task> checkpoint, CancellationToken ct);
+}
+
+public interface ICaptionDownloader
+{
+    Task SaveAsync(Guid id, string url, string language, CancellationToken ct);
+}
