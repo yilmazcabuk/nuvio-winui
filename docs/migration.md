@@ -1,17 +1,21 @@
 # Rehearse a Kotlin profile migration
 
-The Windows tool reads a **separate, offline copy** of up to three Kotlin preference files. It creates a guest workspace for one profile slot, allows a limited return trip to Kotlin format, and can recover the original files byte for byte. The tool never signs in, contacts a service or schedules uploads. Launch WinUI with `--profile-copy` to open an imported workspace as an isolated guest.
+The Windows tool reads a **separate, offline copy** of up to seven Kotlin preference files. It creates a guest workspace for one profile slot, allows a limited return trip to Kotlin format, and can recover the original files byte for byte. The tool never signs in, contacts a service or schedules uploads. Launch WinUI with `--profile-copy` to open an imported workspace as an isolated guest.
 
 Use synthetic data for rehearsals. Keep any copies with personal data private and outside synced folders. Never point the tool at a running app, publish these files as build artifacts, or replace a live profile with its output.
 
 ## Run a synthetic round trip
 
-Follow the [Release build and publish steps](../README.md#build-on-windows-x64) and close the preview. Use PowerShell from the repository root. The fixture uses slot 2 and has two saved titles, two playback entries and title sorting. Each run creates a fresh directory.
+Follow the [Release build and publish steps](../README.md#build-on-windows-x64) and close the preview. Use PowerShell from the repository root. Combine the [library and playback fixtures](../tests/Nuvio.Tests/Migration/Fixtures) with the [personalization fixtures](../tests/Nuvio.Tests/Migration/PreferenceFixtures). Slot 2 has two saved titles, two playback entries, title sorting, Wide cards, Arctic Blue and a pure black background. Its preferred audio is Brazilian Portuguese and its preferred subtitles are Traditional Chinese.
 
 ```powershell
 $tool = 'tools/ProfileMigration/bin/Release/net11.0/ProfileMigration.dll'
-$source = 'tests/Nuvio.Tests/Migration/Fixtures'
 $run = (New-Item -ItemType Directory -Path "artifacts/profile-migration/demo-$([guid]::NewGuid())").FullName
+$source = (New-Item -ItemType Directory -Path "$run/input").FullName
+foreach ($set in 'Fixtures', 'PreferenceFixtures') {
+    Get-ChildItem -LiteralPath "tests/Nuvio.Tests/Migration/$set" -File -Filter '*.properties' |
+        Copy-Item -Destination $source
+}
 dotnet $tool inspect $source 2
 dotnet $tool import $source 2 "$run/work"
 
@@ -35,23 +39,29 @@ WinUI validates the protected backup and the guest stores before opening the wor
 
 ## What moves
 
-The tool selects one slot from 1 through 6. Missing stores are allowed when at least one selected key exists. It reads Java properties as Latin-1 with escaped separators, whitespace, UTF-16 escapes, continuation lines and last-key-wins semantics. The selected values contain JSON.
+The tool selects one slot from 1 through 6. Missing stores are allowed when at least one supported key exists for that slot. It reads Java properties as Latin-1 with escaped separators, whitespace, UTF-16 escapes, continuation lines and last-key-wins semantics. The first four stores use JSON payloads. The remaining stores use individual keys.
 
 | Kotlin file | Key for slot N | Guest data |
 | --- | --- | --- |
 | `nuvio_library_display_settings.properties` | `library_display_settings_payload_N` | Library order in `settings.json`. Supports `DEFAULT`, `TITLE_ASC`, `TITLE_DESC`, `ADDED_ASC` and `ADDED_DESC`. Other orders display as default and survive untouched exports. |
 | `nuvio_library.properties` | `library_N` | Movie and series IDs, names, types, saved timestamps, descriptions, release info, genres, poster shape and rating in `saved-library-N.bin`. No pending revisions or sync cursor. |
 | `nuvio_watch_progress.properties` | `watch_progress_N` | Movie or numbered episode identity, title, progress key, position, duration, timestamp, percentage and completion in `playback-N.json`. The guest treats `trakt_history` and `trakt_show_progress` as history only. |
+| `nuvio_continue_watching_preferences.properties` | `continue_watching_preferences_N` | [Continue Watching][watching] visibility, Card/Wide/Poster style, ordering, click action, furthest episode preference, unaired episodes and episode thumbnails. |
+| `nuvio_theme_settings.properties` | `selected_theme_N`, `amoled_enabled_N` | [Named theme and pure black background][theme]. Custom color data stays in the Kotlin copy. |
+| `nuvio_search_history.properties` | `recent_searches_enabled_N` | [Remember recent searches][search] toggle only. Neither client receives the other client's query text. |
+| `nuvio_player_settings.properties` | `preferred_audio_language_N`, `preferred_subtitle_language_N` | [Primary language choices][player]. Regional codes such as `pt-br` become `pt-BR` in WinUI. Secondary languages and API keys stay in the Kotlin copy. |
+
+Missing preferences use WinUI defaults. Unsupported choices such as custom colors, original-language audio or forced subtitles retain their source values unless you change that specific field. The original [Next Up dismissal set][dismissals] identifies entire series. WinUI tracks individual episodes. Each client keeps its own dismissals.
 
 Opaque progress keys retain their whitespace and escapes. A missing or blank key falls back to the parent ID, plus `_s{season}e{episode}` for an episode. Normal guest completion rules apply. The tool rejects duplicate IDs or progress keys and incompatible episode identities. It omits provider, stream and artwork URL fields. Profile inspection, import, export and rollback never open separate account, token, PIN or provider stores.
 
-Export patches only the sort preference and playback timing or completion on existing eligible rows. It refuses additions or removals of saved titles, changed playback identities, edits to dirty or history-only rows, and unsupported manual watch changes. Guest-only fields such as play counts, title metadata edits and other settings stay in the workspace. Unknown JSON fields, other slots, pending operations and cursors remain in the Kotlin copy. Export never enqueues a sync change. An unchanged export preserves the original file bytes.
+Export patches the supported preferences you changed and playback timing or completion on existing eligible rows. If a preference was missing, the tool creates only the needed store and key. Export refuses additions or removals of saved titles, changed playback identities, edits to dirty or history-only rows, and unsupported manual watch changes. Guest-only fields such as play counts, title metadata edits and other settings stay in the workspace. Unknown JSON fields, versions, sets, other slots, pending operations and cursors remain in the Kotlin copy. Export never enqueues a sync change. An unchanged export preserves the original file bytes.
 
 ## Protected preferences
 
-Kotlin's [desktop storage][storage] applies [current-user DPAPI][protector] to sensitive keys. It normally writes the three display, library and progress payloads above as plain JSON. Sensitive sibling keys, including old plaintext values, stay opaque. They are preserved in the protected original and returned copies, never mapped to the guest.
+Kotlin's [desktop storage][storage] applies [current-user DPAPI][protector] to sensitive keys. It normally writes the mapped JSON payloads and individual choices as plain text. Sensitive sibling keys, including old plaintext values, stay opaque. They are preserved in the protected original and returned copies, never mapped to the guest.
 
-The CLI also accepts these three selected payloads wrapped in `enc:dpapi:v1:` plus Base64. It uses Windows current-user DPAPI without optional entropy and reads the decrypted bytes as UTF-8 JSON. Protected inputs must contain the expected `sort_option`, `items` or `entries` field. An edited protected payload stays protected. Export reads it back before publication. Failure stops the operation without a plaintext fallback. Untouched payloads retain their original bytes. This wrapper support does not change which keys the Kotlin client itself decrypts.
+The CLI also accepts the four selected JSON payloads wrapped in `enc:dpapi:v1:` plus Base64. It uses Windows current-user DPAPI without optional entropy and reads the decrypted bytes as UTF-8 JSON. Protected inputs must contain the expected `sort_option`, `items`, `entries` or a recognized Continue Watching field. An edited protected payload stays protected. Export reads it back before publication. Invalid protection and unexpected encrypted individual choices stop the operation without a plaintext fallback. Untouched payloads retain their original bytes. This wrapper support does not change which keys the Kotlin client itself decrypts.
 
 ## Separate session recovery rehearsal
 
@@ -83,11 +93,13 @@ Rollback writes only the original ciphertext to a fresh folder. **Sign in again 
 ## Recovery and privacy
 
 - The workspace holds `profile/` and a Windows current-user DPAPI backup named `original.bin`. The backup covers the complete original bytes of the supported files present, including unrelated slots and protected values. It excludes all other files.
-- The saved library also uses current-user DPAPI. The guest stores settings and playback JSON in readable files even when the selected source payload was protected. Export and rollback produce ordinary properties files that may contain original private data such as stream URLs. Keep the same Windows user and DPAPI keys for recovery.
-- Each input preference store is limited to 16 MiB. Choose existing local parent directories and a new output path outside the input. The CLI rejects existing destinations, network drives, reparse points, hard-linked source files, directories containing `instance.lock` or `instance.ipc`, and known Nuvio storage directories under local or roaming AppData. Custom live directories cannot always be identified. Use independent copies.
+- The saved library also uses current-user DPAPI. The guest stores settings and playback JSON in readable files even when the selected source payload was protected. **Keep exported and recovered copies private.** They contain the original properties, potentially including old search queries, API keys and stream URLs. Keep the same Windows user and DPAPI keys for recovery.
+- Each preference store is limited to 16 MiB and the seven stores together to 48 MiB. Choose existing local parent directories and a new output path outside the input. The CLI rejects existing destinations, network drives, reparse points, hard-linked source files, directories containing `instance.lock` or `instance.ipc`, and known Nuvio storage directories under local or roaming AppData. Custom live directories cannot always be identified. Use independent copies.
 - Publication stages files in a temporary sibling directory. Import reopens the guest stores and checks the backup against the original bytes before renaming the directory. Cancellation or a handled error discards the stage. A power loss could leave a private `.nuvio-copy-*` directory behind.
 
 ## Compatibility evidence
+
+A Debug CLI rehearsal used all seven synthetic stores. After changing the guest settings to Poster and oldest added, export and reimport reproduced both choices. All seven rollback files matched the originals by SHA-256. [Preference tests](../tests/Nuvio.Tests/Migration/PreferenceMigrationTests.cs) cover encrypted Continue Watching edits, unknown tokens, other slots, malformed values, missing stores and search privacy.
 
 The published x64 client at `61cc796` opened the synthetic slot 2 workspace, displayed **Resume S3 E4 at 00:35** and saved the new library order. Export returned `ADDED_ASC`. SHA-256 checks confirmed that rollback restored all three original files.
 
@@ -100,6 +112,11 @@ A separate local check loaded an edited plaintext export with Java `Properties.l
 The Kotlin source reference is pinned to `ad7db437`. See [desktop storage][storage], [scoped keys][slots], [display settings][display], [library payload][library], [playback payload][playback] and [progress identity][identity].
 
 [storage]: https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/desktopMain/kotlin/com/nuvio/app/core/storage/DesktopStorage.kt
+[watching]: https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/commonMain/kotlin/com/nuvio/app/features/watchprogress/ContinueWatchingPreferencesRepository.kt
+[dismissals]: https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/domain/src/commonMain/kotlin/com/nuvio/app/features/watchprogress/ContinueWatchingItem.kt#L53-L57
+[theme]: https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/ThemeSettingsStorage.kt
+[search]: https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/commonMain/kotlin/com/nuvio/app/features/search/SearchHistoryStorage.kt
+[player]: https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerSettingsStorage.kt
 [protector]: https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/desktopMain/kotlin/com/nuvio/app/core/storage/DesktopSecretProtector.kt
 [sessions]: https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/desktopMain/kotlin/com/nuvio/app/core/auth/AuthStorage.desktop.kt
 [slots]: https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/commonMain/kotlin/com/nuvio/app/core/storage/ProfileScopedKey.kt
