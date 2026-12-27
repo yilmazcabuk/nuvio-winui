@@ -35,8 +35,9 @@ internal sealed class TitleCard(LibraryEntry entry)
 
 internal sealed class HomeViewModel(BrowseLibrary library, ProfileCatalog catalog, SavedLibraryService saved,
     ProfileSettingsService settings, ProfileSyncService? sync, IReadOnlyList<LibraryTitle> fixtures, AccountProfile? profile,
-    string shelfName) : ObservableObject
+    string shelfName, SessionMembership? membership) : ObservableObject
 {
+    internal SessionMembership? Membership => membership;
     private readonly CancellationTokenSource lifetime = new();
     private int generation;
     private bool syncing;
