@@ -10,9 +10,14 @@ public static class LibraryQuery
     {
         var text = query.Trim();
         if (text.Length == 0) return entries;
-        return entries.Where(entry =>
-                entry.Title.Name.Contains(text, StringComparison.OrdinalIgnoreCase) ||
-                entry.Title.Genres.Any(genre => genre?.Contains(text, StringComparison.OrdinalIgnoreCase) == true))
-            .ToArray();
+        return entries.Where(entry => Matches(entry, text)).ToArray();
+    }
+
+    private static bool Matches(LibraryEntry entry, string text)
+    {
+        if (entry.Title.Name.Contains(text, StringComparison.OrdinalIgnoreCase)) return true;
+        foreach (var genre in entry.Title.Genres)
+            if (genre?.Contains(text, StringComparison.OrdinalIgnoreCase) == true) return true;
+        return false;
     }
 }
