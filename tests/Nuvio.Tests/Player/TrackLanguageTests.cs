@@ -24,11 +24,26 @@ public sealed class TrackLanguageTests
         Assert.Throws<ArgumentException>(() => new TrackLanguages("en", "fr\0en"));
     }
 
+    [Fact]
+    public void FallbackTargetsRespectPriorityAndIgnoreDuplicateOrEmptyChoices()
+    {
+        var tracks = new TrackLanguages("device", "none", "fr", "zh-TW");
+        Assert.Equal(["de-DE", "fr"], tracks.AudioTargets("de-DE"));
+        Assert.Equal(["FR"], tracks.AudioTargets("FR"));
+        Assert.Equal(["fr"], tracks.AudioTargets(""));
+        Assert.Equal(["zh-TW"], tracks.SubtitleTargets("it"));
+        Assert.Empty(new TrackLanguages("default", "none").AudioTargets("ja"));
+        Assert.Throws<ArgumentException>(() => new TrackLanguages("device", "none", "device"));
+        Assert.Throws<ArgumentException>(() => new TrackLanguages("device", "none", "none", "es,en"));
+    }
+
     [Theory]
-    [InlineData("pt-BR", "pt-BR", true)]
-    [InlineData("default", "device", false)]
-    [InlineData("device", "none", null)]
-    public async Task FactoryPrefersMatchingSubtitlesOrDisablesThem(string audio, string subtitle, bool? red)
+    [InlineData("pt-BR", "pt-BR", "es", true)]
+    [InlineData("default", "device", "pt", false)]
+    [InlineData("device", "none", "none", null)]
+    [InlineData("device", "ja", "pt-BR", true)]
+    [InlineData("device", "none", "es-419", false)]
+    public async Task FactoryPrefersMatchingSubtitlesOrDisablesThem(string audio, string subtitle, string fallback, bool? red)
     {
         var temp = Directory.CreateTempSubdirectory("nuvio-tracks-");
         var previous = CultureInfo.CurrentUICulture;
@@ -39,7 +54,8 @@ public sealed class TrackLanguageTests
             File.Copy(Path.Combine(AppContext.BaseDirectory, "Fixtures", "resume.mp4"), video);
             await File.WriteAllTextAsync(Path.Combine(temp.FullName, "sample.es.ass"), Caption("FF0000"));
             await File.WriteAllTextAsync(Path.Combine(temp.FullName, "sample.pt.ass"), Caption("0000FF"));
-            var profile = new ProfileSettings(PreferredAudioLanguage: audio, PreferredSubtitleLanguage: subtitle);
+            var profile = new ProfileSettings(PreferredAudioLanguage: audio, PreferredSubtitleLanguage: subtitle,
+                SecondarySubtitleLanguage: fallback);
             var factory = new MpvPlayerFactory(profile.TrackLanguages());
             await using var player = factory.Create(video, TimeSpan.FromSeconds(1));
             player.SetPaused(true);

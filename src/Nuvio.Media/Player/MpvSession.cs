@@ -60,9 +60,9 @@ internal sealed unsafe class MpvSession : IDisposable
     private void ConfigureTracks(TrackLanguages languages)
     {
         var device = CultureInfo.CurrentUICulture.Name;
-        if (languages.AudioTarget(device) is { Length: > 0 } audio)
+        if (languages.AudioTargets(device) is { Count: > 0 } audio)
             Configure("alang", LanguageList(audio));
-        if (languages.SubtitleTarget(device) is not { Length: > 0 } subtitles)
+        if (languages.SubtitleTargets(device) is not { Count: > 0 } subtitles)
         {
             Configure("sid", "no");
             return;
@@ -71,10 +71,16 @@ internal sealed unsafe class MpvSession : IDisposable
         Configure("subs-with-matching-audio", "yes");
     }
 
-    private static string LanguageList(string tag)
+    private static string LanguageList(IReadOnlyList<string> targets)
     {
-        var region = tag.IndexOf('-');
-        return region > 0 ? $"{tag},{tag[..region]}" : tag;
+        var tags = new List<string>(targets.Count * 2);
+        foreach (var tag in targets)
+        {
+            tags.Add(tag);
+            var region = tag.IndexOf('-');
+            if (region > 0) tags.Add(tag[..region]);
+        }
+        return string.Join(',', tags.Distinct(StringComparer.OrdinalIgnoreCase));
     }
 
     private void Watch(Observed id, string key, Format format) => Check(Observe(_client, (ulong)id, key, format));

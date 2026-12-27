@@ -67,5 +67,6 @@ public sealed record ProfileSettings(
 
     public bool CanRotate(bool animationsEnabled) => RotateFeatured && animationsEnabled;
 
-    public TrackLanguages TrackLanguages() => new(PreferredAudioLanguage, PreferredSubtitleLanguage);
+    public TrackLanguages TrackLanguages() => new(PreferredAudioLanguage, PreferredSubtitleLanguage,
+        SecondaryAudioLanguage, SecondarySubtitleLanguage);
 }
