@@ -1,6 +1,12 @@
+using Nuvio.Application.Accounts;
+using Nuvio.Application.Library;
 using Nuvio.Application.Playback;
+using Nuvio.Application.Settings;
 using Nuvio.Domain.Playback;
+using Nuvio.Domain.Settings;
+using Nuvio.Infrastructure.Library;
 using Nuvio.Infrastructure.Playback;
+using Nuvio.Infrastructure.Settings;
 
 namespace Nuvio.Tests.Playback;
 
@@ -14,6 +20,38 @@ public sealed class HistorySyncTests : IDisposable
     private PlaybackProgressService Play(string client) =>
         new(new AccountPlaybackStore(Store(client), TimeProvider.System), TimeProvider.System);
     private async Task<PlaybackProgress> Saved(string client) => Assert.Single(await Play(client).ListAsync(2));
+
+    [Fact]
+    public async Task ProfileSyncAttemptsPreferencesFirstAndIsolatesFailures()
+    {
+        var preferences = new BrokenPreferences();
+        var sync = new ProfileSyncService(
+            new ProfileSettingsService(new JsonProfileSettingsStore(root.FullName), preferences, 2),
+            new SavedLibraryService(new ProtectedLibraryStore(root.FullName, b => b, b => b), 2, TimeProvider.System),
+            Sync("A"));
+        await Play("A").RecordAsync(Episode, 17000, 180000);
+        server.DuringProgress = () => { Assert.Equal(1, preferences.Reads); return Task.CompletedTask; };
+        var result = await sync.SyncAsync(ProfileResources.All, false, default);
+        Assert.Equal(ProfileResources.Preferences, result.Failed);
+        Assert.Equal(ProfileResources.Preferences | ProfileResources.History, result.Changed);
+        Assert.Equal(17000, Assert.Single(server.Progress.Values).Position);
+        var retry = await sync.SyncAsync(ProfileResources.History, false, default);
+        Assert.Equal(ProfileResources.None, retry.Changed);
+        Assert.Equal(1, preferences.Reads);
+    }
+
+    private sealed class BrokenPreferences : IProfileSettingsRemote
+    {
+        public int Reads { get; private set; }
+        public Task<RemoteProfileSettings> ReadSettingsAsync(int slot, CancellationToken ct)
+        {
+            Reads++;
+            throw new IOException();
+        }
+
+        public Task PushSettingsAsync(int slot, RemoteProfileSettings basis, ProfileSettings value, CancellationToken ct)
+            => throw new InvalidOperationException();
+    }
 
     [Fact]
     public async Task TwoClientsRecoverAHiddenEpisodeAndReverseManualCompletion()
