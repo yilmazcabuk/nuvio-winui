@@ -1,5 +1,7 @@
 using System.Globalization;
 using System.Resources;
+using System.Runtime.CompilerServices;
+using System.Xml.Linq;
 using Nuvio.Application.Localization;
 using Nuvio.Domain.Localization;
 
@@ -7,6 +9,36 @@ namespace Nuvio.Tests.Localization;
 
 public sealed class UiStringsTests
 {
+    private static string ResourceFolder([CallerFilePath] string path = "") =>
+        Path.GetFullPath(Path.Combine(Path.GetDirectoryName(path)!, "../../../src/Nuvio.Application/Localization"));
+
+    [Fact]
+    public void SourceKeysMapUniquelyToTypedLabelsAndPluralForms()
+    {
+        var neutral = XDocument.Load(Path.Combine(ResourceFolder(), "Labels.resx")).Root!.Elements("data");
+        var expected = Enum.GetNames<LabelKey>().Concat(Enum.GetNames<CountKey>()).ToHashSet();
+        var mapping = new Dictionary<string, string>();
+        foreach (var item in neutral)
+        {
+            var key = item.Attribute("name")!.Value.Split('_')[0];
+            var source = item.Element("comment")!.Value;
+            Assert.Equal(key, string.Concat(source.Split('_').Select(part => char.ToUpperInvariant(part[0]) + part[1..])));
+            if (mapping.TryGetValue(key, out var previous)) Assert.Equal(previous, source);
+            else mapping.Add(key, source);
+        }
+        Assert.Equal(expected.Order(), mapping.Keys.Order());
+        foreach (var path in Directory.GetFiles(ResourceFolder(), "Labels*.resx"))
+        {
+            var entries = XDocument.Load(path).Root!.Elements("data").Select(item => item.Attribute("name")!.Value);
+            var unique = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var name in entries)
+            {
+                Assert.True(unique.Add(name), $"{path} duplicates {name}");
+                Assert.Contains(name.Split('_')[0], expected);
+            }
+        }
+    }
+
     [Theory]
     [InlineData(null, "en")]
     [InlineData("", "en")]
