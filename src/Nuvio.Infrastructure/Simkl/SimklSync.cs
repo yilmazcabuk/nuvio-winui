@@ -19,9 +19,9 @@ public sealed partial class TrackingRemote
             var body = (await Get(account, "/sync/activities", ct).ConfigureAwait(false)).Body;
             return Text(body, "all") ?? throw Invalid();
         }
-        var before = previous.Snapshot.Activity;
-        var activity = before == null ? null : await Activities().ConfigureAwait(false);
-        if (activity != null && activity == before) return previous.Snapshot;
+        // An edit arriving between two snapshot requests must invalidate this read on the next refresh.
+        var activity = await Activities().ConfigureAwait(false);
+        if (activity == previous.Snapshot.Activity) return previous.Snapshot;
 
         var lists = Statuses.Keys.ToDictionary(k => k, _ => new List<TrackingTitle>());
         var watched = new List<TrackingTitle>();
@@ -62,6 +62,6 @@ public sealed partial class TrackingRemote
             completedAt.GetValueOrDefault((p.Title.Id, p.Title.Series), -1) < p.UpdatedAt &&
             watchedAt.GetValueOrDefault((p.Title.Id, p.Title.Season, p.Title.Episode), -1) < p.UpdatedAt).ToArray();
         return new(Statuses.Select(s => new TrackingList(s.Key, s.Value, true, Unique(lists[s.Key]))).ToArray(),
-            active, Unique(watched), activity ?? await Activities().ConfigureAwait(false), hidden);
+            active, Unique(watched), activity, hidden);
     }
 }

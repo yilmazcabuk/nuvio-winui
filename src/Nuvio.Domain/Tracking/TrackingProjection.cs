@@ -7,7 +7,8 @@ public static class TrackingProjection
     public static TrackingSnapshot Display(TrackerState account, long now)
     {
         var snapshot = account.Snapshot;
-        var active = account.Optimistic.Where(p => now - p.UpdatedAt < ConfirmationWindow).ToArray();
+        var active = account.Optimistic.Where(p => now - p.UpdatedAt < ConfirmationWindow &&
+            snapshot.Hidden?.Any(p.Title.SameTitle) != true).ToArray();
         var result = snapshot with
         {
             Lists = snapshot.Lists.Where(l => !account.HiddenLists.Contains(l.Id)).ToArray(),
@@ -21,7 +22,7 @@ public static class TrackingProjection
         {
             Snapshot = snapshot,
             Optimistic = account.Optimistic.Where(p => now - p.UpdatedAt < ConfirmationWindow &&
-                !snapshot.Watched.Any(p.Title.Matches) &&
+                snapshot.Hidden?.Any(p.Title.SameTitle) != true && !snapshot.Watched.Any(p.Title.Matches) &&
                 !snapshot.Playback.Any(r => r.Title.Matches(p.Title) &&
                     (r.UpdatedAt >= p.UpdatedAt || Math.Abs(r.Percent - p.Percent) < .5))).ToArray()
         };
@@ -40,7 +41,8 @@ public static class TrackingProjection
     {
         var title = edit.Title;
         if (edit.IsList)
-            return source with
+        {
+            var moved = source with
             {
                 Activity = null,
                 Lists = source.Lists.Select(list => list.Id != edit.ListId && provider != Tracker.Simkl ? list : list with
@@ -50,6 +52,16 @@ public static class TrackingProjection
                         : [title, .. list.Titles.Where(t => !t.SameTitle(title))]
                 }).ToArray()
             };
+            if (provider != Tracker.Simkl) return moved;
+            var hidden = (source.Hidden ?? []).Where(t => !title.SameTitle(t)).ToArray();
+            return edit.ListId is "hold" or "dropped"
+                ? moved with
+                {
+                    Hidden = [title, .. hidden],
+                    Playback = source.Playback.Where(p => !title.SameTitle(p.Title)).ToArray()
+                }
+                : moved with { Hidden = hidden };
+        }
         var rest = source.Watched.Where(t => !t.Matches(title)).ToArray();
         return edit.Action switch
         {

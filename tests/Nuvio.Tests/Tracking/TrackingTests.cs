@@ -108,6 +108,38 @@ public sealed class TrackingTests
     }
 
     [Fact]
+    public async Task SimklLatestOfflineStatusSupersedesEarlierEditsBeforeRetry()
+    {
+        var initial = State(Tracker.Simkl) with
+        {
+            Snapshot = new([new("watching", "Watching", true, [Film]), new("hold", "On hold", true, [])], [], []),
+            Optimistic = [new(Film, 48, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds())]
+        };
+        var store = new Memory(initial);
+        var remote = new Remote
+        {
+            Send = (_, _) => throw new TrackingException(TrackingFailure.Unavailable),
+            Read = (_, _) => Task.FromResult(initial.Snapshot)
+        };
+        using var service = new TrackingService(store, remote, 1, TimeProvider.System);
+        await service.InitializeAsync();
+        await Assert.ThrowsAsync<TrackingException>(() =>
+            service.EditAsync(Tracker.Simkl, Film, TrackingAction.Add, "hold"));
+        var held = service.Connection(Tracker.Simkl)!.View;
+        Assert.Empty(held.Playback);
+        Assert.Equal(Film, Assert.Single(held.Hidden!));
+        await Assert.ThrowsAsync<TrackingException>(() =>
+            service.EditAsync(Tracker.Simkl, Film, TrackingAction.Add, "watching"));
+        Assert.Equal("watching", Assert.Single(store.Current.Accounts.Single().Pending).ListId);
+        // The requested state was already present. No stale hold must replay after this confirmation.
+        await service.RefreshAsync();
+        Assert.Empty(store.Current.Accounts.Single().Pending);
+        Assert.Equal(Film, Assert.Single(service.Connection(Tracker.Simkl)!.View.Playback).Title);
+        var hidden = initial.Snapshot with { Hidden = [Film] };
+        Assert.Empty(TrackingProjection.Received(initial, hidden, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()).Optimistic);
+    }
+
+    [Fact]
     public async Task UnauthorizedReadRenewsOnceAndPersistsBeforeRetry()
     {
         var store = new Memory(State(Tracker.Trakt));

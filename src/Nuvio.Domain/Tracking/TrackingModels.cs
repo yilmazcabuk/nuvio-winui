@@ -44,8 +44,10 @@ public sealed record TrackingEdit(Guid Revision, TrackingAction Action, Tracking
 {
     public bool IsList => Action is TrackingAction.Add or TrackingAction.Remove;
     public bool IsReport => Action is TrackingAction.Start or TrackingAction.Pause or TrackingAction.Stop;
-    public bool Replaces(TrackingEdit previous) => IsList == previous.IsList && IsReport == previous.IsReport &&
-        ListId == previous.ListId && Title.Matches(previous.Title);
+    // Simkl statuses are mutually exclusive. A title may belong to several independent Trakt or MDBList lists.
+    public bool Replaces(TrackingEdit previous, Tracker provider) => IsList == previous.IsList &&
+        IsReport == previous.IsReport && (ListId == previous.ListId || IsList && provider == Tracker.Simkl) &&
+        Title.Matches(previous.Title);
 }
 
 public sealed record TrackingAccount(Tracker Provider, string ClientId, string Secret, string Access,

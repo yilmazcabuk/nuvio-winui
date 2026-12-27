@@ -132,8 +132,8 @@ public sealed class TrackingRemoteTests
         Assert.Equal((2, 3), (resume.Title.Season!.Value, resume.Title.Episode!.Value));
         Assert.Equal("tt123", Assert.Single(snapshot.Hidden!).Id);
         Assert.Same(snapshot, await api.ReadAsync(state with { Snapshot = snapshot }, default));
-        Assert.Equal(["/sync/all-items/shows", "/sync/all-items/movies", "/sync/all-items/anime",
-            "/sync/playback", "/sync/activities", "/sync/activities"], calls);
+        Assert.Equal(["/sync/activities", "/sync/all-items/shows", "/sync/all-items/movies", "/sync/all-items/anime",
+            "/sync/playback", "/sync/activities"], calls);
     }
 
     [Fact]

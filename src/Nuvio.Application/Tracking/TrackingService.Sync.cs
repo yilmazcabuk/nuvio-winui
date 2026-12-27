@@ -49,7 +49,7 @@ public sealed partial class TrackingService
         using var work = Link(ct);
         await UpdateAsync(state, current =>
         {
-            var pending = current.Pending.Where(e => !edit.Replaces(e)).Append(edit).ToArray();
+            var pending = current.Pending.Where(e => !edit.Replaces(e, provider)).Append(edit).ToArray();
             if (pending.Length > 500) throw new TrackingException(TrackingFailure.InvalidInput);
             return current with { Pending = pending };
         }, work.Token).ConfigureAwait(false);
