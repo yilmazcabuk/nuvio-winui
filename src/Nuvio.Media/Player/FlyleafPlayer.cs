@@ -163,6 +163,9 @@ public sealed partial class FlyleafPlayer : IVideoPlayer, IVideoSurface, IPlayba
                 ct.ThrowIfCancellationRequested();
                 player = new EnginePlayer(config);
             }
+            // Unregister before the finally block frees the decoder. Disposal of the
+            // registration also waits for a cancellation already running on another thread.
+            using var interrupt = ct.UnsafeRegister(static state => ((EnginePlayer)state!).CancelCurrentOperation(), player);
             lock (gate)
             {
                 engine = player;
@@ -235,17 +238,14 @@ public sealed partial class FlyleafPlayer : IVideoPlayer, IVideoSurface, IPlayba
 
     public ValueTask DisposeAsync()
     {
-        EnginePlayer? current;
         lock (gate)
         {
             if (closing) return new(worker);
             closing = true;
-            current = engine;
         }
         // Cancelling a native open can synchronously invoke a seek callback that also uses gate.
         lifetime.Cancel();
         commands.Writer.TryComplete();
-        current?.CancelCurrentOperation();
         return FinishAsync();
     }
 
