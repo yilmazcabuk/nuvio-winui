@@ -119,6 +119,37 @@ public sealed class AddonStreamProviderTests
         Assert.Equal("m", Assert.Single(await service.CatalogAsync("https://example.test")).ContentId);
     }
 
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("""{"error":"private configuration","resources":["stream"]}""")]
+    [InlineData("""{"catalogs":[]}""")]
+    [InlineData("""{"catalogs":[{"type":"movie","id":"find","extraRequired":["search"]}]}""")]
+    [InlineData("""{"resources":["meta","catalog","subtitles"]}""")]
+    [InlineData("""{"resources":["stream"],"types":["radio"]}""")]
+    [InlineData("""{"resources":[{"name":"stream","types":["music"]}],"types":["movie"]}""")]
+    public async Task UnusableManifestCannotPassAsStreamOnly(string body)
+    {
+        using var provider = new AddonStreamProvider(new MockHandler((_, _) => Json(body)));
+        var error = await Assert.ThrowsAsync<StreamDiscoveryException>(() =>
+            new StreamDiscoveryService(provider).CatalogAsync(Manifest));
+        Assert.DoesNotContain("private", error.ToString());
+    }
+
+    [Theory]
+    [InlineData("""{"resources":["stream"]}""")]
+    [InlineData("""{"catalogs":[],"resources":["stream"],"types":["movie"]}""")]
+    [InlineData("""{"resources":[{"name":"stream","types":["series"]}]}""")]
+    [InlineData("""{"resources":[{"name":"stream"}],"types":["series"]}""")]
+    public async Task StreamOnlyManifestCanProvidePlaybackForSavedTitles(string body)
+    {
+        using var provider = new AddonStreamProvider(new MockHandler((request, _) =>
+        {
+            Assert.Equal(Manifest, request.AbsoluteUri);
+            return Json(body);
+        }));
+        Assert.Empty(await new StreamDiscoveryService(provider).CatalogAsync(Manifest));
+    }
+
     [Fact]
     public async Task CatalogReadsOnlyTheFirstEligiblePageOfEachTypeInParallel()
     {

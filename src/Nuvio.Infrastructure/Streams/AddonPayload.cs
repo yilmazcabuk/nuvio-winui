@@ -14,6 +14,8 @@ internal static class AddonPayload
 
     internal static IReadOnlyList<AddonCatalog> Catalogs(JsonElement root)
     {
+        if (Value(root, "error").ValueKind is not (JsonValueKind.Undefined or JsonValueKind.Null or JsonValueKind.False))
+            throw new StreamDiscoveryException("The add-on reported an error. Check its configuration.");
         var catalogs = new List<AddonCatalog>();
         foreach (var item in Rows(root, "catalogs", optional: true))
         {
@@ -27,7 +29,25 @@ internal static class AddonPayload
                     Value(field, "isRequired").ToString().Equals("true", StringComparison.OrdinalIgnoreCase));
             catalogs.Add(new AddonCatalog(type, id, needsInput));
         }
+        // A provider can legitimately be stream-only. An arbitrary HTTP 200 object cannot replace a saved catalog.
+        if (!catalogs.Any(c => !c.RequiresExtras) && !OffersStreams(root))
+            throw new StreamDiscoveryException("This add-on has no supported catalogs or streams.");
         return catalogs;
+    }
+
+    private static bool OffersStreams(JsonElement root)
+    {
+        foreach (var resource in Rows(root, "resources", optional: true))
+        {
+            var name = resource.ValueKind == JsonValueKind.String ? resource.GetString() : Text(resource, "name");
+            if (name != "stream") continue;
+            var types = Value(resource, "types");
+            if (types.ValueKind == JsonValueKind.Undefined) types = Value(root, "types");
+            if (types.ValueKind == JsonValueKind.Undefined || types.ValueKind == JsonValueKind.Array &&
+                types.EnumerateArray().Any(type => type.ValueKind == JsonValueKind.String &&
+                    LibraryTitle.NormalizeCatalogType(type.GetString()) != null)) return true;
+        }
+        return false;
     }
 
     internal static IReadOnlyList<LibraryTitle> Titles(JsonElement root, string type)

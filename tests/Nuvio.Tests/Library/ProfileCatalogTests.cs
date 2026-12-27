@@ -50,6 +50,22 @@ public sealed class ProfileCatalogTests : IDisposable
     }
 
     [Fact]
+    public async Task ErrorObjectWithSuccessfulHttpStatusCannotReplaceASavedProvider()
+    {
+        var handler = new Responses();
+        using var provider = new AddonStreamProvider(handler);
+        var catalog = new ProfileCatalog(new(provider), Store());
+        await catalog.ConnectAsync("https://usable.example");
+        var original = catalog.Current!;
+        handler.Manifest = """{"error":"invalid configuration"}""";
+        await Assert.ThrowsAsync<StreamDiscoveryException>(() => catalog.ConnectAsync("https://broken.example"));
+        Assert.Same(original, catalog.Current);
+        var persisted = await Store().ReadAsync(default);
+        Assert.Equal(original.Manifest, persisted!.Manifest);
+        Assert.Equal("Eclipse", Assert.Single(persisted.Titles).Name);
+    }
+
+    [Fact]
     public async Task CorruptCacheCanBeRemovedWithoutLoadingIt()
     {
         var dir = temp.CreateSubdirectory("one");
@@ -79,13 +95,15 @@ public sealed class ProfileCatalogTests : IDisposable
     {
         public int Calls { get; private set; }
         public bool Offline { get; set; }
+        public string Manifest { get; set; } =
+            """{"id":"demo","name":"Demo","catalogs":[{"type":"movie","id":"featured"}]}""";
 
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             Calls++;
             if (Offline) throw new HttpRequestException();
             var body = request.RequestUri!.AbsolutePath.EndsWith("/manifest.json", StringComparison.Ordinal)
-                ? """{"id":"demo","name":"Demo","catalogs":[{"type":"movie","id":"featured"}]}"""
+                ? Manifest
                 : """{"metas":[{"name":"Eclipse","id":"one","type":"movie"}]}""";
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(body) });
         }
