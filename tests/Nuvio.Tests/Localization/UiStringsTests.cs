@@ -68,6 +68,19 @@ public sealed class UiStringsTests
     }
 
     [Fact]
+    public void PlayerTimingKeepsElapsedTimeBeforeDurationInRightToLeftLayouts()
+    {
+        var path = Path.Combine(ResourceFolder(), "../../Nuvio.Desktop/Player/PlayerView.xaml");
+        var controls = XDocument.Load(path).Descendants();
+        XNamespace xaml = "http://schemas.microsoft.com/winfx/2006/xaml";
+        foreach (var name in new[] { "Screen", "SeekTrack", "Transport", "Clock" })
+        {
+            var element = Assert.Single(controls, item => item.Attribute(xaml + "Name")?.Value == name);
+            Assert.Equal("LeftToRight", element.Attribute("FlowDirection")?.Value);
+        }
+    }
+
+    [Fact]
     public void XamlLabelsUseKnownKeysOnlyOnTextProperties()
     {
         string[] properties = ["Text", "AutomationProperties.Name", "Content", "ToolTipService.ToolTip", "Header",

@@ -385,7 +385,7 @@
                                         AutomationProperties.Name="{loc:Label Key=ComposePlayerVolume}" ValueChanged="VolumeChanged"/>
                             </Grid>
                         </StackPanel>
-                        <Button x:Name="Clock" Background="Transparent" BorderThickness="0" Padding="0"
+                        <Button x:Name="Clock" FlowDirection="LeftToRight" Background="Transparent" BorderThickness="0" Padding="0"
                                 AutomationProperties.Name="{loc:Label Key=ComposePlayerShowRemainingTime}" ToolTipService.ToolTip="{loc:Label Key=ComposePlayerShowRemainingTime}"
                                 Click="ToggleRemaining" FontFamily="{StaticResource BodyFace}" FontSize="18" Foreground="White"/>
                     </StackPanel>
