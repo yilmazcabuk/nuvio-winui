@@ -54,12 +54,13 @@ public sealed class PlaybackCoordinator
         }
     }
 
-    public async Task CheckpointAsync()
+    /// <returns>True only when a new checkpoint was persisted.</returns>
+    public async Task<bool> CheckpointAsync()
     {
         await operations.WaitAsync().ConfigureAwait(false);
         try
         {
-            if (!closing.IsCancellationRequested) await SaveAsync().ConfigureAwait(false);
+            return !closing.IsCancellationRequested && await SaveAsync().ConfigureAwait(false);
         }
         finally
         {
@@ -94,20 +95,21 @@ public sealed class PlaybackCoordinator
         }
     }
 
-    private async Task SaveAsync()
+    private async Task<bool> SaveAsync()
     {
-        if (player is null || session is null) return;
+        if (player is null || session is null) return false;
         var state = player.Snapshot;
-        if (!state.IsReady || state.Error is not null) return;
+        if (!state.IsReady || state.Error is not null) return false;
         var sample = (Position: (long)state.Position.TotalMilliseconds, Duration: (long)state.Duration.TotalMilliseconds,
             state.IsEnded);
         if (saved == sample || completed && PlaybackProgress.ReachedEnd(sample.Position, sample.Duration, sample.IsEnded))
-            return;
+            return false;
         var result = await progress.RecordCheckpointAsync(session, sample.Position, sample.Duration, sample.IsEnded,
             startsPlayback: saved is null).ConfigureAwait(false);
         // Only a persisted partial replay reopens completion tracking after EOF in the same player.
-        if (result is null) return;
+        if (result is null) return false;
         saved = sample;
         completed = result.IsCompleted;
+        return true;
     }
 }

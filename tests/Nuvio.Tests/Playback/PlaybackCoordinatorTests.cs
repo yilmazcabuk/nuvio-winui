@@ -102,11 +102,11 @@ public sealed class PlaybackCoordinatorTests
         var player = factory.Player;
         await coordinator.OpenAsync(Request);
         player.Snapshot = player.Snapshot with { IsPaused = true };
-        await coordinator.CheckpointAsync();
+        Assert.True(await coordinator.CheckpointAsync());
         player.Snapshot = player.Snapshot with { Volume = 42 };
-        await coordinator.CheckpointAsync();
+        Assert.False(await coordinator.CheckpointAsync());
         player.Snapshot = player.Snapshot with { Position = TimeSpan.FromSeconds(165) };
-        await coordinator.CheckpointAsync();
+        Assert.True(await coordinator.CheckpointAsync());
         player.Snapshot = player.Snapshot with { Position = TimeSpan.FromSeconds(180), IsEnded = true };
         await coordinator.CloseAsync();
         Assert.Equal([60_000L, 180_000L], store.Writes);
