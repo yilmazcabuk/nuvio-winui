@@ -73,8 +73,7 @@ internal sealed class ProfileBrowser
                     CloseButtonStyle = (Style)Microsoft.UI.Xaml.Application.Current.Resources["DialogAction"]
                 };
                 home.SetCovered(true);
-                using var closing = model.Lifetime.Register(dialog.Hide);
-                try { await dialog.ShowAsync(); }
+                try { await home.ShowProfileDialogAsync(dialog); }
                 finally
                 {
                     panel.Detach();
@@ -89,8 +88,7 @@ internal sealed class ProfileBrowser
         {
             var dialog = new PluginDialog(profile.Plugins, profile.Sync?.Providers, model.Lifetime) { XamlRoot = screen.XamlRoot };
             home.SetCovered(true);
-            using var closing = model.Lifetime.Register(dialog.Hide);
-            try { await dialog.ShowAsync(); }
+            try { await home.ShowProfileDialogAsync(dialog); }
             finally { if (!cancelled) home.SetCovered(false); }
         });
         home.DownloadsRequested += ShowDownloads;
@@ -130,8 +128,7 @@ internal sealed class ProfileBrowser
     {
         var dialog = new ProviderDialog(profile.Catalog, profile.Sync?.Providers, model.Lifetime) { XamlRoot = screen.XamlRoot };
         home.SetCovered(true);
-        using var closing = model.Lifetime.Register(dialog.Hide);
-        try { await dialog.ShowAsync(); }
+        try { await home.ShowProfileDialogAsync(dialog); }
         finally
         {
             if (!cancelled && overlay.Content == null) home.SetCovered(false);
@@ -450,7 +447,7 @@ internal sealed class ProfileBrowser
     public async Task StopAsync(bool exitingApp = false)
     {
         Cancel();
-        try { await Task.WhenAll(ClosePlayerAsync(exitingApp), model.WhenIdleAsync(), profile.Downloads.StopAsync()); }
+        try { await Task.WhenAll(home.DialogClosed, ClosePlayerAsync(exitingApp), model.WhenIdleAsync(), profile.Downloads.StopAsync()); }
         finally { profile.Tracking?.Dispose(); profile.Plugins.Dispose(); profile.Cloud.Dispose(); }
     }
 }

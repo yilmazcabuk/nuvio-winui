@@ -17,6 +17,20 @@ public sealed partial class HomeView : UserControl
     private const double PagerHeight = 24;
     private readonly HomeViewModel model;
     private readonly WindowsSettingsPicker settingsPicker;
+    private Task<ContentDialogResult>? openDialog;
+
+    internal Task DialogClosed => openDialog ?? Task.CompletedTask;
+
+    internal async Task<ContentDialogResult> ShowProfileDialogAsync(ContentDialog dialog)
+    {
+        if (model.Lifetime.IsCancellationRequested || openDialog != null) return ContentDialogResult.None;
+
+        // Hide starts a transition. Keep the XAML root alive until WinUI has finished detaching the popup.
+        using var closing = model.Lifetime.Register(dialog.Hide);
+        openDialog = dialog.ShowAsync().AsTask();
+        try { return await openDialog; }
+        finally { openDialog = null; }
+    }
     private readonly DispatcherTimer rotation = new();
     private readonly global::Windows.UI.ViewManagement.UISettings preferences = new();
     private bool settingsOpen;
@@ -240,8 +254,7 @@ public sealed partial class HomeView : UserControl
             PrimaryButtonText = model.ProviderLabel, SecondaryButtonText = model.SignOutLabel
         };
         ContentDialogResult result;
-        using var closing = model.Lifetime.Register(dialog.Hide);
-        try { result = await dialog.ShowAsync(); }
+        try { result = await ShowProfileDialogAsync(dialog); }
         finally
         {
             settingsOpen = false;
@@ -265,8 +278,7 @@ public sealed partial class HomeView : UserControl
         try
         {
             var dialog = new CollectionDialog(model.Collections, model) { XamlRoot = XamlRoot };
-            using var closing = model.Lifetime.Register(dialog.Hide);
-            if (await dialog.ShowAsync() == ContentDialogResult.Primary && !model.Lifetime.IsCancellationRequested)
+            if (await ShowProfileDialogAsync(dialog) == ContentDialogResult.Primary && !model.Lifetime.IsCancellationRequested)
                 model.ProjectCollections();
         }
         finally { settingsOpen = false; }
