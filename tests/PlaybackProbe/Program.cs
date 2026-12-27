@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using FlyleafLib.MediaPlayer;
 using Nuvio.Media.Player;
+using Nuvio.Tests.PlaybackProbe;
 
 // Diagnostics for the pinned adapter. No URLs, player text, device identifiers or profile state leave the process.
 if (args.Length != 2 || !File.Exists(args[0]) || !int.TryParse(args[1], out int count) || count is < 1 or > 512)
@@ -16,7 +17,7 @@ for (int i = 0; i < count; i++)
     var start = Stopwatch.StartNew();
     await using var video = new FlyleafPlayer(Path.GetFullPath(args[0]), 1280, 720, paused: true, volume: 0);
     await WaitAsync(() => video.Snapshot is { IsReady: true, IsPaused: true });
-    var engine = Engine(video);
+    var engine = DxgiTrace.Engine(video);
     var av = new ConcurrentQueue<double>();
     var steps = new List<double>();
     engine.Audio.SamplesAdded += (_, frame) =>
@@ -32,7 +33,7 @@ for (int i = 0; i < count; i++)
             $"HDR output={video.HdrActive} NVIDIA VSR support={video.SuperResolutionSupported}");
     var ready = start.ElapsedMilliseconds;
     double previous = 0;
-    uint lastPresent = 0;
+    var dxgi = i == 0 ? new DxgiTrace() : null;
     long previousSample = 0;
     var cadence = new List<double>();
     video.SetPaused(false);
@@ -45,25 +46,22 @@ for (int i = 0; i < count; i++)
             if (previous != 0) steps.Add(now - previous);
             previous = now;
         }
-        if (now >= 1000)
+        if (now >= 1000 && dxgi != null && dxgi.Record(engine.Renderer.SwapChain.GetFrameStatistics()))
         {
-            var count = engine.Renderer.SwapChain.GetFrameStatistics().PresentCount;
-            if (lastPresent != count && count > 0)
-            {
-                long sample = Stopwatch.GetTimestamp();
-                if (lastPresent != 0) cadence.Add(Stopwatch.GetElapsedTime(previousSample, sample).TotalMilliseconds);
-                previousSample = sample;
-                lastPresent = count;
-            }
+            long sample = Stopwatch.GetTimestamp();
+            if (previousSample != 0) cadence.Add(Stopwatch.GetElapsedTime(previousSample, sample).TotalMilliseconds);
+            previousSample = sample;
         }
         return now >= until * 1000;
     });
-    if (i == 0)
+    if (dxgi != null)
     {
-        Console.WriteLine($"CPU frame misses={Missed(engine)} DWM present count={engine.Renderer.SwapChain.GetFrameStatistics().PresentCount}");
+        Console.WriteLine($"CPU frame misses={DxgiTrace.Missed(engine)}");
         Summarize("Estimated audio head minus video clock", av);
         Summarize("Video timestamp steps", steps);
         Summarize("Observed changes in DXGI present count", cadence);
+        Console.WriteLine("Headless swap chain. Display timing requires the attached WinUI probe.");
+        foreach (var line in dxgi.Describe()) Console.WriteLine(line);
     }
     long before = start.ElapsedMilliseconds;
     await video.DisposeAsync();
@@ -116,11 +114,5 @@ static void Summarize(string metric, IEnumerable<double> data)
 }
 
 // Keep engine-specific diagnostics out of the shipping player interfaces.
-[UnsafeAccessor(UnsafeAccessorKind.Field, Name = "engine")]
-static extern ref Player Engine(FlyleafPlayer player);
-
-[UnsafeAccessor(UnsafeAccessorKind.Field, Name = "framesFailed")]
-static extern ref uint Missed(Player player);
-
 [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "GetBufferedDuration")]
 static extern long QueuedAudio(Audio audio);
