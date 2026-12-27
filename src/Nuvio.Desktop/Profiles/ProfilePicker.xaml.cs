@@ -37,8 +37,9 @@ public sealed partial class ProfilePicker : UserControl
 
     private void SetAccent(Color color)
     {
-        Accent.Color = Color.FromArgb(89, color.R, color.G, color.B);
+        Accent.Color = Color.FromArgb(84, color.R, color.G, color.B);
         Highlight.Color = Color.FromArgb(42, color.R, color.G, color.B);
+        AccentEdge.Color = HighlightEdge.Color = Color.FromArgb(0, color.R, color.G, color.B);
     }
 
     private void Preview(object sender)

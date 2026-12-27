@@ -7,9 +7,9 @@
     <Grid Background="Black" SizeChanged="Resize">
         <Rectangle IsHitTestVisible="False">
             <Rectangle.Fill>
-                <RadialGradientBrush Center="0.16,0.18" GradientOrigin="0.16,0.18" RadiusX="0.46" RadiusY="0.75">
+                <RadialGradientBrush Center="0.16,0.18" GradientOrigin="0.16,0.18" RadiusX="0.43" RadiusY="0.73">
                     <GradientStop x:Name="Accent" Color="#591E88E5" Offset="0"/>
-                    <GradientStop Color="Transparent" Offset="1"/>
+                    <GradientStop x:Name="AccentEdge" Color="#001E88E5" Offset="1"/>
                 </RadialGradientBrush>
             </Rectangle.Fill>
         </Rectangle>
@@ -17,11 +17,11 @@
             <Rectangle.Fill>
                 <RadialGradientBrush Center="0.90,0.12" GradientOrigin="0.90,0.12" RadiusX="0.34" RadiusY="0.55">
                     <GradientStop x:Name="Highlight" Color="#241E88E5" Offset="0"/>
-                    <GradientStop Color="Transparent" Offset="1"/>
+                    <GradientStop x:Name="HighlightEdge" Color="#001E88E5" Offset="1"/>
                 </RadialGradientBrush>
             </Rectangle.Fill>
         </Rectangle>
-        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
+        <ScrollViewer VerticalAlignment="Center" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
                       VerticalContentAlignment="Center" HorizontalContentAlignment="Center">
             <StackPanel Margin="16,32" HorizontalAlignment="Center">
                 <Image x:Name="Wordmark" Height="42" Source="ms-appx:///Assets/Wordmark.png"
@@ -41,10 +41,14 @@
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Button Width="150" Background="Transparent" CornerRadius="20" Padding="8" BorderThickness="0"
+                                        <Button Width="150" Background="#00000000" CornerRadius="20" Padding="8" BorderThickness="0"
                                                 HorizontalContentAlignment="Center" Click="ChooseProfile"
                                                 PointerEntered="Hover" PointerExited="Leave" GotFocus="FocusCard" LostFocus="BlurCard"
                                                 AutomationProperties.Name="{Binding Label}" AutomationProperties.AutomationId="{Binding AutomationId}">
+                                            <Button.Resources>
+                                                <SolidColorBrush x:Key="ButtonBackground" Color="#00000000"/>
+                                                <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#12FFFFFF"/>
+                                            </Button.Resources>
                                             <StackPanel Spacing="12">
                                                 <Grid Width="110" Height="110" HorizontalAlignment="Center">
                                                     <Border Width="100" Height="100" CornerRadius="50" BorderThickness="2"
@@ -69,7 +73,7 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <StackPanel Visibility="{Binding ShowPin}" MaxWidth="310" Spacing="16" HorizontalAlignment="Center">
+                <StackPanel Visibility="{Binding ShowPin}" Width="270" Spacing="16" HorizontalAlignment="Center">
                     <PasswordBox x:Name="Pin" InputScope="NumericPin" PasswordRevealMode="Hidden" Height="54" MaxLength="4"
                                  AutomationProperties.Name="Four-digit PIN" AutomationProperties.AutomationId="ProfilePin"
                                  VerticalContentAlignment="Center" FontSize="20" CornerRadius="14" IsEnabled="{Binding Available}"
