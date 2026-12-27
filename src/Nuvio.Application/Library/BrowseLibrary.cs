@@ -15,10 +15,14 @@ public sealed record LibraryEntry(LibraryTitle Title, LocalVideo? File, Playback
         && Progress.ResumePosition(0) > 0;
     public NextUp? Completion { get; internal init; }
     public Episode? NextEpisode { get; internal init; }
+    public bool IsUpcoming { get; internal init; }
     public bool NextUpHidden { get; internal init; }
     public bool HasNextUp => NextEpisode != null || NextUpHidden;
     public long ContinueAt => HasNextUp ? Completion!.WatchedAt : Progress?.LastUpdatedEpochMs ?? 0;
     internal IReadOnlyDictionary<(int Season, int Number), PlaybackProgress>? Episodes { get; init; }
+
+    internal LibraryEntry WithCompletionPolicy(bool preferFurthestEpisode) =>
+        preferFurthestEpisode || Episodes == null ? this : this with { Completion = NextUp.From(Episodes.Values, false) };
 
     public PlaybackProgress? ProgressFor(Episode episode) =>
         Episodes?.GetValueOrDefault((episode.Season, episode.Number));
