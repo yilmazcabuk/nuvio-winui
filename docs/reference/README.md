@@ -9,7 +9,8 @@
 | Edit profile | Capture pending | [Preview](winui/profile-editor.png) |
 | Guest Home | [Original](home.png) | [Preview](winui/home.png) |
 | Continue Watching | Capture pending | [Card](winui/continue-watching.png) · [Wide](winui/continue-wide.png) · [Poster](winui/continue-poster.png) |
-| Continue Watching settings | Capture pending | [Layout picker](winui/continue-preferences.png) |
+| Continue Watching settings | Capture pending | [Layout picker](winui/continue-preferences.png) · [Episode options](winui/continue-options.png) |
+| Interrupted playback | Capture pending | [Resume prompt](winui/resume-prompt.png) |
 | Catalog details | Capture pending | [Preview](winui/catalog-details.png) |
 | Movie marked watched | Capture pending | [Preview](winui/movie-actions.png) |
 | Guest settings | Capture pending | [Preview](winui/settings.png) |
@@ -55,11 +56,16 @@ try {
         }
     }
     ConvertTo-Json -InputObject $rows -Depth 7 | Set-Content "$profileRoot/playback-1.json"
+    # Optional. Remove the next two lines to skip the one-time launch prompt.
+    $target = @{ ContentId = $items.metas[0].id; Season = $null; Episode = $null }
+    @{ ProfileId = 1; IsCatalog = $true; Identity = $target } | ConvertTo-Json -Depth 6 -AsArray | Set-Content "$profileRoot/resume-1.json"
     & ./artifacts/win-x64/Nuvio.Desktop.exe --catalog $catalog
 } finally {
     $env:NUVIO_TEST_PROFILE = $previous
 }
 ```
+
+The [resume prompt](winui/resume-prompt.png) at `f518eb7` appears before scrolling and expires after 15 seconds. It uses a 54 × 78 cover, a 42-unit play button and a 72-unit bottom margin. For the [episode options](winui/continue-options.png) capture, keep Card selected. Choose **Separate Upcoming Row**, **Details for Upcoming Only** and **Blur unwatched episodes**. Scroll Settings to show the row above **Library**. No account or network access is required.
 
 The stream capture reflects `1d7974e`. Select **Play** in Details and connect a loopback add-on that returns two movie sources for `movie-0`. The sample labels are **Test Cinema** (1080p · English) and **Backup** (720p · English). They are synthetic and make no claims about decoded resolution.
 
