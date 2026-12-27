@@ -49,7 +49,7 @@ public sealed class HistorySyncTests : IDisposable
             throw new IOException();
         }
 
-        public Task PushSettingsAsync(int slot, RemoteProfileSettings basis, ProfileSettings value, CancellationToken ct)
+        public Task PushSettingsAsync(int slot, RemoteProfileSettings basis, ProfileSettingsUpdate update, CancellationToken ct)
             => throw new InvalidOperationException();
     }
 

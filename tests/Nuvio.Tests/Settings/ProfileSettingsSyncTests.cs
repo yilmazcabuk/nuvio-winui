@@ -196,11 +196,11 @@ public sealed class ProfileSettingsSyncTests : IDisposable
             return Task.FromResult(new RemoteProfileSettings(Saved));
         }
 
-        public async Task PushSettingsAsync(int slot, RemoteProfileSettings basis, ProfileSettings value, CancellationToken ct)
+        public async Task PushSettingsAsync(int slot, RemoteProfileSettings basis, ProfileSettingsUpdate update, CancellationToken ct)
         {
             Assert.Equal(2, slot);
             if (BeforeAck != null) await BeforeAck(ct);
-            Saved = value;
+            Saved = update.Preferences;
             Uploads++;
         }
     }

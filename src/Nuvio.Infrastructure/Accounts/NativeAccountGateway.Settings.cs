@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Nuvio.Application.Accounts;
 using Nuvio.Application.Settings;
+using Nuvio.Domain.Playback;
 using Nuvio.Domain.Settings;
 using Nuvio.Infrastructure.Settings;
 
@@ -15,7 +16,10 @@ public sealed partial class NativeAccountGateway
     {
         // Native settings are replaced in full. Never read or replace Kotlin's separate desktop v4 document.
         private static string SettingsPath(int slot) => FormattableString.Invariant($"sync/profiles/{slot}/settings/winui");
-        private static readonly JsonSerializerOptions SettingsJson = new() { AllowDuplicateProperties = false };
+        private static readonly JsonSerializerOptions SettingsJson = new()
+        {
+            AllowDuplicateProperties = false, RespectRequiredConstructorParameters = true
+        };
 
         private sealed class Snapshot(Connection owner, int slot, JsonElement raw, ProfileSettings? value)
             : RemoteProfileSettings(value)
@@ -37,8 +41,10 @@ public sealed partial class NativeAccountGateway
                     root["preferences"] is not JsonObject preferences)
                     throw InvalidResponse();
                 var value = JsonProfileSettingsStore.DecodePortable(preferences, new());
-                if (!value.IsValid()) throw InvalidResponse();
-                return new Snapshot(this, slot, raw, value);
+                var hidden = root.TryGetPropertyValue("hiddenNextUp", out var node)
+                    ? node?.Deserialize<NextUpKey[]>(SettingsJson) ?? throw InvalidResponse() : [];
+                if (!value.IsValid() || !NextUpVisibility.Valid(hidden)) throw InvalidResponse();
+                return new Snapshot(this, slot, raw, value) { HiddenNextUp = hidden };
             }
             catch (Exception e) when (e is JsonException or ArgumentException or InvalidDataException)
             {
@@ -46,9 +52,10 @@ public sealed partial class NativeAccountGateway
             }
         }
 
-        public async Task PushSettingsAsync(int slot, RemoteProfileSettings basis, ProfileSettings value, CancellationToken ct)
+        public async Task PushSettingsAsync(int slot, RemoteProfileSettings basis, ProfileSettingsUpdate update, CancellationToken ct)
         {
-            if (basis is not Snapshot snapshot || !snapshot.BelongsTo(this, slot) || !value.IsValid())
+            if (basis is not Snapshot snapshot || !snapshot.BelongsTo(this, slot) ||
+                !update.Preferences.IsValid() || !NextUpVisibility.Valid(update.HiddenNextUp))
                 throw InvalidResponse();
 
             // No conditional PUT exists. Reject an already stale document before sending a replacement.
@@ -62,9 +69,11 @@ public sealed partial class NativeAccountGateway
             var root = snapshot.Raw.Deserialize<JsonObject>(SettingsJson)!;
             root["version"] = 1;
             var preferences = root["preferences"] as JsonObject ?? new JsonObject();
-            foreach (var (name, field) in JsonProfileSettingsStore.PortableFields(value))
+            foreach (var (name, field) in JsonProfileSettingsStore.PortableFields(update.Preferences))
                 preferences[name] = field?.DeepClone();
             if (root["preferences"] == null) root["preferences"] = preferences;
+            if (!basis.HiddenNextUp.SequenceEqual(update.HiddenNextUp))
+                root["hiddenNextUp"] = JsonSerializer.SerializeToNode(update.HiddenNextUp, SettingsJson);
             if (!await AuthorizedAsync<bool>(path, new { Settings = root }, ct, HttpMethod.Put).ConfigureAwait(false))
                 throw InvalidResponse();
         }

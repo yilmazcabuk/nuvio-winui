@@ -75,7 +75,9 @@ public sealed partial class NativeAccountTests
         handler.Reply(Profiles);
         handler.Reply("""{"settings":{}}""");
         handler.Reply("", HttpStatusCode.NoContent);
-        await profile.PushSettingsAsync(1, basis, new ProfileSettings(Filter: LibraryFilter.Unwatched), default);
+        await profile.PushSettingsAsync(1, basis, new(new(Filter: LibraryFilter.Unwatched), [new("show", 1, 3)]), default);
+        var keys = handler.Calls[^1].Data.GetProperty("settings").GetProperty("hiddenNextUp");
+        Assert.Equal("show", Assert.Single(keys.EnumerateArray()).GetProperty("ContentId").GetString());
         var fields = handler.Calls[^1].Data.GetProperty("settings").GetProperty("preferences");
         Assert.Equal("Unwatched", fields.GetProperty("Filter").GetString());
         Assert.Equal(11, fields.EnumerateObject().Count());
@@ -108,7 +110,7 @@ public sealed partial class NativeAccountTests
         var basis = await profile.ReadSettingsAsync(1, default);
         handler.Reply(Profiles);
         handler.Reply(WinUISettings.Replace("future", "another-device"));
-        await Assert.ThrowsAsync<AccountException>(() => profile.PushSettingsAsync(1, basis, new(), default));
+        await Assert.ThrowsAsync<AccountException>(() => profile.PushSettingsAsync(1, basis, new(new(), []), default));
         Assert.DoesNotContain(handler.Calls, call => call.Method == "PUT");
     }
 
@@ -124,7 +126,7 @@ public sealed partial class NativeAccountTests
         handler.Reply(Profiles);
         var basis = await profile.ReadSettingsAsync(1, default);
         handler.Reply(Profiles.Replace("\"pin_enabled\":false", "\"pin_enabled\":true"));
-        await Assert.ThrowsAsync<AccountException>(() => profile.PushSettingsAsync(1, basis, new(), default));
+        await Assert.ThrowsAsync<AccountException>(() => profile.PushSettingsAsync(1, basis, new(new(), []), default));
         Assert.DoesNotContain(handler.Calls, call => call.Method == "PUT");
     }
 }

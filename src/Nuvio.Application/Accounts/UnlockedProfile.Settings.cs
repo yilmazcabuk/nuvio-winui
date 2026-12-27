@@ -1,5 +1,4 @@
 using Nuvio.Application.Settings;
-using Nuvio.Domain.Settings;
 
 namespace Nuvio.Application.Accounts;
 
@@ -15,10 +14,10 @@ public sealed partial class UnlockedProfile : IProfileSettingsRemote
         return snapshot;
     }
 
-    public async Task PushSettingsAsync(int slot, RemoteProfileSettings basis, ProfileSettings value, CancellationToken ct)
+    public async Task PushSettingsAsync(int slot, RemoteProfileSettings basis, ProfileSettingsUpdate update, CancellationToken ct)
     {
         await VerifyOwnerAsync(slot, ct).ConfigureAwait(false);
-        await SettingsRemote.PushSettingsAsync(slot, basis, value, ct).ConfigureAwait(false);
+        await SettingsRemote.PushSettingsAsync(slot, basis, update, ct).ConfigureAwait(false);
         Check(slot, ct);
     }
 }

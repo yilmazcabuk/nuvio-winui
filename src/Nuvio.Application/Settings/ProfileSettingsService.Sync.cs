@@ -1,3 +1,4 @@
+using Nuvio.Domain.Playback;
 using Nuvio.Domain.Settings;
 
 namespace Nuvio.Application.Settings;
@@ -6,12 +7,15 @@ namespace Nuvio.Application.Settings;
 public class RemoteProfileSettings(ProfileSettings? value)
 {
     public ProfileSettings? Value { get; } = value;
+    public IReadOnlyList<NextUpKey> HiddenNextUp { get; init; } = [];
 }
+
+public sealed record ProfileSettingsUpdate(ProfileSettings Preferences, IReadOnlyList<NextUpKey> HiddenNextUp);
 
 public interface IProfileSettingsRemote
 {
     Task<RemoteProfileSettings> ReadSettingsAsync(int slot, CancellationToken ct);
-    Task PushSettingsAsync(int slot, RemoteProfileSettings basis, ProfileSettings value, CancellationToken ct);
+    Task PushSettingsAsync(int slot, RemoteProfileSettings basis, ProfileSettingsUpdate update, CancellationToken ct);
 }
 
 public sealed partial class ProfileSettingsService
@@ -35,7 +39,7 @@ public sealed partial class ProfileSettingsService
             var sent = state;
             var merged = sent.Merge(basis.Value);
             if (sent.Pending != PreferenceFields.None && merged != basis.Value)
-                await remote.PushSettingsAsync(slot, basis, merged, ct).ConfigureAwait(false);
+                await remote.PushSettingsAsync(slot, basis, new(merged, basis.HiddenNextUp), ct).ConfigureAwait(false);
 
             await gate.WaitAsync(ct).ConfigureAwait(false);
             try
