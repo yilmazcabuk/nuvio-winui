@@ -52,15 +52,22 @@ public sealed partial class SignInView : UserControl
     private async Task<bool> ChooseServerAsync()
     {
         var input = new TextBox { Text = model.Server, Header = "Nuvio server URL", PlaceholderText = "https://…" };
+        var remember = new CheckBox
+        {
+            Content = "Stay signed in on this PC", IsChecked = model.Remember
+        };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(remember, "RememberAccount");
         var dialog = new ContentDialog
         {
-            XamlRoot = XamlRoot, Title = "Server connection", Content = input,
+            XamlRoot = XamlRoot, Title = "Server connection",
+            Content = new StackPanel { Spacing = 12, Children = { input, remember } },
             PrimaryButtonText = "Use server", CloseButtonText = "Cancel", RequestedTheme = ElementTheme.Dark
         };
         if (await dialog.ShowAsync() != ContentDialogResult.Primary || string.IsNullOrWhiteSpace(input.Text))
             return false;
         if (model.Server.Length != 0) Password.Password = string.Empty;
         model.Server = input.Text.Trim();
+        model.Remember = remember.IsChecked == true;
         return true;
     }
 
@@ -74,7 +81,7 @@ public sealed partial class SignInView : UserControl
 
     private async void Link(object sender, RoutedEventArgs args)
     {
-        if (model.Server.Length == 0 && !await ChooseServerAsync()) return;
+        if (model.Available && model.Server.Length == 0 && !await ChooseServerAsync()) return;
         if (model.Link.CanExecute(null)) await model.Link.ExecuteAsync(null);
     }
 

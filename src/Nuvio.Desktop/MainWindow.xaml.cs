@@ -70,7 +70,11 @@ public sealed partial class MainWindow : Window
                 }.ShowAsync();
             }
         }
-        else ShowSignIn();
+        else
+        {
+            ShowSignIn();
+            await signIn!.RestoreAsync();
+        }
     }
 
     private void ShowSignIn()
@@ -130,14 +134,18 @@ public sealed partial class MainWindow : Window
         Screen.IsEnabled = true;
     }
 
-    private async Task LogoutAsync()
+    private async Task LogoutAsync(bool closing = false)
     {
         if (account is not { } session) return;
         account = null;
         profiles = [];
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(3));
-        try { await services.Accounts.LogoutAsync(session, timeout.Token); }
-        catch (Exception e) when (e is HttpRequestException or AccountException or OperationCanceledException)
+        try
+        {
+            if (closing) await services.Accounts.CloseAsync(session, timeout.Token);
+            else await services.Accounts.LogoutAsync(session, timeout.Token);
+        }
+        catch (Exception e) when (e is AccountException or OperationCanceledException)
         {
             // The local session has already been discarded, even if the server is unreachable.
         }
@@ -149,13 +157,13 @@ public sealed partial class MainWindow : Window
         if (lifetime.IsCancellationRequested) return;
         lifetime.Cancel();
         Root.IsHitTestVisible = false;
-        signIn?.Cancel();
+        var pending = signIn?.StopAsync() ?? Task.CompletedTask;
         if (Screen.Content is ProfilePicker picker) picker.Cancel();
         var stop = browser?.StopAsync() ?? Task.CompletedTask;
-        var disconnect = account == null ? logout ?? Task.CompletedTask : LogoutAsync();
+        var disconnect = account == null ? logout ?? Task.CompletedTask : LogoutAsync(closing: true);
         DispatcherQueue.TryEnqueue(async () =>
         {
-            await Task.WhenAll(stop, disconnect);
+            await Task.WhenAll(stop, disconnect, pending);
             AppWindow.Closing -= OnClosing;
             Close();
         });

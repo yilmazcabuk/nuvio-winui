@@ -7,6 +7,7 @@ using Nuvio.Infrastructure.Library;
 using Nuvio.Infrastructure.Playback;
 using Nuvio.Infrastructure.Storage;
 using Nuvio.Media.Player;
+using Nuvio.Windows.Accounts;
 using Nuvio.Windows.Artwork;
 
 namespace Nuvio.Desktop;
@@ -34,7 +35,7 @@ internal sealed class DesktopServices : IDisposable
 
     public AccountService Accounts { get; }
 
-    public DesktopServices() => Accounts = new(new NativeAccountGateway(client));
+    public DesktopServices() => Accounts = new(new NativeAccountGateway(client, new DpapiSessionStore(root)));
 
     public ProfileServices ForAccount(IAccountSession session, AccountProfile profile) =>
         Create(ProfileDirectory.ForAccount(root, session.Server, session.UserId, profile.Id), profile.ProfileIndex);
