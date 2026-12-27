@@ -61,9 +61,12 @@ public sealed partial class SignInView : UserControl
         {
             XamlRoot = XamlRoot, Title = "Server connection",
             Content = new StackPanel { Spacing = 12, Children = { input, remember } },
+            SecondaryButtonText = model.CanForget ? "Forget sign-in" : "",
             PrimaryButtonText = "Use server", CloseButtonText = "Cancel", RequestedTheme = ElementTheme.Dark
         };
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary || string.IsNullOrWhiteSpace(input.Text))
+        var result = await dialog.ShowAsync();
+        if (result == ContentDialogResult.Secondary) await model.ForgetAsync();
+        if (result != ContentDialogResult.Primary || string.IsNullOrWhiteSpace(input.Text))
             return false;
         if (model.Server.Length != 0) Password.Password = string.Empty;
         model.Server = input.Text.Trim();
@@ -75,6 +78,7 @@ public sealed partial class SignInView : UserControl
 
     private async Task SubmitAsync()
     {
+        if (!model.Available) return;
         if (model.Server.Length == 0 && !await ChooseServerAsync()) return;
         await model.SubmitAsync(Email.Text, Password.Password);
     }

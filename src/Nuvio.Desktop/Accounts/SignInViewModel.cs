@@ -20,6 +20,7 @@ internal sealed class SignInViewModel : ObservableObject
 
     public string Server { get; set; }
     public bool Remember { get; set; }
+    public bool CanForget { get; private set; }
     public string Heading => registering ? "Create Account" : "Welcome Back";
     public string Subtitle => registering ? "Sign up to sync your data across devices" : "Sign in to access your library and progress";
     public string SubmitLabel => restoring ? "Restoring session…" :
@@ -39,11 +40,13 @@ internal sealed class SignInViewModel : ObservableObject
     public IAsyncRelayCommand Link { get; }
 
     public SignInViewModel(AccountService accounts, string server, Action guest,
-        Action<IAccountSession, IReadOnlyList<AccountProfile>> authenticated)
+        Action<IAccountSession, IReadOnlyList<AccountProfile>> authenticated, string warning = "")
     {
         this.accounts = accounts;
         entry = new AccountEntry(accounts);
         this.authenticated = authenticated;
+        Error = warning;
+        CanForget = warning.Length > 0;
         Server = server;
         Guest = new RelayCommand(guest, () => Available);
         ToggleMode = new RelayCommand(() =>
@@ -62,6 +65,20 @@ internal sealed class SignInViewModel : ObservableObject
     }
 
     public Task RestoreAsync() => AuthenticateAsync(false, null);
+
+    public async Task ForgetAsync()
+    {
+        if (!CanForget || !Available) return;
+        try
+        {
+            await accounts.ForgetAsync();
+            CanForget = false;
+            Remember = false;
+            Error = "";
+        }
+        catch (AccountException e) { Error = e.Message; }
+        Refresh();
+    }
 
     private Task LinkAsync()
     {
@@ -101,8 +118,16 @@ internal sealed class SignInViewModel : ObservableObject
             if (request.IsCancellationRequested) await entry.CloseAsync(result.Session);
             else authenticated(result.Session, result.Profiles);
         }
-        catch (AccountException e) { Error = e.Message; }
-        catch (OperationCanceledException) { if (!request.IsCancellationRequested) Error = "The request timed out."; }
+        catch (AccountException e)
+        {
+            CanForget |= restoring;
+            Error = e.Message;
+        }
+        catch (OperationCanceledException)
+        {
+            CanForget |= restoring;
+            if (!request.IsCancellationRequested) Error = "The request timed out.";
+        }
         finally
         {
             pending = null;

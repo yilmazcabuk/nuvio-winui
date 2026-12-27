@@ -77,7 +77,7 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private void ShowSignIn()
+    private void ShowSignIn(string warning = "")
     {
         DesktopServices.ResetCatalog();
         signIn = new(services.Accounts, server, () => ShowGuest(), (session, available) =>
@@ -87,7 +87,7 @@ public sealed partial class MainWindow : Window
             server = session.Server;
             signIn = null;
             ShowProfiles();
-        });
+        }, warning);
         Screen.Content = new SignInView(signIn);
     }
 
@@ -127,16 +127,17 @@ public sealed partial class MainWindow : Window
     {
         LeaveProfile();
         Screen.IsEnabled = false;
-        logout = LogoutAsync();
-        await logout;
+        var attempt = LogoutAsync();
+        logout = attempt;
+        var warning = await attempt;
         if (lifetime.IsCancellationRequested) return;
-        ShowSignIn();
+        ShowSignIn(warning);
         Screen.IsEnabled = true;
     }
 
-    private async Task LogoutAsync(bool closing = false)
+    private async Task<string> LogoutAsync(bool closing = false)
     {
-        if (account is not { } session) return;
+        if (account is not { } session) return "";
         account = null;
         profiles = [];
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(3));
@@ -144,11 +145,13 @@ public sealed partial class MainWindow : Window
         {
             if (closing) await services.Accounts.CloseAsync(session, timeout.Token);
             else await services.Accounts.LogoutAsync(session, timeout.Token);
+            return "";
         }
-        catch (Exception e) when (e is AccountException or OperationCanceledException)
+        catch (AccountException e)
         {
-            // The local session has already been discarded, even if the server is unreachable.
+            return $"Could not confirm sign-out. {e.Message}";
         }
+        catch (OperationCanceledException) { return "Sign-out timed out. The server session may still be active."; }
     }
 
     private void OnClosing(AppWindow sender, AppWindowClosingEventArgs args)
