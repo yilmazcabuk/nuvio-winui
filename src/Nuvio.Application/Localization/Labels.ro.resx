@@ -113,4 +113,37 @@
   <data name="SettingsPlaybackSubtitleSize" xml:space="preserve"><value>Dimensiune subtitrare</value></data>
   <data name="SettingsPlaybackSubtitleTextColor" xml:space="preserve"><value>Culoare text</value></data>
   <data name="SettingsPlaybackSubtitleUseForced" xml:space="preserve"><value>Folosește subtitrări forțate</value></data>
+  <data name="ActionLater" xml:space="preserve"><value>Mai târziu</value><comment>action_later</comment></data>
+  <data name="ActionRetry" xml:space="preserve"><value>Reîncearcă</value><comment>action_retry</comment></data>
+  <data name="ActionSave" xml:space="preserve"><value>Salvează</value><comment>action_save</comment></data>
+  <data name="ActionUpdate" xml:space="preserve"><value>Actualizează</value><comment>action_update</comment></data>
+  <data name="AddonsOverviewCatalogs" xml:space="preserve"><value>Cataloage</value><comment>addons_overview_catalogs</comment></data>
+  <data name="AddonsSectionOverview" xml:space="preserve"><value>Prezentare generală</value><comment>addons_section_overview</comment></data>
+  <data name="CollectionsEditorTmdbCollectionMode" xml:space="preserve"><value>Colecție</value><comment>collections_editor_tmdb_collection_mode</comment></data>
+  <data name="CollectionsEditorTmdbSeries" xml:space="preserve"><value>Seriale</value><comment>collections_editor_tmdb_series</comment></data>
+  <data name="ComposePlayerPanelStreams" xml:space="preserve"><value>Fluxuri</value><comment>compose_player_panel_streams</comment></data>
+  <data name="ComposeSettingsRootCheckUpdatesTitle" xml:space="preserve"><value>Caută actualizări</value><comment>compose_settings_root_check_updates_title</comment></data>
+  <data name="CwAirsTodayShort" xml:space="preserve"><value>Azi</value><comment>cw_airs_today_short</comment></data>
+  <data name="DetailTabTrailer" xml:space="preserve"><value>Trailer</value><comment>detail_tab_trailer</comment></data>
+  <data name="DetailsActionsMenuLabel" xml:space="preserve"><value>Mai multe acțiuni</value><comment>details_actions_menu_label</comment></data>
+  <data name="LibrarySourceCloud" xml:space="preserve"><value>Cloud</value><comment>library_source_cloud</comment></data>
+  <data name="ProfileNamePlaceholder" xml:space="preserve"><value>Nume profil</value><comment>profile_name_placeholder</comment></data>
+  <data name="SettingsDebridAddKeyFirst" xml:space="preserve"><value>Conectează mai întâi un cont.</value><comment>settings_debrid_add_key_first</comment></data>
+  <data name="SettingsDebridCloudLibraryDescription" xml:space="preserve"><value>Răsfoiește și redă fișierele existente deja în conturile tale conectate.</value><comment>settings_debrid_cloud_library_description</comment></data>
+  <data name="SettingsDebridDisconnect" xml:space="preserve"><value>Deconectează</value><comment>settings_debrid_disconnect</comment></data>
+  <data name="SettingsDebridEnable" xml:space="preserve"><value>Rezolvă linkurile redate</value><comment>settings_debrid_enable</comment></data>
+  <data name="SettingsDebridEnableDescription" xml:space="preserve"><value>Cere unui serviciu conectat linkuri redabile atunci când un rezultat are nevoie de ele. Acest lucru poate adăuga elementul în serviciul respectiv.</value><comment>settings_debrid_enable_description</comment></data>
+  <data name="SettingsDebridExperimentalNotice" xml:space="preserve"><value>Aceste integrări sunt experimentale și pot fi păstrate, modificate sau eliminate ulterior.</value><comment>settings_debrid_experimental_notice</comment></data>
+  <data name="SettingsDebridLearnMore" xml:space="preserve"><value>Află mai multe</value><comment>settings_debrid_learn_more</comment></data>
+  <data name="SettingsDebridSectionProviders" xml:space="preserve"><value>CONTURI</value><comment>settings_debrid_section_providers</comment></data>
+  <data name="SettingsDebridSectionTitle" xml:space="preserve"><value>SERVICII CONECTATE</value><comment>settings_debrid_section_title</comment></data>
+  <data name="SettingsMetaDetails" xml:space="preserve"><value>Detalii</value><comment>settings_meta_details</comment></data>
+  <data name="SettingsTraktIntroDescription" xml:space="preserve"><value>Sincronizează-ți lista de urmărire, progresul, istoricul, scrobble-urile și listele personale cu Trakt.</value><comment>settings_trakt_intro_description</comment></data>
+  <data name="UpdatesChannelAllReleases" xml:space="preserve"><value>Toate versiunile</value><comment>updates_channel_all_releases</comment></data>
+  <data name="UpdatesMessageDownloading" xml:space="preserve"><value>Se descarcă actualizarea...</value><comment>updates_message_downloading</comment></data>
+  <data name="UpdatesMessageNoUpdates" xml:space="preserve"><value>Nu s-au găsit actualizări.</value><comment>updates_message_no_updates</comment></data>
+  <data name="UpdatesMessageReady" xml:space="preserve"><value>O nouă versiune este gata de instalare.</value><comment>updates_message_ready</comment></data>
+  <data name="UpdatesNotAvailable" xml:space="preserve"><value>Actualizările în aplicație nu sunt disponibile în acest build.</value><comment>updates_not_available</comment></data>
+  <data name="UpdatesReleaseNotes" xml:space="preserve"><value>Note de lansare</value><comment>updates_release_notes</comment></data>
+  <data name="UpdatesTitleAvailable" xml:space="preserve"><value>Actualizare disponibilă</value><comment>updates_title_available</comment></data>
 </root>

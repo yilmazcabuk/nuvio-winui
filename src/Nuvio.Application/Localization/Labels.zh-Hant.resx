@@ -145,4 +145,60 @@
   <data name="SettingsPlaybackSubtitleUseForced" xml:space="preserve"><value>使用強制字幕</value></data>
   <data name="TrailerEnterFullscreen" xml:space="preserve"><value>進入全螢幕</value></data>
   <data name="UpcomingSectionTitle" xml:space="preserve"><value>即將推出</value></data>
+  <data name="ActionLater" xml:space="preserve"><value>稍後</value><comment>action_later</comment></data>
+  <data name="ActionRetry" xml:space="preserve"><value>重試</value><comment>action_retry</comment></data>
+  <data name="ActionSave" xml:space="preserve"><value>儲存</value><comment>action_save</comment></data>
+  <data name="ActionUpdate" xml:space="preserve"><value>更新</value><comment>action_update</comment></data>
+  <data name="AddonsOverviewCatalogs" xml:space="preserve"><value>目錄</value><comment>addons_overview_catalogs</comment></data>
+  <data name="AddonsSectionOverview" xml:space="preserve"><value>概覽</value><comment>addons_section_overview</comment></data>
+  <data name="AudioSyncModelDownload" xml:space="preserve"><value>下載</value><comment>audio_sync_model_download</comment></data>
+  <data name="CalendarNextMonth" xml:space="preserve"><value>下個月</value><comment>calendar_next_month</comment></data>
+  <data name="CalendarPreviousMonth" xml:space="preserve"><value>上個月</value><comment>calendar_previous_month</comment></data>
+  <data name="CollectionsEditorTmdbCollectionMode" xml:space="preserve"><value>系列合集</value><comment>collections_editor_tmdb_collection_mode</comment></data>
+  <data name="CollectionsEditorTmdbSeries" xml:space="preserve"><value>影集</value><comment>collections_editor_tmdb_series</comment></data>
+  <data name="ActionRefresh" xml:space="preserve"><value>重新整理</value><comment>action_refresh</comment></data>
+  <data name="ComposePlayerPanelStreams" xml:space="preserve"><value>串流</value><comment>compose_player_panel_streams</comment></data>
+  <data name="ComposeSettingsRootCheckUpdatesTitle" xml:space="preserve"><value>檢查更新</value><comment>compose_settings_root_check_updates_title</comment></data>
+  <data name="CwAirsTodayShort" xml:space="preserve"><value>今天</value><comment>cw_airs_today_short</comment></data>
+  <data name="DetailTabTrailer" xml:space="preserve"><value>預告片</value><comment>detail_tab_trailer</comment></data>
+  <data name="DetailsActionsMenuLabel" xml:space="preserve"><value>更多操作</value><comment>details_actions_menu_label</comment></data>
+  <data name="LibrarySourceCloud" xml:space="preserve"><value>雲端</value><comment>library_source_cloud</comment></data>
+  <data name="PartyChatSend" xml:space="preserve"><value>傳送</value><comment>party_chat_send</comment></data>
+  <data name="PartyHostOnlyNote" xml:space="preserve"><value>僅限主持人控制播放</value><comment>party_host_only_note</comment></data>
+  <data name="PartyLeave" xml:space="preserve"><value>離開派對</value><comment>party_leave</comment></data>
+  <data name="PartyTabChat" xml:space="preserve"><value>聊天室</value><comment>party_tab_chat</comment></data>
+  <data name="ProfileNamePlaceholder" xml:space="preserve"><value>個人檔案名稱</value><comment>profile_name_placeholder</comment></data>
+  <data name="RandomEpisodeTitle" xml:space="preserve"><value>隨機播放</value><comment>random_episode_title</comment></data>
+  <data name="ServerConnectChecking" xml:space="preserve"><value>檢查中…</value><comment>server_connect_checking</comment></data>
+  <data name="ServersAddress" xml:space="preserve"><value>伺服器位址</value><comment>servers_address</comment></data>
+  <data name="ServersConnect" xml:space="preserve"><value>連線</value><comment>servers_connect</comment></data>
+  <data name="ServersSectionAdd" xml:space="preserve"><value>新增伺服器</value><comment>servers_section_add</comment></data>
+  <data name="ServersUsername" xml:space="preserve"><value>使用者名稱</value><comment>servers_username</comment></data>
+  <data name="SettingsDebridAddKeyFirst" xml:space="preserve"><value>請先連接帳戶。</value><comment>settings_debrid_add_key_first</comment></data>
+  <data name="SettingsDebridCloudLibraryDescription" xml:space="preserve"><value>瀏覽並播放已連接帳戶中的檔案。</value><comment>settings_debrid_cloud_library_description</comment></data>
+  <data name="SettingsDebridDisconnect" xml:space="preserve"><value>中斷連接</value><comment>settings_debrid_disconnect</comment></data>
+  <data name="SettingsDebridEnable" xml:space="preserve"><value>解析可播放連結</value><comment>settings_debrid_enable</comment></data>
+  <data name="SettingsDebridEnableDescription" xml:space="preserve"><value>當結果需要時，向已連接的服務要求可播放連結。這可能會將該項目新增至該服務。</value><comment>settings_debrid_enable_description</comment></data>
+  <data name="SettingsDebridExperimentalNotice" xml:space="preserve"><value>這些整合為實驗性功能，日後可能會保留、變更或移除。</value><comment>settings_debrid_experimental_notice</comment></data>
+  <data name="SettingsDebridLearnMore" xml:space="preserve"><value>瞭解更多</value><comment>settings_debrid_learn_more</comment></data>
+  <data name="SettingsDebridSectionProviders" xml:space="preserve"><value>帳戶</value><comment>settings_debrid_section_providers</comment></data>
+  <data name="SettingsDebridSectionTitle" xml:space="preserve"><value>已連接的服務</value><comment>settings_debrid_section_title</comment></data>
+  <data name="SettingsMetaDetails" xml:space="preserve"><value>詳細資料</value><comment>settings_meta_details</comment></data>
+  <data name="SettingsSimklConnectedDescription" xml:space="preserve"><value>連接 Simkl 以同步清單、觀看紀錄、播放進度與 Scrobble。</value><comment>settings_simkl_connected_description</comment></data>
+  <data name="SettingsSimklSyncNow" xml:space="preserve"><value>立即同步</value><comment>settings_simkl_sync_now</comment></data>
+  <data name="SettingsTrackingServices" xml:space="preserve"><value>帳戶</value><comment>settings_tracking_services</comment></data>
+  <data name="SettingsTraktIntroDescription" xml:space="preserve"><value>與 Trakt 同步你的願望清單、觀看進度、繼續觀看、Scrobble 與個人清單。</value><comment>settings_trakt_intro_description</comment></data>
+  <data name="SiloAddDescription" xml:space="preserve"><value>使用你的 Silo 帳號登入。</value><comment>silo_add_description</comment></data>
+  <data name="UpdatesChannelBeta" xml:space="preserve"><value>Beta 版</value><comment>updates_channel_beta</comment></data>
+  <data name="UpdatesChannelStable" xml:space="preserve"><value>穩定版</value><comment>updates_channel_stable</comment></data>
+  <data name="UpdatesChannelTitle" xml:space="preserve"><value>更新頻道</value><comment>updates_channel_title</comment></data>
+  <data name="UpdatesMessageDownloading" xml:space="preserve"><value>正在下載更新...</value><comment>updates_message_downloading</comment></data>
+  <data name="UpdatesMessageNoUpdates" xml:space="preserve"><value>找不到更新。</value><comment>updates_message_no_updates</comment></data>
+  <data name="UpdatesMessageReady" xml:space="preserve"><value>新版本已準備好安裝。</value><comment>updates_message_ready</comment></data>
+  <data name="UpdatesNoReleaseNotes" xml:space="preserve"><value>未提供發行說明。</value><comment>updates_no_release_notes</comment></data>
+  <data name="UpdatesNotAvailable" xml:space="preserve"><value>此版本不支援應用程式內更新。</value><comment>updates_not_available</comment></data>
+  <data name="UpdatesReleaseNotes" xml:space="preserve"><value>發行說明</value><comment>updates_release_notes</comment></data>
+  <data name="UpdatesTitleAvailable" xml:space="preserve"><value>有可用更新</value><comment>updates_title_available</comment></data>
+  <data name="UpdatesWaitingForStable" xml:space="preserve"><value>下一個穩定版本發布時你將會收到</value><comment>updates_waiting_for_stable</comment></data>
+  <data name="UsenetRankingDiscard" xml:space="preserve"><value>捨棄變更</value><comment>usenet_ranking_discard</comment></data>
 </root>

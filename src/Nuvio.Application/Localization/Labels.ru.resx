@@ -121,4 +121,43 @@
   <data name="SettingsPlaybackSubtitleTextColor" xml:space="preserve"><value>Цвет текста</value></data>
   <data name="SettingsPlaybackSubtitleUseForced" xml:space="preserve"><value>Используйте принудительные субтитры</value></data>
   <data name="UpcomingSectionTitle" xml:space="preserve"><value>Предстоящие</value></data>
+  <data name="ActionLater" xml:space="preserve"><value>Позже</value><comment>action_later</comment></data>
+  <data name="ActionRetry" xml:space="preserve"><value>Повторить попытку</value><comment>action_retry</comment></data>
+  <data name="ActionSave" xml:space="preserve"><value>Сохранить</value><comment>action_save</comment></data>
+  <data name="ActionUpdate" xml:space="preserve"><value>Обновить</value><comment>action_update</comment></data>
+  <data name="AddonsOverviewCatalogs" xml:space="preserve"><value>Каталоги</value><comment>addons_overview_catalogs</comment></data>
+  <data name="AddonsSectionOverview" xml:space="preserve"><value>Обзор</value><comment>addons_section_overview</comment></data>
+  <data name="CollectionsEditorTmdbCollectionMode" xml:space="preserve"><value>Коллекция</value><comment>collections_editor_tmdb_collection_mode</comment></data>
+  <data name="CollectionsEditorTmdbSeries" xml:space="preserve"><value>Сериалы</value><comment>collections_editor_tmdb_series</comment></data>
+  <data name="ActionRefresh" xml:space="preserve"><value>Обновить</value><comment>action_refresh</comment></data>
+  <data name="ComposePlayerPanelStreams" xml:space="preserve"><value>Потоки</value><comment>compose_player_panel_streams</comment></data>
+  <data name="ComposeSettingsRootCheckUpdatesTitle" xml:space="preserve"><value>Проверьте наличие обновлений</value><comment>compose_settings_root_check_updates_title</comment></data>
+  <data name="CwAirsTodayShort" xml:space="preserve"><value>Сегодня</value><comment>cw_airs_today_short</comment></data>
+  <data name="DetailTabTrailer" xml:space="preserve"><value>Трейлер</value><comment>detail_tab_trailer</comment></data>
+  <data name="DetailsActionsMenuLabel" xml:space="preserve"><value>Дополнительные действия</value><comment>details_actions_menu_label</comment></data>
+  <data name="LibrarySourceCloud" xml:space="preserve"><value>Облако</value><comment>library_source_cloud</comment></data>
+  <data name="ProfileNamePlaceholder" xml:space="preserve"><value>Имя профиля</value><comment>profile_name_placeholder</comment></data>
+  <data name="ServerConnectChecking" xml:space="preserve"><value>Проверка…</value><comment>server_connect_checking</comment></data>
+  <data name="SettingsDebridAddKeyFirst" xml:space="preserve"><value>Сначала подключите учетную запись.</value><comment>settings_debrid_add_key_first</comment></data>
+  <data name="SettingsDebridCloudLibraryDescription" xml:space="preserve"><value>Просматривайте и воспроизводите файлы, уже находящиеся в ваших подключенных учетных записях.</value><comment>settings_debrid_cloud_library_description</comment></data>
+  <data name="SettingsDebridDisconnect" xml:space="preserve"><value>Отключить</value><comment>settings_debrid_disconnect</comment></data>
+  <data name="SettingsDebridEnable" xml:space="preserve"><value>Разрешить воспроизводимые ссылки</value><comment>settings_debrid_enable</comment></data>
+  <data name="SettingsDebridEnableDescription" xml:space="preserve"><value>Запросите у подключенного сервиса воспроизводимые ссылки, когда это потребуется для результата. Это может добавить элемент в эту услугу.</value><comment>settings_debrid_enable_description</comment></data>
+  <data name="SettingsDebridExperimentalNotice" xml:space="preserve"><value>Эти интеграции являются экспериментальными и могут быть сохранены, изменены или удалены позже.</value><comment>settings_debrid_experimental_notice</comment></data>
+  <data name="SettingsDebridLearnMore" xml:space="preserve"><value>Узнать больше</value><comment>settings_debrid_learn_more</comment></data>
+  <data name="SettingsDebridSectionProviders" xml:space="preserve"><value>АККАУНТЫ</value><comment>settings_debrid_section_providers</comment></data>
+  <data name="SettingsDebridSectionTitle" xml:space="preserve"><value>ПОДКЛЮЧЕННЫЕ УСЛУГИ</value><comment>settings_debrid_section_title</comment></data>
+  <data name="SettingsMetaDetails" xml:space="preserve"><value>Подробности</value><comment>settings_meta_details</comment></data>
+  <data name="SettingsSimklConnectedDescription" xml:space="preserve"><value>Подключите Simkl для синхронизации списков, истории просмотров, прогресса воспроизведения и скробблов.</value><comment>settings_simkl_connected_description</comment></data>
+  <data name="SettingsSimklSyncNow" xml:space="preserve"><value>Синхронизировать сейчас</value><comment>settings_simkl_sync_now</comment></data>
+  <data name="SettingsTrackingServices" xml:space="preserve"><value>Аккаунты</value><comment>settings_tracking_services</comment></data>
+  <data name="SettingsTraktIntroDescription" xml:space="preserve"><value>Синхронизируйте свой список просмотра, следите за прогрессом, продолжайте просмотр, просматривайте и личные списки с помощью Trakt.</value><comment>settings_trakt_intro_description</comment></data>
+  <data name="UpdatesChannelAllReleases" xml:space="preserve"><value>Все релизы</value><comment>updates_channel_all_releases</comment></data>
+  <data name="UpdatesMessageDownloading" xml:space="preserve"><value>Загрузка обновления...</value><comment>updates_message_downloading</comment></data>
+  <data name="UpdatesMessageNoUpdates" xml:space="preserve"><value>Обновлений не найдено.</value><comment>updates_message_no_updates</comment></data>
+  <data name="UpdatesMessageReady" xml:space="preserve"><value>Новая версия готова к установке.</value><comment>updates_message_ready</comment></data>
+  <data name="UpdatesNoReleaseNotes" xml:space="preserve"><value>Никаких примечаний к выпуску предоставлено не было.</value><comment>updates_no_release_notes</comment></data>
+  <data name="UpdatesNotAvailable" xml:space="preserve"><value>В этой сборке обновления внутри приложения недоступны.</value><comment>updates_not_available</comment></data>
+  <data name="UpdatesReleaseNotes" xml:space="preserve"><value>Примечания к выпуску</value><comment>updates_release_notes</comment></data>
+  <data name="UpdatesTitleAvailable" xml:space="preserve"><value>Доступно обновление</value><comment>updates_title_available</comment></data>
 </root>

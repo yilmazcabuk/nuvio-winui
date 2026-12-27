@@ -126,4 +126,55 @@
   <data name="SettingsPlaybackSubtitleUseForced" xml:space="preserve"><value>Geforceerde ondertitels gebruiken</value></data>
   <data name="TrailerEnterFullscreen" xml:space="preserve"><value>Volledig scherm openen</value></data>
   <data name="UpcomingSectionTitle" xml:space="preserve"><value>Binnenkort</value></data>
+  <data name="ActionLater" xml:space="preserve"><value>Later</value><comment>action_later</comment></data>
+  <data name="ActionRetry" xml:space="preserve"><value>Opnieuw proberen</value><comment>action_retry</comment></data>
+  <data name="ActionSave" xml:space="preserve"><value>Opslaan</value><comment>action_save</comment></data>
+  <data name="ActionUpdate" xml:space="preserve"><value>Bijwerken</value><comment>action_update</comment></data>
+  <data name="AddonsOverviewCatalogs" xml:space="preserve"><value>Catalogi</value><comment>addons_overview_catalogs</comment></data>
+  <data name="AddonsSectionOverview" xml:space="preserve"><value>Overzicht</value><comment>addons_section_overview</comment></data>
+  <data name="CollectionsEditorTmdbCollectionMode" xml:space="preserve"><value>Collectie</value><comment>collections_editor_tmdb_collection_mode</comment></data>
+  <data name="CollectionsEditorTmdbSeries" xml:space="preserve"><value>Series</value><comment>collections_editor_tmdb_series</comment></data>
+  <data name="ActionRefresh" xml:space="preserve"><value>Vernieuwen</value><comment>action_refresh</comment></data>
+  <data name="ComposePlayerPanelStreams" xml:space="preserve"><value>Streams</value><comment>compose_player_panel_streams</comment></data>
+  <data name="ComposeSettingsRootCheckUpdatesTitle" xml:space="preserve"><value>Controleren op updates</value><comment>compose_settings_root_check_updates_title</comment></data>
+  <data name="CwAirsTodayShort" xml:space="preserve"><value>Vandaag</value><comment>cw_airs_today_short</comment></data>
+  <data name="DetailTabTrailer" xml:space="preserve"><value>Trailer</value><comment>detail_tab_trailer</comment></data>
+  <data name="DetailsActionsMenuLabel" xml:space="preserve"><value>Meer acties</value><comment>details_actions_menu_label</comment></data>
+  <data name="LibrarySourceCloud" xml:space="preserve"><value>Cloud</value><comment>library_source_cloud</comment></data>
+  <data name="PartyChatSend" xml:space="preserve"><value>Versturen</value><comment>party_chat_send</comment></data>
+  <data name="PartyHostOnlyNote" xml:space="preserve"><value>Alleen de organisator kan het afspelen bedienen</value><comment>party_host_only_note</comment></data>
+  <data name="PartyLeave" xml:space="preserve"><value>Kijksessie verlaten</value><comment>party_leave</comment></data>
+  <data name="PartyTabChat" xml:space="preserve"><value>Chat</value><comment>party_tab_chat</comment></data>
+  <data name="ProfileNamePlaceholder" xml:space="preserve"><value>Profielnaam</value><comment>profile_name_placeholder</comment></data>
+  <data name="RandomEpisodeTitle" xml:space="preserve"><value>Willekeurige aflevering</value><comment>random_episode_title</comment></data>
+  <data name="ServerConnectChecking" xml:space="preserve"><value>Controleren...</value><comment>server_connect_checking</comment></data>
+  <data name="ServersAddress" xml:space="preserve"><value>Serveradres</value><comment>servers_address</comment></data>
+  <data name="ServersConnect" xml:space="preserve"><value>Verbinden</value><comment>servers_connect</comment></data>
+  <data name="ServersSectionAdd" xml:space="preserve"><value>SERVER TOEVOEGEN</value><comment>servers_section_add</comment></data>
+  <data name="ServersUsername" xml:space="preserve"><value>Gebruikersnaam</value><comment>servers_username</comment></data>
+  <data name="SettingsDebridAddKeyFirst" xml:space="preserve"><value>Verbind eerst een account.</value><comment>settings_debrid_add_key_first</comment></data>
+  <data name="SettingsDebridCloudLibraryDescription" xml:space="preserve"><value>Blader door en speel bestanden die al in je verbonden accounts staan.</value><comment>settings_debrid_cloud_library_description</comment></data>
+  <data name="SettingsDebridDisconnect" xml:space="preserve"><value>Loskoppelen</value><comment>settings_debrid_disconnect</comment></data>
+  <data name="SettingsDebridEnable" xml:space="preserve"><value>Afspeelbare links ophalen</value><comment>settings_debrid_enable</comment></data>
+  <data name="SettingsDebridEnableDescription" xml:space="preserve"><value>Vraag een verbonden service om afspeelbare links wanneer een resultaat dat nodig heeft. Hierdoor kan het item aan die service worden toegevoegd.</value><comment>settings_debrid_enable_description</comment></data>
+  <data name="SettingsDebridExperimentalNotice" xml:space="preserve"><value>Deze integraties zijn experimenteel en kunnen later behouden, gewijzigd of verwijderd worden.</value><comment>settings_debrid_experimental_notice</comment></data>
+  <data name="SettingsDebridLearnMore" xml:space="preserve"><value>Meer informatie</value><comment>settings_debrid_learn_more</comment></data>
+  <data name="SettingsDebridSectionProviders" xml:space="preserve"><value>ACCOUNTS</value><comment>settings_debrid_section_providers</comment></data>
+  <data name="SettingsDebridSectionTitle" xml:space="preserve"><value>VERBONDEN SERVICES</value><comment>settings_debrid_section_title</comment></data>
+  <data name="SettingsMetaDetails" xml:space="preserve"><value>Details</value><comment>settings_meta_details</comment></data>
+  <data name="SettingsSimklConnectedDescription" xml:space="preserve"><value>Verbind Simkl om lijsten, kijkgeschiedenis, afspeelvoortgang en scrobbelen te synchroniseren.</value><comment>settings_simkl_connected_description</comment></data>
+  <data name="SettingsSimklSyncNow" xml:space="preserve"><value>Nu synchroniseren</value><comment>settings_simkl_sync_now</comment></data>
+  <data name="SettingsTrackingServices" xml:space="preserve"><value>Accounts</value><comment>settings_tracking_services</comment></data>
+  <data name="SettingsTraktIntroDescription" xml:space="preserve"><value>Synchroniseer je kijklijst, kijkvoortgang, Verder kijken, scrobbelen en persoonlijke lijsten met Trakt.</value><comment>settings_trakt_intro_description</comment></data>
+  <data name="UpdatesChannelBeta" xml:space="preserve"><value>Bèta</value><comment>updates_channel_beta</comment></data>
+  <data name="UpdatesChannelStable" xml:space="preserve"><value>Stabiel</value><comment>updates_channel_stable</comment></data>
+  <data name="UpdatesChannelTitle" xml:space="preserve"><value>Updatekanaal</value><comment>updates_channel_title</comment></data>
+  <data name="UpdatesMessageDownloading" xml:space="preserve"><value>Update wordt gedownload...</value><comment>updates_message_downloading</comment></data>
+  <data name="UpdatesMessageNoUpdates" xml:space="preserve"><value>Geen updates gevonden.</value><comment>updates_message_no_updates</comment></data>
+  <data name="UpdatesMessageReady" xml:space="preserve"><value>Een nieuwe versie staat klaar om te installeren.</value><comment>updates_message_ready</comment></data>
+  <data name="UpdatesNoReleaseNotes" xml:space="preserve"><value>Er zijn geen releasenotities beschikbaar.</value><comment>updates_no_release_notes</comment></data>
+  <data name="UpdatesNotAvailable" xml:space="preserve"><value>In-app updates zijn niet beschikbaar in deze build.</value><comment>updates_not_available</comment></data>
+  <data name="UpdatesReleaseNotes" xml:space="preserve"><value>Releasenotities</value><comment>updates_release_notes</comment></data>
+  <data name="UpdatesTitleAvailable" xml:space="preserve"><value>Update beschikbaar</value><comment>updates_title_available</comment></data>
+  <data name="UpdatesWaitingForStable" xml:space="preserve"><value>Je ontvangt de volgende stabiele versie zodra deze beschikbaar is.</value><comment>updates_waiting_for_stable</comment></data>
 </root>

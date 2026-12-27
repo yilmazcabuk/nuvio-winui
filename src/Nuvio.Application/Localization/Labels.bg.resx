@@ -124,4 +124,55 @@
   <data name="SettingsPlaybackSubtitleTextColor" xml:space="preserve"><value>Цвят на текста</value></data>
   <data name="SettingsPlaybackSubtitleUseForced" xml:space="preserve"><value>Използвай принудителни субтитри</value></data>
   <data name="UpcomingSectionTitle" xml:space="preserve"><value>Предстоящи</value></data>
+  <data name="ActionLater" xml:space="preserve"><value>По-късно</value><comment>action_later</comment></data>
+  <data name="ActionRetry" xml:space="preserve"><value>Опитай отново</value><comment>action_retry</comment></data>
+  <data name="ActionSave" xml:space="preserve"><value>Запази</value><comment>action_save</comment></data>
+  <data name="ActionUpdate" xml:space="preserve"><value>Актуализирай</value><comment>action_update</comment></data>
+  <data name="AddonsOverviewCatalogs" xml:space="preserve"><value>Каталози</value><comment>addons_overview_catalogs</comment></data>
+  <data name="AddonsSectionOverview" xml:space="preserve"><value>Преглед</value><comment>addons_section_overview</comment></data>
+  <data name="CollectionsEditorTmdbCollectionMode" xml:space="preserve"><value>Колекция</value><comment>collections_editor_tmdb_collection_mode</comment></data>
+  <data name="CollectionsEditorTmdbSeries" xml:space="preserve"><value>Сериали</value><comment>collections_editor_tmdb_series</comment></data>
+  <data name="ActionRefresh" xml:space="preserve"><value>Опресняване</value><comment>action_refresh</comment></data>
+  <data name="ComposePlayerPanelStreams" xml:space="preserve"><value>Източници</value><comment>compose_player_panel_streams</comment></data>
+  <data name="ComposeSettingsRootCheckUpdatesTitle" xml:space="preserve"><value>Провери за актуализации</value><comment>compose_settings_root_check_updates_title</comment></data>
+  <data name="CwAirsTodayShort" xml:space="preserve"><value>Днес</value><comment>cw_airs_today_short</comment></data>
+  <data name="DetailTabTrailer" xml:space="preserve"><value>Трейлър</value><comment>detail_tab_trailer</comment></data>
+  <data name="DetailsActionsMenuLabel" xml:space="preserve"><value>Още действия</value><comment>details_actions_menu_label</comment></data>
+  <data name="LibrarySourceCloud" xml:space="preserve"><value>Облак</value><comment>library_source_cloud</comment></data>
+  <data name="PartyChatSend" xml:space="preserve"><value>Изпрати</value><comment>party_chat_send</comment></data>
+  <data name="PartyHostOnlyNote" xml:space="preserve"><value>Само домакинът може да контролира възпроизвеждането</value><comment>party_host_only_note</comment></data>
+  <data name="PartyLeave" xml:space="preserve"><value>Напусни групата</value><comment>party_leave</comment></data>
+  <data name="PartyTabChat" xml:space="preserve"><value>Чат</value><comment>party_tab_chat</comment></data>
+  <data name="ProfileNamePlaceholder" xml:space="preserve"><value>Име на профила</value><comment>profile_name_placeholder</comment></data>
+  <data name="RandomEpisodeTitle" xml:space="preserve"><value>Разбъркване</value><comment>random_episode_title</comment></data>
+  <data name="ServerConnectChecking" xml:space="preserve"><value>Проверка на връзката…</value><comment>server_connect_checking</comment></data>
+  <data name="ServersAddress" xml:space="preserve"><value>Адрес на сървъра</value><comment>servers_address</comment></data>
+  <data name="ServersConnect" xml:space="preserve"><value>Свързване</value><comment>servers_connect</comment></data>
+  <data name="ServersSectionAdd" xml:space="preserve"><value>ДОБАВИ СЪРВЪР</value><comment>servers_section_add</comment></data>
+  <data name="ServersUsername" xml:space="preserve"><value>Потребителско име</value><comment>servers_username</comment></data>
+  <data name="SettingsDebridAddKeyFirst" xml:space="preserve"><value>Първо свържете акаунт.</value><comment>settings_debrid_add_key_first</comment></data>
+  <data name="SettingsDebridCloudLibraryDescription" xml:space="preserve"><value>Разглеждай и пускай файлове вече в свързаните акаунти.</value><comment>settings_debrid_cloud_library_description</comment></data>
+  <data name="SettingsDebridDisconnect" xml:space="preserve"><value>Прекъсни</value><comment>settings_debrid_disconnect</comment></data>
+  <data name="SettingsDebridEnable" xml:space="preserve"><value>Разреши пускащи се връзки</value><comment>settings_debrid_enable</comment></data>
+  <data name="SettingsDebridEnableDescription" xml:space="preserve"><value>Поискай от свързана услуга пускащи се връзки, когато резултатът се нуждае от тях. Това може да добави елемента към тази услуга.</value><comment>settings_debrid_enable_description</comment></data>
+  <data name="SettingsDebridExperimentalNotice" xml:space="preserve"><value>Тези интеграции са експериментални и могат да бъдат запазени, променени или премахнати по-късно.</value><comment>settings_debrid_experimental_notice</comment></data>
+  <data name="SettingsDebridLearnMore" xml:space="preserve"><value>Научи повече</value><comment>settings_debrid_learn_more</comment></data>
+  <data name="SettingsDebridSectionProviders" xml:space="preserve"><value>АКАУНТИ</value><comment>settings_debrid_section_providers</comment></data>
+  <data name="SettingsDebridSectionTitle" xml:space="preserve"><value>СВЪРЗАНИ УСЛУГИ</value><comment>settings_debrid_section_title</comment></data>
+  <data name="SettingsMetaDetails" xml:space="preserve"><value>Детайли</value><comment>settings_meta_details</comment></data>
+  <data name="SettingsSimklConnectedDescription" xml:space="preserve"><value>Свържете Simkl, за да синхронизирате списъци, история на гледане, напредък и скроблинг.</value><comment>settings_simkl_connected_description</comment></data>
+  <data name="SettingsSimklSyncNow" xml:space="preserve"><value>Синхронизирай сега</value><comment>settings_simkl_sync_now</comment></data>
+  <data name="SettingsTrackingServices" xml:space="preserve"><value>Профили</value><comment>settings_tracking_services</comment></data>
+  <data name="SettingsTraktIntroDescription" xml:space="preserve"><value>Синхронизирай своя списък за гледане, напредък, продължи гледането, scrobbles и лични списъци с Trakt.</value><comment>settings_trakt_intro_description</comment></data>
+  <data name="UpdatesChannelBeta" xml:space="preserve"><value>Бета</value><comment>updates_channel_beta</comment></data>
+  <data name="UpdatesChannelStable" xml:space="preserve"><value>Стабилни</value><comment>updates_channel_stable</comment></data>
+  <data name="UpdatesChannelTitle" xml:space="preserve"><value>Канал за актуализации</value><comment>updates_channel_title</comment></data>
+  <data name="UpdatesMessageDownloading" xml:space="preserve"><value>Изтегляне на актуализацията...</value><comment>updates_message_downloading</comment></data>
+  <data name="UpdatesMessageNoUpdates" xml:space="preserve"><value>Не са намерени актуализации.</value><comment>updates_message_no_updates</comment></data>
+  <data name="UpdatesMessageReady" xml:space="preserve"><value>Нова версия е готова за инсталиране.</value><comment>updates_message_ready</comment></data>
+  <data name="UpdatesNoReleaseNotes" xml:space="preserve"><value>Няма предоставени бележки към изданието.</value><comment>updates_no_release_notes</comment></data>
+  <data name="UpdatesNotAvailable" xml:space="preserve"><value>Актуализациите в приложението не са налични за тази версия.</value><comment>updates_not_available</comment></data>
+  <data name="UpdatesReleaseNotes" xml:space="preserve"><value>Бележки за версията</value><comment>updates_release_notes</comment></data>
+  <data name="UpdatesTitleAvailable" xml:space="preserve"><value>Налична актуализация</value><comment>updates_title_available</comment></data>
+  <data name="UpdatesWaitingForStable" xml:space="preserve"><value>Ще получите следващата стабилна версия, когато е налична</value><comment>updates_waiting_for_stable</comment></data>
 </root>

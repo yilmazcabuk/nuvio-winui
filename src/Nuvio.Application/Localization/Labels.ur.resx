@@ -119,4 +119,47 @@
   <data name="SettingsPlaybackSubtitleUseForced" xml:space="preserve"><value>Forced Subtitles استعمال کریں</value></data>
   <data name="TrailerEnterFullscreen" xml:space="preserve"><value>فل اسکرین کریں</value></data>
   <data name="UpcomingSectionTitle" xml:space="preserve"><value>آنے والے</value></data>
+  <data name="ActionLater" xml:space="preserve"><value>بعد میں</value><comment>action_later</comment></data>
+  <data name="ActionRetry" xml:space="preserve"><value>دوبارہ کوشش کریں</value><comment>action_retry</comment></data>
+  <data name="ActionSave" xml:space="preserve"><value>محفوظ کریں</value><comment>action_save</comment></data>
+  <data name="ActionUpdate" xml:space="preserve"><value>اپ ڈیٹ کریں</value><comment>action_update</comment></data>
+  <data name="AddonsOverviewCatalogs" xml:space="preserve"><value>کیٹلاگز</value><comment>addons_overview_catalogs</comment></data>
+  <data name="AddonsSectionOverview" xml:space="preserve"><value>جائزہ</value><comment>addons_section_overview</comment></data>
+  <data name="CollectionsEditorTmdbCollectionMode" xml:space="preserve"><value>کلیکشن</value><comment>collections_editor_tmdb_collection_mode</comment></data>
+  <data name="CollectionsEditorTmdbSeries" xml:space="preserve"><value>سیریز</value><comment>collections_editor_tmdb_series</comment></data>
+  <data name="ActionRefresh" xml:space="preserve"><value>ریفریش کریں</value><comment>action_refresh</comment></data>
+  <data name="ComposePlayerPanelStreams" xml:space="preserve"><value>اسٹریمز</value><comment>compose_player_panel_streams</comment></data>
+  <data name="ComposeSettingsRootCheckUpdatesTitle" xml:space="preserve"><value>اپ ڈیٹس تلاش کریں</value><comment>compose_settings_root_check_updates_title</comment></data>
+  <data name="CwAirsTodayShort" xml:space="preserve"><value>آج</value><comment>cw_airs_today_short</comment></data>
+  <data name="DetailTabTrailer" xml:space="preserve"><value>ٹریلر</value><comment>detail_tab_trailer</comment></data>
+  <data name="DetailsActionsMenuLabel" xml:space="preserve"><value>مزید اقدامات</value><comment>details_actions_menu_label</comment></data>
+  <data name="LibrarySourceCloud" xml:space="preserve"><value>کلاؤڈ</value><comment>library_source_cloud</comment></data>
+  <data name="ProfileNamePlaceholder" xml:space="preserve"><value>پروفائل کا نام</value><comment>profile_name_placeholder</comment></data>
+  <data name="RandomEpisodeTitle" xml:space="preserve"><value>بے ترتیب چلائیں</value><comment>random_episode_title</comment></data>
+  <data name="ServerConnectChecking" xml:space="preserve"><value>چیک کیا جا رہا ہے…</value><comment>server_connect_checking</comment></data>
+  <data name="SettingsDebridAddKeyFirst" xml:space="preserve"><value>پہلے ایک اکاؤنٹ کنیکٹ کریں۔</value><comment>settings_debrid_add_key_first</comment></data>
+  <data name="SettingsDebridCloudLibraryDescription" xml:space="preserve"><value>اپنے منسلک اکاؤنٹس میں پہلے سے موجود فائلیں براؤز کریں اور چلائیں۔</value><comment>settings_debrid_cloud_library_description</comment></data>
+  <data name="SettingsDebridDisconnect" xml:space="preserve"><value>Disconnect کریں</value><comment>settings_debrid_disconnect</comment></data>
+  <data name="SettingsDebridEnable" xml:space="preserve"><value>Playable links حاصل کریں</value><comment>settings_debrid_enable</comment></data>
+  <data name="SettingsDebridEnableDescription" xml:space="preserve"><value>جب کسی نتیجے کے لیے ضرورت ہو تو منسلک سروس سے playable links حاصل کریں۔ اس سے وہ آئٹم اس سروس میں شامل بھی ہو سکتا ہے۔</value><comment>settings_debrid_enable_description</comment></data>
+  <data name="SettingsDebridExperimentalNotice" xml:space="preserve"><value>یہ integrations تجرباتی ہیں اور مستقبل میں برقرار، تبدیل یا ہٹائی جا سکتی ہیں۔</value><comment>settings_debrid_experimental_notice</comment></data>
+  <data name="SettingsDebridLearnMore" xml:space="preserve"><value>مزید جانیں</value><comment>settings_debrid_learn_more</comment></data>
+  <data name="SettingsDebridSectionProviders" xml:space="preserve"><value>اکاؤنٹس</value><comment>settings_debrid_section_providers</comment></data>
+  <data name="SettingsDebridSectionTitle" xml:space="preserve"><value>منسلک سروسز</value><comment>settings_debrid_section_title</comment></data>
+  <data name="SettingsMetaDetails" xml:space="preserve"><value>تفصیلات</value><comment>settings_meta_details</comment></data>
+  <data name="SettingsSimklConnectedDescription" xml:space="preserve"><value>Lists، watched history، playback progress اور scrobbles Sync کرنے کے لیے Simkl کنیکٹ کریں۔</value><comment>settings_simkl_connected_description</comment></data>
+  <data name="SettingsSimklSyncNow" xml:space="preserve"><value>ابھی Sync کریں</value><comment>settings_simkl_sync_now</comment></data>
+  <data name="SettingsTrackingServices" xml:space="preserve"><value>اکاؤنٹس</value><comment>settings_tracking_services</comment></data>
+  <data name="SettingsTraktIntroDescription" xml:space="preserve"><value>اپنی Watchlist، watch progress، Continue Watching، scrobbles اور ذاتی فہرستیں Trakt کے ساتھ Sync کریں۔</value><comment>settings_trakt_intro_description</comment></data>
+  <data name="UpdatesChannelBeta" xml:space="preserve"><value>Beta</value><comment>updates_channel_beta</comment></data>
+  <data name="UpdatesChannelStable" xml:space="preserve"><value>Stable</value><comment>updates_channel_stable</comment></data>
+  <data name="UpdatesChannelTitle" xml:space="preserve"><value>اپ ڈیٹ چینل</value><comment>updates_channel_title</comment></data>
+  <data name="UpdatesMessageDownloading" xml:space="preserve"><value>اپ ڈیٹ ڈاؤن لوڈ ہو رہی ہے...</value><comment>updates_message_downloading</comment></data>
+  <data name="UpdatesMessageNoUpdates" xml:space="preserve"><value>کوئی اپ ڈیٹ نہیں ملی۔</value><comment>updates_message_no_updates</comment></data>
+  <data name="UpdatesMessageReady" xml:space="preserve"><value>نیا ورژن انسٹال کرنے کے لیے تیار ہے۔</value><comment>updates_message_ready</comment></data>
+  <data name="UpdatesNoReleaseNotes" xml:space="preserve"><value>ریلیز نوٹس فراہم نہیں کیے گئے۔</value><comment>updates_no_release_notes</comment></data>
+  <data name="UpdatesNotAvailable" xml:space="preserve"><value>اس build میں ایپ کے اندر اپ ڈیٹس دستیاب نہیں ہیں۔</value><comment>updates_not_available</comment></data>
+  <data name="UpdatesReleaseNotes" xml:space="preserve"><value>ریلیز نوٹس</value><comment>updates_release_notes</comment></data>
+  <data name="UpdatesTitleAvailable" xml:space="preserve"><value>اپ ڈیٹ دستیاب ہے</value><comment>updates_title_available</comment></data>
+  <data name="UpdatesWaitingForStable" xml:space="preserve"><value>اگلی Stable ریلیز دستیاب ہوتے ہی آپ کو مل جائے گی</value><comment>updates_waiting_for_stable</comment></data>
 </root>

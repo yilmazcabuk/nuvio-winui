@@ -145,4 +145,60 @@
   <data name="SettingsPlaybackSubtitleUseForced" xml:space="preserve"><value>Sử dụng phụ đề bắt buộc</value></data>
   <data name="TrailerEnterFullscreen" xml:space="preserve"><value>Mở toàn màn hình</value></data>
   <data name="UpcomingSectionTitle" xml:space="preserve"><value>Sắp phát sóng</value></data>
+  <data name="ActionLater" xml:space="preserve"><value>Để sau</value><comment>action_later</comment></data>
+  <data name="ActionRetry" xml:space="preserve"><value>Thử lại</value><comment>action_retry</comment></data>
+  <data name="ActionSave" xml:space="preserve"><value>Lưu</value><comment>action_save</comment></data>
+  <data name="ActionUpdate" xml:space="preserve"><value>Cập nhật</value><comment>action_update</comment></data>
+  <data name="AddonsOverviewCatalogs" xml:space="preserve"><value>Danh mục</value><comment>addons_overview_catalogs</comment></data>
+  <data name="AddonsSectionOverview" xml:space="preserve"><value>Tổng quan</value><comment>addons_section_overview</comment></data>
+  <data name="AudioSyncModelDownload" xml:space="preserve"><value>Tải xuống</value><comment>audio_sync_model_download</comment></data>
+  <data name="CalendarNextMonth" xml:space="preserve"><value>Tháng sau</value><comment>calendar_next_month</comment></data>
+  <data name="CalendarPreviousMonth" xml:space="preserve"><value>Tháng trước</value><comment>calendar_previous_month</comment></data>
+  <data name="CollectionsEditorTmdbCollectionMode" xml:space="preserve"><value>Bộ sưu tập</value><comment>collections_editor_tmdb_collection_mode</comment></data>
+  <data name="CollectionsEditorTmdbSeries" xml:space="preserve"><value>Loạt phim</value><comment>collections_editor_tmdb_series</comment></data>
+  <data name="ActionRefresh" xml:space="preserve"><value>Làm mới</value><comment>action_refresh</comment></data>
+  <data name="ComposePlayerPanelStreams" xml:space="preserve"><value>Luồng</value><comment>compose_player_panel_streams</comment></data>
+  <data name="ComposeSettingsRootCheckUpdatesTitle" xml:space="preserve"><value>Kiểm tra cập nhật</value><comment>compose_settings_root_check_updates_title</comment></data>
+  <data name="CwAirsTodayShort" xml:space="preserve"><value>Hôm nay</value><comment>cw_airs_today_short</comment></data>
+  <data name="DetailTabTrailer" xml:space="preserve"><value>Trailer</value><comment>detail_tab_trailer</comment></data>
+  <data name="DetailsActionsMenuLabel" xml:space="preserve"><value>Thao tác khác</value><comment>details_actions_menu_label</comment></data>
+  <data name="LibrarySourceCloud" xml:space="preserve"><value>Đám mây</value><comment>library_source_cloud</comment></data>
+  <data name="PartyChatSend" xml:space="preserve"><value>Gửi</value><comment>party_chat_send</comment></data>
+  <data name="PartyHostOnlyNote" xml:space="preserve"><value>Chỉ chủ phòng có thể điều khiển phát lại</value><comment>party_host_only_note</comment></data>
+  <data name="PartyLeave" xml:space="preserve"><value>Rời phòng</value><comment>party_leave</comment></data>
+  <data name="PartyTabChat" xml:space="preserve"><value>Trò chuyện</value><comment>party_tab_chat</comment></data>
+  <data name="ProfileNamePlaceholder" xml:space="preserve"><value>Tên hồ sơ</value><comment>profile_name_placeholder</comment></data>
+  <data name="RandomEpisodeTitle" xml:space="preserve"><value>Phát ngẫu nhiên</value><comment>random_episode_title</comment></data>
+  <data name="ServerConnectChecking" xml:space="preserve"><value>Đang kiểm tra…</value><comment>server_connect_checking</comment></data>
+  <data name="ServersAddress" xml:space="preserve"><value>Địa chỉ máy chủ</value><comment>servers_address</comment></data>
+  <data name="ServersConnect" xml:space="preserve"><value>Kết nối</value><comment>servers_connect</comment></data>
+  <data name="ServersSectionAdd" xml:space="preserve"><value>THÊM MÁY CHỦ</value><comment>servers_section_add</comment></data>
+  <data name="ServersUsername" xml:space="preserve"><value>Tên người dùng</value><comment>servers_username</comment></data>
+  <data name="SettingsDebridAddKeyFirst" xml:space="preserve"><value>Vui lòng kết nối tài khoản trước.</value><comment>settings_debrid_add_key_first</comment></data>
+  <data name="SettingsDebridCloudLibraryDescription" xml:space="preserve"><value>Duyệt và phát các tệp đã có sẵn trong tài khoản đã kết nối.</value><comment>settings_debrid_cloud_library_description</comment></data>
+  <data name="SettingsDebridDisconnect" xml:space="preserve"><value>Ngắt kết nối</value><comment>settings_debrid_disconnect</comment></data>
+  <data name="SettingsDebridEnable" xml:space="preserve"><value>Phân giải liên kết phát được</value><comment>settings_debrid_enable</comment></data>
+  <data name="SettingsDebridEnableDescription" xml:space="preserve"><value>Yêu cầu dịch vụ liên kết cung cấp các liên kết phát được khi kết quả tìm kiếm cần đến. Điều này có thể sẽ thêm mục đó vào dịch vụ.</value><comment>settings_debrid_enable_description</comment></data>
+  <data name="SettingsDebridExperimentalNotice" xml:space="preserve"><value>Các tích hợp này đang thử nghiệm và có thể được giữ lại, thay đổi hoặc gỡ bỏ sau này.</value><comment>settings_debrid_experimental_notice</comment></data>
+  <data name="SettingsDebridLearnMore" xml:space="preserve"><value>Tìm hiểu thêm</value><comment>settings_debrid_learn_more</comment></data>
+  <data name="SettingsDebridSectionProviders" xml:space="preserve"><value>TÀI KHOẢN</value><comment>settings_debrid_section_providers</comment></data>
+  <data name="SettingsDebridSectionTitle" xml:space="preserve"><value>DỊCH VỤ LIÊN KẾT</value><comment>settings_debrid_section_title</comment></data>
+  <data name="SettingsMetaDetails" xml:space="preserve"><value>Chi tiết</value><comment>settings_meta_details</comment></data>
+  <data name="SettingsSimklConnectedDescription" xml:space="preserve"><value>Kết nối Simkl để đồng bộ danh sách, lịch sử đã xem, tiến trình và nhật ký phát lại.</value><comment>settings_simkl_connected_description</comment></data>
+  <data name="SettingsSimklSyncNow" xml:space="preserve"><value>Đồng bộ ngay</value><comment>settings_simkl_sync_now</comment></data>
+  <data name="SettingsTrackingServices" xml:space="preserve"><value>Tài khoản</value><comment>settings_tracking_services</comment></data>
+  <data name="SettingsTraktIntroDescription" xml:space="preserve"><value>Đồng bộ danh sách muốn xem, tiến độ xem, tiếp tục xem, nhật ký phát lại và danh sách cá nhân với Trakt.</value><comment>settings_trakt_intro_description</comment></data>
+  <data name="SiloAddDescription" xml:space="preserve"><value>Đăng nhập bằng tài khoản Silo của bạn.</value><comment>silo_add_description</comment></data>
+  <data name="UpdatesChannelBeta" xml:space="preserve"><value>Thử nghiệm</value><comment>updates_channel_beta</comment></data>
+  <data name="UpdatesChannelStable" xml:space="preserve"><value>Ổn định</value><comment>updates_channel_stable</comment></data>
+  <data name="UpdatesChannelTitle" xml:space="preserve"><value>Kênh cập nhật</value><comment>updates_channel_title</comment></data>
+  <data name="UpdatesMessageDownloading" xml:space="preserve"><value>Đang tải bản cập nhật…</value><comment>updates_message_downloading</comment></data>
+  <data name="UpdatesMessageNoUpdates" xml:space="preserve"><value>Không có bản cập nhật mới</value><comment>updates_message_no_updates</comment></data>
+  <data name="UpdatesMessageReady" xml:space="preserve"><value>Sẵn sàng cài đặt phiên bản mới</value><comment>updates_message_ready</comment></data>
+  <data name="UpdatesNoReleaseNotes" xml:space="preserve"><value>Không có ghi chú phát hành được cung cấp.</value><comment>updates_no_release_notes</comment></data>
+  <data name="UpdatesNotAvailable" xml:space="preserve"><value>Phiên bản này không hỗ trợ cập nhật trong ứng dụng</value><comment>updates_not_available</comment></data>
+  <data name="UpdatesReleaseNotes" xml:space="preserve"><value>Ghi chú phát hành</value><comment>updates_release_notes</comment></data>
+  <data name="UpdatesTitleAvailable" xml:space="preserve"><value>Có bản cập nhật mới</value><comment>updates_title_available</comment></data>
+  <data name="UpdatesWaitingForStable" xml:space="preserve"><value>Bạn sẽ nhận được bản phát hành ổn định tiếp theo khi có sẵn</value><comment>updates_waiting_for_stable</comment></data>
+  <data name="UsenetRankingDiscard" xml:space="preserve"><value>Bỏ các thay đổi</value><comment>usenet_ranking_discard</comment></data>
 </root>

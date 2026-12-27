@@ -143,4 +143,57 @@
   <data name="SettingsPlaybackSubtitleUseForced" xml:space="preserve"><value>שימוש בכתוביות כפויות</value></data>
   <data name="TrailerEnterFullscreen" xml:space="preserve"><value>כניסה למסך מלא</value></data>
   <data name="UpcomingSectionTitle" xml:space="preserve"><value>עתידי</value></data>
+  <data name="ActionLater" xml:space="preserve"><value>מאוחר יותר</value><comment>action_later</comment></data>
+  <data name="ActionRetry" xml:space="preserve"><value>ניסיון נוסף</value><comment>action_retry</comment></data>
+  <data name="ActionSave" xml:space="preserve"><value>שמירה</value><comment>action_save</comment></data>
+  <data name="ActionUpdate" xml:space="preserve"><value>עדכון</value><comment>action_update</comment></data>
+  <data name="AddonsOverviewCatalogs" xml:space="preserve"><value>קטלוגים</value><comment>addons_overview_catalogs</comment></data>
+  <data name="AddonsSectionOverview" xml:space="preserve"><value>סקירה</value><comment>addons_section_overview</comment></data>
+  <data name="CollectionsEditorTmdbCollectionMode" xml:space="preserve"><value>אוסף</value><comment>collections_editor_tmdb_collection_mode</comment></data>
+  <data name="CollectionsEditorTmdbSeries" xml:space="preserve"><value>סדרות</value><comment>collections_editor_tmdb_series</comment></data>
+  <data name="ActionRefresh" xml:space="preserve"><value>ריענון</value><comment>action_refresh</comment></data>
+  <data name="ComposePlayerPanelStreams" xml:space="preserve"><value>מקורות</value><comment>compose_player_panel_streams</comment></data>
+  <data name="ComposeSettingsRootCheckUpdatesTitle" xml:space="preserve"><value>בדיקת עדכונים</value><comment>compose_settings_root_check_updates_title</comment></data>
+  <data name="CwAirsTodayShort" xml:space="preserve"><value>היום</value><comment>cw_airs_today_short</comment></data>
+  <data name="DetailTabTrailer" xml:space="preserve"><value>טריילר</value><comment>detail_tab_trailer</comment></data>
+  <data name="DetailsActionsMenuLabel" xml:space="preserve"><value>פעולות נוספות</value><comment>details_actions_menu_label</comment></data>
+  <data name="LibrarySourceCloud" xml:space="preserve"><value>ענן</value><comment>library_source_cloud</comment></data>
+  <data name="PartyChatSend" xml:space="preserve"><value>שליחה</value><comment>party_chat_send</comment></data>
+  <data name="PartyHostOnlyNote" xml:space="preserve"><value>רק המארח שולט בהפעלה</value><comment>party_host_only_note</comment></data>
+  <data name="PartyLeave" xml:space="preserve"><value>עזיבת המסיבה</value><comment>party_leave</comment></data>
+  <data name="PartyTabChat" xml:space="preserve"><value>צ׳אט</value><comment>party_tab_chat</comment></data>
+  <data name="ProfileNamePlaceholder" xml:space="preserve"><value>שם פרופיל</value><comment>profile_name_placeholder</comment></data>
+  <data name="RandomEpisodeTitle" xml:space="preserve"><value>ערבוב</value><comment>random_episode_title</comment></data>
+  <data name="ServerConnectChecking" xml:space="preserve"><value>בודק…</value><comment>server_connect_checking</comment></data>
+  <data name="ServersAddress" xml:space="preserve"><value>כתובת השרת</value><comment>servers_address</comment></data>
+  <data name="ServersConnect" xml:space="preserve"><value>התחברות</value><comment>servers_connect</comment></data>
+  <data name="ServersSectionAdd" xml:space="preserve"><value>הוספת שרת</value><comment>servers_section_add</comment></data>
+  <data name="ServersUsername" xml:space="preserve"><value>שם משתמש</value><comment>servers_username</comment></data>
+  <data name="SettingsDebridAddKeyFirst" xml:space="preserve"><value>יש לחבר חשבון תחילה.</value><comment>settings_debrid_add_key_first</comment></data>
+  <data name="SettingsDebridCloudLibraryDescription" xml:space="preserve"><value>עיון והפעלה של קבצים שכבר נמצאים בחשבונות המחוברים.</value><comment>settings_debrid_cloud_library_description</comment></data>
+  <data name="SettingsDebridDisconnect" xml:space="preserve"><value>ניתוק</value><comment>settings_debrid_disconnect</comment></data>
+  <data name="SettingsDebridEnable" xml:space="preserve"><value>פיענוח קישורים ניתנים לצפייה</value><comment>settings_debrid_enable</comment></data>
+  <data name="SettingsDebridEnableDescription" xml:space="preserve"><value>בקשת קישורים ניתנים לצפייה משירות מחובר כאשר תוצאה זקוקה לכך. פעולה זו עשויה להוסיף את הפריט לאותו שירות.</value><comment>settings_debrid_enable_description</comment></data>
+  <data name="SettingsDebridExperimentalNotice" xml:space="preserve"><value>אינטגרציות אלו הן ניסיוניות וייתכן שיישארו, ישתנו או יוסרו בהמשך.</value><comment>settings_debrid_experimental_notice</comment></data>
+  <data name="SettingsDebridLearnMore" xml:space="preserve"><value>מידע נוסף</value><comment>settings_debrid_learn_more</comment></data>
+  <data name="SettingsDebridSectionProviders" xml:space="preserve"><value>חשבונות</value><comment>settings_debrid_section_providers</comment></data>
+  <data name="SettingsDebridSectionTitle" xml:space="preserve"><value>שירותים מחוברים</value><comment>settings_debrid_section_title</comment></data>
+  <data name="SettingsMetaDetails" xml:space="preserve"><value>פרטים</value><comment>settings_meta_details</comment></data>
+  <data name="SettingsSimklConnectedDescription" xml:space="preserve"><value>חיבור Simkl לסנכרון רשימות, היסטוריית צפייה, התקדמות צפייה וסקרובלינג.</value><comment>settings_simkl_connected_description</comment></data>
+  <data name="SettingsSimklSyncNow" xml:space="preserve"><value>סנכרון עכשיו</value><comment>settings_simkl_sync_now</comment></data>
+  <data name="SettingsTrackingServices" xml:space="preserve"><value>חשבונות</value><comment>settings_tracking_services</comment></data>
+  <data name="SettingsTraktIntroDescription" xml:space="preserve"><value>סנכרון רשימת הצפייה, ההתקדמות, המשך הצפייה, הסקרובלינג והרשימות האישיות עם Trakt.</value><comment>settings_trakt_intro_description</comment></data>
+  <data name="SiloAddDescription" xml:space="preserve"><value>התחברות עם חשבון Silo שלך.</value><comment>silo_add_description</comment></data>
+  <data name="UpdatesChannelAllReleases" xml:space="preserve"><value>כל הגרסאות</value><comment>updates_channel_all_releases</comment></data>
+  <data name="UpdatesChannelBeta" xml:space="preserve"><value>בטא</value><comment>updates_channel_beta</comment></data>
+  <data name="UpdatesChannelStable" xml:space="preserve"><value>יציב</value><comment>updates_channel_stable</comment></data>
+  <data name="UpdatesChannelTitle" xml:space="preserve"><value>ערוץ עדכון</value><comment>updates_channel_title</comment></data>
+  <data name="UpdatesMessageDownloading" xml:space="preserve"><value>מוריד עדכון...</value><comment>updates_message_downloading</comment></data>
+  <data name="UpdatesMessageNoUpdates" xml:space="preserve"><value>לא נמצאו עדכונים.</value><comment>updates_message_no_updates</comment></data>
+  <data name="UpdatesMessageReady" xml:space="preserve"><value>גרסה חדשה מוכנה להתקנה.</value><comment>updates_message_ready</comment></data>
+  <data name="UpdatesNoReleaseNotes" xml:space="preserve"><value>לא סופקו הערות גרסה.</value><comment>updates_no_release_notes</comment></data>
+  <data name="UpdatesNotAvailable" xml:space="preserve"><value>עדכונים בתוך האפליקציה אינם זמינים בגרסה זו.</value><comment>updates_not_available</comment></data>
+  <data name="UpdatesReleaseNotes" xml:space="preserve"><value>הערות גרסה</value><comment>updates_release_notes</comment></data>
+  <data name="UpdatesTitleAvailable" xml:space="preserve"><value>עדכון זמין</value><comment>updates_title_available</comment></data>
+  <data name="UpdatesWaitingForStable" xml:space="preserve"><value>הגרסה היציבה הבאה תתקבל כשתהיה זמינה</value><comment>updates_waiting_for_stable</comment></data>
 </root>

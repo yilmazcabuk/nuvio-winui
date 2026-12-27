@@ -125,4 +125,55 @@
   <data name="SettingsPlaybackSubtitleUseForced" xml:space="preserve"><value>ফোর্সড সাবটাইটেল ব্যবহার করুন</value></data>
   <data name="TrailerEnterFullscreen" xml:space="preserve"><value>ফুলস্ক্রিন করুন</value></data>
   <data name="UpcomingSectionTitle" xml:space="preserve"><value>আসন্ন</value></data>
+  <data name="ActionLater" xml:space="preserve"><value>পরে</value><comment>action_later</comment></data>
+  <data name="ActionRetry" xml:space="preserve"><value>আবার চেষ্টা করুন</value><comment>action_retry</comment></data>
+  <data name="ActionSave" xml:space="preserve"><value>সেভ</value><comment>action_save</comment></data>
+  <data name="ActionUpdate" xml:space="preserve"><value>আপডেট করুন</value><comment>action_update</comment></data>
+  <data name="AddonsOverviewCatalogs" xml:space="preserve"><value>ক্যাটালগ</value><comment>addons_overview_catalogs</comment></data>
+  <data name="AddonsSectionOverview" xml:space="preserve"><value>সংক্ষিপ্ত বিবরণ</value><comment>addons_section_overview</comment></data>
+  <data name="CollectionsEditorTmdbCollectionMode" xml:space="preserve"><value>কালেকশন</value><comment>collections_editor_tmdb_collection_mode</comment></data>
+  <data name="CollectionsEditorTmdbSeries" xml:space="preserve"><value>সিরিজ</value><comment>collections_editor_tmdb_series</comment></data>
+  <data name="ActionRefresh" xml:space="preserve"><value>রিফ্রেশ</value><comment>action_refresh</comment></data>
+  <data name="ComposePlayerPanelStreams" xml:space="preserve"><value>স্ট্রিম</value><comment>compose_player_panel_streams</comment></data>
+  <data name="ComposeSettingsRootCheckUpdatesTitle" xml:space="preserve"><value>আপডেটের জন্য চেক করুন</value><comment>compose_settings_root_check_updates_title</comment></data>
+  <data name="CwAirsTodayShort" xml:space="preserve"><value>আজ</value><comment>cw_airs_today_short</comment></data>
+  <data name="DetailTabTrailer" xml:space="preserve"><value>ট্রেলার</value><comment>detail_tab_trailer</comment></data>
+  <data name="DetailsActionsMenuLabel" xml:space="preserve"><value>আরও অপশন</value><comment>details_actions_menu_label</comment></data>
+  <data name="LibrarySourceCloud" xml:space="preserve"><value>ক্লাউড</value><comment>library_source_cloud</comment></data>
+  <data name="PartyChatSend" xml:space="preserve"><value>পাঠান</value><comment>party_chat_send</comment></data>
+  <data name="PartyHostOnlyNote" xml:space="preserve"><value>কেবল হোস্ট প্লেব্যাক নিয়ন্ত্রণ করতে পারবেন</value><comment>party_host_only_note</comment></data>
+  <data name="PartyLeave" xml:space="preserve"><value>পার্টি ত্যাগ করুন</value><comment>party_leave</comment></data>
+  <data name="PartyTabChat" xml:space="preserve"><value>চ্যাট</value><comment>party_tab_chat</comment></data>
+  <data name="ProfileNamePlaceholder" xml:space="preserve"><value>প্রোফাইল নাম</value><comment>profile_name_placeholder</comment></data>
+  <data name="RandomEpisodeTitle" xml:space="preserve"><value>শাফেল</value><comment>random_episode_title</comment></data>
+  <data name="ServerConnectChecking" xml:space="preserve"><value>পরীক্ষা করা হচ্ছে…</value><comment>server_connect_checking</comment></data>
+  <data name="ServersAddress" xml:space="preserve"><value>সার্ভার অ্যাড্রেস</value><comment>servers_address</comment></data>
+  <data name="ServersConnect" xml:space="preserve"><value>সংযুক্ত করুন</value><comment>servers_connect</comment></data>
+  <data name="ServersSectionAdd" xml:space="preserve"><value>সার্ভার যোগ করুন</value><comment>servers_section_add</comment></data>
+  <data name="ServersUsername" xml:space="preserve"><value>ইউজারনেম</value><comment>servers_username</comment></data>
+  <data name="SettingsDebridAddKeyFirst" xml:space="preserve"><value>প্রথমে একটি অ্যাকাউন্ট সংযুক্ত করুন।</value><comment>settings_debrid_add_key_first</comment></data>
+  <data name="SettingsDebridCloudLibraryDescription" xml:space="preserve"><value>আপনার সংযুক্ত অ্যাকাউন্টগুলোতে থাকা ফাইল ব্রাউজ ও প্লে করুন।</value><comment>settings_debrid_cloud_library_description</comment></data>
+  <data name="SettingsDebridDisconnect" xml:space="preserve"><value>সংযোগ বিচ্ছিন্ন করুন</value><comment>settings_debrid_disconnect</comment></data>
+  <data name="SettingsDebridEnable" xml:space="preserve"><value>প্লেযোগ্য লিঙ্কগুলো রিসলভ করুন</value><comment>settings_debrid_enable</comment></data>
+  <data name="SettingsDebridEnableDescription" xml:space="preserve"><value>কোনো ফলাফলের জন্য প্রয়োজন হলে সংযুক্ত সার্ভিস থেকে প্লেযোগ্য লিঙ্ক নিন। এতে আইটেমটি ওই সার্ভিসে যোগ হতে পারে।</value><comment>settings_debrid_enable_description</comment></data>
+  <data name="SettingsDebridExperimentalNotice" xml:space="preserve"><value>এই ইন্টিগ্রেশনগুলো পরীক্ষামূলক এবং পরে রাখা, পরিবর্তন করা বা সরানো হতে পারে।</value><comment>settings_debrid_experimental_notice</comment></data>
+  <data name="SettingsDebridLearnMore" xml:space="preserve"><value>আরও জানুন</value><comment>settings_debrid_learn_more</comment></data>
+  <data name="SettingsDebridSectionProviders" xml:space="preserve"><value>অ্যাকাউন্ট</value><comment>settings_debrid_section_providers</comment></data>
+  <data name="SettingsDebridSectionTitle" xml:space="preserve"><value>সংযুক্ত সার্ভিসসমূহ</value><comment>settings_debrid_section_title</comment></data>
+  <data name="SettingsMetaDetails" xml:space="preserve"><value>বিস্তারিত</value><comment>settings_meta_details</comment></data>
+  <data name="SettingsSimklConnectedDescription" xml:space="preserve"><value>তালিকা, দেখার হিস্ট্রি, প্লেব্যাক অগ্রগতি এবং স্ক্রবলিং সিঙ্ক করতে Simkl সংযুক্ত করুন।</value><comment>settings_simkl_connected_description</comment></data>
+  <data name="SettingsSimklSyncNow" xml:space="preserve"><value>এখন সিঙ্ক করুন</value><comment>settings_simkl_sync_now</comment></data>
+  <data name="SettingsTrackingServices" xml:space="preserve"><value>অ্যাকাউন্ট</value><comment>settings_tracking_services</comment></data>
+  <data name="SettingsTraktIntroDescription" xml:space="preserve"><value>ওয়াচলিস্ট, দেখার অগ্রগতি, দেখা চালিয়ে যান, স্ক্রবল এবং ব্যক্তিগত তালিকা Trakt-এর সাথে সিঙ্ক করুন।</value><comment>settings_trakt_intro_description</comment></data>
+  <data name="UpdatesChannelBeta" xml:space="preserve"><value>বেটা</value><comment>updates_channel_beta</comment></data>
+  <data name="UpdatesChannelStable" xml:space="preserve"><value>স্ট্যাবল</value><comment>updates_channel_stable</comment></data>
+  <data name="UpdatesChannelTitle" xml:space="preserve"><value>আপডেট চ্যানেল</value><comment>updates_channel_title</comment></data>
+  <data name="UpdatesMessageDownloading" xml:space="preserve"><value>আপডেট ডাউনলোড হচ্ছে…</value><comment>updates_message_downloading</comment></data>
+  <data name="UpdatesMessageNoUpdates" xml:space="preserve"><value>কোনো আপডেট পাওয়া যায়নি।</value><comment>updates_message_no_updates</comment></data>
+  <data name="UpdatesMessageReady" xml:space="preserve"><value>একটি নতুন সংস্করণ ইনস্টল করার জন্য প্রস্তুত।</value><comment>updates_message_ready</comment></data>
+  <data name="UpdatesNoReleaseNotes" xml:space="preserve"><value>কোনো রিলিজ নোট প্রদান করা হয়নি।</value><comment>updates_no_release_notes</comment></data>
+  <data name="UpdatesNotAvailable" xml:space="preserve"><value>এই বিল্ডে ইন-অ্যাপ আপডেট পাওয়া যায় না।</value><comment>updates_not_available</comment></data>
+  <data name="UpdatesReleaseNotes" xml:space="preserve"><value>রিলিজ নোট</value><comment>updates_release_notes</comment></data>
+  <data name="UpdatesTitleAvailable" xml:space="preserve"><value>আপডেট উপলব্ধ</value><comment>updates_title_available</comment></data>
+  <data name="UpdatesWaitingForStable" xml:space="preserve"><value>পরবর্তী স্ট্যাবল রিলিজ উপলব্ধ হলে আপনি তা পাবেন</value><comment>updates_waiting_for_stable</comment></data>
 </root>

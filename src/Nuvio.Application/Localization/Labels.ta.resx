@@ -123,4 +123,55 @@
   <data name="SettingsPlaybackSubtitleUseForced" xml:space="preserve"><value>கட்டாய வசன வரிகளைப் பயன்படுத்து</value></data>
   <data name="TrailerEnterFullscreen" xml:space="preserve"><value>முழுத்திரைக்குச் செல்</value></data>
   <data name="UpcomingSectionTitle" xml:space="preserve"><value>வரவிருப்பவை</value></data>
+  <data name="ActionLater" xml:space="preserve"><value>பிறகு</value><comment>action_later</comment></data>
+  <data name="ActionRetry" xml:space="preserve"><value>மீண்டும் முயற்சி</value><comment>action_retry</comment></data>
+  <data name="ActionSave" xml:space="preserve"><value>சேமி</value><comment>action_save</comment></data>
+  <data name="ActionUpdate" xml:space="preserve"><value>புதுப்பி</value><comment>action_update</comment></data>
+  <data name="AddonsOverviewCatalogs" xml:space="preserve"><value>பட்டியல்கள்</value><comment>addons_overview_catalogs</comment></data>
+  <data name="AddonsSectionOverview" xml:space="preserve"><value>கண்ணோட்டம்</value><comment>addons_section_overview</comment></data>
+  <data name="CollectionsEditorTmdbCollectionMode" xml:space="preserve"><value>தொகுப்பு</value><comment>collections_editor_tmdb_collection_mode</comment></data>
+  <data name="CollectionsEditorTmdbSeries" xml:space="preserve"><value>தொடர்கள்</value><comment>collections_editor_tmdb_series</comment></data>
+  <data name="ActionRefresh" xml:space="preserve"><value>புதுப்பி</value><comment>action_refresh</comment></data>
+  <data name="ComposePlayerPanelStreams" xml:space="preserve"><value>ஸ்ட்ரீம்கள்</value><comment>compose_player_panel_streams</comment></data>
+  <data name="ComposeSettingsRootCheckUpdatesTitle" xml:space="preserve"><value>புதுப்பிப்புகளைச் சரிபார்க்கவும்</value><comment>compose_settings_root_check_updates_title</comment></data>
+  <data name="CwAirsTodayShort" xml:space="preserve"><value>இன்று</value><comment>cw_airs_today_short</comment></data>
+  <data name="DetailTabTrailer" xml:space="preserve"><value>டிரெய்லர்</value><comment>detail_tab_trailer</comment></data>
+  <data name="DetailsActionsMenuLabel" xml:space="preserve"><value>மேலும் செயல்கள்</value><comment>details_actions_menu_label</comment></data>
+  <data name="LibrarySourceCloud" xml:space="preserve"><value>கிளவுட்</value><comment>library_source_cloud</comment></data>
+  <data name="PartyChatSend" xml:space="preserve"><value>அனுப்பு</value><comment>party_chat_send</comment></data>
+  <data name="PartyHostOnlyNote" xml:space="preserve"><value>நிர்வாகி மட்டுமே பிளேபேக்கைக் கட்டுப்படுத்த முடியும்</value><comment>party_host_only_note</comment></data>
+  <data name="PartyLeave" xml:space="preserve"><value>அறையிலிருந்து வெளியேறு</value><comment>party_leave</comment></data>
+  <data name="PartyTabChat" xml:space="preserve"><value>அரட்டை</value><comment>party_tab_chat</comment></data>
+  <data name="ProfileNamePlaceholder" xml:space="preserve"><value>சுயவிவரப் பெயர்</value><comment>profile_name_placeholder</comment></data>
+  <data name="RandomEpisodeTitle" xml:space="preserve"><value>கலக்கி தேர்வு</value><comment>random_episode_title</comment></data>
+  <data name="ServerConnectChecking" xml:space="preserve"><value>சரிபார்க்கிறது…</value><comment>server_connect_checking</comment></data>
+  <data name="ServersAddress" xml:space="preserve"><value>சேவையக முகவரி</value><comment>servers_address</comment></data>
+  <data name="ServersConnect" xml:space="preserve"><value>இணைக்கவும்</value><comment>servers_connect</comment></data>
+  <data name="ServersSectionAdd" xml:space="preserve"><value>சேவையகத்தைச் சேர்க்கவும்</value><comment>servers_section_add</comment></data>
+  <data name="ServersUsername" xml:space="preserve"><value>பயனர்பெயர்</value><comment>servers_username</comment></data>
+  <data name="SettingsDebridAddKeyFirst" xml:space="preserve"><value>முதலில் ஒரு கணக்கை இணைக்கவும்.</value><comment>settings_debrid_add_key_first</comment></data>
+  <data name="SettingsDebridCloudLibraryDescription" xml:space="preserve"><value>இணைக்கப்பட்ட கணக்குகளில் ஏற்கனவே உள்ள கோப்புகளை உலாவி இயக்கவும்.</value><comment>settings_debrid_cloud_library_description</comment></data>
+  <data name="SettingsDebridDisconnect" xml:space="preserve"><value>துண்டிக்கவும்</value><comment>settings_debrid_disconnect</comment></data>
+  <data name="SettingsDebridEnable" xml:space="preserve"><value>இயக்கக்கூடிய இணைப்புகளைப் பெறவும்</value><comment>settings_debrid_enable</comment></data>
+  <data name="SettingsDebridEnableDescription" xml:space="preserve"><value>முடிவுக்கு தேவைப்படும்போது இணைக்கப்பட்ட சேவையகத்திலிருந்து இயக்கக்கூடிய இணைப்புகளைப் பெறவும். இதனால் அந்தச் சேவையில் உருப்படி சேர்க்கப்படலாம்.</value><comment>settings_debrid_enable_description</comment></data>
+  <data name="SettingsDebridExperimentalNotice" xml:space="preserve"><value>இந்த ஒருங்கிணைப்புகள் சோதனை நிலையில் உள்ளன; பின்னர் வைத்திருக்கப்படலாம், மாற்றப்படலாம் அல்லது அகற்றப்படலாம்.</value><comment>settings_debrid_experimental_notice</comment></data>
+  <data name="SettingsDebridLearnMore" xml:space="preserve"><value>மேலும் அறிக</value><comment>settings_debrid_learn_more</comment></data>
+  <data name="SettingsDebridSectionProviders" xml:space="preserve"><value>கணக்குகள்</value><comment>settings_debrid_section_providers</comment></data>
+  <data name="SettingsDebridSectionTitle" xml:space="preserve"><value>இணைக்கப்பட்ட சேவைகள்</value><comment>settings_debrid_section_title</comment></data>
+  <data name="SettingsMetaDetails" xml:space="preserve"><value>விவரங்கள்</value><comment>settings_meta_details</comment></data>
+  <data name="SettingsSimklConnectedDescription" xml:space="preserve"><value>பட்டியல்கள், பார்த்த வரலாறு, பிளேபேக் முன்னேற்றம் மற்றும் scrobble-களை ஒத்திசைக்க Simkl-ஐ இணைக்கவும்.</value><comment>settings_simkl_connected_description</comment></data>
+  <data name="SettingsSimklSyncNow" xml:space="preserve"><value>இப்போது ஒத்திசைக்கவும்</value><comment>settings_simkl_sync_now</comment></data>
+  <data name="SettingsTrackingServices" xml:space="preserve"><value>கணக்குகள்</value><comment>settings_tracking_services</comment></data>
+  <data name="SettingsTraktIntroDescription" xml:space="preserve"><value>Trakt-உடன் உங்கள் பார்க்கும் பட்டியல், பார்வை முன்னேற்றம், தொடர்ந்து பார்ப்பவை, scrobble-கள் மற்றும் தனிப்பட்ட பட்டியல்களை ஒத்திசைக்கவும்.</value><comment>settings_trakt_intro_description</comment></data>
+  <data name="UpdatesChannelBeta" xml:space="preserve"><value>பீட்டா</value><comment>updates_channel_beta</comment></data>
+  <data name="UpdatesChannelStable" xml:space="preserve"><value>நிலையானது</value><comment>updates_channel_stable</comment></data>
+  <data name="UpdatesChannelTitle" xml:space="preserve"><value>புதுப்பிப்பு சேனல்</value><comment>updates_channel_title</comment></data>
+  <data name="UpdatesMessageDownloading" xml:space="preserve"><value>புதுப்பிப்பைப் பதிவிறக்குகிறது...</value><comment>updates_message_downloading</comment></data>
+  <data name="UpdatesMessageNoUpdates" xml:space="preserve"><value>புதுப்பிப்புகள் எதுவும் இல்லை.</value><comment>updates_message_no_updates</comment></data>
+  <data name="UpdatesMessageReady" xml:space="preserve"><value>புதிய பதிப்பு நிறுவத் தயாராக உள்ளது.</value><comment>updates_message_ready</comment></data>
+  <data name="UpdatesNoReleaseNotes" xml:space="preserve"><value>வெளியீட்டு குறிப்புகள் வழங்கப்படவில்லை.</value><comment>updates_no_release_notes</comment></data>
+  <data name="UpdatesNotAvailable" xml:space="preserve"><value>இந்த build-இல் பயன்பாட்டுக்குள் புதுப்பிப்புகள் கிடைக்கவில்லை.</value><comment>updates_not_available</comment></data>
+  <data name="UpdatesReleaseNotes" xml:space="preserve"><value>வெளியீட்டு குறிப்புகள்</value><comment>updates_release_notes</comment></data>
+  <data name="UpdatesTitleAvailable" xml:space="preserve"><value>புதுப்பிப்பு கிடைக்கிறது</value><comment>updates_title_available</comment></data>
+  <data name="UpdatesWaitingForStable" xml:space="preserve"><value>அடுத்த நிலையான பதிப்பு கிடைக்கும்போது பெறுவீர்கள்</value><comment>updates_waiting_for_stable</comment></data>
 </root>

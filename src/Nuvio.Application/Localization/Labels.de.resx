@@ -88,4 +88,25 @@
   <data name="SettingsPlaybackOptionNone" xml:space="preserve"><value>Keine</value></data>
   <data name="SettingsPlaybackPreferredAudioLanguage" xml:space="preserve"><value>Bevorzugte Audiosprache</value></data>
   <data name="SettingsPlaybackSecondaryAudioLanguage" xml:space="preserve"><value>Zweite Audiosprache</value></data>
+  <data name="ActionLater" xml:space="preserve"><value>Später</value><comment>action_later</comment></data>
+  <data name="ActionRetry" xml:space="preserve"><value>Erneut versuchen</value><comment>action_retry</comment></data>
+  <data name="ActionSave" xml:space="preserve"><value>Speichern</value><comment>action_save</comment></data>
+  <data name="ActionUpdate" xml:space="preserve"><value>Aktualisieren</value><comment>action_update</comment></data>
+  <data name="AddonsOverviewCatalogs" xml:space="preserve"><value>Kataloge</value><comment>addons_overview_catalogs</comment></data>
+  <data name="AddonsSectionOverview" xml:space="preserve"><value>Übersicht</value><comment>addons_section_overview</comment></data>
+  <data name="CollectionsEditorTmdbCollectionMode" xml:space="preserve"><value>Sammlung</value><comment>collections_editor_tmdb_collection_mode</comment></data>
+  <data name="CollectionsEditorTmdbSeries" xml:space="preserve"><value>Serien</value><comment>collections_editor_tmdb_series</comment></data>
+  <data name="ComposePlayerPanelStreams" xml:space="preserve"><value>Streams</value><comment>compose_player_panel_streams</comment></data>
+  <data name="ComposeSettingsRootCheckUpdatesTitle" xml:space="preserve"><value>Nach Updates suchen</value><comment>compose_settings_root_check_updates_title</comment></data>
+  <data name="CwAirsTodayShort" xml:space="preserve"><value>Heute</value><comment>cw_airs_today_short</comment></data>
+  <data name="DetailTabTrailer" xml:space="preserve"><value>Trailer</value><comment>detail_tab_trailer</comment></data>
+  <data name="ProfileNamePlaceholder" xml:space="preserve"><value>Profilname</value><comment>profile_name_placeholder</comment></data>
+  <data name="SettingsMetaDetails" xml:space="preserve"><value>Details</value><comment>settings_meta_details</comment></data>
+  <data name="SettingsTraktIntroDescription" xml:space="preserve"><value>Verfolge, was du anschaust, speichere in der Watchlist oder in benutzerdefinierten Listen und halte deine Bibliothek mit Trakt synchron.</value><comment>settings_trakt_intro_description</comment></data>
+  <data name="UpdatesMessageDownloading" xml:space="preserve"><value>Update wird heruntergeladen...</value><comment>updates_message_downloading</comment></data>
+  <data name="UpdatesMessageNoUpdates" xml:space="preserve"><value>Keine Updates gefunden.</value><comment>updates_message_no_updates</comment></data>
+  <data name="UpdatesMessageReady" xml:space="preserve"><value>Eine neue Version ist bereit zur Installation.</value><comment>updates_message_ready</comment></data>
+  <data name="UpdatesNotAvailable" xml:space="preserve"><value>In-App-Updates sind in diesem Build nicht verfügbar.</value><comment>updates_not_available</comment></data>
+  <data name="UpdatesReleaseNotes" xml:space="preserve"><value>Versionshinweise</value><comment>updates_release_notes</comment></data>
+  <data name="UpdatesTitleAvailable" xml:space="preserve"><value>Update verfügbar</value><comment>updates_title_available</comment></data>
 </root>

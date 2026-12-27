@@ -146,4 +146,60 @@
   <data name="SettingsPlaybackSubtitleUseForced" xml:space="preserve"><value>Kényszerített feliratok használata</value></data>
   <data name="TrailerEnterFullscreen" xml:space="preserve"><value>Teljes képernyő</value></data>
   <data name="UpcomingSectionTitle" xml:space="preserve"><value>Hamarosan</value></data>
+  <data name="ActionLater" xml:space="preserve"><value>Később</value><comment>action_later</comment></data>
+  <data name="ActionRetry" xml:space="preserve"><value>Újra</value><comment>action_retry</comment></data>
+  <data name="ActionSave" xml:space="preserve"><value>Mentés</value><comment>action_save</comment></data>
+  <data name="ActionUpdate" xml:space="preserve"><value>Frissítés</value><comment>action_update</comment></data>
+  <data name="AddonsOverviewCatalogs" xml:space="preserve"><value>Katalógusok</value><comment>addons_overview_catalogs</comment></data>
+  <data name="AddonsSectionOverview" xml:space="preserve"><value>Áttekintés</value><comment>addons_section_overview</comment></data>
+  <data name="AudioSyncModelDownload" xml:space="preserve"><value>Letöltés</value><comment>audio_sync_model_download</comment></data>
+  <data name="CalendarNextMonth" xml:space="preserve"><value>Következő hónap</value><comment>calendar_next_month</comment></data>
+  <data name="CalendarPreviousMonth" xml:space="preserve"><value>Előző hónap</value><comment>calendar_previous_month</comment></data>
+  <data name="CollectionsEditorTmdbCollectionMode" xml:space="preserve"><value>Gyűjtemény</value><comment>collections_editor_tmdb_collection_mode</comment></data>
+  <data name="CollectionsEditorTmdbSeries" xml:space="preserve"><value>Sorozatok</value><comment>collections_editor_tmdb_series</comment></data>
+  <data name="ActionRefresh" xml:space="preserve"><value>Frissítés</value><comment>action_refresh</comment></data>
+  <data name="ComposePlayerPanelStreams" xml:space="preserve"><value>Streamek</value><comment>compose_player_panel_streams</comment></data>
+  <data name="ComposeSettingsRootCheckUpdatesTitle" xml:space="preserve"><value>Frissítések keresése</value><comment>compose_settings_root_check_updates_title</comment></data>
+  <data name="CwAirsTodayShort" xml:space="preserve"><value>Ma</value><comment>cw_airs_today_short</comment></data>
+  <data name="DetailTabTrailer" xml:space="preserve"><value>Előzetes</value><comment>detail_tab_trailer</comment></data>
+  <data name="DetailsActionsMenuLabel" xml:space="preserve"><value>További műveletek</value><comment>details_actions_menu_label</comment></data>
+  <data name="LibrarySourceCloud" xml:space="preserve"><value>Felhő</value><comment>library_source_cloud</comment></data>
+  <data name="PartyChatSend" xml:space="preserve"><value>Küldés</value><comment>party_chat_send</comment></data>
+  <data name="PartyHostOnlyNote" xml:space="preserve"><value>Csak a házigazda vezérelheti a lejátszást</value><comment>party_host_only_note</comment></data>
+  <data name="PartyLeave" xml:space="preserve"><value>Kilépés a partiból</value><comment>party_leave</comment></data>
+  <data name="PartyTabChat" xml:space="preserve"><value>Csevegés</value><comment>party_tab_chat</comment></data>
+  <data name="ProfileNamePlaceholder" xml:space="preserve"><value>Profil neve</value><comment>profile_name_placeholder</comment></data>
+  <data name="RandomEpisodeTitle" xml:space="preserve"><value>Véletlen lejátszás</value><comment>random_episode_title</comment></data>
+  <data name="ServerConnectChecking" xml:space="preserve"><value>Ellenőrzés...</value><comment>server_connect_checking</comment></data>
+  <data name="ServersAddress" xml:space="preserve"><value>Szerver címe</value><comment>servers_address</comment></data>
+  <data name="ServersConnect" xml:space="preserve"><value>Csatlakozás</value><comment>servers_connect</comment></data>
+  <data name="ServersSectionAdd" xml:space="preserve"><value>SZERVER HOZZÁADÁSA</value><comment>servers_section_add</comment></data>
+  <data name="ServersUsername" xml:space="preserve"><value>Felhasználónév</value><comment>servers_username</comment></data>
+  <data name="SettingsDebridAddKeyFirst" xml:space="preserve"><value>Először csatlakoztass egy fiókot.</value><comment>settings_debrid_add_key_first</comment></data>
+  <data name="SettingsDebridCloudLibraryDescription" xml:space="preserve"><value>A csatlakoztatott fiókjaidban már meglévő fájlok böngészése és lejátszása.</value><comment>settings_debrid_cloud_library_description</comment></data>
+  <data name="SettingsDebridDisconnect" xml:space="preserve"><value>Leválasztás</value><comment>settings_debrid_disconnect</comment></data>
+  <data name="SettingsDebridEnable" xml:space="preserve"><value>Lejátszható linkek feloldása</value><comment>settings_debrid_enable</comment></data>
+  <data name="SettingsDebridEnableDescription" xml:space="preserve"><value>Lejátszható linket kér a csatlakoztatott szolgáltatástól, ha egy találathoz szükséges. Ez hozzáadhatja az elemet az adott szolgáltatáshoz.</value><comment>settings_debrid_enable_description</comment></data>
+  <data name="SettingsDebridExperimentalNotice" xml:space="preserve"><value>Ezek az integrációk kísérleti jellegűek; a későbbiekben megmaradhatnak, módosulhatnak vagy megszűnhetnek.</value><comment>settings_debrid_experimental_notice</comment></data>
+  <data name="SettingsDebridLearnMore" xml:space="preserve"><value>További információ</value><comment>settings_debrid_learn_more</comment></data>
+  <data name="SettingsDebridSectionProviders" xml:space="preserve"><value>FIÓKOK</value><comment>settings_debrid_section_providers</comment></data>
+  <data name="SettingsDebridSectionTitle" xml:space="preserve"><value>CSATLAKOZTATOTT SZOLGÁLTATÁSOK</value><comment>settings_debrid_section_title</comment></data>
+  <data name="SettingsMetaDetails" xml:space="preserve"><value>Részletek</value><comment>settings_meta_details</comment></data>
+  <data name="SettingsSimklConnectedDescription" xml:space="preserve"><value>Csatlakoztasd a Simklt a listák, megtekintési előzmények, lejátszási előrehaladás és scrobble-ök szinkronizálásához.</value><comment>settings_simkl_connected_description</comment></data>
+  <data name="SettingsSimklSyncNow" xml:space="preserve"><value>Szinkronizálás most</value><comment>settings_simkl_sync_now</comment></data>
+  <data name="SettingsTrackingServices" xml:space="preserve"><value>Fiókok</value><comment>settings_tracking_services</comment></data>
+  <data name="SettingsTraktIntroDescription" xml:space="preserve"><value>Szinkronizáld a megnézendőket, a megtekintési előrehaladást, a Nézés folytatását, a scrobble-öket és a személyes listáidat a Trakttal.</value><comment>settings_trakt_intro_description</comment></data>
+  <data name="SiloAddDescription" xml:space="preserve"><value>Jelentkezz be a Silo-fiókoddal.</value><comment>silo_add_description</comment></data>
+  <data name="UpdatesChannelBeta" xml:space="preserve"><value>Béta</value><comment>updates_channel_beta</comment></data>
+  <data name="UpdatesChannelStable" xml:space="preserve"><value>Stabil</value><comment>updates_channel_stable</comment></data>
+  <data name="UpdatesChannelTitle" xml:space="preserve"><value>Frissítési csatorna</value><comment>updates_channel_title</comment></data>
+  <data name="UpdatesMessageDownloading" xml:space="preserve"><value>Frissítés letöltése...</value><comment>updates_message_downloading</comment></data>
+  <data name="UpdatesMessageNoUpdates" xml:space="preserve"><value>Nem találhatók frissítések.</value><comment>updates_message_no_updates</comment></data>
+  <data name="UpdatesMessageReady" xml:space="preserve"><value>Az új verzió készen áll a telepítésre.</value><comment>updates_message_ready</comment></data>
+  <data name="UpdatesNoReleaseNotes" xml:space="preserve"><value>Ehhez a verzióhoz nincsenek kiadási megjegyzések.</value><comment>updates_no_release_notes</comment></data>
+  <data name="UpdatesNotAvailable" xml:space="preserve"><value>Az alkalmazáson belüli frissítések nem érhetők el ebben a verzióban.</value><comment>updates_not_available</comment></data>
+  <data name="UpdatesReleaseNotes" xml:space="preserve"><value>Kiadási megjegyzések</value><comment>updates_release_notes</comment></data>
+  <data name="UpdatesTitleAvailable" xml:space="preserve"><value>Frissítés elérhető</value><comment>updates_title_available</comment></data>
+  <data name="UpdatesWaitingForStable" xml:space="preserve"><value>Amint megjelenik a következő stabil kiadás, megkapod</value><comment>updates_waiting_for_stable</comment></data>
+  <data name="UsenetRankingDiscard" xml:space="preserve"><value>Módosítások elvetése</value><comment>usenet_ranking_discard</comment></data>
 </root>

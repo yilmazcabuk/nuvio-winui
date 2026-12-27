@@ -146,4 +146,60 @@
   <data name="SettingsPlaybackSubtitleUseForced" xml:space="preserve"><value>Utiliser les sous-titres forcés</value></data>
   <data name="TrailerEnterFullscreen" xml:space="preserve"><value>Passer en plein écran</value></data>
   <data name="UpcomingSectionTitle" xml:space="preserve"><value>À venir</value></data>
+  <data name="ActionLater" xml:space="preserve"><value>Plus tard</value><comment>action_later</comment></data>
+  <data name="ActionRetry" xml:space="preserve"><value>Réessayer</value><comment>action_retry</comment></data>
+  <data name="ActionSave" xml:space="preserve"><value>Enregistrer</value><comment>action_save</comment></data>
+  <data name="ActionUpdate" xml:space="preserve"><value>Mettre à jour</value><comment>action_update</comment></data>
+  <data name="AddonsOverviewCatalogs" xml:space="preserve"><value>Catalogues</value><comment>addons_overview_catalogs</comment></data>
+  <data name="AddonsSectionOverview" xml:space="preserve"><value>Aperçu</value><comment>addons_section_overview</comment></data>
+  <data name="AudioSyncModelDownload" xml:space="preserve"><value>Télécharger</value><comment>audio_sync_model_download</comment></data>
+  <data name="CalendarNextMonth" xml:space="preserve"><value>Mois suivant</value><comment>calendar_next_month</comment></data>
+  <data name="CalendarPreviousMonth" xml:space="preserve"><value>Mois précédent</value><comment>calendar_previous_month</comment></data>
+  <data name="CollectionsEditorTmdbCollectionMode" xml:space="preserve"><value>Collection</value><comment>collections_editor_tmdb_collection_mode</comment></data>
+  <data name="CollectionsEditorTmdbSeries" xml:space="preserve"><value>Séries</value><comment>collections_editor_tmdb_series</comment></data>
+  <data name="ActionRefresh" xml:space="preserve"><value>Actualiser</value><comment>action_refresh</comment></data>
+  <data name="ComposePlayerPanelStreams" xml:space="preserve"><value>Flux</value><comment>compose_player_panel_streams</comment></data>
+  <data name="ComposeSettingsRootCheckUpdatesTitle" xml:space="preserve"><value>Rechercher des mises à jour</value><comment>compose_settings_root_check_updates_title</comment></data>
+  <data name="CwAirsTodayShort" xml:space="preserve"><value>Aujourd’hui</value><comment>cw_airs_today_short</comment></data>
+  <data name="DetailTabTrailer" xml:space="preserve"><value>Bande-annonce</value><comment>detail_tab_trailer</comment></data>
+  <data name="DetailsActionsMenuLabel" xml:space="preserve"><value>Plus d’actions</value><comment>details_actions_menu_label</comment></data>
+  <data name="LibrarySourceCloud" xml:space="preserve"><value>Cloud</value><comment>library_source_cloud</comment></data>
+  <data name="PartyChatSend" xml:space="preserve"><value>Envoyer</value><comment>party_chat_send</comment></data>
+  <data name="PartyHostOnlyNote" xml:space="preserve"><value>Seul l’hôte peut contrôler la lecture.</value><comment>party_host_only_note</comment></data>
+  <data name="PartyLeave" xml:space="preserve"><value>Quitter la watch party</value><comment>party_leave</comment></data>
+  <data name="PartyTabChat" xml:space="preserve"><value>Chat</value><comment>party_tab_chat</comment></data>
+  <data name="ProfileNamePlaceholder" xml:space="preserve"><value>Nom du profil</value><comment>profile_name_placeholder</comment></data>
+  <data name="RandomEpisodeTitle" xml:space="preserve"><value>Lecture aléatoire</value><comment>random_episode_title</comment></data>
+  <data name="ServerConnectChecking" xml:space="preserve"><value>Vérification en cours…</value><comment>server_connect_checking</comment></data>
+  <data name="ServersAddress" xml:space="preserve"><value>Adresse du serveur</value><comment>servers_address</comment></data>
+  <data name="ServersConnect" xml:space="preserve"><value>Se connecter</value><comment>servers_connect</comment></data>
+  <data name="ServersSectionAdd" xml:space="preserve"><value>AJOUTER UN SERVEUR</value><comment>servers_section_add</comment></data>
+  <data name="ServersUsername" xml:space="preserve"><value>Nom d’utilisateur</value><comment>servers_username</comment></data>
+  <data name="SettingsDebridAddKeyFirst" xml:space="preserve"><value>Connectez d’abord un compte.</value><comment>settings_debrid_add_key_first</comment></data>
+  <data name="SettingsDebridCloudLibraryDescription" xml:space="preserve"><value>Parcourir et lire les fichiers déjà présents dans vos comptes connectés.</value><comment>settings_debrid_cloud_library_description</comment></data>
+  <data name="SettingsDebridDisconnect" xml:space="preserve"><value>Déconnecter</value><comment>settings_debrid_disconnect</comment></data>
+  <data name="SettingsDebridEnable" xml:space="preserve"><value>Résoudre les liens lisibles</value><comment>settings_debrid_enable</comment></data>
+  <data name="SettingsDebridEnableDescription" xml:space="preserve"><value>Demander des liens lisibles à un service connecté lorsqu’un résultat en a besoin. Cela peut ajouter l’élément à ce service.</value><comment>settings_debrid_enable_description</comment></data>
+  <data name="SettingsDebridExperimentalNotice" xml:space="preserve"><value>Ces intégrations sont expérimentales et pourront être conservées, modifiées ou supprimées par la suite.</value><comment>settings_debrid_experimental_notice</comment></data>
+  <data name="SettingsDebridLearnMore" xml:space="preserve"><value>En savoir plus</value><comment>settings_debrid_learn_more</comment></data>
+  <data name="SettingsDebridSectionProviders" xml:space="preserve"><value>COMPTES</value><comment>settings_debrid_section_providers</comment></data>
+  <data name="SettingsDebridSectionTitle" xml:space="preserve"><value>SERVICES CONNECTÉS</value><comment>settings_debrid_section_title</comment></data>
+  <data name="SettingsMetaDetails" xml:space="preserve"><value>Détails</value><comment>settings_meta_details</comment></data>
+  <data name="SettingsSimklConnectedDescription" xml:space="preserve"><value>Connectez Simkl pour synchroniser vos listes, votre historique de visionnage, votre progression de lecture et vos scrobbles.</value><comment>settings_simkl_connected_description</comment></data>
+  <data name="SettingsSimklSyncNow" xml:space="preserve"><value>Synchroniser maintenant</value><comment>settings_simkl_sync_now</comment></data>
+  <data name="SettingsTrackingServices" xml:space="preserve"><value>Comptes</value><comment>settings_tracking_services</comment></data>
+  <data name="SettingsTraktIntroDescription" xml:space="preserve"><value>Synchronisez votre liste de suivi, votre progression de visionnage, la section Continuer à regarder, vos scrobbles et vos listes personnelles avec Trakt.</value><comment>settings_trakt_intro_description</comment></data>
+  <data name="SiloAddDescription" xml:space="preserve"><value>Connectez-vous avec votre compte Silo.</value><comment>silo_add_description</comment></data>
+  <data name="UpdatesChannelBeta" xml:space="preserve"><value>Bêta</value><comment>updates_channel_beta</comment></data>
+  <data name="UpdatesChannelStable" xml:space="preserve"><value>Stable</value><comment>updates_channel_stable</comment></data>
+  <data name="UpdatesChannelTitle" xml:space="preserve"><value>Canal de mise à jour</value><comment>updates_channel_title</comment></data>
+  <data name="UpdatesMessageDownloading" xml:space="preserve"><value>Téléchargement de la mise à jour…</value><comment>updates_message_downloading</comment></data>
+  <data name="UpdatesMessageNoUpdates" xml:space="preserve"><value>Aucune mise à jour trouvée.</value><comment>updates_message_no_updates</comment></data>
+  <data name="UpdatesMessageReady" xml:space="preserve"><value>Une nouvelle version est prête à être installée.</value><comment>updates_message_ready</comment></data>
+  <data name="UpdatesNoReleaseNotes" xml:space="preserve"><value>Aucune note de version n’a été fournie.</value><comment>updates_no_release_notes</comment></data>
+  <data name="UpdatesNotAvailable" xml:space="preserve"><value>Les mises à jour intégrées ne sont pas disponibles dans cette version.</value><comment>updates_not_available</comment></data>
+  <data name="UpdatesReleaseNotes" xml:space="preserve"><value>Notes de version</value><comment>updates_release_notes</comment></data>
+  <data name="UpdatesTitleAvailable" xml:space="preserve"><value>Mise à jour disponible</value><comment>updates_title_available</comment></data>
+  <data name="UpdatesWaitingForStable" xml:space="preserve"><value>Vous recevrez la prochaine version stable dès qu’elle sera disponible.</value><comment>updates_waiting_for_stable</comment></data>
+  <data name="UsenetRankingDiscard" xml:space="preserve"><value>Abandonner les modifications</value><comment>usenet_ranking_discard</comment></data>
 </root>
