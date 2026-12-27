@@ -13,6 +13,7 @@ public sealed record DownloadRecord(Download Item, string Source, string? Origin
 
 public interface IDownloadStore : IDisposable
 {
+    string GetFolder();
     Task<DownloadRecord[]> OpenAsync(CancellationToken ct);
     Task SaveAsync(DownloadRecord[] records, CancellationToken ct);
     Task DeleteAsync(Guid id);

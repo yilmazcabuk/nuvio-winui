@@ -16,6 +16,12 @@ internal sealed class DownloadStore(DownloadFiles files, int slot, Func<byte[], 
     };
     private SafeFileHandle? lease;
 
+    public string GetFolder()
+    {
+        files.EnsureDirectory();
+        return files.Root;
+    }
+
     public Task<DownloadRecord[]> OpenAsync(CancellationToken ct) => Task.Run(() =>
     {
         files.EnsureDirectory();

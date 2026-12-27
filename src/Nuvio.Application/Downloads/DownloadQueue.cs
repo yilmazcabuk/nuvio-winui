@@ -26,6 +26,13 @@ public sealed partial class DownloadQueue(int slot, IDownloadStore store, params
         EditAsync<IReadOnlyList<Download>>(() => Task.FromResult<IReadOnlyList<Download>>(
             rows!.Select(row => row.Item).ToArray()), ct);
 
+    public Task OpenFolderAsync(Action<string> reveal, CancellationToken ct = default) => EditAsync(() =>
+    {
+        ct.ThrowIfCancellationRequested();
+        reveal(store.GetFolder());
+        return Task.FromResult(true);
+    }, ct);
+
     public Task<Guid> EnqueueAsync(PlaybackRequest request, CancellationToken ct = default) =>
         AddAsync(request.Session, request.Source, request.OriginalLanguage, DownloadKind.Direct, ct);
 

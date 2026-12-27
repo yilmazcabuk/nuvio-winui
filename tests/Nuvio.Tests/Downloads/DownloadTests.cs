@@ -160,6 +160,18 @@ public sealed class DownloadTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task FolderIsChosenByTheCurrentProfileAndUnavailableAfterClose()
+    {
+        var queue = Open(_ => throw new InvalidOperationException(), 2);
+        string? directory = null;
+        await queue.OpenFolderAsync(path => directory = path);
+        Assert.Equal(Path.Combine(root.FullName, "downloads-2"), directory);
+        Assert.True(Directory.Exists(directory));
+        await queue.StopAsync();
+        await Assert.ThrowsAsync<DownloadException>(() => queue.OpenFolderAsync(_ => Assert.Fail()));
+    }
+
+    [Fact]
     public async Task ProfileCloseInterruptsPendingCaptionBeforeReleasingTheQueue()
     {
         var handler = new PendingCaption();
