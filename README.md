@@ -21,7 +21,7 @@ dotnet run --file tools/VerifyPublish.cs -- artifacts/win-x64
 
 Keep the publish folder together. It includes .NET, the Windows App SDK, WinUI views, localized resources, fonts and the [Flyleaf playback libraries](native/win-x64/FFmpeg/NOTICE.md). The [Windows workflow](.github/workflows/windows-ci.yml) checks the native hashes, builds the [preview MSI](docs/windows-installer.md) and compares the administrative image with the published files. The build requires no Kotlin, Java or Rust toolchain or sibling repository.
 
-**Use the unpackaged preview to test alongside the Kotlin release.** The MSI shares its upgrade identity and will replace that installation. See [Windows installer testing](docs/windows-installer.md#actual-installation-on-disposable-systems) for the recovery procedure. Keep the archived Kotlin MSI outside both checkouts.
+**Use the unpackaged preview to test alongside the Kotlin release.** The MSI shares its upgrade identity and will replace that installation. See [Stage 6 results](docs/stage6.md) and the [Windows recovery procedure](docs/windows-installer.md#actual-installation-on-disposable-systems). Keep the archived Kotlin MSI outside both checkouts.
 
 ## Try the preview
 

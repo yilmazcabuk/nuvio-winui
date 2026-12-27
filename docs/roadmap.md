@@ -12,6 +12,10 @@ The release target is one self-contained Windows x64 MSI. The Kotlin release rem
 - The [reference captures](reference/README.md) cover Kotlin sign-in, guest Home and the original profile, history and settings controls. The [offline catalog](../tests/VisualFixtures/films.json) supplies ten titles for repeatable comparisons. It does not exercise live add-ons or establish visual parity.
 - [Windows CI](../.github/workflows/windows-ci.yml) runs locked restore, Release build, headless tests, self-contained publish, MSI inspection, a forced failure, installation, repair and removal. Manual dispatch adds a disposable WinUI successor to the [upgrade checks](windows-installer.md#actual-installation-on-disposable-systems). The [Kotlin recovery MSI](legacy-recovery.md) remains local.
 
+### Stage 6 verification
+
+[Installed Windows checks](stage6.md) passed clean installation, repair, rollback from an interrupted WinUI upgrade, a successful successor, offline Flyleaf resume, protocol activation and uninstall. The preview includes the [update banner and channel preferences](updates.md). Of 34 feature rows, the remaining open row is the full player acceptance matrix. The [distribution hold](stage6.md#before-release) also covers direct Kotlin migration, a clean offline machine, signing and live feed verification.
+
 ### Stage 5 preview evidence
 
 [Stage 5](stage5.md) replaces the old player with Flyleaf in the WinUI client. The preview supports dual captions, local timing and speech alignment, trailers, chapter navigation, source changes, next episode, external handoff for local files, picture in picture and Windows integration. See the [player evidence](player-controls.md), [Windows checks](windows-integration.md), [language coverage](localization.md) and [x64 MSI procedure](windows-installer.md). Keep the beta on hold for the remaining [device and release checks](stage5.md#remaining-release-checks).
