@@ -34,6 +34,22 @@ public sealed partial class NativeAccountTests
     }
 
     [Fact]
+    public async Task UnpagedSnapshotsUseASeparateBoundedResponseLimit()
+    {
+        client.MaxResponseContentBufferSize = 1024;
+        var (_, profile) = await OpenFirstProfileAsync();
+        handler.Reply(Library.Replace("A journey", new string('z', 4096)));
+        handler.Reply(Profiles);
+        var snapshot = await profile.SnapshotAsync(1, default);
+        Assert.Equal(4096, Assert.Single(snapshot.Items).Description?.Length);
+        Assert.Equal(1024, client.MaxResponseContentBufferSize);
+
+        handler.Reply(Library);
+        handler.Replies.Peek().Content.Headers.ContentLength = 64L * 1024 * 1024 + 1;
+        await Assert.ThrowsAsync<AccountException>(() => profile.SnapshotAsync(1, default));
+    }
+
+    [Fact]
     public async Task NativeLibraryUsesOnlyItsResourceCursor()
     {
         var (_, profile) = await OpenFirstProfileAsync();
