@@ -47,7 +47,7 @@ internal sealed class DesktopServices : IDisposable
     private readonly string root = ProfileRoot();
     private readonly AddonStreamProvider addons = new();
 
-    private static string ProfileRoot()
+    internal static string ProfileRoot()
     {
         var preview = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "Nuvio.WinUI", "Preview");

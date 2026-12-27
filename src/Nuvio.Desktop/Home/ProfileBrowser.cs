@@ -20,7 +20,7 @@ using Nuvio.Domain.Streams;
 namespace Nuvio.Desktop.Home;
 
 /// <summary>Navigation lifetime for an unlocked profile. Preserve the underlying feed and its scroll offsets.</summary>
-internal sealed class ProfileBrowser
+internal sealed partial class ProfileBrowser
 {
     private readonly ProfileServices profile;
     private readonly VideoPicker picker;
