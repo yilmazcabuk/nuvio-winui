@@ -8,5 +8,7 @@
                         VerticalContentAlignment="Stretch" FontFamily="{StaticResource BodyFace}">
             <Image Source="ms-appx:///Assets/Wordmark.png" Width="200" AutomationProperties.Name="Nuvio"/>
         </ContentControl>
+        <ContentControl x:Name="Overlay" HorizontalContentAlignment="Stretch" Visibility="Collapsed"
+                        VerticalContentAlignment="Stretch" FontFamily="{StaticResource BodyFace}"/>
     </Grid>
 </Window>

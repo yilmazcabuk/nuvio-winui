@@ -1,5 +1,10 @@
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
+using Nuvio.Application.Accounts;
+using Nuvio.Desktop.Accounts;
+using Nuvio.Desktop.Home;
+using Nuvio.Desktop.Profiles;
+using Nuvio.Domain.Accounts;
 using Windows.Graphics;
 using Windows.UI;
 
@@ -7,6 +12,15 @@ namespace Nuvio.Desktop;
 
 public sealed partial class MainWindow : Window
 {
+    private readonly DesktopServices services = new();
+    private readonly CancellationTokenSource lifetime = new();
+    private SignInViewModel? signIn;
+    private IAccountSession? account;
+    private IReadOnlyList<AccountProfile> profiles = [];
+    private ProfileBrowser? browser;
+    private string server = "http://localhost:8080";
+    private Task? logout;
+
     public MainWindow()
     {
         InitializeComponent();
@@ -26,5 +40,124 @@ public sealed partial class MainWindow : Window
         var height = Math.Min((int)(820 * density), area.Height);
         AppWindow.MoveAndResize(new RectInt32(
             area.X + (area.Width - width) / 2, area.Y + (area.Height - height) / 2, width, height));
+        Root.Loaded += Start;
+        AppWindow.Closing += OnClosing;
+        Closed += (_, _) => services.Dispose();
+    }
+
+    private async void Start(object sender, RoutedEventArgs args)
+    {
+        Root.Loaded -= Start;
+        var command = Environment.GetCommandLineArgs().Skip(1).ToArray();
+        if (command is ["--guest"]) ShowGuest();
+        else if (command is ["--play", var path]) ShowGuest(video: path);
+        else if (command is ["--catalog", var directory, ..] &&
+                 (command.Length == 2 || command is [_, _, "--play", _]))
+        {
+            try
+            {
+                var titles = await DesktopServices.ReadCatalogAsync(directory, lifetime.Token);
+                ShowGuest(directory, titles, command.Length == 4 ? command[3] : null);
+            }
+            catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+            catch (Exception e) when (e is IOException or InvalidDataException or ArgumentException or UnauthorizedAccessException)
+            {
+                ShowSignIn();
+                await new Microsoft.UI.Xaml.Controls.ContentDialog
+                {
+                    XamlRoot = Root.XamlRoot, Title = "Could not open the catalog",
+                    Content = "Check films.json and the artwork in the selected folder.", CloseButtonText = "Close"
+                }.ShowAsync();
+            }
+        }
+        else ShowSignIn();
+    }
+
+    private void ShowSignIn()
+    {
+        DesktopServices.ResetCatalog();
+        signIn = new(services.Accounts, server, () => ShowGuest(), (session, available) =>
+        {
+            account = session;
+            profiles = available;
+            server = session.Server;
+            signIn = null;
+            ShowProfiles();
+        });
+        Screen.Content = new SignInView(signIn);
+    }
+
+    private void ShowProfiles()
+    {
+        LeaveProfile();
+        if (account is not { } session) return;
+        Screen.Content = new ProfilePicker(services.Accounts, session, profiles,
+            (profile, titles) => Browse(services.ForAccount(session, profile), profile, titles, "Library", null), SignOut);
+    }
+
+    private void ShowGuest(string? catalog = null, IReadOnlyList<LibraryTitle>? titles = null, string? video = null)
+    {
+        if (signIn != null) server = signIn.Server;
+        signIn = null;
+        Browse(services.ForGuest(catalog), null, titles ?? [],
+            catalog == null ? "Library" : "Featured documentaries - Movies", video);
+    }
+
+    private void Browse(ProfileServices profile, AccountProfile? identity,
+        IReadOnlyList<LibraryTitle> titles, string heading, string? video)
+    {
+        if (lifetime.IsCancellationRequested) return;
+        browser = new ProfileBrowser(profile, new VideoPicker(this), Screen, Overlay, AppWindow,
+            new HomeViewModel(profile.Library, titles, identity, heading), ShowProfiles, SignOut);
+        browser.Start(video);
+    }
+
+    private void LeaveProfile()
+    {
+        if (Screen.Content is ProfilePicker picker) picker.Cancel();
+        browser?.Cancel();
+        browser = null;
+    }
+
+    private async void SignOut()
+    {
+        LeaveProfile();
+        Screen.IsEnabled = false;
+        logout = LogoutAsync();
+        await logout;
+        if (lifetime.IsCancellationRequested) return;
+        ShowSignIn();
+        Screen.IsEnabled = true;
+    }
+
+    private async Task LogoutAsync()
+    {
+        if (account is not { } session) return;
+        account = null;
+        profiles = [];
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(3));
+        try { await services.Accounts.LogoutAsync(session, timeout.Token); }
+        catch (Exception e) when (e is HttpRequestException or AccountException or OperationCanceledException)
+        {
+            // The local session has already been discarded, even if the server is unreachable.
+        }
+    }
+
+    private void OnClosing(AppWindow sender, AppWindowClosingEventArgs args)
+    {
+        args.Cancel = true;
+        if (lifetime.IsCancellationRequested) return;
+        lifetime.Cancel();
+        Root.IsHitTestVisible = false;
+        signIn?.Cancel();
+        if (Screen.Content is ProfilePicker picker) picker.Cancel();
+        var stop = browser?.StopAsync() ?? Task.CompletedTask;
+        var disconnect = account == null ? logout ?? Task.CompletedTask : LogoutAsync();
+        DispatcherQueue.TryEnqueue(async () =>
+        {
+            await Task.WhenAll(stop, disconnect);
+            AppWindow.Closing -= OnClosing;
+            Close();
+        });
     }
 }
