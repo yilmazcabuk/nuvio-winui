@@ -23,12 +23,14 @@ internal static class Activation
                 probe?.CheckOwner(handle);
                 using (var warm = Launch(first, probe)) CheckExit(warm);
                 if (owner.HasExited || IsHungAppWindow(handle)) throw new InvalidOperationException("Warm activation failed.");
+                if (probe != null) ScreenPlacement.MoveBeyondMonitors(handle);
                 ShowWindowAsync(handle, 6); // SW_MINIMIZE
                 Wait(() => IsIconic(handle), "Minimize");
                 using var secondary = Launch(first == "nuvio" ? "Nuvio.Stremio" : "nuvio", probe);
                 CheckExit(secondary);
                 Wait(() => !owner.HasExited && !IsIconic(handle) && !IsHungAppWindow(handle) &&
                     ClientWindow(owner.Id) == handle, "Restore after second link");
+                if (probe != null) ScreenPlacement.VerifyCaption(handle);
                 if (!RequestClose(handle) || !owner.WaitForExit(15_000))
                     throw new InvalidOperationException("Desktop shutdown failed.");
                 // GetProcessById tracks lifetime only. Read exit status through the original shell handle.
