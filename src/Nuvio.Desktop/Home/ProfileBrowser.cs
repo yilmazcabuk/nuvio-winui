@@ -362,7 +362,7 @@ internal sealed partial class ProfileBrowser
     {
         if (cancelled || playback != null) return;
         playback = new PlaybackHost(profile.CreatePlayback(), profile.Tracking,
-            request.Session.IsCatalog ? profile.Party : null, server);
+            request.Session.IsCatalog ? profile.Party : null, server, window: window, alignment: profile.Alignment);
         playback.ToggleFullscreen += ToggleFullscreen;
         playback.SaveFailed += SaveFailed;
         if (request.Session.IsCatalog)
@@ -448,6 +448,12 @@ internal sealed partial class ProfileBrowser
     {
         Cancel();
         try { await Task.WhenAll(home.DialogClosed, ClosePlayerAsync(exitingApp), model.WhenIdleAsync(), profile.Downloads.StopAsync()); }
-        finally { profile.Tracking?.Dispose(); profile.Plugins.Dispose(); profile.Cloud.Dispose(); }
+        finally
+        {
+            profile.Alignment.ReleaseFiles();
+            profile.Tracking?.Dispose();
+            profile.Plugins.Dispose();
+            profile.Cloud.Dispose();
+        }
     }
 }
