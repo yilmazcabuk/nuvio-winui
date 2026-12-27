@@ -19,7 +19,7 @@ foreach ($set in 'Fixtures', 'PreferenceFixtures') {
 dotnet $tool inspect $source 2
 dotnet $tool import $source 2 "$run/work"
 
-# In Settings, choose Sort titles → Oldest added. Select Done and close the window.
+# In Settings, choose Poster and Sort titles → Oldest added. Select Done and close the window.
 & ./artifacts/win-x64/Nuvio.Desktop.exe --profile-copy "$run/work" | Out-Null
 if ($LASTEXITCODE) { throw 'Preview exited unexpectedly' }
 
@@ -101,7 +101,7 @@ Rollback writes only the original ciphertext to a fresh folder. **Sign in again 
 
 A Debug CLI rehearsal used all seven synthetic stores. After changing the guest settings to Poster and oldest added, export and reimport reproduced both choices. All seven rollback files matched the originals by SHA-256. [Preference tests](../tests/Nuvio.Tests/Migration/PreferenceMigrationTests.cs) cover encrypted Continue Watching edits, unknown tokens, other slots, malformed values, missing stores and search privacy.
 
-The published x64 client at `61cc796` opened the synthetic slot 2 workspace, displayed **Resume S3 E4 at 00:35** and saved the new library order. Export returned `ADDED_ASC`. SHA-256 checks confirmed that rollback restored all three original files.
+The published x64 client at `d1b1fa7` opened the seven-store slot 2 workspace, displayed **Resume S3 E4 at 00:35** and selected **Wide**. Changing the guest layout to **Poster** and sort order to **Oldest added** returned both edits in the Kotlin-format export. SHA-256 checks confirmed that rollback restored all seven original files. This rehearsal did not open the export in a running Kotlin client.
 
 Run `dotnet test tests/Nuvio.Tests/Nuvio.Tests.csproj -c Debug --filter FullyQualifiedName~Nuvio.Tests.Migration` on Windows. Tests use [synthetic fixtures](../tests/Nuvio.Tests/Migration/Fixtures) and the guest services to edit sorting and resume an episode at 61 seconds. They cover repeat import, opaque keys, untouched slots and queues, malformed or protected data, cancellation, damaged backups and recovery.
 
