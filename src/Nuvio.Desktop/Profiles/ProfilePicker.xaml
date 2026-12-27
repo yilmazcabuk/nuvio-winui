@@ -22,6 +22,7 @@
                 </RadialGradientBrush>
             </Rectangle.Fill>
         </Rectangle>
+        <art:CoverImage x:Name="Backdrop" DecodeWidth="1600" Opacity="0.72"/>
         <ScrollViewer VerticalAlignment="Center" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
                       VerticalContentAlignment="Center" HorizontalContentAlignment="Center">
             <StackPanel Margin="16,32" HorizontalAlignment="Center">

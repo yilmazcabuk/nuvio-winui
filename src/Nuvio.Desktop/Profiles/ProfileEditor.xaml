@@ -37,6 +37,26 @@
                     </DataTemplate>
                 </ComboBox.ItemTemplate>
             </ComboBox>
+            <ComboBox x:Name="Backgrounds" Header="Profile background" PlaceholderText="Loading backgrounds…"
+                      HorizontalAlignment="Stretch" CornerRadius="12" AutomationProperties.AutomationId="ProfileBackground"
+                      SelectionChanged="BackgroundChanged" IsEnabled="False">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <Grid Height="45" Width="80" CornerRadius="8">
+                                <Grid.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="#213A51"/>
+                                        <GradientStop Color="#0B0D11" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Grid.Background>
+                                <art:CoverImage SourcePath="{Binding Url}" DecodeWidth="200"/>
+                            </Grid>
+                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
         </StackPanel>
         <StackPanel x:Name="DeletePanel" Visibility="Collapsed" Spacing="12">
             <TextBlock TextWrapping="Wrap" Foreground="#FF9999"

@@ -21,9 +21,14 @@ public sealed partial class ProfileEditor : ContentDialog
         public SolidColorBrush Brush { get; } = new(ProfileCard.Parse(Hex));
         public override string ToString() => Name;
     }
+    private sealed record BackdropChoice(string Name, string? Url, ProfileBackground? Image = null, bool Reset = false)
+    {
+        public override string ToString() => Name;
+    }
 
     private readonly AccountProfile? profile;
     private Operation Action => (ActionPicker.SelectedItem as Choice)?.Kind ?? Operation.Identity;
+    internal event Action<string?>? PreviewBackground;
 
     internal ProfileEditor(AccountProfile? profile, IReadOnlyList<ProfileAvatar> avatars)
     {
@@ -33,6 +38,7 @@ public sealed partial class ProfileEditor : ContentDialog
         PrimaryButtonText = profile == null ? "Create profile" : "Save changes";
         ProfileName.Text = profile?.Name ?? "";
         CurrentPin.Visibility = Visible(profile?.PinEnabled == true);
+        Backgrounds.Visibility = Visible(profile != null);
         var actions = new List<Choice> { new("Edit profile", Operation.Identity) };
         if (profile != null)
         {
@@ -66,6 +72,37 @@ public sealed partial class ProfileEditor : ContentDialog
 
     private static Visibility Visible(bool value) => value ? Visibility.Visible : Visibility.Collapsed;
 
+    internal void SetBackgrounds(IReadOnlyList<ProfileBackground> catalog)
+    {
+        if (profile == null) return;
+        var custom = profile.ProfileBackgroundUrl?.Trim();
+        var builtIn = profile.ProfileBackgroundId;
+        var hasSelection = !string.IsNullOrEmpty(custom) || !string.IsNullOrEmpty(builtIn);
+        var choices = new List<BackdropChoice> { new("Normal", null, Reset: hasSelection) };
+        var selected = 0;
+        if (hasSelection)
+        {
+            if (!string.IsNullOrEmpty(custom)) choices.Add(new("Custom", custom));
+            else
+            {
+                var current = catalog.FirstOrDefault(item => item.Id == builtIn);
+                choices.Add(new(current?.Name ?? "Current background", current?.Url));
+            }
+            selected = 1;
+        }
+        foreach (var item in catalog)
+        {
+            if (string.IsNullOrEmpty(custom) && builtIn == item.Id) continue;
+            choices.Add(new(item.Name, item.Url, item));
+        }
+        Backgrounds.ItemsSource = choices;
+        Backgrounds.SelectedIndex = selected;
+        Backgrounds.IsEnabled = choices.Count > 1;
+    }
+
+    private void BackgroundChanged(object sender, SelectionChangedEventArgs args) =>
+        PreviewBackground?.Invoke((Backgrounds.SelectedItem as BackdropChoice)?.Url);
+
     private void ActionChanged(object sender, SelectionChangedEventArgs args)
     {
         IdentityPanel.Visibility = Visible(Action == Operation.Identity);
@@ -86,7 +123,9 @@ public sealed partial class ProfileEditor : ContentDialog
     private ProfileIdentity Identity()
     {
         var picture = (Picture)Avatars.SelectedItem;
-        return new(ProfileName.Text, ((Tint)Colors.SelectedItem).Hex, picture.Avatar, picture.Initials);
+        var backdrop = Backgrounds.SelectedItem as BackdropChoice;
+        return new(ProfileName.Text, ((Tint)Colors.SelectedItem).Hex, picture.Avatar, picture.Initials,
+            backdrop?.Image, backdrop?.Reset == true);
     }
 
     private void Validate(ContentDialog sender, ContentDialogButtonClickEventArgs args)

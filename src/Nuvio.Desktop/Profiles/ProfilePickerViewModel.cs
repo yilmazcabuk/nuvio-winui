@@ -51,6 +51,7 @@ internal sealed class ProfilePickerViewModel : ObservableObject
     public string Heading => Managing ? "Manage Profiles" : Locked == null ? "Who's Watching?" : $"Enter PIN for {Locked.Name}";
     public string BusyLabel => Managing ? "Updating profiles…" : "Opening your profile…";
     public IReadOnlyList<ProfileAvatar> Avatars { get; private set; } = [];
+    private IReadOnlyList<ProfileBackground>? backgrounds;
     public Visibility RetryVisible { get; private set; } = Visibility.Collapsed;
     public Visibility ShowProfiles => Locked == null ? Visibility.Visible : Visibility.Collapsed;
     public Visibility ShowPin => Locked == null ? Visibility.Collapsed : Visibility.Visible;
@@ -90,9 +91,9 @@ internal sealed class ProfilePickerViewModel : ObservableObject
         OnPropertyChanged(nameof(Rows));
     }
 
-    public async Task LoadAvatarsAsync()
+    public async Task LoadAvatarsAsync(bool editing = false)
     {
-        if (Avatars.Count > 0 || !Managing && profiles.All(p => p.AvatarId == null)) return;
+        if (Avatars.Count > 0 || !editing && profiles.All(p => p.AvatarId == null || p.AvatarUrl != null)) return;
         try
         {
             var loaded = await accounts.AvatarsAsync(session, lifetime.Token);
@@ -103,6 +104,18 @@ internal sealed class ProfilePickerViewModel : ObservableObject
         catch (AccountException) { /* Initials remain available while the catalog is offline. */ }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
     }
+
+    public async Task<IReadOnlyList<ProfileBackground>> LoadBackgroundsAsync(CancellationToken ct)
+    {
+        if (backgrounds != null) return backgrounds;
+        using var request = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token, ct);
+        try { return backgrounds = await accounts.BackgroundsAsync(session, request.Token); }
+        catch (AccountException) { return []; }
+        catch (OperationCanceledException) when (request.IsCancellationRequested) { return []; }
+    }
+
+    public string? BackgroundFor(AccountProfile? profile) => backgrounds == null || profile == null ? null :
+        profile.ProfileBackgroundUrl ?? backgrounds.FirstOrDefault(b => b.Id == profile.ProfileBackgroundId)?.Url;
 
     public void ToggleManagement()
     {
