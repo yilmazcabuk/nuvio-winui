@@ -111,15 +111,15 @@ public sealed class ProfileSettingsSyncTests : IDisposable
     {
         var first = Open();
         var second = Open("b");
-        await first.SaveAsync(new(PreferredAudioLanguage: "default", SecondarySubtitleLanguage: "fr"));
+        await first.SaveAsync(new(PreferredAudioLanguage: "original", SecondarySubtitleLanguage: "fr", UseForcedSubtitles: false));
         await second.SaveAsync(new(PreferredSubtitleLanguage: "es-419", SecondaryAudioLanguage: "pt-BR"));
         await first.SyncAsync();
         var restarted = Open("b");
         Assert.True(await restarted.SyncAsync());
         Assert.True(await first.SyncAsync());
         Assert.Equal(first.Current, restarted.Current);
-        Assert.Equal(new ProfileSettings(PreferredAudioLanguage: "default", PreferredSubtitleLanguage: "es-419",
-            SecondaryAudioLanguage: "pt-BR", SecondarySubtitleLanguage: "fr"), server.Saved);
+        Assert.Equal(new ProfileSettings(PreferredAudioLanguage: "original", PreferredSubtitleLanguage: "es-419",
+            SecondaryAudioLanguage: "pt-BR", SecondarySubtitleLanguage: "fr", UseForcedSubtitles: false), server.Saved);
         Assert.False(first.HasPendingChanges);
         Assert.False(restarted.HasPendingChanges);
     }
