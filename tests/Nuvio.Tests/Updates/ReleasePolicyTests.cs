@@ -21,6 +21,7 @@ public sealed class ReleasePolicyTests
             Release("0.1.46"), Release("v0.1.49")], UpdateChannel.Stable);
         Assert.True(policy.IsPrerelease);
         Assert.Equal("v0.1.49", available!.Tag);
+        Assert.Equal(new Version(1, 1, 49), available.ProductVersion);
         Assert.Equal("Nuvio-Windows-x64-0.1.49.msi", available.AssetName);
     }
 
@@ -39,6 +40,7 @@ public sealed class ReleasePolicyTests
     {
         UpdateRelease[] releases = [Release("0.1.46-beta.9"), Release("v0.1.46-beta.10"), Release("0.1.46-alpha")];
         Assert.Equal("0.1.46-beta.10", policy.Select(releases, UpdateChannel.Beta)!.Version);
+        Assert.Equal(new Version(1, 1, 46), policy.Select(releases, UpdateChannel.Beta)!.ProductVersion);
         Assert.Equal("0.1.46", policy.Select(releases.Append(Release("0.1.46")), UpdateChannel.Beta)!.Version);
     }
 

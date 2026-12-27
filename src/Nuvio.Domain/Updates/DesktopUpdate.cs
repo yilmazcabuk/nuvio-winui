@@ -20,6 +20,7 @@ public sealed class DesktopUpdate
 
     public string Tag { get; }
     public string Version { get; }
+    public Version ProductVersion { get; }
     public string Title { get; }
     public string Notes { get; }
     public ReleaseAsset Package { get; }
@@ -27,21 +28,23 @@ public sealed class DesktopUpdate
     public string AssetName => Package.Name;
     public long SizeBytes => Package.SizeBytes;
 
-    private DesktopUpdate(UpdateRelease release, string version, ReleaseAsset package, ReleaseAsset manifest)
+    private DesktopUpdate(UpdateRelease release, string version, Version productVersion, ReleaseAsset package,
+        ReleaseAsset manifest)
     {
         Tag = release.Tag;
         Version = version;
+        ProductVersion = productVersion;
         Title = string.IsNullOrWhiteSpace(release.Title) ? release.Tag : release.Title;
         Notes = release.Notes ?? "";
         Package = package;
         Manifest = manifest;
     }
 
-    internal static DesktopUpdate? Match(UpdateRelease release, string version)
+    internal static DesktopUpdate? Match(UpdateRelease release, string version, Version productVersion)
     {
         var expected = $"Nuvio-Windows-x64-{version}.msi";
         var package = Find(expected, MaxInstallerBytes);
-        return package == null ? null : new(release, version, package,
+        return package == null ? null : new(release, version, productVersion, package,
             Find(ManifestName, MaxManifestBytes) ?? throw new InvalidReleaseException());
 
         ReleaseAsset? Find(string name, long limit)
@@ -86,7 +89,7 @@ public sealed class ReleasePolicy(string installedVersion)
                          select (release, build);
 
         foreach (var (release, build) in candidates)
-            if (DesktopUpdate.Match(release, build.Version) is { } update) return update;
+            if (DesktopUpdate.Match(release, build.Version, build.Product) is { } update) return update;
         return null;
     }
 
@@ -99,7 +102,7 @@ public sealed class ReleasePolicy(string installedVersion)
     {
         // The previous Windows client promotes major zero to one when creating its MSI.
         // A stable promotion or a 0.x to 1.x transition may still have the same or a lower ProductVersion.
-        private Version Product => new(Math.Max(1, Number.Major), Number.Minor, Number.Build);
+        public Version Product => new(Math.Max(1, Number.Major), Number.Minor, Number.Build);
 
         public bool IsUpgradeFrom(Build previous) => Number > previous.Number && Product > previous.Product;
 
