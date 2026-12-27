@@ -31,10 +31,14 @@ public sealed class ProfileCatalogTests : IDisposable
         await restarted.RestoreAsync();
         Assert.Equal(2, handler.Calls);
         Assert.Equal(url, restarted.Current!.Manifest);
-        Assert.Equal("Eclipse", Assert.Single(restarted.Combine([])).Name);
+        Assert.Equal("Eclipse", Assert.Single(restarted.Discover([])).Name);
         var own = new LibraryTitle("one", "movie", "Own title");
         var series = new LibraryTitle("one", "series", "Show");
-        Assert.Equal([own, series], restarted.Combine([own, series]));
+        Assert.Empty(restarted.Discover([own, series]));
+        var page = BrowseLibrary.Project([], [], [series], restarted.Discover([series]));
+        Assert.True(page[0].InLibrary);
+        Assert.False(page[1].InLibrary);
+        Assert.Equal("Eclipse", page[1].Title.Name);
         Assert.Null(await Store("other").ReadAsync(default));
 
         await Assert.ThrowsAsync<StreamDiscoveryException>(() => restarted.ConnectAsync("https://other.example"));

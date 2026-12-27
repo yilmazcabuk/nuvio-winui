@@ -8,18 +8,20 @@ namespace Nuvio.Application.Library;
 
 public sealed record LibraryEntry(LibraryTitle Title, LocalVideo? File, PlaybackProgress? Progress)
 {
+    public bool InLibrary { get; init; } = true;
     public bool CanResume => Progress is { IsCompleted: false, HistoryOnly: false } && Progress.ResumePosition(0) > 0;
 }
 
 public sealed class BrowseLibrary(LocalLibraryService files, PlaybackProgressService progress, int profileId)
 {
     public async Task<IReadOnlyList<LibraryEntry>> LoadAsync(
-        IReadOnlyList<LibraryTitle> titles, CancellationToken ct = default)
+        IReadOnlyList<LibraryTitle> titles, CancellationToken ct = default,
+        IReadOnlyList<LibraryTitle>? discovered = null)
     {
         var local = files.ListAsync(profileId, ct);
         var history = progress.ListAsync(profileId, ct);
         await Task.WhenAll(local, history).ConfigureAwait(false);
-        return Project(await local, await history, titles);
+        return Project(await local, await history, titles, discovered);
     }
 
     public PlaybackRequest LocalPlayback(LocalVideo video) =>
@@ -43,7 +45,8 @@ public sealed class BrowseLibrary(LocalLibraryService files, PlaybackProgressSer
         files.RemoveAsync(profileId, video.Path, ct);
 
     public static IReadOnlyList<LibraryEntry> Project(IReadOnlyList<LocalVideo> files,
-        IReadOnlyList<PlaybackProgress> history, IReadOnlyList<LibraryTitle> titles)
+        IReadOnlyList<PlaybackProgress> history, IReadOnlyList<LibraryTitle> titles,
+        IReadOnlyList<LibraryTitle>? discovered = null)
     {
         // A cloud ID and an unrelated local path may share display text. Never join them by title.
         var latest = new Dictionary<string, PlaybackProgress>(StringComparer.OrdinalIgnoreCase);
@@ -63,7 +66,7 @@ public sealed class BrowseLibrary(LocalLibraryService files, PlaybackProgressSer
                 latest[item.Session.VideoId] = item;
         }
 
-        var result = new List<LibraryEntry>(files.Count + titles.Count);
+        var result = new List<LibraryEntry>(files.Count + titles.Count + (discovered?.Count ?? 0));
         foreach (var video in files)
         {
             var title = new LibraryTitle(video.Path, "local", video.Title);
@@ -72,6 +75,10 @@ public sealed class BrowseLibrary(LocalLibraryService files, PlaybackProgressSer
 
         foreach (var title in titles)
             result.Add(new LibraryEntry(title, null, catalog.GetValueOrDefault((title.ContentType, title.ContentId))));
+        if (discovered != null)
+            foreach (var title in discovered)
+                result.Add(new LibraryEntry(title, null, catalog.GetValueOrDefault((title.ContentType, title.ContentId)))
+                    { InLibrary = false });
         return result;
     }
 }

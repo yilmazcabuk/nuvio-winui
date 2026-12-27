@@ -46,11 +46,12 @@ public sealed class ProfileCatalog(StreamDiscoveryService streams, IProfileCatal
         Current = null;
     }
 
-    public IReadOnlyList<LibraryTitle> Combine(IReadOnlyList<LibraryTitle> library)
+    public IReadOnlyList<LibraryTitle> Discover(IReadOnlyList<LibraryTitle> library)
     {
-        if (Current is not { Titles.Count: > 0 } catalog) return library;
+        if (Current is not { Titles.Count: > 0 } catalog) return [];
         if (library.Count == 0) return catalog.Titles;
         // Preserve the user's own metadata and ordering for titles returned by both sources.
-        return library.Concat(catalog.Titles).DistinctBy(title => (title.ContentType, title.ContentId)).ToArray();
+        var keys = library.Select(title => (title.ContentType, title.ContentId)).ToHashSet();
+        return catalog.Titles.Where(title => keys.Add((title.ContentType, title.ContentId))).ToArray();
     }
 }
