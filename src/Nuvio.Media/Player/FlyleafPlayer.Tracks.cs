@@ -17,6 +17,7 @@ public sealed partial class FlyleafPlayer
     private readonly Dictionary<int, string> captions = [];
     private readonly Dictionary<int, ExternalAudioStream> audioFiles = [];
     private string? audioLanguage;
+    private bool audioOutput;
     private CancellationTokenSource? secondaryRequest;
     private volatile TimedCue[] cues = [];
     private Task secondaryLoad = Task.CompletedTask;
@@ -69,6 +70,8 @@ public sealed partial class FlyleafPlayer
     private static PlaybackTrack Describe(StreamBase stream) => new(stream.StreamIndex,
         stream.Title ?? stream.Language?.TopEnglishName ?? $"Track {stream.StreamIndex + 1}", Tag(stream));
 
+    private static unsafe bool DefaultTrack(StreamBase stream) => ((int)stream.AVStream->disposition & 1) != 0;
+
     private static unsafe bool Forced(StreamBase stream) => ((int)stream.AVStream->disposition & 64) != 0;
 
     private void PrepareTracks(EnginePlayer player, TrackLanguages? preferences)
@@ -82,9 +85,11 @@ public sealed partial class FlyleafPlayer
         FindSidecars();
         var preferred = settings?.PreferredAudio(AudioTracks) ?? (preferences == null ? null :
             AudioSelection.Choose(preferences, deviceLanguage, AudioTracks.Select(t => (t.Id, t.Language)).ToArray()));
-        if (preferred is { } selected && selected != player.Audio.StreamIndex)
+        if (audioOutput && preferred is { } selected && selected != player.Audio.StreamIndex)
             player.Open(player.Audio.Streams.First(t => t.StreamIndex == selected), resync: false);
-        AudioId = player.Audio.Stream?.StreamIndex;
+        // Keep the selected language for subtitles and preferences even on a silent endpoint.
+        AudioId = audioOutput ? player.Audio.Stream?.StreamIndex : preferred ??
+            player.Audio.Streams.FirstOrDefault(DefaultTrack)?.StreamIndex ?? player.Audio.Streams.FirstOrDefault()?.StreamIndex;
         audioLanguage = AudioTracks.FirstOrDefault(t => t.Id == AudioId)?.Language;
         if (settings != null)
         {
@@ -134,21 +139,24 @@ public sealed partial class FlyleafPlayer
 
     public void SelectAudio(int id) => Post(p =>
     {
-        if (audioFiles.TryGetValue(id, out var file))
+        if (AudioTracks.FirstOrDefault(t => t.Id == id) is not { } selected) return;
+        if (audioOutput)
         {
-            if (!p.Open(file).Success) return;
+            if (audioFiles.TryGetValue(id, out var file))
+            {
+                if (!p.Open(file).Success) return;
+            }
+            else if (p.Audio.Streams.FirstOrDefault(t => t.StreamIndex == id) is not { } track || !p.Open(track).Success) return;
         }
-        else if (p.Audio.Streams.FirstOrDefault(t => t.StreamIndex == id) is not { } track || !p.Open(track).Success) return;
         AudioId = id;
-        var selected = AudioTracks.First(t => t.Id == id);
         audioLanguage = selected.Language;
         settings?.AudioSelected(selected);
-        p.Audio.Delay = AudioDelay.Ticks;
+        if (audioOutput) p.Audio.Delay = AudioDelay.Ticks;
     });
 
     public void LoadAudio(string path) => Post(p =>
     {
-        if (!File.Exists(path)) return;
+        if (!audioOutput || !File.Exists(path)) return;
         var audio = new ExternalAudioStream { Url = path, Language = Language.Unknown };
         PlaylistItem.AddExternalStream(audio, p.Playlist.Selected, "OpenDefault");
         int id = -1 - audioFiles.Count;

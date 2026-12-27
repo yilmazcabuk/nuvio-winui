@@ -162,7 +162,10 @@ public sealed partial class FlyleafPlayer : IVideoPlayer, IVideoSurface, IPlayba
             ct.ThrowIfCancellationRequested();
             player.SeekResultCompleted += OnSeek;
             SetupOutput(player);
-            var opened = player.Open(Source, defaultSubtitles: false);
+            // Without a render endpoint Flyleaf schedules asynchronous audio disable during open.
+            // Start with the video clock instead of racing that teardown on the first Play.
+            audioOutput = !Engine.Audio.Failed;
+            var opened = player.Open(Source, defaultAudio: audioOutput, defaultSubtitles: false);
             ct.ThrowIfCancellationRequested();
             if (!opened.Success || !player.CanPlay)
                 throw new InvalidOperationException("No playable media.");
