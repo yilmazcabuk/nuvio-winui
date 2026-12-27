@@ -34,6 +34,13 @@ public sealed record GuestProfile(int Slot, ProfileSettings Settings, IReadOnlyL
     private static bool Safe(string value) => !string.IsNullOrWhiteSpace(value) &&
         !value.Contains("://", StringComparison.Ordinal) && !value.Contains("enc:dpapi:", StringComparison.OrdinalIgnoreCase);
 
+    public bool SameReturnableSettings(GuestProfile other) =>
+        Settings.Sort == other.Settings.Sort && Settings.ShowContinueWatching == other.Settings.ShowContinueWatching &&
+        Settings.WatchStyle == other.Settings.WatchStyle && Settings.WatchOrder == other.Settings.WatchOrder &&
+        Settings.WatchAction == other.Settings.WatchAction && Settings.PreferFurthestEpisode == other.Settings.PreferFurthestEpisode &&
+        Settings.ShowUnairedNextUp == other.Settings.ShowUnairedNextUp &&
+        Settings.UseEpisodeThumbnails == other.Settings.UseEpisodeThumbnails;
+
     public static LibrarySort Sort(string? token) => token switch
     {
         "ADDED_DESC" => LibrarySort.AddedDescending,

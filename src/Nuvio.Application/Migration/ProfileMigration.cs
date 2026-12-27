@@ -62,7 +62,7 @@ public sealed class ProfileMigration(IMigrationWorkspace files, ILegacyProfileCo
         var exported = codec.Export(copy, Read(copy), guest);
         var check = Read(exported);
         var rows = check.Progress.ToDictionary(p => p.ProgressKey, StringComparer.Ordinal);
-        if (guest.Settings.Sort != check.Settings.Sort || guest.Progress.Count != rows.Count ||
+        if (!guest.SameReturnableSettings(check) || guest.Progress.Count != rows.Count ||
             guest.Progress.Any(p => !rows.TryGetValue(p.ProgressKey, out var copyRow) ||
                 p.Session != copyRow.Session || p.LastPositionMs != copyRow.LastPositionMs ||
                 p.DurationMs != copyRow.DurationMs || p.LastUpdatedEpochMs != copyRow.LastUpdatedEpochMs ||

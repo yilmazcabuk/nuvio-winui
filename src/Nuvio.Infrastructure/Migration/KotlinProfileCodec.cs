@@ -10,21 +10,23 @@ using Nuvio.Domain.Settings;
 
 namespace Nuvio.Infrastructure.Migration;
 
-/// <summary>Allowlist the three Kotlin stores. No account, provider, token or PIN store is loaded.</summary>
-public sealed class KotlinProfileCodec(IKotlinValueProtection? protection = null) : ILegacyProfileCodec
+/// <summary>Read only known profile fields. Keep all other values opaque in the original copy.</summary>
+public sealed partial class KotlinProfileCodec(IKotlinValueProtection? protection = null) : ILegacyProfileCodec
 {
     private const string ProtectedPrefix = "enc:dpapi:v1:";
     private static readonly JsonDocumentOptions StrictJson = new() { AllowDuplicateProperties = false };
     private const string Display = "nuvio_library_display_settings.properties";
     private const string Library = "nuvio_library.properties";
     private const string Progress = "nuvio_watch_progress.properties";
-    internal static readonly string[] Names = [Display, Library, Progress];
+    private const string Watching = "nuvio_continue_watching_preferences.properties";
+    internal static readonly string[] Names = [Display, Library, Progress, Watching];
 
     private static string Key(string name, int slot) => (name switch
     {
         Display => "library_display_settings_payload_",
         Library => "library_",
         Progress => "watch_progress_",
+        Watching => "continue_watching_preferences_",
         _ => throw new MigrationException("Unsupported preference store.")
     }) + slot.ToString(CultureInfo.InvariantCulture);
 
@@ -43,11 +45,18 @@ public sealed class KotlinProfileCodec(IKotlinValueProtection? protection = null
         var plain = protection.Unprotect(Convert.FromBase64String(encoded));
         try
         {
-            // Only project the three known payloads. Never treat an unrelated protected JSON
+            // Only project known payloads. Never treat an unrelated protected JSON
             // document (for example a session) as an empty editable preference.
             var payload = JsonNode.Parse(plain, documentOptions: StrictJson)?.AsObject() ?? throw InvalidPayload();
-            var field = name switch { Display => "sort_option", Library => "items", _ => "entries" };
-            return payload[field] != null ? payload : throw InvalidPayload();
+            var recognized = name switch
+            {
+                Display => payload["sort_option"] != null,
+                Library => payload["items"] != null,
+                Progress => payload["entries"] != null,
+                Watching => WatchingFields.Any(payload.ContainsKey),
+                _ => false
+            };
+            return recognized ? payload : throw InvalidPayload();
         }
         finally { CryptographicOperations.ZeroMemory(plain); }
     }
@@ -72,9 +81,10 @@ public sealed class KotlinProfileCodec(IKotlinValueProtection? protection = null
         var display = Payload(source, Display);
         var library = Payload(source, Library);
         var playback = Payload(source, Progress);
-        if (display == null && library == null && playback == null)
+        var watching = Payload(source, Watching);
+        if (display == null && library == null && playback == null && watching == null)
             throw new MigrationException("No supported properties for this profile.");
-        var settings = new ProfileSettings(Sort: GuestProfile.Sort(display?["sort_option"]?.GetValue<string>()));
+        var settings = ReadWatching(watching) with { Sort = GuestProfile.Sort(display?["sort_option"]?.GetValue<string>()) };
         var titles = Rows(library, "items").Select(ReadTitle).ToArray();
         var progress = Rows(playback, "entries").Select(row => ReadProgress(row, source.Slot)).ToArray();
         return new GuestProfile(source.Slot, settings, titles, progress);
@@ -124,7 +134,8 @@ public sealed class KotlinProfileCodec(IKotlinValueProtection? protection = null
         if (current.Slot != before.Slot || current.Progress.Count != before.Progress.Count ||
             !before.Titles.Select(t => (t.ContentId, t.ContentType)).ToHashSet()
                 .SetEquals(current.Titles.Select(t => (t.ContentId, t.ContentType))))
-            throw new MigrationException("Only existing playback rows and sort preferences can be returned.");
+            throw new MigrationException("Only existing playback rows and supported preferences can be returned.");
+        PatchWatching(files, original, before.Settings, current.Settings);
         if (before.Settings.Sort != current.Settings.Sort)
         {
             var display = Payload(original, Display) ?? new JsonObject();

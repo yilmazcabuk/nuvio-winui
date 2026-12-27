@@ -15,6 +15,8 @@ public sealed partial class MigrationWorkspace(
     Action<SafeFileHandle>? verifyInput = null) : IMigrationWorkspace, ISessionCopyStorage
 {
     private const int StoreLimit = 16 * 1024 * 1024;
+    // Keep the existing peak input budget even when more optional files are present.
+    private const int TotalLimit = 3 * StoreLimit;
     private const string Format = "nuvio-kotlin-copy-v1";
     private const string BackupName = "original.bin";
     private sealed record Backup(string Format, LegacyCopy Copy);
@@ -27,10 +29,15 @@ public sealed partial class MigrationWorkspace(
     {
         var directory = ExistingDirectory(source);
         var files = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+        var remaining = TotalLimit;
         foreach (var name in KotlinProfileCodec.Names)
         {
             var path = Path.Combine(directory, name);
-            try { files[name] = await ReadAsync(path, StoreLimit, ct).ConfigureAwait(false); }
+            try
+            {
+                files[name] = await ReadAsync(path, Math.Min(remaining, StoreLimit), ct).ConfigureAwait(false);
+                remaining -= files[name].Length;
+            }
             catch (FileNotFoundException) { }
         }
         return Check(new LegacyCopy(slot, files));
@@ -54,7 +61,8 @@ public sealed partial class MigrationWorkspace(
     {
         if (copy.Slot is < 1 or > 6 || copy.Files.Count == 0 ||
             copy.Files.Any(pair => !KotlinProfileCodec.Names.Contains(pair.Key, StringComparer.Ordinal) ||
-                pair.Value == null || pair.Value.Length > StoreLimit))
+                pair.Value == null || pair.Value.Length > StoreLimit) ||
+            copy.Files.Values.Sum(bytes => bytes.Length) > TotalLimit)
             throw new MigrationException("Choose a supported store copy and a profile slot from 1 to 6.");
         return copy;
     }
@@ -79,6 +87,8 @@ public sealed partial class MigrationWorkspace(
                 await JsonSerializer.SerializeAsync(file, guest.Progress, Json, ct).ConfigureAwait(false);
             var verified = await ReadGuestAsync(stage, guest.Slot, ct).ConfigureAwait(false);
             verified.Validate();
+            if (verified.Settings != guest.Settings)
+                throw new MigrationException("The guest copy did not preserve the selected preferences.");
             var recovered = await ReadBackupAsync(stage, ct).ConfigureAwait(false);
             if (recovered.Slot != guest.Slot || recovered.Files.Count != backup.Files.Count ||
                 !backup.Files.All(pair => recovered.Files.TryGetValue(pair.Key, out var bytes) && bytes.SequenceEqual(pair.Value)))
@@ -93,7 +103,8 @@ public sealed partial class MigrationWorkspace(
         CheckFile(Path.Combine(directory, FormattableString.Invariant($"playback-{slot}.json")), 4 * StoreLimit);
         var settings = await new JsonProfileSettingsStore(directory).ReadAsync(ct).ConfigureAwait(false);
         var library = await new ProtectedLibraryStore(directory, protect, unprotect).ReadAsync(slot, ct).ConfigureAwait(false);
-        if (settings == null || settings.Pending != PreferenceFields.None || library.Pending.Count != 0 || library.Cursor != null)
+        if (settings == null || !settings.IsValid() || settings.Pending != PreferenceFields.None ||
+            settings.NextUp.Pending.Count != 0 || library.Pending.Count != 0 || library.Cursor != null)
             throw new MigrationException("Use an offline guest copy without account sync data.");
         var progress = await new JsonPlaybackProgressStore(directory).ReadAsync(slot, ct).ConfigureAwait(false);
         return new GuestProfile(slot, settings.Value, library.Items.Values.ToArray(), progress);
