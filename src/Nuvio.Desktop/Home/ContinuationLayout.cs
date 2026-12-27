@@ -2,6 +2,7 @@ using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.UI.Xaml;
 using Nuvio.Application.Library;
+using Nuvio.Domain.Settings;
 using Nuvio.Domain.Streams;
 
 namespace Nuvio.Desktop.Home;
@@ -32,7 +33,7 @@ internal sealed class ContinuationLayout : ObservableObject
     }, nameof(Size));
 }
 
-internal sealed class ContinuationCard(LibraryEntry entry, ContinuationLayout layout, bool thumbnails = true)
+internal sealed class ContinuationCard(LibraryEntry entry, ContinuationLayout layout, ProfileSettings preferences)
     : TitleCard(entry), INotifyPropertyChanged
 {
     private Episode? metadata;
@@ -45,10 +46,11 @@ internal sealed class ContinuationCard(LibraryEntry entry, ContinuationLayout la
     }
 
     public ContinuationLayout Layout => layout;
-    public string EpisodeTitle => (Entry.NextEpisode ?? metadata)?.Title ?? "";
+    private Episode? DisplayedEpisode => Entry.NextEpisode ?? metadata;
+    public string EpisodeTitle => DisplayedEpisode?.Title ?? "";
     public Visibility HasEpisodeTitle => EpisodeTitle.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
-    private string? Thumbnail => thumbnails ? (Entry.NextEpisode ?? metadata)?.Thumbnail : null;
+    private string? Thumbnail => preferences.UseEpisodeThumbnails ? DisplayedEpisode?.Thumbnail : null;
+    public bool Obscure => LibraryQuery.ShouldBlurThumbnail(Entry, DisplayedEpisode, preferences);
     public string? ContinuationImage => Thumbnail ?? Backdrop;
     public string? WideImage => Thumbnail ?? Cover;
-    public string? PosterImage => Cover ?? Thumbnail;
 }
