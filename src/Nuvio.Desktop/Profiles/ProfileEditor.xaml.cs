@@ -1,0 +1,126 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
+using Nuvio.Domain.Accounts;
+
+namespace Nuvio.Desktop.Profiles;
+
+public sealed partial class ProfileEditor : ContentDialog
+{
+    private enum Operation { Identity, SetPin, ClearPin, Delete }
+    private sealed record Choice(string Name, Operation Kind)
+    {
+        public override string ToString() => Name;
+    }
+    private sealed record Picture(string Name, string? Url, ProfileAvatar? Avatar = null, bool Initials = false)
+    {
+        public override string ToString() => Name;
+    }
+    private sealed record Tint(string Name, string Hex)
+    {
+        public SolidColorBrush Brush { get; } = new(ProfileCard.Parse(Hex));
+        public override string ToString() => Name;
+    }
+
+    private readonly AccountProfile? profile;
+    private Operation Action => (ActionPicker.SelectedItem as Choice)?.Kind ?? Operation.Identity;
+
+    internal ProfileEditor(AccountProfile? profile, IReadOnlyList<ProfileAvatar> avatars)
+    {
+        this.profile = profile;
+        InitializeComponent();
+        Title = profile == null ? "Add Profile" : $"Manage {profile.Name}";
+        PrimaryButtonText = profile == null ? "Create profile" : "Save changes";
+        ProfileName.Text = profile?.Name ?? "";
+        CurrentPin.Visibility = Visible(profile?.PinEnabled == true);
+        var actions = new List<Choice> { new("Edit profile", Operation.Identity) };
+        if (profile != null)
+        {
+            actions.Add(new(profile.PinEnabled ? "Change PIN" : "Set PIN", Operation.SetPin));
+            if (profile.PinEnabled) actions.Add(new("Remove PIN", Operation.ClearPin));
+            if (profile.CanDelete()) actions.Add(new("Delete profile", Operation.Delete));
+        }
+        ActionPicker.ItemsSource = actions;
+        ActionPicker.Visibility = Visible(profile != null);
+        ActionPicker.SelectedIndex = 0;
+
+        var pictures = new List<Picture>();
+        if (profile != null && (profile.AvatarId != null || profile.AvatarUrl != null))
+            pictures.Add(new("Keep current avatar", profile.AvatarUrl ?? avatars.FirstOrDefault(a => a.Id == profile.AvatarId)?.Url));
+        pictures.Add(new("Initials", null, Initials: true));
+        pictures.AddRange(avatars.Select(a => new Picture(a.Name, a.Url, a)));
+        Avatars.ItemsSource = pictures;
+        Avatars.SelectedIndex = 0;
+
+        var colors = new List<Tint>
+        {
+            new("Blue", "#1E88E5"), new("Teal", "#26A69A"), new("Green", "#66BB6A"),
+            new("Amber", "#FFB300"), new("Coral", "#EF5350"), new("Violet", "#AB70ED"), new("Pink", "#EC407A")
+        };
+        var selected = colors.FindIndex(c => c.Hex.Equals(profile?.AvatarColorHex, StringComparison.OrdinalIgnoreCase));
+        if (selected < 0 && profile != null && new ProfileIdentity("", profile.AvatarColorHex).HasValidColor)
+            colors.Insert(0, new Tint("Current color", profile.AvatarColorHex));
+        Colors.ItemsSource = colors;
+        Colors.SelectedIndex = Math.Max(selected, 0);
+    }
+
+    private static Visibility Visible(bool value) => value ? Visibility.Visible : Visibility.Collapsed;
+
+    private void ActionChanged(object sender, SelectionChangedEventArgs args)
+    {
+        IdentityPanel.Visibility = Visible(Action == Operation.Identity);
+        DeletePanel.Visibility = Visible(Action == Operation.Delete);
+        PinPanel.Visibility = Visible(Action == Operation.SetPin);
+        ConfirmDelete.IsChecked = false;
+        Error.Visibility = Visibility.Collapsed;
+        ClearPins();
+        PrimaryButtonText = Action switch
+        {
+            Operation.Delete => "Delete profile",
+            Operation.ClearPin => "Remove PIN",
+            Operation.SetPin => "Save PIN",
+            _ => profile == null ? "Create profile" : "Save changes"
+        };
+    }
+
+    private ProfileIdentity Identity()
+    {
+        var picture = (Picture)Avatars.SelectedItem;
+        return new(ProfileName.Text, ((Tint)Colors.SelectedItem).Hex, picture.Avatar, picture.Initials);
+    }
+
+    private void Validate(ContentDialog sender, ContentDialogButtonClickEventArgs args)
+    {
+        var message = Action switch
+        {
+            Operation.Identity when Avatars.SelectedItem == null || Colors.SelectedItem == null => "Choose an avatar and profile color.",
+            Operation.Identity when !Identity().HasValidName => "Enter a name of up to 64 characters.",
+            Operation.Delete when ConfirmDelete.IsChecked != true => "Confirm permanent deletion to continue.",
+            Operation.SetPin when !AccountProfile.IsPin(NewPin.Password) => "Enter a four-digit PIN.",
+            Operation.SetPin when NewPin.Password != ConfirmPin.Password => "The new PINs do not match.",
+            _ when profile?.PinEnabled == true && !AccountProfile.IsPin(CurrentPin.Password) => "Enter the current four-digit PIN.",
+            _ => null
+        };
+        if (message == null) return;
+        args.Cancel = true;
+        Error.Text = message;
+        Error.Visibility = Visibility.Visible;
+    }
+
+    internal Task ApplyAsync(ProfilePickerViewModel model)
+    {
+        var current = CurrentPin.Password;
+        var next = NewPin.Password;
+        ClearPins();
+        return Action switch
+        {
+            Operation.Delete when ConfirmDelete.IsChecked == true => model.DeleteAsync(profile!, current),
+            Operation.SetPin => model.ChangePinAsync(profile!, current, next),
+            Operation.ClearPin => model.ChangePinAsync(profile!, current, null),
+            Operation.Identity => model.EditAsync(profile, Identity(), current),
+            _ => Task.CompletedTask
+        };
+    }
+
+    internal void ClearPins() => CurrentPin.Password = NewPin.Password = ConfirmPin.Password = "";
+}

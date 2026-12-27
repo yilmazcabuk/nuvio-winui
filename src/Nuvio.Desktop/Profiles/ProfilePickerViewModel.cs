@@ -9,19 +9,22 @@ using Windows.UI;
 
 namespace Nuvio.Desktop.Profiles;
 
-internal sealed class ProfileCard(AccountProfile profile)
+internal sealed class ProfileCard(AccountProfile? profile, bool managing, IReadOnlyList<ProfileAvatar> avatars)
 {
-    public AccountProfile Profile => profile;
-    public string Name { get; } = string.IsNullOrWhiteSpace(profile.Name) ? $"Profile {profile.ProfileIndex}" : profile.Name.Trim();
-    public string Initial => StringInfo.GetNextTextElement(Name).ToUpperInvariant();
-    public string Label => profile.PinEnabled ? $"{Name}, PIN required" : Name;
-    public string AutomationId => $"Profile{profile.ProfileIndex}";
-    public Visibility LockVisible => profile.PinEnabled ? Visibility.Visible : Visibility.Collapsed;
-    public SolidColorBrush Accent { get; } = new(Parse(profile.AvatarColorHex));
-    public SolidColorBrush Fill { get; } = new(Parse(profile.AvatarColorHex, 38));
-    public SolidColorBrush Outline { get; } = new(Parse(profile.AvatarColorHex, 102));
+    public AccountProfile? Profile => profile;
+    public string Name { get; } = profile == null ? "Add Profile" :
+        string.IsNullOrWhiteSpace(profile.Name) ? $"Profile {profile.ProfileIndex}" : profile.Name.Trim();
+    public string Initial => profile == null ? "+" : StringInfo.GetNextTextElement(Name).ToUpperInvariant();
+    public string? Image { get; } = profile?.AvatarUrl ?? avatars.FirstOrDefault(a => a.Id == profile?.AvatarId)?.Url;
+    public string Label => managing && profile != null ? $"Edit {Name}" : profile?.PinEnabled == true ? $"{Name}, PIN required" : Name;
+    public string AutomationId => profile == null ? "AddProfile" : $"Profile{profile.ProfileIndex}";
+    public Visibility LockVisible => profile?.PinEnabled == true ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility Editing => managing && profile != null ? Visibility.Visible : Visibility.Collapsed;
+    public SolidColorBrush Accent { get; } = new(Parse(profile?.AvatarColorHex ?? "969CA3"));
+    public SolidColorBrush Fill { get; } = new(Parse(profile?.AvatarColorHex ?? "969CA3", 38));
+    public SolidColorBrush Outline { get; } = new(Parse(profile?.AvatarColorHex ?? "969CA3", 102));
 
-    private static Color Parse(string hex, byte alpha = 255)
+    internal static Color Parse(string hex, byte alpha = 255)
     {
         var rgb = hex.TrimStart('#');
         if (rgb.Length != 6 || !uint.TryParse(rgb, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var value))
@@ -34,14 +37,21 @@ internal sealed class ProfilePickerViewModel : ObservableObject
 {
     private readonly AccountService accounts;
     private readonly IAccountSession session;
-    private readonly Action<AccountProfile, IReadOnlyList<LibraryTitle>> selected;
-    private readonly ProfileCard[] cards;
+    private readonly Action<AccountProfile, UnlockedProfile> selected;
+    private readonly Action<IReadOnlyList<AccountProfile>>? profilesChanged;
+    private IReadOnlyList<AccountProfile> profiles;
+    private readonly CancellationTokenSource lifetime = new();
     private CancellationTokenSource? pending;
     private int columns;
 
     public ProfileCard[][] Rows { get; private set; } = [];
     public ProfileCard? Locked { get; private set; }
-    public string Heading => Locked == null ? "Who's Watching?" : $"Enter PIN for {Locked.Name}";
+    public bool Managing { get; private set; }
+    public string ManageLabel => Managing ? "Done" : "Manage Profiles";
+    public string Heading => Managing ? "Manage Profiles" : Locked == null ? "Who's Watching?" : $"Enter PIN for {Locked.Name}";
+    public string BusyLabel => Managing ? "Updating profiles…" : "Opening your profile…";
+    public IReadOnlyList<ProfileAvatar> Avatars { get; private set; } = [];
+    public Visibility RetryVisible { get; private set; } = Visibility.Collapsed;
     public Visibility ShowProfiles => Locked == null ? Visibility.Visible : Visibility.Collapsed;
     public Visibility ShowPin => Locked == null ? Visibility.Collapsed : Visibility.Visible;
     public Visibility HasError => Error.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -49,16 +59,17 @@ internal sealed class ProfilePickerViewModel : ObservableObject
     public bool Available => pending == null;
     public Visibility Busy => Available ? Visibility.Collapsed : Visibility.Visible;
     public IRelayCommand SignOut { get; }
-    public Color DefaultColor => cards.FirstOrDefault()?.Accent.Color ?? Color.FromArgb(255, 30, 136, 229);
+    public Color DefaultColor => Rows.FirstOrDefault()?.FirstOrDefault()?.Accent.Color ?? Color.FromArgb(255, 30, 136, 229);
 
     public ProfilePickerViewModel(AccountService accounts, IAccountSession session, IReadOnlyList<AccountProfile> profiles,
-        Action<AccountProfile, IReadOnlyList<LibraryTitle>> selected, Action signOut)
+        Action<AccountProfile, UnlockedProfile> selected, Action signOut, Action<IReadOnlyList<AccountProfile>>? profilesChanged)
     {
         this.accounts = accounts;
         this.session = session;
         this.selected = selected;
-        cards = profiles.Select(p => new ProfileCard(p)).ToArray();
-        if (cards.Length == 0) Error = "No profiles are available for this account.";
+        this.profiles = profiles;
+        this.profilesChanged = profilesChanged;
+        Managing = profiles.Count == 0;
         SignOut = new RelayCommand(() => { Cancel(); signOut(); });
         Arrange(6);
     }
@@ -67,19 +78,100 @@ internal sealed class ProfilePickerViewModel : ObservableObject
     {
         if (columns == count) return;
         columns = count;
+        Rebuild();
+    }
+
+    private void Rebuild()
+    {
+        var cards = profiles.Select(p => new ProfileCard(p, Managing, Avatars)).ToList();
+        if (Managing && AccountProfile.AvailableSlot(profiles) != null && RetryVisible == Visibility.Collapsed)
+            cards.Add(new ProfileCard(null, true, []));
         Rows = cards.Chunk(columns).ToArray();
         OnPropertyChanged(nameof(Rows));
     }
 
+    public async Task LoadAvatarsAsync()
+    {
+        if (Avatars.Count > 0 || !Managing && profiles.All(p => p.AvatarId == null)) return;
+        try
+        {
+            var loaded = await accounts.AvatarsAsync(session, lifetime.Token);
+            if (lifetime.IsCancellationRequested) return;
+            Avatars = loaded;
+            Rebuild();
+        }
+        catch (AccountException) { /* Initials remain available while the catalog is offline. */ }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+    }
+
+    public void ToggleManagement()
+    {
+        if (!Available || Locked != null) return;
+        Managing = !Managing;
+        Rebuild();
+        OnPropertyChanged(string.Empty);
+    }
+
+    public Task RefreshAsync() => UpdateAsync(null);
+
+    public Task EditAsync(AccountProfile? profile, ProfileIdentity identity, string currentPin) =>
+        UpdateAsync(ct => accounts.SaveProfileAsync(session, profile, identity, currentPin, ct));
+
+    public Task ChangePinAsync(AccountProfile profile, string currentPin, string? newPin) =>
+        UpdateAsync(ct => accounts.ChangeProfilePinAsync(session, profile, currentPin, newPin, ct));
+
+    public Task DeleteAsync(AccountProfile profile, string currentPin) =>
+        UpdateAsync(ct => accounts.DeleteProfileAsync(session, profile, currentPin, ct));
+
+    private async Task UpdateAsync(Func<CancellationToken, Task>? change)
+    {
+        if (pending != null || lifetime.IsCancellationRequested) return;
+        using var operation = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
+        pending = operation;
+        Error = "";
+        OnPropertyChanged(string.Empty);
+        try
+        {
+            if (change != null)
+            {
+                try { await change(operation.Token); }
+                catch (AccountException e) { Error = e.Message; }
+            }
+            // A lost response may follow a committed change. Never reuse the old PIN policy.
+            try
+            {
+                profiles = await accounts.ProfilesAsync(session, operation.Token);
+                RetryVisible = Visibility.Collapsed;
+            }
+            catch (AccountException)
+            {
+                Error = "Could not confirm your profiles. Refresh before continuing.";
+                profiles = [];
+                RetryVisible = Visibility.Visible;
+            }
+            if (operation.IsCancellationRequested) return;
+            profilesChanged?.Invoke(profiles);
+            Rebuild();
+        }
+        catch (OperationCanceledException) when (operation.IsCancellationRequested) { }
+        finally
+        {
+            pending = null;
+            OnPropertyChanged(string.Empty);
+        }
+    }
+
     public void Cancel()
     {
+        lifetime.Cancel();
         pending?.Cancel();
         pending = null;
     }
 
     public void Back()
     {
-        Cancel();
+        pending?.Cancel();
+        pending = null;
         Error = "";
         Locked = null;
         OnPropertyChanged(string.Empty);
@@ -87,9 +179,9 @@ internal sealed class ProfilePickerViewModel : ObservableObject
 
     public async Task SelectAsync(ProfileCard card, string? pin = null)
     {
-        if (pending != null) return;
+        if (pending != null || lifetime.IsCancellationRequested || card.Profile is not { } profile) return;
         Error = "";
-        if (card.Profile.PinEnabled && pin == null)
+        if (profile.PinEnabled && pin == null)
         {
             Locked = card;
             OnPropertyChanged(string.Empty);
@@ -101,8 +193,8 @@ internal sealed class ProfilePickerViewModel : ObservableObject
         OnPropertyChanged(string.Empty);
         try
         {
-            var library = await accounts.LibraryAsync(session, card.Profile, pin, operation.Token);
-            if (!operation.IsCancellationRequested) selected(card.Profile, library);
+            var access = await accounts.UnlockAsync(session, profile, pin, operation.Token);
+            if (!operation.IsCancellationRequested) selected(profile, access);
         }
         catch (OperationCanceledException) when (operation.IsCancellationRequested) { }
         catch (AccountException error) { if (!operation.IsCancellationRequested) Error = error.Message; }

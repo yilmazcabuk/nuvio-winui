@@ -11,19 +11,23 @@ namespace Nuvio.Desktop.Profiles;
 public sealed partial class ProfilePicker : UserControl
 {
     private readonly ProfilePickerViewModel model;
+    private ProfileEditor? editor;
 
     public ProfilePicker(AccountService accounts, IAccountSession session, IReadOnlyList<AccountProfile> profiles,
-        Action<AccountProfile, IReadOnlyList<LibraryTitle>> selected, Action signOut)
+        Action<AccountProfile, UnlockedProfile> selected, Action signOut,
+        Action<IReadOnlyList<AccountProfile>>? profilesChanged = null)
     {
-        model = new ProfilePickerViewModel(accounts, session, profiles, selected, signOut);
+        model = new ProfilePickerViewModel(accounts, session, profiles, selected, signOut, profilesChanged);
         InitializeComponent();
         DataContext = model;
         SetAccent(model.DefaultColor);
+        Loaded += async (_, _) => await model.LoadAvatarsAsync();
     }
 
     public void Cancel()
     {
         model.Cancel();
+        editor?.Hide();
         Pin.Password = "";
     }
 
@@ -55,6 +59,23 @@ public sealed partial class ProfilePicker : UserControl
     private async void ChooseProfile(object sender, RoutedEventArgs args)
     {
         if (sender is not Button { DataContext: ProfileCard card }) return;
+        if (model.Managing)
+        {
+            if (editor != null || !model.Available) return;
+            var dialog = editor = new ProfileEditor(card.Profile, model.Avatars) { XamlRoot = XamlRoot };
+            try
+            {
+                if (await dialog.ShowAsync() == ContentDialogResult.Primary && IsLoaded)
+                    await dialog.ApplyAsync(model);
+            }
+            finally
+            {
+                dialog.ClearPins();
+                editor = null;
+                SetAccent(model.DefaultColor);
+            }
+            return;
+        }
         await model.SelectAsync(card);
         if (model.Locked != null)
         {
@@ -62,6 +83,14 @@ public sealed partial class ProfilePicker : UserControl
             Pin.Focus(FocusState.Programmatic);
         }
     }
+
+    private async void Manage(object sender, RoutedEventArgs args)
+    {
+        model.ToggleManagement();
+        if (model.Managing) await model.LoadAvatarsAsync();
+    }
+
+    private async void Refresh(object sender, RoutedEventArgs args) => await model.RefreshAsync();
 
     private async Task SubmitPinAsync()
     {
@@ -90,6 +119,12 @@ public sealed partial class ProfilePicker : UserControl
 
     private void HandleKey(object sender, KeyRoutedEventArgs args)
     {
+        if (args.Key == VirtualKey.Escape && model.Managing && editor == null)
+        {
+            args.Handled = true;
+            model.ToggleManagement();
+            return;
+        }
         if (args.Key != VirtualKey.Escape || model.Locked == null) return;
         args.Handled = true;
         Back(sender, args);
