@@ -138,15 +138,14 @@ public sealed partial class KotlinProfileCodec(IKotlinValueProtection? protectio
             item["source"]?.GetValue<string>() is "trakt_history" or "trakt_show_progress").Normalize();
     }
 
-    // Never infer changes to saved titles, tracker state or pending queues.
+    // Never infer changes to tracker state or pending queues.
     public LegacyCopy Export(LegacyCopy original, GuestProfile before, GuestProfile current) => ReadJson(() =>
     {
         var files = new Dictionary<string, byte[]>(original.Files, StringComparer.Ordinal);
         if (current.Slot != before.Slot || current.Slot != original.Slot ||
-            before.Progress.Select(p => p.ProgressKey).Except(current.Progress.Select(p => p.ProgressKey)).Any() ||
-            !before.Titles.Select(t => (t.ContentId, t.ContentType)).ToHashSet()
-                .SetEquals(current.Titles.Select(t => (t.ContentId, t.ContentType))))
-            throw new MigrationException("Saved titles and playback keys must stay intact.");
+            before.Progress.Select(p => p.ProgressKey).Except(current.Progress.Select(p => p.ProgressKey)).Any())
+            throw new MigrationException("The profile slot and playback keys must stay intact.");
+        PatchLibrary(files, original, before.Titles, current.Titles);
         PatchWatching(files, original, before.Settings, current.Settings);
         PatchChoices(files, original.Slot, before.Settings, current.Settings);
         if (before.Settings.Sort != current.Settings.Sort)

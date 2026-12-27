@@ -63,10 +63,22 @@ public sealed class ProfileMigration(IMigrationWorkspace files, ILegacyProfileCo
         var original = Read(copy);
         var exported = codec.Export(copy, original, guest);
         var check = Read(exported);
-        if (!guest.SameReturnableSettings(check) || !PreservesProgress(original, guest, check))
+        if (!guest.SameReturnableSettings(check) || !PreservesTitles(guest, check) ||
+            !PreservesProgress(original, guest, check))
             throw new MigrationException("The returned copy could not preserve the requested edits.");
         await files.RestoreAsync(workspace, destination, exported, ct).ConfigureAwait(false);
         return Summary(exported, check);
+    }
+
+    private static bool PreservesTitles(GuestProfile guest, GuestProfile check)
+    {
+        if (guest.Titles.Count != check.Titles.Count) return false;
+        var titles = check.Titles.ToDictionary(t => t.ContentId, StringComparer.Ordinal);
+        return guest.Titles.All(title => titles.TryGetValue(title.ContentId, out var copy) &&
+            title.ContentType == copy.ContentType && title.Name == copy.Name && title.AddedAt == copy.AddedAt &&
+            title.Description == copy.Description && title.ReleaseInfo == copy.ReleaseInfo &&
+            title.ImdbRating == copy.ImdbRating && title.Genres.SequenceEqual(copy.Genres, StringComparer.Ordinal) &&
+            title.PosterShape.Equals(copy.PosterShape, StringComparison.OrdinalIgnoreCase));
     }
 
     private static bool PreservesProgress(GuestProfile original, GuestProfile guest, GuestProfile check)
