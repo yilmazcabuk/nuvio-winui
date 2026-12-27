@@ -12,11 +12,11 @@ public sealed class PartySyncTests
     [InlineData(250, false, false, null, 1)]
     [InlineData(251, false, false, null, .95)]
     [InlineData(-1500, false, false, null, 1.05)]
-    [InlineData(1501, false, false, 10000, 1)]
+    [InlineData(1501, false, false, 10000L, 1)]
     [InlineData(-81, true, false, null, 1.05)]
     [InlineData(80, true, false, null, 1)]
     [InlineData(500, true, true, null, 1)]
-    [InlineData(501, true, true, 10000, 1)]
+    [InlineData(501, true, true, 10000L, 1)]
     public void CorrectionUsesHysteresisBeforeSeeking(int drift, bool nudging, bool paused, long? seek, double rate)
     {
         var correction = (State with { Paused = paused }).Correction(10_000 + drift, 5_000, 100_000, nudging);
