@@ -14,7 +14,7 @@ public sealed partial class MainWindow
     private readonly bool sandbox;
     private readonly DispatcherTimer sampling = new() { Interval = TimeSpan.FromMilliseconds(400) };
     private readonly DisplayWake wake = new();
-    private TrayIcon? tray;
+    private ITrayIcon? tray;
     private long overlayChanged;
     private DiscordPresence? presence;
     private Task sharing = Task.CompletedTask;

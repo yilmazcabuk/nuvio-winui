@@ -4,9 +4,16 @@ namespace Nuvio.Windows.Integration;
 
 public enum TrayAction { Open = 1, Toggle, Back, Forward, Quit }
 
+public interface ITrayIcon : IDisposable
+{
+    bool Installed { get; }
+    bool CanHide();
+    void Update(PlaybackActivity activity);
+}
+
 /// <summary>Attach to the existing window dispatcher. An unavailable notification area must never
 /// leave the window hidden with no way to restore it.</summary>
-public sealed class TrayIcon : IDisposable
+public sealed class TrayIcon : ITrayIcon
 {
     private const uint Add = 0, Modify = 1, Delete = 2;
     private const uint IconMessage = 0x8000 + 423, LeftUp = 0x202, RightUp = 0x205;
