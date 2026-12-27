@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace Nuvio.Domain.Accounts;
 
-public sealed record AccountProfile(
+public sealed partial record AccountProfile(
     string Id,
     int ProfileIndex,
     string Name,
