@@ -43,6 +43,7 @@ public sealed partial class PlayerView : UserControl
 
     public event EventHandler? BackRequested;
     public event EventHandler? FullscreenRequested;
+    public bool Failed => _player.Snapshot.Error != null;
 
     public bool IsFullscreen
     {

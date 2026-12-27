@@ -9,6 +9,7 @@ internal sealed class PlaybackHost
     private readonly PlaybackCoordinator coordinator;
     private readonly DispatcherTimer checkpoint = new() { Interval = TimeSpan.FromSeconds(15) };
     private PlayerView? view;
+    public bool Failed => view?.Failed == true;
     private bool closing;
     private bool writing;
 

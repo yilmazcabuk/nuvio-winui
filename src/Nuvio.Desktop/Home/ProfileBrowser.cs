@@ -2,9 +2,10 @@ using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Nuvio.Application.Library;
+using Nuvio.Application.Playback;
 using Nuvio.Desktop.Details;
 using Nuvio.Desktop.Player;
-using Nuvio.Domain.Library;
+using Nuvio.Desktop.Streams;
 
 namespace Nuvio.Desktop.Home;
 
@@ -19,6 +20,7 @@ internal sealed class ProfileBrowser
     private readonly HomeViewModel model;
     private readonly HomeView home;
     private PlaybackHost? playback;
+    private StreamsView? sources;
     private bool cancelled;
     private bool busy;
     private bool returning;
@@ -39,11 +41,11 @@ internal sealed class ProfileBrowser
         home.SwitchRequested += switchProfile;
         home.FullscreenRequested += ToggleFullscreen;
         home.DetailsRequested += Inspect;
-        home.ProviderRequested += () => RunAsync(async () => await ConfigureAsync());
+        home.ProviderRequested += () => RunAsync(ConfigureAsync);
         home.OpenRequested += () => RunAsync(async () =>
         {
             if (await picker.ChooseAsync() is { } path && !cancelled)
-                await PlayAsync(await model.AddAsync(path));
+                await PlayAsync(profile.Library.LocalPlayback(await model.AddAsync(path)));
         });
     }
 
@@ -54,7 +56,7 @@ internal sealed class ProfileBrowser
         {
             await model.RestoreProviderAsync();
             if (video == null) await model.ReloadAsync();
-            else await PlayAsync(await model.AddAsync(video));
+            else await PlayAsync(profile.Library.LocalPlayback(await model.AddAsync(video)));
         });
     }
 
@@ -104,18 +106,52 @@ internal sealed class ProfileBrowser
         details.BackRequested += (_, _) => ShowFeed();
         if (entry.File is { } video)
         {
-            details.PlayRequested += (_, _) => RunAsync(() => PlayAsync(video));
+            details.PlayRequested += (_, _) => RunAsync(() => PlayAsync(profile.Library.LocalPlayback(video)));
             details.RemoveRequested += (_, _) => RunAsync(async () =>
             {
                 await model.RemoveAsync(video);
                 if (!cancelled) ShowFeed();
             });
         }
+        else
+        {
+            details.SourcesRequested += (_, _) => RunAsync(() => FindSourcesAsync(entry, details));
+        }
         ShowOverlay(details);
+    }
+
+    private async Task FindSourcesAsync(LibraryEntry entry, DetailsView details, bool changeProvider = false)
+    {
+        if (changeProvider || profile.Catalog.Current == null)
+        {
+            if (!await ConfigureAsync() || cancelled) return;
+        }
+        if (profile.Catalog.Current is not { } catalog)
+        {
+            ShowFeed();
+            return;
+        }
+
+        sources?.Cancel();
+        var choices = new StreamsView(entry, profile.Catalog.Streams, catalog.Manifest);
+        sources = choices;
+        choices.BackRequested += (_, _) =>
+        {
+            if (busy || cancelled) return;
+            choices.Cancel();
+            sources = null;
+            ShowOverlay(details);
+        };
+        choices.ChangeProviderRequested += (_, _) => RunAsync(() => FindSourcesAsync(entry, details, true));
+        choices.PlayRequested += (option, episode) =>
+            RunAsync(() => PlayAsync(profile.Library.CatalogPlayback(entry.Title, option, episode)));
+        ShowOverlay(choices);
     }
 
     private void ShowFeed()
     {
+        sources?.Cancel();
+        sources = null;
         overlay.Content = null;
         overlay.Visibility = Visibility.Collapsed;
         screen.Visibility = Visibility.Visible;
@@ -136,14 +172,14 @@ internal sealed class ProfileBrowser
         home.SetFullscreen(Fullscreen);
     }
 
-    private async Task PlayAsync(LocalVideo video)
+    private async Task PlayAsync(PlaybackRequest request)
     {
         if (cancelled || playback != null) return;
         playback = new PlaybackHost(profile.CreatePlayback());
         playback.ToggleFullscreen += ToggleFullscreen;
         playback.SaveFailed += SaveFailed;
         playback.Back += ReturnFromPlayback;
-        var player = await playback.OpenAsync(profile.Library.LocalPlayback(video), Fullscreen);
+        var player = await playback.OpenAsync(request, Fullscreen);
         if (player != null && !cancelled) ShowOverlay(player);
     }
 
@@ -155,8 +191,14 @@ internal sealed class ProfileBrowser
             returning = true;
             try
             {
+                var retry = playback?.Failed == true ? sources : null;
                 await ClosePlayerAsync();
                 if (cancelled) return;
+                if (retry != null)
+                {
+                    ShowOverlay(retry);
+                    return;
+                }
                 ShowFeed();
                 await model.ReloadAsync();
             }
@@ -177,6 +219,7 @@ internal sealed class ProfileBrowser
     public void Cancel()
     {
         cancelled = true;
+        sources?.Cancel();
         home.SetCovered(true);
         model.Cancel();
     }
