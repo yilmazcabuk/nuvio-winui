@@ -79,13 +79,7 @@ public sealed class SavedLibraryService(
 
             // A bounded copy prevents edits made during upload from being acknowledged with an older request.
             foreach (var batch in state.Pending.Where(change => state.Items.ContainsKey(change.Key)).Chunk(BatchSize))
-            {
-                ct.ThrowIfCancellationRequested();
-                var items = batch.Select(change => state.Items[change.Key]).ToArray();
-                await remote.PushAsync(slot, items, ct).ConfigureAwait(false);
-                ct.ThrowIfCancellationRequested();
-                await store.EditAsync(slot, current => current.Acknowledge(batch), ct).ConfigureAwait(false);
-            }
+                await PushBatchAsync(remote, state, batch, ct).ConfigureAwait(false);
             foreach (var change in state.Pending.Where(change => !state.Items.ContainsKey(change.Key)))
             {
                 ct.ThrowIfCancellationRequested();
@@ -98,6 +92,24 @@ public sealed class SavedLibraryService(
             return changed;
         }
         finally { syncing.Release(); }
+    }
+
+    private async Task PushBatchAsync(ILibraryRemote target, SavedLibraryState state,
+        KeyValuePair<string, long>[] batch, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        var items = batch.Select(change => state.Items[change.Key]).ToArray();
+        try { await target.PushAsync(slot, items, ct).ConfigureAwait(false); }
+        catch (LibraryBatchTooLargeException) when (batch.Length > 1)
+        {
+            // Long descriptions can hit the server byte limit before the item limit.
+            var middle = batch.Length / 2;
+            await PushBatchAsync(target, state, batch[..middle], ct).ConfigureAwait(false);
+            await PushBatchAsync(target, state, batch[middle..], ct).ConfigureAwait(false);
+            return;
+        }
+        ct.ThrowIfCancellationRequested();
+        await store.EditAsync(slot, current => current.Acknowledge(batch), ct).ConfigureAwait(false);
     }
 
     private async Task<bool> PullAsync(ILibraryRemote source, long cursor, CancellationToken ct)

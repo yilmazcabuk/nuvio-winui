@@ -142,6 +142,32 @@ public sealed class SavedLibraryServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task OversizedBatchesSplitWithIndependentAcknowledgements()
+    {
+        foreach (var id in new[] { "one", "two", "three" }) await Open().AddAsync(Film with { ContentId = id });
+        server.UploadLimit = 1;
+        server.FailBatch = 4;
+        await Assert.ThrowsAsync<IOException>(() => Open().SyncAsync());
+        Assert.Equal([3, 1, 2, 1], server.Batches);
+        Assert.Equal(2, (await ReadAsync()).Pending.Count);
+        await Open().SyncAsync();
+        Assert.Equal([3, 1, 2, 1, 2, 1, 1], server.Batches);
+        Assert.Empty((await ReadAsync()).Pending);
+        await Open("B").SyncAsync();
+        Assert.Equal(3, (await ReadAsync("B")).Items.Count);
+    }
+
+    [Fact]
+    public async Task OversizedSingleTitleStaysPendingWithoutLooping()
+    {
+        await Open().AddAsync(Film);
+        server.UploadLimit = 0;
+        await Assert.ThrowsAsync<LibraryBatchTooLargeException>(() => Open().SyncAsync());
+        Assert.Single(server.Batches);
+        Assert.Single((await ReadAsync()).Pending);
+    }
+
+    [Fact]
     public async Task Interrupted501TitlePushAndPullResumeAtTheLastCommittedBatch()
     {
         await Open("B").SyncAsync();
@@ -266,6 +292,7 @@ public sealed class SavedLibraryServiceTests : IDisposable
         public Func<Task>? AfterPush { get; set; }
         public Func<Task>? AfterDelete { get; set; }
         public int FailBatch { get; set; }
+        public int UploadLimit { get; set; } = 500;
         public long? FailPageAt { get; set; }
         public bool BadPage { get; set; }
 
@@ -312,6 +339,7 @@ public sealed class SavedLibraryServiceTests : IDisposable
         public async Task PushAsync(int slot, IReadOnlyList<LibraryTitle> items, CancellationToken ct)
         {
             Batches.Add(items.Count);
+            if (items.Count > UploadLimit) throw new LibraryBatchTooLargeException();
             if (Batches.Count == FailBatch) throw new IOException();
             foreach (var title in items) Put(title);
             if (AfterPush != null) await AfterPush();

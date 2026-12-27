@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Nuvio.Application.Accounts;
+using Nuvio.Application.Library;
 using Nuvio.Domain.Accounts;
 
 namespace Nuvio.Infrastructure.Accounts;
@@ -77,6 +78,8 @@ public sealed partial class NativeAccountGateway(HttpClient client, ISessionStor
             using var response = await client.SendAsync(request, ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested();
             if (response.StatusCode == HttpStatusCode.Unauthorized && bearer != null) throw new TokenExpiredException();
+            if (response.StatusCode == HttpStatusCode.RequestEntityTooLarge && typeof(T) == typeof(PushResponse))
+                throw new LibraryBatchTooLargeException();
             if (response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden &&
                 address.EndsWith("/auth/refresh", StringComparison.Ordinal))
                 throw new RefreshRejectedException();

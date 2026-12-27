@@ -122,6 +122,16 @@ public sealed partial class NativeAccountTests
     }
 
     [Fact]
+    public async Task OversizedLibraryUploadSignalsThatASmallerBatchCanBeRetried()
+    {
+        var (_, profile) = await OpenFirstProfileAsync();
+        handler.Reply(Profiles);
+        handler.Reply("", HttpStatusCode.RequestEntityTooLarge);
+        await Assert.ThrowsAsync<LibraryBatchTooLargeException>(() =>
+            profile.PushAsync(1, [new LibraryTitle("movie", "movie", "Example")], default));
+    }
+
+    [Fact]
     public async Task PartialAcknowledgementOrUnsafeRemovalFailsWithoutDeletingAnotherTitle()
     {
         var (_, profile) = await OpenFirstProfileAsync();

@@ -3,7 +3,10 @@ using Nuvio.Domain.Library;
 
 namespace Nuvio.Application.Library;
 
-public sealed class LibrarySyncException(string message) : Exception(message);
+public class LibrarySyncException(string message) : Exception(message);
+
+/// <summary>The server rejected the entire upload before applying any items.</summary>
+public sealed class LibraryBatchTooLargeException() : LibrarySyncException("The library upload is too large.");
 
 /// <summary>Bound to one signed-in account. A successful push acknowledges the entire batch.</summary>
 public interface ILibraryRemote
