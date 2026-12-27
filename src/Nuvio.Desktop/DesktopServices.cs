@@ -136,7 +136,7 @@ internal sealed class DesktopServices : IDisposable
             new ProfilePlugins(new ProtectedProfileSnapshot<PluginRepository[]>(directory, "plugins",
                 DpapiProtector.Protect, DpapiProtector.Unprotect), new ScriptRuntime(scriptClient)),
             CloudServices.Create(directory, slot, DpapiProtector.Protect, DpapiProtector.Unprotect),
-            remote?.CreateParty(clock),
+            remote?.CreateParty(clock, () => new Nuvio.Windows.Party.PartyAudio()),
             new ServerService(new ProtectedProfileSnapshot<ServerState>(directory, "servers",
                 DpapiProtector.Protect, DpapiProtector.Unprotect), new ServerProvider(), slot, clock),
             () => new PlaybackCoordinator(progress, new MpvPlayerFactory(settings.Current.TrackLanguages()),
