@@ -152,6 +152,8 @@ public sealed class HistoryMerge
             {
                 Session = current.Session with { Title = title },
                 Watched = new WatchedHistory(count, stamp), ClearedWatch = null,
+                // A progress deletion arrives before the corresponding manual mark. Undo must restore the checkpoint.
+                HistoryOnly = current.HistoryOnly && (!completed || current.IsCompleted),
                 IsCompleted = completed, ManualCompletion = current.ManualCompletion || completed && !current.IsCompleted
             }
         };

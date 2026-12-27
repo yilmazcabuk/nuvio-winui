@@ -53,8 +53,10 @@ public sealed class HistorySyncTests : IDisposable
             => throw new InvalidOperationException();
     }
 
-    [Fact]
-    public async Task TwoClientsRecoverAHiddenEpisodeAndReverseManualCompletion()
+    [Theory]
+    [InlineData("A")]
+    [InlineData("B")]
+    public async Task TwoClientsRecoverAHiddenEpisodeAndReverseManualCompletion(string undoOn)
     {
         await Play("A").RecordAsync(Episode, 17000, 180000);
         await Sync("A").SyncAsync();
@@ -75,9 +77,10 @@ public sealed class HistorySyncTests : IDisposable
         Assert.Equal(1, (await Saved("A")).Watched?.PlayCount);
         Assert.Empty(server.Progress);
         Assert.Single(server.Watches);
-        await Play("B").MarkWatchedAsync(Episode, false);
-        await Sync("B").SyncAsync();
-        await Sync("A").SyncAsync();
+        await Play(undoOn).MarkWatchedAsync(Episode, false);
+        await Sync(undoOn).SyncAsync();
+        await Sync(undoOn == "A" ? "B" : "A").SyncAsync();
+        Assert.Equal(17000, (await Saved("B")).ResumePosition(0));
         Assert.Equal(17000, (await Saved("A")).ResumePosition(0));
         Assert.Null((await Saved("A")).Watched);
         Assert.Empty(server.Watches);
