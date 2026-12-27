@@ -17,7 +17,10 @@ public sealed partial class UpdatesDialog
         var profile = services.ForGuest(null);
         var model = new Home.HomeViewModel(profile.Library, profile.Catalog, profile.Saved, profile.Settings, profile.Sync,
             profile.NextUp, [], null, "Test", profile.Tracking, profile.Collections);
-        var host = new Home.HomeView(model, window.AppWindow.Id);
+        var host = new Home.HomeView(model, window.AppWindow.Id)
+        {
+            FlowDirection = Strings.IsRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight
+        };
         var loaded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         host.Loaded += (_, _) => loaded.TrySetResult();
         window.Content = host;
@@ -68,8 +71,37 @@ public sealed partial class UpdatesDialog
                 await showing;
             }
         }
-        model.Cancel();
         AssertUi(feed.Discarded && !feed.Retained, "Closing discards the verified download");
+        AssertUi(host.NoticeWithinBounds(), "Update banner reserves its own row above Home");
+        bool? request = null;
+        host.UpdatesRequested += download => request = download;
+        await Invoke(host.InfoButton);
+        AssertUi(request == false, "Notes request opens the dialog without downloading");
+        await Invoke(host.UpdateButton);
+        AssertUi(request == true, "The banner's Update action requests a download");
+        feed.Discarded = false;
+        using (var direct = new UpdatesDialog(service, true, downloadOnOpen: true) { XamlRoot = host.XamlRoot })
+        {
+            var opened = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            direct.Opened += (_, _) => opened.TrySetResult();
+            var displaying = direct.ShowAsync().AsTask();
+            await opened.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            try
+            {
+                AssertUi(direct.Package != null && direct.PrimaryButtonText == Strings[LabelKey.ActionInstall] &&
+                    !feed.Retained, "Banner action stages the download without installing");
+            }
+            finally
+            {
+                direct.Hide();
+                await displaying;
+            }
+        }
+        var dismissed = false;
+        host.NoticeDismissed += () => dismissed = true;
+        await Invoke(host.DismissButton);
+        AssertUi(dismissed && feed.Discarded, "Close dismisses the notice after cancelling install");
+        model.Cancel();
 
         static async Task Invoke(Button button)
         {
@@ -101,7 +133,7 @@ public sealed partial class UpdatesDialog
             Requests++;
             return Task.FromResult<IReadOnlyList<UpdateRelease>>(new UpdateRelease[]
             {
-                new("v0.1.45-beta", null, null, false, true, new ReleaseAsset[] {
+                new("v0.1.45-beta", null, "Update notes", false, true, new ReleaseAsset[] {
                     new("Nuvio-Windows-x64-0.1.45-beta.msi", 2000000), new("SHA256SUMS.txt", 90) })
             });
         }
