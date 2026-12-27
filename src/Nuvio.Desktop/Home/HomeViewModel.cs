@@ -19,7 +19,8 @@ internal sealed class TitleCard(LibraryEntry entry)
     public Visibility HasRating => entry.Title.ImdbRating.HasValue ? Visibility.Visible : Visibility.Collapsed;
     public Visibility HasProgress => entry.CanResume ? Visibility.Visible : Visibility.Collapsed;
     public double Percent => entry.Progress is { DurationMs: > 0 } p ? 100d * p.LastPositionMs / p.DurationMs : 0;
-    public string Metadata { get; } = string.Join("  •  ", new[]
+    // Only the featured card needs a metadata line. Shelves can contain thousands of titles.
+    public string Metadata => string.Join("  •  ", new[]
     {
         entry.Title.ContentType switch
         {
