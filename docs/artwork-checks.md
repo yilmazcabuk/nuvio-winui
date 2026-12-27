@@ -42,4 +42,17 @@ A clean Release publish at `920fb84` repeated the prompt journey on the same syn
 
 The [stream playback tests](../tests/Nuvio.Tests/Player/StreamPlaybackJourneyTests.cs) reproduce both server responses with libmpv. The [coordinator tests](../tests/Nuvio.Tests/Playback/PlaybackCoordinatorTests.cs) also check that catching up after a failed resume makes progress writable again. A server without byte ranges can still start playback from the beginning.
 
-These checks used controlled metadata, a public synthetic PNG and local video. Commercial provider feeds, authentication, physical keyboard input and touch gestures remain unverified here.
+## Public metadata and thumbnail checks
+
+A separate temporary C# harness used the Release assemblies from `920fb84` with public catalog and episode metadata. It used no account, private library, cookies or playback requests. Images stayed in memory. The harness discarded each frame after checking that the Windows bitmap decoder returned a nonempty image with varying colors.
+
+The [TVmaze public API](https://www.tvmaze.com/api) returned ten matches for [Planet Earth](https://api.tvmaze.com/search/shows?q=planet%20earth). The harness read that API’s JSON directly and passed the first episode’s medium image URL for each of two nature documentaries to the unmodified [Nuvio artwork loader](../src/Nuvio.Windows/Artwork/CoverSource.cs). Both direct HTTPS responses from `static.tvmaze.com` decoded successfully.
+
+| TVmaze episode list | Episodes with images | S1 E1 response | Decoded frame |
+| --- | ---: | ---: | --- |
+| [Planet Earth](https://api.tvmaze.com/shows/768/episodes) | 11 of 11 | 6,154 bytes | 250 × 140, 140,000 BGRA bytes |
+| [Planet Earth II](https://api.tvmaze.com/shows/22036/episodes) | 6 of 6 | 8,752 bytes | 250 × 140, 140,000 BGRA bytes |
+
+The [Cinemeta manifest](https://v3-cinemeta.strem.io/manifest.json) loaded through [Nuvio’s add-on adapter](../src/Nuvio.Infrastructure/Streams/AddonStreamProvider.cs). Its top movie and series catalogs returned HTTP 307 to another host. Direct metadata requests for two public series IDs returned 32 entries for [Planet Earth](https://v3-cinemeta.strem.io/meta/series/tt0795176.json) and 27 for [Cosmos](https://v3-cinemeta.strem.io/meta/series/tt0081846.json). The S1 E1 images from `episodes.metahub.space` both returned HTTP 301. The app followed none of these redirects. A secondary public [TMDB add-on](https://github.com/mrcanelas/tmdb-addon) exposed a manifest, but catalog and metadata requests failed during the check.
+
+The public checks establish direct HTTPS image decoding and identify a compatibility limit for redirecting providers. TVmaze was a test data source only. The full WinUI card and prompt checks above used controlled metadata. Public service responses may change. Authentication, physical keyboard input and touch gestures remain unverified here.
