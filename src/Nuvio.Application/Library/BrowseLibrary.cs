@@ -10,6 +10,7 @@ public sealed record LibraryEntry(LibraryTitle Title, LocalVideo? File, Playback
 {
     public bool InLibrary { get; init; } = true;
     public bool WasWatched => Progress is { IsCompleted: true } or { Watched: not null };
+    public bool CanToggleHistory => CanResume || Progress is { HistoryOnly: true, IsCompleted: false };
     public bool CanResume => Progress is { IsCompleted: false, HistoryOnly: false } && Progress.ResumePosition(0) > 0;
     internal IReadOnlyDictionary<(int Season, int Number), PlaybackProgress>? Episodes { get; init; }
 
@@ -43,17 +44,36 @@ public sealed class BrowseLibrary(LocalLibraryService files, PlaybackProgressSer
     }
 
     public PlaybackRequest LocalPlayback(LocalVideo video) =>
-        new(new PlaybackSession(profileId, video.Path, video.Path, video.Title), video.Path);
+        new(LocalSession(video), video.Path);
 
-    public PlaybackRequest CatalogPlayback(LibraryTitle title, StreamOption source, Episode? episode)
+    private PlaybackSession LocalSession(LocalVideo video) =>
+        new(profileId, video.Path, video.Path, video.Title);
+
+    public PlaybackRequest CatalogPlayback(LibraryTitle title, StreamOption source, Episode? episode) =>
+        new(CatalogSession(title, episode), source.Url);
+
+    private PlaybackSession CatalogSession(LibraryTitle title, Episode? episode)
     {
         if ((title.CatalogType(), episode) is not (("movie", null) or ("series", not null)))
             throw new ArgumentException("Select a movie or a specific series episode.", nameof(episode));
 
         var label = episode is null ? title.Name : $"{title.Name} · S{episode.Season:00}E{episode.Number:00}";
-        var session = new PlaybackSession(profileId, title.ContentId, episode?.VideoId ?? title.ContentId,
+        return new PlaybackSession(profileId, title.ContentId, episode?.VideoId ?? title.ContentId,
             label, episode?.Season, episode?.Number) { IsCatalog = true };
-        return new PlaybackRequest(session, source.Url);
+    }
+
+    public Task<PlaybackProgress?> MarkWatchedAsync(LibraryEntry entry, Episode? episode, bool watched,
+        CancellationToken ct = default)
+    {
+        var session = entry.File != null ? LocalSession(entry.File) : CatalogSession(entry.Title, episode);
+        return progress.MarkWatchedAsync(session, watched, ct);
+    }
+
+    public Task<PlaybackProgress?> SetHiddenAsync(LibraryEntry entry, bool hidden, CancellationToken ct = default)
+    {
+        if (!entry.CanToggleHistory || entry.Progress?.Session.ProfileId != profileId)
+            throw new ArgumentException("Choose a saved position on this profile.", nameof(entry));
+        return progress.SetHiddenAsync(entry.Progress.Session, hidden, ct);
     }
 
     public Task<LocalVideo> AddAsync(string selectedPath, CancellationToken ct = default) =>
