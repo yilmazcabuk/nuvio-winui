@@ -128,7 +128,7 @@ public sealed partial class NativeAccountTests
         handler.Reply(Profiles);
         handler.Reply(JsonSerializer.Serialize(Enumerable.Range(1, 100)
             .Select(n => new { content_id = $"tt{n}", content_type = "movie", name = "Title" })));
-        handler.Reply("""[{"content_id":"tt101","content_type":"series","name":"Last","runtime":"2:15","added_at":123}]""");
+        handler.Reply("""[{"content_id":"tt101","content_type":"series","name":"Last","runtime":"2:15","added_at":123,"profile_id":2}]""");
         handler.Reply(Profiles);
         var unlocked = await service.UnlockAsync(session, profile, "2222");
         var pages = handler.Calls.Where(call => call.Address == Rpc + "sync_pull_library").ToArray();
@@ -171,6 +171,9 @@ public sealed partial class NativeAccountTests
 
     [Theory]
     [InlineData("\"profile_index\":2")]
+    [InlineData("\"profile_id\":2")]
+    [InlineData("\"profile_index\":1,\"profile_id\":2")]
+    [InlineData("\"profile_index\":2,\"profile_id\":1")]
     [InlineData("\"user_id\":\"other\"")]
     public async Task LegacyRejectsLibraryRowsFromADifferentOwner(string claim)
     {

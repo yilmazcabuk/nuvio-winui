@@ -14,7 +14,8 @@ public sealed partial class NativeAccountGateway
         private sealed record TitleRow(string ContentId, string ContentType, string Name = "",
             string? UserId = null, int? ProfileIndex = null, string? Poster = null, string PosterShape = "POSTER",
             string? Background = null, string? Description = null, string? ReleaseInfo = null, string? Runtime = null,
-            float? ImdbRating = null, string[]? Genres = null, string? AddonBaseUrl = null, long AddedAt = 0)
+            float? ImdbRating = null, string[]? Genres = null, string? AddonBaseUrl = null, long AddedAt = 0,
+            int? ProfileId = null)
         {
             public LibraryTitle ToTitle() => new(ContentId, ContentType, Name)
             {
@@ -71,7 +72,8 @@ public sealed partial class NativeAccountGateway
                 foreach (var item in page)
                 {
                     if (item == null || item.UserId != null && item.UserId != UserId ||
-                        item.ProfileIndex != null && item.ProfileIndex != slot || string.IsNullOrWhiteSpace(item.ContentId) ||
+                        item.ProfileIndex != null && item.ProfileIndex != slot ||
+                        item.ProfileId != null && item.ProfileId != slot || string.IsNullOrWhiteSpace(item.ContentId) ||
                         string.IsNullOrWhiteSpace(item.ContentType) || !ids.Add((item.ContentType, item.ContentId)))
                         throw InvalidResponse();
                     titles.Add(item.ToTitle());
