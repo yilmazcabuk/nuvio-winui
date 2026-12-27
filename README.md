@@ -2,7 +2,7 @@
 
 This is the Windows client rewrite in C# and WinUI 3. The [solution](Nuvio.slnx) builds the core, platform adapters and desktop executable together. The existing Nuvio API remains a separately deployed service.
 
-**Development preview.** Watch a local file or direct stream, resume playback, manage profiles and save titles. Native accounts sync saved titles, streaming progress, watched status and WinUI preferences. All 12 themes are available to everyone, including offline guests. See the [roadmap](docs/roadmap.md) and [34-area checklist](docs/rewrite-checklist.md) for the full migration.
+**Development preview.** Browse catalogs, organize collections, play local or remote media, save offline copies and join a watch party. Native accounts sync saved titles, streaming progress, watched status and WinUI preferences. All 12 themes are available to everyone, including offline guests. See the [roadmap](docs/roadmap.md) and [34-area checklist](docs/rewrite-checklist.md) for the full migration.
 
 ## Build on Windows x64
 
@@ -48,14 +48,23 @@ Keep the publish folder together. It contains the Windows App SDK runtime, .NET,
 
 ### Try a streaming add-on
 
-1. Select **Connect an add-on** on empty Home or in Settings. Enter a trusted manifest URL over HTTPS or loopback HTTP. Native accounts can also choose a server-supplied address from **Profile add-ons**. Check the origin, then select **Connect**. Reading the list never contacts an add-on. Plugin repositories are listed for reference only.
-2. Choose a title on Home or in Search, then **View Details**. Select **Play** for a movie or **Choose episode** for a series. Pick a direct stream. The same chooser is available for supported titles in your account library.
-3. Close during playback and reopen the same profile. Resume from the title or select another episode. The chooser checks the current provider's episode list and requests fresh sources.
-4. Use **Settings → Manage add-on** to refresh, replace or remove the provider. A refresh keeps the previous shelf if its request fails. Replacing the provider clears that cache after the new provider loads successfully.
+1. Select **Connect an add-on** on empty Home or in Settings. Enter a trusted HTTPS manifest URL or use loopback HTTP for development. Native accounts can also choose a server-supplied address from **Profile add-ons**. Check the origin and choose **Connect**.
+2. Use **Settings → Manage add-on** to install another provider, refresh the selected manifest, reorder, disable or remove a provider. These choices are local to this profile. Reading a server list leaves it unchanged and never contacts its providers.
+3. Browse the Home shelves or open **Search** to filter by type, catalog or genre. Pick a title, open Details and choose a movie or episode. Select a specific stream or use **Autoplay** to try ranked sources until one starts. A manual choice stays on the selected stream.
+4. Close during playback, reopen the same profile and resume. Sources are resolved again. For series, the chooser matches season and episode numbers across providers. A provider with ambiguous episode IDs cannot supply that match.
 
-Each profile supports one active provider. Connecting, replacing or removing it changes this PC's selection. The server lists stay untouched. Home loads up to 100 titles from the first eligible catalog of each type, movie and series. Discovered titles appear separately from saved library entries. Stream-only providers can serve movies already in the library. Series also need episode metadata. Torrents, DRM, external resolvers and streams requiring custom headers remain outside the preview.
+Enabled providers can receive search terms, catalog requests and IDs for the titles and episodes you open. With Continue Watching enabled, Home can also request episode lists for Next Up, resume artwork and premieres. It checks the first 32 eligible series before continuing in the background, with up to four requests at once and a limit of 300 series per refresh. Premiere checks use up to 50 of those slots after active shows. Hidden suggestions skip the Next Up lookup. Turn off **Show Continue Watching** to stop these automatic requests. Account credentials stay separate. Exported preferences exclude hidden series IDs.
 
-The selected add-on receives IDs of titles and episodes you request. With Continue Watching enabled, Home can also request episode lists for Next Up, resume artwork and premieres. It checks the first 32 eligible series before continuing in the background, with up to four requests at once and a limit of 300 series per refresh. Premiere checks use up to 50 of those slots after active shows. Hidden suggestions skip the Next Up lookup. Turn off **Show Continue Watching** to stop these automatic requests. Account credentials stay separate. Exported preferences exclude hidden series IDs.
+### More ways to browse and watch
+
+- **Library → Collections** groups titles into ordered folders. Add a catalog to follow its current titles. Open **Calendar** in the profile menu for releases from saved or previously played series. [Details and calendar](docs/details-calendar.md) covers optional TMDB translations, spoiler settings and shuffle.
+- **Profile menu → Plugins** installs or refreshes a repository you choose. Enable individual providers and save settings as a JSON object. Install only trusted scripts. Scripts can send their settings, title IDs and episode numbers to websites. The host supports a bounded subset of JavaScript and HTTP. It cannot run arbitrary desktop extensions.
+- **Media servers** supports direct playback from [Jellyfin, Emby, Plex and Silo](docs/servers.md). **Cloud library** connects to [TorBox or Premiumize](docs/cloud.md). Connecting an account leaves cached-link resolution off until you enable it.
+- **Downloads** manages [direct transfers, torrents and Usenet](docs/transfers.md). Use the download button beside a direct stream or add a source from Downloads. Torrent transfers require explicit consent and can expose your IP to peers.
+- **Settings → Tracking** links [Trakt, Simkl or MDBList](docs/tracking.md). Choose the source shown on Home separately from sharing playback activity.
+- **Watch party** appears for [compatible native servers](docs/party.md). Start or join from the catalog player. Open the profile menu to join as a companion. Voice starts muted.
+
+### Try the offline fixtures
 
 ```powershell
 $client = './artifacts/win-x64/Nuvio.Desktop.exe'
@@ -70,7 +79,7 @@ The first command opens an isolated offline catalog with ten synthetic titles. T
 
 The [domain](src/Nuvio.Domain/) owns identity and progress rules. The [application layer](src/Nuvio.Application/) coordinates profile and playback workflows through ports. [Infrastructure](src/Nuvio.Infrastructure/), [Windows](src/Nuvio.Windows/) and [Media](src/Nuvio.Media/) contain the external implementations. [DesktopServices](src/Nuvio.Desktop/DesktopServices.cs) wires them to the WinUI client. [Architecture tests](tests/Nuvio.Tests/Architecture/DependencyTests.cs) check references, core API use and direct adapter calls in UI code.
 
-Preview files live under `%LOCALAPPDATA%\Nuvio.WinUI\Preview`. Guest, offline catalog and server/account/profile data have separate directories. Local file paths, playback IDs, positions, watch counts, pending history changes, preferences and optional search terms are plain JSON. Local video paths and playback stay on this PC. The history store excludes stream URLs. Windows DPAPI protects the selected manifest, cached catalog, saved library, pending library edits and optional refresh credential for the current Windows user.
+Preview files live under `%LOCALAPPDATA%\Nuvio.WinUI\Preview`. Guest, offline catalog and server/account/profile data have separate directories. Local file paths, playback IDs, positions, watch counts, pending history changes, preferences and optional search terms are plain JSON. Local video paths and playback stay on this PC. The history store excludes stream URLs. Windows DPAPI protects provider configurations, plugin snapshots, saved collections, cached catalogs, saved titles, pending library edits, transfer queues and optional refresh credentials for the current Windows user. Downloaded media and captions remain readable files.
 
 The optional launch prompt stores one local target in `resume-{slot}.json`. It contains the profile slot, catalog flag, title ID or local path and any season and episode numbers. The app consumes it once and looks up the current position in that profile's history.
 
@@ -82,4 +91,4 @@ The renderer currently produces 1280 × 720 software-composited frames. [Stage 5
 
 ## References
 
-The [visual fixtures](docs/reference/README.md) pin the original sources. The app icon, wordmark, JetBrains Sans files, short video fixture and x64 libmpv binary come from the desktop reference. The catalog artwork comes from the API reference. The longer test clip was generated from a solid color at four frames per second. Keep the [license](LICENSE) and review third-party notices and runtime redistribution before releasing an installer.
+The [visual fixtures](docs/reference/README.md) pin the original sources. The app icon, wordmark, provider marks, JetBrains Sans files, short video fixture and x64 libmpv binary come from the desktop reference. The catalog artwork comes from the API reference. The longer test clip was generated from a solid color at four frames per second. Keep the [license](LICENSE) and review third-party notices and runtime redistribution before releasing an installer.
