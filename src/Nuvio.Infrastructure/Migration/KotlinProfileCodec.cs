@@ -19,7 +19,8 @@ public sealed partial class KotlinProfileCodec(IKotlinValueProtection? protectio
     private const string Library = "nuvio_library.properties";
     private const string Progress = "nuvio_watch_progress.properties";
     private const string Watching = "nuvio_continue_watching_preferences.properties";
-    internal static readonly string[] Names = [Display, Library, Progress, Watching, Theme, Search, Player];
+    private const string Watched = "nuvio_watched.properties";
+    internal static readonly string[] Names = [Display, Library, Progress, Watching, Theme, Search, Player, Watched];
 
     private static string Key(string name, int slot) => (name switch
     {
@@ -27,6 +28,7 @@ public sealed partial class KotlinProfileCodec(IKotlinValueProtection? protectio
         Library => "library_",
         Progress => "watch_progress_",
         Watching => "continue_watching_preferences_",
+        Watched => "watched_",
         _ => throw new MigrationException("Unsupported preference store.")
     }) + slot.ToString(CultureInfo.InvariantCulture);
 
@@ -51,7 +53,7 @@ public sealed partial class KotlinProfileCodec(IKotlinValueProtection? protectio
             var recognized = name switch
             {
                 Display => payload["sort_option"] != null,
-                Library => payload["items"] != null,
+                Library or Watched => payload["items"] != null,
                 Progress => payload["entries"] != null,
                 Watching => WatchingFields.Any(payload.ContainsKey),
                 _ => false
@@ -82,13 +84,16 @@ public sealed partial class KotlinProfileCodec(IKotlinValueProtection? protectio
         var library = Payload(source, Library);
         var playback = Payload(source, Progress);
         var watching = Payload(source, Watching);
+        var watched = Payload(source, Watched);
         var settings = ReadChoices(source, ReadWatching(watching), out var hasChoices);
-        if (display == null && library == null && playback == null && watching == null && !hasChoices)
+        if (display == null && library == null && playback == null && watching == null && watched == null && !hasChoices)
             throw new MigrationException("No supported properties for this profile.");
         settings = settings with { Sort = GuestProfile.Sort(display?["sort_option"]?.GetValue<string>()) };
         var titles = Rows(library, "items").Select(ReadTitle).ToArray();
         var progress = Rows(playback, "entries").Select(row => ReadProgress(row, source.Slot)).ToArray();
-        return new GuestProfile(source.Slot, settings, titles, progress);
+        var guest = new GuestProfile(source.Slot, settings, titles, progress);
+        // Deliberately exclude providerPayloads, sibling aliases, tracking metadata and queue state.
+        return guest.WithWatchedItems(Rows(watched, "items").Select(ReadMark));
     });
 
     private static IEnumerable<JsonObject> Rows(JsonObject? payload, string name)
@@ -99,6 +104,11 @@ public sealed partial class KotlinProfileCodec(IKotlinValueProtection? protectio
 
     private static T Required<T>(JsonObject item, string key) =>
         item[key] is { } value ? value.GetValue<T>() : throw InvalidPayload();
+
+    private static GuestWatch ReadMark(JsonObject item) => new(
+        new WatchedItem(Required<string>(item, "id"), Required<string>(item, "type"), Required<string>(item, "name"),
+            item["season"]?.GetValue<int>(), item["episode"]?.GetValue<int>(), Required<long>(item, "markedAtEpochMs")),
+        item["videoId"]?.GetValue<string>());
 
     private static LibraryTitle ReadTitle(JsonObject item) =>
         new(Required<string>(item, "id"), Required<string>(item, "type"), Required<string>(item, "name"))
@@ -145,20 +155,24 @@ public sealed partial class KotlinProfileCodec(IKotlinValueProtection? protectio
             files[Display] = Patch(files.GetValueOrDefault(Display) ?? [], Key(Display, current.Slot), display);
         }
 
-        var progress = Payload(original, Progress);
-        if (progress != null)
+        // Compare edits with the projected guest baseline. An independent watched mark can
+        // suppress a resume without changing the underlying Kotlin checkpoint.
+        var baseline = before.Progress.ToDictionary(p => p.ProgressKey, StringComparer.Ordinal);
+        var edits = current.Progress.Where(p => !baseline.TryGetValue(p.ProgressKey, out var prior) || prior != p)
+            .ToDictionary(p => p.ProgressKey, StringComparer.Ordinal);
+        if (edits.Count != 0 && Payload(original, Progress) is { } progress)
         {
             var dirty = progress["dirtyProgressKeys"]?.AsArray().Select(k => k?.GetValue<string>()).ToHashSet();
-            var updated = current.Progress.ToDictionary(p => p.ProgressKey, StringComparer.Ordinal);
             var changed = false;
             foreach (var row in Rows(progress, "entries"))
             {
                 var prior = ReadProgress(row, current.Slot);
-                if (!updated.TryGetValue(prior.ProgressKey, out var edit) || prior.Session != edit.Session)
+                if (!edits.Remove(prior.ProgressKey, out var edit)) continue;
+                if (prior.Session != edit.Session)
                     throw new MigrationException("Playback identities changed. Keep the original copy.");
-                if (prior == edit) continue;
                 if (dirty?.Contains(prior.ProgressKey) == true || edit.HistoryOnly || prior.HistoryOnly ||
-                    edit.ManualCompletion || edit.ClearedWatch != null)
+                    edit.ManualCompletion || edit.ClearedWatch != null ||
+                    baseline[prior.ProgressKey].Watched != null && edit.Watched == null)
                     throw new MigrationException("A pending, hidden or manually edited row cannot be returned safely.");
                 row["lastPositionMs"] = edit.LastPositionMs;
                 row["durationMs"] = edit.DurationMs;
@@ -170,6 +184,8 @@ public sealed partial class KotlinProfileCodec(IKotlinValueProtection? protectio
             if (changed)
                 files[Progress] = Patch(files[Progress], Key(Progress, current.Slot), progress);
         }
+        if (edits.Count != 0)
+            throw new MigrationException("Changes to watched-only entries or playback keys cannot be returned safely.");
         return new LegacyCopy(original.Slot, files);
     });
 

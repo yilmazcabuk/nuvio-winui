@@ -6,10 +6,55 @@ namespace Nuvio.Domain.Migration;
 
 public sealed class MigrationException(string message) : Exception(message);
 
+public sealed record GuestWatch(WatchedItem Item, string? VideoId);
+
 /// <summary>The offline subset shared by the Windows clients. Sync queues belong to their original stores.</summary>
 public sealed record GuestProfile(int Slot, ProfileSettings Settings, IReadOnlyList<LibraryTitle> Titles,
     IReadOnlyList<PlaybackProgress> Progress)
 {
+    public GuestProfile WithWatchedItems(IEnumerable<GuestWatch> source)
+    {
+        var marks = new Dictionary<HistoryIdentity, GuestWatch>();
+        foreach (var mark in source)
+        {
+            var item = mark.Item;
+            var identity = HistoryIdentity.ForCatalog(item.ContentType, item.ContentId, item.Season, item.Episode);
+            // Whole series and other content types are not individual watch records in WinUI.
+            if (identity == null && item.Season == null && item.Episode == null &&
+                item.ContentType.Trim().ToLowerInvariant() is not ("movie" or "film")) continue;
+            if (identity == null || !Safe(item.ContentId) || !Safe(item.Title) || item.WatchedAt < 0 ||
+                mark.VideoId is { Length: > 0 } video && !Safe(video) || !marks.TryAdd(identity.Value, mark))
+                throw new MigrationException("Unsupported or duplicate watched identity. Keep the original copy.");
+        }
+        if (marks.Count == 0) return this;
+
+        try
+        {
+            // Use the same replay and compact UTC timestamp rules as a watched snapshot. Never
+            // run a playback completion command or persist a cursor, revision or remote account.
+            var merge = new HistoryMerge(HistoryState.FromLocal(Progress), Slot);
+            merge.ReplaceWatched(marks.Values.Select(watch => watch.Item).ToArray());
+            var rows = merge.Finish(new(0, 0)).Rows;
+            var original = Progress.ToDictionary(row => HistoryIdentity.Of(row.Session));
+            var projected = rows.Select(row =>
+            {
+                var value = row.Value;
+                var id = HistoryIdentity.Of(value.Session);
+                if (original.TryGetValue(id, out var previous))
+                    return value with { Session = previous.Session, HistoryOnly = previous.HistoryOnly };
+                // Only standalone marks need a video ID from the watched store.
+                return marks[id].VideoId is { Length: > 0 } video
+                    ? value with { Session = value.Session with { VideoId = video } }
+                    : value;
+            });
+            return this with { Progress = projected.ToArray() };
+        }
+        catch (HistoryConflictException)
+        {
+            throw new MigrationException("A watched identity conflicts with another playback entry.");
+        }
+    }
+
     public void Validate()
     {
         if (Slot is < 1 or > 6 || !Settings.IsValid()) throw new MigrationException("Invalid profile or preferences.");
