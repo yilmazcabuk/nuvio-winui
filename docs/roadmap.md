@@ -12,11 +12,15 @@ The release target is one self-contained Windows x64 MSI. The Kotlin release rem
 - The [reference captures](reference/README.md) cover Kotlin sign-in, guest Home and the original profile, history and settings controls. The [offline catalog](../tests/VisualFixtures/films.json) supplies ten titles for repeatable comparisons. It does not exercise live add-ons or establish visual parity.
 - [Windows CI](../.github/workflows/windows-ci.yml) defines locked restore, Release build, headless tests, self-contained publish and payload inspection. Interactive comparisons, installer testing and rollback remain separate release gates.
 
+### Stage 5 preview evidence
+
+[Stage 5](stage5.md) replaces the old player with Flyleaf in the WinUI client. The preview supports dual captions, local timing and speech alignment, trailers, chapter navigation, source changes, next episode, external handoff for local files, picture in picture and Windows integration. See the [player evidence](player-controls.md), [Windows checks](windows-integration.md), [language coverage](localization.md) and [x64 MSI procedure](windows-installer.md). Keep the beta on hold for the remaining [device and release checks](stage5.md#remaining-release-checks).
+
 ### Stage 4 exit evidence
 
-**Stage 4 is complete for all 22 browsing and provider demonstrations. Stage 5 is next.** The [evidence table](stage4.md) links implementation commits, repeatable C# tests, recovery scenarios and visual comparisons. Local Windows x64 verification through `da02fff` passed locked restore, 811 tests and 47 published file checks with no skipped tests or build warnings.
+**Stage 4 is complete for all 22 browsing and provider demonstrations.** The [evidence table](stage4.md) links implementation commits, repeatable C# tests, recovery scenarios and visual comparisons. Local Windows x64 verification through `da02fff` passed locked restore, 811 tests and 47 published file checks with no skipped tests or build warnings.
 
-Use the [provider guide](../README.md#more-ways-to-browse-and-watch) for collections, calendar, optional metadata, tracking, plugins, private servers, cloud files, transfers and native parties. The [operating limits](stage4.md#visual-checks-and-operating-limits) distinguish synthetic provider checks from the public catalog probe and the three-account native server rehearsal. [Flyleaf integration](#player-acceptance), installed playback checks and the release matrix remain open.
+Use the [provider guide](../README.md#more-ways-to-browse-and-watch) for collections, calendar, optional metadata, tracking, plugins, private servers, cloud files, transfers and native parties. The [operating limits](stage4.md#visual-checks-and-operating-limits) distinguish synthetic provider checks from the public catalog probe and the three-account native server rehearsal. The [Stage 5 report](stage5.md) records the replacement player and MSI checks.
 
 ### Stage 3 progress
 
@@ -139,7 +143,7 @@ Verified the code at `1d7974e` on Windows x64 build 26300 at 150% display scale.
 
 With the published app, the [150-second local fixture](../tests/Nuvio.Tests/Fixtures/resume.mp4) and a fresh guest profile, pausing wrote the 00:18 checkpoint before window close. The timestamp remained unchanged while paused. Relaunching with `--guest` showed 00:18 in Details. A second seek advanced it to 00:34.
 
-The self-contained x64 preview passed guest access, catalog search, details, playback, seek, close, restart and resume. The [local libmpv test](../tests/Nuvio.Tests/Player/LocalPlaybackJourneyTests.cs) checks profile isolation, one watch after repeated end notifications, and partial replay after restart. The [streamed libmpv test](../tests/Nuvio.Tests/Player/StreamPlaybackJourneyTests.cs) resumes at 62 seconds despite a changed episode ID and media URL, seeks to 85 seconds and checks the completed record. The [visual comparison](reference/README.md) records where the builds differ.
+The self-contained x64 preview passed guest access, catalog search, details, playback, seek, close, restart and resume. The [local playback test](../tests/Nuvio.Tests/Player/LocalPlaybackJourneyTests.cs) checks profile isolation, one watch after repeated end notifications, and partial replay after restart. The [streamed libmpv test](../tests/Nuvio.Tests/Player/StreamPlaybackJourneyTests.cs) resumes at 62 seconds despite a changed episode ID and media URL, seeks to 85 seconds and checks the completed record. The [visual comparison](reference/README.md) records where the builds differ.
 
 Isolated WinUI runs used a synthetic native API and a separate loopback add-on. A remembered account opened a PIN-protected profile, selected season 1 episode 2, played a direct source and closed. On restart the client rotated the credential, required the PIN again, reused the cached shelves and requested fresh metadata and streams. Details offered 00:16. A second seek advanced the same checkpoint to 00:32. The third launch stayed signed out. A separate locked-file run showed the deletion warning and recovered through **Forget sign-in**.
 
@@ -153,7 +157,7 @@ These checks cover the stage 2 path on this Windows installation. See the [deplo
 | [Rust core `8bcee0e`](https://github.com/yilmazcabuk/nuvio-core/blob/8bcee0ebf853a96df26ca6d71bb57fb09e8ef782/crates/domain/src/features/mod.rs) | Review all 35 domain areas and [34 application areas](https://github.com/yilmazcabuk/nuvio-core/blob/8bcee0ebf853a96df26ca6d71bb57fb09e8ef782/crates/application/src/features/mod.rs) for additional regression tests. The [Kotlin startup probe](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/desktopMain/kotlin/com/nuvio/app/Main.kt#L189) reads the optional DLL version. Port useful behavior directly to C#. |
 | [API `1d6b9d1`](https://github.com/yilmazcabuk/nuvio-api/blob/1d6b9d1f94fb75a673167765e3caf52d2ce46edd/crates/api/src/routes/discovery.rs) | Preserve discovery, [authentication](https://github.com/yilmazcabuk/nuvio-api/blob/1d6b9d1f94fb75a673167765e3caf52d2ce46edd/crates/api/src/routes/auth.rs), [sync](https://github.com/yilmazcabuk/nuvio-api/blob/1d6b9d1f94fb75a673167765e3caf52d2ce46edd/crates/api/src/routes/sync.rs) and [party](https://github.com/yilmazcabuk/nuvio-api/blob/1d6b9d1f94fb75a673167765e3caf52d2ce46edd/crates/api/src/routes/party.rs) contracts. Keep separate tests for the legacy Supabase transport. |
 
-Only the comparison and migration work needs those repositories. A fresh build must use the files in this repository, including the pinned Git LFS media binary, without a JVM, Gradle or a Rust toolchain.
+Only the comparison and migration work needs those repositories. A fresh build must use the files in this repository, including the pinned Git LFS media libraries, without a JVM, Gradle or a Rust toolchain.
 
 ## Architecture
 
@@ -163,7 +167,7 @@ Only the comparison and migration work needs those repositories. A fresh build m
 | [Application](../src/Nuvio.Application/) | Use cases, ports, profile lifetimes, retries and cancellation. Depends on Domain. |
 | [Infrastructure](../src/Nuvio.Infrastructure/) | Storage, caches, codecs, HTTP, streaming, WebSocket and provider adapters. |
 | [Windows](../src/Nuvio.Windows/) | Window metrics, artwork access, tray, activation, DPAPI, display wake and operating system integration. |
-| [Media](../src/Nuvio.Media/) | Isolate the playback engine and media helpers. The current preview uses libmpv. Stage 5 replaces it with Flyleaf. Own native handles, rendering buffers and callback teardown here. |
+| [Media](../src/Nuvio.Media/) | Host Flyleaf and FFmpeg, manage the composition swap chain, own native handles and release callbacks. Decode local speech and caption samples here. |
 | [Desktop](../src/Nuvio.Desktop/) | WinUI 3 application, XAML, resources, view models, user input, navigation and service wiring. |
 
 [Dependency tests](../tests/Nuvio.Tests/Architecture/DependencyTests.cs) enforce inward references. Run business tests against fake ports and injected clocks. Views dispatch visual changes on the UI thread. Workflows own writes and cancel obsolete requests. A playback session keeps its opening profile and media identity through the final callback, even if the viewer switches accounts.
@@ -189,7 +193,7 @@ Only the comparison and migration work needs those repositories. A fresh build m
 
 ## Player acceptance
 
-**Stage 5 will ship Flyleaf.** Keep playback identity, preferences, resume, completion and sync in Domain and Application. Implement Flyleaf behind the [player ports](../src/Nuvio.Application/Player/) and retain the WinUI controls and styling. First prove local playback and streaming under the overlays, then compare seeks, track selection, frame pacing, CPU, memory and disposal against the preview. Preserve the previous measurements and test fixtures. Remove the libmpv adapter and binary from the release, replace the native payload checks and validate the Flyleaf dependencies and redistribution notices before packaging.
+**The Stage 5 preview uses Flyleaf.** Keep playback identity, preferences, resume, completion and sync in Domain and Application. Implement Flyleaf behind the [player ports](../src/Nuvio.Application/Player/) and retain the WinUI controls and styling. First prove local playback and streaming under the overlays, then compare seeks, track selection, frame pacing, CPU, memory and disposal against the preview. Preserve the previous measurements and test fixtures. Remove the libmpv adapter and binary from the release, replace the native payload checks and validate the Flyleaf dependencies and redistribution notices before packaging.
 
 Use the [previous bridge](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/desktopMain/native/windows/player_bridge.cpp), [control styles](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/desktopMain/resources/player-ui/controls.css) and [interaction suite](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/desktopTest/player-ui/controls.test.cjs) as references. Recreate all 19 interactions in C# against native WinUI controls. Include touch reveal, seek preview, Space hold, focus, wheel routing and reduced motion. Check widths immediately above and below 768, 1024 and 1440 pixels and short windows.
 
