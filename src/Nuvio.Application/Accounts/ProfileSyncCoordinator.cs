@@ -7,7 +7,7 @@ public interface IProfileSync
 }
 
 /// <summary>A single profile's current and queued sync passes. No queue or errors survive a profile switch.</summary>
-public sealed class ProfileSyncCoordinator(IProfileSync service, CancellationToken lifetime, TimeProvider? clock = null)
+public sealed class ProfileSyncCoordinator(IProfileSync service, CancellationToken lifetime, TimeProvider clock)
 {
     private sealed class Pass
     {
@@ -18,7 +18,6 @@ public sealed class ProfileSyncCoordinator(IProfileSync service, CancellationTok
     }
 
     private readonly Lock gate = new();
-    private readonly TimeProvider time = clock ?? TimeProvider.System;
     private static readonly TimeSpan SnapshotInterval = TimeSpan.FromMinutes(30);
     private long? librarySnapshot;
     private long? historySnapshot;
@@ -66,7 +65,7 @@ public sealed class ProfileSyncCoordinator(IProfileSync service, CancellationTok
     // demand. Only the ordered worker updates these clocks, so queued callers share a successful repair.
     private async Task<ProfileSyncResult> SyncPassAsync(Pass work)
     {
-        var started = time.GetTimestamp();
+        var started = clock.GetTimestamp();
         var reconcile = work.Reconcile;
         if (Due(librarySnapshot)) reconcile |= work.Requested & ProfileResources.Library;
         if (Due(historySnapshot)) reconcile |= work.Requested & ProfileResources.History;
@@ -77,7 +76,7 @@ public sealed class ProfileSyncCoordinator(IProfileSync service, CancellationTok
             historySnapshot = result.Failed.HasFlag(ProfileResources.History) ? null : started;
         return result;
 
-        bool Due(long? last) => last == null || time.GetElapsedTime(last.Value, started) >= SnapshotInterval;
+        bool Due(long? last) => last == null || clock.GetElapsedTime(last.Value, started) >= SnapshotInterval;
     }
 
     private async Task RunAsync(Pass work)

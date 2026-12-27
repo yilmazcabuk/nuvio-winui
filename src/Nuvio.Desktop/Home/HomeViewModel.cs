@@ -195,7 +195,7 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
         if (sync == null || lifetime.IsCancellationRequested) return;
         try
         {
-            coordinator ??= new(sync, lifetime.Token);
+            coordinator ??= new(sync, lifetime.Token, TimeProvider.System);
             var result = await coordinator.RequestAsync(resources, reconcile);
             if (result == null || lifetime.IsCancellationRequested) return;
             if (result.ProfileRetired)

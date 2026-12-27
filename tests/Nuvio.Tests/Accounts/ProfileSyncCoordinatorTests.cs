@@ -60,7 +60,7 @@ public sealed class ProfileSyncCoordinatorTests
     public async Task ANewProfileRepairsEachCursorOnlyWhenItsResourceIsRequested()
     {
         var remote = new ControlledSync();
-        var sync = new ProfileSyncCoordinator(remote, default);
+        var sync = new ProfileSyncCoordinator(remote, default, new Clock());
         foreach (var (requested, expected) in new[]
         {
             (Preferences, None), (Library, Library), (Library, None), (All, History), (All, None)
@@ -74,7 +74,7 @@ public sealed class ProfileSyncCoordinatorTests
             await task;
         }
 
-        var reopened = new ProfileSyncCoordinator(remote, default);
+        var reopened = new ProfileSyncCoordinator(remote, default, new Clock());
         var fresh = reopened.RequestAsync();
         var afterSwitch = await remote.NextAsync();
         Assert.Equal(Library | History, afterSwitch.Reconcile);
@@ -116,7 +116,7 @@ public sealed class ProfileSyncCoordinatorTests
     public async Task ConcurrentRequestsMergeIntoOneFollowUpWithOnlyTheRequestedReconciliations()
     {
         var remote = new ControlledSync();
-        var sync = new ProfileSyncCoordinator(remote, default);
+        var sync = new ProfileSyncCoordinator(remote, default, new Clock());
         var first = sync.RequestAsync(Library);
         var active = await remote.NextAsync();
         Assert.Equal(Library, active.Requested);
@@ -146,7 +146,7 @@ public sealed class ProfileSyncCoordinatorTests
     public async Task AContinuousStreamReportsEachPassBeforeProcessingTheNextAndKeepsTheFinalEdit()
     {
         var remote = new ControlledSync();
-        var sync = new ProfileSyncCoordinator(remote, default);
+        var sync = new ProfileSyncCoordinator(remote, default, new Clock());
         var task = sync.RequestAsync(History);
         for (int i = 0; i < 50; i++)
         {
@@ -169,7 +169,7 @@ public sealed class ProfileSyncCoordinatorTests
     public async Task ATargetedSuccessClearsOnlyThatResourcesFailureAcrossIdlePeriods()
     {
         var remote = new ControlledSync();
-        var sync = new ProfileSyncCoordinator(remote, default);
+        var sync = new ProfileSyncCoordinator(remote, default, new Clock());
         var task = sync.RequestAsync();
         (await remote.NextAsync()).Complete(History, Preferences | Plugins);
         Assert.Equal(Preferences | Plugins, (await task.WaitAsync(Timeout))!.Failed);
@@ -193,7 +193,7 @@ public sealed class ProfileSyncCoordinatorTests
     {
         using var profile = new CancellationTokenSource();
         var remote = new ControlledSync();
-        var sync = new ProfileSyncCoordinator(remote, profile.Token);
+        var sync = new ProfileSyncCoordinator(remote, profile.Token, new Clock());
         var active = sync.RequestAsync();
         var call = await remote.NextAsync();
         var queued = sync.RequestAsync(All, true);
@@ -213,7 +213,7 @@ public sealed class ProfileSyncCoordinatorTests
     public async Task AConfirmedSlotChangeRetiresOnlyItsCoordinator()
     {
         var oldRemote = new ControlledSync();
-        var old = new ProfileSyncCoordinator(oldRemote, default);
+        var old = new ProfileSyncCoordinator(oldRemote, default, new Clock());
         var stale = old.RequestAsync();
         var active = await oldRemote.NextAsync();
         var queued = old.RequestAsync(History);
@@ -224,7 +224,7 @@ public sealed class ProfileSyncCoordinatorTests
         Assert.Equal(1, oldRemote.Count);
 
         var nextRemote = new ControlledSync();
-        var next = new ProfileSyncCoordinator(nextRemote, default);
+        var next = new ProfileSyncCoordinator(nextRemote, default, new Clock());
         var fresh = next.RequestAsync(History);
         (await nextRemote.NextAsync()).Complete(History);
         Assert.Equal(new ProfileSyncResult(History, None), await fresh.WaitAsync(Timeout));
@@ -234,7 +234,7 @@ public sealed class ProfileSyncCoordinatorTests
     public async Task UnexpectedBackendFaultCannotWedgeTheNextPass()
     {
         var remote = new ControlledSync();
-        var sync = new ProfileSyncCoordinator(remote, default);
+        var sync = new ProfileSyncCoordinator(remote, default, new Clock());
         Assert.Null(await sync.RequestAsync(None));
         var failed = sync.RequestAsync(History);
         var active = await remote.NextAsync();

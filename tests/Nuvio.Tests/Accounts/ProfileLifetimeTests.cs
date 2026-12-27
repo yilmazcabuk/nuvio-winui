@@ -130,7 +130,7 @@ public sealed partial class NativeAccountTests
                 new ProfileSettingsService(new JsonProfileSettingsStore(root.FullName), profile, 1),
                 new SavedLibraryService(new ProtectedLibraryStore(root.FullName, b => b, b => b), 1, TimeProvider.System, profile),
                 new HistorySyncService(new JsonHistoryStore(root.FullName), 1, profile), new ProfileProviders(profile));
-            var sync = new ProfileSyncCoordinator(service, default);
+            var sync = new ProfileSyncCoordinator(service, default, TimeProvider.System);
             handler.Calls.Clear();
             handler.Reply("""{"settings":{}}""");
             handler.Reply(replaced ? Profiles.Replace("profile-1", "replacement")
