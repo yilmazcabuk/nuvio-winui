@@ -1,5 +1,4 @@
 using Nuvio.Application.Settings;
-using Nuvio.Domain.Membership;
 using Nuvio.Domain.Settings;
 using Nuvio.Infrastructure.Settings;
 
@@ -18,18 +17,14 @@ public sealed class ProfilePreferenceTests : IDisposable
         Assert.Equal(ProfileTheme.White, preferences.ColorTheme);
         Assert.False(preferences.Amoled);
         Assert.False(preferences.RecentSearchesEnabled);
-        Assert.Equal([ProfileTheme.White, ProfileTheme.Crimson, ProfileTheme.Ocean, ProfileTheme.Violet,
-            ProfileTheme.Emerald, ProfileTheme.Amber, ProfileTheme.Rose], ThemeAccess.Available(_ => false));
-        Assert.Equal(ProfileTheme.White, ThemeAccess.Resolve((ProfileTheme)999, _ => true));
+        Assert.False((preferences with { ColorTheme = (ProfileTheme)999 }).IsValid());
     }
 
+    public static TheoryData<ProfileTheme> Themes => new(Enum.GetValues<ProfileTheme>());
+
     [Theory]
-    [InlineData(ProfileTheme.Gold, CosmeticEntitlement.GoldTheme)]
-    [InlineData(ProfileTheme.Jade, CosmeticEntitlement.JadeTheme)]
-    [InlineData(ProfileTheme.RoseGold, CosmeticEntitlement.RoseGoldTheme)]
-    [InlineData(ProfileTheme.ArcticBlue, CosmeticEntitlement.ArcticBlueTheme)]
-    [InlineData(ProfileTheme.Graphite, CosmeticEntitlement.GraphiteTheme)]
-    public async Task EachRestrictedThemeNeedsItsCurrentGrantEvenAfterImport(ProfileTheme theme, CosmeticEntitlement grant)
+    [MemberData(nameof(Themes))]
+    public async Task GuestsCanImportEveryThemeAndKeepItAfterRestart(ProfileTheme theme)
     {
         var settings = Open();
         var path = Path.Combine(root.FullName, "theme.json");
@@ -37,12 +32,7 @@ public sealed class ProfilePreferenceTests : IDisposable
         await settings.SaveAsync(await settings.PreviewImportAsync(path, settings.Current));
         var restored = Open();
         await restored.LoadAsync();
-        var requested = restored.Current.ColorTheme;
-        Assert.Equal(theme, requested);
         Assert.True(restored.Current.Amoled);
-        Assert.Equal(ProfileTheme.White, ThemeAccess.Resolve(requested, other => other != grant));
-        Assert.Equal(theme, ThemeAccess.Resolve(requested, other => other == grant));
-        Assert.Equal(ProfileTheme.White, ThemeAccess.Resolve(requested, _ => false));
         Assert.Equal(theme, restored.Current.ColorTheme);
     }
 

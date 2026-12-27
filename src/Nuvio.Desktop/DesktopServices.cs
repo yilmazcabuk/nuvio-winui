@@ -45,8 +45,8 @@ internal sealed class DesktopServices : IDisposable
 
     public AccountService Accounts { get; }
 
-    public DesktopServices() => Accounts = new(new NativeAccountGateway(client, new DpapiSessionStore(root), allowLegacy: true),
-        TimeProvider.System);
+    public DesktopServices() =>
+        Accounts = new(new NativeAccountGateway(client, new DpapiSessionStore(root), allowLegacy: true));
 
     public ProfileServices ForAccount(IAccountSession session, UnlockedProfile unlocked) =>
         Create(ProfileDirectory.ForAccount(root, session.IsLegacy ? "legacy:" + session.Server : session.Server,
