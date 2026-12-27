@@ -1,0 +1,251 @@
+using Microsoft.UI;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Animation;
+using Nuvio.Application.Player.Controls;
+using Nuvio.Domain.Streams;
+
+namespace Nuvio.Desktop.Player;
+
+public sealed partial class PlayerView
+{
+    private Action? _nextEpisode;
+    private Action? _changeSource;
+    private Action? _external;
+    private Func<bool, CancellationToken, Task<IReadOnlyList<StreamOption>>>? _loadStreams;
+    private Action<bool, StreamOption>? _playStream;
+    private CancellationTokenSource? _operation;
+    private Button? _returnTo;
+    private Storyboard? _panelAnimation;
+
+    private bool MenuOpen => Modal.Visibility == Visibility.Visible || partyDialog != null;
+
+    internal void EnableNextEpisode(Action next) => _nextEpisode = next;
+    internal void EnableChangeSource(Action change) => _changeSource = change;
+
+    internal void EnableExternal(string player, Action open)
+    {
+        _external = open;
+        var label = PlayerLayout.ExternalLabel(true, player)!;
+        AutomationProperties.SetName(External, label);
+        ToolTipService.SetToolTip(External, label);
+    }
+
+    internal void EnableStreams(Func<bool, CancellationToken, Task<IReadOnlyList<StreamOption>>> loadStreams,
+        Action<bool, StreamOption> playStream)
+    {
+        _loadStreams = loadStreams;
+        _playStream = playStream;
+    }
+
+    private void OpenExternal(object sender, RoutedEventArgs args) => _external?.Invoke();
+
+    private void OpenMenu(string title, object? from = null)
+    {
+        CancelHold();
+        _operation?.Cancel();
+        _operation = null;
+        if (!MenuOpen) _returnTo = from as Button;
+        Reveal();
+        PanelRows.Children.Clear();
+        _trackRows = null;
+        AlignmentHost.Content = null;
+        AlignmentHost.Visibility = Visibility.Collapsed;
+        PanelCard.Visibility = Visibility.Visible;
+        Modal.Visibility = Visibility.Visible;
+        PanelTitle.Text = title;
+        PanelScroll.ChangeView(null, 0, null, true);
+        ClosePanel.Focus(FocusState.Keyboard);
+        _panelAnimation?.Stop();
+        if (_overlay.Animate) _panelAnimation = FadeIn(PanelCard);
+    }
+
+    private void CloseMenu(object sender, RoutedEventArgs args) => CloseMenu();
+    private void DismissModal(object sender, TappedRoutedEventArgs args) => CloseMenu();
+
+    private void CloseMenu()
+    {
+        if (Modal.Visibility != Visibility.Visible) return;
+        _operation?.Cancel();
+        _operation = null;
+        _panelAnimation?.Stop();
+        _trackRows = null;
+        PanelRows.Children.Clear();
+        AlignmentHost.Content = null;
+        Modal.Visibility = Visibility.Collapsed;
+        if (_detached) return;
+        Reveal();
+        if (_returnTo?.Focus(FocusState.Keyboard) != true) Focus(FocusState.Programmatic);
+        _returnTo = null;
+    }
+
+    private void Complete(Action? action)
+    {
+        CloseMenu();
+        action?.Invoke();
+    }
+
+    private TextBlock Label(string text, bool section = false)
+    {
+        var label = new TextBlock
+        {
+            Text = text,
+            TextWrapping = TextWrapping.Wrap,
+            FontFamily = (FontFamily)Microsoft.UI.Xaml.Application.Current.Resources[section ? "StrongFace" : "BodyFace"],
+            FontSize = section ? 16 : 14,
+            Opacity = section ? 1 : .78,
+            Margin = new Thickness(10, section ? 12 : 6, 10, 6)
+        };
+        PanelRows.Children.Add(label);
+        return label;
+    }
+
+    private Button Row(string label, Action click, bool? selected = null, StackPanel? container = null, string? detail = null)
+    {
+        var content = new StackPanel { Spacing = 3 };
+        content.Children.Add(new TextBlock
+        {
+            FontFamily = (FontFamily)Microsoft.UI.Xaml.Application.Current.Resources["StrongFace"],
+            FontSize = 16, Text = (selected == true ? "✓  " : "") + label, TextWrapping = TextWrapping.Wrap
+        });
+        if (!string.IsNullOrWhiteSpace(detail)) content.Children.Add(new TextBlock
+        {
+            FontFamily = (FontFamily)Microsoft.UI.Xaml.Application.Current.Resources["BodyFace"],
+            FontSize = 13, Text = detail, Opacity = .72, TextWrapping = TextWrapping.Wrap, MaxLines = 4,
+            TextTrimming = TextTrimming.CharacterEllipsis
+        });
+        var button = new Button
+        {
+            HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left,
+            Content = content, CornerRadius = new(14), Padding = new(14, 10, 14, 10), MinHeight = 44,
+            BorderThickness = new(0),
+            Background = new SolidColorBrush(selected == true
+                ? ColorHelper.FromArgb(255, 38, 56, 79) : ColorHelper.FromArgb(18, 255, 255, 255))
+        };
+        AutomationProperties.SetName(button, selected == true ? $"{label}, selected" : label);
+        if (!string.IsNullOrWhiteSpace(detail)) AutomationProperties.SetHelpText(button, detail);
+        button.Click += (_, _) => click();
+        (container ?? PanelRows).Children.Add(button);
+        return button;
+    }
+
+    private void Option(string title, bool enabled, Action<bool> apply)
+    {
+        var toggle = new ToggleSwitch
+        {
+            IsOn = enabled, OnContent = title, OffContent = title, Margin = new Thickness(10, 2, 0, 2)
+        };
+        AutomationProperties.SetName(toggle, title);
+        toggle.Toggled += (_, _) => apply(toggle.IsOn);
+        PanelRows.Children.Add(toggle);
+    }
+
+    private void ShowSettings(object sender, RoutedEventArgs args)
+    {
+        OpenMenu("Video settings", sender);
+        Row(_crop ? "Fit video" : "Fill screen", () => Complete(() => ToggleFit(this, args)));
+        if (_controls != null)
+        {
+            if (_controls.HardwareAvailable)
+                Option("Hardware decoding", _controls.HardwareEnabled, _controls.SetHardware);
+            else Label("Hardware decoding unavailable for this video.");
+            if (party?.Snapshot == null) Option("Hold to play at 2×", _allowBoost, value => _allowBoost = value);
+            Row("Speed", () => ShowSpeed(sender, args));
+            Row("Subtitles", () => ShowSubtitles(sender, args));
+            Row("Audio", () => ShowAudio(sender, args));
+        }
+        Option("Reduce motion", _overlay.ReduceMotion, value =>
+        {
+            _overlay.ReduceMotion = value;
+            UpdateMotion();
+        });
+        Option("Show title on pause", _showPause, value => _showPause = value);
+        if (_chapters.Count > 0) Row("Chapters", () => ShowChapters(sender, args));
+        if (_changeSource != null) Row("Sources", () => ShowSources(sender, args));
+        if (_nextEpisode != null) Row("Next episode", () => PlayNext(sender, args));
+        if (_external != null) Row(AutomationProperties.GetName(External), () => Complete(_external));
+        if (party != null) Row("Watch party", () => Complete(() => ShowParty(sender, args)));
+        Label("These controls apply to the current video.");
+    }
+
+    private void ShowSpeed(object sender, RoutedEventArgs args)
+    {
+        if (_controls == null) return;
+        OpenMenu("Playback speed", sender);
+        if (party?.Snapshot != null)
+        {
+            Label("Playback speed follows the watch party.");
+            return;
+        }
+        foreach (var speed in new[] { .25, .5, .75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4 })
+            Row($"{speed:0.##}×", () => Complete(() => _controls.SetRate(speed)), _controls.Rate == speed);
+    }
+
+    private void ShowChapters(object sender, RoutedEventArgs args)
+    {
+        OpenMenu("Chapters", sender);
+        foreach (var chapter in _chapters)
+            Row(chapter.Title, () => Complete(() => SeekTo(chapter.Start.TotalSeconds)),
+                detail: FormatTime((long)chapter.Start.TotalSeconds));
+    }
+
+    private void ShowSources(object sender, RoutedEventArgs args) => OpenStreams(sender, false);
+    private void PlayNext(object sender, RoutedEventArgs args) => OpenStreams(sender, true);
+
+    private void OpenStreams(object sender, bool next)
+    {
+        Action? fallback = next ? _nextEpisode : _changeSource;
+        if (_loadStreams == null || _playStream == null)
+        {
+            Complete(fallback);
+            return;
+        }
+        OpenMenu(next ? "Next episode" : "Sources", sender);
+        Row(next ? "Play next episode" : "Choose another provider", () => Complete(fallback));
+        var results = new PlaybackMenu<StreamOption>();
+        var list = new StackPanel { Spacing = 4 };
+        var status = Label("");
+        Row("Reload", () => LoadStreams(next, status, list, results));
+        PanelRows.Children.Add(list);
+        LoadStreams(next, status, list, results);
+    }
+
+    private async void LoadStreams(bool next, TextBlock status, StackPanel list, PlaybackMenu<StreamOption> results)
+    {
+        _operation?.Cancel();
+        using var request = _operation = new CancellationTokenSource();
+        status.Text = "Finding streams…";
+        Show(status, true);
+        try
+        {
+            var items = await _loadStreams!(next, request.Token);
+            if (request.IsCancellationRequested || _detached) return;
+            Show(status, items.Count == 0);
+            status.Text = items.Count == 0 ? "No streams available." : "";
+            var change = results.Update(items);
+            if (change == MenuChange.None) return;
+            if (change == MenuChange.Replace) list.Children.Clear();
+            for (int i = list.Children.Count; i < results.Rows.Count; i++)
+            {
+                var item = results.Rows[i];
+                Row(item.Name, () => Complete(() => _playStream?.Invoke(next, item)),
+                    container: list, detail: item.Description);
+            }
+            if (_overlay.Animate && list.Children.Count > 0 && change == MenuChange.Replace) FadeIn(list);
+        }
+        catch (OperationCanceledException) when (request.IsCancellationRequested) { }
+        catch (Exception)
+        {
+            // The provider error can include credentials or a private URL.
+            if (!request.IsCancellationRequested && !_detached)
+                status.Text = "Couldn’t load streams. Try again or choose another source.";
+        }
+        finally
+        {
+            if (ReferenceEquals(_operation, request)) _operation = null;
+        }
+    }
+}

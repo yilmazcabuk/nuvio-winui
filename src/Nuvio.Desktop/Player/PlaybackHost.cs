@@ -1,9 +1,13 @@
+using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
+using Nuvio.Application.Alignment;
 using Nuvio.Application.Party;
 using Nuvio.Application.Playback;
 using Nuvio.Application.Player;
+using Nuvio.Application.Player.Controls;
 using Nuvio.Application.Servers;
 using Nuvio.Application.Tracking;
+using Nuvio.Domain.Streams;
 
 namespace Nuvio.Desktop.Player;
 
@@ -14,6 +18,8 @@ internal sealed class PlaybackHost
     private readonly TrackingService? tracking;
     private readonly PartyService? party;
     private readonly ServerPlayback? server;
+    private readonly AppWindow? window;
+    private readonly SubtitleAlignment? alignment;
     private TrackingPlayback? reports;
     private Task? close;
     private readonly DispatcherTimer checkpoint = new() { Interval = TimeSpan.FromSeconds(15) };
@@ -27,11 +33,25 @@ internal sealed class PlaybackHost
     public event Action? ToggleFullscreen;
     public event Action? SaveFailed;
     public event Action? CheckpointSaved;
+    public event Action? NextEpisode;
+    public event Action? ChangeSource;
+    public event Action? OpenExternal;
+    public bool CanOpenExternal { get; set; }
+    public bool CanChangeSource { get; set; }
+    public bool CanPlayNext { get; set; }
+    public string ExternalPlayerName { get; set; } = "external player";
+    public Func<bool, CancellationToken, Task<IReadOnlyList<StreamOption>>>? LoadStreamsAsync { get; set; }
+    public Action<bool, StreamOption>? PlayStream { get; set; }
+    public string? Guide { get; set; }
+    public IReadOnlyList<PlayerChapter> Chapters { get; set; } = [];
+    public PlayerSkip? Skip { get; set; }
 
     public PlaybackHost(PlaybackCoordinator coordinator, TrackingService? tracking = null, PartyService? party = null,
-        ServerPlayback? server = null)
+        ServerPlayback? server = null, AppWindow? window = null, SubtitleAlignment? alignment = null)
     {
         this.coordinator = coordinator;
+        this.window = window;
+        this.alignment = alignment;
         this.server = server;
         this.tracking = server == null ? tracking : null;
         this.party = server == null ? party : null;
@@ -42,7 +62,16 @@ internal sealed class PlaybackHost
     {
         var player = await coordinator.OpenAsync(request);
         if (closing) return null;
-        view = new(player, request.Session.Title) { IsFullscreen = fullscreen };
+        view = new(player, request.Session.Title, window, alignment)
+        {
+            IsFullscreen = fullscreen, ShellSession = request.Session
+        };
+        view.ConfigureOverlay(Guide, Chapters, Skip);
+        if (CanOpenExternal) view.EnableExternal(ExternalPlayerName, () => OpenExternal?.Invoke());
+        if (CanPlayNext) view.EnableNextEpisode(() => NextEpisode?.Invoke());
+        if (CanChangeSource) view.EnableChangeSource(() => ChangeSource?.Invoke());
+        if (LoadStreamsAsync != null && PlayStream != null)
+            view.EnableStreams(LoadStreamsAsync, PlayStream);
         if (party != null) view.EnableParty(party, request.Session);
         view.BackRequested += (_, _) => Back?.Invoke();
         view.FullscreenRequested += (_, _) => ToggleFullscreen?.Invoke();
@@ -103,8 +132,17 @@ internal sealed class PlaybackHost
                 view.Detach();
             }
         }
-        return close ??= Task.WhenAll(coordinator.CloseAsync(exitingApp),
-            reports?.DisposeAsync().AsTask() ?? Task.CompletedTask,
-            server?.DisposeAsync().AsTask() ?? Task.CompletedTask);
+        return close ??= ReleaseAsync(exitingApp);
+    }
+
+    private async Task ReleaseAsync(bool exitingApp)
+    {
+        try
+        {
+            await Task.WhenAll(coordinator.CloseAsync(exitingApp),
+                reports?.DisposeAsync().AsTask() ?? Task.CompletedTask,
+                server?.DisposeAsync().AsTask() ?? Task.CompletedTask);
+        }
+        finally { alignment?.ReleaseFiles(); }
     }
 }

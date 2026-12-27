@@ -1,38 +1,41 @@
-using System.Runtime.InteropServices.WindowsRuntime;
+using Microsoft.UI.Input;
+using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
-using Microsoft.UI.Xaml.Media.Imaging;
+using Nuvio.Application.Alignment;
+using Nuvio.Application.Player.Controls;
 using Nuvio.Application.Player;
-using global::Windows.System;
+using global::Windows.UI.ViewManagement;
 
 namespace Nuvio.Desktop.Player;
 
 public sealed partial class PlayerView : UserControl
 {
-    private static readonly TimeSpan PlaybackInterval = TimeSpan.FromMilliseconds(16);
+    private static readonly TimeSpan PlaybackInterval = TimeSpan.FromMilliseconds(40);
     private static readonly TimeSpan IdleInterval = TimeSpan.FromMilliseconds(250);
     private readonly IVideoPlayer _player;
-    private readonly WriteableBitmap _bitmap;
-    private readonly Stream _bitmapStream;
-    private readonly int _frameBytes;
+    private readonly AppWindow? _window;
+    private readonly InputActivationListener? _activation;
+    private readonly IPlaybackControls? _controls;
+    private readonly SubtitleAlignment? _alignment;
+    private readonly UISettings _system = new();
+    private readonly PlaybackInput _input = new();
+    private readonly PlaybackOverlay _overlay = new();
     private readonly DispatcherTimer _timer = new() { Interval = PlaybackInterval };
     private readonly TranslateTransform _seekPoint = new();
     private readonly TranslateTransform _seekBubble = new() { Y = -31 };
     private readonly TranslateTransform _volumePoint = new();
-    private byte[]? _staging;
+    private bool _crop;
     private bool _idle;
     private bool _detached;
     private bool _updating;
-    private bool _overControls;
     private bool _remaining;
-    private bool _hasPicture;
     private bool _fullscreen;
     private double _lastAudibleVolume = 100;
-    private long _lastActivity;
     private long _tapAt;
     private long _hideMessageAt;
     private long _seekAt;
@@ -61,17 +64,27 @@ public sealed partial class PlayerView : UserControl
         }
     }
 
-    public PlayerView(IVideoPlayer player, string title)
+    public PlayerView(IVideoPlayer player, string title, AppWindow? window = null, SubtitleAlignment? alignment = null)
     {
         _player = player;
-        _bitmap = new WriteableBitmap(player.Width, player.Height);
-        _bitmapStream = _bitmap.PixelBuffer.AsStream();
-        _frameBytes = checked(player.Width * player.Height * 4);
+        _controls = player as IPlaybackControls;
+        _window = window;
+        _alignment = alignment;
         InitializeComponent();
-        if (!new global::Windows.UI.ViewManagement.UISettings().AnimationsEnabled)
-            Chrome.OpacityTransition = null;
-        Video.Source = _bitmap;
-        MediaTitle.Text = title;
+        Video.Attach(player);
+        if (window != null)
+        {
+            _activation = InputActivationListener.GetForWindowId(window.Id);
+            _activation.InputActivationChanged += ActivationChanged;
+            window.Changed += WindowChanged;
+        }
+        _system.AnimationsEnabledChanged += AnimationsChanged;
+        UpdateMotion();
+        AddHandler(PointerWheelChangedEvent, new PointerEventHandler(WheelInput), true);
+        SeekSlider.AddHandler(PointerPressedEvent, new PointerEventHandler(StartScrub), true);
+        SeekSlider.AddHandler(PointerReleasedEvent, new PointerEventHandler(EndScrub), true);
+        SeekSlider.AddHandler(PointerCaptureLostEvent, new PointerEventHandler(EndScrub), true);
+        MediaTitle.Text = PauseTitle.Text = title;
         SeekPoint.RenderTransform = _seekPoint;
         SeekBubble.RenderTransform = _seekBubble;
         VolumePoint.RenderTransform = _volumePoint;
@@ -91,39 +104,19 @@ public sealed partial class PlayerView : UserControl
     public void Detach()
     {
         if (_detached) return;
+        CancelHold();
         _detached = true;
+        CloseMenu();
+        if (_activation != null) _activation.InputActivationChanged -= ActivationChanged;
+        _system.AnimationsEnabledChanged -= AnimationsChanged;
+        if (_window != null) _window.Changed -= WindowChanged;
+        if (_compact) RestorePresenter();
         CloseParty();
         _timer.Stop();
         _timer.Tick -= RefreshPlayer;
         IsHitTestVisible = false;
         IsEnabled = false;
-        Video.Source = null;
-        _bitmapStream.Dispose();
-    }
-
-    private unsafe bool CopyFrame()
-    {
-        // WinRT normally exposes the bitmap memory directly. Only borrow it for this synchronous copy.
-        if (_staging is null && _bitmapStream is UnmanagedMemoryStream memory &&
-            memory.CanWrite && memory.CanSeek && memory.Length >= _frameBytes)
-        {
-            memory.Position = 0;
-            byte* pixels = null;
-            try { pixels = memory.PositionPointer; }
-            catch (NotSupportedException) { } // SafeBuffer-backed streams do not expose their pointer.
-            if (pixels != null)
-            {
-                bool copied = _player.TryCopyFrame(new Span<byte>(pixels, _frameBytes));
-                GC.KeepAlive(memory);
-                return copied;
-            }
-        }
-
-        _staging ??= new byte[_frameBytes];
-        if (!_player.TryCopyFrame(_staging)) return false;
-        _bitmapStream.Position = 0;
-        _bitmapStream.Write(_staging, 0, _staging.Length);
-        return true;
+        Video.Detach();
     }
 
     private void RefreshPlayer(object? sender, object args)
@@ -136,18 +129,14 @@ public sealed partial class PlayerView : UserControl
             RequestBack();
             return;
         }
-        if (CopyFrame())
-        {
-            _bitmap.Invalidate();
-            _hasPicture = true;
-        }
         long now = Environment.TickCount64;
+        if (!_locked && !MenuOpen) ApplyInput(_input.Tick(now));
         if (_tapAt != 0 && now >= _tapAt)
         {
             _tapAt = 0;
             TogglePlayback();
         }
-        if (_seekAt != 0 && now >= _seekAt)
+        if (!_scrubbing && _seekAt != 0 && now >= _seekAt)
         {
             _seekAt = 0;
             if (!TryPartyControl(position: (long)_requestedPosition.TotalMilliseconds))
@@ -164,7 +153,14 @@ public sealed partial class PlayerView : UserControl
 
         if (state.Error != null)
         {
+            CancelHold();
+            CloseMenu();
+            UnlockControls();
+            Opening.Visibility = Visibility.Collapsed;
             LoadingRing.IsActive = false;
+            PauseInfo.Visibility = Visibility.Collapsed;
+            Captions.Visibility = Visibility.Collapsed;
+            SkipPrompt.Visibility = Visibility.Collapsed;
             Footer.Visibility = Visibility.Collapsed;
             Message.Text = $"Playback error\n{state.Error}";
             MessagePanel.Visibility = Visibility.Visible;
@@ -173,17 +169,9 @@ public sealed partial class PlayerView : UserControl
             PlaybackFailed?.Invoke();
             return;
         }
-        bool loading = !state.IsReady || !_hasPicture;
-        if (LoadingRing.IsActive != loading) LoadingRing.IsActive = loading;
-        SetIdle(state.IsPaused && !loading && _tapAt == 0 && _seekAt == 0 &&
-            _hideMessageAt == 0 && now - _lastActivity >= 500);
-        if (state.IsReady && !state.IsPaused && !_overControls && now - _lastActivity >= 3500 &&
-            Chrome.IsHitTestVisible && FocusManager.GetFocusedElement(XamlRoot) is not Control { FocusState: FocusState.Keyboard })
-        {
-            Chrome.Opacity = 0;
-            Chrome.IsHitTestVisible = false;
-            Focus(FocusState.Programmatic);
-        }
+        RefreshOverlays(state, now);
+        SetIdle(state.IsPaused && state.IsReady && _tapAt == 0 && _seekAt == 0 && !_input.Holding &&
+            _hideMessageAt == 0 && now - _overlay.Activity >= 500);
         if (_previous == state) return;
         _updating = true;
         try
@@ -202,7 +190,7 @@ public sealed partial class PlayerView : UserControl
                 VolumeSlider.Value = state.Volume;
                 UpdateVolume(state.Volume);
             }
-            if (_seekAt == 0)
+            if (!_scrubbing && _seekAt == 0)
             {
                 SeekSlider.Value = state.Duration > TimeSpan.Zero
                     ? Math.Clamp(state.Position / state.Duration, 0, 1) * SeekSlider.Maximum : 0;
@@ -238,30 +226,6 @@ public sealed partial class PlayerView : UserControl
         UpdateClock(state.Position, state.Duration);
     }
 
-    private void ViewResized(object sender, SizeChangedEventArgs args)
-    {
-        var width = args.NewSize.Width;
-        var (side, inset, title, button, icon) = width switch
-        {
-            >= 1440 => (28, 28, 28, 44, 26),
-            >= 1024 => (24, 24, 24, 42, 24),
-            >= 768 => (20, 20, 22, 38, 22),
-            _ => (20, 16, 18, 38, 22)
-        };
-        Header.Margin = new Thickness(0, inset, side, 0);
-        Footer.Margin = new Thickness(side, 0, side, inset);
-        MediaTitle.FontSize = title;
-        Fullscreen.Width = Fullscreen.Height = ClosePlayer.Width = ClosePlayer.Height = button;
-        CloseIcon.Width = CloseIcon.Height = ExpandIcon.Width = ExpandIcon.Height = RestoreIcon.Width = RestoreIcon.Height = icon;
-        Clock.FontSize = width > 760 ? 18 : 12;
-        Status.Spacing = width > 760 ? 18 : 8;
-        Transport.Spacing = width > 760 ? 10 : 2;
-        Resize.Visibility = VisibleWhen(width >= 490);
-        Forward.Visibility = Rewind.Visibility = VisibleWhen(width >= 380);
-        VolumeTrack.Visibility = VisibleWhen(width >= 630);
-        Played.Width = Math.Max(0, width - 2 * side) * SeekSlider.Value / SeekSlider.Maximum;
-    }
-
     private void SetIdle(bool idle)
     {
         if (_idle == idle) return;
@@ -275,20 +239,20 @@ public sealed partial class PlayerView : UserControl
     private void Reveal()
     {
         SetIdle(false);
-        _lastActivity = Environment.TickCount64;
-        if (Chrome.IsHitTestVisible) return;
-        Chrome.IsHitTestVisible = true;
-        Chrome.Opacity = 1;
+        _overlay.Reveal(Environment.TickCount64);
+        ApplyChrome();
     }
-
-    private void RevealControls(object sender, PointerRoutedEventArgs args) => Reveal();
-    private void ControlsEntered(object sender, PointerRoutedEventArgs args) { _overControls = true; Reveal(); }
-    private void ControlsExited(object sender, PointerRoutedEventArgs args) { _overControls = false; Reveal(); }
 
     private void SliderFocusChanged(object sender, RoutedEventArgs args)
     {
         var outline = ReferenceEquals(sender, SeekSlider) ? SeekOutline : VolumeOutline;
-        outline.Visibility = VisibleWhen(((Slider)sender).FocusState == FocusState.Keyboard);
+        bool keyboard = ((Slider)sender).FocusState == FocusState.Keyboard;
+        outline.Visibility = VisibleWhen(keyboard);
+        if (ReferenceEquals(sender, SeekSlider))
+        {
+            if (keyboard) PreviewAt(SeekSlider.Value / SeekSlider.Maximum);
+            else if (!_scrubbing) ClearPreview();
+        }
     }
 
     private void ShowMessage(string text)
@@ -297,21 +261,6 @@ public sealed partial class PlayerView : UserControl
         Message.Text = text;
         MessagePanel.Visibility = Visibility.Visible;
         _hideMessageAt = Environment.TickCount64 + 900;
-    }
-
-    private void OnVideoTapped(object sender, TappedRoutedEventArgs args)
-    {
-        bool hidden = !Chrome.IsHitTestVisible;
-        Reveal();
-        Focus(FocusState.Programmatic);
-        if (hidden && args.PointerDeviceType == Microsoft.UI.Input.PointerDeviceType.Touch) return;
-        _tapAt = _lastActivity + 220;
-    }
-
-    private void OnVideoDoubleTapped(object sender, DoubleTappedRoutedEventArgs args)
-    {
-        _tapAt = 0;
-        ToggleFullscreen();
     }
 
     private void TogglePlayback(object sender, RoutedEventArgs args) => TogglePlayback();
@@ -324,16 +273,10 @@ public sealed partial class PlayerView : UserControl
 
     private void ToggleFit(object sender, RoutedEventArgs args)
     {
-        Video.Stretch = Video.Stretch == Stretch.Uniform ? Stretch.UniformToFill : Stretch.Uniform;
-        ShowMessage(Video.Stretch == Stretch.Uniform ? "Fit" : "Fill");
-    }
-
-    private void ToggleFullscreen(object sender, RoutedEventArgs args) => ToggleFullscreen();
-    private void ToggleFullscreen()
-    {
-        Reveal();
-        IsFullscreen = !IsFullscreen;
-        FullscreenRequested?.Invoke(this, EventArgs.Empty);
+        _crop = !_crop;
+        Video.SetFit(_crop);
+        FitLabel.Text = _crop ? "Fill" : "Fit";
+        ShowMessage(FitLabel.Text);
     }
 
     private void CloseClicked(object sender, RoutedEventArgs args) => RequestBack();
@@ -369,32 +312,11 @@ public sealed partial class PlayerView : UserControl
         var ratio = args.NewValue / SeekSlider.Maximum;
         Played.Width = SeekTrack.ActualWidth * ratio;
         if (!_updating) SeekTo(ratio * _player.Snapshot.Duration.TotalSeconds);
+        if (_scrubbing || SeekSlider.FocusState == FocusState.Keyboard) PreviewAt(ratio);
     }
-
-    private void ShowSeekPreview(object sender, PointerRoutedEventArgs args)
-    {
-        double width = SeekTrack.ActualWidth;
-        if (width <= 0) return;
-        double x = Math.Clamp(args.GetCurrentPoint(SeekTrack).Position.X, 0, width);
-        PreviewTime.Text = FormatTime((long)(_player.Snapshot.Duration.TotalSeconds * x / width));
-        SeekPoint.Visibility = SeekBubble.Visibility = Visibility.Visible;
-        _seekPoint.X = x - 8;
-        _seekBubble.X = Math.Clamp(x - SeekBubble.ActualWidth / 2, 0, Math.Max(0, width - SeekBubble.ActualWidth));
-    }
-
-    private void HideSeekPreview(object sender, PointerRoutedEventArgs args) =>
-        SeekPoint.Visibility = SeekBubble.Visibility = Visibility.Collapsed;
 
     private void ToggleMute(object sender, RoutedEventArgs args) => ToggleMute();
     private void ToggleMute() => SetVolume(_player.Snapshot.Volume > 0 ? 0 : _lastAudibleVolume);
-
-    private void AdjustVolume(object sender, PointerRoutedEventArgs args)
-    {
-        var input = args.GetCurrentPoint(this).Properties;
-        if (input.IsHorizontalMouseWheel || input.MouseWheelDelta == 0) return;
-        SetVolume(_player.Snapshot.Volume + Math.Sign(input.MouseWheelDelta) * 5);
-        args.Handled = true;
-    }
 
     private void SetVolume(double value)
     {
@@ -420,36 +342,4 @@ public sealed partial class PlayerView : UserControl
         VolumeFill.Width = _volumePoint.X + VolumePoint.Width / 2;
     }
 
-    private void HandleShortcut(object sender, KeyRoutedEventArgs args)
-    {
-        if (_detached) return;
-        if (args.Key == VirtualKey.Tab) { Reveal(); return; }
-        if (args.Key == VirtualKey.Space && FocusManager.GetFocusedElement(XamlRoot) is Button { FocusState: FocusState.Keyboard })
-            return;
-        if (VolumeSlider.FocusState == FocusState.Keyboard && args.Key is VirtualKey.Left or VirtualKey.Right)
-            return;
-        if (args.KeyStatus.WasKeyDown && args.Key is VirtualKey.Space or VirtualKey.K or VirtualKey.F or VirtualKey.M or VirtualKey.F11)
-            return;
-        switch (args.Key)
-        {
-            case VirtualKey.Escape when IsFullscreen: ToggleFullscreen(); break;
-            case VirtualKey.Escape: RequestBack(); break;
-            case VirtualKey.F:
-            case VirtualKey.F11: ToggleFullscreen(); break;
-            case VirtualKey.Space:
-            case VirtualKey.K: TogglePlayback(); break;
-            case VirtualKey.J:
-            case VirtualKey.Left: Jump(-10); break;
-            case VirtualKey.L:
-            case VirtualKey.Right: Jump(10); break;
-            case VirtualKey.M: ToggleMute(); break;
-            case VirtualKey.Up: SetVolume(_player.Snapshot.Volume + 5); break;
-            case VirtualKey.Down: SetVolume(_player.Snapshot.Volume - 5); break;
-            case >= VirtualKey.Number0 and <= VirtualKey.Number9:
-                SeekTo(_player.Snapshot.Duration.TotalSeconds * ((int)args.Key - (int)VirtualKey.Number0) / 10);
-                break;
-            default: return;
-        }
-        args.Handled = true;
-    }
 }
