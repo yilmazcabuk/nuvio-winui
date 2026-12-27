@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
@@ -22,6 +23,21 @@ internal sealed class ThemeChoice(ProfileTheme theme)
 
 public sealed partial class SettingsDialog : ContentDialog
 {
+    private static string LanguageLabel(string code) => code switch
+    {
+        "device" => "Device language",
+        "default" => "Default (media file)",
+        "none" => "None",
+        "bn" => "Bengali",
+        "zh-CN" => "Chinese (Simplified)",
+        "zh-TW" => "Chinese (Traditional)",
+        "tl" => "Filipino",
+        "pt" => "Portuguese (Portugal)",
+        "sw" => "Swahili",
+        "zu" => "Zulu",
+        _ => CultureInfo.GetCultureInfo(code).EnglishName
+    };
+
     private static readonly (LibrarySort Value, string Label)[] SortChoices =
     [
         (LibrarySort.Default, "Default order"),
@@ -67,6 +83,8 @@ public sealed partial class SettingsDialog : ContentDialog
         Interval.ItemsSource = ProfileSettings.RotationIntervals.Select(seconds => $"{seconds} seconds").ToArray();
         SortOrder.ItemsSource = SortChoices.Select(choice => choice.Label).ToArray();
         WatchFilter.ItemsSource = FilterChoices.Select(choice => choice.Label).ToArray();
+        AudioLanguage.ItemsSource = PlaybackLanguages.Audio.Select(LanguageLabel).ToArray();
+        SubtitleLanguage.ItemsSource = PlaybackLanguages.Subtitles.Select(LanguageLabel).ToArray();
         if (membership != null)
         {
             var queue = DispatcherQueue;
@@ -109,6 +127,8 @@ public sealed partial class SettingsDialog : ContentDialog
         Interval.SelectedIndex = ProfileSettings.RotationIntervals.ToList().IndexOf(value.RotationSeconds);
         ContinueWatching.IsOn = value.ShowContinueWatching;
         Fullscreen.IsOn = value.StartFullscreen;
+        AudioLanguage.SelectedIndex = PlaybackLanguages.Audio.ToList().IndexOf(value.PreferredAudioLanguage);
+        SubtitleLanguage.SelectedIndex = PlaybackLanguages.Subtitles.ToList().IndexOf(value.PreferredSubtitleLanguage);
         SortOrder.SelectedIndex = Array.FindIndex(SortChoices, choice => choice.Value == value.Sort);
         WatchFilter.SelectedIndex = Array.FindIndex(FilterChoices, choice => choice.Value == value.Filter);
     }
@@ -120,7 +140,9 @@ public sealed partial class SettingsDialog : ContentDialog
         ContinueWatching.IsOn, Fullscreen.IsOn,
         SortOrder.SelectedIndex >= 0 ? SortChoices[SortOrder.SelectedIndex].Value : settings.Current.Sort,
         WatchFilter.SelectedIndex >= 0 ? FilterChoices[WatchFilter.SelectedIndex].Value : settings.Current.Filter,
-        requestedTheme, PureBlack.IsOn, RememberSearches.IsOn);
+        requestedTheme, PureBlack.IsOn, RememberSearches.IsOn,
+        AudioLanguage.SelectedIndex >= 0 ? PlaybackLanguages.Audio[AudioLanguage.SelectedIndex] : settings.Current.PreferredAudioLanguage,
+        SubtitleLanguage.SelectedIndex >= 0 ? PlaybackLanguages.Subtitles[SubtitleLanguage.SelectedIndex] : settings.Current.PreferredSubtitleLanguage);
 
     private async void Import(object sender, RoutedEventArgs args) => await TransferAsync(import: true);
     private async void Export(object sender, RoutedEventArgs args) => await TransferAsync(import: false);

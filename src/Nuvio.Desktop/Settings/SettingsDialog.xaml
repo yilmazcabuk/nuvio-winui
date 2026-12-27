@@ -154,11 +154,30 @@
             </Border>
             <TextBlock Style="{StaticResource GroupTitle}" Text="Playback"/>
             <Border Style="{StaticResource Card}">
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="0,9">
-                    <TextBlock x:Name="FullscreenLabel" Style="{StaticResource Label}" Text="Start playback in fullscreen"/>
-                    <ToggleSwitch x:Name="Fullscreen" Grid.Column="1" Style="{StaticResource Switch}"
-                                  AutomationProperties.LabeledBy="{Binding ElementName=FullscreenLabel}" AutomationProperties.AutomationId="StartFullscreen"/>
-                </Grid>
+                <StackPanel>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="0,9">
+                        <TextBlock x:Name="FullscreenLabel" Style="{StaticResource Label}" Text="Start playback in fullscreen"/>
+                        <ToggleSwitch x:Name="Fullscreen" Grid.Column="1" Style="{StaticResource Switch}"
+                                      AutomationProperties.LabeledBy="{Binding ElementName=FullscreenLabel}" AutomationProperties.AutomationId="StartFullscreen"/>
+                    </Grid>
+                    <Border Height="1" Background="{StaticResource FineBorder}"/>
+                    <StackPanel Padding="0,12" Spacing="8">
+                        <TextBlock x:Name="AudioLabel" Style="{StaticResource Label}" Text="Preferred audio language"/>
+                        <ComboBox x:Name="AudioLanguage" Style="{StaticResource Picker}" HorizontalAlignment="Stretch"
+                                  MaxDropDownHeight="288" IsTextSearchEnabled="True"
+                                  AutomationProperties.LabeledBy="{Binding ElementName=AudioLabel}"
+                                  AutomationProperties.AutomationId="PreferredAudioLanguage"/>
+                    </StackPanel>
+                    <Border Height="1" Background="{StaticResource FineBorder}"/>
+                    <StackPanel Padding="0,12" Spacing="8">
+                        <TextBlock x:Name="SubtitleLabel" Style="{StaticResource Label}" Text="Preferred subtitle language"/>
+                        <ComboBox x:Name="SubtitleLanguage" Style="{StaticResource Picker}" HorizontalAlignment="Stretch"
+                                  MaxDropDownHeight="288" IsTextSearchEnabled="True"
+                                  AutomationProperties.LabeledBy="{Binding ElementName=SubtitleLabel}"
+                                  AutomationProperties.AutomationId="PreferredSubtitleLanguage"/>
+                        <TextBlock Style="{StaticResource Description}" Text="Language choices apply when you start a video with matching tracks."/>
+                    </StackPanel>
+                </StackPanel>
             </Border>
             <StackPanel x:Name="FileActions" Spacing="10">
                 <TextBlock Style="{StaticResource GroupTitle}" Text="Profile preferences"/>
