@@ -58,7 +58,11 @@ public sealed partial class TrackingRemote(HttpClient client, TimeProvider? cloc
         }
         try
         {
-            using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
+            // ResponseHeadersRead ends HttpClient's own deadline before a stalled body has finished.
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            deadline.CancelAfter(client.Timeout);
+            using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, deadline.Token)
+                .ConfigureAwait(false);
             var status = (int)response.StatusCode;
             if (status == 401) throw new TrackingException(TrackingFailure.Expired);
             if (status == 429)
@@ -69,8 +73,8 @@ public sealed partial class TrackingRemote(HttpClient client, TimeProvider? cloc
             if (status >= 500) throw new TrackingException(TrackingFailure.Unavailable);
             if (!response.IsSuccessStatusCode && !(polling && status == 400)) throw Rejected();
             if (response.Content.Headers.ContentLength > 8 * 1024 * 1024) throw Invalid();
-            await response.Content.LoadIntoBufferAsync(8 * 1024 * 1024, ct).ConfigureAwait(false);
-            var bytes = await response.Content.ReadAsByteArrayAsync(ct).ConfigureAwait(false);
+            await response.Content.LoadIntoBufferAsync(8 * 1024 * 1024, deadline.Token).ConfigureAwait(false);
+            var bytes = await response.Content.ReadAsByteArrayAsync(deadline.Token).ConfigureAwait(false);
             var result = bytes.Length == 0 ? default : JsonSerializer.Deserialize<JsonElement>(bytes);
             if (status == 400)
             {

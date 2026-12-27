@@ -174,6 +174,28 @@ public sealed class TrackingRemoteTests
             api.ReadAsync(state, default))).Reason);
     }
 
+    [Fact]
+    public async Task StalledBodyRespectsTheClientDeadlineAfterHeadersArrive()
+    {
+        using var client = new HttpClient(new Handler((_, _) => new(HttpStatusCode.OK) { Content = new StalledBody() }))
+        {
+            Timeout = TimeSpan.FromMilliseconds(80)
+        };
+        var remote = new TrackingRemote(client);
+        var failure = await Assert.ThrowsAsync<TrackingException>(() =>
+            remote.ReadAsync(State(Tracker.Simkl), default).WaitAsync(TimeSpan.FromSeconds(3)));
+        Assert.Equal(TrackingFailure.Unavailable, failure.Reason);
+    }
+
+    private sealed class StalledBody : HttpContent
+    {
+        protected override bool TryComputeLength(out long length) { length = -1; return false; }
+        protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context) =>
+            throw new InvalidOperationException("Expected a body deadline.");
+        protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context, CancellationToken ct) =>
+            Task.Delay(Timeout.Infinite, ct);
+    }
+
     private static HttpResponseMessage Json(string value, HttpStatusCode status = HttpStatusCode.OK) =>
         new(status) { Content = new StringContent(value) };
 
