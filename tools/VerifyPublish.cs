@@ -30,6 +30,14 @@ if (views.Length == 0) throw new InvalidDataException("WinUI source not found. R
 var binaries = File.ReadLines("native/win-x64/FFmpeg/SHA256SUMS").Select(line => line.Split("  "))
     .ToDictionary(row => "FFmpeg/" + row[1], row => row[0], StringComparer.OrdinalIgnoreCase);
 if (binaries.Count != 7) throw new InvalidDataException("Expected seven FFmpeg libraries.");
+if (args is ["--native"])
+{
+    foreach (var (file, digest) in binaries)
+        if (!Hash(Path.Combine("native/win-x64", file)).Equals(digest, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException($"Invalid native dependency {file}. Check Git LFS before running tests.");
+    Console.WriteLine($"Verified {binaries.Count} FFmpeg libraries before loading native code.");
+    return;
+}
 var satellites = Directory.EnumerateFiles("src/Nuvio.Application/Localization", "Labels.*.resx")
     .Select(path => Path.GetFileNameWithoutExtension(path)["Labels.".Length..] + "/Nuvio.Application.resources.dll")
     .ToArray();
@@ -66,6 +74,9 @@ foreach (var root in args.Select(Path.GetFullPath))
 
 if (args.Length == 2)
 {
+    if (Directory.EnumerateFiles(output, "*", SearchOption.AllDirectories).Count() !=
+        Directory.EnumerateFiles(args[1], "*", SearchOption.AllDirectories).Count())
+        throw new InvalidDataException("Installer payload file count mismatch.");
     int files = 0;
     foreach (var path in Directory.EnumerateFiles(output, "*", SearchOption.AllDirectories))
     {

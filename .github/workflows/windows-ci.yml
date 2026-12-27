@@ -29,6 +29,9 @@ jobs:
       - name: Restore locked dependencies
         run: dotnet restore Nuvio.slnx --locked-mode
 
+      - name: Check native inputs before playback tests
+        run: dotnet run --file tools/VerifyPublish.cs -- --native
+
       - name: Build release
         run: dotnet build Nuvio.slnx --configuration Release --no-restore
 
@@ -41,7 +44,7 @@ jobs:
       - name: Publish self-contained WinUI desktop
         run: >-
           dotnet publish src/Nuvio.Desktop/Nuvio.Desktop.csproj --configuration Release
-          --runtime win-x64 --self-contained true --no-restore --output artifacts/win-x64
+          --runtime win-x64 --self-contained true --no-restore --output artifacts/win-x64 -p:DebugType=None
 
       - name: Verify the self-contained Flyleaf payload
         run: dotnet run --file tools/VerifyPublish.cs -- artifacts/win-x64
@@ -56,6 +59,7 @@ jobs:
           dotnet run --project tests/InstallerImage -c Release -- $msi
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $image = "$pwd\artifacts\admin"
+          New-Item -ItemType Directory -Path $image | Out-Null
           $install = Start-Process msiexec.exe -WindowStyle Hidden -PassThru -Wait -ArgumentList "/a `"$msi`" /qn TARGETDIR=`"$image`""
           if ($install.ExitCode) { exit $install.ExitCode }
           dotnet run --file tools/VerifyPublish.cs -- artifacts/win-x64 "$image\PFiles64\Nuvio"
