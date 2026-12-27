@@ -7,7 +7,7 @@ public interface IProfileSync
 }
 
 /// <summary>A single profile's current and queued sync passes. No queue or errors survive a profile switch.</summary>
-public sealed class ProfileSyncCoordinator(IProfileSync service, CancellationToken lifetime)
+public sealed class ProfileSyncCoordinator(IProfileSync service, CancellationToken lifetime, TimeProvider? clock = null)
 {
     private sealed class Pass
     {
@@ -18,6 +18,10 @@ public sealed class ProfileSyncCoordinator(IProfileSync service, CancellationTok
     }
 
     private readonly Lock gate = new();
+    private readonly TimeProvider time = clock ?? TimeProvider.System;
+    private static readonly TimeSpan SnapshotInterval = TimeSpan.FromMinutes(30);
+    private long? librarySnapshot;
+    private long? historySnapshot;
     private Pass? pending;
     private TaskCompletionSource? idle;
     private ProfileResources failed;
@@ -57,6 +61,25 @@ public sealed class ProfileSyncCoordinator(IProfileSync service, CancellationTok
         lock (gate) return idle?.Task ?? Task.CompletedTask;
     }
 
+    // Native event IDs are allocated before commit and shared across profiles. A late commit can fall
+    // behind a saved cursor, and a gap alone proves nothing. Repair on first use and periodically on
+    // demand. Only the ordered worker updates these clocks, so queued callers share a successful repair.
+    private async Task<ProfileSyncResult> SyncPassAsync(Pass work)
+    {
+        var started = time.GetTimestamp();
+        var reconcile = work.Reconcile;
+        if (Due(librarySnapshot)) reconcile |= work.Requested & ProfileResources.Library;
+        if (Due(historySnapshot)) reconcile |= work.Requested & ProfileResources.History;
+        var result = await service.SyncAsync(work.Requested, reconcile, lifetime).ConfigureAwait(false);
+        if (reconcile.HasFlag(ProfileResources.Library))
+            librarySnapshot = result.Failed.HasFlag(ProfileResources.Library) ? null : started;
+        if (reconcile.HasFlag(ProfileResources.History))
+            historySnapshot = result.Failed.HasFlag(ProfileResources.History) ? null : started;
+        return result;
+
+        bool Due(long? last) => last == null || time.GetElapsedTime(last.Value, started) >= SnapshotInterval;
+    }
+
     private async Task RunAsync(Pass work)
     {
         while (true)
@@ -64,7 +87,7 @@ public sealed class ProfileSyncCoordinator(IProfileSync service, CancellationTok
             try
             {
                 lifetime.ThrowIfCancellationRequested();
-                var result = await service.SyncAsync(work.Requested, work.Reconcile, lifetime).ConfigureAwait(false);
+                var result = await SyncPassAsync(work).ConfigureAwait(false);
                 lifetime.ThrowIfCancellationRequested();
                 failed = (failed & ~work.Requested) | (result.Failed & work.Requested);
                 if (result.ProfileRetired)

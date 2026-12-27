@@ -9,6 +9,14 @@ public sealed class ProfileSyncCoordinatorTests
     private const ProfileResources Library = ProfileResources.Library;
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(5);
 
+    private sealed class Clock : TimeProvider
+    {
+        private long ticks;
+        public override long TimestampFrequency => TimeSpan.TicksPerSecond;
+        public override long GetTimestamp() => ticks;
+        public void Advance(int minutes) => ticks += TimeSpan.FromMinutes(minutes).Ticks;
+    }
+
     private sealed record Call(ProfileResources Requested, ProfileResources Reconcile, CancellationToken Lifetime)
     {
         public TaskCompletionSource<ProfileSyncResult> Reply { get; } =
@@ -46,6 +54,62 @@ public sealed class ProfileSyncCoordinatorTests
             Assert.True(calls.TryDequeue(out var call));
             return call;
         }
+    }
+
+    [Fact]
+    public async Task ANewProfileRepairsEachCursorOnlyWhenItsResourceIsRequested()
+    {
+        var remote = new ControlledSync();
+        var sync = new ProfileSyncCoordinator(remote, default);
+        foreach (var (requested, expected) in new[]
+        {
+            (Preferences, None), (Library, Library), (Library, None), (All, History), (All, None)
+        })
+        {
+            var task = sync.RequestAsync(requested);
+            var call = await remote.NextAsync();
+            Assert.Equal(requested, call.Requested);
+            Assert.Equal(expected, call.Reconcile);
+            call.Complete();
+            await task;
+        }
+
+        var reopened = new ProfileSyncCoordinator(remote, default);
+        var fresh = reopened.RequestAsync();
+        var afterSwitch = await remote.NextAsync();
+        Assert.Equal(Library | History, afterSwitch.Reconcile);
+        afterSwitch.Complete();
+        await fresh;
+    }
+
+    [Fact]
+    public async Task LongSessionsRepairOnlyDueOrFailedSnapshotsWithoutBackgroundTraffic()
+    {
+        var clock = new Clock();
+        var remote = new ControlledSync();
+        var sync = new ProfileSyncCoordinator(remote, default, clock);
+        async Task Pass(ProfileResources requested, ProfileResources expected, bool manual = false,
+            ProfileResources failed = None)
+        {
+            var task = sync.RequestAsync(requested, manual);
+            var call = await remote.NextAsync();
+            Assert.Equal(expected, call.Reconcile);
+            call.Complete(failed: failed);
+            await task;
+        }
+        await Pass(All, Library | History, failed: History);
+        await Pass(All, History);
+        clock.Advance(20);
+        await Pass(History, History, manual: true);
+        clock.Advance(9);
+        await Pass(All, None);
+        clock.Advance(1);
+        Assert.Equal(4, remote.Count);
+        await Pass(History, None);
+        await Pass(All, Library);
+        clock.Advance(20);
+        await Pass(All, History);
+        await Pass(All, None);
     }
 
     [Fact]
