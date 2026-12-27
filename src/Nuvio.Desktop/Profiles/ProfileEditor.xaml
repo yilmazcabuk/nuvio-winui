@@ -6,7 +6,7 @@
     RequestedTheme="Dark" FontFamily="{StaticResource BodyFace}" Background="#151518" CornerRadius="20"
     PrimaryButtonStyle="{StaticResource DialogAction}" CloseButtonStyle="{StaticResource DialogAction}"
     CloseButtonText="Cancel" PrimaryButtonText="Save" PrimaryButtonClick="Validate">
-    <StackPanel Spacing="14" MinWidth="254">
+    <StackPanel Spacing="14" MinWidth="254" Padding="5">
         <ComboBox x:Name="ActionPicker" HorizontalAlignment="Stretch" CornerRadius="12" DisplayMemberPath="Name"
                   AutomationProperties.AutomationId="ProfileAction" AutomationProperties.Name="Action"
                   SelectionChanged="ActionChanged"/>
