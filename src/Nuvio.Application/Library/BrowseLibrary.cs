@@ -35,8 +35,16 @@ public sealed class BrowseLibrary(LocalLibraryService files, PlaybackProgressSer
     {
         // A cloud ID and an unrelated local path may share display text. Never join them by title.
         var latest = new Dictionary<string, PlaybackProgress>(StringComparer.OrdinalIgnoreCase);
+        var catalog = new Dictionary<(string Type, string Id), PlaybackProgress>();
         foreach (var item in history)
         {
+            if (item.Session.IsCatalog)
+            {
+                var identity = (item.Session.SeasonNumber is null ? "movie" : "series", item.Session.ParentMetaId);
+                if (!catalog.TryGetValue(identity, out var current) || current.LastUpdatedEpochMs < item.LastUpdatedEpochMs)
+                    catalog[identity] = item;
+                continue;
+            }
             if (item.Session.VideoId != item.Session.ParentMetaId) continue;
             if (!latest.TryGetValue(item.Session.VideoId, out var existing) ||
                 existing.LastUpdatedEpochMs < item.LastUpdatedEpochMs)
@@ -50,7 +58,8 @@ public sealed class BrowseLibrary(LocalLibraryService files, PlaybackProgressSer
             result.Add(new LibraryEntry(title, video, latest.GetValueOrDefault(video.Path)));
         }
 
-        result.AddRange(titles.Select(title => new LibraryEntry(title, null, null)));
+        foreach (var title in titles)
+            result.Add(new LibraryEntry(title, null, catalog.GetValueOrDefault((title.ContentType, title.ContentId))));
         return result;
     }
 }
