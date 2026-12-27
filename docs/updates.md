@@ -8,6 +8,10 @@ Open **Profile → Check for updates**. The installed version and release channe
 
 Choose **Download** to stage the matching x64 MSI. Choose **Install** separately to close Nuvio and open Windows Installer. Closing the dialog instead discards the download. Isolated test profiles cannot install updates. If a check fails, the current release remains usable.
 
+## WinUI acceptance
+
+Run the [native test executable](player-controls.md#repeatable-checks) with `--check-updates` and `--check-updates-rtl`. Read `player-checks.txt` after each run. Both English and Arabic passed ten checks at `5a72c8f`. A [synthetic release](../tests/PlayerControls.Native/UpdatesDialog.Checks.cs) appeared in the real Home profile menu with a badge and an accessible version. Dismissal removed all three. Refusing a preferences write restored the previous channel. Switching to Stable excluded the beta. Closing the confirmation discarded the verified download. These UI Automation checks did not exercise speech output from Narrator.
+
 ## Deployment status
 
 **A public feed and a signed two-version rehearsal are still required before rollout.** On 27 December 2026 the source repository `yilmazcabuk/nuvio-winui` was private. An anonymous request to its releases endpoint returned HTTP 404. The authenticated release list was empty. The preview reports an unavailable feed in this case. A failed check never means that the installation is up to date.
