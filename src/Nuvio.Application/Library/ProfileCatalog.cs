@@ -1,0 +1,56 @@
+using Nuvio.Application.Streams;
+using Nuvio.Domain.Accounts;
+
+namespace Nuvio.Application.Library;
+
+public sealed class SavedCatalog(string manifest, IReadOnlyList<LibraryTitle> titles)
+{
+    public string Manifest { get; } = manifest;
+    public IReadOnlyList<LibraryTitle> Titles { get; } = titles;
+}
+
+public interface IProfileCatalogStore
+{
+    Task<SavedCatalog?> ReadAsync(CancellationToken ct);
+    Task ReplaceAsync(SavedCatalog? catalog, CancellationToken ct);
+}
+
+/// <summary>One profile's explicit provider choice, including its last usable offline catalog.</summary>
+public sealed class ProfileCatalog(StreamDiscoveryService streams, IProfileCatalogStore store)
+{
+    public StreamDiscoveryService Streams => streams;
+    public SavedCatalog? Current { get; private set; }
+
+    public async Task RestoreAsync(CancellationToken ct = default)
+    {
+        var saved = await store.ReadAsync(ct).ConfigureAwait(false);
+        if (saved is not null) streams.ValidateProvider(saved.Manifest);
+        ct.ThrowIfCancellationRequested();
+        Current = saved;
+    }
+
+    public async Task ConnectAsync(string address, CancellationToken ct = default)
+    {
+        var manifest = streams.ValidateProvider(address);
+        var titles = await streams.CatalogAsync(manifest, ct).ConfigureAwait(false);
+        ct.ThrowIfCancellationRequested();
+        // Stream-only add-ons legitimately have no catalogs. Retain the old provider until commit succeeds.
+        var updated = new SavedCatalog(manifest, titles);
+        await store.ReplaceAsync(updated, ct).ConfigureAwait(false);
+        Current = updated;
+    }
+
+    public async Task DisconnectAsync(CancellationToken ct = default)
+    {
+        await store.ReplaceAsync(null, ct).ConfigureAwait(false);
+        Current = null;
+    }
+
+    public IReadOnlyList<LibraryTitle> Combine(IReadOnlyList<LibraryTitle> library)
+    {
+        if (Current is not { Titles.Count: > 0 } catalog) return library;
+        if (library.Count == 0) return catalog.Titles;
+        // Preserve the user's own metadata and ordering for titles returned by both sources.
+        return library.Concat(catalog.Titles).DistinctBy(title => (title.ContentType, title.ContentId)).ToArray();
+    }
+}
