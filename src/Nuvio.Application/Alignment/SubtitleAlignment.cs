@@ -40,13 +40,19 @@ public sealed record AlignmentProposal(AlignmentSelection Selection, MatchSource
 public sealed class SubtitleAlignment(IAlignmentMedia media, ISpeechModel model)
 {
     private readonly Lock lifetime = new();
+    private SpeechMonitor? monitor;
     private int version;
     public ISpeechModel Model { get; } = model;
 
     public async Task<AlignmentProposal?> AnalyzeAsync(AlignmentSelection selection, bool speechOnly = false,
         CancellationToken ct = default)
     {
-        var request = Interlocked.Increment(ref version);
+        int request;
+        lock (lifetime)
+        {
+            StopMonitoring();
+            request = Interlocked.Increment(ref version);
+        }
         Check(request, ct);
         if (selection.SubtitleId == null && selection.ExternalSubtitle == null)
             throw new AlignmentException("Select a text subtitle first.");
@@ -67,17 +73,38 @@ public sealed class SubtitleAlignment(IAlignmentMedia media, ISpeechModel model)
         if (!await Model.InstalledAsync(ct).ConfigureAwait(false))
             throw new AlignmentException("No reliable reference found. Install the speech model or adjust the delay manually.");
         Check(request, ct);
+        var result = await MatchSpeechAsync(selection, selected, ct).ConfigureAwait(false);
+        Check(request, ct);
+        return result == null ? null : new(selection, MatchSource.Speech, result, sample.Selected) { Revision = request };
+    }
+
+    private async Task<TimingMatch?> MatchSpeechAsync(AlignmentSelection selection, long[] selected, CancellationToken ct)
+    {
         var audio = await media.AudioAsync(selection, ct).ConfigureAwait(false);
-        Check(request, ct);
+        ct.ThrowIfCancellationRequested();
         var speech = await Model.DetectStartsAsync(audio, ct).ConfigureAwait(false);
-        Check(request, ct);
+        ct.ThrowIfCancellationRequested();
         long end = audio.StartMs + audio.Samples.Length / 16;
         var window = selected.Where(time => time >= audio.StartMs && time < end).ToArray();
         var playbackSpeech = selection.AudioDelayMs == 0 ? speech :
             speech.Select(time => time + selection.AudioDelayMs).ToArray();
-        var result = DialogueMatcher.Match(window, playbackSpeech, true, ct);
-        Check(request, ct);
-        return result == null ? null : new(selection, MatchSource.Speech, result, sample.Selected) { Revision = request };
+        return DialogueMatcher.Match(window, playbackSpeech, true, ct);
+    }
+
+    public SpeechMonitor StartMonitoring(AlignmentSelection selection, long currentDelayMs)
+    {
+        lock (lifetime)
+        {
+            StopMonitoring();
+            Interlocked.Increment(ref version);
+            return monitor = new SpeechMonitor(selection, currentDelayMs, media, MatchSpeechAsync);
+        }
+    }
+
+    private void StopMonitoring()
+    {
+        monitor?.Dispose();
+        monitor = null;
     }
 
     public async Task<string> RetimeAsync(AlignmentProposal proposal, CancellationToken ct = default)
@@ -108,6 +135,7 @@ public sealed class SubtitleAlignment(IAlignmentMedia media, ISpeechModel model)
     {
         lock (lifetime)
         {
+            StopMonitoring();
             Interlocked.Increment(ref version);
             media.ReleaseFiles();
         }

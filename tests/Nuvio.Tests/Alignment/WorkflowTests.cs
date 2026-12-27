@@ -15,11 +15,13 @@ public sealed class WorkflowTests
         public TaskCompletionSource<CueSample> Captions { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public bool IncludeReferences { get; private set; }
         public int AudioReads { get; private set; }
+        public int CaptionReads { get; private set; }
         public bool Installed { get; set; } = true;
         public long[] Speech { get; set; } = [];
 
         public Task<CueSample> CaptionsAsync(AlignmentSelection selection, bool includeReferences, CancellationToken ct)
         {
+            CaptionReads++;
             IncludeReferences = includeReferences;
             return Captions.Task;
         }
@@ -37,6 +39,86 @@ public sealed class WorkflowTests
         public Task RemoveAsync(CancellationToken ct) => throw new NotSupportedException();
         public Task<IReadOnlyList<long>> DetectStartsAsync(AudioSample sample, CancellationToken ct) =>
             Task.FromResult<IReadOnlyList<long>>(Speech);
+    }
+
+    [Fact]
+    public void WatchingWaitsForTheAppliedDelayAndWithdrawsAfterTwoWeakWindows()
+    {
+        var stub = new Stub { Speech = Cues.Select(c => c.StartMs + 900).ToArray() };
+        stub.Captions.SetResult(new(Cues, []));
+        var alignment = new SubtitleAlignment(stub, stub);
+        using var watch = alignment.StartMonitoring(Selection, 100);
+        long position = 0;
+        SpeechUpdate Tick(long observed) =>
+            watch.Poll(Selection with { PositionMs = position += 250 }, observed, true);
+
+        Assert.Equal(new SpeechUpdate(SpeechEvent.None, 900), Tick(100));
+        Assert.Equal(SpeechEvent.None, Tick(100).Event);
+        Assert.Equal(SpeechEvent.Confirmed, Tick(900).Event);
+        stub.Speech = Cues.Select(c => c.StartMs + 1200).ToArray();
+        for (int i = 0; i < 479; i++) Assert.Equal(default, Tick(900));
+        Assert.Equal(new SpeechUpdate(SpeechEvent.None, 1200), Tick(900));
+        Assert.Equal(SpeechEvent.Adjusted, Tick(1200).Event);
+        stub.Speech = [];
+        for (int i = 0; i < 959; i++) Assert.Equal(default, Tick(1200));
+        Assert.Equal(new SpeechUpdate(SpeechEvent.None, 100), Tick(1200));
+        Assert.Equal(SpeechEvent.Withdrawn, Tick(100).Event);
+        Assert.Equal(4, stub.AudioReads);
+        Assert.Equal(1, stub.CaptionReads);
+        Assert.False(stub.IncludeReferences);
+    }
+
+    [Fact]
+    public void FiveMinutesWithoutConfirmationCountsOnlyActivePlaybackAndReportsOnce()
+    {
+        var stub = new Stub();
+        stub.Captions.SetResult(new(Cues, []));
+        var alignment = new SubtitleAlignment(stub, stub);
+        using var watch = alignment.StartMonitoring(Selection, 0);
+        long position = 0;
+        SpeechUpdate Tick(bool playing) =>
+            watch.Poll(Selection with { PositionMs = position += 250 }, 0, playing);
+        for (int i = 0; i < 1600; i++) Assert.Equal(default, Tick(false));
+        for (int i = 0; i < 1600; i++) Assert.Equal(default, watch.Poll(Selection with { PositionMs = position }, 0, true));
+        Assert.Equal(0, stub.AudioReads);
+        for (int i = 0; i < 1199; i++) Assert.Equal(default, Tick(true));
+        Assert.Equal(SpeechEvent.Unmatched, Tick(true).Event);
+        for (int i = 0; i < 1200; i++) Assert.Equal(default, Tick(true));
+        Assert.Equal(5, stub.AudioReads);
+        Assert.Equal(SpeechEvent.Stopped, watch.Poll(Selection, 250, true).Event);
+        Assert.Equal(SpeechEvent.Stopped, Tick(true).Event);
+    }
+
+    [Fact]
+    public void UnacknowledgedDelayFailsWithoutReportingAFalseLock()
+    {
+        var stub = new Stub { Speech = Cues.Select(c => c.StartMs + 700).ToArray() };
+        stub.Captions.SetResult(new(Cues, []));
+        var alignment = new SubtitleAlignment(stub, stub);
+        using var watch = alignment.StartMonitoring(Selection, 0);
+        long position = 0;
+        SpeechUpdate Tick() => watch.Poll(Selection with { PositionMs = position += 250 }, 0, true);
+        Assert.Equal(new SpeechUpdate(SpeechEvent.None, 700), Tick());
+        for (int i = 0; i < 7; i++) Assert.Equal(default, Tick());
+        Assert.Equal(SpeechEvent.Failed, Tick().Event);
+        Assert.Equal(SpeechEvent.Stopped, Tick().Event);
+    }
+
+    [Fact]
+    public void ChangedTracksAndProfileCloseInvalidateInflightSpeechAnalysis()
+    {
+        var stub = new Stub();
+        var alignment = new SubtitleAlignment(stub, stub);
+        using var original = alignment.StartMonitoring(Selection, 0);
+        var playing = Selection with { PositionMs = 250 };
+        Assert.Equal(default, original.Poll(playing, 0, true));
+        Assert.Equal(SpeechEvent.Stopped, original.Poll(playing with { AudioId = 5 }, 0, true).Event);
+        using var next = alignment.StartMonitoring(Selection, 0);
+        Assert.Equal(default, next.Poll(playing, 0, true));
+        alignment.ReleaseFiles();
+        stub.Captions.SetResult(new(Cues, [Cues]));
+        Assert.Equal(SpeechEvent.Stopped, next.Poll(playing, 0, true).Event);
+        Assert.Equal(0, stub.AudioReads);
     }
 
     [Fact]
