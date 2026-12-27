@@ -32,4 +32,6 @@ At `0c17199`, 41 selected checks passed. Synthetic fixtures used a random same-u
 
 A private desktop run used a fresh `NUVIO_TEST_PROFILE` GUID in 32-digit form and the Release executable. Cold launch with `nuvio://downloads` waited for Guest. A second process restored the minimized window, filled a synthetic Stremio manifest and exited. After Cancel, a third launch opened Downloads in the original process. The Windows panel was inspected at 1920 × 1230 and 640 × 904. Saving with an empty Discord ID produced validation feedback. Saving Arctic blue with sharing disabled persisted the icon. Closing returned exit code zero and removed the IPC descriptor.
 
+A separate single-thread probe loaded the Windows adapter from the final administrative image and used the native Windows execution-state call. The thread held system and display requests during playback (`0x80000003`) and released both on pause and disposal (`0x80000000`). The probe exited immediately without changing a power plan or waiting for a physical sleep transition.
+
 Sandbox runs suppress real notification icons, shortcut changes, Discord connections, display wake and access to the old profile. Explorer tray interactions, live Discord, OS protocol dispatch, hardware sleep prevention, physical monitor disconnect and native crash dumps remain separate release checks.
