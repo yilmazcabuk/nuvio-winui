@@ -6,11 +6,34 @@ The release target is one self-contained Windows x64 MSI. The Kotlin release rem
 
 ## Where the preview stands
 
-- [Sign-in](../src/Nuvio.Desktop/Accounts/SignInView.xaml) and the [profile picker](../src/Nuvio.Desktop/Profiles/ProfilePicker.xaml) support native discovery v2, password and device-code flows, opt-in account restore, PIN verification and library reads. [Session tests](../tests/Nuvio.Tests/Accounts/RememberedSessionTests.cs) cover token rotation, cancellation and error recovery. Restoration needs a reachable server. Production compatibility and full sync remain open.
+- [Sign-in](../src/Nuvio.Desktop/Accounts/SignInView.xaml) and the [profile picker](../src/Nuvio.Desktop/Profiles/ProfilePicker.xaml) support native discovery v2, password and device-code flows, opt-in account restore, profile management, PIN verification and saved library sync. [Session tests](../tests/Nuvio.Tests/Accounts/RememberedSessionTests.cs) cover token rotation, cancellation and error recovery. Restoration needs a reachable server. Production compatibility and full sync remain open.
 - Each [profile catalog](../src/Nuvio.Application/Library/ProfileCatalog.cs) can keep one trusted add-on and its movie and series shelves. The [stream chooser](../src/Nuvio.Desktop/Streams/StreamsView.xaml) can open a direct source for a movie or an episode. It resolves the current provider's episode ID from the saved season and number. Ambiguous matches go back to episode selection.
 - [Library projection](../src/Nuvio.Application/Library/BrowseLibrary.cs) shares playback data across Home, Details and the episode picker. A [single coordinator](../src/Nuvio.Application/Playback/PlaybackCoordinator.cs) handles local files and direct streams. A checkpoint updates progress and local watch history atomically. Server history writes and importing old profiles remain open.
 - The [reference captures](reference/README.md) cover Kotlin sign-in and guest Home at 150% scale. The [offline catalog](../tests/VisualFixtures/films.json) supplies ten titles for repeatable comparisons. It does not exercise live add-ons or establish visual parity.
 - [Windows CI](../.github/workflows/windows-ci.yml) defines locked restore, Release build, headless tests, self-contained publish and payload inspection. Interactive comparisons, installer testing and rollback remain separate release gates.
+
+### Stage 3 progress
+
+Stage 3 remains open. [Try the preview](../README.md#profiles-saved-titles-and-preferences) with a disposable account. Profile mutations and saved library changes reach the selected native server. Playback history and preferences remain local.
+
+Windows x64 Release builds at `13c4de0` and `9c0d468` passed locked restore, 257 tests and 28 publish checks including the libmpv hash. Published WinUI runs at 150% scale used isolated local data, a synthetic native API and a loopback add-on. The second build repeated the partial refresh and profile screen checks after a visual adjustment.
+
+| Journey | Observed result |
+| --- | --- |
+| Profiles | Created a secondary profile and renamed it. [Account tests](../tests/Nuvio.Tests/Accounts/ProfileManagementTests.cs) also cover PIN changes, deletion, artwork and stale selections. |
+| Two clients | A library upload returned HTTP 503. The title stayed saved on client A. After restart A retried successfully. Client B used a separate sign-in, read the title and removed it. A picked up the removal on its next launch. Its add-on still offered the title. |
+| Partial refresh | The first delta request returned HTTP 503 after a successful snapshot. Home showed the committed snapshot with a warning. **Settings → Sync library** fetched current rows and displayed the corrected title. |
+| Playback history | A paused guest video reopened at 00:17. Hiding and restoring the title, then marking it watched and undoing the mark, preserved that position. Marking season 1 episode 2 affected only that episode. |
+| Settings | Continue Watching visibility and fullscreen playback persisted after restart. Restoring defaults also persisted. [Transfer tests](../tests/Nuvio.Tests/Settings/SettingsTransferTests.cs) cover JSON validation and recovery. The Windows file pickers still need an interactive check. |
+
+The [library service tests](../tests/Nuvio.Tests/Library/SavedLibraryServiceTests.cs) exercise 501 edits, stale acknowledgements, cancellation and interrupted uploads. Uploads split on HTTP 413 down to a single title. An oversized single title remains pending. Native snapshot and delta responses are bounded at 64 MiB. [Query measurements](library-performance.md) cover ordering, latency and allocation at 1,000 and 10,000 inputs. Whole-app timings remain open.
+
+#### Remaining stage 3 checks
+
+- Verify a real deployment, account changes and concurrent edits. [Slot checks](../tests/Nuvio.Tests/Accounts/NativeLibrarySyncTests.cs) reduce the risk of reading or writing a reassigned profile. The server accepts the slot alone, so checking its owner and performing a write are separate operations. A transaction that commits behind the [event cursor](https://github.com/yilmazcabuk/nuvio-api/blob/1d6b9d1f94fb75a673167765e3caf52d2ce46edd/crates/infrastructure/src/postgres/sync_repo.rs#L780-L829) can escape incremental refresh. Manual snapshot refresh can repair the resulting difference.
+- Verify native progress keys and watched events across devices before enabling history writes. Complete settings sync, remaining preferences and resource ordering. Exercise legacy transport, profile migration and rollback using closed copies and separate credentials in both releases.
+- Preserve the native client's public artwork behavior. The pinned [membership access](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/commonMain/kotlin/com/nuvio/app/features/membership/MemberAccessRemoteDataSource.kt#L8-L15) and [overview](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/commonMain/kotlin/com/nuvio/app/features/membership/MembershipOverviewRemoteDataSource.kt#L9-L16) use Supabase for member grants. Verify grant expiry and account switching there.
+- Compare the new [profile, settings and history captures](reference/README.md) with Kotlin at the required sizes and display scales. Keep the full [feature rows](rewrite-checklist.md) open until the migration and visual checks pass.
 
 ### Playback journey checks
 
