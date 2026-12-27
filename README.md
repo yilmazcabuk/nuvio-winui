@@ -21,10 +21,11 @@ dotnet run --file tools/VerifyPublish.cs -- artifacts/win-x64
 
 Keep the publish folder together. It includes .NET, the Windows App SDK, WinUI views, localized resources, fonts and the [Flyleaf playback libraries](native/win-x64/FFmpeg/NOTICE.md). The [Windows workflow](.github/workflows/windows-ci.yml) checks the native hashes, builds the [preview MSI](docs/windows-installer.md) and compares the administrative image with the published files. The build requires no Kotlin, Java or Rust toolchain or sibling repository.
 
-**Use the unpackaged preview to test alongside the Kotlin release.** The MSI shares its upgrade identity and will replace that installation. [Stage 6](docs/roadmap.md#release-decision) covers upgrade and rollback rehearsals.
+**Use the unpackaged preview to test alongside the Kotlin release.** The MSI shares its upgrade identity and will replace that installation. See [Windows installer testing](docs/windows-installer.md#actual-installation-on-disposable-systems) for the recovery procedure. Keep the archived Kotlin MSI outside both checkouts.
 
 ## Try the preview
 
+- Open **Profile → Check for updates** to see the installed version and select a channel. Launch checks are optional. The preview's private repository cannot provide anonymous updates. [Release instructions](docs/updates.md) cover the public feed, signing and verification.
 - Select **Continue Without Account** and **Open video**. In a populated profile, use **Library → Open video**. The app stores the path without copying the video. Removing the library entry leaves the file on disk.
 - The player supports Space to pause, Left and Right to seek, M to mute, F for fullscreen and Escape to return. The existing progress rules ignore known durations below 121 seconds and mark titles watched at 90%. For a repeatable resume check, use the bundled 150-second silent blue clip.
 - Open **Audio** or **Subtitles** to choose tracks, load a local file, adjust delays or add a second caption line. [Subtitle sync](docs/alignment.md) can compare local tracks or estimate timing from speech. The model runs locally. Track choices, delays and video brightness are private to the profile on this PC.
@@ -32,7 +33,7 @@ Keep the publish folder together. It includes .NET, the Windows App SDK, WinUI v
 - Hover over a featured title or select **Trailer** in Details for supported direct previews. They start muted and never create viewing history. **Trailer on YouTube** opens the public link only when selected.
 - For a self-hosted account, open the upper-left menu to choose an HTTPS server or a local loopback server. Native servers use discovery v2 with API v1. Password, registration and device linking depend on server capabilities. A PIN-protected profile must be unlocked before its library loads.
 - Legacy discovery v1 supports temporary email sign-in to a same-origin Supabase service. Leave **Stay signed in on this PC** unchecked. The client can read profiles and saved titles. Changes to playback and preferences stay on this PC.
-- To restore an account on startup, select **Stay signed in on this PC** in **Server connection** before signing in. The app still requires the profile PIN. Retry a temporary connection failure from the sign-in screen. Choosing a new server verifies its capabilities before forgetting the previous saved sign-in. Use **Sign Out** to remove a saved sign-in or **Server connection → Forget sign-in** to retry local removal without contacting the server.
+- To restore an account on startup, select **Stay signed in on this PC** in **Server connection** before signing in. The [Remember Last Profile](docs/profile-acceptance.md) checkbox can reopen that profile on the next start. Protected profiles still require a PIN. Retry a temporary connection failure from the sign-in screen. Choosing a new server verifies its capabilities before forgetting the previous saved sign-in. Use **Sign Out** to remove a saved sign-in or **Server connection → Forget sign-in** to retry local removal without contacting the server.
 
 ### Profiles, saved titles and preferences
 
