@@ -13,6 +13,7 @@ public sealed class ProfileCatalogTests : IDisposable
     private readonly DirectoryInfo temp = Directory.CreateTempSubdirectory("nuvio-catalog-");
     private ProtectedCatalogStore Store(string profile = "one") =>
         new(Path.Combine(temp.FullName, profile), DpapiProtector.Protect, DpapiProtector.Unprotect);
+    private const string Both = """{"catalogs":[{"type":"series","id":"tv"},{"type":"movie","id":"featured"}]}""";
 
     [Fact]
     public async Task CatalogSurvivesOfflineRestartWithoutExposingConfiguration()
@@ -66,6 +67,50 @@ public sealed class ProfileCatalogTests : IDisposable
     }
 
     [Fact]
+    public async Task PartialRefreshKeepsOnlyFailedShelvesFromTheSameProvider()
+    {
+        var handler = new Responses { Manifest = Both };
+        using var provider = new AddonStreamProvider(handler);
+        var initial = new ProfileCatalog(new(provider), Store());
+        await initial.ConnectAsync("https://addon.example/?config=one");
+        Assert.Equal(["Show", "Eclipse"], initial.Discover([]).Select(title => title.Name));
+
+        var restored = new ProfileCatalog(new(provider), Store());
+        await restored.RestoreAsync();
+        handler.Series = "{}";
+        handler.Movies = """{"metas":[{"id":"next","name":"Sunrise"}]}""";
+        await restored.ConnectAsync("https://addon.example/manifest.json?config=one");
+        Assert.Equal(["Show", "Sunrise"], restored.Discover([]).Select(title => title.Name));
+        var persisted = await Store().ReadAsync(default);
+        Assert.Equal(["Show", "Sunrise"], persisted!.Titles.Select(title => title.Name));
+
+        // A valid, empty response intentionally removes older results.
+        handler.Series = """{"metas":[]}""";
+        handler.Movies = "{}";
+        await restored.ConnectAsync(persisted.Manifest);
+        Assert.Equal("Sunrise", Assert.Single(restored.Discover([])).Name);
+    }
+
+    [Fact]
+    public async Task CompleteFailureKeepsTheSnapshotButChangingConfigurationNeverReusesItsTitles()
+    {
+        var handler = new Responses { Manifest = Both };
+        using var provider = new AddonStreamProvider(handler);
+        var catalog = new ProfileCatalog(new(provider), Store());
+        await catalog.ConnectAsync("https://addon.example/?config=one");
+        var previous = catalog.Current!;
+        handler.Series = handler.Movies = "{}";
+        await Assert.ThrowsAsync<StreamDiscoveryException>(() => catalog.ConnectAsync(previous.Manifest));
+        Assert.Same(previous, catalog.Current);
+        Assert.Equal(2, (await Store().ReadAsync(default))!.Titles.Count);
+
+        handler.Movies = """{"metas":[{"id":"next","name":"Sunrise"}]}""";
+        await catalog.ConnectAsync("https://addon.example/?config=two");
+        Assert.Equal("Sunrise", Assert.Single(catalog.Discover([])).Name);
+        Assert.Equal("Sunrise", Assert.Single((await Store().ReadAsync(default))!.Titles).Name);
+    }
+
+    [Fact]
     public async Task CorruptCacheCanBeRemovedWithoutLoadingIt()
     {
         var dir = temp.CreateSubdirectory("one");
@@ -97,14 +142,16 @@ public sealed class ProfileCatalogTests : IDisposable
         public bool Offline { get; set; }
         public string Manifest { get; set; } =
             """{"id":"demo","name":"Demo","catalogs":[{"type":"movie","id":"featured"}]}""";
+        public string Movies { get; set; } = """{"metas":[{"name":"Eclipse","id":"one","type":"movie"}]}""";
+        public string Series { get; set; } = """{"metas":[{"name":"Show","id":"one","type":"series"}]}""";
 
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             Calls++;
             if (Offline) throw new HttpRequestException();
-            var body = request.RequestUri!.AbsolutePath.EndsWith("/manifest.json", StringComparison.Ordinal)
-                ? Manifest
-                : """{"metas":[{"name":"Eclipse","id":"one","type":"movie"}]}""";
+            var path = request.RequestUri!.AbsolutePath;
+            var body = path.EndsWith("/manifest.json", StringComparison.Ordinal) ? Manifest
+                : path.EndsWith("/catalog/series/tv.json", StringComparison.Ordinal) ? Series : Movies;
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(body) });
         }
     }

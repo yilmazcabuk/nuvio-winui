@@ -32,7 +32,9 @@ public sealed class ProfileCatalog(StreamDiscoveryService streams, IProfileCatal
     public async Task ConnectAsync(string address, CancellationToken ct = default)
     {
         var manifest = streams.ValidateProvider(address);
-        var titles = await streams.CatalogAsync(manifest, ct).ConfigureAwait(false);
+        // A new configuration, even on the same host, must never inherit the previous provider's results.
+        var cached = Current is { } saved && saved.Manifest == manifest ? saved.Titles : null;
+        var titles = await streams.CatalogAsync(manifest, ct, cached).ConfigureAwait(false);
         ct.ThrowIfCancellationRequested();
         // Stream-only add-ons legitimately have no catalogs. Retain the old provider until commit succeeds.
         var updated = new SavedCatalog(manifest, titles);

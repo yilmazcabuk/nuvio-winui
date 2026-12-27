@@ -7,7 +7,8 @@ public sealed class StreamDiscoveryService(IStreamProvider provider)
 {
     public string ValidateProvider(string url) => provider.ValidateProvider(url);
 
-    public async Task<IReadOnlyList<LibraryTitle>> CatalogAsync(string addonUrl, CancellationToken ct = default)
+    public async Task<IReadOnlyList<LibraryTitle>> CatalogAsync(
+        string addonUrl, CancellationToken ct = default, IReadOnlyList<LibraryTitle>? cached = null)
     {
         ct.ThrowIfCancellationRequested();
         var manifest = ValidateProvider(addonUrl);
@@ -20,18 +21,18 @@ public sealed class StreamDiscoveryService(IStreamProvider provider)
             .Select(LoadAsync);
         var pages = await Task.WhenAll(requests).ConfigureAwait(false);
         ct.ThrowIfCancellationRequested();
-        if (pages.Length > 0 && pages.All(page => page is null))
+        if (pages.Length > 0 && pages.All(page => page.Titles is null))
             throw new StreamDiscoveryException("The add-on could not load its catalogs.");
 
-        // Keep manifest order even if the second request finishes first.
-        return pages.OfType<IReadOnlyList<LibraryTitle>>().SelectMany(page => page)
+        // Keep manifest order. Only failed pages fall back to cache. An empty page replaces stale titles.
+        return pages.SelectMany(page => page.Titles ?? cached?.Where(item => item.CatalogType() == page.Type) ?? [])
             .Where(item => item.CatalogType() != null)
             .DistinctBy(item => item.CatalogKey()).ToArray();
 
-        async Task<IReadOnlyList<LibraryTitle>?> LoadAsync(AddonCatalog catalog)
+        async Task<(string Type, IReadOnlyList<LibraryTitle>? Titles)> LoadAsync(AddonCatalog catalog)
         {
-            try { return await provider.ReadCatalogAsync(manifest, catalog, ct).ConfigureAwait(false); }
-            catch (StreamDiscoveryException) { return null; }
+            try { return (catalog.Type, await provider.ReadCatalogAsync(manifest, catalog, ct).ConfigureAwait(false)); }
+            catch (StreamDiscoveryException) { return (catalog.Type, null); }
         }
     }
 
