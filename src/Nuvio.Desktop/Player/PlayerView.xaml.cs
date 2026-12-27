@@ -119,7 +119,9 @@ public sealed partial class PlayerView : UserControl
         Video.Detach();
     }
 
-    private void RefreshPlayer(object? sender, object args)
+    private void RefreshPlayer(object? sender, object args) => RenderFrame(Environment.TickCount64);
+
+    private void RenderFrame(long now)
     {
         if (_detached) return;
         var state = _player.Snapshot;
@@ -129,7 +131,6 @@ public sealed partial class PlayerView : UserControl
             RequestBack();
             return;
         }
-        long now = Environment.TickCount64;
         if (!_locked && !MenuOpen) ApplyInput(_input.Tick(now));
         if (_tapAt != 0 && now >= _tapAt)
         {

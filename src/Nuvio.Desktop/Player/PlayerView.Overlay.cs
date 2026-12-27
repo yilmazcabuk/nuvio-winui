@@ -35,9 +35,11 @@ public sealed partial class PlayerView
     private void AnimationsChanged(UISettings sender, object args) =>
         DispatcherQueue.TryEnqueue(() => { if (!_detached) UpdateMotion(); });
 
-    private void UpdateMotion()
+    private void UpdateMotion() => ApplyMotion(_system.AnimationsEnabled);
+
+    private void ApplyMotion(bool systemAnimations)
     {
-        _overlay.SystemAnimations = _system.AnimationsEnabled;
+        _overlay.SystemAnimations = systemAnimations;
         Chrome.OpacityTransition = _overlay.Animate ? new ScalarTransition { Duration = TimeSpan.FromMilliseconds(160) } : null;
         if (!_overlay.Animate)
         {

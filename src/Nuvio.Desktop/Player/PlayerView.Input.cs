@@ -47,14 +47,19 @@ public sealed partial class PlayerView
         if (_locked || _detached || Failed || MenuOpen) return;
         var point = args.GetCurrentPoint(Screen);
         if (!point.Properties.IsLeftButtonPressed) return;
-        bool hiddenTouch = !_overlay.Visible && args.Pointer.PointerDeviceType == PointerDeviceType.Touch;
-        Focus(FocusState.Programmatic);
-        Reveal();
-        if (!_input.Begin(PressTarget.Video, PlayerFocus.Surface, _overlay.Activity, _controls?.Rate ?? 1,
-                CanBoost && !_compact, hiddenTouch)) return;
+        if (!BeginVideoPress(args.Pointer.PointerDeviceType == PointerDeviceType.Touch)) return;
         _pressOrigin = point.Position;
         _heldPointer = args.Pointer.PointerId;
         Screen.CapturePointer(args.Pointer);
+    }
+
+    private bool BeginVideoPress(bool touch)
+    {
+        bool hiddenTouch = !_overlay.Visible && touch;
+        Focus(FocusState.Programmatic);
+        Reveal();
+        return _input.Begin(PressTarget.Video, PlayerFocus.Surface, _overlay.Activity, _controls?.Rate ?? 1,
+            CanBoost && !_compact, hiddenTouch);
     }
 
     private void ReleaseVideo(object sender, PointerRoutedEventArgs args)
@@ -70,7 +75,9 @@ public sealed partial class PlayerView
         if (args.Pointer.PointerId == _heldPointer) CancelHold();
     }
 
-    private void OnVideoTapped(object sender, TappedRoutedEventArgs args)
+    private void OnVideoTapped(object sender, TappedRoutedEventArgs args) => TapVideo();
+
+    private void TapVideo()
     {
         if (_detached || Failed || _locked || _input.SuppressTap) return;
         Reveal();
@@ -181,15 +188,20 @@ public sealed partial class PlayerView
         if (props.MouseWheelDelta == 0) return;
         bool timeline = point.Position.X >= 0 && point.Position.X <= SeekTrack.ActualWidth &&
                         point.Position.Y >= 0 && point.Position.Y <= SeekTrack.ActualHeight;
+        args.Handled = RouteWheel(timeline, Math.Sign(props.MouseWheelDelta), props.IsHorizontalMouseWheel,
+            Down(VirtualKey.Shift), Modified);
+    }
+
+    private bool RouteWheel(bool timeline, int delta, bool horizontal, bool shift, bool modified)
+    {
         var over = MenuOpen ? PlayerFocus.Menu : timeline ? PlayerFocus.Timeline : PlayerFocus.Surface;
-        int delta = Math.Sign(props.MouseWheelDelta);
-        switch (PlaybackInput.Wheel(over, props.IsHorizontalMouseWheel, Down(VirtualKey.Shift), Modified))
+        switch (PlaybackInput.Wheel(over, horizontal, shift, modified))
         {
             case InputCommand.Seek: Jump(delta * 5); break;
             case InputCommand.Volume: AdjustVolume(delta); break;
-            default: return;
+            default: return false;
         }
-        args.Handled = true;
+        return true;
     }
 
     private void AdjustVolume(int direction)
@@ -213,45 +225,51 @@ public sealed partial class PlayerView
     private void ReleaseShortcut(object sender, KeyRoutedEventArgs args)
     {
         if (_detached || args.Key != VirtualKey.Space || !_input.Holding) return;
-        ApplyInput(Modified || MenuOpen ? _input.Cancel() : _input.Release(PressTarget.Space));
+        ReleaseSpace();
         args.Handled = true;
     }
+
+    private void ReleaseSpace() =>
+        ApplyInput(Modified || MenuOpen ? _input.Cancel() : _input.Release(PressTarget.Space));
 
     private void HandleShortcut(object sender, KeyRoutedEventArgs args)
     {
         if (_detached) return;
         var key = args.OriginalKey is >= VirtualKey.GamepadA and <= VirtualKey.GamepadRightThumbstickLeft
             ? args.OriginalKey : args.Key;
+        if (RouteKey(key, args.KeyStatus.WasKeyDown)) args.Handled = true;
+    }
+
+    private bool RouteKey(VirtualKey key, bool repeat = false)
+    {
         if (key is VirtualKey.Escape or VirtualKey.GamepadB or VirtualKey.GoBack)
         {
-            args.Handled = true;
-            if (args.KeyStatus.WasKeyDown) return;
+            if (repeat) return true;
             CancelHold();
             if (_locked) UnlockControls();
             else if (MenuOpen) CloseMenu();
             else if (_compact) RestorePresenter();
             else if (IsFullscreen) ToggleFullscreen();
             else RequestBack();
-            return;
+            return true;
         }
-        if (_locked || MenuOpen || Failed) return;
-        if (Modified) { CancelHold(); return; }
+        if (_locked || MenuOpen || Failed) return false;
+        if (Modified) { CancelHold(); return false; }
         if (key == VirtualKey.Tab || key is >= VirtualKey.GamepadA and <= VirtualKey.GamepadRightThumbstickLeft)
             Reveal();
         var focus = FocusTarget();
         if (key == VirtualKey.Space)
         {
-            if (focus == PlayerFocus.Button) return;
-            if (!args.KeyStatus.WasKeyDown)
+            if (focus == PlayerFocus.Button) return false;
+            if (!repeat)
             {
                 Reveal();
                 _input.Begin(PressTarget.Space, focus, Environment.TickCount64, _controls?.Rate ?? 1, CanBoost);
             }
-            args.Handled = true;
-            return;
+            return true;
         }
-        if (args.KeyStatus.WasKeyDown && key is not (VirtualKey.Left or VirtualKey.Right or VirtualKey.Up or VirtualKey.Down))
-            return;
+        if (repeat && key is not (VirtualKey.Left or VirtualKey.Right or VirtualKey.Up or VirtualKey.Down))
+            return false;
         switch (key)
         {
             case VirtualKey.F:
@@ -275,9 +293,9 @@ public sealed partial class PlayerView
             case >= VirtualKey.Number0 and <= VirtualKey.Number9:
                 SeekTo(_player.Snapshot.Duration.TotalSeconds * ((int)key - (int)VirtualKey.Number0) / 10);
                 break;
-            default: return;
+            default: return false;
         }
-        args.Handled = true;
+        return true;
     }
 }
 
