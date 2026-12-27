@@ -15,7 +15,7 @@
         <TextBlock x:Name="Error" Visibility="Collapsed" TextWrapping="Wrap" Foreground="#FF9999"
                    AutomationProperties.LiveSetting="Polite"/>
         <ProgressBar x:Name="BusyBar" Visibility="Collapsed" IsIndeterminate="True"/>
-        <Button x:Name="Connect" Style="{StaticResource PrimaryButton}" Click="Apply"
+        <Button x:Name="ConnectButton" Style="{StaticResource PrimaryButton}" Click="Apply"
                 AutomationProperties.AutomationId="ConnectProvider"/>
         <Button x:Name="Remove" Content="Remove add-on" Style="{StaticResource NuvioButton}" Click="Disconnect"
                 AutomationProperties.AutomationId="RemoveProvider"/>

@@ -28,8 +28,8 @@ public sealed partial class ProviderDialog : ContentDialog
     private void UpdateAction()
     {
         var empty = string.IsNullOrWhiteSpace(Address.Text);
-        Connect.IsEnabled = !empty || catalog.Current != null;
-        Connect.Content = catalog.Current == null ? "Connect" : empty ? "Refresh catalog" : "Replace add-on";
+        ConnectButton.IsEnabled = !empty || catalog.Current != null;
+        ConnectButton.Content = catalog.Current == null ? "Connect" : empty ? "Refresh catalog" : "Replace add-on";
     }
 
     private void AddressChanged(object sender, TextChangedEventArgs args) => UpdateAction();
@@ -38,7 +38,7 @@ public sealed partial class ProviderDialog : ContentDialog
 
     private async void OnInput(object sender, KeyRoutedEventArgs args)
     {
-        if (args.Key != VirtualKey.Enter || !Connect.IsEnabled) return;
+        if (args.Key != VirtualKey.Enter || !ConnectButton.IsEnabled) return;
         args.Handled = true;
         await ChangeAsync(false);
     }
@@ -55,7 +55,7 @@ public sealed partial class ProviderDialog : ContentDialog
         if (request != null || lifetime.IsCancellationRequested) return;
         using var operation = CancellationTokenSource.CreateLinkedTokenSource(lifetime);
         request = operation;
-        Address.IsEnabled = Connect.IsEnabled = Remove.IsEnabled = false;
+        Address.IsEnabled = ConnectButton.IsEnabled = Remove.IsEnabled = false;
         BusyBar.Visibility = Visibility.Visible;
         Error.Visibility = Visibility.Collapsed;
         try
