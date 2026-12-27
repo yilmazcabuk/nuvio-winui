@@ -90,7 +90,7 @@
                           ScrollViewer.HorizontalScrollMode="Disabled" AutomationProperties.AutomationId="StreamsChoices">
                     <ListView.ItemTemplate>
                         <DataTemplate>
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14" AutomationProperties.Name="{Binding Name}"
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="14" AutomationProperties.Name="{Binding Name}"
                                   Padding="14" MinHeight="68" Background="#0DFFFFFF" CornerRadius="12">
                                 <StackPanel Spacing="2" VerticalAlignment="Center">
                                     <TextBlock Text="{Binding Name}" FontFamily="{StaticResource StrongFace}" FontSize="15.12"
@@ -99,11 +99,17 @@
                                                Visibility="{Binding HasDescription}" FontSize="13" LineHeight="18"
                                                Foreground="#C1C5CA" TextWrapping="Wrap" MaxLines="4" TextTrimming="CharacterEllipsis"/>
                                 </StackPanel>
-                                <FontIcon Grid.Column="1" Glyph="{Binding Glyph}" FontSize="16" Margin="0,0,8,0"/>
+                                <Button Grid.Column="1" Click="Download" Style="{StaticResource IconButton}"
+                                        Visibility="{Binding CanDownload}" ToolTipService.ToolTip="Download"
+                                        AutomationProperties.Name="Download">
+                                    <FontIcon Glyph="&#xE896;" FontSize="16"/>
+                                </Button>
+                                <FontIcon Grid.Column="2" Glyph="{Binding Glyph}" FontSize="16" Margin="0,0,8,0"/>
                             </Grid>
                         </DataTemplate>
                     </ListView.ItemTemplate>
                 </ListView>
+                <InfoBar Grid.Row="2" x:Name="DownloadNotice" VerticalAlignment="Bottom" Margin="8"/>
                 <ScrollViewer x:Name="Status" Grid.Row="2" VerticalContentAlignment="Center" IsTabStop="False"
                               HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
                     <StackPanel Spacing="16" Margin="8,12" MaxWidth="440" HorizontalAlignment="Center">

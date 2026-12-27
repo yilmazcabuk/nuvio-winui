@@ -2,7 +2,9 @@ using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Nuvio.Application.Accounts;
+using Nuvio.Application.Downloads;
 using Nuvio.Application.Library;
+using Nuvio.Desktop.Downloads;
 using Nuvio.Application.Playback;
 using Nuvio.Desktop.Details;
 using Nuvio.Desktop.Player;
@@ -51,6 +53,7 @@ internal sealed class ProfileBrowser
         home.DetailsRequested += entry => Inspect(entry);
         home.ContinueRequested += entry => Inspect(entry, true);
         home.ResumeRequested += entry => Inspect(entry, direct: true);
+        home.DownloadsRequested += ShowDownloads;
         home.ProviderRequested += () => RunAsync(ConfigureAsync);
         home.SyncRequested += () => model.RequestSync(reconcile: true);
         home.OpenRequested += () => RunAsync(async () =>
@@ -213,9 +216,28 @@ internal sealed class ProfileBrowser
         choices.ChangeProviderRequested += (_, _) => RunAsync(() => FindSourcesAsync(details, true));
         choices.WatchedRequested += (episode, watched) => RunAsync(() => EditHistoryAsync(details,
             profile.Library.MarkWatchedAsync(details.Entry, episode, watched, model.Lifetime)));
+        choices.DownloadRequested += (option, episode) => RunAsync(async () =>
+        {
+            try
+            {
+                var request = profile.Library.CatalogPlayback(details.Entry.Title, option, episode, catalog);
+                await profile.Downloads.EnqueueAsync(request, model.Lifetime);
+                if (!cancelled) choices.NotifyDownload("Added to Downloads");
+            }
+            catch (DownloadException ex) { if (!cancelled) choices.NotifyDownload(ex.Message); }
+        });
         choices.PlayRequested += (option, episode) =>
             RunAsync(() => PlayAsync(profile.Library.CatalogPlayback(details.Entry.Title, option, episode, catalog)));
         ShowOverlay(choices);
+    }
+
+    private void ShowDownloads()
+    {
+        if (busy || cancelled) return;
+        var downloads = new DownloadsView(profile.Downloads);
+        downloads.BackRequested += (_, _) => ShowFeed();
+        downloads.PlayRequested += request => RunAsync(() => PlayAsync(request));
+        ShowOverlay(downloads);
     }
 
     private void ShowFeed()
@@ -308,6 +330,6 @@ internal sealed class ProfileBrowser
     public Task StopAsync(bool exitingApp = false)
     {
         Cancel();
-        return Task.WhenAll(ClosePlayerAsync(exitingApp), model.WhenIdleAsync());
+        return Task.WhenAll(ClosePlayerAsync(exitingApp), model.WhenIdleAsync(), profile.Downloads.StopAsync());
     }
 }

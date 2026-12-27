@@ -26,6 +26,18 @@ public sealed partial class StreamsView : UserControl
     private bool _closed;
 
     public event Action<StreamOption, Episode?>? PlayRequested;
+    public event Action<StreamOption, Episode?>? DownloadRequested;
+    internal void NotifyDownload(string message)
+    {
+        DownloadNotice.Title = message;
+        DownloadNotice.IsOpen = true;
+    }
+
+    private void Download(object sender, RoutedEventArgs args)
+    {
+        if (!_closed && sender is Button { DataContext: StreamChoice { Stream: { } option } })
+            DownloadRequested?.Invoke(option, _episode);
+    }
     public event Action<Episode, bool>? WatchedRequested;
     public event EventHandler? BackRequested;
     public event EventHandler? ChangeProviderRequested;
@@ -278,6 +290,7 @@ internal sealed class StreamChoice
     public string Name { get; }
     public string Description { get; }
     public Visibility HasDescription => Description.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility CanDownload => Stream == null ? Visibility.Collapsed : Visibility.Visible;
     public string Glyph => Episode != null ? "\uE76C" : "\uE768";
 
     public StreamChoice(Episode episode, string status)

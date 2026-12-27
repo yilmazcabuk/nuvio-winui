@@ -1,4 +1,5 @@
 using Nuvio.Application.Accounts;
+using Nuvio.Application.Downloads;
 using Nuvio.Application.Library;
 using Nuvio.Application.Migration;
 using Nuvio.Application.Playback;
@@ -6,6 +7,7 @@ using Nuvio.Application.Settings;
 using Nuvio.Application.Streams;
 using Nuvio.Domain.Accounts;
 using Nuvio.Infrastructure.Accounts;
+using Nuvio.Infrastructure.Downloads;
 using Nuvio.Infrastructure.Library;
 using Nuvio.Infrastructure.Migration;
 using Nuvio.Infrastructure.Playback;
@@ -21,7 +23,7 @@ namespace Nuvio.Desktop;
 
 internal sealed record ProfileServices(BrowseLibrary Library, ProfileCatalog Catalog,
     SavedLibraryService Saved, ProfileSettingsService Settings, ProfileSyncService? Sync, NextUpResolver NextUp,
-    ResumePrompt Prompt, Func<PlaybackCoordinator> CreatePlayback);
+    ResumePrompt Prompt, DownloadQueue Downloads, Func<PlaybackCoordinator> CreatePlayback);
 
 /// <summary>Composition root. The remaining desktop code works with application services.</summary>
 internal sealed class DesktopServices : IDisposable
@@ -102,6 +104,7 @@ internal sealed class DesktopServices : IDisposable
             new HistorySyncService(history, slot, remote), new ProfileProviders(remote));
         var prompt = new ResumePrompt(new JsonResumePromptStore(directory), slot);
         return new(new BrowseLibrary(files, progress, slot), catalog, saved, settings, sync, new(catalog, clock), prompt,
+            TransferServices.Create(directory, slot, DpapiProtector.Protect, DpapiProtector.Unprotect),
             () => new PlaybackCoordinator(progress, new MpvPlayerFactory(settings.Current.TrackLanguages()),
                 settings.Current.ResumePromptOnLaunch ? prompt : null));
     }

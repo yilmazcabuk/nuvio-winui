@@ -26,6 +26,8 @@ public sealed partial class HomeView : UserControl
     public event Action<LibraryEntry>? DetailsRequested;
     public event Action<LibraryEntry>? ContinueRequested;
     public event Action? OpenRequested;
+    public event Action? DownloadsRequested;
+    private void OpenDownloads(object sender, RoutedEventArgs args) => DownloadsRequested?.Invoke();
     public event Action? ProviderRequested;
     public event Action? SyncRequested;
     public event Action? SwitchRequested;
