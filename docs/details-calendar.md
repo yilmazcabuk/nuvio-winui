@@ -28,4 +28,10 @@ The integrated Release build in `artifacts/stage4-app` opened on a private deskt
 | `shuffle.png` | Shuffle opened episode three with the provider's controlled stream choice. No stream was started. |
 | [Calendar](reference/stage4/calendar.png) | Saving the series populated the calendar. Previous month showed November, next returned to December and Today offered Details and Streams for the released episode four. |
 
-Two earlier isolated output trees showed a WinUI startup failure with `0xc000027b` in the private desktop harness. The integrated publish above passed without instrumentation. Its results cover the described paths only. Other shuffle surfaces and user-facing TMDB credential management are outside this implementation.
+Other shuffle surfaces and user-facing TMDB credential management are outside this implementation.
+
+## Cold launch follow-up
+
+The private desktop harness exposed an intermittent native WinUI failure before Home first painted. Reusing a folder or hard-linking runtime DLLs obscured the failure. With independent copies of the entire Release publish and a fresh guest per run, three of three baseline launches exited with `0xc000027b`. No managed unhandled exception reached the diagnostic handlers. Initial navigation now runs on the low-priority UI dispatcher after the root's Loaded callback returns. All eight independent cold launches with this change painted Home and exited with code 0. The result isolates a timing dependency during the initial layout. It does not identify the internal WinUI call that failed.
+
+The local baseline log is `NuvioMock-1cc5be0f.log`. The two follow-up logs are `NuvioMock-98c33b5b.log` and `NuvioMock-86603807.log`, all in `artifacts/details-build/probe`.
