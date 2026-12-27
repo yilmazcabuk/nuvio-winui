@@ -67,7 +67,7 @@ public sealed partial class ProviderDialog : ContentDialog
 
     private void DialogClosing(ContentDialog sender, ContentDialogClosingEventArgs args)
     {
-        if (request == null) return;
+        if (request == null || lifetime.IsCancellationRequested) return;
         args.Cancel = true;
         request.Cancel();
     }

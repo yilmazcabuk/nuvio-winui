@@ -56,10 +56,8 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
 {
     private readonly CancellationTokenSource lifetime = new();
     private int generation;
-    private bool syncing;
-    private ProfileResources requested;
-    private ProfileResources failed;
-    private bool reconcileRequested;
+    private ProfileSyncCoordinator? coordinator;
+    public event Action? ProfileRetired;
     private string syncError = "";
     public Visibility CanSync => sync == null ? Visibility.Collapsed : Visibility.Visible;
     public ProfileSettingsService Settings => settings;
@@ -162,39 +160,33 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
         RequestSync(ProfileResources.Library);
     }
 
-    // WinUI dispatches requests serially. A change during an upload schedules one follow-up pass.
+    public Task WhenIdleAsync() => coordinator?.WhenIdleAsync() ?? Task.CompletedTask;
+
     public async void RequestSync(ProfileResources resources = ProfileResources.All, bool reconcile = false)
     {
         if (sync == null || lifetime.IsCancellationRequested) return;
-        requested |= resources;
-        reconcileRequested |= reconcile;
-        if (syncing) return;
-        syncing = true;
         try
         {
-            do
+            coordinator ??= new(sync, lifetime.Token);
+            var result = await coordinator.RequestAsync(resources, reconcile);
+            if (result == null || lifetime.IsCancellationRequested) return;
+            if (result.ProfileRetired)
             {
-                var work = requested;
-                requested = ProfileResources.None;
-                var full = reconcileRequested;
-                reconcileRequested = false;
-                var result = await sync.SyncAsync(work, full, lifetime.Token);
-                if (lifetime.IsCancellationRequested) return;
-                failed = (failed & ~work) | result.Failed;
-                UpdateSyncError();
-                if ((result.Changed & (ProfileResources.Library | ProfileResources.History)) != 0) await ReloadAsync();
-                else if (result.Changed.HasFlag(ProfileResources.Preferences)) ApplySettings();
-            } while (requested != ProfileResources.None && !lifetime.IsCancellationRequested);
+                ProfileRetired?.Invoke();
+                return;
+            }
+            UpdateSyncError(result.Failed);
+            if ((result.Changed & (ProfileResources.Library | ProfileResources.History)) != 0) await ReloadAsync();
+            else if (result.Changed.HasFlag(ProfileResources.Preferences)) ApplySettings();
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
         catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException)
         {
             if (!lifetime.IsCancellationRequested) Error = "Could not reload this profile. Check local storage and try again.";
         }
-        finally { syncing = false; }
     }
 
-    private void UpdateSyncError()
+    private void UpdateSyncError(ProfileResources failed)
     {
         if (failed == ProfileResources.None)
         {

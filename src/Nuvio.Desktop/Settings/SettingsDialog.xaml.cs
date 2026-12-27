@@ -186,8 +186,8 @@ public sealed partial class SettingsDialog : ContentDialog
 
     private async void SaveOnClose(ContentDialog sender, ContentDialogClosingEventArgs args)
     {
-        if (saving || transferring) { args.Cancel = true; return; }
         if (discard || lifetime.IsCancellationRequested) return;
+        if (saving || transferring) { args.Cancel = true; return; }
         if (PreviewingImport && args.Result != ContentDialogResult.Primary) return;
         var draft = Draft();
         if (!reset && !PreviewingImport && draft == opened) return;

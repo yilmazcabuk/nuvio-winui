@@ -21,6 +21,7 @@ public sealed partial class MainWindow : Window
     private ProfileBrowser? browser;
     private string server = "";
     private Task? logout;
+    private Task stopping = Task.CompletedTask;
 
     public MainWindow()
     {
@@ -107,13 +108,16 @@ public sealed partial class MainWindow : Window
         Screen.Content = new SignInView(signIn);
     }
 
-    private void ShowProfiles()
+    private async void ShowProfiles(bool refresh = false)
     {
-        LeaveProfile();
-        if (account is not { } session) return;
-        Screen.Content = new ProfilePicker(services.Accounts, session, profiles,
+        await LeaveProfileAsync();
+        if (lifetime.IsCancellationRequested || account is not { } session) return;
+        if (refresh) profiles = [];
+        var picker = new ProfilePicker(services.Accounts, session, profiles,
             (profile, unlocked) => Browse(services.ForAccount(session, unlocked), profile, unlocked.LegacyTitles, "Library", null),
             SignOut, updated => profiles = updated);
+        Screen.Content = picker;
+        if (refresh) await picker.RefreshAfterRetirementAsync();
     }
 
     private void ShowGuest(string? catalog = null, IReadOnlyList<LibraryTitle>? titles = null,
@@ -128,24 +132,31 @@ public sealed partial class MainWindow : Window
         IReadOnlyList<LibraryTitle> titles, string heading, string? video)
     {
         if (lifetime.IsCancellationRequested) return;
-        browser = new ProfileBrowser(profile, new VideoPicker(this), Screen, Overlay, AppWindow,
-            new HomeViewModel(profile.Library, profile.Catalog, profile.Saved, profile.Settings, profile.Sync, profile.NextUp, titles,
-                identity, heading),
-            ShowProfiles, SignOut);
+        var model = new HomeViewModel(profile.Library, profile.Catalog, profile.Saved, profile.Settings, profile.Sync,
+            profile.NextUp, titles, identity, heading);
+        model.ProfileRetired += () => ShowProfiles(refresh: true);
+        browser = new ProfileBrowser(profile, new VideoPicker(this), Screen, Overlay, AppWindow, model,
+            () => ShowProfiles(), SignOut);
         browser.Start(video);
     }
 
-    private void LeaveProfile()
+    private Task LeaveProfileAsync()
     {
         if (Screen.Content is ProfilePicker picker) picker.Cancel();
-        browser?.Cancel();
+        if (browser != null) stopping = browser.StopAsync();
         browser = null;
+        Screen.Content = Overlay.Content = null;
+        Screen.IsEnabled = Overlay.IsEnabled = true;
+        Screen.Visibility = Visibility.Visible;
+        Overlay.Visibility = Visibility.Collapsed;
         Settings.ProfileAppearance.Reset();
+        return stopping;
     }
 
     private async void SignOut()
     {
-        LeaveProfile();
+        await LeaveProfileAsync();
+        if (lifetime.IsCancellationRequested) return;
         Screen.IsEnabled = false;
         var attempt = LogoutAsync();
         logout = attempt;
@@ -182,7 +193,7 @@ public sealed partial class MainWindow : Window
         Root.IsHitTestVisible = false;
         var pending = signIn?.StopAsync() ?? Task.CompletedTask;
         if (Screen.Content is ProfilePicker picker) picker.Cancel();
-        var stop = browser?.StopAsync() ?? Task.CompletedTask;
+        var stop = browser?.StopAsync() ?? stopping;
         var disconnect = account == null ? logout ?? Task.CompletedTask : LogoutAsync(closing: true);
         DispatcherQueue.TryEnqueue(async () =>
         {

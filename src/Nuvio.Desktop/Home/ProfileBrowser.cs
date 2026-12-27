@@ -73,6 +73,7 @@ internal sealed class ProfileBrowser
     {
         var dialog = new ProviderDialog(profile.Catalog, profile.Sync?.Providers, model.Lifetime) { XamlRoot = screen.XamlRoot };
         home.SetCovered(true);
+        using var closing = model.Lifetime.Register(dialog.Hide);
         try { await dialog.ShowAsync(); }
         finally
         {
@@ -296,6 +297,6 @@ internal sealed class ProfileBrowser
     public Task StopAsync()
     {
         Cancel();
-        return ClosePlayerAsync();
+        return Task.WhenAll(ClosePlayerAsync(), model.WhenIdleAsync());
     }
 }

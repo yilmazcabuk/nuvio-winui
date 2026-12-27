@@ -183,6 +183,7 @@ public sealed partial class HomeView : UserControl
             XamlRoot = XamlRoot, PrimaryButtonText = model.ProviderLabel, SecondaryButtonText = model.SignOutLabel
         };
         ContentDialogResult result;
+        using var closing = model.Lifetime.Register(dialog.Hide);
         try { result = await dialog.ShowAsync(); }
         finally
         {

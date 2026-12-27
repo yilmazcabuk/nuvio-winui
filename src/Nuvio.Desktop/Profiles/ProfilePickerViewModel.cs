@@ -132,6 +132,19 @@ internal sealed class ProfilePickerViewModel : ObservableObject
 
     public Task RefreshAsync() => UpdateAsync(null);
 
+    public async Task RefreshAfterRetirementAsync()
+    {
+        Managing = false;
+        Rebuild();
+        await RefreshAsync();
+        if (lifetime.IsCancellationRequested || RetryVisible == Visibility.Visible) return;
+        Managing = profiles.Count == 0;
+        Error = "This profile changed on the server. Choose a profile to continue.";
+        Rebuild();
+        OnPropertyChanged(string.Empty);
+        await LoadAvatarsAsync();
+    }
+
     public Task EditAsync(AccountProfile? profile, ProfileIdentity identity, string currentPin) =>
         UpdateAsync(ct => accounts.SaveProfileAsync(session, profile, identity, currentPin, ct));
 
