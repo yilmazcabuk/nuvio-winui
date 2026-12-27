@@ -1,12 +1,18 @@
 <ContentDialog x:Class="Nuvio.Desktop.Home.CollectionDialog"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    Title="Collections" RequestedTheme="Dark" FontFamily="{StaticResource BodyFace}"
-    Background="{StaticResource ElevatedSurface}" CornerRadius="20" CloseButtonText="Cancel"
+    RequestedTheme="Dark" FontFamily="{StaticResource BodyFace}"
+    Background="{StaticResource Surface}" CornerRadius="20" CloseButtonText="Cancel"
     PrimaryButtonText="Save" PrimaryButtonStyle="{StaticResource PrimaryButton}"
     CloseButtonStyle="{StaticResource DialogAction}" PrimaryButtonClick="Save">
-    <ScrollViewer HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
+    <ContentDialog.Title>
+        <TextBlock Text="Collections" FontFamily="{StaticResource DisplayFace}" FontSize="34"/>
+    </ContentDialog.Title>
+    <ScrollViewer x:Name="Editor" HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
         <StackPanel Spacing="10" Padding="0,0,12,8">
+            <Border Background="{StaticResource FieldSurface}" Padding="14" CornerRadius="18">
+                <TextBlock x:Name="Summary" Foreground="{StaticResource SecondaryText}"/>
+            </Border>
             <TextBlock Foreground="{StaticResource SecondaryText}" TextWrapping="Wrap"
                        Text="Organize titles into folders on this profile. Add a catalog to follow its latest titles."/>
             <TextBox x:Name="Label" PlaceholderText="New collection or folder name" MaxLength="128"/>

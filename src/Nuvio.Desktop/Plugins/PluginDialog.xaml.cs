@@ -22,6 +22,7 @@ public sealed partial class PluginDialog : ContentDialog
         this.providers = providers;
         this.lifetime = lifetime;
         InitializeComponent();
+        Home.ProfileDialogLayout.Apply(this, Editor);
         if (providers?.Repositories.Count > 0)
         {
             Options.Items.Add("Enter a repository URL");
@@ -34,6 +35,8 @@ public sealed partial class PluginDialog : ContentDialog
 
     private void Render(int index)
     {
+        Summary.Text = $"Repositories  {plugins.Repositories.Count}      Providers  {plugins.Repositories.Sum(r => r.Scripts.Length)}";
+        Manage.Visibility = plugins.Repositories.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
         Installed.ItemsSource = plugins.Repositories.Select(r => $"{r.Name} · {new Uri(r.Address).Host}").ToArray();
         Installed.SelectedIndex = Math.Clamp(index, -1, Installed.Items.Count - 1);
     }

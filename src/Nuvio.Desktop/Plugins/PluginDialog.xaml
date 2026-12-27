@@ -1,18 +1,26 @@
 <ContentDialog x:Class="Nuvio.Desktop.Plugins.PluginDialog"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    Title="Plugins" RequestedTheme="Dark" FontFamily="{StaticResource BodyFace}"
-    Background="{StaticResource ElevatedSurface}" CornerRadius="20" CloseButtonText="Done"
+    RequestedTheme="Dark" FontFamily="{StaticResource BodyFace}"
+    Background="{StaticResource Surface}" CornerRadius="20" CloseButtonText="Done"
     CloseButtonStyle="{StaticResource DialogAction}" Closing="ClosingDialog">
-    <ScrollViewer HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
+    <ContentDialog.Title>
+        <TextBlock Text="Plugins" FontFamily="{StaticResource DisplayFace}" FontSize="34"/>
+    </ContentDialog.Title>
+    <ScrollViewer x:Name="Editor" HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
         <StackPanel Spacing="12" Padding="0,0,12,8">
-            <TextBlock Text="Install only repositories you trust. Enabled scripts receive title IDs, episode numbers and their own settings. Scripts can contact websites to find streams."
+            <TextBlock Text="Overview" FontFamily="{StaticResource StrongFace}" Foreground="{StaticResource SecondaryText}"/>
+            <StackPanel Background="{StaticResource FieldSurface}" Padding="16" Spacing="8" CornerRadius="20">
+                <TextBlock x:Name="Summary" FontFamily="{StaticResource StrongFace}"/>
+                <TextBlock Text="Install only repositories you trust. Enabled scripts receive title IDs, episode numbers and their own settings. Scripts can contact websites to find streams."
                        TextWrapping="Wrap" Foreground="{StaticResource SecondaryText}"/>
+            </StackPanel>
             <ComboBox x:Name="Options" Header="Profile repositories" SelectionChanged="Choose"
                       HorizontalAlignment="Stretch" Visibility="Collapsed" CornerRadius="12"/>
             <TextBox x:Name="Url" Header="Repository manifest URL" PlaceholderText="https://…/manifest.json" CornerRadius="12"/>
             <Button Style="{StaticResource PrimaryButton}" Content="Install or refresh" Click="Install"
                     AutomationProperties.AutomationId="InstallPlugin" Height="44"/>
+            <StackPanel x:Name="Manage" Spacing="10" Background="{StaticResource FieldSurface}" Padding="16" CornerRadius="20">
             <ComboBox x:Name="Installed" Header="Installed repositories" HorizontalAlignment="Stretch"
                       SelectionChanged="SelectRepository" CornerRadius="12"/>
             <ComboBox x:Name="Scripts" Header="Provider" HorizontalAlignment="Stretch" SelectionChanged="SelectScript" CornerRadius="12"/>
@@ -21,6 +29,7 @@
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button Style="{StaticResource DialogAction}" Content="Save settings" Click="Configure"/>
                 <Button Style="{StaticResource DialogAction}" Content="Remove repository" Click="Remove"/>
+            </StackPanel>
             </StackPanel>
             <ProgressBar x:Name="Progress" IsIndeterminate="True" Visibility="Collapsed"/>
             <TextBlock x:Name="Status" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>

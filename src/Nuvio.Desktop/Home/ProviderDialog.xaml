@@ -2,19 +2,38 @@
     x:Class="Nuvio.Desktop.Home.ProviderDialog"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    Title="Streaming add-on" RequestedTheme="Dark" FontFamily="{StaticResource BodyFace}"
-    Background="{StaticResource ElevatedSurface}" CornerRadius="20" CloseButtonText="Cancel"
+    RequestedTheme="Dark" FontFamily="{StaticResource BodyFace}"
+    Background="{StaticResource Surface}" CornerRadius="20" CloseButtonText="Cancel"
     CloseButtonStyle="{StaticResource DialogAction}" Closing="DialogClosing">
-    <StackPanel Spacing="16" MinWidth="245">
+    <ContentDialog.Title>
+        <TextBlock Text="Add-ons" FontFamily="{StaticResource DisplayFace}" FontSize="34"/>
+    </ContentDialog.Title>
+    <ScrollViewer x:Name="Editor" HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
+    <StackPanel Spacing="14" Padding="0,4,12,4">
+        <TextBlock Text="Overview" FontFamily="{StaticResource StrongFace}" Foreground="{StaticResource SecondaryText}"/>
+        <Grid ColumnDefinitions="*,*,*" Background="{StaticResource FieldSurface}" Padding="14" CornerRadius="20">
+            <StackPanel HorizontalAlignment="Center">
+                <TextBlock x:Name="Count" FontSize="26" FontFamily="{StaticResource DisplayFace}" HorizontalAlignment="Center"/>
+                <TextBlock Text="Add-ons" Foreground="{StaticResource SecondaryText}"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" HorizontalAlignment="Center">
+                <TextBlock x:Name="ActiveCount" FontSize="26" FontFamily="{StaticResource DisplayFace}" HorizontalAlignment="Center"/>
+                <TextBlock Text="Active" Foreground="{StaticResource SecondaryText}"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2" HorizontalAlignment="Center">
+                <TextBlock x:Name="CatalogCount" FontSize="26" FontFamily="{StaticResource DisplayFace}" HorizontalAlignment="Center"/>
+                <TextBlock Text="Catalogs" Foreground="{StaticResource SecondaryText}"/>
+            </StackPanel>
+        </Grid>
         <TextBlock TextWrapping="Wrap" Foreground="{StaticResource SecondaryText}" LineHeight="21"
                    Text="Choose a trusted add-on. Enabled providers receive searches, opened titles and recently watched series used for Next Up."/>
-        <StackPanel x:Name="Installed" Visibility="Collapsed" Spacing="8">
+        <StackPanel x:Name="Installed" Visibility="Collapsed" Spacing="12" Padding="16" Background="{StaticResource FieldSurface}" CornerRadius="20">
             <ComboBox x:Name="Selection" Header="Installed on this profile" CornerRadius="12"
                       HorizontalAlignment="Stretch" SelectionChanged="Selected" AutomationProperties.AutomationId="InstalledAddons"/>
-            <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button x:Name="Toggle" Style="{StaticResource NuvioButton}" Click="ToggleEnabled"/>
-                <Button x:Name="Promote" Style="{StaticResource NuvioButton}" Content="Move to top" Click="MakeFirst"/>
-            </StackPanel>
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                <Button x:Name="Toggle" Style="{StaticResource DialogAction}" Click="ToggleEnabled"/>
+                <Button x:Name="Promote" Grid.Column="1" Style="{StaticResource DialogAction}" Content="Move to top" Click="MakeFirst"/>
+            </Grid>
         </StackPanel>
         <ComboBox x:Name="Options" Header="Profile add-ons" Visibility="Collapsed"
                   AutomationProperties.AutomationId="ProfileAddons" HorizontalAlignment="Stretch"
@@ -47,4 +66,5 @@
         <Button x:Name="Remove" Content="Remove add-on" Style="{StaticResource NuvioButton}" Click="Disconnect"
                 AutomationProperties.AutomationId="RemoveProvider"/>
     </StackPanel>
+    </ScrollViewer>
 </ContentDialog>

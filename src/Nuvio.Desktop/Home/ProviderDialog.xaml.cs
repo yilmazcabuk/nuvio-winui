@@ -23,6 +23,10 @@ public sealed partial class ProviderDialog : ContentDialog
         this.providers = providers;
         this.lifetime = lifetime;
         InitializeComponent();
+        ProfileDialogLayout.Apply(this, Editor);
+        Count.Text = catalog.Installed.Count.ToString();
+        ActiveCount.Text = catalog.Installed.Count(addon => addon.Enabled).ToString();
+        CatalogCount.Text = catalog.Installed.Where(addon => addon.Enabled).Sum(addon => addon.Catalogs.Count).ToString();
         if (providers?.Addons is { Count: > 0 } choices)
         {
             Options.Items.Add("Enter a manifest URL");

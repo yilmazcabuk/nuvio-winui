@@ -23,6 +23,7 @@ public sealed partial class CollectionDialog : ContentDialog
         lifetime = model.Lifetime;
         draft = editor.Current;
         InitializeComponent();
+        ProfileDialogLayout.Apply(this, Editor);
         titles = model.Shelf.Concat(model.Tracked).Concat(model.Catalogs.SelectMany(s => s.Items))
             .Where(card => card.Entry.File == null).Select(card => card.Entry.Title)
             .DistinctBy(t => t.CatalogKey()).OrderBy(t => t.Name).ToArray();
@@ -64,6 +65,7 @@ public sealed partial class CollectionDialog : ContentDialog
 
     private void Render(int group, int folder)
     {
+        Summary.Text = $"Collections  {draft.Collections.Length}      Folders  {draft.Collections.Sum(g => g.Folders.Length)}";
         Groups.ItemsSource = draft.Collections;
         Groups.SelectedIndex = Math.Min(group, Groups.Items.Count - 1);
         Folders.SelectedIndex = Math.Min(folder, Folders.Items.Count - 1);
