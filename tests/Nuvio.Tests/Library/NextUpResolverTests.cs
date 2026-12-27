@@ -2,6 +2,7 @@ using Nuvio.Application.Library;
 using Nuvio.Application.Streams;
 using Nuvio.Domain.Accounts;
 using Nuvio.Domain.Playback;
+using Nuvio.Domain.Settings;
 using Nuvio.Domain.Streams;
 
 namespace Nuvio.Tests.Library;
@@ -207,6 +208,33 @@ public sealed class NextUpResolverTests
         var cached = Assert.Single(await resolver.ResolveAsync([show], [], default).ToArrayAsync());
         Assert.Same(fresh.NextEpisode, cached.NextEpisode);
         Assert.Equal(2, source.Requests);
+    }
+
+    [Theory]
+    [InlineData(ContinueWatchingOrder.Default, "later,ready,soon", "")]
+    [InlineData(ContinueWatchingOrder.Streaming, "ready,soon,later", "")]
+    [InlineData(ContinueWatchingOrder.SplitUpcoming, "ready", "soon,later")]
+    public async Task MixedArrivalOrderRespectsTheConfiguredShelf(ContinueWatchingOrder order,
+        string expectedMain, string expectedUpcoming)
+    {
+        var catalog = new ProfileCatalog(new(source), source);
+        await catalog.RestoreAsync();
+        var resolver = new NextUpResolver(catalog, new Clock());
+        var main = new List<LibraryEntry>();
+        var premieres = new List<LibraryEntry>();
+        LibraryEntry[] shows = [Show("later", 30), Show("ready", 20), Show("soon", 10)];
+        foreach (var (show, days) in shows.Zip(new[] { 4, -1, 1 }))
+        {
+            source.Released = DateTimeOffset.UnixEpoch.AddDays(days);
+            var item = Assert.Single(await resolver.ResolveAsync([show], [], default, true).ToArrayAsync());
+            var row = LibraryQuery.SeparateUpcoming(item, order) ? premieres : main;
+            row.Insert(LibraryQuery.NextUpPosition(row, item, order), item);
+            Assert.False(LibraryQuery.OpenContinuationDetails(item, ContinueWatchingAction.Stream));
+            Assert.True(LibraryQuery.OpenContinuationDetails(item, ContinueWatchingAction.Details));
+            Assert.Equal(days > 0, LibraryQuery.OpenContinuationDetails(item, ContinueWatchingAction.DetailsForUpcoming));
+        }
+        Assert.Equal(expectedMain, string.Join(",", main.Select(entry => entry.Title.ContentId)));
+        Assert.Equal(expectedUpcoming, string.Join(",", premieres.Select(entry => entry.Title.ContentId)));
     }
 
     private sealed class Clock : TimeProvider

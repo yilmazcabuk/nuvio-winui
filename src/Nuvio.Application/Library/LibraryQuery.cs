@@ -51,17 +51,37 @@ public static class LibraryQuery
         entries.Where(entry => !entry.NextUpHidden && (entry.CanResume || entry.NextEpisode != null))
             .OrderByDescending(entry => entry.ContinueAt).ThenByDescending(entry => entry.CanResume).ToArray();
 
-    // Only suggestions arrive incrementally. Keep existing resumes first when the timestamps tie.
-    public static int NextUpPosition(IEnumerable<LibraryEntry> current, LibraryEntry suggestion)
+    public static bool SeparateUpcoming(LibraryEntry entry, ContinueWatchingOrder order) =>
+        order == ContinueWatchingOrder.SplitUpcoming && entry.IsUpcoming;
+
+    public static bool OpenContinuationDetails(LibraryEntry entry, ContinueWatchingAction action) =>
+        action == ContinueWatchingAction.Details ||
+        action == ContinueWatchingAction.DetailsForUpcoming && entry.IsUpcoming;
+
+    // Suggestions arrive out of order. Keep resumes first for equal timestamps, then order future
+    // releases by premiere in either the streaming tail or the separate Upcoming shelf.
+    public static int NextUpPosition(IEnumerable<LibraryEntry> current, LibraryEntry suggestion,
+        ContinueWatchingOrder order = ContinueWatchingOrder.Default)
     {
         if (suggestion.NextEpisode == null || suggestion.NextUpHidden) return -1;
         var index = 0;
         foreach (var item in current)
         {
-            if (item.ContinueAt < suggestion.ContinueAt) break;
+            if (Precedes(suggestion, item, order)) break;
             index++;
         }
         return index;
+    }
+
+    private static bool Precedes(LibraryEntry next, LibraryEntry item, ContinueWatchingOrder order)
+    {
+        if (order != ContinueWatchingOrder.Default)
+        {
+            if (next.IsUpcoming != item.IsUpcoming) return item.IsUpcoming;
+            if (next.IsUpcoming && next.NextEpisode!.Released != item.NextEpisode!.Released)
+                return next.NextEpisode.Released < item.NextEpisode.Released;
+        }
+        return next.ContinueAt > item.ContinueAt;
     }
 
     public static IReadOnlyList<LibraryEntry> Search(IReadOnlyList<LibraryEntry> entries, string query)
