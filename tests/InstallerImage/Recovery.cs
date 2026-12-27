@@ -67,7 +67,7 @@ internal static class Recovery
     private static FileStream OpenLock(string folder) =>
         File.Open(Path.Combine(folder, "instance.lock"), FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite);
 
-    private static void AssertLocked(string folder)
+    internal static void AssertLocked(string folder)
     {
         using var file = OpenLock(folder);
         try { file.Lock(0, long.MaxValue); }

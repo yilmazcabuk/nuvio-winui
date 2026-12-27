@@ -11,7 +11,7 @@ internal static class ScreenPlacement
         if (!SetWindowPos(window, 0, x, y, 0, 0, 1 | 4 | 16) || // no resize, z-order change or activation
             !GetWindowRect(window, out var rect) || MonitorFromRect(ref rect, 0) != 0)
             throw new InvalidOperationException("Could not position the test window entirely outside all monitors.");
-        Console.WriteLine($"Before minimize the frame at ({rect.Left}, {rect.Top}) intersected no monitor.");
+        Console.WriteLine($"The frame at ({rect.Left}, {rect.Top}) intersected no monitor.");
     }
 
     public static void VerifyCaption(nint window)

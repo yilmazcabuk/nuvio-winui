@@ -1,0 +1,20 @@
+<Project>
+  <!-- Keep this separate from both the production publish and the installer probe. -->
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Nuvio.Desktop'">
+    <Compile Remove="App.xaml.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)TrayOwner.cs" />
+  </ItemGroup>
+  <Target Name="RequireIsolatedTrayCheck" BeforeTargets="PrepareForBuild"
+          Condition="'$(MSBuildProjectName)' == 'Nuvio.Desktop'">
+    <Error Condition="!$([System.String]::Copy('$(ArtifactsPath)').Contains('activation-recovery'))"
+           Text="Use a fresh --artifacts-path under artifacts/activation-recovery." />
+  </Target>
+  <Target Name="IdentifyTrayCheck" AfterTargets="Build"
+          Condition="'$(MSBuildProjectName)' == 'Nuvio.Desktop'">
+    <WriteLinesToFile File="$(TargetDir)TrayCheck.txt" Lines="Private tray check" Overwrite="true"/>
+  </Target>
+  <Target Name="RejectTrayCheckPublish" BeforeTargets="Publish"
+          Condition="'$(MSBuildProjectName)' == 'Nuvio.Desktop'">
+    <Error Text="Tray.Native is test-only. Build into a separate artifacts directory." />
+  </Target>
+</Project>

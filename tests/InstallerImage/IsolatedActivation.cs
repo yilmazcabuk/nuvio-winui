@@ -8,6 +8,8 @@ using Nuvio.Windows.Integration;
 using Nuvio.Windows.Updates;
 using static System.Environment;
 
+internal enum ProbeMode { Activation, Recovery, Tray }
+
 // ShellExecuteEx can delegate URL activation to Explorer. Give it only a local test
 // document. The guarded verb checks the sandbox before creating a client process.
 internal sealed class IsolatedActivation
@@ -46,12 +48,12 @@ internal sealed class IsolatedActivation
         return path.FullName;
     }
 
-    public static void Run(string folder, bool recover = false, bool tray = false)
+    public static void Run(string folder, ProbeMode mode, string? trayOwner = null)
     {
         Require(Path.GetFileName(Self) == "InstallerImage.exe", "Run the InstallerImage executable directly");
         SetEnvironmentVariable(Image, CheckImage(folder));
-        SetEnvironmentVariable("NUVIO_PROBE_RECOVERY", recover ? "1" : null);
-        SetEnvironmentVariable("NUVIO_PROBE_TRAY", tray ? "1" : null);
+        SetEnvironmentVariable("NUVIO_PROBE_MODE", mode.ToString());
+        SetEnvironmentVariable("NUVIO_PROBE_TRAY_OWNER", trayOwner);
         string id = Guid.NewGuid().ToString("N");
         SetEnvironmentVariable(Profile, id);
         foreach (var name in new[] { "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY" })
@@ -91,15 +93,18 @@ internal sealed class IsolatedActivation
                 probe.AssertDesktop(GetCurrentThreadId());
                 Require(!Path.Exists(probe.root), "The new test sandbox already exists");
                 var image = CheckImage(GetEnvironmentVariable(Image)!);
-                if (GetEnvironmentVariable("NUVIO_PROBE_TRAY") == "1")
+                switch (GetEnvironmentVariable("NUVIO_PROBE_MODE"))
                 {
-                    TrayAcceptance.Verify(image, probe.root);
-                    return;
-                }
-                if (GetEnvironmentVariable("NUVIO_PROBE_RECOVERY") == "1")
-                {
-                    InstalledPlayback.Verify(image, recover: true);
-                    return;
+                    case nameof(ProbeMode.Tray):
+                        TrayAcceptance.Verify(image, probe.root, GetEnvironmentVariable("NUVIO_PROBE_TRAY_OWNER"));
+                        return;
+                    case nameof(ProbeMode.Recovery):
+                        InstalledPlayback.Verify(image, recover: true);
+                        return;
+                    case nameof(ProbeMode.Activation):
+                        break;
+                    default:
+                        throw new InvalidOperationException("Missing private probe mode.");
                 }
                 if (GetEnvironmentVariable("NUVIO_PLAYBACK_ONLY") != "1")
                 {

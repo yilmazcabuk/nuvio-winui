@@ -5,27 +5,37 @@ using Nuvio.Windows.Integration;
 
 internal static class TrayAcceptance
 {
-    public static void Verify(string image, string root)
+    public static void Verify(string image, string root, string? trayOwner)
     {
+        if (trayOwner != null && (trayOwner.StartsWith(@"\\") ||
+            File.ReadAllText(Path.Combine(trayOwner, "TrayCheck.txt")).Trim() != "Private tray check"))
+            throw new InvalidOperationException("Expected the private Tray.Native build directory.");
         var guest = Path.Combine(root, "Guest");
         Directory.CreateDirectory(root);
         new WindowsPreferencesStore(root).Save(guest, new WindowsPreferences(CloseToTray: true));
         foreach (var scheme in new[] { "nuvio", "Nuvio.Stremio" })
         {
-            using var owner = Start("--guest");
+            using var owner = Start(trayOwner ?? image, "--guest");
             nint window = 0;
             try
             {
                 Wait(() => (window = Activation.ClientWindow(owner.Id)) != 0, "Guest window");
-                Activation.CheckRuntime(owner, image);
+                Activation.CheckRuntime(owner, trayOwner ?? image);
                 var endpoint = Recovery.Snapshot(root);
                 var frame = AutomationElement.FromHandle(window);
                 Wait(() => Visible(frame, "HomeTab") != null, "Guest home");
-                // Test profiles suppress notification area registration. Put the real
-                // frame in the hidden state without changing Explorer's notification area.
-                ShowWindowAsync(window, 0); // SW_HIDE
+                if (trayOwner == null)
+                    ShowWindowAsync(window, 0); // SW_HIDE. Release sandboxes disable tray registration.
+                else
+                {
+                    ScreenPlacement.MoveBeyondMonitors(window);
+                    if (!Activation.RequestClose(window))
+                        throw new InvalidOperationException("Could not issue WM_CLOSE.");
+                }
                 Wait(() => !IsWindowVisible(window), "hidden Guest frame");
-                using var sender = Start(Activation.Link(scheme));
+                Recovery.AssertLocked(root);
+                if (trayOwner != null) Console.WriteLine("WM_CLOSE hid Guest while the test notification area was available.");
+                using var sender = Start(image, Activation.Link(scheme));
                 if (!sender.WaitForExit(12_000))
                 {
                     sender.Kill();
@@ -34,6 +44,8 @@ internal static class TrayAcceptance
                 if (sender.ExitCode != 0 || !endpoint.SequenceEqual(Recovery.Snapshot(root)))
                     throw new InvalidOperationException("Link changed IPC owner.");
                 Wait(() => Activation.ClientWindow(owner.Id) == window, "restored Guest frame");
+                Recovery.AssertLocked(root);
+                if (trayOwner != null) ScreenPlacement.VerifyCaption(window);
                 Wait(() => scheme == "nuvio" ? Visible(frame, "DownloadsBack") != null :
                     Visible(frame, "ProviderAddress") is { } edit &&
                     edit.TryGetCurrentPattern(ValuePattern.Pattern, out var value) &&
@@ -71,11 +83,11 @@ internal static class TrayAcceptance
         File.Delete(Path.Combine(root, "instance.lock"));
         Directory.Delete(root);
 
-        Process Start(string argument)
+        static Process Start(string folder, string argument)
         {
-            var start = new ProcessStartInfo(Path.Combine(image, "Nuvio.Desktop.exe"))
+            var start = new ProcessStartInfo(Path.Combine(folder, "Nuvio.Desktop.exe"))
             {
-                UseShellExecute = false, WorkingDirectory = image, ArgumentList = { argument }
+                UseShellExecute = false, WorkingDirectory = folder, ArgumentList = { argument }
             };
             start.Environment["PATH"] = Environment.SystemDirectory;
             return Process.Start(start) ?? throw new IOException("Could not launch the client.");

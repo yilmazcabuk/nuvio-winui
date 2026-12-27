@@ -2,14 +2,17 @@ using Nuvio.Windows.Updates;
 
 switch (args)
 {
+    case ["--isolated-tray", var image, var owner]:
+        IsolatedActivation.Run(image, ProbeMode.Tray, Path.GetFullPath(owner));
+        break;
     case ["--isolated-tray", var image]:
-        IsolatedActivation.Run(image, tray: true);
+        IsolatedActivation.Run(image, ProbeMode.Tray);
         break;
     case ["--isolated-recovery", var image]:
-        IsolatedActivation.Run(image, recover: true);
+        IsolatedActivation.Run(image, ProbeMode.Recovery);
         break;
     case ["--isolated-activation", var image]:
-        IsolatedActivation.Run(image);
+        IsolatedActivation.Run(image, ProbeMode.Activation);
         break;
     case ["--private-desktop", var id]:
         IsolatedActivation.Verify(id);
