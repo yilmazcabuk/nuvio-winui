@@ -330,6 +330,8 @@ internal sealed class ProfileBrowser
     {
         if (busy || cancelled) return;
         var downloads = new DownloadsView(profile.Downloads);
+        downloads.ToggleFullscreen += ToggleFullscreen;
+        downloads.SetFullscreen(Fullscreen);
         downloads.BackRequested += (_, _) => ShowFeed();
         downloads.PlayRequested += request => RunAsync(() => PlayAsync(request));
         ShowOverlay(downloads);
