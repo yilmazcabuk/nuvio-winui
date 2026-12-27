@@ -102,6 +102,23 @@ public sealed class HistorySyncTests : IDisposable
     }
 
     [Fact]
+    public async Task ACommittedUploadWithALostReplyIsConfirmedByItsEchoAfterRestart()
+    {
+        await Play("A").RecordAsync(Episode, 175000, 180000);
+        server.DuringProgress = () => throw new IOException("Lost position response");
+        await Assert.ThrowsAsync<IOException>(() => Sync("A").SyncAsync());
+        server.DuringProgress = null;
+        server.LoseWatchReply = true;
+        await Assert.ThrowsAsync<IOException>(() => Sync("A").SyncAsync());
+        await Sync("A").SyncAsync();
+        var row = Assert.Single((await Store("A").ReadAsync(2, default)).Rows);
+        Assert.Equal((0, 0), (row.ProgressRevision, row.WatchedRevision));
+        Assert.Equal(1, row.Value.Watched?.PlayCount);
+        Assert.Single(server.Batches);
+        Assert.Single(server.WatchEvents);
+    }
+
+    [Fact]
     public async Task AFailedWatchUploadLeavesOnlyOneResourcePendingAfterRestart()
     {
         await Play("A").RecordAsync(Episode, 175000, 180000);
@@ -165,6 +182,7 @@ public sealed class HistorySyncTests : IDisposable
         public Func<Task>? DuringProgress { get; set; }
         public int FailBatch { get; set; }
         public bool FailWatch { get; set; }
+        public bool LoseWatchReply { get; set; }
         public long? BrokenPageAt { get; set; }
 
         public Task<HistoryCursors> GetHistoryCursorsAsync(int slot, CancellationToken ct)
@@ -219,6 +237,7 @@ public sealed class HistorySyncTests : IDisposable
                 Watches[new(item.ContentId, item.Season, item.Episode)] = item;
                 WatchEvents.Add(new(WatchEvents.Count + 1, "upsert", item));
             }
+            if (LoseWatchReply) { LoseWatchReply = false; throw new IOException("Lost watched response"); }
             return Task.CompletedTask;
         }
 

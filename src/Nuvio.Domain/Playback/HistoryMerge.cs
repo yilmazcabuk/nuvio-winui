@@ -80,7 +80,12 @@ public sealed class HistoryMerge
         var prior = found ? rows[index] : null;
         if (prior?.ProgressRevision > 0 && prior.EditedAt >= item.LastWatched)
         {
-            rows[index] = prior with { ProgressType = item.ContentType };
+            // The previous PUT may have succeeded even when its acknowledgement was lost.
+            var confirmed = !prior.RemovesProgress() && prior.AsProgress() == item;
+            rows[index] = prior with
+            {
+                ProgressType = item.ContentType, ProgressRevision = confirmed ? 0 : prior.ProgressRevision
+            };
             return;
         }
         var old = prior?.Value;
@@ -140,7 +145,11 @@ public sealed class HistoryMerge
         if (row.WatchedType != null && row.WatchedType != item.ContentType) throw Ambiguous();
         if (row.WatchedRevision > 0 && row.EditedAt >= stamp)
         {
-            rows[index] = row with { WatchedType = item.ContentType };
+            var confirmed = row.Value.Watched != null && row.AsWatched() == item;
+            rows[index] = row with
+            {
+                WatchedType = item.ContentType, WatchedRevision = confirmed ? 0 : row.WatchedRevision
+            };
             return;
         }
         var current = row.Value;
