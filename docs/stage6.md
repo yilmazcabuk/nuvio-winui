@@ -32,14 +32,44 @@ The final [Home release banner](updates.md#winui-acceptance) and its native test
 
 The local MSI SHA-256 is `de9efefa0b75ae90bc92c32163fc6b55763d2c9aaa2deb03c5a17959e78e1124`. Signing or rebuilding changes the manifest. The [publish checker](../tools/VerifyPublish.cs) inspected the public configuration and rejected private file types. A separate search of the extracted content and 13 local build logs found no developer credential in the checked token or private-key formats. FFmpeg contained null-terminated PEM header constants. Its binary hash matched the pinned input. Such checks cannot exclude arbitrary embedded secrets.
 
+## Local verification at d2bbf99
+
+[Windows CI on main](https://github.com/yilmazcabuk/nuvio-winui/actions/runs/52125487187) passed at `aaedbab`. Its 1,036 tests, administrative extraction, intentional installer failure, clean install, repair and removal cover the pushed revision. The following results are from a separate, detached checkout at `d2bbf99` on the Windows 11 workstation. The Kotlin MSI stayed local. The original installation and Windows protocol defaults stayed in place.
+
+| Check | Result on this PC |
+| --- | --- |
+| Clean build | Git LFS and locked restores passed. The Release solution and WiX builds had no warnings or errors. All 1,057 tests passed with no skips, including the architecture checks. |
+| WinUI | 35 player checks, nine profile checks, 15 update checks in each of English and Arabic, plus seven shell and wake checks passed. A [separate localization pass](localization.md#verification) exercised 18 states across Arabic, German and Greek. |
+| Package | Unsigned x64 preview `0.1.45-beta`, MSI version `1.1.45`. The 154,992,640-byte installer produced 460,613,894 bytes in 966 files. Both the administrative image and the portable copy matched the published files byte for byte. The checker verified 123 required files including 24 views. |
+| [Offline helpers](offline-helpers.md) | All 28 shared binaries matched. Self-contained script execution, torrent transfer, streaming seeks and speech alignment passed. Pointing the same tool at the earlier preview failed on the first mismatched assembly. |
+| [Update rehearsal](updates.md#verification) | Six private MSI variants failed validation. The simulated feed exercised all channels, dismissal, recheck, a read lock and cancellation cleanup. The local Kotlin archive matched its pinned checksum. The transform replayed on a copy and the synthetic queue decrypted. The candidate checksum still matched afterward. |
+| [Activation and resume](activation-recovery.md) | Six private Shell launches passed. Both schemes restored minimized offscreen windows and hidden Guest windows. A separate test owner exercised close to tray without an Explorer notification area. Normal exit saved 15,000 ms and relaunch reached 19,250 ms. A forced exit left a 14,750 ms checkpoint. The next owner replaced stale IPC, displayed Resume and reached 18,750 ms. |
+| [Display and controls](display-timing.md#sustained-fullscreen-playback) | Two three-minute UHD runs used the attached WinUI timing host. A separate real playback run from the extracted preview preserved a paused picture through fullscreen at 2560 × 1600, picture in picture at 640 × 400, lock, unlock and both returns to 1920 × 1230. Transport buttons remained 72 × 72 physical pixels at 150% and the timeline remained 1826 × 45. |
+
+The candidate SHA-256 is `386dcbc00f43fc42d6d593bb0bc008bf97081b0b473dd42d4ad59641977cffa3`. The 29 satellite assemblies and neutral resources were present. The test runner, private tray owner marker and retired runtime files were absent from the client. A targeted search of the payload and verification logs found no developer credential in the searched formats. Matches were null-terminated PEM headers and fragments within longer strings in the pinned FFmpeg libraries and the matching .NET 11.0.1 runtime assembly.
+
+### Visual comparison
+
+The earlier `ad4b2ff` preview and this build used separate synthetic profiles, the same private-desktop setup, English labels and 150% scaling. A first capture caught different focus states and an in-flight progress bar. For the comparison, UI Automation focused the same channel control in both builds and waited for the update check to finish before focusing the retry action. The following counts include all pixels with any channel difference. No region was masked.
+
+| Screen | Size | Changed pixels | Largest 8-bit channel difference |
+| --- | --- | ---: | ---: |
+| Sign-in | 1920 × 1230 | 0 | 0 |
+| Empty Guest Home | 1920 × 1230 | 40 | 1 |
+| Update dialog | 1920 × 1230 | 4 | 1 |
+| [Compact dialog](reference/stage6/updates-compact.png) | 640 × 904 | 0 | 0 |
+| Unavailable update feed | 900 × 1000 | 28 | 2 |
+
+No layout shift was observed in these five states. The comparison covers two WinUI builds. The remaining reference layouts and physical device checks stay open.
+
 ## Recovery and regression coverage
 
 - [Update policy](../src/Nuvio.Domain/Updates/DesktopUpdate.cs) selects an unambiguous newer x64 release by channel. [Application tests](../tests/Nuvio.Tests/Updates/UpdateServiceTests.cs) exercise explicit confirmation, trust before shutdown, failed flush, cancellation and a failed handoff. [Feed tests](../tests/Nuvio.Tests/Updates/GitHubUpdatesTests.cs) cover missing or incorrect checksums and interrupted downloads. [Windows trust checks](../src/Nuvio.Windows/Updates/WindowsUpdateInstaller.cs) require the same trusted signer and the expected MSI identity.
 - The [in-app notice](updates.md) uses a device preference. Automatic checks default to off. No background notification task or toast is registered. The native host exercised both reading directions and dismissal. The [profile tests](profile-acceptance.md) and [ported regressions](core-regressions.md) cover selection, late progress, shared stream lookups, watched batches and provider rollback.
-- The [intermediate hosted run](https://github.com/yilmazcabuk/nuvio-winui/actions/runs/52122279068) exposed a frame read before an opening seek completed. `a02648f` waits for the requested frame and removes redundant startup work. One local parallel stress run crashed in native D3D11 teardown. The tests sharing Flyleaf's process-wide engine now use a single xUnit collection. Six consecutive 31-test reruns passed. The original color assertions remain. Simultaneous independent native renderer teardown remains a risk to monitor.
+- The [intermediate hosted run](https://github.com/yilmazcabuk/nuvio-winui/actions/runs/52122279068) exposed a frame read before an opening seek completed. `a02648f` waits for the requested frame and removes redundant startup work. One local parallel stress run crashed in native D3D11 teardown. The tests sharing Flyleaf's process-wide engine now use a single xUnit collection. Six consecutive 31-test reruns passed. The original color assertions remain. The [renderer lifetime follow-up](stage5.md#renderer-lifetime-and-fullscreen-follow-up) adds independent in-process playback under concurrent teardown. Continue monitoring native shutdown.
 
 ## Before release
 
-1. Complete the [player and device matrix](stage5.md#remaining-release-checks), including HDR, mixed-DPI movement, audible sync, sustained UHD playback, physical input, screen reader, tray interaction, actual Open With selection and live Discord. Finish the remaining full-screen translation, motion and performance comparisons.
+1. Complete the [player and device matrix](stage5.md#remaining-release-checks), including HDR, mixed-DPI movement, audible sync, extended physical display testing, physical input, screen reader, tray interaction, actual Open With selection and live Discord. Finish the remaining full-screen translation, motion and performance comparisons.
 2. Use the [local recovery image](legacy-recovery.md) in the [disconnected desktop exercise](windows-installer.md#actual-installation-on-disposable-systems). Test full offline startup without a JDK or SDK, failed Kotlin upgrade, restored Kotlin playback, direct migration and another WinUI upgrade. Review the [Windows Desktop assemblies required by Flyleaf](stage5.md#architecture-and-native-dependencies) against the single-runtime goal. Keep the reference release and API available.
 3. Confirm font and mark redistribution, provider configuration, an approved signing identity and a public binary feed. Rehearse two signed versions through the [actual updater](updates.md#verification). Verify cancellation, rejected metadata, pending writes and restart on the final bits. Keep every feature available without a membership check.
