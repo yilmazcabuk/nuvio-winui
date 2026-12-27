@@ -4,6 +4,8 @@ using System.Runtime.InteropServices;
 using System.Text;
 using Microsoft.Win32;
 using Microsoft.Win32.SafeHandles;
+using Nuvio.Windows.Integration;
+using Nuvio.Windows.Updates;
 using static System.Environment;
 
 // ShellExecuteEx can delegate URL activation to Explorer. Give it only a local test
@@ -30,10 +32,17 @@ internal sealed class IsolatedActivation
     private static string CheckImage(string folder)
     {
         var path = new DirectoryInfo(Path.GetFullPath(folder));
+        var launcher = new FileInfo(Path.Combine(path.FullName, "Nuvio.Desktop.exe"));
         Require(path.Name == "Nuvio" && path.Parent?.Name == "PFiles64" && !path.FullName.StartsWith(@"\\") &&
-            File.Exists(Path.Combine(path.FullName, "Nuvio.Desktop.exe")), "Select the extracted PFiles64/Nuvio directory");
+            launcher.Exists && !launcher.Attributes.HasFlag(FileAttributes.ReparsePoint),
+            "Select the extracted PFiles64/Nuvio directory");
         for (var current = path; current != null; current = current.Parent)
             Require(!current.Attributes.HasFlag(FileAttributes.ReparsePoint), "Unexpected directory redirection");
+        var version = FileVersionInfo.GetVersionInfo(launcher.FullName);
+        var msi = Path.Combine(path.Parent!.Parent!.FullName, $"Nuvio-Windows-x64-{version.ProductVersion?.Split('+')[0]}.msi");
+        Require(File.Exists(msi) && !File.GetAttributes(msi).HasFlag(FileAttributes.ReparsePoint) &&
+            WindowsUpdateInstaller.MatchesPackage(msi, new Version(version.FileMajorPart, version.FileMinorPart, version.FileBuildPart)),
+            "Expected the matching administrative MSI database");
         return path.FullName;
     }
 
@@ -80,6 +89,8 @@ internal sealed class IsolatedActivation
                 probe.AssertDesktop(GetCurrentThreadId());
                 Require(!Path.Exists(probe.root), "The new test sandbox already exists");
                 Activation.Verify(CheckImage(GetEnvironmentVariable(Image)!), probe);
+                File.Delete(Path.Combine(probe.root, "instance.lock"));
+                Directory.Delete(probe.root);
                 Console.WriteLine("Verified private shell classes removed. No URL sent to the system resolver.");
             }
             catch (Exception e) { error = e; }
@@ -130,9 +141,12 @@ internal sealed class IsolatedActivation
         using (File.Open(probe.ticket, FileMode.Open, FileAccess.Read, FileShare.None)) { }
         File.Delete(probe.ticket);
         var image = CheckImage(GetEnvironmentVariable(Image)!);
+        var link = Activation.Link(handler);
+        Require(AppLink.Parse(link)?.Kind == (handler == "nuvio" ? LinkKind.Downloads : LinkKind.Addon),
+            "Test URI would not route in the client");
         var start = new ProcessStartInfo(Path.Combine(image, "Nuvio.Desktop.exe"))
         {
-            UseShellExecute = false, WorkingDirectory = image, ArgumentList = { Activation.Link(handler) }
+            UseShellExecute = false, WorkingDirectory = image, ArgumentList = { link }
         };
         using var app = Process.Start(start) ?? throw new IOException("Desktop failed to start.");
         if (!File.Exists(probe.ticket + ".pid"))
@@ -166,6 +180,8 @@ internal sealed class IsolatedActivation
     public void CheckShutdown()
     {
         Require(!File.Exists(Path.Combine(root, "instance.ipc")), "IPC still present after exit");
+        Require(Directory.GetFileSystemEntries(root) is [var remaining] && Path.GetFileName(remaining) == "instance.lock",
+            "Unexpected profile state in a sign-in-only test");
         File.Delete(ticket + ".pid");
     }
 
