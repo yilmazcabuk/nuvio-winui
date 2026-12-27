@@ -149,7 +149,10 @@ public sealed class ProfileCatalogTests : IDisposable
         await catalog.InstallAsync("https://two.test");
         await catalog.InstallAsync("https://one.test/manifest.json");
         Assert.Equal(2, catalog.Installed.Count);
-        await catalog.EditAsync(catalog.Installed[1], 0, false);
+        await catalog.SetEnabledAsync(catalog.Installed[1], false);
+        Assert.False(catalog.Installed[1].Enabled);
+        await catalog.MoveAsync(catalog.Installed[1], 0);
+        Assert.False(catalog.Installed[0].Enabled);
         await catalog.InstallAsync("https://one.test", deferPages: true);
         Assert.False(catalog.Installed[0].Enabled);
         handler.Offline = true;
@@ -160,10 +163,10 @@ public sealed class ProfileCatalogTests : IDisposable
         Assert.Equal("https://two.test/manifest.json", restored.Current!.Manifest);
         Assert.Single(restored.Discover([]));
         Assert.Null(await Store("two").ReadAsync(default));
-        await restored.EditAsync(restored.Current, -1, false);
+        await restored.RemoveAsync(restored.Current);
         Assert.Null(restored.Current);
         Assert.Empty(restored.Discover([]));
-        await restored.EditAsync(restored.Installed[0], 0, true);
+        await restored.SetEnabledAsync(restored.Installed[0], true);
         Assert.Equal("https://one.test/manifest.json", restored.Current!.Manifest);
     }
 

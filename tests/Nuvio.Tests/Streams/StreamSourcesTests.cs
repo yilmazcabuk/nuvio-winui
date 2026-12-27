@@ -19,7 +19,7 @@ public sealed class StreamSourcesTests
         using var plugins = new ProfilePlugins(fixture, fixture);
         foreach (var name in new[] { "one", "two", "ambiguous", "stream-only", "off" })
             await catalog.InstallAsync(name);
-        await catalog.EditAsync(catalog.Installed[0], 0, false);
+        await catalog.SetEnabledAsync(catalog.Installed[0], false);
         var sources = new StreamSources(catalog, plugins);
         var results = await sources.FindAsync(Show, null, new("shared", 1, 2, ""), default);
         Assert.Equal(["stream-only:shared", "two:two-video", "one:one-video"], results.Select(r => r.Name));

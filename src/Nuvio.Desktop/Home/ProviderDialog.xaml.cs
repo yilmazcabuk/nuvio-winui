@@ -62,9 +62,9 @@ public sealed partial class ProviderDialog : ContentDialog
     }
 
     private async void ToggleEnabled(object sender, RoutedEventArgs args) =>
-        await ChangeAsync(false, Selection.SelectedIndex, SelectedAddon?.Enabled != true);
+        await ChangeAsync((item, ct) => catalog.SetEnabledAsync(item, !item.Enabled, ct));
 
-    private async void MakeFirst(object sender, RoutedEventArgs args) => await ChangeAsync(false, 0, true);
+    private async void MakeFirst(object sender, RoutedEventArgs args) => await ChangeAsync((item, ct) => catalog.MoveAsync(item, 0, ct));
 
     private void UpdateAction()
     {
@@ -80,14 +80,14 @@ public sealed partial class ProviderDialog : ContentDialog
     }
 
     private void AddressChanged(object sender, TextChangedEventArgs args) => UpdateAction();
-    private async void Apply(object sender, RoutedEventArgs args) => await ChangeAsync(false);
-    private async void Disconnect(object sender, RoutedEventArgs args) => await ChangeAsync(true);
+    private async void Apply(object sender, RoutedEventArgs args) => await ChangeAsync();
+    private async void Disconnect(object sender, RoutedEventArgs args) => await ChangeAsync(catalog.RemoveAsync);
 
     private async void OnInput(object sender, KeyRoutedEventArgs args)
     {
         if (args.Key != VirtualKey.Enter || !ConnectButton.IsEnabled) return;
         args.Handled = true;
-        await ChangeAsync(false);
+        await ChangeAsync();
     }
 
     private void DialogClosing(ContentDialog sender, ContentDialogClosingEventArgs args)
@@ -97,7 +97,7 @@ public sealed partial class ProviderDialog : ContentDialog
         request.Cancel();
     }
 
-    private async Task ChangeAsync(bool remove, int? position = null, bool enabled = false)
+    private async Task ChangeAsync(Func<SavedCatalog, CancellationToken, Task>? edit = null)
     {
         if (request != null || lifetime.IsCancellationRequested) return;
         using var operation = CancellationTokenSource.CreateLinkedTokenSource(lifetime);
@@ -107,8 +107,8 @@ public sealed partial class ProviderDialog : ContentDialog
         Error.Visibility = Visibility.Collapsed;
         try
         {
-            if (remove || position.HasValue)
-                await catalog.EditAsync(SelectedAddon!, position ?? -1, enabled, operation.Token);
+            if (edit != null)
+                await edit(SelectedAddon!, operation.Token);
             else
             {
                 var url = Options.SelectedItem is ProviderChoice choice ? providers!.ResolveAddon(choice)

@@ -60,12 +60,27 @@ public sealed partial class ProfileCatalog
         finally { changes.Release(); }
     }
 
-    public Task EditAsync(SavedCatalog item, int position, bool enabled, CancellationToken ct = default)
+    public Task MoveAsync(SavedCatalog item, int position, CancellationToken ct = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(position);
+        return EditAsync(item, position, item.Enabled, ct);
+    }
+
+    public Task SetEnabledAsync(SavedCatalog item, bool enabled, CancellationToken ct = default) =>
+        EditAsync(item, null, enabled, ct);
+
+    public Task RemoveAsync(SavedCatalog item, CancellationToken ct = default) =>
+        EditAsync(item, -1, item.Enabled, ct);
+
+    private Task EditAsync(SavedCatalog item, int? position, bool enabled, CancellationToken ct)
     {
         var snapshot = Installed;
         List<SavedCatalog> next = [.. snapshot];
-        if (!next.Remove(item)) throw Changed();
-        if (position >= 0) next.Insert(Math.Min(next.Count, position), Copy(item, item.Manifest, enabled));
+        var current = next.IndexOf(item);
+        if (current < 0) throw Changed();
+        next.RemoveAt(current);
+        var destination = position ?? current;
+        if (destination >= 0) next.Insert(Math.Min(next.Count, destination), Copy(item, item.Manifest, enabled));
         return SaveAsync(next, ct, snapshot);
     }
 
