@@ -1,0 +1,216 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
+using Microsoft.UI.Xaml.Automation.Provider;
+using Microsoft.UI.Xaml.Controls;
+using Nuvio.Application.Player.Controls;
+using Nuvio.Domain.Streams;
+using global::Windows.System;
+
+namespace Nuvio.Desktop.Player;
+
+/// <summary>Compiled into the isolated test build only. Exercise the native visual tree on its UI thread.</summary>
+public sealed partial class PlayerView
+{
+    internal async Task CheckInteractionsAsync(MediaFixture media, List<string> results)
+    {
+        _timer.Stop();
+        void Check(bool ok, string title)
+        {
+            if (!ok) throw new InvalidOperationException(title);
+            results.Add(title);
+        }
+        static async Task Invoke(Button button)
+        {
+            var peer = new ButtonAutomationPeer(button);
+            ((IInvokeProvider)peer.GetPattern(PatternInterface.Invoke)).Invoke();
+            await Task.Delay(100);
+        }
+        void Idle()
+        {
+            Focus(FocusState.Programmatic);
+            _overlay.Hover = false;
+            RenderFrame(Environment.TickCount64 + 3600);
+        }
+
+        RenderFrame(Environment.TickCount64);
+        OpenTracks(Audio, TrackKind.Audio);
+        var tracks = _trackRows!;
+        var original = tracks.Children[0];
+        RefreshTrackList();
+        bool unchanged = original == tracks.Children[0];
+        media.SelectAudio(3);
+        RefreshTrackList();
+        bool selected = original != tracks.Children[0];
+        media.AudioTracks = new[] { media.AudioTracks[1] };
+        RefreshTrackList();
+        Check(unchanged && selected && tracks.Children.Count == 1, "Tracks retain, reselect, remove");
+        CloseMenu();
+
+        RouteWheel(false, 1, false, false, false);
+        RouteWheel(true, 1, false, false, false);
+        RouteWheel(false, 1, false, true, false);
+        bool modified = RouteWheel(false, 1, false, false, true);
+        RenderFrame(Environment.TickCount64 + 120);
+        Check(media.Snapshot.Volume == 55 && media.Snapshot.Position.TotalSeconds == 40 && !modified, "Wheel routing");
+
+        Idle();
+        bool hidden = !Chrome.IsHitTestVisible;
+        Reveal();
+        RenderFrame(Environment.TickCount64 + 2500);
+        Check(hidden && Chrome.IsHitTestVisible && Chrome.Opacity == 1, "Motion reveals idle controls");
+        _overlay.Hover = true;
+        RenderFrame(Environment.TickCount64 + 3600);
+        bool held = Chrome.IsHitTestVisible;
+        Idle();
+        Check(held && !Chrome.IsHitTestVisible, "Hover holds controls");
+        Reveal();
+        UpdateLayout();
+
+        VolumeSlider.Focus(FocusState.Keyboard);
+        RouteKey(VirtualKey.Right);
+        Check(media.Snapshot.Volume == 60 && _seekAt == 0, "Volume arrow stays on slider");
+        bool external = false;
+        ArrangeControls();
+        bool unavailable = External.Visibility == Visibility.Collapsed;
+        EnableExternal("VLC", () => external = true);
+        ArrangeControls();
+        await Invoke(External);
+        Check(unavailable && external && AutomationProperties.GetName(External) == "Open in VLC", "External handoff visibility");
+
+        Mute.Focus(FocusState.Keyboard);
+        int before = media.PauseChanges;
+        bool intercepted = RouteKey(VirtualKey.Space);
+        if (!intercepted) await Invoke(Mute);
+        Check(!intercepted && before == media.PauseChanges && media.Snapshot.Volume == 0, "Space delegates focused button");
+        media.SetPaused(true);
+        SeekSlider.Focus(FocusState.Pointer);
+        RouteKey(VirtualKey.Space);
+        ReleaseSpace();
+        Check(!media.Snapshot.IsPaused, "Space resumes after timeline click");
+        Idle();
+        before = media.PauseChanges;
+        BeginVideoPress(true);
+        TapVideo();
+        RenderFrame(Environment.TickCount64 + 300);
+        Check(Chrome.IsHitTestVisible && before == media.PauseChanges, "Touch reveals without pausing");
+
+        Idle();
+        RouteKey(VirtualKey.Tab);
+        PlayPause.Focus(FocusState.Keyboard);
+        RenderFrame(Environment.TickCount64 + 3600);
+        Check(Chrome.IsHitTestVisible && PlayPause.FocusState == FocusState.Keyboard, "Tab keeps controls visible");
+        Focus(FocusState.Programmatic);
+        await Task.Delay(80); // WinUI queues GotFocus and LostFocus after the focus request.
+        RouteKey(VirtualKey.Space);
+        RenderFrame(Environment.TickCount64 + 300);
+        bool fast = media.Rate == 2;
+        ReleaseSpace();
+        bool restored = media.Rate == 1.25;
+        RouteKey(VirtualKey.Space);
+        RenderFrame(Environment.TickCount64 + 300);
+        Mute.Focus(FocusState.Keyboard);
+        await Task.Delay(80);
+        Check(fast && restored && media.Rate == 1.25, $"Hold restores speed on release or blur ({fast}, {restored}, {media.Rate})");
+        OpenTracks(Audio, TrackKind.Audio);
+        Check(!RouteWheel(false, 1, false, true, false) && _seekAt == 0, "Panel wheel does not seek");
+        CloseMenu();
+
+        _overlay.ReduceMotion = true;
+        ApplyMotion(true);
+        ConfigureOverlay("Guide", [], new(TimeSpan.Zero, TimeSpan.FromSeconds(60), "Skip intro"));
+        Focus(FocusState.Programmatic);
+        long now = Environment.TickCount64;
+        RefreshOverlays(media.Snapshot, now);
+        RefreshOverlays(media.Snapshot, now + 4000);
+        bool guideVisible = Guide.Visibility == Visibility.Visible;
+        RefreshOverlays(media.Snapshot, now + 5500);
+        bool guideEnded = Guide.Visibility == Visibility.Collapsed;
+        RefreshOverlays(media.Snapshot, now + 9000);
+        bool skipVisible = SkipPrompt.Visibility == Visibility.Visible && SkipProgress.Visibility == Visibility.Collapsed;
+        media.SetPaused(true);
+        RefreshOverlays(media.Snapshot, now + 10500);
+        bool ended = SkipPrompt.Visibility == Visibility.Collapsed;
+        RefreshOverlays(media.Snapshot, now + 14500);
+        bool wait = PauseInfo.Visibility == Visibility.Collapsed;
+        RefreshOverlays(media.Snapshot, now + 16000);
+        Check(skipVisible && ended && wait && PauseInfo.Visibility == Visibility.Visible, "Reduced motion preserves skip and pause deadlines");
+        Check(guideVisible && guideEnded, "Parental guide lasts five seconds");
+
+        bool appOverride = Chrome.OpacityTransition == null;
+        _overlay.ReduceMotion = false;
+        ApplyMotion(false);
+        bool systemOverride = Chrome.OpacityTransition == null;
+        ApplyMotion(true);
+        Check(appOverride && systemOverride && Chrome.OpacityTransition != null, "Live motion policy");
+        Reveal();
+        UpdateLayout();
+        ConfigureOverlay(null, (PlayerChapter[])[new(TimeSpan.Zero, "Opening"), new(TimeSpan.FromMinutes(1), "Finale")], null);
+        int seeks = media.Seeks;
+        PreviewAt(.75);
+        bool preview = PreviewTime.Text == "01:15" && PreviewChapter.Text == "Finale" && media.Seeks == seeks;
+        SeekSlider.Focus(FocusState.Keyboard);
+        await Task.Delay(80);
+        bool keyboard = PreviewChapter.Text == "Opening";
+        _scrubbing = true;
+        SeekSlider.Value = 8500;
+        RenderFrame(Environment.TickCount64 + 300);
+        bool dragging = PreviewTime.Text == "01:25" && media.Seeks == seeks;
+        _scrubbing = false;
+        RenderFrame(Environment.TickCount64 + 400);
+        Check(preview && keyboard && dragging && media.Seeks == seeks + 1, $"Preview on hover, focus, drag ({preview}, {keyboard}, {dragging})");
+        var loading = media.Snapshot with { IsReady = false };
+        RefreshOverlays(loading, now);
+        var animation = _loadingAnimation;
+        RefreshOverlays(loading, now);
+        bool one = animation != null && animation == _loadingAnimation;
+        ApplyMotion(false);
+        Check(one && !LoadingRing.IsActive, "Loading animates once per message");
+        RefreshOverlays(media.Snapshot, now);
+
+        var items = Enumerable.Range(0, 40).Select(i => new StreamOption("Stream " + i, "", "https://example.test/" + i)).ToList();
+        EnableStreams((_, _) => Task.FromResult<IReadOnlyList<StreamOption>>(items), (_, _) => { });
+        OpenStreams(Sources, false);
+        var list = (StackPanel)PanelRows.Children.Last();
+        var first = list.Children[0];
+        UpdateLayout();
+        PanelScroll.ChangeView(null, 600, null, true);
+        await Task.Delay(100);
+        var scroll = PanelScroll.VerticalOffset;
+        var panelAnimation = _panelAnimation;
+        items.Add(new("Late", "", "https://example.test/late"));
+        await Invoke((Button)PanelRows.Children[2]);
+        Check(scroll > 0 && PanelScroll.VerticalOffset == scroll && list.Children[0] == first &&
+            list.Children.Count == 41 && _panelAnimation == panelAnimation, "Late sources retain rows and scroll");
+        OpenStreams(Next, true);
+        list = (StackPanel)PanelRows.Children.Last();
+        var originalItems = items;
+        items = [];
+        await Invoke((Button)PanelRows.Children[2]);
+        bool cleared = list.Children.Count == 0;
+        items = originalItems;
+        await Invoke((Button)PanelRows.Children[2]);
+        Check(cleared && list.Children.Count == 41, "Episode results return after empty refresh");
+        CloseMenu();
+        RouteKey(VirtualKey.GamepadRightShoulder);
+        RenderFrame(Environment.TickCount64 + 120);
+        RouteKey(VirtualKey.GamepadMenu);
+        bool menu = MenuOpen;
+        RouteKey(VirtualKey.GamepadB);
+        Check(media.Snapshot.Position.TotalSeconds == 95 && menu && !MenuOpen, "Controller shoulder, menu and back");
+
+        foreach (var width in new[] { 767, 768, 1023, 1024, 1439, 1440 })
+        {
+            Width = width;
+            Height = 338;
+            UpdateLayout();
+            bool shortView = MediaTitle.Visibility == Visibility.Collapsed;
+            Height = 660;
+            UpdateLayout();
+            var expected = PlayerLayout.For(width, 660);
+            Check(shortView && MediaTitle.FontSize == expected.Title && Footer.Margin.Left == expected.Side &&
+                Transport.DesiredSize.Width + Status.DesiredSize.Width <= width - 2 * expected.Side,
+                $"Logical width {width}, short and regular heights");
+        }
+    }
+}

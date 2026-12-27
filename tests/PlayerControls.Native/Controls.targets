@@ -1,0 +1,12 @@
+<Project>
+  <!-- Imported explicitly by this check only. Keep the app's XAML, theme, fonts, controls and adapters intact. -->
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Nuvio.Desktop'">
+    <Compile Remove="App.xaml.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)*.cs" />
+  </ItemGroup>
+  <Target Name="RequireIsolatedPlayerCheck" BeforeTargets="PrepareForBuild"
+          Condition="'$(MSBuildProjectName)' == 'Nuvio.Desktop'">
+    <Error Condition="!$([System.String]::Copy('$(ArtifactsPath)').Contains('native-player-checks'))"
+           Text="Use --artifacts-path artifacts/native-player-checks for the isolated player check." />
+  </Target>
+</Project>

@@ -1,0 +1,97 @@
+using Microsoft.UI.Xaml;
+using Nuvio.Application.Player;
+using Nuvio.Application.Player.Controls;
+using Nuvio.Desktop.Player;
+
+namespace Nuvio.Desktop;
+
+/// <summary>Test-only application entry. The production shell, profiles and services never start.</summary>
+public partial class App : Microsoft.UI.Xaml.Application
+{
+    private readonly List<string> results = [];
+
+    public App() => InitializeComponent();
+
+    protected override async void OnLaunched(LaunchActivatedEventArgs args)
+    {
+        Environment.ExitCode = 1;
+        if (Environment.GetCommandLineArgs() is not [_, "--check-player-controls"])
+        {
+            Exit();
+            return;
+        }
+        var window = new Window { Title = "Nuvio controls test" };
+        using var fixture = new MediaFixture();
+        PlayerView? view = null;
+        try
+        {
+            view = new(fixture, "Test video", window.AppWindow);
+            var loaded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            view.Loaded += (_, _) => loaded.TrySetResult();
+            window.Content = view;
+            window.Activate();
+            await loaded.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            await view.CheckInteractionsAsync(fixture, results);
+            Environment.ExitCode = 0;
+        }
+        catch (Exception error)
+        {
+            results.Add($"Failed after {results.Count} checks. {error}");
+        }
+        finally
+        {
+            view?.Detach();
+            File.WriteAllLines(Path.Combine(AppContext.BaseDirectory, "player-checks.txt"), results);
+            window.Close();
+            Exit();
+        }
+    }
+}
+
+internal sealed class MediaFixture : IVideoPlayer, IPlaybackControls, IVideoSurface
+{
+    public PlaybackSnapshot Snapshot { get; set; } =
+        new(TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(100), true, false, false, 50, null);
+    public int PauseChanges { get; private set; }
+    public int Seeks { get; private set; }
+    public int Width => 640;
+    public int Height => 360;
+    public bool TryCopyFrame(Span<byte> destination) => false;
+    public void SetPaused(bool paused) { Snapshot = Snapshot with { IsPaused = paused }; PauseChanges++; }
+    public void Seek(TimeSpan position) { Snapshot = Snapshot with { Position = position }; Seeks++; }
+    public void SetVolume(double volume) => Snapshot = Snapshot with { Volume = volume };
+    public event Action? OutputChanged { add { } remove { } }
+    public void VisitOutput(Action<nint> visitor) { }
+    public void Resize(int pixelWidth, int pixelHeight, float scaleX, float scaleY, bool crop) { }
+    public string Source => "";
+    public IReadOnlyList<PlayerChapter> Chapters => [];
+    public IReadOnlyList<PlaybackTrack> AudioTracks { get; set; } = (PlaybackTrack[])[new(2, "Stereo", "en"), new(3, "Surround", "en")];
+    public IReadOnlyList<PlaybackTrack> SubtitleTracks => [];
+    public int? AudioId { get; private set; } = 2;
+    public int? SubtitleId => null;
+    public int? SecondarySubtitleId => null;
+    public string? ExternalSubtitlePath => null;
+    public string SubtitleText => "";
+    public string SecondarySubtitleText => "";
+    public TimeSpan AudioDelay { get; private set; }
+    public TimeSpan SubtitleDelay { get; private set; }
+    public TimeSpan SecondarySubtitleDelay { get; private set; }
+    public double Rate { get; private set; } = 1.25;
+    public bool HardwareAvailable => true;
+    public bool HardwareEnabled { get; private set; }
+    public void SetRate(double rate) => Rate = rate;
+    public void SetHardware(bool enabled) => HardwareEnabled = enabled;
+    public void SetAudioDelay(TimeSpan delay) => AudioDelay = delay;
+    public void SetSubtitleDelay(TimeSpan delay, bool secondary = false)
+    {
+        if (secondary) SecondarySubtitleDelay = delay;
+        else SubtitleDelay = delay;
+    }
+    public void SetSubtitleStyle(string fontFamily, double fontSize) { }
+    public void SelectAudio(int id) => AudioId = id;
+    public void SelectSubtitle(int? id, bool secondary = false) { }
+    public void LoadSubtitle(string path, bool secondary = false) { }
+    public void LoadAudio(string path) { }
+    public void Dispose() { }
+    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+}
