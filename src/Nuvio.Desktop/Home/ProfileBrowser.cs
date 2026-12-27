@@ -7,11 +7,13 @@ using Nuvio.Application.Library;
 using Nuvio.Desktop.Cloud;
 using Nuvio.Desktop.Downloads;
 using Nuvio.Application.Playback;
+using Nuvio.Application.Servers;
 using Nuvio.Application.Streams;
 using Nuvio.Desktop.Details;
 using Nuvio.Desktop.Party;
 using Nuvio.Desktop.Player;
 using Nuvio.Desktop.Plugins;
+using Nuvio.Desktop.Servers;
 using Nuvio.Desktop.Streams;
 using Nuvio.Domain.Streams;
 
@@ -80,6 +82,7 @@ internal sealed class ProfileBrowser
                 }
             });
         }
+        home.ServersRequested += ShowServers;
         home.CloudRequested += ShowCloud;
         home.CalendarRequested += ShowCalendar;
         home.PluginsRequested += () => RunAsync(async () =>
@@ -279,6 +282,23 @@ internal sealed class ProfileBrowser
         ShowOverlay(choices);
     }
 
+    private void ShowServers()
+    {
+        if (busy || cancelled) return;
+        var servers = new ServersView(profile.Servers);
+        servers.BackRequested += (_, _) => ShowFeed();
+        servers.PlayRequested += async server =>
+        {
+            if (cancelled || busy || playback != null || !ReferenceEquals(overlay.Content, servers))
+            {
+                await server.DisposeAsync();
+                return;
+            }
+            RunAsync(() => PlayAsync(server.Request, server: server));
+        };
+        ShowOverlay(servers);
+    }
+
     private void ShowCloud()
     {
         if (busy || cancelled) return;
@@ -339,10 +359,11 @@ internal sealed class ProfileBrowser
         home.SetFullscreen(Fullscreen);
     }
 
-    private async Task PlayAsync(PlaybackRequest request, StreamPlan? plan = null)
+    private async Task PlayAsync(PlaybackRequest request, StreamPlan? plan = null, ServerPlayback? server = null)
     {
         if (cancelled || playback != null) return;
-        playback = new PlaybackHost(profile.CreatePlayback(), profile.Tracking, request.Session.IsCatalog ? profile.Party : null);
+        playback = new PlaybackHost(profile.CreatePlayback(), profile.Tracking,
+            request.Session.IsCatalog ? profile.Party : null, server);
         playback.ToggleFullscreen += ToggleFullscreen;
         playback.SaveFailed += SaveFailed;
         if (request.Session.IsCatalog)

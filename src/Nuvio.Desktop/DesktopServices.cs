@@ -8,11 +8,13 @@ using Nuvio.Application.Migration;
 using Nuvio.Application.Party;
 using Nuvio.Application.Playback;
 using Nuvio.Application.Plugins;
+using Nuvio.Application.Servers;
 using Nuvio.Application.Settings;
 using Nuvio.Application.Streams;
 using Nuvio.Application.Tracking;
 using Nuvio.Domain.Accounts;
 using Nuvio.Domain.Collections;
+using Nuvio.Domain.Servers;
 using Nuvio.Infrastructure.Accounts;
 using Nuvio.Infrastructure.Cloud;
 using Nuvio.Infrastructure.Downloads;
@@ -21,6 +23,7 @@ using Nuvio.Infrastructure.Metadata;
 using Nuvio.Infrastructure.Migration;
 using Nuvio.Infrastructure.Playback;
 using Nuvio.Infrastructure.Plugins;
+using Nuvio.Infrastructure.Servers;
 using Nuvio.Infrastructure.Settings;
 using Nuvio.Infrastructure.Storage;
 using Nuvio.Infrastructure.Streams;
@@ -35,7 +38,7 @@ namespace Nuvio.Desktop;
 internal sealed record ProfileServices(BrowseLibrary Library, ProfileCatalog Catalog,
     SavedLibraryService Saved, ProfileSettingsService Settings, ProfileSyncService? Sync, NextUpResolver NextUp,
     ResumePrompt Prompt, DownloadQueue Downloads, DetailService Details, TrackingService? Tracking,
-    EditCollections Collections, ProfilePlugins Plugins, CloudLibrary Cloud, PartyService? Party,
+    EditCollections Collections, ProfilePlugins Plugins, CloudLibrary Cloud, PartyService? Party, ServerService Servers,
     Func<PlaybackCoordinator> CreatePlayback);
 
 /// <summary>Composition root. The remaining desktop code works with application services.</summary>
@@ -134,6 +137,8 @@ internal sealed class DesktopServices : IDisposable
                 DpapiProtector.Protect, DpapiProtector.Unprotect), new ScriptRuntime(scriptClient)),
             CloudServices.Create(directory, slot, DpapiProtector.Protect, DpapiProtector.Unprotect),
             remote?.CreateParty(clock),
+            new ServerService(new ProtectedProfileSnapshot<ServerState>(directory, "servers",
+                DpapiProtector.Protect, DpapiProtector.Unprotect), new ServerProvider(), slot, clock),
             () => new PlaybackCoordinator(progress, new MpvPlayerFactory(settings.Current.TrackLanguages()),
                 settings.Current.ResumePromptOnLaunch ? prompt : null));
     }

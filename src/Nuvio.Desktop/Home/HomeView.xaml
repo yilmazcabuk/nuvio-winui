@@ -332,6 +332,7 @@
             <Button.Flyout>
                 <MenuFlyout Placement="Right">
                     <MenuFlyoutItem Text="Plugins" Click="OpenPlugins" AutomationProperties.AutomationId="PluginsLink"/>
+                    <MenuFlyoutItem Text="Media servers" Click="OpenServers" AutomationProperties.AutomationId="ServersLink"/>
                     <MenuFlyoutItem Text="Cloud library" Click="OpenCloud" AutomationProperties.AutomationId="CloudLink"/>
                     <MenuFlyoutItem x:Name="PartyLink" Text="Watch party" Click="OpenParty" Visibility="Collapsed"
                                     AutomationProperties.AutomationId="PartyLink"/>
