@@ -5,7 +5,7 @@ using Nuvio.Infrastructure.Accounts;
 
 namespace Nuvio.Tests.Accounts;
 
-public sealed class NativeAccountTests : IDisposable
+public sealed partial class NativeAccountTests : IDisposable
 {
     private const string Server = "https://fixture.invalid/base";
     private const string Discovery = """
@@ -36,6 +36,7 @@ public sealed class NativeAccountTests : IDisposable
     {
         public List<Call> Calls { get; } = [];
         public Queue<HttpResponseMessage> Replies { get; } = new();
+        public Action<Call>? BeforeResponse { get; set; }
 
         public void Reply(string data, HttpStatusCode status = HttpStatusCode.OK) =>
             Replies.Enqueue(new HttpResponseMessage(status) { Content = new StringContent(data) });
@@ -45,6 +46,7 @@ public sealed class NativeAccountTests : IDisposable
             Calls.Add(new Call(request.Method.Method, request.RequestUri!.AbsoluteUri,
                 request.Headers.Authorization?.ToString(),
                 request.Content == null ? null : await request.Content.ReadAsStringAsync(ct)));
+            BeforeResponse?.Invoke(Calls[^1]);
             return Replies.Dequeue();
         }
     }
