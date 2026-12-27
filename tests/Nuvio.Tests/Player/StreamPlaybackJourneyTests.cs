@@ -131,7 +131,7 @@ public sealed class StreamPlaybackJourneyTests : IDisposable
     private sealed class PausedPlayerFactory : IVideoPlayerFactory
     {
         public IVideoPlayer Create(string source, TimeSpan start, string? originalLanguage) =>
-            new MpvPlayer(source, 320, 180, start, paused: true, volume: 0);
+            new FlyleafPlayer(source, 320, 180, start, paused: true, volume: 0);
     }
 
     private static async Task WaitForFrameAsync(IVideoPlayer player, int seconds, CancellationToken ct)

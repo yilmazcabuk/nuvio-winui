@@ -68,7 +68,7 @@ public sealed class TrackLanguageTests
             await File.WriteAllTextAsync(Path.Combine(temp.FullName, "sample.pt.ass"), Caption("0000FF"));
             var profile = new ProfileSettings(PreferredAudioLanguage: audio, PreferredSubtitleLanguage: subtitle,
                 SecondarySubtitleLanguage: fallback);
-            var factory = new MpvPlayerFactory(profile.TrackLanguages());
+            var factory = new FlyleafPlayerFactory(profile.TrackLanguages());
             await using var player = factory.Create(video, TimeSpan.FromSeconds(1));
             player.SetPaused(true);
             var frame = new byte[player.Width * player.Height * 4];
@@ -78,7 +78,14 @@ public sealed class TrackLanguageTests
                 Assert.Null(player.Snapshot.Error);
                 if (player.Snapshot is { IsReady: true, IsPaused: true } && player.TryCopyFrame(frame))
                 {
-                    Assert.Equal(red, CaptionIsRed(frame, player.Width, player.Height));
+                    var actual = CaptionIsRed(frame, player.Width, player.Height);
+                    if (red.HasValue && actual == null)
+                    {
+                        await Task.Delay(20);
+                        continue;
+                    }
+                    if (!red.HasValue) Assert.Null(((Nuvio.Application.Player.IPlaybackControls)player).SubtitleId);
+                    Assert.Equal(red, actual);
                     return;
                 }
                 await Task.Delay(20);
@@ -115,7 +122,7 @@ public sealed class TrackLanguageTests
     {
         var profile = new ProfileSettings(PreferredAudioLanguage: primary, SecondaryAudioLanguage: secondary);
         var video = Path.Combine(AppContext.BaseDirectory, "Fixtures", "languages.mp4");
-        var factory = new MpvPlayerFactory(profile.TrackLanguages());
+        var factory = new FlyleafPlayerFactory(profile.TrackLanguages());
         await using var player = factory.Create(video, TimeSpan.Zero, "cs");
         player.SetPaused(true);
         var timer = Stopwatch.StartNew();
@@ -139,7 +146,7 @@ public sealed class TrackLanguageTests
     {
         var prefs = new TrackLanguages(audio, subtitle, useForcedSubtitles: useForced);
         var video = Path.Combine(AppContext.BaseDirectory, "Fixtures", "captions.mkv");
-        await using var player = new MpvPlayerFactory(prefs).Create(video, TimeSpan.FromSeconds(1));
+        await using var player = new FlyleafPlayerFactory(prefs).Create(video, TimeSpan.FromSeconds(1));
         player.SetPaused(true);
         var frame = new byte[player.Width * player.Height * 4];
         var timer = Stopwatch.StartNew();

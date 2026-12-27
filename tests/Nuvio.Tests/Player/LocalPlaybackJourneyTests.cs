@@ -15,7 +15,7 @@ public sealed class LocalPlaybackJourneyTests : IDisposable
     {
         var files = new LocalLibraryService(new JsonLocalLibraryStore(root.FullName));
         var progress = new PlaybackProgressService(new JsonPlaybackProgressStore(root.FullName), TimeProvider.System);
-        return (new BrowseLibrary(files, progress, slot), new PlaybackCoordinator(progress, new MpvPlayerFactory()));
+        return (new BrowseLibrary(files, progress, slot), new PlaybackCoordinator(progress, new FlyleafPlayerFactory()));
     }
 
     [Fact]

@@ -217,7 +217,7 @@ public sealed class DownloadTests : IAsyncLifetime
         var offline = Open(_ => throw new InvalidOperationException());
         var request = await offline.PlaybackAsync(id);
         var progress = new PlaybackProgressService(new JsonPlaybackProgressStore(root.FullName), TimeProvider.System);
-        var coordinator = new PlaybackCoordinator(progress, new MpvPlayerFactory(new("default","en", useForcedSubtitles: false)));
+        var coordinator = new PlaybackCoordinator(progress, new FlyleafPlayerFactory(new("default","en", useForcedSubtitles: false)));
         try
         {
             var player = await coordinator.OpenAsync(request);

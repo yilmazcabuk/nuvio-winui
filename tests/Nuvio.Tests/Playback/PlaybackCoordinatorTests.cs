@@ -224,7 +224,7 @@ public sealed class PlaybackCoordinatorTests
         var first = store.Current!.Watched;
         Assert.Equal(1, first?.PlayCount);
 
-        // mpv can briefly report position zero when it resets after EOF.
+        // A decoder can briefly report position zero when it resets after EOF.
         player.Snapshot = player.Snapshot with { IsEnded = false, Position = TimeSpan.Zero };
         await coordinator.CheckpointAsync();
         player.Snapshot = player.Snapshot with { IsEnded = true };
