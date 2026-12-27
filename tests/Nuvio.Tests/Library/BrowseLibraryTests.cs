@@ -18,6 +18,10 @@ public sealed class BrowseLibraryTests
         var prior = PlaybackProgress.Capture(episode with { EpisodeNumber = 1 }, 9_000, 150_000, false, 5)!;
         var results = BrowseLibrary.Project([], [recent, prior], [show, film, distinct]);
         Assert.Same(recent, results[0].Progress);
+        Assert.Same(prior, results[0].ProgressFor(new("new-provider-id", 1, 1, "One")));
+        Assert.Null(results[0].ProgressFor(new("ep-2", 2, 2, "Another season")));
+        Assert.Null(results[1].ProgressFor(new("ep-2", 1, 2, "Two")));
+        Assert.Null(results[2].ProgressFor(new("ep-2", 1, 2, "Two")));
         Assert.Null(results[1].Progress);
         Assert.Null(results[2].Progress);
         Assert.Same(results[0], Assert.Single(LibraryQuery.ContinueWatching(results)));

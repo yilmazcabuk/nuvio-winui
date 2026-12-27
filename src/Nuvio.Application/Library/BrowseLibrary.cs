@@ -10,6 +10,10 @@ public sealed record LibraryEntry(LibraryTitle Title, LocalVideo? File, Playback
 {
     public bool InLibrary { get; init; } = true;
     public bool CanResume => Progress is { IsCompleted: false, HistoryOnly: false } && Progress.ResumePosition(0) > 0;
+    internal IReadOnlyDictionary<(int Season, int Number), PlaybackProgress>? Episodes { get; init; }
+
+    public PlaybackProgress? ProgressFor(Episode episode) =>
+        Episodes?.GetValueOrDefault((episode.Season, episode.Number));
 }
 
 public sealed class BrowseLibrary(LocalLibraryService files, PlaybackProgressService progress, int profileId)
@@ -51,6 +55,7 @@ public sealed class BrowseLibrary(LocalLibraryService files, PlaybackProgressSer
         // A cloud ID and an unrelated local path may share display text. Never join them by title.
         var latest = new Dictionary<string, PlaybackProgress>(StringComparer.OrdinalIgnoreCase);
         var catalog = new Dictionary<(string Type, string Id), PlaybackProgress>();
+        var series = new Dictionary<string, Dictionary<(int, int), PlaybackProgress>>(StringComparer.Ordinal);
         foreach (var item in history)
         {
             if (item.Session.IsCatalog)
@@ -58,6 +63,13 @@ public sealed class BrowseLibrary(LocalLibraryService files, PlaybackProgressSer
                 var identity = (item.Session.SeasonNumber is null ? "movie" : "series", item.Session.ParentMetaId);
                 if (!catalog.TryGetValue(identity, out var current) || current.LastUpdatedEpochMs < item.LastUpdatedEpochMs)
                     catalog[identity] = item;
+                if (item.Session is { SeasonNumber: int season, EpisodeNumber: int number } session)
+                {
+                    if (!series.TryGetValue(session.ParentMetaId, out var episodes))
+                        series[session.ParentMetaId] = episodes = [];
+                    if (!episodes.TryGetValue((season, number), out var prior) || prior.LastUpdatedEpochMs < item.LastUpdatedEpochMs)
+                        episodes[(season, number)] = item;
+                }
                 continue;
             }
             if (item.Session.VideoId != item.Session.ParentMetaId) continue;
@@ -74,13 +86,20 @@ public sealed class BrowseLibrary(LocalLibraryService files, PlaybackProgressSer
         }
 
         foreach (var title in titles)
-            result.Add(new LibraryEntry(title, null, CatalogProgress(title)));
+            result.Add(CatalogEntry(title, true));
         if (discovered != null)
             foreach (var title in discovered)
-                result.Add(new LibraryEntry(title, null, CatalogProgress(title)) { InLibrary = false });
+                result.Add(CatalogEntry(title, false));
         return result;
 
-        PlaybackProgress? CatalogProgress(LibraryTitle title) =>
-            title.CatalogKey() is { } key ? catalog.GetValueOrDefault(key) : null;
+        LibraryEntry CatalogEntry(LibraryTitle title, bool saved)
+        {
+            var key = title.CatalogKey();
+            return new LibraryEntry(title, null, key is { } id ? catalog.GetValueOrDefault(id) : null)
+            {
+                InLibrary = saved,
+                Episodes = key is ("series", _) ? series.GetValueOrDefault(title.ContentId) : null
+            };
+        }
     }
 }
