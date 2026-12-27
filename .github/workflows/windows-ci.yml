@@ -76,11 +76,34 @@ jobs:
           $msi = (Resolve-Path packaging/bin/Release/*.msi).Path
           dotnet run --project tests/InstallerImage -c Release --no-restore -- --checksum $msi
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dotnet run --project tests/InstallerImage -c Release --no-build -- --preflight $msi
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $image = "$pwd\artifacts\admin"
           New-Item -ItemType Directory -Path $image | Out-Null
           $install = Start-Process msiexec.exe -WindowStyle Hidden -PassThru -Wait -ArgumentList "/a `"$msi`" /qn TARGETDIR=`"$image`""
           if ($install.ExitCode) { exit $install.ExitCode }
           dotnet run --file tools/VerifyPublish.cs -- artifacts/win-x64 "$image\PFiles64\Nuvio"
+
+      - name: Build a throwaway successor for manual upgrade rehearsals
+        if: runner.environment == 'github-hosted' && github.event_name == 'workflow_dispatch'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $msi = (Resolve-Path packaging/bin/Release/Nuvio-Windows-x64-*.msi).Path
+          $version = [version]([IO.Path]::GetFileNameWithoutExtension($msi) -replace '^Nuvio-Windows-x64-' -replace '-beta$')
+          $next = "$($version.Major).$($version.Minor).$($version.Build + 1)-beta"
+          $publish = "$pwd/artifacts/next"
+          $output = "$pwd/artifacts/next-msi"
+          dotnet publish src/Nuvio.Desktop -c Release -r win-x64 --self-contained true --no-restore -o $publish -p:DebugType=None -p:NuvioReleaseVersion=$next
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dotnet run --file tools/VerifyPublish.cs -- $publish
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dotnet build packaging/Nuvio.wixproj -t:Rebuild -p:IntermediateOutputPath=obj/Upgrade/ -c Release --no-restore -p:PublishDirectory="$publish" -p:OutputPath="$output" -p:NuvioReleaseVersion=$next
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $update = (Resolve-Path "$output/Nuvio-Windows-x64-$next.msi").Path
+          dotnet run --project tests/InstallerImage -c Release --no-build -- --checksum $update
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dotnet run --project tests/InstallerImage -c Release --no-build -- --preflight $update
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
       - name: Rehearse rollback, clean install, repair and uninstall
         if: runner.environment == 'github-hosted'
@@ -88,7 +111,11 @@ jobs:
           NUVIO_RUNNER_ENVIRONMENT: ${{ runner.environment }}
         run: |
           $msi = (Resolve-Path packaging/bin/Release/*.msi).Path
-          dotnet run --project tests/InstallerImage -c Release --no-build -- --hosted-ci $msi
+          $successor = @()
+          if ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch') {
+            $successor = @((Resolve-Path artifacts/next-msi/*.msi).Path)
+          }
+          dotnet run --project tests/InstallerImage -c Release --no-build -- --hosted-ci $msi @successor
 
       - name: Save preview MSI
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
