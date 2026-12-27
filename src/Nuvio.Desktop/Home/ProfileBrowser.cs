@@ -9,6 +9,7 @@ using Nuvio.Application.Playback;
 using Nuvio.Desktop.Details;
 using Nuvio.Desktop.Player;
 using Nuvio.Desktop.Streams;
+using Nuvio.Domain.Streams;
 
 namespace Nuvio.Desktop.Home;
 
@@ -131,7 +132,10 @@ internal sealed class ProfileBrowser
     {
         if (busy || cancelled) return;
         entry = model.Find(entry) ?? entry;
-        var details = new DetailsView(entry, model.CanEdit(entry));
+        var details = new DetailsView(entry, model.CanEdit(entry), profile.Details, profile.Settings.Current);
+        details.EpisodeRequested += episode => RunAsync(() => FindSourcesAsync(details, selected: episode));
+        details.EpisodeWatchedRequested += (episode, watched) => RunAsync(() => EditHistoryAsync(details,
+            profile.Library.MarkWatchedAsync(details.Entry, episode, watched, model.Lifetime)));
         details.BackRequested += (_, _) => ShowFeed();
         details.WatchedRequested += watched => RunAsync(() => EditHistoryAsync(details,
             profile.Library.MarkWatchedAsync(details.Entry, null, watched, model.Lifetime)));
@@ -190,7 +194,7 @@ internal sealed class ProfileBrowser
         }
     }
 
-    private async Task FindSourcesAsync(DetailsView details, bool changeProvider = false)
+    private async Task FindSourcesAsync(DetailsView details, bool changeProvider = false, Episode? selected = null)
     {
         if (changeProvider || profile.Catalog.Current == null)
         {
@@ -203,7 +207,7 @@ internal sealed class ProfileBrowser
         }
 
         sources?.Cancel();
-        var choices = new StreamsView(details.Entry, profile.Catalog.Streams, catalog.Manifest);
+        var choices = new StreamsView(details.Entry, profile.Catalog.Streams, catalog.Manifest, selected, changeProvider);
         sources = choices;
         choices.BackRequested += (_, _) =>
         {
@@ -213,7 +217,7 @@ internal sealed class ProfileBrowser
             if (model.Find(details.Entry) is { } latest) details.UpdateEntry(latest);
             ShowOverlay(details);
         };
-        choices.ChangeProviderRequested += (_, _) => RunAsync(() => FindSourcesAsync(details, true));
+        choices.ChangeProviderRequested += (_, _) => RunAsync(() => FindSourcesAsync(details, true, choices.SelectedEpisode));
         choices.WatchedRequested += (episode, watched) => RunAsync(() => EditHistoryAsync(details,
             profile.Library.MarkWatchedAsync(details.Entry, episode, watched, model.Lifetime)));
         choices.DownloadRequested += (option, episode) => RunAsync(async () =>

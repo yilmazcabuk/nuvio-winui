@@ -1,4 +1,5 @@
 using Nuvio.Application.Accounts;
+using Nuvio.Application.Details;
 using Nuvio.Application.Downloads;
 using Nuvio.Application.Library;
 using Nuvio.Application.Migration;
@@ -10,6 +11,7 @@ using Nuvio.Domain.Accounts;
 using Nuvio.Infrastructure.Accounts;
 using Nuvio.Infrastructure.Downloads;
 using Nuvio.Infrastructure.Library;
+using Nuvio.Infrastructure.Metadata;
 using Nuvio.Infrastructure.Migration;
 using Nuvio.Infrastructure.Playback;
 using Nuvio.Infrastructure.Settings;
@@ -25,7 +27,7 @@ namespace Nuvio.Desktop;
 
 internal sealed record ProfileServices(BrowseLibrary Library, ProfileCatalog Catalog,
     SavedLibraryService Saved, ProfileSettingsService Settings, ProfileSyncService? Sync, NextUpResolver NextUp,
-    ResumePrompt Prompt, DownloadQueue Downloads, TrackingService? Tracking,
+    ResumePrompt Prompt, DownloadQueue Downloads, DetailService Details, TrackingService? Tracking,
     Func<PlaybackCoordinator> CreatePlayback);
 
 /// <summary>Composition root. The remaining desktop code works with application services.</summary>
@@ -108,6 +110,8 @@ internal sealed class DesktopServices : IDisposable
         var prompt = new ResumePrompt(new JsonResumePromptStore(directory), slot);
         return new(new BrowseLibrary(files, progress, slot), catalog, saved, settings, sync, new(catalog, clock), prompt,
             TransferServices.Create(directory, slot, DpapiProtector.Protect, DpapiProtector.Unprotect),
+            new DetailService(catalog, new MetadataProvider(addons),
+                new ProtectedMetadataStore(directory, DpapiProtector.Protect, DpapiProtector.Unprotect), clock),
             migrated ? null : new TrackingService(
                 new ProtectedTrackingStore(directory, DpapiProtector.Protect, DpapiProtector.Unprotect),
                 new TrackingRemote(client, clock), slot, clock),

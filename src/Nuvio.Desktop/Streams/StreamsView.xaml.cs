@@ -20,6 +20,7 @@ public sealed partial class StreamsView : UserControl
     private readonly string _addonUrl;
     private CancellationTokenSource? _request;
     private Episode? _episode;
+    private bool _resolved;
     private Episode? _previousEpisode;
     private IReadOnlyList<Episode>? _episodes;
     private bool _finished;
@@ -42,11 +43,13 @@ public sealed partial class StreamsView : UserControl
     public event EventHandler? BackRequested;
     public event EventHandler? ChangeProviderRequested;
 
-    public StreamsView(LibraryEntry entry, StreamDiscoveryService service, string addonUrl)
+    internal Episode? SelectedEpisode => _episode;
+    public StreamsView(LibraryEntry entry, StreamDiscoveryService service, string addonUrl, Episode? selected = null, bool changedProvider = false)
     {
         _title = entry.Title;
         _labels = new PlaybackLabels(entry);
-        _episode = _labels.ResumeEpisode;
+        _episode = selected ?? _labels.ResumeEpisode;
+        _resolved = selected != null && !changedProvider;
         _service = service;
         _addonUrl = addonUrl;
         InitializeComponent();
@@ -101,7 +104,7 @@ public sealed partial class StreamsView : UserControl
         ShowStatus(ChoosingEpisode ? "Loading episodes…" : "Finding streams…", loading: true);
         try
         {
-            if (_labels.IsSeries && _episodes == null)
+            if (_labels.IsSeries && _episodes == null && (!_resolved || _episode == null))
             {
                 var episodes = await _service.EpisodesAsync(_addonUrl, _title.ContentId, request.Token);
                 if (request.IsCancellationRequested) return;
@@ -110,6 +113,7 @@ public sealed partial class StreamsView : UserControl
                 {
                     _previousEpisode = _episode;
                     _episode = _episode.ResolveForResume(episodes);
+                    _resolved = _episode != null;
                     UpdateHeading();
                 }
             }
