@@ -122,6 +122,118 @@
                     </Grid>
                 </StackPanel>
             </Border>
+            <TextBlock Style="{StaticResource GroupTitle}" Text="Continue Watching"/>
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                <Button Grid.Column="0" x:Name="StyleCard" Style="{StaticResource NuvioButton}" Height="134"
+                        Padding="5" CornerRadius="12" Click="ChooseStyle" AutomationProperties.Name="Card"
+                        AutomationProperties.AutomationId="WatchStyleCard" HorizontalContentAlignment="Stretch">
+                    <Grid>
+                        <StackPanel Spacing="7">
+                            <Viewbox Height="88" StretchDirection="DownOnly">
+                                <Grid Width="96" Height="54" CornerRadius="5" Background="#29FFFFFF">
+                                    <Border Height="4" CornerRadius="2" Width="36" Margin="6,0,0,12" Background="#AAFFFFFF"
+                                            HorizontalAlignment="Left" VerticalAlignment="Bottom"/>
+                                    <Border Height="3" CornerRadius="2" Background="#44FFFFFF" Margin="6,0,6,5" VerticalAlignment="Bottom">
+                                        <Border Background="{StaticResource Accent}" CornerRadius="2" Margin="0,0,18,0"/>
+                                    </Border>
+                                </Grid>
+                            </Viewbox>
+                            <TextBlock Text="Card" FontSize="14" FontFamily="{StaticResource StrongFace}" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                        <FontIcon x:Name="SelectedCard" Glyph="&#xE73E;" FontSize="14" Margin="2"
+                                  VerticalAlignment="Top" HorizontalAlignment="Right" Foreground="{StaticResource Accent}"/>
+                    </Grid>
+                </Button>
+                <Button Grid.Column="1" x:Name="StyleWide" Style="{StaticResource NuvioButton}" Height="134"
+                        Padding="5" CornerRadius="12" Click="ChooseStyle" AutomationProperties.Name="Wide"
+                        AutomationProperties.AutomationId="WatchStyleWide" HorizontalContentAlignment="Stretch">
+                    <Grid>
+                        <StackPanel Spacing="7">
+                            <Viewbox Height="88" StretchDirection="DownOnly">
+                                <Grid Width="100" Height="40" CornerRadius="5" Background="#29FFFFFF">
+                                    <Border Width="26" HorizontalAlignment="Left" Background="#44FFFFFF"/>
+                                    <StackPanel Margin="32,7,6,0" Spacing="4">
+                                        <Border Height="4" CornerRadius="2" Background="#AAFFFFFF" Margin="0,0,10,0"/>
+                                        <Border Height="3" CornerRadius="2" Background="#55FFFFFF" Margin="0,0,24,0"/>
+                                    </StackPanel>
+                                    <Border Height="3" CornerRadius="2" Background="#44FFFFFF" Margin="32,0,6,5" VerticalAlignment="Bottom">
+                                        <Border Background="{StaticResource Accent}" CornerRadius="2" Margin="0,0,18,0"/>
+                                    </Border>
+                                </Grid>
+                            </Viewbox>
+                            <TextBlock Text="Wide" FontSize="14" FontFamily="{StaticResource StrongFace}" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                        <FontIcon x:Name="SelectedWide" Glyph="&#xE73E;" FontSize="14" Margin="2"
+                                  VerticalAlignment="Top" HorizontalAlignment="Right" Foreground="{StaticResource Accent}"/>
+                    </Grid>
+                </Button>
+                <Button Grid.Column="2" x:Name="StylePoster" Style="{StaticResource NuvioButton}" Height="134"
+                        Padding="5" CornerRadius="12" Click="ChooseStyle" AutomationProperties.Name="Poster"
+                        AutomationProperties.AutomationId="WatchStylePoster" HorizontalContentAlignment="Stretch">
+                    <Grid>
+                        <StackPanel Spacing="7">
+                            <Viewbox Height="88" StretchDirection="DownOnly">
+                                <Grid Width="54" Height="81" CornerRadius="5" Background="#29FFFFFF">
+                                    <Border Width="18" Height="7" CornerRadius="2" Margin="4" Background="#88FFFFFF"
+                                            HorizontalAlignment="Right" VerticalAlignment="Top"/>
+                                    <Border Height="3" CornerRadius="2" Background="#44FFFFFF" Margin="6,0,6,5" VerticalAlignment="Bottom">
+                                        <Border Background="{StaticResource Accent}" CornerRadius="2" Margin="0,0,18,0"/>
+                                    </Border>
+                                </Grid>
+                            </Viewbox>
+                            <TextBlock Text="Poster" FontSize="14" FontFamily="{StaticResource StrongFace}" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                        <FontIcon x:Name="SelectedPoster" Glyph="&#xE73E;" FontSize="14" Margin="2"
+                                  VerticalAlignment="Top" HorizontalAlignment="Right" Foreground="{StaticResource Accent}"/>
+                    </Grid>
+                </Button>
+            </Grid>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Padding="0,10">
+                        <StackPanel Spacing="3" VerticalAlignment="Center">
+                            <TextBlock x:Name="WatchOrderLabel" Text="Sort Order" Style="{StaticResource Label}"/>
+                        </StackPanel>
+                        <ComboBox Grid.Column="1" x:Name="WatchOrder" Style="{StaticResource Picker}"
+                             AutomationProperties.LabeledBy="{Binding ElementName=WatchOrderLabel}" AutomationProperties.AutomationId="WatchOrder"/>
+                    </Grid>
+                    <Border Height="1" Background="{StaticResource FineBorder}"/>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Padding="0,10">
+                        <StackPanel Spacing="3" VerticalAlignment="Center">
+                            <TextBlock x:Name="WatchActionLabel" Text="On Select" Style="{StaticResource Label}"/>
+                        </StackPanel>
+                        <ComboBox Grid.Column="1" x:Name="WatchAction" Style="{StaticResource Picker}"
+                             AutomationProperties.LabeledBy="{Binding ElementName=WatchActionLabel}" AutomationProperties.AutomationId="WatchAction"/>
+                    </Grid>
+                    <Border Height="1" Background="{StaticResource FineBorder}"/>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Padding="0,10">
+                        <StackPanel Spacing="3" VerticalAlignment="Center">
+                            <TextBlock x:Name="PreferFurthestEpisodeLabel" Text="Next Up from furthest episode" Style="{StaticResource Label}"/>
+                            <TextBlock Text="Turn off to follow your most recent rewatch." Style="{StaticResource Description}"/>
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1" x:Name="PreferFurthestEpisode" Style="{StaticResource Switch}"
+                             AutomationProperties.LabeledBy="{Binding ElementName=PreferFurthestEpisodeLabel}" AutomationProperties.AutomationId="PreferFurthestEpisode"/>
+                    </Grid>
+                    <Border Height="1" Background="{StaticResource FineBorder}"/>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Padding="0,10">
+                        <StackPanel Spacing="3" VerticalAlignment="Center">
+                            <TextBlock x:Name="ShowUnairedNextUpLabel" Text="Show unaired Next Up episodes" Style="{StaticResource Label}"/>
+                            <TextBlock Text="Include upcoming episodes before they air." Style="{StaticResource Description}"/>
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1" x:Name="ShowUnairedNextUp" Style="{StaticResource Switch}"
+                             AutomationProperties.LabeledBy="{Binding ElementName=ShowUnairedNextUpLabel}" AutomationProperties.AutomationId="ShowUnairedNextUp"/>
+                    </Grid>
+                    <Border Height="1" Background="{StaticResource FineBorder}"/>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Padding="0,10">
+                        <StackPanel Spacing="3" VerticalAlignment="Center">
+                            <TextBlock x:Name="UseEpisodeThumbnailsLabel" Text="Prefer episode thumbnails" Style="{StaticResource Label}"/>
+                            <TextBlock Text="Use episode images when available for Card and Wide." Style="{StaticResource Description}"/>
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1" x:Name="UseEpisodeThumbnails" Style="{StaticResource Switch}"
+                             AutomationProperties.LabeledBy="{Binding ElementName=UseEpisodeThumbnailsLabel}" AutomationProperties.AutomationId="UseEpisodeThumbnails"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
             <TextBlock Style="{StaticResource GroupTitle}" Text="Library"/>
             <Border Style="{StaticResource Card}">
                 <StackPanel>

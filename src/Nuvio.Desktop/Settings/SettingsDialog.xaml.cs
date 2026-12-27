@@ -51,6 +51,19 @@ public sealed partial class SettingsDialog : ContentDialog
         (LibraryFilter.Unwatched, "Unwatched")
     ];
     private static readonly ProfileTheme[] Themes = Enum.GetValues<ProfileTheme>();
+    private static readonly (ContinueWatchingOrder Value, string Label)[] Orders =
+    [
+        (ContinueWatchingOrder.Default, "Default"),
+        (ContinueWatchingOrder.Streaming, "Streaming Style"),
+        (ContinueWatchingOrder.SplitUpcoming, "Separate Upcoming Row")
+    ];
+    private static readonly (ContinueWatchingAction Value, string Label)[] Actions =
+    [
+        (ContinueWatchingAction.Stream, "Open Stream"),
+        (ContinueWatchingAction.Details, "Open Details"),
+        (ContinueWatchingAction.DetailsForUpcoming, "Details for Upcoming Only")
+    ];
+    private ContinueWatchingStyle style;
     private readonly ProfileSettingsService settings;
     private readonly ProfileSettings opened;
     private readonly WindowsSettingsPicker picker;
@@ -78,6 +91,8 @@ public sealed partial class SettingsDialog : ContentDialog
         Interval.ItemsSource = ProfileSettings.RotationIntervals.Select(seconds => $"{seconds} seconds").ToArray();
         SortOrder.ItemsSource = SortChoices.Select(choice => choice.Label).ToArray();
         WatchFilter.ItemsSource = FilterChoices.Select(choice => choice.Label).ToArray();
+        WatchOrder.ItemsSource = Orders.Select(choice => choice.Label).ToArray();
+        WatchAction.ItemsSource = Actions.Select(choice => choice.Label).ToArray();
         AudioLanguage.ItemsSource = PlaybackLanguages.Audio.Select(LanguageLabel).ToArray();
         SubtitleLanguage.ItemsSource = PlaybackLanguages.Subtitles.Select(LanguageLabel).ToArray();
         ThemePicker.ItemsSource = Themes.Select(theme => new ThemeChoice(theme)).ToArray();
@@ -93,6 +108,12 @@ public sealed partial class SettingsDialog : ContentDialog
         Interval.IsEnabled = value.RotateFeatured;
         Interval.SelectedIndex = ProfileSettings.RotationIntervals.ToList().IndexOf(value.RotationSeconds);
         ContinueWatching.IsOn = value.ShowContinueWatching;
+        SelectStyle(value.WatchStyle);
+        WatchOrder.SelectedIndex = Array.FindIndex(Orders, choice => choice.Value == value.WatchOrder);
+        WatchAction.SelectedIndex = Array.FindIndex(Actions, choice => choice.Value == value.WatchAction);
+        PreferFurthestEpisode.IsOn = value.PreferFurthestEpisode;
+        ShowUnairedNextUp.IsOn = value.ShowUnairedNextUp;
+        UseEpisodeThumbnails.IsOn = value.UseEpisodeThumbnails;
         Fullscreen.IsOn = value.StartFullscreen;
         AudioLanguage.SelectedIndex = PlaybackLanguages.Audio.ToList().IndexOf(value.PreferredAudioLanguage);
         SubtitleLanguage.SelectedIndex = PlaybackLanguages.Subtitles.ToList().IndexOf(value.PreferredSubtitleLanguage);
@@ -102,15 +123,48 @@ public sealed partial class SettingsDialog : ContentDialog
 
     private void RotationChanged(object sender, RoutedEventArgs args) => Interval.IsEnabled = Rotate.IsOn;
 
-    private ProfileSettings Draft() => new(Rotate.IsOn,
-        Interval.SelectedIndex >= 0 ? ProfileSettings.RotationIntervals[Interval.SelectedIndex] : settings.Current.RotationSeconds,
-        ContinueWatching.IsOn, Fullscreen.IsOn,
-        SortOrder.SelectedIndex >= 0 ? SortChoices[SortOrder.SelectedIndex].Value : settings.Current.Sort,
-        WatchFilter.SelectedIndex >= 0 ? FilterChoices[WatchFilter.SelectedIndex].Value : settings.Current.Filter,
-        ThemePicker.SelectedIndex >= 0 ? Themes[ThemePicker.SelectedIndex] : settings.Current.ColorTheme,
-        PureBlack.IsOn, RememberSearches.IsOn,
-        AudioLanguage.SelectedIndex >= 0 ? PlaybackLanguages.Audio[AudioLanguage.SelectedIndex] : settings.Current.PreferredAudioLanguage,
-        SubtitleLanguage.SelectedIndex >= 0 ? PlaybackLanguages.Subtitles[SubtitleLanguage.SelectedIndex] : settings.Current.PreferredSubtitleLanguage);
+    private void ChooseStyle(object sender, RoutedEventArgs args) =>
+        SelectStyle(ReferenceEquals(sender, StyleWide) ? ContinueWatchingStyle.Wide :
+            ReferenceEquals(sender, StylePoster) ? ContinueWatchingStyle.Poster : ContinueWatchingStyle.Card);
+
+    private void SelectStyle(ContinueWatchingStyle selected)
+    {
+        style = selected;
+        Mark(StyleCard, SelectedCard, ContinueWatchingStyle.Card);
+        Mark(StyleWide, SelectedWide, ContinueWatchingStyle.Wide);
+        Mark(StylePoster, SelectedPoster, ContinueWatchingStyle.Poster);
+
+        void Mark(Button button, FontIcon check, ContinueWatchingStyle choice)
+        {
+            var active = selected == choice;
+            var resources = Microsoft.UI.Xaml.Application.Current.Resources;
+            button.BorderBrush = (Brush)resources[active ? "Accent" : "FineBorder"];
+            button.BorderThickness = new Thickness(active ? 2 : 1);
+            check.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetItemStatus(button, active ? "Selected" : "");
+        }
+    }
+
+    private ProfileSettings Draft() => opened with
+    {
+        RotateFeatured = Rotate.IsOn,
+        RotationSeconds = Interval.SelectedIndex >= 0 ? ProfileSettings.RotationIntervals[Interval.SelectedIndex] : opened.RotationSeconds,
+        ShowContinueWatching = ContinueWatching.IsOn,
+        WatchStyle = style,
+        WatchOrder = WatchOrder.SelectedIndex >= 0 ? Orders[WatchOrder.SelectedIndex].Value : opened.WatchOrder,
+        WatchAction = WatchAction.SelectedIndex >= 0 ? Actions[WatchAction.SelectedIndex].Value : opened.WatchAction,
+        PreferFurthestEpisode = PreferFurthestEpisode.IsOn,
+        ShowUnairedNextUp = ShowUnairedNextUp.IsOn,
+        UseEpisodeThumbnails = UseEpisodeThumbnails.IsOn,
+        StartFullscreen = Fullscreen.IsOn,
+        Sort = SortOrder.SelectedIndex >= 0 ? SortChoices[SortOrder.SelectedIndex].Value : opened.Sort,
+        Filter = WatchFilter.SelectedIndex >= 0 ? FilterChoices[WatchFilter.SelectedIndex].Value : opened.Filter,
+        ColorTheme = ThemePicker.SelectedIndex >= 0 ? Themes[ThemePicker.SelectedIndex] : opened.ColorTheme,
+        Amoled = PureBlack.IsOn,
+        RecentSearchesEnabled = RememberSearches.IsOn,
+        PreferredAudioLanguage = AudioLanguage.SelectedIndex >= 0 ? PlaybackLanguages.Audio[AudioLanguage.SelectedIndex] : opened.PreferredAudioLanguage,
+        PreferredSubtitleLanguage = SubtitleLanguage.SelectedIndex >= 0 ? PlaybackLanguages.Subtitles[SubtitleLanguage.SelectedIndex] : opened.PreferredSubtitleLanguage
+    };
 
     private async void Import(object sender, RoutedEventArgs args) => await TransferAsync(import: true);
     private async void Export(object sender, RoutedEventArgs args) => await TransferAsync(import: false);
