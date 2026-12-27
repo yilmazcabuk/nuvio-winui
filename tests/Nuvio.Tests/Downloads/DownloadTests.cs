@@ -12,6 +12,7 @@ using Nuvio.Media.Player;
 
 namespace Nuvio.Tests.Downloads;
 
+[Collection(nameof(Player.FlyleafEngineCollection))]
 public sealed class DownloadTests : IAsyncLifetime
 {
     private readonly DirectoryInfo root = Directory.CreateTempSubdirectory();

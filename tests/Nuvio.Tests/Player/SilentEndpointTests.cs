@@ -5,10 +5,11 @@ using Nuvio.Media.Player;
 
 namespace Nuvio.Tests.Player;
 
-[CollectionDefinition(nameof(SilentEndpointTests), DisableParallelization = true)]
-public sealed class ExclusiveAudioEngine;
+// All real playback fixtures share Flyleaf's process-wide engine, audio endpoint and GPU.
+[CollectionDefinition(nameof(FlyleafEngineCollection))]
+public sealed class FlyleafEngineCollection;
 
-[Collection(nameof(SilentEndpointTests))]
+[Collection(nameof(FlyleafEngineCollection))]
 public sealed class SilentEndpointTests
 {
     [Fact]

@@ -4,6 +4,7 @@ using Nuvio.Media.Player;
 
 namespace Nuvio.Tests.Player;
 
+[Collection(nameof(FlyleafEngineCollection))]
 public sealed class FlyleafPlayerTests
 {
     private static readonly string Clip = Path.Combine(AppContext.BaseDirectory, "Fixtures", "video.mp4");

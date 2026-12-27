@@ -14,6 +14,7 @@ using Nuvio.Media.Player;
 
 namespace Nuvio.Tests.Player;
 
+[Collection(nameof(FlyleafEngineCollection))]
 public sealed class StreamPlaybackJourneyTests : IDisposable
 {
     private readonly DirectoryInfo root = Directory.CreateTempSubdirectory("nuvio-stream-journey-");

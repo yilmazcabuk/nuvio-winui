@@ -7,6 +7,7 @@ using Nuvio.Media.Player;
 
 namespace Nuvio.Tests.Player;
 
+[Collection(nameof(FlyleafEngineCollection))]
 public sealed class LocalPlaybackJourneyTests : IDisposable
 {
     private readonly DirectoryInfo root = Directory.CreateTempSubdirectory("nuvio-journey-");
