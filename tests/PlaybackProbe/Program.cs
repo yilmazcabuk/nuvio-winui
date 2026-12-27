@@ -5,10 +5,12 @@ using FlyleafLib.MediaPlayer;
 using Nuvio.Media.Player;
 
 // Diagnostics for the pinned adapter. No URLs, player text, device identifiers or profile state leave the process.
-if (args.Length != 2 || !File.Exists(args[0]) || !int.TryParse(args[1], out int count) || count is < 1 or > 100)
-    throw new ArgumentException("Supply a local test clip and 1 to 100 cycles.");
+if (args.Length != 2 || !File.Exists(args[0]) || !int.TryParse(args[1], out int count) || count is < 1 or > 512)
+    throw new ArgumentException("Supply a local test clip and 1 to 512 cycles.");
 using var process = Process.GetCurrentProcess();
 var released = new List<WeakReference>();
+var engines = new List<WeakReference>();
+var elapsed = Stopwatch.StartNew();
 for (int i = 0; i < count; i++)
 {
     var start = Stopwatch.StartNew();
@@ -67,6 +69,7 @@ for (int i = 0; i < count; i++)
     await video.DisposeAsync();
     long close = start.ElapsedMilliseconds - before;
     released.Add(new(video));
+    engines.Add(new(engine));
     if (FlyleafLib.Engine.Players.Count != 0) throw new InvalidOperationException("Player still registered.");
     if ((i + 1) % 8 == 0)
     {
@@ -75,7 +78,9 @@ for (int i = 0; i < count; i++)
         GC.WaitForPendingFinalizers();
         GC.Collect();
         await Task.Delay(350);
-        Console.WriteLine($"Prior adapters still reachable: {released.SkipLast(1).Count(reference => reference.IsAlive)}");
+        var adaptersAlive = released.SkipLast(1).Count(reference => reference.IsAlive);
+        var enginesAlive = engines.SkipLast(1).Count(reference => reference.IsAlive);
+        Console.WriteLine($"Prior adapters still reachable: {adaptersAlive}, engines: {enginesAlive}");
     }
     process.Refresh();
     Console.WriteLine($"{i + 1}: ready={ready}ms close={close}ms " +
@@ -90,6 +95,16 @@ for (int i = 0; i < count; i++)
             await Task.Delay(4);
         }
     }
+}
+
+if (count >= 16)
+{
+    // Give the driver and engine time to retire buffers after sustained playback.
+    await Task.Delay(TimeSpan.FromSeconds(12));
+    process.Refresh();
+    Console.WriteLine($"Idle after {elapsed.Elapsed.TotalSeconds:F1}s: handles={process.HandleCount} " +
+        $"RSS={process.WorkingSet64 / 1048576}MiB CPU={process.TotalProcessorTime.TotalSeconds:F1}s " +
+        $"registered={FlyleafLib.Engine.Players.Count} peak={process.PeakWorkingSet64 / 1048576}MiB");
 }
 
 static void Summarize(string metric, IEnumerable<double> data)
