@@ -4,6 +4,7 @@ using FlyleafLib.MediaFramework.MediaStream;
 using FlyleafLib.Plugins;
 using Nuvio.Application.Alignment;
 using Nuvio.Application.Player;
+using Nuvio.Application.Player.Controls;
 using Nuvio.Domain.Alignment;
 using Nuvio.Domain.Playback;
 using Nuvio.Media.Alignment;
@@ -20,6 +21,7 @@ public sealed partial class FlyleafPlayer
     private volatile TimedCue[] cues = [];
     private Task secondaryLoad = Task.CompletedTask;
 
+    public IReadOnlyList<PlayerChapter> Chapters { get; private set; } = [];
     public IReadOnlyList<PlaybackTrack> AudioTracks { get; private set; } = [];
     public IReadOnlyList<PlaybackTrack> SubtitleTracks { get; private set; } = [];
     public int? AudioId { get; private set; }
@@ -71,6 +73,8 @@ public sealed partial class FlyleafPlayer
 
     private void PrepareTracks(EnginePlayer player, TrackLanguages? preferences)
     {
+        Chapters = player.Chapters.Select((chapter, i) => new PlayerChapter(TimeSpan.FromTicks(chapter.StartTime),
+            string.IsNullOrWhiteSpace(chapter.Title) ? $"Chapter {i + 1}" : chapter.Title)).ToArray();
         HardwareAvailable = player.Video.HWAcceleration || player.Renderer.Device != null;
         HardwareEnabled = player.Video.HWAcceleration;
         AudioTracks = player.Audio.Streams.Select(Describe).ToArray();

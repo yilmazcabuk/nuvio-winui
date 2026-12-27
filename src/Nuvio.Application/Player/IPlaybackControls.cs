@@ -1,4 +1,5 @@
 using Nuvio.Application.Party;
+using Nuvio.Application.Player.Controls;
 
 namespace Nuvio.Application.Player;
 
@@ -8,6 +9,7 @@ public sealed record PlaybackTrack(int Id, string Label, string? Language, bool 
 public interface IPlaybackControls : IPartyRatePlayer
 {
     string Source { get; }
+    IReadOnlyList<PlayerChapter> Chapters { get; }
     IReadOnlyList<PlaybackTrack> AudioTracks { get; }
     IReadOnlyList<PlaybackTrack> SubtitleTracks { get; }
     int? AudioId { get; }
