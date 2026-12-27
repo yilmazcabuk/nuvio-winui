@@ -1,0 +1,210 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Sockets;
+using System.Text;
+using Nuvio.Application.Library;
+using Nuvio.Application.Playback;
+using Nuvio.Application.Player;
+using Nuvio.Application.Streams;
+using Nuvio.Infrastructure.Library;
+using Nuvio.Infrastructure.Playback;
+using Nuvio.Infrastructure.Streams;
+using Nuvio.Media.Player;
+
+namespace Nuvio.Tests.Player;
+
+public sealed class StreamPlaybackJourneyTests : IDisposable
+{
+    private readonly DirectoryInfo root = Directory.CreateTempSubdirectory("nuvio-stream-journey-");
+
+    [Fact]
+    public async Task RestartResumesTheSameEpisodeAfterTheProviderReplacesItsStreamUrl()
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(25));
+        var ct = timeout.Token;
+        var video = await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, "Fixtures", "resume.mp4"), ct);
+        await using var addon = new LoopbackAddon(video, ct);
+        using var provider = new AddonStreamProvider(new HttpClientHandler
+        {
+            AllowAutoRedirect = false, UseCookies = false, UseProxy = false, UseDefaultCredentials = false
+        });
+        var discovery = new StreamDiscoveryService(provider);
+        var title = Assert.Single(await discovery.CatalogAsync(addon.Address, ct));
+        var episode = Assert.Single(await discovery.EpisodesAsync(addon.Address, title.ContentId, ct));
+        var first = Assert.Single(await discovery.StreamsAsync(addon.Address, title.ContentType, episode.VideoId, ct));
+        var (library, playback) = OpenProfile();
+        try
+        {
+            var player = await playback.OpenAsync(library.CatalogPlayback(title, first, episode), ct);
+            await WaitForFrameAsync(player, 0, ct);
+            player.Seek(TimeSpan.FromSeconds(62));
+            await WaitForFrameAsync(player, 62, ct);
+            await playback.CheckpointAsync();
+            await AssertHistoryAsync(62_000, ct);
+        }
+        finally { await playback.CloseAsync(); }
+
+        var (restarted, resumed) = OpenProfile();
+        try
+        {
+            var card = Assert.Single(LibraryQuery.ContinueWatching(await restarted.LoadAsync([title], ct)));
+            var saved = card.Progress!.Session;
+            var selected = Assert.Single(await discovery.EpisodesAsync(addon.Address, card.Title.ContentId, ct),
+                item => item.VideoId == saved.VideoId);
+            var next = Assert.Single(await discovery.StreamsAsync(addon.Address, card.Title.ContentType, selected.VideoId, ct));
+            Assert.NotEqual(first.Url, next.Url);
+            var player = await resumed.OpenAsync(restarted.CatalogPlayback(card.Title, next, selected), ct);
+            await WaitForFrameAsync(player, 62, ct);
+            player.Seek(TimeSpan.FromSeconds(85));
+            await WaitForFrameAsync(player, 85, ct);
+        }
+        finally { await resumed.CloseAsync(); }
+
+        await AssertHistoryAsync(85_000, ct);
+    }
+
+    private (BrowseLibrary, PlaybackCoordinator) OpenProfile()
+    {
+        var files = new LocalLibraryService(new JsonLocalLibraryStore(root.FullName));
+        var progress = new PlaybackProgressService(new JsonPlaybackProgressStore(root.FullName), TimeProvider.System);
+        return (new BrowseLibrary(files, progress, 1), new PlaybackCoordinator(progress, new PausedPlayerFactory()));
+    }
+
+    private sealed class PausedPlayerFactory : IVideoPlayerFactory
+    {
+        public IVideoPlayer Create(string source, TimeSpan start) =>
+            new MpvPlayer(source, 320, 180, start, paused: true, volume: 0);
+    }
+
+    private static async Task WaitForFrameAsync(IVideoPlayer player, int seconds, CancellationToken ct)
+    {
+        var pixels = new byte[player.Width * player.Height * 4];
+        while (true)
+        {
+            var state = player.Snapshot;
+            Assert.Null(state.Error);
+            if (state.IsReady && state.IsPaused && state.Duration.TotalSeconds >= 149 &&
+                Math.Abs(state.Position.TotalSeconds - seconds) < 0.5 && player.TryCopyFrame(pixels)) return;
+            await Task.Delay(20, ct);
+        }
+    }
+
+    private async Task AssertHistoryAsync(long positionMs, CancellationToken ct)
+    {
+        var saved = Assert.Single(await new JsonPlaybackProgressStore(root.FullName).ReadAsync(1, ct));
+        Assert.Equal("show_s2e7", saved.ProgressKey);
+        Assert.True(saved.Session.IsCatalog);
+        Assert.Equal("show", saved.Session.ParentMetaId);
+        Assert.Equal("opaque:episode:abc", saved.Session.VideoId);
+        Assert.Equal(2, saved.Session.SeasonNumber);
+        Assert.Equal(7, saved.Session.EpisodeNumber);
+        Assert.InRange(saved.LastPositionMs, positionMs - 500, positionMs + 500);
+        var json = await File.ReadAllTextAsync(Path.Combine(root.FullName, "playback-1.json"), ct);
+        Assert.DoesNotContain("127.0.0.1", json);
+        Assert.DoesNotContain("clip.mp4", json);
+        Assert.DoesNotContain("revision=", json);
+    }
+
+    public void Dispose() => root.Delete(recursive: true);
+
+    // Each lookup invalidates the previous video address. A stale player URL receives a 404.
+    private sealed class LoopbackAddon : IAsyncDisposable
+    {
+        private readonly TcpListener listener = new(IPAddress.Loopback, 0);
+        private readonly CancellationTokenSource stop;
+        private readonly Task serving;
+        private int revision;
+        private string ClipPath => $"/clip.mp4?revision={revision}";
+        public string Address { get; }
+
+        public LoopbackAddon(byte[] video, CancellationToken ct)
+        {
+            listener.Start();
+            Address = $"http://127.0.0.1:{((IPEndPoint)listener.LocalEndpoint).Port}";
+            stop = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            serving = ServeAsync(video, stop.Token);
+        }
+
+        private async Task ServeAsync(byte[] video, CancellationToken ct)
+        {
+            try
+            {
+                while (true)
+                {
+                    using var client = await listener.AcceptTcpClientAsync(ct);
+                    try { await RespondAsync(client.GetStream(), video, ct); }
+                    catch (IOException) { /* A seek may abandon an in-flight range. */ }
+                }
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+        }
+
+        private async Task RespondAsync(NetworkStream stream, byte[] video, CancellationToken ct)
+        {
+            using var reader = new StreamReader(stream, Encoding.ASCII, false, leaveOpen: true);
+            var request = (await reader.ReadLineAsync(ct))?.Split(' ');
+            if (request is not ["GET" or "HEAD", var target, _]) return;
+            string? range = null;
+            while (await reader.ReadLineAsync(ct) is { Length: > 0 } header)
+                if (header.StartsWith("Range:", StringComparison.OrdinalIgnoreCase)) range = header[6..].Trim();
+
+            var path = Uri.UnescapeDataString(target);
+            if (path == "/stream/series/opaque:episode:abc.json") revision++;
+            var json = path switch
+            {
+                "/manifest.json" => """{"catalogs":[{"type":"series","id":"shows"}]}""",
+                "/catalog/series/shows.json" => """{"metas":[{"id":"show","type":"series","name":"Example"}]}""",
+                "/meta/series/show.json" =>
+                    """{"meta":{"videos":[{"id":"opaque:episode:abc","season":2,"episode":7,"title":"Seven"}]}}""",
+                "/stream/series/opaque:episode:abc.json" =>
+                    $$$"""{"streams":[{"url":"{{{Address}}}{{{ClipPath}}}"}]}""",
+                _ => null
+            };
+            var status = "200 OK";
+            var headers = "Content-Type: application/json\r\n";
+            ReadOnlyMemory<byte> body = default;
+            if (json is not null) body = Encoding.UTF8.GetBytes(json);
+            else if (path == ClipPath && revision > 0)
+            {
+                headers = "Content-Type: video/mp4\r\nAccept-Ranges: bytes\r\n";
+                if (range is null) body = video;
+                else if (TryGetRange(range, video.Length, out var start, out var end))
+                {
+                    status = "206 Partial Content";
+                    headers += $"Content-Range: bytes {start}-{end}/{video.Length}\r\n";
+                    body = video.AsMemory(start, end - start + 1);
+                }
+                else
+                {
+                    status = "416 Range Not Satisfiable";
+                    headers += $"Content-Range: bytes */{video.Length}\r\n";
+                }
+            }
+            else status = "404 Not Found";
+
+            var response = $"HTTP/1.1 {status}\r\n{headers}Content-Length: {body.Length}\r\nConnection: close\r\n\r\n";
+            await stream.WriteAsync(Encoding.ASCII.GetBytes(response), ct);
+            if (request[0] == "GET") await stream.WriteAsync(body, ct);
+        }
+
+        private static bool TryGetRange(string value, int length, out int start, out int end)
+        {
+            start = 0;
+            end = length - 1;
+            if (!RangeHeaderValue.TryParse(value, out var header) || header.Unit != "bytes" ||
+                header.Ranges.Count != 1) return false;
+            var range = header.Ranges.Single();
+            if (range.From >= length) return false;
+            start = (int)(range.From ?? Math.Max(0, length - range.To!.Value));
+            if (range.From.HasValue && range.To.HasValue) end = (int)Math.Min(end, range.To.Value);
+            return start <= end;
+        }
+
+        public async ValueTask DisposeAsync()
+        {
+            stop.Cancel();
+            try { await serving; }
+            finally { listener.Stop(); stop.Dispose(); }
+        }
+    }
+}
