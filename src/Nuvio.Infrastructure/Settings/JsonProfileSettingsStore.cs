@@ -12,7 +12,7 @@ public sealed class JsonProfileSettingsStore(string profileDirectory) : IProfile
     private const int Version = 1;
     private const int MaxBytes = 16 * 1024;
     private const string PortableFormat = "nuvio-winui.preferences";
-    private sealed record Document(int Version, JsonObject Settings, string? Format = null)
+    private sealed record Document(int Version, JsonObject Settings, string? Format = null, PreferenceFields? Pending = null)
     {
         [JsonExtensionData] public Dictionary<string, JsonElement>? Other { get; init; }
     }
@@ -26,6 +26,7 @@ public sealed class JsonProfileSettingsStore(string profileDirectory) : IProfile
         Converters =
         {
             new JsonStringEnumConverter<LibrarySort>(allowIntegerValues: false),
+            new JsonStringEnumConverter<PreferenceFields>(allowIntegerValues: false),
             new JsonStringEnumConverter<LibraryFilter>(allowIntegerValues: false)
         }
     };
@@ -33,7 +34,7 @@ public sealed class JsonProfileSettingsStore(string profileDirectory) : IProfile
     private readonly string path = Path.Combine(Path.GetFullPath(profileDirectory), "settings.json");
     private Document? original;
 
-    public async Task<ProfileSettings?> ReadAsync(CancellationToken ct)
+    public async Task<ProfileSettingsState?> ReadAsync(CancellationToken ct)
     {
         original = null;
         try
@@ -41,22 +42,22 @@ public sealed class JsonProfileSettingsStore(string profileDirectory) : IProfile
             var document = await ReadDocumentAsync(path, null, ct).ConfigureAwait(false);
             var value = Decode(document.Settings);
             original = document;
-            return value;
+            return ProfileSettingsState.Restore(value, document.Pending);
         }
         catch (FileNotFoundException) { return null; }
         catch (DirectoryNotFoundException) { return null; }
     }
 
-    public async Task WriteAsync(ProfileSettings value, CancellationToken ct)
+    public async Task WriteAsync(ProfileSettingsState value, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         // Keep unknown keys from this profile locally. Never transfer them to another profile.
-        var fields = JsonSerializer.SerializeToNode(value, Json)!.AsObject();
+        var fields = JsonSerializer.SerializeToNode(value.Value, Json)!.AsObject();
         if (original != null)
             foreach (var (name, data) in original.Settings)
                 if (!fields.ContainsKey(name)) fields[name] = data?.DeepClone();
-        var document = new Document(Version, fields) { Other = original?.Other };
+        var document = new Document(Version, fields, Pending: value.Pending) { Other = original?.Other };
         await PublishAsync(path, document, ct).ConfigureAwait(false);
         original = document;
     }
@@ -72,9 +73,14 @@ public sealed class JsonProfileSettingsStore(string profileDirectory) : IProfile
     public async Task<ProfileSettings> ReadImportAsync(string source, ProfileSettings defaults, CancellationToken ct)
     {
         var document = await ReadDocumentAsync(source, PortableFormat, ct).ConfigureAwait(false);
+        return DecodePortable(document.Settings, defaults);
+    }
+
+    internal static ProfileSettings DecodePortable(JsonObject incoming, ProfileSettings defaults)
+    {
         var fields = PortableFields(defaults);
         var recognized = false;
-        foreach (var (name, data) in document.Settings)
+        foreach (var (name, data) in incoming)
         {
             if (!fields.ContainsKey(name)) continue;
             fields[name] = data?.DeepClone();
@@ -85,7 +91,7 @@ public sealed class JsonProfileSettingsStore(string profileDirectory) : IProfile
     }
 
     // Explicit allowlist, independent of future additions to the on-disk profile.
-    private static JsonObject PortableFields(ProfileSettings value) => new()
+    internal static JsonObject PortableFields(ProfileSettings value) => new()
     {
         [nameof(value.RotateFeatured)] = value.RotateFeatured,
         [nameof(value.RotationSeconds)] = value.RotationSeconds,

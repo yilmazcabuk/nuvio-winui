@@ -120,7 +120,7 @@ public sealed class ProfileSettingsTests : IDisposable
         var load = settings.LoadAsync();
         var update = settings.SaveAsync(custom);
         Assert.False(update.IsCompleted);
-        store.Snapshot.SetResult(new());
+        store.Snapshot.SetResult(new(new()));
         await Task.WhenAll(load, update);
         Assert.Equal(custom, store.Written);
         Assert.Equal(custom, settings.Current);
@@ -128,16 +128,16 @@ public sealed class ProfileSettingsTests : IDisposable
 
     private sealed class DelayedRestore : IProfileSettingsStore
     {
-        public TaskCompletionSource<ProfileSettings?> Snapshot { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public TaskCompletionSource<ProfileSettingsState?> Snapshot { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public ProfileSettings? Written { get; private set; }
-        public Task<ProfileSettings?> ReadAsync(CancellationToken ct) => Snapshot.Task.WaitAsync(ct);
+        public Task<ProfileSettingsState?> ReadAsync(CancellationToken ct) => Snapshot.Task.WaitAsync(ct);
         public Task<ProfileSettings> ReadImportAsync(string path, ProfileSettings defaults, CancellationToken ct) =>
             throw new NotSupportedException();
         public Task ExportAsync(string path, ProfileSettings value, CancellationToken ct) =>
             throw new NotSupportedException();
-        public Task WriteAsync(ProfileSettings value, CancellationToken ct)
+        public Task WriteAsync(ProfileSettingsState value, CancellationToken ct)
         {
-            Written = value;
+            Written = value.Value;
             return Task.CompletedTask;
         }
     }

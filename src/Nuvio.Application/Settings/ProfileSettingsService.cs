@@ -4,18 +4,20 @@ namespace Nuvio.Application.Settings;
 
 public interface IProfileSettingsStore
 {
-    Task<ProfileSettings?> ReadAsync(CancellationToken ct);
-    Task WriteAsync(ProfileSettings value, CancellationToken ct);
+    Task<ProfileSettingsState?> ReadAsync(CancellationToken ct);
+    Task WriteAsync(ProfileSettingsState value, CancellationToken ct);
     Task<ProfileSettings> ReadImportAsync(string path, ProfileSettings defaults, CancellationToken ct);
     Task ExportAsync(string path, ProfileSettings value, CancellationToken ct);
 }
 
 /// <summary>One unlocked profile. Publish a new preference snapshot only after it has been saved.</summary>
-public sealed class ProfileSettingsService(IProfileSettingsStore store)
+public sealed partial class ProfileSettingsService(IProfileSettingsStore store, IProfileSettingsRemote? remote = null, int slot = 1)
 {
     private readonly SemaphoreSlim gate = new(1, 1);
-    private volatile ProfileSettings current = new();
-    public ProfileSettings Current => current;
+    private volatile ProfileSettingsState state = new(new());
+    private bool loaded;
+    public ProfileSettings Current => state.Value;
+    public bool HasPendingChanges => state.Pending != PreferenceFields.None;
 
     // An import is a draft. Only an explicit SaveAsync can publish it to the active profile.
     public async Task<ProfileSettings> PreviewImportAsync(string path, ProfileSettings draft, CancellationToken ct = default)
@@ -36,26 +38,39 @@ public sealed class ProfileSettingsService(IProfileSettingsStore store)
 
     public async Task LoadAsync(CancellationToken ct = default)
     {
+        await syncGate.WaitAsync(ct).ConfigureAwait(false);
+        try { await RestoreAsync(ct).ConfigureAwait(false); }
+        finally { syncGate.Release(); }
+    }
+
+    private async Task RestoreAsync(CancellationToken ct)
+    {
         await gate.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            var loaded = await store.ReadAsync(ct).ConfigureAwait(false) ?? new ProfileSettings();
+            var saved = await store.ReadAsync(ct).ConfigureAwait(false) ?? new ProfileSettingsState(new());
             ct.ThrowIfCancellationRequested();
-            if (!loaded.IsValid()) throw new InvalidDataException("Invalid profile settings.");
-            current = loaded;
+            if (!saved.IsValid()) throw new InvalidDataException("Invalid profile settings.");
+            state = remote == null ? new(saved.Value) : saved;
+            loaded = true;
         }
         finally { gate.Release(); }
     }
 
-    public async Task SaveAsync(ProfileSettings value, CancellationToken ct = default)
+    public Task SaveAsync(ProfileSettings value, CancellationToken ct = default) =>
+        SaveDraftAsync(null, value, ct);
+
+    public async Task SaveDraftAsync(ProfileSettings? original, ProfileSettings value, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(value);
         if (!value.IsValid()) throw new ArgumentOutOfRangeException(nameof(value));
         await gate.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            await store.WriteAsync(value, ct).ConfigureAwait(false);
-            current = value;
+            var updated = state.Edit(original ?? Current, value, remote != null);
+            await store.WriteAsync(updated, ct).ConfigureAwait(false);
+            state = updated;
+            loaded = true;
         }
         finally { gate.Release(); }
     }

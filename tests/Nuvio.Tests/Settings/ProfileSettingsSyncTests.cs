@@ -1,0 +1,155 @@
+using Nuvio.Application.Settings;
+using Nuvio.Domain.Settings;
+using Nuvio.Infrastructure.Settings;
+
+namespace Nuvio.Tests.Settings;
+
+public sealed class ProfileSettingsSyncTests : IDisposable
+{
+    private readonly DirectoryInfo root = Directory.CreateTempSubdirectory("nuvio-sync-settings-");
+    private readonly Remote server = new();
+    private ProfileSettingsService Open(string device = "a") =>
+        new(new JsonProfileSettingsStore(Path.Combine(root.FullName, device)), server, 2);
+
+    [Fact]
+    public async Task MissingRemoteDoesNotSeedAnUntouchedProfile()
+    {
+        var client = Open();
+        Assert.False(await client.SyncAsync());
+        Assert.Null(server.Saved);
+        Assert.Empty(root.GetFileSystemInfos());
+        Assert.Equal(0, server.Uploads);
+    }
+
+    [Fact]
+    public async Task GuestsStayLocal()
+    {
+        var guest = new ProfileSettingsService(new JsonProfileSettingsStore(root.FullName));
+        await guest.SaveAsync(new(StartFullscreen: true));
+        Assert.False(guest.HasPendingChanges);
+        Assert.False(await guest.SyncAsync());
+    }
+
+    [Fact]
+    public async Task IndependentClientsRebaseDisjointEditsAcrossAnInterruptedUpload()
+    {
+        var first = Open();
+        var second = Open("b");
+        await first.SaveAsync(new(RotationSeconds: 30));
+        await first.SyncAsync();
+        Assert.True(await second.SyncAsync());
+        Assert.Equal(first.Current, second.Current);
+        Assert.False(second.HasPendingChanges);
+        await second.SaveAsync(second.Current with { StartFullscreen = true, Filter = LibraryFilter.Watched });
+        server.BeforeAck = _ => throw new IOException();
+        await Assert.ThrowsAsync<IOException>(() => second.SyncAsync());
+        Assert.True(second.HasPendingChanges);
+
+        server.BeforeAck = null;
+        await first.SaveAsync(first.Current with { RotationSeconds = 20, Sort = LibrarySort.TitleDescending });
+        await first.SyncAsync();
+        var restarted = Open("b");
+        await restarted.LoadAsync();
+        Assert.True(restarted.HasPendingChanges);
+        Assert.True(await restarted.SyncAsync());
+        Assert.False(restarted.HasPendingChanges);
+        Assert.True(await first.SyncAsync());
+        Assert.Equal(new ProfileSettings(RotationSeconds: 20, StartFullscreen: true,
+            Sort: LibrarySort.TitleDescending, Filter: LibraryFilter.Watched), first.Current);
+        Assert.Equal(first.Current, restarted.Current);
+        Assert.Equal(first.Current, server.Saved);
+        Assert.Equal(3, server.Uploads);
+    }
+
+    [Fact]
+    public async Task AnAcknowledgementCannotClearEditsMadeDuringTheRequest()
+    {
+        var client = Open();
+        await client.SaveAsync(new(RotationSeconds: 20));
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var resume = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        server.BeforeAck = ct =>
+        {
+            entered.SetResult();
+            return resume.Task.WaitAsync(TimeSpan.FromSeconds(5), ct);
+        };
+        var sync = client.SyncAsync();
+        await entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        await client.SaveAsync(new(RotationSeconds: 8, ShowContinueWatching: false));
+        resume.SetResult();
+        await sync;
+        Assert.Equal(20, server.Saved!.RotationSeconds);
+        Assert.True(client.HasPendingChanges);
+        var restarted = Open();
+        await restarted.LoadAsync();
+        Assert.True(restarted.HasPendingChanges);
+        server.BeforeAck = null;
+        await restarted.SyncAsync();
+        Assert.Equal(client.Current, server.Saved);
+        Assert.False(restarted.HasPendingChanges);
+    }
+
+    [Fact]
+    public async Task SaveFromAnOlderDialogDoesNotUndoAnUnrelatedRemoteChange()
+    {
+        var client = Open();
+        var opened = client.Current;
+        server.Saved = new(ShowContinueWatching: false, StartFullscreen: true);
+        Assert.True(await client.SyncAsync());
+        await client.SaveDraftAsync(opened, opened with { RotationSeconds = 12 });
+        await client.SyncAsync();
+        Assert.Equal(new ProfileSettings(RotationSeconds: 12, ShowContinueWatching: false, StartFullscreen: true), server.Saved);
+    }
+
+    [Fact]
+    public async Task ACancelledUploadCanReconcileWithoutEchoingAnAlreadyAppliedWrite()
+    {
+        using var cancellation = new CancellationTokenSource();
+        var client = Open();
+        await client.SaveAsync(new(RotateFeatured: false));
+        server.BeforeAck = _ => { cancellation.Cancel(); return Task.CompletedTask; };
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => client.SyncAsync(cancellation.Token));
+        Assert.True(client.HasPendingChanges);
+        Assert.Equal(client.Current, server.Saved);
+        var restarted = Open();
+        await restarted.SyncAsync();
+        Assert.False(restarted.HasPendingChanges);
+        Assert.Equal(1, server.Uploads);
+    }
+
+    [Fact]
+    public async Task LocalOnlyPreviewFilesKeepTheirOverridesOnFirstSync()
+    {
+        var folder = root.CreateSubdirectory("a");
+        await File.WriteAllTextAsync(Path.Combine(folder.FullName, "settings.json"),
+            """{"Version":1,"Settings":{"RotationSeconds":12}}""");
+        server.Saved = new(Filter: LibraryFilter.Unwatched, StartFullscreen: true);
+        var client = Open();
+        await client.SyncAsync();
+        Assert.Equal(new ProfileSettings(RotationSeconds: 12, StartFullscreen: true, Filter: LibraryFilter.Unwatched), server.Saved);
+        Assert.Equal(client.Current, server.Saved);
+    }
+
+    private sealed class Remote : IProfileSettingsRemote
+    {
+        public ProfileSettings? Saved { get; set; }
+        public int Uploads { get; private set; }
+        public Func<CancellationToken, Task>? BeforeAck { get; set; }
+
+        public Task<RemoteProfileSettings> ReadSettingsAsync(int slot, CancellationToken ct)
+        {
+            Assert.Equal(2, slot);
+            return Task.FromResult(new RemoteProfileSettings(Saved));
+        }
+
+        public async Task PushSettingsAsync(int slot, RemoteProfileSettings basis, ProfileSettings value, CancellationToken ct)
+        {
+            Assert.Equal(2, slot);
+            if (BeforeAck != null) await BeforeAck(ct);
+            Saved = value;
+            Uploads++;
+        }
+    }
+
+    public void Dispose() => root.Delete(true);
+}
