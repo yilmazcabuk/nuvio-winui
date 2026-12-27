@@ -7,45 +7,65 @@ public static class LibraryQuery
 {
     public static IReadOnlyList<LibraryEntry> Saved(IReadOnlyList<LibraryEntry> entries, ProfileSettings settings)
     {
-        if (settings.Sort == LibrarySort.Default && settings.Filter == LibraryFilter.All &&
-            entries.All(e => e.InLibrary)) return entries;
-
         var saved = entries.Where(entry => entry.InLibrary && settings.Filter switch
         {
             LibraryFilter.Watched => entry.WasWatched,
             LibraryFilter.Unwatched => !entry.WasWatched,
             _ => true
         });
-        // LINQ caches the key once per entry. Keep provider order for equal prepared titles.
+        // The local library defaults to newest first. Files and fixture-only shelves have
+        // no saved dates. Leave those in source order unless the user requests a sort.
+        if (settings.Sort == LibrarySort.Default && InDefaultOrder(entries))
+            return settings.Filter == LibraryFilter.All && entries.All(e => e.InLibrary) ? entries : saved.ToArray();
+
+        // Prepare each key once. The ID tie-break is ascending even in descending sorts.
         var ordered = settings.Sort switch
         {
-            LibrarySort.TitleAscending => saved.OrderBy(TitleKey, StringComparer.OrdinalIgnoreCase),
-            LibrarySort.TitleDescending => saved.OrderByDescending(TitleKey, StringComparer.OrdinalIgnoreCase),
-            LibrarySort.AddedAscending => ByDate(saved.OrderBy(entry => entry.Title.AddedAt)),
-            LibrarySort.AddedDescending => ByDate(saved.OrderByDescending(entry => entry.Title.AddedAt)),
-            _ => saved
+            LibrarySort.TitleAscending => saved.OrderBy(TitleKey, StringComparer.Ordinal),
+            LibrarySort.TitleDescending => saved.OrderByDescending(TitleKey, StringComparer.Ordinal),
+            LibrarySort.AddedAscending => saved.OrderBy(entry => entry.Title.AddedAt)
+                .ThenBy(TitleOrId, StringComparer.Ordinal),
+            _ => saved.OrderByDescending(entry => entry.Title.AddedAt)
+                .ThenBy(TitleOrId, StringComparer.Ordinal)
         };
-        return ordered.ToArray();
+        return ordered.ThenBy(entry => entry.Title.ContentId, StringComparer.Ordinal).ToArray();
     }
 
-    private static IOrderedEnumerable<LibraryEntry> ByDate(IOrderedEnumerable<LibraryEntry> ordered) =>
-        ordered.ThenBy(TitleOrId, StringComparer.OrdinalIgnoreCase)
-            .ThenBy(entry => entry.Title.ContentId, StringComparer.Ordinal);
+    private static bool InDefaultOrder(IReadOnlyList<LibraryEntry> entries)
+    {
+        // SavedLibraryService already supplies descending dates. Only ties need a second key.
+        long? previous = null;
+        var undated = true;
+        var descending = true;
+        foreach (var entry in entries)
+        {
+            if (!entry.InLibrary) continue;
+            var date = entry.Title.AddedAt;
+            undated &= date == 0;
+            descending &= previous == null || previous > date;
+            if (!undated && !descending) return false;
+            previous = date;
+        }
+        return true;
+    }
 
-    private static string TitleOrId(LibraryEntry entry) =>
-        string.IsNullOrWhiteSpace(entry.Title.Name) ? entry.Title.ContentId : entry.Title.Name;
+    private static string TitleOrId(LibraryEntry entry)
+    {
+        var title = string.IsNullOrWhiteSpace(entry.Title.Name) ? entry.Title.ContentId : entry.Title.Name;
+        // Kotlin lowercase() expands capital dotted I. .NET invariant casing leaves it unchanged.
+        return title.ToLowerInvariant().Replace("İ", "i\u0307", StringComparison.Ordinal);
+    }
 
     private static string TitleKey(LibraryEntry entry)
     {
-        var title = TitleOrId(entry).Trim();
-        var length = 0;
-        while (length < title.Length && !char.IsWhiteSpace(title[length])) length++;
-        if (length == title.Length || length > 3) return title;
-        var prefix = title.AsSpan(0, length);
-        return prefix.Equals("the", StringComparison.OrdinalIgnoreCase) ||
-               prefix.Equals("an", StringComparison.OrdinalIgnoreCase) ||
-               prefix.Equals("a", StringComparison.OrdinalIgnoreCase)
-            ? title.AsSpan(length).TrimStart().ToString() : title;
+        // The JVM article pattern uses ASCII whitespace, unlike the outer Unicode trim.
+        const string separators = " \t\r\n\f\v";
+        var name = TitleOrId(entry);
+        var title = name.AsSpan().Trim();
+        var length = title.IndexOfAny(separators);
+        if (length is >= 1 and <= 3 && title[..length] is "the" or "an" or "a")
+            title = title[length..].TrimStart(separators);
+        return title.Length == name.Length ? name : title.ToString();
     }
 
     public static IReadOnlyList<LibraryEntry> ContinueWatching(IReadOnlyList<LibraryEntry> entries) =>

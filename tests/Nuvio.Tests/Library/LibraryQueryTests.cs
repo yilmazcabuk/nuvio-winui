@@ -37,7 +37,58 @@ public sealed class LibraryQueryTests
             .ThenBy(e => e.Title.Name, StringComparer.Ordinal)
             .ThenBy(e => e.Title.ContentId, StringComparer.Ordinal);
         Assert.Equal(expected, LibraryQuery.Saved(entries, new(Sort: LibrarySort.AddedDescending)));
-        Assert.Same(entries, LibraryQuery.Saved(entries, new()));
+        Assert.Equal(expected, LibraryQuery.Saved(entries, new()));
+    }
+
+    private static LibraryEntry Saved(string id, string name, long added = 0) =>
+        new(new LibraryTitle(id, "movie", name) { AddedAt = added }, null, null);
+
+    [Fact]
+    public void DefaultReusesUndatedOrAlreadyNewestFirstShelves()
+    {
+        var undated = new[] { Saved("z", "Zulu"), Saved("a", "Alpha") };
+        Assert.Same(undated, LibraryQuery.Saved(undated, new()));
+        var dated = new[] { Saved("z", "Zulu", 3), Saved("a", "Alpha", 1) };
+        Assert.Same(dated, LibraryQuery.Saved(dated, new()));
+        var discovery = Saved("new", "Discovery", 4) with { InLibrary = false };
+        Assert.Equal(undated, LibraryQuery.Saved([discovery, .. undated], new()));
+        Assert.Equal(dated, LibraryQuery.Saved([dated[1], discovery, dated[0]], new()));
+    }
+
+    [Theory]
+    [InlineData(LibrarySort.TitleAscending)]
+    [InlineData(LibrarySort.TitleDescending)]
+    public void EqualPreparedTitlesUseAscendingCaseSensitiveIds(LibrarySort sort)
+    {
+        var entries = new[] { Saved("z", "THE\t  Orbit"), Saved("a", "orbit"), Saved("B", "An ORBIT") };
+        Assert.Equal([entries[2], entries[1], entries[0]], LibraryQuery.Saved(entries, new(Sort: sort)));
+    }
+
+    [Fact]
+    public void TitleOrderUsesLowercaseOrdinalKeysWithJvmArticleSeparators()
+    {
+        var entries = new[]
+        {
+            Saved("island", "İstanbul"), Saved("north", "North"), Saved("Isthmus", "  "),
+            Saved("sea", "The\u00a0Bay"), Saved("lost", "[Lost]"), Saved("bay", "\u00a0An\tBay")
+        };
+        Assert.Equal(["lost", "bay", "Isthmus", "island", "north", "sea"],
+            LibraryQuery.Saved(entries, new(Sort: LibrarySort.TitleAscending)).Select(e => e.Title.ContentId));
+    }
+
+    [Theory]
+    [InlineData(LibrarySort.Default)]
+    [InlineData(LibrarySort.AddedDescending)]
+    [InlineData(LibrarySort.AddedAscending)]
+    public void DateTiesUseUntrimmedLowercaseTitleBeforeId(LibrarySort sort)
+    {
+        var entries = new[]
+        {
+            Saved("a", "The Ant", 2), Saved("z", "BEE", 2), Saved("y", "bee", 2),
+            Saved("x", "[lost]", 2), Saved("w", " Zebra", 2)
+        };
+        Assert.Equal(["w", "x", "y", "z", "a"],
+            LibraryQuery.Saved(entries, new(Sort: sort)).Select(e => e.Title.ContentId));
     }
 
     [Fact]
