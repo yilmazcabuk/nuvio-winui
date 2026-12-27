@@ -17,7 +17,7 @@ Track the [roadmap](roadmap.md) in `nuvio-winui`. Each feature row links to a te
 - [ ] Assign one C# owner to each decision and workflow. Trace identity across server, account, profile, title and episode. Explicitly map provider and storage records. Share catalog data across Home, details and collections. Follow [AppFeaturePolicy.kt](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/domain/src/commonMain/kotlin/com/nuvio/app/core/build/AppFeaturePolicy.kt).
 - [ ] Match populated Home using the original banner and shelf geometry. Verify virtualization, title-bar dragging, caption buttons, focus, keyboard navigation, screen-reader names and reduced motion.
 - [ ] Exercise asynchronous HTTP, WebSocket and byte-range streaming against controlled servers. Propagate cancellation from the view model, cap concurrent work and drop results from obsolete requests.
-- [ ] Compare libmpv video with WinUI overlays on screen. Prove replacement torrent, external plugin and speech integrations with a transfer, a search and an alignment sample on a machine without Java.
+- [ ] Capture the current preview's video and WinUI overlays as the baseline for Flyleaf. Prove replacement torrent, external plugin and speech integrations with a transfer, a search and an alignment sample on a machine without Java.
 
 ### Regressions to test before widening the port
 
@@ -94,6 +94,8 @@ The stage is the deadline for the complete behavior. Stage 2 covers a narrow pla
 | ☐ | 6 | `notifications` | [AppFeaturePolicyTest](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/domain/src/commonTest/kotlin/com/nuvio/app/core/build/AppFeaturePolicyTest.kt) | Keep Windows background notification scheduling disabled and verify in-app release indicators. |
 
 ## 5–6 · Windows integration and release
+
+- [ ] Replace libmpv with Flyleaf behind the existing playback interfaces. Pass [player acceptance](roadmap.md#player-acceptance) with the same WinUI controls. Remove the old bindings, binary, hash checks and runtime dependencies. Verify the Flyleaf payload in the self-contained build and MSI.
 
 - [ ] Run the [player matrix](roadmap.md#player-acceptance) on the installed build. Include frame pacing, subtitle layers, display wake, crash recovery, native handle lifetime and shutdown. Record unsupported or untested hardware separately.
 - [ ] Implement C# plugin host contracts using [JsBindings.kt](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/plugins/runtime/js/JsBindings.kt), [JsRuntime.kt](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/plugins/runtime/js/JsRuntime.kt) and [PluginRuntime.kt](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/plugins/runtime/PluginRuntime.kt). Run the existing external script fixtures. Keep application logic and controls independent of the scripting engine.

@@ -65,7 +65,7 @@ Only the comparison and migration work needs those repositories. A fresh build m
 | [Application](../src/Nuvio.Application/) | Use cases, ports, profile lifetimes, retries and cancellation. Depends on Domain. |
 | [Infrastructure](../src/Nuvio.Infrastructure/) | Storage, caches, codecs, HTTP, streaming, WebSocket and provider adapters. |
 | [Windows](../src/Nuvio.Windows/) | Window metrics, artwork access, tray, activation, DPAPI, display wake and operating system integration. |
-| [Media](../src/Nuvio.Media/) | C# adapters for libmpv and media helpers. Own native handles, rendering buffers and callback teardown. |
+| [Media](../src/Nuvio.Media/) | Isolate the playback engine and media helpers. The current preview uses libmpv. Stage 5 replaces it with Flyleaf. Own native handles, rendering buffers and callback teardown here. |
 | [Desktop](../src/Nuvio.Desktop/) | WinUI 3 application, XAML, resources, view models, user input, navigation and service wiring. |
 
 [Dependency tests](../tests/Nuvio.Tests/Architecture/DependencyTests.cs) enforce inward references. Run business tests against fake ports and injected clocks. Views dispatch visual changes on the UI thread. Workflows own writes and cancel obsolete requests. A playback session keeps its opening profile and media identity through the final callback, even if the viewer switches accounts.
@@ -79,7 +79,7 @@ Only the comparison and migration work needs those repositories. A fresh build m
 | 2 · Playback journey | Connect session restore, profile unlock, cached Home, details, source choice, playback and resume. | Complete the restart scenario offline and against a controlled online source. Verify one progress writer, correct episode identity and one watched event per completion. |
 | 3 · Accounts and data | Complete profiles, membership, settings, library, history and synchronization. | Reconcile two clients after interrupted batches, delayed acknowledgements and account switches. Round-trip copies of the same data through both releases. |
 | 4 · Browsing and providers | Finish catalog, search, metadata, tracking, streams, transfers, watch parties and provider integrations. | Record matching behavior, error recovery, cancellation and applicable visual comparisons for every checklist row due at this stage. |
-| 5 · Media and Windows | Complete audio, subtitles, trailers, picture-in-picture, hardware options, accessibility and Windows services. Build a preview MSI. | Exercise the installed preview against the player and display matrices. Verify plugin and media helpers on a system without Java. |
+| 5 · Media and Windows | Replace libmpv with Flyleaf. Complete audio, subtitles, trailers, picture-in-picture, hardware options, accessibility and Windows services. Build a preview MSI. | Exercise the installed Flyleaf build against the player and display matrices. Verify plugin and media helpers on a system without Java. |
 | 6 · Release | Test upgrade, rollback, uninstall and a second update. Keep the last compatible Kotlin installer available. | All 35 areas pass. A clean checkout builds the complete package. A clean Windows system runs it offline without development tools. |
 
 ## Visual acceptance
@@ -90,6 +90,8 @@ Only the comparison and migration work needs those repositories. A fresh build m
 4. Compare geometry, wrapping, colors, focus movement and timing on the same Windows image. Review image differences beside motion clips. Record any rasterization tolerance. Freeze video or mask only the moving picture. Keep controls and captions visible in comparisons.
 
 ## Player acceptance
+
+**Stage 5 will ship Flyleaf.** Keep playback identity, preferences, resume, completion and sync in Domain and Application. Implement Flyleaf behind the [player ports](../src/Nuvio.Application/Player/) and retain the WinUI controls and styling. First prove local playback and streaming under the overlays, then compare seeks, track selection, frame pacing, CPU, memory and disposal against the preview. Preserve the previous measurements and test fixtures. Remove the libmpv adapter and binary from the release, replace the native payload checks and validate the Flyleaf dependencies and redistribution notices before packaging.
 
 Use the [previous bridge](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/desktopMain/native/windows/player_bridge.cpp), [control styles](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/desktopMain/resources/player-ui/controls.css) and [interaction suite](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/desktopTest/player-ui/controls.test.cjs) as references. Recreate all 19 interactions in C# against native WinUI controls. Include touch reveal, seek preview, Space hold, focus, wheel routing and reduced motion. Check widths immediately above and below 768, 1024 and 1440 pixels and short windows.
 
