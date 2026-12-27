@@ -1,7 +1,23 @@
 namespace Nuvio.Application.Player.Controls;
 
 public sealed record PlayerChapter(TimeSpan Start, string Title);
-public sealed record PlayerSkip(TimeSpan Start, TimeSpan End, string Label);
+public sealed record PlayerSkip(TimeSpan Start, TimeSpan End, string Label)
+{
+    /// <summary>Offer a button for a labeled, bounded opening. Never infer an end from the movie duration.</summary>
+    public static PlayerSkip? Opening(IReadOnlyList<PlayerChapter> chapters)
+    {
+        for (int i = 0; i + 1 < chapters.Count; i++)
+        {
+            var chapter = chapters[i];
+            if (chapter.Title.Trim().ToUpperInvariant() is not ("OPENING" or "INTRO" or "OPENING CREDITS" or "OP"))
+                continue;
+            var end = chapters[i + 1].Start;
+            if (chapter.Start >= TimeSpan.Zero && chapter.Start < end && end - chapter.Start <= TimeSpan.FromMinutes(3))
+                return new(chapter.Start, end, "Skip intro");
+        }
+        return null;
+    }
+}
 
 /// <summary>Interaction deadlines do not depend on animations or the display refresh rate.</summary>
 public sealed class PlaybackOverlay

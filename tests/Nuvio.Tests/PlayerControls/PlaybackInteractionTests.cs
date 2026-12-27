@@ -186,6 +186,17 @@ public sealed class PlaybackInteractionTests
     }
 
     [Fact]
+    public void OnlyBoundedOpeningChaptersOfferTheSkipButton()
+    {
+        var intro = new PlayerChapter(TimeSpan.FromSeconds(5), "Opening credits");
+        var episode = new PlayerChapter(TimeSpan.FromSeconds(80), "Part one");
+        Assert.Equal(new PlayerSkip(intro.Start, episode.Start, "Skip intro"), PlayerSkip.Opening([intro, episode]));
+        Assert.Null(PlayerSkip.Opening([intro]));
+        Assert.Null(PlayerSkip.Opening([intro, episode with { Start = TimeSpan.FromMinutes(10) }]));
+        Assert.Null(PlayerSkip.Opening([intro with { Title = "Opening scene" }, episode]));
+    }
+
+    [Fact]
     public void LoadingTextAnimatesOnlyOnChangeWhenMotionIsAllowed()
     {
         Assert.True(overlay.StartLoadingAnimation("Opening"));
