@@ -151,6 +151,62 @@ try
         "Snapshot discarded a pending edit.");
     Console.WriteLine("PASS on-demand repair recovered both deletes and published both pending edits.");
 
+    phase = "settings competition";
+    var firstSettings = new ProfileSettingsService(new JsonProfileSettingsStore(Path.Combine(root, "first")), left);
+    var secondStore = new JsonProfileSettingsStore(Path.Combine(root, "second"));
+    var secondSettings = new ProfileSettingsService(secondStore, right);
+    var hidden = new NextUpKey("synthetic", 1, 2);
+    await firstSettings.SaveAsync(new(RotationSeconds: 20));
+    await firstSettings.SetNextUpHiddenAsync(hidden, true);
+    await secondSettings.SaveAsync(new(StartFullscreen: true));
+    int previous = wireB.SyncWrites;
+    // Hold B's initial GET response until A has committed its document. B must rebase before writing.
+    wireB.PauseSettingsAfter = HttpMethod.Get;
+    wireB.WhilePaused = () => firstSettings.SyncAsync();
+    await secondSettings.SyncAsync();
+    await firstSettings.SyncAsync();
+    Check(wireB.SyncWrites == previous + 1 && !secondSettings.HasPendingChanges &&
+        firstSettings.Current == secondSettings.Current && firstSettings.Current is { RotationSeconds: 20, StartFullscreen: true }
+        && secondSettings.HiddenNextUp.SequenceEqual([hidden]), "Concurrent settings failed to merge.");
+    Console.WriteLine("PASS competing settings before PUT merged disjoint edits with one write.");
+
+    // A changes another field before B can verify its successful PUT. B must retain pending work.
+    await firstSettings.SaveAsync(firstSettings.Current with { RotationSeconds = 30 });
+    await secondSettings.SaveAsync(secondSettings.Current with { StartFullscreen = false });
+    wireB.PauseSettingsAfter = HttpMethod.Put;
+    wireB.WhilePaused = () => firstSettings.SyncAsync();
+    bool uncertain = false;
+    try { await secondSettings.SyncAsync(); }
+    catch (AccountException error) when (error is not SettingsChangedBeforeWriteException) { uncertain = true; }
+    Check(uncertain && secondSettings.HasPendingChanges, "Unverified settings were acknowledged.");
+    secondSettings = new ProfileSettingsService(secondStore, right);
+    await secondSettings.SyncAsync();
+    Check(wireB.SyncWrites == previous + 2 && !secondSettings.HasPendingChanges &&
+        secondSettings.Current is { RotationSeconds: 30, StartFullscreen: false }, "Redundant settings retry.");
+    Console.WriteLine("PASS competing replacement after PUT stayed pending until re-read, with no duplicate upload.");
+
+    phase = "account switch";
+    await secondSettings.SaveAsync(secondSettings.Current with { RotationSeconds = 12 });
+    await b.LogoutAsync(peer);
+    var alternate = await b.LoginAsync(fixture.Address, $"other-{Guid.NewGuid():N}@example.invalid",
+        Guid.NewGuid().ToString("N") + "aB6!", true);
+    var other = await b.UnlockAsync(alternate, (await b.ProfilesAsync(alternate)).Single(), null);
+    bool refused = false;
+    try { await secondSettings.SyncAsync(); }
+    catch (AccountException) { refused = true; }
+    var foreign = await other.ReadSettingsAsync(1, default);
+    Check(refused && secondSettings.HasPendingChanges && foreign.Value == null && foreign.HiddenNextUp.Count == 0
+        && wireB.SyncWrites == previous + 2, "Settings crossed account owners.");
+    await b.LogoutAsync(alternate);
+    peer = await b.LoginAsync(fixture.Address, email, password, false);
+    right = await b.UnlockAsync(peer, (await b.ProfilesAsync(peer)).Single(), null);
+    secondSettings = new ProfileSettingsService(secondStore, right);
+    await secondSettings.SyncAsync();
+    await firstSettings.SyncAsync();
+    Check(firstSettings.Current.RotationSeconds == 12 && !secondSettings.HasPendingChanges &&
+        wireB.SyncWrites == previous + 3, "Original account did not recover its settings.");
+    Console.WriteLine("PASS switching accounts rejected stale uploads, original account recovered pending settings.");
+
     foreach (bool reuse in new[] { false, true })
     {
         phase = reuse ? "slot reassignment" : "profile deletion";

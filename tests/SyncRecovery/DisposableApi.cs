@@ -150,14 +150,24 @@ internal sealed class LocalHandler(Process server, string address) : DelegatingH
 {
     public int SyncWrites { get; private set; }
     public int Snapshots { get; private set; }
+    public HttpMethod? PauseSettingsAfter { get; set; }
+    public Func<Task>? WhilePaused { get; set; }
 
-    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
     {
         var uri = request.RequestUri!;
         if (server.HasExited || uri.GetLeftPart(UriPartial.Authority) != address || uri.UserInfo.Length > 0)
             throw new CheckFailed("Refused non-fixture request.");
         if (request.Method != HttpMethod.Get && uri.AbsolutePath.StartsWith("/v1/sync/")) SyncWrites++;
         else if (uri.Segments[^1] is "library" or "watch-progress" or "watched") Snapshots++;
-        return base.SendAsync(request, ct);
+        var response = await base.SendAsync(request, ct);
+        if (response.IsSuccessStatusCode && request.Method == PauseSettingsAfter &&
+            uri.AbsolutePath.EndsWith("/settings/winui", StringComparison.Ordinal) && WhilePaused is { } edit)
+        {
+            WhilePaused = null;
+            try { await edit(); }
+            catch { response.Dispose(); throw; }
+        }
+        return response;
     }
 }
