@@ -99,11 +99,18 @@ public sealed class UpdateServiceTests
         Assert.Equal(["download", "launch", "discard"], feed.Events);
     }
 
-    [Fact]
-    public async Task RejectedPublisherLeavesProfileOpen()
+    [Theory]
+    [InlineData(null, null)]
+    [InlineData("", "")]
+    [InlineData(null, "0191")]
+    [InlineData("0191", null)]
+    [InlineData("0191", "0192")]
+    [InlineData("0191", "019100")]
+    public async Task RejectedPublisherLeavesProfileOpen(string? client, string? package)
     {
         using var verified = await Service.DownloadAsync(Offer);
-        feed.Untrusted = true;
+        feed.ClientIdentity = client == null ? null : Convert.FromHexString(client);
+        feed.PackageIdentity = package == null ? null : Convert.FromHexString(package);
         await Assert.ThrowsAsync<UpdateException>(() =>
             verified.InstallAsync(feed, _ => { feed.Events.Add("saving"); return Task.CompletedTask; }));
         Assert.Equal(["download", "discard"], feed.Events);
@@ -115,9 +122,12 @@ public sealed class UpdateServiceTests
         public IReadOnlyList<UpdateRelease> Releases = [Release("0.1.46")];
         public Action? OnDownload;
         public bool FailLaunch;
-        public bool Untrusted;
+        // Synthetic identities stand in for the Windows trust service's verified leaf bytes.
+        public byte[]? ClientIdentity = [1, 145];
+        public byte[]? PackageIdentity = [1, 145];
         public Task VerifyAsync(string path, CancellationToken ct) =>
-            Untrusted ? throw new UpdateException("Wrong publisher.") : Task.CompletedTask;
+            ReleasePolicy.SameVerifiedPublisher(ClientIdentity, PackageIdentity)
+                ? Task.CompletedTask : throw new UpdateException("Wrong publisher.");
         private bool retained;
 
         public string Path => "verified";

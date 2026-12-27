@@ -70,6 +70,10 @@ public sealed class ReleasePolicy(string installedVersion)
 
     public bool IsPrerelease => installed.Stage != Stage.Final;
 
+    // Both identities must come from a successful platform trust check. Missing identities never match.
+    public static bool SameVerifiedPublisher(ReadOnlySpan<byte> installed, ReadOnlySpan<byte> package) =>
+        !installed.IsEmpty && installed.SequenceEqual(package);
+
     public bool IsUpgrade(DesktopUpdate update) =>
         Build.Parse(update.Tag) is { } build && build.IsUpgradeFrom(installed);
 

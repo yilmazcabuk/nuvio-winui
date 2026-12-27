@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Security.Cryptography.X509Certificates;
+using Nuvio.Domain.Updates;
 
 namespace Nuvio.Windows.Updates;
 
@@ -11,8 +12,7 @@ internal static class WindowsPublisher
     public static bool SameSigner(string client, string package)
     {
         var certificate = VerifiedCertificate(client);
-        return certificate != null && VerifiedCertificate(package) is { } signer &&
-            certificate.AsSpan().SequenceEqual(signer);
+        return certificate != null && ReleasePolicy.SameVerifiedPublisher(certificate, VerifiedCertificate(package));
     }
 
     private static byte[]? VerifiedCertificate(string path)
