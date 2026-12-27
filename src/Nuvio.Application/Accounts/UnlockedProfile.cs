@@ -4,8 +4,8 @@ using Nuvio.Domain.Library;
 
 namespace Nuvio.Application.Accounts;
 
-/// <summary>Only the selected profile may use this account's library until the selection changes.</summary>
-public sealed class UnlockedProfile : ILibraryRemote
+/// <summary>Only the selected profile may use this account's sync services until the selection changes.</summary>
+public sealed partial class UnlockedProfile : ILibraryRemote
 {
     private readonly IAccountConnection connection;
     private ILibraryRemote Remote => connection.Library;

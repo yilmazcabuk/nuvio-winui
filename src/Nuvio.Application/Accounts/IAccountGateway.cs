@@ -40,7 +40,7 @@ public interface IDeviceLink
 
 public readonly record struct PinVerification(bool Unlocked, long RetryAfterSeconds);
 
-public interface IAccountConnection : IAccountSession
+public partial interface IAccountConnection : IAccountSession
 {
     Task<IReadOnlyList<AccountProfile>> ProfilesAsync(CancellationToken ct);
     Task<PinVerification> VerifyPinAsync(int slot, string pin, CancellationToken ct);
