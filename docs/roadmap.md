@@ -6,17 +6,17 @@ The release target is one self-contained Windows x64 MSI. The Kotlin release rem
 
 ## Where the preview stands
 
-- [Sign-in](../src/Nuvio.Desktop/Accounts/SignInView.xaml) and the [profile picker](../src/Nuvio.Desktop/Profiles/ProfilePicker.xaml) support native discovery v2, password and device-code flows, opt-in account restore, profile management, PIN verification and saved library sync. [Session tests](../tests/Nuvio.Tests/Accounts/RememberedSessionTests.cs) cover token rotation, cancellation and error recovery. Restoration needs a reachable server. Production compatibility and full sync remain open.
+- [Sign-in](../src/Nuvio.Desktop/Accounts/SignInView.xaml) and the [profile picker](../src/Nuvio.Desktop/Profiles/ProfilePicker.xaml) support native discovery v2, password and device-code flows, opt-in account restore, profile management, PIN verification and saved library sync. [Session tests](../tests/Nuvio.Tests/Accounts/RememberedSessionTests.cs) cover token rotation, cancellation and error recovery. Restoration needs a reachable server. [Deployment checks](#stage-3-exit-evidence) used isolated servers.
 - Each [profile catalog](../src/Nuvio.Application/Library/ProfileCatalog.cs) can keep one trusted add-on and its movie and series shelves. The [stream chooser](../src/Nuvio.Desktop/Streams/StreamsView.xaml) can open a direct source for a movie or an episode. It resolves the current provider's episode ID from the saved season and number. Ambiguous matches go back to episode selection.
 - [Library projection](../src/Nuvio.Application/Library/BrowseLibrary.cs) shares playback data across Home, Details and the episode picker. A [single coordinator](../src/Nuvio.Application/Playback/PlaybackCoordinator.cs) handles local files and direct streams. Native profiles store changes to streaming history with the checkpoint for later upload. [Kotlin copies](migration.md) open as isolated guests.
-- The [reference captures](reference/README.md) cover Kotlin sign-in and guest Home at 150% scale. The [offline catalog](../tests/VisualFixtures/films.json) supplies ten titles for repeatable comparisons. It does not exercise live add-ons or establish visual parity.
+- The [reference captures](reference/README.md) cover Kotlin sign-in, guest Home and the original profile, history and settings controls. The [offline catalog](../tests/VisualFixtures/films.json) supplies ten titles for repeatable comparisons. It does not exercise live add-ons or establish visual parity.
 - [Windows CI](../.github/workflows/windows-ci.yml) defines locked restore, Release build, headless tests, self-contained publish and payload inspection. Interactive comparisons, installer testing and rollback remain separate release gates.
 
 ### Stage 3 progress
 
-Stage 3 remains open. [Try the preview](../README.md#profiles-saved-titles-and-preferences) with a disposable account. Native profile edits, saved titles, streaming positions, watched status and WinUI settings reach the selected server. Guest playback, local files, play counts and search terms stay on this PC.
+**Stage 3 has met the accounts and data exit criteria. Stage 4 is next.** See the [results](#stage-3-exit-evidence) and [compatibility limits](#compatibility-limits). [Try the preview](../README.md#profiles-saved-titles-and-preferences) with a disposable account. Native profile edits, saved titles, streaming positions, watched status and WinUI settings reach the selected server. Guest playback, local files, play counts and search terms stay on this PC.
 
-The Windows x64 Release build at `142ff3b` passed locked restore, **596 tests** with none skipped and **28 published file checks** with zero build warnings or errors. Git LFS and the native player hash passed verification. The earlier [Windows CI run at 8435922](https://github.com/yilmazcabuk/nuvio-winui/actions/runs/52056740328) also passed on a fresh runner. The checks below used isolated guest folders or disposable accounts. Captures use 150% display scaling.
+The Windows x64 Release build at `30a015e` passed locked restore, **667 tests** with none skipped and **28 published file checks** with zero build warnings or errors. Git LFS and the native player hash passed verification. The earlier [Windows CI run at 8435922](https://github.com/yilmazcabuk/nuvio-winui/actions/runs/52056740328) also passed on a fresh runner. The checks below used isolated guest folders or disposable accounts. Full-window captures use 150% display scaling.
 
 | Check | Observed result |
 | --- | --- |
@@ -59,7 +59,7 @@ The [application coordinator](../src/Nuvio.Application/Accounts/ProfileSyncCoord
 
 [Premieres](../tests/Nuvio.Tests/Library/NextUpResolverTests.Premieres.cs) use up to 50 remaining slots for recently saved, unstarted series after ongoing shows. The window spans seven days on either side of S1 E1. Future dates require the unaired option. Dismissal uses a synthetic season 1, episode 0 settings key and leaves playback history alone. Eligibility checks known aliases in local history. External tracker lists and sibling IDs remain outside this check.
 
-[Spoiler protection](../tests/Nuvio.Tests/Library/ThumbnailTests.cs) applies to unwatched episode art on Card and Wide. The Windows decoder scales the image before [blurring](../tests/Nuvio.Tests/Artwork/SpoilerBlurTests.cs) a buffer of at most 96 × 96 pixels. A separate offline rendering probe forced blur on synthetic cards. An end-to-end comparison with a real provider's episode artwork remains open.
+[Spoiler protection](../tests/Nuvio.Tests/Library/ThumbnailTests.cs) applies to unwatched episode art on Card and Wide. The Windows decoder scales the image before [blurring](../tests/Nuvio.Tests/Artwork/SpoilerBlurTests.cs) a buffer of at most 96 × 96 pixels. [Rendered comparisons](artwork-checks.md) checked both cards with a controlled provider. The public image check exercised the same loader separately.
 
 The [episode rules](../tests/Nuvio.Tests/Library/NextUpTests.cs) preserve newer partial replays and reject ambiguous matches. Next Up can follow the furthest completion or the most recent one. New seasons require a known release date. When upcoming episodes are enabled, the new-season preview window extends seven calendar days. The add-on adapter skips episodes explicitly marked unavailable. Hiding a suggestion records its completed season and episode in the WinUI settings document. These IDs stay out of portable JSON.
 
@@ -104,14 +104,28 @@ Windows x64 Release builds at `13c4de0` and `9c0d468` passed locked restore, 257
 
 The [library service tests](../tests/Nuvio.Tests/Library/SavedLibraryServiceTests.cs) exercise 501 edits, stale acknowledgements, cancellation and interrupted uploads. Uploads split on HTTP 413 down to a single title. An oversized single title remains pending. Native snapshot and delta responses are bounded at 64 MiB. [Query measurements](library-performance.md) cover ordering, latency and allocation at 1,000 and 10,000 inputs. Whole-app timings remain open.
 
-#### Remaining stage 3 checks
+#### Stage 3 exit evidence
 
-- Verify a real deployment, account changes and concurrent edits. [Slot checks](../tests/Nuvio.Tests/Accounts/NativeLibrarySyncTests.cs) reduce the risk of reading or writing a reassigned profile. The server accepts the slot alone, so checking its owner and performing a write are separate operations. A transaction that commits behind the [event cursor](https://github.com/yilmazcabuk/nuvio-api/blob/1d6b9d1f94fb75a673167765e3caf52d2ce46edd/crates/infrastructure/src/postgres/sync_repo.rs#L780-L829) can escape incremental refresh. Manual snapshot refresh can repair the resulting difference.
-- Test conflicting writes across machines. The settings endpoint lacks conditional writes, so simultaneous updates can still race after the final read. The watched endpoint stores watched status and time. An exact count of repeat plays remains local. Check key-only deletes and pending edits with the older client. Next Up visibility currently syncs between WinUI clients only.
-- Compare the remaining profile stores and original-language or forced-track policies across releases. Verify episode artwork, track choices and prompt behavior with real providers. Native provider lists are read-only, with manual selection of one add-on. Keep provider secrets local. Plugin execution belongs to stage 4.
-- Exercise a deployed legacy server, the remaining profile stores, account changes and rollback using closed copies and separate credentials in both releases.
-- Keep every theme, avatar and profile background available to all users. Make any new appearance options available on the same terms.
-- Compare the new [profile, settings and history captures](reference/README.md) with Kotlin at the required sizes and display scales. Keep the full [feature rows](rewrite-checklist.md) open until the migration and visual checks pass.
+The four [checklist rows](rewrite-checklist.md) use the published x64 fixture and the pinned Kotlin 0.1.44-beta components. Native comparisons used API `1d6b9d1` with fresh PostgreSQL databases. The two clients were independently signed in on the same Windows host.
+
+| Area | Implementation and regression test | Result |
+| --- | --- | --- |
+| Library | `574b527`, `aa776e1`, `b657bc4` · [saved titles](../tests/Nuvio.Tests/Library/SavedLibraryServiceTests.cs) · [offline return](../tests/Nuvio.Tests/Migration/LibraryMigrationTests.cs) | [All 110,000 ordered IDs](library-performance.md) matched the Kotlin results. Both clients reconciled additions and removals across a 500-item boundary. [Kotlin storage](library-return.md) reopened the edited copy with queued operations, lists and cursor intact. |
+| Watched | `a5e64d6`, `5b57d97`, `10d21ea` · [stream restart](../tests/Nuvio.Tests/Player/StreamPlaybackJourneyTests.cs) · [manual edits](../tests/Nuvio.Tests/Migration/WatchedMigrationTests.cs) | The [interrupted run](#interrupted-synchronization) counted 501 completions once each despite a lost acknowledgement. Unmarking removed only the selected episode. [Kotlin and WinUI](cross-release.md) agreed on the mark and its deletion after restart. |
+| Watching | `b7e9c56`, `920fb84` · [Next Up](../tests/Nuvio.Tests/Library/NextUpResolverTests.cs) · [resume](../tests/Nuvio.Tests/Playback/ResumePromptTests.cs) | Client B restored a hidden premiere, opened the S1 E1 source chooser and marked it watched. The server held one mark and no dismissal. [Episode art and launch tests](artwork-checks.md) covered blur, cancellation, the next episode, ignored range requests and intentional rewinds. |
+| Settings | `2d89e76`, `49f9adc`, `e177f81` · [transfers](../tests/Nuvio.Tests/Settings/SettingsTransferTests.cs) · [actual track choices](../tests/Nuvio.Tests/Player/TrackLanguageTests.cs) | The guest exported 23 fields with the Windows file picker, cancelled one preview, applied the next and restored defaults. [Packaged Kotlin storage](migration.md#compatibility-evidence) read all 19 mapped fields. Client B received original audio, Czech fallback, forced captions, Catalan fallback and the disabled forced switch from client A. |
+
+The [native recovery runner](sync-recovery.md) reproduced delayed inserts and deletes for saved titles and progress. The first sync on reopening recovered both inserts. The first request after 30 minutes recovered the deletes without losing pending edits. A competing settings edit before upload merged in one write. A failed confirmation after upload kept the edit pending. Switching accounts, deleting a profile, reassigning its slot and deleting the account all prevented stale uploads in the tested sequences.
+
+[Legacy discovery v1](legacy-server.md) passed a separate deployment check with two profiles, both PIN outcomes, an empty library, 101 titles across two pages and logout. The real server uses `profile_id` for library slots. The client checks that field and `profile_index` when present.
+
+The [visual comparison](reference/kotlin-stage3.md) uses packaged Kotlin components with synthetic data. [69 render checks](reference/profile-sizes.md) exercised the picker, settings, Home and three continuation layouts at 100%, 150% and 200% XAML scale. The updated picker aligns the heading and badges. Wide shows percentage watched below the progress bar. Poster presents movie titles without an extra type label. Settings retains a single WinUI dialog with a desktop sidebar. All themes, avatars and backgrounds remain available to everyone.
+
+#### Compatibility limits
+
+- The native server accepts a profile slot without an atomic owner check and replaces preferences without a conditional write. [Ownership checks](../tests/Nuvio.Tests/Accounts/NativeLibrarySyncTests.cs) and read-back reduce the risk. A change between validation and the write can still race. Snapshot repair runs on demand.
+- [Generated key collisions](cross-release.md#key-collisions-and-batch-boundaries) can replace another identity on the server. The older client can also retain a padded key until a fresh snapshot. WinUI refuses conflicting operations and preserves the pending edit. Keep migrated guests offline and sign into native accounts separately. Discovery v1 supports read-only library access. Exact replay counts stay local and Next Up dismissals sync between WinUI clients.
+- Stage 4 covers provider integrations, including catalogs and artwork that depend on redirects. The preview accepts a manually selected provider and direct sources. It keeps credentials local. Native provider lists are read-only. Stage 5 covers Flyleaf, playback controls and remaining device checks. The scale harness did not move windows between physical monitors. Full-window visual parity, including the profile editor and native dialog chrome, remains a release check.
 
 ### Playback journey checks
 
@@ -123,7 +137,7 @@ The self-contained x64 preview passed guest access, catalog search, details, pla
 
 Isolated WinUI runs used a synthetic native API and a separate loopback add-on. A remembered account opened a PIN-protected profile, selected season 1 episode 2, played a direct source and closed. On restart the client rotated the credential, required the PIN again, reused the cached shelves and requested fresh metadata and streams. Details offered 00:16. A second seek advanced the same checkpoint to 00:32. The third launch stayed signed out. A separate locked-file run showed the deletion warning and recovered through **Forget sign-in**.
 
-These checks cover the stage 2 path on this Windows installation. Test a real deployment and the remaining migration and hardware cases before release. Keep the broader feature rows open until their individual acceptance checks pass.
+These checks cover the stage 2 path on this Windows installation. See the [deployment results](#stage-3-exit-evidence) for accounts and sync. Hardware checks remain open. Keep the broader feature rows open until their individual acceptance checks pass.
 
 ## Sources of truth
 
