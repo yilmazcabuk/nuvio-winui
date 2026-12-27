@@ -11,6 +11,23 @@ public sealed partial class UnlockedProfile : ILibraryRemote
     private ILibraryRemote Remote => connection.Library;
     private readonly Func<bool> current;
     public AccountProfile Profile { get; }
+    private IReadOnlyList<LibraryTitle> legacyTitles = [];
+    public IReadOnlyList<LibraryTitle> LegacyTitles
+    {
+        get
+        {
+            Check(Profile.ProfileIndex, CancellationToken.None);
+            return legacyTitles;
+        }
+    }
+
+    internal async Task LoadLegacyTitlesAsync(ILegacyAccountConnection legacy, CancellationToken ct)
+    {
+        int slot = Profile.ProfileIndex;
+        var titles = await ReadAsync(slot, ct, () => legacy.ReadTitlesAsync(slot, ct)).ConfigureAwait(false);
+        await VerifyOwnerAsync(slot, ct).ConfigureAwait(false);
+        legacyTitles = Array.AsReadOnly(titles.ToArray());
+    }
 
     internal UnlockedProfile(AccountProfile profile, IAccountConnection connection, Func<bool> current)
     {

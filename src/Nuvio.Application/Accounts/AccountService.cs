@@ -10,6 +10,7 @@ public sealed partial class AccountService(IAccountGateway gateway)
         public string Email => connection.Email;
         public string Server => connection.Server;
         public bool IsRemembered => connection.IsRemembered;
+        public bool IsLegacy => connection is ILegacyAccountConnection;
         public IAccountConnection Connection => connection;
         public IReadOnlyList<AccountProfile> Profiles { get; set; } = [];
         public bool Closed { get; set; }
@@ -62,6 +63,7 @@ public sealed partial class AccountService(IAccountGateway gateway)
         IAccountSession session, AccountProfile profile, string? pin, CancellationToken ct = default)
     {
         var unlocked = await UnlockAsync(session, profile, pin, ct).ConfigureAwait(false);
+        if (session.IsLegacy) return unlocked.LegacyTitles;
         return (await unlocked.SnapshotAsync(profile.ProfileIndex, ct).ConfigureAwait(false)).Items;
     }
 
@@ -89,6 +91,8 @@ public sealed partial class AccountService(IAccountGateway gateway)
         var unlocked = new UnlockedProfile(profile, active.Connection, Current);
         // The picker may have been open for a while. Check before showing even the local cache.
         await unlocked.VerifyOwnerAsync(profile.ProfileIndex, ct).ConfigureAwait(false);
+        if (active.Connection is ILegacyAccountConnection legacy)
+            await unlocked.LoadLegacyTitlesAsync(legacy, ct).ConfigureAwait(false);
         return unlocked;
     }
 

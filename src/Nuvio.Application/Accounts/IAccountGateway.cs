@@ -12,6 +12,13 @@ public interface IAccountSession
     string Email { get; }
     string Server { get; }
     bool IsRemembered { get; }
+    bool IsLegacy => false;
+}
+
+/// <summary>Supabase profiles expose a read-only snapshot, independent of native sync cursors.</summary>
+public interface ILegacyAccountConnection : IAccountConnection
+{
+    Task<IReadOnlyList<LibraryTitle>> ReadTitlesAsync(int slot, CancellationToken ct);
 }
 
 public interface IAccountGateway
