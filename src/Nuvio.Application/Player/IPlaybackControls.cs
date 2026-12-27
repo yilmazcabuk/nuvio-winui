@@ -1,0 +1,32 @@
+using Nuvio.Application.Party;
+
+namespace Nuvio.Application.Player;
+
+public sealed record PlaybackTrack(int Id, string Label, string? Language, bool IsExternal = false);
+
+/// <summary>Optional capabilities of a loaded source. Track identifiers are scoped to this player.</summary>
+public interface IPlaybackControls : IPartyRatePlayer
+{
+    string Source { get; }
+    IReadOnlyList<PlaybackTrack> AudioTracks { get; }
+    IReadOnlyList<PlaybackTrack> SubtitleTracks { get; }
+    int? AudioId { get; }
+    int? SubtitleId { get; }
+    int? SecondarySubtitleId { get; }
+    string? ExternalSubtitlePath { get; }
+    string SubtitleText { get; }
+    string SecondarySubtitleText { get; }
+    TimeSpan AudioDelay { get; }
+    TimeSpan SubtitleDelay { get; }
+    TimeSpan SecondarySubtitleDelay { get; }
+    double Rate { get; }
+    bool HardwareAvailable { get; }
+    bool HardwareEnabled { get; }
+    void SetHardware(bool enabled);
+    void SetAudioDelay(TimeSpan delay);
+    void SetSubtitleDelay(TimeSpan delay, bool secondary = false);
+    void SelectAudio(int id);
+    void SelectSubtitle(int? id, bool secondary = false);
+    void LoadSubtitle(string path, bool secondary = false);
+    void LoadAudio(string path);
+}
