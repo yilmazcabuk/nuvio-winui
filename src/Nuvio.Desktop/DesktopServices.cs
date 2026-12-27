@@ -1,0 +1,55 @@
+using Nuvio.Application.Accounts;
+using Nuvio.Application.Library;
+using Nuvio.Application.Playback;
+using Nuvio.Domain.Accounts;
+using Nuvio.Infrastructure.Accounts;
+using Nuvio.Infrastructure.Library;
+using Nuvio.Infrastructure.Playback;
+using Nuvio.Infrastructure.Storage;
+using Nuvio.Media.Player;
+using Nuvio.Windows.Artwork;
+
+namespace Nuvio.Desktop;
+
+internal sealed record ProfileServices(BrowseLibrary Library, Func<PlaybackCoordinator> CreatePlayback);
+
+/// <summary>Composition root. The remaining desktop code works with application services.</summary>
+internal sealed class DesktopServices : IDisposable
+{
+    private readonly string root = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Nuvio.WinUI", "Preview");
+    private readonly HttpClient client = new(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false })
+    {
+        Timeout = TimeSpan.FromSeconds(20), MaxResponseContentBufferSize = 16 * 1024 * 1024
+    };
+
+    public AccountService Accounts { get; }
+
+    public DesktopServices() => Accounts = new(new NativeAccountGateway(client));
+
+    public ProfileServices ForAccount(IAccountSession session, AccountProfile profile) =>
+        Create(ProfileDirectory.ForAccount(root, session.Server, session.UserId, profile.Id), profile.ProfileIndex);
+
+    public ProfileServices ForGuest(string? catalog) => Create(catalog is null
+        ? Path.Combine(root, "Guest")
+        : ProfileDirectory.ForAccount(root, "Catalog", "Guest", Path.GetFullPath(catalog)), 1);
+
+    public static async Task<IReadOnlyList<LibraryTitle>> ReadCatalogAsync(string directory, CancellationToken ct)
+    {
+        var titles = await new CachedCatalogReader(directory).ReadAsync(ct);
+        ct.ThrowIfCancellationRequested();
+        CoverSource.AllowCatalogDirectory(directory);
+        return titles;
+    }
+
+    public static void ResetCatalog() => CoverSource.AllowCatalogDirectory(null);
+
+    private static ProfileServices Create(string directory, int slot)
+    {
+        var files = new LocalLibraryService(new JsonLocalLibraryStore(directory));
+        var progress = new PlaybackProgressService(new JsonPlaybackProgressStore(directory), TimeProvider.System);
+        return new(new BrowseLibrary(files, progress, slot), () => new PlaybackCoordinator(progress, new MpvPlayerFactory()));
+    }
+
+    public void Dispose() => client.Dispose();
+}
