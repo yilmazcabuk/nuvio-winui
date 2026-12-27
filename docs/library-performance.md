@@ -1,40 +1,74 @@
 # Saved library query measurements
 
-Keep the existing [saved library query](../src/Nuvio.Application/Library/LibraryQuery.cs). Across five fresh processes, it sorted 10,000 input rows by title in a median 3.54 ms, compared with 10.72 ms when preparing the title on each comparison. Preparing keys once reduced managed allocations by 93.5% for this case. Both approaches returned the same object references in the same order for every combination of five sorts, three filters and two input sizes.
+The [C# saved query](../src/Nuvio.Application/Library/LibraryQuery.cs) matched all **110,000 ordered IDs** returned by the [Kotlin local library][sorting]. The comparison covered 1,000 and 10,000 saved titles, five sorts and three watched filters. All 30 queries had at least one ordering difference on WinUI revision `8435922` before the fix in `181ad08`.
 
-Sorting by date showed a tradeoff. The current query prepared the secondary keys for every matching title. The comparison version read them only for ties. Across 10,000 input rows, newest first took 3.02 ms versus 3.55 ms, but allocated about 216 KB more per call. Filtering without sorting showed overlapping time ranges and identical allocations. These results support keeping the current implementation while checking whether actual library refreshes cause memory pressure.
+## What changed
+
+- Default order for dated saved titles is newest first. Equal timestamps use the lowercase, untrimmed name, falling back to the ID for blank names. The final tie-break is the case-sensitive ID in ascending order.
+- Both title directions use a lowercase ordinal key, trim outer whitespace and strip one leading English article followed by ASCII whitespace. An internal nonbreaking space stays intact. An uppercase dotted I expands to lowercase i plus a combining dot. Equal titles use ascending IDs in both directions.
+- A shelf with **no recorded dates** keeps its input order under Default so local files and the offline visual fixture retain their order. This differs from Kotlin's tie-breaking for an all-zero date column. Choosing newest or oldest explicitly still breaks ties. [Query tests](../tests/Nuvio.Tests/Library/LibraryQueryTests.cs) cover these rules. Home's featured title, provider rows and search use independent input order.
 
 ## Results
 
-Times are microseconds per query, reported as the median of five process medians with their minimum and maximum in brackets. Allocations are managed bytes per query on the calling thread. The reported allocation values were identical across the measured batches. The comparison version uses a stable LINQ sort that computes each key during comparison. For the filter-only control it applies the same predicate without sorting.
+Times are microseconds per call. Each value is the median of five process medians with their range in brackets. Bytes are median managed allocations per call on the invoking thread. The first table uses all saved titles. WinUI runs `LibraryQuery.Saved`, including the membership check. Kotlin runs `sortLibraryItems` on the same saved rows. The full Kotlin vertical projection was used separately to verify ordering and filters.
 
-| Input | Sort / filter | Output | Saved µs [range] | Compare µs [range] | Saved bytes | Compare bytes |
-| ---: | --- | ---: | ---: | ---: | ---: | ---: |
-| 1,000 | Provider order / watched | 450 | 8.77 [7.47–9.22] | 8.55 [8.17–9.13] | 3,776 | 3,776 |
-| 1,000 | Title A–Z / all | 900 | 239.51 [209.67–248.39] | 704.50 [587.00–726.67] | 52,872 | 620,464 |
-| 1,000 | Title Z–A / watched | 450 | 99.08 [98.21–116.11] | 314.92 [300.17–327.90] | 26,456 | 260,824 |
-| 1,000 | Newest / all | 900 | 160.75 [154.52–196.71] | 215.70 [196.66–232.92] | 40,384 | 18,504 |
-| 1,000 | Oldest / unwatched | 450 | 72.72 [57.19–85.66] | 96.70 [72.31–108.37] | 20,584 | 9,504 |
-| 10,000 | Provider order / watched | 4,500 | 82.72 [80.25–88.66] | 85.41 [83.77–91.36] | 36,176 | 36,176 |
-| 10,000 | Title A–Z / all | 9,000 | 3,543.60 [3,258.67–3,799.32] | 10,719.70 [7,172.30–11,883.40] | 530,632 | 8,211,880 |
-| 10,000 | Title Z–A / watched | 4,500 | 1,729.40 [1,480.71–1,746.06] | 5,237.68 [4,178.64–5,347.82] | 267,080 | 4,044,968 |
-| 10,000 | Newest / all | 9,000 | 3,024.71 [2,689.07–3,277.41] | 3,552.87 [3,407.45–3,945.70] | 396,784 | 180,504 |
-| 10,000 | Oldest / unwatched | 4,500 | 1,460.11 [1,384.51–1,643.55] | 1,779.92 [1,695.47–2,123.34] | 198,784 | 90,504 |
+| Titles | Sort | WinUI µs [range] | Kotlin µs [range] | WinUI bytes | Kotlin bytes |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 1,000 | Title A–Z | 229 [214–343] | 464 [370–603] | 104,592 | 331,101 |
+| 1,000 | Title Z–A | 243 [210–340] | 373 [348–469] | 104,592 | 331,064 |
+| 1,000 | Newest | 141 [128–220] | 225 [219–301] | 91,368 | 166,096 |
+| 10,000 | Title A–Z | 3,157 [3,001–3,385] | 5,009 [4,125–7,108] | 1,053,616 | 3,347,704 |
+| 10,000 | Title Z–A | 3,234 [2,997–3,487] | 4,691 [4,567–7,802] | 1,053,616 | 3,347,704 |
+| 10,000 | Newest | 1,840 [1,828–2,068] | 2,738 [2,614–3,650] | 920,360 | 1,724,264 |
 
-## Reproduce
+The [C# benchmark](../tools/LibraryQueryBench/Program.cs) also compares prepared keys with a stable LINQ sort that rebuilds each key during comparison. It checks reference identity at every position across all 30 queries. Each filtered case below returns half the rows. Preparing keys reduced title sorting work. For filtered date sorts it allocated more because the comparator prepared secondary keys only for ties.
 
-Run these commands in PowerShell from the repository root. The [benchmark](../tools/LibraryQueryBench/Program.cs) builds only the console tool, Application and Domain under the ignored artifacts directory.
+| Titles | Sort / filter | Saved µs [range] | Rebuild µs [range] | Saved bytes | Rebuild bytes |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 1,000 | Default / watched | 58 [55–86] | 74 [68–112] | 45,864 | 38,424 |
+| 1,000 | Title Z–A / watched | 100 [93–120] | 694 [614–815] | 52,336 | 634,360 |
+| 1,000 | Oldest / unwatched | 59 [55–99] | 81 [76–129] | 46,328 | 41,208 |
+| 10,000 | Default / watched | 975 [853–1,243] | 1,257 [1,126–1,779] | 459,416 | 417,272 |
+| 10,000 | Title Z–A / watched | 1,464 [1,445–1,928] | 11,822 [9,280–12,598] | 526,264 | 9,298,640 |
+| 10,000 | Oldest / unwatched | 891 [873–945] | 1,156 [1,128–1,392] | 461,768 | 421,688 |
+
+## Reproduce in PowerShell 7 on Windows
+
+Run from the WinUI repository root. The two hashes below check the generated input and the complete Kotlin reference order using ASCII, CRLF line endings and a final newline. The checks and C# timings run with the .NET SDK alone.
 
 ```powershell
-dotnet build tools/LibraryQueryBench/LibraryQueryBench.csproj -c Release --artifacts-path artifacts/library-benchmark -p:RestoreLockedMode=true
-if ($LASTEXITCODE -ne 0) { throw "Build failed" }
+$out = 'artifacts/library-benchmark'
+dotnet build tools/LibraryQueryBench/LibraryQueryBench.csproj -c Release --artifacts-path $out -p:RestoreLockedMode=true
+if ($LASTEXITCODE) { throw 'Build failed' }
+$bench = "$out/bin/LibraryQueryBench/release/LibraryQueryBench.dll"
+dotnet $bench --fixture | Set-Content "$out/input.tsv" -Encoding ascii
+dotnet $bench --orders | Set-Content "$out/orders.tsv" -Encoding ascii
+if ((Get-FileHash "$out/input.tsv").Hash -ne '61445A70A9C008AA8AA37EA6F3BEAB44081E255F9D92B5D3E0550785FADF4B78') {
+    throw 'The synthetic fixture changed'
+}
+if ((Get-FileHash "$out/orders.tsv").Hash -ne '4F0FEF3598BC714FD4A6808EDEDC4ABDF637BDED6442A35D75113A4F514CBE8B') {
+    throw 'The saved query differs from the Kotlin reference'
+}
 1..5 | ForEach-Object {
-    dotnet artifacts/library-benchmark/bin/LibraryQueryBench/release/LibraryQueryBench.dll |
-        Set-Content -LiteralPath "artifacts/library-benchmark/run$_.txt"
-    if ($LASTEXITCODE -ne 0) { throw "Benchmark failed on run $_" }
+    dotnet $bench | Set-Content "$out/run$_.txt" -Encoding ascii
+    if ($LASTEXITCODE) { throw "Benchmark failed on run $_" }
 }
 ```
 
-Measured on 2026-12-27 with the query from `c5aa11f` and benchmark `9a08282`, Windows x64 build 26300, Intel Core i9-13950HX, SDK 11.0.101 and runtime 11.0.1. Tiered compilation was disabled for the tool. Each process ran one warmup batch per variant followed by nine paired batches, alternating which variant ran first. Each batch repeated a synchronous query for at least 20 ms. The output includes the runtime followed by CSV with per-process medians and ranges.
+## Kotlin reference procedure
 
-Synthetic data uses seed 12345, repeated titles, English articles, blank names, tied dates, partial replays and completed watches. Ten percent of inputs are discovery-only entries excluded from saved results. Different article frequencies, date distributions, runtime settings or background load can change the results. The measurements exclude startup, profile storage, network sync, library projection, UI rendering, artwork and scrolling. They do not establish frame timing, total process memory or a speedup over the Kotlin client.
+The offline comparison used the packaged domain JAR with SHA-256 `59A1F243004ACAD83A161ED2514617C98573FFB06852186D58B9A35CF3768356`. The desktop domain sources matched [revision ad7db437][sorting]. A temporary JVM driver loaded the packaged classes directly. It stays outside the repository and the application. To recreate the reference with a compatible desktop build, use the following procedure.
+
+1. Read the six tab-separated input fields in order. They are size, ID, type, UTF-8 name encoded in Base64, saved epoch milliseconds and watched Boolean. For each size, build one ordered list of [LibraryItem][item] values with the remaining fields at their defaults. Put the IDs marked true into a set.
+2. Pass a single section containing that list to [buildLibraryVerticalProjection][sorting] with source `LOCAL`, empty provider orders, no selected section, type, year or genre and the watched set as the predicate. Iterate sizes 1,000 then 10,000. Within each, iterate Default, AddedDescending, AddedAscending, TitleAscending and TitleDescending. Within each sort, iterate All, Watched and Unwatched. These map to the corresponding Kotlin enum constants.
+3. Write one line per query in the same format as `--orders`. The four tab-separated columns are size, C# sort name, C# filter name and comma-separated item IDs from the returned entries. Compare the complete file with `orders.tsv`.
+4. For timings, call [sortLibraryItems][sorting] directly on the unsorted list, with source `LOCAL` and no provider order or list key. Run title ascending, title descending and newest in that order. Retain each result through a volatile reference. Measure elapsed time using `System.nanoTime` and allocations using `ThreadMXBean.getCurrentThreadAllocatedBytes`.
+
+## Measurement limits
+
+Measured on 2026-12-27 with benchmark `b3c48a8`, Windows x64 build 26300, Intel Core i9-13950HX, SDK 11.0.101, .NET 11.0.1 and Temurin 25.0.5. The runner alternated five fresh .NET and JVM process pairs. Each measured batch ran for at least 20 ms. The .NET tool disabled tiered compilation, warmed each variant for one batch and alternated their order for nine measured batches. The JVM used `-Xms256m -Xmx512m`, five warmup batches and nine measured batches. Allocation counters and garbage collectors differ between runtimes.
+
+Seed 12345 produces unique shuffled IDs, movies and series, repeated multilingual titles, blank names, mixed punctuation, article prefixes and tied dates. Half the titles have a completed watch or a partial replay with a prior watched mark. Both clients receive the same watched status. The comparison covers filtering on that status, leaving episode aggregation, aliases and history reconciliation outside its scope. It does not establish equivalence across all Unicode casing rules, remote tracking ranks, duplicate IDs or release-date sorting. These in-memory measurements exclude startup, storage, sync, UI rendering, scrolling, artwork, total process memory and end-to-end refresh latency.
+
+[sorting]: https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/domain/src/commonMain/kotlin/com/nuvio/app/features/library/LibrarySorting.kt
+[item]: https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/domain/src/commonMain/kotlin/com/nuvio/app/features/library/LibraryItem.kt
