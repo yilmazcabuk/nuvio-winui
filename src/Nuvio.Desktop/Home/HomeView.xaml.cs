@@ -14,6 +14,7 @@ namespace Nuvio.Desktop.Home;
 
 public sealed partial class HomeView : UserControl
 {
+    private const double PagerHeight = 24;
     private readonly HomeViewModel model;
     private readonly WindowsSettingsPicker settingsPicker;
     private readonly DispatcherTimer rotation = new();
@@ -45,7 +46,11 @@ public sealed partial class HomeView : UserControl
         };
         Loaded += (_, _) => ApplyPreferences();
         Unloaded += (_, _) => { rotation.Stop(); DismissResume(); };
-        Feed.ViewChanged += (_, _) => ScheduleRotation();
+        Feed.ViewChanged += (_, _) =>
+        {
+            UpdatePagerVisibility();
+            ScheduleRotation();
+        };
         HeroInfo.PointerEntered += (_, _) => { reading = true; rotation.Stop(); };
         HeroInfo.PointerExited += (_, _) => { reading = false; ScheduleRotation(); };
         Hero.GotFocus += (_, _) => ScheduleRotation();
@@ -120,7 +125,16 @@ public sealed partial class HomeView : UserControl
         Artwork.Height = Math.Max(Hero.Height, size.Height);
         HeroInfo.Margin = new Thickness(95 + 25 * wide, 0, 40, 40 + 152 * wide);
         Heading.FontSize = Math.Clamp(size.Width * .055, 30, 51.84 * scale);
-        Dots.Visibility = size.Width >= 650 ? Visibility.Visible : Visibility.Collapsed;
+        UpdatePagerVisibility();
+    }
+
+    private void UpdatePagerVisibility()
+    {
+        // The pager scrolls with the hero, while the fullscreen button stays in place.
+        var top = Hero.Height - Feed.VerticalOffset - Dots.Margin.Bottom - PagerHeight;
+        var visible = ActualWidth >= 650 && top >= Full.Margin.Top + Full.Height;
+        var visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+        if (Dots.Visibility != visibility) Dots.Visibility = visibility;
     }
 
     private void Navigate(object sender, RoutedEventArgs args) => ShowPage((Button)sender);
@@ -162,7 +176,7 @@ public sealed partial class HomeView : UserControl
                 var dot = new Button
                 {
                     Style = (Style)Microsoft.UI.Xaml.Application.Current.Resources["IconButton"],
-                    Height = 24, Tag = index,
+                    Height = PagerHeight, Tag = index,
                     Content = new Border { Background = Brush("PrimaryText"), Height = 8, CornerRadius = new(4) }
                 };
                 dot.Click += (_, _) => model.Select((int)dot.Tag);
