@@ -44,7 +44,7 @@ public sealed partial class NativeAccountGateway
                 var hidden = root.TryGetPropertyValue("hiddenNextUp", out var node)
                     ? node?.Deserialize<NextUpKey[]>(SettingsJson) ?? throw InvalidResponse() : [];
                 if (!value.IsValid() || !NextUpVisibility.Valid(hidden)) throw InvalidResponse();
-                return new Snapshot(this, slot, raw, value) { HiddenNextUp = hidden };
+                return new Snapshot(this, slot, raw, value) { HiddenNextUp = Array.AsReadOnly(hidden) };
             }
             catch (Exception e) when (e is JsonException or ArgumentException or InvalidDataException)
             {
@@ -58,12 +58,6 @@ public sealed partial class NativeAccountGateway
                 !update.Preferences.IsValid() || !NextUpVisibility.Valid(update.HiddenNextUp))
                 throw InvalidResponse();
 
-            // No conditional PUT exists. Reject an already stale document before sending a replacement.
-            var path = SettingsPath(slot);
-            var latest = await AuthorizedAsync<SettingsEnvelope>(path, null, ct).ConfigureAwait(false);
-            if (!JsonElement.DeepEquals(snapshot.Raw, latest.Settings))
-                throw new AccountException("Settings changed on another device. Sync again.");
-
             // Only this same server/account/slot may receive its unknown fields back. Local extension
             // data, URLs, credentials and pending edit metadata never enter the outgoing preferences.
             var root = snapshot.Raw.Deserialize<JsonObject>(SettingsJson)!;
@@ -73,9 +67,38 @@ public sealed partial class NativeAccountGateway
                 preferences[name] = field?.DeepClone();
             if (root["preferences"] == null) root["preferences"] = preferences;
             if (!basis.HiddenNextUp.SequenceEqual(update.HiddenNextUp))
-                root["hiddenNextUp"] = JsonSerializer.SerializeToNode(update.HiddenNextUp, SettingsJson);
-            if (!await AuthorizedAsync<bool>(path, new { Settings = root }, ct, HttpMethod.Put).ConfigureAwait(false))
+                root["hiddenNextUp"] = MergeHiddenRows(root, snapshot.HiddenNextUp, update.HiddenNextUp);
+            var proposed = JsonSerializer.SerializeToElement(root, SettingsJson);
+
+            // No conditional PUT exists. Check the complete document immediately before writing.
+            var path = SettingsPath(slot);
+            await ConfirmSettingsAsync(path, snapshot.Raw, ct).ConfigureAwait(false);
+            if (JsonElement.DeepEquals(snapshot.Raw, proposed)) return;
+            if (!await AuthorizedAsync<bool>(path, new SettingsEnvelope(proposed), ct, HttpMethod.Put).ConfigureAwait(false))
                 throw InvalidResponse();
+            // A 204 only confirms receipt. Keep local edits pending if a competing replacement is visible.
+            await ConfirmSettingsAsync(path, proposed, ct).ConfigureAwait(false);
+        }
+
+        private async Task ConfirmSettingsAsync(string path, JsonElement expected, CancellationToken ct)
+        {
+            var observed = await AuthorizedAsync<SettingsEnvelope>(path, null, ct).ConfigureAwait(false);
+            if (!JsonElement.DeepEquals(expected, observed.Settings))
+                throw new AccountException("Settings changed on another device. Sync again.");
+        }
+
+        private static JsonArray MergeHiddenRows(JsonObject root, IReadOnlyList<NextUpKey> previous,
+            IReadOnlyList<NextUpKey> current)
+        {
+            // Preserve newer clients' metadata on each retained episode, even when rows move.
+            var rows = new Dictionary<NextUpKey, JsonNode>();
+            if (root["hiddenNextUp"] is JsonArray original)
+                for (int i = 0; i < original.Count; i++) rows.Add(previous[i], original[i]!);
+
+            var result = new JsonArray();
+            foreach (var key in current)
+                result.Add(rows.TryGetValue(key, out var row) ? row.DeepClone() : JsonSerializer.SerializeToNode(key, SettingsJson));
+            return result;
         }
     }
 }
