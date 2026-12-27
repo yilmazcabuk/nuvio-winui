@@ -43,7 +43,7 @@ internal sealed class ProfileBrowser
         home.FullscreenRequested += ToggleFullscreen;
         home.DetailsRequested += Inspect;
         home.ProviderRequested += () => RunAsync(ConfigureAsync);
-        home.SyncRequested += model.RequestSync;
+        home.SyncRequested += () => model.RequestSync(reconcile: true);
         home.OpenRequested += () => RunAsync(async () =>
         {
             if (await picker.ChooseAsync() is { } path && !cancelled)
