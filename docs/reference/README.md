@@ -1,4 +1,18 @@
-# Kotlin visual references
+# Windows visual references
+
+## Comparison at 150% scale
+
+| Screen | Kotlin | WinUI 3 |
+| --- | --- | --- |
+| Sign-in | [Original](sign-in.png) | [Preview](winui/sign-in.png) |
+| Guest Home | [Original](home.png) | [Preview](winui/home.png) |
+| Catalog details | Capture pending | [Preview](winui/catalog-details.png) |
+
+The WinUI captures use a 1920 × 1230 window including the system frame. Start the [published client](../../README.md#try-the-preview) with no arguments for sign-in. Use the offline catalog for Home and select **View Details** for the first title. Capture Home before the carousel advances at eight seconds.
+
+The Kotlin Home reference includes a version-specific update notice 102 pixels tall. WinUI leaves this out. Compare the title, metadata, two-line synopsis, action and shelf relative to the content area. The extra vertical space changes the backdrop crop. The native title bar, focus outlines, icon shapes and text rasterization also differ. These images cover a single display scale and window size.
+
+## Kotlin reference setup
 
 The [sign-in screen](sign-in.png) uses a fresh data folder. [Home](home.png) uses one local guest, ten invented titles in two loopback catalogs and five backgrounds from the API repository. Neither capture uses a signed-in account.
 

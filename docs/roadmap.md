@@ -11,9 +11,11 @@ The release target is one self-contained Windows x64 MSI. The Kotlin release rem
 - The [reference captures](reference/README.md) cover Kotlin sign-in and guest Home at 150% scale. The [offline catalog](../tests/VisualFixtures/films.json) supplies ten titles for repeatable comparisons. It does not exercise live add-ons or establish visual parity.
 - [Windows CI](../.github/workflows/windows-ci.yml) defines locked restore, Release build, headless tests, self-contained publish and payload inspection. Interactive comparisons, installer testing and rollback remain separate release gates.
 
-### Next end-to-end check
+### First end-to-end checks
 
-On a disposable profile, select a title, start playback, seek, close the window, restart and resume. Repeat with a different profile, an interrupted write and an unavailable drive. Compare the visible screens and the resulting checkpoints with the Kotlin reference before extending the same journey to streamed titles.
+The first self-contained x64 preview passed local launch, guest access, catalog search, details, playback, seek, window close, restart and resume. The [playback integration test](../tests/Nuvio.Tests/Player/LocalPlaybackJourneyTests.cs) also opens a separate profile, checks the final seek against a fresh player and verifies completion. The [visual comparison](reference/README.md) records where the two builds differ.
+
+Isolated UI checks against a loopback mock covered password and device-link sign-in, PIN rejection, successful unlock, a library read and sign-out. Repeat the journey with an unavailable drive, interrupted storage, a controlled streaming source and a real server before accepting the corresponding milestones.
 
 ## Sources of truth
 
