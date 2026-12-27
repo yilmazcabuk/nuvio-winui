@@ -4,7 +4,7 @@ using Nuvio.Domain.Playback;
 
 namespace Nuvio.Tests.Playback;
 
-public sealed class PlaybackCoordinatorTests
+public sealed partial class PlaybackCoordinatorTests
 {
     private readonly PlaybackSession session = new(2, "film", "selected-source", "Film");
     private readonly MemoryStore store = new();
