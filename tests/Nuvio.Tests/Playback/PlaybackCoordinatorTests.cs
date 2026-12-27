@@ -1,0 +1,164 @@
+using Nuvio.Application.Playback;
+using Nuvio.Application.Player;
+using Nuvio.Domain.Playback;
+
+namespace Nuvio.Tests.Playback;
+
+public sealed class PlaybackCoordinatorTests
+{
+    private readonly PlaybackSession session = new(2, "film", "selected-source", "Film");
+    private readonly MemoryStore store = new();
+    private readonly Factory factory = new();
+
+    private PlaybackCoordinator Create() => new(new PlaybackProgressService(store, TimeProvider.System), factory);
+
+    [Fact]
+    public async Task OpenRestoresTheOwningProfileThenStopsUsingTheCallersToken()
+    {
+        var coordinator = Create();
+        store.Current = new PlaybackProgress(session, "opaque", 32_500, 180_000, 1, false);
+        using var source = new CancellationTokenSource();
+        Assert.Same(factory.Player, await coordinator.OpenAsync(session, source.Token));
+        source.Cancel();
+        Assert.Equal((session.VideoId, TimeSpan.FromMilliseconds(32_500)), factory.Request);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => coordinator.OpenAsync(session));
+        await coordinator.CloseAsync();
+        Assert.Equal("opaque", store.Current.ProgressKey);
+        Assert.Equal(2, store.Current.Session.ProfileId);
+        Assert.Equal(60_000, store.Current.LastPositionMs);
+        Assert.Equal(1, factory.Player.Disposals);
+    }
+
+    [Fact]
+    public async Task CloseDuringResumeLookupCancelsOpeningBeforeCreatingAPlayer()
+    {
+        var coordinator = Create();
+        store.HoldRead = true;
+        var opening = coordinator.OpenAsync(session);
+        await coordinator.CloseAsync().WaitAsync(TimeSpan.FromSeconds(5));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => opening);
+        Assert.Null(factory.Request);
+        Assert.Empty(store.Writes);
+        await Assert.ThrowsAsync<ObjectDisposedException>(() => coordinator.OpenAsync(session));
+    }
+
+    [Fact]
+    public async Task CancelingDuringCreationReleasesTheUnpublishedPlayer()
+    {
+        var coordinator = Create();
+        using var source = new CancellationTokenSource();
+        factory.OnCreate = source.Cancel;
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => coordinator.OpenAsync(session, source.Token));
+        await coordinator.CloseAsync();
+        Assert.Equal(1, factory.Player.Disposals);
+        Assert.Empty(store.Writes);
+    }
+
+    [Fact]
+    public async Task LoadingOrFailedSnapshotsDoNotOverwriteResume()
+    {
+        var coordinator = Create();
+        await coordinator.OpenAsync(session);
+        var player = factory.Player;
+        player.Snapshot = player.Snapshot with { IsReady = false };
+        await coordinator.CheckpointAsync();
+        player.Snapshot = player.Snapshot with { IsReady = true, IsEnded = true, Error = "failed" };
+        await coordinator.CloseAsync();
+        Assert.Empty(store.Writes);
+        Assert.Equal(1, player.Disposals);
+    }
+
+    [Fact]
+    public async Task OverlappingCloseWaitsForThePendingWriteThenSavesCompletionOnce()
+    {
+        var coordinator = Create();
+        await coordinator.OpenAsync(session);
+        store.ReleaseWrite = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        var checkpoint = coordinator.CheckpointAsync();
+        factory.Player.Snapshot = factory.Player.Snapshot with { IsEnded = true };
+        var first = coordinator.CloseAsync();
+        var second = coordinator.CloseAsync();
+        var late = coordinator.CheckpointAsync();
+        Assert.Same(first, second);
+        Assert.False(first.IsCompleted);
+        Assert.Equal(0, factory.Player.Disposals);
+        store.ReleaseWrite.SetResult();
+        await Task.WhenAll(checkpoint, first, second, late).WaitAsync(TimeSpan.FromSeconds(5));
+        await coordinator.CheckpointAsync();
+        Assert.Equal([60_000L, 180_000L], store.Writes);
+        Assert.True(store.Current?.IsCompleted);
+        Assert.Equal(1, factory.Player.Disposals);
+    }
+
+    [Fact]
+    public async Task FinalStorageFailureStillReleasesThePlayerExactlyOnce()
+    {
+        var coordinator = Create();
+        await coordinator.OpenAsync(session);
+        store.FailWrite = true;
+        await Assert.ThrowsAsync<IOException>(coordinator.CloseAsync);
+        await Assert.ThrowsAsync<IOException>(coordinator.CloseAsync);
+        Assert.Equal(1, factory.Player.Disposals);
+    }
+
+    private sealed class MemoryStore : IPlaybackProgressStore
+    {
+        public PlaybackProgress? Current { get; set; }
+        public List<long> Writes { get; } = [];
+        public bool HoldRead { get; set; }
+        public bool FailWrite { get; set; }
+        public TaskCompletionSource? ReleaseWrite { get; set; }
+
+        public async Task<IReadOnlyList<PlaybackProgress>> ReadAsync(int profileId, CancellationToken cancellationToken)
+        {
+            if (HoldRead) await Task.Delay(Timeout.Infinite, cancellationToken);
+            return Current?.Session.ProfileId == profileId ? [Current] : [];
+        }
+
+        public async Task<PlaybackProgress> UpsertAsync(
+            int profileId, Func<IReadOnlyList<PlaybackProgress>, PlaybackProgress> select,
+            CancellationToken cancellationToken)
+        {
+            if (FailWrite) throw new IOException();
+            if (ReleaseWrite is not null) await ReleaseWrite.Task;
+            Current = select(await ReadAsync(profileId, cancellationToken));
+            Writes.Add(Current.LastPositionMs);
+            return Current;
+        }
+    }
+
+    private sealed class Factory : IVideoPlayerFactory
+    {
+        public FakePlayer Player { get; } = new();
+        public (string, TimeSpan)? Request { get; private set; }
+        public Action? OnCreate { get; set; }
+
+        public IVideoPlayer Create(string source, TimeSpan start)
+        {
+            Request = (source, start);
+            OnCreate?.Invoke();
+            return Player;
+        }
+    }
+
+    private sealed class FakePlayer : IVideoPlayer
+    {
+        public PlaybackSnapshot Snapshot { get; set; } =
+            new(TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(3), true, false, false, 100, null);
+        public int Disposals { get; private set; }
+        public int Width => 1;
+        public int Height => 1;
+        public bool TryCopyFrame(Span<byte> destination) => false;
+        public void SetPaused(bool paused) => throw new NotSupportedException();
+        public void Seek(TimeSpan position) => throw new NotSupportedException();
+        public void SetVolume(double volume) => throw new NotSupportedException();
+
+        public void Dispose() => Disposals++;
+
+        public ValueTask DisposeAsync()
+        {
+            Dispose();
+            return ValueTask.CompletedTask;
+        }
+    }
+}
