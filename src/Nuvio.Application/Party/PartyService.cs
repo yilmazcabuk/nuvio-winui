@@ -1,0 +1,19 @@
+using Nuvio.Application.Player;
+using Nuvio.Domain.Accounts;
+using Nuvio.Domain.Party;
+using Nuvio.Domain.Playback;
+
+namespace Nuvio.Application.Party;
+
+/// <summary>Each player or companion gets one ephemeral seat. Its device ID survives network interruptions.</summary>
+public sealed class PartyService(IPartyRemote remote, AccountProfile profile, TimeProvider clock,
+    Action<CancellationToken> guard, Func<CancellationToken, Task> verify)
+{
+    public PartySession Open(PlaybackSession? session = null, IVideoPlayer? player = null)
+    {
+        if ((session == null) != (player == null) || session != null && session.ProfileId != profile.ProfileIndex)
+            throw new ArgumentException("Use the active profile to open a watch party.");
+        var identity = new PartyIdentity(Guid.NewGuid().ToString("N"), profile.Name, profile.ProfileIndex);
+        return new(remote, identity, clock, guard, verify, session == null ? null : PartyMedia.From(session), player);
+    }
+}
