@@ -16,7 +16,22 @@ The release target is one self-contained Windows x64 MSI. The Kotlin release rem
 
 Stage 3 remains open. [Try the preview](../README.md#profiles-saved-titles-and-preferences) with a disposable account. Native profile edits, saved titles, streaming positions, watched status and WinUI settings reach the selected server. Guest playback, local files, play counts and search terms stay on this PC.
 
-The Windows x64 Release build at `61cc796` passed locked restore, 378 tests and 28 published file checks. Git LFS and the native player hash passed verification. The published client ran at 150% scale with separate local data directories.
+The Windows x64 Release build at `ed204d7` passed locked restore, 443 tests and 28 published file checks with zero build warnings or errors. Git LFS and the native player hash passed verification. The published client ran at 150% scale with separate local data directories.
+
+| Journey | Evidence at `ed204d7` |
+| --- | --- |
+| Profile add-ons | Two fresh WinUI clients used a disposable PostgreSQL database and API `1d6b9d1` on loopback. The API supplied an enabled add-on and a plugin repository. The synthetic add-on received no requests until the first client confirmed its selection. Neither client changed the server lists. |
+| Next Up | Client A marked S1 E2 watched. Details offered S2 E1. Hiding it preserved the watched record and saved a single hidden key. Client B signed in separately, selected its add-on and restored the suggestion. The chooser requested the correct S2 E1 stream. Home displayed **Next Up** and the API retained one watched record with zero hidden keys. |
+| Resume after replay | Repeated the two-client episode test below. A second client resumed the correct episode after its provider ID changed. Unmarking it preserved the 16,083 ms checkpoint. |
+| Guest and legacy profiles | The [four-movie fixture](reference/README.md#reproduce-the-continue-watching-fixture) exercised the landscape cards. A synthetic legacy service verified server selection, sign-in, read-only titles, local theme selection and logout. The separate [migration rehearsal](migration.md) restored the hashes of all three source files. |
+
+[Next Up](../src/Nuvio.Application/Library/NextUpResolver.cs) checks the 32 most recent eligible series using at most four requests at once. Each result appears independently, keeping already-loaded cards in the row. Results expire after five minutes or a provider change. The [episode rules](../tests/Nuvio.Tests/Library/NextUpTests.cs) prefer a newer partial replay and omit ambiguous or future episodes. The chooser rechecks the episode list on entry. Hiding a suggestion records its completed season and episode in the WinUI settings document. These IDs stay out of portable JSON.
+
+The [server selection tests](../tests/Nuvio.Tests/Accounts/ServerSelectionTests.cs) check discovery before switching, changed backends and rejection of credential-bearing app URLs. The original [deep-link handler](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/domain/src/commonMain/kotlin/com/nuvio/app/core/deeplink/AppDeepLink.kt#L66) ignores the auth route. The [renewal tests](../tests/Nuvio.Tests/Accounts/SessionRenewalTests.cs) exercise token rotation, cancellation, temporary outages and logout. [Protected copies](migration.md#separate-session-recovery-rehearsal) recover encrypted storage for the original Windows user. Each client requires its own login.
+
+#### Previous profile checks
+
+Build `61cc796` passed 378 tests and 28 published file checks.
 
 | Journey | Observed result |
 | --- | --- |
@@ -26,7 +41,7 @@ The Windows x64 Release build at `61cc796` passed locked restore, 378 tests and 
 | Language preferences | [Rendered-frame tests](../tests/Nuvio.Tests/Player/TrackLanguageTests.cs) verified regional subtitle fallback, device language and disabled subtitles. Selection among competing audio tracks still needs a media fixture. |
 | Profile copy | Imported the [synthetic slot 2 workspace](migration.md), checked the episode resume point in WinUI, edited library order and exported it. Rollback recovered all three input hashes. |
 
-The [profile sync service](../src/Nuvio.Application/Accounts/ProfileSyncService.cs) loads settings before library and history. A failure in one resource leaves the others available. **Settings → Sync now** reconciles snapshots. [History tests](../tests/Nuvio.Tests/Playback/HistorySyncTests.cs) cover independent cursors, interrupted uploads, retries and stale acknowledgements. The client skips changes already confirmed by the server. [Settings tests](../tests/Nuvio.Tests/Accounts/NativeSettingsSyncTests.cs) cover validation, preserving unknown fields and checking for external edits before replacing the WinUI preferences document.
+The [profile sync service](../src/Nuvio.Application/Accounts/ProfileSyncService.cs) loads settings, effective add-on and repository lists, then library and history. A failure in one resource leaves the others available. **Settings → Sync now** reconciles snapshots. [History tests](../tests/Nuvio.Tests/Playback/HistorySyncTests.cs) cover independent cursors, interrupted uploads, retries and stale acknowledgements. The client skips superseded edits and changes already confirmed by the server. [Settings tests](../tests/Nuvio.Tests/Accounts/NativeSettingsSyncTests.cs) cover validation, preserving unknown fields and checking for external edits before replacing the WinUI preferences document.
 
 #### Earlier stage 3 checks
 
@@ -45,8 +60,9 @@ The [library service tests](../tests/Nuvio.Tests/Library/SavedLibraryServiceTest
 #### Remaining stage 3 checks
 
 - Verify a real deployment, account changes and concurrent edits. [Slot checks](../tests/Nuvio.Tests/Accounts/NativeLibrarySyncTests.cs) reduce the risk of reading or writing a reassigned profile. The server accepts the slot alone, so checking its owner and performing a write are separate operations. A transaction that commits behind the [event cursor](https://github.com/yilmazcabuk/nuvio-api/blob/1d6b9d1f94fb75a673167765e3caf52d2ce46edd/crates/infrastructure/src/postgres/sync_repo.rs#L780-L829) can escape incremental refresh. Manual snapshot refresh can repair the resulting difference.
-- Test conflicting writes across machines. The settings endpoint lacks conditional writes, so simultaneous updates can still race after the final read. The watched endpoint stores watched status and time. An exact count of repeat plays remains local. Verify cross-device Next Up and key-only deletes with the older client.
-- Complete the remaining preferences and resource ordering for add-ons and plugins. Exercise a deployed legacy server, protected profile storage, account migration and rollback using closed copies and separate credentials in both releases.
+- Test conflicting writes across machines. The settings endpoint lacks conditional writes, so simultaneous updates can still race after the final read. The watched endpoint stores watched status and time. An exact count of repeat plays remains local. Check key-only deletes and pending edits with the older client. Next Up visibility currently syncs between WinUI clients only.
+- Complete the remaining preferences, including alternative Continue Watching layouts and episode ordering. Verify larger catalogs beyond the initial 32 series. Native provider lists are read-only, with manual selection of one add-on. Keep provider secrets local. Plugin execution belongs to stage 4.
+- Exercise a deployed legacy server, the remaining profile stores, account changes and rollback using closed copies and separate credentials in both releases.
 - Keep every theme, avatar and profile background available to all users. Make any new appearance options available on the same terms.
 - Compare the new [profile, settings and history captures](reference/README.md) with Kotlin at the required sizes and display scales. Keep the full [feature rows](rewrite-checklist.md) open until the migration and visual checks pass.
 
