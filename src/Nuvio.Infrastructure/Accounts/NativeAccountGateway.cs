@@ -66,10 +66,11 @@ public sealed partial class NativeAccountGateway(HttpClient client, ISessionStor
         return new Endpoint(this, address, info.Capabilities);
     }
 
-    private async Task<T> RequestAsync<T>(string address, object? body, string? bearer, CancellationToken ct)
+    private async Task<T> RequestAsync<T>(string address, object? body, string? bearer, CancellationToken ct,
+        HttpMethod? method = null)
     {
         ct.ThrowIfCancellationRequested();
-        using var request = new HttpRequestMessage(body == null ? HttpMethod.Get : HttpMethod.Post, address);
+        using var request = new HttpRequestMessage(method ?? (body == null ? HttpMethod.Get : HttpMethod.Post), address);
         if (body != null) request.Content = JsonContent.Create(body, body.GetType(), options: Json);
         if (bearer != null) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearer);
         try
@@ -114,8 +115,9 @@ public sealed partial class NativeAccountGateway(HttpClient client, ISessionStor
         public string Server => server;
         public ISessionLease AcquireLease() => gateway.AcquireLease();
 
-        public Task<T> SendAsync<T>(string path, object? body, CancellationToken ct, string? token = null) =>
-            gateway.RequestAsync<T>($"{server}/v1/{path}", body, token, ct);
+        public Task<T> SendAsync<T>(string path, object? body, CancellationToken ct, string? token = null,
+            HttpMethod? method = null) =>
+            gateway.RequestAsync<T>($"{server}/v1/{path}", body, token, ct, method);
 
         public async Task<Tokens> AuthenticateAsync(string path, object body, CancellationToken ct)
         {
@@ -178,7 +180,7 @@ public sealed partial class NativeAccountGateway(HttpClient client, ISessionStor
         }
     }
 
-    private sealed class Connection(Endpoint endpoint, Tokens initial, ISessionLease? saved = null) : IAccountConnection
+    private sealed partial class Connection(Endpoint endpoint, Tokens initial, ISessionLease? saved = null) : IAccountConnection
     {
         private readonly SemaphoreSlim gate = new(1, 1);
         private Tokens? tokens = initial;
@@ -190,14 +192,14 @@ public sealed partial class NativeAccountGateway(HttpClient client, ISessionStor
 
         private static AccountException SignedOut() => new("Your session expired. Sign in again.");
 
-        private async Task<T> AuthorizedAsync<T>(string path, object? body, CancellationToken ct)
+        private async Task<T> AuthorizedAsync<T>(string path, object? body, CancellationToken ct, HttpMethod? method = null)
         {
             // Refresh tokens rotate once. A second concurrent refresh would invalidate this session.
             await gate.WaitAsync(ct).ConfigureAwait(false);
             try
             {
                 var current = tokens ?? throw SignedOut();
-                try { return await endpoint.SendAsync<T>(path, body, ct, current.AccessToken).ConfigureAwait(false); }
+                try { return await endpoint.SendAsync<T>(path, body, ct, current.AccessToken, method).ConfigureAwait(false); }
                 catch (TokenExpiredException)
                 {
                     var rotated = await RefreshAsync(endpoint, UserId, current.RefreshToken, lease != null, ct)
@@ -217,7 +219,7 @@ public sealed partial class NativeAccountGateway(HttpClient client, ISessionStor
                             throw;
                         }
                     }
-                    try { return await endpoint.SendAsync<T>(path, body, ct, rotated.AccessToken).ConfigureAwait(false); }
+                    try { return await endpoint.SendAsync<T>(path, body, ct, rotated.AccessToken, method).ConfigureAwait(false); }
                     catch (TokenExpiredException) { throw SignedOut(); }
                 }
             }

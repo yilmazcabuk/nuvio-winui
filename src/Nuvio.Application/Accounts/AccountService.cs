@@ -2,7 +2,7 @@ using Nuvio.Domain.Accounts;
 
 namespace Nuvio.Application.Accounts;
 
-public sealed class AccountService(IAccountGateway gateway)
+public sealed partial class AccountService(IAccountGateway gateway)
 {
     private sealed class Session(IAccountConnection connection) : IAccountSession
     {
