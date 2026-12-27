@@ -386,7 +386,7 @@ internal sealed partial class ProfileBrowser
         if (overlay.Content is DetailsView details) details.StopPreview();
         await profile.Trailers.StopAsync();
         if (cancelled) return;
-        playback = new PlaybackHost(profile.CreatePlayback(), profile.Tracking,
+        playback = new PlaybackHost(profile.CreatePlayback(request.Session), profile.Tracking,
             request.Session.IsCatalog ? profile.Party : null, server, window: window, alignment: profile.Alignment);
         playback.ToggleFullscreen += ToggleFullscreen;
         playback.SaveFailed += SaveFailed;

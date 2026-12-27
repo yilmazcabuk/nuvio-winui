@@ -7,6 +7,9 @@ using Nuvio.Application.Library;
 using Nuvio.Application.Migration;
 using Nuvio.Application.Party;
 using Nuvio.Application.Playback;
+using Nuvio.Application.Player;
+using Nuvio.Domain.Playback;
+using Nuvio.Windows.Playback;
 using Nuvio.Application.Plugins;
 using Nuvio.Application.Servers;
 using Nuvio.Application.Settings;
@@ -42,7 +45,7 @@ internal sealed record ProfileServices(BrowseLibrary Library, ProfileCatalog Cat
     SavedLibraryService Saved, ProfileSettingsService Settings, ProfileSyncService? Sync, NextUpResolver NextUp,
     ResumePrompt Prompt, DownloadQueue Downloads, DetailService Details, TrackingService? Tracking,
     EditCollections Collections, ProfilePlugins Plugins, CloudLibrary Cloud, PartyService? Party, ServerService Servers,
-    string DirectoryPath, SubtitleAlignment Alignment, TrailerPlayback Trailers, Func<PlaybackCoordinator> CreatePlayback);
+    string DirectoryPath, SubtitleAlignment Alignment, TrailerPlayback Trailers, Func<PlaybackSession, PlaybackCoordinator> CreatePlayback);
 
 /// <summary>Composition root. The remaining desktop code works with application services.</summary>
 internal sealed class DesktopServices : IDisposable
@@ -114,6 +117,7 @@ internal sealed class DesktopServices : IDisposable
 
     private ProfileServices Create(string directory, int slot, UnlockedProfile? remote = null, bool migrated = false)
     {
+        var playback = new EditPlaybackPreferences(new DpapiPlaybackPreferenceStore(directory));
         var files = new LocalLibraryService(new JsonLocalLibraryStore(directory));
         var clock = TimeProvider.System;
         var history = new JsonHistoryStore(directory);
@@ -143,7 +147,8 @@ internal sealed class DesktopServices : IDisposable
             new ServerService(new ProtectedProfileSnapshot<ServerState>(directory, "servers",
                 DpapiProtector.Protect, DpapiProtector.Unprotect), new ServerProvider(), slot, clock),
             directory, AlignmentServices.Create(directory), new TrailerPlayback(new FlyleafPlayerFactory(muted: true)),
-            () => new PlaybackCoordinator(progress, new FlyleafPlayerFactory(settings.Current.TrackLanguages(), textCaptions: true),
+            session => new PlaybackCoordinator(progress, new FlyleafPlayerFactory(settings.Current.TrackLanguages(),
+                textCaptions: true, preferences: new PlaybackPreferences(playback, session)),
                 settings.Current.ResumePromptOnLaunch ? prompt : null));
     }
 
