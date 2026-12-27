@@ -1,4 +1,5 @@
 using Nuvio.Application.Library;
+using Nuvio.Domain.Settings;
 
 namespace Nuvio.Desktop.Home;
 
@@ -23,14 +24,25 @@ internal sealed partial class HomeViewModel
         OnPropertyChanged(nameof(HasUpcoming));
         ContinuationChanged?.Invoke(null);
         if (Lifetime.IsCancellationRequested || !preferences.ShowContinueWatching || catalog.Current == null) return;
+        var artwork = preferences.UseEpisodeThumbnails && preferences.WatchStyle != ContinueWatchingStyle.Poster;
+        var partials = new Dictionary<string, ContinuationCard>(StringComparer.Ordinal);
+        if (artwork)
+            foreach (var card in Recent)
+                if (card.Entry.Progress?.Session.SeasonNumber != null)
+                    partials.TryAdd(card.Entry.Title.ContentId, card);
         using var request = CancellationTokenSource.CreateLinkedTokenSource(Lifetime);
         resolving = request;
         try
         {
             await foreach (var item in nextUp.ResolveAsync(entries, Settings.HiddenNextUp, request.Token,
-                preferences.ShowUnairedNextUp, preferences.PreferFurthestEpisode))
+                preferences.ShowUnairedNextUp, preferences.PreferFurthestEpisode, artwork))
             {
                 if (request.IsCancellationRequested) return;
+                if (item.ResumeMetadata is { } episode)
+                {
+                    if (partials.TryGetValue(item.Title.ContentId, out var card)) card.ShowResumeArtwork(episode);
+                    continue;
+                }
                 suggestions[item.Title.ContentId] = item;
                 // Preserve existing containers, artwork and scroll position as each provider reply arrives.
                 var previous = HasRecent;

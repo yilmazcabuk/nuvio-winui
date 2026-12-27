@@ -1,6 +1,8 @@
+using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.UI.Xaml;
 using Nuvio.Application.Library;
+using Nuvio.Domain.Streams;
 
 namespace Nuvio.Desktop.Home;
 
@@ -31,10 +33,21 @@ internal sealed class ContinuationLayout : ObservableObject
 }
 
 internal sealed class ContinuationCard(LibraryEntry entry, ContinuationLayout layout, bool thumbnails = true)
-    : TitleCard(entry)
+    : TitleCard(entry), INotifyPropertyChanged
 {
+    private Episode? metadata;
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    public void ShowResumeArtwork(Episode episode)
+    {
+        metadata = episode;
+        PropertyChanged?.Invoke(this, new(string.Empty));
+    }
+
     public ContinuationLayout Layout => layout;
-    private string? Thumbnail => thumbnails ? Entry.NextEpisode?.Thumbnail : null;
+    public string EpisodeTitle => (Entry.NextEpisode ?? metadata)?.Title ?? "";
+    public Visibility HasEpisodeTitle => EpisodeTitle.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+    private string? Thumbnail => thumbnails ? (Entry.NextEpisode ?? metadata)?.Thumbnail : null;
     public string? ContinuationImage => Thumbnail ?? Backdrop;
     public string? WideImage => Thumbnail ?? Cover;
     public string? PosterImage => Cover ?? Thumbnail;

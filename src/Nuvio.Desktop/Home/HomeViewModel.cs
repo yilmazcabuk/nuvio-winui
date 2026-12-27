@@ -17,12 +17,10 @@ internal class TitleCard(LibraryEntry entry)
     public string Name => entry.Title.Name;
     public string EpisodeLabel => entry.NextEpisode is { } next ? $"S{next.Season} E{next.Number}" :
         entry.Progress?.Session is { SeasonNumber: int s, EpisodeNumber: int e } ? $"S{s} E{e}" : "";
-    public string EpisodeTitle => entry.NextEpisode?.Title ?? "";
     public string ContinuationSubtitle => EpisodeLabel.Length != 0 ? EpisodeLabel :
         entry.File != null ? "Local video" : "Movie";
     public Visibility HasSuggestion => entry.NextEpisode == null ? Visibility.Collapsed : Visibility.Visible;
     public Visibility HasEpisode => EpisodeLabel.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
-    public Visibility HasEpisodeTitle => EpisodeTitle.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
     public string ContinuationName => $"{Name} {EpisodeLabel} · {Badge}";
     public string Badge
     {
