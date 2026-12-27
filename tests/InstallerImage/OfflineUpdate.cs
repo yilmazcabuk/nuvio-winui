@@ -90,6 +90,8 @@ internal static class OfflineUpdate
     // Change one table or summary field per scratch image. Never install a copy or edit the input.
     private static void CheckRejections(Package image, string root)
     {
+        if (WindowsUpdateInstaller.MatchesAdministrativeImage(image.FilePath, image.Version))
+            throw new InvalidDataException("A distributable MSI passed as an administrative extraction.");
         var type = Type.GetTypeFromProgID("WindowsInstaller.Installer", throwOnError: true)!;
         dynamic installer = Activator.CreateInstance(type)!;
         try
@@ -97,12 +99,14 @@ internal static class OfflineUpdate
             Reject("ambiguous installation scope", "UPDATE `Property` SET `Value` = '2' WHERE `Property` = 'ALLUSERS'");
             Reject("different launcher", "UPDATE `File` SET `Version` = '1.1.44.0' WHERE `File` = 'NuvioExe'");
             Reject("external cabinet", "UPDATE `Media` SET `Cabinet` = 'external.cab' WHERE `DiskId` = 1");
-            Reject("wrong platform", null);
+            Reject("missing embedded cabinet", "UPDATE `Media` SET `Cabinet` = '#missing.cab' WHERE `DiskId` = 1");
+            Reject("wrong platform", property: 7, value: "Arm64;1033");
+            Reject("administrative source", property: 15, value: 4);
         }
         finally { Marshal.FinalReleaseComObject(installer); }
-        Console.WriteLine("Rejected incompatible scope, launcher, cabinet and architecture on private MSI copies.");
+        Console.WriteLine("Rejected incompatible scope, launcher, media, architecture and source on private MSI copies.");
 
-        void Reject(string reason, string? statement)
+        void Reject(string reason, string? statement = null, int property = 0, object? value = null)
         {
             var path = Path.Combine(root, "test.msi");
             File.Copy(image.FilePath, path);
@@ -121,7 +125,7 @@ internal static class OfflineUpdate
                     else
                     {
                         dynamic summary = db.SummaryInformation(1);
-                        try { summary.Property[7] = "Arm64;1033"; summary.Persist(); }
+                        try { summary.Property[property] = value; summary.Persist(); }
                         finally { Marshal.FinalReleaseComObject(summary); }
                     }
                     db.Commit();
