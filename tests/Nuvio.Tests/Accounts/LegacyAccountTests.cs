@@ -32,6 +32,7 @@ public sealed partial class NativeAccountTests
     [InlineData("sb_publishable_example\\nother")]
     [InlineData("secret")]
     [InlineData("foo.bar.baz")]
+    [InlineData("e30.eyJyb2xlIjoiYW5vbiJ9.ZmFrZQ\\n")]
     [InlineData("")]
     public async Task LegacyDiscoveryRejectsUnsafeKeysBeforeLogin(string key)
     {
@@ -139,6 +140,8 @@ public sealed partial class NativeAccountTests
     {
         var service = LegacyService();
         var session = await LegacySignIn(service);
+        handler.Reply(Profiles.Replace("profile-2", "profile-1"));
+        await Assert.ThrowsAsync<AccountException>(() => service.ProfilesAsync(session));
         handler.Reply(Profiles.Replace("\"pin_enabled\":false", "\"user_id\":\"other\",\"pin_enabled\":false"));
         await Assert.ThrowsAsync<AccountException>(() => service.ProfilesAsync(session));
         handler.Reply(Profiles.Replace(",\"pin_enabled\":false", ""));
@@ -154,6 +157,20 @@ public sealed partial class NativeAccountTests
         handler.Reply("[]");
         handler.Reply(Profiles.Replace("profile-1", "replacement"));
         await Assert.ThrowsAsync<AccountException>(() => service.UnlockAsync(session, unlocked, null));
+    }
+
+    [Theory]
+    [InlineData("\"profile_index\":2")]
+    [InlineData("\"user_id\":\"other\"")]
+    public async Task LegacyRejectsLibraryRowsFromADifferentOwner(string claim)
+    {
+        var service = LegacyService();
+        var session = await LegacySignIn(service);
+        handler.Reply(Profiles);
+        var profile = (await service.ProfilesAsync(session))[0];
+        handler.Reply(Profiles);
+        handler.Reply($$"""[{"content_id":"tt1","content_type":"movie","name":"Other",{{claim}}}]""");
+        await Assert.ThrowsAsync<AccountException>(() => service.UnlockAsync(session, profile, null));
     }
 
     [Theory]

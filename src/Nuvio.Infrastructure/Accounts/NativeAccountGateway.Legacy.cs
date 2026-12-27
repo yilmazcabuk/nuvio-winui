@@ -18,7 +18,8 @@ public sealed partial class NativeAccountGateway
 
         // Older self-hosted servers advertise a JWT. Only the anonymous key belongs in a client.
         var parts = value.Split('.');
-        if (parts.Length != 3 || parts.Any(p => p.Length == 0 || !Base64Url.IsValid(p))) return false;
+        if (parts.Length != 3 || value.Any(char.IsWhiteSpace) ||
+            parts.Any(p => p.Length == 0 || !Base64Url.IsValid(p))) return false;
         try
         {
             using var payload = JsonDocument.Parse(Base64Url.DecodeFromChars(parts[1]),

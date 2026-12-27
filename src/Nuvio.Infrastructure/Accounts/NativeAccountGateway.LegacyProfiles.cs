@@ -11,11 +11,24 @@ public sealed partial class NativeAccountGateway
             bool? PinEnabled = null, string? AvatarUrl = null, string? AvatarColorHex = null);
         private sealed record LockRow(int ProfileIndex, bool PinEnabled);
         private sealed record PinRow(bool Unlocked, long RetryAfterSeconds = 0);
+        private sealed record TitleRow(string ContentId, string ContentType, string Name = "",
+            string? UserId = null, int? ProfileIndex = null, string? Poster = null, string PosterShape = "POSTER",
+            string? Background = null, string? Description = null, string? ReleaseInfo = null, string? Runtime = null,
+            float? ImdbRating = null, string[]? Genres = null, string? AddonBaseUrl = null, long AddedAt = 0)
+        {
+            public LibraryTitle ToTitle() => new(ContentId, ContentType, Name)
+            {
+                Poster = Poster, PosterShape = PosterShape, Background = Background, Description = Description,
+                ReleaseInfo = ReleaseInfo, Runtime = Runtime, ImdbRating = ImdbRating, Genres = Genres ?? [],
+                AddonBaseUrl = AddonBaseUrl, AddedAt = AddedAt
+            };
+        }
 
         public async Task<IReadOnlyList<AccountProfile>> ProfilesAsync(CancellationToken ct)
         {
             var rows = await RpcAsync<ProfileRow[]>("sync_pull_profiles", new { }, ct).ConfigureAwait(false);
-            if (rows.Any(row => row == null || row.UserId != null && row.UserId != UserId)) throw InvalidResponse();
+            if (rows.Any(row => row == null || row.UserId != null && row.UserId != UserId) ||
+                rows.DistinctBy(row => row.Id).Count() != rows.Length) throw InvalidResponse();
             if (rows.Length == 0)
                 throw new AccountException("Create a profile on your legacy server before signing in here.");
 
@@ -52,15 +65,16 @@ public sealed partial class NativeAccountGateway
             var ids = new HashSet<(string, string)>();
             while (true)
             {
-                var page = await RpcAsync<LibraryTitle[]>("sync_pull_library",
+                var page = await RpcAsync<TitleRow[]>("sync_pull_library",
                     new { p_profile_id = slot, p_limit = pageSize, p_offset = titles.Count }, ct).ConfigureAwait(false);
                 if (page.Length > pageSize || titles.Count + page.Length > maxTitles) throw InvalidResponse();
                 foreach (var item in page)
                 {
-                    if (item == null || string.IsNullOrWhiteSpace(item.ContentId) ||
+                    if (item == null || item.UserId != null && item.UserId != UserId ||
+                        item.ProfileIndex != null && item.ProfileIndex != slot || string.IsNullOrWhiteSpace(item.ContentId) ||
                         string.IsNullOrWhiteSpace(item.ContentType) || !ids.Add((item.ContentType, item.ContentId)))
                         throw InvalidResponse();
-                    titles.Add(item);
+                    titles.Add(item.ToTitle());
                 }
                 if (page.Length < pageSize) return titles;
             }
