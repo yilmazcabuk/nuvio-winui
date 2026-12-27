@@ -264,7 +264,14 @@
                                     <DataTemplate>
                                         <StackPanel Visibility="{Binding Visible}">
                                             <Grid ColumnDefinitions="*,Auto" Margin="0,0,25,0">
-                                                <TextBlock Style="{StaticResource Section}" Text="{Binding Heading}" TextTrimming="CharacterEllipsis"/>
+                                                <Button Click="BrowseCatalog" Background="Transparent" Padding="0" BorderThickness="0"
+                                                        HorizontalAlignment="Left" AutomationProperties.Name="{Binding Heading}">
+                                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                                        <TextBlock Style="{StaticResource Section}" Text="{Binding Heading}" MaxWidth="300"
+                                                                   TextTrimming="CharacterEllipsis"/>
+                                                        <FontIcon Glyph="&#xE76C;" FontSize="13" Margin="0,0,0,11"/>
+                                                    </StackPanel>
+                                                </Button>
                                                 <ProgressRing Grid.Column="1" Width="22" Height="22" Visibility="{Binding Loading}"/>
                                                 <Button Grid.Column="1" Style="{StaticResource DialogAction}" Click="More"
                                                         Visibility="{Binding ActionVisible}" Content="{Binding Action}" Margin="0,0,0,8"/>
@@ -313,6 +320,26 @@
                     <ScrollViewer HorizontalScrollMode="Enabled" HorizontalScrollBarVisibility="Auto"
                                   VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled" IsTabStop="False">
                         <StackPanel x:Name="QueryChips" Orientation="Horizontal" Spacing="8" Padding="0,0,0,10"/>
+                    </ScrollViewer>
+                </StackPanel>
+                <StackPanel x:Name="Discover" Spacing="10" Visibility="Collapsed">
+                    <TextBlock Text="Discover" FontSize="30" Margin="0,8,0,0"/>
+                    <ScrollViewer HorizontalScrollMode="Enabled" HorizontalScrollBarVisibility="Auto"
+                                  VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled">
+                        <StackPanel Orientation="Horizontal" Spacing="8" Padding="0,0,0,6">
+                            <ComboBox x:Name="Kinds" CornerRadius="13" Width="116" AutomationProperties.Name="Type"
+                                      SelectionChanged="FilterChanged">
+                                <x:String>Type</x:String>
+                                <x:String>Movies</x:String>
+                                <x:String>Series</x:String>
+                            </ComboBox>
+                            <ComboBox x:Name="Providers" CornerRadius="13" Width="174" AutomationProperties.Name="Catalog"
+                                      SelectionChanged="FilterChanged"/>
+                            <ComboBox x:Name="Genres" CornerRadius="13" Width="142" AutomationProperties.Name="Genre"
+                                      SelectionChanged="FilterChanged"/>
+                            <Button x:Name="NextPage" Style="{StaticResource DialogAction}" Height="34"
+                                    Click="LoadCatalogPage" Visibility="Collapsed"/>
+                        </StackPanel>
                     </ScrollViewer>
                 </StackPanel>
             </StackPanel>

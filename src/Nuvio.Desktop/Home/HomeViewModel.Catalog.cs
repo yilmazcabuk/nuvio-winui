@@ -34,6 +34,39 @@ internal sealed partial class HomeViewModel
     private CancellationTokenSource? discovery;
     private CatalogSearch? remoteSearch;
     private CatalogFeed? activeFeed;
+    private CatalogShelf? selectedShelf;
+    private string? kind, genre;
+    public event Action? CatalogFiltersChanged;
+
+    public void FilterCatalogs(CatalogShelf? row, string? type, string? genreName)
+    {
+        if (ReferenceEquals(row, selectedShelf) && type == kind && genreName == genre && row != null &&
+            type == null && genreName == null && ReferenceEquals(Results, row.Items)) return;
+        selectedShelf = row;
+        kind = type;
+        genre = genreName;
+        if (!searching || !string.IsNullOrWhiteSpace(search)) return;
+        Results = Filter();
+        OnPropertyChanged(nameof(Results));
+        OnPropertyChanged(nameof(NoResults));
+    }
+
+    private IReadOnlyList<TitleCard> DiscoverCards()
+    {
+        if (selectedShelf != null && genre == null && kind == null) return selectedShelf.Items;
+        if (selectedShelf == null && Tracked.Count == 0 && Catalogs.Count == 0 && Folders.Length == 0 &&
+            genre == null && kind == null) return Shelf;
+        var cards = selectedShelf != null ? selectedShelf.Items.AsEnumerable() :
+            Shelf.Concat(Tracked).Concat(Catalogs.SelectMany(s => s.Items)).Concat(Folders.SelectMany(f => f.Items));
+        var ids = new HashSet<(string, string)>();
+        return cards.Where(card =>
+        {
+            var title = card.Entry.Title;
+            return (kind == null || title.CatalogType() == kind) &&
+                (genre == null || title.Genres.Contains(genre, StringComparer.OrdinalIgnoreCase)) &&
+                (title.CatalogKey() is not { } key || ids.Add(key));
+        }).ToArray();
+    }
     private IReadOnlyList<LibraryTitle> matches = [];
     public IReadOnlyList<CatalogShelf> Catalogs { get; private set; } = [];
 
@@ -50,6 +83,7 @@ internal sealed partial class HomeViewModel
         var shelves = feed.Rows.ToDictionary(row => row, row => new CatalogShelf(row));
         Catalogs = shelves.Values.ToArray();
         OnPropertyChanged(nameof(Catalogs));
+        CatalogFiltersChanged?.Invoke();
         SearchProviders();
         try
         {
@@ -67,6 +101,7 @@ internal sealed partial class HomeViewModel
             foreach (var shelf in Catalogs) shelf.Render();
             await load;
             ct.ThrowIfCancellationRequested();
+            CatalogFiltersChanged?.Invoke();
             if (collections.Current.Collections.Length != 0) ProjectCollections();
             if (feed.Rows.Count > 0 && feed.Rows.All(r => r.Titles.Count == 0))
                 Error = feed.Rows.Any(r => r.Failed)
@@ -94,6 +129,7 @@ internal sealed partial class HomeViewModel
             await page;
             ct.ThrowIfCancellationRequested();
             shelf.Render();
+            CatalogFiltersChanged?.Invoke();
             if (collections.Current.Collections.Length > 0) ProjectCollections();
             if (failed && !shelf.Row.Failed && activeFeed != null && providers != null)
                 await catalog.CacheAsync(providers, activeFeed, ct);

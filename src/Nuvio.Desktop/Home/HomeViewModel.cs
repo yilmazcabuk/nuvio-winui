@@ -328,7 +328,7 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
     }
 
     private IReadOnlyList<TitleCard> Filter() => !searching ? Saved :
-        string.IsNullOrWhiteSpace(search) ? Shelf : SearchCards();
+        string.IsNullOrWhiteSpace(search) ? DiscoverCards() : SearchCards();
 
     private static TitleCard[] Cards(IReadOnlyList<LibraryEntry> items) =>
         items.Select(item => new TitleCard(item)).ToArray();

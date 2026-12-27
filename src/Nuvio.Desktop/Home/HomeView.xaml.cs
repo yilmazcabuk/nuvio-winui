@@ -52,6 +52,8 @@ public sealed partial class HomeView : UserControl
         InitializeComponent();
         DataContext = model;
         InitializeRecentSearches();
+        model.CatalogFiltersChanged += UpdateCatalogFilters;
+        UpdateCatalogFilters();
         rotation.Tick += (_, _) =>
         {
             if (Dots.Children.Count > 1 && model.Settings.Current.CanRotate(preferences.AnimationsEnabled))
@@ -173,6 +175,7 @@ public sealed partial class HomeView : UserControl
         if (search) Query.Focus(FocusState.Programmatic);
         else Query.Text = "";
         model.Search(Query.Text, search);
+        UpdateCatalogFilters();
         ScheduleRotation();
     }
 
@@ -282,7 +285,12 @@ public sealed partial class HomeView : UserControl
     private void Inspect(object sender, ItemClickEventArgs args) => DetailsRequested?.Invoke(((TitleCard)args.ClickedItem).Entry);
     private void InspectContinuation(object sender, ItemClickEventArgs args) =>
         ContinueRequested?.Invoke(((TitleCard)args.ClickedItem).Entry);
-    private void Search(object sender, TextChangedEventArgs args) => model.Search(Query.Text, ReferenceEquals(active, SearchTab));
+    private void Search(object sender, TextChangedEventArgs args)
+    {
+        bool activeSearch = ReferenceEquals(active, SearchTab);
+        model.Search(Query.Text, activeSearch);
+        Discover.Visibility = activeSearch && string.IsNullOrWhiteSpace(Query.Text) ? Visibility.Visible : Visibility.Collapsed;
+    }
     private void ConfigureProvider(object sender, RoutedEventArgs args) => ProviderRequested?.Invoke();
     private void SignOut(object sender, RoutedEventArgs args) => ExitRequested?.Invoke();
     private void Switch(object sender, RoutedEventArgs args) => SwitchRequested?.Invoke();
