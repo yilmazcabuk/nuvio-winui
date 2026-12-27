@@ -6,6 +6,11 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      update_repository:
+        description: Public GitHub owner/repository for the update feed (blank for preview)
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -13,7 +18,7 @@ permissions:
 jobs:
   windows:
     runs-on: windows-2025
-    timeout-minutes: 35
+    timeout-minutes: 45
     env:
       DOTNET_CLI_TELEMETRY_OPTOUT: '1'
     steps:
@@ -26,8 +31,21 @@ jobs:
         with:
           global-json-file: global.json
 
+      - name: Select update repository
+        env:
+          REQUESTED_REPOSITORY: ${{ inputs.update_repository || 'yilmazcabuk/nuvio-winui' }}
+        run: |
+          if ($env:REQUESTED_REPOSITORY -cnotmatch '\A[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9][A-Za-z0-9_.-]{0,99}\z') {
+            throw 'Expected a GitHub owner/repository pair.'
+          }
+          "NuvioUpdateRepository=$env:REQUESTED_REPOSITORY" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+
       - name: Restore locked dependencies
-        run: dotnet restore Nuvio.slnx --locked-mode
+        run: |
+          foreach ($project in 'Nuvio.slnx', 'packaging/Nuvio.wixproj', 'tests/InstallerImage') {
+            dotnet restore $project --locked-mode
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
 
       - name: Check native inputs before playback tests
         run: dotnet run --file tools/VerifyPublish.cs -- --native
@@ -50,13 +68,13 @@ jobs:
         run: dotnet run --file tools/VerifyPublish.cs -- artifacts/win-x64
 
       - name: Build the Windows preview installer
-        run: dotnet build packaging/Nuvio.wixproj -c Release -p:PublishDirectory="$pwd/artifacts/win-x64"
+        run: dotnet build packaging/Nuvio.wixproj -c Release --no-restore -p:PublishDirectory="$pwd/artifacts/win-x64"
 
       - name: Verify MSI identity and administrative image
         shell: pwsh
         run: |
           $msi = (Resolve-Path packaging/bin/Release/*.msi).Path
-          dotnet run --project tests/InstallerImage -c Release -- $msi
+          dotnet run --project tests/InstallerImage -c Release --no-restore -- --checksum $msi
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $image = "$pwd\artifacts\admin"
           New-Item -ItemType Directory -Path $image | Out-Null
@@ -64,11 +82,21 @@ jobs:
           if ($install.ExitCode) { exit $install.ExitCode }
           dotnet run --file tools/VerifyPublish.cs -- artifacts/win-x64 "$image\PFiles64\Nuvio"
 
+      - name: Rehearse rollback, clean install, repair and uninstall
+        if: runner.environment == 'github-hosted'
+        env:
+          NUVIO_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          $msi = (Resolve-Path packaging/bin/Release/*.msi).Path
+          dotnet run --project tests/InstallerImage -c Release --no-build -- --hosted-ci $msi
+
       - name: Save preview MSI
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nuvio-preview-msi
-          path: packaging/bin/Release/*.msi
+          path: |
+            packaging/bin/Release/*.msi
+            packaging/bin/Release/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 7
 
