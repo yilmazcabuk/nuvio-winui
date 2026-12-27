@@ -20,6 +20,8 @@ A protected snapshot in the active profile stores tokens, cached rows and pendin
 
 ## Verification
 
+The [Windows settings capture](reference/stage4/tracking.png) shows the disconnected cards. The gradients, marks, dimensions and service names follow Kotlin `TrackingProviderCards.kt`. All three buttons open a setup form because this client accepts an application ID supplied by the user. The reference package disabled Simkl and MDBList when their application IDs were missing.
+
 Run `dotnet test tests/Nuvio.Tests -c Release --filter FullyQualifiedName~Tracking`. The fixtures exercise HTTP request shapes through an in-process handler, local encrypted storage, failed and concurrent requests, profile boundaries and playback event ordering. No live provider credentials were used.
 
 For visual checks, open a disposable preview guest with `--catalog tests/VisualFixtures`. Open Settings, jump to Tracking, select each service, submit an empty client ID, then close with Done. A private desktop run exercised 1920 × 1230, 1240 × 930, 810 × 1200 and 495 × 850 physical pixels at 150% scaling. At the narrowest size, scroll to see the three stacked provider buttons. The result covers the disconnected views. Live approval, provider-specific rate limits and full account history completeness remain unverified.
