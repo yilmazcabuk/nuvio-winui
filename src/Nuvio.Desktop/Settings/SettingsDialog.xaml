@@ -8,6 +8,7 @@
     Background="{StaticResource Surface}" CornerRadius="16" CloseButtonText="Done" Closing="SaveOnClose"
     Opened="SettingsOpened" Closed="SettingsClosed">
     <ContentDialog.Resources>
+        <x:Double x:Key="ContentDialogMinWidth">280</x:Double>
         <x:Double x:Key="ContentDialogMaxWidth">4096</x:Double>
         <x:Double x:Key="ContentDialogMaxHeight">4096</x:Double>
         <Thickness x:Key="ContentDialogPadding">16,12</Thickness>
@@ -83,8 +84,8 @@
                         AutomationProperties.AutomationId="JumpSearch" Click="GoToSection"/>
                 <Button Content="Playback" Tag="PlaybackSection" Style="{StaticResource SectionLink}"
                         AutomationProperties.AutomationId="JumpPlayback" Click="GoToSection"/>
-                <Button x:Name="FilesLink" Content="Profile preferences" Tag="ProfilepreferencesSection" Style="{StaticResource SectionLink}"
-                        AutomationProperties.AutomationId="JumpProfilepreferences" Click="GoToSection"/>
+                <Button x:Name="FilesLink" Content="Profile preferences" Tag="ProfilePreferencesSection" Style="{StaticResource SectionLink}"
+                        AutomationProperties.AutomationId="JumpProfilePreferences" Click="GoToSection"/>
             </StackPanel>
         </ScrollViewer>
         <ScrollViewer x:Name="Preferences" Grid.Column="1" Grid.RowSpan="2" VerticalScrollBarVisibility="Auto"
@@ -108,7 +109,7 @@
             <TextBlock x:Name="AppearanceSection" Style="{StaticResource GroupTitle}" Text="Appearance" AutomationProperties.HeadingLevel="Level2"/>
             <Border Style="{StaticResource Card}">
                 <StackPanel>
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="0,9">
+                    <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="0,9">
                         <TextBlock x:Name="ThemeLabel" Style="{StaticResource Label}" Text="Theme"/>
                         <ComboBox x:Name="ThemePicker" Grid.Column="1" Style="{StaticResource Picker}"
                                   AutomationProperties.LabeledBy="{Binding ElementName=ThemeLabel}" AutomationProperties.AutomationId="ProfileTheme">
@@ -143,7 +144,7 @@
                                       AutomationProperties.LabeledBy="{Binding ElementName=RotateLabel}" AutomationProperties.AutomationId="RotateFeatured"/>
                     </Grid>
                     <Border Height="1" Background="{StaticResource FineBorder}"/>
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="0,9">
+                    <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="0,9">
                         <TextBlock x:Name="IntervalLabel" Style="{StaticResource Label}" Text="Rotation interval"/>
                         <ComboBox x:Name="Interval" Grid.Column="1" Style="{StaticResource Picker}"
                                   AutomationProperties.LabeledBy="{Binding ElementName=IntervalLabel}" AutomationProperties.AutomationId="RotationInterval"/>
@@ -227,7 +228,7 @@
             </Grid>
             <Border Style="{StaticResource Card}">
                 <StackPanel>
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Padding="0,10">
+                    <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" ColumnSpacing="10" Padding="0,10">
                         <StackPanel Spacing="3" VerticalAlignment="Center">
                             <TextBlock x:Name="WatchOrderLabel" Text="Sort Order" Style="{StaticResource Label}"/>
                         </StackPanel>
@@ -235,7 +236,7 @@
                              AutomationProperties.LabeledBy="{Binding ElementName=WatchOrderLabel}" AutomationProperties.AutomationId="WatchOrder"/>
                     </Grid>
                     <Border Height="1" Background="{StaticResource FineBorder}"/>
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Padding="0,10">
+                    <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" ColumnSpacing="10" Padding="0,10">
                         <StackPanel Spacing="3" VerticalAlignment="Center">
                             <TextBlock x:Name="WatchActionLabel" Text="On Select" Style="{StaticResource Label}"/>
                         </StackPanel>
@@ -301,13 +302,13 @@
             <TextBlock x:Name="LibrarySection" Style="{StaticResource GroupTitle}" Text="Library" AutomationProperties.HeadingLevel="Level2"/>
             <Border Style="{StaticResource Card}">
                 <StackPanel>
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="0,9">
+                    <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="0,9">
                         <TextBlock x:Name="SortLabel" Style="{StaticResource Label}" Text="Sort titles"/>
                         <ComboBox x:Name="SortOrder" Grid.Column="1" Style="{StaticResource Picker}"
                                   AutomationProperties.LabeledBy="{Binding ElementName=SortLabel}" AutomationProperties.AutomationId="LibrarySort"/>
                     </Grid>
                     <Border Height="1" Background="{StaticResource FineBorder}"/>
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="0,9">
+                    <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="0,9">
                         <TextBlock x:Name="FilterLabel" Style="{StaticResource Label}" Text="Show titles"/>
                         <ComboBox x:Name="WatchFilter" Grid.Column="1" Style="{StaticResource Picker}"
                                   AutomationProperties.LabeledBy="{Binding ElementName=FilterLabel}" AutomationProperties.AutomationId="LibraryFilter"/>
@@ -380,7 +381,7 @@
                 </StackPanel>
             </Border>
             <StackPanel x:Name="FileActions" Spacing="10">
-                <TextBlock x:Name="ProfilepreferencesSection" Style="{StaticResource GroupTitle}" Text="Profile preferences" AutomationProperties.HeadingLevel="Level2"/>
+                <TextBlock x:Name="ProfilePreferencesSection" Style="{StaticResource GroupTitle}" Text="Profile preferences" AutomationProperties.HeadingLevel="Level2"/>
                 <TextBlock Style="{StaticResource Description}"
                            Text="Transfer these preferences as a JSON file. Your account, add-ons and viewing history stay private."/>
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="10">

@@ -89,10 +89,14 @@ public sealed partial class SettingsDialog : ContentDialog
     private readonly ProfileSettings opened;
     private readonly WindowsSettingsPicker picker;
     private readonly CancellationToken lifetime;
+    private string providerAction = "";
+    private string sessionAction = "";
+    private bool? stacked;
     private bool transferring;
     private bool saving;
     private bool discard;
     private bool reset;
+    internal bool IsGuest { get; init; }
     internal bool SyncRequested { get; private set; }
     internal bool PreviewingImport { get; private set; }
 
@@ -124,6 +128,8 @@ public sealed partial class SettingsDialog : ContentDialog
 
     private void SettingsOpened(ContentDialog sender, ContentDialogOpenedEventArgs args)
     {
+        providerAction = PrimaryButtonText;
+        sessionAction = SecondaryButtonText;
         XamlRoot.Changed += Resize;
         Resize(XamlRoot, null);
     }
@@ -141,6 +147,28 @@ public sealed partial class SettingsDialog : ContentDialog
         Grid.SetColumn(SettingsTitle, wide ? 0 : 1);
         Grid.SetRow(Preferences, wide ? 0 : 1);
         Grid.SetRowSpan(Preferences, wide ? 2 : 1);
+        var compact = root.Size.Width < 560;
+        if (stacked == compact) return;
+        stacked = compact;
+        if (!PreviewingImport)
+        {
+            PrimaryButtonText = compact ? "Add-on" : providerAction;
+            SecondaryButtonText = compact && IsGuest ? "Sign in" : sessionAction;
+        }
+        StackPicker(ThemePicker, compact);
+        StackPicker(Interval, compact);
+        StackPicker(WatchOrder, compact);
+        StackPicker(WatchAction, compact);
+        StackPicker(SortOrder, compact);
+        StackPicker(WatchFilter, compact);
+    }
+
+    private static void StackPicker(ComboBox picker, bool compact)
+    {
+        picker.Margin = new Thickness(0, compact ? 6 : 0, 0, 0);
+        Grid.SetColumn(picker, compact ? 0 : 1);
+        Grid.SetRow(picker, compact ? 1 : 0);
+        picker.HorizontalAlignment = compact ? HorizontalAlignment.Stretch : HorizontalAlignment.Right;
     }
 
     private void GoToSection(object sender, RoutedEventArgs args)

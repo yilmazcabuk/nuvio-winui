@@ -206,7 +206,8 @@ public sealed partial class HomeView : UserControl
         var dialog = new SettingsDialog(model.Settings, settingsPicker, model.ProfileName, model.CanSync,
             preferences.AnimationsEnabled, model.Lifetime)
         {
-            XamlRoot = XamlRoot, PrimaryButtonText = model.ProviderLabel, SecondaryButtonText = model.SignOutLabel
+            XamlRoot = XamlRoot, IsGuest = model.SignedIn == Visibility.Collapsed,
+            PrimaryButtonText = model.ProviderLabel, SecondaryButtonText = model.SignOutLabel
         };
         ContentDialogResult result;
         using var closing = model.Lifetime.Register(dialog.Hide);
