@@ -42,7 +42,7 @@ jobs:
 
       - name: Restore locked dependencies
         run: |
-          foreach ($project in 'Nuvio.slnx', 'packaging/Nuvio.wixproj', 'tests/InstallerImage') {
+          foreach ($project in 'Nuvio.slnx', 'packaging/Nuvio.wixproj', 'tests/InstallerImage', 'tests/OfflineHelpers') {
             dotnet restore $project --locked-mode
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }
@@ -83,6 +83,12 @@ jobs:
           $install = Start-Process msiexec.exe -WindowStyle Hidden -PassThru -Wait -ArgumentList "/a `"$msi`" /qn TARGETDIR=`"$image`""
           if ($install.ExitCode) { exit $install.ExitCode }
           dotnet run --file tools/VerifyPublish.cs -- artifacts/win-x64 "$image\PFiles64\Nuvio"
+
+      - name: Exercise offline helpers against the extracted MSI
+        run: |
+          dotnet publish tests/OfflineHelpers -c Release -r win-x64 --self-contained true --no-restore -o artifacts/offline-helpers -p:DebugType=None
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & ./artifacts/offline-helpers/OfflineHelpers.exe ./artifacts/admin/PFiles64/Nuvio
 
       - name: Build a throwaway successor for manual upgrade rehearsals
         if: runner.environment == 'github-hosted' && github.event_name == 'workflow_dispatch'
