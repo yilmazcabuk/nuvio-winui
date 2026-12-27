@@ -73,14 +73,14 @@ internal static class Rehearsal
         Verify(candidate, expected);
         if (hosted && next != null)
         {
-            if (UserInteractive) Activation.Verify(InstallRoot);
+            if (UserInteractive) VerifyDesktop();
             else Console.WriteLine("Non-interactive runner. Desktop protocol launch still requires an interactive VM.");
             // Faults must also roll back an upgrade that has already removed a working installation.
             var upgradeFault = RollbackTransform.Create(next, Directory.CreateDirectory(Path.Combine(logs, "upgrade")).FullName);
             FailUpgrade("update-rollback", next, upgradeFault);
             Verify(candidate, expected);
             Install("update", next, expectedNext!);
-            if (UserInteractive) Activation.Verify(InstallRoot);
+            if (UserInteractive) VerifyDesktop();
             Remove(next, "update-uninstall");
         }
         else Remove(candidate, "clean-uninstall");
@@ -95,15 +95,21 @@ internal static class Rehearsal
             RequireRegistered(legacy);
             Match(recovery);
             Install("upgrade", candidate, expected);
-            Activation.Verify(InstallRoot);
+            VerifyDesktop();
             CheckData();
             Install("update", next, expectedNext!);
-            Activation.Verify(InstallRoot);
+            VerifyDesktop();
             CheckData();
             Remove(next, "final-uninstall");
         }
         Console.WriteLine(hosted ? "Hosted MSI checks passed." : "Offline upgrade rehearsal passed.");
         return;
+
+        void VerifyDesktop()
+        {
+            Activation.Verify(InstallRoot);
+            InstalledPlayback.Verify(InstallRoot);
+        }
 
         void CheckData()
         {
