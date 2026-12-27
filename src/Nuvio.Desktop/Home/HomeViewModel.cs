@@ -132,6 +132,7 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
     public string SignOutLabel => profile is null ? "Back to sign in" : "Sign Out";
     public string ShelfName => shelfName;
     public TitleCard? Featured { get => field ?? Tracked.FirstOrDefault(); private set; }
+    public IReadOnlyList<LibraryEntry> Entries => entries;
     public int SelectedIndex { get; private set; }
     public IReadOnlyList<TitleCard> Shelf { get; private set; } = [];
     public IReadOnlyList<TitleCard> Saved { get; private set; } = [];

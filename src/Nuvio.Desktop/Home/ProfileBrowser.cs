@@ -54,6 +54,7 @@ internal sealed class ProfileBrowser
         home.DetailsRequested += entry => Inspect(entry);
         home.ContinueRequested += entry => Inspect(entry, true);
         home.ResumeRequested += entry => Inspect(entry, direct: true);
+        home.CalendarRequested += ShowCalendar;
         home.DownloadsRequested += ShowDownloads;
         home.ProviderRequested += () => RunAsync(ConfigureAsync);
         home.SyncRequested += () => model.RequestSync(reconcile: true);
@@ -128,7 +129,7 @@ internal sealed class ProfileBrowser
         }
     }
 
-    private void Inspect(LibraryEntry entry, bool resume = false, bool direct = false)
+    private void Inspect(LibraryEntry entry, bool resume = false, bool direct = false, Episode? selected = null)
     {
         if (busy || cancelled) return;
         entry = model.Find(entry) ?? entry;
@@ -169,7 +170,8 @@ internal sealed class ProfileBrowser
             });
         }
         ShowOverlay(details);
-        if (direct || resume && !LibraryQuery.OpenContinuationDetails(entry, profile.Settings.Current.WatchAction))
+        if (selected != null) RunAsync(() => FindSourcesAsync(details, selected: selected));
+        else if (direct || resume && !LibraryQuery.OpenContinuationDetails(entry, profile.Settings.Current.WatchAction))
             RunAsync(() => entry.File is { } file ? PlayAsync(profile.Library.LocalPlayback(file)) : FindSourcesAsync(details));
     }
 
@@ -233,6 +235,15 @@ internal sealed class ProfileBrowser
         choices.PlayRequested += (option, episode) =>
             RunAsync(() => PlayAsync(profile.Library.CatalogPlayback(details.Entry.Title, option, episode, catalog)));
         ShowOverlay(choices);
+    }
+
+    private void ShowCalendar()
+    {
+        if (busy || cancelled) return;
+        var view = new Calendar.CalendarView(model.Entries, profile.Details, profile.Settings.Current);
+        view.BackRequested += (_, _) => ShowFeed();
+        view.OpenRequested += (entry, episode) => Inspect(entry, selected: episode);
+        ShowOverlay(view);
     }
 
     private void ShowDownloads()

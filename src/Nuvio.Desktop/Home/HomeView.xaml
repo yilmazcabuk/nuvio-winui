@@ -317,6 +317,7 @@
                 VerticalAlignment="Top" AutomationProperties.AutomationId="ProfileMenu">
             <Button.Flyout>
                 <MenuFlyout Placement="Right">
+                    <MenuFlyoutItem Text="Calendar" Click="OpenCalendar" AutomationProperties.AutomationId="CalendarLink"/>
                     <MenuFlyoutItem Text="Downloads" Click="OpenDownloads" AutomationProperties.AutomationId="DownloadsLink"/>
                     <MenuFlyoutItem Text="Switch profile" Visibility="{Binding SignedIn}" Click="Switch"/>
                     <MenuFlyoutItem Text="{Binding SignOutLabel}" Click="SignOut" AutomationProperties.AutomationId="SignOut"/>
