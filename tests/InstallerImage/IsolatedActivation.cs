@@ -46,11 +46,12 @@ internal sealed class IsolatedActivation
         return path.FullName;
     }
 
-    public static void Run(string folder, bool recover = false)
+    public static void Run(string folder, bool recover = false, bool tray = false)
     {
         Require(Path.GetFileName(Self) == "InstallerImage.exe", "Run the InstallerImage executable directly");
         SetEnvironmentVariable(Image, CheckImage(folder));
         SetEnvironmentVariable("NUVIO_PROBE_RECOVERY", recover ? "1" : null);
+        SetEnvironmentVariable("NUVIO_PROBE_TRAY", tray ? "1" : null);
         string id = Guid.NewGuid().ToString("N");
         SetEnvironmentVariable(Profile, id);
         foreach (var name in new[] { "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY" })
@@ -90,6 +91,11 @@ internal sealed class IsolatedActivation
                 probe.AssertDesktop(GetCurrentThreadId());
                 Require(!Path.Exists(probe.root), "The new test sandbox already exists");
                 var image = CheckImage(GetEnvironmentVariable(Image)!);
+                if (GetEnvironmentVariable("NUVIO_PROBE_TRAY") == "1")
+                {
+                    TrayAcceptance.Verify(image, probe.root);
+                    return;
+                }
                 if (GetEnvironmentVariable("NUVIO_PROBE_RECOVERY") == "1")
                 {
                     InstalledPlayback.Verify(image, recover: true);
