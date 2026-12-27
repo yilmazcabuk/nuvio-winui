@@ -41,7 +41,12 @@ internal sealed partial class HomeViewModel
     public void FilterCatalogs(CatalogShelf? row, string? type, string? genreName)
     {
         if (ReferenceEquals(row, selectedShelf) && type == kind && genreName == genre && row != null &&
-            type == null && genreName == null && ReferenceEquals(Results, row.Items)) return;
+            type == null && genreName == null && ReferenceEquals(Results, row.Items))
+        {
+            // A retry can populate the existing collection without replacing the grid's item source.
+            OnPropertyChanged(nameof(NoResults));
+            return;
+        }
         selectedShelf = row;
         kind = type;
         genre = genreName;
@@ -81,6 +86,7 @@ internal sealed partial class HomeViewModel
         var feed = activeFeed = new CatalogFeed(pages, installed);
         remoteSearch = new(pages, providers);
         var shelves = feed.Rows.ToDictionary(row => row, row => new CatalogShelf(row));
+        selectedShelf = null;
         Catalogs = shelves.Values.ToArray();
         OnPropertyChanged(nameof(Catalogs));
         CatalogFiltersChanged?.Invoke();

@@ -301,7 +301,7 @@ public sealed partial class HomeView : UserControl
     {
         bool activeSearch = ReferenceEquals(active, SearchTab);
         model.Search(Query.Text, activeSearch);
-        Discover.Visibility = activeSearch && string.IsNullOrWhiteSpace(Query.Text) ? Visibility.Visible : Visibility.Collapsed;
+        UpdateCatalogFilters();
     }
     private void ConfigureProvider(object sender, RoutedEventArgs args) => ProviderRequested?.Invoke();
     private void SignOut(object sender, RoutedEventArgs args) => ExitRequested?.Invoke();
