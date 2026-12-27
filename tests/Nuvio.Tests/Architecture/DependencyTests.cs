@@ -1,5 +1,7 @@
+using System.Reflection;
 using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 
 namespace Nuvio.Tests.Architecture;
@@ -71,6 +73,53 @@ public sealed class DependencyTests
                 "DateTimeOffset.get_Now", "DateTimeOffset.get_UtcNow", "Random.get_Shared" });
         }
     }
+
+    [Fact]
+    public void DesktopViewsLeaveStorageTransportAndPlayerConstructionToAdapters()
+    {
+        // The headless test project deliberately has no WinUI reference. Discover concrete types
+        // from the built adapter assemblies, then inspect only authored desktop sources.
+        var types = new[] { "Nuvio.Infrastructure", "Nuvio.Media" }
+            .SelectMany(name => Assembly.Load(name).ExportedTypes)
+            .Select(type => Regex.Escape(type.Name.Split('`')[0]));
+        var adapters = new Regex(@"\b(?:Nuvio\.(?:Infrastructure|Media)|" + string.Join('|', types) + @")\b");
+        var desktop = Path.Combine(Root, "src", "Nuvio.Desktop");
+        var violations = new List<string>();
+        foreach (var file in Directory.EnumerateFiles(desktop, "*", SearchOption.AllDirectories))
+        {
+            var path = Path.GetRelativePath(desktop, file).Replace('\\', '/');
+            if (path.StartsWith("obj/") || path.StartsWith("bin/") || path == "DesktopServices.cs") continue;
+            if (Path.GetExtension(file) is not (".cs" or ".xaml")) continue;
+            var source = File.ReadAllText(file);
+            if (path.EndsWith(".xaml"))
+            {
+                if (Regex.IsMatch(source, @"using:Nuvio\.(Infrastructure|Media)\b"))
+                    violations.Add($"{path} references an adapter from XAML.");
+                continue;
+            }
+
+            var code = Regex.Replace(source, """
+                //[^\r\n]*|/\*[\s\S]*?\*/|"(?:\\.|[^"\\])*"
+                """, " ");
+            foreach (Match match in adapters.Matches(code).Concat(DirectIo.Matches(code)))
+            {
+                if (path == "Artwork/CoverImage.cs" && match.Value == "StorageFile") continue;
+                violations.Add($"{path} uses {match.Value}. Route work through an application service.");
+            }
+        }
+        Assert.True(violations.Count == 0, string.Join(Environment.NewLine, violations.Distinct()));
+    }
+
+    // Path formatting, in-memory streams, exceptions and the WinUI file picker are presentation concerns.
+    private static readonly Regex DirectIo = new("""
+        \b(?: System\.Text\.Json | Newtonsoft\.Json | Windows\.Data\.Json
+            | JsonSerializer | JsonDocument | JsonNode | JsonConvert
+            | HttpClient | HttpClientHandler | HttpRequestMessage | HttpWebRequest | WebClient | WebRequest
+            | TcpClient | UdpClient | Socket | ClientWebSocket | WebSocket | Dns
+            | System\.IO\.(?:File|Directory) | FileStream | FileInfo | DirectoryInfo | FileSystemWatcher
+            | StorageFile | StorageFolder | FileIO | ApplicationData )\b
+        | (?<!\.)\b(?:File|Directory)\s*\.
+        """, RegexOptions.IgnorePatternWhitespace);
 
     private static string FindSolutionDirectory()
     {
