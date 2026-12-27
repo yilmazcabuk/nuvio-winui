@@ -9,6 +9,7 @@ public sealed class AccountService(IAccountGateway gateway)
         public string UserId => connection.UserId;
         public string Email => connection.Email;
         public string Server => connection.Server;
+        public bool IsRemembered => connection.IsRemembered;
         public IAccountConnection Connection => connection;
         public IReadOnlyList<AccountProfile> Profiles { get; set; } = [];
         public bool Closed { get; set; }
@@ -78,11 +79,31 @@ public sealed class AccountService(IAccountGateway gateway)
         return titles;
     }
 
-    public Task LogoutAsync(IAccountSession session, CancellationToken ct = default)
+    /// <summary>Returns null for no saved sign-in or a rejected credential. Transient errors can be retried.</summary>
+    public async Task<IAccountSession?> RestoreAsync(CancellationToken ct = default)
+    {
+        var connection = await gateway.RestoreAsync(ct).ConfigureAwait(false);
+        return connection == null ? null : new Session(connection);
+    }
+
+    public Task RememberAsync(IAccountSession session, CancellationToken ct = default) =>
+        Active(session).Connection.RememberAsync(ct);
+
+    /// <summary>Remove a previous saved sign-in after a successful, memory-only login.</summary>
+    public Task ForgetAsync(CancellationToken ct = default) => gateway.ForgetAsync(ct);
+
+    public Task LogoutAsync(IAccountSession session, CancellationToken ct = default) =>
+        DisconnectAsync(session, preserveRememberedSession: false, ct);
+
+    /// <summary>Close the window without revoking an explicitly remembered session.</summary>
+    public Task CloseAsync(IAccountSession session, CancellationToken ct = default) =>
+        DisconnectAsync(session, preserveRememberedSession: true, ct);
+
+    private static Task DisconnectAsync(IAccountSession session, bool preserveRememberedSession, CancellationToken ct)
     {
         var active = Active(session);
         active.Closed = true;
         active.Profiles = [];
-        return active.Connection.LogoutAsync(ct);
+        return active.Connection.DisconnectAsync(preserveRememberedSession, ct);
     }
 }

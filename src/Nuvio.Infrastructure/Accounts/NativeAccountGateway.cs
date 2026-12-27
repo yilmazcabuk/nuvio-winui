@@ -8,7 +8,7 @@ using Nuvio.Domain.Accounts;
 namespace Nuvio.Infrastructure.Accounts;
 
 /// <summary>Requires a dedicated client with automatic redirects and cookies disabled.</summary>
-public sealed class NativeAccountGateway(HttpClient client) : IAccountGateway
+public sealed partial class NativeAccountGateway(HttpClient client, ISessionStore? store = null) : IAccountGateway
 {
     private const string DiscoveryPath = "/.well-known/nuvio";
     private static readonly JsonSerializerOptions Json = new()
@@ -28,6 +28,7 @@ public sealed class NativeAccountGateway(HttpClient client) : IAccountGateway
     private sealed record LinkStatus(string Status, DateTimeOffset ExpiresAt, int PollIntervalSeconds);
     private sealed record Library(LibraryTitle[] Items);
     private sealed class TokenExpiredException : Exception;
+    private sealed class RefreshRejectedException : Exception;
 
     private static AccountException InvalidResponse() => new("The server returned an invalid response.");
 
@@ -49,7 +50,10 @@ public sealed class NativeAccountGateway(HttpClient client) : IAccountGateway
         return result;
     }
 
-    public async Task<IAccountEndpoint> DiscoverAsync(string server, CancellationToken ct)
+    public async Task<IAccountEndpoint> DiscoverAsync(string server, CancellationToken ct) =>
+        await DiscoverEndpointAsync(server, ct).ConfigureAwait(false);
+
+    private async Task<Endpoint> DiscoverEndpointAsync(string server, CancellationToken ct)
     {
         var address = BaseAddress(server, input: true);
         var info = await RequestAsync<Discovery>(address + DiscoveryPath, null, null, ct).ConfigureAwait(false);
@@ -73,6 +77,9 @@ public sealed class NativeAccountGateway(HttpClient client) : IAccountGateway
             using var response = await client.SendAsync(request, ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested();
             if (response.StatusCode == HttpStatusCode.Unauthorized && bearer != null) throw new TokenExpiredException();
+            if (response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden &&
+                address.EndsWith("/auth/refresh", StringComparison.Ordinal))
+                throw new RefreshRejectedException();
             if (!response.IsSuccessStatusCode)
                 throw new AccountException(response.StatusCode switch
                 {
@@ -105,6 +112,7 @@ public sealed class NativeAccountGateway(HttpClient client) : IAccountGateway
         public bool SignupEnabled => capabilities.SignupEnabled;
         public bool LinkEnabled => capabilities.TvLogin;
         public string Server => server;
+        public ISessionLease AcquireLease() => gateway.AcquireLease();
 
         public Task<T> SendAsync<T>(string path, object? body, CancellationToken ct, string? token = null) =>
             gateway.RequestAsync<T>($"{server}/v1/{path}", body, token, ct);
@@ -170,10 +178,12 @@ public sealed class NativeAccountGateway(HttpClient client) : IAccountGateway
         }
     }
 
-    private sealed class Connection(Endpoint endpoint, Tokens initial) : IAccountConnection
+    private sealed class Connection(Endpoint endpoint, Tokens initial, ISessionLease? saved = null) : IAccountConnection
     {
         private readonly SemaphoreSlim gate = new(1, 1);
         private Tokens? tokens = initial;
+        private ISessionLease? lease = saved;
+        public bool IsRemembered => lease != null;
         public string Server => endpoint.Server;
         public string UserId { get; } = initial.User.Id;
         public string Email { get; } = initial.User.Email;
@@ -190,9 +200,23 @@ public sealed class NativeAccountGateway(HttpClient client) : IAccountGateway
                 try { return await endpoint.SendAsync<T>(path, body, ct, current.AccessToken).ConfigureAwait(false); }
                 catch (TokenExpiredException)
                 {
-                    var rotated = await endpoint.AuthenticateAsync("refresh", new { current.RefreshToken }, ct).ConfigureAwait(false);
-                    if (rotated.User.Id != UserId) throw SignedOut();
+                    var rotated = await RefreshAsync(endpoint, UserId, current.RefreshToken, lease != null, ct)
+                        .ConfigureAwait(false);
                     tokens = rotated;
+                    if (rotated == null)
+                    {
+                        ReleaseLease(clear: true);
+                        throw SignedOut();
+                    }
+                    if (lease != null)
+                    {
+                        try { await SaveAsync(lease, Server, rotated, CancellationToken.None).ConfigureAwait(false); }
+                        catch (AccountException)
+                        {
+                            ReleaseLease(clear: true);
+                            throw;
+                        }
+                    }
                     try { return await endpoint.SendAsync<T>(path, body, ct, rotated.AccessToken).ConfigureAwait(false); }
                     catch (TokenExpiredException) { throw SignedOut(); }
                 }
@@ -213,15 +237,52 @@ public sealed class NativeAccountGateway(HttpClient client) : IAccountGateway
             return library.Items;
         }
 
-        public async Task LogoutAsync(CancellationToken ct)
+        public async Task RememberAsync(CancellationToken ct)
+        {
+            await gate.WaitAsync(ct).ConfigureAwait(false);
+            try
+            {
+                var current = tokens ?? throw SignedOut();
+                if (lease != null) return;
+                var target = endpoint.AcquireLease();
+                try
+                {
+                    await SaveAsync(target, Server, current, ct).ConfigureAwait(false);
+                    lease = target;
+                }
+                finally { if (lease == null) target.Dispose(); }
+            }
+            finally { gate.Release(); }
+        }
+
+        private void ReleaseLease(bool clear)
+        {
+            var target = lease;
+            lease = null;
+            if (target == null) return;
+            try { if (clear) target.Clear(); }
+            finally { target.Dispose(); }
+        }
+
+        public async Task DisconnectAsync(bool preserveRememberedSession, CancellationToken ct)
         {
             await gate.WaitAsync().ConfigureAwait(false);
             try
             {
                 var current = tokens;
                 tokens = null;
-                if (current != null)
-                    await endpoint.SendAsync<bool>("auth/logout", new { current.RefreshToken }, ct).ConfigureAwait(false);
+                if (lease != null && preserveRememberedSession)
+                {
+                    ReleaseLease(clear: false);
+                    return;
+                }
+                // Even if the caller has cancelled or the server is down, always attempt local deletion.
+                try { ReleaseLease(clear: true); }
+                finally
+                {
+                    if (current != null)
+                        await endpoint.SendAsync<bool>("auth/logout", new { current.RefreshToken }, ct).ConfigureAwait(false);
+                }
             }
             finally { gate.Release(); }
         }

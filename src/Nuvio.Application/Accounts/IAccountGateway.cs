@@ -10,11 +10,14 @@ public interface IAccountSession
     string UserId { get; }
     string Email { get; }
     string Server { get; }
+    bool IsRemembered { get; }
 }
 
 public interface IAccountGateway
 {
     Task<IAccountEndpoint> DiscoverAsync(string server, CancellationToken ct);
+    Task<IAccountConnection?> RestoreAsync(CancellationToken ct);
+    Task ForgetAsync(CancellationToken ct);
 }
 
 public interface IAccountEndpoint
@@ -41,5 +44,6 @@ public interface IAccountConnection : IAccountSession
     Task<IReadOnlyList<AccountProfile>> ProfilesAsync(CancellationToken ct);
     Task<PinVerification> VerifyPinAsync(int slot, string pin, CancellationToken ct);
     Task<IReadOnlyList<LibraryTitle>> LibraryAsync(int slot, CancellationToken ct);
-    Task LogoutAsync(CancellationToken ct);
+    Task RememberAsync(CancellationToken ct);
+    Task DisconnectAsync(bool preserveRememberedSession, CancellationToken ct);
 }
