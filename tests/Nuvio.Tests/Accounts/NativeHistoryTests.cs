@@ -150,6 +150,40 @@ public sealed partial class NativeAccountTests
             handler.Calls[^1]);
     }
 
+    [Fact]
+    public async Task NativeWritesRejectIdentifiersThatCouldBeReencodedAsAnotherKey()
+    {
+        var (_, profile) = await OpenFirstProfileAsync();
+        // Both JSON and URI encoders substitute U+FFFD for an unmatched surrogate.
+        const string malformed = "id-\uD800";
+        foreach (var key in new[] { malformed, "id-\uDC00", "\u00a0trimmed", "trailing\u3000", "..", "id\0" })
+        {
+            handler.Reply(Profiles);
+            await Assert.ThrowsAsync<HistorySyncException>(() => profile.DeleteProgressAsync(1, key, default));
+            handler.Reply(Profiles);
+            await Assert.ThrowsAsync<HistorySyncException>(() =>
+                profile.PushProgressAsync(1, [ProgressRow with { ProgressKey = key }], default));
+            handler.Reply(Profiles);
+            await Assert.ThrowsAsync<HistorySyncException>(() =>
+                profile.DeleteWatchedAsync(1, [WatchedRow with { ContentId = key }], default));
+        }
+        foreach (var entry in new[] { ProgressRow with { ContentId = malformed },
+                     ProgressRow with { VideoId = malformed }, ProgressRow with { ContentType = "film" } })
+        {
+            handler.Reply(Profiles);
+            await Assert.ThrowsAsync<HistorySyncException>(() => profile.PushProgressAsync(1, [entry], default));
+        }
+        handler.Reply(Profiles);
+        await Assert.ThrowsAsync<HistorySyncException>(() =>
+            profile.PushWatchedAsync(1, [WatchedRow with { ContentType = "series" }], default));
+        Assert.All(handler.Calls.Skip(4), c => Assert.Equal("GET", c.Method));
+
+        handler.Reply(Profiles);
+        handler.Reply("", HttpStatusCode.NoContent);
+        await profile.DeleteProgressAsync(1, "id-\uFFFD/\U0001F30D%2F", default);
+        Assert.Equal(ProgressUrl + "/id-%EF%BF%BD%2F%F0%9F%8C%8D%252F", handler.Calls[^1].Address);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

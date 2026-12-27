@@ -78,7 +78,13 @@ public sealed record HistoryState(IReadOnlyList<HistoryRow> Rows, long Revision 
             if (progressChanged) row = row with { ProgressRevision = revision };
             if (watchedChanged) row = row with { WatchedRevision = revision };
         }
-        else row = row with { ProgressRevision = 0, WatchedRevision = 0 };
+        else
+        {
+            if (!HistoryIdentity.WellFormed(update.ProgressKey) || !HistoryIdentity.WellFormed(update.Session.ParentMetaId) ||
+                !HistoryIdentity.WellFormed(update.Session.VideoId))
+                throw new HistoryConflictException("This playback key cannot be saved without changing its identity.");
+            row = row with { ProgressRevision = 0, WatchedRevision = 0 };
+        }
         if (index < 0) rows.Add(row);
         else rows[index] = row;
         return this with { Rows = rows, Revision = revision };

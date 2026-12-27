@@ -32,7 +32,20 @@ public readonly record struct HistoryIdentity(string ContentId, int? Season, int
     public static bool SafeToken(string value) =>
         !string.IsNullOrWhiteSpace(value) && value == value.Trim() && !value.Any(char.IsControl) &&
         !value.Contains("://", StringComparison.Ordinal) && !value.Contains('\\') &&
-        !value.StartsWith('/') && !value.All(c => c == '.');
+        !value.StartsWith('/') && !value.All(c => c == '.') && WellFormed(value);
+
+    // JSON and URI encoding replace an unmatched surrogate with U+FFFD, which can be a real provider ID.
+    internal static bool WellFormed(string? value)
+    {
+        if (value == null) return false;
+        for (var i = 0; i < value.Length; i++)
+        {
+            if (!char.IsSurrogate(value[i])) continue;
+            if (!char.IsSurrogatePair(value, i)) return false;
+            i++;
+        }
+        return true;
+    }
 }
 
 public sealed class HistoryConflictException(string message) : Exception(message);

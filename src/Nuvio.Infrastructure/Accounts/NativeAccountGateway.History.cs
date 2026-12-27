@@ -119,7 +119,10 @@ public sealed partial class NativeAccountGateway
 
         public async Task PushProgressAsync(int slot, IReadOnlyList<ProgressEntry> entries, CancellationToken ct)
         {
-            if (entries.Count is < 1 or > 500 || entries.Any(InvalidProgress) ||
+            if (entries.Count is < 1 or > 500 || entries.Any(e => InvalidProgress(e) ||
+                    !HistoryIdentity.SafeToken(e.ProgressKey) || !HistoryIdentity.SafeToken(e.ContentId) ||
+                    !HistoryIdentity.SafeToken(e.VideoId) ||
+                    HistoryIdentity.ForCatalog(e.ContentType, e.ContentId, e.Season, e.Episode) == null) ||
                 entries.DistinctBy(row => row.ProgressKey).Count() != entries.Count)
                 throw new HistorySyncException("Invalid progress upload.");
             var result = await AuthorizedAsync<HistoryPushResponse>(ProgressPath(slot), new { entries }, ct, HttpMethod.Put)
@@ -130,7 +133,7 @@ public sealed partial class NativeAccountGateway
 
         public async Task DeleteProgressAsync(int slot, string progressKey, CancellationToken ct)
         {
-            if (string.IsNullOrWhiteSpace(progressKey) || progressKey != progressKey.Trim() || progressKey is "." or "..")
+            if (!HistoryIdentity.SafeToken(progressKey))
                 throw new HistorySyncException("This progress key cannot be safely removed on the server.");
             var path = $"{ProgressPath(slot)}/{Uri.EscapeDataString(progressKey)}";
             if (!await AuthorizedAsync<bool>(path, null, ct, HttpMethod.Delete).ConfigureAwait(false))
@@ -145,7 +148,9 @@ public sealed partial class NativeAccountGateway
 
         private async Task WriteWatchedAsync(string path, HttpMethod method, IReadOnlyList<WatchedItem> items, CancellationToken ct)
         {
-            if (items.Count is < 1 or > 500 || items.Any(InvalidWatched))
+            if (items.Count is < 1 or > 500 || items.Any(item => InvalidWatched(item) ||
+                    !HistoryIdentity.SafeToken(item.ContentId) ||
+                    HistoryIdentity.ForCatalog(item.ContentType, item.ContentId, item.Season, item.Episode) == null))
                 throw new HistorySyncException("Invalid watched history upload.");
             var result = await AuthorizedAsync<HistoryPushResponse>(path, new { items }, ct, method).ConfigureAwait(false);
             // Stale or repeated watched writes and already absent deletes are successful no-ops.

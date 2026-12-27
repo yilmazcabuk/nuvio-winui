@@ -31,6 +31,18 @@ public sealed class HistoryStateTests
     }
 
     [Fact]
+    public void InvalidUtf16CannotReplaceAnExistingKeyOnJsonRoundTrip()
+    {
+        var original = Partial with { ProgressKey = "id-\uFFFD" };
+        var state = HistoryState.FromLocal([original]);
+        Assert.Throws<HistoryConflictException>(() => state.Edit(Partial with { ProgressKey = "id-\uD800" }, 10));
+        Assert.Throws<HistoryConflictException>(() => state.Edit(Partial with
+            { Session = Movie with { ParentMetaId = "id-\uDC00" } }, 10));
+        Assert.Equal(original, Assert.Single(state.Rows).Value);
+        Assert.True(HistoryIdentity.SafeToken("id-\U0001F30D"));
+    }
+
+    [Fact]
     public void IndependentRevisionChecksKeepTheLatestEdit()
     {
         var state = HistoryState.FromLocal([]).Edit(Partial, 1000);
