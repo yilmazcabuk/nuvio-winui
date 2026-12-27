@@ -44,6 +44,7 @@ public sealed partial class StreamsView : UserControl
     public event EventHandler? BackRequested;
     public event EventHandler? ChangeProviderRequested;
 
+    internal IReadOnlyList<Episode>? Episodes => _episodes;
     internal Episode? SelectedEpisode => _episode;
     public StreamsView(LibraryEntry entry, StreamSources service, int? tmdb, Episode? selected = null, bool changedProvider = false)
     {

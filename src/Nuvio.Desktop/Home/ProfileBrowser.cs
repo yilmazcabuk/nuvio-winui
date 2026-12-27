@@ -248,10 +248,11 @@ internal sealed partial class ProfileBrowser
         }
     }
 
-    private async Task FindSourcesAsync(DetailsView details, bool changeProvider = false, Episode? selected = null)
+    private async Task FindSourcesAsync(DetailsView details, bool changeProvider = false, Episode? selected = null,
+        bool configured = false)
     {
         var streams = new StreamSources(profile.Catalog, profile.Plugins, profile.Details.LookupTmdbAsync);
-        if (changeProvider || !streams.CanSearch(details.Entry.Title, details.TmdbId))
+        if (!configured && (changeProvider || !streams.CanSearch(details.Entry.Title, details.TmdbId)))
         {
             if (!await ConfigureAsync() || cancelled) return;
         }
@@ -286,8 +287,13 @@ internal sealed partial class ProfileBrowser
             }
             catch (DownloadException ex) { if (!cancelled) choices.NotifyDownload(ex.Message); }
         });
-        choices.PlayRequested += (plan, episode) =>
-            RunAsync(() => PlayAsync(profile.Library.CatalogPlayback(details.Entry.Title, plan.Current, episode, catalog), plan));
+        choices.PlayRequested += (plan, episode) => RunAsync(() =>
+        {
+            var episodes = choices.Episodes ?? details.LoadedTitle?.Episodes.Select(row => row.Video).ToArray() ?? [];
+            var menu = new PlaybackSources(streams, details.Entry.Title, details.TmdbId, episode, episodes, profile.Details.Now);
+            return PlayAsync(profile.Library.CatalogPlayback(details.Entry.Title, plan.Current, episode, catalog),
+                plan, context: new(details, menu));
+        });
         ShowOverlay(choices);
     }
 
@@ -370,7 +376,8 @@ internal sealed partial class ProfileBrowser
         home.SetFullscreen(Fullscreen);
     }
 
-    private async Task PlayAsync(PlaybackRequest request, StreamPlan? plan = null, ServerPlayback? server = null)
+    private async Task PlayAsync(PlaybackRequest request, StreamPlan? plan = null, ServerPlayback? server = null,
+        PlayerContext? context = null)
     {
         if (cancelled || playback != null) return;
         playback = new PlaybackHost(profile.CreatePlayback(), profile.Tracking,
@@ -380,7 +387,8 @@ internal sealed partial class ProfileBrowser
         if (request.Session.IsCatalog)
             playback.CheckpointSaved += () => model.RequestSync(ProfileResources.History);
         playback.Back += ReturnFromPlayback;
-        automaticFullscreen = !Fullscreen && profile.Settings.Current.StartFullscreen;
+        if (context != null) AttachSources(playback, context);
+        automaticFullscreen |= !Fullscreen && profile.Settings.Current.StartFullscreen;
         if (automaticFullscreen) ToggleFullscreen();
         var player = await playback.OpenAsync(request, Fullscreen);
         if (player == null || cancelled) return;
@@ -392,8 +400,9 @@ internal sealed partial class ProfileBrowser
                 if (cancelled || busy || !ReferenceEquals(overlay.Content, player) || !plan.AdvanceAfterFailure()) return;
                 RunAsync(async () =>
                 {
-                    await ClosePlayerAsync();
-                    if (!cancelled) await PlayAsync(new(request.Session, plan.Current.Url, request.OriginalLanguage), plan);
+                    await ClosePlayerAsync(switching: true);
+                    if (!cancelled) await PlayAsync(new(request.Session, plan.Current.Url, request.OriginalLanguage),
+                        plan, context: context);
                 });
             };
 
@@ -434,7 +443,7 @@ internal sealed partial class ProfileBrowser
 
     private void SaveFailed() => model.Error = "Could not save your playback position on this PC.";
 
-    private async Task ClosePlayerAsync(bool exitingApp = false)
+    private async Task ClosePlayerAsync(bool exitingApp = false, bool switching = false)
     {
         if (playback == null) return;
         try { await playback.CloseAsync(exitingApp); }
@@ -443,8 +452,11 @@ internal sealed partial class ProfileBrowser
         {
             playback = null;
             if (!cancelled) await profile.Downloads.EndPreviewAsync();
-            if (automaticFullscreen && !cancelled && Fullscreen) ToggleFullscreen();
-            automaticFullscreen = false;
+            if (!switching)
+            {
+                if (automaticFullscreen && !cancelled && Fullscreen) ToggleFullscreen();
+                automaticFullscreen = false;
+            }
         }
     }
 

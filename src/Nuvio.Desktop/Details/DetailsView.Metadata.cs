@@ -18,6 +18,7 @@ public sealed partial class DetailsView
 
     public event Action<Episode>? EpisodeRequested;
     public event Action<Episode, bool>? EpisodeWatchedRequested;
+    internal TitleDetails? LoadedTitle => titleDetails;
     internal int? TmdbId => titleDetails?.TmdbId;
 
     private bool CanReadDetails => !_local && service != null && Entry.Title.CatalogType() != null;
