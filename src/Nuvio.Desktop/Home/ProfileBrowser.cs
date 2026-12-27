@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Controls;
 using Nuvio.Application.Accounts;
 using Nuvio.Application.Downloads;
 using Nuvio.Application.Library;
+using Nuvio.Desktop.Cloud;
 using Nuvio.Desktop.Downloads;
 using Nuvio.Application.Playback;
 using Nuvio.Application.Streams;
@@ -56,6 +57,7 @@ internal sealed class ProfileBrowser
         home.DetailsRequested += entry => Inspect(entry);
         home.ContinueRequested += entry => Inspect(entry, true);
         home.ResumeRequested += entry => Inspect(entry, direct: true);
+        home.CloudRequested += ShowCloud;
         home.CalendarRequested += ShowCalendar;
         home.PluginsRequested += () => RunAsync(async () =>
         {
@@ -254,6 +256,24 @@ internal sealed class ProfileBrowser
         ShowOverlay(choices);
     }
 
+    private void ShowCloud()
+    {
+        if (busy || cancelled) return;
+        var cloud = new CloudView(profile.Cloud);
+        cloud.BackRequested += (_, _) => ShowFeed();
+        cloud.PlayRequested += request => RunAsync(() => PlayAsync(request));
+        cloud.DownloadRequested += request => RunAsync(async () =>
+        {
+            try
+            {
+                await profile.Downloads.EnqueueAsync(request, model.Lifetime);
+                if (!cancelled) cloud.NotifyDownload("Added to Downloads");
+            }
+            catch (DownloadException ex) { if (!cancelled) cloud.NotifyDownload(ex.Message); }
+        });
+        ShowOverlay(cloud);
+    }
+
     private void ShowCalendar()
     {
         if (busy || cancelled) return;
@@ -385,6 +405,6 @@ internal sealed class ProfileBrowser
     {
         Cancel();
         try { await Task.WhenAll(ClosePlayerAsync(exitingApp), model.WhenIdleAsync(), profile.Downloads.StopAsync()); }
-        finally { profile.Tracking?.Dispose(); profile.Plugins.Dispose(); }
+        finally { profile.Tracking?.Dispose(); profile.Plugins.Dispose(); profile.Cloud.Dispose(); }
     }
 }
