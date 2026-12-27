@@ -16,7 +16,24 @@ The release target is one self-contained Windows x64 MSI. The Kotlin release rem
 
 Stage 3 remains open. [Try the preview](../README.md#profiles-saved-titles-and-preferences) with a disposable account. Native profile edits, saved titles, streaming positions, watched status and WinUI settings reach the selected server. Guest playback, local files, play counts and search terms stay on this PC.
 
-The Windows x64 Release build at `0edc3e5` passed locked restore, **488 tests** and **28 published file checks** with zero build warnings or errors. Git LFS and the native player hash passed verification. The published clients below used disposable accounts and separate local data directories. All screenshots use 150% display scaling.
+The Windows x64 Release build at `b7941bb` passed locked restore, **539 tests** with none skipped and **28 published file checks** with zero build warnings or errors. Git LFS and the native player hash passed verification. The checks below used isolated guest folders or disposable accounts. Captures use 150% display scaling.
+
+| Check | Observed result |
+| --- | --- |
+| Launch recovery · `b7941bb` | Started the local clip with a damaged launch hint. Closing the window while paused replaced the hint. The [one-time prompt](reference/winui/resume-prompt.png) resumed the clip at 00:19. Closing the player normally left no prompt on the following launch. |
+| Preference transfer · `f518eb7` | Exported a draft with all 20 fields through the Windows file picker. Previewed and cancelled the import without changing the guest. Reopened the picker, applied the import and verified a reset to defaults. |
+| First episode · `b7941bb` with API `1d6b9d1` | Client A saved an unstarted series and hid its premiere. The server held one hidden entry and zero watched marks. Client B received all three new preferences, restored the suggestion and opened the S1 E1 stream chooser from the Home card. Marking it watched left one watched mark and zero hidden entries. |
+| [Guest migration](migration.md#compatibility-evidence) · `f518eb7` | All eight synthetic stores passed rollback by hash. Packaged Kotlin storage read the exported preferences, watched marks, opaque key, cursors and pending sets. A second import showed the Kotlin edits, including the 55-second position. |
+
+#### Interrupted synchronization
+
+Two isolated runs used the compiled API at `1d6b9d1`, disposable PostgreSQL databases and two independent native sessions. The C# service harness interrupted requests and reopened local stores within the process. It did not simulate a machine crash.
+
+- **Library** — Client B saw 500 of 501 saved titles after an upload interruption. Reopening A sent only the missing title. An interrupted download on B resumed at cursor 500. Deleting a title with an encoded ID left 500 matching rows. A newer local removal during a delayed acknowledgement and a concurrent addition on B both survived. The refreshed snapshots agreed on 501 titles.
+- **History** — After an interruption at 500 progress records, one progress edit and all 501 watched edits remained queued. The final watched response was lost after the server committed. The next pull confirmed it without another write. The two watched uploads contained 500 and 1 items. Both clients counted each completion once. Unmarking one episode left 500 completions on both clients and the server with no stale resume point.
+- **Preferences** — [Controlled response tests](../tests/Nuvio.Tests/Accounts/NativeSettingsSyncTests.cs) verify the document before replacement and again after a changed PUT. A competing edit, cancellation or failed confirmation keeps the local changes pending. Unknown fields on existing dismissals survive updates. The API still lacks an atomic conditional write.
+
+#### Previous profile checks
 
 | Build and fixture | Observed result |
 | --- | --- |
@@ -28,7 +45,13 @@ The Windows x64 Release build at `0edc3e5` passed locked restore, **488 tests** 
 
 The [application coordinator](../src/Nuvio.Application/Accounts/ProfileSyncCoordinator.cs) runs one sync pass per profile at a time. A burst of edits schedules a combined follow-up pass. [Concurrency tests](../tests/Nuvio.Tests/Accounts/ProfileSyncCoordinatorTests.cs) check 256 requests, continuous edits, cancellation, retries and failed resources. [Profile lifetime tests](../tests/Nuvio.Tests/Accounts/ProfileLifetimeTests.cs) cover a replaced slot, failed PIN and delayed callbacks. Temporary directory failures leave the active unlock retryable.
 
-[Next Up](../src/Nuvio.Application/Library/NextUpResolver.cs) shares a four-request limit between suggestions and optional episode artwork. It prioritizes the first 32 lookups, then continues up to 300 distinct eligible series. Hidden suggestions require no lookup. Cache entries last at most five minutes and expire sooner at a premiere or local date change. A provider change invalidates them. [Resolver tests](../tests/Nuvio.Tests/Library/NextUpResolverTests.cs) cover large catalogs, cancellation and the separation of display metadata from playback identity. The chooser still checks the current provider before playback.
+#### Continue Watching behavior
+
+[Next Up](../src/Nuvio.Application/Library/NextUpResolver.cs) shares four concurrent requests and a 300-series limit across suggestions, artwork and premieres. It prioritizes the first 32 lookups. Hidden suggestions require no lookup. Ordinary cache entries last up to five minutes. Dated pilots can be reused for 12 hours. Home reevaluates release windows as time passes. Changing providers clears the cache. [Resolver tests](../tests/Nuvio.Tests/Library/NextUpResolverTests.cs) cover large catalogs, cancellation and the separation of display metadata from playback identity. The chooser still checks the current provider before playback.
+
+[Premieres](../tests/Nuvio.Tests/Library/NextUpResolverTests.Premieres.cs) use up to 50 remaining slots for recently saved, unstarted series after ongoing shows. The window spans seven days on either side of S1 E1. Future dates require the unaired option. Dismissal uses a synthetic season 1, episode 0 settings key and leaves playback history alone. Eligibility checks known aliases in local history. External tracker lists and sibling IDs remain outside this check.
+
+[Spoiler protection](../tests/Nuvio.Tests/Library/ThumbnailTests.cs) applies to unwatched episode art on Card and Wide. The Windows decoder scales the image before [blurring](../tests/Nuvio.Tests/Artwork/SpoilerBlurTests.cs) a buffer of at most 96 × 96 pixels. A separate offline rendering probe forced blur on synthetic cards. An end-to-end comparison with a real provider's episode artwork remains open.
 
 The [episode rules](../tests/Nuvio.Tests/Library/NextUpTests.cs) preserve newer partial replays and reject ambiguous matches. Next Up can follow the furthest completion or the most recent one. New seasons require a known release date. When upcoming episodes are enabled, the new-season preview window extends seven calendar days. The add-on adapter skips episodes explicitly marked unavailable. Hiding a suggestion records its completed season and episode in the WinUI settings document. These IDs stay out of portable JSON.
 
@@ -69,7 +92,7 @@ Windows x64 Release builds at `13c4de0` and `9c0d468` passed locked restore, 257
 | Two clients | A library upload returned HTTP 503. The title stayed saved on client A. After restart A retried successfully. Client B used a separate sign-in, read the title and removed it. A picked up the removal on its next launch. Its add-on still offered the title. |
 | Partial refresh | The first delta request returned HTTP 503 after a successful snapshot. Home showed the committed snapshot with a warning. Manual sync fetched current rows and displayed the corrected title. |
 | Playback history | A paused guest video reopened at 00:17. Hiding and restoring the title, then marking it watched and undoing the mark, preserved that position. Marking season 1 episode 2 affected only that episode. |
-| Settings | Continue Watching visibility and fullscreen playback persisted after restart. Restoring defaults also persisted. [Transfer tests](../tests/Nuvio.Tests/Settings/SettingsTransferTests.cs) cover JSON validation and recovery. The Windows file pickers still need an interactive check. |
+| Settings | Continue Watching visibility and fullscreen playback persisted after restart. Restoring defaults also persisted. [Transfer tests](../tests/Nuvio.Tests/Settings/SettingsTransferTests.cs) cover JSON validation and recovery. |
 
 The [library service tests](../tests/Nuvio.Tests/Library/SavedLibraryServiceTests.cs) exercise 501 edits, stale acknowledgements, cancellation and interrupted uploads. Uploads split on HTTP 413 down to a single title. An oversized single title remains pending. Native snapshot and delta responses are bounded at 64 MiB. [Query measurements](library-performance.md) cover ordering, latency and allocation at 1,000 and 10,000 inputs. Whole-app timings remain open.
 
@@ -77,7 +100,7 @@ The [library service tests](../tests/Nuvio.Tests/Library/SavedLibraryServiceTest
 
 - Verify a real deployment, account changes and concurrent edits. [Slot checks](../tests/Nuvio.Tests/Accounts/NativeLibrarySyncTests.cs) reduce the risk of reading or writing a reassigned profile. The server accepts the slot alone, so checking its owner and performing a write are separate operations. A transaction that commits behind the [event cursor](https://github.com/yilmazcabuk/nuvio-api/blob/1d6b9d1f94fb75a673167765e3caf52d2ce46edd/crates/infrastructure/src/postgres/sync_repo.rs#L780-L829) can escape incremental refresh. Manual snapshot refresh can repair the resulting difference.
 - Test conflicting writes across machines. The settings endpoint lacks conditional writes, so simultaneous updates can still race after the final read. The watched endpoint stores watched status and time. An exact count of repeat plays remains local. Check key-only deletes and pending edits with the older client. Next Up visibility currently syncs between WinUI clients only.
-- Complete the remaining preferences, including spoiler blur, first-series premieres and the resume prompt on launch. Exercise the Windows import and export pickers. Native provider lists are read-only, with manual selection of one add-on. Keep provider secrets local. Plugin execution belongs to stage 4.
+- Compare profile preference defaults and overrides across releases. Verify episode artwork, track choices and prompt behavior with real providers. Native provider lists are read-only, with manual selection of one add-on. Keep provider secrets local. Plugin execution belongs to stage 4.
 - Exercise a deployed legacy server, the remaining profile stores, account changes and rollback using closed copies and separate credentials in both releases.
 - Keep every theme, avatar and profile background available to all users. Make any new appearance options available on the same terms.
 - Compare the new [profile, settings and history captures](reference/README.md) with Kotlin at the required sizes and display scales. Keep the full [feature rows](rewrite-checklist.md) open until the migration and visual checks pass.
