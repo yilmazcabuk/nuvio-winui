@@ -12,6 +12,7 @@ public sealed partial class PartySession : IAsyncDisposable
     private readonly Action<CancellationToken> guard;
     private readonly Func<CancellationToken, Task> verify;
     private readonly IVideoPlayer? player;
+    private readonly Func<IPartyAudio>? audio;
     private readonly CancellationTokenSource lifetime = new();
     private readonly SemaphoreSlim gate = new(1, 1);
     private long offset;
@@ -30,7 +31,7 @@ public sealed partial class PartySession : IAsyncDisposable
     public PartyMessage[] Chat { get; private set; } = [];
 
     internal PartySession(IPartyRemote remote, PartyIdentity identity, TimeProvider clock, Action<CancellationToken> guard,
-        Func<CancellationToken, Task> verify, PartyMedia? media, IVideoPlayer? player)
+        Func<CancellationToken, Task> verify, PartyMedia? media, IVideoPlayer? player, Func<IPartyAudio>? audio)
     {
         this.remote = remote;
         this.identity = identity;
@@ -38,6 +39,7 @@ public sealed partial class PartySession : IAsyncDisposable
         this.guard = guard;
         this.verify = verify;
         this.player = player;
+        this.audio = audio;
         Media = media;
     }
 
@@ -48,7 +50,7 @@ public sealed partial class PartySession : IAsyncDisposable
         await verify(ct);
         var start = Now;
         SetClock(await remote.ClockAsync(ct), start);
-        var state = new PartyPlayback(1, null, local.IsPaused, (long)local.Position.TotalMilliseconds, RoomTime, Media.Key);
+        var state = new PartyPlayback(1, local.IsPaused, (long)local.Position.TotalMilliseconds, RoomTime, MediaKey: Media.Key);
         await ChangeAsync(new(RoomAction.Create, identity, Media: Media, Playback: state), ct);
     });
 
@@ -128,6 +130,7 @@ public sealed partial class PartySession : IAsyncDisposable
         }
         catch (AccountException error)
         {
+            StopVoice();
             Connected = false;
             if (error.ProfileRetired) Reset();
             throw new PartyException(error.Message, error.ProfileRetired);
@@ -194,6 +197,7 @@ public sealed partial class PartySession : IAsyncDisposable
 
     private void Reset()
     {
+        StopVoice();
         Snapshot = null;
         Chat = [];
         cursor = 0;

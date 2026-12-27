@@ -13,8 +13,8 @@ public sealed partial class PartySession
         var current = room.Playback;
         var time = RoomTime;
         var target = position ?? current?.Position(time) ?? 0;
-        var state = new PartyPlayback((current?.Seq ?? 0) + 1, Snapshot.MemberId, paused ?? current?.Paused ?? true,
-            Math.Clamp(target, 0, 31536000000), time, room.Media.Key, current?.Rate ?? 1);
+        var state = new PartyPlayback((current?.Seq ?? 0) + 1, paused ?? current?.Paused ?? true,
+            Math.Clamp(target, 0, 31536000000), time, Snapshot.MemberId, room.Media.Key, current?.Rate ?? 1);
         await ChangeAsync(new(RoomAction.ChangePlayback, identity, room.Id, Playback: state), ct);
         Follow(force: true);
     });

@@ -3,8 +3,8 @@ namespace Nuvio.Domain.Party;
 public readonly record struct PartyCorrection(long? Seek, double Rate);
 
 /// <summary>PartySync compatibility. Times are milliseconds in the room server's clock.</summary>
-public sealed record PartyPlayback(long Seq, Guid? MemberId, bool Paused, long PositionMs, long At,
-    string? MediaKey = null, double Rate = 1, bool Waiting = false)
+public sealed record PartyPlayback(long Seq, bool Paused, long PositionMs, long At,
+    Guid? MemberId = null, string? MediaKey = null, double Rate = 1, bool Waiting = false)
 {
     public bool ValidFor(string key) =>
         (MediaKey == null || MediaKey == key) && Rate is >= 0.25 and <= 4 && At is > 0 and < 253402300800000 &&

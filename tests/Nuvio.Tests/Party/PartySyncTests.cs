@@ -5,7 +5,7 @@ namespace Nuvio.Tests.Party;
 
 public sealed class PartySyncTests
 {
-    private static PartyPlayback State => new(5, Guid.Empty, false, 10_000, 5_000, "movie|tt1||");
+    private static PartyPlayback State => new(5, false, 10_000, 5_000, Guid.Empty, "movie|tt1||");
 
     [Theory]
     [InlineData(0, false, false, null, 1)]
