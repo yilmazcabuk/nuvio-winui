@@ -1,0 +1,12 @@
+<Window
+    x:Class="Nuvio.Desktop.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Nuvio">
+    <Grid x:Name="Root" Background="{StaticResource Surface}">
+        <ContentControl x:Name="Screen" HorizontalContentAlignment="Stretch"
+                        VerticalContentAlignment="Stretch" FontFamily="{StaticResource BodyFace}">
+            <Image Source="ms-appx:///Assets/Wordmark.png" Width="200" AutomationProperties.Name="Nuvio"/>
+        </ContentControl>
+    </Grid>
+</Window>

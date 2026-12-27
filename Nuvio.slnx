@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Nuvio.Application/Nuvio.Application.csproj" />
+    <Project Path="src/Nuvio.Desktop/Nuvio.Desktop.csproj" />
     <Project Path="src/Nuvio.Domain/Nuvio.Domain.csproj" />
     <Project Path="src/Nuvio.Infrastructure/Nuvio.Infrastructure.csproj" />
     <Project Path="src/Nuvio.Media/Nuvio.Media.csproj" />
