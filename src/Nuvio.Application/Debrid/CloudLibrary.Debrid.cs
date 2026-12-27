@@ -18,6 +18,7 @@ public sealed partial class CloudLibrary
     private async Task<bool> CheckAsync(string hash, CancellationToken ct)
     {
         var account = Current;
+        if (!data!.ResolvingEnabled) throw new CloudException("Enable Resolve playable links in Connected services.");
         if (availability.TryGetValue(hash, out var match) && match.Expires > clock.GetUtcNow()) return match.Available;
         var cached = await remote.IsCachedAsync(account, hash, ct).ConfigureAwait(false);
         if (availability.Count >= 256) availability.Clear();

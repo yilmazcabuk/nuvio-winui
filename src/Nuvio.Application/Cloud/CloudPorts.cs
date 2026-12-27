@@ -23,4 +23,4 @@ public interface ICloudRemote : IDisposable
 }
 
 public sealed record CloudListing(CloudProvider Provider, bool Connected, IReadOnlyList<CloudFile> Files,
-    string? Selected);
+    string? Selected, IReadOnlyList<CloudProvider> Accounts, bool LibraryEnabled, bool ResolvingEnabled);

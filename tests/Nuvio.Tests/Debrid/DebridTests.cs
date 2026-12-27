@@ -25,6 +25,43 @@ public sealed class DebridTests
     }
 
     [Fact]
+    public async Task LibraryAndResolverPermissionsAreIndependentAcrossRestarts()
+    {
+        using var host = new FixtureCloud();
+        host.Reply = uri => uri.AbsolutePath switch
+        {
+            "/api/account/info" => Premiumize,
+            "/api/item/listall" => """{"status":"success","files":[{"id":"7","name":"Sample.mp4"}]}""",
+            "/api/cache/check" => """{"status":"success","response":[true]}""",
+            _ => Torbox
+        };
+        using (var library = host.Open())
+        {
+            var first = await library.ConnectAsync(CloudProvider.Premiumize, "first");
+            Assert.True(first.LibraryEnabled);
+            Assert.False(first.ResolvingEnabled);
+            await Assert.ThrowsAsync<CloudException>(() => library.IsCachedAsync(Hash));
+            var old = Assert.Single((await library.RefreshAsync()).Files);
+            var configured = await library.ConfigureAsync(false, true);
+            Assert.Empty(configured.Files);
+            await Assert.ThrowsAsync<CloudException>(() => library.PlaybackAsync(old));
+            await Assert.ThrowsAsync<CloudException>(() => library.RefreshAsync());
+            Assert.Equal(2, host.Requests.Count);
+        }
+        using var restored = host.Open();
+        Assert.True(await restored.IsCachedAsync(Hash));
+        var linked = await restored.ConnectAsync(CloudProvider.Torbox, "second");
+        Assert.Equal(2, linked.Accounts.Count);
+        Assert.False(linked.LibraryEnabled);
+        Assert.True(linked.ResolvingEnabled);
+        var remaining = await restored.DisconnectAsync(CloudProvider.Premiumize);
+        Assert.Equal(CloudProvider.Torbox, Assert.Single(remaining.Accounts));
+        var cleared = await restored.DisconnectAsync();
+        Assert.False(cleared.LibraryEnabled);
+        Assert.False(cleared.ResolvingEnabled);
+    }
+
+    [Fact]
     public async Task CacheHitRequiresExplicitOpenAndNeverForwardsPrivateTrackerQueries()
     {
         using var host = new FixtureCloud();
@@ -40,6 +77,7 @@ public sealed class DebridTests
             _ => throw new InvalidOperationException()
         };
         await library.ConnectAsync(CloudProvider.Torbox, "sample");
+        await library.ConfigureAsync(true, true);
         Assert.True(await library.IsCachedAsync(Magnet));
         Assert.True(await library.IsCachedAsync(Hash.ToUpperInvariant()));
         Assert.Equal(2, host.Requests.Count);
@@ -79,6 +117,7 @@ public sealed class DebridTests
             _ => throw new InvalidOperationException()
         };
         await library.ConnectAsync(CloudProvider.Premiumize, "first");
+        await library.ConfigureAsync(true, true);
         Assert.False(await library.IsCachedAsync(Hash));
         await Assert.ThrowsAsync<CloudException>(() => library.OpenCachedAsync(Hash));
         Assert.Equal(1, checks);

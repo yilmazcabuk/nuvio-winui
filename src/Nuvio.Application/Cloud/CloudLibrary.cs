@@ -15,7 +15,10 @@ public sealed partial class CloudLibrary(int slot, ICloudStore store, ICloudRemo
     private CloudListing Listing()
     {
         var account = data!.Find(data.Current);
-        return new(data.Current, account != null, account?.Files ?? [], account?.Selected);
+        var connected = data.Accounts.Select(item => item.Provider).ToArray();
+        return new(data.Current, account != null, data.LibraryEnabled ? account?.Files ?? [] : [],
+            data.LibraryEnabled ? account?.Selected : null, connected,
+            connected.Length > 0 && data.LibraryEnabled, connected.Length > 0 && data.ResolvingEnabled);
     }
 
     public Task<CloudListing> OpenAsync(CancellationToken ct = default) =>
@@ -23,6 +26,10 @@ public sealed partial class CloudLibrary(int slot, ICloudStore store, ICloudRemo
 
     public Task<CloudListing> SelectAsync(CloudProvider provider, CancellationToken ct = default) =>
         UseAsync(token => CommitAsync(data! with { Current = provider }, token), ct);
+
+    public Task<CloudListing> ConfigureAsync(bool libraryEnabled, bool resolvingEnabled, CancellationToken ct = default) =>
+        UseAsync(token => data!.Accounts.Length == 0 ? throw new CloudException("Connect a provider first.") :
+            CommitAsync(data with { LibraryEnabled = libraryEnabled, ResolvingEnabled = resolvingEnabled }, token), ct);
 
     public Task<CloudListing> ConnectAsync(CloudProvider provider, string key, CancellationToken ct = default) =>
         UseAsync(token => AcceptAsync(provider, key.Trim(), token), ct);
@@ -47,9 +54,13 @@ public sealed partial class CloudLibrary(int slot, ICloudStore store, ICloudRemo
     public Task<CloudListing> DisconnectAsync(CancellationToken ct = default) =>
         UseAsync(token => CommitAsync(data!.Remove(Current.Provider), token), ct);
 
+    public Task<CloudListing> DisconnectAsync(CloudProvider provider, CancellationToken ct = default) =>
+        UseAsync(token => CommitAsync(data!.Remove(provider), token), ct);
+
     public Task<CloudListing> RefreshAsync(CancellationToken ct = default) => UseAsync(async token =>
     {
         var account = Current;
+        if (!data!.LibraryEnabled) throw new CloudException("Enable the cloud library to refresh files.");
         var files = await remote.ListAsync(account, token).ConfigureAwait(false);
         var selected = files.Any(file => file.StableKey == account.Selected) ? account.Selected : null;
         return await CommitAsync(data!.Set(account with { Files = files, Selected = selected }), token).ConfigureAwait(false);
@@ -59,7 +70,7 @@ public sealed partial class CloudLibrary(int slot, ICloudStore store, ICloudRemo
         UseAsync(async token =>
         {
             var account = Current;
-            var fromCloud = account.Files.Any(file => ReferenceEquals(file, selected));
+            var fromCloud = data!.LibraryEnabled && account.Files.Any(file => ReferenceEquals(file, selected));
             if (!fromCloud && !(cachedConnection == account.Connection && cachedFiles.Any(file => ReferenceEquals(file, selected))))
                 throw new CloudException("The selected file changed. Refresh this provider.");
             // Signed media links often expire. Resolve again at every play, download and retry.
@@ -73,7 +84,7 @@ public sealed partial class CloudLibrary(int slot, ICloudStore store, ICloudRemo
     private async Task<CloudListing> CommitAsync(CloudData next, CancellationToken ct)
     {
         await store.SaveAsync(next, ct).ConfigureAwait(false);
-        if (data!.Find(data.Current)?.Connection != next.Find(next.Current)?.Connection)
+        if (data!.Find(data.Current)?.Connection != next.Find(next.Current)?.Connection || !next.ResolvingEnabled)
         {
             availability.Clear();
             cachedFiles = [];
