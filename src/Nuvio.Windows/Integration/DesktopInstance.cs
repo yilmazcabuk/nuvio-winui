@@ -10,6 +10,13 @@ public enum LaunchStatus { Primary, Forwarded, Blocked }
 /// <summary>Holds the preview profile's byte-range lock until every writer has stopped.</summary>
 public sealed class DesktopInstance : IDisposable
 {
+    public static string? LegacyDirectory(bool sandbox)
+    {
+        if (sandbox) return null;
+        var roaming = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+        return string.IsNullOrWhiteSpace(roaming) ? null : Path.Combine(roaming, "Nuvio");
+    }
+
     private static readonly UTF8Encoding Encoding = new(false, true);
     private static readonly TimeSpan Deadline = TimeSpan.FromMilliseconds(1500);
     private readonly FileStream file;

@@ -43,6 +43,7 @@ public sealed partial class MainWindow : Window
         AppWindow.MoveAndResize(new RectInt32(
             area.X + (area.Width - width) / 2, area.Y + (area.Height - height) / 2, width, height));
         Root.Loaded += Start;
+        navigation.Tick += Navigate;
         AppWindow.Closing += OnClosing;
         Closed += (_, _) => services.Dispose();
     }
@@ -145,12 +146,17 @@ public sealed partial class MainWindow : Window
         browser = new ProfileBrowser(profile, new VideoPicker(this), Screen, Overlay, AppWindow, model,
             () => ShowProfiles(), SignOut);
         browser.Start(video);
+        if (links.Count > 0) navigation.Start();
     }
 
     private Task LeaveProfileAsync()
     {
         if (Screen.Content is ProfilePicker picker) picker.Cancel();
-        if (browser != null) stopping = browser.StopAsync();
+        if (browser != null)
+        {
+            ClearLinks();
+            stopping = browser.StopAsync();
+        }
         browser = null;
         Screen.Content = Overlay.Content = null;
         Screen.IsEnabled = Overlay.IsEnabled = true;
@@ -197,6 +203,7 @@ public sealed partial class MainWindow : Window
         args.Cancel = true;
         if (lifetime.IsCancellationRequested) return;
         lifetime.Cancel();
+        ClearLinks();
         Root.IsHitTestVisible = false;
         var pending = signIn?.StopAsync() ?? Task.CompletedTask;
         if (Screen.Content is ProfilePicker picker) picker.Cancel();
