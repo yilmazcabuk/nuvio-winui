@@ -26,6 +26,7 @@ switch (args)
     case ["--preflight", var msi, .. var legacy] when legacy.Length <= 1:
         var package = Package.ReadImage(msi);
         package.Checksum(write: false);
+        await OfflineUpdate.VerifyAsync(package);
         if (legacy.Length == 1)
             Console.WriteLine($"Verified Kotlin recovery image {Package.ReadLegacy(legacy[0]).Release}.");
         var scratch = Directory.CreateTempSubdirectory("NuvioInstaller-");
