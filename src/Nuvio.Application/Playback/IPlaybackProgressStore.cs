@@ -11,4 +11,13 @@ public interface IPlaybackProgressStore
         int profileId,
         Func<IReadOnlyList<PlaybackProgress>, PlaybackProgress> select,
         CancellationToken cancellationToken);
+
+    /// <summary>Edit an existing checkpoint without manufacturing progress for an unseen item.</summary>
+    async Task<PlaybackProgress?> UpdateAsync(
+        PlaybackSession session, Func<PlaybackProgress, PlaybackProgress> change, CancellationToken ct)
+    {
+        if (session.FindProgress(await ReadAsync(session.ProfileId, ct).ConfigureAwait(false)) == null) return null;
+        return await UpsertAsync(session.ProfileId, entries => change(session.FindProgress(entries)
+            ?? throw new InvalidDataException("The playback entry is no longer available.")), ct).ConfigureAwait(false);
+    }
 }

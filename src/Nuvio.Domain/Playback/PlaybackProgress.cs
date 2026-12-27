@@ -17,6 +17,10 @@ public sealed record PlaybackProgress(
     private const long MinimumContentDurationMs = 121_000;
     private const int CompletionPercent = 90;
 
+    // Turning off the badge must not erase counted plays or turn a manual edit into another play.
+    public WatchedHistory? ClearedWatch { get; init; }
+    public bool ManualCompletion { get; init; }
+
     // A short, known duration usually indicates a provider's temporary error clip.
     private static bool IsPlaceholder(long durationMs) => durationMs is > 0 and < MinimumContentDurationMs;
 
@@ -46,10 +50,46 @@ public sealed record PlaybackProgress(
         return this with
         {
             ProgressKey = saved?.ProgressKey ?? ProgressKey,
+            ClearedWatch = IsCompleted ? null : saved?.ClearedWatch,
             Watched = IsCompleted
-                ? new WatchedHistory((saved?.Watched?.PlayCount ?? 0) + 1, LastUpdatedEpochMs)
+                ? new WatchedHistory(((saved?.Watched ?? saved?.ClearedWatch)?.PlayCount ?? 0) + 1, LastUpdatedEpochMs)
                 : saved?.Watched
         };
+    }
+
+    public PlaybackProgress MarkWatched(bool watched, long nowEpochMs)
+    {
+        var current = Normalize();
+        if (watched)
+        {
+            if (current.IsCompleted) return current;
+            return current with
+            {
+                IsCompleted = true,
+                ManualCompletion = true,
+                Watched = current.Watched ?? current.ClearedWatch ?? new WatchedHistory(1, nowEpochMs),
+                ClearedWatch = null
+            };
+        }
+        if (current.Watched == null) return current;
+        // Restore a real partial checkpoint, but never resurrect an automatic end position as a resume.
+        var reset = current.IsCompleted && !current.ManualCompletion;
+        return current with
+        {
+            IsCompleted = false,
+            ManualCompletion = false,
+            LastPositionMs = reset ? 0 : current.LastPositionMs,
+            ProgressPercent = reset ? null : current.ProgressPercent,
+            ClearedWatch = current.Watched,
+            Watched = null
+        };
+    }
+
+    public PlaybackProgress SetHidden(bool hidden)
+    {
+        var current = Normalize();
+        if (current.HistoryOnly == hidden || hidden && current.ResumePosition(0) == 0) return current;
+        return current with { HistoryOnly = hidden };
     }
 
     // A provider can report a completed title at 94%. Keep the original position on reload.
@@ -62,7 +102,7 @@ public sealed record PlaybackProgress(
             ProgressKey = string.IsNullOrWhiteSpace(ProgressKey) ? Session.DefaultProgressKey() : ProgressKey,
             LastPositionMs = Math.Max(0, LastPositionMs),
             IsCompleted = completed,
-            ProgressPercent = percent ?? (completed && DurationMs <= 0 ? 100f : null),
+            ProgressPercent = percent ?? (completed && !ManualCompletion && DurationMs <= 0 ? 100f : null),
             // Older progress files stored the completion flag and its timestamp, but no count.
             Watched = Watched ?? (completed ? new WatchedHistory(1, LastUpdatedEpochMs) : null)
         };

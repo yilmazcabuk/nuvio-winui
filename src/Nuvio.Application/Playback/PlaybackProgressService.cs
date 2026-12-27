@@ -16,6 +16,26 @@ public sealed class PlaybackProgressService(IPlaybackProgressStore store, TimePr
         CancellationToken cancellationToken = default) =>
         RecordCheckpointAsync(session, positionMs, durationMs, isEnded, startsPlayback: false, cancellationToken);
 
+    public async Task<PlaybackProgress?> MarkWatchedAsync(
+        PlaybackSession session, bool watched, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+        var now = clock.GetUtcNow().ToUnixTimeMilliseconds();
+        if (!watched)
+            return await store.UpdateAsync(session, saved => saved.MarkWatched(false, now), ct).ConfigureAwait(false);
+
+        return await store.UpsertAsync(session.ProfileId, entries =>
+        {
+            var saved = session.FindProgress(entries) ??
+                new PlaybackProgress(session, session.DefaultProgressKey(), 0, 0, now, false);
+            return saved.MarkWatched(true, now);
+        }, ct).ConfigureAwait(false);
+    }
+
+    public Task<PlaybackProgress?> SetHiddenAsync(
+        PlaybackSession session, bool hidden, CancellationToken ct = default) =>
+        store.UpdateAsync(session, saved => saved.SetHidden(hidden), ct);
+
     internal async Task<PlaybackProgress?> RecordCheckpointAsync(
         PlaybackSession session, long positionMs, long durationMs, bool isEnded, bool startsPlayback,
         CancellationToken cancellationToken = default)
