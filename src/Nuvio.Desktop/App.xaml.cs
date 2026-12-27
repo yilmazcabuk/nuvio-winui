@@ -26,6 +26,12 @@ public partial class App : Microsoft.UI.Xaml.Application
             Exit();
             return;
         }
+        var diagnostics = new LocalDiagnostics(root, TimeProvider.System);
+        UnhandledException += (_, failure) => diagnostics.Record(FailureSource.Xaml, failure.Exception);
+        AppDomain.CurrentDomain.UnhandledException += (_, failure) =>
+            diagnostics.Record(FailureSource.Process, failure.ExceptionObject as Exception);
+        TaskScheduler.UnobservedTaskException += (_, failure) =>
+            diagnostics.Record(FailureSource.BackgroundTask, failure.Exception);
         window = new MainWindow();
         window.Closed += (_, _) => owner?.Dispose();
         window.Activate();
