@@ -1,0 +1,208 @@
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Nuvio.Application.Downloads;
+using Nuvio.Application.Playback;
+using Nuvio.Domain.Downloads;
+using Nuvio.Domain.Settings;
+using Windows.System;
+
+namespace Nuvio.Desktop.Downloads;
+
+internal sealed class DownloadRow(Download item) : ObservableObject
+{
+    public Download Item { get; private set; } = item;
+    public string Name => Item.Session.Title;
+    public string Icon => Item.Session.SeasonNumber.HasValue ? "\uE7F4" : "\uE714";
+    public bool Available => Item.Status != DownloadStatus.Removing;
+    public bool UnknownSize => Item.Status == DownloadStatus.Downloading && Item.Total == null;
+    public double Percent => Item.Percent;
+    public Visibility Progress => Item.CanPause || Item.CanResume ? Visibility.Visible : Visibility.Collapsed;
+    public string ActionIcon => Item.CanPause ? "\uE769" : Item.Status == DownloadStatus.Failed ? "\uE72C" : "\uE768";
+    public string More => $"More actions for {Name}";
+    public string Action => (Item.CanPause ? "Pause " : Item.CanResume ? "Resume " : "Play ") + Name;
+    public string Status => Item.Error ?? (Item.Status == DownloadStatus.Completed
+        ? $"{Item.Kind} · {FormatBytes(Item.Bytes)}" + (Item.CaptionLanguage is { } lang ? $" · Captions ({lang})" : "")
+        : $"{Item.Status} · {FormatBytes(Item.Bytes)}" + (Item.Total is long size ? $" / {FormatBytes(size)}" : ""));
+
+    private static string FormatBytes(long value) => value switch
+    {
+        >= 1073741824 => $"{value / 1073741824d:F2} GB",
+        >= 1048576 => $"{value / 1048576d:F1} MB",
+        _ => $"{value / 1024d:F0} KB"
+    };
+
+    public void Update(Download next)
+    {
+        if (Item == next) return;
+        Item = next;
+        OnPropertyChanged(string.Empty);
+    }
+}
+
+public sealed partial class DownloadsView : UserControl
+{
+    private readonly DownloadQueue queue;
+    private readonly ObservableCollection<DownloadRow> pending = [];
+    private readonly ObservableCollection<DownloadRow> finished = [];
+    private readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromMilliseconds(500) };
+    private bool refreshing;
+    private CancellationTokenSource? lifetime;
+    private ContentDialog? dialog;
+    public event EventHandler? BackRequested;
+    public event Action<PlaybackRequest>? PlayRequested;
+
+    public DownloadsView(DownloadQueue queue)
+    {
+        this.queue = queue;
+        InitializeComponent();
+        Active.ItemsSource = pending;
+        Finished.ItemsSource = finished;
+        timer.Tick += async (_, _) => await RefreshAsync();
+    }
+
+    private async void Opened(object sender, RoutedEventArgs e)
+    {
+        lifetime = new();
+        Back.Focus(FocusState.Programmatic);
+        await RefreshAsync();
+    }
+
+    private void Closed(object sender, RoutedEventArgs e)
+    {
+        timer.Stop();
+        dialog?.Hide();
+        lifetime?.Cancel();
+        lifetime?.Dispose();
+        lifetime = null;
+    }
+
+    private void Leave(object sender, RoutedEventArgs e) => BackRequested?.Invoke(this, EventArgs.Empty);
+
+    private void HandleKey(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.Key != VirtualKey.Escape || dialog != null) return;
+        e.Handled = true;
+        Leave(sender, e);
+    }
+
+    // Reuse each row so progress changes never take keyboard focus away from its buttons.
+    private static void Update(ObservableCollection<DownloadRow> target, IEnumerable<Download> items)
+    {
+        int index = 0;
+        foreach (var item in items)
+        {
+            if (index < target.Count && target[index].Item.Id == item.Id) target[index].Update(item);
+            else target.Insert(index, new(item));
+            index++;
+        }
+        while (target.Count > index) target.RemoveAt(target.Count - 1);
+    }
+
+    private async Task RefreshAsync()
+    {
+        if (refreshing || lifetime == null) return;
+        refreshing = true;
+        try
+        {
+            var items = await queue.ListAsync(lifetime.Token);
+            if (!IsLoaded) return;
+            Update(pending, items.Where(item => item.Status != DownloadStatus.Completed));
+            Update(finished, items.Where(item => item.Status == DownloadStatus.Completed).Reverse());
+            Empty.Visibility = items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            Pending.Visibility = pending.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+            Done.Visibility = finished.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+            if (items.Any(item => item.CanPause)) timer.Start();
+            else timer.Stop();
+        }
+        catch (DownloadException error) { Report(error); }
+        catch (OperationCanceledException) { }
+        finally { refreshing = false; }
+    }
+
+    private void Report(DownloadException error)
+    {
+        Alert.Message = error.Message;
+        Alert.IsOpen = true;
+    }
+
+    private async void Execute(Func<CancellationToken, Task> action)
+    {
+        if (lifetime == null) return;
+        Alert.IsOpen = false;
+        try { await action(lifetime.Token); }
+        catch (DownloadException error) { Report(error); }
+        catch (OperationCanceledException) { }
+        await RefreshAsync();
+    }
+
+    private void PauseAll(object sender, RoutedEventArgs e) => Execute(ct => queue.PauseAsync(ct: ct));
+    private void ResumeAll(object sender, RoutedEventArgs e) => Execute(ct => queue.ResumeAsync(ct: ct));
+
+    private void Activate(object sender, RoutedEventArgs e)
+    {
+        var item = ((DownloadRow)((Button)sender).DataContext).Item;
+        if (item.CanPause) Execute(ct => queue.PauseAsync(item.Id, ct));
+        else if (item.CanResume) Execute(ct => queue.ResumeAsync(item.Id, ct));
+        else Execute(async ct =>
+        {
+            var request = await queue.PlaybackAsync(item.Id, ct);
+            if (!ct.IsCancellationRequested) PlayRequested?.Invoke(request);
+        });
+    }
+
+    private async Task<bool> ConfirmAsync(string title, object content, string action)
+    {
+        if (!IsLoaded || dialog != null) return false;
+        dialog = new ContentDialog
+        {
+            Title = title, Content = content, XamlRoot = XamlRoot,
+            PrimaryButtonText = action, CloseButtonText = "Cancel", DefaultButton = ContentDialogButton.Close
+        };
+        try { return await dialog.ShowAsync() == ContentDialogResult.Primary; }
+        finally { dialog = null; }
+    }
+
+    private void Actions(object sender, RoutedEventArgs e)
+    {
+        var button = (Button)sender;
+        var item = ((DownloadRow)button.DataContext).Item;
+        var menu = new MenuFlyout();
+        if (item.Status == DownloadStatus.Completed)
+        {
+            var captions = new MenuFlyoutItem { Text = "Add captions" };
+            captions.Click += async (_, _) =>
+            {
+                var url = new TextBox { Header = "Subtitle URL (.srt)", MaxLength = 8192 };
+                var languages = new ComboBox
+                {
+                    Header = "Language", ItemsSource = PlaybackLanguages.Subtitles.Where(tag =>
+                        tag is not ("device" or "none" or "forced")).ToArray(), SelectedItem = "en"
+                };
+                if (await ConfirmAsync("Add offline captions",
+                    new StackPanel { Spacing = 12, Children = { url, languages } }, "Save") &&
+                    languages.SelectedItem is string language)
+                    Execute(ct => queue.SaveCaptionAsync(item.Id, url.Text, language, ct));
+            };
+            menu.Items.Add(captions);
+        }
+        var remove = new MenuFlyoutItem { Text = "Delete download" };
+        remove.Click += async (_, _) =>
+        {
+            if (await ConfirmAsync("Delete download?", $"Remove {item.Session.Title} and its offline captions?", "Delete"))
+                Execute(ct => queue.DeleteAsync(item.Id, ct));
+        };
+        menu.Items.Add(remove);
+        menu.ShowAt(button);
+    }
+
+    private async void Add(object sender, RoutedEventArgs e)
+    {
+        var title = new TextBox { Header = "Title", MaxLength = 256 };
+        var url = new TextBox { Header = "Direct video URL", MaxLength = 8192 };
+        if (await ConfirmAsync("Add download", new StackPanel { Spacing = 12, Children = { title, url } }, "Download"))
+            Execute(ct => queue.AddVideoAsync(title.Text, url.Text, ct));
+    }
+}
