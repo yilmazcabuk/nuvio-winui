@@ -5,7 +5,7 @@
     xmlns:loc="using:Nuvio.Desktop.Localization"
     xmlns:art="using:Nuvio.Desktop.Artwork"
     FontFamily="{StaticResource BodyFace}" Foreground="{StaticResource PrimaryText}"
-    SizeChanged="Resize" KeyDown="HandleKey">
+    KeyDown="HandleKey">
     <UserControl.Resources>
         <Style x:Key="Section" TargetType="TextBlock">
             <Setter Property="FontFamily" Value="{StaticResource StrongFace}"/>
@@ -166,8 +166,33 @@
             </Setter>
         </Style>
     </UserControl.Resources>
-    <Grid Background="{StaticResource Surface}">
-        <Grid x:Name="Front">
+    <Grid RowDefinitions="Auto,*" Background="{StaticResource Surface}">
+        <Grid x:Name="ReleaseBanner" Visibility="Collapsed" Canvas.ZIndex="1" Background="{StaticResource ElevatedSurface}"
+              BorderBrush="{StaticResource FineBorder}" BorderThickness="0,0,0,1" MinHeight="68" Padding="16,8"
+              ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="8" AutomationProperties.AutomationId="ReleaseBanner">
+            <Path Style="{StaticResource LineIcon}" Stroke="{StaticResource PrimaryText}" VerticalAlignment="Center"
+                  Data="M7 18 C0 18 0 8 6 8 C8 1 18 2 19 10 C24 11 23 18 18 18 M12 11 V21 M8 17 L12 21 L16 17"/>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                <TextBlock x:Name="ReleaseLabel" TextTrimming="CharacterEllipsis" FontFamily="{StaticResource StrongFace}"
+                           SizeChanged="FitReleaseLabel"
+                           FontSize="17.28" AutomationProperties.LiveSetting="Polite"/>
+                <TextBlock Text="{loc:Label Key=UpdatesTitleAvailable}" TextWrapping="Wrap" MaxLines="2"
+                           FontSize="12.96" Foreground="{StaticResource SecondaryText}"/>
+            </StackPanel>
+            <Button Grid.Column="2" x:Name="ReleaseInfo" Click="OpenUpdates" Style="{StaticResource IconButton}"
+                    ToolTipService.ToolTip="{loc:Label Key=UpdatesReleaseNotes}" AutomationProperties.Name="{loc:Label Key=UpdatesReleaseNotes}">
+                <Path Style="{StaticResource LineIcon}" Stroke="{StaticResource PrimaryText}"
+                      Data="M12 2 A10 10 0 1 0 12 22 A10 10 0 1 0 12 2 M12 11 V17 M12 7 V7.5"/>
+            </Button>
+            <Button Grid.Column="3" x:Name="ReleaseAction" Click="StartUpdate" Style="{StaticResource PrimaryButton}"
+                    Height="40" FontSize="15.12" CornerRadius="20" Padding="12,0" MaxWidth="150"
+                    Content="{loc:Label Key=ActionUpdate}" AutomationProperties.AutomationId="UpdateFromBanner"/>
+            <Button Grid.Column="4" x:Name="ReleaseClose" Click="CloseNotice" Style="{StaticResource IconButton}"
+                    ToolTipService.ToolTip="{loc:Label Key=ActionClose}" AutomationProperties.Name="{loc:Label Key=ActionClose}">
+                <Path Style="{StaticResource LineIcon}" Stroke="{StaticResource PrimaryText}" Data="M5 5 L19 19 M5 19 L19 5"/>
+            </Button>
+        </Grid>
+        <Grid Grid.Row="1" x:Name="Front" SizeChanged="Resize">
             <Grid Visibility="{Binding Populated}">
                 <Grid x:Name="Artwork" VerticalAlignment="Top" IsHitTestVisible="False"
                       Margin="{Binding BackdropMargin, Source={StaticResource TitleBarLayout}}">
@@ -301,7 +326,7 @@
                         AutomationProperties.AutomationId="AddProvider"/>
             </StackPanel>
         </Grid>
-        <Grid x:Name="Library" Margin="95,52,25,0" RowSpacing="18" Visibility="Collapsed">
+        <Grid Grid.Row="1" x:Name="Library" Margin="95,52,25,0" RowSpacing="18" Visibility="Collapsed">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
@@ -354,7 +379,7 @@
             <GridView Grid.Row="2" x:Name="ResultGrid" ItemsSource="{Binding Results}" ItemTemplate="{StaticResource Poster}" IsItemClickEnabled="True"
                       ItemContainerStyle="{StaticResource PosterItem}" ItemClick="Inspect" SelectionMode="None" AutomationProperties.Name="Titles"/>
         </Grid>
-        <Button x:Name="Avatar" Style="{StaticResource IconButton}" CornerRadius="16" Width="32" Height="32" Margin="18,31,0,0"
+        <Button Grid.Row="1" x:Name="Avatar" Style="{StaticResource IconButton}" CornerRadius="16" Width="32" Height="32" Margin="18,31,0,0"
                 Background="#142433" BorderBrush="#195C96" BorderThickness="1.6" Foreground="#1E88E5" FontWeight="Bold"
                 Content="{Binding Initial}" ToolTipService.ToolTip="{Binding ProfileName}" AutomationProperties.Name="{Binding ProfileName}"
                 VerticalAlignment="Top" AutomationProperties.AutomationId="ProfileMenu">
@@ -375,10 +400,10 @@
                 </MenuFlyout>
             </Button.Flyout>
         </Button>
-        <Ellipse x:Name="UpdateDot" Width="10" Height="10" HorizontalAlignment="Left" VerticalAlignment="Top"
+        <Ellipse Grid.Row="1" x:Name="UpdateDot" Width="10" Height="10" HorizontalAlignment="Left" VerticalAlignment="Top"
                  Margin="42,30,0,0" Fill="{StaticResource PrimaryText}" Stroke="{StaticResource Surface}" StrokeThickness="2"
                  Visibility="Collapsed" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw"/>
-        <StackPanel VerticalAlignment="Center" Margin="15,0,0,0" Spacing="18" HorizontalAlignment="Left">
+        <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="15,0,0,0" Spacing="18" HorizontalAlignment="Left">
             <Button x:Name="HomeTab" Style="{StaticResource RailButton}" Click="Navigate"
                     ToolTipService.ToolTip="{loc:Label Key=ComposeNavHome}" AutomationProperties.Name="{loc:Label Key=ComposeNavHome}" AutomationProperties.AutomationId="HomeTab">
                 <Path Style="{StaticResource LineIcon}" Stroke="{Binding Foreground,ElementName=HomeTab}"
@@ -397,12 +422,12 @@
             <Button Style="{StaticResource RailButton}" ToolTipService.ToolTip="{loc:Label Key=ComposeNavSettings}" AutomationProperties.Name="{loc:Label Key=ComposeNavSettings}"
                     AutomationProperties.AutomationId="Settings" Click="Settings"><FontIcon Glyph="&#xE713;" FontSize="21"/></Button>
         </StackPanel>
-        <Button x:Name="Full" Style="{StaticResource IconButton}" Height="48" Width="48" Margin="0,32,28,0"
+        <Button Grid.Row="1" x:Name="Full" Style="{StaticResource IconButton}" Height="48" Width="48" Margin="0,32,28,0"
                 CornerRadius="24" Background="#99202226" HorizontalAlignment="Right" VerticalAlignment="Top"
                 AutomationProperties.AutomationId="HomeFullscreen" Click="Expand">
             <Path Style="{StaticResource LineIcon}" Stroke="White" Data="M2,8 V4 Q2,2 4,2 H8 M16,2 H20 Q22,2 22,4 V8 M22,16 V20 Q22,22 20,22 H16 M8,22 H4 Q2,22 2,20 V16"/>
         </Button>
-        <Border x:Name="ResumePanel" Visibility="Collapsed" MaxWidth="488" VerticalAlignment="Bottom"
+        <Border Grid.Row="1" x:Name="ResumePanel" Visibility="Collapsed" MaxWidth="488" VerticalAlignment="Bottom"
                 Background="{StaticResource PosterSurface}" Padding="14" CornerRadius="16" Margin="16,0,16,72"
                 ManipulationMode="TranslateY" ManipulationDelta="DragResume" ManipulationCompleted="ReleaseResume"
                 AutomationProperties.AutomationId="ResumePrompt" AutomationProperties.LiveSetting="Polite">
@@ -436,7 +461,7 @@
                 </Border>
             </Grid>
         </Border>
-        <InfoBar x:Name="Alert" Margin="90,16,90,16" HorizontalAlignment="Center" VerticalAlignment="Top"
+        <InfoBar Grid.Row="1" x:Name="Alert" Margin="90,16,90,16" HorizontalAlignment="Center" VerticalAlignment="Top"
                  Severity="Error" Message="{Binding Error}" Closed="DismissError"/>
     </Grid>
 </UserControl>

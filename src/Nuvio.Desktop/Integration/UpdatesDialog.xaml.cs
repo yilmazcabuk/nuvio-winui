@@ -17,7 +17,7 @@ public sealed partial class UpdatesDialog : ContentDialog, IDisposable
     internal IVerifiedUpdate? Package { get; private set; }
     internal DesktopUpdate? Release { get; private set; }
 
-    internal UpdatesDialog(UpdateCenter center, bool allowInstall)
+    internal UpdatesDialog(UpdateCenter center, bool allowInstall, bool downloadOnOpen = false)
     {
         this.center = center;
         this.allowInstall = allowInstall;
@@ -34,6 +34,7 @@ public sealed partial class UpdatesDialog : ContentDialog, IDisposable
         Automatic.Click += (_, _) => Save();
         Closing += (_, _) => closing.Cancel();
         Display(center.Notice);
+        if (downloadOnOpen) Opened += (_, _) => BeginDownload();
     }
 
     private bool Save(string? skipped = null)
@@ -94,7 +95,9 @@ public sealed partial class UpdatesDialog : ContentDialog, IDisposable
         finally { if (!token.IsCancellationRequested) SetBusy(false); }
     }
 
-    private async void DownloadUpdate(object sender, RoutedEventArgs args)
+    private void DownloadUpdate(object sender, RoutedEventArgs args) => BeginDownload();
+
+    private async void BeginDownload()
     {
         if (busy || Release == null || !allowInstall || Package != null) return;
         SetBusy(true);
