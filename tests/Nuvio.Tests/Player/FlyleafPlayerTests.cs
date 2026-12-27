@@ -119,6 +119,30 @@ public sealed class FlyleafPlayerTests
         finally { folder.Delete(true); }
     }
 
+    [Fact]
+    public async Task RendererOptionsRespectAvailableHardwareAndRestoreDecoding()
+    {
+        await using var player = new FlyleafPlayer(Clip, 320, 180, paused: true, volume: 0);
+        await WaitFor(player, s => s.IsReady);
+        player.SetBrightness(.65f);
+        player.SetBrightness(float.NaN);
+        await WaitFor(player, _ => Math.Abs(player.Brightness - .65f) < .01);
+        player.SetSuperResolution(true);
+        player.SetBrightness(.5f);
+        await WaitFor(player, _ => player.Brightness == .5f);
+        Assert.Equal(player.SuperResolutionSupported, player.SuperResolutionRequested);
+        player.SetSuperResolution(false);
+        if (player.HardwareAvailable)
+        {
+            player.SetHardware(false);
+            await WaitFor(player, _ => !player.HardwareEnabled);
+            player.SetHardware(true);
+            await WaitFor(player, _ => player.HardwareEnabled);
+        }
+        player.SetPaused(false);
+        await WaitFor(player, s => s.Position.TotalMilliseconds > 150);
+    }
+
     private static async Task WaitFor(IVideoPlayer player, Func<PlaybackSnapshot, bool> predicate)
     {
         var timer = Stopwatch.StartNew();

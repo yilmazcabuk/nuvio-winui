@@ -49,7 +49,7 @@ public sealed partial class PlayerView
         CancelHold();
         _operation?.Cancel();
         _operation = null;
-        if (!MenuOpen) _returnTo = from as Button;
+        if (!MenuOpen) _returnTo = from is Button { FocusState: FocusState.Keyboard } focused ? focused : null;
         Reveal();
         PanelRows.Children.Clear();
         _trackRows = null;
@@ -59,7 +59,7 @@ public sealed partial class PlayerView
         Modal.Visibility = Visibility.Visible;
         PanelTitle.Text = title;
         PanelScroll.ChangeView(null, 0, null, true);
-        ClosePanel.Focus(FocusState.Keyboard);
+        ClosePanel.Focus(_returnTo != null ? FocusState.Keyboard : FocusState.Programmatic);
         _panelAnimation?.Stop();
         if (_overlay.Animate) _panelAnimation = FadeIn(PanelCard);
     }
@@ -144,6 +144,27 @@ public sealed partial class PlayerView
         PanelRows.Children.Add(toggle);
     }
 
+    private void ShowVideoOptions(Nuvio.Application.Player.IVideoAdjustments video)
+    {
+        Label(video.HdrActive ? "HDR output" : "SDR output");
+        if (video.SuperResolutionSupported)
+            Option(video.SuperResolutionActive ? "RTX Super Resolution · Active" : "RTX Super Resolution",
+                video.SuperResolutionRequested, video.SetSuperResolution);
+
+        var label = Label($"Brightness  {video.Brightness:P0}", true);
+        var slider = new Slider
+        {
+            Minimum = 0, Maximum = 100, StepFrequency = 1, Value = video.Brightness * 100, Margin = new(12, 0, 12, 0)
+        };
+        AutomationProperties.SetName(slider, "Brightness");
+        slider.ValueChanged += (_, args) =>
+        {
+            label.Text = $"Brightness  {args.NewValue:0}%";
+            video.SetBrightness((float)args.NewValue / 100);
+        };
+        PanelRows.Children.Add(slider);
+    }
+
     private void ShowSettings(object sender, RoutedEventArgs args)
     {
         OpenMenu(UiStrings.Current[LabelKey.PlayerActionVideoSettings], sender);
@@ -153,6 +174,7 @@ public sealed partial class PlayerView
             if (_controls.HardwareAvailable)
                 Option("Hardware decoding", _controls.HardwareEnabled, _controls.SetHardware);
             else Label("Hardware decoding unavailable for this video.");
+            if (_controls is Nuvio.Application.Player.IVideoAdjustments video) ShowVideoOptions(video);
             if (party?.Snapshot == null) Option("Hold to play at 2×", _allowBoost, value => _allowBoost = value);
             Row(UiStrings.Current[LabelKey.ComposePlayerSpeed], () => ShowSpeed(sender, args));
             Row(UiStrings.Current[LabelKey.ComposePlayerSubtitles], () => ShowSubtitles(sender, args));

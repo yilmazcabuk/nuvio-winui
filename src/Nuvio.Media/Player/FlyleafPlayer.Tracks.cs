@@ -75,7 +75,7 @@ public sealed partial class FlyleafPlayer
     {
         Chapters = player.Chapters?.Select((chapter, i) => new PlayerChapter(TimeSpan.FromTicks(chapter.StartTime),
             string.IsNullOrWhiteSpace(chapter.Title) ? $"Chapter {i + 1}" : chapter.Title)).ToArray() ?? [];
-        HardwareAvailable = player.Video.HWAcceleration || player.Renderer.Device != null;
+        HardwareAvailable = player.Video.HWAcceleration;
         HardwareEnabled = player.Video.HWAcceleration;
         AudioTracks = player.Audio.Streams.Select(Describe).ToArray();
         SubtitleTracks = player.Subtitles.Streams.Select(Describe).ToArray();
@@ -233,9 +233,9 @@ public sealed partial class FlyleafPlayer
 
     public void SetHardware(bool enabled) => Post(p =>
     {
-        if (p.Video.Stream is not { } video || p.Video.HWAcceleration == enabled) return;
+        if (!HardwareAvailable || p.Video.Stream is not { } video || p.Video.HWAcceleration == enabled) return;
         p.Config.Video.HWAcceleration = enabled;
-        p.Open(video);
+        p.Open(video, defaultAudio: false);
         HardwareEnabled = p.Video.HWAcceleration;
     });
 }
