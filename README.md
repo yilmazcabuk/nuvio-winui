@@ -11,18 +11,25 @@ Use Git LFS and a .NET 11 SDK matching [global.json](global.json). Run the follo
 ```powershell
 git lfs pull
 dotnet restore Nuvio.slnx --locked-mode
+dotnet run --file tools/VerifyPublish.cs -- --native
 dotnet build Nuvio.slnx -c Release --no-restore
 dotnet test tests/Nuvio.Tests -c Release --no-build
-dotnet publish src/Nuvio.Desktop -c Release -r win-x64 --self-contained true --no-restore -o artifacts/win-x64
+dotnet publish src/Nuvio.Desktop -c Release -r win-x64 --self-contained true --no-restore -p:DebugType=None -o artifacts/win-x64
+dotnet run --file tools/VerifyPublish.cs -- artifacts/win-x64
 ./artifacts/win-x64/Nuvio.Desktop.exe
 ```
 
-Keep the publish folder together. It contains the Windows App SDK runtime, .NET, compiled XAML, resource index, fonts and libmpv. The [Windows workflow](.github/workflows/windows-ci.yml) checks those files and the native binary hash. No Kotlin, Java or Rust toolchain or sibling repository is required to build the app.
+Keep the publish folder together. It includes .NET, the Windows App SDK, WinUI views, localized resources, fonts and the [Flyleaf playback libraries](native/win-x64/FFmpeg/NOTICE.md). The [Windows workflow](.github/workflows/windows-ci.yml) checks the native hashes, builds the [preview MSI](docs/windows-installer.md) and compares the administrative image with the published files. The build requires no Kotlin, Java or Rust toolchain or sibling repository.
+
+**Use the unpackaged preview to test alongside the Kotlin release.** The MSI shares its upgrade identity and will replace that installation. [Stage 6](docs/roadmap.md#release-decision) covers upgrade and rollback rehearsals.
 
 ## Try the preview
 
 - Select **Continue Without Account** and **Open video**. In a populated profile, use **Library → Open video**. The app stores the path without copying the video. Removing the library entry leaves the file on disk.
 - The player supports Space to pause, Left and Right to seek, M to mute, F for fullscreen and Escape to return. The existing progress rules ignore known durations below 121 seconds and mark titles watched at 90%. For a repeatable resume check, use the bundled 150-second silent blue clip.
+- Open **Audio** or **Subtitles** to choose tracks, load a local file, adjust delays or add a second caption line. [Subtitle sync](docs/alignment.md) can compare local tracks or estimate timing from speech. The model runs locally. Track choices, delays and video brightness are private to the profile on this PC.
+- Open **Video settings** for fit, per-video rendering options and motion preferences. Press **P** for picture in picture. **Sources** changes streams while retaining progress. **Next episode** appears for eligible episodes. Local videos can open in another player through the Windows app picker.
+- Hover over a featured title or select **Trailer** in Details for supported direct previews. They start muted and never create viewing history. **Trailer on YouTube** opens the public link only when selected.
 - For a self-hosted account, open the upper-left menu to choose an HTTPS server or a local loopback server. Native servers use discovery v2 with API v1. Password, registration and device linking depend on server capabilities. A PIN-protected profile must be unlocked before its library loads.
 - Legacy discovery v1 supports temporary email sign-in to a same-origin Supabase service. Leave **Stay signed in on this PC** unchecked. The client can read profiles and saved titles. Changes to playback and preferences stay on this PC.
 - To restore an account on startup, select **Stay signed in on this PC** in **Server connection** before signing in. The app still requires the profile PIN. Retry a temporary connection failure from the sign-in screen. Choosing a new server verifies its capabilities before forgetting the previous saved sign-in. Use **Sign Out** to remove a saved sign-in or **Server connection → Forget sign-in** to retry local removal without contacting the server.
@@ -87,8 +94,8 @@ To rehearse an upgrade, use the [offline migration tool](docs/migration.md) on c
 
 Sign-in is temporary by default. A remembered account needs a reachable server to refresh its session and open the library. Guest Home can reopen cached titles offline. Remote artwork and playback still need their respective services. For isolated test runs, set `$env:NUVIO_TEST_PROFILE = [Guid]::NewGuid().ToString('N')` before launching. Keep that value across restarts or remove it with `Remove-Item Env:NUVIO_TEST_PROFILE` to return to the regular preview.
 
-The renderer currently produces 1280 × 720 software-composited frames. [Stage 5](docs/roadmap.md#player-acceptance) will replace libmpv with Flyleaf. Additional sync resources, advanced playback, full profile migration and MSI upgrade testing remain open. Use the existing release for daily use.
+Flyleaf presents video directly below native WinUI controls. See [Stage 5 evidence](docs/stage5.md), [player controls](docs/player-controls.md), [Windows integration](docs/windows-integration.md) and [UI languages](docs/localization.md) for tested paths and remaining hardware checks. Use the existing release for daily use until upgrade and recovery testing is complete.
 
 ## References
 
-The [visual fixtures](docs/reference/README.md) pin the original sources. The app icon, wordmark, provider marks, JetBrains Sans files, short video fixture and x64 libmpv binary come from the desktop reference. The catalog artwork comes from the API reference. The longer test clip was generated from a solid color at four frames per second. Keep the [license](LICENSE) and review third-party notices and runtime redistribution before releasing an installer.
+The [visual fixtures](docs/reference/README.md) pin the original sources. The app icon, wordmark, provider marks, JetBrains Sans files and short video fixture come from the desktop reference. The catalog artwork comes from the API reference. The longer test clip was generated from a solid color at four frames per second. Keep the [license](LICENSE) and review third-party notices and runtime redistribution before releasing an installer.
