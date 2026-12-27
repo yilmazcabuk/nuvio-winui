@@ -6,6 +6,7 @@ using Nuvio.Application.Library;
 using Nuvio.Application.Playback;
 using Nuvio.Application.Player;
 using Nuvio.Application.Streams;
+using Nuvio.Domain.Streams;
 using Nuvio.Infrastructure.Library;
 using Nuvio.Infrastructure.Playback;
 using Nuvio.Infrastructure.Streams;
@@ -18,7 +19,7 @@ public sealed class StreamPlaybackJourneyTests : IDisposable
     private readonly DirectoryInfo root = Directory.CreateTempSubdirectory("nuvio-stream-journey-");
 
     [Fact]
-    public async Task RestartResumesTheSameEpisodeAfterTheProviderReplacesItsStreamUrl()
+    public async Task RestartResumesTheSameEpisodeAfterTheProviderChangesIdsAndStreamUrls()
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(25));
         var ct = timeout.Token;
@@ -40,7 +41,7 @@ public sealed class StreamPlaybackJourneyTests : IDisposable
             player.Seek(TimeSpan.FromSeconds(62));
             await WaitForFrameAsync(player, 62, ct);
             await playback.CheckpointAsync();
-            await AssertHistoryAsync(62_000, ct);
+            await AssertHistoryAsync(62_000, "opaque:episode:abc", ct);
         }
         finally { await playback.CloseAsync(); }
 
@@ -49,8 +50,11 @@ public sealed class StreamPlaybackJourneyTests : IDisposable
         {
             var card = Assert.Single(LibraryQuery.ContinueWatching(await restarted.LoadAsync([title], ct)));
             var saved = card.Progress!.Session;
-            var selected = Assert.Single(await discovery.EpisodesAsync(addon.Address, card.Title.ContentId, ct),
-                item => item.VideoId == saved.VideoId);
+            var episodes = await discovery.EpisodesAsync(addon.Address, card.Title.ContentId, ct);
+            var resume = new Episode(saved.VideoId, saved.SeasonNumber!.Value, saved.EpisodeNumber!.Value, "");
+            var selected = resume.ResolveForResume(episodes);
+            Assert.NotNull(selected);
+            Assert.NotEqual(saved.VideoId, selected.VideoId);
             var next = Assert.Single(await discovery.StreamsAsync(addon.Address, card.Title.ContentType, selected.VideoId, ct));
             Assert.NotEqual(first.Url, next.Url);
             var player = await resumed.OpenAsync(restarted.CatalogPlayback(card.Title, next, selected), ct);
@@ -60,7 +64,7 @@ public sealed class StreamPlaybackJourneyTests : IDisposable
         }
         finally { await resumed.CloseAsync(); }
 
-        await AssertHistoryAsync(85_000, ct);
+        await AssertHistoryAsync(85_000, "opaque:episode:def", ct);
     }
 
     private (BrowseLibrary, PlaybackCoordinator) OpenProfile()
@@ -89,13 +93,13 @@ public sealed class StreamPlaybackJourneyTests : IDisposable
         }
     }
 
-    private async Task AssertHistoryAsync(long positionMs, CancellationToken ct)
+    private async Task AssertHistoryAsync(long positionMs, string videoId, CancellationToken ct)
     {
         var saved = Assert.Single(await new JsonPlaybackProgressStore(root.FullName).ReadAsync(1, ct));
         Assert.Equal("show_s2e7", saved.ProgressKey);
         Assert.True(saved.Session.IsCatalog);
         Assert.Equal("show", saved.Session.ParentMetaId);
-        Assert.Equal("opaque:episode:abc", saved.Session.VideoId);
+        Assert.Equal(videoId, saved.Session.VideoId);
         Assert.Equal(2, saved.Session.SeasonNumber);
         Assert.Equal(7, saved.Session.EpisodeNumber);
         Assert.InRange(saved.LastPositionMs, positionMs - 500, positionMs + 500);
@@ -149,14 +153,17 @@ public sealed class StreamPlaybackJourneyTests : IDisposable
                 if (header.StartsWith("Range:", StringComparison.OrdinalIgnoreCase)) range = header[6..].Trim();
 
             var path = Uri.UnescapeDataString(target);
-            if (path == "/stream/series/opaque:episode:abc.json") revision++;
+            var lookup = revision == 0 ? "/stream/series/opaque:episode:abc.json" : "/stream/series/opaque:episode:def.json";
+            if (path == lookup) revision++;
             var json = path switch
             {
                 "/manifest.json" => """{"catalogs":[{"type":"series","id":"shows"}]}""",
                 "/catalog/series/shows.json" => """{"metas":[{"id":"show","type":"series","name":"Example"}]}""",
-                "/meta/series/show.json" =>
+                "/meta/series/show.json" when revision == 0 =>
                     """{"meta":{"videos":[{"id":"opaque:episode:abc","season":2,"episode":7,"title":"Seven"}]}}""",
-                "/stream/series/opaque:episode:abc.json" =>
+                "/meta/series/show.json" =>
+                    """{"meta":{"videos":[{"id":"opaque:episode:abc","season":1,"episode":1,"title":"One"},{"id":"opaque:episode:def","season":2,"episode":7,"title":"Seven"}]}}""",
+                _ when path == lookup =>
                     $$$"""{"streams":[{"url":"{{{Address}}}{{{ClipPath}}}"}]}""",
                 _ => null
             };
