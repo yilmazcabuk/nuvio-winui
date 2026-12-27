@@ -47,6 +47,47 @@ public sealed class ProfilePreferenceTests : IDisposable
     }
 
     [Fact]
+    public void TrackPreferencesExposeDistinctChoicesWithTheKotlinDefaults()
+    {
+        var defaults = new ProfileSettings().TrackLanguages();
+        Assert.Equal("device", defaults.Audio);
+        Assert.Equal("none", defaults.Subtitles);
+        Assert.Equal("tr", defaults.AudioTarget("tr"));
+        Assert.Null(defaults.SubtitleTarget("tr"));
+        var media = new ProfileSettings(PreferredAudioLanguage: "default", PreferredSubtitleLanguage: "device").TrackLanguages();
+        Assert.Null(media.AudioTarget("tr"));
+        Assert.Equal("tr", media.SubtitleTarget("tr"));
+        Assert.Equal(80, PlaybackLanguages.Audio.Distinct().Count());
+        Assert.Equal(80, PlaybackLanguages.Subtitles.Distinct().Count());
+        Assert.Equal(PlaybackLanguages.Audio.Skip(2), PlaybackLanguages.Subtitles.Skip(2));
+        foreach (var tag in PlaybackLanguages.Audio.Skip(2))
+        {
+            var settings = new ProfileSettings(PreferredAudioLanguage: tag, PreferredSubtitleLanguage: tag);
+            Assert.True(settings.IsValid());
+            Assert.Equal(tag, settings.TrackLanguages().AudioTarget("fr"));
+            Assert.Equal(tag, settings.TrackLanguages().SubtitleTarget("en"));
+        }
+    }
+
+    [Theory]
+    [InlineData("none", "default")]
+    [InlineData("original", "forced")]
+    [InlineData("en,fr", "sid=no")]
+    [InlineData("", "en\n")]
+    public async Task UnsupportedTrackChoicesCannotReplaceSavedPreferences(string audio, string subtitles)
+    {
+        var settings = Open();
+        await settings.SaveAsync(new(PreferredAudioLanguage: "pt-BR", PreferredSubtitleLanguage: "zh-TW"));
+        var saved = settings.Current;
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
+            settings.SaveAsync(saved with { PreferredAudioLanguage = audio }));
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
+            settings.SaveAsync(saved with { PreferredSubtitleLanguage = subtitles }));
+        await settings.LoadAsync();
+        Assert.Equal(saved, settings.Current);
+    }
+
+    [Fact]
     public async Task SearchesRemainLocalToOneProfileUntilCleared()
     {
         var settings = Open();

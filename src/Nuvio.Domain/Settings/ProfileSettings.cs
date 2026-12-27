@@ -1,3 +1,5 @@
+using Nuvio.Domain.Playback;
+
 namespace Nuvio.Domain.Settings;
 
 public enum LibrarySort { Default, AddedDescending, AddedAscending, TitleAscending, TitleDescending }
@@ -44,4 +46,6 @@ public sealed record ProfileSettings(
         PlaybackLanguages.IsSubtitle(PreferredSubtitleLanguage);
 
     public bool CanRotate(bool animationsEnabled) => RotateFeatured && animationsEnabled;
+
+    public TrackLanguages TrackLanguages() => new(PreferredAudioLanguage, PreferredSubtitleLanguage);
 }
