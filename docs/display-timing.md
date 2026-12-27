@@ -47,3 +47,32 @@ foreach ($run in 1..3) {
 ```
 
 A zero exit code means playback reached the sampling endpoint. Check coverage in the report before interpreting any timing figure. An unavailable time is an open check.
+
+## Sustained fullscreen playback
+
+The extended WinUI probe at `e746bec` measured two three-minute runs on Windows 11 build 26300. The RTX 4080 Laptop GPU decoded both local 3840 × 2160 H.264 sources in hardware. The fullscreen target was 2560 × 1600 at 240 Hz in SDR on an isolated desktop. Both sources carried silent AAC. Each sample starts at one second of playback. The probe reports aggregate process CPU time, including the sampler, rather than GPU utilization.
+
+| Source | Consecutive pairs | Batches | Median / p95 / max interval | CPU misses | CPU / wall seconds | Handles at 1s → 180s | Close |
+| --- | ---: | ---: | --- | ---: | --- | --- | ---: |
+| Repeated video with original audio | 10,712 | 7 | 16.67 / 20.83 / 41.67 ms | 0 | 19.72 / 180.08 | 1,847 → 1,719 | 96 ms |
+| Uniform video timestamps with continuous audio | 10,727 | 6 | 16.67 / 16.67 / 33.33 ms | 1 | 20.48 / 180.07 | 1,851 → 1,717 | 87 ms |
+
+Both runs recorded zero invalid refresh pairs, a 307 MiB peak working set, a 277 MiB final sample and zero registered players after close. Each row is one run. These figures cannot establish a performance improvement or exclude a slow leak.
+
+The first source had eleven long intervals at the sixteen-second joins. Its sorted video presentation timestamps advanced by 584 ticks at those joins instead of the usual 256 ticks per frame on a 15,360 Hz clock. The DXGI histogram also included eleven intervals above 35 ms. There was no frame-by-frame correlation. The second fixture keeps all 11,519 video intervals at 256 ticks. Use that fixture to avoid introducing the join gaps.
+
+Using the [existing 16-second UHD clip](stage5.md#uhd-playback-and-windows-follow-up) and the timing build above, run the following in a dedicated test session. Use fresh filenames for each capture.
+
+```powershell
+ffmpeg -stream_loop 11 -i artifacts/uhd-s6.mp4 -map 0:v -map 0:a -c copy artifacts/uhd-sustained.mp4
+ffmpeg -i artifacts/uhd-s6.mp4 -map 0:v -c:v copy artifacts/uhd-source7.mp4
+ffmpeg -stream_loop 11 -i artifacts/uhd-source7.mp4 -f lavfi -i 'anullsrc=sample_rate=48000:channel_layout=stereo:d=192' `
+    -map 0:v -map 1:a -c:v copy -c:a aac artifacts/uhd-even7.mp4
+foreach ($name in 'uhd-sustained', 'uhd-even7') {
+    $clip = (Resolve-Path "artifacts/$name.mp4").Path
+    $child = Start-Process "$folder/Nuvio.Desktop.exe" -WindowStyle Hidden -PassThru -Wait `
+        -ArgumentList @('--check-dxgi', ('"' + $clip + '"'), '180', '--fullscreen')
+    if ($child.ExitCode) { throw "Probe failed for $name" }
+    Get-Content "$folder/dxgi-timing.txt" | Tee-Object "artifacts/$name.txt"
+}
+```
