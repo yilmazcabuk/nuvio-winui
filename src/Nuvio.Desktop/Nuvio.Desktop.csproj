@@ -42,4 +42,5 @@
       </ResolvedFileToPublish>
     </ItemGroup>
   </Target>
+  <Import Project="../../packaging/ClientConfiguration.targets" />
 </Project>
