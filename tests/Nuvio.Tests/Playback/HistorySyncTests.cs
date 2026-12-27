@@ -40,6 +40,37 @@ public sealed class HistorySyncTests : IDisposable
         Assert.Equal(1, preferences.Reads);
     }
 
+    [Fact]
+    public async Task ReopeningUsesTheCurrentRowsEvenWhenOlderTransactionsLeaveTheCursorUnchanged()
+    {
+        ProfileSyncCoordinator Open() => new(new ProfileSyncService(
+            new ProfileSettingsService(new JsonProfileSettingsStore(root.FullName)),
+            new SavedLibraryService(new ProtectedLibraryStore(root.FullName, b => b, b => b), 2, TimeProvider.System),
+            Sync("A")), default, TimeProvider.System);
+        var session = Open();
+        await Play("A").RecordAsync(Episode, 17000, 180000);
+        await session.RequestAsync(ProfileResources.History);
+        var original = Assert.Single(server.Progress.Values);
+
+        // Both changes committed after a higher event was observed. The delta endpoint has nothing newer.
+        var added = Episode with { EpisodeNumber = 5 };
+        server.Progress.Clear();
+        server.Progress[added.DefaultProgressKey()] = original with
+            { ProgressKey = added.DefaultProgressKey(), Episode = 5, Position = 21000 };
+        Assert.Equal(ProfileResources.None, (await session.RequestAsync(ProfileResources.History))!.Changed);
+        Assert.Equal(17000, await Play("A").ResumeAsync(Episode, 0));
+        Assert.Equal(0, await Play("A").ResumeAsync(added, 0));
+
+        var pending = Episode with { EpisodeNumber = 6 };
+        await Play("A").RecordAsync(pending, 33000, 180000);
+        var result = await Open().RequestAsync(ProfileResources.History);
+        Assert.Equal(new ProfileSyncResult(ProfileResources.History, ProfileResources.None), result);
+        Assert.Equal(0, await Play("A").ResumeAsync(Episode, 0));
+        Assert.Equal(21000, await Play("A").ResumeAsync(added, 0));
+        Assert.Equal(33000, server.Progress[pending.DefaultProgressKey()].Position);
+        Assert.Equal(2, server.Progress.Count);
+    }
+
     private sealed class BrokenPreferences : IProfileSettingsRemote
     {
         public int Reads { get; private set; }
