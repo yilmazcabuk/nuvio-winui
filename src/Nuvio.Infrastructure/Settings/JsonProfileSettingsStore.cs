@@ -44,7 +44,16 @@ public sealed class JsonProfileSettingsStore(string profileDirectory) : IProfile
             var document = await ReadDocumentAsync(path, null, ct).ConfigureAwait(false);
             var value = Decode(document.Settings);
             original = document;
-            return ProfileSettingsState.Restore(value, document.Pending) with
+            var pending = document.Pending;
+            if (pending == PreferenceFields.All)
+            {
+                // Earlier files could mark every known field as "All". Newly introduced defaults
+                // must not overwrite choices that already exist on another device.
+                foreach (var field in Enum.GetValues<PreferenceFields>())
+                    if (field != PreferenceFields.All && !document.Settings.ContainsKey(field.ToString()))
+                        pending &= ~field;
+            }
+            return ProfileSettingsState.Restore(value, pending) with
             {
                 LocalSearches = SearchHistory.Normalize(document.LocalSearches ?? [])
             };
@@ -107,7 +116,9 @@ public sealed class JsonProfileSettingsStore(string profileDirectory) : IProfile
         [nameof(value.Filter)] = value.Filter.ToString(),
         [nameof(value.ColorTheme)] = value.ColorTheme.ToString(),
         [nameof(value.Amoled)] = value.Amoled,
-        [nameof(value.RecentSearchesEnabled)] = value.RecentSearchesEnabled
+        [nameof(value.RecentSearchesEnabled)] = value.RecentSearchesEnabled,
+        [nameof(value.PreferredAudioLanguage)] = value.PreferredAudioLanguage,
+        [nameof(value.PreferredSubtitleLanguage)] = value.PreferredSubtitleLanguage
     };
 
     private static ProfileSettings Decode(JsonObject fields)

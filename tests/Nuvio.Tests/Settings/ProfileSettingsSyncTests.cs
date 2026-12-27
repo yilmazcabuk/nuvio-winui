@@ -85,6 +85,37 @@ public sealed class ProfileSettingsSyncTests : IDisposable
     }
 
     [Fact]
+    public async Task TrackEditsMergeSeparatelyWhenDifferentDevicesChangeDifferentLanguages()
+    {
+        var first = Open();
+        var second = Open("b");
+        await first.SaveAsync(new(PreferredAudioLanguage: "default"));
+        await second.SaveAsync(new(PreferredSubtitleLanguage: "es-419"));
+        await first.SyncAsync();
+        var restarted = Open("b");
+        Assert.True(await restarted.SyncAsync());
+        Assert.True(await first.SyncAsync());
+        Assert.Equal(first.Current, restarted.Current);
+        Assert.Equal(new ProfileSettings(PreferredAudioLanguage: "default", PreferredSubtitleLanguage: "es-419"), server.Saved);
+        Assert.False(first.HasPendingChanges);
+        Assert.False(restarted.HasPendingChanges);
+    }
+
+    [Fact]
+    public async Task OlderAllFieldsMarkerDoesNotOverwriteNewerRemoteTrackPreferences()
+    {
+        var folder = root.CreateSubdirectory("a");
+        await File.WriteAllTextAsync(Path.Combine(folder.FullName, "settings.json"),
+            """{"Version":1,"Settings":{"StartFullscreen":true},"Pending":"All"}""");
+        server.Saved = new(PreferredAudioLanguage: "tr", PreferredSubtitleLanguage: "zh-TW");
+        var client = Open();
+        await client.SyncAsync();
+        Assert.Equal(new ProfileSettings(StartFullscreen: true, PreferredAudioLanguage: "tr", PreferredSubtitleLanguage: "zh-TW"),
+            server.Saved);
+        Assert.Equal(server.Saved, client.Current);
+    }
+
+    [Fact]
     public async Task AnAcknowledgementCannotClearEditsMadeDuringTheRequest()
     {
         var client = Open();

@@ -22,7 +22,8 @@ public sealed partial class NativeAccountTests
             var local = Path.Combine(root.FullName, "settings.json");
             await File.WriteAllTextAsync(local, """
                 {"Version":1,"Settings":{"RotationSeconds":20,"ProviderToken":"local-secret",
-                 "ColorTheme":"Jade","Amoled":true,"RecentSearchesEnabled":true},
+                 "ColorTheme":"Jade","Amoled":true,"RecentSearchesEnabled":true,
+                 "PreferredAudioLanguage":"es-419","PreferredSubtitleLanguage":"tr"},
                  "Private":"local-private","LocalSearches":["local-query"]}
                 """);
             var settings = new ProfileSettingsService(new JsonProfileSettingsStore(root.FullName), profile, 1);
@@ -54,6 +55,8 @@ public sealed partial class NativeAccountTests
             Assert.True(fields.GetProperty("RecentSearchesEnabled").GetBoolean());
             Assert.True(fields.GetProperty("Amoled").GetBoolean());
             Assert.Equal("Jade", fields.GetProperty("ColorTheme").GetString());
+            Assert.Equal("es-419", fields.GetProperty("PreferredAudioLanguage").GetString());
+            Assert.Equal("tr", fields.GetProperty("PreferredSubtitleLanguage").GetString());
             Assert.DoesNotContain("local-", sent.GetRawText());
             Assert.DoesNotContain("Pending", sent.GetRawText());
             Assert.DoesNotContain("FutureChoice", await File.ReadAllTextAsync(local));
@@ -75,7 +78,7 @@ public sealed partial class NativeAccountTests
         await profile.PushSettingsAsync(1, basis, new ProfileSettings(Filter: LibraryFilter.Unwatched), default);
         var fields = handler.Calls[^1].Data.GetProperty("settings").GetProperty("preferences");
         Assert.Equal("Unwatched", fields.GetProperty("Filter").GetString());
-        Assert.Equal(9, fields.EnumerateObject().Count());
+        Assert.Equal(11, fields.EnumerateObject().Count());
     }
 
     [Theory]
@@ -83,6 +86,8 @@ public sealed partial class NativeAccountTests
     [InlineData("""{"settings":{"version":1,"preferences":{"UnknownOnly":true}}}""")]
     [InlineData("""{"settings":{"version":1,"preferences":{"RotationSeconds":-1}}}""")]
     [InlineData("""{"settings":{"version":1,"preferences":{"Sort":"unexpected"}}}""")]
+    [InlineData("""{"settings":{"version":1,"preferences":{"PreferredAudioLanguage":"en,fr"}}}""")]
+    [InlineData("""{"settings":{"version":1,"preferences":{"PreferredSubtitleLanguage":"default"}}}""")]
     [InlineData("""{"settings":{"version":1,"preferences":{"RotateFeatured":false,"RotateFeatured":true}}}""")]
     [InlineData("""{"settings":null}""")]
     public async Task MalformedOrUnrecognizedSettingsAreNeverReplaced(string payload)
