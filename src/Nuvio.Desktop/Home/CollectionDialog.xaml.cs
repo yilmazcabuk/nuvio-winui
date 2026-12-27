@@ -81,6 +81,8 @@ public sealed partial class CollectionDialog : ContentDialog
         Append.IsEnabled = Folder != null;
         Contents.ItemsSource = Folder?.Items;
         Sources.ItemsSource = Folder?.Sources.Select(s => $"{s.CatalogId ?? s.Provider} · {s.MediaType}").ToArray();
+        Contents.SelectedIndex = Contents.Items.Count - 1;
+        Sources.SelectedIndex = Sources.Items.Count - 1;
     }
 
     private string? ReadLabel()
