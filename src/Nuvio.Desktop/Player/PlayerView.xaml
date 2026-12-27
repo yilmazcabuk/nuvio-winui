@@ -51,6 +51,11 @@
             <!-- The vector paths retain the original Nuvio player icon geometry. -->
             <StackPanel x:Name="Header" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top"
                         Spacing="10" Background="Transparent" PointerEntered="ControlsEntered" PointerExited="ControlsExited">
+                <Button x:Name="WatchParty" Style="{StaticResource HeaderButton}" Click="ShowParty" Visibility="Collapsed"
+                        AutomationProperties.AutomationId="PlayerParty" AutomationProperties.Name="Watch party"
+                        ToolTipService.ToolTip="Watch party">
+                    <FontIcon Glyph="&#xE716;" FontSize="21"/>
+                </Button>
                 <Button x:Name="Fullscreen" Style="{StaticResource HeaderButton}" Click="ToggleFullscreen"
                         ToolTipService.ToolTip="Fullscreen (F)" AutomationProperties.Name="Fullscreen">
                     <Grid>

@@ -92,6 +92,7 @@ public sealed partial class PlayerView : UserControl
     {
         if (_detached) return;
         _detached = true;
+        CloseParty();
         _timer.Stop();
         _timer.Tick -= RefreshPlayer;
         IsHitTestVisible = false;
@@ -149,8 +150,11 @@ public sealed partial class PlayerView : UserControl
         if (_seekAt != 0 && now >= _seekAt)
         {
             _seekAt = 0;
-            Seeking?.Invoke();
-            _player.Seek(_requestedPosition);
+            if (!TryPartyControl(position: (long)_requestedPosition.TotalMilliseconds))
+            {
+                Seeking?.Invoke();
+                _player.Seek(_requestedPosition);
+            }
         }
         if (_hideMessageAt != 0 && now >= _hideMessageAt)
         {
@@ -314,7 +318,8 @@ public sealed partial class PlayerView : UserControl
     private void TogglePlayback()
     {
         Reveal();
-        _player.SetPaused(!_player.Snapshot.IsPaused);
+        var paused = !_player.Snapshot.IsPaused;
+        if (!TryPartyControl(paused)) _player.SetPaused(paused);
     }
 
     private void ToggleFit(object sender, RoutedEventArgs args)

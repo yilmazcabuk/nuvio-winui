@@ -1,0 +1,58 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Nuvio.Application.Party;
+using Nuvio.Desktop.Party;
+using Nuvio.Domain.Playback;
+using Nuvio.Domain.Party;
+
+namespace Nuvio.Desktop.Player;
+
+public sealed partial class PlayerView
+{
+    private PartySession? party;
+    private PartyPanel? partyPanel;
+    private ContentDialog? partyDialog;
+
+    internal void EnableParty(PartyService service, PlaybackSession session)
+    {
+        if (PartyMedia.From(session) == null) return;
+        party = service.Open(session, _player);
+        WatchParty.Visibility = Visibility.Visible;
+    }
+
+    private async void ShowParty(object sender, RoutedEventArgs args)
+    {
+        if (_detached || party == null || partyDialog != null) return;
+        partyPanel ??= new PartyPanel(party);
+        partyDialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = "Watch party",
+            Content = partyPanel,
+            CloseButtonText = "Back to player",
+            RequestedTheme = ElementTheme.Dark
+        };
+        try { await partyDialog.ShowAsync(); }
+        catch (System.Runtime.InteropServices.COMException) when (_detached) { }
+        finally
+        {
+            partyDialog.Content = null;
+            partyDialog = null;
+        }
+    }
+
+    private bool TryPartyControl(bool? paused = null, long? position = null)
+    {
+        if (party?.Snapshot == null || partyPanel == null) return false;
+        if (!party.CanControl) ShowMessage(party.Connected ? "Only the host controls playback" : "Reconnecting…");
+        else partyPanel.ChangePlayback(paused, position);
+        return true;
+    }
+
+    private void CloseParty()
+    {
+        partyDialog?.Hide();
+        if (partyPanel != null) partyPanel.Detach();
+        else if (party != null) _ = party.DisposeAsync();
+    }
+}

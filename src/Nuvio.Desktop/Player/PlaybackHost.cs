@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml;
+using Nuvio.Application.Party;
 using Nuvio.Application.Playback;
 using Nuvio.Application.Player;
 using Nuvio.Application.Tracking;
@@ -10,6 +11,7 @@ internal sealed class PlaybackHost
 {
     private readonly PlaybackCoordinator coordinator;
     private readonly TrackingService? tracking;
+    private readonly PartyService? party;
     private TrackingPlayback? reports;
     private Task? close;
     private readonly DispatcherTimer checkpoint = new() { Interval = TimeSpan.FromSeconds(15) };
@@ -24,10 +26,11 @@ internal sealed class PlaybackHost
     public event Action? SaveFailed;
     public event Action? CheckpointSaved;
 
-    public PlaybackHost(PlaybackCoordinator coordinator, TrackingService? tracking = null)
+    public PlaybackHost(PlaybackCoordinator coordinator, TrackingService? tracking = null, PartyService? party = null)
     {
         this.coordinator = coordinator;
         this.tracking = tracking;
+        this.party = party;
         checkpoint.Tick += OnCheckpoint;
     }
 
@@ -36,6 +39,7 @@ internal sealed class PlaybackHost
         var player = await coordinator.OpenAsync(request);
         if (closing) return null;
         view = new(player, request.Session.Title) { IsFullscreen = fullscreen };
+        if (party != null) view.EnableParty(party, request.Session);
         view.BackRequested += (_, _) => Back?.Invoke();
         view.FullscreenRequested += (_, _) => ToggleFullscreen?.Invoke();
         view.Paused += OnCheckpoint;

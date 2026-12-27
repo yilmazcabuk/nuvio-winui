@@ -1,0 +1,70 @@
+<UserControl
+    x:Class="Nuvio.Desktop.Party.PartyPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    FontFamily="{StaticResource BodyFace}" Foreground="{StaticResource PrimaryText}">
+    <UserControl.Resources>
+        <Style x:Key="Hint" TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Foreground" Value="{StaticResource SecondaryText}"/>
+            <Setter Property="FontSize" Value="14"/>
+        </Style>
+    </UserControl.Resources>
+    <StackPanel Spacing="12">
+        <TextBlock x:Name="Notice" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite"/>
+        <ContentControl x:Name="Controls" HorizontalContentAlignment="Stretch">
+            <StackPanel Spacing="12">
+                <StackPanel x:Name="Entry" Spacing="12">
+                    <TextBlock x:Name="Intro" Style="{StaticResource Hint}"/>
+                    <Button x:Name="CreateRoom" Content="Start a party" Click="StartParty" Style="{StaticResource PrimaryButton}"
+                            AutomationProperties.AutomationId="PartyStart"/>
+                    <TextBox x:Name="Code" Header="Room code" PlaceholderText="ABC 234" MaxLength="12" CharacterCasing="Upper"
+                             AutomationProperties.AutomationId="PartyCode"/>
+                    <Button Content="Join party" Click="Join" Style="{StaticResource DialogAction}" AutomationProperties.AutomationId="PartyJoin"/>
+                </StackPanel>
+                <StackPanel x:Name="Active" Visibility="Collapsed" Spacing="12">
+                    <Border Background="{StaticResource FieldSurface}" Padding="16" CornerRadius="18">
+                        <StackPanel Spacing="6">
+                            <TextBlock x:Name="RoomCode" AutomationProperties.AutomationId="PartyRoom"
+                                       FontFamily="{StaticResource DisplayFace}" IsTextSelectionEnabled="True" FontSize="26"/>
+                            <TextBlock x:Name="RoomTitle" TextWrapping="Wrap" FontFamily="{StaticResource StrongFace}"/>
+                            <TextBlock x:Name="Members" Style="{StaticResource Hint}"/>
+                            <TextBlock x:Name="Access" Style="{StaticResource Hint}"/>
+                        </StackPanel>
+                    </Border>
+                    <StackPanel x:Name="Transport" Spacing="8">
+                        <Button x:Name="Pause" Click="TogglePlayback" Style="{StaticResource DialogAction}"
+                                AutomationProperties.AutomationId="PartyPause"/>
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                            <Button Content="−10 s" Click="Rewind" Style="{StaticResource DialogAction}" AutomationProperties.AutomationId="PartyBack"/>
+                            <Button Content="+10 s" Click="Forward" Style="{StaticResource DialogAction}" Grid.Column="1"
+                                    AutomationProperties.AutomationId="PartyForward"/>
+                        </Grid>
+                    </StackPanel>
+                    <StackPanel x:Name="HostControls" Spacing="8">
+                        <CheckBox x:Name="HostOnly" Content="Only the host can control playback" Click="Permissions"
+                                  AutomationProperties.AutomationId="PartyHostOnly"/>
+                        <ComboBox x:Name="Guests" Header="Guests" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="PartyGuests"/>
+                        <Button x:Name="RemoveMember" Content="Remove guest" Click="Remove" Style="{StaticResource DialogAction}"
+                                AutomationProperties.AutomationId="PartyRemove"/>
+                    </StackPanel>
+                    <TextBlock Text="Chat" FontFamily="{StaticResource StrongFace}" FontSize="16"/>
+                    <ScrollViewer x:Name="ChatScroll" MaxHeight="176">
+                        <TextBlock x:Name="Chat" IsTextSelectionEnabled="True" TextWrapping="Wrap"
+                                   AutomationProperties.AutomationId="PartyChat"/>
+                    </ScrollViewer>
+                    <TextBox x:Name="Message" PlaceholderText="Write a message" MaxLength="500" AutomationProperties.AutomationId="PartyMessage"/>
+                    <Button Content="Send" Style="{StaticResource DialogAction}" Click="Send" AutomationProperties.AutomationId="PartySend"/>
+                    <Button Content="Leave party" Style="{StaticResource DialogAction}" Click="Leave" AutomationProperties.AutomationId="PartyLeave"/>
+                    <Button x:Name="EndRoom" Content="End party for everyone" Style="{StaticResource DialogAction}" Click="End"
+                            AutomationProperties.AutomationId="PartyEnd"/>
+                </StackPanel>
+            </StackPanel>
+        </ContentControl>
+        <StackPanel x:Name="Confirm" Spacing="8" Visibility="Collapsed">
+            <TextBlock x:Name="Prompt" TextWrapping="Wrap"/>
+            <Button Content="Confirm" Click="Proceed" Style="{StaticResource PrimaryButton}" AutomationProperties.AutomationId="PartyConfirm"/>
+            <Button Content="Cancel" Click="Cancel" Style="{StaticResource DialogAction}"/>
+        </StackPanel>
+    </StackPanel>
+</UserControl>
