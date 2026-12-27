@@ -28,6 +28,17 @@ internal class TitleCard(LibraryEntry entry)
     {
         get
         {
+            if (entry.IsPremiere && entry.NextEpisode?.Released is { } premiere)
+            {
+                if (!entry.IsUpcoming) return "Premiere";
+                var days = (premiere.ToLocalTime().Date - DateTime.Today).Days;
+                return days switch
+                {
+                    <= 0 => "Premieres Today",
+                    1 => "Premieres Tomorrow",
+                    _ => $"Premieres in {days} days"
+                };
+            }
             if (entry.IsUpcoming && entry.NextEpisode?.Released is { } release)
                 return release.ToLocalTime().ToString("MMM d", CultureInfo.CurrentCulture);
             if (entry.NextEpisode != null) return "Next Up";

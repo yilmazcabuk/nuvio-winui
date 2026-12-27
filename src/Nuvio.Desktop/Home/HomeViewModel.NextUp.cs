@@ -35,7 +35,7 @@ internal sealed partial class HomeViewModel
         try
         {
             await foreach (var item in nextUp.ResolveAsync(entries, Settings.HiddenNextUp, request.Token,
-                preferences.ShowUnairedNextUp, preferences.PreferFurthestEpisode, artwork))
+                preferences.ShowUnairedNextUp, preferences.PreferFurthestEpisode, artwork, preferences.ShowPremieres))
             {
                 if (request.IsCancellationRequested) return;
                 if (item.ResumeMetadata is { } episode)
@@ -58,6 +58,11 @@ internal sealed partial class HomeViewModel
                 if (previous != HasRecent) OnPropertyChanged(nameof(HasRecent));
                 if (hadUpcoming != HasUpcoming) OnPropertyChanged(nameof(HasUpcoming));
                 ContinuationChanged?.Invoke(item.Title.ContentId);
+            }
+            if (nextUp.NextRefreshDelay is { } delay)
+            {
+                await Task.Delay(delay, request.Token);
+                if (!request.IsCancellationRequested) RefreshNextUp();
             }
         }
         catch (OperationCanceledException) when (request.IsCancellationRequested) { }
