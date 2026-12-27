@@ -1,6 +1,9 @@
+using System.Diagnostics;
+using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
 using System.Security.Cryptography;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 if (args.Length is not (1 or 2)) throw new ArgumentException("Specify the publish directory and optional installation.");
 var source = Path.GetFullPath("src/Nuvio.Desktop");
@@ -11,6 +14,14 @@ string[] required =
     "Nuvio.Application.dll", "Nuvio.Domain.dll", "Nuvio.Infrastructure.dll", "Nuvio.Media.dll", "Nuvio.Windows.dll",
     "coreclr.dll", "hostfxr.dll", "Microsoft.UI.Xaml.dll", "Microsoft.WindowsAppRuntime.dll",
     "Assets/Wordmark.png", "Assets/Fonts/jetbrains_sans_regular.ttf", "Assets/Details/rating_tmdb.png",
+    "Assets/Fonts/jetbrains_sans_semibold.ttf", "Assets/Fonts/jetbrains_sans_bold.ttf",
+    "LICENSE", "Notices/Attribution.md", "Notices/Acornima-LICENSE.txt", "Notices/Acornima-NOTICE.txt",
+    "Notices/Jint-LICENSE.txt", "Notices/CommunityToolkit.Mvvm/License.md", "Notices/MonoTorrent/LICENSE",
+    "Notices/Mono.Nat/LICENSE.md", "Notices/ReusableTasks/LICENSE.md", "Notices/Microsoft.WindowsAppSDK/NOTICE.txt",
+    "Notices/Microsoft.WindowsAppSDK/license.txt", "Notices/Microsoft.WindowsAppSDK.WinUI/NOTICE.txt",
+    "Notices/Microsoft.NETCore.App.Runtime.win-x64/LICENSE.TXT", "Notices/Microsoft.NETCore.App.Runtime.win-x64/THIRD-PARTY-NOTICES.TXT",
+    "Notices/Microsoft.WindowsDesktop.App.Runtime.win-x64/LICENSE", "Notices/Microsoft.Web.WebView2/LICENSE.txt",
+    "Notices/Microsoft.Windows.AI.MachineLearning/ThirdPartyNotices.txt",
     "Assets/Servers/jellyfin_logo.png", "Assets/Tracking/trakt_logo_wordmark.svg",
     "Assets/Tracking/simkl_logo_wordmark.svg", "Assets/Tracking/mdblist_logo.svg",
     "Jint.dll", "Acornima.dll", "MonoTorrent.dll", "MonoTorrent.Client.dll", "MonoTorrent.Dht.dll",
@@ -58,6 +69,7 @@ foreach (var root in args.Select(Path.GetFullPath))
             if (pe.PEHeaders.CoffHeader.Machine != Machine.Amd64) throw new InvalidDataException($"Expected x64 {relative}");
         }
     }
+    VerifyClientMetadata(root);
     using var runtime = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "Nuvio.Desktop.runtimeconfig.json")));
     var included = runtime.RootElement.GetProperty("runtimeOptions").GetProperty("includedFrameworks")
         .EnumerateArray().Select(entry => entry.GetProperty("name").GetString()).ToHashSet();
@@ -67,7 +79,11 @@ foreach (var root in args.Select(Path.GetFullPath))
     {
         var name = Path.GetFileName(path).ToLowerInvariant();
         if (name is "java.exe" or "javaw.exe" or "jvm.dll" or "nuvio_core.dll" || name.StartsWith("libmpv") ||
-            name.EndsWith(".jar") || name.EndsWith(".pfx")) throw new InvalidDataException($"Unexpected {name}");
+            name.EndsWith(".jar")) throw new InvalidDataException($"Unexpected {name}");
+        if (name is "secrets.json" or "credentials.json" or "local.properties" || name.StartsWith(".env") ||
+            name.StartsWith("nuviosync-backup-") || Path.GetExtension(name) is
+                ".pfx" or ".p12" or ".pem" or ".snk" or ".key" or ".jks" or ".log" or ".pubxml" or ".user")
+            throw new InvalidDataException("Unexpected private material or build output in the release tree.");
     }
     Console.WriteLine($"Verified {expected.Length} required files including {views.Length} views in {root}");
 }
@@ -91,4 +107,36 @@ static string Hash(string path)
 {
     using var stream = File.OpenRead(path);
     return Convert.ToHexString(SHA256.HashData(stream));
+}
+
+// Read custom attributes as data. Verifying an MSI image must never execute its launcher or assemblies.
+static void VerifyClientMetadata(string root)
+{
+    using var pe = new PEReader(File.OpenRead(Path.Combine(root, "Nuvio.Desktop.dll")));
+    var metadata = pe.GetMetadataReader();
+    var fields = new Dictionary<string, string>(StringComparer.Ordinal);
+    foreach (var handle in metadata.GetAssemblyDefinition().GetCustomAttributes())
+    {
+        var attribute = metadata.GetCustomAttribute(handle);
+        if (attribute.Constructor.Kind != HandleKind.MemberReference) continue;
+        var parent = metadata.GetMemberReference((MemberReferenceHandle)attribute.Constructor).Parent;
+        if (parent.Kind != HandleKind.TypeReference) continue;
+        var type = metadata.GetTypeReference((TypeReferenceHandle)parent);
+        if (!metadata.StringComparer.Equals(type.Namespace, "System.Reflection") ||
+            !metadata.StringComparer.Equals(type.Name, "AssemblyMetadataAttribute")) continue;
+        var reader = metadata.GetBlobReader(attribute.Value);
+        if (reader.ReadUInt16() != 1 || reader.ReadSerializedString() is not { } key ||
+            reader.ReadSerializedString() is not { } value || !fields.TryAdd(key, value))
+            throw new InvalidDataException("Missing or duplicate assembly metadata.");
+    }
+    var version = FileVersionInfo.GetVersionInfo(Path.Combine(root, "Nuvio.Desktop.exe")).ProductVersion?.Split('+')[0];
+    var expected = Environment.GetEnvironmentVariable("NuvioUpdateRepository");
+    var repository = fields.GetValueOrDefault("NuvioUpdateRepository") ?? "";
+    if (string.IsNullOrWhiteSpace(version) || fields.GetValueOrDefault("NuvioReleaseVersion") != version ||
+        fields.GetValueOrDefault("NuvioDiagnostics") != "LocalOnly" ||
+        !Regex.IsMatch(repository, @"\A[a-zA-Z0-9][a-zA-Z0-9-]{0,38}/[a-zA-Z0-9][a-zA-Z0-9_.-]{0,99}\z") ||
+        !string.IsNullOrEmpty(expected) && !repository.Equals(expected, StringComparison.OrdinalIgnoreCase) ||
+        fields.TryGetValue("NuvioDiscordApplicationId", out var appId) && !Regex.IsMatch(appId, @"\A[1-9][0-9]{15,19}\z"))
+        throw new InvalidDataException("Invalid client version, update feed, diagnostics or Discord metadata.");
+    Console.WriteLine($"Verified public client configuration for {version} with release repository {repository}.");
 }
