@@ -22,6 +22,7 @@ public sealed partial class SettingsDialog : ContentDialog
         (LibraryFilter.Unwatched, "Unwatched")
     ];
     private readonly ProfileSettingsService settings;
+    private readonly ProfileSettings opened;
     private readonly WindowsSettingsPicker picker;
     private readonly CancellationToken lifetime;
     private bool transferring;
@@ -35,16 +36,19 @@ public sealed partial class SettingsDialog : ContentDialog
         bool animationsEnabled, CancellationToken lifetime)
     {
         this.settings = settings;
+        opened = settings.Current;
         this.picker = picker;
         this.lifetime = lifetime;
         InitializeComponent();
         WatchingAs.Text = $"Watching as {profileName}";
         Sync.Visibility = signedIn;
+        if (signedIn == Visibility.Visible)
+            SaveHint.Text = "Changes are saved when you leave Settings and sync across WinUI devices for this profile.";
         ReducedMotion.Visibility = animationsEnabled ? Visibility.Collapsed : Visibility.Visible;
         Interval.ItemsSource = ProfileSettings.RotationIntervals.Select(seconds => $"{seconds} seconds").ToArray();
         SortOrder.ItemsSource = SortChoices.Select(choice => choice.Label).ToArray();
         WatchFilter.ItemsSource = FilterChoices.Select(choice => choice.Label).ToArray();
-        Populate(settings.Current);
+        Populate(opened);
     }
 
     private void Populate(ProfileSettings value)
@@ -144,7 +148,7 @@ public sealed partial class SettingsDialog : ContentDialog
         if (discard || lifetime.IsCancellationRequested) return;
         if (PreviewingImport && args.Result != ContentDialogResult.Primary) return;
         var draft = Draft();
-        if (!reset && !PreviewingImport && draft == settings.Current) return;
+        if (!reset && !PreviewingImport && draft == opened) return;
 
         // Finish saving this profile before the host can open a provider dialog, sync or sign out.
         var deferral = args.GetDeferral();
@@ -152,7 +156,7 @@ public sealed partial class SettingsDialog : ContentDialog
         Fields.IsHitTestVisible = false;
         try
         {
-            await settings.SaveAsync(draft, lifetime);
+            await settings.SaveDraftAsync(reset || PreviewingImport ? null : opened, draft, lifetime);
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException)

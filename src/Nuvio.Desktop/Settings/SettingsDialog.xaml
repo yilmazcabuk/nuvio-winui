@@ -59,7 +59,8 @@
                     <TextBlock x:Name="SaveHint" Style="{StaticResource Description}" Text="Changes are saved to this profile when you leave Settings."/>
                 </StackPanel>
                 <Button x:Name="Sync" Grid.Column="1" Style="{StaticResource NuvioButton}" Height="40" CornerRadius="14"
-                        Padding="12,0" FontSize="14" Content="Sync library" Click="SyncLibrary"
+                        Padding="12,0" FontSize="14" Content="Sync now" Click="SyncLibrary"
+                        AutomationProperties.HelpText="Sync settings and library changes for this profile."
                         Visibility="Collapsed" AutomationProperties.AutomationId="SyncLibrary"/>
             </Grid>
             <StackPanel x:Name="Failure" Spacing="8" Visibility="Collapsed">
