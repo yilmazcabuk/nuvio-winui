@@ -47,6 +47,23 @@ public sealed partial class NextUpResolverTests
     }
 
     [Fact]
+    public async Task ResumeComesBeforeAnEquallyRecentSuggestionWithoutReorderingOtherResumes()
+    {
+        var catalog = new ProfileCatalog(new(source), source);
+        await catalog.RestoreAsync();
+        var resolver = new NextUpResolver(catalog, TimeProvider.System);
+        var next = Assert.Single(await resolver.ResolveAsync([Show("show", 20)], [], default).ToArrayAsync());
+        LibraryEntry Resume(string id)
+        {
+            var session = new PlaybackSession(1, id, id, id) { IsCatalog = true };
+            return new(new(id, "movie", id), null, new(session, id, 30_000, 180_000, 20, false));
+        }
+        var first = Resume("z");
+        var second = Resume("a");
+        Assert.Equal([first, second, next], LibraryQuery.ContinueWatching([next, first, second]));
+    }
+
+    [Fact]
     public async Task SlowSeriesCannotBlockOtherTitlesOrPublishAfterChangingProvider()
     {
         var pending = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);

@@ -68,9 +68,11 @@ public static class LibraryQuery
         return title.Length == name.Length ? name : title.ToString();
     }
 
+    // After filtering, every entry without a suggestion has a valid resume point.
+    // Break activity ties in its favor without recalculating playback positions.
     public static IReadOnlyList<LibraryEntry> ContinueWatching(IReadOnlyList<LibraryEntry> entries) =>
-        entries.Where(entry => !entry.NextUpHidden && (entry.CanResume || entry.NextEpisode != null))
-            .OrderByDescending(entry => entry.ContinueAt).ThenByDescending(entry => entry.CanResume).ToArray();
+        entries.Where(entry => !entry.NextUpHidden && (entry.NextEpisode != null || entry.CanResume))
+            .OrderByDescending(entry => entry.ContinueAt).ThenBy(entry => entry.NextEpisode != null).ToArray();
 
     public static bool SeparateUpcoming(LibraryEntry entry, ContinueWatchingOrder order) =>
         order == ContinueWatchingOrder.SplitUpcoming && entry.IsUpcoming;
