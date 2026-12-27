@@ -41,17 +41,20 @@ internal sealed class JsonProfileFile<T>(
         }
     }
 
-    public async Task<TResult> EditAsync<TResult>(
-        int profileId, Func<List<T>, TResult> edit, CancellationToken cancellationToken)
-    {
-        await Writer.WaitAsync(cancellationToken).ConfigureAwait(false);
-        try
+    // A complete replacement has no dependency on the previous snapshot.
+    public Task ReplaceAsync(int profileId, T value, CancellationToken cancellationToken) =>
+        WithLeaseAsync(profileId, async path =>
         {
-            Directory.CreateDirectory(directory);
-            var path = FilePath(profileId);
-            // Reject a competing process before reading a snapshot it could overwrite.
-            using var lease = File.OpenHandle(path + ".lock", FileMode.OpenOrCreate, FileAccess.Write,
-                FileShare.None, FileOptions.DeleteOnClose);
+            List<T> entries = [value];
+            validate(entries, profileId);
+            await SaveAsync(path, entries, cancellationToken).ConfigureAwait(false);
+            return true;
+        }, cancellationToken);
+
+    public Task<TResult> EditAsync<TResult>(
+        int profileId, Func<List<T>, TResult> edit, CancellationToken cancellationToken) =>
+        WithLeaseAsync(profileId, async path =>
+        {
             var original = await ReadAsync(profileId, cancellationToken).ConfigureAwait(false);
             var entries = original.ToList();
             var result = edit(entries);
@@ -62,6 +65,20 @@ internal sealed class JsonProfileFile<T>(
                 await SaveAsync(path, entries, cancellationToken).ConfigureAwait(false);
             }
             return result;
+        }, cancellationToken);
+
+    private async Task<TResult> WithLeaseAsync<TResult>(
+        int profileId, Func<string, Task<TResult>> write, CancellationToken cancellationToken)
+    {
+        await Writer.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            Directory.CreateDirectory(directory);
+            var path = FilePath(profileId);
+            // Reject a competing process before reading a snapshot it could overwrite.
+            using var lease = File.OpenHandle(path + ".lock", FileMode.OpenOrCreate, FileAccess.Write,
+                FileShare.None, FileOptions.DeleteOnClose);
+            return await write(path).ConfigureAwait(false);
         }
         finally
         {

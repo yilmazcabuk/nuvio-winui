@@ -19,12 +19,7 @@ public sealed class JsonResumePromptStore(string directory) : IResumePromptStore
     }
 
     public Task SaveAsync(ResumeTarget target, CancellationToken ct) =>
-        file.EditAsync(target.ProfileId, items =>
-        {
-            items.Clear();
-            items.Add(target);
-            return true;
-        }, ct);
+        file.ReplaceAsync(target.ProfileId, target, ct);
 
     public Task ClearAsync(ResumeTarget target, CancellationToken ct) =>
         file.EditAsync(target.ProfileId, items => items.Remove(target), ct);

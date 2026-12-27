@@ -42,6 +42,20 @@ public sealed class ResumePromptTests : IDisposable
     }
 
     [Fact]
+    public async Task NewCheckpointReplacesACorruptHintWithoutReadingTheDamagedPayload()
+    {
+        var target = ResumeTarget.From(Episode);
+        await Open().SaveAsync(target, default);
+        var path = Assert.Single(root.GetFiles()).FullName;
+        await File.WriteAllTextAsync(path, "[{");
+
+        Assert.Null(await new ResumePrompt(Open(), 2).ConsumeAsync(true));
+        await Open().SaveAsync(target, default);
+        Assert.Equal(target, await Open().TakeAsync(2, default));
+        Assert.Null(await Open().TakeAsync(2, default));
+    }
+
+    [Fact]
     public async Task CancellationBeforeConsumptionKeepsTheHint()
     {
         var target = ResumeTarget.From(Episode);
