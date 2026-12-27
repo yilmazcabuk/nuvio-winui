@@ -11,6 +11,34 @@ public sealed class NextUpTests
             $"s{season}e{number}", completed ? 0 : 18000, 500000, time, completed);
 
     [Fact]
+    public void PremiereWindowUsesExactInstantsAndRequiresTheFirstEpisode()
+    {
+        var now = new DateTimeOffset(2026, 12, 2, 12, 0, 0, TimeSpan.Zero);
+        var pilot = new Episode("pilot", 1, 1, "First");
+        NextUp? At(DateTimeOffset release, bool upcoming = true) =>
+            SeriesPremiere.Suggest("show", pilot with { Released = release }, now, upcoming);
+        Assert.Null(SeriesPremiere.Suggest("show", pilot, now, true));
+        Assert.Null(SeriesPremiere.Suggest("show", pilot with { Number = 2, Released = now }, now, true));
+        Assert.Null(SeriesPremiere.Suggest("show", pilot with { Season = 2, Released = now }, now, true));
+        Assert.Null(At(now.AddDays(-7).AddTicks(-1)));
+        Assert.Equal(now.AddDays(-7).ToUnixTimeMilliseconds(), At(now.AddDays(-7), false)!.WatchedAt);
+        Assert.Equal(now.ToUnixTimeMilliseconds(), At(now, false)!.WatchedAt);
+        Assert.Null(At(now.AddTicks(1), false));
+        Assert.Equal(new NextUp(new("show", 1, 0), 0), At(now.AddDays(7)));
+        Assert.Null(At(now.AddDays(7).AddTicks(1)));
+    }
+
+    [Fact]
+    public void SeriesIdsAreExtractedOnlyFromKnownEpisodeForms()
+    {
+        Assert.Equal("tt43650265", SeriesPremiere.VideoSeriesId("tt43650265:1:2"));
+        Assert.Equal("kitsu:51011", SeriesPremiere.VideoSeriesId("kitsu:51011:3"));
+        Assert.Null(SeriesPremiere.VideoSeriesId("channel:51011:3"));
+        Assert.Null(SeriesPremiere.VideoSeriesId("tt-original:1:2"));
+        Assert.Null(SeriesPremiere.VideoSeriesId("mal:63292"));
+    }
+
+    [Fact]
     public void FurthestRegularCompletionWinsOverNewerSpecialsOrRewatches()
     {
         var seed = NextUp.From([Row(1, 1, 9), Row(0, 5, 10), Row(2, 1, 8), Row(1, 7, 3)]);
