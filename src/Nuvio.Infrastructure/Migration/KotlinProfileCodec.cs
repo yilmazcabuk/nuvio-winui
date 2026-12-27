@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Nuvio.Application.Migration;
@@ -10,8 +11,10 @@ using Nuvio.Domain.Settings;
 namespace Nuvio.Infrastructure.Migration;
 
 /// <summary>Allowlist the three Kotlin stores. No account, provider, token or PIN store is loaded.</summary>
-public sealed class KotlinProfileCodec : ILegacyProfileCodec
+public sealed class KotlinProfileCodec(IKotlinValueProtection? protection = null) : ILegacyProfileCodec
 {
+    private const string ProtectedPrefix = "enc:dpapi:v1:";
+    private static readonly JsonDocumentOptions StrictJson = new() { AllowDuplicateProperties = false };
     private const string Display = "nuvio_library_display_settings.properties";
     private const string Library = "nuvio_library.properties";
     private const string Progress = "nuvio_watch_progress.properties";
@@ -25,15 +28,43 @@ public sealed class KotlinProfileCodec : ILegacyProfileCodec
         _ => throw new MigrationException("Unsupported preference store.")
     }) + slot.ToString(CultureInfo.InvariantCulture);
 
-    private static JsonObject? Payload(LegacyCopy copy, string name)
+    private JsonObject? Payload(LegacyCopy copy, string name)
     {
         if (!copy.Files.TryGetValue(name, out var bytes)) return null;
         var raw = new JavaProperties(bytes).Read(Key(name, copy.Slot));
         if (raw == null) return null;
-        if (raw.StartsWith("enc:dpapi:", StringComparison.OrdinalIgnoreCase))
-            throw new MigrationException("A selected payload is protected. It cannot be imported.");
-        return JsonNode.Parse(raw, documentOptions: new JsonDocumentOptions { AllowDuplicateProperties = false })
-            ?.AsObject() ?? throw InvalidPayload();
+        if (!raw.StartsWith("enc:dpapi:", StringComparison.OrdinalIgnoreCase))
+            return JsonNode.Parse(raw, documentOptions: StrictJson)?.AsObject() ?? throw InvalidPayload();
+
+        if (protection == null || !raw.StartsWith(ProtectedPrefix, StringComparison.Ordinal))
+            throw ProtectionFailed();
+        var encoded = raw[ProtectedPrefix.Length..];
+        if (encoded.Length == 0 || encoded.Any(char.IsWhiteSpace)) throw ProtectionFailed();
+        var plain = protection.Unprotect(Convert.FromBase64String(encoded));
+        try
+        {
+            // Only project the three known payloads. Never treat an unrelated protected JSON
+            // document (for example a session) as an empty editable preference.
+            var payload = JsonNode.Parse(plain, documentOptions: StrictJson)?.AsObject() ?? throw InvalidPayload();
+            var field = name switch { Display => "sort_option", Library => "items", _ => "entries" };
+            return payload[field] != null ? payload : throw InvalidPayload();
+        }
+        finally { CryptographicOperations.ZeroMemory(plain); }
+    }
+
+    private byte[] Patch(byte[] bytes, string key, JsonObject payload)
+    {
+        var store = new JavaProperties(bytes);
+        if (store.Read(key)?.StartsWith(ProtectedPrefix, StringComparison.Ordinal) != true)
+            return store.Set(key, payload.ToJsonString());
+        if (protection == null) throw ProtectionFailed();
+        var plain = JsonSerializer.SerializeToUtf8Bytes(payload);
+        try
+        {
+            var encrypted = protection.Protect(plain);
+            return store.Set(key, ProtectedPrefix + Convert.ToBase64String(encrypted));
+        }
+        finally { CryptographicOperations.ZeroMemory(plain); }
     }
 
     public GuestProfile Decode(LegacyCopy source) => ReadJson(() =>
@@ -98,8 +129,7 @@ public sealed class KotlinProfileCodec : ILegacyProfileCodec
         {
             var display = Payload(original, Display) ?? new JsonObject();
             display["sort_option"] = current.SortToken();
-            files[Display] = new JavaProperties(files.GetValueOrDefault(Display) ?? [])
-                .Set(Key(Display, current.Slot), display.ToJsonString());
+            files[Display] = Patch(files.GetValueOrDefault(Display) ?? [], Key(Display, current.Slot), display);
         }
 
         var progress = Payload(original, Progress);
@@ -125,7 +155,7 @@ public sealed class KotlinProfileCodec : ILegacyProfileCodec
                 changed = true;
             }
             if (changed)
-                files[Progress] = new JavaProperties(files[Progress]).Set(Key(Progress, current.Slot), progress.ToJsonString());
+                files[Progress] = Patch(files[Progress], Key(Progress, current.Slot), progress);
         }
         return new LegacyCopy(original.Slot, files);
     });
@@ -133,6 +163,7 @@ public sealed class KotlinProfileCodec : ILegacyProfileCodec
     private static T ReadJson<T>(Func<T> read)
     {
         try { return read(); }
+        catch (CryptographicException) { throw ProtectionFailed(); }
         catch (Exception error) when (error is JsonException or FormatException or InvalidOperationException or ArgumentException)
         {
             throw InvalidPayload();
@@ -140,4 +171,6 @@ public sealed class KotlinProfileCodec : ILegacyProfileCodec
     }
 
     private static MigrationException InvalidPayload() => new("Invalid or unsupported JSON in a selected preference.");
+    private static MigrationException ProtectionFailed() =>
+        new("Cannot process a protected preference. Check the original Windows user and the offline copy.");
 }

@@ -5,6 +5,13 @@ namespace Nuvio.Application.Migration;
 public sealed record LegacyCopy(int Slot, IReadOnlyDictionary<string, byte[]> Files);
 public sealed record MigrationSummary(int Slot, int Stores, int Titles, int Checkpoints, string Sort);
 
+/// <summary>Only the closed-copy tool needs access to Kotlin's legacy value protection.</summary>
+public interface IKotlinValueProtection
+{
+    byte[] Protect(byte[] plain);
+    byte[] Unprotect(byte[] encrypted);
+}
+
 public interface ILegacyProfileCodec
 {
     GuestProfile Decode(LegacyCopy source);

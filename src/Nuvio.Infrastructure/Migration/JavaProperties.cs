@@ -32,7 +32,7 @@ internal sealed class JavaProperties(byte[] bytes)
                     break;
             }
         }
-        // The caller supplies a compact JSON object starting with '{'. Leave all other physical lines untouched.
+        // The caller supplies compact JSON or a protected value. Leave all other physical lines untouched.
         var result = match is { } row
             ? text[..row.Start] + property + text[row.End..]
             : text + (text.Length > 0 ? "\n\n" : "") + property + "\n";

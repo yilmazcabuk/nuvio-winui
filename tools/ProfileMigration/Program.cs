@@ -2,11 +2,12 @@ using Nuvio.Application.Migration;
 using Nuvio.Domain.Migration;
 using Nuvio.Infrastructure.Migration;
 using Nuvio.Windows.Accounts;
+using Nuvio.Windows.Migration;
 
 using var stop = new CancellationTokenSource();
 Console.CancelKeyPress += (_, e) => { e.Cancel = true; stop.Cancel(); };
 var tool = new ProfileMigration(
-    new MigrationWorkspace(DpapiProtector.Protect, DpapiProtector.Unprotect), new KotlinProfileCodec());
+    new MigrationWorkspace(DpapiProtector.Protect, DpapiProtector.Unprotect), new KotlinProfileCodec(new KotlinDataProtection()));
 try
 {
     switch (args)
