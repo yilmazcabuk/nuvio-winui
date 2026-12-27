@@ -2,6 +2,7 @@
     x:Class="Nuvio.Desktop.Player.PlayerView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Nuvio.Desktop.Localization"
     xmlns:local="using:Nuvio.Desktop.Player"
     Background="Black" Foreground="White" IsTabStop="True" UseSystemFocusVisuals="False"
     Loaded="ViewLoaded" SizeChanged="ViewResized" PreviewKeyDown="HandleShortcut"
@@ -51,7 +52,7 @@
                 </LinearGradientBrush>
             </Grid.Background>
             <StackPanel Margin="32,16" VerticalAlignment="Center" Spacing="8">
-                <TextBlock Text="You're watching" FontFamily="{StaticResource BodyFace}" FontSize="18"/>
+                <TextBlock Text="{loc:Label Key=ComposePlayerYoureWatching}" FontFamily="{StaticResource BodyFace}" FontSize="18"/>
                 <TextBlock x:Name="PauseTitle" FontFamily="{StaticResource DisplayFace}" FontSize="32"
                            TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxLines="3"/>
             </StackPanel>
@@ -98,8 +99,8 @@
             <StackPanel x:Name="Header" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top"
                         Spacing="10" Background="Transparent" PointerEntered="ControlsEntered" PointerExited="ControlsExited">
                 <Button x:Name="WatchParty" Style="{StaticResource HeaderButton}" Click="ShowParty" Visibility="Collapsed"
-                        AutomationProperties.AutomationId="PlayerParty" AutomationProperties.Name="Watch party"
-                        ToolTipService.ToolTip="Watch party">
+                        AutomationProperties.AutomationId="PlayerParty" AutomationProperties.Name="{loc:Label Key=PartyTitle}"
+                        ToolTipService.ToolTip="{loc:Label Key=PartyTitle}">
                     <Viewbox Width="22" Height="22">
                         <Canvas Width="24" Height="24">
                             <Path Data="M8 6a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z" Stroke="White" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
@@ -112,7 +113,7 @@
                     </Viewbox>
                 </Button>
                 <Button x:Name="PlayerSettings" Style="{StaticResource HeaderButton}" Click="ShowSettings"
-                        AutomationProperties.Name="Video settings" ToolTipService.ToolTip="Video settings">
+                        AutomationProperties.Name="{loc:Label Key=PlayerActionVideoSettings}" ToolTipService.ToolTip="{loc:Label Key=PlayerActionVideoSettings}">
                     <Viewbox Width="22" Height="22">
                         <Canvas Width="24" Height="24">
                             <Path Data="M17.7418 9.01595L19.5304 7.22725C19.805 6.95275 20.2136 6.86185 20.5786 6.99435C20.9436 7.12675 21.1989 7.45855 21.2335 7.84525C21.3995 9.70145 20.6313 11.5185 19.1842 12.6927C17.7371 13.8669 15.8007 14.2443 14.0185 13.6994C13.6052 13.506 12.6506 13.6828 11.5192 14.8141C10.5293 15.8041 11.3424 16.6172 10.3525 17.6072L7.52407 20.4356C6.43057 21.5291 4.65767 21.5291 3.56427 20.4356C2.47077 19.3422 2.47077 17.5693 3.56427 16.4758L6.39267 13.6474C7.38267 12.6575 8.19577 13.4706 9.18577 12.4807C10.3171 11.3493 10.4939 10.3947 10.3005 9.98145C9.75557 8.19925 10.133 6.26285 11.3072 4.81575C12.4814 3.36865 14.2985 2.60045 16.1547 2.76645C16.5414 2.80105 16.8732 3.05635 17.0056 3.42135C17.1381 3.78635 17.0472 4.19495 16.7727 4.46955L14.984 6.25815C14.2225 7.01975 14.2225 8.25435 14.984 9.01595C15.7456 9.77745 16.9802 9.77745 17.7418 9.01595Z" Stroke="White" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
@@ -121,7 +122,7 @@
                     </Viewbox>
                 </Button>
                 <Button x:Name="LockPlayer" Style="{StaticResource HeaderButton}" Click="LockControls"
-                        Visibility="Collapsed" AutomationProperties.Name="Lock controls" ToolTipService.ToolTip="Lock controls">
+                        Visibility="Collapsed" AutomationProperties.Name="{loc:Label Key=ComposePlayerLockControls}" ToolTipService.ToolTip="{loc:Label Key=ComposePlayerLockControls}">
                     <Viewbox Width="22" Height="22">
                         <Canvas Width="24" Height="24">
                             <Path Data="M8 22H16C18.8284 22 20.2426 22 21.1213 21.1213C22 20.2426 22 18.8284 22 16C22 13.1716 22 11.7574 21.1213 10.8787C20.2426 10 18.8284 10 16 10H8C5.17157 10 3.75736 10 2.87868 10.8787C2 11.7574 2 13.1716 2 16C2 18.8284 2 20.2426 2.87868 21.1213C3.75736 22 5.17157 22 8 22Z" Stroke="White" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
@@ -139,7 +140,7 @@
                     </Viewbox>
                 </Button>
                 <Button x:Name="PictureInPicture" Style="{StaticResource HeaderButton}" Click="TogglePictureInPicture"
-                        AutomationProperties.Name="Picture in picture" ToolTipService.ToolTip="Picture in picture (P)">
+                        AutomationProperties.Name="{loc:Label Key=ComposePlayerPictureInPicture}" ToolTipService.ToolTip="Picture in picture (P)">
                     <Viewbox Width="22" Height="22">
                         <Canvas Width="24" Height="24">
                             <Path Data="M11 21H10C6.22876 21 4.34315 21 3.17157 19.8284C2 18.6569 2 16.7712 2 13V11C2 7.22876 2 5.34315 3.17157 4.17157C4.34315 3 6.22876 3 10 3H14C17.7712 3 19.6569 3 20.8284 4.17157C22 5.34315 22 7.22876 22 11" Stroke="White" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
@@ -148,7 +149,7 @@
                     </Viewbox>
                 </Button>
                 <Button x:Name="Fullscreen" Style="{StaticResource HeaderButton}" Click="ToggleFullscreen"
-                        ToolTipService.ToolTip="Fullscreen (F)" AutomationProperties.Name="Fullscreen">
+                        ToolTipService.ToolTip="Fullscreen (F)" AutomationProperties.Name="{loc:Label Key=ActionFullscreen}">
                     <Grid>
                         <Viewbox x:Name="ExpandIcon" Width="24" Height="24">
                             <Canvas Width="24" Height="24">
@@ -169,7 +170,7 @@
                     </Grid>
                 </Button>
                 <Button x:Name="ClosePlayer" Style="{StaticResource HeaderButton}" Click="CloseClicked"
-                        ToolTipService.ToolTip="Close player (Esc)" AutomationProperties.Name="Close player">
+                        ToolTipService.ToolTip="Close player (Esc)" AutomationProperties.Name="{loc:Label Key=ComposePlayerClose}">
                     <Viewbox x:Name="CloseIcon" Width="24" Height="24">
                         <Canvas Width="24" Height="24">
                             <Path Data="M19.0068 5L5.00684 19" Stroke="White" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
@@ -189,7 +190,7 @@
                     <Border Background="#4DFFFFFF" Height="10" CornerRadius="5"/>
                     <Border x:Name="Played" Background="{StaticResource Accent}" Height="10" Width="0" CornerRadius="5" HorizontalAlignment="Left"/>
                     <local:PlaybackSlider x:Name="SeekSlider" Opacity="0" Maximum="10000" StepFrequency="1"
-                            AutomationProperties.Name="Seek" IsThumbToolTipEnabled="False"
+                            AutomationProperties.Name="{loc:Label Key=PlayerSeekPosition}" IsThumbToolTipEnabled="False"
                             GotFocus="SliderFocusChanged" LostFocus="SliderFocusChanged"
                             PointerEntered="ShowSeekPreview" PointerMoved="ShowSeekPreview" PointerExited="HideSeekPreview"
                             ValueChanged="SeekChanged"/>
@@ -209,7 +210,7 @@
                 <Grid Grid.Row="2" Margin="0,6,0,0" ColumnDefinitions="*,Auto">
                     <StackPanel x:Name="Transport" Orientation="Horizontal" Spacing="10">
                         <Button x:Name="PlayPause" Style="{StaticResource PlayerButton}" Click="TogglePlayback"
-                                AutomationProperties.Name="Play" ToolTipService.ToolTip="Play / pause (Space)" Background="#F5F5F5">
+                                AutomationProperties.Name="{loc:Label Key=ActionPlay}" ToolTipService.ToolTip="Play / pause (Space)" Background="#F5F5F5">
                             <Button.Resources>
                                 <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#E0E0E0"/>
                                 <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#C0C0C0"/>
@@ -229,7 +230,7 @@
                             </Grid>
                         </Button>
                         <Button x:Name="Rewind" Style="{StaticResource PlayerButton}" Click="GoBackTen"
-                                ToolTipService.ToolTip="Back 10 seconds (J)" AutomationProperties.Name="Back 10 seconds">
+                                ToolTipService.ToolTip="Back 10 seconds (J)" AutomationProperties.Name="{loc:Label Key=ComposePlayerSeekBack10}">
                             <Viewbox Width="24" Height="24">
                                 <Canvas Width="24" Height="24">
                                     <Path Data="M14 4.5L12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 7.89936 4.46819 4.3752 8 2.83209" Stroke="White" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
@@ -239,7 +240,7 @@
                             </Viewbox>
                         </Button>
                         <Button x:Name="Forward" Style="{StaticResource PlayerButton}" Click="GoForwardTen"
-                                ToolTipService.ToolTip="Forward 10 seconds (L)" AutomationProperties.Name="Forward 10 seconds">
+                                ToolTipService.ToolTip="Forward 10 seconds (L)" AutomationProperties.Name="{loc:Label Key=ComposePlayerSeekForward10}">
                             <Viewbox Width="24" Height="24">
                                 <Canvas Width="24" Height="24">
                                     <Path Data="M10 4.5L12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12C22 7.89936 19.5318 4.3752 16 2.83209" Stroke="White" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
@@ -249,7 +250,7 @@
                             </Viewbox>
                         </Button>
                         <Button x:Name="Next" Style="{StaticResource PlayerButton}" Click="PlayNext" Visibility="Collapsed"
-                                ToolTipService.ToolTip="Next episode" AutomationProperties.Name="Next episode">
+                                ToolTipService.ToolTip="{loc:Label Key=PlayerNextEpisode}" AutomationProperties.Name="{loc:Label Key=PlayerNextEpisode}">
                             <Viewbox Width="24" Height="24">
                                 <Canvas Width="24" Height="24">
                                     <Path Data="M2 5.0329L2 18.9671C2 21.2763 4.13419 22.736 5.87083 21.6145L16.6598 14.6474C18.4467 13.4935 18.4467 10.5065 16.6598 9.35258L5.87083 2.38548C4.13419 1.26402 2 2.72368 2 5.0329Z" Stroke="White" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
@@ -266,11 +267,11 @@
                                     <Path Data="M17 10V7H14M17 7L13.5 10.5M7 14V17H10M7 17L10.5 13.5" Stroke="White" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                                 </Canvas>
                             </Viewbox>
-                                <TextBlock x:Name="FitLabel" Text="Fit" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="FitLabel" Text="{loc:Label Key=ComposePlayerResizeFit}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
                         <Button x:Name="Speed" Style="{StaticResource ActionButton}" Click="ShowSpeed" Visibility="Collapsed"
-                                AutomationProperties.Name="Playback speed" ToolTipService.ToolTip="Playback speed">
+                                AutomationProperties.Name="{loc:Label Key=ComposePlayerSpeed}" ToolTipService.ToolTip="{loc:Label Key=ComposePlayerSpeed}">
                             <StackPanel Spacing="8" Orientation="Horizontal">
                                 <Viewbox Width="24" Height="24">
                                     <Canvas Width="24" Height="24">
@@ -283,7 +284,7 @@
                             </StackPanel>
                         </Button>
                         <Button x:Name="Subtitles" Style="{StaticResource ActionButton}" Click="ShowSubtitles" Visibility="Collapsed"
-                                AutomationProperties.Name="Subtitles" ToolTipService.ToolTip="Subtitles">
+                                AutomationProperties.Name="{loc:Label Key=ComposePlayerSubtitles}" ToolTipService.ToolTip="{loc:Label Key=ComposePlayerSubtitles}">
                             <StackPanel Spacing="8" Orientation="Horizontal">
                                 <Viewbox Width="24" Height="24">
                                     <Canvas Width="24" Height="24">
@@ -296,11 +297,11 @@
                                         <Path Data="M6 13H7" Stroke="White" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                                     </Canvas>
                                 </Viewbox>
-                                <TextBlock x:Name="SubtitlesLabel" Text="Subs" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="SubtitlesLabel" Text="{loc:Label Key=ComposePlayerSubs}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
                         <Button x:Name="Audio" Style="{StaticResource ActionButton}" Click="ShowAudio" Visibility="Collapsed"
-                                AutomationProperties.Name="Audio tracks" ToolTipService.ToolTip="Audio tracks">
+                                AutomationProperties.Name="{loc:Label Key=ComposePlayerAudioTracks}" ToolTipService.ToolTip="{loc:Label Key=ComposePlayerAudioTracks}">
                             <StackPanel Spacing="8" Orientation="Horizontal">
                                 <Viewbox Width="24" Height="24">
                                     <Canvas Width="24" Height="24">
@@ -309,22 +310,22 @@
                                         <Path Data="M15 15.5C15 17.1569 13.6569 18.5 12 18.5C10.3431 18.5 9 17.1569 9 15.5C9 13.8431 10.3431 12.5 12 12.5C13.6569 12.5 15 13.8431 15 15.5Z" Stroke="White" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                                     </Canvas>
                                 </Viewbox>
-                                <TextBlock x:Name="AudioLabel" Text="Audio" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="AudioLabel" Text="{loc:Label Key=ComposePlayerAudio}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
                         <Button x:Name="Sources" Style="{StaticResource ActionButton}" Click="ShowSources" Visibility="Collapsed"
-                                AutomationProperties.Name="Sources" ToolTipService.ToolTip="Sources">
+                                AutomationProperties.Name="{loc:Label Key=ComposePlayerSources}" ToolTipService.ToolTip="{loc:Label Key=ComposePlayerSources}">
                             <StackPanel Spacing="8" Orientation="Horizontal">
                                 <Viewbox Width="24" Height="24">
                                     <Canvas Width="24" Height="24">
                                         <Path Data="M7.11616 11.6089C6.8475 11.5567 6.56983 11.5294 6.28571 11.5294C3.91878 11.5294 2 13.4256 2 15.7647C2 18.1038 3.91878 20 6.28571 20H16.2857C19.4416 20 22 17.4717 22 14.3529C22 11.8811 20.393 9.78024 18.1551 9.01498C17.5693 8.81468 16.9404 8.70588 16.2857 8.70588C15.6178 8.70588 14.9767 8.81911 14.381 9.02721M7.11616 11.6089C6.88706 10.9978 6.7619 10.3369 6.7619 9.64706C6.7619 6.52827 9.32028 4 12.4762 4C15.4159 4 17.8371 6.19371 18.1551 9.01498M7.11616 11.6089C7.68058 11.7184 8.20528 11.9374 8.66667 12.2426" Stroke="White" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                                     </Canvas>
                                 </Viewbox>
-                                <TextBlock x:Name="SourcesLabel" Text="Sources" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="SourcesLabel" Text="{loc:Label Key=ComposePlayerSources}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
                         <Button x:Name="Chapters" Style="{StaticResource ActionButton}" Click="ShowChapters" Visibility="Collapsed"
-                                AutomationProperties.Name="Chapters" ToolTipService.ToolTip="Chapters">
+                                AutomationProperties.Name="{loc:Label Key=ComposePlayerChapters}" ToolTipService.ToolTip="{loc:Label Key=ComposePlayerChapters}">
                             <StackPanel Spacing="8" Orientation="Horizontal">
                                 <Viewbox Width="24" Height="24">
                                     <Canvas Width="24" Height="24">
@@ -333,14 +334,14 @@
                                         <Path Data="M9 17H4" Stroke="White" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                                     </Canvas>
                                 </Viewbox>
-                                <TextBlock x:Name="ChaptersLabel" Text="Chapters" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="ChaptersLabel" Text="{loc:Label Key=ComposePlayerChapters}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
                     </StackPanel>
                     <StackPanel x:Name="Status" Grid.Column="1" Orientation="Horizontal" Spacing="18" VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal" Spacing="4">
                             <Button x:Name="Mute" Style="{StaticResource PlayerButton}" Click="ToggleMute"
-                                    ToolTipService.ToolTip="Mute / unmute (M)" AutomationProperties.Name="Mute">
+                                    ToolTipService.ToolTip="Mute / unmute (M)" AutomationProperties.Name="{loc:Label Key=ComposePlayerMute}">
                                 <Grid>
                                     <Viewbox x:Name="VolumeIcon" Width="34" Height="34">
                                         <Canvas Width="24" Height="24">
@@ -378,7 +379,7 @@
                                 <Ellipse x:Name="VolumePoint" Width="22" Height="22" Fill="White" HorizontalAlignment="Left"/>
                                 <local:PlaybackSlider x:Name="VolumeSlider" Maximum="150" Opacity="0" StepFrequency="1"
                                         GotFocus="SliderFocusChanged" LostFocus="SliderFocusChanged"
-                                        AutomationProperties.Name="Volume" ValueChanged="VolumeChanged"/>
+                                        AutomationProperties.Name="{loc:Label Key=ComposePlayerVolume}" ValueChanged="VolumeChanged"/>
                             </Grid>
                         </StackPanel>
                         <Button x:Name="Clock" Background="Transparent" BorderThickness="0" Padding="0"
@@ -393,7 +394,7 @@
                 Background="#C0962140" Foreground="White" AutomationProperties.AutomationId="PlayerMuteMic"/>
         <Button x:Name="UnlockPlayer" Style="{StaticResource HeaderButton}" Click="UnlockControls"
                 HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8" Visibility="Collapsed"
-                AutomationProperties.Name="Unlock controls" ToolTipService.ToolTip="Unlock controls">
+                AutomationProperties.Name="{loc:Label Key=ComposePlayerUnlockControls}" ToolTipService.ToolTip="{loc:Label Key=ComposePlayerUnlockControls}">
             <Viewbox Width="22" Height="22">
                 <Canvas Width="24" Height="24">
                     <Path Data="M8 22H16C18.8284 22 20.2426 22 21.1213 21.1213C22 20.2426 22 18.8284 22 16C22 13.1716 22 11.7574 21.1213 10.8787C20.2426 10 18.8284 10 16 10H8C5.17157 10 3.75736 10 2.87868 10.8787C2 11.7574 2 13.1716 2 16C2 18.8284 2 20.2426 2.87868 21.1213C3.75736 22 5.17157 22 8 22Z" Stroke="White" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
@@ -430,7 +431,7 @@
                         <TextBlock x:Name="PanelTitle" FontFamily="{StaticResource StrongFace}" FontSize="21"
                                    VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                         <Button x:Name="ClosePanel" Style="{StaticResource PlayerButton}" Grid.Column="1"
-                                AutomationProperties.Name="Close menu" Click="CloseMenu">
+                                AutomationProperties.Name="{loc:Label Key=ActionClose}" Click="CloseMenu">
                             <FontIcon Glyph="&#xE711;" FontSize="17"/>
                         </Button>
                     </Grid>

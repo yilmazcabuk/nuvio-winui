@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Controls;
 using Nuvio.Application.Alignment;
 using Nuvio.Application.Player;
 using Nuvio.Domain.Alignment;
+using Nuvio.Application.Localization;
 
 namespace Nuvio.Desktop.Alignment;
 
@@ -80,7 +81,7 @@ public sealed partial class AlignmentPanel : UserControl
         installed = await alignment.Model.InstalledAsync(ct);
         ct.ThrowIfCancellationRequested();
         ModelState.Text = installed ? "Installed · Silero V5" : "Silero V5 · 476 KB · offline";
-        ModelAction.Content = installed ? "Remove" : "Install";
+        ModelAction.Content = installed ? UiStrings.Current[LabelKey.ActionRemove] : UiStrings.Current[LabelKey.ActionInstall];
     }
 
     private async void ToggleModel(object sender, RoutedEventArgs e)

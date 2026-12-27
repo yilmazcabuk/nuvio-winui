@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 using Nuvio.Application.Player.Controls;
 using Nuvio.Domain.Streams;
+using Nuvio.Application.Localization;
 
 namespace Nuvio.Desktop.Player;
 
@@ -145,7 +146,7 @@ public sealed partial class PlayerView
 
     private void ShowSettings(object sender, RoutedEventArgs args)
     {
-        OpenMenu("Video settings", sender);
+        OpenMenu(UiStrings.Current[LabelKey.PlayerActionVideoSettings], sender);
         Row(_crop ? "Fit video" : "Fill screen", () => Complete(() => ToggleFit(this, args)));
         if (_controls != null)
         {
@@ -153,28 +154,28 @@ public sealed partial class PlayerView
                 Option("Hardware decoding", _controls.HardwareEnabled, _controls.SetHardware);
             else Label("Hardware decoding unavailable for this video.");
             if (party?.Snapshot == null) Option("Hold to play at 2×", _allowBoost, value => _allowBoost = value);
-            Row("Speed", () => ShowSpeed(sender, args));
-            Row("Subtitles", () => ShowSubtitles(sender, args));
-            Row("Audio", () => ShowAudio(sender, args));
+            Row(UiStrings.Current[LabelKey.ComposePlayerSpeed], () => ShowSpeed(sender, args));
+            Row(UiStrings.Current[LabelKey.ComposePlayerSubtitles], () => ShowSubtitles(sender, args));
+            Row(UiStrings.Current[LabelKey.ComposePlayerAudio], () => ShowAudio(sender, args));
         }
-        Option("Reduce motion", _overlay.ReduceMotion, value =>
+        Option(UiStrings.Current[LabelKey.SettingsAppearanceReduceMotion], _overlay.ReduceMotion, value =>
         {
             _overlay.ReduceMotion = value;
             UpdateMotion();
         });
         Option("Show title on pause", _showPause, value => _showPause = value);
-        if (_chapters.Count > 0) Row("Chapters", () => ShowChapters(sender, args));
-        if (_changeSource != null) Row("Sources", () => ShowSources(sender, args));
-        if (_nextEpisode != null) Row("Next episode", () => PlayNext(sender, args));
+        if (_chapters.Count > 0) Row(UiStrings.Current[LabelKey.ComposePlayerChapters], () => ShowChapters(sender, args));
+        if (_changeSource != null) Row(UiStrings.Current[LabelKey.ComposePlayerSources], () => ShowSources(sender, args));
+        if (_nextEpisode != null) Row(UiStrings.Current[LabelKey.PlayerNextEpisode], () => PlayNext(sender, args));
         if (_external != null) Row(AutomationProperties.GetName(External), () => Complete(_external));
-        if (party != null) Row("Watch party", () => Complete(() => ShowParty(sender, args)));
+        if (party != null) Row(UiStrings.Current[LabelKey.PartyTitle], () => Complete(() => ShowParty(sender, args)));
         Label("These controls apply to the current video.");
     }
 
     private void ShowSpeed(object sender, RoutedEventArgs args)
     {
         if (_controls == null) return;
-        OpenMenu("Playback speed", sender);
+        OpenMenu(UiStrings.Current[LabelKey.ComposePlayerSpeed], sender);
         if (party?.Snapshot != null)
         {
             Label("Playback speed follows the watch party.");
@@ -186,7 +187,7 @@ public sealed partial class PlayerView
 
     private void ShowChapters(object sender, RoutedEventArgs args)
     {
-        OpenMenu("Chapters", sender);
+        OpenMenu(UiStrings.Current.Format(LabelKey.ComposePlayerPanelChapters, _chapters.Count), sender);
         foreach (var chapter in _chapters)
             Row(chapter.Title, () => Complete(() => SeekTo(chapter.Start.TotalSeconds)),
                 detail: FormatTime((long)chapter.Start.TotalSeconds));
@@ -203,12 +204,12 @@ public sealed partial class PlayerView
             Complete(fallback);
             return;
         }
-        OpenMenu(next ? "Next episode" : "Sources", sender);
+        OpenMenu(next ? UiStrings.Current[LabelKey.PlayerNextEpisode] : UiStrings.Current[LabelKey.ComposePlayerSources], sender);
         Row(next ? "Play next episode" : "Choose another provider", () => Complete(fallback));
         var results = new PlaybackMenu<StreamOption>();
         var list = new StackPanel { Spacing = 4 };
         var status = Label("");
-        Row("Reload", () => LoadStreams(next, status, list, results));
+        Row(UiStrings.Current[LabelKey.ComposePlayerReload], () => LoadStreams(next, status, list, results));
         PanelRows.Children.Add(list);
         LoadStreams(next, status, list, results);
     }
@@ -224,7 +225,7 @@ public sealed partial class PlayerView
             var items = await _loadStreams!(next, request.Token);
             if (request.IsCancellationRequested || _detached) return;
             Show(status, items.Count == 0);
-            status.Text = items.Count == 0 ? "No streams available." : "";
+            status.Text = items.Count == 0 ? UiStrings.Current[LabelKey.ComposePlayerNoStreamsFound] : "";
             var change = results.Update(items);
             if (change == MenuChange.None) return;
             if (change == MenuChange.Replace) list.Children.Clear();

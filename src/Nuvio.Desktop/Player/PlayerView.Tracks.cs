@@ -9,6 +9,7 @@ using Nuvio.Application.Player;
 using Nuvio.Application.Player.Controls;
 using Nuvio.Desktop.Alignment;
 using global::Windows.UI;
+using Nuvio.Application.Localization;
 
 namespace Nuvio.Desktop.Player;
 
@@ -30,14 +31,14 @@ public sealed partial class PlayerView
         if (_controls == null) return;
         bool audio = kind == TrackKind.Audio;
         bool secondary = kind == TrackKind.Secondary;
-        OpenMenu(audio ? "Audio" : secondary ? "Second subtitles" : "Subtitles", sender);
+        OpenMenu(audio ? UiStrings.Current[LabelKey.ComposePlayerAudio] : secondary ? "Second subtitles" : UiStrings.Current[LabelKey.ComposePlayerSubtitles], sender);
         _trackKind = kind;
         _tracks = new();
         if (!audio)
         {
             Row(secondary ? "Primary subtitles" : "Second subtitles",
                 () => OpenTracks(sender, secondary ? TrackKind.Primary : TrackKind.Secondary));
-            Row("Appearance", () => ShowAppearance(sender, kind));
+            Row(UiStrings.Current[LabelKey.SettingsAppearanceTitle], () => ShowAppearance(sender, kind));
         }
         if (_window != null)
             Row(audio ? "Add audio file" : "Add subtitle file", () => PickTrack(audio, secondary));
@@ -46,7 +47,7 @@ public sealed partial class PlayerView
         else
             AddDelay(audio ? _controls.AudioDelay : secondary ? _controls.SecondarySubtitleDelay : _controls.SubtitleDelay,
                 audio ? _controls.SetAudioDelay : value => _controls.SetSubtitleDelay(value, secondary));
-        Label(audio ? "Audio tracks" : "Subtitle tracks", true);
+        Label(audio ? UiStrings.Current[LabelKey.ComposePlayerAudioTracks] : "Subtitle tracks", true);
         _trackRows = new StackPanel { Spacing = 4 };
         PanelRows.Children.Add(_trackRows);
         RefreshTrackList();
@@ -63,10 +64,10 @@ public sealed partial class PlayerView
         if (change == MenuChange.None && _trackRows.Children.Count != 0) return;
         bool reset = change != MenuChange.Append;
         if (reset) _trackRows.Children.Clear();
-        if (!audio && reset) Row("Off", () => Complete(() => _controls.SelectSubtitle(null, secondary)),
+        if (!audio && reset) Row(UiStrings.Current[LabelKey.ComposeActionOff], () => Complete(() => _controls.SelectSubtitle(null, secondary)),
             !selection.HasValue, _trackRows);
         if (audio && items.Count == 0)
-            _trackRows.Children.Add(new TextBlock { Text = "No audio tracks available", Margin = new Thickness(10) });
+            _trackRows.Children.Add(new TextBlock { Text = UiStrings.Current[LabelKey.ComposePlayerNoAudioTracksAvailable], Margin = new Thickness(10) });
         for (int i = _trackRows.Children.Count - (audio ? 0 : 1); i < _tracks.Rows.Count; i++)
         {
             var track = _tracks.Rows[i];
@@ -126,7 +127,7 @@ public sealed partial class PlayerView
         PanelRows.Children.Add(options);
         foreach (var step in new[] { -100, 0, 100 })
         {
-            var button = Row(step == 0 ? "Reset" : $"{step:+0;-0} ms", () =>
+            var button = Row(step == 0 ? UiStrings.Current[LabelKey.ComposePlayerReset] : $"{step:+0;-0} ms", () =>
             {
                 delay = step == 0 ? TimeSpan.Zero : TimeSpan.FromMilliseconds(Math.Clamp(delay.TotalMilliseconds + step, -60000, 60000));
                 value.Text = $"Delay  {delay.TotalMilliseconds:+0;-0;0} ms";
@@ -155,7 +156,7 @@ public sealed partial class PlayerView
             if (layer == PrimaryCaption) ApplyPrimaryStyle();
         };
         PanelRows.Children.Add(fonts);
-        Label("Text color", true);
+        Label(UiStrings.Current[LabelKey.SettingsPlaybackSubtitleTextColor], true);
         var colors = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
         AutomationProperties.SetName(colors, "Subtitle color");
         Color[] choices = [Colors.White, ColorHelper.FromArgb(255, 255, 207, 100), Colors.Cyan, Colors.Yellow, Colors.Lime];
@@ -165,7 +166,7 @@ public sealed partial class PlayerView
         PanelRows.Children.Add(colors);
         var size = Label($"Both layers  {_captionScale:P0}", true);
         var slider = new Slider { Minimum = .6, Maximum = 1.8, StepFrequency = .1, Value = _captionScale };
-        AutomationProperties.SetName(slider, "Subtitle size");
+        AutomationProperties.SetName(slider, UiStrings.Current[LabelKey.SettingsPlaybackSubtitleSize]);
         slider.ValueChanged += (_, args) =>
         {
             _captionScale = args.NewValue;
