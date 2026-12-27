@@ -1,0 +1,133 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Nuvio.Application.Localization;
+using Nuvio.Application.Updates;
+using Nuvio.Domain.Updates;
+
+namespace Nuvio.Desktop.Integration;
+
+public sealed partial class UpdatesDialog : ContentDialog, IDisposable
+{
+    private readonly UpdateCenter center;
+    private readonly bool allowInstall;
+    private readonly CancellationTokenSource closing = new();
+    private readonly CancellationToken token;
+    private static UiStrings Strings => UiStrings.Current;
+    private bool busy;
+    internal IVerifiedUpdate? Package { get; private set; }
+    internal DesktopUpdate? Release { get; private set; }
+
+    internal UpdatesDialog(UpdateCenter center, bool allowInstall)
+    {
+        this.center = center;
+        this.allowInstall = allowInstall;
+        token = closing.Token;
+        InitializeComponent();
+        Home.ProfileDialogLayout.Apply(this, Editor);
+        Installed.Text = $"Nuvio {center.Version} · Windows x64";
+        Channel.SelectedIndex = (int)center.Preferences.Channel;
+        Automatic.IsChecked = center.Preferences.CheckAtLaunch;
+        Channel.SelectionChanged += (_, _) => Save();
+        Automatic.Click += (_, _) => Save();
+        Closing += (_, _) => closing.Cancel();
+        Display(center.Notice);
+    }
+
+    private bool Save(string? skipped = null)
+    {
+        try
+        {
+            var value = center.Preferences.Select((UpdateChannel)Channel.SelectedIndex);
+            center.Save(value with
+            {
+                CheckAtLaunch = Automatic.IsChecked == true,
+                IgnoredTag = skipped ?? value.IgnoredTag
+            });
+            Display(center.Notice);
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            Status.Text = "Could not save update preferences on this PC.";
+            return false;
+        }
+    }
+
+    private void Display(DesktopUpdate? release)
+    {
+        Release = release;
+        ReleasePanel.Visibility = release == null ? Visibility.Collapsed : Visibility.Visible;
+        Status.Text = release == null ? "" : Strings[LabelKey.UpdatesTitleAvailable];
+        if (release == null) return;
+        ReleaseTitle.Text = $"Nuvio {release.Version} · {release.SizeBytes / 1048576d:N1} MiB";
+        Notes.Text = string.IsNullOrWhiteSpace(release.Notes) ? Strings[LabelKey.UpdatesNoReleaseNotes] : release.Notes;
+        if (!allowInstall) Status.Text = Strings[LabelKey.UpdatesNotAvailable];
+        Download.IsEnabled = allowInstall;
+    }
+
+    private void Dismiss(object sender, RoutedEventArgs args)
+    {
+        if (!busy && Release != null) Save(Release.Tag);
+    }
+
+    private async void Check(object sender, RoutedEventArgs args)
+    {
+        if (busy || !Save()) return;
+        Display(null);
+        SetBusy(true);
+        Status.Text = Strings[LabelKey.ServerConnectChecking];
+        try
+        {
+            if (await center.CheckAsync(true, token) is not { } check || token.IsCancellationRequested) return;
+            Display(check.Available);
+            if (check.Available == null)
+                Status.Text = Strings[check.WaitingForStable ? LabelKey.UpdatesWaitingForStable : LabelKey.UpdatesMessageNoUpdates];
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        catch (UpdateException e) { Status.Text = e.Message; }
+        finally { if (!token.IsCancellationRequested) SetBusy(false); }
+    }
+
+    private async void DownloadUpdate(object sender, RoutedEventArgs args)
+    {
+        if (busy || Release == null || !allowInstall || Package != null) return;
+        SetBusy(true);
+        Transfer.IsIndeterminate = false;
+        Transfer.Value = 0;
+        Status.Text = Strings[LabelKey.UpdatesMessageDownloading];
+        try
+        {
+            var progress = new Progress<double>(value =>
+            {
+                if (busy && !token.IsCancellationRequested) Transfer.Value = value;
+            });
+            var package = await center.DownloadAsync(Release, progress, token);
+            if (token.IsCancellationRequested) { package.Dispose(); return; }
+            Package = package;
+            Status.Text = Strings[LabelKey.UpdatesMessageReady] + " Nuvio will close to start Windows Installer.";
+            Transfer.Visibility = ReleasePanel.Visibility = Visibility.Collapsed;
+            PrimaryButtonText = Strings[LabelKey.ActionInstall];
+            Status.StartBringIntoView();
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        catch (UpdateException e) { Status.Text = e.Message; }
+        finally { if (!token.IsCancellationRequested && Package == null) SetBusy(false); }
+    }
+
+    private void SetBusy(bool value)
+    {
+        busy = value;
+        Automatic.IsEnabled = Channel.IsEnabled = CheckButton.IsEnabled = Later.IsEnabled = !value;
+        Download.IsEnabled = allowInstall && !value;
+        Transfer.Visibility = value ? Visibility.Visible : Visibility.Collapsed;
+        Transfer.IsIndeterminate = value;
+        CloseButtonText = Strings[value ? LabelKey.ActionCancel : LabelKey.ActionDone];
+    }
+
+    public void Dispose()
+    {
+        closing.Cancel();
+        Package?.Dispose();
+        closing.Dispose();
+    }
+}
