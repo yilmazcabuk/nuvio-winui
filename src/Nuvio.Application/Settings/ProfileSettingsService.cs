@@ -51,7 +51,7 @@ public sealed partial class ProfileSettingsService(IProfileSettingsStore store, 
             var saved = await store.ReadAsync(ct).ConfigureAwait(false) ?? new ProfileSettingsState(new());
             ct.ThrowIfCancellationRequested();
             if (!saved.IsValid()) throw new InvalidDataException("Invalid profile settings.");
-            state = remote == null ? new(saved.Value) : saved;
+            state = remote == null ? saved with { Pending = PreferenceFields.None } : saved;
             loaded = true;
         }
         finally { gate.Release(); }

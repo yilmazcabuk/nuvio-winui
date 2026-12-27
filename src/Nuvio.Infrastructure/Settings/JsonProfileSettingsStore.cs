@@ -12,7 +12,8 @@ public sealed class JsonProfileSettingsStore(string profileDirectory) : IProfile
     private const int Version = 1;
     private const int MaxBytes = 16 * 1024;
     private const string PortableFormat = "nuvio-winui.preferences";
-    private sealed record Document(int Version, JsonObject Settings, string? Format = null, PreferenceFields? Pending = null)
+    private sealed record Document(int Version, JsonObject Settings, string? Format = null,
+        PreferenceFields? Pending = null, IReadOnlyList<string>? LocalSearches = null)
     {
         [JsonExtensionData] public Dictionary<string, JsonElement>? Other { get; init; }
     }
@@ -27,6 +28,7 @@ public sealed class JsonProfileSettingsStore(string profileDirectory) : IProfile
         {
             new JsonStringEnumConverter<LibrarySort>(allowIntegerValues: false),
             new JsonStringEnumConverter<PreferenceFields>(allowIntegerValues: false),
+            new JsonStringEnumConverter<ProfileTheme>(allowIntegerValues: false),
             new JsonStringEnumConverter<LibraryFilter>(allowIntegerValues: false)
         }
     };
@@ -42,7 +44,10 @@ public sealed class JsonProfileSettingsStore(string profileDirectory) : IProfile
             var document = await ReadDocumentAsync(path, null, ct).ConfigureAwait(false);
             var value = Decode(document.Settings);
             original = document;
-            return ProfileSettingsState.Restore(value, document.Pending);
+            return ProfileSettingsState.Restore(value, document.Pending) with
+            {
+                LocalSearches = SearchHistory.Normalize(document.LocalSearches ?? [])
+            };
         }
         catch (FileNotFoundException) { return null; }
         catch (DirectoryNotFoundException) { return null; }
@@ -57,7 +62,8 @@ public sealed class JsonProfileSettingsStore(string profileDirectory) : IProfile
         if (original != null)
             foreach (var (name, data) in original.Settings)
                 if (!fields.ContainsKey(name)) fields[name] = data?.DeepClone();
-        var document = new Document(Version, fields, Pending: value.Pending) { Other = original?.Other };
+        var document = new Document(Version, fields, Pending: value.Pending,
+            LocalSearches: value.LocalSearches.Count == 0 ? null : value.LocalSearches) { Other = original?.Other };
         await PublishAsync(path, document, ct).ConfigureAwait(false);
         original = document;
     }
@@ -98,7 +104,10 @@ public sealed class JsonProfileSettingsStore(string profileDirectory) : IProfile
         [nameof(value.ShowContinueWatching)] = value.ShowContinueWatching,
         [nameof(value.StartFullscreen)] = value.StartFullscreen,
         [nameof(value.Sort)] = value.Sort.ToString(),
-        [nameof(value.Filter)] = value.Filter.ToString()
+        [nameof(value.Filter)] = value.Filter.ToString(),
+        [nameof(value.ColorTheme)] = value.ColorTheme.ToString(),
+        [nameof(value.Amoled)] = value.Amoled,
+        [nameof(value.RecentSearchesEnabled)] = value.RecentSearchesEnabled
     };
 
     private static ProfileSettings Decode(JsonObject fields)

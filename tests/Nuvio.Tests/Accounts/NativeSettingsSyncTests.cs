@@ -21,7 +21,9 @@ public sealed partial class NativeAccountTests
         {
             var local = Path.Combine(root.FullName, "settings.json");
             await File.WriteAllTextAsync(local, """
-                {"Version":1,"Settings":{"RotationSeconds":20,"ProviderToken":"local-secret"},"Private":"local-private"}
+                {"Version":1,"Settings":{"RotationSeconds":20,"ProviderToken":"local-secret",
+                 "ColorTheme":"Jade","Amoled":true,"RecentSearchesEnabled":true},
+                 "Private":"local-private","LocalSearches":["local-query"]}
                 """);
             var settings = new ProfileSettingsService(new JsonProfileSettingsStore(root.FullName), profile, 1);
             handler.Reply(WinUISettings);
@@ -32,6 +34,7 @@ public sealed partial class NativeAccountTests
             Assert.True(await settings.SyncAsync());
             Assert.True(settings.Current.StartFullscreen);
             Assert.Equal(20, settings.Current.RotationSeconds);
+            Assert.Equal("local-query", Assert.Single(settings.RecentSearches));
             Assert.False(settings.HasPendingChanges);
 
             var calls = handler.Calls.Where(c => c.Address.Contains("/settings/")).ToArray();
@@ -48,6 +51,9 @@ public sealed partial class NativeAccountTests
             Assert.Equal("future", fields.GetProperty("FutureChoice").GetString());
             Assert.Equal(20, fields.GetProperty("RotationSeconds").GetInt32());
             Assert.True(fields.GetProperty("StartFullscreen").GetBoolean());
+            Assert.True(fields.GetProperty("RecentSearchesEnabled").GetBoolean());
+            Assert.True(fields.GetProperty("Amoled").GetBoolean());
+            Assert.Equal("Jade", fields.GetProperty("ColorTheme").GetString());
             Assert.DoesNotContain("local-", sent.GetRawText());
             Assert.DoesNotContain("Pending", sent.GetRawText());
             Assert.DoesNotContain("FutureChoice", await File.ReadAllTextAsync(local));
@@ -69,7 +75,7 @@ public sealed partial class NativeAccountTests
         await profile.PushSettingsAsync(1, basis, new ProfileSettings(Filter: LibraryFilter.Unwatched), default);
         var fields = handler.Calls[^1].Data.GetProperty("settings").GetProperty("preferences");
         Assert.Equal("Unwatched", fields.GetProperty("Filter").GetString());
-        Assert.Equal(6, fields.EnumerateObject().Count());
+        Assert.Equal(9, fields.EnumerateObject().Count());
     }
 
     [Theory]

@@ -62,6 +62,29 @@ public sealed class ProfileSettingsSyncTests : IDisposable
     }
 
     [Fact]
+    public async Task ThemeChangesMergeWithRemoteEditsWithoutUploadingLocalSearches()
+    {
+        var first = Open();
+        var second = Open("b");
+        await first.SaveAsync(new(ColorTheme: ProfileTheme.Violet, RecentSearchesEnabled: true));
+        await first.RecordSearchAsync("private search", true);
+        await second.SaveAsync(new(Amoled: true));
+        await second.SyncAsync();
+
+        var restarted = Open();
+        await restarted.SyncAsync();
+        Assert.True(await second.SyncAsync());
+        Assert.Equal(new ProfileSettings(Amoled: true, ColorTheme: ProfileTheme.Violet, RecentSearchesEnabled: true),
+            second.Current);
+        Assert.Empty(second.RecentSearches);
+        Assert.Equal("private search", Assert.Single(restarted.RecentSearches));
+        await restarted.RecordSearchAsync("private too", true);
+        Assert.False(restarted.HasPendingChanges);
+        Assert.False(await restarted.SyncAsync());
+        Assert.Equal(2, server.Uploads);
+    }
+
+    [Fact]
     public async Task AnAcknowledgementCannotClearEditsMadeDuringTheRequest()
     {
         var client = Open();

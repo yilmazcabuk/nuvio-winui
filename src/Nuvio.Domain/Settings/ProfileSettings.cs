@@ -10,12 +10,16 @@ public sealed record ProfileSettings(
     bool ShowContinueWatching = true,
     bool StartFullscreen = false,
     LibrarySort Sort = LibrarySort.Default,
-    LibraryFilter Filter = LibraryFilter.All)
+    LibraryFilter Filter = LibraryFilter.All,
+    ProfileTheme ColorTheme = ProfileTheme.White,
+    bool Amoled = false,
+    bool RecentSearchesEnabled = false)
 {
     public static IReadOnlyList<int> RotationIntervals { get; } = Array.AsReadOnly<int>([5, 8, 12, 20, 30]);
 
     public bool IsValid() =>
-        RotationIntervals.Contains(RotationSeconds) && Enum.IsDefined(Sort) && Enum.IsDefined(Filter);
+        RotationIntervals.Contains(RotationSeconds) && Enum.IsDefined(Sort) && Enum.IsDefined(Filter) &&
+        Enum.IsDefined(ColorTheme);
 
     public bool CanRotate(bool animationsEnabled) => RotateFeatured && animationsEnabled;
 }
