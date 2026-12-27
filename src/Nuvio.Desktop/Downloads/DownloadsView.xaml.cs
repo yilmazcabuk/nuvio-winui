@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Nuvio.Application.Downloads;
+using Nuvio.Application.Localization;
 using Nuvio.Application.Playback;
 using Nuvio.Domain.Downloads;
 using Nuvio.Domain.Settings;
@@ -136,6 +137,11 @@ public sealed partial class DownloadsView : UserControl
             ContentList.Visibility = items.Count != 0 ? Visibility.Visible : Visibility.Collapsed;
             Pending.Visibility = pending.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
             Done.Visibility = finished.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+            if (finished.Count > 0)
+            {
+                var count = UiStrings.Current.Count(CountKey.DownloadsTitles, finished.Count);
+                FinishedTitle.Text = $"{UiStrings.Current[LabelKey.DownloadsSectionDownloaded]} · {count}";
+            }
             if (items.Any(item => item.CanPause)) timer.Start();
             else timer.Stop();
         }

@@ -2,6 +2,7 @@
     x:Class="Nuvio.Desktop.Downloads.DownloadsView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Nuvio.Desktop.Localization"
     Background="{StaticResource Surface}" Foreground="{StaticResource PrimaryText}" FontFamily="{StaticResource BodyFace}"
     Loaded="Opened" Unloaded="Closed" KeyDown="HandleKey">
     <UserControl.Resources>
@@ -34,19 +35,19 @@
     </UserControl.Resources>
     <Grid RowDefinitions="Auto,Auto,*" Background="#0D0D0D" Padding="20,0,20,12">
         <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="10" MinHeight="68">
-            <Button x:Name="Back" Style="{StaticResource IconButton}" AutomationProperties.Name="Back"
+            <Button x:Name="Back" Style="{StaticResource IconButton}" AutomationProperties.Name="{loc:Label Key=ActionBack}"
                     AutomationProperties.AutomationId="DownloadsBack" Click="Leave">
                 <Path Data="M17 7H1M7 1L1 7L7 13" Stroke="{StaticResource PrimaryText}"
                       StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
             </Button>
-            <TextBlock Grid.Column="1" Text="Downloads" AutomationProperties.HeadingLevel="Level1" FontSize="40" Margin="2,0,0,0"
+            <TextBlock Grid.Column="1" Text="{loc:Label Key=ComposeSettingsRootDownloadsTitle}" AutomationProperties.HeadingLevel="Level1" FontSize="40" Margin="2,0,0,0"
                        FontFamily="{StaticResource DisplayFace}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
             <Button Grid.Column="2" Style="{StaticResource IconButton}" Click="Add" AutomationProperties.Name="Add download"
                     AutomationProperties.AutomationId="NewDownload" ToolTipService.ToolTip="Add download">
                 <FontIcon Glyph="&#xE710;" FontSize="18"/>
             </Button>
             <Button Grid.Column="3" x:Name="Fullscreen" Style="{StaticResource IconButton}" Click="Expand"
-                    AutomationProperties.Name="Enter fullscreen" ToolTipService.ToolTip="Fullscreen (F11)">
+                    AutomationProperties.Name="{loc:Label Key=TrailerEnterFullscreen}" ToolTipService.ToolTip="Fullscreen (F11)">
                 <Grid Width="24" Height="24">
                     <Path x:Name="Enlarge" Data="M22 14Q22 22 20 22H14 M10 22Q2 22 2 20V14 M2 10Q2 2 4 2H10 M14 2Q22 2 22 4V10"
                           Stroke="{StaticResource PrimaryText}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
@@ -55,7 +56,7 @@
                 </Grid>
             </Button>
             <Button Grid.Column="4" Style="{StaticResource IconButton}" Click="Reveal"
-                    AutomationProperties.Name="Open downloads folder" ToolTipService.ToolTip="Open downloads folder">
+                    AutomationProperties.Name="{loc:Label Key=DownloadsOpenDirectory}" ToolTipService.ToolTip="{loc:Label Key=DownloadsOpenDirectory}">
                 <Path Width="24" Height="24" Data="M13 10H18 M2 7Q2 2 6 2H7C10 2 10 6 14 6H17Q22 6 22 11V15Q22 22 15 22H9Q2 22 2 15Z"
                       Stroke="{StaticResource PrimaryText}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
             </Button>
@@ -72,7 +73,7 @@
                         </Canvas>
                     </Viewbox>
                 </Border>
-                <TextBlock Text="No downloads yet" TextAlignment="Center" FontSize="17" FontFamily="{StaticResource StrongFace}"/>
+                <TextBlock Text="{loc:Label Key=DownloadsEmptyTitle}" TextAlignment="Center" FontSize="17" FontFamily="{StaticResource StrongFace}"/>
                 <TextBlock Text="On a stream, choose Download file to watch it offline."
                            Foreground="{StaticResource SecondaryText}" FontSize="15" TextWrapping="Wrap" TextAlignment="Center"/>
             </StackPanel>
@@ -81,16 +82,16 @@
             <StackPanel Padding="0,0,16,16" Spacing="22">
                 <StackPanel x:Name="Pending" Visibility="Collapsed">
                     <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-                        <TextBlock Text="Active" FontFamily="{StaticResource StrongFace}" FontSize="20" VerticalAlignment="Center"/>
-                        <Button Grid.Column="1" Style="{StaticResource RowAction}" Click="PauseAll" ToolTipService.ToolTip="Pause all"
-                                AutomationProperties.Name="Pause all"><FontIcon Glyph="&#xE769;" FontSize="16"/></Button>
-                        <Button Grid.Column="2" Style="{StaticResource RowAction}" Click="ResumeAll" ToolTipService.ToolTip="Resume all"
-                                AutomationProperties.Name="Resume all"><FontIcon Glyph="&#xE768;" FontSize="16"/></Button>
+                        <TextBlock Text="{loc:Label Key=DownloadsSectionActive}" FontFamily="{StaticResource StrongFace}" FontSize="20" VerticalAlignment="Center"/>
+                        <Button Grid.Column="1" Style="{StaticResource RowAction}" Click="PauseAll" ToolTipService.ToolTip="{loc:Label Key=DownloadsPauseAll}"
+                                AutomationProperties.Name="{loc:Label Key=DownloadsPauseAll}"><FontIcon Glyph="&#xE769;" FontSize="16"/></Button>
+                        <Button Grid.Column="2" Style="{StaticResource RowAction}" Click="ResumeAll" ToolTipService.ToolTip="{loc:Label Key=DownloadsResumeAll}"
+                                AutomationProperties.Name="{loc:Label Key=DownloadsResumeAll}"><FontIcon Glyph="&#xE768;" FontSize="16"/></Button>
                     </Grid>
                     <ItemsControl x:Name="Active" ItemTemplate="{StaticResource Transfer}"/>
                 </StackPanel>
                 <StackPanel x:Name="Done" Visibility="Collapsed">
-                    <TextBlock Text="Downloaded" FontFamily="{StaticResource StrongFace}" FontSize="20"/>
+                    <TextBlock x:Name="FinishedTitle" FontFamily="{StaticResource StrongFace}" FontSize="20" TextWrapping="Wrap"/>
                     <ItemsControl x:Name="Finished" ItemTemplate="{StaticResource Transfer}"/>
                 </StackPanel>
             </StackPanel>
