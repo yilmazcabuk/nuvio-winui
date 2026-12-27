@@ -29,12 +29,11 @@ public sealed class HistoryMerge
     {
         var present = new HashSet<string>(StringComparer.Ordinal);
         foreach (var item in snapshot)
-        {
             if (!present.Add(item.ProgressKey)) throw Ambiguous();
-            ApplyProgress(item, false);
-        }
+        // A provider can replace a deleted key before this device sees the tombstone.
         for (var i = 0; i < rows.Count; i++)
             if (rows[i].ProgressType != null && !present.Contains(rows[i].Value.ProgressKey)) RemoveProgress(i);
+        foreach (var item in snapshot) ApplyProgress(item, false);
     }
 
     public void ReplaceWatched(IReadOnlyList<WatchedItem> snapshot)
@@ -67,9 +66,10 @@ public sealed class HistoryMerge
 
         if (!found && identities.TryGetValue(id.Value, out index))
         {
-            // First contact with the server can replace a generated key, never an opaque one.
+            // Only a clean retired key or the initial local default may adopt the server's current key.
             var local = rows[index];
-            if (local.ProgressType != null || local.Value.ProgressKey != local.Value.Session.DefaultProgressKey())
+            var retired = local.RemovesProgress() && local.ProgressRevision == 0 && local.WatchedRevision == 0;
+            if (local.ProgressType != null || !retired && local.Value.ProgressKey != local.Value.Session.DefaultProgressKey())
                 throw Ambiguous();
             keys.Remove(local.Value.ProgressKey);
             keys.Add(key, index);

@@ -111,6 +111,22 @@ public sealed class HistoryMergeTests
     }
 
     [Fact]
+    public void AReplacementKeyAfterDeletionWorksForDeltasOrFullReconciliation()
+    {
+        var replacement = Remote with { ProgressKey = Episode.DefaultProgressKey(), Position = 42000, LastWatched = 500 };
+        var snapshot = new HistoryMerge(Load(), 2);
+        snapshot.ReplaceProgress([replacement]);
+        var changes = new HistoryMerge(Load(), 2);
+        changes.ApplyProgress(Remote, true);
+        changes.ApplyProgress(replacement, false);
+        Assert.Equal(replacement, Assert.Single(snapshot.Finish(Cursor).Rows).AsProgress());
+        Assert.Equal(replacement, Assert.Single(changes.Finish(Cursor).Rows).AsProgress());
+        var original = Load();
+        var queued = original.Edit(original.Rows[0].Value.SetHidden(true), 700);
+        Assert.Throws<HistoryConflictException>(() => new HistoryMerge(queued, 2).ReplaceProgress([replacement]));
+    }
+
+    [Fact]
     public void ConflictingIdentitiesNeverReplaceAStoredRecord()
     {
         var state = Load();
