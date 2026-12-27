@@ -1,5 +1,4 @@
 using Microsoft.UI.Xaml.Media;
-using Nuvio.Application.Accounts;
 using Nuvio.Domain.Settings;
 using global::Windows.UI;
 
@@ -7,12 +6,11 @@ namespace Nuvio.Desktop.Settings;
 
 internal static class ProfileAppearance
 {
-    // Shared brushes update already-open controls too, including when a membership expires.
-    public static void Reset() => Apply(new(), null);
+    public static void Reset() => Apply(new());
 
-    public static Color Apply(ProfileSettings settings, SessionMembership? membership)
+    public static Color Apply(ProfileSettings settings)
     {
-        var theme = ThemeAccess.Resolve(settings.ColorTheme, grant => membership?.Allows(grant) == true);
+        var theme = settings.ColorTheme;
         var palette = PaletteFor(theme);
         var background = ColorOf(settings.Amoled ? 0 : palette.Surface);
         var accent = ColorOf(palette.Accent);

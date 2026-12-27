@@ -14,15 +14,8 @@ public sealed partial class HomeView
 {
     private IReadOnlyList<string> renderedSearches = [];
 
-    private void InitializeProfileAppearance()
+    private void InitializeRecentSearches()
     {
-        if (model.Membership is { } membership)
-        {
-            var queue = DispatcherQueue;
-            void Refresh() => queue.TryEnqueue(ApplyProfileAppearance);
-            Loaded += (_, _) => membership.Changed += Refresh;
-            Unloaded += (_, _) => membership.Changed -= Refresh;
-        }
         Query.RegisterPropertyChangedCallback(VisibilityProperty, (_, _) => RefreshSearches());
         Query.TextChanged += (_, _) => RefreshSearches();
         ResultGrid.ItemClick += (_, _) =>
@@ -34,7 +27,7 @@ public sealed partial class HomeView
     private void ApplyProfileAppearance()
     {
         if (!IsLoaded || model.Lifetime.IsCancellationRequested) return;
-        var background = ProfileAppearance.Apply(model.Settings.Current, model.Membership);
+        var background = ProfileAppearance.Apply(model.Settings.Current);
         foreach (var rectangle in Artwork.Children.OfType<Rectangle>())
         {
             if (rectangle.Fill is not LinearGradientBrush gradient) continue;

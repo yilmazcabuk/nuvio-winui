@@ -35,7 +35,7 @@ public sealed partial class HomeView : UserControl
         settingsPicker = new WindowsSettingsPicker(owner);
         InitializeComponent();
         DataContext = model;
-        InitializeProfileAppearance();
+        InitializeRecentSearches();
         rotation.Tick += (_, _) =>
         {
             if (Dots.Children.Count > 1 && model.Settings.Current.CanRotate(preferences.AnimationsEnabled))
@@ -178,7 +178,7 @@ public sealed partial class HomeView : UserControl
         rotation.Stop();
         var previous = model.Settings.Current;
         var dialog = new SettingsDialog(model.Settings, settingsPicker, model.ProfileName, model.CanSync,
-            preferences.AnimationsEnabled, model.Lifetime, model.Membership)
+            preferences.AnimationsEnabled, model.Lifetime)
         {
             XamlRoot = XamlRoot, PrimaryButtonText = model.ProviderLabel, SecondaryButtonText = model.SignOutLabel
         };

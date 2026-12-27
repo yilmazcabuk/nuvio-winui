@@ -73,7 +73,7 @@
                 <StackPanel>
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="0,9">
                         <TextBlock x:Name="ThemeLabel" Style="{StaticResource Label}" Text="Theme"/>
-                        <ComboBox x:Name="ThemePicker" Grid.Column="1" Style="{StaticResource Picker}" SelectionChanged="ChooseTheme"
+                        <ComboBox x:Name="ThemePicker" Grid.Column="1" Style="{StaticResource Picker}"
                                   AutomationProperties.LabeledBy="{Binding ElementName=ThemeLabel}" AutomationProperties.AutomationId="ProfileTheme">
                             <ComboBox.ItemTemplate>
                                 <DataTemplate>
@@ -85,8 +85,6 @@
                             </ComboBox.ItemTemplate>
                         </ComboBox>
                     </Grid>
-                    <TextBlock x:Name="Fallback" Style="{StaticResource Description}" Margin="0,0,0,10"
-                               Text="White is active while the saved theme is unavailable." Visibility="Collapsed"/>
                     <Border Height="1" Background="{StaticResource FineBorder}"/>
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="0,9">
                         <TextBlock x:Name="BlackLabel" Style="{StaticResource Label}" Text="Pure black background"/>

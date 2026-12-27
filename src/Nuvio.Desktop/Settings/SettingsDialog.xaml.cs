@@ -2,7 +2,6 @@ using System.Globalization;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
-using Nuvio.Application.Accounts;
 using Nuvio.Application.Settings;
 using Nuvio.Domain.Settings;
 
@@ -10,7 +9,6 @@ namespace Nuvio.Desktop.Settings;
 
 internal sealed class ThemeChoice(ProfileTheme theme)
 {
-    public ProfileTheme Value => theme;
     public string Label => theme switch
     {
         ProfileTheme.RoseGold => "Rose Gold",
@@ -52,11 +50,9 @@ public sealed partial class SettingsDialog : ContentDialog
         (LibraryFilter.Watched, "Watched"),
         (LibraryFilter.Unwatched, "Unwatched")
     ];
+    private static readonly ProfileTheme[] Themes = Enum.GetValues<ProfileTheme>();
     private readonly ProfileSettingsService settings;
     private readonly ProfileSettings opened;
-    private readonly SessionMembership? membership;
-    private ProfileTheme requestedTheme;
-    private bool refreshingThemes;
     private readonly WindowsSettingsPicker picker;
     private readonly CancellationToken lifetime;
     private bool transferring;
@@ -67,10 +63,9 @@ public sealed partial class SettingsDialog : ContentDialog
     internal bool PreviewingImport { get; private set; }
 
     internal SettingsDialog(ProfileSettingsService settings, WindowsSettingsPicker picker, string profileName, Visibility signedIn,
-        bool animationsEnabled, CancellationToken lifetime, SessionMembership? membership = null)
+        bool animationsEnabled, CancellationToken lifetime)
     {
         this.settings = settings;
-        this.membership = membership;
         opened = settings.Current;
         this.picker = picker;
         this.lifetime = lifetime;
@@ -85,41 +80,13 @@ public sealed partial class SettingsDialog : ContentDialog
         WatchFilter.ItemsSource = FilterChoices.Select(choice => choice.Label).ToArray();
         AudioLanguage.ItemsSource = PlaybackLanguages.Audio.Select(LanguageLabel).ToArray();
         SubtitleLanguage.ItemsSource = PlaybackLanguages.Subtitles.Select(LanguageLabel).ToArray();
-        if (membership != null)
-        {
-            var queue = DispatcherQueue;
-            void Changed() => queue.TryEnqueue(() =>
-            {
-                if (IsLoaded && !lifetime.IsCancellationRequested) RefreshThemes();
-            });
-            Opened += (_, _) => { membership.Changed += Changed; RefreshThemes(); };
-            Closed += (_, _) => membership.Changed -= Changed;
-        }
+        ThemePicker.ItemsSource = Themes.Select(theme => new ThemeChoice(theme)).ToArray();
         Populate(opened);
-    }
-
-    private void RefreshThemes()
-    {
-        refreshingThemes = true;
-        var themes = ThemeAccess.Available(grant => membership?.Allows(grant) == true);
-        var selected = Array.IndexOf(themes, requestedTheme);
-        ThemePicker.ItemsSource = themes.Select(theme => new ThemeChoice(theme)).ToArray();
-        ThemePicker.SelectedIndex = selected < 0 ? Array.IndexOf(themes, ProfileTheme.White) : selected;
-        Fallback.Visibility = selected < 0 ? Visibility.Visible : Visibility.Collapsed;
-        refreshingThemes = false;
-    }
-
-    private void ChooseTheme(object sender, SelectionChangedEventArgs args)
-    {
-        if (refreshingThemes || ThemePicker.SelectedItem is not ThemeChoice choice) return;
-        requestedTheme = choice.Value;
-        Fallback.Visibility = Visibility.Collapsed;
     }
 
     private void Populate(ProfileSettings value)
     {
-        requestedTheme = value.ColorTheme;
-        RefreshThemes();
+        ThemePicker.SelectedIndex = Array.IndexOf(Themes, value.ColorTheme);
         PureBlack.IsOn = value.Amoled;
         RememberSearches.IsOn = value.RecentSearchesEnabled;
         Rotate.IsOn = value.RotateFeatured;
@@ -140,7 +107,8 @@ public sealed partial class SettingsDialog : ContentDialog
         ContinueWatching.IsOn, Fullscreen.IsOn,
         SortOrder.SelectedIndex >= 0 ? SortChoices[SortOrder.SelectedIndex].Value : settings.Current.Sort,
         WatchFilter.SelectedIndex >= 0 ? FilterChoices[WatchFilter.SelectedIndex].Value : settings.Current.Filter,
-        requestedTheme, PureBlack.IsOn, RememberSearches.IsOn,
+        ThemePicker.SelectedIndex >= 0 ? Themes[ThemePicker.SelectedIndex] : settings.Current.ColorTheme,
+        PureBlack.IsOn, RememberSearches.IsOn,
         AudioLanguage.SelectedIndex >= 0 ? PlaybackLanguages.Audio[AudioLanguage.SelectedIndex] : settings.Current.PreferredAudioLanguage,
         SubtitleLanguage.SelectedIndex >= 0 ? PlaybackLanguages.Subtitles[SubtitleLanguage.SelectedIndex] : settings.Current.PreferredSubtitleLanguage);
 
