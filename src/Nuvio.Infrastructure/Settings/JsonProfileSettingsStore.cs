@@ -127,6 +127,7 @@ public sealed class JsonProfileSettingsStore(string profileDirectory) : IProfile
         [nameof(value.PreferredAudioLanguage)] = value.PreferredAudioLanguage,
         [nameof(value.PreferredSubtitleLanguage)] = value.PreferredSubtitleLanguage,
         [nameof(value.SecondaryAudioLanguage)] = value.SecondaryAudioLanguage,
+        [nameof(value.UseForcedSubtitles)] = value.UseForcedSubtitles,
         [nameof(value.SecondarySubtitleLanguage)] = value.SecondarySubtitleLanguage,
         [nameof(value.WatchStyle)] = value.WatchStyle.ToString(),
         [nameof(value.WatchOrder)] = value.WatchOrder.ToString(),

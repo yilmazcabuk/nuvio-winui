@@ -23,9 +23,9 @@ public static class PlaybackLanguages
     ]);
 
     public static IReadOnlyList<string> Audio { get; } = Array.AsReadOnly<string>(["default", "device", "original", .. Tags]);
-    public static IReadOnlyList<string> Subtitles { get; } = Array.AsReadOnly<string>(["none", "device", .. Tags]);
+    public static IReadOnlyList<string> Subtitles { get; } = Array.AsReadOnly<string>(["none", "device", "forced", .. Tags]);
     public static IReadOnlyList<string> SecondaryAudio { get; } = Array.AsReadOnly<string>(["none", "original", .. Tags]);
-    public static IReadOnlyList<string> SecondarySubtitles { get; } = Array.AsReadOnly<string>(["none", .. Tags]);
+    public static IReadOnlyList<string> SecondarySubtitles { get; } = Array.AsReadOnly<string>(["none", "forced", .. Tags]);
 
     public static bool IsAudio(string? value) => value != null && Audio.Contains(value);
     public static bool IsSubtitle(string? value) => value != null && Subtitles.Contains(value);
@@ -55,7 +55,8 @@ public sealed record ProfileSettings(
     bool ShowPremieres = true,
     bool ResumePromptOnLaunch = true,
     string SecondaryAudioLanguage = "none",
-    string SecondarySubtitleLanguage = "none")
+    string SecondarySubtitleLanguage = "none",
+    bool UseForcedSubtitles = true)
 {
     public static IReadOnlyList<int> RotationIntervals { get; } = Array.AsReadOnly<int>([5, 8, 12, 20, 30]);
 
@@ -70,5 +71,5 @@ public sealed record ProfileSettings(
     public bool CanRotate(bool animationsEnabled) => RotateFeatured && animationsEnabled;
 
     public TrackLanguages TrackLanguages() => new(PreferredAudioLanguage, PreferredSubtitleLanguage,
-        SecondaryAudioLanguage, SecondarySubtitleLanguage);
+        SecondaryAudioLanguage, SecondarySubtitleLanguage, UseForcedSubtitles);
 }

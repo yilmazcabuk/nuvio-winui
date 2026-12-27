@@ -92,7 +92,8 @@ public sealed record GuestProfile(int Slot, ProfileSettings Settings, IReadOnlyL
         Settings.PreferredAudioLanguage == other.Settings.PreferredAudioLanguage &&
         Settings.PreferredSubtitleLanguage == other.Settings.PreferredSubtitleLanguage &&
         Settings.SecondaryAudioLanguage == other.Settings.SecondaryAudioLanguage &&
-        Settings.SecondarySubtitleLanguage == other.Settings.SecondarySubtitleLanguage;
+        Settings.SecondarySubtitleLanguage == other.Settings.SecondarySubtitleLanguage &&
+        Settings.UseForcedSubtitles == other.Settings.UseForcedSubtitles;
 
     public static LibrarySort Sort(string? token) => token switch
     {

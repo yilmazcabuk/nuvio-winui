@@ -255,6 +255,24 @@ public sealed class PreferenceMigrationTests : IDisposable
     }
 
     [Fact]
+    public async Task TrackPoliciesReturnThroughSlotKeysWithoutOverwritingOtherProfiles()
+    {
+        const string other = "subtitle_use_forced_subtitles_4=false\n";
+        await File.WriteAllTextAsync(Path.Combine(Source, Player), other +
+            "preferred_audio_language_3=original\npreferred_subtitle_language_3=forced\nsubtitle_use_forced_subtitles_3=false");
+        var service = await ImportAsync();
+        Assert.Equal(new ProfileSettings(PreferredAudioLanguage: "original", PreferredSubtitleLanguage: "forced",
+            UseForcedSubtitles: false), service.Current);
+        var edited = new ProfileSettings(SecondaryAudioLanguage: "original", SecondarySubtitleLanguage: "forced");
+        await service.SaveAsync(edited);
+        await Tool.ExportAsync(Work, Output);
+        var properties = await File.ReadAllTextAsync(Path.Combine(Output, Player));
+        Assert.StartsWith(other, properties);
+        Assert.Contains("subtitle_use_forced_subtitles_3=true", properties);
+        await VerifyReturnAsync(edited);
+    }
+
+    [Fact]
     public async Task UnknownThemesAndUnsupportedTrackPoliciesSurviveUnrelatedEdits()
     {
         const string appearance = "selected_theme_3=CUSTOM\namoled_enabled_3=false";

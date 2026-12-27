@@ -48,8 +48,8 @@ public sealed class ProfilePreferenceTests : IDisposable
         Assert.Null(media.AudioTarget("tr"));
         Assert.Equal("tr", media.SubtitleTarget("tr"));
         Assert.Equal(81, PlaybackLanguages.Audio.Distinct().Count());
-        Assert.Equal(80, PlaybackLanguages.Subtitles.Distinct().Count());
-        Assert.Equal(PlaybackLanguages.Audio.Skip(3), PlaybackLanguages.Subtitles.Skip(2));
+        Assert.Equal(81, PlaybackLanguages.Subtitles.Distinct().Count());
+        Assert.Equal(PlaybackLanguages.Audio.Skip(3), PlaybackLanguages.Subtitles.Skip(3));
         foreach (var tag in PlaybackLanguages.Audio.Skip(3))
         {
             var settings = new ProfileSettings(PreferredAudioLanguage: tag, PreferredSubtitleLanguage: tag);

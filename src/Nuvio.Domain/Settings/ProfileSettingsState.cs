@@ -26,10 +26,11 @@ public enum PreferenceFields
     ResumePromptOnLaunch = 524288,
     SecondaryAudioLanguage = 1048576,
     SecondarySubtitleLanguage = 2097152,
+    UseForcedSubtitles = 4194304,
     All = RotateFeatured | RotationSeconds | ShowContinueWatching | StartFullscreen | Sort | Filter |
         ColorTheme | Amoled | RecentSearchesEnabled | PreferredAudioLanguage | PreferredSubtitleLanguage |
         WatchStyle | WatchOrder | WatchAction | PreferFurthestEpisode | ShowUnairedNextUp | UseEpisodeThumbnails |
-        BlurNextUp | ShowPremieres | ResumePromptOnLaunch | SecondaryAudioLanguage | SecondarySubtitleLanguage
+        BlurNextUp | ShowPremieres | ResumePromptOnLaunch | SecondaryAudioLanguage | SecondarySubtitleLanguage | UseForcedSubtitles
 }
 
 public sealed record ProfileSettingsState(ProfileSettings Value, PreferenceFields Pending = PreferenceFields.None)
@@ -80,6 +81,7 @@ public sealed record ProfileSettingsState(ProfileSettings Value, PreferenceField
         if (before.PreferredAudioLanguage != after.PreferredAudioLanguage) result |= PreferenceFields.PreferredAudioLanguage;
         if (before.PreferredSubtitleLanguage != after.PreferredSubtitleLanguage) result |= PreferenceFields.PreferredSubtitleLanguage;
         if (before.SecondaryAudioLanguage != after.SecondaryAudioLanguage) result |= PreferenceFields.SecondaryAudioLanguage;
+        if (before.UseForcedSubtitles != after.UseForcedSubtitles) result |= PreferenceFields.UseForcedSubtitles;
         if (before.SecondarySubtitleLanguage != after.SecondarySubtitleLanguage) result |= PreferenceFields.SecondarySubtitleLanguage;
         if (before.WatchStyle != after.WatchStyle) result |= PreferenceFields.WatchStyle;
         if (before.WatchOrder != after.WatchOrder) result |= PreferenceFields.WatchOrder;
@@ -112,6 +114,7 @@ public sealed record ProfileSettingsState(ProfileSettings Value, PreferenceField
                 ? source.PreferredSubtitleLanguage : target.PreferredSubtitleLanguage,
             SecondaryAudioLanguage = fields.HasFlag(PreferenceFields.SecondaryAudioLanguage)
                 ? source.SecondaryAudioLanguage : target.SecondaryAudioLanguage,
+            UseForcedSubtitles = fields.HasFlag(PreferenceFields.UseForcedSubtitles) ? source.UseForcedSubtitles : target.UseForcedSubtitles,
             SecondarySubtitleLanguage = fields.HasFlag(PreferenceFields.SecondarySubtitleLanguage)
                 ? source.SecondarySubtitleLanguage : target.SecondarySubtitleLanguage,
             WatchStyle = fields.HasFlag(PreferenceFields.WatchStyle) ? source.WatchStyle : target.WatchStyle,
