@@ -1,0 +1,64 @@
+# Windows release feed
+
+## Deployment status
+
+**A public feed and a signed two-version rehearsal are still required before rollout.** On 27 December 2026 the source repository `yilmazcabuk/nuvio-winui` was private. An anonymous request to its releases endpoint returned HTTP 404. The authenticated release list was empty. The preview reports an unavailable feed in this case. A failed check never means that the installation is up to date.
+
+The [Kotlin updater](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/updater/AppUpdaterPlatform.desktop.kt) queries `NuvioMedia/NuvioDesktop`. Plan a direct first MSI upgrade from the supported Kotlin build. A WinUI binary cannot change the address embedded in an already installed Kotlin client.
+
+## Choose the distribution repository
+
+Keep source private by using a separate, publicly readable GitHub repository for signed binaries. Set [NuvioUpdateRepository](../packaging/ClientConfiguration.targets) to its exact `owner/repository` name when publishing **both** the first WinUI client and each successor. Use the canonical spelling from its public asset URLs. The owner and repository name are public assembly metadata. Keep any publishing credentials on the release system.
+
+The following example expects an approved public repository in the environment and checks it without credentials. Run the [locked restore and build](../README.md#build-on-windows-x64) first. Choose a fresh publish folder for each version.
+
+```powershell
+$feed = $env:NUVIO_PUBLIC_RELEASE_REPOSITORY
+if ($feed -cnotmatch '\A[a-zA-Z0-9][a-zA-Z0-9-]{0,38}/[a-zA-Z0-9][a-zA-Z0-9_.-]{0,99}\z') {
+    throw 'Set NUVIO_PUBLIC_RELEASE_REPOSITORY to the public owner/repository pair.'
+}
+curl.exe --disable --fail --silent --show-error --output NUL --user-agent Nuvio-WinUI "https://api.github.com/repos/$feed/releases?per_page=100"
+if ($LASTEXITCODE) { throw 'The feed is not readable anonymously.' }
+$version = '0.1.45-beta'
+dotnet publish src/Nuvio.Desktop/Nuvio.Desktop.csproj -c Release -r win-x64 --self-contained true --no-restore `
+    -p:DebugType=None -p:NuvioReleaseVersion=$version -p:NuvioUpdateRepository=$feed -o "artifacts/publish-$version"
+if ($LASTEXITCODE) { throw 'Client publish failed.' }
+```
+
+Sign the launcher before building the [Windows MSI](windows-installer.md). Pass the same `-p:NuvioReleaseVersion=$version` to WiX and point `PublishDirectory` at that signed publish folder. Verify the packaged image and sign the finished MSI. The [Windows installer adapter](../src/Nuvio.Windows/Updates/WindowsUpdateInstaller.cs) checks the exact signer certificate shared by the running executable and the new MSI, plus product, manufacturer, UpgradeCode and numeric version. A certificate change requires a separately verified migration path. An unsigned preview cannot complete this handoff.
+
+Place each final MSI alone in its own release directory. Generate the checksum **after** signing. Re-signing changes the bytes.
+
+```powershell
+$msi = (Resolve-Path "packaging/bin/Release/Nuvio-Windows-x64-$version.msi").Path
+dotnet run --project tests/InstallerImage -c Release -- --checksum $msi
+if ($LASTEXITCODE) { throw 'Manifest creation failed.' }
+dotnet run --project tests/InstallerImage -c Release -- --verify-checksum $msi
+if ($LASTEXITCODE) { throw 'Manifest verification failed.' }
+```
+
+For example, release tag `0.1.46-beta` or `v0.1.46-beta` must have the uploaded assets `Nuvio-Windows-x64-0.1.46-beta.msi` and `SHA256SUMS.txt`. The manifest contains a 64-character SHA-256 hex digest, two spaces, the exact MSI basename and a newline. A draft is invisible to the updater. Attach both assets before publishing. A CI artifact alone cannot service installed clients.
+
+## Selection and handoff
+
+The [release policy](../src/Nuvio.Domain/Updates/DesktopUpdate.cs) requires both the three numeric version fields and the Windows Installer version to increase. Major zero maps to one for MSI compatibility. For example, `0.1.45-beta` maps to `1.1.45`. Use `0.1.46` or higher to promote it to stable. Removing only the beta suffix would repeat the MSI version.
+
+| Channel | Selection |
+| --- | --- |
+| All releases | Preserve desktop behavior by considering the first published entry only. Stop if it lacks the matching installer. |
+| Beta | Consider stable and prerelease candidates in descending version order. |
+| Stable | Exclude prerelease tags, flagged builds and titles marked alpha, beta, preview or RC. |
+
+The [adapter](../src/Nuvio.Infrastructure/Updates/GitHubUpdates.cs) checks one anonymous page of up to 100 releases. It accepts exact repository and tag paths, follows asset redirects only to the allowed HTTPS GitHub asset hosts and bounds response sizes. It rejects missing or ambiguous checksum records and conflicting release digests. The MSI must match the declared size and SHA-256. A [read lock](../src/Nuvio.Infrastructure/Updates/StagedUpdate.cs) covers verification through process launch.
+
+The [application service](../src/Nuvio.Application/Updates/UpdateService.cs) can suppress the in-app notice for a dismissed tag. A manual check can show it again. The service schedules no Windows background notifications. An explicit install request first awaits pending writes. Cancellation, failed verification, failed save or failed process launch discards the staged download. A launched installer keeps the file. A later download attempts to reclaim single-MSI staging folders older than seven days. A process launch alone does not establish successful installation.
+
+## Verification
+
+```powershell
+dotnet test tests/Nuvio.Tests -c Release --filter 'FullyQualifiedName~Updates|FullyQualifiedName~Architecture'
+```
+
+[Automated cases](../tests/Nuvio.Tests/Updates/) use local fixtures for mirror selection, channel rules, suppressed notices, HTTP failures, redirects, checksum mismatches, interrupted downloads, file locking, concurrent confirmation, failed writes and failed handoff. The mirror test uses a synthetic HTTP handler. It makes no public release.
+
+For release acceptance use a disposable Windows system. Verify the direct first upgrade, then check from that installed client against the chosen anonymous feed. Confirm the next signed build installs, keeps pending edits and starts offline. Repeat with a bad checksum and a cancelled installer. Verify the prior version still launches. Record both revisions, versions, signatures, file hashes, recovery behavior and the result of a final uninstall. Keep the previous installer available until these checks pass.
