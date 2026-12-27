@@ -145,6 +145,12 @@
                 </StackPanel>
                 <Button Style="{StaticResource PrimaryButton}" Content="Refresh profiles" Click="Refresh"
                         Visibility="{Binding RetryVisible}" IsEnabled="{Binding Available}" Margin="0,16,0,0"/>
+                <CheckBox Content="{loc:Label Key=SettingsAdvancedRememberLastProfile}"
+                          ToolTipService.ToolTip="{loc:Label Key=SettingsAdvancedRememberLastProfileDescription}"
+                          Visibility="{Binding RememberVisible}" IsChecked="{Binding RememberProfile, Mode=TwoWay}"
+                          IsEnabled="{Binding Available}" HorizontalAlignment="Center" Margin="0,16,0,0"
+                          FontFamily="{StaticResource BodyFace}" Foreground="{StaticResource SecondaryText}"
+                          AutomationProperties.AutomationId="RememberLastProfile"/>
                 <Button x:Name="ManageButton" Style="{StaticResource NuvioButton}" Click="Manage" Content="{Binding ManageLabel}"
                         FontFamily="{StaticResource StrongFace}" FontSize="15.12" FontWeight="SemiBold" CornerRadius="24"
                         Background="Transparent" BorderBrush="#4D969CA3" Foreground="{StaticResource SecondaryText}"

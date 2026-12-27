@@ -62,6 +62,8 @@ internal sealed class ProfilePickerViewModel : ObservableObject
     public Visibility ShowProfiles => Locked == null ? Visibility.Visible : Visibility.Collapsed;
     public Visibility ManageVisible => session.IsLegacy ? Visibility.Collapsed : ShowProfiles;
     public Visibility LegacyVisible => session.IsLegacy ? ShowProfiles : Visibility.Collapsed;
+    public Visibility RememberVisible => session.IsRemembered && !Managing ? ShowProfiles : Visibility.Collapsed;
+    public bool RememberProfile { get; set; }
     public Visibility ShowPin => Locked == null ? Visibility.Collapsed : Visibility.Visible;
     public Visibility HasError => Error.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
     public string Error { get; private set; } = "";
@@ -78,9 +80,17 @@ internal sealed class ProfilePickerViewModel : ObservableObject
         this.selected = selected;
         this.profiles = profiles;
         this.profilesChanged = profilesChanged;
+        RememberProfile = AccountService.RemembersProfile(session);
         Managing = !session.IsLegacy && profiles.Count == 0;
         SignOut = new RelayCommand(() => { Cancel(); signOut(); });
         Arrange(6);
+    }
+
+    public ProfileCard? TakeStartupCard()
+    {
+        if (lifetime.IsCancellationRequested || AccountService.TakeStartupProfile(session) is not { } startup)
+            return null;
+        return Rows.SelectMany(row => row).SingleOrDefault(card => ReferenceEquals(card.Profile, startup));
     }
 
     public void Arrange(int count)
@@ -230,7 +240,7 @@ internal sealed class ProfilePickerViewModel : ObservableObject
         OnPropertyChanged(string.Empty);
         try
         {
-            var access = await accounts.UnlockAsync(session, profile, pin, operation.Token);
+            var access = await accounts.UnlockAsync(session, profile, pin, operation.Token, RememberProfile);
             if (!operation.IsCancellationRequested) selected(profile, access);
         }
         catch (OperationCanceledException) when (operation.IsCancellationRequested) { }

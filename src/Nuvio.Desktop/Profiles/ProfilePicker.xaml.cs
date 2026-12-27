@@ -21,7 +21,14 @@ public sealed partial class ProfilePicker : UserControl
         InitializeComponent();
         DataContext = model;
         SetAccent(model.DefaultColor);
-        Loaded += async (_, _) => await model.LoadAvatarsAsync();
+        Loaded += RestoreSelection;
+    }
+
+    private async void RestoreSelection(object sender, RoutedEventArgs args)
+    {
+        Loaded -= RestoreSelection;
+        if (model.TakeStartupCard() is { } startup) await SelectAsync(startup);
+        if (IsLoaded) await model.LoadAvatarsAsync();
     }
 
     internal Task RefreshAfterRetirementAsync() => model.RefreshAfterRetirementAsync();
@@ -98,8 +105,13 @@ public sealed partial class ProfilePicker : UserControl
             }
             return;
         }
+        await SelectAsync(card);
+    }
+
+    private async Task SelectAsync(ProfileCard card)
+    {
         await model.SelectAsync(card);
-        if (model.Locked != null)
+        if (IsLoaded && model.Locked != null)
         {
             SetAccent(card.Accent.Color, card.Profile);
             Pin.Focus(FocusState.Programmatic);
