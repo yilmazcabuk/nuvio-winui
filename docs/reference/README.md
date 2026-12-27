@@ -8,6 +8,7 @@
 | Manage Profiles | Capture pending | [Preview](winui/profiles.png) |
 | Edit profile | Capture pending | [Preview](winui/profile-editor.png) |
 | Guest Home | [Original](home.png) | [Preview](winui/home.png) |
+| Continue Watching | Capture pending | [Preview](winui/continue-watching.png) |
 | Catalog details | Capture pending | [Preview](winui/catalog-details.png) |
 | Movie marked watched | Capture pending | [Preview](winui/movie-actions.png) |
 | Guest settings | Capture pending | [Preview](winui/settings.png) |
@@ -20,6 +21,42 @@ The profile captures at `9c0d468` use a synthetic account with Alex (green, no P
 The Details and Streams captures show the same **The Last Eclipse** fixture in the self-contained x64 preview. The Details captures at `13c4de0` show the initial keyboard focus and the result of **More actions → Mark as watched**.
 
 The [Settings capture](winui/settings.png) at `61cc796` uses the offline guest catalog. Choose **Arctic Blue** and **Pure black background**, then select **Done**. Enter `eclipse` in Search and reopen Settings. The guest picker offers all 12 themes. Scroll past Library to see recent searches, preferred audio and subtitle languages and the preference transfer controls.
+
+The [Continue Watching capture](winui/continue-watching.png) at `ed204d7` uses four synthetic movie checkpoints. The wide cards follow the pinned [Kotlin card component](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/components/HomeContinueWatchingSection.kt#L683-L889). At the reference size, each card is 346 × 195 logical pixels with a 12-unit corner radius, 18-unit gap and a 3-unit progress line. No matching offline Kotlin image has been captured. The installed reference starts an update check when Home becomes ready.
+
+### Reproduce the Continue Watching fixture
+
+After publishing, use PowerShell 7 from the repository root. This seeds a fresh catalog sandbox. Scroll Home to 52% while **The Last Eclipse** is featured. The four badges should read **1h 10m left**, **41m left**, **1h 26m left** and **48m left**.
+
+```powershell
+$catalog = (Resolve-Path tests/VisualFixtures).Path
+$previous = $env:NUVIO_TEST_PROFILE
+try {
+    $env:NUVIO_TEST_PROFILE = [guid]::NewGuid().ToString('N')
+    $profileRoot = Join-Path ([Environment]::GetFolderPath("LocalApplicationData")) "Nuvio.WinUI/Preview/Sandboxes/$env:NUVIO_TEST_PROFILE"
+    foreach ($part in 'Catalog', 'Guest', $catalog) {
+        $key = [Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($part))
+        $profileRoot = Join-Path $profileRoot ([Convert]::ToHexString($key))
+    }
+    New-Item -ItemType Directory -Path $profileRoot -ErrorAction Stop | Out-Null
+    $items = Get-Content "$catalog/films.json" -Raw | ConvertFrom-Json
+    $rows = 0..3 | ForEach-Object {
+        $item = $items.metas[$_]
+        @{
+            Session = @{ ProfileId = 1; ParentMetaId = $item.id; VideoId = $item.id; Title = $item.name; IsCatalog = $true }
+            ProgressKey = $item.id
+            LastPositionMs = @(1480000, 3230000, 501000, 2780000)[$_]
+            DurationMs = 5700000
+            LastUpdatedEpochMs = 1800000000000 - $_
+            IsCompleted = $false
+        }
+    }
+    ConvertTo-Json -InputObject $rows -Depth 7 | Set-Content "$profileRoot/playback-1.json"
+    & ./artifacts/win-x64/Nuvio.Desktop.exe --catalog $catalog
+} finally {
+    $env:NUVIO_TEST_PROFILE = $previous
+}
+```
 
 The stream capture reflects `1d7974e`. Select **Play** in Details and connect a loopback add-on that returns two movie sources for `movie-0`. The sample labels are **Test Cinema** (1080p · English) and **Backup** (720p · English). They are synthetic and make no claims about decoded resolution.
 
