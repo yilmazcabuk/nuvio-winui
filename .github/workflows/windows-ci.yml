@@ -56,7 +56,10 @@ jobs:
             'Nuvio.Desktop.exe', 'Nuvio.Desktop.dll', 'Nuvio.Desktop.pri', 'Nuvio.Desktop.runtimeconfig.json',
             'Nuvio.Application.dll', 'Nuvio.Domain.dll', 'Nuvio.Infrastructure.dll', 'Nuvio.Media.dll', 'Nuvio.Windows.dll',
             'coreclr.dll', 'hostfxr.dll', 'Microsoft.UI.Xaml.dll', 'Microsoft.WindowsAppRuntime.dll',
-            'Assets/Wordmark.png', 'Assets/Fonts/jetbrains_sans_regular.ttf', 'libmpv-2.dll'
+            'Assets/Wordmark.png', 'Assets/Fonts/jetbrains_sans_regular.ttf', 'libmpv-2.dll',
+            'Assets/Details/rating_tmdb.png', 'Assets/Servers/jellyfin_logo.png',
+            'Assets/Tracking/trakt_logo_wordmark.svg', 'Assets/Tracking/simkl_logo_wordmark.svg', 'Assets/Tracking/mdblist_logo.svg',
+            'Jint.dll', 'Acornima.dll', 'MonoTorrent.dll', 'MonoTorrent.Client.dll', 'MonoTorrent.Dht.dll'
           )
           $views = git ls-files -- 'src/Nuvio.Desktop/*.xaml'
           if (!$views) { throw 'No application views found.' }
