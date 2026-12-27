@@ -243,16 +243,22 @@
                                 <GridView Style="{StaticResource Row}" ItemsSource="{Binding Saved}"
                                           ItemClick="Inspect" AutomationProperties.Name="{Binding ShelfName}"/>
                             </StackPanel>
-                            <StackPanel Visibility="{Binding HasMovies}">
-                                <TextBlock Style="{StaticResource Section}" Text="Movies"/>
-                                <GridView Style="{StaticResource Row}" ItemsSource="{Binding Movies}"
-                                          ItemClick="Inspect" AutomationProperties.Name="Movies"/>
-                            </StackPanel>
-                            <StackPanel Visibility="{Binding HasSeries}">
-                                <TextBlock Style="{StaticResource Section}" Text="Series"/>
-                                <GridView Style="{StaticResource Row}" ItemsSource="{Binding Series}"
-                                          ItemClick="Inspect" AutomationProperties.Name="Series"/>
-                            </StackPanel>
+                            <ItemsControl ItemsSource="{Binding Catalogs}" HorizontalContentAlignment="Stretch">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Visibility="{Binding Visible}">
+                                            <Grid ColumnDefinitions="*,Auto" Margin="0,0,25,0">
+                                                <TextBlock Style="{StaticResource Section}" Text="{Binding Heading}" TextTrimming="CharacterEllipsis"/>
+                                                <ProgressRing Grid.Column="1" Width="22" Height="22" Visibility="{Binding Loading}"/>
+                                                <Button Grid.Column="1" Style="{StaticResource DialogAction}" Click="More"
+                                                        Visibility="{Binding ActionVisible}" Content="{Binding Action}" Margin="0,0,0,8"/>
+                                            </Grid>
+                                            <GridView Style="{StaticResource Row}" ItemsSource="{Binding Items}"
+                                                      ItemClick="Inspect" AutomationProperties.Name="{Binding Heading}"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </StackPanel>
                     </StackPanel>
                 </Grid>
@@ -278,7 +284,7 @@
             </Grid.RowDefinitions>
             <TextBlock x:Name="PageTitle" FontSize="34" FontFamily="{StaticResource DisplayFace}" FontWeight="Bold"/>
             <StackPanel Grid.Row="1" Spacing="12">
-                <TextBox x:Name="Query" PlaceholderText="Search by title or genre" AutomationProperties.Name="Search library"
+                <TextBox x:Name="Query" MaxLength="256" PlaceholderText="Search by title or genre" AutomationProperties.Name="Search library"
                          AutomationProperties.AutomationId="SearchQuery" Height="48" CornerRadius="14" Padding="15,11"
                          TextChanged="Search" PreviewKeyDown="RememberSubmittedQuery"/>
                 <StackPanel x:Name="RecentQueries" Spacing="8" Visibility="Collapsed">

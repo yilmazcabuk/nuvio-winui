@@ -246,6 +246,11 @@ public sealed partial class HomeView : UserControl
         if (model.Featured is { } card) DetailsRequested?.Invoke(card.Entry);
     }
 
+    private void More(object sender, RoutedEventArgs args)
+    {
+        if (sender is Button { DataContext: CatalogShelf row }) model.More(row);
+    }
+
     private void Inspect(object sender, ItemClickEventArgs args) => DetailsRequested?.Invoke(((TitleCard)args.ClickedItem).Entry);
     private void InspectContinuation(object sender, ItemClickEventArgs args) =>
         ContinueRequested?.Invoke(((TitleCard)args.ClickedItem).Entry);

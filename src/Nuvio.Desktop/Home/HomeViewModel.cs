@@ -87,7 +87,7 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
     private string error = "";
     private bool searching;
     public CancellationToken Lifetime => lifetime.Token;
-    public string ProviderLabel => catalog.Current == null ? "Connect an add-on" : "Manage add-on";
+    public string ProviderLabel => catalog.Installed.Count == 0 ? "Connect an add-on" : "Manage add-on";
 
     public string ProfileName => string.IsNullOrWhiteSpace(profile?.Name) ? "Guest" : profile.Name;
     public string Initial => StringInfo.GetNextTextElement(ProfileName).ToUpperInvariant();
@@ -98,19 +98,15 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
     public int SelectedIndex { get; private set; }
     public IReadOnlyList<TitleCard> Shelf { get; private set; } = [];
     public IReadOnlyList<TitleCard> Saved { get; private set; } = [];
-    public IReadOnlyList<TitleCard> Movies { get; private set; } = [];
-    public IReadOnlyList<TitleCard> Series { get; private set; } = [];
     public ContinuationLayout Layout { get; } = new();
     public ObservableCollection<ContinuationCard> Recent { get; private set; } = [];
     public ObservableCollection<ContinuationCard> Upcoming { get; private set; } = [];
     public IReadOnlyList<TitleCard> Results { get; private set; } = [];
-    public Visibility Populated => entries.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-    public Visibility Empty => entries.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility Populated => Shelf.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility Empty => Shelf.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     public Visibility HasRecent => Recent.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     public Visibility HasUpcoming => Upcoming.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     public Visibility HasSaved => Saved.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-    public Visibility HasMovies => Movies.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-    public Visibility HasSeries => Series.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     public Visibility NoResults => Results.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     public string Error { get => error; set => SetProperty(ref error, value); }
 
@@ -145,15 +141,11 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
         if (lifetime.IsCancellationRequested || generation != request) return;
         entries = updated;
         Shelf = Cards(entries);
-        Movies = DiscoveryRow("movie");
-        Series = DiscoveryRow("series");
         resumes = LibraryQuery.ContinueWatching(entries);
         SelectedIndex = Math.Clamp(SelectedIndex, 0, Math.Min(7, Math.Max(0, entries.Count - 1)));
         Featured = Shelf.ElementAtOrDefault(SelectedIndex);
+        RefreshCatalogs();
         ApplySettings();
-
-        TitleCard[] DiscoveryRow(string type) => catalog.Current == null ? [] :
-            Shelf.Where(card => !card.Entry.InLibrary && card.Entry.Title.CatalogType() == type).ToArray();
     }
 
     public void ApplySettings()
@@ -256,13 +248,14 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
         if (query == search && enabled == searching) return;
         searching = enabled;
         search = query;
+        SearchProviders();
         Results = Filter();
         OnPropertyChanged(nameof(Results));
         OnPropertyChanged(nameof(NoResults));
     }
 
     private IReadOnlyList<TitleCard> Filter() => !searching ? Saved :
-        string.IsNullOrWhiteSpace(search) ? Shelf : Cards(LibraryQuery.Search(entries, search));
+        string.IsNullOrWhiteSpace(search) ? Shelf : SearchCards();
 
     private static TitleCard[] Cards(IReadOnlyList<LibraryEntry> items) =>
         items.Select(item => new TitleCard(item)).ToArray();
