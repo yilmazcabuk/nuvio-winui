@@ -15,6 +15,7 @@ public sealed partial class DownloadQueue(int slot, IDownloadStore store, params
     }
 
     private readonly SemaphoreSlim writer = new(1, 1);
+    private readonly CancellationTokenSource lifetime = new();
     private readonly Lock closing = new();
     private Task? shutdown;
     private Run? active;
@@ -116,7 +117,8 @@ public sealed partial class DownloadQueue(int slot, IDownloadStore store, params
             var row = Find(id);
             if (row.Item.Status != DownloadStatus.Completed || Engine(DownloadKind.Direct) is not ICaptionDownloader captions)
                 throw new DownloadException("Download the video before adding captions.");
-            await captions.SaveAsync(id, url, language, ct).ConfigureAwait(false);
+            using var operation = CancellationTokenSource.CreateLinkedTokenSource(ct, lifetime.Token);
+            await captions.SaveAsync(id, url, language, operation.Token).ConfigureAwait(false);
             await ReplaceAsync(row with { Item = row.Item with { CaptionLanguage = language } }, default).ConfigureAwait(false);
             return true;
         }, ct);

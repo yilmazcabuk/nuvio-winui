@@ -160,6 +160,36 @@ public sealed class DownloadTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ProfileCloseInterruptsPendingCaptionBeforeReleasingTheQueue()
+    {
+        var handler = new PendingCaption();
+        var queue = TransferServices.Create(root.FullName, 1, bytes => bytes.ToArray(), bytes => bytes.ToArray(), handler);
+        queues.Add(queue);
+        var id = await queue.EnqueueAsync(new(Session, Video));
+        await WaitAsync(queue, DownloadStatus.Completed);
+        var saving = queue.SaveCaptionAsync(id, "https://fixture.invalid/preview.srt", "en");
+        await handler.Started.Task.WaitAsync(TimeSpan.FromSeconds(4));
+        await queue.StopAsync().WaitAsync(TimeSpan.FromSeconds(4));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => saving);
+        Assert.Empty(Directory.GetFiles(root.FullName, "*.srt", SearchOption.AllDirectories));
+    }
+
+    private sealed class PendingCaption : HttpMessageHandler
+    {
+        public readonly TaskCompletionSource Started = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            if (request.RequestUri!.AbsolutePath.EndsWith(".srt"))
+            {
+                Started.TrySetResult();
+                await Task.Delay(Timeout.Infinite, ct);
+            }
+            return new() { Content = new ByteArrayContent(Media) };
+        }
+    }
+
+    [Fact]
     public async Task OfflinePlaybackRendersSelectedCaptionAfterClosingNetwork()
     {
         var online = Open(request => new()

@@ -8,7 +8,6 @@ namespace Nuvio.Application.Downloads;
 public sealed partial class DownloadQueue
 {
     private readonly SemaphoreSlim previews = new(1, 1);
-    private readonly CancellationTokenSource lifetime = new();
     private ITorrentPlayback? preview;
     private ITorrentEngine Torrents => (ITorrentEngine)Engine(DownloadKind.Torrent);
 
