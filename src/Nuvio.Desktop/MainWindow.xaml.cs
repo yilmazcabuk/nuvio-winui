@@ -96,7 +96,8 @@ public sealed partial class MainWindow : Window
         LeaveProfile();
         if (account is not { } session) return;
         Screen.Content = new ProfilePicker(services.Accounts, session, profiles,
-            (profile, titles) => Browse(services.ForAccount(session, profile), profile, titles, "Library", null), SignOut);
+            (profile, unlocked) => Browse(services.ForAccount(session, unlocked), profile, [], "Library", null),
+            SignOut, updated => profiles = updated);
     }
 
     private void ShowGuest(string? catalog = null, IReadOnlyList<LibraryTitle>? titles = null,
@@ -112,7 +113,8 @@ public sealed partial class MainWindow : Window
     {
         if (lifetime.IsCancellationRequested) return;
         browser = new ProfileBrowser(profile, new VideoPicker(this), Screen, Overlay, AppWindow,
-            new HomeViewModel(profile.Library, profile.Catalog, titles, identity, heading), ShowProfiles, SignOut);
+            new HomeViewModel(profile.Library, profile.Catalog, profile.Saved, profile.Settings, titles, identity, heading),
+            ShowProfiles, SignOut);
         browser.Start(video);
     }
 

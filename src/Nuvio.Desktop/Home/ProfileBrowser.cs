@@ -24,6 +24,7 @@ internal sealed class ProfileBrowser
     private bool cancelled;
     private bool busy;
     private bool returning;
+    private bool automaticFullscreen;
     private bool Fullscreen => window.Presenter.Kind == AppWindowPresenterKind.FullScreen;
 
     public ProfileBrowser(ProfileServices profile, VideoPicker picker, ContentControl screen,
@@ -42,6 +43,7 @@ internal sealed class ProfileBrowser
         home.FullscreenRequested += ToggleFullscreen;
         home.DetailsRequested += Inspect;
         home.ProviderRequested += () => RunAsync(ConfigureAsync);
+        home.SyncRequested += model.RequestSync;
         home.OpenRequested += () => RunAsync(async () =>
         {
             if (await picker.ChooseAsync() is { } path && !cancelled)
@@ -54,9 +56,10 @@ internal sealed class ProfileBrowser
         screen.Content = home;
         RunAsync(async () =>
         {
-            await model.RestoreProviderAsync();
+            await model.RestoreAsync();
             if (video == null) await model.ReloadAsync();
             else await PlayAsync(profile.Library.LocalPlayback(await model.AddAsync(video)));
+            if (!cancelled) model.RequestSync();
         });
     }
 
@@ -84,6 +87,12 @@ internal sealed class ProfileBrowser
         screen.IsEnabled = overlay.IsEnabled = false;
         try { await action(); }
         catch (OperationCanceledException) when (cancelled) { }
+        catch (LibrarySyncException error)
+        {
+            if (cancelled) return;
+            ShowFeed();
+            model.Error = error.Message;
+        }
         catch (Exception e) when (e is IOException or InvalidDataException or ArgumentException or
             UnauthorizedAccessException or System.Runtime.InteropServices.COMException)
         {
@@ -179,6 +188,8 @@ internal sealed class ProfileBrowser
         playback.ToggleFullscreen += ToggleFullscreen;
         playback.SaveFailed += SaveFailed;
         playback.Back += ReturnFromPlayback;
+        automaticFullscreen = !Fullscreen && profile.Settings.Current.StartFullscreen;
+        if (automaticFullscreen) ToggleFullscreen();
         var player = await playback.OpenAsync(request, Fullscreen);
         if (player != null && !cancelled) ShowOverlay(player);
     }
@@ -213,7 +224,12 @@ internal sealed class ProfileBrowser
         if (playback == null) return;
         try { await playback.CloseAsync(); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException) { SaveFailed(); }
-        finally { playback = null; }
+        finally
+        {
+            playback = null;
+            if (automaticFullscreen && !cancelled && Fullscreen) ToggleFullscreen();
+            automaticFullscreen = false;
+        }
     }
 
     public void Cancel()

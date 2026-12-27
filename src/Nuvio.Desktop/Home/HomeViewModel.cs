@@ -1,7 +1,9 @@
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.UI.Xaml;
+using Nuvio.Application.Accounts;
 using Nuvio.Application.Library;
+using Nuvio.Application.Settings;
 using Nuvio.Application.Streams;
 using Nuvio.Domain.Accounts;
 using Nuvio.Domain.Library;
@@ -31,10 +33,16 @@ internal sealed class TitleCard(LibraryEntry entry)
     }.Where(value => !string.IsNullOrWhiteSpace(value)));
 }
 
-internal sealed class HomeViewModel(BrowseLibrary library, ProfileCatalog catalog, IReadOnlyList<LibraryTitle> titles,
-    AccountProfile? profile, string shelfName) : ObservableObject
+internal sealed class HomeViewModel(BrowseLibrary library, ProfileCatalog catalog, SavedLibraryService saved,
+    ProfileSettingsService settings, IReadOnlyList<LibraryTitle> fixtures, AccountProfile? profile,
+    string shelfName) : ObservableObject
 {
     private readonly CancellationTokenSource lifetime = new();
+    private int generation;
+    private bool syncing;
+    private bool refreshRequested;
+    private const string SyncError = "Library sync paused. Your saved changes stay on this PC. Retry in Settings.";
+    public ProfileSettingsService Settings => settings;
     private IReadOnlyList<LibraryEntry> entries = [];
     private string search = "";
     private string error = "";
@@ -74,8 +82,13 @@ internal sealed class HomeViewModel(BrowseLibrary library, ProfileCatalog catalo
         OnPropertyChanged(nameof(Featured));
     }
 
-    public async Task RestoreProviderAsync()
+    public async Task RestoreAsync()
     {
+        try { await settings.LoadAsync(lifetime.Token); }
+        catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException)
+        {
+            Error = "Settings could not be loaded. Using defaults for this session.";
+        }
         try { await catalog.RestoreAsync(lifetime.Token); }
         catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException or StreamDiscoveryException)
         {
@@ -85,22 +98,64 @@ internal sealed class HomeViewModel(BrowseLibrary library, ProfileCatalog catalo
 
     public async Task ReloadAsync()
     {
-        var discovered = catalog.Discover(titles);
-        var updated = await library.LoadAsync(titles, lifetime.Token, discovered);
-        if (lifetime.IsCancellationRequested) return;
+        var request = ++generation;
+        var updated = await library.LoadProfileAsync(catalog, saved, fixtures, lifetime.Token);
+        if (lifetime.IsCancellationRequested || generation != request) return;
         entries = updated;
         Shelf = Cards(entries);
-        Saved = discovered.Count == 0 ? Shelf : Shelf.Where(card => card.Entry.InLibrary).ToArray();
         Movies = DiscoveryRow("movie");
         Series = DiscoveryRow("series");
         Recent = Cards(LibraryQuery.ContinueWatching(entries));
         SelectedIndex = Math.Clamp(SelectedIndex, 0, Math.Min(7, Math.Max(0, entries.Count - 1)));
         Featured = Shelf.ElementAtOrDefault(SelectedIndex);
+        ApplySettings();
+
+        TitleCard[] DiscoveryRow(string type) => catalog.Current == null ? [] :
+            Shelf.Where(card => !card.Entry.InLibrary && card.Entry.Title.CatalogType() == type).ToArray();
+    }
+
+    public void ApplySettings()
+    {
+        var collection = LibraryQuery.Saved(entries, settings.Current);
+        Saved = ReferenceEquals(collection, entries) ? Shelf : Cards(collection);
         Results = Filter();
         OnPropertyChanged(string.Empty);
+    }
 
-        TitleCard[] DiscoveryRow(string type) => discovered.Count == 0 ? [] :
-            Shelf.Where(card => !card.Entry.InLibrary && card.Entry.Title.CatalogType() == type).ToArray();
+    public bool CanEdit(LibraryEntry entry) => !fixtures.Any(item => ReferenceEquals(item, entry.Title));
+
+    public async Task SetSavedAsync(LibraryEntry entry, bool keep)
+    {
+        if (!CanEdit(entry)) return;
+        if (keep) await saved.AddAsync(entry.Title, lifetime.Token);
+        else await saved.RemoveAsync(entry.Title.ContentId, lifetime.Token);
+        await ReloadAsync();
+        RequestSync();
+    }
+
+    // WinUI dispatches requests serially. A change during an upload schedules one follow-up pass.
+    public async void RequestSync()
+    {
+        if (profile == null || lifetime.IsCancellationRequested) return;
+        if (syncing) { refreshRequested = true; return; }
+        syncing = true;
+        try
+        {
+            do
+            {
+                refreshRequested = false;
+                var changed = await saved.SyncAsync(lifetime.Token);
+                if (Error == SyncError) Error = "";
+                if (changed) await ReloadAsync();
+            } while (refreshRequested && !lifetime.IsCancellationRequested);
+        }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+        catch (Exception error) when (error is AccountException or LibrarySyncException or IOException
+            or InvalidDataException or UnauthorizedAccessException)
+        {
+            if (!lifetime.IsCancellationRequested) Error = SyncError;
+        }
+        finally { syncing = false; }
     }
 
     public async Task<LocalVideo> AddAsync(string path)
