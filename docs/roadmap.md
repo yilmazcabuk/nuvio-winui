@@ -8,13 +8,27 @@ The release target is one self-contained Windows x64 MSI. The Kotlin release rem
 
 - [Sign-in](../src/Nuvio.Desktop/Accounts/SignInView.xaml) and the [profile picker](../src/Nuvio.Desktop/Profiles/ProfilePicker.xaml) support native discovery v2, password and device-code flows, opt-in account restore, profile management, PIN verification and saved library sync. [Session tests](../tests/Nuvio.Tests/Accounts/RememberedSessionTests.cs) cover token rotation, cancellation and error recovery. Restoration needs a reachable server. Production compatibility and full sync remain open.
 - Each [profile catalog](../src/Nuvio.Application/Library/ProfileCatalog.cs) can keep one trusted add-on and its movie and series shelves. The [stream chooser](../src/Nuvio.Desktop/Streams/StreamsView.xaml) can open a direct source for a movie or an episode. It resolves the current provider's episode ID from the saved season and number. Ambiguous matches go back to episode selection.
-- [Library projection](../src/Nuvio.Application/Library/BrowseLibrary.cs) shares playback data across Home, Details and the episode picker. A [single coordinator](../src/Nuvio.Application/Playback/PlaybackCoordinator.cs) handles local files and direct streams. A checkpoint updates progress and local watch history atomically. Server history writes and importing old profiles remain open.
+- [Library projection](../src/Nuvio.Application/Library/BrowseLibrary.cs) shares playback data across Home, Details and the episode picker. A [single coordinator](../src/Nuvio.Application/Playback/PlaybackCoordinator.cs) handles local files and direct streams. Native profiles store changes to streaming history with the checkpoint for later upload. [Kotlin copies](migration.md) open as isolated guests.
 - The [reference captures](reference/README.md) cover Kotlin sign-in and guest Home at 150% scale. The [offline catalog](../tests/VisualFixtures/films.json) supplies ten titles for repeatable comparisons. It does not exercise live add-ons or establish visual parity.
 - [Windows CI](../.github/workflows/windows-ci.yml) defines locked restore, Release build, headless tests, self-contained publish and payload inspection. Interactive comparisons, installer testing and rollback remain separate release gates.
 
 ### Stage 3 progress
 
-Stage 3 remains open. [Try the preview](../README.md#profiles-saved-titles-and-preferences) with a disposable account. Profile mutations and saved library changes reach the selected native server. Playback history and preferences remain local.
+Stage 3 remains open. [Try the preview](../README.md#profiles-saved-titles-and-preferences) with a disposable account. Native profile edits, saved titles, streaming positions, watched status and WinUI settings reach the selected server. Guest playback, local files, play counts and search terms stay on this PC.
+
+The Windows x64 Release build at `61cc796` passed locked restore, 378 tests and 28 published file checks. Git LFS and the native player hash passed verification. The published client ran at 150% scale with separate local data directories.
+
+| Journey | Observed result |
+| --- | --- |
+| Two clients using API `1d6b9d1` | Started a disposable PostgreSQL database and compiled API on loopback. Client A selected Gold, hid Continue Watching, saved a series, marked episode 2 watched, played it and paused. The server stored Gold and a 16,083 ms checkpoint. Client B signed in separately, received the settings and title, and offered **Resume S1 E2 at 00:16**. It resolved a changed provider episode ID and cleared the watched mark. The server retained the checkpoint. |
+| Legacy discovery v1 | A simulated same-origin Supabase server handled temporary password sign-in, profile selection, library reads and logout. The legacy profile selected Jade locally. [Legacy tests](../tests/Nuvio.Tests/Accounts/LegacyAccountTests.cs) cover PINs, pagination, identity checks and session cleanup. |
+| Appearance and search | An offline guest selected all 12 themes in the picker and saved Gold. A separate guest saved Arctic Blue and pure black. Opening a search result with recording enabled stored the query. Restart restored it. Clearing recent searches removed it. The same profile saved audio and subtitle choices. |
+| Language preferences | [Rendered-frame tests](../tests/Nuvio.Tests/Player/TrackLanguageTests.cs) verified regional subtitle fallback, device language and disabled subtitles. Selection among competing audio tracks still needs a media fixture. |
+| Profile copy | Imported the [synthetic slot 2 workspace](migration.md), checked the episode resume point in WinUI, edited library order and exported it. Rollback recovered all three input hashes. |
+
+The [profile sync service](../src/Nuvio.Application/Accounts/ProfileSyncService.cs) loads settings before library and history. A failure in one resource leaves the others available. **Settings → Sync now** reconciles snapshots. [History tests](../tests/Nuvio.Tests/Playback/HistorySyncTests.cs) cover independent cursors, interrupted uploads, retries and stale acknowledgements. The client skips changes already confirmed by the server. [Settings tests](../tests/Nuvio.Tests/Accounts/NativeSettingsSyncTests.cs) cover validation, preserving unknown fields and checking for external edits before replacing the WinUI preferences document.
+
+#### Earlier stage 3 checks
 
 Windows x64 Release builds at `13c4de0` and `9c0d468` passed locked restore, 257 tests and 28 publish checks including the libmpv hash. Published WinUI runs at 150% scale used isolated local data, a synthetic native API and a loopback add-on. The second build repeated the partial refresh and profile screen checks after a visual adjustment.
 
@@ -22,7 +36,7 @@ Windows x64 Release builds at `13c4de0` and `9c0d468` passed locked restore, 257
 | --- | --- |
 | Profiles | Created a secondary profile and renamed it. [Account tests](../tests/Nuvio.Tests/Accounts/ProfileManagementTests.cs) also cover PIN changes, deletion, artwork and stale selections. |
 | Two clients | A library upload returned HTTP 503. The title stayed saved on client A. After restart A retried successfully. Client B used a separate sign-in, read the title and removed it. A picked up the removal on its next launch. Its add-on still offered the title. |
-| Partial refresh | The first delta request returned HTTP 503 after a successful snapshot. Home showed the committed snapshot with a warning. **Settings → Sync library** fetched current rows and displayed the corrected title. |
+| Partial refresh | The first delta request returned HTTP 503 after a successful snapshot. Home showed the committed snapshot with a warning. Manual sync fetched current rows and displayed the corrected title. |
 | Playback history | A paused guest video reopened at 00:17. Hiding and restoring the title, then marking it watched and undoing the mark, preserved that position. Marking season 1 episode 2 affected only that episode. |
 | Settings | Continue Watching visibility and fullscreen playback persisted after restart. Restoring defaults also persisted. [Transfer tests](../tests/Nuvio.Tests/Settings/SettingsTransferTests.cs) cover JSON validation and recovery. The Windows file pickers still need an interactive check. |
 
@@ -31,7 +45,8 @@ The [library service tests](../tests/Nuvio.Tests/Library/SavedLibraryServiceTest
 #### Remaining stage 3 checks
 
 - Verify a real deployment, account changes and concurrent edits. [Slot checks](../tests/Nuvio.Tests/Accounts/NativeLibrarySyncTests.cs) reduce the risk of reading or writing a reassigned profile. The server accepts the slot alone, so checking its owner and performing a write are separate operations. A transaction that commits behind the [event cursor](https://github.com/yilmazcabuk/nuvio-api/blob/1d6b9d1f94fb75a673167765e3caf52d2ce46edd/crates/infrastructure/src/postgres/sync_repo.rs#L780-L829) can escape incremental refresh. Manual snapshot refresh can repair the resulting difference.
-- Verify native progress keys and watched events across devices before enabling history writes. Complete settings sync, remaining preferences and resource ordering. Exercise legacy transport, profile migration and rollback using closed copies and separate credentials in both releases.
+- Test conflicting writes across machines. The settings endpoint lacks conditional writes, so simultaneous updates can still race after the final read. The watched endpoint stores watched status and time. An exact count of repeat plays remains local. Verify cross-device Next Up and key-only deletes with the older client.
+- Complete the remaining preferences and resource ordering for add-ons and plugins. Exercise a deployed legacy server, protected profile storage, account migration and rollback using closed copies and separate credentials in both releases.
 - Keep every theme, avatar and profile background available to all users. Make any new appearance options available on the same terms.
 - Compare the new [profile, settings and history captures](reference/README.md) with Kotlin at the required sizes and display scales. Keep the full [feature rows](rewrite-checklist.md) open until the migration and visual checks pass.
 
@@ -103,7 +118,7 @@ Verify video, loading states, menus, captions, chat and gradients together durin
 - Profile regressions outside baseline variation. Candidates include artwork decode size, unnecessary row reconstruction, duplicated catalog calls, idle player polling and checkpoint frequency. Keep each change only after repeating its benchmark, visual comparison and behavior tests. Preserve stable keys and cancel work that scrolls out of view.
 - Test migration on copies taken after closing the original app. Preserve escaped properties, embedded JSON, scoped keys, protected sessions, pending edits, cursors and download checkpoints. Never share a writable profile or rotating refresh token between clients.
 - Preserve discovery v1 for Supabase and discovery v2 advertising API `v1`. Keep collections, calendar, media server connections and provider credentials local on native servers. Verify each resource cursor separately and submit 501 changes across the [500-item limit](https://github.com/yilmazcabuk/nuvio-api/blob/1d6b9d1f94fb75a673167765e3caf52d2ce46edd/crates/domain/src/sync.rs#L150-L156).
-- Preserve [opaque progress keys](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/commonTest/kotlin/com/nuvio/app/features/watchprogress/WatchProgressIdentityTest.kt) byte for byte locally. The [native API](https://github.com/yilmazcabuk/nuvio-api/blob/1d6b9d1f94fb75a673167765e3caf52d2ce46edd/crates/domain/src/sync.rs#L158-L170) trims keys and uses a different fallback for blank episode keys. Test aliases, whitespace, collisions and key-only deletes before enabling sync.
+- Preserve [opaque progress keys](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/commonTest/kotlin/com/nuvio/app/features/watchprogress/WatchProgressIdentityTest.kt) byte for byte locally. The [native API](https://github.com/yilmazcabuk/nuvio-api/blob/1d6b9d1f94fb75a673167765e3caf52d2ce46edd/crates/domain/src/sync.rs#L158-L170) trims keys and uses a different fallback for blank episode keys. Test aliases, whitespace, collisions and key-only deletes before enabling uploads from migrated profiles.
 
 ## Release decision
 
