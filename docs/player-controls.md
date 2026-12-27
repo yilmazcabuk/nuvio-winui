@@ -14,7 +14,7 @@ The [WinUI player](../src/Nuvio.Desktop/Player/PlayerView.xaml) keeps the origin
 | Video settings | Choose speed, crop, hardware decoding where exposed, reduced motion, the pause title and hold behavior. Compact layouts keep actions in this menu. |
 | Subtitles and audio | Switch embedded or sidecar tracks, choose files, set delay, choose two text subtitle layers, edit fonts and color per layer, or adjust size, placement and shading together. [Timing and auto-sync](alignment.md) operates on the primary track. |
 
-These display adjustments apply to the current video. Profile language preferences still apply when opening a title. The video renderer may retain embedded formatting on ASS and SSA. Picture-based captions have no WinUI text styling. An optional skip button requires a supplied interval or a recognized opening chapter with a following boundary within three minutes. No skip is automatic. External handoff requires an eligible local file. Provider switching, the next episode and certification text depend on the source and available metadata.
+Video brightness persists per profile. The RTX setting applies to the current video. A saved track match takes priority over the profile language defaults when opening a title. The video renderer may retain embedded formatting on ASS and SSA. Picture-based captions have no WinUI text styling. An optional skip button requires a supplied interval or a recognized opening chapter with a following boundary within three minutes. No skip is automatic. External handoff requires an eligible local file. Provider switching, the next episode and certification text depend on the source and available metadata.
 
 ## Repeatable checks
 
@@ -40,7 +40,7 @@ if ($run.ExitCode) { throw "Control check failed" }
 | 13–17 | Reduced motion preserves ten-second skip and five-second pause and guide windows. Live system and app overrides control animations. Chapter previews follow hover, keyboard focus and scrubbing. Loading animation restarts only on changed text. |
 | 18–19 | Appending sources retains the existing first row, scroll offset and panel animation. Identical episode results reappear after an empty list. |
 
-The native fixture passed all 30 checks with `baa7a38`. Beyond the 19 reference cases it exercises controller commands and heights of 338 and 660 logical pixels at widths 767, 768, 1023, 1024, 1439 and 1440. Extra checks cover long translated action labels, restoring idle hiding when a pointer menu closes, holding the video after keyboard focus and live renderer status. Physical touch panels, controller drivers, screen readers and mixed-monitor transitions still need device checks.
+The native fixture passed all 31 checks with `59cbd82`. Selecting next episode reuses the displayed results, disables automatic playback when results are empty and retains ranked fallback. Beyond the 19 reference cases it exercises controller commands and heights of 338 and 660 logical pixels at widths 767, 768, 1023, 1024, 1439 and 1440. Extra checks cover long translated action labels, restoring idle hiding when a pointer menu closes, holding the video after keyboard focus and live renderer status. Physical touch panels, controller drivers, screen readers and mixed-monitor transitions still need device checks.
 
 ## Release playback on a private desktop
 
