@@ -1,0 +1,68 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Nuvio" Manufacturer="Nuvio Media" Language="1033" Version="1.1.45"
+           UpgradeCode="395990ee-9b8a-3548-922c-e7a23a495b8d" Scope="perMachine" InstallerVersion="500">
+    <!-- The old machine-wide uninstaller removes its installation tree. Run it before copying
+         replacement files, inside the Windows Installer rollback transaction. -->
+    <MajorUpgrade Schedule="afterInstallInitialize" DowngradeErrorMessage="A newer version of Nuvio is installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="medium" />
+    <Icon Id="Nuvio.ico" SourceFile="$(var.PublishDirectory)\Assets\Nuvio.ico" />
+    <Property Id="ARPPRODUCTICON" Value="Nuvio.ico" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLDIR" Name="Nuvio" />
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="NuvioMenu" Name="Nuvio" />
+    </StandardDirectory>
+    <StandardDirectory Id="DesktopFolder" />
+
+    <Feature Id="Nuvio" Title="Nuvio" Level="1">
+      <ComponentGroupRef Id="Application" />
+    </Feature>
+    <ComponentGroup Id="Application" Directory="INSTALLDIR">
+      <Files Include="$(var.PublishDirectory)\**">
+        <Exclude Files="$(var.PublishDirectory)\Nuvio.Desktop.exe" />
+      </Files>
+      <Component Id="Launcher">
+        <File Id="NuvioExe" Source="$(var.PublishDirectory)\Nuvio.Desktop.exe" KeyPath="yes" />
+      </Component>
+      <Component Id="DesktopShortcut" Directory="DesktopFolder" Guid="6e8aba56-666b-413b-a9ec-a39263ebe97f">
+        <Shortcut Id="DesktopLink" Name="Nuvio" Target="[INSTALLDIR]Nuvio.Desktop.exe" WorkingDirectory="INSTALLDIR" />
+        <RegistryValue Root="HKCU" Key="Software\Nuvio Media\Nuvio\Shortcuts" Name="Desktop"
+                       Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+      <Component Id="MenuShortcut" Directory="NuvioMenu" Guid="88cb2731-4230-4315-8477-2fabf3355686">
+        <Shortcut Id="MenuLink" Name="Nuvio" Target="[INSTALLDIR]Nuvio.Desktop.exe" WorkingDirectory="INSTALLDIR" />
+        <RemoveFolder Id="NuvioMenu" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="Software\Nuvio Media\Nuvio\Shortcuts" Name="StartMenu"
+                       Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+      <Component Id="ProtocolRegistration">
+        <RegistryValue Root="HKLM" Key="Software\RegisteredApplications" Name="Nuvio"
+                       Type="string" Value="Software\Nuvio Media\Nuvio\Capabilities" KeyPath="yes" />
+        <RegistryKey Root="HKLM" Key="Software\Nuvio Media\Nuvio\Capabilities">
+          <RegistryValue Name="ApplicationName" Type="string" Value="Nuvio" />
+          <RegistryValue Name="ApplicationDescription" Type="string" Value="Browse your library and watch videos with Nuvio." />
+          <RegistryKey Key="URLAssociations">
+            <RegistryValue Name="nuvio" Type="string" Value="nuvio" />
+            <RegistryValue Name="stremio" Type="string" Value="Nuvio.Stremio" />
+          </RegistryKey>
+        </RegistryKey>
+        <RegistryKey Root="HKLM" Key="Software\Classes\nuvio">
+          <RegistryValue Type="string" Value="URL:Nuvio" />
+          <RegistryValue Name="URL Protocol" Type="string" Value="" />
+          <RegistryValue Key="DefaultIcon" Type="string" Value="&quot;[INSTALLDIR]Nuvio.Desktop.exe&quot;,0" />
+          <RegistryValue Key="shell\open\command" Type="string" Value="&quot;[INSTALLDIR]Nuvio.Desktop.exe&quot; &quot;%1&quot;" />
+        </RegistryKey>
+        <!-- Offer this handler in Windows Default Apps without claiming Stremio's registry key. -->
+        <RegistryKey Root="HKLM" Key="Software\Classes\Nuvio.Stremio">
+          <RegistryValue Type="string" Value="URL:Nuvio add-on" />
+          <RegistryValue Name="URL Protocol" Type="string" Value="" />
+          <RegistryValue Key="DefaultIcon" Type="string" Value="&quot;[INSTALLDIR]Nuvio.Desktop.exe&quot;,0" />
+          <RegistryValue Key="shell\open\command" Type="string" Value="&quot;[INSTALLDIR]Nuvio.Desktop.exe&quot; &quot;%1&quot;" />
+        </RegistryKey>
+      </Component>
+    </ComponentGroup>
+  </Package>
+</Wix>

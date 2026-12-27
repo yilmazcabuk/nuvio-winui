@@ -1,0 +1,22 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+  <PropertyGroup>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <OutputName>Nuvio-Windows-x64-0.1.45-beta</OutputName>
+    <PublishDirectory Condition="'$(PublishDirectory)' == ''">$(MSBuildThisFileDirectory)..\artifacts\stage5-x64</PublishDirectory>
+    <DefineConstants>PublishDirectory=$([System.IO.Path]::GetFullPath('$(PublishDirectory)'))</DefineConstants>
+  </PropertyGroup>
+  <Target Name="RequirePublishedApplication" BeforeTargets="BeforeBuild">
+    <Error Condition="!Exists('$(PublishDirectory)\Nuvio.Desktop.exe') or !Exists('$(PublishDirectory)\Nuvio.Desktop.dll') or !Exists('$(PublishDirectory)\Assets\Nuvio.ico')"
+           Text="Set PublishDirectory to a verified, self-contained Nuvio.Desktop publish directory." />
+  </Target>
+  <UsingTask TaskName="NormalizeInstallerLanguages" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <Task>
+      <Code Type="Class" Language="cs" Source="$(MSBuildThisFileDirectory)NormalizeInstallerLanguages.cs" />
+    </Task>
+  </UsingTask>
+  <Target Name="PrepareForValidation" BeforeTargets="WindowsInstallerValidation"
+          Condition="'$(_WixBuildExitCode)' == '0'">
+    <NormalizeInstallerLanguages Database="$(IntermediateOutputPath)$(TargetFileName)" />
+  </Target>
+</Project>
