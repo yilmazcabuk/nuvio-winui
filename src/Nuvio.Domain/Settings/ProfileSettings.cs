@@ -13,14 +13,14 @@ public enum ContinueWatchingAction { Stream, Details, DetailsForUpcoming }
 public static class PlaybackLanguages
 {
     // Keep the same language codes and order as the desktop PlaybackLanguage choices.
-    private static readonly string[] Tags =
+    internal static IReadOnlyList<string> Tags { get; } = Array.AsReadOnly<string>(
     [
         "af", "sq", "am", "ar", "hy", "az", "eu", "be", "bn", "bs", "bg", "my", "ca", "zh", "zh-CN", "zh-TW",
         "hr", "cs", "da", "nl", "en", "et", "tl", "fi", "fr", "gl", "ka", "de", "el", "gu", "he", "hi",
         "hu", "is", "id", "ga", "it", "ja", "kn", "kk", "km", "ko", "lo", "lv", "lt", "mk", "ms", "ml",
         "mt", "mr", "mn", "ne", "no", "pa", "fa", "pl", "pt", "pt-BR", "ro", "ru", "sr", "si", "sk", "sl",
         "es", "es-419", "sw", "sv", "ta", "te", "th", "tr", "uk", "ur", "uz", "vi", "cy", "zu"
-    ];
+    ]);
 
     public static IReadOnlyList<string> Audio { get; } = Array.AsReadOnly<string>(["default", "device", .. Tags]);
     public static IReadOnlyList<string> Subtitles { get; } = Array.AsReadOnly<string>(["none", "device", .. Tags]);

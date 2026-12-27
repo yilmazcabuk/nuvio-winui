@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Text.Json;
 using Nuvio.Application.Streams;
 using Nuvio.Domain.Accounts;
+using Nuvio.Domain.Playback;
 using Nuvio.Domain.Streams;
 
 namespace Nuvio.Infrastructure.Streams;
@@ -68,6 +69,9 @@ internal static class AddonPayload
                 PosterShape = Label(item, "posterShape")?.ToUpperInvariant() ?? "POSTER",
                 Description = Label(item, "description"),
                 ReleaseInfo = Label(item, "releaseInfo"),
+                OriginalLanguage = ContentLanguage.Resolve(
+                    Text(item, "originalLanguage") ?? Text(item, "original_language") ?? Text(item, "language"),
+                    Text(item, "country")),
                 Runtime = Label(item, "runtime"),
                 ImdbRating = float.TryParse(rating, NumberStyles.Float, CultureInfo.InvariantCulture, out var score)
                     && score is >= 0 and <= 10 ? score : null,

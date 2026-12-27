@@ -8,6 +8,18 @@ namespace Nuvio.Tests.Player;
 
 public sealed class TrackLanguageTests
 {
+    [Theory]
+    [InlineData("English", "JP", "en")]
+    [InlineData(" ko_KR ", "CHN", "ko")]
+    [InlineData("zh-Hant", null, "zh-TW")]
+    [InlineData("GER", null, "de")]
+    [InlineData(null, "Brazil", "pt")]
+    [InlineData("und", "CZE", "cs")]
+    [InlineData("en,jp", null, null)]
+    [InlineData("device", "unknown", null)]
+    public void ContentMetadataResolvesToKnownTags(string? language, string? country, string? expected) =>
+        Assert.Equal(expected, ContentLanguage.Resolve(language, country));
+
     [Fact]
     public void ProfileTargetsPreserveRegionalCodesAndResolveTheDeviceAtPlayback()
     {

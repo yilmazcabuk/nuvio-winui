@@ -176,14 +176,14 @@ public sealed class AddonStreamProviderTests
                 case "/private%7Cconfig/catalog/movie/films%3Aen.json":
                     await started.Task.WaitAsync(TimeSpan.FromSeconds(4));
                     return await Json("""
-                        {"metas":[{"id":"shared","type":" MOVIE ","name":"Film","genres":["Drama"],
+                        {"metas":[{"id":"shared","type":" MOVIE ","name":"Film","genres":["Drama"],"language":"ces","country":"Japan",
                             "releaseInfo":"2025","runtime":"90 min","imdbRating":"8.1","poster":"https://art.test/film.jpg",
                             "addonBaseUrl":"https://provider.test/private","streams":[{"url":"https://cdn.test/private"}]},
                             {"id":"shared","name":"Duplicate"}]}
                         """);
                 case "/private%7Cconfig/catalog/series/shows.json":
                     started.SetResult();
-                    return await Json("""{"metas":[{"id":"shared","type":"series","name":"Series"}]}""");
+                    return await Json("""{"metas":[{"id":"shared","type":"series","name":"Series","country":"Japan"}]}""");
                 default: throw new Xunit.Sdk.XunitException("An unexpected catalog was requested.");
             }
         }));
@@ -194,6 +194,8 @@ public sealed class AddonStreamProviderTests
         Assert.Equal("movie", items[0].ContentType);
         Assert.Equal(8.1f, items[0].ImdbRating);
         Assert.Equal("1h 30m", items[0].Runtime);
+        Assert.Equal("cs", items[0].OriginalLanguage);
+        Assert.Equal("ja", items[1].OriginalLanguage);
         Assert.Equal("https://art.test/film.jpg", items[0].Poster);
         Assert.Null(items[0].AddonBaseUrl);
         Assert.DoesNotContain("private", JsonSerializer.Serialize(items));

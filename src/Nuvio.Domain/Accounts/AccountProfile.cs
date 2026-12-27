@@ -24,6 +24,7 @@ public sealed record LibraryTitle(string ContentId, string ContentType, string N
     public string? Background { get; init; }
     public string? Description { get; init; }
     public string? ReleaseInfo { get; init; }
+    public string? OriginalLanguage { get; init; }
     public string? Runtime { get; init => field = NormalizeRuntime(value); }
     public float? ImdbRating { get; init; }
     public string[] Genres { get; init; } = [];
