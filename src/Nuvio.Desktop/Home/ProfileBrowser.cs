@@ -329,6 +329,7 @@ internal sealed class ProfileBrowser
         finally
         {
             playback = null;
+            if (!cancelled) await profile.Downloads.EndPreviewAsync();
             if (automaticFullscreen && !cancelled && Fullscreen) ToggleFullscreen();
             automaticFullscreen = false;
         }
