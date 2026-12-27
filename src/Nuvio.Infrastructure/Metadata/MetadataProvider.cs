@@ -65,7 +65,7 @@ public sealed class MetadataProvider : IMetadataProvider
             if (tmdb == null) return null;
         }
         string resource = series ? "tv" : "movie";
-        var json = await GetAsync($"{resource}/{tmdb}?language={Locale}&append_to_response=credits,external_ids", ct)
+        var json = await GetAsync($"{resource}/{tmdb}?language={Locale}&append_to_response=credits,external_ids,videos", ct)
             .ConfigureAwait(false);
         return TmdbResponse.Title(json, details.Title, tmdb.Value, imdb, series);
     }

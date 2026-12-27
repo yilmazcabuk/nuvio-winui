@@ -48,11 +48,30 @@ internal static partial class AddonPayload
         };
         return new(display, episodes)
         {
+            Trailer = ReadTrailer(item),
             Cast = Names(item, "cast"), Directors = Names(item, "director"),
             Certification = Label(item, "certification"), Country = Label(item, "country"),
             OriginalTitle = Label(item, "originalTitle"), ImdbId = Label(item, "imdb_id"),
             TmdbId = Number(item, "tmdb_id", out var tmdb) && tmdb > 0 ? tmdb : null
         };
+    }
+
+    private static Trailer? ReadTrailer(JsonElement item)
+    {
+        Trailer? link = null;
+        foreach (var field in new[] { "trailers", "trailerStreams" })
+        {
+            if (Value(item, field) is not { ValueKind: JsonValueKind.Array } rows) continue;
+            foreach (var row in rows.EnumerateArray().Take(24))
+            {
+                var source = Text(row, "url") ?? Text(row, "source");
+                if (AddonStreamProvider.TryGetDirectUrl(source, out var url) &&
+                    Path.GetExtension(new Uri(url).AbsolutePath).ToLowerInvariant() is ".mp4" or ".webm" or ".mov" or ".m4v")
+                    return new(url, null);
+                link ??= Trailer.YouTube(Text(row, "ytId") ?? source);
+            }
+        }
+        return link;
     }
 
     private static float? Score(JsonElement item, string field) =>

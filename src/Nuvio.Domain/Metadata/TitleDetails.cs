@@ -18,6 +18,7 @@ public sealed record TitleDetails(LibraryTitle Title, EpisodeDetails[] Episodes)
     public string[] Cast { get; init; } = [];
     public string[] Directors { get; init; } = [];
     public string? Country { get; init; }
+    public Trailer? Trailer { get; init; }
     public string? Certification { get; init; }
 
     // IDs on the originating catalog are authoritative for both playback and history.
@@ -45,6 +46,7 @@ public sealed record TitleDetails(LibraryTitle Title, EpisodeDetails[] Episodes)
             OriginalTitle = other.OriginalTitle ?? OriginalTitle, TmdbRating = other.TmdbRating ?? TmdbRating,
             Cast = other.Cast.Length == 0 ? Cast : other.Cast,
             Directors = other.Directors.Length == 0 ? Directors : other.Directors,
+            Trailer = Trailer ?? other.Trailer,
             Country = other.Country ?? Country, Certification = other.Certification ?? Certification
         };
     }

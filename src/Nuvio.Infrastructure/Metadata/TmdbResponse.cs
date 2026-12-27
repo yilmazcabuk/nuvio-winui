@@ -54,6 +54,9 @@ internal static class TmdbResponse
         };
         return new(display, [])
         {
+            Trailer = Rows(Field(json, "videos"), "results")
+                .Where(row => Text(row, "site") == "YouTube" && Text(row, "type") == "Trailer")
+                .Select(row => Trailer.YouTube(Text(row, "key"))).FirstOrDefault(item => item != null),
             Localized = true, TmdbId = expectedId, ImdbId = imdb, TmdbRating = Rating(Field(json, "vote_average")),
             OriginalTitle = Text(json, series ? "original_name" : "original_title"), Cast = Names(Rows(credits, "cast")),
             Directors = Names(series ? Rows(json, "created_by") : Rows(credits, "crew").Where(c => Text(c, "job") == "Director"))

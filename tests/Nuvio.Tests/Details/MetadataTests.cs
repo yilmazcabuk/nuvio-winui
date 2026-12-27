@@ -3,6 +3,25 @@ namespace Nuvio.Tests.Details;
 public sealed class MetadataTests
 {
     [Fact]
+    public async Task DirectTrailerWinsOverWebLinkWithoutAcceptingOtherProtocolsOrCredentials()
+    {
+        using var f = new MetadataFixture();
+        await f.ConnectAsync();
+        f.Payload = """
+            {"meta":{"name":"Example","trailers":[{"source":"x1234567890"},{"source":"file:///private.mp4"},
+            {"source":"https://abc@example.test/bad.mp4"},{"source":"https://example.test/page.html"}],
+            "trailerStreams":[{"url":"https://example.test/trailer.mp4?key=private"}]}}
+            """;
+        var info = await f.Service().LoadAsync(f.Title);
+        Assert.Equal("https://example.test/trailer.mp4?key=private", info.Data.Trailer?.Video);
+        Assert.DoesNotContain("private", info.Data.ToString());
+        f.Payload = """{"meta":{"name":"Example","trailerStreams":[{"ytId":"not/an/id"},{"ytId":"x1234567890"}]}}""";
+        info = await f.Service().LoadAsync(f.Title, refresh: true);
+        Assert.Equal("x1234567890", info.Data.Trailer?.YouTubeId);
+        Assert.Null(info.Data.Trailer?.Video);
+    }
+
+    [Fact]
     public async Task ProtectedSnapshotRecoversOfflineWithoutSharingProfilesOrConfigurations()
     {
         using var f = new MetadataFixture();
@@ -59,7 +78,7 @@ public sealed class MetadataTests
         f.Tmdb = uri => uri.PathAndQuery switch
         {
             "/3/find/tt1234567?external_source=imdb_id" => """{"movie_results":[{"id":88}],"tv_results":[{"id":7}]}""",
-            "/3/tv/7?language=fr-FR&append_to_response=credits,external_ids" =>
+            "/3/tv/7?language=fr-FR&append_to_response=credits,external_ids,videos" =>
                 """{"id":7,"name":"Série","overview":"","vote_average":8.2,"poster_path":"/poster.jpg","backdrop_path":"//example.invalid","credits":{"cast":[{"name":"Acteur"}]}}""",
             "/3/tv/7/season/1?language=fr-FR" =>
                 """{"season_number":1,"episodes":[{"episode_number":1,"name":"Pilote","air_date":"2000-01-01"},{"episode_number":2,"name":"Unknown"}]}""",
