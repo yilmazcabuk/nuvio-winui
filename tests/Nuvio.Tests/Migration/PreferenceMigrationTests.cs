@@ -14,6 +14,9 @@ namespace Nuvio.Tests.Migration;
 public sealed class PreferenceMigrationTests : IDisposable
 {
     private const string Watching = "nuvio_continue_watching_preferences.properties";
+    private const string Theme = "nuvio_theme_settings.properties";
+    private const string Search = "nuvio_search_history.properties";
+    private const string Player = "nuvio_player_settings.properties";
     private const string Key = "continue_watching_preferences_3";
     private readonly DirectoryInfo root = Directory.CreateTempSubdirectory("nuvio-guest-preferences-");
     private readonly MigrationWorkspace files = new(DpapiProtector.Protect, DpapiProtector.Unprotect, WindowsCopyGuard.VerifyInput);
@@ -124,6 +127,99 @@ public sealed class PreferenceMigrationTests : IDisposable
             NextUp = new NextUpVisibility([], [new NextUpKey("series", 1, 3)])
         }, default);
         await Assert.ThrowsAsync<MigrationException>(() => Tool.InspectWorkspaceAsync(Work));
+    }
+
+    [Fact]
+    public async Task OnlySelectedChoicesMoveIntoTheGuestWhileHistoryAndPrivateFieldsStayOpaque()
+    {
+        const string appearance = """
+            selected_theme_1=GOLD
+            selected_theme_3=WHITE
+            selected_theme_3=ARCTIC_BLUE
+            amoled_enabled_3=true
+            custom_theme_colors_3={"opaque":"legacy-only"}
+            """;
+        const string search = """
+            recent_searches_enabled_3=true
+            search_history_3=["legacy-only query"]
+            """;
+        const string player = """
+            preferred_audio_language_3=pt-br
+            preferred_subtitle_language_3=zh-tw
+            preferred_audio_language_4=en
+            introdb_api_key_3=enc\:dpapi\:v1\:legacy-only
+            other_set_3=["legacy-only","a","b"]
+            """;
+        await File.WriteAllTextAsync(Path.Combine(Source, Theme), appearance);
+        await File.WriteAllTextAsync(Path.Combine(Source, Search), search);
+        await File.WriteAllTextAsync(Path.Combine(Source, Player), player);
+        var service = await ImportAsync();
+        Assert.Equal(new ProfileSettings(ColorTheme: ProfileTheme.ArcticBlue, Amoled: true, RecentSearchesEnabled: true,
+            PreferredAudioLanguage: "pt-BR", PreferredSubtitleLanguage: "zh-TW"), service.Current);
+        Assert.Empty(service.RecentSearches);
+        foreach (var path in Directory.EnumerateFiles(Guest))
+            Assert.DoesNotContain("legacy-only", await File.ReadAllTextAsync(path));
+
+        await service.RecordSearchAsync("guest-only query", true);
+        var changed = new ProfileSettings(ColorTheme: ProfileTheme.RoseGold, PreferredAudioLanguage: "zh-CN",
+            PreferredSubtitleLanguage: "es-419");
+        await service.SaveAsync(changed);
+        await Tool.ExportAsync(Work, Output);
+        Assert.Equal(appearance.Replace("ARCTIC_BLUE", "ROSE_GOLD").Replace("true", "false"),
+            await File.ReadAllTextAsync(Path.Combine(Output, Theme)));
+        Assert.Equal(search.Replace("true", "false"), await File.ReadAllTextAsync(Path.Combine(Output, Search)));
+        Assert.Equal(player.Replace("pt-br", "zh-cn").Replace("zh-tw", "es-419"),
+            await File.ReadAllTextAsync(Path.Combine(Output, Player)));
+        await VerifyReturnAsync(changed);
+    }
+
+    [Fact]
+    public async Task UnknownThemesAndUnsupportedTrackPoliciesSurviveUnrelatedEdits()
+    {
+        const string appearance = "selected_theme_3=CUSTOM\namoled_enabled_3=false";
+        const string player = "preferred_audio_language_3=original\npreferred_subtitle_language_3=forced";
+        await File.WriteAllTextAsync(Path.Combine(Source, Theme), appearance);
+        await File.WriteAllTextAsync(Path.Combine(Source, Player), player);
+        var service = await ImportAsync();
+        Assert.Equal(new(), service.Current);
+        await service.SaveAsync(service.Current with { Amoled = true });
+        await Tool.ExportAsync(Work, Output);
+        Assert.Equal(appearance.Replace("false", "true"), await File.ReadAllTextAsync(Path.Combine(Output, Theme)));
+        Assert.Equal(player, await File.ReadAllTextAsync(Path.Combine(Output, Player)));
+    }
+
+    [Fact]
+    public async Task GuestChangesCreateOnlyTheMissingSlotKeysThatWereEdited()
+    {
+        await File.WriteAllTextAsync(Path.Combine(Source, Theme), "selected_theme_3=OCEAN");
+        var settings = await ImportAsync();
+        var changed = settings.Current with
+        {
+            WatchOrder = ContinueWatchingOrder.Streaming, ShowContinueWatching = false,
+            RecentSearchesEnabled = true, PreferredAudioLanguage = "default"
+        };
+        await settings.SaveAsync(changed);
+        await settings.RecordSearchAsync("guest-only", true);
+        await Tool.ExportAsync(Work, Output);
+        Assert.Equal("preferred_audio_language_3=default\n", await File.ReadAllTextAsync(Path.Combine(Output, Player)));
+        Assert.Equal("recent_searches_enabled_3=true\n", await File.ReadAllTextAsync(Path.Combine(Output, Search)));
+        Assert.Equal(Key + "={\"isVisible\":false,\"sort_mode\":\"STREAMING_STYLE\"}\n",
+            (await File.ReadAllTextAsync(Path.Combine(Output, Watching))).Replace(@"\:", ":"));
+        await VerifyReturnAsync(changed);
+    }
+
+    [Theory]
+    [InlineData(Theme, "selected_theme_2=CRIMSON")]
+    [InlineData(Player, "introdb_api_key_3=legacy-only")]
+    [InlineData(Search, "search_history_3=[\"legacy-only query\"]")]
+    [InlineData(Search, "recent_searches_enabled_3=not-bool")]
+    [InlineData(Theme, "amoled_enabled_3=enc\\:dpapi\\:v1\\:legacy-only")]
+    public async Task PrivateOrMalformedValuesDoNotBecomeAProfile(string name, string value)
+    {
+        await File.WriteAllTextAsync(Path.Combine(Source, name), value);
+        var error = await Assert.ThrowsAsync<MigrationException>(() => Tool.ImportAsync(Source, 3, Work));
+        Assert.DoesNotContain("legacy-only", error.ToString());
+        Assert.False(Directory.Exists(Work));
     }
 
     public void Dispose() => root.Delete(recursive: true);

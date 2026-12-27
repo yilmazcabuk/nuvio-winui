@@ -19,7 +19,7 @@ public sealed partial class KotlinProfileCodec(IKotlinValueProtection? protectio
     private const string Library = "nuvio_library.properties";
     private const string Progress = "nuvio_watch_progress.properties";
     private const string Watching = "nuvio_continue_watching_preferences.properties";
-    internal static readonly string[] Names = [Display, Library, Progress, Watching];
+    internal static readonly string[] Names = [Display, Library, Progress, Watching, Theme, Search, Player];
 
     private static string Key(string name, int slot) => (name switch
     {
@@ -82,9 +82,10 @@ public sealed partial class KotlinProfileCodec(IKotlinValueProtection? protectio
         var library = Payload(source, Library);
         var playback = Payload(source, Progress);
         var watching = Payload(source, Watching);
-        if (display == null && library == null && playback == null && watching == null)
+        var settings = ReadChoices(source, ReadWatching(watching), out var hasChoices);
+        if (display == null && library == null && playback == null && watching == null && !hasChoices)
             throw new MigrationException("No supported properties for this profile.");
-        var settings = ReadWatching(watching) with { Sort = GuestProfile.Sort(display?["sort_option"]?.GetValue<string>()) };
+        settings = settings with { Sort = GuestProfile.Sort(display?["sort_option"]?.GetValue<string>()) };
         var titles = Rows(library, "items").Select(ReadTitle).ToArray();
         var progress = Rows(playback, "entries").Select(row => ReadProgress(row, source.Slot)).ToArray();
         return new GuestProfile(source.Slot, settings, titles, progress);
@@ -136,6 +137,7 @@ public sealed partial class KotlinProfileCodec(IKotlinValueProtection? protectio
                 .SetEquals(current.Titles.Select(t => (t.ContentId, t.ContentType))))
             throw new MigrationException("Only existing playback rows and supported preferences can be returned.");
         PatchWatching(files, original, before.Settings, current.Settings);
+        PatchChoices(files, original.Slot, before.Settings, current.Settings);
         if (before.Settings.Sort != current.Settings.Sort)
         {
             var display = Payload(original, Display) ?? new JsonObject();
@@ -181,7 +183,7 @@ public sealed partial class KotlinProfileCodec(IKotlinValueProtection? protectio
         }
     }
 
-    private static MigrationException InvalidPayload() => new("Invalid or unsupported JSON in a selected preference.");
+    private static MigrationException InvalidPayload() => new("Invalid or unsupported value in a selected preference.");
     private static MigrationException ProtectionFailed() =>
         new("Cannot process a protected preference. Check the original Windows user and the offline copy.");
 }

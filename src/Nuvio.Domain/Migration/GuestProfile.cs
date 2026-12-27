@@ -39,7 +39,11 @@ public sealed record GuestProfile(int Slot, ProfileSettings Settings, IReadOnlyL
         Settings.WatchStyle == other.Settings.WatchStyle && Settings.WatchOrder == other.Settings.WatchOrder &&
         Settings.WatchAction == other.Settings.WatchAction && Settings.PreferFurthestEpisode == other.Settings.PreferFurthestEpisode &&
         Settings.ShowUnairedNextUp == other.Settings.ShowUnairedNextUp &&
-        Settings.UseEpisodeThumbnails == other.Settings.UseEpisodeThumbnails;
+        Settings.UseEpisodeThumbnails == other.Settings.UseEpisodeThumbnails &&
+        Settings.ColorTheme == other.Settings.ColorTheme && Settings.Amoled == other.Settings.Amoled &&
+        Settings.RecentSearchesEnabled == other.Settings.RecentSearchesEnabled &&
+        Settings.PreferredAudioLanguage == other.Settings.PreferredAudioLanguage &&
+        Settings.PreferredSubtitleLanguage == other.Settings.PreferredSubtitleLanguage;
 
     public static LibrarySort Sort(string? token) => token switch
     {
