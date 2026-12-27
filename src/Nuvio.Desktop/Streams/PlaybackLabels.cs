@@ -6,14 +6,16 @@ namespace Nuvio.Desktop.Streams;
 // Keep the action on Details and the selected episode in the stream picker in sync.
 internal sealed class PlaybackLabels
 {
+    private readonly LibraryEntry entry;
     public bool IsSeries { get; }
     public bool CanOpen { get; }
     public Episode? ResumeEpisode { get; }
     public string Action { get; }
-    public string ResumeText { get; } = "";
+    private string ResumeText { get; } = "";
 
     public PlaybackLabels(LibraryEntry entry)
     {
+        this.entry = entry;
         var type = entry.Title.CatalogType();
         IsSeries = type == "series";
         CanOpen = entry.File != null || type != null;
@@ -29,6 +31,16 @@ internal sealed class PlaybackLabels
         }
         else Action = $"Resume at {at}";
         ResumeText = $"Resume at {at}";
+    }
+
+    public string Status(Episode? episode)
+    {
+        if (episode == null) return ResumeText;
+        var progress = entry.ProgressFor(episode);
+        if (progress == null) return "";
+        if (progress.IsCompleted) return "Watched";
+        var position = progress.ResumePosition(0);
+        return position > 0 ? $"Resume at {Clock(position)}" : "";
     }
 
     public static string Clock(long milliseconds)

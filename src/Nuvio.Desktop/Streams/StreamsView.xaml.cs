@@ -130,10 +130,8 @@ public sealed partial class StreamsView : UserControl
             Subtitle.Text = $"S{episode.Season} E{episode.Number}";
             if (!string.IsNullOrEmpty(episode.Title)) Subtitle.Text += $"  •  {episode.Title}";
         }
-        var resume = _labels.ResumeEpisode;
-        bool sameEpisode = _episode?.Season == resume?.Season && _episode?.Number == resume?.Number;
-        Resume.Text = _labels.ResumeText;
-        Resume.Visibility = VisibleWhen(!ChoosingEpisode && sameEpisode && Resume.Text.Length > 0);
+        Resume.Text = _labels.Status(_episode);
+        Resume.Visibility = VisibleWhen(!ChoosingEpisode && Resume.Text.Length > 0);
     }
 
     private static Visibility VisibleWhen(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;
@@ -162,7 +160,8 @@ public sealed partial class StreamsView : UserControl
     private void SeasonChanged(object sender, SelectionChangedEventArgs args)
     {
         if (_closed || !ChoosingEpisode || Seasons.SelectedItem is not SeasonChoice season || _episodes == null) return;
-        var rows = _episodes.Where(item => item.Season == season.Number).Select(item => new StreamChoice(item)).ToArray();
+        var rows = _episodes.Where(item => item.Season == season.Number)
+            .Select(item => new StreamChoice(item, _labels.Status(item))).ToArray();
         if (rows.Length > 0) ShowChoices(rows);
     }
 
@@ -264,11 +263,12 @@ internal sealed class StreamChoice
     public Visibility HasDescription => Description.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
     public string Glyph => Episode != null ? "\uE76C" : "\uE768";
 
-    public StreamChoice(Episode episode)
+    public StreamChoice(Episode episode, string status)
     {
         Episode = episode;
         Name = $"Episode {episode.Number}";
         Description = episode.Title == Name ? "" : episode.Title;
+        if (status.Length > 0) Description = Description.Length == 0 ? status : $"{status}  •  {Description}";
     }
 
     public StreamChoice(StreamOption stream)
