@@ -46,6 +46,28 @@ jobs:
       - name: Verify the self-contained Flyleaf payload
         run: dotnet run --file tools/VerifyPublish.cs -- artifacts/win-x64
 
+      - name: Build the Windows preview installer
+        run: dotnet build packaging/Nuvio.wixproj -c Release -p:PublishDirectory="$pwd/artifacts/win-x64"
+
+      - name: Verify MSI identity and administrative image
+        shell: pwsh
+        run: |
+          $msi = (Resolve-Path packaging/bin/Release/*.msi).Path
+          dotnet run --project tests/InstallerImage -c Release -- $msi
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $image = "$pwd\artifacts\admin"
+          $install = Start-Process msiexec.exe -WindowStyle Hidden -PassThru -Wait -ArgumentList "/a `"$msi`" /qn TARGETDIR=`"$image`""
+          if ($install.ExitCode) { exit $install.ExitCode }
+          dotnet run --file tools/VerifyPublish.cs -- artifacts/win-x64 "$image\PFiles64\Nuvio"
+
+      - name: Save preview MSI
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nuvio-preview-msi
+          path: packaging/bin/Release/*.msi
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Save verified build
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

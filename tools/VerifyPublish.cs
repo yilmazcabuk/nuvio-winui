@@ -30,7 +30,11 @@ if (views.Length == 0) throw new InvalidDataException("WinUI source not found. R
 var binaries = File.ReadLines("native/win-x64/FFmpeg/SHA256SUMS").Select(line => line.Split("  "))
     .ToDictionary(row => "FFmpeg/" + row[1], row => row[0], StringComparer.OrdinalIgnoreCase);
 if (binaries.Count != 7) throw new InvalidDataException("Expected seven FFmpeg libraries.");
-var expected = required.Concat(views).Concat(binaries.Keys).ToArray();
+var satellites = Directory.EnumerateFiles("src/Nuvio.Application/Localization", "Labels.*.resx")
+    .Select(path => Path.GetFileNameWithoutExtension(path)["Labels.".Length..] + "/Nuvio.Application.resources.dll")
+    .ToArray();
+if (satellites.Length != 29) throw new InvalidDataException("Expected 29 locale satellites plus the default language.");
+var expected = required.Concat(views).Concat(binaries.Keys).Concat(satellites).ToArray();
 
 foreach (var root in args.Select(Path.GetFullPath))
 {
