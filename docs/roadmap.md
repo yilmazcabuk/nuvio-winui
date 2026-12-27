@@ -2,7 +2,7 @@
 
 **Rebuild the complete Windows client in C# and WinUI 3 while preserving how Nuvio looks and behaves.** Keep the client core, Windows adapters, native playback integration, views and tests in [one .NET solution](../Nuvio.slnx) in `nuvio-winui`. Optimize where measurements expose a problem. Keep the existing API independently deployed.
 
-The release target is one self-contained Windows x64 MSI. The Kotlin release remains the reference and recovery option until the [35-area checklist](rewrite-checklist.md) passes.
+The release target is one self-contained Windows x64 MSI. The Kotlin release remains the reference and recovery option until the [34-area checklist](rewrite-checklist.md) passes.
 
 ## Where the preview stands
 
@@ -32,7 +32,7 @@ The [library service tests](../tests/Nuvio.Tests/Library/SavedLibraryServiceTest
 
 - Verify a real deployment, account changes and concurrent edits. [Slot checks](../tests/Nuvio.Tests/Accounts/NativeLibrarySyncTests.cs) reduce the risk of reading or writing a reassigned profile. The server accepts the slot alone, so checking its owner and performing a write are separate operations. A transaction that commits behind the [event cursor](https://github.com/yilmazcabuk/nuvio-api/blob/1d6b9d1f94fb75a673167765e3caf52d2ce46edd/crates/infrastructure/src/postgres/sync_repo.rs#L780-L829) can escape incremental refresh. Manual snapshot refresh can repair the resulting difference.
 - Verify native progress keys and watched events across devices before enabling history writes. Complete settings sync, remaining preferences and resource ordering. Exercise legacy transport, profile migration and rollback using closed copies and separate credentials in both releases.
-- Preserve the native client's public artwork behavior. The pinned [membership access](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/commonMain/kotlin/com/nuvio/app/features/membership/MemberAccessRemoteDataSource.kt#L8-L15) and [overview](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/commonMain/kotlin/com/nuvio/app/features/membership/MembershipOverviewRemoteDataSource.kt#L9-L16) use Supabase for member grants. Verify grant expiry and account switching there.
+- Keep every theme, avatar and profile background available to all users. Make any new appearance options available on the same terms.
 - Compare the new [profile, settings and history captures](reference/README.md) with Kotlin at the required sizes and display scales. Keep the full [feature rows](rewrite-checklist.md) open until the migration and visual checks pass.
 
 ### Playback journey checks
@@ -51,7 +51,7 @@ These checks cover the stage 2 path on this Windows installation. Test a real de
 
 | Pinned source | Use |
 | --- | --- |
-| [Desktop `ad7db437e`](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/ARCHITECTURE.md) | Windows behavior, visual design, storage formats and feature tests. Preserve [membership](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/application/src/commonTest/kotlin/com/nuvio/app/features/membership/MembershipWorkflowsTest.kt), independent Home rows, dual subtitles and download recovery. |
+| [Desktop `ad7db437e`](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/ARCHITECTURE.md) | Windows behavior, visual design, storage formats and feature tests. Preserve independent Home rows, dual subtitles and download recovery. |
 | [Rust core `8bcee0e`](https://github.com/yilmazcabuk/nuvio-core/blob/8bcee0ebf853a96df26ca6d71bb57fb09e8ef782/crates/domain/src/features/mod.rs) | Review all 35 domain areas and [34 application areas](https://github.com/yilmazcabuk/nuvio-core/blob/8bcee0ebf853a96df26ca6d71bb57fb09e8ef782/crates/application/src/features/mod.rs) for additional regression tests. The [Kotlin startup probe](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/desktopMain/kotlin/com/nuvio/app/Main.kt#L189) reads the optional DLL version. Port useful behavior directly to C#. |
 | [API `1d6b9d1`](https://github.com/yilmazcabuk/nuvio-api/blob/1d6b9d1f94fb75a673167765e3caf52d2ce46edd/crates/api/src/routes/discovery.rs) | Preserve discovery, [authentication](https://github.com/yilmazcabuk/nuvio-api/blob/1d6b9d1f94fb75a673167765e3caf52d2ce46edd/crates/api/src/routes/auth.rs), [sync](https://github.com/yilmazcabuk/nuvio-api/blob/1d6b9d1f94fb75a673167765e3caf52d2ce46edd/crates/api/src/routes/sync.rs) and [party](https://github.com/yilmazcabuk/nuvio-api/blob/1d6b9d1f94fb75a673167765e3caf52d2ce46edd/crates/api/src/routes/party.rs) contracts. Keep separate tests for the legacy Supabase transport. |
 
@@ -77,10 +77,10 @@ Only the comparison and migration work needs those repositories. A fresh build m
 | 0 · Baseline | Retain the original MSI and source revisions. Record screenshots, motion clips, design assets, synthetic profiles, protocol fixtures, media samples and timings. | Repeated reference runs establish normal variability. Reopen an isolated profile and resume offline in the old release. |
 | 1 · Foundation | Build the C# projects, WinUI shell, populated Home shelves and player overlay. Prototype replacements for JVM-dependent integrations. | Launch a clean x64 build. Demonstrate focus, input and visual comparisons on Home and the player. Identify replacement risks for torrents, scripts and speech recognition. |
 | 2 · Playback journey | Connect session restore, profile unlock, cached Home, details, source choice, playback and resume. | Complete the restart scenario offline and against a controlled online source. Verify one progress writer, correct episode identity and one watched event per completion. |
-| 3 · Accounts and data | Complete profiles, membership, settings, library, history and synchronization. | Reconcile two clients after interrupted batches, delayed acknowledgements and account switches. Round-trip copies of the same data through both releases. |
+| 3 · Accounts and data | Complete profiles, settings, library, history and synchronization. | Reconcile two clients after interrupted batches, delayed acknowledgements and account switches. Round-trip copies of the same data through both releases. |
 | 4 · Browsing and providers | Finish catalog, search, metadata, tracking, streams, transfers, watch parties and provider integrations. | Record matching behavior, error recovery, cancellation and applicable visual comparisons for every checklist row due at this stage. |
 | 5 · Media and Windows | Replace libmpv with Flyleaf. Complete audio, subtitles, trailers, picture-in-picture, hardware options, accessibility and Windows services. Build a preview MSI. | Exercise the installed Flyleaf build against the player and display matrices. Verify plugin and media helpers on a system without Java. |
-| 6 · Release | Test upgrade, rollback, uninstall and a second update. Keep the last compatible Kotlin installer available. | All 35 areas pass. A clean checkout builds the complete package. A clean Windows system runs it offline without development tools. |
+| 6 · Release | Test upgrade, rollback, uninstall and a second update. Keep the last compatible Kotlin installer available. | All 34 areas pass. A clean checkout builds the complete package. A clean Windows system runs it offline without development tools. |
 
 ## Visual acceptance
 

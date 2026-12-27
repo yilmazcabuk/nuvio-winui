@@ -2,7 +2,7 @@
 
 This is the Windows client rewrite in C# and WinUI 3. The [solution](Nuvio.slnx) builds the core, platform adapters and desktop executable together. The existing Nuvio API remains a separately deployed service.
 
-**Development preview.** Watch a local file or direct stream, resume playback, manage profiles and save titles. Native accounts can sync their saved library. Playback history and preferences stay on this PC. See the [roadmap](docs/roadmap.md) and [35-area checklist](docs/rewrite-checklist.md) for the full migration.
+**Development preview.** Watch a local file or direct stream, resume playback, manage profiles and save titles. Native accounts can sync their saved library. Playback history and preferences stay on this PC. See the [roadmap](docs/roadmap.md) and [34-area checklist](docs/rewrite-checklist.md) for the full migration.
 
 ## Build on Windows x64
 
@@ -31,7 +31,7 @@ Keep the publish folder together. It contains the Windows App SDK runtime, .NET,
 **Use a disposable account for testing.** Profile changes, confirmed profile deletions and signed-in library edits affect the selected server. A test data folder isolates local files only.
 
 - Select **Manage Profiles** to create or edit a profile, choose public artwork or manage a PIN. Deleting a secondary profile requires confirmation. The primary profile cannot be deleted.
-- Open an add-on title and select **View Details → More actions → Add to library**. Removing a saved title leaves the provider catalog intact. Guest saves stay local. The offline fixture catalog has fixed membership.
+- Open an add-on title and select **View Details → More actions → Add to library**. Removing a saved title leaves the provider catalog intact. Guest saves stay local. The offline fixture catalog has a fixed list of titles.
 - Signed-in edits are saved locally first. If a sync fails, reopen the profile to retry or select **Settings → Sync library** to reload the server snapshot and send pending edits. Sign-in and profile selection require a connection.
 - Use **More actions** to mark a movie watched or hide a resume point. Undo a manual mark or restore the title to recover its previous position. Use the episode chooser to update a single episode.
 - **Settings** controls featured rotation, its interval, Continue Watching visibility, library order, watched filtering and fullscreen playback. Choose **Done** to save. Scroll to **Profile preferences** to restore defaults or transfer these six preferences as JSON. Review imported values and choose **Apply import** to save. These files exclude credentials, providers and playback history.
