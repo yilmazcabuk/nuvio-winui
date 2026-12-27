@@ -12,14 +12,16 @@ public sealed class StreamSources(ProfileCatalog catalog, ProfilePlugins plugins
 
     public async Task<IReadOnlyList<Episode>> EpisodesAsync(LibraryTitle title, CancellationToken ct)
     {
-        foreach (var item in Enabled(title))
+        var installed = catalog.Installed;
+        foreach (var item in Enabled(installed, title))
         {
             try
             {
                 var list = await catalog.Streams.EpisodesAsync(item.Manifest, title.ContentId, ct).ConfigureAwait(false);
-                if (list.Count != 0) return list;
+                if (catalog.Installed == installed && list.Count != 0) return list;
             }
             catch (StreamDiscoveryException) { }
+            if (catalog.Installed != installed) throw ProvidersChanged();
         }
         ct.ThrowIfCancellationRequested();
         throw new StreamDiscoveryException("Couldn't find episodes. Check your add-ons or retry.");
@@ -29,15 +31,33 @@ public sealed class StreamSources(ProfileCatalog catalog, ProfilePlugins plugins
     {
         var installed = catalog.Installed;
         var scripts = plugins.Repositories;
-        var calls = Enabled(title).Select(item => ReadAsync(() => catalog.Streams.StreamsAsync(item.Manifest,
-            title.ContentType, episode?.VideoId ?? title.ContentId, ct))).ToList();
+        var providers = Enabled(installed, title).ToArray();
+        var calls = providers.Select(item => ReadAsync(async () =>
+        {
+            var videoId = episode?.VideoId ?? title.ContentId;
+            if (episode != null && providers.Length > 1)
+            {
+                // An episode ID may be opaque to every other provider. Match only by a unique
+                // season and episode pair when that provider publishes its own episode list.
+                IReadOnlyList<Episode> local;
+                try { local = await catalog.Streams.EpisodesAsync(item.Manifest, title.ContentId, ct).ConfigureAwait(false); }
+                catch (StreamDiscoveryException) { local = []; } // Stream-only add-ons use the supplied ID.
+                if (local.Count != 0)
+                {
+                    if (episode.ResolveForResume(local) is not { } match) return [];
+                    videoId = match.VideoId;
+                }
+            }
+            if (installed != catalog.Installed) throw ProvidersChanged();
+            return await catalog.Streams.StreamsAsync(item.Manifest, title.ContentType, videoId, ct).ConfigureAwait(false);
+        })).ToList();
         if (ResolveId(title, tmdb) is { } id && scripts.Count > 0)
             calls.Add(ReadAsync(() => plugins.StreamsAsync(new(id, episode == null ? "movie" : "tv",
                 episode?.Season, episode?.Number), ct)));
         var results = await Task.WhenAll(calls).ConfigureAwait(false);
         ct.ThrowIfCancellationRequested();
         if (catalog.Installed != installed || plugins.Repositories != scripts)
-            throw new StreamDiscoveryException("Your providers changed. Refresh to find streams.");
+            throw ProvidersChanged();
         if (results.All(result => result == null))
             throw new StreamDiscoveryException("Couldn't load streams. Check your providers or retry.");
         return StreamPlan.Rank(results.SelectMany(r => r ?? []));
@@ -49,7 +69,10 @@ public sealed class StreamSources(ProfileCatalog catalog, ProfilePlugins plugins
         catch (StreamDiscoveryException) { return null; }
     }
 
-    private IEnumerable<SavedCatalog> Enabled(LibraryTitle title) => catalog.Installed.Where(p => p.Enabled)
+    private static StreamDiscoveryException ProvidersChanged() => new("Your providers changed. Refresh to find streams.");
+
+    private static IEnumerable<SavedCatalog> Enabled(IEnumerable<SavedCatalog> installed, LibraryTitle title) =>
+        installed.Where(p => p.Enabled)
         .OrderByDescending(p => p.Titles.Any(t => t.CatalogKey() == title.CatalogKey()));
 
     private static int? ResolveId(LibraryTitle title, int? tmdb) => tmdb ??
