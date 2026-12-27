@@ -1,15 +1,16 @@
 <ContentDialog x:Class="Nuvio.Desktop.Plugins.PluginDialog"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Nuvio.Desktop.Localization"
     RequestedTheme="Dark" FontFamily="{StaticResource BodyFace}"
-    Background="{StaticResource Surface}" CornerRadius="20" CloseButtonText="Done"
+    Background="{StaticResource Surface}" CornerRadius="20" CloseButtonText="{loc:Label Key=ActionDone}"
     CloseButtonStyle="{StaticResource DialogAction}" Closing="ClosingDialog">
     <ContentDialog.Title>
-        <TextBlock Text="Plugins" FontFamily="{StaticResource DisplayFace}" FontSize="34"/>
+        <TextBlock Text="{loc:Label Key=ComposeSettingsPagePlugins}" FontFamily="{StaticResource DisplayFace}" FontSize="34"/>
     </ContentDialog.Title>
     <ScrollViewer x:Name="Editor" HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
         <StackPanel Spacing="12" Padding="0,0,12,8">
-            <TextBlock Text="Overview" FontFamily="{StaticResource StrongFace}" Foreground="{StaticResource SecondaryText}"/>
+            <TextBlock Text="{loc:Label Key=AddonsSectionOverview}" FontFamily="{StaticResource StrongFace}" Foreground="{StaticResource SecondaryText}"/>
             <StackPanel Background="{StaticResource FieldSurface}" Padding="16" Spacing="8" CornerRadius="20">
                 <TextBlock x:Name="Summary" FontFamily="{StaticResource StrongFace}"/>
                 <TextBlock Text="Install only repositories you trust. Enabled scripts receive title IDs, episode numbers and their own settings. Scripts can contact websites to find streams."

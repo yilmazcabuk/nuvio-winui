@@ -106,14 +106,14 @@
                     <TextBlock x:Name="SaveHint" Style="{StaticResource Description}" Text="Changes are saved to this profile when you leave Settings."/>
                 </StackPanel>
                 <Button x:Name="Sync" Grid.Column="1" Style="{StaticResource NuvioButton}" Height="40" CornerRadius="14"
-                        Padding="12,0" FontSize="14" Content="Sync now" Click="SyncLibrary"
+                        Padding="12,0" FontSize="14" Content="{loc:Label Key=SettingsSimklSyncNow}" Click="SyncLibrary"
                         AutomationProperties.HelpText="Sync settings and library changes for this profile."
                         Visibility="Collapsed" AutomationProperties.AutomationId="SyncLibrary"/>
             </Grid>
             <StackPanel x:Name="Failure" Spacing="8" Visibility="Collapsed">
                 <TextBlock Foreground="#FF9999" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
                            Text="Couldn't save settings. Check local storage, then try closing again or discard the changes."/>
-                <Button Content="Discard changes" Click="Discard" AutomationProperties.AutomationId="SettingsDiscard"/>
+                <Button Content="{loc:Label Key=UsenetRankingDiscard}" Click="Discard" AutomationProperties.AutomationId="SettingsDiscard"/>
             </StackPanel>
             <TextBlock x:Name="AppearanceSection" Style="{StaticResource GroupTitle}" Text="{loc:Label Key=SettingsAppearanceTitle}" AutomationProperties.HeadingLevel="Level2"/>
             <Border Style="{StaticResource Card}">

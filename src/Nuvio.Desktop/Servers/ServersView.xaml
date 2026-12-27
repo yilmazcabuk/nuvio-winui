@@ -1,6 +1,7 @@
 <UserControl x:Class="Nuvio.Desktop.Servers.ServersView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Nuvio.Desktop.Localization"
     Background="{StaticResource Surface}" Foreground="{StaticResource PrimaryText}" FontFamily="{StaticResource BodyFace}"
     Loaded="EnterView" Unloaded="LeaveView" PreviewKeyDown="Navigate" PointerPressed="MouseBack">
     <UserControl.Resources>
@@ -18,17 +19,17 @@
     <Grid RowDefinitions="Auto,Auto,*" RowSpacing="6" Padding="24,12,24,24" HorizontalAlignment="Stretch">
         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
             <Button x:Name="Back" Style="{StaticResource IconButton}" Click="Previous" AutomationProperties.AutomationId="ServersBack"
-                    AutomationProperties.Name="Back">
+                    AutomationProperties.Name="{loc:Label Key=ActionBack}">
                 <FontIcon Glyph="&#xE72B;"/>
             </Button>
-            <TextBlock x:Name="Heading" Text="Media servers" Grid.Column="1" FontSize="25" FontFamily="{StaticResource DisplayFace}"
+            <TextBlock x:Name="Heading" Text="{loc:Label Key=ComposeSettingsPageMediaServers}" Grid.Column="1" FontSize="25" FontFamily="{StaticResource DisplayFace}"
                        TextTrimming="CharacterEllipsis" VerticalAlignment="Center" AutomationProperties.HeadingLevel="Level1"/>
         </Grid>
         <StackPanel Grid.Row="1" Spacing="8">
             <ProgressBar x:Name="Pending" Foreground="{StaticResource Selection}" Visibility="Collapsed"/>
             <TextBlock x:Name="Status" Visibility="Collapsed" TextWrapping="Wrap" Foreground="{StaticResource SecondaryText}"
                        AutomationProperties.LiveSetting="Polite"/>
-            <Button x:Name="Retry" Visibility="Collapsed" Content="Retry" Click="RetryRequest" Style="{StaticResource DialogAction}"
+            <Button x:Name="Retry" Visibility="Collapsed" Content="{loc:Label Key=ActionRetry}" Click="RetryRequest" Style="{StaticResource DialogAction}"
                     HorizontalAlignment="Left" Padding="16,0" AutomationProperties.AutomationId="ServersRetry"/>
         </StackPanel>
         <Grid Grid.Row="2" x:Name="DirectoryPanel" RowDefinitions="Auto,*,Auto" RowSpacing="12">
@@ -45,7 +46,7 @@
                       AutomationProperties.Name="Media server items" AutomationProperties.AutomationId="ServersItems">
                 <ListView.Footer>
                     <StackPanel x:Name="ConnectPanel" Visibility="Collapsed" Spacing="12" Margin="0,4,0,0">
-                        <TextBlock Text="ADD SERVER" Margin="24,0" FontSize="12.5" CharacterSpacing="92"
+                        <TextBlock Text="{loc:Label Key=ServersSectionAdd}" Margin="24,0" FontSize="12.5" CharacterSpacing="92"
                                    Foreground="{StaticResource SecondaryText}" FontFamily="{StaticResource DisplayFace}"/>
                         <StackPanel Background="#1B1B1B" BorderBrush="#09FFFFFF" BorderThickness="1" CornerRadius="23">
                     <Button AutomationProperties.Name="Jellyfin" AutomationProperties.AutomationId="AddServer" Tag="Jellyfin"
@@ -108,7 +109,7 @@
                             </Border>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock Text="Silo" FontSize="16"/>
-                                <TextBlock Text="Sign in with your Silo account."
+                                <TextBlock Text="{loc:Label Key=SiloAddDescription}"
                                            FontSize="15" Foreground="{StaticResource SecondaryText}" TextWrapping="Wrap"/>
                             </StackPanel>
                         </Grid>
@@ -149,17 +150,17 @@
                         Background="{StaticResource ElevatedSurface}" CornerRadius="20">
                 <ComboBox x:Name="TypePicker" Header="Server type" SelectionChanged="TypeChanged"
                           HorizontalAlignment="Stretch" AutomationProperties.AutomationId="ServerType"/>
-                <TextBox x:Name="Address" Header="Server address" PlaceholderText="https://media.example.org" MaxLength="2048"
+                <TextBox x:Name="Address" Header="{loc:Label Key=ServersAddress}" PlaceholderText="https://media.example.org" MaxLength="2048"
                          AutomationProperties.AutomationId="ServerAddress"/>
-                <TextBox x:Name="Account" Header="Username" MaxLength="256" AutomationProperties.AutomationId="ServerAccount"/>
-                <PasswordBox x:Name="Secret" Header="Password" PasswordRevealMode="Hidden" MaxLength="8192"
+                <TextBox x:Name="Account" Header="{loc:Label Key=ServersUsername}" MaxLength="256" AutomationProperties.AutomationId="ServerAccount"/>
+                <PasswordBox x:Name="Secret" Header="{loc:Label Key=ComposeAuthPassword}" PasswordRevealMode="Hidden" MaxLength="8192"
                              AutomationProperties.AutomationId="ServerSecret"/>
                 <TextBox x:Name="Profile" Header="Silo profile name" MaxLength="256" Visibility="Collapsed"
                          AutomationProperties.AutomationId="ServerProfile"/>
                 <PasswordBox x:Name="Pin" Header="Profile PIN, if required" PasswordRevealMode="Hidden" Visibility="Collapsed" MaxLength="32"
                              AutomationProperties.AutomationId="ServerPin"/>
                 <TextBlock x:Name="Hint" TextWrapping="Wrap" Foreground="{StaticResource SecondaryText}" FontSize="14"/>
-                <Button Content="Connect" Style="{StaticResource PrimaryButton}" Click="Connect" CornerRadius="25"
+                <Button Content="{loc:Label Key=ServersConnect}" Style="{StaticResource PrimaryButton}" Click="Connect" CornerRadius="25"
                         AutomationProperties.AutomationId="ConnectServer"/>
             </StackPanel>
         </ScrollViewer>

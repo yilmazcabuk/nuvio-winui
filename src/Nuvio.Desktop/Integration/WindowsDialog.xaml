@@ -2,9 +2,10 @@
     x:Class="Nuvio.Desktop.Integration.WindowsDialog"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Nuvio.Desktop.Localization"
     RequestedTheme="Dark" FontFamily="{StaticResource BodyFace}"
-    Background="{StaticResource Surface}" CornerRadius="20" CloseButtonText="Cancel"
-    PrimaryButtonText="Save" PrimaryButtonClick="Save"
+    Background="{StaticResource Surface}" CornerRadius="20" CloseButtonText="{loc:Label Key=ActionCancel}"
+    PrimaryButtonText="{loc:Label Key=ActionSave}" PrimaryButtonClick="Save"
     PrimaryButtonStyle="{StaticResource PrimaryButton}" CloseButtonStyle="{StaticResource DialogAction}"
     AutomationProperties.AutomationId="WindowsOptions">
     <ContentDialog.Title>

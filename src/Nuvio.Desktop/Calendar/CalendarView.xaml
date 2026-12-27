@@ -1,6 +1,7 @@
 <UserControl x:Class="Nuvio.Desktop.Calendar.CalendarView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Nuvio.Desktop.Localization"
     xmlns:art="using:Nuvio.Desktop.Artwork"
     Background="{StaticResource Surface}" Foreground="{StaticResource PrimaryText}" FontFamily="{StaticResource BodyFace}"
     Loaded="OpenCalendar" Unloaded="LeaveCalendar" PreviewKeyDown="Navigate" PointerPressed="MouseBack"
@@ -8,11 +9,11 @@
     <Grid x:Name="Shell" Padding="28,24" RowDefinitions="Auto,Auto,*" RowSpacing="14">
         <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="14">
             <Button x:Name="Back" Click="GoBack" Style="{StaticResource IconButton}"
-                    AutomationProperties.Name="Back" AutomationProperties.AutomationId="CalendarBack">
+                    AutomationProperties.Name="{loc:Label Key=ActionBack}" AutomationProperties.AutomationId="CalendarBack">
                 <FontIcon Glyph="&#xE72B;"/>
             </Button>
-            <TextBlock Text="Calendar" Grid.Column="1" VerticalAlignment="Center" FontSize="24" FontFamily="{StaticResource DisplayFace}"/>
-            <Button Content="Today" Grid.Column="2" Click="Today" Style="{StaticResource DialogAction}" Padding="16,0"
+            <TextBlock Text="{loc:Label Key=CalendarTitle}" Grid.Column="1" VerticalAlignment="Center" FontSize="24" FontFamily="{StaticResource DisplayFace}"/>
+            <Button Content="{loc:Label Key=CwAirsTodayShort}" Grid.Column="2" Click="Today" Style="{StaticResource DialogAction}" Padding="16,0"
                     AutomationProperties.AutomationId="CalendarToday"/>
             <Button x:Name="Refresh" Grid.Column="3" Click="RefreshSchedule" Style="{StaticResource IconButton}"
                     AutomationProperties.Name="Refresh calendar" AutomationProperties.AutomationId="RefreshCalendar">
@@ -28,13 +29,13 @@
             <Grid x:Name="Panels" ColumnDefinitions="3*,2*" RowDefinitions="Auto,Auto">
                 <StackPanel x:Name="MonthPanel" Spacing="12">
                     <Grid ColumnDefinitions="Auto,*,Auto">
-                        <Button x:Name="Previous" Click="PreviousMonth" Style="{StaticResource IconButton}" AutomationProperties.Name="Previous month"
+                        <Button x:Name="Previous" Click="PreviousMonth" Style="{StaticResource IconButton}" AutomationProperties.Name="{loc:Label Key=CalendarPreviousMonth}"
                                 AutomationProperties.AutomationId="PreviousMonth">
                             <FontIcon Glyph="&#xE76B;" FontSize="17"/>
                         </Button>
                         <TextBlock x:Name="MonthLabel" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center"
                                    FontFamily="{StaticResource DisplayFace}" FontSize="22" AutomationProperties.LiveSetting="Polite"/>
-                        <Button x:Name="Next" Grid.Column="2" Click="NextMonth" Style="{StaticResource IconButton}" AutomationProperties.Name="Next month"
+                        <Button x:Name="Next" Grid.Column="2" Click="NextMonth" Style="{StaticResource IconButton}" AutomationProperties.Name="{loc:Label Key=CalendarNextMonth}"
                                 AutomationProperties.AutomationId="NextMonth">
                             <FontIcon Glyph="&#xE76C;" FontSize="17"/>
                         </Button>
@@ -62,8 +63,8 @@
                                             </StackPanel>
                                         </Grid>
                                         <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="10">
-                                            <Button Content="Details" Style="{StaticResource DialogAction}" Click="Details" AutomationProperties.AutomationId="CalendarDetails"/>
-                                            <Button Content="Streams" Style="{StaticResource DialogAction}" Grid.Column="1" Click="Streams" Visibility="{Binding Playable}"
+                                            <Button Content="{loc:Label Key=SettingsMetaDetails}" Style="{StaticResource DialogAction}" Click="Details" AutomationProperties.AutomationId="CalendarDetails"/>
+                                            <Button Content="{loc:Label Key=ComposePlayerPanelStreams}" Style="{StaticResource DialogAction}" Grid.Column="1" Click="Streams" Visibility="{Binding Playable}"
                                                     AutomationProperties.AutomationId="CalendarStreams"/>
                                         </Grid>
                                     </Grid>

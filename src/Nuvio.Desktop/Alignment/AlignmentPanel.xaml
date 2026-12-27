@@ -45,7 +45,7 @@
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                         <StackPanel Spacing="3" VerticalAlignment="Center">
                             <TextBlock Text="Speech model" FontFamily="{StaticResource StrongFace}"/>
-                            <TextBlock x:Name="ModelState" Text="Checking…" TextWrapping="Wrap"
+                            <TextBlock x:Name="ModelState" Text="{loc:Label Key=ServerConnectChecking}" TextWrapping="Wrap"
                                        Foreground="{StaticResource SecondaryText}"/>
                         </StackPanel>
                         <Button x:Name="ModelAction" Grid.Column="1" Style="{StaticResource DialogAction}" MinWidth="94"

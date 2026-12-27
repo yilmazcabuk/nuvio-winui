@@ -2,15 +2,16 @@
     x:Class="Nuvio.Desktop.Home.ProviderDialog"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Nuvio.Desktop.Localization"
     RequestedTheme="Dark" FontFamily="{StaticResource BodyFace}"
-    Background="{StaticResource Surface}" CornerRadius="20" CloseButtonText="Cancel"
+    Background="{StaticResource Surface}" CornerRadius="20" CloseButtonText="{loc:Label Key=ActionCancel}"
     CloseButtonStyle="{StaticResource DialogAction}" Closing="DialogClosing">
     <ContentDialog.Title>
         <TextBlock Text="Add-ons" FontFamily="{StaticResource DisplayFace}" FontSize="34"/>
     </ContentDialog.Title>
     <ScrollViewer x:Name="Editor" HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
     <StackPanel Spacing="14" Padding="0,4,12,4">
-        <TextBlock Text="Overview" FontFamily="{StaticResource StrongFace}" Foreground="{StaticResource SecondaryText}"/>
+        <TextBlock Text="{loc:Label Key=AddonsSectionOverview}" FontFamily="{StaticResource StrongFace}" Foreground="{StaticResource SecondaryText}"/>
         <Grid ColumnDefinitions="*,*,*" Background="{StaticResource FieldSurface}" Padding="14" CornerRadius="20">
             <StackPanel HorizontalAlignment="Center">
                 <TextBlock x:Name="Count" FontSize="26" FontFamily="{StaticResource DisplayFace}" HorizontalAlignment="Center"/>
@@ -18,11 +19,11 @@
             </StackPanel>
             <StackPanel Grid.Column="1" HorizontalAlignment="Center">
                 <TextBlock x:Name="ActiveCount" FontSize="26" FontFamily="{StaticResource DisplayFace}" HorizontalAlignment="Center"/>
-                <TextBlock Text="Active" Foreground="{StaticResource SecondaryText}"/>
+                <TextBlock Text="{loc:Label Key=DownloadsSectionActive}" Foreground="{StaticResource SecondaryText}"/>
             </StackPanel>
             <StackPanel Grid.Column="2" HorizontalAlignment="Center">
                 <TextBlock x:Name="CatalogCount" FontSize="26" FontFamily="{StaticResource DisplayFace}" HorizontalAlignment="Center"/>
-                <TextBlock Text="Catalogs" Foreground="{StaticResource SecondaryText}"/>
+                <TextBlock Text="{loc:Label Key=AddonsOverviewCatalogs}" Foreground="{StaticResource SecondaryText}"/>
             </StackPanel>
         </Grid>
         <TextBlock TextWrapping="Wrap" Foreground="{StaticResource SecondaryText}" LineHeight="21"
