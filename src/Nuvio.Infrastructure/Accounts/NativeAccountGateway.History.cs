@@ -10,7 +10,22 @@ public sealed partial class NativeAccountGateway
     private sealed record HistoryPushResponse(int Applied, long LatestEventId);
     // Watch progress uses entries/entry. Watched uses items/item, matching the application records directly.
     private sealed record ProgressSnapshot(ProgressEntry[] Entries, long Cursor);
-    private sealed record ProgressEvent(long EventId, string Operation, ProgressEntry Entry);
+    private sealed record ProgressEvent(long EventId, string Operation, ProgressChange Entry);
+    private sealed record ProgressChange(string ProgressKey, string? ContentId = null, string? ContentType = null,
+        string? VideoId = null, int? Season = null, int? Episode = null, long? Position = null, long? Duration = null,
+        long? LastWatched = null)
+    {
+        public ProgressEntry Decode(string operation)
+        {
+            // The native tombstone normally repeats the old metadata. Only its exact key identifies the deletion.
+            if (string.IsNullOrWhiteSpace(ProgressKey) || ProgressKey != ProgressKey.Trim()) throw InvalidResponse();
+            if (operation != "delete" && (string.IsNullOrWhiteSpace(ContentId) || string.IsNullOrWhiteSpace(ContentType)
+                || VideoId == null || Position is null or < 0 || Duration is null or < 0 || LastWatched == null))
+                throw InvalidResponse();
+            return new(ProgressKey, ContentId ?? "", ContentType ?? "", VideoId ?? "", Season, Episode,
+                Position ?? 0, Duration ?? 0, LastWatched ?? 0);
+        }
+    }
     private sealed record ProgressPage(ProgressEvent[] Events, long NextCursor, bool HasMore);
 
     private static bool LargeHistoryResponse<T>() =>
@@ -68,9 +83,9 @@ public sealed partial class NativeAccountGateway
             var page = await AuthorizedAsync<ProgressPage>(DeltaPath(ProgressPath(slot), since, limit), null, ct)
                 .ConfigureAwait(false);
             if (page.Events.Length > limit) throw InvalidResponse();
-            var events = page.Events.Select(e => e == null ? throw InvalidResponse() :
-                new HistoryDelta<ProgressEntry>(e.EventId, e.Operation, e.Entry)).ToArray();
-            return ValidatePage(new HistoryPage<ProgressEntry>(events, page.NextCursor, page.HasMore), since, limit, InvalidProgress);
+            var events = page.Events.Select(e => e?.Entry == null ? throw InvalidResponse() :
+                new HistoryDelta<ProgressEntry>(e.EventId, e.Operation, e.Entry.Decode(e.Operation))).ToArray();
+            return ValidatePage(new HistoryPage<ProgressEntry>(events, page.NextCursor, page.HasMore), since, limit);
         }
 
         public async Task<HistoryPage<WatchedItem>> WatchedDeltasAsync(int slot, long since, int limit, CancellationToken ct)
@@ -80,14 +95,14 @@ public sealed partial class NativeAccountGateway
             return ValidatePage(page, since, limit, InvalidWatched);
         }
 
-        private static HistoryPage<T> ValidatePage<T>(HistoryPage<T> page, long since, int limit, Func<T, bool> invalid)
+        private static HistoryPage<T> ValidatePage<T>(HistoryPage<T> page, long since, int limit, Func<T, bool>? invalid = null)
         {
             if (page.Events.Count > limit || page.HasMore && page.Events.Count == 0) throw InvalidResponse();
             var cursor = since;
             foreach (var change in page.Events)
             {
                 if (change == null || change.EventId <= cursor || change.Operation is not ("upsert" or "delete") ||
-                    invalid(change.Item)) throw InvalidResponse();
+                    invalid?.Invoke(change.Item) == true) throw InvalidResponse();
                 cursor = change.EventId;
             }
             if (page.NextCursor != cursor) throw InvalidResponse();

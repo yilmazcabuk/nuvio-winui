@@ -74,6 +74,32 @@ public sealed partial class NativeAccountTests
     }
 
     [Fact]
+    public async Task CompactTombstonesRequireTheExactKeyAndCannotMasqueradeAsUpserts()
+    {
+        var (_, profile) = await OpenFirstProfileAsync();
+        const string page = """
+            {"events":[{"event_id":9,"operation":"delete","entry":{"progress_key":"vendor:A/B#?%"}}],
+             "has_more":false,"next_cursor":9}
+            """;
+        handler.Reply(page);
+        handler.Reply(Profiles);
+        var change = Assert.Single((await profile.ProgressDeltasAsync(1, 8, 10, default)).Events);
+        var merge = new HistoryMerge(HistoryState.FromLocal([]), 1);
+        merge.ApplyProgress(ProgressRow, false);
+        merge.ApplyProgress(ProgressRow with { ProgressKey = "vendor:A/B#?%2", Episode = 8 }, false);
+        merge.ApplyProgress(change.Item, change.Operation == "delete");
+        var rows = merge.Finish(new(9, 0)).Rows;
+        Assert.True(rows[0].Value.HistoryOnly);
+        Assert.False(rows[1].Value.HistoryOnly);
+        foreach (var invalid in new[] { page.Replace("delete", "upsert"), page.Replace(ProgressRow.ProgressKey, ""),
+                     page.Replace(ProgressRow.ProgressKey, " vendor:A/B#?%") })
+        {
+            handler.Reply(invalid);
+            await Assert.ThrowsAsync<AccountException>(() => profile.ProgressDeltasAsync(1, 8, 10, default));
+        }
+    }
+
+    [Fact]
     public async Task InvalidHistoryCursorsAndEventsCannotAdvanceTheCache()
     {
         var (_, profile) = await OpenFirstProfileAsync();
