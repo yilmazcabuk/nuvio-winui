@@ -2,6 +2,7 @@
     x:Class="Nuvio.Desktop.Cloud.CloudView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:debrid="using:Nuvio.Desktop.Debrid"
     Background="{StaticResource Surface}" Foreground="{StaticResource PrimaryText}" FontFamily="{StaticResource BodyFace}"
     Loaded="Opened" Unloaded="Closed" KeyDown="HandleKey">
     <UserControl.Resources>
@@ -10,7 +11,7 @@
             <Setter Property="CornerRadius" Value="20"/>
         </Style>
     </UserControl.Resources>
-    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" RowSpacing="12" Padding="20,12">
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" RowSpacing="8" Padding="20,12" Background="#0D0D0D">
         <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12">
             <Button x:Name="Back" Style="{StaticResource Round}" AutomationProperties.Name="Back"
                     AutomationProperties.AutomationId="CloudBack" Click="Leave">
@@ -24,8 +25,8 @@
                 <ComboBoxItem Content="Premiumize"/>
             </ComboBox>
             <Button Grid.Column="3" x:Name="Account" Style="{StaticResource Round}" Click="AccountClick"
-                    AutomationProperties.AutomationId="CloudAccount" AutomationProperties.Name="Connect provider"
-                    ToolTipService.ToolTip="Manage provider"><FontIcon Glyph="&#xE77B;" FontSize="18"/></Button>
+                    AutomationProperties.AutomationId="CloudAccount" AutomationProperties.Name="Connected services"
+                    ToolTipService.ToolTip="Connected services"><FontIcon Glyph="&#xE77B;" FontSize="18"/></Button>
         </Grid>
         <InfoBar x:Name="Alert" Grid.Row="1" Severity="Error"/>
         <Grid Grid.Row="2" x:Name="Tools" Visibility="Collapsed" ColumnDefinitions="*,Auto,Auto"
@@ -54,9 +55,8 @@
                        FontFamily="{StaticResource DisplayFace}"/>
             <TextBlock x:Name="Hint" TextAlignment="Center" TextWrapping="Wrap" FontSize="16"
                        Foreground="{StaticResource SecondaryText}"/>
-            <Button x:Name="Start" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Center" Click="Connect"
-                    AutomationProperties.AutomationId="ConnectCloud" Content="Connect provider"/>
         </StackPanel>
+        <debrid:ConnectedServices x:Name="Services" Grid.Row="4" Visibility="Collapsed"/>
         <ListView x:Name="Files" Grid.Row="4" MaxWidth="940" SelectionMode="None" Visibility="Collapsed">
             <ListView.ItemContainerStyle>
                 <Style TargetType="ListViewItem">

@@ -1,5 +1,4 @@
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Nuvio.Application.Cloud;
@@ -23,6 +22,7 @@ public sealed partial class CloudView : UserControl
     private readonly CloudLibrary cloud;
     private CloudListing? listing;
     private CloudFile[]? cached;
+    private bool manage;
     private CancellationTokenSource? pending;
     private ContentDialog? dialog;
     public event EventHandler? BackRequested;
@@ -33,6 +33,9 @@ public sealed partial class CloudView : UserControl
     {
         this.cloud = cloud;
         InitializeComponent();
+        Services.AccountRequested += ManageProvider;
+        Services.PreferencesChanged += PreferencesChanged;
+        Services.LearnRequested += ShowHelp;
     }
 
     internal void NotifyDownload(string message)
@@ -55,7 +58,11 @@ public sealed partial class CloudView : UserControl
         pending = null;
     }
 
-    private void Leave(object sender, RoutedEventArgs e) => BackRequested?.Invoke(this, EventArgs.Empty);
+    private void Leave(object sender, RoutedEventArgs e)
+    {
+        if (manage && pending == null) AccountClick(sender, e);
+        else BackRequested?.Invoke(this, EventArgs.Empty);
+    }
     private void HandleKey(object sender, KeyRoutedEventArgs e)
     {
         if (e.Key != VirtualKey.Escape || dialog != null) return;
@@ -69,7 +76,7 @@ public sealed partial class CloudView : UserControl
 
     private void Toggle(bool busy)
     {
-        Provider.IsEnabled = Account.IsEnabled = Start.IsEnabled = Files.IsEnabled = !busy;
+        Provider.IsEnabled = Account.IsEnabled = Services.IsEnabled = Files.IsEnabled = !busy;
         CacheButton.IsEnabled = RefreshButton.IsEnabled = !busy;
         Cancel.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
         Library.Visibility = !busy && cached != null ? Visibility.Visible : Visibility.Collapsed;
@@ -96,7 +103,11 @@ public sealed partial class CloudView : UserControl
         {
             if (pending == operation)
             {
-                if (listing != null) Provider.SelectedIndex = (int)listing.Provider;
+                if (listing != null)
+                {
+                    Provider.SelectedIndex = (int)listing.Provider;
+                    Services.Render(listing);
+                }
                 pending = null;
                 Toggle(false);
                 Label();
@@ -106,14 +117,15 @@ public sealed partial class CloudView : UserControl
 
     private void Label()
     {
-        Status.Text = cached != null ? "Cached files" : listing?.Connected == true ? "My files" : "";
+        Status.Text = cached != null ? "Cached files" : Services.Visibility == Visibility.Visible ? "" : "My files";
     }
 
     private async Task ShowAsync(CloudListing value, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
+        manage = false;
         Render(value);
-        if (value.Connected)
+        if (value.Connected && value.LibraryEnabled)
         {
             Status.Text = "Updating files…";
             var fresh = await cloud.RefreshAsync(ct);
@@ -129,15 +141,28 @@ public sealed partial class CloudView : UserControl
         cached = null;
         listing = result;
         Provider.SelectedIndex = (int)result.Provider;
-        AutomationProperties.SetName(Account, result.Connected ? "Disconnect provider" : "Connect provider");
-        Tools.Visibility = result.Connected ? Visibility.Visible : Visibility.Collapsed;
-        Start.Visibility = result.Connected ? Visibility.Collapsed : Visibility.Visible;
+        Services.Render(result);
         Filter();
     }
 
     private void Filter()
     {
         if (listing == null) return;
+        var showFiles = !manage && listing.Connected && (listing.LibraryEnabled || cached != null);
+        Services.Visibility = showFiles ? Visibility.Collapsed : Visibility.Visible;
+        Account.Visibility = manage || showFiles ? Visibility.Visible : Visibility.Collapsed;
+        Provider.Visibility = listing.Accounts.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        Tools.Visibility = showFiles || listing.Connected && listing.ResolvingEnabled && !manage
+            ? Visibility.Visible : Visibility.Collapsed;
+        Search.Visibility = showFiles ? Visibility.Visible : Visibility.Collapsed;
+        RefreshButton.Visibility = showFiles && listing.LibraryEnabled ? Visibility.Visible : Visibility.Collapsed;
+        CacheButton.Visibility = listing.ResolvingEnabled ? Visibility.Visible : Visibility.Collapsed;
+        if (!showFiles)
+        {
+            Files.Visibility = Empty.Visibility = Visibility.Collapsed;
+            Files.ItemsSource = null;
+            return;
+        }
         var term = Search.Text.Trim();
         var rows = (cached ?? listing.Files).Where(file =>
             file.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
@@ -145,9 +170,8 @@ public sealed partial class CloudView : UserControl
         Files.ItemsSource = rows;
         Files.Visibility = rows.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         Empty.Visibility = rows.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
-        Heading.Text = !listing.Connected ? "Connect your cloud" : term != "" ? "No matches" : "No videos yet";
-        Hint.Text = !listing.Connected ? "Choose TorBox or Premiumize to play your files or save them for offline viewing."
-            : term != "" ? "Try another file or folder name." : "Refresh after adding a video to your provider.";
+        Heading.Text = term != "" ? "No matches" : "No videos yet";
+        Hint.Text = term != "" ? "Try another file or folder name." : "Refresh after adding a video to your provider.";
         if (term == "" && rows.FirstOrDefault(row => row.File.StableKey == listing.Selected) is { } last)
             Files.ScrollIntoView(last);
     }
@@ -183,22 +207,43 @@ public sealed partial class CloudView : UserControl
         finally { dialog = null; }
     }
 
-    private async void AccountClick(object sender, RoutedEventArgs e)
+    private void AccountClick(object sender, RoutedEventArgs e)
     {
-        if (listing?.Connected != true)
+        if (manage)
         {
-            Connect(sender, e);
+            Refresh(sender, e);
             return;
         }
-        if (await PromptAsync("Disconnect provider?", "This removes the saved connection and file list from this profile. " +
-            "Your cloud files and local downloads stay in place.", "Disconnect") == ContentDialogResult.Primary)
-            Run(async ct => Render(await cloud.DisconnectAsync(ct)));
+        manage = true;
+        Restore(sender, e);
     }
 
-    private async void Connect(object sender, RoutedEventArgs e)
+    private void PreferencesChanged(bool library, bool resolve) => Run(async ct =>
+    {
+        var value = await cloud.ConfigureAsync(library, resolve, ct);
+        if (value.Connected && library && listing?.LibraryEnabled != true) await ShowAsync(value, ct);
+        else
+        {
+            if (!library) manage = false;
+            Render(value);
+        }
+    });
+
+    private async void ShowHelp() => await PromptAsync("Connected services",
+        "Use an API key or request a device code. For Premiumize device codes, supply your registered client ID. " +
+        "Choose a provider above the file list. Resolve playable links enables the Debrid action for magnets or torrent hashes. " +
+        "A cache check sends only the hash to your provider. Opening a result can add it to your cloud.", "OK");
+
+    private async void ManageProvider(CloudProvider provider)
     {
         if (listing == null) return;
-        var provider = listing.Provider;
+        if (listing.Accounts.Contains(provider))
+        {
+            if (await PromptAsync($"Disconnect {provider}?", "This removes the saved connection and file list from this profile. " +
+                "Your cloud files and local downloads stay in place.", "Disconnect") == ContentDialogResult.Primary)
+                Run(async ct => await ShowAsync(await cloud.DisconnectAsync(provider, ct), ct));
+            return;
+        }
         var key = new PasswordBox { Header = "API key or access token", MaxLength = 4096 };
         var client = new TextBox { Header = "Client ID for device sign-in", MaxLength = 256,
             Visibility = provider == CloudProvider.Premiumize ? Visibility.Visible : Visibility.Collapsed };
