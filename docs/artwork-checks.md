@@ -55,4 +55,10 @@ The [TVmaze public API](https://www.tvmaze.com/api) returned ten matches for [Pl
 
 The [Cinemeta manifest](https://v3-cinemeta.strem.io/manifest.json) loaded through [Nuvio’s add-on adapter](../src/Nuvio.Infrastructure/Streams/AddonStreamProvider.cs). Its top movie and series catalogs returned HTTP 307 to another host. Direct metadata requests for two public series IDs returned 32 entries for [Planet Earth](https://v3-cinemeta.strem.io/meta/series/tt0795176.json) and 27 for [Cosmos](https://v3-cinemeta.strem.io/meta/series/tt0081846.json). The S1 E1 images from `episodes.metahub.space` both returned HTTP 301. The app followed none of these redirects. A secondary public [TMDB add-on](https://github.com/mrcanelas/tmdb-addon) exposed a manifest, but catalog and metadata requests failed during the check.
 
-The public checks establish direct HTTPS image decoding and identify a compatibility limit for redirecting providers. TVmaze was a test data source only. The full WinUI card and prompt checks above used controlled metadata. Public service responses may change. Authentication, physical keyboard input and touch gestures remain unverified here.
+These Stage 3 checks established direct HTTPS image decoding and exposed a compatibility limit for redirecting providers. TVmaze was a test data source only. The full WinUI card and prompt checks above used controlled metadata. Public service responses may change. Authentication, physical keyboard input and touch gestures remain unverified here.
+
+## Stage 4 follow-up
+
+At `600e503`, the Release adapter accepted one public hop from each Cinemeta top catalog to the matching path on `cinemeta-catalogs.strem.io`. The Windows image loader accepted the public Metahub redirect to `image.tmdb.org/t/p/`. A fresh, anonymous check retrieved 50 movies, 50 series and a 62,832-byte episode image. These observations depend on current public responses.
+
+[Redirect fixtures](../tests/Nuvio.Tests/Catalog/RedirectTests.cs) cover the allowed paths and reject lookalike hosts, insecure destinations, embedded credentials, private prefixes and token-bearing URLs. Other redirect chains can still fail. This exception does not apply to authenticated server requests.
