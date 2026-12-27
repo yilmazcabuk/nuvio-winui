@@ -226,6 +226,7 @@ public sealed partial class CalendarView : UserControl
 
 public sealed record CalendarRow(CalendarRelease Release, EpisodeCard Card)
 {
+    public override string ToString() => $"{Series}    {Name}";
     public string? Poster => Release.Entry.Title.Poster ?? Release.Entry.Title.Background;
     public string Series => Release.Entry.Title.Name;
     public string Name => $"S{Card.Video.Season} E{Card.Video.Number}" + (Card.Obscured ? "" : $"    {Card.Video.Title}");

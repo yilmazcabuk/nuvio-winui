@@ -166,6 +166,7 @@ public sealed partial class DetailsView
 
 public sealed record EpisodeItem(EpisodeCard Card)
 {
+    public override string ToString() => PlayLabel;
     public string AutomationId => $"DetailsEpisode-{Card.Video.Season}-{Card.Video.Number}";
     public string MarkId => $"MarkEpisode-{Card.Video.Season}-{Card.Video.Number}";
     public string Number => $"S{Card.Video.Season} E{Card.Video.Number}";
