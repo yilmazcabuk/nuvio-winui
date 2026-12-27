@@ -43,4 +43,5 @@
     </ItemGroup>
   </Target>
   <Import Project="../../packaging/ClientConfiguration.targets" />
+  <Import Project="../../packaging/Notices.targets" />
 </Project>

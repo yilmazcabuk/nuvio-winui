@@ -1,0 +1,32 @@
+<Project>
+  <ItemGroup>
+    <Content Include="$(MSBuildThisFileDirectory)..\LICENSE" Link="LICENSE"
+             CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(MSBuildThisFileDirectory)Notices\*" Link="Notices\%(Filename)%(Extension)"
+             CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Use only versions selected by the locked restore. A wildcard over the package cache
+       could pick up unrelated versions or pull a development package into the installer. -->
+  <Target Name="IncludeDistributionNotices" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <_NoticePackage Include="@(RuntimeCopyLocalItems);@(NativeCopyLocalItems)" />
+      <_NoticePackage Include="@(ResolvedRuntimePack)"
+                      Condition="'%(ResolvedRuntimePack.FrameworkName)' == 'Microsoft.NETCore.App' or
+                                 '%(ResolvedRuntimePack.FrameworkName)' == 'Microsoft.WindowsDesktop.App'" />
+      <_NoticePackage Include="@(PackageReference)" Condition="'%(PackageReference.Identity)' == 'Microsoft.WindowsAppSDK'">
+        <NuGetPackageId>%(PackageReference.Identity)</NuGetPackageId>
+        <NuGetPackageVersion>%(PackageReference.Version)</NuGetPackageVersion>
+      </_NoticePackage>
+      <_NoticeSource Include="@(_NoticePackage->'%(NuGetPackageId)\%(NuGetPackageVersion)'->Distinct())" />
+      <_NoticeFile Include="$(NuGetPackageRoot)%(_NoticeSource.Identity)\LICENSE*;$(NuGetPackageRoot)%(_NoticeSource.Identity)\*NOTICE*.txt"
+                   Condition="'%(_NoticeSource.RelativeDir)' != '' and '%(_NoticeSource.Filename)' != ''">
+        <PackageDirectory>%(_NoticeSource.RelativeDir)</PackageDirectory>
+      </_NoticeFile>
+      <ResolvedFileToPublish Include="@(_NoticeFile)">
+        <RelativePath>Notices\%(_NoticeFile.PackageDirectory)%(_NoticeFile.Filename)%(_NoticeFile.Extension)</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
+</Project>
