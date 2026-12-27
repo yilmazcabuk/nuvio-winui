@@ -28,7 +28,7 @@ public sealed class UpdateCenter(UpdateService service, IUpdatePreferences store
 
     public void Save(UpdatePreferences preferences)
     {
-        store.Save(preferences);
+        if (preferences != Preferences) store.Save(preferences);
         revision++;
         if (preferences.Channel != Preferences.Channel || preferences.IgnoredTag == Notice?.Tag)
             Notice = null;
