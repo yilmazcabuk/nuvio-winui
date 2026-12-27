@@ -99,12 +99,7 @@ public sealed partial class NativeAccountGateway
                     catch (TokenExpiredException) { tokens = null; throw Expired(); }
                 }
             }
-            finally
-            {
-                var invalid = tokens == null;
-                gate.Release();
-                if (invalid) Invalidated?.Invoke();
-            }
+            finally { gate.Release(); }
         }
 
         public async Task DisconnectAsync(bool preserveRememberedSession, CancellationToken ct)

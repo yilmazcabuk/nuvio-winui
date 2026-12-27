@@ -13,7 +13,6 @@ public interface IAccountSession
     string Server { get; }
     bool IsRemembered { get; }
     bool IsLegacy => false;
-    SessionMembership? Membership => null;
 }
 
 /// <summary>Supabase profiles expose a read-only snapshot, independent of native sync cursors.</summary>

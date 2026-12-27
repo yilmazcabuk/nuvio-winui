@@ -2,17 +2,15 @@ using Nuvio.Domain.Accounts;
 
 namespace Nuvio.Application.Accounts;
 
-public sealed partial class AccountService(IAccountGateway gateway, TimeProvider? clock = null)
+public sealed partial class AccountService(IAccountGateway gateway)
 {
-    private sealed class Session(IAccountConnection connection, TimeProvider? clock) : IAccountSession
+    private sealed class Session(IAccountConnection connection) : IAccountSession
     {
         public string UserId => connection.UserId;
         public string Email => connection.Email;
         public string Server => connection.Server;
         public bool IsRemembered => connection.IsRemembered;
         public bool IsLegacy => connection is ILegacyAccountConnection;
-        public SessionMembership? Membership { get; } = connection is IMembershipRemote remote && clock != null
-            ? new SessionMembership(remote, clock) : null;
         public IAccountConnection Connection => connection;
         public IReadOnlyList<AccountProfile> Profiles { get; set; } = [];
         public bool Closed { get; set; }
@@ -31,7 +29,7 @@ public sealed partial class AccountService(IAccountGateway gateway, TimeProvider
         if (!endpoint.PasswordEnabled) throw new AccountException("Password sign-in is unavailable on this server.");
         if (signUp && !endpoint.SignupEnabled) throw new AccountException("Sign-up is disabled on this server.");
         var account = await endpoint.LoginAsync(email.Trim(), password, signUp, ct).ConfigureAwait(false);
-        return new Session(account, clock);
+        return new Session(account);
     }
 
     public async Task<IAccountSession> LinkAsync(
@@ -43,7 +41,7 @@ public sealed partial class AccountService(IAccountGateway gateway, TimeProvider
         code.Report(link.Code);
         while (!await link.PollAsync(ct).ConfigureAwait(false)) ct.ThrowIfCancellationRequested();
         ct.ThrowIfCancellationRequested();
-        return new Session(await link.ExchangeAsync(ct).ConfigureAwait(false), clock);
+        return new Session(await link.ExchangeAsync(ct).ConfigureAwait(false));
     }
 
     private static Session Active(IAccountSession account) =>
@@ -102,7 +100,7 @@ public sealed partial class AccountService(IAccountGateway gateway, TimeProvider
     public async Task<IAccountSession?> RestoreAsync(CancellationToken ct = default)
     {
         var connection = await gateway.RestoreAsync(ct).ConfigureAwait(false);
-        return connection == null ? null : new Session(connection, clock);
+        return connection == null ? null : new Session(connection);
     }
 
     public Task RememberAsync(IAccountSession session, CancellationToken ct = default) =>
@@ -122,7 +120,6 @@ public sealed partial class AccountService(IAccountGateway gateway, TimeProvider
     {
         var active = Active(session);
         active.Closed = true;
-        active.Membership?.Close();
         Interlocked.Increment(ref active.Selection);
         active.Profiles = [];
         return active.Connection.DisconnectAsync(preserveRememberedSession, ct);

@@ -77,6 +77,16 @@ public sealed partial class NativeAccountTests
     }
 
     [Fact]
+    public async Task NativeSessionsNeverSendLegacyApiKeys()
+    {
+        handler.Reply(Discovery);
+        handler.Reply(Tokens);
+        var native = await LegacyService().LoginAsync(Server, "guest@example.invalid", "synthetic-password", false);
+        Assert.False(native.IsLegacy);
+        Assert.All(handler.Calls, call => Assert.Null(call.ApiKey));
+    }
+
+    [Fact]
     public async Task LegacyNeverReceivesNativeSavedTokensOrLeavesThemBehindOnLogin()
     {
         using var saved = new SavedAccount(client);
