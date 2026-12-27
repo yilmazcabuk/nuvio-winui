@@ -30,4 +30,16 @@ Each number is the mean absolute difference between horizontally adjacent RGB ch
 
 The same clip on a server that ignored byte ranges exposed a recovery problem in `142ff3b`. It played from the beginning, then closing the window replaced 35 seconds with 2.5 seconds.
 
+## Checkpoint fix
+
+A clean Release publish at `920fb84` repeated the prompt journey on the same synthetic episode. Each run began with a 35-second checkpoint. [PlaybackCoordinator](../src/Nuvio.Application/Playback/PlaybackCoordinator.cs) now retains that position until playback reaches it or the player observes a deliberate seek.
+
+| Server and action | Saved result after closing the window |
+| --- | --- |
+| HTTP 200 ignored the range. Playback reached 2.5 seconds. | 35 seconds. The entire history file matched its initial SHA-256. |
+| HTTP 206 honored the range. Playback continued normally. | 38 seconds. |
+| HTTP 206 honored the range. The viewer selected **Back 10 seconds**. | 30.75 seconds. |
+
+The [stream playback tests](../tests/Nuvio.Tests/Player/StreamPlaybackJourneyTests.cs) reproduce both server responses with libmpv. The [coordinator tests](../tests/Nuvio.Tests/Playback/PlaybackCoordinatorTests.cs) also check that catching up after a failed resume makes progress writable again. A server without byte ranges can still start playback from the beginning.
+
 These checks used controlled metadata, a public synthetic PNG and local video. Commercial provider feeds, authentication, physical keyboard input and touch gestures remain unverified here.
