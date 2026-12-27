@@ -18,8 +18,8 @@ internal static class AddonPayload
         foreach (var item in Rows(root, "catalogs", optional: true))
         {
             var id = Text(item, "id");
-            var type = Text(item, "type")?.Trim().ToLowerInvariant();
-            if (!ValidId(id) || type is not ("movie" or "series")) continue;
+            var type = LibraryTitle.NormalizeCatalogType(Text(item, "type"));
+            if (!ValidId(id) || type is null) continue;
             var extra = Value(item, "extra");
             var required = Value(item, "extraRequired");
             var needsInput = required.ValueKind == JsonValueKind.Array && required.GetArrayLength() > 0 ||
@@ -38,7 +38,7 @@ internal static class AddonPayload
             var id = Text(item, "id");
             var name = Label(item, "name");
             var kind = Text(item, "type");
-            if (!ValidId(id) || name is null || kind != null && !kind.Equals(type, StringComparison.OrdinalIgnoreCase))
+            if (!ValidId(id) || name is null || kind != null && LibraryTitle.NormalizeCatalogType(kind) != type)
                 continue;
             var rating = Value(item, "imdbRating").ToString();
             titles.Add(new LibraryTitle(id, type, name)

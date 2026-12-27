@@ -135,14 +135,14 @@ public sealed class AddonStreamProviderTests
                         {"catalogs":[
                             {"id":"requires-search","type":"movie","extra":[{"name":"search","isRequired":true}]},
                             {"id":"bad","type":"series","extraRequired":["genre"]},
-                            {"id":"films:en","type":"movie","extra":[{"name":"genre","isRequired":false}]},
+                            {"id":"films:en","type":" Movie ","extra":[{"name":"genre","isRequired":false}]},
                             {"id":"more","type":"movie"},{"id":"shows","type":"series"},{"id":"radio","type":"radio"}
                         ]}
                         """);
                 case "/private%7Cconfig/catalog/movie/films%3Aen.json":
                     await started.Task.WaitAsync(TimeSpan.FromSeconds(4));
                     return await Json("""
-                        {"metas":[{"id":"shared","type":"movie","name":"Film","genres":["Drama"],
+                        {"metas":[{"id":"shared","type":" MOVIE ","name":"Film","genres":["Drama"],
                             "releaseInfo":"2025","runtime":"90 min","imdbRating":"8.1","poster":"https://art.test/film.jpg",
                             "addonBaseUrl":"https://provider.test/private","streams":[{"url":"https://cdn.test/private"}]},
                             {"id":"shared","name":"Duplicate"}]}
