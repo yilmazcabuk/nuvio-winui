@@ -2,6 +2,7 @@ using System.Runtime.InteropServices;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Nuvio.Application.Player;
+using Nuvio.Application.Trailers;
 using WinRT;
 
 namespace Nuvio.Desktop.Player;
@@ -12,6 +13,8 @@ public sealed class VideoSurface : Grid
     private readonly SwapChainPanel panel = new();
     private IVideoSurface? source;
     private bool crop;
+    private DispatcherTimer? previewTimer;
+    private TrailerFrameSize? previewSize;
 
     public VideoSurface()
     {
@@ -20,6 +23,12 @@ public sealed class VideoSurface : Grid
         panel.CompositionScaleChanged += (_, _) => Resize();
         Loaded += (_, _) => Bind();
         Unloaded += (_, _) => Clear();
+    }
+
+    internal void LimitPreviewSize()
+    {
+        previewTimer = new DispatcherTimer();
+        previewTimer.Tick += (_, _) => { previewTimer.Stop(); Resize(); };
     }
 
     internal void Attach(IVideoPlayer player)
@@ -39,6 +48,8 @@ public sealed class VideoSurface : Grid
     internal void Detach()
     {
         if (source == null) return;
+        previewTimer?.Stop();
+        previewSize = null;
         source.OutputChanged -= OutputChanged;
         source = null;
         Clear();
@@ -60,7 +71,27 @@ public sealed class VideoSurface : Grid
         if (!IsLoaded || source == null || panel.ActualWidth <= 0 || panel.ActualHeight <= 0) return;
         var x = panel.CompositionScaleX;
         var y = panel.CompositionScaleY;
-        source.Resize((int)Math.Round(panel.ActualWidth * x), (int)Math.Round(panel.ActualHeight * y), x, y, crop);
+        var width = (int)Math.Round(panel.ActualWidth * x);
+        var height = (int)Math.Round(panel.ActualHeight * y);
+        if (previewTimer != null)
+        {
+            long now = Environment.TickCount64;
+            var next = TrailerFrameSize.Update(previewSize, width, height, now);
+            if (next == null) return;
+            var wait = next.Delay(previewSize != null, now);
+            previewSize = next;
+            previewTimer.Stop();
+            if (wait > TimeSpan.Zero)
+            {
+                previewTimer.Interval = wait;
+                previewTimer.Start();
+                return;
+            }
+            (width, height) = (next.Width, next.Height);
+            x = (float)(width / panel.ActualWidth);
+            y = (float)(height / panel.ActualHeight);
+        }
+        source.Resize(width, height, x, y, crop);
     }
 
     // ISwapChainPanelNative from microsoft.ui.xaml.media.dxinterop.h.
