@@ -1,12 +1,13 @@
 using System.Numerics;
 using System.Runtime.InteropServices;
+using Nuvio.Application.Party;
 using Nuvio.Application.Player;
 using Nuvio.Domain.Playback;
 
 namespace Nuvio.Media.Player;
 
 /// <summary>Renders into a reusable pair of software buffers, leaving UI composition to the caller.</summary>
-public sealed class MpvPlayer : IVideoPlayer
+public sealed class MpvPlayer : IVideoPlayer, IPartyRatePlayer
 {
     private readonly Lock _gate = new();
     private readonly AutoResetEvent _wake;
@@ -17,6 +18,7 @@ public sealed class MpvPlayer : IVideoPlayer
     private bool _stopping;
     private TimeSpan? _seek;
     private double? _volume;
+    private double? _rate;
     private bool? _pause;
 
     public int Width { get; }
@@ -61,6 +63,16 @@ public sealed class MpvPlayer : IVideoPlayer
         {
             if (_stopping) return;
             _seek = position < TimeSpan.Zero ? TimeSpan.Zero : position;
+            _wake.Set();
+        }
+    }
+
+    public void SetRate(double rate)
+    {
+        lock (_gate)
+        {
+            if (_stopping || !double.IsFinite(rate)) return;
+            _rate = Math.Clamp(rate, 0.2, 4.2);
             _wake.Set();
         }
     }
@@ -123,6 +135,7 @@ public sealed class MpvPlayer : IVideoPlayer
                 bool rendered = session.RenderFrame(back, Width, Height);
                 TimeSpan? seek;
                 double? volume;
+                double? rate;
                 bool? pause;
                 lock (_gate)
                 {
@@ -138,6 +151,7 @@ public sealed class MpvPlayer : IVideoPlayer
                     if (state.IsReady) _seek = null;
                     (pause, _pause) = (_pause, null);
                     (volume, _volume) = (_volume, null);
+                    (rate, _rate) = (_rate, null);
                 }
 
                 if (seek.HasValue)
@@ -147,6 +161,7 @@ public sealed class MpvPlayer : IVideoPlayer
                 }
                 if (pause.HasValue) session.SetPaused(pause.Value);
                 if (volume.HasValue) session.SetVolume(volume.Value);
+                if (rate.HasValue) session.SetRate(rate.Value);
                 _wake.WaitOne();
             }
         }

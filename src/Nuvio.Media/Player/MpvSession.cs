@@ -133,6 +133,7 @@ internal sealed unsafe class MpvSession : IDisposable
     }
 
     internal void SetVolume(double volume) => Check(SetAsync(_client, 0, "volume", Format.Double, &volume));
+    internal void SetRate(double rate) => Check(SetAsync(_client, 0, "speed", Format.Double, &rate));
 
     internal PlaybackSnapshot ReadEvents(PlaybackSnapshot snapshot)
     {
