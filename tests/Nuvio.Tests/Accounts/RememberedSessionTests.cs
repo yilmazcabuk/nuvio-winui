@@ -16,22 +16,21 @@ public sealed partial class NativeAccountTests
         public void Dispose() => root.Delete(recursive: true);
     }
 
-    private async Task<IAccountSession> LoginAsync(AccountService service, string response = Tokens)
+    private async Task<IAccountSession> LoginAsync(AccountService service, bool remember = false, string response = Tokens)
     {
         handler.Reply(Discovery);
         handler.Reply(response);
-        var session = await service.LoginAsync(Server, "guest@example.invalid", "synthetic-password", false);
         handler.Reply(Profiles);
-        await service.ProfilesAsync(session);
-        return session;
+        var entry = new AccountEntry(service);
+        var result = await entry.SignInAsync(ct =>
+            service.LoginAsync(Server, "guest@example.invalid", "synthetic-password", false, ct), remember, default);
+        return result.Session;
     }
 
     private async Task SaveThenCloseAsync(SavedAccount account)
     {
         var service = account.Open();
-        var session = await LoginAsync(service);
-        Assert.False(session.IsRemembered);
-        await service.RememberAsync(session);
+        var session = await LoginAsync(service, remember: true);
         Assert.True(session.IsRemembered);
         await service.CloseAsync(session);
         await Assert.ThrowsAsync<AccountException>(() => service.ProfilesAsync(session));
@@ -61,13 +60,61 @@ public sealed partial class NativeAccountTests
         using var account = new SavedAccount(client);
         await SaveThenCloseAsync(account);
         var service = account.Open();
-        var session = await LoginAsync(service, Tokens.Replace("account-1", "account-2"));
+        var session = await LoginAsync(service, remember: false, Tokens.Replace("account-1", "account-2"));
         Assert.False(session.IsRemembered);
-        await service.ForgetAsync();
+        Assert.Null(await account.Open().RestoreAsync());
         handler.Reply("", HttpStatusCode.NoContent);
         await service.CloseAsync(session);
         Assert.Equal(Server + "/v1/auth/logout", handler.Calls[^1].Address);
         Assert.Null(await account.Open().RestoreAsync());
+    }
+
+    [Fact]
+    public async Task FailedFreshProfileLookupRevokesOnlyTheNewAccount()
+    {
+        using var account = new SavedAccount(client);
+        await SaveThenCloseAsync(account);
+        var service = account.Open();
+        var entry = new AccountEntry(service);
+        handler.Reply(Discovery);
+        handler.Reply(Tokens.Replace("account-1", "account-2").Replace("refresh\"", "other\""));
+        handler.Reply("", HttpStatusCode.ServiceUnavailable);
+        handler.Reply("", HttpStatusCode.NoContent);
+        await Assert.ThrowsAsync<AccountException>(() => entry.SignInAsync(ct =>
+            service.LoginAsync(Server, "guest@example.invalid", "synthetic-password", false, ct), false, default));
+        Assert.Equal(Server + "/v1/auth/logout", handler.Calls[^1].Address);
+        Assert.Equal("other", handler.Calls[^1].Data.GetProperty("refresh_token").GetString());
+
+        handler.Reply(Discovery);
+        RotateTo(2);
+        handler.Reply(Profiles);
+        var restored = await entry.RestoreAsync(default);
+        Assert.NotNull(restored);
+        Assert.Equal("account-1", restored.Session.UserId);
+        Assert.Equal("refresh", handler.Calls[^2].Data.GetProperty("refresh_token").GetString());
+        await entry.CloseAsync(restored.Session);
+    }
+
+    [Fact]
+    public async Task FailedProfileLookupOnStartupKeepsTheRotatedSessionForRetry()
+    {
+        using var account = new SavedAccount(client);
+        await SaveThenCloseAsync(account);
+        var entry = new AccountEntry(account.Open());
+        handler.Reply(Discovery);
+        RotateTo(2);
+        handler.Reply("", HttpStatusCode.ServiceUnavailable);
+        await Assert.ThrowsAsync<AccountException>(() => entry.RestoreAsync(default));
+        Assert.Equal(3, handler.Calls.Count);
+
+        handler.Reply(Discovery);
+        RotateTo(3);
+        handler.Reply(Profiles);
+        var retry = await entry.RestoreAsync(default);
+        Assert.NotNull(retry);
+        Assert.Equal("refresh-2", handler.Calls[^2].Data.GetProperty("refresh_token").GetString());
+        Assert.True(retry.Session.IsRemembered);
+        await entry.CloseAsync(retry.Session);
     }
 
     [Fact]
