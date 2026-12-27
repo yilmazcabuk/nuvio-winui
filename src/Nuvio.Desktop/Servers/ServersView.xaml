@@ -1,0 +1,167 @@
+<UserControl x:Class="Nuvio.Desktop.Servers.ServersView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Background="{StaticResource Surface}" Foreground="{StaticResource PrimaryText}" FontFamily="{StaticResource BodyFace}"
+    Loaded="EnterView" Unloaded="LeaveView" PreviewKeyDown="Navigate" PointerPressed="MouseBack">
+    <UserControl.Resources>
+        <Style x:Key="ConnectProvider" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="MinHeight" Value="74"/>
+            <Setter Property="Padding" Value="20,12"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius" Value="0"/>
+            <Setter Property="FontFamily" Value="{StaticResource BodyFace}"/>
+        </Style>
+    </UserControl.Resources>
+    <Grid RowDefinitions="Auto,Auto,*" RowSpacing="6" Padding="24,12,24,24" HorizontalAlignment="Stretch">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+            <Button x:Name="Back" Style="{StaticResource IconButton}" Click="Previous" AutomationProperties.AutomationId="ServersBack"
+                    AutomationProperties.Name="Back">
+                <FontIcon Glyph="&#xE72B;"/>
+            </Button>
+            <TextBlock x:Name="Heading" Text="Media servers" Grid.Column="1" FontSize="25" FontFamily="{StaticResource DisplayFace}"
+                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center" AutomationProperties.HeadingLevel="Level1"/>
+        </Grid>
+        <StackPanel Grid.Row="1" Spacing="8">
+            <ProgressBar x:Name="Pending" Foreground="{StaticResource Selection}" Visibility="Collapsed"/>
+            <TextBlock x:Name="Status" Visibility="Collapsed" TextWrapping="Wrap" Foreground="{StaticResource SecondaryText}"
+                       AutomationProperties.LiveSetting="Polite"/>
+            <Button x:Name="Retry" Visibility="Collapsed" Content="Retry" Click="RetryRequest" Style="{StaticResource DialogAction}"
+                    HorizontalAlignment="Left" Padding="16,0" AutomationProperties.AutomationId="ServersRetry"/>
+        </StackPanel>
+        <Grid Grid.Row="2" x:Name="DirectoryPanel" RowDefinitions="Auto,*,Auto" RowSpacing="12">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <Border x:Name="SubtitlePanel" Background="#1B1B1B" BorderBrush="#09FFFFFF" BorderThickness="1" Padding="16,12" CornerRadius="23">
+                    <TextBlock x:Name="Subheading" Foreground="{StaticResource SecondaryText}" FontSize="15" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                </Border>
+                <Button x:Name="Forget" Grid.Column="1" Content="Forget" Style="{StaticResource DialogAction}"
+                        HorizontalAlignment="Right" Padding="16,0" Click="ForgetConnection" Visibility="Collapsed"
+                        AutomationProperties.AutomationId="ForgetServer"/>
+            </Grid>
+            <ListView x:Name="Browser" Grid.Row="1" SelectionMode="None" IsItemClickEnabled="True" ItemClick="Choose"
+                      VerticalAlignment="Top" VerticalContentAlignment="Top"
+                      AutomationProperties.Name="Media server items" AutomationProperties.AutomationId="ServersItems">
+                <ListView.Footer>
+                    <StackPanel x:Name="ConnectPanel" Visibility="Collapsed" Spacing="12" Margin="0,4,0,0">
+                        <TextBlock Text="ADD SERVER" Margin="24,0" FontSize="12.5" CharacterSpacing="92"
+                                   Foreground="{StaticResource SecondaryText}" FontFamily="{StaticResource DisplayFace}"/>
+                        <StackPanel Background="#1B1B1B" BorderBrush="#09FFFFFF" BorderThickness="1" CornerRadius="23">
+                    <Button AutomationProperties.Name="Jellyfin" AutomationProperties.AutomationId="AddServer" Tag="Jellyfin"
+                            Click="NewConnection" Style="{StaticResource ConnectProvider}">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+                            <Border Background="#333333" Width="42" Height="42" CornerRadius="12">
+                                <Image Width="28" Height="28" Source="ms-appx:///Assets/Servers/jellyfin_logo.png"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="Jellyfin" FontSize="16"/>
+                                <TextBlock Text="Sign in with your server address and Jellyfin user."
+                                           FontSize="15" Foreground="{StaticResource SecondaryText}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Grid>
+                    </Button>
+                    <Border Background="#06FFFFFF" Height="1" Margin="78,0,0,0"/>
+                    <Button AutomationProperties.Name="Emby" AutomationProperties.AutomationId="AddEmby" Tag="Emby"
+                            Click="NewConnection" Style="{StaticResource ConnectProvider}">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+                            <Border Background="#333333" Width="42" Height="42" CornerRadius="12">
+                                <Viewbox Width="28" Height="28"><Canvas Width="24" Height="24">
+                                    <Path Fill="#52B54B" Data="M11.041 0c-.007 0-1.456 1.43-3.219 3.176L4.615 6.352l.512.513.512.512-2.819 2.791L0 12.961l1.83 1.848c1.006 1.016 2.438 2.46 3.182 3.209l1.351 1.359.508-.496c.28-.273.515-.498.524-.498.008 0 1.266 1.264 2.794 2.808L12.97 24l.187-.182c.23-.225 5.007-4.95 5.717-5.656l.52-.516-.502-.513c-.276-.282-.5-.52-.496-.53.003-.009 1.264-1.26 2.802-2.783 1.538-1.522 2.8-2.776 2.803-2.785.005-.012-3.617-3.684-6.107-6.193L17.65 4.6l-.505.505c-.279.278-.517.501-.53.497-.013-.005-1.27-1.267-2.793-2.805A449.655 449.655 0 0 0 11.041 0zM9.223 7.367c.091.038 7.951 4.608 7.957 4.627.003.013-1.781 1.056-3.965 2.32a999.898 999.898 0 0 1 -3.996 2.307c-.019.006-.026-1.266-.026-4.629 0-3.7.007-4.634.03-4.625Z"/>
+                                    <Path Fill="#FFFFFF" Data="M9.223 7.367c.091.038 7.951 4.608 7.957 4.627.003.013-1.781 1.056-3.965 2.32a999.898 999.898 0 0 1 -3.996 2.307c-.019.006-.026-1.266-.026-4.629 0-3.7.007-4.634.03-4.625Z"/>
+                                </Canvas></Viewbox>
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="Emby" FontSize="16"/>
+                                <TextBlock Text="Sign in with your server address and Emby user."
+                                           FontSize="15" Foreground="{StaticResource SecondaryText}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Grid>
+                    </Button>
+                    <Border Background="#06FFFFFF" Height="1" Margin="78,0,0,0"/>
+                    <Button AutomationProperties.Name="Plex" AutomationProperties.AutomationId="AddPlex" Tag="Plex"
+                            Click="NewConnection" Style="{StaticResource ConnectProvider}">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+                            <Border Background="#333333" Width="42" Height="42" CornerRadius="12">
+                                <Viewbox Width="28" Height="28"><Canvas Width="24" Height="24">
+                                    <Path Fill="#E5A00D" Data="M11.643 0H4.68l7.679 12L4.68 24h6.963l7.677-12-7.677-12"/>
+                                </Canvas></Viewbox>
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="Plex" FontSize="16"/>
+                                <TextBlock Text="Connect with a Plex server token."
+                                           FontSize="15" Foreground="{StaticResource SecondaryText}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Grid>
+                    </Button>
+                    <Border Background="#06FFFFFF" Height="1" Margin="78,0,0,0"/>
+                    <Button AutomationProperties.Name="Silo" AutomationProperties.AutomationId="AddSilo" Tag="Silo"
+                            Click="NewConnection" Style="{StaticResource ConnectProvider}">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+                            <Border Background="#333333" Width="42" Height="42" CornerRadius="12">
+                                <Viewbox Width="28" Height="28"><Canvas Width="266.2084" Height="855.3524">
+                                    <Path Fill="#0034FB" Data="M0.167,24.131 A24.000,24.000 0 0 1 36.167,3.346 L239.822,120.927 A24.000,24.000 0 0 1 239.822,162.496 L36.167,280.077 A24.000,24.000 0 0 1 0.167,259.292 Z"/>
+                                    <Path Fill="#0034FB" Data="M0.167,356.350 A27.000,27.000 0 0 1 13.667,332.967 L225.667,210.569 A27.000,27.000 0 0 1 266.167,233.952 L266.167,323.098 A27.000,27.000 0 0 1 252.667,346.481 L40.667,468.879 A27.000,27.000 0 0 1 0.167,445.496 Z M81.167,349.097 A11.000,11.000 0 0 1 86.667,339.571 L168.667,292.228 A11.000,11.000 0 0 1 185.167,301.754 L185.167,330.351 A11.000,11.000 0 0 1 179.667,339.877 L97.667,387.220 A11.000,11.000 0 0 1 81.167,377.694 Z"/>
+                                    <Path Fill="#F50B4F" Data="M0.167,547.750 A27.000,27.000 0 0 1 13.667,524.367 L225.667,401.969 A27.000,27.000 0 0 1 266.167,425.352 L266.167,514.498 A27.000,27.000 0 0 1 252.667,537.881 L40.667,660.279 A27.000,27.000 0 0 1 0.167,636.896 Z M81.167,540.497 A11.000,11.000 0 0 1 86.667,530.971 L168.667,483.628 A11.000,11.000 0 0 1 185.167,493.154 L185.167,521.751 A11.000,11.000 0 0 1 179.667,531.277 L97.667,578.620 A11.000,11.000 0 0 1 81.167,569.094 Z"/>
+                                    <Path Fill="#FA7604" Data="M0.167,739.150 A27.000,27.000 0 0 1 13.667,715.767 L225.667,593.369 A27.000,27.000 0 0 1 266.167,616.752 L266.167,705.898 A27.000,27.000 0 0 1 252.667,729.281 L40.667,851.679 A27.000,27.000 0 0 1 0.167,828.296 Z M81.167,731.897 A11.000,11.000 0 0 1 86.667,722.371 L168.667,675.028 A11.000,11.000 0 0 1 185.167,684.554 L185.167,713.151 A11.000,11.000 0 0 1 179.667,722.677 L97.667,770.020 A11.000,11.000 0 0 1 81.167,760.494 Z"/>
+                                </Canvas></Viewbox>
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="Silo" FontSize="16"/>
+                                <TextBlock Text="Sign in with your Silo account."
+                                           FontSize="15" Foreground="{StaticResource SecondaryText}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Grid>
+                    </Button>
+                        </StackPanel>
+                    </StackPanel>
+                </ListView.Footer>
+                <ListView.ItemContainerStyle>
+                    <Style TargetType="ListViewItem">
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                        <Setter Property="Padding" Value="0"/>
+                        <Setter Property="Margin" Value="0,0,0,8"/>
+                        <Setter Property="CornerRadius" Value="14"/>
+                    </Style>
+                </ListView.ItemContainerStyle>
+                <ListView.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Padding="15,14" Background="{StaticResource FieldSurface}" CornerRadius="14" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                            <Border Width="48" Height="48" CornerRadius="12" Background="{StaticResource PosterSurface}">
+                                <FontIcon Glyph="{Binding Icon}" FontSize="22"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                                <TextBlock Text="{Binding Label}" FontFamily="{StaticResource StrongFace}" FontSize="17"
+                                           TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding Info}" Foreground="{StaticResource SecondaryText}" FontSize="14"
+                                           TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                            <FontIcon Grid.Column="2" Glyph="&#xE76C;" FontSize="16"/>
+                        </Grid>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+            <Button x:Name="More" Grid.Row="2" Style="{StaticResource DialogAction}" Visibility="Collapsed" Content="Load more"
+                    AutomationProperties.AutomationId="MoreServerItems" Click="LoadMore"/>
+        </Grid>
+        <ScrollViewer x:Name="Form" Grid.Row="2" Visibility="Collapsed" IsTabStop="False" VerticalScrollBarVisibility="Auto">
+            <StackPanel x:Name="Fields" MaxWidth="520" HorizontalAlignment="Center" Spacing="16" Padding="22,16,22,24"
+                        Background="{StaticResource ElevatedSurface}" CornerRadius="20">
+                <ComboBox x:Name="TypePicker" Header="Server type" SelectionChanged="TypeChanged"
+                          HorizontalAlignment="Stretch" AutomationProperties.AutomationId="ServerType"/>
+                <TextBox x:Name="Address" Header="Server address" PlaceholderText="https://media.example.org" MaxLength="2048"
+                         AutomationProperties.AutomationId="ServerAddress"/>
+                <TextBox x:Name="Account" Header="Username" MaxLength="256" AutomationProperties.AutomationId="ServerAccount"/>
+                <PasswordBox x:Name="Secret" Header="Password" PasswordRevealMode="Hidden" MaxLength="8192"
+                             AutomationProperties.AutomationId="ServerSecret"/>
+                <TextBox x:Name="Profile" Header="Silo profile name" MaxLength="256" Visibility="Collapsed"
+                         AutomationProperties.AutomationId="ServerProfile"/>
+                <PasswordBox x:Name="Pin" Header="Profile PIN, if required" PasswordRevealMode="Hidden" Visibility="Collapsed" MaxLength="32"
+                             AutomationProperties.AutomationId="ServerPin"/>
+                <TextBlock x:Name="Hint" TextWrapping="Wrap" Foreground="{StaticResource SecondaryText}" FontSize="14"/>
+                <Button Content="Connect" Style="{StaticResource PrimaryButton}" Click="Connect" CornerRadius="25"
+                        AutomationProperties.AutomationId="ConnectServer"/>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
