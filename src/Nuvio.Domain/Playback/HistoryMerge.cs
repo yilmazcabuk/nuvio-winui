@@ -1,0 +1,174 @@
+namespace Nuvio.Domain.Playback;
+
+/// <summary>Indexes one transaction by both the opaque progress key and the watched episode identity.</summary>
+public sealed class HistoryMerge
+{
+    private readonly List<HistoryRow> rows;
+    private readonly Dictionary<string, int> keys = new(StringComparer.Ordinal);
+    private readonly Dictionary<HistoryIdentity, int> identities = [];
+    private readonly HistoryState before;
+    private readonly int slot;
+
+    public HistoryMerge(HistoryState state, int slot)
+    {
+        this.slot = slot;
+        before = state;
+        rows = state.Rows.ToList();
+        for (var i = 0; i < rows.Count; i++)
+        {
+            var value = rows[i].Value;
+            if (!value.Session.IsCatalog) continue;
+            var identity = HistoryIdentity.Of(value.Session);
+            if (!keys.TryAdd(value.ProgressKey, i) || !identities.TryAdd(identity, i)) throw Ambiguous();
+        }
+    }
+
+    public HistoryState Finish(HistoryCursors cursors) => before with { Rows = rows.ToArray(), Cursors = cursors };
+
+    public void ReplaceProgress(IReadOnlyList<ProgressEntry> snapshot)
+    {
+        var present = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var item in snapshot)
+        {
+            if (!present.Add(item.ProgressKey)) throw Ambiguous();
+            ApplyProgress(item, false);
+        }
+        for (var i = 0; i < rows.Count; i++)
+            if (rows[i].ProgressType != null && !present.Contains(rows[i].Value.ProgressKey)) RemoveProgress(i);
+    }
+
+    public void ReplaceWatched(IReadOnlyList<WatchedItem> snapshot)
+    {
+        var present = new HashSet<HistoryIdentity>();
+        foreach (var item in snapshot)
+        {
+            if (Identity(item) is not { } identity) continue;
+            if (!present.Add(identity)) throw Ambiguous();
+            ApplyWatched(item, false);
+        }
+        foreach (var (identity, index) in identities)
+            if (rows[index].WatchedType != null && !present.Contains(identity)) RemoveWatch(index);
+    }
+
+    public void ApplyProgress(ProgressEntry item, bool removed)
+    {
+        var key = item.ProgressKey;
+        var found = keys.TryGetValue(key, out var index);
+        if (removed)
+        {
+            if (found) RemoveProgress(index);
+            return;
+        }
+
+        var id = HistoryIdentity.ForCatalog(item.ContentType, item.ContentId, item.Season, item.Episode);
+        if (found && id != HistoryIdentity.Of(rows[index].Value.Session)) throw Ambiguous();
+        if (id == null) return;
+        if (!HistoryIdentity.SafeToken(key)) throw Ambiguous();
+
+        if (!found && identities.TryGetValue(id.Value, out index))
+        {
+            // First contact with the server can replace a generated key, never an opaque one.
+            var local = rows[index];
+            if (local.ProgressType != null || local.Value.ProgressKey != local.Value.Session.DefaultProgressKey())
+                throw Ambiguous();
+            keys.Remove(local.Value.ProgressKey);
+            keys.Add(key, index);
+            rows[index] = local with { Value = local.Value with { ProgressKey = key } };
+            found = true;
+        }
+
+        var prior = found ? rows[index] : null;
+        if (prior?.ProgressRevision > 0 && prior.EditedAt >= item.LastWatched)
+        {
+            rows[index] = prior with { ProgressType = item.ContentType };
+            return;
+        }
+        var old = prior?.Value;
+        if (old != null && !old.ManualCompletion && old.LastUpdatedEpochMs > item.LastWatched &&
+            prior!.ProgressType != null) return;
+        var session = new PlaybackSession(slot, item.ContentId,
+            string.IsNullOrWhiteSpace(item.VideoId) ? key : item.VideoId,
+            old?.Session.Title ?? item.ContentId, item.Season, item.Episode) { IsCatalog = true };
+        var value = new PlaybackProgress(session, key, item.Position, item.Duration, item.LastWatched, false,
+            Watched: old?.Watched).Normalize();
+        if (!value.IsCompleted && old?.ClearedWatch != null) value = value with { ClearedWatch = old.ClearedWatch };
+        var next = (prior ?? new HistoryRow(value)) with
+        {
+            Value = value, ProgressRevision = 0, ProgressType = item.ContentType
+        };
+        if (found) rows[index] = next;
+        else Add(id.Value, next);
+    }
+
+    private void RemoveProgress(int index)
+    {
+        var row = rows[index];
+        var value = row.Value;
+        // A deletion removes the resume point on other devices, but their prior checkpoint remains reversible.
+        if (row.ProgressRevision == 0 && !value.IsCompleted)
+            value = value with { HistoryOnly = true };
+        rows[index] = row with { ProgressType = null, Value = value };
+    }
+
+    private static HistoryIdentity? Identity(WatchedItem item) =>
+        HistoryIdentity.ForCatalog(item.ContentType, item.ContentId, item.Season, item.Episode);
+
+    public void ApplyWatched(WatchedItem item, bool removed)
+    {
+        if (Identity(item) is not { } id) return;
+        var found = identities.TryGetValue(id, out var index);
+        if (removed)
+        {
+            if (found && rows[index].WatchedType == item.ContentType) RemoveWatch(index);
+            return;
+        }
+        var stamp = HistoryIdentity.WatchedMilliseconds(item.WatchedAt);
+        var title = string.IsNullOrWhiteSpace(item.Title) ? item.ContentId : item.Title;
+        if (!found)
+        {
+            var session = new PlaybackSession(slot, item.ContentId, item.ContentId, title,
+                item.Season, item.Episode) { IsCatalog = true };
+            var value = new PlaybackProgress(session, session.DefaultProgressKey(), 0, 0, stamp, true,
+                Watched: new(1, stamp)) { ManualCompletion = true };
+            Add(id, new HistoryRow(value, WatchedType: item.ContentType));
+            return;
+        }
+
+        var row = rows[index];
+        if (row.WatchedType != null && row.WatchedType != item.ContentType) throw Ambiguous();
+        if (row.WatchedRevision > 0 && row.EditedAt >= stamp)
+        {
+            rows[index] = row with { WatchedType = item.ContentType };
+            return;
+        }
+        var current = row.Value;
+        var count = (current.Watched ?? current.ClearedWatch)?.PlayCount ?? 1;
+        var completed = current.IsCompleted || stamp >= current.LastUpdatedEpochMs && row.ProgressRevision == 0;
+        // The server stores membership in watched, not a play counter. Echoes never increment local plays.
+        rows[index] = row with
+        {
+            WatchedType = item.ContentType, WatchedRevision = 0,
+            Value = current with
+            {
+                Session = current.Session with { Title = title },
+                Watched = new WatchedHistory(count, stamp), ClearedWatch = null,
+                IsCompleted = completed, ManualCompletion = current.ManualCompletion || completed && !current.IsCompleted
+            }
+        };
+    }
+
+    private void RemoveWatch(int index)
+    {
+        var row = rows[index];
+        var value = row.WatchedRevision == 0 ? row.Value.MarkWatched(false, 0) : row.Value;
+        rows[index] = row with { Value = value, WatchedType = null };
+    }
+
+    private void Add(HistoryIdentity id, HistoryRow row)
+    {
+        if (!keys.TryAdd(row.Value.ProgressKey, rows.Count) || !identities.TryAdd(id, rows.Count)) throw Ambiguous();
+        rows.Add(row);
+    }
+
+    private static HistoryConflictException Ambiguous() => new("Playback history contains conflicting identities.");
+}
