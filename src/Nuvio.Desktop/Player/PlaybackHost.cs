@@ -84,6 +84,8 @@ internal sealed class PlaybackHost
         return view;
     }
 
+    public void PauseForHandoff() => view?.PauseForHandoff();
+
     private void Report(PlaybackSnapshot state)
     {
         long position = (long)state.Position.TotalMilliseconds;
