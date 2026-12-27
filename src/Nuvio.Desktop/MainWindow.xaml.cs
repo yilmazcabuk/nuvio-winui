@@ -26,6 +26,7 @@ public sealed partial class MainWindow : Window
     public MainWindow(string root, LocalDiagnostics diagnostics, bool sandbox)
     {
         InitializeComponent();
+        if (Nuvio.Application.Localization.UiStrings.Current.IsRightToLeft) Root.FlowDirection = FlowDirection.RightToLeft;
         preferences = new WindowsPreferencesStore(root);
         this.diagnostics = diagnostics;
         this.sandbox = sandbox;

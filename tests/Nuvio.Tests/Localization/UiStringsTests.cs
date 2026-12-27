@@ -12,6 +12,16 @@ public sealed class UiStringsTests
     private static string ResourceFolder([CallerFilePath] string path = "") =>
         Path.GetFullPath(Path.Combine(Path.GetDirectoryName(path)!, "../../../src/Nuvio.Application/Localization"));
 
+    [Theory]
+    [InlineData("ar-EG", true)]
+    [InlineData("he", true)]
+    [InlineData("iw-IL", true)]
+    [InlineData("ur-PK", true)]
+    [InlineData("tr-TR", false)]
+    [InlineData("fa", false)] // The unsupported UI uses the neutral English resources.
+    public void DirectionFollowsTheResolvedUi(string tag, bool rtl) =>
+        Assert.Equal(rtl, new UiStrings(tag).IsRightToLeft);
+
     [Fact]
     public void SourceKeysMapUniquelyToTypedLabelsAndPluralForms()
     {

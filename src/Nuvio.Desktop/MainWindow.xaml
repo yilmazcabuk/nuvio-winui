@@ -7,7 +7,7 @@
         <ContentControl x:Name="Screen" HorizontalContentAlignment="Stretch"
                         Margin="{Binding Inset, Source={StaticResource TitleBarLayout}}"
                         VerticalContentAlignment="Stretch" FontFamily="{StaticResource BodyFace}">
-            <Image Source="ms-appx:///Assets/Wordmark.png" Width="200" AutomationProperties.Name="Nuvio"/>
+            <Image FlowDirection="LeftToRight" Source="ms-appx:///Assets/Wordmark.png" Width="200" AutomationProperties.Name="Nuvio"/>
         </ContentControl>
         <ContentControl x:Name="Overlay" HorizontalContentAlignment="Stretch" Visibility="Collapsed"
                         Margin="{Binding Inset, Source={StaticResource TitleBarLayout}}"

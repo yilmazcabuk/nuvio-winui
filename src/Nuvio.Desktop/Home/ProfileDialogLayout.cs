@@ -8,6 +8,8 @@ internal static class ProfileDialogLayout
 {
     public static void Apply(ContentDialog dialog, FrameworkElement body)
     {
+        if (Nuvio.Application.Localization.UiStrings.Current.IsRightToLeft)
+            dialog.FlowDirection = FlowDirection.RightToLeft;
         dialog.Resources["ContentDialogMinWidth"] = 280d;
         dialog.Resources["ContentDialogMaxWidth"] = 4096d;
         dialog.Resources["ContentDialogMaxHeight"] = 4096d;

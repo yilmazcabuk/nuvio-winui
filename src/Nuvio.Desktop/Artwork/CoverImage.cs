@@ -63,6 +63,7 @@ public sealed partial class CoverImage : UserControl
 
     public CoverImage()
     {
+        FlowDirection = FlowDirection.LeftToRight;
         IsHitTestVisible = false;
         IsTabStop = false;
         HorizontalContentAlignment = HorizontalAlignment.Stretch;

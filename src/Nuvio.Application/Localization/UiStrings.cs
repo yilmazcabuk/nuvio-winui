@@ -11,6 +11,7 @@ public sealed partial class UiStrings(string? languageTag)
     private static readonly ResourceManager Resources = new("Nuvio.Application.Localization.Labels", typeof(UiStrings).Assembly);
     public static UiStrings Current { get; } = new(CultureInfo.CurrentUICulture.Name);
     public string Locale { get; } = UiLocale.Resolve(languageTag);
+    public bool IsRightToLeft => CultureInfo.GetCultureInfo(Locale).TextInfo.IsRightToLeft;
 
     private static string? Lookup(string locale, string key)
     {
