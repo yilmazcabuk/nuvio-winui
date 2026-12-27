@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using Nuvio.Application.Alignment;
 using Nuvio.Domain.Alignment;
 using Nuvio.Media.Alignment;
@@ -9,8 +8,8 @@ public sealed class AlignmentTests : IDisposable
 {
     private readonly DirectoryInfo profile = Directory.CreateTempSubdirectory();
 
-    private static string Fixture([CallerFilePath] string source = "") =>
-        Path.Combine(Path.GetDirectoryName(source)!, "Fixtures", "dialogue.mkv");
+    private static string Fixture() =>
+        Path.Combine(AppContext.BaseDirectory, "Alignment", "Fixtures", "dialogue.mkv");
 
     public void Dispose() => profile.Delete(true);
 
