@@ -1,0 +1,70 @@
+# Native player controls
+
+The [WinUI player](../src/Nuvio.Desktop/Player/PlayerView.xaml) keeps the original vector icons, gradients, timeline, rounded track lists and logical breakpoints. [Player input and timing](../src/Nuvio.Application/Player/Controls/) accept elapsed milliseconds independently of WinUI, rendering and the chosen decoder. The [native surface](../src/Nuvio.Desktop/Player/VideoSurface.cs) presents below the controls. The UI checks playback status at 40 ms intervals while active and slows to 250 ms on an idle pause.
+
+## Using the player
+
+| Input | Behavior |
+| --- | --- |
+| Space, K or tap | Toggle playback. A first touch over hidden controls reveals them. Hold Space or the video for 220 ms to play at 2×. Release or leave the player to restore speed. Watch parties manage their own rates. |
+| J/L or left/right | Seek ten seconds. Hold Shift for one second. On the focused volume slider, arrows change volume. Number keys seek to tenths. |
+| Wheel, M, up/down | The wheel changes volume unless over the timeline or held with Shift, where it seeks five seconds. M toggles mute. Up and down adjust volume. Menus keep their own scroll input. |
+| F, F11, P, Escape | Toggle fullscreen or picture in picture. Escape dismisses menus, unlocks controls or restores the presenter before leaving. |
+| Controller | Shoulders jump. A plays or pauses on the video. Y toggles fullscreen. Menu opens settings. B goes back. Native controls handle directional focus and activation. |
+| Video settings | Choose speed, crop, hardware decoding where exposed, reduced motion, the pause title and hold behavior. Compact layouts keep actions in this menu. |
+| Subtitles and audio | Switch embedded or sidecar tracks, choose files, set delay, choose two text subtitle layers, edit fonts and color per layer, or adjust size, placement and shading together. [Timing and auto-sync](alignment.md) operates on the primary track. |
+
+These display adjustments apply to the current video. Profile language preferences still apply when opening a title. The video renderer may retain embedded formatting on ASS and SSA. Picture-based captions have no WinUI text styling. An optional skip button requires a supplied interval or a recognized opening chapter with a following boundary within three minutes. No skip is automatic. External handoff requires an eligible local file. Provider switching, the next episode and certification text depend on the source and available metadata.
+
+## Repeatable checks
+
+[Headless tests](../tests/Nuvio.Tests/PlayerControls/PlaybackInteractionTests.cs) cover the [19 reference interactions](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/desktopTest/player-ui/controls.test.cjs), chapter boundaries and layout rules. The [native runner](../tests/PlayerControls.Native/PlayerView.Checks.cs) exercises the production XAML, buttons, visual tree, focus, sliders, automation peers, timers and source lists with a synthetic player. It dispatches decoded input to the same handlers as the app. It avoids sending system keystrokes or synthesizing operating system touch events.
+
+From the checkout in PowerShell on Windows x64, run the following in a test session. The opt-in build replaces the entry point only in its dedicated artifacts directory. It does not open profiles or contact providers. A successful run exits with code 0 and writes `player-checks.txt` beside that executable.
+
+```powershell
+dotnet test tests/Nuvio.Tests/Nuvio.Tests.csproj --filter FullyQualifiedName~Nuvio.Tests.PlayerControls
+$check = (Resolve-Path tests/PlayerControls.Native/Controls.targets).Path
+dotnet build src/Nuvio.Desktop/Nuvio.Desktop.csproj -c Debug --artifacts-path artifacts/native-player-checks -p:CustomAfterMicrosoftCommonTargets="$check"
+if ($LASTEXITCODE) { throw "Control check build failed" }
+$folder = "artifacts/native-player-checks/bin/Nuvio.Desktop/debug_win-x64"
+$run = Start-Process "$folder/Nuvio.Desktop.exe" -ArgumentList "--check-player-controls" -WindowStyle Hidden -Wait -PassThru
+Get-Content "$folder/player-checks.txt"
+if ($run.ExitCode) { throw "Control check failed" }
+```
+
+| Reference cases | WinUI observation |
+| --- | --- |
+| 1–6 | Track row retention, selection and removal. Timeline and modified wheel routing. Immediate reveal. Hover hold. Volume focus. Handoff availability and target label. |
+| 7–12 | Space respects button and timeline focus. First touch reveals. Tab restores controls. Speed resets on release and focus loss. Menu scrolling stays local. |
+| 13–17 | Reduced motion preserves ten-second skip and five-second pause and guide windows. Live system and app overrides control animations. Chapter previews follow hover, keyboard focus and scrubbing. Loading animation restarts only on changed text. |
+| 18–19 | Appending sources retains the existing first row, scroll offset and panel animation. Identical episode results reappear after an empty list. |
+
+The native fixture passed all 30 checks with `baa7a38`. Beyond the 19 reference cases it exercises controller commands and heights of 338 and 660 logical pixels at widths 767, 768, 1023, 1024, 1439 and 1440. Extra checks cover long translated action labels, restoring idle hiding when a pointer menu closes, holding the video after keyboard focus and live renderer status. Physical touch panels, controller drivers, screen readers and mixed-monitor transitions still need device checks.
+
+## Release playback on a private desktop
+
+A published x64 build with the dual-caption change in `5e875de` ran in disposable guest sandboxes. Its desktop assembly SHA-256 begins `14B674C5B8E2BD92`. UI Automation selected two generated SRT sidecars next to a copy of the [resume fixture](../tests/Nuvio.Tests/Fixtures/resume.mp4). Both strings appeared in separate native text elements above the timeline. The earlier renderer placed the primary line over the timeline. The [updated capture](reference/stage5/dual-subtitles.png) shows both lines clear of controls.
+
+At 150% scale the 1920 × 1230 window had 72 × 72 physical pixel transport targets and a 1826 × 45 timeline. Fullscreen expanded to 2560 × 1600. [Picture in picture](reference/stage5/picture-in-picture.png) used 640 × 400. Both returned to 1920 × 1230. The paused picture survived lock and unlock. Two local launches found the app window by 422 and 429 ms, and a blue fixture pixel by 1186 and 1214 ms. Timings include process creation, polling and PrintWindow capture latency.
+
+The active adapter was an NVIDIA GeForce RTX 4080 Laptop GPU with driver 32.0.16.2101 at 240 Hz. Intel UHD Graphics was also enumerated. Windows reported one active path and 8 bits per RGB channel. The display supported advanced color with that option turned off. HDR output remains unverified.
+
+Two later Release builds with [video adjustments](../src/Nuvio.Media/Player/FlyleafPlayer.Video.cs) opened the motion sample described below. UI Automation found hardware decoding enabled, SDR output and RTX Super Resolution off. It enabled only the session-level option. On the first build (`6F00B7C747422826`), reopening the menu after 1.6 seconds showed an active renderer. With the live status update (`697BF82C286F48DE`), the open menu changed to [RTX Super Resolution · Active](reference/stage5/rtx-active.png). This label reads the renderer state independently of the request flag. No Windows or NVIDIA control panel settings changed. This check does not quantify image quality.
+
+## Captured playback comparison
+
+The comparison used the preserved Stage 4 preview and Stage 5 stream build on the same Windows x64 workstation. Desktop assembly SHA-256 prefixes were `E6B27EE0496B34F6` and `55FF3D24A21BCE28`. The local `motion.mp4` sample (`5B94BDB57230789B`) contained 1,800 H.264 frames at 480 × 270 over 150 seconds. Each process opened it through `--play` in a fresh disposable guest sandbox on a private desktop. All windows measured 1920 × 1230 and all six processes exited with code 0.
+
+| Run | Preview | CPU time / wall time (ms) | CPU, one logical core | Median working set | Median handles | Captured changes / samples | Change interval p50 / p95 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Stage 4 | 1094 / 10324 | 10.60% | 230.5 MiB | 1532 | 72 / 191 | 91 / 97 ms |
+| 2 | Stage 5 | 406 / 10296 | 3.94% | 236.6 MiB | 1785 | 71 / 189 | 91 / 99 ms |
+| 3 | Stage 5 | 734 / 10305 | 7.12% | 235.3 MiB | 1789 | 71 / 190 | 91 / 98 ms |
+| 4 | Stage 4 | 2281 / 10311 | 22.12% | 227.1 MiB | 1529 | 72 / 180 | 92 / 99 ms |
+| 5 | Stage 4 | 5531 / 10301 | 53.69% | 226.4 MiB | 1528 | 72 / 189 | 91 / 101 ms |
+| 6 | Stage 5 | 547 / 10310 | 5.31% | 235.1 MiB | 1792 | 70 / 181 | 91 / 99 ms |
+
+After five seconds of warmup, each run sampled the app process 21 times about half a second apart. The median CPU share fell from 22.12% to 5.31%, with substantial variation between launches. The median working set rose by 8.2 MiB and handles by 260. The Stage 5 process ended the sampling interval within one handle of its starting count in all three launches. Investigate the higher baseline during repeat-open and shutdown checks. This short test cannot establish long-term handle stability, total process-tree cost or performance on higher-resolution material.
+
+Only after resource sampling, a separate six-second PrintWindow loop observed 35 interior pixels per capture. A change required three pixels to move more than two levels in at least one RGB channel. The median capture interval was 31–33 ms. Both previews produced a median run p95 of 99 ms between detected changes. The 12 fps source has 72 frames per six seconds. There were 70–71 detected changes on Stage 5 and 72 on Stage 4. Sampling can miss transitions and the first observation has no predecessor. A compositor trace is needed to identify actual drops or display timing.
