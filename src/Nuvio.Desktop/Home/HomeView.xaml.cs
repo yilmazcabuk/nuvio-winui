@@ -1,3 +1,4 @@
+using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
@@ -12,6 +13,7 @@ namespace Nuvio.Desktop.Home;
 public sealed partial class HomeView : UserControl
 {
     private readonly HomeViewModel model;
+    private readonly WindowsSettingsPicker settingsPicker;
     private readonly DispatcherTimer rotation = new();
     private readonly global::Windows.UI.ViewManagement.UISettings preferences = new();
     private bool settingsOpen;
@@ -26,9 +28,10 @@ public sealed partial class HomeView : UserControl
     public event Action? ExitRequested;
     public event Action? FullscreenRequested;
 
-    internal HomeView(HomeViewModel model)
+    internal HomeView(HomeViewModel model, WindowId owner)
     {
         this.model = model;
+        settingsPicker = new WindowsSettingsPicker(owner);
         InitializeComponent();
         DataContext = model;
         rotation.Tick += (_, _) =>
@@ -171,7 +174,7 @@ public sealed partial class HomeView : UserControl
         settingsOpen = true;
         rotation.Stop();
         var previous = model.Settings.Current;
-        var dialog = new SettingsDialog(model.Settings, model.ProfileName, model.SignedIn,
+        var dialog = new SettingsDialog(model.Settings, settingsPicker, model.ProfileName, model.SignedIn,
             preferences.AnimationsEnabled, model.Lifetime)
         {
             XamlRoot = XamlRoot, PrimaryButtonText = model.ProviderLabel, SecondaryButtonText = model.SignOutLabel
@@ -185,6 +188,7 @@ public sealed partial class HomeView : UserControl
         }
         if (model.Lifetime.IsCancellationRequested) return;
         if (previous != model.Settings.Current) model.ApplySettings();
+        if (dialog.PreviewingImport) return;
         if (result == ContentDialogResult.Primary) ProviderRequested?.Invoke();
         else if (result == ContentDialogResult.Secondary) ExitRequested?.Invoke();
         else if (dialog.SyncRequested && model.SignedIn == Visibility.Visible) SyncRequested?.Invoke();

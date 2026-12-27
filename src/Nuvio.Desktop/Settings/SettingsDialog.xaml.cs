@@ -22,16 +22,20 @@ public sealed partial class SettingsDialog : ContentDialog
         (LibraryFilter.Unwatched, "Unwatched")
     ];
     private readonly ProfileSettingsService settings;
+    private readonly WindowsSettingsPicker picker;
     private readonly CancellationToken lifetime;
+    private bool transferring;
     private bool saving;
     private bool discard;
     private bool reset;
     internal bool SyncRequested { get; private set; }
+    internal bool PreviewingImport { get; private set; }
 
-    internal SettingsDialog(ProfileSettingsService settings, string profileName, Visibility signedIn,
+    internal SettingsDialog(ProfileSettingsService settings, WindowsSettingsPicker picker, string profileName, Visibility signedIn,
         bool animationsEnabled, CancellationToken lifetime)
     {
         this.settings = settings;
+        this.picker = picker;
         this.lifetime = lifetime;
         InitializeComponent();
         WatchingAs.Text = $"Watching as {profileName}";
@@ -56,6 +60,66 @@ public sealed partial class SettingsDialog : ContentDialog
 
     private void RotationChanged(object sender, RoutedEventArgs args) => Interval.IsEnabled = Rotate.IsOn;
 
+    private ProfileSettings Draft() => new(Rotate.IsOn,
+        Interval.SelectedIndex >= 0 ? ProfileSettings.RotationIntervals[Interval.SelectedIndex] : settings.Current.RotationSeconds,
+        ContinueWatching.IsOn, Fullscreen.IsOn,
+        SortOrder.SelectedIndex >= 0 ? SortChoices[SortOrder.SelectedIndex].Value : settings.Current.Sort,
+        WatchFilter.SelectedIndex >= 0 ? FilterChoices[WatchFilter.SelectedIndex].Value : settings.Current.Filter);
+
+    private async void Import(object sender, RoutedEventArgs args) => await TransferAsync(import: true);
+    private async void Export(object sender, RoutedEventArgs args) => await TransferAsync(import: false);
+
+    private async Task TransferAsync(bool import)
+    {
+        if (transferring || saving || lifetime.IsCancellationRequested) return;
+        transferring = true;
+        Fields.IsHitTestVisible = IsPrimaryButtonEnabled = IsSecondaryButtonEnabled = false;
+        TransferNotice.Visibility = Visibility.Collapsed;
+        try
+        {
+            var path = import ? await picker.OpenAsync(lifetime) : await picker.SaveAsync(lifetime);
+            if (string.IsNullOrEmpty(path) || lifetime.IsCancellationRequested) return;
+            if (import)
+            {
+                var preview = await settings.PreviewImportAsync(path, Draft(), lifetime);
+                if (lifetime.IsCancellationRequested) return;
+                Populate(preview);
+                PreviewingImport = true;
+                Sync.Visibility = FileActions.Visibility = Failure.Visibility = Visibility.Collapsed;
+                PrimaryButtonText = "Apply import";
+                SecondaryButtonText = "";
+                CloseButtonText = "Cancel";
+                SaveHint.Text = "Review the imported preferences. Choose Apply import to save them or Cancel to keep your saved settings.";
+                Rotate.Focus(FocusState.Programmatic);
+                SaveHint.StartBringIntoView();
+                return;
+            }
+            await settings.ExportAsync(path, Draft(), lifetime);
+            TransferNotice.Text = "Preferences exported.";
+        }
+        catch (OperationCanceledException) { return; }
+        catch (InvalidDataException)
+        {
+            TransferNotice.Text = import ? "Choose a compatible Nuvio WinUI preferences file." :
+                "Choose a separate JSON file for this export.";
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or
+            ArgumentException or System.Runtime.InteropServices.COMException)
+        {
+            TransferNotice.Text = "Couldn't access the settings file. Check permissions and try again.";
+        }
+        finally
+        {
+            transferring = false;
+            Fields.IsHitTestVisible = IsPrimaryButtonEnabled = IsSecondaryButtonEnabled = true;
+        }
+        if (!lifetime.IsCancellationRequested)
+        {
+            TransferNotice.Visibility = Visibility.Visible;
+            TransferNotice.StartBringIntoView();
+        }
+    }
+
     private void Reset(object sender, RoutedEventArgs args)
     {
         reset = true;
@@ -76,12 +140,11 @@ public sealed partial class SettingsDialog : ContentDialog
 
     private async void SaveOnClose(ContentDialog sender, ContentDialogClosingEventArgs args)
     {
-        if (saving) { args.Cancel = true; return; }
+        if (saving || transferring) { args.Cancel = true; return; }
         if (discard || lifetime.IsCancellationRequested) return;
-        var draft = new ProfileSettings(Rotate.IsOn, ProfileSettings.RotationIntervals[Interval.SelectedIndex],
-            ContinueWatching.IsOn, Fullscreen.IsOn, SortChoices[SortOrder.SelectedIndex].Value,
-            FilterChoices[WatchFilter.SelectedIndex].Value);
-        if (!reset && draft == settings.Current) return;
+        if (PreviewingImport && args.Result != ContentDialogResult.Primary) return;
+        var draft = Draft();
+        if (!reset && !PreviewingImport && draft == settings.Current) return;
 
         // Finish saving this profile before the host can open a provider dialog, sync or sign out.
         var deferral = args.GetDeferral();
