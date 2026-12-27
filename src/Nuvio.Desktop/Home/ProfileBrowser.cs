@@ -377,7 +377,7 @@ internal sealed partial class ProfileBrowser
     }
 
     private async Task PlayAsync(PlaybackRequest request, StreamPlan? plan = null, ServerPlayback? server = null,
-        PlayerContext? context = null)
+        PlayerContext? context = null, bool switching = false)
     {
         if (cancelled || playback != null) return;
         playback = new PlaybackHost(profile.CreatePlayback(), profile.Tracking,
@@ -406,8 +406,11 @@ internal sealed partial class ProfileBrowser
                 }
             });
         }
-        automaticFullscreen |= !Fullscreen && profile.Settings.Current.StartFullscreen;
-        if (automaticFullscreen) ToggleFullscreen();
+        if (!switching && !Fullscreen && profile.Settings.Current.StartFullscreen)
+        {
+            automaticFullscreen = true;
+            ToggleFullscreen();
+        }
         var player = await playback.OpenAsync(request, Fullscreen);
         if (player == null || cancelled) return;
         if (plan != null)
@@ -420,7 +423,7 @@ internal sealed partial class ProfileBrowser
                 {
                     await ClosePlayerAsync(switching: true);
                     if (!cancelled) await PlayAsync(new(request.Session, plan.Current.Url, request.OriginalLanguage),
-                        plan, context: context);
+                        plan, context: context, switching: true);
                 });
             };
 

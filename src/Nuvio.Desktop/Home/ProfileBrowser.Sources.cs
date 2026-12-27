@@ -52,7 +52,7 @@ internal sealed partial class ProfileBrowser
                 sources?.Cancel();
                 sources = null;
             }
-            await PlayAsync(request, plan, context: new(details, target));
+            await PlayAsync(request, plan, context: new(details, target), switching: true);
         }
     }
 }
