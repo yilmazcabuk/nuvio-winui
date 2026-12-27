@@ -30,38 +30,31 @@ public sealed partial class TrackingPanel : UserControl
         Unloaded += (_, _) => { operation?.Cancel(); Secret.Password = ""; };
     }
 
-    private void ResizeCards(object sender, SizeChangedEventArgs args)
+    private bool CardsEnabled
     {
-        var narrow = args.NewSize.Width < 320;
-        var grid = (Grid)sender;
-        grid.RowSpacing = narrow ? 8 : 0;
-        for (var i = 0; i < grid.Children.Count; i++)
-        {
-            var button = (Button)grid.Children[i];
-            Grid.SetRow(button, narrow ? i : 0);
-            Grid.SetColumn(button, narrow ? 0 : i);
-            Grid.SetColumnSpan(button, narrow ? 3 : 1);
-            button.Height = narrow ? 50 : 90;
-            ((StackPanel)button.Content).Orientation = narrow ? Orientation.Horizontal : Orientation.Vertical;
-        }
+        set => Trakt.IsEnabled = Simkl.IsEnabled = MdbList.IsEnabled = value;
     }
 
     private void Choose(object sender, RoutedEventArgs args)
     {
-        provider = Enum.Parse<Tracker>((string)((Button)sender).Tag);
+        var choice = Enum.Parse<Tracker>((string)((Button)sender).Tag);
+        bool open = choice != provider || Editor.Visibility == Visibility.Collapsed;
+        provider = choice;
         Secret.Password = ClientId.Text = ExternalId.Text = "";
         NoticeText("");
+        Grid.SetRow(Editor, 2 + 2 * (int)provider);
+        Editor.Visibility = Show(open);
         Render();
+        if (open) DispatcherQueue.TryEnqueue(() => Editor.StartBringIntoView());
     }
 
     private void Render()
     {
-        foreach (var (key, button, label) in new[] { (Tracker.Trakt, Trakt, TraktStatus), (Tracker.Simkl, Simkl, SimklStatus),
-                     (Tracker.MdbList, MdbList, MdbListStatus) })
+        foreach (var (key, button, name) in new[] { (Tracker.Trakt, Trakt, "Trakt"), (Tracker.Simkl, Simkl, "Simkl"),
+                     (Tracker.MdbList, MdbList, "MDBList") })
         {
-            label.Text = service.Connection(key) == null ? "Connect" : "Connected";
-            button.BorderBrush = (Microsoft.UI.Xaml.Media.Brush)Microsoft.UI.Xaml.Application.Current.Resources[
-                provider == key ? "Accent" : "FineBorder"];
+            bool expanded = key == provider && Editor.Visibility == Visibility.Visible;
+            button.Content = expanded ? $"Close {name}" : service.Connection(key) == null ? $"Connect {name}" : $"Manage {name}";
         }
 
         var account = Account;
@@ -199,7 +192,7 @@ public sealed partial class TrackingPanel : UserControl
         NoticeText(prompt);
         Proceed.Content = label;
         Confirm.Visibility = Visibility.Visible;
-        Cards.IsEnabled = Connected.IsEnabled = false;
+        CardsEnabled = Connected.IsEnabled = false;
     }
 
     private void Confirmed(object sender, RoutedEventArgs args)
@@ -213,7 +206,7 @@ public sealed partial class TrackingPanel : UserControl
     {
         confirmation = null;
         Confirm.Visibility = Visibility.Collapsed;
-        Cards.IsEnabled = Connected.IsEnabled = true;
+        CardsEnabled = Connected.IsEnabled = true;
         NoticeText("");
     }
 
@@ -230,7 +223,7 @@ public sealed partial class TrackingPanel : UserControl
         if (operation != null || lifetime.IsCancellationRequested) return;
         using var work = CancellationTokenSource.CreateLinkedTokenSource(lifetime);
         operation = work;
-        Cards.IsEnabled = Connected.IsEnabled = ConnectForm.IsEnabled = false;
+        CardsEnabled = Connected.IsEnabled = ConnectForm.IsEnabled = false;
         Cancel.Visibility = Visibility.Visible;
         NoticeText("Working…");
         try
@@ -255,7 +248,7 @@ public sealed partial class TrackingPanel : UserControl
         {
             operation = null;
             Cancel.Visibility = Visibility.Collapsed;
-            Cards.IsEnabled = Connected.IsEnabled = ConnectForm.IsEnabled = true;
+            CardsEnabled = Connected.IsEnabled = ConnectForm.IsEnabled = true;
             if (IsLoaded && !lifetime.IsCancellationRequested) Render();
         }
     }

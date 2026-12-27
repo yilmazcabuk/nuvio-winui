@@ -399,7 +399,7 @@
             </Border>
             <StackPanel x:Name="TrackingArea" Spacing="10">
                 <TextBlock x:Name="TrackingSection" Text="Tracking" Style="{StaticResource GroupTitle}" AutomationProperties.HeadingLevel="Level2"/>
-                <Border x:Name="Tracker" Style="{StaticResource Card}"/>
+                <Border x:Name="Tracker"/>
             </StackPanel>
             <StackPanel x:Name="FileActions" Spacing="10">
                 <TextBlock x:Name="ProfilePreferencesSection" Style="{StaticResource GroupTitle}" Text="Profile preferences" AutomationProperties.HeadingLevel="Level2"/>

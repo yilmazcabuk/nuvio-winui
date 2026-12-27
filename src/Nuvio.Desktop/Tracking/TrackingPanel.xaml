@@ -12,35 +12,75 @@
         <Style x:Key="TrackingAction" TargetType="Button" BasedOn="{StaticResource DialogAction}">
             <Setter Property="CornerRadius" Value="12"/>
         </Style>
+        <Style x:Key="ServiceAction" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Height" Value="48"/>
+            <Setter Property="CornerRadius" Value="24"/>
+            <Setter Property="FontSize" Value="15"/>
+        </Style>
     </UserControl.Resources>
-    <StackPanel Spacing="12">
-        <TextBlock Text="Services" FontFamily="{StaticResource StrongFace}" FontSize="15"/>
-        <ContentControl x:Name="Cards" HorizontalContentAlignment="Stretch">
-            <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8" SizeChanged="ResizeCards">
-                <Button x:Name="Trakt" Tag="Trakt" Click="Choose" Style="{StaticResource NuvioButton}" Height="90"
-                        AutomationProperties.AutomationId="TrackerTrakt">
-                    <StackPanel Spacing="5">
-                        <TextBlock Text="Trakt" HorizontalAlignment="Center" FontFamily="{StaticResource DisplayFace}"/>
-                        <TextBlock x:Name="TraktStatus" Style="{StaticResource TrackingHint}" HorizontalAlignment="Center" TextAlignment="Center"/>
-                    </StackPanel>
-                </Button>
-                <Button x:Name="Simkl" Tag="Simkl" Click="Choose" Grid.Column="1" Style="{StaticResource NuvioButton}" Height="90"
-                        AutomationProperties.AutomationId="TrackerSimkl">
-                    <StackPanel Spacing="5">
-                        <TextBlock Text="Simkl" HorizontalAlignment="Center" FontFamily="{StaticResource DisplayFace}"/>
-                        <TextBlock x:Name="SimklStatus" Style="{StaticResource TrackingHint}" HorizontalAlignment="Center" TextAlignment="Center"/>
-                    </StackPanel>
-                </Button>
-                <Button x:Name="MdbList" Tag="MdbList" Click="Choose" Grid.Column="2" Style="{StaticResource NuvioButton}" Height="90"
-                        AutomationProperties.AutomationId="TrackerMdbList">
-                    <StackPanel Spacing="5">
-                        <TextBlock Text="MDBList" HorizontalAlignment="Center" FontFamily="{StaticResource DisplayFace}"/>
-                        <TextBlock x:Name="MdbListStatus" Style="{StaticResource TrackingHint}" HorizontalAlignment="Center" TextAlignment="Center"/>
-                    </StackPanel>
-                </Button>
-            </Grid>
-        </ContentControl>
-        <Border CornerRadius="22" Background="{StaticResource FieldSurface}" Padding="16">
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+        <TextBlock Text="Accounts" Margin="24,4,0,12" FontFamily="{StaticResource StrongFace}"
+                   CharacterSpacing="60" Foreground="{StaticResource SecondaryText}" FontSize="13"/>
+        <Grid Grid.Row="1" CornerRadius="24" Margin="0,0,0,14" BorderBrush="{StaticResource FineBorder}" BorderThickness="1">
+            <Grid.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0.2">
+                    <GradientStop Color="#7D279B"/>
+                    <GradientStop Color="#D61F56" Offset="0.5"/>
+                    <GradientStop Color="#F22125" Offset="1"/>
+                </LinearGradientBrush>
+            </Grid.Background>
+            <Image Source="ms-appx:///Assets/Tracking/trakt_tv_favicon.svg" Width="136" Height="136"
+                   HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="12" Opacity="0.08"
+                   IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw"/>
+            <StackPanel Padding="18,18,18,22" Spacing="12">
+                <Image Source="ms-appx:///Assets/Tracking/trakt_logo_wordmark.svg" Width="86" Height="38" HorizontalAlignment="Left"
+                       AutomationProperties.Name="Trakt"/>
+                <TextBlock Text="Sync your watchlist, watch progress, continue watching, scrobbles, and personal lists with Trakt." TextWrapping="Wrap" FontSize="15" Foreground="#D7FFFFFF"/>
+                <Button x:Name="Trakt" Tag="Trakt" Click="Choose" Style="{StaticResource ServiceAction}"
+                        AutomationProperties.AutomationId="TrackerTrakt"/>
+            </StackPanel>
+        </Grid>
+        <Grid Grid.Row="3" CornerRadius="24" Margin="0,0,0,14" BorderBrush="{StaticResource FineBorder}" BorderThickness="1">
+            <Grid.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0.2">
+                    <GradientStop Color="#050505"/>
+                    <GradientStop Color="#292929" Offset="0.5"/>
+                    <GradientStop Color="#111111" Offset="1"/>
+                </LinearGradientBrush>
+            </Grid.Background>
+            <Image Source="ms-appx:///Assets/Tracking/simkl_logo_glyph.svg" Width="136" Height="136"
+                   HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="12" Opacity="0.08"
+                   IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw"/>
+            <StackPanel Padding="18,18,18,22" Spacing="12">
+                <Image Source="ms-appx:///Assets/Tracking/simkl_logo_wordmark.svg" Width="124" Height="30" HorizontalAlignment="Left"
+                       AutomationProperties.Name="Simkl"/>
+                <TextBlock Text="Connect Simkl to sync lists, watched history, playback progress, and scrobbles." TextWrapping="Wrap" FontSize="15" Foreground="#D7FFFFFF"/>
+                <Button x:Name="Simkl" Tag="Simkl" Click="Choose" Style="{StaticResource ServiceAction}"
+                        AutomationProperties.AutomationId="TrackerSimkl"/>
+            </StackPanel>
+        </Grid>
+        <Grid Grid.Row="5" CornerRadius="24" Margin="0,0,0,14" BorderBrush="{StaticResource FineBorder}" BorderThickness="1">
+            <Grid.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0.2">
+                    <GradientStop Color="#173D69"/>
+                    <GradientStop Color="#225C97" Offset="0.5"/>
+                    <GradientStop Color="#16385D" Offset="1"/>
+                </LinearGradientBrush>
+            </Grid.Background>
+            <Image Source="ms-appx:///Assets/Tracking/mdblist_logo.svg" Width="136" Height="136"
+                   HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="12" Opacity="0.08"
+                   IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw"/>
+            <StackPanel Padding="18,18,18,22" Spacing="12">
+                <Image Source="ms-appx:///Assets/Tracking/mdblist_logo.svg" Width="32" Height="32" HorizontalAlignment="Left"
+                       AutomationProperties.Name="MDBList"/>
+                <TextBlock Text="Sync watched history and playback progress across devices." TextWrapping="Wrap" FontSize="15" Foreground="#D7FFFFFF"/>
+                <Button x:Name="MdbList" Tag="MdbList" Click="Choose" Style="{StaticResource ServiceAction}"
+                        AutomationProperties.AutomationId="TrackerMdbList"/>
+            </StackPanel>
+        </Grid>
+        <Border x:Name="Editor" Grid.Row="2" Visibility="Collapsed" Margin="0,0,0,14"
+                CornerRadius="22" Background="{StaticResource FieldSurface}" Padding="16">
             <StackPanel Spacing="10">
                 <TextBlock x:Name="Heading" FontFamily="{StaticResource StrongFace}" FontSize="16" TextWrapping="Wrap"/>
                 <ContentControl x:Name="ConnectForm" HorizontalContentAlignment="Stretch">
@@ -93,5 +133,5 @@
                         Visibility="Collapsed" AutomationProperties.AutomationId="TrackerCancel"/>
             </StackPanel>
         </Border>
-    </StackPanel>
+    </Grid>
 </UserControl>
