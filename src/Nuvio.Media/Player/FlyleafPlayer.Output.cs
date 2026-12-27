@@ -32,6 +32,9 @@ public sealed partial class FlyleafPlayer
             visitor(closing ? 0 : output?.NativePointer ?? 0);
     }
 
+    public void UpdateDisplay(nint window, bool colorChanged = false) =>
+        Post(p => p.Renderer.SwapChain.UpdateWinUIDisplay(window, colorChanged));
+
     public void Resize(int pixelWidth, int pixelHeight, float scaleX, float scaleY, bool crop)
     {
         if (pixelWidth <= 0 || pixelHeight <= 0 || scaleX <= 0 || scaleY <= 0) return;

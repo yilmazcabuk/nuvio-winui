@@ -5,5 +5,6 @@ public interface IVideoSurface
 {
     event Action? OutputChanged;
     void VisitOutput(Action<nint> visitor);
+    void UpdateDisplay(nint window, bool colorChanged = false) { }
     void Resize(int pixelWidth, int pixelHeight, float scaleX, float scaleY, bool crop);
 }

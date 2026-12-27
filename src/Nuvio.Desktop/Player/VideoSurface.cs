@@ -1,4 +1,7 @@
 using System.Runtime.InteropServices;
+using Microsoft.Graphics.Display;
+using Microsoft.UI;
+using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Nuvio.Application.Player;
@@ -15,6 +18,9 @@ public sealed class VideoSurface : Grid
     private bool crop;
     private DispatcherTimer? previewTimer;
     private TrailerFrameSize? previewSize;
+    private AppWindow? owner;
+    private DisplayInformation? display;
+    private nint handle;
 
     public VideoSurface()
     {
@@ -60,11 +66,47 @@ public sealed class VideoSurface : Grid
     private void Bind()
     {
         if (!IsLoaded || source == null) return;
+        if (owner == null && XamlRoot?.ContentIslandEnvironment?.AppWindowId is { Value: not 0 } id)
+        {
+            owner = AppWindow.GetFromWindowId(id);
+            owner.Changed += OnWindowChanged;
+            handle = Win32Interop.GetWindowFromWindowId(id);
+            source.UpdateDisplay(handle);
+            try
+            {
+                display = DisplayInformation.CreateForWindowId(id);
+                display.AdvancedColorInfoChanged += OnColorChanged;
+            }
+            catch (COMException) { } // Advanced color reporting is optional on older Windows builds.
+        }
         source.VisitOutput(panel.As<IPanelNative>().SetSwapChain);
         Resize();
     }
 
-    private void Clear() => panel.As<IPanelNative>().SetSwapChain(0);
+    private void OnWindowChanged(AppWindow sender, AppWindowChangedEventArgs args)
+    {
+        if (args.DidPositionChange || args.DidSizeChange || args.DidPresenterChange)
+            source?.UpdateDisplay(handle);
+    }
+
+    private void OnColorChanged(DisplayInformation sender, object args) => DispatcherQueue.TryEnqueue(() =>
+    {
+        if (sender == display) source?.UpdateDisplay(handle, true);
+    });
+
+    private void Clear()
+    {
+        if (owner != null) owner.Changed -= OnWindowChanged;
+        owner = null;
+        if (display != null)
+        {
+            display.AdvancedColorInfoChanged -= OnColorChanged;
+            display.Dispose();
+            display = null;
+        }
+        handle = 0;
+        panel.As<IPanelNative>().SetSwapChain(0);
+    }
 
     private void Resize()
     {
