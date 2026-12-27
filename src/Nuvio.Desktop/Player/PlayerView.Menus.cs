@@ -13,11 +13,11 @@ namespace Nuvio.Desktop.Player;
 
 public sealed partial class PlayerView
 {
-    private Action? _nextEpisode;
+    private bool _canPlayNext;
     private Action? _changeSource;
     private Action? _external;
     private Func<bool, CancellationToken, Task<IReadOnlyList<StreamOption>>>? _loadStreams;
-    private Action<bool, StreamOption>? _playStream;
+    private Action<bool, StreamPlan>? _playStream;
     private CancellationTokenSource? _operation;
     private Button? _returnTo;
     private Storyboard? _panelAnimation;
@@ -25,7 +25,6 @@ public sealed partial class PlayerView
 
     private bool MenuOpen => Modal.Visibility == Visibility.Visible || partyDialog != null;
 
-    internal void EnableNextEpisode(Action next) => _nextEpisode = next;
     internal void EnableChangeSource(Action change) => _changeSource = change;
 
     internal void EnableExternal(string player, Action open)
@@ -37,8 +36,9 @@ public sealed partial class PlayerView
     }
 
     internal void EnableStreams(Func<bool, CancellationToken, Task<IReadOnlyList<StreamOption>>> loadStreams,
-        Action<bool, StreamOption> playStream)
+        Action<bool, StreamPlan> playStream, bool canPlayNext)
     {
+        _canPlayNext = canPlayNext;
         _loadStreams = loadStreams;
         _playStream = playStream;
     }
@@ -204,7 +204,7 @@ public sealed partial class PlayerView
         Option("Show title on pause", _showPause, value => _showPause = value);
         if (_chapters.Count > 0) Row(UiStrings.Current[LabelKey.ComposePlayerChapters], () => ShowChapters(sender, args));
         if (_changeSource != null) Row(UiStrings.Current[LabelKey.ComposePlayerSources], () => ShowSources(sender, args));
-        if (_nextEpisode != null) Row(UiStrings.Current[LabelKey.PlayerNextEpisode], () => PlayNext(sender, args));
+        if (_canPlayNext) Row(UiStrings.Current[LabelKey.PlayerNextEpisode], () => PlayNext(sender, args));
         if (_external != null) Row(AutomationProperties.GetName(External), () => Complete(_external));
         if (party != null) Row(UiStrings.Current[LabelKey.PartyTitle], () => Complete(() => ShowParty(sender, args)));
         Label("These controls apply to the current video.");
@@ -236,32 +236,36 @@ public sealed partial class PlayerView
 
     private void OpenStreams(object sender, bool next)
     {
-        Action? fallback = next ? _nextEpisode : _changeSource;
         if (_loadStreams == null || _playStream == null)
         {
-            Complete(fallback);
+            if (!next) Complete(_changeSource);
             return;
         }
         OpenMenu(next ? UiStrings.Current[LabelKey.PlayerNextEpisode] : UiStrings.Current[LabelKey.ComposePlayerSources], sender);
-        Row(next ? "Play next episode" : "Choose another provider", () => Complete(fallback));
         var results = new PlaybackMenu<StreamOption>();
+        var action = next ? Row("Play next episode", () =>
+        {
+            if (results.Rows.Count > 0) Complete(() => _playStream(true, StreamPlan.Automatic(results.Rows)));
+        }) : Row("Choose another provider", () => Complete(_changeSource));
         var list = new StackPanel { Spacing = 4 };
         var status = Label("");
-        Row(UiStrings.Current[LabelKey.ComposePlayerReload], () => LoadStreams(next, status, list, results));
+        Row(UiStrings.Current[LabelKey.ComposePlayerReload], () => LoadStreams(next, status, list, results, action));
         PanelRows.Children.Add(list);
-        LoadStreams(next, status, list, results);
+        LoadStreams(next, status, list, results, action);
     }
 
-    private async void LoadStreams(bool next, TextBlock status, StackPanel list, PlaybackMenu<StreamOption> results)
+    private async void LoadStreams(bool next, TextBlock status, StackPanel list, PlaybackMenu<StreamOption> results, Button action)
     {
         _operation?.Cancel();
         using var request = _operation = new CancellationTokenSource();
+        if (next) action.IsEnabled = false;
         status.Text = "Finding streams…";
         Show(status, true);
         try
         {
             var items = await _loadStreams!(next, request.Token);
             if (request.IsCancellationRequested || _detached) return;
+            if (next) action.IsEnabled = items.Count != 0;
             Show(status, items.Count == 0);
             status.Text = items.Count == 0 ? UiStrings.Current[LabelKey.ComposePlayerNoStreamsFound] : "";
             var change = results.Update(items);
@@ -270,7 +274,7 @@ public sealed partial class PlayerView
             for (int i = list.Children.Count; i < results.Rows.Count; i++)
             {
                 var item = results.Rows[i];
-                Row(item.Name, () => Complete(() => _playStream?.Invoke(next, item)),
+                Row(item.Name, () => Complete(() => _playStream?.Invoke(next, StreamPlan.Manual(item))),
                     container: list, detail: item.Description);
             }
             if (_overlay.Animate && list.Children.Count > 0 && change == MenuChange.Replace) FadeIn(list);

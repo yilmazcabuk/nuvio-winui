@@ -16,27 +16,12 @@ internal sealed partial class ProfileBrowser
         host.CanPlayNext = menu.Next != null;
         host.Guide = details.LoadedTitle?.Certification;
         host.LoadStreamsAsync = menu.LoadAsync;
-        host.PlayStream = (next, option) => RunAsync(() => SwitchAsync(next, StreamPlan.Manual(option)));
+        host.PlayStream = (next, plan) => RunAsync(() => SwitchAsync(next, plan));
         host.ChangeSource += () => RunAsync(async () =>
         {
             if (playback != host || !await ConfigureAsync() || cancelled) return;
             await ClosePlayerAsync();
             if (!cancelled) await FindSourcesAsync(details, true, menu.Current, configured: true);
-        });
-        host.NextEpisode += () => RunAsync(async () =>
-        {
-            if (playback != host || menu.Next == null) return;
-            try
-            {
-                var choices = await menu.LoadAsync(true, model.Lifetime);
-                if (choices.Count > 0)
-                {
-                    await SwitchAsync(true, StreamPlan.Automatic(choices));
-                    return;
-                }
-            }
-            catch (StreamDiscoveryException) { }
-            if (!cancelled && overlay.Content is PlayerView player) player.NotifyUnavailable();
         });
 
         async Task SwitchAsync(bool next, StreamPlan plan)

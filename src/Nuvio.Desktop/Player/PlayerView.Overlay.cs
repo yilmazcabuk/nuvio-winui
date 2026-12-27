@@ -176,7 +176,7 @@ public sealed partial class PlayerView
         bool jumps = width >= 1330 || (width >= 1000 && _changeSource == null && _chapters.Count == 0);
         Show(Forward, jumps);
         Show(Rewind, jumps);
-        Show(Next, _nextEpisode != null && width >= 450);
+        Show(Next, _canPlayNext && width >= 450);
         Show(VolumeTrack, width >= 850);
         Show(Speed, _controls != null && width >= 635);
         Show(Audio, _controls != null && width >= 540);

@@ -169,7 +169,13 @@ public sealed partial class PlayerView
         RefreshOverlays(media.Snapshot, now);
 
         var items = Enumerable.Range(0, 40).Select(i => new StreamOption("Stream " + i, "", "https://example.test/" + i)).ToList();
-        EnableStreams((_, _) => Task.FromResult<IReadOnlyList<StreamOption>>(items), (_, _) => { });
+        StreamPlan? selectedPlan = null;
+        int loads = 0;
+        EnableStreams((_, _) =>
+        {
+            loads++;
+            return Task.FromResult<IReadOnlyList<StreamOption>>(items);
+        }, (_, plan) => selectedPlan = plan, canPlayNext: true);
         OpenStreams(Sources, false);
         var list = (StackPanel)PanelRows.Children.Last();
         var first = list.Children[0];
@@ -187,11 +193,15 @@ public sealed partial class PlayerView
         var originalItems = items;
         items = [];
         await Invoke((Button)PanelRows.Children[2]);
-        bool cleared = list.Children.Count == 0;
+        var autoplay = (Button)PanelRows.Children[0];
+        bool cleared = list.Children.Count == 0 && !autoplay.IsEnabled;
         items = originalItems;
         await Invoke((Button)PanelRows.Children[2]);
-        Check(cleared && list.Children.Count == 41, "Episode results return after empty refresh");
-        CloseMenu();
+        Check(cleared && list.Children.Count == 41 && autoplay.IsEnabled, "Episode results return after empty refresh");
+        var beforePlay = loads;
+        await Invoke(autoplay);
+        Check(loads == beforePlay && selectedPlan?.Current == originalItems[0] && selectedPlan.AdvanceAfterFailure(),
+            "Next episode uses the displayed options with automatic fallback");
         RouteKey(VirtualKey.GamepadRightShoulder);
         RenderFrame(Environment.TickCount64 + 120);
         RouteKey(VirtualKey.GamepadMenu);
@@ -200,7 +210,6 @@ public sealed partial class PlayerView
         Check(media.Snapshot.Position.TotalSeconds == 95 && menu && !MenuOpen, "Controller shoulder, menu and back");
 
         EnableChangeSource(() => { });
-        EnableNextEpisode(() => { });
         foreach (var width in new[] { 767, 768, 1023, 1024, 1439, 1440 })
         {
             Width = width;

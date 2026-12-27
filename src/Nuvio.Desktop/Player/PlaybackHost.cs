@@ -33,7 +33,6 @@ internal sealed class PlaybackHost
     public event Action? ToggleFullscreen;
     public event Action? SaveFailed;
     public event Action? CheckpointSaved;
-    public event Action? NextEpisode;
     public event Action? ChangeSource;
     public event Action? OpenExternal;
     public bool CanOpenExternal { get; set; }
@@ -41,7 +40,7 @@ internal sealed class PlaybackHost
     public bool CanPlayNext { get; set; }
     public string ExternalPlayerName { get; set; } = "external player";
     public Func<bool, CancellationToken, Task<IReadOnlyList<StreamOption>>>? LoadStreamsAsync { get; set; }
-    public Action<bool, StreamOption>? PlayStream { get; set; }
+    public Action<bool, StreamPlan>? PlayStream { get; set; }
     public string? Guide { get; set; }
     public IReadOnlyList<PlayerChapter> Chapters { get; set; } = [];
     public PlayerSkip? Skip { get; set; }
@@ -68,10 +67,9 @@ internal sealed class PlaybackHost
         };
         view.ConfigureOverlay(Guide, Chapters, Skip);
         if (CanOpenExternal) view.EnableExternal(ExternalPlayerName, () => OpenExternal?.Invoke());
-        if (CanPlayNext) view.EnableNextEpisode(() => NextEpisode?.Invoke());
         if (CanChangeSource) view.EnableChangeSource(() => ChangeSource?.Invoke());
         if (LoadStreamsAsync != null && PlayStream != null)
-            view.EnableStreams(LoadStreamsAsync, PlayStream);
+            view.EnableStreams(LoadStreamsAsync, PlayStream, CanPlayNext);
         if (party != null) view.EnableParty(party, request.Session);
         view.BackRequested += (_, _) => Back?.Invoke();
         view.FullscreenRequested += (_, _) => ToggleFullscreen?.Invoke();
