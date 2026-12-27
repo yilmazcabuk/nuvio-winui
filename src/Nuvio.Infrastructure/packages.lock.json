@@ -2,6 +2,15 @@
   "version": 1,
   "dependencies": {
     "net11.0": {
+      "Jint": {
+        "type": "Direct",
+        "requested": "[4.19.0, )",
+        "resolved": "4.19.0",
+        "contentHash": "jwtysM8MtjuvJdLadwSe8kvviRaY+BHBw1HrIvf3L2yE/YwHs+pVgC4aJDM60ggCsstEQnSIuvaoTlMSe1VaQQ==",
+        "dependencies": {
+          "Acornima": "1.9.3"
+        }
+      },
       "MonoTorrent": {
         "type": "Direct",
         "requested": "[3.0.2, )",
@@ -11,6 +20,11 @@
           "Mono.Nat": "3.0.0",
           "ReusableTasks": "4.0.0"
         }
+      },
+      "Acornima": {
+        "type": "Transitive",
+        "resolved": "1.9.3",
+        "contentHash": "va8rMXBgZq6ideu/zyUzpEalxiCpZdNdDhlnvpvr80hNJjUbcI5QZPsuw2z+Je6kWHCZ27pJgnfwoIazHQNgWw=="
       },
       "Mono.Nat": {
         "type": "Transitive",

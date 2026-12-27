@@ -29,6 +29,19 @@
         "resolved": "3.1.5",
         "contentHash": "tKi7dSTwP4m5m9eXPM2Ime4Kn7xNf4x4zT9sdLO/G4hZVnQCRiMTWoSZqI/pYTVeI27oPPqHBKYI/DjJ9GsYgA=="
       },
+      "Acornima": {
+        "type": "Transitive",
+        "resolved": "1.9.3",
+        "contentHash": "va8rMXBgZq6ideu/zyUzpEalxiCpZdNdDhlnvpvr80hNJjUbcI5QZPsuw2z+Je6kWHCZ27pJgnfwoIazHQNgWw=="
+      },
+      "Jint": {
+        "type": "Transitive",
+        "resolved": "4.19.0",
+        "contentHash": "jwtysM8MtjuvJdLadwSe8kvviRaY+BHBw1HrIvf3L2yE/YwHs+pVgC4aJDM60ggCsstEQnSIuvaoTlMSe1VaQQ==",
+        "dependencies": {
+          "Acornima": "1.9.3"
+        }
+      },
       "Microsoft.CodeCoverage": {
         "type": "Transitive",
         "resolved": "18.13.0",
@@ -118,6 +131,7 @@
       "nuvio.infrastructure": {
         "type": "Project",
         "dependencies": {
+          "Jint": "[4.19.0, )",
           "MonoTorrent": "[3.0.2, )",
           "Nuvio.Application": "[1.0.0, )"
         }

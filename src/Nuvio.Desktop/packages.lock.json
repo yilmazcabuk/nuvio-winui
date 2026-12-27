@@ -32,6 +32,19 @@
           "Microsoft.WindowsAppSDK.WinUI": "2.7.2"
         }
       },
+      "Acornima": {
+        "type": "Transitive",
+        "resolved": "1.9.3",
+        "contentHash": "va8rMXBgZq6ideu/zyUzpEalxiCpZdNdDhlnvpvr80hNJjUbcI5QZPsuw2z+Je6kWHCZ27pJgnfwoIazHQNgWw=="
+      },
+      "Jint": {
+        "type": "Transitive",
+        "resolved": "4.19.0",
+        "contentHash": "jwtysM8MtjuvJdLadwSe8kvviRaY+BHBw1HrIvf3L2yE/YwHs+pVgC4aJDM60ggCsstEQnSIuvaoTlMSe1VaQQ==",
+        "dependencies": {
+          "Acornima": "1.9.3"
+        }
+      },
       "Microsoft.Web.WebView2": {
         "type": "Transitive",
         "resolved": "1.0.3719.77",
@@ -176,6 +189,7 @@
       "nuvio.infrastructure": {
         "type": "Project",
         "dependencies": {
+          "Jint": "[4.19.0, )",
           "MonoTorrent": "[3.0.2, )",
           "Nuvio.Application": "[1.0.0, )"
         }
