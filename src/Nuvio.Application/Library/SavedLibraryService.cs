@@ -44,7 +44,12 @@ public sealed class SavedLibraryService(
     }
 
     /// <returns>True if a snapshot or nonempty delta page was committed.</returns>
-    public async Task<bool> SyncAsync(CancellationToken ct = default)
+    public Task<bool> SyncAsync(CancellationToken ct = default) => SyncAsync(reconcile: false, ct);
+
+    /// <summary>Repair a stale cursor from current server rows without dropping pending edits.</summary>
+    public Task<bool> ReconcileAsync(CancellationToken ct = default) => SyncAsync(reconcile: true, ct);
+
+    private async Task<bool> SyncAsync(bool reconcile, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
         if (remote == null) return false;
@@ -53,7 +58,7 @@ public sealed class SavedLibraryService(
         {
             using var lease = await store.AcquireSyncAsync(slot, ct).ConfigureAwait(false);
             var state = await store.ReadAsync(slot, ct).ConfigureAwait(false);
-            var cursor = state.Cursor;
+            var cursor = reconcile ? null : state.Cursor;
             var changed = cursor is null;
             if (cursor is null)
             {

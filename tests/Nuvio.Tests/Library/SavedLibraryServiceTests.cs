@@ -80,6 +80,31 @@ public sealed class SavedLibraryServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task ReconcileRepairsMissedCommitsWithoutLosingPendingEdits()
+    {
+        var removed = Film with { ContentId = "server-removed" };
+        var local = Film with { ContentId = "local" };
+        server.Put(removed);
+        server.Put(local);
+        await Open().SyncAsync();
+
+        // Two earlier transactions become visible after the cursor has already passed them.
+        server.CommitBehindCursor(Film, removed.ContentId);
+        Assert.False(await Open().SyncAsync());
+        Assert.Contains(removed.ContentId, (await ReadAsync()).Items.Keys);
+        await Open().RemoveAsync(local.ContentId);
+        await Open().AddAsync(Film with { ContentId = "queued" });
+        Assert.True(await Open().ReconcileAsync());
+        var state = await ReadAsync();
+        Assert.Empty(state.Pending);
+        Assert.Equal(2, state.Items.Count);
+        Assert.Contains(Film.ContentId, state.Items.Keys);
+        Assert.Contains("queued", state.Items.Keys);
+        await Open("B").SyncAsync();
+        Assert.Equal(state.Items.Keys.Order(), (await ReadAsync("B")).Items.Keys.Order());
+    }
+
+    [Fact]
     public async Task SnapshotReplaysConcurrentChangesWhileOfflineEditsWinUntilAcknowledged()
     {
         var removed = Film with { ContentId = "removed" };
@@ -243,6 +268,12 @@ public sealed class SavedLibraryServiceTests : IDisposable
         public int FailBatch { get; set; }
         public long? FailPageAt { get; set; }
         public bool BadPage { get; set; }
+
+        public void CommitBehindCursor(LibraryTitle added, string removed)
+        {
+            rows.Remove(removed);
+            rows.Add(added.ContentId, added);
+        }
 
         public void Put(LibraryTitle title)
         {
