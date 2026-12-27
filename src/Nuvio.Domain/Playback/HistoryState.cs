@@ -1,0 +1,86 @@
+namespace Nuvio.Domain.Playback;
+
+/// <summary>Pending revisions are per resource. A newer checkpoint cannot be acknowledged by a late upload.</summary>
+public sealed record HistoryRow(PlaybackProgress Value,
+    string? ProgressType = null, string? WatchedType = null,
+    long ProgressRevision = 0, long WatchedRevision = 0, long EditedAt = 0)
+{
+    public bool RemovesProgress() => Value.HistoryOnly || Value.ManualCompletion ||
+        !Value.IsCompleted && Value.LastPositionMs <= 0;
+
+    public ProgressEntry AsProgress()
+    {
+        var s = Value.Session;
+        return new(Value.ProgressKey, s.ParentMetaId, ProgressType ?? HistoryIdentity.Of(s).DefaultType(),
+            s.VideoId, s.SeasonNumber, s.EpisodeNumber, Value.LastPositionMs, Value.DurationMs,
+            Value.LastUpdatedEpochMs);
+    }
+
+    public WatchedItem AsWatched()
+    {
+        var s = Value.Session;
+        return new(s.ParentMetaId, WatchedType ?? HistoryIdentity.Of(s).DefaultType(), s.Title,
+            s.SeasonNumber, s.EpisodeNumber, Value.Watched?.LastWatchedEpochMs ?? EditedAt);
+    }
+
+    public bool CanUpload()
+    {
+        var s = Value.Session;
+        return s.IsCatalog && HistoryIdentity.SafeToken(s.ParentMetaId) && HistoryIdentity.SafeToken(s.VideoId)
+            && HistoryIdentity.SafeToken(Value.ProgressKey) &&
+            HistoryIdentity.ForCatalog(HistoryIdentity.Of(s).DefaultType(), s.ParentMetaId,
+                s.SeasonNumber, s.EpisodeNumber) != null;
+    }
+}
+
+public sealed record HistoryState(IReadOnlyList<HistoryRow> Rows, long Revision = 0, HistoryCursors? Cursors = null)
+{
+    // Existing local preview history is a read-only starting point. Only new edits should enqueue writes.
+    public static HistoryState FromLocal(IEnumerable<PlaybackProgress> entries) =>
+        new(entries.Select(value => new HistoryRow(value)).ToArray());
+
+    public HistoryState Edit(PlaybackProgress update, long now)
+    {
+        var rows = Rows.ToList();
+        var index = rows.FindIndex(r => r.Value.Session.IsCatalog == update.Session.IsCatalog &&
+            r.Value.ProgressKey == update.ProgressKey);
+        var prior = index < 0 ? null : rows[index];
+        if (prior?.Value == update) return this;
+        if (prior != null && !prior.Value.Session.IsSameItem(update.Session))
+            throw new HistoryConflictException("Another title already owns this playback key.");
+
+        var revision = checked(Revision + 1);
+        var row = (prior ?? new HistoryRow(update)) with { Value = update, EditedAt = now };
+        if (row.CanUpload())
+        {
+            var watchedChanged = prior?.Value.Watched != update.Watched;
+            var progressChanged = prior == null ? !row.RemovesProgress() :
+                prior.RemovesProgress() != row.RemovesProgress() ||
+                !row.RemovesProgress() && prior.AsProgress() != row.AsProgress();
+            if (progressChanged) row = row with { ProgressRevision = revision };
+            if (watchedChanged) row = row with { WatchedRevision = revision };
+        }
+        else row = row with { ProgressRevision = 0, WatchedRevision = 0 };
+        if (index < 0) rows.Add(row);
+        else rows[index] = row;
+        return this with { Rows = rows, Revision = revision };
+    }
+
+    public HistoryState Acknowledge(IReadOnlyList<HistoryRow> sent, bool watched)
+    {
+        var revisions = sent.Select(row => watched ? row.WatchedRevision : row.ProgressRevision).ToHashSet();
+        revisions.Remove(0);
+        var rows = Rows.ToArray();
+        var changed = false;
+        for (var i = 0; i < rows.Length; i++)
+        {
+            var row = rows[i];
+            if (!revisions.Contains(watched ? row.WatchedRevision : row.ProgressRevision)) continue;
+            rows[i] = watched
+                ? row with { WatchedRevision = 0, WatchedType = row.Value.Watched == null ? null : row.AsWatched().ContentType }
+                : row with { ProgressRevision = 0, ProgressType = row.RemovesProgress() ? null : row.AsProgress().ContentType };
+            changed = true;
+        }
+        return changed ? this with { Rows = rows } : this;
+    }
+}
