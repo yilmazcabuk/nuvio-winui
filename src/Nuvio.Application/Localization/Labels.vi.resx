@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="ActionBack" xml:space="preserve"><value>Quay lại</value></data>
+  <data name="ActionCancel" xml:space="preserve"><value>Huỷ</value></data>
+  <data name="ActionClear" xml:space="preserve"><value>Xóa</value></data>
+  <data name="ActionClose" xml:space="preserve"><value>Đóng</value></data>
+  <data name="ActionDone" xml:space="preserve"><value>Xong</value></data>
+  <data name="ActionInstall" xml:space="preserve"><value>Cài đặt</value></data>
+  <data name="ActionPlay" xml:space="preserve"><value>Phát</value></data>
+  <data name="ActionRemove" xml:space="preserve"><value>Xóa</value></data>
+  <data name="ActionResume" xml:space="preserve"><value>Xem tiếp</value></data>
+  <data name="CalendarTitle" xml:space="preserve"><value>Lịch</value></data>
+  <data name="CatalogEmptyTitle" xml:space="preserve"><value>Không tìm thấy nội dung nào</value></data>
+  <data name="CollectionsHeader" xml:space="preserve"><value>Bộ sưu tập</value></data>
+  <data name="ComposeActionOff" xml:space="preserve"><value>Tắt</value></data>
+  <data name="ComposeAuthAlreadyHaveAccount" xml:space="preserve"><value>Đã có tài khoản?</value></data>
+  <data name="ComposeAuthContinueWithoutAccount" xml:space="preserve"><value>Tiếp tục không cần tài khoản</value></data>
+  <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>Tạo tài khoản</value></data>
+  <data name="ComposeAuthDontHaveAccount" xml:space="preserve"><value>Chưa có tài khoản?</value></data>
+  <data name="ComposeAuthEmail" xml:space="preserve"><value>Email</value></data>
+  <data name="ComposeAuthLinkSignIn" xml:space="preserve"><value>Đăng nhập bằng liên kết</value></data>
+  <data name="ComposeAuthOrSeparator" xml:space="preserve"><value>hoặc</value></data>
+  <data name="ComposeAuthPassword" xml:space="preserve"><value>Mật khẩu</value></data>
+  <data name="ComposeAuthSignIn" xml:space="preserve"><value>Đăng nhập</value></data>
+  <data name="ComposeAuthSignInSubtitle" xml:space="preserve"><value>Đăng nhập để truy cập thư viện và tiến trình xem của bạn</value></data>
+  <data name="ComposeAuthSignUp" xml:space="preserve"><value>Đăng ký</value></data>
+  <data name="ComposeAuthSignUpSubtitle" xml:space="preserve"><value>Đăng ký để đồng bộ dữ liệu trên các thiết bị của bạn</value></data>
+  <data name="ComposeAuthStoreLocally" xml:space="preserve"><value>Dữ liệu của bạn chỉ được lưu trên thiết bị này</value></data>
+  <data name="ComposeAuthTagline" xml:space="preserve"><value>Truy cập thư viện của bạn ở mọi nơi</value></data>
+  <data name="ComposeAuthWelcomeBack" xml:space="preserve"><value>Chào mừng trở lại</value></data>
+  <data name="ComposeNavHome" xml:space="preserve"><value>Trang chủ</value></data>
+  <data name="ComposeNavLibrary" xml:space="preserve"><value>Thư viện</value></data>
+  <data name="ComposeNavSearch" xml:space="preserve"><value>Tìm kiếm</value></data>
+  <data name="ComposePlayerAudio" xml:space="preserve"><value>Âm thanh</value></data>
+  <data name="ComposePlayerAudioTracks" xml:space="preserve"><value>Âm thanh</value></data>
+  <data name="ComposePlayerChapterRemaining" xml:space="preserve"><value>Còn lại %1$s</value></data>
+  <data name="ComposePlayerChapters" xml:space="preserve"><value>Chương</value></data>
+  <data name="ComposePlayerClose" xml:space="preserve"><value>Đóng trình phát</value></data>
+  <data name="ComposePlayerEpisodeCodeFull" xml:space="preserve"><value>M%1$d T%2$d</value></data>
+  <data name="ComposePlayerLockControls" xml:space="preserve"><value>Khóa điều khiển trình phát</value></data>
+  <data name="ComposePlayerNoAudioTracksAvailable" xml:space="preserve"><value>Không có sẵn bản âm thanh nào.</value></data>
+  <data name="ComposePlayerNoStreamsFound" xml:space="preserve"><value>Không tìm thấy luồng nào</value></data>
+  <data name="ComposePlayerPanelChapters" xml:space="preserve"><value>Chương (%1$d)</value></data>
+  <data name="ComposePlayerReload" xml:space="preserve"><value>Tải lại</value></data>
+  <data name="ComposePlayerReset" xml:space="preserve"><value>Đặt lại</value></data>
+  <data name="ComposePlayerResizeFit" xml:space="preserve"><value>Vừa màn hình</value></data>
+  <data name="ComposePlayerSeekBack10" xml:space="preserve"><value>Lùi 10 giây</value></data>
+  <data name="ComposePlayerSeekForward10" xml:space="preserve"><value>Tua 10 giây</value></data>
+  <data name="ComposePlayerSources" xml:space="preserve"><value>Nguồn</value></data>
+  <data name="ComposePlayerSpeed" xml:space="preserve"><value>Tốc độ phát lại</value></data>
+  <data name="ComposePlayerSubs" xml:space="preserve"><value>Phụ đề</value></data>
+  <data name="ComposePlayerSubtitleDelay" xml:space="preserve"><value>Độ trễ phụ đề</value></data>
+  <data name="ComposePlayerSubtitles" xml:space="preserve"><value>Phụ đề</value></data>
+  <data name="ComposePlayerUnlockControls" xml:space="preserve"><value>Mở khóa điều khiển trình phát</value></data>
+  <data name="ComposePlayerVolume" xml:space="preserve"><value>Âm lượng</value></data>
+  <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>Bạn đang xem</value></data>
+  <data name="ComposeProfileAddProfile" xml:space="preserve"><value>Thêm hồ sơ</value></data>
+  <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>Khám phá</value></data>
+  <data name="ComposeSearchRecentSearches" xml:space="preserve"><value>Tìm kiếm gần đây</value></data>
+  <data name="ComposeSettingsPageContinueWatching" xml:space="preserve"><value>Tiếp tục xem</value></data>
+  <data name="ComposeSettingsPageMediaServers" xml:space="preserve"><value>Máy chủ đa phương tiện</value></data>
+  <data name="ComposeSettingsPagePlayback" xml:space="preserve"><value>Phát lại</value></data>
+  <data name="ComposeSettingsPagePlugins" xml:space="preserve"><value>Trình mở rộng</value></data>
+  <data name="ComposeSettingsPageTracking" xml:space="preserve"><value>Theo dõi</value></data>
+  <data name="ComposeSettingsRootDownloadsTitle" xml:space="preserve"><value>Tải xuống</value></data>
+  <data name="ComposeSettingsRootSwitchProfileTitle" xml:space="preserve"><value>Chuyển hồ sơ</value></data>
+  <data name="CwPremiere" xml:space="preserve"><value>Ra mắt</value></data>
+  <data name="CwPremiereInDays_one" xml:space="preserve"><value>Ra mắt sau %1$d ngày</value></data>
+  <data name="CwPremiereInDays_other" xml:space="preserve"><value>Ra mắt sau %1$d ngày</value></data>
+  <data name="CwPremiereToday" xml:space="preserve"><value>Ra mắt hôm nay</value></data>
+  <data name="CwPremiereTomorrow" xml:space="preserve"><value>Ra mắt ngày mai</value></data>
+  <data name="DiscoverCatalog" xml:space="preserve"><value>Danh mục</value></data>
+  <data name="DiscoverType" xml:space="preserve"><value>Loại</value></data>
+  <data name="DownloadsEmptyTitle" xml:space="preserve"><value>Không có tải xuống nào</value></data>
+  <data name="DownloadsOpenDirectory" xml:space="preserve"><value>Mở thư mục tải xuống</value></data>
+  <data name="DownloadsPauseAll" xml:space="preserve"><value>Tạm dừng tất cả</value></data>
+  <data name="DownloadsResumeAll" xml:space="preserve"><value>Tiếp tục tất cả</value></data>
+  <data name="DownloadsSectionActive" xml:space="preserve"><value>Đang hoạt động</value></data>
+  <data name="DownloadsSectionDownloaded" xml:space="preserve"><value>Đã tải xuống</value></data>
+  <data name="DownloadsTitles_one" xml:space="preserve"><value>%1$d nội dung</value></data>
+  <data name="DownloadsTitles_other" xml:space="preserve"><value>%1$d nội dung</value></data>
+  <data name="FloatingPromptContinueWhereLeftOff" xml:space="preserve"><value>Tiếp tục từ chỗ đã dừng.</value></data>
+  <data name="HomeContinueWatchingUpNext" xml:space="preserve"><value>Tiếp theo</value></data>
+  <data name="HomeViewDetails" xml:space="preserve"><value>Xem Chi tiết</value></data>
+  <data name="LibraryEmptyTitle" xml:space="preserve"><value>Thư viện của bạn đang trống</value></data>
+  <data name="LibraryFilterGenre" xml:space="preserve"><value>Thể loại</value></data>
+  <data name="MediaMovie" xml:space="preserve"><value>Phim</value></data>
+  <data name="PartyTitle" xml:space="preserve"><value>Xem chung</value></data>
+  <data name="PlayerActionVideoSettings" xml:space="preserve"><value>Cài đặt video</value></data>
+  <data name="PlayerNextEpisode" xml:space="preserve"><value>Tập tiếp theo</value></data>
+  <data name="PlayerSeekPosition" xml:space="preserve"><value>Vị trí phát lại</value></data>
+  <data name="ProfileManageProfiles" xml:space="preserve"><value>Quản lý hồ sơ</value></data>
+  <data name="ProfileWhoIsWatching" xml:space="preserve"><value>Ai đang xem?</value></data>
+  <data name="SettingsAccountSignOut" xml:space="preserve"><value>Đăng xuất</value></data>
+  <data name="SettingsAppearanceSectionTheme" xml:space="preserve"><value>CHỦ ĐỀ</value></data>
+  <data name="SettingsAppearanceTitle" xml:space="preserve"><value>Giao diện</value></data>
+  <data name="SettingsContinueWatchingClickActionTitle" xml:space="preserve"><value>Khi chọn</value></data>
+  <data name="SettingsContinueWatchingResumePromptTitle" xml:space="preserve"><value>Lời nhắc Tiếp tục xem</value></data>
+  <data name="SettingsContinueWatchingShowPremieresTitle" xml:space="preserve"><value>Hiển thị mục Ra mắt trong Tiếp tục xem</value></data>
+  <data name="SettingsContinueWatchingShowTitle" xml:space="preserve"><value>Hiển thị mục Tiếp tục xem</value></data>
+  <data name="SettingsContinueWatchingShowUnairedNextUpTitle" xml:space="preserve"><value>Hiển thị tập tiếp theo chưa phát sóng</value></data>
+  <data name="SettingsContinueWatchingSortModeTitle" xml:space="preserve"><value>Thứ tự sắp xếp</value></data>
+  <data name="SettingsContinueWatchingStyleCard" xml:space="preserve"><value>Thẻ</value></data>
+  <data name="SettingsContinueWatchingStyleCardDescription" xml:space="preserve"><value>Thẻ ngang kiểu TV</value></data>
+  <data name="SettingsContinueWatchingStylePoster" xml:space="preserve"><value>Poster</value></data>
+  <data name="SettingsContinueWatchingStylePosterDescription" xml:space="preserve"><value>Ưu tiên hiển thị thẻ poster</value></data>
+  <data name="SettingsContinueWatchingStyleWide" xml:space="preserve"><value>Ngang</value></data>
+  <data name="SettingsContinueWatchingStyleWideDescription" xml:space="preserve"><value>Thẻ ngang hiển thị nhiều thông tin hơn</value></data>
+  <data name="SettingsContinueWatchingUpNextTitle" xml:space="preserve"><value>Tiếp theo từ tập xa nhất</value></data>
+  <data name="SettingsContinueWatchingUseEpisodeThumbnailsTitle" xml:space="preserve"><value>Ưu tiên ảnh thu nhỏ trong Tiếp tục xem</value></data>
+  <data name="SettingsDebridCloudLibrary" xml:space="preserve"><value>Thư viện đám mây</value></data>
+  <data name="SettingsMetaBlurUnwatchedEpisodes" xml:space="preserve"><value>Làm mờ tập phim chưa xem.</value></data>
+  <data name="SettingsPlaybackPreferredAudioLanguage" xml:space="preserve"><value>Ngôn ngữ âm thanh ưu tiên</value></data>
+  <data name="SettingsPlaybackSecondaryAudioLanguage" xml:space="preserve"><value>Ngôn ngữ âm thanh phụ</value></data>
+  <data name="SettingsPlaybackSubtitleSize" xml:space="preserve"><value>Cỡ chữ</value></data>
+  <data name="SettingsPlaybackSubtitleTextColor" xml:space="preserve"><value>Màu chữ</value></data>
+  <data name="SettingsPlaybackSubtitleUseForced" xml:space="preserve"><value>Sử dụng phụ đề bắt buộc</value></data>
+  <data name="TrailerEnterFullscreen" xml:space="preserve"><value>Mở toàn màn hình</value></data>
+  <data name="UpcomingSectionTitle" xml:space="preserve"><value>Sắp phát sóng</value></data>
+</root>

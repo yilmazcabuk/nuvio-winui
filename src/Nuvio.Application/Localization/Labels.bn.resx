@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="ActionBack" xml:space="preserve"><value>পিছনে</value></data>
+  <data name="ActionCancel" xml:space="preserve"><value>বাতিল</value></data>
+  <data name="ActionClear" xml:space="preserve"><value>মুছুন</value></data>
+  <data name="ActionClose" xml:space="preserve"><value>বন্ধ করুন</value></data>
+  <data name="ActionDone" xml:space="preserve"><value>সম্পন্ন</value></data>
+  <data name="ActionInstall" xml:space="preserve"><value>ইনস্টল করুন</value></data>
+  <data name="ActionPlay" xml:space="preserve"><value>প্লে</value></data>
+  <data name="ActionRemove" xml:space="preserve"><value>সরান</value></data>
+  <data name="ActionResume" xml:space="preserve"><value>দেখা চালিয়ে যান</value></data>
+  <data name="CatalogEmptyTitle" xml:space="preserve"><value>কোনো শিরোনাম পাওয়া যায়নি</value></data>
+  <data name="CollectionsHeader" xml:space="preserve"><value>কালেকশন</value></data>
+  <data name="ComposeActionOff" xml:space="preserve"><value>বন্ধ</value></data>
+  <data name="ComposeAuthAlreadyHaveAccount" xml:space="preserve"><value>ইতিমধ্যে অ্যাকাউন্ট আছে?</value></data>
+  <data name="ComposeAuthContinueWithoutAccount" xml:space="preserve"><value>অ্যাকাউন্ট ছাড়াই চালিয়ে যান</value></data>
+  <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>অ্যাকাউন্ট তৈরি করুন</value></data>
+  <data name="ComposeAuthDontHaveAccount" xml:space="preserve"><value>কোনো অ্যাকাউন্ট নেই?</value></data>
+  <data name="ComposeAuthEmail" xml:space="preserve"><value>ইমেইল</value></data>
+  <data name="ComposeAuthLinkSignIn" xml:space="preserve"><value>লিঙ্ক দিয়ে সাইন ইন করুন</value></data>
+  <data name="ComposeAuthOrSeparator" xml:space="preserve"><value>অথবা</value></data>
+  <data name="ComposeAuthPassword" xml:space="preserve"><value>পাসওয়ার্ড</value></data>
+  <data name="ComposeAuthSignIn" xml:space="preserve"><value>সাইন ইন</value></data>
+  <data name="ComposeAuthSignInSubtitle" xml:space="preserve"><value>আপনার লাইব্রেরি এবং অগ্রগতি অ্যাক্সেস করতে সাইন ইন করুন</value></data>
+  <data name="ComposeAuthSignUp" xml:space="preserve"><value>সাইন আপ করুন</value></data>
+  <data name="ComposeAuthSignUpSubtitle" xml:space="preserve"><value>ডিভাইস জুড়ে আপনার ডেটা সিঙ্ক করতে সাইন আপ করুন</value></data>
+  <data name="ComposeAuthStoreLocally" xml:space="preserve"><value>আপনার ডেটা শুধুমাত্র এই ডিভাইসেই সেভ থাকবে</value></data>
+  <data name="ComposeAuthTagline" xml:space="preserve"><value>যে কোনো জায়গায় আপনার লাইব্রেরি দেখুন</value></data>
+  <data name="ComposeAuthWelcomeBack" xml:space="preserve"><value>আবার স্বাগতম</value></data>
+  <data name="ComposeNavHome" xml:space="preserve"><value>হোম</value></data>
+  <data name="ComposeNavLibrary" xml:space="preserve"><value>লাইব্রেরি</value></data>
+  <data name="ComposeNavSearch" xml:space="preserve"><value>সার্চ</value></data>
+  <data name="ComposePlayerAudio" xml:space="preserve"><value>অডিও</value></data>
+  <data name="ComposePlayerAudioTracks" xml:space="preserve"><value>অডিও ট্র্যাক</value></data>
+  <data name="ComposePlayerChapterRemaining" xml:space="preserve"><value>%1$s বাকি</value></data>
+  <data name="ComposePlayerChapters" xml:space="preserve"><value>চ্যাপ্টার</value></data>
+  <data name="ComposePlayerClose" xml:space="preserve"><value>প্লেয়ার বন্ধ করুন</value></data>
+  <data name="ComposePlayerEpisodeCodeFull" xml:space="preserve"><value>S%1$d E%2$d</value></data>
+  <data name="ComposePlayerLockControls" xml:space="preserve"><value>প্লেয়ার কন্ট্রোল লক করুন</value></data>
+  <data name="ComposePlayerNoAudioTracksAvailable" xml:space="preserve"><value>কোনো অডিও ট্র্যাক উপলব্ধ নেই</value></data>
+  <data name="ComposePlayerNoStreamsFound" xml:space="preserve"><value>কোনো স্ট্রিম পাওয়া যায়নি</value></data>
+  <data name="ComposePlayerPanelChapters" xml:space="preserve"><value>চ্যাপ্টার (%1$d)</value></data>
+  <data name="ComposePlayerReload" xml:space="preserve"><value>আবার লোড করুন</value></data>
+  <data name="ComposePlayerReset" xml:space="preserve"><value>রিসেট</value></data>
+  <data name="ComposePlayerResizeFit" xml:space="preserve"><value>ফিট</value></data>
+  <data name="ComposePlayerSeekBack10" xml:space="preserve"><value>10 সেকেন্ড পেছনে যান</value></data>
+  <data name="ComposePlayerSeekForward10" xml:space="preserve"><value>10 সেকেন্ড এগিয়ে যান</value></data>
+  <data name="ComposePlayerSources" xml:space="preserve"><value>সোর্স</value></data>
+  <data name="ComposePlayerSpeed" xml:space="preserve"><value>প্লেব্যাক স্পিড</value></data>
+  <data name="ComposePlayerSubs" xml:space="preserve"><value>সাবটাইটেল</value></data>
+  <data name="ComposePlayerSubtitleDelay" xml:space="preserve"><value>সাবটাইটেল ডিলে</value></data>
+  <data name="ComposePlayerSubtitles" xml:space="preserve"><value>সাবটাইটেল</value></data>
+  <data name="ComposePlayerUnlockControls" xml:space="preserve"><value>প্লেয়ার কন্ট্রোল আনলক করুন</value></data>
+  <data name="ComposePlayerVolume" xml:space="preserve"><value>ভলিউম</value></data>
+  <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>আপনি দেখছেন</value></data>
+  <data name="ComposeProfileAddProfile" xml:space="preserve"><value>প্রোফাইল যোগ করুন</value></data>
+  <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>ডিসকভার</value></data>
+  <data name="ComposeSearchRecentSearches" xml:space="preserve"><value>সাম্প্রতিক সার্চ</value></data>
+  <data name="ComposeSettingsPageContinueWatching" xml:space="preserve"><value>দেখা চালিয়ে যান</value></data>
+  <data name="ComposeSettingsPageMediaServers" xml:space="preserve"><value>মিডিয়া সার্ভার</value></data>
+  <data name="ComposeSettingsPagePlayback" xml:space="preserve"><value>প্লেব্যাক</value></data>
+  <data name="ComposeSettingsPagePlugins" xml:space="preserve"><value>প্লাগইন</value></data>
+  <data name="ComposeSettingsPageTracking" xml:space="preserve"><value>ট্র্যাকিং</value></data>
+  <data name="ComposeSettingsRootDownloadsTitle" xml:space="preserve"><value>ডাউনলোড</value></data>
+  <data name="ComposeSettingsRootSwitchProfileTitle" xml:space="preserve"><value>প্রোফাইল পরিবর্তন করুন</value></data>
+  <data name="DiscoverCatalog" xml:space="preserve"><value>ক্যাটালগ</value></data>
+  <data name="DiscoverType" xml:space="preserve"><value>প্রকার</value></data>
+  <data name="DownloadsEmptyTitle" xml:space="preserve"><value>এখনো কোনো ডাউনলোড হয়নি</value></data>
+  <data name="DownloadsOpenDirectory" xml:space="preserve"><value>ডাউনলোড ফোল্ডার খুলুন</value></data>
+  <data name="DownloadsSectionActive" xml:space="preserve"><value>সক্রিয়</value></data>
+  <data name="FloatingPromptContinueWhereLeftOff" xml:space="preserve"><value>যেখান থেকে ছেড়েছিলেন সেখান থেকে দেখা চালিয়ে যান</value></data>
+  <data name="HomeContinueWatchingUpNext" xml:space="preserve"><value>পরবর্তী পর্ব</value></data>
+  <data name="HomeViewDetails" xml:space="preserve"><value>বিস্তারিত দেখুন</value></data>
+  <data name="LibraryEmptyTitle" xml:space="preserve"><value>আপনার লাইব্রেরি খালি</value></data>
+  <data name="MediaMovie" xml:space="preserve"><value>মুভি</value></data>
+  <data name="PartyTitle" xml:space="preserve"><value>ওয়াচ পার্টি</value></data>
+  <data name="PlayerActionVideoSettings" xml:space="preserve"><value>ভিডিও সেটিংস</value></data>
+  <data name="PlayerNextEpisode" xml:space="preserve"><value>পরবর্তী পর্ব</value></data>
+  <data name="PlayerSeekPosition" xml:space="preserve"><value>প্লেব্যাক অবস্থান</value></data>
+  <data name="ProfileManageProfiles" xml:space="preserve"><value>প্রোফাইল ম্যানেজ করুন</value></data>
+  <data name="ProfileWhoIsWatching" xml:space="preserve"><value>কে দেখছেন?</value></data>
+  <data name="SettingsAccountSignOut" xml:space="preserve"><value>সাইন আউট</value></data>
+  <data name="SettingsAppearanceSectionTheme" xml:space="preserve"><value>থিম</value></data>
+  <data name="SettingsAppearanceTitle" xml:space="preserve"><value>অ্যাপিয়ারেন্স</value></data>
+  <data name="SettingsContinueWatchingResumePromptTitle" xml:space="preserve"><value>অ্যাপ চালুর সময় রিজিউম প্রম্পট</value></data>
+  <data name="SettingsContinueWatchingShowTitle" xml:space="preserve"><value>'দেখা চালিয়ে যান' দেখান</value></data>
+  <data name="SettingsContinueWatchingShowUnairedNextUpTitle" xml:space="preserve"><value>অপ্রচারিত পরবর্তী পর্বগুলো দেখান</value></data>
+  <data name="SettingsContinueWatchingSortModeTitle" xml:space="preserve"><value>সাজানোর ক্রম</value></data>
+  <data name="SettingsContinueWatchingStyleCard" xml:space="preserve"><value>কার্ড</value></data>
+  <data name="SettingsContinueWatchingStyleCardDescription" xml:space="preserve"><value>টিভি-স্টাইল ল্যান্ডস্কেপ কার্ড</value></data>
+  <data name="SettingsContinueWatchingStylePoster" xml:space="preserve"><value>পোস্টার</value></data>
+  <data name="SettingsContinueWatchingStylePosterDescription" xml:space="preserve"><value>আর্টওয়ার্ক-প্রধান পোস্টার কার্ড</value></data>
+  <data name="SettingsContinueWatchingStyleWide" xml:space="preserve"><value>প্রশস্ত</value></data>
+  <data name="SettingsContinueWatchingStyleWideDescription" xml:space="preserve"><value>তথ্যসমৃদ্ধ আনুভূমিক কার্ড</value></data>
+  <data name="SettingsContinueWatchingUpNextTitle" xml:space="preserve"><value>সর্বশেষ পর্বের ভিত্তিতে পরবর্তী পর্ব</value></data>
+  <data name="SettingsContinueWatchingUseEpisodeThumbnailsTitle" xml:space="preserve"><value>'দেখা চালিয়ে যান'-এ পর্বের থাম্বনেইলকে অগ্রাধিকার দিন</value></data>
+  <data name="SettingsDebridCloudLibrary" xml:space="preserve"><value>ক্লাউড লাইব্রেরি</value></data>
+  <data name="SettingsMetaBlurUnwatchedEpisodes" xml:space="preserve"><value>না-দেখা পর্বগুলো ব্লার করুন</value></data>
+  <data name="SettingsPlaybackPreferredAudioLanguage" xml:space="preserve"><value>পছন্দের অডিও ভাষা</value></data>
+  <data name="SettingsPlaybackSecondaryAudioLanguage" xml:space="preserve"><value>দ্বিতীয় পছন্দের অডিও ভাষা</value></data>
+  <data name="SettingsPlaybackSubtitleSize" xml:space="preserve"><value>সাবটাইটেল সাইজ</value></data>
+  <data name="SettingsPlaybackSubtitleTextColor" xml:space="preserve"><value>টেক্সট কালার</value></data>
+  <data name="SettingsPlaybackSubtitleUseForced" xml:space="preserve"><value>ফোর্সড সাবটাইটেল ব্যবহার করুন</value></data>
+  <data name="TrailerEnterFullscreen" xml:space="preserve"><value>ফুলস্ক্রিন করুন</value></data>
+  <data name="UpcomingSectionTitle" xml:space="preserve"><value>আসন্ন</value></data>
+</root>

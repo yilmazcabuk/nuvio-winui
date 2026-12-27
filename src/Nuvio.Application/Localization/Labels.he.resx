@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="ActionBack" xml:space="preserve"><value>חזרה</value></data>
+  <data name="ActionCancel" xml:space="preserve"><value>ביטול</value></data>
+  <data name="ActionClear" xml:space="preserve"><value>ניקוי</value></data>
+  <data name="ActionClose" xml:space="preserve"><value>סגירה</value></data>
+  <data name="ActionDone" xml:space="preserve"><value>סיום</value></data>
+  <data name="ActionFullscreen" xml:space="preserve"><value>מסך מלא</value></data>
+  <data name="ActionInstall" xml:space="preserve"><value>התקנה</value></data>
+  <data name="ActionPlay" xml:space="preserve"><value>הפעלה</value></data>
+  <data name="ActionRemove" xml:space="preserve"><value>הסרה</value></data>
+  <data name="ActionResume" xml:space="preserve"><value>המשך</value></data>
+  <data name="CatalogEmptyTitle" xml:space="preserve"><value>לא נמצאו כותרות</value></data>
+  <data name="CollectionsHeader" xml:space="preserve"><value>אוספים</value></data>
+  <data name="ComposeActionOff" xml:space="preserve"><value>כבוי</value></data>
+  <data name="ComposeAuthAlreadyHaveAccount" xml:space="preserve"><value>כבר יש לך חשבון?</value></data>
+  <data name="ComposeAuthContinueWithoutAccount" xml:space="preserve"><value>המשך ללא חשבון</value></data>
+  <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>יצירת חשבון</value></data>
+  <data name="ComposeAuthDontHaveAccount" xml:space="preserve"><value>אין לך חשבון?</value></data>
+  <data name="ComposeAuthEmail" xml:space="preserve"><value>אימייל</value></data>
+  <data name="ComposeAuthLinkSignIn" xml:space="preserve"><value>התחברות באמצעות קישור</value></data>
+  <data name="ComposeAuthOrSeparator" xml:space="preserve"><value>או</value></data>
+  <data name="ComposeAuthPassword" xml:space="preserve"><value>סיסמה</value></data>
+  <data name="ComposeAuthSignIn" xml:space="preserve"><value>התחברות</value></data>
+  <data name="ComposeAuthSignInSubtitle" xml:space="preserve"><value>יש להתחבר כדי לגשת לספרייה ולהתקדמות שלך</value></data>
+  <data name="ComposeAuthSignUp" xml:space="preserve"><value>הרשמה</value></data>
+  <data name="ComposeAuthSignUpSubtitle" xml:space="preserve"><value>יש להירשם כדי לסנכרן את הנתונים בין מכשירים</value></data>
+  <data name="ComposeAuthStoreLocally" xml:space="preserve"><value>הנתונים שלך יישמרו באופן מקומי בלבד</value></data>
+  <data name="ComposeAuthTagline" xml:space="preserve"><value>צפייה בספרייה שלך, בכל מקום</value></data>
+  <data name="ComposeAuthWelcomeBack" xml:space="preserve"><value>ברוכים השבים</value></data>
+  <data name="ComposeNavHome" xml:space="preserve"><value>בית</value></data>
+  <data name="ComposeNavLibrary" xml:space="preserve"><value>ספרייה</value></data>
+  <data name="ComposeNavSearch" xml:space="preserve"><value>חיפוש</value></data>
+  <data name="ComposeNavSettings" xml:space="preserve"><value>הגדרות</value></data>
+  <data name="ComposePlayerAudio" xml:space="preserve"><value>שמע</value></data>
+  <data name="ComposePlayerAudioTracks" xml:space="preserve"><value>רצועות שמע</value></data>
+  <data name="ComposePlayerChapterRemaining" xml:space="preserve"><value>נותרו %1$s</value></data>
+  <data name="ComposePlayerChapters" xml:space="preserve"><value>מקטעים</value></data>
+  <data name="ComposePlayerClose" xml:space="preserve"><value>סגירת הנגן</value></data>
+  <data name="ComposePlayerEpisodeCodeFull" xml:space="preserve"><value>S%1$d E%2$d</value></data>
+  <data name="ComposePlayerLockControls" xml:space="preserve"><value>נעילת פקדי הנגן</value></data>
+  <data name="ComposePlayerNoAudioTracksAvailable" xml:space="preserve"><value>אין רצועות שמע זמינות</value></data>
+  <data name="ComposePlayerNoStreamsFound" xml:space="preserve"><value>לא נמצאו מקורות. לכו לקולנוע.</value></data>
+  <data name="ComposePlayerPanelChapters" xml:space="preserve"><value>מקטעים (%1$d)</value></data>
+  <data name="ComposePlayerPictureInPicture" xml:space="preserve"><value>תמונה בתוך תמונה</value></data>
+  <data name="ComposePlayerReload" xml:space="preserve"><value>טעינה מחדש</value></data>
+  <data name="ComposePlayerReset" xml:space="preserve"><value>איפוס</value></data>
+  <data name="ComposePlayerResizeFit" xml:space="preserve"><value>התאמה</value></data>
+  <data name="ComposePlayerSeekBack10" xml:space="preserve"><value>דילוג אחורה 10 שניות</value></data>
+  <data name="ComposePlayerSeekForward10" xml:space="preserve"><value>דילוג קדימה 10 שניות</value></data>
+  <data name="ComposePlayerSources" xml:space="preserve"><value>מקורות</value></data>
+  <data name="ComposePlayerSpeed" xml:space="preserve"><value>מהירות הפעלה</value></data>
+  <data name="ComposePlayerSubs" xml:space="preserve"><value>כתוביות</value></data>
+  <data name="ComposePlayerSubtitleDelay" xml:space="preserve"><value>השהיית כתוביות</value></data>
+  <data name="ComposePlayerSubtitles" xml:space="preserve"><value>כתוביות</value></data>
+  <data name="ComposePlayerUnlockControls" xml:space="preserve"><value>ביטול נעילת פקדי הנגן</value></data>
+  <data name="ComposePlayerVolume" xml:space="preserve"><value>עוצמת קול</value></data>
+  <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>על המסך עכשיו</value></data>
+  <data name="ComposeProfileAddProfile" xml:space="preserve"><value>הוספת פרופיל</value></data>
+  <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>גילוי</value></data>
+  <data name="ComposeSearchRecentSearches" xml:space="preserve"><value>חיפושים אחרונים</value></data>
+  <data name="ComposeSettingsPageContinueWatching" xml:space="preserve"><value>המשך צפייה</value></data>
+  <data name="ComposeSettingsPageMediaServers" xml:space="preserve"><value>שרתי מדיה</value></data>
+  <data name="ComposeSettingsPagePlayback" xml:space="preserve"><value>הפעלה</value></data>
+  <data name="ComposeSettingsPagePlugins" xml:space="preserve"><value>פלאגינים</value></data>
+  <data name="ComposeSettingsPageTracking" xml:space="preserve"><value>מעקב</value></data>
+  <data name="ComposeSettingsRootDownloadsTitle" xml:space="preserve"><value>הורדות</value></data>
+  <data name="ComposeSettingsRootSwitchProfileTitle" xml:space="preserve"><value>החלפת פרופיל</value></data>
+  <data name="DiscoverCatalog" xml:space="preserve"><value>קטלוג</value></data>
+  <data name="DiscoverType" xml:space="preserve"><value>סוג</value></data>
+  <data name="DownloadsEmptyTitle" xml:space="preserve"><value>עדיין אין הורדות</value></data>
+  <data name="DownloadsOpenDirectory" xml:space="preserve"><value>פתיחת תיקיית ההורדות</value></data>
+  <data name="DownloadsPauseAll" xml:space="preserve"><value>השהיית הכול</value></data>
+  <data name="DownloadsResumeAll" xml:space="preserve"><value>חידוש הכול</value></data>
+  <data name="DownloadsSectionActive" xml:space="preserve"><value>פעילות</value></data>
+  <data name="DownloadsSectionDownloaded" xml:space="preserve"><value>הורדו</value></data>
+  <data name="DownloadsTitles_one" xml:space="preserve"><value>כותרת אחת</value></data>
+  <data name="DownloadsTitles_two" xml:space="preserve"><value>שתי כותרות</value></data>
+  <data name="DownloadsTitles_other" xml:space="preserve"><value>%1$d כותרות</value></data>
+  <data name="FloatingPromptContinueWhereLeftOff" xml:space="preserve"><value>המשך מהמקום שבו הפסקת</value></data>
+  <data name="HomeContinueWatchingUpNext" xml:space="preserve"><value>הפרק הבא</value></data>
+  <data name="HomeViewDetails" xml:space="preserve"><value>הצגת פרטים</value></data>
+  <data name="LibraryEmptyTitle" xml:space="preserve"><value>הספרייה שלך ריקה</value></data>
+  <data name="LibraryFilterGenre" xml:space="preserve"><value>ז׳אנר</value></data>
+  <data name="MediaMovie" xml:space="preserve"><value>סרט</value></data>
+  <data name="PartyTitle" xml:space="preserve"><value>מסיבת צפייה</value></data>
+  <data name="PlayerActionVideoSettings" xml:space="preserve"><value>הגדרות וידאו</value></data>
+  <data name="PlayerNextEpisode" xml:space="preserve"><value>הפרק הבא</value></data>
+  <data name="PlayerSeekPosition" xml:space="preserve"><value>מיקום ההפעלה</value></data>
+  <data name="ProfileManageProfiles" xml:space="preserve"><value>ניהול פרופילים</value></data>
+  <data name="ProfileWhoIsWatching" xml:space="preserve"><value>מי צופה?</value></data>
+  <data name="SettingsAccountSignOut" xml:space="preserve"><value>התנתקות</value></data>
+  <data name="SettingsAppearanceSectionTheme" xml:space="preserve"><value>ערכת נושא</value></data>
+  <data name="SettingsAppearanceTitle" xml:space="preserve"><value>מראה</value></data>
+  <data name="SettingsContinueWatchingClickActionTitle" xml:space="preserve"><value>בעת בחירה</value></data>
+  <data name="SettingsContinueWatchingResumePromptTitle" xml:space="preserve"><value>הודעת המשך בעת הפעלה</value></data>
+  <data name="SettingsContinueWatchingShowTitle" xml:space="preserve"><value>הצגת המשך צפייה</value></data>
+  <data name="SettingsContinueWatchingShowUnairedNextUpTitle" xml:space="preserve"><value>הצגת פרקים שטרם שודרו, גם כן</value></data>
+  <data name="SettingsContinueWatchingSortModeTitle" xml:space="preserve"><value>סדר מיון</value></data>
+  <data name="SettingsContinueWatchingStyleCard" xml:space="preserve"><value>כרטיס</value></data>
+  <data name="SettingsContinueWatchingStyleCardDescription" xml:space="preserve"><value>כרטיס לרוחב בסגנון טלוויזיה</value></data>
+  <data name="SettingsContinueWatchingStylePoster" xml:space="preserve"><value>פוסטר</value></data>
+  <data name="SettingsContinueWatchingStylePosterDescription" xml:space="preserve"><value>כרטיס פוסטר שמתמקד בתמונה</value></data>
+  <data name="SettingsContinueWatchingStyleWide" xml:space="preserve"><value>רחב</value></data>
+  <data name="SettingsContinueWatchingStyleWideDescription" xml:space="preserve"><value>כרטיס אופקי עתיר מידע</value></data>
+  <data name="SettingsContinueWatchingUpNextTitle" xml:space="preserve"><value>הפרק הבא מהפרק הרחוק ביותר</value></data>
+  <data name="SettingsContinueWatchingUseEpisodeThumbnailsTitle" xml:space="preserve"><value>העדפת תמונות ממוזערות של פרקים ב"המשך צפייה"</value></data>
+  <data name="SettingsDebridCloudLibrary" xml:space="preserve"><value>ספריית ענן</value></data>
+  <data name="SettingsMetaBlurUnwatchedEpisodes" xml:space="preserve"><value>טשטוש פרקים שלא נצפו</value></data>
+  <data name="SettingsPlaybackPreferredAudioLanguage" xml:space="preserve"><value>שפת שמע מועדפת</value></data>
+  <data name="SettingsPlaybackSecondaryAudioLanguage" xml:space="preserve"><value>שפת שמע משנית</value></data>
+  <data name="SettingsPlaybackSubtitleSize" xml:space="preserve"><value>גודל כתוביות</value></data>
+  <data name="SettingsPlaybackSubtitleTextColor" xml:space="preserve"><value>צבע טקסט</value></data>
+  <data name="SettingsPlaybackSubtitleUseForced" xml:space="preserve"><value>שימוש בכתוביות כפויות</value></data>
+  <data name="TrailerEnterFullscreen" xml:space="preserve"><value>כניסה למסך מלא</value></data>
+  <data name="UpcomingSectionTitle" xml:space="preserve"><value>עתידי</value></data>
+</root>

@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="ActionBack" xml:space="preserve"><value>Πίσω</value></data>
+  <data name="ActionCancel" xml:space="preserve"><value>Άκυρο</value></data>
+  <data name="ActionClear" xml:space="preserve"><value>Εκκαθάριση</value></data>
+  <data name="ActionClose" xml:space="preserve"><value>Κλείσιμο</value></data>
+  <data name="ActionDone" xml:space="preserve"><value>Τέλος</value></data>
+  <data name="ActionInstall" xml:space="preserve"><value>Εγκατάσταση</value></data>
+  <data name="ActionPlay" xml:space="preserve"><value>Αναπαραγωγή</value></data>
+  <data name="ActionRemove" xml:space="preserve"><value>Αφαίρεση</value></data>
+  <data name="ActionResume" xml:space="preserve"><value>Συνέχεια</value></data>
+  <data name="CalendarTitle" xml:space="preserve"><value>Ημερολόγιο</value></data>
+  <data name="CatalogEmptyTitle" xml:space="preserve"><value>Δεν βρέθηκαν τίτλοι</value></data>
+  <data name="CollectionsHeader" xml:space="preserve"><value>Συλλογές</value></data>
+  <data name="ComposeActionOff" xml:space="preserve"><value>Απενεργοποίηση</value></data>
+  <data name="ComposeAuthAlreadyHaveAccount" xml:space="preserve"><value>Έχετε ήδη λογαριασμό;</value></data>
+  <data name="ComposeAuthContinueWithoutAccount" xml:space="preserve"><value>Συνέχεια χωρίς λογαριασμό</value></data>
+  <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>Δημιουργία λογαριασμού</value></data>
+  <data name="ComposeAuthDontHaveAccount" xml:space="preserve"><value>Δεν έχετε λογαριασμό;</value></data>
+  <data name="ComposeAuthEmail" xml:space="preserve"><value>Ηλεκτρονικό ταχυδρομείο</value></data>
+  <data name="ComposeAuthLinkSignIn" xml:space="preserve"><value>Σύνδεση με σύνδεσμο</value></data>
+  <data name="ComposeAuthOrSeparator" xml:space="preserve"><value>ή</value></data>
+  <data name="ComposeAuthPassword" xml:space="preserve"><value>Κωδικός</value></data>
+  <data name="ComposeAuthSignIn" xml:space="preserve"><value>Σύνδεση</value></data>
+  <data name="ComposeAuthSignInSubtitle" xml:space="preserve"><value>Συνδεθείτε για να αποκτήσετε πρόσβαση στη βιβλιοθήκη και την πρόοδό σας</value></data>
+  <data name="ComposeAuthSignUp" xml:space="preserve"><value>Εγγραφή</value></data>
+  <data name="ComposeAuthSignUpSubtitle" xml:space="preserve"><value>Εγγραφείτε για να συγχρονίσετε τα δεδομένα σας σε όλες τις συσκευές</value></data>
+  <data name="ComposeAuthStoreLocally" xml:space="preserve"><value>Τα δεδομένα σας θα αποθηκευτούν μόνο τοπικά</value></data>
+  <data name="ComposeAuthTagline" xml:space="preserve"><value>Δείτε τη βιβλιοθήκη σας, παντού</value></data>
+  <data name="ComposeAuthWelcomeBack" xml:space="preserve"><value>Καλώς ορίσατε ξανά</value></data>
+  <data name="ComposeNavHome" xml:space="preserve"><value>Αρχική</value></data>
+  <data name="ComposeNavLibrary" xml:space="preserve"><value>Βιβλιοθήκη</value></data>
+  <data name="ComposeNavSearch" xml:space="preserve"><value>Αναζήτηση</value></data>
+  <data name="ComposeNavSettings" xml:space="preserve"><value>Ρυθμίσεις</value></data>
+  <data name="ComposePlayerAudio" xml:space="preserve"><value>Ήχος</value></data>
+  <data name="ComposePlayerAudioTracks" xml:space="preserve"><value>Κομμάτια ήχου</value></data>
+  <data name="ComposePlayerChapterRemaining" xml:space="preserve"><value>Απομένουν %1$s</value></data>
+  <data name="ComposePlayerChapters" xml:space="preserve"><value>Κεφάλαια</value></data>
+  <data name="ComposePlayerClose" xml:space="preserve"><value>Κλείσιμο προγράμματος αναπαραγωγής</value></data>
+  <data name="ComposePlayerEpisodeCodeFull" xml:space="preserve"><value>S%1$d E%2$d</value></data>
+  <data name="ComposePlayerLockControls" xml:space="preserve"><value>Κλείδωμα ελέγχων αναπαραγωγής</value></data>
+  <data name="ComposePlayerNoAudioTracksAvailable" xml:space="preserve"><value>Δεν υπάρχουν διαθέσιμα κομμάτια ήχου</value></data>
+  <data name="ComposePlayerNoStreamsFound" xml:space="preserve"><value>Δεν βρέθηκαν ροές</value></data>
+  <data name="ComposePlayerPanelChapters" xml:space="preserve"><value>Κεφάλαια (%1$d)</value></data>
+  <data name="ComposePlayerReload" xml:space="preserve"><value>Επαναφόρτωση</value></data>
+  <data name="ComposePlayerReset" xml:space="preserve"><value>Επαναφορά</value></data>
+  <data name="ComposePlayerResizeFit" xml:space="preserve"><value>Προσαρμογή</value></data>
+  <data name="ComposePlayerSeekBack10" xml:space="preserve"><value>Μετακίνηση 10 δευτερόλεπτα πίσω</value></data>
+  <data name="ComposePlayerSeekForward10" xml:space="preserve"><value>Μετακίνηση 10 δευτερόλεπτα μπροστά</value></data>
+  <data name="ComposePlayerSources" xml:space="preserve"><value>Πηγές</value></data>
+  <data name="ComposePlayerSpeed" xml:space="preserve"><value>Ταχύτητα αναπαραγωγής</value></data>
+  <data name="ComposePlayerSubs" xml:space="preserve"><value>Υπότιτλοι</value></data>
+  <data name="ComposePlayerSubtitleDelay" xml:space="preserve"><value>Καθυστέρηση υποτίτλων</value></data>
+  <data name="ComposePlayerSubtitles" xml:space="preserve"><value>Υπότιτλοι</value></data>
+  <data name="ComposePlayerUnlockControls" xml:space="preserve"><value>Ξεκλείδωμα ελέγχων αναπαραγωγής</value></data>
+  <data name="ComposePlayerVolume" xml:space="preserve"><value>Ένταση ήχου</value></data>
+  <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>Παρακολουθείτε</value></data>
+  <data name="ComposeProfileAddProfile" xml:space="preserve"><value>Προσθήκη προφίλ</value></data>
+  <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>Εξερεύνηση</value></data>
+  <data name="ComposeSearchRecentSearches" xml:space="preserve"><value>Πρόσφατες Αναζητήσεις</value></data>
+  <data name="ComposeSettingsPageContinueWatching" xml:space="preserve"><value>Συνέχεια παρακολούθησης</value></data>
+  <data name="ComposeSettingsPageMediaServers" xml:space="preserve"><value>Διακομιστές πολυμέσων</value></data>
+  <data name="ComposeSettingsPagePlayback" xml:space="preserve"><value>Αναπαραγωγή</value></data>
+  <data name="ComposeSettingsPagePlugins" xml:space="preserve"><value>Αποθετήρια πρόσθετων</value></data>
+  <data name="ComposeSettingsPageTracking" xml:space="preserve"><value>Παρακολούθηση</value></data>
+  <data name="ComposeSettingsRootDownloadsTitle" xml:space="preserve"><value>Λήψεις</value></data>
+  <data name="ComposeSettingsRootSwitchProfileTitle" xml:space="preserve"><value>Εναλλαγή προφίλ</value></data>
+  <data name="CwPremiere" xml:space="preserve"><value>Πρεμιέρα</value></data>
+  <data name="CwPremiereInDays_one" xml:space="preserve"><value>Πρεμιέρα σε %1$d ημέρα</value></data>
+  <data name="CwPremiereInDays_other" xml:space="preserve"><value>Πρεμιέρα σε %1$d ημέρες</value></data>
+  <data name="CwPremiereToday" xml:space="preserve"><value>Πρεμιέρα σήμερα</value></data>
+  <data name="CwPremiereTomorrow" xml:space="preserve"><value>Πρεμιέρα αύριο</value></data>
+  <data name="DiscoverCatalog" xml:space="preserve"><value>Κατάλογος</value></data>
+  <data name="DiscoverType" xml:space="preserve"><value>Τύπος</value></data>
+  <data name="DownloadsEmptyTitle" xml:space="preserve"><value>Δεν υπάρχουν λήψεις ακόμα</value></data>
+  <data name="DownloadsOpenDirectory" xml:space="preserve"><value>Άνοιγμα φακέλου λήψεων</value></data>
+  <data name="DownloadsPauseAll" xml:space="preserve"><value>Παύση όλων</value></data>
+  <data name="DownloadsResumeAll" xml:space="preserve"><value>Συνέχιση όλων</value></data>
+  <data name="DownloadsSectionActive" xml:space="preserve"><value>Ενεργές</value></data>
+  <data name="DownloadsSectionDownloaded" xml:space="preserve"><value>Ληφθέντα</value></data>
+  <data name="DownloadsTitles_one" xml:space="preserve"><value>%1$d τίτλος</value></data>
+  <data name="DownloadsTitles_other" xml:space="preserve"><value>%1$d τίτλοι</value></data>
+  <data name="FloatingPromptContinueWhereLeftOff" xml:space="preserve"><value>Συνέχεια από εκεί που σταματήσατε</value></data>
+  <data name="HomeContinueWatchingUpNext" xml:space="preserve"><value>Επόμενο</value></data>
+  <data name="HomeViewDetails" xml:space="preserve"><value>Προβολή λεπτομερειών</value></data>
+  <data name="LibraryEmptyTitle" xml:space="preserve"><value>Η βιβλιοθήκη σας είναι κενή</value></data>
+  <data name="LibraryFilterGenre" xml:space="preserve"><value>Είδος</value></data>
+  <data name="MediaMovie" xml:space="preserve"><value>Ταινία</value></data>
+  <data name="PartyTitle" xml:space="preserve"><value>Πάρτι προβολής</value></data>
+  <data name="PlayerActionVideoSettings" xml:space="preserve"><value>Ρυθμίσεις βίντεο</value></data>
+  <data name="PlayerNextEpisode" xml:space="preserve"><value>Επόμενο επεισόδιο</value></data>
+  <data name="PlayerSeekPosition" xml:space="preserve"><value>Θέση αναπαραγωγής</value></data>
+  <data name="ProfileManageProfiles" xml:space="preserve"><value>Διαχείριση προφίλ</value></data>
+  <data name="ProfileWhoIsWatching" xml:space="preserve"><value>Ποιος παρακολουθεί;</value></data>
+  <data name="SettingsAccountSignOut" xml:space="preserve"><value>Αποσύνδεση</value></data>
+  <data name="SettingsAppearanceSectionTheme" xml:space="preserve"><value>ΘΕΜΑ</value></data>
+  <data name="SettingsAppearanceTitle" xml:space="preserve"><value>Εμφάνιση εφαρμογής</value></data>
+  <data name="SettingsContinueWatchingClickActionTitle" xml:space="preserve"><value>Κατά την επιλογή</value></data>
+  <data name="SettingsContinueWatchingResumePromptTitle" xml:space="preserve"><value>Προτροπή συνέχισης κατά την εκκίνηση</value></data>
+  <data name="SettingsContinueWatchingShowTitle" xml:space="preserve"><value>Εμφάνιση συνέχειας παρακολούθησης</value></data>
+  <data name="SettingsContinueWatchingShowUnairedNextUpTitle" xml:space="preserve"><value>Εμφάνιση επερχόμενων επεισοδίων στο Επόμενο</value></data>
+  <data name="SettingsContinueWatchingSortModeTitle" xml:space="preserve"><value>Σειρά ταξινόμησης</value></data>
+  <data name="SettingsContinueWatchingStyleCard" xml:space="preserve"><value>Κάρτα</value></data>
+  <data name="SettingsContinueWatchingStyleCardDescription" xml:space="preserve"><value>Οριζόντια κάρτα σε στυλ τηλεόρασης</value></data>
+  <data name="SettingsContinueWatchingStylePoster" xml:space="preserve"><value>Αφίσα</value></data>
+  <data name="SettingsContinueWatchingStylePosterDescription" xml:space="preserve"><value>Κάρτα αφίσας με έμφαση στην εικόνα</value></data>
+  <data name="SettingsContinueWatchingStyleWide" xml:space="preserve"><value>Πλατύ</value></data>
+  <data name="SettingsContinueWatchingStyleWideDescription" xml:space="preserve"><value>Οριζόντια κάρτα με πλούσιες πληροφορίες</value></data>
+  <data name="SettingsContinueWatchingUpNextTitle" xml:space="preserve"><value>Επόμενο από το πιο προχωρημένο επεισόδιο</value></data>
+  <data name="SettingsContinueWatchingUseEpisodeThumbnailsTitle" xml:space="preserve"><value>Προτίμηση μικρογραφιών επεισοδίου στη Συνέχεια παρακολούθησης</value></data>
+  <data name="SettingsDebridCloudLibrary" xml:space="preserve"><value>Βιβλιοθήκη Cloud</value></data>
+  <data name="SettingsMetaBlurUnwatchedEpisodes" xml:space="preserve"><value>Θόλωμα μη προβληθέντων επεισοδίων</value></data>
+  <data name="SettingsPlaybackPreferredAudioLanguage" xml:space="preserve"><value>Προτιμώμενη γλώσσα ήχου</value></data>
+  <data name="SettingsPlaybackSecondaryAudioLanguage" xml:space="preserve"><value>Δευτερεύουσα γλώσσα ήχου</value></data>
+  <data name="SettingsPlaybackSubtitleSize" xml:space="preserve"><value>Μέγεθος υποτίτλων</value></data>
+  <data name="SettingsPlaybackSubtitleTextColor" xml:space="preserve"><value>Χρώμα κειμένου</value></data>
+  <data name="SettingsPlaybackSubtitleUseForced" xml:space="preserve"><value>Χρήση αναγκαστικών υποτίτλων</value></data>
+  <data name="TrailerEnterFullscreen" xml:space="preserve"><value>Μετάβαση σε πλήρη οθόνη</value></data>
+  <data name="UpcomingSectionTitle" xml:space="preserve"><value>Επερχόμενα</value></data>
+</root>

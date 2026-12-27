@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="ActionBack" xml:space="preserve"><value>Natrag</value></data>
+  <data name="ActionCancel" xml:space="preserve"><value>Odustani</value></data>
+  <data name="ActionClear" xml:space="preserve"><value>Očisti</value></data>
+  <data name="ActionClose" xml:space="preserve"><value>Zatvori</value></data>
+  <data name="ActionDone" xml:space="preserve"><value>Gotovo</value></data>
+  <data name="ActionInstall" xml:space="preserve"><value>Instaliraj</value></data>
+  <data name="ActionPlay" xml:space="preserve"><value>Reproduciraj</value></data>
+  <data name="ActionRemove" xml:space="preserve"><value>Ukloni</value></data>
+  <data name="ActionResume" xml:space="preserve"><value>Nastavi</value></data>
+  <data name="CatalogEmptyTitle" xml:space="preserve"><value>Nisu pronađeni naslovi</value></data>
+  <data name="CollectionsHeader" xml:space="preserve"><value>Zbirke</value></data>
+  <data name="ComposeActionOff" xml:space="preserve"><value>Isključeno</value></data>
+  <data name="ComposeAuthAlreadyHaveAccount" xml:space="preserve"><value>Već imate račun?</value></data>
+  <data name="ComposeAuthContinueWithoutAccount" xml:space="preserve"><value>Nastavi bez računa</value></data>
+  <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>Stvori račun</value></data>
+  <data name="ComposeAuthDontHaveAccount" xml:space="preserve"><value>Nemate račun?</value></data>
+  <data name="ComposeAuthEmail" xml:space="preserve"><value>E-pošta</value></data>
+  <data name="ComposeAuthLinkSignIn" xml:space="preserve"><value>Prijavite se putem veze</value></data>
+  <data name="ComposeAuthOrSeparator" xml:space="preserve"><value>ili</value></data>
+  <data name="ComposeAuthPassword" xml:space="preserve"><value>Lozinka</value></data>
+  <data name="ComposeAuthSignIn" xml:space="preserve"><value>Prijava</value></data>
+  <data name="ComposeAuthSignInSubtitle" xml:space="preserve"><value>Prijavite se za pristup svojoj medijateci i napretku</value></data>
+  <data name="ComposeAuthSignUp" xml:space="preserve"><value>Registracija</value></data>
+  <data name="ComposeAuthSignUpSubtitle" xml:space="preserve"><value>Registrirajte se za sinkronizaciju podataka na svim uređajima</value></data>
+  <data name="ComposeAuthStoreLocally" xml:space="preserve"><value>Vaši podaci bit će pohranjeni samo lokalno</value></data>
+  <data name="ComposeAuthTagline" xml:space="preserve"><value>Gledajte svoju medijateku, bilo gdje</value></data>
+  <data name="ComposeAuthWelcomeBack" xml:space="preserve"><value>Dobro došli natrag</value></data>
+  <data name="ComposeNavHome" xml:space="preserve"><value>Početna</value></data>
+  <data name="ComposeNavLibrary" xml:space="preserve"><value>Medijateka</value></data>
+  <data name="ComposeNavSearch" xml:space="preserve"><value>Pretraživanje</value></data>
+  <data name="ComposePlayerAudio" xml:space="preserve"><value>Zvuk</value></data>
+  <data name="ComposePlayerAudioTracks" xml:space="preserve"><value>Zvučni zapisi</value></data>
+  <data name="ComposePlayerClose" xml:space="preserve"><value>Zatvori reproduktor</value></data>
+  <data name="ComposePlayerEpisodeCodeFull" xml:space="preserve"><value>S%1$d E%2$d</value></data>
+  <data name="ComposePlayerLockControls" xml:space="preserve"><value>Zaključaj kontrole reproduktora</value></data>
+  <data name="ComposePlayerNoAudioTracksAvailable" xml:space="preserve"><value>Nema dostupnih zvučnih zapisa</value></data>
+  <data name="ComposePlayerNoStreamsFound" xml:space="preserve"><value>Nisu pronađeni streamovi</value></data>
+  <data name="ComposePlayerReload" xml:space="preserve"><value>Ponovno učitaj</value></data>
+  <data name="ComposePlayerReset" xml:space="preserve"><value>Poništi</value></data>
+  <data name="ComposePlayerResizeFit" xml:space="preserve"><value>Prilagodi</value></data>
+  <data name="ComposePlayerSeekBack10" xml:space="preserve"><value>Premotaj 10 sekundi unatrag</value></data>
+  <data name="ComposePlayerSeekForward10" xml:space="preserve"><value>Premotaj 10 sekundi naprijed</value></data>
+  <data name="ComposePlayerSources" xml:space="preserve"><value>Izvori</value></data>
+  <data name="ComposePlayerSpeed" xml:space="preserve"><value>Brzina reprodukcije</value></data>
+  <data name="ComposePlayerSubs" xml:space="preserve"><value>Titlovi</value></data>
+  <data name="ComposePlayerSubtitleDelay" xml:space="preserve"><value>Kašnjenje titlova</value></data>
+  <data name="ComposePlayerSubtitles" xml:space="preserve"><value>Titlovi</value></data>
+  <data name="ComposePlayerUnlockControls" xml:space="preserve"><value>Otključaj kontrole reproduktora</value></data>
+  <data name="ComposePlayerVolume" xml:space="preserve"><value>Glasnoća</value></data>
+  <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>Gledate</value></data>
+  <data name="ComposeProfileAddProfile" xml:space="preserve"><value>Dodaj profil</value></data>
+  <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>Istraži</value></data>
+  <data name="ComposeSearchRecentSearches" xml:space="preserve"><value>Nedavna pretraživanja</value></data>
+  <data name="ComposeSettingsPageContinueWatching" xml:space="preserve"><value>Nastavi gledati</value></data>
+  <data name="ComposeSettingsPageMediaServers" xml:space="preserve"><value>Medijski poslužitelji</value></data>
+  <data name="ComposeSettingsPagePlayback" xml:space="preserve"><value>Reprodukcija</value></data>
+  <data name="ComposeSettingsPagePlugins" xml:space="preserve"><value>Priključci</value></data>
+  <data name="ComposeSettingsPageTracking" xml:space="preserve"><value>Praćenje</value></data>
+  <data name="ComposeSettingsRootDownloadsTitle" xml:space="preserve"><value>Preuzimanja</value></data>
+  <data name="ComposeSettingsRootSwitchProfileTitle" xml:space="preserve"><value>Promijeni profil</value></data>
+  <data name="DiscoverCatalog" xml:space="preserve"><value>Katalog</value></data>
+  <data name="DiscoverType" xml:space="preserve"><value>Vrsta</value></data>
+  <data name="DownloadsEmptyTitle" xml:space="preserve"><value>Još nema preuzimanja</value></data>
+  <data name="DownloadsOpenDirectory" xml:space="preserve"><value>Otvori mapu s preuzimanjima</value></data>
+  <data name="DownloadsSectionActive" xml:space="preserve"><value>Aktivno</value></data>
+  <data name="FloatingPromptContinueWhereLeftOff" xml:space="preserve"><value>Nastavite gdje ste stali</value></data>
+  <data name="HomeContinueWatchingUpNext" xml:space="preserve"><value>Sljedeće na redu</value></data>
+  <data name="HomeViewDetails" xml:space="preserve"><value>Prikaži pojedinosti</value></data>
+  <data name="LibraryEmptyTitle" xml:space="preserve"><value>Vaša medijateka je prazna</value></data>
+  <data name="MediaMovie" xml:space="preserve"><value>Film</value></data>
+  <data name="PartyTitle" xml:space="preserve"><value>Zajedničko gledanje</value></data>
+  <data name="PlayerActionVideoSettings" xml:space="preserve"><value>Video postavke</value></data>
+  <data name="PlayerNextEpisode" xml:space="preserve"><value>Sljedeća epizoda</value></data>
+  <data name="PlayerSeekPosition" xml:space="preserve"><value>Položaj reprodukcije</value></data>
+  <data name="ProfileManageProfiles" xml:space="preserve"><value>Upravljanje profilima</value></data>
+  <data name="ProfileWhoIsWatching" xml:space="preserve"><value>Tko gleda?</value></data>
+  <data name="SettingsAccountSignOut" xml:space="preserve"><value>Odjava</value></data>
+  <data name="SettingsAppearanceSectionTheme" xml:space="preserve"><value>TEMA</value></data>
+  <data name="SettingsContinueWatchingResumePromptTitle" xml:space="preserve"><value>Upit za nastavak pri pokretanju</value></data>
+  <data name="SettingsContinueWatchingShowTitle" xml:space="preserve"><value>Prikaži Nastavi gledati</value></data>
+  <data name="SettingsContinueWatchingShowUnairedNextUpTitle" xml:space="preserve"><value>Prikaži neemitirane sljedeće epizode</value></data>
+  <data name="SettingsContinueWatchingSortModeTitle" xml:space="preserve"><value>Redoslijed</value></data>
+  <data name="SettingsContinueWatchingStyleCard" xml:space="preserve"><value>Kartica</value></data>
+  <data name="SettingsContinueWatchingStyleCardDescription" xml:space="preserve"><value>Vodoravna TV kartica</value></data>
+  <data name="SettingsContinueWatchingStylePoster" xml:space="preserve"><value>Plakat</value></data>
+  <data name="SettingsContinueWatchingStylePosterDescription" xml:space="preserve"><value>Kartica s naglaskom na ilustraciju</value></data>
+  <data name="SettingsContinueWatchingStyleWide" xml:space="preserve"><value>Široko</value></data>
+  <data name="SettingsContinueWatchingStyleWideDescription" xml:space="preserve"><value>Vodoravna kartica bogata informacijama</value></data>
+  <data name="SettingsContinueWatchingUpNextTitle" xml:space="preserve"><value>Sljedeća epizoda prema najdaljoj</value></data>
+  <data name="SettingsContinueWatchingUseEpisodeThumbnailsTitle" xml:space="preserve"><value>Preferiraj sličice epizoda u Nastavi gledati</value></data>
+  <data name="SettingsDebridCloudLibrary" xml:space="preserve"><value>Medijateka u oblaku</value></data>
+  <data name="SettingsMetaBlurUnwatchedEpisodes" xml:space="preserve"><value>Zamuti nepogledane epizode</value></data>
+  <data name="SettingsPlaybackPreferredAudioLanguage" xml:space="preserve"><value>Željeni jezik zvuka</value></data>
+  <data name="SettingsPlaybackSecondaryAudioLanguage" xml:space="preserve"><value>Sekundarni jezik zvuka</value></data>
+  <data name="SettingsPlaybackSubtitleSize" xml:space="preserve"><value>Veličina titla</value></data>
+  <data name="SettingsPlaybackSubtitleTextColor" xml:space="preserve"><value>Boja teksta</value></data>
+  <data name="SettingsPlaybackSubtitleUseForced" xml:space="preserve"><value>Koristi prisilne titlove</value></data>
+  <data name="TrailerEnterFullscreen" xml:space="preserve"><value>Puni zaslon</value></data>
+  <data name="UpcomingSectionTitle" xml:space="preserve"><value>Nadolazeće</value></data>
+</root>

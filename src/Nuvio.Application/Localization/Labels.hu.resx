@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="ActionBack" xml:space="preserve"><value>Vissza</value></data>
+  <data name="ActionCancel" xml:space="preserve"><value>Mégse</value></data>
+  <data name="ActionClear" xml:space="preserve"><value>Törlés</value></data>
+  <data name="ActionClose" xml:space="preserve"><value>Bezárás</value></data>
+  <data name="ActionDone" xml:space="preserve"><value>Kész</value></data>
+  <data name="ActionInstall" xml:space="preserve"><value>Telepítés</value></data>
+  <data name="ActionPlay" xml:space="preserve"><value>Lejátszás</value></data>
+  <data name="ActionRemove" xml:space="preserve"><value>Eltávolítás</value></data>
+  <data name="ActionResume" xml:space="preserve"><value>Folytatás</value></data>
+  <data name="CalendarTitle" xml:space="preserve"><value>Naptár</value></data>
+  <data name="CatalogEmptyTitle" xml:space="preserve"><value>Nem találhatók címek</value></data>
+  <data name="CollectionsHeader" xml:space="preserve"><value>Gyűjtemények</value></data>
+  <data name="ComposeActionOff" xml:space="preserve"><value>Ki</value></data>
+  <data name="ComposeAuthAlreadyHaveAccount" xml:space="preserve"><value>Már van fiókod?</value></data>
+  <data name="ComposeAuthContinueWithoutAccount" xml:space="preserve"><value>Folytatás fiók nélkül</value></data>
+  <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>Fiók létrehozása</value></data>
+  <data name="ComposeAuthDontHaveAccount" xml:space="preserve"><value>Nincs még fiókod?</value></data>
+  <data name="ComposeAuthEmail" xml:space="preserve"><value>E-mail</value></data>
+  <data name="ComposeAuthLinkSignIn" xml:space="preserve"><value>Bejelentkezés hivatkozással</value></data>
+  <data name="ComposeAuthOrSeparator" xml:space="preserve"><value>vagy</value></data>
+  <data name="ComposeAuthPassword" xml:space="preserve"><value>Jelszó</value></data>
+  <data name="ComposeAuthSignIn" xml:space="preserve"><value>Bejelentkezés</value></data>
+  <data name="ComposeAuthSignInSubtitle" xml:space="preserve"><value>Jelentkezz be, és érd el a könyvtáradat és a megtekintési előrehaladásodat</value></data>
+  <data name="ComposeAuthSignUp" xml:space="preserve"><value>Regisztráció</value></data>
+  <data name="ComposeAuthSignUpSubtitle" xml:space="preserve"><value>Regisztrálj, és szinkronizáld az adataidat az eszközeid között</value></data>
+  <data name="ComposeAuthStoreLocally" xml:space="preserve"><value>Az adataid csak helyileg lesznek tárolva</value></data>
+  <data name="ComposeAuthTagline" xml:space="preserve"><value>Nézd a könyvtáradat bárhol</value></data>
+  <data name="ComposeAuthWelcomeBack" xml:space="preserve"><value>Üdvözlünk újra!</value></data>
+  <data name="ComposeNavHome" xml:space="preserve"><value>Kezdőlap</value></data>
+  <data name="ComposeNavLibrary" xml:space="preserve"><value>Könyvtár</value></data>
+  <data name="ComposeNavSearch" xml:space="preserve"><value>Keresés</value></data>
+  <data name="ComposeNavSettings" xml:space="preserve"><value>Beállítások</value></data>
+  <data name="ComposePlayerAudio" xml:space="preserve"><value>Hang</value></data>
+  <data name="ComposePlayerAudioTracks" xml:space="preserve"><value>Hangsávok</value></data>
+  <data name="ComposePlayerChapterRemaining" xml:space="preserve"><value>%1$s van hátra</value></data>
+  <data name="ComposePlayerChapters" xml:space="preserve"><value>Fejezetek</value></data>
+  <data name="ComposePlayerClose" xml:space="preserve"><value>Lejátszó bezárása</value></data>
+  <data name="ComposePlayerEpisodeCodeFull" xml:space="preserve"><value>S%1$d E%2$d</value></data>
+  <data name="ComposePlayerLockControls" xml:space="preserve"><value>Vezérlők zárolása</value></data>
+  <data name="ComposePlayerNoAudioTracksAvailable" xml:space="preserve"><value>Nincsenek elérhető hangsávok</value></data>
+  <data name="ComposePlayerNoStreamsFound" xml:space="preserve"><value>Nem találhatók streamek</value></data>
+  <data name="ComposePlayerPanelChapters" xml:space="preserve"><value>Fejezetek (%1$d)</value></data>
+  <data name="ComposePlayerReload" xml:space="preserve"><value>Újratöltés</value></data>
+  <data name="ComposePlayerReset" xml:space="preserve"><value>Visszaállítás</value></data>
+  <data name="ComposePlayerResizeFit" xml:space="preserve"><value>Illesztés</value></data>
+  <data name="ComposePlayerSeekBack10" xml:space="preserve"><value>Visszatekerés 10 másodperccel</value></data>
+  <data name="ComposePlayerSeekForward10" xml:space="preserve"><value>Előretekerés 10 másodperccel</value></data>
+  <data name="ComposePlayerSources" xml:space="preserve"><value>Források</value></data>
+  <data name="ComposePlayerSpeed" xml:space="preserve"><value>Lejátszási sebesség</value></data>
+  <data name="ComposePlayerSubs" xml:space="preserve"><value>Feliratok</value></data>
+  <data name="ComposePlayerSubtitleDelay" xml:space="preserve"><value>Feliratkésleltetés</value></data>
+  <data name="ComposePlayerSubtitles" xml:space="preserve"><value>Feliratok</value></data>
+  <data name="ComposePlayerUnlockControls" xml:space="preserve"><value>Vezérlők feloldása</value></data>
+  <data name="ComposePlayerVolume" xml:space="preserve"><value>Hangerő</value></data>
+  <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>Most ezt nézed</value></data>
+  <data name="ComposeProfileAddProfile" xml:space="preserve"><value>Profil hozzáadása</value></data>
+  <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>Felfedezés</value></data>
+  <data name="ComposeSearchRecentSearches" xml:space="preserve"><value>Legutóbbi keresések</value></data>
+  <data name="ComposeSettingsPageContinueWatching" xml:space="preserve"><value>Nézés folytatása</value></data>
+  <data name="ComposeSettingsPageMediaServers" xml:space="preserve"><value>Médiakiszolgálók</value></data>
+  <data name="ComposeSettingsPagePlayback" xml:space="preserve"><value>Lejátszás</value></data>
+  <data name="ComposeSettingsPagePlugins" xml:space="preserve"><value>Bővítmények</value></data>
+  <data name="ComposeSettingsPageTracking" xml:space="preserve"><value>Aktivitáskövetés</value></data>
+  <data name="ComposeSettingsRootDownloadsTitle" xml:space="preserve"><value>Letöltések</value></data>
+  <data name="ComposeSettingsRootSwitchProfileTitle" xml:space="preserve"><value>Profilváltás</value></data>
+  <data name="CwPremiere" xml:space="preserve"><value>Premier</value></data>
+  <data name="CwPremiereInDays_one" xml:space="preserve"><value>%1$d nap múlva lesz a premier</value></data>
+  <data name="CwPremiereInDays_other" xml:space="preserve"><value>%1$d nap múlva lesz a premier</value></data>
+  <data name="CwPremiereToday" xml:space="preserve"><value>Ma lesz a premier</value></data>
+  <data name="CwPremiereTomorrow" xml:space="preserve"><value>Holnap lesz a premier</value></data>
+  <data name="DiscoverCatalog" xml:space="preserve"><value>Katalógus</value></data>
+  <data name="DiscoverType" xml:space="preserve"><value>Típus</value></data>
+  <data name="DownloadsEmptyTitle" xml:space="preserve"><value>Még nincsenek letöltések</value></data>
+  <data name="DownloadsOpenDirectory" xml:space="preserve"><value>Letöltési mappa megnyitása</value></data>
+  <data name="DownloadsPauseAll" xml:space="preserve"><value>Összes szüneteltetése</value></data>
+  <data name="DownloadsResumeAll" xml:space="preserve"><value>Összes folytatása</value></data>
+  <data name="DownloadsSectionActive" xml:space="preserve"><value>Aktív</value></data>
+  <data name="DownloadsSectionDownloaded" xml:space="preserve"><value>Letöltött</value></data>
+  <data name="DownloadsTitles_one" xml:space="preserve"><value>%1$d cím</value></data>
+  <data name="DownloadsTitles_other" xml:space="preserve"><value>%1$d cím</value></data>
+  <data name="FloatingPromptContinueWhereLeftOff" xml:space="preserve"><value>Folytatás onnan, ahol abbahagytad</value></data>
+  <data name="HomeContinueWatchingUpNext" xml:space="preserve"><value>Következő epizód</value></data>
+  <data name="HomeViewDetails" xml:space="preserve"><value>Részletek megtekintése</value></data>
+  <data name="LibraryEmptyTitle" xml:space="preserve"><value>A könyvtárad üres</value></data>
+  <data name="LibraryFilterGenre" xml:space="preserve"><value>Műfaj</value></data>
+  <data name="MediaMovie" xml:space="preserve"><value>Film</value></data>
+  <data name="PartyTitle" xml:space="preserve"><value>Nézőparti</value></data>
+  <data name="PlayerActionVideoSettings" xml:space="preserve"><value>Videóbeállítások</value></data>
+  <data name="PlayerNextEpisode" xml:space="preserve"><value>Következő epizód</value></data>
+  <data name="PlayerSeekPosition" xml:space="preserve"><value>Lejátszási pozíció</value></data>
+  <data name="ProfileManageProfiles" xml:space="preserve"><value>Profilok kezelése</value></data>
+  <data name="ProfileWhoIsWatching" xml:space="preserve"><value>Ki nézi?</value></data>
+  <data name="SettingsAccountSignOut" xml:space="preserve"><value>Kijelentkezés</value></data>
+  <data name="SettingsAppearanceSectionTheme" xml:space="preserve"><value>TÉMA</value></data>
+  <data name="SettingsAppearanceTitle" xml:space="preserve"><value>Megjelenés</value></data>
+  <data name="SettingsContinueWatchingClickActionTitle" xml:space="preserve"><value>Kiválasztáskor</value></data>
+  <data name="SettingsContinueWatchingResumePromptTitle" xml:space="preserve"><value>Folytatás felajánlása indításkor</value></data>
+  <data name="SettingsContinueWatchingShowPremieresTitle" xml:space="preserve"><value>Premierek megjelenítése a Nézés folytatásában</value></data>
+  <data name="SettingsContinueWatchingShowTitle" xml:space="preserve"><value>Nézés folytatása sor megjelenítése</value></data>
+  <data name="SettingsContinueWatchingShowUnairedNextUpTitle" xml:space="preserve"><value>Még le nem adott következő epizódok megjelenítése</value></data>
+  <data name="SettingsContinueWatchingSortModeTitle" xml:space="preserve"><value>Rendezési sorrend</value></data>
+  <data name="SettingsContinueWatchingStyleCard" xml:space="preserve"><value>Kártya</value></data>
+  <data name="SettingsContinueWatchingStyleCardDescription" xml:space="preserve"><value>TV-stílusú fekvő kártya</value></data>
+  <data name="SettingsContinueWatchingStylePoster" xml:space="preserve"><value>Poszter</value></data>
+  <data name="SettingsContinueWatchingStylePosterDescription" xml:space="preserve"><value>Borítóképet kiemelő poszterkártya</value></data>
+  <data name="SettingsContinueWatchingStyleWide" xml:space="preserve"><value>Széles</value></data>
+  <data name="SettingsContinueWatchingStyleWideDescription" xml:space="preserve"><value>Több információt mutató vízszintes kártya</value></data>
+  <data name="SettingsContinueWatchingUpNextTitle" xml:space="preserve"><value>Folytatás a legtovább jutott résztől</value></data>
+  <data name="SettingsContinueWatchingUseEpisodeThumbnailsTitle" xml:space="preserve"><value>Epizód-bélyegképek előnyben részesítése a Nézés folytatásában</value></data>
+  <data name="SettingsDebridCloudLibrary" xml:space="preserve"><value>Felhőkönyvtár</value></data>
+  <data name="SettingsMetaBlurUnwatchedEpisodes" xml:space="preserve"><value>Nem látott epizódok elhomályosítása</value></data>
+  <data name="SettingsPlaybackPreferredAudioLanguage" xml:space="preserve"><value>Előnyben részesített hangnyelv</value></data>
+  <data name="SettingsPlaybackSecondaryAudioLanguage" xml:space="preserve"><value>Másodlagos hangnyelv</value></data>
+  <data name="SettingsPlaybackSubtitleSize" xml:space="preserve"><value>Felirat mérete</value></data>
+  <data name="SettingsPlaybackSubtitleTextColor" xml:space="preserve"><value>Szöveg színe</value></data>
+  <data name="SettingsPlaybackSubtitleUseForced" xml:space="preserve"><value>Kényszerített feliratok használata</value></data>
+  <data name="TrailerEnterFullscreen" xml:space="preserve"><value>Teljes képernyő</value></data>
+  <data name="UpcomingSectionTitle" xml:space="preserve"><value>Hamarosan</value></data>
+</root>

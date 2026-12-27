@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="ActionBack" xml:space="preserve"><value>Назад</value></data>
+  <data name="ActionCancel" xml:space="preserve"><value>Скасувати</value></data>
+  <data name="ActionClear" xml:space="preserve"><value>Очистити</value></data>
+  <data name="ActionClose" xml:space="preserve"><value>Закрити</value></data>
+  <data name="ActionDone" xml:space="preserve"><value>Готово</value></data>
+  <data name="ActionInstall" xml:space="preserve"><value>Встановити</value></data>
+  <data name="ActionPlay" xml:space="preserve"><value>Відтворити</value></data>
+  <data name="ActionRemove" xml:space="preserve"><value>Вилучити</value></data>
+  <data name="ActionResume" xml:space="preserve"><value>Продовжити</value></data>
+  <data name="CatalogEmptyTitle" xml:space="preserve"><value>Нічого не знайдено</value></data>
+  <data name="CollectionsHeader" xml:space="preserve"><value>Колекції</value></data>
+  <data name="ComposeActionOff" xml:space="preserve"><value>Вимк.</value></data>
+  <data name="ComposeAuthAlreadyHaveAccount" xml:space="preserve"><value>Уже маєте обліковий запис?</value></data>
+  <data name="ComposeAuthContinueWithoutAccount" xml:space="preserve"><value>Продовжити без облікового запису</value></data>
+  <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>Створити обліковий запис</value></data>
+  <data name="ComposeAuthDontHaveAccount" xml:space="preserve"><value>Немає облікового запису?</value></data>
+  <data name="ComposeAuthEmail" xml:space="preserve"><value>Ел. пошта</value></data>
+  <data name="ComposeAuthLinkSignIn" xml:space="preserve"><value>Увійти за посиланням</value></data>
+  <data name="ComposeAuthOrSeparator" xml:space="preserve"><value>або</value></data>
+  <data name="ComposeAuthPassword" xml:space="preserve"><value>Пароль</value></data>
+  <data name="ComposeAuthSignIn" xml:space="preserve"><value>Увійти</value></data>
+  <data name="ComposeAuthSignInSubtitle" xml:space="preserve"><value>Увійдіть, щоб отримати доступ до своєї медіатеки та прогресу</value></data>
+  <data name="ComposeAuthSignUp" xml:space="preserve"><value>Зареєструватися</value></data>
+  <data name="ComposeAuthSignUpSubtitle" xml:space="preserve"><value>Зареєструйтеся, щоб синхронізувати дані між пристроями</value></data>
+  <data name="ComposeAuthStoreLocally" xml:space="preserve"><value>Ваші дані зберігатимуться лише локально</value></data>
+  <data name="ComposeAuthTagline" xml:space="preserve"><value>Дивіться свою медіатеку будь-де</value></data>
+  <data name="ComposeAuthWelcomeBack" xml:space="preserve"><value>З поверненням</value></data>
+  <data name="ComposeNavHome" xml:space="preserve"><value>Головна</value></data>
+  <data name="ComposeNavLibrary" xml:space="preserve"><value>Медіатека</value></data>
+  <data name="ComposeNavSearch" xml:space="preserve"><value>Пошук</value></data>
+  <data name="ComposePlayerAudio" xml:space="preserve"><value>Аудіо</value></data>
+  <data name="ComposePlayerAudioTracks" xml:space="preserve"><value>Аудіодоріжки</value></data>
+  <data name="ComposePlayerChapterRemaining" xml:space="preserve"><value>Залишилося %1$s</value></data>
+  <data name="ComposePlayerChapters" xml:space="preserve"><value>Розділи</value></data>
+  <data name="ComposePlayerClose" xml:space="preserve"><value>Закрити плеєр</value></data>
+  <data name="ComposePlayerEpisodeCodeFull" xml:space="preserve"><value>S%1$d E%2$d</value></data>
+  <data name="ComposePlayerLockControls" xml:space="preserve"><value>Заблокувати керування плеєром</value></data>
+  <data name="ComposePlayerNoAudioTracksAvailable" xml:space="preserve"><value>Немає доступних аудіодоріжок</value></data>
+  <data name="ComposePlayerNoStreamsFound" xml:space="preserve"><value>Потоків не знайдено</value></data>
+  <data name="ComposePlayerPanelChapters" xml:space="preserve"><value>Розділи (%1$d)</value></data>
+  <data name="ComposePlayerReload" xml:space="preserve"><value>Перезавантажити</value></data>
+  <data name="ComposePlayerReset" xml:space="preserve"><value>Скинути</value></data>
+  <data name="ComposePlayerResizeFit" xml:space="preserve"><value>Вписати</value></data>
+  <data name="ComposePlayerSeekBack10" xml:space="preserve"><value>Перемотати назад на 10 секунд</value></data>
+  <data name="ComposePlayerSeekForward10" xml:space="preserve"><value>Перемотати вперед на 10 секунд</value></data>
+  <data name="ComposePlayerSources" xml:space="preserve"><value>Джерела</value></data>
+  <data name="ComposePlayerSpeed" xml:space="preserve"><value>Швидкість відтворення</value></data>
+  <data name="ComposePlayerSubs" xml:space="preserve"><value>Субтитри</value></data>
+  <data name="ComposePlayerSubtitleDelay" xml:space="preserve"><value>Затримка субтитрів</value></data>
+  <data name="ComposePlayerSubtitles" xml:space="preserve"><value>Субтитри</value></data>
+  <data name="ComposePlayerUnlockControls" xml:space="preserve"><value>Розблокувати керування плеєром</value></data>
+  <data name="ComposePlayerVolume" xml:space="preserve"><value>Гучність</value></data>
+  <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>Ви дивитеся</value></data>
+  <data name="ComposeProfileAddProfile" xml:space="preserve"><value>Додати профіль</value></data>
+  <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>Огляд</value></data>
+  <data name="ComposeSearchRecentSearches" xml:space="preserve"><value>Нещодавні пошуки</value></data>
+  <data name="ComposeSettingsPageContinueWatching" xml:space="preserve"><value>Продовжити перегляд</value></data>
+  <data name="ComposeSettingsPagePlayback" xml:space="preserve"><value>Відтворення</value></data>
+  <data name="ComposeSettingsPagePlugins" xml:space="preserve"><value>Плагіни</value></data>
+  <data name="ComposeSettingsPageTracking" xml:space="preserve"><value>Відстеження</value></data>
+  <data name="ComposeSettingsRootDownloadsTitle" xml:space="preserve"><value>Завантаження</value></data>
+  <data name="ComposeSettingsRootSwitchProfileTitle" xml:space="preserve"><value>Змінити профіль</value></data>
+  <data name="DiscoverCatalog" xml:space="preserve"><value>Каталог</value></data>
+  <data name="DiscoverType" xml:space="preserve"><value>Тип</value></data>
+  <data name="DownloadsEmptyTitle" xml:space="preserve"><value>Завантажень ще немає</value></data>
+  <data name="DownloadsOpenDirectory" xml:space="preserve"><value>Відкрити папку завантажень</value></data>
+  <data name="DownloadsSectionActive" xml:space="preserve"><value>Активні</value></data>
+  <data name="FloatingPromptContinueWhereLeftOff" xml:space="preserve"><value>Продовжити з місця зупинки</value></data>
+  <data name="HomeContinueWatchingUpNext" xml:space="preserve"><value>Далі</value></data>
+  <data name="HomeViewDetails" xml:space="preserve"><value>Детальніше</value></data>
+  <data name="LibraryEmptyTitle" xml:space="preserve"><value>Ваша медіатека порожня</value></data>
+  <data name="MediaMovie" xml:space="preserve"><value>Фільм</value></data>
+  <data name="PlayerActionVideoSettings" xml:space="preserve"><value>Налаштування відео</value></data>
+  <data name="PlayerNextEpisode" xml:space="preserve"><value>Наступна серія</value></data>
+  <data name="PlayerSeekPosition" xml:space="preserve"><value>Позиція відтворення</value></data>
+  <data name="ProfileManageProfiles" xml:space="preserve"><value>Керування профілями</value></data>
+  <data name="ProfileWhoIsWatching" xml:space="preserve"><value>Хто дивиться?</value></data>
+  <data name="SettingsAccountSignOut" xml:space="preserve"><value>Вийти</value></data>
+  <data name="SettingsAppearanceSectionTheme" xml:space="preserve"><value>ТЕМА</value></data>
+  <data name="SettingsAppearanceTitle" xml:space="preserve"><value>Вигляд</value></data>
+  <data name="SettingsContinueWatchingClickActionTitle" xml:space="preserve"><value>Під час вибору</value></data>
+  <data name="SettingsContinueWatchingResumePromptTitle" xml:space="preserve"><value>Запит на продовження під час запуску</value></data>
+  <data name="SettingsContinueWatchingShowTitle" xml:space="preserve"><value>Показувати «Продовжити перегляд»</value></data>
+  <data name="SettingsContinueWatchingShowUnairedNextUpTitle" xml:space="preserve"><value>Показувати наступні серії, що ще не вийшли</value></data>
+  <data name="SettingsContinueWatchingSortModeTitle" xml:space="preserve"><value>Порядок сортування</value></data>
+  <data name="SettingsContinueWatchingStyleCard" xml:space="preserve"><value>Картка</value></data>
+  <data name="SettingsContinueWatchingStyleCardDescription" xml:space="preserve"><value>Горизонтальна картка у стилі ТБ</value></data>
+  <data name="SettingsContinueWatchingStylePoster" xml:space="preserve"><value>Постер</value></data>
+  <data name="SettingsContinueWatchingStylePosterDescription" xml:space="preserve"><value>Картка з акцентом на постер</value></data>
+  <data name="SettingsContinueWatchingStyleWide" xml:space="preserve"><value>Широка</value></data>
+  <data name="SettingsContinueWatchingStyleWideDescription" xml:space="preserve"><value>Інформативна горизонтальна картка</value></data>
+  <data name="SettingsContinueWatchingUpNextTitle" xml:space="preserve"><value>Наступна серія від найдальшої переглянутої</value></data>
+  <data name="SettingsContinueWatchingUseEpisodeThumbnailsTitle" xml:space="preserve"><value>Використовувати кадри серій у «Продовжити перегляд»</value></data>
+  <data name="SettingsDebridCloudLibrary" xml:space="preserve"><value>Хмарна бібліотека</value></data>
+  <data name="SettingsMetaBlurUnwatchedEpisodes" xml:space="preserve"><value>Розмивати непереглянуті серії</value></data>
+  <data name="SettingsPlaybackPreferredAudioLanguage" xml:space="preserve"><value>Бажана мова аудіо</value></data>
+  <data name="SettingsPlaybackSecondaryAudioLanguage" xml:space="preserve"><value>Додаткова мова аудіо</value></data>
+  <data name="SettingsPlaybackSubtitleSize" xml:space="preserve"><value>Розмір субтитрів</value></data>
+  <data name="SettingsPlaybackSubtitleTextColor" xml:space="preserve"><value>Колір тексту</value></data>
+  <data name="SettingsPlaybackSubtitleUseForced" xml:space="preserve"><value>Використовувати примусові субтитри</value></data>
+  <data name="TrailerEnterFullscreen" xml:space="preserve"><value>На весь екран</value></data>
+  <data name="UpcomingSectionTitle" xml:space="preserve"><value>Скоро вийдуть</value></data>
+</root>

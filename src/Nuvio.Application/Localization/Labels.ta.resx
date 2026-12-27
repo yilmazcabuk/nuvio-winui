@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="ActionBack" xml:space="preserve"><value>பின்</value></data>
+  <data name="ActionCancel" xml:space="preserve"><value>ரத்து</value></data>
+  <data name="ActionClear" xml:space="preserve"><value>அழி</value></data>
+  <data name="ActionClose" xml:space="preserve"><value>மூடு</value></data>
+  <data name="ActionDone" xml:space="preserve"><value>முடிந்தது</value></data>
+  <data name="ActionInstall" xml:space="preserve"><value>நிறுவு</value></data>
+  <data name="ActionPlay" xml:space="preserve"><value>இயக்கு</value></data>
+  <data name="ActionRemove" xml:space="preserve"><value>அகற்று</value></data>
+  <data name="ActionResume" xml:space="preserve"><value>தொடரவும்</value></data>
+  <data name="CatalogEmptyTitle" xml:space="preserve"><value>தலைப்புகள் எதுவும் இல்லை</value></data>
+  <data name="CollectionsHeader" xml:space="preserve"><value>தொகுப்புகள்</value></data>
+  <data name="ComposeActionOff" xml:space="preserve"><value>முடக்கு</value></data>
+  <data name="ComposeAuthAlreadyHaveAccount" xml:space="preserve"><value>ஏற்கனவே கணக்கு உள்ளதா?</value></data>
+  <data name="ComposeAuthContinueWithoutAccount" xml:space="preserve"><value>கணக்கு இல்லாமல் தொடரவும்</value></data>
+  <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>கணக்கை உருவாக்கு</value></data>
+  <data name="ComposeAuthDontHaveAccount" xml:space="preserve"><value>கணக்கு இல்லையா?</value></data>
+  <data name="ComposeAuthEmail" xml:space="preserve"><value>மின்னஞ்சல்</value></data>
+  <data name="ComposeAuthLinkSignIn" xml:space="preserve"><value>இணைப்பு மூலம் உள்நுழைக</value></data>
+  <data name="ComposeAuthOrSeparator" xml:space="preserve"><value>அல்லது</value></data>
+  <data name="ComposeAuthPassword" xml:space="preserve"><value>கடவுச்சொல்</value></data>
+  <data name="ComposeAuthSignIn" xml:space="preserve"><value>உள்நுழைக</value></data>
+  <data name="ComposeAuthSignInSubtitle" xml:space="preserve"><value>உங்கள் நூலகத்தையும் முன்னேற்றத்தையும் அணுக உள்நுழைக</value></data>
+  <data name="ComposeAuthSignUp" xml:space="preserve"><value>பதிவு செய்க</value></data>
+  <data name="ComposeAuthSignUpSubtitle" xml:space="preserve"><value>சாதனங்களுக்கிடையே தரவை ஒத்திசைக்கப் பதிவு செய்யவும்</value></data>
+  <data name="ComposeAuthStoreLocally" xml:space="preserve"><value>உங்கள் தரவு சாதனத்தில் மட்டுமே சேமிக்கப்படும்</value></data>
+  <data name="ComposeAuthTagline" xml:space="preserve"><value>எங்கிருந்தும் உங்கள் நூலகத்தைப் பாருங்கள்</value></data>
+  <data name="ComposeAuthWelcomeBack" xml:space="preserve"><value>மீண்டும் வருக</value></data>
+  <data name="ComposeNavHome" xml:space="preserve"><value>முகப்பு</value></data>
+  <data name="ComposeNavLibrary" xml:space="preserve"><value>நூலகம்</value></data>
+  <data name="ComposeNavSearch" xml:space="preserve"><value>தேடல்</value></data>
+  <data name="ComposePlayerAudio" xml:space="preserve"><value>ஒலி</value></data>
+  <data name="ComposePlayerAudioTracks" xml:space="preserve"><value>ஒலிப்பாதைகள்</value></data>
+  <data name="ComposePlayerChapterRemaining" xml:space="preserve"><value>%1$s மீதமுள்ளது</value></data>
+  <data name="ComposePlayerChapters" xml:space="preserve"><value>அத்தியாயங்கள்</value></data>
+  <data name="ComposePlayerClose" xml:space="preserve"><value>பிளேயரை மூடு</value></data>
+  <data name="ComposePlayerEpisodeCodeFull" xml:space="preserve"><value>சீ. %1$d எபி. %2$d</value></data>
+  <data name="ComposePlayerLockControls" xml:space="preserve"><value>பிளேயர் கட்டுப்பாடுகளைப் பூட்டு</value></data>
+  <data name="ComposePlayerNoAudioTracksAvailable" xml:space="preserve"><value>ஒலிப்பாதைகள் எதுவும் கிடைக்கவில்லை</value></data>
+  <data name="ComposePlayerNoStreamsFound" xml:space="preserve"><value>ஸ்ட்ரீம்கள் எதுவும் கிடைக்கவில்லை</value></data>
+  <data name="ComposePlayerPanelChapters" xml:space="preserve"><value>அத்தியாயங்கள் (%1$d)</value></data>
+  <data name="ComposePlayerReload" xml:space="preserve"><value>மீண்டும் ஏற்று</value></data>
+  <data name="ComposePlayerReset" xml:space="preserve"><value>மீட்டமை</value></data>
+  <data name="ComposePlayerResizeFit" xml:space="preserve"><value>பொருத்து</value></data>
+  <data name="ComposePlayerSeekBack10" xml:space="preserve"><value>10 வினாடிகள் பின்னோக்கிச் செல்</value></data>
+  <data name="ComposePlayerSeekForward10" xml:space="preserve"><value>10 வினாடிகள் முன்னோக்கிச் செல்</value></data>
+  <data name="ComposePlayerSources" xml:space="preserve"><value>ஆதாரங்கள்</value></data>
+  <data name="ComposePlayerSpeed" xml:space="preserve"><value>பிளேபேக் வேகம்</value></data>
+  <data name="ComposePlayerSubs" xml:space="preserve"><value>வசனங்கள்</value></data>
+  <data name="ComposePlayerSubtitleDelay" xml:space="preserve"><value>வசன வரி தாமதம்</value></data>
+  <data name="ComposePlayerSubtitles" xml:space="preserve"><value>வசன வரிகள்</value></data>
+  <data name="ComposePlayerUnlockControls" xml:space="preserve"><value>பிளேயர் கட்டுப்பாடுகளைத் திற</value></data>
+  <data name="ComposePlayerVolume" xml:space="preserve"><value>ஒலி அளவு</value></data>
+  <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>நீங்கள் பார்க்கிறீர்கள்</value></data>
+  <data name="ComposeProfileAddProfile" xml:space="preserve"><value>சுயவிவரத்தைச் சேர்</value></data>
+  <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>கண்டறி</value></data>
+  <data name="ComposeSearchRecentSearches" xml:space="preserve"><value>சமீபத்திய தேடல்கள்</value></data>
+  <data name="ComposeSettingsPageContinueWatching" xml:space="preserve"><value>தொடர்ந்து பார்ப்பவை</value></data>
+  <data name="ComposeSettingsPageMediaServers" xml:space="preserve"><value>ஊடக சேவையகங்கள்</value></data>
+  <data name="ComposeSettingsPagePlayback" xml:space="preserve"><value>பிளேபேக்</value></data>
+  <data name="ComposeSettingsPagePlugins" xml:space="preserve"><value>செருகுநிரல்கள்</value></data>
+  <data name="ComposeSettingsPageTracking" xml:space="preserve"><value>கண்காணிப்பு</value></data>
+  <data name="ComposeSettingsRootDownloadsTitle" xml:space="preserve"><value>பதிவிறக்கங்கள்</value></data>
+  <data name="ComposeSettingsRootSwitchProfileTitle" xml:space="preserve"><value>சுயவிவரத்தை மாற்று</value></data>
+  <data name="DiscoverCatalog" xml:space="preserve"><value>பட்டியல்</value></data>
+  <data name="DiscoverType" xml:space="preserve"><value>வகை</value></data>
+  <data name="DownloadsEmptyTitle" xml:space="preserve"><value>இதுவரை பதிவிறக்கங்கள் இல்லை</value></data>
+  <data name="DownloadsOpenDirectory" xml:space="preserve"><value>பதிவிறக்கக் கோப்புறையைத் திற</value></data>
+  <data name="DownloadsSectionActive" xml:space="preserve"><value>செயலில் உள்ளவை</value></data>
+  <data name="FloatingPromptContinueWhereLeftOff" xml:space="preserve"><value>நீங்கள் விட்ட இடத்திலிருந்து தொடரவும்</value></data>
+  <data name="HomeContinueWatchingUpNext" xml:space="preserve"><value>அடுத்து</value></data>
+  <data name="HomeViewDetails" xml:space="preserve"><value>விவரங்களைக் காண்க</value></data>
+  <data name="LibraryEmptyTitle" xml:space="preserve"><value>உங்கள் நூலகம் காலியாக உள்ளது</value></data>
+  <data name="MediaMovie" xml:space="preserve"><value>திரைப்படம்</value></data>
+  <data name="PartyTitle" xml:space="preserve"><value>ஒன்றாகப் பார்க்கும் அறை</value></data>
+  <data name="PlayerActionVideoSettings" xml:space="preserve"><value>வீடியோ அமைப்புகள்</value></data>
+  <data name="PlayerNextEpisode" xml:space="preserve"><value>அடுத்த எபிசோடு</value></data>
+  <data name="PlayerSeekPosition" xml:space="preserve"><value>பிளேபேக் நிலை</value></data>
+  <data name="ProfileManageProfiles" xml:space="preserve"><value>சுயவிவரங்களை நிர்வகிக்கவும்</value></data>
+  <data name="ProfileWhoIsWatching" xml:space="preserve"><value>யார் பார்க்கிறார்கள்?</value></data>
+  <data name="SettingsAccountSignOut" xml:space="preserve"><value>வெளியேறு</value></data>
+  <data name="SettingsAppearanceSectionTheme" xml:space="preserve"><value>தீம்</value></data>
+  <data name="SettingsAppearanceTitle" xml:space="preserve"><value>தோற்றம்</value></data>
+  <data name="SettingsContinueWatchingResumePromptTitle" xml:space="preserve"><value>தொடக்கத்தில் தொடர்வதற்கான அறிவிப்பு</value></data>
+  <data name="SettingsContinueWatchingShowTitle" xml:space="preserve"><value>தொடர்ந்து பார்ப்பதைக் காட்டு</value></data>
+  <data name="SettingsContinueWatchingShowUnairedNextUpTitle" xml:space="preserve"><value>இன்னும் ஒளிபரப்பாகாத அடுத்த எபிசோடுகளைக் காட்டு</value></data>
+  <data name="SettingsContinueWatchingSortModeTitle" xml:space="preserve"><value>வரிசைப்படுத்தும் முறை</value></data>
+  <data name="SettingsContinueWatchingStyleCard" xml:space="preserve"><value>அட்டை</value></data>
+  <data name="SettingsContinueWatchingStyleCardDescription" xml:space="preserve"><value>தொலைக்காட்சி பாணியிலான அகல அட்டை</value></data>
+  <data name="SettingsContinueWatchingStylePoster" xml:space="preserve"><value>போஸ்டர்</value></data>
+  <data name="SettingsContinueWatchingStylePosterDescription" xml:space="preserve"><value>படத்தை முதன்மையாகக் கொண்ட போஸ்டர் அட்டை</value></data>
+  <data name="SettingsContinueWatchingStyleWide" xml:space="preserve"><value>அகலம்</value></data>
+  <data name="SettingsContinueWatchingStyleWideDescription" xml:space="preserve"><value>அதிக தகவல்கள் கொண்ட கிடைமட்ட அட்டை</value></data>
+  <data name="SettingsContinueWatchingUpNextTitle" xml:space="preserve"><value>அதிக தூரம் பார்த்த எபிசோடிலிருந்து அடுத்தது</value></data>
+  <data name="SettingsContinueWatchingUseEpisodeThumbnailsTitle" xml:space="preserve"><value>தொடர்ந்து பார்ப்பதில் எபிசோடு சிறுபடங்களுக்கு முன்னுரிமை</value></data>
+  <data name="SettingsDebridCloudLibrary" xml:space="preserve"><value>கிளவுட் நூலகம்</value></data>
+  <data name="SettingsMetaBlurUnwatchedEpisodes" xml:space="preserve"><value>பார்க்காத எபிசோடுகளை மங்கலாக்கு</value></data>
+  <data name="SettingsPlaybackPreferredAudioLanguage" xml:space="preserve"><value>விருப்பமான ஒலி மொழி</value></data>
+  <data name="SettingsPlaybackSecondaryAudioLanguage" xml:space="preserve"><value>இரண்டாம் ஒலி மொழி</value></data>
+  <data name="SettingsPlaybackSubtitleSize" xml:space="preserve"><value>வசன வரி அளவு</value></data>
+  <data name="SettingsPlaybackSubtitleTextColor" xml:space="preserve"><value>எழுத்து நிறம்</value></data>
+  <data name="SettingsPlaybackSubtitleUseForced" xml:space="preserve"><value>கட்டாய வசன வரிகளைப் பயன்படுத்து</value></data>
+  <data name="TrailerEnterFullscreen" xml:space="preserve"><value>முழுத்திரைக்குச் செல்</value></data>
+  <data name="UpcomingSectionTitle" xml:space="preserve"><value>வரவிருப்பவை</value></data>
+</root>

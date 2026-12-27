@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="ActionBack" xml:space="preserve"><value>واپس</value></data>
+  <data name="ActionCancel" xml:space="preserve"><value>منسوخ کریں</value></data>
+  <data name="ActionClear" xml:space="preserve"><value>صاف کریں</value></data>
+  <data name="ActionClose" xml:space="preserve"><value>بند کریں</value></data>
+  <data name="ActionDone" xml:space="preserve"><value>مکمل</value></data>
+  <data name="ActionInstall" xml:space="preserve"><value>انسٹال کریں</value></data>
+  <data name="ActionPlay" xml:space="preserve"><value>چلائیں</value></data>
+  <data name="ActionRemove" xml:space="preserve"><value>ہٹائیں</value></data>
+  <data name="ActionResume" xml:space="preserve"><value>جاری رکھیں</value></data>
+  <data name="CatalogEmptyTitle" xml:space="preserve"><value>کوئی عنوان نہیں ملا</value></data>
+  <data name="CollectionsHeader" xml:space="preserve"><value>کلیکشنز</value></data>
+  <data name="ComposeActionOff" xml:space="preserve"><value>بند</value></data>
+  <data name="ComposeAuthAlreadyHaveAccount" xml:space="preserve"><value>پہلے سے اکاؤنٹ موجود ہے؟</value></data>
+  <data name="ComposeAuthContinueWithoutAccount" xml:space="preserve"><value>اکاؤنٹ کے بغیر جاری رکھیں</value></data>
+  <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>اکاؤنٹ بنائیں</value></data>
+  <data name="ComposeAuthDontHaveAccount" xml:space="preserve"><value>اکاؤنٹ نہیں ہے؟</value></data>
+  <data name="ComposeAuthEmail" xml:space="preserve"><value>ای میل</value></data>
+  <data name="ComposeAuthLinkSignIn" xml:space="preserve"><value>لنک کے ذریعے سائن اِن کریں</value></data>
+  <data name="ComposeAuthOrSeparator" xml:space="preserve"><value>یا</value></data>
+  <data name="ComposeAuthPassword" xml:space="preserve"><value>پاس ورڈ</value></data>
+  <data name="ComposeAuthSignIn" xml:space="preserve"><value>سائن اِن</value></data>
+  <data name="ComposeAuthSignInSubtitle" xml:space="preserve"><value>اپنی لائبریری اور پیش رفت تک رسائی کے لیے سائن اِن کریں</value></data>
+  <data name="ComposeAuthSignUp" xml:space="preserve"><value>سائن اپ</value></data>
+  <data name="ComposeAuthSignUpSubtitle" xml:space="preserve"><value>اپنا ڈیٹا مختلف ڈیوائسز پر Sync کرنے کے لیے سائن اپ کریں</value></data>
+  <data name="ComposeAuthStoreLocally" xml:space="preserve"><value>آپ کا ڈیٹا صرف اسی ڈیوائس پر محفوظ ہوگا</value></data>
+  <data name="ComposeAuthTagline" xml:space="preserve"><value>اپنی لائبریری کہیں بھی دیکھیں</value></data>
+  <data name="ComposeAuthWelcomeBack" xml:space="preserve"><value>دوبارہ خوش آمدید</value></data>
+  <data name="ComposeNavHome" xml:space="preserve"><value>ہوم</value></data>
+  <data name="ComposeNavLibrary" xml:space="preserve"><value>لائبریری</value></data>
+  <data name="ComposeNavSearch" xml:space="preserve"><value>تلاش</value></data>
+  <data name="ComposePlayerAudio" xml:space="preserve"><value>آڈیو</value></data>
+  <data name="ComposePlayerAudioTracks" xml:space="preserve"><value>آڈیو ٹریکس</value></data>
+  <data name="ComposePlayerClose" xml:space="preserve"><value>پلیئر بند کریں</value></data>
+  <data name="ComposePlayerEpisodeCodeFull" xml:space="preserve"><value>S%1$d E%2$d</value></data>
+  <data name="ComposePlayerLockControls" xml:space="preserve"><value>پلیئر کنٹرولز لاک کریں</value></data>
+  <data name="ComposePlayerNoAudioTracksAvailable" xml:space="preserve"><value>کوئی آڈیو ٹریک دستیاب نہیں</value></data>
+  <data name="ComposePlayerNoStreamsFound" xml:space="preserve"><value>کوئی اسٹریم نہیں ملی</value></data>
+  <data name="ComposePlayerReload" xml:space="preserve"><value>دوبارہ لوڈ کریں</value></data>
+  <data name="ComposePlayerReset" xml:space="preserve"><value>ری سیٹ کریں</value></data>
+  <data name="ComposePlayerResizeFit" xml:space="preserve"><value>اسکرین کے مطابق</value></data>
+  <data name="ComposePlayerSeekBack10" xml:space="preserve"><value>10 سیکنڈ پیچھے جائیں</value></data>
+  <data name="ComposePlayerSeekForward10" xml:space="preserve"><value>10 سیکنڈ آگے جائیں</value></data>
+  <data name="ComposePlayerSources" xml:space="preserve"><value>ذرائع</value></data>
+  <data name="ComposePlayerSpeed" xml:space="preserve"><value>پلے بیک کی رفتار</value></data>
+  <data name="ComposePlayerSubs" xml:space="preserve"><value>سب ٹائٹلز</value></data>
+  <data name="ComposePlayerSubtitleDelay" xml:space="preserve"><value>سب ٹائٹل تاخیر</value></data>
+  <data name="ComposePlayerSubtitles" xml:space="preserve"><value>سب ٹائٹلز</value></data>
+  <data name="ComposePlayerUnlockControls" xml:space="preserve"><value>پلیئر کنٹرولز Unlock کریں</value></data>
+  <data name="ComposePlayerVolume" xml:space="preserve"><value>آواز</value></data>
+  <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>آپ دیکھ رہے ہیں</value></data>
+  <data name="ComposeProfileAddProfile" xml:space="preserve"><value>پروفائل شامل کریں</value></data>
+  <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>Discover</value></data>
+  <data name="ComposeSearchRecentSearches" xml:space="preserve"><value>حالیہ تلاشیں</value></data>
+  <data name="ComposeSettingsPageContinueWatching" xml:space="preserve"><value>دیکھنا جاری رکھیں</value></data>
+  <data name="ComposeSettingsPagePlayback" xml:space="preserve"><value>پلے بیک</value></data>
+  <data name="ComposeSettingsPagePlugins" xml:space="preserve"><value>پلگ اِنز</value></data>
+  <data name="ComposeSettingsPageTracking" xml:space="preserve"><value>ٹریکنگ</value></data>
+  <data name="ComposeSettingsRootDownloadsTitle" xml:space="preserve"><value>ڈاؤن لوڈز</value></data>
+  <data name="ComposeSettingsRootSwitchProfileTitle" xml:space="preserve"><value>پروفائل بدلیں</value></data>
+  <data name="DiscoverCatalog" xml:space="preserve"><value>کیٹلاگ</value></data>
+  <data name="DiscoverType" xml:space="preserve"><value>قسم</value></data>
+  <data name="DownloadsEmptyTitle" xml:space="preserve"><value>ابھی کوئی ڈاؤن لوڈ نہیں</value></data>
+  <data name="DownloadsOpenDirectory" xml:space="preserve"><value>ڈاؤن لوڈز فولڈر کھولیں</value></data>
+  <data name="DownloadsSectionActive" xml:space="preserve"><value>فعال</value></data>
+  <data name="FloatingPromptContinueWhereLeftOff" xml:space="preserve"><value>جہاں چھوڑا تھا وہیں سے جاری رکھیں</value></data>
+  <data name="HomeContinueWatchingUpNext" xml:space="preserve"><value>اگلا</value></data>
+  <data name="HomeViewDetails" xml:space="preserve"><value>تفصیلات دیکھیں</value></data>
+  <data name="LibraryEmptyTitle" xml:space="preserve"><value>آپ کی لائبریری خالی ہے</value></data>
+  <data name="MediaMovie" xml:space="preserve"><value>فلم</value></data>
+  <data name="PlayerActionVideoSettings" xml:space="preserve"><value>ویڈیو ترتیبات</value></data>
+  <data name="PlayerNextEpisode" xml:space="preserve"><value>اگلی قسط</value></data>
+  <data name="PlayerSeekPosition" xml:space="preserve"><value>پلے بیک کی پوزیشن</value></data>
+  <data name="ProfileManageProfiles" xml:space="preserve"><value>پروفائلز منظم کریں</value></data>
+  <data name="ProfileWhoIsWatching" xml:space="preserve"><value>کون دیکھ رہا ہے؟</value></data>
+  <data name="SettingsAccountSignOut" xml:space="preserve"><value>سائن آؤٹ</value></data>
+  <data name="SettingsAppearanceSectionTheme" xml:space="preserve"><value>تھیم</value></data>
+  <data name="SettingsContinueWatchingResumePromptTitle" xml:space="preserve"><value>ایپ کھلنے پر جاری رکھنے کا پیغام</value></data>
+  <data name="SettingsContinueWatchingShowTitle" xml:space="preserve"><value>دیکھنا جاری رکھیں دکھائیں</value></data>
+  <data name="SettingsContinueWatchingShowUnairedNextUpTitle" xml:space="preserve"><value>آنے والی غیر نشر شدہ اقساط دکھائیں</value></data>
+  <data name="SettingsContinueWatchingSortModeTitle" xml:space="preserve"><value>ترتیب</value></data>
+  <data name="SettingsContinueWatchingStyleCard" xml:space="preserve"><value>کارڈ</value></data>
+  <data name="SettingsContinueWatchingStyleCardDescription" xml:space="preserve"><value>TV انداز کا افقی کارڈ</value></data>
+  <data name="SettingsContinueWatchingStylePoster" xml:space="preserve"><value>پوسٹر</value></data>
+  <data name="SettingsContinueWatchingStylePosterDescription" xml:space="preserve"><value>Artwork کو ترجیح دینے والا پوسٹر کارڈ</value></data>
+  <data name="SettingsContinueWatchingStyleWide" xml:space="preserve"><value>چوڑا</value></data>
+  <data name="SettingsContinueWatchingStyleWideDescription" xml:space="preserve"><value>زیادہ معلومات والا افقی کارڈ</value></data>
+  <data name="SettingsContinueWatchingUpNextTitle" xml:space="preserve"><value>سب سے آگے دیکھی گئی قسط کے بعد والی قسط</value></data>
+  <data name="SettingsContinueWatchingUseEpisodeThumbnailsTitle" xml:space="preserve"><value>دیکھنا جاری رکھیں میں قسط کے thumbnails کو ترجیح دیں</value></data>
+  <data name="SettingsDebridCloudLibrary" xml:space="preserve"><value>Cloud Library</value></data>
+  <data name="SettingsMetaBlurUnwatchedEpisodes" xml:space="preserve"><value>نہ دیکھی گئی اقساط دھندلی کریں</value></data>
+  <data name="SettingsPlaybackPreferredAudioLanguage" xml:space="preserve"><value>پسندیدہ Audio زبان</value></data>
+  <data name="SettingsPlaybackSecondaryAudioLanguage" xml:space="preserve"><value>ثانوی Audio زبان</value></data>
+  <data name="SettingsPlaybackSubtitleSize" xml:space="preserve"><value>سب ٹائٹل سائز</value></data>
+  <data name="SettingsPlaybackSubtitleTextColor" xml:space="preserve"><value>متن کا رنگ</value></data>
+  <data name="SettingsPlaybackSubtitleUseForced" xml:space="preserve"><value>Forced Subtitles استعمال کریں</value></data>
+  <data name="TrailerEnterFullscreen" xml:space="preserve"><value>فل اسکرین کریں</value></data>
+  <data name="UpcomingSectionTitle" xml:space="preserve"><value>آنے والے</value></data>
+</root>

@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="ActionBack" xml:space="preserve"><value>رجوع</value></data>
+  <data name="ActionCancel" xml:space="preserve"><value>إلغاء</value></data>
+  <data name="ActionClear" xml:space="preserve"><value>مسح</value></data>
+  <data name="ActionClose" xml:space="preserve"><value>إغلاق</value></data>
+  <data name="ActionDone" xml:space="preserve"><value>تم</value></data>
+  <data name="ActionInstall" xml:space="preserve"><value>تثبيت</value></data>
+  <data name="ActionPlay" xml:space="preserve"><value>تشغيل</value></data>
+  <data name="ActionRemove" xml:space="preserve"><value>إزالة</value></data>
+  <data name="ActionResume" xml:space="preserve"><value>استئناف</value></data>
+  <data name="CatalogEmptyTitle" xml:space="preserve"><value>لم يتم العثور على عناوين</value></data>
+  <data name="CollectionsHeader" xml:space="preserve"><value>المجموعات</value></data>
+  <data name="ComposeActionOff" xml:space="preserve"><value>معطل</value></data>
+  <data name="ComposeAuthAlreadyHaveAccount" xml:space="preserve"><value>لديك حساب بالفعل؟</value></data>
+  <data name="ComposeAuthContinueWithoutAccount" xml:space="preserve"><value>المتابعة بدون حساب</value></data>
+  <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>إنشاء حساب</value></data>
+  <data name="ComposeAuthDontHaveAccount" xml:space="preserve"><value>ليس لديك حساب؟</value></data>
+  <data name="ComposeAuthEmail" xml:space="preserve"><value>البريد الإلكتروني</value></data>
+  <data name="ComposeAuthLinkSignIn" xml:space="preserve"><value>تسجيل الدخول عبر الرابط</value></data>
+  <data name="ComposeAuthOrSeparator" xml:space="preserve"><value>أو</value></data>
+  <data name="ComposeAuthPassword" xml:space="preserve"><value>كلمة المرور</value></data>
+  <data name="ComposeAuthSignIn" xml:space="preserve"><value>تسجيل الدخول</value></data>
+  <data name="ComposeAuthSignInSubtitle" xml:space="preserve"><value>سجّل الدخول للوصول إلى مكتبتك وتقدم المشاهدة</value></data>
+  <data name="ComposeAuthSignUp" xml:space="preserve"><value>إنشاء حساب</value></data>
+  <data name="ComposeAuthSignUpSubtitle" xml:space="preserve"><value>أنشئ حسابًا لمزامنة بياناتك بين الأجهزة</value></data>
+  <data name="ComposeAuthStoreLocally" xml:space="preserve"><value>سيتم حفظ بياناتك محليًا فقط</value></data>
+  <data name="ComposeAuthTagline" xml:space="preserve"><value>شاهد مكتبتك أينما كنت</value></data>
+  <data name="ComposeAuthWelcomeBack" xml:space="preserve"><value>مرحبًا بعودتك</value></data>
+  <data name="ComposeNavHome" xml:space="preserve"><value>الرئيسية</value></data>
+  <data name="ComposeNavLibrary" xml:space="preserve"><value>المكتبة</value></data>
+  <data name="ComposeNavSearch" xml:space="preserve"><value>بحث</value></data>
+  <data name="ComposeNavSettings" xml:space="preserve"><value>الإعدادات</value></data>
+  <data name="ComposePlayerAudio" xml:space="preserve"><value>الصوت</value></data>
+  <data name="ComposePlayerAudioTracks" xml:space="preserve"><value>المسارات الصوتية</value></data>
+  <data name="ComposePlayerChapterRemaining" xml:space="preserve"><value>المتبقي: %1$s</value></data>
+  <data name="ComposePlayerChapters" xml:space="preserve"><value>الفصول</value></data>
+  <data name="ComposePlayerClose" xml:space="preserve"><value>إغلاق المشغّل</value></data>
+  <data name="ComposePlayerEpisodeCodeFull" xml:space="preserve"><value>S%1$d E%2$d</value></data>
+  <data name="ComposePlayerLockControls" xml:space="preserve"><value>قفل عناصر تحكم المشغّل</value></data>
+  <data name="ComposePlayerNoAudioTracksAvailable" xml:space="preserve"><value>لا توجد مسارات صوتية متاحة</value></data>
+  <data name="ComposePlayerNoStreamsFound" xml:space="preserve"><value>لم يتم العثور على نتائج</value></data>
+  <data name="ComposePlayerPanelChapters" xml:space="preserve"><value>الفصول (%1$d)</value></data>
+  <data name="ComposePlayerReload" xml:space="preserve"><value>إعادة تحميل</value></data>
+  <data name="ComposePlayerReset" xml:space="preserve"><value>إعادة ضبط</value></data>
+  <data name="ComposePlayerResizeFit" xml:space="preserve"><value>ملاءمة</value></data>
+  <data name="ComposePlayerSeekBack10" xml:space="preserve"><value>رجوع 10 ثوانٍ</value></data>
+  <data name="ComposePlayerSeekForward10" xml:space="preserve"><value>تقديم 10 ثوانٍ</value></data>
+  <data name="ComposePlayerSources" xml:space="preserve"><value>المصادر</value></data>
+  <data name="ComposePlayerSpeed" xml:space="preserve"><value>سرعة التشغيل</value></data>
+  <data name="ComposePlayerSubs" xml:space="preserve"><value>الترجمات</value></data>
+  <data name="ComposePlayerSubtitleDelay" xml:space="preserve"><value>تأخير الترجمة</value></data>
+  <data name="ComposePlayerSubtitles" xml:space="preserve"><value>الترجمات</value></data>
+  <data name="ComposePlayerUnlockControls" xml:space="preserve"><value>إلغاء قفل عناصر تحكم المشغّل</value></data>
+  <data name="ComposePlayerVolume" xml:space="preserve"><value>مستوى الصوت</value></data>
+  <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>أنت تشاهد</value></data>
+  <data name="ComposeProfileAddProfile" xml:space="preserve"><value>إضافة ملف شخصي</value></data>
+  <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>استكشاف</value></data>
+  <data name="ComposeSearchRecentSearches" xml:space="preserve"><value>عمليات البحث الأخيرة</value></data>
+  <data name="ComposeSettingsPageContinueWatching" xml:space="preserve"><value>متابعة المشاهدة</value></data>
+  <data name="ComposeSettingsPageMediaServers" xml:space="preserve"><value>خوادم الوسائط</value></data>
+  <data name="ComposeSettingsPagePlayback" xml:space="preserve"><value>التشغيل</value></data>
+  <data name="ComposeSettingsPagePlugins" xml:space="preserve"><value>الملحقات</value></data>
+  <data name="ComposeSettingsPageTracking" xml:space="preserve"><value>التتبع</value></data>
+  <data name="ComposeSettingsRootDownloadsTitle" xml:space="preserve"><value>التنزيلات</value></data>
+  <data name="ComposeSettingsRootSwitchProfileTitle" xml:space="preserve"><value>تبديل الملف الشخصي</value></data>
+  <data name="DiscoverCatalog" xml:space="preserve"><value>الكتالوج</value></data>
+  <data name="DiscoverType" xml:space="preserve"><value>النوع</value></data>
+  <data name="DownloadsEmptyTitle" xml:space="preserve"><value>لا توجد تنزيلات بعد</value></data>
+  <data name="DownloadsOpenDirectory" xml:space="preserve"><value>فتح مجلد التنزيلات</value></data>
+  <data name="DownloadsSectionActive" xml:space="preserve"><value>نشط</value></data>
+  <data name="FloatingPromptContinueWhereLeftOff" xml:space="preserve"><value>متابعة من حيث توقفت</value></data>
+  <data name="HomeContinueWatchingUpNext" xml:space="preserve"><value>التالي</value></data>
+  <data name="HomeViewDetails" xml:space="preserve"><value>عرض التفاصيل</value></data>
+  <data name="LibraryEmptyTitle" xml:space="preserve"><value>مكتبتك فارغة</value></data>
+  <data name="MediaMovie" xml:space="preserve"><value>أفلام</value></data>
+  <data name="PartyTitle" xml:space="preserve"><value>حفلة المشاهدة</value></data>
+  <data name="PlayerActionVideoSettings" xml:space="preserve"><value>إعدادات الفيديو</value></data>
+  <data name="PlayerNextEpisode" xml:space="preserve"><value>الحلقة التالية</value></data>
+  <data name="PlayerSeekPosition" xml:space="preserve"><value>موضع التشغيل</value></data>
+  <data name="ProfileManageProfiles" xml:space="preserve"><value>إدارة الملفات الشخصية</value></data>
+  <data name="ProfileWhoIsWatching" xml:space="preserve"><value>من يشاهد؟</value></data>
+  <data name="SettingsAccountSignOut" xml:space="preserve"><value>تسجيل الخروج</value></data>
+  <data name="SettingsAppearanceSectionTheme" xml:space="preserve"><value>السمة</value></data>
+  <data name="SettingsAppearanceTitle" xml:space="preserve"><value>المظهر</value></data>
+  <data name="SettingsContinueWatchingResumePromptTitle" xml:space="preserve"><value>طلب الاستئناف عند التشغيل</value></data>
+  <data name="SettingsContinueWatchingShowTitle" xml:space="preserve"><value>إظهار متابعة المشاهدة</value></data>
+  <data name="SettingsContinueWatchingShowUnairedNextUpTitle" xml:space="preserve"><value>إظهار الحلقات غير المعروضة بعد</value></data>
+  <data name="SettingsContinueWatchingSortModeTitle" xml:space="preserve"><value>الترتيب حسب</value></data>
+  <data name="SettingsContinueWatchingStyleCard" xml:space="preserve"><value>بطاقة</value></data>
+  <data name="SettingsContinueWatchingStyleCardDescription" xml:space="preserve"><value>بطاقة أفقية بأسلوب التلفاز</value></data>
+  <data name="SettingsContinueWatchingStylePoster" xml:space="preserve"><value>ملصق</value></data>
+  <data name="SettingsContinueWatchingStylePosterDescription" xml:space="preserve"><value>بطاقة ملصق تبرز الصورة أولًا</value></data>
+  <data name="SettingsContinueWatchingStyleWide" xml:space="preserve"><value>عريض</value></data>
+  <data name="SettingsContinueWatchingStyleWideDescription" xml:space="preserve"><value>بطاقة أفقية عريضة غنية بالمعلومات</value></data>
+  <data name="SettingsContinueWatchingUpNextTitle" xml:space="preserve"><value>الحلقة التالية بعد أبعد حلقة تمت مشاهدتها</value></data>
+  <data name="SettingsContinueWatchingUseEpisodeThumbnailsTitle" xml:space="preserve"><value>تفضيل صور الحلقات في متابعة المشاهدة</value></data>
+  <data name="SettingsDebridCloudLibrary" xml:space="preserve"><value>المكتبة السحابية</value></data>
+  <data name="SettingsMetaBlurUnwatchedEpisodes" xml:space="preserve"><value>تعتيم الحلقات غير المشاهدة</value></data>
+  <data name="SettingsPlaybackPreferredAudioLanguage" xml:space="preserve"><value>لغة الصوت المفضلة</value></data>
+  <data name="SettingsPlaybackSecondaryAudioLanguage" xml:space="preserve"><value>لغة الصوت الثانوية</value></data>
+  <data name="SettingsPlaybackSubtitleSize" xml:space="preserve"><value>حجم الترجمة</value></data>
+  <data name="SettingsPlaybackSubtitleTextColor" xml:space="preserve"><value>لون النص</value></data>
+  <data name="SettingsPlaybackSubtitleUseForced" xml:space="preserve"><value>استخدام الترجمات الإجبارية</value></data>
+  <data name="TrailerEnterFullscreen" xml:space="preserve"><value>الدخول إلى ملء الشاشة</value></data>
+  <data name="UpcomingSectionTitle" xml:space="preserve"><value>يعرض قريباً</value></data>
+</root>

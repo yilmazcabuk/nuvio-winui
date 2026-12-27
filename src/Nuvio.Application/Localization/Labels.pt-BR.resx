@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="ActionBack" xml:space="preserve"><value>Voltar</value></data>
+  <data name="ActionCancel" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="ActionClear" xml:space="preserve"><value>Limpar</value></data>
+  <data name="ActionClose" xml:space="preserve"><value>Fechar</value></data>
+  <data name="ActionDone" xml:space="preserve"><value>Concluído</value></data>
+  <data name="ActionInstall" xml:space="preserve"><value>Instalar</value></data>
+  <data name="ActionPlay" xml:space="preserve"><value>Reproduzir</value></data>
+  <data name="ActionRemove" xml:space="preserve"><value>Remover</value></data>
+  <data name="ActionResume" xml:space="preserve"><value>Retomar</value></data>
+  <data name="CalendarTitle" xml:space="preserve"><value>Calendário</value></data>
+  <data name="CatalogEmptyTitle" xml:space="preserve"><value>Nenhum título encontrado</value></data>
+  <data name="CollectionsHeader" xml:space="preserve"><value>Coleções</value></data>
+  <data name="ComposeActionOff" xml:space="preserve"><value>Desativado</value></data>
+  <data name="ComposeAuthAlreadyHaveAccount" xml:space="preserve"><value>Já tem uma conta?</value></data>
+  <data name="ComposeAuthContinueWithoutAccount" xml:space="preserve"><value>Continuar sem conta</value></data>
+  <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>Criar conta</value></data>
+  <data name="ComposeAuthDontHaveAccount" xml:space="preserve"><value>Não tem uma conta?</value></data>
+  <data name="ComposeAuthEmail" xml:space="preserve"><value>E-mail</value></data>
+  <data name="ComposeAuthLinkSignIn" xml:space="preserve"><value>Entrar com link</value></data>
+  <data name="ComposeAuthOrSeparator" xml:space="preserve"><value>ou</value></data>
+  <data name="ComposeAuthPassword" xml:space="preserve"><value>Senha</value></data>
+  <data name="ComposeAuthSignIn" xml:space="preserve"><value>Entrar</value></data>
+  <data name="ComposeAuthSignInSubtitle" xml:space="preserve"><value>Faça login para acessar sua biblioteca e progresso</value></data>
+  <data name="ComposeAuthSignUp" xml:space="preserve"><value>Cadastrar</value></data>
+  <data name="ComposeAuthSignUpSubtitle" xml:space="preserve"><value>Cadastre-se para sincronizar seus dados entre dispositivos</value></data>
+  <data name="ComposeAuthStoreLocally" xml:space="preserve"><value>Seus dados serão armazenados apenas localmente</value></data>
+  <data name="ComposeAuthTagline" xml:space="preserve"><value>Assista tudo, em qualquer lugar</value></data>
+  <data name="ComposeAuthWelcomeBack" xml:space="preserve"><value>Bem-vindo de volta</value></data>
+  <data name="ComposeNavHome" xml:space="preserve"><value>Início</value></data>
+  <data name="ComposeNavLibrary" xml:space="preserve"><value>Biblioteca</value></data>
+  <data name="ComposeNavSearch" xml:space="preserve"><value>Busca</value></data>
+  <data name="ComposeNavSettings" xml:space="preserve"><value>Configurações</value></data>
+  <data name="ComposePlayerAudio" xml:space="preserve"><value>Áudio</value></data>
+  <data name="ComposePlayerAudioTracks" xml:space="preserve"><value>Faixas de áudio</value></data>
+  <data name="ComposePlayerChapterRemaining" xml:space="preserve"><value>faltam %1$s</value></data>
+  <data name="ComposePlayerChapters" xml:space="preserve"><value>Capítulos</value></data>
+  <data name="ComposePlayerClose" xml:space="preserve"><value>Fechar player</value></data>
+  <data name="ComposePlayerEpisodeCodeFull" xml:space="preserve"><value>T%1$d E%2$d</value></data>
+  <data name="ComposePlayerLockControls" xml:space="preserve"><value>Bloquear controles do player</value></data>
+  <data name="ComposePlayerNoAudioTracksAvailable" xml:space="preserve"><value>Nenhuma faixa de áudio disponível</value></data>
+  <data name="ComposePlayerNoStreamsFound" xml:space="preserve"><value>Nenhuma stream encontrada</value></data>
+  <data name="ComposePlayerPanelChapters" xml:space="preserve"><value>Capítulos (%1$d)</value></data>
+  <data name="ComposePlayerReload" xml:space="preserve"><value>Recarregar</value></data>
+  <data name="ComposePlayerReset" xml:space="preserve"><value>Redefinir</value></data>
+  <data name="ComposePlayerResizeFit" xml:space="preserve"><value>Ajustar</value></data>
+  <data name="ComposePlayerSeekBack10" xml:space="preserve"><value>Retroceder 10 segundos</value></data>
+  <data name="ComposePlayerSeekForward10" xml:space="preserve"><value>Avançar 10 segundos</value></data>
+  <data name="ComposePlayerSources" xml:space="preserve"><value>Fontes</value></data>
+  <data name="ComposePlayerSpeed" xml:space="preserve"><value>Velocidade de reprodução</value></data>
+  <data name="ComposePlayerSubs" xml:space="preserve"><value>Legendas</value></data>
+  <data name="ComposePlayerSubtitleDelay" xml:space="preserve"><value>Atraso das legendas</value></data>
+  <data name="ComposePlayerSubtitles" xml:space="preserve"><value>Legendas</value></data>
+  <data name="ComposePlayerUnlockControls" xml:space="preserve"><value>Desbloquear controles do player</value></data>
+  <data name="ComposePlayerVolume" xml:space="preserve"><value>Volume</value></data>
+  <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>Você está assistindo</value></data>
+  <data name="ComposeProfileAddProfile" xml:space="preserve"><value>Adicionar perfil</value></data>
+  <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>Descobrir</value></data>
+  <data name="ComposeSearchRecentSearches" xml:space="preserve"><value>Buscas recentes</value></data>
+  <data name="ComposeSettingsPageContinueWatching" xml:space="preserve"><value>Continuar assistindo</value></data>
+  <data name="ComposeSettingsPageMediaServers" xml:space="preserve"><value>Servidores de mídia</value></data>
+  <data name="ComposeSettingsPagePlayback" xml:space="preserve"><value>Reprodução</value></data>
+  <data name="ComposeSettingsPagePlugins" xml:space="preserve"><value>Plugins</value></data>
+  <data name="ComposeSettingsPageTracking" xml:space="preserve"><value>Rastreamento</value></data>
+  <data name="ComposeSettingsRootDownloadsTitle" xml:space="preserve"><value>Downloads</value></data>
+  <data name="ComposeSettingsRootSwitchProfileTitle" xml:space="preserve"><value>Alternar perfil</value></data>
+  <data name="CwPremiere" xml:space="preserve"><value>Estreia</value></data>
+  <data name="CwPremiereInDays_one" xml:space="preserve"><value>Estreia em %1$d dia</value></data>
+  <data name="CwPremiereInDays_other" xml:space="preserve"><value>Estreia em %1$d dias</value></data>
+  <data name="CwPremiereToday" xml:space="preserve"><value>Estreia hoje</value></data>
+  <data name="CwPremiereTomorrow" xml:space="preserve"><value>Estreia amanhã</value></data>
+  <data name="DiscoverCatalog" xml:space="preserve"><value>Catálogo</value></data>
+  <data name="DiscoverType" xml:space="preserve"><value>Tipo</value></data>
+  <data name="DownloadsEmptyTitle" xml:space="preserve"><value>Nenhum download ainda</value></data>
+  <data name="DownloadsOpenDirectory" xml:space="preserve"><value>Abrir pasta de downloads</value></data>
+  <data name="DownloadsPauseAll" xml:space="preserve"><value>Pausar todos</value></data>
+  <data name="DownloadsResumeAll" xml:space="preserve"><value>Retomar todos</value></data>
+  <data name="DownloadsSectionActive" xml:space="preserve"><value>Ativo</value></data>
+  <data name="DownloadsSectionDownloaded" xml:space="preserve"><value>Baixados</value></data>
+  <data name="DownloadsTitles_one" xml:space="preserve"><value>%1$d título</value></data>
+  <data name="DownloadsTitles_other" xml:space="preserve"><value>%1$d títulos</value></data>
+  <data name="FloatingPromptContinueWhereLeftOff" xml:space="preserve"><value>Continue de onde parou</value></data>
+  <data name="HomeContinueWatchingUpNext" xml:space="preserve"><value>A seguir</value></data>
+  <data name="HomeViewDetails" xml:space="preserve"><value>Ver detalhes</value></data>
+  <data name="LibraryEmptyTitle" xml:space="preserve"><value>Sua biblioteca está vazia</value></data>
+  <data name="LibraryFilterGenre" xml:space="preserve"><value>Gênero</value></data>
+  <data name="MediaMovie" xml:space="preserve"><value>Filme</value></data>
+  <data name="PartyTitle" xml:space="preserve"><value>Sessão em grupo</value></data>
+  <data name="PlayerActionVideoSettings" xml:space="preserve"><value>Configurações de vídeo</value></data>
+  <data name="PlayerNextEpisode" xml:space="preserve"><value>Próximo episódio</value></data>
+  <data name="PlayerSeekPosition" xml:space="preserve"><value>Posição de reprodução</value></data>
+  <data name="ProfileManageProfiles" xml:space="preserve"><value>Gerenciar perfis</value></data>
+  <data name="ProfileWhoIsWatching" xml:space="preserve"><value>Quem está assistindo?</value></data>
+  <data name="SettingsAccountSignOut" xml:space="preserve"><value>Sair</value></data>
+  <data name="SettingsAppearanceSectionTheme" xml:space="preserve"><value>TEMA</value></data>
+  <data name="SettingsAppearanceTitle" xml:space="preserve"><value>Aparência</value></data>
+  <data name="SettingsContinueWatchingClickActionTitle" xml:space="preserve"><value>Ao selecionar</value></data>
+  <data name="SettingsContinueWatchingResumePromptTitle" xml:space="preserve"><value>Aviso de retomada ao iniciar</value></data>
+  <data name="SettingsContinueWatchingShowPremieresTitle" xml:space="preserve"><value>Mostrar estreias em Continuar assistindo</value></data>
+  <data name="SettingsContinueWatchingShowTitle" xml:space="preserve"><value>Mostrar Continuar assistindo</value></data>
+  <data name="SettingsContinueWatchingShowUnairedNextUpTitle" xml:space="preserve"><value>Mostrar episódios futuros</value></data>
+  <data name="SettingsContinueWatchingSortModeTitle" xml:space="preserve"><value>Ordenar por</value></data>
+  <data name="SettingsContinueWatchingStyleCard" xml:space="preserve"><value>Cartão</value></data>
+  <data name="SettingsContinueWatchingStyleCardDescription" xml:space="preserve"><value>Cartão panorâmico ao estilo TV</value></data>
+  <data name="SettingsContinueWatchingStylePoster" xml:space="preserve"><value>Pôster</value></data>
+  <data name="SettingsContinueWatchingStylePosterDescription" xml:space="preserve"><value>Card de pôster com foco na arte</value></data>
+  <data name="SettingsContinueWatchingStyleWide" xml:space="preserve"><value>Largo</value></data>
+  <data name="SettingsContinueWatchingStyleWideDescription" xml:space="preserve"><value>Card horizontal com informações densas</value></data>
+  <data name="SettingsContinueWatchingUpNextTitle" xml:space="preserve"><value>Próximo a partir do episódio mais avançado</value></data>
+  <data name="SettingsContinueWatchingUseEpisodeThumbnailsTitle" xml:space="preserve"><value>Preferir miniaturas de episódios</value></data>
+  <data name="SettingsDebridCloudLibrary" xml:space="preserve"><value>Biblioteca na nuvem</value></data>
+  <data name="SettingsMetaBlurUnwatchedEpisodes" xml:space="preserve"><value>Desfocar episódios não assistidos</value></data>
+  <data name="SettingsPlaybackPreferredAudioLanguage" xml:space="preserve"><value>Idioma de áudio preferido</value></data>
+  <data name="SettingsPlaybackSecondaryAudioLanguage" xml:space="preserve"><value>Segundo idioma de áudio</value></data>
+  <data name="SettingsPlaybackSubtitleSize" xml:space="preserve"><value>Tamanho das legendas</value></data>
+  <data name="SettingsPlaybackSubtitleTextColor" xml:space="preserve"><value>Cor do texto</value></data>
+  <data name="SettingsPlaybackSubtitleUseForced" xml:space="preserve"><value>Utilizar legendas forçadas</value></data>
+  <data name="TrailerEnterFullscreen" xml:space="preserve"><value>Entrar em tela cheia</value></data>
+  <data name="UpcomingSectionTitle" xml:space="preserve"><value>Em breve</value></data>
+</root>

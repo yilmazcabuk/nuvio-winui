@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="ActionBack" xml:space="preserve"><value>Tilbake</value></data>
+  <data name="ActionCancel" xml:space="preserve"><value>Avbryt</value></data>
+  <data name="ActionClear" xml:space="preserve"><value>Tøm</value></data>
+  <data name="ActionClose" xml:space="preserve"><value>Lukk</value></data>
+  <data name="ActionDone" xml:space="preserve"><value>Ferdig</value></data>
+  <data name="ActionInstall" xml:space="preserve"><value>Installer</value></data>
+  <data name="ActionPlay" xml:space="preserve"><value>Spill av</value></data>
+  <data name="ActionRemove" xml:space="preserve"><value>Fjern</value></data>
+  <data name="ActionResume" xml:space="preserve"><value>Gjenoppta</value></data>
+  <data name="CatalogEmptyTitle" xml:space="preserve"><value>Ingen titler funnet</value></data>
+  <data name="CollectionsHeader" xml:space="preserve"><value>Samlinger</value></data>
+  <data name="ComposeActionOff" xml:space="preserve"><value>Av</value></data>
+  <data name="ComposeAuthAlreadyHaveAccount" xml:space="preserve"><value>Har du allerede en konto?</value></data>
+  <data name="ComposeAuthContinueWithoutAccount" xml:space="preserve"><value>Fortsett uten konto</value></data>
+  <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>Opprett konto</value></data>
+  <data name="ComposeAuthDontHaveAccount" xml:space="preserve"><value>Har du ikke konto?</value></data>
+  <data name="ComposeAuthEmail" xml:space="preserve"><value>E-post</value></data>
+  <data name="ComposeAuthLinkSignIn" xml:space="preserve"><value>Logg inn med lenke</value></data>
+  <data name="ComposeAuthOrSeparator" xml:space="preserve"><value>eller</value></data>
+  <data name="ComposeAuthPassword" xml:space="preserve"><value>Passord</value></data>
+  <data name="ComposeAuthSignIn" xml:space="preserve"><value>Logg inn</value></data>
+  <data name="ComposeAuthSignInSubtitle" xml:space="preserve"><value>Logg inn for å få tilgang til biblioteket og fremdriften din</value></data>
+  <data name="ComposeAuthSignUp" xml:space="preserve"><value>Registrer deg</value></data>
+  <data name="ComposeAuthSignUpSubtitle" xml:space="preserve"><value>Registrer deg for å synkronisere data på tvers av enheter</value></data>
+  <data name="ComposeAuthStoreLocally" xml:space="preserve"><value>Dataene dine vil kun lagres lokalt</value></data>
+  <data name="ComposeAuthTagline" xml:space="preserve"><value>Strøm alt, overalt</value></data>
+  <data name="ComposeAuthWelcomeBack" xml:space="preserve"><value>Velkommen tilbake</value></data>
+  <data name="ComposeNavHome" xml:space="preserve"><value>Hjem</value></data>
+  <data name="ComposeNavLibrary" xml:space="preserve"><value>Bibliotek</value></data>
+  <data name="ComposeNavSearch" xml:space="preserve"><value>Søk</value></data>
+  <data name="ComposeNavSettings" xml:space="preserve"><value>Innstillinger</value></data>
+  <data name="ComposePlayerAudio" xml:space="preserve"><value>Lyd</value></data>
+  <data name="ComposePlayerAudioTracks" xml:space="preserve"><value>Lydspor</value></data>
+  <data name="ComposePlayerClose" xml:space="preserve"><value>Lukk avspiller</value></data>
+  <data name="ComposePlayerEpisodeCodeFull" xml:space="preserve"><value>S%1$d E%2$d</value></data>
+  <data name="ComposePlayerLockControls" xml:space="preserve"><value>Lås avspillerkontroller</value></data>
+  <data name="ComposePlayerNoAudioTracksAvailable" xml:space="preserve"><value>Ingen lydspor tilgjengelig</value></data>
+  <data name="ComposePlayerNoStreamsFound" xml:space="preserve"><value>Ingen strømmer funnet</value></data>
+  <data name="ComposePlayerReload" xml:space="preserve"><value>Last inn på nytt</value></data>
+  <data name="ComposePlayerReset" xml:space="preserve"><value>Tilbakestill</value></data>
+  <data name="ComposePlayerResizeFit" xml:space="preserve"><value>Tilpass</value></data>
+  <data name="ComposePlayerSeekBack10" xml:space="preserve"><value>Spol 10 sekunder bakover</value></data>
+  <data name="ComposePlayerSeekForward10" xml:space="preserve"><value>Spol 10 sekunder fremover</value></data>
+  <data name="ComposePlayerSources" xml:space="preserve"><value>Kilder</value></data>
+  <data name="ComposePlayerSpeed" xml:space="preserve"><value>Avspillingshastighet</value></data>
+  <data name="ComposePlayerSubs" xml:space="preserve"><value>Tekst</value></data>
+  <data name="ComposePlayerSubtitleDelay" xml:space="preserve"><value>Undertekstforsinkelse</value></data>
+  <data name="ComposePlayerSubtitles" xml:space="preserve"><value>Undertekster</value></data>
+  <data name="ComposePlayerUnlockControls" xml:space="preserve"><value>Lås opp avspillerkontroller</value></data>
+  <data name="ComposePlayerVolume" xml:space="preserve"><value>Volum</value></data>
+  <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>Du ser på</value></data>
+  <data name="ComposeProfileAddProfile" xml:space="preserve"><value>Legg til profil</value></data>
+  <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>Oppdag</value></data>
+  <data name="ComposeSearchRecentSearches" xml:space="preserve"><value>Nylige søk</value></data>
+  <data name="ComposeSettingsPageContinueWatching" xml:space="preserve"><value>Fortsett å se</value></data>
+  <data name="ComposeSettingsPagePlayback" xml:space="preserve"><value>Avspilling</value></data>
+  <data name="ComposeSettingsPagePlugins" xml:space="preserve"><value>Plugins</value></data>
+  <data name="ComposeSettingsPageTracking" xml:space="preserve"><value>Sporing</value></data>
+  <data name="ComposeSettingsRootDownloadsTitle" xml:space="preserve"><value>Nedlastinger</value></data>
+  <data name="ComposeSettingsRootSwitchProfileTitle" xml:space="preserve"><value>Bytt profil</value></data>
+  <data name="DiscoverCatalog" xml:space="preserve"><value>Katalog</value></data>
+  <data name="DiscoverType" xml:space="preserve"><value>Type</value></data>
+  <data name="DownloadsEmptyTitle" xml:space="preserve"><value>Ingen nedlastinger ennå</value></data>
+  <data name="DownloadsOpenDirectory" xml:space="preserve"><value>Åpne nedlastingsmappe</value></data>
+  <data name="DownloadsSectionActive" xml:space="preserve"><value>Aktive</value></data>
+  <data name="FloatingPromptContinueWhereLeftOff" xml:space="preserve"><value>Fortsett der du slapp</value></data>
+  <data name="HomeContinueWatchingUpNext" xml:space="preserve"><value>Neste</value></data>
+  <data name="HomeViewDetails" xml:space="preserve"><value>Vis detaljer</value></data>
+  <data name="LibraryEmptyTitle" xml:space="preserve"><value>Biblioteket ditt er tomt</value></data>
+  <data name="MediaMovie" xml:space="preserve"><value>Film</value></data>
+  <data name="PlayerActionVideoSettings" xml:space="preserve"><value>Videoinnstillinger</value></data>
+  <data name="PlayerNextEpisode" xml:space="preserve"><value>Neste episode</value></data>
+  <data name="PlayerSeekPosition" xml:space="preserve"><value>Avspillingsposisjon</value></data>
+  <data name="ProfileManageProfiles" xml:space="preserve"><value>Administrer profiler</value></data>
+  <data name="ProfileWhoIsWatching" xml:space="preserve"><value>Hvem ser?</value></data>
+  <data name="SettingsAccountSignOut" xml:space="preserve"><value>Logg ut</value></data>
+  <data name="SettingsAppearanceSectionTheme" xml:space="preserve"><value>TEMA</value></data>
+  <data name="SettingsContinueWatchingResumePromptTitle" xml:space="preserve"><value>Fortsett-prompt ved oppstart</value></data>
+  <data name="SettingsContinueWatchingShowTitle" xml:space="preserve"><value>Vis Fortsett å se</value></data>
+  <data name="SettingsContinueWatchingShowUnairedNextUpTitle" xml:space="preserve"><value>Vis ikke-sendte neste episoder</value></data>
+  <data name="SettingsContinueWatchingSortModeTitle" xml:space="preserve"><value>Sorteringsrekkefølge</value></data>
+  <data name="SettingsContinueWatchingStyleCard" xml:space="preserve"><value>Kort</value></data>
+  <data name="SettingsContinueWatchingStyleCardDescription" xml:space="preserve"><value>TV-stil landskapskort</value></data>
+  <data name="SettingsContinueWatchingStylePoster" xml:space="preserve"><value>Plakat</value></data>
+  <data name="SettingsContinueWatchingStylePosterDescription" xml:space="preserve"><value>Kunst-først plakatkort</value></data>
+  <data name="SettingsContinueWatchingStyleWide" xml:space="preserve"><value>Bred</value></data>
+  <data name="SettingsContinueWatchingStyleWideDescription" xml:space="preserve"><value>Info-tett horisontalt kort</value></data>
+  <data name="SettingsContinueWatchingUpNextTitle" xml:space="preserve"><value>Neste fra lengst sett episode</value></data>
+  <data name="SettingsContinueWatchingUseEpisodeThumbnailsTitle" xml:space="preserve"><value>Foretrekk episode-miniatyrer i Fortsett å se</value></data>
+  <data name="SettingsDebridCloudLibrary" xml:space="preserve"><value>Skybibliotek</value></data>
+  <data name="SettingsMetaBlurUnwatchedEpisodes" xml:space="preserve"><value>Slør usette episoder</value></data>
+  <data name="SettingsPlaybackPreferredAudioLanguage" xml:space="preserve"><value>Foretrukket lydspråk</value></data>
+  <data name="SettingsPlaybackSecondaryAudioLanguage" xml:space="preserve"><value>Sekundært lydspråk</value></data>
+  <data name="SettingsPlaybackSubtitleSize" xml:space="preserve"><value>Undertekststørrelse</value></data>
+  <data name="SettingsPlaybackSubtitleTextColor" xml:space="preserve"><value>Tekstfarge</value></data>
+  <data name="SettingsPlaybackSubtitleUseForced" xml:space="preserve"><value>Bruk tvungne undertekster</value></data>
+  <data name="TrailerEnterFullscreen" xml:space="preserve"><value>Gå til fullskjerm</value></data>
+  <data name="UpcomingSectionTitle" xml:space="preserve"><value>Kommende</value></data>
+</root>

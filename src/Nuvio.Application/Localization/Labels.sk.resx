@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="ActionBack" xml:space="preserve"><value>Späť</value></data>
+  <data name="ActionCancel" xml:space="preserve"><value>Zrušiť</value></data>
+  <data name="ActionClear" xml:space="preserve"><value>Vymazať</value></data>
+  <data name="ActionClose" xml:space="preserve"><value>Zavrieť</value></data>
+  <data name="ActionDone" xml:space="preserve"><value>Hotovo</value></data>
+  <data name="ActionInstall" xml:space="preserve"><value>Inštalovať</value></data>
+  <data name="ActionPlay" xml:space="preserve"><value>Prehrať</value></data>
+  <data name="ActionRemove" xml:space="preserve"><value>Odstrániť</value></data>
+  <data name="ActionResume" xml:space="preserve"><value>Pokračovať</value></data>
+  <data name="CalendarTitle" xml:space="preserve"><value>Kalendár</value></data>
+  <data name="CatalogEmptyTitle" xml:space="preserve"><value>Nenašli sa žiadne tituly</value></data>
+  <data name="CollectionsHeader" xml:space="preserve"><value>Kolekcie</value></data>
+  <data name="ComposeActionOff" xml:space="preserve"><value>Vypnuté</value></data>
+  <data name="ComposeAuthAlreadyHaveAccount" xml:space="preserve"><value>Už máte účet?</value></data>
+  <data name="ComposeAuthContinueWithoutAccount" xml:space="preserve"><value>Pokračovať bez účtu</value></data>
+  <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>Vytvoriť účet</value></data>
+  <data name="ComposeAuthDontHaveAccount" xml:space="preserve"><value>Nemáte účet?</value></data>
+  <data name="ComposeAuthEmail" xml:space="preserve"><value>E-mail</value></data>
+  <data name="ComposeAuthLinkSignIn" xml:space="preserve"><value>Prihlásiť sa pomocou kódového prepojenia</value></data>
+  <data name="ComposeAuthOrSeparator" xml:space="preserve"><value>alebo</value></data>
+  <data name="ComposeAuthPassword" xml:space="preserve"><value>Heslo</value></data>
+  <data name="ComposeAuthSignIn" xml:space="preserve"><value>Prihlásiť sa</value></data>
+  <data name="ComposeAuthSignInSubtitle" xml:space="preserve"><value>Prihláste sa pre prístup k vašej knižnici a postupu</value></data>
+  <data name="ComposeAuthSignUp" xml:space="preserve"><value>Zaregistrovať sa</value></data>
+  <data name="ComposeAuthSignUpSubtitle" xml:space="preserve"><value>Zaregistrujte sa a synchronizujte dáta naprieč zariadeniami</value></data>
+  <data name="ComposeAuthStoreLocally" xml:space="preserve"><value>Vaše dáta budú uložené iba lokálne</value></data>
+  <data name="ComposeAuthTagline" xml:space="preserve"><value>Streamujte všetko, všade</value></data>
+  <data name="ComposeAuthWelcomeBack" xml:space="preserve"><value>Vitajte späť</value></data>
+  <data name="ComposeNavHome" xml:space="preserve"><value>Domov</value></data>
+  <data name="ComposeNavLibrary" xml:space="preserve"><value>Knižnica</value></data>
+  <data name="ComposeNavSearch" xml:space="preserve"><value>Hľadať</value></data>
+  <data name="ComposeNavSettings" xml:space="preserve"><value>Nastavenia</value></data>
+  <data name="ComposePlayerAudio" xml:space="preserve"><value>Zvuk</value></data>
+  <data name="ComposePlayerAudioTracks" xml:space="preserve"><value>Zvukové stopy</value></data>
+  <data name="ComposePlayerChapterRemaining" xml:space="preserve"><value>Zostáva %1$s</value></data>
+  <data name="ComposePlayerChapters" xml:space="preserve"><value>Kapitoly</value></data>
+  <data name="ComposePlayerClose" xml:space="preserve"><value>Zavrieť prehrávač</value></data>
+  <data name="ComposePlayerEpisodeCodeFull" xml:space="preserve"><value>S%1$d E%2$d</value></data>
+  <data name="ComposePlayerLockControls" xml:space="preserve"><value>Zamknúť ovládacie prvky prehrávača</value></data>
+  <data name="ComposePlayerNoAudioTracksAvailable" xml:space="preserve"><value>Nie sú dostupné žiadne zvukové stopy</value></data>
+  <data name="ComposePlayerNoStreamsFound" xml:space="preserve"><value>Nenašli sa žiadne streamy</value></data>
+  <data name="ComposePlayerPanelChapters" xml:space="preserve"><value>Kapitoly (%1$d)</value></data>
+  <data name="ComposePlayerReload" xml:space="preserve"><value>Znovu načítať</value></data>
+  <data name="ComposePlayerReset" xml:space="preserve"><value>Resetovať</value></data>
+  <data name="ComposePlayerResizeFit" xml:space="preserve"><value>Prispôsobiť</value></data>
+  <data name="ComposePlayerSeekBack10" xml:space="preserve"><value>Posunúť späť o 10 sekúnd</value></data>
+  <data name="ComposePlayerSeekForward10" xml:space="preserve"><value>Posunúť vpred o 10 sekúnd</value></data>
+  <data name="ComposePlayerSources" xml:space="preserve"><value>Zdroje</value></data>
+  <data name="ComposePlayerSpeed" xml:space="preserve"><value>Rýchlosť prehrávania</value></data>
+  <data name="ComposePlayerSubs" xml:space="preserve"><value>Titulky</value></data>
+  <data name="ComposePlayerSubtitleDelay" xml:space="preserve"><value>Oneskorenie titulkov</value></data>
+  <data name="ComposePlayerSubtitles" xml:space="preserve"><value>Titulky</value></data>
+  <data name="ComposePlayerUnlockControls" xml:space="preserve"><value>Odomknúť ovládacie prvky prehrávača</value></data>
+  <data name="ComposePlayerVolume" xml:space="preserve"><value>Hlasitosť</value></data>
+  <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>Pozeráte</value></data>
+  <data name="ComposeProfileAddProfile" xml:space="preserve"><value>Pridať profil</value></data>
+  <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>Objavovať</value></data>
+  <data name="ComposeSearchRecentSearches" xml:space="preserve"><value>Nedávne vyhľadávania</value></data>
+  <data name="ComposeSettingsPageContinueWatching" xml:space="preserve"><value>Pokračovať v sledovaní</value></data>
+  <data name="ComposeSettingsPageMediaServers" xml:space="preserve"><value>Mediálne servery</value></data>
+  <data name="ComposeSettingsPagePlayback" xml:space="preserve"><value>Prehrávanie</value></data>
+  <data name="ComposeSettingsPagePlugins" xml:space="preserve"><value>Pluginy</value></data>
+  <data name="ComposeSettingsPageTracking" xml:space="preserve"><value>Sledovanie obsahu</value></data>
+  <data name="ComposeSettingsRootDownloadsTitle" xml:space="preserve"><value>Stiahnuté</value></data>
+  <data name="ComposeSettingsRootSwitchProfileTitle" xml:space="preserve"><value>Prepnúť profil</value></data>
+  <data name="CwPremiere" xml:space="preserve"><value>Premiéra</value></data>
+  <data name="CwPremiereToday" xml:space="preserve"><value>Premiéra dnes</value></data>
+  <data name="CwPremiereTomorrow" xml:space="preserve"><value>Premiéra zajtra</value></data>
+  <data name="DiscoverCatalog" xml:space="preserve"><value>Katalóg</value></data>
+  <data name="DiscoverType" xml:space="preserve"><value>Typ</value></data>
+  <data name="DownloadsEmptyTitle" xml:space="preserve"><value>Zatiaľ žiadne stiahnuté súbory</value></data>
+  <data name="DownloadsOpenDirectory" xml:space="preserve"><value>Otvoriť priečinok stiahnutých súborov</value></data>
+  <data name="DownloadsPauseAll" xml:space="preserve"><value>Pozastaviť všetko</value></data>
+  <data name="DownloadsResumeAll" xml:space="preserve"><value>Pokračovať vo všetkom</value></data>
+  <data name="DownloadsSectionActive" xml:space="preserve"><value>Aktívne</value></data>
+  <data name="DownloadsSectionDownloaded" xml:space="preserve"><value>Stiahnuté</value></data>
+  <data name="FloatingPromptContinueWhereLeftOff" xml:space="preserve"><value>Pokračovať tam, kde ste skončili</value></data>
+  <data name="HomeContinueWatchingUpNext" xml:space="preserve"><value>Ďalšia epizóda</value></data>
+  <data name="HomeViewDetails" xml:space="preserve"><value>Zobraziť podrobnosti</value></data>
+  <data name="LibraryEmptyTitle" xml:space="preserve"><value>Vaša knižnica je prázdna</value></data>
+  <data name="LibraryFilterGenre" xml:space="preserve"><value>Žáner</value></data>
+  <data name="MediaMovie" xml:space="preserve"><value>Film</value></data>
+  <data name="PartyTitle" xml:space="preserve"><value>Spoločné sledovanie</value></data>
+  <data name="PlayerActionVideoSettings" xml:space="preserve"><value>Nastavenia videa</value></data>
+  <data name="PlayerNextEpisode" xml:space="preserve"><value>Ďalšia epizóda</value></data>
+  <data name="PlayerSeekPosition" xml:space="preserve"><value>Pozícia prehrávania</value></data>
+  <data name="ProfileManageProfiles" xml:space="preserve"><value>Spravovať profily</value></data>
+  <data name="ProfileWhoIsWatching" xml:space="preserve"><value>Kto sleduje?</value></data>
+  <data name="SettingsAccountSignOut" xml:space="preserve"><value>Odhlásiť sa</value></data>
+  <data name="SettingsAppearanceSectionTheme" xml:space="preserve"><value>TÉMA</value></data>
+  <data name="SettingsAppearanceTitle" xml:space="preserve"><value>Vzhľad</value></data>
+  <data name="SettingsContinueWatchingClickActionTitle" xml:space="preserve"><value>Pri výbere</value></data>
+  <data name="SettingsContinueWatchingResumePromptTitle" xml:space="preserve"><value>Výzva na pokračovanie pri spustení</value></data>
+  <data name="SettingsContinueWatchingShowTitle" xml:space="preserve"><value>Zobraziť Pokračovať v sledovaní</value></data>
+  <data name="SettingsContinueWatchingShowUnairedNextUpTitle" xml:space="preserve"><value>Zobraziť nevysielané ďalšie epizódy</value></data>
+  <data name="SettingsContinueWatchingSortModeTitle" xml:space="preserve"><value>Poradie zoradenia</value></data>
+  <data name="SettingsContinueWatchingStyleCard" xml:space="preserve"><value>Karta</value></data>
+  <data name="SettingsContinueWatchingStyleCardDescription" xml:space="preserve"><value>Horizontálna karta v štýle TV</value></data>
+  <data name="SettingsContinueWatchingStylePoster" xml:space="preserve"><value>Plagát</value></data>
+  <data name="SettingsContinueWatchingStylePosterDescription" xml:space="preserve"><value>Karta plagátu s dôrazom na umelecké dielo</value></data>
+  <data name="SettingsContinueWatchingStyleWide" xml:space="preserve"><value>Široká</value></data>
+  <data name="SettingsContinueWatchingStyleWideDescription" xml:space="preserve"><value>Horizontálna karta s hustými informáciami</value></data>
+  <data name="SettingsContinueWatchingUpNextTitle" xml:space="preserve"><value>Ďalšia epizóda od najďalej pozretej</value></data>
+  <data name="SettingsContinueWatchingUseEpisodeThumbnailsTitle" xml:space="preserve"><value>Uprednostniť miniatúry epizód v Pokračovať v sledovaní</value></data>
+  <data name="SettingsDebridCloudLibrary" xml:space="preserve"><value>Cloudová knižnica</value></data>
+  <data name="SettingsMetaBlurUnwatchedEpisodes" xml:space="preserve"><value>Rozmazať nepozreté epizódy</value></data>
+  <data name="SettingsPlaybackPreferredAudioLanguage" xml:space="preserve"><value>Preferovaný jazyk zvuku</value></data>
+  <data name="SettingsPlaybackSecondaryAudioLanguage" xml:space="preserve"><value>Sekundárny jazyk zvuku</value></data>
+  <data name="SettingsPlaybackSubtitleSize" xml:space="preserve"><value>Veľkosť titulkov</value></data>
+  <data name="SettingsPlaybackSubtitleTextColor" xml:space="preserve"><value>Farba textu</value></data>
+  <data name="SettingsPlaybackSubtitleUseForced" xml:space="preserve"><value>Použiť vynútené titulky</value></data>
+  <data name="TrailerEnterFullscreen" xml:space="preserve"><value>Režim na celú obrazovku</value></data>
+  <data name="UpcomingSectionTitle" xml:space="preserve"><value>Neodvysielané</value></data>
+</root>

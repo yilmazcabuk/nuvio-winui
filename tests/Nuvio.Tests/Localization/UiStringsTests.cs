@@ -1,0 +1,96 @@
+using System.Globalization;
+using System.Resources;
+using Nuvio.Application.Localization;
+using Nuvio.Domain.Localization;
+
+namespace Nuvio.Tests.Localization;
+
+public sealed class UiStringsTests
+{
+    [Theory]
+    [InlineData(null, "en")]
+    [InlineData("", "en")]
+    [InlineData("en-US", "en")]
+    [InlineData("es-419", "es")]
+    [InlineData("ja-JP", "ja")]
+    [InlineData("zh-TW", "zh-Hant")]
+    [InlineData("zh-Hant-HK", "zh-Hant")]
+    [InlineData("zh-Hans-TW", "zh")]
+    [InlineData("zh_CN", "zh")]
+    [InlineData("zh-MO", "zh-Hant")]
+    [InlineData("pt-PT", "pt")]
+    [InlineData("pt-br-u-nu-latn", "pt-BR")]
+    [InlineData("pt-Latn-BR", "pt-BR")]
+    [InlineData("iw-IL", "he")]
+    [InlineData("no-NO", "nb")]
+    [InlineData("in-ID", "id")]
+    [InlineData("zz-XX", "en")]
+    public void LanguageSelectionRespectsRegionAndScript(string? tag, string expected) =>
+        Assert.Equal(expected, UiLocale.Resolve(tag));
+
+    [Fact]
+    public void LocalizedPlayerLabelsResolveRealRegionSpecificResources()
+    {
+        Assert.Equal("首頁", new UiStrings("zh-TW")[LabelKey.ComposeNavHome]);
+        Assert.Equal("首页", new UiStrings("zh-CN")[LabelKey.ComposeNavHome]);
+        Assert.Equal("章節（7）", new UiStrings("zh-Hant").Format(LabelKey.ComposePlayerPanelChapters, 7));
+        Assert.Equal("T2 E8", new UiStrings("pt-BR").Format(LabelKey.ComposePlayerEpisodeCodeFull, 2, 8));
+        Assert.Equal("S2 E8", new UiStrings("pt-PT").Format(LabelKey.ComposePlayerEpisodeCodeFull, 2, 8));
+        Assert.Equal("Chapters (7)", new UiStrings("de-DE").Format(LabelKey.ComposePlayerPanelChapters, 7));
+        Assert.Equal("Who's watching?", new UiStrings("unknown")[LabelKey.ProfileWhoIsWatching]);
+    }
+
+    [Fact]
+    public void CountsRespectLocalFormsThenUseTheFallbackLanguagesGrammar()
+    {
+        Assert.Equal("שתי כותרות", new UiStrings("he-IL").Count(CountKey.DownloadsTitles, 2));
+        Assert.Equal("0 titre", new UiStrings("fr-FR").Count(CountKey.DownloadsTitles, 0));
+        Assert.Equal("Premiera za 1 dzień", new UiStrings("pl").Count(CountKey.CwPremiereInDays, 1));
+        Assert.Equal("Premiera za 3 dni", new UiStrings("pl").Count(CountKey.CwPremiereInDays, 3));
+        Assert.Equal("few", UiLocale.Quantity("pl", 22));
+        Assert.Equal("many", UiLocale.Quantity("pl", 12));
+        Assert.Equal("1 title", new UiStrings("ja-JP").Count(CountKey.DownloadsTitles, 1));
+        Assert.Equal("2 titles", new UiStrings("ja-JP").Count(CountKey.DownloadsTitles, 2));
+    }
+
+    [Fact]
+    public void FormattingRespectsReorderedArgumentsEscapedPercentAndLiteralMediaData()
+    {
+        var culture = CultureInfo.InvariantCulture;
+        Assert.Equal("42% · a%2$d", UiStrings.Render("%2$d%% · %1$s", culture, "a%2$d", 42));
+        Assert.Equal("1.2 · 4", UiStrings.Render("%s · %d", culture, 1.2, 4));
+        Assert.Equal("75% · 3", UiStrings.Render("%1$d%% · %2$d", culture, 75, 3));
+        Assert.Throws<FormatException>(() => UiStrings.Render("%3$s", culture, 1));
+    }
+
+    [Fact]
+    public void ThirtyResourceSetsAreDistinctAndEveryControlKeyRenders()
+    {
+        var locales = UiLocale.Supported;
+        Assert.Equal(30, locales.Distinct(StringComparer.OrdinalIgnoreCase).Count());
+        var manager = new ResourceManager("Nuvio.Application.Localization.Labels", typeof(UiStrings).Assembly);
+        foreach (var locale in locales)
+        {
+            var culture = locale == "en" ? CultureInfo.InvariantCulture : CultureInfo.GetCultureInfo(locale);
+            var resources = manager.GetResourceSet(culture, createIfNotExists: true, tryParents: false);
+            Assert.NotNull(resources);
+            Assert.False(string.IsNullOrWhiteSpace(resources.GetString(nameof(LabelKey.ComposeNavHome))));
+            var strings = new UiStrings(locale);
+            foreach (var key in Enum.GetValues<LabelKey>())
+            {
+                var value = key switch
+                {
+                    LabelKey.ComposePlayerPanelChapters => strings.Format(key, 5),
+                    LabelKey.ComposePlayerEpisodeCodeFull => strings.Format(key, 2, 8),
+                    LabelKey.ComposePlayerChapterRemaining => strings.Format(key, "5m"),
+                    _ => strings[key]
+                };
+                Assert.False(string.IsNullOrWhiteSpace(value), $"{locale} {key}");
+                Assert.DoesNotContain('%', value);
+            }
+            foreach (var key in Enum.GetValues<CountKey>())
+                foreach (var count in new[] { 0, 1, 2, 5, 11, 22, 100 })
+                    Assert.DoesNotContain('%', strings.Count(key, count));
+        }
+    }
+}

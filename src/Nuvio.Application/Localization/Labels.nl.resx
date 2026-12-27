@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="ActionBack" xml:space="preserve"><value>Terug</value></data>
+  <data name="ActionCancel" xml:space="preserve"><value>Annuleren</value></data>
+  <data name="ActionClear" xml:space="preserve"><value>Wissen</value></data>
+  <data name="ActionClose" xml:space="preserve"><value>Sluiten</value></data>
+  <data name="ActionDone" xml:space="preserve"><value>Gereed</value></data>
+  <data name="ActionInstall" xml:space="preserve"><value>Installeren</value></data>
+  <data name="ActionPlay" xml:space="preserve"><value>Afspelen</value></data>
+  <data name="ActionRemove" xml:space="preserve"><value>Verwijderen</value></data>
+  <data name="ActionResume" xml:space="preserve"><value>Hervatten</value></data>
+  <data name="CatalogEmptyTitle" xml:space="preserve"><value>Geen titels gevonden</value></data>
+  <data name="CollectionsHeader" xml:space="preserve"><value>Collecties</value></data>
+  <data name="ComposeActionOff" xml:space="preserve"><value>Uit</value></data>
+  <data name="ComposeAuthAlreadyHaveAccount" xml:space="preserve"><value>Heb je al een account?</value></data>
+  <data name="ComposeAuthContinueWithoutAccount" xml:space="preserve"><value>Doorgaan zonder account</value></data>
+  <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>Account aanmaken</value></data>
+  <data name="ComposeAuthDontHaveAccount" xml:space="preserve"><value>Heb je nog geen account?</value></data>
+  <data name="ComposeAuthEmail" xml:space="preserve"><value>E-mail</value></data>
+  <data name="ComposeAuthLinkSignIn" xml:space="preserve"><value>Inloggen met link</value></data>
+  <data name="ComposeAuthOrSeparator" xml:space="preserve"><value>of</value></data>
+  <data name="ComposeAuthPassword" xml:space="preserve"><value>Wachtwoord</value></data>
+  <data name="ComposeAuthSignIn" xml:space="preserve"><value>Inloggen</value></data>
+  <data name="ComposeAuthSignInSubtitle" xml:space="preserve"><value>Log in om toegang te krijgen tot je bibliotheek en voortgang</value></data>
+  <data name="ComposeAuthSignUp" xml:space="preserve"><value>Registreren</value></data>
+  <data name="ComposeAuthSignUpSubtitle" xml:space="preserve"><value>Registreer om je gegevens te synchroniseren tussen apparaten</value></data>
+  <data name="ComposeAuthStoreLocally" xml:space="preserve"><value>Je gegevens worden alleen lokaal opgeslagen</value></data>
+  <data name="ComposeAuthTagline" xml:space="preserve"><value>Bekijk je bibliotheek, overal</value></data>
+  <data name="ComposeAuthWelcomeBack" xml:space="preserve"><value>Welkom terug</value></data>
+  <data name="ComposeNavHome" xml:space="preserve"><value>Home</value></data>
+  <data name="ComposeNavLibrary" xml:space="preserve"><value>Bibliotheek</value></data>
+  <data name="ComposeNavSearch" xml:space="preserve"><value>Zoeken</value></data>
+  <data name="ComposeNavSettings" xml:space="preserve"><value>Instellingen</value></data>
+  <data name="ComposePlayerAudio" xml:space="preserve"><value>Audio</value></data>
+  <data name="ComposePlayerAudioTracks" xml:space="preserve"><value>Audiosporen</value></data>
+  <data name="ComposePlayerChapterRemaining" xml:space="preserve"><value>Nog %1$s</value></data>
+  <data name="ComposePlayerChapters" xml:space="preserve"><value>Hoofdstukken</value></data>
+  <data name="ComposePlayerClose" xml:space="preserve"><value>Speler sluiten</value></data>
+  <data name="ComposePlayerEpisodeCodeFull" xml:space="preserve"><value>S%1$d E%2$d</value></data>
+  <data name="ComposePlayerLockControls" xml:space="preserve"><value>Spelerbediening vergrendelen</value></data>
+  <data name="ComposePlayerNoAudioTracksAvailable" xml:space="preserve"><value>Geen audiosporen beschikbaar</value></data>
+  <data name="ComposePlayerNoStreamsFound" xml:space="preserve"><value>Geen streams gevonden</value></data>
+  <data name="ComposePlayerPanelChapters" xml:space="preserve"><value>Hoofdstukken (%1$d)</value></data>
+  <data name="ComposePlayerReload" xml:space="preserve"><value>Vernieuwen</value></data>
+  <data name="ComposePlayerReset" xml:space="preserve"><value>Herstellen</value></data>
+  <data name="ComposePlayerResizeFit" xml:space="preserve"><value>Passend</value></data>
+  <data name="ComposePlayerSeekBack10" xml:space="preserve"><value>10 seconden terugspoelen</value></data>
+  <data name="ComposePlayerSeekForward10" xml:space="preserve"><value>10 seconden vooruitspoelen</value></data>
+  <data name="ComposePlayerSources" xml:space="preserve"><value>Bronnen</value></data>
+  <data name="ComposePlayerSpeed" xml:space="preserve"><value>Afspeelsnelheid</value></data>
+  <data name="ComposePlayerSubs" xml:space="preserve"><value>Ondertitels</value></data>
+  <data name="ComposePlayerSubtitleDelay" xml:space="preserve"><value>Ondertitelvertraging</value></data>
+  <data name="ComposePlayerSubtitles" xml:space="preserve"><value>Ondertitels</value></data>
+  <data name="ComposePlayerUnlockControls" xml:space="preserve"><value>Spelerbediening ontgrendelen</value></data>
+  <data name="ComposePlayerVolume" xml:space="preserve"><value>Volume</value></data>
+  <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>Je kijkt naar</value></data>
+  <data name="ComposeProfileAddProfile" xml:space="preserve"><value>Profiel toevoegen</value></data>
+  <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>Ontdekken</value></data>
+  <data name="ComposeSearchRecentSearches" xml:space="preserve"><value>Recente zoekopdrachten</value></data>
+  <data name="ComposeSettingsPageContinueWatching" xml:space="preserve"><value>Verder kijken</value></data>
+  <data name="ComposeSettingsPageMediaServers" xml:space="preserve"><value>Mediaservers</value></data>
+  <data name="ComposeSettingsPagePlayback" xml:space="preserve"><value>Afspelen</value></data>
+  <data name="ComposeSettingsPagePlugins" xml:space="preserve"><value>Plug-ins</value></data>
+  <data name="ComposeSettingsPageTracking" xml:space="preserve"><value>Tracking</value></data>
+  <data name="ComposeSettingsRootDownloadsTitle" xml:space="preserve"><value>Downloads</value></data>
+  <data name="ComposeSettingsRootSwitchProfileTitle" xml:space="preserve"><value>Profiel wisselen</value></data>
+  <data name="DiscoverCatalog" xml:space="preserve"><value>Catalogus</value></data>
+  <data name="DiscoverType" xml:space="preserve"><value>Type</value></data>
+  <data name="DownloadsEmptyTitle" xml:space="preserve"><value>Nog geen downloads</value></data>
+  <data name="DownloadsOpenDirectory" xml:space="preserve"><value>Downloadsmap openen</value></data>
+  <data name="DownloadsSectionActive" xml:space="preserve"><value>Actief</value></data>
+  <data name="FloatingPromptContinueWhereLeftOff" xml:space="preserve"><value>Ga verder waar je gebleven was</value></data>
+  <data name="HomeContinueWatchingUpNext" xml:space="preserve"><value>Volgende</value></data>
+  <data name="HomeViewDetails" xml:space="preserve"><value>Details bekijken</value></data>
+  <data name="LibraryEmptyTitle" xml:space="preserve"><value>Je bibliotheek is leeg</value></data>
+  <data name="MediaMovie" xml:space="preserve"><value>Film</value></data>
+  <data name="PartyTitle" xml:space="preserve"><value>Samen kijken</value></data>
+  <data name="PlayerActionVideoSettings" xml:space="preserve"><value>Video-instellingen</value></data>
+  <data name="PlayerNextEpisode" xml:space="preserve"><value>Volgende aflevering</value></data>
+  <data name="PlayerSeekPosition" xml:space="preserve"><value>Afspeelpositie</value></data>
+  <data name="ProfileManageProfiles" xml:space="preserve"><value>Profielen beheren</value></data>
+  <data name="ProfileWhoIsWatching" xml:space="preserve"><value>Wie kijkt er?</value></data>
+  <data name="SettingsAccountSignOut" xml:space="preserve"><value>Uitloggen</value></data>
+  <data name="SettingsAppearanceSectionTheme" xml:space="preserve"><value>THEMA</value></data>
+  <data name="SettingsAppearanceTitle" xml:space="preserve"><value>Uiterlijk</value></data>
+  <data name="SettingsContinueWatchingResumePromptTitle" xml:space="preserve"><value>Hervatprompt bij opstarten</value></data>
+  <data name="SettingsContinueWatchingShowTitle" xml:space="preserve"><value>Verder kijken tonen</value></data>
+  <data name="SettingsContinueWatchingShowUnairedNextUpTitle" xml:space="preserve"><value>Nog niet uitgezonden volgende afleveringen tonen</value></data>
+  <data name="SettingsContinueWatchingSortModeTitle" xml:space="preserve"><value>Sorteervolgorde</value></data>
+  <data name="SettingsContinueWatchingStyleCard" xml:space="preserve"><value>Kaart</value></data>
+  <data name="SettingsContinueWatchingStyleCardDescription" xml:space="preserve"><value>Liggende kaart in tv-stijl</value></data>
+  <data name="SettingsContinueWatchingStylePoster" xml:space="preserve"><value>Poster</value></data>
+  <data name="SettingsContinueWatchingStylePosterDescription" xml:space="preserve"><value>Posterkaart met artwork centraal</value></data>
+  <data name="SettingsContinueWatchingStyleWide" xml:space="preserve"><value>Breed</value></data>
+  <data name="SettingsContinueWatchingStyleWideDescription" xml:space="preserve"><value>Informatiedichte horizontale kaart</value></data>
+  <data name="SettingsContinueWatchingUpNextTitle" xml:space="preserve"><value>Volgende vanaf verst bekeken aflevering</value></data>
+  <data name="SettingsContinueWatchingUseEpisodeThumbnailsTitle" xml:space="preserve"><value>Voorkeur voor afleveringsminiaturen in Verder kijken</value></data>
+  <data name="SettingsDebridCloudLibrary" xml:space="preserve"><value>Cloudbibliotheek</value></data>
+  <data name="SettingsMetaBlurUnwatchedEpisodes" xml:space="preserve"><value>Onbekeken afleveringen vervagen</value></data>
+  <data name="SettingsPlaybackPreferredAudioLanguage" xml:space="preserve"><value>Voorkeurstaal audio</value></data>
+  <data name="SettingsPlaybackSecondaryAudioLanguage" xml:space="preserve"><value>Secundaire audiotaal</value></data>
+  <data name="SettingsPlaybackSubtitleSize" xml:space="preserve"><value>Ondertitelgrootte</value></data>
+  <data name="SettingsPlaybackSubtitleTextColor" xml:space="preserve"><value>Tekstkleur</value></data>
+  <data name="SettingsPlaybackSubtitleUseForced" xml:space="preserve"><value>Geforceerde ondertitels gebruiken</value></data>
+  <data name="TrailerEnterFullscreen" xml:space="preserve"><value>Volledig scherm openen</value></data>
+  <data name="UpcomingSectionTitle" xml:space="preserve"><value>Binnenkort</value></data>
+</root>
