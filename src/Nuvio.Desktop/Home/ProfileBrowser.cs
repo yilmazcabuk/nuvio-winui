@@ -23,6 +23,7 @@ namespace Nuvio.Desktop.Home;
 internal sealed partial class ProfileBrowser
 {
     private readonly ProfileServices profile;
+    private readonly StreamSources streams;
     private readonly VideoPicker picker;
     private readonly ContentControl screen;
     private readonly ContentControl overlay;
@@ -41,6 +42,7 @@ internal sealed partial class ProfileBrowser
         ContentControl overlay, AppWindow window, HomeViewModel model, Action switchProfile, Action signOut)
     {
         this.profile = profile;
+        streams = new StreamSources(profile.Catalog, profile.Plugins, TimeProvider.System, profile.Details.LookupTmdbAsync);
         this.picker = picker;
         this.screen = screen;
         this.overlay = overlay;
@@ -253,7 +255,6 @@ internal sealed partial class ProfileBrowser
     private async Task FindSourcesAsync(DetailsView details, bool changeProvider = false, Episode? selected = null,
         bool configured = false)
     {
-        var streams = new StreamSources(profile.Catalog, profile.Plugins, profile.Details.LookupTmdbAsync);
         if (!configured && (changeProvider || !streams.CanSearch(details.Entry.Title, details.TmdbId)))
         {
             if (!await ConfigureAsync() || cancelled) return;

@@ -5,7 +5,7 @@ using Nuvio.Domain.Streams;
 
 namespace Nuvio.Application.Streams;
 
-public sealed class StreamSources(ProfileCatalog catalog, ProfilePlugins plugins,
+public sealed partial class StreamSources(ProfileCatalog catalog, ProfilePlugins plugins, TimeProvider clock,
     Func<LibraryTitle, CancellationToken, Task<int?>>? lookupTmdb = null)
 {
     public bool CanSearch(LibraryTitle title, int? tmdb) => catalog.Current != null ||
@@ -28,10 +28,9 @@ public sealed class StreamSources(ProfileCatalog catalog, ProfilePlugins plugins
         throw new StreamDiscoveryException("Couldn't find episodes. Check your add-ons or retry.");
     }
 
-    public async Task<IReadOnlyList<StreamOption>> FindAsync(LibraryTitle title, int? tmdb, Episode? episode, CancellationToken ct)
+    private async Task<IReadOnlyList<StreamOption>> QueryAsync(LibraryTitle title, int? tmdb, Episode? episode,
+        IReadOnlyList<SavedCatalog> installed, IReadOnlyList<PluginRepository> scripts, CancellationToken ct)
     {
-        var installed = catalog.Installed;
-        var scripts = plugins.Repositories;
         var providers = Enabled(installed, title).ToArray();
         var calls = providers.Select(item => ReadAsync(async () =>
         {

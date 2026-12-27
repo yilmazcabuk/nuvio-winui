@@ -91,10 +91,10 @@ public sealed partial class StreamsView : UserControl
     private void RetryLoading(object sender, RoutedEventArgs args)
     {
         if (ChoosingEpisode) _episodes = null;
-        LoadChoices();
+        LoadChoices(refresh: true);
     }
 
-    private async void LoadChoices()
+    private async void LoadChoices(bool refresh = false)
     {
         if (_closed || !IsLoaded) return;
         _request?.Cancel();
@@ -128,7 +128,7 @@ public sealed partial class StreamsView : UserControl
             }
             else
             {
-                var options = await _service.FindAsync(_title, _tmdb, _episode, request.Token);
+                var options = await _service.FindAsync(_title, _tmdb, _episode, request.Token, refresh);
                 if (request.IsCancellationRequested) return;
                 _options = options;
                 AutoPlay.Visibility = VisibleWhen(options.Count > 0);
