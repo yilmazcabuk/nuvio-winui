@@ -16,7 +16,7 @@ public partial class App : Microsoft.UI.Xaml.Application
     {
         Environment.ExitCode = 1;
         var command = Environment.GetCommandLineArgs();
-        if (command is not [_, "--check-player-controls" or "--check-windows-shell"])
+        if (command is not [_, "--check-player-controls" or "--check-windows-shell" or "--check-profile-restore"])
         {
             Exit();
             return;
@@ -26,6 +26,12 @@ public partial class App : Microsoft.UI.Xaml.Application
         PlayerView? view = null;
         try
         {
+            if (command[1] == "--check-profile-restore")
+            {
+                await Profiles.ProfilePicker.CheckRestoreAsync(window, results);
+                Environment.ExitCode = 0;
+                return;
+            }
             if (command[1] == "--check-windows-shell")
             {
                 WindowsShellChecks.Run(window, results);

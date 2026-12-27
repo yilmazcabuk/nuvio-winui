@@ -145,7 +145,7 @@
                 </StackPanel>
                 <Button Style="{StaticResource PrimaryButton}" Content="Refresh profiles" Click="Refresh"
                         Visibility="{Binding RetryVisible}" IsEnabled="{Binding Available}" Margin="0,16,0,0"/>
-                <CheckBox Content="{loc:Label Key=SettingsAdvancedRememberLastProfile}"
+                <CheckBox x:Name="RememberSelection" Content="{loc:Label Key=SettingsAdvancedRememberLastProfile}"
                           ToolTipService.ToolTip="{loc:Label Key=SettingsAdvancedRememberLastProfileDescription}"
                           Visibility="{Binding RememberVisible}" IsChecked="{Binding RememberProfile, Mode=TwoWay}"
                           IsEnabled="{Binding Available}" HorizontalAlignment="Center" Margin="0,16,0,0"
