@@ -14,6 +14,70 @@ public sealed class PlaybackCoordinatorTests
 
     private PlaybackCoordinator Create() => new(new PlaybackProgressService(store, TimeProvider.System), factory);
 
+    [Theory]
+    [InlineData(false, false, 0)]
+    [InlineData(false, true, 1)]
+    [InlineData(true, false, 1)]
+    [InlineData(true, true, 1)]
+    public async Task OnlyClosingInsideThePlayerLeavesALaunchHint(bool exiting, bool paused, int writes)
+    {
+        var hints = new Hints();
+        var prompt = new ResumePrompt(hints, 2);
+        var player = new PlaybackCoordinator(new(store, TimeProvider.System), factory, prompt);
+        await player.OpenAsync(Request);
+        if (paused)
+        {
+            await player.CheckpointAsync();
+            factory.Player.Snapshot = factory.Player.Snapshot with { Position = TimeSpan.FromSeconds(73) };
+            await player.CheckpointAsync();
+        }
+        await player.CloseAsync(exiting);
+        Assert.Equal(writes, hints.Writes);
+        Assert.Equal(exiting ? ResumeTarget.From(session) : null, await prompt.ConsumeAsync(true));
+        Assert.Null(await prompt.ConsumeAsync(true));
+    }
+
+    [Fact]
+    public async Task OptionalPromptStorageFailureDoesNotLosePlaybackOrItsCheckpoint()
+    {
+        var prompt = new ResumePrompt(new Hints { Broken = true }, 2);
+        var player = new PlaybackCoordinator(new(store, TimeProvider.System), factory, prompt);
+        await player.OpenAsync(Request);
+        Assert.True(await player.CheckpointAsync());
+        await player.CloseAsync();
+        Assert.Null(await prompt.ConsumeAsync(true));
+        Assert.Equal(1, factory.Player.Disposals);
+        Assert.Single(store.Writes);
+    }
+
+    private sealed class Hints : IResumePromptStore
+    {
+        private ResumeTarget? saved;
+        public int Writes { get; private set; }
+        public bool Broken { get; init; }
+
+        public Task SaveAsync(ResumeTarget target, CancellationToken ct)
+        {
+            if (Broken) throw new IOException();
+            Writes++;
+            saved = target;
+            return Task.CompletedTask;
+        }
+
+        public Task ClearAsync(ResumeTarget target, CancellationToken ct)
+        {
+            if (Broken) throw new UnauthorizedAccessException();
+            if (saved == target) saved = null;
+            return Task.CompletedTask;
+        }
+
+        public Task<ResumeTarget?> TakeAsync(int profileId, CancellationToken ct)
+        {
+            if (Broken) throw new InvalidDataException();
+            return Task.FromResult(Interlocked.Exchange(ref saved, null));
+        }
+    }
+
     [Fact]
     public async Task OpenRestoresTheOwningProfileThenStopsUsingTheCallersToken()
     {

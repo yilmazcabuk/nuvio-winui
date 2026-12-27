@@ -15,17 +15,20 @@ public sealed class PlaybackCoordinator
     private readonly IVideoPlayerFactory factory;
     private readonly SemaphoreSlim operations = new(1, 1);
     private readonly CancellationTokenSource closing = new();
-    private readonly Lazy<Task> close;
+    private readonly ResumePrompt? prompt;
+    private readonly Lock closeGate = new();
+    private Task? close;
+    private bool remembered;
     private PlaybackSession? session;
     private IVideoPlayer? player;
     private (long Position, long Duration, bool Ended)? saved;
     private bool completed;
 
-    public PlaybackCoordinator(PlaybackProgressService progress, IVideoPlayerFactory factory)
+    public PlaybackCoordinator(PlaybackProgressService progress, IVideoPlayerFactory factory, ResumePrompt? prompt = null)
     {
         this.progress = progress;
         this.factory = factory;
-        close = new(CloseCoreAsync);
+        this.prompt = prompt;
     }
 
     public async Task<IVideoPlayer> OpenAsync(PlaybackRequest request, CancellationToken ct = default)
@@ -68,9 +71,14 @@ public sealed class PlaybackCoordinator
         }
     }
 
-    public Task CloseAsync() => close.Value;
+    public Task CloseAsync() => CloseAsync(exitingApp: false);
 
-    private async Task CloseCoreAsync()
+    public Task CloseAsync(bool exitingApp)
+    {
+        lock (closeGate) return close ??= CloseCoreAsync(exitingApp);
+    }
+
+    private async Task CloseCoreAsync(bool exitingApp)
     {
         // Stop a pending lookup, but let an outstanding checkpoint finish before saving the last frame.
         closing.Cancel();
@@ -79,11 +87,19 @@ public sealed class PlaybackCoordinator
         {
             try
             {
-                await SaveAsync().ConfigureAwait(false);
+                await SaveAsync(remember: exitingApp).ConfigureAwait(false);
             }
             finally
             {
-                if (player is not null) await player.DisposeAsync().ConfigureAwait(false);
+                try
+                {
+                    if (remembered && session != null && (!exitingApp || player?.Snapshot.Error != null))
+                        await prompt!.RememberAsync(session, active: false).ConfigureAwait(false);
+                }
+                finally
+                {
+                    if (player is not null) await player.DisposeAsync().ConfigureAwait(false);
+                }
             }
         }
         finally
@@ -95,7 +111,7 @@ public sealed class PlaybackCoordinator
         }
     }
 
-    private async Task<bool> SaveAsync()
+    private async Task<bool> SaveAsync(bool remember = true)
     {
         if (player is null || session is null) return false;
         var state = player.Snapshot;
@@ -110,6 +126,12 @@ public sealed class PlaybackCoordinator
         if (result is null) return false;
         saved = sample;
         completed = result.IsCompleted;
+        // Arm once, only after a durable checkpoint. Later ticks update the existing progress record.
+        if (remember && !remembered && prompt != null)
+        {
+            await prompt.RememberAsync(session, active: true).ConfigureAwait(false);
+            remembered = true;
+        }
         return true;
     }
 }
