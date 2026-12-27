@@ -16,8 +16,17 @@ internal sealed record ProfileServices(BrowseLibrary Library, Func<PlaybackCoord
 /// <summary>Composition root. The remaining desktop code works with application services.</summary>
 internal sealed class DesktopServices : IDisposable
 {
-    private readonly string root = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Nuvio.WinUI", "Preview");
+    private readonly string root = ProfileRoot();
+
+    private static string ProfileRoot()
+    {
+        var preview = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "Nuvio.WinUI", "Preview");
+        var testId = Environment.GetEnvironmentVariable("NUVIO_TEST_PROFILE");
+        if (testId == null) return preview;
+        // A test may select a disposable subfolder, never a path or an existing account directory.
+        return Path.Combine(preview, "Sandboxes", Guid.ParseExact(testId, "N").ToString("N"));
+    }
     private readonly HttpClient client = new(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false })
     {
         Timeout = TimeSpan.FromSeconds(20), MaxResponseContentBufferSize = 16 * 1024 * 1024
