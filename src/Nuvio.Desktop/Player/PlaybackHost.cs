@@ -17,6 +17,7 @@ internal sealed class PlaybackHost
     public event Action? Back;
     public event Action? ToggleFullscreen;
     public event Action? SaveFailed;
+    public event Action? CheckpointSaved;
 
     public PlaybackHost(PlaybackCoordinator coordinator)
     {
@@ -50,7 +51,7 @@ internal sealed class PlaybackHost
             do
             {
                 requested = false;
-                await coordinator.CheckpointAsync();
+                if (await coordinator.CheckpointAsync() && !closing) CheckpointSaved?.Invoke();
             } while (requested && !closing);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException)

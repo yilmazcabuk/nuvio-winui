@@ -1,6 +1,7 @@
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Nuvio.Application.Accounts;
 using Nuvio.Application.Library;
 using Nuvio.Application.Playback;
 using Nuvio.Desktop.Details;
@@ -144,6 +145,7 @@ internal sealed class ProfileBrowser
         if (cancelled) return;
         await model.ReloadAsync();
         UpdateDetails(details);
+        if (details.Entry.File == null) model.RequestSync(ProfileResources.History);
     }
 
     private void UpdateDetails(DetailsView details)
@@ -218,6 +220,8 @@ internal sealed class ProfileBrowser
         playback = new PlaybackHost(profile.CreatePlayback());
         playback.ToggleFullscreen += ToggleFullscreen;
         playback.SaveFailed += SaveFailed;
+        if (request.Session.IsCatalog)
+            playback.CheckpointSaved += () => model.RequestSync(ProfileResources.History);
         playback.Back += ReturnFromPlayback;
         automaticFullscreen = !Fullscreen && profile.Settings.Current.StartFullscreen;
         if (automaticFullscreen) ToggleFullscreen();
@@ -233,6 +237,7 @@ internal sealed class ProfileBrowser
             returning = true;
             try
             {
+                var streamed = sources != null;
                 var retry = playback?.Failed == true ? sources : null;
                 await ClosePlayerAsync();
                 if (cancelled) return;
@@ -243,6 +248,7 @@ internal sealed class ProfileBrowser
                 }
                 ShowFeed();
                 await model.ReloadAsync();
+                if (streamed) model.RequestSync(ProfileResources.History);
             }
             finally { returning = false; }
         });
