@@ -9,6 +9,7 @@ using Nuvio.Desktop.Downloads;
 using Nuvio.Application.Playback;
 using Nuvio.Application.Streams;
 using Nuvio.Desktop.Details;
+using Nuvio.Desktop.Party;
 using Nuvio.Desktop.Player;
 using Nuvio.Desktop.Plugins;
 using Nuvio.Desktop.Streams;
@@ -57,6 +58,28 @@ internal sealed class ProfileBrowser
         home.DetailsRequested += entry => Inspect(entry);
         home.ContinueRequested += entry => Inspect(entry, true);
         home.ResumeRequested += entry => Inspect(entry, direct: true);
+        if (profile.Party != null)
+        {
+            home.EnableParty();
+            home.PartyRequested += () => RunAsync(async () =>
+            {
+                var panel = new PartyPanel(profile.Party);
+                var dialog = new ContentDialog
+                {
+                    XamlRoot = screen.XamlRoot, RequestedTheme = ElementTheme.Dark, Content = panel,
+                    CloseButtonText = "Done", CornerRadius = new(20),
+                    CloseButtonStyle = (Style)Microsoft.UI.Xaml.Application.Current.Resources["DialogAction"]
+                };
+                home.SetCovered(true);
+                using var closing = model.Lifetime.Register(dialog.Hide);
+                try { await dialog.ShowAsync(); }
+                finally
+                {
+                    panel.Detach();
+                    if (!cancelled) home.SetCovered(false);
+                }
+            });
+        }
         home.CloudRequested += ShowCloud;
         home.CalendarRequested += ShowCalendar;
         home.PluginsRequested += () => RunAsync(async () =>
@@ -319,7 +342,7 @@ internal sealed class ProfileBrowser
     private async Task PlayAsync(PlaybackRequest request, StreamPlan? plan = null)
     {
         if (cancelled || playback != null) return;
-        playback = new PlaybackHost(profile.CreatePlayback(), profile.Tracking);
+        playback = new PlaybackHost(profile.CreatePlayback(), profile.Tracking, request.Session.IsCatalog ? profile.Party : null);
         playback.ToggleFullscreen += ToggleFullscreen;
         playback.SaveFailed += SaveFailed;
         if (request.Session.IsCatalog)

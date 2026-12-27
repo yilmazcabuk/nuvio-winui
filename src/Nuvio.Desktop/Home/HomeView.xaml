@@ -333,6 +333,8 @@
                 <MenuFlyout Placement="Right">
                     <MenuFlyoutItem Text="Plugins" Click="OpenPlugins" AutomationProperties.AutomationId="PluginsLink"/>
                     <MenuFlyoutItem Text="Cloud library" Click="OpenCloud" AutomationProperties.AutomationId="CloudLink"/>
+                    <MenuFlyoutItem x:Name="PartyLink" Text="Watch party" Click="OpenParty" Visibility="Collapsed"
+                                    AutomationProperties.AutomationId="PartyLink"/>
                     <MenuFlyoutItem Text="Calendar" Click="OpenCalendar" AutomationProperties.AutomationId="CalendarLink"/>
                     <MenuFlyoutItem Text="Downloads" Click="OpenDownloads" AutomationProperties.AutomationId="DownloadsLink"/>
                     <MenuFlyoutItem Text="Switch profile" Visibility="{Binding SignedIn}" Click="Switch"/>

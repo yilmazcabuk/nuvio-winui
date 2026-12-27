@@ -28,6 +28,9 @@ public sealed partial class HomeView : UserControl
     public event Action? OpenRequested;
     public event Action? PluginsRequested;
     private void OpenPlugins(object sender, RoutedEventArgs args) => PluginsRequested?.Invoke();
+    public event Action? PartyRequested;
+    internal void EnableParty() => PartyLink.Visibility = Visibility.Visible;
+    private void OpenParty(object sender, RoutedEventArgs args) => PartyRequested?.Invoke();
     public event Action? CloudRequested;
     private void OpenCloud(object sender, RoutedEventArgs args) => CloudRequested?.Invoke();
     public event Action? CalendarRequested;

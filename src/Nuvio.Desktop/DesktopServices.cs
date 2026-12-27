@@ -5,6 +5,7 @@ using Nuvio.Application.Details;
 using Nuvio.Application.Downloads;
 using Nuvio.Application.Library;
 using Nuvio.Application.Migration;
+using Nuvio.Application.Party;
 using Nuvio.Application.Playback;
 using Nuvio.Application.Plugins;
 using Nuvio.Application.Settings;
@@ -34,7 +35,8 @@ namespace Nuvio.Desktop;
 internal sealed record ProfileServices(BrowseLibrary Library, ProfileCatalog Catalog,
     SavedLibraryService Saved, ProfileSettingsService Settings, ProfileSyncService? Sync, NextUpResolver NextUp,
     ResumePrompt Prompt, DownloadQueue Downloads, DetailService Details, TrackingService? Tracking,
-    EditCollections Collections, ProfilePlugins Plugins, CloudLibrary Cloud, Func<PlaybackCoordinator> CreatePlayback);
+    EditCollections Collections, ProfilePlugins Plugins, CloudLibrary Cloud, PartyService? Party,
+    Func<PlaybackCoordinator> CreatePlayback);
 
 /// <summary>Composition root. The remaining desktop code works with application services.</summary>
 internal sealed class DesktopServices : IDisposable
@@ -131,6 +133,7 @@ internal sealed class DesktopServices : IDisposable
             new ProfilePlugins(new ProtectedProfileSnapshot<PluginRepository[]>(directory, "plugins",
                 DpapiProtector.Protect, DpapiProtector.Unprotect), new ScriptRuntime(scriptClient)),
             CloudServices.Create(directory, slot, DpapiProtector.Protect, DpapiProtector.Unprotect),
+            remote?.CreateParty(clock),
             () => new PlaybackCoordinator(progress, new MpvPlayerFactory(settings.Current.TrackLanguages()),
                 settings.Current.ResumePromptOnLaunch ? prompt : null));
     }
