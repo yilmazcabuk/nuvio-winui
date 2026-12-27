@@ -47,9 +47,16 @@ public sealed partial class MainWindow : Window
         Closed += (_, _) => services.Dispose();
     }
 
-    private async void Start(object sender, RoutedEventArgs args)
+    private void Start(object sender, RoutedEventArgs args)
     {
         Root.Loaded -= Start;
+        // Let WinUI finish window activation and the first layout before attaching a page.
+        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, OpenInitialPage);
+    }
+
+    private async void OpenInitialPage()
+    {
+        if (lifetime.IsCancellationRequested) return;
         var command = Environment.GetCommandLineArgs().Skip(1).ToArray();
         if (command is ["--guest"]) ShowGuest();
         else if (command is ["--play", var path]) ShowGuest(video: path);
