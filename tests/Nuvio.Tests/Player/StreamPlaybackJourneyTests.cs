@@ -49,7 +49,9 @@ public sealed class StreamPlaybackJourneyTests : IDisposable
             if (rangeSupport)
             {
                 player.Seek(TimeSpan.FromSeconds(12));
-                await WaitForFrameAsync(player, 12, ct);
+                // Flyleaf can present the destination frame before the seek completion callback.
+                // Both signals must arrive before testing whether the coordinator accepts a rewind.
+                await WaitForFrameAsync(player, 12, ct, requireSeek: true);
                 Assert.True(player.Snapshot.HasUserSeek);
                 Assert.True(await playback.CheckpointAsync());
             }
@@ -134,14 +136,15 @@ public sealed class StreamPlaybackJourneyTests : IDisposable
             new FlyleafPlayer(source, 320, 180, start, paused: true, volume: 0);
     }
 
-    private static async Task WaitForFrameAsync(IVideoPlayer player, int seconds, CancellationToken ct)
+    private static async Task WaitForFrameAsync(IVideoPlayer player, int seconds, CancellationToken ct,
+        bool requireSeek = false)
     {
         var pixels = new byte[player.Width * player.Height * 4];
         while (true)
         {
             var state = player.Snapshot;
             Assert.Null(state.Error);
-            if (state.IsReady && state.IsPaused && state.Duration.TotalSeconds >= 149 &&
+            if (state.IsReady && state.IsPaused && (!requireSeek || state.HasUserSeek) && state.Duration.TotalSeconds >= 149 &&
                 Math.Abs(state.Position.TotalSeconds - seconds) < 0.5 && player.TryCopyFrame(pixels)) return;
             await Task.Delay(20, ct);
         }
