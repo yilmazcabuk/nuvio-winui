@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Nuvio.Application.Accounts;
 using Nuvio.Application.Library;
+using Nuvio.Application.Playback;
 using Nuvio.Domain.Accounts;
 using Nuvio.Domain.Library;
 
@@ -76,16 +77,19 @@ public sealed partial class NativeAccountGateway(HttpClient client, ISessionStor
         if (bearer != null) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearer);
         try
         {
-            // The API returns the entire library in one response. Keep the normal client cap for all other resources.
-            var library = typeof(T) == typeof(LibrarySnapshot) || typeof(T) == typeof(LibraryDeltaPage);
-            using var deadline = library ? CancellationTokenSource.CreateLinkedTokenSource(ct) : null;
+            // Full library and history snapshots can exceed the normal client response cap.
+            var largeSync = typeof(T) == typeof(LibrarySnapshot) || typeof(T) == typeof(LibraryDeltaPage) ||
+                LargeHistoryResponse<T>();
+            using var deadline = largeSync ? CancellationTokenSource.CreateLinkedTokenSource(ct) : null;
             deadline?.CancelAfter(client.Timeout);
-            var completion = library ? HttpCompletionOption.ResponseHeadersRead : HttpCompletionOption.ResponseContentRead;
+            var completion = largeSync ? HttpCompletionOption.ResponseHeadersRead : HttpCompletionOption.ResponseContentRead;
             using var response = await client.SendAsync(request, completion, ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested();
             if (response.StatusCode == HttpStatusCode.Unauthorized && bearer != null) throw new TokenExpiredException();
             if (response.StatusCode == HttpStatusCode.RequestEntityTooLarge && typeof(T) == typeof(PushResponse))
                 throw new LibraryBatchTooLargeException();
+            if (response.StatusCode == HttpStatusCode.RequestEntityTooLarge && typeof(T) == typeof(HistoryPushResponse))
+                throw new HistoryBatchTooLargeException();
             if (response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden &&
                 address.EndsWith("/auth/refresh", StringComparison.Ordinal))
                 throw new RefreshRejectedException();
@@ -105,9 +109,9 @@ public sealed partial class NativeAccountGateway(HttpClient client, ISessionStor
                 return (T)(object)true;
             if (deadline != null)
             {
-                const int maxLibraryBytes = 64 * 1024 * 1024;
-                if (response.Content.Headers.ContentLength > maxLibraryBytes) throw InvalidResponse();
-                await response.Content.LoadIntoBufferAsync(maxLibraryBytes, deadline.Token).ConfigureAwait(false);
+                const int maxSyncBytes = 64 * 1024 * 1024;
+                if (response.Content.Headers.ContentLength > maxSyncBytes) throw InvalidResponse();
+                await response.Content.LoadIntoBufferAsync(maxSyncBytes, deadline.Token).ConfigureAwait(false);
                 var stream = await response.Content.ReadAsStreamAsync(deadline.Token).ConfigureAwait(false);
                 return await JsonSerializer.DeserializeAsync<T>(stream, Json, deadline.Token).ConfigureAwait(false)
                     ?? throw InvalidResponse();
