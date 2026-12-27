@@ -38,13 +38,19 @@ public sealed class WindowsUpdateInstaller(DesktopUpdate release) : IUpdateInsta
 
     public static bool SamePublisher(string client, string package) => WindowsPublisher.SameSigner(client, package);
 
-    public static bool MatchesPackage(string path, Version expected)
+    public static bool MatchesPackage(string path, Version expected) =>
+        MatchesImage(path, expected, administrative: false);
+
+    public static bool MatchesAdministrativeImage(string path, Version expected) =>
+        MatchesImage(path, expected, administrative: true);
+
+    private static bool MatchesImage(string path, Version expected, bool administrative)
     {
         if (expected.Build < 0 || expected.Revision != -1) return false;
         if (MsiOpenDatabaseW(path, 0, out var db) != 0) return false; // MSIDBOPEN_READONLY
         try
         {
-            if (!TargetsX64(db)) return false;
+            if (!MatchesSummary(db, administrative)) return false;
             var found = new Dictionary<string, string>();
             if (!CheckRows(db, "SELECT `Property`, `Value` FROM `Property`", record =>
             {
@@ -58,22 +64,39 @@ public sealed class WindowsUpdateInstaller(DesktopUpdate release) : IUpdateInsta
                 found.GetValueOrDefault("ProductVersion") != expected.ToString(3) ||
                 found.GetValueOrDefault("ALLUSERS") != "1") return false;
 
-            // The updater stages one file. Reject an external cabinet or a mismatched launcher before shutdown.
+            // An administrative extraction lists the original media, but the files live outside the MSI.
             return CheckRows(db, "SELECT `FileName`, `Version` FROM `File` WHERE `File` = 'NuvioExe'", record =>
                     Read(record, 1).Split('|')[^1] == "Nuvio.Desktop.exe" && Read(record, 2) == expected + ".0") &&
-                CheckRows(db, "SELECT `Cabinet` FROM `Media`", record => Read(record, 1) is ['#', _, ..]);
+                (administrative || HasEmbeddedMedia(db));
         }
         finally { MsiCloseHandle(db); }
     }
 
-    private static bool TargetsX64(uint db)
+    private static bool HasEmbeddedMedia(uint db)
+    {
+        var streams = new HashSet<string>(StringComparer.Ordinal);
+        if (!CheckRows(db, "SELECT `Name`, `Data` FROM `_Streams`", record =>
+        {
+            if (MsiRecordDataSize(record, 2) > 0) streams.Add(Read(record, 1));
+            return true;
+        })) return false;
+        return CheckRows(db, "SELECT `Cabinet` FROM `Media`", record =>
+            Read(record, 1) is ['#', .. var name] && name.Length > 0 && streams.Contains(name));
+    }
+
+    private static bool MatchesSummary(uint db, bool administrative)
     {
         if (MsiGetSummaryInformationW(db, null, 0, out var summary) != 0) return false;
         try
         {
             const uint template = 7; // PID_TEMPLATE, platform followed by language identifiers
+            const uint wordCount = 15; // PID_WORDCOUNT, source image flags
+            const int compressed = 2, extracted = 4;
             var text = new StringBuilder(256);
             var size = (uint)text.Capacity;
+            if (MsiSummaryInfoGetPropertyW(summary, wordCount, out _, out var flags, out _, text, ref size) != 0 ||
+                (flags & (compressed | extracted)) != (administrative ? extracted : compressed)) return false;
+            size = (uint)text.Capacity;
             return MsiSummaryInfoGetPropertyW(summary, template, out _, out _, out _, text, ref size) == 0 &&
                 text.ToString().StartsWith("x64;", StringComparison.OrdinalIgnoreCase);
         }
@@ -120,6 +143,8 @@ public sealed class WindowsUpdateInstaller(DesktopUpdate release) : IUpdateInsta
     private static extern uint MsiViewExecute(uint view, uint input);
     [DllImport("msi.dll", ExactSpelling = true)]
     private static extern uint MsiViewFetch(uint view, out uint record);
+    [DllImport("msi.dll", ExactSpelling = true)]
+    private static extern uint MsiRecordDataSize(uint record, uint field);
     [DllImport("msi.dll", ExactSpelling = true, CharSet = CharSet.Unicode)]
     private static extern uint MsiRecordGetStringW(uint record, uint field, StringBuilder value, ref uint length);
     [DllImport("msi.dll", ExactSpelling = true)]
