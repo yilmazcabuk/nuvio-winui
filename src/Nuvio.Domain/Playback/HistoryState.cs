@@ -39,6 +39,17 @@ public sealed record HistoryRow(PlaybackProgress Value,
 
 public sealed record HistoryState(IReadOnlyList<HistoryRow> Rows, long Revision = 0, HistoryCursors? Cursors = null)
 {
+    // An unsupported server row still owns its key. Null means an older cache has never indexed those keys.
+    public IReadOnlyList<string>? ReservedProgressKeys { get; init; }
+
+    public void CheckProgressOwnership()
+    {
+        if (ReservedProgressKeys is not { Count: > 0 }) return;
+        var reserved = ReservedProgressKeys.ToHashSet(StringComparer.Ordinal);
+        if (Rows.Any(row => row.ProgressRevision != 0 && reserved.Contains(row.Value.ProgressKey)))
+            throw new HistoryConflictException("Another server record owns a pending playback key.");
+    }
+
     // Existing local preview history is a read-only starting point. Only new edits should enqueue writes.
     public static HistoryState FromLocal(IEnumerable<PlaybackProgress> entries) =>
         new(entries.Select(value => new HistoryRow(value)).ToArray());

@@ -233,6 +233,50 @@ public sealed class HistorySyncTests : IDisposable
         Assert.True((await Saved("A")).IsCompleted);
     }
 
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task AnUnmappedServerKeyCannotBeOverwrittenOrDeletedAfterRestart(bool fromDelta, bool hide)
+    {
+        if (fromDelta) await Sync("A").SyncAsync();
+        var marker = new ProgressEntry(Episode.DefaultProgressKey(), "another-show", "series", "entire-series",
+            null, null, 1000, 180000, 1);
+        await server.PushProgressAsync(2, [marker], default);
+        await Sync("A").SyncAsync();
+        Assert.Empty(await Play("A").ListAsync(2));
+
+        await Play("A").RecordAsync(Episode, 24000, 180000);
+        if (hide) await Play("A").SetHiddenAsync(Episode, true);
+        await Assert.ThrowsAsync<HistorySyncException>(() => Sync("A").SyncAsync());
+        Assert.Equal(marker, Assert.Single(server.Progress.Values));
+        var queued = Assert.Single((await Store("A").ReadAsync(2, default)).Rows);
+        Assert.True(queued.ProgressRevision > 0);
+        Assert.Equal(24000, queued.Value.LastPositionMs);
+        Assert.Equal(hide, queued.Value.HistoryOnly);
+
+        await server.DeleteProgressAsync(2, marker.ProgressKey, default);
+        await Sync("A").SyncAsync(reconcile: fromDelta);
+        if (hide) Assert.Empty(server.Progress);
+        else Assert.Equal("show", Assert.Single(server.Progress.Values).ContentId);
+        Assert.Equal(0, Assert.Single((await Store("A").ReadAsync(2, default)).Rows).ProgressRevision);
+    }
+
+    [Fact]
+    public async Task AnOlderCursorCannotBypassMissingServerKeyReservations()
+    {
+        var occupied = new ProgressEntry(Episode.DefaultProgressKey(), "other", "unknown", "v",
+            null, null, 1000, 180000, 1);
+        await server.PushProgressAsync(2, [occupied], default);
+        // Earlier documents advanced the cursor after ignoring unsupported content.
+        await Store("A").EditAsync(2, _ => new HistoryState([], 0, new(1, 0)), default);
+        await Play("A").RecordAsync(Episode, 5000, 180000);
+        await Assert.ThrowsAsync<HistorySyncException>(() => Sync("A").SyncAsync());
+        Assert.Equal(occupied, Assert.Single(server.Progress.Values));
+        Assert.Equal(5000, (await Saved("A")).LastPositionMs);
+    }
+
     public void Dispose() => root.Delete(true);
 
     private sealed class Server : IHistoryRemote

@@ -5,6 +5,7 @@ public sealed class HistoryMerge
 {
     private readonly List<HistoryRow> rows;
     private readonly Dictionary<string, int> keys = new(StringComparer.Ordinal);
+    private readonly HashSet<string> reserved;
     private readonly Dictionary<HistoryIdentity, int> identities = [];
     private readonly HistoryState before;
     private readonly int slot;
@@ -13,6 +14,7 @@ public sealed class HistoryMerge
     {
         this.slot = slot;
         before = state;
+        reserved = new(state.ReservedProgressKeys ?? [], StringComparer.Ordinal);
         rows = state.Rows.ToList();
         for (var i = 0; i < rows.Count; i++)
         {
@@ -23,10 +25,12 @@ public sealed class HistoryMerge
         }
     }
 
-    public HistoryState Finish(HistoryCursors cursors) => before with { Rows = rows.ToArray(), Cursors = cursors };
+    public HistoryState Finish(HistoryCursors cursors) =>
+        before with { Rows = rows.ToArray(), Cursors = cursors, ReservedProgressKeys = reserved.ToArray() };
 
     public void ReplaceProgress(IReadOnlyList<ProgressEntry> snapshot)
     {
+        reserved.Clear();
         var present = new HashSet<string>(StringComparer.Ordinal);
         foreach (var item in snapshot)
             if (!present.Add(item.ProgressKey)) throw Ambiguous();
@@ -60,6 +64,7 @@ public sealed class HistoryMerge
         var id = HistoryIdentity.ForCatalog(item.ContentType, item.ContentId, item.Season, item.Episode);
         if (removed)
         {
+            reserved.Remove(key);
             // A generated local key is not proof that this profile held the deleted server record.
             if (!found || rows[index].ProgressType == null) return;
             var keyOnly = item.ContentId.Length == 0 && item.ContentType.Length == 0 &&
@@ -69,9 +74,17 @@ public sealed class HistoryMerge
             return;
         }
 
+        if (id == null)
+        {
+            // Never upload over an unsupported type or a whole-series marker. Only retain keys
+            // the client could actually send, without copying foreign URLs or local paths.
+            if (found && rows[index].ProgressType != null) throw Ambiguous();
+            if (HistoryIdentity.SafeToken(key)) reserved.Add(key);
+            return;
+        }
         if (found && id != HistoryIdentity.Of(rows[index].Value.Session)) throw Ambiguous();
-        if (id == null) return;
         if (!HistoryIdentity.SafeToken(key)) throw Ambiguous();
+        reserved.Remove(key);
 
         if (!found && identities.TryGetValue(id.Value, out index))
         {

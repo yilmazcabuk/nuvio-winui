@@ -16,7 +16,7 @@ public sealed class HistorySyncService(IHistoryStore store, int slot, IHistoryRe
             using var lease = await store.AcquireSyncAsync(slot, ct).ConfigureAwait(false);
             var state = await store.ReadAsync(slot, ct).ConfigureAwait(false);
             var original = state.Cursors;
-            var snapshot = reconcile || original == null;
+            var snapshot = reconcile || original == null || state.ReservedProgressKeys == null;
             if (snapshot) state = await SnapshotAsync(ct).ConfigureAwait(false);
             state = await PullAsync(state, ct).ConfigureAwait(false);
             if (state.Rows.Any(row => row.ProgressRevision != 0 || row.WatchedRevision != 0))
@@ -94,6 +94,7 @@ public sealed class HistorySyncService(IHistoryStore store, int slot, IHistoryRe
     {
         // Empty delta pages do not touch storage. Capture any edits made while awaiting those requests.
         var state = await store.ReadAsync(slot, ct).ConfigureAwait(false);
+        state.CheckProgressOwnership();
         var latest = state;
         var progress = state.Rows.Where(row => row.ProgressRevision != 0).ToArray();
         var watches = state.Rows.Where(row => row.WatchedRevision != 0).ToArray();
