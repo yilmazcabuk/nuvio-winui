@@ -20,7 +20,7 @@ using Nuvio.Windows.Migration;
 namespace Nuvio.Desktop;
 
 internal sealed record ProfileServices(BrowseLibrary Library, ProfileCatalog Catalog,
-    SavedLibraryService Saved, ProfileSettingsService Settings, ProfileSyncService? Sync,
+    SavedLibraryService Saved, ProfileSettingsService Settings, ProfileSyncService? Sync, NextUpResolver NextUp,
     Func<PlaybackCoordinator> CreatePlayback);
 
 /// <summary>Composition root. The remaining desktop code works with application services.</summary>
@@ -99,7 +99,7 @@ internal sealed class DesktopServices : IDisposable
             new ProtectedLibraryStore(directory, DpapiProtector.Protect, DpapiProtector.Unprotect), slot, clock, remote);
         var settings = new ProfileSettingsService(new JsonProfileSettingsStore(directory), remote, slot);
         var sync = remote == null ? null : new ProfileSyncService(settings, saved, new HistorySyncService(history, slot, remote));
-        return new(new BrowseLibrary(files, progress, slot), catalog, saved, settings, sync,
+        return new(new BrowseLibrary(files, progress, slot), catalog, saved, settings, sync, new(catalog, clock),
             () => new PlaybackCoordinator(progress, new MpvPlayerFactory(settings.Current.TrackLanguages())));
     }
 

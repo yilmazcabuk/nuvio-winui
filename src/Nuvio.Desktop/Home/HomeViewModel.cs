@@ -14,6 +14,8 @@ internal sealed class TitleCard(LibraryEntry entry)
 {
     public LibraryEntry Entry => entry;
     public string Name => entry.Title.Name;
+    public string EpisodeLabel => entry.NextEpisode is { } next ? $"Next up  ·  S{next.Season} E{next.Number}" : "";
+    public Visibility HasEpisode => entry.NextEpisode == null ? Visibility.Collapsed : Visibility.Visible;
     public string? VideoPath => entry.File?.Path;
     public string? Cover => entry.Title.Poster ?? entry.Title.Background;
     public string? Backdrop => entry.Title.Background ?? entry.Title.Poster;
@@ -33,8 +35,8 @@ internal sealed class TitleCard(LibraryEntry entry)
     }.Where(value => !string.IsNullOrWhiteSpace(value)));
 }
 
-internal sealed class HomeViewModel(BrowseLibrary library, ProfileCatalog catalog, SavedLibraryService saved,
-    ProfileSettingsService settings, ProfileSyncService? sync, IReadOnlyList<LibraryTitle> fixtures, AccountProfile? profile,
+internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalog catalog, SavedLibraryService saved,
+    ProfileSettingsService settings, ProfileSyncService? sync, NextUpResolver nextUp, IReadOnlyList<LibraryTitle> fixtures, AccountProfile? profile,
     string shelfName) : ObservableObject
 {
     private readonly CancellationTokenSource lifetime = new();
@@ -108,7 +110,7 @@ internal sealed class HomeViewModel(BrowseLibrary library, ProfileCatalog catalo
         Shelf = Cards(entries);
         Movies = DiscoveryRow("movie");
         Series = DiscoveryRow("series");
-        Recent = Cards(LibraryQuery.ContinueWatching(entries));
+        resumes = LibraryQuery.ContinueWatching(entries);
         SelectedIndex = Math.Clamp(SelectedIndex, 0, Math.Min(7, Math.Max(0, entries.Count - 1)));
         Featured = Shelf.ElementAtOrDefault(SelectedIndex);
         ApplySettings();
@@ -122,14 +124,19 @@ internal sealed class HomeViewModel(BrowseLibrary library, ProfileCatalog catalo
         var collection = LibraryQuery.Saved(entries, settings.Current);
         Saved = ReferenceEquals(collection, entries) ? Shelf : Cards(collection);
         Results = Filter();
+        RefreshNextUp();
         OnPropertyChanged(string.Empty);
     }
 
     public bool CanEdit(LibraryEntry entry) => !fixtures.Any(item => ReferenceEquals(item, entry.Title));
 
-    public LibraryEntry? Find(LibraryEntry selected) => selected.File is { } file
-        ? entries.FirstOrDefault(entry => entry.File?.Matches(file.Path) == true)
-        : entries.FirstOrDefault(entry => entry.File == null && entry.Title.CatalogKey() == selected.Title.CatalogKey());
+    public LibraryEntry? Find(LibraryEntry selected)
+    {
+        if (selected.File is { } file) return entries.FirstOrDefault(entry => entry.File?.Matches(file.Path) == true);
+        var key = selected.Title.CatalogKey();
+        if (key is ("series", _) && suggestions.TryGetValue(selected.Title.ContentId, out var next)) return next;
+        return entries.FirstOrDefault(entry => entry.File == null && entry.Title.CatalogKey() == key);
+    }
 
     public async Task SetSavedAsync(LibraryEntry entry, bool keep)
     {

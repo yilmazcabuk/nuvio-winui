@@ -38,6 +38,11 @@ internal sealed class ProfileBrowser
         this.window = window;
         this.model = model;
         home = new HomeView(model, window.Id);
+        model.ContinuationChanged += () =>
+        {
+            if (!cancelled && overlay.Content is DetailsView active && model.Find(active.Entry) is { } updated)
+                active.UpdateEntry(updated);
+        };
         home.SetFullscreen(Fullscreen);
         home.ExitRequested += signOut;
         home.SwitchRequested += switchProfile;
@@ -112,12 +117,22 @@ internal sealed class ProfileBrowser
     private void Inspect(LibraryEntry entry)
     {
         if (busy || cancelled) return;
+        entry = model.Find(entry) ?? entry;
         var details = new DetailsView(entry, model.CanEdit(entry));
         details.BackRequested += (_, _) => ShowFeed();
         details.WatchedRequested += watched => RunAsync(() => EditHistoryAsync(details,
             profile.Library.MarkWatchedAsync(details.Entry, null, watched, model.Lifetime)));
-        details.HiddenRequested += hidden => RunAsync(() => EditHistoryAsync(details,
-            profile.Library.SetHiddenAsync(details.Entry, hidden, model.Lifetime)));
+        details.HiddenRequested += hidden => RunAsync(async () =>
+        {
+            if (details.Entry.HasNextUp && details.Entry.Completion is { } seed)
+            {
+                await profile.Settings.SetNextUpHiddenAsync(seed.Key, hidden, model.Lifetime);
+                if (cancelled) return;
+                model.RefreshNextUp();
+                model.RequestSync(ProfileResources.Preferences);
+            }
+            else await EditHistoryAsync(details, profile.Library.SetHiddenAsync(details.Entry, hidden, model.Lifetime));
+        });
         if (entry.File is { } video)
         {
             details.PlayRequested += (_, _) => RunAsync(() => PlayAsync(profile.Library.LocalPlayback(video)));
@@ -180,6 +195,7 @@ internal sealed class ProfileBrowser
             if (busy || cancelled) return;
             choices.Cancel();
             sources = null;
+            if (model.Find(details.Entry) is { } latest) details.UpdateEntry(latest);
             ShowOverlay(details);
         };
         choices.ChangeProviderRequested += (_, _) => RunAsync(() => FindSourcesAsync(details, true));

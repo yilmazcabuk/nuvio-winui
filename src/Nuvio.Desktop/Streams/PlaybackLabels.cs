@@ -20,6 +20,12 @@ internal sealed class PlaybackLabels
         IsSeries = type == "series";
         CanOpen = entry.File != null || type != null;
         Action = IsSeries ? "Choose episode" : "Play";
+        if (entry.NextEpisode is { } next)
+        {
+            ResumeEpisode = next;
+            Action = $"Next up S{next.Season} E{next.Number}";
+            return;
+        }
         if (!entry.CanResume || entry.Progress is not { } progress) return;
         var at = Clock(progress.ResumePosition(0));
         if (IsSeries)

@@ -39,6 +39,10 @@
                 <Grid Width="176" Height="264" CornerRadius="12" Background="{StaticResource PosterSurface}">
                     <FontIcon Glyph="&#xE714;" FontSize="36" Foreground="{StaticResource MutedText}"/>
                     <art:CoverImage SourcePath="{Binding Cover}" VideoPath="{Binding VideoPath}" DecodeWidth="352"/>
+                    <Border Visibility="{Binding HasEpisode}" VerticalAlignment="Bottom" HorizontalAlignment="Left"
+                            Background="#DE0D0D0F" CornerRadius="8" Padding="9,5" Margin="9">
+                        <TextBlock Text="{Binding EpisodeLabel}" FontFamily="{StaticResource StrongFace}" FontSize="13"/>
+                    </Border>
                     <ProgressBar Visibility="{Binding HasProgress}" Minimum="0" Maximum="100"
                                  Value="{Binding Percent}" VerticalAlignment="Bottom" Foreground="White"/>
                 </Grid>

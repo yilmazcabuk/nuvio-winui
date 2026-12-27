@@ -70,10 +70,11 @@ public sealed partial class DetailsView : UserControl
         var labels = new PlaybackLabels(entry);
         Save.Visibility = editable ? Visibility.Visible : Visibility.Collapsed;
         Watched.Visibility = labels.IsSeries ? Visibility.Collapsed : Visibility.Visible;
-        History.Visibility = entry.CanToggleHistory ? Visibility.Visible : Visibility.Collapsed;
-        More.Visibility = editable || !labels.IsSeries || entry.CanToggleHistory ? Visibility.Visible : Visibility.Collapsed;
+        var canHide = entry.CanToggleHistory || entry.HasNextUp;
+        History.Visibility = canHide ? Visibility.Visible : Visibility.Collapsed;
+        More.Visibility = editable || !labels.IsSeries || canHide ? Visibility.Visible : Visibility.Collapsed;
         SetAction(Watched, WatchIcon, entry.WasWatched, "Mark as watched", "Mark as unwatched", "\uECCA", "\uE930");
-        SetAction(History, HistoryIcon, entry.Progress?.HistoryOnly == true, "Hide from Continue Watching",
+        SetAction(History, HistoryIcon, IsHidden, "Hide from Continue Watching",
             "Restore to Continue Watching", "\uED1A", "\uE7B3");
         SetAction(Save, SaveIcon, entry.InLibrary, "Add to library", "Remove from library", "\uE710", "\uE73E");
         Actions.Visibility = labels.CanOpen ? Visibility.Visible : Visibility.Collapsed;
@@ -153,7 +154,8 @@ public sealed partial class DetailsView : UserControl
 
     private void ToggleSaved(object sender, RoutedEventArgs args) => SaveRequested?.Invoke(this, EventArgs.Empty);
     private void ToggleWatched(object sender, RoutedEventArgs args) => WatchedRequested?.Invoke(!Entry.WasWatched);
-    private void ToggleHistory(object sender, RoutedEventArgs args) => HiddenRequested?.Invoke(Entry.Progress?.HistoryOnly != true);
+    private bool IsHidden => Entry.HasNextUp ? Entry.NextUpHidden : Entry.Progress?.HistoryOnly == true;
+    private void ToggleHistory(object sender, RoutedEventArgs args) => HiddenRequested?.Invoke(!IsHidden);
 
     private void MoreActions(object sender, RoutedEventArgs args)
     {
