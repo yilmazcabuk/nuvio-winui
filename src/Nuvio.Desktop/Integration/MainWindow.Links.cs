@@ -1,6 +1,7 @@
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Nuvio.Windows.Integration;
+using Rectangle = System.Drawing.Rectangle;
 using Windows.Graphics;
 
 namespace Nuvio.Desktop;
@@ -20,11 +21,15 @@ public sealed partial class MainWindow
             if (position.State == OverlappedPresenterState.Restored)
             {
                 var work = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Nearest).WorkArea;
-                var (x, y) = (AppWindow.Position.X, AppWindow.Position.Y);
-                int w = Math.Min(work.Width, AppWindow.Size.Width), h = Math.Min(work.Height, AppWindow.Size.Height);
-                // The original monitor may have disappeared while the window was hidden.
-                if (x + w < work.X + 64 || x > work.X + work.Width - 64 || y < work.Y || y > work.Y + work.Height - 48)
-                    AppWindow.MoveAndResize(new RectInt32(work.X + (work.Width - w) / 2, work.Y + (work.Height - h) / 2, w, h));
+                var origin = AppWindow.Position;
+                var size = AppWindow.Size;
+                var current = new Rectangle(origin.X, origin.Y, size.Width, size.Height);
+                var density = Nuvio.Windows.WindowMetrics.Density(WinRT.Interop.WindowNative.GetWindowHandle(this));
+                var multiple = (size.Width > work.Width || size.Height > work.Height) && DisplayArea.FindAll().Count > 1;
+                var next = Nuvio.Windows.WindowMetrics.RestoreBounds(current,
+                    new Rectangle(work.X, work.Y, work.Width, work.Height), density, multiple);
+                if (next != current)
+                    AppWindow.MoveAndResize(new RectInt32(next.X, next.Y, next.Width, next.Height));
             }
         }
         Activate();
