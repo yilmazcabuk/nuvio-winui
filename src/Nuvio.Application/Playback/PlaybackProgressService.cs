@@ -2,7 +2,13 @@ using Nuvio.Domain.Playback;
 
 namespace Nuvio.Application.Playback;
 
-public sealed class PlaybackProgressService(IPlaybackProgressStore store, TimeProvider clock)
+public interface INextUpRestorer
+{
+    Task RestoreNextUpAsync(IReadOnlyList<string> seriesIds, CancellationToken ct);
+}
+
+public sealed class PlaybackProgressService(IPlaybackProgressStore store, TimeProvider clock,
+    INextUpRestorer? nextUp = null)
 {
     public async Task<long> ResumeAsync(
         PlaybackSession session, long actualDurationMs, CancellationToken cancellationToken = default)
@@ -42,16 +48,35 @@ public sealed class PlaybackProgressService(IPlaybackProgressStore store, TimePr
         PlaybackSession session, bool watched, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
-        var now = clock.GetUtcNow().ToUnixTimeMilliseconds();
         if (!watched)
-            return await store.UpdateAsync(session, saved => saved.MarkWatched(false, now), ct).ConfigureAwait(false);
+            return await store.UpdateAsync(session, saved =>
+                saved.MarkWatched(false, clock.GetUtcNow().ToUnixTimeMilliseconds()), ct).ConfigureAwait(false);
+        return (await MarkWatchedBatchAsync([session], ct).ConfigureAwait(false))[0];
+    }
 
-        return await store.UpsertAsync(session.ProfileId, entries =>
+    public async Task<IReadOnlyList<PlaybackProgress>> MarkWatchedBatchAsync(
+        IReadOnlyList<PlaybackSession> sessions, CancellationToken ct = default)
+    {
+        ct.ThrowIfCancellationRequested();
+        if (sessions.Count == 0) return [];
+        var slot = sessions[0].ProfileId;
+        if (sessions.Any(s => s.ProfileId != slot))
+            throw new ArgumentException("Choose titles from one profile.", nameof(sessions));
+        var items = sessions.DistinctBy(s => (s.IsCatalog, HistoryIdentity.Of(s))).ToArray();
+        var now = clock.GetUtcNow().ToUnixTimeMilliseconds();
+        var marked = await store.UpsertManyAsync(slot, entries => items.Select(session =>
         {
             var saved = session.FindProgress(entries) ??
                 new PlaybackProgress(session, session.DefaultProgressKey(), 0, 0, now, false);
             return saved.MarkWatched(true, now);
-        }, ct).ConfigureAwait(false);
+        }).ToArray(), ct).ConfigureAwait(false);
+        if (nextUp != null)
+        {
+            var series = items.Where(s => s.IsCatalog && s.SeasonNumber != null && s.EpisodeNumber != null)
+                .Select(s => s.ParentMetaId).Distinct(StringComparer.Ordinal).ToArray();
+            if (series.Length != 0) await nextUp.RestoreNextUpAsync(series, ct).ConfigureAwait(false);
+        }
+        return marked;
     }
 
     public Task<PlaybackProgress?> SetHiddenAsync(

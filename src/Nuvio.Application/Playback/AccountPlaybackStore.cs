@@ -40,6 +40,23 @@ public sealed class AccountPlaybackStore(IHistoryStore history, TimeProvider clo
         return written;
     }
 
+    public async Task<IReadOnlyList<PlaybackProgress>> UpsertManyAsync(int profileId,
+        Func<IReadOnlyList<PlaybackProgress>, IReadOnlyList<PlaybackProgress>> select, CancellationToken ct)
+    {
+        IReadOnlyList<PlaybackProgress> written = [];
+        await history.EditAsync(profileId, state =>
+        {
+            written = select(Values(state));
+            foreach (var item in written)
+            {
+                if (item.Session.ProfileId != profileId) throw new InvalidDataException("Unexpected playback profile.");
+                state = Edit(state, item);
+            }
+            return state;
+        }, ct).ConfigureAwait(false);
+        return written;
+    }
+
     private HistoryState Edit(HistoryState state, PlaybackProgress value)
     {
         try { return state.Edit(value, clock.GetUtcNow().ToUnixTimeMilliseconds()); }

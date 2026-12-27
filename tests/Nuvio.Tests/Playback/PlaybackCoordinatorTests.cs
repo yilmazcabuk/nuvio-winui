@@ -305,6 +305,10 @@ public sealed partial class PlaybackCoordinatorTests
             Writes.Add(Current.LastPositionMs);
             return Current;
         }
+
+        public async Task<IReadOnlyList<PlaybackProgress>> UpsertManyAsync(int profileId,
+            Func<IReadOnlyList<PlaybackProgress>, IReadOnlyList<PlaybackProgress>> select, CancellationToken ct) =>
+            [await UpsertAsync(profileId, entries => select(entries).Single(), ct)];
     }
 
     private sealed class Factory : IVideoPlayerFactory

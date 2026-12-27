@@ -12,6 +12,10 @@ public interface IPlaybackProgressStore
         Func<IReadOnlyList<PlaybackProgress>, PlaybackProgress> select,
         CancellationToken cancellationToken);
 
+    /// <summary>Publish all changed titles in a single profile transaction.</summary>
+    Task<IReadOnlyList<PlaybackProgress>> UpsertManyAsync(int profileId,
+        Func<IReadOnlyList<PlaybackProgress>, IReadOnlyList<PlaybackProgress>> select, CancellationToken ct);
+
     /// <summary>Edit an existing checkpoint without manufacturing progress for an unseen item.</summary>
     async Task<PlaybackProgress?> UpdateAsync(
         PlaybackSession session, Func<PlaybackProgress, PlaybackProgress> change, CancellationToken ct)

@@ -27,16 +27,26 @@ public sealed class JsonPlaybackProgressStore(string previewDirectory) : IPlayba
     public Task<PlaybackProgress> UpsertAsync(
         int profileId, Func<IReadOnlyList<PlaybackProgress>, PlaybackProgress> select,
         CancellationToken cancellationToken) =>
+        file.EditAsync(profileId, entries => Put(entries, select(entries)), cancellationToken);
+
+    public Task<IReadOnlyList<PlaybackProgress>> UpsertManyAsync(int profileId,
+        Func<IReadOnlyList<PlaybackProgress>, IReadOnlyList<PlaybackProgress>> select, CancellationToken ct) =>
         file.EditAsync(profileId, entries =>
         {
-            var update = select(entries);
-            var index = entries.FindIndex(entry => entry.Session.IsCatalog == update.Session.IsCatalog &&
-                entry.ProgressKey == update.ProgressKey);
-            if (index < 0) entries.Add(update);
-            else if (entries[index].Session.IsSameItem(update.Session)) entries[index] = update;
-            else throw new InvalidDataException("Playback key belongs to another title or episode.");
-            return update;
-        }, cancellationToken);
+            var updates = select(entries);
+            foreach (var item in updates) Put(entries, item);
+            return updates;
+        }, ct);
+
+    private static PlaybackProgress Put(List<PlaybackProgress> entries, PlaybackProgress update)
+    {
+        var index = entries.FindIndex(entry => entry.Session.IsCatalog == update.Session.IsCatalog &&
+            entry.ProgressKey == update.ProgressKey);
+        if (index < 0) entries.Add(update);
+        else if (entries[index].Session.IsSameItem(update.Session)) entries[index] = update;
+        else throw new InvalidDataException("Playback key belongs to another title or episode.");
+        return update;
+    }
 
     internal static void Validate(IEnumerable<PlaybackProgress> entries, int profileId)
     {
