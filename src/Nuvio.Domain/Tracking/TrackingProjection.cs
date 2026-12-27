@@ -1,0 +1,53 @@
+namespace Nuvio.Domain.Tracking;
+
+public static class TrackingProjection
+{
+    private const long ConfirmationWindow = 180_000;
+
+    public static TrackingSnapshot Display(TrackerState account, long now)
+    {
+        var snapshot = account.Snapshot;
+        var active = account.Optimistic.Where(p => now - p.UpdatedAt < ConfirmationWindow).ToArray();
+        var result = snapshot with
+        {
+            Lists = snapshot.Lists.Where(l => !account.HiddenLists.Contains(l.Id)).ToArray(),
+            Playback = [.. active, .. snapshot.Playback.Where(row => !active.Any(item => item.Title.Matches(row.Title)))]
+        };
+        return account.Pending.Aggregate(result, Apply);
+    }
+
+    public static TrackerState Received(TrackerState account, TrackingSnapshot snapshot, long now) =>
+        account with
+        {
+            Snapshot = snapshot,
+            Optimistic = account.Optimistic.Where(p => now - p.UpdatedAt < ConfirmationWindow &&
+                !snapshot.Watched.Any(p.Title.Matches) &&
+                !snapshot.Playback.Any(r => r.Title.Matches(p.Title) &&
+                    (r.UpdatedAt >= p.UpdatedAt || Math.Abs(r.Percent - p.Percent) < .5))).ToArray()
+        };
+
+    public static TrackingSnapshot Apply(TrackingSnapshot source, TrackingEdit edit)
+    {
+        var title = edit.Title;
+        if (edit.IsList)
+            return source with
+            {
+                Lists = source.Lists.Select(list => list.Id != edit.ListId ? list : list with
+                {
+                    Titles = edit.Action == TrackingAction.Remove
+                        ? list.Titles.Where(t => !t.SameTitle(title)).ToArray()
+                        : [title, .. list.Titles.Where(t => !t.SameTitle(title))]
+                }).ToArray()
+            };
+        var rest = source.Watched.Where(t => !t.Matches(title)).ToArray();
+        return edit.Action switch
+        {
+            TrackingAction.Watch => source with
+            {
+                Watched = [title, .. rest], Playback = source.Playback.Where(p => !p.Title.Matches(title)).ToArray()
+            },
+            TrackingAction.Unwatch => source with { Watched = rest },
+            _ => source
+        };
+    }
+}
