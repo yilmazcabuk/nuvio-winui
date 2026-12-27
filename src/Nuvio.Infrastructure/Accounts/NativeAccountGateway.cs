@@ -1,0 +1,229 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json;
+using Nuvio.Application.Accounts;
+using Nuvio.Domain.Accounts;
+
+namespace Nuvio.Infrastructure.Accounts;
+
+/// <summary>Requires a dedicated client with automatic redirects and cookies disabled.</summary>
+public sealed class NativeAccountGateway(HttpClient client) : IAccountGateway
+{
+    private const string DiscoveryPath = "/.well-known/nuvio";
+    private static readonly JsonSerializerOptions Json = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
+        RespectNullableAnnotations = true,
+        RespectRequiredConstructorParameters = true
+    };
+    private static readonly object Device = new { ClientName = "Nuvio", Platform = "Windows", DeviceName = "Windows" };
+
+    private sealed record Discovery(
+        int Version, string Service, string ApiVersion, bool SelfHosted, string BackendUrl, Capabilities Capabilities);
+    private sealed record Capabilities(bool EmailPasswordAuth, bool TvLogin, bool SignupEnabled);
+    private sealed record User(string Id, string Email);
+    private sealed record Tokens(string AccessToken, string RefreshToken, User User);
+    private sealed record Challenge(string Code, string DeviceNonce, int PollIntervalSeconds, DateTimeOffset ExpiresAt);
+    private sealed record LinkStatus(string Status, DateTimeOffset ExpiresAt, int PollIntervalSeconds);
+    private sealed record Library(LibraryTitle[] Items);
+    private sealed class TokenExpiredException : Exception;
+
+    private static AccountException InvalidResponse() => new("The server returned an invalid response.");
+
+    private static string BaseAddress(string value, bool input)
+    {
+        var address = value.Trim();
+        if (input && !address.Contains("://")) address = "https://" + address;
+        if (!Uri.TryCreate(address, UriKind.Absolute, out var uri) ||
+            uri.Host.Length == 0 || uri.UserInfo.Length != 0 || address.Contains('@') ||
+            address.IndexOfAny(['?', '#', '\\']) >= 0 || address.Any(char.IsWhiteSpace) ||
+            !(uri.Scheme == Uri.UriSchemeHttps ||
+              (uri.Scheme == Uri.UriSchemeHttp && uri.IsLoopback &&
+               (uri.HostNameType is UriHostNameType.IPv4 or UriHostNameType.IPv6 || uri.Host == "localhost"))))
+            throw new AccountException("Enter an HTTPS server address or a local loopback address.");
+
+        var result = uri.GetLeftPart(UriPartial.Path).TrimEnd('/');
+        if (input && result.EndsWith(DiscoveryPath, StringComparison.Ordinal))
+            result = result[..^DiscoveryPath.Length].TrimEnd('/');
+        return result;
+    }
+
+    public async Task<IAccountEndpoint> DiscoverAsync(string server, CancellationToken ct)
+    {
+        var address = BaseAddress(server, input: true);
+        var info = await RequestAsync<Discovery>(address + DiscoveryPath, null, null, ct).ConfigureAwait(false);
+        if (info.Version != 2 || !info.SelfHosted || info.ApiVersion != "v1" ||
+            !info.Service.Equals("nuvio", StringComparison.OrdinalIgnoreCase))
+            throw new AccountException("This server does not support the native Nuvio API.");
+        // Discovery must never direct a password, PIN or token to a different destination.
+        if (BaseAddress(info.BackendUrl, input: false) != address)
+            throw new AccountException("The server advertised a different address. Check the server URL.");
+        return new Endpoint(this, address, info.Capabilities);
+    }
+
+    private async Task<T> RequestAsync<T>(string address, object? body, string? bearer, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        using var request = new HttpRequestMessage(body == null ? HttpMethod.Get : HttpMethod.Post, address);
+        if (body != null) request.Content = JsonContent.Create(body, body.GetType(), options: Json);
+        if (bearer != null) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearer);
+        try
+        {
+            using var response = await client.SendAsync(request, ct).ConfigureAwait(false);
+            ct.ThrowIfCancellationRequested();
+            if (response.StatusCode == HttpStatusCode.Unauthorized && bearer != null) throw new TokenExpiredException();
+            if (!response.IsSuccessStatusCode)
+                throw new AccountException(response.StatusCode switch
+                {
+                    HttpStatusCode.Unauthorized when address.EndsWith("/auth/login", StringComparison.Ordinal) =>
+                        "Incorrect email or password.",
+                    HttpStatusCode.Unauthorized => "Your session expired. Sign in again.",
+                    HttpStatusCode.Forbidden => "This action is disabled on the server.",
+                    HttpStatusCode.Conflict => "An account already uses this email.",
+                    HttpStatusCode.BadRequest => "The server rejected the request. Check the details you entered.",
+                    HttpStatusCode.TooManyRequests => "Too many requests. Try again later.",
+                    _ => $"Nuvio server request failed (HTTP {(int)response.StatusCode})."
+                });
+            if (typeof(T) == typeof(bool) && response.StatusCode == HttpStatusCode.NoContent)
+                return (T)(object)true;
+            var bytes = await response.Content.ReadAsByteArrayAsync(ct).ConfigureAwait(false);
+            if (typeof(T) == typeof(Discovery) && bytes.Length > 65536) throw InvalidResponse();
+            return JsonSerializer.Deserialize<T>(bytes, Json) ?? throw InvalidResponse();
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            throw new AccountException("The Nuvio server timed out.");
+        }
+        catch (HttpRequestException) { throw new AccountException("Could not reach the Nuvio server."); }
+        catch (JsonException) { throw InvalidResponse(); }
+    }
+
+    private sealed class Endpoint(NativeAccountGateway gateway, string server, Capabilities capabilities) : IAccountEndpoint
+    {
+        public bool PasswordEnabled => capabilities.EmailPasswordAuth;
+        public bool SignupEnabled => capabilities.SignupEnabled;
+        public bool LinkEnabled => capabilities.TvLogin;
+        public string Server => server;
+
+        public Task<T> SendAsync<T>(string path, object? body, CancellationToken ct, string? token = null) =>
+            gateway.RequestAsync<T>($"{server}/v1/{path}", body, token, ct);
+
+        public async Task<Tokens> AuthenticateAsync(string path, object body, CancellationToken ct)
+        {
+            var tokens = await SendAsync<Tokens>($"auth/{path}", body, ct).ConfigureAwait(false);
+            if (string.IsNullOrWhiteSpace(tokens.AccessToken) || tokens.AccessToken.Any(c => !char.IsAscii(c) || c <= ' ' || c == 127) ||
+                string.IsNullOrWhiteSpace(tokens.RefreshToken) || string.IsNullOrWhiteSpace(tokens.User.Id))
+                throw InvalidResponse();
+            return tokens;
+        }
+
+        public async Task<IAccountConnection> LoginAsync(string email, string password, bool signUp, CancellationToken ct)
+        {
+            var tokens = await AuthenticateAsync(signUp ? "signup" : "login",
+                new { email, password, Device }, ct).ConfigureAwait(false);
+            return new Connection(this, tokens);
+        }
+
+        public async Task<IDeviceLink> StartLinkAsync(CancellationToken ct)
+        {
+            var challenge = await SendAsync<Challenge>("auth/tv-login/start",
+                new { DeviceName = "Windows" }, ct).ConfigureAwait(false);
+            if (string.IsNullOrWhiteSpace(challenge.Code) || string.IsNullOrWhiteSpace(challenge.DeviceNonce))
+                throw InvalidResponse();
+            return new DeviceLink(this, challenge);
+        }
+    }
+
+    private sealed class DeviceLink(Endpoint endpoint, Challenge challenge) : IDeviceLink
+    {
+        public string Code => challenge.Code;
+        private DateTimeOffset deadline = challenge.ExpiresAt;
+        private int interval = challenge.PollIntervalSeconds;
+
+        private static AccountException Expired() => new("The device code expired. Request a new code.");
+
+        public async Task<bool> PollAsync(CancellationToken ct)
+        {
+            var delay = TimeSpan.FromSeconds(Math.Max(interval, 1));
+            if (DateTimeOffset.UtcNow + delay >= deadline) throw Expired();
+            await Task.Delay(delay, ct).ConfigureAwait(false);
+            if (DateTimeOffset.UtcNow >= deadline) throw Expired();
+            var path = $"auth/tv-login/poll?code={Uri.EscapeDataString(Code)}&device_nonce={Uri.EscapeDataString(challenge.DeviceNonce)}";
+            var result = await endpoint.SendAsync<LinkStatus>(path, null, ct).ConfigureAwait(false);
+            interval = result.PollIntervalSeconds;
+            if (result.ExpiresAt < deadline) deadline = result.ExpiresAt;
+            return result.Status switch
+            {
+                "pending" => false,
+                "approved" => true,
+                _ => throw Expired()
+            };
+        }
+
+        public async Task<IAccountConnection> ExchangeAsync(CancellationToken ct)
+        {
+            if (DateTimeOffset.UtcNow >= deadline) throw Expired();
+            var tokens = await endpoint.AuthenticateAsync("tv-login/exchange",
+                new { Code, challenge.DeviceNonce, Device }, ct).ConfigureAwait(false);
+            return new Connection(endpoint, tokens);
+        }
+    }
+
+    private sealed class Connection(Endpoint endpoint, Tokens initial) : IAccountConnection
+    {
+        private readonly SemaphoreSlim gate = new(1, 1);
+        private Tokens? tokens = initial;
+        public string Server => endpoint.Server;
+        public string UserId { get; } = initial.User.Id;
+        public string Email { get; } = initial.User.Email;
+
+        private static AccountException SignedOut() => new("Your session expired. Sign in again.");
+
+        private async Task<T> AuthorizedAsync<T>(string path, object? body, CancellationToken ct)
+        {
+            // Refresh tokens rotate once. A second concurrent refresh would invalidate this session.
+            await gate.WaitAsync(ct).ConfigureAwait(false);
+            try
+            {
+                var current = tokens ?? throw SignedOut();
+                try { return await endpoint.SendAsync<T>(path, body, ct, current.AccessToken).ConfigureAwait(false); }
+                catch (TokenExpiredException)
+                {
+                    var rotated = await endpoint.AuthenticateAsync("refresh", new { current.RefreshToken }, ct).ConfigureAwait(false);
+                    if (rotated.User.Id != UserId) throw SignedOut();
+                    tokens = rotated;
+                    try { return await endpoint.SendAsync<T>(path, body, ct, rotated.AccessToken).ConfigureAwait(false); }
+                    catch (TokenExpiredException) { throw SignedOut(); }
+                }
+            }
+            finally { gate.Release(); }
+        }
+
+        public async Task<IReadOnlyList<AccountProfile>> ProfilesAsync(CancellationToken ct) =>
+            await AuthorizedAsync<AccountProfile[]>("profiles", null, ct).ConfigureAwait(false);
+
+        public Task<PinVerification> VerifyPinAsync(int slot, string pin, CancellationToken ct) =>
+            AuthorizedAsync<PinVerification>($"profiles/{slot}/pin/verify", new { pin }, ct);
+
+        public async Task<IReadOnlyList<LibraryTitle>> LibraryAsync(int slot, CancellationToken ct)
+        {
+            var library = await AuthorizedAsync<Library>($"sync/profiles/{slot}/library", null, ct).ConfigureAwait(false);
+            if (library.Items.Any(item => item == null)) throw InvalidResponse();
+            return library.Items;
+        }
+
+        public async Task LogoutAsync(CancellationToken ct)
+        {
+            await gate.WaitAsync().ConfigureAwait(false);
+            try
+            {
+                var current = tokens;
+                tokens = null;
+                if (current != null)
+                    await endpoint.SendAsync<bool>("auth/logout", new { current.RefreshToken }, ct).ConfigureAwait(false);
+            }
+            finally { gate.Release(); }
+        }
+    }
+}
