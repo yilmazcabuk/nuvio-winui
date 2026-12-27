@@ -35,6 +35,22 @@ public sealed class PlaybackProgressTests
     }
 
     [Fact]
+    public void RepeatedReadsReuseNormalizedRecordsWithoutSkippingRepairs()
+    {
+        var partial = new PlaybackProgress(Movie, "opaque", 42_000, 180_000, 7, false);
+        Assert.Same(partial, partial.Normalize());
+        var manual = partial.MarkWatched(true, 9);
+        Assert.Same(manual, manual.Normalize());
+        var legacy = new PlaybackProgress(Movie, " ", -1, 0, 12, true);
+        var repaired = legacy.Normalize();
+        Assert.Equal(Movie.DefaultProgressKey(), repaired.ProgressKey);
+        Assert.Equal(0, repaired.LastPositionMs);
+        Assert.Equal(100f, repaired.ProgressPercent);
+        Assert.Equal(new WatchedHistory(1, 12), repaired.Watched);
+        Assert.Same(repaired, repaired.Normalize());
+    }
+
+    [Fact]
     public void NormalizingAProviderCompletionPreservesItsReportedPosition()
     {
         var raw = new PlaybackProgress(Movie, "opaque", 940_000, 1_000_000, 1, false, 94);

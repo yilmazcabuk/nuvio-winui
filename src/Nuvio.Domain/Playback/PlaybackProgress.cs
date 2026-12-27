@@ -97,14 +97,21 @@ public sealed record PlaybackProgress(
     {
         float? percent = ProgressPercent is float value ? Math.Clamp(value, 0f, 100f) : null;
         var completed = IsCompleted || percent >= CompletionPercent || ReachedEnd(LastPositionMs, DurationMs);
+        if (completed && !ManualCompletion && DurationMs <= 0) percent ??= 100f;
+        var key = string.IsNullOrWhiteSpace(ProgressKey) ? Session.DefaultProgressKey() : ProgressKey;
+        var position = Math.Max(0, LastPositionMs);
+        // Older progress files stored the completion flag and its timestamp, but no count.
+        var watched = Watched ?? (completed ? new WatchedHistory(1, LastUpdatedEpochMs) : null);
+        if (key == ProgressKey && position == LastPositionMs && completed == IsCompleted &&
+            percent == ProgressPercent && watched == Watched) return this;
+
         return this with
         {
-            ProgressKey = string.IsNullOrWhiteSpace(ProgressKey) ? Session.DefaultProgressKey() : ProgressKey,
-            LastPositionMs = Math.Max(0, LastPositionMs),
+            ProgressKey = key,
+            LastPositionMs = position,
             IsCompleted = completed,
-            ProgressPercent = percent ?? (completed && !ManualCompletion && DurationMs <= 0 ? 100f : null),
-            // Older progress files stored the completion flag and its timestamp, but no count.
-            Watched = Watched ?? (completed ? new WatchedHistory(1, LastUpdatedEpochMs) : null)
+            ProgressPercent = percent,
+            Watched = watched
         };
     }
 
