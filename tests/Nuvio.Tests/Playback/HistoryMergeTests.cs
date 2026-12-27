@@ -127,6 +127,73 @@ public sealed class HistoryMergeTests
     }
 
     [Fact]
+    public void AWatchedMarkAndOlderCheckpointConvergeInEitherOrder()
+    {
+        var first = new HistoryMerge(HistoryState.FromLocal([]), 2);
+        first.ApplyWatched(Watch, false);
+        var restart = new HistoryMerge(first.Finish(Cursor), 2);
+        restart.ApplyProgress(Remote, false);
+        var result = Assert.Single(restart.Finish(Cursor).Rows);
+        Assert.True(result.Value.IsCompleted);
+        Assert.Equal(0, result.Value.ResumePosition(0));
+        Assert.Equal(Remote.Position, result.Value.MarkWatched(false, 500).ResumePosition(0));
+        var second = new HistoryMerge(Load(), 2);
+        second.ApplyWatched(Watch, false);
+        Assert.Equal(result, Assert.Single(second.Finish(Cursor).Rows));
+        restart.ApplyProgress(Remote with { LastWatched = 400 }, false);
+        Assert.Equal(Remote.Position, Assert.Single(restart.Finish(Cursor).Rows).Value.ResumePosition(0));
+    }
+
+    [Fact]
+    public void LaterManualWatchSupersedesOnlyAnOlderOfflineSeek()
+    {
+        var original = Load();
+        var pending = original.Edit(original.Rows[0].Value with { LastUpdatedEpochMs = 150, LastPositionMs = 40000 }, 150);
+        var merge = new HistoryMerge(pending, 2);
+        merge.ApplyProgress(Remote, true);
+        merge.ApplyWatched(Watch, false);
+        var result = Assert.Single(merge.Finish(Cursor).Rows);
+        Assert.Equal(0, result.ProgressRevision);
+        Assert.True(result.Value.IsCompleted);
+        Assert.Equal(40000, result.Value.MarkWatched(false, 400).ResumePosition(0));
+        var newer = new HistoryMerge(pending, 2);
+        newer.ApplyWatched(Watch with { WatchedAt = 101 }, false);
+        var retained = Assert.Single(newer.Finish(Cursor).Rows);
+        Assert.True(retained.ProgressRevision > 0);
+        Assert.Equal(40000, retained.Value.ResumePosition(0));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void RemovingCompletedProgressRetainsOnlyIndependentWatches(bool independent)
+    {
+        var merge = new HistoryMerge(Load(), 2);
+        merge.ApplyProgress(Remote with { Position = Remote.Duration }, false);
+        if (independent) merge.ApplyWatched(Watch, false);
+        merge.ApplyProgress(Remote, true);
+        var value = Assert.Single(merge.Finish(Cursor).Rows).Value;
+        Assert.Equal(independent, value.Watched != null);
+        Assert.Equal(independent, value.IsCompleted);
+        Assert.Equal(0, value.ResumePosition(0));
+    }
+
+    [Fact]
+    public void SnapshotCanReplaceRetiredWatchedAliasWhileRetainingTheExactWireType()
+    {
+        var merge = new HistoryMerge(Load(), 2);
+        merge.ApplyWatched(Watch, false);
+        var replacement = Watch with { ContentType = "Series" };
+        merge.ReplaceWatched([replacement]);
+        merge.ApplyWatched(Watch, true);
+        var state = merge.Finish(Cursor);
+        Assert.NotNull(state.Rows[0].Value.Watched);
+        var pending = state.Edit(state.Rows[0].Value.MarkWatched(false, 300), 300);
+        Assert.Equal("Series", Assert.Single(pending.Rows).AsWatched().ContentType);
+        Assert.Throws<HistoryConflictException>(() => new HistoryMerge(state, 2).ReplaceWatched([Watch, replacement]));
+    }
+
+    [Fact]
     public void ConflictingIdentitiesNeverReplaceAStoredRecord()
     {
         var state = Load();

@@ -43,6 +43,10 @@ public sealed class HistoryMerge
         {
             if (Identity(item) is not { } identity) continue;
             if (!present.Add(identity)) throw Ambiguous();
+            // A complete snapshot can prove that the previous raw alias (e.g. "tv") was retired.
+            // The native server uses the exact replacement type for future watched deletes.
+            if (identities.TryGetValue(identity, out var index) && rows[index].WatchedType != item.ContentType)
+                rows[index] = rows[index] with { WatchedType = null };
             ApplyWatched(item, false);
         }
         foreach (var (identity, index) in identities)
@@ -96,6 +100,10 @@ public sealed class HistoryMerge
             old?.Session.Title ?? item.ContentId, item.Season, item.Episode) { IsCatalog = true };
         var value = new PlaybackProgress(session, key, item.Position, item.Duration, item.LastWatched, false,
             Watched: old?.Watched).Normalize();
+        // The two event feeds may arrive in either order. A delayed checkpoint preceding the last
+        // watched mark is reversible on unmark, but must not make the title resumable immediately.
+        if (!value.IsCompleted && prior?.WatchedType != null && old?.Watched?.LastWatchedEpochMs >= item.LastWatched)
+            value = value with { IsCompleted = true, ManualCompletion = true };
         if (!value.IsCompleted && old?.ClearedWatch != null) value = value with { ClearedWatch = old.ClearedWatch };
         var next = (prior ?? new HistoryRow(value)) with
         {
@@ -111,6 +119,10 @@ public sealed class HistoryMerge
     {
         var row = rows[index];
         var value = row.Value;
+        // A completion inferred from progress alone has no independent watched record to keep alive.
+        if (row.ProgressType != null && row.ProgressRevision == 0 && row.WatchedType == null &&
+            row.WatchedRevision == 0 && value.IsCompleted && !value.ManualCompletion)
+            value = value.MarkWatched(false, 0);
         // A deletion removes the resume point on other devices, but their prior checkpoint remains reversible.
         if (row.ProgressRevision == 0 && !value.IsCompleted)
             value = value with { HistoryOnly = true };
@@ -154,11 +166,14 @@ public sealed class HistoryMerge
         }
         var current = row.Value;
         var count = (current.Watched ?? current.ClearedWatch)?.PlayCount ?? 1;
-        var completed = current.IsCompleted || stamp >= current.LastUpdatedEpochMs && row.ProgressRevision == 0;
+        var supersedesSeek = !current.IsCompleted && stamp >= current.LastUpdatedEpochMs &&
+            (row.ProgressRevision == 0 || stamp > row.EditedAt);
+        var completed = current.IsCompleted || supersedesSeek;
         // The server tracks whether a title was watched. Echoes never increment local plays.
         rows[index] = row with
         {
             WatchedType = item.ContentType, WatchedRevision = 0,
+            ProgressRevision = supersedesSeek ? 0 : row.ProgressRevision,
             Value = current with
             {
                 Session = current.Session with { Title = title },
