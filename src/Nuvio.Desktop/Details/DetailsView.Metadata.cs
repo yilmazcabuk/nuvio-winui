@@ -1,0 +1,189 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Nuvio.Application.Details;
+using Nuvio.Domain.Metadata;
+using Nuvio.Domain.Settings;
+using Nuvio.Domain.Streams;
+
+namespace Nuvio.Desktop.Details;
+
+public sealed partial class DetailsView
+{
+    private readonly DetailService? service;
+    private readonly ProfileSettings preferences;
+    private CancellationTokenSource? load, seasonLoad;
+    private TitleDetails? titleDetails;
+    private int[] seasons = [];
+    private bool updating;
+
+    public event Action<Episode>? EpisodeRequested;
+    public event Action<Episode, bool>? EpisodeWatchedRequested;
+    internal int? TmdbId => titleDetails?.TmdbId;
+
+    private bool CanReadDetails => !_local && service != null && Entry.Title.CatalogType() != null;
+    private static Visibility Show(bool value) => value ? Visibility.Visible : Visibility.Collapsed;
+
+    private void StopLoading()
+    {
+        seasonLoad?.Cancel();
+        seasonLoad?.Dispose();
+        seasonLoad = null;
+        load?.Cancel();
+        load?.Dispose();
+        load = null;
+    }
+
+    private async void RefreshTitle(object sender, RoutedEventArgs args) => await LoadDetailsAsync(true);
+
+    private async Task LoadDetailsAsync(bool refresh)
+    {
+        if (!CanReadDetails || service == null) return;
+        StopLoading();
+        load = new();
+        var ct = load.Token;
+        bool series = Entry.Title.CatalogType() == "series";
+        Supplement.Visibility = Visibility.Visible;
+        Section.Text = series ? "Episodes" : "More information";
+        BusyRing.IsActive = true;
+        BusyRing.Visibility = Visibility.Visible;
+        Refresh.IsEnabled = false;
+        try
+        {
+            var result = await service.LoadAsync(Entry.Title, refresh, ct);
+            if (ct.IsCancellationRequested) return;
+            var data = result.Data;
+            int? preferred = CurrentSeason ?? Entry.NextEpisode?.Season ?? Entry.Progress?.Session.SeasonNumber;
+            updating = true;
+            titleDetails = data;
+            ApplyTitle(data.Title);
+            Tmdb.Visibility = Attribution.Visibility = Show(data.Localized);
+            TmdbScore.Text = data.TmdbRating?.ToString("0.0") ?? "";
+            Credits.Text = string.Join("\n", new[]
+            {
+                data.OriginalTitle != data.Title.Name ? data.OriginalTitle : null,
+                data.Directors.Length == 0 ? null : (series ? "Creators    " : "Director    ") + string.Join(", ", data.Directors),
+                data.Cast.Length == 0 ? null : "Cast    " + string.Join(", ", data.Cast.Take(12)),
+                string.Join("    ", new[] { data.Country, data.Certification }.OfType<string>())
+            }.Where(s => !string.IsNullOrWhiteSpace(s)));
+            Credits.Visibility = Show(Credits.Text.Length > 0);
+            Status.Text = result.Offline ? result.FetchedAt.HasValue
+                ? "Showing saved details. Refresh to try again." : "Details unavailable. Check your provider or try again."
+                : result.SaveFailed ? "Could not save these details for offline use."
+                : result.TranslationFailed ? "Translation unavailable. Showing provider details."
+                : series && data.Episodes.Length == 0 ? "No episodes available from your providers."
+                : !series && Credits.Text.Length == 0 ? "No additional credits available." : "";
+            Status.Visibility = Show(Status.Text.Length > 0);
+            seasons = data.Episodes.Select(row => row.Video.Season).Distinct().OrderBy(n => n == 0).ThenBy(n => n).ToArray();
+            Episodes.Visibility = Show(seasons.Length > 0);
+            Reveal.Visibility = Show(preferences.BlurNextUp);
+            Seasons.ItemsSource = seasons.Select(n => n == 0 ? "Specials" : $"Season {n}").ToArray();
+            Seasons.SelectedIndex = seasons.Length == 0 ? -1 : Math.Max(0, Array.IndexOf(seasons, preferred ?? seasons[0]));
+            updating = false;
+            await SelectSeasonAsync(refresh);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+        finally
+        {
+            if (!ct.IsCancellationRequested)
+            {
+                Refresh.IsEnabled = true;
+                BusyRing.IsActive = false;
+                BusyRing.Visibility = Visibility.Collapsed;
+            }
+        }
+    }
+
+    private int? CurrentSeason => Seasons.SelectedIndex is var index && index >= 0 && index < seasons.Length ? seasons[index] : null;
+
+    private async void SeasonChanged(object sender, SelectionChangedEventArgs args)
+    {
+        if (!updating) await SelectSeasonAsync(false);
+    }
+
+    private async Task SelectSeasonAsync(bool refresh)
+    {
+        if (load == null || service == null || titleDetails == null || CurrentSeason is not { } season) return;
+        seasonLoad?.Cancel();
+        seasonLoad?.Dispose();
+        seasonLoad = CancellationTokenSource.CreateLinkedTokenSource(load.Token);
+        var ct = seasonLoad.Token;
+        PopulateEpisodes();
+        try
+        {
+            var localized = await service.SeasonAsync(titleDetails, season, refresh, ct);
+            if (ct.IsCancellationRequested || ReferenceEquals(titleDetails, localized)) return;
+            titleDetails = localized;
+            PopulateEpisodes();
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+    }
+
+    private void PopulateEpisodes()
+    {
+        if (updating || service == null || titleDetails == null || CurrentSeason is not { } season) return;
+        var now = service.Now;
+        var rows = titleDetails.Episodes.Where(row => row.Video.Season == season)
+            .Select(row => new EpisodeItem(EpisodeCard.Create(Entry, row, preferences, now, Reveal.IsChecked == true)))
+            .ToArray();
+        Cards.ItemsSource = rows;
+        var next = Entry.NextEpisode?.Number ?? Entry.Progress?.Session.EpisodeNumber;
+        if (rows.FirstOrDefault(row => row.Card.Video.Number == next) is { } preferred)
+            Cards.ScrollIntoView(preferred, ScrollIntoViewAlignment.Leading);
+    }
+
+    private void RevealSpoilers(object sender, RoutedEventArgs args) => PopulateEpisodes();
+
+    private void ChooseEpisode(object sender, RoutedEventArgs args)
+    {
+        if (sender is Button { DataContext: EpisodeItem { Released: true } item }) EpisodeRequested?.Invoke(item.Card.Video);
+    }
+
+    private void WatchEpisode(object sender, RoutedEventArgs args)
+    {
+        if (sender is Button { DataContext: EpisodeItem { Released: true } item })
+            EpisodeWatchedRequested?.Invoke(item.Card.Video, !item.Card.Watched);
+    }
+
+    private async void Shuffle(object sender, RoutedEventArgs args)
+    {
+        if (load == null || service == null || titleDetails == null) return;
+        var ct = load.Token;
+        ShuffleButton.IsEnabled = false;
+        try
+        {
+            var result = await service.ShuffleAsync(Entry, titleDetails, IncludeWatched.IsChecked == true, Guid.NewGuid(), ct);
+            if (ct.IsCancellationRequested) return;
+            ShuffleMessage.Text = result.Pick == null
+                ? IncludeWatched.IsChecked == true ? "No released episodes to shuffle." : "No unwatched episodes. Try including watched episodes."
+                : result.SaveFailed ? "Shuffle history could not be saved." : "";
+            ShuffleMessage.Visibility = Show(ShuffleMessage.Text.Length > 0);
+            if (result.Pick != null) EpisodeRequested?.Invoke(result.Pick);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+        finally { ShuffleButton.IsEnabled = true; }
+    }
+}
+
+public sealed record EpisodeItem(EpisodeCard Card)
+{
+    public string AutomationId => $"DetailsEpisode-{Card.Video.Season}-{Card.Video.Number}";
+    public string MarkId => $"MarkEpisode-{Card.Video.Season}-{Card.Video.Number}";
+    public string Number => $"S{Card.Video.Season} E{Card.Video.Number}";
+    public string Title => Card.Obscured ? $"Episode {Card.Video.Number}" : Card.Video.Title;
+    public string? Summary => Card.Synopsis;
+    public bool Obscured => Card.Obscured;
+    public string? Thumbnail => Card.Video.Thumbnail;
+    public bool Released => !Card.Upcoming;
+    public double Progress => Card.Progress;
+    public Visibility ProgressVisible => Progress > 0 ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility MarkVisible => Released ? Visibility.Visible : Visibility.Collapsed;
+    public string PlayLabel => $"{Number}  {Title}";
+    public string MarkLabel => Card.Watched ? $"Mark {Number} as unwatched" : $"Mark {Number} as watched";
+    public string MarkGlyph => Card.Watched ? "\uE930" : "\uECCA";
+    public string Subtitle => string.Join("   ", new[]
+    {
+        Card.Upcoming ? "Upcoming" : Card.Watched ? "Watched" : null,
+        Card.Video.Released?.ToLocalTime().ToString("d MMM yyyy"),
+        Card.Rating is { } score ? $"★ {score:0.0}" : null
+    }.OfType<string>());
+}

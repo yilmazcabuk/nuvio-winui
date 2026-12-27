@@ -54,8 +54,9 @@
                           StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeThickness="1.5"/>
                 </Canvas>
             </Button>
-            <ScrollViewer Grid.Row="1" HorizontalContentAlignment="Stretch" HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto"
+            <ScrollViewer x:Name="PageScroll" Grid.Row="1" HorizontalContentAlignment="Stretch" HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto"
                           IsTabStop="False" SizeChanged="ViewportChanged">
+                <StackPanel>
                 <Grid x:Name="Hero">
                     <StackPanel x:Name="Info" MaxWidth="700" Margin="28,0,32,40" VerticalAlignment="Bottom"
                                 HorizontalAlignment="Left">
@@ -73,6 +74,10 @@
                                 </Border>
                                 <TextBlock x:Name="RatingValue" Foreground="#F5C518" FontFamily="{StaticResource DisplayFace}"
                                            FontSize="15" FontWeight="Bold"/>
+                            </StackPanel>
+                            <StackPanel x:Name="Tmdb" Visibility="Collapsed" Orientation="Horizontal" Spacing="6">
+                                <Image Width="42" Source="ms-appx:///Assets/Details/rating_tmdb.png" AutomationProperties.Name="TMDB"/>
+                                <TextBlock x:Name="TmdbScore" FontFamily="{StaticResource DisplayFace}" FontSize="15" Foreground="#64DDC5"/>
                             </StackPanel>
                         </StackPanel>
                         <TextBlock x:Name="Genres" Margin="0,12,0,0" Foreground="{StaticResource SecondaryText}"
@@ -135,6 +140,95 @@
                         </Grid>
                     </StackPanel>
                 </Grid>
+                <StackPanel x:Name="Supplement" Background="#F00D0D0D" Padding="28,18,28,36" Spacing="20" Visibility="Collapsed">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <ProgressRing x:Name="BusyRing" Width="20" Height="20" IsActive="False" Visibility="Collapsed"/>
+                            <TextBlock x:Name="Section" Text="More information" FontFamily="{StaticResource DisplayFace}"
+                                       FontSize="22" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                        <Button x:Name="Refresh" Style="{StaticResource IconButton}" Grid.Column="1" Click="RefreshTitle"
+                                AutomationProperties.AutomationId="RefreshDetails" AutomationProperties.Name="Refresh details"
+                                ToolTipService.ToolTip="Refresh details">
+                            <FontIcon Glyph="&#xE72C;" FontSize="19"/>
+                        </Button>
+                    </Grid>
+                    <TextBlock x:Name="Status" FontSize="14" Foreground="{StaticResource SecondaryText}" TextWrapping="Wrap"
+                               AutomationProperties.LiveSetting="Polite" Visibility="Collapsed"/>
+                    <StackPanel x:Name="Episodes" Spacing="14" Visibility="Collapsed">
+                        <StackPanel Orientation="Horizontal" Spacing="14">
+                            <ComboBox x:Name="Seasons" MinWidth="132" VerticalAlignment="Center" CornerRadius="16"
+                                      AutomationProperties.AutomationId="DetailsSeason" AutomationProperties.Name="Season"
+                                      SelectionChanged="SeasonChanged"/>
+                            <Button x:Name="ShuffleButton" Style="{StaticResource DialogAction}" Padding="16,0" Click="Shuffle"
+                                    AutomationProperties.AutomationId="DetailsShuffle" AutomationProperties.Name="Shuffle episodes">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <FontIcon Glyph="&#xE8B1;" FontSize="16"/>
+                                    <TextBlock Text="Shuffle"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                        <StackPanel x:Name="EpisodeOptions" Orientation="Horizontal" Spacing="12">
+                            <CheckBox x:Name="IncludeWatched" Content="Include watched" AutomationProperties.AutomationId="ShuffleWatched"/>
+                            <CheckBox x:Name="Reveal" Content="Reveal spoilers" Click="RevealSpoilers" Visibility="Collapsed"/>
+                        </StackPanel>
+                        <TextBlock x:Name="ShuffleMessage" Visibility="Collapsed" TextWrapping="Wrap"
+                                   Foreground="{StaticResource SecondaryText}" AutomationProperties.LiveSetting="Polite"/>
+                        <ListView x:Name="Cards" SelectionMode="None" IsItemClickEnabled="False" Height="300"
+                                  ScrollViewer.HorizontalScrollMode="Enabled" ScrollViewer.VerticalScrollMode="Disabled"
+                                  ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                                  AutomationProperties.AutomationId="DetailsEpisodes">
+                            <ListView.ItemsPanel>
+                                <ItemsPanelTemplate><ItemsStackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+                            </ListView.ItemsPanel>
+                            <ListView.ItemContainerStyle>
+                                <Style TargetType="ListViewItem">
+                                    <Setter Property="Padding" Value="0"/>
+                                    <Setter Property="Margin" Value="0,0,14,0"/>
+                                    <Setter Property="IsTabStop" Value="False"/>
+                                    <Setter Property="VerticalContentAlignment" Value="Top"/>
+                                </Style>
+                            </ListView.ItemContainerStyle>
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Width="264" RowDefinitions="Auto,Auto,Auto" RowSpacing="8">
+                                        <Button Padding="0" BorderThickness="0" CornerRadius="14" Background="{StaticResource PosterSurface}"
+                                                IsEnabled="{Binding Released}" Click="ChooseEpisode" AutomationProperties.Name="{Binding PlayLabel}"
+                                                AutomationProperties.AutomationId="{Binding AutomationId}">
+                                            <Grid Height="148" Width="264">
+                                                <FontIcon Glyph="&#xE714;" FontSize="24" Foreground="{StaticResource MutedText}"/>
+                                                <art:CoverImage SourcePath="{Binding Thumbnail}" Obscure="{Binding Obscured}"/>
+                                                <Border HorizontalAlignment="Left" VerticalAlignment="Top" Background="#CC101012" CornerRadius="7"
+                                                        Padding="9,4" Margin="10">
+                                                    <TextBlock Text="{Binding Number}" FontFamily="{StaticResource StrongFace}" FontSize="13"/>
+                                                </Border>
+                                                <ProgressBar Height="4" VerticalAlignment="Bottom" Value="{Binding Progress}" Visibility="{Binding ProgressVisible}"
+                                                             Foreground="{StaticResource Selection}" Background="#77000000"/>
+                                            </Grid>
+                                        </Button>
+                                        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                            <StackPanel Spacing="4" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Title}" FontFamily="{StaticResource StrongFace}" FontSize="16" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding Subtitle}" FontSize="13" Foreground="{StaticResource SecondaryText}" TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                            <Button Grid.Column="1" Style="{StaticResource IconButton}" Click="WatchEpisode"
+                                                    AutomationProperties.AutomationId="{Binding MarkId}" Visibility="{Binding MarkVisible}"
+                                                    AutomationProperties.Name="{Binding MarkLabel}" ToolTipService.ToolTip="{Binding MarkLabel}">
+                                                <FontIcon Glyph="{Binding MarkGlyph}" FontSize="18"/>
+                                            </Button>
+                                        </Grid>
+                                        <TextBlock Text="{Binding Summary}" Grid.Row="2" TextWrapping="Wrap" MaxLines="3" FontSize="13"
+                                                   Foreground="{StaticResource SecondaryText}" TextTrimming="CharacterEllipsis"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                    </StackPanel>
+                    <TextBlock x:Name="Credits" TextWrapping="Wrap" FontSize="16" LineHeight="26" Visibility="Collapsed"/>
+                    <TextBlock x:Name="Attribution" FontSize="12" Visibility="Collapsed" Foreground="{StaticResource SecondaryText}"
+                               TextWrapping="Wrap" Text="This product uses the TMDB API but is not endorsed or certified by TMDB."/>
+                </StackPanel>
+                </StackPanel>
             </ScrollViewer>
         </Grid>
     </Grid>

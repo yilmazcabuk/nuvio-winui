@@ -4,8 +4,11 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Nuvio.Application.Details;
 using Nuvio.Application.Library;
 using Nuvio.Desktop.Streams;
+using Nuvio.Domain.Accounts;
+using Nuvio.Domain.Settings;
 using global::Windows.System;
 using global::Windows.UI.Core;
 
@@ -15,7 +18,7 @@ public sealed partial class DetailsView : UserControl
 {
     private readonly bool _local;
     private readonly bool editable;
-    private readonly string metadata;
+    private string metadata = "";
     private bool _expanded;
 
     public event EventHandler? BackRequested;
@@ -26,15 +29,23 @@ public sealed partial class DetailsView : UserControl
     public event Action<bool>? HiddenRequested;
     internal LibraryEntry Entry { get; private set; }
 
-    internal DetailsView(LibraryEntry entry, bool editable)
+    internal DetailsView(LibraryEntry entry, bool editable, DetailService? service = null, ProfileSettings? preferences = null)
     {
         InitializeComponent();
         Entry = entry;
         this.editable = editable;
         _local = entry.File != null;
-        var title = entry.Title;
-        Heading.Text = title.Name;
         Backdrop.VideoPath = entry.File?.Path;
+        this.service = service;
+        this.preferences = preferences ?? new();
+        Synopsis.IsTextTrimmedChanged += (_, _) => RefreshExpandButton();
+        ApplyTitle(entry.Title);
+        Unloaded += (_, _) => StopLoading();
+    }
+
+    private void ApplyTitle(LibraryTitle title)
+    {
+        Heading.Text = title.Name;
         Backdrop.SourcePath = title.Background ?? title.Poster;
         string? year = title.ReleaseInfo?.Trim() is { Length: >= 4 } release ? release[..4] : null;
         Metadata.Text = string.Join("    ", new[] { year, title.Runtime }.Where(value => value != null));
@@ -54,13 +65,12 @@ public sealed partial class DetailsView : UserControl
         }
 
         Genres.Text = string.Join(" • ", title.Genres.Where(g => !string.IsNullOrWhiteSpace(g)).Take(4));
-        if (Genres.Text.Length == 0) Genres.Visibility = Visibility.Collapsed;
-        Synopsis.IsTextTrimmedChanged += (_, _) => RefreshExpandButton();
+        Genres.Visibility = Show(Genres.Text.Length > 0);
         Synopsis.Text = title.Description?.Trim() ?? "";
-        if (Synopsis.Text.Length == 0) Synopsis.Visibility = Visibility.Collapsed;
+        Synopsis.Visibility = Show(Synopsis.Text.Length > 0);
 
         metadata = Metadata.Text;
-        UpdateEntry(entry);
+        UpdateEntry(Entry);
     }
 
     internal void UpdateEntry(LibraryEntry entry)
@@ -89,10 +99,14 @@ public sealed partial class DetailsView : UserControl
         if (entry.WasWatched && !labels.IsSeries) Metadata.Text += "    Watched";
         PlayText.Text = labels.Action;
         AutomationProperties.SetName(Play, PlayText.Text);
+        PopulateEpisodes();
     }
 
-    private void ViewLoaded(object sender, RoutedEventArgs args) =>
+    private async void ViewLoaded(object sender, RoutedEventArgs args)
+    {
         (Actions.Visibility == Visibility.Visible ? Play : Back).Focus(FocusState.Programmatic);
+        await LoadDetailsAsync(false);
+    }
 
     private void UpdateLayoutMetrics(object sender, SizeChangedEventArgs args)
     {
@@ -110,10 +124,12 @@ public sealed partial class DetailsView : UserControl
         SecondaryActions.Margin = compact ? new Thickness(-12, 12, 0, 0) : new Thickness();
         Heading.FontSize = Math.Clamp(width / 16, 32, 51.84);
         Heading.LineHeight = Heading.FontSize * 52 / 48;
+        Supplement.Padding = new Thickness(inset, 14, inset, 40);
+        EpisodeOptions.Orientation = width < 430 ? Orientation.Vertical : Orientation.Horizontal;
     }
 
     private void ViewportChanged(object sender, SizeChangedEventArgs args) =>
-        Hero.MinHeight = args.NewSize.Height;
+        Hero.MinHeight = Math.Max(0, args.NewSize.Height - (CanReadDetails ? 82 : 0));
 
     private void RefreshExpandButton() =>
         Expand.Visibility = _expanded || Synopsis.IsTextTrimmed ? Visibility.Visible : Visibility.Collapsed;
