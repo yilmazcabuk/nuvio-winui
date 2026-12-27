@@ -46,7 +46,10 @@ public sealed record ProfileSettings(
     ContinueWatchingAction WatchAction = ContinueWatchingAction.Stream,
     bool PreferFurthestEpisode = true,
     bool ShowUnairedNextUp = true,
-    bool UseEpisodeThumbnails = true)
+    bool UseEpisodeThumbnails = true,
+    bool BlurNextUp = false,
+    bool ShowPremieres = true,
+    bool ResumePromptOnLaunch = true)
 {
     public static IReadOnlyList<int> RotationIntervals { get; } = Array.AsReadOnly<int>([5, 8, 12, 20, 30]);
 

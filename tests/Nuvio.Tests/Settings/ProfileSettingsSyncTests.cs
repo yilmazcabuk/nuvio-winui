@@ -18,16 +18,17 @@ public sealed class ProfileSettingsSyncTests : IDisposable
         var first = Open();
         var second = Open("b");
         await first.SaveAsync(new(WatchStyle: ContinueWatchingStyle.Wide, PreferFurthestEpisode: false,
-            UseEpisodeThumbnails: false));
+            UseEpisodeThumbnails: false, BlurNextUp: true, ResumePromptOnLaunch: false));
         await second.SaveAsync(new(WatchAction: ContinueWatchingAction.Details, ShowUnairedNextUp: false,
-            WatchOrder: ContinueWatchingOrder.Streaming));
+            WatchOrder: ContinueWatchingOrder.Streaming, ShowPremieres: false));
         await first.SyncAsync();
         await second.SyncAsync();
         var restarted = Open();
         Assert.True(await restarted.SyncAsync());
         Assert.Equal(new ProfileSettings(WatchStyle: ContinueWatchingStyle.Wide, PreferFurthestEpisode: false,
             WatchAction: ContinueWatchingAction.Details, UseEpisodeThumbnails: false,
-            ShowUnairedNextUp: false, WatchOrder: ContinueWatchingOrder.Streaming), restarted.Current);
+            ShowUnairedNextUp: false, WatchOrder: ContinueWatchingOrder.Streaming, ShowPremieres: false,
+            BlurNextUp: true, ResumePromptOnLaunch: false), restarted.Current);
         Assert.Equal(restarted.Current, second.Current);
         Assert.False(restarted.HasPendingChanges);
     }

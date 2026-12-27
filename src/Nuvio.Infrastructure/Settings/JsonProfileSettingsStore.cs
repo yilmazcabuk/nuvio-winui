@@ -131,7 +131,10 @@ public sealed class JsonProfileSettingsStore(string profileDirectory) : IProfile
         [nameof(value.WatchAction)] = value.WatchAction.ToString(),
         [nameof(value.PreferFurthestEpisode)] = value.PreferFurthestEpisode,
         [nameof(value.ShowUnairedNextUp)] = value.ShowUnairedNextUp,
-        [nameof(value.UseEpisodeThumbnails)] = value.UseEpisodeThumbnails
+        [nameof(value.UseEpisodeThumbnails)] = value.UseEpisodeThumbnails,
+        [nameof(value.BlurNextUp)] = value.BlurNextUp,
+        [nameof(value.ShowPremieres)] = value.ShowPremieres,
+        [nameof(value.ResumePromptOnLaunch)] = value.ResumePromptOnLaunch
     };
 
     private static ProfileSettings Decode(JsonObject fields)

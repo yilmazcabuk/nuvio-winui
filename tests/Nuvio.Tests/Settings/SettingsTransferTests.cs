@@ -10,7 +10,8 @@ public sealed class SettingsTransferTests : IDisposable
     private readonly DirectoryInfo root = Directory.CreateTempSubdirectory("nuvio-transfer-");
     private readonly ProfileSettings custom = new(false, 30, false, true, LibrarySort.TitleDescending, LibraryFilter.Watched,
         ProfileTheme.Amber, true, true, "pt-BR", "zh-CN", ContinueWatchingStyle.Poster,
-        ContinueWatchingOrder.SplitUpcoming, ContinueWatchingAction.DetailsForUpcoming, false, false, false);
+        ContinueWatchingOrder.SplitUpcoming, ContinueWatchingAction.DetailsForUpcoming, false, false, false,
+        BlurNextUp: true, ShowPremieres: false, ResumePromptOnLaunch: false);
     private string Transfer => Path.Combine(root.FullName, "preferences.json");
     private string Active => Path.Combine(root.FullName, "settings.json");
     private ProfileSettingsService Open() => new(new JsonProfileSettingsStore(root.FullName));
@@ -29,7 +30,7 @@ public sealed class SettingsTransferTests : IDisposable
         using var json = JsonDocument.Parse(text);
         Assert.Equal("nuvio-winui.preferences", json.RootElement.GetProperty("Format").GetString());
         Assert.Equal(1, json.RootElement.GetProperty("Version").GetInt32());
-        Assert.Equal(17, json.RootElement.GetProperty("Settings").EnumerateObject().Count());
+        Assert.Equal(20, json.RootElement.GetProperty("Settings").EnumerateObject().Count());
         var before = await File.ReadAllTextAsync(Active);
         var draft = await settings.PreviewImportAsync(Transfer, settings.Current);
         Assert.Equal(custom, draft);

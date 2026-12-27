@@ -21,9 +21,13 @@ public enum PreferenceFields
     PreferFurthestEpisode = 16384,
     ShowUnairedNextUp = 32768,
     UseEpisodeThumbnails = 65536,
+    BlurNextUp = 131072,
+    ShowPremieres = 262144,
+    ResumePromptOnLaunch = 524288,
     All = RotateFeatured | RotationSeconds | ShowContinueWatching | StartFullscreen | Sort | Filter |
         ColorTheme | Amoled | RecentSearchesEnabled | PreferredAudioLanguage | PreferredSubtitleLanguage |
-        WatchStyle | WatchOrder | WatchAction | PreferFurthestEpisode | ShowUnairedNextUp | UseEpisodeThumbnails
+        WatchStyle | WatchOrder | WatchAction | PreferFurthestEpisode | ShowUnairedNextUp | UseEpisodeThumbnails |
+        BlurNextUp | ShowPremieres | ResumePromptOnLaunch
 }
 
 public sealed record ProfileSettingsState(ProfileSettings Value, PreferenceFields Pending = PreferenceFields.None)
@@ -79,6 +83,9 @@ public sealed record ProfileSettingsState(ProfileSettings Value, PreferenceField
         if (before.PreferFurthestEpisode != after.PreferFurthestEpisode) result |= PreferenceFields.PreferFurthestEpisode;
         if (before.ShowUnairedNextUp != after.ShowUnairedNextUp) result |= PreferenceFields.ShowUnairedNextUp;
         if (before.UseEpisodeThumbnails != after.UseEpisodeThumbnails) result |= PreferenceFields.UseEpisodeThumbnails;
+        if (before.BlurNextUp != after.BlurNextUp) result |= PreferenceFields.BlurNextUp;
+        if (before.ShowPremieres != after.ShowPremieres) result |= PreferenceFields.ShowPremieres;
+        if (before.ResumePromptOnLaunch != after.ResumePromptOnLaunch) result |= PreferenceFields.ResumePromptOnLaunch;
         return result;
     }
 
@@ -106,6 +113,10 @@ public sealed record ProfileSettingsState(ProfileSettings Value, PreferenceField
                 ? source.PreferFurthestEpisode : target.PreferFurthestEpisode,
             ShowUnairedNextUp = fields.HasFlag(PreferenceFields.ShowUnairedNextUp) ? source.ShowUnairedNextUp : target.ShowUnairedNextUp,
             UseEpisodeThumbnails = fields.HasFlag(PreferenceFields.UseEpisodeThumbnails)
-                ? source.UseEpisodeThumbnails : target.UseEpisodeThumbnails
+                ? source.UseEpisodeThumbnails : target.UseEpisodeThumbnails,
+            BlurNextUp = fields.HasFlag(PreferenceFields.BlurNextUp) ? source.BlurNextUp : target.BlurNextUp,
+            ShowPremieres = fields.HasFlag(PreferenceFields.ShowPremieres) ? source.ShowPremieres : target.ShowPremieres,
+            ResumePromptOnLaunch = fields.HasFlag(PreferenceFields.ResumePromptOnLaunch)
+                ? source.ResumePromptOnLaunch : target.ResumePromptOnLaunch
         };
 }
