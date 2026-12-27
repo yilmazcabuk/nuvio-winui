@@ -8,3 +8,4 @@
 *.ico binary
 *.png binary
 *.mp4 binary
+native/win-x64/libmpv-2.dll filter=lfs diff=lfs merge=lfs -text
