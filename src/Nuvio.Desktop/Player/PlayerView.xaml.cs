@@ -13,14 +13,18 @@ namespace Nuvio.Desktop.Player;
 
 public sealed partial class PlayerView : UserControl
 {
+    private static readonly TimeSpan PlaybackInterval = TimeSpan.FromMilliseconds(16);
+    private static readonly TimeSpan IdleInterval = TimeSpan.FromMilliseconds(250);
     private readonly IVideoPlayer _player;
     private readonly WriteableBitmap _bitmap;
     private readonly Stream _bitmapStream;
-    private readonly byte[] _pixels;
-    private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(16) };
+    private readonly int _frameBytes;
+    private readonly DispatcherTimer _timer = new() { Interval = PlaybackInterval };
     private readonly TranslateTransform _seekPoint = new();
     private readonly TranslateTransform _seekBubble = new() { Y = -31 };
     private readonly TranslateTransform _volumePoint = new();
+    private byte[]? _staging;
+    private bool _idle;
     private bool _detached;
     private bool _updating;
     private bool _overControls;
@@ -57,7 +61,7 @@ public sealed partial class PlayerView : UserControl
         _player = player;
         _bitmap = new WriteableBitmap(player.Width, player.Height);
         _bitmapStream = _bitmap.PixelBuffer.AsStream();
-        _pixels = new byte[checked(player.Width * player.Height * 4)];
+        _frameBytes = checked(player.Width * player.Height * 4);
         InitializeComponent();
         if (!new global::Windows.UI.ViewManagement.UISettings().AnimationsEnabled)
             Chrome.OpacityTransition = null;
@@ -91,6 +95,31 @@ public sealed partial class PlayerView : UserControl
         _bitmapStream.Dispose();
     }
 
+    private unsafe bool CopyFrame()
+    {
+        // WinRT normally exposes the bitmap memory directly. Only borrow it for this synchronous copy.
+        if (_staging is null && _bitmapStream is UnmanagedMemoryStream memory &&
+            memory.CanWrite && memory.CanSeek && memory.Length >= _frameBytes)
+        {
+            memory.Position = 0;
+            byte* pixels = null;
+            try { pixels = memory.PositionPointer; }
+            catch (NotSupportedException) { } // SafeBuffer-backed streams do not expose their pointer.
+            if (pixels != null)
+            {
+                bool copied = _player.TryCopyFrame(new Span<byte>(pixels, _frameBytes));
+                GC.KeepAlive(memory);
+                return copied;
+            }
+        }
+
+        _staging ??= new byte[_frameBytes];
+        if (!_player.TryCopyFrame(_staging)) return false;
+        _bitmapStream.Position = 0;
+        _bitmapStream.Write(_staging, 0, _staging.Length);
+        return true;
+    }
+
     private void RefreshPlayer(object? sender, object args)
     {
         if (_detached) return;
@@ -100,10 +129,8 @@ public sealed partial class PlayerView : UserControl
             RequestBack();
             return;
         }
-        if (_player.TryCopyFrame(_pixels))
+        if (CopyFrame())
         {
-            _bitmapStream.Position = 0;
-            _bitmapStream.Write(_pixels, 0, _pixels.Length);
             _bitmap.Invalidate();
             _hasPicture = true;
         }
@@ -134,7 +161,10 @@ public sealed partial class PlayerView : UserControl
             _timer.Stop();
             return;
         }
-        LoadingRing.IsActive = !state.IsReady || !_hasPicture;
+        bool loading = !state.IsReady || !_hasPicture;
+        if (LoadingRing.IsActive != loading) LoadingRing.IsActive = loading;
+        SetIdle(state.IsPaused && !loading && _tapAt == 0 && _seekAt == 0 &&
+            _hideMessageAt == 0 && now - _lastActivity >= 500);
         if (state.IsReady && !state.IsPaused && !_overControls && now - _lastActivity >= 3500 &&
             Chrome.IsHitTestVisible && FocusManager.GetFocusedElement(XamlRoot) is not Control { FocusState: FocusState.Keyboard })
         {
@@ -218,8 +248,19 @@ public sealed partial class PlayerView : UserControl
         Played.Width = Math.Max(0, width - 2 * side) * SeekSlider.Value / SeekSlider.Maximum;
     }
 
+    private void SetIdle(bool idle)
+    {
+        if (_idle == idle) return;
+        _idle = idle;
+        bool running = _timer.IsEnabled;
+        if (running) _timer.Stop();
+        _timer.Interval = idle ? IdleInterval : PlaybackInterval;
+        if (running) _timer.Start();
+    }
+
     private void Reveal()
     {
+        SetIdle(false);
         _lastActivity = Environment.TickCount64;
         if (Chrome.IsHitTestVisible) return;
         Chrome.IsHitTestVisible = true;
@@ -238,6 +279,7 @@ public sealed partial class PlayerView : UserControl
 
     private void ShowMessage(string text)
     {
+        SetIdle(false);
         Message.Text = text;
         MessagePanel.Visibility = Visibility.Visible;
         _hideMessageAt = Environment.TickCount64 + 900;
