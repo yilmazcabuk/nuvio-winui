@@ -1,0 +1,82 @@
+name: Windows CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      MPV_SHA256: 07c68bb211f23a218ded0a36eb12207dc3aeb44e5318ffca6ce9dcc7c3173906
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          lfs: true
+          persist-credentials: false
+
+      - name: Verify the pinned x64 libmpv binary
+        run: |
+          $hash = Get-FileHash -LiteralPath native/win-x64/libmpv-2.dll -Algorithm SHA256
+          if ($hash.Hash -ne $env:MPV_SHA256) { throw 'Unexpected libmpv binary. Check Git LFS.' }
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Restore locked dependencies
+        run: dotnet restore Nuvio.slnx --locked-mode
+
+      - name: Build release
+        run: dotnet build Nuvio.slnx --configuration Release --no-restore
+
+      - name: Run headless tests including architecture checks
+        id: tests
+        run: >-
+          dotnet test tests/Nuvio.Tests/Nuvio.Tests.csproj --configuration Release --no-build
+          --results-directory artifacts/tests --logger "trx;LogFileName=windows.trx"
+
+      - name: Publish self-contained WinUI desktop
+        run: >-
+          dotnet publish src/Nuvio.Desktop/Nuvio.Desktop.csproj --configuration Release
+          --runtime win-x64 --self-contained true --no-restore --output artifacts/win-x64
+
+      - name: Verify application, runtimes, artwork and player
+        run: |
+          $output = 'artifacts/win-x64'
+          $required = @(
+            'Nuvio.Desktop.exe', 'Nuvio.Desktop.dll', 'Nuvio.Desktop.pri', 'Nuvio.Desktop.runtimeconfig.json',
+            'Nuvio.Application.dll', 'Nuvio.Domain.dll', 'Nuvio.Infrastructure.dll', 'Nuvio.Media.dll', 'Nuvio.Windows.dll',
+            'coreclr.dll', 'hostfxr.dll', 'Microsoft.UI.Xaml.dll', 'Microsoft.WindowsAppRuntime.dll',
+            'Assets/Wordmark.png', 'Assets/Fonts/jetbrains_sans_regular.ttf', 'libmpv-2.dll'
+          )
+          foreach ($name in $required) {
+            $file = Get-Item -LiteralPath (Join-Path $output $name) -ErrorAction Stop
+            if (!$file.Length) { throw "Empty publish file $name" }
+          }
+          $hash = Get-FileHash -LiteralPath (Join-Path $output 'libmpv-2.dll') -Algorithm SHA256
+          if ($hash.Hash -ne $env:MPV_SHA256) { throw 'Published libmpv does not match the pinned binary.' }
+
+      - name: Save verified build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nuvio-win-x64
+          path: artifacts/win-x64/
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Save test results
+        if: always() && steps.tests.outcome != 'skipped'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-tests
+          path: artifacts/tests/*.trx
+          retention-days: 7
