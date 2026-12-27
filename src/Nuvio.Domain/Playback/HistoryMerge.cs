@@ -94,7 +94,9 @@ public sealed class HistoryMerge
         if (!value.IsCompleted && old?.ClearedWatch != null) value = value with { ClearedWatch = old.ClearedWatch };
         var next = (prior ?? new HistoryRow(value)) with
         {
-            Value = value, ProgressRevision = 0, ProgressType = item.ContentType
+            Value = value, ProgressRevision = 0, ProgressType = item.ContentType,
+            // A newer server completion supersedes a queued unmark. Never turn that unmark into a PUT.
+            WatchedRevision = value.IsCompleted && old?.Watched == null ? 0 : prior?.WatchedRevision ?? 0
         };
         if (found) rows[index] = next;
         else Add(id.Value, next);

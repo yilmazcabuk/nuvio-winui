@@ -56,7 +56,9 @@ public sealed record HistoryState(IReadOnlyList<HistoryRow> Rows, long Revision 
             var watchedChanged = prior?.Value.Watched != update.Watched;
             var progressChanged = prior == null ? !row.RemovesProgress() :
                 prior.RemovesProgress() != row.RemovesProgress() ||
-                !row.RemovesProgress() && prior.AsProgress() != row.AsProgress();
+                // Unmarking during a replay must preserve that checkpoint against an older completion.
+                !row.RemovesProgress() && (prior.AsProgress() != row.AsProgress() ||
+                    watchedChanged && update.Watched == null);
             if (progressChanged) row = row with { ProgressRevision = revision };
             if (watchedChanged) row = row with { WatchedRevision = revision };
         }

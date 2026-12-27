@@ -79,6 +79,25 @@ public sealed class HistoryMergeTests
     }
 
     [Fact]
+    public void AQueuedUnmarkCannotBecomeAWatchUploadDuringPull()
+    {
+        var initial = new HistoryMerge(Load(), 2);
+        initial.ApplyWatched(Watch with { WatchedAt = 50 }, false);
+        var replay = initial.Finish(Cursor);
+        var pending = replay.Edit(replay.Rows[0].Value.MarkWatched(false, 300), 300);
+        var remote = new HistoryMerge(pending, 2);
+        remote.ApplyProgress(Remote with { Position = 180000, LastWatched = 200 }, false);
+        remote.ApplyWatched(Watch, false);
+        var row = Assert.Single(remote.Finish(Cursor).Rows);
+        Assert.Null(row.Value.Watched);
+        Assert.Equal(Remote.Position, row.Value.ResumePosition(0));
+        Assert.True(row.WatchedRevision > 0);
+        Assert.True(row.ProgressRevision > 0);
+        remote.ApplyProgress(Remote with { Position = 180000, LastWatched = 400 }, false);
+        Assert.Equal(0, Assert.Single(remote.Finish(Cursor).Rows).WatchedRevision);
+    }
+
+    [Fact]
     public void WatchedOnlyRecordAdoptsTheRealKeyOnPartialReplay()
     {
         var merge = new HistoryMerge(HistoryState.FromLocal([]), 2);
