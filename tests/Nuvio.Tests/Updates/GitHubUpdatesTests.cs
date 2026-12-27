@@ -165,6 +165,7 @@ public sealed class GitHubUpdatesTests : IDisposable
     [InlineData("wrong file")]
     [InlineData("wrong directory")]
     [InlineData("ambiguous")]
+    [InlineData("case collision")]
     [InlineData("non hex")]
     [InlineData("different package digest")]
     [InlineData("different manifest digest")]
@@ -176,6 +177,7 @@ public sealed class GitHubUpdatesTests : IDisposable
             case "wrong file": SetRelease($"{Hash}  another.msi\n"); break;
             case "wrong directory": SetRelease($"{Hash}  ../{Msi}\n"); break;
             case "ambiguous": SetRelease(Checksum + Checksum); break;
+            case "case collision": SetRelease(Checksum + Checksum.ToUpperInvariant()); break;
             case "non hex": SetRelease("g" + Checksum[1..]); break;
             case "different package digest": SetRelease(packageDigest: $"sha256:{new string('0', 64)}"); break;
             case "different manifest digest": SetRelease(manifestDigest: $"sha256:{new string('0', 64)}"); break;

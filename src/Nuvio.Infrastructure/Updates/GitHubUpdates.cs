@@ -113,8 +113,9 @@ public sealed class GitHubUpdates : IUpdateFeed, IDisposable
             if (line.IsEmpty || line[0] == '#') continue;
             if (line.Length <= 66 || line[64] != ' ' || line[65] is not (' ' or '*') ||
                 line[..64].ContainsAnyExcept("0123456789abcdefABCDEF")) throw InvalidChecksum();
-            if (!line[66..].Equals(update.AssetName, StringComparison.Ordinal)) continue;
-            if (hash != null) throw InvalidChecksum();
+            var name = line[66..];
+            if (!name.Equals(update.AssetName, StringComparison.OrdinalIgnoreCase)) continue;
+            if (hash != null || !name.Equals(update.AssetName, StringComparison.Ordinal)) throw InvalidChecksum();
             hash = line[..64].ToString();
         }
         if (hash == null || update.Package.Sha256 is { } sha && !hash.Equals(sha, StringComparison.OrdinalIgnoreCase))
