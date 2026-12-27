@@ -1,0 +1,51 @@
+using Microsoft.UI.Xaml.Controls;
+using Nuvio.Application.Updates;
+using Nuvio.Desktop.Home;
+using Nuvio.Domain.Updates;
+using Nuvio.Windows.Updates;
+
+namespace Nuvio.Desktop;
+
+public sealed partial class MainWindow
+{
+    private async void CheckAtLaunch()
+    {
+        if (sandbox) return;
+        try { await services.Updates.CheckAsync(false, lifetime.Token); }
+        catch (UpdateException) { /* A manual check surfaces feed errors. */ }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+    }
+
+    private async Task InstallUpdateAsync(ProfileBrowser active, DesktopUpdate release, IVerifiedUpdate package)
+    {
+        if (sandbox || active != browser || lifetime.IsCancellationRequested) return;
+        try
+        {
+            await package.InstallAsync(new WindowsUpdateInstaller(release), async ct =>
+            {
+                ct.ThrowIfCancellationRequested();
+                if (browser != active) throw new UpdateException("The active profile changed.");
+                // The modal dialog has detached. Stop previews, drain profile stores and release downloads
+                // before allowing Windows Installer to acquire the application's files.
+                await LeaveProfileAsync();
+                if (lifetime.IsCancellationRequested || browser != null) throw new UpdateException("The profile changed.");
+            }, lifetime.Token);
+            Shutdown();
+        }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+        catch (UpdateException e)
+        {
+            if (lifetime.IsCancellationRequested) return;
+            if (browser == null)
+            {
+                if (account == null) ShowSignIn();
+                else ShowProfiles();
+            }
+            await new ContentDialog
+            {
+                XamlRoot = Root.XamlRoot, Title = "Could not install the update",
+                Content = e.Message, CloseButtonText = "Close"
+            }.ShowAsync();
+        }
+    }
+}

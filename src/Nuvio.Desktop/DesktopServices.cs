@@ -1,3 +1,7 @@
+using System.Reflection;
+using Nuvio.Application.Updates;
+using Nuvio.Infrastructure.Updates;
+using Nuvio.Windows.Updates;
 using Nuvio.Application.Accounts;
 using Nuvio.Application.Cloud;
 using Nuvio.Application.Collections;
@@ -75,8 +79,20 @@ internal sealed class DesktopServices : IDisposable
 
     public AccountService Accounts { get; }
 
-    public DesktopServices() =>
+    private readonly GitHubUpdates feed;
+    public UpdateCenter Updates { get; }
+    public string? DiscordDefault { get; }
+
+    public DesktopServices()
+    {
         Accounts = new(new NativeAccountGateway(client, new DpapiSessionStore(root), allowLegacy: true));
+        var metadata = typeof(DesktopServices).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
+            .Where(a => a.Key.StartsWith("Nuvio", StringComparison.Ordinal)).ToDictionary(a => a.Key, a => a.Value);
+        var version = metadata["NuvioReleaseVersion"]!;
+        feed = new(Path.Combine(root, "Updates"), metadata["NuvioUpdateRepository"]!);
+        Updates = new(new UpdateService(feed, version), new DeviceUpdatePreferences(root), version);
+        DiscordDefault = metadata.GetValueOrDefault("NuvioDiscordApplicationId");
+    }
 
     public ProfileServices ForAccount(IAccountSession session, UnlockedProfile unlocked) =>
         Create(ProfileDirectory.ForAccount(root, session.IsLegacy ? "legacy:" + session.Server : session.Server,
@@ -154,6 +170,7 @@ internal sealed class DesktopServices : IDisposable
 
     public void Dispose()
     {
+        feed.Dispose();
         scriptClient.Dispose();
         addons.Dispose();
         client.Dispose();

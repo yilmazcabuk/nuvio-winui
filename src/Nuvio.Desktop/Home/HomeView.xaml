@@ -367,12 +367,17 @@
                                     AutomationProperties.AutomationId="PartyLink"/>
                     <MenuFlyoutItem Text="{loc:Label Key=CalendarTitle}" Click="OpenCalendar" AutomationProperties.AutomationId="CalendarLink"/>
                     <MenuFlyoutItem Text="{loc:Label Key=ComposeSettingsRootDownloadsTitle}" Click="OpenDownloads" AutomationProperties.AutomationId="DownloadsLink"/>
+                    <MenuFlyoutItem x:Name="UpdatesLink" Text="{loc:Label Key=ComposeSettingsRootCheckUpdatesTitle}"
+                                    Click="OpenUpdates" AutomationProperties.AutomationId="UpdatesLink"/>
                     <MenuFlyoutItem Text="Windows" Click="OpenWindows" AutomationProperties.AutomationId="WindowsLink"/>
                     <MenuFlyoutItem Text="{loc:Label Key=ComposeSettingsRootSwitchProfileTitle}" Visibility="{Binding SignedIn}" Click="Switch"/>
                     <MenuFlyoutItem Text="{Binding SignOutLabel}" Click="SignOut" AutomationProperties.AutomationId="SignOut"/>
                 </MenuFlyout>
             </Button.Flyout>
         </Button>
+        <Ellipse x:Name="UpdateDot" Width="10" Height="10" HorizontalAlignment="Left" VerticalAlignment="Top"
+                 Margin="42,30,0,0" Fill="{StaticResource PrimaryText}" Stroke="{StaticResource Surface}" StrokeThickness="2"
+                 Visibility="Collapsed" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw"/>
         <StackPanel VerticalAlignment="Center" Margin="15,0,0,0" Spacing="18" HorizontalAlignment="Left">
             <Button x:Name="HomeTab" Style="{StaticResource RailButton}" Click="Navigate"
                     ToolTipService.ToolTip="{loc:Label Key=ComposeNavHome}" AutomationProperties.Name="{loc:Label Key=ComposeNavHome}" AutomationProperties.AutomationId="HomeTab">

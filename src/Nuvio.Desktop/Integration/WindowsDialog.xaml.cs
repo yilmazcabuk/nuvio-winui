@@ -9,7 +9,7 @@ public sealed partial class WindowsDialog : ContentDialog
     private readonly Func<WindowsPreferences, string?> save;
     private readonly LocalDiagnostics diagnostics;
 
-    internal WindowsDialog(WindowsPreferences current, LocalDiagnostics diagnostics, bool sandbox,
+    internal WindowsDialog(WindowsPreferences current, LocalDiagnostics diagnostics, bool sandbox, string? discordDefault,
         Func<WindowsPreferences, string?> save)
     {
         this.save = save;
@@ -27,7 +27,7 @@ public sealed partial class WindowsDialog : ContentDialog
         Tray.IsChecked = current.CloseToTray;
         Tray.IsEnabled = Shortcuts.IsEnabled = !sandbox;
         Discord.IsChecked = current.DiscordApplicationId != null;
-        ApplicationId.Text = current.DiscordApplicationId ?? "";
+        ApplicationId.Text = current.DiscordApplicationId ?? discordDefault ?? "";
         if (diagnostics.Description() is { } description)
         {
             Report.Text = description;

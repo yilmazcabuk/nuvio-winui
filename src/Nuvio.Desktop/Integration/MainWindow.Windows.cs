@@ -31,7 +31,9 @@ public sealed partial class MainWindow
     private void AttachProfile(ProfileBrowser active, string directory)
     {
         profileActive = true;
-        active.RegisterWindowsDialog(() => new Integration.WindowsDialog(preferences.Load(directory), diagnostics, sandbox,
+        active.RegisterUpdates(services.Updates, !sandbox, (release, package) => InstallUpdateAsync(active, release, package));
+        CheckAtLaunch();
+        active.RegisterWindowsDialog(() => new Integration.WindowsDialog(preferences.Load(directory), diagnostics, sandbox, services.DiscordDefault,
             choices =>
             {
                 if (active != browser || lifetime.IsCancellationRequested) return "This profile has closed.";
