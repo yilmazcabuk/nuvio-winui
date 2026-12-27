@@ -32,28 +32,52 @@
             </Grid>
         </DataTemplate>
     </UserControl.Resources>
-    <Grid RowDefinitions="Auto,Auto,*" Background="{StaticResource Surface}" Padding="20,12,20,12">
-        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
-            <Button x:Name="Back" Style="{StaticResource RowAction}" AutomationProperties.Name="Back"
+    <Grid RowDefinitions="Auto,Auto,*" Background="#0D0D0D" Padding="20,0,20,12">
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="10" MinHeight="68">
+            <Button x:Name="Back" Style="{StaticResource IconButton}" AutomationProperties.Name="Back"
                     AutomationProperties.AutomationId="DownloadsBack" Click="Leave">
-                <FontIcon Glyph="&#xE72B;" FontSize="18"/>
+                <Path Data="M17 7H1M7 1L1 7L7 13" Stroke="{StaticResource PrimaryText}"
+                      StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
             </Button>
-            <TextBlock Grid.Column="1" Text="Downloads" AutomationProperties.HeadingLevel="Level1" FontSize="25"
+            <TextBlock Grid.Column="1" Text="Downloads" AutomationProperties.HeadingLevel="Level1" FontSize="40" Margin="2,0,0,0"
                        FontFamily="{StaticResource DisplayFace}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-            <Button Grid.Column="2" Style="{StaticResource RowAction}" Click="Add" AutomationProperties.Name="Add download"
+            <Button Grid.Column="2" Style="{StaticResource IconButton}" Click="Add" AutomationProperties.Name="Add download"
                     AutomationProperties.AutomationId="NewDownload" ToolTipService.ToolTip="Add download">
                 <FontIcon Glyph="&#xE710;" FontSize="18"/>
             </Button>
+            <Button Grid.Column="3" x:Name="Fullscreen" Style="{StaticResource IconButton}" Click="Expand"
+                    AutomationProperties.Name="Enter fullscreen" ToolTipService.ToolTip="Fullscreen (F11)">
+                <Grid Width="24" Height="24">
+                    <Path x:Name="Enlarge" Data="M22 14Q22 22 20 22H14 M10 22Q2 22 2 20V14 M2 10Q2 2 4 2H10 M14 2Q22 2 22 4V10"
+                          Stroke="{StaticResource PrimaryText}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                    <Path x:Name="Reduce" Visibility="Collapsed" Data="M14 22Q14 14 16 14H22 M2 14Q10 14 10 16V22 M2 10Q10 10 10 8V2 M22 10Q14 10 14 8V2"
+                          Stroke="{StaticResource PrimaryText}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                </Grid>
+            </Button>
+            <Button Grid.Column="4" Style="{StaticResource IconButton}" Click="Reveal"
+                    AutomationProperties.Name="Open downloads folder" ToolTipService.ToolTip="Open downloads folder">
+                <Path Width="24" Height="24" Data="M13 10H18 M2 7Q2 2 6 2H7C10 2 10 6 14 6H17Q22 6 22 11V15Q22 22 15 22H9Q2 22 2 15Z"
+                      Stroke="{StaticResource PrimaryText}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+            </Button>
         </Grid>
         <InfoBar Grid.Row="1" x:Name="Alert" Severity="Error" Margin="0,12,0,0"/>
-        <StackPanel x:Name="Empty" Grid.Row="2" Spacing="12" VerticalAlignment="Center"
-                    HorizontalAlignment="Center" MaxWidth="440" Visibility="Collapsed">
-            <FontIcon Glyph="&#xE896;" FontSize="56" Foreground="{StaticResource SecondaryText}"/>
-            <TextBlock Text="No downloads yet" TextAlignment="Center" FontSize="25" FontFamily="{StaticResource DisplayFace}"/>
-            <TextBlock Text="Choose Download file on a stream or use + to save a video for offline playback."
-                       Foreground="{StaticResource SecondaryText}" FontSize="16" TextWrapping="Wrap" TextAlignment="Center"/>
-        </StackPanel>
-        <ScrollViewer Grid.Row="2" HorizontalContentAlignment="Stretch" Margin="0,22,0,0" MaxWidth="930">
+        <ScrollViewer Grid.Row="2" x:Name="Empty" HorizontalContentAlignment="Center" Visibility="Collapsed">
+            <StackPanel Margin="12,70,12,24" Spacing="8">
+                <Border Background="#222222" CornerRadius="32" Width="64" Height="64" Margin="0,0,0,8">
+                    <Viewbox Width="32" Height="32">
+                        <Canvas Width="24" Height="24">
+                            <Path Data="M17 9C22 9 22 10 22 15V16C22 22 22 22 16 22H8C2 22 2 22 2 16V15C2 10 2 9 7 9 M12 2V15 M15 11.5L12 15L9 11.5"
+                                  Stroke="{StaticResource SecondaryText}" StrokeThickness="1.5" StrokeLineJoin="Round"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                        </Canvas>
+                    </Viewbox>
+                </Border>
+                <TextBlock Text="No downloads yet" TextAlignment="Center" FontSize="17" FontFamily="{StaticResource StrongFace}"/>
+                <TextBlock Text="On a stream, choose Download file to watch it offline."
+                           Foreground="{StaticResource SecondaryText}" FontSize="15" TextWrapping="Wrap" TextAlignment="Center"/>
+            </StackPanel>
+        </ScrollViewer>
+        <ScrollViewer x:Name="ContentList" Grid.Row="2" HorizontalContentAlignment="Stretch" Margin="0,22,0,0" MaxWidth="930">
             <StackPanel Padding="0,0,16,16" Spacing="22">
                 <StackPanel x:Name="Pending" Visibility="Collapsed">
                     <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">

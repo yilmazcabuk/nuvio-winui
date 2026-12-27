@@ -1,12 +1,14 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Nuvio.Application.Downloads;
 using Nuvio.Application.Playback;
 using Nuvio.Domain.Downloads;
 using Nuvio.Domain.Settings;
+using Nuvio.Windows.Downloads;
 using Windows.System;
 
 namespace Nuvio.Desktop.Downloads;
@@ -51,6 +53,8 @@ public sealed partial class DownloadsView : UserControl
     private bool refreshing;
     private CancellationTokenSource? lifetime;
     private ContentDialog? dialog;
+    private bool fullscreen;
+    public event Action? ToggleFullscreen;
     public event EventHandler? BackRequested;
     public event Action<PlaybackRequest>? PlayRequested;
 
@@ -81,11 +85,28 @@ public sealed partial class DownloadsView : UserControl
 
     private void Leave(object sender, RoutedEventArgs e) => BackRequested?.Invoke(this, EventArgs.Empty);
 
+    public void SetFullscreen(bool enabled)
+    {
+        fullscreen = enabled;
+        Enlarge.Visibility = enabled ? Visibility.Collapsed : Visibility.Visible;
+        Reduce.Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
+        AutomationProperties.SetName(Fullscreen, enabled ? "Exit fullscreen" : "Enter fullscreen");
+    }
+
+    private void Expand(object sender, RoutedEventArgs e)
+    {
+        SetFullscreen(!fullscreen);
+        ToggleFullscreen?.Invoke();
+    }
+
+    private void Reveal(object sender, RoutedEventArgs e) => Execute(ct => queue.OpenFolderAsync(DownloadFolder.Reveal, ct));
+
     private void HandleKey(object sender, KeyRoutedEventArgs e)
     {
-        if (e.Key != VirtualKey.Escape || dialog != null) return;
+        if (dialog != null || e.Key is not (VirtualKey.F11 or VirtualKey.Escape)) return;
         e.Handled = true;
-        Leave(sender, e);
+        if (e.Key == VirtualKey.F11 || fullscreen) Expand(sender, e);
+        else Leave(sender, e);
     }
 
     // Reuse each row so progress changes never take keyboard focus away from its buttons.
@@ -112,6 +133,7 @@ public sealed partial class DownloadsView : UserControl
             Update(pending, items.Where(item => item.Status != DownloadStatus.Completed));
             Update(finished, items.Where(item => item.Status == DownloadStatus.Completed).Reverse());
             Empty.Visibility = items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            ContentList.Visibility = items.Count != 0 ? Visibility.Visible : Visibility.Collapsed;
             Pending.Visibility = pending.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
             Done.Visibility = finished.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
             if (items.Any(item => item.CanPause)) timer.Start();
