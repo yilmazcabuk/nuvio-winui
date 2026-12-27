@@ -181,6 +181,54 @@ public sealed class TrackingRemoteTests
     }
 
     [Fact]
+    public async Task MdbListChecksSingleTitleReceiptsForOwnedListsAndWatchlist()
+    {
+        var reply = """{"added":{"movies":1}}""";
+        using var client = new HttpClient(new Handler((request, body) =>
+        {
+            var path = request.RequestUri!.AbsolutePath;
+            var row = JsonSerializer.Deserialize<JsonElement>(body).GetProperty("movies")[0];
+            if (path == "/watchlist/items/add")
+                Assert.Equal("tt123", row.GetProperty("ids").GetProperty("imdb").GetString());
+            else
+            {
+                Assert.Equal("/lists/27/items/add", path);
+                Assert.Equal("tt123", row.GetProperty("imdb").GetString());
+            }
+            return Json(reply);
+        }));
+        var remote = new TrackingRemote(client);
+        var account = State(Tracker.MdbList).Account;
+        var edit = new TrackingEdit(Guid.NewGuid(), TrackingAction.Add, new("tt123", "Private", false), "list:27", 0, 1);
+        await remote.SendAsync(account, edit, default);
+        reply = """{"added":0,"existing":1}""";
+        await remote.SendAsync(account, edit with { ListId = "watchlist" }, default);
+        foreach (var invalid in new[] { """{"added":2}""", """{"added":1,"not_found":1}""", """{"updated":1}""" })
+        {
+            reply = invalid;
+            await Assert.ThrowsAsync<TrackingException>(() => remote.SendAsync(account, edit, default));
+        }
+    }
+
+    [Fact]
+    public async Task SimklListReceiptMustMatchTheRequestedStatus()
+    {
+        string to = "watching";
+        using var client = new HttpClient(new Handler((request, body) =>
+        {
+            Assert.Equal("/sync/add-to-list", request.RequestUri!.AbsolutePath);
+            Assert.Equal("watching", JsonSerializer.Deserialize<JsonElement>(body).GetProperty("shows")[0].GetProperty("to").GetString());
+            return Json(JsonSerializer.Serialize(new { added = new { shows = new[] { new { to } } } }));
+        }));
+        var remote = new TrackingRemote(client);
+        var account = State(Tracker.Simkl).Account;
+        var edit = new TrackingEdit(Guid.NewGuid(), TrackingAction.Add, new("tt123", "Show", true), "watching", 0, 1);
+        await remote.SendAsync(account, edit, default);
+        to = "hold";
+        await Assert.ThrowsAsync<TrackingException>(() => remote.SendAsync(account, edit, default));
+    }
+
+    [Fact]
     public async Task StalledBodyRespectsTheClientDeadlineAfterHeadersArrive()
     {
         using var client = new HttpClient(new Handler((_, _) => new(HttpStatusCode.OK) { Content = new StalledBody() }))

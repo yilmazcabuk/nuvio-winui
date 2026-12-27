@@ -72,16 +72,29 @@ public sealed partial class TrackingRemote
         var group = title.Series ? "shows" : "movies";
         var response = await Post(account, path, new Dictionary<string, object> { [group] = new[] { item } }, ct);
         var result = response.Body;
-        if (result.ValueKind != JsonValueKind.Object || Field(result, "errors") is { ValueKind: JsonValueKind.Array } errors &&
-            errors.GetArrayLength() > 0) throw Invalid();
+        if (result.ValueKind != JsonValueKind.Object) throw Invalid();
+        var errors = Field(result, "errors");
+        if (errors.ValueKind != JsonValueKind.Undefined &&
+            (errors.ValueKind != JsonValueKind.Array || errors.GetArrayLength() > 0)) throw Invalid();
         var target = title.HasEpisode ? "episodes" : group;
         int Count(string property)
         {
             var field = Field(result, property);
-            return Field(field, target) is { ValueKind: JsonValueKind.Array } rows
+            int count = Field(field, target) is { ValueKind: JsonValueKind.Array } rows
                 ? rows.GetArrayLength() : Number(field, target) ?? Number(result, property) ?? 0;
+            return count >= 0 ? count : throw Invalid();
         }
         if (Count("not_found") > 0 && !removing) throw Rejected();
+        if (edit.IsList && provider == Tracker.MdbList)
+        {
+            var total = removing ? (long)Count("removed") + Count("not_found") : (long)Count("added") + Count("existing");
+            if (total != 1) throw Rejected();
+            return;
+        }
+        if (edit.IsList && provider == Tracker.Simkl && Field(Field(result, "added"), group) is
+            { ValueKind: JsonValueKind.Array } accepted &&
+            (accepted.GetArrayLength() != 1 || Text(accepted[0], "to") != edit.ListId))
+            throw Rejected();
         if (removing ? Count("deleted") + Count("removed") + Count("not_found") < 1 :
             Count("added") + Count("updated") + Count("existing") < 1) throw Rejected();
     }
