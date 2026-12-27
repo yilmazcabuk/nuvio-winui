@@ -24,8 +24,8 @@ The integrated Release build in `artifacts/stage4-app` opened on a private deskt
 
 | Evidence | Observed result |
 | --- | --- |
-| `details.png` | Station Aurora season one loaded. Marking episode one watched changed the action to mark unwatched and moved Next Up to episode two. |
+| [Episode shelf](reference/stage4/details.png) | Station Aurora season one loaded. Marking episode one watched changed the action to mark unwatched and moved Next Up to episode two. |
 | `shuffle.png` | Shuffle opened episode three with the provider's controlled stream choice. No stream was started. |
-| `month.png` | Saving the series populated the calendar. Previous month showed November, next returned to December and Today offered Details and Streams for the released episode four. |
+| [Calendar](reference/stage4/calendar.png) | Saving the series populated the calendar. Previous month showed November, next returned to December and Today offered Details and Streams for the released episode four. |
 
 Two earlier isolated output trees showed a WinUI startup failure with `0xc000027b` in the private desktop harness. The integrated publish above passed without instrumentation. Its results cover the described paths only. Other shuffle surfaces and user-facing TMDB credential management are outside this implementation.
