@@ -129,7 +129,7 @@
                                         VerticalAlignment="Bottom" Margin="0,0,24,32"/>
                         </Grid>
                         <StackPanel Margin="95,14,0,24">
-                            <StackPanel Visibility="{Binding HasRecent}">
+                            <StackPanel x:Name="RecentSection" Visibility="Collapsed">
                                 <TextBlock Style="{StaticResource Section}" Text="Continue Watching"/>
                                 <GridView Style="{StaticResource Row}" ItemsSource="{Binding Recent}"
                                           ItemClick="Inspect" AutomationProperties.Name="Continue Watching"/>

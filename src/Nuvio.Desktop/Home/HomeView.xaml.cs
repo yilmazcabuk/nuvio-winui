@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Nuvio.Application.Library;
+using Nuvio.Desktop.Settings;
 using Windows.System;
 
 namespace Nuvio.Desktop.Home;
@@ -11,15 +12,16 @@ namespace Nuvio.Desktop.Home;
 public sealed partial class HomeView : UserControl
 {
     private readonly HomeViewModel model;
-    private readonly DispatcherTimer rotation = new() { Interval = TimeSpan.FromSeconds(8) };
+    private readonly DispatcherTimer rotation = new();
     private readonly global::Windows.UI.ViewManagement.UISettings preferences = new();
-    private bool autoRotate = true;
+    private bool settingsOpen;
     private bool reading;
     private bool covered;
     private Button active = null!;
     public event Action<LibraryEntry>? DetailsRequested;
     public event Action? OpenRequested;
     public event Action? ProviderRequested;
+    public event Action? SyncRequested;
     public event Action? SwitchRequested;
     public event Action? ExitRequested;
     public event Action? FullscreenRequested;
@@ -31,10 +33,10 @@ public sealed partial class HomeView : UserControl
         DataContext = model;
         rotation.Tick += (_, _) =>
         {
-            if (Dots.Children.Count > 1 && preferences.AnimationsEnabled)
+            if (Dots.Children.Count > 1 && model.Settings.Current.CanRotate(preferences.AnimationsEnabled))
                 model.Select((model.SelectedIndex + 1) % Dots.Children.Count);
         };
-        Loaded += (_, _) => ScheduleRotation();
+        Loaded += (_, _) => ApplyPreferences();
         Unloaded += (_, _) => rotation.Stop();
         Feed.ViewChanged += (_, _) => ScheduleRotation();
         HeroInfo.PointerEntered += (_, _) => { reading = true; rotation.Stop(); };
@@ -43,12 +45,22 @@ public sealed partial class HomeView : UserControl
         Hero.LostFocus += (_, _) => ScheduleRotation();
         model.PropertyChanged += (_, change) =>
         {
+            if (string.IsNullOrEmpty(change.PropertyName) || change.PropertyName == nameof(model.HasRecent))
+                ApplyPreferences();
             if (string.IsNullOrEmpty(change.PropertyName) || change.PropertyName == nameof(model.Featured))
                 RefreshDots();
             Alert.IsOpen = model.Error.Length > 0;
         };
         ShowPage(HomeTab);
         SetFullscreen(false);
+    }
+
+    private void ApplyPreferences()
+    {
+        var current = model.Settings.Current;
+        RecentSection.Visibility = current.ShowContinueWatching ? model.HasRecent : Visibility.Collapsed;
+        rotation.Interval = TimeSpan.FromSeconds(current.RotationSeconds);
+        ScheduleRotation();
     }
 
     internal void SetCovered(bool value)
@@ -60,7 +72,7 @@ public sealed partial class HomeView : UserControl
     private void ScheduleRotation()
     {
         rotation.Stop();
-        if (IsLoaded && autoRotate && !covered && !reading && preferences.AnimationsEnabled &&
+        if (IsLoaded && !settingsOpen && !covered && !reading && model.Settings.Current.CanRotate(preferences.AnimationsEnabled) &&
             ReferenceEquals(active, HomeTab) && Dots.Children.Count > 1 &&
             Feed.VerticalOffset < Hero.Height / 2 &&
             FocusManager.GetFocusedElement(XamlRoot) is not Button { FocusState: FocusState.Keyboard })
@@ -155,32 +167,27 @@ public sealed partial class HomeView : UserControl
 
     private async void Settings(object sender, RoutedEventArgs args)
     {
+        if (settingsOpen || covered || model.Lifetime.IsCancellationRequested) return;
+        settingsOpen = true;
         rotation.Stop();
-        var rotate = new ToggleSwitch
+        var previous = model.Settings.Current;
+        var dialog = new SettingsDialog(model.Settings, model.ProfileName, model.SignedIn,
+            preferences.AnimationsEnabled, model.Lifetime)
         {
-            Header = "Rotate featured titles", IsOn = autoRotate && preferences.AnimationsEnabled,
-            IsEnabled = preferences.AnimationsEnabled
+            XamlRoot = XamlRoot, PrimaryButtonText = model.ProviderLabel, SecondaryButtonText = model.SignOutLabel
         };
-        var dialog = new ContentDialog
+        ContentDialogResult result;
+        try { result = await dialog.ShowAsync(); }
+        finally
         {
-            XamlRoot = XamlRoot, Title = "Settings", RequestedTheme = ElementTheme.Dark,
-            Content = new StackPanel
-            {
-                Spacing = 18,
-                Children =
-                {
-                    new TextBlock { Text = $"Watching as {model.ProfileName}", TextWrapping = TextWrapping.Wrap },
-                    rotate,
-                    new TextBlock { Text = "Local video history stays on this PC.", TextWrapping = TextWrapping.Wrap }
-                }
-            },
-            PrimaryButtonText = model.ProviderLabel, SecondaryButtonText = model.SignOutLabel, CloseButtonText = "Close"
-        };
-        var result = await dialog.ShowAsync();
-        if (rotate.IsEnabled) autoRotate = rotate.IsOn;
-        ScheduleRotation();
+            settingsOpen = false;
+            ScheduleRotation();
+        }
+        if (model.Lifetime.IsCancellationRequested) return;
+        if (previous != model.Settings.Current) model.ApplySettings();
         if (result == ContentDialogResult.Primary) ProviderRequested?.Invoke();
-        if (result == ContentDialogResult.Secondary) ExitRequested?.Invoke();
+        else if (result == ContentDialogResult.Secondary) ExitRequested?.Invoke();
+        else if (dialog.SyncRequested && model.SignedIn == Visibility.Visible) SyncRequested?.Invoke();
     }
 
     private void InspectFeatured(object sender, RoutedEventArgs args)
