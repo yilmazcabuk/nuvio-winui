@@ -86,7 +86,7 @@ public sealed class KotlinProfileCodec : ILegacyProfileCodec
             item["source"]?.GetValue<string>() is "trakt_history" or "trakt_show_progress").Normalize();
     }
 
-    // Patch existing rows only. Never infer changes to Kotlin membership, tracker state or pending queues.
+    // Patch existing rows only. Never infer changes to saved titles, tracker state or pending queues.
     public LegacyCopy Export(LegacyCopy original, GuestProfile before, GuestProfile current) => ReadJson(() =>
     {
         var files = new Dictionary<string, byte[]>(original.Files, StringComparer.Ordinal);

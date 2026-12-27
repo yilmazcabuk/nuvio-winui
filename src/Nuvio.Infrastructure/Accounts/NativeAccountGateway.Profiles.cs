@@ -12,6 +12,7 @@ public sealed partial class NativeAccountGateway
         public Task<IReadOnlyList<ProfileAvatar>> AvatarsAsync(CancellationToken ct) =>
             ImagesAsync("avatars", "avatars", (row, url) => new ProfileAvatar(row.Id, row.DisplayName, url), ct);
 
+        // The native API publishes these built-in images anonymously under its original bucket name.
         public Task<IReadOnlyList<ProfileBackground>> BackgroundsAsync(CancellationToken ct) =>
             ImagesAsync("backgrounds", "membership-profile-backgrounds",
                 (row, url) => new ProfileBackground(row.Id, row.DisplayName, url), ct);

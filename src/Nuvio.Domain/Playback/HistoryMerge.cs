@@ -155,7 +155,7 @@ public sealed class HistoryMerge
         var current = row.Value;
         var count = (current.Watched ?? current.ClearedWatch)?.PlayCount ?? 1;
         var completed = current.IsCompleted || stamp >= current.LastUpdatedEpochMs && row.ProgressRevision == 0;
-        // The server stores membership in watched, not a play counter. Echoes never increment local plays.
+        // The server tracks whether a title was watched. Echoes never increment local plays.
         rows[index] = row with
         {
             WatchedType = item.ContentType, WatchedRevision = 0,
