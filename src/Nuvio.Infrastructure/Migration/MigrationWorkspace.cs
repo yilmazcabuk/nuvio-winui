@@ -1,0 +1,167 @@
+using System.Security.Cryptography;
+using System.Text.Json;
+using Nuvio.Application.Migration;
+using Nuvio.Domain.Migration;
+using Nuvio.Domain.Settings;
+using Nuvio.Infrastructure.Library;
+using Nuvio.Infrastructure.Playback;
+using Nuvio.Infrastructure.Settings;
+
+namespace Nuvio.Infrastructure.Migration;
+
+public sealed class MigrationWorkspace(
+    Func<byte[], byte[]> protect, Func<byte[], byte[]> unprotect) : IMigrationWorkspace
+{
+    private const int StoreLimit = 16 * 1024 * 1024;
+    private const string Format = "nuvio-kotlin-copy-v1";
+    private const string BackupName = "original.bin";
+    private sealed record Backup(string Format, LegacyCopy Copy);
+    private static readonly JsonSerializerOptions Json = new()
+    {
+        RespectRequiredConstructorParameters = true, RespectNullableAnnotations = true, AllowDuplicateProperties = false
+    };
+
+    public async Task<LegacyCopy> ReadCopyAsync(string source, int slot, CancellationToken ct)
+    {
+        var directory = ExistingDirectory(source);
+        var files = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+        foreach (var name in KotlinProfileCodec.Names)
+        {
+            var path = Path.Combine(directory, name);
+            try { files[name] = await ReadAsync(path, StoreLimit, ct).ConfigureAwait(false); }
+            catch (FileNotFoundException) { }
+        }
+        return Check(new LegacyCopy(slot, files));
+    }
+
+    public async Task<LegacyCopy> ReadBackupAsync(string workspace, CancellationToken ct)
+    {
+        var path = Path.Combine(ExistingDirectory(workspace), BackupName);
+        var encrypted = await ReadAsync(path, 5 * StoreLimit, ct).ConfigureAwait(false);
+        var plain = unprotect(encrypted);
+        try
+        {
+            var backup = JsonSerializer.Deserialize<Backup>(plain, Json);
+            if (backup?.Format != Format) throw new MigrationException("Unsupported backup format.");
+            return Check(backup.Copy);
+        }
+        finally { CryptographicOperations.ZeroMemory(plain); }
+    }
+
+    private static LegacyCopy Check(LegacyCopy copy)
+    {
+        if (copy.Slot is < 1 or > 6 || copy.Files.Count == 0 ||
+            copy.Files.Any(pair => !KotlinProfileCodec.Names.Contains(pair.Key, StringComparer.Ordinal) ||
+                pair.Value == null || pair.Value.Length > StoreLimit))
+            throw new MigrationException("Choose a supported store copy and a profile slot from 1 to 6.");
+        return copy;
+    }
+
+    public Task CreateAsync(string source, string workspace, LegacyCopy backup, GuestProfile guest, CancellationToken ct) =>
+        PublishAsync(source, workspace, async stage =>
+        {
+            var plain = JsonSerializer.SerializeToUtf8Bytes(new Backup(Format, Check(backup)), Json);
+            try { await File.WriteAllBytesAsync(Path.Combine(stage, BackupName), protect(plain), ct).ConfigureAwait(false); }
+            finally { CryptographicOperations.ZeroMemory(plain); }
+
+            var directory = Directory.CreateDirectory(Path.Combine(stage, "profile")).FullName;
+            await new JsonProfileSettingsStore(directory)
+                .WriteAsync(new ProfileSettingsState(guest.Settings), ct).ConfigureAwait(false);
+            var library = new ProtectedLibraryStore(directory, protect, unprotect);
+            var items = guest.Titles.ToDictionary(t => t.ContentId, StringComparer.Ordinal);
+            await library.EditAsync(guest.Slot, state => state with { Items = items }, ct).ConfigureAwait(false);
+
+            // Bulk-write the staged array once. Check it through the preview's own reader before publication.
+            var path = Path.Combine(directory, FormattableString.Invariant($"playback-{guest.Slot}.json"));
+            await using (var file = File.Open(path, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                await JsonSerializer.SerializeAsync(file, guest.Progress, Json, ct).ConfigureAwait(false);
+            var verified = await ReadGuestAsync(stage, guest.Slot, ct).ConfigureAwait(false);
+            verified.Validate();
+            var recovered = await ReadBackupAsync(stage, ct).ConfigureAwait(false);
+            if (recovered.Slot != guest.Slot || recovered.Files.Count != backup.Files.Count ||
+                !backup.Files.All(pair => recovered.Files.TryGetValue(pair.Key, out var bytes) && bytes.SequenceEqual(pair.Value)))
+                throw new MigrationException("The backup did not match the original copy.");
+        }, ct);
+
+    public async Task<GuestProfile> ReadGuestAsync(string workspace, int slot, CancellationToken ct)
+    {
+        var directory = ExistingDirectory(Path.Combine(ExistingDirectory(workspace), "profile"));
+        CheckFile(Path.Combine(directory, "settings.json"), StoreLimit);
+        CheckFile(Path.Combine(directory, FormattableString.Invariant($"saved-library-{slot}.bin")), 4 * StoreLimit);
+        CheckFile(Path.Combine(directory, FormattableString.Invariant($"playback-{slot}.json")), 4 * StoreLimit);
+        var settings = await new JsonProfileSettingsStore(directory).ReadAsync(ct).ConfigureAwait(false);
+        var library = await new ProtectedLibraryStore(directory, protect, unprotect).ReadAsync(slot, ct).ConfigureAwait(false);
+        if (settings == null || settings.Pending != PreferenceFields.None || library.Pending.Count != 0 || library.Cursor != null)
+            throw new MigrationException("Use an offline guest copy without account sync data.");
+        var progress = await new JsonPlaybackProgressStore(directory).ReadAsync(slot, ct).ConfigureAwait(false);
+        return new GuestProfile(slot, settings.Value, library.Items.Values.ToArray(), progress);
+    }
+
+    public Task RestoreAsync(string workspace, string destination, LegacyCopy copy, CancellationToken ct) =>
+        PublishAsync(workspace, destination, async stage =>
+        {
+            foreach (var (name, bytes) in Check(copy).Files)
+                await File.WriteAllBytesAsync(Path.Combine(stage, name), bytes, ct).ConfigureAwait(false);
+        }, ct);
+
+    private static async Task<byte[]> ReadAsync(string path, int limit, CancellationToken ct)
+    {
+        CheckFile(path, limit);
+        await using var file = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        if (file.Length > limit) throw new MigrationException("Copied data exceeds the size limit.");
+        var bytes = new byte[file.Length];
+        await file.ReadExactlyAsync(bytes, ct).ConfigureAwait(false);
+        return bytes;
+    }
+
+    private static void CheckFile(string path, int limit)
+    {
+        if ((File.GetAttributes(path) & (FileAttributes.Directory | FileAttributes.ReparsePoint)) != 0 ||
+            new FileInfo(path).Length > limit) throw new MigrationException("Expected a regular file within the size limit.");
+    }
+
+    private static string ExistingDirectory(string path)
+    {
+        var root = new DirectoryInfo(Path.GetFullPath(path));
+        if (!root.Exists || root.FullName.StartsWith(@"\\", StringComparison.Ordinal))
+            throw new MigrationException("Use an existing local directory.");
+        for (var dir = root; dir != null; dir = dir.Parent)
+            if (dir.Attributes.HasFlag(FileAttributes.ReparsePoint) || IsLive(dir))
+                throw new MigrationException("Use an independent copy outside live storage and linked directories.");
+        return Path.TrimEndingDirectorySeparator(root.FullName);
+    }
+
+    private static bool IsLive(DirectoryInfo dir)
+    {
+        var parent = dir.Parent?.FullName;
+        return dir.Name.StartsWith("Nuvio", StringComparison.OrdinalIgnoreCase) &&
+            (string.Equals(parent, Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                StringComparison.OrdinalIgnoreCase) ||
+             string.Equals(parent, Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                StringComparison.OrdinalIgnoreCase));
+    }
+
+    private static async Task PublishAsync(
+        string input, string output, Func<string, Task> write, CancellationToken ct)
+    {
+        var source = ExistingDirectory(input);
+        var destination = Path.TrimEndingDirectorySeparator(Path.GetFullPath(output));
+        var parent = ExistingDirectory(Path.GetDirectoryName(destination) ?? throw new MigrationException("Invalid output."));
+        if (File.Exists(destination) || Directory.Exists(destination) || IsLive(new DirectoryInfo(destination)) ||
+            destination.StartsWith(source + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            throw new MigrationException("Choose a new output directory outside the input copy.");
+
+        var stage = Path.Combine(parent, $".nuvio-copy-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(stage);
+        try
+        {
+            await write(stage).ConfigureAwait(false);
+            ct.ThrowIfCancellationRequested();
+            Directory.Move(stage, destination);
+        }
+        finally
+        {
+            if (Directory.Exists(stage)) Directory.Delete(stage, recursive: true);
+        }
+    }
+}
