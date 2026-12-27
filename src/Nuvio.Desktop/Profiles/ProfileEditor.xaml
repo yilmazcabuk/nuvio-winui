@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:art="using:Nuvio.Desktop.Artwork"
     RequestedTheme="Dark" FontFamily="{StaticResource BodyFace}" Background="#151518" CornerRadius="20"
+    PrimaryButtonStyle="{StaticResource DialogAction}" CloseButtonStyle="{StaticResource DialogAction}"
     CloseButtonText="Cancel" PrimaryButtonText="Save" PrimaryButtonClick="Validate">
     <StackPanel Spacing="14" MinWidth="254">
         <ComboBox x:Name="ActionPicker" HorizontalAlignment="Stretch" CornerRadius="12" DisplayMemberPath="Name"

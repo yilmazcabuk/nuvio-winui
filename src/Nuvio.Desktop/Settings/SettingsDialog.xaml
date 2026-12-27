@@ -3,8 +3,14 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Title="Settings" RequestedTheme="Dark" FontFamily="{StaticResource BodyFace}"
+    PrimaryButtonStyle="{StaticResource DialogAction}" SecondaryButtonStyle="{StaticResource DialogAction}"
+    CloseButtonStyle="{StaticResource DialogAction}"
     Background="#151518" CornerRadius="20" CloseButtonText="Done" Closing="SaveOnClose">
     <ContentDialog.Resources>
+        <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#F5F7F8"/>
+        <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#E0E0E0"/>
+        <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#CCCCCC"/>
+        <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#0D0D0F"/>
         <Style x:Key="GroupTitle" TargetType="TextBlock">
             <Setter Property="FontFamily" Value="{StaticResource StrongFace}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
@@ -33,6 +39,7 @@
         <Style x:Key="Switch" TargetType="ToggleSwitch">
             <Setter Property="HorizontalAlignment" Value="Right"/>
             <Setter Property="MinWidth" Value="0"/>
+            <Setter Property="Width" Value="48"/>
             <Setter Property="OffContent" Value=""/>
             <Setter Property="OnContent" Value=""/>
         </Style>
@@ -49,7 +56,7 @@
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                 <StackPanel VerticalAlignment="Center" Spacing="3">
                     <TextBlock x:Name="WatchingAs" Style="{StaticResource Label}" TextTrimming="CharacterEllipsis" MaxLines="2"/>
-                    <TextBlock x:Name="SaveHint" Style="{StaticResource Description}" Text="Changes are saved to this profile on this PC when you leave Settings."/>
+                    <TextBlock x:Name="SaveHint" Style="{StaticResource Description}" Text="Changes are saved to this profile when you leave Settings."/>
                 </StackPanel>
                 <Button x:Name="Sync" Grid.Column="1" Style="{StaticResource NuvioButton}" Height="40" CornerRadius="14"
                         Padding="12,0" FontSize="14" Content="Sync library" Click="SyncLibrary"
