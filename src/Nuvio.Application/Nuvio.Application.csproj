@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Nuvio.Domain/Nuvio.Domain.csproj" />
+  </ItemGroup>
+</Project>

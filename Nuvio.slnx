@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Nuvio.Application/Nuvio.Application.csproj" />
+    <Project Path="src/Nuvio.Domain/Nuvio.Domain.csproj" />
+    <Project Path="src/Nuvio.Infrastructure/Nuvio.Infrastructure.csproj" />
+    <Project Path="src/Nuvio.Media/Nuvio.Media.csproj" />
+    <Project Path="src/Nuvio.Windows/Nuvio.Windows.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Nuvio.Tests/Nuvio.Tests.csproj" />
+  </Folder>
+</Solution>
