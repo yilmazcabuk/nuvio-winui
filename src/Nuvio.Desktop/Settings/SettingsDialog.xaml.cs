@@ -114,6 +114,9 @@ public sealed partial class SettingsDialog : ContentDialog
         PreferFurthestEpisode.IsOn = value.PreferFurthestEpisode;
         ShowUnairedNextUp.IsOn = value.ShowUnairedNextUp;
         UseEpisodeThumbnails.IsOn = value.UseEpisodeThumbnails;
+        ShowPremieres.IsOn = value.ShowPremieres;
+        BlurNextUp.IsOn = value.BlurNextUp;
+        ResumePromptOnLaunch.IsOn = value.ResumePromptOnLaunch;
         Fullscreen.IsOn = value.StartFullscreen;
         AudioLanguage.SelectedIndex = PlaybackLanguages.Audio.ToList().IndexOf(value.PreferredAudioLanguage);
         SubtitleLanguage.SelectedIndex = PlaybackLanguages.Subtitles.ToList().IndexOf(value.PreferredSubtitleLanguage);
@@ -156,6 +159,9 @@ public sealed partial class SettingsDialog : ContentDialog
         PreferFurthestEpisode = PreferFurthestEpisode.IsOn,
         ShowUnairedNextUp = ShowUnairedNextUp.IsOn,
         UseEpisodeThumbnails = UseEpisodeThumbnails.IsOn,
+        ShowPremieres = ShowPremieres.IsOn,
+        BlurNextUp = BlurNextUp.IsOn,
+        ResumePromptOnLaunch = ResumePromptOnLaunch.IsOn,
         StartFullscreen = Fullscreen.IsOn,
         Sort = SortOrder.SelectedIndex >= 0 ? SortChoices[SortOrder.SelectedIndex].Value : opened.Sort,
         Filter = WatchFilter.SelectedIndex >= 0 ? FilterChoices[WatchFilter.SelectedIndex].Value : opened.Filter,

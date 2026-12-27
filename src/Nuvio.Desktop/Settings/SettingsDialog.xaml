@@ -232,6 +232,33 @@
                         <ToggleSwitch Grid.Column="1" x:Name="UseEpisodeThumbnails" Style="{StaticResource Switch}"
                              AutomationProperties.LabeledBy="{Binding ElementName=UseEpisodeThumbnailsLabel}" AutomationProperties.AutomationId="UseEpisodeThumbnails"/>
                     </Grid>
+                    <Border Height="1" Background="{StaticResource FineBorder}"/>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Padding="0,10">
+                        <StackPanel Spacing="3" VerticalAlignment="Center">
+                            <TextBlock x:Name="ShowPremieresLabel" Text="Show premieres" Style="{StaticResource Label}"/>
+                            <TextBlock Text="Include first episodes of new series saved to your library." Style="{StaticResource Description}"/>
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1" x:Name="ShowPremieres" Style="{StaticResource Switch}"
+                             AutomationProperties.LabeledBy="{Binding ElementName=ShowPremieresLabel}" AutomationProperties.AutomationId="ShowPremieres"/>
+                    </Grid>
+                    <Border Height="1" Background="{StaticResource FineBorder}"/>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Padding="0,10">
+                        <StackPanel Spacing="3" VerticalAlignment="Center">
+                            <TextBlock x:Name="BlurNextUpLabel" Text="Blur unwatched episodes" Style="{StaticResource Label}"/>
+                            <TextBlock Text="Hide spoilers in episode thumbnails on Card and Wide." Style="{StaticResource Description}"/>
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1" x:Name="BlurNextUp" Style="{StaticResource Switch}"
+                             AutomationProperties.LabeledBy="{Binding ElementName=BlurNextUpLabel}" AutomationProperties.AutomationId="BlurNextUp"/>
+                    </Grid>
+                    <Border Height="1" Background="{StaticResource FineBorder}"/>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Padding="0,10">
+                        <StackPanel Spacing="3" VerticalAlignment="Center">
+                            <TextBlock x:Name="ResumePromptOnLaunchLabel" Text="Resume prompt on launch" Style="{StaticResource Label}"/>
+                            <TextBlock Text="Offer to continue when you close the app during playback." Style="{StaticResource Description}"/>
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1" x:Name="ResumePromptOnLaunch" Style="{StaticResource Switch}"
+                             AutomationProperties.LabeledBy="{Binding ElementName=ResumePromptOnLaunchLabel}" AutomationProperties.AutomationId="ResumePromptOnLaunch"/>
+                    </Grid>
                 </StackPanel>
             </Border>
             <TextBlock Style="{StaticResource GroupTitle}" Text="Library"/>
