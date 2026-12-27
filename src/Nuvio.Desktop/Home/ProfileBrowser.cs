@@ -397,7 +397,8 @@ internal sealed partial class ProfileBrowser
                 if (host != playback) return;
                 try
                 {
-                    if (await new ExternalPlayback(new VideoFileLauncher()).OpenAsync(request) && host == playback)
+                    if (await new ExternalPlayback(new Nuvio.Windows.Integration.VideoFileLauncher(
+                        Microsoft.UI.Win32Interop.GetWindowFromWindowId(window.Id))).OpenAsync(request) && host == playback)
                         host.PauseForHandoff();
                 }
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException)

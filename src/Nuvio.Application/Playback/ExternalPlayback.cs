@@ -15,7 +15,8 @@ public sealed class ExternalPlayback(IVideoFileLauncher launcher)
         var path = request.Source;
         return !request.Session.IsCatalog && path == request.Session.VideoId &&
             path.Length > 3 && char.IsAsciiLetter(path[0]) && path[1] == ':' && path[2] is '\\' or '/' &&
-            !path.AsSpan(2).Contains(':') && !path.Any(char.IsControl) && LocalVideo.Supports(Path.GetExtension(path));
+            !path.AsSpan(2).Contains(':') && !path.Any(char.IsControl) && LocalVideo.SupportedExtensions.Any(
+                extension => path.EndsWith(extension, StringComparison.OrdinalIgnoreCase));
     }
 
     public Task<bool> OpenAsync(PlaybackRequest request) =>
