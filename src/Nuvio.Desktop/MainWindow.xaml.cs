@@ -124,6 +124,7 @@ public sealed partial class MainWindow : Window
         if (Screen.Content is ProfilePicker picker) picker.Cancel();
         browser?.Cancel();
         browser = null;
+        Settings.ProfileAppearance.Reset();
     }
 
     private async void SignOut()

@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using Nuvio.Application.Accounts;
 using Nuvio.Application.Library;
 using Nuvio.Desktop.Settings;
 using Windows.System;
@@ -34,6 +35,7 @@ public sealed partial class HomeView : UserControl
         settingsPicker = new WindowsSettingsPicker(owner);
         InitializeComponent();
         DataContext = model;
+        InitializeProfileAppearance();
         rotation.Tick += (_, _) =>
         {
             if (Dots.Children.Count > 1 && model.Settings.Current.CanRotate(preferences.AnimationsEnabled))
@@ -60,6 +62,7 @@ public sealed partial class HomeView : UserControl
 
     private void ApplyPreferences()
     {
+        ApplyProfileAppearance();
         var current = model.Settings.Current;
         RecentSection.Visibility = current.ShowContinueWatching ? model.HasRecent : Visibility.Collapsed;
         rotation.Interval = TimeSpan.FromSeconds(current.RotationSeconds);
@@ -111,8 +114,8 @@ public sealed partial class HomeView : UserControl
         foreach (var item in new[] { HomeTab, SearchTab, LibraryTab })
         {
             var selected = ReferenceEquals(page, item);
-            item.Background = selected ? Brush("PrimaryText") : null;
-            item.Foreground = Brush(selected ? "Surface" : "SecondaryText");
+            item.Background = selected ? Brush("Selection") : null;
+            item.Foreground = Brush(selected ? "SelectionForeground" : "SecondaryText");
         }
         var home = ReferenceEquals(HomeTab, page);
         var search = ReferenceEquals(SearchTab, page);
@@ -175,7 +178,7 @@ public sealed partial class HomeView : UserControl
         rotation.Stop();
         var previous = model.Settings.Current;
         var dialog = new SettingsDialog(model.Settings, settingsPicker, model.ProfileName, model.CanSync,
-            preferences.AnimationsEnabled, model.Lifetime)
+            preferences.AnimationsEnabled, model.Lifetime, model.Membership)
         {
             XamlRoot = XamlRoot, PrimaryButtonText = model.ProviderLabel, SecondaryButtonText = model.SignOutLabel
         };
@@ -189,7 +192,7 @@ public sealed partial class HomeView : UserControl
         if (model.Lifetime.IsCancellationRequested) return;
         if (previous != model.Settings.Current) model.ApplySettings();
         if (!dialog.SyncRequested && model.Settings.HasPendingChanges)
-            model.RequestSync(Nuvio.Application.Accounts.ProfileResources.Preferences);
+            model.RequestSync(ProfileResources.Preferences);
         if (dialog.PreviewingImport) return;
         if (result == ContentDialogResult.Primary) ProviderRequested?.Invoke();
         else if (result == ContentDialogResult.Secondary) ExitRequested?.Invoke();
