@@ -8,6 +8,15 @@ public sealed class JsonLocalLibraryStore(string previewDirectory) : ILocalLibra
 {
     private readonly JsonProfileFile<LocalVideo> file = new(previewDirectory, "library", Validate);
 
+    // Resolve the name without probing the drive, which may be disconnected.
+    public (string FullPath, string Title, string Extension) DescribePath(string path)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        if (!Path.IsPathFullyQualified(path)) throw new ArgumentException("Expected a full file path.", nameof(path));
+        var fullPath = Path.GetFullPath(path);
+        return (fullPath, Path.GetFileNameWithoutExtension(fullPath), Path.GetExtension(fullPath));
+    }
+
     public Task<IReadOnlyList<LocalVideo>> ReadAsync(int profileId, CancellationToken ct) =>
         file.ReadAsync(profileId, ct);
 
