@@ -193,6 +193,15 @@ public sealed partial class FlyleafPlayer
         else p.Subtitles.Delay = (SubtitleDelay = delay).Ticks;
     });
 
+    public void SetSubtitleStyle(string fontFamily, double fontSize)
+    {
+        if (string.IsNullOrWhiteSpace(fontFamily) || !double.IsFinite(fontSize)) return;
+        Post(p => p.Subtitles.RenderStyle = p.Subtitles.RenderStyle with
+        {
+            FontFamily = fontFamily, FontSize = Math.Clamp(fontSize, 12, 160)
+        });
+    }
+
     public void SetRate(double rate)
     {
         if (double.IsFinite(rate)) Post(p => p.Speed = Rate = Math.Clamp(rate, 0.2, 4.2));

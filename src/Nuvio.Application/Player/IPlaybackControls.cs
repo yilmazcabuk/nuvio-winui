@@ -25,6 +25,7 @@ public interface IPlaybackControls : IPartyRatePlayer
     void SetHardware(bool enabled);
     void SetAudioDelay(TimeSpan delay);
     void SetSubtitleDelay(TimeSpan delay, bool secondary = false);
+    void SetSubtitleStyle(string fontFamily, double fontSize);
     void SelectAudio(int id);
     void SelectSubtitle(int? id, bool secondary = false);
     void LoadSubtitle(string path, bool secondary = false);
