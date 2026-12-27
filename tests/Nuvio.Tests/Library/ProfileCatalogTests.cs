@@ -1,0 +1,91 @@
+using System.Net;
+using Nuvio.Application.Library;
+using Nuvio.Application.Streams;
+using Nuvio.Domain.Accounts;
+using Nuvio.Infrastructure.Library;
+using Nuvio.Infrastructure.Streams;
+using Nuvio.Windows.Accounts;
+
+namespace Nuvio.Tests.Library;
+
+public sealed class ProfileCatalogTests : IDisposable
+{
+    private readonly DirectoryInfo temp = Directory.CreateTempSubdirectory("nuvio-catalog-");
+    private ProtectedCatalogStore Store(string profile = "one") =>
+        new(Path.Combine(temp.FullName, profile), DpapiProtector.Protect, DpapiProtector.Unprotect);
+
+    [Fact]
+    public async Task CatalogSurvivesOfflineRestartWithoutExposingConfiguration()
+    {
+        const string url = "https://addon.example/private-configuration/manifest.json";
+        var handler = new Responses();
+        using var provider = new AddonStreamProvider(handler);
+        var first = new ProfileCatalog(new(provider), Store());
+        await first.ConnectAsync(url);
+        var data = File.ReadAllBytes(Path.Combine(temp.FullName, "one", "catalog.bin"));
+        Assert.Equal(-1, data.AsSpan().IndexOf("private-configuration"u8));
+        Assert.Equal(-1, data.AsSpan().IndexOf("Eclipse"u8));
+
+        handler.Offline = true;
+        var restarted = new ProfileCatalog(new(provider), Store());
+        await restarted.RestoreAsync();
+        Assert.Equal(2, handler.Calls);
+        Assert.Equal(url, restarted.Current!.Manifest);
+        Assert.Equal("Eclipse", Assert.Single(restarted.Combine([])).Name);
+        var own = new LibraryTitle("one", "movie", "Own title");
+        var series = new LibraryTitle("one", "series", "Show");
+        Assert.Equal([own, series], restarted.Combine([own, series]));
+        Assert.Null(await Store("other").ReadAsync(default));
+
+        await Assert.ThrowsAsync<StreamDiscoveryException>(() => restarted.ConnectAsync("https://other.example"));
+        Assert.Equal(url, restarted.Current.Manifest);
+        Assert.Equal(url, (await Store().ReadAsync(default))!.Manifest);
+        await restarted.DisconnectAsync();
+        Assert.Null(restarted.Current);
+        Assert.Null(await Store().ReadAsync(default));
+    }
+
+    [Fact]
+    public async Task CorruptCacheCanBeRemovedWithoutLoadingIt()
+    {
+        var dir = temp.CreateSubdirectory("one");
+        await File.WriteAllBytesAsync(Path.Combine(dir.FullName, "catalog.bin"), [1, 2, 3]);
+        await Assert.ThrowsAsync<InvalidDataException>(() => Store().ReadAsync(default));
+        await Store().ReplaceAsync(null, default);
+        Assert.Null(await Store().ReadAsync(default));
+    }
+
+    [Fact]
+    public async Task InterruptedUpdateKeepsLastGoodCatalog()
+    {
+        var initial = new SavedCatalog("https://first.example/manifest.json", []);
+        await Store().ReplaceAsync(initial, default);
+        using var cancellation = new CancellationTokenSource();
+        var interrupted = new ProtectedCatalogStore(Path.Combine(temp.FullName, "one"), data =>
+        {
+            cancellation.Cancel();
+            return DpapiProtector.Protect(data);
+        }, DpapiProtector.Unprotect);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            interrupted.ReplaceAsync(new("https://other.example/manifest.json", []), cancellation.Token));
+        Assert.Equal(initial.Manifest, (await Store().ReadAsync(default))!.Manifest);
+    }
+
+    private sealed class Responses : HttpMessageHandler
+    {
+        public int Calls { get; private set; }
+        public bool Offline { get; set; }
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            Calls++;
+            if (Offline) throw new HttpRequestException();
+            var body = request.RequestUri!.AbsolutePath.EndsWith("/manifest.json", StringComparison.Ordinal)
+                ? """{"id":"demo","name":"Demo","catalogs":[{"type":"movie","id":"featured"}]}"""
+                : """{"metas":[{"name":"Eclipse","id":"one","type":"movie"}]}""";
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(body) });
+        }
+    }
+
+    public void Dispose() => temp.Delete(true);
+}
