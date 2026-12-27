@@ -12,8 +12,9 @@ namespace Nuvio.Infrastructure.Accounts;
 
 /// <summary>Requires a dedicated client with automatic redirects and cookies disabled.</summary>
 public sealed partial class NativeAccountGateway(HttpClient client, ISessionStore? store = null,
-    bool allowLegacy = false) : IAccountGateway
+    bool allowLegacy = false, TimeProvider? authClock = null) : IAccountGateway
 {
+    private readonly TimeProvider clock = authClock ?? TimeProvider.System;
     private const string DiscoveryPath = "/.well-known/nuvio";
     private static readonly JsonSerializerOptions Json = new()
     {
@@ -28,7 +29,24 @@ public sealed partial class NativeAccountGateway(HttpClient client, ISessionStor
         string? ApiVersion = null, string? PublishableKey = null);
     private sealed record Capabilities(bool EmailPasswordAuth, bool TvLogin = false, bool SignupEnabled = false);
     private sealed record User(string Id, string Email, bool IsAnonymous = false);
-    private sealed record Tokens(string AccessToken, string RefreshToken, User User);
+    private sealed record Tokens(string AccessToken, string RefreshToken, User User, long? ExpiresIn = null)
+    {
+        [System.Text.Json.Serialization.JsonIgnore]
+        public long IssuedAt { get; init; }
+    }
+
+    private Tokens ValidateTokens(Tokens tokens)
+    {
+        if (tokens.User.IsAnonymous || string.IsNullOrWhiteSpace(tokens.User.Id) ||
+            string.IsNullOrWhiteSpace(tokens.User.Email) || string.IsNullOrWhiteSpace(tokens.RefreshToken) ||
+            tokens.AccessToken.Length == 0 || tokens.AccessToken.Any(c => c < '!' || c > '~') || tokens.ExpiresIn <= 0)
+            throw InvalidResponse();
+        return tokens with { IssuedAt = clock.GetTimestamp() };
+    }
+
+    // Refresh on demand shortly before expiry, with a smaller margin for short-lived tokens.
+    private bool DueForRenewal(Tokens tokens) => tokens.ExpiresIn is { } lifetime &&
+        clock.GetElapsedTime(tokens.IssuedAt).TotalSeconds >= lifetime - Math.Min(30, lifetime / 10d);
     private sealed record Challenge(string Code, string DeviceNonce, int PollIntervalSeconds, DateTimeOffset ExpiresAt);
     private sealed record LinkStatus(string Status, DateTimeOffset ExpiresAt, int PollIntervalSeconds);
     private sealed class TokenExpiredException : Exception;
@@ -101,6 +119,9 @@ public sealed partial class NativeAccountGateway(HttpClient client, ISessionStor
             if (response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden &&
                 address.EndsWith("/auth/refresh", StringComparison.Ordinal))
                 throw new RefreshRejectedException();
+            if (response.StatusCode is HttpStatusCode.BadRequest or HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden &&
+                address.EndsWith("/auth/v1/token?grant_type=refresh_token", StringComparison.Ordinal))
+                throw new RefreshRejectedException();
             if (!response.IsSuccessStatusCode)
                 throw new AccountException(response.StatusCode switch
                 {
@@ -143,6 +164,7 @@ public sealed partial class NativeAccountGateway(HttpClient client, ISessionStor
         public bool LinkEnabled => capabilities.TvLogin;
         public string Server => server;
         public ISessionLease AcquireLease() => gateway.AcquireLease();
+        public bool DueForRenewal(Tokens tokens) => gateway.DueForRenewal(tokens);
 
         public Task<T> SendAsync<T>(string path, object? body, CancellationToken ct, string? token = null,
             HttpMethod? method = null) =>
@@ -151,10 +173,7 @@ public sealed partial class NativeAccountGateway(HttpClient client, ISessionStor
         public async Task<Tokens> AuthenticateAsync(string path, object body, CancellationToken ct)
         {
             var tokens = await SendAsync<Tokens>($"auth/{path}", body, ct).ConfigureAwait(false);
-            if (string.IsNullOrWhiteSpace(tokens.AccessToken) || tokens.AccessToken.Any(c => !char.IsAscii(c) || c <= ' ' || c == 127) ||
-                string.IsNullOrWhiteSpace(tokens.RefreshToken) || string.IsNullOrWhiteSpace(tokens.User.Id))
-                throw InvalidResponse();
-            return tokens;
+            return gateway.ValidateTokens(tokens);
         }
 
         public async Task<IAccountConnection> LoginAsync(string email, string password, bool signUp, CancellationToken ct)
@@ -228,29 +247,29 @@ public sealed partial class NativeAccountGateway(HttpClient client, ISessionStor
             try
             {
                 var current = tokens ?? throw SignedOut();
-                try { return await endpoint.SendAsync<T>(path, body, ct, current.AccessToken, method).ConfigureAwait(false); }
-                catch (TokenExpiredException)
+                if (!endpoint.DueForRenewal(current))
                 {
-                    var rotated = await RefreshAsync(endpoint, UserId, current.RefreshToken, lease != null, ct)
-                        .ConfigureAwait(false);
-                    tokens = rotated;
-                    if (rotated == null)
+                    try { return await endpoint.SendAsync<T>(path, body, ct, current.AccessToken, method).ConfigureAwait(false); }
+                    catch (TokenExpiredException) { /* Server invalidated the access token before its deadline. */ }
+                }
+                var rotated = await RefreshAsync(endpoint, UserId, current.RefreshToken, ct).ConfigureAwait(false);
+                tokens = rotated;
+                if (rotated == null)
+                {
+                    ReleaseLease(clear: true);
+                    throw SignedOut();
+                }
+                if (lease != null)
+                {
+                    try { await SaveAsync(lease, Server, rotated, CancellationToken.None).ConfigureAwait(false); }
+                    catch (AccountException)
                     {
                         ReleaseLease(clear: true);
-                        throw SignedOut();
+                        throw;
                     }
-                    if (lease != null)
-                    {
-                        try { await SaveAsync(lease, Server, rotated, CancellationToken.None).ConfigureAwait(false); }
-                        catch (AccountException)
-                        {
-                            ReleaseLease(clear: true);
-                            throw;
-                        }
-                    }
-                    try { return await endpoint.SendAsync<T>(path, body, ct, rotated.AccessToken, method).ConfigureAwait(false); }
-                    catch (TokenExpiredException) { throw SignedOut(); }
                 }
+                try { return await endpoint.SendAsync<T>(path, body, ct, rotated.AccessToken, method).ConfigureAwait(false); }
+                catch (TokenExpiredException) { throw SignedOut(); }
             }
             finally { gate.Release(); }
         }

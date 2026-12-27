@@ -39,6 +39,7 @@ public sealed partial class NativeAccountGateway
         public bool PasswordEnabled => true;
         public bool SignupEnabled => false;
         public bool LinkEnabled => false;
+        public bool DueForRenewal(Tokens tokens) => gateway.DueForRenewal(tokens);
 
         public Task<T> PostAsync<T>(string path, object? body, string? token, CancellationToken ct) =>
             gateway.RequestAsync<T>($"{server}/{path}", body, token, ct, HttpMethod.Post, publicKey);
@@ -46,11 +47,7 @@ public sealed partial class NativeAccountGateway
         public async Task<Tokens> TokenAsync(string grant, object body, CancellationToken ct)
         {
             var result = await PostAsync<Tokens>($"auth/v1/token?grant_type={grant}", body, null, ct).ConfigureAwait(false);
-            if (result.User.IsAnonymous || string.IsNullOrWhiteSpace(result.User.Id) ||
-                string.IsNullOrWhiteSpace(result.User.Email) || string.IsNullOrWhiteSpace(result.RefreshToken) ||
-                result.AccessToken.Length == 0 || result.AccessToken.Any(c => c < '!' || c > '~'))
-                throw InvalidResponse();
-            return result;
+            return gateway.ValidateTokens(result);
         }
 
         public async Task<IAccountConnection> LoginAsync(string email, string password, bool signUp, CancellationToken ct)
@@ -86,20 +83,29 @@ public sealed partial class NativeAccountGateway
             try
             {
                 var current = tokens ?? throw Expired();
-                try { return await endpoint.PostAsync<T>(path, args, current.AccessToken, ct).ConfigureAwait(false); }
-                catch (TokenExpiredException)
+                if (!endpoint.DueForRenewal(current))
                 {
-                    // Finish a single rotating refresh before another RPC can use these credentials.
-                    tokens = null;
-                    var next = await endpoint.TokenAsync("refresh_token", new { current.RefreshToken }, CancellationToken.None)
-                        .ConfigureAwait(false);
-                    if (next.User.Id != UserId) throw Expired();
-                    tokens = next;
-                    try { return await endpoint.PostAsync<T>(path, args, next.AccessToken, ct).ConfigureAwait(false); }
-                    catch (TokenExpiredException) { tokens = null; throw Expired(); }
+                    try { return await endpoint.PostAsync<T>(path, args, current.AccessToken, ct).ConfigureAwait(false); }
+                    catch (TokenExpiredException) { /* Refresh once under the session lock. */ }
                 }
+                ct.ThrowIfCancellationRequested();
+                // A transient failure can be retried. Only discard the session on a definite rejection.
+                tokens = await RotateAsync(current, CancellationToken.None).ConfigureAwait(false);
+                if (tokens == null) throw Expired();
+                try { return await endpoint.PostAsync<T>(path, args, tokens.AccessToken, ct).ConfigureAwait(false); }
+                catch (TokenExpiredException) { tokens = null; throw Expired(); }
             }
             finally { gate.Release(); }
+        }
+
+        private async Task<Tokens?> RotateAsync(Tokens current, CancellationToken ct)
+        {
+            try
+            {
+                var next = await endpoint.TokenAsync("refresh_token", new { current.RefreshToken }, ct).ConfigureAwait(false);
+                return next.User.Id == UserId ? next : null;
+            }
+            catch (RefreshRejectedException) { return null; }
         }
 
         public async Task DisconnectAsync(bool preserveRememberedSession, CancellationToken ct)
@@ -109,11 +115,18 @@ public sealed partial class NativeAccountGateway
             {
                 var current = tokens;
                 tokens = null;
-                if (current != null)
-                    await endpoint.PostAsync<bool>("auth/v1/logout?scope=local", null, current.AccessToken, ct)
-                        .ConfigureAwait(false);
+                if (current == null) return;
+                const string logout = "auth/v1/logout?scope=local";
+                try { await endpoint.PostAsync<bool>(logout, null, current.AccessToken, ct).ConfigureAwait(false); }
+                catch (TokenExpiredException)
+                {
+                    // An expired access token does not end the refresh session on the server.
+                    var rotated = await RotateAsync(current, ct).ConfigureAwait(false);
+                    if (rotated == null) return;
+                    try { await endpoint.PostAsync<bool>(logout, null, rotated.AccessToken, ct).ConfigureAwait(false); }
+                    catch (TokenExpiredException) { throw new AccountException("Could not revoke the legacy session."); }
+                }
             }
-            catch (TokenExpiredException) { /* This session was already invalidated. */ }
             finally { gate.Release(); }
         }
     }

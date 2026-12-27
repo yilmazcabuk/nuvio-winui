@@ -36,7 +36,7 @@ public sealed partial class NativeAccountGateway
             var endpoint = await DiscoverEndpointAsync(saved.Server, ct).ConfigureAwait(false);
             if (endpoint.Server != saved.Server) throw UnreadableSession();
 
-            var rotated = await RefreshAsync(endpoint, saved.UserId, saved.RefreshToken, true, ct).ConfigureAwait(false);
+            var rotated = await RefreshAsync(endpoint, saved.UserId, saved.RefreshToken, ct).ConfigureAwait(false);
             if (rotated == null)
             {
                 lease.Clear();
@@ -83,15 +83,15 @@ public sealed partial class NativeAccountGateway
     }
 
     private static async Task<Tokens?> RefreshAsync(
-        Endpoint endpoint, string userId, string refreshToken, bool remembered, CancellationToken ct)
+        Endpoint endpoint, string userId, string refreshToken, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
         try
         {
             // The server consumes a refresh token once. Once started, let the bounded request
             // finish and replace the local credential before observing cancellation again.
-            var rotated = await endpoint.AuthenticateAsync("refresh", new { refreshToken },
-                remembered ? CancellationToken.None : ct).ConfigureAwait(false);
+            var rotated = await endpoint.AuthenticateAsync("refresh", new { refreshToken }, CancellationToken.None)
+                .ConfigureAwait(false);
             return rotated.User.Id == userId ? rotated : null;
         }
         catch (RefreshRejectedException) { return null; }
