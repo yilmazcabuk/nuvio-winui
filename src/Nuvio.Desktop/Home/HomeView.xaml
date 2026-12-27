@@ -39,16 +39,43 @@
                 <Grid Width="176" Height="264" CornerRadius="12" Background="{StaticResource PosterSurface}">
                     <FontIcon Glyph="&#xE714;" FontSize="36" Foreground="{StaticResource MutedText}"/>
                     <art:CoverImage SourcePath="{Binding Cover}" VideoPath="{Binding VideoPath}" DecodeWidth="352"/>
-                    <Border Visibility="{Binding HasEpisode}" VerticalAlignment="Bottom" HorizontalAlignment="Left"
-                            Background="#DE0D0D0F" CornerRadius="8" Padding="9,5" Margin="9">
-                        <TextBlock Text="{Binding EpisodeLabel}" FontFamily="{StaticResource StrongFace}" FontSize="13"/>
-                    </Border>
                     <ProgressBar Visibility="{Binding HasProgress}" Minimum="0" Maximum="100"
                                  Value="{Binding Percent}" VerticalAlignment="Bottom" Foreground="White"/>
                 </Grid>
                 <TextBlock Text="{Binding Name}" FontFamily="{StaticResource StrongFace}"
                            FontSize="15" TextTrimming="CharacterEllipsis"/>
             </StackPanel>
+        </DataTemplate>
+        <DataTemplate x:Key="ContinueCard">
+            <Grid Width="346" Height="195" Margin="0,0,18,0" CornerRadius="12"
+                  Background="{StaticResource PosterSurface}" AutomationProperties.Name="{Binding ContinuationName}">
+                <FontIcon Glyph="&#xE714;" FontSize="36" Foreground="{StaticResource MutedText}"/>
+                <art:CoverImage SourcePath="{Binding Backdrop}" VideoPath="{Binding VideoPath}" DecodeWidth="692"/>
+                <Rectangle>
+                    <Rectangle.Fill>
+                        <LinearGradientBrush StartPoint="0,.45" EndPoint="0,1">
+                            <GradientStop Offset="0" Color="Transparent"/>
+                            <GradientStop Offset=".60" Color="#B30D0D0F"/>
+                            <GradientStop Offset="1" Color="#F20D0D0F"/>
+                        </LinearGradientBrush>
+                    </Rectangle.Fill>
+                </Rectangle>
+                <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="7" Padding="7,3"
+                        CornerRadius="4" Background="#CC0D0D0F">
+                    <TextBlock Text="{Binding Badge}" FontFamily="{StaticResource StrongFace}" FontSize="11"/>
+                </Border>
+                <StackPanel VerticalAlignment="Bottom" Margin="10,0,10,11" Spacing="2">
+                    <TextBlock Visibility="{Binding HasEpisode}" Text="{Binding EpisodeLabel}"
+                               FontFamily="{StaticResource StrongFace}" FontSize="11"/>
+                    <TextBlock Text="{Binding Name}" FontFamily="{StaticResource StrongFace}" FontSize="15"
+                               TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Visibility="{Binding HasEpisodeTitle}" Text="{Binding EpisodeTitle}" FontSize="11"
+                               Opacity=".72" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+                <ProgressBar Visibility="{Binding HasProgress}" Minimum="0" Maximum="100" Height="3"
+                             Margin="9,0,9,4" Value="{Binding Percent}" VerticalAlignment="Bottom"
+                             Foreground="{StaticResource Accent}" Background="#4D000000"/>
+            </Grid>
         </DataTemplate>
         <Style x:Key="PosterItem" TargetType="GridViewItem">
             <Setter Property="Margin" Value="0"/>
@@ -135,7 +162,8 @@
                         <StackPanel Margin="95,14,0,24">
                             <StackPanel x:Name="RecentSection" Visibility="Collapsed">
                                 <TextBlock Style="{StaticResource Section}" Text="Continue Watching"/>
-                                <GridView Style="{StaticResource Row}" ItemsSource="{Binding Recent}"
+                                <GridView Style="{StaticResource Row}" ItemsSource="{Binding Recent}" Height="222"
+                                          ItemTemplate="{StaticResource ContinueCard}"
                                           ItemClick="Inspect" AutomationProperties.Name="Continue Watching"/>
                             </StackPanel>
                             <StackPanel Visibility="{Binding HasSaved}">

@@ -14,8 +14,22 @@ internal sealed class TitleCard(LibraryEntry entry)
 {
     public LibraryEntry Entry => entry;
     public string Name => entry.Title.Name;
-    public string EpisodeLabel => entry.NextEpisode is { } next ? $"Next up  ·  S{next.Season} E{next.Number}" : "";
-    public Visibility HasEpisode => entry.NextEpisode == null ? Visibility.Collapsed : Visibility.Visible;
+    public string EpisodeLabel => entry.NextEpisode is { } next ? $"S{next.Season} E{next.Number}" :
+        entry.Progress?.Session is { SeasonNumber: int s, EpisodeNumber: int e } ? $"S{s} E{e}" : "";
+    public string EpisodeTitle => entry.NextEpisode?.Title ?? "";
+    public Visibility HasEpisode => EpisodeLabel.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility HasEpisodeTitle => EpisodeTitle.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+    public string ContinuationName => $"{Name} {EpisodeLabel} · {Badge}";
+    public string Badge
+    {
+        get
+        {
+            if (entry.NextEpisode != null) return "Next Up";
+            if (entry.Progress is not { DurationMs: > 0 } saved) return "Resume";
+            var minutes = Math.Max(1, (saved.DurationMs - saved.ResumePosition(0)) / 60000);
+            return minutes < 60 ? $"{minutes}m left" : $"{minutes / 60}h {minutes % 60}m left";
+        }
+    }
     public string? VideoPath => entry.File?.Path;
     public string? Cover => entry.Title.Poster ?? entry.Title.Background;
     public string? Backdrop => entry.Title.Background ?? entry.Title.Poster;
