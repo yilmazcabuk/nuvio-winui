@@ -61,10 +61,15 @@ public sealed class StreamPlaybackJourneyTests : IDisposable
             await WaitForFrameAsync(player, 62, ct);
             player.Seek(TimeSpan.FromSeconds(85));
             await WaitForFrameAsync(player, 85, ct);
+            await resumed.CheckpointAsync();
+            await AssertHistoryAsync(85_000, "opaque:episode:def", ct);
+            player.Seek(TimeSpan.FromSeconds(140));
+            await WaitForFrameAsync(player, 140, ct);
+            await resumed.CheckpointAsync();
         }
         finally { await resumed.CloseAsync(); }
 
-        await AssertHistoryAsync(85_000, "opaque:episode:def", ct);
+        await AssertHistoryAsync(150_000, "opaque:episode:def", ct, completed: true);
     }
 
     private (BrowseLibrary, PlaybackCoordinator) OpenProfile()
@@ -93,7 +98,7 @@ public sealed class StreamPlaybackJourneyTests : IDisposable
         }
     }
 
-    private async Task AssertHistoryAsync(long positionMs, string videoId, CancellationToken ct)
+    private async Task AssertHistoryAsync(long positionMs, string videoId, CancellationToken ct, bool completed = false)
     {
         var saved = Assert.Single(await new JsonPlaybackProgressStore(root.FullName).ReadAsync(1, ct));
         Assert.Equal("show_s2e7", saved.ProgressKey);
@@ -103,6 +108,9 @@ public sealed class StreamPlaybackJourneyTests : IDisposable
         Assert.Equal(2, saved.Session.SeasonNumber);
         Assert.Equal(7, saved.Session.EpisodeNumber);
         Assert.InRange(saved.LastPositionMs, positionMs - 500, positionMs + 500);
+        Assert.Equal(completed, saved.IsCompleted);
+        if (completed) Assert.Equal(1, saved.Watched?.PlayCount);
+        else Assert.Null(saved.Watched);
         var json = await File.ReadAllTextAsync(Path.Combine(root.FullName, "playback-1.json"), ct);
         Assert.DoesNotContain("127.0.0.1", json);
         Assert.DoesNotContain("clip.mp4", json);

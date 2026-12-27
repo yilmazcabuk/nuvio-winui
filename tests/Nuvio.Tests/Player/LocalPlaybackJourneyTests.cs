@@ -53,11 +53,35 @@ public sealed class LocalPlaybackJourneyTests : IDisposable
             await WaitAsync(resumed, state => state.IsReady && state.Position.TotalSeconds is >= 61.5 and < 65);
             resumed.Seek(TimeSpan.FromSeconds(140));
             await WaitAsync(resumed, state => state.Position.TotalSeconds >= 139.5);
+            await second.CheckpointAsync();
+            resumed.Seek(resumed.Snapshot.Duration - TimeSpan.FromMilliseconds(500));
+            await WaitAsync(resumed, state => state.IsEnded);
+            await second.CheckpointAsync();
+            await second.CheckpointAsync();
         }
         finally { await second.CloseAsync(); }
 
         Assert.Empty(LibraryQuery.ContinueWatching(await restarted.LoadAsync([])));
-        Assert.True(Assert.Single(await restarted.LoadAsync([])).Progress!.IsCompleted);
+        var completed = Assert.Single(await restarted.LoadAsync([])).Progress!;
+        Assert.True(completed.IsCompleted);
+        Assert.Equal(1, completed.Watched?.PlayCount);
+        Assert.Equal(completed.LastUpdatedEpochMs, completed.Watched?.LastWatchedEpochMs);
+
+        var (reopened, third) = OpenProfile(1);
+        try
+        {
+            var replay = await third.OpenAsync(reopened.LocalPlayback(video));
+            replay.SetPaused(true);
+            await WaitAsync(replay, state => state.IsReady && state.IsPaused && state.Position.TotalSeconds < 3);
+            replay.Seek(TimeSpan.FromSeconds(25));
+            await WaitAsync(replay, state => Math.Abs(state.Position.TotalSeconds - 25) < 0.5);
+        }
+        finally { await third.CloseAsync(); }
+
+        var partial = Assert.Single(LibraryQuery.ContinueWatching(await reopened.LoadAsync([]))).Progress!;
+        Assert.InRange(partial.LastPositionMs, 24_500, 25_500);
+        Assert.Equal(completed.Watched, partial.Watched);
+        Assert.Null(Assert.Single(await other.LoadAsync([])).Progress);
     }
 
     private static async Task WaitAsync(IVideoPlayer player, Func<PlaybackSnapshot, bool> ready)
