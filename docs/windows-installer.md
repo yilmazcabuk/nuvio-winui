@@ -95,6 +95,8 @@ dotnet publish tests/InstallerImage -c Release --no-restore -r win-x64 --self-co
 if ($LASTEXITCODE) { throw 'Rehearsal tool publish failed.' }
 ```
 
+Before installation, run the [offline helper check](offline-helpers.md) against the extracted client. The [activation and recovery probes](activation-recovery.md) use temporary Guest profiles on private Windows desktops. They leave the machine-wide product in place.
+
 ## Actual installation on disposable systems
 
 The [CI job](../.github/workflows/windows-ci.yml) uses a GitHub-hosted Windows runner to test a failing transaction, clean install, repair after removing a DLL and uninstall. It compares all installed files with the administrative image and checks the product registration, shortcut paths, protocol commands and synthetic profile data. Manual dispatch also builds a disposable successor by incrementing the numeric build number in both the app and WiX. The [hosted rehearsal](../tests/InstallerImage/Rehearsal.cs) forces a late failure during upgrade, verifies recovery of the previous product, installs the successor and checks its uninstall. Only interactive workers launch the registered protocol classes and run the [offline playback probe](windows-integration.md#offline-playback-from-the-image). The successor stays on the runner. The archived Kotlin installer stays local.

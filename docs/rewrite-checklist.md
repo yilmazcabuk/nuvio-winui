@@ -18,7 +18,8 @@ Track the [roadmap](roadmap.md) in `nuvio-winui`. Each feature row links to a te
 - [ ] Match populated Home using the original banner and shelf geometry. Verify virtualization, title-bar dragging, caption buttons, focus, keyboard navigation, screen-reader names and reduced motion.
 - [ ] Exercise asynchronous HTTP, WebSocket and byte-range streaming against controlled servers. Propagate cancellation from the view model, cap concurrent work and drop results from obsolete requests.
 - [x] Capture the [matched video and WinUI overlays](stage5.md#matched-player-frame) as the Flyleaf baseline.
-- [ ] Repeat the [isolated transfer, script and speech checks](stage5.md#build-and-playback-observations) on a clean Windows machine without Java installed.
+- [x] [Check the offline helper binaries](offline-helpers.md) against the extracted client. Exercise simulated script requests, a real loopback peer, byte-range streaming and local speech detection from the self-contained runner.
+- [ ] Repeat the [isolated transfer, script and speech checks](offline-helpers.md#repeat-on-the-disconnected-machine) on a clean Windows machine without Java installed.
 
 ### Regressions to test before widening the port
 
