@@ -7,7 +7,8 @@ namespace Nuvio.Application.Details;
 public sealed record DetailResult(TitleDetails Data, DateTimeOffset? FetchedAt = null,
     bool Offline = false, bool TranslationFailed = false, bool SaveFailed = false);
 
-public sealed partial class DetailService(ProfileCatalog catalog, IMetadataProvider provider, IMetadataStore store, TimeProvider clock)
+public sealed partial class DetailService(ProfileCatalog catalog, IMetadataProvider provider, IMetadataStore store,
+    TimeProvider clock, Random random)
 {
     public DateTimeOffset Now => clock.GetUtcNow();
     public bool TranslationsEnabled => provider.Locale.Length > 0;

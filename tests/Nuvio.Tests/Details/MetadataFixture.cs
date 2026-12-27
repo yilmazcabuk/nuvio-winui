@@ -56,7 +56,7 @@ internal sealed class MetadataFixture : TimeProvider, IDisposable
 
     public DetailService Service(string language = "", string profile = "one") => new(catalog,
         new MetadataProvider(addons, tmdb, language == "" ? "" : "test-token", language),
-        new ProtectedMetadataStore(Path.Combine(Root, profile), DpapiProtector.Protect, DpapiProtector.Unprotect), this);
+        new ProtectedMetadataStore(Path.Combine(Root, profile), DpapiProtector.Protect, DpapiProtector.Unprotect), this, new Random(121));
 
     public void Dispose()
     {

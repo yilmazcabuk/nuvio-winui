@@ -26,7 +26,7 @@ public sealed partial class DetailService
             var state = unsaved.GetValueOrDefault((id, includeWatched)) ??
                 await ReadAsync<ShuffleCycle>(key, section, ct).ConfigureAwait(false) ?? ShuffleCycle.Empty;
             var (pick, next) = state.Select(details.Episodes, Now,
-                episode => includeWatched || !Watched(entry, episode), visit, Random.Shared);
+                episode => includeWatched || !Watched(entry, episode), visit, random);
             var dirty = !ReferenceEquals(state, next) || unsaved.ContainsKey((id, includeWatched));
             bool failed = dirty && !await WriteAsync(key, section, next, ct).ConfigureAwait(false);
             if (failed) unsaved[(id, includeWatched)] = next;
