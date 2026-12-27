@@ -9,6 +9,9 @@ public sealed record StreamOption(string Name, string Description, string Url)
 public sealed record Episode(string VideoId, int Season, int Number, string Title)
 {
     public DateTimeOffset? Released { get; init; }
+    public string? Thumbnail { get; init; }
+
+    public override string ToString() => Title;
 
     // Providers can reassign a video ID. Only resume an unambiguous episode of the same series.
     public Episode? ResolveForResume(IEnumerable<Episode> current)

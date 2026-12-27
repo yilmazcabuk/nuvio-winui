@@ -90,6 +90,7 @@ internal static class AddonPayload
             var released = Text(item, "released");
             episodes.Add(new Episode(id, season, episode, title)
             {
+                Thumbnail = Artwork(item, "thumbnail"),
                 Released = DateTimeOffset.TryParse(released, CultureInfo.InvariantCulture,
                     DateTimeStyles.AssumeUniversal, out var date) ? date : null
             });

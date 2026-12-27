@@ -46,8 +46,8 @@ public sealed class AddonStreamProviderTests
             if (request.AbsolutePath == "/addon/meta/series/show%3A1.json")
                 return Json("""
                     {"meta":{"videos":[
-                        {"id":"Vendor:A/B","season":"2","episode":"1","name":"New season"},
-                        {"id":"first","season":1,"episode":2,"title":"First"},
+                        {"id":"Vendor:A/B","season":"2","episode":"1","name":"New season","thumbnail":"https://cdn.test/preview?token=hidden"},
+                        {"id":"first","season":1,"episode":2,"title":"First","thumbnail":"file:///private/path"},
                         {"id":"first","season":1,"episode":2,"name":"Duplicate"},
                         {"id":"missing","season":1,"episode":3,"title":"Soon","available":false},
                         {"id":"bad","season":"x","episode":2,"title":"Bad"},
@@ -61,6 +61,9 @@ public sealed class AddonStreamProviderTests
         const string addon = "http://[::1]:6000/addon/manifest.json";
         var episodes = await service.EpisodesAsync(addon, "show:1");
         Assert.Equal(["first", "Vendor:A/B"], episodes.Select(e => e.VideoId));
+        Assert.Null(episodes[0].Thumbnail);
+        Assert.Equal("https://cdn.test/preview?token=hidden", episodes[1].Thumbnail);
+        Assert.DoesNotContain("hidden", episodes[1].ToString());
         Assert.Equal((2, 1, "New season"), (episodes[1].Season, episodes[1].Number, episodes[1].Title));
         Assert.Single(await service.StreamsAsync(addon, "SERIES", episodes[1].VideoId));
     }
