@@ -6,7 +6,7 @@
     AutomationProperties.Name="{loc:Label Key=ComposeNavSettings}" RequestedTheme="Dark" FontFamily="{StaticResource BodyFace}"
     PrimaryButtonStyle="{StaticResource DialogAction}" SecondaryButtonStyle="{StaticResource DialogAction}"
     CloseButtonStyle="{StaticResource DialogAction}"
-    Background="{StaticResource Surface}" CornerRadius="16" CloseButtonText="Done" Closing="SaveOnClose"
+    Background="{StaticResource Surface}" CornerRadius="16" CloseButtonText="{loc:Label Key=ActionDone}" Closing="SaveOnClose"
     Opened="SettingsOpened" Closed="SettingsClosed">
     <ContentDialog.Resources>
         <x:Double x:Key="ContentDialogMinWidth">280</x:Double>
