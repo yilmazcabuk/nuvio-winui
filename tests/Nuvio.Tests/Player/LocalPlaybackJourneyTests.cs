@@ -26,7 +26,7 @@ public sealed class LocalPlaybackJourneyTests : IDisposable
         var video = await library.AddAsync(path);
         try
         {
-            var player = await first.OpenAsync(library.LocalSession(video));
+            var player = await first.OpenAsync(library.LocalPlayback(video));
             player.SetPaused(true);
             await WaitAsync(player, state => state.IsReady && state.IsPaused && state.Duration.TotalSeconds >= 149);
             player.Seek(TimeSpan.FromSeconds(40));
@@ -49,7 +49,7 @@ public sealed class LocalPlaybackJourneyTests : IDisposable
             var card = Assert.Single(LibraryQuery.ContinueWatching(await restarted.LoadAsync([])));
             Assert.Equal(video, card.File);
             Assert.InRange(card.Progress!.LastPositionMs, 61500, 62500);
-            var resumed = await second.OpenAsync(restarted.LocalSession(card.File!));
+            var resumed = await second.OpenAsync(restarted.LocalPlayback(card.File!));
             await WaitAsync(resumed, state => state.IsReady && state.Position.TotalSeconds is >= 61.5 and < 65);
             resumed.Seek(TimeSpan.FromSeconds(140));
             await WaitAsync(resumed, state => state.Position.TotalSeconds >= 139.5);

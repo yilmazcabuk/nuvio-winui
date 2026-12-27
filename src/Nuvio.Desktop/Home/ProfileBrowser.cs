@@ -124,7 +124,7 @@ internal sealed class ProfileBrowser
         playback.ToggleFullscreen += ToggleFullscreen;
         playback.SaveFailed += SaveFailed;
         playback.Back += ReturnFromPlayback;
-        var player = await playback.OpenAsync(profile.Library.LocalSession(video), Fullscreen);
+        var player = await playback.OpenAsync(profile.Library.LocalPlayback(video), Fullscreen);
         if (player != null && !cancelled) ShowOverlay(player);
     }
 

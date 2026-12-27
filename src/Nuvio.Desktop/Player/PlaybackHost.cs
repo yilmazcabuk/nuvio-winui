@@ -1,6 +1,5 @@
 using Microsoft.UI.Xaml;
 using Nuvio.Application.Playback;
-using Nuvio.Domain.Playback;
 
 namespace Nuvio.Desktop.Player;
 
@@ -23,11 +22,11 @@ internal sealed class PlaybackHost
         checkpoint.Tick += OnCheckpoint;
     }
 
-    public async Task<PlayerView?> OpenAsync(PlaybackSession session, bool fullscreen)
+    public async Task<PlayerView?> OpenAsync(PlaybackRequest request, bool fullscreen)
     {
-        var player = await coordinator.OpenAsync(session);
+        var player = await coordinator.OpenAsync(request);
         if (closing) return null;
-        view = new(player, session.Title) { IsFullscreen = fullscreen };
+        view = new(player, request.Session.Title) { IsFullscreen = fullscreen };
         view.BackRequested += (_, _) => Back?.Invoke();
         view.FullscreenRequested += (_, _) => ToggleFullscreen?.Invoke();
         checkpoint.Start();

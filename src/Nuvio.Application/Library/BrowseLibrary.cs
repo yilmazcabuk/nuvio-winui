@@ -21,8 +21,8 @@ public sealed class BrowseLibrary(LocalLibraryService files, PlaybackProgressSer
         return Project(await local, await history, titles);
     }
 
-    public PlaybackSession LocalSession(LocalVideo video) =>
-        new(profileId, video.Path, video.Path, video.Title);
+    public PlaybackRequest LocalPlayback(LocalVideo video) =>
+        new(new PlaybackSession(profileId, video.Path, video.Path, video.Title), video.Path);
 
     public Task<LocalVideo> AddAsync(string selectedPath, CancellationToken ct = default) =>
         files.AddAsync(profileId, selectedPath, ct);

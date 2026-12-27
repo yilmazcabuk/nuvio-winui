@@ -9,6 +9,8 @@ public sealed class PlaybackCoordinatorTests
     private readonly PlaybackSession session = new(2, "film", "selected-source", "Film");
     private readonly MemoryStore store = new();
     private readonly Factory factory = new();
+    private const string Source = "https://media.example/clip?token=transient";
+    private PlaybackRequest Request => new(session, Source);
 
     private PlaybackCoordinator Create() => new(new PlaybackProgressService(store, TimeProvider.System), factory);
 
@@ -18,12 +20,14 @@ public sealed class PlaybackCoordinatorTests
         var coordinator = Create();
         store.Current = new PlaybackProgress(session, "opaque", 32_500, 180_000, 1, false);
         using var source = new CancellationTokenSource();
-        Assert.Same(factory.Player, await coordinator.OpenAsync(session, source.Token));
+        Assert.Same(factory.Player, await coordinator.OpenAsync(Request, source.Token));
         source.Cancel();
-        Assert.Equal((session.VideoId, TimeSpan.FromMilliseconds(32_500)), factory.Request);
-        await Assert.ThrowsAsync<InvalidOperationException>(() => coordinator.OpenAsync(session));
+        Assert.Equal((Source, TimeSpan.FromMilliseconds(32_500)), factory.Request);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => coordinator.OpenAsync(Request));
         await coordinator.CloseAsync();
         Assert.Equal("opaque", store.Current.ProgressKey);
+        Assert.Equal("selected-source", store.Current.Session.VideoId);
+        Assert.DoesNotContain("transient", Request.ToString()!);
         Assert.Equal(2, store.Current.Session.ProfileId);
         Assert.Equal(60_000, store.Current.LastPositionMs);
         Assert.Equal(1, factory.Player.Disposals);
@@ -34,12 +38,12 @@ public sealed class PlaybackCoordinatorTests
     {
         var coordinator = Create();
         store.HoldRead = true;
-        var opening = coordinator.OpenAsync(session);
+        var opening = coordinator.OpenAsync(Request);
         await coordinator.CloseAsync().WaitAsync(TimeSpan.FromSeconds(5));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => opening);
         Assert.Null(factory.Request);
         Assert.Empty(store.Writes);
-        await Assert.ThrowsAsync<ObjectDisposedException>(() => coordinator.OpenAsync(session));
+        await Assert.ThrowsAsync<ObjectDisposedException>(() => coordinator.OpenAsync(Request));
     }
 
     [Fact]
@@ -48,7 +52,7 @@ public sealed class PlaybackCoordinatorTests
         var coordinator = Create();
         using var source = new CancellationTokenSource();
         factory.OnCreate = source.Cancel;
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => coordinator.OpenAsync(session, source.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => coordinator.OpenAsync(Request, source.Token));
         await coordinator.CloseAsync();
         Assert.Equal(1, factory.Player.Disposals);
         Assert.Empty(store.Writes);
@@ -58,7 +62,7 @@ public sealed class PlaybackCoordinatorTests
     public async Task LoadingOrFailedSnapshotsDoNotOverwriteResume()
     {
         var coordinator = Create();
-        await coordinator.OpenAsync(session);
+        await coordinator.OpenAsync(Request);
         var player = factory.Player;
         player.Snapshot = player.Snapshot with { IsReady = false };
         await coordinator.CheckpointAsync();
@@ -72,7 +76,7 @@ public sealed class PlaybackCoordinatorTests
     public async Task OverlappingCloseWaitsForThePendingWriteThenSavesCompletionOnce()
     {
         var coordinator = Create();
-        await coordinator.OpenAsync(session);
+        await coordinator.OpenAsync(Request);
         store.ReleaseWrite = new(TaskCreationOptions.RunContinuationsAsynchronously);
         var checkpoint = coordinator.CheckpointAsync();
         factory.Player.Snapshot = factory.Player.Snapshot with { IsEnded = true };
@@ -94,7 +98,7 @@ public sealed class PlaybackCoordinatorTests
     public async Task FinalStorageFailureStillReleasesThePlayerExactlyOnce()
     {
         var coordinator = Create();
-        await coordinator.OpenAsync(session);
+        await coordinator.OpenAsync(Request);
         store.FailWrite = true;
         await Assert.ThrowsAsync<IOException>(coordinator.CloseAsync);
         await Assert.ThrowsAsync<IOException>(coordinator.CloseAsync);

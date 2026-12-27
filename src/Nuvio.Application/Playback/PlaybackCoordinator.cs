@@ -26,7 +26,7 @@ public sealed class PlaybackCoordinator
         close = new(CloseCoreAsync);
     }
 
-    public async Task<IVideoPlayer> OpenAsync(PlaybackSession session, CancellationToken ct = default)
+    public async Task<IVideoPlayer> OpenAsync(PlaybackRequest request, CancellationToken ct = default)
     {
         await operations.WaitAsync(ct).ConfigureAwait(false);
         try
@@ -34,15 +34,15 @@ public sealed class PlaybackCoordinator
             ObjectDisposedException.ThrowIf(closing.IsCancellationRequested, this);
             if (player is not null) throw new InvalidOperationException("Playback is already open.");
             using var opening = CancellationTokenSource.CreateLinkedTokenSource(ct, closing.Token);
-            var resumeMs = await progress.ResumeAsync(session, 0, opening.Token).ConfigureAwait(false);
+            var resumeMs = await progress.ResumeAsync(request.Session, 0, opening.Token).ConfigureAwait(false);
             opening.Token.ThrowIfCancellationRequested();
-            var created = factory.Create(session.VideoId, TimeSpan.FromMilliseconds(resumeMs));
+            var created = factory.Create(request.Source, TimeSpan.FromMilliseconds(resumeMs));
             if (opening.IsCancellationRequested)
             {
                 await created.DisposeAsync().ConfigureAwait(false);
                 opening.Token.ThrowIfCancellationRequested();
             }
-            this.session = session;
+            session = request.Session;
             player = created;
             return created;
         }
