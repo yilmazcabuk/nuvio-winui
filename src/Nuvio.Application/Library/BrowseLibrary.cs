@@ -63,8 +63,9 @@ public sealed class BrowseLibrary(LocalLibraryService files, PlaybackProgressSer
     private PlaybackSession LocalSession(LocalVideo video) =>
         new(profileId, video.Path, video.Path, video.Title);
 
-    public PlaybackRequest CatalogPlayback(LibraryTitle title, StreamOption source, Episode? episode) =>
-        new(CatalogSession(title, episode), source.Url, title.OriginalLanguage);
+    public PlaybackRequest CatalogPlayback(LibraryTitle title, StreamOption source, Episode? episode,
+        SavedCatalog? catalog = null) =>
+        new(CatalogSession(title, episode), source.Url, catalog?.OriginalLanguageFor(title) ?? title.OriginalLanguage);
 
     private PlaybackSession CatalogSession(LibraryTitle title, Episode? episode)
     {

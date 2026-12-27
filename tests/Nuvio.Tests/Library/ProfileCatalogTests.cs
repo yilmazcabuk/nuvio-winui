@@ -35,6 +35,9 @@ public sealed class ProfileCatalogTests : IDisposable
         Assert.Equal("Eclipse", Assert.Single(restarted.Discover([])).Name);
         var own = new LibraryTitle("one", "movie", "Own title");
         var series = new LibraryTitle("one", "series", "Show");
+        Assert.Equal("cs", restarted.Current.OriginalLanguageFor(own));
+        Assert.Null(restarted.Current.OriginalLanguageFor(series));
+        Assert.Equal("fr", restarted.Current.OriginalLanguageFor(own with { OriginalLanguage = "fr" }));
         Assert.Empty(restarted.Discover([own, series]));
         var page = BrowseLibrary.Project([], [], [series], restarted.Discover([series]));
         Assert.True(page[0].InLibrary);
@@ -142,7 +145,7 @@ public sealed class ProfileCatalogTests : IDisposable
         public bool Offline { get; set; }
         public string Manifest { get; set; } =
             """{"id":"demo","name":"Demo","catalogs":[{"type":"movie","id":"featured"}]}""";
-        public string Movies { get; set; } = """{"metas":[{"name":"Eclipse","id":"one","type":"movie"}]}""";
+        public string Movies { get; set; } = """{"metas":[{"name":"Eclipse","id":"one","type":"movie","language":"cs"}]}""";
         public string Series { get; set; } = """{"metas":[{"name":"Show","id":"one","type":"series"}]}""";
 
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)

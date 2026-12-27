@@ -214,7 +214,7 @@ internal sealed class ProfileBrowser
         choices.WatchedRequested += (episode, watched) => RunAsync(() => EditHistoryAsync(details,
             profile.Library.MarkWatchedAsync(details.Entry, episode, watched, model.Lifetime)));
         choices.PlayRequested += (option, episode) =>
-            RunAsync(() => PlayAsync(profile.Library.CatalogPlayback(details.Entry.Title, option, episode)));
+            RunAsync(() => PlayAsync(profile.Library.CatalogPlayback(details.Entry.Title, option, episode, catalog)));
         ShowOverlay(choices);
     }
 

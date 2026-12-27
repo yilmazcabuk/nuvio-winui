@@ -7,6 +7,14 @@ public sealed class SavedCatalog(string manifest, IReadOnlyList<LibraryTitle> ti
 {
     public string Manifest { get; } = manifest;
     public IReadOnlyList<LibraryTitle> Titles { get; } = titles;
+
+    // The native saved-library format omits original language. Look up a single title only
+    // when opening a player, without replacing user metadata or copying the whole library.
+    public string? OriginalLanguageFor(LibraryTitle title)
+    {
+        if (title.OriginalLanguage != null || title.CatalogKey() is not { } key) return title.OriginalLanguage;
+        return Titles.FirstOrDefault(item => item.CatalogKey() == key)?.OriginalLanguage;
+    }
 }
 
 public interface IProfileCatalogStore
