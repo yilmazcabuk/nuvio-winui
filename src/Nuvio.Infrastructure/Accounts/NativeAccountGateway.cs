@@ -26,7 +26,6 @@ public sealed partial class NativeAccountGateway(HttpClient client, ISessionStor
     private sealed record Tokens(string AccessToken, string RefreshToken, User User);
     private sealed record Challenge(string Code, string DeviceNonce, int PollIntervalSeconds, DateTimeOffset ExpiresAt);
     private sealed record LinkStatus(string Status, DateTimeOffset ExpiresAt, int PollIntervalSeconds);
-    private sealed record Library(LibraryTitle[] Items);
     private sealed class TokenExpiredException : Exception;
     private sealed class RefreshRejectedException : Exception;
 
@@ -232,12 +231,8 @@ public sealed partial class NativeAccountGateway(HttpClient client, ISessionStor
         public Task<PinVerification> VerifyPinAsync(int slot, string pin, CancellationToken ct) =>
             AuthorizedAsync<PinVerification>($"profiles/{slot}/pin/verify", new { pin }, ct);
 
-        public async Task<IReadOnlyList<LibraryTitle>> LibraryAsync(int slot, CancellationToken ct)
-        {
-            var library = await AuthorizedAsync<Library>($"sync/profiles/{slot}/library", null, ct).ConfigureAwait(false);
-            if (library.Items.Any(item => item == null)) throw InvalidResponse();
-            return library.Items;
-        }
+        public async Task<IReadOnlyList<LibraryTitle>> LibraryAsync(int slot, CancellationToken ct) =>
+            (await SnapshotAsync(slot, ct).ConfigureAwait(false)).Items;
 
         public async Task RememberAsync(CancellationToken ct)
         {
