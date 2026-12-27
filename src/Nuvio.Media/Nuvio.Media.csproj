@@ -10,6 +10,9 @@
     <PackageReference Include="FlyleafLib.Plugins.LibAss" Version="1.0.0" />
     <Content Include="../../native/win-x64/FFmpeg/*" Link="FFmpeg/%(Filename)%(Extension)"
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Alignment/Assets/silero_vad_v5_16k.bin" LogicalName="Nuvio.Silero16k" />
+    <Content Include="Alignment/Assets/audio_sync_NOTICE.md" Link="audio_sync_NOTICE.md"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <ProjectReference Include="../Nuvio.Application/Nuvio.Application.csproj" />
   </ItemGroup>
 </Project>
