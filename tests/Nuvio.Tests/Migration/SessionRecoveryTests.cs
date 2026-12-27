@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using Nuvio.Application.Migration;
@@ -14,7 +15,7 @@ public sealed class SessionRecoveryTests : IDisposable
     private const string Name = "session-fd5565d8ea86bb752f5fe3c6da380b40a22fe8171f90a4f39fcdb9d49806f6ad";
     private const string Marker = "synthetic-recovery-marker";
     private readonly DirectoryInfo root = Directory.CreateTempSubdirectory("nuvio-offline-session-");
-    private readonly MigrationWorkspace files = new(DpapiProtector.Protect, DpapiProtector.Unprotect);
+    private readonly MigrationWorkspace files = new(DpapiProtector.Protect, DpapiProtector.Unprotect, WindowsCopyGuard.VerifyInput);
     private readonly KotlinDataProtection protection = new();
     private string Source => root.CreateSubdirectory("input").FullName;
     private string Archive => Path.Combine(root.FullName, "archive");
@@ -119,6 +120,30 @@ public sealed class SessionRecoveryTests : IDisposable
         await Assert.ThrowsAsync<MigrationException>(() => Tool.BackupAsync(Source, Backend, Archive));
         await Assert.ThrowsAsync<MigrationException>(() => Tool.RollbackAsync(Archive, Backend, Source));
         Assert.Empty(root.GetDirectories(".nuvio-copy-*"));
+    }
+
+    [DllImport("kernel32.dll", ExactSpelling = true, CharSet = CharSet.Unicode)]
+    private static extern bool CreateHardLinkW(string link, string existing, nint securityAttributes);
+
+    [Fact]
+    public async Task AHardLinkIsNotAnIndependentCopy()
+    {
+        var original = Path.Combine(root.FullName, "synthetic.bin");
+        await File.WriteAllBytesAsync(original, protection.Protect(Encoding.UTF8.GetBytes(Marker)));
+        Assert.True(CreateHardLinkW(Path.Combine(Source, Name), original, 0));
+        await Assert.ThrowsAsync<MigrationException>(() => Tool.BackupAsync(Source, Backend, Archive));
+        Assert.False(Directory.Exists(Archive));
+    }
+
+    [Theory]
+    [InlineData("instance.lock")]
+    [InlineData("instance.ipc")]
+    public async Task CopiesWithRuntimeMarkersAreRejected(string marker)
+    {
+        await File.WriteAllBytesAsync(Path.Combine(Source, Name), protection.Protect(Encoding.UTF8.GetBytes(Marker)));
+        await File.WriteAllTextAsync(Path.Combine(Source, marker), "");
+        await Assert.ThrowsAsync<MigrationException>(() => Tool.BackupAsync(Source, Backend, Archive));
+        Assert.False(Directory.Exists(Archive));
     }
 
     public void Dispose() => root.Delete(recursive: true);

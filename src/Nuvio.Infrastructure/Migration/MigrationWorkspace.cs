@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text.Json;
+using Microsoft.Win32.SafeHandles;
 using Nuvio.Application.Migration;
 using Nuvio.Domain.Migration;
 using Nuvio.Domain.Settings;
@@ -10,7 +11,8 @@ using Nuvio.Infrastructure.Settings;
 namespace Nuvio.Infrastructure.Migration;
 
 public sealed partial class MigrationWorkspace(
-    Func<byte[], byte[]> protect, Func<byte[], byte[]> unprotect) : IMigrationWorkspace, ISessionCopyStorage
+    Func<byte[], byte[]> protect, Func<byte[], byte[]> unprotect,
+    Action<SafeFileHandle>? verifyInput = null) : IMigrationWorkspace, ISessionCopyStorage
 {
     private const int StoreLimit = 16 * 1024 * 1024;
     private const string Format = "nuvio-kotlin-copy-v1";
@@ -104,10 +106,11 @@ public sealed partial class MigrationWorkspace(
                 await File.WriteAllBytesAsync(Path.Combine(stage, name), bytes, ct).ConfigureAwait(false);
         }, ct);
 
-    private static async Task<byte[]> ReadAsync(string path, int limit, CancellationToken ct)
+    private async Task<byte[]> ReadAsync(string path, int limit, CancellationToken ct)
     {
         CheckFile(path, limit);
         await using var file = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        verifyInput?.Invoke(file.SafeFileHandle);
         if (file.Length > limit) throw new MigrationException("Copied data exceeds the size limit.");
         var bytes = new byte[file.Length];
         await file.ReadExactlyAsync(bytes, ct).ConfigureAwait(false);
@@ -132,6 +135,8 @@ public sealed partial class MigrationWorkspace(
         foreach (var dir in ancestors)
             if (!dir.Exists || dir.Attributes.HasFlag(FileAttributes.ReparsePoint) || IsLive(dir))
                 throw new MigrationException("Use an independent copy outside live storage and linked directories.");
+        if (File.Exists(Path.Combine(root.FullName, "instance.lock")) || File.Exists(Path.Combine(root.FullName, "instance.ipc")))
+            throw new MigrationException("Use a separate offline copy without running application files.");
         return Path.TrimEndingDirectorySeparator(root.FullName);
     }
 

@@ -6,7 +6,7 @@ using Nuvio.Windows.Migration;
 
 using var stop = new CancellationTokenSource();
 Console.CancelKeyPress += (_, e) => { e.Cancel = true; stop.Cancel(); };
-var files = new MigrationWorkspace(DpapiProtector.Protect, DpapiProtector.Unprotect);
+var files = new MigrationWorkspace(DpapiProtector.Protect, DpapiProtector.Unprotect, WindowsCopyGuard.VerifyInput);
 var protection = new KotlinDataProtection();
 var tool = new ProfileMigration(files, new KotlinProfileCodec(protection));
 var sessions = new SessionRecovery(files, protection);
