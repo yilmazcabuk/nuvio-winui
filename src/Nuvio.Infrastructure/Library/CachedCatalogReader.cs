@@ -50,6 +50,7 @@ public sealed class CachedCatalogReader
                 Background = Artwork(item.Background),
                 Description = item.Description,
                 ReleaseInfo = item.ReleaseInfo,
+                Runtime = item.Runtime,
                 ImdbRating = item.ImdbRating,
                 Genres = item.Genres ?? []
             });
@@ -79,5 +80,5 @@ public sealed class CachedCatalogReader
     private sealed record Meta(
         string Id, string Type, string Name, string? Poster = null, string? PosterShape = null,
         string? Background = null, string? Description = null, string? ReleaseInfo = null,
-        float? ImdbRating = null, string[]? Genres = null);
+        float? ImdbRating = null, string[]? Genres = null, string? Runtime = null);
 }

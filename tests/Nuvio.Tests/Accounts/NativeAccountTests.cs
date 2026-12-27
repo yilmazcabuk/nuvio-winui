@@ -144,6 +144,7 @@ public sealed class NativeAccountTests : IDisposable
         handler.Reply(Library);
         var film = Assert.Single(await accounts.LibraryAsync(session, profile, "4321"));
         Assert.Equal("Eclipse", film.Name);
+        Assert.Null(film.Runtime);
         Assert.Equal("Nature", Assert.Single(film.Genres));
         Assert.Equal(8.1f, film.ImdbRating);
         Assert.Equal("backdrop", film.Background);
@@ -177,6 +178,24 @@ public sealed class NativeAccountTests : IDisposable
         Assert.Equal("refresh-2", handler.Calls[6].Data.GetProperty("refresh_token").GetString());
         await Assert.ThrowsAsync<AccountException>(() => accounts.ProfilesAsync(session));
         await Assert.ThrowsAsync<AccountException>(() => accounts.LibraryAsync(session, profile, null));
+    }
+
+    [Theory]
+    [InlineData("93 min", "1h 33m")]
+    [InlineData("1 hour 33 minutes", "1h 33m")]
+    [InlineData(" 1:03 ", "1h 3m")]
+    [InlineData("120", "2h")]
+    [InlineData(" 44M ", "44m")]
+    [InlineData("unknown", "unknown")]
+    [InlineData("0", null)]
+    [InlineData(" ", null)]
+    public async Task OptionalRuntimeMatchesTheCatalogFormat(string runtime, string? expected)
+    {
+        var session = await SignIn();
+        handler.Reply(Profiles);
+        var profile = (await accounts.ProfilesAsync(session))[0];
+        handler.Reply(Library.Replace("\"added_at\":24", $"\"added_at\":24,\"runtime\":\"{runtime}\""));
+        Assert.Equal(expected, Assert.Single(await accounts.LibraryAsync(session, profile, null)).Runtime);
     }
 
     [Fact]

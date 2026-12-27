@@ -20,6 +20,7 @@ public sealed class CachedCatalogReaderTests
         Assert.Equal("movie", first.ContentType);
         Assert.Equal("The Last Eclipse", first.Name);
         Assert.Equal("2025", first.ReleaseInfo);
+        Assert.Equal("1h 33m", first.Runtime);
         Assert.Equal(8.1f, first.ImdbRating);
         Assert.Equal(["Nature", "Documentary"], first.Genres);
         Assert.Equal("Plum Season", titles[^1].Name);
