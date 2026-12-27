@@ -1,0 +1,276 @@
+using Microsoft.UI.Input;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Nuvio.Application.Library;
+using Nuvio.Application.Streams;
+using Nuvio.Domain.Accounts;
+using Nuvio.Domain.Streams;
+using global::Windows.System;
+using global::Windows.UI.Core;
+
+namespace Nuvio.Desktop.Streams;
+
+public sealed partial class StreamsView : UserControl
+{
+    private readonly LibraryTitle _title;
+    private readonly PlaybackLabels _labels;
+    private readonly StreamDiscoveryService _service;
+    private readonly string _addonUrl;
+    private CancellationTokenSource? _request;
+    private Episode? _episode;
+    private Episode? _previousEpisode;
+    private IReadOnlyList<Episode>? _episodes;
+    private bool _finished;
+    private bool _closed;
+
+    public event Action<StreamOption, Episode?>? PlayRequested;
+    public event EventHandler? BackRequested;
+    public event EventHandler? ChangeProviderRequested;
+
+    public StreamsView(LibraryEntry entry, StreamDiscoveryService service, string addonUrl)
+    {
+        _title = entry.Title;
+        _labels = new PlaybackLabels(entry);
+        _episode = _labels.ResumeEpisode;
+        _service = service;
+        _addonUrl = addonUrl;
+        InitializeComponent();
+        Title.Text = _title.Name;
+        Backdrop.SourcePath = _title.Background ?? _title.Poster;
+    }
+
+    private bool ChoosingEpisode => _labels.IsSeries && _episode == null;
+
+    private void ViewLoaded(object sender, RoutedEventArgs args)
+    {
+        if (_closed) return;
+        // Reuse completed results and the list position when returning from the player.
+        if (_finished) FocusResults();
+        else LoadChoices();
+    }
+
+    private void ViewUnloaded(object sender, RoutedEventArgs args) => _request?.Cancel();
+
+    public void Cancel()
+    {
+        _closed = true;
+        _request?.Cancel();
+    }
+
+    private void RetryLoading(object sender, RoutedEventArgs args)
+    {
+        if (ChoosingEpisode) _episodes = null;
+        LoadChoices();
+    }
+
+    private async void LoadChoices()
+    {
+        if (_closed || !IsLoaded) return;
+        _request?.Cancel();
+        using var request = new CancellationTokenSource();
+        _request = request;
+        _finished = false;
+        Back.Focus(FocusState.Programmatic);
+        UpdateHeading();
+        ShowStatus(ChoosingEpisode ? "Loading episodes…" : "Finding streams…", loading: true);
+        try
+        {
+            if (ChoosingEpisode)
+            {
+                var episodes = _episodes ?? await _service.EpisodesAsync(_addonUrl, _title.ContentId, request.Token);
+                if (request.IsCancellationRequested) return;
+                if (episodes.Count == 0) ShowStatus("This provider has no episodes for this series.");
+                else
+                {
+                    _episodes = episodes;
+                    ShowSeasons(episodes);
+                }
+            }
+            else
+            {
+                var options = await _service.StreamsAsync(_addonUrl, _title.ContentType,
+                    _episode?.VideoId ?? _title.ContentId, request.Token);
+                if (request.IsCancellationRequested) return;
+                if (options.Count == 0) ShowStatus("This provider has no playable streams for this title.");
+                else ShowChoices(options.Select(item => new StreamChoice(item)).ToArray());
+            }
+        }
+        catch (OperationCanceledException) when (request.IsCancellationRequested) { return; }
+        catch (StreamDiscoveryException error)
+        {
+            if (request.IsCancellationRequested) return;
+            ShowStatus(error.Message);
+        }
+        finally
+        {
+            if (ReferenceEquals(request, _request)) _request = null;
+        }
+
+        _finished = true;
+        Refresh.IsEnabled = true;
+        if (ReferenceEquals(FocusManager.GetFocusedElement(XamlRoot), Back)) FocusResults();
+    }
+
+    private void UpdateHeading()
+    {
+        Heading.Text = ChoosingEpisode ? "Episodes" : "Streams";
+        AutomationProperties.SetName(Choices, Heading.Text);
+        Seasons.Visibility = Visibility.Collapsed;
+        ChangeEpisode.Visibility = Subtitle.Visibility = VisibleWhen(_episode != null);
+        if (_episode is { } episode)
+        {
+            Subtitle.Text = $"S{episode.Season} E{episode.Number}";
+            if (!string.IsNullOrEmpty(episode.Title)) Subtitle.Text += $"  •  {episode.Title}";
+        }
+        var resume = _labels.ResumeEpisode;
+        bool sameEpisode = _episode?.Season == resume?.Season && _episode?.Number == resume?.Number;
+        Resume.Text = _labels.ResumeText;
+        Resume.Visibility = VisibleWhen(!ChoosingEpisode && sameEpisode && Resume.Text.Length > 0);
+    }
+
+    private static Visibility VisibleWhen(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;
+
+    private void ShowStatus(string message, bool loading = false)
+    {
+        Choices.Visibility = Visibility.Collapsed;
+        Choices.ItemsSource = null;
+        Status.Visibility = Visibility.Visible;
+        Spinner.IsActive = loading;
+        Spinner.Visibility = VisibleWhen(loading);
+        Retry.Visibility = VisibleWhen(!loading);
+        Refresh.IsEnabled = !loading;
+        Message.Text = message;
+    }
+
+    private void ShowSeasons(IReadOnlyList<Episode> episodes)
+    {
+        var seasons = episodes.Select(item => item.Season).Distinct().Select(n => new SeasonChoice(n)).ToArray();
+        Seasons.Visibility = Visibility.Visible;
+        Seasons.ItemsSource = seasons;
+        Seasons.SelectedItem = seasons.FirstOrDefault(item => item.Number == _previousEpisode?.Season)
+            ?? seasons.FirstOrDefault(item => item.Number == 1) ?? seasons[0];
+    }
+
+    private void SeasonChanged(object sender, SelectionChangedEventArgs args)
+    {
+        if (_closed || !ChoosingEpisode || Seasons.SelectedItem is not SeasonChoice season || _episodes == null) return;
+        var rows = _episodes.Where(item => item.Season == season.Number).Select(item => new StreamChoice(item)).ToArray();
+        if (rows.Length > 0) ShowChoices(rows);
+    }
+
+    private void ShowChoices(StreamChoice[] choices)
+    {
+        Spinner.IsActive = false;
+        Status.Visibility = Visibility.Collapsed;
+        Choices.Visibility = Visibility.Visible;
+        Choices.ItemsSource = choices;
+        var previous = choices.FirstOrDefault(item => item.Episode != null && item.Episode.VideoId == _previousEpisode?.VideoId);
+        Choices.ScrollIntoView(previous ?? choices[0]);
+    }
+
+    private void FocusResults()
+    {
+        if (Choices.Visibility == Visibility.Visible) Choices.Focus(FocusState.Programmatic);
+        else Retry.Focus(FocusState.Programmatic);
+    }
+
+    private void Activate(object sender, ItemClickEventArgs args)
+    {
+        if (_closed || args.ClickedItem is not StreamChoice choice) return;
+        if (choice.Episode != null)
+        {
+            _episode = choice.Episode;
+            LoadChoices();
+        }
+        else if (choice.Stream != null) PlayRequested?.Invoke(choice.Stream, _episode);
+    }
+
+    private void ChangeProvider(object sender, RoutedEventArgs args) =>
+        ChangeProviderRequested?.Invoke(this, EventArgs.Empty);
+
+    private void GoBack(object sender, RoutedEventArgs args) => NavigateUp();
+
+    private void NavigateUp()
+    {
+        if (_closed) return;
+        if (_episode != null)
+        {
+            _previousEpisode = _episode;
+            _episode = null;
+            LoadChoices();
+            return;
+        }
+        Cancel();
+        BackRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void NavigateBack(object sender, KeyRoutedEventArgs args)
+    {
+        if (Seasons.IsDropDownOpen) return;
+        bool altLeft = args.Key == VirtualKey.Left &&
+            InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Menu).HasFlag(CoreVirtualKeyStates.Down);
+        if (!altLeft && args.Key is not (VirtualKey.Back or VirtualKey.GoBack or VirtualKey.Escape or VirtualKey.GamepadB))
+            return;
+        args.Handled = true;
+        if (!args.KeyStatus.WasKeyDown) NavigateUp();
+    }
+
+    private void HandleMouseButton(object sender, PointerRoutedEventArgs args)
+    {
+        if (!args.GetCurrentPoint(this).Properties.IsXButton1Pressed) return;
+        args.Handled = true;
+        NavigateUp();
+    }
+
+    private void Resize(object sender, SizeChangedEventArgs args)
+    {
+        var width = args.NewSize.Width;
+        bool narrow = width < 840;
+        Grid.SetRow(Info, narrow ? 0 : 1);
+        Grid.SetColumnSpan(Info, narrow ? 2 : 1);
+        Info.Margin = narrow ? new Thickness(76, 8, 18, 8) : new Thickness(24, 0, 24, 60);
+        Title.FontSize = narrow ? 21 : 34;
+        Title.MaxLines = narrow ? 1 : 3;
+        Subtitle.FontSize = narrow ? 14 : 19;
+        Subtitle.MaxLines = narrow ? 1 : 2;
+        Title.TextAlignment = Subtitle.TextAlignment = narrow ? TextAlignment.Left : TextAlignment.Center;
+        Grid.SetColumn(Panel, narrow ? 0 : 1);
+        Grid.SetColumnSpan(Panel, narrow ? 2 : 1);
+        Panel.Margin = new Thickness(narrow ? 12 : 0, 0, 12, 12);
+        ProviderText.Visibility = VisibleWhen(width >= 460);
+    }
+}
+
+internal sealed class SeasonChoice(int number)
+{
+    public int Number => number;
+    public string Label => number == 0 ? "Specials" : $"Season {number}";
+}
+
+internal sealed class StreamChoice
+{
+    public Episode? Episode { get; }
+    public StreamOption? Stream { get; }
+    public string Name { get; }
+    public string Description { get; }
+    public Visibility HasDescription => Description.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+    public string Glyph => Episode != null ? "\uE76C" : "\uE768";
+
+    public StreamChoice(Episode episode)
+    {
+        Episode = episode;
+        Name = $"Episode {episode.Number}";
+        Description = episode.Title == Name ? "" : episode.Title;
+    }
+
+    public StreamChoice(StreamOption stream)
+    {
+        Stream = stream;
+        Name = stream.Name;
+        Description = stream.Description;
+    }
+
+    public override string ToString() => Name;
+}
