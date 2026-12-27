@@ -191,10 +191,10 @@ public sealed partial class PlayerView
 
         var items = Enumerable.Range(0, 40).Select(i => new StreamOption("Stream " + i, "", "https://example.test/" + i)).ToList();
         StreamPlan? selectedPlan = null;
-        int loads = 0;
-        EnableStreams((_, _) =>
+        List<(bool Next, bool Refresh)> loads = [];
+        EnableStreams((next, _, refresh) =>
         {
-            loads++;
+            loads.Add((next, refresh));
             return Task.FromResult<IReadOnlyList<StreamOption>>(items);
         }, (_, plan) => selectedPlan = plan, canPlayNext: true);
         OpenStreams(Sources, false);
@@ -219,9 +219,12 @@ public sealed partial class PlayerView
         items = originalItems;
         await Invoke((Button)PanelRows.Children[2]);
         Check(cleared && list.Children.Count == 41 && autoplay.IsEnabled, "Episode results return after empty refresh");
-        var beforePlay = loads;
+        (bool Next, bool Refresh)[] expectedLoads = [(false, false), (false, true), (true, false), (true, true), (true, true)];
+        Check(loads.SequenceEqual(expectedLoads),
+            "Only explicit reloads refresh current or next episode sources");
+        var beforePlay = loads.Count;
         await Invoke(autoplay);
-        Check(loads == beforePlay && selectedPlan?.Current == originalItems[0] && selectedPlan.AdvanceAfterFailure(),
+        Check(loads.Count == beforePlay && selectedPlan?.Current == originalItems[0] && selectedPlan.AdvanceAfterFailure(),
             "Next episode uses the displayed options with automatic fallback");
         RouteKey(VirtualKey.GamepadRightShoulder);
         RenderFrame(Environment.TickCount64 + 120);

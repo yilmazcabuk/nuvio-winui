@@ -11,6 +11,8 @@ using Nuvio.Domain.Streams;
 
 namespace Nuvio.Desktop.Player;
 
+internal delegate Task<IReadOnlyList<StreamOption>> PlayerStreamLoader(bool next, CancellationToken ct, bool refresh);
+
 /// <summary>Owns the WinUI attachment for a single playback session.</summary>
 internal sealed class PlaybackHost
 {
@@ -39,7 +41,7 @@ internal sealed class PlaybackHost
     public bool CanChangeSource { get; set; }
     public bool CanPlayNext { get; set; }
     public string ExternalPlayerName { get; set; } = "external player";
-    public Func<bool, CancellationToken, Task<IReadOnlyList<StreamOption>>>? LoadStreamsAsync { get; set; }
+    public PlayerStreamLoader? LoadStreamsAsync { get; set; }
     public Action<bool, StreamPlan>? PlayStream { get; set; }
     public string? Guide { get; set; }
     public IReadOnlyList<PlayerChapter> Chapters { get; set; } = [];

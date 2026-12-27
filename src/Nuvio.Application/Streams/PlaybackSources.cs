@@ -13,11 +13,11 @@ public sealed class PlaybackSources(StreamSources sources, LibraryTitle title, i
         ? new NextUp(new(title.ContentId, current.Season, current.Number), 0).Resolve(episodes, now)
         : null;
 
-    public Task<IReadOnlyList<StreamOption>> LoadAsync(bool next, CancellationToken ct)
+    public Task<IReadOnlyList<StreamOption>> LoadAsync(bool next, CancellationToken ct, bool refresh = false)
     {
         ct.ThrowIfCancellationRequested();
         if (next && Next == null) return Task.FromResult<IReadOnlyList<StreamOption>>([]);
-        return sources.FindAsync(title, tmdb, next ? Next : Current, ct);
+        return sources.FindAsync(title, tmdb, next ? Next : Current, ct, refresh);
     }
 
     public PlaybackSources Advance(DateTimeOffset at) => Next == null

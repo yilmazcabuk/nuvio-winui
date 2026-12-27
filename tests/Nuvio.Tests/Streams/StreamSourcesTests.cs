@@ -11,6 +11,29 @@ public sealed class StreamSourcesTests
 {
     private static readonly LibraryTitle Show = new("show", "series", "Series");
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task PlayerReloadRefreshesOnlyTheDisplayedEpisode(bool next)
+    {
+        var fixture = new Provider();
+        var catalog = new ProfileCatalog(new(fixture), fixture);
+        using var plugins = new ProfilePlugins(fixture, fixture);
+        await catalog.InstallAsync("one");
+        Episode[] order = [new("first", 1, 1, ""), new("last", 1, 2, "")];
+        var menu = new PlaybackSources(new(catalog, plugins, new Clock()), Show, null, order[0], order, DateTimeOffset.UnixEpoch);
+        await menu.LoadAsync(false, default);
+        await menu.LoadAsync(true, default);
+        await menu.LoadAsync(next, default);
+        Assert.Equal(2, fixture.Calls);
+        var refreshed = await menu.LoadAsync(next, default, refresh: true);
+        Assert.Equal(next ? "one:last" : "one:first", Assert.Single(refreshed).Name);
+        Assert.Equal(3, fixture.Calls);
+        await menu.LoadAsync(false, default);
+        await menu.LoadAsync(true, default);
+        Assert.Equal(3, fixture.Calls);
+    }
+
     [Fact]
     public async Task PlayerMenuKeepsEpisodeIdentitiesAcrossReloadAndSeasonBoundary()
     {

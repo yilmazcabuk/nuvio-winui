@@ -16,7 +16,7 @@ public sealed partial class PlayerView
     private bool _canPlayNext;
     private Action? _changeSource;
     private Action? _external;
-    private Func<bool, CancellationToken, Task<IReadOnlyList<StreamOption>>>? _loadStreams;
+    private PlayerStreamLoader? _loadStreams;
     private Action<bool, StreamPlan>? _playStream;
     private CancellationTokenSource? _operation;
     private Button? _returnTo;
@@ -35,7 +35,7 @@ public sealed partial class PlayerView
         ToolTipService.SetToolTip(External, label);
     }
 
-    internal void EnableStreams(Func<bool, CancellationToken, Task<IReadOnlyList<StreamOption>>> loadStreams,
+    internal void EnableStreams(PlayerStreamLoader loadStreams,
         Action<bool, StreamPlan> playStream, bool canPlayNext)
     {
         _canPlayNext = canPlayNext;
@@ -249,12 +249,13 @@ public sealed partial class PlayerView
         }) : Row("Choose another provider", () => Complete(_changeSource));
         var list = new StackPanel { Spacing = 4 };
         var status = Label("");
-        Row(UiStrings.Current[LabelKey.ComposePlayerReload], () => LoadStreams(next, status, list, results, action));
+        Row(UiStrings.Current[LabelKey.ComposePlayerReload], () => LoadStreams(next, status, list, results, action, refresh: true));
         PanelRows.Children.Add(list);
-        LoadStreams(next, status, list, results, action);
+        LoadStreams(next, status, list, results, action, refresh: false);
     }
 
-    private async void LoadStreams(bool next, TextBlock status, StackPanel list, PlaybackMenu<StreamOption> results, Button action)
+    private async void LoadStreams(bool next, TextBlock status, StackPanel list, PlaybackMenu<StreamOption> results,
+        Button action, bool refresh)
     {
         _operation?.Cancel();
         using var request = _operation = new CancellationTokenSource();
@@ -263,7 +264,7 @@ public sealed partial class PlayerView
         Show(status, true);
         try
         {
-            var items = await _loadStreams!(next, request.Token);
+            var items = await _loadStreams!(next, request.Token, refresh);
             if (request.IsCancellationRequested || _detached) return;
             if (next) action.IsEnabled = items.Count != 0;
             Show(status, items.Count == 0);
