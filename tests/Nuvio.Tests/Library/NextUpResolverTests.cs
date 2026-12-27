@@ -7,7 +7,7 @@ using Nuvio.Domain.Streams;
 
 namespace Nuvio.Tests.Library;
 
-public sealed class NextUpResolverTests
+public sealed partial class NextUpResolverTests
 {
     private readonly Source source = new();
 
@@ -277,6 +277,7 @@ public sealed class NextUpResolverTests
 
     private sealed class Source : IStreamProvider, IProfileCatalogStore
     {
+        public Func<string, IReadOnlyList<Episode>>? Metadata { get; set; }
         public Task Block { get; set; } = Task.CompletedTask;
         public Func<CancellationToken, Task>? OnRequest { get; set; }
         public DateTimeOffset? Released { get; set; }
@@ -293,6 +294,7 @@ public sealed class NextUpResolverTests
             if (OnRequest != null) await OnRequest(ct);
             if (seriesId == "slow") await Block.WaitAsync(ct);
             if (seriesId == "broken") throw new StreamDiscoveryException("Unavailable");
+            if (Metadata != null) return Metadata(seriesId);
             return [new("new", 1, 2, "Next") { Released = Released },
                 new("reassigned", 1, 1, "First") { Thumbnail = "https://images.test/one" }];
         }
