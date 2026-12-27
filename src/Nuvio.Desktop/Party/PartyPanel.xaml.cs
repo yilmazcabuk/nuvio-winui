@@ -15,6 +15,7 @@ public sealed partial class PartyPanel : UserControl
     private bool detached;
     private bool busy;
     private bool refreshing;
+    internal event Action<bool>? MicrophoneChanged;
 
     public PartyPanel(PartyService party) : this(party.Open()) { }
 
@@ -22,6 +23,7 @@ public sealed partial class PartyPanel : UserControl
     {
         this.session = session;
         InitializeComponent();
+        Heading.Visibility = VisibleWhen(session.IsCompanion);
         Intro.Text = session.IsCompanion
             ? "Join as a companion to chat and control playback when the host allows it. Your profile name is visible to the room."
             : "Start a room or join others watching the same title and episode. Your profile name and title are visible to the room. Everyone plays their own video.";
@@ -65,6 +67,58 @@ public sealed partial class PartyPanel : UserControl
     }
 
     private void StartParty(object sender, RoutedEventArgs args) => Run(session.CreateAsync);
+    private void StartVoice(object sender, RoutedEventArgs args) => Run(session.JoinVoiceAsync);
+    private void LeaveVoice(object sender, RoutedEventArgs args)
+    {
+        session.StopVoice();
+        RenderVoice();
+    }
+
+    private void ToggleMic(object sender, RoutedEventArgs args)
+    {
+        if (session.Voice is { Connected: true, Deafened: false } voice)
+            Run(() => voice.SetStateAsync(!voice.Muted, false));
+    }
+
+    internal void MuteMic()
+    {
+        if (session.Voice is { Connected: true, Muted: false } voice)
+        {
+            if (busy || confirm != null)
+            {
+                session.StopVoice();
+                RenderVoice();
+            }
+            else Run(() => voice.SetStateAsync(true, false));
+        }
+    }
+
+    private void ToggleSound(object sender, RoutedEventArgs args)
+    {
+        if (session.Voice is { Connected: true } voice)
+            Run(() => voice.SetStateAsync(true, !voice.Deafened));
+    }
+
+    private void RenderVoice()
+    {
+        VoiceControls.Visibility = VisibleWhen(session.VoiceAvailable && session.Connected);
+        var voice = session.Voice;
+        var joined = voice is { Connected: true };
+        MicrophoneChanged?.Invoke(joined && !voice!.Muted);
+        JoinVoice.Visibility = VisibleWhen(!joined);
+        VoiceActions.Visibility = VisibleWhen(joined);
+        if (voice is not { Connected: true })
+        {
+            VoiceInfo.Text = voice == null ? "Listen to other Windows participants. Your microphone stays off until you unmute."
+                : "Voice disconnected. Check your microphone or connection, then rejoin.";
+            return;
+        }
+        Mic.IsEnabled = !voice.Deafened;
+        Mic.Content = voice.Muted ? "Unmute microphone" : "Mute microphone";
+        Deafen.Content = voice.Deafened ? "Hear the room" : "Deafen and mute";
+        VoiceInfo.Text = string.Join(" · ", voice.Members.Select(m => m.DisplayName +
+            (m.Deafened ? " (deafened)" : m.Muted ? " (muted)" : "")));
+    }
     private void Join(object sender, RoutedEventArgs args) => Run(() => session.JoinAsync(Code.Text));
     private void Permissions(object sender, RoutedEventArgs args) => Run(() => session.SetHostOnlyAsync(HostOnly.IsChecked == true));
     private void TogglePlayback(object sender, RoutedEventArgs args) => ChangePlayback(session.Snapshot?.Party?.Playback?.Paused != true, null);
@@ -144,6 +198,7 @@ public sealed partial class PartyPanel : UserControl
 
     private void Render()
     {
+        RenderVoice();
         var state = session.Snapshot;
         if (state?.Party is not { } room)
         {

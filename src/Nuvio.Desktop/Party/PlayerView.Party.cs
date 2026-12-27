@@ -23,13 +23,19 @@ public sealed partial class PlayerView
     private async void ShowParty(object sender, RoutedEventArgs args)
     {
         if (_detached || party == null || partyDialog != null) return;
-        partyPanel ??= new PartyPanel(party);
+        if (partyPanel == null)
+        {
+            partyPanel = new PartyPanel(party);
+            partyPanel.MicrophoneChanged += active => LiveMic.Visibility = VisibleWhen(active);
+        }
         partyDialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
             Title = "Watch party",
             Content = partyPanel,
             CloseButtonText = "Back to player",
+            CloseButtonStyle = (Style)Microsoft.UI.Xaml.Application.Current.Resources["DialogAction"],
+            CornerRadius = new(20),
             RequestedTheme = ElementTheme.Dark
         };
         try { await partyDialog.ShowAsync(); }
@@ -40,6 +46,8 @@ public sealed partial class PlayerView
             partyDialog = null;
         }
     }
+
+    private void MutePartyMic(object sender, RoutedEventArgs args) => partyPanel?.MuteMic();
 
     private bool TryPartyControl(bool? paused = null, long? position = null)
     {

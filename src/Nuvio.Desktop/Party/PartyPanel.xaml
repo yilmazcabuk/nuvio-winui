@@ -11,6 +11,7 @@
         </Style>
     </UserControl.Resources>
     <StackPanel Spacing="12">
+        <TextBlock x:Name="Heading" Text="Watch party" FontFamily="{StaticResource DisplayFace}" FontSize="26"/>
         <TextBlock x:Name="Notice" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite"/>
         <ContentControl x:Name="Controls" HorizontalContentAlignment="Stretch">
             <StackPanel Spacing="12">
@@ -47,6 +48,20 @@
                         <ComboBox x:Name="Guests" Header="Guests" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="PartyGuests"/>
                         <Button x:Name="RemoveMember" Content="Remove guest" Click="Remove" Style="{StaticResource DialogAction}"
                                 AutomationProperties.AutomationId="PartyRemove"/>
+                    </StackPanel>
+                    <StackPanel x:Name="VoiceControls" Spacing="8" Visibility="Collapsed">
+                        <TextBlock Text="Voice" FontFamily="{StaticResource StrongFace}" FontSize="16"/>
+                        <TextBlock x:Name="VoiceInfo" Style="{StaticResource Hint}"/>
+                        <Button x:Name="JoinVoice" Content="Join muted" Click="StartVoice" Style="{StaticResource DialogAction}"
+                                AutomationProperties.AutomationId="PartyJoinVoice"/>
+                        <StackPanel x:Name="VoiceActions" Spacing="8">
+                            <Button x:Name="Mic" Click="ToggleMic" Style="{StaticResource DialogAction}"
+                                    AutomationProperties.AutomationId="PartyMicrophone"/>
+                            <Button x:Name="Deafen" Click="ToggleSound" Style="{StaticResource DialogAction}"
+                                    AutomationProperties.AutomationId="PartyDeafen"/>
+                            <Button Content="Leave voice" Click="LeaveVoice" Style="{StaticResource DialogAction}"
+                                    AutomationProperties.AutomationId="PartyLeaveVoice"/>
+                        </StackPanel>
                     </StackPanel>
                     <TextBlock Text="Chat" FontFamily="{StaticResource StrongFace}" FontSize="16"/>
                     <ScrollViewer x:Name="ChatScroll" MaxHeight="176">

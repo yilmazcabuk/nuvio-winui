@@ -213,6 +213,9 @@
                 </Grid>
             </Grid>
         </Grid>
+        <Button x:Name="LiveMic" Content="Mute mic" Click="MutePartyMic" Visibility="Collapsed"
+                HorizontalAlignment="Left" VerticalAlignment="Top" Margin="18" Padding="14,7" CornerRadius="16"
+                Background="#C0962140" Foreground="White" AutomationProperties.AutomationId="PlayerMuteMic"/>
         <ProgressRing x:Name="LoadingRing" Width="52" Height="52" Foreground="White" IsActive="True" IsHitTestVisible="False"/>
         <Border x:Name="MessagePanel" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="540"
                 Background="#CC131315" CornerRadius="18" Padding="22,14" Visibility="Collapsed" IsHitTestVisible="False">
