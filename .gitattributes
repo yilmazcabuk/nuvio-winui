@@ -10,4 +10,3 @@
 *.mp4 binary
 *.mkv binary
 native/win-x64/FFmpeg/*.dll filter=lfs diff=lfs merge=lfs -text
-native/win-x64/libmpv-2.dll filter=lfs diff=lfs merge=lfs -text

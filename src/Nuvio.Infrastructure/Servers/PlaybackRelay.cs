@@ -5,7 +5,7 @@ using System.Text;
 
 namespace Nuvio.Infrastructure.Servers;
 
-/// <summary>A single private, seekable resource for libmpv. Credentials stay in the fixed-origin HTTP client.</summary>
+/// <summary>A single private, seekable resource for the media player. Credentials stay in the fixed-origin HTTP client.</summary>
 internal sealed class PlaybackRelay : IAsyncDisposable
 {
     private readonly TcpListener listener = new(IPAddress.Loopback, 0);
@@ -99,7 +99,7 @@ internal sealed class PlaybackRelay : IAsyncDisposable
         }
         catch (Exception e) when (e is IOException or HttpRequestException or SocketException or OperationCanceledException or ObjectDisposedException)
         {
-            // libmpv closes prior connections when it seeks.
+            // The player closes prior connections when it seeks.
         }
     }
 
