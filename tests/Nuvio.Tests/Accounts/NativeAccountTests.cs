@@ -27,7 +27,7 @@ public sealed partial class NativeAccountTests : IDisposable
          "imdb_rating":8.1,"genres":["Nature"],"addon_base_url":"addon","added_at":24,"status":"watching"}]}
         """;
 
-    private sealed record Call(string Method, string Address, string? Auth, string? Body)
+    private sealed record Call(string Method, string Address, string? Auth, string? Body, string? ApiKey = null)
     {
         public JsonElement Data => JsonSerializer.Deserialize<JsonElement>(Body!);
     }
@@ -45,7 +45,8 @@ public sealed partial class NativeAccountTests : IDisposable
         {
             Calls.Add(new Call(request.Method.Method, request.RequestUri!.AbsoluteUri,
                 request.Headers.Authorization?.ToString(),
-                request.Content == null ? null : await request.Content.ReadAsStringAsync(ct)));
+                request.Content == null ? null : await request.Content.ReadAsStringAsync(ct),
+                request.Headers.TryGetValues("apikey", out var keys) ? keys.Single() : null));
             BeforeResponse?.Invoke(Calls[^1]);
             return Replies.Dequeue();
         }
