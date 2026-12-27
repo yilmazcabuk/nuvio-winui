@@ -78,6 +78,27 @@ public sealed partial class PlayerView
         await Invoke(External);
         Check(unavailable && external && AutomationProperties.GetName(External) == "Open in VLC", "External handoff visibility");
 
+        Task? transfer = null;
+        bool pausedAtLaunch = false;
+        bool accept = false;
+        EnableExternal("external player", () => transfer = HandoffAsync(() =>
+        {
+            pausedAtLaunch = media.Snapshot.IsPaused;
+            return Task.FromResult(accept);
+        }));
+        await Invoke(External);
+        await transfer!;
+        Check(pausedAtLaunch && !media.Snapshot.IsPaused, "Cancelling external launch resumes playback");
+        accept = true;
+        await Invoke(External);
+        await transfer!;
+        Check(media.Snapshot.IsPaused, "Successful external dispatch keeps playback paused");
+        accept = false;
+        await Invoke(External);
+        await transfer!;
+        Check(media.Snapshot.IsPaused, "Cancelled handoff preserves pause");
+        media.SetPaused(false);
+
         Mute.Focus(FocusState.Keyboard);
         int before = media.PauseChanges;
         bool intercepted = RouteKey(VirtualKey.Space);
