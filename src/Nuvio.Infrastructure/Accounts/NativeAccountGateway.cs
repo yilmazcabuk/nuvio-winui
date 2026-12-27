@@ -234,12 +234,14 @@ public sealed partial class NativeAccountGateway(HttpClient client, ISessionStor
         }
     }
 
-    private sealed partial class Connection(Endpoint endpoint, Tokens initial, ISessionLease? saved = null) : IAccountConnection
+    private sealed partial class Connection(Endpoint endpoint, Tokens initial, ISessionLease? saved = null)
+        : IAccountConnection, IProfileBookmarkStore
     {
         private readonly SemaphoreSlim gate = new(1, 1);
         private Tokens? tokens = initial;
         private ISessionLease? lease = saved;
         public bool IsRemembered => lease != null;
+        public ProfileBookmark? Bookmark { get; set; }
         public string Server => endpoint.Server;
         public string UserId { get; } = initial.User.Id;
         public string Email { get; } = initial.User.Email;
@@ -267,7 +269,7 @@ public sealed partial class NativeAccountGateway(HttpClient client, ISessionStor
                 }
                 if (lease != null)
                 {
-                    try { await SaveAsync(lease, Server, rotated, CancellationToken.None).ConfigureAwait(false); }
+                    try { await SaveAsync(lease, Server, rotated, CancellationToken.None, Bookmark).ConfigureAwait(false); }
                     catch (AccountException)
                     {
                         ReleaseLease(clear: true);
@@ -300,6 +302,19 @@ public sealed partial class NativeAccountGateway(HttpClient client, ISessionStor
                     lease = target;
                 }
                 finally { if (lease == null) target.Dispose(); }
+            }
+            finally { gate.Release(); }
+        }
+
+        public async Task SaveBookmarkAsync(ProfileBookmark? bookmark, CancellationToken ct)
+        {
+            // Share the token rotation gate so a bookmark write cannot restore a consumed credential.
+            await gate.WaitAsync(ct).ConfigureAwait(false);
+            try
+            {
+                if (tokens == null || lease == null) throw SignedOut();
+                await SaveAsync(lease, Server, tokens, ct, bookmark).ConfigureAwait(false);
+                Bookmark = bookmark;
             }
             finally { gate.Release(); }
         }

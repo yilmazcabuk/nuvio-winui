@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Nuvio.Application.Accounts;
 
 namespace Nuvio.Infrastructure.Accounts;
@@ -11,6 +12,8 @@ public sealed partial class NativeAccountGateway
         public string Server { get; } = server;
         public string UserId { get; } = userId;
         public string RefreshToken { get; } = refreshToken;
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public ProfileBookmark? Bookmark { get; init; }
     }
 
     private ISessionLease AcquireLease() =>
@@ -42,14 +45,14 @@ public sealed partial class NativeAccountGateway
                 lease.Clear();
                 return null;
             }
-            try { await SaveAsync(lease, saved.Server, rotated, CancellationToken.None).ConfigureAwait(false); }
+            try { await SaveAsync(lease, saved.Server, rotated, CancellationToken.None, saved.Bookmark).ConfigureAwait(false); }
             catch (AccountException)
             {
                 lease.Clear();
                 throw;
             }
             ct.ThrowIfCancellationRequested();
-            var connection = new Connection(endpoint, rotated, lease);
+            var connection = new Connection(endpoint, rotated, lease) { Bookmark = saved.Bookmark };
             lease = null; // Ownership transfers to the active connection until logout or close.
             return connection;
         }
@@ -74,9 +77,10 @@ public sealed partial class NativeAccountGateway
         finally { CryptographicOperations.ZeroMemory(bytes); }
     }
 
-    private static async Task SaveAsync(ISessionLease lease, string server, Tokens tokens, CancellationToken ct)
+    private static async Task SaveAsync(ISessionLease lease, string server, Tokens tokens, CancellationToken ct,
+        ProfileBookmark? bookmark = null)
     {
-        var data = new SavedSession(server, tokens.User.Id, tokens.RefreshToken);
+        var data = new SavedSession(server, tokens.User.Id, tokens.RefreshToken) { Bookmark = bookmark };
         var bytes = JsonSerializer.SerializeToUtf8Bytes(data, Json);
         try { await lease.SaveAsync(bytes, ct).ConfigureAwait(false); }
         finally { CryptographicOperations.ZeroMemory(bytes); }

@@ -17,8 +17,20 @@ public sealed partial class AccountService(IAccountGateway gateway)
         private long selection;
         private volatile bool closed;
         private IReadOnlyList<AccountProfile> profiles = [];
+        private ProfileBookmark? startup = (connection as IProfileBookmarkStore)?.Bookmark;
         public bool Closed => closed;
         public IReadOnlyList<AccountProfile> Profiles { get { lock (gate) return profiles; } }
+
+        public AccountProfile? TakeStartupProfile()
+        {
+            lock (gate)
+            {
+                var saved = startup;
+                startup = null;
+                if (saved == null || closed || !IsRemembered) return null;
+                return profiles.SingleOrDefault(p => p.Id == saved.Id && p.ProfileIndex == saved.Slot);
+            }
+        }
 
         public long BeginDirectoryRead()
         {
@@ -34,6 +46,7 @@ public sealed partial class AccountService(IAccountGateway gateway)
             lock (gate)
             {
                 if (closed || version != directoryVersion) throw StaleDirectory();
+                if (profiles.Count != 0) startup = null;
                 selection++;
                 return profiles = updated;
             }
@@ -60,6 +73,7 @@ public sealed partial class AccountService(IAccountGateway gateway)
 
         private void ClearDirectory()
         {
+            startup = null;
             directoryVersion++;
             selection++;
             profiles = [];
@@ -72,6 +86,7 @@ public sealed partial class AccountService(IAccountGateway gateway)
             {
                 if (closed || !profiles.Any(p => ReferenceEquals(p, profile)))
                     throw new AccountException("Select a profile from this account.");
+                startup = null;
                 attempt = ++selection;
             }
             return () => { lock (gate) return !closed && attempt == selection; };
@@ -142,7 +157,8 @@ public sealed partial class AccountService(IAccountGateway gateway)
     }
 
     public async Task<UnlockedProfile> UnlockAsync(
-        IAccountSession session, AccountProfile profile, string? pin, CancellationToken ct = default)
+        IAccountSession session, AccountProfile profile, string? pin, CancellationToken ct = default,
+        bool? rememberProfile = null)
     {
         var active = Active(session);
         ct.ThrowIfCancellationRequested();
@@ -163,6 +179,14 @@ public sealed partial class AccountService(IAccountGateway gateway)
         await unlocked.VerifyOwnerAsync(profile.ProfileIndex, ct).ConfigureAwait(false);
         if (active.Connection is ILegacyAccountConnection legacy)
             await unlocked.LoadLegacyTitlesAsync(legacy, ct).ConfigureAwait(false);
+        if (rememberProfile.HasValue && active.IsRemembered && active.Connection is IProfileBookmarkStore storage)
+        {
+            var bookmark = rememberProfile.Value ? new ProfileBookmark(profile.Id, profile.ProfileIndex) : null;
+            if (bookmark != storage.Bookmark)
+                await storage.SaveBookmarkAsync(bookmark, ct).ConfigureAwait(false);
+            ct.ThrowIfCancellationRequested();
+            if (!current()) throw new AccountException("Select a profile again.");
+        }
         return unlocked;
     }
 
