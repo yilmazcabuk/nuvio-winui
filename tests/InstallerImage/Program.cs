@@ -2,6 +2,15 @@ using Nuvio.Windows.Updates;
 
 switch (args)
 {
+    case ["--isolated-activation", var image]:
+        IsolatedActivation.Run(image);
+        break;
+    case ["--private-desktop", var id]:
+        IsolatedActivation.Verify(id);
+        break;
+    case ["--activation-verb", var id, var handler, var ticket]:
+        IsolatedActivation.Dispatch(id, handler, ticket);
+        break;
     case ["--signed", var launcher, var msi]:
         var signed = Package.ReadImage(msi);
         if (!WindowsUpdateInstaller.SamePublisher(Path.GetFullPath(launcher), signed.FilePath))
