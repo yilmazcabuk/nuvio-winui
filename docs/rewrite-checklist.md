@@ -7,7 +7,7 @@ Track the [roadmap](roadmap.md) in `nuvio-winui`. Each feature row links to a te
 - [x] Pin desktop `ad7db437e`, core `8bcee0e` and API `1d6b9d1`. Record the old MSI checksum and [initial reference screenshots](reference/README.md).
 - [x] Keep ten invented catalog titles and five local artwork files in [test fixtures](../tests/VisualFixtures/). [Validate](../tests/Nuvio.Tests/Library/CachedCatalogReaderTests.cs) order, metadata and artwork paths without a network connection.
 - [ ] Record remaining screens and motion clips under the [visual acceptance matrix](roadmap.md#visual-acceptance). Save synthetic profiles and playback and API fixtures. Measure cold and warm performance baselines with run-to-run variation.
-- [ ] Verify offline playback and resume in the original app against a disposable profile. Retain the matching recovery MSI separately.
+- [ ] Verify offline playback and resume in the original app against a disposable profile. The [packaged playback and local recovery image](legacy-recovery.md) passed component checks. The full original app is pending.
 
 ## 1 · Establish the C# core and Windows shell
 
@@ -29,12 +29,12 @@ Track the [roadmap](roadmap.md) in `nuvio-winui`. Each feature row links to a te
 | [DownloadCheckpointTest](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/desktopTest/kotlin/com/nuvio/app/features/downloads/DownloadCheckpointTest.kt) | Resolve paths on demand, serialize queue changes with transfer events and flush checkpoints before restart. |
 | [LibraryLocalStateTest](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/application/src/commonTest/kotlin/com/nuvio/app/features/library/LibraryLocalStateTest.kt) and [sorting](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/domain/src/commonMain/kotlin/com/nuvio/app/features/library/LibrarySorting.kt) | Share section data and prepare expensive keys once. Compare order, memory and latency on both library sizes. |
 
-Port these additional Rust regression cases to C#.
+The [C# regressions](core-regressions.md) reproduce these Rust cases using temporary profiles and scripted providers.
 
-- [ ] [Failed watched update](https://github.com/yilmazcabuk/nuvio-core/blob/8bcee0ebf853a96df26ca6d71bb57fb09e8ef782/crates/application/src/features/servers/update_server_watched.rs#L541) rolls back the episode and series, clears the completed marker and resyncs.
+- [x] [Failed watched update](https://github.com/yilmazcabuk/nuvio-core/blob/8bcee0ebf853a96df26ca6d71bb57fb09e8ef782/crates/application/src/features/servers/update_server_watched.rs#L541) rolls back the episode and series, clears the completed marker and resyncs. [C# regression](../tests/Nuvio.Tests/Servers/ServerTests.cs) at `4ee1579`.
 - [x] [Removed plugin repository](https://github.com/yilmazcabuk/nuvio-core/blob/8bcee0ebf853a96df26ca6d71bb57fb09e8ef782/crates/application/src/features/plugins.rs#L1132) stays removed after an in-flight refresh returns. [C# regression](../tests/Nuvio.Tests/Plugins/PluginTests.cs) at `da02fff`.
-- [ ] [Shared stream search](https://github.com/yilmazcabuk/nuvio-core/blob/8bcee0ebf853a96df26ca6d71bb57fb09e8ef782/crates/application/src/features/streams/shared_stream_search.rs#L621) evicts the oldest completed session after the thirteenth distinct request.
-- [ ] [Batch watched edits](https://github.com/yilmazcabuk/nuvio-core/blob/8bcee0ebf853a96df26ca6d71bb57fb09e8ef782/crates/application/src/features/watched/edit_watched_items.rs#L394) restore Next Up once per affected series.
+- [x] [Shared stream search](https://github.com/yilmazcabuk/nuvio-core/blob/8bcee0ebf853a96df26ca6d71bb57fb09e8ef782/crates/application/src/features/streams/shared_stream_search.rs#L621) evicts the oldest completed session after the thirteenth distinct request. [C# regression](../tests/Nuvio.Tests/Streams/StreamSourcesTests.cs) at `23fbb79`.
+- [x] [Batch watched edits](https://github.com/yilmazcabuk/nuvio-core/blob/8bcee0ebf853a96df26ca6d71bb57fb09e8ef782/crates/application/src/features/watched/edit_watched_items.rs#L394) restore Next Up once per affected series. [History](../tests/Nuvio.Tests/Playback/BatchWatchedTests.cs) at `1a05d97` and [visibility](../tests/Nuvio.Tests/Settings/NextUpVisibilityTests.cs) at `9a0f3eb`.
 
 ## 2–3 · Connect playback, accounts and data
 
@@ -73,12 +73,14 @@ Port these additional Rust regression cases to C#.
 
 The stage is the deadline for the complete behavior. Stage 2 covers a narrow playback path through several later areas. Record the build, fixture, test and comparison result with each completed row. The [Stage 3 evidence](roadmap.md#stage-3-exit-evidence) covers all four data rows, including recovery tests, [Kotlin comparisons](reference/kotlin-stage3.md) and [XAML scale checks](reference/profile-sizes.md).
 
+The [profile comparison](reference/README.md#comparison-at-150-scale) and [layout matrix](reference/profile-sizes.md) cover the picker and Continue Watching. The [restart tests](profile-acceptance.md) exercise the protected bookmark, PIN challenge and late external progress callback. Windows Open With supplies dispatch status only.
+
 The [Stage 4 evidence](stage4.md) covers 22 browsing and provider rows. Each entry links the C# test and records recovery behavior alongside the relevant UI comparison. [Operating limits](stage4.md#visual-checks-and-operating-limits) include fixture coverage, differences in dialog presentation and remaining hardware checks.
 
 | Done | Stage | Area | Pinned reference | Demonstration |
 | --- | --- | --- | --- | --- |
-| ☐ | 2 | `profiles` | [OpenProfilesTest](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/application/src/commonTest/kotlin/com/nuvio/app/features/profiles/application/OpenProfilesTest.kt) | Restore the right profile after restart, enforce PIN checks and switch without exposing stale titles. |
-| ☐ | 2 | `watchprogress` | [RecordPlaybackProgressTest](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/application/src/commonTest/kotlin/com/nuvio/app/features/watchprogress/RecordPlaybackProgressTest.kt) | Resume after restart, preserve opaque identity and route a late external player update only to its original profile. |
+| ☑ | 2 | `profiles` | [OpenProfilesTest](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/application/src/commonTest/kotlin/com/nuvio/app/features/profiles/application/OpenProfilesTest.kt) | [Restore the right profile](profile-acceptance.md) after restart, enforce PIN checks and switch without exposing stale titles. |
+| ☑ | 2 | `watchprogress` | [RecordPlaybackProgressTest](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/application/src/commonTest/kotlin/com/nuvio/app/features/watchprogress/RecordPlaybackProgressTest.kt) | Resume after restart, preserve opaque identity and route a [late external player update](profile-acceptance.md#verification) only to its original profile. |
 | ☑ | 3 | `library` | [PullLibraryChangesTest](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/application/src/commonTest/kotlin/com/nuvio/app/features/library/application/PullLibraryChangesTest.kt) | Preserve removals and pending edits during refresh. Compare ordered results at 1,000 and 10,000 titles. |
 | ☑ | 3 | `watched` | [EditWatchedItemsTest](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/application/src/commonTest/kotlin/com/nuvio/app/features/watched/EditWatchedItemsTest.kt) | Count manual and automatic completion correctly. Mirror each watched event exactly once. |
 | ☑ | 3 | `watching` | [PullHistoryTest](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/application/src/commonTest/kotlin/com/nuvio/app/features/watching/sync/PullHistoryTest.kt) | Resume, hide, remove and restore Next Up across two devices. |
