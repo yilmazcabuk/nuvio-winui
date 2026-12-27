@@ -19,6 +19,19 @@ public sealed record LibraryEntry(LibraryTitle Title, LocalVideo? File, Playback
 
 public sealed class BrowseLibrary(LocalLibraryService files, PlaybackProgressService progress, int profileId)
 {
+    public async Task<IReadOnlyList<LibraryEntry>> LoadProfileAsync(ProfileCatalog catalog,
+        SavedLibraryService saved, IReadOnlyList<LibraryTitle> fixtures, CancellationToken ct)
+    {
+        var local = files.ListAsync(profileId, ct);
+        var history = progress.ListAsync(profileId, ct);
+        var collection = saved.ListAsync(ct);
+        await Task.WhenAll(local, history, collection).ConfigureAwait(false);
+        ct.ThrowIfCancellationRequested();
+        var titles = await collection;
+        if (fixtures.Count != 0) titles = [.. fixtures, .. titles];
+        return Project(await local, await history, titles, catalog.Discover(titles));
+    }
+
     public async Task<IReadOnlyList<LibraryEntry>> LoadAsync(
         IReadOnlyList<LibraryTitle> titles, CancellationToken ct = default,
         IReadOnlyList<LibraryTitle>? discovered = null)
