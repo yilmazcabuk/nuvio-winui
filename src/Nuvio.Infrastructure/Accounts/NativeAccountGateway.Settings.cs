@@ -72,19 +72,20 @@ public sealed partial class NativeAccountGateway
 
             // No conditional PUT exists. Check the complete document immediately before writing.
             var path = SettingsPath(slot);
-            await ConfirmSettingsAsync(path, snapshot.Raw, ct).ConfigureAwait(false);
+            if (!await SettingsMatchAsync(path, snapshot.Raw, ct).ConfigureAwait(false))
+                throw new SettingsChangedBeforeWriteException();
             if (JsonElement.DeepEquals(snapshot.Raw, proposed)) return;
             if (!await AuthorizedAsync<bool>(path, new SettingsEnvelope(proposed), ct, HttpMethod.Put).ConfigureAwait(false))
                 throw InvalidResponse();
             // A 204 only confirms receipt. Keep local edits pending if a competing replacement is visible.
-            await ConfirmSettingsAsync(path, proposed, ct).ConfigureAwait(false);
+            if (!await SettingsMatchAsync(path, proposed, ct).ConfigureAwait(false))
+                throw new AccountException("Settings changed on another device. Sync again.");
         }
 
-        private async Task ConfirmSettingsAsync(string path, JsonElement expected, CancellationToken ct)
+        private async Task<bool> SettingsMatchAsync(string path, JsonElement expected, CancellationToken ct)
         {
             var observed = await AuthorizedAsync<SettingsEnvelope>(path, null, ct).ConfigureAwait(false);
-            if (!JsonElement.DeepEquals(expected, observed.Settings))
-                throw new AccountException("Settings changed on another device. Sync again.");
+            return JsonElement.DeepEquals(expected, observed.Settings);
         }
 
         private static JsonArray MergeHiddenRows(JsonObject root, IReadOnlyList<NextUpKey> previous,

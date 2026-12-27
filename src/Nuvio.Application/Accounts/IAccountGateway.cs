@@ -3,7 +3,7 @@ using Nuvio.Domain.Accounts;
 
 namespace Nuvio.Application.Accounts;
 
-public sealed class AccountException(string message) : Exception(message)
+public class AccountException(string message) : Exception(message)
 {
     public bool ProfileRetired { get; init; }
 }

@@ -156,8 +156,73 @@ public sealed partial class NativeAccountTests
         var basis = await profile.ReadSettingsAsync(1, default);
         handler.Reply(Profiles);
         handler.Reply(WinUISettings.Replace("future", "another-device"));
-        await Assert.ThrowsAsync<AccountException>(() => profile.PushSettingsAsync(1, basis, new(new(), []), default));
+        await Assert.ThrowsAsync<SettingsChangedBeforeWriteException>(() =>
+            profile.PushSettingsAsync(1, basis, new(new(), []), default));
         Assert.DoesNotContain(handler.Calls, call => call.Method == "PUT");
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task CompetingDocumentBeforePutRetriesOnlyOnceWithTheLatestUnknownFields(bool changesAgain)
+    {
+        var (_, profile) = await OpenFirstProfileAsync();
+        var root = Directory.CreateTempSubdirectory("nuvio-sync-preflight-");
+        try
+        {
+            var service = new ProfileSettingsService(new JsonProfileSettingsStore(root.FullName), profile, 1);
+            await service.SaveAsync(new(RotationSeconds: 20));
+            var competitor = WinUISettings.Replace("future", "new-choice");
+            handler.Reply(WinUISettings);
+            handler.Reply(Profiles);
+            handler.Reply(Profiles);
+            handler.Reply(competitor);
+            handler.Reply(competitor);
+            handler.Reply(Profiles);
+            handler.Reply(Profiles);
+            handler.Reply(changesAgain ? WinUISettings : competitor);
+            if (changesAgain)
+            {
+                await Assert.ThrowsAsync<SettingsChangedBeforeWriteException>(() => service.SyncAsync());
+                Assert.True(service.HasPendingChanges);
+                Assert.DoesNotContain(handler.Calls, c => c.Method == "PUT");
+            }
+            else
+            {
+                ConfirmSettingsPut();
+                Assert.True(await service.SyncAsync());
+                Assert.False(service.HasPendingChanges);
+                var put = Assert.Single(handler.Calls, c => c.Method == "PUT");
+                var fields = put.Data.GetProperty("settings").GetProperty("preferences");
+                Assert.Equal("new-choice", fields.GetProperty("FutureChoice").GetString());
+                Assert.True(fields.GetProperty("StartFullscreen").GetBoolean());
+                Assert.Equal(20, fields.GetProperty("RotationSeconds").GetInt32());
+            }
+        }
+        finally { root.Delete(true); }
+    }
+
+    [Fact]
+    public async Task ReassignedProfileStopsASettingsRetryBeforeAnyPut()
+    {
+        var (_, profile) = await OpenFirstProfileAsync();
+        var root = Directory.CreateTempSubdirectory("nuvio-sync-owner-");
+        try
+        {
+            var service = new ProfileSettingsService(new JsonProfileSettingsStore(root.FullName), profile, 1);
+            await service.SaveAsync(new(RotationSeconds: 20));
+            handler.Reply(WinUISettings);
+            handler.Reply(Profiles);
+            handler.Reply(Profiles);
+            handler.Reply("""{"settings":{}}""");
+            handler.Reply("""{"settings":{}}""");
+            handler.Reply(Profiles.Replace("profile-1", "replacement"));
+            var error = await Assert.ThrowsAsync<AccountException>(() => service.SyncAsync());
+            Assert.True(error.ProfileRetired);
+            Assert.True(service.HasPendingChanges);
+            Assert.DoesNotContain(handler.Calls, c => c.Method == "PUT");
+        }
+        finally { root.Delete(true); }
     }
 
     [Fact]

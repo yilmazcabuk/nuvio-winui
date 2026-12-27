@@ -1,3 +1,4 @@
+using Nuvio.Application.Accounts;
 using Nuvio.Domain.Playback;
 using Nuvio.Domain.Settings;
 
@@ -11,6 +12,10 @@ public class RemoteProfileSettings(ProfileSettings? value)
 }
 
 public sealed record ProfileSettingsUpdate(ProfileSettings Preferences, IReadOnlyList<NextUpKey> HiddenNextUp);
+
+/// <summary>The remote document changed before any write was sent. A fresh merge can be attempted safely.</summary>
+public sealed class SettingsChangedBeforeWriteException()
+    : AccountException("Settings changed on another device. Sync again.");
 
 public interface IProfileSettingsRemote
 {
@@ -30,6 +35,19 @@ public sealed partial class ProfileSettingsService
         try
         {
             if (!loaded) await RestoreAsync(ct).ConfigureAwait(false);
+            try { return await MergeAsync().ConfigureAwait(false); }
+            catch (SettingsChangedBeforeWriteException)
+            {
+                // Re-read ownership, the entire remote document and our latest local edits once.
+                // A post-write failure is ambiguous. Leave those edits pending for the next sync.
+                ct.ThrowIfCancellationRequested();
+                return await MergeAsync().ConfigureAwait(false);
+            }
+        }
+        finally { syncGate.Release(); }
+
+        async Task<bool> MergeAsync()
+        {
             var basis = await remote.ReadSettingsAsync(slot, ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested();
             if (basis.Value is { } value && !value.IsValid() || !NextUpVisibility.Valid(basis.HiddenNextUp))
@@ -59,6 +77,5 @@ public sealed partial class ProfileSettingsService
             }
             finally { gate.Release(); }
         }
-        finally { syncGate.Release(); }
     }
 }
