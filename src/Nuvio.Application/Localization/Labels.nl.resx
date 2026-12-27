@@ -239,4 +239,20 @@
   <data name="WindowsSearchPlaceholder" xml:space="preserve"><value>Zoeken op titel of genre</value></data>
   <data name="WindowsSeason" xml:space="preserve"><value>Seizoen</value></data>
   <data name="WindowsTitles" xml:space="preserve"><value>Titels</value></data>
+  <data name="ComposePlayerBrightness" xml:space="preserve"><value>Helderheid</value></data>
+  <data name="ComposePlayerBrightnessLevel" xml:space="preserve"><value>Helderheid %1$s</value></data>
+  <data name="ComposePlayerShowElapsedTime" xml:space="preserve"><value>Verstreken tijd tonen</value></data>
+  <data name="ComposePlayerShowRemainingTime" xml:space="preserve"><value>Resterende tijd tonen</value></data>
+  <data name="StreamsOpenExternalPlayer" xml:space="preserve"><value>Openen in externe speler</value></data>
+  <data name="SubtitleFont" xml:space="preserve"><value>Lettertype</value></data>
+  <data name="WindowsChangePin" xml:space="preserve"><value>Pincode wijzigen</value></data>
+  <data name="WindowsConfirmPin" xml:space="preserve"><value>Pincode bevestigen</value></data>
+  <data name="WindowsExitPip" xml:space="preserve"><value>Beeld-in-beeld sluiten</value></data>
+  <data name="WindowsFourDigitPin" xml:space="preserve"><value>Viercijferige pincode</value></data>
+  <data name="WindowsMuteMic" xml:space="preserve"><value>Microfoon dempen</value></data>
+  <data name="WindowsOpeningVideo" xml:space="preserve"><value>Video openen</value></data>
+  <data name="WindowsPreparingVideo" xml:space="preserve"><value>Video voorbereiden</value></data>
+  <data name="WindowsRefreshProfiles" xml:space="preserve"><value>Profielen vernieuwen</value></data>
+  <data name="WindowsSavePin" xml:space="preserve"><value>Pincode opslaan</value></data>
+  <data name="WindowsUnlockProfile" xml:space="preserve"><value>Ontgrendelen</value></data>
 </root>

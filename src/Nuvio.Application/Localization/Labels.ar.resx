@@ -239,4 +239,20 @@
   <data name="WindowsSearchPlaceholder" xml:space="preserve"><value>البحث بالعنوان أو النوع</value></data>
   <data name="WindowsSeason" xml:space="preserve"><value>الموسم</value></data>
   <data name="WindowsTitles" xml:space="preserve"><value>العناوين</value></data>
+  <data name="ComposePlayerBrightness" xml:space="preserve"><value>السطوع</value></data>
+  <data name="ComposePlayerBrightnessLevel" xml:space="preserve"><value>السطوع %1$s</value></data>
+  <data name="ComposePlayerShowElapsedTime" xml:space="preserve"><value>إظهار الوقت المنقضي</value></data>
+  <data name="ComposePlayerShowRemainingTime" xml:space="preserve"><value>إظهار الوقت المتبقي</value></data>
+  <data name="StreamsOpenExternalPlayer" xml:space="preserve"><value>فتح في مشغل خارجي</value></data>
+  <data name="SubtitleFont" xml:space="preserve"><value>الخط</value></data>
+  <data name="WindowsChangePin" xml:space="preserve"><value>تغيير رمز PIN</value></data>
+  <data name="WindowsConfirmPin" xml:space="preserve"><value>تأكيد رمز PIN</value></data>
+  <data name="WindowsExitPip" xml:space="preserve"><value>الخروج من وضع صورة داخل صورة</value></data>
+  <data name="WindowsFourDigitPin" xml:space="preserve"><value>رمز PIN من 4 أرقام</value></data>
+  <data name="WindowsMuteMic" xml:space="preserve"><value>كتم الميكروفون</value></data>
+  <data name="WindowsOpeningVideo" xml:space="preserve"><value>جارٍ فتح الفيديو</value></data>
+  <data name="WindowsPreparingVideo" xml:space="preserve"><value>جارٍ تجهيز الفيديو</value></data>
+  <data name="WindowsRefreshProfiles" xml:space="preserve"><value>تحديث الملفات الشخصية</value></data>
+  <data name="WindowsSavePin" xml:space="preserve"><value>حفظ رمز PIN</value></data>
+  <data name="WindowsUnlockProfile" xml:space="preserve"><value>فتح</value></data>
 </root>

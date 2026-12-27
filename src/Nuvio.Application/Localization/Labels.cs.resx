@@ -212,4 +212,16 @@
   <data name="WindowsSearchPlaceholder" xml:space="preserve"><value>Hledat podle názvu nebo žánru</value></data>
   <data name="WindowsSeason" xml:space="preserve"><value>Řada</value></data>
   <data name="WindowsTitles" xml:space="preserve"><value>Tituly</value></data>
+  <data name="ComposePlayerBrightnessLevel" xml:space="preserve"><value>Jas %1$s</value></data>
+  <data name="StreamsOpenExternalPlayer" xml:space="preserve"><value>Otevřít v externím přehrávači</value></data>
+  <data name="WindowsChangePin" xml:space="preserve"><value>Změnit PIN</value></data>
+  <data name="WindowsConfirmPin" xml:space="preserve"><value>Potvrdit PIN</value></data>
+  <data name="WindowsExitPip" xml:space="preserve"><value>Ukončit režim obrazu v obraze</value></data>
+  <data name="WindowsFourDigitPin" xml:space="preserve"><value>Čtyřmístný PIN</value></data>
+  <data name="WindowsMuteMic" xml:space="preserve"><value>Ztlumit mikrofon</value></data>
+  <data name="WindowsOpeningVideo" xml:space="preserve"><value>Otevírání videa</value></data>
+  <data name="WindowsPreparingVideo" xml:space="preserve"><value>Příprava videa</value></data>
+  <data name="WindowsRefreshProfiles" xml:space="preserve"><value>Obnovit profily</value></data>
+  <data name="WindowsSavePin" xml:space="preserve"><value>Uložit PIN</value></data>
+  <data name="WindowsUnlockProfile" xml:space="preserve"><value>Odemknout</value></data>
 </root>

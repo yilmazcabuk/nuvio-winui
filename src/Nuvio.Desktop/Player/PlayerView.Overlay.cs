@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media.Animation;
+using Nuvio.Application.Localization;
 using Nuvio.Application.Player;
 using Nuvio.Application.Player.Controls;
 using global::Windows.UI.ViewManagement;
@@ -75,7 +76,7 @@ public sealed partial class PlayerView
             Opening.Visibility = VisibleWhen(loading);
             LoadingRing.IsActive = loading && _overlay.Animate;
         }
-        string? text = loading ? (state.Duration > TimeSpan.Zero ? "Preparing video" : "Opening video") : null;
+        string? text = loading ? UiStrings.Current[state.Duration > TimeSpan.Zero ? LabelKey.WindowsPreparingVideo : LabelKey.WindowsOpeningVideo] : null;
         if (text != null && LoadingLabel.Text != text) LoadingLabel.Text = text;
         if (_overlay.StartLoadingAnimation(text))
         {
@@ -227,7 +228,7 @@ public sealed partial class PlayerView
         IsFullscreen = sender.Presenter.Kind == AppWindowPresenterKind.FullScreen;
         _compact = sender.Presenter.Kind == AppWindowPresenterKind.CompactOverlay;
         if (!_compact && _locked) UnlockControls();
-        var label = _compact ? "Exit picture in picture" : "Picture in picture";
+        var label = UiStrings.Current[_compact ? LabelKey.WindowsExitPip : LabelKey.ComposePlayerPictureInPicture];
         AutomationProperties.SetName(PictureInPicture, label);
         ToolTipService.SetToolTip(PictureInPicture, $"{label} (P)");
         ArrangeControls();

@@ -234,4 +234,19 @@
   <data name="WindowsSearchPlaceholder" xml:space="preserve"><value>Traži po naslovu ili žanru</value></data>
   <data name="WindowsSeason" xml:space="preserve"><value>Sezona</value></data>
   <data name="WindowsTitles" xml:space="preserve"><value>Naslovi</value></data>
+  <data name="ComposePlayerBrightness" xml:space="preserve"><value>Svjetlina</value></data>
+  <data name="ComposePlayerBrightnessLevel" xml:space="preserve"><value>Svjetlina %1$s</value></data>
+  <data name="ComposePlayerShowElapsedTime" xml:space="preserve"><value>Prikaži proteklo vrijeme</value></data>
+  <data name="ComposePlayerShowRemainingTime" xml:space="preserve"><value>Prikaži preostalo vrijeme</value></data>
+  <data name="StreamsOpenExternalPlayer" xml:space="preserve"><value>Otvori u vanjskom reproduktoru</value></data>
+  <data name="WindowsChangePin" xml:space="preserve"><value>Promijeni PIN</value></data>
+  <data name="WindowsConfirmPin" xml:space="preserve"><value>Potvrdi PIN</value></data>
+  <data name="WindowsExitPip" xml:space="preserve"><value>Izađi iz slike u slici</value></data>
+  <data name="WindowsFourDigitPin" xml:space="preserve"><value>Četveroznamenkasti PIN</value></data>
+  <data name="WindowsMuteMic" xml:space="preserve"><value>Isključi mikrofon</value></data>
+  <data name="WindowsOpeningVideo" xml:space="preserve"><value>Otvaranje videa</value></data>
+  <data name="WindowsPreparingVideo" xml:space="preserve"><value>Priprema videa</value></data>
+  <data name="WindowsRefreshProfiles" xml:space="preserve"><value>Osvježi profile</value></data>
+  <data name="WindowsSavePin" xml:space="preserve"><value>Spremi PIN</value></data>
+  <data name="WindowsUnlockProfile" xml:space="preserve"><value>Otključaj</value></data>
 </root>

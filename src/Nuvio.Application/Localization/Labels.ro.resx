@@ -200,4 +200,16 @@
   <data name="WindowsSearchPlaceholder" xml:space="preserve"><value>Caută după titlu sau gen</value></data>
   <data name="WindowsSeason" xml:space="preserve"><value>Sezon</value></data>
   <data name="WindowsTitles" xml:space="preserve"><value>Titluri</value></data>
+  <data name="ComposePlayerBrightnessLevel" xml:space="preserve"><value>Luminozitate %1$s</value></data>
+  <data name="StreamsOpenExternalPlayer" xml:space="preserve"><value>Deschide în player extern</value></data>
+  <data name="WindowsChangePin" xml:space="preserve"><value>Schimbă PIN-ul</value></data>
+  <data name="WindowsConfirmPin" xml:space="preserve"><value>Confirmă PIN-ul</value></data>
+  <data name="WindowsExitPip" xml:space="preserve"><value>Ieși din modul imagine în imagine</value></data>
+  <data name="WindowsFourDigitPin" xml:space="preserve"><value>PIN de patru cifre</value></data>
+  <data name="WindowsMuteMic" xml:space="preserve"><value>Oprește microfonul</value></data>
+  <data name="WindowsOpeningVideo" xml:space="preserve"><value>Se deschide videoclipul</value></data>
+  <data name="WindowsPreparingVideo" xml:space="preserve"><value>Se pregătește videoclipul</value></data>
+  <data name="WindowsRefreshProfiles" xml:space="preserve"><value>Reîncarcă profilurile</value></data>
+  <data name="WindowsSavePin" xml:space="preserve"><value>Salvează PIN-ul</value></data>
+  <data name="WindowsUnlockProfile" xml:space="preserve"><value>Deblochează</value></data>
 </root>

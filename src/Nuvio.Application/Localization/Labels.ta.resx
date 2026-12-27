@@ -236,4 +236,20 @@
   <data name="WindowsSearchPlaceholder" xml:space="preserve"><value>தலைப்பு அல்லது வகை மூலம் தேடு</value></data>
   <data name="WindowsSeason" xml:space="preserve"><value>பருவம்</value></data>
   <data name="WindowsTitles" xml:space="preserve"><value>தலைப்புகள்</value></data>
+  <data name="ComposePlayerBrightness" xml:space="preserve"><value>பிரகாசம்</value></data>
+  <data name="ComposePlayerBrightnessLevel" xml:space="preserve"><value>பிரகாசம் %1$s</value></data>
+  <data name="ComposePlayerShowElapsedTime" xml:space="preserve"><value>கடந்த நேரத்தைக் காட்டு</value></data>
+  <data name="ComposePlayerShowRemainingTime" xml:space="preserve"><value>மீதமுள்ள நேரத்தைக் காட்டு</value></data>
+  <data name="StreamsOpenExternalPlayer" xml:space="preserve"><value>வெளிப்புற பிளேயரில் திற</value></data>
+  <data name="SubtitleFont" xml:space="preserve"><value>எழுத்துரு</value></data>
+  <data name="WindowsChangePin" xml:space="preserve"><value>PIN மாற்று</value></data>
+  <data name="WindowsConfirmPin" xml:space="preserve"><value>PIN உறுதிப்படுத்து</value></data>
+  <data name="WindowsExitPip" xml:space="preserve"><value>படத்திற்குள் படம் பயன்முறையிலிருந்து வெளியேறு</value></data>
+  <data name="WindowsFourDigitPin" xml:space="preserve"><value>நான்கு இலக்க PIN</value></data>
+  <data name="WindowsMuteMic" xml:space="preserve"><value>ஒலிவாங்கியை முடக்கு</value></data>
+  <data name="WindowsOpeningVideo" xml:space="preserve"><value>காணொளி திறக்கப்படுகிறது</value></data>
+  <data name="WindowsPreparingVideo" xml:space="preserve"><value>காணொளி தயாராகிறது</value></data>
+  <data name="WindowsRefreshProfiles" xml:space="preserve"><value>சுயவிவரங்களைப் புதுப்பி</value></data>
+  <data name="WindowsSavePin" xml:space="preserve"><value>PIN சேமி</value></data>
+  <data name="WindowsUnlockProfile" xml:space="preserve"><value>திற</value></data>
 </root>

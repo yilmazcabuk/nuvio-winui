@@ -271,4 +271,20 @@
   <data name="WindowsSearchPlaceholder" xml:space="preserve"><value>Search by title or genre</value><comment>windows_search_placeholder</comment></data>
   <data name="WindowsSeason" xml:space="preserve"><value>Season</value><comment>windows_season</comment></data>
   <data name="WindowsTitles" xml:space="preserve"><value>Titles</value><comment>windows_titles</comment></data>
+  <data name="ComposePlayerBrightness" xml:space="preserve"><value>Brightness</value><comment>compose_player_brightness</comment></data>
+  <data name="ComposePlayerBrightnessLevel" xml:space="preserve"><value>Brightness %1$s</value><comment>compose_player_brightness_level</comment></data>
+  <data name="ComposePlayerShowElapsedTime" xml:space="preserve"><value>Show elapsed time</value><comment>compose_player_show_elapsed_time</comment></data>
+  <data name="ComposePlayerShowRemainingTime" xml:space="preserve"><value>Show remaining time</value><comment>compose_player_show_remaining_time</comment></data>
+  <data name="StreamsOpenExternalPlayer" xml:space="preserve"><value>Open in external player</value><comment>streams_open_external_player</comment></data>
+  <data name="SubtitleFont" xml:space="preserve"><value>Font</value><comment>subtitle_font</comment></data>
+  <data name="WindowsChangePin" xml:space="preserve"><value>Change PIN</value><comment>windows_change_pin</comment></data>
+  <data name="WindowsConfirmPin" xml:space="preserve"><value>Confirm PIN</value><comment>windows_confirm_pin</comment></data>
+  <data name="WindowsExitPip" xml:space="preserve"><value>Exit picture in picture</value><comment>windows_exit_pip</comment></data>
+  <data name="WindowsFourDigitPin" xml:space="preserve"><value>Four-digit PIN</value><comment>windows_four_digit_pin</comment></data>
+  <data name="WindowsMuteMic" xml:space="preserve"><value>Mute mic</value><comment>windows_mute_mic</comment></data>
+  <data name="WindowsOpeningVideo" xml:space="preserve"><value>Opening video</value><comment>windows_opening_video</comment></data>
+  <data name="WindowsPreparingVideo" xml:space="preserve"><value>Preparing video</value><comment>windows_preparing_video</comment></data>
+  <data name="WindowsRefreshProfiles" xml:space="preserve"><value>Refresh profiles</value><comment>windows_refresh_profiles</comment></data>
+  <data name="WindowsSavePin" xml:space="preserve"><value>Save PIN</value><comment>windows_save_pin</comment></data>
+  <data name="WindowsUnlockProfile" xml:space="preserve"><value>Unlock</value><comment>windows_unlock_profile</comment></data>
 </root>

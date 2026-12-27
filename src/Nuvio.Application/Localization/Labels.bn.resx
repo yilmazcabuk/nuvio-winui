@@ -238,4 +238,20 @@
   <data name="WindowsSearchPlaceholder" xml:space="preserve"><value>শিরোনাম বা ধরন দিয়ে খুঁজুন</value></data>
   <data name="WindowsSeason" xml:space="preserve"><value>সিজন</value></data>
   <data name="WindowsTitles" xml:space="preserve"><value>শিরোনাম</value></data>
+  <data name="ComposePlayerBrightness" xml:space="preserve"><value>উজ্জ্বলতা</value></data>
+  <data name="ComposePlayerBrightnessLevel" xml:space="preserve"><value>উজ্জ্বলতা %1$s</value></data>
+  <data name="ComposePlayerShowElapsedTime" xml:space="preserve"><value>অতিবাহিত সময় দেখান</value></data>
+  <data name="ComposePlayerShowRemainingTime" xml:space="preserve"><value>বাকি সময় দেখান</value></data>
+  <data name="StreamsOpenExternalPlayer" xml:space="preserve"><value>এক্সটার্নাল প্লেয়ারে খুলুন</value></data>
+  <data name="SubtitleFont" xml:space="preserve"><value>ফন্ট</value></data>
+  <data name="WindowsChangePin" xml:space="preserve"><value>পিন বদলান</value></data>
+  <data name="WindowsConfirmPin" xml:space="preserve"><value>পিন নিশ্চিত করুন</value></data>
+  <data name="WindowsExitPip" xml:space="preserve"><value>পিকচার-ইন-পিকচার থেকে বের হন</value></data>
+  <data name="WindowsFourDigitPin" xml:space="preserve"><value>চার অঙ্কের পিন</value></data>
+  <data name="WindowsMuteMic" xml:space="preserve"><value>মাইক বন্ধ করুন</value></data>
+  <data name="WindowsOpeningVideo" xml:space="preserve"><value>ভিডিও খোলা হচ্ছে</value></data>
+  <data name="WindowsPreparingVideo" xml:space="preserve"><value>ভিডিও প্রস্তুত হচ্ছে</value></data>
+  <data name="WindowsRefreshProfiles" xml:space="preserve"><value>প্রোফাইল রিফ্রেশ করুন</value></data>
+  <data name="WindowsSavePin" xml:space="preserve"><value>পিন সংরক্ষণ করুন</value></data>
+  <data name="WindowsUnlockProfile" xml:space="preserve"><value>আনলক করুন</value></data>
 </root>

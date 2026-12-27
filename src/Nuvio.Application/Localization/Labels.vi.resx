@@ -263,4 +263,20 @@
   <data name="WindowsSearchPlaceholder" xml:space="preserve"><value>Tìm theo tiêu đề hoặc thể loại</value></data>
   <data name="WindowsSeason" xml:space="preserve"><value>Mùa</value></data>
   <data name="WindowsTitles" xml:space="preserve"><value>Tiêu đề</value></data>
+  <data name="ComposePlayerBrightness" xml:space="preserve"><value>Độ sáng</value></data>
+  <data name="ComposePlayerBrightnessLevel" xml:space="preserve"><value>Độ sáng %1$s</value></data>
+  <data name="ComposePlayerShowElapsedTime" xml:space="preserve"><value>Hiển thị thời gian đã phát</value></data>
+  <data name="ComposePlayerShowRemainingTime" xml:space="preserve"><value>Hiển thị thời gian còn lại</value></data>
+  <data name="StreamsOpenExternalPlayer" xml:space="preserve"><value>Mở bằng trình phát bên ngoài</value></data>
+  <data name="SubtitleFont" xml:space="preserve"><value>Phông chữ</value></data>
+  <data name="WindowsChangePin" xml:space="preserve"><value>Đổi mã PIN</value></data>
+  <data name="WindowsConfirmPin" xml:space="preserve"><value>Xác nhận mã PIN</value></data>
+  <data name="WindowsExitPip" xml:space="preserve"><value>Thoát chế độ hình trong hình</value></data>
+  <data name="WindowsFourDigitPin" xml:space="preserve"><value>Mã PIN 4 chữ số</value></data>
+  <data name="WindowsMuteMic" xml:space="preserve"><value>Tắt micrô</value></data>
+  <data name="WindowsOpeningVideo" xml:space="preserve"><value>Đang mở video</value></data>
+  <data name="WindowsPreparingVideo" xml:space="preserve"><value>Đang chuẩn bị video</value></data>
+  <data name="WindowsRefreshProfiles" xml:space="preserve"><value>Làm mới hồ sơ</value></data>
+  <data name="WindowsSavePin" xml:space="preserve"><value>Lưu mã PIN</value></data>
+  <data name="WindowsUnlockProfile" xml:space="preserve"><value>Mở khóa</value></data>
 </root>

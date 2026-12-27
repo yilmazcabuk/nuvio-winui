@@ -237,4 +237,20 @@
   <data name="WindowsSearchPlaceholder" xml:space="preserve"><value>Търсене по заглавие или жанр</value></data>
   <data name="WindowsSeason" xml:space="preserve"><value>Сезон</value></data>
   <data name="WindowsTitles" xml:space="preserve"><value>Заглавия</value></data>
+  <data name="ComposePlayerBrightness" xml:space="preserve"><value>Яркост</value></data>
+  <data name="ComposePlayerBrightnessLevel" xml:space="preserve"><value>Яркост %1$s</value></data>
+  <data name="ComposePlayerShowElapsedTime" xml:space="preserve"><value>Показване на изминалото време</value></data>
+  <data name="ComposePlayerShowRemainingTime" xml:space="preserve"><value>Показване на оставащото време</value></data>
+  <data name="StreamsOpenExternalPlayer" xml:space="preserve"><value>Отвори във външен плейър</value></data>
+  <data name="SubtitleFont" xml:space="preserve"><value>Шрифт</value></data>
+  <data name="WindowsChangePin" xml:space="preserve"><value>Промени ПИН</value></data>
+  <data name="WindowsConfirmPin" xml:space="preserve"><value>Потвърди ПИН</value></data>
+  <data name="WindowsExitPip" xml:space="preserve"><value>Изход от картина в картината</value></data>
+  <data name="WindowsFourDigitPin" xml:space="preserve"><value>Четирицифрен ПИН</value></data>
+  <data name="WindowsMuteMic" xml:space="preserve"><value>Заглуши микрофона</value></data>
+  <data name="WindowsOpeningVideo" xml:space="preserve"><value>Отваряне на видео</value></data>
+  <data name="WindowsPreparingVideo" xml:space="preserve"><value>Подготовка на видео</value></data>
+  <data name="WindowsRefreshProfiles" xml:space="preserve"><value>Обнови профилите</value></data>
+  <data name="WindowsSavePin" xml:space="preserve"><value>Запази ПИН</value></data>
+  <data name="WindowsUnlockProfile" xml:space="preserve"><value>Отключи</value></data>
 </root>

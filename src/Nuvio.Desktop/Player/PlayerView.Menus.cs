@@ -30,7 +30,8 @@ public sealed partial class PlayerView
     internal void EnableExternal(string player, Action open)
     {
         _external = open;
-        var label = PlayerLayout.ExternalLabel(true, player)!;
+        var label = string.IsNullOrWhiteSpace(player) ? UiStrings.Current[LabelKey.StreamsOpenExternalPlayer]
+            : PlayerLayout.ExternalLabel(true, player)!;
         AutomationProperties.SetName(External, label);
         ToolTipService.SetToolTip(External, label);
     }
@@ -167,15 +168,15 @@ public sealed partial class PlayerView
             RefreshResolution();
         }
 
-        var label = Label($"Brightness  {video.Brightness:P0}", true);
+        var label = Label(UiStrings.Current.Format(LabelKey.ComposePlayerBrightnessLevel, $"{video.Brightness:P0}"), true);
         var slider = new Slider
         {
             Minimum = 0, Maximum = 100, StepFrequency = 1, Value = video.Brightness * 100, Margin = new(12, 0, 12, 0)
         };
-        AutomationProperties.SetName(slider, "Brightness");
+        AutomationProperties.SetName(slider, UiStrings.Current[LabelKey.ComposePlayerBrightness]);
         slider.ValueChanged += (_, args) =>
         {
-            label.Text = $"Brightness  {args.NewValue:0}%";
+            label.Text = UiStrings.Current.Format(LabelKey.ComposePlayerBrightnessLevel, $"{args.NewValue:0}%");
             video.SetBrightness((float)args.NewValue / 100);
         };
         PanelRows.Children.Add(slider);
@@ -260,7 +261,7 @@ public sealed partial class PlayerView
         _operation?.Cancel();
         using var request = _operation = new CancellationTokenSource();
         if (next) action.IsEnabled = false;
-        status.Text = "Finding streams…";
+        status.Text = UiStrings.Current[LabelKey.StreamsFindingStreams];
         Show(status, true);
         try
         {

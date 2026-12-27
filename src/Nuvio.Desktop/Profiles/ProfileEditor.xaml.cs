@@ -47,7 +47,7 @@ public sealed partial class ProfileEditor : ContentDialog
         var actions = new List<Choice> { new(UiStrings.Current[LabelKey.ProfileEditEditTitle], Operation.Identity) };
         if (profile != null)
         {
-            actions.Add(new(profile.PinEnabled ? "Change PIN" : UiStrings.Current[LabelKey.ProfileSetPinLock], Operation.SetPin));
+            actions.Add(new(profile.PinEnabled ? UiStrings.Current[LabelKey.WindowsChangePin] : UiStrings.Current[LabelKey.ProfileSetPinLock], Operation.SetPin));
             if (profile.PinEnabled) actions.Add(new(UiStrings.Current[LabelKey.ProfileRemovePinLock], Operation.ClearPin));
             if (profile.CanDelete()) actions.Add(new(UiStrings.Current[LabelKey.ProfileDeleteTitle], Operation.Delete));
         }
@@ -124,7 +124,7 @@ public sealed partial class ProfileEditor : ContentDialog
         {
             Operation.Delete => UiStrings.Current[LabelKey.ProfileDeleteTitle],
             Operation.ClearPin => UiStrings.Current[LabelKey.ProfileRemovePinLock],
-            Operation.SetPin => "Save PIN",
+            Operation.SetPin => UiStrings.Current[LabelKey.WindowsSavePin],
             _ => profile == null ? UiStrings.Current[LabelKey.ProfileCreateProfile] : UiStrings.Current[LabelKey.CollectionsEditorSaveChanges]
         };
     }

@@ -127,13 +127,13 @@
                 </ItemsControl>
                 <StackPanel Visibility="{Binding ShowPin}" Width="270" Spacing="16" HorizontalAlignment="Center">
                     <PasswordBox x:Name="Pin" InputScope="NumericPin" PasswordRevealMode="Hidden" Height="54" MaxLength="4"
-                                 AutomationProperties.Name="Four-digit PIN" AutomationProperties.AutomationId="ProfilePin"
+                                 AutomationProperties.Name="{loc:Label Key=WindowsFourDigitPin}" AutomationProperties.AutomationId="ProfilePin"
                                  VerticalContentAlignment="Center" FontSize="20" CornerRadius="14" IsEnabled="{Binding Available}"
-                                 PlaceholderText="Four-digit PIN" FontFamily="{StaticResource BodyFace}" KeyDown="PinKey"/>
+                                 PlaceholderText="{loc:Label Key=WindowsFourDigitPin}" FontFamily="{StaticResource BodyFace}" KeyDown="PinKey"/>
                     <Grid ColumnSpacing="12">
                         <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
                         <Button Style="{StaticResource NuvioButton}" Content="{loc:Label Key=ActionBack}" Click="Back"/>
-                        <Button Grid.Column="1" Style="{StaticResource PrimaryButton}" Content="Unlock" Click="Unlock"
+                        <Button Grid.Column="1" Style="{StaticResource PrimaryButton}" Content="{loc:Label Key=WindowsUnlockProfile}" Click="Unlock"
                                 IsEnabled="{Binding Available}" AutomationProperties.AutomationId="UnlockProfile"/>
                     </Grid>
                 </StackPanel>
@@ -143,7 +143,7 @@
                     <ProgressRing Width="20" Height="20" IsActive="True"/>
                     <TextBlock Foreground="{StaticResource SecondaryText}" Text="{Binding BusyLabel}"/>
                 </StackPanel>
-                <Button Style="{StaticResource PrimaryButton}" Content="Refresh profiles" Click="Refresh"
+                <Button Style="{StaticResource PrimaryButton}" Content="{loc:Label Key=WindowsRefreshProfiles}" Click="Refresh"
                         Visibility="{Binding RetryVisible}" IsEnabled="{Binding Available}" Margin="0,16,0,0"/>
                 <CheckBox x:Name="RememberSelection" Content="{loc:Label Key=SettingsAdvancedRememberLastProfile}"
                           ToolTipService.ToolTip="{loc:Label Key=SettingsAdvancedRememberLastProfileDescription}"

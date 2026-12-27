@@ -68,6 +68,23 @@ public sealed class UiStringsTests
     }
 
     [Fact]
+    public void XamlLabelsUseKnownKeysOnlyOnTextProperties()
+    {
+        string[] properties = ["Text", "AutomationProperties.Name", "Content", "ToolTipService.ToolTip", "Header",
+            "CloseButtonText", "PrimaryButtonText", "SecondaryButtonText", "PlaceholderText", "Title"];
+        var desktop = Path.Combine(ResourceFolder(), "../../Nuvio.Desktop");
+        foreach (var folder in new[] { "Home", "Profiles", "Details", "Streams", "Player" })
+        foreach (var file in Directory.GetFiles(Path.Combine(desktop, folder), "*.xaml"))
+        foreach (var attribute in XDocument.Load(file).Descendants().Attributes())
+        {
+            if (!attribute.Value.StartsWith("{loc:Label ", StringComparison.Ordinal)) continue;
+            Assert.Contains(attribute.Name.LocalName, properties);
+            var label = Regex.Match(attribute.Value, @"^\{loc:Label Key=(\w+)(?:, Shortcut=\w+)?\}$");
+            Assert.True(label.Success && Enum.IsDefined(typeof(LabelKey), label.Groups[1].Value), $"{file} {attribute}");
+        }
+    }
+
+    [Fact]
     public void SourceKeysMapUniquelyToTypedLabelsAndPluralForms()
     {
         var neutral = XDocument.Load(Path.Combine(ResourceFolder(), "Labels.resx")).Root!.Elements("data");
@@ -170,7 +187,7 @@ public sealed class UiStringsTests
                     LabelKey.ComposePlayerPanelChapters or LabelKey.ProfileLabelNumber
                         or LabelKey.EpisodesSeason => strings.Format(key, 5),
                     LabelKey.ComposePlayerEpisodeCodeFull or LabelKey.ContinueWatchingUpNextEpisode => strings.Format(key, 2, 8),
-                    LabelKey.ComposePlayerChapterRemaining or LabelKey.ComposePlayerVolumeLevel
+                    LabelKey.ComposePlayerChapterRemaining or LabelKey.ComposePlayerVolumeLevel or LabelKey.ComposePlayerBrightnessLevel
                         or LabelKey.StreamsResumeFromTime or LabelKey.PinEnterFor => strings.Format(key, "5m"),
                     _ => strings[key]
                 };

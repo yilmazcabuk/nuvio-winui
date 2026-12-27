@@ -220,4 +220,19 @@
   <data name="WindowsSearchPlaceholder" xml:space="preserve"><value>Søk etter tittel eller sjanger</value></data>
   <data name="WindowsSeason" xml:space="preserve"><value>Sesong</value></data>
   <data name="WindowsTitles" xml:space="preserve"><value>Titler</value></data>
+  <data name="ComposePlayerBrightness" xml:space="preserve"><value>Lysstyrke</value></data>
+  <data name="ComposePlayerBrightnessLevel" xml:space="preserve"><value>Lysstyrke %1$s</value></data>
+  <data name="ComposePlayerShowElapsedTime" xml:space="preserve"><value>Vis medgått tid</value></data>
+  <data name="ComposePlayerShowRemainingTime" xml:space="preserve"><value>Vis gjenstående tid</value></data>
+  <data name="StreamsOpenExternalPlayer" xml:space="preserve"><value>Åpne i ekstern avspiller</value></data>
+  <data name="WindowsChangePin" xml:space="preserve"><value>Endre PIN-kode</value></data>
+  <data name="WindowsConfirmPin" xml:space="preserve"><value>Bekreft PIN-kode</value></data>
+  <data name="WindowsExitPip" xml:space="preserve"><value>Avslutt bilde-i-bilde</value></data>
+  <data name="WindowsFourDigitPin" xml:space="preserve"><value>Firesifret PIN-kode</value></data>
+  <data name="WindowsMuteMic" xml:space="preserve"><value>Demp mikrofon</value></data>
+  <data name="WindowsOpeningVideo" xml:space="preserve"><value>Åpner video</value></data>
+  <data name="WindowsPreparingVideo" xml:space="preserve"><value>Klargjør video</value></data>
+  <data name="WindowsRefreshProfiles" xml:space="preserve"><value>Oppdater profiler</value></data>
+  <data name="WindowsSavePin" xml:space="preserve"><value>Lagre PIN-kode</value></data>
+  <data name="WindowsUnlockProfile" xml:space="preserve"><value>Lås opp</value></data>
 </root>

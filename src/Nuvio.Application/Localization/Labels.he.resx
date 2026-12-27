@@ -258,4 +258,20 @@
   <data name="WindowsSearchPlaceholder" xml:space="preserve"><value>חיפוש לפי כותר או סוגה</value></data>
   <data name="WindowsSeason" xml:space="preserve"><value>עונה</value></data>
   <data name="WindowsTitles" xml:space="preserve"><value>כותרים</value></data>
+  <data name="ComposePlayerBrightness" xml:space="preserve"><value>בהירות</value></data>
+  <data name="ComposePlayerBrightnessLevel" xml:space="preserve"><value>בהירות %1$s</value></data>
+  <data name="ComposePlayerShowElapsedTime" xml:space="preserve"><value>הצגת זמן שחלף</value></data>
+  <data name="ComposePlayerShowRemainingTime" xml:space="preserve"><value>הצגת זמן שנותר</value></data>
+  <data name="StreamsOpenExternalPlayer" xml:space="preserve"><value>פתיחה בנגן חיצוני</value></data>
+  <data name="SubtitleFont" xml:space="preserve"><value>גופן</value></data>
+  <data name="WindowsChangePin" xml:space="preserve"><value>שינוי קוד</value></data>
+  <data name="WindowsConfirmPin" xml:space="preserve"><value>אישור קוד</value></data>
+  <data name="WindowsExitPip" xml:space="preserve"><value>יציאה ממצב תמונה בתוך תמונה</value></data>
+  <data name="WindowsFourDigitPin" xml:space="preserve"><value>קוד בן 4 ספרות</value></data>
+  <data name="WindowsMuteMic" xml:space="preserve"><value>השתקת המיקרופון</value></data>
+  <data name="WindowsOpeningVideo" xml:space="preserve"><value>פתיחת הסרטון</value></data>
+  <data name="WindowsPreparingVideo" xml:space="preserve"><value>הכנת הסרטון</value></data>
+  <data name="WindowsRefreshProfiles" xml:space="preserve"><value>רענון פרופילים</value></data>
+  <data name="WindowsSavePin" xml:space="preserve"><value>שמירת קוד</value></data>
+  <data name="WindowsUnlockProfile" xml:space="preserve"><value>פתח</value></data>
 </root>

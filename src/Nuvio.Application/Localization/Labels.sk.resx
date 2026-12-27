@@ -256,4 +256,20 @@
   <data name="WindowsSearchPlaceholder" xml:space="preserve"><value>Hľadať podľa názvu alebo žánru</value></data>
   <data name="WindowsSeason" xml:space="preserve"><value>Séria</value></data>
   <data name="WindowsTitles" xml:space="preserve"><value>Tituly</value></data>
+  <data name="ComposePlayerBrightness" xml:space="preserve"><value>Jas</value></data>
+  <data name="ComposePlayerBrightnessLevel" xml:space="preserve"><value>Jas %1$s</value></data>
+  <data name="ComposePlayerShowElapsedTime" xml:space="preserve"><value>Zobraziť uplynulý čas</value></data>
+  <data name="ComposePlayerShowRemainingTime" xml:space="preserve"><value>Zobraziť zostávajúci čas</value></data>
+  <data name="StreamsOpenExternalPlayer" xml:space="preserve"><value>Otvoriť v externom prehrávači</value></data>
+  <data name="SubtitleFont" xml:space="preserve"><value>Písmo</value></data>
+  <data name="WindowsChangePin" xml:space="preserve"><value>Zmeniť PIN</value></data>
+  <data name="WindowsConfirmPin" xml:space="preserve"><value>Potvrdiť PIN</value></data>
+  <data name="WindowsExitPip" xml:space="preserve"><value>Ukončiť režim obrazu v obraze</value></data>
+  <data name="WindowsFourDigitPin" xml:space="preserve"><value>Štvormiestny PIN</value></data>
+  <data name="WindowsMuteMic" xml:space="preserve"><value>Stlmiť mikrofón</value></data>
+  <data name="WindowsOpeningVideo" xml:space="preserve"><value>Otváranie videa</value></data>
+  <data name="WindowsPreparingVideo" xml:space="preserve"><value>Príprava videa</value></data>
+  <data name="WindowsRefreshProfiles" xml:space="preserve"><value>Obnoviť profily</value></data>
+  <data name="WindowsSavePin" xml:space="preserve"><value>Uložiť PIN</value></data>
+  <data name="WindowsUnlockProfile" xml:space="preserve"><value>Odomknúť</value></data>
 </root>

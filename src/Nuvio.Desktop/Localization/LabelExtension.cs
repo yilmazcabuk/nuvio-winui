@@ -7,5 +7,11 @@ namespace Nuvio.Desktop.Localization;
 public sealed class LabelExtension : MarkupExtension
 {
     public LabelKey Key { get; set; }
-    protected override object ProvideValue() => UiStrings.Current[Key];
+    public string? Shortcut { get; set; }
+
+    protected override object ProvideValue()
+    {
+        var text = UiStrings.Current[Key];
+        return string.IsNullOrEmpty(Shortcut) ? text : $"{text} ({Shortcut})";
+    }
 }

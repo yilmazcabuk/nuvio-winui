@@ -263,4 +263,20 @@
   <data name="WindowsSearchPlaceholder" xml:space="preserve"><value>Αναζήτηση με τίτλο ή είδος</value></data>
   <data name="WindowsSeason" xml:space="preserve"><value>Σεζόν</value></data>
   <data name="WindowsTitles" xml:space="preserve"><value>Τίτλοι</value></data>
+  <data name="ComposePlayerBrightness" xml:space="preserve"><value>Φωτεινότητα</value></data>
+  <data name="ComposePlayerBrightnessLevel" xml:space="preserve"><value>Φωτεινότητα %1$s</value></data>
+  <data name="ComposePlayerShowElapsedTime" xml:space="preserve"><value>Εμφάνιση χρόνου που έχει περάσει</value></data>
+  <data name="ComposePlayerShowRemainingTime" xml:space="preserve"><value>Εμφάνιση χρόνου που απομένει</value></data>
+  <data name="StreamsOpenExternalPlayer" xml:space="preserve"><value>Άνοιγμα σε εξωτερικό πρόγραμμα αναπαραγωγής</value></data>
+  <data name="SubtitleFont" xml:space="preserve"><value>Γραμματοσειρά</value></data>
+  <data name="WindowsChangePin" xml:space="preserve"><value>Αλλαγή PIN</value></data>
+  <data name="WindowsConfirmPin" xml:space="preserve"><value>Επιβεβαίωση PIN</value></data>
+  <data name="WindowsExitPip" xml:space="preserve"><value>Έξοδος από εικόνα σε εικόνα</value></data>
+  <data name="WindowsFourDigitPin" xml:space="preserve"><value>Τετραψήφιο PIN</value></data>
+  <data name="WindowsMuteMic" xml:space="preserve"><value>Σίγαση μικροφώνου</value></data>
+  <data name="WindowsOpeningVideo" xml:space="preserve"><value>Άνοιγμα βίντεο</value></data>
+  <data name="WindowsPreparingVideo" xml:space="preserve"><value>Προετοιμασία βίντεο</value></data>
+  <data name="WindowsRefreshProfiles" xml:space="preserve"><value>Ανανέωση προφίλ</value></data>
+  <data name="WindowsSavePin" xml:space="preserve"><value>Αποθήκευση PIN</value></data>
+  <data name="WindowsUnlockProfile" xml:space="preserve"><value>Ξεκλείδωμα</value></data>
 </root>

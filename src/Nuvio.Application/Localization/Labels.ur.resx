@@ -224,4 +224,19 @@
   <data name="WindowsSearchPlaceholder" xml:space="preserve"><value>عنوان یا صنف کے لحاظ سے تلاش کریں</value></data>
   <data name="WindowsSeason" xml:space="preserve"><value>سیزن</value></data>
   <data name="WindowsTitles" xml:space="preserve"><value>عنوانات</value></data>
+  <data name="ComposePlayerBrightness" xml:space="preserve"><value>روشنائی</value></data>
+  <data name="ComposePlayerBrightnessLevel" xml:space="preserve"><value>روشنائی %1$s</value></data>
+  <data name="ComposePlayerShowElapsedTime" xml:space="preserve"><value>گزرا ہوا وقت دکھائیں</value></data>
+  <data name="ComposePlayerShowRemainingTime" xml:space="preserve"><value>باقی وقت دکھائیں</value></data>
+  <data name="StreamsOpenExternalPlayer" xml:space="preserve"><value>بیرونی پلیئر میں کھولیں</value></data>
+  <data name="WindowsChangePin" xml:space="preserve"><value>پن تبدیل کریں</value></data>
+  <data name="WindowsConfirmPin" xml:space="preserve"><value>پن کی تصدیق کریں</value></data>
+  <data name="WindowsExitPip" xml:space="preserve"><value>تصویر میں تصویر سے باہر نکلیں</value></data>
+  <data name="WindowsFourDigitPin" xml:space="preserve"><value>چار ہندسوں کا پن</value></data>
+  <data name="WindowsMuteMic" xml:space="preserve"><value>مائیک بند کریں</value></data>
+  <data name="WindowsOpeningVideo" xml:space="preserve"><value>ویڈیو کھل رہی ہے</value></data>
+  <data name="WindowsPreparingVideo" xml:space="preserve"><value>ویڈیو تیار ہو رہی ہے</value></data>
+  <data name="WindowsRefreshProfiles" xml:space="preserve"><value>پروفائل تازہ کریں</value></data>
+  <data name="WindowsSavePin" xml:space="preserve"><value>پن محفوظ کریں</value></data>
+  <data name="WindowsUnlockProfile" xml:space="preserve"><value>ان لاک کریں</value></data>
 </root>

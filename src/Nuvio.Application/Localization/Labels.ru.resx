@@ -218,4 +218,16 @@
   <data name="WindowsSearchPlaceholder" xml:space="preserve"><value>Поиск по названию или жанру</value></data>
   <data name="WindowsSeason" xml:space="preserve"><value>Сезон</value></data>
   <data name="WindowsTitles" xml:space="preserve"><value>Названия</value></data>
+  <data name="ComposePlayerBrightnessLevel" xml:space="preserve"><value>Яркость %1$s</value></data>
+  <data name="StreamsOpenExternalPlayer" xml:space="preserve"><value>Открыть во внешнем проигрывателе</value></data>
+  <data name="WindowsChangePin" xml:space="preserve"><value>Изменить PIN</value></data>
+  <data name="WindowsConfirmPin" xml:space="preserve"><value>Подтвердить PIN</value></data>
+  <data name="WindowsExitPip" xml:space="preserve"><value>Выйти из режима «Картинка в картинке»</value></data>
+  <data name="WindowsFourDigitPin" xml:space="preserve"><value>PIN из 4 цифр</value></data>
+  <data name="WindowsMuteMic" xml:space="preserve"><value>Отключить микрофон</value></data>
+  <data name="WindowsOpeningVideo" xml:space="preserve"><value>Открытие видео</value></data>
+  <data name="WindowsPreparingVideo" xml:space="preserve"><value>Подготовка видео</value></data>
+  <data name="WindowsRefreshProfiles" xml:space="preserve"><value>Обновить профили</value></data>
+  <data name="WindowsSavePin" xml:space="preserve"><value>Сохранить PIN</value></data>
+  <data name="WindowsUnlockProfile" xml:space="preserve"><value>Разблокировать</value></data>
 </root>

@@ -264,4 +264,20 @@
   <data name="WindowsSearchPlaceholder" xml:space="preserve"><value>Keresés cím vagy műfaj alapján</value></data>
   <data name="WindowsSeason" xml:space="preserve"><value>Évad</value></data>
   <data name="WindowsTitles" xml:space="preserve"><value>Címek</value></data>
+  <data name="ComposePlayerBrightness" xml:space="preserve"><value>Fényerő</value></data>
+  <data name="ComposePlayerBrightnessLevel" xml:space="preserve"><value>Fényerő: %1$s</value></data>
+  <data name="ComposePlayerShowElapsedTime" xml:space="preserve"><value>Eltelt idő megjelenítése</value></data>
+  <data name="ComposePlayerShowRemainingTime" xml:space="preserve"><value>Hátralévő idő megjelenítése</value></data>
+  <data name="StreamsOpenExternalPlayer" xml:space="preserve"><value>Megnyitás külső lejátszóban</value></data>
+  <data name="SubtitleFont" xml:space="preserve"><value>Betűtípus</value></data>
+  <data name="WindowsChangePin" xml:space="preserve"><value>PIN-kód módosítása</value></data>
+  <data name="WindowsConfirmPin" xml:space="preserve"><value>PIN-kód megerősítése</value></data>
+  <data name="WindowsExitPip" xml:space="preserve"><value>Kilépés a kép a képben módból</value></data>
+  <data name="WindowsFourDigitPin" xml:space="preserve"><value>Négyjegyű PIN-kód</value></data>
+  <data name="WindowsMuteMic" xml:space="preserve"><value>Mikrofon némítása</value></data>
+  <data name="WindowsOpeningVideo" xml:space="preserve"><value>Videó megnyitása</value></data>
+  <data name="WindowsPreparingVideo" xml:space="preserve"><value>Videó előkészítése</value></data>
+  <data name="WindowsRefreshProfiles" xml:space="preserve"><value>Profilok frissítése</value></data>
+  <data name="WindowsSavePin" xml:space="preserve"><value>PIN-kód mentése</value></data>
+  <data name="WindowsUnlockProfile" xml:space="preserve"><value>Feloldás</value></data>
 </root>

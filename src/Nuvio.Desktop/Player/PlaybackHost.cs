@@ -40,7 +40,7 @@ internal sealed class PlaybackHost
     public bool CanOpenExternal { get; set; }
     public bool CanChangeSource { get; set; }
     public bool CanPlayNext { get; set; }
-    public string ExternalPlayerName { get; set; } = "external player";
+    public string ExternalPlayerName { get; set; } = "";
     public PlayerStreamLoader? LoadStreamsAsync { get; set; }
     public Action<bool, StreamPlan>? PlayStream { get; set; }
     public string? Guide { get; set; }

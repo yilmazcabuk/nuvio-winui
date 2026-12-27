@@ -225,6 +225,9 @@ public sealed partial class PlayerView : UserControl
     private void ToggleRemaining(object sender, RoutedEventArgs args)
     {
         _remaining = !_remaining;
+        var action = UiStrings.Current[_remaining ? LabelKey.ComposePlayerShowElapsedTime : LabelKey.ComposePlayerShowRemainingTime];
+        AutomationProperties.SetName(Clock, action);
+        ToolTipService.SetToolTip(Clock, action);
         _clockSeconds = -1;
         var state = _player.Snapshot;
         UpdateClock(state.Position, state.Duration);

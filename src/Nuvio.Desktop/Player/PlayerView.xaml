@@ -143,7 +143,7 @@
                     </Viewbox>
                 </Button>
                 <Button x:Name="PictureInPicture" Style="{StaticResource HeaderButton}" Click="TogglePictureInPicture"
-                        AutomationProperties.Name="{loc:Label Key=ComposePlayerPictureInPicture}" ToolTipService.ToolTip="Picture in picture (P)">
+                        AutomationProperties.Name="{loc:Label Key=ComposePlayerPictureInPicture}" ToolTipService.ToolTip="{loc:Label Key=ComposePlayerPictureInPicture, Shortcut=P}">
                     <Viewbox Width="22" Height="22">
                         <Canvas Width="24" Height="24">
                             <Path Data="M11 21H10C6.22876 21 4.34315 21 3.17157 19.8284C2 18.6569 2 16.7712 2 13V11C2 7.22876 2 5.34315 3.17157 4.17157C4.34315 3 6.22876 3 10 3H14C17.7712 3 19.6569 3 20.8284 4.17157C22 5.34315 22 7.22876 22 11" Stroke="White" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
@@ -152,7 +152,7 @@
                     </Viewbox>
                 </Button>
                 <Button x:Name="Fullscreen" Style="{StaticResource HeaderButton}" Click="ToggleFullscreen"
-                        ToolTipService.ToolTip="Fullscreen (F)" AutomationProperties.Name="{loc:Label Key=ActionFullscreen}">
+                        ToolTipService.ToolTip="{loc:Label Key=ActionFullscreen, Shortcut=F}" AutomationProperties.Name="{loc:Label Key=ActionFullscreen}">
                     <Grid>
                         <Viewbox x:Name="ExpandIcon" Width="24" Height="24">
                             <Canvas Width="24" Height="24">
@@ -173,7 +173,7 @@
                     </Grid>
                 </Button>
                 <Button x:Name="ClosePlayer" Style="{StaticResource HeaderButton}" Click="CloseClicked"
-                        ToolTipService.ToolTip="Close player (Esc)" AutomationProperties.Name="{loc:Label Key=ComposePlayerClose}">
+                        ToolTipService.ToolTip="{loc:Label Key=ComposePlayerClose, Shortcut=Esc}" AutomationProperties.Name="{loc:Label Key=ComposePlayerClose}">
                     <Viewbox x:Name="CloseIcon" Width="24" Height="24">
                         <Canvas Width="24" Height="24">
                             <Path Data="M19.0068 5L5.00684 19" Stroke="White" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
@@ -233,7 +233,7 @@
                             </Grid>
                         </Button>
                         <Button x:Name="Rewind" Style="{StaticResource PlayerButton}" Click="GoBackTen"
-                                ToolTipService.ToolTip="Back 10 seconds (J)" AutomationProperties.Name="{loc:Label Key=ComposePlayerSeekBack10}">
+                                ToolTipService.ToolTip="{loc:Label Key=ComposePlayerSeekBack10, Shortcut=J}" AutomationProperties.Name="{loc:Label Key=ComposePlayerSeekBack10}">
                             <Viewbox Width="24" Height="24">
                                 <Canvas Width="24" Height="24">
                                     <Path Data="M14 4.5L12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 7.89936 4.46819 4.3752 8 2.83209" Stroke="White" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
@@ -243,7 +243,7 @@
                             </Viewbox>
                         </Button>
                         <Button x:Name="Forward" Style="{StaticResource PlayerButton}" Click="GoForwardTen"
-                                ToolTipService.ToolTip="Forward 10 seconds (L)" AutomationProperties.Name="{loc:Label Key=ComposePlayerSeekForward10}">
+                                ToolTipService.ToolTip="{loc:Label Key=ComposePlayerSeekForward10, Shortcut=L}" AutomationProperties.Name="{loc:Label Key=ComposePlayerSeekForward10}">
                             <Viewbox Width="24" Height="24">
                                 <Canvas Width="24" Height="24">
                                     <Path Data="M10 4.5L12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12C22 7.89936 19.5318 4.3752 16 2.83209" Stroke="White" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
@@ -386,13 +386,13 @@
                             </Grid>
                         </StackPanel>
                         <Button x:Name="Clock" Background="Transparent" BorderThickness="0" Padding="0"
-                                AutomationProperties.Name="Toggle remaining time" ToolTipService.ToolTip="Toggle remaining time"
+                                AutomationProperties.Name="{loc:Label Key=ComposePlayerShowRemainingTime}" ToolTipService.ToolTip="{loc:Label Key=ComposePlayerShowRemainingTime}"
                                 Click="ToggleRemaining" FontFamily="{StaticResource BodyFace}" FontSize="18" Foreground="White"/>
                     </StackPanel>
                 </Grid>
             </Grid>
         </Grid>
-        <Button x:Name="LiveMic" Content="Mute mic" Click="MutePartyMic" Visibility="Collapsed"
+        <Button x:Name="LiveMic" Content="{loc:Label Key=WindowsMuteMic}" Click="MutePartyMic" Visibility="Collapsed"
                 HorizontalAlignment="Left" VerticalAlignment="Top" Margin="18" Padding="14,7" CornerRadius="16"
                 Background="#C0962140" Foreground="White" AutomationProperties.AutomationId="PlayerMuteMic"/>
         <Button x:Name="UnlockPlayer" Style="{StaticResource HeaderButton}" Click="UnlockControls"
@@ -417,7 +417,7 @@
                     IsHitTestVisible="False">
             <ProgressRing x:Name="LoadingRing" Width="52" Height="52" Foreground="White" IsActive="False"/>
             <TextBlock x:Name="LoadingLabel" FontFamily="{StaticResource StrongFace}" FontSize="18"
-                       Text="Opening video" AutomationProperties.LiveSetting="Polite"/>
+                       Text="{loc:Label Key=WindowsOpeningVideo}" AutomationProperties.LiveSetting="Polite"/>
         </StackPanel>
         <Border x:Name="MessagePanel" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="540"
                 Background="#CC131315" CornerRadius="18" Padding="22,14" Visibility="Collapsed" IsHitTestVisible="False">

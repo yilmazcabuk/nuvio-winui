@@ -231,4 +231,20 @@
   <data name="WindowsSearchPlaceholder" xml:space="preserve"><value>Пошук за назвою чи жанром</value></data>
   <data name="WindowsSeason" xml:space="preserve"><value>Сезон</value></data>
   <data name="WindowsTitles" xml:space="preserve"><value>Назви</value></data>
+  <data name="ComposePlayerBrightness" xml:space="preserve"><value>Яскравість</value></data>
+  <data name="ComposePlayerBrightnessLevel" xml:space="preserve"><value>Яскравість %1$s</value></data>
+  <data name="ComposePlayerShowElapsedTime" xml:space="preserve"><value>Показувати час, що минув</value></data>
+  <data name="ComposePlayerShowRemainingTime" xml:space="preserve"><value>Показувати час, що залишився</value></data>
+  <data name="StreamsOpenExternalPlayer" xml:space="preserve"><value>Відкрити у зовнішньому плеєрі</value></data>
+  <data name="SubtitleFont" xml:space="preserve"><value>Шрифт</value></data>
+  <data name="WindowsChangePin" xml:space="preserve"><value>Змінити PIN</value></data>
+  <data name="WindowsConfirmPin" xml:space="preserve"><value>Підтвердити PIN</value></data>
+  <data name="WindowsExitPip" xml:space="preserve"><value>Вийти з режиму «Зображення в зображенні»</value></data>
+  <data name="WindowsFourDigitPin" xml:space="preserve"><value>PIN із чотирьох цифр</value></data>
+  <data name="WindowsMuteMic" xml:space="preserve"><value>Вимкнути мікрофон</value></data>
+  <data name="WindowsOpeningVideo" xml:space="preserve"><value>Відкриття відео</value></data>
+  <data name="WindowsPreparingVideo" xml:space="preserve"><value>Підготовка відео</value></data>
+  <data name="WindowsRefreshProfiles" xml:space="preserve"><value>Оновити профілі</value></data>
+  <data name="WindowsSavePin" xml:space="preserve"><value>Зберегти PIN</value></data>
+  <data name="WindowsUnlockProfile" xml:space="preserve"><value>Розблокувати</value></data>
 </root>

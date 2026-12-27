@@ -70,7 +70,7 @@
         <StackPanel x:Name="PinPanel" Visibility="Collapsed" Spacing="14">
             <PasswordBox x:Name="NewPin" Header="{loc:Label Key=ProfileEnterNewPin}" InputScope="NumericPin" PasswordRevealMode="Hidden"
                          MaxLength="4" CornerRadius="12" AutomationProperties.AutomationId="NewProfilePin"/>
-            <PasswordBox x:Name="ConfirmPin" Header="Confirm PIN" InputScope="NumericPin" PasswordRevealMode="Hidden"
+            <PasswordBox x:Name="ConfirmPin" Header="{loc:Label Key=WindowsConfirmPin}" InputScope="NumericPin" PasswordRevealMode="Hidden"
                          MaxLength="4" CornerRadius="12" AutomationProperties.AutomationId="ConfirmProfilePin"/>
         </StackPanel>
         <TextBlock x:Name="Error" Visibility="Collapsed" Foreground="#FF9999" TextWrapping="Wrap"

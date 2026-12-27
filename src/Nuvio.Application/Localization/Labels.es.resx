@@ -247,4 +247,20 @@
   <data name="WindowsSearchPlaceholder" xml:space="preserve"><value>Buscar por título o género</value></data>
   <data name="WindowsSeason" xml:space="preserve"><value>Temporada</value></data>
   <data name="WindowsTitles" xml:space="preserve"><value>Títulos</value></data>
+  <data name="ComposePlayerBrightness" xml:space="preserve"><value>Brillo</value></data>
+  <data name="ComposePlayerBrightnessLevel" xml:space="preserve"><value>Brillo %1$s</value></data>
+  <data name="ComposePlayerShowElapsedTime" xml:space="preserve"><value>Mostrar tiempo transcurrido</value></data>
+  <data name="ComposePlayerShowRemainingTime" xml:space="preserve"><value>Mostrar tiempo restante</value></data>
+  <data name="StreamsOpenExternalPlayer" xml:space="preserve"><value>Abrir en reproductor externo</value></data>
+  <data name="SubtitleFont" xml:space="preserve"><value>Tipografía</value></data>
+  <data name="WindowsChangePin" xml:space="preserve"><value>Cambiar PIN</value></data>
+  <data name="WindowsConfirmPin" xml:space="preserve"><value>Confirmar PIN</value></data>
+  <data name="WindowsExitPip" xml:space="preserve"><value>Salir de imagen en imagen</value></data>
+  <data name="WindowsFourDigitPin" xml:space="preserve"><value>PIN de cuatro dígitos</value></data>
+  <data name="WindowsMuteMic" xml:space="preserve"><value>Silenciar micrófono</value></data>
+  <data name="WindowsOpeningVideo" xml:space="preserve"><value>Abriendo vídeo</value></data>
+  <data name="WindowsPreparingVideo" xml:space="preserve"><value>Preparando vídeo</value></data>
+  <data name="WindowsRefreshProfiles" xml:space="preserve"><value>Actualizar perfiles</value></data>
+  <data name="WindowsSavePin" xml:space="preserve"><value>Guardar PIN</value></data>
+  <data name="WindowsUnlockProfile" xml:space="preserve"><value>Desbloquear</value></data>
 </root>

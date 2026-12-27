@@ -271,4 +271,20 @@
   <data name="WindowsSearchPlaceholder" xml:space="preserve"><value>Başlığa veya türe göre ara</value></data>
   <data name="WindowsSeason" xml:space="preserve"><value>Sezon</value></data>
   <data name="WindowsTitles" xml:space="preserve"><value>Başlıklar</value></data>
+  <data name="ComposePlayerBrightness" xml:space="preserve"><value>Parlaklık</value></data>
+  <data name="ComposePlayerBrightnessLevel" xml:space="preserve"><value>Parlaklık %1$s</value></data>
+  <data name="ComposePlayerShowElapsedTime" xml:space="preserve"><value>Geçen süreyi göster</value></data>
+  <data name="ComposePlayerShowRemainingTime" xml:space="preserve"><value>Kalan süreyi göster</value></data>
+  <data name="StreamsOpenExternalPlayer" xml:space="preserve"><value>Harici oynatıcıda aç</value></data>
+  <data name="SubtitleFont" xml:space="preserve"><value>Yazı Tipi</value></data>
+  <data name="WindowsChangePin" xml:space="preserve"><value>PIN değiştir</value></data>
+  <data name="WindowsConfirmPin" xml:space="preserve"><value>PIN'i doğrula</value></data>
+  <data name="WindowsExitPip" xml:space="preserve"><value>Resim içinde resimden çık</value></data>
+  <data name="WindowsFourDigitPin" xml:space="preserve"><value>Dört haneli PIN</value></data>
+  <data name="WindowsMuteMic" xml:space="preserve"><value>Mikrofonu kapat</value></data>
+  <data name="WindowsOpeningVideo" xml:space="preserve"><value>Video açılıyor</value></data>
+  <data name="WindowsPreparingVideo" xml:space="preserve"><value>Video hazırlanıyor</value></data>
+  <data name="WindowsRefreshProfiles" xml:space="preserve"><value>Profilleri yenile</value></data>
+  <data name="WindowsSavePin" xml:space="preserve"><value>PIN'i kaydet</value></data>
+  <data name="WindowsUnlockProfile" xml:space="preserve"><value>Kilidi aç</value></data>
 </root>

@@ -143,9 +143,9 @@ public sealed partial class PlayerView
         OpenMenu("Subtitle appearance", sender);
         var layer = kind == TrackKind.Secondary ? SecondaryCaption : PrimaryCaption;
         Row("Back to tracks", () => OpenTracks(sender, kind));
-        Label("Font", true);
+        Label(UiStrings.Current[LabelKey.SubtitleFont], true);
         var fonts = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
-        AutomationProperties.SetName(fonts, "Subtitle font");
+        AutomationProperties.SetName(fonts, UiStrings.Current[LabelKey.SubtitleFont]);
         FontFamily[] families = [(FontFamily)Microsoft.UI.Xaml.Application.Current.Resources["StrongFace"],
             new("Segoe UI"), new("Arial"), new("Georgia"), new("Consolas")];
         foreach (var family in families) fonts.Items.Add(family.Source.Split('#')[^1]);
@@ -159,7 +159,7 @@ public sealed partial class PlayerView
         PanelRows.Children.Add(fonts);
         Label(UiStrings.Current[LabelKey.SettingsPlaybackSubtitleTextColor], true);
         var colors = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
-        AutomationProperties.SetName(colors, "Subtitle color");
+        AutomationProperties.SetName(colors, UiStrings.Current[LabelKey.SettingsPlaybackSubtitleTextColor]);
         Color[] choices = [Colors.White, ColorHelper.FromArgb(255, 255, 207, 100), Colors.Cyan, Colors.Yellow, Colors.Lime];
         foreach (var name in new[] { "White", "Gold", "Cyan", "Yellow", "Green" }) colors.Items.Add(name);
         colors.SelectedIndex = Array.IndexOf(choices, ((SolidColorBrush)layer.Foreground).Color);

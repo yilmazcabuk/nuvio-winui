@@ -238,4 +238,20 @@
   <data name="WindowsSearchPlaceholder" xml:space="preserve"><value>按片名或类型搜索</value></data>
   <data name="WindowsSeason" xml:space="preserve"><value>季</value></data>
   <data name="WindowsTitles" xml:space="preserve"><value>影片</value></data>
+  <data name="ComposePlayerBrightness" xml:space="preserve"><value>亮度</value></data>
+  <data name="ComposePlayerBrightnessLevel" xml:space="preserve"><value>亮度 %1$s</value></data>
+  <data name="ComposePlayerShowElapsedTime" xml:space="preserve"><value>显示已播放时间</value></data>
+  <data name="ComposePlayerShowRemainingTime" xml:space="preserve"><value>显示剩余时间</value></data>
+  <data name="StreamsOpenExternalPlayer" xml:space="preserve"><value>用外部播放器打开</value></data>
+  <data name="SubtitleFont" xml:space="preserve"><value>字体</value></data>
+  <data name="WindowsChangePin" xml:space="preserve"><value>更改 PIN 码</value></data>
+  <data name="WindowsConfirmPin" xml:space="preserve"><value>确认 PIN 码</value></data>
+  <data name="WindowsExitPip" xml:space="preserve"><value>退出画中画</value></data>
+  <data name="WindowsFourDigitPin" xml:space="preserve"><value>四位数 PIN 码</value></data>
+  <data name="WindowsMuteMic" xml:space="preserve"><value>麦克风静音</value></data>
+  <data name="WindowsOpeningVideo" xml:space="preserve"><value>正在打开视频</value></data>
+  <data name="WindowsPreparingVideo" xml:space="preserve"><value>正在准备视频</value></data>
+  <data name="WindowsRefreshProfiles" xml:space="preserve"><value>刷新个人资料</value></data>
+  <data name="WindowsSavePin" xml:space="preserve"><value>保存 PIN 码</value></data>
+  <data name="WindowsUnlockProfile" xml:space="preserve"><value>解锁</value></data>
 </root>

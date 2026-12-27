@@ -163,4 +163,15 @@
   <data name="WindowsSearchPlaceholder" xml:space="preserve"><value>Nach Titel oder Genre suchen</value></data>
   <data name="WindowsSeason" xml:space="preserve"><value>Staffel</value></data>
   <data name="WindowsTitles" xml:space="preserve"><value>Titel</value></data>
+  <data name="ComposePlayerBrightnessLevel" xml:space="preserve"><value>Helligkeit %1$s</value></data>
+  <data name="WindowsChangePin" xml:space="preserve"><value>PIN ändern</value></data>
+  <data name="WindowsConfirmPin" xml:space="preserve"><value>PIN bestätigen</value></data>
+  <data name="WindowsExitPip" xml:space="preserve"><value>Bild-im-Bild beenden</value></data>
+  <data name="WindowsFourDigitPin" xml:space="preserve"><value>Vierstellige PIN</value></data>
+  <data name="WindowsMuteMic" xml:space="preserve"><value>Mikrofon stummschalten</value></data>
+  <data name="WindowsOpeningVideo" xml:space="preserve"><value>Video wird geöffnet</value></data>
+  <data name="WindowsPreparingVideo" xml:space="preserve"><value>Video wird vorbereitet</value></data>
+  <data name="WindowsRefreshProfiles" xml:space="preserve"><value>Profile aktualisieren</value></data>
+  <data name="WindowsSavePin" xml:space="preserve"><value>PIN speichern</value></data>
+  <data name="WindowsUnlockProfile" xml:space="preserve"><value>Entsperren</value></data>
 </root>

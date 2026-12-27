@@ -228,4 +228,20 @@
   <data name="WindowsSearchPlaceholder" xml:space="preserve"><value>タイトルまたはジャンルで検索</value></data>
   <data name="WindowsSeason" xml:space="preserve"><value>シーズン</value></data>
   <data name="WindowsTitles" xml:space="preserve"><value>タイトル</value></data>
+  <data name="ComposePlayerBrightness" xml:space="preserve"><value>明るさ</value></data>
+  <data name="ComposePlayerBrightnessLevel" xml:space="preserve"><value>明るさ %1$s</value></data>
+  <data name="ComposePlayerShowElapsedTime" xml:space="preserve"><value>経過時間を表示</value></data>
+  <data name="ComposePlayerShowRemainingTime" xml:space="preserve"><value>残り時間を表示</value></data>
+  <data name="StreamsOpenExternalPlayer" xml:space="preserve"><value>外部プレーヤーで開く</value></data>
+  <data name="SubtitleFont" xml:space="preserve"><value>フォント</value></data>
+  <data name="WindowsChangePin" xml:space="preserve"><value>PIN を変更</value></data>
+  <data name="WindowsConfirmPin" xml:space="preserve"><value>PIN を確認</value></data>
+  <data name="WindowsExitPip" xml:space="preserve"><value>ピクチャ イン ピクチャを終了</value></data>
+  <data name="WindowsFourDigitPin" xml:space="preserve"><value>4桁の PIN</value></data>
+  <data name="WindowsMuteMic" xml:space="preserve"><value>マイクをミュート</value></data>
+  <data name="WindowsOpeningVideo" xml:space="preserve"><value>動画を開いています</value></data>
+  <data name="WindowsPreparingVideo" xml:space="preserve"><value>動画を準備しています</value></data>
+  <data name="WindowsRefreshProfiles" xml:space="preserve"><value>プロフィールを更新</value></data>
+  <data name="WindowsSavePin" xml:space="preserve"><value>PIN を保存</value></data>
+  <data name="WindowsUnlockProfile" xml:space="preserve"><value>解除</value></data>
 </root>

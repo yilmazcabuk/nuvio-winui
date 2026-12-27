@@ -185,4 +185,16 @@
   <data name="WindowsSearchPlaceholder" xml:space="preserve"><value>Cari berdasarkan judul atau genre</value></data>
   <data name="WindowsSeason" xml:space="preserve"><value>Musim</value></data>
   <data name="WindowsTitles" xml:space="preserve"><value>Judul</value></data>
+  <data name="ComposePlayerBrightnessLevel" xml:space="preserve"><value>Kecerahan %1$s</value></data>
+  <data name="StreamsOpenExternalPlayer" xml:space="preserve"><value>Buka menggunakan player eksternal</value></data>
+  <data name="WindowsChangePin" xml:space="preserve"><value>Ubah PIN</value></data>
+  <data name="WindowsConfirmPin" xml:space="preserve"><value>Konfirmasi PIN</value></data>
+  <data name="WindowsExitPip" xml:space="preserve"><value>Keluar dari gambar dalam gambar</value></data>
+  <data name="WindowsFourDigitPin" xml:space="preserve"><value>PIN empat digit</value></data>
+  <data name="WindowsMuteMic" xml:space="preserve"><value>Bisukan mikrofon</value></data>
+  <data name="WindowsOpeningVideo" xml:space="preserve"><value>Membuka video</value></data>
+  <data name="WindowsPreparingVideo" xml:space="preserve"><value>Menyiapkan video</value></data>
+  <data name="WindowsRefreshProfiles" xml:space="preserve"><value>Muat ulang profil</value></data>
+  <data name="WindowsSavePin" xml:space="preserve"><value>Simpan PIN</value></data>
+  <data name="WindowsUnlockProfile" xml:space="preserve"><value>Buka kunci</value></data>
 </root>

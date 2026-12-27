@@ -38,7 +38,7 @@
               Padding="{Binding Inset, Source={StaticResource TitleBarLayout}}">
             <Button x:Name="Back" Style="{StaticResource IconButton}" Margin="20,12,0,4" Width="44" Height="44"
                     Background="#57000000" CornerRadius="22" Click="GoBack" AutomationProperties.Name="{loc:Label Key=ActionBack}"
-                    AutomationProperties.AutomationId="StreamsBack" ToolTipService.ToolTip="Back (Esc)">
+                    AutomationProperties.AutomationId="StreamsBack" ToolTipService.ToolTip="{loc:Label Key=ActionBack, Shortcut=Esc}">
                 <Canvas Width="24" Height="24">
                     <Path Data="M20 12H4M10 18L4 12L10 6" Stroke="{StaticResource PrimaryText}"
                           StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeThickness="1.5"/>
