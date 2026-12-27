@@ -142,7 +142,7 @@ internal sealed class DesktopServices : IDisposable
             new ServerService(new ProtectedProfileSnapshot<ServerState>(directory, "servers",
                 DpapiProtector.Protect, DpapiProtector.Unprotect), new ServerProvider(), slot, clock),
             directory, AlignmentServices.Create(directory),
-            () => new PlaybackCoordinator(progress, new FlyleafPlayerFactory(settings.Current.TrackLanguages()),
+            () => new PlaybackCoordinator(progress, new FlyleafPlayerFactory(settings.Current.TrackLanguages(), textCaptions: true),
                 settings.Current.ResumePromptOnLaunch ? prompt : null));
     }
 

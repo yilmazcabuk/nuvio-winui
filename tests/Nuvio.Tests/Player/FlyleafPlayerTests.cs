@@ -80,6 +80,45 @@ public sealed class FlyleafPlayerTests
         Assert.Null(player.Snapshot.Error);
     }
 
+    [Fact]
+    public async Task WinUiCaptionsRemainIndependentThroughRetimingAndTrackChanges()
+    {
+        var folder = Directory.CreateTempSubdirectory();
+        try
+        {
+            var main = Path.Combine(folder.FullName, "main.en.srt");
+            var translation = Path.Combine(folder.FullName, "extra.fr.srt");
+            await File.WriteAllTextAsync(main, "1\n00:00:00,000 --> 00:00:08,000\nHello\n\n");
+            await File.WriteAllTextAsync(translation, "1\n00:00:00,000 --> 00:00:08,000\nBonjour\n\n");
+            await using var player = new FlyleafPlayer(Path.Combine(AppContext.BaseDirectory, "Fixtures", "resume.mp4"),
+                320, 180, volume: 0, textCaptions: true);
+            await WaitFor(player, s => s.IsReady);
+            player.LoadSubtitle(main);
+            player.LoadSubtitle(translation, secondary: true);
+            player.SetSubtitleDelay(TimeSpan.FromMilliseconds(75));
+            player.SetRate(1.25);
+            player.Seek(TimeSpan.FromSeconds(2));
+            await WaitFor(player, s => s.HasUserSeek && player.SubtitleText.Contains("Hello") &&
+                player.SecondarySubtitleText == "Bonjour");
+            player.SetPaused(true);
+            await WaitFor(player, s => s.IsPaused);
+            Assert.Equal(main, player.ExternalSubtitlePath);
+            Assert.NotEqual(player.SubtitleId, player.SecondarySubtitleId);
+            Assert.Equal(1.25, player.Rate);
+            player.SetSubtitleDelay(TimeSpan.FromSeconds(10), secondary: true);
+            await WaitFor(player, _ => player.SecondarySubtitleText == "");
+            Assert.Equal(TimeSpan.FromMilliseconds(75), player.SubtitleDelay);
+            for (int i = 0; i < 10; i++) player.LoadSubtitle(translation, secondary: true);
+            player.SelectSubtitle(null, secondary: true);
+            player.SelectSubtitle(null);
+            await WaitFor(player, _ => player.SubtitleId == null && player.SecondarySubtitleId == null);
+            await Task.WhenAll(player.DisposeAsync().AsTask(), player.DisposeAsync().AsTask()).WaitAsync(TimeSpan.FromSeconds(5));
+            Assert.Empty(player.SubtitleText);
+            Assert.Empty(player.SecondarySubtitleText);
+        }
+        finally { folder.Delete(true); }
+    }
+
     private static async Task WaitFor(IVideoPlayer player, Func<PlaybackSnapshot, bool> predicate)
     {
         var timer = Stopwatch.StartNew();

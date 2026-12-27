@@ -24,13 +24,14 @@ public sealed partial class FlyleafPlayer : IVideoPlayer, IVideoSurface, IPlayba
     private double volume;
     private string? error;
     private readonly TimeSpan start;
+    private readonly bool textCaptions;
 
     public string Source { get; }
     public int Width { get; }
     public int Height { get; }
 
     public FlyleafPlayer(string source, int width, int height, TimeSpan start = default, bool paused = false,
-        double volume = 100, TrackLanguages? languages = null)
+        double volume = 100, TrackLanguages? languages = null, bool textCaptions = false)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(source);
         if (source.Contains('\0')) throw new ArgumentException("Invalid media path.", nameof(source));
@@ -39,6 +40,7 @@ public sealed partial class FlyleafPlayer : IVideoPlayer, IVideoSurface, IPlayba
         (Source, Width, Height) = (source, width, height);
         this.start = start < TimeSpan.Zero ? TimeSpan.Zero : start;
         this.paused = paused;
+        this.textCaptions = textCaptions;
         this.volume = ClampVolume(volume);
         worker = Task.Run(() => RunAsync(languages));
     }
@@ -190,7 +192,6 @@ public sealed partial class FlyleafPlayer : IVideoPlayer, IVideoSurface, IPlayba
         finally
         {
             commands.Writer.TryComplete();
-            await secondaryLoad.ConfigureAwait(false);
             lock (gate)
             {
                 ready = false;
@@ -202,6 +203,9 @@ public sealed partial class FlyleafPlayer : IVideoPlayer, IVideoSurface, IPlayba
                 ReleaseOutput();
                 player.Dispose();
             }
+            secondaryRequest?.Cancel();
+            try { await secondaryLoad.ConfigureAwait(false); }
+            finally { secondaryRequest?.Dispose(); }
         }
     }
 
@@ -209,14 +213,23 @@ public sealed partial class FlyleafPlayer : IVideoPlayer, IVideoSurface, IPlayba
 
     public ValueTask DisposeAsync()
     {
+        EnginePlayer? current;
         lock (gate)
         {
             if (closing) return new(worker);
             closing = true;
-            lifetime.Cancel();
-            commands.Writer.TryComplete();
-            engine?.CancelCurrentOperation();
+            current = engine;
         }
-        return new(worker);
+        // Cancelling a native open can synchronously invoke a seek callback that also uses gate.
+        lifetime.Cancel();
+        commands.Writer.TryComplete();
+        current?.CancelCurrentOperation();
+        return FinishAsync();
+    }
+
+    private async ValueTask FinishAsync()
+    {
+        try { await worker.ConfigureAwait(false); }
+        finally { lifetime.Dispose(); }
     }
 }

@@ -17,7 +17,7 @@ public sealed partial class FlyleafPlayer
     private readonly Dictionary<int, string> captions = [];
     private readonly Dictionary<int, ExternalAudioStream> audioFiles = [];
     private string? audioLanguage;
-    private int secondaryRevision;
+    private CancellationTokenSource? secondaryRequest;
     private volatile TimedCue[] cues = [];
     private Task secondaryLoad = Task.CompletedTask;
 
@@ -73,8 +73,8 @@ public sealed partial class FlyleafPlayer
 
     private void PrepareTracks(EnginePlayer player, TrackLanguages? preferences)
     {
-        Chapters = player.Chapters.Select((chapter, i) => new PlayerChapter(TimeSpan.FromTicks(chapter.StartTime),
-            string.IsNullOrWhiteSpace(chapter.Title) ? $"Chapter {i + 1}" : chapter.Title)).ToArray();
+        Chapters = player.Chapters?.Select((chapter, i) => new PlayerChapter(TimeSpan.FromTicks(chapter.StartTime),
+            string.IsNullOrWhiteSpace(chapter.Title) ? $"Chapter {i + 1}" : chapter.Title)).ToArray() ?? [];
         HardwareAvailable = player.Video.HWAcceleration || player.Renderer.Device != null;
         HardwareEnabled = player.Video.HWAcceleration;
         AudioTracks = player.Audio.Streams.Select(Describe).ToArray();
@@ -151,15 +151,30 @@ public sealed partial class FlyleafPlayer
     {
         if (secondary)
         {
-            var revision = Interlocked.Increment(ref secondaryRevision);
-            cues = [];
-            SecondarySubtitleId = null;
+            secondaryRequest?.Cancel();
+            secondaryRequest?.Dispose();
+            secondaryRequest = null;
+            lock (gate)
+            {
+                cues = [];
+                SecondarySubtitleId = null;
+            }
             if (id.HasValue)
             {
                 var path = captions.GetValueOrDefault(id.Value);
-                secondaryLoad = LoadSecondaryAsync(path ?? Source, id.Value, path != null, revision, lifetime.Token);
+                secondaryRequest = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
+                secondaryLoad = LoadSecondaryAsync(secondaryLoad, path ?? Source, id.Value, path != null, secondaryRequest.Token);
             }
             return;
+        }
+
+        // WinUI can move plain text above transport controls. Preserve authored ASS positions on the video.
+        if (textCaptions && id is int selected && player.Config.Plugins.TryGetValue("LibAss", out var options))
+        {
+            var styled = captions.TryGetValue(selected, out var file)
+                ? Path.GetExtension(file).ToLowerInvariant() is ".ass" or ".ssa"
+                : player.Subtitles.Streams.FirstOrDefault(s => s.StreamIndex == selected)?.Codec is "ass" or "ssa";
+            options["Enabled"] = styled.ToString();
         }
 
         string? external = null;
@@ -175,18 +190,23 @@ public sealed partial class FlyleafPlayer
         if (id.HasValue) player.Subtitles.Delay = SubtitleDelay.Ticks;
     }
 
-    private async Task LoadSecondaryAsync(string path, int id, bool external, int revision, CancellationToken ct)
+    private async Task LoadSecondaryAsync(Task previous, string path, int id, bool external, CancellationToken ct)
     {
         try
         {
+            await previous.ConfigureAwait(false);
+            ct.ThrowIfCancellationRequested();
             var items = await AlignmentServices.ReadCuesAsync(path, external ? null : id, ct).ConfigureAwait(false);
-            if (revision == Volatile.Read(ref secondaryRevision) && !ct.IsCancellationRequested && items.Count > 0)
+            if (items.Count == 0) return;
+            var sorted = items.OrderBy(t => t.StartMs).ToArray();
+            lock (gate)
             {
-                cues = items.OrderBy(t => t.StartMs).ToArray();
+                if (closing || ct.IsCancellationRequested) return;
+                cues = sorted;
                 SecondarySubtitleId = id;
             }
         }
-        catch (Exception ex) when (ex is IOException or AlignmentException or UnauthorizedAccessException or OperationCanceledException) { }
+        catch (Exception ex) when (ex is IOException or AlignmentException or UnauthorizedAccessException or OperationCanceledException or ArgumentException or InvalidDataException) { }
     }
 
     public void SetAudioDelay(TimeSpan delay) => Post(p => p.Audio.Delay = (AudioDelay = delay).Ticks);
