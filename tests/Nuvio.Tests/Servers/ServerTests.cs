@@ -37,6 +37,22 @@ public sealed class ServerTests : IDisposable
         new(kind, Address, "synthetic", kind == ServerKind.Plex ? "plex-token" : "pass-value", "Film", "0900");
 
     [Theory]
+    [InlineData(ServerKind.Jellyfin, "/UserPlayedItems/ep-1?userId=user")]
+    [InlineData(ServerKind.Emby, "/emby/Users/user/PlayedItems/ep-1")]
+    public async Task PlayedEditsUseTheConnectedUser(ServerKind kind, string path)
+    {
+        var connection = await provider.ConnectAsync(Login(kind), clock.GetUtcNow(), default);
+        var series = new ServerItem("show-1", "Show", ServerItemKind.Series);
+        var episodes = await provider.BrowseAsync(connection, series, null, default);
+        Assert.Equal(series.Id, episodes.Items[0].ParentId);
+        Assert.False(episodes.Items[0].Played);
+        Assert.True(episodes.Items[1].Played);
+        await provider.SetPlayedAsync(connection, "ep-1", true, default);
+        await provider.SetPlayedAsync(connection, "ep-1", false, default);
+        Assert.Equal([$"POST {path}", $"DELETE {path}"], handler.Reports);
+    }
+
+    [Theory]
     [InlineData(ServerKind.Jellyfin)]
     [InlineData(ServerKind.Emby)]
     [InlineData(ServerKind.Plex)]
@@ -292,6 +308,11 @@ public sealed class ServerTests : IDisposable
                 Rotations++;
                 if (RenewalUnavailable) return new(HttpStatusCode.ServiceUnavailable);
             }
+            if (path is "/UserPlayedItems/ep-1" or "/Users/user/PlayedItems/ep-1")
+            {
+                Reports.Add($"{request.Method} {uri.PathAndQuery}");
+                return new(HttpStatusCode.NoContent);
+            }
             if (path == "/api/v2/playback/start") Assert.Contains("\"protocol_version\":3", body);
             if (path.StartsWith("/Sessions/Playing") || path == "/:/timeline" || path.StartsWith("/api/v2/playback/active"))
             {
@@ -311,6 +332,12 @@ public sealed class ServerTests : IDisposable
             string payload = path switch
             {
                 "/System/Info/Public" => "{\"Id\":\"server\"}",
+                "/Shows/show-1/Episodes" => """
+                    {"Items":[
+                      {"Name":"One","Id":"ep-1","Type":"Episode","ParentIndexNumber":1,"IndexNumber":1,"UserData":{"Played":false}},
+                      {"Name":"Two","Id":"ep-2","Type":"Episode","ParentIndexNumber":1,"IndexNumber":2,"UserData":{"Played":true}}
+                    ]}
+                    """,
                 "/Users/AuthenticateByName" => """{"User":{"Id":"user"},"AccessToken":"media-token"}"""
                     .Replace("media-token", RevokeAccess ? "replacement" : "media-token"),
                 "/Users/user/Views" => """{"Items":[{"Name":"Library","Id":"catalog","CollectionType":"movies"}]}""",

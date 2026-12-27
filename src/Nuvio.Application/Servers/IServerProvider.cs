@@ -33,6 +33,7 @@ public interface IServerProvider
     Task<ServerConnection> ConnectAsync(ServerLogin login, DateTimeOffset now, CancellationToken ct);
     Task<ServerConnection> RefreshAsync(ServerConnection server, DateTimeOffset now, CancellationToken ct);
     Task<ServerPage> BrowseAsync(ServerConnection server, ServerItem? parent, string? cursor, CancellationToken ct);
+    Task SetPlayedAsync(ServerConnection server, string episodeId, bool played, CancellationToken ct);
     Task<IServerStream> OpenAsync(ServerConnection server, ServerItem item, CancellationToken ct);
 }
 

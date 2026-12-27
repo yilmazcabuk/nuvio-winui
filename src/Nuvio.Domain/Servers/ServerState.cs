@@ -25,6 +25,7 @@ public sealed record ServerConnection(ServerIdentity Identity, string DeviceId, 
 public sealed record ServerItem(string Id, string Name, ServerItemKind Kind, int? Season = null, int? Number = null)
 {
     public bool Playable => Kind is ServerItemKind.Movie or ServerItemKind.Episode;
+    public bool Played { get; init; }
     public string? Category { get; init; }
     public string? ParentId { get; init; }
     public string? Year { get; init; }

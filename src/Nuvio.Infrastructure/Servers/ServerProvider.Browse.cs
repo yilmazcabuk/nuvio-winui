@@ -9,6 +9,17 @@ public sealed partial class ServerProvider
 {
     private const int PageSize = 80;
 
+    public Task SetPlayedAsync(ServerConnection server, string episodeId, bool played, CancellationToken ct)
+    {
+        string path = server.Identity.Kind switch
+        {
+            ServerKind.Jellyfin => $"/UserPlayedItems/{Segment(episodeId)}?userId={Segment(server.UserId)}",
+            ServerKind.Emby => $"/Users/{Segment(server.UserId)}/PlayedItems/{Segment(episodeId)}",
+            _ => throw new ServerException(ServerFailure.Unsupported)
+        };
+        return CallAsync(server, path, ct, method: played ? HttpMethod.Post : HttpMethod.Delete, ignoreResult: true);
+    }
+
     public Task<ServerPage> BrowseAsync(ServerConnection server, ServerItem? parent, string? cursor, CancellationToken ct)
     {
         if (parent?.Playable == true) throw Invalid();
@@ -60,7 +71,11 @@ public sealed partial class ServerProvider
             };
             if (kind != null && Value(row, "IsMissing").ValueKind != JsonValueKind.True)
                 items.Add(new(id, name, kind.Value, Number(row, "ParentIndexNumber"), Number(row, "IndexNumber"))
-                    { Year = Label(row, "ProductionYear") });
+                {
+                    Year = Label(row, "ProductionYear"),
+                    ParentId = kind == ServerItemKind.Episode ? parent.Id : null,
+                    Played = Value(Value(row, "UserData"), "Played").ValueKind == JsonValueKind.True
+                });
         }
         return parent == null ? new(items.ToArray()) : Page(items.ToArray(), offset, Number(json, "TotalRecordCount"), rows.Length);
     }
