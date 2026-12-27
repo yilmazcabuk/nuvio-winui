@@ -80,7 +80,7 @@ public sealed partial class NativeAccountTests
         Assert.Equal("show", Assert.Single(keys.EnumerateArray()).GetProperty("ContentId").GetString());
         var fields = handler.Calls[^1].Data.GetProperty("settings").GetProperty("preferences");
         Assert.Equal("Unwatched", fields.GetProperty("Filter").GetString());
-        Assert.Equal(17, fields.EnumerateObject().Count());
+        Assert.Equal(20, fields.EnumerateObject().Count());
         Assert.Equal("Card", fields.GetProperty("WatchStyle").GetString());
         Assert.True(fields.GetProperty("ShowUnairedNextUp").GetBoolean());
     }
