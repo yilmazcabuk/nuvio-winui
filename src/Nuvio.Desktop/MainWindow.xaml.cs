@@ -18,7 +18,7 @@ public sealed partial class MainWindow : Window
     private IAccountSession? account;
     private IReadOnlyList<AccountProfile> profiles = [];
     private ProfileBrowser? browser;
-    private string server = "http://localhost:8080";
+    private string server = "";
     private Task? logout;
 
     public MainWindow()

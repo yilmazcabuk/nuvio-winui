@@ -47,7 +47,9 @@ public sealed partial class SignInView : UserControl
         Eye.Glyph = hidden ? "\uED1A" : "\uE7B3";
     }
 
-    private async void ChangeServer(object sender, RoutedEventArgs args)
+    private async void ChangeServer(object sender, RoutedEventArgs args) => await ChooseServerAsync();
+
+    private async Task<bool> ChooseServerAsync()
     {
         var input = new TextBox { Text = model.Server, Header = "Nuvio server URL", PlaceholderText = "https://…" };
         var dialog = new ContentDialog
@@ -55,20 +57,32 @@ public sealed partial class SignInView : UserControl
             XamlRoot = XamlRoot, Title = "Server connection", Content = input,
             PrimaryButtonText = "Use server", CloseButtonText = "Cancel", RequestedTheme = ElementTheme.Dark
         };
-        if (await dialog.ShowAsync() == ContentDialogResult.Primary)
-        {
-            Password.Password = string.Empty;
-            model.Server = input.Text.Trim();
-        }
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary || string.IsNullOrWhiteSpace(input.Text))
+            return false;
+        if (model.Server.Length != 0) Password.Password = string.Empty;
+        model.Server = input.Text.Trim();
+        return true;
     }
 
-    private async void Submit(object sender, RoutedEventArgs args) => await model.SubmitAsync(Email.Text, Password.Password);
+    private async void Submit(object sender, RoutedEventArgs args) => await SubmitAsync();
+
+    private async Task SubmitAsync()
+    {
+        if (model.Server.Length == 0 && !await ChooseServerAsync()) return;
+        await model.SubmitAsync(Email.Text, Password.Password);
+    }
+
+    private async void Link(object sender, RoutedEventArgs args)
+    {
+        if (model.Server.Length == 0 && !await ChooseServerAsync()) return;
+        if (model.Link.CanExecute(null)) await model.Link.ExecuteAsync(null);
+    }
 
     private async void InputKey(object sender, KeyRoutedEventArgs args)
     {
         if (args.Key != VirtualKey.Enter) return;
         args.Handled = true;
         if (ReferenceEquals(sender, Email)) Password.Focus(FocusState.Keyboard);
-        else await model.SubmitAsync(Email.Text, Password.Password);
+        else await SubmitAsync();
     }
 }

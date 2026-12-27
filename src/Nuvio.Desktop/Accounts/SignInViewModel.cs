@@ -27,6 +27,7 @@ internal sealed class SignInViewModel : ObservableObject
     public Visibility HasError => string.IsNullOrEmpty(Error) ? Visibility.Collapsed : Visibility.Visible;
     public string Error { get; private set; } = "";
     public bool Available => pending is null;
+    public bool CanLink => Available || linking;
     public IRelayCommand Guest { get; }
     public IRelayCommand ToggleMode { get; }
     public IAsyncRelayCommand Link { get; }
@@ -44,7 +45,7 @@ internal sealed class SignInViewModel : ObservableObject
             Error = "";
             Refresh();
         }, () => Available);
-        Link = new AsyncRelayCommand(LinkAsync, () => Available || linking, AsyncRelayCommandOptions.AllowConcurrentExecutions);
+        Link = new AsyncRelayCommand(LinkAsync, () => CanLink, AsyncRelayCommandOptions.AllowConcurrentExecutions);
     }
 
     public void Cancel() => pending?.Cancel();

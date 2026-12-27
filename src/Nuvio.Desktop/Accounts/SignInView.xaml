@@ -105,7 +105,7 @@
                             <Rectangle Height="1" Fill="#1AFFFFFF" Grid.Column="2"/>
                         </Grid>
                         <Button Style="{StaticResource NuvioButton}" Visibility="{Binding ShowLink}" Margin="0,0,0,14"
-                                Content="{Binding LinkLabel}" Command="{Binding Link}"/>
+                                Content="{Binding LinkLabel}" Click="Link" IsEnabled="{Binding CanLink}"/>
                         <Button Style="{StaticResource NuvioButton}" Content="Continue Without Account" Command="{Binding Guest}"
                                 AutomationProperties.AutomationId="Guest"/>
                         <TextBlock Text="Your data will only be stored locally" Foreground="{StaticResource MutedText}"
