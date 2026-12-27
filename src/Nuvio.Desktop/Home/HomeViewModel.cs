@@ -34,15 +34,17 @@ internal sealed class TitleCard(LibraryEntry entry)
 }
 
 internal sealed class HomeViewModel(BrowseLibrary library, ProfileCatalog catalog, SavedLibraryService saved,
-    ProfileSettingsService settings, IReadOnlyList<LibraryTitle> fixtures, AccountProfile? profile,
+    ProfileSettingsService settings, ProfileSyncService? sync, IReadOnlyList<LibraryTitle> fixtures, AccountProfile? profile,
     string shelfName) : ObservableObject
 {
     private readonly CancellationTokenSource lifetime = new();
     private int generation;
     private bool syncing;
-    private bool refreshRequested;
+    private ProfileResources requested;
+    private ProfileResources failed;
     private bool reconcileRequested;
-    private const string SyncError = "Library sync paused. Your saved changes stay on this PC. Retry in Settings.";
+    private string syncError = "";
+    public Visibility CanSync => sync == null ? Visibility.Collapsed : Visibility.Visible;
     public ProfileSettingsService Settings => settings;
     private IReadOnlyList<LibraryEntry> entries = [];
     private string search = "";
@@ -135,51 +137,56 @@ internal sealed class HomeViewModel(BrowseLibrary library, ProfileCatalog catalo
         if (keep) await saved.AddAsync(entry.Title, lifetime.Token);
         else await saved.RemoveAsync(entry.Title.ContentId, lifetime.Token);
         await ReloadAsync();
-        RequestSync();
+        RequestSync(ProfileResources.Library);
     }
 
     // WinUI dispatches requests serially. A change during an upload schedules one follow-up pass.
-    public async void RequestSync(bool reconcile = false)
+    public async void RequestSync(ProfileResources resources = ProfileResources.All, bool reconcile = false)
     {
-        if (profile == null || lifetime.IsCancellationRequested) return;
+        if (sync == null || lifetime.IsCancellationRequested) return;
+        requested |= resources;
         reconcileRequested |= reconcile;
-        if (syncing) { refreshRequested = true; return; }
+        if (syncing) return;
         syncing = true;
         try
         {
             do
             {
-                refreshRequested = false;
+                var work = requested;
+                requested = ProfileResources.None;
                 var full = reconcileRequested;
                 reconcileRequested = false;
-                if (await SyncLibraryAsync(full) && !lifetime.IsCancellationRequested) await ReloadAsync();
-            } while (refreshRequested && !lifetime.IsCancellationRequested);
+                var result = await sync.SyncAsync(work, full, lifetime.Token);
+                if (lifetime.IsCancellationRequested) return;
+                failed = (failed & ~work) | result.Failed;
+                UpdateSyncError();
+                if ((result.Changed & (ProfileResources.Library | ProfileResources.History)) != 0) await ReloadAsync();
+                else if (result.Changed.HasFlag(ProfileResources.Preferences)) ApplySettings();
+            } while (requested != ProfileResources.None && !lifetime.IsCancellationRequested);
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
         catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException)
         {
-            if (!lifetime.IsCancellationRequested) Error = SyncError;
+            if (!lifetime.IsCancellationRequested) Error = "Could not reload this profile. Check local storage and try again.";
         }
         finally { syncing = false; }
     }
 
-    private async Task<bool> SyncLibraryAsync(bool reconcile)
+    private void UpdateSyncError()
     {
-        try
+        if (failed == ProfileResources.None)
         {
-            var changed = reconcile
-                ? await saved.ReconcileAsync(lifetime.Token)
-                : await saved.SyncAsync(lifetime.Token);
-            if (Error == SyncError) Error = "";
-            return changed;
+            if (Error == syncError) Error = "";
+            return;
         }
-        catch (Exception error) when (error is AccountException or LibrarySyncException or IOException
-            or InvalidDataException or UnauthorizedAccessException)
+        var name = failed switch
         {
-            if (!lifetime.IsCancellationRequested) Error = SyncError;
-            // A snapshot or earlier page may already be durable even if a later request failed.
-            return true;
-        }
+            ProfileResources.History => "History",
+            ProfileResources.Library => "Library",
+            ProfileResources.Preferences => "Preferences",
+            _ => "Profile"
+        };
+        Error = syncError = $"{name} sync paused. Your saved changes stay on this PC. Retry in Settings.";
     }
 
     public async Task<LocalVideo> AddAsync(string path)

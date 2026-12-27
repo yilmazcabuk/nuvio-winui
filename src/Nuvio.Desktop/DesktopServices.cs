@@ -17,7 +17,8 @@ using Nuvio.Windows.Artwork;
 namespace Nuvio.Desktop;
 
 internal sealed record ProfileServices(BrowseLibrary Library, ProfileCatalog Catalog,
-    SavedLibraryService Saved, ProfileSettingsService Settings, Func<PlaybackCoordinator> CreatePlayback);
+    SavedLibraryService Saved, ProfileSettingsService Settings, ProfileSyncService? Sync,
+    Func<PlaybackCoordinator> CreatePlayback);
 
 /// <summary>Composition root. The remaining desktop code works with application services.</summary>
 internal sealed class DesktopServices : IDisposable
@@ -42,11 +43,11 @@ internal sealed class DesktopServices : IDisposable
 
     public AccountService Accounts { get; }
 
-    public DesktopServices() => Accounts = new(new NativeAccountGateway(client, new DpapiSessionStore(root)));
+    public DesktopServices() => Accounts = new(new NativeAccountGateway(client, new DpapiSessionStore(root), allowLegacy: true));
 
     public ProfileServices ForAccount(IAccountSession session, UnlockedProfile unlocked) =>
-        Create(ProfileDirectory.ForAccount(root, session.Server, session.UserId, unlocked.Profile.Id),
-            unlocked.Profile.ProfileIndex, unlocked);
+        Create(ProfileDirectory.ForAccount(root, session.IsLegacy ? "legacy:" + session.Server : session.Server,
+            session.UserId, unlocked.Profile.Id), unlocked.Profile.ProfileIndex, session.IsLegacy ? null : unlocked);
 
     public ProfileServices ForGuest(string? catalog) => Create(catalog is null
         ? Path.Combine(root, "Guest")
@@ -63,16 +64,20 @@ internal sealed class DesktopServices : IDisposable
 
     public static void ResetCatalog() => CoverSource.AllowCatalogDirectory(null);
 
-    private ProfileServices Create(string directory, int slot, ILibraryRemote? remote = null)
+    private ProfileServices Create(string directory, int slot, UnlockedProfile? remote = null)
     {
         var files = new LocalLibraryService(new JsonLocalLibraryStore(directory));
-        var progress = new PlaybackProgressService(new JsonPlaybackProgressStore(directory), TimeProvider.System);
+        var clock = TimeProvider.System;
+        var history = new JsonHistoryStore(directory);
+        var progress = new PlaybackProgressService(remote == null ? new JsonPlaybackProgressStore(directory) :
+            new AccountPlaybackStore(history, clock), clock);
         var cache = new ProtectedCatalogStore(directory, DpapiProtector.Protect, DpapiProtector.Unprotect);
         var catalog = new ProfileCatalog(new StreamDiscoveryService(addons), cache);
-        var saved = new ProtectedLibraryStore(directory, DpapiProtector.Protect, DpapiProtector.Unprotect);
-        var settings = new ProfileSettingsService(new JsonProfileSettingsStore(directory));
-        return new(new BrowseLibrary(files, progress, slot), catalog,
-            new SavedLibraryService(saved, slot, TimeProvider.System, remote), settings,
+        var saved = new SavedLibraryService(
+            new ProtectedLibraryStore(directory, DpapiProtector.Protect, DpapiProtector.Unprotect), slot, clock, remote);
+        var settings = new ProfileSettingsService(new JsonProfileSettingsStore(directory), remote, slot);
+        var sync = remote == null ? null : new ProfileSyncService(settings, saved, new HistorySyncService(history, slot, remote));
+        return new(new BrowseLibrary(files, progress, slot), catalog, saved, settings, sync,
             () => new PlaybackCoordinator(progress, new MpvPlayerFactory()));
     }
 

@@ -174,7 +174,7 @@ public sealed partial class HomeView : UserControl
         settingsOpen = true;
         rotation.Stop();
         var previous = model.Settings.Current;
-        var dialog = new SettingsDialog(model.Settings, settingsPicker, model.ProfileName, model.SignedIn,
+        var dialog = new SettingsDialog(model.Settings, settingsPicker, model.ProfileName, model.CanSync,
             preferences.AnimationsEnabled, model.Lifetime)
         {
             XamlRoot = XamlRoot, PrimaryButtonText = model.ProviderLabel, SecondaryButtonText = model.SignOutLabel
@@ -188,10 +188,12 @@ public sealed partial class HomeView : UserControl
         }
         if (model.Lifetime.IsCancellationRequested) return;
         if (previous != model.Settings.Current) model.ApplySettings();
+        if (!dialog.SyncRequested && model.Settings.HasPendingChanges)
+            model.RequestSync(Nuvio.Application.Accounts.ProfileResources.Preferences);
         if (dialog.PreviewingImport) return;
         if (result == ContentDialogResult.Primary) ProviderRequested?.Invoke();
         else if (result == ContentDialogResult.Secondary) ExitRequested?.Invoke();
-        else if (dialog.SyncRequested && model.SignedIn == Visibility.Visible) SyncRequested?.Invoke();
+        else if (dialog.SyncRequested && model.CanSync == Visibility.Visible) SyncRequested?.Invoke();
     }
 
     private void InspectFeatured(object sender, RoutedEventArgs args)
