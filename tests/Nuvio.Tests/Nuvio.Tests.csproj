@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net11.0-windows</TargetFramework>
+    <!-- Flyleaf brings the WinForms designer analyzer transitively. Each xUnit fixture needs fresh state. -->
+    <NoWarn>$(NoWarn);WFO2000</NoWarn>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
