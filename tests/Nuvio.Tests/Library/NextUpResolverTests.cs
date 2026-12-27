@@ -32,6 +32,8 @@ public sealed class NextUpResolverTests
         var suggestions = await resolver.ResolveAsync([show, show, Show("second", 20)], [], default).ToArrayAsync();
         Assert.Equal("second", LibraryQuery.ContinueWatching(suggestions)[0].Title.ContentId);
         var next = suggestions.Single(s => s.Title.ContentId == "first");
+        Assert.Equal(1, LibraryQuery.NextUpPosition(suggestions.Where(s => s != next), next));
+        Assert.Equal(-1, LibraryQuery.NextUpPosition(suggestions, hidden));
         Assert.Equal(2, next.NextEpisode!.Number);
         Assert.False(next.CanResume);
         Assert.Same(show.Progress, next.Progress);

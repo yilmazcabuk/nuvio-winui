@@ -51,6 +51,19 @@ public static class LibraryQuery
         entries.Where(entry => !entry.NextUpHidden && (entry.CanResume || entry.NextEpisode != null))
             .OrderByDescending(entry => entry.ContinueAt).ThenByDescending(entry => entry.CanResume).ToArray();
 
+    // Only suggestions arrive incrementally. Keep existing resumes first when the timestamps tie.
+    public static int NextUpPosition(IEnumerable<LibraryEntry> current, LibraryEntry suggestion)
+    {
+        if (suggestion.NextEpisode == null || suggestion.NextUpHidden) return -1;
+        var index = 0;
+        foreach (var item in current)
+        {
+            if (item.ContinueAt < suggestion.ContinueAt) break;
+            index++;
+        }
+        return index;
+    }
+
     public static IReadOnlyList<LibraryEntry> Search(IReadOnlyList<LibraryEntry> entries, string query)
     {
         var text = query.Trim();

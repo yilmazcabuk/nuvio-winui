@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.UI.Xaml;
@@ -80,7 +81,7 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
     public IReadOnlyList<TitleCard> Saved { get; private set; } = [];
     public IReadOnlyList<TitleCard> Movies { get; private set; } = [];
     public IReadOnlyList<TitleCard> Series { get; private set; } = [];
-    public IReadOnlyList<TitleCard> Recent { get; private set; } = [];
+    public ObservableCollection<TitleCard> Recent { get; private set; } = [];
     public IReadOnlyList<TitleCard> Results { get; private set; } = [];
     public Visibility Populated => entries.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     public Visibility Empty => entries.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
