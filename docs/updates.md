@@ -29,9 +29,9 @@ Keep source private by using a separate, publicly readable GitHub repository for
 The following example expects an approved public repository in the environment and checks it without credentials. Run the [locked restore and build](../README.md#build-on-windows-x64) first. Choose a fresh publish folder for each version.
 
 ```powershell
-$feed = $env:NUVIO_PUBLIC_RELEASE_REPOSITORY
+$feed = $env:NuvioUpdateRepository
 if ($feed -cnotmatch '\A[a-zA-Z0-9][a-zA-Z0-9-]{0,38}/[a-zA-Z0-9][a-zA-Z0-9_.-]{0,99}\z') {
-    throw 'Set NUVIO_PUBLIC_RELEASE_REPOSITORY to the public owner/repository pair.'
+    throw 'Set NuvioUpdateRepository to the public owner/repository pair.'
 }
 curl.exe --disable --fail --silent --show-error --output NUL --user-agent Nuvio-WinUI "https://api.github.com/repos/$feed/releases?per_page=100"
 if ($LASTEXITCODE) { throw 'The feed is not readable anonymously.' }
@@ -41,17 +41,19 @@ dotnet publish src/Nuvio.Desktop/Nuvio.Desktop.csproj -c Release -r win-x64 --se
 if ($LASTEXITCODE) { throw 'Client publish failed.' }
 ```
 
-Sign the launcher before building the [Windows MSI](windows-installer.md). Pass the same `-p:NuvioReleaseVersion=$version` to WiX and point `PublishDirectory` at that signed publish folder. Verify the packaged image and sign the finished MSI. The [Windows installer adapter](../src/Nuvio.Windows/Updates/WindowsUpdateInstaller.cs) checks the exact signer certificate shared by the running executable and the new MSI, plus product, manufacturer, UpgradeCode and numeric version. A certificate change requires a separately verified migration path. An unsigned preview cannot complete this handoff.
+Keep `NuvioUpdateRepository` set through [publish verification](../tools/VerifyPublish.cs). Sign the launcher before building the [Windows MSI](windows-installer.md#build-and-inspect). Pass the same `-p:NuvioReleaseVersion=$version` to WiX and point `PublishDirectory` at the signed publish folder. Sign the finished MSI, extract the administrative image and compare it to the publish directory. The commands below use the resulting `$image` directory containing the extracted launcher.
 
-Place each final MSI alone in its own release directory. Generate the checksum **after** signing. Re-signing changes the bytes.
+Place each final MSI alone in its own release directory. Generate the checksum **after** signing. The `--signed` command verifies the two existing signatures before it writes the manifest. Re-signing changes the bytes.
 
 ```powershell
 $msi = (Resolve-Path "packaging/bin/Release/Nuvio-Windows-x64-$version.msi").Path
-dotnet run --project tests/InstallerImage -c Release -- --checksum $msi
-if ($LASTEXITCODE) { throw 'Manifest creation failed.' }
+dotnet run --project tests/InstallerImage -c Release -- --signed "$image/Nuvio.Desktop.exe" $msi
+if ($LASTEXITCODE) { throw 'Publisher, MSI or manifest check failed.' }
 dotnet run --project tests/InstallerImage -c Release -- --verify-checksum $msi
 if ($LASTEXITCODE) { throw 'Manifest verification failed.' }
 ```
+
+For each successor, repeat `--signed` with the launcher from every supported installed WinUI release. This checks that those clients can trust the new MSI. Reserve `--checksum` for unsigned test builds. It skips the publisher check.
 
 For example, release tag `0.1.46-beta` or `v0.1.46-beta` must have the uploaded assets `Nuvio-Windows-x64-0.1.46-beta.msi` and `SHA256SUMS.txt`. The manifest contains a 64-character SHA-256 hex digest, two spaces, the exact MSI basename and a newline. A draft is invisible to the updater. Attach both assets before publishing. A CI artifact alone cannot service installed clients.
 
@@ -67,7 +69,11 @@ The [release policy](../src/Nuvio.Domain/Updates/DesktopUpdate.cs) requires both
 
 The [adapter](../src/Nuvio.Infrastructure/Updates/GitHubUpdates.cs) checks one anonymous page of up to 100 releases. It accepts exact repository and tag paths, follows asset redirects only to the allowed HTTPS GitHub asset hosts and bounds response sizes. It rejects missing or ambiguous checksum records and conflicting release digests. The MSI must match the declared size and SHA-256. A [read lock](../src/Nuvio.Infrastructure/Updates/StagedUpdate.cs) covers verification through process launch.
 
-The [application service](../src/Nuvio.Application/Updates/UpdateService.cs) can suppress the in-app notice for a dismissed tag. A manual check can show it again. The service schedules no Windows background notifications. An explicit install request checks [Windows trust](https://learn.microsoft.com/en-us/windows/win32/api/wintrust/nf-wintrust-winverifytrust) for the current executable and MSI. They must share the same signing certificate. The [Windows adapter](../src/Nuvio.Windows/Updates/WindowsUpdateInstaller.cs) also checks the product, manufacturer, UpgradeCode and expected numeric version before draining the active profile. A certificate change requires a separately verified manual upgrade. Cancellation, failed verification, failed save or failed process launch discards the staged download. A launched installer keeps the file. A later download attempts to reclaim single-MSI staging folders older than seven days. A process launch alone does not establish successful installation.
+The [application service](../src/Nuvio.Application/Updates/UpdateService.cs) can suppress the in-app notice for a dismissed tag. A manual check can show it again. The service schedules no Windows background notifications. An explicit install request checks [Windows trust](https://learn.microsoft.com/en-us/windows/win32/api/wintrust/nf-wintrust-winverifytrust) for the current executable and MSI. They must share the same signing certificate. A certificate change requires a separately verified manual upgrade.
+
+Before saving the profile, the [Windows adapter](../src/Nuvio.Windows/Updates/WindowsUpdateInstaller.cs) checks the product, manufacturer, UpgradeCode, machine scope and numeric versions of both the MSI and launcher. It reads the [x64 platform](https://learn.microsoft.com/en-us/windows/win32/msi/template-summary) and [source flags](https://learn.microsoft.com/en-us/windows/win32/msi/word-count-summary) from the database. Each [media cabinet](https://learn.microsoft.com/en-us/windows/win32/msi/media-table) must have a nonempty embedded stream. An administrative extraction retains the cabinet names but stores the files separately. Only the activation test accepts that database.
+
+Cancellation, failed verification, failed save or failed process launch discards the staged download. A launched installer keeps the file. A later download attempts to reclaim single-MSI staging folders older than seven days. A process launch alone does not establish successful installation.
 
 ## Verification
 
@@ -77,7 +83,7 @@ dotnet test tests/Nuvio.Tests -c Release --filter 'FullyQualifiedName~Updates|Fu
 
 [Automated cases](../tests/Nuvio.Tests/Updates/) use local fixtures for mirror selection, channel rules, suppressed notices, HTTP failures, redirects, checksum mismatches, interrupted downloads, file locking, concurrent confirmation, failed writes and failed handoff. The mirror test uses a synthetic HTTP handler. It makes no public release.
 
-Run the [offline preflight](../tests/InstallerImage/OfflineUpdate.cs) against the MSI and its adjacent `SHA256SUMS.txt`. It streams both files through the production updater using a local HTTP test double. It requires the release to upgrade `0.1.44-beta`, checks that Windows can read the verified MSI under the updater's lock, rejects the old product version and confirms that writes fail. The downloaded copy must disappear on disposal.
+Run the [offline preflight](../tests/InstallerImage/OfflineUpdate.cs) against the MSI and its adjacent `SHA256SUMS.txt`. It checks all three channels, dismissal, a manual recheck and suppression of the installed version. It streams both files through the production updater using a local HTTP test double. The candidate must upgrade `0.1.44-beta`. A test adapter checks that Windows can read the verified MSI while writes fail. It then cancels during a simulated save. The download must disappear without starting an installer.
 
 ```powershell
 dotnet restore tests/InstallerImage --locked-mode
@@ -86,6 +92,8 @@ dotnet run --project tests/InstallerImage -c Release --no-restore -- --preflight
 if ($LASTEXITCODE) { throw 'Offline preflight failed.' }
 ```
 
-On 27 December 2026 this check passed with the unsigned 154,914,816-byte `0.1.45-beta` image (SHA-256 prefix `5bc29e04f998f3eb`). The test stops before signature verification and process launch. The [signed installer checks](windows-installer.md) remain required.
+The updated preflight passed against the [unsigned 154,935,296-byte preview](stage6.md#final-preview-on-windows-11) of `0.1.45-beta` (SHA-256 prefix `de9efefa0b75ae90`). It rejected six disposable copies with a changed scope, mismatched launcher version, external cabinet, missing cabinet, ARM64 platform or administrative source flag. A separate check distinguished the actual extracted database from the distributable package.
+
+The [publisher check](../src/Nuvio.Windows/Updates/WindowsPublisher.cs) rejected the unsigned launcher and MSI with `--signed`. No manifest was created beside the test copy. [Application tests](../tests/Nuvio.Tests/Updates/UpdateServiceTests.cs) used synthetic publisher identities to cover matching, missing and different verified certificates. A real trusted pair and an anonymously accessible feed remain unverified.
 
 For release acceptance use a disposable Windows system. Verify the direct first upgrade, then check from that installed client against the chosen anonymous feed. Confirm the next signed build installs, keeps pending edits and starts offline. Repeat with a bad checksum and a cancelled installer. Verify the prior version still launches. Record both revisions, versions, signatures, file hashes, recovery behavior and the result of a final uninstall. Keep the previous installer available until these checks pass.
