@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text;
 using Nuvio.Application.Player;
+using Nuvio.Domain.Playback;
 using static Nuvio.Media.Player.MpvNative;
 
 namespace Nuvio.Media.Player;
@@ -14,7 +15,7 @@ internal sealed unsafe class MpvSession : IDisposable
     private nint _renderer;
     private GCHandle _signal;
 
-    internal void Open(string source, PlaybackSnapshot initial, AutoResetEvent wake)
+    internal void Open(string source, PlaybackSnapshot initial, AutoResetEvent wake, TrackLanguages? languages)
     {
         _client = Create();
         if (_client == 0) throw new InvalidOperationException("libmpv could not create a player.");
@@ -28,6 +29,7 @@ internal sealed unsafe class MpvSession : IDisposable
         Configure("volume-max", "150");
         Configure("volume", initial.Volume.ToString(CultureInfo.InvariantCulture));
         Configure("pause", initial.IsPaused ? "yes" : "no");
+        if (languages != null) ConfigureTracks(languages);
         if (initial.Position > TimeSpan.Zero)
             Configure("start", Seconds(initial.Position));
         Check(Initialize(_client));
@@ -54,6 +56,26 @@ internal sealed unsafe class MpvSession : IDisposable
     private static void Wake(nint context) => ((AutoResetEvent)GCHandle.FromIntPtr(context).Target!).Set();
 
     private void Configure(string key, string value) => Check(Option(_client, key, value));
+
+    private void ConfigureTracks(TrackLanguages languages)
+    {
+        var device = CultureInfo.CurrentUICulture.Name;
+        if (languages.AudioTarget(device) is { Length: > 0 } audio)
+            Configure("alang", LanguageList(audio));
+        if (languages.SubtitleTarget(device) is not { Length: > 0 } subtitles)
+        {
+            Configure("sid", "no");
+            return;
+        }
+        Configure("slang", LanguageList(subtitles));
+        Configure("subs-with-matching-audio", "yes");
+    }
+
+    private static string LanguageList(string tag)
+    {
+        var region = tag.IndexOf('-');
+        return region > 0 ? $"{tag},{tag[..region]}" : tag;
+    }
 
     private void Watch(Observed id, string key, Format format) => Check(Observe(_client, (ulong)id, key, format));
 

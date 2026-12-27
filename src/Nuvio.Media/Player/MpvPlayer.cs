@@ -1,6 +1,7 @@
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Nuvio.Application.Player;
+using Nuvio.Domain.Playback;
 
 namespace Nuvio.Media.Player;
 
@@ -26,7 +27,8 @@ public sealed class MpvPlayer : IVideoPlayer
         get { lock (_gate) return _snapshot; }
     }
 
-    public MpvPlayer(string source, int width, int height, TimeSpan start = default, bool paused = false, double volume = 100)
+    public MpvPlayer(string source, int width, int height, TimeSpan start = default, bool paused = false,
+        double volume = 100, TrackLanguages? languages = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(source);
         if (source.Contains('\0')) throw new ArgumentException("Invalid media path.", nameof(source));
@@ -38,7 +40,7 @@ public sealed class MpvPlayer : IVideoPlayer
             start < TimeSpan.Zero ? TimeSpan.Zero : start, TimeSpan.Zero, false, paused, false, ClampVolume(volume), null);
         _front = GC.AllocateArray<byte>(checked(width * height * 4), pinned: true);
         _wake = new AutoResetEvent(false);
-        _worker = Task.Factory.StartNew(() => Play(source), CancellationToken.None,
+        _worker = Task.Factory.StartNew(() => Play(source, languages), CancellationToken.None,
             TaskCreationOptions.LongRunning, TaskScheduler.Default);
     }
 
@@ -97,14 +99,14 @@ public sealed class MpvPlayer : IVideoPlayer
         }
     }
 
-    private void Play(string source)
+    private void Play(string source, TrackLanguages? languages)
     {
         try
         {
             var back = GC.AllocateArray<byte>(_front.Length, pinned: true);
             var state = Snapshot;
             using var session = new MpvSession();
-            session.Open(source, state, _wake);
+            session.Open(source, state, _wake, languages);
             while (true)
             {
                 state = session.ReadEvents(state);
