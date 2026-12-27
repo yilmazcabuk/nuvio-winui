@@ -31,6 +31,15 @@ public sealed record NextUpVisibility(IReadOnlyList<NextUpKey> Hidden, IReadOnly
         return merged.ToArray();
     }
 
+    public NextUpVisibility RestoreSeries(IReadOnlyList<string> seriesIds, bool sync)
+    {
+        if (Hidden.Count == 0 || seriesIds.Count == 0) return this;
+        var series = seriesIds.ToHashSet(StringComparer.Ordinal);
+        var restored = Hidden.Where(k => series.Contains(k.ContentId)).ToArray();
+        if (restored.Length == 0) return this;
+        return new(Hidden.Except(restored).ToArray(), sync ? Pending.Union(restored).ToArray() : []);
+    }
+
     public NextUpVisibility Acknowledge(NextUpVisibility sent, IReadOnlyList<NextUpKey> accepted)
     {
         if (Pending.Count == 0 && Hidden.SequenceEqual(accepted)) return this;

@@ -137,13 +137,13 @@ internal sealed class DesktopServices : IDisposable
         var files = new LocalLibraryService(new JsonLocalLibraryStore(directory));
         var clock = TimeProvider.System;
         var history = new JsonHistoryStore(directory);
+        var settings = new ProfileSettingsService(new JsonProfileSettingsStore(directory), remote, slot);
         var progress = new PlaybackProgressService(remote == null ? new JsonPlaybackProgressStore(directory) :
-            new AccountPlaybackStore(history, clock), clock);
+            new AccountPlaybackStore(history, clock), clock, settings);
         var cache = new ProtectedCatalogStore(directory, DpapiProtector.Protect, DpapiProtector.Unprotect);
         var catalog = new ProfileCatalog(new StreamDiscoveryService(addons), cache);
         var saved = new SavedLibraryService(
             new ProtectedLibraryStore(directory, DpapiProtector.Protect, DpapiProtector.Unprotect), slot, clock, remote);
-        var settings = new ProfileSettingsService(new JsonProfileSettingsStore(directory), remote, slot);
         var sync = remote == null ? null : new ProfileSyncService(settings, saved,
             new HistorySyncService(history, slot, remote), new ProfileProviders(remote));
         var prompt = new ResumePrompt(new JsonResumePromptStore(directory), slot);

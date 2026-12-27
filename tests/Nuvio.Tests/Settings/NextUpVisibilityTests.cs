@@ -32,6 +32,19 @@ public sealed class NextUpVisibilityTests
     }
 
     [Fact]
+    public void BatchRestoreClearsOnlyTheEditedSeriesAndPreservesPendingUnhides()
+    {
+        var sibling = First with { Number = 4 };
+        var hidden = new NextUpVisibility([First, sibling, Second], [First]);
+        var restored = hidden.RestoreSeries([First.ContentId, First.ContentId], true);
+        Assert.Equal([Second], restored.Hidden);
+        Assert.Equal([First, sibling], restored.Pending);
+        Assert.Equal([Second], restored.Merge(hidden.Hidden));
+        Assert.Same(restored, restored.RestoreSeries([First.ContentId], true));
+        Assert.Empty(hidden.RestoreSeries([First.ContentId], false).Pending);
+    }
+
+    [Fact]
     public void InvalidOrDuplicateKeysCannotBePublished()
     {
         Assert.False(NextUpVisibility.Valid(null));

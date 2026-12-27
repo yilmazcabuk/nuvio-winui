@@ -1,5 +1,6 @@
 using Nuvio.Domain.Settings;
 using Nuvio.Domain.Playback;
+using Nuvio.Application.Playback;
 
 namespace Nuvio.Application.Settings;
 
@@ -13,6 +14,7 @@ public interface IProfileSettingsStore
 
 /// <summary>One unlocked profile. Publish a new preference snapshot only after it has been saved.</summary>
 public sealed partial class ProfileSettingsService(IProfileSettingsStore store, IProfileSettingsRemote? remote = null, int slot = 1)
+    : INextUpRestorer
 {
     private readonly SemaphoreSlim gate = new(1, 1);
     private volatile ProfileSettingsState state = new(new());
@@ -21,12 +23,18 @@ public sealed partial class ProfileSettingsService(IProfileSettingsStore store, 
     public bool HasPendingChanges => state.Pending != PreferenceFields.None || state.NextUp.Pending.Count > 0;
     public IReadOnlyList<NextUpKey> HiddenNextUp => state.NextUp.Hidden;
 
-    public async Task SetNextUpHiddenAsync(NextUpKey key, bool hidden, CancellationToken ct = default)
+    public Task SetNextUpHiddenAsync(NextUpKey key, bool hidden, CancellationToken ct = default) =>
+        UpdateNextUpAsync(value => value.Edit(key, hidden, remote != null), ct);
+
+    public Task RestoreNextUpAsync(IReadOnlyList<string> seriesIds, CancellationToken ct = default) =>
+        UpdateNextUpAsync(value => value.RestoreSeries(seriesIds, remote != null), ct);
+
+    private async Task UpdateNextUpAsync(Func<NextUpVisibility, NextUpVisibility> edit, CancellationToken ct)
     {
         await gate.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            var updated = state with { NextUp = state.NextUp.Edit(key, hidden, remote != null) };
+            var updated = state with { NextUp = edit(state.NextUp) };
             if (updated == state) return;
             if (!updated.IsValid()) throw new InvalidDataException("Too many hidden episodes.");
             await store.WriteAsync(updated, ct).ConfigureAwait(false);

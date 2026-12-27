@@ -237,7 +237,9 @@ internal sealed partial class ProfileBrowser
         if (cancelled) return;
         await model.ReloadAsync();
         UpdateDetails(details);
-        if (details.Entry.File == null) model.RequestSync(ProfileResources.History);
+        if (details.Entry.File == null)
+            model.RequestSync(ProfileResources.History |
+                (profile.Settings.HasPendingChanges ? ProfileResources.Preferences : ProfileResources.None));
     }
 
     private void UpdateDetails(DetailsView details)
