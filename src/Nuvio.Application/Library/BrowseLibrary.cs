@@ -2,6 +2,7 @@ using Nuvio.Application.Playback;
 using Nuvio.Domain.Accounts;
 using Nuvio.Domain.Library;
 using Nuvio.Domain.Playback;
+using Nuvio.Domain.Streams;
 
 namespace Nuvio.Application.Library;
 
@@ -23,6 +24,17 @@ public sealed class BrowseLibrary(LocalLibraryService files, PlaybackProgressSer
 
     public PlaybackRequest LocalPlayback(LocalVideo video) =>
         new(new PlaybackSession(profileId, video.Path, video.Path, video.Title), video.Path);
+
+    public PlaybackRequest CatalogPlayback(LibraryTitle title, StreamOption source, Episode? episode)
+    {
+        if ((title.ContentType, episode) is not (("movie", null) or ("series", not null)))
+            throw new ArgumentException("Select a movie or a specific series episode.", nameof(episode));
+
+        var label = episode is null ? title.Name : $"{title.Name} · S{episode.Season:00}E{episode.Number:00}";
+        var session = new PlaybackSession(profileId, title.ContentId, episode?.VideoId ?? title.ContentId,
+            label, episode?.Season, episode?.Number) { IsCatalog = true };
+        return new PlaybackRequest(session, source.Url);
+    }
 
     public Task<LocalVideo> AddAsync(string selectedPath, CancellationToken ct = default) =>
         files.AddAsync(profileId, selectedPath, ct);
