@@ -49,8 +49,9 @@ public sealed class HistoryMerge
             if (!present.Add(identity)) throw Ambiguous();
             // A complete snapshot can prove that the previous raw alias (e.g. "tv") was retired.
             // The native server uses the exact replacement type for future watched deletes.
-            if (identities.TryGetValue(identity, out var index) && rows[index].WatchedType != item.ContentType)
-                rows[index] = rows[index] with { WatchedType = null };
+            if (identities.TryGetValue(identity, out var index) && rows[index].WatchedType is { } previous &&
+                previous != item.ContentType)
+                rows[index] = ReleaseWatchedType(rows[index]);
             ApplyWatched(item, false);
         }
         foreach (var (identity, index) in identities)
@@ -206,8 +207,14 @@ public sealed class HistoryMerge
     {
         var row = rows[index];
         var value = row.WatchedRevision == 0 ? row.Value.MarkWatched(false, 0) : row.Value;
-        rows[index] = row with { Value = value, WatchedType = null };
+        rows[index] = ReleaseWatchedType(row) with { Value = value };
     }
+
+    // A confirmed removal satisfies the pending DELETE for that exact raw type. A new play remains pending.
+    private static HistoryRow ReleaseWatchedType(HistoryRow row) => row with
+    {
+        WatchedType = null, WatchedRevision = row.Value.Watched == null ? 0 : row.WatchedRevision
+    };
 
     private void Add(HistoryIdentity id, HistoryRow row)
     {

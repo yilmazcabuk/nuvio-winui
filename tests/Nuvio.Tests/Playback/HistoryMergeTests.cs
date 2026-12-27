@@ -243,6 +243,48 @@ public sealed class HistoryMergeTests
         Assert.Throws<HistoryConflictException>(() => new HistoryMerge(state, 2).ReplaceWatched([Watch, replacement]));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ConfirmedRemovalCannotRetargetAPendingUnmarkToAReplacementAlias(bool snapshot)
+    {
+        var original = new HistoryMerge(HistoryState.FromLocal([]), 2);
+        original.ApplyWatched(Watch, false);
+        var state = original.Finish(Cursor);
+        var local = state.Edit(state.Rows[0].Value.MarkWatched(false, 300), 300);
+        Assert.True(local.Rows[0].WatchedRevision > 0);
+        var merge = new HistoryMerge(local, 2);
+        var replacement = Watch with { ContentType = "Series" };
+        if (snapshot) merge.ReplaceWatched([replacement]);
+        else
+        {
+            merge.ApplyWatched(Watch, true);
+            var cleared = merge.Finish(Cursor);
+            Assert.Equal(0, Assert.Single(cleared.Rows).WatchedRevision);
+            merge = new HistoryMerge(cleared, 2);
+            merge.ApplyWatched(replacement, false);
+        }
+        var result = Assert.Single(merge.Finish(Cursor).Rows);
+        Assert.Equal(0, result.WatchedRevision);
+        Assert.Equal("Series", result.WatchedType);
+        Assert.Equal(1, result.Value.Watched?.PlayCount);
+    }
+
+    [Fact]
+    public void RetiringAWatchedAliasDoesNotAcknowledgeANewerPlayback()
+    {
+        var original = new HistoryMerge(HistoryState.FromLocal([]), 2);
+        original.ApplyWatched(Watch, false);
+        var state = original.Finish(Cursor);
+        var completion = PlaybackProgress.Capture(Episode, 175000, 180000, false, 400)!
+            .WithHistory([state.Rows[0].Value], startsPlayback: true);
+        var merge = new HistoryMerge(state.Edit(completion, 400), 2);
+        merge.ApplyWatched(Watch, true);
+        var result = Assert.Single(merge.Finish(Cursor).Rows);
+        Assert.True(result.WatchedRevision > 0);
+        Assert.Equal(2, result.Value.Watched?.PlayCount);
+    }
+
     [Fact]
     public void ManualRewatchDuringReplayPublishesTheEditTimeWithoutCountingAnExtraPlay()
     {
