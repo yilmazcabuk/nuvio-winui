@@ -43,8 +43,13 @@ public sealed partial class HomeView : UserControl
     private void Resize(object sender, SizeChangedEventArgs args)
     {
         var size = args.NewSize;
-        Hero.Height = Math.Clamp(size.Height * .89, 400, 920);
-        Heading.FontSize = Math.Clamp(size.Width * .041, 30, 60);
+        var scale = Math.Clamp(Math.Min(size.Width / 1280, size.Height / 820), 1, 1.18);
+        var wide = Math.Clamp(size.Width / Math.Max(size.Height, 1) * 9 / 16 - 1, 0, 1);
+        var baseline = Math.Clamp(size.Width * .56, 460, 640 * scale);
+        Hero.Height = baseline + (Math.Max(baseline, size.Height) - baseline) * wide;
+        Artwork.Height = Math.Max(Hero.Height, size.Height);
+        HeroInfo.Margin = new Thickness(95 + 25 * wide, 0, 40, 40 + 152 * wide);
+        Heading.FontSize = Math.Clamp(size.Width * .055, 30, 51.84 * scale);
         Dots.Visibility = size.Width >= 650 ? Visibility.Visible : Visibility.Collapsed;
     }
 
