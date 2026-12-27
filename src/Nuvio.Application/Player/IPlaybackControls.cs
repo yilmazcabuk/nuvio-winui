@@ -3,7 +3,7 @@ using Nuvio.Application.Player.Controls;
 
 namespace Nuvio.Application.Player;
 
-public sealed record PlaybackTrack(int Id, string Label, string? Language, bool IsExternal = false);
+public sealed record PlaybackTrack(int Id, string Label, string? Language, bool IsExternal = false, bool IsForced = false);
 
 /// <summary>Optional capabilities of a loaded source. Track identifiers are scoped to this player.</summary>
 public interface IPlaybackControls : IPartyRatePlayer
