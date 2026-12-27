@@ -5,7 +5,7 @@ using static System.Environment;
 
 internal static class InstalledPlayback
 {
-    public static void Verify(string installRoot)
+    public static void Verify(string installRoot, bool recover = false)
     {
         var id = Guid.NewGuid().ToString("N");
         var folder = Path.Combine(GetFolderPath(SpecialFolder.LocalApplicationData), "Nuvio.WinUI", "Preview", "Sandboxes", id);
@@ -56,6 +56,12 @@ internal static class InstalledPlayback
 
         PlaybackProgress Run(bool resuming)
         {
+            if (resuming && recover)
+            {
+                start.ArgumentList.Clear();
+                start.ArgumentList.Add("--guest");
+            }
+            var prior = resuming && recover ? Recovery.Snapshot(folder) : null;
             var elapsed = Stopwatch.StartNew();
             using var app = Process.Start(start) ?? throw new IOException("Could not launch the client.");
             nint window = 0;
@@ -63,6 +69,7 @@ internal static class InstalledPlayback
             {
                 Wait(() => (window = Activation.ClientWindow(app.Id)) != 0 &&
                     File.Exists(Path.Combine(folder, "instance.ipc")), "sandbox window");
+                if (prior != null) Recovery.Resume(folder, prior, window);
                 Wait(() =>
                 {
                     app.Refresh();
@@ -76,6 +83,12 @@ internal static class InstalledPlayback
                 Activation.CheckRuntime(app, installRoot,
                     @"FFmpeg\avcodec-63.dll", @"FFmpeg\avformat-63.dll", @"FFmpeg\avutil-61.dll");
                 Console.WriteLine("Loaded bundled CLR, WinUI and native FFmpeg modules with System32-only PATH.");
+                if (recover && !resuming)
+                {
+                    Wait(() => File.Exists(Path.Combine(guest, "resume-1.json")), "durable launch hint");
+                    Recovery.Interrupt(folder, app, start, window);
+                    return Read();
+                }
                 var playTimeBound = elapsed.ElapsedMilliseconds;
                 if (!Activation.RequestClose(window) || !app.WaitForExit(15_000) || app.ExitCode != 0 ||
                     File.Exists(Path.Combine(folder, "instance.ipc")))

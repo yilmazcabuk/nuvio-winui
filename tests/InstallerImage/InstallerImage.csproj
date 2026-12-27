@@ -5,6 +5,8 @@
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
   </PropertyGroup>
   <ItemGroup>
+    <!-- UI Automation drives the real resume prompt. This reference is test-only. -->
+    <FrameworkReference Include="Microsoft.WindowsDesktop.App.WPF" />
     <ProjectReference Include="../../src/Nuvio.Infrastructure/Nuvio.Infrastructure.csproj" />
     <ProjectReference Include="../../src/Nuvio.Windows/Nuvio.Windows.csproj" />
     <EmbeddedResource Include="../Nuvio.Tests/Fixtures/resume.mp4" LogicalName="resume.mp4" />

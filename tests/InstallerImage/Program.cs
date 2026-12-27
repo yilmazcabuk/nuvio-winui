@@ -2,6 +2,9 @@ using Nuvio.Windows.Updates;
 
 switch (args)
 {
+    case ["--isolated-recovery", var image]:
+        IsolatedActivation.Run(image, recover: true);
+        break;
     case ["--isolated-activation", var image]:
         IsolatedActivation.Run(image);
         break;
