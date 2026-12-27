@@ -44,7 +44,7 @@ public sealed partial class HomeView : UserControl
                 model.Select((model.SelectedIndex + 1) % Dots.Children.Count);
         };
         Loaded += (_, _) => ApplyPreferences();
-        Unloaded += (_, _) => rotation.Stop();
+        Unloaded += (_, _) => { rotation.Stop(); DismissResume(); };
         Feed.ViewChanged += (_, _) => ScheduleRotation();
         HeroInfo.PointerEntered += (_, _) => { reading = true; rotation.Stop(); };
         HeroInfo.PointerExited += (_, _) => { reading = false; ScheduleRotation(); };
@@ -88,6 +88,7 @@ public sealed partial class HomeView : UserControl
     internal void SetCovered(bool value)
     {
         covered = value;
+        if (covered) DismissResume();
         ScheduleRotation();
     }
 
@@ -126,6 +127,7 @@ public sealed partial class HomeView : UserControl
 
     private void ShowPage(Button page)
     {
+        if (!ReferenceEquals(page, HomeTab)) DismissResume();
         if (ReferenceEquals(active, HomeTab) && ReferenceEquals(page, HomeTab)) Feed.ChangeView(null, 0, null);
         active = page;
         foreach (var item in new[] { HomeTab, SearchTab, LibraryTab })
@@ -180,6 +182,12 @@ public sealed partial class HomeView : UserControl
 
     private void HandleKey(object sender, KeyRoutedEventArgs args)
     {
+        if (args.Key == VirtualKey.Escape && resumeTarget != null)
+        {
+            DismissResume(animate: true);
+            args.Handled = true;
+            return;
+        }
         if (args.Key == VirtualKey.Escape && !ReferenceEquals(active, HomeTab))
         {
             args.Handled = true;
@@ -191,6 +199,7 @@ public sealed partial class HomeView : UserControl
     private async void Settings(object sender, RoutedEventArgs args)
     {
         if (settingsOpen || covered || model.Lifetime.IsCancellationRequested) return;
+        DismissResume();
         settingsOpen = true;
         rotation.Stop();
         var previous = model.Settings.Current;

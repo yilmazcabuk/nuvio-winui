@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.UI.Xaml;
 using Nuvio.Application.Accounts;
 using Nuvio.Application.Library;
+using Nuvio.Application.Playback;
 using Nuvio.Application.Settings;
 using Nuvio.Application.Streams;
 using Nuvio.Domain.Accounts;
@@ -22,6 +23,7 @@ internal class TitleCard(LibraryEntry entry)
     public Visibility HasSuggestion => entry.NextEpisode == null ? Visibility.Collapsed : Visibility.Visible;
     public Visibility HasEpisode => EpisodeLabel.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
     public string ContinuationName => $"{Name} {EpisodeLabel} · {Badge}";
+    public string ResumeSubtitle => EpisodeLabel.Length == 0 ? Badge : $"{EpisodeLabel}  •  {Badge}";
     public string Badge
     {
         get
@@ -41,7 +43,8 @@ internal class TitleCard(LibraryEntry entry)
     public string Rating => entry.Title.ImdbRating?.ToString("0.0", CultureInfo.InvariantCulture) ?? "";
     public Visibility HasRating => entry.Title.ImdbRating.HasValue ? Visibility.Visible : Visibility.Collapsed;
     public Visibility HasProgress => entry.CanResume ? Visibility.Visible : Visibility.Collapsed;
-    public double Percent => entry.Progress is { DurationMs: > 0 } p ? 100d * p.LastPositionMs / p.DurationMs : 0;
+    public double Percent => !entry.HasNextUp && entry.Progress is { DurationMs: > 0 } p
+        ? 100d * p.LastPositionMs / p.DurationMs : 0;
     // Only the featured card needs a metadata line. Shelves can contain thousands of titles.
     public string Metadata => string.Join("  •  ", new[]
     {
@@ -148,6 +151,14 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
     }
 
     public bool CanEdit(LibraryEntry entry) => !fixtures.Any(item => ReferenceEquals(item, entry.Title));
+
+    public LibraryEntry? ResumeEntry(ResumeTarget target)
+    {
+        if (!Settings.Current.ResumePromptOnLaunch || Lifetime.IsCancellationRequested) return null;
+        if (target.Identity.Season != null && suggestions.TryGetValue(target.Identity.ContentId, out var next))
+            return target.Matches(next) ? next : null;
+        return entries.FirstOrDefault(target.Matches);
+    }
 
     public LibraryEntry? Find(LibraryEntry selected)
     {

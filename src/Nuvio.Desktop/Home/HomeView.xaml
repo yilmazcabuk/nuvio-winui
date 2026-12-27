@@ -324,6 +324,38 @@
                 AutomationProperties.AutomationId="HomeFullscreen" Click="Expand">
             <Path Style="{StaticResource LineIcon}" Stroke="White" Data="M2,8 V4 Q2,2 4,2 H8 M16,2 H20 Q22,2 22,4 V8 M22,16 V20 Q22,22 20,22 H16 M8,22 H4 Q2,22 2,20 V16"/>
         </Button>
+        <Border x:Name="ResumePanel" Visibility="Collapsed" MaxWidth="488" VerticalAlignment="Bottom"
+                Background="{StaticResource PosterSurface}" Padding="14" CornerRadius="16" Margin="16,0,16,72"
+                ManipulationMode="TranslateY" ManipulationDelta="DragResume" ManipulationCompleted="ReleaseResume"
+                AutomationProperties.AutomationId="ResumePrompt" AutomationProperties.LiveSetting="Polite">
+            <Border.RenderTransform><TranslateTransform x:Name="ResumeOffset"/></Border.RenderTransform>
+            <Grid RowDefinitions="Auto,8" RowSpacing="12">
+                <Grid ColumnDefinitions="54,*,42" ColumnSpacing="12" Margin="2,0,0,0">
+                    <Grid Height="78" CornerRadius="10" Background="{StaticResource FieldSurface}">
+                        <FontIcon Glyph="&#xE714;" FontSize="18" Foreground="{StaticResource MutedText}"/>
+                        <art:CoverImage SourcePath="{Binding Cover}" VideoPath="{Binding VideoPath}" DecodeWidth="108"/>
+                    </Grid>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                        <TextBlock Text="Continue where you left off" FontSize="12" Foreground="{StaticResource SecondaryText}"
+                                   TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="{Binding Name}" FontFamily="{StaticResource StrongFace}" FontSize="17.28"
+                                   TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="{Binding ResumeSubtitle}" Foreground="{StaticResource SecondaryText}"
+                                   FontSize="13" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                    <Button Grid.Column="2" Style="{StaticResource PrimaryButton}" Click="ResumePlayback" VerticalAlignment="Center"
+                            Width="42" Height="42" CornerRadius="21" Padding="0" AutomationProperties.Name="Resume"
+                            AutomationProperties.AutomationId="ResumeOnLaunch" ToolTipService.ToolTip="Resume">
+                        <Path Margin="3,0,0,0" Fill="{StaticResource AccentForeground}"
+                              Data="M0,3 Q0,-1 4,1 L16,8 Q19,10 16,12 L4,19 Q0,21 0,17 Z"/>
+                    </Button>
+                </Grid>
+                <Border Grid.Row="1" CornerRadius="4" Background="#33FFFFFF" Padding="1">
+                    <ProgressBar Value="{Binding Percent}" Foreground="{StaticResource Accent}" Background="Transparent"
+                                 Height="6" Minimum="0" Maximum="100"/>
+                </Border>
+            </Grid>
+        </Border>
         <InfoBar x:Name="Alert" Margin="90,16,90,16" HorizontalAlignment="Center" VerticalAlignment="Top"
                  Severity="Error" Message="{Binding Error}" Closed="DismissError"/>
     </Grid>

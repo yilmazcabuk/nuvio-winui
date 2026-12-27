@@ -50,6 +50,7 @@ internal sealed class ProfileBrowser
         home.FullscreenRequested += ToggleFullscreen;
         home.DetailsRequested += entry => Inspect(entry);
         home.ContinueRequested += entry => Inspect(entry, true);
+        home.ResumeRequested += entry => Inspect(entry, direct: true);
         home.ProviderRequested += () => RunAsync(ConfigureAsync);
         home.SyncRequested += () => model.RequestSync(reconcile: true);
         home.OpenRequested += () => RunAsync(async () =>
@@ -65,7 +66,13 @@ internal sealed class ProfileBrowser
         RunAsync(async () =>
         {
             await model.RestoreAsync();
-            if (video == null) await model.ReloadAsync();
+            var hint = await profile.Prompt.ConsumeAsync(video == null && profile.Settings.Current.ResumePromptOnLaunch,
+                model.Lifetime);
+            if (video == null)
+            {
+                await model.ReloadAsync();
+                if (!cancelled) home.OfferResume(hint);
+            }
             else await PlayAsync(profile.Library.LocalPlayback(await model.AddAsync(video)));
             if (!cancelled) model.RequestSync();
         });
@@ -117,7 +124,7 @@ internal sealed class ProfileBrowser
         }
     }
 
-    private void Inspect(LibraryEntry entry, bool resume = false)
+    private void Inspect(LibraryEntry entry, bool resume = false, bool direct = false)
     {
         if (busy || cancelled) return;
         entry = model.Find(entry) ?? entry;
@@ -155,7 +162,7 @@ internal sealed class ProfileBrowser
             });
         }
         ShowOverlay(details);
-        if (resume && !LibraryQuery.OpenContinuationDetails(entry, profile.Settings.Current.WatchAction))
+        if (direct || resume && !LibraryQuery.OpenContinuationDetails(entry, profile.Settings.Current.WatchAction))
             RunAsync(() => entry.File is { } file ? PlayAsync(profile.Library.LocalPlayback(file)) : FindSourcesAsync(details));
     }
 
