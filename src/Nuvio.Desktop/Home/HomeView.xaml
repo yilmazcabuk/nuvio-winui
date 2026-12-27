@@ -36,7 +36,7 @@
         </Style>
         <DataTemplate x:Key="Poster">
             <StackPanel Width="176" Margin="0,0,10,12" Spacing="9" AutomationProperties.Name="{Binding Name}">
-                <Grid Width="176" Height="264" CornerRadius="12" Background="#202126">
+                <Grid Width="176" Height="264" CornerRadius="12" Background="{StaticResource PosterSurface}">
                     <FontIcon Glyph="&#xE714;" FontSize="36" Foreground="{StaticResource MutedText}"/>
                     <art:CoverImage SourcePath="{Binding Cover}" VideoPath="{Binding VideoPath}" DecodeWidth="352"/>
                     <ProgressBar Visibility="{Binding HasProgress}" Minimum="0" Maximum="100"
@@ -173,12 +173,27 @@
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
             <TextBlock x:Name="PageTitle" FontSize="34" FontFamily="{StaticResource DisplayFace}" FontWeight="Bold"/>
-            <TextBox x:Name="Query" Grid.Row="1" PlaceholderText="Search by title or genre" AutomationProperties.Name="Search library"
-                     AutomationProperties.AutomationId="SearchQuery" Height="48" CornerRadius="14" Padding="15,11" TextChanged="Search"/>
+            <StackPanel Grid.Row="1" Spacing="12">
+                <TextBox x:Name="Query" PlaceholderText="Search by title or genre" AutomationProperties.Name="Search library"
+                         AutomationProperties.AutomationId="SearchQuery" Height="48" CornerRadius="14" Padding="15,11"
+                         TextChanged="Search" PreviewKeyDown="RememberSubmittedQuery"/>
+                <StackPanel x:Name="RecentQueries" Spacing="8" Visibility="Collapsed">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="Recent searches" Style="{StaticResource Section}" VerticalAlignment="Center" Margin="0"/>
+                        <Button Grid.Column="1" Style="{StaticResource DialogAction}" Content="Clear" Padding="14,0"
+                                Click="ClearSearches" AutomationProperties.Name="Clear recent searches"
+                                AutomationProperties.AutomationId="ClearSearches"/>
+                    </Grid>
+                    <ScrollViewer HorizontalScrollMode="Enabled" HorizontalScrollBarVisibility="Auto"
+                                  VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled" IsTabStop="False">
+                        <StackPanel x:Name="QueryChips" Orientation="Horizontal" Spacing="8" Padding="0,0,0,10"/>
+                    </ScrollViewer>
+                </StackPanel>
+            </StackPanel>
             <Button x:Name="Open" Grid.Row="1" Style="{StaticResource Pill}" Content="Open video" Click="Pick"
                     AutomationProperties.AutomationId="LibraryOpen"/>
             <TextBlock Grid.Row="2" Visibility="{Binding NoResults}" Text="No titles found" Foreground="{StaticResource SecondaryText}"/>
-            <GridView Grid.Row="2" ItemsSource="{Binding Results}" ItemTemplate="{StaticResource Poster}" IsItemClickEnabled="True"
+            <GridView Grid.Row="2" x:Name="ResultGrid" ItemsSource="{Binding Results}" ItemTemplate="{StaticResource Poster}" IsItemClickEnabled="True"
                       ItemContainerStyle="{StaticResource PosterItem}" ItemClick="Inspect" SelectionMode="None" AutomationProperties.Name="Titles"/>
         </Grid>
         <Button x:Name="Avatar" Style="{StaticResource IconButton}" CornerRadius="16" Width="32" Height="32" Margin="18,31,0,0"
