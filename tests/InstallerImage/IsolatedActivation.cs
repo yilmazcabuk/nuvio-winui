@@ -41,7 +41,7 @@ internal sealed class IsolatedActivation
         var version = FileVersionInfo.GetVersionInfo(launcher.FullName);
         var msi = Path.Combine(path.Parent!.Parent!.FullName, $"Nuvio-Windows-x64-{version.ProductVersion?.Split('+')[0]}.msi");
         Require(File.Exists(msi) && !File.GetAttributes(msi).HasFlag(FileAttributes.ReparsePoint) &&
-            WindowsUpdateInstaller.MatchesPackage(msi, new Version(version.FileMajorPart, version.FileMinorPart, version.FileBuildPart)),
+            WindowsUpdateInstaller.MatchesAdministrativeImage(msi, new Version(version.FileMajorPart, version.FileMinorPart, version.FileBuildPart)),
             "Expected the matching administrative MSI database");
         return path.FullName;
     }
