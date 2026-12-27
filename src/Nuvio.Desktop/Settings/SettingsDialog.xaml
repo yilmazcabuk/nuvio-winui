@@ -307,12 +307,28 @@
                     </StackPanel>
                     <Border Height="1" Background="{StaticResource FineBorder}"/>
                     <StackPanel Padding="0,12" Spacing="8">
+                        <TextBlock x:Name="SecondaryAudioLabel" Style="{StaticResource Label}" Text="Secondary audio language"/>
+                        <ComboBox x:Name="SecondaryAudio" Style="{StaticResource Picker}" HorizontalAlignment="Stretch"
+                                  MaxDropDownHeight="288" IsTextSearchEnabled="True"
+                                  AutomationProperties.LabeledBy="{Binding ElementName=SecondaryAudioLabel}"
+                                  AutomationProperties.AutomationId="SecondaryAudioLanguage"/>
+                    </StackPanel>
+                    <Border Height="1" Background="{StaticResource FineBorder}"/>
+                    <StackPanel Padding="0,12" Spacing="8">
                         <TextBlock x:Name="SubtitleLabel" Style="{StaticResource Label}" Text="Preferred subtitle language"/>
                         <ComboBox x:Name="SubtitleLanguage" Style="{StaticResource Picker}" HorizontalAlignment="Stretch"
                                   MaxDropDownHeight="288" IsTextSearchEnabled="True"
                                   AutomationProperties.LabeledBy="{Binding ElementName=SubtitleLabel}"
                                   AutomationProperties.AutomationId="PreferredSubtitleLanguage"/>
-                        <TextBlock Style="{StaticResource Description}" Text="Language choices apply when you start a video with matching tracks."/>
+                    </StackPanel>
+                    <Border Height="1" Background="{StaticResource FineBorder}"/>
+                    <StackPanel Padding="0,12" Spacing="8">
+                        <TextBlock x:Name="SecondarySubtitleLabel" Style="{StaticResource Label}" Text="Secondary subtitle language"/>
+                        <ComboBox x:Name="SecondarySubtitle" Style="{StaticResource Picker}" HorizontalAlignment="Stretch"
+                                  MaxDropDownHeight="288" IsTextSearchEnabled="True"
+                                  AutomationProperties.LabeledBy="{Binding ElementName=SecondarySubtitleLabel}"
+                                  AutomationProperties.AutomationId="SecondarySubtitleLanguage"/>
+                        <TextBlock Style="{StaticResource Description}" Text="Playback tries your preferred language first, then your secondary language. Choose None for both to turn off subtitles."/>
                     </StackPanel>
                 </StackPanel>
             </Border>

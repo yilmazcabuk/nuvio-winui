@@ -36,6 +36,24 @@ public sealed partial class SettingsDialog : ContentDialog
         _ => CultureInfo.GetCultureInfo(code).EnglishName
     };
 
+    private sealed class LanguageChoices(IReadOnlyList<string> tags)
+    {
+        public string[] Labels { get; } = tags.Select(LanguageLabel).ToArray();
+        public int Index(string code)
+        {
+            for (var i = 0; i < tags.Count; i++)
+                if (tags[i] == code) return i;
+            return -1;
+        }
+
+        public string Selected(ComboBox picker, string fallback) =>
+            picker.SelectedIndex >= 0 ? tags[picker.SelectedIndex] : fallback;
+    }
+
+    private static readonly LanguageChoices AudioChoices = new(PlaybackLanguages.Audio);
+    private static readonly LanguageChoices SubtitleChoices = new(PlaybackLanguages.Subtitles);
+    private static readonly LanguageChoices SecondaryChoices = new(PlaybackLanguages.Secondary);
+
     private static readonly (LibrarySort Value, string Label)[] SortChoices =
     [
         (LibrarySort.Default, "Default order"),
@@ -93,8 +111,10 @@ public sealed partial class SettingsDialog : ContentDialog
         WatchFilter.ItemsSource = FilterChoices.Select(choice => choice.Label).ToArray();
         WatchOrder.ItemsSource = Orders.Select(choice => choice.Label).ToArray();
         WatchAction.ItemsSource = Actions.Select(choice => choice.Label).ToArray();
-        AudioLanguage.ItemsSource = PlaybackLanguages.Audio.Select(LanguageLabel).ToArray();
-        SubtitleLanguage.ItemsSource = PlaybackLanguages.Subtitles.Select(LanguageLabel).ToArray();
+        AudioLanguage.ItemsSource = AudioChoices.Labels;
+        SubtitleLanguage.ItemsSource = SubtitleChoices.Labels;
+        SecondaryAudio.ItemsSource = SecondaryChoices.Labels;
+        SecondarySubtitle.ItemsSource = SecondaryChoices.Labels;
         ThemePicker.ItemsSource = Themes.Select(theme => new ThemeChoice(theme)).ToArray();
         Populate(opened);
     }
@@ -118,8 +138,10 @@ public sealed partial class SettingsDialog : ContentDialog
         BlurNextUp.IsOn = value.BlurNextUp;
         ResumePromptOnLaunch.IsOn = value.ResumePromptOnLaunch;
         Fullscreen.IsOn = value.StartFullscreen;
-        AudioLanguage.SelectedIndex = PlaybackLanguages.Audio.ToList().IndexOf(value.PreferredAudioLanguage);
-        SubtitleLanguage.SelectedIndex = PlaybackLanguages.Subtitles.ToList().IndexOf(value.PreferredSubtitleLanguage);
+        AudioLanguage.SelectedIndex = AudioChoices.Index(value.PreferredAudioLanguage);
+        SubtitleLanguage.SelectedIndex = SubtitleChoices.Index(value.PreferredSubtitleLanguage);
+        SecondaryAudio.SelectedIndex = SecondaryChoices.Index(value.SecondaryAudioLanguage);
+        SecondarySubtitle.SelectedIndex = SecondaryChoices.Index(value.SecondarySubtitleLanguage);
         SortOrder.SelectedIndex = Array.FindIndex(SortChoices, choice => choice.Value == value.Sort);
         WatchFilter.SelectedIndex = Array.FindIndex(FilterChoices, choice => choice.Value == value.Filter);
     }
@@ -168,8 +190,10 @@ public sealed partial class SettingsDialog : ContentDialog
         ColorTheme = ThemePicker.SelectedIndex >= 0 ? Themes[ThemePicker.SelectedIndex] : opened.ColorTheme,
         Amoled = PureBlack.IsOn,
         RecentSearchesEnabled = RememberSearches.IsOn,
-        PreferredAudioLanguage = AudioLanguage.SelectedIndex >= 0 ? PlaybackLanguages.Audio[AudioLanguage.SelectedIndex] : opened.PreferredAudioLanguage,
-        PreferredSubtitleLanguage = SubtitleLanguage.SelectedIndex >= 0 ? PlaybackLanguages.Subtitles[SubtitleLanguage.SelectedIndex] : opened.PreferredSubtitleLanguage
+        PreferredAudioLanguage = AudioChoices.Selected(AudioLanguage, opened.PreferredAudioLanguage),
+        PreferredSubtitleLanguage = SubtitleChoices.Selected(SubtitleLanguage, opened.PreferredSubtitleLanguage),
+        SecondaryAudioLanguage = SecondaryChoices.Selected(SecondaryAudio, opened.SecondaryAudioLanguage),
+        SecondarySubtitleLanguage = SecondaryChoices.Selected(SecondarySubtitle, opened.SecondarySubtitleLanguage)
     };
 
     private async void Import(object sender, RoutedEventArgs args) => await TransferAsync(import: true);
