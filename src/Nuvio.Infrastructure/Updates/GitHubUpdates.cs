@@ -2,6 +2,7 @@ using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Nuvio.Application.Updates;
 using Nuvio.Domain.Updates;
 
@@ -27,9 +28,7 @@ public sealed class GitHubUpdates : IUpdateFeed, IDisposable
 
     public GitHubUpdates(string directory, string repository = "yilmazcabuk/nuvio-winui", HttpMessageHandler? handler = null)
     {
-        var parts = repository.Split('/');
-        if (parts.Length != 2 || parts.Any(p => p is "" or "." or ".." || p.Length > 100 ||
-                !p.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.')))
+        if (!Regex.IsMatch(repository, @"\A[a-zA-Z0-9][a-zA-Z0-9-]{0,38}/[a-zA-Z0-9][a-zA-Z0-9_.-]{0,99}\z"))
             throw new ArgumentException("Expected a release owner and repository name.", nameof(repository));
         this.directory = Path.GetFullPath(directory);
         this.repository = repository;
@@ -133,6 +132,8 @@ public sealed class GitHubUpdates : IUpdateFeed, IDisposable
             if (response.StatusCode == HttpStatusCode.OK) return response;
             using (response)
             {
+                if (!asset && response.StatusCode == HttpStatusCode.NotFound)
+                    throw new UpdateException("The Windows release feed is private or unavailable.");
                 if (!asset || redirects >= 3 || response.StatusCode is not (HttpStatusCode.MovedPermanently or
                     HttpStatusCode.Found or HttpStatusCode.SeeOther or HttpStatusCode.TemporaryRedirect or
                     HttpStatusCode.PermanentRedirect) || response.Headers.Location is not

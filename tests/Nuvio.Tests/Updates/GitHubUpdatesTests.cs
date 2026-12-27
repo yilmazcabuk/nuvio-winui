@@ -100,6 +100,9 @@ public sealed class GitHubUpdatesTests : IDisposable
     [InlineData("owner/repo?q=x")]
     [InlineData("owner/..")]
     [InlineData("https://example.invalid")]
+    [InlineData("owner.invalid/repo")]
+    [InlineData("-owner/repo")]
+    [InlineData("owner/.invalid")]
     public void RepositoryMustBeTwoPathSegments(string repository)
     {
         Assert.Throws<ArgumentException>(() => new GitHubUpdates(root.FullName, repository));
@@ -133,7 +136,28 @@ public sealed class GitHubUpdatesTests : IDisposable
     public async Task HttpFailureIsNotUpToDate()
     {
         routes.Map[Releases] = () => new(HttpStatusCode.NotFound);
-        await Assert.ThrowsAsync<UpdateException>(() => service.CheckAsync(UpdateChannel.AllReleases));
+        var failure = await Assert.ThrowsAsync<UpdateException>(() => service.CheckAsync(UpdateChannel.AllReleases));
+        Assert.Contains("private or unavailable", failure.Message);
+    }
+
+    [Fact]
+    public async Task ConfiguredPublicMirrorOwnsMetadataManifestAndMsi()
+    {
+        const string mirror = "public-owner/windows-releases";
+        static string Route(string path) => path.Replace(Repository, mirror, StringComparison.Ordinal);
+        var handler = new Routes();
+        SetRelease(origin: Route(DirectoryUrl));
+        using var original = routes.Map[Releases]();
+        var json = Route(await original.Content.ReadAsStringAsync());
+        handler.Map[Route(Releases)] = () => Ok(Encoding.UTF8.GetBytes(json));
+        handler.Map[Route(DirectoryUrl + Sums)] = routes.Map[DirectoryUrl + Sums];
+        handler.Map[Route(DirectoryUrl + Msi)] = routes.Map[DirectoryUrl + Msi];
+        using var source = new GitHubUpdates(root.FullName, mirror, handler);
+        var client = new UpdateService(source, "0.1.45-beta");
+        var offer = await client.CheckAsync(UpdateChannel.AllReleases);
+        (await client.DownloadAsync(offer.Available!)).Dispose();
+        Assert.Empty(root.GetFileSystemInfos());
+        Assert.Equal([Route(Releases), Route(DirectoryUrl + Sums), Route(DirectoryUrl + Msi)], handler.Visited);
     }
 
     [Theory]
