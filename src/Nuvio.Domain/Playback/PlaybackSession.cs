@@ -9,13 +9,16 @@ public sealed record PlaybackSession(
     int? SeasonNumber = null,
     int? EpisodeNumber = null)
 {
+    // Existing preview files contain only local sessions. A provider ID can resemble a Windows path.
+    public bool IsCatalog { get; init; }
+
     public string DefaultProgressKey() =>
         SeasonNumber is int season && EpisodeNumber is int episode
             ? FormattableString.Invariant($"{ParentMetaId}_s{season}e{episode}")
             : ParentMetaId;
 
     public bool IsSameItem(PlaybackSession other) =>
-        ProfileId == other.ProfileId && ParentMetaId == other.ParentMetaId &&
+        ProfileId == other.ProfileId && IsCatalog == other.IsCatalog && ParentMetaId == other.ParentMetaId &&
         SeasonNumber == other.SeasonNumber && EpisodeNumber == other.EpisodeNumber;
 
     // A provider may reuse video IDs across shows or change the ID for a given episode.

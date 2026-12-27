@@ -17,7 +17,8 @@ public sealed class JsonPlaybackProgressStore(string previewDirectory) : IPlayba
         file.EditAsync(profileId, entries =>
         {
             var update = select(entries);
-            var index = entries.FindIndex(entry => entry.ProgressKey == update.ProgressKey);
+            var index = entries.FindIndex(entry => entry.Session.IsCatalog == update.Session.IsCatalog &&
+                entry.ProgressKey == update.ProgressKey);
             if (index < 0) entries.Add(update);
             else if (entries[index].Session.IsSameItem(update.Session)) entries[index] = update;
             else throw new InvalidDataException("Playback key belongs to another title or episode.");
@@ -26,13 +27,13 @@ public sealed class JsonPlaybackProgressStore(string previewDirectory) : IPlayba
 
     private static void Validate(IReadOnlyList<PlaybackProgress> entries, int profileId)
     {
-        var keys = new HashSet<string>(StringComparer.Ordinal);
+        var keys = new HashSet<(bool Catalog, string Key)>();
         foreach (var entry in entries)
         {
             if (entry?.Session?.ProfileId != profileId || string.IsNullOrWhiteSpace(entry.ProgressKey) ||
                 string.IsNullOrWhiteSpace(entry.Session.ParentMetaId) || string.IsNullOrWhiteSpace(entry.Session.VideoId))
                 throw new InvalidDataException("Invalid playback identity for this profile.");
-            if (!keys.Add(entry.ProgressKey)) throw new InvalidDataException("Duplicate playback key.");
+            if (!keys.Add((entry.Session.IsCatalog, entry.ProgressKey))) throw new InvalidDataException("Duplicate playback key.");
         }
     }
 }

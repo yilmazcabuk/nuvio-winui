@@ -34,6 +34,19 @@ public sealed class PlaybackProgressServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task LocalAndCatalogKeysHaveIndependentStorage()
+    {
+        var remote = movie with { IsCatalog = true };
+        await Open().RecordAsync(movie, 42_000, 150_000);
+        // Old local checkpoints predate the catalog discriminator.
+        var existing = await File.ReadAllTextAsync(ProfileFile);
+        await File.WriteAllTextAsync(ProfileFile, existing.Replace(",\"IsCatalog\":false", ""));
+        await Open().RecordAsync(remote, 12_000, 150_000);
+        Assert.Equal(42_000, await Open().ResumeAsync(movie, 0));
+        Assert.Equal(12_000, await Open().ResumeAsync(remote, 0));
+    }
+
+    [Fact]
     public async Task ChangingProviderReusesTheOpaqueKeyWithoutReplacingAnUnrelatedAlias()
     {
         var store = new JsonPlaybackProgressStore(preview.FullName);
