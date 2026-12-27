@@ -4,9 +4,9 @@ using Nuvio.Domain.Playback;
 
 namespace Nuvio.Media.Player;
 
-public sealed class FlyleafPlayerFactory(TrackLanguages? languages = null, bool textCaptions = false) : IVideoPlayerFactory
+public sealed class FlyleafPlayerFactory(TrackLanguages? languages = null, bool textCaptions = false, bool muted = false) : IVideoPlayerFactory
 {
     public IVideoPlayer Create(string source, TimeSpan start, string? originalLanguage = null) =>
-        new FlyleafPlayer(source, 1280, 720, start, languages: languages?.ForContent(originalLanguage),
+        new FlyleafPlayer(source, 1280, 720, start, volume: muted ? 0 : 100, languages: languages?.ForContent(originalLanguage),
             textCaptions: textCaptions);
 }
