@@ -15,7 +15,8 @@ public partial class App : Microsoft.UI.Xaml.Application
     protected override async void OnLaunched(LaunchActivatedEventArgs args)
     {
         Environment.ExitCode = 1;
-        if (Environment.GetCommandLineArgs() is not [_, "--check-player-controls"])
+        var command = Environment.GetCommandLineArgs();
+        if (command is not [_, "--check-player-controls" or "--check-windows-shell"])
         {
             Exit();
             return;
@@ -25,6 +26,12 @@ public partial class App : Microsoft.UI.Xaml.Application
         PlayerView? view = null;
         try
         {
+            if (command[1] == "--check-windows-shell")
+            {
+                WindowsShellChecks.Run(window, results);
+                Environment.ExitCode = 0;
+                return;
+            }
             view = new(fixture, "Test video", window.AppWindow);
             var loaded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             view.Loaded += (_, _) => loaded.TrySetResult();
