@@ -40,36 +40,64 @@ public sealed class WindowsUpdateInstaller(DesktopUpdate release) : IUpdateInsta
 
     public static bool MatchesPackage(string path, Version expected)
     {
+        if (expected.Build < 0 || expected.Revision != -1) return false;
         if (MsiOpenDatabaseW(path, 0, out var db) != 0) return false; // MSIDBOPEN_READONLY
         try
         {
-            if (MsiDatabaseOpenViewW(db, "SELECT `Property`, `Value` FROM `Property`", out var view) != 0)
-                return false;
-            try
+            if (!TargetsX64(db)) return false;
+            var found = new Dictionary<string, string>();
+            if (!CheckRows(db, "SELECT `Property`, `Value` FROM `Property`", record =>
             {
-                if (MsiViewExecute(view, 0) != 0) return false;
-                var found = new Dictionary<string, string>();
-                while (true)
-                {
-                    uint result = MsiViewFetch(view, out var record);
-                    if (result == 259) break; // ERROR_NO_MORE_ITEMS
-                    if (result != 0) return false;
-                    try
-                    {
-                        var key = Read(record, 1);
-                        if (key is "ProductName" or "Manufacturer" or "ProductVersion" or "UpgradeCode")
-                            if (!found.TryAdd(key, Read(record, 2))) return false;
-                    }
-                    finally { MsiCloseHandle(record); }
-                }
-                return found.GetValueOrDefault("ProductName") == "Nuvio" &&
-                    found.GetValueOrDefault("Manufacturer") == "Nuvio Media" &&
-                    found.GetValueOrDefault("UpgradeCode") == "{395990EE-9B8A-3548-922C-E7A23A495B8D}" &&
-                    found.GetValueOrDefault("ProductVersion") == expected.ToString(3);
-            }
-            finally { MsiCloseHandle(view); }
+                var key = Read(record, 1);
+                return key is not ("ProductName" or "Manufacturer" or "ProductVersion" or "UpgradeCode" or "ALLUSERS")
+                    || found.TryAdd(key, Read(record, 2));
+            })) return false;
+            if (found.GetValueOrDefault("ProductName") != "Nuvio" ||
+                found.GetValueOrDefault("Manufacturer") != "Nuvio Media" ||
+                found.GetValueOrDefault("UpgradeCode") != "{395990EE-9B8A-3548-922C-E7A23A495B8D}" ||
+                found.GetValueOrDefault("ProductVersion") != expected.ToString(3) ||
+                found.GetValueOrDefault("ALLUSERS") != "1") return false;
+
+            // The updater stages one file. Reject an external cabinet or a mismatched launcher before shutdown.
+            return CheckRows(db, "SELECT `FileName`, `Version` FROM `File` WHERE `File` = 'NuvioExe'", record =>
+                    Read(record, 1).Split('|')[^1] == "Nuvio.Desktop.exe" && Read(record, 2) == expected + ".0") &&
+                CheckRows(db, "SELECT `Cabinet` FROM `Media`", record => Read(record, 1) is ['#', _, ..]);
         }
         finally { MsiCloseHandle(db); }
+    }
+
+    private static bool TargetsX64(uint db)
+    {
+        if (MsiGetSummaryInformationW(db, null, 0, out var summary) != 0) return false;
+        try
+        {
+            const uint template = 7; // PID_TEMPLATE, platform followed by language identifiers
+            var text = new StringBuilder(256);
+            var size = (uint)text.Capacity;
+            return MsiSummaryInfoGetPropertyW(summary, template, out _, out _, out _, text, ref size) == 0 &&
+                text.ToString().StartsWith("x64;", StringComparison.OrdinalIgnoreCase);
+        }
+        finally { MsiCloseHandle(summary); }
+    }
+
+    private static bool CheckRows(uint db, string query, Func<uint, bool> check)
+    {
+        if (MsiDatabaseOpenViewW(db, query, out var view) != 0) return false;
+        try
+        {
+            if (MsiViewExecute(view, 0) != 0) return false;
+            bool any = false;
+            while (true)
+            {
+                uint result = MsiViewFetch(view, out var record);
+                if (result == 259) return any; // ERROR_NO_MORE_ITEMS
+                if (result != 0) return false;
+                try { if (!check(record)) return false; }
+                finally { MsiCloseHandle(record); }
+                any = true;
+            }
+        }
+        finally { MsiCloseHandle(view); }
     }
 
     private static string Read(uint record, uint column)
@@ -81,6 +109,11 @@ public sealed class WindowsUpdateInstaller(DesktopUpdate release) : IUpdateInsta
 
     [DllImport("msi.dll", ExactSpelling = true, CharSet = CharSet.Unicode)]
     private static extern uint MsiOpenDatabaseW(string path, nint mode, out uint database);
+    [DllImport("msi.dll", ExactSpelling = true, CharSet = CharSet.Unicode)]
+    private static extern uint MsiGetSummaryInformationW(uint db, string? path, uint updates, out uint summary);
+    [DllImport("msi.dll", ExactSpelling = true, CharSet = CharSet.Unicode)]
+    private static extern uint MsiSummaryInfoGetPropertyW(uint summary, uint property, out uint type, out int value,
+        out long fileTime, StringBuilder text, ref uint length);
     [DllImport("msi.dll", ExactSpelling = true, CharSet = CharSet.Unicode)]
     private static extern uint MsiDatabaseOpenViewW(uint database, string query, out uint view);
     [DllImport("msi.dll", ExactSpelling = true)]
