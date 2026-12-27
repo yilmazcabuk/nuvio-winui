@@ -238,7 +238,7 @@ internal sealed class ProfileBrowser
 
     private async Task FindSourcesAsync(DetailsView details, bool changeProvider = false, Episode? selected = null)
     {
-        var streams = new StreamSources(profile.Catalog, profile.Plugins);
+        var streams = new StreamSources(profile.Catalog, profile.Plugins, profile.Details.LookupTmdbAsync);
         if (changeProvider || !streams.CanSearch(details.Entry.Title, details.TmdbId))
         {
             if (!await ConfigureAsync() || cancelled) return;

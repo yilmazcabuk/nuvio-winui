@@ -35,6 +35,9 @@ public sealed partial class DetailService(ProfileCatalog catalog, IMetadataProvi
         catch (Exception e) when (Unavailable(e)) { return false; }
     }
 
+    public async Task<int?> LookupTmdbAsync(LibraryTitle title, CancellationToken ct) =>
+        (await LoadAsync(title, ct: ct).ConfigureAwait(false)).Data.TmdbId;
+
     public Task<DetailResult> LoadAsync(LibraryTitle title, bool refresh = false, CancellationToken ct = default) =>
         LoadAsync(title, Key(title), refresh, ct);
 

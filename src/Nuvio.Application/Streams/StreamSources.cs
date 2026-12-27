@@ -5,7 +5,8 @@ using Nuvio.Domain.Streams;
 
 namespace Nuvio.Application.Streams;
 
-public sealed class StreamSources(ProfileCatalog catalog, ProfilePlugins plugins)
+public sealed class StreamSources(ProfileCatalog catalog, ProfilePlugins plugins,
+    Func<LibraryTitle, CancellationToken, Task<int?>>? lookupTmdb = null)
 {
     public bool CanSearch(LibraryTitle title, int? tmdb) => catalog.Current != null ||
         ResolveId(title, tmdb) != null && plugins.Repositories.Any(r => r.Scripts.Any(s => s.Enabled));
@@ -51,9 +52,18 @@ public sealed class StreamSources(ProfileCatalog catalog, ProfilePlugins plugins
             if (installed != catalog.Installed) throw ProvidersChanged();
             return await catalog.Streams.StreamsAsync(item.Manifest, title.ContentType, videoId, ct).ConfigureAwait(false);
         })).ToList();
-        if (ResolveId(title, tmdb) is { } id && scripts.Count > 0)
-            calls.Add(ReadAsync(() => plugins.StreamsAsync(new(id, episode == null ? "movie" : "tv",
-                episode?.Season, episode?.Number), ct)));
+        var type = episode == null ? "movie" : "tv";
+        if (scripts.Any(r => r.Scripts.Any(s => s.Enabled && s.Types.Contains(type))))
+            calls.Add(ReadAsync(async () =>
+            {
+                // Resume can bypass Details. Resolve the missing ID alongside the direct provider requests.
+                var id = ResolveId(title, tmdb);
+                if (id == null && lookupTmdb != null) id = await lookupTmdb(title, ct).ConfigureAwait(false);
+                ct.ThrowIfCancellationRequested();
+                if (id is not > 0 || installed != catalog.Installed || scripts != plugins.Repositories) return [];
+                return await plugins.StreamsAsync(new(id.Value, type, episode?.Season, episode?.Number), ct)
+                    .ConfigureAwait(false);
+            }));
         var results = await Task.WhenAll(calls).ConfigureAwait(false);
         ct.ThrowIfCancellationRequested();
         if (catalog.Installed != installed || plugins.Repositories != scripts)

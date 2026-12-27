@@ -41,6 +41,34 @@ public sealed class StreamSourcesTests
         await Assert.ThrowsAsync<StreamDiscoveryException>(() => options);
     }
 
+    [Fact]
+    public async Task DirectResumeResolvesPluginIdInParallelWithoutRequiringAnOpenDetailsView()
+    {
+        var fixture = new Provider();
+        var catalog = new ProfileCatalog(new(fixture), fixture);
+        await catalog.InstallAsync("one");
+        using var plugins = new ProfilePlugins(fixture, fixture);
+        await plugins.LoadAsync(default);
+        var metadata = new TaskCompletionSource<int?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var sources = new StreamSources(catalog, plugins, (_, ct) => metadata.Task.WaitAsync(ct));
+        var episode = new Episode("video", 1, 2, "");
+
+        using var cancel = new CancellationTokenSource();
+        var stopped = sources.FindAsync(Show, null, episode, cancel.Token);
+        Assert.False(stopped.IsCompleted);
+        cancel.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => stopped);
+        Assert.Empty(fixture.Queries);
+
+        var pending = sources.FindAsync(Show, null, episode, default);
+        Assert.False(pending.IsCompleted);
+        metadata.SetResult(603);
+        var results = await pending;
+        Assert.Contains(results, result => result.Name == "one:video");
+        Assert.Contains(results, result => result.Name == "Plugin");
+        Assert.Equal(new ScriptQuery(603, "tv", 1, 2), Assert.Single(fixture.Queries));
+    }
+
     private sealed class Provider : IStreamProvider, IProfileCatalogStore, IPluginRuntime, IProfileSnapshot<PluginRepository[]>
     {
         public readonly TaskCompletionSource Ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -67,8 +95,14 @@ public sealed class StreamSourcesTests
         public Task<IReadOnlyList<LibraryTitle>> ReadCatalogAsync(string manifest, AddonCatalog row, CancellationToken ct) => throw new NotSupportedException();
         public Task<PluginRepository> ReadAsync(string url, CancellationToken ct) => throw new NotSupportedException();
         public void ValidateSettings(string json) => throw new NotSupportedException();
-        public Task<IReadOnlyList<StreamOption>> RunAsync(Scraper script, ScriptQuery query, CancellationToken ct) => throw new NotSupportedException();
-        public Task<PluginRepository[]?> LoadAsync(CancellationToken ct) => throw new NotSupportedException();
+        public List<ScriptQuery> Queries { get; } = [];
+        public Task<IReadOnlyList<StreamOption>> RunAsync(Scraper script, ScriptQuery query, CancellationToken ct)
+        {
+            Queries.Add(query);
+            return Task.FromResult<IReadOnlyList<StreamOption>>([new("Plugin", "", "plugin-url")]);
+        }
+        public Task<PluginRepository[]?> LoadAsync(CancellationToken ct) =>
+            Task.FromResult<PluginRepository[]?>([new("repo", "Demo", "1", [new("demo", "Demo", "", ["tv"], true)])]);
         public Task SaveAsync(PluginRepository[] state, CancellationToken ct) => throw new NotSupportedException();
     }
 }
