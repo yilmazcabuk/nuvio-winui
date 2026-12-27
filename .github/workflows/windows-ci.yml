@@ -58,6 +58,11 @@ jobs:
             'coreclr.dll', 'hostfxr.dll', 'Microsoft.UI.Xaml.dll', 'Microsoft.WindowsAppRuntime.dll',
             'Assets/Wordmark.png', 'Assets/Fonts/jetbrains_sans_regular.ttf', 'libmpv-2.dll'
           )
+          $views = git ls-files -- 'src/Nuvio.Desktop/*.xaml'
+          if (!$views) { throw 'No application views found.' }
+          foreach ($view in $views) {
+            $required += [IO.Path]::ChangeExtension($view.Substring('src/Nuvio.Desktop/'.Length), '.xbf')
+          }
           foreach ($name in $required) {
             $file = Get-Item -LiteralPath (Join-Path $output $name) -ErrorAction Stop
             if (!$file.Length) { throw "Empty publish file $name" }
