@@ -1,0 +1,97 @@
+<UserControl
+    x:Class="Nuvio.Desktop.Tracking.TrackingPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    FontFamily="{StaticResource BodyFace}" Foreground="{StaticResource PrimaryText}">
+    <UserControl.Resources>
+        <Style x:Key="TrackingHint" TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="{StaticResource SecondaryText}"/>
+        </Style>
+        <Style x:Key="TrackingAction" TargetType="Button" BasedOn="{StaticResource DialogAction}">
+            <Setter Property="CornerRadius" Value="12"/>
+        </Style>
+    </UserControl.Resources>
+    <StackPanel Spacing="12">
+        <TextBlock Text="Services" FontFamily="{StaticResource StrongFace}" FontSize="15"/>
+        <ContentControl x:Name="Cards" HorizontalContentAlignment="Stretch">
+            <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8" SizeChanged="ResizeCards">
+                <Button x:Name="Trakt" Tag="Trakt" Click="Choose" Style="{StaticResource NuvioButton}" Height="90"
+                        AutomationProperties.AutomationId="TrackerTrakt">
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="Trakt" HorizontalAlignment="Center" FontFamily="{StaticResource DisplayFace}"/>
+                        <TextBlock x:Name="TraktStatus" Style="{StaticResource TrackingHint}" HorizontalAlignment="Center" TextAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <Button x:Name="Simkl" Tag="Simkl" Click="Choose" Grid.Column="1" Style="{StaticResource NuvioButton}" Height="90"
+                        AutomationProperties.AutomationId="TrackerSimkl">
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="Simkl" HorizontalAlignment="Center" FontFamily="{StaticResource DisplayFace}"/>
+                        <TextBlock x:Name="SimklStatus" Style="{StaticResource TrackingHint}" HorizontalAlignment="Center" TextAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <Button x:Name="MdbList" Tag="MdbList" Click="Choose" Grid.Column="2" Style="{StaticResource NuvioButton}" Height="90"
+                        AutomationProperties.AutomationId="TrackerMdbList">
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="MDBList" HorizontalAlignment="Center" FontFamily="{StaticResource DisplayFace}"/>
+                        <TextBlock x:Name="MdbListStatus" Style="{StaticResource TrackingHint}" HorizontalAlignment="Center" TextAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </ContentControl>
+        <Border CornerRadius="22" Background="{StaticResource FieldSurface}" Padding="16">
+            <StackPanel Spacing="10">
+                <TextBlock x:Name="Heading" FontFamily="{StaticResource StrongFace}" FontSize="16" TextWrapping="Wrap"/>
+                <ContentControl x:Name="ConnectForm" HorizontalContentAlignment="Stretch">
+                    <StackPanel Spacing="10">
+                        <TextBlock x:Name="Instructions" Style="{StaticResource TrackingHint}"/>
+                        <TextBox x:Name="ClientId" Header="Application client ID" MaxLength="256"
+                                 AutomationProperties.AutomationId="TrackerClientId"/>
+                        <PasswordBox x:Name="Secret" Header="Application client secret" MaxLength="256"
+                                     AutomationProperties.AutomationId="TrackerSecret"/>
+                        <Button Content="Get device code" Click="Begin" Style="{StaticResource PrimaryButton}" Height="44"
+                                AutomationProperties.AutomationId="TrackerConnect"/>
+                    </StackPanel>
+                </ContentControl>
+                <ContentControl x:Name="Connected" HorizontalContentAlignment="Stretch" Visibility="Collapsed">
+                    <StackPanel Spacing="10">
+                        <TextBlock x:Name="Summary" Style="{StaticResource TrackingHint}"/>
+                        <CheckBox x:Name="OnHome" Content="Show these lists on Home" Click="SourceChanged"
+                                  AutomationProperties.AutomationId="TrackerSource"/>
+                        <CheckBox x:Name="Report" Content="Share playback activity" Click="ReportingChanged"
+                                  AutomationProperties.AutomationId="TrackerReporting"/>
+                        <TextBlock Style="{StaticResource TrackingHint}"
+                                   Text="Shares the title ID, episode and playback percentage with this service. Local videos stay private."/>
+                        <Button Content="Refresh" Click="Refresh" Style="{StaticResource TrackingAction}" AutomationProperties.AutomationId="TrackerRefresh"/>
+                        <Button Content="Disconnect" Click="Disconnect" Style="{StaticResource TrackingAction}"
+                                AutomationProperties.AutomationId="TrackerDisconnect"/>
+                        <ComboBox x:Name="Lists" Header="Lists and history" HorizontalAlignment="Stretch"
+                                  SelectionChanged="ListChanged" AutomationProperties.AutomationId="TrackerList"/>
+                        <CheckBox x:Name="Hidden" Content="Hide this list" Click="HideList" AutomationProperties.AutomationId="TrackerHidden"/>
+                        <ComboBox x:Name="Items" Header="Titles" HorizontalAlignment="Stretch" SelectionChanged="ItemChanged"
+                                  AutomationProperties.AutomationId="TrackerItems"/>
+                        <TextBlock x:Name="SelectedTitle" Style="{StaticResource TrackingHint}"/>
+                        <StackPanel x:Name="AddTitle" Spacing="8">
+                            <TextBox x:Name="ExternalId" Header="IMDb or TMDB ID" PlaceholderText="tt1234567 or tmdb:123"
+                                     MaxLength="48" AutomationProperties.AutomationId="TrackerItemId"/>
+                            <CheckBox x:Name="IsSeries" Content="Series"/>
+                            <Button Content="Add to list" Style="{StaticResource TrackingAction}" Click="Add" AutomationProperties.AutomationId="TrackerAdd"/>
+                        </StackPanel>
+                        <Button x:Name="RemoveTitle" Content="Remove from list" Style="{StaticResource TrackingAction}" Click="Remove"
+                                AutomationProperties.AutomationId="TrackerRemove"/>
+                        <Button x:Name="Watch" Style="{StaticResource TrackingAction}" Click="ChangeWatch" AutomationProperties.AutomationId="TrackerWatch"/>
+                    </StackPanel>
+                </ContentControl>
+                <TextBlock x:Name="Notice" Style="{StaticResource TrackingHint}" AutomationProperties.LiveSetting="Polite"
+                           IsTextSelectionEnabled="True" Visibility="Collapsed"/>
+                <StackPanel x:Name="Confirm" Spacing="8" Visibility="Collapsed">
+                    <Button x:Name="Proceed" Style="{StaticResource TrackingAction}" Click="Confirmed" AutomationProperties.AutomationId="TrackerConfirm"/>
+                    <Button Content="Cancel" Style="{StaticResource TrackingAction}" Click="Declined"/>
+                </StackPanel>
+                <Button x:Name="Cancel" Content="Cancel" Click="Stop" Style="{StaticResource TrackingAction}"
+                        Visibility="Collapsed" AutomationProperties.AutomationId="TrackerCancel"/>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>
