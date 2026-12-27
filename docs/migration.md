@@ -1,25 +1,24 @@
 # Rehearse a Kotlin profile migration
 
-The standalone Windows tool reads a **separate, offline copy** of up to three Kotlin preference files. It creates a new guest workspace for one profile slot, allows a limited return trip to Kotlin format, and can recover the original files byte for byte. It never launches either app, signs in, contacts a service, or schedules uploads. The desktop app does not automatically open these workspaces.
+The Windows tool reads a **separate, offline copy** of up to three Kotlin preference files. It creates a guest workspace for one profile slot, allows a limited return trip to Kotlin format, and can recover the original files byte for byte. The tool never signs in, contacts a service or schedules uploads. Launch WinUI with `--profile-copy` to open an imported workspace as an isolated guest.
 
 Use synthetic data for rehearsals. Keep any copies with personal data private and outside synced folders. Never point the tool at a running app, publish these files as build artifacts, or replace a live profile with its output.
 
 ## Run a synthetic round trip
 
-Use PowerShell from the repository root with the SDK in `global.json`. The fixture uses slot 2 and has two saved titles, two playback entries and title sorting. Each run creates a fresh directory.
+Follow the [Release build and publish steps](../README.md#build-on-windows-x64) and close the preview. Use PowerShell from the repository root. The fixture uses slot 2 and has two saved titles, two playback entries and title sorting. Each run creates a fresh directory.
 
 ```powershell
-dotnet build tools/ProfileMigration/ProfileMigration.csproj -c Debug --artifacts-path artifacts/profile-migration -p:RestoreLockedMode=true
-$tool = 'artifacts/profile-migration/bin/ProfileMigration/debug/ProfileMigration.dll'
+$tool = 'tools/ProfileMigration/bin/Release/net11.0/ProfileMigration.dll'
 $source = 'tests/Nuvio.Tests/Migration/Fixtures'
 $run = (New-Item -ItemType Directory -Path "artifacts/profile-migration/demo-$([guid]::NewGuid())").FullName
 dotnet $tool inspect $source 2
 dotnet $tool import $source 2 "$run/work"
 
-# Change only the new synthetic guest copy.
-$settings = "$run/work/profile/settings.json"
-$json = [IO.File]::ReadAllText($settings).Replace('"TitleAscending"', '"AddedAscending"')
-[IO.File]::WriteAllText($settings, $json)
+# In Settings, choose Sort titles → Oldest added. Select Done and close the window.
+& ./artifacts/win-x64/Nuvio.Desktop.exe --profile-copy "$run/work" | Out-Null
+if ($LASTEXITCODE) { throw 'Preview exited unexpectedly' }
+
 dotnet $tool export "$run/work" "$run/returned"
 dotnet $tool inspect "$run/returned" 2
 dotnet $tool rollback "$run/work" "$run/original"
@@ -32,7 +31,7 @@ foreach ($file in Get-ChildItem -LiteralPath $source -File -Filter '*.properties
 }
 ```
 
-The returned copy should report `ADDED_ASC` with the same counts. Rollback uses only the workspace backup, so it also works after a damaged guest edit. An unreadable backup stops both export and rollback. Keep the source copy intact.
+WinUI validates the protected backup and the guest stores before opening the workspace. A library cursor or pending server changes prevent opening it. The selected slot does not inherit a sign-in. The returned copy should report `ADDED_ASC` with the same counts. Rollback uses only the workspace backup, so it also works after a damaged guest edit. An unreadable backup stops both export and rollback. Keep the source copy intact.
 
 ## What moves
 
@@ -46,7 +45,7 @@ The tool selects one slot from 1 through 6. Missing stores are allowed when at l
 
 Opaque progress keys retain their whitespace and escapes. A missing or blank key falls back to the parent ID, plus `_s{season}e{episode}` for an episode. Normal guest completion rules apply. The tool rejects duplicate IDs or progress keys, incompatible episode identities and selected payloads protected by legacy DPAPI. It omits provider, stream and artwork URL fields. It never opens separate account, token, PIN or provider stores.
 
-Export patches only the sort preference and playback timing or completion on existing eligible rows. It refuses changed membership or playback identities, edits to dirty or history-only rows, and unsupported manual watch changes. Guest-only fields such as play counts, title metadata edits and other settings stay in the workspace. Unknown JSON fields, other slots, pending operations and cursors remain in the Kotlin copy. Export never enqueues a sync change. An unchanged export preserves the original file bytes.
+Export patches only the sort preference and playback timing or completion on existing eligible rows. It refuses additions or removals of saved titles, changed playback identities, edits to dirty or history-only rows, and unsupported manual watch changes. Guest-only fields such as play counts, title metadata edits and other settings stay in the workspace. Unknown JSON fields, other slots, pending operations and cursors remain in the Kotlin copy. Export never enqueues a sync change. An unchanged export preserves the original file bytes.
 
 ## Recovery and privacy
 
@@ -56,6 +55,8 @@ Export patches only the sort preference and playback timing or completion on exi
 - Publication stages files in a temporary sibling directory. Import reopens the guest stores and checks the backup against the original bytes before renaming the directory. Cancellation or a handled error discards the stage. A power loss could leave a private `.nuvio-copy-*` directory behind.
 
 ## Compatibility evidence
+
+The published x64 client at `61cc796` opened the synthetic slot 2 workspace, displayed **Resume S3 E4 at 00:35** and saved the new library order. Export returned `ADDED_ASC`. SHA-256 checks confirmed that rollback restored all three original files.
 
 Run `dotnet test tests/Nuvio.Tests/Nuvio.Tests.csproj -c Debug --filter FullyQualifiedName~Nuvio.Tests.Migration` on Windows. Tests use [synthetic fixtures](../tests/Nuvio.Tests/Migration/Fixtures) and the guest services to edit sorting and resume an episode at 61 seconds. They cover repeat import, opaque keys, untouched slots and queues, malformed or protected data, cancellation, damaged backups and recovery.
 
