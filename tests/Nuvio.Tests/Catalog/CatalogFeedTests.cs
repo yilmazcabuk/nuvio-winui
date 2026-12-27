@@ -1,0 +1,82 @@
+using Nuvio.Application.Catalog;
+using Nuvio.Application.Library;
+using Nuvio.Application.Streams;
+using Nuvio.Domain.Accounts;
+using Nuvio.Domain.Streams;
+
+namespace Nuvio.Tests.Catalog;
+
+public sealed class CatalogFeedTests
+{
+    private static SavedCatalog Addon(string name, params LibraryTitle[] cache) => new(name, cache)
+    {
+        Catalogs = [new AddonCatalog("movie", "movies", false) { SupportsSearch = true, SupportsSkip = true }]
+    };
+    private static LibraryTitle Film(string name) => new(name, "movie", name);
+
+    [Fact]
+    public async Task CachedRowsAreImmediateAndLatePagesCannotReplaceTheFirstBanner()
+    {
+        var source = new Source();
+        var feed = new CatalogFeed(new(source), [Addon("slow"), Addon("cached", Film("Warm")), Addon("ready")]);
+        Assert.Equal("Warm", feed.Rows[1].Titles[0].Name);
+        var load = feed.LoadAsync(_ => { }, default);
+        Assert.True(feed.Rows[0].Loading);
+        Assert.Equal("ready", feed.Rows[2].Titles[0].Name);
+        source.Slow.SetResult([Film("late")]);
+        await load;
+        Assert.Equal("Warm", feed.Banner!.Name);
+        Assert.Equal("late", feed.Rows[0].Titles[0].Name);
+    }
+
+    [Fact]
+    public async Task FailedAppendKeepsCursorAndDataAndDuplicateClicksRequestOnlyOnce()
+    {
+        var source = new Source();
+        var pages = new CatalogPages(source);
+        var row = new CatalogFeed(pages, [Addon("films")]).Rows[0];
+        await row.LoadAsync(pages, default);
+        await row.LoadAsync(pages, default);
+        Assert.True(row.Failed);
+        Assert.Equal("films", Assert.Single(row.Titles).Name);
+        var retry = row.LoadAsync(pages, default);
+        await row.LoadAsync(pages, default);
+        source.Slow.SetResult([Film("films"), Film("page 2")]);
+        await retry;
+        Assert.Equal([0, 1, 1], source.Offsets);
+        Assert.False(row.Failed);
+        Assert.Equal(2, row.Titles.Count);
+    }
+
+    [Fact]
+    public async Task SearchOrdersPartialSuccessAndCancelsSupersededRequests()
+    {
+        var source = new Source();
+        var search = new CatalogSearch(new(source), [Addon("slow"), Addon("fails"), Addon("fast")]);
+        var snapshots = new List<string>();
+        var old = search.SearchAsync("old", (titles, _) => snapshots.Add(string.Join(',', titles.Select(t => t.Name))), default);
+        Assert.Equal("fast", snapshots.Last());
+        var current = search.SearchAsync("new", (titles, _) => snapshots.Add(string.Join(',', titles.Select(t => t.Name))), default);
+        await old;
+        var before = snapshots.Count;
+        source.Slow.SetResult([Film("first")]);
+        await current;
+        Assert.Equal(before + 1, snapshots.Count);
+        Assert.Equal("first,fast", snapshots.Last());
+        await search.SearchAsync(" ", (titles, _) => Assert.Empty(titles), default);
+    }
+
+    private sealed class Source : ICatalogPages
+    {
+        public readonly List<int> Offsets = [];
+        public readonly TaskCompletionSource<IReadOnlyList<LibraryTitle>> Slow = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public Task<IReadOnlyList<LibraryTitle>> ReadAsync(CatalogRequest request, CancellationToken ct)
+        {
+            Offsets.Add(request.Offset);
+            if (request.Manifest == "fails" || request.Offset > 0 && Offsets.Count == 2)
+                throw new StreamDiscoveryException("Unavailable");
+            if (request.Manifest == "slow" || request.Offset > 0) return Slow.Task;
+            return Task.FromResult<IReadOnlyList<LibraryTitle>>([Film(request.Manifest)]);
+        }
+    }
+}
