@@ -1,11 +1,38 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.Text;
 using Nuvio.Application.Library;
 using Nuvio.Domain.Accounts;
 using Nuvio.Domain.Playback;
 using Nuvio.Domain.Settings;
 
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+if (args is ["--fixture"] or ["--orders"])
+{
+    // Emit only ASCII so that even a tab inside a title survives shell redirection.
+    foreach (var size in new[] { 1_000, 10_000 })
+    {
+        var entries = CreateEntries(size);
+        if (args[0] == "--fixture")
+        {
+            foreach (var entry in entries)
+            {
+                var title = entry.Title;
+                var name = Convert.ToBase64String(Encoding.UTF8.GetBytes(title.Name));
+                Console.WriteLine($"{size}\t{title.ContentId}\t{title.ContentType}\t{name}\t{title.AddedAt}\t{entry.WasWatched}");
+            }
+            continue;
+        }
+        foreach (var sort in Enum.GetValues<LibrarySort>())
+        foreach (var filter in Enum.GetValues<LibraryFilter>())
+        {
+            var actual = LibraryQuery.Saved(entries, new(Sort: sort, Filter: filter));
+            Console.WriteLine($"{size}\t{sort}\t{filter}\t{string.Join(',', actual.Select(e => e.Title.ContentId))}");
+        }
+    }
+    return;
+}
+if (args.Length != 0) throw new ArgumentException("Use --fixture, --orders or no arguments for timings.");
 Console.WriteLine($"Runtime {Environment.Version}, {Environment.OSVersion}, {IntPtr.Size * 8}-bit");
 Console.WriteLine("rows,sort,filter,output,variant,median_us,min_us,max_us,median_bytes,min_bytes,max_bytes");
 foreach (var size in new[] { 1_000, 10_000 })
@@ -23,6 +50,7 @@ foreach (var size in new[] { 1_000, 10_000 })
         if ((sort, filter) is not (
             (LibrarySort.Default, LibraryFilter.Watched) or
             (LibrarySort.TitleAscending, LibraryFilter.All) or
+            (LibrarySort.TitleDescending, LibraryFilter.All) or
             (LibrarySort.TitleDescending, LibraryFilter.Watched) or
             (LibrarySort.AddedDescending, LibraryFilter.All) or
             (LibrarySort.AddedAscending, LibraryFilter.Unwatched))) continue;
@@ -66,13 +94,16 @@ static (double Us, long Bytes) Measure(Func<IReadOnlyList<LibraryEntry>> query)
 static List<LibraryEntry> CreateEntries(int size)
 {
     string[] prefixes = ["The ", "An  ", "a ", " THE\t", "", "", "", ""];
+    string[] words = ["North", "Harbour", "Σείριος", "İstanbul", "Isthmus", "Night", "Mañana",
+        "City", "Alone", "Zebra", "Étoile", "L'été", "Память", "東京", "[lost]", "Journey", "The\u00a0Sea"];
     var random = new Random(12345);
     var entries = new List<LibraryEntry>(size);
     for (int i = 0; i < size; i++)
     {
-        var id = $"local:{i:D5}";
-        var name = i % 47 == 0 ? " " : $"{prefixes[random.Next(prefixes.Length)]}Chapter {random.Next(size / 4):D4}";
-        var title = new LibraryTitle(id, "movie", name) { AddedAt = random.Next(30) };
+        var id = $"tt{1_000_000 + (i * 3137 % size):D7}";
+        var name = i % 47 == 0 ? " " : $"{prefixes[random.Next(prefixes.Length)]}{words[random.Next(words.Length)]} {random.Next(size / 50):D2}";
+        var title = new LibraryTitle(id, i % 5 == 0 ? "series" : "movie", name)
+            { AddedAt = 1_700_000_000_000 + 60_000L * random.Next(size / 3) };
         var session = new PlaybackSession(1, id, id, name) { IsCatalog = true };
         var progress = (i % 4) switch
         {
@@ -81,7 +112,7 @@ static List<LibraryEntry> CreateEntries(int size)
             2 => new PlaybackProgress(session, id, 30_000, 180_000, 1, false),
             _ => null
         };
-        entries.Add(new LibraryEntry(title, null, progress) { InLibrary = i % 10 != 0 });
+        entries.Add(new LibraryEntry(title, null, progress));
     }
     return entries;
 }
@@ -95,31 +126,33 @@ static IReadOnlyList<LibraryEntry> CompareAtSortTime(IReadOnlyList<LibraryEntry>
         LibraryFilter.Unwatched => !entry.WasWatched,
         _ => true
     });
-    if (settings.Sort == LibrarySort.Default) return saved.ToArray();
+    if (settings.Sort == LibrarySort.Default && entries.All(e => !e.InLibrary || e.Title.AddedAt == 0))
+        return saved.ToArray();
     return saved.Order(Comparer<LibraryEntry>.Create((left, right) =>
     {
         if (settings.Sort is LibrarySort.TitleAscending or LibrarySort.TitleDescending)
         {
-            var result = StringComparer.OrdinalIgnoreCase.Compare(Key(left), Key(right));
-            return settings.Sort == LibrarySort.TitleAscending ? result : -result;
+            var result = StringComparer.Ordinal.Compare(Key(left), Key(right));
+            if (result != 0) return settings.Sort == LibrarySort.TitleAscending ? result : -result;
+            return StringComparer.Ordinal.Compare(left.Title.ContentId, right.Title.ContentId);
         }
         var date = left.Title.AddedAt.CompareTo(right.Title.AddedAt);
         if (date != 0) return settings.Sort == LibrarySort.AddedAscending ? date : -date;
-        var title = StringComparer.OrdinalIgnoreCase.Compare(Name(left), Name(right));
+        var title = StringComparer.Ordinal.Compare(Name(left), Name(right));
         return title != 0 ? title : StringComparer.Ordinal.Compare(left.Title.ContentId, right.Title.ContentId);
     })).ToArray();
 
-    static string Name(LibraryEntry e) => string.IsNullOrWhiteSpace(e.Title.Name) ? e.Title.ContentId : e.Title.Name;
+    static string Name(LibraryEntry e) =>
+        (string.IsNullOrWhiteSpace(e.Title.Name) ? e.Title.ContentId : e.Title.Name)
+            .ToLowerInvariant().Replace("İ", "i\u0307", StringComparison.Ordinal);
     static string Key(LibraryEntry e)
     {
-        var title = Name(e).Trim();
-        var length = 0;
-        while (length < title.Length && !char.IsWhiteSpace(title[length])) length++;
-        if (length == title.Length || length > 3) return title;
-        var prefix = title.AsSpan(0, length);
-        return prefix.Equals("the", StringComparison.OrdinalIgnoreCase) ||
-               prefix.Equals("an", StringComparison.OrdinalIgnoreCase) ||
-               prefix.Equals("a", StringComparison.OrdinalIgnoreCase)
-            ? title.AsSpan(length).TrimStart().ToString() : title;
+        const string whitespace = " \t\r\n\f\v";
+        var name = Name(e);
+        var title = name.AsSpan().Trim();
+        var length = title.IndexOfAny(whitespace);
+        if (length is >= 1 and <= 3 && title[..length] is "the" or "an" or "a")
+            title = title[length..].TrimStart(whitespace);
+        return title.Length == name.Length ? name : title.ToString();
     }
 }
