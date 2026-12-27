@@ -10,4 +10,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/Nuvio.Tests/Nuvio.Tests.csproj" />
   </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/ProfileMigration/ProfileMigration.csproj" />
+  </Folder>
 </Solution>
