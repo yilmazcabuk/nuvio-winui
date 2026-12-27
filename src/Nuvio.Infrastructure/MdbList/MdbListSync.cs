@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using Nuvio.Application.Tracking;
 using Nuvio.Domain.Tracking;
@@ -24,11 +25,15 @@ public sealed partial class TrackingRemote
                             {
                                 var type = Text(row, "mediatype") ?? Text(row, "type");
                                 if (type is "episode" or "season") continue;
-                                var show = series ?? (type switch
+                                var show = type switch
                                 {
-                                    "show" or "series" or "tv" => true, "movie" => false, _ => throw Invalid()
-                                });
-                                rows.Add(Media(row, show));
+                                    "show" or "series" or "tv" => true,
+                                    "movie" => false,
+                                    null when series.HasValue => series.Value,
+                                    _ => throw Invalid()
+                                };
+                                if (series.HasValue && series.Value != show) throw Invalid();
+                                rows.Add(Media(row, show, listItem: true) ?? throw Invalid());
                                 if (rows.Count > 50_000) throw Invalid();
                             }
                         }
@@ -96,17 +101,27 @@ public sealed partial class TrackingRemote
                 {
                     var item = Item(row);
                     if (item == null) continue;
-                    if (item.HasEpisode || !item.Series) watched.Add(item);
+                    if ((item.HasEpisode || !item.Series) && HasWatchTime(row)) watched.Add(item);
                     if (Field(row, "seasons").ValueKind != JsonValueKind.Array) continue;
                     foreach (var season in Rows(Field(row, "seasons")))
                     foreach (var episode in Rows(Field(season, "episodes")))
-                        watched.Add(Episode(item, episode, Number(season, "number")));
+                        if (HasWatchTime(episode))
+                            watched.Add(Episode(item, episode, Number(season, "number") ?? Number(season, "season")));
                 }
             }
             if (!valid) throw Invalid();
         }, ct);
         var playback = await Get(account, "/sync/playback", ct).ConfigureAwait(false);
         return new(lists.ToArray(), Playback(playback.Body), Unique(watched));
+    }
+
+    private static bool HasWatchTime(JsonElement row)
+    {
+        var time = Text(row, "last_watched_at") ?? Text(row, "watched_at");
+        if (time == null) return false;
+        if (DateTimeOffset.TryParse(time, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out _) ||
+            long.TryParse(time, out var epoch) && epoch > 0) return true;
+        throw Invalid();
     }
 
     private async Task MdbPages(TrackingAccount account, string path, Action<JsonElement> read, CancellationToken ct)

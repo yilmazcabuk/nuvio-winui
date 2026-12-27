@@ -147,12 +147,16 @@ public sealed class TrackingRemoteTests
             return uri.AbsolutePath switch
             {
                 "/watchlist/items" => uri.Query.Contains("cursor=") && !repeat
-                    ? Json("""{"items":[{"mediatype":"show","title":"Show","ids":{"imdb":"tt101"}}]}""")
+                    ? Json("""{"shows":[{"title":"Show","ids":{"imdb":"tt101"}}],"movies":[{"id":543,"title":"Moon"}]}""")
                     : Json("""{"items":[{"mediatype":"movie","title":"Film","imdb_id":"tt102"}],"pagination":{"next_cursor":"x/1?"}}"""),
                 "/lists/user" => Json("""[{"id":8,"type":"static","user_id":34,"name":"Hidden"}]"""),
                 "/external/lists/user" => Json("{}", limited ? HttpStatusCode.TooManyRequests : HttpStatusCode.BadGateway),
                 "/lists/liked" => Json("""{"lists":[]}"""),
-                "/sync/watched" => Json("""{"movies":[]}"""),
+                "/sync/watched" => Json("""
+                    {"movies":[{"movie":{"ids":{"imdbid":"tt101"}}}],
+                     "shows":[{"show":{"ids":{"tmdbid":101}},"seasons":[{"season":2,
+                       "episodes":[{"number":4},{"number":5,"watched_at":"2025-01-01T12:34:56Z"}]}]}]}
+                    """),
                 "/sync/playback" => Json("[]"),
                 _ => throw new InvalidOperationException("Unexpected hidden list or external fetch")
             };
@@ -163,7 +167,9 @@ public sealed class TrackingRemoteTests
             Snapshot = new([new("external:4", "Prior", false, [])], [], []), HiddenLists = ["list:8"]
         };
         var result = await api.ReadAsync(state, default);
-        Assert.Equal(2, result.Lists[0].Titles.Length);
+        Assert.Equal(["tt102", "tmdb:543", "tt101"], result.Lists[0].Titles.Select(t => t.Id));
+        var watched = Assert.Single(result.Watched);
+        Assert.Equal(("tmdb:101", 2, 5), (watched.Id, watched.Season!.Value, watched.Episode!.Value));
         Assert.Empty(result.Lists[1].Titles);
         Assert.Equal("Prior", result.Lists[2].Name);
         limited = true;

@@ -13,14 +13,17 @@ public sealed partial class TrackingRemote
         (Text(row, "title") ?? Text(row, "name")) is { Length: > 0 and <= 512 } title && !title.Any(char.IsControl)
             ? title : throw Invalid();
 
-    private static TrackingTitle? Media(JsonElement row, bool series)
+    private static TrackingTitle? Media(JsonElement row, bool series, bool listItem = false)
     {
         var ids = Field(row, "ids");
-        var id = TrackingTitle.ExternalId(Text(ids, "imdb") ?? Text(row, "imdb_id"));
+        if (ids.ValueKind != JsonValueKind.Object) ids = row;
+        string? Identifier(string kind) => Text(ids, kind) ?? Text(ids, kind + "id") ?? Text(row, kind + "_id");
+        var id = TrackingTitle.ExternalId(Identifier("imdb"));
         foreach (var kind in new[] { "tmdb", "tvdb", "trakt", "simkl", "mdblist" })
-            id ??= TrackingTitle.ExternalId(kind + ":" + (Text(ids, kind) ?? Text(row, kind + "_id")));
-        if (id == null && row.ValueKind == JsonValueKind.Object && Field(row, "mediatype").ValueKind != JsonValueKind.Undefined)
-            id = TrackingTitle.ExternalId("tmdb:" + Text(row, "id"));
+        {
+            var value = Identifier(kind) ?? (kind == "tmdb" && listItem ? Text(row, "id") : null);
+            id ??= TrackingTitle.ExternalId(kind + ":" + value);
+        }
         if (id == null) return null;
         var name = Text(row, "title") ?? Text(row, "name") ?? id;
         return name.Length is > 0 and <= 512 && !name.Any(char.IsControl) ? new(id, name, series) : null;
