@@ -47,6 +47,56 @@ public sealed class PlaybackProgressServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task ThresholdAndRepeatedEofShareOneDurableWatchAcrossRestarts()
+    {
+        var first = await Open().RecordAsync(movie, 162_000, 180_000);
+        Assert.Equal(new WatchedHistory(1, clock.Now), first?.Watched);
+        var snapshot = await File.ReadAllBytesAsync(ProfileFile);
+        clock.Now++;
+        await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => Open().RecordAsync(movie, 0, 0, isEnded: true)));
+        Assert.Equal(snapshot, await File.ReadAllBytesAsync(ProfileFile));
+        Assert.Equal(first, Assert.Single(await Open().ListAsync(1)));
+        Assert.Single(preview.GetFiles());
+    }
+
+    [Fact]
+    public async Task PartialReplayPreservesAnOlderCompletionAcrossEpisodeSourceChanges()
+    {
+        await File.WriteAllTextAsync(ProfileFile, """
+            [{
+              "Session":{"ProfileId":1,"ParentMetaId":"show","VideoId":"old","Title":"Pilot",
+                         "SeasonNumber":1,"EpisodeNumber":2,"IsCatalog":true},
+              "ProgressKey":"opaque/saved","LastPositionMs":180000,"DurationMs":180000,
+              "LastUpdatedEpochMs":500,"IsCompleted":true
+            }]
+            """);
+        var original = Assert.Single(await Open().ListAsync(1));
+        Assert.Equal(new WatchedHistory(1, 500), original.Watched);
+        var replay = original.Session with { VideoId = "new" };
+        await Open().RecordAsync(replay, 13_000, 180_000);
+
+        var partial = Assert.Single(await Open().ListAsync(1));
+        Assert.False(partial.IsCompleted);
+        Assert.Equal(original.Watched, partial.Watched);
+        Assert.Equal(original.ProgressKey, partial.ProgressKey);
+        Assert.Equal(13_000, await Open().ResumeAsync(replay, 0));
+        clock.Now++;
+        await Open().RecordAsync(replay, 0, 0, isEnded: true);
+        var completed = Assert.Single(await Open().ListAsync(1));
+        Assert.Equal(new WatchedHistory(2, clock.Now), completed.Watched);
+        Assert.Equal(replay, completed.Session);
+        Assert.Equal(0, await Open().ResumeAsync(replay, 0));
+
+        foreach (var other in new[] { replay with { EpisodeNumber = 3 }, replay with { IsCatalog = false },
+                                     replay with { ProfileId = 2 } })
+        {
+            var unrelated = await Open().RecordAsync(other, 30_000, 180_000);
+            Assert.NotNull(unrelated);
+            Assert.Null(unrelated.Watched);
+        }
+    }
+
+    [Fact]
     public async Task ChangingProviderReusesTheOpaqueKeyWithoutReplacingAnUnrelatedAlias()
     {
         var store = new JsonPlaybackProgressStore(preview.FullName);
@@ -100,6 +150,8 @@ public sealed class PlaybackProgressServiceTests : IDisposable
         var before = await File.ReadAllBytesAsync(ProfileFile);
         await Assert.ThrowsAsync<InvalidDataException>(() => store.UpsertAsync(1,
             _ => entry with { Session = movie with { ProfileId = 2 } }, CancellationToken.None));
+        await Assert.ThrowsAsync<InvalidDataException>(() => store.UpsertAsync(1,
+            _ => entry with { Watched = new WatchedHistory(0, clock.Now) }, CancellationToken.None));
         using var cancellation = new CancellationTokenSource();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => store.UpsertAsync(1, _ =>
         {

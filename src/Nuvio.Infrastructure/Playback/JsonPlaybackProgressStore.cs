@@ -33,6 +33,8 @@ public sealed class JsonPlaybackProgressStore(string previewDirectory) : IPlayba
             if (entry?.Session?.ProfileId != profileId || string.IsNullOrWhiteSpace(entry.ProgressKey) ||
                 string.IsNullOrWhiteSpace(entry.Session.ParentMetaId) || string.IsNullOrWhiteSpace(entry.Session.VideoId))
                 throw new InvalidDataException("Invalid playback identity for this profile.");
+            if (entry.Watched is { PlayCount: < 1 })
+                throw new InvalidDataException("Invalid watched play count for this profile.");
             if (!keys.Add((entry.Session.IsCatalog, entry.ProgressKey))) throw new InvalidDataException("Duplicate playback key.");
         }
     }

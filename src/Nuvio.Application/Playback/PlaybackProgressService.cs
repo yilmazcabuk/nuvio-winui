@@ -11,8 +11,13 @@ public sealed class PlaybackProgressService(IPlaybackProgressStore store, TimePr
         return session.FindProgress(entries)?.ResumePosition(actualDurationMs) ?? 0;
     }
 
-    public async Task<PlaybackProgress?> RecordAsync(
+    public Task<PlaybackProgress?> RecordAsync(
         PlaybackSession session, long positionMs, long durationMs, bool isEnded = false,
+        CancellationToken cancellationToken = default) =>
+        RecordCheckpointAsync(session, positionMs, durationMs, isEnded, startsPlayback: false, cancellationToken);
+
+    internal async Task<PlaybackProgress?> RecordCheckpointAsync(
+        PlaybackSession session, long positionMs, long durationMs, bool isEnded, bool startsPlayback,
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -20,11 +25,8 @@ public sealed class PlaybackProgressService(IPlaybackProgressStore store, TimePr
             session, positionMs, durationMs, isEnded, clock.GetUtcNow().ToUnixTimeMilliseconds());
         if (sample is null) return null;
 
-        return await store.UpsertAsync(session.ProfileId, entries =>
-        {
-            var previous = session.FindProgress(entries);
-            return previous is null ? sample : sample with { ProgressKey = previous.Normalize().ProgressKey };
-        }, cancellationToken).ConfigureAwait(false);
+        return await store.UpsertAsync(session.ProfileId, entries => sample.WithHistory(entries, startsPlayback),
+            cancellationToken).ConfigureAwait(false);
     }
 
     public async Task<IReadOnlyList<PlaybackProgress>> ListAsync(
