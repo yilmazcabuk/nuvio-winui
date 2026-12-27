@@ -44,6 +44,8 @@ public sealed partial class PlayerView : UserControl
     public event EventHandler? BackRequested;
     public event EventHandler? FullscreenRequested;
     public event EventHandler? Paused;
+    internal event Action<PlaybackSnapshot>? Sample;
+    internal event Action? Seeking;
     public bool Failed => _player.Snapshot.Error != null;
 
     public bool IsFullscreen
@@ -126,6 +128,7 @@ public sealed partial class PlayerView : UserControl
     {
         if (_detached) return;
         var state = _player.Snapshot;
+        if (state.IsReady && state.Error is null) Sample?.Invoke(state);
         if (state.IsEnded)
         {
             RequestBack();
@@ -145,6 +148,7 @@ public sealed partial class PlayerView : UserControl
         if (_seekAt != 0 && now >= _seekAt)
         {
             _seekAt = 0;
+            Seeking?.Invoke();
             _player.Seek(_requestedPosition);
         }
         if (_hideMessageAt != 0 && now >= _hideMessageAt)
