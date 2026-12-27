@@ -13,12 +13,9 @@ internal static class Activation
         {
             using var primary = Launch(first, probe);
             using var owner = probe?.Owner() ?? Process.GetProcessById(GetProcessId(primary));
-            Wait(() =>
-            {
-                owner.Refresh();
-                return !owner.HasExited && owner.MainWindowHandle != 0 && owner.Responding;
-            }, "Cold protocol launch");
-            var handle = owner.MainWindowHandle;
+            nint handle = 0;
+            Wait(() => !owner.HasExited && (handle = ClientWindow(owner.Id)) != 0 && !IsHungAppWindow(handle),
+                "Cold protocol launch");
             try
             {
                 var modules = owner.Modules.OfType<ProcessModule>().ToArray();
@@ -31,33 +28,42 @@ internal static class Activation
 
                 probe?.CheckOwner(handle);
                 using (var warm = Launch(first, probe)) CheckExit(warm);
-                if (owner.HasExited || !owner.Responding) throw new InvalidOperationException("Warm activation failed.");
+                if (owner.HasExited || IsHungAppWindow(handle)) throw new InvalidOperationException("Warm activation failed.");
                 ShowWindowAsync(handle, 6); // SW_MINIMIZE
                 Wait(() => IsIconic(handle), "Minimize");
                 using var secondary = Launch(first == "nuvio" ? "Nuvio.Stremio" : "nuvio", probe);
                 CheckExit(secondary);
-                Wait(() =>
-                {
-                    owner.Refresh();
-                    return !owner.HasExited && !IsIconic(handle) && owner.Responding;
-                }, "Restore after second link");
-                if (!owner.CloseMainWindow() || !owner.WaitForExit(15_000) || owner.ExitCode != 0)
+                Wait(() => !owner.HasExited && !IsIconic(handle) && !IsHungAppWindow(handle) &&
+                    ClientWindow(owner.Id) == handle, "Restore after second link");
+                if (!PostMessageW(handle, 0x0010, 0, 0) || !owner.WaitForExit(15_000))
                     throw new InvalidOperationException("Desktop shutdown failed.");
+                // GetProcessById tracks lifetime only. Read exit status through the original shell handle.
                 CheckExit(primary);
                 probe?.CheckShutdown();
                 Console.WriteLine($"Verified {first} cold and warm launches, bundled runtimes, minimized restore and exit.");
             }
             finally
             {
-                if (!owner.HasExited)
+                if (!owner.HasExited && ClientWindow(owner.Id) == handle)
                 {
-                    Console.WriteLine($"Incomplete activation. Original HWND {handle}, current {owner.MainWindowHandle}, " +
-                        $"minimized {IsIconic(handle)}, responsive {owner.Responding}.");
-                    owner.CloseMainWindow();
+                    Console.WriteLine($"Incomplete activation. Main window minimized {IsIconic(handle)}.");
+                    PostMessageW(handle, 0x0010, 0, 0);
                     owner.WaitForExit(5_000);
                 }
             }
         }
+    }
+
+    // Process.MainWindowHandle can select a transient WinUI helper instead of the client frame.
+    private static nint ClientWindow(int pid)
+    {
+        nint handle = 0;
+        while ((handle = FindWindowExW(0, handle, null, "Nuvio")) != 0)
+        {
+            GetWindowThreadProcessId(handle, out int actual);
+            if (actual == pid && IsWindowVisible(handle)) return handle;
+        }
+        return 0;
     }
 
     private static void CheckExit(SafeProcessHandle child)
@@ -124,4 +130,10 @@ internal static class Activation
     [DllImport("kernel32.dll")] private static extern bool GetExitCodeProcess(SafeProcessHandle process, out uint code);
     [DllImport("user32.dll")] private static extern bool ShowWindowAsync(nint handle, int command);
     [DllImport("user32.dll")] private static extern bool IsIconic(nint handle);
+    [DllImport("user32.dll")] private static extern bool IsWindowVisible(nint handle);
+    [DllImport("user32.dll")] private static extern bool IsHungAppWindow(nint handle);
+    [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(nint handle, out int id);
+    [DllImport("user32.dll", ExactSpelling = true)] private static extern bool PostMessageW(nint handle, int message, nint w, nint l);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern nint FindWindowExW(nint parent, nint after, string? type, string title);
 }
