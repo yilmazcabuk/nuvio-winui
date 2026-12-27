@@ -3,7 +3,10 @@ using Nuvio.Domain.Accounts;
 
 namespace Nuvio.Application.Accounts;
 
-public sealed class AccountException(string message) : Exception(message);
+public sealed class AccountException(string message) : Exception(message)
+{
+    public bool ProfileRetired { get; init; }
+}
 
 /// <summary>An in-memory identity. Authentication credentials stay inside the adapter.</summary>
 public interface IAccountSession
