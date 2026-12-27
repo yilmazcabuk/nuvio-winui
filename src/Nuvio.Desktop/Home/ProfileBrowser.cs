@@ -139,7 +139,7 @@ internal sealed class ProfileBrowser
         if (!dialog.Changed || cancelled) return false;
         model.Error = "";
         await model.ReloadAsync();
-        if (profile.Catalog.Current is { Titles.Count: 0 } && model.Shelf.Count == 0)
+        if (profile.Catalog.Current is { Titles.Count: 0, Catalogs.Count: 0 } && model.Shelf.Count == 0)
             model.Error = "This add-on has no browsable movies or series. Choose another add-on in Settings.";
         return true;
     }

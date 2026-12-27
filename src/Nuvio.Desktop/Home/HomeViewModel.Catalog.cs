@@ -33,6 +33,7 @@ internal sealed partial class HomeViewModel
     private IReadOnlyList<SavedCatalog>? providers;
     private CancellationTokenSource? discovery;
     private CatalogSearch? remoteSearch;
+    private CatalogFeed? activeFeed;
     private IReadOnlyList<LibraryTitle> matches = [];
     public IReadOnlyList<CatalogShelf> Catalogs { get; private set; } = [];
 
@@ -43,8 +44,8 @@ internal sealed partial class HomeViewModel
         discovery?.Dispose();
         discovery = CancellationTokenSource.CreateLinkedTokenSource(Lifetime);
         var ct = discovery.Token;
-        providers = catalog.Installed;
-        var feed = new CatalogFeed(pages, providers);
+        var installed = providers = catalog.Installed;
+        var feed = activeFeed = new CatalogFeed(pages, installed);
         remoteSearch = new(pages, providers);
         var shelves = feed.Rows.ToDictionary(row => row, row => new CatalogShelf(row));
         Catalogs = shelves.Values.ToArray();
@@ -65,9 +66,20 @@ internal sealed partial class HomeViewModel
             }, ct);
             foreach (var shelf in Catalogs) shelf.Render();
             await load;
-            if (!ct.IsCancellationRequested && collections.Current.Collections.Length != 0) ProjectCollections();
+            ct.ThrowIfCancellationRequested();
+            if (collections.Current.Collections.Length != 0) ProjectCollections();
+            if (feed.Rows.Count > 0 && feed.Rows.All(r => r.Titles.Count == 0))
+                Error = feed.Rows.Any(r => r.Failed)
+                    ? "Catalogs couldn't load. Refresh the add-on to retry." : "This add-on returned no titles.";
+            await catalog.CacheAsync(installed, feed, ct);
+            if (!ct.IsCancellationRequested && installed == catalog.Installed && feed.Rows.Count > 0)
+                await ReloadAsync(preserveBanner: true);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            if (!ct.IsCancellationRequested) Error = "Could not save the latest catalogs. Your previous cache is intact.";
+        }
     }
 
     public async void More(CatalogShelf shelf)
@@ -76,12 +88,21 @@ internal sealed partial class HomeViewModel
         var ct = discovery.Token;
         try
         {
+            var failed = shelf.Row.Failed;
             var page = shelf.Row.LoadAsync(pages, ct);
             shelf.Render();
             await page;
-            if (!ct.IsCancellationRequested) { shelf.Render(); ProjectCollections(); }
+            ct.ThrowIfCancellationRequested();
+            shelf.Render();
+            if (collections.Current.Collections.Length > 0) ProjectCollections();
+            if (failed && !shelf.Row.Failed && activeFeed != null && providers != null)
+                await catalog.CacheAsync(providers, activeFeed, ct);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            if (!ct.IsCancellationRequested) Error = "Couldn't save this catalog for offline use.";
+        }
     }
 
     private async void SearchProviders()

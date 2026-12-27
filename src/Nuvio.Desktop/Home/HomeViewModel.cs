@@ -199,13 +199,20 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
         }
     }
 
-    public async Task ReloadAsync()
+    public async Task ReloadAsync(bool preserveBanner = false)
     {
         var request = ++generation;
         var updated = await library.LoadProfileAsync(catalog, saved, fixtures, lifetime.Token);
         if (lifetime.IsCancellationRequested || generation != request) return;
         entries = updated;
-        Shelf = Cards(entries);
+        var cards = Cards(entries);
+        if (preserveBanner && Featured is { } visible && visible.Entry.File == null)
+        {
+            var index = Array.FindIndex(cards, card => card.Entry.Title.CatalogKey() == visible.Entry.Title.CatalogKey());
+            if (index >= 0 && index != SelectedIndex && SelectedIndex < cards.Length)
+                (cards[index], cards[SelectedIndex]) = (cards[SelectedIndex], cards[index]);
+        }
+        Shelf = cards;
         resumes = LibraryQuery.ContinueWatching(entries);
         SelectedIndex = Math.Clamp(SelectedIndex, 0, Math.Min(7, Math.Max(0, entries.Count - 1)));
         Featured = Shelf.ElementAtOrDefault(SelectedIndex);

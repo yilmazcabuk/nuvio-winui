@@ -109,7 +109,7 @@ public sealed partial class ProviderDialog : ContentDialog
             {
                 var url = Options.SelectedItem is ProviderChoice choice ? providers!.ResolveAddon(choice)
                     : string.IsNullOrWhiteSpace(Address.Text) ? SelectedAddon!.Manifest : Address.Text.Trim();
-                await catalog.InstallAsync(url, operation.Token);
+                await catalog.InstallAsync(url, operation.Token, deferPages: true);
             }
             Changed = true;
         }
