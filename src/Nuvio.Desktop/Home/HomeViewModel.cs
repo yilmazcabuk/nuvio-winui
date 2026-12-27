@@ -23,9 +23,9 @@ internal sealed class TitleCard(LibraryEntry entry)
     // Only the featured card needs a metadata line. Shelves can contain thousands of titles.
     public string Metadata => string.Join("  •  ", new[]
     {
-        entry.Title.ContentType switch
+        entry.Title.CatalogType() switch
         {
-            "movie" => "Movie", "series" => "Series", "local" => "Local video", var type => type
+            "movie" => "Movie", "series" => "Series", _ => entry.File != null ? "Local video" : entry.Title.ContentType
         },
         entry.Title.Genres.FirstOrDefault(), entry.Title.Runtime, entry.Title.ReleaseInfo
     }.Where(value => !string.IsNullOrWhiteSpace(value)));
@@ -100,7 +100,7 @@ internal sealed class HomeViewModel(BrowseLibrary library, ProfileCatalog catalo
         OnPropertyChanged(string.Empty);
 
         TitleCard[] DiscoveryRow(string type) => discovered.Count == 0 ? [] :
-            Shelf.Where(card => !card.Entry.InLibrary && card.Entry.Title.ContentType == type).ToArray();
+            Shelf.Where(card => !card.Entry.InLibrary && card.Entry.Title.CatalogType() == type).ToArray();
     }
 
     public async Task<LocalVideo> AddAsync(string path)

@@ -33,12 +33,11 @@ public sealed partial class DetailsView : UserControl
         Metadata.Text = string.Join("    ", new[] { year, title.Runtime }.Where(value => value != null));
         if (Metadata.Text.Length == 0)
         {
-            Metadata.Text = title.ContentType switch
+            Metadata.Text = title.CatalogType() switch
             {
                 "movie" => "Movie",
                 "series" => "Series",
-                "local" => "Local video",
-                var type => type
+                _ => title.ContentType
             };
         }
         if (title.ImdbRating is > 0 and <= 10)

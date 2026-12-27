@@ -14,9 +14,9 @@ internal sealed class PlaybackLabels
 
     public PlaybackLabels(LibraryEntry entry)
     {
-        var type = entry.Title.ContentType;
-        IsSeries = type.Equals("series", StringComparison.OrdinalIgnoreCase);
-        CanOpen = entry.File != null || IsSeries || type.Equals("movie", StringComparison.OrdinalIgnoreCase);
+        var type = entry.Title.CatalogType();
+        IsSeries = type == "series";
+        CanOpen = entry.File != null || type != null;
         Action = IsSeries ? "Choose episode" : "Play";
         if (!entry.CanResume || entry.Progress is not { } progress) return;
         var at = Clock(progress.ResumePosition(0));
