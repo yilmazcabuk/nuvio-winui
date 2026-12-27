@@ -48,7 +48,7 @@ public partial class App : Microsoft.UI.Xaml.Application
     }
 }
 
-internal sealed class MediaFixture : IVideoPlayer, IPlaybackControls, IVideoSurface
+internal sealed class MediaFixture : IVideoPlayer, IPlaybackControls, IVideoSurface, IVideoAdjustments
 {
     public PlaybackSnapshot Snapshot { get; set; } =
         new(TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(100), true, false, false, 50, null);
@@ -79,6 +79,13 @@ internal sealed class MediaFixture : IVideoPlayer, IPlaybackControls, IVideoSurf
     public double Rate { get; private set; } = 1.25;
     public bool HardwareAvailable => true;
     public bool HardwareEnabled { get; private set; }
+    public float Brightness { get; private set; } = .5f;
+    public void SetBrightness(float level) => Brightness = level;
+    public bool HdrActive => false;
+    public bool SuperResolutionSupported => true;
+    public bool SuperResolutionRequested { get; private set; }
+    public bool SuperResolutionActive { get; set; }
+    public void SetSuperResolution(bool enabled) => SuperResolutionRequested = enabled;
     public void SetRate(double rate) => Rate = rate;
     public void SetHardware(bool enabled) => HardwareEnabled = enabled;
     public void SetAudioDelay(TimeSpan delay) => AudioDelay = delay;

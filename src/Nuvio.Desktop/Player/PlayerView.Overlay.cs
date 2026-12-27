@@ -105,6 +105,7 @@ public sealed partial class PlayerView
         {
             _nextMenuUpdate = now + 250;
             RefreshTrackList();
+            RefreshResolution();
         }
     }
 

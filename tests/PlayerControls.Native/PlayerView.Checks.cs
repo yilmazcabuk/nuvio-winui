@@ -234,5 +234,18 @@ public sealed partial class PlayerView
         RenderFrame(Environment.TickCount64 + 300);
         Check(media.Rate == 2, "A press leaving a focused button still boosts");
         CancelHold();
+        RouteKey(VirtualKey.GamepadMenu);
+        var settings = _resolution!;
+        settings.IsOn = true;
+        RefreshResolution();
+        string inactive = AutomationProperties.GetName(settings);
+        media.SuperResolutionActive = true;
+        RefreshResolution();
+        bool active = AutomationProperties.GetName(settings) != inactive;
+        media.SuperResolutionActive = false;
+        RefreshResolution();
+        Check(media.SuperResolutionRequested && active && AutomationProperties.GetName(settings) == inactive,
+            "Live super-resolution status follows the renderer");
+        CloseMenu();
     }
 }

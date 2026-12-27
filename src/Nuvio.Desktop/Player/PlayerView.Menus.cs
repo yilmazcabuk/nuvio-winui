@@ -21,6 +21,7 @@ public sealed partial class PlayerView
     private CancellationTokenSource? _operation;
     private Button? _returnTo;
     private Storyboard? _panelAnimation;
+    private ToggleSwitch? _resolution;
 
     private bool MenuOpen => Modal.Visibility == Visibility.Visible || partyDialog != null;
 
@@ -51,6 +52,7 @@ public sealed partial class PlayerView
         _operation = null;
         if (!MenuOpen) _returnTo = from is Button { FocusState: FocusState.Keyboard } focused ? focused : null;
         Reveal();
+        _resolution = null;
         PanelRows.Children.Clear();
         _trackRows = null;
         AlignmentHost.Content = null;
@@ -74,6 +76,7 @@ public sealed partial class PlayerView
         _operation = null;
         _panelAnimation?.Stop();
         _trackRows = null;
+        _resolution = null;
         PanelRows.Children.Clear();
         AlignmentHost.Content = null;
         Modal.Visibility = Visibility.Collapsed;
@@ -133,7 +136,7 @@ public sealed partial class PlayerView
         return button;
     }
 
-    private void Option(string title, bool enabled, Action<bool> apply)
+    private ToggleSwitch Option(string title, bool enabled, Action<bool> apply)
     {
         var toggle = new ToggleSwitch
         {
@@ -142,14 +145,27 @@ public sealed partial class PlayerView
         AutomationProperties.SetName(toggle, title);
         toggle.Toggled += (_, _) => apply(toggle.IsOn);
         PanelRows.Children.Add(toggle);
+        return toggle;
+    }
+
+    private void RefreshResolution()
+    {
+        if (_resolution == null || _controls is not Nuvio.Application.Player.IVideoAdjustments video) return;
+        // A successful request alone does not mean the renderer is enhancing the current frame.
+        var text = video.SuperResolutionActive ? "RTX Super Resolution · Active" : "RTX Super Resolution";
+        if (_resolution.OnContent is string previous && previous == text) return;
+        _resolution.OnContent = _resolution.OffContent = text;
+        AutomationProperties.SetName(_resolution, text);
     }
 
     private void ShowVideoOptions(Nuvio.Application.Player.IVideoAdjustments video)
     {
         Label(video.HdrActive ? "HDR output" : "SDR output");
         if (video.SuperResolutionSupported)
-            Option(video.SuperResolutionActive ? "RTX Super Resolution · Active" : "RTX Super Resolution",
-                video.SuperResolutionRequested, video.SetSuperResolution);
+        {
+            _resolution = Option("RTX Super Resolution", video.SuperResolutionRequested, video.SetSuperResolution);
+            RefreshResolution();
+        }
 
         var label = Label($"Brightness  {video.Brightness:P0}", true);
         var slider = new Slider
