@@ -27,7 +27,10 @@ public sealed partial class UpdatesDialog : ContentDialog, IDisposable
         Installed.Text = $"Nuvio {center.Version} · Windows x64";
         Channel.SelectedIndex = (int)center.Preferences.Channel;
         Automatic.IsChecked = center.Preferences.CheckAtLaunch;
-        Channel.SelectionChanged += (_, _) => Save();
+        Channel.SelectionChanged += (_, _) =>
+        {
+            if (Channel.SelectedIndex != (int)center.Preferences.Channel) Save();
+        };
         Automatic.Click += (_, _) => Save();
         Closing += (_, _) => closing.Cancel();
         Display(center.Notice);
@@ -48,6 +51,9 @@ public sealed partial class UpdatesDialog : ContentDialog, IDisposable
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
         {
+            // A failed write must not leave the UI promising an opt-in or a channel change.
+            Channel.SelectedIndex = (int)center.Preferences.Channel;
+            Automatic.IsChecked = center.Preferences.CheckAtLaunch;
             Status.Text = "Could not save update preferences on this PC.";
             return false;
         }

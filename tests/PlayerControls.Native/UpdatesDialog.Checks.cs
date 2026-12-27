@@ -33,6 +33,11 @@ public sealed partial class UpdatesDialog
                     dialog.CheckButton.Content as string == Strings[LabelKey.ComposeSettingsRootCheckUpdatesTitle],
                     "Update labels follow " + Strings.Locale + " direction");
                 AssertUi(!service.Preferences.CheckAtLaunch && feed.Requests == 0, "Manual check is the default");
+                feed.DenyWrite = true;
+                dialog.Channel.SelectedIndex = (int)UpdateChannel.Stable;
+                AssertUi(dialog.Channel.SelectedIndex == (int)UpdateChannel.AllReleases &&
+                    dialog.Status.Text.Length > 0 && feed.Requests == 0, "Denied write restores the saved channel");
+                feed.DenyWrite = false;
                 await Invoke(dialog.CheckButton);
                 AssertUi(service.Notice != null && dialog.ReleasePanel.Visibility == Visibility.Visible &&
                     dialog.ReleaseTitle.Text.Contains("0.1.45-beta"), "Matching Windows update appears");
@@ -73,10 +78,13 @@ public sealed partial class UpdatesDialog
     private sealed class SyntheticRelease : IUpdateFeed, IUpdatePreferences, IUpdatePackage
     {
         public string Path => throw new InvalidOperationException();
-        public bool Retained, Discarded;
+        public bool Retained, Discarded, DenyWrite;
         public int Requests;
         public UpdatePreferences Load() => new();
-        public void Save(UpdatePreferences preferences) { }
+        public void Save(UpdatePreferences preferences)
+        {
+            if (DenyWrite) throw new UnauthorizedAccessException();
+        }
         public void Dispose() => Discarded = true;
         public void RetainForInstaller() => Retained = true;
         public Task<IReadOnlyList<UpdateRelease>> ReleasesAsync(CancellationToken ct)
