@@ -29,7 +29,7 @@ public sealed class BrowseLibrary(LocalLibraryService files, PlaybackProgressSer
 
     public PlaybackRequest CatalogPlayback(LibraryTitle title, StreamOption source, Episode? episode)
     {
-        if ((title.ContentType, episode) is not (("movie", null) or ("series", not null)))
+        if ((title.CatalogType(), episode) is not (("movie", null) or ("series", not null)))
             throw new ArgumentException("Select a movie or a specific series episode.", nameof(episode));
 
         var label = episode is null ? title.Name : $"{title.Name} · S{episode.Season:00}E{episode.Number:00}";
@@ -74,11 +74,13 @@ public sealed class BrowseLibrary(LocalLibraryService files, PlaybackProgressSer
         }
 
         foreach (var title in titles)
-            result.Add(new LibraryEntry(title, null, catalog.GetValueOrDefault((title.ContentType, title.ContentId))));
+            result.Add(new LibraryEntry(title, null, CatalogProgress(title)));
         if (discovered != null)
             foreach (var title in discovered)
-                result.Add(new LibraryEntry(title, null, catalog.GetValueOrDefault((title.ContentType, title.ContentId)))
-                    { InLibrary = false });
+                result.Add(new LibraryEntry(title, null, CatalogProgress(title)) { InLibrary = false });
         return result;
+
+        PlaybackProgress? CatalogProgress(LibraryTitle title) =>
+            title.CatalogKey() is { } key ? catalog.GetValueOrDefault(key) : null;
     }
 }

@@ -13,7 +13,9 @@ public sealed class StreamDiscoveryService(IStreamProvider provider)
         var manifest = ValidateProvider(addonUrl);
         var catalogs = await provider.CatalogsAsync(manifest, ct).ConfigureAwait(false);
         ct.ThrowIfCancellationRequested();
-        var requests = catalogs.Where(c => !c.RequiresExtras && c.Type is "movie" or "series")
+        var requests = catalogs.Where(c => !c.RequiresExtras)
+            .Select(c => LibraryTitle.NormalizeCatalogType(c.Type) is { } type ? c with { Type = type } : null)
+            .OfType<AddonCatalog>()
             .DistinctBy(c => c.Type)
             .Select(LoadAsync);
         var pages = await Task.WhenAll(requests).ConfigureAwait(false);
@@ -23,7 +25,8 @@ public sealed class StreamDiscoveryService(IStreamProvider provider)
 
         // Keep manifest order even if the second request finishes first.
         return pages.OfType<IReadOnlyList<LibraryTitle>>().SelectMany(page => page)
-            .DistinctBy(item => (item.ContentType, item.ContentId)).ToArray();
+            .Where(item => item.CatalogType() != null)
+            .DistinctBy(item => item.CatalogKey()).ToArray();
 
         async Task<IReadOnlyList<LibraryTitle>?> LoadAsync(AddonCatalog catalog)
         {
@@ -46,9 +49,8 @@ public sealed class StreamDiscoveryService(IStreamProvider provider)
         string addonUrl, string type, string videoId, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
-        var kind = type.Trim().ToLowerInvariant();
-        if (kind is not ("movie" or "series"))
-            throw new StreamDiscoveryException("Choose a movie or a series episode.");
+        var kind = LibraryTitle.NormalizeCatalogType(type)
+            ?? throw new StreamDiscoveryException("Choose a movie or a series episode.");
         var streams = await provider.StreamsAsync(ValidateProvider(addonUrl), kind, videoId, ct).ConfigureAwait(false);
         ct.ThrowIfCancellationRequested();
         return streams.DistinctBy(stream => stream.Url, StringComparer.Ordinal).ToArray();

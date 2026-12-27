@@ -32,6 +32,20 @@ public sealed record LibraryTitle(string ContentId, string ContentType, string N
     public string? Status { get; init; }
     public long StatusUpdatedAt { get; init; }
 
+    // Keep the server's ContentType unchanged on the wire. Only the routing type is case-insensitive.
+    public static string? NormalizeCatalogType(string? value)
+    {
+        var type = value.AsSpan().Trim();
+        if (type.Equals("movie", StringComparison.OrdinalIgnoreCase)) return "movie";
+        if (type.Equals("series", StringComparison.OrdinalIgnoreCase)) return "series";
+        return null;
+    }
+
+    public string? CatalogType() => NormalizeCatalogType(ContentType);
+
+    public (string Type, string Id)? CatalogKey() =>
+        CatalogType() is { } type ? (type, ContentId) : null;
+
     private const RegexOptions RuntimeOptions = RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking;
     private static readonly Regex Colon = new(@"^([0-9]+)\s*:\s*([0-9]{1,2})$", RuntimeOptions);
     private static readonly Regex Hours = new(@"([0-9]+)\s*h", RuntimeOptions);

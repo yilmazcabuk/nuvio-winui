@@ -49,9 +49,10 @@ public sealed class ProfileCatalog(StreamDiscoveryService streams, IProfileCatal
     public IReadOnlyList<LibraryTitle> Discover(IReadOnlyList<LibraryTitle> library)
     {
         if (Current is not { Titles.Count: > 0 } catalog) return [];
-        if (library.Count == 0) return catalog.Titles;
         // Preserve the user's own metadata and ordering for titles returned by both sources.
-        var keys = library.Select(title => (title.ContentType, title.ContentId)).ToHashSet();
-        return catalog.Titles.Where(title => keys.Add((title.ContentType, title.ContentId))).ToArray();
+        var keys = new HashSet<(string Type, string Id)>();
+        foreach (var item in library)
+            if (item.CatalogKey() is { } key) keys.Add(key);
+        return catalog.Titles.Where(title => title.CatalogKey() is { } key && keys.Add(key)).ToArray();
     }
 }
