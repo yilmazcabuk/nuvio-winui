@@ -277,7 +277,7 @@ public sealed class PlaybackCoordinatorTests
         public (string, TimeSpan)? Request { get; private set; }
         public Action? OnCreate { get; set; }
 
-        public IVideoPlayer Create(string source, TimeSpan start)
+        public IVideoPlayer Create(string source, TimeSpan start, string? originalLanguage)
         {
             Request = (source, start);
             OnCreate?.Invoke();

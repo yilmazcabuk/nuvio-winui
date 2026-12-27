@@ -92,18 +92,31 @@ public sealed class TrackLanguageTests
         }
     }
 
+    [Fact]
+    public void UnknownOriginalFallsBackToDeviceOnlyForPrimaryAudio()
+    {
+        var primary = new TrackLanguages("original", "none", "fr");
+        Assert.Equal(["en", "fr"], primary.AudioTargets("en"));
+        Assert.Equal(["fr"], primary.ForContent("French").AudioTargets("en"));
+        var secondary = new TrackLanguages("ja", "none", "original");
+        Assert.Equal(["ja"], secondary.ForContent("invalid").AudioTargets("en"));
+        Assert.Equal(["ja", "cs"], secondary.ForContent("ces").AudioTargets("en"));
+    }
+
     // The fixture has silent English (default), Slovak, then Czech AAC tracks.
     [Theory]
     [InlineData("cs", "sk", "ces")]
     [InlineData("ja", "sk", "slk")]
     [InlineData("default", "cs", "ces")]
     [InlineData("default", "none", "eng")]
+    [InlineData("original", "sk", "ces")]
+    [InlineData("ja", "original", "ces")]
     public async Task SelectsAudioFromCompetingTracks(string primary, string secondary, string expected)
     {
         var profile = new ProfileSettings(PreferredAudioLanguage: primary, SecondaryAudioLanguage: secondary);
         var video = Path.Combine(AppContext.BaseDirectory, "Fixtures", "languages.mp4");
         var factory = new MpvPlayerFactory(profile.TrackLanguages());
-        await using var player = factory.Create(video, TimeSpan.Zero);
+        await using var player = factory.Create(video, TimeSpan.Zero, "cs");
         player.SetPaused(true);
         var timer = Stopwatch.StartNew();
         while (timer.Elapsed < TimeSpan.FromSeconds(6))

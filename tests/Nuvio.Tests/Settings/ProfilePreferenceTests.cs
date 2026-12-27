@@ -47,10 +47,10 @@ public sealed class ProfilePreferenceTests : IDisposable
         var media = new ProfileSettings(PreferredAudioLanguage: "default", PreferredSubtitleLanguage: "device").TrackLanguages();
         Assert.Null(media.AudioTarget("tr"));
         Assert.Equal("tr", media.SubtitleTarget("tr"));
-        Assert.Equal(80, PlaybackLanguages.Audio.Distinct().Count());
+        Assert.Equal(81, PlaybackLanguages.Audio.Distinct().Count());
         Assert.Equal(80, PlaybackLanguages.Subtitles.Distinct().Count());
-        Assert.Equal(PlaybackLanguages.Audio.Skip(2), PlaybackLanguages.Subtitles.Skip(2));
-        foreach (var tag in PlaybackLanguages.Audio.Skip(2))
+        Assert.Equal(PlaybackLanguages.Audio.Skip(3), PlaybackLanguages.Subtitles.Skip(2));
+        foreach (var tag in PlaybackLanguages.Audio.Skip(3))
         {
             var settings = new ProfileSettings(PreferredAudioLanguage: tag, PreferredSubtitleLanguage: tag);
             Assert.True(settings.IsValid());
@@ -61,7 +61,7 @@ public sealed class ProfilePreferenceTests : IDisposable
 
     [Theory]
     [InlineData("none", "default")]
-    [InlineData("original", "forced")]
+    [InlineData("forced", "original")]
     [InlineData("en,fr", "sid=no")]
     [InlineData("", "en\n")]
     public async Task UnsupportedTrackChoicesCannotReplaceSavedPreferences(string audio, string subtitles)

@@ -81,7 +81,7 @@ public sealed class StreamPlaybackJourneyTests : IDisposable
 
     private sealed class PausedPlayerFactory : IVideoPlayerFactory
     {
-        public IVideoPlayer Create(string source, TimeSpan start) =>
+        public IVideoPlayer Create(string source, TimeSpan start, string? originalLanguage) =>
             new MpvPlayer(source, 320, 180, start, paused: true, volume: 0);
     }
 

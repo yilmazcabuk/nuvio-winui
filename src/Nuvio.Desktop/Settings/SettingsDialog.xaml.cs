@@ -24,6 +24,7 @@ public sealed partial class SettingsDialog : ContentDialog
     private static string LanguageLabel(string code) => code switch
     {
         "device" => "Device language",
+        "original" => "Original language",
         "default" => "Default (media file)",
         "none" => "None",
         "bn" => "Bengali",
@@ -52,7 +53,8 @@ public sealed partial class SettingsDialog : ContentDialog
 
     private static readonly LanguageChoices AudioChoices = new(PlaybackLanguages.Audio);
     private static readonly LanguageChoices SubtitleChoices = new(PlaybackLanguages.Subtitles);
-    private static readonly LanguageChoices SecondaryChoices = new(PlaybackLanguages.Secondary);
+    private static readonly LanguageChoices SecondaryAudioChoices = new(PlaybackLanguages.SecondaryAudio);
+    private static readonly LanguageChoices SecondarySubtitleChoices = new(PlaybackLanguages.SecondarySubtitles);
 
     private static readonly (LibrarySort Value, string Label)[] SortChoices =
     [
@@ -113,8 +115,8 @@ public sealed partial class SettingsDialog : ContentDialog
         WatchAction.ItemsSource = Actions.Select(choice => choice.Label).ToArray();
         AudioLanguage.ItemsSource = AudioChoices.Labels;
         SubtitleLanguage.ItemsSource = SubtitleChoices.Labels;
-        SecondaryAudio.ItemsSource = SecondaryChoices.Labels;
-        SecondarySubtitle.ItemsSource = SecondaryChoices.Labels;
+        SecondaryAudio.ItemsSource = SecondaryAudioChoices.Labels;
+        SecondarySubtitle.ItemsSource = SecondarySubtitleChoices.Labels;
         ThemePicker.ItemsSource = Themes.Select(theme => new ThemeChoice(theme)).ToArray();
         Populate(opened);
     }
@@ -140,8 +142,8 @@ public sealed partial class SettingsDialog : ContentDialog
         Fullscreen.IsOn = value.StartFullscreen;
         AudioLanguage.SelectedIndex = AudioChoices.Index(value.PreferredAudioLanguage);
         SubtitleLanguage.SelectedIndex = SubtitleChoices.Index(value.PreferredSubtitleLanguage);
-        SecondaryAudio.SelectedIndex = SecondaryChoices.Index(value.SecondaryAudioLanguage);
-        SecondarySubtitle.SelectedIndex = SecondaryChoices.Index(value.SecondarySubtitleLanguage);
+        SecondaryAudio.SelectedIndex = SecondaryAudioChoices.Index(value.SecondaryAudioLanguage);
+        SecondarySubtitle.SelectedIndex = SecondarySubtitleChoices.Index(value.SecondarySubtitleLanguage);
         SortOrder.SelectedIndex = Array.FindIndex(SortChoices, choice => choice.Value == value.Sort);
         WatchFilter.SelectedIndex = Array.FindIndex(FilterChoices, choice => choice.Value == value.Filter);
     }
@@ -192,8 +194,8 @@ public sealed partial class SettingsDialog : ContentDialog
         RecentSearchesEnabled = RememberSearches.IsOn,
         PreferredAudioLanguage = AudioChoices.Selected(AudioLanguage, opened.PreferredAudioLanguage),
         PreferredSubtitleLanguage = SubtitleChoices.Selected(SubtitleLanguage, opened.PreferredSubtitleLanguage),
-        SecondaryAudioLanguage = SecondaryChoices.Selected(SecondaryAudio, opened.SecondaryAudioLanguage),
-        SecondarySubtitleLanguage = SecondaryChoices.Selected(SecondarySubtitle, opened.SecondarySubtitleLanguage)
+        SecondaryAudioLanguage = SecondaryAudioChoices.Selected(SecondaryAudio, opened.SecondaryAudioLanguage),
+        SecondarySubtitleLanguage = SecondarySubtitleChoices.Selected(SecondarySubtitle, opened.SecondarySubtitleLanguage)
     };
 
     private async void Import(object sender, RoutedEventArgs args) => await TransferAsync(import: true);

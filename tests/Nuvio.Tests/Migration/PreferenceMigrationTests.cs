@@ -258,8 +258,8 @@ public sealed class PreferenceMigrationTests : IDisposable
     public async Task UnknownThemesAndUnsupportedTrackPoliciesSurviveUnrelatedEdits()
     {
         const string appearance = "selected_theme_3=CUSTOM\namoled_enabled_3=false";
-        const string player = "preferred_audio_language_3=original\npreferred_subtitle_language_3=forced\n" +
-            "secondary_preferred_audio_language_3=original\nsecondary_preferred_subtitle_language_3=forced";
+        const string player = "preferred_audio_language_3=future\npreferred_subtitle_language_3=future\n" +
+            "secondary_preferred_audio_language_3=future\nsecondary_preferred_subtitle_language_3=future";
         await File.WriteAllTextAsync(Path.Combine(Source, Theme), appearance);
         await File.WriteAllTextAsync(Path.Combine(Source, Player), player);
         var service = await ImportAsync();

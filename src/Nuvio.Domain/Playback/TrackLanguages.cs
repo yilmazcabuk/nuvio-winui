@@ -10,13 +10,17 @@ public sealed record TrackLanguages
     public string SecondaryAudio { get; }
     public string SecondarySubtitles { get; }
 
+    private string? OriginalLanguage { get; init; }
+
+    public TrackLanguages ForContent(string? language) => this with { OriginalLanguage = ContentLanguage.Normalize(language) };
+
     public TrackLanguages(string audio, string subtitles, string secondaryAudio = "none", string secondarySubtitles = "none")
     {
         if (!PlaybackLanguages.IsAudio(audio)) throw new ArgumentException("Unsupported audio language.", nameof(audio));
         if (!PlaybackLanguages.IsSubtitle(subtitles)) throw new ArgumentException("Unsupported subtitle language.", nameof(subtitles));
-        if (!PlaybackLanguages.IsSecondary(secondaryAudio))
+        if (!PlaybackLanguages.IsSecondaryAudio(secondaryAudio))
             throw new ArgumentException("Unsupported secondary audio language.", nameof(secondaryAudio));
-        if (!PlaybackLanguages.IsSecondary(secondarySubtitles))
+        if (!PlaybackLanguages.IsSecondarySubtitle(secondarySubtitles))
             throw new ArgumentException("Unsupported secondary subtitle language.", nameof(secondarySubtitles));
         Audio = audio;
         Subtitles = subtitles;
@@ -27,6 +31,7 @@ public sealed record TrackLanguages
     public string? AudioTarget(string deviceLanguage) => Audio switch
     {
         "default" => null,
+        "original" => OriginalLanguage ?? deviceLanguage,
         "device" => deviceLanguage,
         _ => Audio
     };
@@ -38,7 +43,8 @@ public sealed record TrackLanguages
         _ => Subtitles
     };
 
-    public IReadOnlyList<string> AudioTargets(string deviceLanguage) => Targets(AudioTarget(deviceLanguage), SecondaryAudio);
+    public IReadOnlyList<string> AudioTargets(string deviceLanguage) => Targets(AudioTarget(deviceLanguage),
+        SecondaryAudio == "original" ? OriginalLanguage ?? "none" : SecondaryAudio);
     public IReadOnlyList<string> SubtitleTargets(string deviceLanguage) => Targets(SubtitleTarget(deviceLanguage), SecondarySubtitles);
 
     // An explicit fallback is usable even when the primary choice contributes no language.

@@ -58,8 +58,8 @@ public sealed partial class KotlinProfileCodec
             RecentSearchesEnabled = Flag(recent, defaults.RecentSearchesEnabled),
             PreferredAudioLanguage = Language(audio, PlaybackLanguages.Audio, defaults.PreferredAudioLanguage),
             PreferredSubtitleLanguage = Language(subtitles, PlaybackLanguages.Subtitles, defaults.PreferredSubtitleLanguage),
-            SecondaryAudioLanguage = Language(secondaryAudio, PlaybackLanguages.Secondary, defaults.SecondaryAudioLanguage),
-            SecondarySubtitleLanguage = Language(secondarySubtitles, PlaybackLanguages.Secondary, defaults.SecondarySubtitleLanguage)
+            SecondaryAudioLanguage = Language(secondaryAudio, PlaybackLanguages.SecondaryAudio, defaults.SecondaryAudioLanguage),
+            SecondarySubtitleLanguage = Language(secondarySubtitles, PlaybackLanguages.SecondarySubtitles, defaults.SecondarySubtitleLanguage)
         };
     }
 

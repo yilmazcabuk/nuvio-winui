@@ -5,7 +5,7 @@ namespace Nuvio.Application.Playback;
 
 public interface IVideoPlayerFactory
 {
-    IVideoPlayer Create(string source, TimeSpan start);
+    IVideoPlayer Create(string source, TimeSpan start, string? originalLanguage);
 }
 
 /// <summary>Owns one player from the initial resume lookup through its last checkpoint.</summary>
@@ -41,7 +41,7 @@ public sealed class PlaybackCoordinator
             using var opening = CancellationTokenSource.CreateLinkedTokenSource(ct, closing.Token);
             var resumeMs = await progress.ResumeAsync(request.Session, 0, opening.Token).ConfigureAwait(false);
             opening.Token.ThrowIfCancellationRequested();
-            var created = factory.Create(request.Source, TimeSpan.FromMilliseconds(resumeMs));
+            var created = factory.Create(request.Source, TimeSpan.FromMilliseconds(resumeMs), request.OriginalLanguage);
             if (opening.IsCancellationRequested)
             {
                 await created.DisposeAsync().ConfigureAwait(false);

@@ -22,13 +22,15 @@ public static class PlaybackLanguages
         "es", "es-419", "sw", "sv", "ta", "te", "th", "tr", "uk", "ur", "uz", "vi", "cy", "zu"
     ]);
 
-    public static IReadOnlyList<string> Audio { get; } = Array.AsReadOnly<string>(["default", "device", .. Tags]);
+    public static IReadOnlyList<string> Audio { get; } = Array.AsReadOnly<string>(["default", "device", "original", .. Tags]);
     public static IReadOnlyList<string> Subtitles { get; } = Array.AsReadOnly<string>(["none", "device", .. Tags]);
-    public static IReadOnlyList<string> Secondary { get; } = Array.AsReadOnly<string>(["none", .. Tags]);
+    public static IReadOnlyList<string> SecondaryAudio { get; } = Array.AsReadOnly<string>(["none", "original", .. Tags]);
+    public static IReadOnlyList<string> SecondarySubtitles { get; } = Array.AsReadOnly<string>(["none", .. Tags]);
 
     public static bool IsAudio(string? value) => value != null && Audio.Contains(value);
     public static bool IsSubtitle(string? value) => value != null && Subtitles.Contains(value);
-    public static bool IsSecondary(string? value) => value != null && Secondary.Contains(value);
+    public static bool IsSecondaryAudio(string? value) => value != null && SecondaryAudio.Contains(value);
+    public static bool IsSecondarySubtitle(string? value) => value != null && SecondarySubtitles.Contains(value);
 }
 
 public sealed record ProfileSettings(
@@ -62,8 +64,8 @@ public sealed record ProfileSettings(
         Enum.IsDefined(WatchStyle) && Enum.IsDefined(WatchOrder) && Enum.IsDefined(WatchAction) &&
         Enum.IsDefined(ColorTheme) && PlaybackLanguages.IsAudio(PreferredAudioLanguage) &&
         PlaybackLanguages.IsSubtitle(PreferredSubtitleLanguage) &&
-        PlaybackLanguages.IsSecondary(SecondaryAudioLanguage) &&
-        PlaybackLanguages.IsSecondary(SecondarySubtitleLanguage);
+        PlaybackLanguages.IsSecondaryAudio(SecondaryAudioLanguage) &&
+        PlaybackLanguages.IsSecondarySubtitle(SecondarySubtitleLanguage);
 
     public bool CanRotate(bool animationsEnabled) => RotateFeatured && animationsEnabled;
 
