@@ -12,7 +12,7 @@ public sealed class WindowsUpdateInstaller(DesktopUpdate release) : IUpdateInsta
     public Task StartAsync(string path, CancellationToken ct) => Task.Run(() =>
     {
         if (!Path.IsPathFullyQualified(path) || Path.GetFileName(path) != release.AssetName ||
-            Environment.ProcessPath is not { } client || !WindowsPublisher.SameSigner(client, path))
+            Environment.ProcessPath is not { } client || !SamePublisher(client, path))
             throw new UpdateException("Windows could not verify the same publisher for Nuvio and this installer.");
         if (!MatchesPackage(path, release.ProductVersion))
             throw new UpdateException("The installer does not match this Nuvio release.");
@@ -26,6 +26,8 @@ public sealed class WindowsUpdateInstaller(DesktopUpdate release) : IUpdateInsta
         ct.ThrowIfCancellationRequested();
         using var child = Process.Start(command) ?? throw new UpdateException("Windows Installer could not start.");
     }, ct);
+
+    public static bool SamePublisher(string client, string package) => WindowsPublisher.SameSigner(client, package);
 
     public static bool MatchesPackage(string path, Version expected)
     {
