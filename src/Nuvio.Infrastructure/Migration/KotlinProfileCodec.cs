@@ -89,7 +89,7 @@ public sealed partial class KotlinProfileCodec(IKotlinValueProtection? protectio
         if (display == null && library == null && playback == null && watching == null && watched == null && !hasChoices)
             throw new MigrationException("No supported properties for this profile.");
         settings = settings with { Sort = GuestProfile.Sort(display?["sort_option"]?.GetValue<string>()) };
-        var titles = Rows(library, "items").Select(ReadTitle).ToArray();
+        var titles = ReadTitles(library);
         var progress = Rows(playback, "entries").Select(row => ReadProgress(row, source.Slot)).ToArray();
         var guest = new GuestProfile(source.Slot, settings, titles, progress);
         // Deliberately exclude providerPayloads, sibling aliases, tracking metadata and queue state.

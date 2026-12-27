@@ -10,6 +10,25 @@ namespace Nuvio.Infrastructure.Migration;
 
 public sealed partial class KotlinProfileCodec
 {
+    private static (string Type, string Id) LibraryKey(string type, string id) =>
+        string.IsNullOrWhiteSpace(type) || string.IsNullOrWhiteSpace(id)
+            ? throw InvalidPayload()
+            : (type.Trim().ToLowerInvariant(), id.Trim());
+
+    private static IEnumerable<(string Type, string Id)> PendingKeys(JsonObject? payload, string key) =>
+        Rows(payload, key).Select(row => LibraryKey(Required<string>(row, "content_type"),
+            Required<string>(row, "content_id")));
+
+    private static LibraryTitle[] ReadTitles(JsonObject? payload)
+    {
+        // LibraryLocalState.completeProfileLoad hides pending deletes, except when the same
+        // item has a pending upsert. Neither the hidden title nor its queue enters the guest.
+        var deleted = PendingKeys(payload, "pendingDeleteKeys").ToHashSet();
+        foreach (var key in PendingKeys(payload, "pendingUpsertKeys")) deleted.Remove(key);
+        return Rows(payload, "items").Where(row => !deleted.Contains(
+            LibraryKey(Required<string>(row, "type"), Required<string>(row, "id")))).Select(ReadTitle).ToArray();
+    }
+
     private void PatchLibrary(Dictionary<string, byte[]> files, LegacyCopy original,
         IReadOnlyList<LibraryTitle> before, IReadOnlyList<LibraryTitle> current)
     {
@@ -28,20 +47,14 @@ public sealed partial class KotlinProfileCodec
 
         var payload = Payload(original, Library) ?? new JsonObject { ["items"] = new JsonArray() };
         var items = payload["items"]?.AsArray() ?? throw InvalidPayload();
-        var pending = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var row in Rows(payload, "pendingUpsertKeys").Concat(Rows(payload, "pendingDeleteKeys")))
-        {
-            var id = Required<string>(row, "content_id").Trim();
-            if (id.Length == 0 || string.IsNullOrWhiteSpace(Required<string>(row, "content_type")))
-                throw InvalidPayload();
-            pending.Add(id);
-        }
+        var pending = PendingKeys(payload, "pendingUpsertKeys").Concat(PendingKeys(payload, "pendingDeleteKeys"))
+            .Select(key => key.Id).ToHashSet(StringComparer.Ordinal);
 
         var result = new List<JsonObject>(current.Count);
         foreach (var row in Rows(payload, "items"))
         {
             var id = Required<string>(row, "id");
-            if (desired.ContainsKey(id)) result.Add(row);
+            if (!saved.ContainsKey(id) || desired.ContainsKey(id)) result.Add(row);
             else if (!HistoryIdentity.SafeToken(id) || pending.Contains(id) || !CanRemoveTitle(row))
                 throw UnsafeLibraryEdit();
         }

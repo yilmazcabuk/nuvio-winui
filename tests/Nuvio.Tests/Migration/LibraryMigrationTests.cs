@@ -146,13 +146,49 @@ public sealed class LibraryMigrationTests : IDisposable
     [Theory]
     [InlineData("""{"items":[],"pendingDeleteKeys":[{"content_id":"old","content_type":"movie"}]}""")]
     [InlineData("""{"items":[],"pendingUpsertKeys":[{"content_id":" old ","content_type":"Series"}]}""")]
-    [InlineData("""{"items":[],"pendingDeleteKeys":[{"content_id":"other"}]}""")]
+    [InlineData("""{"items":[{"id":"old","type":"movie","name":"Hidden","savedAtEpochMs":12}],"pendingDeleteKeys":[{"content_id":"old","content_type":"Movie"}]}""")]
     [InlineData("""{"items":[{"id":" old ","type":"movie","name":"Alias","savedAtEpochMs":100}]}""")]
     public async Task AddingCannotTakeOverATombstoneOrAmbiguousKey(string payload)
     {
         await ImportAsync(payload);
         await Saved.AddAsync(new LibraryTitle("old", "movie", "New"));
         await VerifyRefusalAsync();
+    }
+
+    [Fact]
+    public async Task PendingDeleteHidesTheExactTitleUnlessItsPendingUpsertWins()
+    {
+        await ImportAsync("""
+            {"items":[{"id":"a:b","type":"movie","name":"Hidden","savedAtEpochMs":100,"listKeys":["private"]},
+                      {"id":"A:b","type":"movie","name":"Keep","savedAtEpochMs":80},
+                      {"id":"both","type":"series","name":"Upsert wins","savedAtEpochMs":70},
+                      {"id":"same","type":"movie","name":"Other type","savedAtEpochMs":60}],
+             "pendingDeleteKeys":[{"content_id":" a:b ","content_type":" Movie "},
+                                  {"content_id":"both","content_type":"Series"},{"content_id":"same","content_type":"series"}],
+             "pendingUpsertKeys":[{"content_id":"both","content_type":"series"}]}
+            """);
+        Assert.Equal(["A:b", "both", "same"], (await Saved.ListAsync()).Select(title => title.ContentId));
+        await Saved.AddAsync(new LibraryTitle("unrelated", "series", "Added") { AddedAt = 120 });
+        Assert.Equal(4, (await Tool.ExportAsync(Work, Output)).Titles);
+        var raw = await File.ReadAllTextAsync(Path.Combine(Output, Library));
+        Assert.Contains("Hidden", raw);
+        Assert.Contains("private", raw);
+        var check = Path.Combine(root.FullName, "check");
+        await Tool.ImportAsync(Output, 2, check);
+        var state = await Store(check).ReadAsync(2, default);
+        Assert.DoesNotContain("a:b", state.Items.Keys);
+        Assert.Contains("both", state.Items.Keys);
+        Assert.Empty(state.Pending);
+        await VerifyRollbackAsync();
+    }
+
+    [Theory]
+    [InlineData("""{"items":[],"pendingDeleteKeys":[{"content_id":"other"}]}""")]
+    [InlineData("""{"items":[],"pendingUpsertKeys":[{"content_type":"movie","content_id":" "}]}""")]
+    public async Task AmbiguousPendingKeysCannotLeakADeletedTitleIntoTheGuest(string payload)
+    {
+        await Assert.ThrowsAsync<MigrationException>(() => ImportAsync(payload));
+        Assert.False(Directory.Exists(Work));
     }
 
     [Theory]
