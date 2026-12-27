@@ -45,7 +45,7 @@ internal static class Rehearsal
         var candidate = Package.ReadImage(current);
         candidate.Checksum(write: false);
         var legacy = hosted ? null : Package.ReadLegacy(legacyPath!);
-        var next = hosted ? null : Package.ReadImage(update!);
+        var next = update == null ? null : Package.ReadImage(update);
         if (next != null)
         {
             next.Checksum(write: false);
@@ -71,7 +71,19 @@ internal static class Rehearsal
         File.Move(file, Path.Combine(logs, "removed.dll"));
         Execute("repair", 0, "/fa", candidate.FilePath);
         Verify(candidate, expected);
-        Remove(candidate, "clean-uninstall");
+        if (hosted && next != null)
+        {
+            if (UserInteractive) Activation.Verify(InstallRoot);
+            else Console.WriteLine("Non-interactive runner. Desktop protocol launch still requires an interactive VM.");
+            // Faults must also roll back an upgrade that has already removed a working installation.
+            var upgradeFault = RollbackTransform.Create(next, Directory.CreateDirectory(Path.Combine(logs, "upgrade")).FullName);
+            FailUpgrade("update-rollback", next, upgradeFault);
+            Verify(candidate, expected);
+            Install("update", next, expectedNext!);
+            if (UserInteractive) Activation.Verify(InstallRoot);
+            Remove(next, "update-uninstall");
+        }
+        else Remove(candidate, "clean-uninstall");
 
         if (legacy != null && next != null)
         {
@@ -112,9 +124,9 @@ internal static class Rehearsal
             RequireAbsent();
         }
 
-        void FailUpgrade(string step)
+        void FailUpgrade(string step, Package? package = null, string? fault = null)
         {
-            var log = Execute(step, 1603, "/i", candidate.FilePath, "TRANSFORMS=" + transform);
+            var log = Execute(step, 1603, "/i", (package ?? candidate).FilePath, "TRANSFORMS=" + (fault ?? transform));
             var bytes = File.ReadAllBytes(log).AsSpan();
             Require(bytes.IndexOf(Encoding.Unicode.GetBytes(RollbackTransform.Failure)) >= 0 ||
                 bytes.IndexOf(Encoding.ASCII.GetBytes(RollbackTransform.Failure)) >= 0,

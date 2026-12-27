@@ -17,8 +17,8 @@ switch (args)
             throw new InvalidDataException("The updater could not confirm a trusted matching publisher.");
         signed.Checksum(write: true);
         break;
-    case ["--hosted-ci", var current]:
-        Rehearsal.Run(current, null, null);
+    case ["--hosted-ci", var current, .. var upgrades] when upgrades.Length <= 1:
+        Rehearsal.Run(current, null, upgrades.SingleOrDefault());
         break;
     case ["--disposable-vm", var legacyPath, var current, var next]:
         Rehearsal.Run(current, legacyPath, next);
