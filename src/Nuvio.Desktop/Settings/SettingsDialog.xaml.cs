@@ -1,9 +1,24 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
+using Nuvio.Application.Accounts;
 using Nuvio.Application.Settings;
 using Nuvio.Domain.Settings;
 
 namespace Nuvio.Desktop.Settings;
+
+internal sealed class ThemeChoice(ProfileTheme theme)
+{
+    public ProfileTheme Value => theme;
+    public string Label => theme switch
+    {
+        ProfileTheme.RoseGold => "Rose Gold",
+        ProfileTheme.ArcticBlue => "Arctic Blue",
+        _ => theme.ToString()
+    };
+    public SolidColorBrush Swatch { get; } = new(ProfileAppearance.Swatch(theme));
+    public override string ToString() => Label;
+}
 
 public sealed partial class SettingsDialog : ContentDialog
 {
@@ -23,6 +38,9 @@ public sealed partial class SettingsDialog : ContentDialog
     ];
     private readonly ProfileSettingsService settings;
     private readonly ProfileSettings opened;
+    private readonly SessionMembership? membership;
+    private ProfileTheme requestedTheme;
+    private bool refreshingThemes;
     private readonly WindowsSettingsPicker picker;
     private readonly CancellationToken lifetime;
     private bool transferring;
@@ -33,9 +51,10 @@ public sealed partial class SettingsDialog : ContentDialog
     internal bool PreviewingImport { get; private set; }
 
     internal SettingsDialog(ProfileSettingsService settings, WindowsSettingsPicker picker, string profileName, Visibility signedIn,
-        bool animationsEnabled, CancellationToken lifetime)
+        bool animationsEnabled, CancellationToken lifetime, SessionMembership? membership = null)
     {
         this.settings = settings;
+        this.membership = membership;
         opened = settings.Current;
         this.picker = picker;
         this.lifetime = lifetime;
@@ -48,11 +67,43 @@ public sealed partial class SettingsDialog : ContentDialog
         Interval.ItemsSource = ProfileSettings.RotationIntervals.Select(seconds => $"{seconds} seconds").ToArray();
         SortOrder.ItemsSource = SortChoices.Select(choice => choice.Label).ToArray();
         WatchFilter.ItemsSource = FilterChoices.Select(choice => choice.Label).ToArray();
+        if (membership != null)
+        {
+            var queue = DispatcherQueue;
+            void Changed() => queue.TryEnqueue(() =>
+            {
+                if (IsLoaded && !lifetime.IsCancellationRequested) RefreshThemes();
+            });
+            Opened += (_, _) => { membership.Changed += Changed; RefreshThemes(); };
+            Closed += (_, _) => membership.Changed -= Changed;
+        }
         Populate(opened);
+    }
+
+    private void RefreshThemes()
+    {
+        refreshingThemes = true;
+        var themes = ThemeAccess.Available(grant => membership?.Allows(grant) == true);
+        var selected = Array.IndexOf(themes, requestedTheme);
+        ThemePicker.ItemsSource = themes.Select(theme => new ThemeChoice(theme)).ToArray();
+        ThemePicker.SelectedIndex = selected < 0 ? Array.IndexOf(themes, ProfileTheme.White) : selected;
+        Fallback.Visibility = selected < 0 ? Visibility.Visible : Visibility.Collapsed;
+        refreshingThemes = false;
+    }
+
+    private void ChooseTheme(object sender, SelectionChangedEventArgs args)
+    {
+        if (refreshingThemes || ThemePicker.SelectedItem is not ThemeChoice choice) return;
+        requestedTheme = choice.Value;
+        Fallback.Visibility = Visibility.Collapsed;
     }
 
     private void Populate(ProfileSettings value)
     {
+        requestedTheme = value.ColorTheme;
+        RefreshThemes();
+        PureBlack.IsOn = value.Amoled;
+        RememberSearches.IsOn = value.RecentSearchesEnabled;
         Rotate.IsOn = value.RotateFeatured;
         Interval.IsEnabled = value.RotateFeatured;
         Interval.SelectedIndex = ProfileSettings.RotationIntervals.ToList().IndexOf(value.RotationSeconds);
@@ -68,7 +119,8 @@ public sealed partial class SettingsDialog : ContentDialog
         Interval.SelectedIndex >= 0 ? ProfileSettings.RotationIntervals[Interval.SelectedIndex] : settings.Current.RotationSeconds,
         ContinueWatching.IsOn, Fullscreen.IsOn,
         SortOrder.SelectedIndex >= 0 ? SortChoices[SortOrder.SelectedIndex].Value : settings.Current.Sort,
-        WatchFilter.SelectedIndex >= 0 ? FilterChoices[WatchFilter.SelectedIndex].Value : settings.Current.Filter);
+        WatchFilter.SelectedIndex >= 0 ? FilterChoices[WatchFilter.SelectedIndex].Value : settings.Current.Filter,
+        requestedTheme, PureBlack.IsOn, RememberSearches.IsOn);
 
     private async void Import(object sender, RoutedEventArgs args) => await TransferAsync(import: true);
     private async void Export(object sender, RoutedEventArgs args) => await TransferAsync(import: false);

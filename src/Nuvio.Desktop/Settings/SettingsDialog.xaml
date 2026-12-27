@@ -5,7 +5,7 @@
     Title="Settings" RequestedTheme="Dark" FontFamily="{StaticResource BodyFace}"
     PrimaryButtonStyle="{StaticResource DialogAction}" SecondaryButtonStyle="{StaticResource DialogAction}"
     CloseButtonStyle="{StaticResource DialogAction}"
-    Background="#151518" CornerRadius="20" CloseButtonText="Done" Closing="SaveOnClose">
+    Background="{StaticResource ElevatedSurface}" CornerRadius="20" CloseButtonText="Done" Closing="SaveOnClose">
     <ContentDialog.Resources>
         <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#F5F7F8"/>
         <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#E0E0E0"/>
@@ -68,6 +68,33 @@
                            Text="Couldn't save settings. Check local storage, then try closing again or discard the changes."/>
                 <Button Content="Discard changes" Click="Discard" AutomationProperties.AutomationId="SettingsDiscard"/>
             </StackPanel>
+            <TextBlock Style="{StaticResource GroupTitle}" Text="Appearance"/>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="0,9">
+                        <TextBlock x:Name="ThemeLabel" Style="{StaticResource Label}" Text="Theme"/>
+                        <ComboBox x:Name="ThemePicker" Grid.Column="1" Style="{StaticResource Picker}" SelectionChanged="ChooseTheme"
+                                  AutomationProperties.LabeledBy="{Binding ElementName=ThemeLabel}" AutomationProperties.AutomationId="ProfileTheme">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" Spacing="9">
+                                        <Ellipse Fill="{Binding Swatch}" Width="14" Height="14" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding Label}" FontFamily="{StaticResource BodyFace}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </Grid>
+                    <TextBlock x:Name="Fallback" Style="{StaticResource Description}" Margin="0,0,0,10"
+                               Text="White is active while the saved theme is unavailable." Visibility="Collapsed"/>
+                    <Border Height="1" Background="{StaticResource FineBorder}"/>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="0,9">
+                        <TextBlock x:Name="BlackLabel" Style="{StaticResource Label}" Text="Pure black background"/>
+                        <ToggleSwitch x:Name="PureBlack" Grid.Column="1" Style="{StaticResource Switch}"
+                                      AutomationProperties.LabeledBy="{Binding ElementName=BlackLabel}" AutomationProperties.AutomationId="Amoled"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
             <TextBlock Style="{StaticResource GroupTitle}" Text="Home"/>
             <Border Style="{StaticResource Card}">
                 <StackPanel>
@@ -112,6 +139,18 @@
                                   AutomationProperties.LabeledBy="{Binding ElementName=FilterLabel}" AutomationProperties.AutomationId="LibraryFilter"/>
                     </Grid>
                 </StackPanel>
+            </Border>
+            <TextBlock Style="{StaticResource GroupTitle}" Text="Search"/>
+            <Border Style="{StaticResource Card}">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="0,9">
+                    <StackPanel Spacing="3">
+                        <TextBlock x:Name="SearchLabel" Style="{StaticResource Label}" Text="Remember recent searches"/>
+                        <TextBlock Style="{StaticResource Description}"
+                                   Text="Keep up to 10 successful searches on this PC when you press Enter or open a result. Turning this off hides the list."/>
+                    </StackPanel>
+                    <ToggleSwitch x:Name="RememberSearches" Grid.Column="1" Style="{StaticResource Switch}"
+                                  AutomationProperties.LabeledBy="{Binding ElementName=SearchLabel}" AutomationProperties.AutomationId="RememberSearches"/>
+                </Grid>
             </Border>
             <TextBlock Style="{StaticResource GroupTitle}" Text="Playback"/>
             <Border Style="{StaticResource Card}">
