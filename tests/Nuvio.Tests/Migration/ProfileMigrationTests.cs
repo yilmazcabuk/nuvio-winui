@@ -70,6 +70,40 @@ public sealed class ProfileMigrationTests : IDisposable
     }
 
     [Fact]
+    public async Task CombinedFixturesRetainTheOriginalQueuesWithoutAddingSearchTextToTheGuest()
+    {
+        var source = root.CreateSubdirectory("source").FullName;
+        foreach (var folder in new[] { Fixtures(), Path.Combine(Fixtures(), "..", "PreferenceFixtures") })
+        foreach (var path in Directory.GetFiles(folder, "*.properties"))
+            File.Copy(path, Path.Combine(source, Path.GetFileName(path)));
+
+        Assert.Equal(new MigrationSummary(2, 7, 2, 2, "TITLE_ASC"), await Tool.ImportAsync(source, 2, Work));
+        var settings = new ProfileSettingsService(new JsonProfileSettingsStore(Guest));
+        await settings.LoadAsync();
+        Assert.Equal(new ProfileSettings(Sort: LibrarySort.TitleAscending, ColorTheme: ProfileTheme.ArcticBlue,
+            Amoled: true, RecentSearchesEnabled: true, PreferredAudioLanguage: "pt-BR", PreferredSubtitleLanguage: "zh-TW",
+            WatchStyle: ContinueWatchingStyle.Wide, WatchOrder: ContinueWatchingOrder.Streaming,
+            WatchAction: ContinueWatchingAction.DetailsForUpcoming, PreferFurthestEpisode: false,
+            ShowUnairedNextUp: false, UseEpisodeThumbnails: false), settings.Current);
+        Assert.Empty(settings.RecentSearches);
+        await settings.SaveAsync(settings.Current with { Sort = LibrarySort.AddedAscending, WatchStyle = ContinueWatchingStyle.Poster });
+        Assert.Equal(new MigrationSummary(2, 7, 2, 2, "ADDED_ASC"), await Tool.ExportAsync(Work, Output));
+        var second = Path.Combine(root.FullName, "second");
+        await Tool.ImportAsync(Output, 2, second);
+        Assert.Equal(settings.Current, (await files.ReadGuestAsync(second, 2, default)).Settings);
+        var rollback = Path.Combine(root.FullName, "rollback");
+        await Tool.RollbackAsync(Work, rollback);
+        foreach (var path in Directory.GetFiles(source))
+        {
+            var original = await File.ReadAllBytesAsync(path);
+            var file = Path.GetFileName(path);
+            Assert.Equal(original, await File.ReadAllBytesAsync(Path.Combine(rollback, file)));
+            if (file is not ("nuvio_continue_watching_preferences.properties" or "nuvio_library_display_settings.properties"))
+                Assert.Equal(original, await File.ReadAllBytesAsync(Path.Combine(Output, file)));
+        }
+    }
+
+    [Fact]
     public async Task OpeningAWorkspaceRejectsAnUnverifiedCopyOrAnAccountCursor()
     {
         await Tool.ImportAsync(Fixtures(), 2, Work);
