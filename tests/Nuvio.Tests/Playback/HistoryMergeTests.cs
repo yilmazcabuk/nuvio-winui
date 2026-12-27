@@ -58,6 +58,56 @@ public sealed class HistoryMergeTests
     }
 
     [Fact]
+    public void KeyOnlyDeletionNeedsAnExistingServerBinding()
+    {
+        var local = PlaybackProgress.Capture(Episode, 12000, 180000, false, 10)!;
+        var merge = new HistoryMerge(HistoryState.FromLocal([local]), 2);
+        var deleted = new ProgressEntry(local.ProgressKey, "", "", "", null, null, 0, 0, 0);
+        merge.ApplyProgress(deleted, true);
+        Assert.Equal(local, Assert.Single(merge.Finish(Cursor).Rows).Value);
+
+        merge.ApplyProgress(Remote with { ProgressKey = local.ProgressKey }, false);
+        merge.ApplyProgress(deleted, true);
+        Assert.True(Assert.Single(merge.Finish(Cursor).Rows).Value.HistoryOnly);
+    }
+
+    [Fact]
+    public void ContradictoryDeleteMetadataCannotHideTheOwnerOfTheKey()
+    {
+        var merge = new HistoryMerge(Load(), 2);
+        Assert.Throws<HistoryConflictException>(() => merge.ApplyProgress(Remote with { Episode = 4 }, true));
+        Assert.Equal(Remote.Position, Assert.Single(merge.Finish(Cursor).Rows).Value.ResumePosition(0));
+        // A different video ID or a known alias alone does not change the episode.
+        merge.ApplyProgress(Remote with { ContentType = "tv", VideoId = "other-provider" }, true);
+        Assert.True(Assert.Single(merge.Finish(Cursor).Rows).Value.HistoryOnly);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void PendingDeleteNeverMovesFromTheGeneratedKeyToANativeFallback(bool snapshot)
+    {
+        var generated = Remote with { ProgressKey = Episode.DefaultProgressKey() };
+        var replacement = Remote with { ProgressKey = "show:1:3" };
+        var previous = new HistoryMerge(HistoryState.FromLocal([]), 2);
+        previous.ApplyProgress(generated, false);
+        var saved = previous.Finish(Cursor);
+        var pending = saved.Edit(saved.Rows[0].Value.SetHidden(true), 700);
+        var merge = new HistoryMerge(pending, 2);
+        if (snapshot)
+            Assert.Throws<HistoryConflictException>(() => merge.ReplaceProgress([replacement]));
+        else
+        {
+            merge.ApplyProgress(generated, true);
+            var restart = new HistoryMerge(merge.Finish(Cursor), 2);
+            Assert.Throws<HistoryConflictException>(() => restart.ApplyProgress(replacement, false));
+        }
+        var row = Assert.Single(pending.Rows);
+        Assert.Equal(generated.ProgressKey, row.Value.ProgressKey);
+        Assert.True(row.ProgressRevision > 0);
+    }
+
+    [Fact]
     public void ReplayKeepsOneWatchThroughRepeatedSnapshotsAndExplicitRemoval()
     {
         var merge = new HistoryMerge(Load(), 2);

@@ -57,13 +57,18 @@ public sealed class HistoryMerge
     {
         var key = item.ProgressKey;
         var found = keys.TryGetValue(key, out var index);
+        var id = HistoryIdentity.ForCatalog(item.ContentType, item.ContentId, item.Season, item.Episode);
         if (removed)
         {
-            if (found) RemoveProgress(index);
+            // A generated local key is not proof that this profile held the deleted server record.
+            if (!found || rows[index].ProgressType == null) return;
+            var keyOnly = item.ContentId.Length == 0 && item.ContentType.Length == 0 &&
+                item.Season == null && item.Episode == null;
+            if (!keyOnly && id != HistoryIdentity.Of(rows[index].Value.Session)) throw Ambiguous();
+            RemoveProgress(index);
             return;
         }
 
-        var id = HistoryIdentity.ForCatalog(item.ContentType, item.ContentId, item.Season, item.Episode);
         if (found && id != HistoryIdentity.Of(rows[index].Value.Session)) throw Ambiguous();
         if (id == null) return;
         if (!HistoryIdentity.SafeToken(key)) throw Ambiguous();
@@ -73,7 +78,9 @@ public sealed class HistoryMerge
             // Only a clean retired key or the initial local default may adopt the server's current key.
             var local = rows[index];
             var retired = local.RemovesProgress() && local.ProgressRevision == 0 && local.WatchedRevision == 0;
-            if (local.ProgressType != null || !retired && local.Value.ProgressKey != local.Value.Session.DefaultProgressKey())
+            // A queued DELETE targets one exact server key, even if it looks like a generated key.
+            if (local.ProgressType != null || local.ProgressRevision != 0 && local.RemovesProgress() ||
+                !retired && local.Value.ProgressKey != local.Value.Session.DefaultProgressKey())
                 throw Ambiguous();
             keys.Remove(local.Value.ProgressKey);
             keys.Add(key, index);
