@@ -6,7 +6,8 @@ namespace Nuvio.Windows.Integration;
 /// <summary>Let the shell resolve the video association on the owner's STA thread.</summary>
 public sealed class VideoFileLauncher(nint owner) : IVideoFileLauncher
 {
-    public Task<bool> ChoosePlayerAsync(string path)
+    // Open With confirms dispatch only. Never synthesize a position from time spent in the chooser.
+    public Task<bool> ChoosePlayerAsync(string path, Func<ExternalPosition, Task> onFinished)
     {
         const uint execute = 4;
         if (!File.Exists(path)) throw new FileNotFoundException();

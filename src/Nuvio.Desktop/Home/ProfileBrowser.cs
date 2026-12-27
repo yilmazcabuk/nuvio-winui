@@ -403,11 +403,10 @@ internal sealed partial class ProfileBrowser
                 if (host != playback) return;
                 try
                 {
-                    if (await new ExternalPlayback(new Nuvio.Windows.Integration.VideoFileLauncher(
-                        Microsoft.UI.Win32Interop.GetWindowFromWindowId(window.Id))).OpenAsync(request) && host == playback)
-                        host.PauseForHandoff();
+                    await host.HandoffAsync(request, new Nuvio.Windows.Integration.VideoFileLauncher(
+                        Microsoft.UI.Win32Interop.GetWindowFromWindowId(window.Id)));
                 }
-                catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException)
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException or System.Runtime.InteropServices.COMException)
                 {
                     if (!cancelled && overlay.Content is PlayerView player) player.NotifyLaunchFailure();
                 }

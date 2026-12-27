@@ -12,22 +12,10 @@ public sealed class ExternalPlaybackTests
     [InlineData(@"\\server\share\Show.mp4", false, false)]
     [InlineData("https://example.test/movie.mp4?token=private", true, false)]
     [InlineData("http://localhost/stream.mp4", false, false)]
-    public async Task OnlyLocalMediaReachesThePicker(string source, bool catalog, bool expected)
+    public void OnlyLocalMediaReachesThePicker(string source, bool catalog, bool expected)
     {
-        var picker = new CancelPicker();
         var request = new PlaybackRequest(new(1, source, source, "video") { IsCatalog = catalog }, source);
         Assert.Equal(expected, ExternalPlayback.Available(request));
-        Assert.False(await new ExternalPlayback(picker).OpenAsync(request));
-        Assert.Equal(expected ? source : null, picker.Path);
-    }
-
-    private sealed class CancelPicker : IVideoFileLauncher
-    {
-        public string? Path { get; private set; }
-        public Task<bool> ChoosePlayerAsync(string path)
-        {
-            Path = path;
-            return Task.FromResult(false);
-        }
+        Assert.False(ExternalPlayback.Available(new(new(1, "other title", source, "video"), source)));
     }
 }

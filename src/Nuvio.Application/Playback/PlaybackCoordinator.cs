@@ -23,7 +23,7 @@ public sealed class PlaybackCoordinator
     private IVideoPlayer? player;
     private long resumePositionMs;
     private (long Position, long Duration, bool Ended)? saved;
-    private bool completed;
+    private PlaybackProgress? checkpoint;
 
     public PlaybackCoordinator(PlaybackProgressService progress, IVideoPlayerFactory factory, ResumePrompt? prompt = null)
     {
@@ -75,6 +75,20 @@ public sealed class PlaybackCoordinator
 
     public Task CloseAsync() => CloseAsync(exitingApp: false);
 
+    /// <summary>Checkpoint the paused source before the shell takes control, even before the first timer tick.</summary>
+    public async Task<ExternalPlayback?> PrepareHandoffAsync(PlaybackRequest request)
+    {
+        if (!ExternalPlayback.Available(request)) return null;
+        await operations.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            if (closing.IsCancellationRequested || session != request.Session) return null;
+            await SaveAsync().ConfigureAwait(false);
+            return await progress.HandoffAsync(session, checkpoint, closing.Token).ConfigureAwait(false);
+        }
+        finally { operations.Release(); }
+    }
+
     public Task CloseAsync(bool exitingApp)
     {
         lock (closeGate) return close ??= CloseCoreAsync(exitingApp);
@@ -123,14 +137,15 @@ public sealed class PlaybackCoordinator
         // A server may ignore the requested range and play from zero. Keep the durable
         // checkpoint until playback catches up or the viewer explicitly seeks elsewhere.
         if (saved == null && sample.Position < resumePositionMs && !state.HasUserSeek) return false;
-        if (saved == sample || completed && PlaybackProgress.ReachedEnd(sample.Position, sample.Duration, sample.IsEnded))
+        if (saved == sample || checkpoint?.IsCompleted == true &&
+            PlaybackProgress.ReachedEnd(sample.Position, sample.Duration, sample.IsEnded))
             return false;
         var result = await progress.RecordCheckpointAsync(session, sample.Position, sample.Duration, sample.IsEnded,
             startsPlayback: saved is null).ConfigureAwait(false);
         // Only a persisted partial replay reopens completion tracking after EOF in the same player.
         if (result is null) return false;
         saved = sample;
-        completed = result.IsCompleted;
+        checkpoint = result;
         // Arm once, only after a durable checkpoint. Later ticks update the existing progress record.
         if (remember && !remembered && prompt != null)
         {

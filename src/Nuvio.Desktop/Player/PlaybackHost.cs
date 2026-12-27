@@ -82,7 +82,12 @@ internal sealed class PlaybackHost
         return view;
     }
 
-    public void PauseForHandoff() => view?.PauseForHandoff();
+    public Task HandoffAsync(PlaybackRequest request, IVideoFileLauncher launcher) =>
+        view?.HandoffAsync(async () =>
+        {
+            var handoff = await coordinator.PrepareHandoffAsync(request);
+            return !closing && handoff != null && await handoff.OpenAsync(launcher);
+        }) ?? Task.CompletedTask;
 
     private void Report(PlaybackSnapshot state)
     {
