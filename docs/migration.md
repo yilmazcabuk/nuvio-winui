@@ -130,7 +130,7 @@ The `2d89e76` preference format transferred 23 WinUI preferences. Packaged Kotli
 
 In a separate guest trial, the WinUI Details screen marked a movie watched. Kotlin read one entry after export. WinUI reimported the result and marked it unwatched. Kotlin then read zero entries. Both exports kept the unrelated pending key and cursor 507. Both rollbacks matched their inputs by hash.
 
-This covers the packaged storage code and the WinUI guest interface. A signed-in round trip through both running applications with independent credentials, additional profile stores and live pending changes remains open.
+The [signed-in round trip](cross-release.md) used the packaged Kotlin sync adapters and WinUI services with separate credentials, restarts and pending changes. The [saved library check](library-return.md) used Kotlin's real store and a second closed directory. Neither exercise shared a live data directory or drove both graphical launchers together. **Keep imported copies offline.** A generated episode key can collide with a movie ID on the native server. WinUI retains the pending edit in this case.
 
 Run `dotnet test tests/Nuvio.Tests/Nuvio.Tests.csproj -c Debug --filter FullyQualifiedName~Nuvio.Tests.Migration` on Windows. Tests use [synthetic fixtures](../tests/Nuvio.Tests/Migration/Fixtures) and the guest services to edit sorting and resume an episode at 61 seconds. They cover repeat import, opaque keys, untouched slots and queues, malformed or protected data, cancellation, damaged backups and recovery.
 
