@@ -111,7 +111,7 @@
                         </Grid>
                         <Grid x:Name="Unavailable" Margin="0,28,0,0" ColumnDefinitions="Auto,*" ColumnSpacing="10">
                             <FontIcon Glyph="&#xE946;" FontSize="18" Foreground="#CCD3DC"/>
-                            <TextBlock Text="Streaming isn’t available for this catalog title."
+                            <TextBlock Grid.Column="1" Text="Streaming isn’t available for this catalog title."
                                        FontFamily="{StaticResource BodyFace}" Foreground="#CCD3DC"
                                        FontSize="16" TextWrapping="Wrap"/>
                         </Grid>
