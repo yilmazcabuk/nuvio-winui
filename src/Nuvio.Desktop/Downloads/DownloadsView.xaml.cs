@@ -198,7 +198,19 @@ public sealed partial class DownloadsView : UserControl
         menu.ShowAt(button);
     }
 
-    private async void Add(object sender, RoutedEventArgs e)
+    private void Add(object sender, RoutedEventArgs e)
+    {
+        var menu = new MenuFlyout();
+        var video = new MenuFlyoutItem { Text = "Direct video" };
+        video.Click += async (_, _) => await AddVideoAsync();
+        var torrent = new MenuFlyoutItem { Text = "Torrent" };
+        torrent.Click += async (_, _) => await AddTorrentAsync();
+        menu.Items.Add(video);
+        menu.Items.Add(torrent);
+        menu.ShowAt((Button)sender);
+    }
+
+    private async Task AddVideoAsync()
     {
         var title = new TextBox { Header = "Title", MaxLength = 256 };
         var url = new TextBox { Header = "Direct video URL", MaxLength = 8192 };
