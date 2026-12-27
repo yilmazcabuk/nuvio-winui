@@ -1,5 +1,11 @@
 switch (args)
 {
+    case ["--hosted-ci", var current]:
+        Rehearsal.Run(current, null, null);
+        break;
+    case ["--disposable-vm", var legacyPath, var current, var next]:
+        Rehearsal.Run(current, legacyPath, next);
+        break;
     case [var msi]:
         Package.ReadImage(msi);
         break;
@@ -19,5 +25,5 @@ switch (args)
         scratch.Delete();
         break;
     default:
-        throw new ArgumentException("Pass the x64 Nuvio MSI path with optional --checksum or --verify-checksum.");
+        throw new ArgumentException("Pass the x64 Nuvio MSI path. See docs/windows-installer.md for rehearsal commands.");
 }
