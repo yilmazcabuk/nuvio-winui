@@ -13,7 +13,7 @@ public static class TrackingProjection
             Lists = snapshot.Lists.Where(l => !account.HiddenLists.Contains(l.Id)).ToArray(),
             Playback = [.. active, .. snapshot.Playback.Where(row => !active.Any(item => item.Title.Matches(row.Title)))]
         };
-        return account.Pending.Aggregate(result, Apply);
+        return account.Pending.Aggregate(result, (current, edit) => Apply(current, edit, account.Provider));
     }
 
     public static TrackerState Received(TrackerState account, TrackingSnapshot snapshot, long now) =>
@@ -26,15 +26,26 @@ public static class TrackingProjection
                     (r.UpdatedAt >= p.UpdatedAt || Math.Abs(r.Percent - p.Percent) < .5))).ToArray()
         };
 
-    public static TrackingSnapshot Apply(TrackingSnapshot source, TrackingEdit edit)
+    public static bool Confirmed(TrackingSnapshot snapshot, TrackingEdit edit)
+    {
+        if (edit.IsList)
+        {
+            var list = snapshot.Lists.FirstOrDefault(l => l.Id == edit.ListId);
+            return list != null && list.Titles.Any(edit.Title.SameTitle) == (edit.Action == TrackingAction.Add);
+        }
+        return edit.Action == TrackingAction.Watch && snapshot.Watched.Any(edit.Title.Matches);
+    }
+
+    public static TrackingSnapshot Apply(TrackingSnapshot source, TrackingEdit edit, Tracker provider)
     {
         var title = edit.Title;
         if (edit.IsList)
             return source with
             {
-                Lists = source.Lists.Select(list => list.Id != edit.ListId ? list : list with
+                Activity = null,
+                Lists = source.Lists.Select(list => list.Id != edit.ListId && provider != Tracker.Simkl ? list : list with
                 {
-                    Titles = edit.Action == TrackingAction.Remove
+                    Titles = edit.Action == TrackingAction.Remove || list.Id != edit.ListId
                         ? list.Titles.Where(t => !t.SameTitle(title)).ToArray()
                         : [title, .. list.Titles.Where(t => !t.SameTitle(title))]
                 }).ToArray()

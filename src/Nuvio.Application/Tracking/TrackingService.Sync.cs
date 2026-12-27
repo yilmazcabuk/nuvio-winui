@@ -19,10 +19,16 @@ public sealed partial class TrackingService
             await gate.WaitAsync(work.Token).ConfigureAwait(false);
             try
             {
+                var captured = Require(data, account);
                 var snapshot = await AuthorizedAsync(account, (state, token) => remote.ReadAsync(state, token), work.Token)
                     .ConfigureAwait(false);
                 work.Token.ThrowIfCancellationRequested();
-                await UpdateAsync(account, state => TrackingProjection.Received(state, snapshot, Now), work.Token)
+                var confirmed = captured.Pending.Where(e => !captured.HiddenLists.Contains(e.ListId) &&
+                    TrackingProjection.Confirmed(snapshot, e)).Select(e => e.Revision).ToHashSet();
+                await UpdateAsync(account, state => TrackingProjection.Received(state, snapshot, Now) with
+                {
+                    Pending = state.Pending.Where(e => !confirmed.Contains(e.Revision)).ToArray()
+                }, work.Token)
                     .ConfigureAwait(false);
                 await FlushAsync(account, work.Token).ConfigureAwait(false);
             }
@@ -37,6 +43,7 @@ public sealed partial class TrackingService
         var edit = new TrackingEdit(Guid.NewGuid(), action, title, listId, 0, Now);
         if (!title.ValidFor(provider) || edit.IsReport || !Enum.IsDefined(action) ||
             edit.IsList && (title.HasEpisode || !state.Snapshot.Lists.Any(l => l.Id == listId && l.Writable)) ||
+            provider == Tracker.Simkl && action == TrackingAction.Remove ||
             !edit.IsList && (title.Series != title.HasEpisode || listId.Length != 0))
             throw new TrackingException(TrackingFailure.InvalidInput);
         using var work = Link(ct);
@@ -65,7 +72,7 @@ public sealed partial class TrackingService
             {
                 // An edit captured while awaiting this response has its own revision.
                 Pending = latest.Pending.Where(p => p.Revision != edit.Revision).ToArray(),
-                Snapshot = TrackingProjection.Apply(latest.Snapshot, edit),
+                Snapshot = TrackingProjection.Apply(latest.Snapshot, edit, latest.Provider),
                 Optimistic = latest.Optimistic.Where(p => !p.Title.Matches(edit.Title) ||
                     edit.Action != TrackingAction.Watch).ToArray()
             }, ct).ConfigureAwait(false);
