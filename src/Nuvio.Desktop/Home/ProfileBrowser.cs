@@ -36,7 +36,7 @@ internal sealed class ProfileBrowser
         this.overlay = overlay;
         this.window = window;
         this.model = model;
-        home = new HomeView(model);
+        home = new HomeView(model, window.Id);
         home.SetFullscreen(Fullscreen);
         home.ExitRequested += signOut;
         home.SwitchRequested += switchProfile;
