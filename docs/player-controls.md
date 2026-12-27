@@ -68,3 +68,20 @@ The comparison used the preserved Stage 4 preview and Stage 5 stream build on th
 After five seconds of warmup, each run sampled the app process 21 times about half a second apart. The median CPU share fell from 22.12% to 5.31%, with substantial variation between launches. The median working set rose by 8.2 MiB and handles by 260. The Stage 5 process ended the sampling interval within one handle of its starting count in all three launches. Investigate the higher baseline during repeat-open and shutdown checks. This short test cannot establish long-term handle stability, total process-tree cost or performance on higher-resolution material.
 
 Only after resource sampling, a separate six-second PrintWindow loop observed 35 interior pixels per capture. A change required three pixels to move more than two levels in at least one RGB channel. The median capture interval was 31–33 ms. Both previews produced a median run p95 of 99 ms between detected changes. The 12 fps source has 72 frames per six seconds. There were 70–71 detected changes on Stage 5 and 72 on Stage 4. Sampling can miss transitions and the first observation has no predecessor. A compositor trace is needed to identify actual drops or display timing.
+
+## Paired WinUI preview check
+
+The [Windows 11 follow-up](stage6.md#local-verification-at-d2bbf99) compared `ad4b2ff` (A) with `d2bbf99` (B). The same 480 × 270 motion clip, 1920 × 1230 window, per-process sampling and pixel change threshold from the earlier comparison were used. All six launches used the extracted client, a fresh synthetic profile, a System32-only PATH and external HTTP routed to an unused loopback port on a private desktop. Run order was A, B, B, A, A, B.
+
+The first attempt on A exceeded a seven-second exit limit immediately after capture. It was stopped and excluded from these matched runs. For both builds the repeat harness allowed 250 ms after the last capture, checked the main frame and close request, then timed shutdown with the same 15-second limit as the installer test. This changed harness cannot establish why the initial attempt timed out.
+
+| Run | Build | CPU ms / elapsed ms | CPU, one core | Median RSS | Median handles | Changes / captures | Change interval p50 / p95 | Exit time |
+| ---: | :---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | A | 266 / 10313 | 2.58% | 249.6 MiB | 1883 | 72 / 191 | 92 / 96 ms | 218 ms |
+| 2 | B | 297 / 10324 | 2.88% | 249.9 MiB | 1878 | 71 / 145 | 81 / 111 ms | 535 ms |
+| 3 | B | 219 / 10315 | 2.12% | 249.2 MiB | 1870 | 71 / 177 | 91 / 100 ms | 542 ms |
+| 4 | A | 188 / 10338 | 1.82% | 249.4 MiB | 1871 | 72 / 151 | 80 / 109 ms | 547 ms |
+| 5 | A | 547 / 10317 | 5.30% | 249.1 MiB | 1868 | 72 / 152 | 81 / 110 ms | 555 ms |
+| 6 | B | 156 / 10305 | 1.51% | 249.4 MiB | 1874 | 72 / 145 | 90 / 112 ms | 240 ms |
+
+All six processes exited with code zero. Median CPU was 2.58% on A and 2.12% on B with overlapping samples. Both had a median working set of 249.4 MiB. The median handle count rose from 1871 to 1874. Each B run ended its resource sample with the same handle count it started with. The median p95 time between captured changes rose from 109 to 111 ms. The capture counts varied substantially. These samples do not establish a speedup or a change in actual frame delivery. See the separate [DXGI measurements](display-timing.md#sustained-fullscreen-playback).
