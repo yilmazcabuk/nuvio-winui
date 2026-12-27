@@ -6,16 +6,23 @@ The release target is one self-contained Windows x64 MSI. The Kotlin release rem
 
 ## Where the preview stands
 
-- [Sign-in](../src/Nuvio.Desktop/Accounts/SignInView.xaml) and the [profile picker](../src/Nuvio.Desktop/Profiles/ProfilePicker.xaml) have WinUI implementations. The [account workflow](../src/Nuvio.Application/Accounts/AccountService.cs) covers native sign-in, device codes, profile selection, PIN verification and library reads. [Contract tests](../tests/Nuvio.Tests/Accounts/NativeAccountTests.cs) use controlled responses. Persistent sessions, production server compatibility and full sync remain open.
-- [Local library](../src/Nuvio.Application/Library/BrowseLibrary.cs) and [playback](../src/Nuvio.Application/Playback/PlaybackCoordinator.cs) code support file references, per-profile checkpoints and resume. [libmpv tests](../tests/Nuvio.Tests/Player/MpvPlayerTests.cs) exercise rendering and transport. The preview stores its own JSON files. Importing or modifying existing user profiles requires the compatibility checks below.
+- [Sign-in](../src/Nuvio.Desktop/Accounts/SignInView.xaml) and the [profile picker](../src/Nuvio.Desktop/Profiles/ProfilePicker.xaml) support native discovery v2, password and device-code flows, opt-in account restore, PIN verification and library reads. [Session tests](../tests/Nuvio.Tests/Accounts/RememberedSessionTests.cs) cover token rotation, cancellation and error recovery. Restoration needs a reachable server. Production compatibility and full sync remain open.
+- Each [profile catalog](../src/Nuvio.Application/Library/ProfileCatalog.cs) can keep one trusted add-on and its movie and series shelves. The [stream chooser](../src/Nuvio.Desktop/Streams/StreamsView.xaml) can open a direct source for a movie or an episode. It resolves the current provider's episode ID from the saved season and number. Ambiguous matches go back to episode selection.
+- [Library projection](../src/Nuvio.Application/Library/BrowseLibrary.cs) shares playback data across Home, Details and the episode picker. A [single coordinator](../src/Nuvio.Application/Playback/PlaybackCoordinator.cs) handles local files and direct streams. A checkpoint updates progress and local watch history atomically. Server history writes and importing old profiles remain open.
 - The [reference captures](reference/README.md) cover Kotlin sign-in and guest Home at 150% scale. The [offline catalog](../tests/VisualFixtures/films.json) supplies ten titles for repeatable comparisons. It does not exercise live add-ons or establish visual parity.
 - [Windows CI](../.github/workflows/windows-ci.yml) defines locked restore, Release build, headless tests, self-contained publish and payload inspection. Interactive comparisons, installer testing and rollback remain separate release gates.
 
-### First end-to-end checks
+### Playback journey checks
 
-The first self-contained x64 preview passed local launch, guest access, catalog search, details, playback, seek, window close, restart and resume. The [playback integration test](../tests/Nuvio.Tests/Player/LocalPlaybackJourneyTests.cs) also opens a separate profile, checks the final seek against a fresh player and verifies completion. The [visual comparison](reference/README.md) records where the two builds differ.
+Verified the code at `1d7974e` on Windows x64 build 26300 at 150% display scale. A clean local clone passed Git LFS verification, locked restore, Release build, 168 tests and all 26 publish file checks, including the pinned libmpv hash. This used the local SDK and package cache. The hosted Windows runner remains a separate check.
 
-Isolated UI checks against a loopback mock covered password and device-link sign-in, PIN rejection, successful unlock, a library read and sign-out. Repeat the journey with an unavailable drive, interrupted storage, a controlled streaming source and a real server before accepting the corresponding milestones.
+With the published app, the [150-second local fixture](../tests/Nuvio.Tests/Fixtures/resume.mp4) and a fresh guest profile, pausing wrote the 00:18 checkpoint before window close. The timestamp remained unchanged while paused. Relaunching with `--guest` showed 00:18 in Details. A second seek advanced it to 00:34.
+
+The self-contained x64 preview passed guest access, catalog search, details, playback, seek, close, restart and resume. The [local libmpv test](../tests/Nuvio.Tests/Player/LocalPlaybackJourneyTests.cs) checks profile isolation, one watch after repeated end notifications, and partial replay after restart. The [streamed libmpv test](../tests/Nuvio.Tests/Player/StreamPlaybackJourneyTests.cs) resumes at 62 seconds despite a changed episode ID and media URL, seeks to 85 seconds and checks the completed record. The [visual comparison](reference/README.md) records where the builds differ.
+
+Isolated WinUI runs used a synthetic native API and a separate loopback add-on. A remembered account opened a PIN-protected profile, selected season 1 episode 2, played a direct source and closed. On restart the client rotated the credential, required the PIN again, reused the cached shelves and requested fresh metadata and streams. Details offered 00:16. A second seek advanced the same checkpoint to 00:32. The third launch stayed signed out. A separate locked-file run showed the deletion warning and recovered through **Forget sign-in**.
+
+These checks cover the stage 2 path on this Windows installation. Test a real deployment and the remaining migration and hardware cases before release. Keep the broader feature rows open until their individual acceptance checks pass.
 
 ## Sources of truth
 
