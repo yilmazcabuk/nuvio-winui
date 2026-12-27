@@ -18,6 +18,55 @@ public sealed class StreamPlaybackJourneyTests : IDisposable
 {
     private readonly DirectoryInfo root = Directory.CreateTempSubdirectory("nuvio-stream-journey-");
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AnIgnoredResumePreservesTheCheckpointButAnExplicitRewindReplacesIt(bool rangeSupport)
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(25));
+        var ct = timeout.Token;
+        var video = await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, "Fixtures", "resume.mp4"), ct);
+        await using var addon = new LoopbackAddon(video, ct, rangeSupport);
+        using var provider = new AddonStreamProvider(new HttpClientHandler
+        {
+            AllowAutoRedirect = false, UseCookies = false, UseProxy = false, UseDefaultCredentials = false
+        });
+        var discovery = new StreamDiscoveryService(provider);
+        var title = Assert.Single(await discovery.CatalogAsync(addon.Address, ct));
+        var episode = Assert.Single(await discovery.EpisodesAsync(addon.Address, title.ContentId, ct));
+        var option = Assert.Single(await discovery.StreamsAsync(addon.Address, title.ContentType, episode.VideoId, ct));
+        var (library, playback) = OpenProfile();
+        var request = library.CatalogPlayback(title, option, episode);
+        var progress = new PlaybackProgressService(new JsonPlaybackProgressStore(root.FullName), TimeProvider.System);
+        await progress.RecordAsync(request.Session, 35_000, 150_000, cancellationToken: ct);
+        var path = Path.Combine(root.FullName, "playback-1.json");
+        var before = await File.ReadAllBytesAsync(path, ct);
+        try
+        {
+            var player = await playback.OpenAsync(request, ct);
+            await WaitForFrameAsync(player, rangeSupport ? 35 : 0, ct);
+            Assert.False(player.Snapshot.HasUserSeek);
+            if (rangeSupport)
+            {
+                player.Seek(TimeSpan.FromSeconds(12));
+                await WaitForFrameAsync(player, 12, ct);
+                Assert.True(player.Snapshot.HasUserSeek);
+                Assert.True(await playback.CheckpointAsync());
+            }
+            else
+            {
+                player.SetPaused(false);
+                while (player.Snapshot.Position < TimeSpan.FromSeconds(2)) await Task.Delay(20, ct);
+                Assert.True(player.Snapshot.Position < TimeSpan.FromSeconds(35));
+                Assert.False(await playback.CheckpointAsync());
+            }
+        }
+        finally { await playback.CloseAsync(exitingApp: true); }
+
+        if (!rangeSupport) Assert.Equal(before, await File.ReadAllBytesAsync(path, ct));
+        await AssertHistoryAsync(rangeSupport ? 12_000 : 35_000, episode.VideoId, ct);
+    }
+
     [Fact]
     public async Task RestartResumesTheSameEpisodeAfterTheProviderChangesIdsAndStreamUrls()
     {
@@ -125,12 +174,14 @@ public sealed class StreamPlaybackJourneyTests : IDisposable
         private readonly TcpListener listener = new(IPAddress.Loopback, 0);
         private readonly CancellationTokenSource stop;
         private readonly Task serving;
+        private readonly bool rangeSupport;
         private int revision;
         private string ClipPath => $"/clip.mp4?revision={revision}";
         public string Address { get; }
 
-        public LoopbackAddon(byte[] video, CancellationToken ct)
+        public LoopbackAddon(byte[] video, CancellationToken ct, bool rangeSupport = true)
         {
+            this.rangeSupport = rangeSupport;
             listener.Start();
             Address = $"http://127.0.0.1:{((IPEndPoint)listener.LocalEndpoint).Port}";
             stop = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -181,8 +232,8 @@ public sealed class StreamPlaybackJourneyTests : IDisposable
             if (json is not null) body = Encoding.UTF8.GetBytes(json);
             else if (path == ClipPath && revision > 0)
             {
-                headers = "Content-Type: video/mp4\r\nAccept-Ranges: bytes\r\n";
-                if (range is null) body = video;
+                headers = "Content-Type: video/mp4\r\n" + (rangeSupport ? "Accept-Ranges: bytes\r\n" : "");
+                if (range is null || !rangeSupport) body = video;
                 else if (TryGetRange(range, video.Length, out var start, out var end))
                 {
                     status = "206 Partial Content";

@@ -11,6 +11,9 @@ public readonly record struct PlaybackSnapshot(
 {
     /// <summary>Language tag reported by the active audio track, when available.</summary>
     public string? AudioLanguage { get; init; }
+
+    /// <summary>The player has reached a position explicitly requested after opening.</summary>
+    public bool HasUserSeek { get; init; }
 }
 
 /// <summary>One media source, with transport controls independent of the window lifetime.</summary>

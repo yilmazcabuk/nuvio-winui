@@ -107,9 +107,19 @@ public sealed class MpvPlayer : IVideoPlayer
             var state = Snapshot;
             using var session = new MpvSession();
             session.Open(source, state, _wake, languages);
+            // The requested start is a hint. Only time-pos can confirm that mpv reached it.
+            state = state with { Position = TimeSpan.Zero };
+            TimeSpan? userSeek = null;
             while (true)
             {
                 state = session.ReadEvents(state);
+                // An accepted seek command may still fail on a stream without byte ranges.
+                // Wait for an observed position near the target (allow sparse video frames).
+                if (userSeek is { } target && Math.Abs((state.Position - target).TotalMilliseconds) <= 500)
+                {
+                    state = state with { HasUserSeek = true };
+                    userSeek = null;
+                }
                 bool rendered = session.RenderFrame(back, Width, Height);
                 TimeSpan? seek;
                 double? volume;
@@ -130,7 +140,11 @@ public sealed class MpvPlayer : IVideoPlayer
                     (volume, _volume) = (_volume, null);
                 }
 
-                if (seek.HasValue) session.Seek(seek.Value);
+                if (seek.HasValue)
+                {
+                    session.Seek(seek.Value);
+                    userSeek = seek.Value;
+                }
                 if (pause.HasValue) session.SetPaused(pause.Value);
                 if (volume.HasValue) session.SetVolume(volume.Value);
                 _wake.WaitOne();

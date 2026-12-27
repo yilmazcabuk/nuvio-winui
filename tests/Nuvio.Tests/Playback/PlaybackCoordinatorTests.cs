@@ -137,6 +137,42 @@ public sealed class PlaybackCoordinatorTests
     }
 
     [Fact]
+    public async Task AnIgnoredStartingPositionDoesNotOverwriteProgressOrArmALaunchHint()
+    {
+        var original = store.Current = new PlaybackProgress(session, "opaque", 35_000, 180_000, 5, false);
+        var hints = new Hints();
+        var coordinator = new PlaybackCoordinator(new(store, TimeProvider.System), factory, new ResumePrompt(hints, 2));
+        await coordinator.OpenAsync(Request);
+        var player = factory.Player;
+        player.Snapshot = player.Snapshot with { Position = TimeSpan.FromMilliseconds(2500) };
+        Assert.False(await coordinator.CheckpointAsync());
+        player.Snapshot = player.Snapshot with { Position = TimeSpan.FromSeconds(7), IsEnded = true };
+        await coordinator.CloseAsync(exitingApp: true);
+        Assert.Empty(store.Writes);
+        Assert.Same(original, store.Current);
+        Assert.Equal(0, hints.Writes);
+        Assert.Equal(1, player.Disposals);
+    }
+
+    [Theory]
+    [InlineData(false, 35_000)]
+    [InlineData(true, 11_000)]
+    public async Task CatchingUpOrExplicitlyRewindingEnablesTheFirstCheckpoint(bool seek, long position)
+    {
+        store.Current = new PlaybackProgress(session, "opaque", 35_000, 180_000, 5, false);
+        var coordinator = Create();
+        await coordinator.OpenAsync(Request);
+        var player = factory.Player;
+        player.Snapshot = player.Snapshot with { Position = TimeSpan.FromSeconds(1) };
+        Assert.False(await coordinator.CheckpointAsync());
+        player.Snapshot = player.Snapshot with { Position = TimeSpan.FromMilliseconds(position), HasUserSeek = seek };
+        Assert.True(await coordinator.CheckpointAsync());
+        await coordinator.CloseAsync();
+        Assert.Equal([position], store.Writes);
+        Assert.Equal("opaque", store.Current.ProgressKey);
+    }
+
+    [Fact]
     public async Task OverlappingCloseWaitsForThePendingWriteThenSavesCompletionOnce()
     {
         var coordinator = Create();

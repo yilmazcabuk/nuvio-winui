@@ -21,6 +21,7 @@ public sealed class PlaybackCoordinator
     private bool remembered;
     private PlaybackSession? session;
     private IVideoPlayer? player;
+    private long resumePositionMs;
     private (long Position, long Duration, bool Ended)? saved;
     private bool completed;
 
@@ -48,6 +49,7 @@ public sealed class PlaybackCoordinator
                 opening.Token.ThrowIfCancellationRequested();
             }
             session = request.Session;
+            resumePositionMs = resumeMs;
             player = created;
             return created;
         }
@@ -118,6 +120,9 @@ public sealed class PlaybackCoordinator
         if (!state.IsReady || state.Error is not null) return false;
         var sample = (Position: (long)state.Position.TotalMilliseconds, Duration: (long)state.Duration.TotalMilliseconds,
             state.IsEnded);
+        // A server may ignore the requested range and play from zero. Keep the durable
+        // checkpoint until playback catches up or the viewer explicitly seeks elsewhere.
+        if (saved == null && sample.Position < resumePositionMs && !state.HasUserSeek) return false;
         if (saved == sample || completed && PlaybackProgress.ReachedEnd(sample.Position, sample.Duration, sample.IsEnded))
             return false;
         var result = await progress.RecordCheckpointAsync(session, sample.Position, sample.Duration, sample.IsEnded,
