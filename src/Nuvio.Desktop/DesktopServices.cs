@@ -15,6 +15,7 @@ using Nuvio.Infrastructure.Streams;
 using Nuvio.Media.Player;
 using Nuvio.Windows.Accounts;
 using Nuvio.Windows.Artwork;
+using Nuvio.Windows.Migration;
 
 namespace Nuvio.Desktop;
 
@@ -59,7 +60,8 @@ internal sealed class DesktopServices : IDisposable
     public async Task<ProfileServices> OpenGuestCopyAsync(string workspace, CancellationToken ct)
     {
         var migration = new ProfileMigration(
-            new MigrationWorkspace(DpapiProtector.Protect, DpapiProtector.Unprotect), new KotlinProfileCodec());
+            new MigrationWorkspace(DpapiProtector.Protect, DpapiProtector.Unprotect, WindowsCopyGuard.VerifyInput),
+            new KotlinProfileCodec());
         try
         {
             var copy = await migration.InspectWorkspaceAsync(workspace, ct).ConfigureAwait(false);
