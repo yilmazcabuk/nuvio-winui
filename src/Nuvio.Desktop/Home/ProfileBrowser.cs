@@ -388,6 +388,24 @@ internal sealed partial class ProfileBrowser
             playback.CheckpointSaved += () => model.RequestSync(ProfileResources.History);
         playback.Back += ReturnFromPlayback;
         if (context != null) AttachSources(playback, context);
+        if (ExternalPlayback.Available(request))
+        {
+            var host = playback;
+            host.CanOpenExternal = true;
+            host.OpenExternal += () => RunAsync(async () =>
+            {
+                if (host != playback) return;
+                try
+                {
+                    if (await new ExternalPlayback(new VideoFileLauncher()).OpenAsync(request) && host == playback)
+                        host.PauseForHandoff();
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException)
+                {
+                    if (!cancelled && overlay.Content is PlayerView player) player.NotifyLaunchFailure();
+                }
+            });
+        }
         automaticFullscreen |= !Fullscreen && profile.Settings.Current.StartFullscreen;
         if (automaticFullscreen) ToggleFullscreen();
         var player = await playback.OpenAsync(request, Fullscreen);
