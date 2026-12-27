@@ -25,4 +25,16 @@
     <ProjectReference Include="../Nuvio.Windows/Nuvio.Windows.csproj" />
     <ProjectReference Include="../Nuvio.Media/Nuvio.Media.csproj" />
   </ItemGroup>
+  <!-- Unpackaged builds emit these files into TargetDir, outside the .NET publish list.
+       Derive the list from current XAML inputs so deleted views cannot leak into a release. -->
+  <Target Name="IncludeWinUIResources" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <_View Include="@(ApplicationDefinition);@(Page)" />
+      <_Resource Include="$(ProjectPriFileName);@(_View->'%(RelativeDir)%(Filename).xbf')" />
+      <ResolvedFileToPublish Include="$(TargetDir)%(_Resource.Identity)">
+        <RelativePath>%(_Resource.Identity)</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
 </Project>
