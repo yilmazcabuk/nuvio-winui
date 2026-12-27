@@ -7,6 +7,7 @@
   <data name="ActionClear" xml:space="preserve"><value>Temizle</value></data>
   <data name="ActionClose" xml:space="preserve"><value>Kapat</value></data>
   <data name="ActionDone" xml:space="preserve"><value>Tamam</value></data>
+  <data name="ActionExitFullscreen" xml:space="preserve"><value>Tam ekrandan çık</value></data>
   <data name="ActionFullscreen" xml:space="preserve"><value>Tam ekran</value></data>
   <data name="ActionInstall" xml:space="preserve"><value>Kur</value></data>
   <data name="ActionPlay" xml:space="preserve"><value>Oynat</value></data>
@@ -16,6 +17,7 @@
   <data name="CatalogEmptyTitle" xml:space="preserve"><value>Başlık bulunamadı</value></data>
   <data name="CollectionsHeader" xml:space="preserve"><value>Koleksiyonlar</value></data>
   <data name="ComposeActionOff" xml:space="preserve"><value>Kapalı</value></data>
+  <data name="ComposeActionPause" xml:space="preserve"><value>Duraklat</value></data>
   <data name="ComposeAuthAlreadyHaveAccount" xml:space="preserve"><value>Zaten hesabın var mı?</value></data>
   <data name="ComposeAuthContinueWithoutAccount" xml:space="preserve"><value>Hesapsız devam et</value></data>
   <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>Hesap oluştur</value></data>
@@ -43,12 +45,15 @@
   <data name="ComposePlayerEpisodeCodeFull" xml:space="preserve"><value>S%1$d B%2$d</value></data>
   <data name="ComposePlayerLockControls" xml:space="preserve"><value>Oynatıcı kontrollerini kilitle</value></data>
   <data name="ComposePlayerMute" xml:space="preserve"><value>Sesi kapat</value></data>
+  <data name="ComposePlayerMuted" xml:space="preserve"><value>Sessizde</value></data>
   <data name="ComposePlayerNoAudioTracksAvailable" xml:space="preserve"><value>Kullanılabilir ses parçası yok</value></data>
   <data name="ComposePlayerNoStreamsFound" xml:space="preserve"><value>Yayın bulunamadı</value></data>
   <data name="ComposePlayerPanelChapters" xml:space="preserve"><value>Sahneler (%1$d)</value></data>
   <data name="ComposePlayerPictureInPicture" xml:space="preserve"><value>Pencere içinde pencere</value></data>
+  <data name="ComposePlayerPlaybackError" xml:space="preserve"><value>Oynatma hatası</value></data>
   <data name="ComposePlayerReload" xml:space="preserve"><value>Yeniden Yükle</value></data>
   <data name="ComposePlayerReset" xml:space="preserve"><value>Sıfırla</value></data>
+  <data name="ComposePlayerResizeFill" xml:space="preserve"><value>Doldur</value></data>
   <data name="ComposePlayerResizeFit" xml:space="preserve"><value>Sığdır</value></data>
   <data name="ComposePlayerSeekBack10" xml:space="preserve"><value>10 saniye geri sar</value></data>
   <data name="ComposePlayerSeekForward10" xml:space="preserve"><value>10 saniye ileri sar</value></data>
@@ -58,7 +63,9 @@
   <data name="ComposePlayerSubtitleDelay" xml:space="preserve"><value>Altyazı Gecikmesi</value></data>
   <data name="ComposePlayerSubtitles" xml:space="preserve"><value>Altyazılar</value></data>
   <data name="ComposePlayerUnlockControls" xml:space="preserve"><value>Oynatıcı kontrollerinin kilidini aç</value></data>
+  <data name="ComposePlayerUnmute" xml:space="preserve"><value>Sesi aç</value></data>
   <data name="ComposePlayerVolume" xml:space="preserve"><value>Ses Düzeyi</value></data>
+  <data name="ComposePlayerVolumeLevel" xml:space="preserve"><value>Ses %1$s</value></data>
   <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>Şunu izliyorsun</value></data>
   <data name="ComposeProfileAddProfile" xml:space="preserve"><value>Profil ekle</value></data>
   <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>Keşfet</value></data>
@@ -90,8 +97,16 @@
   <data name="HomeViewDetails" xml:space="preserve"><value>Detayları gör</value></data>
   <data name="LibraryEmptyTitle" xml:space="preserve"><value>Kitaplığın boş</value></data>
   <data name="LibraryFilterGenre" xml:space="preserve"><value>Tür</value></data>
+  <data name="LibrarySortAddedAsc" xml:space="preserve"><value>En eski eklenen</value></data>
+  <data name="LibrarySortAddedDesc" xml:space="preserve"><value>Son eklenenler</value></data>
+  <data name="LibrarySortTitleAsc" xml:space="preserve"><value>Başlık A–Z</value></data>
+  <data name="LibrarySortTitleDesc" xml:space="preserve"><value>Başlık Z–A</value></data>
+  <data name="LibraryWatchedFilterAll" xml:space="preserve"><value>Tümü</value></data>
+  <data name="LibraryWatchedFilterUnwatched" xml:space="preserve"><value>İzlenmemiş</value></data>
+  <data name="LibraryWatchedFilterWatched" xml:space="preserve"><value>İzlendi</value></data>
   <data name="MediaMovie" xml:space="preserve"><value>Film</value></data>
   <data name="PartyTitle" xml:space="preserve"><value>Birlikte izleme</value></data>
+  <data name="PinEnterFor" xml:space="preserve"><value>%1$s için PIN gir</value></data>
   <data name="PlayerActionVideoSettings" xml:space="preserve"><value>Video ayarları</value></data>
   <data name="PlayerNextEpisode" xml:space="preserve"><value>Sonraki bölüm</value></data>
   <data name="PlayerSeekPosition" xml:space="preserve"><value>Oynatma konumu</value></data>
@@ -101,11 +116,17 @@
   <data name="SettingsAppearanceReduceMotion" xml:space="preserve"><value>Hareketi azalt</value></data>
   <data name="SettingsAppearanceSectionTheme" xml:space="preserve"><value>TEMA</value></data>
   <data name="SettingsAppearanceTitle" xml:space="preserve"><value>Görünüm</value></data>
+  <data name="SettingsContinueWatchingClickActionDetails" xml:space="preserve"><value>Ayrıntıları Aç</value></data>
+  <data name="SettingsContinueWatchingClickActionDetailsUpcoming" xml:space="preserve"><value>Yalnızca Yaklaşanlar İçin Ayrıntılar</value></data>
+  <data name="SettingsContinueWatchingClickActionStream" xml:space="preserve"><value>Yayını Aç</value></data>
   <data name="SettingsContinueWatchingClickActionTitle" xml:space="preserve"><value>Seçildiğinde</value></data>
   <data name="SettingsContinueWatchingResumePromptTitle" xml:space="preserve"><value>Açılışta devam et uyarısı</value></data>
   <data name="SettingsContinueWatchingShowPremieresTitle" xml:space="preserve"><value>İzlemeye Devam Et içinde Prömiyerleri Göster</value></data>
   <data name="SettingsContinueWatchingShowTitle" xml:space="preserve"><value>İzlemeye Devam Et'i göster</value></data>
   <data name="SettingsContinueWatchingShowUnairedNextUpTitle" xml:space="preserve"><value>Henüz Yayınlanmamış Gelecek Bölümleri Göster</value></data>
+  <data name="SettingsContinueWatchingSortModeDefault" xml:space="preserve"><value>Varsayılan</value></data>
+  <data name="SettingsContinueWatchingSortModeSplitUpcoming" xml:space="preserve"><value>Ayrı Gelecek İçerikler Satırı</value></data>
+  <data name="SettingsContinueWatchingSortModeStreaming" xml:space="preserve"><value>Yayın Tarzı</value></data>
   <data name="SettingsContinueWatchingSortModeTitle" xml:space="preserve"><value>Sıralama Düzeni</value></data>
   <data name="SettingsContinueWatchingStyleCard" xml:space="preserve"><value>Kart</value></data>
   <data name="SettingsContinueWatchingStyleCardDescription" xml:space="preserve"><value>TV stili yatay kart</value></data>
@@ -117,6 +138,11 @@
   <data name="SettingsContinueWatchingUseEpisodeThumbnailsTitle" xml:space="preserve"><value>İzlemeye Devam Et Rafında Bölüm Küçük Resimlerini Tercih Et</value></data>
   <data name="SettingsDebridCloudLibrary" xml:space="preserve"><value>Bulut kitaplığı</value></data>
   <data name="SettingsMetaBlurUnwatchedEpisodes" xml:space="preserve"><value>İzlenmemiş Bölümleri Bulanıklaştır</value></data>
+  <data name="SettingsPlaybackOptionDefault" xml:space="preserve"><value>Varsayılan</value></data>
+  <data name="SettingsPlaybackOptionDeviceLanguage" xml:space="preserve"><value>Cihaz dili</value></data>
+  <data name="SettingsPlaybackOptionForced" xml:space="preserve"><value>Zorunlu</value></data>
+  <data name="SettingsPlaybackOptionNone" xml:space="preserve"><value>Yok</value></data>
+  <data name="SettingsPlaybackOptionOriginal" xml:space="preserve"><value>Orijinal dil</value></data>
   <data name="SettingsPlaybackPreferredAudioLanguage" xml:space="preserve"><value>Tercih edilen ses dili</value></data>
   <data name="SettingsPlaybackSecondaryAudioLanguage" xml:space="preserve"><value>İkinci ses dili</value></data>
   <data name="SettingsPlaybackSubtitleSize" xml:space="preserve"><value>Altyazı Boyutu</value></data>

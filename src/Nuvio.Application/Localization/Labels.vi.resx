@@ -15,6 +15,7 @@
   <data name="CatalogEmptyTitle" xml:space="preserve"><value>Không tìm thấy nội dung nào</value></data>
   <data name="CollectionsHeader" xml:space="preserve"><value>Bộ sưu tập</value></data>
   <data name="ComposeActionOff" xml:space="preserve"><value>Tắt</value></data>
+  <data name="ComposeActionPause" xml:space="preserve"><value>Tạm dừng</value></data>
   <data name="ComposeAuthAlreadyHaveAccount" xml:space="preserve"><value>Đã có tài khoản?</value></data>
   <data name="ComposeAuthContinueWithoutAccount" xml:space="preserve"><value>Tiếp tục không cần tài khoản</value></data>
   <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>Tạo tài khoản</value></data>
@@ -40,11 +41,14 @@
   <data name="ComposePlayerClose" xml:space="preserve"><value>Đóng trình phát</value></data>
   <data name="ComposePlayerEpisodeCodeFull" xml:space="preserve"><value>M%1$d T%2$d</value></data>
   <data name="ComposePlayerLockControls" xml:space="preserve"><value>Khóa điều khiển trình phát</value></data>
+  <data name="ComposePlayerMuted" xml:space="preserve"><value>Đã tắt tiếng</value></data>
   <data name="ComposePlayerNoAudioTracksAvailable" xml:space="preserve"><value>Không có sẵn bản âm thanh nào.</value></data>
   <data name="ComposePlayerNoStreamsFound" xml:space="preserve"><value>Không tìm thấy luồng nào</value></data>
   <data name="ComposePlayerPanelChapters" xml:space="preserve"><value>Chương (%1$d)</value></data>
+  <data name="ComposePlayerPlaybackError" xml:space="preserve"><value>Lỗi phát lại</value></data>
   <data name="ComposePlayerReload" xml:space="preserve"><value>Tải lại</value></data>
   <data name="ComposePlayerReset" xml:space="preserve"><value>Đặt lại</value></data>
+  <data name="ComposePlayerResizeFill" xml:space="preserve"><value>Lấp đầy</value></data>
   <data name="ComposePlayerResizeFit" xml:space="preserve"><value>Vừa màn hình</value></data>
   <data name="ComposePlayerSeekBack10" xml:space="preserve"><value>Lùi 10 giây</value></data>
   <data name="ComposePlayerSeekForward10" xml:space="preserve"><value>Tua 10 giây</value></data>
@@ -55,6 +59,7 @@
   <data name="ComposePlayerSubtitles" xml:space="preserve"><value>Phụ đề</value></data>
   <data name="ComposePlayerUnlockControls" xml:space="preserve"><value>Mở khóa điều khiển trình phát</value></data>
   <data name="ComposePlayerVolume" xml:space="preserve"><value>Âm lượng</value></data>
+  <data name="ComposePlayerVolumeLevel" xml:space="preserve"><value>Âm lượng %1$s</value></data>
   <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>Bạn đang xem</value></data>
   <data name="ComposeProfileAddProfile" xml:space="preserve"><value>Thêm hồ sơ</value></data>
   <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>Khám phá</value></data>
@@ -86,8 +91,16 @@
   <data name="HomeViewDetails" xml:space="preserve"><value>Xem Chi tiết</value></data>
   <data name="LibraryEmptyTitle" xml:space="preserve"><value>Thư viện của bạn đang trống</value></data>
   <data name="LibraryFilterGenre" xml:space="preserve"><value>Thể loại</value></data>
+  <data name="LibrarySortAddedAsc" xml:space="preserve"><value>Đã thêm đầu tiên</value></data>
+  <data name="LibrarySortAddedDesc" xml:space="preserve"><value>Đã thêm gần đây</value></data>
+  <data name="LibrarySortTitleAsc" xml:space="preserve"><value>Tên A–Z</value></data>
+  <data name="LibrarySortTitleDesc" xml:space="preserve"><value>Tên Z–A</value></data>
+  <data name="LibraryWatchedFilterAll" xml:space="preserve"><value>Tất cả</value></data>
+  <data name="LibraryWatchedFilterUnwatched" xml:space="preserve"><value>Chưa xem</value></data>
+  <data name="LibraryWatchedFilterWatched" xml:space="preserve"><value>Đã xem</value></data>
   <data name="MediaMovie" xml:space="preserve"><value>Phim</value></data>
   <data name="PartyTitle" xml:space="preserve"><value>Xem chung</value></data>
+  <data name="PinEnterFor" xml:space="preserve"><value>Nhập mã PIN cho %1$s</value></data>
   <data name="PlayerActionVideoSettings" xml:space="preserve"><value>Cài đặt video</value></data>
   <data name="PlayerNextEpisode" xml:space="preserve"><value>Tập tiếp theo</value></data>
   <data name="PlayerSeekPosition" xml:space="preserve"><value>Vị trí phát lại</value></data>
@@ -96,11 +109,17 @@
   <data name="SettingsAccountSignOut" xml:space="preserve"><value>Đăng xuất</value></data>
   <data name="SettingsAppearanceSectionTheme" xml:space="preserve"><value>CHỦ ĐỀ</value></data>
   <data name="SettingsAppearanceTitle" xml:space="preserve"><value>Giao diện</value></data>
+  <data name="SettingsContinueWatchingClickActionDetails" xml:space="preserve"><value>Mở Chi tiết</value></data>
+  <data name="SettingsContinueWatchingClickActionDetailsUpcoming" xml:space="preserve"><value>Chỉ chi tiết cho mục Sắp phát sóng</value></data>
+  <data name="SettingsContinueWatchingClickActionStream" xml:space="preserve"><value>Mở luồng phát</value></data>
   <data name="SettingsContinueWatchingClickActionTitle" xml:space="preserve"><value>Khi chọn</value></data>
   <data name="SettingsContinueWatchingResumePromptTitle" xml:space="preserve"><value>Lời nhắc Tiếp tục xem</value></data>
   <data name="SettingsContinueWatchingShowPremieresTitle" xml:space="preserve"><value>Hiển thị mục Ra mắt trong Tiếp tục xem</value></data>
   <data name="SettingsContinueWatchingShowTitle" xml:space="preserve"><value>Hiển thị mục Tiếp tục xem</value></data>
   <data name="SettingsContinueWatchingShowUnairedNextUpTitle" xml:space="preserve"><value>Hiển thị tập tiếp theo chưa phát sóng</value></data>
+  <data name="SettingsContinueWatchingSortModeDefault" xml:space="preserve"><value>Mặc định</value></data>
+  <data name="SettingsContinueWatchingSortModeSplitUpcoming" xml:space="preserve"><value>Tách hàng Sắp phát sóng</value></data>
+  <data name="SettingsContinueWatchingSortModeStreaming" xml:space="preserve"><value>Kiểu phát luồng</value></data>
   <data name="SettingsContinueWatchingSortModeTitle" xml:space="preserve"><value>Thứ tự sắp xếp</value></data>
   <data name="SettingsContinueWatchingStyleCard" xml:space="preserve"><value>Thẻ</value></data>
   <data name="SettingsContinueWatchingStyleCardDescription" xml:space="preserve"><value>Thẻ ngang kiểu TV</value></data>
@@ -112,6 +131,11 @@
   <data name="SettingsContinueWatchingUseEpisodeThumbnailsTitle" xml:space="preserve"><value>Ưu tiên ảnh thu nhỏ trong Tiếp tục xem</value></data>
   <data name="SettingsDebridCloudLibrary" xml:space="preserve"><value>Thư viện đám mây</value></data>
   <data name="SettingsMetaBlurUnwatchedEpisodes" xml:space="preserve"><value>Làm mờ tập phim chưa xem.</value></data>
+  <data name="SettingsPlaybackOptionDefault" xml:space="preserve"><value>Mặc định (tệp phương tiện)</value></data>
+  <data name="SettingsPlaybackOptionDeviceLanguage" xml:space="preserve"><value>Ngôn ngữ thiết bị</value></data>
+  <data name="SettingsPlaybackOptionForced" xml:space="preserve"><value>Bắt buộc</value></data>
+  <data name="SettingsPlaybackOptionNone" xml:space="preserve"><value>Không có</value></data>
+  <data name="SettingsPlaybackOptionOriginal" xml:space="preserve"><value>Ngôn ngữ gốc</value></data>
   <data name="SettingsPlaybackPreferredAudioLanguage" xml:space="preserve"><value>Ngôn ngữ âm thanh ưu tiên</value></data>
   <data name="SettingsPlaybackSecondaryAudioLanguage" xml:space="preserve"><value>Ngôn ngữ âm thanh phụ</value></data>
   <data name="SettingsPlaybackSubtitleSize" xml:space="preserve"><value>Cỡ chữ</value></data>

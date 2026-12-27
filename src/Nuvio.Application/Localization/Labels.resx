@@ -7,6 +7,7 @@
   <data name="ActionClear" xml:space="preserve"><value>Clear</value><comment>action_clear</comment></data>
   <data name="ActionClose" xml:space="preserve"><value>Close menu</value><comment>action_close</comment></data>
   <data name="ActionDone" xml:space="preserve"><value>Done</value><comment>action_done</comment></data>
+  <data name="ActionExitFullscreen" xml:space="preserve"><value>Exit fullscreen</value><comment>action_exit_fullscreen</comment></data>
   <data name="ActionFullscreen" xml:space="preserve"><value>Fullscreen</value><comment>action_fullscreen</comment></data>
   <data name="ActionInstall" xml:space="preserve"><value>Install</value><comment>action_install</comment></data>
   <data name="ActionPlay" xml:space="preserve"><value>Play</value><comment>action_play</comment></data>
@@ -16,6 +17,7 @@
   <data name="CatalogEmptyTitle" xml:space="preserve"><value>No titles found</value><comment>catalog_empty_title</comment></data>
   <data name="CollectionsHeader" xml:space="preserve"><value>Collections</value><comment>collections_header</comment></data>
   <data name="ComposeActionOff" xml:space="preserve"><value>Off</value><comment>compose_action_off</comment></data>
+  <data name="ComposeActionPause" xml:space="preserve"><value>Pause</value><comment>compose_action_pause</comment></data>
   <data name="ComposeAuthAlreadyHaveAccount" xml:space="preserve"><value>Already have an account?</value><comment>compose_auth_already_have_account</comment></data>
   <data name="ComposeAuthContinueWithoutAccount" xml:space="preserve"><value>Continue Without Account</value><comment>compose_auth_continue_without_account</comment></data>
   <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>Create Account</value><comment>compose_auth_create_account</comment></data>
@@ -43,12 +45,15 @@
   <data name="ComposePlayerEpisodeCodeFull" xml:space="preserve"><value>S%1$d E%2$d</value><comment>compose_player_episode_code_full</comment></data>
   <data name="ComposePlayerLockControls" xml:space="preserve"><value>Lock controls</value><comment>compose_player_lock_controls</comment></data>
   <data name="ComposePlayerMute" xml:space="preserve"><value>Mute</value><comment>compose_player_mute</comment></data>
+  <data name="ComposePlayerMuted" xml:space="preserve"><value>Muted</value><comment>compose_player_muted</comment></data>
   <data name="ComposePlayerNoAudioTracksAvailable" xml:space="preserve"><value>No audio tracks available</value><comment>compose_player_no_audio_tracks_available</comment></data>
   <data name="ComposePlayerNoStreamsFound" xml:space="preserve"><value>No streams available.</value><comment>compose_player_no_streams_found</comment></data>
   <data name="ComposePlayerPanelChapters" xml:space="preserve"><value>Chapters (%1$d)</value><comment>compose_player_panel_chapters</comment></data>
   <data name="ComposePlayerPictureInPicture" xml:space="preserve"><value>Picture in picture</value><comment>compose_player_picture_in_picture</comment></data>
+  <data name="ComposePlayerPlaybackError" xml:space="preserve"><value>Playback error</value><comment>compose_player_playback_error</comment></data>
   <data name="ComposePlayerReload" xml:space="preserve"><value>Reload</value><comment>compose_player_reload</comment></data>
   <data name="ComposePlayerReset" xml:space="preserve"><value>Reset</value><comment>compose_player_reset</comment></data>
+  <data name="ComposePlayerResizeFill" xml:space="preserve"><value>Fill</value><comment>compose_player_resize_fill</comment></data>
   <data name="ComposePlayerResizeFit" xml:space="preserve"><value>Fit</value><comment>compose_player_resize_fit</comment></data>
   <data name="ComposePlayerSeekBack10" xml:space="preserve"><value>Back 10 seconds</value><comment>compose_player_seek_back_10</comment></data>
   <data name="ComposePlayerSeekForward10" xml:space="preserve"><value>Forward 10 seconds</value><comment>compose_player_seek_forward_10</comment></data>
@@ -58,7 +63,9 @@
   <data name="ComposePlayerSubtitleDelay" xml:space="preserve"><value>Subtitle delay</value><comment>compose_player_subtitle_delay</comment></data>
   <data name="ComposePlayerSubtitles" xml:space="preserve"><value>Subtitles</value><comment>compose_player_subtitles</comment></data>
   <data name="ComposePlayerUnlockControls" xml:space="preserve"><value>Unlock controls</value><comment>compose_player_unlock_controls</comment></data>
+  <data name="ComposePlayerUnmute" xml:space="preserve"><value>Unmute</value><comment>compose_player_unmute</comment></data>
   <data name="ComposePlayerVolume" xml:space="preserve"><value>Volume</value><comment>compose_player_volume</comment></data>
+  <data name="ComposePlayerVolumeLevel" xml:space="preserve"><value>Volume %1$s</value><comment>compose_player_volume_level</comment></data>
   <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>You're watching</value><comment>compose_player_youre_watching</comment></data>
   <data name="ComposeProfileAddProfile" xml:space="preserve"><value>Add Profile</value><comment>compose_profile_add_profile</comment></data>
   <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>Discover</value><comment>compose_search_discover_title</comment></data>
@@ -90,8 +97,16 @@
   <data name="HomeViewDetails" xml:space="preserve"><value>View Details</value><comment>home_view_details</comment></data>
   <data name="LibraryEmptyTitle" xml:space="preserve"><value>Your library is empty</value><comment>library_empty_title</comment></data>
   <data name="LibraryFilterGenre" xml:space="preserve"><value>Genre</value><comment>library_filter_genre</comment></data>
+  <data name="LibrarySortAddedAsc" xml:space="preserve"><value>Oldest added</value><comment>library_sort_added_asc</comment></data>
+  <data name="LibrarySortAddedDesc" xml:space="preserve"><value>Newest added</value><comment>library_sort_added_desc</comment></data>
+  <data name="LibrarySortTitleAsc" xml:space="preserve"><value>Title A–Z</value><comment>library_sort_title_asc</comment></data>
+  <data name="LibrarySortTitleDesc" xml:space="preserve"><value>Title Z–A</value><comment>library_sort_title_desc</comment></data>
+  <data name="LibraryWatchedFilterAll" xml:space="preserve"><value>All titles</value><comment>library_watched_filter_all</comment></data>
+  <data name="LibraryWatchedFilterUnwatched" xml:space="preserve"><value>Unwatched</value><comment>library_watched_filter_unwatched</comment></data>
+  <data name="LibraryWatchedFilterWatched" xml:space="preserve"><value>Watched</value><comment>library_watched_filter_watched</comment></data>
   <data name="MediaMovie" xml:space="preserve"><value>Movie</value><comment>media_movie</comment></data>
   <data name="PartyTitle" xml:space="preserve"><value>Watch party</value><comment>party_title</comment></data>
+  <data name="PinEnterFor" xml:space="preserve"><value>Enter PIN for %1$s</value><comment>pin_enter_for</comment></data>
   <data name="PlayerActionVideoSettings" xml:space="preserve"><value>Video settings</value><comment>player_action_video_settings</comment></data>
   <data name="PlayerNextEpisode" xml:space="preserve"><value>Next episode</value><comment>player_next_episode</comment></data>
   <data name="PlayerSeekPosition" xml:space="preserve"><value>Seek</value><comment>player_seek_position</comment></data>
@@ -101,11 +116,17 @@
   <data name="SettingsAppearanceReduceMotion" xml:space="preserve"><value>Reduce motion</value><comment>settings_appearance_reduce_motion</comment></data>
   <data name="SettingsAppearanceSectionTheme" xml:space="preserve"><value>Theme</value><comment>settings_appearance_section_theme</comment></data>
   <data name="SettingsAppearanceTitle" xml:space="preserve"><value>Appearance</value><comment>settings_appearance_title</comment></data>
+  <data name="SettingsContinueWatchingClickActionDetails" xml:space="preserve"><value>Open Details</value><comment>settings_continue_watching_click_action_details</comment></data>
+  <data name="SettingsContinueWatchingClickActionDetailsUpcoming" xml:space="preserve"><value>Details for Upcoming Only</value><comment>settings_continue_watching_click_action_details_upcoming</comment></data>
+  <data name="SettingsContinueWatchingClickActionStream" xml:space="preserve"><value>Open Stream</value><comment>settings_continue_watching_click_action_stream</comment></data>
   <data name="SettingsContinueWatchingClickActionTitle" xml:space="preserve"><value>On Select</value><comment>settings_continue_watching_click_action_title</comment></data>
   <data name="SettingsContinueWatchingResumePromptTitle" xml:space="preserve"><value>Resume prompt on launch</value><comment>settings_continue_watching_resume_prompt_title</comment></data>
   <data name="SettingsContinueWatchingShowPremieresTitle" xml:space="preserve"><value>Show premieres</value><comment>settings_continue_watching_show_premieres_title</comment></data>
   <data name="SettingsContinueWatchingShowTitle" xml:space="preserve"><value>Show Continue Watching</value><comment>settings_continue_watching_show_title</comment></data>
   <data name="SettingsContinueWatchingShowUnairedNextUpTitle" xml:space="preserve"><value>Show unaired Next Up episodes</value><comment>settings_continue_watching_show_unaired_next_up_title</comment></data>
+  <data name="SettingsContinueWatchingSortModeDefault" xml:space="preserve"><value>Default</value><comment>settings_continue_watching_sort_mode_default</comment></data>
+  <data name="SettingsContinueWatchingSortModeSplitUpcoming" xml:space="preserve"><value>Separate Upcoming Row</value><comment>settings_continue_watching_sort_mode_split_upcoming</comment></data>
+  <data name="SettingsContinueWatchingSortModeStreaming" xml:space="preserve"><value>Streaming Style</value><comment>settings_continue_watching_sort_mode_streaming</comment></data>
   <data name="SettingsContinueWatchingSortModeTitle" xml:space="preserve"><value>Sort Order</value><comment>settings_continue_watching_sort_mode_title</comment></data>
   <data name="SettingsContinueWatchingStyleCard" xml:space="preserve"><value>Card</value><comment>settings_continue_watching_style_card</comment></data>
   <data name="SettingsContinueWatchingStyleCardDescription" xml:space="preserve"><value>TV-style landscape card</value><comment>settings_continue_watching_style_card_description</comment></data>
@@ -117,6 +138,11 @@
   <data name="SettingsContinueWatchingUseEpisodeThumbnailsTitle" xml:space="preserve"><value>Prefer episode thumbnails</value><comment>settings_continue_watching_use_episode_thumbnails_title</comment></data>
   <data name="SettingsDebridCloudLibrary" xml:space="preserve"><value>Cloud library</value><comment>settings_debrid_cloud_library</comment></data>
   <data name="SettingsMetaBlurUnwatchedEpisodes" xml:space="preserve"><value>Blur unwatched episodes</value><comment>settings_meta_blur_unwatched_episodes</comment></data>
+  <data name="SettingsPlaybackOptionDefault" xml:space="preserve"><value>Default (media file)</value><comment>settings_playback_option_default</comment></data>
+  <data name="SettingsPlaybackOptionDeviceLanguage" xml:space="preserve"><value>Device language</value><comment>settings_playback_option_device_language</comment></data>
+  <data name="SettingsPlaybackOptionForced" xml:space="preserve"><value>Forced</value><comment>settings_playback_option_forced</comment></data>
+  <data name="SettingsPlaybackOptionNone" xml:space="preserve"><value>None</value><comment>settings_playback_option_none</comment></data>
+  <data name="SettingsPlaybackOptionOriginal" xml:space="preserve"><value>Original language</value><comment>settings_playback_option_original</comment></data>
   <data name="SettingsPlaybackPreferredAudioLanguage" xml:space="preserve"><value>Preferred audio language</value><comment>settings_playback_preferred_audio_language</comment></data>
   <data name="SettingsPlaybackSecondaryAudioLanguage" xml:space="preserve"><value>Secondary audio language</value><comment>settings_playback_secondary_audio_language</comment></data>
   <data name="SettingsPlaybackSubtitleSize" xml:space="preserve"><value>Subtitle size</value><comment>settings_playback_subtitle_size</comment></data>

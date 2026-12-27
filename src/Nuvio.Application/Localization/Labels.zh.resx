@@ -14,6 +14,7 @@
   <data name="CatalogEmptyTitle" xml:space="preserve"><value>未找到作品</value></data>
   <data name="CollectionsHeader" xml:space="preserve"><value>收藏</value></data>
   <data name="ComposeActionOff" xml:space="preserve"><value>关</value></data>
+  <data name="ComposeActionPause" xml:space="preserve"><value>暂停</value></data>
   <data name="ComposeAuthAlreadyHaveAccount" xml:space="preserve"><value>已有账号？</value></data>
   <data name="ComposeAuthContinueWithoutAccount" xml:space="preserve"><value>不登录继续</value></data>
   <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>创建账号</value></data>
@@ -39,11 +40,14 @@
   <data name="ComposePlayerClose" xml:space="preserve"><value>关闭播放器</value></data>
   <data name="ComposePlayerEpisodeCodeFull" xml:space="preserve"><value>第 %1$d 季 第 %2$d 集</value></data>
   <data name="ComposePlayerLockControls" xml:space="preserve"><value>锁定播放器控制</value></data>
+  <data name="ComposePlayerMuted" xml:space="preserve"><value>已静音</value></data>
   <data name="ComposePlayerNoAudioTracksAvailable" xml:space="preserve"><value>没有可用的音轨</value></data>
   <data name="ComposePlayerNoStreamsFound" xml:space="preserve"><value>未找到播放源</value></data>
   <data name="ComposePlayerPanelChapters" xml:space="preserve"><value>章节（%1$d）</value></data>
+  <data name="ComposePlayerPlaybackError" xml:space="preserve"><value>播放出错</value></data>
   <data name="ComposePlayerReload" xml:space="preserve"><value>重新加载</value></data>
   <data name="ComposePlayerReset" xml:space="preserve"><value>重置</value></data>
+  <data name="ComposePlayerResizeFill" xml:space="preserve"><value>填充</value></data>
   <data name="ComposePlayerResizeFit" xml:space="preserve"><value>适应</value></data>
   <data name="ComposePlayerSeekBack10" xml:space="preserve"><value>快退 10 秒</value></data>
   <data name="ComposePlayerSeekForward10" xml:space="preserve"><value>快进 10 秒</value></data>
@@ -54,6 +58,7 @@
   <data name="ComposePlayerSubtitles" xml:space="preserve"><value>字幕</value></data>
   <data name="ComposePlayerUnlockControls" xml:space="preserve"><value>解锁播放器控制</value></data>
   <data name="ComposePlayerVolume" xml:space="preserve"><value>音量</value></data>
+  <data name="ComposePlayerVolumeLevel" xml:space="preserve"><value>音量 %1$s</value></data>
   <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>你正在观看</value></data>
   <data name="ComposeProfileAddProfile" xml:space="preserve"><value>添加个人资料</value></data>
   <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>发现</value></data>
@@ -74,8 +79,13 @@
   <data name="HomeContinueWatchingUpNext" xml:space="preserve"><value>接下来</value></data>
   <data name="HomeViewDetails" xml:space="preserve"><value>查看详情</value></data>
   <data name="LibraryEmptyTitle" xml:space="preserve"><value>你的媒体库是空的</value></data>
+  <data name="LibrarySortAddedAsc" xml:space="preserve"><value>添加 ↑</value></data>
+  <data name="LibrarySortAddedDesc" xml:space="preserve"><value>添加 ↓</value></data>
+  <data name="LibrarySortTitleAsc" xml:space="preserve"><value>标题 A-Z</value></data>
+  <data name="LibrarySortTitleDesc" xml:space="preserve"><value>标题 Z-A</value></data>
   <data name="MediaMovie" xml:space="preserve"><value>电影</value></data>
   <data name="PartyTitle" xml:space="preserve"><value>一起看</value></data>
+  <data name="PinEnterFor" xml:space="preserve"><value>输入 %1$s 的 PIN 码</value></data>
   <data name="PlayerActionVideoSettings" xml:space="preserve"><value>视频设置</value></data>
   <data name="PlayerNextEpisode" xml:space="preserve"><value>下一集</value></data>
   <data name="PlayerSeekPosition" xml:space="preserve"><value>播放位置</value></data>
@@ -87,6 +97,9 @@
   <data name="SettingsContinueWatchingResumePromptTitle" xml:space="preserve"><value>启动时显示继续提示</value></data>
   <data name="SettingsContinueWatchingShowTitle" xml:space="preserve"><value>显示继续观看</value></data>
   <data name="SettingsContinueWatchingShowUnairedNextUpTitle" xml:space="preserve"><value>显示未播出的接下来剧集</value></data>
+  <data name="SettingsContinueWatchingSortModeDefault" xml:space="preserve"><value>默认</value></data>
+  <data name="SettingsContinueWatchingSortModeSplitUpcoming" xml:space="preserve"><value>单独的即将播出行</value></data>
+  <data name="SettingsContinueWatchingSortModeStreaming" xml:space="preserve"><value>流媒体风格</value></data>
   <data name="SettingsContinueWatchingSortModeTitle" xml:space="preserve"><value>排序方式</value></data>
   <data name="SettingsContinueWatchingStyleCard" xml:space="preserve"><value>卡片</value></data>
   <data name="SettingsContinueWatchingStyleCardDescription" xml:space="preserve"><value>电视风格的横向卡片</value></data>
@@ -98,6 +111,11 @@
   <data name="SettingsContinueWatchingUseEpisodeThumbnailsTitle" xml:space="preserve"><value>继续观看优先使用剧集缩略图</value></data>
   <data name="SettingsDebridCloudLibrary" xml:space="preserve"><value>云媒体库</value></data>
   <data name="SettingsMetaBlurUnwatchedEpisodes" xml:space="preserve"><value>模糊未看剧集</value></data>
+  <data name="SettingsPlaybackOptionDefault" xml:space="preserve"><value>默认（跟随媒体文件）</value></data>
+  <data name="SettingsPlaybackOptionDeviceLanguage" xml:space="preserve"><value>设备语言</value></data>
+  <data name="SettingsPlaybackOptionForced" xml:space="preserve"><value>强制字幕</value></data>
+  <data name="SettingsPlaybackOptionNone" xml:space="preserve"><value>无</value></data>
+  <data name="SettingsPlaybackOptionOriginal" xml:space="preserve"><value>原始语言</value></data>
   <data name="SettingsPlaybackPreferredAudioLanguage" xml:space="preserve"><value>偏好音频语言</value></data>
   <data name="SettingsPlaybackSecondaryAudioLanguage" xml:space="preserve"><value>次要音频语言</value></data>
   <data name="SettingsPlaybackSubtitleSize" xml:space="preserve"><value>字幕大小</value></data>

@@ -14,6 +14,7 @@
   <data name="CatalogEmptyTitle" xml:space="preserve"><value>کوئی عنوان نہیں ملا</value></data>
   <data name="CollectionsHeader" xml:space="preserve"><value>کلیکشنز</value></data>
   <data name="ComposeActionOff" xml:space="preserve"><value>بند</value></data>
+  <data name="ComposeActionPause" xml:space="preserve"><value>روکیں</value></data>
   <data name="ComposeAuthAlreadyHaveAccount" xml:space="preserve"><value>پہلے سے اکاؤنٹ موجود ہے؟</value></data>
   <data name="ComposeAuthContinueWithoutAccount" xml:space="preserve"><value>اکاؤنٹ کے بغیر جاری رکھیں</value></data>
   <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>اکاؤنٹ بنائیں</value></data>
@@ -37,10 +38,13 @@
   <data name="ComposePlayerClose" xml:space="preserve"><value>پلیئر بند کریں</value></data>
   <data name="ComposePlayerEpisodeCodeFull" xml:space="preserve"><value>S%1$d E%2$d</value></data>
   <data name="ComposePlayerLockControls" xml:space="preserve"><value>پلیئر کنٹرولز لاک کریں</value></data>
+  <data name="ComposePlayerMuted" xml:space="preserve"><value>آواز بند</value></data>
   <data name="ComposePlayerNoAudioTracksAvailable" xml:space="preserve"><value>کوئی آڈیو ٹریک دستیاب نہیں</value></data>
   <data name="ComposePlayerNoStreamsFound" xml:space="preserve"><value>کوئی اسٹریم نہیں ملی</value></data>
+  <data name="ComposePlayerPlaybackError" xml:space="preserve"><value>پلے بیک میں خرابی</value></data>
   <data name="ComposePlayerReload" xml:space="preserve"><value>دوبارہ لوڈ کریں</value></data>
   <data name="ComposePlayerReset" xml:space="preserve"><value>ری سیٹ کریں</value></data>
+  <data name="ComposePlayerResizeFill" xml:space="preserve"><value>اسکرین بھریں</value></data>
   <data name="ComposePlayerResizeFit" xml:space="preserve"><value>اسکرین کے مطابق</value></data>
   <data name="ComposePlayerSeekBack10" xml:space="preserve"><value>10 سیکنڈ پیچھے جائیں</value></data>
   <data name="ComposePlayerSeekForward10" xml:space="preserve"><value>10 سیکنڈ آگے جائیں</value></data>
@@ -51,6 +55,7 @@
   <data name="ComposePlayerSubtitles" xml:space="preserve"><value>سب ٹائٹلز</value></data>
   <data name="ComposePlayerUnlockControls" xml:space="preserve"><value>پلیئر کنٹرولز Unlock کریں</value></data>
   <data name="ComposePlayerVolume" xml:space="preserve"><value>آواز</value></data>
+  <data name="ComposePlayerVolumeLevel" xml:space="preserve"><value>آواز %1$s</value></data>
   <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>آپ دیکھ رہے ہیں</value></data>
   <data name="ComposeProfileAddProfile" xml:space="preserve"><value>پروفائل شامل کریں</value></data>
   <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>Discover</value></data>
@@ -70,7 +75,12 @@
   <data name="HomeContinueWatchingUpNext" xml:space="preserve"><value>اگلا</value></data>
   <data name="HomeViewDetails" xml:space="preserve"><value>تفصیلات دیکھیں</value></data>
   <data name="LibraryEmptyTitle" xml:space="preserve"><value>آپ کی لائبریری خالی ہے</value></data>
+  <data name="LibrarySortAddedAsc" xml:space="preserve"><value>سب سے پہلے شامل کردہ</value></data>
+  <data name="LibrarySortAddedDesc" xml:space="preserve"><value>حال ہی میں شامل کردہ</value></data>
+  <data name="LibrarySortTitleAsc" xml:space="preserve"><value>عنوان A–Z</value></data>
+  <data name="LibrarySortTitleDesc" xml:space="preserve"><value>عنوان Z–A</value></data>
   <data name="MediaMovie" xml:space="preserve"><value>فلم</value></data>
+  <data name="PinEnterFor" xml:space="preserve"><value>%1$s کے لیے PIN درج کریں</value></data>
   <data name="PlayerActionVideoSettings" xml:space="preserve"><value>ویڈیو ترتیبات</value></data>
   <data name="PlayerNextEpisode" xml:space="preserve"><value>اگلی قسط</value></data>
   <data name="PlayerSeekPosition" xml:space="preserve"><value>پلے بیک کی پوزیشن</value></data>
@@ -81,6 +91,9 @@
   <data name="SettingsContinueWatchingResumePromptTitle" xml:space="preserve"><value>ایپ کھلنے پر جاری رکھنے کا پیغام</value></data>
   <data name="SettingsContinueWatchingShowTitle" xml:space="preserve"><value>دیکھنا جاری رکھیں دکھائیں</value></data>
   <data name="SettingsContinueWatchingShowUnairedNextUpTitle" xml:space="preserve"><value>آنے والی غیر نشر شدہ اقساط دکھائیں</value></data>
+  <data name="SettingsContinueWatchingSortModeDefault" xml:space="preserve"><value>ڈیفالٹ</value></data>
+  <data name="SettingsContinueWatchingSortModeSplitUpcoming" xml:space="preserve"><value>آنے والی اقساط کی الگ قطار</value></data>
+  <data name="SettingsContinueWatchingSortModeStreaming" xml:space="preserve"><value>اسٹریمنگ انداز</value></data>
   <data name="SettingsContinueWatchingSortModeTitle" xml:space="preserve"><value>ترتیب</value></data>
   <data name="SettingsContinueWatchingStyleCard" xml:space="preserve"><value>کارڈ</value></data>
   <data name="SettingsContinueWatchingStyleCardDescription" xml:space="preserve"><value>TV انداز کا افقی کارڈ</value></data>
@@ -92,6 +105,11 @@
   <data name="SettingsContinueWatchingUseEpisodeThumbnailsTitle" xml:space="preserve"><value>دیکھنا جاری رکھیں میں قسط کے thumbnails کو ترجیح دیں</value></data>
   <data name="SettingsDebridCloudLibrary" xml:space="preserve"><value>Cloud Library</value></data>
   <data name="SettingsMetaBlurUnwatchedEpisodes" xml:space="preserve"><value>نہ دیکھی گئی اقساط دھندلی کریں</value></data>
+  <data name="SettingsPlaybackOptionDefault" xml:space="preserve"><value>ڈیفالٹ (Media File)</value></data>
+  <data name="SettingsPlaybackOptionDeviceLanguage" xml:space="preserve"><value>ڈیوائس کی زبان</value></data>
+  <data name="SettingsPlaybackOptionForced" xml:space="preserve"><value>Forced</value></data>
+  <data name="SettingsPlaybackOptionNone" xml:space="preserve"><value>کوئی نہیں</value></data>
+  <data name="SettingsPlaybackOptionOriginal" xml:space="preserve"><value>اصل زبان</value></data>
   <data name="SettingsPlaybackPreferredAudioLanguage" xml:space="preserve"><value>پسندیدہ Audio زبان</value></data>
   <data name="SettingsPlaybackSecondaryAudioLanguage" xml:space="preserve"><value>ثانوی Audio زبان</value></data>
   <data name="SettingsPlaybackSubtitleSize" xml:space="preserve"><value>سب ٹائٹل سائز</value></data>

@@ -82,7 +82,8 @@ public sealed class UiStringsTests
                 {
                     LabelKey.ComposePlayerPanelChapters => strings.Format(key, 5),
                     LabelKey.ComposePlayerEpisodeCodeFull => strings.Format(key, 2, 8),
-                    LabelKey.ComposePlayerChapterRemaining => strings.Format(key, "5m"),
+                    LabelKey.ComposePlayerChapterRemaining or LabelKey.ComposePlayerVolumeLevel
+                        or LabelKey.PinEnterFor => strings.Format(key, "5m"),
                     _ => strings[key]
                 };
                 Assert.False(string.IsNullOrWhiteSpace(value), $"{locale} {key}");

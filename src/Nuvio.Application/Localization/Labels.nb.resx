@@ -14,6 +14,7 @@
   <data name="CatalogEmptyTitle" xml:space="preserve"><value>Ingen titler funnet</value></data>
   <data name="CollectionsHeader" xml:space="preserve"><value>Samlinger</value></data>
   <data name="ComposeActionOff" xml:space="preserve"><value>Av</value></data>
+  <data name="ComposeActionPause" xml:space="preserve"><value>Pause</value></data>
   <data name="ComposeAuthAlreadyHaveAccount" xml:space="preserve"><value>Har du allerede en konto?</value></data>
   <data name="ComposeAuthContinueWithoutAccount" xml:space="preserve"><value>Fortsett uten konto</value></data>
   <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>Opprett konto</value></data>
@@ -38,10 +39,13 @@
   <data name="ComposePlayerClose" xml:space="preserve"><value>Lukk avspiller</value></data>
   <data name="ComposePlayerEpisodeCodeFull" xml:space="preserve"><value>S%1$d E%2$d</value></data>
   <data name="ComposePlayerLockControls" xml:space="preserve"><value>Lås avspillerkontroller</value></data>
+  <data name="ComposePlayerMuted" xml:space="preserve"><value>Dempet</value></data>
   <data name="ComposePlayerNoAudioTracksAvailable" xml:space="preserve"><value>Ingen lydspor tilgjengelig</value></data>
   <data name="ComposePlayerNoStreamsFound" xml:space="preserve"><value>Ingen strømmer funnet</value></data>
+  <data name="ComposePlayerPlaybackError" xml:space="preserve"><value>Avspillingsfeil</value></data>
   <data name="ComposePlayerReload" xml:space="preserve"><value>Last inn på nytt</value></data>
   <data name="ComposePlayerReset" xml:space="preserve"><value>Tilbakestill</value></data>
+  <data name="ComposePlayerResizeFill" xml:space="preserve"><value>Fyll</value></data>
   <data name="ComposePlayerResizeFit" xml:space="preserve"><value>Tilpass</value></data>
   <data name="ComposePlayerSeekBack10" xml:space="preserve"><value>Spol 10 sekunder bakover</value></data>
   <data name="ComposePlayerSeekForward10" xml:space="preserve"><value>Spol 10 sekunder fremover</value></data>
@@ -52,6 +56,7 @@
   <data name="ComposePlayerSubtitles" xml:space="preserve"><value>Undertekster</value></data>
   <data name="ComposePlayerUnlockControls" xml:space="preserve"><value>Lås opp avspillerkontroller</value></data>
   <data name="ComposePlayerVolume" xml:space="preserve"><value>Volum</value></data>
+  <data name="ComposePlayerVolumeLevel" xml:space="preserve"><value>Volum %1$s</value></data>
   <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>Du ser på</value></data>
   <data name="ComposeProfileAddProfile" xml:space="preserve"><value>Legg til profil</value></data>
   <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>Oppdag</value></data>
@@ -71,7 +76,12 @@
   <data name="HomeContinueWatchingUpNext" xml:space="preserve"><value>Neste</value></data>
   <data name="HomeViewDetails" xml:space="preserve"><value>Vis detaljer</value></data>
   <data name="LibraryEmptyTitle" xml:space="preserve"><value>Biblioteket ditt er tomt</value></data>
+  <data name="LibrarySortAddedAsc" xml:space="preserve"><value>Eldst lagt til</value></data>
+  <data name="LibrarySortAddedDesc" xml:space="preserve"><value>Nylig lagt til</value></data>
+  <data name="LibrarySortTitleAsc" xml:space="preserve"><value>Tittel A–Z</value></data>
+  <data name="LibrarySortTitleDesc" xml:space="preserve"><value>Tittel Z–A</value></data>
   <data name="MediaMovie" xml:space="preserve"><value>Film</value></data>
+  <data name="PinEnterFor" xml:space="preserve"><value>Skriv PIN for %1$s</value></data>
   <data name="PlayerActionVideoSettings" xml:space="preserve"><value>Videoinnstillinger</value></data>
   <data name="PlayerNextEpisode" xml:space="preserve"><value>Neste episode</value></data>
   <data name="PlayerSeekPosition" xml:space="preserve"><value>Avspillingsposisjon</value></data>
@@ -82,6 +92,9 @@
   <data name="SettingsContinueWatchingResumePromptTitle" xml:space="preserve"><value>Fortsett-prompt ved oppstart</value></data>
   <data name="SettingsContinueWatchingShowTitle" xml:space="preserve"><value>Vis Fortsett å se</value></data>
   <data name="SettingsContinueWatchingShowUnairedNextUpTitle" xml:space="preserve"><value>Vis ikke-sendte neste episoder</value></data>
+  <data name="SettingsContinueWatchingSortModeDefault" xml:space="preserve"><value>Standard</value></data>
+  <data name="SettingsContinueWatchingSortModeSplitUpcoming" xml:space="preserve"><value>Egen rad for kommende</value></data>
+  <data name="SettingsContinueWatchingSortModeStreaming" xml:space="preserve"><value>Streaming-stil</value></data>
   <data name="SettingsContinueWatchingSortModeTitle" xml:space="preserve"><value>Sorteringsrekkefølge</value></data>
   <data name="SettingsContinueWatchingStyleCard" xml:space="preserve"><value>Kort</value></data>
   <data name="SettingsContinueWatchingStyleCardDescription" xml:space="preserve"><value>TV-stil landskapskort</value></data>
@@ -93,6 +106,11 @@
   <data name="SettingsContinueWatchingUseEpisodeThumbnailsTitle" xml:space="preserve"><value>Foretrekk episode-miniatyrer i Fortsett å se</value></data>
   <data name="SettingsDebridCloudLibrary" xml:space="preserve"><value>Skybibliotek</value></data>
   <data name="SettingsMetaBlurUnwatchedEpisodes" xml:space="preserve"><value>Slør usette episoder</value></data>
+  <data name="SettingsPlaybackOptionDefault" xml:space="preserve"><value>Standard (mediefil)</value></data>
+  <data name="SettingsPlaybackOptionDeviceLanguage" xml:space="preserve"><value>Enhetsspråk</value></data>
+  <data name="SettingsPlaybackOptionForced" xml:space="preserve"><value>Tvungen</value></data>
+  <data name="SettingsPlaybackOptionNone" xml:space="preserve"><value>Ingen</value></data>
+  <data name="SettingsPlaybackOptionOriginal" xml:space="preserve"><value>Originalspråk</value></data>
   <data name="SettingsPlaybackPreferredAudioLanguage" xml:space="preserve"><value>Foretrukket lydspråk</value></data>
   <data name="SettingsPlaybackSecondaryAudioLanguage" xml:space="preserve"><value>Sekundært lydspråk</value></data>
   <data name="SettingsPlaybackSubtitleSize" xml:space="preserve"><value>Undertekststørrelse</value></data>

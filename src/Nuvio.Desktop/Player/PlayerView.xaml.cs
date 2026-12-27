@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Nuvio.Application.Alignment;
+using Nuvio.Application.Localization;
 using Nuvio.Application.Player.Controls;
 using Nuvio.Application.Player;
 using global::Windows.UI.ViewManagement;
@@ -60,7 +61,7 @@ public sealed partial class PlayerView : UserControl
             _fullscreen = value;
             ExpandIcon.Visibility = VisibleWhen(!value);
             RestoreIcon.Visibility = VisibleWhen(value);
-            AutomationProperties.SetName(Fullscreen, value ? "Exit fullscreen" : "Enter fullscreen");
+            AutomationProperties.SetName(Fullscreen, UiStrings.Current[value ? LabelKey.ActionExitFullscreen : LabelKey.TrailerEnterFullscreen]);
         }
     }
 
@@ -163,7 +164,7 @@ public sealed partial class PlayerView : UserControl
             Captions.Visibility = Visibility.Collapsed;
             SkipPrompt.Visibility = Visibility.Collapsed;
             Footer.Visibility = Visibility.Collapsed;
-            Message.Text = $"Playback error\n{state.Error}";
+            Message.Text = $"{UiStrings.Current[LabelKey.ComposePlayerPlaybackError]}\n{state.Error}";
             MessagePanel.Visibility = Visibility.Visible;
             Reveal();
             _timer.Stop();
@@ -181,7 +182,7 @@ public sealed partial class PlayerView : UserControl
             {
                 PlayIcon.Visibility = VisibleWhen(state.IsPaused);
                 PauseIcon.Visibility = VisibleWhen(!state.IsPaused);
-                AutomationProperties.SetName(PlayPause, state.IsPaused ? "Play" : "Pause");
+                AutomationProperties.SetName(PlayPause, UiStrings.Current[state.IsPaused ? LabelKey.ActionPlay : LabelKey.ComposeActionPause]);
                 if (state.IsPaused && _previous is { IsPaused: false })
                     Paused?.Invoke(this, EventArgs.Empty);
                 Reveal();
@@ -276,7 +277,7 @@ public sealed partial class PlayerView : UserControl
     {
         _crop = !_crop;
         Video.SetFit(_crop);
-        FitLabel.Text = _crop ? "Fill" : "Fit";
+        FitLabel.Text = UiStrings.Current[_crop ? LabelKey.ComposePlayerResizeFill : LabelKey.ComposePlayerResizeFit];
         ShowMessage(FitLabel.Text);
     }
 
@@ -324,7 +325,8 @@ public sealed partial class PlayerView : UserControl
         Reveal();
         value = Math.Clamp(value, 0, VolumeSlider.Maximum);
         _player.SetVolume(value);
-        ShowMessage(value == 0 ? "Muted" : $"Volume {value:0}%");
+        ShowMessage(value == 0 ? UiStrings.Current[LabelKey.ComposePlayerMuted] :
+            UiStrings.Current.Format(LabelKey.ComposePlayerVolumeLevel, $"{value:0}%"));
     }
 
     private void VolumeChanged(object sender, RangeBaseValueChangedEventArgs args)
@@ -338,7 +340,7 @@ public sealed partial class PlayerView : UserControl
         if (volume > 0) _lastAudibleVolume = volume;
         VolumeIcon.Visibility = VisibleWhen(volume > 0);
         MutedIcon.Visibility = VisibleWhen(volume == 0);
-        AutomationProperties.SetName(Mute, volume > 0 ? "Mute" : "Unmute");
+        AutomationProperties.SetName(Mute, UiStrings.Current[volume > 0 ? LabelKey.ComposePlayerMute : LabelKey.ComposePlayerUnmute]);
         _volumePoint.X = (VolumeTrack.Width - VolumePoint.Width) * volume / VolumeSlider.Maximum;
         VolumeFill.Width = _volumePoint.X + VolumePoint.Width / 2;
     }

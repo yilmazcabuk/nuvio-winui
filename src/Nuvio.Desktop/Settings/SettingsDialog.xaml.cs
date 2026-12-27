@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Nuvio.Application.Settings;
 using Nuvio.Domain.Settings;
+using Nuvio.Application.Localization;
 
 namespace Nuvio.Desktop.Settings;
 
@@ -23,11 +24,11 @@ public sealed partial class SettingsDialog : ContentDialog
 {
     private static string LanguageLabel(string code) => code switch
     {
-        "device" => "Device language",
-        "original" => "Original language",
-        "forced" => "Forced",
-        "default" => "Default (media file)",
-        "none" => "None",
+        "device" => UiStrings.Current[LabelKey.SettingsPlaybackOptionDeviceLanguage],
+        "original" => UiStrings.Current[LabelKey.SettingsPlaybackOptionOriginal],
+        "forced" => UiStrings.Current[LabelKey.SettingsPlaybackOptionForced],
+        "default" => UiStrings.Current[LabelKey.SettingsPlaybackOptionDefault],
+        "none" => UiStrings.Current[LabelKey.SettingsPlaybackOptionNone],
         "bn" => "Bengali",
         "zh-CN" => "Chinese (Simplified)",
         "zh-TW" => "Chinese (Traditional)",
@@ -60,29 +61,29 @@ public sealed partial class SettingsDialog : ContentDialog
     private static readonly (LibrarySort Value, string Label)[] SortChoices =
     [
         (LibrarySort.Default, "Default order"),
-        (LibrarySort.AddedDescending, "Newest added"),
-        (LibrarySort.AddedAscending, "Oldest added"),
-        (LibrarySort.TitleAscending, "Title A–Z"),
-        (LibrarySort.TitleDescending, "Title Z–A")
+        (LibrarySort.AddedDescending, UiStrings.Current[LabelKey.LibrarySortAddedDesc]),
+        (LibrarySort.AddedAscending, UiStrings.Current[LabelKey.LibrarySortAddedAsc]),
+        (LibrarySort.TitleAscending, UiStrings.Current[LabelKey.LibrarySortTitleAsc]),
+        (LibrarySort.TitleDescending, UiStrings.Current[LabelKey.LibrarySortTitleDesc])
     ];
     private static readonly (LibraryFilter Value, string Label)[] FilterChoices =
     [
-        (LibraryFilter.All, "All titles"),
-        (LibraryFilter.Watched, "Watched"),
-        (LibraryFilter.Unwatched, "Unwatched")
+        (LibraryFilter.All, UiStrings.Current[LabelKey.LibraryWatchedFilterAll]),
+        (LibraryFilter.Watched, UiStrings.Current[LabelKey.LibraryWatchedFilterWatched]),
+        (LibraryFilter.Unwatched, UiStrings.Current[LabelKey.LibraryWatchedFilterUnwatched])
     ];
     private static readonly ProfileTheme[] Themes = Enum.GetValues<ProfileTheme>();
     private static readonly (ContinueWatchingOrder Value, string Label)[] Orders =
     [
-        (ContinueWatchingOrder.Default, "Default"),
-        (ContinueWatchingOrder.Streaming, "Streaming Style"),
-        (ContinueWatchingOrder.SplitUpcoming, "Separate Upcoming Row")
+        (ContinueWatchingOrder.Default, UiStrings.Current[LabelKey.SettingsContinueWatchingSortModeDefault]),
+        (ContinueWatchingOrder.Streaming, UiStrings.Current[LabelKey.SettingsContinueWatchingSortModeStreaming]),
+        (ContinueWatchingOrder.SplitUpcoming, UiStrings.Current[LabelKey.SettingsContinueWatchingSortModeSplitUpcoming])
     ];
     private static readonly (ContinueWatchingAction Value, string Label)[] Actions =
     [
-        (ContinueWatchingAction.Stream, "Open Stream"),
-        (ContinueWatchingAction.Details, "Open Details"),
-        (ContinueWatchingAction.DetailsForUpcoming, "Details for Upcoming Only")
+        (ContinueWatchingAction.Stream, UiStrings.Current[LabelKey.SettingsContinueWatchingClickActionStream]),
+        (ContinueWatchingAction.Details, UiStrings.Current[LabelKey.SettingsContinueWatchingClickActionDetails]),
+        (ContinueWatchingAction.DetailsForUpcoming, UiStrings.Current[LabelKey.SettingsContinueWatchingClickActionDetailsUpcoming])
     ];
     private ContinueWatchingStyle style;
     private readonly ProfileSettingsService settings;
@@ -287,7 +288,7 @@ public sealed partial class SettingsDialog : ContentDialog
                 Sync.Visibility = FilesLink.Visibility = FileActions.Visibility = Failure.Visibility = Visibility.Collapsed;
                 PrimaryButtonText = "Apply import";
                 SecondaryButtonText = "";
-                CloseButtonText = "Cancel";
+                CloseButtonText = UiStrings.Current[LabelKey.ActionCancel];
                 SaveHint.Text = "Review the imported preferences. Choose Apply import to save them or Cancel to keep your saved settings.";
                 Rotate.Focus(FocusState.Programmatic);
                 SaveHint.StartBringIntoView();

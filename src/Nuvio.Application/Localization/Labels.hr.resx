@@ -14,6 +14,7 @@
   <data name="CatalogEmptyTitle" xml:space="preserve"><value>Nisu pronađeni naslovi</value></data>
   <data name="CollectionsHeader" xml:space="preserve"><value>Zbirke</value></data>
   <data name="ComposeActionOff" xml:space="preserve"><value>Isključeno</value></data>
+  <data name="ComposeActionPause" xml:space="preserve"><value>Pauza</value></data>
   <data name="ComposeAuthAlreadyHaveAccount" xml:space="preserve"><value>Već imate račun?</value></data>
   <data name="ComposeAuthContinueWithoutAccount" xml:space="preserve"><value>Nastavi bez računa</value></data>
   <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>Stvori račun</value></data>
@@ -37,10 +38,13 @@
   <data name="ComposePlayerClose" xml:space="preserve"><value>Zatvori reproduktor</value></data>
   <data name="ComposePlayerEpisodeCodeFull" xml:space="preserve"><value>S%1$d E%2$d</value></data>
   <data name="ComposePlayerLockControls" xml:space="preserve"><value>Zaključaj kontrole reproduktora</value></data>
+  <data name="ComposePlayerMuted" xml:space="preserve"><value>Utišano</value></data>
   <data name="ComposePlayerNoAudioTracksAvailable" xml:space="preserve"><value>Nema dostupnih zvučnih zapisa</value></data>
   <data name="ComposePlayerNoStreamsFound" xml:space="preserve"><value>Nisu pronađeni streamovi</value></data>
+  <data name="ComposePlayerPlaybackError" xml:space="preserve"><value>Pogreška pri reprodukciji</value></data>
   <data name="ComposePlayerReload" xml:space="preserve"><value>Ponovno učitaj</value></data>
   <data name="ComposePlayerReset" xml:space="preserve"><value>Poništi</value></data>
+  <data name="ComposePlayerResizeFill" xml:space="preserve"><value>Ispuni</value></data>
   <data name="ComposePlayerResizeFit" xml:space="preserve"><value>Prilagodi</value></data>
   <data name="ComposePlayerSeekBack10" xml:space="preserve"><value>Premotaj 10 sekundi unatrag</value></data>
   <data name="ComposePlayerSeekForward10" xml:space="preserve"><value>Premotaj 10 sekundi naprijed</value></data>
@@ -51,6 +55,7 @@
   <data name="ComposePlayerSubtitles" xml:space="preserve"><value>Titlovi</value></data>
   <data name="ComposePlayerUnlockControls" xml:space="preserve"><value>Otključaj kontrole reproduktora</value></data>
   <data name="ComposePlayerVolume" xml:space="preserve"><value>Glasnoća</value></data>
+  <data name="ComposePlayerVolumeLevel" xml:space="preserve"><value>Glasnoća %1$s</value></data>
   <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>Gledate</value></data>
   <data name="ComposeProfileAddProfile" xml:space="preserve"><value>Dodaj profil</value></data>
   <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>Istraži</value></data>
@@ -71,8 +76,13 @@
   <data name="HomeContinueWatchingUpNext" xml:space="preserve"><value>Sljedeće na redu</value></data>
   <data name="HomeViewDetails" xml:space="preserve"><value>Prikaži pojedinosti</value></data>
   <data name="LibraryEmptyTitle" xml:space="preserve"><value>Vaša medijateka je prazna</value></data>
+  <data name="LibrarySortAddedAsc" xml:space="preserve"><value>Najstarije dodano</value></data>
+  <data name="LibrarySortAddedDesc" xml:space="preserve"><value>Nedavno dodano</value></data>
+  <data name="LibrarySortTitleAsc" xml:space="preserve"><value>Naslov A–Ž</value></data>
+  <data name="LibrarySortTitleDesc" xml:space="preserve"><value>Naslov Ž–A</value></data>
   <data name="MediaMovie" xml:space="preserve"><value>Film</value></data>
   <data name="PartyTitle" xml:space="preserve"><value>Zajedničko gledanje</value></data>
+  <data name="PinEnterFor" xml:space="preserve"><value>Unesite PIN za profil %1$s</value></data>
   <data name="PlayerActionVideoSettings" xml:space="preserve"><value>Video postavke</value></data>
   <data name="PlayerNextEpisode" xml:space="preserve"><value>Sljedeća epizoda</value></data>
   <data name="PlayerSeekPosition" xml:space="preserve"><value>Položaj reprodukcije</value></data>
@@ -83,6 +93,9 @@
   <data name="SettingsContinueWatchingResumePromptTitle" xml:space="preserve"><value>Upit za nastavak pri pokretanju</value></data>
   <data name="SettingsContinueWatchingShowTitle" xml:space="preserve"><value>Prikaži Nastavi gledati</value></data>
   <data name="SettingsContinueWatchingShowUnairedNextUpTitle" xml:space="preserve"><value>Prikaži neemitirane sljedeće epizode</value></data>
+  <data name="SettingsContinueWatchingSortModeDefault" xml:space="preserve"><value>Zadano</value></data>
+  <data name="SettingsContinueWatchingSortModeSplitUpcoming" xml:space="preserve"><value>Zaseban redak za nadolazeće</value></data>
+  <data name="SettingsContinueWatchingSortModeStreaming" xml:space="preserve"><value>Stil streaming servisa</value></data>
   <data name="SettingsContinueWatchingSortModeTitle" xml:space="preserve"><value>Redoslijed</value></data>
   <data name="SettingsContinueWatchingStyleCard" xml:space="preserve"><value>Kartica</value></data>
   <data name="SettingsContinueWatchingStyleCardDescription" xml:space="preserve"><value>Vodoravna TV kartica</value></data>
@@ -94,6 +107,11 @@
   <data name="SettingsContinueWatchingUseEpisodeThumbnailsTitle" xml:space="preserve"><value>Preferiraj sličice epizoda u Nastavi gledati</value></data>
   <data name="SettingsDebridCloudLibrary" xml:space="preserve"><value>Medijateka u oblaku</value></data>
   <data name="SettingsMetaBlurUnwatchedEpisodes" xml:space="preserve"><value>Zamuti nepogledane epizode</value></data>
+  <data name="SettingsPlaybackOptionDefault" xml:space="preserve"><value>Zadano (medijska datoteka)</value></data>
+  <data name="SettingsPlaybackOptionDeviceLanguage" xml:space="preserve"><value>Jezik uređaja</value></data>
+  <data name="SettingsPlaybackOptionForced" xml:space="preserve"><value>Prisilni</value></data>
+  <data name="SettingsPlaybackOptionNone" xml:space="preserve"><value>Ništa</value></data>
+  <data name="SettingsPlaybackOptionOriginal" xml:space="preserve"><value>Izvorni jezik</value></data>
   <data name="SettingsPlaybackPreferredAudioLanguage" xml:space="preserve"><value>Željeni jezik zvuka</value></data>
   <data name="SettingsPlaybackSecondaryAudioLanguage" xml:space="preserve"><value>Sekundarni jezik zvuka</value></data>
   <data name="SettingsPlaybackSubtitleSize" xml:space="preserve"><value>Veličina titla</value></data>

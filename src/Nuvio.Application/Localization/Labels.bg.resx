@@ -14,6 +14,7 @@
   <data name="CatalogEmptyTitle" xml:space="preserve"><value>Не са намерени заглавия</value></data>
   <data name="CollectionsHeader" xml:space="preserve"><value>Колекции</value></data>
   <data name="ComposeActionOff" xml:space="preserve"><value>Изкл.</value></data>
+  <data name="ComposeActionPause" xml:space="preserve"><value>Пауза</value></data>
   <data name="ComposeAuthAlreadyHaveAccount" xml:space="preserve"><value>Вече имате акаунт?</value></data>
   <data name="ComposeAuthContinueWithoutAccount" xml:space="preserve"><value>Продължи без акаунт</value></data>
   <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>Създай акаунт</value></data>
@@ -40,11 +41,14 @@
   <data name="ComposePlayerClose" xml:space="preserve"><value>Затвори плейъра</value></data>
   <data name="ComposePlayerEpisodeCodeFull" xml:space="preserve"><value>Сезон %1$d еп. %2$d</value></data>
   <data name="ComposePlayerLockControls" xml:space="preserve"><value>Заключи контролите на плейъра</value></data>
+  <data name="ComposePlayerMuted" xml:space="preserve"><value>Заглушен</value></data>
   <data name="ComposePlayerNoAudioTracksAvailable" xml:space="preserve"><value>Няма налични аудио записи</value></data>
   <data name="ComposePlayerNoStreamsFound" xml:space="preserve"><value>Не са намерени източници</value></data>
   <data name="ComposePlayerPanelChapters" xml:space="preserve"><value>Глави (%1$d)</value></data>
+  <data name="ComposePlayerPlaybackError" xml:space="preserve"><value>Грешка при възпроизвеждане</value></data>
   <data name="ComposePlayerReload" xml:space="preserve"><value>Презареди</value></data>
   <data name="ComposePlayerReset" xml:space="preserve"><value>Нулиране</value></data>
+  <data name="ComposePlayerResizeFill" xml:space="preserve"><value>Запълни</value></data>
   <data name="ComposePlayerResizeFit" xml:space="preserve"><value>Побери</value></data>
   <data name="ComposePlayerSeekBack10" xml:space="preserve"><value>Превъртане назад с 10 секунди</value></data>
   <data name="ComposePlayerSeekForward10" xml:space="preserve"><value>Превъртане напред с 10 секунди</value></data>
@@ -55,6 +59,7 @@
   <data name="ComposePlayerSubtitles" xml:space="preserve"><value>Субтитри</value></data>
   <data name="ComposePlayerUnlockControls" xml:space="preserve"><value>Отключи контролите на плейъра</value></data>
   <data name="ComposePlayerVolume" xml:space="preserve"><value>Сила на звука</value></data>
+  <data name="ComposePlayerVolumeLevel" xml:space="preserve"><value>Сила на звука %1$s</value></data>
   <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>Гледате</value></data>
   <data name="ComposeProfileAddProfile" xml:space="preserve"><value>Добави профил</value></data>
   <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>Открий</value></data>
@@ -75,8 +80,13 @@
   <data name="HomeContinueWatchingUpNext" xml:space="preserve"><value>Следва</value></data>
   <data name="HomeViewDetails" xml:space="preserve"><value>Виж повече</value></data>
   <data name="LibraryEmptyTitle" xml:space="preserve"><value>Вашата библиотека е празна</value></data>
+  <data name="LibrarySortAddedAsc" xml:space="preserve"><value>Най-отдавна добавени</value></data>
+  <data name="LibrarySortAddedDesc" xml:space="preserve"><value>Наскоро добавени</value></data>
+  <data name="LibrarySortTitleAsc" xml:space="preserve"><value>Заглавие А-Я</value></data>
+  <data name="LibrarySortTitleDesc" xml:space="preserve"><value>Заглавие Я-А</value></data>
   <data name="MediaMovie" xml:space="preserve"><value>Филм</value></data>
   <data name="PartyTitle" xml:space="preserve"><value>Гледане в група</value></data>
+  <data name="PinEnterFor" xml:space="preserve"><value>Въведете PIN за %1$s</value></data>
   <data name="PlayerActionVideoSettings" xml:space="preserve"><value>Видео настройки</value></data>
   <data name="PlayerNextEpisode" xml:space="preserve"><value>Следващ епизод</value></data>
   <data name="ProfileManageProfiles" xml:space="preserve"><value>Управлявай профилите</value></data>
@@ -87,6 +97,9 @@
   <data name="SettingsContinueWatchingResumePromptTitle" xml:space="preserve"><value>Подкана за продължаване при стартиране</value></data>
   <data name="SettingsContinueWatchingShowTitle" xml:space="preserve"><value>Покажи „Продължи гледането"</value></data>
   <data name="SettingsContinueWatchingShowUnairedNextUpTitle" xml:space="preserve"><value>Покажи неизлъчени следващи епизоди</value></data>
+  <data name="SettingsContinueWatchingSortModeDefault" xml:space="preserve"><value>По подразбиране</value></data>
+  <data name="SettingsContinueWatchingSortModeSplitUpcoming" xml:space="preserve"><value>Отдели ред „Предстоящи“</value></data>
+  <data name="SettingsContinueWatchingSortModeStreaming" xml:space="preserve"><value>Стил на източници</value></data>
   <data name="SettingsContinueWatchingSortModeTitle" xml:space="preserve"><value>Ред на сортиране</value></data>
   <data name="SettingsContinueWatchingStyleCard" xml:space="preserve"><value>Картичка</value></data>
   <data name="SettingsContinueWatchingStyleCardDescription" xml:space="preserve"><value>Хоризонтална картичка в стил телевизор</value></data>
@@ -98,6 +111,11 @@
   <data name="SettingsContinueWatchingUseEpisodeThumbnailsTitle" xml:space="preserve"><value>Предпочитай миниатюри на епизоди в „Продължи гледането"</value></data>
   <data name="SettingsDebridCloudLibrary" xml:space="preserve"><value>Облачна библиотека</value></data>
   <data name="SettingsMetaBlurUnwatchedEpisodes" xml:space="preserve"><value>Замъгли негледаните епизоди</value></data>
+  <data name="SettingsPlaybackOptionDefault" xml:space="preserve"><value>По подразбиране (медиен файл)</value></data>
+  <data name="SettingsPlaybackOptionDeviceLanguage" xml:space="preserve"><value>Език на устройството</value></data>
+  <data name="SettingsPlaybackOptionForced" xml:space="preserve"><value>Принудителен</value></data>
+  <data name="SettingsPlaybackOptionNone" xml:space="preserve"><value>Нищо</value></data>
+  <data name="SettingsPlaybackOptionOriginal" xml:space="preserve"><value>Оригинален език</value></data>
   <data name="SettingsPlaybackPreferredAudioLanguage" xml:space="preserve"><value>Предпочитан аудио език</value></data>
   <data name="SettingsPlaybackSecondaryAudioLanguage" xml:space="preserve"><value>Вторичен аудио език</value></data>
   <data name="SettingsPlaybackSubtitleSize" xml:space="preserve"><value>Размер на субтитрите</value></data>

@@ -7,6 +7,7 @@
   <data name="ActionClear" xml:space="preserve"><value>Șterge</value></data>
   <data name="ActionClose" xml:space="preserve"><value>Închide</value></data>
   <data name="ActionDone" xml:space="preserve"><value>Gata</value></data>
+  <data name="ActionExitFullscreen" xml:space="preserve"><value>Ieși din modul ecran complet</value></data>
   <data name="ActionFullscreen" xml:space="preserve"><value>Ecran complet</value></data>
   <data name="ActionInstall" xml:space="preserve"><value>Instalează</value></data>
   <data name="ActionPlay" xml:space="preserve"><value>Redă</value></data>
@@ -15,6 +16,7 @@
   <data name="CatalogEmptyTitle" xml:space="preserve"><value>Nu s-au găsit titluri</value></data>
   <data name="CollectionsHeader" xml:space="preserve"><value>Colecții</value></data>
   <data name="ComposeActionOff" xml:space="preserve"><value>Oprit</value></data>
+  <data name="ComposeActionPause" xml:space="preserve"><value>Pauză</value></data>
   <data name="ComposeAuthAlreadyHaveAccount" xml:space="preserve"><value>Ai deja un cont?</value></data>
   <data name="ComposeAuthContinueWithoutAccount" xml:space="preserve"><value>Continuă fără cont</value></data>
   <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>Creează cont</value></data>
@@ -39,11 +41,14 @@
   <data name="ComposePlayerEpisodeCodeFull" xml:space="preserve"><value>S%1$d E%2$d</value></data>
   <data name="ComposePlayerLockControls" xml:space="preserve"><value>Blochează comenzile playerului</value></data>
   <data name="ComposePlayerMute" xml:space="preserve"><value>Dezactivează sunetul</value></data>
+  <data name="ComposePlayerMuted" xml:space="preserve"><value>Mut</value></data>
   <data name="ComposePlayerNoAudioTracksAvailable" xml:space="preserve"><value>Nicio pistă audio disponibilă</value></data>
   <data name="ComposePlayerNoStreamsFound" xml:space="preserve"><value>Nu s-au găsit fluxuri</value></data>
   <data name="ComposePlayerPictureInPicture" xml:space="preserve"><value>Imagine în imagine</value></data>
+  <data name="ComposePlayerPlaybackError" xml:space="preserve"><value>Eroare de redare</value></data>
   <data name="ComposePlayerReload" xml:space="preserve"><value>Reîncarcă</value></data>
   <data name="ComposePlayerReset" xml:space="preserve"><value>Resetează</value></data>
+  <data name="ComposePlayerResizeFill" xml:space="preserve"><value>Umple</value></data>
   <data name="ComposePlayerResizeFit" xml:space="preserve"><value>Potrivește</value></data>
   <data name="ComposePlayerSeekBack10" xml:space="preserve"><value>Sari înapoi 10 secunde</value></data>
   <data name="ComposePlayerSeekForward10" xml:space="preserve"><value>Sari înainte 10 secunde</value></data>
@@ -52,6 +57,8 @@
   <data name="ComposePlayerSubtitleDelay" xml:space="preserve"><value>Decalaj subtitrare</value></data>
   <data name="ComposePlayerSubtitles" xml:space="preserve"><value>Subtitrări</value></data>
   <data name="ComposePlayerUnlockControls" xml:space="preserve"><value>Deblochează comenzile playerului</value></data>
+  <data name="ComposePlayerUnmute" xml:space="preserve"><value>Activează sunetul</value></data>
+  <data name="ComposePlayerVolumeLevel" xml:space="preserve"><value>Volum %1$s</value></data>
   <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>Vizionezi</value></data>
   <data name="ComposeProfileAddProfile" xml:space="preserve"><value>Adaugă profil</value></data>
   <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>Descoperă</value></data>
@@ -71,6 +78,7 @@
   <data name="HomeViewDetails" xml:space="preserve"><value>Vezi detalii</value></data>
   <data name="LibraryEmptyTitle" xml:space="preserve"><value>Biblioteca ta este goală</value></data>
   <data name="MediaMovie" xml:space="preserve"><value>Film</value></data>
+  <data name="PinEnterFor" xml:space="preserve"><value>Introdu codul PIN pentru %1$s</value></data>
   <data name="PlayerActionVideoSettings" xml:space="preserve"><value>Setări video</value></data>
   <data name="PlayerNextEpisode" xml:space="preserve"><value>Episodul următor</value></data>
   <data name="ProfileManageProfiles" xml:space="preserve"><value>Gestionează profilurile</value></data>
@@ -80,6 +88,8 @@
   <data name="SettingsContinueWatchingResumePromptTitle" xml:space="preserve"><value>Mesaj de reluare la pornire</value></data>
   <data name="SettingsContinueWatchingShowTitle" xml:space="preserve"><value>Afișează Continuă vizionarea</value></data>
   <data name="SettingsContinueWatchingShowUnairedNextUpTitle" xml:space="preserve"><value>Afișează episoadele viitoare nedifuzate</value></data>
+  <data name="SettingsContinueWatchingSortModeDefault" xml:space="preserve"><value>Implicită</value></data>
+  <data name="SettingsContinueWatchingSortModeStreaming" xml:space="preserve"><value>Stil platformă de streaming</value></data>
   <data name="SettingsContinueWatchingSortModeTitle" xml:space="preserve"><value>Ordine de sortare</value></data>
   <data name="SettingsContinueWatchingStyleCard" xml:space="preserve"><value>Card peisaj</value></data>
   <data name="SettingsContinueWatchingStyleCardDescription" xml:space="preserve"><value>Card în mod peisaj în stil TV</value></data>
@@ -91,6 +101,11 @@
   <data name="SettingsContinueWatchingUseEpisodeThumbnailsTitle" xml:space="preserve"><value>Preferă miniaturile de episod în Continuă vizionarea</value></data>
   <data name="SettingsDebridCloudLibrary" xml:space="preserve"><value>Bibliotecă în cloud</value></data>
   <data name="SettingsMetaBlurUnwatchedEpisodes" xml:space="preserve"><value>Estompează episoadele nevizionate</value></data>
+  <data name="SettingsPlaybackOptionDefault" xml:space="preserve"><value>Implicit (fișier media)</value></data>
+  <data name="SettingsPlaybackOptionDeviceLanguage" xml:space="preserve"><value>Limba dispozitivului</value></data>
+  <data name="SettingsPlaybackOptionForced" xml:space="preserve"><value>Forțată</value></data>
+  <data name="SettingsPlaybackOptionNone" xml:space="preserve"><value>Fără</value></data>
+  <data name="SettingsPlaybackOptionOriginal" xml:space="preserve"><value>Limba originală</value></data>
   <data name="SettingsPlaybackPreferredAudioLanguage" xml:space="preserve"><value>Limba audio preferată</value></data>
   <data name="SettingsPlaybackSecondaryAudioLanguage" xml:space="preserve"><value>Limba audio secundară</value></data>
   <data name="SettingsPlaybackSubtitleSize" xml:space="preserve"><value>Dimensiune subtitrare</value></data>

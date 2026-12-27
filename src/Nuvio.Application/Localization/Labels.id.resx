@@ -14,6 +14,7 @@
   <data name="CatalogEmptyTitle" xml:space="preserve"><value>Tidak ada judul ditemukan</value></data>
   <data name="CollectionsHeader" xml:space="preserve"><value>Koleksi</value></data>
   <data name="ComposeActionOff" xml:space="preserve"><value>Nonaktif</value></data>
+  <data name="ComposeActionPause" xml:space="preserve"><value>Jeda</value></data>
   <data name="ComposeAuthAlreadyHaveAccount" xml:space="preserve"><value>Sudah punya akun?</value></data>
   <data name="ComposeAuthContinueWithoutAccount" xml:space="preserve"><value>Lanjutkan Tanpa Akun</value></data>
   <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>Buat Akun</value></data>
@@ -37,10 +38,13 @@
   <data name="ComposePlayerClose" xml:space="preserve"><value>Tutup pemutar</value></data>
   <data name="ComposePlayerEpisodeCodeFull" xml:space="preserve"><value>S%1$d E%2$d</value></data>
   <data name="ComposePlayerLockControls" xml:space="preserve"><value>Kunci kontrol pemutar</value></data>
+  <data name="ComposePlayerMuted" xml:space="preserve"><value>Dibisukan</value></data>
   <data name="ComposePlayerNoAudioTracksAvailable" xml:space="preserve"><value>Tidak ada trek audio tersedia</value></data>
   <data name="ComposePlayerNoStreamsFound" xml:space="preserve"><value>Tidak ada stream ditemukan</value></data>
+  <data name="ComposePlayerPlaybackError" xml:space="preserve"><value>Kesalahan pemutaran</value></data>
   <data name="ComposePlayerReload" xml:space="preserve"><value>Muat Ulang</value></data>
   <data name="ComposePlayerReset" xml:space="preserve"><value>Setelan Bawaan</value></data>
+  <data name="ComposePlayerResizeFill" xml:space="preserve"><value>Penuh</value></data>
   <data name="ComposePlayerResizeFit" xml:space="preserve"><value>Sesuaikan</value></data>
   <data name="ComposePlayerSeekBack10" xml:space="preserve"><value>Mundur 10 detik</value></data>
   <data name="ComposePlayerSeekForward10" xml:space="preserve"><value>Maju 10 detik</value></data>
@@ -49,6 +53,7 @@
   <data name="ComposePlayerSubtitleDelay" xml:space="preserve"><value>Jeda Terjemahan</value></data>
   <data name="ComposePlayerSubtitles" xml:space="preserve"><value>Subtitle</value></data>
   <data name="ComposePlayerUnlockControls" xml:space="preserve"><value>Buka kunci kontrol pemutar</value></data>
+  <data name="ComposePlayerVolumeLevel" xml:space="preserve"><value>Volume %1$s</value></data>
   <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>Sedang menonton</value></data>
   <data name="ComposeProfileAddProfile" xml:space="preserve"><value>Tambah Profil</value></data>
   <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>Temukan</value></data>
@@ -67,6 +72,7 @@
   <data name="HomeViewDetails" xml:space="preserve"><value>Lihat Detail</value></data>
   <data name="LibraryEmptyTitle" xml:space="preserve"><value>Pustaka Anda kosong</value></data>
   <data name="MediaMovie" xml:space="preserve"><value>Film</value></data>
+  <data name="PinEnterFor" xml:space="preserve"><value>Masukkan PIN untuk %1$s</value></data>
   <data name="PlayerNextEpisode" xml:space="preserve"><value>Episode Berikutnya</value></data>
   <data name="ProfileManageProfiles" xml:space="preserve"><value>Kelola Profil</value></data>
   <data name="ProfileWhoIsWatching" xml:space="preserve"><value>Siapa yang menonton?</value></data>
@@ -75,6 +81,8 @@
   <data name="SettingsContinueWatchingResumePromptTitle" xml:space="preserve"><value>Prompt lanjutkan saat dibuka</value></data>
   <data name="SettingsContinueWatchingShowTitle" xml:space="preserve"><value>Tampilkan Lanjutkan Menonton</value></data>
   <data name="SettingsContinueWatchingShowUnairedNextUpTitle" xml:space="preserve"><value>Tampilkan Episode Berikutnya yang Belum Tayang</value></data>
+  <data name="SettingsContinueWatchingSortModeDefault" xml:space="preserve"><value>Setelan Bawaan</value></data>
+  <data name="SettingsContinueWatchingSortModeStreaming" xml:space="preserve"><value>Gaya Streaming</value></data>
   <data name="SettingsContinueWatchingSortModeTitle" xml:space="preserve"><value>Urutan Sortir</value></data>
   <data name="SettingsContinueWatchingStylePoster" xml:space="preserve"><value>Poster</value></data>
   <data name="SettingsContinueWatchingStylePosterDescription" xml:space="preserve"><value>Kartu poster yang mengutamakan karya seni</value></data>
@@ -84,6 +92,10 @@
   <data name="SettingsContinueWatchingUseEpisodeThumbnailsTitle" xml:space="preserve"><value>Utamakan Thumbnail Episode di Lanjutkan Menonton</value></data>
   <data name="SettingsDebridCloudLibrary" xml:space="preserve"><value>Pustaka Cloud</value></data>
   <data name="SettingsMetaBlurUnwatchedEpisodes" xml:space="preserve"><value>Buramkan Episode Belum Ditonton</value></data>
+  <data name="SettingsPlaybackOptionDefault" xml:space="preserve"><value>Setelan Bawaan (file media)</value></data>
+  <data name="SettingsPlaybackOptionDeviceLanguage" xml:space="preserve"><value>Bahasa perangkat</value></data>
+  <data name="SettingsPlaybackOptionForced" xml:space="preserve"><value>Paksa</value></data>
+  <data name="SettingsPlaybackOptionNone" xml:space="preserve"><value>Tidak Ada</value></data>
   <data name="SettingsPlaybackPreferredAudioLanguage" xml:space="preserve"><value>Bahasa Audio Favorit</value></data>
   <data name="SettingsPlaybackSecondaryAudioLanguage" xml:space="preserve"><value>Bahasa Audio Sekunder</value></data>
   <data name="SettingsPlaybackSubtitleSize" xml:space="preserve"><value>Ukuran Terjemahan</value></data>

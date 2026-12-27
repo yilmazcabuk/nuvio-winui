@@ -14,6 +14,7 @@
   <data name="CatalogEmptyTitle" xml:space="preserve"><value>Nenhum título encontrado</value></data>
   <data name="CollectionsHeader" xml:space="preserve"><value>Coleções</value></data>
   <data name="ComposeActionOff" xml:space="preserve"><value>Desativado</value></data>
+  <data name="ComposeActionPause" xml:space="preserve"><value>Pausar</value></data>
   <data name="ComposeAuthAlreadyHaveAccount" xml:space="preserve"><value>Já tens uma conta?</value></data>
   <data name="ComposeAuthContinueWithoutAccount" xml:space="preserve"><value>Continuar sem conta</value></data>
   <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>Criar conta</value></data>
@@ -40,11 +41,14 @@
   <data name="ComposePlayerClose" xml:space="preserve"><value>Fechar leitor</value></data>
   <data name="ComposePlayerEpisodeCodeFull" xml:space="preserve"><value>S%1$d E%2$d</value></data>
   <data name="ComposePlayerLockControls" xml:space="preserve"><value>Bloquear controlos do leitor</value></data>
+  <data name="ComposePlayerMuted" xml:space="preserve"><value>Sem som</value></data>
   <data name="ComposePlayerNoAudioTracksAvailable" xml:space="preserve"><value>Nenhuma faixa de áudio disponível</value></data>
   <data name="ComposePlayerNoStreamsFound" xml:space="preserve"><value>Nenhuma fonte encontrada</value></data>
   <data name="ComposePlayerPanelChapters" xml:space="preserve"><value>Capítulos (%1$d)</value></data>
+  <data name="ComposePlayerPlaybackError" xml:space="preserve"><value>Erro de reprodução</value></data>
   <data name="ComposePlayerReload" xml:space="preserve"><value>Recarregar</value></data>
   <data name="ComposePlayerReset" xml:space="preserve"><value>Repor</value></data>
+  <data name="ComposePlayerResizeFill" xml:space="preserve"><value>Preencher</value></data>
   <data name="ComposePlayerResizeFit" xml:space="preserve"><value>Ajustar</value></data>
   <data name="ComposePlayerSeekBack10" xml:space="preserve"><value>Retroceder 10 segundos</value></data>
   <data name="ComposePlayerSeekForward10" xml:space="preserve"><value>Avançar 10 segundos</value></data>
@@ -55,6 +59,7 @@
   <data name="ComposePlayerSubtitles" xml:space="preserve"><value>Legendas</value></data>
   <data name="ComposePlayerUnlockControls" xml:space="preserve"><value>Desbloquear controlos do leitor</value></data>
   <data name="ComposePlayerVolume" xml:space="preserve"><value>Volume</value></data>
+  <data name="ComposePlayerVolumeLevel" xml:space="preserve"><value>Volume %1$s</value></data>
   <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>Estás a ver</value></data>
   <data name="ComposeProfileAddProfile" xml:space="preserve"><value>Adicionar perfil</value></data>
   <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>Desobrir</value></data>
@@ -76,8 +81,16 @@
   <data name="HomeViewDetails" xml:space="preserve"><value>Ver detalhes</value></data>
   <data name="LibraryEmptyTitle" xml:space="preserve"><value>A tua biblioteca está vazia</value></data>
   <data name="LibraryFilterGenre" xml:space="preserve"><value>Género</value></data>
+  <data name="LibrarySortAddedAsc" xml:space="preserve"><value>Adicionados mais antigos</value></data>
+  <data name="LibrarySortAddedDesc" xml:space="preserve"><value>Adicionados recentemente</value></data>
+  <data name="LibrarySortTitleAsc" xml:space="preserve"><value>Título A–Z</value></data>
+  <data name="LibrarySortTitleDesc" xml:space="preserve"><value>Título Z–A</value></data>
+  <data name="LibraryWatchedFilterAll" xml:space="preserve"><value>Todos</value></data>
+  <data name="LibraryWatchedFilterUnwatched" xml:space="preserve"><value>Por ver</value></data>
+  <data name="LibraryWatchedFilterWatched" xml:space="preserve"><value>Visto</value></data>
   <data name="MediaMovie" xml:space="preserve"><value>Filme</value></data>
   <data name="PartyTitle" xml:space="preserve"><value>Sessão de visualização (Watch party)</value></data>
+  <data name="PinEnterFor" xml:space="preserve"><value>Introduzir PIN para %1$s</value></data>
   <data name="PlayerActionVideoSettings" xml:space="preserve"><value>Definições de vídeo</value></data>
   <data name="PlayerNextEpisode" xml:space="preserve"><value>Episódio seguinte</value></data>
   <data name="PlayerSeekPosition" xml:space="preserve"><value>Posição de reprodução</value></data>
@@ -86,10 +99,16 @@
   <data name="SettingsAccountSignOut" xml:space="preserve"><value>Terminar sessão</value></data>
   <data name="SettingsAppearanceSectionTheme" xml:space="preserve"><value>TEMA</value></data>
   <data name="SettingsAppearanceTitle" xml:space="preserve"><value>Aparência</value></data>
+  <data name="SettingsContinueWatchingClickActionDetails" xml:space="preserve"><value>Abrir detalhes</value></data>
+  <data name="SettingsContinueWatchingClickActionDetailsUpcoming" xml:space="preserve"><value>Detalhes apenas para futuros</value></data>
+  <data name="SettingsContinueWatchingClickActionStream" xml:space="preserve"><value>Abrir fonte</value></data>
   <data name="SettingsContinueWatchingClickActionTitle" xml:space="preserve"><value>Ao selecionar</value></data>
   <data name="SettingsContinueWatchingResumePromptTitle" xml:space="preserve"><value>Aviso para retomar no arranque</value></data>
   <data name="SettingsContinueWatchingShowTitle" xml:space="preserve"><value>Mostrar Continuar a ver</value></data>
   <data name="SettingsContinueWatchingShowUnairedNextUpTitle" xml:space="preserve"><value>Mostrar episódios futuros em Continuar a ver</value></data>
+  <data name="SettingsContinueWatchingSortModeDefault" xml:space="preserve"><value>Predefinição</value></data>
+  <data name="SettingsContinueWatchingSortModeSplitUpcoming" xml:space="preserve"><value>Separar fila de futuros</value></data>
+  <data name="SettingsContinueWatchingSortModeStreaming" xml:space="preserve"><value>Estilo de streaming</value></data>
   <data name="SettingsContinueWatchingSortModeTitle" xml:space="preserve"><value>Ordem de ordenação</value></data>
   <data name="SettingsContinueWatchingStyleCard" xml:space="preserve"><value>Cartão</value></data>
   <data name="SettingsContinueWatchingStyleCardDescription" xml:space="preserve"><value>Cartão horizontal estilo TV</value></data>
@@ -101,6 +120,11 @@
   <data name="SettingsContinueWatchingUseEpisodeThumbnailsTitle" xml:space="preserve"><value>Preferir miniaturas de episódios em Continuar a ver</value></data>
   <data name="SettingsDebridCloudLibrary" xml:space="preserve"><value>Biblioteca na nuvem</value></data>
   <data name="SettingsMetaBlurUnwatchedEpisodes" xml:space="preserve"><value>Desfocar episódios por ver</value></data>
+  <data name="SettingsPlaybackOptionDefault" xml:space="preserve"><value>Predefinição (ficheiro multimédia)</value></data>
+  <data name="SettingsPlaybackOptionDeviceLanguage" xml:space="preserve"><value>Idioma do dispositivo</value></data>
+  <data name="SettingsPlaybackOptionForced" xml:space="preserve"><value>Forçado</value></data>
+  <data name="SettingsPlaybackOptionNone" xml:space="preserve"><value>Nenhum</value></data>
+  <data name="SettingsPlaybackOptionOriginal" xml:space="preserve"><value>Idioma original</value></data>
   <data name="SettingsPlaybackPreferredAudioLanguage" xml:space="preserve"><value>Idioma de áudio preferido</value></data>
   <data name="SettingsPlaybackSecondaryAudioLanguage" xml:space="preserve"><value>Idioma de áudio secundário</value></data>
   <data name="SettingsPlaybackSubtitleSize" xml:space="preserve"><value>Tamanho das legendas</value></data>

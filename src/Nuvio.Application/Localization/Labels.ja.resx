@@ -14,6 +14,7 @@
   <data name="CatalogEmptyTitle" xml:space="preserve"><value>タイトルが見つかりません</value></data>
   <data name="CollectionsHeader" xml:space="preserve"><value>コレクション</value></data>
   <data name="ComposeActionOff" xml:space="preserve"><value>オフ</value></data>
+  <data name="ComposeActionPause" xml:space="preserve"><value>一時停止</value></data>
   <data name="ComposeAuthAlreadyHaveAccount" xml:space="preserve"><value>すでにアカウントをお持ちですか？</value></data>
   <data name="ComposeAuthContinueWithoutAccount" xml:space="preserve"><value>アカウントなしで続ける</value></data>
   <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>アカウントを作成</value></data>
@@ -40,11 +41,14 @@
   <data name="ComposePlayerClose" xml:space="preserve"><value>プレーヤーを閉じる</value></data>
   <data name="ComposePlayerEpisodeCodeFull" xml:space="preserve"><value>S%1$d E%2$d</value></data>
   <data name="ComposePlayerLockControls" xml:space="preserve"><value>操作をロック</value></data>
+  <data name="ComposePlayerMuted" xml:space="preserve"><value>ミュート中</value></data>
   <data name="ComposePlayerNoAudioTracksAvailable" xml:space="preserve"><value>音声トラックがありません</value></data>
   <data name="ComposePlayerNoStreamsFound" xml:space="preserve"><value>ストリームが見つかりません</value></data>
   <data name="ComposePlayerPanelChapters" xml:space="preserve"><value>チャプター (%1$d)</value></data>
+  <data name="ComposePlayerPlaybackError" xml:space="preserve"><value>再生エラー</value></data>
   <data name="ComposePlayerReload" xml:space="preserve"><value>再読み込み</value></data>
   <data name="ComposePlayerReset" xml:space="preserve"><value>リセット</value></data>
+  <data name="ComposePlayerResizeFill" xml:space="preserve"><value>塗りつぶし</value></data>
   <data name="ComposePlayerResizeFit" xml:space="preserve"><value>フィット</value></data>
   <data name="ComposePlayerSeekBack10" xml:space="preserve"><value>10秒戻る</value></data>
   <data name="ComposePlayerSeekForward10" xml:space="preserve"><value>10秒進む</value></data>
@@ -55,6 +59,7 @@
   <data name="ComposePlayerSubtitles" xml:space="preserve"><value>字幕</value></data>
   <data name="ComposePlayerUnlockControls" xml:space="preserve"><value>操作のロックを解除</value></data>
   <data name="ComposePlayerVolume" xml:space="preserve"><value>音量</value></data>
+  <data name="ComposePlayerVolumeLevel" xml:space="preserve"><value>音量 %1$s</value></data>
   <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>視聴中</value></data>
   <data name="ComposeProfileAddProfile" xml:space="preserve"><value>プロフィールを追加</value></data>
   <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>発見</value></data>
@@ -74,7 +79,12 @@
   <data name="HomeContinueWatchingUpNext" xml:space="preserve"><value>次のエピソード</value></data>
   <data name="HomeViewDetails" xml:space="preserve"><value>詳細を見る</value></data>
   <data name="LibraryEmptyTitle" xml:space="preserve"><value>ライブラリは空です</value></data>
+  <data name="LibrarySortAddedAsc" xml:space="preserve"><value>追加が古い順</value></data>
+  <data name="LibrarySortAddedDesc" xml:space="preserve"><value>追加が新しい順</value></data>
+  <data name="LibrarySortTitleAsc" xml:space="preserve"><value>タイトル A–Z</value></data>
+  <data name="LibrarySortTitleDesc" xml:space="preserve"><value>タイトル Z–A</value></data>
   <data name="MediaMovie" xml:space="preserve"><value>映画</value></data>
+  <data name="PinEnterFor" xml:space="preserve"><value>%1$s のPINを入力</value></data>
   <data name="PlayerActionVideoSettings" xml:space="preserve"><value>映像設定</value></data>
   <data name="PlayerNextEpisode" xml:space="preserve"><value>次のエピソード</value></data>
   <data name="PlayerSeekPosition" xml:space="preserve"><value>再生位置</value></data>
@@ -86,6 +96,9 @@
   <data name="SettingsContinueWatchingResumePromptTitle" xml:space="preserve"><value>起動時に再開プロンプトを表示</value></data>
   <data name="SettingsContinueWatchingShowTitle" xml:space="preserve"><value>「視聴を続ける」を表示</value></data>
   <data name="SettingsContinueWatchingShowUnairedNextUpTitle" xml:space="preserve"><value>未放送の次のエピソードを表示</value></data>
+  <data name="SettingsContinueWatchingSortModeDefault" xml:space="preserve"><value>デフォルト</value></data>
+  <data name="SettingsContinueWatchingSortModeSplitUpcoming" xml:space="preserve"><value>別の「公開予定」行</value></data>
+  <data name="SettingsContinueWatchingSortModeStreaming" xml:space="preserve"><value>ストリーミングスタイル</value></data>
   <data name="SettingsContinueWatchingSortModeTitle" xml:space="preserve"><value>並び順</value></data>
   <data name="SettingsContinueWatchingStyleCard" xml:space="preserve"><value>カード</value></data>
   <data name="SettingsContinueWatchingStyleCardDescription" xml:space="preserve"><value>TV風の横長カード</value></data>
@@ -97,6 +110,11 @@
   <data name="SettingsContinueWatchingUseEpisodeThumbnailsTitle" xml:space="preserve"><value>「視聴を続ける」でエピソードサムネイルを優先</value></data>
   <data name="SettingsDebridCloudLibrary" xml:space="preserve"><value>クラウドライブラリ</value></data>
   <data name="SettingsMetaBlurUnwatchedEpisodes" xml:space="preserve"><value>未視聴エピソードをぼかす</value></data>
+  <data name="SettingsPlaybackOptionDefault" xml:space="preserve"><value>デフォルト（メディアファイル）</value></data>
+  <data name="SettingsPlaybackOptionDeviceLanguage" xml:space="preserve"><value>デバイスの言語</value></data>
+  <data name="SettingsPlaybackOptionForced" xml:space="preserve"><value>強制</value></data>
+  <data name="SettingsPlaybackOptionNone" xml:space="preserve"><value>なし</value></data>
+  <data name="SettingsPlaybackOptionOriginal" xml:space="preserve"><value>原語</value></data>
   <data name="SettingsPlaybackPreferredAudioLanguage" xml:space="preserve"><value>優先音声言語</value></data>
   <data name="SettingsPlaybackSecondaryAudioLanguage" xml:space="preserve"><value>第2音声言語</value></data>
   <data name="SettingsPlaybackSubtitleSize" xml:space="preserve"><value>字幕サイズ</value></data>

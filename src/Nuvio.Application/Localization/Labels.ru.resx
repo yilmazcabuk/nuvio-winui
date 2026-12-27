@@ -7,6 +7,7 @@
   <data name="ActionClear" xml:space="preserve"><value>Очистить</value></data>
   <data name="ActionClose" xml:space="preserve"><value>Закрыть</value></data>
   <data name="ActionDone" xml:space="preserve"><value>Готово</value></data>
+  <data name="ActionExitFullscreen" xml:space="preserve"><value>Выйти из полноэкранного режима</value></data>
   <data name="ActionFullscreen" xml:space="preserve"><value>На весь экран</value></data>
   <data name="ActionInstall" xml:space="preserve"><value>Установить</value></data>
   <data name="ActionPlay" xml:space="preserve"><value>Воспроизвести</value></data>
@@ -15,6 +16,7 @@
   <data name="CatalogEmptyTitle" xml:space="preserve"><value>Названия не найдены</value></data>
   <data name="CollectionsHeader" xml:space="preserve"><value>Коллекции</value></data>
   <data name="ComposeActionOff" xml:space="preserve"><value>Выкл.</value></data>
+  <data name="ComposeActionPause" xml:space="preserve"><value>Пауза</value></data>
   <data name="ComposeAuthAlreadyHaveAccount" xml:space="preserve"><value>У вас уже есть аккаунт?</value></data>
   <data name="ComposeAuthContinueWithoutAccount" xml:space="preserve"><value>Продолжить без учетной записи</value></data>
   <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>Создать учетную запись</value></data>
@@ -40,11 +42,14 @@
   <data name="ComposePlayerEpisodeCodeFull" xml:space="preserve"><value>S%1$d E%2$d</value></data>
   <data name="ComposePlayerLockControls" xml:space="preserve"><value>Заблокировать управление проигрывателем</value></data>
   <data name="ComposePlayerMute" xml:space="preserve"><value>Выключить звук</value></data>
+  <data name="ComposePlayerMuted" xml:space="preserve"><value>Без звука</value></data>
   <data name="ComposePlayerNoAudioTracksAvailable" xml:space="preserve"><value>Нет доступных аудиодорожек</value></data>
   <data name="ComposePlayerNoStreamsFound" xml:space="preserve"><value>Потоки не найдены</value></data>
   <data name="ComposePlayerPictureInPicture" xml:space="preserve"><value>Картинка в картинке</value></data>
+  <data name="ComposePlayerPlaybackError" xml:space="preserve"><value>Ошибка воспроизведения</value></data>
   <data name="ComposePlayerReload" xml:space="preserve"><value>Перезагрузить</value></data>
   <data name="ComposePlayerReset" xml:space="preserve"><value>Сброс</value></data>
+  <data name="ComposePlayerResizeFill" xml:space="preserve"><value>Заполнить</value></data>
   <data name="ComposePlayerResizeFit" xml:space="preserve"><value>Вписать</value></data>
   <data name="ComposePlayerSeekBack10" xml:space="preserve"><value>Перейти назад на 10 секунд</value></data>
   <data name="ComposePlayerSeekForward10" xml:space="preserve"><value>Перейти вперед на 10 секунд</value></data>
@@ -53,6 +58,8 @@
   <data name="ComposePlayerSubtitleDelay" xml:space="preserve"><value>Задержка субтитров</value></data>
   <data name="ComposePlayerSubtitles" xml:space="preserve"><value>Субтитры</value></data>
   <data name="ComposePlayerUnlockControls" xml:space="preserve"><value>Разблокировать управление проигрывателем</value></data>
+  <data name="ComposePlayerUnmute" xml:space="preserve"><value>Включить звук</value></data>
+  <data name="ComposePlayerVolumeLevel" xml:space="preserve"><value>Громкость %1$s</value></data>
   <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>Вы смотрите</value></data>
   <data name="ComposeProfileAddProfile" xml:space="preserve"><value>Добавить профиль</value></data>
   <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>Подборки</value></data>
@@ -72,7 +79,12 @@
   <data name="HomeContinueWatchingUpNext" xml:space="preserve"><value>Далее</value></data>
   <data name="HomeViewDetails" xml:space="preserve"><value>Посмотреть детали</value></data>
   <data name="LibraryEmptyTitle" xml:space="preserve"><value>Ваша библиотека пуста</value></data>
+  <data name="LibrarySortAddedAsc" xml:space="preserve"><value>Самый старый добавленный</value></data>
+  <data name="LibrarySortAddedDesc" xml:space="preserve"><value>Недавно добавлено</value></data>
+  <data name="LibrarySortTitleAsc" xml:space="preserve"><value>Название А–Я</value></data>
+  <data name="LibrarySortTitleDesc" xml:space="preserve"><value>Название Z – A</value></data>
   <data name="MediaMovie" xml:space="preserve"><value>Фильм</value></data>
+  <data name="PinEnterFor" xml:space="preserve"><value>Введите PIN для %1$s.</value></data>
   <data name="PlayerActionVideoSettings" xml:space="preserve"><value>Настройки видео</value></data>
   <data name="PlayerNextEpisode" xml:space="preserve"><value>Следующий эпизод</value></data>
   <data name="ProfileManageProfiles" xml:space="preserve"><value>Управление профилями</value></data>
@@ -82,6 +94,9 @@
   <data name="SettingsContinueWatchingResumePromptTitle" xml:space="preserve"><value>Возобновить запрос при запуске</value></data>
   <data name="SettingsContinueWatchingShowTitle" xml:space="preserve"><value>Показать Продолжить просмотр</value></data>
   <data name="SettingsContinueWatchingShowUnairedNextUpTitle" xml:space="preserve"><value>Показать невышедшие в эфир следующие серии</value></data>
+  <data name="SettingsContinueWatchingSortModeDefault" xml:space="preserve"><value>По умолчанию</value></data>
+  <data name="SettingsContinueWatchingSortModeSplitUpcoming" xml:space="preserve"><value>Отдельная предстоящая строка</value></data>
+  <data name="SettingsContinueWatchingSortModeStreaming" xml:space="preserve"><value>Стиль потоковой передачи</value></data>
   <data name="SettingsContinueWatchingSortModeTitle" xml:space="preserve"><value>Порядок сортировки</value></data>
   <data name="SettingsContinueWatchingStyleCard" xml:space="preserve"><value>Карта</value></data>
   <data name="SettingsContinueWatchingStyleCardDescription" xml:space="preserve"><value>Альбомная открытка в стиле ТВ</value></data>
@@ -93,6 +108,11 @@
   <data name="SettingsContinueWatchingUseEpisodeThumbnailsTitle" xml:space="preserve"><value>Предпочитайте миниатюры эпизодов при продолжении просмотра</value></data>
   <data name="SettingsDebridCloudLibrary" xml:space="preserve"><value>Облачная библиотека</value></data>
   <data name="SettingsMetaBlurUnwatchedEpisodes" xml:space="preserve"><value>Размытие непросмотренных эпизодов</value></data>
+  <data name="SettingsPlaybackOptionDefault" xml:space="preserve"><value>По умолчанию (медиа-файл)</value></data>
+  <data name="SettingsPlaybackOptionDeviceLanguage" xml:space="preserve"><value>Язык устройства</value></data>
+  <data name="SettingsPlaybackOptionForced" xml:space="preserve"><value>Принудительный</value></data>
+  <data name="SettingsPlaybackOptionNone" xml:space="preserve"><value>Нет</value></data>
+  <data name="SettingsPlaybackOptionOriginal" xml:space="preserve"><value>Язык оригинала</value></data>
   <data name="SettingsPlaybackPreferredAudioLanguage" xml:space="preserve"><value>Предпочитаемый язык аудио</value></data>
   <data name="SettingsPlaybackSecondaryAudioLanguage" xml:space="preserve"><value>Дополнительный аудиоязык</value></data>
   <data name="SettingsPlaybackSubtitleSize" xml:space="preserve"><value>Размер субтитров</value></data>

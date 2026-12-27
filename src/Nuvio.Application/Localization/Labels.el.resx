@@ -15,6 +15,7 @@
   <data name="CatalogEmptyTitle" xml:space="preserve"><value>Δεν βρέθηκαν τίτλοι</value></data>
   <data name="CollectionsHeader" xml:space="preserve"><value>Συλλογές</value></data>
   <data name="ComposeActionOff" xml:space="preserve"><value>Απενεργοποίηση</value></data>
+  <data name="ComposeActionPause" xml:space="preserve"><value>Παύση</value></data>
   <data name="ComposeAuthAlreadyHaveAccount" xml:space="preserve"><value>Έχετε ήδη λογαριασμό;</value></data>
   <data name="ComposeAuthContinueWithoutAccount" xml:space="preserve"><value>Συνέχεια χωρίς λογαριασμό</value></data>
   <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>Δημιουργία λογαριασμού</value></data>
@@ -41,11 +42,14 @@
   <data name="ComposePlayerClose" xml:space="preserve"><value>Κλείσιμο προγράμματος αναπαραγωγής</value></data>
   <data name="ComposePlayerEpisodeCodeFull" xml:space="preserve"><value>S%1$d E%2$d</value></data>
   <data name="ComposePlayerLockControls" xml:space="preserve"><value>Κλείδωμα ελέγχων αναπαραγωγής</value></data>
+  <data name="ComposePlayerMuted" xml:space="preserve"><value>Σε σίγαση</value></data>
   <data name="ComposePlayerNoAudioTracksAvailable" xml:space="preserve"><value>Δεν υπάρχουν διαθέσιμα κομμάτια ήχου</value></data>
   <data name="ComposePlayerNoStreamsFound" xml:space="preserve"><value>Δεν βρέθηκαν ροές</value></data>
   <data name="ComposePlayerPanelChapters" xml:space="preserve"><value>Κεφάλαια (%1$d)</value></data>
+  <data name="ComposePlayerPlaybackError" xml:space="preserve"><value>Σφάλμα αναπαραγωγής</value></data>
   <data name="ComposePlayerReload" xml:space="preserve"><value>Επαναφόρτωση</value></data>
   <data name="ComposePlayerReset" xml:space="preserve"><value>Επαναφορά</value></data>
+  <data name="ComposePlayerResizeFill" xml:space="preserve"><value>Πλήρωση</value></data>
   <data name="ComposePlayerResizeFit" xml:space="preserve"><value>Προσαρμογή</value></data>
   <data name="ComposePlayerSeekBack10" xml:space="preserve"><value>Μετακίνηση 10 δευτερόλεπτα πίσω</value></data>
   <data name="ComposePlayerSeekForward10" xml:space="preserve"><value>Μετακίνηση 10 δευτερόλεπτα μπροστά</value></data>
@@ -56,6 +60,7 @@
   <data name="ComposePlayerSubtitles" xml:space="preserve"><value>Υπότιτλοι</value></data>
   <data name="ComposePlayerUnlockControls" xml:space="preserve"><value>Ξεκλείδωμα ελέγχων αναπαραγωγής</value></data>
   <data name="ComposePlayerVolume" xml:space="preserve"><value>Ένταση ήχου</value></data>
+  <data name="ComposePlayerVolumeLevel" xml:space="preserve"><value>Ένταση ήχου %1$s</value></data>
   <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>Παρακολουθείτε</value></data>
   <data name="ComposeProfileAddProfile" xml:space="preserve"><value>Προσθήκη προφίλ</value></data>
   <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>Εξερεύνηση</value></data>
@@ -87,8 +92,16 @@
   <data name="HomeViewDetails" xml:space="preserve"><value>Προβολή λεπτομερειών</value></data>
   <data name="LibraryEmptyTitle" xml:space="preserve"><value>Η βιβλιοθήκη σας είναι κενή</value></data>
   <data name="LibraryFilterGenre" xml:space="preserve"><value>Είδος</value></data>
+  <data name="LibrarySortAddedAsc" xml:space="preserve"><value>Παλαιότερη προσθήκη</value></data>
+  <data name="LibrarySortAddedDesc" xml:space="preserve"><value>Πρόσφατη προσθήκη</value></data>
+  <data name="LibrarySortTitleAsc" xml:space="preserve"><value>Τίτλος Α–Ω</value></data>
+  <data name="LibrarySortTitleDesc" xml:space="preserve"><value>Τίτλος Ω–Α</value></data>
+  <data name="LibraryWatchedFilterAll" xml:space="preserve"><value>Όλα</value></data>
+  <data name="LibraryWatchedFilterUnwatched" xml:space="preserve"><value>Μη προβληθέντα</value></data>
+  <data name="LibraryWatchedFilterWatched" xml:space="preserve"><value>Προβληθέντα</value></data>
   <data name="MediaMovie" xml:space="preserve"><value>Ταινία</value></data>
   <data name="PartyTitle" xml:space="preserve"><value>Πάρτι προβολής</value></data>
+  <data name="PinEnterFor" xml:space="preserve"><value>Εισάγετε PIN για %1$s</value></data>
   <data name="PlayerActionVideoSettings" xml:space="preserve"><value>Ρυθμίσεις βίντεο</value></data>
   <data name="PlayerNextEpisode" xml:space="preserve"><value>Επόμενο επεισόδιο</value></data>
   <data name="PlayerSeekPosition" xml:space="preserve"><value>Θέση αναπαραγωγής</value></data>
@@ -97,10 +110,16 @@
   <data name="SettingsAccountSignOut" xml:space="preserve"><value>Αποσύνδεση</value></data>
   <data name="SettingsAppearanceSectionTheme" xml:space="preserve"><value>ΘΕΜΑ</value></data>
   <data name="SettingsAppearanceTitle" xml:space="preserve"><value>Εμφάνιση εφαρμογής</value></data>
+  <data name="SettingsContinueWatchingClickActionDetails" xml:space="preserve"><value>Άνοιγμα λεπτομερειών</value></data>
+  <data name="SettingsContinueWatchingClickActionDetailsUpcoming" xml:space="preserve"><value>Λεπτομέρειες μόνο για επερχόμενα</value></data>
+  <data name="SettingsContinueWatchingClickActionStream" xml:space="preserve"><value>Άνοιγμα ροής</value></data>
   <data name="SettingsContinueWatchingClickActionTitle" xml:space="preserve"><value>Κατά την επιλογή</value></data>
   <data name="SettingsContinueWatchingResumePromptTitle" xml:space="preserve"><value>Προτροπή συνέχισης κατά την εκκίνηση</value></data>
   <data name="SettingsContinueWatchingShowTitle" xml:space="preserve"><value>Εμφάνιση συνέχειας παρακολούθησης</value></data>
   <data name="SettingsContinueWatchingShowUnairedNextUpTitle" xml:space="preserve"><value>Εμφάνιση επερχόμενων επεισοδίων στο Επόμενο</value></data>
+  <data name="SettingsContinueWatchingSortModeDefault" xml:space="preserve"><value>Προεπιλογή</value></data>
+  <data name="SettingsContinueWatchingSortModeSplitUpcoming" xml:space="preserve"><value>Ξεχωριστή σειρά επερχόμενων</value></data>
+  <data name="SettingsContinueWatchingSortModeStreaming" xml:space="preserve"><value>Στυλ ροής</value></data>
   <data name="SettingsContinueWatchingSortModeTitle" xml:space="preserve"><value>Σειρά ταξινόμησης</value></data>
   <data name="SettingsContinueWatchingStyleCard" xml:space="preserve"><value>Κάρτα</value></data>
   <data name="SettingsContinueWatchingStyleCardDescription" xml:space="preserve"><value>Οριζόντια κάρτα σε στυλ τηλεόρασης</value></data>
@@ -112,6 +131,11 @@
   <data name="SettingsContinueWatchingUseEpisodeThumbnailsTitle" xml:space="preserve"><value>Προτίμηση μικρογραφιών επεισοδίου στη Συνέχεια παρακολούθησης</value></data>
   <data name="SettingsDebridCloudLibrary" xml:space="preserve"><value>Βιβλιοθήκη Cloud</value></data>
   <data name="SettingsMetaBlurUnwatchedEpisodes" xml:space="preserve"><value>Θόλωμα μη προβληθέντων επεισοδίων</value></data>
+  <data name="SettingsPlaybackOptionDefault" xml:space="preserve"><value>Προεπιλογή</value></data>
+  <data name="SettingsPlaybackOptionDeviceLanguage" xml:space="preserve"><value>Γλώσσα συσκευής</value></data>
+  <data name="SettingsPlaybackOptionForced" xml:space="preserve"><value>Αναγκαστικό</value></data>
+  <data name="SettingsPlaybackOptionNone" xml:space="preserve"><value>Κανένα</value></data>
+  <data name="SettingsPlaybackOptionOriginal" xml:space="preserve"><value>Αρχική γλώσσα</value></data>
   <data name="SettingsPlaybackPreferredAudioLanguage" xml:space="preserve"><value>Προτιμώμενη γλώσσα ήχου</value></data>
   <data name="SettingsPlaybackSecondaryAudioLanguage" xml:space="preserve"><value>Δευτερεύουσα γλώσσα ήχου</value></data>
   <data name="SettingsPlaybackSubtitleSize" xml:space="preserve"><value>Μέγεθος υποτίτλων</value></data>
