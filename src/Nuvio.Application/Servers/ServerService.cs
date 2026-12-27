@@ -70,6 +70,37 @@ public sealed class ServerService(IProfileSnapshot<ServerState> store, IServerPr
     public Task<ServerPage> BrowseAsync(Guid id, ServerItem? parent = null, string? cursor = null, CancellationToken ct = default) =>
         WithSessionAsync(id, (connection, token) => provider.BrowseAsync(connection, parent, cursor, token), ct);
 
+    public Task SetEpisodePlayedAsync(ServerSeriesWatch before, string episodeId, bool played,
+        Action<ServerSeriesWatch> publish, CancellationToken ct = default) =>
+        WithSessionAsync(before.ServerId, async (connection, token) =>
+        {
+            var edited = before.Edit(episodeId, played);
+            if (ReferenceEquals(edited, before)) return false;
+            publish(edited);
+            try
+            {
+                await provider.SetPlayedAsync(connection, episodeId, played, token).ConfigureAwait(false);
+                return true;
+            }
+            catch (Exception failure)
+            {
+                // Roll back first so an unavailable server cannot leave a false completion behind.
+                publish(played ? before.Reconcile(before.Episodes) : before);
+                if (failure is ServerException { Failure: ServerFailure.Offline or ServerFailure.Rejected } &&
+                    !token.IsCancellationRequested)
+                {
+                    try
+                    {
+                        var page = await provider.BrowseAsync(connection, before.Series, before.Cursor, token).ConfigureAwait(false);
+                        token.ThrowIfCancellationRequested();
+                        publish(before.Reconcile(page));
+                    }
+                    catch (ServerException) { } // Keep the rollback and report only the original write failure.
+                }
+                throw;
+            }
+        }, ct);
+
     public async Task<ServerPlayback> PlayAsync(Guid id, ServerItem item, CancellationToken ct = default)
     {
         if (!item.Playable) throw new ServerException(ServerFailure.Unsupported);

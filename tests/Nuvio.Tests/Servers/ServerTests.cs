@@ -53,6 +53,80 @@ public sealed class ServerTests : IDisposable
     }
 
     [Theory]
+    [InlineData(ServerKind.Jellyfin, false)]
+    [InlineData(ServerKind.Emby, true)]
+    public async Task FailedPlayedWriteRollsBackEpisodeAndSeriesBeforeOneResync(ServerKind kind, bool failedResync)
+    {
+        var service = Service();
+        var connection = await service.ConnectAsync(Login(kind));
+        var series = new ServerItem("show-1", "Show", ServerItemKind.Series);
+        var before = new ServerSeriesWatch(connection.Id, series, await service.BrowseAsync(connection.Id, series));
+        handler.RejectPlayed = true;
+        handler.FailRefreshPage = failedResync;
+        List<ServerSeriesWatch> updates = [];
+        var error = await Assert.ThrowsAsync<ServerException>(() =>
+            service.SetEpisodePlayedAsync(before, "ep-1", true, updates.Add));
+
+        Assert.Equal(ServerFailure.Rejected, error.Failure);
+        Assert.Single(handler.Reports);
+        Assert.Equal(2, handler.EpisodePages);
+        Assert.Equal(failedResync ? 2 : 3, updates.Count);
+        Assert.True(updates[0].Episodes.Items[0].Played);
+        Assert.True(updates[0].Series.Played);
+        Assert.True(updates[0].FullyWatched);
+        Assert.All(updates.Skip(1), state =>
+        {
+            Assert.False(state.Episodes.Items[0].Played);
+            Assert.True(state.Episodes.Items[1].Played);
+            Assert.False(state.Series.Played);
+            Assert.False(state.FullyWatched);
+        });
+        Assert.Same(before.Episodes, updates[1].Episodes);
+        if (!failedResync) Assert.NotSame(before.Episodes, updates[2].Episodes);
+    }
+
+    [Fact]
+    public async Task FailedUnmarkRestoresOnlyTheOriginalProfile()
+    {
+        var service = Service();
+        var connection = await service.ConnectAsync(Login(ServerKind.Jellyfin));
+        var series = new ServerItem("show-1", "Show", ServerItemKind.Series);
+        var before = new ServerSeriesWatch(connection.Id, series, await service.BrowseAsync(connection.Id, series))
+            .Edit("ep-1", true);
+        List<ServerSeriesWatch> updates = [];
+        await Assert.ThrowsAsync<ServerException>(() => Service(2).SetEpisodePlayedAsync(before, "ep-1", false, updates.Add));
+        Assert.Empty(updates);
+        Assert.Empty(handler.Reports);
+
+        handler.RejectPlayed = true;
+        handler.FailRefreshPage = true;
+        await Assert.ThrowsAsync<ServerException>(() => service.SetEpisodePlayedAsync(before, "ep-1", false, updates.Add));
+        Assert.False(updates[0].FullyWatched);
+        Assert.Same(before, updates[1]);
+        Assert.True(updates[1].FullyWatched);
+        Assert.Equal(2, updates.Count);
+        Assert.Single(handler.Reports);
+    }
+
+    [Fact]
+    public async Task LastPageCannotCompleteTheSeriesWithoutEarlierEpisodes()
+    {
+        var service = Service();
+        var connection = await service.ConnectAsync(Login(ServerKind.Jellyfin));
+        var series = new ServerItem("show-1", "Show", ServerItemKind.Series);
+        var before = new ServerSeriesWatch(connection.Id, series, await service.BrowseAsync(connection.Id, series, "80"), "80");
+        List<ServerSeriesWatch> updates = [];
+        await service.SetEpisodePlayedAsync(before, "ep-1", true, updates.Add);
+        var after = Assert.Single(updates);
+        Assert.False(after.FullyWatched);
+        Assert.False(after.Series.Played);
+        Assert.True(after.Episodes.Items[0].Played);
+        Assert.False(before.Episodes.Items[0].Played);
+        Assert.Single(handler.Reports);
+        Assert.Equal(1, handler.EpisodePages);
+    }
+
+    [Theory]
     [InlineData(ServerKind.Jellyfin)]
     [InlineData(ServerKind.Emby)]
     [InlineData(ServerKind.Plex)]
@@ -248,7 +322,8 @@ public sealed class ServerTests : IDisposable
     private sealed class Fixture : HttpMessageHandler
     {
         public bool RejectOld, RejectLogin, Offsite, RenewalUnavailable, PinExpired, RevokeAccess;
-        public int Calls, Rotations, MediaRequests;
+        public bool RejectPlayed, FailRefreshPage;
+        public int Calls, Rotations, MediaRequests, EpisodePages;
         public List<string> Reports { get; } = [];
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
@@ -311,7 +386,12 @@ public sealed class ServerTests : IDisposable
             if (path is "/UserPlayedItems/ep-1" or "/Users/user/PlayedItems/ep-1")
             {
                 Reports.Add($"{request.Method} {uri.PathAndQuery}");
-                return new(HttpStatusCode.NoContent);
+                return new(RejectPlayed ? HttpStatusCode.Forbidden : HttpStatusCode.NoContent);
+            }
+            if (path == "/Shows/show-1/Episodes")
+            {
+                EpisodePages++;
+                if (FailRefreshPage) return new(HttpStatusCode.ServiceUnavailable);
             }
             if (path == "/api/v2/playback/start") Assert.Contains("\"protocol_version\":3", body);
             if (path.StartsWith("/Sessions/Playing") || path == "/:/timeline" || path.StartsWith("/api/v2/playback/active"))
