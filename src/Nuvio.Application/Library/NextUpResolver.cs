@@ -9,83 +9,128 @@ namespace Nuvio.Application.Library;
 public sealed class NextUpResolver(ProfileCatalog catalog, TimeProvider clock)
 {
     private const int InitialLimit = 32;
+    private const int MaxCandidates = 300;
     private const int ParallelRequests = 4;
     private sealed record Result(Episode? Episode, DateTimeOffset Expires);
     private readonly object gate = new();
     private readonly Dictionary<NextUpKey, Result> cache = [];
+    private readonly SemaphoreSlim requests = new(ParallelRequests);
     private SavedCatalog? source;
+    private (bool ShowUnaired, bool PreferFurthest) preferences;
+    private long generation;
 
     public async IAsyncEnumerable<LibraryEntry> ResolveAsync(IReadOnlyList<LibraryEntry> entries,
-        IReadOnlyList<NextUpKey> hidden, [EnumeratorCancellation] CancellationToken ct)
+        IReadOnlyList<NextUpKey> hidden, [EnumeratorCancellation] CancellationToken ct,
+        bool showUnairedNextUp = false, bool preferFurthestEpisode = true)
     {
         ct.ThrowIfCancellationRequested();
         var provider = catalog.Current;
-        if (provider == null) yield break;
-
-        var candidates = entries.Where(e => e.Completion != null)
-            .OrderByDescending(e => e.Completion!.WatchedAt)
-            .DistinctBy(e => e.Title.ContentId).Take(InitialLimit).ToArray();
-        var keys = candidates.Select(e => e.Completion!.Key).ToHashSet();
+        long version;
         lock (gate)
         {
-            if (provider != source) cache.Clear();
+            version = ++generation;
+            if (provider != source || preferences != (showUnairedNextUp, preferFurthestEpisode)) cache.Clear();
             source = provider;
+            preferences = (showUnairedNextUp, preferFurthestEpisode);
+        }
+        if (provider == null) yield break;
+
+        var dismissed = hidden.ToHashSet();
+        var candidates = entries.Select(entry => entry.WithCompletionPolicy(preferFurthestEpisode))
+            .Where(e => e.Completion != null)
+            .OrderByDescending(e => e.Completion!.WatchedAt)
+            .ThenByDescending(e => e.Completion!.Key.Season)
+            .ThenByDescending(e => e.Completion!.Key.Number)
+            .DistinctBy(e => e.Title.ContentId);
+        var keys = new HashSet<NextUpKey>();
+        var queue = new List<LibraryEntry>();
+        foreach (var entry in candidates)
+        {
+            if (!Current()) yield break;
+            var key = entry.Completion!.Key;
+            if (dismissed.Contains(key))
+            {
+                yield return entry with { NextUpHidden = true };
+                continue;
+            }
+            if (keys.Count >= MaxCandidates) continue;
+            keys.Add(key);
+            Result? saved;
+            lock (gate) saved = version == generation ? cache.GetValueOrDefault(key) : null;
+            if (saved == null || saved.Expires <= clock.GetUtcNow()) queue.Add(entry);
+            else if (saved.Episode != null) yield return Suggest(entry, saved.Episode);
+        }
+        lock (gate)
+        {
+            if (generation != version) yield break;
             foreach (var key in cache.Keys.Where(k => !keys.Contains(k)).ToArray()) cache.Remove(key);
         }
 
+        // Finish the initial shelf before starting deferred work. Keep only four live tasks,
+        // so leaving Home or stopping enumeration does not enqueue the rest of the catalog.
         using var run = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        var pending = new List<Task<LibraryEntry?>>(ParallelRequests);
+        var pending = new List<Task<(LibraryEntry Entry, Result? Match)>>(ParallelRequests);
         try
         {
-            foreach (var entry in candidates)
+            var index = 0;
+            var end = Math.Min(InitialLimit, queue.Count);
+            while (index < queue.Count || pending.Count != 0)
             {
-                ct.ThrowIfCancellationRequested();
-                if (catalog.Current != provider) yield break;
-                var key = entry.Completion!.Key;
-                if (hidden.Contains(key))
+                if (index == end && pending.Count == 0)
                 {
-                    yield return entry with { NextUpHidden = true };
-                    continue;
+                    await Task.Yield();
+                    end = queue.Count;
                 }
-                Result? saved;
-                lock (gate) saved = provider == source ? cache.GetValueOrDefault(key) : null;
-                if (saved != null && saved.Expires > clock.GetUtcNow())
+                while (index < end && pending.Count < ParallelRequests)
                 {
-                    if (saved.Episode != null) yield return entry with { NextEpisode = saved.Episode };
-                    continue;
+                    if (!Current()) yield break;
+                    pending.Add(LoadAsync(queue[index++]));
                 }
-                pending.Add(LoadAsync(entry, provider, run.Token));
-                if (pending.Count == ParallelRequests && await TakeAsync() is { } ready) yield return ready;
+                var finished = await Task.WhenAny(pending).WaitAsync(ct).ConfigureAwait(false);
+                pending.Remove(finished);
+                var (entry, match) = await finished.ConfigureAwait(false);
+                if (!Current()) yield break;
+                if (match == null) continue;
+                lock (gate)
+                {
+                    if (generation != version) yield break;
+                    cache[entry.Completion!.Key] = match;
+                }
+                if (match.Episode != null) yield return Suggest(entry, match.Episode);
             }
-            while (pending.Count > 0)
-                if (await TakeAsync() is { } ready) yield return ready;
         }
         finally { run.Cancel(); }
 
-        async Task<LibraryEntry?> TakeAsync()
-        {
-            var finished = await Task.WhenAny(pending).ConfigureAwait(false);
-            pending.Remove(finished);
-            var entry = await finished.ConfigureAwait(false);
-            ct.ThrowIfCancellationRequested();
-            if (entry == null || catalog.Current != provider) return null;
-            lock (gate)
-            {
-                if (source != provider || ct.IsCancellationRequested) return null;
-                cache[entry.Completion!.Key] = new(entry.NextEpisode, clock.GetUtcNow().AddMinutes(5));
-            }
-            return entry.NextEpisode == null ? null : entry;
-        }
-    }
+        LibraryEntry Suggest(LibraryEntry entry, Episode episode) =>
+            entry with { NextEpisode = episode, IsUpcoming = episode.Released > clock.GetUtcNow() };
 
-    private async Task<LibraryEntry?> LoadAsync(LibraryEntry entry, SavedCatalog provider, CancellationToken ct)
-    {
-        try
+        bool Current()
         {
-            var episodes = await catalog.Streams.EpisodesAsync(provider.Manifest, entry.Title.ContentId, ct)
-                .ConfigureAwait(false);
-            return entry with { NextEpisode = entry.Completion!.Resolve(episodes, clock.GetUtcNow()) };
+            ct.ThrowIfCancellationRequested();
+            return version == Volatile.Read(ref generation) && provider == catalog.Current;
         }
-        catch (StreamDiscoveryException) { return null; }
+
+        async Task<(LibraryEntry, Result?)> LoadAsync(LibraryEntry entry)
+        {
+            var token = run.Token;
+            await requests.WaitAsync(token).ConfigureAwait(false);
+            try
+            {
+                if (!Current()) return (entry, null);
+                var episodes = await catalog.Streams.EpisodesAsync(provider.Manifest, entry.Title.ContentId, token)
+                    .ConfigureAwait(false);
+                var now = clock.GetLocalNow();
+                var next = entry.Completion!.Resolve(episodes, now, showUnairedNextUp);
+                var expires = now.AddMinutes(5);
+                // Re-evaluate after a premiere or a change of calendar day, even for a cached miss.
+                if (expires.Date != now.Date) expires = new DateTimeOffset(expires.Date, now.Offset);
+                if (!showUnairedNextUp)
+                    foreach (var episode in episodes)
+                        if (episode.Released is { } release && release > now && release < expires) expires = release;
+                return (entry, new Result(next, expires));
+            }
+            catch (StreamDiscoveryException) { return (entry, null); }
+            finally { requests.Release(); }
+        }
     }
 }

@@ -63,20 +63,164 @@ public sealed class NextUpResolverTests
     }
 
     [Fact]
-    public async Task InitialLookupsAreBoundedToTheMostRecentCompletions()
+    public async Task InitialShelfFinishesBeforeDeferredLookupsAndRemainsCached()
     {
         var catalog = new ProfileCatalog(new(source), source);
         await catalog.RestoreAsync();
         var resolver = new NextUpResolver(catalog, TimeProvider.System);
         var entries = Enumerable.Range(1, 100).Select(i => Show($"id{i}", i)).ToArray();
-        var results = await resolver.ResolveAsync(entries, [], default).ToArrayAsync();
+        var first = await resolver.ResolveAsync(entries, [], default).Take(32).ToArrayAsync();
         Assert.Equal(32, source.Requests);
-        Assert.Equal(69, results.Min(r => r.ContinueAt));
+        Assert.Equal(69, first.Min(r => r.ContinueAt));
+        var results = await resolver.ResolveAsync(entries, [], default).ToArrayAsync();
+        Assert.Equal(100, source.Requests);
+        Assert.Equal(100, results.DistinctBy(row => row.Title.ContentId).Count());
+        Assert.Equal(1, results.Min(r => r.ContinueAt));
+        Assert.Equal(100, await resolver.ResolveAsync(entries, [], default).CountAsync());
+        Assert.Equal(100, source.Requests);
+    }
+
+    [Fact]
+    public async Task HiddenAndDuplicateCompletionsNeverConsumeTheThreeHundredLookupBudget()
+    {
+        var catalog = new ProfileCatalog(new(source), source);
+        await catalog.RestoreAsync();
+        var resolver = new NextUpResolver(catalog, TimeProvider.System);
+        var entries = Enumerable.Range(1, 340).Select(i => Show($"id{i}", i)).ToArray();
+        var hidden = entries.TakeLast(35).Select(s => s.Completion!.Key).ToArray();
+        var results = await resolver.ResolveAsync([.. entries, .. entries], hidden, default).ToArrayAsync();
+        Assert.Equal(300, source.Requests);
+        Assert.Equal(35, results.Count(r => r.NextUpHidden));
+        Assert.Equal(6, results.Min(r => r.ContinueAt));
+        Assert.DoesNotContain(results, r => r.NextEpisode != null && hidden.Contains(r.Completion!.Key));
+    }
+
+    [Fact]
+    public async Task CancellationDuringDeferredWorkStopsAllFourRequestsWithoutSchedulingMore()
+    {
+        var catalog = new ProfileCatalog(new(source), source);
+        await catalog.RestoreAsync();
+        var resolver = new NextUpResolver(catalog, TimeProvider.System);
+        var entries = Enumerable.Range(1, 100).Select(i => Show($"id{i}", i)).ToArray();
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var canceled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        int stopped = 0;
+        source.OnRequest = async ct =>
+        {
+            if (source.Requests <= 32) return;
+            if (source.Requests == 36) started.TrySetResult();
+            try { await Task.Delay(Timeout.Infinite, ct); }
+            finally { if (Interlocked.Increment(ref stopped) == 4) canceled.TrySetResult(); }
+        };
+        using var cancellation = new CancellationTokenSource();
+        var run = resolver.ResolveAsync(entries, [], cancellation.Token).ToArrayAsync().AsTask();
+        await started.Task.WaitAsync(TimeSpan.FromSeconds(3));
+        Assert.Equal(36, source.Requests);
+        cancellation.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => run);
+        await canceled.Task.WaitAsync(TimeSpan.FromSeconds(3));
+        Assert.Equal(36, source.Requests);
+    }
+
+    [Fact]
+    public async Task ReleasePreferenceAndPremiereInvalidateCachedMisses()
+    {
+        var clock = new Clock();
+        source.Released = clock.Now.AddMinutes(2);
+        var catalog = new ProfileCatalog(new(source), source);
+        await catalog.RestoreAsync();
+        var resolver = new NextUpResolver(catalog, clock);
+        var show = Show("series");
+        Assert.Empty(await resolver.ResolveAsync([show], [], default).ToArrayAsync());
+        Assert.Empty(await resolver.ResolveAsync([show], [], default).ToArrayAsync());
+        Assert.Equal(1, source.Requests);
+        var preview = Assert.Single(await resolver.ResolveAsync([show], [], default, true).ToArrayAsync());
+        Assert.Equal(source.Released, preview.NextEpisode!.Released);
+        Assert.True(preview.IsUpcoming);
+        var cached = Assert.Single(await resolver.ResolveAsync([show], [], default, true).ToArrayAsync());
+        Assert.True(cached.IsUpcoming);
+        Assert.Same(preview.NextEpisode, cached.NextEpisode);
+        Assert.Empty(await resolver.ResolveAsync([show], [], default).ToArrayAsync());
+        clock.Now = source.Released.Value;
+        var released = Assert.Single(await resolver.ResolveAsync([show], [], default).ToArrayAsync());
+        Assert.False(released.IsUpcoming);
+        Assert.Equal(4, source.Requests);
+    }
+
+    [Fact]
+    public async Task CachedPreviewStopsBeingUpcomingAtItsReleaseWithoutAnotherRequest()
+    {
+        var clock = new Clock();
+        source.Released = clock.Now.AddMinutes(1);
+        var catalog = new ProfileCatalog(new(source), source);
+        await catalog.RestoreAsync();
+        var resolver = new NextUpResolver(catalog, clock);
+        var show = Show("series");
+        var before = Assert.Single(await resolver.ResolveAsync([show], [], default, true).ToArrayAsync());
+        clock.Now = source.Released.Value;
+        var after = Assert.Single(await resolver.ResolveAsync([show], [], default, true).ToArrayAsync());
+        Assert.True(before.IsUpcoming);
+        Assert.False(after.IsUpcoming);
+        Assert.Same(before.NextEpisode, after.NextEpisode);
+        Assert.Equal(1, source.Requests);
+    }
+
+    [Fact]
+    public async Task RecentRewatchPolicyReplacesTheSeedBeforeApplyingDismissalsOrCachedMisses()
+    {
+        var catalog = new ProfileCatalog(new(source), source);
+        await catalog.RestoreAsync();
+        var resolver = new NextUpResolver(catalog, TimeProvider.System);
+        var latest = Show("series", 20).Progress!;
+        var furthest = latest with
+        {
+            Session = latest.Session with { EpisodeNumber = 2 },
+            ProgressKey = "episode-2", LastUpdatedEpochMs = 10
+        };
+        var entries = BrowseLibrary.Project([], [latest, furthest], [new("series", "series", "Drama")]);
+        Assert.Empty(await resolver.ResolveAsync(entries, [], default).ToArrayAsync());
+        var result = Assert.Single(await resolver.ResolveAsync(entries, [new("series", 1, 2)], default,
+            preferFurthestEpisode: false).ToArrayAsync());
+        Assert.Equal(20, result.ContinueAt);
+        Assert.Equal(2, result.NextEpisode!.Number);
+        var hidden = Assert.Single(await resolver.ResolveAsync(entries, [new("series", 1, 1)], default,
+            preferFurthestEpisode: false).ToArrayAsync());
+        Assert.True(hidden.NextUpHidden);
+        Assert.Equal(2, source.Requests);
+    }
+
+    [Fact]
+    public async Task LateProviderAnswersCannotReplaceTheNewProfileCatalog()
+    {
+        var catalog = new ProfileCatalog(new(source), source);
+        await catalog.RestoreAsync();
+        var resolver = new NextUpResolver(catalog, TimeProvider.System);
+        var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        source.Block = gate.Task;
+        var show = Show("slow");
+        var old = resolver.ResolveAsync([show], [], default).ToArrayAsync().AsTask();
+        await catalog.ConnectAsync("replacement");
+        source.Block = Task.CompletedTask;
+        var fresh = Assert.Single(await resolver.ResolveAsync([show], [], default).ToArrayAsync());
+        gate.SetResult();
+        Assert.Empty(await old);
+        var cached = Assert.Single(await resolver.ResolveAsync([show], [], default).ToArrayAsync());
+        Assert.Same(fresh.NextEpisode, cached.NextEpisode);
+        Assert.Equal(2, source.Requests);
+    }
+
+    private sealed class Clock : TimeProvider
+    {
+        public DateTimeOffset Now { get; set; } = DateTimeOffset.UnixEpoch;
+        public override DateTimeOffset GetUtcNow() => Now;
+        public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
     }
 
     private sealed class Source : IStreamProvider, IProfileCatalogStore
     {
         public Task Block { get; set; } = Task.CompletedTask;
+        public Func<CancellationToken, Task>? OnRequest { get; set; }
+        public DateTimeOffset? Released { get; set; }
         public int Requests { get; private set; }
         public string ValidateProvider(string url) => url;
         public Task<SavedCatalog?> ReadAsync(CancellationToken ct) =>
@@ -87,9 +231,10 @@ public sealed class NextUpResolverTests
         public async Task<IReadOnlyList<Episode>> EpisodesAsync(string manifest, string seriesId, CancellationToken ct)
         {
             Requests++;
+            if (OnRequest != null) await OnRequest(ct);
             if (seriesId == "slow") await Block.WaitAsync(ct);
             if (seriesId == "broken") throw new StreamDiscoveryException("Unavailable");
-            return [new("new", 1, 2, "Next"), new("reassigned", 1, 1, "First")];
+            return [new("new", 1, 2, "Next") { Released = Released }, new("reassigned", 1, 1, "First")];
         }
         public Task<IReadOnlyList<LibraryTitle>> ReadCatalogAsync(string manifest, AddonCatalog catalog, CancellationToken ct) =>
             throw new InvalidOperationException();
