@@ -98,7 +98,7 @@ internal sealed class DesktopServices : IDisposable
         var settings = new ProfileSettingsService(new JsonProfileSettingsStore(directory), remote, slot);
         var sync = remote == null ? null : new ProfileSyncService(settings, saved, new HistorySyncService(history, slot, remote));
         return new(new BrowseLibrary(files, progress, slot), catalog, saved, settings, sync,
-            () => new PlaybackCoordinator(progress, new MpvPlayerFactory()));
+            () => new PlaybackCoordinator(progress, new MpvPlayerFactory(settings.Current.TrackLanguages())));
     }
 
     public void Dispose()
