@@ -96,15 +96,18 @@ public sealed class PlaybackCoordinator
 
     private async Task SaveAsync()
     {
-        if (player is null || session is null || completed) return;
+        if (player is null || session is null) return;
         var state = player.Snapshot;
         if (!state.IsReady || state.Error is not null) return;
         var sample = (Position: (long)state.Position.TotalMilliseconds, Duration: (long)state.Duration.TotalMilliseconds,
             state.IsEnded);
-        if (saved == sample) return;
-        var result = await progress.RecordAsync(session, sample.Position, sample.Duration, sample.IsEnded).ConfigureAwait(false);
-        // Retry failed writes. A paused frame, end-of-file callback and close can all report the same progress.
+        if (saved == sample || completed && PlaybackProgress.ReachedEnd(sample.Position, sample.Duration, sample.IsEnded))
+            return;
+        var result = await progress.RecordCheckpointAsync(session, sample.Position, sample.Duration, sample.IsEnded,
+            startsPlayback: saved is null).ConfigureAwait(false);
+        // Only a persisted partial replay reopens completion tracking after EOF in the same player.
+        if (result is null) return;
         saved = sample;
-        completed = result?.IsCompleted == true;
+        completed = result.IsCompleted;
     }
 }

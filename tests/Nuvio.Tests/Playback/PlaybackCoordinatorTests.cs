@@ -91,6 +91,7 @@ public sealed class PlaybackCoordinatorTests
         await coordinator.CheckpointAsync();
         Assert.Equal([60_000L, 180_000L], store.Writes);
         Assert.True(store.Current?.IsCompleted);
+        Assert.Equal(1, store.Current?.Watched?.PlayCount);
         Assert.Equal(1, factory.Player.Disposals);
     }
 
@@ -109,6 +110,52 @@ public sealed class PlaybackCoordinatorTests
         player.Snapshot = player.Snapshot with { Position = TimeSpan.FromSeconds(180), IsEnded = true };
         await coordinator.CloseAsync();
         Assert.Equal([60_000L, 180_000L], store.Writes);
+        Assert.Equal(1, store.Current?.Watched?.PlayCount);
+    }
+
+    [Fact]
+    public async Task SamePlayerCountsAnotherCompletionAfterResumablePlayback()
+    {
+        var coordinator = Create();
+        var player = factory.Player;
+        await coordinator.OpenAsync(Request);
+        player.Snapshot = player.Snapshot with { IsEnded = true };
+        await coordinator.CheckpointAsync();
+        var first = store.Current!.Watched;
+        Assert.Equal(1, first?.PlayCount);
+
+        // mpv can briefly report position zero when it resets after EOF.
+        player.Snapshot = player.Snapshot with { IsEnded = false, Position = TimeSpan.Zero };
+        await coordinator.CheckpointAsync();
+        player.Snapshot = player.Snapshot with { IsEnded = true };
+        await coordinator.CheckpointAsync();
+        Assert.Single(store.Writes);
+        player.Snapshot = player.Snapshot with { IsEnded = false, Position = TimeSpan.FromSeconds(30) };
+        await coordinator.CheckpointAsync();
+        Assert.False(store.Current.IsCompleted);
+        Assert.Equal(first, store.Current.Watched);
+        player.Snapshot = player.Snapshot with { IsEnded = true };
+        await coordinator.CheckpointAsync();
+        await coordinator.CloseAsync();
+        Assert.Equal([180_000L, 30_000L, 180_000L], store.Writes);
+        Assert.Equal(2, store.Current.Watched?.PlayCount);
+    }
+
+    [Fact]
+    public async Task ReopenedPlayerCanFinishBeforeItsFirstTimerTick()
+    {
+        store.Current = new PlaybackProgress(session, "original", 180_000, 180_000, 5, true);
+        var coordinator = Create();
+        await coordinator.OpenAsync(Request);
+        Assert.Equal((Source, TimeSpan.Zero), factory.Request);
+        factory.Player.Snapshot = factory.Player.Snapshot with { IsEnded = true };
+        store.FailWrite = true;
+        await Assert.ThrowsAsync<IOException>(coordinator.CheckpointAsync);
+        store.FailWrite = false;
+        await coordinator.CloseAsync();
+        Assert.Single(store.Writes);
+        Assert.Equal(2, store.Current.Watched?.PlayCount);
+        Assert.Equal("original", store.Current.ProgressKey);
     }
 
     [Fact]
