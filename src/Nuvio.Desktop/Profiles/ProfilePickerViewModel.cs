@@ -5,7 +5,6 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using Nuvio.Application.Accounts;
 using Nuvio.Domain.Accounts;
-using Nuvio.Domain.Membership;
 using Windows.UI;
 
 namespace Nuvio.Desktop.Profiles;
@@ -59,8 +58,6 @@ internal sealed class ProfilePickerViewModel : ObservableObject
     public Visibility ShowProfiles => Locked == null ? Visibility.Visible : Visibility.Collapsed;
     public Visibility ManageVisible => session.IsLegacy ? Visibility.Collapsed : ShowProfiles;
     public Visibility LegacyVisible => session.IsLegacy ? ShowProfiles : Visibility.Collapsed;
-    public SessionMembership? Membership => session.Membership;
-    private Task<MembershipOverview?>? membershipRequest;
     public Visibility ShowPin => Locked == null ? Visibility.Collapsed : Visibility.Visible;
     public Visibility HasError => Error.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
     public string Error { get; private set; } = "";
@@ -111,22 +108,6 @@ internal sealed class ProfilePickerViewModel : ObservableObject
         }
         catch (AccountException) { /* Initials remain available while the catalog is offline. */ }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
-    }
-
-    public Task<MembershipOverview?> LoadMembershipAsync()
-    {
-        if (membershipRequest is { IsCompleted: false }) return membershipRequest;
-        return membershipRequest = VerifyAsync();
-    }
-
-    private async Task<MembershipOverview?> VerifyAsync()
-    {
-        if (Membership == null || lifetime.IsCancellationRequested) return null;
-        using var request = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
-        request.CancelAfter(TimeSpan.FromSeconds(8));
-        try { return await Membership.RefreshAsync(request.Token); }
-        catch (AccountException) { return null; }
-        catch (OperationCanceledException) when (request.IsCancellationRequested) { return null; }
     }
 
     public async Task<IReadOnlyList<ProfileBackground>> LoadBackgroundsAsync(CancellationToken ct)

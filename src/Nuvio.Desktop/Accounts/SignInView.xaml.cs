@@ -59,7 +59,7 @@ public sealed partial class SignInView : UserControl
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(remember, "RememberAccount");
         var legacyNote = new TextBlock
         {
-            Text = "Legacy servers support email sign-in for this session only. Leave the box unchecked to view your profiles, library and membership in read-only mode.",
+            Text = "Legacy servers support email sign-in for this session only. Leave the box unchecked to view your profiles and library in read-only mode.",
             TextWrapping = TextWrapping.Wrap, FontSize = 13, Opacity = .78
         };
         var dialog = new ContentDialog
