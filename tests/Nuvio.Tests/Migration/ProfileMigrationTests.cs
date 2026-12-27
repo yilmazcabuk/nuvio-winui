@@ -77,7 +77,17 @@ public sealed class ProfileMigrationTests : IDisposable
         foreach (var path in Directory.GetFiles(folder, "*.properties"))
             File.Copy(path, Path.Combine(source, Path.GetFileName(path)));
 
-        Assert.Equal(new MigrationSummary(2, 7, 2, 2, "TITLE_ASC"), await Tool.ImportAsync(source, 2, Work));
+        Assert.Equal(new MigrationSummary(2, 8, 2, 3, "TITLE_ASC"), await Tool.ImportAsync(source, 2, Work));
+        var guest = await files.ReadGuestAsync(Work, 2, default);
+        var prior = Assert.Single(guest.Progress, p => p.Session.EpisodeNumber == 3);
+        Assert.Equal("source:S3/E3", prior.Session.VideoId);
+        Assert.True(prior.IsCompleted);
+        Assert.Equal(800, prior.Watched?.LastWatchedEpochMs);
+        Assert.Equal(35_000, Assert.Single(guest.Progress, p => p.Session.EpisodeNumber == 4).ResumePosition(0));
+        var movie = Assert.Single(guest.Progress, p => p.ProgressKey == "film-2");
+        Assert.True(movie.HistoryOnly);
+        Assert.True(movie.IsCompleted);
+        Assert.Equal(1100, movie.Watched?.LastWatchedEpochMs);
         var settings = new ProfileSettingsService(new JsonProfileSettingsStore(Guest));
         await settings.LoadAsync();
         Assert.Equal(new ProfileSettings(Sort: LibrarySort.TitleAscending, ColorTheme: ProfileTheme.ArcticBlue,
@@ -88,7 +98,7 @@ public sealed class ProfileMigrationTests : IDisposable
             ResumePromptOnLaunch: false), settings.Current);
         Assert.Empty(settings.RecentSearches);
         await settings.SaveAsync(settings.Current with { Sort = LibrarySort.AddedAscending, WatchStyle = ContinueWatchingStyle.Poster });
-        Assert.Equal(new MigrationSummary(2, 7, 2, 2, "ADDED_ASC"), await Tool.ExportAsync(Work, Output));
+        Assert.Equal(new MigrationSummary(2, 8, 2, 3, "ADDED_ASC"), await Tool.ExportAsync(Work, Output));
         var second = Path.Combine(root.FullName, "second");
         await Tool.ImportAsync(Output, 2, second);
         Assert.Equal(settings.Current, (await files.ReadGuestAsync(second, 2, default)).Settings);
