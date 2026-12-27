@@ -20,6 +20,51 @@ public sealed class NextUpTests
     }
 
     [Fact]
+    public void RecentRewatchPreferenceUsesSeasonAndEpisodeAsTieBreakers()
+    {
+        PlaybackProgress[] rows = [Row(1, 1, 40), Row(3, 5, 20), Row(2, 2, 40), Row(2, 3, 40), Row(0, 7, 50)];
+        Assert.Equal(new NextUp(new("series", 2, 3), 40), NextUp.From(rows, preferFurthestEpisode: false));
+        Assert.Equal(new NextUp(new("series", 3, 5), 20), NextUp.From(rows, preferFurthestEpisode: true));
+        Assert.Equal(50, NextUp.From([Row(1, 2, 10), Row(1, 2, 50)])!.WatchedAt);
+        Assert.Null(NextUp.From([.. rows, Row(1, 5, 40, false)], preferFurthestEpisode: false));
+        var invalid = rows[0] with { Session = rows[0].Session with { ParentMetaId = "TmDb:" } };
+        Assert.Null(NextUp.From([invalid]));
+    }
+
+    [Fact]
+    public void UpcomingEpisodesHaveASevenCalendarDayWindowOnlyAtSeasonRollover()
+    {
+        var seed = NextUp.From([Row(1, 1, 2)])!;
+        var first = new Episode("first", 1, 1, "Start");
+        var upcoming = new Episode("future", 1, 2, "Next") { Released = Now.AddDays(15) };
+        Assert.Null(seed.Resolve([first, upcoming], Now));
+        Assert.Same(upcoming, seed.Resolve([first, upcoming], Now, showUnairedNextUp: true));
+        var nextSeason = upcoming with { Season = 2, Number = 1, Released = Now.AddDays(7).AddHours(20) };
+        Assert.Same(nextSeason, seed.Resolve([first, nextSeason], Now, showUnairedNextUp: true));
+        Assert.Null(seed.Resolve([first, nextSeason with { Released = Now.AddDays(8) }], Now, true));
+        Assert.Null(seed.Resolve([first, nextSeason with { Released = null }], Now, true));
+        Assert.NotNull(seed.Resolve([first, upcoming with { Released = null }], Now));
+    }
+
+    [Fact]
+    public void AbsoluteNumberingUsesOnlyUnambiguousRegularEpisodesWhenAnExactMatchIsAbsent()
+    {
+        var special = new Episode("special", 0, 1, "Special");
+        var first = new Episode("first", 1, 1, "Start");
+        var second = new Episode("second", 1, 2, "Finale");
+        var third = new Episode("third", 2, 1, "Return");
+        var fourth = new Episode("fourth", 2, 2, "Next");
+        var seed = NextUp.From([Row(1, 3, 1)])!;
+        Assert.Same(fourth, seed.Resolve([special, first, second, third, fourth], Now));
+        Assert.Null(seed.Resolve([first, second, third, third, fourth], Now));
+        Assert.Null(seed.Resolve([second, third, fourth, fourth with { Number = 3 }], Now));
+        Assert.Null(seed.Resolve([first, second, third], Now));
+        var exact = new Episode("exact", 1, 3, "End");
+        var premiere = third with { Released = Now };
+        Assert.Same(premiere, seed.Resolve([first, second, exact, premiere, fourth], Now));
+    }
+
+    [Fact]
     public void AManualMarkUsesItsWatchTimeButNeverDisplacesANewerResume()
     {
         var marked = Row(1, 1, 3, false).MarkWatched(true, 8);
