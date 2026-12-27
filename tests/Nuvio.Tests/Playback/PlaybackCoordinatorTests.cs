@@ -95,6 +95,35 @@ public sealed class PlaybackCoordinatorTests
     }
 
     [Fact]
+    public async Task PausedTicksAndCompletionCallbacksDoNotRewriteHistory()
+    {
+        var coordinator = Create();
+        var player = factory.Player;
+        await coordinator.OpenAsync(Request);
+        player.Snapshot = player.Snapshot with { IsPaused = true };
+        await coordinator.CheckpointAsync();
+        player.Snapshot = player.Snapshot with { Volume = 42 };
+        await coordinator.CheckpointAsync();
+        player.Snapshot = player.Snapshot with { Position = TimeSpan.FromSeconds(165) };
+        await coordinator.CheckpointAsync();
+        player.Snapshot = player.Snapshot with { Position = TimeSpan.FromSeconds(180), IsEnded = true };
+        await coordinator.CloseAsync();
+        Assert.Equal([60_000L, 180_000L], store.Writes);
+    }
+
+    [Fact]
+    public async Task FailedCheckpointIsRetriedOnClose()
+    {
+        var coordinator = Create();
+        await coordinator.OpenAsync(Request);
+        store.FailWrite = true;
+        await Assert.ThrowsAsync<IOException>(coordinator.CheckpointAsync);
+        store.FailWrite = false;
+        await coordinator.CloseAsync();
+        Assert.Equal([60_000L], store.Writes);
+    }
+
+    [Fact]
     public async Task FinalStorageFailureStillReleasesThePlayerExactlyOnce()
     {
         var coordinator = Create();

@@ -18,6 +18,8 @@ public sealed class PlaybackCoordinator
     private readonly Lazy<Task> close;
     private PlaybackSession? session;
     private IVideoPlayer? player;
+    private (long Position, long Duration, bool Ended)? saved;
+    private bool completed;
 
     public PlaybackCoordinator(PlaybackProgressService progress, IVideoPlayerFactory factory)
     {
@@ -94,10 +96,15 @@ public sealed class PlaybackCoordinator
 
     private async Task SaveAsync()
     {
-        if (player is null || session is null) return;
+        if (player is null || session is null || completed) return;
         var state = player.Snapshot;
         if (!state.IsReady || state.Error is not null) return;
-        await progress.RecordAsync(session, (long)state.Position.TotalMilliseconds,
-            (long)state.Duration.TotalMilliseconds, state.IsEnded).ConfigureAwait(false);
+        var sample = (Position: (long)state.Position.TotalMilliseconds, Duration: (long)state.Duration.TotalMilliseconds,
+            state.IsEnded);
+        if (saved == sample) return;
+        var result = await progress.RecordAsync(session, sample.Position, sample.Duration, sample.IsEnded).ConfigureAwait(false);
+        // Retry failed writes. A paused frame, end-of-file callback and close can all report the same progress.
+        saved = sample;
+        completed = result?.IsCompleted == true;
     }
 }
