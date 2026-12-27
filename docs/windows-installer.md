@@ -7,7 +7,7 @@ The [WiX 5.0.2 project](../packaging/Nuvio.wixproj) packages every file from an 
 Run the following in PowerShell from the checkout on Windows. The pinned NuGet SDK supplies WiX. The administrative image command extracts the files without installing, updating or registering the product on this computer.
 
 ```powershell
-$publish = (Resolve-Path artifacts/stage5-x64).Path
+$publish = (Resolve-Path artifacts/win-x64).Path
 dotnet run --file tools/VerifyPublish.cs -- $publish
 if ($LASTEXITCODE) { throw 'Verify the source publish before packaging.' }
 
@@ -48,6 +48,6 @@ The old installer removes its installation tree. Major upgrade removal is schedu
 
 ## Evidence and outstanding checks
 
-A Windows x64 test compared the metadata against the [pinned 1.1.44 installer](reference/README.md). The preview build passed WiX validation with zero warnings or errors. The read-only MSI inspection passed. An administrative extraction returned exit code zero. The 907 files in that particular preview input matched the extracted tree by count and SHA-256. Recheck the final publish because code, translations and component licenses continue to change the payload.
+A Windows x64 test compared the metadata against the [pinned 1.1.44 installer](reference/README.md). The preview build passed WiX validation with zero warnings or errors. The read-only MSI inspection passed. An administrative extraction returned exit code zero. The final [Stage 5 preview](stage5.md) at `59cbd82` passed 103 required-file checks and all 937 files matched the extracted tree by count and SHA-256.
 
 An administrative extraction does not exercise the install sequence. Clean installation, live upgrade, rollback with pending user edits, repairs, actual shell activation and uninstall still require a disposable Windows machine. Signing, update routing and distribution remain separate release decisions.
