@@ -1,0 +1,12 @@
+<Project>
+  <!-- Opt-in fixture only. Retain the real WinUI video panel, controls and Flyleaf output. -->
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Nuvio.Desktop'">
+    <Compile Remove="App.xaml.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)TimingApp.cs;$(MSBuildThisFileDirectory)../DxgiTrace.cs" />
+  </ItemGroup>
+  <Target Name="RequireIsolatedTimingProbe" BeforeTargets="PrepareForBuild"
+          Condition="'$(MSBuildProjectName)' == 'Nuvio.Desktop'">
+    <Error Condition="!$([System.String]::Copy('$(ArtifactsPath)').Contains('native-player-timing'))"
+           Text="Build the timing probe in its own --artifacts-path artifacts/native-player-timing." />
+  </Target>
+</Project>

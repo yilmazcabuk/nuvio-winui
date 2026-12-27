@@ -4,6 +4,7 @@
     <TargetFramework>net11.0-windows</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Remove="WinUI/**/*.cs" />
     <ProjectReference Include="../../src/Nuvio.Media/Nuvio.Media.csproj" />
   </ItemGroup>
 </Project>
