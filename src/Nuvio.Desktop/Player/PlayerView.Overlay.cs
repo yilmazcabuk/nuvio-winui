@@ -99,6 +99,7 @@ public sealed partial class PlayerView
         {
             _shownRate = _controls.Rate;
             SpeedLabel.Text = $"{_shownRate:0.##}×";
+            if (SpeedLabel.Visibility == Visibility.Visible) ArrangeControls();
         }
         if (MenuOpen && now >= _nextMenuUpdate)
         {
@@ -188,8 +189,35 @@ public sealed partial class PlayerView
         Show(AudioLabel, labels);
         Show(SourcesLabel, labels);
         Show(ChaptersLabel, labels);
+        FitTransport(width - 2 * layout.Side, labels);
         Played.Width = Math.Max(0, width - 2 * layout.Side) * SeekSlider.Value / SeekSlider.Maximum;
         PositionCaptions();
+    }
+
+    private void FitTransport(double width, bool labels)
+    {
+        // Long localized labels, long runtimes and larger accessibility text can exceed a nominal breakpoint.
+        var available = new global::Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity);
+        bool Fits()
+        {
+            Transport.Measure(available);
+            Status.Measure(available);
+            double reserve = Clock.Visibility == Visibility.Visible ? Math.Max(0, Clock.FontSize * 10 - Clock.DesiredSize.Width) : 0;
+            return Transport.DesiredSize.Width + Status.DesiredSize.Width + reserve <= width;
+        }
+        if (Fits()) return;
+        if (labels)
+        {
+            foreach (var label in new[] { FitLabel, SpeedLabel, SubtitlesLabel, AudioLabel, SourcesLabel, ChaptersLabel })
+                Show(label, false);
+            if (Fits()) return;
+        }
+        foreach (var optional in new FrameworkElement[] { Chapters, Sources, Speed, Resize, Audio, VolumeTrack, Next, Subtitles, Clock })
+        {
+            if (optional.Visibility == Visibility.Collapsed) continue;
+            Show(optional, false);
+            if (Fits()) return;
+        }
     }
 
     private void WindowChanged(AppWindow sender, AppWindowChangedEventArgs args)

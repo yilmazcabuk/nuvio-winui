@@ -102,7 +102,7 @@ public sealed partial class PlayerView
         if (!_detached && listener.State != InputActivationState.Activated) CancelHold();
     }
 
-    private void FocusChanged(object sender, RoutedEventArgs args)
+    private void FocusChanged(UIElement sender, LosingFocusEventArgs args)
     {
         if (!_detached && _input.Holding) CancelHold();
     }

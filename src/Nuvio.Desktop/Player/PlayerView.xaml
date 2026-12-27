@@ -6,7 +6,7 @@
     xmlns:local="using:Nuvio.Desktop.Player"
     Background="Black" Foreground="White" IsTabStop="True" UseSystemFocusVisuals="False"
     Loaded="ViewLoaded" SizeChanged="ViewResized" PreviewKeyDown="HandleShortcut"
-    PreviewKeyUp="ReleaseShortcut" LostFocus="FocusChanged" XYFocusKeyboardNavigation="Enabled"
+    PreviewKeyUp="ReleaseShortcut" LosingFocus="FocusChanged" XYFocusKeyboardNavigation="Enabled"
     PointerMoved="RevealControls">
     <UserControl.Resources>
         <Style x:Key="PlayerButton" TargetType="Button">

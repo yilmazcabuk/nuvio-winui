@@ -199,6 +199,8 @@ public sealed partial class PlayerView
         RouteKey(VirtualKey.GamepadB);
         Check(media.Snapshot.Position.TotalSeconds == 95 && menu && !MenuOpen, "Controller shoulder, menu and back");
 
+        EnableChangeSource(() => { });
+        EnableNextEpisode(() => { });
         foreach (var width in new[] { 767, 768, 1023, 1024, 1439, 1440 })
         {
             Width = width;
@@ -212,5 +214,25 @@ public sealed partial class PlayerView
                 Transport.DesiredSize.Width + Status.DesiredSize.Width <= width - 2 * expected.Side,
                 $"Logical width {width}, short and regular heights");
         }
+        FitLabel.Text = AudioLabel.Text = SubtitlesLabel.Text = "Very long translated action";
+        ArrangeControls();
+        UpdateLayout();
+        Check(AudioLabel.Visibility == Visibility.Collapsed && Audio.Visibility == Visibility.Visible &&
+            Transport.DesiredSize.Width + Status.DesiredSize.Width <= ActualWidth - 2 * Footer.Margin.Left,
+            "Long localized text keeps action targets accessible");
+        media.SetPaused(false);
+        RenderFrame(Environment.TickCount64);
+        Focus(FocusState.Programmatic);
+        OpenMenu("Pointer selection", Audio);
+        CloseMenu();
+        Idle();
+        Check(!Chrome.IsHitTestVisible, "Closing a pointer menu restores idle hiding");
+        Reveal();
+        Mute.Focus(FocusState.Keyboard);
+        BeginVideoPress(false);
+        await Task.Delay(80);
+        RenderFrame(Environment.TickCount64 + 300);
+        Check(media.Rate == 2, "A press leaving a focused button still boosts");
+        CancelHold();
     }
 }
