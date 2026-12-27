@@ -1,4 +1,5 @@
 using System.Net;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Nuvio.Application.Updates;
@@ -16,6 +17,7 @@ internal static class OfflineUpdate
         var root = Directory.CreateTempSubdirectory("NuvioFeed-");
         try
         {
+            CheckRejections(image, root.FullName);
             using var feed = new GitHubUpdates(root.FullName, Repository, new Assets(image));
             var client = new UpdateService(feed, "0.1.44-beta");
             var check = await client.CheckAsync(UpdateChannel.AllReleases);
@@ -39,6 +41,53 @@ internal static class OfflineUpdate
             root.Delete(recursive: false);
         }
         Console.WriteLine("Verified offline feed, read-locked installer identity and discard. No installer launched.");
+    }
+
+    // Change one table or summary field per scratch image. Never install a copy or edit the input.
+    private static void CheckRejections(Package image, string root)
+    {
+        var type = Type.GetTypeFromProgID("WindowsInstaller.Installer", throwOnError: true)!;
+        dynamic installer = Activator.CreateInstance(type)!;
+        try
+        {
+            Reject("ambiguous installation scope", "UPDATE `Property` SET `Value` = '2' WHERE `Property` = 'ALLUSERS'");
+            Reject("different launcher", "UPDATE `File` SET `Version` = '1.1.44.0' WHERE `File` = 'NuvioExe'");
+            Reject("external cabinet", "UPDATE `Media` SET `Cabinet` = 'external.cab' WHERE `DiskId` = 1");
+            Reject("wrong platform", null);
+        }
+        finally { Marshal.FinalReleaseComObject(installer); }
+        Console.WriteLine("Rejected incompatible scope, launcher, cabinet and architecture on private MSI copies.");
+
+        void Reject(string reason, string? statement)
+        {
+            var path = Path.Combine(root, "test.msi");
+            File.Copy(image.FilePath, path);
+            try
+            {
+                File.SetAttributes(path, FileAttributes.Normal);
+                dynamic db = installer.OpenDatabase(path, 1);
+                try
+                {
+                    if (statement != null)
+                    {
+                        dynamic view = db.OpenView(statement);
+                        try { view.Execute(); }
+                        finally { Marshal.FinalReleaseComObject(view); }
+                    }
+                    else
+                    {
+                        dynamic summary = db.SummaryInformation(1);
+                        try { summary.Property[7] = "Arm64;1033"; summary.Persist(); }
+                        finally { Marshal.FinalReleaseComObject(summary); }
+                    }
+                    db.Commit();
+                }
+                finally { Marshal.FinalReleaseComObject(db); }
+                if (WindowsUpdateInstaller.MatchesPackage(path, image.Version))
+                    throw new InvalidDataException($"The updater accepted an MSI with {reason}.");
+            }
+            finally { File.Delete(path); }
+        }
     }
 
     private sealed class Assets(Package image) : HttpMessageHandler
