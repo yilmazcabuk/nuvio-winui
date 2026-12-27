@@ -16,7 +16,8 @@ public partial class App : Microsoft.UI.Xaml.Application
     {
         Environment.ExitCode = 1;
         var command = Environment.GetCommandLineArgs();
-        if (command is not [_, "--check-player-controls" or "--check-windows-shell" or "--check-profile-restore"])
+        if (command is not [_, "--check-player-controls" or "--check-windows-shell" or "--check-profile-restore"
+            or "--check-updates" or "--check-updates-rtl"])
         {
             Exit();
             return;
@@ -26,6 +27,15 @@ public partial class App : Microsoft.UI.Xaml.Application
         PlayerView? view = null;
         try
         {
+            if (command[1] is "--check-updates" or "--check-updates-rtl")
+            {
+                System.Globalization.CultureInfo.CurrentUICulture =
+                    System.Globalization.CultureInfo.GetCultureInfo(command[1].EndsWith("-rtl", StringComparison.Ordinal)
+                        ? "ar-EG" : "en-US");
+                await Integration.UpdatesDialog.CheckReleaseUiAsync(window, results);
+                Environment.ExitCode = 0;
+                return;
+            }
             if (command[1] == "--check-profile-restore")
             {
                 await Profiles.ProfilePicker.CheckRestoreAsync(window, results);
