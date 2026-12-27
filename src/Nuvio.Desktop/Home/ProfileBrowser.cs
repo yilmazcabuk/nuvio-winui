@@ -47,6 +47,7 @@ internal sealed partial class ProfileBrowser
         this.window = window;
         this.model = model;
         home = new HomeView(model, window.Id);
+        home.EnableTrailers(profile.Trailers, profile.Details);
         model.ContinuationChanged += id =>
         {
             if (!cancelled && overlay.Content is DetailsView active &&
@@ -186,6 +187,7 @@ internal sealed partial class ProfileBrowser
         if (busy || cancelled) return;
         entry = model.Find(entry) ?? entry;
         var details = new DetailsView(entry, model.CanEdit(entry), profile.Details, profile.Settings.Current);
+        if (entry.File == null) details.EnableTrailers(profile.Trailers);
         details.EpisodeRequested += episode => RunAsync(() => FindSourcesAsync(details, selected: episode));
         details.EpisodeWatchedRequested += (episode, watched) => RunAsync(() => EditHistoryAsync(details,
             profile.Library.MarkWatchedAsync(details.Entry, episode, watched, model.Lifetime)));
@@ -380,6 +382,10 @@ internal sealed partial class ProfileBrowser
         PlayerContext? context = null, bool switching = false)
     {
         if (cancelled || playback != null) return;
+        home.StopPreview();
+        if (overlay.Content is DetailsView details) details.StopPreview();
+        await profile.Trailers.StopAsync();
+        if (cancelled) return;
         playback = new PlaybackHost(profile.CreatePlayback(), profile.Tracking,
             request.Session.IsCatalog ? profile.Party : null, server, window: window, alignment: profile.Alignment);
         playback.ToggleFullscreen += ToggleFullscreen;
@@ -487,13 +493,14 @@ internal sealed partial class ProfileBrowser
         cancelled = true;
         sources?.Cancel();
         home.SetCovered(true);
+        if (overlay.Content is DetailsView details) details.StopPreview();
         model.Cancel();
     }
 
     public async Task StopAsync(bool exitingApp = false)
     {
         Cancel();
-        try { await Task.WhenAll(home.DialogClosed, ClosePlayerAsync(exitingApp), model.WhenIdleAsync(), profile.Downloads.StopAsync()); }
+        try { await Task.WhenAll(home.DialogClosed, profile.Trailers.StopAsync(), ClosePlayerAsync(exitingApp), model.WhenIdleAsync(), profile.Downloads.StopAsync()); }
         finally
         {
             profile.Alignment.ReleaseFiles();

@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Nuvio.Application.Accounts;
 using Nuvio.Application.Library;
+using Nuvio.Application.Localization;
 using Nuvio.Desktop.Settings;
 using Nuvio.Domain.Settings;
 using Windows.System;
@@ -122,7 +123,7 @@ public sealed partial class HomeView : UserControl
     internal void SetCovered(bool value)
     {
         covered = value;
-        if (covered) DismissResume();
+        if (covered) { StopPreview(); DismissResume(); }
         ScheduleRotation();
     }
 
@@ -170,7 +171,7 @@ public sealed partial class HomeView : UserControl
 
     private void ShowPage(Button page)
     {
-        if (!ReferenceEquals(page, HomeTab)) DismissResume();
+        if (!ReferenceEquals(page, HomeTab)) { StopPreview(); DismissResume(); }
         if (ReferenceEquals(active, HomeTab) && ReferenceEquals(page, HomeTab)) Feed.ChangeView(null, 0, null);
         active = page;
         foreach (var item in new[] { HomeTab, SearchTab, LibraryTab })
@@ -183,7 +184,7 @@ public sealed partial class HomeView : UserControl
         var search = ReferenceEquals(SearchTab, page);
         Front.Visibility = home ? Visibility.Visible : Visibility.Collapsed;
         Library.Visibility = home ? Visibility.Collapsed : Visibility.Visible;
-        PageTitle.Text = search ? "Search" : "Library";
+        PageTitle.Text = UiStrings.Current[search ? LabelKey.ComposeNavSearch : LabelKey.ComposeNavLibrary];
         Open.Visibility = search ? Visibility.Collapsed : Visibility.Visible;
         Query.Visibility = search ? Visibility.Visible : Visibility.Collapsed;
         if (search) Query.Focus(FocusState.Programmatic);
@@ -243,6 +244,7 @@ public sealed partial class HomeView : UserControl
     private async void Settings(object sender, RoutedEventArgs args)
     {
         if (settingsOpen || covered || model.Lifetime.IsCancellationRequested) return;
+        StopPreview();
         DismissResume();
         settingsOpen = true;
         rotation.Stop();

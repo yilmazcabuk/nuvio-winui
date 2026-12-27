@@ -34,6 +34,7 @@ using Nuvio.Application.Alignment;
 using Nuvio.Windows.Accounts;
 using Nuvio.Windows.Artwork;
 using Nuvio.Windows.Migration;
+using Nuvio.Application.Trailers;
 
 namespace Nuvio.Desktop;
 
@@ -41,7 +42,7 @@ internal sealed record ProfileServices(BrowseLibrary Library, ProfileCatalog Cat
     SavedLibraryService Saved, ProfileSettingsService Settings, ProfileSyncService? Sync, NextUpResolver NextUp,
     ResumePrompt Prompt, DownloadQueue Downloads, DetailService Details, TrackingService? Tracking,
     EditCollections Collections, ProfilePlugins Plugins, CloudLibrary Cloud, PartyService? Party, ServerService Servers,
-    string DirectoryPath, SubtitleAlignment Alignment, Func<PlaybackCoordinator> CreatePlayback);
+    string DirectoryPath, SubtitleAlignment Alignment, TrailerPlayback Trailers, Func<PlaybackCoordinator> CreatePlayback);
 
 /// <summary>Composition root. The remaining desktop code works with application services.</summary>
 internal sealed class DesktopServices : IDisposable
@@ -141,7 +142,7 @@ internal sealed class DesktopServices : IDisposable
             remote?.CreateParty(clock, () => new Nuvio.Windows.Party.PartyAudio()),
             new ServerService(new ProtectedProfileSnapshot<ServerState>(directory, "servers",
                 DpapiProtector.Protect, DpapiProtector.Unprotect), new ServerProvider(), slot, clock),
-            directory, AlignmentServices.Create(directory),
+            directory, AlignmentServices.Create(directory), new TrailerPlayback(new FlyleafPlayerFactory(muted: true)),
             () => new PlaybackCoordinator(progress, new FlyleafPlayerFactory(settings.Current.TrackLanguages(), textCaptions: true),
                 settings.Current.ResumePromptOnLaunch ? prompt : null));
     }

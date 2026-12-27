@@ -56,6 +56,7 @@ public sealed partial class DetailsView
             int? preferred = CurrentSeason ?? Entry.NextEpisode?.Season ?? Entry.Progress?.Session.SeasonNumber;
             updating = true;
             titleDetails = data;
+            UpdateTrailer();
             ApplyTitle(data.Title);
             Tmdb.Visibility = Attribution.Visibility = Show(data.Localized);
             TmdbScore.Text = data.TmdbRating?.ToString("0.0") ?? "";
