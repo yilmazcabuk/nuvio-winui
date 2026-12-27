@@ -21,13 +21,18 @@ public sealed partial class ProfilePicker : UserControl
         InitializeComponent();
         DataContext = model;
         SetAccent(model.DefaultColor);
-        Loaded += async (_, _) => await model.LoadAvatarsAsync();
+        Loaded += async (_, _) =>
+        {
+            if (session.IsLegacy) await model.LoadMembershipAsync();
+            else await model.LoadAvatarsAsync();
+        };
     }
 
     public void Cancel()
     {
         model.Cancel();
         editor?.Hide();
+        membershipDialog?.Hide();
         Pin.Password = "";
     }
 

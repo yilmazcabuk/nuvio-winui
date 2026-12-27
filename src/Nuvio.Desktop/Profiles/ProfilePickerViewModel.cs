@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using Nuvio.Application.Accounts;
 using Nuvio.Domain.Accounts;
+using Nuvio.Domain.Membership;
 using Windows.UI;
 
 namespace Nuvio.Desktop.Profiles;
@@ -56,6 +57,10 @@ internal sealed class ProfilePickerViewModel : ObservableObject
     private IReadOnlyList<ProfileBackground>? backgrounds;
     public Visibility RetryVisible { get; private set; } = Visibility.Collapsed;
     public Visibility ShowProfiles => Locked == null ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility ManageVisible => session.IsLegacy ? Visibility.Collapsed : ShowProfiles;
+    public Visibility LegacyVisible => session.IsLegacy ? ShowProfiles : Visibility.Collapsed;
+    public SessionMembership? Membership => session.Membership;
+    private Task<MembershipOverview?>? membershipRequest;
     public Visibility ShowPin => Locked == null ? Visibility.Collapsed : Visibility.Visible;
     public Visibility HasError => Error.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
     public string Error { get; private set; } = "";
@@ -72,7 +77,7 @@ internal sealed class ProfilePickerViewModel : ObservableObject
         this.selected = selected;
         this.profiles = profiles;
         this.profilesChanged = profilesChanged;
-        Managing = profiles.Count == 0;
+        Managing = !session.IsLegacy && profiles.Count == 0;
         SignOut = new RelayCommand(() => { Cancel(); signOut(); });
         Arrange(6);
     }
@@ -95,6 +100,7 @@ internal sealed class ProfilePickerViewModel : ObservableObject
 
     public async Task LoadAvatarsAsync(bool editing = false)
     {
+        if (session.IsLegacy) return;
         if (Avatars.Count > 0 || !editing && profiles.All(p => p.AvatarId == null || p.AvatarUrl != null)) return;
         try
         {
@@ -105,6 +111,22 @@ internal sealed class ProfilePickerViewModel : ObservableObject
         }
         catch (AccountException) { /* Initials remain available while the catalog is offline. */ }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+    }
+
+    public Task<MembershipOverview?> LoadMembershipAsync()
+    {
+        if (membershipRequest is { IsCompleted: false }) return membershipRequest;
+        return membershipRequest = VerifyAsync();
+    }
+
+    private async Task<MembershipOverview?> VerifyAsync()
+    {
+        if (Membership == null || lifetime.IsCancellationRequested) return null;
+        using var request = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
+        request.CancelAfter(TimeSpan.FromSeconds(8));
+        try { return await Membership.RefreshAsync(request.Token); }
+        catch (AccountException) { return null; }
+        catch (OperationCanceledException) when (request.IsCancellationRequested) { return null; }
     }
 
     public async Task<IReadOnlyList<ProfileBackground>> LoadBackgroundsAsync(CancellationToken ct)
@@ -121,7 +143,7 @@ internal sealed class ProfilePickerViewModel : ObservableObject
 
     public void ToggleManagement()
     {
-        if (!Available || Locked != null) return;
+        if (session.IsLegacy || !Available || Locked != null) return;
         Managing = !Managing;
         Rebuild();
         OnPropertyChanged(string.Empty);
