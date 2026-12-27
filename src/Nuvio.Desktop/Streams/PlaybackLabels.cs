@@ -33,6 +33,8 @@ internal sealed class PlaybackLabels
         ResumeText = $"Resume at {at}";
     }
 
+    public bool Watched(Episode episode) => entry.ProgressFor(episode) is { IsCompleted: true } or { Watched: not null };
+
     public string Status(Episode? episode)
     {
         if (episode == null) return ResumeText;

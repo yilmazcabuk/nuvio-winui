@@ -15,7 +15,7 @@ namespace Nuvio.Desktop.Streams;
 public sealed partial class StreamsView : UserControl
 {
     private readonly LibraryTitle _title;
-    private readonly PlaybackLabels _labels;
+    private PlaybackLabels _labels;
     private readonly StreamDiscoveryService _service;
     private readonly string _addonUrl;
     private CancellationTokenSource? _request;
@@ -26,6 +26,7 @@ public sealed partial class StreamsView : UserControl
     private bool _closed;
 
     public event Action<StreamOption, Episode?>? PlayRequested;
+    public event Action<Episode, bool>? WatchedRequested;
     public event EventHandler? BackRequested;
     public event EventHandler? ChangeProviderRequested;
 
@@ -42,6 +43,17 @@ public sealed partial class StreamsView : UserControl
     }
 
     private bool ChoosingEpisode => _labels.IsSeries && _episode == null;
+
+    internal void UpdateEntry(LibraryEntry entry)
+    {
+        _labels = new PlaybackLabels(entry);
+        UpdateHeading();
+    }
+
+    private void ToggleWatched(object sender, RoutedEventArgs args)
+    {
+        if (!_closed && _episode is { } episode) WatchedRequested?.Invoke(episode, !_labels.Watched(episode));
+    }
 
     private void ViewLoaded(object sender, RoutedEventArgs args)
     {
@@ -124,9 +136,14 @@ public sealed partial class StreamsView : UserControl
         Heading.Text = ChoosingEpisode ? "Episodes" : "Streams";
         AutomationProperties.SetName(Choices, Heading.Text);
         Seasons.Visibility = Visibility.Collapsed;
-        ChangeEpisode.Visibility = Subtitle.Visibility = VisibleWhen(_episode != null);
+        ChangeEpisode.Visibility = Subtitle.Visibility = Mark.Visibility = VisibleWhen(_episode != null);
         if (_episode is { } episode)
         {
+            bool watched = _labels.Watched(episode);
+            var action = watched ? "Mark episode as unwatched" : "Mark episode as watched";
+            AutomationProperties.SetName(Mark, action);
+            ToolTipService.SetToolTip(Mark, action);
+            WatchIcon.Glyph = watched ? "\uE930" : "\uECCA";
             Subtitle.Text = $"S{episode.Season} E{episode.Number}";
             if (!string.IsNullOrEmpty(episode.Title)) Subtitle.Text += $"  •  {episode.Title}";
         }

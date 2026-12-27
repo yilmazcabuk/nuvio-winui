@@ -22,10 +22,14 @@ public sealed partial class DetailsView : UserControl
     public event EventHandler? PlayRequested;
     public event EventHandler? SourcesRequested;
     public event EventHandler? SaveRequested;
+    public event Action<bool>? WatchedRequested;
+    public event Action<bool>? HiddenRequested;
+    internal LibraryEntry Entry { get; private set; }
 
     internal DetailsView(LibraryEntry entry, bool editable)
     {
         InitializeComponent();
+        Entry = entry;
         this.editable = editable;
         _local = entry.File != null;
         var title = entry.Title;
@@ -61,9 +65,16 @@ public sealed partial class DetailsView : UserControl
 
     internal void UpdateEntry(LibraryEntry entry)
     {
+        Entry = entry;
         Metadata.Text = metadata;
         var labels = new PlaybackLabels(entry);
-        More.Visibility = Save.Visibility = editable ? Visibility.Visible : Visibility.Collapsed;
+        Save.Visibility = editable ? Visibility.Visible : Visibility.Collapsed;
+        Watched.Visibility = labels.IsSeries ? Visibility.Collapsed : Visibility.Visible;
+        History.Visibility = entry.CanToggleHistory ? Visibility.Visible : Visibility.Collapsed;
+        More.Visibility = editable || !labels.IsSeries || entry.CanToggleHistory ? Visibility.Visible : Visibility.Collapsed;
+        SetAction(Watched, WatchIcon, entry.WasWatched, "Mark as watched", "Mark as unwatched", "\uECCA", "\uE930");
+        SetAction(History, HistoryIcon, entry.Progress?.HistoryOnly == true, "Hide from Continue Watching",
+            "Restore to Continue Watching", "\uED1A", "\uE7B3");
         SetAction(Save, SaveIcon, entry.InLibrary, "Add to library", "Remove from library", "\uE710", "\uE73E");
         Actions.Visibility = labels.CanOpen ? Visibility.Visible : Visibility.Collapsed;
         Unavailable.Visibility = labels.CanOpen ? Visibility.Collapsed : Visibility.Visible;
@@ -74,7 +85,7 @@ public sealed partial class DetailsView : UserControl
             if (entry.Progress is { DurationMs: > 0 } stored)
                 Metadata.Text += $"    {PlaybackLabels.Clock(stored.DurationMs)}";
         }
-        if (entry.Progress is { IsCompleted: true } && !labels.IsSeries) Metadata.Text += "    Watched";
+        if (entry.WasWatched && !labels.IsSeries) Metadata.Text += "    Watched";
         PlayText.Text = labels.Action;
         AutomationProperties.SetName(Play, PlayText.Text);
     }
@@ -91,6 +102,11 @@ public sealed partial class DetailsView : UserControl
         Info.Margin = new Thickness(inset, 0, inset, args.NewSize.Height >= 500 ? 40 : 16);
         Info.Width = Math.Min(available, 760 - inset - 32);
         Actions.Width = Math.Min(520, Info.Width);
+        bool compact = Actions.Width < 480;
+        Grid.SetRow(SecondaryActions, compact ? 1 : 0);
+        Grid.SetColumn(SecondaryActions, compact ? 0 : 1);
+        Grid.SetColumnSpan(SecondaryActions, compact ? 3 : 1);
+        SecondaryActions.Margin = compact ? new Thickness(-12, 12, 0, 0) : new Thickness();
         Heading.FontSize = Math.Clamp(width / 16, 32, 51.84);
         Heading.LineHeight = Heading.FontSize * 52 / 48;
     }
@@ -136,6 +152,8 @@ public sealed partial class DetailsView : UserControl
     }
 
     private void ToggleSaved(object sender, RoutedEventArgs args) => SaveRequested?.Invoke(this, EventArgs.Empty);
+    private void ToggleWatched(object sender, RoutedEventArgs args) => WatchedRequested?.Invoke(!Entry.WasWatched);
+    private void ToggleHistory(object sender, RoutedEventArgs args) => HiddenRequested?.Invoke(Entry.Progress?.HistoryOnly != true);
 
     private void MoreActions(object sender, RoutedEventArgs args)
     {

@@ -113,6 +113,10 @@ internal sealed class ProfileBrowser
         if (busy || cancelled) return;
         var details = new DetailsView(entry, model.CanEdit(entry));
         details.BackRequested += (_, _) => ShowFeed();
+        details.WatchedRequested += watched => RunAsync(() => EditHistoryAsync(details,
+            profile.Library.MarkWatchedAsync(details.Entry, null, watched, model.Lifetime)));
+        details.HiddenRequested += hidden => RunAsync(() => EditHistoryAsync(details,
+            profile.Library.SetHiddenAsync(details.Entry, hidden, model.Lifetime)));
         if (entry.File is { } video)
         {
             details.PlayRequested += (_, _) => RunAsync(() => PlayAsync(profile.Library.LocalPlayback(video)));
@@ -124,20 +128,37 @@ internal sealed class ProfileBrowser
         }
         else
         {
-            details.SourcesRequested += (_, _) => RunAsync(() => FindSourcesAsync(entry, details));
+            details.SourcesRequested += (_, _) => RunAsync(() => FindSourcesAsync(details));
             details.SaveRequested += (_, _) => RunAsync(async () =>
             {
-                await model.SetSavedAsync(entry, !entry.InLibrary);
-                if (cancelled) return;
-                var updated = model.Find(entry);
-                if (updated == null) ShowFeed();
-                else details.UpdateEntry(entry = updated);
+                await model.SetSavedAsync(details.Entry, !details.Entry.InLibrary);
+                UpdateDetails(details);
             });
         }
         ShowOverlay(details);
     }
 
-    private async Task FindSourcesAsync(LibraryEntry entry, DetailsView details, bool changeProvider = false)
+    private async Task EditHistoryAsync(DetailsView details, Task edit)
+    {
+        await edit;
+        if (cancelled) return;
+        await model.ReloadAsync();
+        UpdateDetails(details);
+    }
+
+    private void UpdateDetails(DetailsView details)
+    {
+        if (cancelled) return;
+        var updated = model.Find(details.Entry);
+        if (updated == null) ShowFeed();
+        else
+        {
+            details.UpdateEntry(updated);
+            sources?.UpdateEntry(updated);
+        }
+    }
+
+    private async Task FindSourcesAsync(DetailsView details, bool changeProvider = false)
     {
         if (changeProvider || profile.Catalog.Current == null)
         {
@@ -150,7 +171,7 @@ internal sealed class ProfileBrowser
         }
 
         sources?.Cancel();
-        var choices = new StreamsView(entry, profile.Catalog.Streams, catalog.Manifest);
+        var choices = new StreamsView(details.Entry, profile.Catalog.Streams, catalog.Manifest);
         sources = choices;
         choices.BackRequested += (_, _) =>
         {
@@ -159,9 +180,11 @@ internal sealed class ProfileBrowser
             sources = null;
             ShowOverlay(details);
         };
-        choices.ChangeProviderRequested += (_, _) => RunAsync(() => FindSourcesAsync(entry, details, true));
+        choices.ChangeProviderRequested += (_, _) => RunAsync(() => FindSourcesAsync(details, true));
+        choices.WatchedRequested += (episode, watched) => RunAsync(() => EditHistoryAsync(details,
+            profile.Library.MarkWatchedAsync(details.Entry, episode, watched, model.Lifetime)));
         choices.PlayRequested += (option, episode) =>
-            RunAsync(() => PlayAsync(profile.Library.CatalogPlayback(entry.Title, option, episode)));
+            RunAsync(() => PlayAsync(profile.Library.CatalogPlayback(details.Entry.Title, option, episode)));
         ShowOverlay(choices);
     }
 
