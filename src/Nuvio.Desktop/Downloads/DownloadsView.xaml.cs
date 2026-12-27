@@ -205,8 +205,11 @@ public sealed partial class DownloadsView : UserControl
         video.Click += async (_, _) => await AddVideoAsync();
         var torrent = new MenuFlyoutItem { Text = "Torrent" };
         torrent.Click += async (_, _) => await AddTorrentAsync();
+        var usenet = new MenuFlyoutItem { Text = "Usenet" };
+        usenet.Click += async (_, _) => await AddUsenetAsync();
         menu.Items.Add(video);
         menu.Items.Add(torrent);
+        menu.Items.Add(usenet);
         menu.ShowAt((Button)sender);
     }
 
