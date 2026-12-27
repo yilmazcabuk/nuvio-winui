@@ -11,6 +11,9 @@ namespace Nuvio.Media.Player;
 /// <summary>Serializes player mutations outside the UI thread. Flyleaf owns frame timing and presentation.</summary>
 public sealed partial class FlyleafPlayer : IVideoPlayer, IVideoSurface, IPlaybackControls
 {
+    // The pinned Flyleaf engine registers players by an ID allocated in its constructor.
+    // Protect registration and native teardown only. Opening sources and playback remain independent.
+    private static readonly Lock EngineLifetime = new();
     private readonly Lock gate = new();
     private readonly Channel<Action<EnginePlayer>> commands = Channel.CreateUnbounded<Action<EnginePlayer>>(
         new UnboundedChannelOptions { SingleReader = true });
@@ -155,7 +158,11 @@ public sealed partial class FlyleafPlayer : IVideoPlayer, IVideoSurface, IPlayba
             config.Video.DecoderThreads = Math.Min(8, Environment.ProcessorCount);
             config.Subtitles.SearchLocal = false;
             config.Subtitles.SearchOnline = false;
-            player = new EnginePlayer(config);
+            lock (EngineLifetime)
+            {
+                ct.ThrowIfCancellationRequested();
+                player = new EnginePlayer(config);
+            }
             lock (gate)
             {
                 engine = player;
@@ -215,7 +222,7 @@ public sealed partial class FlyleafPlayer : IVideoPlayer, IVideoSurface, IPlayba
             {
                 player.SeekResultCompleted -= OnSeek;
                 ReleaseOutput();
-                player.Dispose();
+                lock (EngineLifetime) player.Dispose();
             }
             if (brightnessEdited) settings?.SaveBrightness(Brightness);
             secondaryRequest?.Cancel();
