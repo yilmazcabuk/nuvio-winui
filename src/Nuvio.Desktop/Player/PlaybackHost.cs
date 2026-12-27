@@ -12,6 +12,7 @@ internal sealed class PlaybackHost
     public bool Failed => view?.Failed == true;
     private bool closing;
     private bool writing;
+    private bool requested;
 
     public event Action? Back;
     public event Action? ToggleFullscreen;
@@ -30,15 +31,28 @@ internal sealed class PlaybackHost
         view = new(player, request.Session.Title) { IsFullscreen = fullscreen };
         view.BackRequested += (_, _) => Back?.Invoke();
         view.FullscreenRequested += (_, _) => ToggleFullscreen?.Invoke();
+        view.Paused += OnCheckpoint;
         checkpoint.Start();
         return view;
     }
 
     private async void OnCheckpoint(object? sender, object args)
     {
-        if (writing || closing) return;
+        if (closing) return;
+        if (writing)
+        {
+            requested = true;
+            return;
+        }
         writing = true;
-        try { await coordinator.CheckpointAsync(); }
+        try
+        {
+            do
+            {
+                requested = false;
+                await coordinator.CheckpointAsync();
+            } while (requested && !closing);
+        }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException)
         {
             if (!closing) SaveFailed?.Invoke();
@@ -53,6 +67,7 @@ internal sealed class PlaybackHost
             closing = true;
             checkpoint.Stop();
             checkpoint.Tick -= OnCheckpoint;
+            if (view != null) view.Paused -= OnCheckpoint;
             view?.Detach();
         }
         return coordinator.CloseAsync();

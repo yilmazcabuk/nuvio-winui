@@ -43,6 +43,7 @@ public sealed partial class PlayerView : UserControl
 
     public event EventHandler? BackRequested;
     public event EventHandler? FullscreenRequested;
+    public event EventHandler? Paused;
     public bool Failed => _player.Snapshot.Error != null;
 
     public bool IsFullscreen
@@ -182,6 +183,8 @@ public sealed partial class PlayerView : UserControl
                 PlayIcon.Visibility = VisibleWhen(state.IsPaused);
                 PauseIcon.Visibility = VisibleWhen(!state.IsPaused);
                 AutomationProperties.SetName(PlayPause, state.IsPaused ? "Play" : "Pause");
+                if (state.IsPaused && _previous is { IsPaused: false })
+                    Paused?.Invoke(this, EventArgs.Empty);
                 Reveal();
             }
             if (_previous?.Volume != state.Volume)
