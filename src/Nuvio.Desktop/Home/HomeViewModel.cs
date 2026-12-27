@@ -23,7 +23,6 @@ internal class TitleCard(LibraryEntry entry)
     public Visibility HasSuggestion => entry.NextEpisode == null ? Visibility.Collapsed : Visibility.Visible;
     public Visibility HasEpisode => EpisodeLabel.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
     public string ContinuationName => $"{Name} {EpisodeLabel} · {Badge}";
-    public string ResumeSubtitle => EpisodeLabel.Length == 0 ? Badge : $"{EpisodeLabel}  •  {Badge}";
     public string Badge
     {
         get
@@ -53,9 +52,14 @@ internal class TitleCard(LibraryEntry entry)
     public string Description => entry.Title.Description ?? "";
     public string Rating => entry.Title.ImdbRating?.ToString("0.0", CultureInfo.InvariantCulture) ?? "";
     public Visibility HasRating => entry.Title.ImdbRating.HasValue ? Visibility.Visible : Visibility.Collapsed;
-    public Visibility HasProgress => entry.CanResume ? Visibility.Visible : Visibility.Collapsed;
-    public double Percent => !entry.HasNextUp && entry.Progress is { DurationMs: > 0 } p
-        ? 100d * p.LastPositionMs / p.DurationMs : 0;
+    public Visibility HasProgress => entry.CanResume && Percent > 0 ? Visibility.Visible : Visibility.Collapsed;
+    // Imported checkpoints may specify a percentage before a stream duration is known.
+    public double Percent => entry.HasNextUp || entry.Progress == null ? 0 : entry.Progress switch
+    {
+        { ProgressPercent: float value } => Math.Clamp(value, 0f, 100f),
+        { DurationMs: > 0 } p => 100f * ((float)p.LastPositionMs / p.DurationMs),
+        _ => 0
+    };
     // Only the featured card needs a metadata line. Shelves can contain thousands of titles.
     public string Metadata => string.Join("  •  ", new[]
     {

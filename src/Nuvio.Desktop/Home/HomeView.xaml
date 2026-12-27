@@ -80,12 +80,14 @@
         </DataTemplate>
         <DataTemplate x:Key="ContinueWide">
             <Grid Width="{Binding Layout.Size.Width}" Height="{Binding Layout.Size.Height}" Margin="{Binding Layout.Size.Spacing}"
-                  ColumnDefinitions="Auto,*" Background="{StaticResource Surface}" CornerRadius="12"
+                  ColumnDefinitions="Auto,*" Background="{StaticResource ElevatedSurface}" CornerRadius="12"
                   BorderBrush="#26FFFFFF" BorderThickness="1.5" AutomationProperties.Name="{Binding ContinuationName}">
                 <Grid Width="{Binding Layout.Size.Strip}" Background="{StaticResource PosterSurface}">
                     <FontIcon Glyph="&#xE714;" FontSize="24" Foreground="{StaticResource MutedText}"/>
-                    <art:CoverImage SourcePath="{Binding WideImage}" VideoPath="{Binding VideoPath}" DecodeWidth="200"
-                                    Obscure="{Binding Obscure}"/>
+                    <Viewbox Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <art:CoverImage SourcePath="{Binding WideImage}" VideoPath="{Binding VideoPath}" DecodeWidth="200"
+                                        Obscure="{Binding Obscure}"/>
+                    </Viewbox>
                 </Grid>
                 <Grid Grid.Column="1" Padding="{Binding Layout.Size.Padding}" RowDefinitions="Auto,*,Auto">
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
@@ -98,15 +100,18 @@
                         </Border>
                     </Grid>
                     <StackPanel Grid.Row="1" Spacing="3" Margin="0,6,0,0">
-                        <TextBlock Text="{Binding ContinuationSubtitle}" FontSize="{Binding Layout.Size.Metadata}" Opacity=".8"/>
+                        <TextBlock Text="{Binding ContinuationSubtitle}" FontSize="{Binding Layout.Size.Metadata}"
+                                   Foreground="{StaticResource SecondaryText}" TextTrimming="CharacterEllipsis"/>
                         <TextBlock Visibility="{Binding HasEpisodeTitle}" Text="{Binding EpisodeTitle}"
-                                   FontSize="{Binding Layout.Size.Metadata}" Opacity=".65" TextTrimming="CharacterEllipsis"/>
+                                   FontSize="{Binding Layout.Size.Metadata}" Foreground="{StaticResource SecondaryText}"
+                                   TextTrimming="CharacterEllipsis"/>
                     </StackPanel>
-                    <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="8" Visibility="{Binding HasProgress}">
+                    <StackPanel Grid.Row="2" Spacing="4" Visibility="{Binding HasProgress}">
                         <ProgressBar Minimum="0" Maximum="100" Height="{Binding Layout.Size.Progress}" Value="{Binding Percent}"
-                                     VerticalAlignment="Center" Foreground="{StaticResource Accent}" Background="#29FFFFFF"/>
-                        <TextBlock Grid.Column="1" Text="{Binding Badge}" FontSize="13" Opacity=".8"/>
-                    </Grid>
+                                     Foreground="{StaticResource Accent}" Background="#1AFFFFFF"/>
+                        <TextBlock Text="{Binding WatchedLabel}" FontSize="{Binding Layout.Size.ProgressLabel}"
+                                   Foreground="{StaticResource SecondaryText}"/>
+                    </StackPanel>
                 </Grid>
             </Grid>
         </DataTemplate>
@@ -115,23 +120,27 @@
                         AutomationProperties.Name="{Binding ContinuationName}">
                 <Grid Height="261" CornerRadius="12" Background="{StaticResource PosterSurface}">
                     <FontIcon Glyph="&#xE714;" FontSize="36" Foreground="{StaticResource MutedText}"/>
-                    <art:CoverImage SourcePath="{Binding Cover}" VideoPath="{Binding VideoPath}" DecodeWidth="352"/>
+                    <Viewbox Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <art:CoverImage SourcePath="{Binding Cover}" VideoPath="{Binding VideoPath}" DecodeWidth="352"/>
+                    </Viewbox>
                     <Border Visibility="{Binding HasSuggestion}" HorizontalAlignment="Right" VerticalAlignment="Top"
                             CornerRadius="5" Background="{StaticResource Accent}" Padding="6,3" Margin="8">
                         <TextBlock Text="{Binding Badge}" Foreground="{StaticResource AccentForeground}"
                                    FontFamily="{StaticResource StrongFace}" FontSize="11"/>
                     </Border>
-                    <Border Visibility="{Binding HasProgress}" Background="#AF0D0D0F" CornerRadius="10"
+                    <Border Visibility="{Binding HasProgress}" Background="{StaticResource ElevatedSurface}" CornerRadius="10"
                             VerticalAlignment="Bottom" Margin="10" Padding="6">
                         <ProgressBar Minimum="0" Maximum="100" Value="{Binding Percent}" Height="{Binding Layout.Size.Progress}"
                                      Foreground="{StaticResource Accent}" Background="#29FFFFFF"/>
                     </Border>
                 </Grid>
-                <StackPanel Height="43">
-                    <TextBlock Text="{Binding Name}" FontFamily="{StaticResource StrongFace}" FontSize="16.2"
-                               TextTrimming="CharacterEllipsis"/>
-                    <TextBlock Text="{Binding ContinuationSubtitle}" FontSize="14" Opacity=".72"/>
-                </StackPanel>
+                <Grid Height="{Binding Layout.Size.PosterTitleHeight}" Padding="4,0" ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding Name}" FontFamily="{StaticResource StrongFace}"
+                               FontSize="{Binding Layout.Size.PosterTitle}" TextWrapping="Wrap" MaxLines="2"
+                               LineHeight="19" LineStackingStrategy="BlockLineHeight" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Grid.Column="1" Margin="6,0,0,0" Visibility="{Binding HasEpisode}" Text="{Binding EpisodeLabel}"
+                               FontSize="{Binding Layout.Size.PosterMetadata}" Foreground="{StaticResource SecondaryText}"/>
+                </Grid>
             </StackPanel>
         </DataTemplate>
         <Style x:Key="PosterItem" TargetType="GridViewItem">
@@ -335,14 +344,16 @@
                 <Grid ColumnDefinitions="54,*,42" ColumnSpacing="12" Margin="2,0,0,0">
                     <Grid Height="78" CornerRadius="10" Background="{StaticResource FieldSurface}">
                         <FontIcon Glyph="&#xE714;" FontSize="18" Foreground="{StaticResource MutedText}"/>
-                        <art:CoverImage SourcePath="{Binding Cover}" VideoPath="{Binding VideoPath}" DecodeWidth="108"/>
+                        <Viewbox Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <art:CoverImage SourcePath="{Binding Cover}" VideoPath="{Binding VideoPath}" DecodeWidth="108"/>
+                        </Viewbox>
                     </Grid>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
                         <TextBlock Text="Continue where you left off" FontSize="12" Foreground="{StaticResource SecondaryText}"
                                    TextTrimming="CharacterEllipsis"/>
                         <TextBlock Text="{Binding Name}" FontFamily="{StaticResource StrongFace}" FontSize="17.28"
                                    TextTrimming="CharacterEllipsis"/>
-                        <TextBlock Text="{Binding ResumeSubtitle}" Foreground="{StaticResource SecondaryText}"
+                        <TextBlock Text="{Binding ContinuationSubtitle}" Foreground="{StaticResource SecondaryText}"
                                    FontSize="13" TextTrimming="CharacterEllipsis"/>
                     </StackPanel>
                     <Button Grid.Column="2" Style="{StaticResource PrimaryButton}" Click="ResumePlayback" VerticalAlignment="Center"

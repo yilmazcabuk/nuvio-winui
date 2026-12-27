@@ -11,16 +11,17 @@ namespace Nuvio.Desktop.Home;
 internal sealed class ContinuationLayout : ObservableObject
 {
     internal sealed record Dimensions(double Width, double Height, double Strip, double Pad, double Gap,
-        double Title, double Metadata, double Progress)
+        double Title, double Metadata, double Progress, double ProgressLabel, double PosterTitle,
+        double PosterMetadata, double PosterTitleHeight)
     {
         public Thickness Padding => new(Pad);
         public Thickness Spacing => new(0, 0, Gap, 0);
     }
 
-    private static readonly Dimensions Compact = new(280, 120, 80, 12, 16, 17.28, 14.04, 4);
-    private static readonly Dimensions Medium = new(320, 130, 85, 12, 16, 18.36, 15.12, 4);
-    private static readonly Dimensions Regular = new(350, 140, 90, 14, 18, 19.44, 16.20, 5);
-    private static readonly Dimensions Large = new(400, 160, 100, 16, 20, 21.60, 17.28, 6);
+    private static readonly Dimensions Compact = new(280, 120, 80, 12, 16, 17.28, 14.04, 4, 11.88, 15.12, 12.96, 38);
+    private static readonly Dimensions Medium = new(320, 130, 85, 12, 16, 18.36, 15.12, 4, 12.96, 15.12, 12.96, 38);
+    private static readonly Dimensions Regular = new(350, 140, 90, 14, 18, 19.44, 16.20, 5, 14.04, 16.20, 14.04, 40);
+    private static readonly Dimensions Large = new(400, 160, 100, 16, 20, 21.60, 17.28, 6, 15.12, 17.28, 15.12, 40);
     private Dimensions size = Regular;
     public Dimensions Size => size;
 
@@ -46,6 +47,7 @@ internal sealed class ContinuationCard(LibraryEntry entry, ContinuationLayout la
     }
 
     public ContinuationLayout Layout => layout;
+    public string WatchedLabel => $"{Math.Clamp(Math.Round(Percent, MidpointRounding.AwayFromZero), 1, 99)}% watched";
     private Episode? DisplayedEpisode => Entry.NextEpisode ?? metadata;
     public string EpisodeTitle => DisplayedEpisode?.Title ?? "";
     public Visibility HasEpisodeTitle => EpisodeTitle.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
