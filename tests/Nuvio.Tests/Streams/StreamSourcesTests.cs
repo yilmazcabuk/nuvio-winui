@@ -12,6 +12,30 @@ public sealed class StreamSourcesTests
     private static readonly LibraryTitle Show = new("show", "series", "Series");
 
     [Fact]
+    public async Task PlayerMenuKeepsEpisodeIdentitiesAcrossReloadAndSeasonBoundary()
+    {
+        var fixture = new Provider();
+        var catalog = new ProfileCatalog(new(fixture), fixture);
+        using var plugins = new ProfilePlugins(fixture, fixture);
+        await catalog.InstallAsync("one");
+        var sources = new StreamSources(catalog, plugins);
+        var now = DateTimeOffset.UnixEpoch;
+        Episode[] order = [new("first", 1, 1, ""), new("last", 1, 2, ""),
+            new("premiere", 2, 1, "") { Released = now.AddMinutes(1) }];
+        var menu = new PlaybackSources(sources, Show, null, order[0], order, now);
+        Assert.Equal("one:first", Assert.Single(await menu.LoadAsync(false, default)).Name);
+        Assert.Equal("one:last", Assert.Single(await menu.LoadAsync(true, default)).Name);
+        var finale = menu.Advance(now);
+        Assert.Equal(order[1], finale.Current);
+        Assert.Null(finale.Next);
+        Assert.Empty(await finale.LoadAsync(true, default));
+        Assert.Equal(order[2], menu.Advance(now.AddMinutes(1)).Next);
+        var conflict = new PlaybackSources(sources, Show, null, order[0],
+            [order[0], order[1], order[1] with { VideoId = "other" }], now);
+        Assert.Null(conflict.Next);
+    }
+
+    [Fact]
     public async Task ResolvesProviderLocalIdsAndSkipsAmbiguousOrDisabledSources()
     {
         var fixture = new Provider();
