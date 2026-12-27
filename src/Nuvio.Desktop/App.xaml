@@ -2,6 +2,7 @@
     x:Class="Nuvio.Desktop.App"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Nuvio.Desktop"
     RequestedTheme="Dark">
     <Application.Resources>
         <ResourceDictionary>
@@ -9,6 +10,7 @@
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls"/>
                 <ResourceDictionary Source="Theme.xaml"/>
             </ResourceDictionary.MergedDictionaries>
+            <local:TitleBarLayout x:Key="TitleBarLayout"/>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

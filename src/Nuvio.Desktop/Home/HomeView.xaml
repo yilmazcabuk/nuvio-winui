@@ -168,40 +168,41 @@
     </UserControl.Resources>
     <Grid Background="{StaticResource Surface}">
         <Grid x:Name="Front">
-            <ScrollViewer x:Name="Feed" Visibility="{Binding Populated}" HorizontalContentAlignment="Stretch">
-                <Grid>
-                    <Grid x:Name="Artwork" VerticalAlignment="Top">
-                        <art:CoverImage SourcePath="{Binding Featured.Backdrop}" VideoPath="{Binding Featured.VideoPath}" DecodeWidth="1920"/>
-                        <Rectangle>
-                            <Rectangle.Fill>
-                                <LinearGradientBrush EndPoint="1,0">
-                                    <GradientStop Color="#F50D0D0F" Offset="0"/>
-                                    <GradientStop Color="#E60D0D0F" Offset=".08"/>
-                                    <GradientStop Color="#C20D0D0F" Offset=".16"/>
-                                    <GradientStop Color="#8A0D0D0F" Offset=".26"/>
-                                    <GradientStop Color="#4D0D0D0F" Offset=".36"/>
-                                    <GradientStop Color="#1F0D0D0F" Offset=".46"/>
-                                    <GradientStop Color="#000D0D0F" Offset=".54"/>
-                                </LinearGradientBrush>
-                            </Rectangle.Fill>
-                        </Rectangle>
-                        <Rectangle Height="160" VerticalAlignment="Top">
-                            <Rectangle.Fill>
-                                <LinearGradientBrush EndPoint="0,1">
-                                    <GradientStop Color="#D10D0D0F" Offset="0"/>
-                                    <GradientStop Color="#000D0D0F" Offset="1"/>
-                                </LinearGradientBrush>
-                            </Rectangle.Fill>
-                        </Rectangle>
-                        <Rectangle Height="300" VerticalAlignment="Bottom">
-                            <Rectangle.Fill>
-                                <LinearGradientBrush EndPoint="0,1">
-                                    <GradientStop Color="#000D0D0F" Offset="0"/>
-                                    <GradientStop Color="#FF0D0D0F" Offset="1"/>
-                                </LinearGradientBrush>
-                            </Rectangle.Fill>
-                        </Rectangle>
-                    </Grid>
+            <Grid Visibility="{Binding Populated}">
+                <Grid x:Name="Artwork" VerticalAlignment="Top" IsHitTestVisible="False"
+                      Margin="{Binding BackdropMargin, Source={StaticResource TitleBarLayout}}">
+                    <art:CoverImage SourcePath="{Binding Featured.Backdrop}" VideoPath="{Binding Featured.VideoPath}" DecodeWidth="1920"/>
+                    <Rectangle>
+                        <Rectangle.Fill>
+                            <LinearGradientBrush EndPoint="1,0">
+                                <GradientStop Color="#F50D0D0F" Offset="0"/>
+                                <GradientStop Color="#E60D0D0F" Offset=".08"/>
+                                <GradientStop Color="#C20D0D0F" Offset=".16"/>
+                                <GradientStop Color="#8A0D0D0F" Offset=".26"/>
+                                <GradientStop Color="#4D0D0D0F" Offset=".36"/>
+                                <GradientStop Color="#1F0D0D0F" Offset=".46"/>
+                                <GradientStop Color="#000D0D0F" Offset=".54"/>
+                            </LinearGradientBrush>
+                        </Rectangle.Fill>
+                    </Rectangle>
+                    <Rectangle Height="160" VerticalAlignment="Top">
+                        <Rectangle.Fill>
+                            <LinearGradientBrush EndPoint="0,1">
+                                <GradientStop Color="#D10D0D0F" Offset="0"/>
+                                <GradientStop Color="#000D0D0F" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Rectangle.Fill>
+                    </Rectangle>
+                    <Rectangle Height="300" VerticalAlignment="Bottom">
+                        <Rectangle.Fill>
+                            <LinearGradientBrush EndPoint="0,1">
+                                <GradientStop Color="#000D0D0F" Offset="0"/>
+                                <GradientStop Color="#FF0D0D0F" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Rectangle.Fill>
+                    </Rectangle>
+                </Grid>
+                <ScrollViewer x:Name="Feed" HorizontalContentAlignment="Stretch" Loaded="AttachArtworkScroll">
                     <StackPanel>
                         <Grid x:Name="Hero">
                             <StackPanel x:Name="HeroInfo" VerticalAlignment="Bottom" HorizontalAlignment="Left">
@@ -285,8 +286,8 @@
                             </ItemsControl>
                         </StackPanel>
                     </StackPanel>
-                </Grid>
-            </ScrollViewer>
+                </ScrollViewer>
+            </Grid>
             <StackPanel Visibility="{Binding Empty}" HorizontalAlignment="Center" VerticalAlignment="Center"
                         Spacing="16" Margin="82,30,40,30">
                 <Image Source="ms-appx:///Assets/Wordmark.png" Width="210" AutomationProperties.Name="Nuvio" Margin="0,0,0,18"/>

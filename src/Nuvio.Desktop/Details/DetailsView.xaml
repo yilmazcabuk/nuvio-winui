@@ -15,7 +15,7 @@
             <Setter Property="Background" Value="#D1222222"/>
         </Style>
     </UserControl.Resources>
-    <Grid x:Name="Scene">
+    <Grid x:Name="Scene" Margin="{Binding BackdropMargin, Source={StaticResource TitleBarLayout}}">
         <Grid.Background>
             <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
                 <GradientStop Offset="0" Color="#232326"/>
@@ -45,7 +45,7 @@
                 </LinearGradientBrush>
             </Border.Background>
         </Border>
-        <Grid RowDefinitions="Auto,*">
+        <Grid RowDefinitions="Auto,*" Padding="{Binding Inset, Source={StaticResource TitleBarLayout}}">
             <Button x:Name="Back" Margin="28,32,0,16" CornerRadius="24" Width="48" Height="48" Padding="0"
                     Background="#57000000" BorderThickness="0" Click="GoBack" AutomationProperties.Name="Back"
                     AutomationProperties.AutomationId="DetailsBack" ToolTipService.ToolTip="Back (Esc)">

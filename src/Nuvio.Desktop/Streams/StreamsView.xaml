@@ -22,7 +22,7 @@
             <Setter Property="Padding" Value="0"/>
         </Style>
     </UserControl.Resources>
-    <Grid>
+    <Grid Margin="{Binding BackdropMargin, Source={StaticResource TitleBarLayout}}">
         <art:CoverImage x:Name="Backdrop" DecodeWidth="1920"/>
         <Border IsHitTestVisible="False">
             <Border.Background>
@@ -33,7 +33,8 @@
                 </LinearGradientBrush>
             </Border.Background>
         </Border>
-        <Grid RowDefinitions="Auto,*" ColumnDefinitions="2*,3*">
+        <Grid RowDefinitions="Auto,*" ColumnDefinitions="2*,3*"
+              Padding="{Binding Inset, Source={StaticResource TitleBarLayout}}">
             <Button x:Name="Back" Style="{StaticResource IconButton}" Margin="20,12,0,4" Width="44" Height="44"
                     Background="#57000000" CornerRadius="22" Click="GoBack" AutomationProperties.Name="Back"
                     AutomationProperties.AutomationId="StreamsBack" ToolTipService.ToolTip="Back (Esc)">

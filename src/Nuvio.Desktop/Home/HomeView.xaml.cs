@@ -1,7 +1,9 @@
 using Microsoft.UI;
+using Microsoft.UI.Composition;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Hosting;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Nuvio.Application.Accounts;
@@ -18,6 +20,7 @@ public sealed partial class HomeView : UserControl
     private const double PagerHeight = 24;
     private readonly HomeViewModel model;
     private readonly WindowsSettingsPicker settingsPicker;
+    private CompositionPropertySet? feedMotion;
     private Task<ContentDialogResult>? openDialog;
 
     internal Task DialogClosed => openDialog ?? Task.CompletedTask;
@@ -144,6 +147,18 @@ public sealed partial class HomeView : UserControl
         ToolTipService.SetToolTip(Full, label);
     }
 
+    private void AttachArtworkScroll(object sender, RoutedEventArgs args)
+    {
+        // Only the backdrop extends outside the feed's viewport. Keep its motion in sync
+        // on the compositor so scrolled buttons never enter the native drag region.
+        feedMotion = ElementCompositionPreview.GetScrollViewerManipulationPropertySet(Feed);
+        ElementCompositionPreview.SetIsTranslationEnabled(Artwork, true);
+        var visual = ElementCompositionPreview.GetElementVisual(Artwork);
+        var scroll = visual.Compositor.CreateExpressionAnimation("feed.Translation.Y");
+        scroll.SetReferenceParameter("feed", feedMotion);
+        visual.StartAnimation("Translation.Y", scroll);
+    }
+
     private void Resize(object sender, SizeChangedEventArgs args)
     {
         var size = args.NewSize;
@@ -152,7 +167,7 @@ public sealed partial class HomeView : UserControl
         var wide = Math.Clamp(size.Width / Math.Max(size.Height, 1) * 9 / 16 - 1, 0, 1);
         var baseline = Math.Clamp(size.Width * .56, 460, 640 * scale);
         Hero.Height = baseline + (Math.Max(baseline, size.Height) - baseline) * wide;
-        Artwork.Height = Math.Max(Hero.Height, size.Height);
+        Artwork.Height = Math.Max(Hero.Height, size.Height) - Artwork.Margin.Top;
         HeroInfo.Margin = new Thickness(95 + 25 * wide, 0, 40, 40 + 152 * wide);
         Heading.FontSize = Math.Clamp(size.Width * .055, 30, 51.84 * scale);
         UpdatePagerVisibility();

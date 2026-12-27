@@ -8,7 +8,6 @@ using Nuvio.Domain.Accounts;
 using Nuvio.Domain.Migration;
 using Nuvio.Windows.Integration;
 using Windows.Graphics;
-using Windows.UI;
 
 namespace Nuvio.Desktop;
 
@@ -33,11 +32,12 @@ public sealed partial class MainWindow : Window
         InitializeWindows();
         if (AppWindowTitleBar.IsCustomizationSupported())
         {
+            // Keep the system drag region and caption buttons over the app's own background.
+            ExtendsContentIntoTitleBar = true;
             var bar = AppWindow.TitleBar;
-            var dark = Color.FromArgb(255, 13, 13, 13);
-            bar.BackgroundColor = bar.ButtonBackgroundColor = dark;
-            bar.InactiveBackgroundColor = bar.ButtonInactiveBackgroundColor = dark;
-            bar.ForegroundColor = bar.ButtonForegroundColor = Microsoft.UI.Colors.White;
+            bar.ButtonBackgroundColor = bar.ButtonInactiveBackgroundColor = Microsoft.UI.Colors.Transparent;
+            bar.ButtonForegroundColor = Microsoft.UI.Colors.White;
+            bar.ButtonInactiveForegroundColor = Microsoft.UI.Colors.LightGray;
         }
 
         var area = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
@@ -52,9 +52,40 @@ public sealed partial class MainWindow : Window
         Closed += (_, _) => services.Dispose();
     }
 
+    private void TrackTitleBar(XamlRoot root)
+    {
+        var layout = (TitleBarLayout)Microsoft.UI.Xaml.Application.Current.Resources["TitleBarLayout"];
+        var window = AppWindow;
+        root.Changed += Resize;
+        window.Changed += OnWindowChanged;
+        Closed += (_, _) =>
+        {
+            root.Changed -= Resize;
+            window.Changed -= OnWindowChanged;
+        };
+        Update();
+
+        void Resize(XamlRoot sender, XamlRootChangedEventArgs args) => Update();
+        void OnWindowChanged(AppWindow sender, AppWindowChangedEventArgs args)
+        {
+            if (args.DidPresenterChange) Update();
+        }
+
+        void Update()
+        {
+            // AppWindow reports physical pixels. XAML margins use effective pixels.
+            var height = window.Presenter.Kind == AppWindowPresenterKind.FullScreen
+                ? 0 : Math.Ceiling(window.TitleBar.Height / root.RasterizationScale);
+            if (height == layout.Inset.Top) return;
+            layout.SetHeight(height);
+            CaptionShade.Height = height * 2;
+        }
+    }
+
     private void Start(object sender, RoutedEventArgs args)
     {
         Root.Loaded -= Start;
+        if (ExtendsContentIntoTitleBar) TrackTitleBar(Root.XamlRoot);
         // Let WinUI finish window activation and the first layout before attaching a page.
         DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, OpenInitialPage);
     }

@@ -17,7 +17,8 @@
         <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent"/>
         <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#6E7178"/>
     </UserControl.Resources>
-    <Grid x:Name="Backdrop" SizeChanged="Resize">
+    <Grid x:Name="Backdrop" SizeChanged="Resize" Margin="{Binding BackdropMargin, Source={StaticResource TitleBarLayout}}"
+          Padding="{Binding Inset, Source={StaticResource TitleBarLayout}}">
         <Grid.Background>
             <LinearGradientBrush x:Name="Wash" MappingMode="Absolute">
                 <GradientStop Color="#21113B" Offset="0.00"/>
@@ -44,7 +45,9 @@
                            Foreground="{StaticResource SecondaryText}" Text="{loc:Label Key=ComposeAuthSignUpSubtitle}"/>
             </StackPanel>
         </Viewbox>
-        <Border x:Name="Pane" Grid.Column="1" Background="#06FFFFFF" BorderBrush="#12FFFFFF" BorderThickness="1,0,0,0">
+        <Border x:Name="Pane" Grid.Column="1" Background="#06FFFFFF" BorderBrush="#12FFFFFF" BorderThickness="1,0,0,0"
+                Margin="{Binding BackdropMargin, Source={StaticResource TitleBarLayout}}"
+                Padding="{Binding Inset, Source={StaticResource TitleBarLayout}}">
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                           VerticalContentAlignment="Center" HorizontalContentAlignment="Center">
                 <Viewbox x:Name="FormBox" Margin="0,30">

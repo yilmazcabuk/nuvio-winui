@@ -6,7 +6,7 @@
     xmlns:art="using:Nuvio.Desktop.Artwork"
     Foreground="{StaticResource PrimaryText}" FontFamily="{StaticResource BodyFace}"
     KeyDown="HandleKey">
-    <Grid Background="Black" SizeChanged="Resize">
+    <Grid Background="Black" SizeChanged="Resize" Margin="{Binding BackdropMargin, Source={StaticResource TitleBarLayout}}">
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup>
                 <VisualState x:Name="WidePicker"/>
@@ -51,7 +51,8 @@
         </Rectangle>
         <art:CoverImage x:Name="Backdrop" DecodeWidth="1600" Opacity="0.72"/>
         <ScrollViewer x:Name="Chooser" VerticalAlignment="Center" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
-                      VerticalContentAlignment="Center" HorizontalContentAlignment="Center">
+                      VerticalContentAlignment="Center" HorizontalContentAlignment="Center"
+                      Margin="{Binding Inset, Source={StaticResource TitleBarLayout}}">
             <StackPanel x:Name="Choices" Margin="16,56,16,32" HorizontalAlignment="Center">
                 <Image x:Name="Wordmark" Height="42" Source="ms-appx:///Assets/Wordmark.png"
                        HorizontalAlignment="Center" AutomationProperties.Name="Nuvio"/>
