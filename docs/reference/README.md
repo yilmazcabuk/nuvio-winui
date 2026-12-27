@@ -14,6 +14,7 @@
 | Catalog details | Capture pending | [Preview](winui/catalog-details.png) |
 | Movie marked watched | Capture pending | [Preview](winui/movie-actions.png) |
 | Guest settings | Capture pending | [Preview](winui/settings.png) |
+| Playback languages | Capture pending | [Preferred and secondary languages](winui/playback-languages.png) |
 | Movie streams | Capture pending | [Preview](winui/streams.png) |
 
 The WinUI captures use a 1920 × 1230 window including the system frame. Start the [published client](../../README.md#try-the-preview) with no arguments for sign-in. Use the offline catalog for Home and select **View Details** for the first title. Capture Home before the carousel advances at eight seconds.
@@ -23,6 +24,8 @@ The profile captures at `9c0d468` use a synthetic account with Alex (green, no P
 The Details and Streams captures show the same **The Last Eclipse** fixture in the self-contained x64 preview. The Details captures at `13c4de0` show the initial keyboard focus and the result of **More actions → Mark as watched**.
 
 The [Settings capture](winui/settings.png) at `61cc796` uses the offline guest catalog. Choose **Arctic Blue** and **Pure black background**, then select **Done**. Enter `eclipse` in Search and reopen Settings. The guest picker offers all 12 themes. Scroll past Library to see recent searches, preferred audio and subtitle languages and the preference transfer controls.
+
+For the [playback languages capture](winui/playback-languages.png) at `142ff3b`, use the offline catalog with the default theme. Set audio to **Czech** with **English** as the secondary choice. Set subtitles to **Chinese (Traditional)** with **Dutch** as the secondary choice. Choose **Done**, reopen Settings and scroll until **Playback** is at the top. The four choices should remain visible above **Profile preferences**.
 
 The [Card capture](winui/continue-watching.png) at `ed204d7` uses four synthetic movie checkpoints. The landscape cards follow the pinned [Kotlin component](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/components/HomeContinueWatchingSection.kt#L683-L889). Each measures 346 × 195 logical pixels at the reference size, with a 12-unit corner radius, 18-unit gap and a 3-unit progress line.
 
