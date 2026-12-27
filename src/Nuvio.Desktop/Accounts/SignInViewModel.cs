@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.UI.Xaml;
 using Nuvio.Application.Accounts;
 using Nuvio.Domain.Accounts;
+using Nuvio.Application.Localization;
 
 namespace Nuvio.Desktop.Accounts;
 
@@ -28,14 +29,15 @@ internal sealed class SignInViewModel : ObservableObject
     public Visibility ShowRegistration => selection?.SignupEnabled == false ? Visibility.Collapsed : Visibility.Visible;
     public bool CanSubmit => Available && selection?.PasswordEnabled != false;
     public bool CanForget { get; private set; }
-    public string Heading => registering ? "Create Account" : "Welcome Back";
-    public string Subtitle => registering ? "Sign up to sync your data across devices" : "Sign in to access your library and progress";
+    public string Heading => UiStrings.Current[registering ? LabelKey.ComposeAuthCreateAccount : LabelKey.ComposeAuthWelcomeBack];
+    public string Subtitle => UiStrings.Current[registering ? LabelKey.ComposeAuthSignUpSubtitle : LabelKey.ComposeAuthSignInSubtitle];
     public string SubmitLabel => restoring ? "Restoring session…" :
-        pending != null && !linking ? "Please wait…" : registering ? "Create Account" : "Sign In";
-    public string Prompt => registering ? "Already have an account?" : "Don't have an account?";
-    public string ToggleLabel => registering ? "Sign In" : "Sign Up";
-    public string LinkLabel => restoring ? "Cancel" :
-        linking ? (code is null ? "Cancel" : $"Code  {code}     ·     Cancel") : "Sign In with Link";
+        pending != null && !linking ? "Please wait…" :
+        UiStrings.Current[registering ? LabelKey.ComposeAuthCreateAccount : LabelKey.ComposeAuthSignIn];
+    public string Prompt => UiStrings.Current[registering ? LabelKey.ComposeAuthAlreadyHaveAccount : LabelKey.ComposeAuthDontHaveAccount];
+    public string ToggleLabel => UiStrings.Current[registering ? LabelKey.ComposeAuthSignIn : LabelKey.ComposeAuthSignUp];
+    public string LinkLabel => restoring || linking && code is null ? UiStrings.Current[LabelKey.ActionCancel] :
+        linking ? $"Code  {code}     ·     {UiStrings.Current[LabelKey.ActionCancel]}" : UiStrings.Current[LabelKey.ComposeAuthLinkSignIn];
     public Visibility SigningUp => registering ? Visibility.Visible : Visibility.Collapsed;
     public Visibility ShowLink => registering || selection?.LinkEnabled == false ? Visibility.Collapsed : Visibility.Visible;
     public Visibility HasError => string.IsNullOrEmpty(Error) ? Visibility.Collapsed : Visibility.Visible;

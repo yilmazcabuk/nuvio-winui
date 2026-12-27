@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using Nuvio.Application.Accounts;
+using Nuvio.Application.Localization;
 using Nuvio.Domain.Accounts;
 using Windows.UI;
 
@@ -12,7 +13,7 @@ namespace Nuvio.Desktop.Profiles;
 internal sealed class ProfileCard(AccountProfile? profile, bool managing, IReadOnlyList<ProfileAvatar> avatars, string server)
 {
     public AccountProfile? Profile => profile;
-    public string Name { get; } = profile == null ? "Add Profile" :
+    public string Name { get; } = profile == null ? UiStrings.Current[LabelKey.ComposeProfileAddProfile] :
         string.IsNullOrWhiteSpace(profile.Name) ? $"Profile {profile.ProfileIndex}" : profile.Name.Trim();
     public string Initial => profile == null ? "" : StringInfo.GetNextTextElement(Name).ToUpperInvariant();
     public string? Image { get; } = profile?.AvatarUrl ?? avatars.FirstOrDefault(a => a.Id == profile?.AvatarId)?.Url;
@@ -51,8 +52,9 @@ internal sealed class ProfilePickerViewModel : ObservableObject
     public ProfileCard? Locked { get; private set; }
     public bool Managing { get; private set; }
     public string Server => session.Server;
-    public string ManageLabel => Managing ? "Done" : "Manage Profiles";
-    public string Heading => Locked == null ? "Who's watching?" : $"Enter PIN for {Locked.Name}";
+    public string ManageLabel => UiStrings.Current[Managing ? LabelKey.ActionDone : LabelKey.ProfileManageProfiles];
+    public string Heading => Locked == null ? UiStrings.Current[LabelKey.ProfileWhoIsWatching] :
+        UiStrings.Current.Format(LabelKey.PinEnterFor, Locked.Name);
     public string BusyLabel => Managing ? "Updating profiles…" : "Opening your profile…";
     public IReadOnlyList<ProfileAvatar> Avatars { get; private set; } = [];
     private IReadOnlyList<ProfileBackground>? backgrounds;
