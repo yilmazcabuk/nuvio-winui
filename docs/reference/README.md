@@ -17,7 +17,9 @@ The WinUI captures use a 1920 × 1230 window including the system frame. Start t
 
 The profile captures at `9c0d468` use a synthetic account with Alex (green, no PIN) and River (purple, PIN enabled). Choose **Manage Profiles**, then Alex. The fixture has empty artwork catalogs, so the picker uses initials and the editor disables the background list. The [original picker](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/commonMain/kotlin/com/nuvio/app/features/profiles/ProfileSelectionScreen.kt#L391-L497) places a 34-unit pencil badge at the lower right in edit mode. The 30-unit lock appears only in selection mode. WinUI uses native focus indicators, controls and icon glyphs. Matching Kotlin screenshots and movement checks are still pending.
 
-The Details and Streams captures show the same **The Last Eclipse** fixture in the self-contained x64 preview. The Details captures at `13c4de0` show the initial keyboard focus and the result of **More actions → Mark as watched**. The Settings capture uses an empty guest profile with Continue Watching turned off and fullscreen playback turned on. Scroll below Playback to reach import, export and reset.
+The Details and Streams captures show the same **The Last Eclipse** fixture in the self-contained x64 preview. The Details captures at `13c4de0` show the initial keyboard focus and the result of **More actions → Mark as watched**.
+
+The [Settings capture](winui/settings.png) at `61cc796` uses the offline guest catalog. Choose **Arctic Blue** and **Pure black background**, then select **Done**. Enter `eclipse` in Search and reopen Settings. The guest picker offers all 12 themes. Scroll past Library to see recent searches, preferred audio and subtitle languages and the preference transfer controls.
 
 The stream capture reflects `1d7974e`. Select **Play** in Details and connect a loopback add-on that returns two movie sources for `movie-0`. The sample labels are **Test Cinema** (1080p · English) and **Backup** (720p · English). They are synthetic and make no claims about decoded resolution.
 
