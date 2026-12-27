@@ -4,7 +4,8 @@ namespace Nuvio.Infrastructure.Storage;
 
 /// <summary>Serialize edits to each preview collection and atomically publish complete snapshots.</summary>
 internal sealed class JsonProfileFile<T>(
-    string previewDirectory, string collection, Action<IReadOnlyList<T>, int> validate)
+    string previewDirectory, string collection, Action<IReadOnlyList<T>, int> validate,
+    Func<int, CancellationToken, Task<IReadOnlyList<T>>>? initial = null)
 {
     private static readonly SemaphoreSlim Writer = new(1, 1);
     private static readonly JsonSerializerOptions Json = new()
@@ -30,8 +31,10 @@ internal sealed class JsonProfileFile<T>(
             validate(entries, profileId);
             return entries;
         }
-        catch (FileNotFoundException) { return []; }
-        catch (DirectoryNotFoundException) { return []; }
+        catch (IOException error) when (error is FileNotFoundException or DirectoryNotFoundException)
+        {
+            return initial == null ? [] : await initial(profileId, cancellationToken).ConfigureAwait(false);
+        }
         catch (JsonException error)
         {
             throw new InvalidDataException($"Could not read the saved {collection} list.", error);

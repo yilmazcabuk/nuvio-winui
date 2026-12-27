@@ -38,7 +38,7 @@ public sealed class JsonPlaybackProgressStore(string previewDirectory) : IPlayba
             return update;
         }, cancellationToken);
 
-    private static void Validate(IReadOnlyList<PlaybackProgress> entries, int profileId)
+    internal static void Validate(IEnumerable<PlaybackProgress> entries, int profileId)
     {
         var keys = new HashSet<(bool Catalog, string Key)>();
         foreach (var entry in entries)
