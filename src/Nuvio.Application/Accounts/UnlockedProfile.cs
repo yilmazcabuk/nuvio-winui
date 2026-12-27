@@ -10,6 +10,7 @@ public sealed partial class UnlockedProfile : ILibraryRemote
     private readonly IAccountConnection connection;
     private ILibraryRemote Remote => connection.Library;
     private readonly Func<bool> current;
+    private volatile bool retired;
     public AccountProfile Profile { get; }
     private IReadOnlyList<LibraryTitle> legacyTitles = [];
     public IReadOnlyList<LibraryTitle> LegacyTitles
@@ -39,8 +40,12 @@ public sealed partial class UnlockedProfile : ILibraryRemote
     private void Check(int slot, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
+        if (retired) throw Retired();
         if (slot != Profile.ProfileIndex || !current()) throw new AccountException("Unlock this profile again.");
     }
+
+    private static AccountException Retired() =>
+        new("The profile changed on the server. Select a profile again.") { ProfileRetired = true };
 
     private async Task<T> ReadAsync<T>(int slot, CancellationToken ct, Func<Task<T>> request)
     {
@@ -72,9 +77,14 @@ public sealed partial class UnlockedProfile : ILibraryRemote
     {
         // A different device may have deleted the profile and assigned its slot to a new one.
         var profiles = await ReadAsync(slot, ct, () => connection.ProfilesAsync(ct)).ConfigureAwait(false);
-        if (profiles.Count(p => p?.ProfileIndex == slot) != 1 ||
-            !profiles.Any(p => p?.ProfileIndex == slot && p.Id == Profile.Id && p.PinEnabled == Profile.PinEnabled))
-            throw new AccountException("The profile changed on the server. Select a profile again.");
+        AccountService.ValidateDirectory(profiles);
+        if (!profiles.Any(p => p.ProfileIndex == slot && p.Id == Profile.Id && p.PinEnabled == Profile.PinEnabled))
+        {
+            // A successful conflicting lookup permanently invalidates this unlock, even if the slot changes back.
+            retired = true;
+            throw Retired();
+        }
+        Check(slot, ct);
     }
 
     public async Task PushAsync(int slot, IReadOnlyList<LibraryTitle> items, CancellationToken ct)

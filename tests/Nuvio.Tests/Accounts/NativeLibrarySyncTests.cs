@@ -117,6 +117,7 @@ public sealed partial class NativeAccountTests
         handler.Reply(Library);
         handler.Reply(Profiles.Replace("profile-1", "another-id"));
         await Assert.ThrowsAsync<AccountException>(() => profile.SnapshotAsync(1, default));
+        (_, profile) = await OpenFirstProfileAsync();
         handler.Reply("""
             {"events":[{"event_id":29,"operation":"delete","item":{"content_id":"film-1","content_type":"movie","name":""}}],
              "has_more":false,"next_cursor":29}
@@ -131,10 +132,13 @@ public sealed partial class NativeAccountTests
         var (_, profile) = await OpenFirstProfileAsync();
         handler.Reply(Profiles.Replace("profile-1", "another-id"));
         await Assert.ThrowsAsync<AccountException>(() => profile.DeleteAsync(1, "movie", default));
+        Assert.DoesNotContain(handler.Calls, call => call.Method == "DELETE");
+        (_, profile) = await OpenFirstProfileAsync();
+        handler.Calls.Clear();
         handler.Reply(Profiles.Replace("\"pin_enabled\":false", "\"pin_enabled\":true"));
         await Assert.ThrowsAsync<AccountException>(() =>
             profile.PushAsync(1, [new LibraryTitle("movie", "movie", "Example")], default));
-        Assert.All(handler.Calls.Skip(3), call => Assert.Equal("GET", call.Method));
+        Assert.Equal("GET", Assert.Single(handler.Calls).Method);
     }
 
     [Fact]

@@ -25,7 +25,7 @@ public interface IProviderDirectoryRemote
 public sealed partial class UnlockedProfile
 {
     private volatile bool providerOwnerUnverified;
-    internal bool ProvidersAvailable => !providerOwnerUnverified && current() && connection is IProviderDirectoryRemote;
+    internal bool ProvidersAvailable => !retired && !providerOwnerUnverified && current() && connection is IProviderDirectoryRemote;
 
     internal async Task<IReadOnlyList<RemoteProvider>> ReadProvidersAsync(ProviderList list, CancellationToken ct)
     {

@@ -124,6 +124,7 @@ public sealed partial class NativeAccountTests
         handler.Reply(WinUISettings);
         handler.Reply(Profiles.Replace("profile-1", "another-id"));
         await Assert.ThrowsAsync<AccountException>(() => profile.ReadSettingsAsync(1, default));
+        (_, profile) = await OpenFirstProfileAsync();
         handler.Reply(WinUISettings);
         handler.Reply(Profiles);
         var basis = await profile.ReadSettingsAsync(1, default);

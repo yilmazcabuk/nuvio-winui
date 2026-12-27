@@ -206,6 +206,7 @@ public sealed partial class NativeAccountTests
         handler.Reply(Profiles.Replace("profile-1", "replacement"));
         await Assert.ThrowsAsync<AccountException>(() => profile.PushProgressAsync(1, [ProgressRow], default));
         Assert.DoesNotContain(handler.Calls, call => call.Method == "PUT");
+        (session, profile) = await OpenFirstProfileAsync();
         handler.Reply("""{"entries":[],"cursor":2}""");
         handler.Reply(Profiles.Replace("\"pin_enabled\":false", "\"pin_enabled\":true"));
         await Assert.ThrowsAsync<AccountException>(() => profile.ProgressSnapshotAsync(1, default));
