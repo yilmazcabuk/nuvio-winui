@@ -34,4 +34,21 @@ A private desktop run used a fresh `NUVIO_TEST_PROFILE` GUID in 32-digit form an
 
 A separate single-thread probe loaded the Windows adapter from the final administrative image and used the native Windows execution-state call. The thread held system and display requests during playback (`0x80000003`) and released both on pause and disposal (`0x80000000`). The probe exited immediately without changing a power plan or waiting for a physical sleep transition.
 
-Sandbox runs suppress real notification icons, shortcut changes, Discord connections, display wake and access to the old profile. Explorer tray interactions, live Discord, OS protocol dispatch, hardware sleep prevention, physical monitor disconnect and native crash dumps remain separate release checks.
+Sandbox runs suppress real notification icons, shortcut changes, Discord connections, display wake and access to the old profile.
+
+### Shell activation from an extracted MSI
+
+Use the [administrative extraction and verification steps](windows-installer.md#build-and-inspect) first. Keep the extracted MSI database beside `PFiles64`. Set `$image` to the verified `PFiles64\Nuvio` directory. Publish the [self-contained test executable](windows-installer.md#non-installing-rehearsal), then invoke it directly.
+
+```powershell
+& ./artifacts/installer-check/InstallerImage.exe --isolated-activation $image
+if ($LASTEXITCODE) { throw 'Private desktop activation failed.' }
+```
+
+The [isolated probe](../tests/InstallerImage/IsolatedActivation.cs) uses a private Windows desktop, a new test profile and a temporary, volatile current-user key outside `Software\Classes`. It passes a neutral local document and the key handle to [ShellExecuteEx](https://learn.microsoft.com/en-us/windows/win32/api/shellapi/ns-shellapi-shellexecuteinfow). The test verb checks the desktop, ticket and profile before starting the verified client with one of two fixed command-line arguments, `nuvio://downloads` or `stremio://127.0.0.1:1/manifest.json`. Windows receives no URL for default-app resolution. This run stays at sign-in and uses local IPC. It never installs a provider or signs in.
+
+On Windows x64 the probe through `da3ed10` passed six launches on the Stage 6 administrative image. For each scheme it verified a cold launch, a repeated launch while running and restoration of the minimized window by the opposite scheme. The [frame check](../tests/InstallerImage/Activation.cs) matched the Nuvio title and owner process ID because a transient WinUI window can appear first. The process loaded the bundled CLR and XAML libraries. The two owners exited cleanly, the IPC descriptors disappeared and only empty lock files remained before cleanup. The probe verified removal of each temporary class and deleted its sandbox. Actual installed handler registration still requires the [disposable Windows exercise](windows-installer.md#actual-installation-on-disposable-systems).
+
+### Explorer and display wake
+
+The [native shell probe](../tests/PlayerControls.Native/WindowsShellChecks.cs) passed seven Windows checks. Reuse the [native test build](player-controls.md) with `--check-windows-shell`. Explorer accepted the temporary playback icon and paused tooltip. A synthetic callback to the probe's own window triggered Open, then a late callback after disposal produced no action. Windows reported both display and system wake during playback and released them at idle and disposal. Physical tray menu input, real sleep prevention, live Discord, monitor removal and native crash dumps still require separate checks.
