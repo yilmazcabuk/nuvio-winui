@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Nuvio.Application.Party;
 using Nuvio.Application.Playback;
 using Nuvio.Application.Player;
+using Nuvio.Application.Servers;
 using Nuvio.Application.Tracking;
 
 namespace Nuvio.Desktop.Player;
@@ -12,6 +13,7 @@ internal sealed class PlaybackHost
     private readonly PlaybackCoordinator coordinator;
     private readonly TrackingService? tracking;
     private readonly PartyService? party;
+    private readonly ServerPlayback? server;
     private TrackingPlayback? reports;
     private Task? close;
     private readonly DispatcherTimer checkpoint = new() { Interval = TimeSpan.FromSeconds(15) };
@@ -26,11 +28,13 @@ internal sealed class PlaybackHost
     public event Action? SaveFailed;
     public event Action? CheckpointSaved;
 
-    public PlaybackHost(PlaybackCoordinator coordinator, TrackingService? tracking = null, PartyService? party = null)
+    public PlaybackHost(PlaybackCoordinator coordinator, TrackingService? tracking = null, PartyService? party = null,
+        ServerPlayback? server = null)
     {
         this.coordinator = coordinator;
-        this.tracking = tracking;
-        this.party = party;
+        this.server = server;
+        this.tracking = server == null ? tracking : null;
+        this.party = server == null ? party : null;
         checkpoint.Tick += OnCheckpoint;
     }
 
@@ -44,17 +48,20 @@ internal sealed class PlaybackHost
         view.FullscreenRequested += (_, _) => ToggleFullscreen?.Invoke();
         view.Paused += OnCheckpoint;
         reports = tracking?.StartPlayback(request.Session);
-        if (reports != null)
-        {
-            view.Sample += Report;
-            view.Seeking += reports.Seek;
-        }
+        if (reports != null || server != null) view.Sample += Report;
+        if (reports != null) view.Seeking += reports.Seek;
+        if (server != null) view.Seeking += server.Seek;
         checkpoint.Start();
         return view;
     }
 
-    private void Report(PlaybackSnapshot state) => reports?.Update(
-        (long)state.Position.TotalMilliseconds, (long)state.Duration.TotalMilliseconds, state.IsPaused, state.IsEnded);
+    private void Report(PlaybackSnapshot state)
+    {
+        long position = (long)state.Position.TotalMilliseconds;
+        long duration = (long)state.Duration.TotalMilliseconds;
+        reports?.Update(position, duration, state.IsPaused, state.IsEnded);
+        server?.Update(position, duration, state.IsPaused, state.IsEnded);
+    }
 
     private async void OnCheckpoint(object? sender, object args)
     {
@@ -92,10 +99,12 @@ internal sealed class PlaybackHost
                 view.Paused -= OnCheckpoint;
                 view.Sample -= Report;
                 if (reports != null) view.Seeking -= reports.Seek;
+                if (server != null) view.Seeking -= server.Seek;
                 view.Detach();
             }
         }
         return close ??= Task.WhenAll(coordinator.CloseAsync(exitingApp),
-            reports?.DisposeAsync().AsTask() ?? Task.CompletedTask);
+            reports?.DisposeAsync().AsTask() ?? Task.CompletedTask,
+            server?.DisposeAsync().AsTask() ?? Task.CompletedTask);
     }
 }
