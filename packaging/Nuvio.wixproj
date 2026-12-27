@@ -2,7 +2,7 @@
   <PropertyGroup>
     <InstallerPlatform>x64</InstallerPlatform>
     <OutputName>Nuvio-Windows-x64-0.1.45-beta</OutputName>
-    <PublishDirectory Condition="'$(PublishDirectory)' == ''">$(MSBuildThisFileDirectory)..\artifacts\stage5-x64</PublishDirectory>
+    <PublishDirectory Condition="'$(PublishDirectory)' == ''">$(MSBuildThisFileDirectory)..\artifacts\win-x64</PublishDirectory>
     <DefineConstants>PublishDirectory=$([System.IO.Path]::GetFullPath('$(PublishDirectory)'))</DefineConstants>
   </PropertyGroup>
   <Target Name="RequirePublishedApplication" BeforeTargets="BeforeBuild">
