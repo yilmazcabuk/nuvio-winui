@@ -22,6 +22,7 @@ public sealed partial class HomeView : UserControl
     private bool covered;
     private Button active = null!;
     public event Action<LibraryEntry>? DetailsRequested;
+    public event Action<LibraryEntry>? ContinueRequested;
     public event Action? OpenRequested;
     public event Action? ProviderRequested;
     public event Action? SyncRequested;
@@ -206,6 +207,8 @@ public sealed partial class HomeView : UserControl
     }
 
     private void Inspect(object sender, ItemClickEventArgs args) => DetailsRequested?.Invoke(((TitleCard)args.ClickedItem).Entry);
+    private void InspectContinuation(object sender, ItemClickEventArgs args) =>
+        ContinueRequested?.Invoke(((TitleCard)args.ClickedItem).Entry);
     private void Search(object sender, TextChangedEventArgs args) => model.Search(Query.Text, ReferenceEquals(active, SearchTab));
     private void ConfigureProvider(object sender, RoutedEventArgs args) => ProviderRequested?.Invoke();
     private void SignOut(object sender, RoutedEventArgs args) => ExitRequested?.Invoke();

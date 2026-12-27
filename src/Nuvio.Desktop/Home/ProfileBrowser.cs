@@ -38,16 +38,18 @@ internal sealed class ProfileBrowser
         this.window = window;
         this.model = model;
         home = new HomeView(model, window.Id);
-        model.ContinuationChanged += () =>
+        model.ContinuationChanged += id =>
         {
-            if (!cancelled && overlay.Content is DetailsView active && model.Find(active.Entry) is { } updated)
+            if (!cancelled && overlay.Content is DetailsView active &&
+                (id == null || id == active.Entry.Title.ContentId) && model.Find(active.Entry) is { } updated)
                 active.UpdateEntry(updated);
         };
         home.SetFullscreen(Fullscreen);
         home.ExitRequested += signOut;
         home.SwitchRequested += switchProfile;
         home.FullscreenRequested += ToggleFullscreen;
-        home.DetailsRequested += Inspect;
+        home.DetailsRequested += entry => Inspect(entry);
+        home.ContinueRequested += entry => Inspect(entry, true);
         home.ProviderRequested += () => RunAsync(ConfigureAsync);
         home.SyncRequested += () => model.RequestSync(reconcile: true);
         home.OpenRequested += () => RunAsync(async () =>
@@ -115,7 +117,7 @@ internal sealed class ProfileBrowser
         }
     }
 
-    private void Inspect(LibraryEntry entry)
+    private void Inspect(LibraryEntry entry, bool resume = false)
     {
         if (busy || cancelled) return;
         entry = model.Find(entry) ?? entry;
@@ -153,6 +155,8 @@ internal sealed class ProfileBrowser
             });
         }
         ShowOverlay(details);
+        if (resume && !LibraryQuery.OpenContinuationDetails(entry, profile.Settings.Current.WatchAction))
+            RunAsync(() => entry.File is { } file ? PlayAsync(profile.Library.LocalPlayback(file)) : FindSourcesAsync(details));
     }
 
     private async Task EditHistoryAsync(DetailsView details, Task edit)

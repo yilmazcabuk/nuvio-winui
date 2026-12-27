@@ -11,13 +11,16 @@ using Nuvio.Domain.Library;
 
 namespace Nuvio.Desktop.Home;
 
-internal sealed class TitleCard(LibraryEntry entry)
+internal sealed class TitleCard(LibraryEntry entry, bool useEpisodeThumbnails = true)
 {
     public LibraryEntry Entry => entry;
     public string Name => entry.Title.Name;
     public string EpisodeLabel => entry.NextEpisode is { } next ? $"S{next.Season} E{next.Number}" :
         entry.Progress?.Session is { SeasonNumber: int s, EpisodeNumber: int e } ? $"S{s} E{e}" : "";
     public string EpisodeTitle => entry.NextEpisode?.Title ?? "";
+    public string ContinuationSubtitle => EpisodeLabel.Length != 0 ? EpisodeLabel :
+        entry.File != null ? "Local video" : "Movie";
+    public Visibility HasSuggestion => entry.NextEpisode == null ? Visibility.Collapsed : Visibility.Visible;
     public Visibility HasEpisode => EpisodeLabel.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
     public Visibility HasEpisodeTitle => EpisodeTitle.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
     public string ContinuationName => $"{Name} {EpisodeLabel} · {Badge}";
@@ -25,6 +28,8 @@ internal sealed class TitleCard(LibraryEntry entry)
     {
         get
         {
+            if (entry.IsUpcoming && entry.NextEpisode?.Released is { } release)
+                return release.ToLocalTime().ToString("MMM d", CultureInfo.CurrentCulture);
             if (entry.NextEpisode != null) return "Next Up";
             if (entry.Progress is not { DurationMs: > 0 } saved) return "Resume";
             var minutes = Math.Max(1, (saved.DurationMs - saved.ResumePosition(0)) / 60000);
@@ -34,6 +39,10 @@ internal sealed class TitleCard(LibraryEntry entry)
     public string? VideoPath => entry.File?.Path;
     public string? Cover => entry.Title.Poster ?? entry.Title.Background;
     public string? Backdrop => entry.Title.Background ?? entry.Title.Poster;
+    private string? Thumbnail => useEpisodeThumbnails ? entry.NextEpisode?.Thumbnail : null;
+    public string? ContinuationImage => Thumbnail ?? Backdrop;
+    public string? WideImage => Thumbnail ?? Cover;
+    public string? PosterImage => Cover ?? Thumbnail;
     public string Description => entry.Title.Description ?? "";
     public string Rating => entry.Title.ImdbRating?.ToString("0.0", CultureInfo.InvariantCulture) ?? "";
     public Visibility HasRating => entry.Title.ImdbRating.HasValue ? Visibility.Visible : Visibility.Collapsed;
@@ -80,10 +89,12 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
     public IReadOnlyList<TitleCard> Movies { get; private set; } = [];
     public IReadOnlyList<TitleCard> Series { get; private set; } = [];
     public ObservableCollection<TitleCard> Recent { get; private set; } = [];
+    public ObservableCollection<TitleCard> Upcoming { get; private set; } = [];
     public IReadOnlyList<TitleCard> Results { get; private set; } = [];
     public Visibility Populated => entries.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     public Visibility Empty => entries.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     public Visibility HasRecent => Recent.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility HasUpcoming => Upcoming.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     public Visibility HasSaved => Saved.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     public Visibility HasMovies => Movies.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     public Visibility HasSeries => Series.Count > 0 ? Visibility.Visible : Visibility.Collapsed;

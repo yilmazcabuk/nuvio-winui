@@ -8,33 +8,44 @@ internal sealed partial class HomeViewModel
     private IReadOnlyList<LibraryEntry> resumes = [];
     private CancellationTokenSource? resolving;
 
-    public event Action? ContinuationChanged;
+    public event Action<string?>? ContinuationChanged;
 
     public async void RefreshNextUp()
     {
         resolving?.Cancel();
         suggestions.Clear();
-        Recent = new(resumes.Select(entry => new TitleCard(entry)));
+        var preferences = Settings.Current;
+        Recent = preferences.ShowContinueWatching ? new(resumes.Select(entry => new TitleCard(entry))) : [];
+        Upcoming = [];
         OnPropertyChanged(nameof(Recent));
+        OnPropertyChanged(nameof(Upcoming));
         OnPropertyChanged(nameof(HasRecent));
-        ContinuationChanged?.Invoke();
-        if (Lifetime.IsCancellationRequested || !Settings.Current.ShowContinueWatching || catalog.Current == null) return;
+        OnPropertyChanged(nameof(HasUpcoming));
+        ContinuationChanged?.Invoke(null);
+        if (Lifetime.IsCancellationRequested || !preferences.ShowContinueWatching || catalog.Current == null) return;
         using var request = CancellationTokenSource.CreateLinkedTokenSource(Lifetime);
         resolving = request;
         try
         {
-            await foreach (var item in nextUp.ResolveAsync(entries, Settings.HiddenNextUp, request.Token))
+            await foreach (var item in nextUp.ResolveAsync(entries, Settings.HiddenNextUp, request.Token,
+                preferences.ShowUnairedNextUp, preferences.PreferFurthestEpisode))
             {
                 if (request.IsCancellationRequested) return;
                 suggestions[item.Title.ContentId] = item;
                 // Preserve existing containers, artwork and scroll position as each provider reply arrives.
                 var previous = HasRecent;
-                var prior = Recent.FirstOrDefault(card => card.Entry.Completion?.Key == item.Completion!.Key);
-                if (prior != null) Recent.Remove(prior);
-                var index = LibraryQuery.NextUpPosition(Recent.Select(card => card.Entry), item);
-                if (index >= 0) Recent.Insert(index, new(item));
+                var hadUpcoming = HasUpcoming;
+                if (resumes.Count != 0 && item.Progress is { IsCompleted: false })
+                {
+                    var prior = Recent.FirstOrDefault(card => ReferenceEquals(card.Entry.Progress, item.Progress));
+                    if (prior != null) Recent.Remove(prior);
+                }
+                var row = LibraryQuery.SeparateUpcoming(item, preferences.WatchOrder) ? Upcoming : Recent;
+                var index = LibraryQuery.NextUpPosition(row.Select(card => card.Entry), item, preferences.WatchOrder);
+                if (index >= 0) row.Insert(index, new(item, preferences.UseEpisodeThumbnails));
                 if (previous != HasRecent) OnPropertyChanged(nameof(HasRecent));
-                ContinuationChanged?.Invoke();
+                if (hadUpcoming != HasUpcoming) OnPropertyChanged(nameof(HasUpcoming));
+                ContinuationChanged?.Invoke(item.Title.ContentId);
             }
         }
         catch (OperationCanceledException) when (request.IsCancellationRequested) { }

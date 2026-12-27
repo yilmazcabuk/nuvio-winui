@@ -50,7 +50,7 @@
             <Grid Width="346" Height="195" Margin="0,0,18,0" CornerRadius="12"
                   Background="{StaticResource PosterSurface}" AutomationProperties.Name="{Binding ContinuationName}">
                 <FontIcon Glyph="&#xE714;" FontSize="36" Foreground="{StaticResource MutedText}"/>
-                <art:CoverImage SourcePath="{Binding Backdrop}" VideoPath="{Binding VideoPath}" DecodeWidth="692"/>
+                <art:CoverImage SourcePath="{Binding ContinuationImage}" VideoPath="{Binding VideoPath}" DecodeWidth="692"/>
                 <Rectangle>
                     <Rectangle.Fill>
                         <LinearGradientBrush StartPoint="0,.45" EndPoint="0,1">
@@ -162,9 +162,15 @@
                         <StackPanel Margin="95,14,0,24">
                             <StackPanel x:Name="RecentSection" Visibility="Collapsed">
                                 <TextBlock Style="{StaticResource Section}" Text="Continue Watching"/>
-                                <GridView Style="{StaticResource Row}" ItemsSource="{Binding Recent}" Height="222"
+                                <GridView x:Name="RecentRow" Style="{StaticResource Row}" ItemsSource="{Binding Recent}" Height="222"
                                           ItemTemplate="{StaticResource ContinueCard}"
-                                          ItemClick="Inspect" AutomationProperties.Name="Continue Watching"/>
+                                          ItemClick="InspectContinuation" AutomationProperties.Name="Continue Watching"/>
+                            </StackPanel>
+                            <StackPanel Visibility="{Binding HasUpcoming}">
+                                <TextBlock Style="{StaticResource Section}" Text="Upcoming"/>
+                                <GridView x:Name="UpcomingRow" Style="{StaticResource Row}" ItemsSource="{Binding Upcoming}" Height="222"
+                                          ItemTemplate="{StaticResource ContinueCard}"
+                                          ItemClick="InspectContinuation" AutomationProperties.Name="Upcoming"/>
                             </StackPanel>
                             <StackPanel Visibility="{Binding HasSaved}">
                                 <TextBlock Style="{StaticResource Section}" Text="{Binding ShelfName}"/>
