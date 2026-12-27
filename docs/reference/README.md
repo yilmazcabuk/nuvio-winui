@@ -8,7 +8,8 @@
 | Manage Profiles | Capture pending | [Preview](winui/profiles.png) |
 | Edit profile | Capture pending | [Preview](winui/profile-editor.png) |
 | Guest Home | [Original](home.png) | [Preview](winui/home.png) |
-| Continue Watching | Capture pending | [Preview](winui/continue-watching.png) |
+| Continue Watching | Capture pending | [Card](winui/continue-watching.png) · [Wide](winui/continue-wide.png) · [Poster](winui/continue-poster.png) |
+| Continue Watching settings | Capture pending | [Layout picker](winui/continue-preferences.png) |
 | Catalog details | Capture pending | [Preview](winui/catalog-details.png) |
 | Movie marked watched | Capture pending | [Preview](winui/movie-actions.png) |
 | Guest settings | Capture pending | [Preview](winui/settings.png) |
@@ -22,11 +23,13 @@ The Details and Streams captures show the same **The Last Eclipse** fixture in t
 
 The [Settings capture](winui/settings.png) at `61cc796` uses the offline guest catalog. Choose **Arctic Blue** and **Pure black background**, then select **Done**. Enter `eclipse` in Search and reopen Settings. The guest picker offers all 12 themes. Scroll past Library to see recent searches, preferred audio and subtitle languages and the preference transfer controls.
 
-The [Continue Watching capture](winui/continue-watching.png) at `ed204d7` uses four synthetic movie checkpoints. The wide cards follow the pinned [Kotlin card component](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/components/HomeContinueWatchingSection.kt#L683-L889). At the reference size, each card is 346 × 195 logical pixels with a 12-unit corner radius, 18-unit gap and a 3-unit progress line. No matching offline Kotlin image has been captured. The installed reference starts an update check when Home becomes ready.
+The [Card capture](winui/continue-watching.png) at `ed204d7` uses four synthetic movie checkpoints. The landscape cards follow the pinned [Kotlin component](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/components/HomeContinueWatchingSection.kt#L683-L889). Each measures 346 × 195 logical pixels at the reference size, with a 12-unit corner radius, 18-unit gap and a 3-unit progress line.
+
+The [Wide](winui/continue-wide.png), [Poster](winui/continue-poster.png) and [picker](winui/continue-preferences.png) captures at `d1b1fa7` use the same checkpoints. At this size, Wide uses 350 × 140 cards with a 90-unit artwork strip. Poster uses a 176 × 261 artwork area. The [original responsive layout](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/components/HomeContinueWatchingSection.kt#L1263-L1337) changes Wide at 768, 1024 and 1440 logical pixels. Matching offline Kotlin captures are still pending. The installed reference starts an update check when Home becomes ready.
 
 ### Reproduce the Continue Watching fixture
 
-After publishing, use PowerShell 7 from the repository root. This seeds a fresh catalog sandbox. Scroll Home to 52% while **The Last Eclipse** is featured. The four badges should read **1h 10m left**, **41m left**, **1h 26m left** and **48m left**.
+After publishing, use PowerShell 7 from the repository root. This seeds a fresh catalog sandbox. Scroll Home to 52% while **The Last Eclipse** is featured. The four landscape badges should read **1h 10m left**, **41m left**, **1h 26m left** and **48m left**. Choose **Settings → Continue Watching → Wide** or **Poster**, then **Done**. Check that all four titles keep their order and progress. For the settings capture choose **Poster**, **Separate Upcoming Row** and **Details for Upcoming Only**. Scroll until the Continue Watching heading sits just below Settings.
 
 ```powershell
 $catalog = (Resolve-Path tests/VisualFixtures).Path
