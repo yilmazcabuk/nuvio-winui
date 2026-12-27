@@ -328,8 +328,18 @@
                                   MaxDropDownHeight="288" IsTextSearchEnabled="True"
                                   AutomationProperties.LabeledBy="{Binding ElementName=SecondarySubtitleLabel}"
                                   AutomationProperties.AutomationId="SecondarySubtitleLanguage"/>
-                        <TextBlock Style="{StaticResource Description}" Text="Playback tries your preferred language first, then your secondary language. Choose None for both to turn off subtitles."/>
+                        <TextBlock Style="{StaticResource Description}" Text="Playback tries your preferred language first, then your secondary language."/>
                     </StackPanel>
+                    <Border Height="1" Background="{StaticResource FineBorder}"/>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="0,9">
+                        <StackPanel Spacing="4">
+                            <TextBlock x:Name="ForcedLabel" Style="{StaticResource Label}" Text="Use forced subtitles"/>
+                            <TextBlock Style="{StaticResource Description}" Text="When audio matches your language, show only forced subtitles if available."/>
+                        </StackPanel>
+                        <ToggleSwitch x:Name="ForcedCaptions" Grid.Column="1" Style="{StaticResource Switch}"
+                                      AutomationProperties.LabeledBy="{Binding ElementName=ForcedLabel}"
+                                      AutomationProperties.AutomationId="UseForcedSubtitles"/>
+                    </Grid>
                 </StackPanel>
             </Border>
             <StackPanel x:Name="FileActions" Spacing="10">

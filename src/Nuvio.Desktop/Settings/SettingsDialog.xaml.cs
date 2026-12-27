@@ -25,6 +25,7 @@ public sealed partial class SettingsDialog : ContentDialog
     {
         "device" => "Device language",
         "original" => "Original language",
+        "forced" => "Forced",
         "default" => "Default (media file)",
         "none" => "None",
         "bn" => "Bengali",
@@ -140,6 +141,7 @@ public sealed partial class SettingsDialog : ContentDialog
         BlurNextUp.IsOn = value.BlurNextUp;
         ResumePromptOnLaunch.IsOn = value.ResumePromptOnLaunch;
         Fullscreen.IsOn = value.StartFullscreen;
+        ForcedCaptions.IsOn = value.UseForcedSubtitles;
         AudioLanguage.SelectedIndex = AudioChoices.Index(value.PreferredAudioLanguage);
         SubtitleLanguage.SelectedIndex = SubtitleChoices.Index(value.PreferredSubtitleLanguage);
         SecondaryAudio.SelectedIndex = SecondaryAudioChoices.Index(value.SecondaryAudioLanguage);
@@ -187,6 +189,7 @@ public sealed partial class SettingsDialog : ContentDialog
         BlurNextUp = BlurNextUp.IsOn,
         ResumePromptOnLaunch = ResumePromptOnLaunch.IsOn,
         StartFullscreen = Fullscreen.IsOn,
+        UseForcedSubtitles = ForcedCaptions.IsOn,
         Sort = SortOrder.SelectedIndex >= 0 ? SortChoices[SortOrder.SelectedIndex].Value : opened.Sort,
         Filter = WatchFilter.SelectedIndex >= 0 ? FilterChoices[WatchFilter.SelectedIndex].Value : opened.Filter,
         ColorTheme = ThemePicker.SelectedIndex >= 0 ? Themes[ThemePicker.SelectedIndex] : opened.ColorTheme,
