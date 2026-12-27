@@ -7,7 +7,7 @@ internal static unsafe partial class MpvNative
 {
     private const string Library = "libmpv-2.dll";
 
-    internal enum Format { Flag = 3, Double = 5 }
+    internal enum Format { String = 1, Flag = 3, Double = 5 }
     internal enum EventId { None, Shutdown, EndFile = 7, FileLoaded = 8, PropertyChange = 22 }
     internal enum Parameter { Api = 1, Size = 17, Format = 18, Stride = 19, Pixels = 20 }
 

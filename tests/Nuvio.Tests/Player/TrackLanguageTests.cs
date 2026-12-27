@@ -80,6 +80,30 @@ public sealed class TrackLanguageTests
         }
     }
 
+    // The fixture has silent English (default), Slovak, then Czech AAC tracks.
+    [Theory]
+    [InlineData("cs", "sk", "ces")]
+    [InlineData("ja", "sk", "slk")]
+    [InlineData("default", "cs", "ces")]
+    [InlineData("default", "none", "eng")]
+    public async Task SelectsAudioFromCompetingTracks(string primary, string secondary, string expected)
+    {
+        var profile = new ProfileSettings(PreferredAudioLanguage: primary, SecondaryAudioLanguage: secondary);
+        var video = Path.Combine(AppContext.BaseDirectory, "Fixtures", "languages.mp4");
+        var factory = new MpvPlayerFactory(profile.TrackLanguages());
+        await using var player = factory.Create(video, TimeSpan.Zero);
+        player.SetPaused(true);
+        var timer = Stopwatch.StartNew();
+        while (timer.Elapsed < TimeSpan.FromSeconds(6))
+        {
+            var state = player.Snapshot;
+            Assert.Null(state.Error);
+            if (state.IsReady && state.IsPaused && state.AudioLanguage == expected) return;
+            await Task.Delay(20);
+        }
+        Assert.Fail($"Expected {expected}, got {player.Snapshot.AudioLanguage ?? "no audio tag"}.");
+    }
+
     // ASS drawings make language selection visible without depending on installed fonts.
     private static string Caption(string color) => $$"""
         [Script Info]

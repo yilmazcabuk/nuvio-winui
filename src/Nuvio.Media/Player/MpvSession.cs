@@ -10,7 +10,7 @@ namespace Nuvio.Media.Player;
 /// <summary>All native operations, including teardown, run on the render worker.</summary>
 internal sealed unsafe class MpvSession : IDisposable
 {
-    private enum Observed : ulong { Position = 1, Duration, Paused, Ended, Volume }
+    private enum Observed : ulong { Position = 1, Duration, Paused, Ended, Volume, AudioLanguage }
     private nint _client;
     private nint _renderer;
     private GCHandle _signal;
@@ -49,6 +49,7 @@ internal sealed unsafe class MpvSession : IDisposable
         Watch(Observed.Paused, "pause", Format.Flag);
         Watch(Observed.Ended, "eof-reached", Format.Flag);
         Watch(Observed.Volume, "volume", Format.Double);
+        Watch(Observed.AudioLanguage, "current-tracks/audio/lang", Format.String);
         Command("loadfile\0"u8, source);
     }
 
@@ -131,6 +132,14 @@ internal sealed unsafe class MpvSession : IDisposable
                     break;
                 case EventId.PropertyChange:
                     var property = (Property*)message->Data;
+                    if ((Observed)message->UserData == Observed.AudioLanguage)
+                    {
+                        // A missing property also clears the old tag when a track disappears.
+                        var tag = property->Format == Format.String && property->Data != null
+                            ? Marshal.PtrToStringUTF8(*(nint*)property->Data) : null;
+                        snapshot = snapshot with { AudioLanguage = tag };
+                        break;
+                    }
                     if (property->Data == null) break;
                     snapshot = (Observed)message->UserData switch
                     {

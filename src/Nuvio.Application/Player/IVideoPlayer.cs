@@ -7,7 +7,11 @@ public readonly record struct PlaybackSnapshot(
     bool IsPaused,
     bool IsEnded,
     double Volume,
-    string? Error);
+    string? Error)
+{
+    /// <summary>Language tag reported by the active audio track, when available.</summary>
+    public string? AudioLanguage { get; init; }
+}
 
 /// <summary>One media source, with transport controls independent of the window lifetime.</summary>
 public interface IVideoPlayer : IDisposable, IAsyncDisposable
