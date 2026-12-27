@@ -46,7 +46,8 @@ public sealed partial class ServerProvider
         return server with
         {
             Access = Token(Text(pair, "access_token")), Refresh = Token(Text(pair, "refresh_token") ?? server.Refresh),
-            Expires = seconds > 0 ? now.AddSeconds(Math.Min(seconds, 86400)) : null
+            Expires = seconds > 0 ? now.AddSeconds(seconds) : null,
+            RenewAt = seconds > 0 ? now.AddSeconds(Math.Max(0, seconds - Math.Max(60, seconds / 2d))) : null
         };
     }
 

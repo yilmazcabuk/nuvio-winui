@@ -18,6 +18,7 @@ public sealed record ServerConnection(ServerIdentity Identity, string DeviceId, 
     public string? ProfileToken { get; init; }
     public string? ServerId { get; init; }
     public DateTimeOffset? Expires { get; init; }
+    public DateTimeOffset? RenewAt { get; init; }
     public override string ToString() => Identity.ToString();
 }
 

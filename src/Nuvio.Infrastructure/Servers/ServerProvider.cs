@@ -103,6 +103,17 @@ public sealed partial class ServerProvider : IServerProvider
         try
         {
             using var response = await client.SendAsync(request, ct).ConfigureAwait(false);
+            if (server.Identity.Kind == ServerKind.Silo)
+            {
+                if (path == "/api/v2/auth/refresh" && response.StatusCode is HttpStatusCode.BadRequest or
+                    HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
+                    throw new ServerException(ServerFailure.Expired);
+                if (response.StatusCode == HttpStatusCode.Unauthorized && server.UserId.Length > 0)
+                {
+                    var error = await response.Content.ReadAsByteArrayAsync(ct).ConfigureAwait(false);
+                    if (ProfileVerificationRequired(error)) throw new ServerException(ServerFailure.Profile);
+                }
+            }
             if (response.StatusCode == HttpStatusCode.Unauthorized)
                 throw new ServerException(server.Access.Length > 0 ? ServerFailure.Expired : ServerFailure.Rejected);
             if (response.StatusCode == HttpStatusCode.Forbidden) throw new ServerException(ServerFailure.Rejected);
@@ -115,6 +126,16 @@ public sealed partial class ServerProvider : IServerProvider
         catch (OperationCanceledException) when (!ct.IsCancellationRequested) { throw new ServerException(ServerFailure.Offline); }
         catch (Exception e) when (e is HttpRequestException or IOException) { throw new ServerException(ServerFailure.Offline); }
         catch (JsonException) { throw Invalid(); }
+    }
+
+    private static bool ProfileVerificationRequired(byte[] error)
+    {
+        try
+        {
+            using var json = JsonDocument.Parse(error);
+            return Text(json.RootElement, "type")?.Split('/').Last() == "profile_verification_required";
+        }
+        catch (JsonException) { return false; }
     }
 
     public async Task<ServerConnection> ConnectAsync(ServerLogin login, DateTimeOffset now, CancellationToken ct)

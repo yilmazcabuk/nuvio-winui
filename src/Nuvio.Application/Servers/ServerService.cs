@@ -92,13 +92,21 @@ public sealed class ServerService(IProfileSnapshot<ServerState> store, IServerPr
         {
             var items = (await ReadAsync(ct).ConfigureAwait(false)).Connections;
             var connection = items.SingleOrDefault(c => c.Identity.Id == id) ?? throw new ServerException(ServerFailure.Expired);
-            if (connection.Expires == null || connection.Expires > clock.GetUtcNow().AddSeconds(30))
+            var now = clock.GetUtcNow();
+            bool proactive = connection.Refresh != null && (connection.RenewAt ?? connection.Expires) <= now;
+            if (!proactive)
             {
                 try { return await operation(connection, ct).ConfigureAwait(false); }
                 catch (ServerException e) when (e.Failure == ServerFailure.Expired && connection.Refresh != null) { }
             }
             if (connection.Refresh == null) throw new ServerException(ServerFailure.Expired);
-            var fresh = await provider.RefreshAsync(connection, clock.GetUtcNow(), ct).ConfigureAwait(false);
+            ServerConnection fresh;
+            try { fresh = await provider.RefreshAsync(connection, now, ct).ConfigureAwait(false); }
+            catch (ServerException e) when (proactive && connection.Expires > now && e.Failure == ServerFailure.Offline)
+            {
+                // A transient early renewal failure can still use the current token until it expires.
+                return await operation(connection, ct).ConfigureAwait(false);
+            }
             if (fresh.Identity != connection.Identity || fresh.UserId != connection.UserId || fresh.ServerId != connection.ServerId)
                 throw new ServerException(ServerFailure.Expired);
             await SaveAsync(items.Select(item => item == connection ? fresh : item).ToArray(), ct).ConfigureAwait(false);

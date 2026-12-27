@@ -140,6 +140,52 @@ public sealed class ServerTests : IDisposable
     }
 
     [Fact]
+    public async Task EarlyRefreshFallsBackOnlyWhileTokenRemainsValid()
+    {
+        var server = await Service().ConnectAsync(Login(ServerKind.Silo));
+        handler.RenewalUnavailable = true;
+        clock.Now = clock.Now.AddMinutes(31);
+        Assert.Single((await Service().BrowseAsync(server.Id)).Items);
+        Assert.Equal(1, handler.Rotations);
+        clock.Now = clock.Now.AddMinutes(31);
+        var unavailable = await Assert.ThrowsAsync<ServerException>(() => Service().BrowseAsync(server.Id));
+        Assert.Equal(ServerFailure.Offline, unavailable.Failure);
+        Assert.Equal("silo-token", Assert.Single((await Store().LoadAsync(default))!.Connections).Access);
+        handler.RenewalUnavailable = false;
+        Assert.Single((await Service().BrowseAsync(server.Id)).Items);
+        Assert.Equal("rotated-token", Assert.Single((await Store().LoadAsync(default))!.Connections).Access);
+    }
+
+    [Fact]
+    public async Task RequiredPinDoesNotTriggerTokenRenewal()
+    {
+        var server = await Service().ConnectAsync(Login(ServerKind.Silo));
+        handler.PinExpired = true;
+        var denied = await Assert.ThrowsAsync<ServerException>(() => Service().BrowseAsync(server.Id));
+        Assert.Equal(ServerFailure.Profile, denied.Failure);
+        Assert.Equal(0, handler.Rotations);
+    }
+
+    [Theory]
+    [InlineData(ServerKind.Jellyfin)]
+    [InlineData(ServerKind.Emby)]
+    [InlineData(ServerKind.Plex)]
+    public async Task RevocationRequiresSignInAndReplacesTheSameAccount(ServerKind kind)
+    {
+        var service = Service();
+        var first = await service.ConnectAsync(Login(kind));
+        handler.RevokeAccess = true;
+        var denied = await Assert.ThrowsAsync<ServerException>(() => service.BrowseAsync(first.Id));
+        Assert.Equal(ServerFailure.Expired, denied.Failure);
+        Assert.Equal(0, handler.Rotations);
+        var input = kind == ServerKind.Plex ? new ServerLogin(kind, Address, "", "replacement") : Login(kind);
+        var next = await service.ConnectAsync(input);
+        Assert.Equal(first.Id, next.Id);
+        Assert.Single((await Service().BrowseAsync(next.Id)).Items);
+        Assert.Equal("replacement", Assert.Single((await Store().LoadAsync(default))!.Connections).Access);
+    }
+
+    [Fact]
     public async Task RejectedReauthenticationPreservesOldConnectionAndIdentity()
     {
         var server = await Service().ConnectAsync(Login(ServerKind.Jellyfin));
@@ -185,7 +231,7 @@ public sealed class ServerTests : IDisposable
 
     private sealed class Fixture : HttpMessageHandler
     {
-        public bool RejectOld, RejectLogin, Offsite;
+        public bool RejectOld, RejectLogin, Offsite, RenewalUnavailable, PinExpired, RevokeAccess;
         public int Calls, Rotations, MediaRequests;
         public List<string> Reports { get; } = [];
 
@@ -209,18 +255,30 @@ public sealed class ServerTests : IDisposable
                 {
                     Assert.Equal("film", request.Headers.GetValues("X-Profile-Id").Single());
                     Assert.Equal("profile-token", request.Headers.GetValues("X-Profile-Token").Single());
+                    if (PinExpired)
+                        return new(HttpStatusCode.Unauthorized)
+                        {
+                            Content = new StringContent("""{"type":"/errors/profile_verification_required"}""")
+                        };
                     if (RejectOld && request.Headers.Authorization?.Parameter == "silo-token")
                         return new(HttpStatusCode.Unauthorized);
-                    Assert.Equal(Rotations == 0 ? "silo-token" : "rotated-token", request.Headers.Authorization?.Parameter);
+                    Assert.Equal(Rotations == 0 || RenewalUnavailable ? "silo-token" : "rotated-token", request.Headers.Authorization?.Parameter);
                 }
             }
             else if (path is "/" or "/:/timeline" || path.StartsWith("/library/"))
-                Assert.Equal("plex-token", request.Headers.GetValues("X-Plex-Token").Single());
+            {
+                var token = request.Headers.GetValues("X-Plex-Token").Single();
+                if (RevokeAccess && token == "plex-token") return new(HttpStatusCode.Unauthorized);
+                Assert.Equal(RevokeAccess ? "replacement" : "plex-token", token);
+            }
             else
             {
                 var auth = request.Headers.GetValues(emby ? "X-Emby-Authorization" : "Authorization").Single();
                 if (path is not ("/System/Info/Public" or "/Users/AuthenticateByName"))
-                    Assert.Contains("Token=\"media-token\"", auth);
+                {
+                    if (RevokeAccess && auth.Contains("media-token")) return new(HttpStatusCode.Unauthorized);
+                    Assert.Contains(RevokeAccess ? "Token=\"replacement\"" : "Token=\"media-token\"", auth);
+                }
             }
 
             if (path == "/Users/AuthenticateByName")
@@ -232,6 +290,7 @@ public sealed class ServerTests : IDisposable
             {
                 Assert.Contains("\"refresh_token\":\"refresh-token\"", body);
                 Rotations++;
+                if (RenewalUnavailable) return new(HttpStatusCode.ServiceUnavailable);
             }
             if (path == "/api/v2/playback/start") Assert.Contains("\"protocol_version\":3", body);
             if (path.StartsWith("/Sessions/Playing") || path == "/:/timeline" || path.StartsWith("/api/v2/playback/active"))
@@ -252,7 +311,8 @@ public sealed class ServerTests : IDisposable
             string payload = path switch
             {
                 "/System/Info/Public" => "{\"Id\":\"server\"}",
-                "/Users/AuthenticateByName" => """{"User":{"Id":"user"},"AccessToken":"media-token"}""",
+                "/Users/AuthenticateByName" => """{"User":{"Id":"user"},"AccessToken":"media-token"}"""
+                    .Replace("media-token", RevokeAccess ? "replacement" : "media-token"),
                 "/Users/user/Views" => """{"Items":[{"Name":"Library","Id":"catalog","CollectionType":"movies"}]}""",
                 "/Users/user/Items" => """{"Items":[{"Name":"Movie","Id":"film","Type":"Movie"}]}""",
                 "/Items/film/PlaybackInfo" => """{"PlaySessionId":"session","MediaSources":[{"Id":"original"}]}""",
