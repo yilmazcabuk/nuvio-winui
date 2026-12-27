@@ -69,4 +69,15 @@ dotnet test tests/Nuvio.Tests -c Release --filter 'FullyQualifiedName~Updates|Fu
 
 [Automated cases](../tests/Nuvio.Tests/Updates/) use local fixtures for mirror selection, channel rules, suppressed notices, HTTP failures, redirects, checksum mismatches, interrupted downloads, file locking, concurrent confirmation, failed writes and failed handoff. The mirror test uses a synthetic HTTP handler. It makes no public release.
 
+Run the [offline preflight](../tests/InstallerImage/OfflineUpdate.cs) against the MSI and its adjacent `SHA256SUMS.txt`. It streams both files through the production updater using a local HTTP test double. It requires the release to upgrade `0.1.44-beta`, checks that Windows can read the verified MSI under the updater's lock, rejects the old product version and confirms that writes fail. The downloaded copy must disappear on disposal.
+
+```powershell
+dotnet restore tests/InstallerImage --locked-mode
+if ($LASTEXITCODE) { throw 'Installer check restore failed.' }
+dotnet run --project tests/InstallerImage -c Release --no-restore -- --preflight $msi
+if ($LASTEXITCODE) { throw 'Offline preflight failed.' }
+```
+
+On 27 December 2026 this check passed with the unsigned 154,914,816-byte `0.1.45-beta` image (SHA-256 prefix `5bc29e04f998f3eb`). The test stops before signature verification and process launch. The [signed installer checks](windows-installer.md) remain required.
+
 For release acceptance use a disposable Windows system. Verify the direct first upgrade, then check from that installed client against the chosen anonymous feed. Confirm the next signed build installs, keeps pending edits and starts offline. Repeat with a bad checksum and a cancelled installer. Verify the prior version still launches. Record both revisions, versions, signatures, file hashes, recovery behavior and the result of a final uninstall. Keep the previous installer available until these checks pass.
