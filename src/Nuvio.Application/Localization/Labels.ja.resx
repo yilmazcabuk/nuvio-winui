@@ -167,4 +167,52 @@
   <data name="UpdatesReleaseNotes" xml:space="preserve"><value>リリースノート</value><comment>updates_release_notes</comment></data>
   <data name="UpdatesTitleAvailable" xml:space="preserve"><value>アップデートが利用可能</value><comment>updates_title_available</comment></data>
   <data name="UpdatesWaitingForStable" xml:space="preserve"><value>次の安定版が公開されたときに受け取れます</value><comment>updates_waiting_for_stable</comment></data>
+  <data name="AddonsConfigure" xml:space="preserve"><value>アドオンを設定</value></data>
+  <data name="AddonsDelete" xml:space="preserve"><value>アドオンを削除</value></data>
+  <data name="AddonsInputPlaceholder" xml:space="preserve"><value>アドオンURL</value></data>
+  <data name="AddonsInstallButton" xml:space="preserve"><value>アドオンをインストール</value></data>
+  <data name="AddonsRefresh" xml:space="preserve"><value>アドオンを更新</value></data>
+  <data name="AddonsSectionAddAddon" xml:space="preserve"><value>アドオンを追加</value></data>
+  <data name="AddonsSectionInstalled" xml:space="preserve"><value>インストール済みアドオン</value></data>
+  <data name="CollectionsEditorSaveChanges" xml:space="preserve"><value>変更を保存</value></data>
+  <data name="ComposeAuthLinkTryAgain" xml:space="preserve"><value>再試行</value></data>
+  <data name="ComposePlayerEpisodes" xml:space="preserve"><value>エピソード</value></data>
+  <data name="ComposeSettingsPageAddons" xml:space="preserve"><value>アドオン</value></data>
+  <data name="ContinueWatchingUpNextEpisode" xml:space="preserve"><value>次のエピソード • S%1$d E%2$d</value></data>
+  <data name="DetailsDirector" xml:space="preserve"><value>監督</value></data>
+  <data name="DetailsShowLess" xml:space="preserve"><value>折りたたむ</value></data>
+  <data name="DetailsShowMore" xml:space="preserve"><value>もっと見る</value></data>
+  <data name="DiscoverAllGenres" xml:space="preserve"><value>すべてのジャンル</value></data>
+  <data name="EpisodeMarkUnwatched" xml:space="preserve"><value>未視聴にする</value></data>
+  <data name="EpisodeMarkWatched" xml:space="preserve"><value>視聴済みにする</value></data>
+  <data name="EpisodesCdWatched" xml:space="preserve"><value>視聴済み</value></data>
+  <data name="EpisodesSeason" xml:space="preserve"><value>シーズン %1$d</value></data>
+  <data name="EpisodesSpecials" xml:space="preserve"><value>スペシャル</value></data>
+  <data name="HeroAddToLibrary" xml:space="preserve"><value>ライブラリに追加</value></data>
+  <data name="HeroMarkUnwatched" xml:space="preserve"><value>未視聴にする</value></data>
+  <data name="HeroMarkWatched" xml:space="preserve"><value>視聴済みにする</value></data>
+  <data name="HeroRemoveFromLibrary" xml:space="preserve"><value>ライブラリから削除</value></data>
+  <data name="MediaMovies" xml:space="preserve"><value>映画</value></data>
+  <data name="MediaSeries" xml:space="preserve"><value>シリーズ</value></data>
+  <data name="PersonRoleCreator" xml:space="preserve"><value>制作</value></data>
+  <data name="ProfileBackgroundCustom" xml:space="preserve"><value>カスタム</value></data>
+  <data name="ProfileBackgroundNormal" xml:space="preserve"><value>通常</value></data>
+  <data name="ProfileChooseAvatar" xml:space="preserve"><value>アバターを選択</value></data>
+  <data name="ProfileChooseBackground" xml:space="preserve"><value>プロフィール背景を選択</value></data>
+  <data name="ProfileCreateProfile" xml:space="preserve"><value>プロフィールを作成</value></data>
+  <data name="ProfileDeleteTitle" xml:space="preserve"><value>プロフィールを削除</value></data>
+  <data name="ProfileEditEditTitle" xml:space="preserve"><value>プロフィールを編集</value></data>
+  <data name="ProfileEnterCurrentPin" xml:space="preserve"><value>現在のPINを入力</value></data>
+  <data name="ProfileEnterNewPin" xml:space="preserve"><value>新しいPINを入力</value></data>
+  <data name="ProfileLabelNumber" xml:space="preserve"><value>プロフィール %1$d</value></data>
+  <data name="ProfileRemovePinLock" xml:space="preserve"><value>PINロックを解除</value></data>
+  <data name="ProfileSetPinLock" xml:space="preserve"><value>PINロックを設定</value></data>
+  <data name="RandomEpisodeEmptySubtitle" xml:space="preserve"><value>シャッフルできるエピソードがありません。</value></data>
+  <data name="RandomEpisodeIncludeWatched" xml:space="preserve"><value>すべてのエピソード</value></data>
+  <data name="RandomEpisodeLoading" xml:space="preserve"><value>エピソードを読み込み中…</value></data>
+  <data name="SettingsMetaCast" xml:space="preserve"><value>キャスト</value></data>
+  <data name="StreamsEpisodeFallbackTitle" xml:space="preserve"><value>エピソード</value></data>
+  <data name="StreamsFindingStreams" xml:space="preserve"><value>ストリームを検索中…</value></data>
+  <data name="StreamsResumeFromTime" xml:space="preserve"><value>%1$s から再開</value></data>
+  <data name="TrailerClose" xml:space="preserve"><value>予告編を閉じる</value></data>
 </root>

@@ -146,4 +146,45 @@
   <data name="UpdatesNotAvailable" xml:space="preserve"><value>Actualizările în aplicație nu sunt disponibile în acest build.</value><comment>updates_not_available</comment></data>
   <data name="UpdatesReleaseNotes" xml:space="preserve"><value>Note de lansare</value><comment>updates_release_notes</comment></data>
   <data name="UpdatesTitleAvailable" xml:space="preserve"><value>Actualizare disponibilă</value><comment>updates_title_available</comment></data>
+  <data name="AddonsConfigure" xml:space="preserve"><value>Configurează extensia</value></data>
+  <data name="AddonsDelete" xml:space="preserve"><value>Șterge extensia</value></data>
+  <data name="AddonsInputPlaceholder" xml:space="preserve"><value>URL Extensie</value></data>
+  <data name="AddonsInstallButton" xml:space="preserve"><value>Instalează extensia</value></data>
+  <data name="AddonsRefresh" xml:space="preserve"><value>Reîmprospătează extensia</value></data>
+  <data name="AddonsSectionAddAddon" xml:space="preserve"><value>Adaugă extensie</value></data>
+  <data name="AddonsSectionInstalled" xml:space="preserve"><value>Extensii instalate</value></data>
+  <data name="CollectionsEditorSaveChanges" xml:space="preserve"><value>Salvează modificările</value></data>
+  <data name="ComposePlayerEpisodes" xml:space="preserve"><value>Episoade</value></data>
+  <data name="ComposeSettingsPageAddons" xml:space="preserve"><value>Extensii</value></data>
+  <data name="ContinueWatchingUpNextEpisode" xml:space="preserve"><value>Următorul • S%1$d E%2$d</value></data>
+  <data name="DetailsDirector" xml:space="preserve"><value>Regizor</value></data>
+  <data name="DetailsShowLess" xml:space="preserve"><value>Arată mai puțin</value></data>
+  <data name="DetailsShowMore" xml:space="preserve"><value>Arată mai mult</value></data>
+  <data name="DiscoverAllGenres" xml:space="preserve"><value>Toate genurile</value></data>
+  <data name="EpisodeMarkUnwatched" xml:space="preserve"><value>Marchează ca nevizionat</value></data>
+  <data name="EpisodeMarkWatched" xml:space="preserve"><value>Marchează ca vizionat</value></data>
+  <data name="EpisodesCdWatched" xml:space="preserve"><value>Vizionat</value></data>
+  <data name="EpisodesSeason" xml:space="preserve"><value>Sezonul %1$d</value></data>
+  <data name="EpisodesSpecials" xml:space="preserve"><value>Ediții speciale</value></data>
+  <data name="HeroAddToLibrary" xml:space="preserve"><value>Adaugă în bibliotecă</value></data>
+  <data name="HeroMarkUnwatched" xml:space="preserve"><value>Marchează ca nevizionat</value></data>
+  <data name="HeroMarkWatched" xml:space="preserve"><value>Marchează ca vizionat</value></data>
+  <data name="HeroRemoveFromLibrary" xml:space="preserve"><value>Elimină din bibliotecă</value></data>
+  <data name="MediaMovies" xml:space="preserve"><value>Filme</value></data>
+  <data name="MediaSeries" xml:space="preserve"><value>Seriale</value></data>
+  <data name="PersonRoleCreator" xml:space="preserve"><value>Creator</value></data>
+  <data name="ProfileChooseAvatar" xml:space="preserve"><value>Alege un avatar</value></data>
+  <data name="ProfileCreateProfile" xml:space="preserve"><value>Creează profil</value></data>
+  <data name="ProfileDeleteTitle" xml:space="preserve"><value>Șterge profilul</value></data>
+  <data name="ProfileEditEditTitle" xml:space="preserve"><value>Editează profilul</value></data>
+  <data name="ProfileEnterCurrentPin" xml:space="preserve"><value>Introdu codul PIN curent</value></data>
+  <data name="ProfileEnterNewPin" xml:space="preserve"><value>Introdu noul cod PIN</value></data>
+  <data name="ProfileLabelNumber" xml:space="preserve"><value>Profilul %1$d</value></data>
+  <data name="ProfileRemovePinLock" xml:space="preserve"><value>Elimină blocarea prin PIN</value></data>
+  <data name="ProfileSetPinLock" xml:space="preserve"><value>Setează blocarea prin PIN</value></data>
+  <data name="SettingsMetaCast" xml:space="preserve"><value>Distribuție</value></data>
+  <data name="StreamsEpisodeFallbackTitle" xml:space="preserve"><value>Episod</value></data>
+  <data name="StreamsFindingStreams" xml:space="preserve"><value>Se caută fluxuri…</value></data>
+  <data name="StreamsResumeFromTime" xml:space="preserve"><value>Reia de la %1$s</value></data>
+  <data name="TrailerClose" xml:space="preserve"><value>Închide trailerul</value></data>
 </root>

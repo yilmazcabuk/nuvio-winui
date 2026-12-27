@@ -174,4 +174,53 @@
   <data name="UpdatesReleaseNotes" xml:space="preserve"><value>வெளியீட்டு குறிப்புகள்</value><comment>updates_release_notes</comment></data>
   <data name="UpdatesTitleAvailable" xml:space="preserve"><value>புதுப்பிப்பு கிடைக்கிறது</value><comment>updates_title_available</comment></data>
   <data name="UpdatesWaitingForStable" xml:space="preserve"><value>அடுத்த நிலையான பதிப்பு கிடைக்கும்போது பெறுவீர்கள்</value><comment>updates_waiting_for_stable</comment></data>
+  <data name="AddonsConfigure" xml:space="preserve"><value>துணைநிரலை அமைக்கவும்</value></data>
+  <data name="AddonsDelete" xml:space="preserve"><value>துணைநிரலை நீக்கு</value></data>
+  <data name="AddonsInputPlaceholder" xml:space="preserve"><value>துணைநிரல் URL</value></data>
+  <data name="AddonsInstallButton" xml:space="preserve"><value>துணைநிரலை நிறுவு</value></data>
+  <data name="AddonsRefresh" xml:space="preserve"><value>துணைநிரலைப் புதுப்பி</value></data>
+  <data name="AddonsSectionAddAddon" xml:space="preserve"><value>துணைநிரலைச் சேர்</value></data>
+  <data name="AddonsSectionInstalled" xml:space="preserve"><value>நிறுவப்பட்ட துணைநிரல்கள்</value></data>
+  <data name="CollectionsEditorSaveChanges" xml:space="preserve"><value>மாற்றங்களைச் சேமி</value></data>
+  <data name="ComposeAuthLinkTryAgain" xml:space="preserve"><value>மீண்டும் முயற்சி</value></data>
+  <data name="ComposePlayerEpisodes" xml:space="preserve"><value>எபிசோடுகள்</value></data>
+  <data name="ComposeSettingsPageAddons" xml:space="preserve"><value>துணைநிரல்கள்</value></data>
+  <data name="ContinueWatchingUpNextEpisode" xml:space="preserve"><value>அடுத்து • சீ.%1$d எபி.%2$d</value></data>
+  <data name="DetailsDirector" xml:space="preserve"><value>இயக்குநர்</value></data>
+  <data name="DetailsShowLess" xml:space="preserve"><value>குறைவாகக் காட்டு</value></data>
+  <data name="DetailsShowMore" xml:space="preserve"><value>மேலும் காட்டு</value></data>
+  <data name="DiscoverAllGenres" xml:space="preserve"><value>அனைத்து வகைகளும்</value></data>
+  <data name="EpisodeMarkUnwatched" xml:space="preserve"><value>பார்க்காததாகக் குறி</value></data>
+  <data name="EpisodeMarkWatched" xml:space="preserve"><value>பார்த்ததாகக் குறி</value></data>
+  <data name="EpisodesCdWatched" xml:space="preserve"><value>பார்க்கப்பட்டது</value></data>
+  <data name="EpisodesSeason" xml:space="preserve"><value>சீசன் %1$d</value></data>
+  <data name="EpisodesSpecials" xml:space="preserve"><value>சிறப்பு எபிசோடுகள்</value></data>
+  <data name="HeroAddToLibrary" xml:space="preserve"><value>நூலகத்தில் சேர்</value></data>
+  <data name="HeroMarkUnwatched" xml:space="preserve"><value>பார்க்காததாகக் குறி</value></data>
+  <data name="HeroMarkWatched" xml:space="preserve"><value>பார்த்ததாகக் குறி</value></data>
+  <data name="HeroRemoveFromLibrary" xml:space="preserve"><value>நூலகத்திலிருந்து அகற்று</value></data>
+  <data name="LibraryCreateListAction" xml:space="preserve"><value>உருவாக்கு</value></data>
+  <data name="MediaMovies" xml:space="preserve"><value>திரைப்படங்கள்</value></data>
+  <data name="MediaSeries" xml:space="preserve"><value>தொடர்கள்</value></data>
+  <data name="PersonRoleCreator" xml:space="preserve"><value>உருவாக்குநர்</value></data>
+  <data name="ProfileBackgroundCustom" xml:space="preserve"><value>தனிப்பயன்</value></data>
+  <data name="ProfileBackgroundNormal" xml:space="preserve"><value>இயல்பானது</value></data>
+  <data name="ProfileChooseAvatar" xml:space="preserve"><value>அவதாரைத் தேர்ந்தெடுக்கவும்</value></data>
+  <data name="ProfileChooseBackground" xml:space="preserve"><value>சுயவிவரப் பின்னணியைத் தேர்ந்தெடுக்கவும்</value></data>
+  <data name="ProfileCreateProfile" xml:space="preserve"><value>சுயவிவரத்தை உருவாக்கு</value></data>
+  <data name="ProfileDeleteTitle" xml:space="preserve"><value>சுயவிவரத்தை நீக்கு</value></data>
+  <data name="ProfileEditEditTitle" xml:space="preserve"><value>சுயவிவரத்தைத் திருத்து</value></data>
+  <data name="ProfileEnterCurrentPin" xml:space="preserve"><value>தற்போதைய PIN-ஐ உள்ளிடவும்</value></data>
+  <data name="ProfileEnterNewPin" xml:space="preserve"><value>புதிய PIN-ஐ உள்ளிடவும்</value></data>
+  <data name="ProfileLabelNumber" xml:space="preserve"><value>சுயவிவரம் %1$d</value></data>
+  <data name="ProfileRemovePinLock" xml:space="preserve"><value>PIN பூட்டை அகற்று</value></data>
+  <data name="ProfileSetPinLock" xml:space="preserve"><value>PIN பூட்டை அமை</value></data>
+  <data name="RandomEpisodeEmptySubtitle" xml:space="preserve"><value>கலக்கித் தேர்ந்தெடுக்க எபிசோடுகள் இல்லை.</value></data>
+  <data name="RandomEpisodeIncludeWatched" xml:space="preserve"><value>அனைத்து எபிசோடுகளும்</value></data>
+  <data name="RandomEpisodeLoading" xml:space="preserve"><value>எபிசோடுகளை ஏற்றுகிறது…</value></data>
+  <data name="SettingsMetaCast" xml:space="preserve"><value>நடிகர்கள்</value></data>
+  <data name="StreamsEpisodeFallbackTitle" xml:space="preserve"><value>எபிசோடு</value></data>
+  <data name="StreamsFindingStreams" xml:space="preserve"><value>ஸ்ட்ரீம்களைத் தேடுகிறது…</value></data>
+  <data name="StreamsResumeFromTime" xml:space="preserve"><value>%1$s-இலிருந்து தொடரவும்</value></data>
+  <data name="TrailerClose" xml:space="preserve"><value>டிரெய்லரை மூடு</value></data>
 </root>

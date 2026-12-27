@@ -177,4 +177,53 @@
   <data name="UpdatesReleaseNotes" xml:space="preserve"><value>ملاحظات الإصدار</value><comment>updates_release_notes</comment></data>
   <data name="UpdatesTitleAvailable" xml:space="preserve"><value>يتوفر تحديث</value><comment>updates_title_available</comment></data>
   <data name="UpdatesWaitingForStable" xml:space="preserve"><value>ستتلقى الإصدار المستقر التالي عند توفره</value><comment>updates_waiting_for_stable</comment></data>
+  <data name="AddonsConfigure" xml:space="preserve"><value>إعداد الإضافة</value></data>
+  <data name="AddonsDelete" xml:space="preserve"><value>حذف الإضافة</value></data>
+  <data name="AddonsInputPlaceholder" xml:space="preserve"><value>رابط الإضافة</value></data>
+  <data name="AddonsInstallButton" xml:space="preserve"><value>تثبيت الإضافة</value></data>
+  <data name="AddonsRefresh" xml:space="preserve"><value>تحديث الإضافة</value></data>
+  <data name="AddonsSectionAddAddon" xml:space="preserve"><value>إضافة جديدة</value></data>
+  <data name="AddonsSectionInstalled" xml:space="preserve"><value>الإضافات المثبتة</value></data>
+  <data name="CollectionsEditorSaveChanges" xml:space="preserve"><value>حفظ التغييرات</value></data>
+  <data name="ComposeAuthLinkTryAgain" xml:space="preserve"><value>حاول مرة أخرى</value></data>
+  <data name="ComposePlayerEpisodes" xml:space="preserve"><value>الحلقات</value></data>
+  <data name="ComposeSettingsPageAddons" xml:space="preserve"><value>الإضافات</value></data>
+  <data name="ContinueWatchingUpNextEpisode" xml:space="preserve"><value>التالي • S%1$d E%2$d</value></data>
+  <data name="DetailsDirector" xml:space="preserve"><value>مخرج</value></data>
+  <data name="DetailsShowLess" xml:space="preserve"><value>عرض أقل</value></data>
+  <data name="DetailsShowMore" xml:space="preserve"><value>عرض المزيد</value></data>
+  <data name="DiscoverAllGenres" xml:space="preserve"><value>جميع التصنيفات</value></data>
+  <data name="EpisodeMarkUnwatched" xml:space="preserve"><value>تحديد كغير مشاهد</value></data>
+  <data name="EpisodeMarkWatched" xml:space="preserve"><value>تحديد كمشاهد</value></data>
+  <data name="EpisodesCdWatched" xml:space="preserve"><value>تمت المشاهدة</value></data>
+  <data name="EpisodesSeason" xml:space="preserve"><value>الموسم %1$d</value></data>
+  <data name="EpisodesSpecials" xml:space="preserve"><value>الحلقات الخاصة</value></data>
+  <data name="HeroAddToLibrary" xml:space="preserve"><value>إضافة للمكتبة</value></data>
+  <data name="HeroMarkUnwatched" xml:space="preserve"><value>تحديد كغير مشاهد</value></data>
+  <data name="HeroMarkWatched" xml:space="preserve"><value>تحديد كمشاهد</value></data>
+  <data name="HeroRemoveFromLibrary" xml:space="preserve"><value>إزالة من المكتبة</value></data>
+  <data name="LibraryCreateListAction" xml:space="preserve"><value>إنشاء</value></data>
+  <data name="MediaMovies" xml:space="preserve"><value>أفلام</value></data>
+  <data name="MediaSeries" xml:space="preserve"><value>مسلسلات</value></data>
+  <data name="PersonRoleCreator" xml:space="preserve"><value>المؤلف</value></data>
+  <data name="ProfileBackgroundCustom" xml:space="preserve"><value>مخصصة</value></data>
+  <data name="ProfileBackgroundNormal" xml:space="preserve"><value>عادية</value></data>
+  <data name="ProfileChooseAvatar" xml:space="preserve"><value>اختر صورة رمزية</value></data>
+  <data name="ProfileChooseBackground" xml:space="preserve"><value>اختيار خلفية الملف الشخصي</value></data>
+  <data name="ProfileCreateProfile" xml:space="preserve"><value>إنشاء ملف شخصي</value></data>
+  <data name="ProfileDeleteTitle" xml:space="preserve"><value>حذف الملف الشخصي</value></data>
+  <data name="ProfileEditEditTitle" xml:space="preserve"><value>تعديل الملف الشخصي</value></data>
+  <data name="ProfileEnterCurrentPin" xml:space="preserve"><value>أدخل رمز PIN الحالي</value></data>
+  <data name="ProfileEnterNewPin" xml:space="preserve"><value>أدخل رمز PIN الجديد</value></data>
+  <data name="ProfileLabelNumber" xml:space="preserve"><value>الملف الشخصي %1$d</value></data>
+  <data name="ProfileRemovePinLock" xml:space="preserve"><value>إزالة قفل PIN</value></data>
+  <data name="ProfileSetPinLock" xml:space="preserve"><value>تعيين قفل PIN</value></data>
+  <data name="RandomEpisodeEmptySubtitle" xml:space="preserve"><value>لا توجد حلقات متاحة للتشغيل العشوائي.</value></data>
+  <data name="RandomEpisodeIncludeWatched" xml:space="preserve"><value>كل الحلقات</value></data>
+  <data name="RandomEpisodeLoading" xml:space="preserve"><value>جارٍ تحميل الحلقات…</value></data>
+  <data name="SettingsMetaCast" xml:space="preserve"><value>طاقم العمل</value></data>
+  <data name="StreamsEpisodeFallbackTitle" xml:space="preserve"><value>حلقة</value></data>
+  <data name="StreamsFindingStreams" xml:space="preserve"><value>جارٍ البحث عن مصادر البث…</value></data>
+  <data name="StreamsResumeFromTime" xml:space="preserve"><value>الاستئناف من %1$s</value></data>
+  <data name="TrailerClose" xml:space="preserve"><value>إغلاق الإعلان</value></data>
 </root>

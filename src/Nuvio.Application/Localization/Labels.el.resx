@@ -201,4 +201,53 @@
   <data name="UpdatesTitleAvailable" xml:space="preserve"><value>Διαθέσιμη ενημέρωση</value><comment>updates_title_available</comment></data>
   <data name="UpdatesWaitingForStable" xml:space="preserve"><value>Θα λαμβάνετε την επόμενη σταθερή έκδοση μόλις γίνει διαθέσιμη</value><comment>updates_waiting_for_stable</comment></data>
   <data name="UsenetRankingDiscard" xml:space="preserve"><value>Απόρριψη αλλαγών</value><comment>usenet_ranking_discard</comment></data>
+  <data name="AddonsConfigure" xml:space="preserve"><value>Διαμόρφωση πρόσθετου</value></data>
+  <data name="AddonsDelete" xml:space="preserve"><value>Διαγραφή πρόσθετου</value></data>
+  <data name="AddonsInputPlaceholder" xml:space="preserve"><value>URL πρόσθετου</value></data>
+  <data name="AddonsInstallButton" xml:space="preserve"><value>Εγκατάσταση πρόσθετου</value></data>
+  <data name="AddonsRefresh" xml:space="preserve"><value>Ανανέωση πρόσθετου</value></data>
+  <data name="AddonsSectionAddAddon" xml:space="preserve"><value>Προσθήκη πρόσθετου</value></data>
+  <data name="AddonsSectionInstalled" xml:space="preserve"><value>Εγκατεστημένα πρόσθετα</value></data>
+  <data name="CollectionsEditorSaveChanges" xml:space="preserve"><value>Αποθήκευση αλλαγών</value></data>
+  <data name="ComposeAuthLinkTryAgain" xml:space="preserve"><value>Δοκιμάστε ξανά</value></data>
+  <data name="ComposePlayerEpisodes" xml:space="preserve"><value>Επεισόδια</value></data>
+  <data name="ComposeSettingsPageAddons" xml:space="preserve"><value>Πρόσθετα</value></data>
+  <data name="ContinueWatchingUpNextEpisode" xml:space="preserve"><value>Επόμενο • S%1$d E%2$d</value></data>
+  <data name="DetailsDirector" xml:space="preserve"><value>Σκηνοθέτης</value></data>
+  <data name="DetailsShowLess" xml:space="preserve"><value>Εμφάνιση λιγότερων</value></data>
+  <data name="DetailsShowMore" xml:space="preserve"><value>Εμφάνιση περισσότερων</value></data>
+  <data name="DiscoverAllGenres" xml:space="preserve"><value>Όλα τα είδη</value></data>
+  <data name="EpisodeMarkUnwatched" xml:space="preserve"><value>Σήμανση ως μη παρακολουθηθέν</value></data>
+  <data name="EpisodeMarkWatched" xml:space="preserve"><value>Σήμανση ως παρακολουθηθέν</value></data>
+  <data name="EpisodesCdWatched" xml:space="preserve"><value>Παρακολουθήθηκε</value></data>
+  <data name="EpisodesSeason" xml:space="preserve"><value>Σεζόν %1$d</value></data>
+  <data name="EpisodesSpecials" xml:space="preserve"><value>Ειδικά</value></data>
+  <data name="HeroAddToLibrary" xml:space="preserve"><value>Προσθήκη στη βιβλιοθήκη</value></data>
+  <data name="HeroMarkUnwatched" xml:space="preserve"><value>Σήμανση ως μη παρακολουθηθέν</value></data>
+  <data name="HeroMarkWatched" xml:space="preserve"><value>Σήμανση ως παρακολουθηθέν</value></data>
+  <data name="HeroRemoveFromLibrary" xml:space="preserve"><value>Αφαίρεση από τη βιβλιοθήκη</value></data>
+  <data name="LibraryCreateListAction" xml:space="preserve"><value>Δημιουργία</value></data>
+  <data name="MediaMovies" xml:space="preserve"><value>Ταινίες</value></data>
+  <data name="MediaSeries" xml:space="preserve"><value>Σειρές</value></data>
+  <data name="PersonRoleCreator" xml:space="preserve"><value>Δημιουργός</value></data>
+  <data name="ProfileBackgroundCustom" xml:space="preserve"><value>Προσαρμοσμένο</value></data>
+  <data name="ProfileBackgroundNormal" xml:space="preserve"><value>Κανονικό</value></data>
+  <data name="ProfileChooseAvatar" xml:space="preserve"><value>Επιλέξτε εικόνα προφίλ</value></data>
+  <data name="ProfileChooseBackground" xml:space="preserve"><value>Επιλογή φόντου προφίλ</value></data>
+  <data name="ProfileCreateProfile" xml:space="preserve"><value>Δημιουργία προφίλ</value></data>
+  <data name="ProfileDeleteTitle" xml:space="preserve"><value>Διαγραφή προφίλ</value></data>
+  <data name="ProfileEditEditTitle" xml:space="preserve"><value>Επεξεργασία προφίλ</value></data>
+  <data name="ProfileEnterCurrentPin" xml:space="preserve"><value>Εισάγετε τρέχον PIN</value></data>
+  <data name="ProfileEnterNewPin" xml:space="preserve"><value>Εισάγετε νέο PIN</value></data>
+  <data name="ProfileLabelNumber" xml:space="preserve"><value>Προφίλ %1$d</value></data>
+  <data name="ProfileRemovePinLock" xml:space="preserve"><value>Αφαίρεση κλειδώματος PIN</value></data>
+  <data name="ProfileSetPinLock" xml:space="preserve"><value>Ορισμός κλειδώματος PIN</value></data>
+  <data name="RandomEpisodeEmptySubtitle" xml:space="preserve"><value>Δεν υπάρχουν διαθέσιμα επεισόδια για ανακάτεμα.</value></data>
+  <data name="RandomEpisodeIncludeWatched" xml:space="preserve"><value>Όλα τα επεισόδια</value></data>
+  <data name="RandomEpisodeLoading" xml:space="preserve"><value>Φόρτωση επεισοδίων…</value></data>
+  <data name="SettingsMetaCast" xml:space="preserve"><value>Καστ</value></data>
+  <data name="StreamsEpisodeFallbackTitle" xml:space="preserve"><value>Επεισόδιο</value></data>
+  <data name="StreamsFindingStreams" xml:space="preserve"><value>Εύρεση ροών…</value></data>
+  <data name="StreamsResumeFromTime" xml:space="preserve"><value>Συνέχεια από %1$s</value></data>
+  <data name="TrailerClose" xml:space="preserve"><value>Κλείσιμο τρέιλερ</value></data>
 </root>

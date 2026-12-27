@@ -162,4 +162,49 @@
   <data name="UpdatesReleaseNotes" xml:space="preserve"><value>Versjonsnotater</value><comment>updates_release_notes</comment></data>
   <data name="UpdatesTitleAvailable" xml:space="preserve"><value>Oppdatering tilgjengelig</value><comment>updates_title_available</comment></data>
   <data name="UpdatesWaitingForStable" xml:space="preserve"><value>Du mottar neste stabile utgivelse når den blir tilgjengelig</value><comment>updates_waiting_for_stable</comment></data>
+  <data name="AddonsConfigure" xml:space="preserve"><value>Konfigurer tillegg</value></data>
+  <data name="AddonsDelete" xml:space="preserve"><value>Slett tillegg</value></data>
+  <data name="AddonsInputPlaceholder" xml:space="preserve"><value>Tilleggs-URL</value></data>
+  <data name="AddonsInstallButton" xml:space="preserve"><value>Installer tillegg</value></data>
+  <data name="AddonsRefresh" xml:space="preserve"><value>Oppdater tillegg</value></data>
+  <data name="AddonsSectionAddAddon" xml:space="preserve"><value>Legg til tillegg</value></data>
+  <data name="AddonsSectionInstalled" xml:space="preserve"><value>Installerte tillegg</value></data>
+  <data name="CollectionsEditorSaveChanges" xml:space="preserve"><value>Lagre endringer</value></data>
+  <data name="ComposeAuthLinkTryAgain" xml:space="preserve"><value>Prøv på nytt</value></data>
+  <data name="ComposePlayerEpisodes" xml:space="preserve"><value>Episoder</value></data>
+  <data name="ComposeSettingsPageAddons" xml:space="preserve"><value>Tillegg</value></data>
+  <data name="ContinueWatchingUpNextEpisode" xml:space="preserve"><value>Neste • S%1$d E%2$d</value></data>
+  <data name="DetailsDirector" xml:space="preserve"><value>Regissør</value></data>
+  <data name="DetailsShowLess" xml:space="preserve"><value>Vis mindre</value></data>
+  <data name="DetailsShowMore" xml:space="preserve"><value>Vis mer</value></data>
+  <data name="DiscoverAllGenres" xml:space="preserve"><value>Alle sjangre</value></data>
+  <data name="EpisodeMarkUnwatched" xml:space="preserve"><value>Marker som usett</value></data>
+  <data name="EpisodeMarkWatched" xml:space="preserve"><value>Marker som sett</value></data>
+  <data name="EpisodesCdWatched" xml:space="preserve"><value>Sett</value></data>
+  <data name="EpisodesSeason" xml:space="preserve"><value>Sesong %1$d</value></data>
+  <data name="EpisodesSpecials" xml:space="preserve"><value>Spesialepisoder</value></data>
+  <data name="HeroAddToLibrary" xml:space="preserve"><value>Legg til i bibliotek</value></data>
+  <data name="HeroMarkUnwatched" xml:space="preserve"><value>Marker som usett</value></data>
+  <data name="HeroMarkWatched" xml:space="preserve"><value>Marker som sett</value></data>
+  <data name="HeroRemoveFromLibrary" xml:space="preserve"><value>Fjern fra bibliotek</value></data>
+  <data name="MediaMovies" xml:space="preserve"><value>Filmer</value></data>
+  <data name="MediaSeries" xml:space="preserve"><value>Serier</value></data>
+  <data name="PersonRoleCreator" xml:space="preserve"><value>Skaper</value></data>
+  <data name="ProfileBackgroundCustom" xml:space="preserve"><value>Tilpasset</value></data>
+  <data name="ProfileBackgroundNormal" xml:space="preserve"><value>Normal</value></data>
+  <data name="ProfileChooseAvatar" xml:space="preserve"><value>Velg en avatar</value></data>
+  <data name="ProfileChooseBackground" xml:space="preserve"><value>Velg profilbakgrunn</value></data>
+  <data name="ProfileCreateProfile" xml:space="preserve"><value>Opprett profil</value></data>
+  <data name="ProfileDeleteTitle" xml:space="preserve"><value>Slett profil</value></data>
+  <data name="ProfileEditEditTitle" xml:space="preserve"><value>Rediger profil</value></data>
+  <data name="ProfileEnterCurrentPin" xml:space="preserve"><value>Skriv nåværende PIN</value></data>
+  <data name="ProfileEnterNewPin" xml:space="preserve"><value>Skriv ny PIN</value></data>
+  <data name="ProfileLabelNumber" xml:space="preserve"><value>Profil %1$d</value></data>
+  <data name="ProfileRemovePinLock" xml:space="preserve"><value>Fjern PIN-lås</value></data>
+  <data name="ProfileSetPinLock" xml:space="preserve"><value>Sett PIN-lås</value></data>
+  <data name="SettingsMetaCast" xml:space="preserve"><value>Rollebesetning</value></data>
+  <data name="StreamsEpisodeFallbackTitle" xml:space="preserve"><value>Episode</value></data>
+  <data name="StreamsFindingStreams" xml:space="preserve"><value>Finner strømmer…</value></data>
+  <data name="StreamsResumeFromTime" xml:space="preserve"><value>Gjenoppta fra %1$s</value></data>
+  <data name="TrailerClose" xml:space="preserve"><value>Lukk trailer</value></data>
 </root>

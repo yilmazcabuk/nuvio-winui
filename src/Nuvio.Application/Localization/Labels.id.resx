@@ -131,4 +131,45 @@
   <data name="UpdatesNotAvailable" xml:space="preserve"><value>Pembaruan dalam aplikasi tidak tersedia di build ini.</value><comment>updates_not_available</comment></data>
   <data name="UpdatesReleaseNotes" xml:space="preserve"><value>Catatan rilis</value><comment>updates_release_notes</comment></data>
   <data name="UpdatesTitleAvailable" xml:space="preserve"><value>Pembaruan tersedia</value><comment>updates_title_available</comment></data>
+  <data name="AddonsConfigure" xml:space="preserve"><value>Konfigurasi addon</value></data>
+  <data name="AddonsDelete" xml:space="preserve"><value>Hapus addon</value></data>
+  <data name="AddonsInputPlaceholder" xml:space="preserve"><value>URL Addon</value></data>
+  <data name="AddonsInstallButton" xml:space="preserve"><value>Pasang Addon</value></data>
+  <data name="AddonsRefresh" xml:space="preserve"><value>Perbarui addon</value></data>
+  <data name="AddonsSectionAddAddon" xml:space="preserve"><value>Tambah Addon</value></data>
+  <data name="AddonsSectionInstalled" xml:space="preserve"><value>Addon Terpasang</value></data>
+  <data name="CollectionsEditorSaveChanges" xml:space="preserve"><value>Simpan Perubahan</value></data>
+  <data name="ComposePlayerEpisodes" xml:space="preserve"><value>Episode</value></data>
+  <data name="ComposeSettingsPageAddons" xml:space="preserve"><value>Addon</value></data>
+  <data name="ContinueWatchingUpNextEpisode" xml:space="preserve"><value>Berikutnya • S%1$d E%2$d</value></data>
+  <data name="DetailsDirector" xml:space="preserve"><value>Sutradara</value></data>
+  <data name="DetailsShowLess" xml:space="preserve"><value>Tampilkan Lebih Sedikit</value></data>
+  <data name="DetailsShowMore" xml:space="preserve"><value>Tampilkan Lebih Banyak</value></data>
+  <data name="DiscoverAllGenres" xml:space="preserve"><value>Semua Genre</value></data>
+  <data name="EpisodeMarkUnwatched" xml:space="preserve"><value>Tandai sebagai belum ditonton</value></data>
+  <data name="EpisodeMarkWatched" xml:space="preserve"><value>Tandai sebagai sudah ditonton</value></data>
+  <data name="EpisodesCdWatched" xml:space="preserve"><value>Ditonton</value></data>
+  <data name="EpisodesSeason" xml:space="preserve"><value>Musim %1$d</value></data>
+  <data name="EpisodesSpecials" xml:space="preserve"><value>Spesial</value></data>
+  <data name="HeroAddToLibrary" xml:space="preserve"><value>Tambah ke pustaka</value></data>
+  <data name="HeroMarkUnwatched" xml:space="preserve"><value>Tandai sebagai belum ditonton</value></data>
+  <data name="HeroMarkWatched" xml:space="preserve"><value>Tandai sebagai sudah ditonton</value></data>
+  <data name="HeroRemoveFromLibrary" xml:space="preserve"><value>Hapus dari pustaka</value></data>
+  <data name="MediaMovies" xml:space="preserve"><value>Film</value></data>
+  <data name="MediaSeries" xml:space="preserve"><value>Serial</value></data>
+  <data name="PersonRoleCreator" xml:space="preserve"><value>Kreator</value></data>
+  <data name="ProfileChooseAvatar" xml:space="preserve"><value>Pilih avatar</value></data>
+  <data name="ProfileCreateProfile" xml:space="preserve"><value>Buat Profil</value></data>
+  <data name="ProfileDeleteTitle" xml:space="preserve"><value>Hapus Profil</value></data>
+  <data name="ProfileEditEditTitle" xml:space="preserve"><value>Edit Profil</value></data>
+  <data name="ProfileEnterCurrentPin" xml:space="preserve"><value>Masukkan PIN saat ini</value></data>
+  <data name="ProfileEnterNewPin" xml:space="preserve"><value>Masukkan PIN baru</value></data>
+  <data name="ProfileLabelNumber" xml:space="preserve"><value>Profil %1$d</value></data>
+  <data name="ProfileRemovePinLock" xml:space="preserve"><value>Hapus Kunci PIN</value></data>
+  <data name="ProfileSetPinLock" xml:space="preserve"><value>Atur Kunci PIN</value></data>
+  <data name="SettingsMetaCast" xml:space="preserve"><value>Pemeran</value></data>
+  <data name="StreamsEpisodeFallbackTitle" xml:space="preserve"><value>Episode</value></data>
+  <data name="StreamsFindingStreams" xml:space="preserve"><value>Mencari stream…</value></data>
+  <data name="StreamsResumeFromTime" xml:space="preserve"><value>Lanjutkan dari %1$s</value></data>
+  <data name="TrailerClose" xml:space="preserve"><value>Tutup trailer</value></data>
 </root>

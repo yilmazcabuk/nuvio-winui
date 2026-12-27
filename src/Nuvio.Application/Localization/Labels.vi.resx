@@ -201,4 +201,53 @@
   <data name="UpdatesTitleAvailable" xml:space="preserve"><value>Có bản cập nhật mới</value><comment>updates_title_available</comment></data>
   <data name="UpdatesWaitingForStable" xml:space="preserve"><value>Bạn sẽ nhận được bản phát hành ổn định tiếp theo khi có sẵn</value><comment>updates_waiting_for_stable</comment></data>
   <data name="UsenetRankingDiscard" xml:space="preserve"><value>Bỏ các thay đổi</value><comment>usenet_ranking_discard</comment></data>
+  <data name="AddonsConfigure" xml:space="preserve"><value>Cấu hình tiện ích</value></data>
+  <data name="AddonsDelete" xml:space="preserve"><value>Xóa tiện ích</value></data>
+  <data name="AddonsInputPlaceholder" xml:space="preserve"><value>URL tiện ích</value></data>
+  <data name="AddonsInstallButton" xml:space="preserve"><value>Cài đặt tiện ích</value></data>
+  <data name="AddonsRefresh" xml:space="preserve"><value>Làm mới tiện ích</value></data>
+  <data name="AddonsSectionAddAddon" xml:space="preserve"><value>Thêm tiện ích</value></data>
+  <data name="AddonsSectionInstalled" xml:space="preserve"><value>Tiện ích đã cài đặt</value></data>
+  <data name="CollectionsEditorSaveChanges" xml:space="preserve"><value>Lưu thay đổi</value></data>
+  <data name="ComposeAuthLinkTryAgain" xml:space="preserve"><value>Thử lại</value></data>
+  <data name="ComposePlayerEpisodes" xml:space="preserve"><value>Tập phim</value></data>
+  <data name="ComposeSettingsPageAddons" xml:space="preserve"><value>Tiện ích</value></data>
+  <data name="ContinueWatchingUpNextEpisode" xml:space="preserve"><value>Tiếp theo • M%1$d T%2$d</value></data>
+  <data name="DetailsDirector" xml:space="preserve"><value>Đạo diễn</value></data>
+  <data name="DetailsShowLess" xml:space="preserve"><value>Thu gọn</value></data>
+  <data name="DetailsShowMore" xml:space="preserve"><value>Xem thêm</value></data>
+  <data name="DiscoverAllGenres" xml:space="preserve"><value>Tất cả thể loại</value></data>
+  <data name="EpisodeMarkUnwatched" xml:space="preserve"><value>Đánh dấu chưa xem</value></data>
+  <data name="EpisodeMarkWatched" xml:space="preserve"><value>Đánh dấu đã xem</value></data>
+  <data name="EpisodesCdWatched" xml:space="preserve"><value>Đã xem</value></data>
+  <data name="EpisodesSeason" xml:space="preserve"><value>Mùa %1$d</value></data>
+  <data name="EpisodesSpecials" xml:space="preserve"><value>Tập đặc biệt</value></data>
+  <data name="HeroAddToLibrary" xml:space="preserve"><value>Thêm vào thư viện</value></data>
+  <data name="HeroMarkUnwatched" xml:space="preserve"><value>Đánh dấu chưa xem</value></data>
+  <data name="HeroMarkWatched" xml:space="preserve"><value>Đánh dấu đã xem</value></data>
+  <data name="HeroRemoveFromLibrary" xml:space="preserve"><value>Xóa khỏi thư viện</value></data>
+  <data name="LibraryCreateListAction" xml:space="preserve"><value>Tạo</value></data>
+  <data name="MediaMovies" xml:space="preserve"><value>Phim</value></data>
+  <data name="MediaSeries" xml:space="preserve"><value>Loạt phim</value></data>
+  <data name="PersonRoleCreator" xml:space="preserve"><value>Nhà sáng tạo</value></data>
+  <data name="ProfileBackgroundCustom" xml:space="preserve"><value>Tuỳ chỉnh</value></data>
+  <data name="ProfileBackgroundNormal" xml:space="preserve"><value>Mặc định</value></data>
+  <data name="ProfileChooseAvatar" xml:space="preserve"><value>Chọn ảnh đại diện</value></data>
+  <data name="ProfileChooseBackground" xml:space="preserve"><value>Chọn hình nền hồ sơ</value></data>
+  <data name="ProfileCreateProfile" xml:space="preserve"><value>Tạo hồ sơ</value></data>
+  <data name="ProfileDeleteTitle" xml:space="preserve"><value>Xóa hồ sơ</value></data>
+  <data name="ProfileEditEditTitle" xml:space="preserve"><value>Chỉnh sửa hồ sơ</value></data>
+  <data name="ProfileEnterCurrentPin" xml:space="preserve"><value>Nhập mã PIN hiện tại</value></data>
+  <data name="ProfileEnterNewPin" xml:space="preserve"><value>Nhập mã PIN mới</value></data>
+  <data name="ProfileLabelNumber" xml:space="preserve"><value>Hồ sơ %1$d</value></data>
+  <data name="ProfileRemovePinLock" xml:space="preserve"><value>Xóa mã PIN</value></data>
+  <data name="ProfileSetPinLock" xml:space="preserve"><value>Đặt mã PIN</value></data>
+  <data name="RandomEpisodeEmptySubtitle" xml:space="preserve"><value>Không có tập nào để phát ngẫu nhiên.</value></data>
+  <data name="RandomEpisodeIncludeWatched" xml:space="preserve"><value>Tất cả tập</value></data>
+  <data name="RandomEpisodeLoading" xml:space="preserve"><value>Đang tải các tập phim…</value></data>
+  <data name="SettingsMetaCast" xml:space="preserve"><value>Diễn viên</value></data>
+  <data name="StreamsEpisodeFallbackTitle" xml:space="preserve"><value>Tập</value></data>
+  <data name="StreamsFindingStreams" xml:space="preserve"><value>Đang tìm luồng…</value></data>
+  <data name="StreamsResumeFromTime" xml:space="preserve"><value>Xem tiếp từ %1$s</value></data>
+  <data name="TrailerClose" xml:space="preserve"><value>Đóng trailer</value></data>
 </root>

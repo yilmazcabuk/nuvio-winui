@@ -209,4 +209,53 @@
   <data name="UpdatesTitleAvailable" xml:space="preserve"><value>Update available</value><comment>updates_title_available</comment></data>
   <data name="UpdatesWaitingForStable" xml:space="preserve"><value>You’ll receive the next stable release when it becomes available</value><comment>updates_waiting_for_stable</comment></data>
   <data name="UsenetRankingDiscard" xml:space="preserve"><value>Discard changes</value><comment>usenet_ranking_discard</comment></data>
+  <data name="AddonsConfigure" xml:space="preserve"><value>Manage add-on</value><comment>addons_configure</comment></data>
+  <data name="AddonsDelete" xml:space="preserve"><value>Remove add-on</value><comment>addons_delete</comment></data>
+  <data name="AddonsInputPlaceholder" xml:space="preserve"><value>Manifest URL</value><comment>addons_input_placeholder</comment></data>
+  <data name="AddonsInstallButton" xml:space="preserve"><value>Install add-on</value><comment>addons_install_button</comment></data>
+  <data name="AddonsRefresh" xml:space="preserve"><value>Refresh catalog</value><comment>addons_refresh</comment></data>
+  <data name="AddonsSectionAddAddon" xml:space="preserve"><value>Connect an add-on</value><comment>addons_section_add_addon</comment></data>
+  <data name="AddonsSectionInstalled" xml:space="preserve"><value>Installed on this profile</value><comment>addons_section_installed</comment></data>
+  <data name="CollectionsEditorSaveChanges" xml:space="preserve"><value>Save changes</value><comment>collections_editor_save_changes</comment></data>
+  <data name="ComposeAuthLinkTryAgain" xml:space="preserve"><value>Try again</value><comment>compose_auth_link_try_again</comment></data>
+  <data name="ComposePlayerEpisodes" xml:space="preserve"><value>Episodes</value><comment>compose_player_episodes</comment></data>
+  <data name="ComposeSettingsPageAddons" xml:space="preserve"><value>Add-ons</value><comment>compose_settings_page_addons</comment></data>
+  <data name="ContinueWatchingUpNextEpisode" xml:space="preserve"><value>Next up S%1$d E%2$d</value><comment>continue_watching_up_next_episode</comment></data>
+  <data name="DetailsDirector" xml:space="preserve"><value>Director</value><comment>details_director</comment></data>
+  <data name="DetailsShowLess" xml:space="preserve"><value>Show less</value><comment>details_show_less</comment></data>
+  <data name="DetailsShowMore" xml:space="preserve"><value>Show more</value><comment>details_show_more</comment></data>
+  <data name="DiscoverAllGenres" xml:space="preserve"><value>All genres</value><comment>discover_all_genres</comment></data>
+  <data name="EpisodeMarkUnwatched" xml:space="preserve"><value>Mark episode as unwatched</value><comment>episode_mark_unwatched</comment></data>
+  <data name="EpisodeMarkWatched" xml:space="preserve"><value>Mark episode as watched</value><comment>episode_mark_watched</comment></data>
+  <data name="EpisodesCdWatched" xml:space="preserve"><value>Watched</value><comment>episodes_cd_watched</comment></data>
+  <data name="EpisodesSeason" xml:space="preserve"><value>Season %1$d</value><comment>episodes_season</comment></data>
+  <data name="EpisodesSpecials" xml:space="preserve"><value>Specials</value><comment>episodes_specials</comment></data>
+  <data name="HeroAddToLibrary" xml:space="preserve"><value>Add to library</value><comment>hero_add_to_library</comment></data>
+  <data name="HeroMarkUnwatched" xml:space="preserve"><value>Mark as unwatched</value><comment>hero_mark_unwatched</comment></data>
+  <data name="HeroMarkWatched" xml:space="preserve"><value>Mark as watched</value><comment>hero_mark_watched</comment></data>
+  <data name="HeroRemoveFromLibrary" xml:space="preserve"><value>Remove from library</value><comment>hero_remove_from_library</comment></data>
+  <data name="LibraryCreateListAction" xml:space="preserve"><value>Create</value><comment>library_create_list_action</comment></data>
+  <data name="MediaMovies" xml:space="preserve"><value>Movies</value><comment>media_movies</comment></data>
+  <data name="MediaSeries" xml:space="preserve"><value>Series</value><comment>media_series</comment></data>
+  <data name="PersonRoleCreator" xml:space="preserve"><value>Creators</value><comment>person_role_creator</comment></data>
+  <data name="ProfileBackgroundCustom" xml:space="preserve"><value>Custom</value><comment>profile_background_custom</comment></data>
+  <data name="ProfileBackgroundNormal" xml:space="preserve"><value>Normal</value><comment>profile_background_normal</comment></data>
+  <data name="ProfileChooseAvatar" xml:space="preserve"><value>Avatar</value><comment>profile_choose_avatar</comment></data>
+  <data name="ProfileChooseBackground" xml:space="preserve"><value>Profile background</value><comment>profile_choose_background</comment></data>
+  <data name="ProfileCreateProfile" xml:space="preserve"><value>Create profile</value><comment>profile_create_profile</comment></data>
+  <data name="ProfileDeleteTitle" xml:space="preserve"><value>Delete profile</value><comment>profile_delete_title</comment></data>
+  <data name="ProfileEditEditTitle" xml:space="preserve"><value>Edit profile</value><comment>profile_edit_edit_title</comment></data>
+  <data name="ProfileEnterCurrentPin" xml:space="preserve"><value>Current PIN</value><comment>profile_enter_current_pin</comment></data>
+  <data name="ProfileEnterNewPin" xml:space="preserve"><value>New four-digit PIN</value><comment>profile_enter_new_pin</comment></data>
+  <data name="ProfileLabelNumber" xml:space="preserve"><value>Profile %1$d</value><comment>profile_label_number</comment></data>
+  <data name="ProfileRemovePinLock" xml:space="preserve"><value>Remove PIN</value><comment>profile_remove_pin_lock</comment></data>
+  <data name="ProfileSetPinLock" xml:space="preserve"><value>Set PIN</value><comment>profile_set_pin_lock</comment></data>
+  <data name="RandomEpisodeEmptySubtitle" xml:space="preserve"><value>No released episodes to shuffle.</value><comment>random_episode_empty_subtitle</comment></data>
+  <data name="RandomEpisodeIncludeWatched" xml:space="preserve"><value>Include watched</value><comment>random_episode_include_watched</comment></data>
+  <data name="RandomEpisodeLoading" xml:space="preserve"><value>Loading episodes…</value><comment>random_episode_loading</comment></data>
+  <data name="SettingsMetaCast" xml:space="preserve"><value>Cast</value><comment>settings_meta_cast</comment></data>
+  <data name="StreamsEpisodeFallbackTitle" xml:space="preserve"><value>Episode</value><comment>streams_episode_fallback_title</comment></data>
+  <data name="StreamsFindingStreams" xml:space="preserve"><value>Finding streams…</value><comment>streams_finding_streams</comment></data>
+  <data name="StreamsResumeFromTime" xml:space="preserve"><value>Resume at %1$s</value><comment>streams_resume_from_time</comment></data>
+  <data name="TrailerClose" xml:space="preserve"><value>Stop trailer</value><comment>trailer_close</comment></data>
 </root>

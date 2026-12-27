@@ -170,4 +170,52 @@
   <data name="UpdatesReleaseNotes" xml:space="preserve"><value>Примітки до випуску</value><comment>updates_release_notes</comment></data>
   <data name="UpdatesTitleAvailable" xml:space="preserve"><value>Доступне оновлення</value><comment>updates_title_available</comment></data>
   <data name="UpdatesWaitingForStable" xml:space="preserve"><value>Ви отримаєте наступний стабільний випуск, щойно він стане доступним</value><comment>updates_waiting_for_stable</comment></data>
+  <data name="AddonsConfigure" xml:space="preserve"><value>Налаштувати аддон</value></data>
+  <data name="AddonsDelete" xml:space="preserve"><value>Видалити аддон</value></data>
+  <data name="AddonsInputPlaceholder" xml:space="preserve"><value>URL-адреса аддона</value></data>
+  <data name="AddonsInstallButton" xml:space="preserve"><value>Встановити аддон</value></data>
+  <data name="AddonsRefresh" xml:space="preserve"><value>Оновити аддон</value></data>
+  <data name="AddonsSectionAddAddon" xml:space="preserve"><value>Додати аддон</value></data>
+  <data name="AddonsSectionInstalled" xml:space="preserve"><value>Встановлені аддони</value></data>
+  <data name="CollectionsEditorSaveChanges" xml:space="preserve"><value>Зберегти зміни</value></data>
+  <data name="ComposeAuthLinkTryAgain" xml:space="preserve"><value>Спробувати ще раз</value></data>
+  <data name="ComposePlayerEpisodes" xml:space="preserve"><value>Серії</value></data>
+  <data name="ComposeSettingsPageAddons" xml:space="preserve"><value>Аддони</value></data>
+  <data name="ContinueWatchingUpNextEpisode" xml:space="preserve"><value>Далі • S%1$d E%2$d</value></data>
+  <data name="DetailsDirector" xml:space="preserve"><value>Режисер</value></data>
+  <data name="DetailsShowLess" xml:space="preserve"><value>Згорнути</value></data>
+  <data name="DetailsShowMore" xml:space="preserve"><value>Показати більше</value></data>
+  <data name="DiscoverAllGenres" xml:space="preserve"><value>Усі жанри</value></data>
+  <data name="EpisodeMarkUnwatched" xml:space="preserve"><value>Позначити як непереглянуту</value></data>
+  <data name="EpisodeMarkWatched" xml:space="preserve"><value>Позначити як переглянуту</value></data>
+  <data name="EpisodesCdWatched" xml:space="preserve"><value>Переглянуто</value></data>
+  <data name="EpisodesSeason" xml:space="preserve"><value>Сезон %1$d</value></data>
+  <data name="EpisodesSpecials" xml:space="preserve"><value>Спецвипуски</value></data>
+  <data name="HeroAddToLibrary" xml:space="preserve"><value>Додати до медіатеки</value></data>
+  <data name="HeroMarkUnwatched" xml:space="preserve"><value>Позначити як непереглянуте</value></data>
+  <data name="HeroMarkWatched" xml:space="preserve"><value>Позначити як переглянуте</value></data>
+  <data name="HeroRemoveFromLibrary" xml:space="preserve"><value>Вилучити з медіатеки</value></data>
+  <data name="MediaMovies" xml:space="preserve"><value>Фільми</value></data>
+  <data name="MediaSeries" xml:space="preserve"><value>Серіали</value></data>
+  <data name="PersonRoleCreator" xml:space="preserve"><value>Творець</value></data>
+  <data name="ProfileBackgroundCustom" xml:space="preserve"><value>Власний</value></data>
+  <data name="ProfileBackgroundNormal" xml:space="preserve"><value>Звичайний</value></data>
+  <data name="ProfileChooseAvatar" xml:space="preserve"><value>Виберіть аватар</value></data>
+  <data name="ProfileChooseBackground" xml:space="preserve"><value>Виберіть фон профілю</value></data>
+  <data name="ProfileCreateProfile" xml:space="preserve"><value>Створити профіль</value></data>
+  <data name="ProfileDeleteTitle" xml:space="preserve"><value>Видалити профіль</value></data>
+  <data name="ProfileEditEditTitle" xml:space="preserve"><value>Редагувати профіль</value></data>
+  <data name="ProfileEnterCurrentPin" xml:space="preserve"><value>Введіть поточний PIN-код</value></data>
+  <data name="ProfileEnterNewPin" xml:space="preserve"><value>Введіть новий PIN-код</value></data>
+  <data name="ProfileLabelNumber" xml:space="preserve"><value>Профіль %1$d</value></data>
+  <data name="ProfileRemovePinLock" xml:space="preserve"><value>Зняти блокування PIN-кодом</value></data>
+  <data name="ProfileSetPinLock" xml:space="preserve"><value>Встановити PIN-код</value></data>
+  <data name="RandomEpisodeEmptySubtitle" xml:space="preserve"><value>Немає серій, доступних для випадкового відтворення.</value></data>
+  <data name="RandomEpisodeIncludeWatched" xml:space="preserve"><value>Усі серії</value></data>
+  <data name="RandomEpisodeLoading" xml:space="preserve"><value>Завантаження серій…</value></data>
+  <data name="SettingsMetaCast" xml:space="preserve"><value>Актори</value></data>
+  <data name="StreamsEpisodeFallbackTitle" xml:space="preserve"><value>Серія</value></data>
+  <data name="StreamsFindingStreams" xml:space="preserve"><value>Пошук потоків…</value></data>
+  <data name="StreamsResumeFromTime" xml:space="preserve"><value>Продовжити з %1$s</value></data>
+  <data name="TrailerClose" xml:space="preserve"><value>Закрити трейлер</value></data>
 </root>

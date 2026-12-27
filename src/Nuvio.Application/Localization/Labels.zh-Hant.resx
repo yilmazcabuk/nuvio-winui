@@ -201,4 +201,53 @@
   <data name="UpdatesTitleAvailable" xml:space="preserve"><value>有可用更新</value><comment>updates_title_available</comment></data>
   <data name="UpdatesWaitingForStable" xml:space="preserve"><value>下一個穩定版本發布時你將會收到</value><comment>updates_waiting_for_stable</comment></data>
   <data name="UsenetRankingDiscard" xml:space="preserve"><value>捨棄變更</value><comment>usenet_ranking_discard</comment></data>
+  <data name="AddonsConfigure" xml:space="preserve"><value>設定附加元件</value></data>
+  <data name="AddonsDelete" xml:space="preserve"><value>刪除附加元件</value></data>
+  <data name="AddonsInputPlaceholder" xml:space="preserve"><value>附加元件 URL</value></data>
+  <data name="AddonsInstallButton" xml:space="preserve"><value>安裝附加元件</value></data>
+  <data name="AddonsRefresh" xml:space="preserve"><value>重新整理附加元件</value></data>
+  <data name="AddonsSectionAddAddon" xml:space="preserve"><value>新增附加元件</value></data>
+  <data name="AddonsSectionInstalled" xml:space="preserve"><value>已安裝的附加元件</value></data>
+  <data name="CollectionsEditorSaveChanges" xml:space="preserve"><value>儲存變更</value></data>
+  <data name="ComposeAuthLinkTryAgain" xml:space="preserve"><value>再試一次</value></data>
+  <data name="ComposePlayerEpisodes" xml:space="preserve"><value>集數</value></data>
+  <data name="ComposeSettingsPageAddons" xml:space="preserve"><value>附加元件</value></data>
+  <data name="ContinueWatchingUpNextEpisode" xml:space="preserve"><value>下一集 • S%1$d E%2$d</value></data>
+  <data name="DetailsDirector" xml:space="preserve"><value>導演</value></data>
+  <data name="DetailsShowLess" xml:space="preserve"><value>顯示較少</value></data>
+  <data name="DetailsShowMore" xml:space="preserve"><value>顯示更多</value></data>
+  <data name="DiscoverAllGenres" xml:space="preserve"><value>所有類型</value></data>
+  <data name="EpisodeMarkUnwatched" xml:space="preserve"><value>標記為未觀看</value></data>
+  <data name="EpisodeMarkWatched" xml:space="preserve"><value>標記為已觀看</value></data>
+  <data name="EpisodesCdWatched" xml:space="preserve"><value>已觀看</value></data>
+  <data name="EpisodesSeason" xml:space="preserve"><value>第 %1$d 季</value></data>
+  <data name="EpisodesSpecials" xml:space="preserve"><value>特別篇</value></data>
+  <data name="HeroAddToLibrary" xml:space="preserve"><value>新增至媒體庫</value></data>
+  <data name="HeroMarkUnwatched" xml:space="preserve"><value>標記為未觀看</value></data>
+  <data name="HeroMarkWatched" xml:space="preserve"><value>標記為已觀看</value></data>
+  <data name="HeroRemoveFromLibrary" xml:space="preserve"><value>從媒體庫移除</value></data>
+  <data name="LibraryCreateListAction" xml:space="preserve"><value>建立</value></data>
+  <data name="MediaMovies" xml:space="preserve"><value>電影</value></data>
+  <data name="MediaSeries" xml:space="preserve"><value>影集</value></data>
+  <data name="PersonRoleCreator" xml:space="preserve"><value>創作者</value></data>
+  <data name="ProfileBackgroundCustom" xml:space="preserve"><value>自訂</value></data>
+  <data name="ProfileBackgroundNormal" xml:space="preserve"><value>一般</value></data>
+  <data name="ProfileChooseAvatar" xml:space="preserve"><value>選擇頭像</value></data>
+  <data name="ProfileChooseBackground" xml:space="preserve"><value>選擇個人檔案背景</value></data>
+  <data name="ProfileCreateProfile" xml:space="preserve"><value>建立個人檔案</value></data>
+  <data name="ProfileDeleteTitle" xml:space="preserve"><value>刪除個人檔案</value></data>
+  <data name="ProfileEditEditTitle" xml:space="preserve"><value>編輯個人檔案</value></data>
+  <data name="ProfileEnterCurrentPin" xml:space="preserve"><value>輸入目前的 PIN</value></data>
+  <data name="ProfileEnterNewPin" xml:space="preserve"><value>輸入新的 PIN</value></data>
+  <data name="ProfileLabelNumber" xml:space="preserve"><value>個人檔案 %1$d</value></data>
+  <data name="ProfileRemovePinLock" xml:space="preserve"><value>移除 PIN 鎖定</value></data>
+  <data name="ProfileSetPinLock" xml:space="preserve"><value>設定 PIN 鎖定</value></data>
+  <data name="RandomEpisodeEmptySubtitle" xml:space="preserve"><value>沒有可隨機播放的集數。</value></data>
+  <data name="RandomEpisodeIncludeWatched" xml:space="preserve"><value>所有集數</value></data>
+  <data name="RandomEpisodeLoading" xml:space="preserve"><value>正在載入集數…</value></data>
+  <data name="SettingsMetaCast" xml:space="preserve"><value>演員</value></data>
+  <data name="StreamsEpisodeFallbackTitle" xml:space="preserve"><value>集數</value></data>
+  <data name="StreamsFindingStreams" xml:space="preserve"><value>正在尋找串流…</value></data>
+  <data name="StreamsResumeFromTime" xml:space="preserve"><value>從 %1$s 繼續</value></data>
+  <data name="TrailerClose" xml:space="preserve"><value>關閉預告片</value></data>
 </root>

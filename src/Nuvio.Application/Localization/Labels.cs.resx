@@ -154,4 +154,49 @@
   <data name="UpdatesNotAvailable" xml:space="preserve"><value>Aktualizace v aplikaci nejsou v tomto buildu dostupné.</value><comment>updates_not_available</comment></data>
   <data name="UpdatesReleaseNotes" xml:space="preserve"><value>Poznámky k vydání</value><comment>updates_release_notes</comment></data>
   <data name="UpdatesTitleAvailable" xml:space="preserve"><value>Aktualizace je k dispozici</value><comment>updates_title_available</comment></data>
+  <data name="AddonsConfigure" xml:space="preserve"><value>Konfigurovat doplněk</value></data>
+  <data name="AddonsDelete" xml:space="preserve"><value>Smazat doplněk</value></data>
+  <data name="AddonsInputPlaceholder" xml:space="preserve"><value>URL doplňku</value></data>
+  <data name="AddonsInstallButton" xml:space="preserve"><value>Instalovat doplněk</value></data>
+  <data name="AddonsRefresh" xml:space="preserve"><value>Obnovit doplněk</value></data>
+  <data name="AddonsSectionAddAddon" xml:space="preserve"><value>Přidat doplněk</value></data>
+  <data name="AddonsSectionInstalled" xml:space="preserve"><value>Nainstalované doplňky</value></data>
+  <data name="CollectionsEditorSaveChanges" xml:space="preserve"><value>Uložit změny</value></data>
+  <data name="ComposeAuthLinkTryAgain" xml:space="preserve"><value>Zkusit znovu</value></data>
+  <data name="ComposePlayerEpisodes" xml:space="preserve"><value>Epizody</value></data>
+  <data name="ComposeSettingsPageAddons" xml:space="preserve"><value>Doplňky</value></data>
+  <data name="ContinueWatchingUpNextEpisode" xml:space="preserve"><value>Další na řadě • S%1$d E%2$d</value></data>
+  <data name="DetailsDirector" xml:space="preserve"><value>Režisér</value></data>
+  <data name="DetailsShowLess" xml:space="preserve"><value>Zobrazit méně</value></data>
+  <data name="DetailsShowMore" xml:space="preserve"><value>Zobrazit více</value></data>
+  <data name="DiscoverAllGenres" xml:space="preserve"><value>Všechny žánry</value></data>
+  <data name="EpisodeMarkUnwatched" xml:space="preserve"><value>Označit jako nezhlédnuté</value></data>
+  <data name="EpisodeMarkWatched" xml:space="preserve"><value>Označit jako zhlédnuté</value></data>
+  <data name="EpisodesCdWatched" xml:space="preserve"><value>Zhlédnuto</value></data>
+  <data name="EpisodesSeason" xml:space="preserve"><value>Série %1$d</value></data>
+  <data name="EpisodesSpecials" xml:space="preserve"><value>Speciály</value></data>
+  <data name="HeroAddToLibrary" xml:space="preserve"><value>Přidat do knihovny</value></data>
+  <data name="HeroMarkUnwatched" xml:space="preserve"><value>Označit jako nezhlédnuté</value></data>
+  <data name="HeroMarkWatched" xml:space="preserve"><value>Označit jako zhlédnuté</value></data>
+  <data name="HeroRemoveFromLibrary" xml:space="preserve"><value>Odstranit z knihovny</value></data>
+  <data name="MediaMovies" xml:space="preserve"><value>Filmy</value></data>
+  <data name="MediaSeries" xml:space="preserve"><value>Seriály</value></data>
+  <data name="PersonRoleCreator" xml:space="preserve"><value>Tvůrce</value></data>
+  <data name="ProfileBackgroundCustom" xml:space="preserve"><value>Vlastní</value></data>
+  <data name="ProfileBackgroundNormal" xml:space="preserve"><value>Normální</value></data>
+  <data name="ProfileChooseAvatar" xml:space="preserve"><value>Vyberte si avatara</value></data>
+  <data name="ProfileChooseBackground" xml:space="preserve"><value>Vybrat pozadí profilu</value></data>
+  <data name="ProfileCreateProfile" xml:space="preserve"><value>Vytvořit profil</value></data>
+  <data name="ProfileDeleteTitle" xml:space="preserve"><value>Smazat profil</value></data>
+  <data name="ProfileEditEditTitle" xml:space="preserve"><value>Upravit profil</value></data>
+  <data name="ProfileEnterCurrentPin" xml:space="preserve"><value>Zadejte aktuální PIN</value></data>
+  <data name="ProfileEnterNewPin" xml:space="preserve"><value>Zadejte nový PIN</value></data>
+  <data name="ProfileLabelNumber" xml:space="preserve"><value>Profil %1$d</value></data>
+  <data name="ProfileRemovePinLock" xml:space="preserve"><value>Odstranit PIN zámek</value></data>
+  <data name="ProfileSetPinLock" xml:space="preserve"><value>Nastavit PIN zámek</value></data>
+  <data name="SettingsMetaCast" xml:space="preserve"><value>Obsazení</value></data>
+  <data name="StreamsEpisodeFallbackTitle" xml:space="preserve"><value>Epizoda</value></data>
+  <data name="StreamsFindingStreams" xml:space="preserve"><value>Hledání streamů…</value></data>
+  <data name="StreamsResumeFromTime" xml:space="preserve"><value>Pokračovat od %1$s</value></data>
+  <data name="TrailerClose" xml:space="preserve"><value>Zavřít trailer</value></data>
 </root>

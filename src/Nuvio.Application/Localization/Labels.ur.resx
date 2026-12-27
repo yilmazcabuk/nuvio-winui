@@ -162,4 +162,53 @@
   <data name="UpdatesReleaseNotes" xml:space="preserve"><value>ریلیز نوٹس</value><comment>updates_release_notes</comment></data>
   <data name="UpdatesTitleAvailable" xml:space="preserve"><value>اپ ڈیٹ دستیاب ہے</value><comment>updates_title_available</comment></data>
   <data name="UpdatesWaitingForStable" xml:space="preserve"><value>اگلی Stable ریلیز دستیاب ہوتے ہی آپ کو مل جائے گی</value><comment>updates_waiting_for_stable</comment></data>
+  <data name="AddonsConfigure" xml:space="preserve"><value>Addon ترتیب دیں</value></data>
+  <data name="AddonsDelete" xml:space="preserve"><value>Addon حذف کریں</value></data>
+  <data name="AddonsInputPlaceholder" xml:space="preserve"><value>Addon URL</value></data>
+  <data name="AddonsInstallButton" xml:space="preserve"><value>Addon انسٹال کریں</value></data>
+  <data name="AddonsRefresh" xml:space="preserve"><value>Addon تازہ کریں</value></data>
+  <data name="AddonsSectionAddAddon" xml:space="preserve"><value>Addon شامل کریں</value></data>
+  <data name="AddonsSectionInstalled" xml:space="preserve"><value>انسٹال شدہ Addons</value></data>
+  <data name="CollectionsEditorSaveChanges" xml:space="preserve"><value>تبدیلیاں محفوظ کریں</value></data>
+  <data name="ComposeAuthLinkTryAgain" xml:space="preserve"><value>دوبارہ کوشش کریں</value></data>
+  <data name="ComposePlayerEpisodes" xml:space="preserve"><value>اقساط</value></data>
+  <data name="ComposeSettingsPageAddons" xml:space="preserve"><value>Addons</value></data>
+  <data name="ContinueWatchingUpNextEpisode" xml:space="preserve"><value>اگلی قسط • S%1$d E%2$d</value></data>
+  <data name="DetailsDirector" xml:space="preserve"><value>ہدایت کار</value></data>
+  <data name="DetailsShowLess" xml:space="preserve"><value>کم دکھائیں</value></data>
+  <data name="DetailsShowMore" xml:space="preserve"><value>مزید دکھائیں</value></data>
+  <data name="DiscoverAllGenres" xml:space="preserve"><value>تمام Genres</value></data>
+  <data name="EpisodeMarkUnwatched" xml:space="preserve"><value>نہ دیکھا ہوا نشان زد کریں</value></data>
+  <data name="EpisodeMarkWatched" xml:space="preserve"><value>دیکھا ہوا نشان زد کریں</value></data>
+  <data name="EpisodesCdWatched" xml:space="preserve"><value>دیکھا ہوا</value></data>
+  <data name="EpisodesSeason" xml:space="preserve"><value>سیزن %1$d</value></data>
+  <data name="EpisodesSpecials" xml:space="preserve"><value>خصوصی اقساط</value></data>
+  <data name="HeroAddToLibrary" xml:space="preserve"><value>لائبریری میں شامل کریں</value></data>
+  <data name="HeroMarkUnwatched" xml:space="preserve"><value>نہ دیکھا ہوا نشان لگائیں</value></data>
+  <data name="HeroMarkWatched" xml:space="preserve"><value>دیکھا ہوا نشان لگائیں</value></data>
+  <data name="HeroRemoveFromLibrary" xml:space="preserve"><value>لائبریری سے ہٹائیں</value></data>
+  <data name="LibraryCreateListAction" xml:space="preserve"><value>بنائیں</value></data>
+  <data name="MediaMovies" xml:space="preserve"><value>فلمیں</value></data>
+  <data name="MediaSeries" xml:space="preserve"><value>سیریز</value></data>
+  <data name="PersonRoleCreator" xml:space="preserve"><value>تخلیق کار</value></data>
+  <data name="ProfileBackgroundCustom" xml:space="preserve"><value>حسبِ ضرورت</value></data>
+  <data name="ProfileBackgroundNormal" xml:space="preserve"><value>عام</value></data>
+  <data name="ProfileChooseAvatar" xml:space="preserve"><value>Avatar منتخب کریں</value></data>
+  <data name="ProfileChooseBackground" xml:space="preserve"><value>پروفائل کا پس منظر منتخب کریں</value></data>
+  <data name="ProfileCreateProfile" xml:space="preserve"><value>پروفائل بنائیں</value></data>
+  <data name="ProfileDeleteTitle" xml:space="preserve"><value>پروفائل حذف کریں</value></data>
+  <data name="ProfileEditEditTitle" xml:space="preserve"><value>پروفائل میں ترمیم کریں</value></data>
+  <data name="ProfileEnterCurrentPin" xml:space="preserve"><value>موجودہ PIN درج کریں</value></data>
+  <data name="ProfileEnterNewPin" xml:space="preserve"><value>نیا PIN درج کریں</value></data>
+  <data name="ProfileLabelNumber" xml:space="preserve"><value>پروفائل %1$d</value></data>
+  <data name="ProfileRemovePinLock" xml:space="preserve"><value>PIN Lock ہٹائیں</value></data>
+  <data name="ProfileSetPinLock" xml:space="preserve"><value>PIN Lock لگائیں</value></data>
+  <data name="RandomEpisodeEmptySubtitle" xml:space="preserve"><value>بے ترتیب چلانے کے لیے کوئی قسط دستیاب نہیں۔</value></data>
+  <data name="RandomEpisodeIncludeWatched" xml:space="preserve"><value>تمام اقساط</value></data>
+  <data name="RandomEpisodeLoading" xml:space="preserve"><value>اقساط لوڈ ہو رہی ہیں…</value></data>
+  <data name="SettingsMetaCast" xml:space="preserve"><value>اداکار</value></data>
+  <data name="StreamsEpisodeFallbackTitle" xml:space="preserve"><value>قسط</value></data>
+  <data name="StreamsFindingStreams" xml:space="preserve"><value>اسٹریمز تلاش کی جا رہی ہیں…</value></data>
+  <data name="StreamsResumeFromTime" xml:space="preserve"><value>%1$s سے جاری رکھیں</value></data>
+  <data name="TrailerClose" xml:space="preserve"><value>ٹریلر بند کریں</value></data>
 </root>

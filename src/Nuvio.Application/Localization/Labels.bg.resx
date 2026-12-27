@@ -175,4 +175,53 @@
   <data name="UpdatesReleaseNotes" xml:space="preserve"><value>Бележки за версията</value><comment>updates_release_notes</comment></data>
   <data name="UpdatesTitleAvailable" xml:space="preserve"><value>Налична актуализация</value><comment>updates_title_available</comment></data>
   <data name="UpdatesWaitingForStable" xml:space="preserve"><value>Ще получите следващата стабилна версия, когато е налична</value><comment>updates_waiting_for_stable</comment></data>
+  <data name="AddonsConfigure" xml:space="preserve"><value>Настрой добавката</value></data>
+  <data name="AddonsDelete" xml:space="preserve"><value>Изтрий добавката</value></data>
+  <data name="AddonsInputPlaceholder" xml:space="preserve"><value>URL на добавка</value></data>
+  <data name="AddonsInstallButton" xml:space="preserve"><value>Инсталирай добавка</value></data>
+  <data name="AddonsRefresh" xml:space="preserve"><value>Обнови добавката</value></data>
+  <data name="AddonsSectionAddAddon" xml:space="preserve"><value>Добави добавка</value></data>
+  <data name="AddonsSectionInstalled" xml:space="preserve"><value>Инсталирани добавки</value></data>
+  <data name="CollectionsEditorSaveChanges" xml:space="preserve"><value>Запази промените</value></data>
+  <data name="ComposeAuthLinkTryAgain" xml:space="preserve"><value>Опитайте отново</value></data>
+  <data name="ComposePlayerEpisodes" xml:space="preserve"><value>Епизоди</value></data>
+  <data name="ComposeSettingsPageAddons" xml:space="preserve"><value>Добавки</value></data>
+  <data name="ContinueWatchingUpNextEpisode" xml:space="preserve"><value>Следва • Сезон %1$d еп. %2$d</value></data>
+  <data name="DetailsDirector" xml:space="preserve"><value>Режисьор</value></data>
+  <data name="DetailsShowLess" xml:space="preserve"><value>Покажи по-малко</value></data>
+  <data name="DetailsShowMore" xml:space="preserve"><value>Покажи повече</value></data>
+  <data name="DiscoverAllGenres" xml:space="preserve"><value>Всички жанрове</value></data>
+  <data name="EpisodeMarkUnwatched" xml:space="preserve"><value>Маркирай като негледано</value></data>
+  <data name="EpisodeMarkWatched" xml:space="preserve"><value>Маркирай като гледано</value></data>
+  <data name="EpisodesCdWatched" xml:space="preserve"><value>Гледано</value></data>
+  <data name="EpisodesSeason" xml:space="preserve"><value>Сезон %1$d</value></data>
+  <data name="EpisodesSpecials" xml:space="preserve"><value>Специални</value></data>
+  <data name="HeroAddToLibrary" xml:space="preserve"><value>Добави към библиотеката</value></data>
+  <data name="HeroMarkUnwatched" xml:space="preserve"><value>Маркирай като негледано</value></data>
+  <data name="HeroMarkWatched" xml:space="preserve"><value>Маркирай като гледано</value></data>
+  <data name="HeroRemoveFromLibrary" xml:space="preserve"><value>Премахни от библиотеката</value></data>
+  <data name="LibraryCreateListAction" xml:space="preserve"><value>Създаване</value></data>
+  <data name="MediaMovies" xml:space="preserve"><value>Филми</value></data>
+  <data name="MediaSeries" xml:space="preserve"><value>Сериали</value></data>
+  <data name="PersonRoleCreator" xml:space="preserve"><value>Създател</value></data>
+  <data name="ProfileBackgroundCustom" xml:space="preserve"><value>Персонализира л</value></data>
+  <data name="ProfileBackgroundNormal" xml:space="preserve"><value>Нормално</value></data>
+  <data name="ProfileChooseAvatar" xml:space="preserve"><value>Изберете аватар</value></data>
+  <data name="ProfileChooseBackground" xml:space="preserve"><value>Избери фон на профила</value></data>
+  <data name="ProfileCreateProfile" xml:space="preserve"><value>Създай профил</value></data>
+  <data name="ProfileDeleteTitle" xml:space="preserve"><value>Изтрий профила</value></data>
+  <data name="ProfileEditEditTitle" xml:space="preserve"><value>Редактирай профила</value></data>
+  <data name="ProfileEnterCurrentPin" xml:space="preserve"><value>Въведете текущия PIN</value></data>
+  <data name="ProfileEnterNewPin" xml:space="preserve"><value>Въведете нов PIN</value></data>
+  <data name="ProfileLabelNumber" xml:space="preserve"><value>Профил %1$d</value></data>
+  <data name="ProfileRemovePinLock" xml:space="preserve"><value>Премахни PIN заключване</value></data>
+  <data name="ProfileSetPinLock" xml:space="preserve"><value>Задай PIN заключване</value></data>
+  <data name="RandomEpisodeEmptySubtitle" xml:space="preserve"><value>Няма налични епизоди за разбъркване.</value></data>
+  <data name="RandomEpisodeIncludeWatched" xml:space="preserve"><value>Всички епизоди</value></data>
+  <data name="RandomEpisodeLoading" xml:space="preserve"><value>Зареждане на епизоди…</value></data>
+  <data name="SettingsMetaCast" xml:space="preserve"><value>Актьорски състав</value></data>
+  <data name="StreamsEpisodeFallbackTitle" xml:space="preserve"><value>Епизод</value></data>
+  <data name="StreamsFindingStreams" xml:space="preserve"><value>Търсене на източници…</value></data>
+  <data name="StreamsResumeFromTime" xml:space="preserve"><value>Продължи от %1$s</value></data>
+  <data name="TrailerClose" xml:space="preserve"><value>Затвори трейлъра</value></data>
 </root>

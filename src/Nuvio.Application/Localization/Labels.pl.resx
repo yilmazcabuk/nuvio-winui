@@ -197,4 +197,53 @@
   <data name="UpdatesReleaseNotes" xml:space="preserve"><value>Informacje o wydaniu</value><comment>updates_release_notes</comment></data>
   <data name="UpdatesTitleAvailable" xml:space="preserve"><value>Dostępna aktualizacja</value><comment>updates_title_available</comment></data>
   <data name="UpdatesWaitingForStable" xml:space="preserve"><value>Otrzymasz następne wydanie stabilne, gdy będzie dostępne</value><comment>updates_waiting_for_stable</comment></data>
+  <data name="AddonsConfigure" xml:space="preserve"><value>Konfiguruj dodatek</value></data>
+  <data name="AddonsDelete" xml:space="preserve"><value>Usuń dodatek</value></data>
+  <data name="AddonsInputPlaceholder" xml:space="preserve"><value>URL dodatku</value></data>
+  <data name="AddonsInstallButton" xml:space="preserve"><value>Zainstaluj dodatek</value></data>
+  <data name="AddonsRefresh" xml:space="preserve"><value>Odśwież dodatek</value></data>
+  <data name="AddonsSectionAddAddon" xml:space="preserve"><value>Dodaj dodatek</value></data>
+  <data name="AddonsSectionInstalled" xml:space="preserve"><value>Zainstalowane dodatki</value></data>
+  <data name="CollectionsEditorSaveChanges" xml:space="preserve"><value>Zapisz zmiany</value></data>
+  <data name="ComposeAuthLinkTryAgain" xml:space="preserve"><value>Spróbuj ponownie</value></data>
+  <data name="ComposePlayerEpisodes" xml:space="preserve"><value>Odcinki</value></data>
+  <data name="ComposeSettingsPageAddons" xml:space="preserve"><value>Dodatki</value></data>
+  <data name="ContinueWatchingUpNextEpisode" xml:space="preserve"><value>Następny • S%1$d E%2$d</value></data>
+  <data name="DetailsDirector" xml:space="preserve"><value>Reżyser</value></data>
+  <data name="DetailsShowLess" xml:space="preserve"><value>Pokaż mniej</value></data>
+  <data name="DetailsShowMore" xml:space="preserve"><value>Pokaż więcej</value></data>
+  <data name="DiscoverAllGenres" xml:space="preserve"><value>Wszystkie gatunki</value></data>
+  <data name="EpisodeMarkUnwatched" xml:space="preserve"><value>Oznacz jako nieobejrzane</value></data>
+  <data name="EpisodeMarkWatched" xml:space="preserve"><value>Oznacz jako obejrzane</value></data>
+  <data name="EpisodesCdWatched" xml:space="preserve"><value>Obejrzane</value></data>
+  <data name="EpisodesSeason" xml:space="preserve"><value>Sezon %1$d</value></data>
+  <data name="EpisodesSpecials" xml:space="preserve"><value>Odcinki specjalne</value></data>
+  <data name="HeroAddToLibrary" xml:space="preserve"><value>Dodaj do biblioteki</value></data>
+  <data name="HeroMarkUnwatched" xml:space="preserve"><value>Oznacz jako nieobejrzane</value></data>
+  <data name="HeroMarkWatched" xml:space="preserve"><value>Oznacz jako obejrzane</value></data>
+  <data name="HeroRemoveFromLibrary" xml:space="preserve"><value>Usuń z biblioteki</value></data>
+  <data name="LibraryCreateListAction" xml:space="preserve"><value>Utwórz</value></data>
+  <data name="MediaMovies" xml:space="preserve"><value>Filmy</value></data>
+  <data name="MediaSeries" xml:space="preserve"><value>Seriale</value></data>
+  <data name="PersonRoleCreator" xml:space="preserve"><value>Twórca</value></data>
+  <data name="ProfileBackgroundCustom" xml:space="preserve"><value>Niestandardowe</value></data>
+  <data name="ProfileBackgroundNormal" xml:space="preserve"><value>Zwykłe</value></data>
+  <data name="ProfileChooseAvatar" xml:space="preserve"><value>Wybierz awatar</value></data>
+  <data name="ProfileChooseBackground" xml:space="preserve"><value>Wybierz tło profilu</value></data>
+  <data name="ProfileCreateProfile" xml:space="preserve"><value>Utwórz profil</value></data>
+  <data name="ProfileDeleteTitle" xml:space="preserve"><value>Usuń profil</value></data>
+  <data name="ProfileEditEditTitle" xml:space="preserve"><value>Edytuj profil</value></data>
+  <data name="ProfileEnterCurrentPin" xml:space="preserve"><value>Wprowadź aktualny PIN</value></data>
+  <data name="ProfileEnterNewPin" xml:space="preserve"><value>Wprowadź nowy PIN</value></data>
+  <data name="ProfileLabelNumber" xml:space="preserve"><value>Profil %1$d</value></data>
+  <data name="ProfileRemovePinLock" xml:space="preserve"><value>Usuń blokadę PIN</value></data>
+  <data name="ProfileSetPinLock" xml:space="preserve"><value>Ustaw blokadę PIN</value></data>
+  <data name="RandomEpisodeEmptySubtitle" xml:space="preserve"><value>Brak odcinków do losowania.</value></data>
+  <data name="RandomEpisodeIncludeWatched" xml:space="preserve"><value>Wszystkie odcinki</value></data>
+  <data name="RandomEpisodeLoading" xml:space="preserve"><value>Ładowanie odcinków…</value></data>
+  <data name="SettingsMetaCast" xml:space="preserve"><value>Obsada</value></data>
+  <data name="StreamsEpisodeFallbackTitle" xml:space="preserve"><value>Odcinek</value></data>
+  <data name="StreamsFindingStreams" xml:space="preserve"><value>Szukanie strumieni…</value></data>
+  <data name="StreamsResumeFromTime" xml:space="preserve"><value>Wznów od %1$s</value></data>
+  <data name="TrailerClose" xml:space="preserve"><value>Zamknij zwiastun</value></data>
 </root>

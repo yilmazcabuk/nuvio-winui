@@ -177,4 +177,53 @@
   <data name="UpdatesReleaseNotes" xml:space="preserve"><value>Releasenotities</value><comment>updates_release_notes</comment></data>
   <data name="UpdatesTitleAvailable" xml:space="preserve"><value>Update beschikbaar</value><comment>updates_title_available</comment></data>
   <data name="UpdatesWaitingForStable" xml:space="preserve"><value>Je ontvangt de volgende stabiele versie zodra deze beschikbaar is.</value><comment>updates_waiting_for_stable</comment></data>
+  <data name="AddonsConfigure" xml:space="preserve"><value>Add-on configureren</value></data>
+  <data name="AddonsDelete" xml:space="preserve"><value>Add-on verwijderen</value></data>
+  <data name="AddonsInputPlaceholder" xml:space="preserve"><value>Add-on-URL</value></data>
+  <data name="AddonsInstallButton" xml:space="preserve"><value>Add-on installeren</value></data>
+  <data name="AddonsRefresh" xml:space="preserve"><value>Add-on verversen</value></data>
+  <data name="AddonsSectionAddAddon" xml:space="preserve"><value>Add-on toevoegen</value></data>
+  <data name="AddonsSectionInstalled" xml:space="preserve"><value>Geïnstalleerde Add-ons</value></data>
+  <data name="CollectionsEditorSaveChanges" xml:space="preserve"><value>Wijzigingen opslaan</value></data>
+  <data name="ComposeAuthLinkTryAgain" xml:space="preserve"><value>Opnieuw proberen</value></data>
+  <data name="ComposePlayerEpisodes" xml:space="preserve"><value>Afleveringen</value></data>
+  <data name="ComposeSettingsPageAddons" xml:space="preserve"><value>Add-ons</value></data>
+  <data name="ContinueWatchingUpNextEpisode" xml:space="preserve"><value>Volgende • S%1$d E%2$d</value></data>
+  <data name="DetailsDirector" xml:space="preserve"><value>Regisseur</value></data>
+  <data name="DetailsShowLess" xml:space="preserve"><value>Minder tonen</value></data>
+  <data name="DetailsShowMore" xml:space="preserve"><value>Meer tonen</value></data>
+  <data name="DiscoverAllGenres" xml:space="preserve"><value>Alle genres</value></data>
+  <data name="EpisodeMarkUnwatched" xml:space="preserve"><value>Markeren als onbekeken</value></data>
+  <data name="EpisodeMarkWatched" xml:space="preserve"><value>Markeren als bekeken</value></data>
+  <data name="EpisodesCdWatched" xml:space="preserve"><value>Bekeken</value></data>
+  <data name="EpisodesSeason" xml:space="preserve"><value>Seizoen %1$d</value></data>
+  <data name="EpisodesSpecials" xml:space="preserve"><value>Specials</value></data>
+  <data name="HeroAddToLibrary" xml:space="preserve"><value>Toevoegen aan bibliotheek</value></data>
+  <data name="HeroMarkUnwatched" xml:space="preserve"><value>Markeren als onbekeken</value></data>
+  <data name="HeroMarkWatched" xml:space="preserve"><value>Markeren als bekeken</value></data>
+  <data name="HeroRemoveFromLibrary" xml:space="preserve"><value>Verwijderen uit bibliotheek</value></data>
+  <data name="LibraryCreateListAction" xml:space="preserve"><value>Maken</value></data>
+  <data name="MediaMovies" xml:space="preserve"><value>Films</value></data>
+  <data name="MediaSeries" xml:space="preserve"><value>Series</value></data>
+  <data name="PersonRoleCreator" xml:space="preserve"><value>Maker</value></data>
+  <data name="ProfileBackgroundCustom" xml:space="preserve"><value>Aangepast</value></data>
+  <data name="ProfileBackgroundNormal" xml:space="preserve"><value>Normaal</value></data>
+  <data name="ProfileChooseAvatar" xml:space="preserve"><value>Kies een avatar</value></data>
+  <data name="ProfileChooseBackground" xml:space="preserve"><value>Profielachtergrond kiezen</value></data>
+  <data name="ProfileCreateProfile" xml:space="preserve"><value>Profiel aanmaken</value></data>
+  <data name="ProfileDeleteTitle" xml:space="preserve"><value>Profiel verwijderen</value></data>
+  <data name="ProfileEditEditTitle" xml:space="preserve"><value>Profiel bewerken</value></data>
+  <data name="ProfileEnterCurrentPin" xml:space="preserve"><value>Voer huidige pincode in</value></data>
+  <data name="ProfileEnterNewPin" xml:space="preserve"><value>Voer nieuwe pincode in</value></data>
+  <data name="ProfileLabelNumber" xml:space="preserve"><value>Profiel %1$d</value></data>
+  <data name="ProfileRemovePinLock" xml:space="preserve"><value>Pincodevergrendeling verwijderen</value></data>
+  <data name="ProfileSetPinLock" xml:space="preserve"><value>Pincodevergrendeling instellen</value></data>
+  <data name="RandomEpisodeEmptySubtitle" xml:space="preserve"><value>Er zijn geen afleveringen beschikbaar om willekeurig af te spelen.</value></data>
+  <data name="RandomEpisodeIncludeWatched" xml:space="preserve"><value>Alle afleveringen</value></data>
+  <data name="RandomEpisodeLoading" xml:space="preserve"><value>Afleveringen laden…</value></data>
+  <data name="SettingsMetaCast" xml:space="preserve"><value>Cast</value></data>
+  <data name="StreamsEpisodeFallbackTitle" xml:space="preserve"><value>Aflevering</value></data>
+  <data name="StreamsFindingStreams" xml:space="preserve"><value>Streams zoeken...</value></data>
+  <data name="StreamsResumeFromTime" xml:space="preserve"><value>Hervatten vanaf %1$s</value></data>
+  <data name="TrailerClose" xml:space="preserve"><value>Trailer sluiten</value></data>
 </root>

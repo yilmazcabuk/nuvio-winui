@@ -23,6 +23,16 @@ public sealed class UiStringsTests
         Assert.Equal(rtl, new UiStrings(tag).IsRightToLeft);
 
     [Fact]
+    public void LibraryEpisodeTitlesRespectTheResolvedLanguage()
+    {
+        var arabic = new UiStrings("ar-EG");
+        Assert.Equal("الموسم 3", arabic.Format(LabelKey.EpisodesSeason, 3));
+        Assert.Equal("تعديل الملف الشخصي", arabic[LabelKey.ProfileEditEditTitle]);
+        Assert.Equal("الاستئناف من 10:24", arabic.Format(LabelKey.StreamsResumeFromTime, "10:24"));
+        Assert.Equal("Next up S2 E3", new UiStrings("unknown").Format(LabelKey.ContinueWatchingUpNextEpisode, 2, 3));
+    }
+
+    [Fact]
     public void SourceKeysMapUniquelyToTypedLabelsAndPluralForms()
     {
         var neutral = XDocument.Load(Path.Combine(ResourceFolder(), "Labels.resx")).Root!.Elements("data");
@@ -122,10 +132,11 @@ public sealed class UiStringsTests
             {
                 var value = key switch
                 {
-                    LabelKey.ComposePlayerPanelChapters => strings.Format(key, 5),
-                    LabelKey.ComposePlayerEpisodeCodeFull => strings.Format(key, 2, 8),
+                    LabelKey.ComposePlayerPanelChapters or LabelKey.ProfileLabelNumber
+                        or LabelKey.EpisodesSeason => strings.Format(key, 5),
+                    LabelKey.ComposePlayerEpisodeCodeFull or LabelKey.ContinueWatchingUpNextEpisode => strings.Format(key, 2, 8),
                     LabelKey.ComposePlayerChapterRemaining or LabelKey.ComposePlayerVolumeLevel
-                        or LabelKey.PinEnterFor => strings.Format(key, "5m"),
+                        or LabelKey.StreamsResumeFromTime or LabelKey.PinEnterFor => strings.Format(key, "5m"),
                     _ => strings[key]
                 };
                 Assert.False(string.IsNullOrWhiteSpace(value), $"{locale} {key}");

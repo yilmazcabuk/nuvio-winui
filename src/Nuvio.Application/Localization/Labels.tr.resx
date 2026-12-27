@@ -209,4 +209,53 @@
   <data name="UpdatesTitleAvailable" xml:space="preserve"><value>Güncelleme var</value><comment>updates_title_available</comment></data>
   <data name="UpdatesWaitingForStable" xml:space="preserve"><value>Kullanılabilir olduğunda bir sonraki kararlı sürümü alacaksınız</value><comment>updates_waiting_for_stable</comment></data>
   <data name="UsenetRankingDiscard" xml:space="preserve"><value>Değişiklikleri geri al</value><comment>usenet_ranking_discard</comment></data>
+  <data name="AddonsConfigure" xml:space="preserve"><value>Eklentiyi ayarla</value></data>
+  <data name="AddonsDelete" xml:space="preserve"><value>Eklentiyi sil</value></data>
+  <data name="AddonsInputPlaceholder" xml:space="preserve"><value>Eklenti URL'si</value></data>
+  <data name="AddonsInstallButton" xml:space="preserve"><value>Eklentiyi kur</value></data>
+  <data name="AddonsRefresh" xml:space="preserve"><value>Eklentiyi yenile</value></data>
+  <data name="AddonsSectionAddAddon" xml:space="preserve"><value>Eklenti ekle</value></data>
+  <data name="AddonsSectionInstalled" xml:space="preserve"><value>Kurulu eklentiler</value></data>
+  <data name="CollectionsEditorSaveChanges" xml:space="preserve"><value>Değişiklikleri kaydet</value></data>
+  <data name="ComposeAuthLinkTryAgain" xml:space="preserve"><value>Tekrar Dene</value></data>
+  <data name="ComposePlayerEpisodes" xml:space="preserve"><value>Bölümler</value></data>
+  <data name="ComposeSettingsPageAddons" xml:space="preserve"><value>Eklentiler</value></data>
+  <data name="ContinueWatchingUpNextEpisode" xml:space="preserve"><value>Sıradaki • S%1$d B%2$d</value></data>
+  <data name="DetailsDirector" xml:space="preserve"><value>Yönetmen</value></data>
+  <data name="DetailsShowLess" xml:space="preserve"><value>Daha az göster</value></data>
+  <data name="DetailsShowMore" xml:space="preserve"><value>Daha fazla göster</value></data>
+  <data name="DiscoverAllGenres" xml:space="preserve"><value>Tüm türler</value></data>
+  <data name="EpisodeMarkUnwatched" xml:space="preserve"><value>İzlenmedi olarak işaretle</value></data>
+  <data name="EpisodeMarkWatched" xml:space="preserve"><value>İzlendi olarak işaretle</value></data>
+  <data name="EpisodesCdWatched" xml:space="preserve"><value>İzlendi</value></data>
+  <data name="EpisodesSeason" xml:space="preserve"><value>%1$d. sezon</value></data>
+  <data name="EpisodesSpecials" xml:space="preserve"><value>Özel bölümler</value></data>
+  <data name="HeroAddToLibrary" xml:space="preserve"><value>Kitaplığa ekle</value></data>
+  <data name="HeroMarkUnwatched" xml:space="preserve"><value>İzlenmedi olarak işaretle</value></data>
+  <data name="HeroMarkWatched" xml:space="preserve"><value>İzlendi olarak işaretle</value></data>
+  <data name="HeroRemoveFromLibrary" xml:space="preserve"><value>Kitaplıktan kaldır</value></data>
+  <data name="LibraryCreateListAction" xml:space="preserve"><value>Oluştur</value></data>
+  <data name="MediaMovies" xml:space="preserve"><value>Filmler</value></data>
+  <data name="MediaSeries" xml:space="preserve"><value>Diziler</value></data>
+  <data name="PersonRoleCreator" xml:space="preserve"><value>Oluşturan</value></data>
+  <data name="ProfileBackgroundCustom" xml:space="preserve"><value>Özel</value></data>
+  <data name="ProfileBackgroundNormal" xml:space="preserve"><value>Normal</value></data>
+  <data name="ProfileChooseAvatar" xml:space="preserve"><value>Avatar seç</value></data>
+  <data name="ProfileChooseBackground" xml:space="preserve"><value>Profil Arka Planı Seç</value></data>
+  <data name="ProfileCreateProfile" xml:space="preserve"><value>Profil oluştur</value></data>
+  <data name="ProfileDeleteTitle" xml:space="preserve"><value>Profili sil</value></data>
+  <data name="ProfileEditEditTitle" xml:space="preserve"><value>Profili düzenle</value></data>
+  <data name="ProfileEnterCurrentPin" xml:space="preserve"><value>Mevcut PIN'i gir</value></data>
+  <data name="ProfileEnterNewPin" xml:space="preserve"><value>Yeni PIN'i gir</value></data>
+  <data name="ProfileLabelNumber" xml:space="preserve"><value>Profil %1$d</value></data>
+  <data name="ProfileRemovePinLock" xml:space="preserve"><value>PIN kilidini kaldır</value></data>
+  <data name="ProfileSetPinLock" xml:space="preserve"><value>PIN kilidi koy</value></data>
+  <data name="RandomEpisodeEmptySubtitle" xml:space="preserve"><value>Karıştırılacak bölüm bulunamadı.</value></data>
+  <data name="RandomEpisodeIncludeWatched" xml:space="preserve"><value>Tüm Bölümler</value></data>
+  <data name="RandomEpisodeLoading" xml:space="preserve"><value>Bölümler yükleniyor…</value></data>
+  <data name="SettingsMetaCast" xml:space="preserve"><value>Oyuncular</value></data>
+  <data name="StreamsEpisodeFallbackTitle" xml:space="preserve"><value>Bölüm</value></data>
+  <data name="StreamsFindingStreams" xml:space="preserve"><value>Yayınlar bulunuyor…</value></data>
+  <data name="StreamsResumeFromTime" xml:space="preserve"><value>%1$s konumundan devam et</value></data>
+  <data name="TrailerClose" xml:space="preserve"><value>Fragmanı kapat</value></data>
 </root>

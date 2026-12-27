@@ -109,4 +109,45 @@
   <data name="UpdatesNotAvailable" xml:space="preserve"><value>In-App-Updates sind in diesem Build nicht verfügbar.</value><comment>updates_not_available</comment></data>
   <data name="UpdatesReleaseNotes" xml:space="preserve"><value>Versionshinweise</value><comment>updates_release_notes</comment></data>
   <data name="UpdatesTitleAvailable" xml:space="preserve"><value>Update verfügbar</value><comment>updates_title_available</comment></data>
+  <data name="AddonsConfigure" xml:space="preserve"><value>Addon konfigurieren</value></data>
+  <data name="AddonsDelete" xml:space="preserve"><value>Addon löschen</value></data>
+  <data name="AddonsInputPlaceholder" xml:space="preserve"><value>Addon-URL</value></data>
+  <data name="AddonsInstallButton" xml:space="preserve"><value>Addon installieren</value></data>
+  <data name="AddonsRefresh" xml:space="preserve"><value>Addon aktualisieren</value></data>
+  <data name="AddonsSectionAddAddon" xml:space="preserve"><value>Addon hinzufügen</value></data>
+  <data name="AddonsSectionInstalled" xml:space="preserve"><value>Installierte Addons</value></data>
+  <data name="CollectionsEditorSaveChanges" xml:space="preserve"><value>Änderungen speichern</value></data>
+  <data name="ComposePlayerEpisodes" xml:space="preserve"><value>Episoden</value></data>
+  <data name="ComposeSettingsPageAddons" xml:space="preserve"><value>Addons</value></data>
+  <data name="ContinueWatchingUpNextEpisode" xml:space="preserve"><value>Als Nächstes • S%1$d E%2$d</value></data>
+  <data name="DetailsDirector" xml:space="preserve"><value>Regisseur</value></data>
+  <data name="DetailsShowLess" xml:space="preserve"><value>Weniger anzeigen</value></data>
+  <data name="DetailsShowMore" xml:space="preserve"><value>Mehr anzeigen</value></data>
+  <data name="DiscoverAllGenres" xml:space="preserve"><value>Alle Genres</value></data>
+  <data name="EpisodeMarkUnwatched" xml:space="preserve"><value>Als ungesehen markieren</value></data>
+  <data name="EpisodeMarkWatched" xml:space="preserve"><value>Als gesehen markieren</value></data>
+  <data name="EpisodesCdWatched" xml:space="preserve"><value>Gesehen</value></data>
+  <data name="EpisodesSeason" xml:space="preserve"><value>Staffel %1$d</value></data>
+  <data name="EpisodesSpecials" xml:space="preserve"><value>Specials</value></data>
+  <data name="HeroAddToLibrary" xml:space="preserve"><value>Zur Bibliothek hinzufügen</value></data>
+  <data name="HeroMarkUnwatched" xml:space="preserve"><value>Als ungesehen markieren</value></data>
+  <data name="HeroMarkWatched" xml:space="preserve"><value>Als gesehen markieren</value></data>
+  <data name="HeroRemoveFromLibrary" xml:space="preserve"><value>Aus Bibliothek entfernen</value></data>
+  <data name="MediaMovies" xml:space="preserve"><value>Filme</value></data>
+  <data name="MediaSeries" xml:space="preserve"><value>Serien</value></data>
+  <data name="PersonRoleCreator" xml:space="preserve"><value>Creator</value></data>
+  <data name="ProfileChooseAvatar" xml:space="preserve"><value>Avatar auswählen</value></data>
+  <data name="ProfileCreateProfile" xml:space="preserve"><value>Profil erstellen</value></data>
+  <data name="ProfileDeleteTitle" xml:space="preserve"><value>Profil löschen</value></data>
+  <data name="ProfileEditEditTitle" xml:space="preserve"><value>Profil bearbeiten</value></data>
+  <data name="ProfileEnterCurrentPin" xml:space="preserve"><value>Aktuelle PIN eingeben</value></data>
+  <data name="ProfileEnterNewPin" xml:space="preserve"><value>Neue PIN eingeben</value></data>
+  <data name="ProfileLabelNumber" xml:space="preserve"><value>Profil %1$d</value></data>
+  <data name="ProfileRemovePinLock" xml:space="preserve"><value>PIN-Sperre entfernen</value></data>
+  <data name="ProfileSetPinLock" xml:space="preserve"><value>PIN-Sperre einrichten</value></data>
+  <data name="SettingsMetaCast" xml:space="preserve"><value>Besetzung</value></data>
+  <data name="StreamsEpisodeFallbackTitle" xml:space="preserve"><value>Episode</value></data>
+  <data name="StreamsFindingStreams" xml:space="preserve"><value>Streams werden gesucht…</value></data>
+  <data name="StreamsResumeFromTime" xml:space="preserve"><value>Fortsetzen ab %1$s</value></data>
+  <data name="TrailerClose" xml:space="preserve"><value>Trailer schließen</value></data>
 </root>

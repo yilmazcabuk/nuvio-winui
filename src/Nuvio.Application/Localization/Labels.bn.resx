@@ -176,4 +176,53 @@
   <data name="UpdatesReleaseNotes" xml:space="preserve"><value>রিলিজ নোট</value><comment>updates_release_notes</comment></data>
   <data name="UpdatesTitleAvailable" xml:space="preserve"><value>আপডেট উপলব্ধ</value><comment>updates_title_available</comment></data>
   <data name="UpdatesWaitingForStable" xml:space="preserve"><value>পরবর্তী স্ট্যাবল রিলিজ উপলব্ধ হলে আপনি তা পাবেন</value><comment>updates_waiting_for_stable</comment></data>
+  <data name="AddonsConfigure" xml:space="preserve"><value>অ্যাডন কনফিগার করুন</value></data>
+  <data name="AddonsDelete" xml:space="preserve"><value>অ্যাডন মুছুন</value></data>
+  <data name="AddonsInputPlaceholder" xml:space="preserve"><value>অ্যাডন URL</value></data>
+  <data name="AddonsInstallButton" xml:space="preserve"><value>অ্যাডন ইনস্টল করুন</value></data>
+  <data name="AddonsRefresh" xml:space="preserve"><value>অ্যাডন রিফ্রেশ করুন</value></data>
+  <data name="AddonsSectionAddAddon" xml:space="preserve"><value>অ্যাডন যোগ করুন</value></data>
+  <data name="AddonsSectionInstalled" xml:space="preserve"><value>ইনস্টল করা অ্যাডন</value></data>
+  <data name="CollectionsEditorSaveChanges" xml:space="preserve"><value>পরিবর্তনগুলো সেভ করুন</value></data>
+  <data name="ComposeAuthLinkTryAgain" xml:space="preserve"><value>আবার চেষ্টা করুন</value></data>
+  <data name="ComposePlayerEpisodes" xml:space="preserve"><value>পর্ব</value></data>
+  <data name="ComposeSettingsPageAddons" xml:space="preserve"><value>অ্যাডন</value></data>
+  <data name="ContinueWatchingUpNextEpisode" xml:space="preserve"><value>পরবর্তী পর্ব • S%1$d E%2$d</value></data>
+  <data name="DetailsDirector" xml:space="preserve"><value>পরিচালক</value></data>
+  <data name="DetailsShowLess" xml:space="preserve"><value>কম দেখান</value></data>
+  <data name="DetailsShowMore" xml:space="preserve"><value>আরও দেখান</value></data>
+  <data name="DiscoverAllGenres" xml:space="preserve"><value>সমস্ত জনরা</value></data>
+  <data name="EpisodeMarkUnwatched" xml:space="preserve"><value>না দেখা হিসেবে চিহ্নিত করুন</value></data>
+  <data name="EpisodeMarkWatched" xml:space="preserve"><value>দেখা হয়েছে হিসেবে চিহ্নিত করুন</value></data>
+  <data name="EpisodesCdWatched" xml:space="preserve"><value>দেখা হয়েছে</value></data>
+  <data name="EpisodesSeason" xml:space="preserve"><value>সিজন %1$d</value></data>
+  <data name="EpisodesSpecials" xml:space="preserve"><value>স্পেশাল</value></data>
+  <data name="HeroAddToLibrary" xml:space="preserve"><value>লাইব্রেরিতে যোগ করুন</value></data>
+  <data name="HeroMarkUnwatched" xml:space="preserve"><value>না দেখা হিসেবে চিহ্নিত করুন</value></data>
+  <data name="HeroMarkWatched" xml:space="preserve"><value>দেখা হয়েছে হিসেবে চিহ্নিত করুন</value></data>
+  <data name="HeroRemoveFromLibrary" xml:space="preserve"><value>লাইব্রেরি থেকে সরান</value></data>
+  <data name="LibraryCreateListAction" xml:space="preserve"><value>তৈরি করুন</value></data>
+  <data name="MediaMovies" xml:space="preserve"><value>সিনেমা</value></data>
+  <data name="MediaSeries" xml:space="preserve"><value>সিরিজ</value></data>
+  <data name="PersonRoleCreator" xml:space="preserve"><value>নির্মাতা</value></data>
+  <data name="ProfileBackgroundCustom" xml:space="preserve"><value>কাস্টম</value></data>
+  <data name="ProfileBackgroundNormal" xml:space="preserve"><value>স্বাভাবিক</value></data>
+  <data name="ProfileChooseAvatar" xml:space="preserve"><value>একটি অ্যাভাটার বাছুন</value></data>
+  <data name="ProfileChooseBackground" xml:space="preserve"><value>প্রোফাইল ব্যাকগ্রাউন্ড বাছুন</value></data>
+  <data name="ProfileCreateProfile" xml:space="preserve"><value>প্রোফাইল তৈরি করুন</value></data>
+  <data name="ProfileDeleteTitle" xml:space="preserve"><value>প্রোফাইল মুছুন</value></data>
+  <data name="ProfileEditEditTitle" xml:space="preserve"><value>প্রোফাইল এডিট করুন</value></data>
+  <data name="ProfileEnterCurrentPin" xml:space="preserve"><value>বর্তমান পিন লিখুন</value></data>
+  <data name="ProfileEnterNewPin" xml:space="preserve"><value>নতুন পিন লিখুন</value></data>
+  <data name="ProfileLabelNumber" xml:space="preserve"><value>প্রোফাইল %1$d</value></data>
+  <data name="ProfileRemovePinLock" xml:space="preserve"><value>পিন লক সরান</value></data>
+  <data name="ProfileSetPinLock" xml:space="preserve"><value>পিন লক সেট করুন</value></data>
+  <data name="RandomEpisodeEmptySubtitle" xml:space="preserve"><value>শাফেল করার জন্য কোনো পর্ব উপলব্ধ নেই।</value></data>
+  <data name="RandomEpisodeIncludeWatched" xml:space="preserve"><value>সমস্ত পর্ব</value></data>
+  <data name="RandomEpisodeLoading" xml:space="preserve"><value>পর্ব লোড হচ্ছে…</value></data>
+  <data name="SettingsMetaCast" xml:space="preserve"><value>কাস্ট</value></data>
+  <data name="StreamsEpisodeFallbackTitle" xml:space="preserve"><value>পর্ব</value></data>
+  <data name="StreamsFindingStreams" xml:space="preserve"><value>স্ট্রিম খোঁজা হচ্ছে…</value></data>
+  <data name="StreamsResumeFromTime" xml:space="preserve"><value>%1$s থেকে আবার শুরু করুন</value></data>
+  <data name="TrailerClose" xml:space="preserve"><value>ট্রেলার বন্ধ করুন</value></data>
 </root>

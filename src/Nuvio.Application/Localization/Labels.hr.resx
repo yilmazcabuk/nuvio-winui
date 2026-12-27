@@ -172,4 +172,53 @@
   <data name="UpdatesReleaseNotes" xml:space="preserve"><value>Bilješke o izdanju</value><comment>updates_release_notes</comment></data>
   <data name="UpdatesTitleAvailable" xml:space="preserve"><value>Ažuriranje je dostupno</value><comment>updates_title_available</comment></data>
   <data name="UpdatesWaitingForStable" xml:space="preserve"><value>Primit ćete sljedeće stabilno izdanje kada postane dostupno</value><comment>updates_waiting_for_stable</comment></data>
+  <data name="AddonsConfigure" xml:space="preserve"><value>Konfiguriraj dodatak</value></data>
+  <data name="AddonsDelete" xml:space="preserve"><value>Izbriši dodatak</value></data>
+  <data name="AddonsInputPlaceholder" xml:space="preserve"><value>URL dodatka</value></data>
+  <data name="AddonsInstallButton" xml:space="preserve"><value>Instaliraj dodatak</value></data>
+  <data name="AddonsRefresh" xml:space="preserve"><value>Osvježi dodatak</value></data>
+  <data name="AddonsSectionAddAddon" xml:space="preserve"><value>Dodaj dodatak</value></data>
+  <data name="AddonsSectionInstalled" xml:space="preserve"><value>Instalirani dodaci</value></data>
+  <data name="CollectionsEditorSaveChanges" xml:space="preserve"><value>Spremi promjene</value></data>
+  <data name="ComposeAuthLinkTryAgain" xml:space="preserve"><value>Pokušaj ponovno</value></data>
+  <data name="ComposePlayerEpisodes" xml:space="preserve"><value>Epizode</value></data>
+  <data name="ComposeSettingsPageAddons" xml:space="preserve"><value>Dodaci</value></data>
+  <data name="ContinueWatchingUpNextEpisode" xml:space="preserve"><value>Sljedeće • S%1$d E%2$d</value></data>
+  <data name="DetailsDirector" xml:space="preserve"><value>Redatelj</value></data>
+  <data name="DetailsShowLess" xml:space="preserve"><value>Prikaži manje</value></data>
+  <data name="DetailsShowMore" xml:space="preserve"><value>Prikaži više</value></data>
+  <data name="DiscoverAllGenres" xml:space="preserve"><value>Svi žanrovi</value></data>
+  <data name="EpisodeMarkUnwatched" xml:space="preserve"><value>Označi kao nepogledano</value></data>
+  <data name="EpisodeMarkWatched" xml:space="preserve"><value>Označi kao pogledano</value></data>
+  <data name="EpisodesCdWatched" xml:space="preserve"><value>Pogledano</value></data>
+  <data name="EpisodesSeason" xml:space="preserve"><value>Sezona %1$d</value></data>
+  <data name="EpisodesSpecials" xml:space="preserve"><value>Posebni dodaci</value></data>
+  <data name="HeroAddToLibrary" xml:space="preserve"><value>Dodaj u medijateku</value></data>
+  <data name="HeroMarkUnwatched" xml:space="preserve"><value>Označi kao nepogledano</value></data>
+  <data name="HeroMarkWatched" xml:space="preserve"><value>Označi kao pogledano</value></data>
+  <data name="HeroRemoveFromLibrary" xml:space="preserve"><value>Ukloni iz medijateke</value></data>
+  <data name="LibraryCreateListAction" xml:space="preserve"><value>Stvori</value></data>
+  <data name="MediaMovies" xml:space="preserve"><value>Filmovi</value></data>
+  <data name="MediaSeries" xml:space="preserve"><value>Serije</value></data>
+  <data name="PersonRoleCreator" xml:space="preserve"><value>Tvorac</value></data>
+  <data name="ProfileBackgroundCustom" xml:space="preserve"><value>Prilagođeno</value></data>
+  <data name="ProfileBackgroundNormal" xml:space="preserve"><value>Standardno</value></data>
+  <data name="ProfileChooseAvatar" xml:space="preserve"><value>Odaberite avatar</value></data>
+  <data name="ProfileChooseBackground" xml:space="preserve"><value>Odaberite pozadinu profila</value></data>
+  <data name="ProfileCreateProfile" xml:space="preserve"><value>Stvori profil</value></data>
+  <data name="ProfileDeleteTitle" xml:space="preserve"><value>Izbriši profil</value></data>
+  <data name="ProfileEditEditTitle" xml:space="preserve"><value>Uredi profil</value></data>
+  <data name="ProfileEnterCurrentPin" xml:space="preserve"><value>Unesite trenutni PIN</value></data>
+  <data name="ProfileEnterNewPin" xml:space="preserve"><value>Unesite novi PIN</value></data>
+  <data name="ProfileLabelNumber" xml:space="preserve"><value>Profil %1$d</value></data>
+  <data name="ProfileRemovePinLock" xml:space="preserve"><value>Ukloni zaključavanje PIN-om</value></data>
+  <data name="ProfileSetPinLock" xml:space="preserve"><value>Postavi zaključavanje PIN-om</value></data>
+  <data name="RandomEpisodeEmptySubtitle" xml:space="preserve"><value>Nema dostupnih epizoda za nasumičnu reprodukciju.</value></data>
+  <data name="RandomEpisodeIncludeWatched" xml:space="preserve"><value>Sve epizode</value></data>
+  <data name="RandomEpisodeLoading" xml:space="preserve"><value>Učitavanje epizoda…</value></data>
+  <data name="SettingsMetaCast" xml:space="preserve"><value>Glumačka postava</value></data>
+  <data name="StreamsEpisodeFallbackTitle" xml:space="preserve"><value>Epizoda</value></data>
+  <data name="StreamsFindingStreams" xml:space="preserve"><value>Pronalaženje streamova…</value></data>
+  <data name="StreamsResumeFromTime" xml:space="preserve"><value>Nastavi od %1$s</value></data>
+  <data name="TrailerClose" xml:space="preserve"><value>Zatvori najavu</value></data>
 </root>

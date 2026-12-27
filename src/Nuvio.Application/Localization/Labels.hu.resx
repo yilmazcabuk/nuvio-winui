@@ -202,4 +202,53 @@
   <data name="UpdatesTitleAvailable" xml:space="preserve"><value>Frissítés elérhető</value><comment>updates_title_available</comment></data>
   <data name="UpdatesWaitingForStable" xml:space="preserve"><value>Amint megjelenik a következő stabil kiadás, megkapod</value><comment>updates_waiting_for_stable</comment></data>
   <data name="UsenetRankingDiscard" xml:space="preserve"><value>Módosítások elvetése</value><comment>usenet_ranking_discard</comment></data>
+  <data name="AddonsConfigure" xml:space="preserve"><value>Kiegészítő konfigurálása</value></data>
+  <data name="AddonsDelete" xml:space="preserve"><value>Kiegészítő törlése</value></data>
+  <data name="AddonsInputPlaceholder" xml:space="preserve"><value>Kiegészítő URL-je</value></data>
+  <data name="AddonsInstallButton" xml:space="preserve"><value>Kiegészítő telepítése</value></data>
+  <data name="AddonsRefresh" xml:space="preserve"><value>Kiegészítő frissítése</value></data>
+  <data name="AddonsSectionAddAddon" xml:space="preserve"><value>Kiegészítő hozzáadása</value></data>
+  <data name="AddonsSectionInstalled" xml:space="preserve"><value>Telepített kiegészítők</value></data>
+  <data name="CollectionsEditorSaveChanges" xml:space="preserve"><value>Módosítások mentése</value></data>
+  <data name="ComposeAuthLinkTryAgain" xml:space="preserve"><value>Próbáld újra</value></data>
+  <data name="ComposePlayerEpisodes" xml:space="preserve"><value>Epizódok</value></data>
+  <data name="ComposeSettingsPageAddons" xml:space="preserve"><value>Kiegészítők</value></data>
+  <data name="ContinueWatchingUpNextEpisode" xml:space="preserve"><value>Következő • S%1$d E%2$d</value></data>
+  <data name="DetailsDirector" xml:space="preserve"><value>Rendező</value></data>
+  <data name="DetailsShowLess" xml:space="preserve"><value>Kevesebb</value></data>
+  <data name="DetailsShowMore" xml:space="preserve"><value>Több</value></data>
+  <data name="DiscoverAllGenres" xml:space="preserve"><value>Minden műfaj</value></data>
+  <data name="EpisodeMarkUnwatched" xml:space="preserve"><value>Megjelölés nem megtekintettként</value></data>
+  <data name="EpisodeMarkWatched" xml:space="preserve"><value>Megjelölés megtekintettként</value></data>
+  <data name="EpisodesCdWatched" xml:space="preserve"><value>Megtekintett</value></data>
+  <data name="EpisodesSeason" xml:space="preserve"><value>%1$d. évad</value></data>
+  <data name="EpisodesSpecials" xml:space="preserve"><value>Különkiadások</value></data>
+  <data name="HeroAddToLibrary" xml:space="preserve"><value>Hozzáadás a könyvtárhoz</value></data>
+  <data name="HeroMarkUnwatched" xml:space="preserve"><value>Megjelölés nem megtekintettként</value></data>
+  <data name="HeroMarkWatched" xml:space="preserve"><value>Megjelölés megtekintettként</value></data>
+  <data name="HeroRemoveFromLibrary" xml:space="preserve"><value>Eltávolítás a könyvtárból</value></data>
+  <data name="LibraryCreateListAction" xml:space="preserve"><value>Létrehozás</value></data>
+  <data name="MediaMovies" xml:space="preserve"><value>Filmek</value></data>
+  <data name="MediaSeries" xml:space="preserve"><value>Sorozatok</value></data>
+  <data name="PersonRoleCreator" xml:space="preserve"><value>Alkotó</value></data>
+  <data name="ProfileBackgroundCustom" xml:space="preserve"><value>Egyéni</value></data>
+  <data name="ProfileBackgroundNormal" xml:space="preserve"><value>Normál</value></data>
+  <data name="ProfileChooseAvatar" xml:space="preserve"><value>Válassz egy profilképet</value></data>
+  <data name="ProfileChooseBackground" xml:space="preserve"><value>Profilháttér kiválasztása</value></data>
+  <data name="ProfileCreateProfile" xml:space="preserve"><value>Profil létrehozása</value></data>
+  <data name="ProfileDeleteTitle" xml:space="preserve"><value>Profil törlése</value></data>
+  <data name="ProfileEditEditTitle" xml:space="preserve"><value>Profil szerkesztése</value></data>
+  <data name="ProfileEnterCurrentPin" xml:space="preserve"><value>Add meg a jelenlegi PIN-kódot</value></data>
+  <data name="ProfileEnterNewPin" xml:space="preserve"><value>Add meg az új PIN-kódot</value></data>
+  <data name="ProfileLabelNumber" xml:space="preserve"><value>%1$d. profil</value></data>
+  <data name="ProfileRemovePinLock" xml:space="preserve"><value>PIN-kódos zárolás eltávolítása</value></data>
+  <data name="ProfileSetPinLock" xml:space="preserve"><value>PIN-kódos zárolás beállítása</value></data>
+  <data name="RandomEpisodeEmptySubtitle" xml:space="preserve"><value>Nincsenek elérhető epizódok a véletlen lejátszáshoz.</value></data>
+  <data name="RandomEpisodeIncludeWatched" xml:space="preserve"><value>Összes epizód</value></data>
+  <data name="RandomEpisodeLoading" xml:space="preserve"><value>Epizódok betöltése...</value></data>
+  <data name="SettingsMetaCast" xml:space="preserve"><value>Szereplők</value></data>
+  <data name="StreamsEpisodeFallbackTitle" xml:space="preserve"><value>Epizód</value></data>
+  <data name="StreamsFindingStreams" xml:space="preserve"><value>Streamek keresése...</value></data>
+  <data name="StreamsResumeFromTime" xml:space="preserve"><value>Folytatás innen: %1$s</value></data>
+  <data name="TrailerClose" xml:space="preserve"><value>Előzetes bezárása</value></data>
 </root>

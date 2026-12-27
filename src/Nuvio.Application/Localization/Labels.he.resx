@@ -196,4 +196,53 @@
   <data name="UpdatesReleaseNotes" xml:space="preserve"><value>הערות גרסה</value><comment>updates_release_notes</comment></data>
   <data name="UpdatesTitleAvailable" xml:space="preserve"><value>עדכון זמין</value><comment>updates_title_available</comment></data>
   <data name="UpdatesWaitingForStable" xml:space="preserve"><value>הגרסה היציבה הבאה תתקבל כשתהיה זמינה</value><comment>updates_waiting_for_stable</comment></data>
+  <data name="AddonsConfigure" xml:space="preserve"><value>הגדרת תוסף</value></data>
+  <data name="AddonsDelete" xml:space="preserve"><value>מחיקת תוסף</value></data>
+  <data name="AddonsInputPlaceholder" xml:space="preserve"><value>כתובת התוסף</value></data>
+  <data name="AddonsInstallButton" xml:space="preserve"><value>התקנת תוסף</value></data>
+  <data name="AddonsRefresh" xml:space="preserve"><value>ריענון התוסף</value></data>
+  <data name="AddonsSectionAddAddon" xml:space="preserve"><value>הוספת תוסף</value></data>
+  <data name="AddonsSectionInstalled" xml:space="preserve"><value>תוספים מותקנים</value></data>
+  <data name="CollectionsEditorSaveChanges" xml:space="preserve"><value>שמירת שינויים</value></data>
+  <data name="ComposeAuthLinkTryAgain" xml:space="preserve"><value>ניסיון נוסף</value></data>
+  <data name="ComposePlayerEpisodes" xml:space="preserve"><value>פרקים</value></data>
+  <data name="ComposeSettingsPageAddons" xml:space="preserve"><value>תוספים</value></data>
+  <data name="ContinueWatchingUpNextEpisode" xml:space="preserve"><value>הפרק הבא • S%1$d E%2$d</value></data>
+  <data name="DetailsDirector" xml:space="preserve"><value>במאי</value></data>
+  <data name="DetailsShowLess" xml:space="preserve"><value>הצגת פחות</value></data>
+  <data name="DetailsShowMore" xml:space="preserve"><value>הצגת עוד</value></data>
+  <data name="DiscoverAllGenres" xml:space="preserve"><value>כל הז׳אנרים</value></data>
+  <data name="EpisodeMarkUnwatched" xml:space="preserve"><value>סימון כלא נצפה</value></data>
+  <data name="EpisodeMarkWatched" xml:space="preserve"><value>סימון כנצפה</value></data>
+  <data name="EpisodesCdWatched" xml:space="preserve"><value>נצפה</value></data>
+  <data name="EpisodesSeason" xml:space="preserve"><value>עונה %1$d</value></data>
+  <data name="EpisodesSpecials" xml:space="preserve"><value>מיוחדים</value></data>
+  <data name="HeroAddToLibrary" xml:space="preserve"><value>הוספה לספרייה</value></data>
+  <data name="HeroMarkUnwatched" xml:space="preserve"><value>סימון כלא נצפה</value></data>
+  <data name="HeroMarkWatched" xml:space="preserve"><value>סימון כנצפה</value></data>
+  <data name="HeroRemoveFromLibrary" xml:space="preserve"><value>הסרה מהספרייה</value></data>
+  <data name="LibraryCreateListAction" xml:space="preserve"><value>יצירה</value></data>
+  <data name="MediaMovies" xml:space="preserve"><value>סרטים</value></data>
+  <data name="MediaSeries" xml:space="preserve"><value>סדרות</value></data>
+  <data name="PersonRoleCreator" xml:space="preserve"><value>יוצר</value></data>
+  <data name="ProfileBackgroundCustom" xml:space="preserve"><value>מותאם אישית</value></data>
+  <data name="ProfileBackgroundNormal" xml:space="preserve"><value>רגיל</value></data>
+  <data name="ProfileChooseAvatar" xml:space="preserve"><value>בחירת אווטאר</value></data>
+  <data name="ProfileChooseBackground" xml:space="preserve"><value>בחירת רקע פרופיל</value></data>
+  <data name="ProfileCreateProfile" xml:space="preserve"><value>יצירת פרופיל</value></data>
+  <data name="ProfileDeleteTitle" xml:space="preserve"><value>מחיקת פרופיל</value></data>
+  <data name="ProfileEditEditTitle" xml:space="preserve"><value>עריכת פרופיל</value></data>
+  <data name="ProfileEnterCurrentPin" xml:space="preserve"><value>הזנת PIN נוכחי</value></data>
+  <data name="ProfileEnterNewPin" xml:space="preserve"><value>הזנת PIN חדש</value></data>
+  <data name="ProfileLabelNumber" xml:space="preserve"><value>פרופיל %1$d</value></data>
+  <data name="ProfileRemovePinLock" xml:space="preserve"><value>הסרת נעילת PIN</value></data>
+  <data name="ProfileSetPinLock" xml:space="preserve"><value>הגדרת נעילת PIN</value></data>
+  <data name="RandomEpisodeEmptySubtitle" xml:space="preserve"><value>אין פרקים זמינים לערבוב.</value></data>
+  <data name="RandomEpisodeIncludeWatched" xml:space="preserve"><value>כל הפרקים</value></data>
+  <data name="RandomEpisodeLoading" xml:space="preserve"><value>טוען פרקים…</value></data>
+  <data name="SettingsMetaCast" xml:space="preserve"><value>שחקנים</value></data>
+  <data name="StreamsEpisodeFallbackTitle" xml:space="preserve"><value>פרק</value></data>
+  <data name="StreamsFindingStreams" xml:space="preserve"><value>מחפש מקורות…</value></data>
+  <data name="StreamsResumeFromTime" xml:space="preserve"><value>המשך מ-%1$s</value></data>
+  <data name="TrailerClose" xml:space="preserve"><value>סגירת הטריילר</value></data>
 </root>
