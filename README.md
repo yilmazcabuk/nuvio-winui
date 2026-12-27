@@ -25,7 +25,7 @@ Keep the publish folder together. It contains the Windows App SDK runtime, .NET,
 - The player supports Space to pause, Left and Right to seek, M to mute, F for fullscreen and Escape to return. The existing progress rules ignore known durations below 121 seconds and mark titles watched at 90%. For a repeatable resume check, use the bundled 150-second silent blue clip.
 - For a self-hosted account, open the upper-left menu to choose an HTTPS server or a local loopback server. Native servers use discovery v2 with API v1. Password, registration and device linking depend on server capabilities. A PIN-protected profile must be unlocked before its library loads.
 - Legacy discovery v1 supports temporary email sign-in to a same-origin Supabase service. Leave **Stay signed in on this PC** unchecked. The client can read profiles and saved titles. Changes to playback and preferences stay on this PC.
-- To restore an account on startup, select **Stay signed in on this PC** in **Server connection** before signing in. The app still requires the profile PIN. Use **Sign Out** to remove the saved sign-in. If restoration or removal fails, **Server connection → Forget sign-in** lets you retry local removal without contacting the server.
+- To restore an account on startup, select **Stay signed in on this PC** in **Server connection** before signing in. The app still requires the profile PIN. Retry a temporary connection failure from the sign-in screen. Choosing a new server verifies its capabilities before forgetting the previous saved sign-in. Use **Sign Out** to remove a saved sign-in or **Server connection → Forget sign-in** to retry local removal without contacting the server.
 
 ### Profiles, saved titles and preferences
 
@@ -35,18 +35,21 @@ Keep the publish folder together. It contains the Windows App SDK runtime, .NET,
 - Open an add-on title and select **View Details → More actions → Add to library**. Removing a saved title leaves the provider catalog intact. Guest saves stay local. The offline fixture catalog has a fixed list of titles.
 - Native library, playback and preference edits are saved locally first. Reopen the profile to retry pending changes or select **Settings → Sync now** to refresh from the server. Sign-in and profile selection require a connection.
 - Use **More actions** to mark a movie watched or hide a resume point. Use the episode chooser to update a single episode. Hiding a synced position removes it from the server. Restore it on a device that retained the checkpoint. Play counts stay local.
+- For a series with a connected add-on, finish an episode or mark it watched. **Continue Watching** can now offer the next released episode, including across seasons. Use **More actions** in Details to hide or restore the suggestion. Native WinUI clients sync this choice separately from the watched mark. A newer resume point takes priority.
 - In **Settings**, choose a theme, pure black background, featured rotation, Continue Watching visibility, library order, watched filter, fullscreen playback and preferred track languages. Audio defaults to the device language and subtitles to **None**. Choose **Done** to save.
 - **Remember recent searches** stores up to ten successful searches per profile on this PC. Turning it off hides the list. Clear the list in Search to delete it. Only the on/off preference syncs.
 - Scroll to **Profile preferences** to restore defaults or transfer preferences as JSON. Review imported values and choose **Apply import** to save. Transfers exclude search terms, credentials, providers and playback history. Native sync uses the separate `settings/winui` document, leaving Kotlin's `settings/desktop` untouched.
 
 ### Try a streaming add-on
 
-1. Select **Connect an add-on** on empty Home or in Settings. Enter a trusted manifest URL over HTTPS or loopback HTTP. This provider receives the IDs of titles and episodes you request. Account credentials stay separate.
+1. Select **Connect an add-on** on empty Home or in Settings. Enter a trusted manifest URL over HTTPS or loopback HTTP. Native accounts can also choose a server-supplied address from **Profile add-ons**. Check the origin, then select **Connect**. Reading the list never contacts an add-on. Plugin repositories are listed for reference only.
 2. Choose a title on Home or in Search, then **View Details**. Select **Play** for a movie or **Choose episode** for a series. Pick a direct stream. The same chooser is available for supported titles in your account library.
 3. Close during playback and reopen the same profile. Resume from the title or select another episode. The chooser checks the current provider's episode list and requests fresh sources.
 4. Use **Settings → Manage add-on** to refresh, replace or remove the provider. A refresh keeps the previous shelf if its request fails. Replacing the provider clears that cache after the new provider loads successfully.
 
-Each profile supports one provider. Home loads up to 100 titles from the first eligible catalog of each type, movie and series. Discovered titles appear separately from saved library entries. Stream-only providers can serve movies already in the library. Series also need episode metadata. Torrents, DRM, external resolvers and streams requiring custom headers remain outside the preview.
+Each profile supports one active provider. Connecting, replacing or removing it changes this PC's selection. The server lists stay untouched. Home loads up to 100 titles from the first eligible catalog of each type, movie and series. Discovered titles appear separately from saved library entries. Stream-only providers can serve movies already in the library. Series also need episode metadata. Torrents, DRM, external resolvers and streams requiring custom headers remain outside the preview.
+
+The selected add-on receives IDs of titles and episodes you request. With Continue Watching enabled, Home also requests episode lists for up to 32 recently completed series. Hide a suggestion to skip its lookup until a different episode becomes the basis for Next Up. Account credentials stay separate. Exported preferences exclude hidden series IDs.
 
 ```powershell
 $client = './artifacts/win-x64/Nuvio.Desktop.exe'
@@ -63,7 +66,7 @@ The [domain](src/Nuvio.Domain/) owns identity and progress rules. The [applicati
 
 Preview files live under `%LOCALAPPDATA%\Nuvio.WinUI\Preview`. Guest, offline catalog and server/account/profile data have separate directories. Local file paths, playback IDs, positions, watch counts, pending history changes, preferences and optional search terms are plain JSON. Local video paths and playback stay on this PC. The history store excludes stream URLs. Windows DPAPI protects the selected manifest, cached catalog, saved library, pending library edits and optional refresh credential for the current Windows user.
 
-To rehearse an upgrade, use the [offline migration tool](docs/migration.md) on copies. Opening a staged workspace with `--profile-copy` uses a separate guest profile. It never signs in or uploads the imported rows.
+To rehearse an upgrade, use the [offline migration tool](docs/migration.md) on copies. Opening a staged workspace with `--profile-copy` uses a separate guest profile. It never signs in or uploads the imported rows. The optional session archive recovers encrypted files for the original Windows user. WinUI requires a fresh sign-in.
 
 Sign-in is temporary by default. A remembered account needs a reachable server to refresh its session and open the library. Guest Home can reopen cached titles offline. Remote artwork and playback still need their respective services. For isolated test runs, set `$env:NUVIO_TEST_PROFILE = [Guid]::NewGuid().ToString('N')` before launching. Keep that value across restarts or remove it with `Remove-Item Env:NUVIO_TEST_PROFILE` to return to the regular preview.
 
