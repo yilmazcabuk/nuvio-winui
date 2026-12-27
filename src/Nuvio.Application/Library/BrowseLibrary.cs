@@ -18,10 +18,12 @@ public sealed record LibraryEntry(LibraryTitle Title, LocalVideo? File, Playback
     // Optional display metadata. Playback always rechecks the saved episode against the current provider.
     public Episode? ResumeMetadata { get; internal init; }
     public bool IsUpcoming { get; internal init; }
+    public bool IsPremiere { get; internal init; }
     public bool NextUpHidden { get; internal init; }
     public bool HasNextUp => NextEpisode != null || NextUpHidden;
     public long ContinueAt => HasNextUp ? Completion!.WatchedAt : Progress?.LastUpdatedEpochMs ?? 0;
     internal IReadOnlyDictionary<(int Season, int Number), PlaybackProgress>? Episodes { get; init; }
+    internal bool PlayedViaAlias { get; init; }
 
     internal LibraryEntry WithCompletionPolicy(bool preferFurthestEpisode) =>
         preferFurthestEpisode || Episodes == null ? this : this with { Completion = NextUp.From(Episodes.Values, false) };
@@ -102,6 +104,7 @@ public sealed class BrowseLibrary(LocalLibraryService files, PlaybackProgressSer
         var latest = new Dictionary<string, PlaybackProgress>(StringComparer.OrdinalIgnoreCase);
         var catalog = new Dictionary<(string Type, string Id), PlaybackProgress>();
         var series = new Dictionary<string, Dictionary<(int, int), PlaybackProgress>>(StringComparer.Ordinal);
+        HashSet<string>? aliases = null;
         foreach (var item in history)
         {
             if (item.Session.IsCatalog)
@@ -111,6 +114,9 @@ public sealed class BrowseLibrary(LocalLibraryService files, PlaybackProgressSer
                     catalog[identity] = item;
                 if (item.Session is { SeasonNumber: int season, EpisodeNumber: int number } session)
                 {
+                    // Another catalog can identify a saved show by the video ID of a title no longer listed.
+                    if (SeriesPremiere.VideoSeriesId(session.VideoId) is { } alias && alias != session.ParentMetaId)
+                        (aliases ??= new(StringComparer.Ordinal)).Add(alias);
                     if (!series.TryGetValue(session.ParentMetaId, out var episodes))
                         series[session.ParentMetaId] = episodes = [];
                     if (!episodes.TryGetValue((season, number), out var prior) || prior.LastUpdatedEpochMs < item.LastUpdatedEpochMs)
@@ -145,6 +151,7 @@ public sealed class BrowseLibrary(LocalLibraryService files, PlaybackProgressSer
             return new LibraryEntry(title, null, key is { } id ? catalog.GetValueOrDefault(id) : null)
             {
                 InLibrary = saved,
+                PlayedViaAlias = aliases?.Contains(title.ContentId) == true,
                 Episodes = episodes,
                 Completion = episodes == null ? null : NextUp.From(episodes.Values)
             };
