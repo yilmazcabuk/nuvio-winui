@@ -11,7 +11,13 @@ public sealed record LibraryEntry(LibraryTitle Title, LocalVideo? File, Playback
     public bool InLibrary { get; init; } = true;
     public bool WasWatched => Progress is { IsCompleted: true } or { Watched: not null };
     public bool CanToggleHistory => CanResume || Progress is { HistoryOnly: true, IsCompleted: false };
-    public bool CanResume => Progress is { IsCompleted: false, HistoryOnly: false } && Progress.ResumePosition(0) > 0;
+    public bool CanResume => !HasNextUp && Progress is { IsCompleted: false, HistoryOnly: false }
+        && Progress.ResumePosition(0) > 0;
+    public NextUp? Completion { get; internal init; }
+    public Episode? NextEpisode { get; internal init; }
+    public bool NextUpHidden { get; internal init; }
+    public bool HasNextUp => NextEpisode != null || NextUpHidden;
+    public long ContinueAt => HasNextUp ? Completion!.WatchedAt : Progress?.LastUpdatedEpochMs ?? 0;
     internal IReadOnlyDictionary<(int Season, int Number), PlaybackProgress>? Episodes { get; init; }
 
     public PlaybackProgress? ProgressFor(Episode episode) =>
@@ -129,10 +135,12 @@ public sealed class BrowseLibrary(LocalLibraryService files, PlaybackProgressSer
         LibraryEntry CatalogEntry(LibraryTitle title, bool saved)
         {
             var key = title.CatalogKey();
+            var episodes = key is ("series", _) ? series.GetValueOrDefault(title.ContentId) : null;
             return new LibraryEntry(title, null, key is { } id ? catalog.GetValueOrDefault(id) : null)
             {
                 InLibrary = saved,
-                Episodes = key is ("series", _) ? series.GetValueOrDefault(title.ContentId) : null
+                Episodes = episodes,
+                Completion = episodes == null ? null : NextUp.From(episodes.Values)
             };
         }
     }

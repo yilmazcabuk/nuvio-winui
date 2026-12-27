@@ -48,8 +48,8 @@ public static class LibraryQuery
     }
 
     public static IReadOnlyList<LibraryEntry> ContinueWatching(IReadOnlyList<LibraryEntry> entries) =>
-        entries.Where(entry => entry.CanResume)
-            .OrderByDescending(entry => entry.Progress!.LastUpdatedEpochMs).ToArray();
+        entries.Where(entry => !entry.NextUpHidden && (entry.CanResume || entry.NextEpisode != null))
+            .OrderByDescending(entry => entry.ContinueAt).ThenByDescending(entry => entry.CanResume).ToArray();
 
     public static IReadOnlyList<LibraryEntry> Search(IReadOnlyList<LibraryEntry> entries, string query)
     {
