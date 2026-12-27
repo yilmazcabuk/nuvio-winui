@@ -7,6 +7,7 @@
   <ItemGroup>
     <ProjectReference Include="../../src/Nuvio.Infrastructure/Nuvio.Infrastructure.csproj" />
     <ProjectReference Include="../../src/Nuvio.Windows/Nuvio.Windows.csproj" />
+    <EmbeddedResource Include="../Nuvio.Tests/Fixtures/resume.mp4" LogicalName="resume.mp4" />
     <EmbeddedResource Include="../Nuvio.Tests/Migration/Fixtures/nuvio_library.properties;../Nuvio.Tests/Migration/Fixtures/nuvio_watch_progress.properties">
       <LogicalName>%(Filename)%(Extension)</LogicalName>
     </EmbeddedResource>

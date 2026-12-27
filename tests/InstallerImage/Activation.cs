@@ -18,13 +18,7 @@ internal static class Activation
                 "Cold protocol launch");
             try
             {
-                var modules = owner.Modules.OfType<ProcessModule>().ToArray();
-                foreach (var file in new[] { "Nuvio.Desktop.exe", "coreclr.dll", "Microsoft.UI.Xaml.dll" })
-                    if (!modules.Any(module => module.FileName.Equals(Path.Combine(installRoot, file),
-                        StringComparison.OrdinalIgnoreCase)))
-                        throw new InvalidDataException($"Missing installed module {file}.");
-                if (modules.Any(module => module.ModuleName.ToLowerInvariant() is "jvm.dll" or "nuvio_core.dll"))
-                    throw new InvalidDataException("Found a retired runtime.");
+                CheckRuntime(owner, installRoot);
 
                 probe?.CheckOwner(handle);
                 using (var warm = Launch(first, probe)) CheckExit(warm);
@@ -35,7 +29,7 @@ internal static class Activation
                 CheckExit(secondary);
                 Wait(() => !owner.HasExited && !IsIconic(handle) && !IsHungAppWindow(handle) &&
                     ClientWindow(owner.Id) == handle, "Restore after second link");
-                if (!PostMessageW(handle, 0x0010, 0, 0) || !owner.WaitForExit(15_000))
+                if (!RequestClose(handle) || !owner.WaitForExit(15_000))
                     throw new InvalidOperationException("Desktop shutdown failed.");
                 // GetProcessById tracks lifetime only. Read exit status through the original shell handle.
                 CheckExit(primary);
@@ -47,15 +41,31 @@ internal static class Activation
                 if (!owner.HasExited && ClientWindow(owner.Id) == handle)
                 {
                     Console.WriteLine($"Incomplete activation. Main window minimized {IsIconic(handle)}.");
-                    PostMessageW(handle, 0x0010, 0, 0);
+                    RequestClose(handle);
                     owner.WaitForExit(5_000);
                 }
             }
         }
     }
 
+    internal static void CheckRuntime(Process app, string installRoot, params string[] extra)
+    {
+        app.Refresh();
+        var modules = app.Modules.OfType<ProcessModule>().ToArray();
+        string[] required = ["Nuvio.Desktop.exe", "coreclr.dll", "Microsoft.UI.Xaml.dll", .. extra];
+        foreach (var file in required)
+            if (!modules.Any(module => module.FileName.Equals(Path.Combine(installRoot, file),
+                StringComparison.OrdinalIgnoreCase)))
+                throw new InvalidDataException($"Missing installed module {file}.");
+        if (modules.Any(module => module.ModuleName.ToLowerInvariant() is "jvm.dll" or "nuvio_core.dll" ||
+            module.ModuleName.StartsWith("libmpv", StringComparison.OrdinalIgnoreCase)))
+            throw new InvalidDataException("Found a retired runtime.");
+    }
+
+    internal static bool RequestClose(nint handle) => PostMessageW(handle, 0x0010, 0, 0);
+
     // Process.MainWindowHandle can select a transient WinUI helper instead of the client frame.
-    private static nint ClientWindow(int pid)
+    internal static nint ClientWindow(int pid)
     {
         nint handle = 0;
         while ((handle = FindWindowExW(0, handle, null, "Nuvio")) != 0)
