@@ -14,7 +14,7 @@
                     <FontIcon Glyph="&#xE711;" FontSize="16"/>
                 </Button>
             </Grid>
-            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <ScrollViewer x:Name="Body" Grid.Row="1" VerticalScrollBarVisibility="Auto">
                 <StackPanel Margin="22,0,22,22" Spacing="12">
                     <TextBlock x:Name="SelectedTrack" Foreground="{StaticResource SecondaryText}"
                                TextTrimming="CharacterEllipsis"/>

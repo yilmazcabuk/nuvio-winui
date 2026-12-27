@@ -186,6 +186,11 @@ public sealed partial class AlignmentPanel : UserControl
             Analyze.Visibility = Visibility.Visible;
             Analyze.Style = (Style)App.Current.Resources[proposed == null ? "PrimaryButton" : "DialogAction"];
             Apply.Visibility = proposed == null ? Visibility.Collapsed : Visibility.Visible;
+            if (proposed != null)
+            {
+                Body.UpdateLayout();
+                Body.ChangeView(null, Body.ScrollableHeight, null, true);
+            }
         }
     }
 }
