@@ -38,6 +38,7 @@ public sealed class ProfileMigrationTests : IDisposable
         Assert.Equal(new MigrationSummary(2, 3, 2, 2, "TITLE_ASC"), preview);
         Assert.Empty(root.GetFileSystemInfos());
         Assert.Equal(preview, await Tool.ImportAsync(Fixtures(), 2, Work));
+        Assert.Equal(preview, await Tool.InspectWorkspaceAsync(Work));
         var profile = await files.ReadGuestAsync(Work, 2, default);
         Assert.Equal(LibrarySort.TitleAscending, profile.Settings.Sort);
         var library = await new ProtectedLibraryStore(Guest, DpapiProtector.Protect, DpapiProtector.Unprotect)
@@ -66,6 +67,17 @@ public sealed class ProfileMigrationTests : IDisposable
             Assert.DoesNotContain("hidden-fixture", raw);
             Assert.DoesNotContain("fixture-only", raw);
         }
+    }
+
+    [Fact]
+    public async Task OpeningAWorkspaceRejectsAnUnverifiedCopyOrAnAccountCursor()
+    {
+        await Tool.ImportAsync(Fixtures(), 2, Work);
+        var library = new ProtectedLibraryStore(Guest, DpapiProtector.Protect, DpapiProtector.Unprotect);
+        await library.EditAsync(2, state => state with { Cursor = 7 }, default);
+        await Assert.ThrowsAsync<MigrationException>(() => Tool.InspectWorkspaceAsync(Work));
+        await File.WriteAllBytesAsync(Path.Combine(Work, "original.bin"), [0]);
+        await Assert.ThrowsAnyAsync<CryptographicException>(() => Tool.InspectWorkspaceAsync(Work));
     }
 
     [Fact]

@@ -37,6 +37,16 @@ public sealed class ProfileMigration(IMigrationWorkspace files, ILegacyProfileCo
         return Summary(copy, guest);
     }
 
+    /// <summary>Use the protected copy's slot, never a caller-supplied live account identity.</summary>
+    public async Task<MigrationSummary> InspectWorkspaceAsync(string workspace, CancellationToken ct = default)
+    {
+        var copy = await files.ReadBackupAsync(workspace, ct).ConfigureAwait(false);
+        var guest = await files.ReadGuestAsync(workspace, copy.Slot, ct).ConfigureAwait(false);
+        guest.Validate();
+        if (guest.Slot != copy.Slot) throw new MigrationException("The guest copy belongs to a different profile.");
+        return Summary(copy, guest);
+    }
+
     public async Task<MigrationSummary> ExportAsync(string workspace, string destination, CancellationToken ct = default)
     {
         var copy = await files.ReadBackupAsync(workspace, ct).ConfigureAwait(false);
