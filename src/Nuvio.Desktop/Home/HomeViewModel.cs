@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml;
 using Nuvio.Application.Accounts;
 using Nuvio.Application.Collections;
 using Nuvio.Application.Library;
+using Nuvio.Application.Localization;
 using Nuvio.Application.Playback;
 using Nuvio.Application.Settings;
 using Nuvio.Application.Streams;
@@ -21,10 +22,12 @@ internal class TitleCard(LibraryEntry entry)
 {
     public LibraryEntry Entry => entry;
     public string Name => entry.Title.Name;
-    public string EpisodeLabel => entry.NextEpisode is { } next ? $"S{next.Season} E{next.Number}" :
-        entry.Progress?.Session is { SeasonNumber: int s, EpisodeNumber: int e } ? $"S{s} E{e}" : "";
+    public string EpisodeLabel => entry.NextEpisode is { } next
+        ? UiStrings.Current.Format(LabelKey.ComposePlayerEpisodeCodeFull, next.Season, next.Number)
+        : entry.Progress?.Session is { SeasonNumber: int s, EpisodeNumber: int e }
+            ? UiStrings.Current.Format(LabelKey.ComposePlayerEpisodeCodeFull, s, e) : "";
     public string ContinuationSubtitle => EpisodeLabel.Length != 0 ? EpisodeLabel :
-        entry.File != null ? "Local video" : "Movie";
+        entry.File != null ? "Local video" : UiStrings.Current[LabelKey.MediaMovie];
     public Visibility HasSuggestion => entry.NextEpisode == null ? Visibility.Collapsed : Visibility.Visible;
     public Visibility HasEpisode => EpisodeLabel.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
     public string ContinuationName => $"{Name} {EpisodeLabel} · {Badge}";
@@ -34,21 +37,22 @@ internal class TitleCard(LibraryEntry entry)
         {
             if (entry.IsPremiere && entry.NextEpisode?.Released is { } premiere)
             {
-                if (!entry.IsUpcoming) return "Premiere";
+                if (!entry.IsUpcoming) return UiStrings.Current[LabelKey.CwPremiere];
                 var days = (premiere.ToLocalTime().Date - DateTime.Today).Days;
                 return days switch
                 {
-                    <= 0 => "Premieres Today",
-                    1 => "Premieres Tomorrow",
-                    _ => $"Premieres in {days} days"
+                    <= 0 => UiStrings.Current[LabelKey.CwPremiereToday],
+                    1 => UiStrings.Current[LabelKey.CwPremiereTomorrow],
+                    _ => UiStrings.Current.Count(CountKey.CwPremiereInDays, days)
                 };
             }
             if (entry.IsUpcoming && entry.NextEpisode?.Released is { } release)
                 return release.ToLocalTime().ToString("MMM d", CultureInfo.CurrentCulture);
-            if (entry.NextEpisode != null) return "Next Up";
-            if (entry.Progress is not { DurationMs: > 0 } saved) return "Resume";
+            if (entry.NextEpisode != null) return UiStrings.Current[LabelKey.HomeContinueWatchingUpNext];
+            if (entry.Progress is not { DurationMs: > 0 } saved) return UiStrings.Current[LabelKey.ActionResume];
             var minutes = Math.Max(1, (saved.DurationMs - saved.ResumePosition(0)) / 60000);
-            return minutes < 60 ? $"{minutes}m left" : $"{minutes / 60}h {minutes % 60}m left";
+            var remaining = minutes < 60 ? $"{minutes}m" : $"{minutes / 60}h {minutes % 60}m";
+            return UiStrings.Current.Format(LabelKey.ComposePlayerChapterRemaining, remaining);
         }
     }
     public string? VideoPath => entry.File?.Path;
