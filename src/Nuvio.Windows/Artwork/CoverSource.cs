@@ -31,6 +31,39 @@ public static class CoverSource
         path.Length >= 3 && char.IsAsciiLetter(path[0]) && path[1] == ':' &&
         path[2] is '\\' or '/' && !path.AsSpan(2).Contains(':');
 
+    /// <summary>Only the chosen native profile server can supply its public built-in images.</summary>
+    public static async Task<Stream?> OpenBuiltInAsync(string server, string source, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        if (!Uri.TryCreate(server, UriKind.Absolute, out var origin) || origin.Host.Length == 0 ||
+            origin.UserInfo.Length != 0 || server.Contains('@') || server.Contains('\\') ||
+            !(origin.Scheme == Uri.UriSchemeHttps ||
+              origin.Scheme == Uri.UriSchemeHttp && origin.IsLoopback &&
+              (origin.HostNameType is UriHostNameType.IPv4 or UriHostNameType.IPv6 || origin.Host == "localhost")) ||
+            server != origin.GetLeftPart(UriPartial.Path).TrimEnd('/')) return null;
+
+        // Match the literal path before Uri normalizes it. Never authorize another base path, port or bucket.
+        var prefix = server + "/v1/storage/";
+        if (!source.StartsWith(prefix, StringComparison.Ordinal)) return null;
+        var asset = source[prefix.Length..];
+        var version = asset.IndexOf("?v=", StringComparison.Ordinal);
+        if (version >= 0)
+        {
+            var digits = asset[(version + 3)..];
+            if (digits.Length is < 1 or > 10 || !digits.All(char.IsAsciiDigit)) return null;
+            asset = asset[..version];
+        }
+        if (!BuiltInNames.Any(name => asset == $"avatars/sky/{name}.png" ||
+            asset == $"membership-profile-backgrounds/sky/{name}.jpg")) return null;
+
+        using var response = await Pictures.GetAsync(source, ct).ConfigureAwait(false);
+        if (!response.IsSuccessStatusCode) return null;
+        var data = await response.Content.ReadAsByteArrayAsync(ct).ConfigureAwait(false);
+        return new MemoryStream(data, writable: false);
+    }
+
+    private static readonly string[] BuiltInNames = ["ember", "lagoon", "orchid", "glacier", "eclipse"];
+
     /// <summary>Returns a seekable image stream. The caller owns the returned stream.</summary>
     public static async Task<Stream?> OpenPictureAsync(string source, CancellationToken ct)
     {
