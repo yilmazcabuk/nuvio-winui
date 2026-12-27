@@ -32,6 +32,19 @@ The [C# benchmark](../tools/LibraryQueryBench/Program.cs) also compares prepared
 | 10,000 | Title Z–A / watched | 1,464 [1,445–1,928] | 11,822 [9,280–12,598] | 526,264 | 9,298,640 |
 | 10,000 | Oldest / unwatched | 891 [873–945] | 1,156 [1,128–1,392] | 461,768 | 421,688 |
 
+## Continue Watching
+
+The [progress model](../src/Nuvio.Domain/Playback/PlaybackProgress.cs) now reuses an unchanged checkpoint. The [query](../src/Nuvio.Application/Library/LibraryQuery.cs) checks resume eligibility once, then puts resumes ahead of recommendations at equal activity times. [Tie tests](../tests/Nuvio.Tests/Library/NextUpResolverTests.cs) verify that order.
+
+| Input → output | Before µs [range] | After µs [range] | Before bytes | After bytes |
+| --- | ---: | ---: | ---: | ---: |
+| 1,000 → 500 | 52.45 [49.23–58.66] | 32.33 [30.19–42.72] | 103,040 | 15,040 |
+| 10,000 → 5,000 | 792.92 [688.59–882.45] | 577.64 [512.21–774.02] | 1,025,536 | 145,536 |
+
+Run `dotnet run -c Release --project tools/LibraryQueryBench -- --continue` on revisions `6d0da75` and `189ef78`. Each row summarizes five fresh processes per revision, with five warmup batches and 15 measured batches of at least 20 ms per size. Times show the median and range of process medians. Managed allocations per call were identical across the five process medians for each cell. The 10,000-entry query allocated 86% less. Timing ranges overlap at that size.
+
+The runner alternates completed, replaying, partially watched and untouched entries, sets activity times from the synthetic saved dates and checks membership and order on each run. These C# measurements exclude storage, provider requests and WinUI rendering.
+
 ## Reproduce in PowerShell 7 on Windows
 
 Run from the WinUI repository root. The two hashes below check the generated input and the complete Kotlin reference order using ASCII, CRLF line endings and a final newline. The checks and C# timings run with the .NET SDK alone.
