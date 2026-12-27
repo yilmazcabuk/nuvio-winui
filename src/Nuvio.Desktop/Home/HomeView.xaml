@@ -331,6 +331,7 @@
                 VerticalAlignment="Top" AutomationProperties.AutomationId="ProfileMenu">
             <Button.Flyout>
                 <MenuFlyout Placement="Right">
+                    <MenuFlyoutItem Text="Plugins" Click="OpenPlugins" AutomationProperties.AutomationId="PluginsLink"/>
                     <MenuFlyoutItem Text="Calendar" Click="OpenCalendar" AutomationProperties.AutomationId="CalendarLink"/>
                     <MenuFlyoutItem Text="Downloads" Click="OpenDownloads" AutomationProperties.AutomationId="DownloadsLink"/>
                     <MenuFlyoutItem Text="Switch profile" Visibility="{Binding SignedIn}" Click="Switch"/>

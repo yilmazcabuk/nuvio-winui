@@ -26,7 +26,7 @@
         <Expander x:Name="PluginList" Header="Plugin repositories" Visibility="Collapsed"
                   HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
             <StackPanel Spacing="8">
-                <TextBlock Text="Only the server list is available in this preview." TextWrapping="Wrap"
+                <TextBlock Text="Open Plugins from the profile menu to install a repository." TextWrapping="Wrap"
                            Foreground="{StaticResource SecondaryText}"/>
                 <ScrollViewer MaxHeight="100" HorizontalScrollMode="Disabled">
                     <ItemsControl x:Name="Repositories" AutomationProperties.AutomationId="ProfileRepositories">

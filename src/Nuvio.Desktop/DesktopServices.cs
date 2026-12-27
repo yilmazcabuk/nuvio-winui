@@ -5,6 +5,7 @@ using Nuvio.Application.Downloads;
 using Nuvio.Application.Library;
 using Nuvio.Application.Migration;
 using Nuvio.Application.Playback;
+using Nuvio.Application.Plugins;
 using Nuvio.Application.Settings;
 using Nuvio.Application.Streams;
 using Nuvio.Application.Tracking;
@@ -16,6 +17,7 @@ using Nuvio.Infrastructure.Library;
 using Nuvio.Infrastructure.Metadata;
 using Nuvio.Infrastructure.Migration;
 using Nuvio.Infrastructure.Playback;
+using Nuvio.Infrastructure.Plugins;
 using Nuvio.Infrastructure.Settings;
 using Nuvio.Infrastructure.Storage;
 using Nuvio.Infrastructure.Streams;
@@ -30,7 +32,7 @@ namespace Nuvio.Desktop;
 internal sealed record ProfileServices(BrowseLibrary Library, ProfileCatalog Catalog,
     SavedLibraryService Saved, ProfileSettingsService Settings, ProfileSyncService? Sync, NextUpResolver NextUp,
     ResumePrompt Prompt, DownloadQueue Downloads, DetailService Details, TrackingService? Tracking,
-    EditCollections Collections, Func<PlaybackCoordinator> CreatePlayback);
+    EditCollections Collections, ProfilePlugins Plugins, Func<PlaybackCoordinator> CreatePlayback);
 
 /// <summary>Composition root. The remaining desktop code works with application services.</summary>
 internal sealed class DesktopServices : IDisposable
@@ -52,6 +54,11 @@ internal sealed class DesktopServices : IDisposable
     {
         Timeout = TimeSpan.FromSeconds(20), MaxResponseContentBufferSize = 16 * 1024 * 1024
     };
+
+    private readonly HttpClient scriptClient = new(new HttpClientHandler
+    {
+        UseCookies = false, AllowAutoRedirect = false, UseDefaultCredentials = false, MaxConnectionsPerServer = 6
+    }) { Timeout = TimeSpan.FromSeconds(12), MaxResponseContentBufferSize = 1024 * 1024 };
 
     public AccountService Accounts { get; }
 
@@ -119,12 +126,15 @@ internal sealed class DesktopServices : IDisposable
                 new TrackingRemote(client, clock), slot, clock),
             new EditCollections(new ProtectedProfileSnapshot<CollectionBook>(directory, "collections",
                 DpapiProtector.Protect, DpapiProtector.Unprotect)),
+            new ProfilePlugins(new ProtectedProfileSnapshot<PluginRepository[]>(directory, "plugins",
+                DpapiProtector.Protect, DpapiProtector.Unprotect), new ScriptRuntime(scriptClient)),
             () => new PlaybackCoordinator(progress, new MpvPlayerFactory(settings.Current.TrackLanguages()),
                 settings.Current.ResumePromptOnLaunch ? prompt : null));
     }
 
     public void Dispose()
     {
+        scriptClient.Dispose();
         addons.Dispose();
         client.Dispose();
     }

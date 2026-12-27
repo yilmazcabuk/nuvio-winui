@@ -8,6 +8,7 @@ using Nuvio.Desktop.Downloads;
 using Nuvio.Application.Playback;
 using Nuvio.Desktop.Details;
 using Nuvio.Desktop.Player;
+using Nuvio.Desktop.Plugins;
 using Nuvio.Desktop.Streams;
 using Nuvio.Domain.Streams;
 
@@ -55,6 +56,14 @@ internal sealed class ProfileBrowser
         home.ContinueRequested += entry => Inspect(entry, true);
         home.ResumeRequested += entry => Inspect(entry, direct: true);
         home.CalendarRequested += ShowCalendar;
+        home.PluginsRequested += () => RunAsync(async () =>
+        {
+            var dialog = new PluginDialog(profile.Plugins, profile.Sync?.Providers, model.Lifetime) { XamlRoot = screen.XamlRoot };
+            home.SetCovered(true);
+            using var closing = model.Lifetime.Register(dialog.Hide);
+            try { await dialog.ShowAsync(); }
+            finally { if (!cancelled) home.SetCovered(false); }
+        });
         home.DownloadsRequested += ShowDownloads;
         home.ProviderRequested += () => RunAsync(ConfigureAsync);
         home.SyncRequested += () => model.RequestSync(reconcile: true);
@@ -71,6 +80,11 @@ internal sealed class ProfileBrowser
         RunAsync(async () =>
         {
             await model.RestoreAsync();
+            try { await profile.Plugins.LoadAsync(model.Lifetime); }
+            catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
+            {
+                model.Error = "Couldn't read plugins for this profile. Review your repositories in Plugins.";
+            }
             var hint = await profile.Prompt.ConsumeAsync(video == null && profile.Settings.Current.ResumePromptOnLaunch,
                 model.Lifetime);
             if (video == null)
@@ -347,6 +361,6 @@ internal sealed class ProfileBrowser
     {
         Cancel();
         try { await Task.WhenAll(ClosePlayerAsync(exitingApp), model.WhenIdleAsync(), profile.Downloads.StopAsync()); }
-        finally { profile.Tracking?.Dispose(); }
+        finally { profile.Tracking?.Dispose(); profile.Plugins.Dispose(); }
     }
 }

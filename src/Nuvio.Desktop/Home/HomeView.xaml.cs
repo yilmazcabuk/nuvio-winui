@@ -26,6 +26,8 @@ public sealed partial class HomeView : UserControl
     public event Action<LibraryEntry>? DetailsRequested;
     public event Action<LibraryEntry>? ContinueRequested;
     public event Action? OpenRequested;
+    public event Action? PluginsRequested;
+    private void OpenPlugins(object sender, RoutedEventArgs args) => PluginsRequested?.Invoke();
     public event Action? CalendarRequested;
     private void OpenCalendar(object sender, RoutedEventArgs args) => CalendarRequested?.Invoke();
     public event Action? DownloadsRequested;
