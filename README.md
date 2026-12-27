@@ -2,7 +2,7 @@
 
 This is the Windows client rewrite in C# and WinUI 3. The [solution](Nuvio.slnx) builds the core, platform adapters and desktop executable together. The existing Nuvio API remains a separately deployed service.
 
-**Development preview.** You can watch local files, seek, close the app and resume. Native accounts can read their library. Remote titles currently open details only. See the [roadmap](docs/roadmap.md) and [35-area checklist](docs/rewrite-checklist.md) for the full migration.
+**Development preview.** Watch a local file or choose a direct stream for a movie or episode. Reopen the app to resume from Continue Watching. A native Nuvio account can load its library and optionally stay signed in. See the [roadmap](docs/roadmap.md) and [35-area checklist](docs/rewrite-checklist.md) for the full migration.
 
 ## Build on Windows x64
 
@@ -24,6 +24,16 @@ Keep the publish folder together. It contains the Windows App SDK runtime, .NET,
 - Select **Continue Without Account** and **Open video**. In a populated profile, use **Library → Open video**. The app stores the path without copying the video. Removing the library entry leaves the file on disk.
 - The player supports Space to pause, Left and Right to seek, M to mute, F for fullscreen and Escape to return. The existing progress rules ignore known durations below 121 seconds and mark titles watched at 90%. For a repeatable resume check, use the bundled 150-second silent blue clip.
 - For a self-hosted account, open the upper-left menu to choose an HTTPS server or a local loopback server. The client requires native discovery v2 with API v1. Password, registration and device linking depend on server capabilities. A PIN-protected profile must be unlocked before its library loads.
+- To restore an account on startup, select **Stay signed in on this PC** in **Server connection** before signing in. The app still requires the profile PIN. Use **Sign Out** to remove the saved sign-in. If restoration or removal fails, **Server connection → Forget sign-in** lets you retry local removal without contacting the server.
+
+### Try a streaming add-on
+
+1. Select **Connect an add-on** on empty Home or in Settings. Enter a trusted manifest URL over HTTPS or loopback HTTP. This provider receives the IDs of titles and episodes you request. Account credentials stay separate.
+2. Choose a title on Home or in Search, then **View Details**. Select **Play** for a movie or **Choose episode** for a series. Pick a direct stream. The same chooser is available for supported titles in your account library.
+3. Close during playback and reopen the same profile. Resume from the title or select another episode. The chooser checks the current provider's episode list and requests fresh sources.
+4. Use **Settings → Manage add-on** to refresh, replace or remove the provider. A refresh keeps the previous shelf if its request fails. Replacing the provider clears that cache after the new provider loads successfully.
+
+Each profile supports one provider. Home loads up to 100 titles from the first eligible catalog of each type, movie and series. Discovered titles appear separately from saved library entries. Stream-only providers can serve movies already in the library. Series also need episode metadata. Torrents, DRM, external resolvers and streams requiring custom headers remain outside the preview.
 
 ```powershell
 $client = './artifacts/win-x64/Nuvio.Desktop.exe'
@@ -38,9 +48,11 @@ The first command opens an isolated offline catalog with ten synthetic titles. T
 
 The [domain](src/Nuvio.Domain/) owns identity and progress rules. The [application layer](src/Nuvio.Application/) coordinates profile and playback workflows through ports. [Infrastructure](src/Nuvio.Infrastructure/), [Windows](src/Nuvio.Windows/) and [Media](src/Nuvio.Media/) contain the external implementations. [DesktopServices](src/Nuvio.Desktop/DesktopServices.cs) wires them to the WinUI client. [Architecture tests](tests/Nuvio.Tests/Architecture/DependencyTests.cs) check references, core API use and direct adapter calls in UI code.
 
-Preview files live under `%LOCALAPPDATA%\Nuvio.WinUI\Preview`. Each guest, offline catalog and server/account/profile combination has separate storage. Local paths and playback positions are stored in plain JSON. Account credentials stay in memory. Closing the app ends the session. This preview does not import existing Nuvio profiles or send playback progress to a server.
+Preview files live under `%LOCALAPPDATA%\Nuvio.WinUI\Preview`. Guest, offline catalog and server/account/profile data have separate directories. Local file paths, media IDs, playback positions and watch counts are plain JSON. The progress store excludes stream URLs. Windows DPAPI protects the selected manifest, cached metadata and the optional refresh credential for the current Windows user. The preview does not import existing Nuvio profiles or upload playback history.
 
-The renderer currently produces 1280 × 720 software-composited frames. Streaming providers, persistent sign-in, full sync, the rest of settings, advanced playback, hardware parity, profile migration and MSI upgrade testing remain open. Use the existing release for daily use.
+Sign-in is temporary by default. A remembered account needs a reachable server to refresh its session and open the library. Guest Home can reopen cached titles offline. Remote artwork and playback still need their respective services. For isolated test runs, set `$env:NUVIO_TEST_PROFILE = [Guid]::NewGuid().ToString('N')` before launching. Keep that value across restarts or remove it with `Remove-Item Env:NUVIO_TEST_PROFILE` to return to the regular preview.
+
+The renderer currently produces 1280 × 720 software-composited frames. Full sync, the rest of settings, advanced playback, hardware parity, profile migration and MSI upgrade testing remain open. Use the existing release for daily use.
 
 ## References
 
