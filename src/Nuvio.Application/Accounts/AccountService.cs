@@ -18,7 +18,8 @@ public sealed partial class AccountService(IAccountGateway gateway)
     }
 
     public async Task<IAccountSession> LoginAsync(
-        string server, string email, string password, bool signUp, CancellationToken ct = default)
+        string server, string email, string password, bool signUp, CancellationToken ct = default,
+        SignInServer? selection = null)
     {
         if (string.IsNullOrWhiteSpace(email) || string.IsNullOrEmpty(password))
             throw new AccountException("Enter your email and password.");
@@ -26,6 +27,7 @@ public sealed partial class AccountService(IAccountGateway gateway)
             throw new AccountException("Use a password between 8 and 128 characters.");
 
         var endpoint = await gateway.DiscoverAsync(server, ct).ConfigureAwait(false);
+        selection?.Verify(endpoint);
         if (!endpoint.PasswordEnabled) throw new AccountException("Password sign-in is unavailable on this server.");
         if (signUp && !endpoint.SignupEnabled) throw new AccountException("Sign-up is disabled on this server.");
         var account = await endpoint.LoginAsync(email.Trim(), password, signUp, ct).ConfigureAwait(false);
@@ -33,9 +35,10 @@ public sealed partial class AccountService(IAccountGateway gateway)
     }
 
     public async Task<IAccountSession> LinkAsync(
-        string server, IProgress<string> code, CancellationToken ct = default)
+        string server, IProgress<string> code, CancellationToken ct = default, SignInServer? selection = null)
     {
         var endpoint = await gateway.DiscoverAsync(server, ct).ConfigureAwait(false);
+        selection?.Verify(endpoint);
         if (!endpoint.LinkEnabled) throw new AccountException("Device linking is disabled on this server.");
         var link = await endpoint.StartLinkAsync(ct).ConfigureAwait(false);
         code.Report(link.Code);

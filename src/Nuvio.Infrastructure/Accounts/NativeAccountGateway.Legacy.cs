@@ -36,6 +36,7 @@ public sealed partial class NativeAccountGateway
     private sealed class LegacyEndpoint(NativeAccountGateway gateway, string server, string publicKey) : IAccountEndpoint
     {
         public string Server => server;
+        public bool IsLegacy => true;
         public bool PasswordEnabled => true;
         public bool SignupEnabled => false;
         public bool LinkEnabled => false;

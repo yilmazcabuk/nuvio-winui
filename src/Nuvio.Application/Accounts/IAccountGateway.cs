@@ -30,6 +30,8 @@ public interface IAccountGateway
 
 public interface IAccountEndpoint
 {
+    string Server { get; }
+    bool IsLegacy => false;
     bool PasswordEnabled { get; }
     bool SignupEnabled { get; }
     bool LinkEnabled { get; }
