@@ -365,6 +365,7 @@
                                     AutomationProperties.AutomationId="PartyLink"/>
                     <MenuFlyoutItem Text="Calendar" Click="OpenCalendar" AutomationProperties.AutomationId="CalendarLink"/>
                     <MenuFlyoutItem Text="Downloads" Click="OpenDownloads" AutomationProperties.AutomationId="DownloadsLink"/>
+                    <MenuFlyoutItem Text="Windows" Click="OpenWindows" AutomationProperties.AutomationId="WindowsLink"/>
                     <MenuFlyoutItem Text="Switch profile" Visibility="{Binding SignedIn}" Click="Switch"/>
                     <MenuFlyoutItem Text="{Binding SignOutLabel}" Click="SignOut" AutomationProperties.AutomationId="SignOut"/>
                 </MenuFlyout>

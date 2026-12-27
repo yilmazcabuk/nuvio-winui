@@ -6,6 +6,7 @@ using Nuvio.Desktop.Home;
 using Nuvio.Desktop.Profiles;
 using Nuvio.Domain.Accounts;
 using Nuvio.Domain.Migration;
+using Nuvio.Windows.Integration;
 using Windows.Graphics;
 using Windows.UI;
 
@@ -23,10 +24,13 @@ public sealed partial class MainWindow : Window
     private Task? logout;
     private Task stopping = Task.CompletedTask;
 
-    public MainWindow()
+    public MainWindow(string root, LocalDiagnostics diagnostics, bool sandbox)
     {
         InitializeComponent();
-        AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "Nuvio.ico"));
+        preferences = new WindowsPreferencesStore(root);
+        this.diagnostics = diagnostics;
+        this.sandbox = sandbox;
+        InitializeWindows();
         if (AppWindowTitleBar.IsCustomizationSupported())
         {
             var bar = AppWindow.TitleBar;
@@ -145,6 +149,7 @@ public sealed partial class MainWindow : Window
         model.ProfileRetired += () => ShowProfiles(refresh: true);
         browser = new ProfileBrowser(profile, new VideoPicker(this), Screen, Overlay, AppWindow, model,
             () => ShowProfiles(), SignOut);
+        AttachProfile(browser, profile.DirectoryPath);
         browser.Start(video);
         if (links.Count > 0) navigation.Start();
     }
@@ -155,7 +160,7 @@ public sealed partial class MainWindow : Window
         if (browser != null)
         {
             ClearLinks();
-            stopping = browser.StopAsync();
+            stopping = Task.WhenAll(DetachProfileAsync(), browser.StopAsync());
         }
         browser = null;
         Screen.Content = Overlay.Content = null;
@@ -202,8 +207,20 @@ public sealed partial class MainWindow : Window
     {
         args.Cancel = true;
         if (lifetime.IsCancellationRequested) return;
+        if (tray?.CanHide() == true)
+        {
+            sender.Hide();
+            return;
+        }
+        Shutdown();
+    }
+
+    private void Shutdown()
+    {
+        if (lifetime.IsCancellationRequested) return;
         lifetime.Cancel();
         ClearLinks();
+        var shell = StopWindowsAsync();
         Root.IsHitTestVisible = false;
         var pending = signIn?.StopAsync() ?? Task.CompletedTask;
         if (Screen.Content is ProfilePicker picker) picker.Cancel();
@@ -211,7 +228,7 @@ public sealed partial class MainWindow : Window
         var disconnect = account == null ? logout ?? Task.CompletedTask : LogoutAsync(closing: true);
         DispatcherQueue.TryEnqueue(async () =>
         {
-            await Task.WhenAll(stop, disconnect, pending);
+            await Task.WhenAll(stop, disconnect, pending, shell);
             AppWindow.Closing -= OnClosing;
             Close();
         });

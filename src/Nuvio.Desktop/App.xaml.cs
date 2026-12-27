@@ -32,7 +32,7 @@ public partial class App : Microsoft.UI.Xaml.Application
             diagnostics.Record(FailureSource.Process, failure.ExceptionObject as Exception);
         TaskScheduler.UnobservedTaskException += (_, failure) =>
             diagnostics.Record(FailureSource.BackgroundTask, failure.Exception);
-        window = new MainWindow();
+        window = new MainWindow(root, diagnostics, sandbox);
         window.Closed += (_, _) => owner?.Dispose();
         window.Activate();
         window.AcceptLinks(links);
