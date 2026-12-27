@@ -25,7 +25,8 @@ public sealed partial class DetailsView : UserControl
         _local = entry.File != null;
         var title = entry.Title;
         Heading.Text = title.Name;
-        Backdrop.SourcePath = entry.File?.Path ?? title.Background ?? title.Poster;
+        Backdrop.VideoPath = entry.File?.Path;
+        Backdrop.SourcePath = title.Background ?? title.Poster;
         string? year = title.ReleaseInfo?.Trim() is { Length: >= 4 } release ? release[..4] : null;
         Metadata.Text = string.Join("    ", new[] { year, title.Runtime }.Where(value => value != null));
         if (Metadata.Text.Length == 0)

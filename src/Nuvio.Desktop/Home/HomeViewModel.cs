@@ -11,8 +11,9 @@ internal sealed class TitleCard(LibraryEntry entry)
 {
     public LibraryEntry Entry => entry;
     public string Name => entry.Title.Name;
-    public string? Cover => entry.File?.Path ?? entry.Title.Poster ?? entry.Title.Background;
-    public string? Backdrop => entry.File?.Path ?? entry.Title.Background ?? entry.Title.Poster;
+    public string? VideoPath => entry.File?.Path;
+    public string? Cover => entry.Title.Poster ?? entry.Title.Background;
+    public string? Backdrop => entry.Title.Background ?? entry.Title.Poster;
     public string Description => entry.Title.Description ?? "";
     public string Rating => entry.Title.ImdbRating?.ToString("0.0", CultureInfo.InvariantCulture) ?? "";
     public Visibility HasRating => entry.Title.ImdbRating.HasValue ? Visibility.Visible : Visibility.Collapsed;

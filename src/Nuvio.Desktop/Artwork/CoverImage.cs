@@ -15,6 +15,15 @@ public sealed partial class CoverImage : UserControl
         nameof(SourcePath), typeof(string), typeof(CoverImage), new PropertyMetadata(null, SourceChanged));
     public static readonly DependencyProperty DecodeWidthProperty = DependencyProperty.Register(
         nameof(DecodeWidth), typeof(int), typeof(CoverImage), new PropertyMetadata(480, SourceChanged));
+    public static readonly DependencyProperty VideoPathProperty = DependencyProperty.Register(
+        nameof(VideoPath), typeof(string), typeof(CoverImage), new PropertyMetadata(null, SourceChanged));
+
+    // Only library files selected on this PC may use the Windows thumbnail provider.
+    public string? VideoPath
+    {
+        get => (string?)GetValue(VideoPathProperty);
+        set => SetValue(VideoPathProperty, value);
+    }
 
     public string? SourcePath
     {
@@ -57,7 +66,8 @@ public sealed partial class CoverImage : UserControl
     private async void LoadImage()
     {
         Reset();
-        var path = SourcePath;
+        var path = VideoPath ?? SourcePath;
+        var local = VideoPath != null;
         if (!IsLoaded || string.IsNullOrWhiteSpace(path)) return;
 
         using var request = new CancellationTokenSource();
@@ -68,7 +78,7 @@ public sealed partial class CoverImage : UserControl
             await PendingLoads.WaitAsync(request.Token);
             try
             {
-                var picture = await DecodeAsync(path, width, request.Token);
+                var picture = await DecodeAsync(path, local, width, request.Token);
                 if (ReferenceEquals(request, _request) && IsLoaded)
                     _image.Source = picture;
             }
@@ -87,11 +97,12 @@ public sealed partial class CoverImage : UserControl
         }
     }
 
-    private static async Task<BitmapImage?> DecodeAsync(string source, int width, CancellationToken ct)
+    private static async Task<BitmapImage?> DecodeAsync(string source, bool local, int width, CancellationToken ct)
     {
         var picture = new BitmapImage { DecodePixelWidth = width, AutoPlay = false };
-        if (CoverSource.IsLocalVideo(source))
+        if (local)
         {
+            if (!CoverSource.IsLocalVideo(source)) return null;
             var file = await StorageFile.GetFileFromPathAsync(source).AsTask(ct);
             using var thumbnail = await file.GetThumbnailAsync(
                 ThumbnailMode.VideosView, (uint)width, ThumbnailOptions.ReturnOnlyIfCached).AsTask(ct);
