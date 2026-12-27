@@ -15,7 +15,7 @@
 | Install the disposable `0.1.46-beta` successor | The sole registered release was 1.1.46. All 966 files matched the successor. Both protocol classes passed again. Playback advanced from 13,000 to 16,750 ms across two launches. |
 | Remove the successor | Uninstall returned zero. Installation files and owned registrations were absent. No third-party Stremio command changed. |
 
-Each operation checked synthetic pending Kotlin edits and a Windows-protected WinUI addition, removal and cursor. The [Shell probe](../tests/InstallerImage/Activation.cs) explicitly selected each registered class. It preserved system defaults. The [playback probe](../tests/InstallerImage/InstalledPlayback.cs) checked the installed CLR, WinUI and FFmpeg modules and required a clean shutdown. Its client processes used only System32 on PATH and blocked external HTTP proxies. The hosted machine still had developer tools and a network connection.
+Each operation checked synthetic pending Kotlin edits and a Windows-protected WinUI addition, removal and cursor. The [Shell probe](../tests/InstallerImage/Activation.cs) explicitly selected each registered class. It preserved system defaults. The [playback probe](../tests/InstallerImage/InstalledPlayback.cs) checked the installed CLR, WinUI and FFmpeg modules and required a clean shutdown. The playback probe restricted PATH to System32 and pointed the client’s HTTP proxies at an unused loopback port. The hosted machine still had developer tools and a network connection.
 
 ## Final preview on Windows 11
 
@@ -41,5 +41,5 @@ The local MSI SHA-256 is `de9efefa0b75ae90bc92c32163fc6b55763d2c9aaa2deb03c5a179
 ## Before release
 
 1. Complete the [player and device matrix](stage5.md#remaining-release-checks), including HDR, mixed-DPI movement, audible sync, sustained UHD playback, physical input, screen reader, tray interaction, actual Open With selection and live Discord. Finish the remaining full-screen translation, motion and performance comparisons.
-2. Use the [local recovery image](legacy-recovery.md) in the [disconnected desktop exercise](windows-installer.md#actual-installation-on-disposable-systems). Test full offline startup without a JDK or SDK, failed Kotlin upgrade, restored Kotlin playback, direct migration and another WinUI upgrade. Keep the reference release and API available.
+2. Use the [local recovery image](legacy-recovery.md) in the [disconnected desktop exercise](windows-installer.md#actual-installation-on-disposable-systems). Test full offline startup without a JDK or SDK, failed Kotlin upgrade, restored Kotlin playback, direct migration and another WinUI upgrade. Review the [Windows Desktop assemblies required by Flyleaf](stage5.md#architecture-and-native-dependencies) against the single-runtime goal. Keep the reference release and API available.
 3. Confirm font and mark redistribution, provider configuration, an approved signing identity and a public binary feed. Rehearse two signed versions through the [actual updater](updates.md#verification). Verify cancellation, rejected metadata, pending writes and restart on the final bits. Keep every feature available without a membership check.
