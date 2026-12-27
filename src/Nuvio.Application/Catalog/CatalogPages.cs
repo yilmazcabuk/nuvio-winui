@@ -8,9 +8,12 @@ public sealed record CatalogRequest(string Manifest, AddonCatalog Catalog, int O
     public override string ToString() => $"{Catalog.Type} page at {Offset}";
 }
 
+// Stremio skip counts every consumed metadata row, including rows filtered out during parsing.
+public sealed record CatalogPage(IReadOnlyList<LibraryTitle> Titles, int Consumed);
+
 public interface ICatalogPages
 {
-    Task<IReadOnlyList<LibraryTitle>> ReadAsync(CatalogRequest request, CancellationToken ct);
+    Task<CatalogPage> ReadAsync(CatalogRequest request, CancellationToken ct);
 }
 
 /// <summary>Share only identical in-flight reads within one profile. A cancelled subscriber
@@ -20,14 +23,14 @@ public sealed class CatalogPages(ICatalogPages source)
     private readonly Dictionary<CatalogRequest, Read> pending = [];
     private readonly SemaphoreSlim slots = new(6);
 
-    private sealed class Read(CancellationTokenSource lifetime, Task<IReadOnlyList<LibraryTitle>> task)
+    private sealed class Read(CancellationTokenSource lifetime, Task<CatalogPage> task)
     {
         public CancellationTokenSource Lifetime => lifetime;
-        public Task<IReadOnlyList<LibraryTitle>> Task => task;
+        public Task<CatalogPage> Task => task;
         public int Readers;
     }
 
-    public async Task<IReadOnlyList<LibraryTitle>> LoadAsync(CatalogRequest request, CancellationToken ct)
+    public async Task<CatalogPage> LoadAsync(CatalogRequest request, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
         Read read;
@@ -43,9 +46,9 @@ public sealed class CatalogPages(ICatalogPages source)
         }
         try
         {
-            var titles = await read.Task.WaitAsync(ct).ConfigureAwait(false);
+            var page = await read.Task.WaitAsync(ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested();
-            return titles;
+            return page;
         }
         finally
         {
@@ -63,7 +66,7 @@ public sealed class CatalogPages(ICatalogPages source)
         }
     }
 
-    private async Task<IReadOnlyList<LibraryTitle>> FetchAsync(CatalogRequest request, CancellationToken ct)
+    private async Task<CatalogPage> FetchAsync(CatalogRequest request, CancellationToken ct)
     {
         await slots.WaitAsync(ct).ConfigureAwait(false);
         try { return await source.ReadAsync(request, ct).ConfigureAwait(false); }

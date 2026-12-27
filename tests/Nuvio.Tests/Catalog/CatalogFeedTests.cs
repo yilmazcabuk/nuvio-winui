@@ -23,7 +23,7 @@ public sealed class CatalogFeedTests
         var load = feed.LoadAsync(_ => { }, default);
         Assert.True(feed.Rows[0].Loading);
         Assert.Equal("ready", feed.Rows[2].Titles[0].Name);
-        source.Slow.SetResult([Film("late")]);
+        source.Slow.SetResult(new([Film("late")], 1));
         await load;
         Assert.Equal("Warm", feed.Banner!.Name);
         Assert.Equal("late", feed.Rows[0].Titles[0].Name);
@@ -41,7 +41,7 @@ public sealed class CatalogFeedTests
         Assert.Equal("films", Assert.Single(row.Titles).Name);
         var retry = row.LoadAsync(pages, default);
         await row.LoadAsync(pages, default);
-        source.Slow.SetResult([Film("films"), Film("page 2")]);
+        source.Slow.SetResult(new([Film("films"), Film("page 2")], 2));
         await retry;
         Assert.Equal([0, 1, 1], source.Offsets);
         Assert.False(row.Failed);
@@ -59,7 +59,7 @@ public sealed class CatalogFeedTests
         var current = search.SearchAsync("new", (titles, _) => snapshots.Add(string.Join(',', titles.Select(t => t.Name))), default);
         await old;
         var before = snapshots.Count;
-        source.Slow.SetResult([Film("first")]);
+        source.Slow.SetResult(new([Film("first")], 1));
         await current;
         Assert.Equal(before + 1, snapshots.Count);
         Assert.Equal("first,fast", snapshots.Last());
@@ -69,14 +69,14 @@ public sealed class CatalogFeedTests
     private sealed class Source : ICatalogPages
     {
         public readonly List<int> Offsets = [];
-        public readonly TaskCompletionSource<IReadOnlyList<LibraryTitle>> Slow = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        public Task<IReadOnlyList<LibraryTitle>> ReadAsync(CatalogRequest request, CancellationToken ct)
+        public readonly TaskCompletionSource<CatalogPage> Slow = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public Task<CatalogPage> ReadAsync(CatalogRequest request, CancellationToken ct)
         {
             Offsets.Add(request.Offset);
             if (request.Manifest == "fails" || request.Offset > 0 && Offsets.Count == 2)
                 throw new StreamDiscoveryException("Unavailable");
             if (request.Manifest == "slow" || request.Offset > 0) return Slow.Task;
-            return Task.FromResult<IReadOnlyList<LibraryTitle>>([Film(request.Manifest)]);
+            return Task.FromResult(new CatalogPage([Film(request.Manifest)], 1));
         }
     }
 }

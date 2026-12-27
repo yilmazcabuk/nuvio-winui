@@ -75,9 +75,9 @@ public sealed partial class AddonStreamProvider : IStreamProvider, ICatalogPages
     public Task<IReadOnlyList<LibraryTitle>> ReadCatalogAsync(
         string manifest, AddonCatalog catalog, CancellationToken ct) =>
         RequestAsync(Resource(manifest, "catalog", catalog.Type, catalog.Id),
-            json => AddonPayload.Titles(json, catalog.Type), ct);
+            json => AddonPayload.Page(json, catalog.Type).Titles, ct);
 
-    public Task<IReadOnlyList<LibraryTitle>> ReadAsync(CatalogRequest request, CancellationToken ct)
+    public Task<CatalogPage> ReadAsync(CatalogRequest request, CancellationToken ct)
     {
         var (manifest, catalog, offset, query) = request;
         if (offset < 0 || offset > 0 && !catalog.SupportsSkip || query.Length > 256 ||
@@ -87,7 +87,7 @@ public sealed partial class AddonStreamProvider : IStreamProvider, ICatalogPages
         if (query.Length > 0) extra.Add("search=" + Uri.EscapeDataString(query));
         if (offset > 0) extra.Add($"skip={offset}");
         return RequestAsync(Resource(manifest, "catalog", catalog.Type, catalog.Id,
-            extra.Count == 0 ? "" : "/" + string.Join('&', extra)), json => AddonPayload.Titles(json, catalog.Type), ct);
+            extra.Count == 0 ? "" : "/" + string.Join('&', extra)), json => AddonPayload.Page(json, catalog.Type), ct);
     }
 
     public Task<IReadOnlyList<Episode>> EpisodesAsync(string manifest, string seriesId, CancellationToken ct) =>

@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text.Json;
+using Nuvio.Application.Catalog;
 using Nuvio.Application.Streams;
 using Nuvio.Domain.Accounts;
 using Nuvio.Domain.Playback;
@@ -63,11 +64,13 @@ internal static partial class AddonPayload
         return false;
     }
 
-    internal static IReadOnlyList<LibraryTitle> Titles(JsonElement root, string type)
+    internal static CatalogPage Page(JsonElement root, string type)
     {
         var titles = new List<LibraryTitle>();
+        int consumed = 0;
         foreach (var item in Rows(root, "metas"))
         {
+            consumed++;
             var id = Text(item, "id");
             var name = Label(item, "name");
             var kind = Text(item, "type");
@@ -91,7 +94,7 @@ internal static partial class AddonPayload
             });
             if (titles.Count == 100) break;
         }
-        return titles;
+        return new(titles, consumed);
     }
 
     internal static IReadOnlyList<Episode> Episodes(JsonElement root)

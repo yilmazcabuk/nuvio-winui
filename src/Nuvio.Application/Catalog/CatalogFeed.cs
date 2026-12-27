@@ -9,6 +9,7 @@ public sealed class CatalogRow(CatalogRequest request, IReadOnlyList<LibraryTitl
 {
     private int reading;
     private int offset;
+    private IReadOnlyList<LibraryTitle> previousCompletePage = [];
     public CatalogRequest Request => request;
     public IReadOnlyList<LibraryTitle> Titles { get; private set; } = cached;
     public IReadOnlyList<LibraryTitle> FirstPage { get; private set; } = cached;
@@ -24,10 +25,16 @@ public sealed class CatalogRow(CatalogRequest request, IReadOnlyList<LibraryTitl
             var result = await pages.LoadAsync(request with { Offset = offset }, ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested();
             var before = offset == 0 ? Array.Empty<LibraryTitle>() : Titles;
-            var merged = before.Concat(result).DistinctBy(item => item.CatalogKey()).ToArray();
-            Finished = !request.Catalog.SupportsSkip || merged.Length == before.Count || offset + result.Count >= 5000;
+            var merged = before.Concat(result.Titles).DistinctBy(item => item.CatalogKey()).ToArray();
+            // A nonempty page can contain only malformed or overlapping rows. Stop on a true
+            // empty page or an exact repeat from a provider that ignores skip.
+            var complete = result.Consumed == result.Titles.Count;
+            var repeated = complete && previousCompletePage.Count == result.Consumed &&
+                previousCompletePage.Select(item => item.CatalogKey()).SequenceEqual(result.Titles.Select(item => item.CatalogKey()));
+            Finished = !request.Catalog.SupportsSkip || result.Consumed == 0 || repeated || offset + result.Consumed >= 5000;
             if (offset == 0) FirstPage = merged;
-            offset += result.Count;
+            offset += result.Consumed;
+            previousCompletePage = complete ? result.Titles : [];
             Titles = merged;
             Failed = false;
         }

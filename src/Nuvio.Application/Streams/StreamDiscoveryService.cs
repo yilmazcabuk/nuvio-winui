@@ -42,8 +42,10 @@ public sealed class StreamDiscoveryService(IStreamProvider provider)
         {
             try
             {
-                var task = Pages?.LoadAsync(new(manifest, catalog), ct) ?? provider.ReadCatalogAsync(manifest, catalog, ct);
-                return (catalog.Type, await task.ConfigureAwait(false));
+                var titles = Pages == null
+                    ? await provider.ReadCatalogAsync(manifest, catalog, ct).ConfigureAwait(false)
+                    : (await Pages.LoadAsync(new(manifest, catalog), ct).ConfigureAwait(false)).Titles;
+                return (catalog.Type, titles);
             }
             catch (StreamDiscoveryException) { return (catalog.Type, null); }
         }

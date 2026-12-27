@@ -1,6 +1,6 @@
 using System.Net;
+using System.Text.Json;
 using Nuvio.Application.Catalog;
-using Nuvio.Domain.Accounts;
 using Nuvio.Domain.Streams;
 using Nuvio.Infrastructure.Streams;
 
@@ -29,9 +29,63 @@ public sealed class CatalogPagesTests
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => second);
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => third);
         Assert.All(source.Calls, token => Assert.True(token.IsCancellationRequested));
-        source.Complete.SetResult([]);
+        source.Complete.SetResult(new([], 0));
         await pages.LoadAsync(Films, default);
         Assert.Equal(3, source.Calls.Count);
+    }
+
+    [Fact]
+    public async Task SkipCountsFilteredRowsAndKeepsGoingAcrossEmptyOrOverlappingResults()
+    {
+        var handler = new Pages(
+            """[{"id":"a","name":"A"},{"id":"x","type":"series","name":"Wrong kind"},{"id":"b","name":"B"}]""",
+            """[{"id":"a","name":"A"},{"id":"b","name":"B"}]""",
+            """[{"id":"x"},{"name":"No ID"}]""",
+            """[{"id":"b","name":"B"}]""",
+            """[{"id":"c","name":"C"}]""", "[]");
+        using var source = new AddonStreamProvider(handler);
+        var pages = new CatalogPages(source);
+        var row = new CatalogRow(Films, []);
+        for (int i = 0; i < 6; i++)
+        {
+            Assert.False(row.Finished);
+            await row.LoadAsync(pages, default);
+        }
+        Assert.True(row.Finished);
+        Assert.Equal(["a", "b"], row.FirstPage.Select(item => item.ContentId));
+        Assert.Equal(["a", "b", "c"], row.Titles.Select(item => item.ContentId));
+        Assert.Equal([0, 3, 5, 7, 8, 9], handler.Offsets);
+    }
+
+    [Fact]
+    public async Task CursorStopsAtTheParsedPrefixAndDetectsASkipIgnoringProvider()
+    {
+        var metas = JsonSerializer.Serialize(Enumerable.Range(1, 102).Select(i => new { id = i.ToString(), name = "Film" }));
+        var handler = new Pages(metas, metas);
+        using var source = new AddonStreamProvider(handler);
+        var pages = new CatalogPages(source);
+        var row = new CatalogRow(Films, []);
+        await row.LoadAsync(pages, default);
+        Assert.Equal(100, row.Titles.Count);
+        await row.LoadAsync(pages, default);
+        await row.LoadAsync(pages, default);
+        Assert.True(row.Finished);
+        Assert.Equal([0, 100], handler.Offsets);
+    }
+
+    private sealed class Pages(params string[] responses) : HttpMessageHandler
+    {
+        public readonly List<int> Offsets = [];
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            var segment = request.RequestUri!.Segments[^1];
+            var meta = responses[Offsets.Count];
+            Offsets.Add(segment.StartsWith("skip=", StringComparison.Ordinal) ? int.Parse(segment[5..^5]) : 0);
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent("{\"metas\":" + meta + "}")
+            });
+        }
     }
 
     [Fact]
@@ -63,8 +117,8 @@ public sealed class CatalogPagesTests
     private sealed class Deferred : ICatalogPages
     {
         public readonly List<CancellationToken> Calls = [];
-        public readonly TaskCompletionSource<IReadOnlyList<LibraryTitle>> Complete = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        public Task<IReadOnlyList<LibraryTitle>> ReadAsync(CatalogRequest request, CancellationToken ct)
+        public readonly TaskCompletionSource<CatalogPage> Complete = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public Task<CatalogPage> ReadAsync(CatalogRequest request, CancellationToken ct)
         {
             Calls.Add(ct);
             return Complete.Task;
