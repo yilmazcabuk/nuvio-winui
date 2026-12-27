@@ -112,7 +112,7 @@ public sealed partial class MainWindow : Window
     {
         if (lifetime.IsCancellationRequested) return;
         browser = new ProfileBrowser(profile, new VideoPicker(this), Screen, Overlay, AppWindow,
-            new HomeViewModel(profile.Library, titles, identity, heading), ShowProfiles, SignOut);
+            new HomeViewModel(profile.Library, profile.Catalog, titles, identity, heading), ShowProfiles, SignOut);
         browser.Start(video);
     }
 

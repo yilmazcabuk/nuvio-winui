@@ -2,6 +2,7 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.UI.Xaml;
 using Nuvio.Application.Library;
+using Nuvio.Application.Streams;
 using Nuvio.Domain.Accounts;
 using Nuvio.Domain.Library;
 
@@ -30,13 +31,16 @@ internal sealed class TitleCard(LibraryEntry entry)
     }.Where(value => !string.IsNullOrWhiteSpace(value)));
 }
 
-internal sealed class HomeViewModel(BrowseLibrary library, IReadOnlyList<LibraryTitle> titles,
+internal sealed class HomeViewModel(BrowseLibrary library, ProfileCatalog catalog, IReadOnlyList<LibraryTitle> titles,
     AccountProfile? profile, string shelfName) : ObservableObject
 {
     private readonly CancellationTokenSource lifetime = new();
     private IReadOnlyList<LibraryEntry> entries = [];
     private string search = "";
     private string error = "";
+    private bool searching;
+    public CancellationToken Lifetime => lifetime.Token;
+    public string ProviderLabel => catalog.Current == null ? "Connect an add-on" : "Manage add-on";
 
     public string ProfileName => string.IsNullOrWhiteSpace(profile?.Name) ? "Guest" : profile.Name;
     public string Initial => StringInfo.GetNextTextElement(ProfileName).ToUpperInvariant();
@@ -46,11 +50,17 @@ internal sealed class HomeViewModel(BrowseLibrary library, IReadOnlyList<Library
     public TitleCard? Featured { get; private set; }
     public int SelectedIndex { get; private set; }
     public IReadOnlyList<TitleCard> Shelf { get; private set; } = [];
+    public IReadOnlyList<TitleCard> Saved { get; private set; } = [];
+    public IReadOnlyList<TitleCard> Movies { get; private set; } = [];
+    public IReadOnlyList<TitleCard> Series { get; private set; } = [];
     public IReadOnlyList<TitleCard> Recent { get; private set; } = [];
     public IReadOnlyList<TitleCard> Results { get; private set; } = [];
     public Visibility Populated => entries.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     public Visibility Empty => entries.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     public Visibility HasRecent => Recent.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility HasSaved => Saved.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility HasMovies => Movies.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility HasSeries => Series.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     public Visibility NoResults => Results.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     public string Error { get => error; set => SetProperty(ref error, value); }
 
@@ -64,17 +74,33 @@ internal sealed class HomeViewModel(BrowseLibrary library, IReadOnlyList<Library
         OnPropertyChanged(nameof(Featured));
     }
 
+    public async Task RestoreProviderAsync()
+    {
+        try { await catalog.RestoreAsync(lifetime.Token); }
+        catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException or StreamDiscoveryException)
+        {
+            Error = "The saved add-on could not be loaded. Reconnect it in Settings.";
+        }
+    }
+
     public async Task ReloadAsync()
     {
-        var updated = await library.LoadAsync(titles, lifetime.Token);
+        var discovered = catalog.Discover(titles);
+        var updated = await library.LoadAsync(titles, lifetime.Token, discovered);
         if (lifetime.IsCancellationRequested) return;
         entries = updated;
         Shelf = Cards(entries);
+        Saved = discovered.Count == 0 ? Shelf : Shelf.Where(card => card.Entry.InLibrary).ToArray();
+        Movies = DiscoveryRow("movie");
+        Series = DiscoveryRow("series");
         Recent = Cards(LibraryQuery.ContinueWatching(entries));
         SelectedIndex = Math.Clamp(SelectedIndex, 0, Math.Min(7, Math.Max(0, entries.Count - 1)));
         Featured = Shelf.ElementAtOrDefault(SelectedIndex);
         Results = Filter();
         OnPropertyChanged(string.Empty);
+
+        TitleCard[] DiscoveryRow(string type) => discovered.Count == 0 ? [] :
+            Shelf.Where(card => !card.Entry.InLibrary && card.Entry.Title.ContentType == type).ToArray();
     }
 
     public async Task<LocalVideo> AddAsync(string path)
@@ -91,16 +117,17 @@ internal sealed class HomeViewModel(BrowseLibrary library, IReadOnlyList<Library
         await ReloadAsync();
     }
 
-    public void Search(string query)
+    public void Search(string query, bool enabled)
     {
-        if (query == search) return;
+        if (query == search && enabled == searching) return;
+        searching = enabled;
         search = query;
         Results = Filter();
         OnPropertyChanged(nameof(Results));
         OnPropertyChanged(nameof(NoResults));
     }
 
-    private IReadOnlyList<TitleCard> Filter() =>
+    private IReadOnlyList<TitleCard> Filter() => !searching ? Saved :
         string.IsNullOrWhiteSpace(search) ? Shelf : Cards(LibraryQuery.Search(entries, search));
 
     private static TitleCard[] Cards(IReadOnlyList<LibraryEntry> items) =>

@@ -19,6 +19,7 @@ public sealed partial class HomeView : UserControl
     private Button active = null!;
     public event Action<LibraryEntry>? DetailsRequested;
     public event Action? OpenRequested;
+    public event Action? ProviderRequested;
     public event Action? SwitchRequested;
     public event Action? ExitRequested;
     public event Action? FullscreenRequested;
@@ -107,6 +108,7 @@ public sealed partial class HomeView : UserControl
         Query.Visibility = search ? Visibility.Visible : Visibility.Collapsed;
         if (search) Query.Focus(FocusState.Programmatic);
         else Query.Text = "";
+        model.Search(Query.Text, search);
         ScheduleRotation();
     }
 
@@ -172,12 +174,12 @@ public sealed partial class HomeView : UserControl
                     new TextBlock { Text = "Local video history stays on this PC.", TextWrapping = TextWrapping.Wrap }
                 }
             },
-            PrimaryButtonText = "Toggle fullscreen", SecondaryButtonText = model.SignOutLabel, CloseButtonText = "Close"
+            PrimaryButtonText = model.ProviderLabel, SecondaryButtonText = model.SignOutLabel, CloseButtonText = "Close"
         };
         var result = await dialog.ShowAsync();
         if (rotate.IsEnabled) autoRotate = rotate.IsOn;
         ScheduleRotation();
-        if (result == ContentDialogResult.Primary) FullscreenRequested?.Invoke();
+        if (result == ContentDialogResult.Primary) ProviderRequested?.Invoke();
         if (result == ContentDialogResult.Secondary) ExitRequested?.Invoke();
     }
 
@@ -187,7 +189,8 @@ public sealed partial class HomeView : UserControl
     }
 
     private void Inspect(object sender, ItemClickEventArgs args) => DetailsRequested?.Invoke(((TitleCard)args.ClickedItem).Entry);
-    private void Search(object sender, TextChangedEventArgs args) => model.Search(Query.Text);
+    private void Search(object sender, TextChangedEventArgs args) => model.Search(Query.Text, ReferenceEquals(active, SearchTab));
+    private void ConfigureProvider(object sender, RoutedEventArgs args) => ProviderRequested?.Invoke();
     private void SignOut(object sender, RoutedEventArgs args) => ExitRequested?.Invoke();
     private void Switch(object sender, RoutedEventArgs args) => SwitchRequested?.Invoke();
     private void Pick(object sender, RoutedEventArgs args) => OpenRequested?.Invoke();

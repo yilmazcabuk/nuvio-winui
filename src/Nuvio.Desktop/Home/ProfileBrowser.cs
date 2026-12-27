@@ -39,6 +39,7 @@ internal sealed class ProfileBrowser
         home.SwitchRequested += switchProfile;
         home.FullscreenRequested += ToggleFullscreen;
         home.DetailsRequested += Inspect;
+        home.ProviderRequested += () => RunAsync(async () => await ConfigureAsync());
         home.OpenRequested += () => RunAsync(async () =>
         {
             if (await picker.ChooseAsync() is { } path && !cancelled)
@@ -51,9 +52,27 @@ internal sealed class ProfileBrowser
         screen.Content = home;
         RunAsync(async () =>
         {
+            await model.RestoreProviderAsync();
             if (video == null) await model.ReloadAsync();
             else await PlayAsync(await model.AddAsync(video));
         });
+    }
+
+    private async Task<bool> ConfigureAsync()
+    {
+        var dialog = new ProviderDialog(profile.Catalog, model.Lifetime) { XamlRoot = screen.XamlRoot };
+        home.SetCovered(true);
+        try { await dialog.ShowAsync(); }
+        finally
+        {
+            if (!cancelled && overlay.Content == null) home.SetCovered(false);
+        }
+        if (!dialog.Changed || cancelled) return false;
+        model.Error = "";
+        await model.ReloadAsync();
+        if (profile.Catalog.Current is { Titles.Count: 0 } && model.Shelf.Count == 0)
+            model.Error = "This add-on has no browsable movies or series. Choose another add-on in Settings.";
+        return true;
     }
 
     private async void RunAsync(Func<Task> action)

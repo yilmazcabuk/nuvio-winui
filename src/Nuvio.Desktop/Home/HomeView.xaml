@@ -134,9 +134,21 @@
                                 <GridView Style="{StaticResource Row}" ItemsSource="{Binding Recent}"
                                           ItemClick="Inspect" AutomationProperties.Name="Continue Watching"/>
                             </StackPanel>
-                            <TextBlock Style="{StaticResource Section}" Text="{Binding ShelfName}"/>
-                            <GridView Style="{StaticResource Row}" ItemsSource="{Binding Shelf}"
-                                      ItemClick="Inspect" AutomationProperties.Name="{Binding ShelfName}"/>
+                            <StackPanel Visibility="{Binding HasSaved}">
+                                <TextBlock Style="{StaticResource Section}" Text="{Binding ShelfName}"/>
+                                <GridView Style="{StaticResource Row}" ItemsSource="{Binding Saved}"
+                                          ItemClick="Inspect" AutomationProperties.Name="{Binding ShelfName}"/>
+                            </StackPanel>
+                            <StackPanel Visibility="{Binding HasMovies}">
+                                <TextBlock Style="{StaticResource Section}" Text="Movies"/>
+                                <GridView Style="{StaticResource Row}" ItemsSource="{Binding Movies}"
+                                          ItemClick="Inspect" AutomationProperties.Name="Movies"/>
+                            </StackPanel>
+                            <StackPanel Visibility="{Binding HasSeries}">
+                                <TextBlock Style="{StaticResource Section}" Text="Series"/>
+                                <GridView Style="{StaticResource Row}" ItemsSource="{Binding Series}"
+                                          ItemClick="Inspect" AutomationProperties.Name="Series"/>
+                            </StackPanel>
                         </StackPanel>
                     </StackPanel>
                 </Grid>
@@ -146,9 +158,12 @@
                 <Image Source="ms-appx:///Assets/Wordmark.png" Width="210" AutomationProperties.Name="Nuvio" Margin="0,0,0,18"/>
                 <TextBlock Text="Your library is empty" FontFamily="{StaticResource StrongFace}" FontSize="24" TextAlignment="Center"/>
                 <TextBlock Foreground="{StaticResource SecondaryText}" TextWrapping="Wrap" TextAlignment="Center"
-                           Text="Open a video on this PC to start watching." FontSize="16"/>
+                           Text="Open a video on this PC or browse an add-on catalog." FontSize="16"/>
                 <Button Content="Open video" Style="{StaticResource Pill}" Click="Pick" Margin="0,12,0,0"
                         HorizontalAlignment="Center" AutomationProperties.AutomationId="OpenVideo"/>
+                <Button Content="{Binding ProviderLabel}" Style="{StaticResource NuvioButton}" Click="ConfigureProvider"
+                        HorizontalAlignment="Center" Height="48" CornerRadius="24" Padding="22,0"
+                        AutomationProperties.AutomationId="AddProvider"/>
             </StackPanel>
         </Grid>
         <Grid x:Name="Library" Margin="95,52,25,0" RowSpacing="18" Visibility="Collapsed">
