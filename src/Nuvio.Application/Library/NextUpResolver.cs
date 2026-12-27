@@ -11,19 +11,36 @@ public sealed class NextUpResolver(ProfileCatalog catalog, TimeProvider clock)
     private const int InitialLimit = 32;
     private const int MaxCandidates = 300;
     private const int ParallelRequests = 4;
-    private readonly record struct Lookup(NextUpKey Key, bool Resume);
+    private enum Kind { Next, Resume, Premiere }
+    private readonly record struct Lookup(NextUpKey Key, Kind Kind);
     private readonly record struct Candidate(LibraryEntry Entry, Lookup Lookup, long Activity);
-    private sealed record Result(Episode? Episode, DateTimeOffset Expires);
+    private sealed record Result(Episode? Episode, DateTimeOffset Expires, DateTimeOffset? ReconsiderAt);
     private readonly object gate = new();
     private readonly Dictionary<Lookup, Result> cache = [];
     private readonly SemaphoreSlim requests = new(ParallelRequests);
     private SavedCatalog? source;
     private (bool ShowUnaired, bool PreferFurthest) preferences;
     private long generation;
+    private DateTimeOffset? nextRefresh;
+
+    /// <summary>One release-driven wake-up for the active shelf. The caller owns its lifetime.</summary>
+    public TimeSpan? NextRefreshDelay
+    {
+        get
+        {
+            lock (gate)
+            {
+                if (source != catalog.Current || nextRefresh == null) return null;
+                var wait = nextRefresh.Value - clock.GetUtcNow() + TimeSpan.FromSeconds(1);
+                return TimeSpan.FromTicks(Math.Clamp(wait.Ticks, TimeSpan.TicksPerSecond, 6 * TimeSpan.TicksPerHour));
+            }
+        }
+    }
 
     public async IAsyncEnumerable<LibraryEntry> ResolveAsync(IReadOnlyList<LibraryEntry> entries,
         IReadOnlyList<NextUpKey> hidden, [EnumeratorCancellation] CancellationToken ct,
-        bool showUnairedNextUp = false, bool preferFurthestEpisode = true, bool includeResumeArtwork = false)
+        bool showUnairedNextUp = false, bool preferFurthestEpisode = true, bool includeResumeArtwork = false,
+        bool showPremieres = false)
     {
         ct.ThrowIfCancellationRequested();
         var provider = catalog.Current;
@@ -31,7 +48,10 @@ public sealed class NextUpResolver(ProfileCatalog catalog, TimeProvider clock)
         lock (gate)
         {
             version = ++generation;
-            if (provider != source || preferences != (showUnairedNextUp, preferFurthestEpisode)) cache.Clear();
+            nextRefresh = null;
+            if (provider != source) cache.Clear();
+            else if (preferences != (showUnairedNextUp, preferFurthestEpisode))
+                foreach (var key in cache.Keys.Where(k => k.Kind == Kind.Next).ToArray()) cache.Remove(key);
             source = provider;
             preferences = (showUnairedNextUp, preferFurthestEpisode);
         }
@@ -42,6 +62,7 @@ public sealed class NextUpResolver(ProfileCatalog catalog, TimeProvider clock)
             .OrderByDescending(c => c.Activity)
             .ThenByDescending(c => c.Lookup.Key.Season)
             .ThenByDescending(c => c.Lookup.Key.Number)
+            .Concat(showPremieres ? Premieres(entries, dismissed, clock.GetLocalNow().Year) : [])
             .DistinctBy(c => c.Lookup.Key.ContentId);
         var keys = new HashSet<Lookup>();
         var queue = new List<Candidate>();
@@ -49,7 +70,7 @@ public sealed class NextUpResolver(ProfileCatalog catalog, TimeProvider clock)
         {
             if (!Current()) yield break;
             var key = candidate.Lookup;
-            if (!key.Resume && dismissed.Contains(key.Key))
+            if (key.Kind != Kind.Resume && dismissed.Contains(key.Key))
             {
                 yield return candidate.Entry with { NextUpHidden = true };
                 continue;
@@ -59,7 +80,7 @@ public sealed class NextUpResolver(ProfileCatalog catalog, TimeProvider clock)
             Result? saved;
             lock (gate) saved = version == generation ? cache.GetValueOrDefault(key) : null;
             if (saved == null || saved.Expires <= clock.GetUtcNow()) queue.Add(candidate);
-            else if (saved.Episode != null) yield return Suggest(candidate, saved.Episode);
+            else if (Suggest(candidate, saved) is { } cached) yield return cached;
         }
         lock (gate)
         {
@@ -97,14 +118,38 @@ public sealed class NextUpResolver(ProfileCatalog catalog, TimeProvider clock)
                     if (generation != version) yield break;
                     cache[candidate.Lookup] = match;
                 }
-                if (match.Episode != null) yield return Suggest(candidate, match.Episode);
+                if (Suggest(candidate, match) is { } suggestion) yield return suggestion;
             }
         }
         finally { run.Cancel(); }
 
-        LibraryEntry Suggest(Candidate candidate, Episode episode) => candidate.Lookup.Resume
-            ? candidate.Entry with { ResumeMetadata = episode }
-            : candidate.Entry with { NextEpisode = episode, IsUpcoming = episode.Released > clock.GetUtcNow() };
+        LibraryEntry? Suggest(Candidate candidate, Result match)
+        {
+            var entry = candidate.Entry;
+            var episode = match.Episode;
+            if (candidate.Lookup.Kind == Kind.Resume)
+                return episode == null ? null : entry with { ResumeMetadata = episode };
+            var now = clock.GetUtcNow();
+            var change = match.ReconsiderAt;
+            if (episode?.Released is { } release)
+            {
+                if (entry.IsPremiere) change = now + SeriesPremiere.UntilChange(release, now, showUnairedNextUp);
+                else if (release > now && (change == null || release < change)) change = release;
+            }
+            if (change != null)
+            {
+                lock (gate)
+                {
+                    if (generation != version) return null;
+                    if (nextRefresh == null || change < nextRefresh) nextRefresh = change;
+                }
+            }
+            if (episode == null) return null;
+            var seed = entry.IsPremiere
+                ? SeriesPremiere.Suggest(entry.Title.ContentId, episode, now, showUnairedNextUp)
+                : entry.Completion;
+            return seed == null ? null : entry with { Completion = seed, NextEpisode = episode, IsUpcoming = episode.Released > now };
+        }
 
         bool Current()
         {
@@ -124,16 +169,18 @@ public sealed class NextUpResolver(ProfileCatalog catalog, TimeProvider clock)
                     .ConfigureAwait(false);
                 var now = clock.GetLocalNow();
                 var key = candidate.Lookup.Key;
-                var next = candidate.Lookup.Resume
-                    ? new Episode(entry.Progress!.Session.VideoId, key.Season, key.Number, "").ResolveForResume(episodes)
-                    : entry.Completion!.Resolve(episodes, now, showUnairedNextUp);
-                var expires = now.AddMinutes(5);
-                // Re-evaluate after a premiere or a change of calendar day, even for a cached miss.
-                if (expires.Date != now.Date) expires = new DateTimeOffset(expires.Date, now.Offset);
-                if (!showUnairedNextUp)
-                    foreach (var episode in episodes)
-                        if (episode.Released is { } release && release > now && release < expires) expires = release;
-                return (candidate, new Result(next, expires));
+                DateTimeOffset? reconsiderAt = null;
+                var next = candidate.Lookup.Kind switch
+                {
+                    Kind.Resume => new Episode(entry.Progress!.Session.VideoId, key.Season, key.Number, "")
+                        .ResolveForResume(episodes),
+                    Kind.Premiere => new Episode("", 1, 1, "").ResolveForResume(episodes),
+                    _ => entry.Completion!.Resolve(episodes, now, showUnairedNextUp, out reconsiderAt)
+                };
+                // Keep the raw pilot, including future dates. Each refresh rechecks the moving window.
+                var expires = entry.IsPremiere && next?.Released != null ? now.AddHours(12) : now.AddMinutes(5);
+                if (reconsiderAt < expires) expires = reconsiderAt.Value;
+                return (candidate, new Result(next, expires, reconsiderAt));
             }
             catch (StreamDiscoveryException) { return (candidate, null); }
             finally { requests.Release(); }
@@ -145,15 +192,43 @@ public sealed class NextUpResolver(ProfileCatalog catalog, TimeProvider clock)
     {
         foreach (var raw in entries)
         {
+            if (raw.IsPremiere) continue;
             var entry = raw.WithCompletionPolicy(preferFurthestEpisode);
             if (entry.Completion is { } completed)
-                yield return new(entry, new(completed.Key, false), completed.WatchedAt);
+                yield return new(entry, new(completed.Key, Kind.Next), completed.WatchedAt);
             else if (includeResumeArtwork && entry.CanResume && entry.Progress?.Session is
                 { IsCatalog: true, SeasonNumber: int season, EpisodeNumber: int episode })
             {
                 var key = new NextUpKey(entry.Title.ContentId, season, episode);
-                if (key.IsValid()) yield return new(entry, new(key, true), entry.ContinueAt);
+                if (key.IsValid()) yield return new(entry, new(key, Kind.Resume), entry.ContinueAt);
             }
+        }
+    }
+
+    private static IEnumerable<Candidate> Premieres(IReadOnlyList<LibraryEntry> entries,
+        HashSet<NextUpKey> dismissed, int currentYear)
+    {
+        var shown = entries.Where(e => e.Progress?.Session is { IsCatalog: true, SeasonNumber: not null } &&
+                (e.CanResume || e.Completion != null && !dismissed.Contains(e.Completion.Key)))
+            .ToLookup(e => SeriesPremiere.NameKey(e.Title.Name), e => e.Progress!.Session);
+        var saved = entries.Where(e => e.InLibrary && e.File == null && e.Progress == null && !e.PlayedViaAlias &&
+                SeriesPremiere.Eligible(e.Title, currentYear))
+            .OrderByDescending(e => e.Title.AddedAt)
+            .DistinctBy(e => e.Title.ContentId);
+        var remaining = SeriesPremiere.CandidateLimit;
+        foreach (var entry in saved)
+        {
+            if (remaining == 0 && dismissed.Count == 0) yield break;
+            var key = SeriesPremiere.Key(entry.Title.ContentId);
+            var hidden = dismissed.Contains(key);
+            if (remaining == 0 && !hidden) continue;
+            var name = SeriesPremiere.NameKey(entry.Title.Name);
+            if (name.Length > 0 && shown[name].Any(row => SeriesPremiere.MatchesNameAlias(entry.Title.ContentId, row)))
+                continue;
+            if (!hidden) remaining--;
+            yield return new(entry with { IsPremiere = true, Completion = new(key, 0),
+                    NextEpisode = null, NextUpHidden = false, IsUpcoming = false },
+                new(key, Kind.Premiere), entry.Title.AddedAt);
         }
     }
 }
