@@ -1,0 +1,139 @@
+using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
+using System.Text.Json;
+using Nuvio.Application.Streams;
+using Nuvio.Domain.Accounts;
+using Nuvio.Domain.Streams;
+
+namespace Nuvio.Infrastructure.Streams;
+
+internal static class AddonPayload
+{
+    internal static bool ValidId([NotNullWhen(true)] string? id) =>
+        !string.IsNullOrWhiteSpace(id) && id.Length <= 1024 && !id.Any(char.IsControl) && !id.Contains("://");
+
+    internal static IReadOnlyList<AddonCatalog> Catalogs(JsonElement root)
+    {
+        var catalogs = new List<AddonCatalog>();
+        foreach (var item in Rows(root, "catalogs", optional: true))
+        {
+            var id = Text(item, "id");
+            var type = Text(item, "type")?.Trim().ToLowerInvariant();
+            if (!ValidId(id) || type is not ("movie" or "series")) continue;
+            var extra = Value(item, "extra");
+            var required = Value(item, "extraRequired");
+            var needsInput = required.ValueKind == JsonValueKind.Array && required.GetArrayLength() > 0 ||
+                extra.ValueKind == JsonValueKind.Array && extra.EnumerateArray().Any(field =>
+                    Value(field, "isRequired").ToString().Equals("true", StringComparison.OrdinalIgnoreCase));
+            catalogs.Add(new AddonCatalog(type, id, needsInput));
+        }
+        return catalogs;
+    }
+
+    internal static IReadOnlyList<LibraryTitle> Titles(JsonElement root, string type)
+    {
+        var titles = new List<LibraryTitle>();
+        foreach (var item in Rows(root, "metas"))
+        {
+            var id = Text(item, "id");
+            var name = Label(item, "name");
+            var kind = Text(item, "type");
+            if (!ValidId(id) || name is null || kind != null && !kind.Equals(type, StringComparison.OrdinalIgnoreCase))
+                continue;
+            var rating = Value(item, "imdbRating").ToString();
+            titles.Add(new LibraryTitle(id, type, name)
+            {
+                Poster = Artwork(item, "poster"),
+                Background = Artwork(item, "background"),
+                PosterShape = Label(item, "posterShape")?.ToUpperInvariant() ?? "POSTER",
+                Description = Label(item, "description"),
+                ReleaseInfo = Label(item, "releaseInfo"),
+                Runtime = Label(item, "runtime"),
+                ImdbRating = float.TryParse(rating, NumberStyles.Float, CultureInfo.InvariantCulture, out var score)
+                    && score is >= 0 and <= 10 ? score : null,
+                Genres = Genres(item)
+            });
+            if (titles.Count == 100) break;
+        }
+        return titles;
+    }
+
+    internal static IReadOnlyList<Episode> Episodes(JsonElement root)
+    {
+        var episodes = new List<Episode>();
+        foreach (var item in Rows(Value(root, "meta"), "videos"))
+        {
+            var id = Text(item, "id");
+            var title = Label(item, "title") ?? Label(item, "name");
+            if (!ValidId(id) || title is null || Value(item, "available").ValueKind == JsonValueKind.False ||
+                !Number(item, "season", out var season) || !Number(item, "episode", out var episode)) continue;
+            episodes.Add(new Episode(id, season, episode, title));
+        }
+        return episodes;
+    }
+
+    internal static IReadOnlyList<StreamOption> Streams(JsonElement root)
+    {
+        var streams = new List<StreamOption>();
+        foreach (var item in Rows(root, "streams"))
+        {
+            if (!AddonStreamProvider.TryGetDirectUrl(Text(item, "url"), out var url) ||
+                Unsupported(item) || Unsupported(Value(item, "behaviorHints"))) continue;
+            streams.Add(new StreamOption(Label(item, "name") ?? "Direct stream",
+                Label(item, "description") ?? Label(item, "title") ?? "", url));
+        }
+        return streams;
+    }
+
+    // Direct playback cannot supply provider-specific headers, DRM or external resolvers.
+    private static bool Unsupported(JsonElement obj)
+    {
+        if (obj.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined) return false;
+        if (obj.ValueKind != JsonValueKind.Object) return true;
+        foreach (var field in obj.EnumerateObject())
+        {
+            if (field.Value.ValueKind == JsonValueKind.Null) continue;
+            if (field.Name is "infoHash" or "fileIdx" or "externalUrl" or "ytId" or "clientResolve" or "nzbUrl"
+                or "proxyHeaders" or "headers" or "requestHeaders" or "responseHeaders" or "clearKeys" or "drm")
+                return true;
+            if (field.Name == "notWebReady" && field.Value.ValueKind == JsonValueKind.True) return true;
+            if (field.Name == "type" && field.Value.ToString().ToLowerInvariant() is
+                "torrent" or "p2p" or "external" or "usenet" or "youtube" or "magnet") return true;
+        }
+        return false;
+    }
+
+    private static JsonElement Value(JsonElement item, string key) =>
+        item.ValueKind == JsonValueKind.Object && item.TryGetProperty(key, out var value) ? value : default;
+
+    private static string? Text(JsonElement item, string key) =>
+        Value(item, key) is { ValueKind: JsonValueKind.String } value ? value.GetString() : null;
+
+    private static string? Label(JsonElement item, string key)
+    {
+        var text = Text(item, key)?.Trim();
+        return string.IsNullOrEmpty(text) || text.Contains("://") ? null : text;
+    }
+
+    private static bool Number(JsonElement item, string key, out int value) =>
+        int.TryParse(Value(item, key).ToString(), NumberStyles.None, CultureInfo.InvariantCulture, out value);
+
+    private static string? Artwork(JsonElement item, string key) =>
+        AddonStreamProvider.TryGetDirectUrl(Text(item, key), out var url) ? url : null;
+
+    private static string[] Genres(JsonElement item) =>
+        Value(item, "genres") is { ValueKind: JsonValueKind.Array } genres
+            ? genres.EnumerateArray().Where(g => g.ValueKind == JsonValueKind.String)
+                .Select(g => g.GetString()!.Trim()).Where(g => g.Length > 0 && !g.Contains("://")).Take(32).ToArray()
+            : [];
+
+    private static IEnumerable<JsonElement> Rows(JsonElement root, string key, bool optional = false)
+    {
+        var rows = Value(root, key);
+        if (optional && root.ValueKind == JsonValueKind.Object && rows.ValueKind == JsonValueKind.Undefined)
+            return [];
+        if (rows.ValueKind != JsonValueKind.Array)
+            throw new StreamDiscoveryException("The add-on returned an invalid list.");
+        return rows.EnumerateArray();
+    }
+}
