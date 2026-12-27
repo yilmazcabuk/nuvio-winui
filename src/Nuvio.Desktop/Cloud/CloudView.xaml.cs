@@ -1,0 +1,262 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Nuvio.Application.Cloud;
+using Nuvio.Application.Playback;
+using Nuvio.Domain.Cloud;
+using Windows.System;
+
+namespace Nuvio.Desktop.Cloud;
+
+internal sealed class CloudRow(CloudFile file)
+{
+    public CloudFile File => file;
+    public string Name => file.Name;
+    public string Play => "Play " + Name;
+    public string Download => "Download " + Name;
+    public string Detail => file.Collection + (file.Size is { } bytes ? $" · {bytes / 1048576d:N0} MB" : "");
+}
+
+public sealed partial class CloudView : UserControl
+{
+    private readonly CloudLibrary cloud;
+    private CloudListing? listing;
+    private CloudFile[]? cached;
+    private CancellationTokenSource? pending;
+    private ContentDialog? dialog;
+    public event EventHandler? BackRequested;
+    public event Action<PlaybackRequest>? PlayRequested;
+    public event Action<PlaybackRequest>? DownloadRequested;
+
+    public CloudView(CloudLibrary cloud)
+    {
+        this.cloud = cloud;
+        InitializeComponent();
+    }
+
+    internal void NotifyDownload(string message)
+    {
+        Alert.Severity = InfoBarSeverity.Informational;
+        Alert.Message = message;
+        Alert.IsOpen = true;
+    }
+
+    private void Opened(object sender, RoutedEventArgs e)
+    {
+        Back.Focus(FocusState.Programmatic);
+        Run(async ct => await ShowAsync(await cloud.OpenAsync(ct), ct));
+    }
+
+    private void Closed(object sender, RoutedEventArgs e)
+    {
+        dialog?.Hide();
+        pending?.Cancel();
+        pending = null;
+    }
+
+    private void Leave(object sender, RoutedEventArgs e) => BackRequested?.Invoke(this, EventArgs.Empty);
+    private void HandleKey(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.Key != VirtualKey.Escape || dialog != null) return;
+        e.Handled = true;
+        if (pending != null) pending.Cancel();
+        else if (cached != null) Restore(sender, e);
+        else Leave(sender, e);
+    }
+
+    private void CancelRequest(object sender, RoutedEventArgs e) => pending?.Cancel();
+
+    private void Toggle(bool busy)
+    {
+        Provider.IsEnabled = Account.IsEnabled = Start.IsEnabled = Files.IsEnabled = !busy;
+        CacheButton.IsEnabled = RefreshButton.IsEnabled = !busy;
+        Cancel.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
+        Library.Visibility = !busy && cached != null ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private async void Run(Func<CancellationToken,Task> action)
+    {
+        if (pending != null || !IsLoaded) return;
+        using var operation = new CancellationTokenSource();
+        pending = operation;
+        Alert.IsOpen = false;
+        Status.Text = "Working…";
+        Toggle(true);
+        try { await action(operation.Token); }
+        catch (OperationCanceledException) { }
+        catch (CloudException error)
+        {
+            if (pending != operation) return;
+            Alert.Severity = InfoBarSeverity.Error;
+            Alert.Message = error.Message;
+            Alert.IsOpen = true;
+        }
+        finally
+        {
+            if (pending == operation)
+            {
+                if (listing != null) Provider.SelectedIndex = (int)listing.Provider;
+                pending = null;
+                Toggle(false);
+                Label();
+            }
+        }
+    }
+
+    private void Label()
+    {
+        Status.Text = cached != null ? "Cached files" : listing?.Connected == true ? "My files" : "";
+    }
+
+    private async Task ShowAsync(CloudListing value, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        Render(value);
+        if (value.Connected)
+        {
+            Status.Text = "Updating files…";
+            var fresh = await cloud.RefreshAsync(ct);
+            ct.ThrowIfCancellationRequested();
+            Render(fresh);
+        }
+    }
+
+    private void Render(CloudListing result)
+    {
+        if (listing?.Provider != result.Provider || listing?.Connected != result.Connected || cached != null)
+            Search.Text = "";
+        cached = null;
+        listing = result;
+        Provider.SelectedIndex = (int)result.Provider;
+        AutomationProperties.SetName(Account, result.Connected ? "Disconnect provider" : "Connect provider");
+        Tools.Visibility = result.Connected ? Visibility.Visible : Visibility.Collapsed;
+        Start.Visibility = result.Connected ? Visibility.Collapsed : Visibility.Visible;
+        Filter();
+    }
+
+    private void Filter()
+    {
+        if (listing == null) return;
+        var term = Search.Text.Trim();
+        var rows = (cached ?? listing.Files).Where(file =>
+            file.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+            file.Collection.Contains(term, StringComparison.OrdinalIgnoreCase)).Select(file => new CloudRow(file)).ToArray();
+        Files.ItemsSource = rows;
+        Files.Visibility = rows.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        Empty.Visibility = rows.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+        Heading.Text = !listing.Connected ? "Connect your cloud" : term != "" ? "No matches" : "No videos yet";
+        Hint.Text = !listing.Connected ? "Choose TorBox or Premiumize to play your files or save them for offline viewing."
+            : term != "" ? "Try another file or folder name." : "Refresh after adding a video to your provider.";
+        if (term == "" && rows.FirstOrDefault(row => row.File.StableKey == listing.Selected) is { } last)
+            Files.ScrollIntoView(last);
+    }
+
+    private void SearchChanged(object sender, TextChangedEventArgs e) => Filter();
+
+    private void SwitchProvider(object sender, SelectionChangedEventArgs e)
+    {
+        var provider = (CloudProvider)Provider.SelectedIndex;
+        if (listing?.Provider != provider && Enum.IsDefined(provider))
+            Run(async ct => await ShowAsync(await cloud.SelectAsync(provider, ct), ct));
+    }
+
+    private void Refresh(object sender, RoutedEventArgs e) =>
+        Run(async ct => await ShowAsync(await cloud.OpenAsync(ct), ct));
+
+    private void Restore(object sender, RoutedEventArgs e)
+    {
+        if (listing != null) Render(listing);
+        Library.Visibility = Visibility.Collapsed;
+        Label();
+    }
+
+    private async Task<ContentDialogResult> PromptAsync(string title, object content, string primary, string secondary = "")
+    {
+        if (!IsLoaded || dialog != null) return ContentDialogResult.None;
+        dialog = new ContentDialog
+        {
+            Title = title, XamlRoot = XamlRoot, Content = content, PrimaryButtonText = primary,
+            SecondaryButtonText = secondary, CloseButtonText = "Cancel", DefaultButton = ContentDialogButton.Close
+        };
+        try { return await dialog.ShowAsync(); }
+        finally { dialog = null; }
+    }
+
+    private async void AccountClick(object sender, RoutedEventArgs e)
+    {
+        if (listing?.Connected != true)
+        {
+            Connect(sender, e);
+            return;
+        }
+        if (await PromptAsync("Disconnect provider?", "This removes the saved connection and file list from this profile. " +
+            "Your cloud files and local downloads stay in place.", "Disconnect") == ContentDialogResult.Primary)
+            Run(async ct => Render(await cloud.DisconnectAsync(ct)));
+    }
+
+    private async void Connect(object sender, RoutedEventArgs e)
+    {
+        if (listing == null) return;
+        var provider = listing.Provider;
+        var key = new PasswordBox { Header = "API key or access token", MaxLength = 4096 };
+        var client = new TextBox { Header = "Client ID for device sign-in", MaxLength = 256,
+            Visibility = provider == CloudProvider.Premiumize ? Visibility.Visible : Visibility.Collapsed };
+        var content = new StackPanel { Spacing = 12, Children = { key, client, new TextBlock
+        {
+            Text = "Enter a key or request a device code. Windows protects this connection for this profile.",
+            TextWrapping = TextWrapping.Wrap
+        } } };
+        var choice = await PromptAsync("Connect " + (provider == CloudProvider.Torbox ? "TorBox" : "Premiumize"),
+            content, "Use key", "Device code");
+        if (choice == ContentDialogResult.Primary)
+            Run(async ct => await ShowAsync(await cloud.ConnectAsync(provider, key.Password, ct), ct));
+        else if (choice == ContentDialogResult.Secondary)
+            Run(async ct =>
+            {
+                var code = new Progress<DeviceCode>(value =>
+                {
+                    if (pending?.Token == ct && !ct.IsCancellationRequested)
+                        Status.Text = $"Visit {value.VerificationUrl} and enter {value.UserCode}";
+                });
+                await ShowAsync(await cloud.AuthorizeAsync(provider, client.Text, code, ct), ct);
+            });
+        key.Password = "";
+    }
+
+    private async void Debrid(object sender, RoutedEventArgs e)
+    {
+        var source = new TextBox { Header = "Magnet or torrent hash", MaxLength = 8192 };
+        var hint = new TextBlock { Text = "Only the torrent hash is sent to your provider.", TextWrapping = TextWrapping.Wrap };
+        if (await PromptAsync("Check debrid cache", new StackPanel { Spacing = 12, Children = { source, hint } },
+            "Check") != ContentDialogResult.Primary) return;
+        Run(async ct =>
+        {
+            var match = await cloud.IsCachedAsync(source.Text, ct);
+            ct.ThrowIfCancellationRequested();
+            if (!match) throw new CloudException("This video is not cached.");
+            if (await PromptAsync("Cached video", listing?.Provider == CloudProvider.Torbox
+                ? "Opening these files may add the torrent to your TorBox cloud."
+                : "Open the cached files with Premiumize?", "Open files") != ContentDialogResult.Primary) return;
+            var files = await cloud.OpenCachedAsync(source.Text, ct);
+            ct.ThrowIfCancellationRequested();
+            Search.Text = "";
+            cached = files;
+            Filter();
+        });
+    }
+
+    private void Play(object sender, RoutedEventArgs e) => Resolve(sender, false);
+    private void Download(object sender, RoutedEventArgs e) => Resolve(sender, true);
+    private void Resolve(object sender, bool download)
+    {
+        var file = ((CloudRow)((Button)sender).DataContext).File;
+        Run(async ct =>
+        {
+            var request = await cloud.PlaybackAsync(file, ct);
+            ct.ThrowIfCancellationRequested();
+            if (download) DownloadRequested?.Invoke(request);
+            else PlayRequested?.Invoke(request);
+        });
+    }
+}

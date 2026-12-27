@@ -1,0 +1,89 @@
+<UserControl
+    x:Class="Nuvio.Desktop.Cloud.CloudView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Background="{StaticResource Surface}" Foreground="{StaticResource PrimaryText}" FontFamily="{StaticResource BodyFace}"
+    Loaded="Opened" Unloaded="Closed" KeyDown="HandleKey">
+    <UserControl.Resources>
+        <Style x:Key="Round" TargetType="Button" BasedOn="{StaticResource IconButton}">
+            <Setter Property="Background" Value="{StaticResource FieldSurface}"/>
+            <Setter Property="CornerRadius" Value="20"/>
+        </Style>
+    </UserControl.Resources>
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" RowSpacing="12" Padding="20,12">
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12">
+            <Button x:Name="Back" Style="{StaticResource Round}" AutomationProperties.Name="Back"
+                    AutomationProperties.AutomationId="CloudBack" Click="Leave">
+                <FontIcon Glyph="&#xE72B;" FontSize="18"/>
+            </Button>
+            <TextBlock Grid.Column="1" Text="Cloud" FontSize="25" FontFamily="{StaticResource DisplayFace}"
+                       VerticalAlignment="Center" AutomationProperties.HeadingLevel="Level1" TextTrimming="CharacterEllipsis"/>
+            <ComboBox Grid.Column="2" x:Name="Provider" AutomationProperties.Name="Provider" MinWidth="144"
+                      VerticalAlignment="Center" SelectionChanged="SwitchProvider">
+                <ComboBoxItem Content="TorBox"/>
+                <ComboBoxItem Content="Premiumize"/>
+            </ComboBox>
+            <Button Grid.Column="3" x:Name="Account" Style="{StaticResource Round}" Click="AccountClick"
+                    AutomationProperties.AutomationId="CloudAccount" AutomationProperties.Name="Connect provider"
+                    ToolTipService.ToolTip="Manage provider"><FontIcon Glyph="&#xE77B;" FontSize="18"/></Button>
+        </Grid>
+        <InfoBar x:Name="Alert" Grid.Row="1" Severity="Error"/>
+        <Grid Grid.Row="2" x:Name="Tools" Visibility="Collapsed" ColumnDefinitions="*,Auto,Auto"
+              ColumnSpacing="12" MaxWidth="940">
+            <TextBox x:Name="Search" PlaceholderText="Search files" AutomationProperties.Name="Search files"
+                     VerticalAlignment="Center" TextChanged="SearchChanged" MaxLength="256"/>
+            <Button Grid.Column="1" x:Name="CacheButton" Style="{StaticResource DialogAction}" Click="Debrid"
+                    AutomationProperties.AutomationId="CloudDebrid" Content="Debrid"/>
+            <Button Grid.Column="2" x:Name="RefreshButton" Style="{StaticResource Round}" Click="Refresh"
+                    AutomationProperties.Name="Refresh library" ToolTipService.ToolTip="Refresh library">
+                <FontIcon Glyph="&#xE72C;" FontSize="16"/>
+            </Button>
+        </Grid>
+        <Grid Grid.Row="3" ColumnDefinitions="*,Auto" ColumnSpacing="12" MaxWidth="940">
+            <TextBlock x:Name="Status" TextWrapping="Wrap" VerticalAlignment="Center" IsTextSelectionEnabled="True"
+                       Foreground="{StaticResource SecondaryText}" AutomationProperties.LiveSetting="Polite"/>
+            <Button Grid.Column="1" x:Name="Cancel" Style="{StaticResource DialogAction}" Content="Cancel"
+                    Visibility="Collapsed" Click="CancelRequest"/>
+            <Button Grid.Column="1" x:Name="Library" Style="{StaticResource DialogAction}" Content="Back to library"
+                    Visibility="Collapsed" Click="Restore"/>
+        </Grid>
+        <StackPanel x:Name="Empty" Grid.Row="4" HorizontalAlignment="Center" VerticalAlignment="Center"
+                    MaxWidth="430" Spacing="14" Visibility="Collapsed">
+            <FontIcon Glyph="&#xE753;" FontSize="52" Foreground="{StaticResource SecondaryText}"/>
+            <TextBlock x:Name="Heading" TextAlignment="Center" TextWrapping="Wrap" FontSize="25"
+                       FontFamily="{StaticResource DisplayFace}"/>
+            <TextBlock x:Name="Hint" TextAlignment="Center" TextWrapping="Wrap" FontSize="16"
+                       Foreground="{StaticResource SecondaryText}"/>
+            <Button x:Name="Start" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Center" Click="Connect"
+                    AutomationProperties.AutomationId="ConnectCloud" Content="Connect provider"/>
+        </StackPanel>
+        <ListView x:Name="Files" Grid.Row="4" MaxWidth="940" SelectionMode="None" Visibility="Collapsed">
+            <ListView.ItemContainerStyle>
+                <Style TargetType="ListViewItem">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                </Style>
+            </ListView.ItemContainerStyle>
+            <ListView.ItemTemplate>
+                <DataTemplate>
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12" Padding="0,10">
+                        <Border Width="50" Height="64" CornerRadius="8" Background="{StaticResource PosterSurface}">
+                            <FontIcon Glyph="&#xE714;" FontSize="22" Foreground="{StaticResource SecondaryText}"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                            <TextBlock Text="{Binding Name}" FontSize="17" FontFamily="{StaticResource StrongFace}"
+                                       TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding Detail}" TextTrimming="CharacterEllipsis"
+                                       Foreground="{StaticResource SecondaryText}"/>
+                        </StackPanel>
+                        <Button Grid.Column="2" Style="{StaticResource Round}" Click="Play" AutomationProperties.Name="{Binding Play}"
+                                ToolTipService.ToolTip="Play"><FontIcon Glyph="&#xE768;" FontSize="16"/></Button>
+                        <Button Grid.Column="3" Style="{StaticResource IconButton}" Click="Download"
+                                AutomationProperties.Name="{Binding Download}" ToolTipService.ToolTip="Download">
+                            <FontIcon Glyph="&#xE896;" FontSize="17"/>
+                        </Button>
+                    </Grid>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+    </Grid>
+</UserControl>
