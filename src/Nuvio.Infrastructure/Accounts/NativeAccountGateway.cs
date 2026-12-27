@@ -231,9 +231,6 @@ public sealed partial class NativeAccountGateway(HttpClient client, ISessionStor
         public Task<PinVerification> VerifyPinAsync(int slot, string pin, CancellationToken ct) =>
             AuthorizedAsync<PinVerification>($"profiles/{slot}/pin/verify", new { pin }, ct);
 
-        public async Task<IReadOnlyList<LibraryTitle>> LibraryAsync(int slot, CancellationToken ct) =>
-            (await SnapshotAsync(slot, ct).ConfigureAwait(false)).Items;
-
         public async Task RememberAsync(CancellationToken ct)
         {
             await gate.WaitAsync(ct).ConfigureAwait(false);

@@ -1,3 +1,4 @@
+using Nuvio.Application.Library;
 using Nuvio.Domain.Accounts;
 
 namespace Nuvio.Application.Accounts;
@@ -43,7 +44,7 @@ public interface IAccountConnection : IAccountSession
 {
     Task<IReadOnlyList<AccountProfile>> ProfilesAsync(CancellationToken ct);
     Task<PinVerification> VerifyPinAsync(int slot, string pin, CancellationToken ct);
-    Task<IReadOnlyList<LibraryTitle>> LibraryAsync(int slot, CancellationToken ct);
+    ILibraryRemote Library { get; }
     Task RememberAsync(CancellationToken ct);
     Task DisconnectAsync(bool preserveRememberedSession, CancellationToken ct);
 }

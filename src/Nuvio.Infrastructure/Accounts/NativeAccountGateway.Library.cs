@@ -12,6 +12,7 @@ public sealed partial class NativeAccountGateway
 
     private sealed partial class Connection : ILibraryRemote
     {
+        public ILibraryRemote Library => this;
         private static string LibraryPath(int slot) => FormattableString.Invariant($"sync/profiles/{slot}/library");
 
         public async Task<long> GetCursorAsync(int slot, CancellationToken ct)

@@ -13,6 +13,7 @@ public sealed partial class AccountService(IAccountGateway gateway)
         public IAccountConnection Connection => connection;
         public IReadOnlyList<AccountProfile> Profiles { get; set; } = [];
         public bool Closed { get; set; }
+        public long Selection;
     }
 
     public async Task<IAccountSession> LoginAsync(
@@ -60,9 +61,20 @@ public sealed partial class AccountService(IAccountGateway gateway)
     public async Task<IReadOnlyList<LibraryTitle>> LibraryAsync(
         IAccountSession session, AccountProfile profile, string? pin, CancellationToken ct = default)
     {
+        var unlocked = await UnlockAsync(session, profile, pin, ct).ConfigureAwait(false);
+        return (await unlocked.SnapshotAsync(profile.ProfileIndex, ct).ConfigureAwait(false)).Items;
+    }
+
+    public async Task<UnlockedProfile> UnlockAsync(
+        IAccountSession session, AccountProfile profile, string? pin, CancellationToken ct = default)
+    {
         var active = Active(session);
+        ct.ThrowIfCancellationRequested();
+        long selection = Interlocked.Increment(ref active.Selection);
+        bool Current() => selection == Volatile.Read(ref active.Selection) && !active.Closed &&
+            active.Profiles.Any(p => ReferenceEquals(p, profile));
         // A different account or an updated profile can reuse a slot with a different PIN policy.
-        if (!active.Profiles.Any(p => ReferenceEquals(p, profile)))
+        if (!Current())
             throw new AccountException("Select a profile from this account.");
         if (profile.PinEnabled)
         {
@@ -73,10 +85,8 @@ public sealed partial class AccountService(IAccountGateway gateway)
                     ? $"Try again in {result.RetryAfterSeconds} seconds." : "Incorrect profile PIN.");
         }
         ct.ThrowIfCancellationRequested();
-        var titles = await Active(session).Connection.LibraryAsync(profile.ProfileIndex, ct).ConfigureAwait(false);
-        ct.ThrowIfCancellationRequested();
-        Active(session);
-        return titles;
+        if (!Current()) throw new AccountException("Select a profile again.");
+        return new UnlockedProfile(profile, active.Connection.Library, Current);
     }
 
     /// <summary>Returns null for no saved sign-in or a rejected credential. Transient errors can be retried.</summary>
@@ -103,6 +113,7 @@ public sealed partial class AccountService(IAccountGateway gateway)
     {
         var active = Active(session);
         active.Closed = true;
+        Interlocked.Increment(ref active.Selection);
         active.Profiles = [];
         return active.Connection.DisconnectAsync(preserveRememberedSession, ct);
     }
