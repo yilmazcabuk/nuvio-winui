@@ -35,17 +35,38 @@ public sealed partial class ProviderDialog : ContentDialog
             Repositories.ItemsSource = repositories;
             PluginList.Visibility = Visibility.Visible;
         }
-        if (catalog.Current != null)
-            Address.PlaceholderText = "Leave blank to refresh the current add-on";
-        Remove.Visibility = catalog.Current == null ? Visibility.Collapsed : Visibility.Visible;
+        if (catalog.Installed.Count != 0)
+        {
+            Installed.Visibility = Visibility.Visible;
+            foreach (var item in catalog.Installed)
+                Selection.Items.Add($"{Selection.Items.Count + 1}. {new Uri(item.Manifest).Host}" +
+                    (item.Enabled ? "" : " · Disabled"));
+            Selection.SelectedIndex = 0;
+            Address.PlaceholderText = "Leave blank to refresh the selected add-on";
+        }
+        Remove.Visibility = SelectedAddon == null ? Visibility.Collapsed : Visibility.Visible;
         UpdateAction();
     }
+
+    private SavedCatalog? SelectedAddon => Selection.SelectedIndex < 0 ? null : catalog.Installed[Selection.SelectedIndex];
+
+    private void Selected(object sender, SelectionChangedEventArgs args)
+    {
+        Toggle.Content = SelectedAddon?.Enabled == true ? "Disable" : "Enable";
+        Promote.IsEnabled = Selection.SelectedIndex > 0;
+        UpdateAction();
+    }
+
+    private async void ToggleEnabled(object sender, RoutedEventArgs args) =>
+        await ChangeAsync(false, Selection.SelectedIndex, SelectedAddon?.Enabled != true);
+
+    private async void MakeFirst(object sender, RoutedEventArgs args) => await ChangeAsync(false, 0, true);
 
     private void UpdateAction()
     {
         var empty = Options.SelectedItem is not ProviderChoice && string.IsNullOrWhiteSpace(Address.Text);
-        ConnectButton.IsEnabled = !empty || catalog.Current != null;
-        ConnectButton.Content = catalog.Current == null ? "Connect" : empty ? "Refresh catalog" : "Replace add-on";
+        ConnectButton.IsEnabled = !empty || SelectedAddon != null;
+        ConnectButton.Content = SelectedAddon == null ? "Connect" : empty ? "Refresh catalog" : "Install add-on";
     }
 
     private void OptionChanged(object sender, SelectionChangedEventArgs args)
@@ -72,22 +93,23 @@ public sealed partial class ProviderDialog : ContentDialog
         request.Cancel();
     }
 
-    private async Task ChangeAsync(bool remove)
+    private async Task ChangeAsync(bool remove, int? position = null, bool enabled = false)
     {
         if (request != null || lifetime.IsCancellationRequested) return;
         using var operation = CancellationTokenSource.CreateLinkedTokenSource(lifetime);
         request = operation;
-        Address.IsEnabled = Options.IsEnabled = ConnectButton.IsEnabled = Remove.IsEnabled = false;
+        Toggle.IsEnabled = Promote.IsEnabled = Selection.IsEnabled = Address.IsEnabled = Options.IsEnabled = ConnectButton.IsEnabled = Remove.IsEnabled = false;
         BusyBar.Visibility = Visibility.Visible;
         Error.Visibility = Visibility.Collapsed;
         try
         {
-            if (remove) await catalog.DisconnectAsync(operation.Token);
+            if (remove || position.HasValue)
+                await catalog.EditAsync(SelectedAddon!, position ?? -1, enabled, operation.Token);
             else
             {
                 var url = Options.SelectedItem is ProviderChoice choice ? providers!.ResolveAddon(choice)
-                    : string.IsNullOrWhiteSpace(Address.Text) ? catalog.Current!.Manifest : Address.Text.Trim();
-                await catalog.ConnectAsync(url, operation.Token);
+                    : string.IsNullOrWhiteSpace(Address.Text) ? SelectedAddon!.Manifest : Address.Text.Trim();
+                await catalog.InstallAsync(url, operation.Token);
             }
             Changed = true;
         }
@@ -107,7 +129,8 @@ public sealed partial class ProviderDialog : ContentDialog
         }
         BusyBar.Visibility = Visibility.Collapsed;
         Error.Visibility = Visibility.Visible;
-        Address.IsEnabled = Options.IsEnabled = Remove.IsEnabled = true;
+        Toggle.IsEnabled = Promote.IsEnabled = Selection.IsEnabled = Address.IsEnabled = Options.IsEnabled = Remove.IsEnabled = true;
+        Promote.IsEnabled = Selection.SelectedIndex > 0;
         UpdateAction();
     }
 }

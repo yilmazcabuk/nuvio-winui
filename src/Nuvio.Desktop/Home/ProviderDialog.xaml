@@ -7,7 +7,15 @@
     CloseButtonStyle="{StaticResource DialogAction}" Closing="DialogClosing">
     <StackPanel Spacing="16" MinWidth="245">
         <TextBlock TextWrapping="Wrap" Foreground="{StaticResource SecondaryText}" LineHeight="21"
-                   Text="Choose a trusted add-on. It receives IDs for titles you open and recently watched series used for Next Up."/>
+                   Text="Choose a trusted add-on. Enabled providers receive searches, opened titles and recently watched series used for Next Up."/>
+        <StackPanel x:Name="Installed" Visibility="Collapsed" Spacing="8">
+            <ComboBox x:Name="Selection" Header="Installed on this profile" CornerRadius="12"
+                      HorizontalAlignment="Stretch" SelectionChanged="Selected" AutomationProperties.AutomationId="InstalledAddons"/>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button x:Name="Toggle" Style="{StaticResource NuvioButton}" Click="ToggleEnabled"/>
+                <Button x:Name="Promote" Style="{StaticResource NuvioButton}" Content="Move to top" Click="MakeFirst"/>
+            </StackPanel>
+        </StackPanel>
         <ComboBox x:Name="Options" Header="Profile add-ons" Visibility="Collapsed"
                   AutomationProperties.AutomationId="ProfileAddons" HorizontalAlignment="Stretch"
                   SelectionChanged="OptionChanged" CornerRadius="12" MaxDropDownHeight="240"/>
