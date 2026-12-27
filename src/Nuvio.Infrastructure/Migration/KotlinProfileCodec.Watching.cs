@@ -9,7 +9,8 @@ public sealed partial class KotlinProfileCodec
     private static readonly string[] WatchingFields =
     [
         "isVisible", "style", "sort_mode", "click_action", "upNextFromFurthestEpisode",
-        "show_unaired_next_up", "use_episode_thumbnails_in_cw"
+        "show_unaired_next_up", "use_episode_thumbnails_in_cw", "blur_continue_watching_next_up",
+        "show_premieres_in_cw", "showResumePromptOnLaunch"
     ];
 
     private static ProfileSettings ReadWatching(JsonObject? values)
@@ -26,6 +27,9 @@ public sealed partial class KotlinProfileCodec
             PreferFurthestEpisode = Flag("upNextFromFurthestEpisode", defaults.PreferFurthestEpisode),
             ShowUnairedNextUp = Flag("show_unaired_next_up", defaults.ShowUnairedNextUp),
             UseEpisodeThumbnails = Flag("use_episode_thumbnails_in_cw", defaults.UseEpisodeThumbnails),
+            BlurNextUp = Flag("blur_continue_watching_next_up", defaults.BlurNextUp),
+            ShowPremieres = Flag("show_premieres_in_cw", defaults.ShowPremieres),
+            ResumePromptOnLaunch = Flag("showResumePromptOnLaunch", defaults.ResumePromptOnLaunch),
             WatchStyle = Token("style") switch
             {
                 "Wide" => ContinueWatchingStyle.Wide,
@@ -67,6 +71,12 @@ public sealed partial class KotlinProfileCodec
             Update("show_unaired_next_up", current.ShowUnairedNextUp);
         if (before.UseEpisodeThumbnails != current.UseEpisodeThumbnails)
             Update("use_episode_thumbnails_in_cw", current.UseEpisodeThumbnails);
+        if (before.BlurNextUp != current.BlurNextUp)
+            Update("blur_continue_watching_next_up", current.BlurNextUp);
+        if (before.ShowPremieres != current.ShowPremieres)
+            Update("show_premieres_in_cw", current.ShowPremieres);
+        if (before.ResumePromptOnLaunch != current.ResumePromptOnLaunch)
+            Update("showResumePromptOnLaunch", current.ResumePromptOnLaunch);
         if (before.WatchStyle != current.WatchStyle)
             Update("style", current.WatchStyle.ToString());
         if (before.WatchOrder != current.WatchOrder)

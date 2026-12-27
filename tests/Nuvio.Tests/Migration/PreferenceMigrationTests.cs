@@ -90,6 +90,41 @@ public sealed class PreferenceMigrationTests : IDisposable
     }
 
     [Fact]
+    public async Task NewWatchingFlagsUseKotlinDefaultsAndWriteOnlyChangedKeys()
+    {
+        await File.WriteAllTextAsync(Path.Combine(Source, Watching), Key + "={}");
+        var service = await ImportAsync();
+        Assert.False(service.Current.BlurNextUp);
+        Assert.True(service.Current.ShowPremieres);
+        Assert.True(service.Current.ResumePromptOnLaunch);
+        var changed = service.Current with { BlurNextUp = true, ResumePromptOnLaunch = false };
+        await service.SaveAsync(changed);
+        await Tool.ExportAsync(Work, Output);
+        var returned = await File.ReadAllTextAsync(Path.Combine(Output, Watching));
+        Assert.Equal(Key + "={\"blur_continue_watching_next_up\":true,\"showResumePromptOnLaunch\":false}",
+            returned.Replace(@"\:", ":"));
+        await VerifyReturnAsync(changed);
+    }
+
+    [Theory]
+    [InlineData("show_premieres_in_cw", "false")]
+    [InlineData("blur_continue_watching_next_up", "true")]
+    [InlineData("showResumePromptOnLaunch", "false")]
+    public async Task AProtectedCopyCanContainJustOneWatchingFlag(string key, string value)
+    {
+        var data = protection.Protect(Encoding.UTF8.GetBytes($"{{\"{key}\":{value}}}"));
+        await File.WriteAllTextAsync(Path.Combine(Source, Watching), Key + @"=enc\:dpapi\:v1\:" + Convert.ToBase64String(data));
+        var service = await ImportAsync();
+        Assert.Equal(new ProfileSettings(BlurNextUp: key == "blur_continue_watching_next_up",
+            ShowPremieres: key != "show_premieres_in_cw", ResumePromptOnLaunch: key != "showResumePromptOnLaunch"),
+            service.Current);
+        await service.SaveAsync(new());
+        await Tool.ExportAsync(Work, Output);
+        Assert.StartsWith(Key + @"=enc\:dpapi\:v1\:", await File.ReadAllTextAsync(Path.Combine(Output, Watching)));
+        await VerifyReturnAsync(new());
+    }
+
+    [Fact]
     public async Task EditingOneFieldPreservesUnknownTokensWithoutAddingMissingFields()
     {
         const string input = Key + "={\"style\":\"TABLE\",\"sort_mode\":\"FUTURE\",\"click_action\":\"CUSTOM\"}";
@@ -108,6 +143,9 @@ public sealed class PreferenceMigrationTests : IDisposable
     [Theory]
     [InlineData("""{"isVisible":"false"}""")]
     [InlineData("""{"use_episode_thumbnails_in_cw":null}""")]
+    [InlineData("""{"show_premieres_in_cw":"true"}""")]
+    [InlineData("""{"blur_continue_watching_next_up":0}""")]
+    [InlineData("""{"showResumePromptOnLaunch":null}""")]
     [InlineData("""{"style":"Card","style":"Wide"}""")]
     [InlineData("""{"click_action":5}""")]
     public async Task InvalidWatchingValuesCannotProduceAGuest(string value)

@@ -84,7 +84,8 @@ public sealed class ProfileMigrationTests : IDisposable
             Amoled: true, RecentSearchesEnabled: true, PreferredAudioLanguage: "pt-BR", PreferredSubtitleLanguage: "zh-TW",
             WatchStyle: ContinueWatchingStyle.Wide, WatchOrder: ContinueWatchingOrder.Streaming,
             WatchAction: ContinueWatchingAction.DetailsForUpcoming, PreferFurthestEpisode: false,
-            ShowUnairedNextUp: false, UseEpisodeThumbnails: false), settings.Current);
+            ShowUnairedNextUp: false, UseEpisodeThumbnails: false, BlurNextUp: true, ShowPremieres: false,
+            ResumePromptOnLaunch: false), settings.Current);
         Assert.Empty(settings.RecentSearches);
         await settings.SaveAsync(settings.Current with { Sort = LibrarySort.AddedAscending, WatchStyle = ContinueWatchingStyle.Poster });
         Assert.Equal(new MigrationSummary(2, 7, 2, 2, "ADDED_ASC"), await Tool.ExportAsync(Work, Output));

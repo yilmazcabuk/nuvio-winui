@@ -46,12 +46,14 @@ The tool selects one slot from 1 through 6. Missing stores are allowed when at l
 | `nuvio_library_display_settings.properties` | `library_display_settings_payload_N` | Library order in `settings.json`. Supports `DEFAULT`, `TITLE_ASC`, `TITLE_DESC`, `ADDED_ASC` and `ADDED_DESC`. Other orders display as default and survive untouched exports. |
 | `nuvio_library.properties` | `library_N` | Movie and series IDs, names, types, saved timestamps, descriptions, release info, genres, poster shape and rating in `saved-library-N.bin`. No pending revisions or sync cursor. |
 | `nuvio_watch_progress.properties` | `watch_progress_N` | Movie or numbered episode identity, title, progress key, position, duration, timestamp, percentage and completion in `playback-N.json`. The guest treats `trakt_history` and `trakt_show_progress` as history only. |
-| `nuvio_continue_watching_preferences.properties` | `continue_watching_preferences_N` | [Continue Watching][watching] visibility, Card/Wide/Poster style, ordering, click action, furthest episode preference, unaired episodes and episode thumbnails. |
+| `nuvio_continue_watching_preferences.properties` | `continue_watching_preferences_N` | [Continue Watching][watching] visibility, Card/Wide/Poster style, ordering, click action, furthest episode preference, unaired episodes, episode thumbnails, Next Up blur, premieres and the resume prompt at launch. |
 | `nuvio_theme_settings.properties` | `selected_theme_N`, `amoled_enabled_N` | [Named theme and pure black background][theme]. Custom color data stays in the Kotlin copy. |
 | `nuvio_search_history.properties` | `recent_searches_enabled_N` | [Remember recent searches][search] toggle only. Neither client receives the other client's query text. |
 | `nuvio_player_settings.properties` | `preferred_audio_language_N`, `preferred_subtitle_language_N` | [Primary language choices][player]. Regional codes such as `pt-br` become `pt-BR` in WinUI. Secondary languages and API keys stay in the Kotlin copy. |
 
 Missing preferences use WinUI defaults. Unsupported choices such as custom colors, original-language audio or forced subtitles retain their source values unless you change that specific field. The original [Next Up dismissal set][dismissals] identifies entire series. WinUI tracks individual episodes. Each client keeps its own dismissals.
+
+The three optional flags follow the Kotlin defaults. `blur_continue_watching_next_up` defaults to false. Both `show_premieres_in_cw` and `showResumePromptOnLaunch` default to true. The personalization fixture reverses all three so you can verify that explicit choices survive a round trip.
 
 Opaque progress keys retain their whitespace and escapes. A missing or blank key falls back to the parent ID, plus `_s{season}e{episode}` for an episode. Normal guest completion rules apply. The tool rejects duplicate IDs or progress keys and incompatible episode identities. It omits provider, stream and artwork URL fields. Profile inspection, import, export and rollback never open separate account, token, PIN or provider stores.
 

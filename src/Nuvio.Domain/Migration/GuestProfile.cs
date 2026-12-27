@@ -40,6 +40,8 @@ public sealed record GuestProfile(int Slot, ProfileSettings Settings, IReadOnlyL
         Settings.WatchAction == other.Settings.WatchAction && Settings.PreferFurthestEpisode == other.Settings.PreferFurthestEpisode &&
         Settings.ShowUnairedNextUp == other.Settings.ShowUnairedNextUp &&
         Settings.UseEpisodeThumbnails == other.Settings.UseEpisodeThumbnails &&
+        Settings.ShowPremieres == other.Settings.ShowPremieres && Settings.BlurNextUp == other.Settings.BlurNextUp &&
+        Settings.ResumePromptOnLaunch == other.Settings.ResumePromptOnLaunch &&
         Settings.ColorTheme == other.Settings.ColorTheme && Settings.Amoled == other.Settings.Amoled &&
         Settings.RecentSearchesEnabled == other.Settings.RecentSearchesEnabled &&
         Settings.PreferredAudioLanguage == other.Settings.PreferredAudioLanguage &&
