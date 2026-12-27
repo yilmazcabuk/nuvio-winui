@@ -63,23 +63,7 @@ internal sealed partial class ProfileBrowser
         if (profile.Party != null)
         {
             home.EnableParty();
-            home.PartyRequested += () => RunAsync(async () =>
-            {
-                var panel = new PartyPanel(profile.Party);
-                var dialog = new ContentDialog
-                {
-                    XamlRoot = screen.XamlRoot, RequestedTheme = ElementTheme.Dark, Content = panel,
-                    CloseButtonText = "Done", CornerRadius = new(20),
-                    CloseButtonStyle = (Style)Microsoft.UI.Xaml.Application.Current.Resources["DialogAction"]
-                };
-                home.SetCovered(true);
-                try { await home.ShowProfileDialogAsync(dialog); }
-                finally
-                {
-                    panel.Detach();
-                    if (!cancelled) home.SetCovered(false);
-                }
-            });
+            home.PartyRequested += () => OpenParty();
         }
         home.ServersRequested += ShowServers;
         home.CloudRequested += ShowCloud;
@@ -92,7 +76,7 @@ internal sealed partial class ProfileBrowser
             finally { if (!cancelled) home.SetCovered(false); }
         });
         home.DownloadsRequested += ShowDownloads;
-        home.ProviderRequested += () => RunAsync(ConfigureAsync);
+        home.ProviderRequested += () => RunAsync(() => ConfigureAsync());
         home.SyncRequested += () => model.RequestSync(reconcile: true);
         home.OpenRequested += () => RunAsync(async () =>
         {
@@ -124,9 +108,37 @@ internal sealed partial class ProfileBrowser
         });
     }
 
-    private async Task<bool> ConfigureAsync()
+    private void OpenParty(string? code = null)
+    {
+        if (profile.Party == null)
+        {
+            model.Error = "Choose a signed-in profile with watch party support to join a room.";
+            return;
+        }
+        RunAsync(async () =>
+        {
+            var panel = new PartyPanel(profile.Party);
+            if (code != null) panel.Prefill(code);
+            var dialog = new ContentDialog
+            {
+                XamlRoot = screen.XamlRoot, RequestedTheme = ElementTheme.Dark, Content = panel,
+                CloseButtonText = "Done", CornerRadius = new(20),
+                CloseButtonStyle = (Style)Microsoft.UI.Xaml.Application.Current.Resources["DialogAction"]
+            };
+            home.SetCovered(true);
+            try { await home.ShowProfileDialogAsync(dialog); }
+            finally
+            {
+                panel.Detach();
+                if (!cancelled) home.SetCovered(false);
+            }
+        });
+    }
+
+    private async Task<bool> ConfigureAsync(string? address = null)
     {
         var dialog = new ProviderDialog(profile.Catalog, profile.Sync?.Providers, model.Lifetime) { XamlRoot = screen.XamlRoot };
+        if (address != null) dialog.Prefill(address);
         home.SetCovered(true);
         try { await home.ShowProfileDialogAsync(dialog); }
         finally
