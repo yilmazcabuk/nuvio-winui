@@ -20,12 +20,12 @@ public sealed partial class ProfileCatalog
             // Only the manifest is required to reserve the new rows. Each page refreshes independently.
             var catalogs = await streams.DescribeAsync(manifest, ct).ConfigureAwait(false);
             updated = new SavedCatalog(manifest, existing?.Titles ?? [])
-                { Catalogs = catalogs, Slices = existing?.Slices ?? [] };
+                { Catalogs = catalogs, Slices = existing?.Slices ?? [], Enabled = existing?.Enabled ?? true };
         }
         else
         {
             var (catalogs, titles) = await streams.SnapshotAsync(manifest, ct, existing?.Titles).ConfigureAwait(false);
-            updated = new SavedCatalog(manifest, titles) { Catalogs = catalogs };
+            updated = new SavedCatalog(manifest, titles) { Catalogs = catalogs, Enabled = existing?.Enabled ?? true };
         }
         List<SavedCatalog> items = [.. snapshot];
         if (existing == null) items.Insert(0, updated);

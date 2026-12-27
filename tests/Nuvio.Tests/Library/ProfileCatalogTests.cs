@@ -150,6 +150,8 @@ public sealed class ProfileCatalogTests : IDisposable
         await catalog.InstallAsync("https://one.test/manifest.json");
         Assert.Equal(2, catalog.Installed.Count);
         await catalog.EditAsync(catalog.Installed[1], 0, false);
+        await catalog.InstallAsync("https://one.test", deferPages: true);
+        Assert.False(catalog.Installed[0].Enabled);
         handler.Offline = true;
         await Assert.ThrowsAsync<StreamDiscoveryException>(() => catalog.InstallAsync("https://two.test"));
         var restored = new ProfileCatalog(new(provider), Store());
