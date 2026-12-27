@@ -7,6 +7,32 @@ using Nuvio.Domain.Playback;
 using Nuvio.Domain.Settings;
 
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+if (args is ["--continue"])
+{
+    Console.WriteLine("rows,output,median_us,min_us,max_us,median_bytes");
+    foreach (var size in new[] { 1_000, 10_000 })
+    {
+        var entries = CreateEntries(size);
+        for (var i = 0; i < entries.Count; i++)
+        {
+            var entry = entries[i];
+            if (entry.Progress is { } progress)
+                entries[i] = entry with { Progress = progress with { LastUpdatedEpochMs = entry.Title.AddedAt } };
+        }
+        IReadOnlyList<LibraryEntry> Query() => LibraryQuery.ContinueWatching(entries);
+        // The fixture alternates completed, replaying, partially watched and untouched titles.
+        var expected = entries.Where((_, i) => i % 4 is 1 or 2).OrderByDescending(e => e.Title.AddedAt);
+        if (!Query().SequenceEqual(expected, ReferenceEqualityComparer.Instance))
+            throw new InvalidOperationException("Continue Watching changed membership or order.");
+        for (var warmup = 0; warmup < 5; warmup++) Measure(Query);
+        var samples = Enumerable.Range(0, 15).Select(_ => Measure(Query)).ToArray();
+        var times = samples.Select(s => s.Us).Order().ToArray();
+        var bytes = samples.Select(s => s.Bytes).Order().ToArray();
+        Console.WriteLine($"{size},{Query().Count},{times[7]:F2},{times[0]:F2},{times[^1]:F2},{bytes[7]}");
+    }
+    return;
+}
+
 if (args is ["--fixture"] or ["--orders"])
 {
     // Emit only ASCII so that even a tab inside a title survives shell redirection.
@@ -32,7 +58,7 @@ if (args is ["--fixture"] or ["--orders"])
     }
     return;
 }
-if (args.Length != 0) throw new ArgumentException("Use --fixture, --orders or no arguments for timings.");
+if (args.Length != 0) throw new ArgumentException("Use --fixture, --orders, --continue or no arguments for timings.");
 Console.WriteLine($"Runtime {Environment.Version}, {Environment.OSVersion}, {IntPtr.Size * 8}-bit");
 Console.WriteLine("rows,sort,filter,output,variant,median_us,min_us,max_us,median_bytes,min_bytes,max_bytes");
 foreach (var size in new[] { 1_000, 10_000 })
