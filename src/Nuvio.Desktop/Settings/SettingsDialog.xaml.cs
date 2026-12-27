@@ -101,13 +101,15 @@ public sealed partial class SettingsDialog : ContentDialog
     internal bool PreviewingImport { get; private set; }
 
     internal SettingsDialog(ProfileSettingsService settings, WindowsSettingsPicker picker, string profileName, Visibility signedIn,
-        bool animationsEnabled, CancellationToken lifetime)
+        bool animationsEnabled, CancellationToken lifetime, Nuvio.Application.Tracking.TrackingService? tracking)
     {
         this.settings = settings;
         opened = settings.Current;
         this.picker = picker;
         this.lifetime = lifetime;
         InitializeComponent();
+        if (tracking == null) TrackingLink.Visibility = TrackingArea.Visibility = Visibility.Collapsed;
+        else Tracker.Child = new Tracking.TrackingPanel(tracking, lifetime);
         WatchingAs.Text = $"Watching as {profileName}";
         Sync.Visibility = signedIn;
         if (signedIn == Visibility.Visible)

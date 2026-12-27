@@ -90,6 +90,8 @@
                         AutomationProperties.AutomationId="JumpSearch" Click="GoToSection"/>
                 <Button Content="Playback" Tag="PlaybackSection" Style="{StaticResource SectionLink}"
                         AutomationProperties.AutomationId="JumpPlayback" Click="GoToSection"/>
+                <Button x:Name="TrackingLink" Content="Tracking" Tag="TrackingSection" Style="{StaticResource SectionLink}"
+                        AutomationProperties.AutomationId="JumpTracking" Click="GoToSection"/>
                 <Button x:Name="FilesLink" Content="Profile preferences" Tag="ProfilePreferencesSection" Style="{StaticResource SectionLink}"
                         AutomationProperties.AutomationId="JumpProfilePreferences" Click="GoToSection"/>
             </StackPanel>
@@ -395,6 +397,10 @@
                     </Grid>
                 </StackPanel>
             </Border>
+            <StackPanel x:Name="TrackingArea" Spacing="10">
+                <TextBlock x:Name="TrackingSection" Text="Tracking" Style="{StaticResource GroupTitle}" AutomationProperties.HeadingLevel="Level2"/>
+                <Border x:Name="Tracker" Style="{StaticResource Card}"/>
+            </StackPanel>
             <StackPanel x:Name="FileActions" Spacing="10">
                 <TextBlock x:Name="ProfilePreferencesSection" Style="{StaticResource GroupTitle}" Text="Profile preferences" AutomationProperties.HeadingLevel="Level2"/>
                 <TextBlock Style="{StaticResource Description}"

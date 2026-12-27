@@ -7,6 +7,7 @@ using Nuvio.Application.Library;
 using Nuvio.Application.Playback;
 using Nuvio.Application.Settings;
 using Nuvio.Application.Streams;
+using Nuvio.Application.Tracking;
 using Nuvio.Domain.Accounts;
 using Nuvio.Domain.Library;
 
@@ -73,7 +74,7 @@ internal class TitleCard(LibraryEntry entry)
 
 internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalog catalog, SavedLibraryService saved,
     ProfileSettingsService settings, ProfileSyncService? sync, NextUpResolver nextUp, IReadOnlyList<LibraryTitle> fixtures, AccountProfile? profile,
-    string shelfName) : ObservableObject
+    string shelfName, TrackingService? tracking) : ObservableObject
 {
     private readonly CancellationTokenSource lifetime = new();
     private int generation;
@@ -82,6 +83,42 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
     private string syncError = "";
     public Visibility CanSync => sync == null ? Visibility.Collapsed : Visibility.Visible;
     public ProfileSettingsService Settings => settings;
+    public TrackingService? Tracking => tracking;
+    public IReadOnlyList<TitleCard> Tracked { get; private set; } = [];
+    public Visibility HasTracked => Tracked.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+    public string TrackingName => tracking?.Source?.ToString() ?? "";
+
+    public async void UpdateTracking(bool refresh = false)
+    {
+        if (tracking == null || Lifetime.IsCancellationRequested) return;
+        try
+        {
+            await tracking.InitializeAsync(Lifetime);
+            ProjectTracked();
+            if (refresh && tracking.Source != null)
+            {
+                await tracking.RefreshAsync(Lifetime);
+                ProjectTracked();
+            }
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception ex) when (ex is TrackingException or IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            if (!Lifetime.IsCancellationRequested) Error = "Tracking is unavailable. Retry in Settings.";
+        }
+
+        void ProjectTracked()
+        {
+            if (Lifetime.IsCancellationRequested) return;
+            Tracked = tracking.Library.Select(t => new TitleCard(new(t, null, null) { InLibrary = false })).ToArray();
+            OnPropertyChanged(nameof(Tracked));
+            OnPropertyChanged(nameof(HasTracked));
+            OnPropertyChanged(nameof(TrackingName));
+            OnPropertyChanged(nameof(Empty));
+            OnPropertyChanged(nameof(Populated));
+            if (Shelf.Count == 0) OnPropertyChanged(nameof(Featured));
+        }
+    }
     private IReadOnlyList<LibraryEntry> entries = [];
     private string search = "";
     private string error = "";
@@ -94,7 +131,7 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
     public Visibility SignedIn => profile is null ? Visibility.Collapsed : Visibility.Visible;
     public string SignOutLabel => profile is null ? "Back to sign in" : "Sign Out";
     public string ShelfName => shelfName;
-    public TitleCard? Featured { get; private set; }
+    public TitleCard? Featured { get => field ?? Tracked.FirstOrDefault(); private set; }
     public int SelectedIndex { get; private set; }
     public IReadOnlyList<TitleCard> Shelf { get; private set; } = [];
     public IReadOnlyList<TitleCard> Saved { get; private set; } = [];
@@ -102,8 +139,8 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
     public ObservableCollection<ContinuationCard> Recent { get; private set; } = [];
     public ObservableCollection<ContinuationCard> Upcoming { get; private set; } = [];
     public IReadOnlyList<TitleCard> Results { get; private set; } = [];
-    public Visibility Populated => Shelf.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-    public Visibility Empty => Shelf.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility Populated => Featured != null ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility Empty => Featured == null ? Visibility.Visible : Visibility.Collapsed;
     public Visibility HasRecent => Recent.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     public Visibility HasUpcoming => Upcoming.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     public Visibility HasSaved => Saved.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -122,6 +159,7 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
 
     public async Task RestoreAsync()
     {
+        UpdateTracking(refresh: true);
         try { await settings.LoadAsync(lifetime.Token); }
         catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException)
         {

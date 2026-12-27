@@ -243,6 +243,11 @@
                                 <GridView Style="{StaticResource Row}" ItemsSource="{Binding Saved}"
                                           ItemClick="Inspect" AutomationProperties.Name="{Binding ShelfName}"/>
                             </StackPanel>
+                            <StackPanel Visibility="{Binding HasTracked}">
+                                <TextBlock Style="{StaticResource Section}" Text="{Binding TrackingName}"/>
+                                <GridView Style="{StaticResource Row}" ItemsSource="{Binding Tracked}"
+                                          ItemClick="Inspect" AutomationProperties.Name="{Binding TrackingName}"/>
+                            </StackPanel>
                             <ItemsControl ItemsSource="{Binding Catalogs}" HorizontalContentAlignment="Stretch">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>

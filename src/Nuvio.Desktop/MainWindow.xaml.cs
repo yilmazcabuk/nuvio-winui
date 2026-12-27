@@ -133,7 +133,7 @@ public sealed partial class MainWindow : Window
     {
         if (lifetime.IsCancellationRequested) return;
         var model = new HomeViewModel(profile.Library, profile.Catalog, profile.Saved, profile.Settings, profile.Sync,
-            profile.NextUp, titles, identity, heading);
+            profile.NextUp, titles, identity, heading, profile.Tracking);
         model.ProfileRetired += () => ShowProfiles(refresh: true);
         browser = new ProfileBrowser(profile, new VideoPicker(this), Screen, Overlay, AppWindow, model,
             () => ShowProfiles(), SignOut);

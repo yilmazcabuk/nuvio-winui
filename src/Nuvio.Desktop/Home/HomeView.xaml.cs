@@ -220,7 +220,7 @@ public sealed partial class HomeView : UserControl
         rotation.Stop();
         var previous = model.Settings.Current;
         var dialog = new SettingsDialog(model.Settings, settingsPicker, model.ProfileName, model.CanSync,
-            preferences.AnimationsEnabled, model.Lifetime)
+            preferences.AnimationsEnabled, model.Lifetime, model.Tracking)
         {
             XamlRoot = XamlRoot, IsGuest = model.SignedIn == Visibility.Collapsed,
             PrimaryButtonText = model.ProviderLabel, SecondaryButtonText = model.SignOutLabel
@@ -234,6 +234,7 @@ public sealed partial class HomeView : UserControl
             ScheduleRotation();
         }
         if (model.Lifetime.IsCancellationRequested) return;
+        model.UpdateTracking();
         if (previous != model.Settings.Current) model.ApplySettings();
         if (!dialog.SyncRequested && model.Settings.HasPendingChanges)
             model.RequestSync(ProfileResources.Preferences);

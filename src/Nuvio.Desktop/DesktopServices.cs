@@ -5,6 +5,7 @@ using Nuvio.Application.Migration;
 using Nuvio.Application.Playback;
 using Nuvio.Application.Settings;
 using Nuvio.Application.Streams;
+using Nuvio.Application.Tracking;
 using Nuvio.Domain.Accounts;
 using Nuvio.Infrastructure.Accounts;
 using Nuvio.Infrastructure.Downloads;
@@ -14,6 +15,7 @@ using Nuvio.Infrastructure.Playback;
 using Nuvio.Infrastructure.Settings;
 using Nuvio.Infrastructure.Storage;
 using Nuvio.Infrastructure.Streams;
+using Nuvio.Infrastructure.Tracking;
 using Nuvio.Media.Player;
 using Nuvio.Windows.Accounts;
 using Nuvio.Windows.Artwork;
@@ -23,7 +25,8 @@ namespace Nuvio.Desktop;
 
 internal sealed record ProfileServices(BrowseLibrary Library, ProfileCatalog Catalog,
     SavedLibraryService Saved, ProfileSettingsService Settings, ProfileSyncService? Sync, NextUpResolver NextUp,
-    ResumePrompt Prompt, DownloadQueue Downloads, Func<PlaybackCoordinator> CreatePlayback);
+    ResumePrompt Prompt, DownloadQueue Downloads, TrackingService? Tracking,
+    Func<PlaybackCoordinator> CreatePlayback);
 
 /// <summary>Composition root. The remaining desktop code works with application services.</summary>
 internal sealed class DesktopServices : IDisposable
@@ -68,7 +71,7 @@ internal sealed class DesktopServices : IDisposable
         {
             var copy = await migration.InspectWorkspaceAsync(workspace, ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested();
-            return Create(Path.Combine(workspace, "profile"), copy.Slot);
+            return Create(Path.Combine(workspace, "profile"), copy.Slot, migrated: true);
         }
         catch (Exception error) when (error is System.Security.Cryptography.CryptographicException or
             System.Text.Json.JsonException or NotSupportedException)
@@ -88,7 +91,7 @@ internal sealed class DesktopServices : IDisposable
 
     public static void ResetCatalog() => CoverSource.AllowCatalogDirectory(null);
 
-    private ProfileServices Create(string directory, int slot, UnlockedProfile? remote = null)
+    private ProfileServices Create(string directory, int slot, UnlockedProfile? remote = null, bool migrated = false)
     {
         var files = new LocalLibraryService(new JsonLocalLibraryStore(directory));
         var clock = TimeProvider.System;
@@ -105,6 +108,9 @@ internal sealed class DesktopServices : IDisposable
         var prompt = new ResumePrompt(new JsonResumePromptStore(directory), slot);
         return new(new BrowseLibrary(files, progress, slot), catalog, saved, settings, sync, new(catalog, clock), prompt,
             TransferServices.Create(directory, slot, DpapiProtector.Protect, DpapiProtector.Unprotect),
+            migrated ? null : new TrackingService(
+                new ProtectedTrackingStore(directory, DpapiProtector.Protect, DpapiProtector.Unprotect),
+                new TrackingRemote(client, clock), slot, clock),
             () => new PlaybackCoordinator(progress, new MpvPlayerFactory(settings.Current.TrackLanguages()),
                 settings.Current.ResumePromptOnLaunch ? prompt : null));
     }

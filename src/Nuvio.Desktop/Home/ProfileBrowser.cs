@@ -267,7 +267,7 @@ internal sealed class ProfileBrowser
     private async Task PlayAsync(PlaybackRequest request)
     {
         if (cancelled || playback != null) return;
-        playback = new PlaybackHost(profile.CreatePlayback());
+        playback = new PlaybackHost(profile.CreatePlayback(), profile.Tracking);
         playback.ToggleFullscreen += ToggleFullscreen;
         playback.SaveFailed += SaveFailed;
         if (request.Session.IsCatalog)
@@ -327,9 +327,10 @@ internal sealed class ProfileBrowser
         model.Cancel();
     }
 
-    public Task StopAsync(bool exitingApp = false)
+    public async Task StopAsync(bool exitingApp = false)
     {
         Cancel();
-        return Task.WhenAll(ClosePlayerAsync(exitingApp), model.WhenIdleAsync(), profile.Downloads.StopAsync());
+        try { await Task.WhenAll(ClosePlayerAsync(exitingApp), model.WhenIdleAsync(), profile.Downloads.StopAsync()); }
+        finally { profile.Tracking?.Dispose(); }
     }
 }
