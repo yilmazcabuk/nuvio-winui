@@ -61,6 +61,7 @@ public sealed partial class NativeAccountTests
         var (_, profile) = await OpenFirstProfileAsync();
         const string id = "movie/#?%:ß";
         var movie = new LibraryTitle(id, "movie", "Eclipse") { Runtime = "75", AddedAt = 20 };
+        handler.Reply(Profiles);
         handler.Reply("", HttpStatusCode.Unauthorized);
         handler.Reply(Tokens.Replace("\"access\"", "\"new-token\""));
         handler.Reply("""{"applied":1,"latest_event_id":25}""");
@@ -71,6 +72,7 @@ public sealed partial class NativeAccountTests
         var sent = put.Data.GetProperty("items")[0];
         Assert.Equal(id, sent.GetProperty("content_id").GetString());
         Assert.False(sent.TryGetProperty("runtime", out _));
+        handler.Reply(Profiles);
         handler.Reply("", HttpStatusCode.NoContent);
         await profile.DeleteAsync(1, id, default);
         Assert.Equal(new Call("DELETE", Server + "/v1/sync/profiles/1/library/movie%2F%23%3F%25%3A%C3%9F",
@@ -78,14 +80,30 @@ public sealed partial class NativeAccountTests
     }
 
     [Fact]
+    public async Task AReusedProfileSlotNeverReceivesThePreviousOwnersQueuedChanges()
+    {
+        var (_, profile) = await OpenFirstProfileAsync();
+        handler.Reply(Profiles.Replace("profile-1", "another-id"));
+        await Assert.ThrowsAsync<AccountException>(() => profile.DeleteAsync(1, "movie", default));
+        handler.Reply(Profiles.Replace("\"pin_enabled\":false", "\"pin_enabled\":true"));
+        await Assert.ThrowsAsync<AccountException>(() =>
+            profile.PushAsync(1, [new LibraryTitle("movie", "movie", "Example")], default));
+        Assert.All(handler.Calls.Skip(3), call => Assert.Equal("GET", call.Method));
+    }
+
+    [Fact]
     public async Task PartialAcknowledgementOrUnsafeRemovalFailsWithoutDeletingAnotherTitle()
     {
         var (_, profile) = await OpenFirstProfileAsync();
+        handler.Reply(Profiles);
         handler.Reply("""{"applied":0,"latest_event_id":25}""");
         await Assert.ThrowsAsync<LibrarySyncException>(() =>
             profile.PushAsync(1, [new LibraryTitle("movie", "movie", "Example")], default));
         foreach (var id in new[] { "movie ", " movie", ".", ".." })
+        {
+            handler.Reply(Profiles);
             await Assert.ThrowsAsync<LibrarySyncException>(() => profile.DeleteAsync(1, id, default));
-        Assert.Equal(4, handler.Calls.Count);
+        }
+        Assert.DoesNotContain(handler.Calls, call => call.Method == "DELETE");
     }
 }

@@ -7,14 +7,15 @@ namespace Nuvio.Application.Accounts;
 /// <summary>Only the selected profile may use this account's library until the selection changes.</summary>
 public sealed class UnlockedProfile : ILibraryRemote
 {
-    private readonly ILibraryRemote remote;
+    private readonly IAccountConnection connection;
+    private ILibraryRemote Remote => connection.Library;
     private readonly Func<bool> current;
     public AccountProfile Profile { get; }
 
-    internal UnlockedProfile(AccountProfile profile, ILibraryRemote remote, Func<bool> current)
+    internal UnlockedProfile(AccountProfile profile, IAccountConnection connection, Func<bool> current)
     {
         Profile = profile;
-        this.remote = remote;
+        this.connection = connection;
         this.current = current;
     }
 
@@ -33,25 +34,34 @@ public sealed class UnlockedProfile : ILibraryRemote
     }
 
     public Task<long> GetCursorAsync(int slot, CancellationToken ct) =>
-        ReadAsync(slot, ct, () => remote.GetCursorAsync(slot, ct));
+        ReadAsync(slot, ct, () => Remote.GetCursorAsync(slot, ct));
 
     public Task<LibrarySnapshot> SnapshotAsync(int slot, CancellationToken ct) =>
-        ReadAsync(slot, ct, () => remote.SnapshotAsync(slot, ct));
+        ReadAsync(slot, ct, () => Remote.SnapshotAsync(slot, ct));
 
     public Task<LibraryDeltaPage> DeltasAsync(int slot, long since, int limit, CancellationToken ct) =>
-        ReadAsync(slot, ct, () => remote.DeltasAsync(slot, since, limit, ct));
+        ReadAsync(slot, ct, () => Remote.DeltasAsync(slot, since, limit, ct));
+
+    private async Task VerifyOwnerAsync(int slot, CancellationToken ct)
+    {
+        // A different device may have deleted the profile and assigned its slot to a new one.
+        var profiles = await ReadAsync(slot, ct, () => connection.ProfilesAsync(ct)).ConfigureAwait(false);
+        if (profiles.Count(p => p?.ProfileIndex == slot) != 1 ||
+            !profiles.Any(p => p?.ProfileIndex == slot && p.Id == Profile.Id && p.PinEnabled == Profile.PinEnabled))
+            throw new AccountException("The profile changed on the server. Select a profile again.");
+    }
 
     public async Task PushAsync(int slot, IReadOnlyList<LibraryTitle> items, CancellationToken ct)
     {
-        Check(slot, ct);
-        await remote.PushAsync(slot, items, ct).ConfigureAwait(false);
+        await VerifyOwnerAsync(slot, ct).ConfigureAwait(false);
+        await Remote.PushAsync(slot, items, ct).ConfigureAwait(false);
         Check(slot, ct);
     }
 
     public async Task DeleteAsync(int slot, string contentId, CancellationToken ct)
     {
-        Check(slot, ct);
-        await remote.DeleteAsync(slot, contentId, ct).ConfigureAwait(false);
+        await VerifyOwnerAsync(slot, ct).ConfigureAwait(false);
+        await Remote.DeleteAsync(slot, contentId, ct).ConfigureAwait(false);
         Check(slot, ct);
     }
 }

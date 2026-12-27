@@ -86,7 +86,7 @@ public sealed partial class AccountService(IAccountGateway gateway)
         }
         ct.ThrowIfCancellationRequested();
         if (!Current()) throw new AccountException("Select a profile again.");
-        return new UnlockedProfile(profile, active.Connection.Library, Current);
+        return new UnlockedProfile(profile, active.Connection, Current);
     }
 
     /// <summary>Returns null for no saved sign-in or a rejected credential. Transient errors can be retried.</summary>
