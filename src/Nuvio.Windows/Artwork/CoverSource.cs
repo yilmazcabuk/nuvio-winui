@@ -64,6 +64,14 @@ public static class CoverSource
 
     private static readonly string[] BuiltInNames = ["ember", "lagoon", "orchid", "glacier", "eclipse"];
 
+    public static bool IsPublicImageRedirect(Uri source, Uri target) =>
+        source.IsAbsoluteUri && target.IsAbsoluteUri &&
+        source.GetLeftPart(UriPartial.Authority) is "https://episodes.metahub.space" or
+            "https://images.metahub.space" && source.Query.Length == 0 && source.Fragment.Length == 0 &&
+        target.GetLeftPart(UriPartial.Authority) == "https://image.tmdb.org" &&
+        target.AbsolutePath.StartsWith("/t/p/", StringComparison.Ordinal) &&
+        target.Query.Length == 0 && target.Fragment.Length == 0;
+
     /// <summary>Returns a seekable image stream. The caller owns the returned stream.</summary>
     public static async Task<Stream?> OpenPictureAsync(string source, CancellationToken ct)
     {
@@ -73,8 +81,13 @@ public static class CoverSource
 
         if (uri.Scheme == Uri.UriSchemeHttps && uri.Host.Length != 0 && !uri.IsLoopback)
         {
-            var data = await Pictures.GetByteArrayAsync(uri, ct).ConfigureAwait(false);
-            return new MemoryStream(data, writable: false);
+            using var response = await Pictures.GetAsync(uri, ct).ConfigureAwait(false);
+            if (response.IsSuccessStatusCode)
+                return new MemoryStream(await response.Content.ReadAsByteArrayAsync(ct).ConfigureAwait(false), false);
+            if ((int)response.StatusCode is not (301 or 302 or 307 or 308) ||
+                response.Headers.Location is not { IsAbsoluteUri: true } target ||
+                !IsPublicImageRedirect(uri, target)) return null;
+            return new MemoryStream(await Pictures.GetByteArrayAsync(target, ct).ConfigureAwait(false), false);
         }
 
         var root = _catalogDirectory;

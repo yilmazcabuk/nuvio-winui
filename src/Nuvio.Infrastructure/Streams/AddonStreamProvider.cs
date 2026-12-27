@@ -103,12 +103,25 @@ public sealed partial class AddonStreamProvider : IStreamProvider, ICatalogPages
         return $"{prefix}/{resource}/{type}/{Uri.EscapeDataString(id)}{extra}.json{address.Query}";
     }
 
+    private static bool PublicCatalog(string url, Uri target)
+    {
+        const string origin = "https://v3-cinemeta.strem.io";
+        if (url is not (origin + "/catalog/movie/top.json" or origin + "/catalog/series/top.json")) return false;
+        return target.AbsoluteUri == "https://cinemeta-catalogs.strem.io/top" + url[origin.Length..];
+    }
+
     private async Task<T> RequestAsync<T>(string url, Func<JsonElement, T> read, CancellationToken ct)
     {
         try
         {
-            using var response = await client.GetAsync(url, HttpCompletionOption.ResponseContentRead, ct)
+            using var initial = await client.GetAsync(url, HttpCompletionOption.ResponseContentRead, ct)
                 .ConfigureAwait(false);
+            // The public Cinemeta catalog moves to a fixed CDN. Never forward a private path,
+            // query, credential or request for another provider across an origin boundary.
+            using var follow = (int)initial.StatusCode is 301 or 302 or 307 or 308 &&
+                initial.Headers.Location is { IsAbsoluteUri: true } target && PublicCatalog(url, target)
+                ? await client.GetAsync(target, ct).ConfigureAwait(false) : null;
+            var response = follow ?? initial;
             if (!response.IsSuccessStatusCode)
                 throw new StreamDiscoveryException($"The add-on returned HTTP {(int)response.StatusCode}.");
             var payload = await response.Content.ReadAsByteArrayAsync(ct).ConfigureAwait(false);
