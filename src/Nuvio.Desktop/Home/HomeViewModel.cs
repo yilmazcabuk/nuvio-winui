@@ -191,6 +191,8 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
             ProfileResources.History => "History",
             ProfileResources.Library => "Library",
             ProfileResources.Preferences => "Preferences",
+            ProfileResources.Addons => "Add-on list",
+            ProfileResources.Plugins => "Plugin repository",
             _ => "Profile"
         };
         Error = syncError = $"{name} sync paused. Your saved changes stay on this PC. Retry in Settings.";

@@ -98,7 +98,8 @@ internal sealed class DesktopServices : IDisposable
         var saved = new SavedLibraryService(
             new ProtectedLibraryStore(directory, DpapiProtector.Protect, DpapiProtector.Unprotect), slot, clock, remote);
         var settings = new ProfileSettingsService(new JsonProfileSettingsStore(directory), remote, slot);
-        var sync = remote == null ? null : new ProfileSyncService(settings, saved, new HistorySyncService(history, slot, remote));
+        var sync = remote == null ? null : new ProfileSyncService(settings, saved,
+            new HistorySyncService(history, slot, remote), new ProfileProviders(remote));
         return new(new BrowseLibrary(files, progress, slot), catalog, saved, settings, sync, new(catalog, clock),
             () => new PlaybackCoordinator(progress, new MpvPlayerFactory(settings.Current.TrackLanguages())));
     }

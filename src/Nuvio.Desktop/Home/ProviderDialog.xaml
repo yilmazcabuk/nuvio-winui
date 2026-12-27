@@ -4,14 +4,33 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Title="Streaming add-on" RequestedTheme="Dark" FontFamily="{StaticResource BodyFace}"
     Background="{StaticResource ElevatedSurface}" CornerRadius="20" CloseButtonText="Cancel"
-    Closing="DialogClosing">
+    CloseButtonStyle="{StaticResource DialogAction}" Closing="DialogClosing">
     <StackPanel Spacing="16" MinWidth="245">
         <TextBlock TextWrapping="Wrap" Foreground="{StaticResource SecondaryText}" LineHeight="21"
-                   Text="Choose a trusted add-on for this profile. It can see the titles and episodes you request."/>
+                   Text="Choose a trusted add-on. It receives IDs for titles you open and recently watched series used for Next Up."/>
+        <ComboBox x:Name="Options" Header="Profile add-ons" Visibility="Collapsed"
+                  AutomationProperties.AutomationId="ProfileAddons" HorizontalAlignment="Stretch"
+                  SelectionChanged="OptionChanged" CornerRadius="12" MaxDropDownHeight="240"/>
         <TextBox x:Name="Address" Header="Manifest URL" PlaceholderText="https://…/manifest.json"
                  AutomationProperties.AutomationId="ProviderAddress" Padding="12,10"
                  FontFamily="{StaticResource BodyFace}" CornerRadius="12" TextChanged="AddressChanged"
                  IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" KeyDown="OnInput"/>
+        <Expander x:Name="PluginList" Header="Plugin repositories" Visibility="Collapsed"
+                  HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+            <StackPanel Spacing="8">
+                <TextBlock Text="Only the server list is available in this preview." TextWrapping="Wrap"
+                           Foreground="{StaticResource SecondaryText}"/>
+                <ScrollViewer MaxHeight="100" HorizontalScrollMode="Disabled">
+                    <ItemsControl x:Name="Repositories" AutomationProperties.AutomationId="ProfileRepositories">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Label}" TextWrapping="Wrap" Margin="0,3"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </StackPanel>
+        </Expander>
         <TextBlock x:Name="Error" Visibility="Collapsed" TextWrapping="Wrap" Foreground="#FF9999"
                    AutomationProperties.LiveSetting="Polite"/>
         <ProgressBar x:Name="BusyBar" Visibility="Collapsed" IsIndeterminate="True"/>

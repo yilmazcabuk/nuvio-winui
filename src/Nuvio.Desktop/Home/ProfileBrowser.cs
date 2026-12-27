@@ -71,7 +71,7 @@ internal sealed class ProfileBrowser
 
     private async Task<bool> ConfigureAsync()
     {
-        var dialog = new ProviderDialog(profile.Catalog, model.Lifetime) { XamlRoot = screen.XamlRoot };
+        var dialog = new ProviderDialog(profile.Catalog, profile.Sync?.Providers, model.Lifetime) { XamlRoot = screen.XamlRoot };
         home.SetCovered(true);
         try { await dialog.ShowAsync(); }
         finally
