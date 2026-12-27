@@ -1,5 +1,13 @@
 # Windows release feed
 
+## Check for a Windows build
+
+Open **Profile → Check for updates**. The installed version and release channel appear above the manual check. The initial channel is **All releases**. **Stable** excludes previews. **Beta** includes eligible stable builds. The channel and the optional launch check are device preferences.
+
+**Check when I open Nuvio** is off initially. With it enabled, the first open profile starts one check per process. An available release adds a small dot to the profile button and the new version to the menu. **Later** dismisses that tag. A manual check can bring it back. The preview does not schedule a background task, post a Windows toast or send profile data to the feed.
+
+Choose **Download** to stage the matching x64 MSI. Choose **Install** separately to close Nuvio and open Windows Installer. Closing the dialog instead discards the download. Isolated test profiles cannot install updates. If a check fails, the current release remains usable.
+
 ## Deployment status
 
 **A public feed and a signed two-version rehearsal are still required before rollout.** On 27 December 2026 the source repository `yilmazcabuk/nuvio-winui` was private. An anonymous request to its releases endpoint returned HTTP 404. The authenticated release list was empty. The preview reports an unavailable feed in this case. A failed check never means that the installation is up to date.
@@ -51,7 +59,7 @@ The [release policy](../src/Nuvio.Domain/Updates/DesktopUpdate.cs) requires both
 
 The [adapter](../src/Nuvio.Infrastructure/Updates/GitHubUpdates.cs) checks one anonymous page of up to 100 releases. It accepts exact repository and tag paths, follows asset redirects only to the allowed HTTPS GitHub asset hosts and bounds response sizes. It rejects missing or ambiguous checksum records and conflicting release digests. The MSI must match the declared size and SHA-256. A [read lock](../src/Nuvio.Infrastructure/Updates/StagedUpdate.cs) covers verification through process launch.
 
-The [application service](../src/Nuvio.Application/Updates/UpdateService.cs) can suppress the in-app notice for a dismissed tag. A manual check can show it again. The service schedules no Windows background notifications. An explicit install request first awaits pending writes. Cancellation, failed verification, failed save or failed process launch discards the staged download. A launched installer keeps the file. A later download attempts to reclaim single-MSI staging folders older than seven days. A process launch alone does not establish successful installation.
+The [application service](../src/Nuvio.Application/Updates/UpdateService.cs) can suppress the in-app notice for a dismissed tag. A manual check can show it again. The service schedules no Windows background notifications. An explicit install request checks [Windows trust](https://learn.microsoft.com/en-us/windows/win32/api/wintrust/nf-wintrust-winverifytrust) for the current executable and MSI. They must share the same signing certificate. The [Windows adapter](../src/Nuvio.Windows/Updates/WindowsUpdateInstaller.cs) also checks the product, manufacturer, UpgradeCode and expected numeric version before draining the active profile. A certificate change requires a separately verified manual upgrade. Cancellation, failed verification, failed save or failed process launch discards the staged download. A launched installer keeps the file. A later download attempts to reclaim single-MSI staging folders older than seven days. A process launch alone does not establish successful installation.
 
 ## Verification
 
