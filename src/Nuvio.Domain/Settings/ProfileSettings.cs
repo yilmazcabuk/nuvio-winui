@@ -24,9 +24,11 @@ public static class PlaybackLanguages
 
     public static IReadOnlyList<string> Audio { get; } = Array.AsReadOnly<string>(["default", "device", .. Tags]);
     public static IReadOnlyList<string> Subtitles { get; } = Array.AsReadOnly<string>(["none", "device", .. Tags]);
+    public static IReadOnlyList<string> Secondary { get; } = Array.AsReadOnly<string>(["none", .. Tags]);
 
     public static bool IsAudio(string? value) => value != null && Audio.Contains(value);
     public static bool IsSubtitle(string? value) => value != null && Subtitles.Contains(value);
+    public static bool IsSecondary(string? value) => value != null && Secondary.Contains(value);
 }
 
 public sealed record ProfileSettings(
@@ -49,7 +51,9 @@ public sealed record ProfileSettings(
     bool UseEpisodeThumbnails = true,
     bool BlurNextUp = false,
     bool ShowPremieres = true,
-    bool ResumePromptOnLaunch = true)
+    bool ResumePromptOnLaunch = true,
+    string SecondaryAudioLanguage = "none",
+    string SecondarySubtitleLanguage = "none")
 {
     public static IReadOnlyList<int> RotationIntervals { get; } = Array.AsReadOnly<int>([5, 8, 12, 20, 30]);
 
@@ -57,7 +61,9 @@ public sealed record ProfileSettings(
         RotationIntervals.Contains(RotationSeconds) && Enum.IsDefined(Sort) && Enum.IsDefined(Filter) &&
         Enum.IsDefined(WatchStyle) && Enum.IsDefined(WatchOrder) && Enum.IsDefined(WatchAction) &&
         Enum.IsDefined(ColorTheme) && PlaybackLanguages.IsAudio(PreferredAudioLanguage) &&
-        PlaybackLanguages.IsSubtitle(PreferredSubtitleLanguage);
+        PlaybackLanguages.IsSubtitle(PreferredSubtitleLanguage) &&
+        PlaybackLanguages.IsSecondary(SecondaryAudioLanguage) &&
+        PlaybackLanguages.IsSecondary(SecondarySubtitleLanguage);
 
     public bool CanRotate(bool animationsEnabled) => RotateFeatured && animationsEnabled;
 
