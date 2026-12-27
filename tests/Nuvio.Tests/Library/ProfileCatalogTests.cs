@@ -165,6 +165,28 @@ public sealed class ProfileCatalogTests : IDisposable
         Assert.Equal("https://one.test/manifest.json", restored.Current!.Manifest);
     }
 
+    [Fact]
+    public async Task DeferredInstallationRestoresExactShelvesAndRejectsRemovedProviders()
+    {
+        var handler = new Responses { Manifest = Both };
+        using var provider = new AddonStreamProvider(handler);
+        var catalog = new ProfileCatalog(new(provider), Store());
+        await catalog.InstallAsync("https://example.test", deferPages: true);
+        Assert.Equal(1, handler.Calls);
+        var installed = catalog.Installed;
+        var feed = new Nuvio.Application.Catalog.CatalogFeed(catalog.Streams.Pages!, installed);
+        await feed.LoadAsync(_ => { }, default);
+        await catalog.CacheAsync(installed, feed, default);
+        var restart = new ProfileCatalog(new(provider), Store());
+        await restart.RestoreAsync();
+        var cached = new Nuvio.Application.Catalog.CatalogFeed(restart.Streams.Pages!, restart.Installed);
+        Assert.Equal(2, cached.Rows.Count);
+        Assert.All(cached.Rows, row => Assert.Equal(row.Request.Catalog.Type, Assert.Single(row.Titles).CatalogType()));
+        await catalog.DisconnectAsync();
+        await catalog.CacheAsync(installed, feed, default);
+        Assert.Null(await Store().ReadAsync(default));
+    }
+
     private sealed class Responses : HttpMessageHandler
     {
         public int Calls { get; private set; }

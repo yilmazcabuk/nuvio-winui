@@ -11,6 +11,7 @@ public sealed class CatalogRow(CatalogRequest request, IReadOnlyList<LibraryTitl
     private int offset;
     public CatalogRequest Request => request;
     public IReadOnlyList<LibraryTitle> Titles { get; private set; } = cached;
+    public IReadOnlyList<LibraryTitle> FirstPage { get; private set; } = cached;
     public bool Failed { get; private set; }
     public bool Finished { get; private set; }
     public bool Loading => Volatile.Read(ref reading) == 1;
@@ -25,6 +26,7 @@ public sealed class CatalogRow(CatalogRequest request, IReadOnlyList<LibraryTitl
             var before = offset == 0 ? Array.Empty<LibraryTitle>() : Titles;
             var merged = before.Concat(result).DistinctBy(item => item.CatalogKey()).ToArray();
             Finished = !request.Catalog.SupportsSkip || merged.Length == before.Count || offset + result.Count >= 5000;
+            if (offset == 0) FirstPage = merged;
             offset += result.Count;
             Titles = merged;
             Failed = false;
@@ -52,8 +54,7 @@ public sealed class CatalogFeed
                 .Where(c => query.Length == 0 ? !c.RequiresExtras : c.SupportsSearch)
                 .DistinctBy(c => (c.Type, c.Id)).Take(32))
             {
-                var cache = query.Length == 0 && seeded.Add(entry.Type)
-                    ? addon.Titles.Where(t => t.CatalogType() == entry.Type).ToArray() : [];
+                var cache = query.Length == 0 ? addon.Seed(entry, seeded.Add(entry.Type)) : [];
                 rows.Add(new(new(addon.Manifest, entry, Query: query), cache));
             }
         }

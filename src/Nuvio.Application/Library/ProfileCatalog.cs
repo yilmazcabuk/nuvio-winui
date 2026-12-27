@@ -4,10 +4,34 @@ using Nuvio.Domain.Streams;
 
 namespace Nuvio.Application.Library;
 
+public sealed record CatalogSlice(string Type, string Id, int Count);
+
 public sealed class SavedCatalog(string manifest, IReadOnlyList<LibraryTitle> titles)
 {
     public string Manifest { get; } = manifest;
-    public IReadOnlyList<LibraryTitle> Titles { get; } = titles;
+    private IReadOnlyList<CatalogSlice> slices = [];
+    public IReadOnlyList<LibraryTitle> Titles { get; private set; } = titles;
+    public IReadOnlyList<CatalogSlice> Slices { get => slices; init => slices = value; }
+
+    internal IReadOnlyList<LibraryTitle> Seed(AddonCatalog row, bool first)
+    {
+        if (Slices.Count == 0)
+            return first ? Titles.Where(t => t.CatalogType() == row.Type).ToArray() : [];
+        int offset = 0;
+        foreach (var slice in Slices)
+        {
+            if (slice.Type == row.Type && slice.Id == row.Id)
+                return Titles.Skip(offset).Take(slice.Count).ToArray();
+            offset += slice.Count;
+        }
+        return [];
+    }
+
+    internal void Accept(SavedCatalog snapshot)
+    {
+        Titles = snapshot.Titles;
+        slices = snapshot.Slices;
+    }
     public IReadOnlyList<AddonCatalog> Catalogs { get; init; } = [];
     public bool Enabled { get; init; } = true;
     public IReadOnlyList<SavedCatalog> Others { get; init; } = [];

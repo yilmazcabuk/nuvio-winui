@@ -7,6 +7,9 @@ namespace Nuvio.Application.Streams;
 public sealed class StreamDiscoveryService(IStreamProvider provider)
 {
     public CatalogPages? Pages { get; } = provider is ICatalogPages source ? new CatalogPages(source) : null;
+    internal Task<IReadOnlyList<AddonCatalog>> DescribeAsync(string manifest, CancellationToken ct) =>
+        provider.CatalogsAsync(manifest, ct);
+
     public string ValidateProvider(string url) => provider.ValidateProvider(url);
 
     public async Task<IReadOnlyList<LibraryTitle>> CatalogAsync(
