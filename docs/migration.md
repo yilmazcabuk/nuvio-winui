@@ -46,7 +46,7 @@ The tool selects one slot from 1 through 6. Missing stores are allowed when at l
 | `nuvio_library_display_settings.properties` | `library_display_settings_payload_N` | Library order in `settings.json`. Supports `DEFAULT`, `TITLE_ASC`, `TITLE_DESC`, `ADDED_ASC` and `ADDED_DESC`. Other orders display as default and survive untouched exports. |
 | `nuvio_library.properties` | `library_N` | Movie and series IDs, names, types, saved timestamps, descriptions, release info, genres, poster shape and rating in `saved-library-N.bin`. No pending revisions or sync cursor. |
 | `nuvio_watch_progress.properties` | `watch_progress_N` | Movie or numbered episode identity, title, progress key, position, duration, timestamp, percentage and completion in `playback-N.json`. The guest treats `trakt_history` and `trakt_show_progress` as history only. |
-| `nuvio_watched.properties` | `watched_N` | [First-party watched items][watched] for movies and individual episodes. The guest combines these with matching checkpoints in `playback-N.json`. Export leaves the original watched file byte for byte intact. |
+| `nuvio_watched.properties` | `watched_N` | [First-party watched items][watched] for movies and individual episodes. The guest combines these with matching checkpoints in `playback-N.json`. Export can add or remove individual marks for the selected slot. |
 | `nuvio_continue_watching_preferences.properties` | `continue_watching_preferences_N` | [Continue Watching][watching] visibility, Card/Wide/Poster style, ordering, click action, furthest episode preference, unaired episodes, episode thumbnails, Next Up blur, premieres and the resume prompt at launch. |
 | `nuvio_theme_settings.properties` | `selected_theme_N`, `amoled_enabled_N` | [Named theme and pure black background][theme]. Custom color data stays in the Kotlin copy. |
 | `nuvio_search_history.properties` | `recent_searches_enabled_N` | [Remember recent searches][search] toggle only. Neither client receives the other client's query text. |
@@ -66,7 +66,9 @@ The tool rejects ambiguous aliases and generated keys that collide with another 
 
 ### Returning guest changes
 
-**Edits to watched-only entries cannot be exported.** Clearing a watched mark or changing an entry without a Kotlin checkpoint stops export before it creates a directory. Rollback remains available. An ordinary replay can update an eligible existing checkpoint without modifying the separate watched file.
+**A manual mark keeps the original checkpoint intact.** Export copies the guest's recorded mark time, title and video ID into the selected watched list. If needed it creates the missing watched file or slot. Clearing a clean first-party mark reveals its underlying partial checkpoint. Clearing a standalone mark removes the entry entirely. The guest keeps its local undo information. A replay can update an eligible existing checkpoint without modifying the separate watched file.
+
+Export checks [Kotlin's watched aliases][aliases] and refuses conflicting pending changes, whole-series or sibling overlays, and deletions that would discard extra metadata. It also stops if a change would copy protected title data into a plaintext mark, alter an automatic completion, combine a checkpoint edit with a manual mark, require a new checkpoint or guess a timestamp. A failed export leaves the destination absent and the protected backup available for rollback.
 
 Export patches the supported preferences you changed and playback timing or completion on existing eligible rows. If a preference was missing, the tool creates only the needed store and key. Export refuses additions or removals of saved titles, changed playback identities, edits to dirty or history-only rows, and unsupported manual watch changes. Guest-only fields such as play counts, title metadata edits and other settings stay in the workspace. Unknown JSON fields, versions, sets, other slots, pending operations and cursors remain in the Kotlin copy. Export never enqueues a sync change. An unchanged export preserves the original file bytes.
 
@@ -132,6 +134,7 @@ The Kotlin source reference is pinned to `ad7db437`. See [desktop storage][stora
 [watching]: https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/commonMain/kotlin/com/nuvio/app/features/watchprogress/ContinueWatchingPreferencesRepository.kt
 [watched]: https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/commonMain/kotlin/com/nuvio/app/features/watched/StoredWatchedPayload.kt
 [mark]: https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/commonMain/kotlin/com/nuvio/app/features/watched/WatchedItemSerializer.kt
+[aliases]: https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/domain/src/commonMain/kotlin/com/nuvio/app/features/watched/WatchedHistory.kt#L110-L139
 [dismissals]: https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/domain/src/commonMain/kotlin/com/nuvio/app/features/watchprogress/ContinueWatchingItem.kt#L53-L57
 [theme]: https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/ThemeSettingsStorage.kt
 [search]: https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/commonMain/kotlin/com/nuvio/app/features/search/SearchHistoryStorage.kt
