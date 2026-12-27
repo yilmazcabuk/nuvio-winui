@@ -87,7 +87,12 @@ internal static class AddonPayload
             var title = Label(item, "title") ?? Label(item, "name");
             if (!ValidId(id) || title is null || Value(item, "available").ValueKind == JsonValueKind.False ||
                 !Number(item, "season", out var season) || !Number(item, "episode", out var episode)) continue;
-            episodes.Add(new Episode(id, season, episode, title));
+            var released = Text(item, "released");
+            episodes.Add(new Episode(id, season, episode, title)
+            {
+                Released = DateTimeOffset.TryParse(released, CultureInfo.InvariantCulture,
+                    DateTimeStyles.AssumeUniversal, out var date) ? date : null
+            });
         }
         return episodes;
     }
