@@ -7,7 +7,7 @@ internal static unsafe partial class MpvNative
 {
     private const string Library = "libmpv-2.dll";
 
-    internal enum Format { String = 1, Flag = 3, Double = 5 }
+    internal enum Format { String = 1, Flag = 3, Int64 = 4, Double = 5 }
     internal enum EventId { None, Shutdown, EndFile = 7, FileLoaded = 8, PropertyChange = 22 }
     internal enum Parameter { Api = 1, Size = 17, Format = 18, Stride = 19, Pixels = 20 }
 
@@ -56,6 +56,12 @@ internal static unsafe partial class MpvNative
 
     [LibraryImport(Library, EntryPoint = "mpv_set_option_string", StringMarshalling = StringMarshalling.Utf8)]
     internal static partial int Option(nint player, string name, string value);
+
+    [LibraryImport(Library, EntryPoint = "mpv_get_property_string", StringMarshalling = StringMarshalling.Utf8)]
+    internal static partial nint GetString(nint player, string name);
+
+    [LibraryImport(Library, EntryPoint = "mpv_free")]
+    internal static partial void Free(nint data);
 
     [LibraryImport(Library, EntryPoint = "mpv_observe_property", StringMarshalling = StringMarshalling.Utf8)]
     internal static partial int Observe(nint player, ulong id, string name, Format format);

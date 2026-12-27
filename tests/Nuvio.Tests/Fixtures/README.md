@@ -1,4 +1,14 @@
-# Competing audio tracks
+# Competing tracks
+
+`captions.mkv` combines the same audio fixture with two embedded English ASS drawings. The default full translation paints blue. Only the red drawing has the forced disposition. Save the output of `Caption("FF0000")` and `Caption("0000FF")` in the test below as `full.ass` and `forced.ass`. Then run this command.
+
+```powershell
+ffmpeg -i languages.mp4 -i full.ass -i forced.ass -map 0 -map 1 -map 2 -c copy `
+    -metadata:s:s:0 language=eng -metadata:s:s:1 language=eng `
+    -disposition:s:0 default -disposition:s:1 forced captions.mkv
+```
+
+## Competing audio tracks
 
 [TrackLanguageTests](../Player/TrackLanguageTests.cs) uses `languages.mp4` to check which audio stream the player selects. It contains four seconds of black frames with silent mono AAC tracks in English (default), Slovak and Czech, in that order. The file has no external content. The tests use the checked-in file and require no encoder.
 

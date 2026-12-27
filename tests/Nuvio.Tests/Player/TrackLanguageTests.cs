@@ -129,6 +129,34 @@ public sealed class TrackLanguageTests
         Assert.Fail($"Expected {expected}, got {player.Snapshot.AudioLanguage ?? "no audio tag"}.");
     }
 
+    [Theory]
+    [InlineData("en", "en", true, true)]
+    [InlineData("en", "forced", true, true)]
+    [InlineData("en", "en", false, false)]
+    [InlineData("cs", "en", true, false)]
+    public async Task EmbeddedDispositionDistinguishesFullFromForcedCaptions(
+        string audio, string subtitle, bool useForced, bool red)
+    {
+        var prefs = new TrackLanguages(audio, subtitle, useForcedSubtitles: useForced);
+        var video = Path.Combine(AppContext.BaseDirectory, "Fixtures", "captions.mkv");
+        await using var player = new MpvPlayerFactory(prefs).Create(video, TimeSpan.FromSeconds(1));
+        player.SetPaused(true);
+        var frame = new byte[player.Width * player.Height * 4];
+        var timer = Stopwatch.StartNew();
+        while (timer.Elapsed < TimeSpan.FromSeconds(6))
+        {
+            Assert.Null(player.Snapshot.Error);
+            if (player.Snapshot is { IsReady: true, IsPaused: true } && player.TryCopyFrame(frame) &&
+                CaptionIsRed(frame, player.Width, player.Height) is { } result)
+            {
+                Assert.Equal(red, result);
+                return;
+            }
+            await Task.Delay(20);
+        }
+        Assert.Fail("Expected embedded captions on the paused frame.");
+    }
+
     // ASS drawings make language selection visible without depending on installed fonts.
     private static string Caption(string color) => $$"""
         [Script Info]

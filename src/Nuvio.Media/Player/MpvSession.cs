@@ -14,6 +14,7 @@ internal sealed unsafe class MpvSession : IDisposable
     private nint _client;
     private nint _renderer;
     private GCHandle _signal;
+    private TrackLanguages? _languages;
 
     internal void Open(string source, PlaybackSnapshot initial, AutoResetEvent wake, TrackLanguages? languages)
     {
@@ -63,13 +64,37 @@ internal sealed unsafe class MpvSession : IDisposable
         var device = CultureInfo.CurrentUICulture.Name;
         if (languages.AudioTargets(device) is { Count: > 0 } audio)
             Configure("alang", LanguageList(audio));
-        if (languages.SubtitleTargets(device) is not { Count: > 0 } subtitles)
+        // Wait for the actual audio choice before enabling captions. A forced track can be
+        // absent or have the same language tag as a full translation.
+        Configure("sid", "no");
+        _languages = languages;
+    }
+
+    private string? ReadString(string key)
+    {
+        var value = GetString(_client, key);
+        if (value == 0) return null;
+        try { return Marshal.PtrToStringUTF8(value); }
+        finally { Free(value); }
+    }
+
+    private void SelectCaptions()
+    {
+        if (_languages == null || !int.TryParse(ReadString("track-list/count"), CultureInfo.InvariantCulture,
+                out var count) || count is < 1 or > 512) return;
+        var tracks = new List<SubtitleTrack>();
+        for (var index = 0; index < count; index++)
         {
-            Configure("sid", "no");
-            return;
+            var prefix = FormattableString.Invariant($"track-list/{index}/");
+            if (ReadString(prefix + "type") != "sub" ||
+                !long.TryParse(ReadString(prefix + "id"), CultureInfo.InvariantCulture, out var id)) continue;
+            tracks.Add(new(id, ReadString(prefix + "lang"), ReadString(prefix + "title"),
+                ReadString(prefix + "forced") == "yes"));
         }
-        Configure("slang", LanguageList(subtitles));
-        Configure("subs-with-matching-audio", "yes");
+        if (tracks.Count == 0) return;
+        var selected = SubtitleSelection.Choose(_languages, CultureInfo.CurrentUICulture.Name,
+            ReadString("current-tracks/audio/lang"), tracks);
+        if (selected is { } sid) Check(SetAsync(_client, 0, "sid", Format.Int64, &sid));
     }
 
     private static string LanguageList(IReadOnlyList<string> targets)
@@ -123,6 +148,7 @@ internal sealed unsafe class MpvSession : IDisposable
                 case EventId.Shutdown:
                     throw new InvalidOperationException("The player stopped unexpectedly.");
                 case EventId.FileLoaded:
+                    SelectCaptions();
                     snapshot = snapshot with { IsReady = true };
                     break;
                 case EventId.EndFile:
