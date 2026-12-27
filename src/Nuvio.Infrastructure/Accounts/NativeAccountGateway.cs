@@ -11,7 +11,8 @@ using Nuvio.Domain.Library;
 namespace Nuvio.Infrastructure.Accounts;
 
 /// <summary>Requires a dedicated client with automatic redirects and cookies disabled.</summary>
-public sealed partial class NativeAccountGateway(HttpClient client, ISessionStore? store = null) : IAccountGateway
+public sealed partial class NativeAccountGateway(HttpClient client, ISessionStore? store = null,
+    bool allowLegacy = false) : IAccountGateway
 {
     private const string DiscoveryPath = "/.well-known/nuvio";
     private static readonly JsonSerializerOptions Json = new()
@@ -23,9 +24,10 @@ public sealed partial class NativeAccountGateway(HttpClient client, ISessionStor
     private static readonly object Device = new { ClientName = "Nuvio", Platform = "Windows", DeviceName = "Windows" };
 
     private sealed record Discovery(
-        int Version, string Service, string ApiVersion, bool SelfHosted, string BackendUrl, Capabilities Capabilities);
-    private sealed record Capabilities(bool EmailPasswordAuth, bool TvLogin, bool SignupEnabled);
-    private sealed record User(string Id, string Email);
+        int Version, string Service, bool SelfHosted, string BackendUrl, Capabilities Capabilities,
+        string? ApiVersion = null, string? PublishableKey = null);
+    private sealed record Capabilities(bool EmailPasswordAuth, bool TvLogin = false, bool SignupEnabled = false);
+    private sealed record User(string Id, string Email, bool IsAnonymous = false);
     private sealed record Tokens(string AccessToken, string RefreshToken, User User);
     private sealed record Challenge(string Code, string DeviceNonce, int PollIntervalSeconds, DateTimeOffset ExpiresAt);
     private sealed record LinkStatus(string Status, DateTimeOffset ExpiresAt, int PollIntervalSeconds);
@@ -52,29 +54,35 @@ public sealed partial class NativeAccountGateway(HttpClient client, ISessionStor
         return result;
     }
 
-    public async Task<IAccountEndpoint> DiscoverAsync(string server, CancellationToken ct) =>
-        await DiscoverEndpointAsync(server, ct).ConfigureAwait(false);
+    // Only native endpoints may receive a saved refresh token, even when discovery changes.
+    private async Task<Endpoint> DiscoverEndpointAsync(string server, CancellationToken ct) =>
+        await DiscoverAsync(server, ct).ConfigureAwait(false) as Endpoint ??
+            throw new AccountException("Saved sign-ins require the native Nuvio API.");
 
-    private async Task<Endpoint> DiscoverEndpointAsync(string server, CancellationToken ct)
+    public async Task<IAccountEndpoint> DiscoverAsync(string server, CancellationToken ct)
     {
         var address = BaseAddress(server, input: true);
         var info = await RequestAsync<Discovery>(address + DiscoveryPath, null, null, ct).ConfigureAwait(false);
-        if (info.Version != 2 || !info.SelfHosted || info.ApiVersion != "v1" ||
-            !info.Service.Equals("nuvio", StringComparison.OrdinalIgnoreCase))
+        if (!info.SelfHosted || !info.Service.Equals("nuvio", StringComparison.OrdinalIgnoreCase))
             throw new AccountException("This server does not support the native Nuvio API.");
         // Discovery must never direct a password, PIN or token to a different destination.
         if (BaseAddress(info.BackendUrl, input: false) != address)
             throw new AccountException("The server advertised a different address. Check the server URL.");
-        return new Endpoint(this, address, info.Capabilities);
+        if (info.Version == 2 && info.ApiVersion == "v1") return new Endpoint(this, address, info.Capabilities);
+        if (allowLegacy && info.Version == 1 && info.Capabilities.EmailPasswordAuth &&
+            new Uri(address).IdnHost.TrimEnd('.') != "api.nuvio.tv" && IsPublicKey(info.PublishableKey))
+            return new LegacyEndpoint(this, address, info.PublishableKey!);
+        throw new AccountException("This server does not support a compatible Nuvio API.");
     }
 
     private async Task<T> RequestAsync<T>(string address, object? body, string? bearer, CancellationToken ct,
-        HttpMethod? method = null)
+        HttpMethod? method = null, string? publicKey = null)
     {
         ct.ThrowIfCancellationRequested();
         using var request = new HttpRequestMessage(method ?? (body == null ? HttpMethod.Get : HttpMethod.Post), address);
         if (body != null) request.Content = JsonContent.Create(body, body.GetType(), options: Json);
         if (bearer != null) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearer);
+        if (publicKey != null) request.Headers.Add("apikey", publicKey);
         try
         {
             // Full library and history snapshots can exceed the normal client response cap.
@@ -105,7 +113,7 @@ public sealed partial class NativeAccountGateway(HttpClient client, ISessionStor
                     HttpStatusCode.TooManyRequests => "Too many requests. Try again later.",
                     _ => $"Nuvio server request failed (HTTP {(int)response.StatusCode})."
                 });
-            if (typeof(T) == typeof(bool) && response.StatusCode == HttpStatusCode.NoContent)
+            if (typeof(T) == typeof(bool) && (response.StatusCode == HttpStatusCode.NoContent || publicKey != null))
                 return (T)(object)true;
             if (deadline != null)
             {
