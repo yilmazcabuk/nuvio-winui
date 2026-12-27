@@ -4,6 +4,25 @@ public enum LibrarySort { Default, AddedDescending, AddedAscending, TitleAscendi
 
 public enum LibraryFilter { All, Watched, Unwatched }
 
+public static class PlaybackLanguages
+{
+    // Keep the same language codes and order as the desktop PlaybackLanguage choices.
+    private static readonly string[] Tags =
+    [
+        "af", "sq", "am", "ar", "hy", "az", "eu", "be", "bn", "bs", "bg", "my", "ca", "zh", "zh-CN", "zh-TW",
+        "hr", "cs", "da", "nl", "en", "et", "tl", "fi", "fr", "gl", "ka", "de", "el", "gu", "he", "hi",
+        "hu", "is", "id", "ga", "it", "ja", "kn", "kk", "km", "ko", "lo", "lv", "lt", "mk", "ms", "ml",
+        "mt", "mr", "mn", "ne", "no", "pa", "fa", "pl", "pt", "pt-BR", "ro", "ru", "sr", "si", "sk", "sl",
+        "es", "es-419", "sw", "sv", "ta", "te", "th", "tr", "uk", "ur", "uz", "vi", "cy", "zu"
+    ];
+
+    public static IReadOnlyList<string> Audio { get; } = Array.AsReadOnly<string>(["default", "device", .. Tags]);
+    public static IReadOnlyList<string> Subtitles { get; } = Array.AsReadOnly<string>(["none", "device", .. Tags]);
+
+    public static bool IsAudio(string? value) => value != null && Audio.Contains(value);
+    public static bool IsSubtitle(string? value) => value != null && Subtitles.Contains(value);
+}
+
 public sealed record ProfileSettings(
     bool RotateFeatured = true,
     int RotationSeconds = 8,
@@ -13,13 +32,16 @@ public sealed record ProfileSettings(
     LibraryFilter Filter = LibraryFilter.All,
     ProfileTheme ColorTheme = ProfileTheme.White,
     bool Amoled = false,
-    bool RecentSearchesEnabled = false)
+    bool RecentSearchesEnabled = false,
+    string PreferredAudioLanguage = "device",
+    string PreferredSubtitleLanguage = "none")
 {
     public static IReadOnlyList<int> RotationIntervals { get; } = Array.AsReadOnly<int>([5, 8, 12, 20, 30]);
 
     public bool IsValid() =>
         RotationIntervals.Contains(RotationSeconds) && Enum.IsDefined(Sort) && Enum.IsDefined(Filter) &&
-        Enum.IsDefined(ColorTheme);
+        Enum.IsDefined(ColorTheme) && PlaybackLanguages.IsAudio(PreferredAudioLanguage) &&
+        PlaybackLanguages.IsSubtitle(PreferredSubtitleLanguage);
 
     public bool CanRotate(bool animationsEnabled) => RotateFeatured && animationsEnabled;
 }

@@ -13,8 +13,10 @@ public enum PreferenceFields
     ColorTheme = 64,
     Amoled = 128,
     RecentSearchesEnabled = 256,
+    PreferredAudioLanguage = 512,
+    PreferredSubtitleLanguage = 1024,
     All = RotateFeatured | RotationSeconds | ShowContinueWatching | StartFullscreen | Sort | Filter |
-        ColorTheme | Amoled | RecentSearchesEnabled
+        ColorTheme | Amoled | RecentSearchesEnabled | PreferredAudioLanguage | PreferredSubtitleLanguage
 }
 
 public sealed record ProfileSettingsState(ProfileSettings Value, PreferenceFields Pending = PreferenceFields.None)
@@ -60,6 +62,8 @@ public sealed record ProfileSettingsState(ProfileSettings Value, PreferenceField
         if (before.ColorTheme != after.ColorTheme) result |= PreferenceFields.ColorTheme;
         if (before.Amoled != after.Amoled) result |= PreferenceFields.Amoled;
         if (before.RecentSearchesEnabled != after.RecentSearchesEnabled) result |= PreferenceFields.RecentSearchesEnabled;
+        if (before.PreferredAudioLanguage != after.PreferredAudioLanguage) result |= PreferenceFields.PreferredAudioLanguage;
+        if (before.PreferredSubtitleLanguage != after.PreferredSubtitleLanguage) result |= PreferenceFields.PreferredSubtitleLanguage;
         return result;
     }
 
@@ -75,6 +79,10 @@ public sealed record ProfileSettingsState(ProfileSettings Value, PreferenceField
             ColorTheme = fields.HasFlag(PreferenceFields.ColorTheme) ? source.ColorTheme : target.ColorTheme,
             Amoled = fields.HasFlag(PreferenceFields.Amoled) ? source.Amoled : target.Amoled,
             RecentSearchesEnabled = fields.HasFlag(PreferenceFields.RecentSearchesEnabled)
-                ? source.RecentSearchesEnabled : target.RecentSearchesEnabled
+                ? source.RecentSearchesEnabled : target.RecentSearchesEnabled,
+            PreferredAudioLanguage = fields.HasFlag(PreferenceFields.PreferredAudioLanguage)
+                ? source.PreferredAudioLanguage : target.PreferredAudioLanguage,
+            PreferredSubtitleLanguage = fields.HasFlag(PreferenceFields.PreferredSubtitleLanguage)
+                ? source.PreferredSubtitleLanguage : target.PreferredSubtitleLanguage
         };
 }
