@@ -193,7 +193,7 @@ public sealed partial class MainWindow : Window
         Root.IsHitTestVisible = false;
         var pending = signIn?.StopAsync() ?? Task.CompletedTask;
         if (Screen.Content is ProfilePicker picker) picker.Cancel();
-        var stop = browser?.StopAsync() ?? stopping;
+        var stop = browser?.StopAsync(exitingApp: true) ?? stopping;
         var disconnect = account == null ? logout ?? Task.CompletedTask : LogoutAsync(closing: true);
         DispatcherQueue.TryEnqueue(async () =>
         {

@@ -61,7 +61,7 @@ internal sealed class PlaybackHost
         finally { writing = false; }
     }
 
-    public Task CloseAsync()
+    public Task CloseAsync(bool exitingApp)
     {
         if (!closing)
         {
@@ -71,6 +71,6 @@ internal sealed class PlaybackHost
             if (view != null) view.Paused -= OnCheckpoint;
             view?.Detach();
         }
-        return coordinator.CloseAsync();
+        return coordinator.CloseAsync(exitingApp);
     }
 }

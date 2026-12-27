@@ -277,10 +277,10 @@ internal sealed class ProfileBrowser
 
     private void SaveFailed() => model.Error = "Could not save your playback position on this PC.";
 
-    private async Task ClosePlayerAsync()
+    private async Task ClosePlayerAsync(bool exitingApp = false)
     {
         if (playback == null) return;
-        try { await playback.CloseAsync(); }
+        try { await playback.CloseAsync(exitingApp); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException) { SaveFailed(); }
         finally
         {
@@ -298,9 +298,9 @@ internal sealed class ProfileBrowser
         model.Cancel();
     }
 
-    public Task StopAsync()
+    public Task StopAsync(bool exitingApp = false)
     {
         Cancel();
-        return Task.WhenAll(ClosePlayerAsync(), model.WhenIdleAsync());
+        return Task.WhenAll(ClosePlayerAsync(exitingApp), model.WhenIdleAsync());
     }
 }

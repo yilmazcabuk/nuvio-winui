@@ -21,7 +21,7 @@ namespace Nuvio.Desktop;
 
 internal sealed record ProfileServices(BrowseLibrary Library, ProfileCatalog Catalog,
     SavedLibraryService Saved, ProfileSettingsService Settings, ProfileSyncService? Sync, NextUpResolver NextUp,
-    Func<PlaybackCoordinator> CreatePlayback);
+    ResumePrompt Prompt, Func<PlaybackCoordinator> CreatePlayback);
 
 /// <summary>Composition root. The remaining desktop code works with application services.</summary>
 internal sealed class DesktopServices : IDisposable
@@ -100,8 +100,10 @@ internal sealed class DesktopServices : IDisposable
         var settings = new ProfileSettingsService(new JsonProfileSettingsStore(directory), remote, slot);
         var sync = remote == null ? null : new ProfileSyncService(settings, saved,
             new HistorySyncService(history, slot, remote), new ProfileProviders(remote));
-        return new(new BrowseLibrary(files, progress, slot), catalog, saved, settings, sync, new(catalog, clock),
-            () => new PlaybackCoordinator(progress, new MpvPlayerFactory(settings.Current.TrackLanguages())));
+        var prompt = new ResumePrompt(new JsonResumePromptStore(directory), slot);
+        return new(new BrowseLibrary(files, progress, slot), catalog, saved, settings, sync, new(catalog, clock), prompt,
+            () => new PlaybackCoordinator(progress, new MpvPlayerFactory(settings.Current.TrackLanguages()),
+                settings.Current.ResumePromptOnLaunch ? prompt : null));
     }
 
     public void Dispose()
