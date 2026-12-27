@@ -19,8 +19,12 @@ public sealed record HistoryRow(PlaybackProgress Value,
     public WatchedItem AsWatched()
     {
         var s = Value.Session;
+        // A manual mark during a partial replay keeps the play count, but the remote membership
+        // needs a fresh timestamp so another client can order it after the replay checkpoint.
+        var stamp = Value.Watched?.LastWatchedEpochMs ?? EditedAt;
+        if (Value.ManualCompletion) stamp = Math.Max(stamp, EditedAt);
         return new(s.ParentMetaId, WatchedType ?? HistoryIdentity.Of(s).DefaultType(), s.Title,
-            s.SeasonNumber, s.EpisodeNumber, Value.Watched?.LastWatchedEpochMs ?? EditedAt);
+            s.SeasonNumber, s.EpisodeNumber, stamp);
     }
 
     public bool CanUpload()
@@ -53,7 +57,8 @@ public sealed record HistoryState(IReadOnlyList<HistoryRow> Rows, long Revision 
         var row = (prior ?? new HistoryRow(update)) with { Value = update, EditedAt = now };
         if (row.CanUpload())
         {
-            var watchedChanged = prior?.Value.Watched != update.Watched;
+            var watchedChanged = prior?.Value.Watched != update.Watched ||
+                update.ManualCompletion && prior?.Value.ManualCompletion != true;
             var progressChanged = prior == null ? !row.RemovesProgress() :
                 prior.RemovesProgress() != row.RemovesProgress() ||
                 // Unmarking during a replay must preserve that checkpoint against an older completion.

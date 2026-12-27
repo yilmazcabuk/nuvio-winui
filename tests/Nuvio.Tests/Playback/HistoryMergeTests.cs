@@ -194,6 +194,50 @@ public sealed class HistoryMergeTests
     }
 
     [Fact]
+    public void ManualRewatchDuringReplayPublishesTheEditTimeWithoutCountingAnExtraPlay()
+    {
+        var original = new HistoryMerge(Load(), 2);
+        original.ApplyWatched(Watch with { WatchedAt = 50 }, false);
+        var replay = original.Finish(Cursor);
+        var local = replay.Edit(replay.Rows[0].Value.MarkWatched(true, 300), 300);
+        var pending = Assert.Single(local.Rows);
+        Assert.True(pending.WatchedRevision > 0);
+        Assert.True(pending.RemovesProgress());
+        Assert.Equal(300, pending.AsWatched().WatchedAt);
+        var other = new HistoryMerge(replay, 2);
+        other.ApplyProgress(Remote, true);
+        other.ApplyWatched(pending.AsWatched(), false);
+        var result = Assert.Single(other.Finish(Cursor).Rows).Value;
+        Assert.True(result.IsCompleted);
+        Assert.Equal(1, result.Watched?.PlayCount);
+        Assert.Equal(Remote.Position, result.MarkWatched(false, 400).ResumePosition(0));
+
+        var lostReply = new HistoryMerge(local, 2);
+        lostReply.ApplyWatched(pending.AsWatched(), false);
+        var confirmed = Assert.Single(lostReply.Finish(Cursor).Rows);
+        Assert.Equal(0, confirmed.WatchedRevision);
+        Assert.Equal(new WatchedHistory(1, 300), confirmed.Value.Watched);
+    }
+
+    [Fact]
+    public void GeneratedKeyAdoptsTheNativeFallbackOnlyForTheSameEpisode()
+    {
+        var fresh = PlaybackProgress.Capture(Episode, 45000, 180000, false, 300)!;
+        var state = HistoryState.FromLocal([]).Edit(fresh, 300);
+        var native = Remote with { ProgressKey = "show:1:3" };
+        var merge = new HistoryMerge(state, 2);
+        merge.ApplyProgress(native, false);
+        var adopted = Assert.Single(merge.Finish(Cursor).Rows);
+        Assert.Equal("show:1:3", adopted.AsProgress().ProgressKey);
+        Assert.Equal(45000, adopted.AsProgress().Position);
+        var conflicting = native with { ContentId = "show:1:3", Season = null, Episode = null, ContentType = "movie" };
+        Assert.Throws<HistoryConflictException>(() => merge.ApplyProgress(conflicting, false));
+        Assert.Throws<HistoryConflictException>(() => new HistoryMerge(state, 2).ApplyProgress(
+            Remote with { ProgressKey = fresh.ProgressKey, Episode = 4 }, false));
+        Assert.Equal("show_s1e3", Assert.Single(state.Rows).Value.ProgressKey);
+    }
+
+    [Fact]
     public void ConflictingIdentitiesNeverReplaceAStoredRecord()
     {
         var state = Load();

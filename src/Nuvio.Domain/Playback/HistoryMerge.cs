@@ -155,13 +155,10 @@ public sealed class HistoryMerge
 
         var row = rows[index];
         if (row.WatchedType != null && row.WatchedType != item.ContentType) throw Ambiguous();
-        if (row.WatchedRevision > 0 && row.EditedAt >= stamp)
+        if (row.WatchedRevision > 0 && row.EditedAt >= stamp &&
+            (row.Value.Watched == null || row.AsWatched() != item))
         {
-            var confirmed = row.Value.Watched != null && row.AsWatched() == item;
-            rows[index] = row with
-            {
-                WatchedType = item.ContentType, WatchedRevision = confirmed ? 0 : row.WatchedRevision
-            };
+            rows[index] = row with { WatchedType = item.ContentType };
             return;
         }
         var current = row.Value;
