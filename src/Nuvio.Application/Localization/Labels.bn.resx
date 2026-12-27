@@ -92,6 +92,8 @@
   <data name="ProfileManageProfiles" xml:space="preserve"><value>প্রোফাইল ম্যানেজ করুন</value></data>
   <data name="ProfileWhoIsWatching" xml:space="preserve"><value>কে দেখছেন?</value></data>
   <data name="SettingsAccountSignOut" xml:space="preserve"><value>সাইন আউট</value></data>
+  <data name="SettingsAdvancedRememberLastProfile" xml:space="preserve"><value>শেষ প্রোফাইল মনে রাখুন</value></data>
+  <data name="SettingsAdvancedRememberLastProfileDescription" xml:space="preserve"><value>স্টার্টআপে সর্বশেষ নির্বাচিত প্রোফাইল মনে রাখবেন</value></data>
   <data name="SettingsAppearanceSectionTheme" xml:space="preserve"><value>থিম</value></data>
   <data name="SettingsAppearanceTitle" xml:space="preserve"><value>অ্যাপিয়ারেন্স</value></data>
   <data name="SettingsContinueWatchingResumePromptTitle" xml:space="preserve"><value>অ্যাপ চালুর সময় রিজিউম প্রম্পট</value></data>

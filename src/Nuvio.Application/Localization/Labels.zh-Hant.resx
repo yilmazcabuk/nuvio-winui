@@ -107,6 +107,8 @@
   <data name="ProfileManageProfiles" xml:space="preserve"><value>管理個人檔案</value></data>
   <data name="ProfileWhoIsWatching" xml:space="preserve"><value>誰在觀看？</value></data>
   <data name="SettingsAccountSignOut" xml:space="preserve"><value>登出</value></data>
+  <data name="SettingsAdvancedRememberLastProfile" xml:space="preserve"><value>記住上次的個人檔案</value></data>
+  <data name="SettingsAdvancedRememberLastProfileDescription" xml:space="preserve"><value>啟動時記住上次選取的個人檔案</value></data>
   <data name="SettingsAppearanceSectionTheme" xml:space="preserve"><value>主題</value></data>
   <data name="SettingsAppearanceTitle" xml:space="preserve"><value>外觀</value></data>
   <data name="SettingsContinueWatchingClickActionDetails" xml:space="preserve"><value>開啟詳細資料</value></data>

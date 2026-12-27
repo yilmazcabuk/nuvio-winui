@@ -109,6 +109,8 @@ public enum LabelKey
     ProfileManageProfiles,
     ProfileWhoIsWatching,
     SettingsAccountSignOut,
+    SettingsAdvancedRememberLastProfile,
+    SettingsAdvancedRememberLastProfileDescription,
     SettingsAppearanceReduceMotion,
     SettingsAppearanceSectionTheme,
     SettingsAppearanceTitle,

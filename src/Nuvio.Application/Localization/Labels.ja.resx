@@ -91,6 +91,8 @@
   <data name="ProfileManageProfiles" xml:space="preserve"><value>プロフィールを管理</value></data>
   <data name="ProfileWhoIsWatching" xml:space="preserve"><value>誰が視聴しますか？</value></data>
   <data name="SettingsAccountSignOut" xml:space="preserve"><value>サインアウト</value></data>
+  <data name="SettingsAdvancedRememberLastProfile" xml:space="preserve"><value>最後のプロフィールを記憶</value></data>
+  <data name="SettingsAdvancedRememberLastProfileDescription" xml:space="preserve"><value>起動時に最後に選択したプロフィールを記憶する</value></data>
   <data name="SettingsAppearanceSectionTheme" xml:space="preserve"><value>テーマ</value></data>
   <data name="SettingsAppearanceTitle" xml:space="preserve"><value>外観</value></data>
   <data name="SettingsContinueWatchingResumePromptTitle" xml:space="preserve"><value>起動時に再開プロンプトを表示</value></data>

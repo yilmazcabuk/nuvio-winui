@@ -92,6 +92,8 @@
   <data name="ProfileManageProfiles" xml:space="preserve"><value>Управлявай профилите</value></data>
   <data name="ProfileWhoIsWatching" xml:space="preserve"><value>Кой гледа?</value></data>
   <data name="SettingsAccountSignOut" xml:space="preserve"><value>Излез</value></data>
+  <data name="SettingsAdvancedRememberLastProfile" xml:space="preserve"><value>Запомни последния профил</value></data>
+  <data name="SettingsAdvancedRememberLastProfileDescription" xml:space="preserve"><value>Запомни последно избрания профил при стартиране</value></data>
   <data name="SettingsAppearanceSectionTheme" xml:space="preserve"><value>ТЕМА</value></data>
   <data name="SettingsAppearanceTitle" xml:space="preserve"><value>Външен вид</value></data>
   <data name="SettingsContinueWatchingResumePromptTitle" xml:space="preserve"><value>Подкана за продължаване при стартиране</value></data>

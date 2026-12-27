@@ -93,6 +93,8 @@
   <data name="ProfileManageProfiles" xml:space="preserve"><value>Profielen beheren</value></data>
   <data name="ProfileWhoIsWatching" xml:space="preserve"><value>Wie kijkt er?</value></data>
   <data name="SettingsAccountSignOut" xml:space="preserve"><value>Uitloggen</value></data>
+  <data name="SettingsAdvancedRememberLastProfile" xml:space="preserve"><value>Laatste profiel onthouden</value></data>
+  <data name="SettingsAdvancedRememberLastProfileDescription" xml:space="preserve"><value>Onthoud het laatst geselecteerde profiel bij opstarten</value></data>
   <data name="SettingsAppearanceSectionTheme" xml:space="preserve"><value>THEMA</value></data>
   <data name="SettingsAppearanceTitle" xml:space="preserve"><value>Uiterlijk</value></data>
   <data name="SettingsContinueWatchingResumePromptTitle" xml:space="preserve"><value>Hervatprompt bij opstarten</value></data>

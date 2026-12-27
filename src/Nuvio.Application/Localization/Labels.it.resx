@@ -109,6 +109,8 @@
   <data name="ProfileManageProfiles" xml:space="preserve"><value>Gestisci profili</value></data>
   <data name="ProfileWhoIsWatching" xml:space="preserve"><value>Chi sta guardando?</value></data>
   <data name="SettingsAccountSignOut" xml:space="preserve"><value>Disconnetti</value></data>
+  <data name="SettingsAdvancedRememberLastProfile" xml:space="preserve"><value>Ricorda Ultimo Profilo</value></data>
+  <data name="SettingsAdvancedRememberLastProfileDescription" xml:space="preserve"><value>Ricorda l'ultimo profilo usato all'avvio</value></data>
   <data name="SettingsAppearanceSectionTheme" xml:space="preserve"><value>TEMA</value></data>
   <data name="SettingsAppearanceTitle" xml:space="preserve"><value>Aspetto</value></data>
   <data name="SettingsContinueWatchingClickActionDetails" xml:space="preserve"><value>Apri dettagli</value></data>

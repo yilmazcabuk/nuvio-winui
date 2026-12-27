@@ -113,6 +113,8 @@
   <data name="ProfileManageProfiles" xml:space="preserve"><value>Profilleri yönet</value></data>
   <data name="ProfileWhoIsWatching" xml:space="preserve"><value>Kim izliyor?</value></data>
   <data name="SettingsAccountSignOut" xml:space="preserve"><value>Çıkış yap</value></data>
+  <data name="SettingsAdvancedRememberLastProfile" xml:space="preserve"><value>Son Profili Hatırla</value></data>
+  <data name="SettingsAdvancedRememberLastProfileDescription" xml:space="preserve"><value>Başlangıçta son seçilen profili hatırla</value></data>
   <data name="SettingsAppearanceReduceMotion" xml:space="preserve"><value>Hareketi azalt</value></data>
   <data name="SettingsAppearanceSectionTheme" xml:space="preserve"><value>TEMA</value></data>
   <data name="SettingsAppearanceTitle" xml:space="preserve"><value>Görünüm</value></data>

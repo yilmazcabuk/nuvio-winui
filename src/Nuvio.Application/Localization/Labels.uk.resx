@@ -90,6 +90,8 @@
   <data name="ProfileManageProfiles" xml:space="preserve"><value>Керування профілями</value></data>
   <data name="ProfileWhoIsWatching" xml:space="preserve"><value>Хто дивиться?</value></data>
   <data name="SettingsAccountSignOut" xml:space="preserve"><value>Вийти</value></data>
+  <data name="SettingsAdvancedRememberLastProfile" xml:space="preserve"><value>Запам’ятовувати останній профіль</value></data>
+  <data name="SettingsAdvancedRememberLastProfileDescription" xml:space="preserve"><value>Запам’ятовувати останній вибраний профіль під час запуску</value></data>
   <data name="SettingsAppearanceSectionTheme" xml:space="preserve"><value>ТЕМА</value></data>
   <data name="SettingsAppearanceTitle" xml:space="preserve"><value>Вигляд</value></data>
   <data name="SettingsContinueWatchingClickActionDetails" xml:space="preserve"><value>Відкрити опис</value></data>

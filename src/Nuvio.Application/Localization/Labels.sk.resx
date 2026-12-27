@@ -104,6 +104,8 @@
   <data name="ProfileManageProfiles" xml:space="preserve"><value>Spravovať profily</value></data>
   <data name="ProfileWhoIsWatching" xml:space="preserve"><value>Kto sleduje?</value></data>
   <data name="SettingsAccountSignOut" xml:space="preserve"><value>Odhlásiť sa</value></data>
+  <data name="SettingsAdvancedRememberLastProfile" xml:space="preserve"><value>Zapamätať posledný profil</value></data>
+  <data name="SettingsAdvancedRememberLastProfileDescription" xml:space="preserve"><value>Zapamätať naposledy vybraný profil pri spustení</value></data>
   <data name="SettingsAppearanceSectionTheme" xml:space="preserve"><value>TÉMA</value></data>
   <data name="SettingsAppearanceTitle" xml:space="preserve"><value>Vzhľad</value></data>
   <data name="SettingsContinueWatchingClickActionDetails" xml:space="preserve"><value>Otvoriť detaily</value></data>

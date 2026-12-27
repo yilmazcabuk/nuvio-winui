@@ -87,6 +87,8 @@
   <data name="ProfileManageProfiles" xml:space="preserve"><value>پروفائلز منظم کریں</value></data>
   <data name="ProfileWhoIsWatching" xml:space="preserve"><value>کون دیکھ رہا ہے؟</value></data>
   <data name="SettingsAccountSignOut" xml:space="preserve"><value>سائن آؤٹ</value></data>
+  <data name="SettingsAdvancedRememberLastProfile" xml:space="preserve"><value>آخری پروفائل یاد رکھیں</value></data>
+  <data name="SettingsAdvancedRememberLastProfileDescription" xml:space="preserve"><value>ایپ شروع ہونے پر آخری منتخب پروفائل یاد رکھیں</value></data>
   <data name="SettingsAppearanceSectionTheme" xml:space="preserve"><value>تھیم</value></data>
   <data name="SettingsContinueWatchingResumePromptTitle" xml:space="preserve"><value>ایپ کھلنے پر جاری رکھنے کا پیغام</value></data>
   <data name="SettingsContinueWatchingShowTitle" xml:space="preserve"><value>دیکھنا جاری رکھیں دکھائیں</value></data>

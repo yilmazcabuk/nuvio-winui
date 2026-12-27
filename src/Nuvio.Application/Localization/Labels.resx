@@ -113,6 +113,8 @@
   <data name="ProfileManageProfiles" xml:space="preserve"><value>Manage Profiles</value><comment>profile_manage_profiles</comment></data>
   <data name="ProfileWhoIsWatching" xml:space="preserve"><value>Who's watching?</value><comment>profile_who_is_watching</comment></data>
   <data name="SettingsAccountSignOut" xml:space="preserve"><value>Sign Out</value><comment>settings_account_sign_out</comment></data>
+  <data name="SettingsAdvancedRememberLastProfile" xml:space="preserve"><value>Remember Last Profile</value><comment>settings_advanced_remember_last_profile</comment></data>
+  <data name="SettingsAdvancedRememberLastProfileDescription" xml:space="preserve"><value>Open the last selected profile at startup. A locked profile still asks for its PIN.</value><comment>settings_advanced_remember_last_profile_description</comment></data>
   <data name="SettingsAppearanceReduceMotion" xml:space="preserve"><value>Reduce motion</value><comment>settings_appearance_reduce_motion</comment></data>
   <data name="SettingsAppearanceSectionTheme" xml:space="preserve"><value>Theme</value><comment>settings_appearance_section_theme</comment></data>
   <data name="SettingsAppearanceTitle" xml:space="preserve"><value>Appearance</value><comment>settings_appearance_title</comment></data>

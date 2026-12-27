@@ -108,6 +108,8 @@
   <data name="ProfileManageProfiles" xml:space="preserve"><value>Διαχείριση προφίλ</value></data>
   <data name="ProfileWhoIsWatching" xml:space="preserve"><value>Ποιος παρακολουθεί;</value></data>
   <data name="SettingsAccountSignOut" xml:space="preserve"><value>Αποσύνδεση</value></data>
+  <data name="SettingsAdvancedRememberLastProfile" xml:space="preserve"><value>Απομνημόνευση τελευταίου προφίλ</value></data>
+  <data name="SettingsAdvancedRememberLastProfileDescription" xml:space="preserve"><value>Απομνημόνευση του τελευταίου επιλεγμένου προφίλ κατά την εκκίνηση</value></data>
   <data name="SettingsAppearanceSectionTheme" xml:space="preserve"><value>ΘΕΜΑ</value></data>
   <data name="SettingsAppearanceTitle" xml:space="preserve"><value>Εμφάνιση εφαρμογής</value></data>
   <data name="SettingsContinueWatchingClickActionDetails" xml:space="preserve"><value>Άνοιγμα λεπτομερειών</value></data>

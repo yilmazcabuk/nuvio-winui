@@ -108,6 +108,8 @@
   <data name="ProfileManageProfiles" xml:space="preserve"><value>Profilok kezelése</value></data>
   <data name="ProfileWhoIsWatching" xml:space="preserve"><value>Ki nézi?</value></data>
   <data name="SettingsAccountSignOut" xml:space="preserve"><value>Kijelentkezés</value></data>
+  <data name="SettingsAdvancedRememberLastProfile" xml:space="preserve"><value>Utolsó profil megjegyzése</value></data>
+  <data name="SettingsAdvancedRememberLastProfileDescription" xml:space="preserve"><value>Indításkor a legutóbb kiválasztott profil nyílik meg. Zárolt profilnál továbbra is meg kell adni a PIN-kódot.</value></data>
   <data name="SettingsAppearanceSectionTheme" xml:space="preserve"><value>TÉMA</value></data>
   <data name="SettingsAppearanceTitle" xml:space="preserve"><value>Megjelenés</value></data>
   <data name="SettingsContinueWatchingClickActionDetails" xml:space="preserve"><value>Adatlap megnyitása</value></data>

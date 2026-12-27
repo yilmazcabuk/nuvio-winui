@@ -108,6 +108,8 @@
   <data name="ProfileManageProfiles" xml:space="preserve"><value>Gerenciar perfis</value></data>
   <data name="ProfileWhoIsWatching" xml:space="preserve"><value>Quem está assistindo?</value></data>
   <data name="SettingsAccountSignOut" xml:space="preserve"><value>Sair</value></data>
+  <data name="SettingsAdvancedRememberLastProfile" xml:space="preserve"><value>Lembrar último perfil</value></data>
+  <data name="SettingsAdvancedRememberLastProfileDescription" xml:space="preserve"><value>Abrir o último perfil selecionado ao iniciar. Um perfil bloqueado ainda pede o PIN.</value></data>
   <data name="SettingsAppearanceSectionTheme" xml:space="preserve"><value>TEMA</value></data>
   <data name="SettingsAppearanceTitle" xml:space="preserve"><value>Aparência</value></data>
   <data name="SettingsContinueWatchingClickActionDetails" xml:space="preserve"><value>Abrir detalhes</value></data>
