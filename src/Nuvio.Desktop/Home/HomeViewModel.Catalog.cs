@@ -65,6 +65,7 @@ internal sealed partial class HomeViewModel
             }, ct);
             foreach (var shelf in Catalogs) shelf.Render();
             await load;
+            if (!ct.IsCancellationRequested && collections.Current.Collections.Length != 0) ProjectCollections();
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
     }
@@ -78,7 +79,7 @@ internal sealed partial class HomeViewModel
             var page = shelf.Row.LoadAsync(pages, ct);
             shelf.Render();
             await page;
-            if (!ct.IsCancellationRequested) shelf.Render();
+            if (!ct.IsCancellationRequested) { shelf.Render(); ProjectCollections(); }
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
     }

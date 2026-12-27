@@ -243,6 +243,17 @@
                                 <GridView Style="{StaticResource Row}" ItemsSource="{Binding Saved}"
                                           ItemClick="Inspect" AutomationProperties.Name="{Binding ShelfName}"/>
                             </StackPanel>
+                            <ItemsControl ItemsSource="{Binding Folders}" HorizontalContentAlignment="Stretch">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource Section}" Text="{Binding Heading}" TextTrimming="CharacterEllipsis"/>
+                                            <GridView Style="{StaticResource Row}" ItemsSource="{Binding Items}"
+                                                      ItemClick="Inspect" AutomationProperties.Name="{Binding Heading}"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                             <StackPanel Visibility="{Binding HasTracked}">
                                 <TextBlock Style="{StaticResource Section}" Text="{Binding TrackingName}"/>
                                 <GridView Style="{StaticResource Row}" ItemsSource="{Binding Tracked}"
@@ -305,8 +316,11 @@
                     </ScrollViewer>
                 </StackPanel>
             </StackPanel>
-            <Button x:Name="Open" Grid.Row="1" Style="{StaticResource Pill}" Content="Open video" Click="Pick"
-                    AutomationProperties.AutomationId="LibraryOpen"/>
+            <StackPanel x:Name="Open" Grid.Row="1" Orientation="Horizontal" Spacing="12">
+                <Button Style="{StaticResource Pill}" Content="Open video" Click="Pick" AutomationProperties.AutomationId="LibraryOpen"/>
+                <Button Style="{StaticResource DialogAction}" Content="Collections" Click="ManageCollections"
+                        AutomationProperties.AutomationId="CollectionsLink" Padding="18,0"/>
+            </StackPanel>
             <TextBlock Grid.Row="2" Visibility="{Binding NoResults}" Text="No titles found" Foreground="{StaticResource SecondaryText}"/>
             <GridView Grid.Row="2" x:Name="ResultGrid" ItemsSource="{Binding Results}" ItemTemplate="{StaticResource Poster}" IsItemClickEnabled="True"
                       ItemContainerStyle="{StaticResource PosterItem}" ItemClick="Inspect" SelectionMode="None" AutomationProperties.Name="Titles"/>

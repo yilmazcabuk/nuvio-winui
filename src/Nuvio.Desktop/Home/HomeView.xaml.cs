@@ -246,6 +246,20 @@ public sealed partial class HomeView : UserControl
         else if (dialog.SyncRequested && model.CanSync == Visibility.Visible) SyncRequested?.Invoke();
     }
 
+    private async void ManageCollections(object sender, RoutedEventArgs args)
+    {
+        if (model.Lifetime.IsCancellationRequested || settingsOpen) return;
+        settingsOpen = true;
+        try
+        {
+            var dialog = new CollectionDialog(model.Collections, model) { XamlRoot = XamlRoot };
+            using var closing = model.Lifetime.Register(dialog.Hide);
+            if (await dialog.ShowAsync() == ContentDialogResult.Primary && !model.Lifetime.IsCancellationRequested)
+                model.ProjectCollections();
+        }
+        finally { settingsOpen = false; }
+    }
+
     private void InspectFeatured(object sender, RoutedEventArgs args)
     {
         if (model.Featured is { } card) DetailsRequested?.Invoke(card.Entry);

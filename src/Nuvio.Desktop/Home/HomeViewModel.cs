@@ -3,6 +3,7 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.UI.Xaml;
 using Nuvio.Application.Accounts;
+using Nuvio.Application.Collections;
 using Nuvio.Application.Library;
 using Nuvio.Application.Playback;
 using Nuvio.Application.Settings;
@@ -12,6 +13,8 @@ using Nuvio.Domain.Accounts;
 using Nuvio.Domain.Library;
 
 namespace Nuvio.Desktop.Home;
+
+internal sealed record CollectionShelf(string Heading, TitleCard[] Items);
 
 internal class TitleCard(LibraryEntry entry)
 {
@@ -74,7 +77,7 @@ internal class TitleCard(LibraryEntry entry)
 
 internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalog catalog, SavedLibraryService saved,
     ProfileSettingsService settings, ProfileSyncService? sync, NextUpResolver nextUp, IReadOnlyList<LibraryTitle> fixtures, AccountProfile? profile,
-    string shelfName, TrackingService? tracking) : ObservableObject
+    string shelfName, TrackingService? tracking, EditCollections collections) : ObservableObject
 {
     private readonly CancellationTokenSource lifetime = new();
     private int generation;
@@ -84,6 +87,24 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
     public Visibility CanSync => sync == null ? Visibility.Collapsed : Visibility.Visible;
     public ProfileSettingsService Settings => settings;
     public TrackingService? Tracking => tracking;
+    public EditCollections Collections => collections;
+    public CollectionShelf[] Folders { get; private set; } = [];
+    public void ProjectCollections()
+    {
+        Folders = collections.Current.Collections.SelectMany(group => group.Folders.Select(folder =>
+            new CollectionShelf($"{group.Name} · {folder.Name}", folder.Resolve(source => source.Provider switch
+            {
+                "addon" => Catalogs.Where(row => row.Row.Request.Manifest == source.Id &&
+                    row.Row.Request.Catalog.Id == source.CatalogId).SelectMany(row => row.Row.Titles),
+                "tracking" => Tracked.Select(c => c.Entry.Title),
+                _ => []
+            }).Select(t => new TitleCard(new(t, null, null) { InLibrary = false })).ToArray())))
+            .Where(row => row.Items.Length > 0).ToArray();
+        OnPropertyChanged(nameof(Folders));
+        OnPropertyChanged(nameof(Featured));
+        OnPropertyChanged(nameof(Empty));
+        OnPropertyChanged(nameof(Populated));
+    }
     public IReadOnlyList<TitleCard> Tracked { get; private set; } = [];
     public Visibility HasTracked => Tracked.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
     public string TrackingName => tracking?.Source?.ToString() ?? "";
@@ -131,7 +152,7 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
     public Visibility SignedIn => profile is null ? Visibility.Collapsed : Visibility.Visible;
     public string SignOutLabel => profile is null ? "Back to sign in" : "Sign Out";
     public string ShelfName => shelfName;
-    public TitleCard? Featured { get => field ?? Tracked.FirstOrDefault(); private set; }
+    public TitleCard? Featured { get => field ?? Tracked.FirstOrDefault() ?? Folders.FirstOrDefault()?.Items.FirstOrDefault(); private set; }
     public IReadOnlyList<LibraryEntry> Entries => entries;
     public int SelectedIndex { get; private set; }
     public IReadOnlyList<TitleCard> Shelf { get; private set; } = [];
@@ -166,6 +187,11 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
         {
             Error = "Settings could not be loaded. Using defaults for this session.";
         }
+        try { await collections.LoadAsync(Lifetime); }
+        catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException)
+        {
+            Error = "Collections couldn't be loaded on this PC.";
+        }
         try { await catalog.RestoreAsync(lifetime.Token); }
         catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException or StreamDiscoveryException)
         {
@@ -184,6 +210,7 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
         SelectedIndex = Math.Clamp(SelectedIndex, 0, Math.Min(7, Math.Max(0, entries.Count - 1)));
         Featured = Shelf.ElementAtOrDefault(SelectedIndex);
         RefreshCatalogs();
+        ProjectCollections();
         ApplySettings();
     }
 
