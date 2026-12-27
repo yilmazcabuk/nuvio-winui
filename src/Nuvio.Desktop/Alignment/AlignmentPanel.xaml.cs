@@ -16,15 +16,19 @@ public sealed partial class AlignmentPanel : UserControl
     private CancellationTokenSource? pending;
     private AlignmentProposal? proposed;
     private bool installed;
+    private bool following;
     private long delay;
 
     public event Action? CloseRequested;
+    internal event Action<bool>? MonitoringChanged;
 
-    public AlignmentPanel(IVideoPlayer player, IPlaybackControls controls, SubtitleAlignment alignment)
+    public AlignmentPanel(IVideoPlayer player, IPlaybackControls controls, SubtitleAlignment alignment,
+        bool monitoring = false)
     {
         this.player = player;
         this.controls = controls;
         this.alignment = alignment;
+        following = monitoring;
         InitializeComponent();
         SelectedTrack.Text = controls.SubtitleTracks.FirstOrDefault(t => t.Id == controls.SubtitleId)?.Label
             ?? (controls.ExternalSubtitlePath == null ? "Select a primary subtitle" : "External subtitle");
@@ -69,6 +73,7 @@ public sealed partial class AlignmentPanel : UserControl
 
     private void Adjust(object sender, RoutedEventArgs e)
     {
+        StopFollowing();
         ResetSuggestion();
         int step = int.Parse((string)((Button)sender).Tag, CultureInfo.InvariantCulture);
         delay = SubtitleTimeline.Adjust(delay, step);
@@ -82,10 +87,39 @@ public sealed partial class AlignmentPanel : UserControl
         ct.ThrowIfCancellationRequested();
         ModelState.Text = installed ? "Installed · Silero V5" : "Silero V5 · 476 KB · offline";
         ModelAction.Content = installed ? UiStrings.Current[LabelKey.ActionRemove] : UiStrings.Current[LabelKey.ActionInstall];
+        Monitoring.Visibility = (installed || following) && MonitoringChanged != null ? Visibility.Visible : Visibility.Collapsed;
+        Follow.Content = following ? "Stop speech sync" : "Start speech sync while playing";
+    }
+
+    private void ToggleMonitoring(object sender, RoutedEventArgs e)
+    {
+        ResetSuggestion();
+        if (following)
+        {
+            StopFollowing();
+            Status("Speech sync stopped. Current delay kept.");
+            return;
+        }
+        if (controls.AudioId == null || controls.SubtitleId == null && controls.ExternalSubtitlePath == null)
+        {
+            Status("Select audio and a primary text subtitle first.");
+            return;
+        }
+        MonitoringChanged?.Invoke(true);
+        CloseRequested?.Invoke();
+    }
+
+    private void StopFollowing()
+    {
+        if (!following) return;
+        following = false;
+        Follow.Content = "Start speech sync while playing";
+        MonitoringChanged?.Invoke(false);
     }
 
     private async void ToggleModel(object sender, RoutedEventArgs e)
     {
+        StopFollowing();
         ResetSuggestion();
         await RunAsync(installed ? "Removing speech model…" : "Installing speech model…", async ct =>
         {
@@ -113,6 +147,7 @@ public sealed partial class AlignmentPanel : UserControl
 
     private async void FindTiming(object sender, RoutedEventArgs e)
     {
+        StopFollowing();
         ResetSuggestion();
         await RunAsync("Comparing subtitle timing…", async ct =>
         {
@@ -165,7 +200,7 @@ public sealed partial class AlignmentPanel : UserControl
         using var request = new CancellationTokenSource();
         pending = request;
         foreach (var button in Adjustments.Children.OfType<Button>()) button.IsEnabled = false;
-        Reference.IsEnabled = ModelAction.IsEnabled = false;
+        Reference.IsEnabled = ModelAction.IsEnabled = Follow.IsEnabled = false;
         Apply.Visibility = Analyze.Visibility = Visibility.Collapsed;
         Progress.IsIndeterminate = true;
         Cancel.Visibility = Progress.Visibility = Visibility.Visible;
@@ -181,7 +216,7 @@ public sealed partial class AlignmentPanel : UserControl
         {
             pending = null;
             foreach (var button in Adjustments.Children.OfType<Button>()) button.IsEnabled = true;
-            Reference.IsEnabled = ModelAction.IsEnabled = true;
+            Reference.IsEnabled = ModelAction.IsEnabled = Follow.IsEnabled = true;
             Progress.IsIndeterminate = false;
             Cancel.Visibility = Progress.Visibility = Visibility.Collapsed;
             Analyze.Visibility = Visibility.Visible;

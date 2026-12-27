@@ -53,6 +53,12 @@
                     </Grid>
                     <TextBlock Text="Audio analysis stays on this device. Use a local video with text subtitles."
                                Foreground="{StaticResource SecondaryText}" TextWrapping="Wrap"/>
+                    <StackPanel x:Name="Monitoring" Spacing="6" Visibility="Collapsed">
+                        <Button x:Name="Follow" Style="{StaticResource DialogAction}" Click="ToggleMonitoring"
+                                AutomationProperties.AutomationId="MonitorSpeech"/>
+                        <TextBlock Text="Automatically adjust this track for confident speech matches every two minutes. Manual changes stop monitoring."
+                                   Foreground="{StaticResource SecondaryText}" TextWrapping="Wrap"/>
+                    </StackPanel>
                     <ProgressBar x:Name="Progress" Visibility="Collapsed" Maximum="100" AutomationProperties.Name="Sync progress"/>
                     <TextBlock x:Name="Message" Visibility="Collapsed" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
                     <Button x:Name="Analyze" Style="{StaticResource PrimaryButton}" Height="46" Content="Find timing"

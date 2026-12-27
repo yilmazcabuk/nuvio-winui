@@ -112,7 +112,8 @@ public sealed partial class PlayerView
         if (_alignment == null || _controls == null) return;
         _trackRows = null;
         PanelCard.Visibility = Visibility.Collapsed;
-        var panel = new AlignmentPanel(_player, _controls, _alignment);
+        var panel = new AlignmentPanel(_player, _controls, _alignment, _speechMonitor != null);
+        panel.MonitoringChanged += MonitorSpeech;
         panel.CloseRequested += CloseMenu;
         AlignmentHost.Content = panel;
         AlignmentHost.Visibility = Visibility.Visible;

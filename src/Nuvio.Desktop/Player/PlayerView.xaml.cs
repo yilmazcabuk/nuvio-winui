@@ -107,6 +107,7 @@ public sealed partial class PlayerView : UserControl
         if (_detached) return;
         CancelHold();
         _detached = true;
+        MonitorSpeech(false);
         CloseMenu();
         if (_activation != null) _activation.InputActivationChanged -= ActivationChanged;
         _system.AnimationsEnabledChanged -= AnimationsChanged;
@@ -126,6 +127,7 @@ public sealed partial class PlayerView : UserControl
     {
         if (_detached) return;
         var state = _player.Snapshot;
+        if (_speechMonitor != null && now >= _nextSpeechPoll) PollSpeech(state, now);
         if (state.IsReady && state.Error is null) Sample?.Invoke(state);
         if (state.IsEnded && state.Error == null)
         {
