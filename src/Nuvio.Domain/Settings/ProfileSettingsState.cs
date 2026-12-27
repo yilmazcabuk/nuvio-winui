@@ -15,8 +15,15 @@ public enum PreferenceFields
     RecentSearchesEnabled = 256,
     PreferredAudioLanguage = 512,
     PreferredSubtitleLanguage = 1024,
+    WatchStyle = 2048,
+    WatchOrder = 4096,
+    WatchAction = 8192,
+    PreferFurthestEpisode = 16384,
+    ShowUnairedNextUp = 32768,
+    UseEpisodeThumbnails = 65536,
     All = RotateFeatured | RotationSeconds | ShowContinueWatching | StartFullscreen | Sort | Filter |
-        ColorTheme | Amoled | RecentSearchesEnabled | PreferredAudioLanguage | PreferredSubtitleLanguage
+        ColorTheme | Amoled | RecentSearchesEnabled | PreferredAudioLanguage | PreferredSubtitleLanguage |
+        WatchStyle | WatchOrder | WatchAction | PreferFurthestEpisode | ShowUnairedNextUp | UseEpisodeThumbnails
 }
 
 public sealed record ProfileSettingsState(ProfileSettings Value, PreferenceFields Pending = PreferenceFields.None)
@@ -66,6 +73,12 @@ public sealed record ProfileSettingsState(ProfileSettings Value, PreferenceField
         if (before.RecentSearchesEnabled != after.RecentSearchesEnabled) result |= PreferenceFields.RecentSearchesEnabled;
         if (before.PreferredAudioLanguage != after.PreferredAudioLanguage) result |= PreferenceFields.PreferredAudioLanguage;
         if (before.PreferredSubtitleLanguage != after.PreferredSubtitleLanguage) result |= PreferenceFields.PreferredSubtitleLanguage;
+        if (before.WatchStyle != after.WatchStyle) result |= PreferenceFields.WatchStyle;
+        if (before.WatchOrder != after.WatchOrder) result |= PreferenceFields.WatchOrder;
+        if (before.WatchAction != after.WatchAction) result |= PreferenceFields.WatchAction;
+        if (before.PreferFurthestEpisode != after.PreferFurthestEpisode) result |= PreferenceFields.PreferFurthestEpisode;
+        if (before.ShowUnairedNextUp != after.ShowUnairedNextUp) result |= PreferenceFields.ShowUnairedNextUp;
+        if (before.UseEpisodeThumbnails != after.UseEpisodeThumbnails) result |= PreferenceFields.UseEpisodeThumbnails;
         return result;
     }
 
@@ -85,6 +98,14 @@ public sealed record ProfileSettingsState(ProfileSettings Value, PreferenceField
             PreferredAudioLanguage = fields.HasFlag(PreferenceFields.PreferredAudioLanguage)
                 ? source.PreferredAudioLanguage : target.PreferredAudioLanguage,
             PreferredSubtitleLanguage = fields.HasFlag(PreferenceFields.PreferredSubtitleLanguage)
-                ? source.PreferredSubtitleLanguage : target.PreferredSubtitleLanguage
+                ? source.PreferredSubtitleLanguage : target.PreferredSubtitleLanguage,
+            WatchStyle = fields.HasFlag(PreferenceFields.WatchStyle) ? source.WatchStyle : target.WatchStyle,
+            WatchOrder = fields.HasFlag(PreferenceFields.WatchOrder) ? source.WatchOrder : target.WatchOrder,
+            WatchAction = fields.HasFlag(PreferenceFields.WatchAction) ? source.WatchAction : target.WatchAction,
+            PreferFurthestEpisode = fields.HasFlag(PreferenceFields.PreferFurthestEpisode)
+                ? source.PreferFurthestEpisode : target.PreferFurthestEpisode,
+            ShowUnairedNextUp = fields.HasFlag(PreferenceFields.ShowUnairedNextUp) ? source.ShowUnairedNextUp : target.ShowUnairedNextUp,
+            UseEpisodeThumbnails = fields.HasFlag(PreferenceFields.UseEpisodeThumbnails)
+                ? source.UseEpisodeThumbnails : target.UseEpisodeThumbnails
         };
 }

@@ -6,6 +6,10 @@ public enum LibrarySort { Default, AddedDescending, AddedAscending, TitleAscendi
 
 public enum LibraryFilter { All, Watched, Unwatched }
 
+public enum ContinueWatchingStyle { Card, Wide, Poster }
+public enum ContinueWatchingOrder { Default, Streaming, SplitUpcoming }
+public enum ContinueWatchingAction { Stream, Details, DetailsForUpcoming }
+
 public static class PlaybackLanguages
 {
     // Keep the same language codes and order as the desktop PlaybackLanguage choices.
@@ -36,12 +40,19 @@ public sealed record ProfileSettings(
     bool Amoled = false,
     bool RecentSearchesEnabled = false,
     string PreferredAudioLanguage = "device",
-    string PreferredSubtitleLanguage = "none")
+    string PreferredSubtitleLanguage = "none",
+    ContinueWatchingStyle WatchStyle = ContinueWatchingStyle.Card,
+    ContinueWatchingOrder WatchOrder = ContinueWatchingOrder.Default,
+    ContinueWatchingAction WatchAction = ContinueWatchingAction.Stream,
+    bool PreferFurthestEpisode = true,
+    bool ShowUnairedNextUp = true,
+    bool UseEpisodeThumbnails = true)
 {
     public static IReadOnlyList<int> RotationIntervals { get; } = Array.AsReadOnly<int>([5, 8, 12, 20, 30]);
 
     public bool IsValid() =>
         RotationIntervals.Contains(RotationSeconds) && Enum.IsDefined(Sort) && Enum.IsDefined(Filter) &&
+        Enum.IsDefined(WatchStyle) && Enum.IsDefined(WatchOrder) && Enum.IsDefined(WatchAction) &&
         Enum.IsDefined(ColorTheme) && PlaybackLanguages.IsAudio(PreferredAudioLanguage) &&
         PlaybackLanguages.IsSubtitle(PreferredSubtitleLanguage);
 

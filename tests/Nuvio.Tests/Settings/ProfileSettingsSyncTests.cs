@@ -13,6 +13,26 @@ public sealed class ProfileSettingsSyncTests : IDisposable
         new(new JsonProfileSettingsStore(Path.Combine(root.FullName, device)), server, 2);
 
     [Fact]
+    public async Task WatchControlsMergeIndependentlyWhenDevicesEditOffline()
+    {
+        var first = Open();
+        var second = Open("b");
+        await first.SaveAsync(new(WatchStyle: ContinueWatchingStyle.Wide, PreferFurthestEpisode: false,
+            UseEpisodeThumbnails: false));
+        await second.SaveAsync(new(WatchAction: ContinueWatchingAction.Details, ShowUnairedNextUp: false,
+            WatchOrder: ContinueWatchingOrder.Streaming));
+        await first.SyncAsync();
+        await second.SyncAsync();
+        var restarted = Open();
+        Assert.True(await restarted.SyncAsync());
+        Assert.Equal(new ProfileSettings(WatchStyle: ContinueWatchingStyle.Wide, PreferFurthestEpisode: false,
+            WatchAction: ContinueWatchingAction.Details, UseEpisodeThumbnails: false,
+            ShowUnairedNextUp: false, WatchOrder: ContinueWatchingOrder.Streaming), restarted.Current);
+        Assert.Equal(restarted.Current, second.Current);
+        Assert.False(restarted.HasPendingChanges);
+    }
+
+    [Fact]
     public async Task MissingRemoteDoesNotSeedAnUntouchedProfile()
     {
         var client = Open();

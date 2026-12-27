@@ -31,6 +31,9 @@ public sealed class JsonProfileSettingsStore(string profileDirectory) : IProfile
             new JsonStringEnumConverter<LibrarySort>(allowIntegerValues: false),
             new JsonStringEnumConverter<PreferenceFields>(allowIntegerValues: false),
             new JsonStringEnumConverter<ProfileTheme>(allowIntegerValues: false),
+            new JsonStringEnumConverter<ContinueWatchingStyle>(allowIntegerValues: false),
+            new JsonStringEnumConverter<ContinueWatchingOrder>(allowIntegerValues: false),
+            new JsonStringEnumConverter<ContinueWatchingAction>(allowIntegerValues: false),
             new JsonStringEnumConverter<LibraryFilter>(allowIntegerValues: false)
         }
     };
@@ -122,7 +125,13 @@ public sealed class JsonProfileSettingsStore(string profileDirectory) : IProfile
         [nameof(value.Amoled)] = value.Amoled,
         [nameof(value.RecentSearchesEnabled)] = value.RecentSearchesEnabled,
         [nameof(value.PreferredAudioLanguage)] = value.PreferredAudioLanguage,
-        [nameof(value.PreferredSubtitleLanguage)] = value.PreferredSubtitleLanguage
+        [nameof(value.PreferredSubtitleLanguage)] = value.PreferredSubtitleLanguage,
+        [nameof(value.WatchStyle)] = value.WatchStyle.ToString(),
+        [nameof(value.WatchOrder)] = value.WatchOrder.ToString(),
+        [nameof(value.WatchAction)] = value.WatchAction.ToString(),
+        [nameof(value.PreferFurthestEpisode)] = value.PreferFurthestEpisode,
+        [nameof(value.ShowUnairedNextUp)] = value.ShowUnairedNextUp,
+        [nameof(value.UseEpisodeThumbnails)] = value.UseEpisodeThumbnails
     };
 
     private static ProfileSettings Decode(JsonObject fields)
