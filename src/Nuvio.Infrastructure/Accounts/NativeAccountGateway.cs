@@ -27,7 +27,8 @@ public sealed partial class NativeAccountGateway(HttpClient client, ISessionStor
     private sealed record Discovery(
         int Version, string Service, bool SelfHosted, string BackendUrl, Capabilities Capabilities,
         string? ApiVersion = null, string? PublishableKey = null);
-    private sealed record Capabilities(bool EmailPasswordAuth, bool TvLogin = false, bool SignupEnabled = false);
+    private sealed record Capabilities(bool EmailPasswordAuth, bool TvLogin = false, bool SignupEnabled = false,
+        bool WatchParty = false, bool VoiceChat = false);
     private sealed record User(string Id, string Email, bool IsAnonymous = false);
     private sealed record Tokens(string AccessToken, string RefreshToken, User User, long? ExpiresIn = null)
     {
@@ -112,6 +113,9 @@ public sealed partial class NativeAccountGateway(HttpClient client, ISessionStor
             using var response = await client.SendAsync(request, completion, ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested();
             if (response.StatusCode == HttpStatusCode.Unauthorized && bearer != null) throw new TokenExpiredException();
+            if (response.StatusCode == HttpStatusCode.Forbidden && typeof(T) == typeof(Domain.Party.PartySnapshot) &&
+                address.EndsWith("/heartbeat", StringComparison.Ordinal))
+                throw new Application.Party.PartyException("You are no longer in the room.", true);
             if (response.StatusCode == HttpStatusCode.RequestEntityTooLarge && typeof(T) == typeof(PushResponse))
                 throw new LibraryBatchTooLargeException();
             if (response.StatusCode == HttpStatusCode.RequestEntityTooLarge && typeof(T) == typeof(HistoryPushResponse))
@@ -162,6 +166,8 @@ public sealed partial class NativeAccountGateway(HttpClient client, ISessionStor
         public bool PasswordEnabled => capabilities.EmailPasswordAuth;
         public bool SignupEnabled => capabilities.SignupEnabled;
         public bool LinkEnabled => capabilities.TvLogin;
+        public bool PartiesEnabled => capabilities.WatchParty;
+        public bool VoiceEnabled => capabilities.VoiceChat;
         public string Server => server;
         public ISessionLease AcquireLease() => gateway.AcquireLease();
         public bool DueForRenewal(Tokens tokens) => gateway.DueForRenewal(tokens);
