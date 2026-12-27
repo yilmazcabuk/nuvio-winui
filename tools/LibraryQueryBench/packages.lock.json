@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net11.0": {
+      "nuvio.application": {
+        "type": "Project",
+        "dependencies": {
+          "Nuvio.Domain": "[1.0.0, )"
+        }
+      },
+      "nuvio.domain": {
+        "type": "Project"
+      }
+    }
+  }
+}
