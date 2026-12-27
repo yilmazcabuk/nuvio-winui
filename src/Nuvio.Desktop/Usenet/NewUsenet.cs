@@ -26,7 +26,7 @@ public sealed partial class DownloadsView
             Spacing = 10,
             Children =
             {
-                new TextBlock { Text = "For unarchived yEnc video. Login details stay on this PC.", TextWrapping = TextWrapping.Wrap },
+                new TextBlock { Text = "For unarchived yEnc video. Windows protects the saved login for your news server.", TextWrapping = TextWrapping.Wrap },
                 title, links, host, port, user, password, rank, fallback
             }
         };
