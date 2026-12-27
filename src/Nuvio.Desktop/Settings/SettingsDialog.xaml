@@ -39,6 +39,12 @@
             <Setter Property="CornerRadius" Value="22"/>
             <Setter Property="Padding" Value="16,4"/>
         </Style>
+        <Style x:Key="StyleHint" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource SecondaryText}"/>
+            <Setter Property="FontFamily" Value="{StaticResource BodyFace}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+        </Style>
         <Style x:Key="Label" TargetType="TextBlock">
             <Setter Property="TextWrapping" Value="Wrap"/>
             <Setter Property="FontFamily" Value="{StaticResource StrongFace}"/>
@@ -162,11 +168,11 @@
             </Border>
             <TextBlock x:Name="ContinueWatchingSection" Style="{StaticResource GroupTitle}" Text="Continue Watching" AutomationProperties.HeadingLevel="Level2"/>
             <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
-                <Button Grid.Column="0" x:Name="StyleCard" Style="{StaticResource NuvioButton}" Height="134"
-                        Padding="5" CornerRadius="12" Click="ChooseStyle" AutomationProperties.Name="Card"
+                <Button Grid.Column="0" x:Name="StyleCard" Style="{StaticResource NuvioButton}" Height="Auto"
+                        Padding="8" CornerRadius="12" Click="ChooseStyle" AutomationProperties.Name="Card"
                         AutomationProperties.AutomationId="WatchStyleCard" HorizontalContentAlignment="Stretch">
                     <Grid>
-                        <StackPanel Spacing="7">
+                        <StackPanel Spacing="7" Margin="0,20,0,4">
                             <Viewbox Height="88" StretchDirection="DownOnly">
                                 <Grid Width="96" Height="54" CornerRadius="5" Background="#29FFFFFF">
                                     <Border Height="4" CornerRadius="2" Width="36" Margin="6,0,0,12" Background="#AAFFFFFF"
@@ -176,17 +182,20 @@
                                     </Border>
                                 </Grid>
                             </Viewbox>
-                            <TextBlock Text="Card" FontSize="14" FontFamily="{StaticResource StrongFace}" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Card" FontSize="15" FontFamily="{StaticResource StrongFace}" HorizontalAlignment="Center"/>
+                            <TextBlock x:Name="CardHint" Style="{StaticResource StyleHint}" Text="TV-style landscape card"/>
                         </StackPanel>
-                        <FontIcon x:Name="SelectedCard" Glyph="&#xE73E;" FontSize="14" Margin="2"
-                                  VerticalAlignment="Top" HorizontalAlignment="Right" Foreground="{StaticResource Accent}"/>
+                        <Border x:Name="SelectedCard" Width="21" Height="21" Margin="2" CornerRadius="11"
+                                BorderThickness="1.5" BorderBrush="{StaticResource Accent}" VerticalAlignment="Top" HorizontalAlignment="Right">
+                            <FontIcon Glyph="&#xE73E;" FontSize="11" Foreground="{StaticResource Accent}"/>
+                        </Border>
                     </Grid>
                 </Button>
-                <Button Grid.Column="1" x:Name="StyleWide" Style="{StaticResource NuvioButton}" Height="134"
-                        Padding="5" CornerRadius="12" Click="ChooseStyle" AutomationProperties.Name="Wide"
+                <Button Grid.Column="1" x:Name="StyleWide" Style="{StaticResource NuvioButton}" Height="Auto"
+                        Padding="8" CornerRadius="12" Click="ChooseStyle" AutomationProperties.Name="Wide"
                         AutomationProperties.AutomationId="WatchStyleWide" HorizontalContentAlignment="Stretch">
                     <Grid>
-                        <StackPanel Spacing="7">
+                        <StackPanel Spacing="7" Margin="0,20,0,4">
                             <Viewbox Height="88" StretchDirection="DownOnly">
                                 <Grid Width="100" Height="40" CornerRadius="5" Background="#29FFFFFF">
                                     <Border Width="26" HorizontalAlignment="Left" Background="#44FFFFFF"/>
@@ -199,17 +208,20 @@
                                     </Border>
                                 </Grid>
                             </Viewbox>
-                            <TextBlock Text="Wide" FontSize="14" FontFamily="{StaticResource StrongFace}" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Wide" FontSize="15" FontFamily="{StaticResource StrongFace}" HorizontalAlignment="Center"/>
+                            <TextBlock x:Name="WideHint" Style="{StaticResource StyleHint}" Text="Info-dense horizontal card"/>
                         </StackPanel>
-                        <FontIcon x:Name="SelectedWide" Glyph="&#xE73E;" FontSize="14" Margin="2"
-                                  VerticalAlignment="Top" HorizontalAlignment="Right" Foreground="{StaticResource Accent}"/>
+                        <Border x:Name="SelectedWide" Width="21" Height="21" Margin="2" CornerRadius="11"
+                                BorderThickness="1.5" BorderBrush="{StaticResource Accent}" VerticalAlignment="Top" HorizontalAlignment="Right">
+                            <FontIcon Glyph="&#xE73E;" FontSize="11" Foreground="{StaticResource Accent}"/>
+                        </Border>
                     </Grid>
                 </Button>
-                <Button Grid.Column="2" x:Name="StylePoster" Style="{StaticResource NuvioButton}" Height="134"
-                        Padding="5" CornerRadius="12" Click="ChooseStyle" AutomationProperties.Name="Poster"
+                <Button Grid.Column="2" x:Name="StylePoster" Style="{StaticResource NuvioButton}" Height="Auto"
+                        Padding="8" CornerRadius="12" Click="ChooseStyle" AutomationProperties.Name="Poster"
                         AutomationProperties.AutomationId="WatchStylePoster" HorizontalContentAlignment="Stretch">
                     <Grid>
-                        <StackPanel Spacing="7">
+                        <StackPanel Spacing="7" Margin="0,20,0,4">
                             <Viewbox Height="88" StretchDirection="DownOnly">
                                 <Grid Width="54" Height="81" CornerRadius="5" Background="#29FFFFFF">
                                     <Border Width="18" Height="7" CornerRadius="2" Margin="4" Background="#88FFFFFF"
@@ -219,10 +231,13 @@
                                     </Border>
                                 </Grid>
                             </Viewbox>
-                            <TextBlock Text="Poster" FontSize="14" FontFamily="{StaticResource StrongFace}" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Poster" FontSize="15" FontFamily="{StaticResource StrongFace}" HorizontalAlignment="Center"/>
+                            <TextBlock x:Name="PosterHint" Style="{StaticResource StyleHint}" Text="Artwork-first poster card"/>
                         </StackPanel>
-                        <FontIcon x:Name="SelectedPoster" Glyph="&#xE73E;" FontSize="14" Margin="2"
-                                  VerticalAlignment="Top" HorizontalAlignment="Right" Foreground="{StaticResource Accent}"/>
+                        <Border x:Name="SelectedPoster" Width="21" Height="21" Margin="2" CornerRadius="11"
+                                BorderThickness="1.5" BorderBrush="{StaticResource Accent}" VerticalAlignment="Top" HorizontalAlignment="Right">
+                            <FontIcon Glyph="&#xE73E;" FontSize="11" Foreground="{StaticResource Accent}"/>
+                        </Border>
                     </Grid>
                 </Button>
             </Grid>
@@ -265,7 +280,7 @@
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Padding="0,10">
                         <StackPanel Spacing="3" VerticalAlignment="Center">
                             <TextBlock x:Name="UseEpisodeThumbnailsLabel" Text="Prefer episode thumbnails" Style="{StaticResource Label}"/>
-                            <TextBlock Text="Use episode images when available for Card and Wide." Style="{StaticResource Description}"/>
+                            <TextBlock x:Name="ThumbnailHint" Style="{StaticResource Description}"/>
                         </StackPanel>
                         <ToggleSwitch Grid.Column="1" x:Name="UseEpisodeThumbnails" Style="{StaticResource Switch}"
                              AutomationProperties.LabeledBy="{Binding ElementName=UseEpisodeThumbnailsLabel}" AutomationProperties.AutomationId="UseEpisodeThumbnails"/>

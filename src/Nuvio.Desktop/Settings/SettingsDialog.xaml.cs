@@ -144,6 +144,9 @@ public sealed partial class SettingsDialog : ContentDialog
         Pane.Width = Math.Clamp(root.Size.Width - 80, 264, 1700);
         Pane.Height = Math.Max(180, root.Size.Height - 144);
         Sidebar.Visibility = wide ? Visibility.Visible : Visibility.Collapsed;
+        var formWidth = Pane.Width - (wide ? Sidebar.Width : 0);
+        CardHint.Visibility = WideHint.Visibility = PosterHint.Visibility =
+            formWidth >= 640 ? Visibility.Visible : Visibility.Collapsed;
         Grid.SetColumn(SettingsTitle, wide ? 0 : 1);
         Grid.SetRow(Preferences, wide ? 0 : 1);
         Grid.SetRowSpan(Preferences, wide ? 2 : 1);
@@ -214,16 +217,20 @@ public sealed partial class SettingsDialog : ContentDialog
     private void SelectStyle(ContinueWatchingStyle selected)
     {
         style = selected;
+        ThumbnailHint.Text = selected == ContinueWatchingStyle.Poster
+            ? "Poster cards show title artwork. Switch to Card or Wide to see episode thumbnails."
+            : "Use episode images when available for Card and Wide.";
         Mark(StyleCard, SelectedCard, ContinueWatchingStyle.Card);
         Mark(StyleWide, SelectedWide, ContinueWatchingStyle.Wide);
         Mark(StylePoster, SelectedPoster, ContinueWatchingStyle.Poster);
 
-        void Mark(Button button, FontIcon check, ContinueWatchingStyle choice)
+        void Mark(Button button, Border check, ContinueWatchingStyle choice)
         {
             var active = selected == choice;
             var resources = Microsoft.UI.Xaml.Application.Current.Resources;
-            button.BorderBrush = (Brush)resources[active ? "Accent" : "FineBorder"];
-            button.BorderThickness = new Thickness(active ? 2 : 1);
+            var accent = (SolidColorBrush)resources["Accent"];
+            button.Background = active ? new SolidColorBrush(accent.Color) { Opacity = 0.08 } : (Brush)resources["FieldSurface"];
+            button.BorderThickness = new Thickness(0);
             check.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetItemStatus(button, active ? "Selected" : "");
         }
