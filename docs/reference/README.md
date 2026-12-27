@@ -5,6 +5,8 @@
 | Screen | Kotlin | WinUI 3 |
 | --- | --- | --- |
 | Sign-in | [Original](sign-in.png) | [Preview](winui/sign-in.png) |
+| Manage Profiles | Capture pending | [Preview](winui/profiles.png) |
+| Edit profile | Capture pending | [Preview](winui/profile-editor.png) |
 | Guest Home | [Original](home.png) | [Preview](winui/home.png) |
 | Catalog details | Capture pending | [Preview](winui/catalog-details.png) |
 | Movie marked watched | Capture pending | [Preview](winui/movie-actions.png) |
@@ -12,6 +14,8 @@
 | Movie streams | Capture pending | [Preview](winui/streams.png) |
 
 The WinUI captures use a 1920 × 1230 window including the system frame. Start the [published client](../../README.md#try-the-preview) with no arguments for sign-in. Use the offline catalog for Home and select **View Details** for the first title. Capture Home before the carousel advances at eight seconds.
+
+The profile captures at `9c0d468` use a synthetic account with Alex (green, no PIN) and River (purple, PIN enabled). Choose **Manage Profiles**, then Alex. The fixture has empty artwork catalogs, so the picker uses initials and the editor disables the background list. The [original picker](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/commonMain/kotlin/com/nuvio/app/features/profiles/ProfileSelectionScreen.kt#L391-L497) places a 34-unit pencil badge at the lower right in edit mode. The 30-unit lock appears only in selection mode. WinUI uses native focus indicators, controls and icon glyphs. Matching Kotlin screenshots and movement checks are still pending.
 
 The Details and Streams captures show the same **The Last Eclipse** fixture in the self-contained x64 preview. The Details captures at `13c4de0` show the initial keyboard focus and the result of **More actions → Mark as watched**. The Settings capture uses an empty guest profile with Continue Watching turned off and fullscreen playback turned on. Scroll below Playback to reach import, export and reset.
 
