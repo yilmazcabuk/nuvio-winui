@@ -242,6 +242,91 @@ public sealed class WatchedMigrationTests : IDisposable
         await CheckUnchangedAsync(Watched, Output);
     }
 
+    private async Task CheckRejectedAsync()
+    {
+        await Assert.ThrowsAsync<MigrationException>(() => Tool.ExportAsync(Work, Output));
+        Assert.False(Directory.Exists(Output));
+        await CheckRollbackAsync();
+    }
+
+    [Theory]
+    [InlineData("""{"items":[],"dirtyWatchedKeys":["TV:a:b:2:9"]}""")]
+    [InlineData("""{"items":[],"fullyWatchedSeriesKeys":["show:a:b:-1:-1"]}""")]
+    [InlineData("""{"items":[],"expandedSiblingKeys":["series:a:b:-1:-1"]}""")]
+    [InlineData("""{"items":[{"id":"a:b","type":"anime","name":"All","markedAtEpochMs":20}]}""")]
+    [InlineData("""{"items":[{"id":" a:b ","type":"series","name":"Alias","season":2,"episode":9,"markedAtEpochMs":10}]}""")]
+    [InlineData("""{"items":[],"dirtyWatchedKeys":null}""")]
+    public async Task NewMarksCannotShadowOwnershipOrActivateQueuedAliases(string payload)
+    {
+        await SaveWatchedAsync(payload);
+        await Tool.ImportAsync(Source, 2, Work);
+        var episode = new PlaybackSession(2, "a:b", "ep:9", "Show", 2, 9) { IsCatalog = true };
+        await Playback.MarkWatchedAsync(episode, true);
+        await CheckRejectedAsync();
+    }
+
+    [Theory]
+    [InlineData("""{"items":[{"id":"a","type":"film","name":"A","markedAtEpochMs":11}],"dirtyWatchedKeys":["movie:a:-1:-1"]}""")]
+    [InlineData("""{"items":[{"id":"a","type":"film","name":"A","markedAtEpochMs":11,"future":null}]}""")]
+    [InlineData("""{"items":[{"id":"a","type":"film","name":"A","markedAtEpochMs":11,"trackingProviderId":"external"}]}""")]
+    [InlineData("""{"items":[{"id":"a","type":"film","name":"A","markedAtEpochMs":11,"poster":"poster"}]}""")]
+    public async Task UnmarkNeverDropsPrivateMetadataOrPendingChanges(string payload)
+    {
+        await SaveWatchedAsync(payload);
+        await Tool.ImportAsync(Source, 2, Work);
+        var row = Assert.Single(await Playback.ListAsync(2));
+        await Playback.MarkWatchedAsync(row.Session, false);
+        await CheckRejectedAsync();
+    }
+
+    [Theory]
+    [InlineData("pending")]
+    [InlineData("trakt")]
+    [InlineData("protected")]
+    [InlineData("stale")]
+    [InlineData("complete")]
+    [InlineData("replayed")]
+    public async Task UnrepresentableCheckpointEditsFailBeforePublication(string reason)
+    {
+        await SaveWatchedAsync(reason == "stale"
+            ? """{"items":[{"id":"a","type":"movie","name":"A","markedAtEpochMs":9}]}"""
+            : """{"items":[]}""");
+        var payload = JsonNode.Parse("""
+            {"entries":[{"contentType":"movie","parentMetaType":"movie","parentMetaId":"a","videoId":"a","title":"A",
+             "lastPositionMs":30000,"durationMs":180000,"lastUpdatedEpochMs":10,"progressKey":"  opaque  "}]}
+            """)!;
+        if (reason == "pending") payload["dirtyProgressKeys"] = new JsonArray("  opaque  ");
+        if (reason == "trakt") payload["entries"]![0]!["source"] = "trakt_history";
+        if (reason == "complete") payload["entries"]![0]!["isCompleted"] = true;
+        var json = payload.ToJsonString();
+        if (reason == "protected")
+            json = "enc:dpapi:v1:" + Convert.ToBase64String(protection.Protect(Encoding.UTF8.GetBytes(json)));
+        await File.WriteAllTextAsync(Path.Combine(Source, Progress), "watch_progress_2=" + json);
+        await Tool.ImportAsync(Source, 2, Work);
+        var row = Assert.Single(await Playback.ListAsync(2));
+        if (reason == "replayed") await Playback.RecordAsync(row.Session, 50_000, 180_000);
+        await Playback.MarkWatchedAsync(row.Session, reason != "complete");
+        await CheckRejectedAsync();
+    }
+
+    [Theory]
+    [InlineData(1, 0)]
+    [InlineData(2, 100)]
+    [InlineData(1, 20241231010203)]
+    [InlineData(1, long.MaxValue)]
+    public async Task NewMarksRequireOnePlayWithAnUnambiguousStoredTimestamp(int count, long stamp)
+    {
+        await SaveWatchedAsync("""{"items":[]}""");
+        await Tool.ImportAsync(Source, 2, Work);
+        var session = new PlaybackSession(2, "a", "a", "Film") { IsCatalog = true };
+        await new JsonPlaybackProgressStore(Guest).UpsertAsync(2, _ =>
+            new PlaybackProgress(session, "a", 0, 0, stamp, true, Watched: new(count, stamp))
+            {
+                ManualCompletion = true
+            }, default);
+        await CheckRejectedAsync();
+    }
+
     [Theory]
     [InlineData("""{"id":"a","type":"movie","name":"x","markedAtEpochMs":1},{"id":"a","type":"film","name":"x","markedAtEpochMs":2}""")]
     [InlineData("""{"id":"a_s1e2","type":"movie","name":"x","markedAtEpochMs":1},{"id":"a","type":"tv","name":"x","season":1,"episode":2,"markedAtEpochMs":2}""")]
