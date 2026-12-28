@@ -2,6 +2,8 @@ using System.Net;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Automation.Provider;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Nuvio.Application.Accounts;
 using Nuvio.Infrastructure.Accounts;
 using Nuvio.Windows.Accounts;
@@ -58,6 +60,16 @@ public sealed partial class ProfilePicker
             await RestartAsync();
             Check(selection == null && picker.model.Locked == null && picker.RememberSelection.IsChecked == false,
                 "Opt-out restores the picker");
+
+            await picker.SelectAsync(picker.model.Rows.SelectMany(row => row).Single(card => card.Profile?.ProfileIndex == 2));
+            Check(ReferenceEquals(FocusManager.GetFocusedElement(picker.XamlRoot), picker.Pin),
+                "Selecting a locked profile moves keyboard focus to PIN entry");
+            picker.Pin.Password = "1234";
+            picker.model.Arrange(1);
+            picker.Back(picker, new RoutedEventArgs());
+            Check(picker.Pin.Password == "" && FocusManager.GetFocusedElement(picker.XamlRoot) is
+                Button { DataContext: ProfileCard { Profile.ProfileIndex: 2 } },
+                "Back clears the PIN and refocuses the same profile after the rows change");
         }
         finally
         {
