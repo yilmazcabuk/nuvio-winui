@@ -630,4 +630,8 @@
   <data name="WindowsTrackerCheck" xml:space="preserve"><value>Verifică contul, lista și ID-ul titlului înainte de a reîncerca.</value></data>
   <data name="WindowsTrackerRefreshError" xml:space="preserve"><value>Actualizare eșuată. Listele și modificările în așteptare rămân pe PC.</value></data>
   <data name="WindowsTrackerBusy" xml:space="preserve"><value>Serviciu ocupat. Reîncearcă mai târziu.</value></data>
+  <data name="SettingsPlaybackAddonSubtitleStartupAll" xml:space="preserve"><value>Toate subtitrările din extensii</value></data>
+  <data name="ComposePlayerNoSubtitlesFound" xml:space="preserve"><value>Nu s-au găsit subtitrări</value></data>
+  <data name="StreamsLoadingSubtitles" xml:space="preserve"><value>Se încarcă subtitrările din extensii…</value></data>
+  <data name="PlayerExternalDownloadingSubtitles" xml:space="preserve"><value>Se descarcă subtitrările…</value></data>
 </root>

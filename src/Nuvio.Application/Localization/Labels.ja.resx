@@ -626,4 +626,8 @@
   <data name="WindowsTrackerCheck" xml:space="preserve"><value>アカウント、リスト、作品 ID を確認して再試行してください。</value></data>
   <data name="WindowsTrackerRefreshError" xml:space="preserve"><value>更新に失敗しました。リストと保留中の変更は PC に残ります。</value></data>
   <data name="WindowsTrackerBusy" xml:space="preserve"><value>サービスが混雑しています。後で再試行してください。</value></data>
+  <data name="SettingsPlaybackAddonSubtitleStartupAll" xml:space="preserve"><value>すべてのアドオン字幕</value></data>
+  <data name="ComposePlayerNoSubtitlesFound" xml:space="preserve"><value>字幕が見つかりません</value></data>
+  <data name="StreamsLoadingSubtitles" xml:space="preserve"><value>アドオンから字幕を読み込み中…</value></data>
+  <data name="PlayerExternalDownloadingSubtitles" xml:space="preserve"><value>字幕をダウンロード中…</value></data>
 </root>

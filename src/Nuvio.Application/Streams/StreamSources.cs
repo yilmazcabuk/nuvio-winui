@@ -81,7 +81,7 @@ public sealed partial class StreamSources(ProfileCatalog catalog, ProfilePlugins
     private static StreamDiscoveryException ProvidersChanged() => new("Your providers changed. Refresh to find streams.");
 
     private static IEnumerable<SavedCatalog> Enabled(IEnumerable<SavedCatalog> installed, LibraryTitle title) =>
-        installed.Where(p => p.Enabled)
+        installed.Where(p => p.Enabled && !p.SubtitleOnly)
         .OrderByDescending(p => p.Titles.Any(t => t.CatalogKey() == title.CatalogKey()));
 
     private static int? ResolveId(LibraryTitle title, int? tmdb) => tmdb ??

@@ -11,6 +11,32 @@ public sealed class StreamSourcesTests
 {
     private static readonly LibraryTitle Show = new("show", "series", "Series");
 
+    [Fact]
+    public async Task SubtitleOnlyAddonsReceiveNeitherEpisodeNorStreamQueries()
+    {
+        var provider = new Provider();
+        var catalog = new ProfileCatalog(new(provider), new InstalledProviders(new("subs", [])
+        {
+            ManifestLoaded = true,
+            Subtitles = new([new([], [])], SubtitleOnly: true),
+            Others = [new("video", [])]
+        }));
+        await catalog.RestoreAsync();
+        using var plugins = new ProfilePlugins(provider, provider);
+        var sources = new StreamSources(catalog, plugins, TimeProvider.System);
+        Assert.Equal("video", catalog.Current!.Manifest);
+        var episode = Assert.Single(await sources.EpisodesAsync(Show, default));
+        Assert.Equal("video-video", episode.VideoId);
+        Assert.Equal("video:video-video", Assert.Single(await sources.FindAsync(Show, null, episode, default)).Name);
+        Assert.Equal(1, provider.Calls);
+    }
+
+    private sealed class InstalledProviders(SavedCatalog snapshot) : IProfileCatalogStore
+    {
+        public Task<SavedCatalog?> ReadAsync(CancellationToken ct) => Task.FromResult<SavedCatalog?>(snapshot);
+        public Task ReplaceAsync(SavedCatalog? catalog, CancellationToken ct) => throw new NotSupportedException();
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

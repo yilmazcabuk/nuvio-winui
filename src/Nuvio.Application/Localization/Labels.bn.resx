@@ -628,4 +628,8 @@
   <data name="WindowsTrackerCheck" xml:space="preserve"><value>আবার চেষ্টা করার আগে অ্যাকাউন্ট, তালিকা ও শিরোনাম আইডি দেখুন।</value></data>
   <data name="WindowsTrackerRefreshError" xml:space="preserve"><value>রিফ্রেশ ব্যর্থ। তালিকা ও বাকি পরিবর্তন এই পিসিতে আছে।</value></data>
   <data name="WindowsTrackerBusy" xml:space="preserve"><value>পরিষেবা ব্যস্ত। পরে চেষ্টা করুন।</value></data>
+  <data name="SettingsPlaybackAddonSubtitleStartupAll" xml:space="preserve"><value>সমস্ত অ্যাডন সাবটাইটেল</value></data>
+  <data name="ComposePlayerNoSubtitlesFound" xml:space="preserve"><value>কোনো সাবটাইটেল পাওয়া যায়নি</value></data>
+  <data name="StreamsLoadingSubtitles" xml:space="preserve"><value>অ্যাডন থেকে সাবটাইটেল লোড হচ্ছে…</value></data>
+  <data name="PlayerExternalDownloadingSubtitles" xml:space="preserve"><value>সাবটাইটেল ডাউনলোড করা হচ্ছে…</value></data>
 </root>

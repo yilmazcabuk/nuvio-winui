@@ -2,6 +2,11 @@ namespace Nuvio.Domain.Streams;
 
 public sealed record StreamOption(string Name, string Description, string Url)
 {
+    // Optional provider hints used to match subtitles to this particular release.
+    public string? Filename { get; init; }
+    public string? VideoHash { get; init; }
+    public long? VideoSize { get; init; }
+
     // A playback URL can contain access credentials.
     public override string ToString() => Name;
 }

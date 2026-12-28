@@ -626,4 +626,8 @@
   <data name="WindowsTrackerCheck" xml:space="preserve"><value>Periksa akun, daftar, dan ID judul sebelum mencoba lagi.</value></data>
   <data name="WindowsTrackerRefreshError" xml:space="preserve"><value>Penyegaran gagal. Daftar dan perubahan tertunda tetap di PC ini.</value></data>
   <data name="WindowsTrackerBusy" xml:space="preserve"><value>Layanan sibuk. Coba lagi nanti.</value></data>
+  <data name="SettingsPlaybackAddonSubtitleStartupAll" xml:space="preserve"><value>Semua subtitle addon</value></data>
+  <data name="ComposePlayerNoSubtitlesFound" xml:space="preserve"><value>Tidak ada subtitle ditemukan</value></data>
+  <data name="StreamsLoadingSubtitles" xml:space="preserve"><value>Memuat subtitle dari addon…</value></data>
+  <data name="PlayerExternalDownloadingSubtitles" xml:space="preserve"><value>Mengunduh subtitle…</value></data>
 </root>

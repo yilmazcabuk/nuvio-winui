@@ -33,6 +33,8 @@ public sealed class ProtectedCatalogStore(
                 if (saved == null || saved.Others.Count >= 32 ||
                     saved.Others.Prepend(saved).Any(entry => entry == null ||
                         entry.Titles.Any(item => item == null) || entry.Catalogs.Any(row => row == null) ||
+                        entry.Subtitles?.Resources.Any(rule => rule == null || rule.Types.Any(string.IsNullOrWhiteSpace) ||
+                            rule.IdPrefixes.Any(string.IsNullOrWhiteSpace)) == true ||
                         entry.Slices.Any(slice => slice == null || slice.Count < 0) ||
                         entry.Slices.Count > 0 && entry.Slices.Sum(s => (long)s.Count) != entry.Titles.Count ||
                         entry != saved && entry.Others.Count > 0)) throw InvalidCache();

@@ -630,4 +630,8 @@
   <data name="WindowsTrackerCheck" xml:space="preserve"><value>יש לבדוק את החשבון, הרשימה ומזהה הכותר לפני ניסיון חוזר.</value></data>
   <data name="WindowsTrackerRefreshError" xml:space="preserve"><value>הרענון נכשל. הרשימות והשינויים הממתינים נשארו במחשב.</value></data>
   <data name="WindowsTrackerBusy" xml:space="preserve"><value>השירות עמוס. יש לנסות שוב מאוחר יותר.</value></data>
+  <data name="SettingsPlaybackAddonSubtitleStartupAll" xml:space="preserve"><value>כל כתוביות התוספים</value></data>
+  <data name="ComposePlayerNoSubtitlesFound" xml:space="preserve"><value>לא נמצאו כתוביות</value></data>
+  <data name="StreamsLoadingSubtitles" xml:space="preserve"><value>טוען כתוביות מתוספים…</value></data>
+  <data name="PlayerExternalDownloadingSubtitles" xml:space="preserve"><value>מוריד כתוביות…</value></data>
 </root>

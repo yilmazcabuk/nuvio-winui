@@ -6,6 +6,7 @@ using Nuvio.Application.Playback;
 using Nuvio.Application.Player;
 using Nuvio.Application.Player.Controls;
 using Nuvio.Application.Servers;
+using Nuvio.Application.Streams;
 using Nuvio.Application.Tracking;
 using Nuvio.Domain.Streams;
 
@@ -22,6 +23,7 @@ internal sealed class PlaybackHost
     private readonly ServerPlayback? server;
     private readonly AppWindow? window;
     private readonly SubtitleAlignment? alignment;
+    private readonly PlaybackSubtitles? subtitles;
     private TrackingPlayback? reports;
     private Task? close;
     private readonly DispatcherTimer checkpoint = new() { Interval = TimeSpan.FromSeconds(15) };
@@ -49,11 +51,13 @@ internal sealed class PlaybackHost
     public PlayerSkip? Skip { get; set; }
 
     public PlaybackHost(PlaybackCoordinator coordinator, TrackingService? tracking = null, PartyService? party = null,
-        ServerPlayback? server = null, AppWindow? window = null, SubtitleAlignment? alignment = null)
+        ServerPlayback? server = null, AppWindow? window = null, SubtitleAlignment? alignment = null,
+        PlaybackSubtitles? subtitles = null)
     {
         this.coordinator = coordinator;
         this.window = window;
         this.alignment = alignment;
+        this.subtitles = subtitles;
         this.server = server;
         this.tracking = server == null ? tracking : null;
         this.party = server == null ? party : null;
@@ -66,7 +70,7 @@ internal sealed class PlaybackHost
         if (closing) return null;
         view = new(player, request.Session.Title, window, alignment)
         {
-            IsFullscreen = fullscreen, ShellSession = request.Session
+            IsFullscreen = fullscreen, ShellSession = request.Session, AddonSubtitles = subtitles
         };
         view.ConfigureOverlay(Guide, Chapters, Skip);
         if (CanOpenExternal) view.EnableExternal(ExternalPlayerName, () => OpenExternal?.Invoke());
@@ -158,7 +162,11 @@ internal sealed class PlaybackHost
                 reports?.DisposeAsync().AsTask() ?? Task.CompletedTask,
                 server?.DisposeAsync().AsTask() ?? Task.CompletedTask);
         }
-        finally { alignment?.ReleaseFiles(); }
+        finally
+        {
+            alignment?.ReleaseFiles();
+            if (subtitles != null) await subtitles.DisposeAsync();
+        }
     }
 
     private async Task CloseCoordinatorAsync(bool exitingApp)

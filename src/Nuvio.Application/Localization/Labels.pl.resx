@@ -632,4 +632,8 @@
   <data name="WindowsTrackerCheck" xml:space="preserve"><value>Sprawdź konto, listę i ID tytułu przed ponowną próbą.</value></data>
   <data name="WindowsTrackerRefreshError" xml:space="preserve"><value>Odświeżanie nieudane. Listy i oczekujące zmiany pozostają na komputerze.</value></data>
   <data name="WindowsTrackerBusy" xml:space="preserve"><value>Usługa zajęta. Spróbuj później.</value></data>
+  <data name="SettingsPlaybackAddonSubtitleStartupAll" xml:space="preserve"><value>Wszystkie napisy z dodatków</value></data>
+  <data name="ComposePlayerNoSubtitlesFound" xml:space="preserve"><value>Nie znaleziono napisów</value></data>
+  <data name="StreamsLoadingSubtitles" xml:space="preserve"><value>Pobieranie napisów z dodatków…</value></data>
+  <data name="PlayerExternalDownloadingSubtitles" xml:space="preserve"><value>Pobieranie napisów…</value></data>
 </root>

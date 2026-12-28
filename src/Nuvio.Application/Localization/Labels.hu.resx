@@ -628,4 +628,8 @@
   <data name="WindowsTrackerCheck" xml:space="preserve"><value>Ellenőrizd a fiókot, listát és címazonosítót, majd próbáld újra.</value></data>
   <data name="WindowsTrackerRefreshError" xml:space="preserve"><value>A frissítés sikertelen. A listák és függő módosítások a gépen maradnak.</value></data>
   <data name="WindowsTrackerBusy" xml:space="preserve"><value>A szolgáltatás foglalt. Próbáld később.</value></data>
+  <data name="SettingsPlaybackAddonSubtitleStartupAll" xml:space="preserve"><value>Összes kiegészítőfelirat</value></data>
+  <data name="ComposePlayerNoSubtitlesFound" xml:space="preserve"><value>Nem találhatók feliratok</value></data>
+  <data name="StreamsLoadingSubtitles" xml:space="preserve"><value>Feliratok betöltése a kiegészítőkből…</value></data>
+  <data name="PlayerExternalDownloadingSubtitles" xml:space="preserve"><value>Feliratok letöltése…</value></data>
 </root>

@@ -127,7 +127,10 @@ public sealed class AddonStreamProviderTests
     [InlineData("""{"error":"private configuration","resources":["stream"]}""")]
     [InlineData("""{"catalogs":[]}""")]
     [InlineData("""{"catalogs":[{"type":"movie","id":"find","extraRequired":["search"]}]}""")]
-    [InlineData("""{"resources":["meta","catalog","subtitles"]}""")]
+    [InlineData("""{"resources":["meta","catalog"]}""")]
+    [InlineData("""{"resources":["subtitles"],"types":["radio"]}""")]
+    [InlineData("""{"resources":[{"name":"subtitle","types":["music"]}],"types":["movie"]}""")]
+    [InlineData("""{"resources":["subtitles"],"idPrefixes":[false,null]}""")]
     [InlineData("""{"resources":["stream"],"types":["radio"]}""")]
     [InlineData("""{"resources":[{"name":"stream","types":["music"]}],"types":["movie"]}""")]
     public async Task UnusableManifestCannotPassAsStreamOnly(string body)
@@ -151,6 +154,61 @@ public sealed class AddonStreamProviderTests
             return Json(body);
         }));
         Assert.Empty(await new StreamDiscoveryService(provider).CatalogAsync(Manifest));
+    }
+
+    [Theory]
+    [InlineData("""{"resources":["subtitles"]}""")]
+    [InlineData("""{"resources":["SUBTITLE"],"types":[],"idPrefixes":[]}""")]
+    [InlineData("""{"resources":[{"name":"subtitles"}],"catalogs":[]}""")]
+    public async Task SubtitleOnlyManifestCanServeMoviesAndEpisodesWithoutCatalogs(string body)
+    {
+        using var provider = new AddonStreamProvider(new MockHandler((request, _) =>
+        {
+            Assert.Equal(Manifest, request.AbsoluteUri);
+            return Json(body);
+        }));
+        var service = new StreamDiscoveryService(provider);
+        Assert.Empty(await service.CatalogAsync(BaseUrl));
+        var capabilities = await service.SubtitleCapabilitiesAsync(BaseUrl, default);
+        Assert.True(capabilities.SubtitleOnly);
+        Assert.True(capabilities.Matches("movie", "tt1"));
+        Assert.True(capabilities.Matches("series", "tmdb:1:1:2"));
+        Assert.False(capabilities.Matches("radio", "tt1"));
+    }
+
+    [Fact]
+    public async Task SubtitleRestrictionsUseEachResourcesOwnTypeAndPrefixTogether()
+    {
+        using var provider = new AddonStreamProvider(new MockHandler((_, _) => Json("""
+            {"types":["movie"],"idPrefixes":["tt"],"resources":["stream","subtitles",
+                {"name":"subtitle","types":["TV"],"idPrefixes":["tmdb:","other:"]},
+                {"name":"subtitles","idPrefixes":["film:"]}]}
+            """)));
+        var capabilities = await new StreamDiscoveryService(provider).SubtitleCapabilitiesAsync(Manifest, default);
+        Assert.False(capabilities.SubtitleOnly);
+        Assert.True(capabilities.Matches("movie", "tt1"));
+        Assert.True(capabilities.Matches("Movie", "film:123"));
+        Assert.True(capabilities.Matches("series", "tmdb:1:2:3"));
+        Assert.True(capabilities.Matches("tv", "other:1:2:3"));
+        Assert.False(capabilities.Matches("movie", "TT1"));
+        Assert.False(capabilities.Matches("movie", "tmdb:1"));
+        Assert.False(capabilities.Matches("series", "tt1:2:3"));
+        Assert.False(capabilities.Matches("series", "film:1:2:3"));
+    }
+
+    [Fact]
+    public async Task EmptyObjectRestrictionsInheritDefaultsAndUnsupportedResourcesStayUnavailable()
+    {
+        using var provider = new AddonStreamProvider(new MockHandler((_, _) => Json("""
+            {"types":["series"], "idPrefixes":["tt"], "resources":[
+                {"name":"subtitles","types":[],"idPrefixes":[]},
+                {"name":"subtitle","types":["movie"],"idPrefixes":"unsupported"}]}
+            """)));
+        var capabilities = await new StreamDiscoveryService(provider).SubtitleCapabilitiesAsync(Manifest, default);
+        Assert.Single(capabilities.Resources);
+        Assert.True(capabilities.Matches("TV", "tt1:1:2"));
+        Assert.False(capabilities.Matches("series", "tmdb:1:1:2"));
+        Assert.False(capabilities.Matches("movie", "tt1"));
     }
 
     [Fact]

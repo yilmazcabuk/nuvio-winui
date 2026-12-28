@@ -17,6 +17,68 @@ public sealed class ProfileCatalogTests : IDisposable
     private const string Both = """{"catalogs":[{"type":"series","id":"tv"},{"type":"movie","id":"featured"}]}""";
 
     [Fact]
+    public async Task CachedSubtitleCapabilitiesSurvivePagingEditsAndOfflineRestore()
+    {
+        var handler = new Responses { Manifest = """
+            {"resources":["subtitles","stream"],"idPrefixes":["tt"],"catalogs":[{"type":"movie","id":"featured"}]}
+            """ };
+        using var provider = new AddonStreamProvider(handler);
+        var catalog = new ProfileCatalog(new(provider), Store());
+        await catalog.ConnectAsync("https://mixed.test");
+        var mixed = catalog.Current!;
+        Assert.True(mixed.Subtitles!.Matches("movie", "tt1"));
+
+        handler.Manifest = """{"resources":[{"name":"subtitle","types":["tv"]}]}""";
+        await catalog.InstallAsync("https://subs.test", deferPages: true);
+        Assert.Same(mixed, catalog.Current);
+        Assert.True(catalog.Installed[0].SubtitleOnly);
+        var feed = new CatalogFeed(catalog.Streams.Pages!, catalog.Installed);
+        Assert.Single(feed.Rows);
+        await feed.LoadAsync(_ => { }, default);
+        await catalog.CacheAsync(catalog.Installed, feed, default);
+        await catalog.MoveAsync(catalog.Installed[0], 1);
+        await catalog.SetEnabledAsync(catalog.Installed[0], false);
+        Assert.Null(catalog.Current);
+
+        handler.Offline = true;
+        var restored = new ProfileCatalog(new(provider), Store());
+        await restored.RestoreAsync();
+        await restored.LoadMissingManifestsAsync(_ => Assert.Fail("Unexpected manifest load"), default);
+        Assert.Equal(4, handler.Calls);
+        Assert.Null(restored.Current);
+        Assert.False(restored.Installed[0].Enabled);
+        Assert.True(restored.Installed[0].Subtitles!.Matches("movie", "tt1"));
+        Assert.False(restored.Installed[0].Subtitles!.Matches("movie", "tmdb:1"));
+        var subtitles = restored.Installed[1];
+        Assert.True(subtitles.SubtitleOnly);
+        Assert.True(subtitles.Subtitles!.Matches("series", "tt1:1:1"));
+        Assert.False(subtitles.Subtitles.Matches("movie", "tt1"));
+    }
+
+    [Fact]
+    public async Task ImportedAndRefreshedManifestsDistinguishUnknownFromUnavailableSubtitles()
+    {
+        var handler = new Responses { Manifest = """{"resources":["subtitles"]}""" };
+        using var provider = new AddonStreamProvider(handler);
+        var catalog = new ProfileCatalog(new(provider), Store());
+        await Store().ReplaceAsync(new("https://subs.test", []), default);
+        await catalog.RestoreAsync();
+        var imported = Assert.Single(catalog.Installed);
+        Assert.Null(imported.Subtitles);
+        await catalog.LoadMissingManifestsAsync(item => Assert.Same(imported, item), default);
+        Assert.True(imported.SubtitleOnly);
+        Assert.True((await Store().ReadAsync(default))!.Subtitles!.Matches("movie", "tt1"));
+        Assert.Null(catalog.Current);
+
+        handler.Manifest = """{"resources":["stream"]}""";
+        await catalog.InstallAsync(imported.Manifest);
+        Assert.False(catalog.Current!.SubtitleOnly);
+        Assert.False(catalog.Current.Subtitles!.Matches("movie", "tt1"));
+        Assert.Empty((await Store().ReadAsync(default))!.Subtitles!.Resources);
+        Assert.Equal(2, handler.Calls);
+    }
+
+    [Fact]
     public async Task CatalogSurvivesOfflineRestartWithoutExposingConfiguration()
     {
         const string url = "https://addon.example/private-configuration/manifest.json";

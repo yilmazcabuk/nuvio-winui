@@ -94,6 +94,7 @@ public sealed partial class PlayerView
         Check(!MenuOpen, "Tapping the modal shade closes the player panel");
         media.SecondarySubtitleFailed = false;
         media.SubtitleTracks = [];
+        await CheckAddonSubtitlesAsync(media, Invoke, Check);
 
         RouteWheel(false, 1, false, false, false);
         RouteWheel(true, 1, false, false, false);

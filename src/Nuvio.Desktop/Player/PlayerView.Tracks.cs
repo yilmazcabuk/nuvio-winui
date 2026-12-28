@@ -46,6 +46,9 @@ public sealed partial class PlayerView
             Row(UiStrings.Current[secondary ? LabelKey.WindowsPrimarySubtitles : LabelKey.WindowsSecondSubtitles],
                 () => OpenTracks(sender, secondary ? TrackKind.Primary : TrackKind.Secondary));
             Row(UiStrings.Current[LabelKey.SettingsAppearanceTitle], () => ShowAppearance(sender, kind));
+            if (AddonSubtitles != null)
+                Row(UiStrings.Current[LabelKey.SettingsPlaybackAddonSubtitleStartupAll],
+                    () => OpenAddonSubtitles(sender, kind));
         }
         if (secondary)
         {
@@ -79,7 +82,7 @@ public sealed partial class PlayerView
             if (limited) items = items.Where(track => track.SupportsSecondLine).ToArray();
             var failed = _controls.SecondarySubtitleFailed;
             var status = failed ? UiStrings.Current[LabelKey.WindowsSecondSubtitleFailed]
-                : limited ? UiStrings.Current[LabelKey.WindowsSecondSubtitleLocal] : "";
+                : limited && AddonSubtitles == null ? UiStrings.Current[LabelKey.WindowsSecondSubtitleLocal] : "";
             Show(_secondLineStatus, status.Length > 0);
             if (_secondLineStatus.Text != status)
             {

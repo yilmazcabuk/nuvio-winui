@@ -14,9 +14,7 @@ internal static partial class AddonPayload
     internal static bool ValidId([NotNullWhen(true)] string? id) =>
         !string.IsNullOrWhiteSpace(id) && id.Length <= 1024 && !id.Any(char.IsControl) && !id.Contains("://");
 
-    internal static IReadOnlyList<AddonCatalog> Catalogs(JsonElement root) => Catalogs(root, false);
-
-    internal static IReadOnlyList<AddonCatalog> Catalogs(JsonElement root, bool allowSearch)
+    internal static AddonManifest Manifest(JsonElement root, bool allowSearch)
     {
         if (Value(root, "error").ValueKind is not (JsonValueKind.Undefined or JsonValueKind.Null or JsonValueKind.False))
             throw new StreamDiscoveryException("The add-on reported an error. Check its configuration.");
@@ -52,25 +50,55 @@ internal static partial class AddonPayload
                 SupportsSkip = skip
             });
         }
-        // A provider can legitimately be stream-only. An arbitrary HTTP 200 object cannot replace a saved catalog.
-        if (!catalogs.Any(c => !c.RequiresExtras || allowSearch && c.SupportsSearch) && !OffersStreams(root))
-            throw new StreamDiscoveryException("This add-on has no supported catalogs or streams.");
-        return catalogs;
+        bool streams = false, metadata = false;
+        var subtitles = new List<SubtitleResource>();
+        if (Value(root, "resources") is { ValueKind: JsonValueKind.Array } resources)
+        {
+            var defaultTypes = Restrictions(root, "types", []);
+            var defaultPrefixes = Restrictions(root, "idPrefixes", []);
+            var defaultStreams = SupportsStreamType(Value(root, "types"));
+            foreach (var resource in resources.EnumerateArray())
+            {
+                var name = resource.ValueKind == JsonValueKind.String ? resource.GetString() : Text(resource, "name");
+                switch (name?.Trim().ToLowerInvariant())
+                {
+                    case "meta": metadata = true; break;
+                    case "stream":
+                        var streamTypes = Value(resource, "types");
+                        streams |= streamTypes.ValueKind == JsonValueKind.Undefined ? defaultStreams : SupportsStreamType(streamTypes);
+                        break;
+                    case "subtitle":
+                    case "subtitles":
+                        // String resources inherit both defaults. Objects can override either restriction independently.
+                        if (subtitles.Count < 32 && Restrictions(resource, "types", defaultTypes) is { } types &&
+                            (types.Length == 0 || types.Any(type => SubtitleCapabilities.NormalizeType(type) != null)) &&
+                            Restrictions(resource, "idPrefixes", defaultPrefixes) is { } prefixes)
+                            subtitles.Add(new(types, prefixes));
+                        break;
+                }
+            }
+        }
+        if (!catalogs.Any(c => !c.RequiresExtras || allowSearch && c.SupportsSearch) && !streams && subtitles.Count == 0)
+            throw new StreamDiscoveryException("This add-on has no supported catalogs, streams or subtitles.");
+        return new(catalogs, new(subtitles, subtitles.Count > 0 && catalogs.Count == 0 && !streams && !metadata));
     }
 
-    private static bool OffersStreams(JsonElement root)
+    private static bool SupportsStreamType(JsonElement types) =>
+        types.ValueKind == JsonValueKind.Undefined || types.ValueKind == JsonValueKind.Array &&
+        types.EnumerateArray().Any(type => type.ValueKind == JsonValueKind.String &&
+            LibraryTitle.NormalizeCatalogType(type.GetString()) != null);
+
+    private static string[]? Restrictions(JsonElement resource, string name, string[]? fallback)
     {
-        foreach (var resource in Rows(root, "resources", optional: true))
-        {
-            var name = resource.ValueKind == JsonValueKind.String ? resource.GetString() : Text(resource, "name");
-            if (name != "stream") continue;
-            var types = Value(resource, "types");
-            if (types.ValueKind == JsonValueKind.Undefined) types = Value(root, "types");
-            if (types.ValueKind == JsonValueKind.Undefined || types.ValueKind == JsonValueKind.Array &&
-                types.EnumerateArray().Any(type => type.ValueKind == JsonValueKind.String &&
-                    LibraryTitle.NormalizeCatalogType(type.GetString()) != null)) return true;
-        }
-        return false;
+        var values = Value(resource, name);
+        if (values.ValueKind == JsonValueKind.Undefined) return fallback;
+        if (values.ValueKind != JsonValueKind.Array) return null;
+        if (values.GetArrayLength() == 0) return fallback;
+        var items = values.EnumerateArray().Where(item => item.ValueKind == JsonValueKind.String)
+            .Select(item => item.GetString()!.Trim()).Where(value => ValidId(value)).Distinct(StringComparer.Ordinal)
+            .Take(128).ToArray();
+        // Ignore malformed declarations without turning a restricted resource into a wildcard.
+        return items.Length == 0 ? null : items;
     }
 
     internal static CatalogPage Page(JsonElement root, string type)
@@ -135,10 +163,17 @@ internal static partial class AddonPayload
         var streams = new List<StreamOption>();
         foreach (var item in Rows(root, "streams"))
         {
+            var hints = Value(item, "behaviorHints");
             if (!AddonStreamProvider.TryGetDirectUrl(Text(item, "url"), out var url) ||
-                Unsupported(item) || Unsupported(Value(item, "behaviorHints"))) continue;
+                Unsupported(item) || Unsupported(hints)) continue;
             streams.Add(new StreamOption(Label(item, "name") ?? "Direct stream",
-                Label(item, "description") ?? Label(item, "title") ?? "", url));
+                Label(item, "description") ?? Label(item, "title") ?? "", url)
+            {
+                Filename = Label(hints, "filename"),
+                VideoHash = Label(hints, "videoHash"),
+                VideoSize = long.TryParse(Value(hints, "videoSize").ToString(), NumberStyles.None,
+                    CultureInfo.InvariantCulture, out var size) && size > 0 ? size : null
+            });
         }
         return streams;
     }

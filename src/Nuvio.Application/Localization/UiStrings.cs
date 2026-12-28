@@ -13,6 +13,20 @@ public sealed partial class UiStrings(string? languageTag)
     public string Locale { get; } = UiLocale.Resolve(languageTag);
     public bool IsRightToLeft => CultureInfo.GetCultureInfo(Locale).TextInfo.IsRightToLeft;
 
+    public static string LanguageName(string code)
+    {
+        var tag = code switch
+        {
+            "zh-CN" => "zh-Hans",
+            "zh-TW" => "zh-Hant",
+            "tl" => "fil",
+            "pt" => "pt-PT",
+            _ => code
+        };
+        try { return CultureInfo.GetCultureInfo(tag).DisplayName; }
+        catch (CultureNotFoundException) { return code; }
+    }
+
     private static string? Lookup(string locale, string key)
     {
         var culture = locale == "en" ? CultureInfo.InvariantCulture : CultureInfo.GetCultureInfo(locale);

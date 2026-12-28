@@ -13,7 +13,7 @@ public sealed partial class DetailService(ProfileCatalog catalog, IMetadataProvi
     public DateTimeOffset Now => clock.GetUtcNow();
     public bool TranslationsEnabled => provider.Locale.Length > 0;
 
-    private MetadataKey Key(LibraryTitle title) => new(catalog.Installed.Where(item => item.Enabled)
+    private MetadataKey Key(LibraryTitle title) => new(catalog.Installed.Where(item => item.Enabled && !item.SubtitleOnly)
         .OrderByDescending(item => item.Titles.Any(t => t.CatalogKey() == title.CatalogKey()))
         .Select(item => item.Manifest).ToArray(), title.CatalogType() ?? "", title.ContentId, provider.Locale);
 

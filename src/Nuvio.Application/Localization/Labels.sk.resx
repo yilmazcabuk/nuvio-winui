@@ -630,4 +630,8 @@
   <data name="WindowsTrackerCheck" xml:space="preserve"><value>Pred ďalším pokusom skontrolujte účet, zoznam a ID titulu.</value></data>
   <data name="WindowsTrackerRefreshError" xml:space="preserve"><value>Obnovenie zlyhalo. Zoznamy a čakajúce zmeny zostávajú v počítači.</value></data>
   <data name="WindowsTrackerBusy" xml:space="preserve"><value>Služba je obsadená. Skúste neskôr.</value></data>
+  <data name="SettingsPlaybackAddonSubtitleStartupAll" xml:space="preserve"><value>Všetky titulky z doplnkov</value></data>
+  <data name="ComposePlayerNoSubtitlesFound" xml:space="preserve"><value>Nenašli sa žiadne titulky</value></data>
+  <data name="StreamsLoadingSubtitles" xml:space="preserve"><value>Načítavanie titulkov z doplnkov…</value></data>
+  <data name="PlayerExternalDownloadingSubtitles" xml:space="preserve"><value>Sťahujú sa titulky…</value></data>
 </root>

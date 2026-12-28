@@ -17,11 +17,11 @@ public sealed partial class ProfileCatalog
         async Task LoadAsync(SavedCatalog item)
         {
             await slots.WaitAsync(ct);
-            IReadOnlyList<AddonCatalog> catalogs;
+            AddonManifest description;
             try
             {
                 if (Installed != expected) return;
-                catalogs = await streams.DescribeAsync(item.Manifest, ct);
+                description = await streams.DescribeAsync(item.Manifest, ct);
             }
             catch (StreamDiscoveryException) { return; } // Keep the offline cache and retry on the next restore.
             finally { slots.Release(); }
@@ -30,10 +30,7 @@ public sealed partial class ProfileCatalog
             try
             {
                 if (Installed != expected || item.ManifestLoaded) return;
-                var updated = new SavedCatalog(item.Manifest, item.Titles)
-                {
-                    Catalogs = catalogs, ManifestLoaded = true, Slices = item.Slices
-                };
+                var updated = SavedCatalog.FromManifest(item.Manifest, description, item);
                 var next = expected.Select(p => p == item ? updated : p).ToArray();
                 await store.ReplaceAsync(Copy(next[0], next[0].Manifest, next[0].Enabled, next[1..]), ct);
                 // Preserve installed provider identities for active stream requests and open editors.

@@ -18,14 +18,13 @@ public sealed partial class ProfileCatalog
         if (deferPages)
         {
             // Only the manifest is required to reserve the new rows. Each page refreshes independently.
-            var catalogs = await streams.DescribeAsync(manifest, ct).ConfigureAwait(false);
-            updated = new SavedCatalog(manifest, existing?.Titles ?? [])
-                { Catalogs = catalogs, ManifestLoaded = true, Slices = existing?.Slices ?? [], Enabled = existing?.Enabled ?? true };
+            var description = await streams.DescribeAsync(manifest, ct).ConfigureAwait(false);
+            updated = SavedCatalog.FromManifest(manifest, description, existing);
         }
         else
         {
-            var (catalogs, titles) = await streams.SnapshotAsync(manifest, ct, existing?.Titles).ConfigureAwait(false);
-            updated = new SavedCatalog(manifest, titles) { Catalogs = catalogs, ManifestLoaded = true, Enabled = existing?.Enabled ?? true };
+            var (description, titles) = await streams.SnapshotAsync(manifest, ct, existing?.Titles).ConfigureAwait(false);
+            updated = SavedCatalog.FromManifest(manifest, description, existing, titles);
         }
         List<SavedCatalog> items = [.. snapshot];
         if (existing == null) items.Insert(0, updated);
@@ -49,7 +48,8 @@ public sealed partial class ProfileCatalog
                 if (!rows.Any()) return provider;
                 return new SavedCatalog(provider.Manifest, rows.SelectMany(r => r.FirstPage).ToArray())
                 {
-                    Catalogs = provider.Catalogs, ManifestLoaded = provider.ManifestLoaded, Enabled = provider.Enabled,
+                    Catalogs = provider.Catalogs, Subtitles = provider.Subtitles,
+                    ManifestLoaded = provider.ManifestLoaded, Enabled = provider.Enabled,
                     Slices = rows.Select(r => new CatalogSlice(r.Request.Catalog.Type, r.Request.Catalog.Id, r.FirstPage.Count)).ToArray()
                 };
             }).ToArray();
@@ -103,7 +103,7 @@ public sealed partial class ProfileCatalog
         IReadOnlyList<SavedCatalog>? others = null) =>
         new(manifest, item.Titles)
         {
-            Catalogs = item.Catalogs, ManifestLoaded = item.ManifestLoaded, Enabled = enabled,
+            Catalogs = item.Catalogs, Subtitles = item.Subtitles, ManifestLoaded = item.ManifestLoaded, Enabled = enabled,
             Others = others ?? [], Slices = item.Slices
         };
 

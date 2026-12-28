@@ -67,11 +67,14 @@ public sealed partial class AddonStreamProvider : IStreamProvider, ICatalogPages
         return true;
     }
 
-    public Task<IReadOnlyList<AddonCatalog>> CatalogsAsync(string manifest, CancellationToken ct) =>
-        RequestAsync(ValidateProvider(manifest), AddonPayload.Catalogs, ct);
+    public async Task<IReadOnlyList<AddonCatalog>> CatalogsAsync(string manifest, CancellationToken ct) =>
+        (await ManifestAsync(manifest, false, ct).ConfigureAwait(false)).Catalogs;
 
-    public Task<IReadOnlyList<AddonCatalog>> DiscoverableCatalogsAsync(string manifest, CancellationToken ct) =>
-        RequestAsync(ValidateProvider(manifest), json => AddonPayload.Catalogs(json, true), ct);
+    public async Task<IReadOnlyList<AddonCatalog>> DiscoverableCatalogsAsync(string manifest, CancellationToken ct) =>
+        (await ManifestAsync(manifest, true, ct).ConfigureAwait(false)).Catalogs;
+
+    public Task<AddonManifest> ManifestAsync(string manifest, bool allowSearch, CancellationToken ct) =>
+        RequestAsync(ValidateProvider(manifest), json => AddonPayload.Manifest(json, allowSearch), ct);
 
     public Task<IReadOnlyList<LibraryTitle>> ReadCatalogAsync(
         string manifest, AddonCatalog catalog, CancellationToken ct) =>
@@ -133,7 +136,7 @@ public sealed partial class AddonStreamProvider : IStreamProvider, ICatalogPages
                 ? await client.GetAsync(target, ct).ConfigureAwait(false) : null;
             var response = follow ?? initial;
             if (!response.IsSuccessStatusCode)
-                throw new StreamDiscoveryException($"The add-on returned HTTP {(int)response.StatusCode}.");
+                throw new StreamDiscoveryException($"The add-on returned HTTP {(int)response.StatusCode}.", (int)response.StatusCode);
             var payload = await response.Content.ReadAsByteArrayAsync(ct).ConfigureAwait(false);
             using var json = JsonDocument.Parse(payload, new JsonDocumentOptions { MaxDepth = 32 });
             ct.ThrowIfCancellationRequested();

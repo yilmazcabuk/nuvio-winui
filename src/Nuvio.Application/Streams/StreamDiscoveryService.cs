@@ -7,8 +7,16 @@ namespace Nuvio.Application.Streams;
 public sealed class StreamDiscoveryService(IStreamProvider provider)
 {
     public CatalogPages? Pages { get; } = provider is ICatalogPages source ? new CatalogPages(source) : null;
-    internal Task<IReadOnlyList<AddonCatalog>> DescribeAsync(string manifest, CancellationToken ct) =>
-        provider.DiscoverableCatalogsAsync(manifest, ct);
+    internal Task<AddonManifest> DescribeAsync(string manifest, CancellationToken ct) =>
+        provider.ManifestAsync(manifest, true, ct);
+
+    public async Task<SubtitleCapabilities> SubtitleCapabilitiesAsync(string manifest, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        var description = await DescribeAsync(ValidateProvider(manifest), ct).ConfigureAwait(false);
+        ct.ThrowIfCancellationRequested();
+        return description.Subtitles;
+    }
 
     public string ValidateProvider(string url) => provider.ValidateProvider(url);
 
@@ -16,14 +24,14 @@ public sealed class StreamDiscoveryService(IStreamProvider provider)
         string addonUrl, CancellationToken ct = default, IReadOnlyList<LibraryTitle>? cached = null) =>
         (await SnapshotAsync(addonUrl, ct, cached).ConfigureAwait(false)).Titles;
 
-    internal async Task<(IReadOnlyList<AddonCatalog> Catalogs, IReadOnlyList<LibraryTitle> Titles)> SnapshotAsync(
+    internal async Task<(AddonManifest Description, IReadOnlyList<LibraryTitle> Titles)> SnapshotAsync(
         string addonUrl, CancellationToken ct, IReadOnlyList<LibraryTitle>? cached)
     {
         ct.ThrowIfCancellationRequested();
         var manifest = ValidateProvider(addonUrl);
-        var catalogs = await provider.CatalogsAsync(manifest, ct).ConfigureAwait(false);
+        var description = await provider.ManifestAsync(manifest, false, ct).ConfigureAwait(false);
         ct.ThrowIfCancellationRequested();
-        var requests = catalogs.Where(c => !c.RequiresExtras)
+        var requests = description.Catalogs.Where(c => !c.RequiresExtras)
             .Select(c => LibraryTitle.NormalizeCatalogType(c.Type) is { } type ? c with { Type = type } : null)
             .OfType<AddonCatalog>()
             .DistinctBy(c => c.Type)
@@ -34,7 +42,7 @@ public sealed class StreamDiscoveryService(IStreamProvider provider)
             throw new StreamDiscoveryException("The add-on could not load its catalogs.");
 
         // Keep manifest order. Only failed pages fall back to cache. An empty page replaces stale titles.
-        return (catalogs, pages.SelectMany(page => page.Titles ?? cached?.Where(item => item.CatalogType() == page.Type) ?? [])
+        return (description, pages.SelectMany(page => page.Titles ?? cached?.Where(item => item.CatalogType() == page.Type) ?? [])
             .Where(item => item.CatalogType() != null)
             .DistinctBy(item => item.CatalogKey()).ToArray());
 

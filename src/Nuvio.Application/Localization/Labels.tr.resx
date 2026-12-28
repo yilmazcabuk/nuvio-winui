@@ -628,4 +628,8 @@
   <data name="WindowsTrackerCheck" xml:space="preserve"><value>Yeniden denemeden önce hesabı, listeyi ve içerik kimliğini kontrol edin.</value></data>
   <data name="WindowsTrackerRefreshError" xml:space="preserve"><value>Yenileme başarısız. Listeler ve bekleyen değişiklikler bu bilgisayarda kalır.</value></data>
   <data name="WindowsTrackerBusy" xml:space="preserve"><value>Hizmet meşgul. Daha sonra deneyin.</value></data>
+  <data name="SettingsPlaybackAddonSubtitleStartupAll" xml:space="preserve"><value>Tüm eklenti altyazıları</value></data>
+  <data name="ComposePlayerNoSubtitlesFound" xml:space="preserve"><value>Altyazı bulunamadı</value></data>
+  <data name="StreamsLoadingSubtitles" xml:space="preserve"><value>Eklentilerden altyazılar yükleniyor…</value></data>
+  <data name="PlayerExternalDownloadingSubtitles" xml:space="preserve"><value>Altyazılar indiriliyor…</value></data>
 </root>

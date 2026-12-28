@@ -624,4 +624,8 @@ public enum LabelKey
     WindowsTrackerCheck,
     WindowsTrackerRefreshError,
     WindowsTrackerBusy,
+    SettingsPlaybackAddonSubtitleStartupAll,
+    ComposePlayerNoSubtitlesFound,
+    StreamsLoadingSubtitles,
+    PlayerExternalDownloadingSubtitles,
 }

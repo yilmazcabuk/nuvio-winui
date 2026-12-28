@@ -412,7 +412,8 @@ internal sealed partial class ProfileBrowser
         await profile.Trailers.StopAsync();
         if (cancelled) return;
         playback = new PlaybackHost(profile.CreatePlayback(request.Session), profile.Tracking,
-            request.Session.IsCatalog ? profile.Party : null, server, window: window, alignment: profile.Alignment);
+            request.Session.IsCatalog ? profile.Party : null, server, window: window, alignment: profile.Alignment,
+            subtitles: server == null ? profile.CreateSubtitles(request.Session, plan?.Current) : null);
         playback.ToggleFullscreen += ToggleFullscreen;
         playback.SaveFailed += () => model.Notices.ReportPlayback(request.Session, saved: false);
         playback.FinalCheckpointSaved += () => model.Notices.ReportPlayback(request.Session, saved: true);

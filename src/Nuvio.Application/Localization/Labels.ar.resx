@@ -636,4 +636,8 @@
   <data name="WindowsTrackerCheck" xml:space="preserve"><value>تحقق من الحساب والقائمة ومعرّف العنوان قبل المحاولة مجددًا.</value></data>
   <data name="WindowsTrackerRefreshError" xml:space="preserve"><value>فشل التحديث. تبقى القوائم المحفوظة والتغييرات المعلقة على هذا الكمبيوتر.</value></data>
   <data name="WindowsTrackerBusy" xml:space="preserve"><value>الخدمة مشغولة. حاول لاحقًا.</value></data>
+  <data name="SettingsPlaybackAddonSubtitleStartupAll" xml:space="preserve"><value>جميع ترجمات الإضافات</value></data>
+  <data name="ComposePlayerNoSubtitlesFound" xml:space="preserve"><value>لم يتم العثور على ترجمات</value></data>
+  <data name="StreamsLoadingSubtitles" xml:space="preserve"><value>جارٍ تحميل الترجمات من الإضافات…</value></data>
+  <data name="PlayerExternalDownloadingSubtitles" xml:space="preserve"><value>جارٍ تنزيل الترجمات…</value></data>
 </root>

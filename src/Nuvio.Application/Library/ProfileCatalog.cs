@@ -26,12 +26,32 @@ public sealed class SavedCatalog(string manifest, IReadOnlyList<LibraryTitle> ti
     public string Manifest { get; } = manifest;
     private IReadOnlyList<CatalogSlice> slices = [];
     private IReadOnlyList<AddonCatalog> catalogs = [];
+    private SubtitleCapabilities? subtitles;
     private bool manifestLoaded;
     public IReadOnlyList<LibraryTitle> Titles { get; private set; } = titles;
     public IReadOnlyList<CatalogSlice> Slices { get => slices; init => slices = value; }
     public IReadOnlyList<AddonCatalog> Catalogs { get => catalogs; init => catalogs = value; }
-    // Older imports stored only the manifest address. A verified stream-only add-on also has zero rows.
+    // Null means this snapshot predates subtitle discovery. Empty capabilities are a verified negative.
+    public SubtitleCapabilities? Subtitles { get => subtitles; init => subtitles = value; }
+    public bool SubtitleOnly => Subtitles?.SubtitleOnly == true;
+
+    // Older installations learn these rules on demand. Future catalog saves retain them.
+    internal SubtitleCapabilities RememberSubtitles(SubtitleCapabilities value) =>
+        Interlocked.CompareExchange(ref subtitles, value, null) ?? value;
+
+    // Older imports stored only the manifest address. Playback-only providers also have zero rows.
     public bool ManifestLoaded { get => manifestLoaded || Catalogs.Count > 0; init => manifestLoaded = value; }
+
+    internal static SavedCatalog FromManifest(string manifest, AddonManifest description,
+        SavedCatalog? existing = null, IReadOnlyList<LibraryTitle>? freshTitles = null) =>
+        new(manifest, description.Subtitles.SubtitleOnly ? [] : freshTitles ?? existing?.Titles ?? [])
+        {
+            Catalogs = description.Catalogs,
+            Subtitles = description.Subtitles,
+            ManifestLoaded = true,
+            Slices = description.Subtitles.SubtitleOnly || freshTitles != null ? [] : existing?.Slices ?? [],
+            Enabled = existing?.Enabled ?? true
+        };
 
     internal IReadOnlyList<LibraryTitle> Seed(AddonCatalog row, bool first)
     {
@@ -52,6 +72,7 @@ public sealed class SavedCatalog(string manifest, IReadOnlyList<LibraryTitle> ti
         Titles = snapshot.Titles;
         slices = snapshot.Slices;
         catalogs = snapshot.Catalogs;
+        subtitles = snapshot.Subtitles;
         manifestLoaded = snapshot.ManifestLoaded;
     }
     public bool Enabled { get; init; } = true;
@@ -77,7 +98,7 @@ public sealed partial class ProfileCatalog(StreamDiscoveryService streams, IProf
 {
     public StreamDiscoveryService Streams => streams;
     public IReadOnlyList<SavedCatalog> Installed { get; private set; } = [];
-    public SavedCatalog? Current => Installed.FirstOrDefault(addon => addon.Enabled);
+    public SavedCatalog? Current => Installed.FirstOrDefault(addon => addon.Enabled && !addon.SubtitleOnly);
 
     public async Task RestoreAsync(CancellationToken ct = default)
     {
@@ -94,10 +115,10 @@ public sealed partial class ProfileCatalog(StreamDiscoveryService streams, IProf
         var manifest = streams.ValidateProvider(address);
         // A new configuration, even on the same host, must never inherit the previous provider's results.
         var cached = Current is { } saved && saved.Manifest == manifest ? saved.Titles : null;
-        var (catalogs, titles) = await streams.SnapshotAsync(manifest, ct, cached).ConfigureAwait(false);
+        var (description, titles) = await streams.SnapshotAsync(manifest, ct, cached).ConfigureAwait(false);
         ct.ThrowIfCancellationRequested();
         // Stream-only add-ons legitimately have no catalogs. Retain the old provider until commit succeeds.
-        await SaveAsync([new(manifest, titles) { Catalogs = catalogs, ManifestLoaded = true }], ct).ConfigureAwait(false);
+        await SaveAsync([SavedCatalog.FromManifest(manifest, description, freshTitles: titles)], ct).ConfigureAwait(false);
     }
 
     public async Task DisconnectAsync(CancellationToken ct = default)
@@ -118,7 +139,7 @@ public sealed partial class ProfileCatalog(StreamDiscoveryService streams, IProf
         var discovered = new List<LibraryTitle>();
         foreach (var provider in Installed)
         {
-            if (!provider.Enabled) continue;
+            if (!provider.Enabled || provider.SubtitleOnly) continue;
             foreach (var title in provider.Titles)
             {
                 if (title.CatalogKey() is not { } key) continue;

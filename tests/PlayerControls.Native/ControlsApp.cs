@@ -173,7 +173,8 @@ internal sealed class MediaFixture : IVideoPlayer, IPlaybackControls, IVideoSurf
     public void SetSubtitleStyle(string fontFamily, double fontSize) { }
     public void SelectAudio(int id) => AudioId = id;
     public void SelectSubtitle(int? id, bool secondary = false) { }
-    public void LoadSubtitle(string path, bool secondary = false) { }
+    public (string Path, bool Secondary)? LoadedSubtitle { get; private set; }
+    public void LoadSubtitle(string path, bool secondary = false) => LoadedSubtitle = (path, secondary);
     public void LoadAudio(string path) { }
     public void Dispose() { }
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;

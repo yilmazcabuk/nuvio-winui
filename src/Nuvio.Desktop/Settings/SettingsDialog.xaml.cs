@@ -1,4 +1,3 @@
-using System.Globalization;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
@@ -43,11 +42,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         "forced" => UiStrings.Current[LabelKey.SettingsPlaybackOptionForced],
         "default" => UiStrings.Current[LabelKey.SettingsPlaybackOptionDefault],
         "none" => UiStrings.Current[LabelKey.SettingsPlaybackOptionNone],
-        "zh-CN" => CultureInfo.GetCultureInfo("zh-Hans").DisplayName,
-        "zh-TW" => CultureInfo.GetCultureInfo("zh-Hant").DisplayName,
-        "tl" => CultureInfo.GetCultureInfo("fil").DisplayName,
-        "pt" => CultureInfo.GetCultureInfo("pt-PT").DisplayName,
-        _ => CultureInfo.GetCultureInfo(code).DisplayName
+        _ => UiStrings.LanguageName(code)
     };
 
     private sealed class LanguageChoices(IReadOnlyList<string> tags)

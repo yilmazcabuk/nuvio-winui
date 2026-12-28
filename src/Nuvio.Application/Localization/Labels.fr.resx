@@ -630,4 +630,8 @@
   <data name="WindowsTrackerCheck" xml:space="preserve"><value>Vérifiez le compte, la liste et l’ID du titre avant de réessayer.</value></data>
   <data name="WindowsTrackerRefreshError" xml:space="preserve"><value>Échec de l’actualisation. Les listes et modifications en attente restent sur ce PC.</value></data>
   <data name="WindowsTrackerBusy" xml:space="preserve"><value>Service occupé. Réessayez plus tard.</value></data>
+  <data name="SettingsPlaybackAddonSubtitleStartupAll" xml:space="preserve"><value>Tous les sous-titres des addons</value></data>
+  <data name="ComposePlayerNoSubtitlesFound" xml:space="preserve"><value>Aucun sous-titre trouvé.</value></data>
+  <data name="StreamsLoadingSubtitles" xml:space="preserve"><value>Chargement des sous-titres depuis les addons…</value></data>
+  <data name="PlayerExternalDownloadingSubtitles" xml:space="preserve"><value>Téléchargement des sous-titres…</value></data>
 </root>

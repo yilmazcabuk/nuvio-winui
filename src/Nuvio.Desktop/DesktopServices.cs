@@ -13,6 +13,7 @@ using Nuvio.Application.Party;
 using Nuvio.Application.Playback;
 using Nuvio.Application.Player;
 using Nuvio.Domain.Playback;
+using Nuvio.Domain.Streams;
 using Nuvio.Windows.Playback;
 using Nuvio.Application.Plugins;
 using Nuvio.Application.Servers;
@@ -49,7 +50,8 @@ internal sealed record ProfileServices(BrowseLibrary Library, ProfileCatalog Cat
     SavedLibraryService Saved, ProfileSettingsService Settings, ProfileSyncService? Sync, NextUpResolver NextUp,
     ResumePrompt Prompt, DownloadQueue Downloads, DetailService Details, TrackingService? Tracking,
     EditCollections Collections, ProfilePlugins Plugins, CloudLibrary Cloud, PartyService? Party, ServerService Servers,
-    string DirectoryPath, SubtitleAlignment Alignment, TrailerPlayback Trailers, Func<PlaybackSession, PlaybackCoordinator> CreatePlayback);
+    string DirectoryPath, SubtitleAlignment Alignment, TrailerPlayback Trailers, Func<PlaybackSession, PlaybackCoordinator> CreatePlayback,
+    Func<PlaybackSession, StreamOption?, PlaybackSubtitles?> CreateSubtitles);
 
 /// <summary>Composition root. The remaining desktop code works with application services.</summary>
 internal sealed class DesktopServices : IDisposable
@@ -165,7 +167,9 @@ internal sealed class DesktopServices : IDisposable
             directory, AlignmentServices.Create(directory), new TrailerPlayback(new FlyleafPlayerFactory(muted: true)),
             session => new PlaybackCoordinator(progress, new FlyleafPlayerFactory(settings.Current.TrackLanguages(),
                 textCaptions: true, preferences: new PlaybackPreferences(playback, session)),
-                settings.Current.ResumePromptOnLaunch ? prompt : null));
+                settings.Current.ResumePromptOnLaunch ? prompt : null),
+            (session, stream) => PlaybackSubtitles.ForSession(catalog, addons,
+                () => new AddonSubtitleFiles(directory, client), session, stream, settings.Current.TrackLanguages()));
     }
 
     public void Dispose()

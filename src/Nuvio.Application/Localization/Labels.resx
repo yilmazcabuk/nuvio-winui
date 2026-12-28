@@ -628,4 +628,8 @@
   <data name="WindowsTrackerCheck" xml:space="preserve"><value>Check your account, list and title ID before retrying.</value><comment>windows_tracker_check</comment></data>
   <data name="WindowsTrackerRefreshError" xml:space="preserve"><value>Refresh failed. Saved lists and pending changes remain on this PC.</value><comment>windows_tracker_refresh_error</comment></data>
   <data name="WindowsTrackerBusy" xml:space="preserve"><value>Service busy. Try again later.</value><comment>windows_tracker_busy</comment></data>
+  <data name="SettingsPlaybackAddonSubtitleStartupAll" xml:space="preserve"><value>All add-on subtitles</value><comment>settings_playback_addon_subtitle_startup_all</comment></data>
+  <data name="ComposePlayerNoSubtitlesFound" xml:space="preserve"><value>No subtitles found</value><comment>compose_player_no_subtitles_found</comment></data>
+  <data name="StreamsLoadingSubtitles" xml:space="preserve"><value>Loading subtitles from add-ons…</value><comment>streams_loading_subtitles</comment></data>
+  <data name="PlayerExternalDownloadingSubtitles" xml:space="preserve"><value>Downloading subtitles…</value><comment>player_external_downloading_subtitles</comment></data>
 </root>

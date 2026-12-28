@@ -630,4 +630,8 @@
   <data name="WindowsTrackerCheck" xml:space="preserve"><value>Prije ponovnog pokušaja provjerite račun, popis i ID naslova.</value></data>
   <data name="WindowsTrackerRefreshError" xml:space="preserve"><value>Osvježavanje nije uspjelo. Popisi i promjene na čekanju ostaju na računalu.</value></data>
   <data name="WindowsTrackerBusy" xml:space="preserve"><value>Usluga je zauzeta. Pokušajte kasnije.</value></data>
+  <data name="SettingsPlaybackAddonSubtitleStartupAll" xml:space="preserve"><value>Svi titlovi dodataka</value></data>
+  <data name="ComposePlayerNoSubtitlesFound" xml:space="preserve"><value>Nisu pronađeni titlovi</value></data>
+  <data name="StreamsLoadingSubtitles" xml:space="preserve"><value>Učitavanje titlova iz dodataka…</value></data>
+  <data name="PlayerExternalDownloadingSubtitles" xml:space="preserve"><value>Preuzimanje titlova…</value></data>
 </root>

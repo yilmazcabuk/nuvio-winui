@@ -628,4 +628,8 @@
   <data name="WindowsTrackerCheck" xml:space="preserve"><value>Kiểm tra tài khoản, danh sách và ID nội dung trước khi thử lại.</value></data>
   <data name="WindowsTrackerRefreshError" xml:space="preserve"><value>Làm mới thất bại. Danh sách và thay đổi đang chờ vẫn ở máy này.</value></data>
   <data name="WindowsTrackerBusy" xml:space="preserve"><value>Dịch vụ bận. Thử lại sau.</value></data>
+  <data name="SettingsPlaybackAddonSubtitleStartupAll" xml:space="preserve"><value>Tất cả phụ đề từ tiện ích</value></data>
+  <data name="ComposePlayerNoSubtitlesFound" xml:space="preserve"><value>Không tìm thấy phụ đề</value></data>
+  <data name="StreamsLoadingSubtitles" xml:space="preserve"><value>Đang tải phụ đề từ tiện ích…</value></data>
+  <data name="PlayerExternalDownloadingSubtitles" xml:space="preserve"><value>Đang tải xuống phụ đề…</value></data>
 </root>
