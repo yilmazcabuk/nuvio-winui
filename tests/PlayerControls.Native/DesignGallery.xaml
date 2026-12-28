@@ -2,6 +2,7 @@
     x:Class="Nuvio.Desktop.DesignGallery"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:art="using:Nuvio.Desktop.Artwork"
     Style="{StaticResource NuvioPage}">
     <UserControl.Resources>
         <Style x:Key="Legend" TargetType="TextBlock" BasedOn="{StaticResource CaptionText}">
@@ -35,6 +36,7 @@
 
         <Grid Style="{StaticResource MediaTile}" MinHeight="248">
             <ContentControl x:Name="Scene" Style="{StaticResource WelcomeScene}" Background="{StaticResource WelcomeShade}"/>
+            <art:ArtworkGlow x:Name="SceneGlow"/>
             <StackPanel x:Name="FeatureInfo" Margin="36,24" VerticalAlignment="Center" HorizontalAlignment="Left" MaxWidth="510">
                 <TextBlock Style="{StaticResource Legend}" Text="ADVENTURE    /    1 H 48 MIN"/>
                 <TextBlock x:Name="Feature" Text="After Sundown" Style="{StaticResource MediaHeading}" MaxLines="2"/>

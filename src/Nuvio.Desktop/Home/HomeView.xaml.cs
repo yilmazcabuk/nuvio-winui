@@ -76,6 +76,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         this.model = model;
         settingsPicker = new WindowsSettingsPicker(owner);
         InitializeComponent();
+        GuestGlow.UseDusk();
         Avatar = new ProfileButton(this, model);
         LibraryTools.Attach(this, model);
         LibraryTools.ViewChanged += ChangeLibraryLayout;
@@ -129,6 +130,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
             if (string.IsNullOrEmpty(change.PropertyName) || change.PropertyName == nameof(model.Featured))
                 RefreshDots();
             if (change.PropertyName is nameof(model.Results) or nameof(model.Populated)) RefreshLibrary();
+            if (change.PropertyName == nameof(model.Empty)) UpdateGlowActivity();
             if (change.PropertyName == nameof(model.NoResults)) RevealSearchResults();
             Alert.IsOpen = model.Error.Length > 0;
         };
@@ -181,8 +183,17 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         ScheduleRotation();
     }
 
+    private void UpdateGlowActivity()
+    {
+        HeroGlow.Active = ShowingHome && model.Populated == Visibility.Visible &&
+            Feed.VerticalOffset < Hero.Height && HeroGlow.Opacity > 0;
+        GuestGlow.Active = ShowingHome && model.Empty == Visibility.Visible;
+        if (HeroGlow.Active && palettePending) SampleHeroPalette();
+    }
+
     private void ScheduleRotation()
     {
+        UpdateGlowActivity();
         rotation.Stop();
         if (IsLoaded && !settingsOpen && !covered && !reading && !readingPager && model.Settings.Current.CanRotate(DesktopMotion.Enabled) &&
             ReferenceEquals(active, HomeTab) && Dots.Children.Count > 1 &&
@@ -256,6 +267,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         Hero.Height = shortWindow ? Math.Min(ideal, Math.Max(278, height - 4)) : ideal;
         Artwork.Height = Math.Max(Hero.Height, height) - Artwork.Margin.Top;
         UpdateArtworkMotion();
+        UpdateGlowActivity();
         HeroInfo.Margin = new Thickness(rail + inset, 0, 32, (shortWindow ? 16 : plain ? 24 : 40) + 152 * wide + pagerSpace);
         HeroInfo.MaxWidth = Math.Min(Math.Max(0, content - inset - 32) * (plain || content < 650 ? 1 : .58), 760);
         var stacked = local && HeroInfo.MaxWidth < 500 && (!shortWindow || pagerSpace == 0);
@@ -415,6 +427,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         StopPreview();
         DismissResume();
         settingsOpen = true;
+        UpdateGlowActivity();
         rotation.Stop();
         var dialog = new SettingsDialog(model.Settings, settingsPicker, model.ProfileName, model.CanSync,
             DesktopMotion.Enabled, model.Lifetime, model.Tracking, model.ProviderLabel, model.SignOutLabel)

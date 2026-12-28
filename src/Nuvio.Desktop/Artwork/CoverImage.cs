@@ -68,6 +68,33 @@ public sealed partial class CoverImage : UserControl
     public bool FitToBounds { get; set; }
     public event Action<bool>? PictureChanged;
 
+    // Only the featured image requests this thumbnail. Sample the picture underneath
+    // the scrims, including any local video thumbnail or fallback poster already chosen.
+    internal async Task<ArtworkPalette?> SamplePaletteAsync()
+    {
+        var picture = _image.Source;
+        if (picture == null) return null;
+        try
+        {
+            // A first decode can finish before layout produces a frame. Retry an empty
+            // render once, without delaying the picture or resampling monochrome art.
+            for (var attempt = 0; attempt < 2; attempt++)
+            {
+                if (attempt != 0) await Task.Delay(DesktopMotion.Fast);
+                if (!IsLoaded || _image.Source != picture) return null;
+                var sample = new RenderTargetBitmap();
+                await sample.RenderAsync(_image, 40, 26);
+                var pixels = await sample.GetPixelsAsync();
+                if (pixels.Length != 0) return ArtworkPalette.FromBgra(pixels.ToArray());
+            }
+        }
+        catch (Exception error) when (error is not OutOfMemoryException)
+        {
+            // Rendering can become unavailable during navigation or a device reset.
+        }
+        return null;
+    }
+
     // The Home pager can keep the outgoing frame during its short transition without a second decode.
     internal bool CopyPictureTo(Image destination)
     {

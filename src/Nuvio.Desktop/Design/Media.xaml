@@ -28,6 +28,14 @@
             </Setter.Value>
         </Setter>
     </Style>
+    <!-- The last fifth of the sign-in landscape dissolves into the form's canvas. -->
+    <LinearGradientBrush x:Key="SignInEdge" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#000D0F14" Offset=".79"/>
+        <GradientStop Color="#080D0F14" Offset=".86"/>
+        <GradientStop Color="#3F0D0F14" Offset=".925"/>
+        <GradientStop Color="#BB0D0F14" Offset=".97"/>
+        <GradientStop Color="#FF0D0F14" Offset="1"/>
+    </LinearGradientBrush>
     <LinearGradientBrush x:Key="WelcomeShade" StartPoint="0,0" EndPoint="1,0">
         <GradientStop Color="#F2080E1B"/>
         <GradientStop Color="#C0080E1B" Offset=".30"/>

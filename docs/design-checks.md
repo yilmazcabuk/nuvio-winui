@@ -51,7 +51,9 @@ The [design system gallery](design-system.md) passed 36 native checks, including
 
 Run `./tools/Show-DesignSystem.ps1 -Screens` to capture five production views at 1200 × 780 and 420 × 700 effective pixels without shell chrome. At the reference text size, the compact sign-in form must fit including the local storage note, password reveal and server picker. Guest Home must keep both actions in view. Check the section icons against the Settings labels and confirm that active Library filters remain visible when the toolbar collapses.
 
-The design system also passed the [Windows design regression checks](windows-design-verification.md). The Release suite passed 1,142 tests. The native host passed 458 interaction and appearance checks, including English and Arabic navigation, Settings, player and update flows. Its layout matrix passed 180 cases across 30 languages for update preferences, a synthetic release and Windows settings. The outside-click check uses WinUI hit testing on the margin and invokes the corresponding button through UI Automation. The test host uses simulated data for accounts, services and playback.
+The [screen checks](../tests/PlayerControls.Native/DesignScreens.cs) also exercise the [artwork gradients](design-system.md#artwork-gradients). Compare the two featured titles at desktop width. Verify that rapid paging settles on the selected picture, a covered page defers sampling and a missing image clears the tint. Reduced motion should leave the gradient still. Simulated contrast colors should hide it.
+
+The design system also passed the [Windows design regression checks](windows-design-verification.md). The Release suite passed 1,147 tests. The native host passed 458 interaction and appearance checks, including English and Arabic navigation, Settings, player and update flows. Its layout matrix passed 180 cases across 30 languages for update preferences, a synthetic release and Windows settings. The outside-click check uses WinUI hit testing on the margin and invokes the corresponding button through UI Automation. The test host uses simulated data for accounts, services and playback.
 
 ## Earlier visual baseline at `41a72ac`
 

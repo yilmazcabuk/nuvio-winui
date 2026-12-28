@@ -11,6 +11,7 @@ using Nuvio.Desktop.Home;
 using Nuvio.Desktop.Settings;
 using Nuvio.Domain.Accounts;
 using Nuvio.Domain.Settings;
+using Windows.UI.ViewManagement;
 
 namespace Nuvio.Desktop;
 
@@ -32,12 +33,14 @@ internal static class DesignScreens
         root.Loaded += (_, _) => loaded.TrySetResult();
         window.Content = root;
         window.Activate();
+        var reduced = DesktopMotion.Reduced;
         DesktopMotion.Reduced = true;
         try
         {
             await loaded.Task.WaitAsync(TimeSpan.FromSeconds(10));
-            root.Children.Add(new SignInView(new SignInViewModel(services.Accounts, "", () => { }, (_, _) => { })));
-            await Capture("sign-in", root);
+            var signIn = new SignInView(new SignInViewModel(services.Accounts, "", () => { }, (_, _) => { }));
+            root.Children.Add(signIn);
+            await Capture("sign-in", root, () => CheckGlow((ArtworkGlow)signIn.FindName("SignInGlow")));
             await Home("guest", "Library", []);
             var directory = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(source)!, "../VisualFixtures"));
             var catalog = await DesktopServices.ReadCatalogAsync(directory, default);
@@ -46,6 +49,7 @@ internal static class DesignScreens
         finally
         {
             window.Content = null;
+            DesktopMotion.Reduced = reduced;
             DesktopServices.ResetCatalog();
             await profile.Downloads.StopAsync();
             profile.Tracking?.Dispose();
@@ -65,16 +69,53 @@ internal static class DesignScreens
             {
                 await model.RestoreAsync();
                 await model.ReloadAsync();
+                var hero = (CoverImage)page.FindName("HeroImage");
+                var probe = new Image();
+                if (titles.Count != 0)
+                    await Check(() => hero.CopyPictureTo(probe), "Offline banner loads");
+                var glow = (ArtworkGlow)page.FindName(titles.Count == 0 ? "GuestGlow" : "HeroGlow");
+                await Capture(name, root, async () =>
+                {
+                    await CheckGlow(glow, page);
+                    if (titles.Count == 0 || ProfileAppearance.Contrast.HighContrast) return;
+
+                    // The initial decode may have happened in a compact window. Compare hues, not exact pixels.
+                    var eclipse = glow.Palette ?? throw new InvalidOperationException("Eclipse artwork has no palette.");
+                    model.Select(1);
+                    model.Select(2);
+                    model.Select(3);
+                    await Check(() => glow.Palette is { } sea && sea != eclipse &&
+                        (sea.Primary >> 8 & 255) > (sea.Primary >> 16), "Rapid selection settles on the cool lagoon palette");
+                    await Save("home-lagoon", 1200, root);
+                    try
+                    {
+                        DesktopMotion.Reduced = false;
+                        model.Select(0);
+                        await Check(() => glow.Palette is { } sun && (sun.Primary >> 16) > (sun.Primary & 255),
+                            "Returning to the eclipse restores its warm palette");
+                        await Check(() => glow.Children.Count == 1 &&
+                            glow.IsDrifting == (DesktopMotion.Enabled && root.XamlRoot.IsHostVisible),
+                            "The title transition releases the previous gradient");
+                    }
+                    finally { DesktopMotion.Reduced = true; }
+
+                    page.SetCovered(true);
+                    model.Select(3);
+                    await Check(() => hero.CopyPictureTo(probe) && glow.Palette == null && !glow.IsDrifting,
+                        "Covered Home defers sampling a new picture");
+                    page.SetCovered(false);
+                    await Check(() => glow.Palette is { } sea && (sea.Primary >> 8 & 255) > (sea.Primary >> 16),
+                        "Revealing Home samples the new picture");
+                    model.Select(0);
+                    await Check(() => glow.Children.Count == 1 && !glow.IsDrifting &&
+                        glow.Palette is { } sun && (sun.Primary >> 16) > (sun.Primary & 255),
+                        "Reduced motion switches palettes without a fade");
+                });
                 if (titles.Count != 0)
                 {
-                    var hero = (CoverImage)page.FindName("HeroImage");
-                    var probe = new Image();
-                    for (var i = 0; i < 120 && !hero.CopyPictureTo(probe); i++) await Task.Delay(25);
-                    if (probe.Source == null) throw new InvalidOperationException("Offline banner did not load.");
-                }
-                await Capture(name, root);
-                if (titles.Count != 0)
-                {
+                    hero.Landscape = null;
+                    await Check(() => glow.Palette == null && glow.Children.Count == 0 && !glow.IsDrifting,
+                        "Missing artwork clears the featured tint");
                     var tab = new ButtonAutomationPeer((Button)page.FindName("LibraryTab"));
                     ((IInvokeProvider)tab.GetPattern(PatternInterface.Invoke)).Invoke();
                     await Task.Delay(100);
@@ -103,7 +144,48 @@ internal static class DesignScreens
             finally { model.Cancel(); }
         }
 
-        async Task Capture(string name, FrameworkElement view)
+        async Task CheckGlow(ArtworkGlow glow, HomeView? home = null)
+        {
+            if (ProfileAppearance.Contrast.HighContrast)
+            {
+                await Check(() => glow.Visibility == Visibility.Collapsed && !glow.IsDrifting, $"{glow.Name} respects Windows contrast");
+                return;
+            }
+
+            await Check(() => glow.Visibility == Visibility.Visible && glow.Children.Count > 0 &&
+                !glow.IsHitTestVisible && !glow.IsDrifting, $"{glow.Name} stays static and decorative with reduced motion");
+            try
+            {
+                DesktopMotion.Reduced = false;
+                var animate = DesktopMotion.Enabled && root.XamlRoot.IsHostVisible;
+                await Check(() => glow.IsDrifting == animate, $"{glow.Name} follows system motion settings");
+                if (home != null)
+                {
+                    home.SetCovered(true);
+                    await Check(() => !glow.IsDrifting, $"{glow.Name} stops while Home is covered");
+                    home.SetCovered(false);
+                    await Check(() => glow.IsDrifting == animate, $"{glow.Name} resumes when Home returns");
+                }
+                ProfileAppearance.ApplyContrast(role => role is UIElementType.Window or UIElementType.HighlightText
+                    ? Microsoft.UI.Colors.White : Microsoft.UI.Colors.Black);
+                await Check(() => glow.Visibility == Visibility.Collapsed && !glow.IsDrifting, $"{glow.Name} disappears in contrast mode");
+            }
+            finally
+            {
+                DesktopMotion.Reduced = true;
+                ProfileAppearance.Reset();
+            }
+            await Check(() => glow.Visibility == Visibility.Visible && !glow.IsDrifting, $"{glow.Name} restores the static gradient");
+        }
+
+        async Task Check(Func<bool> condition, string description)
+        {
+            for (var i = 0; i < 120 && !condition(); i++) await Task.Delay(25);
+            if (!condition()) throw new InvalidOperationException(description);
+            results.Add(description);
+        }
+
+        async Task Capture(string name, FrameworkElement view, Func<Task>? desktopChecks = null)
         {
             var scale = root.XamlRoot.RasterizationScale;
             foreach (var (width, height) in new[] { (1200, 780), (420, 700) })
@@ -125,12 +207,18 @@ internal static class DesignScreens
                             throw new InvalidOperationException($"{key} does not fit the {width} × {height} preview. Bounds {bounds}.");
                     }
                 }
-                var bitmap = new RenderTargetBitmap();
-                await bitmap.RenderAsync(view);
-                var file = $"{name}-{width}.png";
-                await Integration.UpdatesDialog.SaveImage(bitmap, Path.Combine(output.FullName, file));
-                results.Add($"{file} {bitmap.PixelWidth} × {bitmap.PixelHeight}");
+                await Save(name, width, view);
+                if (width == 1200 && desktopChecks != null) await desktopChecks();
             }
+        }
+
+        async Task Save(string name, int width, FrameworkElement view)
+        {
+            var bitmap = new RenderTargetBitmap();
+            await bitmap.RenderAsync(view);
+            var file = $"{name}-{width}.png";
+            await Integration.UpdatesDialog.SaveImage(bitmap, Path.Combine(output.FullName, file));
+            results.Add($"{file} {bitmap.PixelWidth} × {bitmap.PixelHeight}");
         }
     }
 }

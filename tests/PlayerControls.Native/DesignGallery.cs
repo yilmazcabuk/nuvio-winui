@@ -20,6 +20,7 @@ public sealed partial class DesignGallery : UserControl
     public DesignGallery()
     {
         InitializeComponent();
+        SceneGlow.UseDusk();
         foreach (var key in new[] { "Surface", "ElevatedSurface", "PosterSurface", "Accent", "PrimaryText",
             "SecondaryText", "MutedText", "ErrorText" })
             AddColor(key);
@@ -190,6 +191,7 @@ public sealed partial class DesignGallery : UserControl
     internal static async Task CheckAsync(Window window, List<string> results)
     {
         var view = Show(window);
+        view.SceneGlow.Active = false; // Capture the same gradient positions at both widths.
         if (!view.IsLoaded)
         {
             var ready = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -237,11 +239,13 @@ public sealed partial class DesignGallery : UserControl
         ProfileAppearance.ApplyContrast(role => role is UIElementType.Window or UIElementType.HighlightText
             ? Microsoft.UI.Colors.White : Microsoft.UI.Colors.Black);
         Check(surface.Color.Equals(Microsoft.UI.Colors.White) && accent.Color.Equals(Microsoft.UI.Colors.Black) &&
+              view.SceneGlow.Visibility == Visibility.Collapsed &&
               ((SolidColorBrush)App.Current.Resources["BackdropScrim"]).Color.Equals(surface.Color) &&
               tint.Color.Equals(surface.Color) && ((SolidColorBrush)App.Current.Resources["DividerBrush"]).Color.Equals(accent.Color),
             "Contrast mode covers artwork and preserves highlight roles");
         view.Reset(view, new());
-        Check(surface.Color.Equals(original) && ((SolidColorBrush)App.Current.Resources["BackdropScrim"]).Color.A == 0,
+        Check(surface.Color.Equals(original) && view.SceneGlow.Visibility == Visibility.Visible &&
+              ((SolidColorBrush)App.Current.Resources["BackdropScrim"]).Color.A == 0,
             "Restoring the default profile restores the XAML brushes");
         view.Track.IsOn = false;
         Check(view.Progress.Visibility == Visibility.Collapsed, "Track switch hides the preview progress bar");

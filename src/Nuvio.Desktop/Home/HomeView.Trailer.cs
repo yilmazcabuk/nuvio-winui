@@ -14,6 +14,9 @@ public sealed partial class HomeView
     {
         preview = new(playback);
         Artwork.Children.Insert(1, preview);
+        // Keep the image tint while the trailer buffers, then leave the video colors alone.
+        preview.RegisterPropertyChangedCallback(OpacityProperty, (_, _) => UpdateTrailerGlow());
+        preview.Changed += UpdateTrailerGlow;
         HeroInfo.PointerEntered += async (_, _) => await HoverAsync(service);
         HeroInfo.PointerExited += (_, _) => StopPreview();
         Unloaded += (_, _) => StopPreview();
@@ -22,6 +25,12 @@ public sealed partial class HomeView
         {
             if (args.PropertyName == nameof(model.Featured)) StopPreview();
         };
+    }
+
+    private void UpdateTrailerGlow()
+    {
+        HeroGlow.Opacity = preview is { Active: true, Opacity: > 0 } ? 0 : 1;
+        UpdateGlowActivity();
     }
 
     private async Task HoverAsync(DetailService service)

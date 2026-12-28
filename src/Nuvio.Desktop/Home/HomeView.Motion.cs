@@ -14,6 +14,8 @@ public sealed partial class HomeView
     private Storyboard? pagerMotion, outgoingMotion;
     private float incomingOffset;
     private bool hasFeatured;
+    private int pictureVersion;
+    private bool palettePending;
     private bool ShowingHome => IsLoaded && !covered && !settingsOpen && active == HomeTab;
 
     private void MotionChanged(UISettings sender, object args) => DispatcherQueue.TryEnqueue(() =>
@@ -91,14 +93,31 @@ public sealed partial class HomeView
 
     private void ShowHeroImage(bool ready)
     {
+        pictureVersion++;
+        palettePending = ready;
         hasHeroArtwork = ready;
         if (model.Featured?.Entry.File != null && model.Shelf.Count == 1)
             ResizeHome(Front.ActualWidth, Front.ActualHeight);
-        if (!ready) return;
+        if (!ready)
+        {
+            HeroGlow.SetArtwork(null);
+            return;
+        }
         // CoverImage rejects stale decodes. A slow or missing poster must never hold up the text.
         if (ShowingHome) DesktopMotion.Reveal(HeroImage,
             incomingOffset == 0 ? DesktopMotion.Normal : DesktopMotion.Slow, offsetX: incomingOffset);
         incomingOffset = 0;
+        if (HeroGlow.Active) SampleHeroPalette();
+    }
+
+    private async void SampleHeroPalette()
+    {
+        if (!palettePending || !IsLoaded) return;
+        palettePending = false;
+        var version = pictureVersion;
+        // Ignore GPU readbacks from an earlier selection, including rapid reversals.
+        var palette = await HeroImage.SamplePaletteAsync();
+        if (version == pictureVersion && IsLoaded) HeroGlow.SetArtwork(palette);
     }
 
     private void UpdatePager()

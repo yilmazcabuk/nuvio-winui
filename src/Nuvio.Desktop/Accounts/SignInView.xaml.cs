@@ -17,6 +17,7 @@ public sealed partial class SignInView : UserControl
     {
         this.model = model;
         InitializeComponent();
+        SignInGlow.UseDusk(signIn: true);
         DataContext = model;
         Email.TextChanging += (_, _) => ValidateInput();
         Password.PasswordChanged += (_, _) => ValidateInput();

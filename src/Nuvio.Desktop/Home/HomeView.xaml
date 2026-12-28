@@ -328,6 +328,7 @@
                             </LinearGradientBrush>
                         </Rectangle.Fill>
                     </Rectangle>
+                    <art:ArtworkGlow x:Name="HeroGlow"/>
                     <Rectangle Height="300" VerticalAlignment="Bottom">
                         <Rectangle.Fill>
                             <LinearGradientBrush EndPoint="0,1">
@@ -513,6 +514,7 @@
             <Grid Visibility="{Binding Empty}">
                 <ContentControl x:Name="GuestScene" Style="{StaticResource WelcomeScene}"
                                 Margin="{Binding BackdropMargin, Source={StaticResource TitleBarLayout}}"/>
+                <art:ArtworkGlow x:Name="GuestGlow" Margin="{Binding BackdropMargin, Source={StaticResource TitleBarLayout}}"/>
                 <ScrollViewer x:Name="EmptyState" HorizontalContentAlignment="Stretch"
                               IsTabStop="False" VerticalScrollBarVisibility="Auto">
                     <StackPanel x:Name="GuestCopy" HorizontalAlignment="Left" Spacing="{StaticResource SpaceM}">

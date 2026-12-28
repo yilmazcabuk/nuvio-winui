@@ -12,7 +12,17 @@ internal static class DesktopMotion
 {
     internal const int Fast = 150, Normal = 220, Slow = 400;
     internal static readonly UISettings SystemSettings = new();
-    internal static bool Reduced { get; set; }
+    internal static event Action? ReducedChanged;
+    internal static bool Reduced
+    {
+        get;
+        set
+        {
+            if (field == value) return;
+            field = value;
+            ReducedChanged?.Invoke();
+        }
+    }
     internal static bool Enabled => !Reduced && SystemSettings.AnimationsEnabled;
 
     // The final state is already laid out. Only the compositor moves the incoming group,
