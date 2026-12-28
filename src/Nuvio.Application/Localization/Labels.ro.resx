@@ -572,4 +572,30 @@
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Potriviri</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>Vizualizare grilă</value></data>
   <data name="WindowsListView" xml:space="preserve"><value>Vizualizare listă</value></data>
+  <data name="ActionDelete" xml:space="preserve"><value>Șterge</value></data>
+  <data name="ActionSaved" xml:space="preserve"><value>Salvat</value></data>
+  <data name="ComposeAuthTermsPrefix" xml:space="preserve"><value>Prin înregistrare, sunt de acord cu</value></data>
+  <data name="ComposeAuthTermsLink" xml:space="preserve"><value>Termenii</value></data>
+  <data name="ProfileDeleteConfirmMessage" xml:space="preserve"><value>Toate datele pentru „%1$s” vor fi șterse definitiv.</value></data>
+  <data name="PluginsCdDeleteRepo" xml:space="preserve"><value>Șterge depozitul de module</value></data>
+  <data name="PluginsEnableGloballyDesc" xml:space="preserve"><value>Folosește furnizorii de module în timpul descoperirii fluxurilor.</value></data>
+  <data name="PluginsInputManifestPlaceholder" xml:space="preserve"><value>URL manifest modul</value></data>
+  <data name="PluginsRepoFallbackLabel" xml:space="preserve"><value>Depozit de module</value></data>
+  <data name="PluginsSectionInstalledRepos" xml:space="preserve"><value>DEPOZITE INSTALATE</value></data>
+  <data name="PluginsSectionProviders" xml:space="preserve"><value>FURNIZORI</value></data>
+  <data name="PartyChatNewMessages" xml:space="preserve"><value>Mesaje noi</value></data>
+  <data name="SettingsTrackingDisconnectTitle" xml:space="preserve"><value>Deconectezi %1$s?</value></data>
+  <data name="LibraryRemoveFromListMessage" xml:space="preserve"><value>Elimini %1$s din %2$s?</value></data>
+  <data name="WindowsCredentialsRequired" xml:space="preserve"><value>Introdu adresa de e-mail și parola.</value></data>
+  <data name="WindowsPasswordLength" xml:space="preserve"><value>Folosește între 8 și 128 de caractere.</value></data>
+  <data name="WindowsPinMismatch" xml:space="preserve"><value>Noile coduri PIN nu coincid.</value></data>
+  <data name="WindowsProfileNameLimit" xml:space="preserve"><value>Introdu un nume de cel mult 64 de caractere.</value></data>
+  <data name="WindowsPluginRemoval" xml:space="preserve"><value>Elimini %1$s și toate setările salvate ale furnizorilor săi?</value></data>
+  <data name="WindowsPluginTrust" xml:space="preserve"><value>Instalează doar depozite de încredere. Scripturile active primesc ID-urile titlurilor, numerele episoadelor și setările proprii. Pot accesa site-uri pentru a căuta fluxuri.</value></data>
+  <data name="WindowsPluginError" xml:space="preserve"><value>Pluginurile nu au putut fi salvate. Verifică stocarea locală și încearcă din nou.</value></data>
+  <data name="WindowsSharePlayback" xml:space="preserve"><value>Partajează activitatea de redare</value></data>
+  <data name="WindowsPlaybackPrivacy" xml:space="preserve"><value>Partajează cu acest serviciu ID-urile titlurilor, episoadele și progresul redării. Videoclipurile locale rămân private.</value></data>
+  <data name="WindowsDeleteOffline" xml:space="preserve"><value>Ștergi descărcarea pentru %1$s și subtitrările offline?</value></data>
+  <data name="WindowsPendingRemoval" xml:space="preserve"><value>Conexiunea salvată și listele din memoria cache vor fi eliminate. Modificările nesincronizate se vor pierde (%1$d).</value></data>
+  <data name="WindowsScripts" xml:space="preserve"><value>Scripturi</value></data>
 </root>

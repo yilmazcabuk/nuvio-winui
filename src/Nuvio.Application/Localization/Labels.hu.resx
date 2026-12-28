@@ -570,4 +570,30 @@
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Egyezések</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>Rácsnézet</value></data>
   <data name="WindowsListView" xml:space="preserve"><value>Listanézet</value></data>
+  <data name="ActionDelete" xml:space="preserve"><value>Törlés</value></data>
+  <data name="ActionSaved" xml:space="preserve"><value>Mentve</value></data>
+  <data name="ComposeAuthTermsPrefix" xml:space="preserve"><value>A regisztrációval elfogadom a</value></data>
+  <data name="ComposeAuthTermsLink" xml:space="preserve"><value>Felhasználási feltételeket</value></data>
+  <data name="ProfileDeleteConfirmMessage" xml:space="preserve"><value>A(z) „%1$s” profil minden adata véglegesen törlődik.</value></data>
+  <data name="PluginsCdDeleteRepo" xml:space="preserve"><value>Bővítménytároló törlése</value></data>
+  <data name="PluginsEnableGloballyDesc" xml:space="preserve"><value>Szolgáltatói bővítmények használata a streamek felkutatása során.</value></data>
+  <data name="PluginsInputManifestPlaceholder" xml:space="preserve"><value>Bővítmény manifestjének URL-je</value></data>
+  <data name="PluginsRepoFallbackLabel" xml:space="preserve"><value>Bővítménytároló</value></data>
+  <data name="PluginsSectionInstalledRepos" xml:space="preserve"><value>TELEPÍTETT TÁROLÓK</value></data>
+  <data name="PluginsSectionProviders" xml:space="preserve"><value>SZOLGÁLTATÓK</value></data>
+  <data name="PartyChatNewMessages" xml:space="preserve"><value>Új üzenetek</value></data>
+  <data name="SettingsTrackingDisconnectTitle" xml:space="preserve"><value>Leválasztod a(z) %1$s-fiókot?</value></data>
+  <data name="LibraryRemoveFromListMessage" xml:space="preserve"><value>Eltávolítod a(z) %1$s címet innen: %2$s?</value></data>
+  <data name="WindowsCredentialsRequired" xml:space="preserve"><value>Add meg az e-mail-címed és a jelszavad.</value></data>
+  <data name="WindowsPasswordLength" xml:space="preserve"><value>Használj 8–128 karaktert.</value></data>
+  <data name="WindowsPinMismatch" xml:space="preserve"><value>Az új PIN-kódok nem egyeznek.</value></data>
+  <data name="WindowsProfileNameLimit" xml:space="preserve"><value>Legfeljebb 64 karakteres nevet adj meg.</value></data>
+  <data name="WindowsPluginRemoval" xml:space="preserve"><value>Eltávolítod ezt a tárolót és szolgáltatói összes mentett beállítását (%1$s)?</value></data>
+  <data name="WindowsPluginTrust" xml:space="preserve"><value>Csak megbízható tárolókat telepíts. Az aktív szkriptek megkapják a címek azonosítóját, az epizódszámokat és saját beállításaikat. Webhelyeken kereshetnek adatfolyamokat.</value></data>
+  <data name="WindowsPluginError" xml:space="preserve"><value>A bővítmények mentése sikertelen. Ellenőrizd a helyi tárhelyet, majd próbáld újra.</value></data>
+  <data name="WindowsSharePlayback" xml:space="preserve"><value>Lejátszási tevékenység megosztása</value></data>
+  <data name="WindowsPlaybackPrivacy" xml:space="preserve"><value>Megosztja a címazonosítókat, epizódokat és a lejátszás állását a szolgáltatással. A helyi videók privátak maradnak.</value></data>
+  <data name="WindowsDeleteOffline" xml:space="preserve"><value>Törlöd a letöltést és az offline feliratokat (%1$s)?</value></data>
+  <data name="WindowsPendingRemoval" xml:space="preserve"><value>A mentett kapcsolat és a gyorsítótárazott listák törlődnek. A nem szinkronizált módosítások elvesznek (%1$d).</value></data>
+  <data name="WindowsScripts" xml:space="preserve"><value>Szkriptek</value></data>
 </root>

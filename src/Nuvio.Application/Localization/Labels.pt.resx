@@ -572,4 +572,30 @@
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Correspondências</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>Vista em grelha</value></data>
   <data name="WindowsListView" xml:space="preserve"><value>Vista em lista</value></data>
+  <data name="ActionDelete" xml:space="preserve"><value>Eliminar</value></data>
+  <data name="ActionSaved" xml:space="preserve"><value>Guardado</value></data>
+  <data name="ComposeAuthTermsPrefix" xml:space="preserve"><value>Ao registares-te, concordas com os</value></data>
+  <data name="ComposeAuthTermsLink" xml:space="preserve"><value>Termos</value></data>
+  <data name="ProfileDeleteConfirmMessage" xml:space="preserve"><value>Todos os dados de &quot;%1$s&quot; serão permanentemente eliminados.</value></data>
+  <data name="PluginsCdDeleteRepo" xml:space="preserve"><value>Eliminar repositório de plugins</value></data>
+  <data name="PluginsEnableGloballyDesc" xml:space="preserve"><value>Utilizar fornecedores de plugins durante a descoberta de fontes.</value></data>
+  <data name="PluginsInputManifestPlaceholder" xml:space="preserve"><value>URL do manifesto do plugin</value></data>
+  <data name="PluginsRepoFallbackLabel" xml:space="preserve"><value>Repositório de plugins</value></data>
+  <data name="PluginsSectionInstalledRepos" xml:space="preserve"><value>REPOSITÓRIOS INSTALADOS</value></data>
+  <data name="PluginsSectionProviders" xml:space="preserve"><value>FORNECEDORES</value></data>
+  <data name="PartyChatNewMessages" xml:space="preserve"><value>Novas mensagens</value></data>
+  <data name="SettingsTrackingDisconnectTitle" xml:space="preserve"><value>Desligar o %1$s?</value></data>
+  <data name="LibraryRemoveFromListMessage" xml:space="preserve"><value>Remover %1$s de %2$s?</value></data>
+  <data name="WindowsCredentialsRequired" xml:space="preserve"><value>Introduza o seu e-mail e palavra-passe.</value></data>
+  <data name="WindowsPasswordLength" xml:space="preserve"><value>Use entre 8 e 128 carateres.</value></data>
+  <data name="WindowsPinMismatch" xml:space="preserve"><value>Os novos PIN não coincidem.</value></data>
+  <data name="WindowsProfileNameLimit" xml:space="preserve"><value>Introduza um nome até 64 carateres.</value></data>
+  <data name="WindowsPluginRemoval" xml:space="preserve"><value>Remover %1$s e eliminar todas as definições guardadas dos seus fornecedores?</value></data>
+  <data name="WindowsPluginTrust" xml:space="preserve"><value>Instale apenas repositórios de confiança. Os scripts ativos recebem os IDs dos títulos, os números dos episódios e as suas definições. Podem contactar sites para procurar transmissões.</value></data>
+  <data name="WindowsPluginError" xml:space="preserve"><value>Não foi possível guardar os plugins. Verifique o armazenamento local e tente novamente.</value></data>
+  <data name="WindowsSharePlayback" xml:space="preserve"><value>Partilhar atividade de reprodução</value></data>
+  <data name="WindowsPlaybackPrivacy" xml:space="preserve"><value>Partilha os IDs dos títulos, episódios e progresso de reprodução com este serviço. Os vídeos locais permanecem privados.</value></data>
+  <data name="WindowsDeleteOffline" xml:space="preserve"><value>Eliminar a transferência de %1$s e as respetivas legendas offline?</value></data>
+  <data name="WindowsPendingRemoval" xml:space="preserve"><value>A ligação guardada e as listas em cache serão removidas. As alterações não sincronizadas serão perdidas (%1$d).</value></data>
+  <data name="WindowsScripts" xml:space="preserve"><value>Scripts</value></data>
 </root>

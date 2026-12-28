@@ -570,4 +570,30 @@
   <data name="WindowsTimingMatches" xml:space="preserve"><value>符合次數</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>格狀檢視</value></data>
   <data name="WindowsListView" xml:space="preserve"><value>清單檢視</value></data>
+  <data name="ActionDelete" xml:space="preserve"><value>刪除</value></data>
+  <data name="ActionSaved" xml:space="preserve"><value>已儲存</value></data>
+  <data name="ComposeAuthTermsPrefix" xml:space="preserve"><value>註冊即表示我同意</value></data>
+  <data name="ComposeAuthTermsLink" xml:space="preserve"><value>條款</value></data>
+  <data name="ProfileDeleteConfirmMessage" xml:space="preserve"><value>「%1$s」的所有資料將被永久刪除。</value></data>
+  <data name="PluginsCdDeleteRepo" xml:space="preserve"><value>刪除外掛儲存庫</value></data>
+  <data name="PluginsEnableGloballyDesc" xml:space="preserve"><value>在串流探索期間使用外掛提供者。</value></data>
+  <data name="PluginsInputManifestPlaceholder" xml:space="preserve"><value>外掛 manifest URL</value></data>
+  <data name="PluginsRepoFallbackLabel" xml:space="preserve"><value>外掛儲存庫</value></data>
+  <data name="PluginsSectionInstalledRepos" xml:space="preserve"><value>已安裝的儲存庫</value></data>
+  <data name="PluginsSectionProviders" xml:space="preserve"><value>提供者</value></data>
+  <data name="PartyChatNewMessages" xml:space="preserve"><value>新訊息</value></data>
+  <data name="SettingsTrackingDisconnectTitle" xml:space="preserve"><value>中斷連接 %1$s？</value></data>
+  <data name="LibraryRemoveFromListMessage" xml:space="preserve"><value>從 %2$s 移除 %1$s？</value></data>
+  <data name="WindowsCredentialsRequired" xml:space="preserve"><value>請輸入電子郵件地址和密碼。</value></data>
+  <data name="WindowsPasswordLength" xml:space="preserve"><value>請使用 8 至 128 個字元。</value></data>
+  <data name="WindowsPinMismatch" xml:space="preserve"><value>兩次輸入的新 PIN 不相符。</value></data>
+  <data name="WindowsProfileNameLimit" xml:space="preserve"><value>請輸入不超過 64 個字元的名稱。</value></data>
+  <data name="WindowsPluginRemoval" xml:space="preserve"><value>移除 %1$s 並刪除其所有已儲存的供應商設定？</value></data>
+  <data name="WindowsPluginTrust" xml:space="preserve"><value>請只安裝受信任的儲存庫。已啟用的指令碼會收到影片 ID、集數和各自的設定。指令碼可以存取網站以尋找串流。</value></data>
+  <data name="WindowsPluginError" xml:space="preserve"><value>無法儲存外掛程式。請檢查本機儲存空間後再試一次。</value></data>
+  <data name="WindowsSharePlayback" xml:space="preserve"><value>分享播放活動</value></data>
+  <data name="WindowsPlaybackPrivacy" xml:space="preserve"><value>與此服務分享影片 ID、劇集和播放進度。本機影片仍為私密。</value></data>
+  <data name="WindowsDeleteOffline" xml:space="preserve"><value>刪除 %1$s 的下載和離線字幕？</value></data>
+  <data name="WindowsPendingRemoval" xml:space="preserve"><value>已儲存的連線和快取清單將被移除。未同步的變更將會遺失（%1$d 項）。</value></data>
+  <data name="WindowsScripts" xml:space="preserve"><value>指令碼</value></data>
 </root>

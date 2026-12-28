@@ -574,4 +574,30 @@
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Совпадения</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>Вид сеткой</value></data>
   <data name="WindowsListView" xml:space="preserve"><value>Вид списком</value></data>
+  <data name="ActionDelete" xml:space="preserve"><value>Удалить</value></data>
+  <data name="ActionSaved" xml:space="preserve"><value>Сохранено</value></data>
+  <data name="ComposeAuthTermsPrefix" xml:space="preserve"><value>Регистрируясь, я соглашаюсь с</value></data>
+  <data name="ComposeAuthTermsLink" xml:space="preserve"><value>Условия</value></data>
+  <data name="ProfileDeleteConfirmMessage" xml:space="preserve"><value>Все данные для «%1$s» будут безвозвратно удалены.</value></data>
+  <data name="PluginsCdDeleteRepo" xml:space="preserve"><value>Удалить репозиторий плагинов</value></data>
+  <data name="PluginsEnableGloballyDesc" xml:space="preserve"><value>Используйте поставщиков плагинов во время обнаружения потока.</value></data>
+  <data name="PluginsInputManifestPlaceholder" xml:space="preserve"><value>Манифест плагина URL</value></data>
+  <data name="PluginsRepoFallbackLabel" xml:space="preserve"><value>Репозиторий плагинов</value></data>
+  <data name="PluginsSectionInstalledRepos" xml:space="preserve"><value>УСТАНОВЛЕННЫЕ РЕПОЗИТАРИИ</value></data>
+  <data name="PluginsSectionProviders" xml:space="preserve"><value>ПРОВАЙДЕРЫ</value></data>
+  <data name="PartyChatNewMessages" xml:space="preserve"><value>Новые сообщения</value></data>
+  <data name="SettingsTrackingDisconnectTitle" xml:space="preserve"><value>Отключить %1$s?</value></data>
+  <data name="LibraryRemoveFromListMessage" xml:space="preserve"><value>Удалить %1$s из %2$s?</value></data>
+  <data name="WindowsCredentialsRequired" xml:space="preserve"><value>Введите адрес электронной почты и пароль.</value></data>
+  <data name="WindowsPasswordLength" xml:space="preserve"><value>Используйте от 8 до 128 символов.</value></data>
+  <data name="WindowsPinMismatch" xml:space="preserve"><value>Новые ПИН-коды не совпадают.</value></data>
+  <data name="WindowsProfileNameLimit" xml:space="preserve"><value>Введите имя длиной до 64 символов.</value></data>
+  <data name="WindowsPluginRemoval" xml:space="preserve"><value>Удалить %1$s и все сохранённые настройки его провайдеров?</value></data>
+  <data name="WindowsPluginTrust" xml:space="preserve"><value>Устанавливайте только проверенные репозитории. Активные скрипты получают идентификаторы фильмов и сериалов, номера серий и свои настройки. Они могут обращаться к сайтам для поиска потоков.</value></data>
+  <data name="WindowsPluginError" xml:space="preserve"><value>Не удалось сохранить плагины. Проверьте локальное хранилище и повторите попытку.</value></data>
+  <data name="WindowsSharePlayback" xml:space="preserve"><value>Делиться данными о просмотре</value></data>
+  <data name="WindowsPlaybackPrivacy" xml:space="preserve"><value>Сервис получает идентификаторы фильмов и сериалов, серии и позицию просмотра. Данные о локальных видео остаются на устройстве.</value></data>
+  <data name="WindowsDeleteOffline" xml:space="preserve"><value>Удалить загруженную копию %1$s и офлайн-субтитры?</value></data>
+  <data name="WindowsPendingRemoval" xml:space="preserve"><value>Сохранённое подключение и списки в кеше будут удалены. Несинхронизированные изменения будут потеряны (%1$d).</value></data>
+  <data name="WindowsScripts" xml:space="preserve"><value>Скрипты</value></data>
 </root>

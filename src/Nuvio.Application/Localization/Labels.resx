@@ -570,4 +570,30 @@
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Matches</value><comment>windows_timing_matches</comment></data>
   <data name="WindowsGridView" xml:space="preserve"><value>Grid view</value><comment>windows_grid_view</comment></data>
   <data name="WindowsListView" xml:space="preserve"><value>List view</value><comment>windows_list_view</comment></data>
+  <data name="ActionDelete" xml:space="preserve"><value>Delete</value><comment>action_delete</comment></data>
+  <data name="ActionSaved" xml:space="preserve"><value>Saved</value><comment>action_saved</comment></data>
+  <data name="ComposeAuthTermsPrefix" xml:space="preserve"><value>By signing up, I agree to the</value><comment>compose_auth_terms_prefix</comment></data>
+  <data name="ComposeAuthTermsLink" xml:space="preserve"><value>Terms</value><comment>compose_auth_terms_link</comment></data>
+  <data name="ProfileDeleteConfirmMessage" xml:space="preserve"><value>All data for &quot;%1$s&quot; will be permanently deleted.</value><comment>profile_delete_confirm_message</comment></data>
+  <data name="PluginsCdDeleteRepo" xml:space="preserve"><value>Remove repository</value><comment>plugins_cd_delete_repo</comment></data>
+  <data name="PluginsEnableGloballyDesc" xml:space="preserve"><value>Use plugin providers during stream discovery.</value><comment>plugins_enable_globally_desc</comment></data>
+  <data name="PluginsInputManifestPlaceholder" xml:space="preserve"><value>Plugin manifest URL</value><comment>plugins_input_manifest_placeholder</comment></data>
+  <data name="PluginsRepoFallbackLabel" xml:space="preserve"><value>Plugin repository</value><comment>plugins_repo_fallback_label</comment></data>
+  <data name="PluginsSectionInstalledRepos" xml:space="preserve"><value>INSTALLED REPOSITORIES</value><comment>plugins_section_installed_repos</comment></data>
+  <data name="PluginsSectionProviders" xml:space="preserve"><value>PROVIDERS</value><comment>plugins_section_providers</comment></data>
+  <data name="PartyChatNewMessages" xml:space="preserve"><value>New messages</value><comment>party_chat_new_messages</comment></data>
+  <data name="SettingsTrackingDisconnectTitle" xml:space="preserve"><value>Disconnect %1$s?</value><comment>settings_tracking_disconnect_title</comment></data>
+  <data name="LibraryRemoveFromListMessage" xml:space="preserve"><value>Remove %1$s from %2$s?</value><comment>library_remove_from_list_message</comment></data>
+  <data name="WindowsCredentialsRequired" xml:space="preserve"><value>Enter your email and password.</value><comment>windows_credentials_required</comment></data>
+  <data name="WindowsPasswordLength" xml:space="preserve"><value>Use 8 to 128 characters.</value><comment>windows_password_length</comment></data>
+  <data name="WindowsPinMismatch" xml:space="preserve"><value>The new PINs do not match.</value><comment>windows_pin_mismatch</comment></data>
+  <data name="WindowsProfileNameLimit" xml:space="preserve"><value>Enter a name of up to 64 characters.</value><comment>windows_profile_name_limit</comment></data>
+  <data name="WindowsPluginRemoval" xml:space="preserve"><value>Remove %1$s and delete all its saved provider settings?</value><comment>windows_plugin_removal</comment></data>
+  <data name="WindowsPluginTrust" xml:space="preserve"><value>Only install trusted repositories. Enabled scripts receive title IDs, episode numbers and their settings. They can contact websites to find streams.</value><comment>windows_plugin_trust</comment></data>
+  <data name="WindowsPluginError" xml:space="preserve"><value>Couldn’t save plugins. Check local storage and try again.</value><comment>windows_plugin_error</comment></data>
+  <data name="WindowsSharePlayback" xml:space="preserve"><value>Share playback activity</value><comment>windows_share_playback</comment></data>
+  <data name="WindowsPlaybackPrivacy" xml:space="preserve"><value>Shares title IDs, episodes and playback progress with this service. Local videos stay private.</value><comment>windows_playback_privacy</comment></data>
+  <data name="WindowsDeleteOffline" xml:space="preserve"><value>Delete the download of %1$s and its offline captions?</value><comment>windows_delete_offline</comment></data>
+  <data name="WindowsPendingRemoval" xml:space="preserve"><value>This removes the saved connection and cached lists. Unsynced changes will be lost (%1$d).</value><comment>windows_pending_removal</comment></data>
+  <data name="WindowsScripts" xml:space="preserve"><value>Scripts</value><comment>windows_scripts</comment></data>
 </root>

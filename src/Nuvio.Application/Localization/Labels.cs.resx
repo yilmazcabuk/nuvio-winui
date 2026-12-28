@@ -572,4 +572,30 @@
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Shody</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>Zobrazení v mřížce</value></data>
   <data name="WindowsListView" xml:space="preserve"><value>Zobrazení v seznamu</value></data>
+  <data name="ActionDelete" xml:space="preserve"><value>Smazat</value></data>
+  <data name="ActionSaved" xml:space="preserve"><value>Uloženo</value></data>
+  <data name="ComposeAuthTermsPrefix" xml:space="preserve"><value>Registrací souhlasím s</value></data>
+  <data name="ComposeAuthTermsLink" xml:space="preserve"><value>Podmínkami</value></data>
+  <data name="ProfileDeleteConfirmMessage" xml:space="preserve"><value>Všechna data pro &quot;%1$s&quot; budou trvale smazána.</value></data>
+  <data name="PluginsCdDeleteRepo" xml:space="preserve"><value>Smazat repozitář pluginů</value></data>
+  <data name="PluginsEnableGloballyDesc" xml:space="preserve"><value>Použít pluginy poskytovatelů během objevování streamů.</value></data>
+  <data name="PluginsInputManifestPlaceholder" xml:space="preserve"><value>URL manifestu pluginu</value></data>
+  <data name="PluginsRepoFallbackLabel" xml:space="preserve"><value>Repozitář pluginů</value></data>
+  <data name="PluginsSectionInstalledRepos" xml:space="preserve"><value>NAINSTALOVANÉ REPOZITÁŘE</value></data>
+  <data name="PluginsSectionProviders" xml:space="preserve"><value>POSKYTOVATELÉ</value></data>
+  <data name="PartyChatNewMessages" xml:space="preserve"><value>Nové zprávy</value></data>
+  <data name="SettingsTrackingDisconnectTitle" xml:space="preserve"><value>Odpojit %1$s?</value></data>
+  <data name="LibraryRemoveFromListMessage" xml:space="preserve"><value>Odstranit %1$s ze seznamu %2$s?</value></data>
+  <data name="WindowsCredentialsRequired" xml:space="preserve"><value>Zadejte e-mail a heslo.</value></data>
+  <data name="WindowsPasswordLength" xml:space="preserve"><value>Použijte 8 až 128 znaků.</value></data>
+  <data name="WindowsPinMismatch" xml:space="preserve"><value>Nové kódy PIN se neshodují.</value></data>
+  <data name="WindowsProfileNameLimit" xml:space="preserve"><value>Zadejte jméno o délce až 64 znaků.</value></data>
+  <data name="WindowsPluginRemoval" xml:space="preserve"><value>Odebrat %1$s i všechna uložená nastavení poskytovatelů z tohoto repozitáře?</value></data>
+  <data name="WindowsPluginTrust" xml:space="preserve"><value>Instalujte pouze důvěryhodné repozitáře. Povolené skripty dostanou ID titulů, čísla epizod a svá nastavení. Mohou hledat streamy na webových stránkách.</value></data>
+  <data name="WindowsPluginError" xml:space="preserve"><value>Pluginy nelze uložit. Zkontrolujte místní úložiště a zkuste to znovu.</value></data>
+  <data name="WindowsSharePlayback" xml:space="preserve"><value>Sdílet aktivitu přehrávání</value></data>
+  <data name="WindowsPlaybackPrivacy" xml:space="preserve"><value>Sdílí s touto službou ID titulů, epizody a průběh přehrávání. Místní videa zůstanou soukromá.</value></data>
+  <data name="WindowsDeleteOffline" xml:space="preserve"><value>Smazat staženou kopii %1$s i její offline titulky?</value></data>
+  <data name="WindowsPendingRemoval" xml:space="preserve"><value>Uložené připojení a seznamy v mezipaměti se odstraní. Nesynchronizované změny budou ztraceny (%1$d).</value></data>
+  <data name="WindowsScripts" xml:space="preserve"><value>Skripty</value></data>
 </root>

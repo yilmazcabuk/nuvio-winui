@@ -568,4 +568,30 @@
   <data name="WindowsTimingMatches" xml:space="preserve"><value>匹配数</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>网格视图</value></data>
   <data name="WindowsListView" xml:space="preserve"><value>列表视图</value></data>
+  <data name="ActionDelete" xml:space="preserve"><value>删除</value></data>
+  <data name="ActionSaved" xml:space="preserve"><value>已保存</value></data>
+  <data name="ComposeAuthTermsPrefix" xml:space="preserve"><value>注册即表示我同意</value></data>
+  <data name="ComposeAuthTermsLink" xml:space="preserve"><value>条款</value></data>
+  <data name="ProfileDeleteConfirmMessage" xml:space="preserve"><value>“%1$s”的所有数据将被永久删除。</value></data>
+  <data name="PluginsCdDeleteRepo" xml:space="preserve"><value>删除插件仓库</value></data>
+  <data name="PluginsEnableGloballyDesc" xml:space="preserve"><value>在发现播放源时使用插件提供方。</value></data>
+  <data name="PluginsInputManifestPlaceholder" xml:space="preserve"><value>插件清单链接</value></data>
+  <data name="PluginsRepoFallbackLabel" xml:space="preserve"><value>插件仓库</value></data>
+  <data name="PluginsSectionInstalledRepos" xml:space="preserve"><value>已安装仓库</value></data>
+  <data name="PluginsSectionProviders" xml:space="preserve"><value>提供方</value></data>
+  <data name="PartyChatNewMessages" xml:space="preserve"><value>新消息</value></data>
+  <data name="SettingsTrackingDisconnectTitle" xml:space="preserve"><value>断开 %1$s？</value></data>
+  <data name="LibraryRemoveFromListMessage" xml:space="preserve"><value>将 %1$s 从 %2$s 中移除？</value></data>
+  <data name="WindowsCredentialsRequired" xml:space="preserve"><value>请输入电子邮件地址和密码。</value></data>
+  <data name="WindowsPasswordLength" xml:space="preserve"><value>请使用 8 至 128 个字符。</value></data>
+  <data name="WindowsPinMismatch" xml:space="preserve"><value>两次输入的新 PIN 不一致。</value></data>
+  <data name="WindowsProfileNameLimit" xml:space="preserve"><value>请输入不超过 64 个字符的名称。</value></data>
+  <data name="WindowsPluginRemoval" xml:space="preserve"><value>移除 %1$s 并删除其所有已保存的提供商设置？</value></data>
+  <data name="WindowsPluginTrust" xml:space="preserve"><value>请仅安装受信任的仓库。已启用的脚本会收到影片 ID、集数和各自的设置。脚本可以访问网站以查找播放源。</value></data>
+  <data name="WindowsPluginError" xml:space="preserve"><value>无法保存插件。请检查本地存储后重试。</value></data>
+  <data name="WindowsSharePlayback" xml:space="preserve"><value>分享播放活动</value></data>
+  <data name="WindowsPlaybackPrivacy" xml:space="preserve"><value>与此服务分享影片 ID、剧集和播放进度。本地视频仍为私密。</value></data>
+  <data name="WindowsDeleteOffline" xml:space="preserve"><value>删除 %1$s 的下载和离线字幕？</value></data>
+  <data name="WindowsPendingRemoval" xml:space="preserve"><value>已保存的连接和缓存列表将被删除。未同步的更改将会丢失（%1$d 项）。</value></data>
+  <data name="WindowsScripts" xml:space="preserve"><value>脚本</value></data>
 </root>

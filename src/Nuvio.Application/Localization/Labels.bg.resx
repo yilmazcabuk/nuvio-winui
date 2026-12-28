@@ -570,4 +570,30 @@
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Съвпадения</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>Изглед като мрежа</value></data>
   <data name="WindowsListView" xml:space="preserve"><value>Изглед като списък</value></data>
+  <data name="ActionDelete" xml:space="preserve"><value>Изтрий</value></data>
+  <data name="ActionSaved" xml:space="preserve"><value>Запазено</value></data>
+  <data name="ComposeAuthTermsPrefix" xml:space="preserve"><value>С регистрацията си се съгласявам с</value></data>
+  <data name="ComposeAuthTermsLink" xml:space="preserve"><value>Условията</value></data>
+  <data name="ProfileDeleteConfirmMessage" xml:space="preserve"><value>Всички данни за „%1$s&quot; ще бъдат трайно изтрити.</value></data>
+  <data name="PluginsCdDeleteRepo" xml:space="preserve"><value>Изтрий хранилището с плъгини</value></data>
+  <data name="PluginsEnableGloballyDesc" xml:space="preserve"><value>Използвай доставчиците на плъгини по време на discovery на източници.</value></data>
+  <data name="PluginsInputManifestPlaceholder" xml:space="preserve"><value>URL на манифест на плъгин</value></data>
+  <data name="PluginsRepoFallbackLabel" xml:space="preserve"><value>Хранилище с плъгини</value></data>
+  <data name="PluginsSectionInstalledRepos" xml:space="preserve"><value>ИНСТАЛИРАНИ ХРАНИЛИЩА</value></data>
+  <data name="PluginsSectionProviders" xml:space="preserve"><value>ДОСТАВЧИЦИ</value></data>
+  <data name="PartyChatNewMessages" xml:space="preserve"><value>Нови съобщения</value></data>
+  <data name="SettingsTrackingDisconnectTitle" xml:space="preserve"><value>Прекъсване на връзката с %1$s?</value></data>
+  <data name="LibraryRemoveFromListMessage" xml:space="preserve"><value>Премахни %1$s от %2$s?</value></data>
+  <data name="WindowsCredentialsRequired" xml:space="preserve"><value>Въведете имейл и парола.</value></data>
+  <data name="WindowsPasswordLength" xml:space="preserve"><value>Използвайте от 8 до 128 знака.</value></data>
+  <data name="WindowsPinMismatch" xml:space="preserve"><value>Новите ПИН кодове не съвпадат.</value></data>
+  <data name="WindowsProfileNameLimit" xml:space="preserve"><value>Въведете име до 64 знака.</value></data>
+  <data name="WindowsPluginRemoval" xml:space="preserve"><value>Да се премахне ли %1$s заедно с всички запазени настройки на доставчиците?</value></data>
+  <data name="WindowsPluginTrust" xml:space="preserve"><value>Инсталирайте само доверени хранилища. Включените скриптове получават идентификаторите на заглавията, номерата на епизодите и настройките си. Те могат да търсят потоци в уебсайтове.</value></data>
+  <data name="WindowsPluginError" xml:space="preserve"><value>Добавките не бяха запазени. Проверете локалното хранилище и опитайте отново.</value></data>
+  <data name="WindowsSharePlayback" xml:space="preserve"><value>Споделяне на активността при гледане</value></data>
+  <data name="WindowsPlaybackPrivacy" xml:space="preserve"><value>Споделя с услугата идентификаторите на заглавията, епизодите и напредъка. Локалните видеа остават лични.</value></data>
+  <data name="WindowsDeleteOffline" xml:space="preserve"><value>Да се изтрият ли изтегленото копие на %1$s и офлайн субтитрите му?</value></data>
+  <data name="WindowsPendingRemoval" xml:space="preserve"><value>Запазената връзка и кешираните списъци ще бъдат премахнати. Несинхронизираните промени ще бъдат загубени (%1$d).</value></data>
+  <data name="WindowsScripts" xml:space="preserve"><value>Скриптове</value></data>
 </root>

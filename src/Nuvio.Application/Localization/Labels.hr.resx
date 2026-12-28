@@ -572,4 +572,30 @@
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Podudaranja</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>Prikaz u mreži</value></data>
   <data name="WindowsListView" xml:space="preserve"><value>Prikaz na popisu</value></data>
+  <data name="ActionDelete" xml:space="preserve"><value>Izbriši</value></data>
+  <data name="ActionSaved" xml:space="preserve"><value>Spremljeno</value></data>
+  <data name="ComposeAuthTermsPrefix" xml:space="preserve"><value>Registracijom prihvaćam</value></data>
+  <data name="ComposeAuthTermsLink" xml:space="preserve"><value>Uvjete</value></data>
+  <data name="ProfileDeleteConfirmMessage" xml:space="preserve"><value>Svi podaci za profil „%1$s” bit će trajno izbrisani.</value></data>
+  <data name="PluginsCdDeleteRepo" xml:space="preserve"><value>Izbriši repozitorij priključaka</value></data>
+  <data name="PluginsEnableGloballyDesc" xml:space="preserve"><value>Koristi pružatelje priključaka tijekom otkrivanja streamova.</value></data>
+  <data name="PluginsInputManifestPlaceholder" xml:space="preserve"><value>URL manifesta priključka</value></data>
+  <data name="PluginsRepoFallbackLabel" xml:space="preserve"><value>Repozitorij priključaka</value></data>
+  <data name="PluginsSectionInstalledRepos" xml:space="preserve"><value>INSTALIRANI REPOZITORIJI</value></data>
+  <data name="PluginsSectionProviders" xml:space="preserve"><value>PRUŽATELJI</value></data>
+  <data name="PartyChatNewMessages" xml:space="preserve"><value>Nove poruke</value></data>
+  <data name="SettingsTrackingDisconnectTitle" xml:space="preserve"><value>Odspojiti %1$s?</value></data>
+  <data name="LibraryRemoveFromListMessage" xml:space="preserve"><value>Ukloniti %1$s iz %2$s?</value></data>
+  <data name="WindowsCredentialsRequired" xml:space="preserve"><value>Unesite e-poštu i lozinku.</value></data>
+  <data name="WindowsPasswordLength" xml:space="preserve"><value>Upotrijebite od 8 do 128 znakova.</value></data>
+  <data name="WindowsPinMismatch" xml:space="preserve"><value>Novi PIN-ovi se ne podudaraju.</value></data>
+  <data name="WindowsProfileNameLimit" xml:space="preserve"><value>Unesite ime do 64 znaka.</value></data>
+  <data name="WindowsPluginRemoval" xml:space="preserve"><value>Ukloniti %1$s i izbrisati sve spremljene postavke njegovih pružatelja usluga?</value></data>
+  <data name="WindowsPluginTrust" xml:space="preserve"><value>Instalirajte samo pouzdane repozitorije. Omogućene skripte dobivaju ID-ove naslova, brojeve epizoda i svoje postavke. Mogu pretraživati web-mjesta kako bi našle streamove.</value></data>
+  <data name="WindowsPluginError" xml:space="preserve"><value>Dodaci nisu spremljeni. Provjerite lokalnu pohranu i pokušajte ponovo.</value></data>
+  <data name="WindowsSharePlayback" xml:space="preserve"><value>Dijeli aktivnost reprodukcije</value></data>
+  <data name="WindowsPlaybackPrivacy" xml:space="preserve"><value>Dijeli ID-ove naslova, epizode i napredak reprodukcije s ovom uslugom. Lokalni videozapisi ostaju privatni.</value></data>
+  <data name="WindowsDeleteOffline" xml:space="preserve"><value>Izbrisati preuzetu kopiju naslova %1$s i izvanmrežne titlove?</value></data>
+  <data name="WindowsPendingRemoval" xml:space="preserve"><value>Uklonit će se spremljena veza i predmemorirani popisi. Nesinkronizirane promjene bit će izgubljene (%1$d).</value></data>
+  <data name="WindowsScripts" xml:space="preserve"><value>Skripte</value></data>
 </root>

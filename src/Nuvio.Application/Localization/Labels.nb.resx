@@ -570,4 +570,30 @@
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Treff</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>Rutenettvisning</value></data>
   <data name="WindowsListView" xml:space="preserve"><value>Listevisning</value></data>
+  <data name="ActionDelete" xml:space="preserve"><value>Slett</value></data>
+  <data name="ActionSaved" xml:space="preserve"><value>Lagret</value></data>
+  <data name="ComposeAuthTermsPrefix" xml:space="preserve"><value>Ved å registrere deg godtar jeg</value></data>
+  <data name="ComposeAuthTermsLink" xml:space="preserve"><value>Vilkår</value></data>
+  <data name="ProfileDeleteConfirmMessage" xml:space="preserve"><value>All data for «%1$s» vil bli slettet permanent.</value></data>
+  <data name="PluginsCdDeleteRepo" xml:space="preserve"><value>Slett plugin-repository</value></data>
+  <data name="PluginsEnableGloballyDesc" xml:space="preserve"><value>Bruk plugin-providers under strømoppdagelse.</value></data>
+  <data name="PluginsInputManifestPlaceholder" xml:space="preserve"><value>URL til plugin-manifest</value></data>
+  <data name="PluginsRepoFallbackLabel" xml:space="preserve"><value>Plugin-repository</value></data>
+  <data name="PluginsSectionInstalledRepos" xml:space="preserve"><value>INSTALLERTE REPOSITORIES</value></data>
+  <data name="PluginsSectionProviders" xml:space="preserve"><value>PROVIDERS</value></data>
+  <data name="PartyChatNewMessages" xml:space="preserve"><value>Nye meldinger</value></data>
+  <data name="SettingsTrackingDisconnectTitle" xml:space="preserve"><value>Koble fra %1$s?</value></data>
+  <data name="LibraryRemoveFromListMessage" xml:space="preserve"><value>Fjern %1$s fra %2$s?</value></data>
+  <data name="WindowsCredentialsRequired" xml:space="preserve"><value>Skriv inn e-postadresse og passord.</value></data>
+  <data name="WindowsPasswordLength" xml:space="preserve"><value>Bruk 8 til 128 tegn.</value></data>
+  <data name="WindowsPinMismatch" xml:space="preserve"><value>De nye PIN-kodene er ikke like.</value></data>
+  <data name="WindowsProfileNameLimit" xml:space="preserve"><value>Skriv inn et navn på opptil 64 tegn.</value></data>
+  <data name="WindowsPluginRemoval" xml:space="preserve"><value>Fjerne %1$s og slette alle lagrede innstillinger for tilhørende leverandører?</value></data>
+  <data name="WindowsPluginTrust" xml:space="preserve"><value>Installer bare pakkebrønner du stoler på. Aktive skript mottar tittel-ID-er, episodenummer og egne innstillinger. De kan kontakte nettsteder for å finne strømmer.</value></data>
+  <data name="WindowsPluginError" xml:space="preserve"><value>Kunne ikke lagre programtillegg. Sjekk lokal lagring og prøv igjen.</value></data>
+  <data name="WindowsSharePlayback" xml:space="preserve"><value>Del avspillingsaktivitet</value></data>
+  <data name="WindowsPlaybackPrivacy" xml:space="preserve"><value>Deler tittel-ID-er, episoder og avspillingsfremdrift med denne tjenesten. Lokale videoer forblir private.</value></data>
+  <data name="WindowsDeleteOffline" xml:space="preserve"><value>Slette nedlastingen av %1$s og tilhørende frakoblede undertekster?</value></data>
+  <data name="WindowsPendingRemoval" xml:space="preserve"><value>Den lagrede tilkoblingen og bufrede lister fjernes. Usynkroniserte endringer går tapt (%1$d).</value></data>
+  <data name="WindowsScripts" xml:space="preserve"><value>Skript</value></data>
 </root>

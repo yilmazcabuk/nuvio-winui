@@ -572,4 +572,30 @@
   <data name="WindowsTimingMatches" xml:space="preserve"><value>התאמות</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>תצוגת רשת</value></data>
   <data name="WindowsListView" xml:space="preserve"><value>תצוגת רשימה</value></data>
+  <data name="ActionDelete" xml:space="preserve"><value>מחיקה</value></data>
+  <data name="ActionSaved" xml:space="preserve"><value>נשמר</value></data>
+  <data name="ComposeAuthTermsPrefix" xml:space="preserve"><value>בהרשמה מאשרים את</value></data>
+  <data name="ComposeAuthTermsLink" xml:space="preserve"><value>התנאים</value></data>
+  <data name="ProfileDeleteConfirmMessage" xml:space="preserve"><value>כל הנתונים של &quot;%1$s&quot; יימחקו לצמיתות.</value></data>
+  <data name="PluginsCdDeleteRepo" xml:space="preserve"><value>מחיקת מאגר פלאגינים</value></data>
+  <data name="PluginsEnableGloballyDesc" xml:space="preserve"><value>שימוש בספקי פלאגינים בגילוי מקורות.</value></data>
+  <data name="PluginsInputManifestPlaceholder" xml:space="preserve"><value>כתובת manifest של הפלאגין</value></data>
+  <data name="PluginsRepoFallbackLabel" xml:space="preserve"><value>מאגר פלאגינים</value></data>
+  <data name="PluginsSectionInstalledRepos" xml:space="preserve"><value>מאגרים מותקנים</value></data>
+  <data name="PluginsSectionProviders" xml:space="preserve"><value>ספקים</value></data>
+  <data name="PartyChatNewMessages" xml:space="preserve"><value>הודעות חדשות</value></data>
+  <data name="SettingsTrackingDisconnectTitle" xml:space="preserve"><value>לנתק את %1$s?</value></data>
+  <data name="LibraryRemoveFromListMessage" xml:space="preserve"><value>להסיר את %1$s מ-%2$s?</value></data>
+  <data name="WindowsCredentialsRequired" xml:space="preserve"><value>יש להזין דוא״ל וסיסמה.</value></data>
+  <data name="WindowsPasswordLength" xml:space="preserve"><value>יש להשתמש ב־8 עד 128 תווים.</value></data>
+  <data name="WindowsPinMismatch" xml:space="preserve"><value>קודי ה־PIN החדשים אינם תואמים.</value></data>
+  <data name="WindowsProfileNameLimit" xml:space="preserve"><value>יש להזין שם באורך של עד 64 תווים.</value></data>
+  <data name="WindowsPluginRemoval" xml:space="preserve"><value>להסיר את %1$s ולמחוק את כל ההגדרות השמורות של הספקים שלו?</value></data>
+  <data name="WindowsPluginTrust" xml:space="preserve"><value>יש להתקין רק מאגרים מהימנים. סקריפטים פעילים מקבלים מזהי כותרים, מספרי פרקים ואת הגדרותיהם. הם יכולים לפנות לאתרים לחיפוש שידורים.</value></data>
+  <data name="WindowsPluginError" xml:space="preserve"><value>שמירת התוספים נכשלה. יש לבדוק את האחסון המקומי ולנסות שוב.</value></data>
+  <data name="WindowsSharePlayback" xml:space="preserve"><value>שיתוף פעילות הניגון</value></data>
+  <data name="WindowsPlaybackPrivacy" xml:space="preserve"><value>שיתוף מזהי כותרים, פרקים והתקדמות הניגון עם שירות זה. סרטונים מקומיים יישארו פרטיים.</value></data>
+  <data name="WindowsDeleteOffline" xml:space="preserve"><value>למחוק את ההורדה של %1$s ואת הכתוביות הלא מקוונות שלה?</value></data>
+  <data name="WindowsPendingRemoval" xml:space="preserve"><value>החיבור השמור והרשימות במטמון יימחקו. שינויים שלא סונכרנו יאבדו (%1$d).</value></data>
+  <data name="WindowsScripts" xml:space="preserve"><value>סקריפטים</value></data>
 </root>

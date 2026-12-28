@@ -570,4 +570,30 @@
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Overeenkomsten</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>Rasterweergave</value></data>
   <data name="WindowsListView" xml:space="preserve"><value>Lijstweergave</value></data>
+  <data name="ActionDelete" xml:space="preserve"><value>Verwijderen</value></data>
+  <data name="ActionSaved" xml:space="preserve"><value>Opgeslagen</value></data>
+  <data name="ComposeAuthTermsPrefix" xml:space="preserve"><value>Door je te registreren ga je akkoord met de</value></data>
+  <data name="ComposeAuthTermsLink" xml:space="preserve"><value>Voorwaarden</value></data>
+  <data name="ProfileDeleteConfirmMessage" xml:space="preserve"><value>Alle gegevens voor &quot;%1$s&quot; worden permanent verwijderd.</value></data>
+  <data name="PluginsCdDeleteRepo" xml:space="preserve"><value>Plug-inrepository verwijderen</value></data>
+  <data name="PluginsEnableGloballyDesc" xml:space="preserve"><value>Gebruik providerplug-ins bij het zoeken naar streams.</value></data>
+  <data name="PluginsInputManifestPlaceholder" xml:space="preserve"><value>Plug-inmanifest-URL</value></data>
+  <data name="PluginsRepoFallbackLabel" xml:space="preserve"><value>Plug-inrepository</value></data>
+  <data name="PluginsSectionInstalledRepos" xml:space="preserve"><value>GEÏNSTALLEERDE REPOSITORY'S</value></data>
+  <data name="PluginsSectionProviders" xml:space="preserve"><value>PROVIDERS</value></data>
+  <data name="PartyChatNewMessages" xml:space="preserve"><value>Nieuwe berichten</value></data>
+  <data name="SettingsTrackingDisconnectTitle" xml:space="preserve"><value>%1$s loskoppelen?</value></data>
+  <data name="LibraryRemoveFromListMessage" xml:space="preserve"><value>%1$s verwijderen uit %2$s?</value></data>
+  <data name="WindowsCredentialsRequired" xml:space="preserve"><value>Voer je e-mailadres en wachtwoord in.</value></data>
+  <data name="WindowsPasswordLength" xml:space="preserve"><value>Gebruik 8 tot 128 tekens.</value></data>
+  <data name="WindowsPinMismatch" xml:space="preserve"><value>De nieuwe pincodes komen niet overeen.</value></data>
+  <data name="WindowsProfileNameLimit" xml:space="preserve"><value>Voer een naam van maximaal 64 tekens in.</value></data>
+  <data name="WindowsPluginRemoval" xml:space="preserve"><value>%1$s en alle opgeslagen instellingen van de bijbehorende aanbieders verwijderen?</value></data>
+  <data name="WindowsPluginTrust" xml:space="preserve"><value>Installeer alleen vertrouwde opslagplaatsen. Actieve scripts ontvangen titel-ID’s, afleveringsnummers en hun instellingen. Ze kunnen websites bezoeken om streams te vinden.</value></data>
+  <data name="WindowsPluginError" xml:space="preserve"><value>Kan plug-ins niet opslaan. Controleer de lokale opslag en probeer het opnieuw.</value></data>
+  <data name="WindowsSharePlayback" xml:space="preserve"><value>Afspeelactiviteit delen</value></data>
+  <data name="WindowsPlaybackPrivacy" xml:space="preserve"><value>Deelt titel-ID’s, afleveringen en afspeelvoortgang met deze dienst. Lokale video's blijven privé.</value></data>
+  <data name="WindowsDeleteOffline" xml:space="preserve"><value>De download van %1$s en de offline ondertitels verwijderen?</value></data>
+  <data name="WindowsPendingRemoval" xml:space="preserve"><value>De opgeslagen verbinding en lijsten in de cache worden verwijderd. Niet-gesynchroniseerde wijzigingen gaan verloren (%1$d).</value></data>
+  <data name="WindowsScripts" xml:space="preserve"><value>Scripts</value></data>
 </root>

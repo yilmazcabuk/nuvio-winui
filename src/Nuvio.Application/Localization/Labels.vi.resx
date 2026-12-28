@@ -570,4 +570,30 @@
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Số lần khớp</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>Chế độ xem lưới</value></data>
   <data name="WindowsListView" xml:space="preserve"><value>Chế độ xem danh sách</value></data>
+  <data name="ActionDelete" xml:space="preserve"><value>Xóa</value></data>
+  <data name="ActionSaved" xml:space="preserve"><value>Đã lưu</value></data>
+  <data name="ComposeAuthTermsPrefix" xml:space="preserve"><value>Bằng việc đăng ký, tôi đồng ý với</value></data>
+  <data name="ComposeAuthTermsLink" xml:space="preserve"><value>Điều khoản sử dụng</value></data>
+  <data name="ProfileDeleteConfirmMessage" xml:space="preserve"><value>Toàn bộ dữ liệu của &quot;%1$s&quot; sẽ bị xóa vĩnh viễn</value></data>
+  <data name="PluginsCdDeleteRepo" xml:space="preserve"><value>Xóa kho lưu trữ trình mở rộng</value></data>
+  <data name="PluginsEnableGloballyDesc" xml:space="preserve"><value>Sử dụng các nhà cung cấp trình mở rộng trong quá trình tìm kiếm luồng phát.</value></data>
+  <data name="PluginsInputManifestPlaceholder" xml:space="preserve"><value>URL tệp kê khai trình mở rộng</value></data>
+  <data name="PluginsRepoFallbackLabel" xml:space="preserve"><value>Kho lưu trữ trình mở rộng</value></data>
+  <data name="PluginsSectionInstalledRepos" xml:space="preserve"><value>KHO LƯU TRỮ ĐÃ CÀI ĐẶT</value></data>
+  <data name="PluginsSectionProviders" xml:space="preserve"><value>NHÀ CUNG CẤP</value></data>
+  <data name="PartyChatNewMessages" xml:space="preserve"><value>Tin nhắn mới</value></data>
+  <data name="SettingsTrackingDisconnectTitle" xml:space="preserve"><value>Ngắt kết nối %1$s?</value></data>
+  <data name="LibraryRemoveFromListMessage" xml:space="preserve"><value>Xóa %1$s khỏi %2$s?</value></data>
+  <data name="WindowsCredentialsRequired" xml:space="preserve"><value>Nhập email và mật khẩu.</value></data>
+  <data name="WindowsPasswordLength" xml:space="preserve"><value>Dùng từ 8 đến 128 ký tự.</value></data>
+  <data name="WindowsPinMismatch" xml:space="preserve"><value>Các mã PIN mới không khớp.</value></data>
+  <data name="WindowsProfileNameLimit" xml:space="preserve"><value>Nhập tên dài tối đa 64 ký tự.</value></data>
+  <data name="WindowsPluginRemoval" xml:space="preserve"><value>Xóa %1$s cùng mọi cài đặt đã lưu của các nhà cung cấp thuộc kho này?</value></data>
+  <data name="WindowsPluginTrust" xml:space="preserve"><value>Chỉ cài đặt kho đáng tin cậy. Tập lệnh được bật nhận ID nội dung, số tập và cài đặt riêng. Chúng có thể truy cập các trang web để tìm luồng phát.</value></data>
+  <data name="WindowsPluginError" xml:space="preserve"><value>Không thể lưu plugin. Kiểm tra bộ nhớ cục bộ rồi thử lại.</value></data>
+  <data name="WindowsSharePlayback" xml:space="preserve"><value>Chia sẻ hoạt động phát</value></data>
+  <data name="WindowsPlaybackPrivacy" xml:space="preserve"><value>Chia sẻ ID nội dung, tập và tiến độ phát với dịch vụ này. Video cục bộ vẫn được giữ riêng tư.</value></data>
+  <data name="WindowsDeleteOffline" xml:space="preserve"><value>Xóa bản tải xuống của %1$s và phụ đề ngoại tuyến?</value></data>
+  <data name="WindowsPendingRemoval" xml:space="preserve"><value>Kết nối đã lưu và các danh sách trong bộ nhớ đệm sẽ bị xóa. Các thay đổi chưa đồng bộ sẽ bị mất (%1$d).</value></data>
+  <data name="WindowsScripts" xml:space="preserve"><value>Tập lệnh</value></data>
 </root>

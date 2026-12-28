@@ -578,4 +578,30 @@
   <data name="WindowsTimingMatches" xml:space="preserve"><value>التطابقات</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>عرض الشبكة</value></data>
   <data name="WindowsListView" xml:space="preserve"><value>عرض القائمة</value></data>
+  <data name="ActionDelete" xml:space="preserve"><value>حذف</value></data>
+  <data name="ActionSaved" xml:space="preserve"><value>محفوظ</value></data>
+  <data name="ComposeAuthTermsPrefix" xml:space="preserve"><value>بإنشاء حساب، أوافق على</value></data>
+  <data name="ComposeAuthTermsLink" xml:space="preserve"><value>الشروط</value></data>
+  <data name="ProfileDeleteConfirmMessage" xml:space="preserve"><value>سيتم حذف جميع بيانات &quot;%1$s&quot; نهائيًا.</value></data>
+  <data name="PluginsCdDeleteRepo" xml:space="preserve"><value>حذف مستودع الملحقات</value></data>
+  <data name="PluginsEnableGloballyDesc" xml:space="preserve"><value>استخدام مزودي الملحقات عند البحث عن روابط بث</value></data>
+  <data name="PluginsInputManifestPlaceholder" xml:space="preserve"><value>رابط Manifest للملحق</value></data>
+  <data name="PluginsRepoFallbackLabel" xml:space="preserve"><value>مستودع ملحقات</value></data>
+  <data name="PluginsSectionInstalledRepos" xml:space="preserve"><value>المستودعات المثبتة</value></data>
+  <data name="PluginsSectionProviders" xml:space="preserve"><value>المزودون</value></data>
+  <data name="PartyChatNewMessages" xml:space="preserve"><value>رسائل جديدة</value></data>
+  <data name="SettingsTrackingDisconnectTitle" xml:space="preserve"><value>فصل %1$s؟</value></data>
+  <data name="LibraryRemoveFromListMessage" xml:space="preserve"><value>إزالة %1$s من %2$s؟</value></data>
+  <data name="WindowsCredentialsRequired" xml:space="preserve"><value>أدخل بريدك الإلكتروني وكلمة المرور.</value></data>
+  <data name="WindowsPasswordLength" xml:space="preserve"><value>استخدم من 8 إلى 128 حرفًا.</value></data>
+  <data name="WindowsPinMismatch" xml:space="preserve"><value>رمزا PIN الجديدان غير متطابقين.</value></data>
+  <data name="WindowsProfileNameLimit" xml:space="preserve"><value>أدخل اسمًا لا يتجاوز 64 حرفًا.</value></data>
+  <data name="WindowsPluginRemoval" xml:space="preserve"><value>هل تريد إزالة %1$s وحذف كل إعدادات المزوّدين المحفوظة له؟</value></data>
+  <data name="WindowsPluginTrust" xml:space="preserve"><value>ثبّت المستودعات الموثوقة فقط. تتلقى البرامج النصية المفعّلة معرّفات العناوين وأرقام الحلقات وإعداداتها. ويمكنها الاتصال بمواقع للعثور على روابط البث.</value></data>
+  <data name="WindowsPluginError" xml:space="preserve"><value>تعذّر حفظ الملحقات. تحقّق من مساحة التخزين المحلية وحاول مجددًا.</value></data>
+  <data name="WindowsSharePlayback" xml:space="preserve"><value>مشاركة نشاط التشغيل</value></data>
+  <data name="WindowsPlaybackPrivacy" xml:space="preserve"><value>تتم مشاركة معرّفات العناوين والحلقات وتقدّم التشغيل مع هذه الخدمة. تبقى مقاطع الفيديو المحلية خاصة.</value></data>
+  <data name="WindowsDeleteOffline" xml:space="preserve"><value>هل تريد حذف تنزيل %1$s وترجماته المحفوظة بلا اتصال؟</value></data>
+  <data name="WindowsPendingRemoval" xml:space="preserve"><value>سيتم حذف الاتصال المحفوظ والقوائم المخزنة مؤقتًا. ستفقد التغييرات غير المتزامنة (%1$d).</value></data>
+  <data name="WindowsScripts" xml:space="preserve"><value>البرامج النصية</value></data>
 </root>

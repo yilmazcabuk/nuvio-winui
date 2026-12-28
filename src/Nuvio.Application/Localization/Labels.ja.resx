@@ -568,4 +568,30 @@
   <data name="WindowsTimingMatches" xml:space="preserve"><value>一致数</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>グリッド表示</value></data>
   <data name="WindowsListView" xml:space="preserve"><value>リスト表示</value></data>
+  <data name="ActionDelete" xml:space="preserve"><value>削除</value></data>
+  <data name="ActionSaved" xml:space="preserve"><value>保存済み</value></data>
+  <data name="ComposeAuthTermsPrefix" xml:space="preserve"><value>サインアップにより、</value></data>
+  <data name="ComposeAuthTermsLink" xml:space="preserve"><value>利用規約</value></data>
+  <data name="ProfileDeleteConfirmMessage" xml:space="preserve"><value>「%1$s」のすべてのデータが完全に削除されます。</value></data>
+  <data name="PluginsCdDeleteRepo" xml:space="preserve"><value>プラグインリポジトリを削除</value></data>
+  <data name="PluginsEnableGloballyDesc" xml:space="preserve"><value>ストリーム探索中にプラグインプロバイダーを使用します。</value></data>
+  <data name="PluginsInputManifestPlaceholder" xml:space="preserve"><value>プラグインマニフェストURL</value></data>
+  <data name="PluginsRepoFallbackLabel" xml:space="preserve"><value>プラグインリポジトリ</value></data>
+  <data name="PluginsSectionInstalledRepos" xml:space="preserve"><value>インストール済みリポジトリ</value></data>
+  <data name="PluginsSectionProviders" xml:space="preserve"><value>プロバイダー</value></data>
+  <data name="PartyChatNewMessages" xml:space="preserve"><value>新着メッセージ</value></data>
+  <data name="SettingsTrackingDisconnectTitle" xml:space="preserve"><value>%1$sの連携を解除しますか？</value></data>
+  <data name="LibraryRemoveFromListMessage" xml:space="preserve"><value>%1$s を %2$s から削除しますか？</value></data>
+  <data name="WindowsCredentialsRequired" xml:space="preserve"><value>メールアドレスとパスワードを入力してください。</value></data>
+  <data name="WindowsPasswordLength" xml:space="preserve"><value>8～128 文字で入力してください。</value></data>
+  <data name="WindowsPinMismatch" xml:space="preserve"><value>新しい PIN が一致しません。</value></data>
+  <data name="WindowsProfileNameLimit" xml:space="preserve"><value>64 文字以内の名前を入力してください。</value></data>
+  <data name="WindowsPluginRemoval" xml:space="preserve"><value>%1$s を削除し、保存済みのプロバイダー設定もすべて削除しますか？</value></data>
+  <data name="WindowsPluginTrust" xml:space="preserve"><value>信頼できるリポジトリのみインストールしてください。有効なスクリプトには作品 ID、エピソード番号、個別の設定が渡されます。スクリプトは配信元を探すためにウェブサイトに接続できます。</value></data>
+  <data name="WindowsPluginError" xml:space="preserve"><value>プラグインを保存できません。ローカルストレージを確認して再試行してください。</value></data>
+  <data name="WindowsSharePlayback" xml:space="preserve"><value>再生活動を共有</value></data>
+  <data name="WindowsPlaybackPrivacy" xml:space="preserve"><value>作品 ID、エピソード、再生の進行状況をこのサービスと共有します。ローカル動画は非公開のままです。</value></data>
+  <data name="WindowsDeleteOffline" xml:space="preserve"><value>%1$s のダウンロードとオフライン字幕を削除しますか？</value></data>
+  <data name="WindowsPendingRemoval" xml:space="preserve"><value>保存した接続とキャッシュ内のリストは削除されます。未同期の変更は失われます（%1$d 件）。</value></data>
+  <data name="WindowsScripts" xml:space="preserve"><value>スクリプト</value></data>
 </root>

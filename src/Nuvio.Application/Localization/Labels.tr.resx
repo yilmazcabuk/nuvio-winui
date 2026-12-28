@@ -570,4 +570,30 @@
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Eşleşme sayısı</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>Izgara görünümü</value></data>
   <data name="WindowsListView" xml:space="preserve"><value>Liste görünümü</value></data>
+  <data name="ActionDelete" xml:space="preserve"><value>Sil</value></data>
+  <data name="ActionSaved" xml:space="preserve"><value>Kaydedildi</value></data>
+  <data name="ComposeAuthTermsPrefix" xml:space="preserve"><value>Kayıt olarak şunları kabul ediyorum:</value></data>
+  <data name="ComposeAuthTermsLink" xml:space="preserve"><value>Kullanım Koşulları</value></data>
+  <data name="ProfileDeleteConfirmMessage" xml:space="preserve"><value>&quot;%1$s&quot; için tüm veriler kalıcı olarak silinecek.</value></data>
+  <data name="PluginsCdDeleteRepo" xml:space="preserve"><value>Eklenti deposunu sil</value></data>
+  <data name="PluginsEnableGloballyDesc" xml:space="preserve"><value>Yayın keşfi sırasında eklenti sağlayıcılarını kullanın.</value></data>
+  <data name="PluginsInputManifestPlaceholder" xml:space="preserve"><value>Eklenti manifest URL'si</value></data>
+  <data name="PluginsRepoFallbackLabel" xml:space="preserve"><value>Eklenti deposu</value></data>
+  <data name="PluginsSectionInstalledRepos" xml:space="preserve"><value>YÜKLÜ DEPOLAR</value></data>
+  <data name="PluginsSectionProviders" xml:space="preserve"><value>SAĞLAYICILAR</value></data>
+  <data name="PartyChatNewMessages" xml:space="preserve"><value>Yeni mesajlar</value></data>
+  <data name="SettingsTrackingDisconnectTitle" xml:space="preserve"><value>%1$s bağlantısı kesilsin mi?</value></data>
+  <data name="LibraryRemoveFromListMessage" xml:space="preserve"><value>%1$s, %2$s listesinden kaldırılsın mı?</value></data>
+  <data name="WindowsCredentialsRequired" xml:space="preserve"><value>E-postanızı ve parolanızı girin.</value></data>
+  <data name="WindowsPasswordLength" xml:space="preserve"><value>8 ile 128 karakter arasında bir parola kullanın.</value></data>
+  <data name="WindowsPinMismatch" xml:space="preserve"><value>Yeni PIN’ler eşleşmiyor.</value></data>
+  <data name="WindowsProfileNameLimit" xml:space="preserve"><value>En fazla 64 karakterlik bir ad girin.</value></data>
+  <data name="WindowsPluginRemoval" xml:space="preserve"><value>%1$s ve sağlayıcılarının kayıtlı tüm ayarları kaldırılsın mı?</value></data>
+  <data name="WindowsPluginTrust" xml:space="preserve"><value>Yalnızca güvendiğiniz depoları yükleyin. Etkin betikler içerik kimliklerini, bölüm numaralarını ve kendi ayarlarını alır. Yayın bulmak için sitelere bağlanabilirler.</value></data>
+  <data name="WindowsPluginError" xml:space="preserve"><value>Eklentiler kaydedilemedi. Yerel depolamayı kontrol edip yeniden deneyin.</value></data>
+  <data name="WindowsSharePlayback" xml:space="preserve"><value>Oynatma etkinliğini paylaş</value></data>
+  <data name="WindowsPlaybackPrivacy" xml:space="preserve"><value>İçerik kimliklerini, bölümleri ve oynatma ilerlemesini bu hizmetle paylaşır. Yerel videolar gizli kalır.</value></data>
+  <data name="WindowsDeleteOffline" xml:space="preserve"><value>%1$s indirmesi ve çevrimdışı altyazıları silinsin mi?</value></data>
+  <data name="WindowsPendingRemoval" xml:space="preserve"><value>Kayıtlı bağlantı ve önbellekteki listeler kaldırılacak. Eşitlenmemiş değişiklikler kaybolacak (%1$d).</value></data>
+  <data name="WindowsScripts" xml:space="preserve"><value>Betikler</value></data>
 </root>

@@ -570,4 +570,30 @@
   <data name="WindowsTimingMatches" xml:space="preserve"><value>مطابقتیں</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>گرڈ کی شکل میں دیکھیں</value></data>
   <data name="WindowsListView" xml:space="preserve"><value>فہرست کی شکل میں دیکھیں</value></data>
+  <data name="ActionDelete" xml:space="preserve"><value>حذف کریں</value></data>
+  <data name="ActionSaved" xml:space="preserve"><value>محفوظ ہو گیا</value></data>
+  <data name="ComposeAuthTermsPrefix" xml:space="preserve"><value>سائن اپ کرکے، میں ان شرائط سے اتفاق کرتا ہوں:</value></data>
+  <data name="ComposeAuthTermsLink" xml:space="preserve"><value>شرائط</value></data>
+  <data name="ProfileDeleteConfirmMessage" xml:space="preserve"><value>&quot;%1$s&quot; کا تمام ڈیٹا مستقل طور پر حذف ہو جائے گا۔</value></data>
+  <data name="PluginsCdDeleteRepo" xml:space="preserve"><value>Plugin Repository حذف کریں</value></data>
+  <data name="PluginsEnableGloballyDesc" xml:space="preserve"><value>Stream discovery کے دوران Plugin Providers استعمال کریں۔</value></data>
+  <data name="PluginsInputManifestPlaceholder" xml:space="preserve"><value>Plugin Manifest URL</value></data>
+  <data name="PluginsRepoFallbackLabel" xml:space="preserve"><value>Plugin Repository</value></data>
+  <data name="PluginsSectionInstalledRepos" xml:space="preserve"><value>انسٹال شدہ REPOSITORIES</value></data>
+  <data name="PluginsSectionProviders" xml:space="preserve"><value>پرووائیڈرز</value></data>
+  <data name="PartyChatNewMessages" xml:space="preserve"><value>نئے پیغامات</value></data>
+  <data name="SettingsTrackingDisconnectTitle" xml:space="preserve"><value>%1$s Disconnect کریں؟</value></data>
+  <data name="LibraryRemoveFromListMessage" xml:space="preserve"><value>%1$s کو %2$s سے ہٹائیں؟</value></data>
+  <data name="WindowsCredentialsRequired" xml:space="preserve"><value>اپنا ای میل اور پاس ورڈ درج کریں۔</value></data>
+  <data name="WindowsPasswordLength" xml:space="preserve"><value>8 سے 128 حروف استعمال کریں۔</value></data>
+  <data name="WindowsPinMismatch" xml:space="preserve"><value>نئے PIN یکساں نہیں ہیں۔</value></data>
+  <data name="WindowsProfileNameLimit" xml:space="preserve"><value>64 حروف تک کا نام درج کریں۔</value></data>
+  <data name="WindowsPluginRemoval" xml:space="preserve"><value>کیا %1$s اور اس کے فراہم کنندگان کی تمام محفوظ کردہ ترتیبات حذف کریں؟</value></data>
+  <data name="WindowsPluginTrust" xml:space="preserve"><value>صرف قابل اعتماد ریپوزٹریاں انسٹال کریں۔ فعال اسکرپٹس کو عنوان کی آئی ڈیز، اقساط کے نمبر اور اپنی ترتیبات ملتی ہیں۔ وہ اسٹریم تلاش کرنے کے لیے ویب سائٹس سے رابطہ کر سکتی ہیں۔</value></data>
+  <data name="WindowsPluginError" xml:space="preserve"><value>پلگ ان محفوظ نہیں ہو سکے۔ مقامی اسٹوریج چیک کر کے دوبارہ کوشش کریں۔</value></data>
+  <data name="WindowsSharePlayback" xml:space="preserve"><value>پلے بیک کی سرگرمی شیئر کریں</value></data>
+  <data name="WindowsPlaybackPrivacy" xml:space="preserve"><value>اس سروس کے ساتھ عنوان کی آئی ڈیز، اقساط اور پلے بیک کی پیش رفت شیئر ہوتی ہے۔ مقامی ویڈیوز نجی رہتی ہیں۔</value></data>
+  <data name="WindowsDeleteOffline" xml:space="preserve"><value>کیا %1$s کا ڈاؤن لوڈ اور اس کے آف لائن سب ٹائٹلز حذف کریں؟</value></data>
+  <data name="WindowsPendingRemoval" xml:space="preserve"><value>محفوظ کنکشن اور کیش شدہ فہرستیں ہٹ جائیں گی۔ غیر مطابقت پذیر تبدیلیاں ضائع ہو جائیں گی (%1$d)۔</value></data>
+  <data name="WindowsScripts" xml:space="preserve"><value>اسکرپٹس</value></data>
 </root>

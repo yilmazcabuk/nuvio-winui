@@ -570,4 +570,30 @@
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Αντιστοιχίσεις</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>Προβολή πλέγματος</value></data>
   <data name="WindowsListView" xml:space="preserve"><value>Προβολή λίστας</value></data>
+  <data name="ActionDelete" xml:space="preserve"><value>Διαγραφή</value></data>
+  <data name="ActionSaved" xml:space="preserve"><value>Αποθηκεύτηκε</value></data>
+  <data name="ComposeAuthTermsPrefix" xml:space="preserve"><value>Με την εγγραφή, συμφωνώ με τους</value></data>
+  <data name="ComposeAuthTermsLink" xml:space="preserve"><value>Όρους</value></data>
+  <data name="ProfileDeleteConfirmMessage" xml:space="preserve"><value>Όλα τα δεδομένα για το «%1$s» θα διαγραφούν μόνιμα.</value></data>
+  <data name="PluginsCdDeleteRepo" xml:space="preserve"><value>Διαγραφή αποθετηρίου πρόσθετων</value></data>
+  <data name="PluginsEnableGloballyDesc" xml:space="preserve"><value>Χρήση παρόχων πρόσθετων κατά την ανακάλυψη ροών.</value></data>
+  <data name="PluginsInputManifestPlaceholder" xml:space="preserve"><value>URL μανιφέστου πρόσθετου</value></data>
+  <data name="PluginsRepoFallbackLabel" xml:space="preserve"><value>Αποθετήριο πρόσθετων</value></data>
+  <data name="PluginsSectionInstalledRepos" xml:space="preserve"><value>ΕΓΚΑΤΕΣΤΗΜΕΝΑ ΑΠΟΘΕΤΗΡΙΑ</value></data>
+  <data name="PluginsSectionProviders" xml:space="preserve"><value>ΠΑΡΟΧΟΙ</value></data>
+  <data name="PartyChatNewMessages" xml:space="preserve"><value>Νέα μηνύματα</value></data>
+  <data name="SettingsTrackingDisconnectTitle" xml:space="preserve"><value>Αποσύνδεση %1$s;</value></data>
+  <data name="LibraryRemoveFromListMessage" xml:space="preserve"><value>Κατάργηση %1$s από %2$s;</value></data>
+  <data name="WindowsCredentialsRequired" xml:space="preserve"><value>Εισαγάγετε email και κωδικό πρόσβασης.</value></data>
+  <data name="WindowsPasswordLength" xml:space="preserve"><value>Χρησιμοποιήστε 8 έως 128 χαρακτήρες.</value></data>
+  <data name="WindowsPinMismatch" xml:space="preserve"><value>Τα νέα PIN δεν ταιριάζουν.</value></data>
+  <data name="WindowsProfileNameLimit" xml:space="preserve"><value>Εισαγάγετε όνομα έως 64 χαρακτήρες.</value></data>
+  <data name="WindowsPluginRemoval" xml:space="preserve"><value>Αφαίρεση του %1$s και διαγραφή όλων των αποθηκευμένων ρυθμίσεων των παρόχων του;</value></data>
+  <data name="WindowsPluginTrust" xml:space="preserve"><value>Εγκαθιστάτε μόνο αξιόπιστα αποθετήρια. Τα ενεργά σενάρια λαμβάνουν αναγνωριστικά τίτλων, αριθμούς επεισοδίων και τις ρυθμίσεις τους. Μπορούν να αναζητούν ροές σε ιστοτόπους.</value></data>
+  <data name="WindowsPluginError" xml:space="preserve"><value>Αδύνατη η αποθήκευση προσθέτων. Ελέγξτε τον τοπικό χώρο και δοκιμάστε ξανά.</value></data>
+  <data name="WindowsSharePlayback" xml:space="preserve"><value>Κοινοποίηση δραστηριότητας αναπαραγωγής</value></data>
+  <data name="WindowsPlaybackPrivacy" xml:space="preserve"><value>Κοινοποιεί αναγνωριστικά τίτλων, επεισόδια και πρόοδο αναπαραγωγής στην υπηρεσία. Τα τοπικά βίντεο παραμένουν ιδιωτικά.</value></data>
+  <data name="WindowsDeleteOffline" xml:space="preserve"><value>Διαγραφή της λήψης του %1$s και των υποτίτλων εκτός σύνδεσης;</value></data>
+  <data name="WindowsPendingRemoval" xml:space="preserve"><value>Θα διαγραφούν η αποθηκευμένη σύνδεση και οι προσωρινά αποθηκευμένες λίστες. Οι μη συγχρονισμένες αλλαγές θα χαθούν (%1$d).</value></data>
+  <data name="WindowsScripts" xml:space="preserve"><value>Σενάρια</value></data>
 </root>

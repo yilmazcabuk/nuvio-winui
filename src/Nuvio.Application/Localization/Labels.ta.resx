@@ -570,4 +570,30 @@
   <data name="WindowsTimingMatches" xml:space="preserve"><value>பொருத்தங்கள்</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>கட்டக் காட்சி</value></data>
   <data name="WindowsListView" xml:space="preserve"><value>பட்டியல் காட்சி</value></data>
+  <data name="ActionDelete" xml:space="preserve"><value>நீக்கு</value></data>
+  <data name="ActionSaved" xml:space="preserve"><value>சேமிக்கப்பட்டது</value></data>
+  <data name="ComposeAuthTermsPrefix" xml:space="preserve"><value>பதிவு செய்வதன் மூலம், இதற்கு நான் ஒப்புக்கொள்கிறேன்:</value></data>
+  <data name="ComposeAuthTermsLink" xml:space="preserve"><value>விதிமுறைகள்</value></data>
+  <data name="ProfileDeleteConfirmMessage" xml:space="preserve"><value>&quot;%1$s&quot;-க்கான அனைத்து தரவும் நிரந்தரமாக நீக்கப்படும்.</value></data>
+  <data name="PluginsCdDeleteRepo" xml:space="preserve"><value>செருகுநிரல் repository-ஐ நீக்கு</value></data>
+  <data name="PluginsEnableGloballyDesc" xml:space="preserve"><value>ஸ்ட்ரீம் கண்டறிதலின்போது செருகுநிரல் வழங்குநர்களைப் பயன்படுத்தவும்.</value></data>
+  <data name="PluginsInputManifestPlaceholder" xml:space="preserve"><value>செருகுநிரல் manifest URL</value></data>
+  <data name="PluginsRepoFallbackLabel" xml:space="preserve"><value>செருகுநிரல் repository</value></data>
+  <data name="PluginsSectionInstalledRepos" xml:space="preserve"><value>நிறுவப்பட்ட REPOSITORY-கள்</value></data>
+  <data name="PluginsSectionProviders" xml:space="preserve"><value>வழங்குநர்கள்</value></data>
+  <data name="PartyChatNewMessages" xml:space="preserve"><value>புதிய செய்திகள்</value></data>
+  <data name="SettingsTrackingDisconnectTitle" xml:space="preserve"><value>%1$s இணைப்பைத் துண்டிக்கவா?</value></data>
+  <data name="LibraryRemoveFromListMessage" xml:space="preserve"><value>%2$s-இலிருந்து %1$s-ஐ அகற்றவா?</value></data>
+  <data name="WindowsCredentialsRequired" xml:space="preserve"><value>மின்னஞ்சலையும் கடவுச்சொல்லையும் உள்ளிடவும்.</value></data>
+  <data name="WindowsPasswordLength" xml:space="preserve"><value>8 முதல் 128 எழுத்துகளைப் பயன்படுத்தவும்.</value></data>
+  <data name="WindowsPinMismatch" xml:space="preserve"><value>புதிய PIN எண்கள் பொருந்தவில்லை.</value></data>
+  <data name="WindowsProfileNameLimit" xml:space="preserve"><value>64 எழுத்துகள் வரை உள்ள பெயரை உள்ளிடவும்.</value></data>
+  <data name="WindowsPluginRemoval" xml:space="preserve"><value>%1$s மற்றும் அதன் வழங்குநர்களின் சேமித்த அமைப்புகள் அனைத்தையும் நீக்கவா?</value></data>
+  <data name="WindowsPluginTrust" xml:space="preserve"><value>நம்பகமான களஞ்சியங்களை மட்டும் நிறுவவும். செயலில் உள்ள ஸ்கிரிப்ட்கள் தலைப்பு ஐடிகள், அத்தியாய எண்கள் மற்றும் தங்கள் அமைப்புகளைப் பெறும். ஸ்ட்ரீம்களைத் தேட அவை இணையதளங்களை அணுகலாம்.</value></data>
+  <data name="WindowsPluginError" xml:space="preserve"><value>செருகுநிரல்களைச் சேமிக்க முடியவில்லை. உள்ளகச் சேமிப்பகத்தைச் சரிபார்த்து மீண்டும் முயலவும்.</value></data>
+  <data name="WindowsSharePlayback" xml:space="preserve"><value>இயக்கச் செயல்பாட்டைப் பகிர்</value></data>
+  <data name="WindowsPlaybackPrivacy" xml:space="preserve"><value>தலைப்பு ஐடிகள், அத்தியாயங்கள் மற்றும் இயக்க முன்னேற்றத்தை இந்தச் சேவையுடன் பகிரும். உள்ளூர் வீடியோக்கள் தனிப்பட்டதாக இருக்கும்.</value></data>
+  <data name="WindowsDeleteOffline" xml:space="preserve"><value>%1$s பதிவிறக்கத்தையும் அதன் ஆஃப்லைன் வசனங்களையும் நீக்கவா?</value></data>
+  <data name="WindowsPendingRemoval" xml:space="preserve"><value>சேமித்த இணைப்பும் தற்காலிகப் பட்டியல்களும் நீக்கப்படும். ஒத்திசைக்காத மாற்றங்களை இழப்பீர்கள் (%1$d).</value></data>
+  <data name="WindowsScripts" xml:space="preserve"><value>ஸ்கிரிப்ட்கள்</value></data>
 </root>
