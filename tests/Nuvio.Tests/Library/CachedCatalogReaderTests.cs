@@ -37,6 +37,32 @@ public sealed class CachedCatalogReaderTests
         });
     }
 
+    [Fact]
+    public async Task LocalLogosUseTheSameDirectoryBoundaryAsPosters()
+    {
+        var folder = Directory.CreateTempSubdirectory("nuvio-catalog-");
+        try
+        {
+            var file = Path.Combine(folder.FullName, "films.json");
+            var logo = Path.Combine(folder.FullName, "title.png");
+            await File.WriteAllBytesAsync(logo, [1]);
+            const string catalog = """
+                {"metas":[{"id":"show","type":"series","name":"Show","status":"Ended","logo":"title.png"}]}
+                """;
+            await File.WriteAllTextAsync(file, catalog);
+            var reader = new CachedCatalogReader(folder.FullName);
+            var title = Assert.Single((await reader.ReadAsync()).Titles);
+            Assert.Equal(new Uri(logo).AbsoluteUri, title.Logo);
+            Assert.Equal("Ended", title.Status);
+            await File.WriteAllTextAsync(file, catalog.Replace("title.png", "https://outside.test/title.png"));
+            await Assert.ThrowsAsync<InvalidDataException>(() => reader.ReadAsync());
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
+    }
+
     [Theory]
     [InlineData("../outside.jpg")]
     [InlineData(@"..\outside.jpg")]
