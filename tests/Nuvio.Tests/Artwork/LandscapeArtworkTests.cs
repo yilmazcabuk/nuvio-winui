@@ -26,12 +26,27 @@ public sealed class LandscapeArtworkTests
         Assert.Empty(new LandscapeArtwork(null, null).Candidates(1920));
     }
 
+    [Fact]
+    public void PublicTitleLogosStayOnTheSameTitleAndNeverBecomeBackdrops()
+    {
+        const string logo = "https://images.metahub.space/logo/large/tt1234567/img";
+        Assert.Equal(logo, new LandscapeArtwork(Medium, null).TitleLogo);
+        Assert.Equal(logo, new LandscapeArtwork(null, null, CatalogPoster: Poster).TitleLogo);
+        Assert.Equal([logo], new LandscapeArtwork(null, logo).Candidates(1920));
+        Assert.True(CoverSource.IsPublicImageRedirect(new(logo), new("https://live.metahub.space/logo/large/tt1234567/img")));
+        Assert.False(CoverSource.IsPublicImageRedirect(new(logo), new("https://live.metahub.space/logo/large/tt7654321/img")));
+    }
+
     [Theory]
     [InlineData(Poster + "?token=private")]
     [InlineData("https://other.test/poster/small/tt1234567/img")]
     [InlineData("https://images.metahub.space/poster/small/opaque/img")]
     [InlineData("https://images.metahub.space/private/small/tt1234567/img")]
     [InlineData("file:///C:/catalog/cover.png")]
-    public void NeverDerivesNewRequestsFromArbitraryPosterAddresses(string poster) =>
-        Assert.Equal([poster], new LandscapeArtwork(null, poster).Candidates(1920));
+    public void NeverDerivesNewRequestsFromArbitraryPosterAddresses(string poster)
+    {
+        var art = new LandscapeArtwork(null, poster);
+        Assert.Null(art.TitleLogo);
+        Assert.Equal([poster], art.Candidates(1920));
+    }
 }

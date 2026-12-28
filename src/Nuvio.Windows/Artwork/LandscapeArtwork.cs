@@ -4,6 +4,9 @@ namespace Nuvio.Windows.Artwork;
 public sealed record LandscapeArtwork(string? Background, string? Poster, string? CatalogBackdrop = null,
     string? CatalogPoster = null, string? Thumbnail = null)
 {
+    public string? TitleLogo => MetahubArtwork.TitleLogo(Background) ?? MetahubArtwork.TitleLogo(Poster) ??
+        MetahubArtwork.TitleLogo(CatalogBackdrop) ?? MetahubArtwork.TitleLogo(CatalogPoster);
+
     public IEnumerable<string> Candidates(int decodeWidth)
     {
         var large = decodeWidth > 1280;
