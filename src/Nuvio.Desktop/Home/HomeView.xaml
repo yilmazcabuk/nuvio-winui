@@ -23,10 +23,22 @@
             <Setter Property="FontSize" Value="14.8"/>
             <Setter Property="HorizontalAlignment" Value="Left"/>
         </Style>
-        <Style x:Key="RailButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+        <SolidColorBrush x:Key="NavigationSurface" Color="#330F0F11"/>
+        <AcrylicBrush x:Key="NavigationFrost" TintColor="#1C1C1E" TintOpacity=".30" FallbackColor="#ED1C1C1E"/>
+        <SolidColorBrush x:Key="NavigationSelection" Opacity=".15"/>
+        <Style x:Key="NavigationButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
             <Setter Property="Foreground" Value="{StaticResource SecondaryText}"/>
-            <Setter Property="Width" Value="38"/>
-            <Setter Property="Height" Value="38"/>
+            <Setter Property="Width" Value="48"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="CornerRadius" Value="24"/>
+        </Style>
+        <Style x:Key="NavigationLabel" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource BodyFace}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+            <Setter Property="MaxWidth" Value="64"/>
+            <Setter Property="Visibility" Value="Collapsed"/>
         </Style>
         <Style x:Key="LineIcon" TargetType="Path">
             <Setter Property="StrokeThickness" Value="1.5"/>
@@ -383,7 +395,7 @@
                         AutomationProperties.AutomationId="AddProvider"/>
             </StackPanel>
         </Grid>
-        <Grid Grid.Row="1" x:Name="Library" Margin="95,52,25,0" RowSpacing="18" Visibility="Collapsed">
+        <Grid Grid.Row="1" x:Name="Library" RowSpacing="18" Visibility="Collapsed">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
@@ -447,49 +459,87 @@
             <GridView Grid.Row="2" x:Name="ResultGrid" ItemsSource="{Binding Results}" ItemTemplate="{StaticResource Poster}" IsItemClickEnabled="True"
                       ItemContainerStyle="{StaticResource PosterItem}" ItemClick="Inspect" SelectionMode="None" AutomationProperties.Name="{loc:Label Key=WindowsTitles}"/>
         </Grid>
-        <Button Grid.Row="1" x:Name="Avatar" Style="{StaticResource IconButton}" CornerRadius="16" Width="32" Height="32" Margin="18,31,0,0"
-                Background="#142433" BorderBrush="#195C96" BorderThickness="1.6" Foreground="#1E88E5" FontWeight="Bold"
-                Content="{Binding Initial}" ToolTipService.ToolTip="{Binding ProfileName}" AutomationProperties.Name="{Binding ProfileName}"
-                VerticalAlignment="Top" AutomationProperties.AutomationId="ProfileMenu">
-            <Button.Flyout>
-                <MenuFlyout Placement="Right">
-                    <MenuFlyoutItem Text="{loc:Label Key=ComposeSettingsPagePlugins}" Click="OpenPlugins" AutomationProperties.AutomationId="PluginsLink"/>
-                    <MenuFlyoutItem Text="{loc:Label Key=ComposeSettingsPageMediaServers}" Click="OpenServers" AutomationProperties.AutomationId="ServersLink"/>
-                    <MenuFlyoutItem Text="{loc:Label Key=SettingsDebridCloudLibrary}" Click="OpenCloud" AutomationProperties.AutomationId="CloudLink"/>
-                    <MenuFlyoutItem x:Name="PartyLink" Text="{loc:Label Key=PartyTitle}" Click="OpenParty" Visibility="Collapsed"
-                                    AutomationProperties.AutomationId="PartyLink"/>
-                    <MenuFlyoutItem Text="{loc:Label Key=CalendarTitle}" Click="OpenCalendar" AutomationProperties.AutomationId="CalendarLink"/>
-                    <MenuFlyoutItem Text="{loc:Label Key=ComposeSettingsRootDownloadsTitle}" Click="OpenDownloads" AutomationProperties.AutomationId="DownloadsLink"/>
-                    <MenuFlyoutItem x:Name="UpdatesLink" Text="{loc:Label Key=ComposeSettingsRootCheckUpdatesTitle}"
-                                    Click="OpenUpdates" AutomationProperties.AutomationId="UpdatesLink"/>
-                    <MenuFlyoutItem Text="Windows" Click="OpenWindows" AutomationProperties.AutomationId="WindowsLink"/>
-                    <MenuFlyoutItem Text="{loc:Label Key=ComposeSettingsRootSwitchProfileTitle}" Visibility="{Binding SignedIn}" Click="Switch"/>
-                    <MenuFlyoutItem Text="{Binding SignOutLabel}" Click="SignOut" AutomationProperties.AutomationId="SignOut"/>
-                </MenuFlyout>
-            </Button.Flyout>
-        </Button>
-        <Ellipse Grid.Row="1" x:Name="UpdateDot" Width="10" Height="10" HorizontalAlignment="Left" VerticalAlignment="Top"
-                 Margin="42,30,0,0" Fill="{StaticResource PrimaryText}" Stroke="{StaticResource Surface}" StrokeThickness="2"
-                 Visibility="Collapsed" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw"/>
-        <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="15,0,0,0" Spacing="18" HorizontalAlignment="Left">
-            <Button x:Name="HomeTab" Style="{StaticResource RailButton}" Click="Navigate"
-                    ToolTipService.ToolTip="{loc:Label Key=ComposeNavHome}" AutomationProperties.Name="{loc:Label Key=ComposeNavHome}" AutomationProperties.AutomationId="HomeTab">
-                <Path Style="{StaticResource LineIcon}" Stroke="{Binding Foreground,ElementName=HomeTab}"
-                      Data="M2,12 Q2,7 4,6 L10,2.7 Q12,1.4 14,2.7 L20,6 Q22,7 22,12 L21.5,18 Q21,22 18,22 L6,22 Q3,22 2.5,18 Z M12,15 L12,18"/>
+        <Grid Grid.Row="1" x:Name="Navigation" ColumnDefinitions="Auto,Auto" HorizontalAlignment="Center" VerticalAlignment="Top"
+              CornerRadius="32" Padding="4" Margin="0,10,0,0" AutomationProperties.AutomationId="Navigation"
+              PointerEntered="EnterNavigation" PointerExited="LeaveNavigation" GotFocus="NavigationFocus" LostFocus="NavigationBlur">
+            <StackPanel x:Name="Tabs" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Button x:Name="HomeTab" Style="{StaticResource NavigationButton}" Click="Navigate"
+                        ToolTipService.ToolTip="{loc:Label Key=ComposeNavHome}" AutomationProperties.Name="{loc:Label Key=ComposeNavHome}"
+                        AutomationProperties.AutomationId="HomeTab">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Viewbox x:Name="HomeIcon" Width="18" Height="18">
+                            <Canvas Width="24" Height="24">
+                                <Path Fill="{Binding Foreground,ElementName=HomeTab}" Data="M2,11.5 12,3 22,11.5 19,11.5 19,20 14.5,20 14.5,14 9.5,14 9.5,20 5,20 5,11.5Z"/>
+                            </Canvas>
+                        </Viewbox>
+                        <TextBlock x:Name="HomeLabel" Text="{loc:Label Key=ComposeNavHome}" Style="{StaticResource NavigationLabel}"/>
+                    </StackPanel>
+                </Button>
+                <Button x:Name="SearchTab" Style="{StaticResource NavigationButton}" Click="Navigate"
+                        ToolTipService.ToolTip="{loc:Label Key=ComposeNavSearch}" AutomationProperties.Name="{loc:Label Key=ComposeNavSearch}"
+                        AutomationProperties.AutomationId="SearchTab">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Viewbox x:Name="SearchIcon" Width="18" Height="18">
+                            <Canvas Width="24" Height="24">
+                                <Path Stroke="{Binding Foreground,ElementName=SearchTab}" StrokeThickness="2.4" StrokeEndLineCap="Round"
+                                      Data="M17.7,10.4 A7.3,7.3 0 1 1 3.1,10.4 A7.3,7.3 0 1 1 17.7,10.4 M15.7,15.7 L21,21"/>
+                            </Canvas>
+                        </Viewbox>
+                        <TextBlock x:Name="SearchLabel" Text="{loc:Label Key=ComposeNavSearch}" Style="{StaticResource NavigationLabel}"/>
+                    </StackPanel>
+                </Button>
+                <Button x:Name="LibraryTab" Style="{StaticResource NavigationButton}" Click="Navigate"
+                        ToolTipService.ToolTip="{loc:Label Key=ComposeNavLibrary}" AutomationProperties.Name="{loc:Label Key=ComposeNavLibrary}"
+                        AutomationProperties.AutomationId="LibraryTab">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Viewbox x:Name="LibraryIcon" Width="18" Height="18">
+                            <Canvas Width="24" Height="24">
+                                <Path Fill="{Binding Foreground,ElementName=LibraryTab}"
+                                      Data="M6.5,4 Q6.5,2 9,2 H15 Q17.5,2 17.5,4Z M4,6.8 Q4,4.9 6.5,4.9 H17.5 Q20,4.9 20,6.8Z M5,8 H19 Q22.5,8 22,11.5 L20.9,18.6 Q20.5,22 17,22 H7 Q3.5,22 3.1,18.6 L2,11.5 Q1.5,8 5,8 Z M9,17 Q8.25,17 8.25,17.75 Q8.25,18.5 9,18.5 H15 Q15.75,18.5 15.75,17.75 Q15.75,17 15,17Z"/>
+                            </Canvas>
+                        </Viewbox>
+                        <TextBlock x:Name="LibraryLabel" Text="{loc:Label Key=ComposeNavLibrary}" Style="{StaticResource NavigationLabel}"/>
+                    </StackPanel>
+                </Button>
+                <Button x:Name="SidebarSettings" Style="{StaticResource NavigationButton}" ToolTipService.ToolTip="{loc:Label Key=ComposeNavSettings}"
+                        AutomationProperties.Name="{loc:Label Key=ComposeNavSettings}" AutomationProperties.AutomationId="Settings"
+                        Click="Settings" Width="38" Height="38" Visibility="Collapsed">
+                    <FontIcon Glyph="&#xE713;" FontSize="21"/>
+                </Button>
+            </StackPanel>
+            <Button Grid.Column="1" x:Name="Avatar" Style="{StaticResource NavigationButton}" ToolTipService.ToolTip="{Binding ProfileName}"
+                    AutomationProperties.Name="{Binding ProfileName}" AutomationProperties.AutomationId="ProfileMenu">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Grid x:Name="AvatarIcon" Width="28" Height="28">
+                        <Border CornerRadius="20" BorderThickness="2" Background="#142433" BorderBrush="#195C96">
+                            <TextBlock Text="{Binding Initial}" Foreground="#1E88E5" FontFamily="{StaticResource StrongFace}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <Ellipse x:Name="UpdateDot" Width="10" Height="10" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                 Margin="0,-1,-1,0" Fill="{StaticResource PrimaryText}" Stroke="{StaticResource Surface}" StrokeThickness="2"
+                                 Visibility="Collapsed" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw"/>
+                    </Grid>
+                    <TextBlock x:Name="SettingsLabel" Text="{loc:Label Key=ComposeNavSettings}" Style="{StaticResource NavigationLabel}"/>
+                </StackPanel>
+                <Button.Flyout>
+                    <MenuFlyout x:Name="ProfileMenu" Placement="Bottom" Opened="ProfileMenuOpened" Closed="ProfileMenuClosed">
+                        <MenuFlyoutItem x:Name="TopSettings" Text="{loc:Label Key=ComposeNavSettings}" Click="Settings" AutomationProperties.AutomationId="Settings"/>
+                        <MenuFlyoutItem Text="{loc:Label Key=ComposeSettingsPagePlugins}" Click="OpenPlugins" AutomationProperties.AutomationId="PluginsLink"/>
+                        <MenuFlyoutItem Text="{loc:Label Key=ComposeSettingsPageMediaServers}" Click="OpenServers" AutomationProperties.AutomationId="ServersLink"/>
+                        <MenuFlyoutItem Text="{loc:Label Key=SettingsDebridCloudLibrary}" Click="OpenCloud" AutomationProperties.AutomationId="CloudLink"/>
+                        <MenuFlyoutItem x:Name="PartyLink" Text="{loc:Label Key=PartyTitle}" Click="OpenParty" Visibility="Collapsed"
+                                        AutomationProperties.AutomationId="PartyLink"/>
+                        <MenuFlyoutItem Text="{loc:Label Key=CalendarTitle}" Click="OpenCalendar" AutomationProperties.AutomationId="CalendarLink"/>
+                        <MenuFlyoutItem Text="{loc:Label Key=ComposeSettingsRootDownloadsTitle}" Click="OpenDownloads" AutomationProperties.AutomationId="DownloadsLink"/>
+                        <MenuFlyoutItem x:Name="UpdatesLink" Text="{loc:Label Key=ComposeSettingsRootCheckUpdatesTitle}"
+                                        Click="OpenUpdates" AutomationProperties.AutomationId="UpdatesLink"/>
+                        <MenuFlyoutItem Text="Windows" Click="OpenWindows" AutomationProperties.AutomationId="WindowsLink"/>
+                        <MenuFlyoutItem Text="{loc:Label Key=ComposeSettingsRootSwitchProfileTitle}" Visibility="{Binding SignedIn}" Click="Switch"/>
+                        <MenuFlyoutItem Text="{Binding SignOutLabel}" Click="SignOut" AutomationProperties.AutomationId="SignOut"/>
+                    </MenuFlyout>
+                </Button.Flyout>
             </Button>
-            <Button x:Name="SearchTab" Style="{StaticResource RailButton}" Click="Navigate"
-                    ToolTipService.ToolTip="{loc:Label Key=ComposeNavSearch}" AutomationProperties.Name="{loc:Label Key=ComposeNavSearch}" AutomationProperties.AutomationId="SearchTab">
-                <Path Style="{StaticResource LineIcon}" Stroke="{Binding Foreground,ElementName=SearchTab}"
-                      Data="M20.5,11.25 A9.25,9.25 0 1 1 2,11.25 A9.25,9.25 0 1 1 20.5,11.25 M18,18 L22,22"/>
-            </Button>
-            <Button x:Name="LibraryTab" Style="{StaticResource RailButton}" Click="Navigate"
-                    ToolTipService.ToolTip="{loc:Label Key=ComposeNavLibrary}" AutomationProperties.Name="{loc:Label Key=ComposeNavLibrary}" AutomationProperties.AutomationId="LibraryTab">
-                <Path Style="{StaticResource LineIcon}" Stroke="{Binding Foreground,ElementName=LibraryTab}"
-                      Data="M3,9 Q1.5,10 2,12 L3,19 Q3,22 7,22 L17,22 Q21,22 21,19 L22,12 Q22.5,8 19,8 L5,8 Q4,8 3,9 Z M4,8 Q4,5 6,5 L18,5 Q20,5 20,8 M6,5 Q6,2 9,2 L15,2 Q18,2 18,5 M9,18 H15"/>
-            </Button>
-            <Button Style="{StaticResource RailButton}" ToolTipService.ToolTip="{loc:Label Key=ComposeNavSettings}" AutomationProperties.Name="{loc:Label Key=ComposeNavSettings}"
-                    AutomationProperties.AutomationId="Settings" Click="Settings"><FontIcon Glyph="&#xE713;" FontSize="21"/></Button>
-        </StackPanel>
+        </Grid>
         <Button Grid.Row="1" x:Name="Full" Style="{StaticResource IconButton}" Height="48" Width="48" Margin="0,32,28,0"
                 CornerRadius="24" Background="#D1202126" HorizontalAlignment="Right" VerticalAlignment="Top"
                 AutomationProperties.AutomationId="HomeFullscreen" Click="Expand">

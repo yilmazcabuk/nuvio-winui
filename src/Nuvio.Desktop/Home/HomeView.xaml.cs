@@ -81,11 +81,13 @@ public sealed partial class HomeView : UserControl
             if (Dots.Children.Count > 1 && model.Settings.Current.CanRotate(preferences.AnimationsEnabled))
                 model.Select((model.SelectedIndex + 1) % Dots.Children.Count);
         };
+        SizeChanged += (_, _) => LayoutNavigation();
         Loaded += (_, _) => ApplyPreferences();
         Unloaded += (_, _) => { rotation.Stop(); DismissResume(); };
         Feed.ViewChanged += (_, _) =>
         {
             UpdatePagerVisibility();
+            UpdateNavigationSurface();
             ScheduleRotation();
         };
         HeroInfo.PointerEntered += (_, _) => { reading = true; rotation.Stop(); };
@@ -107,6 +109,8 @@ public sealed partial class HomeView : UserControl
     private void ApplyPreferences()
     {
         ApplyProfileAppearance();
+        LayoutNavigation();
+        ResizeHome(Front.ActualWidth, Front.ActualHeight);
         var current = model.Settings.Current;
         ApplyCardStyle();
         RecentSection.Visibility = current.ShowContinueWatching ? model.HasRecent : Visibility.Collapsed;
@@ -228,12 +232,7 @@ public sealed partial class HomeView : UserControl
         if (!ReferenceEquals(page, HomeTab)) { StopPreview(); DismissResume(); }
         if (ReferenceEquals(active, HomeTab) && ReferenceEquals(page, HomeTab)) Feed.ChangeView(null, 0, null);
         active = page;
-        foreach (var item in new[] { HomeTab, SearchTab, LibraryTab })
-        {
-            var selected = ReferenceEquals(page, item);
-            item.Background = selected ? Brush("Selection") : null;
-            item.Foreground = Brush(selected ? "SelectionForeground" : "SecondaryText");
-        }
+        LayoutNavigation();
         var home = ReferenceEquals(HomeTab, page);
         var search = ReferenceEquals(SearchTab, page);
         Front.Visibility = home ? Visibility.Visible : Visibility.Collapsed;
