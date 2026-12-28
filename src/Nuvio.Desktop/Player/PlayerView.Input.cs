@@ -240,17 +240,22 @@ public sealed partial class PlayerView
         if (RouteKey(key, args.KeyStatus.WasKeyDown)) args.Handled = true;
     }
 
+    public void GoBack()
+    {
+        if (_detached) return;
+        CancelHold();
+        if (_locked) UnlockControls();
+        else if (MenuOpen) CloseMenu();
+        else if (_compact) RestorePresenter();
+        else if (IsFullscreen) ToggleFullscreen();
+        else RequestBack();
+    }
+
     private bool RouteKey(VirtualKey key, bool repeat = false)
     {
         if (key is VirtualKey.Escape or VirtualKey.GamepadB or VirtualKey.GoBack)
         {
-            if (repeat) return true;
-            CancelHold();
-            if (_locked) UnlockControls();
-            else if (MenuOpen) CloseMenu();
-            else if (_compact) RestorePresenter();
-            else if (IsFullscreen) ToggleFullscreen();
-            else RequestBack();
+            if (!repeat) GoBack();
             return true;
         }
         if (_locked || MenuOpen || Failed) return false;

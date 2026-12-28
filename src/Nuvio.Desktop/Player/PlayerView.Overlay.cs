@@ -155,6 +155,9 @@ public sealed partial class PlayerView
         Status.Spacing = width > 760 ? 18 : 4;
         Transport.Spacing = width > 1040 ? 8 : 0;
         Header.Spacing = width > 440 ? 10 : 2;
+        // The player supplies its own exit controls only when the window caption is unavailable.
+        var hasCaption = _window is { Presenter.Kind: AppWindowPresenterKind.Overlapped, TitleBar.ExtendsContentIntoTitleBar: true };
+        Show(ClosePlayer, !hasCaption);
         Show(LockPlayer, _compact);
         Show(PictureInPicture, _window != null);
         Show(WatchParty, party != null && width >= 400);

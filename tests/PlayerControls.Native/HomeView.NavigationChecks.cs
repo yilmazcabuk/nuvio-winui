@@ -42,16 +42,19 @@ public sealed partial class HomeView
             Check(new ButtonAutomationPeer(host.Avatar).GetName() == model.ProfileName &&
                 new ButtonAutomationPeer(host.SearchTab).GetName() == UiStrings.Current[LabelKey.ComposeNavSearch],
                 "Localized accessible names");
+            Check(!host.CanGoBack, "Home has no back destination");
             await Invoke(host.SearchTab);
-            Check(host.active == host.SearchTab && host.Query.Visibility == Visibility.Visible &&
+            Check(host.CanGoBack && host.active == host.SearchTab && host.Query.Visibility == Visibility.Visible &&
                 host.Navigation.ActualWidth == 456 && host.Avatar.ActualWidth == 112 &&
                 host.Library.Margin.Top >= host.Navigation.Margin.Top + host.Navigation.ActualHeight,
                 $"Search expands the bar above its controls ({host.Navigation.ActualWidth})");
             await Invoke(host.LibraryTab);
             Check(host.active == host.LibraryTab && host.Open.Visibility == Visibility.Visible,
                 "Library actions remain accessible");
-            await Invoke(host.HomeTab);
-            Check(host.active == host.HomeTab && host.Navigation.ActualWidth == 200, "Home restores the compact capsule");
+            host.GoBack();
+            await Settle();
+            Check(!host.CanGoBack && host.active == host.HomeTab && host.Navigation.ActualWidth == 200,
+                "Back from Library restores the compact Home capsule");
 
             host.Avatar.Focus(FocusState.Keyboard);
             await Settle();

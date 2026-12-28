@@ -46,11 +46,18 @@ internal static class TrayAcceptance
                 Wait(() => Activation.ClientWindow(owner.Id) == window, "restored Guest frame");
                 Recovery.AssertLocked(root);
                 if (trayOwner != null) ScreenPlacement.VerifyCaption(window);
-                Wait(() => scheme == "nuvio" ? Visible(frame, "DownloadsBack") != null :
+                Wait(() => scheme == "nuvio" ? Visible(frame, "NewDownload") != null && Visible(frame, "TitleBarBack") != null :
                     Visible(frame, "ProviderAddress") is { } edit &&
                     edit.TryGetCurrentPattern(ValuePattern.Pattern, out var value) &&
                     ((ValuePattern)value).Current.Value == "https://127.0.0.1:1/manifest.json", "link destination");
                 Console.WriteLine($"{scheme} restored the same hidden Guest frame and opened its destination.");
+                if (scheme == "nuvio")
+                {
+                    var back = Visible(frame, "TitleBarBack")!;
+                    ((InvokePattern)back.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
+                    Wait(() => Visible(frame, "HomeTab") != null && Visible(frame, "TitleBarBack") == null,
+                        "title bar Back returns to Guest home");
+                }
                 if (!Activation.RequestClose(window) || !owner.WaitForExit(12_000) || owner.ExitCode != 0 ||
                     File.Exists(Path.Combine(root, "instance.ipc")))
                     throw new InvalidOperationException("Closing without a tray did not exit cleanly.");

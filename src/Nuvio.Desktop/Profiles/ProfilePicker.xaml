@@ -131,12 +131,8 @@
                                  AutomationProperties.Name="{loc:Label Key=WindowsFourDigitPin}" AutomationProperties.AutomationId="ProfilePin"
                                  VerticalContentAlignment="Center" FontSize="20" CornerRadius="14" IsEnabled="{Binding Available}"
                                  PlaceholderText="{loc:Label Key=WindowsFourDigitPin}" FontFamily="{StaticResource BodyFace}" KeyDown="PinKey"/>
-                    <Grid ColumnSpacing="12">
-                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
-                        <Button Style="{StaticResource NuvioButton}" Content="{loc:Label Key=ActionBack}" Click="Back"/>
-                        <Button Grid.Column="1" Style="{StaticResource PrimaryButton}" Content="{loc:Label Key=WindowsUnlockProfile}" Click="Unlock"
-                                IsEnabled="{Binding Available}" AutomationProperties.AutomationId="UnlockProfile"/>
-                    </Grid>
+                    <Button Style="{StaticResource PrimaryButton}" Content="{loc:Label Key=WindowsUnlockProfile}" Click="Unlock"
+                            IsEnabled="{Binding Available}" AutomationProperties.AutomationId="UnlockProfile"/>
                 </StackPanel>
                 <TextBlock Text="{Binding Error}" Visibility="{Binding HasError}" TextAlignment="Center" Foreground="#FF9999"
                            TextWrapping="Wrap" MaxWidth="340" Margin="0,16,0,0" AutomationProperties.LiveSetting="Polite"/>

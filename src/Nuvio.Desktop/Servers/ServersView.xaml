@@ -3,7 +3,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:loc="using:Nuvio.Desktop.Localization"
     Background="{StaticResource Surface}" Foreground="{StaticResource PrimaryText}" FontFamily="{StaticResource BodyFace}"
-    Loaded="EnterView" Unloaded="LeaveView" PreviewKeyDown="Navigate" PointerPressed="MouseBack">
+    IsTabStop="True" Loaded="EnterView" Unloaded="LeaveView" PreviewKeyDown="Navigate" PointerPressed="MouseBack">
     <UserControl.Resources>
         <Style x:Key="ConnectProvider" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
@@ -17,14 +17,8 @@
         </Style>
     </UserControl.Resources>
     <Grid RowDefinitions="Auto,Auto,*" RowSpacing="6" Padding="24,12,24,24" HorizontalAlignment="Stretch">
-        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
-            <Button x:Name="Back" Style="{StaticResource IconButton}" Click="Previous" AutomationProperties.AutomationId="ServersBack"
-                    AutomationProperties.Name="{loc:Label Key=ActionBack}">
-                <FontIcon Glyph="&#xE72B;"/>
-            </Button>
-            <TextBlock x:Name="Heading" Text="{loc:Label Key=ComposeSettingsPageMediaServers}" Grid.Column="1" FontSize="25" FontFamily="{StaticResource DisplayFace}"
-                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center" AutomationProperties.HeadingLevel="Level1"/>
-        </Grid>
+        <TextBlock x:Name="Heading" Text="{loc:Label Key=ComposeSettingsPageMediaServers}" FontSize="25" FontFamily="{StaticResource DisplayFace}"
+                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center" AutomationProperties.HeadingLevel="Level1"/>
         <StackPanel Grid.Row="1" Spacing="8">
             <ProgressBar x:Name="Pending" Foreground="{StaticResource Selection}" Visibility="Collapsed"/>
             <TextBlock x:Name="Status" Visibility="Collapsed" TextWrapping="Wrap" Foreground="{StaticResource SecondaryText}"

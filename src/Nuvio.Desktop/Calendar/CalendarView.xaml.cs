@@ -16,7 +16,7 @@ using global::Windows.UI.Core;
 
 namespace Nuvio.Desktop.Calendar;
 
-public sealed partial class CalendarView : UserControl
+public sealed partial class CalendarView : UserControl, IBackTarget
 {
     private readonly IReadOnlyList<LibraryEntry> entries;
     private readonly DetailService service;
@@ -42,7 +42,7 @@ public sealed partial class CalendarView : UserControl
 
     private async void OpenCalendar(object sender, RoutedEventArgs args)
     {
-        Back.Focus(FocusState.Programmatic);
+        TodayButton.Focus(FocusState.Programmatic);
         Render();
         await LoadAsync(false);
     }
@@ -228,7 +228,7 @@ public sealed partial class CalendarView : UserControl
             OpenRequested?.Invoke(row.Release.Entry, row.Release.Episode);
     }
 
-    private void GoBack(object sender, RoutedEventArgs args) => BackRequested?.Invoke(this, EventArgs.Empty);
+    public void GoBack() => BackRequested?.Invoke(this, EventArgs.Empty);
 
     private void Navigate(object sender, KeyRoutedEventArgs args)
     {
@@ -237,14 +237,14 @@ public sealed partial class CalendarView : UserControl
         if (!altLeft && args.Key is not (VirtualKey.Back or VirtualKey.GoBack or VirtualKey.Escape or VirtualKey.GamepadB))
             return;
         args.Handled = true;
-        if (!args.KeyStatus.WasKeyDown) BackRequested?.Invoke(this, EventArgs.Empty);
+        if (!args.KeyStatus.WasKeyDown) GoBack();
     }
 
     private void MouseBack(object sender, PointerRoutedEventArgs args)
     {
         if (!args.GetCurrentPoint(this).Properties.IsXButton1Pressed) return;
         args.Handled = true;
-        BackRequested?.Invoke(this, EventArgs.Empty);
+        GoBack();
     }
 }
 

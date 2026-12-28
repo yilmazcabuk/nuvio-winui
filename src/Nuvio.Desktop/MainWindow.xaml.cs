@@ -55,40 +55,10 @@ public sealed partial class MainWindow : Window
         Closed += (_, _) => services.Dispose();
     }
 
-    private void TrackTitleBar(XamlRoot root)
-    {
-        var layout = (TitleBarLayout)Microsoft.UI.Xaml.Application.Current.Resources["TitleBarLayout"];
-        var window = AppWindow;
-        root.Changed += Resize;
-        window.Changed += OnWindowChanged;
-        Closed += (_, _) =>
-        {
-            root.Changed -= Resize;
-            window.Changed -= OnWindowChanged;
-        };
-        Update();
-
-        void Resize(XamlRoot sender, XamlRootChangedEventArgs args) => Update();
-        void OnWindowChanged(AppWindow sender, AppWindowChangedEventArgs args)
-        {
-            if (args.DidPresenterChange) Update();
-        }
-
-        void Update()
-        {
-            // AppWindow reports physical pixels. XAML margins use effective pixels.
-            var height = window.Presenter.Kind == AppWindowPresenterKind.FullScreen
-                ? 0 : Math.Ceiling(window.TitleBar.Height / root.RasterizationScale);
-            if (height == layout.Inset.Top) return;
-            layout.SetHeight(height);
-            CaptionShade.Height = height * 2;
-        }
-    }
-
     private void Start(object sender, RoutedEventArgs args)
     {
         Root.Loaded -= Start;
-        if (ExtendsContentIntoTitleBar) TrackTitleBar(Root.XamlRoot);
+        TrackTitleBar(Root.XamlRoot);
         if (Environment.GetCommandLineArgs().Length == 1) LaunchMark.Show(Root);
         // Let WinUI finish window activation and the first layout before attaching a page.
         DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, OpenInitialPage);
@@ -164,7 +134,9 @@ public sealed partial class MainWindow : Window
             (profile, unlocked) => Browse(services.ForAccount(session, unlocked), profile, unlocked.LegacyTitles,
                 UiStrings.Current[LabelKey.ComposeNavLibrary], null),
             SignOut, updated => profiles = updated);
+        picker.BackChanged += UpdateTitleBar;
         Screen.Content = picker;
+        UpdateTitleBar();
         if (refresh) await picker.RefreshAfterRetirementAsync();
     }
 
@@ -186,18 +158,26 @@ public sealed partial class MainWindow : Window
             Screen.Content is ProfilePicker picker)
             _ = model.ResolveProfileIconAsync(services.Accounts, session, picker.Avatars);
         model.ProfileRetired += () => ShowProfiles(refresh: true);
+        if (Screen.Content is ProfilePicker previous) previous.BackChanged -= UpdateTitleBar;
         browser = new ProfileBrowser(profile, new VideoPicker(this), Screen, Overlay, AppWindow, model,
             () => ShowProfiles(), SignOut);
+        browser.PageChanged += UpdateTitleBar;
         AttachProfile(browser, profile.DirectoryPath);
         browser.Start(video);
+        UpdateTitleBar();
         if (links.Count > 0) navigation.Start();
     }
 
     private Task LeaveProfileAsync()
     {
-        if (Screen.Content is ProfilePicker picker) picker.Cancel();
+        if (Screen.Content is ProfilePicker picker)
+        {
+            picker.BackChanged -= UpdateTitleBar;
+            picker.Cancel();
+        }
         if (browser != null)
         {
+            browser.PageChanged -= UpdateTitleBar;
             ClearLinks();
             stopping = Task.WhenAll(DetachProfileAsync(), browser.StopAsync());
         }
@@ -206,6 +186,7 @@ public sealed partial class MainWindow : Window
         Screen.IsEnabled = Overlay.IsEnabled = true;
         Screen.Visibility = Visibility.Visible;
         Overlay.Visibility = Visibility.Collapsed;
+        UpdateTitleBar();
         Settings.ProfileAppearance.Reset();
         return stopping;
     }

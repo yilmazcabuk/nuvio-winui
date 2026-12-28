@@ -5,7 +5,7 @@
     xmlns:loc="using:Nuvio.Desktop.Localization"
     xmlns:art="using:Nuvio.Desktop.Artwork"
     Background="#0D0D0D" FontFamily="{StaticResource BodyFace}" Foreground="{StaticResource PrimaryText}"
-    Loaded="ViewLoaded" PreviewKeyDown="NavigateBack" PointerPressed="HandleMouseButton"
+    IsTabStop="True" Loaded="ViewLoaded" PreviewKeyDown="NavigateBack" PointerPressed="HandleMouseButton"
     SizeChanged="UpdateLayoutMetrics">
     <UserControl.Resources>
         <Style x:Key="HeroAction" TargetType="Button" BasedOn="{StaticResource IconButton}">
@@ -47,14 +47,6 @@
             </Border.Background>
         </Border>
         <Grid RowDefinitions="Auto,*" Padding="{Binding Inset, Source={StaticResource TitleBarLayout}}">
-            <Button x:Name="Back" Margin="28,32,0,16" CornerRadius="24" Width="48" Height="48" Padding="0"
-                    Background="#57000000" BorderThickness="0" Click="GoBack" AutomationProperties.Name="{loc:Label Key=ActionBack}"
-                    AutomationProperties.AutomationId="DetailsBack" ToolTipService.ToolTip="{loc:Label Key=ActionBack, Shortcut=Esc}">
-                <Canvas Width="24" Height="24">
-                    <Path Data="M20 12H4M10 18L4 12L10 6" Stroke="{StaticResource PrimaryText}"
-                          StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeThickness="1.5"/>
-                </Canvas>
-            </Button>
             <StackPanel x:Name="TrailerControls" Orientation="Horizontal" HorizontalAlignment="Right"
                         Margin="0,32,28,16" Spacing="4" Visibility="Collapsed" Padding="4" CornerRadius="26" Background="#C20D0D0D">
                 <Button x:Name="TrailerToggle" Style="{StaticResource NuvioButton}" CornerRadius="22" Height="44" Padding="18,0" Content="{loc:Label Key=DetailTabTrailer}" Click="ToggleTrailer"/>

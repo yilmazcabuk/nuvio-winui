@@ -9,7 +9,7 @@ using Windows.UI;
 
 namespace Nuvio.Desktop.Profiles;
 
-public sealed partial class ProfilePicker : UserControl
+public sealed partial class ProfilePicker : UserControl, IBackTarget
 {
     private readonly ProfilePickerViewModel model;
     private ProfileEditor? editor;
@@ -22,6 +22,7 @@ public sealed partial class ProfilePicker : UserControl
         model = new ProfilePickerViewModel(accounts, session, profiles, selected, signOut, profilesChanged);
         InitializeComponent();
         DataContext = model;
+        model.PropertyChanged += (_, _) => BackChanged?.Invoke();
         SetAccent(model.DefaultColor);
         Backdrop.PictureChanged += ready =>
         {
@@ -177,8 +178,18 @@ public sealed partial class ProfilePicker : UserControl
         await SubmitPinAsync();
     }
 
-    private void Back(object sender, RoutedEventArgs args)
+    internal event Action? BackChanged;
+    public bool CanGoBack => model.Locked != null || model.Managing && model.Available;
+
+    public void GoBack()
     {
+        if (editor != null || !CanGoBack) return;
+        if (model.Managing)
+        {
+            model.ToggleManagement();
+            ManageButton.Focus(FocusState.Programmatic);
+            return;
+        }
         var profile = model.Locked?.Profile;
         Pin.Password = "";
         model.Back();
@@ -200,14 +211,8 @@ public sealed partial class ProfilePicker : UserControl
 
     private void HandleKey(object sender, KeyRoutedEventArgs args)
     {
-        if (args.Key == VirtualKey.Escape && model.Managing && editor == null)
-        {
-            args.Handled = true;
-            model.ToggleManagement();
-            return;
-        }
-        if (args.Key != VirtualKey.Escape || model.Locked == null) return;
+        if (args.Key != VirtualKey.Escape || !CanGoBack || editor != null) return;
         args.Handled = true;
-        Back(sender, args);
+        GoBack();
     }
 }

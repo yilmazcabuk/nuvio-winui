@@ -66,8 +66,9 @@ public sealed partial class ProfilePicker
                 "Selecting a locked profile moves keyboard focus to PIN entry");
             picker.Pin.Password = "1234";
             picker.model.Arrange(1);
-            picker.Back(picker, new RoutedEventArgs());
-            Check(picker.Pin.Password == "" && FocusManager.GetFocusedElement(picker.XamlRoot) is
+            Check(picker.CanGoBack, "PIN entry enables title bar navigation");
+            picker.GoBack();
+            Check(!picker.CanGoBack && picker.Pin.Password == "" && FocusManager.GetFocusedElement(picker.XamlRoot) is
                 Button { DataContext: ProfileCard { Profile.ProfileIndex: 2 } },
                 "Back clears the PIN and refocuses the same profile after the rows change");
         }

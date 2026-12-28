@@ -17,7 +17,7 @@ internal sealed class CloudRow(CloudFile file)
     public string Detail => file.Collection + (file.Size is { } bytes ? $" · {bytes / 1048576d:N0} MB" : "");
 }
 
-public sealed partial class CloudView : UserControl
+public sealed partial class CloudView : UserControl, IBackTarget
 {
     private readonly CloudLibrary cloud;
     private CloudListing? listing;
@@ -45,11 +45,7 @@ public sealed partial class CloudView : UserControl
         Alert.IsOpen = true;
     }
 
-    private void Opened(object sender, RoutedEventArgs e)
-    {
-        Back.Focus(FocusState.Programmatic);
-        Run(async ct => await ShowAsync(await cloud.OpenAsync(ct), ct));
-    }
+    private void Opened(object sender, RoutedEventArgs e) => RefreshLibrary();
 
     private void Closed(object sender, RoutedEventArgs e)
     {
@@ -58,18 +54,20 @@ public sealed partial class CloudView : UserControl
         pending = null;
     }
 
-    private void Leave(object sender, RoutedEventArgs e)
+    public void GoBack()
     {
-        if (manage && pending == null) AccountClick(sender, e);
+        if (dialog != null) return;
+        if (pending == null && cached != null) Restore();
+        else if (pending == null && manage) RefreshLibrary();
         else BackRequested?.Invoke(this, EventArgs.Empty);
     }
+
     private void HandleKey(object sender, KeyRoutedEventArgs e)
     {
         if (e.Key != VirtualKey.Escape || dialog != null) return;
         e.Handled = true;
         if (pending != null) pending.Cancel();
-        else if (cached != null) Restore(sender, e);
-        else Leave(sender, e);
+        else GoBack();
     }
 
     private void CancelRequest(object sender, RoutedEventArgs e) => pending?.Cancel();
@@ -78,8 +76,11 @@ public sealed partial class CloudView : UserControl
     {
         Provider.IsEnabled = Account.IsEnabled = Services.IsEnabled = Files.IsEnabled = !busy;
         CacheButton.IsEnabled = RefreshButton.IsEnabled = !busy;
+        var restoreFocus = !busy && Cancel.FocusState != FocusState.Unfocused;
         Cancel.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
-        Library.Visibility = !busy && cached != null ? Visibility.Visible : Visibility.Collapsed;
+        if (busy) Cancel.Focus(FocusState.Programmatic);
+        else if (restoreFocus && FocusManager.FindFirstFocusableElement(this) is Control target)
+            target.Focus(FocusState.Programmatic);
     }
 
     private async void Run(Func<CancellationToken,Task> action)
@@ -185,13 +186,14 @@ public sealed partial class CloudView : UserControl
             Run(async ct => await ShowAsync(await cloud.SelectAsync(provider, ct), ct));
     }
 
-    private void Refresh(object sender, RoutedEventArgs e) =>
+    private void Refresh(object sender, RoutedEventArgs e) => RefreshLibrary();
+
+    private void RefreshLibrary() =>
         Run(async ct => await ShowAsync(await cloud.OpenAsync(ct), ct));
 
-    private void Restore(object sender, RoutedEventArgs e)
+    private void Restore()
     {
         if (listing != null) Render(listing);
-        Library.Visibility = Visibility.Collapsed;
         Label();
     }
 
@@ -211,11 +213,11 @@ public sealed partial class CloudView : UserControl
     {
         if (manage)
         {
-            Refresh(sender, e);
+            RefreshLibrary();
             return;
         }
         manage = true;
-        Restore(sender, e);
+        Restore();
     }
 
     private void PreferencesChanged(bool library, bool resolve) => Run(async ct =>

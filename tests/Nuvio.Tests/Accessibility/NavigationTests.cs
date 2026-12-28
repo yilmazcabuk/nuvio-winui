@@ -14,6 +14,18 @@ public sealed class NavigationTests
         Assert.Single(view.Descendants(), element => element.Attribute(Xaml + "Name")?.Value == name);
 
     [Fact]
+    public void TitleBarBackIsNamedAndMirrorsWithoutStealingPageFocus()
+    {
+        var back = Control(Read("MainWindow"), "TitleBarBack");
+        Assert.Equal("{loc:Label Key=ActionBack}", back.Attribute("AutomationProperties.Name")?.Value);
+        Assert.Equal("False", back.Attribute("AllowFocusOnInteraction")?.Value);
+        var icon = Assert.Single(back.Elements(), element => element.Name.LocalName == "FontIcon");
+        Assert.Equal("\uE830", icon.Attribute("Glyph")?.Value);
+        Assert.Equal("16", icon.Attribute("FontSize")?.Value);
+        Assert.Equal("True", icon.Attribute("MirroredWhenRightToLeft")?.Value);
+    }
+
+    [Fact]
     public void TrackingActionsPairWhiteBackgroundWithFixedDarkLabels()
     {
         var view = Read("Tracking/TrackingPanel");

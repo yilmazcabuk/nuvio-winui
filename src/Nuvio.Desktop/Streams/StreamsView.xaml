@@ -38,15 +38,7 @@
         </Border>
         <Grid RowDefinitions="Auto,*" ColumnDefinitions="2*,3*"
               Padding="{Binding Inset, Source={StaticResource TitleBarLayout}}">
-            <Button x:Name="Back" Style="{StaticResource IconButton}" Margin="20,12,0,4" Width="44" Height="44"
-                    Background="#57000000" CornerRadius="22" Click="GoBack" AutomationProperties.Name="{loc:Label Key=ActionBack}"
-                    AutomationProperties.AutomationId="StreamsBack" ToolTipService.ToolTip="{loc:Label Key=ActionBack, Shortcut=Esc}">
-                <Canvas Width="24" Height="24">
-                    <Path Data="M20 12H4M10 18L4 12L10 6" Stroke="{StaticResource PrimaryText}"
-                          StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeThickness="1.5"/>
-                </Canvas>
-            </Button>
-            <StackPanel Grid.Row="1" x:Name="Info" VerticalAlignment="Center" Margin="24,0,24,60" Spacing="6">
+            <StackPanel Grid.Row="1" x:Name="Info" VerticalAlignment="Center" Margin="24,0" Spacing="6">
                 <TextBlock x:Name="Title" FontFamily="{StaticResource DisplayFace}" FontWeight="ExtraBold"
                            FontSize="34" TextWrapping="Wrap" MaxLines="3" TextAlignment="Center"
                            TextTrimming="CharacterEllipsis" AutomationProperties.HeadingLevel="Level1"/>
@@ -54,7 +46,7 @@
                            MaxLines="2" TextAlignment="Center" TextTrimming="CharacterEllipsis" Visibility="Collapsed"/>
             </StackPanel>
             <Grid x:Name="Panel" Grid.Row="1" Grid.Column="1" RowDefinitions="Auto,Auto,*" RowSpacing="10"
-                  Margin="0,0,12,12" Padding="16" CornerRadius="24">
+                  Margin="0,12,12,12" Padding="16" CornerRadius="24">
                 <Grid.Background>
                     <AcrylicBrush TintColor="Black" TintOpacity="0.36" FallbackColor="#E6101012"/>
                 </Grid.Background>
@@ -80,7 +72,7 @@
                     <ComboBox x:Name="Seasons" CornerRadius="16" Visibility="Collapsed" DisplayMemberPath="Label"
                               SelectionChanged="SeasonChanged" AutomationProperties.Name="{loc:Label Key=WindowsSeason}"
                               AutomationProperties.AutomationId="StreamsSeason"/>
-                    <Button x:Name="ChangeEpisode" Style="{StaticResource Pill}" Click="GoBack" Visibility="Collapsed"
+                    <Button x:Name="ChangeEpisode" Style="{StaticResource Pill}" Click="ChooseEpisode" Visibility="Collapsed"
                             Content="Change episode" AutomationProperties.AutomationId="StreamsChangeEpisode"/>
                     <TextBlock x:Name="Resume" Grid.Column="1" TextTrimming="CharacterEllipsis" Visibility="Collapsed"
                                FontFamily="{StaticResource StrongFace}" FontSize="14" VerticalAlignment="Center"/>

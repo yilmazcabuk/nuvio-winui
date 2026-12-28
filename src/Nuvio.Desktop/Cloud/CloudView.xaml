@@ -13,19 +13,15 @@
         </Style>
     </UserControl.Resources>
     <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" RowSpacing="8" Padding="20,12" Background="#0D0D0D">
-        <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12">
-            <Button x:Name="Back" Style="{StaticResource Round}" AutomationProperties.Name="{loc:Label Key=ActionBack}"
-                    AutomationProperties.AutomationId="CloudBack" Click="Leave">
-                <FontIcon Glyph="&#xE72B;" FontSize="18"/>
-            </Button>
-            <TextBlock Grid.Column="1" Text="{loc:Label Key=LibrarySourceCloud}" FontSize="25" FontFamily="{StaticResource DisplayFace}"
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+            <TextBlock Text="{loc:Label Key=LibrarySourceCloud}" FontSize="25" FontFamily="{StaticResource DisplayFace}"
                        VerticalAlignment="Center" AutomationProperties.HeadingLevel="Level1" TextTrimming="CharacterEllipsis"/>
-            <ComboBox Grid.Column="2" x:Name="Provider" AutomationProperties.Name="Provider" MinWidth="144"
+            <ComboBox Grid.Column="1" x:Name="Provider" AutomationProperties.Name="Provider" MinWidth="144"
                       VerticalAlignment="Center" SelectionChanged="SwitchProvider">
                 <ComboBoxItem Content="TorBox"/>
                 <ComboBoxItem Content="Premiumize"/>
             </ComboBox>
-            <Button Grid.Column="3" x:Name="Account" Style="{StaticResource Round}" Click="AccountClick"
+            <Button Grid.Column="2" x:Name="Account" Style="{StaticResource Round}" Click="AccountClick"
                     AutomationProperties.AutomationId="CloudAccount" AutomationProperties.Name="Connected services"
                     ToolTipService.ToolTip="Connected services"><FontIcon Glyph="&#xE77B;" FontSize="18"/></Button>
         </Grid>
@@ -46,8 +42,6 @@
                        Foreground="{StaticResource SecondaryText}" AutomationProperties.LiveSetting="Polite"/>
             <Button Grid.Column="1" x:Name="Cancel" Style="{StaticResource DialogAction}" Content="{loc:Label Key=ActionCancel}"
                     Visibility="Collapsed" Click="CancelRequest"/>
-            <Button Grid.Column="1" x:Name="Library" Style="{StaticResource DialogAction}" Content="Back to library"
-                    Visibility="Collapsed" Click="Restore"/>
         </Grid>
         <StackPanel x:Name="Empty" Grid.Row="4" HorizontalAlignment="Center" VerticalAlignment="Center"
                     MaxWidth="430" Spacing="14" Visibility="Collapsed">

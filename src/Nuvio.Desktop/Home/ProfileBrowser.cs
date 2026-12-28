@@ -39,6 +39,9 @@ internal sealed partial class ProfileBrowser
     private bool automaticFullscreen;
     private bool Fullscreen => window.Presenter.Kind == AppWindowPresenterKind.FullScreen;
 
+    internal UIElement? CurrentPage => overlay.Content as UIElement;
+    internal event Action? PageChanged;
+
     public ProfileBrowser(ProfileServices profile, VideoPicker picker, ContentControl screen,
         ContentControl overlay, AppWindow window, HomeViewModel model, Action switchProfile, Action signOut)
     {
@@ -50,6 +53,7 @@ internal sealed partial class ProfileBrowser
         this.window = window;
         this.model = model;
         home = new HomeView(model, window.Id);
+        home.BackChanged += () => PageChanged?.Invoke();
         home.EnableTrailers(profile.Trailers, profile.Details);
         model.ContinuationChanged += id =>
         {
@@ -375,6 +379,7 @@ internal sealed partial class ProfileBrowser
         overlay.Visibility = Visibility.Collapsed;
         screen.Visibility = Visibility.Visible;
         home.SetCovered(false);
+        PageChanged?.Invoke();
         if (returningFromPage) DesktopMotion.Reveal(home);
     }
 
@@ -385,6 +390,7 @@ internal sealed partial class ProfileBrowser
         screen.Visibility = Visibility.Collapsed;
         overlay.Content = content;
         overlay.Visibility = Visibility.Visible;
+        PageChanged?.Invoke();
         // The video surface and the initial Details artwork have their own lifetimes.
         if (content is PlayerView) return;
         if (streamsRoute) DesktopMotion.Reveal(content, 160, fastOutSlowIn: true);

@@ -7,15 +7,11 @@
     Loaded="OpenCalendar" Unloaded="LeaveCalendar" PreviewKeyDown="Navigate" PointerPressed="MouseBack"
     SizeChanged="ResizePanel">
     <Grid x:Name="Shell" Padding="28,24" RowDefinitions="Auto,Auto,*" RowSpacing="14">
-        <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="14">
-            <Button x:Name="Back" Click="GoBack" Style="{StaticResource IconButton}"
-                    AutomationProperties.Name="{loc:Label Key=ActionBack}" AutomationProperties.AutomationId="CalendarBack">
-                <FontIcon Glyph="&#xE72B;"/>
-            </Button>
-            <TextBlock Text="{loc:Label Key=CalendarTitle}" Grid.Column="1" VerticalAlignment="Center" FontSize="24" FontFamily="{StaticResource DisplayFace}"/>
-            <Button Content="{loc:Label Key=CwAirsTodayShort}" Grid.Column="2" Click="Today" Style="{StaticResource DialogAction}" Padding="16,0"
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="14">
+            <TextBlock Text="{loc:Label Key=CalendarTitle}" VerticalAlignment="Center" FontSize="24" FontFamily="{StaticResource DisplayFace}"/>
+            <Button x:Name="TodayButton" Content="{loc:Label Key=CwAirsTodayShort}" Grid.Column="1" Click="Today" Style="{StaticResource DialogAction}" Padding="16,0"
                     AutomationProperties.AutomationId="CalendarToday"/>
-            <Button x:Name="Refresh" Grid.Column="3" Click="RefreshSchedule" Style="{StaticResource IconButton}"
+            <Button x:Name="Refresh" Grid.Column="2" Click="RefreshSchedule" Style="{StaticResource IconButton}"
                     AutomationProperties.Name="Refresh calendar" AutomationProperties.AutomationId="RefreshCalendar">
                 <FontIcon Glyph="&#xE72C;" FontSize="18"/>
             </Button>

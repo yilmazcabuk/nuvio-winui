@@ -15,7 +15,7 @@ using Windows.System;
 
 namespace Nuvio.Desktop.Home;
 
-public sealed partial class HomeView : UserControl
+public sealed partial class HomeView : UserControl, IBackTarget
 {
     private const double PagerHeight = 24;
     private readonly HomeViewModel model;
@@ -248,6 +248,17 @@ public sealed partial class HomeView : UserControl
 
     private void Navigate(object sender, RoutedEventArgs args) => ShowPage((Button)sender);
 
+    internal event Action? BackChanged;
+    public bool CanGoBack => active != HomeTab;
+
+    public void GoBack() => ReturnHome(FocusState.Programmatic);
+
+    private void ReturnHome(FocusState focus)
+    {
+        ShowPage(HomeTab);
+        HomeTab.Focus(focus);
+    }
+
     private void ShowPage(Button page)
     {
         var changed = active != null && active != page;
@@ -268,6 +279,7 @@ public sealed partial class HomeView : UserControl
         model.Search(Query.Text, search);
         UpdateCatalogFilters();
         if (changed) DesktopMotion.Reveal(home ? Front : Library, offsetY: 5);
+        if (changed) BackChanged?.Invoke();
         ScheduleRotation();
     }
 
@@ -303,11 +315,10 @@ public sealed partial class HomeView : UserControl
             args.Handled = true;
             return;
         }
-        if (args.Key == VirtualKey.Escape && !ReferenceEquals(active, HomeTab))
+        if (args.Key == VirtualKey.Escape && CanGoBack)
         {
             args.Handled = true;
-            ShowPage(HomeTab);
-            HomeTab.Focus(FocusState.Keyboard);
+            ReturnHome(FocusState.Keyboard);
         }
     }
 

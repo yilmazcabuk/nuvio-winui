@@ -45,7 +45,7 @@ internal sealed class DownloadRow(Download item) : ObservableObject
     }
 }
 
-public sealed partial class DownloadsView : UserControl
+public sealed partial class DownloadsView : UserControl, IBackTarget
 {
     private readonly DownloadQueue queue;
     private readonly ObservableCollection<DownloadRow> pending = [];
@@ -71,7 +71,7 @@ public sealed partial class DownloadsView : UserControl
     private async void Opened(object sender, RoutedEventArgs e)
     {
         lifetime = new();
-        Back.Focus(FocusState.Programmatic);
+        NewDownload.Focus(FocusState.Programmatic);
         await RefreshAsync();
     }
 
@@ -84,7 +84,10 @@ public sealed partial class DownloadsView : UserControl
         lifetime = null;
     }
 
-    private void Leave(object sender, RoutedEventArgs e) => BackRequested?.Invoke(this, EventArgs.Empty);
+    public void GoBack()
+    {
+        if (dialog == null) BackRequested?.Invoke(this, EventArgs.Empty);
+    }
 
     public void SetFullscreen(bool enabled)
     {
@@ -107,7 +110,7 @@ public sealed partial class DownloadsView : UserControl
         if (dialog != null || e.Key is not (VirtualKey.F11 or VirtualKey.Escape)) return;
         e.Handled = true;
         if (e.Key == VirtualKey.F11 || fullscreen) Expand(sender, e);
-        else Leave(sender, e);
+        else GoBack();
     }
 
     // Reuse each row so progress changes never take keyboard focus away from its buttons.

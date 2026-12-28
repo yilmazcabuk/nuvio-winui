@@ -14,7 +14,7 @@ using global::Windows.UI.ViewManagement;
 
 namespace Nuvio.Desktop.Player;
 
-public sealed partial class PlayerView : UserControl
+public sealed partial class PlayerView : UserControl, IBackTarget
 {
     private static readonly TimeSpan PlaybackInterval = TimeSpan.FromMilliseconds(40);
     private static readonly TimeSpan IdleInterval = TimeSpan.FromMilliseconds(250);

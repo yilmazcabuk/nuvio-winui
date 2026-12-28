@@ -2,6 +2,7 @@
     x:Class="Nuvio.Desktop.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Nuvio.Desktop.Localization"
     Title="Nuvio">
     <Grid x:Name="Root" Background="{StaticResource Surface}">
         <ContentControl x:Name="Screen" HorizontalContentAlignment="Stretch"
@@ -21,5 +22,13 @@
                 </LinearGradientBrush>
             </Border.Background>
         </Border>
+        <Button x:Name="TitleBarBack" Visibility="Collapsed" Width="48"
+                HorizontalAlignment="Left" VerticalAlignment="Top" AllowFocusOnInteraction="False"
+                IsEnabled="{Binding IsEnabled, ElementName=Overlay}"
+                Style="{StaticResource SubtleButtonStyle}" CornerRadius="0" Padding="0" BorderThickness="0"
+                Click="GoBack" AutomationProperties.AutomationId="TitleBarBack"
+                AutomationProperties.Name="{loc:Label Key=ActionBack}" ToolTipService.ToolTip="{loc:Label Key=ActionBack}">
+            <FontIcon Glyph="&#xE830;" FontSize="16" IsTextScaleFactorEnabled="False" MirroredWhenRightToLeft="True"/>
+        </Button>
     </Grid>
 </Window>

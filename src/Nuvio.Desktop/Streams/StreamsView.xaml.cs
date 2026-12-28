@@ -14,7 +14,7 @@ using global::Windows.UI.Core;
 
 namespace Nuvio.Desktop.Streams;
 
-public sealed partial class StreamsView : UserControl
+public sealed partial class StreamsView : UserControl, IBackTarget
 {
     private readonly LibraryTitle _title;
     private PlaybackLabels _labels;
@@ -115,7 +115,7 @@ public sealed partial class StreamsView : UserControl
         _finished = false;
         _options = [];
         AutoPlay.Visibility = Visibility.Collapsed;
-        Back.Focus(FocusState.Programmatic);
+        Provider.Focus(FocusState.Programmatic);
         UpdateHeading();
         ShowStatus(UiStrings.Current[ChoosingEpisode ? LabelKey.RandomEpisodeLoading : LabelKey.StreamsFindingStreams], loading: true);
         try
@@ -161,7 +161,7 @@ public sealed partial class StreamsView : UserControl
 
         _finished = true;
         Refresh.IsEnabled = true;
-        if (ReferenceEquals(FocusManager.GetFocusedElement(XamlRoot), Back)) FocusResults();
+        if (ReferenceEquals(FocusManager.GetFocusedElement(XamlRoot), Provider)) FocusResults();
     }
 
     private void UpdateHeading()
@@ -268,9 +268,9 @@ public sealed partial class StreamsView : UserControl
     private void ChangeProvider(object sender, RoutedEventArgs args) =>
         ChangeProviderRequested?.Invoke(this, EventArgs.Empty);
 
-    private void GoBack(object sender, RoutedEventArgs args) => NavigateUp();
+    private void ChooseEpisode(object sender, RoutedEventArgs args) => GoBack();
 
-    private void NavigateUp()
+    public void GoBack()
     {
         if (_closed) return;
         if (_episode != null)
@@ -292,14 +292,14 @@ public sealed partial class StreamsView : UserControl
         if (!altLeft && args.Key is not (VirtualKey.Back or VirtualKey.GoBack or VirtualKey.Escape or VirtualKey.GamepadB))
             return;
         args.Handled = true;
-        if (!args.KeyStatus.WasKeyDown) NavigateUp();
+        if (!args.KeyStatus.WasKeyDown) GoBack();
     }
 
     private void HandleMouseButton(object sender, PointerRoutedEventArgs args)
     {
         if (!args.GetCurrentPoint(this).Properties.IsXButton1Pressed) return;
         args.Handled = true;
-        NavigateUp();
+        GoBack();
     }
 
     private void Resize(object sender, SizeChangedEventArgs args)
@@ -308,7 +308,7 @@ public sealed partial class StreamsView : UserControl
         bool narrow = width < 840;
         Grid.SetRow(Info, narrow ? 0 : 1);
         Grid.SetColumnSpan(Info, narrow ? 2 : 1);
-        Info.Margin = narrow ? new Thickness(76, 8, 18, 8) : new Thickness(24, 0, 24, 60);
+        Info.Margin = narrow ? new Thickness(18, 8, 18, 8) : new Thickness(24, 0, 24, 0);
         Title.FontSize = narrow ? 21 : 34;
         Title.MaxLines = narrow ? 1 : 3;
         Subtitle.FontSize = narrow ? 14 : 19;
@@ -316,7 +316,7 @@ public sealed partial class StreamsView : UserControl
         Title.TextAlignment = Subtitle.TextAlignment = narrow ? TextAlignment.Left : TextAlignment.Center;
         Grid.SetColumn(Panel, narrow ? 0 : 1);
         Grid.SetColumnSpan(Panel, narrow ? 2 : 1);
-        Panel.Margin = new Thickness(narrow ? 12 : 0, 0, 12, 12);
+        Panel.Margin = narrow ? new Thickness(12, 0, 12, 12) : new Thickness(0, 12, 12, 12);
         ProviderText.Visibility = VisibleWhen(width >= 460);
     }
 }

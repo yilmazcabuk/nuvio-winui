@@ -9,7 +9,7 @@ using global::Windows.UI.Core;
 
 namespace Nuvio.Desktop.Servers;
 
-public sealed partial class ServersView : UserControl
+public sealed partial class ServersView : UserControl, IBackTarget
 {
     private readonly ServerService service;
     private readonly List<ServerItem> trail = [];
@@ -33,11 +33,7 @@ public sealed partial class ServersView : UserControl
     private static Visibility Show(bool value) => value ? Visibility.Visible : Visibility.Collapsed;
     private ServerKind Kind => (ServerKind)TypePicker.SelectedIndex;
 
-    private async void EnterView(object sender, RoutedEventArgs args)
-    {
-        Back.Focus(FocusState.Programmatic);
-        await LoadAsync();
-    }
+    private async void EnterView(object sender, RoutedEventArgs args) => await LoadAsync();
 
     private void LeaveView(object sender, RoutedEventArgs args)
     {
@@ -51,6 +47,8 @@ public sealed partial class ServersView : UserControl
         using var owner = new CancellationTokenSource();
         work = owner;
         var ct = owner.Token;
+        // Keep keyboard Back available while all child controls are disabled.
+        Focus(FocusState.Programmatic);
         Status.Visibility = Retry.Visibility = Visibility.Collapsed;
         Pending.Visibility = Visibility.Visible;
         Pending.IsIndeterminate = true;
@@ -70,6 +68,12 @@ public sealed partial class ServersView : UserControl
             Pending.Visibility = Visibility.Collapsed;
             Form.IsEnabled = Browser.IsEnabled = More.IsEnabled = Forget.IsEnabled = true;
             work = null;
+            if (IsLoaded && FocusState != FocusState.Unfocused)
+            {
+                if (editing) TypePicker.Focus(FocusState.Programmatic);
+                else if (Retry.Visibility == Visibility.Visible) Retry.Focus(FocusState.Programmatic);
+                else Browser.Focus(FocusState.Programmatic);
+            }
         }
     }
 
@@ -203,9 +207,8 @@ public sealed partial class ServersView : UserControl
 
     private async void RetryRequest(object sender, RoutedEventArgs args) => await LoadAsync();
     private async void LoadMore(object sender, RoutedEventArgs args) => await LoadAsync(true);
-    private void Previous(object sender, RoutedEventArgs args) => Return();
 
-    private async void Return()
+    public async void GoBack()
     {
         if (work != null) { work.Cancel(); BackRequested?.Invoke(this, EventArgs.Empty); return; }
         if (editing) { editing = false; ClearSecrets(); }
@@ -222,14 +225,14 @@ public sealed partial class ServersView : UserControl
         if (!altLeft && args.Key is not (VirtualKey.GoBack or VirtualKey.Escape or VirtualKey.GamepadB) &&
             (editing || args.Key != VirtualKey.Back)) return;
         args.Handled = true;
-        if (!args.KeyStatus.WasKeyDown) Return();
+        if (!args.KeyStatus.WasKeyDown) GoBack();
     }
 
     private void MouseBack(object sender, PointerRoutedEventArgs args)
     {
         if (!args.GetCurrentPoint(this).Properties.IsXButton1Pressed) return;
         args.Handled = true;
-        Return();
+        GoBack();
     }
 }
 

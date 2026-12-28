@@ -16,7 +16,7 @@ using global::Windows.UI.Core;
 
 namespace Nuvio.Desktop.Details;
 
-public sealed partial class DetailsView : UserControl
+public sealed partial class DetailsView : UserControl, IBackTarget
 {
     private readonly bool _local;
     private readonly bool editable;
@@ -112,7 +112,8 @@ public sealed partial class DetailsView : UserControl
 
     private async void ViewLoaded(object sender, RoutedEventArgs args)
     {
-        (Actions.Visibility == Visibility.Visible ? Play : Back).Focus(FocusState.Programmatic);
+        if (Actions.Visibility == Visibility.Visible) Play.Focus(FocusState.Programmatic);
+        else Focus(FocusState.Programmatic);
         if (!metadataShown)
         {
             metadataShown = true;
@@ -126,7 +127,6 @@ public sealed partial class DetailsView : UserControl
         var width = args.NewSize.Width;
         int inset = width switch { >= 1440 => 32, >= 1024 => 28, >= 768 => 24, _ => 16 };
         double available = Math.Max(0, width - 2 * inset);
-        Back.Margin = new Thickness(inset, args.NewSize.Height >= 500 ? 32 : 12, 0, 16);
         Info.Margin = new Thickness(inset, 0, inset, args.NewSize.Height >= 500 ? 40 : 16);
         Info.Width = Math.Min(available, 760 - inset - 32);
         Actions.Width = Math.Min(520, Info.Width);
@@ -156,7 +156,7 @@ public sealed partial class DetailsView : UserControl
         RefreshExpandButton();
     }
 
-    private void GoBack(object sender, RoutedEventArgs args) => BackRequested?.Invoke(this, EventArgs.Empty);
+    public void GoBack() => BackRequested?.Invoke(this, EventArgs.Empty);
 
     private void NavigateBack(object sender, KeyRoutedEventArgs args)
     {
@@ -165,14 +165,14 @@ public sealed partial class DetailsView : UserControl
         if (!altLeft && args.Key is not (VirtualKey.Back or VirtualKey.GoBack or VirtualKey.Escape or VirtualKey.GamepadB))
             return;
         args.Handled = true;
-        if (!args.KeyStatus.WasKeyDown) BackRequested?.Invoke(this, EventArgs.Empty);
+        if (!args.KeyStatus.WasKeyDown) GoBack();
     }
 
     private void HandleMouseButton(object sender, PointerRoutedEventArgs args)
     {
         if (!args.GetCurrentPoint(this).Properties.IsXButton1Pressed) return;
         args.Handled = true;
-        BackRequested?.Invoke(this, EventArgs.Empty);
+        GoBack();
     }
 
     private void StartPlayback(object sender, RoutedEventArgs args)
