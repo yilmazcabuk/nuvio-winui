@@ -64,6 +64,10 @@ public sealed partial class CoverImage : UserControl
         set => SetValue(DecodeWidthProperty, value);
     }
 
+    // A wordmark must fit the slot without cropping. Other artwork fills the card.
+    public bool FitToBounds { get; set; }
+    public event Action<bool>? PictureChanged;
+
     private static readonly SemaphoreSlim PendingLoads = new(6);
     private readonly Image _image = new() { Stretch = Stretch.UniformToFill };
     private CancellationTokenSource? _request;
@@ -99,7 +103,9 @@ public sealed partial class CoverImage : UserControl
         var previous = _request;
         _request = null;
         previous?.Cancel();
+        if (_image.Source == null) return;
         _image.Source = null;
+        PictureChanged?.Invoke(false);
     }
 
     private async void LoadImage()
@@ -125,9 +131,12 @@ public sealed partial class CoverImage : UserControl
                     : await DecodeLandscapeAsync(landscape, width, obscure, request.Token);
                 if (!ReferenceEquals(request, _request) || !IsLoaded) return;
                 var portrait = landscape != null && picture is { PixelWidth: > 0 } && picture.PixelWidth < picture.PixelHeight;
-                _image.Stretch = portrait ? Stretch.Uniform : Stretch.UniformToFill;
-                _image.HorizontalAlignment = portrait ? HorizontalAlignment.Right : HorizontalAlignment.Stretch;
+                if (picture is not { PixelWidth: > 0, PixelHeight: > 0 }) return;
+                _image.Stretch = portrait || FitToBounds ? Stretch.Uniform : Stretch.UniformToFill;
+                _image.HorizontalAlignment = portrait ? HorizontalAlignment.Right :
+                    FitToBounds ? HorizontalAlignment.Left : HorizontalAlignment.Stretch;
                 _image.Source = picture;
+                PictureChanged?.Invoke(true);
             }
             finally
             {

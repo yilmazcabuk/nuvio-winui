@@ -263,7 +263,10 @@
                     <StackPanel>
                         <Grid x:Name="Hero">
                             <StackPanel x:Name="HeroInfo" VerticalAlignment="Bottom" HorizontalAlignment="Left">
-                                <Grid>
+                                <art:CoverImage x:Name="TitleArtwork" SourcePath="{Binding Featured.Logo}"
+                                                HorizontalAlignment="Left" Height="0" FitToBounds="True" DecodeWidth="1125"
+                                                AutomationProperties.HeadingLevel="Level1" AutomationProperties.Name="{Binding Featured.Name}"/>
+                                <Grid x:Name="TextHeading">
                                     <Border x:Name="HeadingShadow" IsHitTestVisible="False"/>
                                     <TextBlock x:Name="Heading" Text="{Binding Featured.Name}" AutomationProperties.HeadingLevel="Level1"
                                                FontSize="51" FontWeight="Bold" FontFamily="{StaticResource DisplayFace}"

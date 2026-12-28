@@ -68,6 +68,12 @@ public sealed partial class HomeView : UserControl
         this.model = model;
         settingsPicker = new WindowsSettingsPicker(owner);
         InitializeComponent();
+        TitleArtwork.PictureChanged += available =>
+        {
+            // Reserve no space for a missing logo. The text remains readable until decoding succeeds.
+            TitleArtwork.Height = available ? 120 : 0;
+            TextHeading.Visibility = available ? Visibility.Collapsed : Visibility.Visible;
+        };
         ShadeText(Heading, HeadingShadow, 6);
         ShadeText(Synopsis, SynopsisShadow, 3);
         ConfigureContinuationRow(RecentShelf, RecentRow, RecentPrevious, RecentNext);
@@ -206,6 +212,7 @@ public sealed partial class HomeView : UserControl
         Artwork.Height = Math.Max(Hero.Height, height) - Artwork.Margin.Top;
         HeroInfo.Margin = new Thickness(rail + inset, 0, 32, 40 + 152 * wide);
         HeroInfo.MaxWidth = Math.Min(Math.Max(0, content - inset - 32) * (content < 650 ? 1 : .58), 760);
+        TitleArtwork.Width = HeroInfo.MaxWidth * .74;
         Heading.FontSize = Math.Clamp(content * .055, 30, 51.84);
         Shelves.Margin = new Thickness(rail + gutter, 14, 0, 24);
         EmptyState.Margin = new Thickness(rail + gutter, 84, gutter, 30);
