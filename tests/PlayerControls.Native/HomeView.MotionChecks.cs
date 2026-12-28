@@ -1,5 +1,8 @@
+using System.Numerics;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Nuvio.Domain.Accounts;
 using Nuvio.Domain.Settings;
@@ -75,15 +78,49 @@ public sealed partial class HomeView
             await Until(() => model.Results.Count == 1 && home.shownSearch is ("Title 2", true));
             Check(home.active == home.SearchTab && query.FocusState != FocusState.Unfocused,
                 "Search results reveal without taking focus from the query");
-            if (DesktopMotion.Enabled)
+            home.UpdateLayout();
+            var item = (GridViewItem)home.ResultGrid.ContainerFromIndex(0);
+            var contrast = Nuvio.Desktop.Settings.ProfileAppearance.Contrast.HighContrast;
+            if (!contrast)
             {
-                home.UpdateLayout();
-                var tile = (FrameworkElement)home.ResultGrid.ContainerFromIndex(0);
-                tile.CenterPoint = new(tile.ActualSize / 2, 0);
-                home.SpringCard(tile, 1.045f);
-                home.SpringCard(tile, 1);
-                home.ResetCard(tile, new());
-                Check(tile.Scale == System.Numerics.Vector3.One, "Recycled posters reset a returning hover spring");
+                var presenter = (ListViewItemPresenter)VisualTreeHelper.GetChild(item, 0);
+                Check(home.Shelves.Resources["GridViewItemPointerOverBorderBrush"] is SolidColorBrush { Color.A: 0 } &&
+                    home.ResultGrid.Resources["GridViewItemPointerOverBorderBrush"] is SolidColorBrush { Color.A: 0 } &&
+                    presenter.PointerOverBorderBrush is null or SolidColorBrush { Color.A: 0 } &&
+                    presenter.PointerOverBackground is SolidColorBrush { Color.A: 0 } &&
+                    presenter.PressedBackground is SolidColorBrush { Color.A: 0 } && item.UseSystemFocusVisuals,
+                    "Posters leave the caption and gutter clear while preserving keyboard focus visuals");
+            }
+            foreach (var template in new[] { "Poster", "LibraryPoster", "ContinuePoster" })
+            {
+                var poster = (Panel)((DataTemplate)home.Resources[template]).LoadContent();
+                poster.DataContext = new ContinuationCard(model.Shelf[0].Entry, model.Layout, model.Settings.Current);
+                root.Children.Add(poster);
+                await Until(() => poster.IsLoaded && poster.ActualHeight > 0);
+                var art = (FrameworkElement)poster.FindName("PosterArt");
+                var outline = (Border)poster.FindName("PosterOutline");
+                var frame = (Grid)poster.Children[0];
+                SetPosterHover(poster, true);
+                Check(poster.Scale == Vector3.One && frame.Scale == Vector3.One && poster.Background != null &&
+                    frame.Children.Contains(outline) && outline.CornerRadius == frame.CornerRadius &&
+                    !outline.IsHitTestVisible && Math.Abs(outline.Opacity - (contrast ? 0 : .6)) < .01,
+                    $"{template} keeps a stationary rounded frame around just the artwork");
+                if (DesktopMotion.Enabled && !contrast)
+                    Check(art.Scale == new Vector3(1.025f, 1.025f, 1) &&
+                        art.ScaleTransition?.Duration == TimeSpan.FromMilliseconds(110),
+                        $"{template} zooms only the artwork for 110 ms");
+                SetPosterHover(poster, false);
+                SetPosterHover(poster, true);
+                poster.DataContext = new ContinuationCard(model.Shelf[1].Entry, model.Layout, model.Settings.Current);
+                Check(art.ScaleTransition == null && art.Scale == Vector3.One && outline.Opacity == 0,
+                    $"{template} resets a rapidly reversed hover on recycling");
+                DesktopMotion.Reduced = true;
+                SetPosterHover(poster, true);
+                Check(art.ScaleTransition == null && art.Scale == Vector3.One && (outline.Opacity > 0) == !contrast,
+                    $"{template} gives static hover feedback with reduced motion");
+                root.Children.Remove(poster);
+                await Until(() => !poster.IsLoaded && outline.Opacity == 0);
+                DesktopMotion.Reduced = false;
             }
 
             DesktopMotion.Reduced = true;

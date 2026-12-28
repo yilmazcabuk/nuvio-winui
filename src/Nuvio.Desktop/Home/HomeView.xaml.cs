@@ -91,6 +91,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         };
         ShadeText(Heading, HeadingShadow, 6);
         ShadeText(Synopsis, SynopsisShadow, 3);
+        ConfigurePosterPresenter(Shelves, true);
         ConfigureContinuationRow(RecentShelf, RecentRow, RecentPrevious, RecentNext);
         ConfigureContinuationRow(UpcomingShelf, UpcomingRow, UpcomingPrevious, UpcomingNext);
         DataContext = model;

@@ -44,15 +44,6 @@ public sealed partial class HomeView
 
     private void ConfigureContinuationRow(Grid shelf, GridView row, Button previous, Button next)
     {
-        // The item presenter includes the gutter. Give feedback on the rounded card alone.
-        var clear = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
-        row.Resources.ThemeDictionaries["Dark"] = new ResourceDictionary
-        {
-            ["GridViewItemBackgroundPointerOver"] = clear,
-            ["GridViewItemBackgroundPressed"] = clear,
-            ["GridViewItemForegroundPointerOver"] = Microsoft.UI.Xaml.Application.Current.Resources["PrimaryText"]
-        };
-
         // Only observe the virtualized viewport while the mouse is over this shelf.
         ScrollViewer? viewport = null;
         long widthToken = 0;

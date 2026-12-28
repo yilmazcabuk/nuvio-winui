@@ -26,6 +26,7 @@ public sealed partial class HomeView
         showingCompactResults = CompactResults;
         var (template, panel) = showingCompactResults ? ("CompactResult", "LibraryRows") : !library ? ("LibraryPoster", "DiscoverCovers") :
             LibraryTools.ListView ? ("LibraryRow", "LibraryRows") : ("LibraryPoster", "LibraryCovers");
+        ConfigurePosterPresenter(ResultGrid, template == "LibraryPoster");
         ResultGrid.ItemTemplate = (DataTemplate)Resources[template];
         ResultGrid.ItemContainerStyle = (Style)Resources["LibraryItem"];
         ResultGrid.ItemsPanel = (ItemsPanelTemplate)Resources[panel];
