@@ -117,7 +117,7 @@ public sealed class GitHubUpdatesTests : IDisposable
     public async Task RejectsUntrustedRedirectsBeforeFollowing(string redirect)
     {
         routes.Map[DirectoryUrl + Sums] = () => Redirect(redirect);
-        await RefusedAsync();
+        await RefusedAsync(UpdateFailure.Download);
         Assert.Equal([Releases, DirectoryUrl + Sums], routes.Visited);
     }
 
@@ -129,7 +129,8 @@ public sealed class GitHubUpdatesTests : IDisposable
     public async Task RejectsInvalidReleases(string body)
     {
         routes.Map[Releases] = () => Ok(Encoding.UTF8.GetBytes(body));
-        await Assert.ThrowsAsync<UpdateException>(() => service.CheckAsync(UpdateChannel.AllReleases));
+        var failure = await Assert.ThrowsAsync<UpdateException>(() => service.CheckAsync(UpdateChannel.AllReleases));
+        Assert.Equal(UpdateFailure.Feed, failure.Reason);
     }
 
     [Fact]
@@ -137,6 +138,7 @@ public sealed class GitHubUpdatesTests : IDisposable
     {
         routes.Map[Releases] = () => new(HttpStatusCode.NotFound);
         var failure = await Assert.ThrowsAsync<UpdateException>(() => service.CheckAsync(UpdateChannel.AllReleases));
+        Assert.Equal(UpdateFailure.Feed, failure.Reason);
         Assert.Contains("private or unavailable", failure.Message);
     }
 
@@ -182,7 +184,7 @@ public sealed class GitHubUpdatesTests : IDisposable
             case "different package digest": SetRelease(packageDigest: $"sha256:{new string('0', 64)}"); break;
             case "different manifest digest": SetRelease(manifestDigest: $"sha256:{new string('0', 64)}"); break;
         }
-        await RefusedAsync();
+        await RefusedAsync(failure == "missing" ? UpdateFailure.Download : UpdateFailure.Checksum);
         Assert.Equal([Releases, DirectoryUrl + Sums], routes.Visited);
     }
 
@@ -198,7 +200,7 @@ public sealed class GitHubUpdatesTests : IDisposable
             response.Content.Headers.ContentLength = null;
             return response;
         };
-        await RefusedAsync();
+        await RefusedAsync(sizeDifference == 0 ? UpdateFailure.Checksum : UpdateFailure.Download);
         Assert.Contains(DirectoryUrl + Msi, routes.Visited);
     }
 
@@ -243,10 +245,11 @@ public sealed class GitHubUpdatesTests : IDisposable
         }
     }
 
-    private async Task RefusedAsync()
+    private async Task RefusedAsync(UpdateFailure expected)
     {
         var offer = await OfferAsync();
-        await Assert.ThrowsAsync<UpdateException>(() => service.DownloadAsync(offer));
+        var error = await Assert.ThrowsAsync<UpdateException>(() => service.DownloadAsync(offer));
+        Assert.Equal(expected, error.Reason);
         Assert.Empty(root.GetFileSystemInfos());
     }
 
