@@ -50,6 +50,7 @@ public sealed partial class MainWindow
 
     private void ApplyWindowPreferences(WindowsPreferences choices)
     {
+        DesktopMotion.Reduced = choices.ReduceMotion;
         var icon = choices.IconPath(AppContext.BaseDirectory);
         AppWindow.SetIcon(icon);
         tray?.Dispose();

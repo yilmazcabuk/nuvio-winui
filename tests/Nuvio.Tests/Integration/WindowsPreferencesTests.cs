@@ -31,6 +31,21 @@ public sealed class WindowsPreferencesTests : IDisposable
     }
 
     [Fact]
+    public void ReducedMotionDefaultsToSystemPolicyAndPersistsAcrossProfiles()
+    {
+        File.WriteAllText(PathFor("windows.json"), """{"CloseToTray":true,"Icon":1,"Sharing":{}}""");
+        var store = new WindowsPreferencesStore(folder.FullName);
+        var legacy = store.Load();
+        Assert.Equal(new WindowsPreferences(true, WindowIcon.ArcticBlue), legacy);
+        store.Save(PathFor("First"), legacy with { ReduceMotion = true });
+        var reopened = new WindowsPreferencesStore(folder.FullName);
+        Assert.True(reopened.Load().ReduceMotion);
+        Assert.True(reopened.Load(PathFor("Second")).ReduceMotion);
+        reopened.Save(PathFor("Second"), legacy);
+        Assert.False(reopened.Load(PathFor("First")).ReduceMotion);
+    }
+
+    [Fact]
     public void InvalidConfigurationNeverEnablesTheTrayOrPresence()
     {
         var store = new WindowsPreferencesStore(folder.FullName);

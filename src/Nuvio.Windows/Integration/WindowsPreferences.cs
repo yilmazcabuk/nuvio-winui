@@ -6,7 +6,7 @@ namespace Nuvio.Windows.Integration;
 public enum WindowIcon { Original, ArcticBlue, Copper, Emerald, Gold, Graphite, RoseGold }
 
 public sealed record WindowsPreferences(bool CloseToTray = false, WindowIcon Icon = WindowIcon.Original,
-    string? DiscordApplicationId = null)
+    string? DiscordApplicationId = null, bool ReduceMotion = false)
 {
     public static bool IsApplicationId(string? value) => value is { Length: >= 16 and <= 20 } &&
         value[0] != '0' && value.All(char.IsAsciiDigit) && ulong.TryParse(value, out _);
@@ -33,7 +33,7 @@ public sealed record WindowsPreferences(bool CloseToTray = false, WindowIcon Ico
 public sealed class WindowsPreferencesStore(string root)
 {
     private readonly string path = Path.Combine(root, "windows.json");
-    private sealed record Choices(bool CloseToTray, WindowIcon Icon, Dictionary<string, string> Sharing);
+    private sealed record Choices(bool CloseToTray, WindowIcon Icon, Dictionary<string, string> Sharing, bool ReduceMotion = false);
 
     private Choices Read() => LocalState.Load<Choices>(path) is { Sharing: not null } current &&
         Enum.IsDefined(current.Icon) ? current : new(false, WindowIcon.Original, []);
@@ -45,7 +45,7 @@ public sealed class WindowsPreferencesStore(string root)
     {
         var options = Read();
         var id = profileDirectory == null ? null : options.Sharing.GetValueOrDefault(Key(profileDirectory));
-        return new(options.CloseToTray, options.Icon, WindowsPreferences.IsApplicationId(id) ? id : null);
+        return new(options.CloseToTray, options.Icon, WindowsPreferences.IsApplicationId(id) ? id : null, options.ReduceMotion);
     }
 
     public void Save(string profileDirectory, WindowsPreferences value)
@@ -56,6 +56,6 @@ public sealed class WindowsPreferencesStore(string root)
         if (value.DiscordApplicationId == null) sharing.Remove(profile);
         else if (WindowsPreferences.IsApplicationId(value.DiscordApplicationId)) sharing[profile] = value.DiscordApplicationId;
         else throw new ArgumentException("Enter a numeric application ID.", nameof(value));
-        LocalState.Save(path, new Choices(value.CloseToTray, value.Icon, sharing));
+        LocalState.Save(path, new Choices(value.CloseToTray, value.Icon, sharing, value.ReduceMotion));
     }
 }

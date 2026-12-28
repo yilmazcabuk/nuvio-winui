@@ -31,6 +31,7 @@ public sealed partial class WindowsDialog : ContentDialog
             }]);
         IconChoice.SelectedIndex = (int)current.Icon;
         Tray.IsChecked = current.CloseToTray;
+        ReduceMotion.IsChecked = current.ReduceMotion;
         Tray.IsEnabled = Shortcuts.IsEnabled = !sandbox;
         Discord.IsChecked = current.DiscordApplicationId != null;
         ApplicationId.Text = current.DiscordApplicationId ?? discordDefault ?? "";
@@ -54,7 +55,7 @@ public sealed partial class WindowsDialog : ContentDialog
         ApplicationId.Visibility = Discord.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
 
     private WindowsPreferences Choices() => new(Tray.IsChecked == true, (WindowIcon)IconChoice.SelectedIndex,
-        Discord.IsChecked == true ? ApplicationId.Text.Trim() : null);
+        Discord.IsChecked == true ? ApplicationId.Text.Trim() : null, ReduceMotion.IsChecked == true);
 
     private void Save(ContentDialog sender, ContentDialogButtonClickEventArgs args)
     {

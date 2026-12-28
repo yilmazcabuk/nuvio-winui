@@ -18,6 +18,8 @@
                           AutomationProperties.AutomationId="WindowsTray"/>
                 <TextBlock TextWrapping="Wrap" Foreground="{StaticResource SecondaryText}" LineHeight="21"
                            Text="{loc:Label Key=WindowsTrayHint}"/>
+                <CheckBox Style="{StaticResource DialogCheck}" x:Name="ReduceMotion" Content="{loc:Label Key=SettingsAppearanceReduceMotion}"
+                          AutomationProperties.AutomationId="WindowsReduceMotion"/>
                 <ComboBox x:Name="IconChoice" Header="{loc:Label Key=WindowsAppIcon}" Style="{StaticResource DialogChoice}"
                           AutomationProperties.AutomationId="WindowsIcon"/>
                 <TextBlock TextWrapping="Wrap" Foreground="{StaticResource SecondaryText}" LineHeight="21"
