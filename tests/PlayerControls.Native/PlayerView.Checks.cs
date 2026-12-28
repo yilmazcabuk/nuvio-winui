@@ -306,12 +306,16 @@ public sealed partial class PlayerView
         CancelHold();
         RouteKey(VirtualKey.GamepadMenu);
         var settings = _resolution!;
+        Check(PanelRows.Children.OfType<ToggleSwitch>().Any(item =>
+                AutomationProperties.GetName(item) == strings[LabelKey.WindowsHardwareDecoding]) &&
+            PanelRows.Children.OfType<TextBlock>().Any(item =>
+                item.Text == strings.Format(LabelKey.WindowsVideoOutput, "SDR")), "Video settings identify hardware and display output");
         settings.IsOn = true;
         RefreshResolution();
         string inactive = AutomationProperties.GetName(settings);
         media.SuperResolutionActive = true;
         RefreshResolution();
-        bool active = AutomationProperties.GetName(settings) != inactive;
+        bool active = AutomationProperties.GetName(settings) == $"RTX Super Resolution · {strings[LabelKey.WindowsResolutionActive]}";
         media.SuperResolutionActive = false;
         RefreshResolution();
         Check(media.SuperResolutionRequested && active && AutomationProperties.GetName(settings) == inactive,
