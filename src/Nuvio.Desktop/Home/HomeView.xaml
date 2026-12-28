@@ -171,9 +171,19 @@
             </Setter>
         </Style>
         <Style x:Key="ContinuationRow" TargetType="GridView" BasedOn="{StaticResource Row}">
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Hidden"/>
             <!-- Leave room for the first card to grow without shifting the shelf heading. -->
             <Setter Property="Margin" Value="-9,0,0,0"/>
             <Setter Property="Padding" Value="9,0,0,10"/>
+        </Style>
+        <Style x:Key="ShelfArrow" TargetType="Button" BasedOn="{StaticResource IconButton}">
+            <Setter Property="CornerRadius" Value="20"/>
+            <Setter Property="Margin" Value="8,0,8,10"/>
+            <Setter Property="Background" Value="{StaticResource Surface}"/>
+            <Setter Property="Opacity" Value=".94"/>
+            <Setter Property="Visibility" Value="Collapsed"/>
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="AllowFocusOnInteraction" Value="False"/>
         </Style>
     </UserControl.Resources>
     <Grid RowDefinitions="Auto,*" Background="{StaticResource Surface}">
@@ -266,15 +276,35 @@
                         <StackPanel Margin="95,14,0,24">
                             <StackPanel x:Name="RecentSection" Visibility="Collapsed">
                                 <TextBlock Style="{StaticResource Section}" Text="{loc:Label Key=ComposeSettingsPageContinueWatching}"/>
-                                <GridView x:Name="RecentRow" Style="{StaticResource ContinuationRow}" ItemsSource="{Binding Recent}" Height="222"
-                                          ItemTemplate="{StaticResource ContinueCard}"
-                                          ItemClick="InspectContinuation" AutomationProperties.Name="{loc:Label Key=ComposeSettingsPageContinueWatching}"/>
+                                <Grid x:Name="RecentShelf" Background="Transparent">
+                                    <GridView x:Name="RecentRow" Style="{StaticResource ContinuationRow}" ItemsSource="{Binding Recent}" Height="222"
+                                              ItemTemplate="{StaticResource ContinueCard}"
+                                              ItemClick="InspectContinuation" AutomationProperties.Name="{loc:Label Key=ComposeSettingsPageContinueWatching}"/>
+                                    <Button x:Name="RecentPrevious" Style="{StaticResource ShelfArrow}" HorizontalAlignment="Left"
+                                            AutomationProperties.AutomationId="RecentPrevious" AutomationProperties.Name="{loc:Label Key=ActionPrevious}">
+                                        <Path Style="{StaticResource LineIcon}" Stroke="{StaticResource PrimaryText}" Data="M15 5 L9 12 L15 19"/>
+                                    </Button>
+                                    <Button x:Name="RecentNext" Style="{StaticResource ShelfArrow}" HorizontalAlignment="Right"
+                                            AutomationProperties.AutomationId="RecentNext" AutomationProperties.Name="{loc:Label Key=ActionNext}">
+                                        <Path Style="{StaticResource LineIcon}" Stroke="{StaticResource PrimaryText}" Data="M9 5 L15 12 L9 19"/>
+                                    </Button>
+                                </Grid>
                             </StackPanel>
                             <StackPanel Visibility="{Binding HasUpcoming}">
                                 <TextBlock Style="{StaticResource Section}" Text="{loc:Label Key=UpcomingSectionTitle}"/>
-                                <GridView x:Name="UpcomingRow" Style="{StaticResource ContinuationRow}" ItemsSource="{Binding Upcoming}" Height="222"
-                                          ItemTemplate="{StaticResource ContinueCard}"
-                                          ItemClick="InspectContinuation" AutomationProperties.Name="{loc:Label Key=UpcomingSectionTitle}"/>
+                                <Grid x:Name="UpcomingShelf" Background="Transparent">
+                                    <GridView x:Name="UpcomingRow" Style="{StaticResource ContinuationRow}" ItemsSource="{Binding Upcoming}" Height="222"
+                                              ItemTemplate="{StaticResource ContinueCard}"
+                                              ItemClick="InspectContinuation" AutomationProperties.Name="{loc:Label Key=UpcomingSectionTitle}"/>
+                                    <Button x:Name="UpcomingPrevious" Style="{StaticResource ShelfArrow}" HorizontalAlignment="Left"
+                                            AutomationProperties.AutomationId="UpcomingPrevious" AutomationProperties.Name="{loc:Label Key=ActionPrevious}">
+                                        <Path Style="{StaticResource LineIcon}" Stroke="{StaticResource PrimaryText}" Data="M15 5 L9 12 L15 19"/>
+                                    </Button>
+                                    <Button x:Name="UpcomingNext" Style="{StaticResource ShelfArrow}" HorizontalAlignment="Right"
+                                            AutomationProperties.AutomationId="UpcomingNext" AutomationProperties.Name="{loc:Label Key=ActionNext}">
+                                        <Path Style="{StaticResource LineIcon}" Stroke="{StaticResource PrimaryText}" Data="M9 5 L15 12 L9 19"/>
+                                    </Button>
+                                </Grid>
                             </StackPanel>
                             <StackPanel Visibility="{Binding HasSaved}">
                                 <TextBlock Style="{StaticResource Section}" Text="{Binding ShelfName}"/>

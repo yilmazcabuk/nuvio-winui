@@ -68,8 +68,8 @@ public sealed partial class HomeView : UserControl
         this.model = model;
         settingsPicker = new WindowsSettingsPicker(owner);
         InitializeComponent();
-        ConfigureContinuationRow(RecentRow);
-        ConfigureContinuationRow(UpcomingRow);
+        ConfigureContinuationRow(RecentShelf, RecentRow, RecentPrevious, RecentNext);
+        ConfigureContinuationRow(UpcomingShelf, UpcomingRow, UpcomingPrevious, UpcomingNext);
         DataContext = model;
         InitializeRecentSearches();
         model.CatalogFiltersChanged += UpdateCatalogFilters;
