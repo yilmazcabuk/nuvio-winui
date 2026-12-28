@@ -68,9 +68,10 @@ public sealed partial class HomeView
             Check(query.Text == "" && host.Discover.Visibility == Visibility.Visible,
                 "Selecting Discover again clears the query and brings back the filters");
             await Invoke(host.LibraryTab);
-            Check(host.active == host.LibraryTab && host.Open.Visibility == Visibility.Visible &&
-                query.PlaceholderText == UiStrings.Current[LabelKey.WindowsSearchLibrary],
-                "Library actions remain accessible");
+            Check(host.active == host.LibraryTab && host.LibraryTools.Visibility == Visibility.Visible &&
+                query.PlaceholderText == UiStrings.Current[LabelKey.WindowsSearchLibrary] &&
+                host.LibraryEmpty.Visibility == Visibility.Visible && host.BrowseTitles.Visibility == Visibility.Visible,
+                "An empty Library keeps actions and a way to find titles accessible");
             host.GoBack();
             Check(!host.CanGoBack && host.active == host.HomeTab, "Back from Library returns to Home");
             host.Full.Focus(FocusState.Programmatic);

@@ -570,4 +570,6 @@
   <data name="WindowsRepositoryHint" xml:space="preserve"><value>Abre Plugins desde el menú del perfil para instalar un repositorio.</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>No se pudo actualizar el complemento guardado. Comprueba el almacenamiento local y vuelve a intentarlo.</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Coincidencias</value></data>
+  <data name="WindowsGridView" xml:space="preserve"><value>Vista de cuadrícula</value></data>
+  <data name="WindowsListView" xml:space="preserve"><value>Vista de lista</value></data>
 </root>

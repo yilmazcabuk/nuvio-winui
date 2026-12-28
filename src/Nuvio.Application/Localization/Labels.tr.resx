@@ -568,4 +568,6 @@
   <data name="WindowsRepositoryHint" xml:space="preserve"><value>Bir depo kurmak için profil menüsünden Eklentiler’i açın.</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>Kayıtlı eklenti güncellenemedi. Yerel depolamayı kontrol edip yeniden deneyin.</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Eşleşme sayısı</value></data>
+  <data name="WindowsGridView" xml:space="preserve"><value>Izgara görünümü</value></data>
+  <data name="WindowsListView" xml:space="preserve"><value>Liste görünümü</value></data>
 </root>

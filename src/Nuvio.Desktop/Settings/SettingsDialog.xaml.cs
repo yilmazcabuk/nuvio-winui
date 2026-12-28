@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml.Media;
 using Nuvio.Application.Settings;
 using Nuvio.Domain.Settings;
 using Nuvio.Application.Localization;
+using static Nuvio.Desktop.LibraryOptions;
 
 namespace Nuvio.Desktop.Settings;
 
@@ -66,20 +67,6 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
     private static readonly LanguageChoices SecondaryAudioChoices = new(PlaybackLanguages.SecondaryAudio);
     private static readonly LanguageChoices SecondarySubtitleChoices = new(PlaybackLanguages.SecondarySubtitles);
 
-    private static readonly (LibrarySort Value, string Label)[] SortChoices =
-    [
-        (LibrarySort.Default, UiStrings.Current[LabelKey.SettingsContinueWatchingSortModeDefault]),
-        (LibrarySort.AddedDescending, UiStrings.Current[LabelKey.LibrarySortAddedDesc]),
-        (LibrarySort.AddedAscending, UiStrings.Current[LabelKey.LibrarySortAddedAsc]),
-        (LibrarySort.TitleAscending, UiStrings.Current[LabelKey.LibrarySortTitleAsc]),
-        (LibrarySort.TitleDescending, UiStrings.Current[LabelKey.LibrarySortTitleDesc])
-    ];
-    private static readonly (LibraryFilter Value, string Label)[] FilterChoices =
-    [
-        (LibraryFilter.All, UiStrings.Current[LabelKey.LibraryWatchedFilterAll]),
-        (LibraryFilter.Watched, UiStrings.Current[LabelKey.LibraryWatchedFilterWatched]),
-        (LibraryFilter.Unwatched, UiStrings.Current[LabelKey.LibraryWatchedFilterUnwatched])
-    ];
     private static readonly (DesktopNavigationLayout Value, string Label)[] NavigationChoices =
     [
         (DesktopNavigationLayout.TopBar, UiStrings.Current[LabelKey.SettingsAppearanceDesktopNavigationTopBar]),

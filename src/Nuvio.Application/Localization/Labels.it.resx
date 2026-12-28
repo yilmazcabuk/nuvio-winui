@@ -570,4 +570,6 @@
   <data name="WindowsRepositoryHint" xml:space="preserve"><value>Apri Plugin dal menu del profilo per installare un repository.</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>Impossibile aggiornare il componente aggiuntivo salvato. Controlla la memoria locale e riprova.</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Corrispondenze</value></data>
+  <data name="WindowsGridView" xml:space="preserve"><value>Vista a griglia</value></data>
+  <data name="WindowsListView" xml:space="preserve"><value>Vista a elenco</value></data>
 </root>

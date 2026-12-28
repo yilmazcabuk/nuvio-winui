@@ -17,8 +17,9 @@ public sealed partial class HomeView
         var profile = services.ForGuest(null);
         var assets = Path.Combine(AppContext.BaseDirectory, "Assets");
         CoverSource.AllowCatalogDirectory(assets);
-        var fixtures = Enumerable.Range(1, 4).Select(i => new LibraryTitle($"fixture{i}", "movie", $"Title {i}")
+        var fixtures = Enumerable.Range(1, 4).Select(i => new LibraryTitle($"fixture{i}", i == 4 ? "series" : "movie", $"Title {i}")
         {
+            Genres = [i % 2 == 0 ? "Drama" : "Comedy"],
             Background = new Uri(Path.Combine(assets, "Wordmark.png")).AbsoluteUri
         }).ToArray();
         var model = new HomeViewModel(profile.Library, profile.Catalog, profile.Saved, profile.Settings, profile.Sync,

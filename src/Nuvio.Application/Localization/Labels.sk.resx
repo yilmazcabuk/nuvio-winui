@@ -570,4 +570,6 @@
   <data name="WindowsRepositoryHint" xml:space="preserve"><value>Ak chcete nainštalovať repozitár, v ponuke profilu otvorte Pluginy.</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>Uložený doplnok sa nepodarilo aktualizovať. Skontrolujte lokálne úložisko a skúste to znova.</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Zhody</value></data>
+  <data name="WindowsGridView" xml:space="preserve"><value>Zobrazenie v mriežke</value></data>
+  <data name="WindowsListView" xml:space="preserve"><value>Zobrazenie v zozname</value></data>
 </root>

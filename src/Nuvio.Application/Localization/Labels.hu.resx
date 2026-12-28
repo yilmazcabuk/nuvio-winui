@@ -568,4 +568,6 @@
   <data name="WindowsRepositoryHint" xml:space="preserve"><value>Tároló telepítéséhez nyissa meg a Bővítmények menüpontot a profilmenüben.</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>A mentett kiegészítő frissítése sikertelen. Ellenőrizze a helyi tárhelyet, és próbálja újra.</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Egyezések</value></data>
+  <data name="WindowsGridView" xml:space="preserve"><value>Rácsnézet</value></data>
+  <data name="WindowsListView" xml:space="preserve"><value>Listanézet</value></data>
 </root>

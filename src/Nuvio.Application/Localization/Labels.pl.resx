@@ -572,4 +572,6 @@
   <data name="WindowsRepositoryHint" xml:space="preserve"><value>Otwórz Wtyczki w menu profilu, aby zainstalować repozytorium.</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>Nie udało się zaktualizować zapisanego dodatku. Sprawdź pamięć lokalną i spróbuj ponownie.</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Dopasowania</value></data>
+  <data name="WindowsGridView" xml:space="preserve"><value>Widok siatki</value></data>
+  <data name="WindowsListView" xml:space="preserve"><value>Widok listy</value></data>
 </root>

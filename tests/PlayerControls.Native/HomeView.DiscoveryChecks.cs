@@ -1,4 +1,6 @@
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation.Peers;
+using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
 using Nuvio.Application.Library;
 using Nuvio.Application.Localization;
@@ -70,6 +72,7 @@ public sealed partial class HomeView
         query.Text = "";
         await Task.Delay(80);
         check(model.Results.Count == 4, "Clearing Library search restores all saved titles");
+        await CheckLibraryAsync(query, check);
         await profile.Saved.AddAsync(new("first", "radio", "First"));
         await profile.Saved.AddAsync(new("second", "channel", "Second"));
         await model.ReloadAsync();
@@ -95,6 +98,57 @@ public sealed partial class HomeView
         check(playTop > Navigation.ActualHeight + Navigation.Margin.Top && playTop + PlayLocal.ActualHeight <= Height,
             "Local resume stays below navigation and above the fold in a short snapped window");
         DesktopMotion.Reduced = false;
+    }
+
+    private async Task CheckLibraryAsync(TextBox query, Action<bool, string> check)
+    {
+        async Task InvokeTool(string name)
+        {
+            var peer = new ButtonAutomationPeer((Button)LibraryTools.FindName(name));
+            ((IInvokeProvider)peer.GetPattern(PatternInterface.Invoke)).Invoke();
+            await Task.Delay(100);
+            UpdateLayout();
+        }
+
+        Width = 1024;
+        Height = 680;
+        UpdateLayout();
+        await InvokeTool("Series");
+        check(model.Results.Single().Name == "Title 4" && model.LibraryCount == 4,
+            "Series keeps the full library count independent of displayed titles");
+        await InvokeTool("Movies");
+        model.FilterLibrary(model.LibraryKind, "Drama");
+        check(model.Results.Single().Name == "Title 2" && model.LibraryGenres.Count == 2,
+            "Movie and genre filters combine without hiding available genres");
+        query.Text = "Title 1";
+        await Task.Delay(80);
+        check(LibraryEmpty.Visibility == Visibility.Visible && ShowAll.Visibility == Visibility.Visible,
+            "A search with no matches offers to clear the active filters");
+        ResetFilter(ShowAll, new());
+        await Task.Delay(100);
+        check(query.Text == "" && model.Results.Count == 4, "All titles restores the query and both local filters");
+        await LibraryTools.SaveAsync(LibrarySort.TitleDescending, LibraryFilter.Unwatched);
+        check(model.Settings.Current.Sort == LibrarySort.TitleDescending && model.Results[0].Name == "Title 4",
+            "The library uses the same saved order as Settings");
+        await InvokeTool("ListMode");
+        check(ResultGrid.ItemsPanelRoot is ItemsStackPanel && ResultGrid.ContainerFromIndex(0) is GridViewItem row &&
+            row.ActualWidth > ResultGrid.ActualWidth * .9, "List view gives each title a full row");
+        await InvokeTool("GridMode");
+        Width = 376;
+        UpdateLayout();
+        await Task.Delay(100);
+        check(ResultGrid.ContainerFromIndex(1) is GridViewItem second && second.ActualWidth <= ResultGrid.ActualWidth / 2 &&
+            ((Button)LibraryTools.FindName("Kind")).Visibility == Visibility.Visible,
+            "A compact window fits two posters and keeps the type picker accessible");
+        model.FilterLibrary("series", "Drama");
+        ShowPage(SearchTab);
+        query.Text = "Title 1";
+        await Task.Delay(100);
+        check(model.Results.Single().Name == "Title 1", "Discover ignores Library type and genre");
+        ShowPage(LibraryTab);
+        check(model.Results.Single().Name == "Title 4", "Returning to Library restores its filters");
+        model.FilterLibrary(null, null);
+        await LibraryTools.SaveAsync(LibrarySort.Default, LibraryFilter.All);
     }
 }
 

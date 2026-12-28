@@ -568,4 +568,6 @@
   <data name="WindowsRepositoryHint" xml:space="preserve"><value>களஞ்சியத்தை நிறுவ சுயவிவர மெனுவில் செருகுநிரல்களைத் திறக்கவும்.</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>சேமித்த துணை நிரலைப் புதுப்பிக்க முடியவில்லை. உள்ளகச் சேமிப்பகத்தைச் சரிபார்த்து மீண்டும் முயலவும்.</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>பொருத்தங்கள்</value></data>
+  <data name="WindowsGridView" xml:space="preserve"><value>கட்டக் காட்சி</value></data>
+  <data name="WindowsListView" xml:space="preserve"><value>பட்டியல் காட்சி</value></data>
 </root>

@@ -566,4 +566,6 @@
   <data name="WindowsRepositoryHint" xml:space="preserve"><value>リポジトリをインストールするにはプロフィールメニューから「プラグイン」を開いてください。</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>保存したアドオンを更新できませんでした。ローカルストレージを確認して再試行してください。</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>一致数</value></data>
+  <data name="WindowsGridView" xml:space="preserve"><value>グリッド表示</value></data>
+  <data name="WindowsListView" xml:space="preserve"><value>リスト表示</value></data>
 </root>

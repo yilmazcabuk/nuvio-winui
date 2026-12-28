@@ -28,7 +28,12 @@ public sealed partial class HomeView
         Tabs.Spacing = side ? 18 : 0;
         SidebarSettings.Visibility = side ? Visibility.Visible : Visibility.Collapsed;
         var shortWindow = ActualHeight < 460;
-        Library.Margin = side ? new Thickness(95, shortWindow ? 12 : 52, 25, 0)
+        if (active == LibraryTab)
+        {
+            var gutter = ActualWidth switch { >= 1150 => 36, >= 760 => 26, _ => 16 };
+            Library.Margin = new Thickness((side ? 68 : 0) + gutter, side || shortWindow ? 68 : 84, gutter, 0);
+        }
+        else Library.Margin = side ? new Thickness(95, shortWindow ? 12 : 52, 25, 0)
             : new Thickness(16, shortWindow ? 68 : 88, 16, 0);
         PageTitle.FontSize = shortWindow ? 24 : 34;
         if (active != HomeTab)

@@ -568,4 +568,6 @@
   <data name="WindowsRepositoryHint" xml:space="preserve"><value>Ανοίξτε τις προσθήκες από το μενού προφίλ για να εγκαταστήσετε ένα αποθετήριο.</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>Αδυναμία ενημέρωσης του αποθηκευμένου πρόσθετου. Ελέγξτε τον τοπικό χώρο αποθήκευσης και δοκιμάστε ξανά.</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Αντιστοιχίσεις</value></data>
+  <data name="WindowsGridView" xml:space="preserve"><value>Προβολή πλέγματος</value></data>
+  <data name="WindowsListView" xml:space="preserve"><value>Προβολή λίστας</value></data>
 </root>

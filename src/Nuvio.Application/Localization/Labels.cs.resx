@@ -570,4 +570,6 @@
   <data name="WindowsRepositoryHint" xml:space="preserve"><value>Chcete-li nainstalovat repozitář, otevřete Pluginy v nabídce profilu.</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>Uložený doplněk nelze aktualizovat. Zkontrolujte místní úložiště a zkuste to znovu.</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Shody</value></data>
+  <data name="WindowsGridView" xml:space="preserve"><value>Zobrazení v mřížce</value></data>
+  <data name="WindowsListView" xml:space="preserve"><value>Zobrazení v seznamu</value></data>
 </root>

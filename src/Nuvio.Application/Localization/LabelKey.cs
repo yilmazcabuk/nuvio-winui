@@ -564,4 +564,6 @@ public enum LabelKey
     WindowsRepositoryHint,
     WindowsAddonError,
     WindowsTimingMatches,
+    WindowsGridView,
+    WindowsListView,
 }

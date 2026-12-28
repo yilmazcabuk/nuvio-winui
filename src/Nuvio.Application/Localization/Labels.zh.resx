@@ -566,4 +566,6 @@
   <data name="WindowsRepositoryHint" xml:space="preserve"><value>从个人资料菜单打开“插件”即可安装仓库。</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>无法更新已保存的扩展。请检查本地存储后重试。</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>匹配数</value></data>
+  <data name="WindowsGridView" xml:space="preserve"><value>网格视图</value></data>
+  <data name="WindowsListView" xml:space="preserve"><value>列表视图</value></data>
 </root>

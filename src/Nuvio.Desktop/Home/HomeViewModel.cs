@@ -23,6 +23,22 @@ internal class TitleCard(LibraryEntry entry)
 {
     public LibraryEntry Entry => entry;
     public string Name => entry.Title.Name;
+    public Visibility Watched => entry.WasWatched ? Visibility.Visible : Visibility.Collapsed;
+    public string LibraryMetadata
+    {
+        get
+        {
+            var kind = entry.Title.CatalogType() switch
+            {
+                "movie" => UiStrings.Current[LabelKey.MediaMovie],
+                "series" => UiStrings.Current[LabelKey.MediaSeries],
+                _ => entry.File != null ? UiStrings.Current[LabelKey.WindowsLocalVideo] : entry.Title.ContentType
+            };
+            return string.IsNullOrWhiteSpace(entry.Title.ReleaseInfo) ? kind : $"{entry.Title.ReleaseInfo}  ·  {kind}";
+        }
+    }
+    public string LibraryLabel => entry.WasWatched
+        ? $"{Name}, {LibraryMetadata}, {UiStrings.Current[LabelKey.LibraryWatchedFilterWatched]}" : $"{Name}, {LibraryMetadata}";
     public string EpisodeLabel => entry.NextEpisode is { } next
         ? UiStrings.Current.Format(LabelKey.ComposePlayerEpisodeCodeFull, next.Season, next.Number)
         : entry.Progress?.Session is { SeasonNumber: int s, EpisodeNumber: int e }
@@ -209,6 +225,7 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
         var updated = await library.LoadProfileAsync(catalog, saved, fixtures, lifetime.Token);
         if (lifetime.IsCancellationRequested || generation != request) return;
         entries = updated;
+        RefreshLibraryOptions();
         var cards = Cards(entries);
         if (preserveBanner && Featured is { } visible && visible.Entry.File == null)
         {
@@ -226,8 +243,7 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
 
     public void ApplySettings()
     {
-        var collection = LibraryQuery.Saved(entries, settings.Current);
-        Saved = ReferenceEquals(collection, entries) ? Shelf : Cards(collection);
+        ProjectSaved();
         Results = Filter();
         RefreshNextUp();
         OnPropertyChanged(string.Empty);
@@ -335,8 +351,7 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
     private IReadOnlyList<TitleCard> Filter()
     {
         if (searching) return string.IsNullOrWhiteSpace(search) ? DiscoverCards() : SearchCards();
-        if (string.IsNullOrWhiteSpace(search)) return Saved;
-        return Cards(LibraryQuery.Search(Saved.Select(card => card.Entry).ToArray(), search));
+        return LibraryCards();
     }
 
     private void FilterResults()

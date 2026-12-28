@@ -1,8 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Nuvio.Application.Accounts;
 using Nuvio.Application.Localization;
-using Nuvio.Domain.Settings;
 
 namespace Nuvio.Desktop.Home;
 
@@ -19,22 +17,7 @@ public sealed partial class HomeView
         var width = Math.Max(0, args.NewSize.Width - 16);
         ResultHeader.Width = SearchHint.Width = width;
         UpdateFilterLayout();
-
-        var columns = width switch { >= 800 => 5, >= 460 => 3, >= 260 => 2, _ => 1 };
-        if (LibraryActions.ColumnDefinitions.Count == columns && LibraryActions.RowDefinitions.Count > 0) return;
-        LibraryActions.ColumnDefinitions.Clear();
-        LibraryActions.RowDefinitions.Clear();
-        for (var i = 0; i < columns; i++) LibraryActions.ColumnDefinitions.Add(new ColumnDefinition());
-        for (var i = 0; i < LibraryActions.Children.Count; i++)
-        {
-            var action = (Button)LibraryActions.Children[i];
-            if (i % columns == 0) LibraryActions.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            Grid.SetColumn(action, i % columns);
-            Grid.SetRow(action, i / columns);
-            action.Height = double.NaN;
-            action.MinHeight = 44;
-            action.ContentTemplate = (DataTemplate)Microsoft.UI.Xaml.Application.Current.Resources["WrappedControlLabel"];
-        }
+        SizeLibraryItems();
     }
 
     private void ShowFilters(object sender, RoutedEventArgs args)
@@ -57,50 +40,6 @@ public sealed partial class HomeView
             (Genres.SelectedIndex > 0 ? 1 : 0);
         var title = UiStrings.Current[LabelKey.WindowsFilters];
         ToggleFilters.Content = count == 0 ? title : $"{title} ({count})";
-    }
-
-    private void UpdateLibrarySummary()
-    {
-        var preferences = model.Settings.Current;
-        var ui = UiStrings.Current;
-        var sort = ui[preferences.Sort switch
-        {
-            LibrarySort.AddedAscending => LabelKey.LibrarySortAddedAsc,
-            LibrarySort.AddedDescending => LabelKey.LibrarySortAddedDesc,
-            LibrarySort.TitleAscending => LabelKey.LibrarySortTitleAsc,
-            LibrarySort.TitleDescending => LabelKey.LibrarySortTitleDesc,
-            _ => LabelKey.SettingsContinueWatchingSortModeDefault
-        }];
-        var filter = ui[preferences.Filter switch
-        {
-            LibraryFilter.Watched => LabelKey.LibraryWatchedFilterWatched,
-            LibraryFilter.Unwatched => LabelKey.LibraryWatchedFilterUnwatched,
-            _ => LabelKey.LibraryWatchedFilterAll
-        }];
-        LibrarySummary.Text = $"{ui[LabelKey.SettingsContinueWatchingSortModeTitle]} · {sort}    /    {filter}";
-        ShowAll.Visibility = preferences.Filter == LibraryFilter.All ? Visibility.Collapsed : Visibility.Visible;
-        EmptyResults.Text = active == LibraryTab && !model.Entries.Any(entry => entry.InLibrary)
-            ? $"{ui[LabelKey.LibraryEmptyTitle]}\n{ui[LabelKey.WindowsGuestHint]}" : ui[LabelKey.CatalogEmptyTitle];
-    }
-
-    private async void ResetFilter(object sender, RoutedEventArgs args)
-    {
-        ShowAll.IsEnabled = false;
-        try
-        {
-            var original = model.Settings.Current;
-            await model.Settings.SaveDraftAsync(original, original with { Filter = LibraryFilter.All }, model.Lifetime);
-            if (model.Lifetime.IsCancellationRequested) return;
-            model.ApplySettings();
-            model.RequestSync(ProfileResources.Preferences);
-            if (active == LibraryTab) ResultGrid.Focus(FocusState.Programmatic);
-        }
-        catch (OperationCanceledException) when (model.Lifetime.IsCancellationRequested) { }
-        catch (Exception error) when (error is InvalidDataException or IOException or UnauthorizedAccessException)
-        {
-            model.Error = UiStrings.Current[LabelKey.WindowsLibraryFilterFailed];
-        }
-        finally { ShowAll.IsEnabled = true; }
     }
 
     private void BrowseCatalog(object sender, RoutedEventArgs args)

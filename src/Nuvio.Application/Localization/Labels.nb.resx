@@ -568,4 +568,6 @@
   <data name="WindowsRepositoryHint" xml:space="preserve"><value>Åpne Utvidelser i profilmenyen for å installere et arkiv.</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>Kunne ikke oppdatere det lagrede tillegget. Kontroller lokal lagring og prøv igjen.</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Treff</value></data>
+  <data name="WindowsGridView" xml:space="preserve"><value>Rutenettvisning</value></data>
+  <data name="WindowsListView" xml:space="preserve"><value>Listevisning</value></data>
 </root>

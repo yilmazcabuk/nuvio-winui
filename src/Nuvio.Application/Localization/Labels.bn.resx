@@ -568,4 +568,6 @@
   <data name="WindowsRepositoryHint" xml:space="preserve"><value>সংগ্রহশালা ইনস্টল করতে প্রোফাইল মেনু থেকে প্লাগইন খুলুন।</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>সংরক্ষিত অ্যাড-অন আপডেট করা যায়নি। স্থানীয় স্টোরেজ পরীক্ষা করে আবার চেষ্টা করুন।</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>মিল</value></data>
+  <data name="WindowsGridView" xml:space="preserve"><value>গ্রিড ভিউ</value></data>
+  <data name="WindowsListView" xml:space="preserve"><value>তালিকা ভিউ</value></data>
 </root>

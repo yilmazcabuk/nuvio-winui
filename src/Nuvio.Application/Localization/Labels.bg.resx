@@ -568,4 +568,6 @@
   <data name="WindowsRepositoryHint" xml:space="preserve"><value>Отворете „Приставки“ от менюто на профила, за да инсталирате хранилище.</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>Неуспешно обновяване на добавката. Проверете локалното хранилище и опитайте отново.</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Съвпадения</value></data>
+  <data name="WindowsGridView" xml:space="preserve"><value>Изглед като мрежа</value></data>
+  <data name="WindowsListView" xml:space="preserve"><value>Изглед като списък</value></data>
 </root>

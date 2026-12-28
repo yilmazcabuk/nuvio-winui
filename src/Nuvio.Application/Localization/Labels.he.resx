@@ -570,4 +570,6 @@
   <data name="WindowsRepositoryHint" xml:space="preserve"><value>להתקנת מאגר יש לפתוח את התוספים מתפריט הפרופיל.</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>לא ניתן לעדכן את התוסף השמור. יש לבדוק את האחסון המקומי ולנסות שוב.</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>התאמות</value></data>
+  <data name="WindowsGridView" xml:space="preserve"><value>תצוגת רשת</value></data>
+  <data name="WindowsListView" xml:space="preserve"><value>תצוגת רשימה</value></data>
 </root>

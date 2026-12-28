@@ -576,4 +576,6 @@
   <data name="WindowsRepositoryHint" xml:space="preserve"><value>افتح المكونات الإضافية من قائمة الملف الشخصي لتثبيت مستودع.</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>تعذّر تحديث الإضافة المحفوظة. تحقق من التخزين المحلي وأعد المحاولة.</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>التطابقات</value></data>
+  <data name="WindowsGridView" xml:space="preserve"><value>عرض الشبكة</value></data>
+  <data name="WindowsListView" xml:space="preserve"><value>عرض القائمة</value></data>
 </root>

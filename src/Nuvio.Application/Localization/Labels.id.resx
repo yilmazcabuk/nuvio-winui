@@ -566,4 +566,6 @@
   <data name="WindowsRepositoryHint" xml:space="preserve"><value>Buka Plugin dari menu profil untuk memasang repositori.</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>Add-on tersimpan gagal diperbarui. Periksa penyimpanan lokal dan coba lagi.</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Kecocokan</value></data>
+  <data name="WindowsGridView" xml:space="preserve"><value>Tampilan kisi</value></data>
+  <data name="WindowsListView" xml:space="preserve"><value>Tampilan daftar</value></data>
 </root>

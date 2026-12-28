@@ -1,0 +1,75 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Nuvio.Application.Localization;
+using Nuvio.Domain.Settings;
+
+namespace Nuvio.Desktop.Home;
+
+public sealed partial class HomeView
+{
+    private void ChangeLibraryLayout()
+    {
+        var library = active == LibraryTab;
+        LibraryTools.Visibility = library ? Visibility.Visible : Visibility.Collapsed;
+        DiscoverHeading.Visibility = ResultHeader.Visibility = library ? Visibility.Collapsed : Visibility.Visible;
+        ResultGrid.Margin = library ? new Thickness(-8, 14, -8, 0) : default;
+        var (template, panel) = !library ? ("Poster", "DiscoverCovers") :
+            LibraryTools.ListView ? ("LibraryRow", "LibraryRows") : ("LibraryPoster", "LibraryCovers");
+        ResultGrid.ItemTemplate = (DataTemplate)Resources[template];
+        ResultGrid.ItemContainerStyle = (Style)Resources[library ? "LibraryItem" : "PosterItem"];
+        ResultGrid.ItemsPanel = (ItemsPanelTemplate)Resources[panel];
+    }
+
+    private void ResultsLoaded(object sender, RoutedEventArgs args) => SizeLibraryItems();
+
+    private void SizeLibraryItems()
+    {
+        if (active != LibraryTab || ResultGrid.ItemsPanelRoot is not ItemsWrapGrid panel) return;
+
+        // Use complete columns of equal 2:3 covers, with room for the native scrollbar.
+        if (ResultGrid.ActualWidth <= 4) return;
+        var available = ResultGrid.ActualWidth - 4;
+        var columns = Math.Max(1, (int)Math.Round(available / 194));
+        var width = Math.Floor(available / columns);
+        panel.ItemWidth = width;
+        panel.ItemHeight = Math.Max(90, Math.Round((width - 16) * 1.5) + 73);
+        panel.InvalidateMeasure();
+    }
+
+    private void RefreshLibrary()
+    {
+        if (active == HomeTab) return;
+        var empty = active == LibraryTab && model.Results.Count == 0;
+        ResultGrid.Visibility = empty ? Visibility.Collapsed : Visibility.Visible;
+        LibraryEmpty.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
+        if (active != LibraryTab) return;
+        LibraryTools.Refresh();
+        var firstRun = model.LibraryCount == 0;
+        LibraryMessage.Text = UiStrings.Current[firstRun ? LabelKey.LibraryEmptyTitle : LabelKey.CatalogEmptyTitle];
+        BrowseTitles.Content = model.Populated == Visibility.Visible
+            ? UiStrings.Current[LabelKey.ComposeSearchDiscoverTitle] : model.ProviderLabel;
+        EmptySymbol.Glyph = firstRun ? "\uE768" : "\uE721";
+        LibraryHint.Visibility = BrowseTitles.Visibility = firstRun ? Visibility.Visible : Visibility.Collapsed;
+        ShowAll.Visibility = empty && !firstRun ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void DiscoverTitles(object sender, RoutedEventArgs args)
+    {
+        if (model.Populated == Visibility.Visible) ShowPage(SearchTab);
+        else ConfigureProvider(sender, args);
+    }
+
+    private async void ResetFilter(object sender, RoutedEventArgs args)
+    {
+        ShowAll.IsEnabled = false;
+        try
+        {
+            if (!await LibraryTools.SaveAsync(model.Settings.Current.Sort, LibraryFilter.All) || active != LibraryTab) return;
+            model.FilterLibrary(null, null);
+            Search("");
+            BackChanged?.Invoke();
+            ResultGrid.Focus(FocusState.Programmatic);
+        }
+        finally { ShowAll.IsEnabled = true; }
+    }
+}

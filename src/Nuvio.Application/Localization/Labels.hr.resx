@@ -570,4 +570,6 @@
   <data name="WindowsRepositoryHint" xml:space="preserve"><value>Za instalaciju repozitorija otvorite dodatke u izborniku profila.</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>Spremljeni dodatak nije moguće ažurirati. Provjerite lokalnu pohranu i pokušajte ponovno.</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Podudaranja</value></data>
+  <data name="WindowsGridView" xml:space="preserve"><value>Prikaz u mreži</value></data>
+  <data name="WindowsListView" xml:space="preserve"><value>Prikaz na popisu</value></data>
 </root>

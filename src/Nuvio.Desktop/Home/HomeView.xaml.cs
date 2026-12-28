@@ -74,6 +74,8 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         settingsPicker = new WindowsSettingsPicker(owner);
         InitializeComponent();
         Avatar = new ProfileButton(this, model);
+        LibraryTools.Attach(this, model);
+        LibraryTools.ViewChanged += ChangeLibraryLayout;
         AddHandler(PointerPressedEvent, new PointerEventHandler(DismissOutsideResume), true);
         HeroImage.PictureChanged += ShowHeroImage;
         TitleArtwork.PictureChanged += available =>
@@ -123,6 +125,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
                 ApplyPreferences();
             if (string.IsNullOrEmpty(change.PropertyName) || change.PropertyName == nameof(model.Featured))
                 RefreshDots();
+            if (change.PropertyName is nameof(model.Results) or nameof(model.Populated)) RefreshLibrary();
             if (change.PropertyName == nameof(model.NoResults)) RevealSearchResults();
             Alert.IsOpen = model.Error.Length > 0;
         };
@@ -133,7 +136,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
     private void ApplyPreferences()
     {
         ApplyProfileAppearance();
-        UpdateLibrarySummary();
+        RefreshLibrary();
         LayoutNavigation();
         var current = model.Settings.Current;
         ApplyCardStyle();
@@ -298,10 +301,10 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         var search = ReferenceEquals(SearchTab, page);
         Front.Visibility = home ? Visibility.Visible : Visibility.Collapsed;
         Library.Visibility = home ? Visibility.Collapsed : Visibility.Visible;
-        Open.Visibility = search ? Visibility.Collapsed : Visibility.Visible;
         model.Search(query ?? (changed || search ? "" : SearchText), search);
         RefreshSearches();
-        UpdateLibrarySummary();
+        if (changed && !home) ChangeLibraryLayout();
+        RefreshLibrary();
         UpdateCatalogFilters();
         if (changed) DesktopMotion.Reveal(home ? Front : Library, offsetY: 5);
         if (changed) BackChanged?.Invoke();
@@ -382,7 +385,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         else if (dialog.SyncRequested && model.CanSync == Visibility.Visible) SyncRequested?.Invoke();
     }
 
-    private async void ManageCollections(object sender, RoutedEventArgs args)
+    internal async void ManageCollections(object sender, RoutedEventArgs args)
     {
         if (model.Lifetime.IsCancellationRequested || settingsOpen) return;
         settingsOpen = true;
@@ -436,10 +439,10 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         if (active != HomeTab && model.Results.Count > 0) ResultGrid.Focus(FocusState.Keyboard);
     }
 
-    private void ConfigureProvider(object sender, RoutedEventArgs args) => ProviderRequested?.Invoke();
+    internal void ConfigureProvider(object sender, RoutedEventArgs args) => ProviderRequested?.Invoke();
     internal void SignOut(object sender, RoutedEventArgs args) => ExitRequested?.Invoke();
     internal void Switch(object sender, RoutedEventArgs args) => SwitchRequested?.Invoke();
-    private void Pick(object sender, RoutedEventArgs args) => OpenRequested?.Invoke();
+    internal void Pick(object sender, RoutedEventArgs args) => OpenRequested?.Invoke();
     private void Expand(object sender, RoutedEventArgs args) => FullscreenRequested?.Invoke();
     private void DismissError(InfoBar sender, InfoBarClosedEventArgs args) => model.Error = "";
 }
