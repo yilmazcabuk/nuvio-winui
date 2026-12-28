@@ -1,4 +1,5 @@
 using System.Net;
+using Nuvio.Application.Catalog;
 using Nuvio.Application.Library;
 using Nuvio.Application.Streams;
 using Nuvio.Domain.Accounts;
@@ -209,6 +210,102 @@ public sealed class ProfileCatalogTests : IDisposable
         Assert.Equal("Eclipse", Assert.Single(Assert.Single(search.Rows).Titles).Name);
         await catalog.CacheAsync(catalog.Installed, search, default);
         Assert.Empty((await Store().ReadAsync(default))!.Titles);
+    }
+
+    [Fact]
+    public async Task ImportedAddonsRecoverSearchBeforeSlowerProvidersFinish()
+    {
+        var transport = new ImportedAddons();
+        using var provider = new AddonStreamProvider(transport);
+        var catalog = new ProfileCatalog(new(provider), Store());
+        await Store().ReplaceAsync(new SavedCatalog("https://slow.test", [new("old", "movie", "Offline")])
+        {
+            Others =
+            [
+                new("https://v3-cinemeta.strem.io", []),
+                new("https://stream.test", []),
+                new("https://disabled.test", []) { Enabled = false }
+            ]
+        }, default);
+        await catalog.RestoreAsync();
+        var snapshot = catalog.Installed;
+        var search = new CatalogSearch(catalog.Streams.Pages!, snapshot);
+        var searchable = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var recovery = catalog.LoadMissingManifestsAsync(item =>
+        {
+            if (item.Catalogs.Any(c => c.SupportsSearch)) searchable.TrySetResult();
+        }, default);
+        await searchable.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.False(recovery.IsCompleted);
+        Assert.Equal("Offline", Assert.Single(catalog.Discover([])).Name);
+        IReadOnlyList<LibraryTitle> found = [];
+        await search.SearchAsync("Planet Earth", (titles, failed) =>
+        {
+            Assert.False(failed);
+            found = titles;
+        }, default);
+        Assert.Equal(["movie", "series"], found.Select(t => t.ContentType));
+        transport.Slow.SetResult(new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));
+        await recovery;
+        Assert.Same(snapshot, catalog.Installed);
+        Assert.Equal(5, transport.Requests.Count);
+        Assert.DoesNotContain(transport.Requests, uri => uri.Host == "disabled.test");
+
+        var restart = new ProfileCatalog(new(provider), Store());
+        await restart.RestoreAsync();
+        Assert.Equal([false, true, true, false], restart.Installed.Select(item => item.ManifestLoaded));
+        Assert.Empty(restart.Installed[1].Titles); // Search results never become the home cache.
+        Assert.False(restart.Installed[3].Enabled);
+        await restart.RemoveAsync(restart.Installed[0]);
+        await restart.LoadMissingManifestsAsync(_ => Assert.Fail("Unexpected manifest load"), default);
+        Assert.Equal(5, transport.Requests.Count);
+        Assert.Equal(2, new CatalogFeed(restart.Streams.Pages!, restart.Installed, "planet").Rows.Count);
+    }
+
+    [Fact]
+    public async Task RemovingAnImportedProviderSuppressesLateManifestResults()
+    {
+        var transport = new ImportedAddons();
+        using var provider = new AddonStreamProvider(transport);
+        var catalog = new ProfileCatalog(new(provider), Store());
+        await Store().ReplaceAsync(new("https://slow.test", []), default);
+        await catalog.RestoreAsync();
+        var request = catalog.LoadMissingManifestsAsync(_ => Assert.Fail("Obsolete provider"), default);
+        Assert.Single(transport.Requests);
+        await catalog.RemoveAsync(catalog.Installed[0]);
+        transport.Slow.SetResult(ImportedAddons.Searchable());
+        await request;
+        Assert.Empty(catalog.Installed);
+        Assert.Null(await Store().ReadAsync(default));
+    }
+
+    private sealed class ImportedAddons : HttpMessageHandler
+    {
+        public List<Uri> Requests { get; } = [];
+        public TaskCompletionSource<HttpResponseMessage> Slow { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public static HttpResponseMessage Searchable() => Json("""
+            {"catalogs":[
+                {"type":"movie","id":"top","extra":[{"name":"search","isRequired":false}]},
+                {"type":"series","id":"top","extraSupported":["search"]}
+            ]}
+            """);
+        private static HttpResponseMessage Json(string body) => new(HttpStatusCode.OK) { Content = new StringContent(body) };
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            var uri = request.RequestUri!;
+            Requests.Add(uri);
+            if (uri.Host == "slow.test") return Slow.Task;
+            return Task.FromResult(uri.AbsoluteUri switch
+            {
+                "https://stream.test/manifest.json" => Json("""{"resources":["stream"]}"""),
+                "https://v3-cinemeta.strem.io/manifest.json" => Searchable(),
+                "https://v3-cinemeta.strem.io/catalog/movie/top/search=Planet%20Earth.json" or
+                "https://v3-cinemeta.strem.io/catalog/series/top/search=Planet%20Earth.json" =>
+                    Json("""{"metas":[{"id":"tt123","name":"Planet Earth"}]}"""),
+                _ => throw new Xunit.Sdk.XunitException("Unexpected provider request")
+            });
+        }
     }
 
     [Fact]
