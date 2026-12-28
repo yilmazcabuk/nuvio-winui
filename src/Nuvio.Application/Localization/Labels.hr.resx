@@ -61,6 +61,9 @@
   <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>Gledate</value></data>
   <data name="ComposeProfileAddProfile" xml:space="preserve"><value>Dodaj profil</value></data>
   <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>Istraži</value></data>
+  <data name="ComposeSearchEmptyFailedTitle" xml:space="preserve"><value>Pretraživanje nije uspjelo</value></data>
+  <data name="ComposeSearchEmptyNoActiveAddonsTitle" xml:space="preserve"><value>Nema aktivnih dodataka</value></data>
+  <data name="ComposeSearchEmptyNoSearchCatalogsTitle" xml:space="preserve"><value>Nema pretraživih kataloga</value></data>
   <data name="ComposeSearchRecentSearches" xml:space="preserve"><value>Nedavna pretraživanja</value></data>
   <data name="ComposeSettingsPageContinueWatching" xml:space="preserve"><value>Nastavi gledati</value></data>
   <data name="ComposeSettingsPageMediaServers" xml:space="preserve"><value>Medijski poslužitelji</value></data>

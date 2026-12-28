@@ -64,6 +64,9 @@
   <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>আপনি দেখছেন</value></data>
   <data name="ComposeProfileAddProfile" xml:space="preserve"><value>প্রোফাইল যোগ করুন</value></data>
   <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>ডিসকভার</value></data>
+  <data name="ComposeSearchEmptyFailedTitle" xml:space="preserve"><value>সার্চ ব্যর্থ</value></data>
+  <data name="ComposeSearchEmptyNoActiveAddonsTitle" xml:space="preserve"><value>কোনো সক্রিয় অ্যাডন নেই</value></data>
+  <data name="ComposeSearchEmptyNoSearchCatalogsTitle" xml:space="preserve"><value>কোনো সার্চযোগ্য ক্যাটালগ নেই</value></data>
   <data name="ComposeSearchRecentSearches" xml:space="preserve"><value>সাম্প্রতিক সার্চ</value></data>
   <data name="ComposeSettingsPageContinueWatching" xml:space="preserve"><value>দেখা চালিয়ে যান</value></data>
   <data name="ComposeSettingsPageMediaServers" xml:space="preserve"><value>মিডিয়া সার্ভার</value></data>

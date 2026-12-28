@@ -66,6 +66,9 @@
   <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>Most ezt nézed</value></data>
   <data name="ComposeProfileAddProfile" xml:space="preserve"><value>Profil hozzáadása</value></data>
   <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>Felfedezés</value></data>
+  <data name="ComposeSearchEmptyFailedTitle" xml:space="preserve"><value>Sikertelen keresés</value></data>
+  <data name="ComposeSearchEmptyNoActiveAddonsTitle" xml:space="preserve"><value>Nincsenek aktív kiegészítők</value></data>
+  <data name="ComposeSearchEmptyNoSearchCatalogsTitle" xml:space="preserve"><value>Nincsenek kereshető katalógusok</value></data>
   <data name="ComposeSearchRecentSearches" xml:space="preserve"><value>Legutóbbi keresések</value></data>
   <data name="ComposeSettingsPageContinueWatching" xml:space="preserve"><value>Nézés folytatása</value></data>
   <data name="ComposeSettingsPageMediaServers" xml:space="preserve"><value>Médiakiszolgálók</value></data>

@@ -62,6 +62,9 @@
   <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>Du ser på</value></data>
   <data name="ComposeProfileAddProfile" xml:space="preserve"><value>Legg til profil</value></data>
   <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>Oppdag</value></data>
+  <data name="ComposeSearchEmptyFailedTitle" xml:space="preserve"><value>Søk mislyktes</value></data>
+  <data name="ComposeSearchEmptyNoActiveAddonsTitle" xml:space="preserve"><value>Ingen aktive tillegg</value></data>
+  <data name="ComposeSearchEmptyNoSearchCatalogsTitle" xml:space="preserve"><value>Ingen søkbare kataloger</value></data>
   <data name="ComposeSearchRecentSearches" xml:space="preserve"><value>Nylige søk</value></data>
   <data name="ComposeSettingsPageContinueWatching" xml:space="preserve"><value>Fortsett å se</value></data>
   <data name="ComposeSettingsPagePlayback" xml:space="preserve"><value>Avspilling</value></data>

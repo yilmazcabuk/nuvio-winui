@@ -64,6 +64,9 @@
   <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>Vizionezi</value></data>
   <data name="ComposeProfileAddProfile" xml:space="preserve"><value>Adaugă profil</value></data>
   <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>Descoperă</value></data>
+  <data name="ComposeSearchEmptyFailedTitle" xml:space="preserve"><value>Căutarea a eșuat</value></data>
+  <data name="ComposeSearchEmptyNoActiveAddonsTitle" xml:space="preserve"><value>Nicio extensie activă</value></data>
+  <data name="ComposeSearchEmptyNoSearchCatalogsTitle" xml:space="preserve"><value>Niciun catalog căutabil</value></data>
   <data name="ComposeSearchRecentSearches" xml:space="preserve"><value>Căutări recente</value></data>
   <data name="ComposeSettingsPageContinueWatching" xml:space="preserve"><value>Continuă vizionarea</value></data>
   <data name="ComposeSettingsPagePlayback" xml:space="preserve"><value>Redare</value></data>

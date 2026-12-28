@@ -66,6 +66,9 @@
   <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>Stai guardando</value></data>
   <data name="ComposeProfileAddProfile" xml:space="preserve"><value>Aggiungi profilo</value></data>
   <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>Scopri</value></data>
+  <data name="ComposeSearchEmptyFailedTitle" xml:space="preserve"><value>Ricerca fallita</value></data>
+  <data name="ComposeSearchEmptyNoActiveAddonsTitle" xml:space="preserve"><value>Nessun addon attivo</value></data>
+  <data name="ComposeSearchEmptyNoSearchCatalogsTitle" xml:space="preserve"><value>Nessun catalogo consultabile</value></data>
   <data name="ComposeSearchRecentSearches" xml:space="preserve"><value>Ricerche recenti</value></data>
   <data name="ComposeSettingsPageContinueWatching" xml:space="preserve"><value>Continua a guardare</value></data>
   <data name="ComposeSettingsPageMediaServers" xml:space="preserve"><value>Server multimediali</value></data>

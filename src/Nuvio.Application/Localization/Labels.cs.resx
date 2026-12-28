@@ -60,6 +60,9 @@
   <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>Sledujete</value></data>
   <data name="ComposeProfileAddProfile" xml:space="preserve"><value>Přidat profil</value></data>
   <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>Objevovat</value></data>
+  <data name="ComposeSearchEmptyFailedTitle" xml:space="preserve"><value>Vyhledávání selhalo</value></data>
+  <data name="ComposeSearchEmptyNoActiveAddonsTitle" xml:space="preserve"><value>Žádné aktivní doplňky</value></data>
+  <data name="ComposeSearchEmptyNoSearchCatalogsTitle" xml:space="preserve"><value>Žádné prohledávatelné katalogy</value></data>
   <data name="ComposeSearchRecentSearches" xml:space="preserve"><value>Nedávná hledání</value></data>
   <data name="ComposeSettingsPageContinueWatching" xml:space="preserve"><value>Pokračovat ve sledování</value></data>
   <data name="ComposeSettingsPagePlayback" xml:space="preserve"><value>Přehrávání</value></data>

@@ -71,6 +71,9 @@
   <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>You're watching</value><comment>compose_player_youre_watching</comment></data>
   <data name="ComposeProfileAddProfile" xml:space="preserve"><value>Add Profile</value><comment>compose_profile_add_profile</comment></data>
   <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>Discover</value><comment>compose_search_discover_title</comment></data>
+  <data name="ComposeSearchEmptyFailedTitle" xml:space="preserve"><value>Search failed</value><comment>compose_search_empty_failed_title</comment></data>
+  <data name="ComposeSearchEmptyNoActiveAddonsTitle" xml:space="preserve"><value>No active addons</value><comment>compose_search_empty_no_active_addons_title</comment></data>
+  <data name="ComposeSearchEmptyNoSearchCatalogsTitle" xml:space="preserve"><value>No searchable catalogs</value><comment>compose_search_empty_no_search_catalogs_title</comment></data>
   <data name="ComposeSearchRecentSearches" xml:space="preserve"><value>Recent searches</value><comment>compose_search_recent_searches</comment></data>
   <data name="ComposeSettingsPageContinueWatching" xml:space="preserve"><value>Continue Watching</value><comment>compose_settings_page_continue_watching</comment></data>
   <data name="ComposeSettingsPageMediaServers" xml:space="preserve"><value>Media servers</value><comment>compose_settings_page_media_servers</comment></data>

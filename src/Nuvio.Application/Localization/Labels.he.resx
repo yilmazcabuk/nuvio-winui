@@ -68,6 +68,9 @@
   <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>על המסך עכשיו</value></data>
   <data name="ComposeProfileAddProfile" xml:space="preserve"><value>הוספת פרופיל</value></data>
   <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>גילוי</value></data>
+  <data name="ComposeSearchEmptyFailedTitle" xml:space="preserve"><value>החיפוש נכשל</value></data>
+  <data name="ComposeSearchEmptyNoActiveAddonsTitle" xml:space="preserve"><value>אין תוספים פעילים</value></data>
+  <data name="ComposeSearchEmptyNoSearchCatalogsTitle" xml:space="preserve"><value>אין קטלוגים הניתנים לחיפוש</value></data>
   <data name="ComposeSearchRecentSearches" xml:space="preserve"><value>חיפושים אחרונים</value></data>
   <data name="ComposeSettingsPageContinueWatching" xml:space="preserve"><value>המשך צפייה</value></data>
   <data name="ComposeSettingsPageMediaServers" xml:space="preserve"><value>שרתי מדיה</value></data>

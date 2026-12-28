@@ -61,6 +61,9 @@
   <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>آپ دیکھ رہے ہیں</value></data>
   <data name="ComposeProfileAddProfile" xml:space="preserve"><value>پروفائل شامل کریں</value></data>
   <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>Discover</value></data>
+  <data name="ComposeSearchEmptyFailedTitle" xml:space="preserve"><value>تلاش ناکام رہی</value></data>
+  <data name="ComposeSearchEmptyNoActiveAddonsTitle" xml:space="preserve"><value>کوئی فعال Addon نہیں</value></data>
+  <data name="ComposeSearchEmptyNoSearchCatalogsTitle" xml:space="preserve"><value>کوئی قابلِ تلاش کیٹلاگ نہیں</value></data>
   <data name="ComposeSearchRecentSearches" xml:space="preserve"><value>حالیہ تلاشیں</value></data>
   <data name="ComposeSettingsPageContinueWatching" xml:space="preserve"><value>دیکھنا جاری رکھیں</value></data>
   <data name="ComposeSettingsPagePlayback" xml:space="preserve"><value>پلے بیک</value></data>

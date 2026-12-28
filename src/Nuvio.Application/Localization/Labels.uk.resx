@@ -64,6 +64,9 @@
   <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>Ви дивитеся</value></data>
   <data name="ComposeProfileAddProfile" xml:space="preserve"><value>Додати профіль</value></data>
   <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>Огляд</value></data>
+  <data name="ComposeSearchEmptyFailedTitle" xml:space="preserve"><value>Помилка пошуку</value></data>
+  <data name="ComposeSearchEmptyNoActiveAddonsTitle" xml:space="preserve"><value>Немає активних аддонів</value></data>
+  <data name="ComposeSearchEmptyNoSearchCatalogsTitle" xml:space="preserve"><value>Немає каталогів із пошуком</value></data>
   <data name="ComposeSearchRecentSearches" xml:space="preserve"><value>Нещодавні пошуки</value></data>
   <data name="ComposeSettingsPageContinueWatching" xml:space="preserve"><value>Продовжити перегляд</value></data>
   <data name="ComposeSettingsPagePlayback" xml:space="preserve"><value>Відтворення</value></data>

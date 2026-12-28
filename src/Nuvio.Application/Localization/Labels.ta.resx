@@ -64,6 +64,9 @@
   <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>நீங்கள் பார்க்கிறீர்கள்</value></data>
   <data name="ComposeProfileAddProfile" xml:space="preserve"><value>சுயவிவரத்தைச் சேர்</value></data>
   <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>கண்டறி</value></data>
+  <data name="ComposeSearchEmptyFailedTitle" xml:space="preserve"><value>தேடல் தோல்வியடைந்தது</value></data>
+  <data name="ComposeSearchEmptyNoActiveAddonsTitle" xml:space="preserve"><value>செயலில் உள்ள துணைநிரல்கள் இல்லை</value></data>
+  <data name="ComposeSearchEmptyNoSearchCatalogsTitle" xml:space="preserve"><value>தேடக்கூடிய பட்டியல்கள் இல்லை</value></data>
   <data name="ComposeSearchRecentSearches" xml:space="preserve"><value>சமீபத்திய தேடல்கள்</value></data>
   <data name="ComposeSettingsPageContinueWatching" xml:space="preserve"><value>தொடர்ந்து பார்ப்பவை</value></data>
   <data name="ComposeSettingsPageMediaServers" xml:space="preserve"><value>ஊடக சேவையகங்கள்</value></data>

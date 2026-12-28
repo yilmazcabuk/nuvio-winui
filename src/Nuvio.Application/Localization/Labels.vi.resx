@@ -65,6 +65,9 @@
   <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>Bạn đang xem</value></data>
   <data name="ComposeProfileAddProfile" xml:space="preserve"><value>Thêm hồ sơ</value></data>
   <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>Khám phá</value></data>
+  <data name="ComposeSearchEmptyFailedTitle" xml:space="preserve"><value>Tìm kiếm thất bại</value></data>
+  <data name="ComposeSearchEmptyNoActiveAddonsTitle" xml:space="preserve"><value>Không có tiện ích nào đang hoạt động</value></data>
+  <data name="ComposeSearchEmptyNoSearchCatalogsTitle" xml:space="preserve"><value>Không có danh mục nào có thể tìm kiếm</value></data>
   <data name="ComposeSearchRecentSearches" xml:space="preserve"><value>Tìm kiếm gần đây</value></data>
   <data name="ComposeSettingsPageContinueWatching" xml:space="preserve"><value>Tiếp tục xem</value></data>
   <data name="ComposeSettingsPageMediaServers" xml:space="preserve"><value>Máy chủ đa phương tiện</value></data>

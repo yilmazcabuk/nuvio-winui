@@ -71,6 +71,9 @@
   <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>Şunu izliyorsun</value></data>
   <data name="ComposeProfileAddProfile" xml:space="preserve"><value>Profil ekle</value></data>
   <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>Keşfet</value></data>
+  <data name="ComposeSearchEmptyFailedTitle" xml:space="preserve"><value>Arama başarısız oldu</value></data>
+  <data name="ComposeSearchEmptyNoActiveAddonsTitle" xml:space="preserve"><value>Aktif eklenti yok</value></data>
+  <data name="ComposeSearchEmptyNoSearchCatalogsTitle" xml:space="preserve"><value>Aranabilir katalog yok</value></data>
   <data name="ComposeSearchRecentSearches" xml:space="preserve"><value>Son aramalar</value></data>
   <data name="ComposeSettingsPageContinueWatching" xml:space="preserve"><value>İzlemeye devam</value></data>
   <data name="ComposeSettingsPageMediaServers" xml:space="preserve"><value>Medya sunucuları</value></data>

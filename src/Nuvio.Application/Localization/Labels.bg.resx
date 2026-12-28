@@ -65,6 +65,9 @@
   <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>Гледате</value></data>
   <data name="ComposeProfileAddProfile" xml:space="preserve"><value>Добави профил</value></data>
   <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>Открий</value></data>
+  <data name="ComposeSearchEmptyFailedTitle" xml:space="preserve"><value>Търсенето не бе успешно</value></data>
+  <data name="ComposeSearchEmptyNoActiveAddonsTitle" xml:space="preserve"><value>Няма активни добавки</value></data>
+  <data name="ComposeSearchEmptyNoSearchCatalogsTitle" xml:space="preserve"><value>Няма търсими каталози</value></data>
   <data name="ComposeSearchRecentSearches" xml:space="preserve"><value>Скорошни търсения</value></data>
   <data name="ComposeSettingsPageContinueWatching" xml:space="preserve"><value>Продължи гледането</value></data>
   <data name="ComposeSettingsPageMediaServers" xml:space="preserve"><value>Медийни сървъри</value></data>

@@ -59,6 +59,9 @@
   <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>Sedang menonton</value></data>
   <data name="ComposeProfileAddProfile" xml:space="preserve"><value>Tambah Profil</value></data>
   <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>Temukan</value></data>
+  <data name="ComposeSearchEmptyFailedTitle" xml:space="preserve"><value>Pencarian gagal</value></data>
+  <data name="ComposeSearchEmptyNoActiveAddonsTitle" xml:space="preserve"><value>Tidak ada addon aktif</value></data>
+  <data name="ComposeSearchEmptyNoSearchCatalogsTitle" xml:space="preserve"><value>Tidak ada katalog yang dapat dicari</value></data>
   <data name="ComposeSearchRecentSearches" xml:space="preserve"><value>Pencarian Terbaru</value></data>
   <data name="ComposeSettingsPageContinueWatching" xml:space="preserve"><value>Lanjutkan Menonton</value></data>
   <data name="ComposeSettingsPagePlayback" xml:space="preserve"><value>Pemutaran</value></data>

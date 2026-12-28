@@ -65,6 +65,9 @@
   <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>視聴中</value></data>
   <data name="ComposeProfileAddProfile" xml:space="preserve"><value>プロフィールを追加</value></data>
   <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>発見</value></data>
+  <data name="ComposeSearchEmptyFailedTitle" xml:space="preserve"><value>検索に失敗しました</value></data>
+  <data name="ComposeSearchEmptyNoActiveAddonsTitle" xml:space="preserve"><value>有効なアドオンがありません</value></data>
+  <data name="ComposeSearchEmptyNoSearchCatalogsTitle" xml:space="preserve"><value>検索可能なカタログがありません</value></data>
   <data name="ComposeSearchRecentSearches" xml:space="preserve"><value>最近の検索</value></data>
   <data name="ComposeSettingsPageContinueWatching" xml:space="preserve"><value>視聴を続ける</value></data>
   <data name="ComposeSettingsPagePlayback" xml:space="preserve"><value>再生</value></data>

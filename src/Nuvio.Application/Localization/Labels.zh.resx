@@ -64,6 +64,9 @@
   <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>你正在观看</value></data>
   <data name="ComposeProfileAddProfile" xml:space="preserve"><value>添加个人资料</value></data>
   <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>发现</value></data>
+  <data name="ComposeSearchEmptyFailedTitle" xml:space="preserve"><value>搜索失败</value></data>
+  <data name="ComposeSearchEmptyNoActiveAddonsTitle" xml:space="preserve"><value>没有启用的扩展</value></data>
+  <data name="ComposeSearchEmptyNoSearchCatalogsTitle" xml:space="preserve"><value>没有可搜索的目录</value></data>
   <data name="ComposeSearchRecentSearches" xml:space="preserve"><value>最近搜索</value></data>
   <data name="ComposeSettingsPageContinueWatching" xml:space="preserve"><value>继续观看</value></data>
   <data name="ComposeSettingsPageMediaServers" xml:space="preserve"><value>媒体服务器</value></data>

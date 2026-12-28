@@ -56,6 +56,9 @@
   <data name="ComposePlayerYoureWatching" xml:space="preserve"><value>Du schaust gerade</value></data>
   <data name="ComposeProfileAddProfile" xml:space="preserve"><value>Profil hinzufügen</value></data>
   <data name="ComposeSearchDiscoverTitle" xml:space="preserve"><value>Entdecken</value></data>
+  <data name="ComposeSearchEmptyFailedTitle" xml:space="preserve"><value>Suche fehlgeschlagen</value></data>
+  <data name="ComposeSearchEmptyNoActiveAddonsTitle" xml:space="preserve"><value>Keine aktiven Addons</value></data>
+  <data name="ComposeSearchEmptyNoSearchCatalogsTitle" xml:space="preserve"><value>Keine durchsuchbaren Kataloge</value></data>
   <data name="ComposeSearchRecentSearches" xml:space="preserve"><value>Letzte Suchen</value></data>
   <data name="ComposeSettingsPageContinueWatching" xml:space="preserve"><value>Weiterschauen</value></data>
   <data name="ComposeSettingsPagePlayback" xml:space="preserve"><value>Wiedergabe</value></data>
