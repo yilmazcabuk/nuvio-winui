@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.UI.Xaml;
 using Nuvio.Application.Player;
 using Nuvio.Application.Player.Controls;
@@ -16,12 +17,15 @@ public partial class App : Microsoft.UI.Xaml.Application
     {
         Environment.ExitCode = 1;
         var command = Environment.GetCommandLineArgs();
-        if (command is not [_, "--check-player-controls" or "--check-windows-shell" or "--check-profile-restore"
+        if (command is not [_, "--check-player-controls" or "--check-player-controls-rtl"
+            or "--check-windows-shell" or "--check-profile-restore"
             or "--check-updates" or "--check-updates-rtl"])
         {
             Exit();
             return;
         }
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(
+            command[1].EndsWith("-rtl", StringComparison.Ordinal) ? "ar-EG" : "en-US");
         var window = new Window { Title = "Nuvio controls test" };
         using var fixture = new MediaFixture();
         PlayerView? view = null;
@@ -29,9 +33,6 @@ public partial class App : Microsoft.UI.Xaml.Application
         {
             if (command[1] is "--check-updates" or "--check-updates-rtl")
             {
-                System.Globalization.CultureInfo.CurrentUICulture =
-                    System.Globalization.CultureInfo.GetCultureInfo(command[1].EndsWith("-rtl", StringComparison.Ordinal)
-                        ? "ar-EG" : "en-US");
                 await Integration.UpdatesDialog.CheckReleaseUiAsync(window, results);
                 Environment.ExitCode = 0;
                 return;
