@@ -305,4 +305,19 @@
   <data name="WindowsSubtitleTiming" xml:space="preserve"><value>Tempi e sincronizzazione automatica dei sottotitoli</value></data>
   <data name="WindowsSubtitleTracks" xml:space="preserve"><value>Tracce dei sottotitoli</value></data>
   <data name="WindowsYellow" xml:space="preserve"><value>Giallo</value></data>
+  <data name="WindowsCheckUpdatesAtLaunch" xml:space="preserve"><value>Controlla all’avvio di Nuvio</value></data>
+  <data name="WindowsUpdatePreferencesFailed" xml:space="preserve"><value>Impossibile salvare le preferenze di aggiornamento su questo PC.</value></data>
+  <data name="WindowsInstallerClosesApp" xml:space="preserve"><value>Nuvio verrà chiuso per avviare Windows Installer.</value></data>
+  <data name="WindowsUpdateFeedFailed" xml:space="preserve"><value>Impossibile leggere l’elenco delle versioni per Windows.</value></data>
+  <data name="WindowsReleaseInvalid" xml:space="preserve"><value>I dati dell’aggiornamento non sono validi.</value></data>
+  <data name="WindowsChecksumFailed" xml:space="preserve"><value>Il checksum del programma di installazione per Windows non corrisponde.</value></data>
+  <data name="WindowsPublisherUnverified" xml:space="preserve"><value>Windows non ha potuto verificare che Nuvio e il programma di installazione abbiano lo stesso autore.</value></data>
+  <data name="WindowsPackageIncompatible" xml:space="preserve"><value>Il programma di installazione non corrisponde a questa versione di Nuvio.</value></data>
+  <data name="WindowsRecheckUpdate" xml:space="preserve"><value>Cerca di nuovo gli aggiornamenti prima di scaricare.</value></data>
+  <data name="WindowsSaveBeforeUpdateFailed" xml:space="preserve"><value>Impossibile salvare le modifiche prima dell’installazione.</value></data>
+  <data name="WindowsUpdateProfileChanged" xml:space="preserve"><value>Il profilo attivo è cambiato.</value></data>
+  <data name="WindowsInstallFailed" xml:space="preserve"><value>Impossibile installare l’aggiornamento</value></data>
+  <data name="UpdatesDownloadFailed" xml:space="preserve"><value>Download fallito</value></data>
+  <data name="UpdatesInstallFailed" xml:space="preserve"><value>Impossibile avviare l'installazione</value></data>
+  <data name="UpdatesTitleStatus" xml:space="preserve"><value>Stato aggiornamento</value></data>
 </root>

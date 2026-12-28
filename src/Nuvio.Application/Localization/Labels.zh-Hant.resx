@@ -305,4 +305,19 @@
   <data name="WindowsSubtitleTiming" xml:space="preserve"><value>字幕時間調整與自動同步</value></data>
   <data name="WindowsSubtitleTracks" xml:space="preserve"><value>字幕軌道</value></data>
   <data name="WindowsYellow" xml:space="preserve"><value>黃色</value></data>
+  <data name="WindowsCheckUpdatesAtLaunch" xml:space="preserve"><value>開啟 Nuvio 時檢查更新</value></data>
+  <data name="WindowsUpdatePreferencesFailed" xml:space="preserve"><value>無法在這部電腦上儲存更新偏好設定。</value></data>
+  <data name="WindowsInstallerClosesApp" xml:space="preserve"><value>Nuvio 將關閉以啟動 Windows Installer。</value></data>
+  <data name="WindowsUpdateFeedFailed" xml:space="preserve"><value>無法讀取 Windows 版本清單。</value></data>
+  <data name="WindowsReleaseInvalid" xml:space="preserve"><value>更新資訊無效。</value></data>
+  <data name="WindowsChecksumFailed" xml:space="preserve"><value>Windows 安裝程式的總和檢查碼不符。</value></data>
+  <data name="WindowsPublisherUnverified" xml:space="preserve"><value>Windows 無法確認 Nuvio 和此安裝程式是否來自同一發行者。</value></data>
+  <data name="WindowsPackageIncompatible" xml:space="preserve"><value>安裝程式與此 Nuvio 版本不符。</value></data>
+  <data name="WindowsRecheckUpdate" xml:space="preserve"><value>請在下載前重新檢查更新。</value></data>
+  <data name="WindowsSaveBeforeUpdateFailed" xml:space="preserve"><value>安裝前無法儲存變更。</value></data>
+  <data name="WindowsUpdateProfileChanged" xml:space="preserve"><value>使用中的個人檔案已變更。</value></data>
+  <data name="WindowsInstallFailed" xml:space="preserve"><value>無法安裝更新</value></data>
+  <data name="UpdatesDownloadFailed" xml:space="preserve"><value>下載失敗</value></data>
+  <data name="UpdatesInstallFailed" xml:space="preserve"><value>無法開始安裝</value></data>
+  <data name="UpdatesTitleStatus" xml:space="preserve"><value>更新狀態</value></data>
 </root>

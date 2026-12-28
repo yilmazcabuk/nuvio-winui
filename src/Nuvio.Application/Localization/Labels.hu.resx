@@ -306,4 +306,19 @@
   <data name="WindowsSubtitleTiming" xml:space="preserve"><value>Felirat időzítése és automatikus szinkronizálása</value></data>
   <data name="WindowsSubtitleTracks" xml:space="preserve"><value>Feliratsávok</value></data>
   <data name="WindowsYellow" xml:space="preserve"><value>Sárga</value></data>
+  <data name="WindowsCheckUpdatesAtLaunch" xml:space="preserve"><value>Keresés a Nuvio indításakor</value></data>
+  <data name="WindowsUpdatePreferencesFailed" xml:space="preserve"><value>Nem sikerült menteni a frissítési beállításokat ezen a gépen.</value></data>
+  <data name="WindowsInstallerClosesApp" xml:space="preserve"><value>A Nuvio bezárul a Windows Installer indításához.</value></data>
+  <data name="WindowsUpdateFeedFailed" xml:space="preserve"><value>Nem sikerült beolvasni a Windows-kiadások listáját.</value></data>
+  <data name="WindowsReleaseInvalid" xml:space="preserve"><value>A frissítés adatai érvénytelenek.</value></data>
+  <data name="WindowsChecksumFailed" xml:space="preserve"><value>A Windows-telepítő ellenőrző összege nem egyezik.</value></data>
+  <data name="WindowsPublisherUnverified" xml:space="preserve"><value>A Windows nem tudta ellenőrizni, hogy a Nuvio és a telepítő kiadója azonos-e.</value></data>
+  <data name="WindowsPackageIncompatible" xml:space="preserve"><value>A telepítő nem felel meg ennek a Nuvio-kiadásnak.</value></data>
+  <data name="WindowsRecheckUpdate" xml:space="preserve"><value>Letöltés előtt keressen újra frissítéseket.</value></data>
+  <data name="WindowsSaveBeforeUpdateFailed" xml:space="preserve"><value>Telepítés előtt nem sikerült menteni a módosításokat.</value></data>
+  <data name="WindowsUpdateProfileChanged" xml:space="preserve"><value>Az aktív profil megváltozott.</value></data>
+  <data name="WindowsInstallFailed" xml:space="preserve"><value>A frissítés telepítése sikertelen</value></data>
+  <data name="UpdatesDownloadFailed" xml:space="preserve"><value>Letöltés sikertelen</value></data>
+  <data name="UpdatesInstallFailed" xml:space="preserve"><value>Nem sikerült elindítani a telepítést</value></data>
+  <data name="UpdatesTitleStatus" xml:space="preserve"><value>Frissítés állapota</value></data>
 </root>

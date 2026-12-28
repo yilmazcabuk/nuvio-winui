@@ -280,4 +280,19 @@
   <data name="WindowsSubtitleTiming" xml:space="preserve"><value>সাবটাইটেলের সময় ও স্বয়ংক্রিয় সিঙ্ক</value></data>
   <data name="WindowsSubtitleTracks" xml:space="preserve"><value>সাবটাইটেল ট্র্যাক</value></data>
   <data name="WindowsYellow" xml:space="preserve"><value>হলুদ</value></data>
+  <data name="WindowsCheckUpdatesAtLaunch" xml:space="preserve"><value>Nuvio খুললে আপডেট দেখুন</value></data>
+  <data name="WindowsUpdatePreferencesFailed" xml:space="preserve"><value>এই পিসিতে আপডেটের পছন্দগুলি সেভ করা যায়নি।</value></data>
+  <data name="WindowsInstallerClosesApp" xml:space="preserve"><value>Windows Installer চালু করতে Nuvio বন্ধ হবে।</value></data>
+  <data name="WindowsUpdateFeedFailed" xml:space="preserve"><value>Windows রিলিজের তালিকা পড়া যায়নি।</value></data>
+  <data name="WindowsReleaseInvalid" xml:space="preserve"><value>আপডেটের তথ্য সঠিক নয়।</value></data>
+  <data name="WindowsChecksumFailed" xml:space="preserve"><value>Windows ইনস্টলারের চেকসাম মেলেনি।</value></data>
+  <data name="WindowsPublisherUnverified" xml:space="preserve"><value>Nuvio ও এই ইনস্টলারের প্রকাশক একই কি না Windows যাচাই করতে পারেনি।</value></data>
+  <data name="WindowsPackageIncompatible" xml:space="preserve"><value>এই ইনস্টলারটি Nuvio-এর এই রিলিজের সঙ্গে মেলে না।</value></data>
+  <data name="WindowsRecheckUpdate" xml:space="preserve"><value>ডাউনলোডের আগে আবার আপডেট দেখুন।</value></data>
+  <data name="WindowsSaveBeforeUpdateFailed" xml:space="preserve"><value>ইনস্টল করার আগে পরিবর্তনগুলি সেভ করা যায়নি।</value></data>
+  <data name="WindowsUpdateProfileChanged" xml:space="preserve"><value>সক্রিয় প্রোফাইল বদলেছে।</value></data>
+  <data name="WindowsInstallFailed" xml:space="preserve"><value>আপডেট ইনস্টল করা যায়নি</value></data>
+  <data name="UpdatesDownloadFailed" xml:space="preserve"><value>ডাউনলোড ব্যর্থ</value></data>
+  <data name="UpdatesInstallFailed" xml:space="preserve"><value>ইনস্টলেশন শুরু করা যায়নি</value></data>
+  <data name="UpdatesTitleStatus" xml:space="preserve"><value>আপডেট স্ট্যাটাস</value></data>
 </root>

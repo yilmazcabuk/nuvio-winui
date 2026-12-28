@@ -313,4 +313,19 @@
   <data name="WindowsSubtitleTiming" xml:space="preserve"><value>Altyazı zamanlaması ve otomatik eşitleme</value></data>
   <data name="WindowsSubtitleTracks" xml:space="preserve"><value>Altyazı parçaları</value></data>
   <data name="WindowsYellow" xml:space="preserve"><value>Sarı</value></data>
+  <data name="WindowsCheckUpdatesAtLaunch" xml:space="preserve"><value>Nuvio açıldığında denetle</value></data>
+  <data name="WindowsUpdatePreferencesFailed" xml:space="preserve"><value>Güncelleme tercihleri bu bilgisayara kaydedilemedi.</value></data>
+  <data name="WindowsInstallerClosesApp" xml:space="preserve"><value>Windows Installer'ı başlatmak için Nuvio kapanacak.</value></data>
+  <data name="WindowsUpdateFeedFailed" xml:space="preserve"><value>Windows sürüm listesi okunamadı.</value></data>
+  <data name="WindowsReleaseInvalid" xml:space="preserve"><value>Güncelleme bilgileri geçersiz.</value></data>
+  <data name="WindowsChecksumFailed" xml:space="preserve"><value>Windows yükleyicisinin sağlama toplamı eşleşmiyor.</value></data>
+  <data name="WindowsPublisherUnverified" xml:space="preserve"><value>Windows, Nuvio ile bu yükleyicinin aynı yayımcıya ait olduğunu doğrulayamadı.</value></data>
+  <data name="WindowsPackageIncompatible" xml:space="preserve"><value>Yükleyici bu Nuvio sürümüyle eşleşmiyor.</value></data>
+  <data name="WindowsRecheckUpdate" xml:space="preserve"><value>İndirmeden önce güncellemeleri yeniden denetleyin.</value></data>
+  <data name="WindowsSaveBeforeUpdateFailed" xml:space="preserve"><value>Yükleme öncesinde değişiklikler kaydedilemedi.</value></data>
+  <data name="WindowsUpdateProfileChanged" xml:space="preserve"><value>Etkin profil değişti.</value></data>
+  <data name="WindowsInstallFailed" xml:space="preserve"><value>Güncelleme yüklenemedi</value></data>
+  <data name="UpdatesDownloadFailed" xml:space="preserve"><value>İndirme başarısız oldu</value></data>
+  <data name="UpdatesInstallFailed" xml:space="preserve"><value>Kurulum başlatılamadı</value></data>
+  <data name="UpdatesTitleStatus" xml:space="preserve"><value>Güncelleme durumu</value></data>
 </root>

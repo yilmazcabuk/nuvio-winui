@@ -300,4 +300,19 @@
   <data name="WindowsSubtitleTiming" xml:space="preserve"><value>תזמון כתוביות וסנכרון אוטומטי</value></data>
   <data name="WindowsSubtitleTracks" xml:space="preserve"><value>רצועות כתוביות</value></data>
   <data name="WindowsYellow" xml:space="preserve"><value>צהוב</value></data>
+  <data name="WindowsCheckUpdatesAtLaunch" xml:space="preserve"><value>בדיקה בפתיחת Nuvio</value></data>
+  <data name="WindowsUpdatePreferencesFailed" xml:space="preserve"><value>לא ניתן לשמור את העדפות העדכון במחשב זה.</value></data>
+  <data name="WindowsInstallerClosesApp" xml:space="preserve"><value>Nuvio ייסגר כדי להפעיל את Windows Installer.</value></data>
+  <data name="WindowsUpdateFeedFailed" xml:space="preserve"><value>לא ניתן לקרוא את רשימת הגרסאות ל-Windows.</value></data>
+  <data name="WindowsReleaseInvalid" xml:space="preserve"><value>פרטי העדכון אינם תקינים.</value></data>
+  <data name="WindowsChecksumFailed" xml:space="preserve"><value>סכום הביקורת של תוכנית ההתקנה ל-Windows אינו תואם.</value></data>
+  <data name="WindowsPublisherUnverified" xml:space="preserve"><value>Windows לא הצליח לוודא של-Nuvio ולתוכנית התקנה זו יש אותו מפרסם.</value></data>
+  <data name="WindowsPackageIncompatible" xml:space="preserve"><value>תוכנית ההתקנה אינה תואמת לגרסה זו של Nuvio.</value></data>
+  <data name="WindowsRecheckUpdate" xml:space="preserve"><value>יש לבדוק שוב אם יש עדכונים לפני ההורדה.</value></data>
+  <data name="WindowsSaveBeforeUpdateFailed" xml:space="preserve"><value>לא ניתן לשמור את השינויים לפני ההתקנה.</value></data>
+  <data name="WindowsUpdateProfileChanged" xml:space="preserve"><value>הפרופיל הפעיל השתנה.</value></data>
+  <data name="WindowsInstallFailed" xml:space="preserve"><value>לא ניתן להתקין את העדכון</value></data>
+  <data name="UpdatesDownloadFailed" xml:space="preserve"><value>ההורדה נכשלה</value></data>
+  <data name="UpdatesInstallFailed" xml:space="preserve"><value>לא ניתן להתחיל בהתקנה</value></data>
+  <data name="UpdatesTitleStatus" xml:space="preserve"><value>סטטוס עדכון</value></data>
 </root>

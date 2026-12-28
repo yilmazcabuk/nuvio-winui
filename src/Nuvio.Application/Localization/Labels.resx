@@ -313,4 +313,19 @@
   <data name="WindowsSubtitleTiming" xml:space="preserve"><value>Subtitle timing &amp; auto-sync</value><comment>windows_subtitle_timing</comment></data>
   <data name="WindowsSubtitleTracks" xml:space="preserve"><value>Subtitle tracks</value><comment>windows_subtitle_tracks</comment></data>
   <data name="WindowsYellow" xml:space="preserve"><value>Yellow</value><comment>windows_yellow</comment></data>
+  <data name="WindowsCheckUpdatesAtLaunch" xml:space="preserve"><value>Check when I open Nuvio</value><comment>windows_check_updates_at_launch</comment></data>
+  <data name="WindowsUpdatePreferencesFailed" xml:space="preserve"><value>Could not save update preferences on this PC.</value><comment>windows_update_preferences_failed</comment></data>
+  <data name="WindowsInstallerClosesApp" xml:space="preserve"><value>Nuvio will close to start Windows Installer.</value><comment>windows_installer_closes_app</comment></data>
+  <data name="WindowsUpdateFeedFailed" xml:space="preserve"><value>Could not read the Windows release feed.</value><comment>windows_update_feed_failed</comment></data>
+  <data name="WindowsReleaseInvalid" xml:space="preserve"><value>The update details are invalid.</value><comment>windows_release_invalid</comment></data>
+  <data name="WindowsChecksumFailed" xml:space="preserve"><value>The Windows installer failed checksum verification.</value><comment>windows_checksum_failed</comment></data>
+  <data name="WindowsPublisherUnverified" xml:space="preserve"><value>Windows could not verify the same publisher for Nuvio and this installer.</value><comment>windows_publisher_unverified</comment></data>
+  <data name="WindowsPackageIncompatible" xml:space="preserve"><value>The installer does not match this Nuvio release.</value><comment>windows_package_incompatible</comment></data>
+  <data name="WindowsRecheckUpdate" xml:space="preserve"><value>Check for updates again before downloading.</value><comment>windows_recheck_update</comment></data>
+  <data name="WindowsSaveBeforeUpdateFailed" xml:space="preserve"><value>Could not save changes before installation.</value><comment>windows_save_before_update_failed</comment></data>
+  <data name="WindowsUpdateProfileChanged" xml:space="preserve"><value>The active profile changed.</value><comment>windows_update_profile_changed</comment></data>
+  <data name="WindowsInstallFailed" xml:space="preserve"><value>Could not install the update</value><comment>windows_install_failed</comment></data>
+  <data name="UpdatesDownloadFailed" xml:space="preserve"><value>Download failed</value><comment>updates_download_failed</comment></data>
+  <data name="UpdatesInstallFailed" xml:space="preserve"><value>Unable to start installation</value><comment>updates_install_failed</comment></data>
+  <data name="UpdatesTitleStatus" xml:space="preserve"><value>Update status</value><comment>updates_title_status</comment></data>
 </root>

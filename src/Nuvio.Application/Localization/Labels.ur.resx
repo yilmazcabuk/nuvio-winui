@@ -265,4 +265,19 @@
   <data name="WindowsSubtitleTiming" xml:space="preserve"><value>سب ٹائٹلز کی ٹائمنگ اور خودکار مطابقت</value></data>
   <data name="WindowsSubtitleTracks" xml:space="preserve"><value>سب ٹائٹل ٹریکس</value></data>
   <data name="WindowsYellow" xml:space="preserve"><value>پیلا</value></data>
+  <data name="WindowsCheckUpdatesAtLaunch" xml:space="preserve"><value>Nuvio کھلنے پر اپ ڈیٹ چیک کریں</value></data>
+  <data name="WindowsUpdatePreferencesFailed" xml:space="preserve"><value>اس کمپیوٹر پر اپ ڈیٹ کی ترجیحات محفوظ نہیں ہو سکیں۔</value></data>
+  <data name="WindowsInstallerClosesApp" xml:space="preserve"><value>Windows Installer شروع کرنے کے لیے Nuvio بند ہو جائے گا۔</value></data>
+  <data name="WindowsUpdateFeedFailed" xml:space="preserve"><value>Windows ریلیز کی فہرست نہیں پڑھی جا سکی۔</value></data>
+  <data name="WindowsReleaseInvalid" xml:space="preserve"><value>اپ ڈیٹ کی تفصیلات درست نہیں ہیں۔</value></data>
+  <data name="WindowsChecksumFailed" xml:space="preserve"><value>Windows انسٹالر کا چیک سم مماثل نہیں ہے۔</value></data>
+  <data name="WindowsPublisherUnverified" xml:space="preserve"><value>Windows تصدیق نہیں کر سکا کہ Nuvio اور اس انسٹالر کا ناشر ایک ہی ہے۔</value></data>
+  <data name="WindowsPackageIncompatible" xml:space="preserve"><value>انسٹالر Nuvio کی اس ریلیز سے مطابقت نہیں رکھتا۔</value></data>
+  <data name="WindowsRecheckUpdate" xml:space="preserve"><value>ڈاؤن لوڈ سے پہلے دوبارہ اپ ڈیٹس چیک کریں۔</value></data>
+  <data name="WindowsSaveBeforeUpdateFailed" xml:space="preserve"><value>تنصیب سے پہلے تبدیلیاں محفوظ نہیں ہو سکیں۔</value></data>
+  <data name="WindowsUpdateProfileChanged" xml:space="preserve"><value>فعال پروفائل بدل گیا ہے۔</value></data>
+  <data name="WindowsInstallFailed" xml:space="preserve"><value>اپ ڈیٹ انسٹال نہیں ہو سکی</value></data>
+  <data name="UpdatesDownloadFailed" xml:space="preserve"><value>ڈاؤن لوڈ ناکام ہو گیا</value></data>
+  <data name="UpdatesInstallFailed" xml:space="preserve"><value>انسٹالیشن شروع نہیں ہو سکی</value></data>
+  <data name="UpdatesTitleStatus" xml:space="preserve"><value>اپ ڈیٹ کی حالت</value></data>
 </root>

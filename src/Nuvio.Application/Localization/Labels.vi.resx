@@ -305,4 +305,19 @@
   <data name="WindowsSubtitleTiming" xml:space="preserve"><value>Căn thời gian và tự động đồng bộ phụ đề</value></data>
   <data name="WindowsSubtitleTracks" xml:space="preserve"><value>Bản phụ đề</value></data>
   <data name="WindowsYellow" xml:space="preserve"><value>Vàng</value></data>
+  <data name="WindowsCheckUpdatesAtLaunch" xml:space="preserve"><value>Kiểm tra khi mở Nuvio</value></data>
+  <data name="WindowsUpdatePreferencesFailed" xml:space="preserve"><value>Không thể lưu tùy chọn cập nhật trên máy tính này.</value></data>
+  <data name="WindowsInstallerClosesApp" xml:space="preserve"><value>Nuvio sẽ đóng để khởi chạy Windows Installer.</value></data>
+  <data name="WindowsUpdateFeedFailed" xml:space="preserve"><value>Không thể đọc danh sách bản phát hành cho Windows.</value></data>
+  <data name="WindowsReleaseInvalid" xml:space="preserve"><value>Thông tin cập nhật không hợp lệ.</value></data>
+  <data name="WindowsChecksumFailed" xml:space="preserve"><value>Mã kiểm tra của trình cài đặt cho Windows không khớp.</value></data>
+  <data name="WindowsPublisherUnverified" xml:space="preserve"><value>Windows không thể xác minh rằng Nuvio và trình cài đặt này có cùng nhà phát hành.</value></data>
+  <data name="WindowsPackageIncompatible" xml:space="preserve"><value>Trình cài đặt không khớp với bản phát hành Nuvio này.</value></data>
+  <data name="WindowsRecheckUpdate" xml:space="preserve"><value>Hãy kiểm tra lại bản cập nhật trước khi tải xuống.</value></data>
+  <data name="WindowsSaveBeforeUpdateFailed" xml:space="preserve"><value>Không thể lưu thay đổi trước khi cài đặt.</value></data>
+  <data name="WindowsUpdateProfileChanged" xml:space="preserve"><value>Hồ sơ đang dùng đã thay đổi.</value></data>
+  <data name="WindowsInstallFailed" xml:space="preserve"><value>Không thể cài đặt bản cập nhật</value></data>
+  <data name="UpdatesDownloadFailed" xml:space="preserve"><value>Tải xuống thất bại</value></data>
+  <data name="UpdatesInstallFailed" xml:space="preserve"><value>Không thể bắt đầu cài đặt</value></data>
+  <data name="UpdatesTitleStatus" xml:space="preserve"><value>Trạng thái cập nhật</value></data>
 </root>

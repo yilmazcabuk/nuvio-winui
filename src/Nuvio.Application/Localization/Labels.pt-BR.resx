@@ -306,4 +306,19 @@
   <data name="WindowsSubtitleTiming" xml:space="preserve"><value>Ajuste de tempo e sincronização automática das legendas</value></data>
   <data name="WindowsSubtitleTracks" xml:space="preserve"><value>Faixas de legendas</value></data>
   <data name="WindowsYellow" xml:space="preserve"><value>Amarelo</value></data>
+  <data name="WindowsCheckUpdatesAtLaunch" xml:space="preserve"><value>Verificar ao abrir o Nuvio</value></data>
+  <data name="WindowsUpdatePreferencesFailed" xml:space="preserve"><value>Não foi possível salvar as preferências de atualização neste PC.</value></data>
+  <data name="WindowsInstallerClosesApp" xml:space="preserve"><value>O Nuvio será fechado para iniciar o Windows Installer.</value></data>
+  <data name="WindowsUpdateFeedFailed" xml:space="preserve"><value>Não foi possível ler a lista de versões para Windows.</value></data>
+  <data name="WindowsReleaseInvalid" xml:space="preserve"><value>Os dados da atualização são inválidos.</value></data>
+  <data name="WindowsChecksumFailed" xml:space="preserve"><value>A soma de verificação do instalador para Windows não corresponde à esperada.</value></data>
+  <data name="WindowsPublisherUnverified" xml:space="preserve"><value>O Windows não conseguiu confirmar se o Nuvio e este instalador têm o mesmo fornecedor.</value></data>
+  <data name="WindowsPackageIncompatible" xml:space="preserve"><value>O instalador não corresponde a esta versão do Nuvio.</value></data>
+  <data name="WindowsRecheckUpdate" xml:space="preserve"><value>Verifique se há atualizações novamente antes de baixar.</value></data>
+  <data name="WindowsSaveBeforeUpdateFailed" xml:space="preserve"><value>Não foi possível salvar as alterações antes da instalação.</value></data>
+  <data name="WindowsUpdateProfileChanged" xml:space="preserve"><value>O perfil ativo mudou.</value></data>
+  <data name="WindowsInstallFailed" xml:space="preserve"><value>Não foi possível instalar a atualização</value></data>
+  <data name="UpdatesDownloadFailed" xml:space="preserve"><value>Falha no download</value></data>
+  <data name="UpdatesInstallFailed" xml:space="preserve"><value>Não foi possível iniciar a instalação</value></data>
+  <data name="UpdatesTitleStatus" xml:space="preserve"><value>Status da atualização</value></data>
 </root>

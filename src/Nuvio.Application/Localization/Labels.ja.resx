@@ -270,4 +270,19 @@
   <data name="WindowsSubtitleTiming" xml:space="preserve"><value>字幕のタイミングと自動同期</value></data>
   <data name="WindowsSubtitleTracks" xml:space="preserve"><value>字幕トラック</value></data>
   <data name="WindowsYellow" xml:space="preserve"><value>黄色</value></data>
+  <data name="WindowsCheckUpdatesAtLaunch" xml:space="preserve"><value>Nuvio の起動時に確認する</value></data>
+  <data name="WindowsUpdatePreferencesFailed" xml:space="preserve"><value>この PC に更新設定を保存できませんでした。</value></data>
+  <data name="WindowsInstallerClosesApp" xml:space="preserve"><value>Windows インストーラーを起動するため、Nuvio を終了します。</value></data>
+  <data name="WindowsUpdateFeedFailed" xml:space="preserve"><value>Windows 版のリリース一覧を読み込めませんでした。</value></data>
+  <data name="WindowsReleaseInvalid" xml:space="preserve"><value>更新情報が無効です。</value></data>
+  <data name="WindowsChecksumFailed" xml:space="preserve"><value>Windows 版インストーラーのチェックサムが一致しません。</value></data>
+  <data name="WindowsPublisherUnverified" xml:space="preserve"><value>Nuvio とこのインストーラーの発行元が同じであることを Windows で確認できませんでした。</value></data>
+  <data name="WindowsPackageIncompatible" xml:space="preserve"><value>インストーラーがこのバージョンの Nuvio と一致しません。</value></data>
+  <data name="WindowsRecheckUpdate" xml:space="preserve"><value>ダウンロードの前にもう一度更新を確認してください。</value></data>
+  <data name="WindowsSaveBeforeUpdateFailed" xml:space="preserve"><value>インストール前に変更を保存できませんでした。</value></data>
+  <data name="WindowsUpdateProfileChanged" xml:space="preserve"><value>使用中のプロフィールが変更されました。</value></data>
+  <data name="WindowsInstallFailed" xml:space="preserve"><value>更新をインストールできませんでした</value></data>
+  <data name="UpdatesDownloadFailed" xml:space="preserve"><value>ダウンロードに失敗しました</value></data>
+  <data name="UpdatesInstallFailed" xml:space="preserve"><value>インストールを開始できません</value></data>
+  <data name="UpdatesTitleStatus" xml:space="preserve"><value>アップデートの状況</value></data>
 </root>

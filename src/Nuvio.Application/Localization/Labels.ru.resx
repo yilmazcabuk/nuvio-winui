@@ -256,4 +256,19 @@
   <data name="WindowsSubtitleTiming" xml:space="preserve"><value>Настройка времени и автосинхронизация субтитров</value></data>
   <data name="WindowsSubtitleTracks" xml:space="preserve"><value>Дорожки субтитров</value></data>
   <data name="WindowsYellow" xml:space="preserve"><value>Жёлтый</value></data>
+  <data name="WindowsCheckUpdatesAtLaunch" xml:space="preserve"><value>Проверять при запуске Nuvio</value></data>
+  <data name="WindowsUpdatePreferencesFailed" xml:space="preserve"><value>Не удалось сохранить настройки обновлений на этом компьютере.</value></data>
+  <data name="WindowsInstallerClosesApp" xml:space="preserve"><value>Nuvio закроется для запуска установщика Windows.</value></data>
+  <data name="WindowsUpdateFeedFailed" xml:space="preserve"><value>Не удалось прочитать список выпусков для Windows.</value></data>
+  <data name="WindowsReleaseInvalid" xml:space="preserve"><value>Недопустимые сведения об обновлении.</value></data>
+  <data name="WindowsChecksumFailed" xml:space="preserve"><value>Контрольная сумма установщика для Windows не совпадает.</value></data>
+  <data name="WindowsPublisherUnverified" xml:space="preserve"><value>Windows не удалось подтвердить, что у Nuvio и установщика один издатель.</value></data>
+  <data name="WindowsPackageIncompatible" xml:space="preserve"><value>Установщик не соответствует этой версии Nuvio.</value></data>
+  <data name="WindowsRecheckUpdate" xml:space="preserve"><value>Перед загрузкой проверьте обновления ещё раз.</value></data>
+  <data name="WindowsSaveBeforeUpdateFailed" xml:space="preserve"><value>Не удалось сохранить изменения перед установкой.</value></data>
+  <data name="WindowsUpdateProfileChanged" xml:space="preserve"><value>Активный профиль изменился.</value></data>
+  <data name="WindowsInstallFailed" xml:space="preserve"><value>Не удалось установить обновление</value></data>
+  <data name="UpdatesDownloadFailed" xml:space="preserve"><value>Загрузка не удалась</value></data>
+  <data name="UpdatesInstallFailed" xml:space="preserve"><value>Невозможно начать установку</value></data>
+  <data name="UpdatesTitleStatus" xml:space="preserve"><value>Обновить статус</value></data>
 </root>

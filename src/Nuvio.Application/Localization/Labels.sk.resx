@@ -298,4 +298,19 @@
   <data name="WindowsSubtitleTiming" xml:space="preserve"><value>Časovanie a automatická synchronizácia titulkov</value></data>
   <data name="WindowsSubtitleTracks" xml:space="preserve"><value>Stopy titulkov</value></data>
   <data name="WindowsYellow" xml:space="preserve"><value>Žltá</value></data>
+  <data name="WindowsCheckUpdatesAtLaunch" xml:space="preserve"><value>Skontrolovať pri spustení Nuvio</value></data>
+  <data name="WindowsUpdatePreferencesFailed" xml:space="preserve"><value>Predvoľby aktualizácií sa v tomto počítači nepodarilo uložiť.</value></data>
+  <data name="WindowsInstallerClosesApp" xml:space="preserve"><value>Nuvio sa zatvorí a spustí sa Inštalátor systému Windows.</value></data>
+  <data name="WindowsUpdateFeedFailed" xml:space="preserve"><value>Zoznam vydaní pre Windows sa nepodarilo načítať.</value></data>
+  <data name="WindowsReleaseInvalid" xml:space="preserve"><value>Údaje o aktualizácii sú neplatné.</value></data>
+  <data name="WindowsChecksumFailed" xml:space="preserve"><value>Kontrolný súčet inštalátora pre Windows nesúhlasí.</value></data>
+  <data name="WindowsPublisherUnverified" xml:space="preserve"><value>Windows nedokázal potvrdiť, že Nuvio a inštalátor majú rovnakého vydavateľa.</value></data>
+  <data name="WindowsPackageIncompatible" xml:space="preserve"><value>Inštalátor nezodpovedá tomuto vydaniu Nuvio.</value></data>
+  <data name="WindowsRecheckUpdate" xml:space="preserve"><value>Pred stiahnutím znova vyhľadajte aktualizácie.</value></data>
+  <data name="WindowsSaveBeforeUpdateFailed" xml:space="preserve"><value>Pred inštaláciou sa nepodarilo uložiť zmeny.</value></data>
+  <data name="WindowsUpdateProfileChanged" xml:space="preserve"><value>Aktívny profil sa zmenil.</value></data>
+  <data name="WindowsInstallFailed" xml:space="preserve"><value>Aktualizáciu sa nepodarilo nainštalovať</value></data>
+  <data name="UpdatesDownloadFailed" xml:space="preserve"><value>Sťahovanie zlyhalo</value></data>
+  <data name="UpdatesInstallFailed" xml:space="preserve"><value>Nepodarilo sa spustiť inštaláciu</value></data>
+  <data name="UpdatesTitleStatus" xml:space="preserve"><value>Stav aktualizácie</value></data>
 </root>

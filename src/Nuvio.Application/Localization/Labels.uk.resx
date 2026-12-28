@@ -273,4 +273,19 @@
   <data name="WindowsSubtitleTiming" xml:space="preserve"><value>Налаштування часу й автосинхронізація субтитрів</value></data>
   <data name="WindowsSubtitleTracks" xml:space="preserve"><value>Доріжки субтитрів</value></data>
   <data name="WindowsYellow" xml:space="preserve"><value>Жовтий</value></data>
+  <data name="WindowsCheckUpdatesAtLaunch" xml:space="preserve"><value>Перевіряти під час запуску Nuvio</value></data>
+  <data name="WindowsUpdatePreferencesFailed" xml:space="preserve"><value>Не вдалося зберегти налаштування оновлень на цьому комп’ютері.</value></data>
+  <data name="WindowsInstallerClosesApp" xml:space="preserve"><value>Nuvio закриється, щоб запустити інсталятор Windows.</value></data>
+  <data name="WindowsUpdateFeedFailed" xml:space="preserve"><value>Не вдалося прочитати список випусків для Windows.</value></data>
+  <data name="WindowsReleaseInvalid" xml:space="preserve"><value>Відомості про оновлення недійсні.</value></data>
+  <data name="WindowsChecksumFailed" xml:space="preserve"><value>Контрольна сума інсталятора для Windows не збігається.</value></data>
+  <data name="WindowsPublisherUnverified" xml:space="preserve"><value>Windows не вдалося підтвердити, що Nuvio та інсталятор мають одного видавця.</value></data>
+  <data name="WindowsPackageIncompatible" xml:space="preserve"><value>Інсталятор не відповідає цьому випуску Nuvio.</value></data>
+  <data name="WindowsRecheckUpdate" xml:space="preserve"><value>Перед завантаженням ще раз перевірте наявність оновлень.</value></data>
+  <data name="WindowsSaveBeforeUpdateFailed" xml:space="preserve"><value>Не вдалося зберегти зміни перед інсталяцією.</value></data>
+  <data name="WindowsUpdateProfileChanged" xml:space="preserve"><value>Активний профіль змінився.</value></data>
+  <data name="WindowsInstallFailed" xml:space="preserve"><value>Не вдалося встановити оновлення</value></data>
+  <data name="UpdatesDownloadFailed" xml:space="preserve"><value>Помилка завантаження</value></data>
+  <data name="UpdatesInstallFailed" xml:space="preserve"><value>Не вдалося розпочати встановлення</value></data>
+  <data name="UpdatesTitleStatus" xml:space="preserve"><value>Стан оновлення</value></data>
 </root>

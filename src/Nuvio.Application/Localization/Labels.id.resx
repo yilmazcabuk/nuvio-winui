@@ -223,4 +223,19 @@
   <data name="WindowsSubtitleTiming" xml:space="preserve"><value>Waktu dan sinkronisasi otomatis subtitel</value></data>
   <data name="WindowsSubtitleTracks" xml:space="preserve"><value>Trek subtitel</value></data>
   <data name="WindowsYellow" xml:space="preserve"><value>Kuning</value></data>
+  <data name="WindowsCheckUpdatesAtLaunch" xml:space="preserve"><value>Periksa saat membuka Nuvio</value></data>
+  <data name="WindowsUpdatePreferencesFailed" xml:space="preserve"><value>Preferensi pembaruan tidak dapat disimpan di PC ini.</value></data>
+  <data name="WindowsInstallerClosesApp" xml:space="preserve"><value>Nuvio akan ditutup untuk memulai Windows Installer.</value></data>
+  <data name="WindowsUpdateFeedFailed" xml:space="preserve"><value>Daftar rilis Windows tidak dapat dibaca.</value></data>
+  <data name="WindowsReleaseInvalid" xml:space="preserve"><value>Detail pembaruan tidak valid.</value></data>
+  <data name="WindowsChecksumFailed" xml:space="preserve"><value>Checksum penginstal Windows tidak cocok.</value></data>
+  <data name="WindowsPublisherUnverified" xml:space="preserve"><value>Windows tidak dapat memastikan bahwa Nuvio dan penginstal ini memiliki penerbit yang sama.</value></data>
+  <data name="WindowsPackageIncompatible" xml:space="preserve"><value>Penginstal tidak sesuai dengan rilis Nuvio ini.</value></data>
+  <data name="WindowsRecheckUpdate" xml:space="preserve"><value>Periksa pembaruan lagi sebelum mengunduh.</value></data>
+  <data name="WindowsSaveBeforeUpdateFailed" xml:space="preserve"><value>Perubahan tidak dapat disimpan sebelum penginstalan.</value></data>
+  <data name="WindowsUpdateProfileChanged" xml:space="preserve"><value>Profil aktif berubah.</value></data>
+  <data name="WindowsInstallFailed" xml:space="preserve"><value>Pembaruan tidak dapat diinstal</value></data>
+  <data name="UpdatesDownloadFailed" xml:space="preserve"><value>Unduhan gagal</value></data>
+  <data name="UpdatesInstallFailed" xml:space="preserve"><value>Tidak dapat memulai instalasi</value></data>
+  <data name="UpdatesTitleStatus" xml:space="preserve"><value>Status pembaruan</value></data>
 </root>

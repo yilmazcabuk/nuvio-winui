@@ -279,4 +279,19 @@
   <data name="WindowsSubtitleTiming" xml:space="preserve"><value>Синхронизация на субтитрите и автоматично сверяване</value></data>
   <data name="WindowsSubtitleTracks" xml:space="preserve"><value>Писти със субтитри</value></data>
   <data name="WindowsYellow" xml:space="preserve"><value>Жълт</value></data>
+  <data name="WindowsCheckUpdatesAtLaunch" xml:space="preserve"><value>Проверявай при отваряне на Nuvio</value></data>
+  <data name="WindowsUpdatePreferencesFailed" xml:space="preserve"><value>Настройките за актуализации не бяха запазени на този компютър.</value></data>
+  <data name="WindowsInstallerClosesApp" xml:space="preserve"><value>Nuvio ще се затвори, за да стартира Windows Installer.</value></data>
+  <data name="WindowsUpdateFeedFailed" xml:space="preserve"><value>Списъкът с версии за Windows не може да се прочете.</value></data>
+  <data name="WindowsReleaseInvalid" xml:space="preserve"><value>Данните за актуализацията са невалидни.</value></data>
+  <data name="WindowsChecksumFailed" xml:space="preserve"><value>Контролната сума на инсталатора за Windows не съвпада.</value></data>
+  <data name="WindowsPublisherUnverified" xml:space="preserve"><value>Windows не успя да потвърди, че Nuvio и този инсталатор са от един и същ издател.</value></data>
+  <data name="WindowsPackageIncompatible" xml:space="preserve"><value>Инсталаторът не съответства на тази версия на Nuvio.</value></data>
+  <data name="WindowsRecheckUpdate" xml:space="preserve"><value>Проверете отново за актуализации преди изтегляне.</value></data>
+  <data name="WindowsSaveBeforeUpdateFailed" xml:space="preserve"><value>Промените не бяха запазени преди инсталирането.</value></data>
+  <data name="WindowsUpdateProfileChanged" xml:space="preserve"><value>Активният профил се промени.</value></data>
+  <data name="WindowsInstallFailed" xml:space="preserve"><value>Актуализацията не можа да се инсталира</value></data>
+  <data name="UpdatesDownloadFailed" xml:space="preserve"><value>Изтеглянето не бе успешно</value></data>
+  <data name="UpdatesInstallFailed" xml:space="preserve"><value>Инсталацията не можа да стартира</value></data>
+  <data name="UpdatesTitleStatus" xml:space="preserve"><value>Статус на актуализацията</value></data>
 </root>

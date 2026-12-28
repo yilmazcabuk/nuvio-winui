@@ -289,4 +289,19 @@
   <data name="WindowsSubtitleTiming" xml:space="preserve"><value>Ajuste y sincronización automática de subtítulos</value></data>
   <data name="WindowsSubtitleTracks" xml:space="preserve"><value>Pistas de subtítulos</value></data>
   <data name="WindowsYellow" xml:space="preserve"><value>Amarillo</value></data>
+  <data name="WindowsCheckUpdatesAtLaunch" xml:space="preserve"><value>Buscar al abrir Nuvio</value></data>
+  <data name="WindowsUpdatePreferencesFailed" xml:space="preserve"><value>No se pudieron guardar las preferencias de actualización en este equipo.</value></data>
+  <data name="WindowsInstallerClosesApp" xml:space="preserve"><value>Nuvio se cerrará para iniciar Windows Installer.</value></data>
+  <data name="WindowsUpdateFeedFailed" xml:space="preserve"><value>No se pudo leer la lista de versiones para Windows.</value></data>
+  <data name="WindowsReleaseInvalid" xml:space="preserve"><value>Los datos de la actualización no son válidos.</value></data>
+  <data name="WindowsChecksumFailed" xml:space="preserve"><value>La suma de comprobación del instalador para Windows no coincide.</value></data>
+  <data name="WindowsPublisherUnverified" xml:space="preserve"><value>Windows no pudo verificar que Nuvio y este instalador tengan el mismo editor.</value></data>
+  <data name="WindowsPackageIncompatible" xml:space="preserve"><value>El instalador no corresponde a esta versión de Nuvio.</value></data>
+  <data name="WindowsRecheckUpdate" xml:space="preserve"><value>Vuelve a buscar actualizaciones antes de descargar.</value></data>
+  <data name="WindowsSaveBeforeUpdateFailed" xml:space="preserve"><value>No se pudieron guardar los cambios antes de la instalación.</value></data>
+  <data name="WindowsUpdateProfileChanged" xml:space="preserve"><value>El perfil activo ha cambiado.</value></data>
+  <data name="WindowsInstallFailed" xml:space="preserve"><value>No se pudo instalar la actualización</value></data>
+  <data name="UpdatesDownloadFailed" xml:space="preserve"><value>La descarga falló</value></data>
+  <data name="UpdatesInstallFailed" xml:space="preserve"><value>No se pudo iniciar la instalación</value></data>
+  <data name="UpdatesTitleStatus" xml:space="preserve"><value>Estado de la actualización</value></data>
 </root>

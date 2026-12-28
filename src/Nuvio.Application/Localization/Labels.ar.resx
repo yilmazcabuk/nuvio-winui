@@ -281,4 +281,19 @@
   <data name="WindowsSubtitleTiming" xml:space="preserve"><value>توقيت الترجمة والمزامنة التلقائية</value></data>
   <data name="WindowsSubtitleTracks" xml:space="preserve"><value>مسارات الترجمة</value></data>
   <data name="WindowsYellow" xml:space="preserve"><value>أصفر</value></data>
+  <data name="WindowsCheckUpdatesAtLaunch" xml:space="preserve"><value>تحقق عند فتح Nuvio</value></data>
+  <data name="WindowsUpdatePreferencesFailed" xml:space="preserve"><value>تعذّر حفظ تفضيلات التحديث على هذا الكمبيوتر.</value></data>
+  <data name="WindowsInstallerClosesApp" xml:space="preserve"><value>سيُغلق Nuvio لبدء مثبّت Windows.</value></data>
+  <data name="WindowsUpdateFeedFailed" xml:space="preserve"><value>تعذّرت قراءة قائمة إصدارات Windows.</value></data>
+  <data name="WindowsReleaseInvalid" xml:space="preserve"><value>تفاصيل التحديث غير صالحة.</value></data>
+  <data name="WindowsChecksumFailed" xml:space="preserve"><value>فشل التحقق من المجموع الاختباري لمثبّت Windows.</value></data>
+  <data name="WindowsPublisherUnverified" xml:space="preserve"><value>تعذّر على Windows التأكد من أن ناشر Nuvio هو نفسه ناشر هذا المثبّت.</value></data>
+  <data name="WindowsPackageIncompatible" xml:space="preserve"><value>المثبّت لا يطابق هذا الإصدار من Nuvio.</value></data>
+  <data name="WindowsRecheckUpdate" xml:space="preserve"><value>تحقّق من التحديثات مرة أخرى قبل التنزيل.</value></data>
+  <data name="WindowsSaveBeforeUpdateFailed" xml:space="preserve"><value>تعذّر حفظ التغييرات قبل التثبيت.</value></data>
+  <data name="WindowsUpdateProfileChanged" xml:space="preserve"><value>تغيّر الملف الشخصي النشط.</value></data>
+  <data name="WindowsInstallFailed" xml:space="preserve"><value>تعذّر تثبيت التحديث</value></data>
+  <data name="UpdatesDownloadFailed" xml:space="preserve"><value>فشل التحميل</value></data>
+  <data name="UpdatesInstallFailed" xml:space="preserve"><value>تعذر بدء التثبيت</value></data>
+  <data name="UpdatesTitleStatus" xml:space="preserve"><value>حالة التحديث</value></data>
 </root>

@@ -261,4 +261,19 @@
   <data name="WindowsSubtitleTiming" xml:space="preserve"><value>Tidsjustering og automatisk synkronisering av undertekster</value></data>
   <data name="WindowsSubtitleTracks" xml:space="preserve"><value>Undertekstspor</value></data>
   <data name="WindowsYellow" xml:space="preserve"><value>Gul</value></data>
+  <data name="WindowsCheckUpdatesAtLaunch" xml:space="preserve"><value>Se etter oppdateringer når Nuvio åpnes</value></data>
+  <data name="WindowsUpdatePreferencesFailed" xml:space="preserve"><value>Kunne ikke lagre innstillingene for oppdateringer på denne PC-en.</value></data>
+  <data name="WindowsInstallerClosesApp" xml:space="preserve"><value>Nuvio lukkes for å starte Windows Installer.</value></data>
+  <data name="WindowsUpdateFeedFailed" xml:space="preserve"><value>Kunne ikke lese listen over Windows-utgivelser.</value></data>
+  <data name="WindowsReleaseInvalid" xml:space="preserve"><value>Opplysningene om oppdateringen er ugyldige.</value></data>
+  <data name="WindowsChecksumFailed" xml:space="preserve"><value>Kontrollsummen for installasjonsprogrammet for Windows stemmer ikke.</value></data>
+  <data name="WindowsPublisherUnverified" xml:space="preserve"><value>Windows kunne ikke bekrefte at Nuvio og installasjonsprogrammet har samme utgiver.</value></data>
+  <data name="WindowsPackageIncompatible" xml:space="preserve"><value>Installasjonsprogrammet passer ikke til denne utgaven av Nuvio.</value></data>
+  <data name="WindowsRecheckUpdate" xml:space="preserve"><value>Se etter oppdateringer på nytt før du laster ned.</value></data>
+  <data name="WindowsSaveBeforeUpdateFailed" xml:space="preserve"><value>Kunne ikke lagre endringene før installasjonen.</value></data>
+  <data name="WindowsUpdateProfileChanged" xml:space="preserve"><value>Den aktive profilen ble endret.</value></data>
+  <data name="WindowsInstallFailed" xml:space="preserve"><value>Kunne ikke installere oppdateringen</value></data>
+  <data name="UpdatesDownloadFailed" xml:space="preserve"><value>Nedlasting mislyktes</value></data>
+  <data name="UpdatesInstallFailed" xml:space="preserve"><value>Kunne ikke starte installasjon</value></data>
+  <data name="UpdatesTitleStatus" xml:space="preserve"><value>Oppdateringsstatus</value></data>
 </root>

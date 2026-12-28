@@ -238,4 +238,19 @@
   <data name="WindowsSubtitleTiming" xml:space="preserve"><value>Temporizare și sincronizare automată a subtitrărilor</value></data>
   <data name="WindowsSubtitleTracks" xml:space="preserve"><value>Piste de subtitrări</value></data>
   <data name="WindowsYellow" xml:space="preserve"><value>Galben</value></data>
+  <data name="WindowsCheckUpdatesAtLaunch" xml:space="preserve"><value>Verifică la deschiderea Nuvio</value></data>
+  <data name="WindowsUpdatePreferencesFailed" xml:space="preserve"><value>Nu s-au putut salva preferințele de actualizare pe acest PC.</value></data>
+  <data name="WindowsInstallerClosesApp" xml:space="preserve"><value>Nuvio se va închide pentru a porni Windows Installer.</value></data>
+  <data name="WindowsUpdateFeedFailed" xml:space="preserve"><value>Nu s-a putut citi lista versiunilor pentru Windows.</value></data>
+  <data name="WindowsReleaseInvalid" xml:space="preserve"><value>Datele actualizării nu sunt valide.</value></data>
+  <data name="WindowsChecksumFailed" xml:space="preserve"><value>Suma de control a programului de instalare pentru Windows nu corespunde.</value></data>
+  <data name="WindowsPublisherUnverified" xml:space="preserve"><value>Windows nu a putut confirma că Nuvio și acest program de instalare au același editor.</value></data>
+  <data name="WindowsPackageIncompatible" xml:space="preserve"><value>Programul de instalare nu corespunde acestei versiuni Nuvio.</value></data>
+  <data name="WindowsRecheckUpdate" xml:space="preserve"><value>Verifică din nou dacă există actualizări înainte de descărcare.</value></data>
+  <data name="WindowsSaveBeforeUpdateFailed" xml:space="preserve"><value>Nu s-au putut salva modificările înainte de instalare.</value></data>
+  <data name="WindowsUpdateProfileChanged" xml:space="preserve"><value>Profilul activ s-a schimbat.</value></data>
+  <data name="WindowsInstallFailed" xml:space="preserve"><value>Actualizarea nu a putut fi instalată</value></data>
+  <data name="UpdatesDownloadFailed" xml:space="preserve"><value>Descărcarea a eșuat</value></data>
+  <data name="UpdatesInstallFailed" xml:space="preserve"><value>Nu s-a putut porni instalarea</value></data>
+  <data name="UpdatesTitleStatus" xml:space="preserve"><value>Stare actualizare</value></data>
 </root>

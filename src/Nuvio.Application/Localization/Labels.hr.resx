@@ -275,4 +275,19 @@
   <data name="WindowsSubtitleTiming" xml:space="preserve"><value>Vrijeme i automatska sinkronizacija titlova</value></data>
   <data name="WindowsSubtitleTracks" xml:space="preserve"><value>Zapisi titlova</value></data>
   <data name="WindowsYellow" xml:space="preserve"><value>Žuta</value></data>
+  <data name="WindowsCheckUpdatesAtLaunch" xml:space="preserve"><value>Provjeri pri pokretanju aplikacije Nuvio</value></data>
+  <data name="WindowsUpdatePreferencesFailed" xml:space="preserve"><value>Postavke ažuriranja nije moguće spremiti na ovo računalo.</value></data>
+  <data name="WindowsInstallerClosesApp" xml:space="preserve"><value>Nuvio će se zatvoriti radi pokretanja programa Windows Installer.</value></data>
+  <data name="WindowsUpdateFeedFailed" xml:space="preserve"><value>Nije moguće pročitati popis izdanja za Windows.</value></data>
+  <data name="WindowsReleaseInvalid" xml:space="preserve"><value>Podaci o ažuriranju nisu valjani.</value></data>
+  <data name="WindowsChecksumFailed" xml:space="preserve"><value>Kontrolni zbroj instalacijskog programa za Windows ne odgovara očekivanom.</value></data>
+  <data name="WindowsPublisherUnverified" xml:space="preserve"><value>Windows nije mogao potvrditi da Nuvio i ovaj instalacijski program imaju istog izdavača.</value></data>
+  <data name="WindowsPackageIncompatible" xml:space="preserve"><value>Instalacijski program ne odgovara ovom izdanju aplikacije Nuvio.</value></data>
+  <data name="WindowsRecheckUpdate" xml:space="preserve"><value>Prije preuzimanja ponovno provjerite ima li ažuriranja.</value></data>
+  <data name="WindowsSaveBeforeUpdateFailed" xml:space="preserve"><value>Nije moguće spremiti promjene prije instalacije.</value></data>
+  <data name="WindowsUpdateProfileChanged" xml:space="preserve"><value>Aktivni profil se promijenio.</value></data>
+  <data name="WindowsInstallFailed" xml:space="preserve"><value>Ažuriranje nije moguće instalirati</value></data>
+  <data name="UpdatesDownloadFailed" xml:space="preserve"><value>Preuzimanje nije uspjelo</value></data>
+  <data name="UpdatesInstallFailed" xml:space="preserve"><value>Nije moguće pokrenuti instalaciju</value></data>
+  <data name="UpdatesTitleStatus" xml:space="preserve"><value>Status ažuriranja</value></data>
 </root>

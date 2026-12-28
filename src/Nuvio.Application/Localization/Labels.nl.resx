@@ -281,4 +281,19 @@
   <data name="WindowsSubtitleTiming" xml:space="preserve"><value>Timing en automatische synchronisatie van ondertitels</value></data>
   <data name="WindowsSubtitleTracks" xml:space="preserve"><value>Ondertitelsporen</value></data>
   <data name="WindowsYellow" xml:space="preserve"><value>Geel</value></data>
+  <data name="WindowsCheckUpdatesAtLaunch" xml:space="preserve"><value>Controleren bij het openen van Nuvio</value></data>
+  <data name="WindowsUpdatePreferencesFailed" xml:space="preserve"><value>De updatevoorkeuren konden niet op deze pc worden opgeslagen.</value></data>
+  <data name="WindowsInstallerClosesApp" xml:space="preserve"><value>Nuvio wordt gesloten om Windows Installer te starten.</value></data>
+  <data name="WindowsUpdateFeedFailed" xml:space="preserve"><value>De lijst met Windows-versies kon niet worden gelezen.</value></data>
+  <data name="WindowsReleaseInvalid" xml:space="preserve"><value>De updategegevens zijn ongeldig.</value></data>
+  <data name="WindowsChecksumFailed" xml:space="preserve"><value>De controlesom van het Windows-installatieprogramma komt niet overeen.</value></data>
+  <data name="WindowsPublisherUnverified" xml:space="preserve"><value>Windows kon niet bevestigen dat Nuvio en dit installatieprogramma dezelfde uitgever hebben.</value></data>
+  <data name="WindowsPackageIncompatible" xml:space="preserve"><value>Het installatieprogramma past niet bij deze versie van Nuvio.</value></data>
+  <data name="WindowsRecheckUpdate" xml:space="preserve"><value>Controleer opnieuw op updates voordat je downloadt.</value></data>
+  <data name="WindowsSaveBeforeUpdateFailed" xml:space="preserve"><value>De wijzigingen konden niet worden opgeslagen vóór de installatie.</value></data>
+  <data name="WindowsUpdateProfileChanged" xml:space="preserve"><value>Het actieve profiel is gewijzigd.</value></data>
+  <data name="WindowsInstallFailed" xml:space="preserve"><value>De update kon niet worden geïnstalleerd</value></data>
+  <data name="UpdatesDownloadFailed" xml:space="preserve"><value>Download mislukt</value></data>
+  <data name="UpdatesInstallFailed" xml:space="preserve"><value>Kan installatie niet starten</value></data>
+  <data name="UpdatesTitleStatus" xml:space="preserve"><value>Updatestatus</value></data>
 </root>

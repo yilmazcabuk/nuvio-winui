@@ -305,4 +305,19 @@
   <data name="WindowsSubtitleTiming" xml:space="preserve"><value>Χρονισμός και αυτόματος συγχρονισμός υποτίτλων</value></data>
   <data name="WindowsSubtitleTracks" xml:space="preserve"><value>Κομμάτια υποτίτλων</value></data>
   <data name="WindowsYellow" xml:space="preserve"><value>Κίτρινο</value></data>
+  <data name="WindowsCheckUpdatesAtLaunch" xml:space="preserve"><value>Έλεγχος κατά την εκκίνηση του Nuvio</value></data>
+  <data name="WindowsUpdatePreferencesFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η αποθήκευση των ρυθμίσεων ενημέρωσης σε αυτόν τον υπολογιστή.</value></data>
+  <data name="WindowsInstallerClosesApp" xml:space="preserve"><value>Το Nuvio θα κλείσει για να ξεκινήσει το Windows Installer.</value></data>
+  <data name="WindowsUpdateFeedFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η ανάγνωση της λίστας εκδόσεων για Windows.</value></data>
+  <data name="WindowsReleaseInvalid" xml:space="preserve"><value>Τα στοιχεία της ενημέρωσης δεν είναι έγκυρα.</value></data>
+  <data name="WindowsChecksumFailed" xml:space="preserve"><value>Το άθροισμα ελέγχου του προγράμματος εγκατάστασης για Windows δεν ταιριάζει.</value></data>
+  <data name="WindowsPublisherUnverified" xml:space="preserve"><value>Τα Windows δεν μπόρεσαν να επιβεβαιώσουν ότι το Nuvio και το πρόγραμμα εγκατάστασης έχουν τον ίδιο εκδότη.</value></data>
+  <data name="WindowsPackageIncompatible" xml:space="preserve"><value>Το πρόγραμμα εγκατάστασης δεν αντιστοιχεί σε αυτή την έκδοση του Nuvio.</value></data>
+  <data name="WindowsRecheckUpdate" xml:space="preserve"><value>Ελέγξτε ξανά για ενημερώσεις πριν από τη λήψη.</value></data>
+  <data name="WindowsSaveBeforeUpdateFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η αποθήκευση των αλλαγών πριν από την εγκατάσταση.</value></data>
+  <data name="WindowsUpdateProfileChanged" xml:space="preserve"><value>Το ενεργό προφίλ άλλαξε.</value></data>
+  <data name="WindowsInstallFailed" xml:space="preserve"><value>Η εγκατάσταση της ενημέρωσης απέτυχε</value></data>
+  <data name="UpdatesDownloadFailed" xml:space="preserve"><value>Η λήψη απέτυχε</value></data>
+  <data name="UpdatesInstallFailed" xml:space="preserve"><value>Αδυναμία εκκίνησης εγκατάστασης</value></data>
+  <data name="UpdatesTitleStatus" xml:space="preserve"><value>Κατάσταση ενημέρωσης</value></data>
 </root>

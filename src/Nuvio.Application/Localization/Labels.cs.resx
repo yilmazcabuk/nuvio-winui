@@ -250,4 +250,19 @@
   <data name="WindowsSubtitleTiming" xml:space="preserve"><value>Časování a automatická synchronizace titulků</value></data>
   <data name="WindowsSubtitleTracks" xml:space="preserve"><value>Stopy titulků</value></data>
   <data name="WindowsYellow" xml:space="preserve"><value>Žlutá</value></data>
+  <data name="WindowsCheckUpdatesAtLaunch" xml:space="preserve"><value>Kontrolovat při spuštění Nuvio</value></data>
+  <data name="WindowsUpdatePreferencesFailed" xml:space="preserve"><value>Předvolby aktualizací se nepodařilo uložit na tomto počítači.</value></data>
+  <data name="WindowsInstallerClosesApp" xml:space="preserve"><value>Nuvio se zavře a spustí se Instalační služba systému Windows.</value></data>
+  <data name="WindowsUpdateFeedFailed" xml:space="preserve"><value>Seznam vydání pro Windows nelze načíst.</value></data>
+  <data name="WindowsReleaseInvalid" xml:space="preserve"><value>Údaje o aktualizaci nejsou platné.</value></data>
+  <data name="WindowsChecksumFailed" xml:space="preserve"><value>Kontrolní součet instalačního souboru pro Windows nesouhlasí.</value></data>
+  <data name="WindowsPublisherUnverified" xml:space="preserve"><value>Windows nemohl ověřit, že Nuvio a tento instalační soubor mají stejného vydavatele.</value></data>
+  <data name="WindowsPackageIncompatible" xml:space="preserve"><value>Instalační soubor neodpovídá tomuto vydání Nuvio.</value></data>
+  <data name="WindowsRecheckUpdate" xml:space="preserve"><value>Před stažením znovu vyhledejte aktualizace.</value></data>
+  <data name="WindowsSaveBeforeUpdateFailed" xml:space="preserve"><value>Před instalací se nepodařilo uložit změny.</value></data>
+  <data name="WindowsUpdateProfileChanged" xml:space="preserve"><value>Aktivní profil se změnil.</value></data>
+  <data name="WindowsInstallFailed" xml:space="preserve"><value>Aktualizaci se nepodařilo nainstalovat</value></data>
+  <data name="UpdatesDownloadFailed" xml:space="preserve"><value>Stahování selhalo</value></data>
+  <data name="UpdatesInstallFailed" xml:space="preserve"><value>Nelze spustit instalaci</value></data>
+  <data name="UpdatesTitleStatus" xml:space="preserve"><value>Stav aktualizace</value></data>
 </root>
