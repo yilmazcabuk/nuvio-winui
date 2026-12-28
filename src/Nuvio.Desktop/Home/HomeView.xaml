@@ -511,9 +511,12 @@
                     AutomationProperties.Name="{Binding ProfileName}" AutomationProperties.AutomationId="ProfileMenu">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                     <Grid x:Name="AvatarIcon" Width="28" Height="28">
-                        <Border CornerRadius="20" BorderThickness="2" Background="#142433" BorderBrush="#195C96">
-                            <TextBlock Text="{Binding Initial}" Foreground="#1E88E5" FontFamily="{StaticResource StrongFace}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border CornerRadius="20" BorderThickness="2" Background="{Binding ProfileIcon.Fill}" BorderBrush="{Binding ProfileIcon.Accent}">
+                            <Grid CornerRadius="18">
+                                <TextBlock Text="{Binding Initial}" Foreground="{Binding ProfileIcon.Accent}" FontFamily="{StaticResource StrongFace}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <art:CoverImage BuiltInServer="{Binding ProfileIcon.BuiltInServer}" SourcePath="{Binding ProfileIcon.Image}" DecodeWidth="80"/>
+                            </Grid>
                         </Border>
                         <Ellipse x:Name="UpdateDot" Width="10" Height="10" HorizontalAlignment="Right" VerticalAlignment="Top"
                                  Margin="0,-1,-1,0" Fill="{StaticResource PrimaryText}" Stroke="{StaticResource Surface}" StrokeThickness="2"

@@ -32,6 +32,8 @@ public sealed partial class ProfilePicker : UserControl
         if (IsLoaded) await model.LoadAvatarsAsync();
     }
 
+    internal IReadOnlyList<ProfileAvatar> Avatars => model.Avatars;
+
     internal Task RefreshAfterRetirementAsync() => model.RefreshAfterRetirementAsync();
 
     public void Cancel()

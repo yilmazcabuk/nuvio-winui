@@ -181,6 +181,9 @@ public sealed partial class MainWindow : Window
         if (lifetime.IsCancellationRequested) return;
         var model = new HomeViewModel(profile.Library, profile.Catalog, profile.Saved, profile.Settings, profile.Sync,
             profile.NextUp, titles, identity, heading, profile.Tracking, profile.Collections);
+        if (identity?.AvatarId != null && identity.AvatarUrl == null && account is { IsLegacy: false } session &&
+            Screen.Content is ProfilePicker picker)
+            _ = model.ResolveProfileIconAsync(services.Accounts, session, picker.Avatars);
         model.ProfileRetired += () => ShowProfiles(refresh: true);
         browser = new ProfileBrowser(profile, new VideoPicker(this), Screen, Overlay, AppWindow, model,
             () => ShowProfiles(), SignOut);
