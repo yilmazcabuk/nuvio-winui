@@ -72,6 +72,11 @@ public sealed partial class SettingsDialog : ContentDialog
         (LibraryFilter.Watched, UiStrings.Current[LabelKey.LibraryWatchedFilterWatched]),
         (LibraryFilter.Unwatched, UiStrings.Current[LabelKey.LibraryWatchedFilterUnwatched])
     ];
+    private static readonly (DesktopNavigationLayout Value, string Label)[] NavigationChoices =
+    [
+        (DesktopNavigationLayout.TopBar, UiStrings.Current[LabelKey.SettingsAppearanceDesktopNavigationTopBar]),
+        (DesktopNavigationLayout.Sidebar, UiStrings.Current[LabelKey.SettingsAppearanceDesktopNavigationSidebar])
+    ];
     private static readonly ProfileTheme[] Themes = Enum.GetValues<ProfileTheme>();
     private static readonly (ContinueWatchingOrder Value, string Label)[] Orders =
     [
@@ -126,6 +131,7 @@ public sealed partial class SettingsDialog : ContentDialog
         SecondaryAudio.ItemsSource = SecondaryAudioChoices.Labels;
         SecondarySubtitle.ItemsSource = SecondarySubtitleChoices.Labels;
         ThemePicker.ItemsSource = Themes.Select(theme => new ThemeChoice(theme)).ToArray();
+        NavigationPicker.ItemsSource = NavigationChoices.Select(choice => choice.Label).ToArray();
         Populate(opened);
     }
 
@@ -162,6 +168,7 @@ public sealed partial class SettingsDialog : ContentDialog
             SecondaryButtonText = compact && IsGuest ? "Sign in" : sessionAction;
         }
         StackPicker(ThemePicker, compact);
+        StackPicker(NavigationPicker, compact);
         StackPicker(Interval, compact);
         StackPicker(WatchOrder, compact);
         StackPicker(WatchAction, compact);
@@ -186,6 +193,7 @@ public sealed partial class SettingsDialog : ContentDialog
     private void Populate(ProfileSettings value)
     {
         ThemePicker.SelectedIndex = Array.IndexOf(Themes, value.ColorTheme);
+        NavigationPicker.SelectedIndex = Array.FindIndex(NavigationChoices, choice => choice.Value == value.DesktopNavigation);
         PureBlack.IsOn = value.Amoled;
         RememberSearches.IsOn = value.RecentSearchesEnabled;
         Rotate.IsOn = value.RotateFeatured;
@@ -258,6 +266,8 @@ public sealed partial class SettingsDialog : ContentDialog
         Sort = SortOrder.SelectedIndex >= 0 ? SortChoices[SortOrder.SelectedIndex].Value : opened.Sort,
         Filter = WatchFilter.SelectedIndex >= 0 ? FilterChoices[WatchFilter.SelectedIndex].Value : opened.Filter,
         ColorTheme = ThemePicker.SelectedIndex >= 0 ? Themes[ThemePicker.SelectedIndex] : opened.ColorTheme,
+        DesktopNavigation = NavigationPicker.SelectedIndex >= 0
+            ? NavigationChoices[NavigationPicker.SelectedIndex].Value : opened.DesktopNavigation,
         Amoled = PureBlack.IsOn,
         RecentSearchesEnabled = RememberSearches.IsOn,
         PreferredAudioLanguage = AudioChoices.Selected(AudioLanguage, opened.PreferredAudioLanguage),

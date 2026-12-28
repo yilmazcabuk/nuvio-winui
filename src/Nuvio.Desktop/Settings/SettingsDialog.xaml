@@ -133,6 +133,12 @@
                         </ComboBox>
                     </Grid>
                     <Border Height="1" Background="{StaticResource FineBorder}"/>
+                    <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="0,9">
+                        <TextBlock x:Name="NavigationLabel" Style="{StaticResource Label}" Text="{loc:Label Key=SettingsAppearanceDesktopNavigation}"/>
+                        <ComboBox x:Name="NavigationPicker" Grid.Column="1" Style="{StaticResource Picker}"
+                                  AutomationProperties.LabeledBy="{Binding ElementName=NavigationLabel}" AutomationProperties.AutomationId="DesktopNavigation"/>
+                    </Grid>
+                    <Border Height="1" Background="{StaticResource FineBorder}"/>
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="0,9">
                         <TextBlock x:Name="BlackLabel" Style="{StaticResource Label}" Text="Pure black background"/>
                         <ToggleSwitch x:Name="PureBlack" Grid.Column="1" Style="{StaticResource Switch}"
