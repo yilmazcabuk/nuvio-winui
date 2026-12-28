@@ -13,6 +13,20 @@ public sealed class NavigationTests
     private static XElement Control(XDocument view, string name) =>
         Assert.Single(view.Descendants(), element => element.Attribute(Xaml + "Name")?.Value == name);
 
+    [Fact]
+    public void TrackingActionsPairWhiteBackgroundWithFixedDarkLabels()
+    {
+        var view = Read("Tracking/TrackingPanel");
+        var style = Assert.Single(view.Descendants(), element => element.Attribute(Xaml + "Key")?.Value == "ServiceAction");
+        string? Value(string property) =>
+            Assert.Single(style.Elements(), item => item.Attribute("Property")?.Value == property).Attribute("Value")?.Value;
+
+        Assert.Equal("White", Value("Background"));
+        Assert.Equal("#171717", Value("Foreground"));
+        foreach (var provider in new[] { "Trakt", "Simkl", "MdbList" })
+            Assert.Equal("{StaticResource ServiceAction}", Control(view, provider).Attribute("Style")?.Value);
+    }
+
     [Theory]
     [InlineData("Recent")]
     [InlineData("Upcoming")]
