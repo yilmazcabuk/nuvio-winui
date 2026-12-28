@@ -153,7 +153,8 @@ public sealed class UiStringsTests
         Assert.Equal("章節（7）", new UiStrings("zh-Hant").Format(LabelKey.ComposePlayerPanelChapters, 7));
         Assert.Equal("T2 E8", new UiStrings("pt-BR").Format(LabelKey.ComposePlayerEpisodeCodeFull, 2, 8));
         Assert.Equal("S2 E8", new UiStrings("pt-PT").Format(LabelKey.ComposePlayerEpisodeCodeFull, 2, 8));
-        Assert.Equal("Chapters (7)", new UiStrings("de-DE").Format(LabelKey.ComposePlayerPanelChapters, 7));
+        Assert.Equal("Kapitel (7)", new UiStrings("de-DE").Format(LabelKey.ComposePlayerPanelChapters, 7));
+        Assert.Equal("Chapters (7)", new UiStrings("unsupported").Format(LabelKey.ComposePlayerPanelChapters, 7));
         Assert.Equal("Who's watching?", new UiStrings("unknown")[LabelKey.ProfileWhoIsWatching]);
     }
 

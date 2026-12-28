@@ -315,4 +315,63 @@
   <data name="WindowsPipUnavailable" xml:space="preserve"><value>Obraz v obraze není dostupný</value></data>
   <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>Vybraný přehrávač se nepodařilo otevřít.</value></data>
   <data name="WindowsOpenInPlayer" xml:space="preserve"><value>Otevřít v %1$s</value></data>
+  <data name="ActionExitFullscreen" xml:space="preserve"><value>Ukončit režim celé obrazovky</value></data>
+  <data name="ActionFullscreen" xml:space="preserve"><value>Celá obrazovka</value></data>
+  <data name="CalendarTitle" xml:space="preserve"><value>Kalendář</value></data>
+  <data name="ComposePlayerChapterRemaining" xml:space="preserve"><value>Zbývá %1$s</value></data>
+  <data name="ComposePlayerChapters" xml:space="preserve"><value>Kapitoly</value></data>
+  <data name="ComposePlayerMute" xml:space="preserve"><value>Ztlumit</value></data>
+  <data name="ComposePlayerPanelChapters" xml:space="preserve"><value>Kapitoly (%1$d)</value></data>
+  <data name="ComposePlayerPictureInPicture" xml:space="preserve"><value>Obraz v obraze</value></data>
+  <data name="ComposePlayerSpeed" xml:space="preserve"><value>Rychlost přehrávání</value></data>
+  <data name="ComposePlayerUnmute" xml:space="preserve"><value>Zapnout zvuk</value></data>
+  <data name="ComposePlayerVolume" xml:space="preserve"><value>Hlasitost</value></data>
+  <data name="ComposeSettingsPageMediaServers" xml:space="preserve"><value>Mediální servery</value></data>
+  <data name="CwPremiere" xml:space="preserve"><value>Premiéra</value></data>
+  <data name="CwPremiereToday" xml:space="preserve"><value>Premiéra dnes</value></data>
+  <data name="CwPremiereTomorrow" xml:space="preserve"><value>Premiéra zítra</value></data>
+  <data name="DownloadsPauseAll" xml:space="preserve"><value>Pozastavit vše</value></data>
+  <data name="DownloadsResumeAll" xml:space="preserve"><value>Obnovit vše</value></data>
+  <data name="DownloadsSectionDownloaded" xml:space="preserve"><value>Staženo</value></data>
+  <data name="LibraryFilterGenre" xml:space="preserve"><value>Žánr</value></data>
+  <data name="LibraryWatchedFilterAll" xml:space="preserve"><value>Všechny tituly</value></data>
+  <data name="LibraryWatchedFilterUnwatched" xml:space="preserve"><value>Nezhlédnuté</value></data>
+  <data name="LibraryWatchedFilterWatched" xml:space="preserve"><value>Zhlédnuté</value></data>
+  <data name="PartyTitle" xml:space="preserve"><value>Společné sledování</value></data>
+  <data name="PlayerSeekPosition" xml:space="preserve"><value>Přejít na pozici</value></data>
+  <data name="SettingsAppearanceReduceMotion" xml:space="preserve"><value>Omezit pohyb</value></data>
+  <data name="SettingsAppearanceTitle" xml:space="preserve"><value>Vzhled</value></data>
+  <data name="SettingsContinueWatchingClickActionDetails" xml:space="preserve"><value>Otevřít podrobnosti</value></data>
+  <data name="SettingsContinueWatchingClickActionDetailsUpcoming" xml:space="preserve"><value>Podrobnosti jen u chystaných titulů</value></data>
+  <data name="SettingsContinueWatchingClickActionStream" xml:space="preserve"><value>Otevřít stream</value></data>
+  <data name="SettingsContinueWatchingClickActionTitle" xml:space="preserve"><value>Při výběru</value></data>
+  <data name="SettingsContinueWatchingShowPremieresTitle" xml:space="preserve"><value>Zobrazit premiéry</value></data>
+  <data name="TrailerEnterFullscreen" xml:space="preserve"><value>Přepnout na celou obrazovku</value></data>
+  <data name="AudioSyncModelDownload" xml:space="preserve"><value>Stáhnout</value></data>
+  <data name="CalendarNextMonth" xml:space="preserve"><value>Další měsíc</value></data>
+  <data name="CalendarPreviousMonth" xml:space="preserve"><value>Předchozí měsíc</value></data>
+  <data name="PartyChatSend" xml:space="preserve"><value>Odeslat</value></data>
+  <data name="PartyHostOnlyNote" xml:space="preserve"><value>Přehrávání může ovládat pouze hostitel</value></data>
+  <data name="PartyLeave" xml:space="preserve"><value>Opustit společné sledování</value></data>
+  <data name="PartyTabChat" xml:space="preserve"><value>Chat</value></data>
+  <data name="RandomEpisodeTitle" xml:space="preserve"><value>Náhodná epizoda</value></data>
+  <data name="ServersAddress" xml:space="preserve"><value>Adresa serveru</value></data>
+  <data name="ServersConnect" xml:space="preserve"><value>Připojit</value></data>
+  <data name="ServersSectionAdd" xml:space="preserve"><value>PŘIDAT SERVER</value></data>
+  <data name="ServersUsername" xml:space="preserve"><value>Uživatelské jméno</value></data>
+  <data name="SiloAddDescription" xml:space="preserve"><value>Přihlaste se pomocí účtu Silo.</value></data>
+  <data name="UpdatesChannelAllReleases" xml:space="preserve"><value>Všechny verze</value></data>
+  <data name="UpdatesChannelBeta" xml:space="preserve"><value>Beta</value></data>
+  <data name="UpdatesChannelStable" xml:space="preserve"><value>Stabilní</value></data>
+  <data name="UpdatesChannelTitle" xml:space="preserve"><value>Kanál aktualizací</value></data>
+  <data name="UpdatesWaitingForStable" xml:space="preserve"><value>Další stabilní verzi získáte, jakmile bude k dispozici</value></data>
+  <data name="UsenetRankingDiscard" xml:space="preserve"><value>Zahodit změny</value></data>
+  <data name="LibraryCreateListAction" xml:space="preserve"><value>Vytvořit</value></data>
+  <data name="RandomEpisodeEmptySubtitle" xml:space="preserve"><value>Pro náhodný výběr nejsou k dispozici žádné vydané epizody.</value></data>
+  <data name="RandomEpisodeIncludeWatched" xml:space="preserve"><value>Zahrnout zhlédnuté</value></data>
+  <data name="RandomEpisodeLoading" xml:space="preserve"><value>Načítání epizod…</value></data>
+  <data name="ComposePlayerBrightness" xml:space="preserve"><value>Jas</value></data>
+  <data name="ComposePlayerShowElapsedTime" xml:space="preserve"><value>Zobrazit uplynulý čas</value></data>
+  <data name="ComposePlayerShowRemainingTime" xml:space="preserve"><value>Zobrazit zbývající čas</value></data>
+  <data name="SubtitleFont" xml:space="preserve"><value>Písmo</value></data>
 </root>

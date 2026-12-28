@@ -340,4 +340,38 @@
   <data name="WindowsPipUnavailable" xml:space="preserve"><value>Slika u slici nije dostupna</value></data>
   <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>Nije moguće otvoriti odabrani reproduktor.</value></data>
   <data name="WindowsOpenInPlayer" xml:space="preserve"><value>Otvori u %1$s</value></data>
+  <data name="ActionExitFullscreen" xml:space="preserve"><value>Izađi iz prikaza preko cijelog zaslona</value></data>
+  <data name="ActionFullscreen" xml:space="preserve"><value>Cijeli zaslon</value></data>
+  <data name="CalendarTitle" xml:space="preserve"><value>Kalendar</value></data>
+  <data name="ComposeNavSettings" xml:space="preserve"><value>Postavke</value></data>
+  <data name="ComposePlayerChapterRemaining" xml:space="preserve"><value>Preostalo je %1$s</value></data>
+  <data name="ComposePlayerChapters" xml:space="preserve"><value>Poglavlja</value></data>
+  <data name="ComposePlayerMute" xml:space="preserve"><value>Isključi zvuk</value></data>
+  <data name="ComposePlayerPanelChapters" xml:space="preserve"><value>Poglavlja (%1$d)</value></data>
+  <data name="ComposePlayerPictureInPicture" xml:space="preserve"><value>Slika u slici</value></data>
+  <data name="ComposePlayerUnmute" xml:space="preserve"><value>Uključi zvuk</value></data>
+  <data name="CwPremiere" xml:space="preserve"><value>Premijera</value></data>
+  <data name="CwPremiereToday" xml:space="preserve"><value>Premijera danas</value></data>
+  <data name="CwPremiereTomorrow" xml:space="preserve"><value>Premijera sutra</value></data>
+  <data name="DownloadsPauseAll" xml:space="preserve"><value>Pauziraj sve</value></data>
+  <data name="DownloadsResumeAll" xml:space="preserve"><value>Nastavi sve</value></data>
+  <data name="DownloadsSectionDownloaded" xml:space="preserve"><value>Preuzeto</value></data>
+  <data name="LibraryFilterGenre" xml:space="preserve"><value>Žanr</value></data>
+  <data name="LibraryWatchedFilterAll" xml:space="preserve"><value>Svi naslovi</value></data>
+  <data name="LibraryWatchedFilterUnwatched" xml:space="preserve"><value>Nepogledano</value></data>
+  <data name="LibraryWatchedFilterWatched" xml:space="preserve"><value>Pogledano</value></data>
+  <data name="SettingsAppearanceReduceMotion" xml:space="preserve"><value>Smanji kretanje</value></data>
+  <data name="SettingsAppearanceTitle" xml:space="preserve"><value>Izgled</value></data>
+  <data name="SettingsContinueWatchingClickActionDetails" xml:space="preserve"><value>Otvori pojedinosti</value></data>
+  <data name="SettingsContinueWatchingClickActionDetailsUpcoming" xml:space="preserve"><value>Pojedinosti samo za nadolazeće naslove</value></data>
+  <data name="SettingsContinueWatchingClickActionStream" xml:space="preserve"><value>Otvori stream</value></data>
+  <data name="SettingsContinueWatchingClickActionTitle" xml:space="preserve"><value>Pri odabiru</value></data>
+  <data name="SettingsContinueWatchingShowPremieresTitle" xml:space="preserve"><value>Prikaži premijere</value></data>
+  <data name="AudioSyncModelDownload" xml:space="preserve"><value>Preuzmi</value></data>
+  <data name="CalendarNextMonth" xml:space="preserve"><value>Sljedeći mjesec</value></data>
+  <data name="CalendarPreviousMonth" xml:space="preserve"><value>Prethodni mjesec</value></data>
+  <data name="SiloAddDescription" xml:space="preserve"><value>Prijavite se svojim Silo računom.</value></data>
+  <data name="UpdatesChannelAllReleases" xml:space="preserve"><value>Sve verzije</value></data>
+  <data name="UsenetRankingDiscard" xml:space="preserve"><value>Odbaci promjene</value></data>
+  <data name="SubtitleFont" xml:space="preserve"><value>Font</value></data>
 </root>

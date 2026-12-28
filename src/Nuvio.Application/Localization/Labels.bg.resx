@@ -344,4 +344,34 @@
   <data name="WindowsPipUnavailable" xml:space="preserve"><value>Картина в картината не е налична</value></data>
   <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>Избраният плейър не се отвори.</value></data>
   <data name="WindowsOpenInPlayer" xml:space="preserve"><value>Отваряне с %1$s</value></data>
+  <data name="ActionExitFullscreen" xml:space="preserve"><value>Изход от цял екран</value></data>
+  <data name="ActionFullscreen" xml:space="preserve"><value>Цял екран</value></data>
+  <data name="CalendarTitle" xml:space="preserve"><value>Календар</value></data>
+  <data name="ComposePlayerMute" xml:space="preserve"><value>Изключи звука</value></data>
+  <data name="ComposePlayerPictureInPicture" xml:space="preserve"><value>Картина в картината</value></data>
+  <data name="ComposePlayerUnmute" xml:space="preserve"><value>Включи звука</value></data>
+  <data name="CwPremiere" xml:space="preserve"><value>Премиера</value></data>
+  <data name="CwPremiereToday" xml:space="preserve"><value>Премиера днес</value></data>
+  <data name="CwPremiereTomorrow" xml:space="preserve"><value>Премиера утре</value></data>
+  <data name="DownloadsPauseAll" xml:space="preserve"><value>Пауза на всички</value></data>
+  <data name="DownloadsResumeAll" xml:space="preserve"><value>Продължи всички</value></data>
+  <data name="DownloadsSectionDownloaded" xml:space="preserve"><value>Изтеглени</value></data>
+  <data name="LibraryFilterGenre" xml:space="preserve"><value>Жанр</value></data>
+  <data name="LibraryWatchedFilterAll" xml:space="preserve"><value>Всички заглавия</value></data>
+  <data name="LibraryWatchedFilterUnwatched" xml:space="preserve"><value>Негледани</value></data>
+  <data name="LibraryWatchedFilterWatched" xml:space="preserve"><value>Гледани</value></data>
+  <data name="PlayerSeekPosition" xml:space="preserve"><value>Промени позицията на възпроизвеждане</value></data>
+  <data name="SettingsAppearanceReduceMotion" xml:space="preserve"><value>Намали движението</value></data>
+  <data name="SettingsContinueWatchingClickActionDetails" xml:space="preserve"><value>Отвори подробностите</value></data>
+  <data name="SettingsContinueWatchingClickActionDetailsUpcoming" xml:space="preserve"><value>Подробности само за предстоящите заглавия</value></data>
+  <data name="SettingsContinueWatchingClickActionStream" xml:space="preserve"><value>Отвори потока</value></data>
+  <data name="SettingsContinueWatchingClickActionTitle" xml:space="preserve"><value>При избор</value></data>
+  <data name="SettingsContinueWatchingShowPremieresTitle" xml:space="preserve"><value>Показвай премиерите</value></data>
+  <data name="TrailerEnterFullscreen" xml:space="preserve"><value>Премини на цял екран</value></data>
+  <data name="AudioSyncModelDownload" xml:space="preserve"><value>Изтегли</value></data>
+  <data name="CalendarNextMonth" xml:space="preserve"><value>Следващ месец</value></data>
+  <data name="CalendarPreviousMonth" xml:space="preserve"><value>Предишен месец</value></data>
+  <data name="SiloAddDescription" xml:space="preserve"><value>Влезте с профила си в Silo.</value></data>
+  <data name="UpdatesChannelAllReleases" xml:space="preserve"><value>Всички версии</value></data>
+  <data name="UsenetRankingDiscard" xml:space="preserve"><value>Отхвърли промените</value></data>
 </root>

@@ -346,4 +346,32 @@
   <data name="WindowsPipUnavailable" xml:space="preserve"><value>Beeld in beeld is niet beschikbaar</value></data>
   <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>Kan de geselecteerde speler niet openen.</value></data>
   <data name="WindowsOpenInPlayer" xml:space="preserve"><value>Openen in %1$s</value></data>
+  <data name="ActionExitFullscreen" xml:space="preserve"><value>Volledig scherm verlaten</value></data>
+  <data name="ActionFullscreen" xml:space="preserve"><value>Volledig scherm</value></data>
+  <data name="CalendarTitle" xml:space="preserve"><value>Kalender</value></data>
+  <data name="ComposePlayerMute" xml:space="preserve"><value>Dempen</value></data>
+  <data name="ComposePlayerPictureInPicture" xml:space="preserve"><value>Beeld in beeld</value></data>
+  <data name="ComposePlayerUnmute" xml:space="preserve"><value>Geluid aanzetten</value></data>
+  <data name="CwPremiere" xml:space="preserve"><value>Première</value></data>
+  <data name="CwPremiereToday" xml:space="preserve"><value>Vandaag in première</value></data>
+  <data name="CwPremiereTomorrow" xml:space="preserve"><value>Morgen in première</value></data>
+  <data name="DownloadsPauseAll" xml:space="preserve"><value>Alles pauzeren</value></data>
+  <data name="DownloadsResumeAll" xml:space="preserve"><value>Alles hervatten</value></data>
+  <data name="DownloadsSectionDownloaded" xml:space="preserve"><value>Gedownload</value></data>
+  <data name="LibraryFilterGenre" xml:space="preserve"><value>Genre</value></data>
+  <data name="LibraryWatchedFilterAll" xml:space="preserve"><value>Alle titels</value></data>
+  <data name="LibraryWatchedFilterUnwatched" xml:space="preserve"><value>Niet bekeken</value></data>
+  <data name="LibraryWatchedFilterWatched" xml:space="preserve"><value>Bekeken</value></data>
+  <data name="SettingsAppearanceReduceMotion" xml:space="preserve"><value>Beweging verminderen</value></data>
+  <data name="SettingsContinueWatchingClickActionDetails" xml:space="preserve"><value>Details openen</value></data>
+  <data name="SettingsContinueWatchingClickActionDetailsUpcoming" xml:space="preserve"><value>Alleen details voor aankomende titels</value></data>
+  <data name="SettingsContinueWatchingClickActionStream" xml:space="preserve"><value>Stream openen</value></data>
+  <data name="SettingsContinueWatchingClickActionTitle" xml:space="preserve"><value>Bij selectie</value></data>
+  <data name="SettingsContinueWatchingShowPremieresTitle" xml:space="preserve"><value>Premières tonen</value></data>
+  <data name="AudioSyncModelDownload" xml:space="preserve"><value>Downloaden</value></data>
+  <data name="CalendarNextMonth" xml:space="preserve"><value>Volgende maand</value></data>
+  <data name="CalendarPreviousMonth" xml:space="preserve"><value>Vorige maand</value></data>
+  <data name="SiloAddDescription" xml:space="preserve"><value>Log in met je Silo-account.</value></data>
+  <data name="UpdatesChannelAllReleases" xml:space="preserve"><value>Alle versies</value></data>
+  <data name="UsenetRankingDiscard" xml:space="preserve"><value>Wijzigingen verwerpen</value></data>
 </root>

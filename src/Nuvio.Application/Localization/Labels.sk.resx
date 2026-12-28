@@ -363,4 +363,15 @@
   <data name="WindowsPipUnavailable" xml:space="preserve"><value>Obraz v obraze nie je dostupný</value></data>
   <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>Vybraný prehrávač sa nepodarilo otvoriť.</value></data>
   <data name="WindowsOpenInPlayer" xml:space="preserve"><value>Otvoriť v aplikácii %1$s</value></data>
+  <data name="ActionExitFullscreen" xml:space="preserve"><value>Ukončiť režim celej obrazovky</value></data>
+  <data name="ActionFullscreen" xml:space="preserve"><value>Celá obrazovka</value></data>
+  <data name="ComposePlayerMute" xml:space="preserve"><value>Stlmiť</value></data>
+  <data name="ComposePlayerPictureInPicture" xml:space="preserve"><value>Obraz v obraze</value></data>
+  <data name="ComposePlayerUnmute" xml:space="preserve"><value>Zapnúť zvuk</value></data>
+  <data name="SettingsAppearanceReduceMotion" xml:space="preserve"><value>Obmedziť pohyb</value></data>
+  <data name="SettingsContinueWatchingShowPremieresTitle" xml:space="preserve"><value>Zobraziť premiéry</value></data>
+  <data name="AudioSyncModelDownload" xml:space="preserve"><value>Stiahnuť</value></data>
+  <data name="SiloAddDescription" xml:space="preserve"><value>Prihláste sa pomocou účtu Silo.</value></data>
+  <data name="UpdatesChannelAllReleases" xml:space="preserve"><value>Všetky verzie</value></data>
+  <data name="UsenetRankingDiscard" xml:space="preserve"><value>Zahodiť zmeny</value></data>
 </root>

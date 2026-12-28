@@ -326,4 +326,52 @@
   <data name="WindowsPipUnavailable" xml:space="preserve"><value>Bilde i bilde er ikke tilgjengelig</value></data>
   <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>Kunne ikke åpne den valgte spilleren.</value></data>
   <data name="WindowsOpenInPlayer" xml:space="preserve"><value>Åpne i %1$s</value></data>
+  <data name="ActionExitFullscreen" xml:space="preserve"><value>Avslutt fullskjerm</value></data>
+  <data name="ActionFullscreen" xml:space="preserve"><value>Fullskjerm</value></data>
+  <data name="CalendarTitle" xml:space="preserve"><value>Kalender</value></data>
+  <data name="ComposePlayerChapterRemaining" xml:space="preserve"><value>%1$s igjen</value></data>
+  <data name="ComposePlayerChapters" xml:space="preserve"><value>Kapitler</value></data>
+  <data name="ComposePlayerMute" xml:space="preserve"><value>Demp lyden</value></data>
+  <data name="ComposePlayerPanelChapters" xml:space="preserve"><value>Kapitler (%1$d)</value></data>
+  <data name="ComposePlayerPictureInPicture" xml:space="preserve"><value>Bilde i bilde</value></data>
+  <data name="ComposePlayerUnmute" xml:space="preserve"><value>Slå på lyden</value></data>
+  <data name="ComposeSettingsPageMediaServers" xml:space="preserve"><value>Medieservere</value></data>
+  <data name="CwPremiere" xml:space="preserve"><value>Premiere</value></data>
+  <data name="CwPremiereToday" xml:space="preserve"><value>Premiere i dag</value></data>
+  <data name="CwPremiereTomorrow" xml:space="preserve"><value>Premiere i morgen</value></data>
+  <data name="DownloadsPauseAll" xml:space="preserve"><value>Sett alle på pause</value></data>
+  <data name="DownloadsResumeAll" xml:space="preserve"><value>Gjenoppta alle</value></data>
+  <data name="DownloadsSectionDownloaded" xml:space="preserve"><value>Lastet ned</value></data>
+  <data name="LibraryFilterGenre" xml:space="preserve"><value>Sjanger</value></data>
+  <data name="LibraryWatchedFilterAll" xml:space="preserve"><value>Alle titler</value></data>
+  <data name="LibraryWatchedFilterUnwatched" xml:space="preserve"><value>Ikke sett</value></data>
+  <data name="LibraryWatchedFilterWatched" xml:space="preserve"><value>Sett</value></data>
+  <data name="PartyTitle" xml:space="preserve"><value>Fellesvisning</value></data>
+  <data name="SettingsAppearanceReduceMotion" xml:space="preserve"><value>Reduser bevegelse</value></data>
+  <data name="SettingsAppearanceTitle" xml:space="preserve"><value>Utseende</value></data>
+  <data name="SettingsContinueWatchingClickActionDetails" xml:space="preserve"><value>Åpne detaljer</value></data>
+  <data name="SettingsContinueWatchingClickActionDetailsUpcoming" xml:space="preserve"><value>Detaljer bare for kommende titler</value></data>
+  <data name="SettingsContinueWatchingClickActionStream" xml:space="preserve"><value>Åpne strømmen</value></data>
+  <data name="SettingsContinueWatchingClickActionTitle" xml:space="preserve"><value>Ved valg</value></data>
+  <data name="SettingsContinueWatchingShowPremieresTitle" xml:space="preserve"><value>Vis premierer</value></data>
+  <data name="AudioSyncModelDownload" xml:space="preserve"><value>Last ned</value></data>
+  <data name="CalendarNextMonth" xml:space="preserve"><value>Neste måned</value></data>
+  <data name="CalendarPreviousMonth" xml:space="preserve"><value>Forrige måned</value></data>
+  <data name="PartyChatSend" xml:space="preserve"><value>Send</value></data>
+  <data name="PartyHostOnlyNote" xml:space="preserve"><value>Bare verten kan styre avspillingen</value></data>
+  <data name="PartyLeave" xml:space="preserve"><value>Forlat fellesvisningen</value></data>
+  <data name="PartyTabChat" xml:space="preserve"><value>Chat</value></data>
+  <data name="RandomEpisodeTitle" xml:space="preserve"><value>Tilfeldig episode</value></data>
+  <data name="ServersAddress" xml:space="preserve"><value>Serveradresse</value></data>
+  <data name="ServersConnect" xml:space="preserve"><value>Koble til</value></data>
+  <data name="ServersSectionAdd" xml:space="preserve"><value>LEGG TIL SERVER</value></data>
+  <data name="ServersUsername" xml:space="preserve"><value>Brukernavn</value></data>
+  <data name="SiloAddDescription" xml:space="preserve"><value>Logg inn med Silo-kontoen din.</value></data>
+  <data name="UpdatesChannelAllReleases" xml:space="preserve"><value>Alle utgivelser</value></data>
+  <data name="UsenetRankingDiscard" xml:space="preserve"><value>Forkast endringer</value></data>
+  <data name="LibraryCreateListAction" xml:space="preserve"><value>Opprett</value></data>
+  <data name="RandomEpisodeEmptySubtitle" xml:space="preserve"><value>Ingen publiserte episoder å velge tilfeldig blant.</value></data>
+  <data name="RandomEpisodeIncludeWatched" xml:space="preserve"><value>Ta med episoder du har sett</value></data>
+  <data name="RandomEpisodeLoading" xml:space="preserve"><value>Laster inn episoder…</value></data>
+  <data name="SubtitleFont" xml:space="preserve"><value>Skrifttype</value></data>
 </root>
