@@ -10,6 +10,16 @@ internal static class ProfileDialogLayout
     {
         if (Nuvio.Application.Localization.UiStrings.Current.IsRightToLeft)
             dialog.FlowDirection = FlowDirection.RightToLeft;
+        // Follow the profile's live brushes. High contrast keeps the Windows control palette.
+        var palette = Microsoft.UI.Xaml.Application.Current.Resources;
+        var dark = new ResourceDictionary { ["ComboBoxItemPillFillBrush"] = palette["Accent"] };
+        foreach (var state in new[] { "", "PointerOver", "Pressed" })
+        {
+            dark["CheckBoxCheckBackgroundFillChecked" + state] = palette["Accent"];
+            dark["CheckBoxCheckBackgroundStrokeChecked" + state] = palette["Accent"];
+            dark["CheckBoxCheckGlyphForegroundChecked" + state] = palette["AccentForeground"];
+        }
+        dialog.Resources.ThemeDictionaries["Dark"] = dark;
         dialog.Resources["ContentDialogMinWidth"] = 280d;
         dialog.Resources["ContentDialogMaxWidth"] = 4096d;
         dialog.Resources["ContentDialogMaxHeight"] = 4096d;
