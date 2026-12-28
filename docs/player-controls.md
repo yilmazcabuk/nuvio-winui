@@ -33,6 +33,8 @@ Get-Content "$folder/player-checks.txt"
 if ($run.ExitCode) { throw "Control check failed" }
 ```
 
+Use `--check-player-controls-rtl` for Arabic. At `41a72ac` both English and Arabic passed 40 checks each. These include translated keyboard hints, selected track announcements, independent secondary offsets, caption color values and renderer status. See the [native dialog checks](design-checks.md#repeat-the-dialog-checks) for the other layout mode in this build.
+
 | Reference cases | WinUI observation |
 | --- | --- |
 | 1–6 | Track row retention, selection and removal. Timeline and modified wheel routing. Immediate reveal. Hover hold. Volume focus. Handoff availability and target label. |

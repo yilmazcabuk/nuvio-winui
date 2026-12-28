@@ -94,6 +94,10 @@ The adapter serializes Flyleaf player registration and native teardown because b
 
 Two [three-minute fullscreen runs](display-timing.md#sustained-fullscreen-playback) exercised the actual WinUI panel and hardware-decoded UHD60 on the 240 Hz SDR system. Median DXGI intervals were 16.67 ms in both runs. The uniform-timestamp source recorded a 16.67 ms p95, one Flyleaf CPU frame miss and an 87 ms shutdown. The [recovery test](activation-recovery.md) also verifies that an interrupted Guest can resume after stale IPC is replaced.
 
+## Localized controls
+
+At `41a72ac`, the [native runner](player-controls.md#repeatable-checks) passed all 40 player checks in English and again in Arabic. The [visual checks](design-checks.md) cover narrow and wide transport, secondary captions, appearance and video settings with synthetic playback. The [extracted preview](stage6.md#local-verification-at-41a72ac) separately exercised Flyleaf resume with the real decoder.
+
 ## Remaining release checks
 
 - The active RTX 4080 Laptop GPU reported hardware decode and [RTX Super Resolution active](reference/stage5/rtx-active.png). The one active display was 8-bit SDR. A 10-bit HEVC PQ sample played with [SDR output](reference/stage5/sdr-output.png). Verify true HDR, visual enhancement quality, compositor timing and monitor changes with appropriate hardware.
