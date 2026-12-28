@@ -15,7 +15,6 @@ public sealed partial class HomeView
     internal void RefreshColors()
     {
         ApplyProfileAppearance();
-        frostedNavigation = null;
         LayoutNavigation();
         UpdatePager();
     }
@@ -24,8 +23,6 @@ public sealed partial class HomeView
     {
         if (!IsLoaded || model.Lifetime.IsCancellationRequested) return;
         var background = ProfileAppearance.Apply(model.Settings.Current);
-        var acrylic = (AcrylicBrush)Resources["NavigationFrost"];
-        acrylic.TintColor = acrylic.FallbackColor = ((SolidColorBrush)Brush("ElevatedSurface")).Color;
         UpdateTitleArtwork();
         var contrast = ProfileAppearance.Contrast.HighContrast;
         HeadingShadow.Visibility = SynopsisShadow.Visibility = contrast ? Visibility.Collapsed : Visibility.Visible;

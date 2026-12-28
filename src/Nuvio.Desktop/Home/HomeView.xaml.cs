@@ -204,6 +204,8 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
 
     public void SetFullscreen(bool enabled)
     {
+        EnterFull.Visibility = enabled ? Visibility.Collapsed : Visibility.Visible;
+        ExitFull.Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
         var label = UiStrings.Current[enabled ? LabelKey.ActionExitFullscreen : LabelKey.TrailerEnterFullscreen];
         AutomationProperties.SetName(Full, label);
         ToolTipService.SetToolTip(Full, label);
@@ -242,14 +244,15 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         UpdateArtworkMotion();
     }
 
-    private bool UsesSidebar => ActualWidth >= 768 && model.Settings.Current.DesktopNavigation == DesktopNavigationLayout.Sidebar;
+    private bool UsesSidebar => ActualWidth >= 768 && ActualHeight >= SidebarHeight + 16 &&
+        model.Settings.Current.DesktopNavigation == DesktopNavigationLayout.Sidebar;
 
     private void Resize(object sender, SizeChangedEventArgs args) => ResizeHome(args.NewSize.Width, args.NewSize.Height);
 
     private void ResizeHome(double width, double height)
     {
         if (width <= 0 || height <= 0) return;
-        var rail = UsesSidebar ? 68 : 0;
+        var rail = UsesSidebar ? SidebarWidth : 0;
         var content = width - rail;
         if (model.Layout.Resize(content)) ApplyCardStyle();
         var gutter = DesignMetrics.PageGutter(width);
@@ -297,7 +300,6 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         Heading.MaxLines = shortWindow ? 1 : plain ? 2 : 3;
         Shelves.Margin = new Thickness(rail + gutter, 14, 0, 24);
         ResizeWelcome(width, height, rail, shortWindow);
-        if (active == HomeTab) Full.Margin = new Thickness(0, shortWindow ? 10 : 32, inset, 0);
         Dots.Margin = new Thickness(0, 0, inset - 4, 32);
         Alert.Margin = new Thickness(rail + gutter, UsesSidebar ? 16 : 72, gutter, 16);
         UpdatePagerVisibility();
@@ -326,7 +328,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
     }
 
     private bool NeedsCompactPager(double width) =>
-        width < 650 || width - (UsesSidebar ? 68 : 0) < Dots.Children.Count * pagerHeight + 464;
+        width < 650 || width - (UsesSidebar ? SidebarWidth : 0) < Dots.Children.Count * pagerHeight + 464;
 
     private void UpdatePagerVisibility()
     {

@@ -3,96 +3,120 @@ using Nuvio.Desktop.Settings;
 using global::Windows.System;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
-using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
+using NavPath = Microsoft.UI.Xaml.Shapes.Path;
 
 namespace Nuvio.Desktop.Home;
 
 public sealed partial class HomeView
 {
-    private Storyboard? selectionMotion, surfaceMotion;
-    private double selectionTarget;
-    private bool? frostedNavigation;
-    private bool hoveringNavigation;
-    private bool keyboardNavigation;
+    private const double SidebarWidth = 68, SidebarHeight = 224, HeaderHeight = 60;
+    private Storyboard? selectionMotion;
+    private (bool Sidebar, double Step, int Index)? markerPosition;
 
     private void LayoutNavigation()
     {
         var side = UsesSidebar;
-        Navigation.HorizontalAlignment = side ? HorizontalAlignment.Left : HorizontalAlignment.Center;
+        var gutter = DesignMetrics.PageGutter(ActualWidth);
+        Navigation.HorizontalAlignment = side ? HorizontalAlignment.Left : HorizontalAlignment.Stretch;
         Navigation.VerticalAlignment = side ? VerticalAlignment.Center : VerticalAlignment.Top;
-        Navigation.Margin = side ? default : new Thickness(0, 10, 0, 0);
-        Navigation.Padding = side ? new Thickness(14, 6, 14, 6) : new Thickness(4);
-        Navigation.CornerRadius = new CornerRadius(side ? 0 : 32);
+        Navigation.Width = side ? SidebarWidth : double.NaN;
+        Navigation.Height = side ? SidebarHeight : HeaderHeight;
         Tabs.Orientation = side ? Orientation.Vertical : Orientation.Horizontal;
-        Tabs.Spacing = side ? DesignMetrics.Size("SpaceL") : 0;
-        SidebarSettings.Visibility = side ? Visibility.Visible : Visibility.Collapsed;
+        Tabs.Spacing = DesignMetrics.Size(side ? "SpaceL" : "SpaceXS");
+        SidebarSurface.Visibility = SidebarSettings.Visibility = side ? Visibility.Visible : Visibility.Collapsed;
+        Full.Margin = new Thickness(0, (HeaderHeight - Full.Height) / 2, gutter, 0);
+        Full.Background = Brush(side && active == HomeTab ? "ArtworkCaption" : "FieldSurface");
+        HeaderShade.Visibility = !side && active == HomeTab && !ProfileAppearance.Contrast.HighContrast
+            ? Visibility.Visible : Visibility.Collapsed;
+        UpdateNavigationSurface();
+        ResizeNavigation(side, gutter);
+        MoveSelection(side);
+        StyleDestination(HomeTab, HomeLabel, HomeGlyph);
+        StyleDestination(SearchTab, SearchLabel, DiscoverGlyph);
+        StyleDestination(LibraryTab, LibraryLabel, LibraryGlyph);
+
         var shortWindow = ActualHeight < 460;
         if (active == LibraryTab)
         {
-            var gutter = ActualWidth switch { >= 1150 => 36, >= 760 => 26, _ => 16 };
-            Library.Margin = new Thickness((side ? 68 : 0) + gutter, side || shortWindow ? 68 : 84, gutter, 0);
+            var inset = ActualWidth switch { >= 1150 => 36, >= 760 => 26, _ => 16 };
+            Library.Margin = new Thickness((side ? SidebarWidth : 0) + inset, side || shortWindow ? 68 : 84, inset, 0);
         }
-        else Library.Margin = side ? new Thickness(95, shortWindow ? 12 : 52, 25, 0)
+        else Library.Margin = side ? new Thickness(SidebarWidth + 27, shortWindow ? 12 : 52, 25, 0)
             : new Thickness(16, shortWindow ? 68 : 88, 16, 0);
         PageTitle.FontSize = DesignMetrics.Size(shortWindow ? "PageHeadingSize" : "CatalogHeadingSize");
-        if (active != HomeTab)
-            Full.Margin = new Thickness(0, 10, 12, 0);
-        else if (Front.ActualWidth > 0)
+        if (active == HomeTab && Front.ActualWidth > 0)
             ResizeHome(Front.ActualWidth, Front.ActualHeight);
+    }
 
-        var tint = (SolidColorBrush)Resources["NavigationSelection"];
-        tint.Opacity = ProfileAppearance.Contrast.HighContrast ? 1 : .15;
-        tint.Color = ((SolidColorBrush)Brush("Accent")).Color;
-        SidebarSurface.Visibility = SidebarSelection.Visibility = side ? Visibility.Visible : Visibility.Collapsed;
-        ResizeNavigation();
-        MoveSelection(side);
-        foreach (var item in new[] { HomeTab, SearchTab, LibraryTab })
+    private void StyleDestination(ChoiceButton button, TextBlock label, NavPath glyph)
+    {
+        var selected = button == active;
+        var highlight = selected && ProfileAppearance.Contrast.HighContrast;
+        button.SetSelection(selected, label.Text);
+        button.Foreground = Brush(highlight ? "SelectionForeground" : selected ? "PrimaryText" : "SecondaryText");
+        if (highlight || selected && UsesSidebar) button.Background = Brush(highlight ? "Selection" : "SelectionTint");
+        else button.ClearValue(BackgroundProperty);
+        glyph.Fill = selected ? button.Foreground : null;
+    }
+
+    private void ResizeNavigation(bool side, double gutter)
+    {
+        // The bundled wordmark starts with the play symbol. Keep just the symbol at compact widths.
+        Brand.Width = ActualWidth >= 680 && !ProfileAppearance.Contrast.HighContrast ? 88 : 28;
+        BrandClip.Rect = new global::Windows.Foundation.Rect(0, 0, Brand.Width, Brand.Height);
+        Brand.Margin = new Thickness(gutter, 0, 0, 0);
+        Brand.Visibility = side || ActualWidth < 248 ? Visibility.Collapsed : Visibility.Visible;
+
+        // Reserve equal space on both ends so the tabs stay centered on the title-bar search.
+        var edge = gutter + Math.Max(Full.Width, Brand.Width) + 8;
+        var room = Math.Floor((ActualWidth - 2 * edge - 2 * Tabs.Spacing) / 3);
+        var labels = !side && room >= 100;
+        var width = side ? SidebarSettings.Width : Math.Clamp(room, 40, 76);
+        if (labels)
         {
-            var selected = ReferenceEquals(active, item);
-            item.SetSelection(selected, item == HomeTab ? HomeLabel.Text : item == SearchTab ? SearchLabel.Text : LibraryLabel.Text);
-            if (selected && !side) item.Background = tint;
-            else item.ClearValue(BackgroundProperty);
-            item.Foreground = selected ? Brush(side || ProfileAppearance.Contrast.HighContrast ? "SelectionForeground" : "PrimaryText") : Brush("SecondaryText");
-            item.CornerRadius = new CornerRadius(side ? 14 : 24);
+            // Measure the localized rows, including the icon and the current Windows text scale.
+            HomeLabel.Visibility = SearchLabel.Visibility = LibraryLabel.Visibility = Visibility.Visible;
+            var required = 0d;
+            foreach (var tab in new[] { HomeTab, SearchTab, LibraryTab })
+            {
+                var row = (StackPanel)tab.Content;
+                row.Measure(new global::Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+                required = Math.Max(required, row.DesiredSize.Width + 24);
+                if (row.DesiredSize.Height > tab.Height - 4) labels = false;
+            }
+            labels &= required <= room;
+            if (labels) width = Math.Max(Math.Ceiling(required), Math.Min(room, 144));
         }
+        if (!labels) HomeLabel.Visibility = SearchLabel.Visibility = LibraryLabel.Visibility = Visibility.Collapsed;
+        HomeTab.Width = SearchTab.Width = LibraryTab.Width = width;
     }
 
     private void MoveSelection(bool side)
     {
-        // The sidebar stack is centered as a unit, including its fourth (settings) button.
-        var step = HomeTab.Height + Tabs.Spacing;
-        var target = side ? (Tabs.Children.IndexOf(active) - (Tabs.Children.Count - 1) / 2d) * step : 0;
-        if (target == selectionTarget) return;
-        var start = SelectionOffset.Y;
+        var step = (side ? HomeTab.Height : HomeTab.Width) + Tabs.Spacing;
+        var index = Tabs.Children.IndexOf(active);
+        if (markerPosition == (side, step, index)) return;
+        var animate = markerPosition is { } previous && previous.Sidebar == side && previous.Step == step &&
+            IsLoaded && DesktopMotion.Enabled;
+        markerPosition = (side, step, index);
+        var start = side ? SelectionOffset.Y : SelectionOffset.X;
         selectionMotion?.Stop();
-        selectionTarget = SelectionOffset.Y = target;
-        if (!side || start == 0 || !DesktopMotion.Enabled) return;
-        selectionMotion = new Storyboard { FillBehavior = FillBehavior.Stop };
-        DesktopMotion.Tween(selectionMotion, SelectionOffset, "Y", start, target, DesktopMotion.Fast);
-        selectionMotion.Begin();
-    }
+        selectionMotion = null;
 
-    private void ResizeNavigation()
-    {
-        var side = UsesSidebar;
-        var icon = ActualWidth switch { < 800 => 26, > 1600 => 30, _ => 28 };
-        // Keep targets fixed as pointer and keyboard focus move across the row.
-        var expand = !side && ActualWidth >= 640 && DesktopMotion.SystemSettings.TextScaleFactor <= 1.5;
-        var size = side ? 24 : icon - 10;
-        HomeIcon.Width = HomeIcon.Height = SearchIcon.Width = SearchIcon.Height =
-            LibraryIcon.Width = LibraryIcon.Height = size;
-        var target = DesignMetrics.Size("CommandHeight");
-        HomeTab.Height = SearchTab.Height = LibraryTab.Height = side ? target : Math.Max(target, icon + 12);
-        var labelWidth = ActualWidth >= 760 ? 104 : 68;
-        var width = side ? target : icon + 20 + (expand ? labelWidth : 0);
-        foreach (var button in new[] { HomeTab, SearchTab, LibraryTab }) button.Width = width;
-        foreach (var label in new[] { HomeLabel, SearchLabel, LibraryLabel })
-        {
-            label.MaxWidth = labelWidth;
-            label.Visibility = expand ? Visibility.Visible : Visibility.Collapsed;
-        }
-        UpdateNavigationSurface();
+        SelectionMarker.HorizontalAlignment = side ? HorizontalAlignment.Left : HorizontalAlignment.Center;
+        SelectionMarker.VerticalAlignment = side ? VerticalAlignment.Center : VerticalAlignment.Bottom;
+        SelectionMarker.Margin = side ? new Thickness(7, 0, 0, 0) : new Thickness(0, 0, 0, 4);
+        SelectionMarker.Width = side ? 3 : 28;
+        SelectionMarker.Height = side ? 22 : 3;
+        // The vertical stack includes Settings. XAML mirrors the horizontal transform for RTL.
+        var target = (index - (side ? 1.5 : 1)) * step;
+        SelectionOffset.X = side ? 0 : target;
+        SelectionOffset.Y = side ? target : 0;
+        if (!animate) return;
+        selectionMotion = new Storyboard { FillBehavior = FillBehavior.Stop };
+        DesktopMotion.Tween(selectionMotion, SelectionOffset, side ? "Y" : "X", start, target, DesktopMotion.Fast);
+        selectionMotion.Begin();
     }
 
     private void MoveTabFocus(object sender, KeyRoutedEventArgs args)
@@ -114,48 +138,9 @@ public sealed partial class HomeView
 
     private void UpdateNavigationSurface()
     {
-        bool frosted = hoveringNavigation || keyboardNavigation ||
-            (active == HomeTab && Feed.VerticalOffset > 35);
-        bool? next = UsesSidebar ? null : frosted;
-        var contrast = ProfileAppearance.Contrast.HighContrast;
-        var background = UsesSidebar ? null : contrast ? Brush("Surface")
-            : Brush(active == HomeTab ? "ArtworkCaption" : "ElevatedSurface");
-        if (frostedNavigation == next && ReferenceEquals(Navigation.Background, background)) return;
-        var animate = next.HasValue && frostedNavigation.HasValue && IsLoaded && DesktopMotion.Enabled;
-        frostedNavigation = next;
-        Navigation.Background = background;
-        Frost.Visibility = contrast || UsesSidebar ? Visibility.Collapsed : Visibility.Visible;
-        var from = Frost.Opacity;
-        surfaceMotion?.Stop();
-        Frost.Opacity = next == true ? 1 : 0;
-        if (!animate) return;
-        surfaceMotion = new Storyboard { FillBehavior = FillBehavior.Stop };
-        DesktopMotion.Tween(surfaceMotion, Frost, "Opacity", from, Frost.Opacity, 320, spline: DesktopMotion.FastOutSlowIn());
-        surfaceMotion.Begin();
-    }
-
-    private void EnterNavigation(object sender, PointerRoutedEventArgs args)
-    {
-        if (args.Pointer.PointerDeviceType != Microsoft.UI.Input.PointerDeviceType.Mouse) return;
-        hoveringNavigation = true;
-        UpdateNavigationSurface();
-    }
-
-    private void LeaveNavigation(object sender, PointerRoutedEventArgs args)
-    {
-        hoveringNavigation = false;
-        UpdateNavigationSurface();
-    }
-
-    private void NavigationFocus(object sender, RoutedEventArgs args)
-    {
-        keyboardNavigation = args.OriginalSource is Button { FocusState: FocusState.Keyboard };
-        UpdateNavigationSurface();
-    }
-
-    private void NavigationBlur(object sender, RoutedEventArgs args)
-    {
-        keyboardNavigation = false;
-        UpdateNavigationSurface();
+        // Let the artwork fade out under both rows as the feed passes behind the header.
+        var opacity = HeaderShade.Visibility == Visibility.Visible ? Math.Clamp(Feed.VerticalOffset / HeaderHeight, 0, 1) : 1;
+        HeaderSurface.Opacity = UsesSidebar ? 0 : opacity;
+        HeaderShade.Opacity = 1 - opacity;
     }
 }

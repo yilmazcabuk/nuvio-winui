@@ -5,7 +5,7 @@
 | Area | What to check |
 | --- | --- |
 | Launch and profiles | Normal launch plays the original 72 frames at 60 fps. Click or press a key to skip. Sign-in enters at 94% scale. Profiles enter 80 ms apart. Resizing should keep existing cards visible. |
-| Navigation | The bar expands and frosts over 320 ms. Changing tabs reveals content over 150 ms from 5 effective pixels below. The sidebar marker takes 150 ms to reach the selected tab. |
+| Navigation | Changing tabs moves the selection marker along the row or sidebar in 150 ms and reveals content from 5 effective pixels below. Resizing places the marker immediately. The first 60 effective pixels of Home scrolling fade the header from artwork to the page surface. |
 | Home | Page forward, wrap and reverse. Text travels 18% of the viewport width and artwork travels 5.5%. The active dot grows from 8 to 32. Only the incoming artwork waits for decoding. |
 | Posters and playback progress | Hover uses a critically damped spring to reach 104.5%. A returning video interpolates only the change in progress over 220 ms. Drag the resume prompt partway and release to return it to rest. |
 | Search and downloads | Changing filters, results or download status reveals the group. Appending another provider batch or updating a byte count should keep it steady. |
