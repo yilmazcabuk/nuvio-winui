@@ -76,7 +76,7 @@
                 </ScrollViewer>
             </StackPanel>
         </Expander>
-        <TextBlock x:Name="Error" Visibility="Collapsed" TextWrapping="Wrap" Foreground="#FF9999"
+        <TextBlock x:Name="Error" Visibility="Collapsed" TextWrapping="Wrap" Foreground="{StaticResource ErrorText}"
                    AutomationProperties.LiveSetting="Polite"/>
         <ProgressBar x:Name="BusyBar" Visibility="Collapsed" IsIndeterminate="True"/>
         <Button x:Name="ConnectButton" Style="{StaticResource PrimaryButton}" Click="Apply"

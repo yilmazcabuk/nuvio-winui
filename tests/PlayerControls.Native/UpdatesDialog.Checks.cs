@@ -42,8 +42,8 @@ public sealed partial class UpdatesDialog
                     dialog.CheckButton.Content as string == Strings[LabelKey.ComposeSettingsRootCheckUpdatesTitle],
                     "Update labels follow " + Strings.Locale + " direction");
                 var resources = Microsoft.UI.Xaml.Application.Current.Resources;
-                AssertUi(dialog.Title is TextBlock heading && Math.Abs(heading.FontSize - 32 * 1.08) < .01 &&
-                    dialog.CornerRadius.TopLeft == 28 && dialog.Status.Visibility == Visibility.Collapsed &&
+                AssertUi(dialog.Title is TextBlock heading && Math.Abs(heading.FontSize - (double)resources["UtilityTitleSize"]) < .01 &&
+                    dialog.CornerRadius.TopLeft == 8 && dialog.Status.Visibility == Visibility.Collapsed &&
                     dialog.PrimaryButtonStyle == (Style)resources["DialogPrimaryAction"] &&
                     dialog.CloseButtonStyle == (Style)resources["DialogAction"],
                     "Dialog uses the desktop display scale, matched actions and no empty status row");

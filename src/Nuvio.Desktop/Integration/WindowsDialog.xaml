@@ -41,7 +41,7 @@
                          PlaceholderText="{loc:Label Key=WindowsDiscordPlaceholder}"
                          MaxLength="20" CornerRadius="10" Visibility="Collapsed" AutomationProperties.AutomationId="WindowsDiscordId"/>
                 <TextBlock x:Name="Warning" AutomationProperties.AutomationId="WindowsWarning"
-                           Visibility="Collapsed" TextWrapping="Wrap" Foreground="#FFFFAE87"
+                           Visibility="Collapsed" TextWrapping="Wrap" Foreground="{StaticResource ErrorText}"
                            AutomationProperties.LiveSetting="Polite"/>
             </StackPanel>
             <StackPanel x:Name="LastFailure" Visibility="Collapsed" Style="{StaticResource DialogCard}">

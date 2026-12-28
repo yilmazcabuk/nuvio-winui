@@ -1,4 +1,3 @@
-using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
@@ -135,8 +134,8 @@ public sealed partial class PlayerView
             HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left,
             Content = content, CornerRadius = new(14), Padding = new(14, 10, 14, 10), MinHeight = 44,
             BorderThickness = new(0),
-            Background = new SolidColorBrush(selected == true
-                ? ColorHelper.FromArgb(255, 38, 56, 79) : ColorHelper.FromArgb(18, 255, 255, 255))
+            Background = (Brush)Microsoft.UI.Xaml.Application.Current.Resources[selected == true ? "PlayerSelection" : "FieldSurface"],
+            Foreground = (Brush)Microsoft.UI.Xaml.Application.Current.Resources[selected == true ? "PlayerSelectionInk" : "PrimaryText"]
         };
         AutomationProperties.SetName(button, selected == true ? UiStrings.Current.Format(LabelKey.WindowsSelected, label) : label);
         if (!string.IsNullOrWhiteSpace(detail)) AutomationProperties.SetHelpText(button, detail);

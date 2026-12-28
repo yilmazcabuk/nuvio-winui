@@ -1,15 +1,35 @@
 using Microsoft.UI.Xaml.Media;
 using Nuvio.Domain.Settings;
 using global::Windows.UI;
+using global::Windows.UI.ViewManagement;
 
 namespace Nuvio.Desktop.Settings;
 
 internal static class ProfileAppearance
 {
+    internal static AccessibilitySettings Contrast { get; } = new();
+
     public static void Reset() => Apply(new());
 
     public static Color Apply(ProfileSettings settings)
     {
+        // Shared brush instances are also held by generated controls and template
+        // parts. Update them in place so a live system theme switch reaches both.
+        if (Contrast.HighContrast)
+            return ApplyContrast(DesktopMotion.SystemSettings.UIElementColor);
+        Set("PrimaryText", ColorOf(0xF5F7FB));
+        Set("SecondaryText", ColorOf(0xBAC3D1));
+        Set("MutedText", ColorOf(0xA0ABBC));
+        Set("FieldSurface", Color.FromArgb(15, 255, 255, 255));
+        Set("FineBorder", Color.FromArgb(37, 255, 255, 255));
+        Set("ErrorText", ColorOf(0xFF9999));
+        Set("ArtworkCaption", Color.FromArgb(191, 13, 13, 15));
+        Set("PlayerInk", ColorOf(0xFFFFFF));
+        Set("PlayerControlsSurface", Color.FromArgb(0, 0, 0, 0));
+        Set("PlayerButtonSurface", Color.FromArgb(89, 0, 0, 0));
+        Set("PlayerTrack", Color.FromArgb(77, 255, 255, 255));
+        Set("PlayerSelection", ColorOf(0x26384F));
+        Set("PlayerSelectionInk", ColorOf(0xFFFFFF));
         var theme = settings.ColorTheme;
         var palette = PaletteFor(theme);
         var background = ColorOf(settings.Amoled ? 0 : palette.Surface);
@@ -23,6 +43,28 @@ internal static class ProfileAppearance
         Set("Selection", accent);
         Set("SelectionForeground", foreground);
         return background;
+    }
+
+    internal static Color ApplyContrast(Func<UIElementType, Color> read)
+    {
+        var surface = read(UIElementType.Window);
+        var ink = read(UIElementType.WindowText);
+        var selected = read(UIElementType.Highlight);
+        var onSelected = read(UIElementType.HighlightText);
+        foreach (var name in new[] { "Surface", "ElevatedSurface", "PosterSurface", "FieldSurface" }) Set(name, surface);
+        foreach (var name in new[] { "PrimaryText", "SecondaryText", "MutedText", "FineBorder", "ErrorText" }) Set(name, ink);
+        Set("ArtworkCaption", surface);
+        Set("PlayerInk", ink);
+        Set("PlayerControlsSurface", surface);
+        Set("PlayerButtonSurface", surface);
+        Set("PlayerTrack", surface);
+        Set("PlayerSelection", selected);
+        Set("PlayerSelectionInk", onSelected);
+        Set("Accent", selected);
+        Set("Selection", selected);
+        Set("AccentForeground", onSelected);
+        Set("SelectionForeground", onSelected);
+        return surface;
     }
 
     private static void Set(string name, Color color)

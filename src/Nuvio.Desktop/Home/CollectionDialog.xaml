@@ -51,7 +51,7 @@
                     <StackPanel x:Name="SourceActions" Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Bottom"/>
                 </Grid>
             </StackPanel>
-            <TextBlock x:Name="Error" TextWrapping="Wrap" Foreground="#FF9999" AutomationProperties.LiveSetting="Polite"/>
+            <TextBlock x:Name="Error" TextWrapping="Wrap" Foreground="{StaticResource ErrorText}" AutomationProperties.LiveSetting="Polite"/>
         </StackPanel>
     </ScrollViewer>
 </ContentDialog>
