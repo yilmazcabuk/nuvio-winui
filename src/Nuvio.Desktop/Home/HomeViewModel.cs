@@ -175,7 +175,8 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
     public Visibility HasRecent => Recent.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     public Visibility HasUpcoming => Upcoming.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     public Visibility HasSaved => Saved.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-    public Visibility NoResults => Results.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility NoResults => Results.Count == 0 && !SearchBusy && SearchNotice == Visibility.Collapsed
+        ? Visibility.Visible : Visibility.Collapsed;
     public string Error { get => error; set => SetProperty(ref error, value); }
 
     public void Cancel() => lifetime.Cancel();

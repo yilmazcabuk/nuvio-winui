@@ -376,9 +376,20 @@
             </Grid.RowDefinitions>
             <TextBlock x:Name="PageTitle" AutomationProperties.HeadingLevel="Level1" FontSize="34" FontFamily="{StaticResource DisplayFace}" FontWeight="Bold"/>
             <StackPanel Grid.Row="1" Spacing="12">
-                <TextBox x:Name="Query" MaxLength="256" PlaceholderText="{loc:Label Key=WindowsSearchPlaceholder}" AutomationProperties.Name="{loc:Label Key=WindowsSearchLibrary}"
-                         AutomationProperties.AutomationId="SearchQuery" Height="48" CornerRadius="14" Padding="15,11"
-                         TextChanged="Search" PreviewKeyDown="RememberSubmittedQuery"/>
+                <Grid>
+                    <TextBox x:Name="Query" MaxLength="256" PlaceholderText="{loc:Label Key=WindowsSearchPlaceholder}" AutomationProperties.Name="{loc:Label Key=ComposeNavSearch}"
+                             AutomationProperties.AutomationId="SearchQuery" Height="48" CornerRadius="14" Padding="15,11"
+                             TextChanged="Search" PreviewKeyDown="RememberSubmittedQuery"/>
+                    <ProgressBar Visibility="{Binding SearchProgress}" IsIndeterminate="True" VerticalAlignment="Bottom"
+                                 IsHitTestVisible="False" Margin="12,0" Foreground="{StaticResource Accent}"
+                                 AutomationProperties.Name="{loc:Label Key=ComposeNavSearch}"/>
+                </Grid>
+                <Grid Visibility="{Binding SearchNotice}" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                    <TextBlock Text="{Binding SearchMessage}" TextWrapping="Wrap" VerticalAlignment="Center"
+                               Foreground="{StaticResource SecondaryText}" AutomationProperties.LiveSetting="Polite"/>
+                    <Button Grid.Column="1" Content="{Binding ProviderLabel}" Click="ConfigureProvider" Padding="12,0"
+                            Style="{StaticResource DialogAction}" AutomationProperties.AutomationId="SearchAddons"/>
+                </Grid>
                 <StackPanel x:Name="RecentQueries" Spacing="8" Visibility="Collapsed">
                     <Grid ColumnDefinitions="*,Auto">
                         <TextBlock Text="{loc:Label Key=ComposeSearchRecentSearches}" Style="{StaticResource Section}" VerticalAlignment="Center" Margin="0"/>

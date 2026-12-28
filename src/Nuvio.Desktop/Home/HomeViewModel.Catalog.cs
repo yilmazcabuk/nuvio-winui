@@ -84,14 +84,34 @@ internal sealed partial class HomeViewModel
         discovery = CancellationTokenSource.CreateLinkedTokenSource(Lifetime);
         var ct = discovery.Token;
         var installed = providers = catalog.Installed;
-        var feed = activeFeed = new CatalogFeed(pages, installed);
         remoteSearch = new(pages, providers);
+        loadingManifests = installed.Any(item => item.Enabled && !item.ManifestLoaded);
+        SearchProviders();
+        if (loadingManifests)
+        {
+            try
+            {
+                await catalog.LoadMissingManifestsAsync(item =>
+                {
+                    // A query may have been entered before the profile finished loading.
+                    if (HasQuery && item.Catalogs.Any(row => row.SupportsSearch)) SearchProviders();
+                }, ct);
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested) { return; }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+            {
+                if (!ct.IsCancellationRequested) Error = "Could not save add-on catalogs. Your previous cache is intact.";
+            }
+            if (ct.IsCancellationRequested || installed != catalog.Installed) return;
+            loadingManifests = false;
+            NotifySearchState();
+        }
+        var feed = activeFeed = new CatalogFeed(pages, installed);
         var shelves = feed.Rows.ToDictionary(row => row, row => new CatalogShelf(row));
         selectedShelf = null;
         Catalogs = shelves.Values.ToArray();
         OnPropertyChanged(nameof(Catalogs));
         CatalogFiltersChanged?.Invoke();
-        SearchProviders();
         try
         {
             var load = feed.LoadAsync(row =>
@@ -148,23 +168,57 @@ internal sealed partial class HomeViewModel
         }
     }
 
+    private int searchVersion;
+    private bool loadingManifests, readingResults, searchFailed;
+    private bool HasQuery => searching && !string.IsNullOrWhiteSpace(search);
+    private bool SearchBusy => HasQuery && (readingResults || loadingManifests && remoteSearch?.HasSources != true);
+    public Visibility SearchProgress => SearchBusy ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility SearchNotice => HasQuery && !SearchBusy && remoteSearch != null &&
+        (!remoteSearch.HasSources || searchFailed && matches.Count == 0) ? Visibility.Visible : Visibility.Collapsed;
+    public string SearchMessage => UiStrings.Current[
+        searchFailed || catalog.Installed.Any(item => item.Enabled && !item.ManifestLoaded)
+            ? LabelKey.ComposeSearchEmptyFailedTitle
+            : catalog.Current == null ? LabelKey.ComposeSearchEmptyNoActiveAddonsTitle
+            : LabelKey.ComposeSearchEmptyNoSearchCatalogsTitle];
+
+    private void NotifySearchState()
+    {
+        OnPropertyChanged(nameof(SearchProgress));
+        OnPropertyChanged(nameof(SearchNotice));
+        OnPropertyChanged(nameof(SearchMessage));
+        OnPropertyChanged(nameof(NoResults));
+    }
+
     private async void SearchProviders()
     {
+        var version = ++searchVersion;
         matches = [];
+        searchFailed = false;
+        readingResults = HasQuery && remoteSearch?.HasSources == true;
+        NotifySearchState();
         if (remoteSearch == null || discovery == null) return;
         var ct = discovery.Token;
         try
         {
             await remoteSearch.SearchAsync(searching ? search : "", (titles, failed) =>
             {
+                if (ct.IsCancellationRequested || version != searchVersion) return;
                 matches = titles;
+                searchFailed = failed;
                 Results = Filter();
                 OnPropertyChanged(nameof(Results));
                 OnPropertyChanged(nameof(NoResults));
-                if (failed) Error = "Some catalogs couldn't be searched. Available results are shown.";
             }, ct, TimeSpan.FromMilliseconds(300));
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+        finally
+        {
+            if (version == searchVersion && !ct.IsCancellationRequested)
+            {
+                readingResults = false;
+                NotifySearchState();
+            }
+        }
     }
 
     private TitleCard[] SearchCards()
