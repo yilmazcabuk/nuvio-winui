@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Automation.Peers;
 using Nuvio.Application.Localization;
 using Nuvio.Application.Updates;
 using Nuvio.Domain.Updates;
@@ -55,20 +56,28 @@ public sealed partial class UpdatesDialog : ContentDialog, IDisposable
             // A failed write must not leave the UI promising an opt-in or a channel change.
             Channel.SelectedIndex = (int)center.Preferences.Channel;
             Automatic.IsChecked = center.Preferences.CheckAtLaunch;
-            Status.Text = Strings[LabelKey.WindowsUpdatePreferencesFailed];
+            SetStatus(Strings[LabelKey.WindowsUpdatePreferencesFailed]);
             return false;
         }
+    }
+
+    private void SetStatus(string message)
+    {
+        if (token.IsCancellationRequested || Status.Text == message) return;
+        Status.Text = message;
+        Status.Visibility = message.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+        if (message.Length > 0 && Status.IsLoaded && AutomationPeer.ListenerExists(AutomationEvents.LiveRegionChanged))
+            FrameworkElementAutomationPeer.CreatePeerForElement(Status)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
     }
 
     private void Display(DesktopUpdate? release)
     {
         Release = release;
         ReleasePanel.Visibility = release == null ? Visibility.Collapsed : Visibility.Visible;
-        Status.Text = release == null ? "" : Strings[LabelKey.UpdatesTitleAvailable];
+        SetStatus(release == null ? "" : Strings[allowInstall ? LabelKey.UpdatesTitleAvailable : LabelKey.UpdatesNotAvailable]);
         if (release == null) return;
         ReleaseTitle.Text = $"Nuvio {release.Version} · {release.SizeBytes / 1048576d:N1} MiB";
         Notes.Text = string.IsNullOrWhiteSpace(release.Notes) ? Strings[LabelKey.UpdatesNoReleaseNotes] : release.Notes;
-        if (!allowInstall) Status.Text = Strings[LabelKey.UpdatesNotAvailable];
         Download.IsEnabled = allowInstall;
     }
 
@@ -82,18 +91,18 @@ public sealed partial class UpdatesDialog : ContentDialog, IDisposable
         if (busy || !Save()) return;
         Display(null);
         SetBusy(true);
-        Status.Text = Strings[LabelKey.ServerConnectChecking];
+        SetStatus(Strings[LabelKey.ServerConnectChecking]);
         try
         {
             if (await center.CheckAsync(true, token) is not { } check || token.IsCancellationRequested) return;
             Display(check.Available);
             if (check.Available == null)
-                Status.Text = Strings[check.WaitingForStable ? LabelKey.UpdatesWaitingForStable : LabelKey.UpdatesMessageNoUpdates];
+                SetStatus(Strings[check.WaitingForStable ? LabelKey.UpdatesWaitingForStable : LabelKey.UpdatesMessageNoUpdates]);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         catch (UpdateException e)
         {
-            if (!token.IsCancellationRequested) Status.Text = UpdateMessages.Failure(e.Reason);
+            SetStatus(UpdateMessages.Failure(e.Reason));
         }
         finally { if (!token.IsCancellationRequested) SetBusy(false); }
     }
@@ -106,7 +115,7 @@ public sealed partial class UpdatesDialog : ContentDialog, IDisposable
         SetBusy(true);
         Transfer.IsIndeterminate = false;
         Transfer.Value = 0;
-        Status.Text = Strings[LabelKey.UpdatesMessageDownloading];
+        SetStatus(Strings[LabelKey.UpdatesMessageDownloading]);
         try
         {
             var progress = new Progress<double>(value =>
@@ -116,7 +125,7 @@ public sealed partial class UpdatesDialog : ContentDialog, IDisposable
             var package = await center.DownloadAsync(Release, progress, token);
             if (token.IsCancellationRequested) { package.Dispose(); return; }
             Package = package;
-            Status.Text = Strings[LabelKey.UpdatesMessageReady] + " " + Strings[LabelKey.WindowsInstallerClosesApp];
+            SetStatus(Strings[LabelKey.UpdatesMessageReady] + " " + Strings[LabelKey.WindowsInstallerClosesApp]);
             Transfer.Visibility = ReleasePanel.Visibility = Visibility.Collapsed;
             PrimaryButtonText = Strings[LabelKey.ActionInstall];
             Status.StartBringIntoView();
@@ -124,7 +133,7 @@ public sealed partial class UpdatesDialog : ContentDialog, IDisposable
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         catch (UpdateException e)
         {
-            if (!token.IsCancellationRequested) Status.Text = UpdateMessages.Failure(e.Reason);
+            SetStatus(UpdateMessages.Failure(e.Reason));
         }
         finally { if (!token.IsCancellationRequested && Package == null) SetBusy(false); }
     }

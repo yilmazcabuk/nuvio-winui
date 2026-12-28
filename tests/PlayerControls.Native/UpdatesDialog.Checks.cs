@@ -41,6 +41,12 @@ public sealed partial class UpdatesDialog
                 AssertUi((dialog.FlowDirection == FlowDirection.RightToLeft) == Strings.IsRightToLeft &&
                     dialog.CheckButton.Content as string == Strings[LabelKey.ComposeSettingsRootCheckUpdatesTitle],
                     "Update labels follow " + Strings.Locale + " direction");
+                var resources = Microsoft.UI.Xaml.Application.Current.Resources;
+                AssertUi(dialog.Title is TextBlock heading && Math.Abs(heading.FontSize - 32 * 1.08) < .01 &&
+                    dialog.CornerRadius.TopLeft == 28 && dialog.Status.Visibility == Visibility.Collapsed &&
+                    dialog.PrimaryButtonStyle == (Style)resources["DialogPrimaryAction"] &&
+                    dialog.CloseButtonStyle == (Style)resources["DialogAction"],
+                    "Dialog uses the desktop display scale, matched actions and no empty status row");
                 AssertUi(new CheckBoxAutomationPeer(dialog.Automatic).GetName() == Strings[LabelKey.WindowsCheckUpdatesAtLaunch] &&
                     new ButtonAutomationPeer(dialog.CheckButton).GetName() == Strings[LabelKey.ComposeSettingsRootCheckUpdatesTitle] &&
                     new ProgressBarAutomationPeer(dialog.Transfer).GetName() == Strings[LabelKey.UpdatesTitleStatus],
@@ -52,7 +58,9 @@ public sealed partial class UpdatesDialog
                 feed.DenyWrite = true;
                 dialog.Channel.SelectedIndex = (int)UpdateChannel.Stable;
                 AssertUi(dialog.Channel.SelectedIndex == (int)UpdateChannel.AllReleases &&
-                    dialog.Status.Text == Strings[LabelKey.WindowsUpdatePreferencesFailed] && feed.Requests == 0, "Denied write restores the saved channel");
+                    dialog.Status.Text == Strings[LabelKey.WindowsUpdatePreferencesFailed] &&
+                    dialog.Status.Visibility == Visibility.Visible && feed.Requests == 0,
+                    "Denied write restores the saved channel and displays the error");
                 feed.DenyWrite = false;
                 feed.CheckFailure = true;
                 await Invoke(dialog.CheckButton);
@@ -64,7 +72,8 @@ public sealed partial class UpdatesDialog
                     dialog.ReleaseTitle.Text.Contains("0.1.45-beta"), "Matching Windows update appears");
                 AssertUi(host.HasReleaseIndicator("0.1.45-beta"), "Profile menu, badge and accessible status show the release");
                 await Invoke(dialog.Later);
-                AssertUi(host.HasReleaseIndicator(null), "Dismissal clears the badge and accessible status");
+                AssertUi(host.HasReleaseIndicator(null) && dialog.Status.Visibility == Visibility.Collapsed,
+                    "Dismissal clears the badge and accessible status");
                 AssertUi(service.Notice == null && service.Preferences.IgnoredTag == "v0.1.45-beta",
                     "Dismissal hides this tag");
                 dialog.Channel.SelectedIndex = 0;

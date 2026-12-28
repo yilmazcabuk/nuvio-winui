@@ -25,7 +25,7 @@
                 <Button x:Name="CheckButton" Style="{StaticResource DialogCommand}" Click="Check" Content="{loc:Label Key=ComposeSettingsRootCheckUpdatesTitle}"
                         AutomationProperties.AutomationId="CheckUpdates"/>
             </StackPanel>
-            <TextBlock x:Name="Status" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+            <TextBlock x:Name="Status" Visibility="Collapsed" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
             <ProgressBar x:Name="Transfer" Visibility="Collapsed" Maximum="1" Foreground="{StaticResource Accent}"
                          AutomationProperties.Name="{loc:Label Key=UpdatesTitleStatus}"/>
             <StackPanel x:Name="ReleasePanel" Style="{StaticResource DialogCard}" Visibility="Collapsed">
