@@ -18,7 +18,9 @@ internal sealed class ProfileCard(AccountProfile? profile, bool managing, IReadO
     public string Initial => profile == null ? "" : StringInfo.GetNextTextElement(Name).ToUpperInvariant();
     public string? Image { get; } = profile?.AvatarUrl ?? avatars.FirstOrDefault(a => a.Id == profile?.AvatarId)?.Url;
     public string? BuiltInServer => profile?.AvatarUrl == null && Image != null ? server : null;
-    public string Label => managing && profile != null ? $"Edit {Name}" : profile?.PinEnabled == true ? $"{Name}, PIN required" : Name;
+    public string Label => managing && profile != null
+        ? $"{UiStrings.Current[LabelKey.ProfileEditEditTitle]} · {Name}"
+        : profile?.PinEnabled == true ? UiStrings.Current.Format(LabelKey.PinEnterFor, Name) : Name;
     public string AutomationId => profile == null ? "AddProfile" : $"Profile{profile.ProfileIndex}";
     public Visibility LockVisible => !managing && profile?.PinEnabled == true ? Visibility.Visible : Visibility.Collapsed;
     public Visibility Editing => managing && profile != null ? Visibility.Visible : Visibility.Collapsed;
