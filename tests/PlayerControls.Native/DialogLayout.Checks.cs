@@ -61,6 +61,15 @@ public sealed partial class UpdatesDialog
                         .Where(b => (b.Name is "PrimaryButton" or "CloseButton") && b.ActualWidth > 0).ToArray();
                     if (actions.Length != (name == "windows" ? 2 : 1) || actions.Any(b => Math.Abs(b.ActualHeight - 42) > 1))
                         throw new InvalidOperationException($"Unexpected footer action size or count in {state}.");
+                    if (dialog.Content is not ScrollViewer viewer || viewer.ScrollableWidth > 1)
+                        throw new InvalidOperationException($"Unexpected horizontal overflow in {state}.");
+                    if (viewer.ScrollableHeight > 1)
+                    {
+                        await ScrollToAsync(viewer, viewer.ScrollableHeight, state);
+                        await bitmap.RenderAsync(dialog);
+                        await SaveImage(bitmap, Path.Combine(output.FullName, state + "-end.png"));
+                        await ScrollToAsync(viewer, 0, state);
+                    }
                     results.Add($"{Strings.Locale} {state} {bitmap.PixelWidth}x{bitmap.PixelHeight} {root.FlowDirection}");
                 }
             }
@@ -70,6 +79,17 @@ public sealed partial class UpdatesDialog
                 await showing;
             }
         }
+    }
+
+    private static async Task ScrollToAsync(ScrollViewer viewer, double offset, string state)
+    {
+        viewer.ChangeView(null, offset, null, disableAnimation: true);
+        for (var attempt = 0; attempt < 40; attempt++)
+        {
+            await Task.Delay(25);
+            if (Math.Abs(viewer.VerticalOffset - offset) < 1) return;
+        }
+        throw new InvalidOperationException($"Could not scroll {state} to {offset}.");
     }
 
     private static IEnumerable<DependencyObject> Descendants(DependencyObject root)
