@@ -41,12 +41,24 @@ public sealed partial class UpdatesDialog
                 AssertUi((dialog.FlowDirection == FlowDirection.RightToLeft) == Strings.IsRightToLeft &&
                     dialog.CheckButton.Content as string == Strings[LabelKey.ComposeSettingsRootCheckUpdatesTitle],
                     "Update labels follow " + Strings.Locale + " direction");
+                AssertUi(new CheckBoxAutomationPeer(dialog.Automatic).GetName() == Strings[LabelKey.WindowsCheckUpdatesAtLaunch] &&
+                    new ButtonAutomationPeer(dialog.CheckButton).GetName() == Strings[LabelKey.ComposeSettingsRootCheckUpdatesTitle] &&
+                    new ProgressBarAutomationPeer(dialog.Transfer).GetName() == Strings[LabelKey.UpdatesTitleStatus],
+                    "Update controls expose localized names to automation");
+                var failures = Enum.GetValues<UpdateFailure>().Select(UpdateMessages.Failure).ToArray();
+                AssertUi(failures.All(text => !string.IsNullOrWhiteSpace(text)) &&
+                    failures.Distinct().Count() == failures.Length, "Every error category has its own message");
                 AssertUi(!service.Preferences.CheckAtLaunch && feed.Requests == 0, "Manual check is the default");
                 feed.DenyWrite = true;
                 dialog.Channel.SelectedIndex = (int)UpdateChannel.Stable;
                 AssertUi(dialog.Channel.SelectedIndex == (int)UpdateChannel.AllReleases &&
-                    dialog.Status.Text.Length > 0 && feed.Requests == 0, "Denied write restores the saved channel");
+                    dialog.Status.Text == Strings[LabelKey.WindowsUpdatePreferencesFailed] && feed.Requests == 0, "Denied write restores the saved channel");
                 feed.DenyWrite = false;
+                feed.CheckFailure = true;
+                await Invoke(dialog.CheckButton);
+                AssertUi(dialog.Status.Text == Strings[LabelKey.WindowsUpdateFeedFailed] && dialog.CheckButton.IsEnabled &&
+                    dialog.Channel.IsEnabled && dialog.Release == null, "Feed errors allow a fresh manual check");
+                feed.CheckFailure = false;
                 await Invoke(dialog.CheckButton);
                 AssertUi(service.Notice != null && dialog.ReleasePanel.Visibility == Visibility.Visible &&
                     dialog.ReleaseTitle.Text.Contains("0.1.45-beta"), "Matching Windows update appears");
@@ -61,7 +73,15 @@ public sealed partial class UpdatesDialog
                     dialog.Status.Text == Strings[LabelKey.UpdatesWaitingForStable], "Stable excludes beta");
                 dialog.Channel.SelectedIndex = 2;
                 await Invoke(dialog.CheckButton);
+                feed.RejectChecksum = true;
                 await Invoke(dialog.Download);
+                AssertUi(dialog.Status.Text == Strings[LabelKey.WindowsChecksumFailed] &&
+                    dialog.Package == null && dialog.Download.IsEnabled && string.IsNullOrEmpty(dialog.PrimaryButtonText),
+                    "Failed verification leaves no Install action and allows a retry");
+                feed.RejectChecksum = false;
+                await Invoke(dialog.Download);
+                AssertUi(dialog.Status.Text.EndsWith(Strings[LabelKey.WindowsInstallerClosesApp], StringComparison.Ordinal),
+                    "Confirmation explains the Windows Installer handoff");
                 AssertUi(dialog.Package != null && dialog.PrimaryButtonText == Strings[LabelKey.ActionInstall] &&
                     !feed.Retained, "Download needs separate confirmation");
             }
@@ -119,7 +139,7 @@ public sealed partial class UpdatesDialog
     private sealed class SyntheticRelease : IUpdateFeed, IUpdatePreferences, IUpdatePackage
     {
         public string Path => throw new InvalidOperationException();
-        public bool Retained, Discarded, DenyWrite;
+        public bool Retained, Discarded, DenyWrite, CheckFailure, RejectChecksum;
         public int Requests;
         public UpdatePreferences Load() => new();
         public void Save(UpdatePreferences preferences)
@@ -131,6 +151,7 @@ public sealed partial class UpdatesDialog
         public Task<IReadOnlyList<UpdateRelease>> ReleasesAsync(CancellationToken ct)
         {
             Requests++;
+            if (CheckFailure) throw new UpdateException(UpdateFailure.Feed, "internal feed diagnostic");
             return Task.FromResult<IReadOnlyList<UpdateRelease>>(new UpdateRelease[]
             {
                 new("v0.1.45-beta", null, "Update notes", false, true, new ReleaseAsset[] {
@@ -139,6 +160,8 @@ public sealed partial class UpdatesDialog
         }
 
         public Task<IUpdatePackage> DownloadVerifiedAsync(DesktopUpdate update, IProgress<double>? progress,
-            CancellationToken ct) => Task.FromResult<IUpdatePackage>(this);
+            CancellationToken ct) => RejectChecksum
+                ? Task.FromException<IUpdatePackage>(new UpdateException(UpdateFailure.Checksum, "internal checksum diagnostic"))
+                : Task.FromResult<IUpdatePackage>(this);
     }
 }
