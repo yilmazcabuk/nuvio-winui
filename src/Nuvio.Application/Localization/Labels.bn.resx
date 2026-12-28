@@ -596,4 +596,15 @@
   <data name="WindowsDeleteOffline" xml:space="preserve"><value>%1$s-এর ডাউনলোড ও অফলাইন সাবটাইটেল মুছবেন?</value></data>
   <data name="WindowsPendingRemoval" xml:space="preserve"><value>সংরক্ষিত সংযোগ ও ক্যাশ করা তালিকা মুছে যাবে। সিঙ্ক না হওয়া পরিবর্তন হারিয়ে যাবে (%1$d)।</value></data>
   <data name="WindowsScripts" xml:space="preserve"><value>স্ক্রিপ্ট</value></data>
+  <data name="WindowsCalendarRefreshFailed" xml:space="preserve"><value>কিছু তারিখ আপডেট হয়নি। সংরক্ষিত তারিখ থাকলে দেখানো হচ্ছে।</value><comment>windows_calendar_refresh_failed</comment></data>
+  <data name="WindowsCalendarSaveFailed" xml:space="preserve"><value>কিছু তারিখ অফলাইনে রাখা যায়নি।</value><comment>windows_calendar_save_failed</comment></data>
+  <data name="WindowsCalendarEmpty" xml:space="preserve"><value>এখানে দেখতে মুক্তির তারিখসহ সিরিজ সংরক্ষণ করুন।</value><comment>windows_calendar_empty</comment></data>
+  <data name="WindowsDayEmpty" xml:space="preserve"><value>এই দিনের জন্য কোনো পর্ব নির্ধারিত নেই।</value><comment>windows_day_empty</comment></data>
+  <data name="WindowsSavedDate" xml:space="preserve"><value>সংরক্ষিত তারিখ</value><comment>windows_saved_date</comment></data>
+  <data name="WindowsLoadingTitles" xml:space="preserve"><value>শিরোনাম লোড হচ্ছে…</value><comment>windows_loading_titles</comment></data>
+  <data name="WindowsLoadTitlesFailed" xml:space="preserve"><value>শিরোনাম লোড করা যায়নি।</value><comment>windows_load_titles_failed</comment></data>
+  <data name="WindowsSyncing" xml:space="preserve"><value>প্রোফাইল সিঙ্ক হচ্ছে…</value><comment>windows_syncing</comment></data>
+  <data name="WindowsSynced" xml:space="preserve"><value>প্রোফাইল সিঙ্ক হয়েছে।</value><comment>windows_synced</comment></data>
+  <data name="WindowsSyncPaused" xml:space="preserve"><value>সিঙ্ক থেমে আছে। পরিবর্তনগুলো এই পিসিতে সংরক্ষিত আছে।</value><comment>windows_sync_paused</comment></data>
+  <data name="WindowsPlaybackSaveError" xml:space="preserve"><value>এই পিসিতে অগ্রগতি সংরক্ষণ করা যায়নি। আবার চালালে আগের কোনো স্থান থেকে শুরু হতে পারে।</value><comment>windows_playback_save_error</comment></data>
 </root>

@@ -594,4 +594,15 @@
   <data name="WindowsDeleteOffline" xml:space="preserve"><value>%1$s のダウンロードとオフライン字幕を削除しますか？</value></data>
   <data name="WindowsPendingRemoval" xml:space="preserve"><value>保存した接続とキャッシュ内のリストは削除されます。未同期の変更は失われます（%1$d 件）。</value></data>
   <data name="WindowsScripts" xml:space="preserve"><value>スクリプト</value></data>
+  <data name="WindowsCalendarRefreshFailed" xml:space="preserve"><value>一部の日付を更新できませんでした。保存済みの日付がある場合は表示しています。</value><comment>windows_calendar_refresh_failed</comment></data>
+  <data name="WindowsCalendarSaveFailed" xml:space="preserve"><value>一部の日付をオフライン用に保存できませんでした。</value><comment>windows_calendar_save_failed</comment></data>
+  <data name="WindowsCalendarEmpty" xml:space="preserve"><value>配信日があるシリーズを保存すると、ここに表示されます。</value><comment>windows_calendar_empty</comment></data>
+  <data name="WindowsDayEmpty" xml:space="preserve"><value>この日に配信予定のエピソードはありません。</value><comment>windows_day_empty</comment></data>
+  <data name="WindowsSavedDate" xml:space="preserve"><value>保存済みの日付</value><comment>windows_saved_date</comment></data>
+  <data name="WindowsLoadingTitles" xml:space="preserve"><value>タイトルを読み込んでいます…</value><comment>windows_loading_titles</comment></data>
+  <data name="WindowsLoadTitlesFailed" xml:space="preserve"><value>タイトルを読み込めませんでした。</value><comment>windows_load_titles_failed</comment></data>
+  <data name="WindowsSyncing" xml:space="preserve"><value>プロフィールを同期しています…</value><comment>windows_syncing</comment></data>
+  <data name="WindowsSynced" xml:space="preserve"><value>プロフィールを同期しました。</value><comment>windows_synced</comment></data>
+  <data name="WindowsSyncPaused" xml:space="preserve"><value>同期を一時停止しました。変更はこの PC に保存されています。</value><comment>windows_sync_paused</comment></data>
+  <data name="WindowsPlaybackSaveError" xml:space="preserve"><value>この PC に再生位置を保存できませんでした。少し前の位置から再開する場合があります。</value><comment>windows_playback_save_error</comment></data>
 </root>

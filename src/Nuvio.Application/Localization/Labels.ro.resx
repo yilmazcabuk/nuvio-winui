@@ -598,4 +598,15 @@
   <data name="WindowsDeleteOffline" xml:space="preserve"><value>Ștergi descărcarea pentru %1$s și subtitrările offline?</value></data>
   <data name="WindowsPendingRemoval" xml:space="preserve"><value>Conexiunea salvată și listele din memoria cache vor fi eliminate. Modificările nesincronizate se vor pierde (%1$d).</value></data>
   <data name="WindowsScripts" xml:space="preserve"><value>Scripturi</value></data>
+  <data name="WindowsCalendarRefreshFailed" xml:space="preserve"><value>Unele date nu au putut fi actualizate. Se afișează datele salvate disponibile.</value><comment>windows_calendar_refresh_failed</comment></data>
+  <data name="WindowsCalendarSaveFailed" xml:space="preserve"><value>Unele date nu au putut fi salvate offline.</value><comment>windows_calendar_save_failed</comment></data>
+  <data name="WindowsCalendarEmpty" xml:space="preserve"><value>Salvează un serial cu date de lansare pentru a-l vedea aici.</value><comment>windows_calendar_empty</comment></data>
+  <data name="WindowsDayEmpty" xml:space="preserve"><value>Nu sunt programate episoade pentru această zi.</value><comment>windows_day_empty</comment></data>
+  <data name="WindowsSavedDate" xml:space="preserve"><value>Dată salvată</value><comment>windows_saved_date</comment></data>
+  <data name="WindowsLoadingTitles" xml:space="preserve"><value>Se încarcă titlurile…</value><comment>windows_loading_titles</comment></data>
+  <data name="WindowsLoadTitlesFailed" xml:space="preserve"><value>Nu s-au putut încărca titlurile.</value><comment>windows_load_titles_failed</comment></data>
+  <data name="WindowsSyncing" xml:space="preserve"><value>Se sincronizează profilul…</value><comment>windows_syncing</comment></data>
+  <data name="WindowsSynced" xml:space="preserve"><value>Profil sincronizat.</value><comment>windows_synced</comment></data>
+  <data name="WindowsSyncPaused" xml:space="preserve"><value>Sincronizare suspendată. Modificările sunt salvate pe acest PC.</value><comment>windows_sync_paused</comment></data>
+  <data name="WindowsPlaybackSaveError" xml:space="preserve"><value>Nu s-a putut salva progresul pe acest PC. Redarea se poate relua dintr-un punct anterior.</value><comment>windows_playback_save_error</comment></data>
 </root>

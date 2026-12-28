@@ -598,4 +598,15 @@
   <data name="WindowsDeleteOffline" xml:space="preserve"><value>Supprimer le téléchargement de %1$s et ses sous-titres hors ligne ?</value></data>
   <data name="WindowsPendingRemoval" xml:space="preserve"><value>La connexion enregistrée et les listes en cache seront supprimées. Les modifications non synchronisées seront perdues (%1$d).</value></data>
   <data name="WindowsScripts" xml:space="preserve"><value>Scripts</value></data>
+  <data name="WindowsCalendarRefreshFailed" xml:space="preserve"><value>Certaines dates n’ont pas pu être mises à jour. Les dates enregistrées disponibles sont affichées.</value><comment>windows_calendar_refresh_failed</comment></data>
+  <data name="WindowsCalendarSaveFailed" xml:space="preserve"><value>Certaines dates n’ont pas pu être enregistrées hors ligne.</value><comment>windows_calendar_save_failed</comment></data>
+  <data name="WindowsCalendarEmpty" xml:space="preserve"><value>Enregistrez une série avec des dates de diffusion pour la voir ici.</value><comment>windows_calendar_empty</comment></data>
+  <data name="WindowsDayEmpty" xml:space="preserve"><value>Aucun épisode prévu ce jour-là.</value><comment>windows_day_empty</comment></data>
+  <data name="WindowsSavedDate" xml:space="preserve"><value>Date enregistrée</value><comment>windows_saved_date</comment></data>
+  <data name="WindowsLoadingTitles" xml:space="preserve"><value>Chargement des titres…</value><comment>windows_loading_titles</comment></data>
+  <data name="WindowsLoadTitlesFailed" xml:space="preserve"><value>Impossible de charger les titres.</value><comment>windows_load_titles_failed</comment></data>
+  <data name="WindowsSyncing" xml:space="preserve"><value>Synchronisation du profil…</value><comment>windows_syncing</comment></data>
+  <data name="WindowsSynced" xml:space="preserve"><value>Profil synchronisé.</value><comment>windows_synced</comment></data>
+  <data name="WindowsSyncPaused" xml:space="preserve"><value>Synchronisation en pause. Les modifications sont enregistrées sur ce PC.</value><comment>windows_sync_paused</comment></data>
+  <data name="WindowsPlaybackSaveError" xml:space="preserve"><value>Impossible d’enregistrer la progression sur ce PC. La lecture pourrait reprendre plus tôt.</value><comment>windows_playback_save_error</comment></data>
 </root>

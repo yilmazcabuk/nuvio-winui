@@ -600,4 +600,15 @@
   <data name="WindowsDeleteOffline" xml:space="preserve"><value>Usunąć pobraną kopię %1$s i napisy offline?</value></data>
   <data name="WindowsPendingRemoval" xml:space="preserve"><value>Zapisane połączenie i listy z pamięci podręcznej zostaną usunięte. Niezsynchronizowane zmiany zostaną utracone (%1$d).</value></data>
   <data name="WindowsScripts" xml:space="preserve"><value>Skrypty</value></data>
+  <data name="WindowsCalendarRefreshFailed" xml:space="preserve"><value>Nie udało się zaktualizować niektórych dat. Wyświetlono dostępne zapisane daty.</value><comment>windows_calendar_refresh_failed</comment></data>
+  <data name="WindowsCalendarSaveFailed" xml:space="preserve"><value>Nie udało się zapisać niektórych dat offline.</value><comment>windows_calendar_save_failed</comment></data>
+  <data name="WindowsCalendarEmpty" xml:space="preserve"><value>Zapisz serial z datami emisji, aby go tu zobaczyć.</value><comment>windows_calendar_empty</comment></data>
+  <data name="WindowsDayEmpty" xml:space="preserve"><value>Brak odcinków zaplanowanych na ten dzień.</value><comment>windows_day_empty</comment></data>
+  <data name="WindowsSavedDate" xml:space="preserve"><value>Zapisana data</value><comment>windows_saved_date</comment></data>
+  <data name="WindowsLoadingTitles" xml:space="preserve"><value>Wczytywanie tytułów…</value><comment>windows_loading_titles</comment></data>
+  <data name="WindowsLoadTitlesFailed" xml:space="preserve"><value>Nie udało się wczytać tytułów.</value><comment>windows_load_titles_failed</comment></data>
+  <data name="WindowsSyncing" xml:space="preserve"><value>Synchronizowanie profilu…</value><comment>windows_syncing</comment></data>
+  <data name="WindowsSynced" xml:space="preserve"><value>Zsynchronizowano profil.</value><comment>windows_synced</comment></data>
+  <data name="WindowsSyncPaused" xml:space="preserve"><value>Synchronizacja wstrzymana. Zmiany zapisano na tym komputerze.</value><comment>windows_sync_paused</comment></data>
+  <data name="WindowsPlaybackSaveError" xml:space="preserve"><value>Nie udało się zapisać postępu na tym komputerze. Odtwarzanie może zostać wznowione od wcześniejszego miejsca.</value><comment>windows_playback_save_error</comment></data>
 </root>

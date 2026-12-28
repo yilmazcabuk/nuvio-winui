@@ -596,4 +596,15 @@
   <data name="WindowsDeleteOffline" xml:space="preserve"><value>Да се изтрият ли изтегленото копие на %1$s и офлайн субтитрите му?</value></data>
   <data name="WindowsPendingRemoval" xml:space="preserve"><value>Запазената връзка и кешираните списъци ще бъдат премахнати. Несинхронизираните промени ще бъдат загубени (%1$d).</value></data>
   <data name="WindowsScripts" xml:space="preserve"><value>Скриптове</value></data>
+  <data name="WindowsCalendarRefreshFailed" xml:space="preserve"><value>Някои дати не са обновени. Показват се наличните запазени дати.</value><comment>windows_calendar_refresh_failed</comment></data>
+  <data name="WindowsCalendarSaveFailed" xml:space="preserve"><value>Някои дати не бяха запазени офлайн.</value><comment>windows_calendar_save_failed</comment></data>
+  <data name="WindowsCalendarEmpty" xml:space="preserve"><value>Запазете сериал с дати на излъчване, за да го видите тук.</value><comment>windows_calendar_empty</comment></data>
+  <data name="WindowsDayEmpty" xml:space="preserve"><value>Няма епизоди за този ден.</value><comment>windows_day_empty</comment></data>
+  <data name="WindowsSavedDate" xml:space="preserve"><value>Запазена дата</value><comment>windows_saved_date</comment></data>
+  <data name="WindowsLoadingTitles" xml:space="preserve"><value>Зареждане на заглавия…</value><comment>windows_loading_titles</comment></data>
+  <data name="WindowsLoadTitlesFailed" xml:space="preserve"><value>Заглавията не бяха заредени.</value><comment>windows_load_titles_failed</comment></data>
+  <data name="WindowsSyncing" xml:space="preserve"><value>Синхронизиране на профила…</value><comment>windows_syncing</comment></data>
+  <data name="WindowsSynced" xml:space="preserve"><value>Профилът е синхронизиран.</value><comment>windows_synced</comment></data>
+  <data name="WindowsSyncPaused" xml:space="preserve"><value>Синхронизирането е спряно. Промените са запазени на този компютър.</value><comment>windows_sync_paused</comment></data>
+  <data name="WindowsPlaybackSaveError" xml:space="preserve"><value>Напредъкът не беше запазен на този компютър. Възпроизвеждането може да продължи от по-ранно място.</value><comment>windows_playback_save_error</comment></data>
 </root>

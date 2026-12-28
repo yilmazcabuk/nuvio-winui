@@ -596,4 +596,15 @@
   <data name="WindowsDeleteOffline" xml:space="preserve"><value>Xóa bản tải xuống của %1$s và phụ đề ngoại tuyến?</value></data>
   <data name="WindowsPendingRemoval" xml:space="preserve"><value>Kết nối đã lưu và các danh sách trong bộ nhớ đệm sẽ bị xóa. Các thay đổi chưa đồng bộ sẽ bị mất (%1$d).</value></data>
   <data name="WindowsScripts" xml:space="preserve"><value>Tập lệnh</value></data>
+  <data name="WindowsCalendarRefreshFailed" xml:space="preserve"><value>Không thể cập nhật một số ngày. Hiển thị ngày đã lưu nếu có.</value><comment>windows_calendar_refresh_failed</comment></data>
+  <data name="WindowsCalendarSaveFailed" xml:space="preserve"><value>Không thể lưu một số ngày để xem ngoại tuyến.</value><comment>windows_calendar_save_failed</comment></data>
+  <data name="WindowsCalendarEmpty" xml:space="preserve"><value>Lưu phim bộ có ngày phát hành để xem ở đây.</value><comment>windows_calendar_empty</comment></data>
+  <data name="WindowsDayEmpty" xml:space="preserve"><value>Không có tập nào được lên lịch cho ngày này.</value><comment>windows_day_empty</comment></data>
+  <data name="WindowsSavedDate" xml:space="preserve"><value>Ngày đã lưu</value><comment>windows_saved_date</comment></data>
+  <data name="WindowsLoadingTitles" xml:space="preserve"><value>Đang tải tựa phim…</value><comment>windows_loading_titles</comment></data>
+  <data name="WindowsLoadTitlesFailed" xml:space="preserve"><value>Không thể tải tựa phim.</value><comment>windows_load_titles_failed</comment></data>
+  <data name="WindowsSyncing" xml:space="preserve"><value>Đang đồng bộ hồ sơ…</value><comment>windows_syncing</comment></data>
+  <data name="WindowsSynced" xml:space="preserve"><value>Đã đồng bộ hồ sơ.</value><comment>windows_synced</comment></data>
+  <data name="WindowsSyncPaused" xml:space="preserve"><value>Đã tạm dừng đồng bộ. Thay đổi đã lưu trên máy tính này.</value><comment>windows_sync_paused</comment></data>
+  <data name="WindowsPlaybackSaveError" xml:space="preserve"><value>Không thể lưu tiến trình phát trên máy tính này. Video có thể tiếp tục từ vị trí trước đó.</value><comment>windows_playback_save_error</comment></data>
 </root>

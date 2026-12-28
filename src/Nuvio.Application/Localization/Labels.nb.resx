@@ -596,4 +596,15 @@
   <data name="WindowsDeleteOffline" xml:space="preserve"><value>Slette nedlastingen av %1$s og tilhørende frakoblede undertekster?</value></data>
   <data name="WindowsPendingRemoval" xml:space="preserve"><value>Den lagrede tilkoblingen og bufrede lister fjernes. Usynkroniserte endringer går tapt (%1$d).</value></data>
   <data name="WindowsScripts" xml:space="preserve"><value>Skript</value></data>
+  <data name="WindowsCalendarRefreshFailed" xml:space="preserve"><value>Noen datoer kunne ikke oppdateres. Lagrede datoer vises der de finnes.</value><comment>windows_calendar_refresh_failed</comment></data>
+  <data name="WindowsCalendarSaveFailed" xml:space="preserve"><value>Noen datoer kunne ikke lagres lokalt.</value><comment>windows_calendar_save_failed</comment></data>
+  <data name="WindowsCalendarEmpty" xml:space="preserve"><value>Lagre en serie med utgivelsesdatoer for å se den her.</value><comment>windows_calendar_empty</comment></data>
+  <data name="WindowsDayEmpty" xml:space="preserve"><value>Ingen episoder er planlagt denne dagen.</value><comment>windows_day_empty</comment></data>
+  <data name="WindowsSavedDate" xml:space="preserve"><value>Lagret dato</value><comment>windows_saved_date</comment></data>
+  <data name="WindowsLoadingTitles" xml:space="preserve"><value>Laster titler…</value><comment>windows_loading_titles</comment></data>
+  <data name="WindowsLoadTitlesFailed" xml:space="preserve"><value>Kunne ikke laste titler.</value><comment>windows_load_titles_failed</comment></data>
+  <data name="WindowsSyncing" xml:space="preserve"><value>Synkroniserer profil…</value><comment>windows_syncing</comment></data>
+  <data name="WindowsSynced" xml:space="preserve"><value>Profil synkronisert.</value><comment>windows_synced</comment></data>
+  <data name="WindowsSyncPaused" xml:space="preserve"><value>Synkronisering satt på pause. Endringer er lagret på denne PC-en.</value><comment>windows_sync_paused</comment></data>
+  <data name="WindowsPlaybackSaveError" xml:space="preserve"><value>Kunne ikke lagre avspillingsposisjonen på denne PC-en. Avspillingen kan fortsette fra et tidligere punkt.</value><comment>windows_playback_save_error</comment></data>
 </root>

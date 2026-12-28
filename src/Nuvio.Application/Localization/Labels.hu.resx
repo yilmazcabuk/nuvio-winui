@@ -596,4 +596,15 @@
   <data name="WindowsDeleteOffline" xml:space="preserve"><value>Törlöd a letöltést és az offline feliratokat (%1$s)?</value></data>
   <data name="WindowsPendingRemoval" xml:space="preserve"><value>A mentett kapcsolat és a gyorsítótárazott listák törlődnek. A nem szinkronizált módosítások elvesznek (%1$d).</value></data>
   <data name="WindowsScripts" xml:space="preserve"><value>Szkriptek</value></data>
+  <data name="WindowsCalendarRefreshFailed" xml:space="preserve"><value>Néhány dátum nem frissült. A mentett dátumok jelennek meg, ha elérhetők.</value><comment>windows_calendar_refresh_failed</comment></data>
+  <data name="WindowsCalendarSaveFailed" xml:space="preserve"><value>Néhány dátumot nem sikerült offline menteni.</value><comment>windows_calendar_save_failed</comment></data>
+  <data name="WindowsCalendarEmpty" xml:space="preserve"><value>Ments egy megjelenési dátumokkal rendelkező sorozatot, hogy itt láthasd.</value><comment>windows_calendar_empty</comment></data>
+  <data name="WindowsDayEmpty" xml:space="preserve"><value>Erre a napra nincs tervezett epizód.</value><comment>windows_day_empty</comment></data>
+  <data name="WindowsSavedDate" xml:space="preserve"><value>Mentett dátum</value><comment>windows_saved_date</comment></data>
+  <data name="WindowsLoadingTitles" xml:space="preserve"><value>Címek betöltése…</value><comment>windows_loading_titles</comment></data>
+  <data name="WindowsLoadTitlesFailed" xml:space="preserve"><value>A címek betöltése nem sikerült.</value><comment>windows_load_titles_failed</comment></data>
+  <data name="WindowsSyncing" xml:space="preserve"><value>Profil szinkronizálása…</value><comment>windows_syncing</comment></data>
+  <data name="WindowsSynced" xml:space="preserve"><value>Profil szinkronizálva.</value><comment>windows_synced</comment></data>
+  <data name="WindowsSyncPaused" xml:space="preserve"><value>Szinkronizálás szüneteltetve. A módosításokat mentettük erre a gépre.</value><comment>windows_sync_paused</comment></data>
+  <data name="WindowsPlaybackSaveError" xml:space="preserve"><value>Nem sikerült menteni a lejátszási pozíciót erre a gépre. A folytatás korábbi ponttól indulhat.</value><comment>windows_playback_save_error</comment></data>
 </root>

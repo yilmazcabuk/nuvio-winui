@@ -600,4 +600,15 @@
   <data name="WindowsDeleteOffline" xml:space="preserve"><value>Видалити завантажену копію %1$s та її офлайн-субтитри?</value></data>
   <data name="WindowsPendingRemoval" xml:space="preserve"><value>Збережене підключення та кешовані списки буде видалено. Несинхронізовані зміни буде втрачено (%1$d).</value></data>
   <data name="WindowsScripts" xml:space="preserve"><value>Скрипти</value></data>
+  <data name="WindowsCalendarRefreshFailed" xml:space="preserve"><value>Не вдалося оновити деякі дати. Показано наявні збережені дати.</value><comment>windows_calendar_refresh_failed</comment></data>
+  <data name="WindowsCalendarSaveFailed" xml:space="preserve"><value>Не вдалося зберегти деякі дати для перегляду офлайн.</value><comment>windows_calendar_save_failed</comment></data>
+  <data name="WindowsCalendarEmpty" xml:space="preserve"><value>Збережіть серіал із датами виходу, щоб побачити його тут.</value><comment>windows_calendar_empty</comment></data>
+  <data name="WindowsDayEmpty" xml:space="preserve"><value>На цей день немає запланованих серій.</value><comment>windows_day_empty</comment></data>
+  <data name="WindowsSavedDate" xml:space="preserve"><value>Збережена дата</value><comment>windows_saved_date</comment></data>
+  <data name="WindowsLoadingTitles" xml:space="preserve"><value>Завантаження назв…</value><comment>windows_loading_titles</comment></data>
+  <data name="WindowsLoadTitlesFailed" xml:space="preserve"><value>Не вдалося завантажити назви.</value><comment>windows_load_titles_failed</comment></data>
+  <data name="WindowsSyncing" xml:space="preserve"><value>Синхронізація профілю…</value><comment>windows_syncing</comment></data>
+  <data name="WindowsSynced" xml:space="preserve"><value>Профіль синхронізовано.</value><comment>windows_synced</comment></data>
+  <data name="WindowsSyncPaused" xml:space="preserve"><value>Синхронізацію призупинено. Зміни збережено на цьому ПК.</value><comment>windows_sync_paused</comment></data>
+  <data name="WindowsPlaybackSaveError" xml:space="preserve"><value>Не вдалося зберегти позицію перегляду на цьому ПК. Відтворення може поновитися з попереднього місця.</value><comment>windows_playback_save_error</comment></data>
 </root>

@@ -596,4 +596,15 @@
   <data name="WindowsDeleteOffline" xml:space="preserve"><value>Delete the download of %1$s and its offline captions?</value><comment>windows_delete_offline</comment></data>
   <data name="WindowsPendingRemoval" xml:space="preserve"><value>This removes the saved connection and cached lists. Unsynced changes will be lost (%1$d).</value><comment>windows_pending_removal</comment></data>
   <data name="WindowsScripts" xml:space="preserve"><value>Scripts</value><comment>windows_scripts</comment></data>
+  <data name="WindowsCalendarRefreshFailed" xml:space="preserve"><value>Some dates couldn’t be updated. Saved dates are shown when available.</value><comment>windows_calendar_refresh_failed</comment></data>
+  <data name="WindowsCalendarSaveFailed" xml:space="preserve"><value>Some dates couldn’t be saved offline.</value><comment>windows_calendar_save_failed</comment></data>
+  <data name="WindowsCalendarEmpty" xml:space="preserve"><value>Save a series with release dates to see it here.</value><comment>windows_calendar_empty</comment></data>
+  <data name="WindowsDayEmpty" xml:space="preserve"><value>No episodes scheduled for this day.</value><comment>windows_day_empty</comment></data>
+  <data name="WindowsSavedDate" xml:space="preserve"><value>Saved date</value><comment>windows_saved_date</comment></data>
+  <data name="WindowsLoadingTitles" xml:space="preserve"><value>Loading titles…</value><comment>windows_loading_titles</comment></data>
+  <data name="WindowsLoadTitlesFailed" xml:space="preserve"><value>Couldn’t load titles.</value><comment>windows_load_titles_failed</comment></data>
+  <data name="WindowsSyncing" xml:space="preserve"><value>Syncing profile…</value><comment>windows_syncing</comment></data>
+  <data name="WindowsSynced" xml:space="preserve"><value>Profile synced.</value><comment>windows_synced</comment></data>
+  <data name="WindowsSyncPaused" xml:space="preserve"><value>Sync paused. Changes are saved on this PC.</value><comment>windows_sync_paused</comment></data>
+  <data name="WindowsPlaybackSaveError" xml:space="preserve"><value>Couldn’t save playback progress on this PC. Resume may start earlier.</value><comment>windows_playback_save_error</comment></data>
 </root>

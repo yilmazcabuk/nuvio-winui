@@ -598,4 +598,15 @@
   <data name="WindowsDeleteOffline" xml:space="preserve"><value>Odstrániť stiahnutú kópiu %1$s aj jej offline titulky?</value></data>
   <data name="WindowsPendingRemoval" xml:space="preserve"><value>Uložené pripojenie a zoznamy vo vyrovnávacej pamäti sa odstránia. Nesynchronizované zmeny sa stratia (%1$d).</value></data>
   <data name="WindowsScripts" xml:space="preserve"><value>Skripty</value></data>
+  <data name="WindowsCalendarRefreshFailed" xml:space="preserve"><value>Niektoré dátumy sa nepodarilo aktualizovať. Zobrazujú sa dostupné uložené dátumy.</value><comment>windows_calendar_refresh_failed</comment></data>
+  <data name="WindowsCalendarSaveFailed" xml:space="preserve"><value>Niektoré dátumy sa nepodarilo uložiť offline.</value><comment>windows_calendar_save_failed</comment></data>
+  <data name="WindowsCalendarEmpty" xml:space="preserve"><value>Uložte seriál s dátumami vydania a zobrazí sa tu.</value><comment>windows_calendar_empty</comment></data>
+  <data name="WindowsDayEmpty" xml:space="preserve"><value>Na tento deň nie sú naplánované žiadne epizódy.</value><comment>windows_day_empty</comment></data>
+  <data name="WindowsSavedDate" xml:space="preserve"><value>Uložený dátum</value><comment>windows_saved_date</comment></data>
+  <data name="WindowsLoadingTitles" xml:space="preserve"><value>Načítavajú sa tituly…</value><comment>windows_loading_titles</comment></data>
+  <data name="WindowsLoadTitlesFailed" xml:space="preserve"><value>Tituly sa nepodarilo načítať.</value><comment>windows_load_titles_failed</comment></data>
+  <data name="WindowsSyncing" xml:space="preserve"><value>Synchronizuje sa profil…</value><comment>windows_syncing</comment></data>
+  <data name="WindowsSynced" xml:space="preserve"><value>Profil sa synchronizoval.</value><comment>windows_synced</comment></data>
+  <data name="WindowsSyncPaused" xml:space="preserve"><value>Synchronizácia je pozastavená. Zmeny sú uložené v tomto počítači.</value><comment>windows_sync_paused</comment></data>
+  <data name="WindowsPlaybackSaveError" xml:space="preserve"><value>Pozíciu prehrávania sa nepodarilo uložiť v tomto počítači. Prehrávanie môže pokračovať od skoršieho miesta.</value><comment>windows_playback_save_error</comment></data>
 </root>

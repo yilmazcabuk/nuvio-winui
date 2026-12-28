@@ -598,4 +598,15 @@
   <data name="WindowsDeleteOffline" xml:space="preserve"><value>למחוק את ההורדה של %1$s ואת הכתוביות הלא מקוונות שלה?</value></data>
   <data name="WindowsPendingRemoval" xml:space="preserve"><value>החיבור השמור והרשימות במטמון יימחקו. שינויים שלא סונכרנו יאבדו (%1$d).</value></data>
   <data name="WindowsScripts" xml:space="preserve"><value>סקריפטים</value></data>
+  <data name="WindowsCalendarRefreshFailed" xml:space="preserve"><value>חלק מהתאריכים לא עודכנו. מוצגים תאריכים שמורים כשיש כאלה.</value><comment>windows_calendar_refresh_failed</comment></data>
+  <data name="WindowsCalendarSaveFailed" xml:space="preserve"><value>שמירת חלק מהתאריכים לשימוש לא מקוון נכשלה.</value><comment>windows_calendar_save_failed</comment></data>
+  <data name="WindowsCalendarEmpty" xml:space="preserve"><value>כדי לראות סדרה כאן, יש לשמור סדרה עם תאריכי שידור.</value><comment>windows_calendar_empty</comment></data>
+  <data name="WindowsDayEmpty" xml:space="preserve"><value>אין פרקים מתוכננים ליום זה.</value><comment>windows_day_empty</comment></data>
+  <data name="WindowsSavedDate" xml:space="preserve"><value>תאריך שמור</value><comment>windows_saved_date</comment></data>
+  <data name="WindowsLoadingTitles" xml:space="preserve"><value>הכותרות נטענות…</value><comment>windows_loading_titles</comment></data>
+  <data name="WindowsLoadTitlesFailed" xml:space="preserve"><value>טעינת הכותרות נכשלה.</value><comment>windows_load_titles_failed</comment></data>
+  <data name="WindowsSyncing" xml:space="preserve"><value>הפרופיל מסתנכרן…</value><comment>windows_syncing</comment></data>
+  <data name="WindowsSynced" xml:space="preserve"><value>הפרופיל סונכרן.</value><comment>windows_synced</comment></data>
+  <data name="WindowsSyncPaused" xml:space="preserve"><value>הסנכרון מושהה. השינויים שמורים במחשב זה.</value><comment>windows_sync_paused</comment></data>
+  <data name="WindowsPlaybackSaveError" xml:space="preserve"><value>שמירת מיקום ההפעלה במחשב זה נכשלה. ייתכן שהניגון יימשך מנקודה מוקדמת יותר.</value><comment>windows_playback_save_error</comment></data>
 </root>

@@ -600,4 +600,15 @@
   <data name="WindowsDeleteOffline" xml:space="preserve"><value>Удалить загруженную копию %1$s и офлайн-субтитры?</value></data>
   <data name="WindowsPendingRemoval" xml:space="preserve"><value>Сохранённое подключение и списки в кеше будут удалены. Несинхронизированные изменения будут потеряны (%1$d).</value></data>
   <data name="WindowsScripts" xml:space="preserve"><value>Скрипты</value></data>
+  <data name="WindowsCalendarRefreshFailed" xml:space="preserve"><value>Не удалось обновить некоторые даты. Показаны доступные сохранённые даты.</value><comment>windows_calendar_refresh_failed</comment></data>
+  <data name="WindowsCalendarSaveFailed" xml:space="preserve"><value>Не удалось сохранить некоторые даты для работы без сети.</value><comment>windows_calendar_save_failed</comment></data>
+  <data name="WindowsCalendarEmpty" xml:space="preserve"><value>Сохраните сериал с датами выхода, чтобы увидеть его здесь.</value><comment>windows_calendar_empty</comment></data>
+  <data name="WindowsDayEmpty" xml:space="preserve"><value>На этот день нет запланированных серий.</value><comment>windows_day_empty</comment></data>
+  <data name="WindowsSavedDate" xml:space="preserve"><value>Сохранённая дата</value><comment>windows_saved_date</comment></data>
+  <data name="WindowsLoadingTitles" xml:space="preserve"><value>Загрузка названий…</value><comment>windows_loading_titles</comment></data>
+  <data name="WindowsLoadTitlesFailed" xml:space="preserve"><value>Не удалось загрузить названия.</value><comment>windows_load_titles_failed</comment></data>
+  <data name="WindowsSyncing" xml:space="preserve"><value>Синхронизация профиля…</value><comment>windows_syncing</comment></data>
+  <data name="WindowsSynced" xml:space="preserve"><value>Профиль синхронизирован.</value><comment>windows_synced</comment></data>
+  <data name="WindowsSyncPaused" xml:space="preserve"><value>Синхронизация приостановлена. Изменения сохранены на этом компьютере.</value><comment>windows_sync_paused</comment></data>
+  <data name="WindowsPlaybackSaveError" xml:space="preserve"><value>Не удалось сохранить позицию просмотра на этом компьютере. Воспроизведение может возобновиться с более раннего момента.</value><comment>windows_playback_save_error</comment></data>
 </root>

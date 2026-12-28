@@ -596,4 +596,15 @@
   <data name="WindowsDeleteOffline" xml:space="preserve"><value>De download van %1$s en de offline ondertitels verwijderen?</value></data>
   <data name="WindowsPendingRemoval" xml:space="preserve"><value>De opgeslagen verbinding en lijsten in de cache worden verwijderd. Niet-gesynchroniseerde wijzigingen gaan verloren (%1$d).</value></data>
   <data name="WindowsScripts" xml:space="preserve"><value>Scripts</value></data>
+  <data name="WindowsCalendarRefreshFailed" xml:space="preserve"><value>Sommige datums konden niet worden bijgewerkt. Opgeslagen datums worden waar mogelijk getoond.</value><comment>windows_calendar_refresh_failed</comment></data>
+  <data name="WindowsCalendarSaveFailed" xml:space="preserve"><value>Sommige datums konden niet offline worden opgeslagen.</value><comment>windows_calendar_save_failed</comment></data>
+  <data name="WindowsCalendarEmpty" xml:space="preserve"><value>Sla een serie met uitzenddatums op om die hier te zien.</value><comment>windows_calendar_empty</comment></data>
+  <data name="WindowsDayEmpty" xml:space="preserve"><value>Geen afleveringen gepland voor deze dag.</value><comment>windows_day_empty</comment></data>
+  <data name="WindowsSavedDate" xml:space="preserve"><value>Opgeslagen datum</value><comment>windows_saved_date</comment></data>
+  <data name="WindowsLoadingTitles" xml:space="preserve"><value>Titels laden…</value><comment>windows_loading_titles</comment></data>
+  <data name="WindowsLoadTitlesFailed" xml:space="preserve"><value>Kan titels niet laden.</value><comment>windows_load_titles_failed</comment></data>
+  <data name="WindowsSyncing" xml:space="preserve"><value>Profiel synchroniseren…</value><comment>windows_syncing</comment></data>
+  <data name="WindowsSynced" xml:space="preserve"><value>Profiel gesynchroniseerd.</value><comment>windows_synced</comment></data>
+  <data name="WindowsSyncPaused" xml:space="preserve"><value>Synchronisatie gepauzeerd. Wijzigingen zijn opgeslagen op deze pc.</value><comment>windows_sync_paused</comment></data>
+  <data name="WindowsPlaybackSaveError" xml:space="preserve"><value>Kan de afspeelpositie niet opslaan op deze pc. Het afspelen kan op een eerder punt worden hervat.</value><comment>windows_playback_save_error</comment></data>
 </root>

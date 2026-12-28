@@ -596,4 +596,15 @@
   <data name="WindowsDeleteOffline" xml:space="preserve"><value>کیا %1$s کا ڈاؤن لوڈ اور اس کے آف لائن سب ٹائٹلز حذف کریں؟</value></data>
   <data name="WindowsPendingRemoval" xml:space="preserve"><value>محفوظ کنکشن اور کیش شدہ فہرستیں ہٹ جائیں گی۔ غیر مطابقت پذیر تبدیلیاں ضائع ہو جائیں گی (%1$d)۔</value></data>
   <data name="WindowsScripts" xml:space="preserve"><value>اسکرپٹس</value></data>
+  <data name="WindowsCalendarRefreshFailed" xml:space="preserve"><value>کچھ تاریخیں اپ ڈیٹ نہیں ہو سکیں۔ دستیاب محفوظ تاریخیں دکھائی جا رہی ہیں۔</value><comment>windows_calendar_refresh_failed</comment></data>
+  <data name="WindowsCalendarSaveFailed" xml:space="preserve"><value>کچھ تاریخیں آف لائن محفوظ نہیں ہو سکیں۔</value><comment>windows_calendar_save_failed</comment></data>
+  <data name="WindowsCalendarEmpty" xml:space="preserve"><value>یہاں دیکھنے کے لیے تاریخ اجرا والی سیریز محفوظ کریں۔</value><comment>windows_calendar_empty</comment></data>
+  <data name="WindowsDayEmpty" xml:space="preserve"><value>اس دن کے لیے کوئی قسط طے نہیں ہے۔</value><comment>windows_day_empty</comment></data>
+  <data name="WindowsSavedDate" xml:space="preserve"><value>محفوظ تاریخ</value><comment>windows_saved_date</comment></data>
+  <data name="WindowsLoadingTitles" xml:space="preserve"><value>عنوانات لوڈ ہو رہے ہیں…</value><comment>windows_loading_titles</comment></data>
+  <data name="WindowsLoadTitlesFailed" xml:space="preserve"><value>عنوانات لوڈ نہیں ہو سکے۔</value><comment>windows_load_titles_failed</comment></data>
+  <data name="WindowsSyncing" xml:space="preserve"><value>پروفائل کی مطابقت پذیری جاری ہے…</value><comment>windows_syncing</comment></data>
+  <data name="WindowsSynced" xml:space="preserve"><value>پروفائل کی مطابقت پذیری مکمل ہو گئی۔</value><comment>windows_synced</comment></data>
+  <data name="WindowsSyncPaused" xml:space="preserve"><value>مطابقت پذیری رکی ہوئی ہے۔ تبدیلیاں اس کمپیوٹر پر محفوظ ہیں۔</value><comment>windows_sync_paused</comment></data>
+  <data name="WindowsPlaybackSaveError" xml:space="preserve"><value>اس کمپیوٹر پر پلے بیک کی پیش رفت محفوظ نہیں ہو سکی۔ دوبارہ چلانے پر کسی پچھلے مقام سے آغاز ہو سکتا ہے۔</value><comment>windows_playback_save_error</comment></data>
 </root>

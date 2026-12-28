@@ -598,4 +598,15 @@
   <data name="WindowsDeleteOffline" xml:space="preserve"><value>Izbrisati preuzetu kopiju naslova %1$s i izvanmrežne titlove?</value></data>
   <data name="WindowsPendingRemoval" xml:space="preserve"><value>Uklonit će se spremljena veza i predmemorirani popisi. Nesinkronizirane promjene bit će izgubljene (%1$d).</value></data>
   <data name="WindowsScripts" xml:space="preserve"><value>Skripte</value></data>
+  <data name="WindowsCalendarRefreshFailed" xml:space="preserve"><value>Neki datumi nisu ažurirani. Prikazuju se dostupni spremljeni datumi.</value><comment>windows_calendar_refresh_failed</comment></data>
+  <data name="WindowsCalendarSaveFailed" xml:space="preserve"><value>Nije moguće spremiti neke datume izvan mreže.</value><comment>windows_calendar_save_failed</comment></data>
+  <data name="WindowsCalendarEmpty" xml:space="preserve"><value>Spremite seriju s datumima prikazivanja da biste je vidjeli ovdje.</value><comment>windows_calendar_empty</comment></data>
+  <data name="WindowsDayEmpty" xml:space="preserve"><value>Nema zakazanih epizoda za taj dan.</value><comment>windows_day_empty</comment></data>
+  <data name="WindowsSavedDate" xml:space="preserve"><value>Spremljeni datum</value><comment>windows_saved_date</comment></data>
+  <data name="WindowsLoadingTitles" xml:space="preserve"><value>Učitavanje naslova…</value><comment>windows_loading_titles</comment></data>
+  <data name="WindowsLoadTitlesFailed" xml:space="preserve"><value>Učitavanje naslova nije uspjelo.</value><comment>windows_load_titles_failed</comment></data>
+  <data name="WindowsSyncing" xml:space="preserve"><value>Sinkronizacija profila…</value><comment>windows_syncing</comment></data>
+  <data name="WindowsSynced" xml:space="preserve"><value>Profil je sinkroniziran.</value><comment>windows_synced</comment></data>
+  <data name="WindowsSyncPaused" xml:space="preserve"><value>Sinkronizacija je pauzirana. Promjene su spremljene na ovom računalu.</value><comment>windows_sync_paused</comment></data>
+  <data name="WindowsPlaybackSaveError" xml:space="preserve"><value>Nije moguće spremiti napredak na ovom računalu. Reprodukcija se može nastaviti od ranijeg mjesta.</value><comment>windows_playback_save_error</comment></data>
 </root>

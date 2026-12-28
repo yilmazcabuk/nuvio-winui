@@ -596,4 +596,15 @@
   <data name="WindowsDeleteOffline" xml:space="preserve"><value>%1$s பதிவிறக்கத்தையும் அதன் ஆஃப்லைன் வசனங்களையும் நீக்கவா?</value></data>
   <data name="WindowsPendingRemoval" xml:space="preserve"><value>சேமித்த இணைப்பும் தற்காலிகப் பட்டியல்களும் நீக்கப்படும். ஒத்திசைக்காத மாற்றங்களை இழப்பீர்கள் (%1$d).</value></data>
   <data name="WindowsScripts" xml:space="preserve"><value>ஸ்கிரிப்ட்கள்</value></data>
+  <data name="WindowsCalendarRefreshFailed" xml:space="preserve"><value>சில தேதிகளைப் புதுப்பிக்க முடியவில்லை. சேமித்த தேதிகள் இருந்தால் காட்டப்படும்.</value><comment>windows_calendar_refresh_failed</comment></data>
+  <data name="WindowsCalendarSaveFailed" xml:space="preserve"><value>சில தேதிகளை ஆஃப்லைனில் சேமிக்க முடியவில்லை.</value><comment>windows_calendar_save_failed</comment></data>
+  <data name="WindowsCalendarEmpty" xml:space="preserve"><value>வெளியீட்டுத் தேதிகள் உள்ள தொடரைச் சேமித்தால் இங்கே காணலாம்.</value><comment>windows_calendar_empty</comment></data>
+  <data name="WindowsDayEmpty" xml:space="preserve"><value>இந்த நாளில் எபிசோடுகள் எதுவும் திட்டமிடப்படவில்லை.</value><comment>windows_day_empty</comment></data>
+  <data name="WindowsSavedDate" xml:space="preserve"><value>சேமித்த தேதி</value><comment>windows_saved_date</comment></data>
+  <data name="WindowsLoadingTitles" xml:space="preserve"><value>தலைப்புகள் ஏற்றப்படுகின்றன…</value><comment>windows_loading_titles</comment></data>
+  <data name="WindowsLoadTitlesFailed" xml:space="preserve"><value>தலைப்புகளை ஏற்ற முடியவில்லை.</value><comment>windows_load_titles_failed</comment></data>
+  <data name="WindowsSyncing" xml:space="preserve"><value>சுயவிவரம் ஒத்திசைக்கப்படுகிறது…</value><comment>windows_syncing</comment></data>
+  <data name="WindowsSynced" xml:space="preserve"><value>சுயவிவரம் ஒத்திசைக்கப்பட்டது.</value><comment>windows_synced</comment></data>
+  <data name="WindowsSyncPaused" xml:space="preserve"><value>ஒத்திசைவு இடைநிறுத்தப்பட்டது. மாற்றங்கள் இந்தக் கணினியில் சேமிக்கப்பட்டன.</value><comment>windows_sync_paused</comment></data>
+  <data name="WindowsPlaybackSaveError" xml:space="preserve"><value>இந்தக் கணினியில் இயக்க முன்னேற்றத்தைச் சேமிக்க முடியவில்லை. முந்தைய இடத்திலிருந்து இயக்கம் தொடரலாம்.</value><comment>windows_playback_save_error</comment></data>
 </root>

@@ -594,4 +594,15 @@
   <data name="WindowsDeleteOffline" xml:space="preserve"><value>Hapus unduhan %1$s dan subtitel offline-nya?</value></data>
   <data name="WindowsPendingRemoval" xml:space="preserve"><value>Koneksi tersimpan dan daftar dalam cache akan dihapus. Perubahan yang belum disinkronkan akan hilang (%1$d).</value></data>
   <data name="WindowsScripts" xml:space="preserve"><value>Skrip</value></data>
+  <data name="WindowsCalendarRefreshFailed" xml:space="preserve"><value>Beberapa tanggal tidak dapat diperbarui. Tanggal tersimpan ditampilkan jika tersedia.</value><comment>windows_calendar_refresh_failed</comment></data>
+  <data name="WindowsCalendarSaveFailed" xml:space="preserve"><value>Beberapa tanggal tidak dapat disimpan secara offline.</value><comment>windows_calendar_save_failed</comment></data>
+  <data name="WindowsCalendarEmpty" xml:space="preserve"><value>Simpan serial dengan tanggal tayang untuk melihatnya di sini.</value><comment>windows_calendar_empty</comment></data>
+  <data name="WindowsDayEmpty" xml:space="preserve"><value>Tidak ada episode terjadwal hari ini.</value><comment>windows_day_empty</comment></data>
+  <data name="WindowsSavedDate" xml:space="preserve"><value>Tanggal tersimpan</value><comment>windows_saved_date</comment></data>
+  <data name="WindowsLoadingTitles" xml:space="preserve"><value>Memuat judul…</value><comment>windows_loading_titles</comment></data>
+  <data name="WindowsLoadTitlesFailed" xml:space="preserve"><value>Gagal memuat judul.</value><comment>windows_load_titles_failed</comment></data>
+  <data name="WindowsSyncing" xml:space="preserve"><value>Menyinkronkan profil…</value><comment>windows_syncing</comment></data>
+  <data name="WindowsSynced" xml:space="preserve"><value>Profil disinkronkan.</value><comment>windows_synced</comment></data>
+  <data name="WindowsSyncPaused" xml:space="preserve"><value>Sinkronisasi dijeda. Perubahan tersimpan di PC ini.</value><comment>windows_sync_paused</comment></data>
+  <data name="WindowsPlaybackSaveError" xml:space="preserve"><value>Progres pemutaran tidak dapat disimpan di PC ini. Pemutaran mungkin dilanjutkan dari posisi sebelumnya.</value><comment>windows_playback_save_error</comment></data>
 </root>

@@ -598,4 +598,15 @@
   <data name="WindowsDeleteOffline" xml:space="preserve"><value>¿Eliminar la descarga de %1$s y sus subtítulos sin conexión?</value></data>
   <data name="WindowsPendingRemoval" xml:space="preserve"><value>Se eliminarán la conexión guardada y las listas en caché. Se perderán los cambios sin sincronizar (%1$d).</value></data>
   <data name="WindowsScripts" xml:space="preserve"><value>Scripts</value></data>
+  <data name="WindowsCalendarRefreshFailed" xml:space="preserve"><value>No se pudieron actualizar algunas fechas. Se muestran las fechas guardadas disponibles.</value><comment>windows_calendar_refresh_failed</comment></data>
+  <data name="WindowsCalendarSaveFailed" xml:space="preserve"><value>No se pudieron guardar algunas fechas sin conexión.</value><comment>windows_calendar_save_failed</comment></data>
+  <data name="WindowsCalendarEmpty" xml:space="preserve"><value>Guarda una serie con fechas de estreno para verla aquí.</value><comment>windows_calendar_empty</comment></data>
+  <data name="WindowsDayEmpty" xml:space="preserve"><value>No hay episodios previstos para este día.</value><comment>windows_day_empty</comment></data>
+  <data name="WindowsSavedDate" xml:space="preserve"><value>Fecha guardada</value><comment>windows_saved_date</comment></data>
+  <data name="WindowsLoadingTitles" xml:space="preserve"><value>Cargando títulos…</value><comment>windows_loading_titles</comment></data>
+  <data name="WindowsLoadTitlesFailed" xml:space="preserve"><value>No se pudieron cargar los títulos.</value><comment>windows_load_titles_failed</comment></data>
+  <data name="WindowsSyncing" xml:space="preserve"><value>Sincronizando perfil…</value><comment>windows_syncing</comment></data>
+  <data name="WindowsSynced" xml:space="preserve"><value>Perfil sincronizado.</value><comment>windows_synced</comment></data>
+  <data name="WindowsSyncPaused" xml:space="preserve"><value>Sincronización en pausa. Los cambios se guardaron en este equipo.</value><comment>windows_sync_paused</comment></data>
+  <data name="WindowsPlaybackSaveError" xml:space="preserve"><value>No se pudo guardar el progreso en este equipo. La reproducción podría reanudarse desde un punto anterior.</value><comment>windows_playback_save_error</comment></data>
 </root>

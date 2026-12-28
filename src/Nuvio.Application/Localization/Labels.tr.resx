@@ -596,4 +596,15 @@
   <data name="WindowsDeleteOffline" xml:space="preserve"><value>%1$s indirmesi ve çevrimdışı altyazıları silinsin mi?</value></data>
   <data name="WindowsPendingRemoval" xml:space="preserve"><value>Kayıtlı bağlantı ve önbellekteki listeler kaldırılacak. Eşitlenmemiş değişiklikler kaybolacak (%1$d).</value></data>
   <data name="WindowsScripts" xml:space="preserve"><value>Betikler</value></data>
+  <data name="WindowsCalendarRefreshFailed" xml:space="preserve"><value>Bazı tarihler güncellenemedi. Varsa kayıtlı tarihler gösteriliyor.</value><comment>windows_calendar_refresh_failed</comment></data>
+  <data name="WindowsCalendarSaveFailed" xml:space="preserve"><value>Bazı tarihler çevrimdışı kullanım için kaydedilemedi.</value><comment>windows_calendar_save_failed</comment></data>
+  <data name="WindowsCalendarEmpty" xml:space="preserve"><value>Burada görmek için yayın tarihleri olan bir dizi kaydedin.</value><comment>windows_calendar_empty</comment></data>
+  <data name="WindowsDayEmpty" xml:space="preserve"><value>Bu gün için planlanmış bölüm yok.</value><comment>windows_day_empty</comment></data>
+  <data name="WindowsSavedDate" xml:space="preserve"><value>Kayıtlı tarih</value><comment>windows_saved_date</comment></data>
+  <data name="WindowsLoadingTitles" xml:space="preserve"><value>İçerikler yükleniyor…</value><comment>windows_loading_titles</comment></data>
+  <data name="WindowsLoadTitlesFailed" xml:space="preserve"><value>İçerikler yüklenemedi.</value><comment>windows_load_titles_failed</comment></data>
+  <data name="WindowsSyncing" xml:space="preserve"><value>Profil eşitleniyor…</value><comment>windows_syncing</comment></data>
+  <data name="WindowsSynced" xml:space="preserve"><value>Profil eşitlendi.</value><comment>windows_synced</comment></data>
+  <data name="WindowsSyncPaused" xml:space="preserve"><value>Eşitleme duraklatıldı. Değişiklikler bu bilgisayara kaydedildi.</value><comment>windows_sync_paused</comment></data>
+  <data name="WindowsPlaybackSaveError" xml:space="preserve"><value>İzleme ilerlemesi bu bilgisayara kaydedilemedi. Oynatma daha önceki bir noktadan devam edebilir.</value><comment>windows_playback_save_error</comment></data>
 </root>
