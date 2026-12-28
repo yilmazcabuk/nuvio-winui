@@ -21,6 +21,7 @@ public partial class App : Microsoft.UI.Xaml.Application
         var layout = command is [_, "--check-dialog-layout", var tag] && UiLocale.Supported.Contains(tag);
         if (!layout && command is not [_, "--check-player-controls" or "--check-player-controls-rtl"
             or "--check-windows-shell" or "--check-profile-restore"
+            or "--check-navigation" or "--check-navigation-rtl"
             or "--check-updates" or "--check-updates-rtl"])
         {
             Exit();
@@ -37,6 +38,12 @@ public partial class App : Microsoft.UI.Xaml.Application
             if (layout)
             {
                 await Integration.UpdatesDialog.CheckLayoutAsync(window, results);
+                Environment.ExitCode = 0;
+                return;
+            }
+            if (command[1] is "--check-navigation" or "--check-navigation-rtl")
+            {
+                await Home.HomeView.CheckNavigationAsync(window, results);
                 Environment.ExitCode = 0;
                 return;
             }
