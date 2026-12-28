@@ -15,6 +15,8 @@ public sealed partial class CoverImage : UserControl
 {
     public static readonly DependencyProperty SourcePathProperty = DependencyProperty.Register(
         nameof(SourcePath), typeof(string), typeof(CoverImage), new PropertyMetadata(null, SourceChanged));
+    public static readonly DependencyProperty LandscapeProperty = DependencyProperty.Register(
+        nameof(Landscape), typeof(LandscapeArtwork), typeof(CoverImage), new PropertyMetadata(null, SourceChanged));
     public static readonly DependencyProperty DecodeWidthProperty = DependencyProperty.Register(
         nameof(DecodeWidth), typeof(int), typeof(CoverImage), new PropertyMetadata(480, SourceChanged));
     public static readonly DependencyProperty VideoPathProperty = DependencyProperty.Register(
@@ -42,6 +44,12 @@ public sealed partial class CoverImage : UserControl
     {
         get => (string?)GetValue(SourcePathProperty);
         set => SetValue(SourcePathProperty, value);
+    }
+
+    public LandscapeArtwork? Landscape
+    {
+        get => (LandscapeArtwork?)GetValue(LandscapeProperty);
+        set => SetValue(LandscapeProperty, value);
     }
 
     public bool Obscure
@@ -101,7 +109,8 @@ public sealed partial class CoverImage : UserControl
         var local = VideoPath != null;
         var obscure = Obscure;
         var server = BuiltInServer;
-        if (!IsLoaded || string.IsNullOrWhiteSpace(path)) return;
+        var landscape = local || server != null ? null : Landscape;
+        if (!IsLoaded || landscape == null && string.IsNullOrWhiteSpace(path)) return;
 
         using var request = new CancellationTokenSource();
         _request = request;
@@ -111,9 +120,14 @@ public sealed partial class CoverImage : UserControl
             await PendingLoads.WaitAsync(request.Token);
             try
             {
-                var picture = await DecodeAsync(path, local, server, width, obscure, request.Token);
-                if (ReferenceEquals(request, _request) && IsLoaded)
-                    _image.Source = picture;
+                var picture = landscape == null
+                    ? await DecodeAsync(path!, local, server, width, obscure, request.Token)
+                    : await DecodeLandscapeAsync(landscape, width, obscure, request.Token);
+                if (!ReferenceEquals(request, _request) || !IsLoaded) return;
+                var portrait = landscape != null && picture is { PixelWidth: > 0 } && picture.PixelWidth < picture.PixelHeight;
+                _image.Stretch = portrait ? Stretch.Uniform : Stretch.UniformToFill;
+                _image.HorizontalAlignment = portrait ? HorizontalAlignment.Right : HorizontalAlignment.Stretch;
+                _image.Source = picture;
             }
             finally
             {
@@ -130,7 +144,29 @@ public sealed partial class CoverImage : UserControl
         }
     }
 
-    private static async Task<ImageSource?> DecodeAsync(
+    private static async Task<BitmapSource?> DecodeLandscapeAsync(
+        LandscapeArtwork art, int width, bool obscure, CancellationToken ct)
+    {
+        BitmapSource? portrait = null;
+        foreach (var source in art.Candidates(width))
+        {
+            ct.ThrowIfCancellationRequested();
+            try
+            {
+                var picture = await DecodeAsync(source, false, null, width, obscure, ct);
+                if (picture == null || picture.PixelWidth == 0 || picture.PixelHeight == 0) continue;
+                if (picture.PixelWidth >= picture.PixelHeight) return picture;
+                portrait ??= picture;
+            }
+            catch (Exception error) when (error is not OutOfMemoryException && !ct.IsCancellationRequested)
+            {
+                // A stale URL or undecodable response must not hide the remaining artwork.
+            }
+        }
+        return portrait;
+    }
+
+    private static async Task<BitmapSource?> DecodeAsync(
         string source, bool local, string? server, int width, bool obscure, CancellationToken ct)
     {
         var picture = new BitmapImage { DecodePixelWidth = width, AutoPlay = false };

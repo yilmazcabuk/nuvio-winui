@@ -13,6 +13,7 @@ using Nuvio.Application.Tracking;
 using Nuvio.Domain.Accounts;
 using Nuvio.Domain.Library;
 using Nuvio.Desktop.Tracking;
+using Nuvio.Windows.Artwork;
 
 namespace Nuvio.Desktop.Home;
 
@@ -56,8 +57,11 @@ internal class TitleCard(LibraryEntry entry)
         }
     }
     public string? VideoPath => entry.File?.Path;
-    public string? Cover => entry.Title.Poster ?? entry.Title.Background;
-    public string? Backdrop => entry.Title.Background ?? entry.Title.Poster;
+    public string? Cover => entry.Title.Poster ?? entry.CatalogPoster ?? entry.Title.Background ?? entry.CatalogBackdrop;
+    public LandscapeArtwork Backdrop
+    {
+        get => field ??= new(entry.Title.Background, entry.Title.Poster, entry.CatalogBackdrop, entry.CatalogPoster);
+    }
     public string Description => entry.Title.Description ?? "";
     public string Rating => entry.Title.ImdbRating?.ToString("0.0", CultureInfo.InvariantCulture) ?? "";
     public Visibility HasRating => entry.Title.ImdbRating.HasValue ? Visibility.Visible : Visibility.Collapsed;

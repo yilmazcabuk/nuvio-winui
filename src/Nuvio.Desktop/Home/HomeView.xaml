@@ -53,7 +53,7 @@
                   PointerEntered="LiftContinuation" PointerExited="LowerContinuation" Unloaded="ResetContinuation"
                   Background="{StaticResource PosterSurface}" AutomationProperties.Name="{Binding ContinuationName}">
                 <FontIcon Glyph="&#xE714;" FontSize="36" Foreground="{StaticResource MutedText}"/>
-                <art:CoverImage SourcePath="{Binding ContinuationImage}" VideoPath="{Binding VideoPath}" DecodeWidth="692"
+                <art:CoverImage Landscape="{Binding ContinuationImage}" VideoPath="{Binding VideoPath}" DecodeWidth="692"
                                 Obscure="{Binding Obscure}"/>
                 <Rectangle>
                     <Rectangle.Fill>
@@ -216,7 +216,7 @@
             <Grid Visibility="{Binding Populated}">
                 <Grid x:Name="Artwork" VerticalAlignment="Top" IsHitTestVisible="False"
                       Margin="{Binding BackdropMargin, Source={StaticResource TitleBarLayout}}">
-                    <art:CoverImage SourcePath="{Binding Featured.Backdrop}" VideoPath="{Binding Featured.VideoPath}" DecodeWidth="1920"/>
+                    <art:CoverImage Landscape="{Binding Featured.Backdrop}" VideoPath="{Binding Featured.VideoPath}" DecodeWidth="1920"/>
                     <Rectangle>
                         <Rectangle.Fill>
                             <LinearGradientBrush EndPoint="1,0">

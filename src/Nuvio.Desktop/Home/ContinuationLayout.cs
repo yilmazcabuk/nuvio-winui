@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml;
 using Nuvio.Application.Library;
 using Nuvio.Domain.Settings;
 using Nuvio.Domain.Streams;
+using Nuvio.Windows.Artwork;
 
 namespace Nuvio.Desktop.Home;
 
@@ -53,6 +54,6 @@ internal sealed class ContinuationCard(LibraryEntry entry, ContinuationLayout la
     public Visibility HasEpisodeTitle => EpisodeTitle.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
     private string? Thumbnail => preferences.UseEpisodeThumbnails ? DisplayedEpisode?.Thumbnail : null;
     public bool Obscure => LibraryQuery.ShouldBlurThumbnail(Entry, DisplayedEpisode, preferences);
-    public string? ContinuationImage => Thumbnail ?? Backdrop;
+    public LandscapeArtwork ContinuationImage => Thumbnail is { } still ? Backdrop with { Thumbnail = still } : Backdrop;
     public string? WideImage => Thumbnail ?? Cover;
 }
