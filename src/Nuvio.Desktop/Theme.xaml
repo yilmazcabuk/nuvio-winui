@@ -41,6 +41,54 @@
         <Setter Property="FontSize" Value="14"/>
         <Setter Property="CornerRadius" Value="21"/>
     </Style>
+    <Style x:Key="DialogPrimaryAction" TargetType="Button" BasedOn="{StaticResource DialogAction}">
+        <Setter Property="Foreground" Value="{StaticResource AccentForeground}"/>
+        <Setter Property="Background" Value="{StaticResource Accent}"/>
+        <Setter Property="FontFamily" Value="{StaticResource StrongFace}"/>
+    </Style>
+    <Style x:Key="SystemSettingsDialog" TargetType="ContentDialog">
+        <Setter Property="RequestedTheme" Value="Dark"/>
+        <Setter Property="FontFamily" Value="{StaticResource BodyFace}"/>
+        <Setter Property="Foreground" Value="{StaticResource PrimaryText}"/>
+        <Setter Property="Background" Value="{StaticResource Surface}"/>
+        <Setter Property="CornerRadius" Value="28"/>
+        <Setter Property="PrimaryButtonStyle" Value="{StaticResource DialogPrimaryAction}"/>
+        <Setter Property="CloseButtonStyle" Value="{StaticResource DialogAction}"/>
+    </Style>
+    <!-- The desktop type scale is 1.08. WinUI applies display DPI separately. -->
+    <Style x:Key="DialogHeading" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource DisplayFace}"/>
+        <Setter Property="FontSize" Value="34.56"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style x:Key="DialogCard" TargetType="StackPanel">
+        <Setter Property="Background" Value="{StaticResource FieldSurface}"/>
+        <Setter Property="CornerRadius" Value="24"/>
+        <Setter Property="Padding" Value="16,12"/>
+        <Setter Property="Spacing" Value="10"/>
+    </Style>
+    <Style x:Key="DialogChoice" TargetType="ComboBox">
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="MinHeight" Value="40"/>
+        <Setter Property="FontFamily" Value="{StaticResource BodyFace}"/>
+        <Setter Property="FontSize" Value="15.12"/>
+    </Style>
+    <DataTemplate x:Key="WrappedControlLabel">
+        <TextBlock Text="{Binding}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+    </DataTemplate>
+    <Style x:Key="DialogCheck" TargetType="CheckBox">
+        <Setter Property="FontFamily" Value="{StaticResource BodyFace}"/>
+        <Setter Property="FontSize" Value="15.12"/>
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="ContentTemplate" Value="{StaticResource WrappedControlLabel}"/>
+    </Style>
+    <Style x:Key="DialogCommand" TargetType="Button" BasedOn="{StaticResource NuvioButton}">
+        <Setter Property="Height" Value="Auto"/>
+        <Setter Property="MinHeight" Value="56"/>
+        <Setter Property="Padding" Value="12,8"/>
+        <Setter Property="ContentTemplate" Value="{StaticResource WrappedControlLabel}"/>
+    </Style>
     <Style x:Key="IconButton" TargetType="Button">
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="BorderThickness" Value="0"/>
