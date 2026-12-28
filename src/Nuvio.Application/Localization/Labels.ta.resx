@@ -391,4 +391,25 @@
   <data name="WindowsServerForget" xml:space="preserve"><value>உள்நுழைவை மற</value></data>
   <data name="WindowsServerUse" xml:space="preserve"><value>பயன்படுத்து</value></data>
   <data name="WindowsServerCancelled" xml:space="preserve"><value>சேவையகச் சரிபார்ப்பு ரத்து செய்யப்பட்டது.</value></data>
+  <data name="MovieStatusCancelled" xml:space="preserve"><value>ரத்து செய்யப்பட்டது</value></data>
+  <data name="MovieStatusContinuing" xml:space="preserve"><value>தொடர்கிறது</value></data>
+  <data name="MovieStatusCurrent" xml:space="preserve"><value>தற்போதையது</value></data>
+  <data name="MovieStatusEnded" xml:space="preserve"><value>முடிந்தது</value></data>
+  <data name="MovieStatusInProduction" xml:space="preserve"><value>தயாரிப்பில் உள்ளது</value></data>
+  <data name="MovieStatusPlanned" xml:space="preserve"><value>திட்டமிடப்பட்டது</value></data>
+  <data name="MovieStatusPostProduction" xml:space="preserve"><value>தயாரிப்புக்குப் பிந்தைய நிலை</value></data>
+  <data name="MovieStatusReleased" xml:space="preserve"><value>வெளியிடப்பட்டது</value></data>
+  <data name="MovieStatusRumored" xml:space="preserve"><value>வதந்தி</value></data>
+  <data name="SeriesStatusCancelled" xml:space="preserve"><value>ரத்து செய்யப்பட்டது</value></data>
+  <data name="SeriesStatusContinuing" xml:space="preserve"><value>தொடர்கிறது</value></data>
+  <data name="SeriesStatusCurrent" xml:space="preserve"><value>தற்போதையது</value></data>
+  <data name="SeriesStatusEnded" xml:space="preserve"><value>முடிந்தது</value></data>
+  <data name="SeriesStatusInProduction" xml:space="preserve"><value>தயாரிப்பில் உள்ளது</value></data>
+  <data name="SeriesStatusPlanned" xml:space="preserve"><value>திட்டமிடப்பட்டது</value></data>
+  <data name="SeriesStatusPostProduction" xml:space="preserve"><value>தயாரிப்புக்குப் பிந்தைய நிலை</value></data>
+  <data name="SeriesStatusReleased" xml:space="preserve"><value>வெளியிடப்பட்டது</value></data>
+  <data name="SeriesStatusRumored" xml:space="preserve"><value>வதந்தி</value></data>
+  <data name="SettingsAppearanceDesktopNavigation" xml:space="preserve"><value>கணினி வழிசெலுத்தல்</value></data>
+  <data name="SettingsAppearanceDesktopNavigationSidebar" xml:space="preserve"><value>பக்கப்பட்டை</value></data>
+  <data name="SettingsAppearanceDesktopNavigationTopBar" xml:space="preserve"><value>மேல் பட்டை</value></data>
 </root>

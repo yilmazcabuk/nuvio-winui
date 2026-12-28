@@ -395,4 +395,25 @@
   <data name="WindowsServerForget" xml:space="preserve"><value>Забыть вход</value></data>
   <data name="WindowsServerUse" xml:space="preserve"><value>Использовать</value></data>
   <data name="WindowsServerCancelled" xml:space="preserve"><value>Проверка сервера отменена.</value></data>
+  <data name="MovieStatusCancelled" xml:space="preserve"><value>Отменен</value></data>
+  <data name="MovieStatusContinuing" xml:space="preserve"><value>В эфире</value></data>
+  <data name="MovieStatusCurrent" xml:space="preserve"><value>Текущий</value></data>
+  <data name="MovieStatusEnded" xml:space="preserve"><value>Завершен</value></data>
+  <data name="MovieStatusInProduction" xml:space="preserve"><value>В производстве</value></data>
+  <data name="MovieStatusPlanned" xml:space="preserve"><value>Запланирован</value></data>
+  <data name="MovieStatusPostProduction" xml:space="preserve"><value>Пост-продакшн</value></data>
+  <data name="MovieStatusReleased" xml:space="preserve"><value>Вышел</value></data>
+  <data name="MovieStatusRumored" xml:space="preserve"><value>Слухи</value></data>
+  <data name="SeriesStatusCancelled" xml:space="preserve"><value>Отменен</value></data>
+  <data name="SeriesStatusContinuing" xml:space="preserve"><value>В эфире</value></data>
+  <data name="SeriesStatusCurrent" xml:space="preserve"><value>Текущий</value></data>
+  <data name="SeriesStatusEnded" xml:space="preserve"><value>Завершен</value></data>
+  <data name="SeriesStatusInProduction" xml:space="preserve"><value>В производстве</value></data>
+  <data name="SeriesStatusPlanned" xml:space="preserve"><value>Запланирован</value></data>
+  <data name="SeriesStatusPostProduction" xml:space="preserve"><value>Пост-продакшн</value></data>
+  <data name="SeriesStatusReleased" xml:space="preserve"><value>Вышел</value></data>
+  <data name="SeriesStatusRumored" xml:space="preserve"><value>Слухи</value></data>
+  <data name="SettingsAppearanceDesktopNavigation" xml:space="preserve"><value>Навигация на ПК</value></data>
+  <data name="SettingsAppearanceDesktopNavigationSidebar" xml:space="preserve"><value>Боковая панель</value></data>
+  <data name="SettingsAppearanceDesktopNavigationTopBar" xml:space="preserve"><value>Верхняя панель</value></data>
 </root>

@@ -395,4 +395,25 @@
   <data name="WindowsServerForget" xml:space="preserve"><value>Usuń login</value></data>
   <data name="WindowsServerUse" xml:space="preserve"><value>Użyj serwera</value></data>
   <data name="WindowsServerCancelled" xml:space="preserve"><value>Anulowano sprawdzanie serwera.</value></data>
+  <data name="MovieStatusCancelled" xml:space="preserve"><value>Anulowany</value></data>
+  <data name="MovieStatusContinuing" xml:space="preserve"><value>W trakcie</value></data>
+  <data name="MovieStatusCurrent" xml:space="preserve"><value>Na żywo</value></data>
+  <data name="MovieStatusEnded" xml:space="preserve"><value>Zakończony</value></data>
+  <data name="MovieStatusInProduction" xml:space="preserve"><value>W produkcji</value></data>
+  <data name="MovieStatusPlanned" xml:space="preserve"><value>Planowany</value></data>
+  <data name="MovieStatusPostProduction" xml:space="preserve"><value>Postprodukcja</value></data>
+  <data name="MovieStatusReleased" xml:space="preserve"><value>Wydany</value></data>
+  <data name="MovieStatusRumored" xml:space="preserve"><value>Plotki</value></data>
+  <data name="SeriesStatusCancelled" xml:space="preserve"><value>Anulowany</value></data>
+  <data name="SeriesStatusContinuing" xml:space="preserve"><value>W trakcie</value></data>
+  <data name="SeriesStatusCurrent" xml:space="preserve"><value>Na żywo</value></data>
+  <data name="SeriesStatusEnded" xml:space="preserve"><value>Zakończony</value></data>
+  <data name="SeriesStatusInProduction" xml:space="preserve"><value>W produkcji</value></data>
+  <data name="SeriesStatusPlanned" xml:space="preserve"><value>Planowany</value></data>
+  <data name="SeriesStatusPostProduction" xml:space="preserve"><value>Postprodukcja</value></data>
+  <data name="SeriesStatusReleased" xml:space="preserve"><value>Wydany</value></data>
+  <data name="SeriesStatusRumored" xml:space="preserve"><value>Plotki</value></data>
+  <data name="SettingsAppearanceDesktopNavigation" xml:space="preserve"><value>Nawigacja na komputerze</value></data>
+  <data name="SettingsAppearanceDesktopNavigationSidebar" xml:space="preserve"><value>Pasek boczny</value></data>
+  <data name="SettingsAppearanceDesktopNavigationTopBar" xml:space="preserve"><value>Górny pasek</value></data>
 </root>

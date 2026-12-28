@@ -391,4 +391,25 @@
   <data name="WindowsServerForget" xml:space="preserve"><value>Διαγραφή</value></data>
   <data name="WindowsServerUse" xml:space="preserve"><value>Χρήση</value></data>
   <data name="WindowsServerCancelled" xml:space="preserve"><value>Ο έλεγχος του διακομιστή ακυρώθηκε.</value></data>
+  <data name="MovieStatusCancelled" xml:space="preserve"><value>Ακυρώθηκε</value></data>
+  <data name="MovieStatusContinuing" xml:space="preserve"><value>Ανανεώθηκε</value></data>
+  <data name="MovieStatusCurrent" xml:space="preserve"><value>Τρέχον</value></data>
+  <data name="MovieStatusEnded" xml:space="preserve"><value>Τελείωσε</value></data>
+  <data name="MovieStatusInProduction" xml:space="preserve"><value>Σε παραγωγή</value></data>
+  <data name="MovieStatusPlanned" xml:space="preserve"><value>Σχεδιαζόμενο</value></data>
+  <data name="MovieStatusPostProduction" xml:space="preserve"><value>Μετά την παραγωγή</value></data>
+  <data name="MovieStatusReleased" xml:space="preserve"><value>Κυκλοφόρησε</value></data>
+  <data name="MovieStatusRumored" xml:space="preserve"><value>Φημολογούμενο</value></data>
+  <data name="SeriesStatusCancelled" xml:space="preserve"><value>Ακυρώθηκε</value></data>
+  <data name="SeriesStatusContinuing" xml:space="preserve"><value>Ανανεώθηκε</value></data>
+  <data name="SeriesStatusCurrent" xml:space="preserve"><value>Τρέχον</value></data>
+  <data name="SeriesStatusEnded" xml:space="preserve"><value>Τελείωσε</value></data>
+  <data name="SeriesStatusInProduction" xml:space="preserve"><value>Σε παραγωγή</value></data>
+  <data name="SeriesStatusPlanned" xml:space="preserve"><value>Σχεδιαζόμενο</value></data>
+  <data name="SeriesStatusPostProduction" xml:space="preserve"><value>Μετά την παραγωγή</value></data>
+  <data name="SeriesStatusReleased" xml:space="preserve"><value>Κυκλοφόρησε</value></data>
+  <data name="SeriesStatusRumored" xml:space="preserve"><value>Φημολογούμενο</value></data>
+  <data name="SettingsAppearanceDesktopNavigation" xml:space="preserve"><value>Πλοήγηση στην επιφάνεια εργασίας</value></data>
+  <data name="SettingsAppearanceDesktopNavigationSidebar" xml:space="preserve"><value>Πλευρική γραμμή</value></data>
+  <data name="SettingsAppearanceDesktopNavigationTopBar" xml:space="preserve"><value>Επάνω γραμμή</value></data>
 </root>

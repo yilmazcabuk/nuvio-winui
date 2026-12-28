@@ -391,4 +391,25 @@
   <data name="WindowsServerForget" xml:space="preserve"><value>লগইন মুছুন</value></data>
   <data name="WindowsServerUse" xml:space="preserve"><value>ব্যবহার করুন</value></data>
   <data name="WindowsServerCancelled" xml:space="preserve"><value>সার্ভার পরীক্ষা বাতিল করা হয়েছে।</value></data>
+  <data name="MovieStatusCancelled" xml:space="preserve"><value>বাতিল</value></data>
+  <data name="MovieStatusContinuing" xml:space="preserve"><value>চলমান</value></data>
+  <data name="MovieStatusCurrent" xml:space="preserve"><value>বর্তমান</value></data>
+  <data name="MovieStatusEnded" xml:space="preserve"><value>শেষ</value></data>
+  <data name="MovieStatusInProduction" xml:space="preserve"><value>প্রোডাকশনে</value></data>
+  <data name="MovieStatusPlanned" xml:space="preserve"><value>পরিকল্পিত</value></data>
+  <data name="MovieStatusPostProduction" xml:space="preserve"><value>পোস্ট-প্রোডাকশনে</value></data>
+  <data name="MovieStatusReleased" xml:space="preserve"><value>মুক্তিপ্রাপ্ত</value></data>
+  <data name="MovieStatusRumored" xml:space="preserve"><value>গুজব</value></data>
+  <data name="SeriesStatusCancelled" xml:space="preserve"><value>বাতিল</value></data>
+  <data name="SeriesStatusContinuing" xml:space="preserve"><value>চলমান</value></data>
+  <data name="SeriesStatusCurrent" xml:space="preserve"><value>বর্তমান</value></data>
+  <data name="SeriesStatusEnded" xml:space="preserve"><value>শেষ</value></data>
+  <data name="SeriesStatusInProduction" xml:space="preserve"><value>প্রোডাকশনে</value></data>
+  <data name="SeriesStatusPlanned" xml:space="preserve"><value>পরিকল্পিত</value></data>
+  <data name="SeriesStatusPostProduction" xml:space="preserve"><value>পোস্ট-প্রোডাকশনে</value></data>
+  <data name="SeriesStatusReleased" xml:space="preserve"><value>মুক্তিপ্রাপ্ত</value></data>
+  <data name="SeriesStatusRumored" xml:space="preserve"><value>গুজব</value></data>
+  <data name="SettingsAppearanceDesktopNavigation" xml:space="preserve"><value>ডেস্কটপ নেভিগেশন</value></data>
+  <data name="SettingsAppearanceDesktopNavigationSidebar" xml:space="preserve"><value>সাইডবার</value></data>
+  <data name="SettingsAppearanceDesktopNavigationTopBar" xml:space="preserve"><value>উপরের বার</value></data>
 </root>

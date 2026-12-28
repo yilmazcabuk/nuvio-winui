@@ -393,4 +393,25 @@
   <data name="WindowsServerForget" xml:space="preserve"><value>Rimuovi login</value></data>
   <data name="WindowsServerUse" xml:space="preserve"><value>Usa server</value></data>
   <data name="WindowsServerCancelled" xml:space="preserve"><value>Verifica del server annullata.</value></data>
+  <data name="MovieStatusCancelled" xml:space="preserve"><value>Cancellato</value></data>
+  <data name="MovieStatusContinuing" xml:space="preserve"><value>In corso</value></data>
+  <data name="MovieStatusCurrent" xml:space="preserve"><value>In corso</value></data>
+  <data name="MovieStatusEnded" xml:space="preserve"><value>Concluso</value></data>
+  <data name="MovieStatusInProduction" xml:space="preserve"><value>In produzione</value></data>
+  <data name="MovieStatusPlanned" xml:space="preserve"><value>Pianificato</value></data>
+  <data name="MovieStatusPostProduction" xml:space="preserve"><value>Post-produzione</value></data>
+  <data name="MovieStatusReleased" xml:space="preserve"><value>Uscito</value></data>
+  <data name="MovieStatusRumored" xml:space="preserve"><value>Solo voci</value></data>
+  <data name="SeriesStatusCancelled" xml:space="preserve"><value>Cancellata</value></data>
+  <data name="SeriesStatusContinuing" xml:space="preserve"><value>In corso</value></data>
+  <data name="SeriesStatusCurrent" xml:space="preserve"><value>In corso</value></data>
+  <data name="SeriesStatusEnded" xml:space="preserve"><value>Conclusa</value></data>
+  <data name="SeriesStatusInProduction" xml:space="preserve"><value>In produzione</value></data>
+  <data name="SeriesStatusPlanned" xml:space="preserve"><value>Pianificata</value></data>
+  <data name="SeriesStatusPostProduction" xml:space="preserve"><value>Post-produzione</value></data>
+  <data name="SeriesStatusReleased" xml:space="preserve"><value>Uscita</value></data>
+  <data name="SeriesStatusRumored" xml:space="preserve"><value>Solo voci</value></data>
+  <data name="SettingsAppearanceDesktopNavigation" xml:space="preserve"><value>Navigazione desktop</value></data>
+  <data name="SettingsAppearanceDesktopNavigationSidebar" xml:space="preserve"><value>Barra laterale</value></data>
+  <data name="SettingsAppearanceDesktopNavigationTopBar" xml:space="preserve"><value>Barra superiore</value></data>
 </root>

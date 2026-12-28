@@ -393,4 +393,25 @@
   <data name="WindowsServerForget" xml:space="preserve"><value>Zabudnúť</value></data>
   <data name="WindowsServerUse" xml:space="preserve"><value>Použiť server</value></data>
   <data name="WindowsServerCancelled" xml:space="preserve"><value>Kontrola servera bola zrušená.</value></data>
+  <data name="MovieStatusCancelled" xml:space="preserve"><value>Zrušené</value></data>
+  <data name="MovieStatusContinuing" xml:space="preserve"><value>Prebieha</value></data>
+  <data name="MovieStatusCurrent" xml:space="preserve"><value>Aktuálne</value></data>
+  <data name="MovieStatusEnded" xml:space="preserve"><value>Ukončené</value></data>
+  <data name="MovieStatusInProduction" xml:space="preserve"><value>Vo výrobe</value></data>
+  <data name="MovieStatusPlanned" xml:space="preserve"><value>Plánované</value></data>
+  <data name="MovieStatusPostProduction" xml:space="preserve"><value>V postprodukcii</value></data>
+  <data name="MovieStatusReleased" xml:space="preserve"><value>Vydané</value></data>
+  <data name="MovieStatusRumored" xml:space="preserve"><value>Nepotvrdené</value></data>
+  <data name="SeriesStatusCancelled" xml:space="preserve"><value>Zrušené</value></data>
+  <data name="SeriesStatusContinuing" xml:space="preserve"><value>Prebieha</value></data>
+  <data name="SeriesStatusCurrent" xml:space="preserve"><value>Aktuálne</value></data>
+  <data name="SeriesStatusEnded" xml:space="preserve"><value>Ukončené</value></data>
+  <data name="SeriesStatusInProduction" xml:space="preserve"><value>Vo výrobe</value></data>
+  <data name="SeriesStatusPlanned" xml:space="preserve"><value>Plánované</value></data>
+  <data name="SeriesStatusPostProduction" xml:space="preserve"><value>V postprodukcii</value></data>
+  <data name="SeriesStatusReleased" xml:space="preserve"><value>Vydané</value></data>
+  <data name="SeriesStatusRumored" xml:space="preserve"><value>Nepotvrdené</value></data>
+  <data name="SettingsAppearanceDesktopNavigation" xml:space="preserve"><value>Navigácia na počítači</value></data>
+  <data name="SettingsAppearanceDesktopNavigationSidebar" xml:space="preserve"><value>Bočný panel</value></data>
+  <data name="SettingsAppearanceDesktopNavigationTopBar" xml:space="preserve"><value>Horná lišta</value></data>
 </root>

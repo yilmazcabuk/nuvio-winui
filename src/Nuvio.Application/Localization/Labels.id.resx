@@ -389,4 +389,25 @@
   <data name="WindowsServerForget" xml:space="preserve"><value>Lupakan login</value></data>
   <data name="WindowsServerUse" xml:space="preserve"><value>Pakai server</value></data>
   <data name="WindowsServerCancelled" xml:space="preserve"><value>Pemeriksaan server dibatalkan.</value></data>
+  <data name="MovieStatusCancelled" xml:space="preserve"><value>Dibatalkan</value></data>
+  <data name="MovieStatusContinuing" xml:space="preserve"><value>Berlangsung</value></data>
+  <data name="MovieStatusCurrent" xml:space="preserve"><value>Saat Ini</value></data>
+  <data name="MovieStatusEnded" xml:space="preserve"><value>Tamat</value></data>
+  <data name="MovieStatusInProduction" xml:space="preserve"><value>Dalam Produksi</value></data>
+  <data name="MovieStatusPlanned" xml:space="preserve"><value>Direncanakan</value></data>
+  <data name="MovieStatusPostProduction" xml:space="preserve"><value>Pasca Produksi</value></data>
+  <data name="MovieStatusReleased" xml:space="preserve"><value>Dirilis</value></data>
+  <data name="MovieStatusRumored" xml:space="preserve"><value>Desas-desus</value></data>
+  <data name="SeriesStatusCancelled" xml:space="preserve"><value>Dibatalkan</value></data>
+  <data name="SeriesStatusContinuing" xml:space="preserve"><value>Berlangsung</value></data>
+  <data name="SeriesStatusCurrent" xml:space="preserve"><value>Saat Ini</value></data>
+  <data name="SeriesStatusEnded" xml:space="preserve"><value>Tamat</value></data>
+  <data name="SeriesStatusInProduction" xml:space="preserve"><value>Dalam Produksi</value></data>
+  <data name="SeriesStatusPlanned" xml:space="preserve"><value>Direncanakan</value></data>
+  <data name="SeriesStatusPostProduction" xml:space="preserve"><value>Pasca Produksi</value></data>
+  <data name="SeriesStatusReleased" xml:space="preserve"><value>Dirilis</value></data>
+  <data name="SeriesStatusRumored" xml:space="preserve"><value>Dirumorkan</value></data>
+  <data name="SettingsAppearanceDesktopNavigation" xml:space="preserve"><value>Navigasi desktop</value></data>
+  <data name="SettingsAppearanceDesktopNavigationSidebar" xml:space="preserve"><value>Bilah samping</value></data>
+  <data name="SettingsAppearanceDesktopNavigationTopBar" xml:space="preserve"><value>Bilah atas</value></data>
 </root>

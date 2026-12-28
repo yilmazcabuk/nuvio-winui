@@ -391,4 +391,25 @@
   <data name="WindowsServerForget" xml:space="preserve"><value>Forget sign-in</value><comment>windows_server_forget</comment></data>
   <data name="WindowsServerUse" xml:space="preserve"><value>Use server</value><comment>windows_server_use</comment></data>
   <data name="WindowsServerCancelled" xml:space="preserve"><value>Server check cancelled.</value><comment>windows_server_cancelled</comment></data>
+  <data name="MovieStatusCancelled" xml:space="preserve"><value>Cancelled</value><comment>movie_status_cancelled</comment></data>
+  <data name="MovieStatusContinuing" xml:space="preserve"><value>Ongoing</value><comment>movie_status_continuing</comment></data>
+  <data name="MovieStatusCurrent" xml:space="preserve"><value>Current</value><comment>movie_status_current</comment></data>
+  <data name="MovieStatusEnded" xml:space="preserve"><value>Ended</value><comment>movie_status_ended</comment></data>
+  <data name="MovieStatusInProduction" xml:space="preserve"><value>In Production</value><comment>movie_status_in_production</comment></data>
+  <data name="MovieStatusPlanned" xml:space="preserve"><value>Planned</value><comment>movie_status_planned</comment></data>
+  <data name="MovieStatusPostProduction" xml:space="preserve"><value>Post Production</value><comment>movie_status_post_production</comment></data>
+  <data name="MovieStatusReleased" xml:space="preserve"><value>Released</value><comment>movie_status_released</comment></data>
+  <data name="MovieStatusRumored" xml:space="preserve"><value>Rumored</value><comment>movie_status_rumored</comment></data>
+  <data name="SeriesStatusCancelled" xml:space="preserve"><value>Cancelled</value><comment>series_status_cancelled</comment></data>
+  <data name="SeriesStatusContinuing" xml:space="preserve"><value>Ongoing</value><comment>series_status_continuing</comment></data>
+  <data name="SeriesStatusCurrent" xml:space="preserve"><value>Current</value><comment>series_status_current</comment></data>
+  <data name="SeriesStatusEnded" xml:space="preserve"><value>Ended</value><comment>series_status_ended</comment></data>
+  <data name="SeriesStatusInProduction" xml:space="preserve"><value>In Production</value><comment>series_status_in_production</comment></data>
+  <data name="SeriesStatusPlanned" xml:space="preserve"><value>Planned</value><comment>series_status_planned</comment></data>
+  <data name="SeriesStatusPostProduction" xml:space="preserve"><value>Post Production</value><comment>series_status_post_production</comment></data>
+  <data name="SeriesStatusReleased" xml:space="preserve"><value>Released</value><comment>series_status_released</comment></data>
+  <data name="SeriesStatusRumored" xml:space="preserve"><value>Rumored</value><comment>series_status_rumored</comment></data>
+  <data name="SettingsAppearanceDesktopNavigation" xml:space="preserve"><value>Desktop Navigation</value><comment>settings_appearance_desktop_navigation</comment></data>
+  <data name="SettingsAppearanceDesktopNavigationSidebar" xml:space="preserve"><value>Sidebar</value><comment>settings_appearance_desktop_navigation_sidebar</comment></data>
+  <data name="SettingsAppearanceDesktopNavigationTopBar" xml:space="preserve"><value>Top Bar</value><comment>settings_appearance_desktop_navigation_top_bar</comment></data>
 </root>

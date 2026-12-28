@@ -391,4 +391,25 @@
   <data name="WindowsServerForget" xml:space="preserve"><value>Забрави входа</value></data>
   <data name="WindowsServerUse" xml:space="preserve"><value>Използвай</value></data>
   <data name="WindowsServerCancelled" xml:space="preserve"><value>Проверката на сървъра е отменена.</value></data>
+  <data name="MovieStatusCancelled" xml:space="preserve"><value>Отменен</value></data>
+  <data name="MovieStatusContinuing" xml:space="preserve"><value>Продължава</value></data>
+  <data name="MovieStatusCurrent" xml:space="preserve"><value>Текущ</value></data>
+  <data name="MovieStatusEnded" xml:space="preserve"><value>Завършен</value></data>
+  <data name="MovieStatusInProduction" xml:space="preserve"><value>В продукция</value></data>
+  <data name="MovieStatusPlanned" xml:space="preserve"><value>Планиран</value></data>
+  <data name="MovieStatusPostProduction" xml:space="preserve"><value>След продукция</value></data>
+  <data name="MovieStatusReleased" xml:space="preserve"><value>Пуснат</value></data>
+  <data name="MovieStatusRumored" xml:space="preserve"><value>Слух</value></data>
+  <data name="SeriesStatusCancelled" xml:space="preserve"><value>Отменен</value></data>
+  <data name="SeriesStatusContinuing" xml:space="preserve"><value>Продължава</value></data>
+  <data name="SeriesStatusCurrent" xml:space="preserve"><value>Излъчва се</value></data>
+  <data name="SeriesStatusEnded" xml:space="preserve"><value>Приключен</value></data>
+  <data name="SeriesStatusInProduction" xml:space="preserve"><value>В продукция</value></data>
+  <data name="SeriesStatusPlanned" xml:space="preserve"><value>Планиран</value></data>
+  <data name="SeriesStatusPostProduction" xml:space="preserve"><value>След продукция</value></data>
+  <data name="SeriesStatusReleased" xml:space="preserve"><value>Пуснат</value></data>
+  <data name="SeriesStatusRumored" xml:space="preserve"><value>Слух</value></data>
+  <data name="SettingsAppearanceDesktopNavigation" xml:space="preserve"><value>Навигация на работния плот</value></data>
+  <data name="SettingsAppearanceDesktopNavigationSidebar" xml:space="preserve"><value>Странична лента</value></data>
+  <data name="SettingsAppearanceDesktopNavigationTopBar" xml:space="preserve"><value>Горна лента</value></data>
 </root>

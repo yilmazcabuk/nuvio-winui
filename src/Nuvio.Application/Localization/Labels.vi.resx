@@ -391,4 +391,25 @@
   <data name="WindowsServerForget" xml:space="preserve"><value>Quên đăng nhập</value></data>
   <data name="WindowsServerUse" xml:space="preserve"><value>Dùng máy chủ</value></data>
   <data name="WindowsServerCancelled" xml:space="preserve"><value>Đã hủy kiểm tra máy chủ.</value></data>
+  <data name="MovieStatusCancelled" xml:space="preserve"><value>Đã bị hủy</value></data>
+  <data name="MovieStatusContinuing" xml:space="preserve"><value>Còn tiếp</value></data>
+  <data name="MovieStatusCurrent" xml:space="preserve"><value>Đang chiếu</value></data>
+  <data name="MovieStatusEnded" xml:space="preserve"><value>Đã kết thúc</value></data>
+  <data name="MovieStatusInProduction" xml:space="preserve"><value>Đang sản xuất</value></data>
+  <data name="MovieStatusPlanned" xml:space="preserve"><value>Sắp sản xuất</value></data>
+  <data name="MovieStatusPostProduction" xml:space="preserve"><value>Hậu kỳ</value></data>
+  <data name="MovieStatusReleased" xml:space="preserve"><value>Đã phát hành</value></data>
+  <data name="MovieStatusRumored" xml:space="preserve"><value>Đang đồn đoán</value></data>
+  <data name="SeriesStatusCancelled" xml:space="preserve"><value>Đã bị hủy</value></data>
+  <data name="SeriesStatusContinuing" xml:space="preserve"><value>Còn tiếp</value></data>
+  <data name="SeriesStatusCurrent" xml:space="preserve"><value>Đang phát sóng</value></data>
+  <data name="SeriesStatusEnded" xml:space="preserve"><value>Đã kết thúc</value></data>
+  <data name="SeriesStatusInProduction" xml:space="preserve"><value>Đang sản xuất</value></data>
+  <data name="SeriesStatusPlanned" xml:space="preserve"><value>Sắp sản xuất</value></data>
+  <data name="SeriesStatusPostProduction" xml:space="preserve"><value>Hậu kỳ</value></data>
+  <data name="SeriesStatusReleased" xml:space="preserve"><value>Đã phát hành</value></data>
+  <data name="SeriesStatusRumored" xml:space="preserve"><value>Đang đồn đoán</value></data>
+  <data name="SettingsAppearanceDesktopNavigation" xml:space="preserve"><value>Điều hướng trên máy tính</value></data>
+  <data name="SettingsAppearanceDesktopNavigationSidebar" xml:space="preserve"><value>Thanh bên</value></data>
+  <data name="SettingsAppearanceDesktopNavigationTopBar" xml:space="preserve"><value>Thanh trên cùng</value></data>
 </root>

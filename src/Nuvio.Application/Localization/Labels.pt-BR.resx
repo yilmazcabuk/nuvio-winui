@@ -393,4 +393,25 @@
   <data name="WindowsServerForget" xml:space="preserve"><value>Esquecer login</value></data>
   <data name="WindowsServerUse" xml:space="preserve"><value>Usar servidor</value></data>
   <data name="WindowsServerCancelled" xml:space="preserve"><value>Verificação do servidor cancelada.</value></data>
+  <data name="MovieStatusCancelled" xml:space="preserve"><value>Cancelado</value></data>
+  <data name="MovieStatusContinuing" xml:space="preserve"><value>Em andamento</value></data>
+  <data name="MovieStatusCurrent" xml:space="preserve"><value>Em cartaz</value></data>
+  <data name="MovieStatusEnded" xml:space="preserve"><value>Encerrado</value></data>
+  <data name="MovieStatusInProduction" xml:space="preserve"><value>Em produção</value></data>
+  <data name="MovieStatusPlanned" xml:space="preserve"><value>Planejado</value></data>
+  <data name="MovieStatusPostProduction" xml:space="preserve"><value>Pós-produção</value></data>
+  <data name="MovieStatusReleased" xml:space="preserve"><value>Lançado</value></data>
+  <data name="MovieStatusRumored" xml:space="preserve"><value>Rumores</value></data>
+  <data name="SeriesStatusCancelled" xml:space="preserve"><value>Cancelada</value></data>
+  <data name="SeriesStatusContinuing" xml:space="preserve"><value>Em andamento</value></data>
+  <data name="SeriesStatusCurrent" xml:space="preserve"><value>Em exibição</value></data>
+  <data name="SeriesStatusEnded" xml:space="preserve"><value>Encerrada</value></data>
+  <data name="SeriesStatusInProduction" xml:space="preserve"><value>Em produção</value></data>
+  <data name="SeriesStatusPlanned" xml:space="preserve"><value>Planejada</value></data>
+  <data name="SeriesStatusPostProduction" xml:space="preserve"><value>Pós-produção</value></data>
+  <data name="SeriesStatusReleased" xml:space="preserve"><value>Lançada</value></data>
+  <data name="SeriesStatusRumored" xml:space="preserve"><value>Rumores</value></data>
+  <data name="SettingsAppearanceDesktopNavigation" xml:space="preserve"><value>Navegação no computador</value></data>
+  <data name="SettingsAppearanceDesktopNavigationSidebar" xml:space="preserve"><value>Barra lateral</value></data>
+  <data name="SettingsAppearanceDesktopNavigationTopBar" xml:space="preserve"><value>Barra superior</value></data>
 </root>

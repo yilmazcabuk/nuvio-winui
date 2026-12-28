@@ -389,4 +389,25 @@
   <data name="WindowsServerForget" xml:space="preserve"><value>ログインを削除</value></data>
   <data name="WindowsServerUse" xml:space="preserve"><value>使用する</value></data>
   <data name="WindowsServerCancelled" xml:space="preserve"><value>サーバーの確認をキャンセルしました。</value></data>
+  <data name="MovieStatusCancelled" xml:space="preserve"><value>打ち切り</value></data>
+  <data name="MovieStatusContinuing" xml:space="preserve"><value>放送中</value></data>
+  <data name="MovieStatusCurrent" xml:space="preserve"><value>放送中</value></data>
+  <data name="MovieStatusEnded" xml:space="preserve"><value>終了</value></data>
+  <data name="MovieStatusInProduction" xml:space="preserve"><value>製作中</value></data>
+  <data name="MovieStatusPlanned" xml:space="preserve"><value>予定</value></data>
+  <data name="MovieStatusPostProduction" xml:space="preserve"><value>ポストプロダクション</value></data>
+  <data name="MovieStatusReleased" xml:space="preserve"><value>公開</value></data>
+  <data name="MovieStatusRumored" xml:space="preserve"><value>噂</value></data>
+  <data name="SeriesStatusCancelled" xml:space="preserve"><value>打ち切り</value></data>
+  <data name="SeriesStatusContinuing" xml:space="preserve"><value>放送中</value></data>
+  <data name="SeriesStatusCurrent" xml:space="preserve"><value>放送中</value></data>
+  <data name="SeriesStatusEnded" xml:space="preserve"><value>終了</value></data>
+  <data name="SeriesStatusInProduction" xml:space="preserve"><value>製作中</value></data>
+  <data name="SeriesStatusPlanned" xml:space="preserve"><value>予定</value></data>
+  <data name="SeriesStatusPostProduction" xml:space="preserve"><value>ポストプロダクション</value></data>
+  <data name="SeriesStatusReleased" xml:space="preserve"><value>公開</value></data>
+  <data name="SeriesStatusRumored" xml:space="preserve"><value>噂</value></data>
+  <data name="SettingsAppearanceDesktopNavigation" xml:space="preserve"><value>デスクトップのナビゲーション</value></data>
+  <data name="SettingsAppearanceDesktopNavigationSidebar" xml:space="preserve"><value>サイドバー</value></data>
+  <data name="SettingsAppearanceDesktopNavigationTopBar" xml:space="preserve"><value>上部バー</value></data>
 </root>

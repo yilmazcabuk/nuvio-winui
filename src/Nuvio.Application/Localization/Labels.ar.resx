@@ -399,4 +399,25 @@
   <data name="WindowsServerForget" xml:space="preserve"><value>نسيان الدخول</value></data>
   <data name="WindowsServerUse" xml:space="preserve"><value>استخدام الخادم</value></data>
   <data name="WindowsServerCancelled" xml:space="preserve"><value>أُلغي فحص الخادم.</value></data>
+  <data name="MovieStatusCancelled" xml:space="preserve"><value>ملغي</value></data>
+  <data name="MovieStatusContinuing" xml:space="preserve"><value>مستمر</value></data>
+  <data name="MovieStatusCurrent" xml:space="preserve"><value>يعرض حاليا</value></data>
+  <data name="MovieStatusEnded" xml:space="preserve"><value>منتهي</value></data>
+  <data name="MovieStatusInProduction" xml:space="preserve"><value>قيد الانتاج</value></data>
+  <data name="MovieStatusPlanned" xml:space="preserve"><value>مُخطط له</value></data>
+  <data name="MovieStatusPostProduction" xml:space="preserve"><value>مابعد الانتاج</value></data>
+  <data name="MovieStatusReleased" xml:space="preserve"><value>صادر</value></data>
+  <data name="MovieStatusRumored" xml:space="preserve"><value>إشاعة</value></data>
+  <data name="SeriesStatusCancelled" xml:space="preserve"><value>ملغى</value></data>
+  <data name="SeriesStatusContinuing" xml:space="preserve"><value>مستمر</value></data>
+  <data name="SeriesStatusCurrent" xml:space="preserve"><value>الحالي</value></data>
+  <data name="SeriesStatusEnded" xml:space="preserve"><value>مكتمل</value></data>
+  <data name="SeriesStatusInProduction" xml:space="preserve"><value>قيد الإنتاج</value></data>
+  <data name="SeriesStatusPlanned" xml:space="preserve"><value>مخطط له</value></data>
+  <data name="SeriesStatusPostProduction" xml:space="preserve"><value>مراحل ما بعد الإنتاج</value></data>
+  <data name="SeriesStatusReleased" xml:space="preserve"><value>تم الإصدار</value></data>
+  <data name="SeriesStatusRumored" xml:space="preserve"><value>إشاعة</value></data>
+  <data name="SettingsAppearanceDesktopNavigation" xml:space="preserve"><value>التنقل على سطح المكتب</value></data>
+  <data name="SettingsAppearanceDesktopNavigationSidebar" xml:space="preserve"><value>الشريط الجانبي</value></data>
+  <data name="SettingsAppearanceDesktopNavigationTopBar" xml:space="preserve"><value>الشريط العلوي</value></data>
 </root>

@@ -393,4 +393,25 @@
   <data name="WindowsServerForget" xml:space="preserve"><value>Șterge accesul</value></data>
   <data name="WindowsServerUse" xml:space="preserve"><value>Folosește</value></data>
   <data name="WindowsServerCancelled" xml:space="preserve"><value>Verificarea serverului a fost anulată.</value></data>
+  <data name="MovieStatusCancelled" xml:space="preserve"><value>Anulat</value></data>
+  <data name="MovieStatusContinuing" xml:space="preserve"><value>În desfășurare</value></data>
+  <data name="MovieStatusCurrent" xml:space="preserve"><value>Actual</value></data>
+  <data name="MovieStatusEnded" xml:space="preserve"><value>Încheiat</value></data>
+  <data name="MovieStatusInProduction" xml:space="preserve"><value>În producție</value></data>
+  <data name="MovieStatusPlanned" xml:space="preserve"><value>Planificat</value></data>
+  <data name="MovieStatusPostProduction" xml:space="preserve"><value>În postproducție</value></data>
+  <data name="MovieStatusReleased" xml:space="preserve"><value>Lansat</value></data>
+  <data name="MovieStatusRumored" xml:space="preserve"><value>Zvon</value></data>
+  <data name="SeriesStatusCancelled" xml:space="preserve"><value>Anulat</value></data>
+  <data name="SeriesStatusContinuing" xml:space="preserve"><value>În desfășurare</value></data>
+  <data name="SeriesStatusCurrent" xml:space="preserve"><value>Actual</value></data>
+  <data name="SeriesStatusEnded" xml:space="preserve"><value>Încheiat</value></data>
+  <data name="SeriesStatusInProduction" xml:space="preserve"><value>În producție</value></data>
+  <data name="SeriesStatusPlanned" xml:space="preserve"><value>Planificat</value></data>
+  <data name="SeriesStatusPostProduction" xml:space="preserve"><value>În postproducție</value></data>
+  <data name="SeriesStatusReleased" xml:space="preserve"><value>Lansat</value></data>
+  <data name="SeriesStatusRumored" xml:space="preserve"><value>Zvon</value></data>
+  <data name="SettingsAppearanceDesktopNavigation" xml:space="preserve"><value>Navigare pe desktop</value></data>
+  <data name="SettingsAppearanceDesktopNavigationSidebar" xml:space="preserve"><value>Bară laterală</value></data>
+  <data name="SettingsAppearanceDesktopNavigationTopBar" xml:space="preserve"><value>Bară de sus</value></data>
 </root>
