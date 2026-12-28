@@ -9,7 +9,9 @@
     PreviewKeyDown="NavigateBack" PointerPressed="HandleMouseButton">
     <UserControl.Resources>
         <CornerRadius x:Key="ListViewItemCornerRadius">12</CornerRadius>
-        <SolidColorBrush x:Key="ListViewItemBackgroundPointerOver" Color="#0BFFFFFF"/>
+        <SolidColorBrush x:Key="ListViewItemBackgroundPointerOver" Color="Transparent"/>
+        <SolidColorBrush x:Key="RowSurface" Color="#0DFFFFFF"/>
+        <SolidColorBrush x:Key="RowHover" Color="#17FFFFFF"/>
         <Style x:Key="Pill" TargetType="Button" BasedOn="{StaticResource NuvioButton}">
             <Setter Property="Height" Value="38"/>
             <Setter Property="Padding" Value="16,0"/>
@@ -96,7 +98,8 @@
                     <ListView.ItemTemplate>
                         <DataTemplate>
                             <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="14" AutomationProperties.Name="{Binding Name}"
-                                  Padding="14" MinHeight="68" Background="#0DFFFFFF" CornerRadius="12">
+                                  Padding="14" MinHeight="68" Background="{StaticResource RowSurface}" CornerRadius="12"
+                                  PointerEntered="EnterRow" PointerExited="LeaveRow" Unloaded="ResetRow">
                                 <StackPanel Spacing="2" VerticalAlignment="Center">
                                     <TextBlock Text="{Binding Name}" FontFamily="{StaticResource StrongFace}" FontSize="15.12"
                                                TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>

@@ -40,7 +40,10 @@
                             <FontIcon Glyph="&#xE76C;" FontSize="17"/>
                         </Button>
                     </Grid>
-                    <Grid x:Name="Days" ColumnDefinitions="*,*,*,*,*,*,*" RowDefinitions="Auto,*,*,*,*,*,*" ColumnSpacing="5" RowSpacing="5"/>
+                    <Grid x:Name="MonthGrid" RowDefinitions="Auto,*" RowSpacing="5">
+                        <Grid x:Name="Weekdays" ColumnDefinitions="*,*,*,*,*,*,*" ColumnSpacing="5"/>
+                        <Grid x:Name="Days" Grid.Row="1" ColumnDefinitions="*,*,*,*,*,*,*" RowDefinitions="*,*,*,*,*,*" ColumnSpacing="5" RowSpacing="5"/>
+                    </Grid>
                 </StackPanel>
                 <StackPanel x:Name="Agenda" Grid.Column="1" Spacing="14" Margin="24,0,0,0">
                     <TextBlock x:Name="SelectedDate" FontFamily="{StaticResource DisplayFace}" FontSize="21"

@@ -98,7 +98,7 @@ public sealed partial class CalendarView : UserControl
         Grid.SetColumnSpan(MonthPanel, narrow ? 2 : 1);
         Agenda.Margin = narrow ? new(0, 16, 0, 0) : new(24, 0, 0, 0);
         Shell.Padding = new(narrow ? 12 : 28, 18, narrow ? 12 : 28, 20);
-        Days.Height = Math.Clamp(narrow ? args.NewSize.Width * 0.68 : args.NewSize.Height - 192, 264, 780);
+        MonthGrid.Height = Math.Clamp(narrow ? args.NewSize.Width * 0.68 : args.NewSize.Height - 192, 264, 780);
     }
 
     private static Brush Color(string key) => (Brush)global::Microsoft.UI.Xaml.Application.Current.Resources[key];
@@ -111,7 +111,7 @@ public sealed partial class CalendarView : UserControl
         MonthLabel.Text = first.ToString("MMMM yyyy");
         Previous.IsEnabled = first != DateOnly.MinValue;
         Next.IsEnabled = first != new DateOnly(9999, 12, 1);
-        Days.Children.Clear();
+        Weekdays.Children.Clear();
         for (int i = 0; i < 7; i++)
         {
             var label = new TextBlock
@@ -120,8 +120,9 @@ public sealed partial class CalendarView : UserControl
                 Foreground = Color("SecondaryText"), FontSize = 13, HorizontalAlignment = HorizontalAlignment.Center
             };
             Grid.SetColumn(label, i);
-            Days.Children.Add(label);
+            Weekdays.Children.Add(label);
         }
+        Days.Children.Clear();
         var lookup = releases.ToLookup(e => e.Day);
         int index = Offset(first.DayOfWeek, format.FirstDayOfWeek);
         for (int i = 0; i < DateTime.DaysInMonth(first.Year, first.Month); i++, index++)
@@ -129,11 +130,16 @@ public sealed partial class CalendarView : UserControl
             var date = first.AddDays(i);
             var button = Day(date, lookup[date].ToArray());
             Grid.SetColumn(button, index % 7);
-            Grid.SetRow(button, index / 7 + 1);
+            Grid.SetRow(button, index / 7);
             Days.Children.Add(button);
         }
+        RenderAgenda(lookup[selected]);
+    }
+
+    private void RenderAgenda(IEnumerable<CalendarRelease> items)
+    {
         SelectedDate.Text = selected.ToString("dddd, d MMMM");
-        var chosen = lookup[selected].Select(row => new CalendarRow(row,
+        var chosen = items.Select(row => new CalendarRow(row,
             EpisodeCard.Create(row.Entry, new(row.Episode), preferences, service.Now))).ToArray();
         Empty.Text = releases.Length == 0 ? "No scheduled releases. Save a series with dated episodes to see it here."
             : "No episodes scheduled for this day.";
@@ -178,16 +184,34 @@ public sealed partial class CalendarView : UserControl
 
     private void SelectDay(object sender, RoutedEventArgs args)
     {
-        if (sender is not Button { Tag: int day }) return;
+        if (sender is not Button { Tag: int day } button || button.Parent != Days) return;
         Select(new DateOnly(selected.Year, selected.Month, day));
-        Days.Children.OfType<Button>().FirstOrDefault(button => Equals(button.Tag, day))?.Focus(FocusState.Programmatic);
+        button.Focus(FocusState.Programmatic);
     }
 
     private void Select(DateOnly day)
     {
         interacted = true;
+        var previous = selected;
+        if (day == previous) return;
         selected = day;
-        Render();
+        // Only the new dates move. Keep the header, weekdays and navigation targets fixed.
+        if (day.Year != previous.Year || day.Month != previous.Month)
+        {
+            Render();
+            DesktopMotion.Reveal(Days, DesktopMotion.Normal, offsetX: day < previous ? -12 : 12);
+        }
+        else
+        {
+            // Preserve artwork, focus and any in-flight month animation when only the day changes.
+            foreach (var button in Days.Children.OfType<Button>())
+            {
+                if (Equals(button.Tag, previous.Day)) button.ClearValue(Button.BorderBrushProperty);
+                if (Equals(button.Tag, day.Day)) button.BorderBrush = Color("Accent");
+            }
+            RenderAgenda(releases.Where(row => row.Day == selected));
+        }
+        DesktopMotion.Reveal(Agenda);
     }
 
     private void PreviousMonth(object sender, RoutedEventArgs args) => Select(selected.AddMonths(-1));

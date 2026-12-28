@@ -111,12 +111,18 @@ public sealed partial class DownloadsView : UserControl
     }
 
     // Reuse each row so progress changes never take keyboard focus away from its buttons.
-    private static void Update(ObservableCollection<DownloadRow> target, IEnumerable<Download> items)
+    private static void Update(ItemsControl list, ObservableCollection<DownloadRow> target, IEnumerable<Download> items)
     {
         int index = 0;
         foreach (var item in items)
         {
-            if (index < target.Count && target[index].Item.Id == item.Id) target[index].Update(item);
+            if (index < target.Count && target[index].Item.Id == item.Id)
+            {
+                // Byte counts change every poll. Only a status change merits another reveal.
+                var changed = target[index].Item.Status != item.Status;
+                target[index].Update(item);
+                if (changed && list.ContainerFromIndex(index) is UIElement row) DesktopMotion.Reveal(row);
+            }
             else target.Insert(index, new(item));
             index++;
         }
@@ -131,8 +137,8 @@ public sealed partial class DownloadsView : UserControl
         {
             var items = await queue.ListAsync(lifetime.Token);
             if (!IsLoaded) return;
-            Update(pending, items.Where(item => item.Status != DownloadStatus.Completed));
-            Update(finished, items.Where(item => item.Status == DownloadStatus.Completed).Reverse());
+            Update(Active, pending, items.Where(item => item.Status != DownloadStatus.Completed));
+            Update(Finished, finished, items.Where(item => item.Status == DownloadStatus.Completed).Reverse());
             Empty.Visibility = items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             ContentList.Visibility = items.Count != 0 ? Visibility.Visible : Visibility.Collapsed;
             Pending.Visibility = pending.Count == 0 ? Visibility.Collapsed : Visibility.Visible;

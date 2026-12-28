@@ -104,7 +104,11 @@
                             <StackPanel Orientation="Horizontal" Spacing="5">
                                 <TextBlock x:Name="ExpandText" Text="{loc:Label Key=DetailsShowMore}" Foreground="{StaticResource SecondaryText}"
                                            FontFamily="{StaticResource BodyFace}" FontSize="15"/>
-                                <FontIcon x:Name="Chevron" Glyph="&#xE70D;" FontSize="12" Foreground="{StaticResource SecondaryText}"/>
+                                <FontIcon Glyph="&#xE70D;" FontSize="12" Foreground="{StaticResource SecondaryText}" RenderTransformOrigin="0.5,0.5">
+                                    <FontIcon.RenderTransform>
+                                        <RotateTransform x:Name="SynopsisRotation"/>
+                                    </FontIcon.RenderTransform>
+                                </FontIcon>
                             </StackPanel>
                         </Button>
                         <Grid x:Name="Actions" ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto"
@@ -126,7 +130,14 @@
                                     <TextBlock x:Name="PlayText" VerticalAlignment="Center" Text="{loc:Label Key=ActionPlay}" TextTrimming="CharacterEllipsis"/>
                                 </StackPanel>
                             </Button>
-                            <StackPanel x:Name="SecondaryActions" Grid.Column="1" Orientation="Horizontal" Visibility="Collapsed">
+                            <StackPanel x:Name="SecondaryActions" Grid.Column="1" Orientation="Horizontal" Visibility="Collapsed"
+                                        RenderTransformOrigin="0.5,0.5" SizeChanged="ClipActions">
+                                <StackPanel.Clip>
+                                    <RectangleGeometry x:Name="ActionClip"/>
+                                </StackPanel.Clip>
+                                <StackPanel.RenderTransform>
+                                    <ScaleTransform x:Name="ActionScale"/>
+                                </StackPanel.RenderTransform>
                                 <Button x:Name="History" Style="{StaticResource HeroAction}" Click="ToggleHistory"
                                         AutomationProperties.AutomationId="DetailsHistory">
                                     <FontIcon x:Name="HistoryIcon" FontSize="21"/>
@@ -143,7 +154,11 @@
                             <Button x:Name="More" Grid.Column="2" Style="{StaticResource HeroAction}" Click="MoreActions"
                                     ToolTipService.ToolTip="{loc:Label Key=DetailsActionsMenuLabel}" AutomationProperties.Name="{loc:Label Key=DetailsActionsMenuLabel}"
                                     AutomationProperties.AutomationId="DetailsActions">
-                                <FontIcon x:Name="MoreIcon" Glyph="&#xE712;" FontSize="21"/>
+                                <FontIcon x:Name="MoreIcon" Glyph="&#xE712;" FontSize="21" RenderTransformOrigin="0.5,0.5">
+                                    <FontIcon.RenderTransform>
+                                        <RotateTransform x:Name="MoreRotation"/>
+                                    </FontIcon.RenderTransform>
+                                </FontIcon>
                             </Button>
                         </Grid>
                         <Grid x:Name="Unavailable" Margin="0,28,0,0" ColumnDefinitions="Auto,*" ColumnSpacing="10">

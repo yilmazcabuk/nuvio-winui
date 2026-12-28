@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using Nuvio.Application.Library;
 using Nuvio.Application.Localization;
 using Nuvio.Application.Streams;
@@ -57,15 +58,25 @@ public sealed partial class StreamsView : UserControl
         _tmdb = tmdb;
         InitializeComponent();
         Title.Text = _title.Name;
+        Backdrop.PictureChanged += RevealBackdrop;
         Backdrop.Landscape = new(_title.Background, _title.Poster);
+    }
+
+    private void RevealBackdrop(bool ready)
+    {
+        if (!ready) return;
+        Backdrop.PictureChanged -= RevealBackdrop;
+        DesktopMotion.Reveal(Backdrop, DesktopMotion.Normal);
     }
 
     private bool ChoosingEpisode => _labels.IsSeries && _episode == null;
 
     internal void UpdateEntry(LibraryEntry entry)
     {
+        var previous = WatchIcon.Glyph;
         _labels = new PlaybackLabels(entry);
         UpdateHeading();
+        if (IsLoaded && previous != WatchIcon.Glyph) DesktopMotion.Reveal(WatchIcon);
     }
 
     private void ToggleWatched(object sender, RoutedEventArgs args)
@@ -177,6 +188,7 @@ public sealed partial class StreamsView : UserControl
 
     private void ShowStatus(string message, bool loading = false)
     {
+        var changed = Status.Visibility != Visibility.Visible || Spinner.IsActive != loading;
         Choices.Visibility = Visibility.Collapsed;
         Choices.ItemsSource = null;
         Status.Visibility = Visibility.Visible;
@@ -185,6 +197,7 @@ public sealed partial class StreamsView : UserControl
         Retry.Visibility = VisibleWhen(!loading);
         Refresh.IsEnabled = !loading;
         Message.Text = message;
+        if (changed) DesktopMotion.Reveal(Status);
     }
 
     private void ShowSeasons(IReadOnlyList<Episode> episodes)
@@ -212,6 +225,22 @@ public sealed partial class StreamsView : UserControl
         Choices.ItemsSource = choices;
         var previous = choices.FirstOrDefault(item => item.Episode != null && item.Episode.VideoId == _previousEpisode?.VideoId);
         Choices.ScrollIntoView(previous ?? choices[0]);
+        DesktopMotion.Reveal(Choices);
+    }
+
+    private void EnterRow(object sender, PointerRoutedEventArgs args)
+    {
+        if (args.Pointer.PointerDeviceType != PointerDeviceType.Touch) SetRowSurface((Grid)sender, true);
+    }
+
+    private void LeaveRow(object sender, PointerRoutedEventArgs args) => SetRowSurface((Grid)sender, false);
+    private void ResetRow(object sender, RoutedEventArgs args) => SetRowSurface((Grid)sender, false, reset: true);
+
+    private void SetRowSurface(Grid row, bool hover, bool reset = false)
+    {
+        if (reset || !DesktopMotion.Enabled) row.BackgroundTransition = null;
+        else row.BackgroundTransition ??= new BrushTransition { Duration = TimeSpan.FromMilliseconds(DesktopMotion.Fast) };
+        row.Background = (Brush)Resources[hover ? "RowHover" : "RowSurface"];
     }
 
     private void FocusResults()

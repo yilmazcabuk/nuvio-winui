@@ -14,6 +14,7 @@ public sealed partial class DetailsView
     private readonly ProfileSettings preferences;
     private CancellationTokenSource? load, seasonLoad;
     private TitleDetails? titleDetails;
+    private int? displayedSeason;
     private int[] seasons = [];
     private bool updating;
 
@@ -59,7 +60,8 @@ public sealed partial class DetailsView
             titleDetails = data;
             UpdateTrailer();
             ApplyTitle(data.Title);
-            Tmdb.Visibility = Attribution.Visibility = Show(data.Localized);
+            ShowRating(Tmdb, data.Localized);
+            Attribution.Visibility = Show(data.Localized);
             TmdbScore.Text = data.TmdbRating?.ToString("0.0") ?? "";
             Credits.Text = string.Join("\n", new[]
             {
@@ -132,6 +134,8 @@ public sealed partial class DetailsView
         var next = Entry.NextEpisode?.Number ?? Entry.Progress?.Session.EpisodeNumber;
         if (rows.FirstOrDefault(row => row.Card.Video.Number == next) is { } preferred)
             Cards.ScrollIntoView(preferred, ScrollIntoViewAlignment.Leading);
+        if (IsLoaded && displayedSeason.HasValue && displayedSeason != season) DesktopMotion.Reveal(Cards);
+        displayedSeason = season;
     }
 
     private void RevealSpoilers(object sender, RoutedEventArgs args) => PopulateEpisodes();

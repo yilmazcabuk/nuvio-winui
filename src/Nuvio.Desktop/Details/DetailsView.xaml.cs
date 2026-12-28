@@ -10,6 +10,7 @@ using Nuvio.Application.Localization;
 using Nuvio.Desktop.Streams;
 using Nuvio.Domain.Accounts;
 using Nuvio.Domain.Settings;
+using Nuvio.Windows.Artwork;
 using global::Windows.System;
 using global::Windows.UI.Core;
 
@@ -39,15 +40,21 @@ public sealed partial class DetailsView : UserControl
         Backdrop.VideoPath = entry.File?.Path;
         this.service = service;
         this.preferences = preferences ?? new();
+        Backdrop.PictureChanged += RevealBackdrop;
         Synopsis.IsTextTrimmedChanged += (_, _) => RefreshExpandButton();
         ApplyTitle(entry.Title);
-        Unloaded += (_, _) => StopLoading();
+        Unloaded += (_, _) =>
+        {
+            StopLoading();
+            StopMotion();
+        };
     }
 
     private void ApplyTitle(LibraryTitle title)
     {
         Heading.Text = title.Name;
-        Backdrop.Landscape = new(title.Background, title.Poster, Entry.CatalogBackdrop, Entry.CatalogPoster);
+        var landscape = new LandscapeArtwork(title.Background, title.Poster, Entry.CatalogBackdrop, Entry.CatalogPoster);
+        if (Backdrop.Landscape != landscape) Backdrop.Landscape = landscape;
         string? year = title.ReleaseInfo?.Trim() is { Length: >= 4 } release ? release[..4] : null;
         Metadata.Text = string.Join("    ", new[] { year, title.Runtime }.Where(value => value != null));
         if (Metadata.Text.Length == 0)
@@ -62,7 +69,7 @@ public sealed partial class DetailsView : UserControl
         if (title.ImdbRating is > 0 and <= 10)
         {
             RatingValue.Text = title.ImdbRating.Value.ToString("0.0", CultureInfo.InvariantCulture);
-            Rating.Visibility = Visibility.Visible;
+            ShowRating(Rating, true);
         }
 
         Genres.Text = string.Join(" • ", title.Genres.Where(g => !string.IsNullOrWhiteSpace(g)).Take(4));
@@ -106,6 +113,11 @@ public sealed partial class DetailsView : UserControl
     private async void ViewLoaded(object sender, RoutedEventArgs args)
     {
         (Actions.Visibility == Visibility.Visible ? Play : Back).Focus(FocusState.Programmatic);
+        if (!metadataShown)
+        {
+            metadataShown = true;
+            DesktopMotion.Reveal(Info);
+        }
         await LoadDetailsAsync(false);
     }
 
@@ -119,6 +131,7 @@ public sealed partial class DetailsView : UserControl
         Info.Width = Math.Min(available, 760 - inset - 32);
         Actions.Width = Math.Min(520, Info.Width);
         bool compact = Actions.Width < 480;
+        if (compact != (Grid.GetRow(SecondaryActions) == 1)) StopActionMotion();
         Grid.SetRow(SecondaryActions, compact ? 1 : 0);
         Grid.SetColumn(SecondaryActions, compact ? 0 : 1);
         Grid.SetColumnSpan(SecondaryActions, compact ? 3 : 1);
@@ -138,9 +151,8 @@ public sealed partial class DetailsView : UserControl
     private void ToggleSynopsis(object sender, RoutedEventArgs args)
     {
         _expanded = !_expanded;
-        Synopsis.MaxLines = _expanded ? 0 : 4;
         ExpandText.Text = UiStrings.Current[_expanded ? LabelKey.DetailsShowLess : LabelKey.DetailsShowMore];
-        Chevron.Glyph = _expanded ? "\uE70E" : "\uE70D";
+        AnimateSynopsis();
         RefreshExpandButton();
     }
 
@@ -176,9 +188,9 @@ public sealed partial class DetailsView : UserControl
 
     private void MoreActions(object sender, RoutedEventArgs args)
     {
-        bool open = SecondaryActions.Visibility != Visibility.Visible;
-        SecondaryActions.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
-        SetAction(More, MoreIcon, open, UiStrings.Current[LabelKey.DetailsActionsMenuLabel], "Close actions", "\uE712", "\uE711");
+        actionsOpen = !actionsOpen;
+        AnimateActions();
+        SetAction(More, MoreIcon, actionsOpen, UiStrings.Current[LabelKey.DetailsActionsMenuLabel], "Close actions", "\uE712", "\uE712");
     }
 
     private void SetAction(Button button, FontIcon icon, bool active, string label, string activeLabel,
@@ -187,7 +199,10 @@ public sealed partial class DetailsView : UserControl
         var name = active ? activeLabel : label;
         ToolTipService.SetToolTip(button, name);
         AutomationProperties.SetName(button, name);
-        icon.Glyph = active ? activeGlyph : glyph;
+        var next = active ? activeGlyph : glyph;
+        if (icon.Glyph != next && IsLoaded && actionsOpen && button.Visibility == Visibility.Visible)
+            DesktopMotion.Reveal(icon);
+        icon.Glyph = next;
         button.Foreground = (Microsoft.UI.Xaml.Media.Brush)global::Microsoft.UI.Xaml.Application.Current.Resources[
             active ? "Surface" : "PrimaryText"];
         if (active) button.Background = (Microsoft.UI.Xaml.Media.Brush)global::Microsoft.UI.Xaml.Application.Current.Resources["PrimaryText"];
