@@ -211,6 +211,24 @@ public sealed class PreferenceMigrationTests : IDisposable
         await VerifyReturnAsync(changed);
     }
 
+    [Theory]
+    [InlineData("TopBar", DesktopNavigationLayout.TopBar, DesktopNavigationLayout.Sidebar)]
+    [InlineData("sIdEbAr", DesktopNavigationLayout.Sidebar, DesktopNavigationLayout.TopBar)]
+    public async Task NavigationRoundTripsOnlyTheSelectedSlot(string source, DesktopNavigationLayout expected,
+        DesktopNavigationLayout replacement)
+    {
+        const string other = "desktop_navigation_layout_2=Sidebar\n";
+        const string key = "desktop_navigation_layout_3=";
+        await File.WriteAllTextAsync(Path.Combine(Source, Theme), other + key + source);
+        var settings = await ImportAsync();
+        Assert.Equal(expected, settings.Current.DesktopNavigation);
+        var draft = settings.Current with { DesktopNavigation = replacement };
+        await settings.SaveAsync(draft);
+        await Tool.ExportAsync(Work, Output);
+        Assert.Equal(other + key + replacement, await File.ReadAllTextAsync(Path.Combine(Output, Theme)));
+        await VerifyReturnAsync(draft);
+    }
+
     [Fact]
     public async Task ClearingFallbackRemovesEveryDefinitionOnlyForTheSelectedSlot()
     {

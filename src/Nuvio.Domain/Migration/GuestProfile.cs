@@ -88,6 +88,7 @@ public sealed record GuestProfile(int Slot, ProfileSettings Settings, IReadOnlyL
         Settings.ShowPremieres == other.Settings.ShowPremieres && Settings.BlurNextUp == other.Settings.BlurNextUp &&
         Settings.ResumePromptOnLaunch == other.Settings.ResumePromptOnLaunch &&
         Settings.ColorTheme == other.Settings.ColorTheme && Settings.Amoled == other.Settings.Amoled &&
+        Settings.DesktopNavigation == other.Settings.DesktopNavigation &&
         Settings.RecentSearchesEnabled == other.Settings.RecentSearchesEnabled &&
         Settings.PreferredAudioLanguage == other.Settings.PreferredAudioLanguage &&
         Settings.PreferredSubtitleLanguage == other.Settings.PreferredSubtitleLanguage &&

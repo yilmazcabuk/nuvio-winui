@@ -44,18 +44,21 @@ public sealed partial class KotlinProfileCodec
         var player = Store(Player);
         var selected = Read(theme, "selected_theme");
         var amoled = Read(theme, "amoled_enabled");
+        var navigation = Read(theme, "desktop_navigation_layout");
         var recent = Read(Store(Search), "recent_searches_enabled");
         var forced = Read(player, "subtitle_use_forced_subtitles");
         var audio = Read(player, "preferred_audio_language");
         var subtitles = Read(player, "preferred_subtitle_language");
         var secondaryAudio = Read(player, "secondary_preferred_audio_language");
         var secondarySubtitles = Read(player, "secondary_preferred_subtitle_language");
-        hasChoices = selected != null || amoled != null || recent != null || audio != null || subtitles != null ||
-            secondaryAudio != null || secondarySubtitles != null || forced != null;
+        hasChoices = selected != null || amoled != null || navigation != null || recent != null || audio != null ||
+            subtitles != null || secondaryAudio != null || secondarySubtitles != null || forced != null;
         return defaults with
         {
             ColorTheme = selected != null && Themes.TryGetValue(selected, out var value) ? value : defaults.ColorTheme,
             Amoled = Flag(amoled, defaults.Amoled),
+            DesktopNavigation = string.Equals(navigation, "Sidebar", StringComparison.OrdinalIgnoreCase)
+                ? DesktopNavigationLayout.Sidebar : defaults.DesktopNavigation,
             RecentSearchesEnabled = Flag(recent, defaults.RecentSearchesEnabled),
             UseForcedSubtitles = Flag(forced, defaults.UseForcedSubtitles),
             PreferredAudioLanguage = Language(audio, PlaybackLanguages.Audio, defaults.PreferredAudioLanguage),
@@ -80,6 +83,8 @@ public sealed partial class KotlinProfileCodec
 
         if (before.ColorTheme != current.ColorTheme) Set(Theme, "selected_theme", ThemeName(current.ColorTheme));
         if (before.Amoled != current.Amoled) Set(Theme, "amoled_enabled", FlagText(current.Amoled));
+        if (before.DesktopNavigation != current.DesktopNavigation)
+            Set(Theme, "desktop_navigation_layout", current.DesktopNavigation.ToString());
         if (before.RecentSearchesEnabled != current.RecentSearchesEnabled)
             Set(Search, "recent_searches_enabled", FlagText(current.RecentSearchesEnabled));
         if (before.UseForcedSubtitles != current.UseForcedSubtitles)
