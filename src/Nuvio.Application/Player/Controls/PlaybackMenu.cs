@@ -1,3 +1,5 @@
+using Nuvio.Application.Localization;
+
 namespace Nuvio.Application.Player.Controls;
 
 /// <summary>Retain an open panel on progress ticks. Replace it on selection changes or deletions.</summary>
@@ -27,8 +29,9 @@ public enum MenuChange { None, Replace, Append }
 
 public readonly record struct PlayerLayout(int Side, int Inset, int Title, int Button, int Icon, bool Short)
 {
-    public static string? ExternalLabel(bool available, string playerName) =>
-        !available ? null : string.IsNullOrWhiteSpace(playerName) ? "Open in external player" : $"Open in {playerName}";
+    public static string? ExternalLabel(bool available, string playerName, UiStrings labels) =>
+        !available ? null : string.IsNullOrWhiteSpace(playerName) ? labels[LabelKey.StreamsOpenExternalPlayer]
+            : labels.Format(LabelKey.WindowsOpenInPlayer, playerName);
 
     public static PlayerLayout For(double width, double height)
     {

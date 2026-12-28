@@ -1,3 +1,4 @@
+using Nuvio.Application.Localization;
 using Nuvio.Application.Player;
 using Nuvio.Application.Player.Controls;
 using Nuvio.Domain.Streams;
@@ -69,8 +70,11 @@ public sealed class PlaybackInteractionTests
     [Fact]
     public void ExternalHandoffRequiresSupportAndNamesTheDestination()
     {
-        Assert.Null(PlayerLayout.ExternalLabel(false, "VLC"));
-        Assert.Equal("Open in VLC", PlayerLayout.ExternalLabel(true, "VLC"));
+        var english = new UiStrings("en");
+        Assert.Null(PlayerLayout.ExternalLabel(false, "VLC", english));
+        Assert.Equal("Open in VLC", PlayerLayout.ExternalLabel(true, "VLC", english));
+        Assert.Equal("Open in external player", PlayerLayout.ExternalLabel(true, " ", english));
+        Assert.Equal("VLC %1$s で開く", PlayerLayout.ExternalLabel(true, "VLC %1$s", new UiStrings("ja")));
     }
 
     [Fact]

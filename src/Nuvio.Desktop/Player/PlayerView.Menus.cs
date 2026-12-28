@@ -30,8 +30,7 @@ public sealed partial class PlayerView
     internal void EnableExternal(string player, Action open)
     {
         _external = open;
-        var label = string.IsNullOrWhiteSpace(player) ? UiStrings.Current[LabelKey.StreamsOpenExternalPlayer]
-            : PlayerLayout.ExternalLabel(true, player)!;
+        var label = PlayerLayout.ExternalLabel(true, player, UiStrings.Current)!;
         AutomationProperties.SetName(External, label);
         ToolTipService.SetToolTip(External, label);
     }

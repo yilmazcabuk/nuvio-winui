@@ -112,7 +112,8 @@ public sealed partial class PlayerView
         EnableExternal("VLC", () => external = true);
         ArrangeControls();
         await Invoke(External);
-        Check(unavailable && external && AutomationProperties.GetName(External) == "Open in VLC", "External handoff visibility");
+        Check(unavailable && external && AutomationProperties.GetName(External) ==
+            strings.Format(LabelKey.WindowsOpenInPlayer, "VLC"), "External handoff visibility");
 
         Task? transfer = null;
         bool pausedAtLaunch = false;
