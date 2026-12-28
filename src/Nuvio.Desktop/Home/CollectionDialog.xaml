@@ -16,7 +16,8 @@
             </Border>
             <TextBlock Foreground="{StaticResource SecondaryText}" TextWrapping="Wrap"
                        Text="Organize titles into folders on this profile. Add a catalog to follow its latest titles."/>
-            <TextBox x:Name="Label" PlaceholderText="New collection or folder name" MaxLength="128"/>
+            <TextBox x:Name="Label" PlaceholderText="New collection or folder name" MaxLength="128"
+                     AutomationProperties.Name="{Binding PlaceholderText, RelativeSource={RelativeSource Self}}"/>
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                 <ComboBox x:Name="Groups" Header="{loc:Label Key=CollectionsEditorTmdbCollectionMode}" HorizontalAlignment="Stretch" SelectionChanged="SelectGroup"/>
                 <StackPanel x:Name="GroupActions" Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Bottom"/>
