@@ -1,5 +1,9 @@
 # Windows visual references
 
+## Settings and playback
+
+The [WinUI design checks](../design-checks.md) compare the compact update dialog before and after applying the shared theme. They also cover Windows options, long translations, right-to-left captions and the offline state.
+
 ## Comparison at 150% scale
 
 The [Stage 4 evidence](../stage4.md) pairs [original browsing controls](kotlin-stage4/) with [WinUI screenshots](stage4/) for catalogs, Details, providers, downloads and parties. See [comparison limits](../stage4.md#visual-checks-and-operating-limits) for the original guest-only views and WinUI dialog differences.
