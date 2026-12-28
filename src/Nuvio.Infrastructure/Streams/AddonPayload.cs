@@ -89,7 +89,7 @@ internal static partial class AddonPayload
             titles.Add(new LibraryTitle(id, type, name)
             {
                 Poster = Artwork(item, "poster"),
-                Background = Artwork(item, "background"),
+                Background = Backdrop(item),
                 PosterShape = Label(item, "posterShape")?.ToUpperInvariant() ?? "POSTER",
                 Description = Label(item, "description"),
                 ReleaseInfo = Label(item, "releaseInfo"),
@@ -171,6 +171,9 @@ internal static partial class AddonPayload
 
     private static bool Number(JsonElement item, string key, out int value) =>
         int.TryParse(Value(item, key).ToString(), NumberStyles.None, CultureInfo.InvariantCulture, out value);
+
+    private static string? Backdrop(JsonElement item) =>
+        Artwork(item, "background") ?? Artwork(item, "landscapePoster");
 
     private static string? Artwork(JsonElement item, string key) =>
         AddonStreamProvider.TryGetDirectUrl(Text(item, key), out var url) ? url : null;

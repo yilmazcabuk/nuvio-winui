@@ -202,6 +202,22 @@ public sealed class AddonStreamProviderTests
     }
 
     [Fact]
+    public async Task CatalogUsesValidatedLandscapePostersWhenBackgroundIsUnavailable()
+    {
+        const string page = """
+            {"metas":[
+                {"id":"one","name":"Film","background":"https://art.test/back.jpg","landscapePoster":"https://art.test/wide.jpg"},
+                {"id":"two","name":"Series","background":" ","landscapePoster":"https://art.test/wide.jpg"},
+                {"id":"three","name":"Short","landscapePoster":"file:///C:/private.jpg"}
+            ]}
+            """;
+        using var provider = new AddonStreamProvider(new MockHandler((_, _) => Json(page)));
+        var titles = await provider.ReadCatalogAsync(Manifest, new("movie", "top", false), default);
+        Assert.Equal(["https://art.test/back.jpg", "https://art.test/wide.jpg", null],
+            titles.Select(t => t.Background));
+    }
+
+    [Fact]
     public async Task LargeCatalogPagesAreBounded()
     {
         var page = JsonSerializer.Serialize(new

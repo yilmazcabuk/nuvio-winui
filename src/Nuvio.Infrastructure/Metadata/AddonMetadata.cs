@@ -39,7 +39,7 @@ internal static partial class AddonPayload
 
         var display = new LibraryTitle(title.ContentId, title.ContentType, Label(item, "name") ?? title.Name)
         {
-            Poster = Artwork(item, "poster"), Background = Artwork(item, "background"),
+            Poster = Artwork(item, "poster"), Background = Backdrop(item),
             Description = Label(item, "description"), ReleaseInfo = Label(item, "releaseInfo"),
             OriginalLanguage = ContentLanguage.Resolve(
                 Text(item, "originalLanguage") ?? Text(item, "original_language") ?? Text(item, "language"),
