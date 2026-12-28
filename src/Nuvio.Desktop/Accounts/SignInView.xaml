@@ -84,7 +84,7 @@
                                              PlaceholderText="{loc:Label Key=ComposeAuthPassword}"
                                              AutomationProperties.Name="{loc:Label Key=ComposeAuthPassword}" AutomationProperties.AutomationId="Password"/>
                                 <Button Grid.Column="2" Style="{StaticResource IconButton}" Width="30" Height="30" CornerRadius="15"
-                                        Click="Reveal" AutomationProperties.Name="Show or hide password" ToolTipService.ToolTip="Show or hide password">
+                                        Click="Reveal" AutomationProperties.AutomationId="RevealPassword" AutomationProperties.Name="Show or hide password" ToolTipService.ToolTip="Show or hide password">
                                     <Viewbox Width="21" Height="21">
                                         <Canvas Width="24" Height="24">
                                             <Path x:Name="ShowPassword" Style="{StaticResource FieldIcon}" Stroke="{StaticResource SecondaryText}"
@@ -135,7 +135,8 @@
             </ScrollViewer>
         </Border>
         <Button Grid.ColumnSpan="2" HorizontalAlignment="Left" VerticalAlignment="Top" Style="{StaticResource IconButton}"
-                Margin="11,8" AutomationProperties.Name="Server connection" ToolTipService.ToolTip="Server connection"
+                Margin="11,8" AutomationProperties.AutomationId="ServerConnection"
+                AutomationProperties.Name="{loc:Label Key=WindowsServerConnection}" ToolTipService.ToolTip="{loc:Label Key=WindowsServerConnection}"
                 IsEnabled="{Binding Available}" Click="ChangeServer">
             <StackPanel Spacing="2">
                 <Ellipse Width="5" Height="5" Stroke="{StaticResource PrimaryText}" StrokeThickness="1.5"/>

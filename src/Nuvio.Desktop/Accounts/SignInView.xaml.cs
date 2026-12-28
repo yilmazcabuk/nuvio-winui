@@ -1,7 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
-using Nuvio.Application.Accounts;
 using Windows.Foundation;
 using Windows.System;
 
@@ -57,52 +56,9 @@ public sealed partial class SignInView : UserControl
     private async Task<bool> ChooseServerAsync()
     {
         var previous = model.Server;
-        var input = new TextBox { Text = previous, Header = "Nuvio server URL", PlaceholderText = "https://…" };
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(input, "ServerAddress");
-        var remember = new CheckBox
-        {
-            Content = "Stay signed in on this PC", IsChecked = model.Remember
-        };
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(remember, "RememberAccount");
-        var legacyNote = new TextBlock
-        {
-            Text = "Legacy servers support email sign-in for this session only. Leave the box unchecked to view your profiles and library in read-only mode.",
-            TextWrapping = TextWrapping.Wrap, FontSize = 13, Opacity = .78
-        };
-        var status = new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 13 };
-        var panel = new StackPanel { Spacing = 12, Children = { input, remember, legacyNote } };
-        if (model.CanForget) panel.Children.Add(new TextBlock
-        {
-            Text = "Using this server will remove the previous saved sign-in on this PC.",
-            TextWrapping = TextWrapping.Wrap
-        });
-        panel.Children.Add(status);
-        var dialog = new ContentDialog
-        {
-            XamlRoot = XamlRoot, Title = "Server connection",
-            Content = panel,
-            SecondaryButtonText = model.CanForget ? "Forget sign-in" : "",
-            PrimaryButtonText = "Use server", CloseButtonText = "Cancel", RequestedTheme = ElementTheme.Dark
-        };
-        dialog.PrimaryButtonClick += async (_, e) =>
-        {
-            var deferral = e.GetDeferral();
-            try
-            {
-                input.IsEnabled = remember.IsEnabled = false;
-                status.Text = "Checking server…";
-                await model.SelectServerAsync(input.Text.Trim(), remember.IsChecked == true);
-            }
-            catch (AccountException error) { status.Text = error.Message; e.Cancel = true; }
-            catch (OperationCanceledException) { status.Text = "Server check cancelled."; e.Cancel = true; }
-            finally
-            {
-                input.IsEnabled = remember.IsEnabled = true;
-                deferral.Complete();
-            }
-        };
+        var dialog = new ServerConnectionDialog(model) { XamlRoot = XamlRoot };
         var result = await dialog.ShowAsync();
-        if (result == ContentDialogResult.Secondary) await model.ForgetAsync();
+        if (dialog.ForgetRequested) await model.ForgetAsync();
         if (result != ContentDialogResult.Primary) return false;
         if (previous.Length != 0)
         {

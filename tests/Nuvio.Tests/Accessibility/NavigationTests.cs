@@ -114,6 +114,19 @@ public sealed class NavigationTests
     }
 
     [Fact]
+    public void ServerEditorRetainsTheLocalizedLabelAndSignInFieldStyle()
+    {
+        var view = Read("Accounts/ServerConnectionDialog");
+        var address = Control(view, "Address");
+        Assert.Equal("{StaticResource AuthTextBox}", address.Attribute("Style")?.Value);
+        Assert.Equal("{StaticResource AuthField}", address.Parent!.Attribute("Style")?.Value);
+        Assert.Equal("{Binding ElementName=AddressLabel}", address.Attribute("AutomationProperties.LabeledBy")?.Value);
+        Assert.Equal("LeftToRight", address.Attribute("FlowDirection")?.Value);
+        Assert.Equal("Polite", Control(view, "Status").Attribute("AutomationProperties.LiveSetting")?.Value);
+        Assert.Equal("RememberAccount", Control(view, "Remember").Attribute("AutomationProperties.AutomationId")?.Value);
+    }
+
+    [Fact]
     public void CollectionNameDoesNotDependOnTheCurrentInput()
     {
         var field = Control(Read("Home/CollectionDialog"), "Label");
