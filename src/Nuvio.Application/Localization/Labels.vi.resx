@@ -370,4 +370,12 @@
   <data name="WindowsPipUnavailable" xml:space="preserve"><value>Không có chế độ hình trong hình</value></data>
   <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>Không thể mở trình phát đã chọn.</value></data>
   <data name="WindowsOpenInPlayer" xml:space="preserve"><value>Mở bằng %1$s</value></data>
+  <data name="ActionExitFullscreen" xml:space="preserve"><value>Thoát toàn màn hình</value></data>
+  <data name="ActionFullscreen" xml:space="preserve"><value>Toàn màn hình</value></data>
+  <data name="ComposeNavSettings" xml:space="preserve"><value>Cài đặt</value></data>
+  <data name="ComposePlayerMute" xml:space="preserve"><value>Tắt tiếng</value></data>
+  <data name="ComposePlayerPictureInPicture" xml:space="preserve"><value>Hình trong hình</value></data>
+  <data name="ComposePlayerUnmute" xml:space="preserve"><value>Bật tiếng</value></data>
+  <data name="SettingsAppearanceReduceMotion" xml:space="preserve"><value>Giảm chuyển động</value></data>
+  <data name="UpdatesChannelAllReleases" xml:space="preserve"><value>Tất cả bản phát hành</value></data>
 </root>

@@ -330,4 +330,48 @@
   <data name="WindowsPipUnavailable" xml:space="preserve"><value>تصویر میں تصویر دستیاب نہیں</value></data>
   <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>منتخب پلیئر نہیں کھل سکا۔</value></data>
   <data name="WindowsOpenInPlayer" xml:space="preserve"><value>%1$s میں کھولیں</value></data>
+  <data name="ActionExitFullscreen" xml:space="preserve"><value>مکمل اسکرین سے نکلیں</value></data>
+  <data name="ActionFullscreen" xml:space="preserve"><value>مکمل اسکرین</value></data>
+  <data name="CalendarTitle" xml:space="preserve"><value>کیلنڈر</value></data>
+  <data name="ComposeNavSettings" xml:space="preserve"><value>ترتیبات</value></data>
+  <data name="ComposePlayerChapterRemaining" xml:space="preserve"><value>%1$s باقی</value></data>
+  <data name="ComposePlayerChapters" xml:space="preserve"><value>ابواب</value></data>
+  <data name="ComposePlayerMute" xml:space="preserve"><value>آواز بند کریں</value></data>
+  <data name="ComposePlayerPanelChapters" xml:space="preserve"><value>ابواب (%1$d)</value></data>
+  <data name="ComposePlayerPictureInPicture" xml:space="preserve"><value>تصویر میں تصویر</value></data>
+  <data name="ComposePlayerUnmute" xml:space="preserve"><value>آواز بحال کریں</value></data>
+  <data name="ComposeSettingsPageMediaServers" xml:space="preserve"><value>میڈیا سرورز</value></data>
+  <data name="CwPremiere" xml:space="preserve"><value>پریمیئر</value></data>
+  <data name="CwPremiereToday" xml:space="preserve"><value>آج پریمیئر</value></data>
+  <data name="CwPremiereTomorrow" xml:space="preserve"><value>کل پریمیئر</value></data>
+  <data name="DownloadsPauseAll" xml:space="preserve"><value>سب موقوف کریں</value></data>
+  <data name="DownloadsResumeAll" xml:space="preserve"><value>سب دوبارہ شروع کریں</value></data>
+  <data name="DownloadsSectionDownloaded" xml:space="preserve"><value>ڈاؤن لوڈ شدہ</value></data>
+  <data name="LibraryFilterGenre" xml:space="preserve"><value>صنف</value></data>
+  <data name="LibraryWatchedFilterAll" xml:space="preserve"><value>تمام عنوانات</value></data>
+  <data name="LibraryWatchedFilterUnwatched" xml:space="preserve"><value>نہیں دیکھے گئے</value></data>
+  <data name="LibraryWatchedFilterWatched" xml:space="preserve"><value>دیکھے گئے</value></data>
+  <data name="PartyTitle" xml:space="preserve"><value>واچ پارٹی</value></data>
+  <data name="SettingsAppearanceReduceMotion" xml:space="preserve"><value>حرکت کم کریں</value></data>
+  <data name="SettingsAppearanceTitle" xml:space="preserve"><value>ظاہری شکل</value></data>
+  <data name="SettingsContinueWatchingClickActionDetails" xml:space="preserve"><value>تفصیلات کھولیں</value></data>
+  <data name="SettingsContinueWatchingClickActionDetailsUpcoming" xml:space="preserve"><value>صرف آنے والے عنوانات کی تفصیلات</value></data>
+  <data name="SettingsContinueWatchingClickActionStream" xml:space="preserve"><value>اسٹریم کھولیں</value></data>
+  <data name="SettingsContinueWatchingClickActionTitle" xml:space="preserve"><value>منتخب کرنے پر</value></data>
+  <data name="SettingsContinueWatchingShowPremieresTitle" xml:space="preserve"><value>پریمیئر دکھائیں</value></data>
+  <data name="AudioSyncModelDownload" xml:space="preserve"><value>ڈاؤن لوڈ کریں</value></data>
+  <data name="CalendarNextMonth" xml:space="preserve"><value>اگلا مہینہ</value></data>
+  <data name="CalendarPreviousMonth" xml:space="preserve"><value>پچھلا مہینہ</value></data>
+  <data name="PartyChatSend" xml:space="preserve"><value>بھیجیں</value></data>
+  <data name="PartyHostOnlyNote" xml:space="preserve"><value>صرف میزبان پلے بیک کنٹرول کر سکتا ہے</value></data>
+  <data name="PartyLeave" xml:space="preserve"><value>واچ پارٹی چھوڑیں</value></data>
+  <data name="PartyTabChat" xml:space="preserve"><value>چیٹ</value></data>
+  <data name="ServersAddress" xml:space="preserve"><value>سرور کا پتہ</value></data>
+  <data name="ServersConnect" xml:space="preserve"><value>منسلک کریں</value></data>
+  <data name="ServersSectionAdd" xml:space="preserve"><value>سرور شامل کریں</value></data>
+  <data name="ServersUsername" xml:space="preserve"><value>صارف نام</value></data>
+  <data name="SiloAddDescription" xml:space="preserve"><value>اپنے Silo اکاؤنٹ سے سائن ان کریں۔</value></data>
+  <data name="UpdatesChannelAllReleases" xml:space="preserve"><value>تمام ریلیز</value></data>
+  <data name="UsenetRankingDiscard" xml:space="preserve"><value>تبدیلیاں مسترد کریں</value></data>
+  <data name="SubtitleFont" xml:space="preserve"><value>فونٹ</value></data>
 </root>

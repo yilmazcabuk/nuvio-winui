@@ -345,4 +345,33 @@
   <data name="WindowsPipUnavailable" xml:space="preserve"><value>পিকচার-ইন-পিকচার উপলভ্য নয়</value></data>
   <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>নির্বাচিত প্লেয়ার খোলা যায়নি।</value></data>
   <data name="WindowsOpenInPlayer" xml:space="preserve"><value>%1$s দিয়ে খুলুন</value></data>
+  <data name="ActionExitFullscreen" xml:space="preserve"><value>পূর্ণস্ক্রিন থেকে বের হন</value></data>
+  <data name="ActionFullscreen" xml:space="preserve"><value>পূর্ণস্ক্রিন</value></data>
+  <data name="CalendarTitle" xml:space="preserve"><value>ক্যালেন্ডার</value></data>
+  <data name="ComposeNavSettings" xml:space="preserve"><value>সেটিংস</value></data>
+  <data name="ComposePlayerMute" xml:space="preserve"><value>শব্দ বন্ধ করুন</value></data>
+  <data name="ComposePlayerPictureInPicture" xml:space="preserve"><value>পিকচার-ইন-পিকচার</value></data>
+  <data name="ComposePlayerUnmute" xml:space="preserve"><value>শব্দ চালু করুন</value></data>
+  <data name="CwPremiere" xml:space="preserve"><value>প্রিমিয়ার</value></data>
+  <data name="CwPremiereToday" xml:space="preserve"><value>আজ প্রিমিয়ার</value></data>
+  <data name="CwPremiereTomorrow" xml:space="preserve"><value>আগামীকাল প্রিমিয়ার</value></data>
+  <data name="DownloadsPauseAll" xml:space="preserve"><value>সব বিরত রাখুন</value></data>
+  <data name="DownloadsResumeAll" xml:space="preserve"><value>সব আবার চালু করুন</value></data>
+  <data name="DownloadsSectionDownloaded" xml:space="preserve"><value>ডাউনলোড করা হয়েছে</value></data>
+  <data name="LibraryFilterGenre" xml:space="preserve"><value>ধরন</value></data>
+  <data name="LibraryWatchedFilterAll" xml:space="preserve"><value>সব শিরোনাম</value></data>
+  <data name="LibraryWatchedFilterUnwatched" xml:space="preserve"><value>দেখা হয়নি</value></data>
+  <data name="LibraryWatchedFilterWatched" xml:space="preserve"><value>দেখা হয়েছে</value></data>
+  <data name="SettingsAppearanceReduceMotion" xml:space="preserve"><value>অ্যানিমেশন কমান</value></data>
+  <data name="SettingsContinueWatchingClickActionDetails" xml:space="preserve"><value>বিস্তারিত খুলুন</value></data>
+  <data name="SettingsContinueWatchingClickActionDetailsUpcoming" xml:space="preserve"><value>শুধু আসন্ন শিরোনামগুলির বিস্তারিত</value></data>
+  <data name="SettingsContinueWatchingClickActionStream" xml:space="preserve"><value>স্ট্রিম খুলুন</value></data>
+  <data name="SettingsContinueWatchingClickActionTitle" xml:space="preserve"><value>নির্বাচন করলে</value></data>
+  <data name="SettingsContinueWatchingShowPremieresTitle" xml:space="preserve"><value>প্রিমিয়ার দেখান</value></data>
+  <data name="AudioSyncModelDownload" xml:space="preserve"><value>ডাউনলোড করুন</value></data>
+  <data name="CalendarNextMonth" xml:space="preserve"><value>পরের মাস</value></data>
+  <data name="CalendarPreviousMonth" xml:space="preserve"><value>আগের মাস</value></data>
+  <data name="SiloAddDescription" xml:space="preserve"><value>আপনার Silo অ্যাকাউন্ট দিয়ে সাইন ইন করুন।</value></data>
+  <data name="UpdatesChannelAllReleases" xml:space="preserve"><value>সব রিলিজ</value></data>
+  <data name="UsenetRankingDiscard" xml:space="preserve"><value>পরিবর্তন বাতিল করুন</value></data>
 </root>

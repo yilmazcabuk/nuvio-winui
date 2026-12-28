@@ -343,4 +343,35 @@
   <data name="WindowsPipUnavailable" xml:space="preserve"><value>படத்திற்குள் படம் கிடைக்கவில்லை</value></data>
   <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>தேர்ந்தெடுத்த இயக்கியைத் திறக்க முடியவில்லை.</value></data>
   <data name="WindowsOpenInPlayer" xml:space="preserve"><value>%1$s இல் திற</value></data>
+  <data name="ActionExitFullscreen" xml:space="preserve"><value>முழுத்திரையிலிருந்து வெளியேறு</value></data>
+  <data name="ActionFullscreen" xml:space="preserve"><value>முழுத்திரை</value></data>
+  <data name="CalendarTitle" xml:space="preserve"><value>நாட்காட்டி</value></data>
+  <data name="ComposeNavSettings" xml:space="preserve"><value>அமைப்புகள்</value></data>
+  <data name="ComposePlayerMute" xml:space="preserve"><value>ஒலியை நிறுத்து</value></data>
+  <data name="ComposePlayerPictureInPicture" xml:space="preserve"><value>படத்திற்குள் படம்</value></data>
+  <data name="ComposePlayerUnmute" xml:space="preserve"><value>ஒலியை இயக்கு</value></data>
+  <data name="CwPremiere" xml:space="preserve"><value>முதல் வெளியீடு</value></data>
+  <data name="CwPremiereToday" xml:space="preserve"><value>இன்று முதல் வெளியீடு</value></data>
+  <data name="CwPremiereTomorrow" xml:space="preserve"><value>நாளை முதல் வெளியீடு</value></data>
+  <data name="DownloadsPauseAll" xml:space="preserve"><value>அனைத்தையும் இடைநிறுத்து</value></data>
+  <data name="DownloadsResumeAll" xml:space="preserve"><value>அனைத்தையும் தொடர்</value></data>
+  <data name="DownloadsSectionDownloaded" xml:space="preserve"><value>பதிவிறக்கியவை</value></data>
+  <data name="LibraryFilterGenre" xml:space="preserve"><value>வகை</value></data>
+  <data name="LibraryWatchedFilterAll" xml:space="preserve"><value>அனைத்துத் தலைப்புகள்</value></data>
+  <data name="LibraryWatchedFilterUnwatched" xml:space="preserve"><value>பார்க்காதவை</value></data>
+  <data name="LibraryWatchedFilterWatched" xml:space="preserve"><value>பார்த்தவை</value></data>
+  <data name="SettingsAdvancedRememberLastProfile" xml:space="preserve"><value>கடைசி சுயவிவரத்தை நினைவில் கொள்</value></data>
+  <data name="SettingsAdvancedRememberLastProfileDescription" xml:space="preserve"><value>தொடங்கும்போது கடைசியாகத் தேர்ந்தெடுத்த சுயவிவரத்தைத் திறக்கும். பூட்டப்பட்ட சுயவிவரத்திற்கு PIN தேவை.</value></data>
+  <data name="SettingsAppearanceReduceMotion" xml:space="preserve"><value>இயக்க விளைவுகளைக் குறை</value></data>
+  <data name="SettingsContinueWatchingClickActionDetails" xml:space="preserve"><value>விவரங்களைத் திற</value></data>
+  <data name="SettingsContinueWatchingClickActionDetailsUpcoming" xml:space="preserve"><value>விரைவில் வருபவற்றுக்கு மட்டும் விவரங்கள்</value></data>
+  <data name="SettingsContinueWatchingClickActionStream" xml:space="preserve"><value>ஸ்ட்ரீமைத் திற</value></data>
+  <data name="SettingsContinueWatchingClickActionTitle" xml:space="preserve"><value>தேர்ந்தெடுக்கும்போது</value></data>
+  <data name="SettingsContinueWatchingShowPremieresTitle" xml:space="preserve"><value>முதல் வெளியீடுகளைக் காட்டு</value></data>
+  <data name="AudioSyncModelDownload" xml:space="preserve"><value>பதிவிறக்கு</value></data>
+  <data name="CalendarNextMonth" xml:space="preserve"><value>அடுத்த மாதம்</value></data>
+  <data name="CalendarPreviousMonth" xml:space="preserve"><value>முந்தைய மாதம்</value></data>
+  <data name="SiloAddDescription" xml:space="preserve"><value>உங்கள் Silo கணக்கில் உள்நுழையவும்.</value></data>
+  <data name="UpdatesChannelAllReleases" xml:space="preserve"><value>அனைத்துப் பதிப்புகள்</value></data>
+  <data name="UsenetRankingDiscard" xml:space="preserve"><value>மாற்றங்களைக் கைவிடு</value></data>
 </root>

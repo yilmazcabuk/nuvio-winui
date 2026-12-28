@@ -345,4 +345,33 @@
   <data name="WindowsPipUnavailable" xml:space="preserve"><value>画中画不可用</value></data>
   <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>无法打开所选播放器。</value></data>
   <data name="WindowsOpenInPlayer" xml:space="preserve"><value>使用 %1$s 打开</value></data>
+  <data name="ActionExitFullscreen" xml:space="preserve"><value>退出全屏</value></data>
+  <data name="ActionFullscreen" xml:space="preserve"><value>全屏</value></data>
+  <data name="CalendarTitle" xml:space="preserve"><value>日历</value></data>
+  <data name="ComposeNavSettings" xml:space="preserve"><value>设置</value></data>
+  <data name="ComposePlayerMute" xml:space="preserve"><value>静音</value></data>
+  <data name="ComposePlayerPictureInPicture" xml:space="preserve"><value>画中画</value></data>
+  <data name="ComposePlayerUnmute" xml:space="preserve"><value>取消静音</value></data>
+  <data name="CwPremiere" xml:space="preserve"><value>首播</value></data>
+  <data name="CwPremiereToday" xml:space="preserve"><value>今日首播</value></data>
+  <data name="CwPremiereTomorrow" xml:space="preserve"><value>明日首播</value></data>
+  <data name="DownloadsPauseAll" xml:space="preserve"><value>全部暂停</value></data>
+  <data name="DownloadsResumeAll" xml:space="preserve"><value>全部继续</value></data>
+  <data name="DownloadsSectionDownloaded" xml:space="preserve"><value>已下载</value></data>
+  <data name="LibraryFilterGenre" xml:space="preserve"><value>类型</value></data>
+  <data name="LibraryWatchedFilterAll" xml:space="preserve"><value>全部影片</value></data>
+  <data name="LibraryWatchedFilterUnwatched" xml:space="preserve"><value>未观看</value></data>
+  <data name="LibraryWatchedFilterWatched" xml:space="preserve"><value>已观看</value></data>
+  <data name="SettingsAppearanceReduceMotion" xml:space="preserve"><value>减少动态效果</value></data>
+  <data name="SettingsContinueWatchingClickActionDetails" xml:space="preserve"><value>打开详情</value></data>
+  <data name="SettingsContinueWatchingClickActionDetailsUpcoming" xml:space="preserve"><value>仅为即将上线的影片显示详情</value></data>
+  <data name="SettingsContinueWatchingClickActionStream" xml:space="preserve"><value>打开视频流</value></data>
+  <data name="SettingsContinueWatchingClickActionTitle" xml:space="preserve"><value>选中时</value></data>
+  <data name="SettingsContinueWatchingShowPremieresTitle" xml:space="preserve"><value>显示首播</value></data>
+  <data name="AudioSyncModelDownload" xml:space="preserve"><value>下载</value></data>
+  <data name="CalendarNextMonth" xml:space="preserve"><value>下个月</value></data>
+  <data name="CalendarPreviousMonth" xml:space="preserve"><value>上个月</value></data>
+  <data name="SiloAddDescription" xml:space="preserve"><value>使用你的 Silo 账号登录。</value></data>
+  <data name="UpdatesChannelAllReleases" xml:space="preserve"><value>所有版本</value></data>
+  <data name="UsenetRankingDiscard" xml:space="preserve"><value>放弃更改</value></data>
 </root>

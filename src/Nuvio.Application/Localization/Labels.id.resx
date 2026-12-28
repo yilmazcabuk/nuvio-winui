@@ -288,4 +288,90 @@
   <data name="WindowsPipUnavailable" xml:space="preserve"><value>Gambar dalam gambar tidak tersedia</value></data>
   <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>Pemutar yang dipilih tidak dapat dibuka.</value></data>
   <data name="WindowsOpenInPlayer" xml:space="preserve"><value>Buka di %1$s</value></data>
+  <data name="ActionExitFullscreen" xml:space="preserve"><value>Keluar dari layar penuh</value></data>
+  <data name="ActionFullscreen" xml:space="preserve"><value>Layar penuh</value></data>
+  <data name="CalendarTitle" xml:space="preserve"><value>Kalender</value></data>
+  <data name="ComposeAuthLinkSignIn" xml:space="preserve"><value>Masuk dengan tautan</value></data>
+  <data name="ComposePlayerChapterRemaining" xml:space="preserve"><value>Tersisa %1$s</value></data>
+  <data name="ComposePlayerChapters" xml:space="preserve"><value>Bab</value></data>
+  <data name="ComposePlayerMute" xml:space="preserve"><value>Bisukan</value></data>
+  <data name="ComposePlayerPanelChapters" xml:space="preserve"><value>Bab (%1$d)</value></data>
+  <data name="ComposePlayerPictureInPicture" xml:space="preserve"><value>Gambar dalam gambar</value></data>
+  <data name="ComposePlayerSpeed" xml:space="preserve"><value>Kecepatan pemutaran</value></data>
+  <data name="ComposePlayerUnmute" xml:space="preserve"><value>Aktifkan suara</value></data>
+  <data name="ComposePlayerVolume" xml:space="preserve"><value>Volume</value></data>
+  <data name="ComposeSettingsPageMediaServers" xml:space="preserve"><value>Server media</value></data>
+  <data name="ComposeSettingsPageTracking" xml:space="preserve"><value>Pelacakan</value></data>
+  <data name="CwPremiere" xml:space="preserve"><value>Tayang perdana</value></data>
+  <data name="CwPremiereToday" xml:space="preserve"><value>Tayang perdana hari ini</value></data>
+  <data name="CwPremiereTomorrow" xml:space="preserve"><value>Tayang perdana besok</value></data>
+  <data name="DownloadsOpenDirectory" xml:space="preserve"><value>Buka folder unduhan</value></data>
+  <data name="DownloadsPauseAll" xml:space="preserve"><value>Jeda semua</value></data>
+  <data name="DownloadsResumeAll" xml:space="preserve"><value>Lanjutkan semua</value></data>
+  <data name="DownloadsSectionDownloaded" xml:space="preserve"><value>Sudah diunduh</value></data>
+  <data name="LibraryFilterGenre" xml:space="preserve"><value>Genre</value></data>
+  <data name="LibrarySortAddedAsc" xml:space="preserve"><value>Ditambahkan paling awal</value></data>
+  <data name="LibrarySortAddedDesc" xml:space="preserve"><value>Terakhir ditambahkan</value></data>
+  <data name="LibrarySortTitleAsc" xml:space="preserve"><value>Judul A–Z</value></data>
+  <data name="LibrarySortTitleDesc" xml:space="preserve"><value>Judul Z–A</value></data>
+  <data name="LibraryWatchedFilterAll" xml:space="preserve"><value>Semua judul</value></data>
+  <data name="LibraryWatchedFilterUnwatched" xml:space="preserve"><value>Belum ditonton</value></data>
+  <data name="LibraryWatchedFilterWatched" xml:space="preserve"><value>Sudah ditonton</value></data>
+  <data name="PartyTitle" xml:space="preserve"><value>Nonton bareng</value></data>
+  <data name="PlayerActionVideoSettings" xml:space="preserve"><value>Pengaturan video</value></data>
+  <data name="PlayerSeekPosition" xml:space="preserve"><value>Geser posisi pemutaran</value></data>
+  <data name="SettingsAdvancedRememberLastProfile" xml:space="preserve"><value>Ingat profil terakhir</value></data>
+  <data name="SettingsAdvancedRememberLastProfileDescription" xml:space="preserve"><value>Buka profil terakhir yang dipilih saat aplikasi dimulai. Profil terkunci tetap meminta PIN.</value></data>
+  <data name="SettingsAppearanceReduceMotion" xml:space="preserve"><value>Kurangi gerakan</value></data>
+  <data name="SettingsAppearanceTitle" xml:space="preserve"><value>Tampilan</value></data>
+  <data name="SettingsContinueWatchingClickActionDetails" xml:space="preserve"><value>Buka detail</value></data>
+  <data name="SettingsContinueWatchingClickActionDetailsUpcoming" xml:space="preserve"><value>Detail hanya untuk yang akan datang</value></data>
+  <data name="SettingsContinueWatchingClickActionStream" xml:space="preserve"><value>Buka streaming</value></data>
+  <data name="SettingsContinueWatchingClickActionTitle" xml:space="preserve"><value>Saat dipilih</value></data>
+  <data name="SettingsContinueWatchingShowPremieresTitle" xml:space="preserve"><value>Tampilkan tayangan perdana</value></data>
+  <data name="SettingsContinueWatchingSortModeSplitUpcoming" xml:space="preserve"><value>Pisahkan baris yang akan datang</value></data>
+  <data name="SettingsContinueWatchingStyleCard" xml:space="preserve"><value>Kartu</value></data>
+  <data name="SettingsContinueWatchingStyleCardDescription" xml:space="preserve"><value>Kartu horizontal bergaya TV</value></data>
+  <data name="SettingsPlaybackOptionOriginal" xml:space="preserve"><value>Bahasa asli</value></data>
+  <data name="TrailerEnterFullscreen" xml:space="preserve"><value>Masuk ke layar penuh</value></data>
+  <data name="UpcomingSectionTitle" xml:space="preserve"><value>Akan datang</value></data>
+  <data name="AudioSyncModelDownload" xml:space="preserve"><value>Unduh</value></data>
+  <data name="CalendarNextMonth" xml:space="preserve"><value>Bulan berikutnya</value></data>
+  <data name="CalendarPreviousMonth" xml:space="preserve"><value>Bulan sebelumnya</value></data>
+  <data name="ActionRefresh" xml:space="preserve"><value>Segarkan</value></data>
+  <data name="DetailsActionsMenuLabel" xml:space="preserve"><value>Tindakan lainnya</value></data>
+  <data name="PartyChatSend" xml:space="preserve"><value>Kirim</value></data>
+  <data name="PartyHostOnlyNote" xml:space="preserve"><value>Hanya penyelenggara yang dapat mengontrol pemutaran</value></data>
+  <data name="PartyLeave" xml:space="preserve"><value>Keluar dari nonton bareng</value></data>
+  <data name="PartyTabChat" xml:space="preserve"><value>Obrolan</value></data>
+  <data name="RandomEpisodeTitle" xml:space="preserve"><value>Acak</value></data>
+  <data name="ServerConnectChecking" xml:space="preserve"><value>Memeriksa…</value></data>
+  <data name="ServersAddress" xml:space="preserve"><value>Alamat server</value></data>
+  <data name="ServersConnect" xml:space="preserve"><value>Hubungkan</value></data>
+  <data name="ServersSectionAdd" xml:space="preserve"><value>TAMBAHKAN SERVER</value></data>
+  <data name="ServersUsername" xml:space="preserve"><value>Nama pengguna</value></data>
+  <data name="SettingsDebridLearnMore" xml:space="preserve"><value>Pelajari lebih lanjut</value></data>
+  <data name="SettingsSimklConnectedDescription" xml:space="preserve"><value>Hubungkan Simkl untuk menyinkronkan daftar, riwayat tontonan, progres pemutaran, dan catatan scrobble.</value></data>
+  <data name="SettingsSimklSyncNow" xml:space="preserve"><value>Sinkronkan sekarang</value></data>
+  <data name="SettingsTrackingServices" xml:space="preserve"><value>Akun</value></data>
+  <data name="SiloAddDescription" xml:space="preserve"><value>Masuk dengan akun Silo Anda.</value></data>
+  <data name="UpdatesChannelAllReleases" xml:space="preserve"><value>Semua rilis</value></data>
+  <data name="UpdatesChannelBeta" xml:space="preserve"><value>Beta</value></data>
+  <data name="UpdatesChannelStable" xml:space="preserve"><value>Stabil</value></data>
+  <data name="UpdatesChannelTitle" xml:space="preserve"><value>Saluran pembaruan</value></data>
+  <data name="UpdatesNoReleaseNotes" xml:space="preserve"><value>Catatan rilis tidak tersedia.</value></data>
+  <data name="UpdatesWaitingForStable" xml:space="preserve"><value>Anda akan menerima rilis stabil berikutnya saat tersedia</value></data>
+  <data name="UsenetRankingDiscard" xml:space="preserve"><value>Buang perubahan</value></data>
+  <data name="ComposeAuthLinkTryAgain" xml:space="preserve"><value>Coba lagi</value></data>
+  <data name="LibraryCreateListAction" xml:space="preserve"><value>Buat</value></data>
+  <data name="ProfileBackgroundCustom" xml:space="preserve"><value>Kustom</value></data>
+  <data name="ProfileBackgroundNormal" xml:space="preserve"><value>Normal</value></data>
+  <data name="ProfileChooseBackground" xml:space="preserve"><value>Latar belakang profil</value></data>
+  <data name="RandomEpisodeEmptySubtitle" xml:space="preserve"><value>Belum ada episode yang dirilis untuk diacak.</value></data>
+  <data name="RandomEpisodeIncludeWatched" xml:space="preserve"><value>Sertakan yang sudah ditonton</value></data>
+  <data name="RandomEpisodeLoading" xml:space="preserve"><value>Memuat episode…</value></data>
+  <data name="ComposePlayerBrightness" xml:space="preserve"><value>Kecerahan</value></data>
+  <data name="ComposePlayerShowElapsedTime" xml:space="preserve"><value>Tampilkan waktu yang berlalu</value></data>
+  <data name="ComposePlayerShowRemainingTime" xml:space="preserve"><value>Tampilkan sisa waktu</value></data>
+  <data name="SubtitleFont" xml:space="preserve"><value>Fon</value></data>
 </root>

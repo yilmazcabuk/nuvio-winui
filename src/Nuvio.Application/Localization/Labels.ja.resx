@@ -335,4 +335,43 @@
   <data name="WindowsPipUnavailable" xml:space="preserve"><value>ピクチャーインピクチャーは利用できません</value></data>
   <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>選択したプレーヤーを開けませんでした。</value></data>
   <data name="WindowsOpenInPlayer" xml:space="preserve"><value>%1$s で開く</value></data>
+  <data name="ActionExitFullscreen" xml:space="preserve"><value>全画面表示を終了</value></data>
+  <data name="ActionFullscreen" xml:space="preserve"><value>全画面表示</value></data>
+  <data name="CalendarTitle" xml:space="preserve"><value>カレンダー</value></data>
+  <data name="ComposePlayerMute" xml:space="preserve"><value>ミュート</value></data>
+  <data name="ComposePlayerPictureInPicture" xml:space="preserve"><value>ピクチャーインピクチャー</value></data>
+  <data name="ComposePlayerUnmute" xml:space="preserve"><value>ミュート解除</value></data>
+  <data name="ComposeSettingsPageMediaServers" xml:space="preserve"><value>メディアサーバー</value></data>
+  <data name="CwPremiere" xml:space="preserve"><value>初公開</value></data>
+  <data name="CwPremiereToday" xml:space="preserve"><value>本日初公開</value></data>
+  <data name="CwPremiereTomorrow" xml:space="preserve"><value>明日初公開</value></data>
+  <data name="DownloadsPauseAll" xml:space="preserve"><value>すべて一時停止</value></data>
+  <data name="DownloadsResumeAll" xml:space="preserve"><value>すべて再開</value></data>
+  <data name="DownloadsSectionDownloaded" xml:space="preserve"><value>ダウンロード済み</value></data>
+  <data name="LibraryFilterGenre" xml:space="preserve"><value>ジャンル</value></data>
+  <data name="LibraryWatchedFilterAll" xml:space="preserve"><value>すべての作品</value></data>
+  <data name="LibraryWatchedFilterUnwatched" xml:space="preserve"><value>未視聴</value></data>
+  <data name="LibraryWatchedFilterWatched" xml:space="preserve"><value>視聴済み</value></data>
+  <data name="PartyTitle" xml:space="preserve"><value>ウォッチパーティー</value></data>
+  <data name="SettingsAppearanceReduceMotion" xml:space="preserve"><value>視差効果を減らす</value></data>
+  <data name="SettingsContinueWatchingClickActionDetails" xml:space="preserve"><value>詳細を開く</value></data>
+  <data name="SettingsContinueWatchingClickActionDetailsUpcoming" xml:space="preserve"><value>配信予定の作品のみ詳細を表示</value></data>
+  <data name="SettingsContinueWatchingClickActionStream" xml:space="preserve"><value>ストリームを開く</value></data>
+  <data name="SettingsContinueWatchingClickActionTitle" xml:space="preserve"><value>選択時の動作</value></data>
+  <data name="SettingsContinueWatchingShowPremieresTitle" xml:space="preserve"><value>初公開作品を表示</value></data>
+  <data name="AudioSyncModelDownload" xml:space="preserve"><value>ダウンロード</value></data>
+  <data name="CalendarNextMonth" xml:space="preserve"><value>翌月</value></data>
+  <data name="CalendarPreviousMonth" xml:space="preserve"><value>前月</value></data>
+  <data name="PartyChatSend" xml:space="preserve"><value>送信</value></data>
+  <data name="PartyHostOnlyNote" xml:space="preserve"><value>再生を操作できるのはホストのみです</value></data>
+  <data name="PartyLeave" xml:space="preserve"><value>パーティーを退出</value></data>
+  <data name="PartyTabChat" xml:space="preserve"><value>チャット</value></data>
+  <data name="ServersAddress" xml:space="preserve"><value>サーバーアドレス</value></data>
+  <data name="ServersConnect" xml:space="preserve"><value>接続</value></data>
+  <data name="ServersSectionAdd" xml:space="preserve"><value>サーバーを追加</value></data>
+  <data name="ServersUsername" xml:space="preserve"><value>ユーザー名</value></data>
+  <data name="SiloAddDescription" xml:space="preserve"><value>Silo アカウントでサインインしてください。</value></data>
+  <data name="UpdatesChannelAllReleases" xml:space="preserve"><value>すべてのリリース</value></data>
+  <data name="UsenetRankingDiscard" xml:space="preserve"><value>変更を破棄</value></data>
+  <data name="LibraryCreateListAction" xml:space="preserve"><value>作成</value></data>
 </root>

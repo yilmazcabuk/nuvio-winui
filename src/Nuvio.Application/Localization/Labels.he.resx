@@ -365,4 +365,16 @@
   <data name="WindowsPipUnavailable" xml:space="preserve"><value>תמונה בתוך תמונה אינה זמינה</value></data>
   <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>לא ניתן לפתוח את הנגן שנבחר.</value></data>
   <data name="WindowsOpenInPlayer" xml:space="preserve"><value>פתיחה באמצעות %1$s</value></data>
+  <data name="CalendarTitle" xml:space="preserve"><value>לוח שנה</value></data>
+  <data name="ComposePlayerMute" xml:space="preserve"><value>השתקה</value></data>
+  <data name="ComposePlayerUnmute" xml:space="preserve"><value>ביטול השתקה</value></data>
+  <data name="CwPremiere" xml:space="preserve"><value>בכורה</value></data>
+  <data name="CwPremiereToday" xml:space="preserve"><value>בכורה היום</value></data>
+  <data name="CwPremiereTomorrow" xml:space="preserve"><value>בכורה מחר</value></data>
+  <data name="SettingsAppearanceReduceMotion" xml:space="preserve"><value>הפחתת תנועה</value></data>
+  <data name="SettingsContinueWatchingShowPremieresTitle" xml:space="preserve"><value>הצגת בכורות</value></data>
+  <data name="AudioSyncModelDownload" xml:space="preserve"><value>הורדה</value></data>
+  <data name="CalendarNextMonth" xml:space="preserve"><value>החודש הבא</value></data>
+  <data name="CalendarPreviousMonth" xml:space="preserve"><value>החודש הקודם</value></data>
+  <data name="UsenetRankingDiscard" xml:space="preserve"><value>ביטול השינויים</value></data>
 </root>

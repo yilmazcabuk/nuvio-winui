@@ -370,4 +370,12 @@
   <data name="WindowsPipUnavailable" xml:space="preserve"><value>無法使用子母畫面</value></data>
   <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>無法開啟所選播放器。</value></data>
   <data name="WindowsOpenInPlayer" xml:space="preserve"><value>使用 %1$s 開啟</value></data>
+  <data name="ActionExitFullscreen" xml:space="preserve"><value>結束全螢幕</value></data>
+  <data name="ActionFullscreen" xml:space="preserve"><value>全螢幕</value></data>
+  <data name="ComposeNavSettings" xml:space="preserve"><value>設定</value></data>
+  <data name="ComposePlayerMute" xml:space="preserve"><value>靜音</value></data>
+  <data name="ComposePlayerPictureInPicture" xml:space="preserve"><value>子母畫面</value></data>
+  <data name="ComposePlayerUnmute" xml:space="preserve"><value>取消靜音</value></data>
+  <data name="SettingsAppearanceReduceMotion" xml:space="preserve"><value>減少動態效果</value></data>
+  <data name="UpdatesChannelAllReleases" xml:space="preserve"><value>所有版本</value></data>
 </root>

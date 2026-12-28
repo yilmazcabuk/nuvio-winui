@@ -346,4 +346,32 @@
   <data name="WindowsPipUnavailable" xml:space="preserve"><value>وضع صورة داخل صورة غير متاح</value></data>
   <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>تعذّر فتح المشغّل المحدد.</value></data>
   <data name="WindowsOpenInPlayer" xml:space="preserve"><value>فتح باستخدام %1$s</value></data>
+  <data name="ActionExitFullscreen" xml:space="preserve"><value>الخروج من ملء الشاشة</value></data>
+  <data name="ActionFullscreen" xml:space="preserve"><value>ملء الشاشة</value></data>
+  <data name="CalendarTitle" xml:space="preserve"><value>التقويم</value></data>
+  <data name="ComposePlayerMute" xml:space="preserve"><value>كتم الصوت</value></data>
+  <data name="ComposePlayerPictureInPicture" xml:space="preserve"><value>صورة داخل صورة</value></data>
+  <data name="ComposePlayerUnmute" xml:space="preserve"><value>إلغاء كتم الصوت</value></data>
+  <data name="CwPremiere" xml:space="preserve"><value>العرض الأول</value></data>
+  <data name="CwPremiereToday" xml:space="preserve"><value>العرض الأول اليوم</value></data>
+  <data name="CwPremiereTomorrow" xml:space="preserve"><value>العرض الأول غدًا</value></data>
+  <data name="DownloadsPauseAll" xml:space="preserve"><value>إيقاف الكل مؤقتًا</value></data>
+  <data name="DownloadsResumeAll" xml:space="preserve"><value>استئناف الكل</value></data>
+  <data name="DownloadsSectionDownloaded" xml:space="preserve"><value>تم التنزيل</value></data>
+  <data name="LibraryFilterGenre" xml:space="preserve"><value>النوع</value></data>
+  <data name="LibraryWatchedFilterAll" xml:space="preserve"><value>كل العناوين</value></data>
+  <data name="LibraryWatchedFilterUnwatched" xml:space="preserve"><value>لم تتم مشاهدتها</value></data>
+  <data name="LibraryWatchedFilterWatched" xml:space="preserve"><value>تمت مشاهدتها</value></data>
+  <data name="SettingsAppearanceReduceMotion" xml:space="preserve"><value>تقليل الحركة</value></data>
+  <data name="SettingsContinueWatchingClickActionDetails" xml:space="preserve"><value>فتح التفاصيل</value></data>
+  <data name="SettingsContinueWatchingClickActionDetailsUpcoming" xml:space="preserve"><value>التفاصيل للأعمال القادمة فقط</value></data>
+  <data name="SettingsContinueWatchingClickActionStream" xml:space="preserve"><value>فتح البث</value></data>
+  <data name="SettingsContinueWatchingClickActionTitle" xml:space="preserve"><value>عند التحديد</value></data>
+  <data name="SettingsContinueWatchingShowPremieresTitle" xml:space="preserve"><value>عرض العروض الأولى</value></data>
+  <data name="AudioSyncModelDownload" xml:space="preserve"><value>تنزيل</value></data>
+  <data name="CalendarNextMonth" xml:space="preserve"><value>الشهر التالي</value></data>
+  <data name="CalendarPreviousMonth" xml:space="preserve"><value>الشهر السابق</value></data>
+  <data name="SiloAddDescription" xml:space="preserve"><value>سجّل الدخول بحساب Silo الخاص بك.</value></data>
+  <data name="UpdatesChannelAllReleases" xml:space="preserve"><value>كل الإصدارات</value></data>
+  <data name="UsenetRankingDiscard" xml:space="preserve"><value>تجاهل التغييرات</value></data>
 </root>
