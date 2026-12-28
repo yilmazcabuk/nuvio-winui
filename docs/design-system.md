@@ -6,9 +6,17 @@ Use the gallery to try the same XAML styles that ship in Nuvio. On Windows x64, 
 ./tools/Show-DesignSystem.ps1
 ```
 
-Choose a profile theme, toggle pure black, edit the sample title or open the details dialog. Play switches the example between playing and paused states. The reset button restores the defaults. The [gallery](../tests/PlayerControls.Native/DesignGallery.xaml) runs in an isolated host with no account, video source or saved preferences.
+Choose a profile theme, toggle pure black, edit the sample title or open the details dialog. Select a hex value to copy it. Play switches the example between playing and paused states. The reset button restores the defaults. The [gallery](../tests/PlayerControls.Native/DesignGallery.xaml) runs in an isolated host with no account, video source or saved preferences.
 
 ![Native Nuvio gallery showing the White profile, media actions, color roles, type scale and settings controls](reference/winui/design-system.png)
+
+| Preview | Desktop | Compact |
+| --- | --- | --- |
+| Gallery | [1120 units](reference/winui/design-system.png) | [420 units](reference/winui/design-system-compact.png) |
+| Sign-in | [Split view](reference/winui/welcome-sign-in.png) | [Single column](reference/winui/welcome-sign-in-compact.png) |
+| Guest Home | [Inline actions](reference/winui/welcome-home.png) | [Stacked actions](reference/winui/welcome-home-compact.png) |
+| Settings | [Sidebar](reference/winui/settings-sections.png) | [Section picker](reference/winui/settings-sections-compact.png) |
+| Library | [Filter labels](reference/winui/library-filters.png) | [Filter markers](reference/winui/library-filters-compact.png) |
 
 ## Find a resource
 
@@ -20,8 +28,8 @@ Choose a profile theme, toggle pure black, edit the sample title or open the det
 | [Typography.xaml](../src/Nuvio.Desktop/Design/Typography.xaml) | Text hierarchy, line limits, heading levels and validation messages |
 | [Controls.xaml](../src/Nuvio.Desktop/Design/Controls.xaml) | Native interaction states, actions, icons, editors, checkboxes, switches and list items |
 | [Surfaces.xaml](../src/Nuvio.Desktop/Design/Surfaces.xaml) | Pages, dialogs, cards, settings rows, separators and empty states |
-| [Media.xaml](../src/Nuvio.Desktop/Design/Media.xaml) | Featured titles, synopsis, metadata, cover art, progress and playback controls |
-| [AuthFields.xaml](../src/Nuvio.Desktop/Accounts/AuthFields.xaml) | Sign-in and server address editors with native editing and placeholder parts |
+| [Media.xaml](../src/Nuvio.Desktop/Design/Media.xaml) | Welcome scenes, featured titles, synopsis, metadata, cover art, progress and playback controls |
+| [AuthFields.xaml](../src/Nuvio.Desktop/Accounts/AuthFields.xaml) | Account actions, sign-in and server address editors with native editing and placeholder parts |
 | [DesignMetrics.cs](../src/Nuvio.Desktop/Design/DesignMetrics.cs) | Access to the shared styles and sizes from C# and the responsive media gutter |
 
 ## Compose a view
@@ -41,15 +49,31 @@ Use `NuvioPage` on an opaque secondary page. Place a [PageHeader](../src/Nuvio.D
 
 In code, use `DesignMetrics.Style("DialogTextBox")` for a generated field and `DesignMetrics.Size("SpaceM")` for its group spacing. For a variation that only one view needs, use a local `BasedOn` style. Promote a repeated pattern to the dictionary that owns the base style.
 
+### Welcome and navigation
+
+- At 900 units and wider, [sign-in](../src/Nuvio.Desktop/Accounts/SignInView.xaml) pairs a `WelcomeScene` illustration with a form up to 384 units wide. Below that breakpoint the wordmark moves beside the server picker. Keep all account actions inside the scrollable form so a short window or a translated message can add height.
+- On [Guest Home](../src/Nuvio.Desktop/Home/HomeView.xaml), place the actions beside one another when the area beyond the sidebar is at least 820 units wide. For a narrower area, stack the actions and move the horizon up. Use `WelcomeShade` for text at the leading edge, `WelcomeCaptionShade` for a caption along the bottom and `WelcomeCompactShade` when there is less room for artwork. The template uses its bottom padding to reserve space under the image and paints `BackdropScrim` last for contrast themes.
+- Keep tabs readable over a bright cover with `ArtworkCaption`. Give each filter a marker and an accessible label with its current value even when the toolbar has room for icons alone. [Settings](../src/Nuvio.Desktop/Settings/SettingsDialog.xaml) reuses one localized icon and label template for the sidebar and compact picker. Use `ChoiceButton.SetSelection` for mutually exclusive buttons.
+
+<details>
+<summary>Welcome artwork generation prompt</summary>
+
+Generated [Dusk.png](../src/Nuvio.Desktop/Assets/Dusk.png) with the built-in imagegen tool. The original image is 1536 × 1024. WinUI crops it with `UniformToFill` and applies the shading at runtime.
+
+> An original premium cinematic landscape illustration for a desktop cinema app welcome background, landscape 3:2, full bleed. Dusk in a vast tranquil alpine valley with a glassy winding lake, deep layers of jagged mountains and dark silhouetted pine forests. A distinct oversized pale apricot disk of the setting sun nestled behind the distant mountains at 68 percent from the left and 55 percent from the top, its long, delicate luminous reflection ripples on the water below. A few tiny birds in flight cut across the bright sky. A sweep of lightly textured violet and rose clouds glows above the horizon. Upper third dissolves to rich midnight blue with delicate scattered pinprick stars. Subtle cyan blue rim light on closer ridges. Dark near-black framing ridge at the left, with pines, passes down to the bottom edge. Keep the left third and lower left very dark and quiet, to leave room for typography that will be laid over it in the app. Gorgeous atmospheric perspective and refined, clean, layered shapes of a sophisticated hand-painted animated film background, fine painterly textures and subtle soft edges, dramatic scale, understated, evocative. Deep navy shadows, cool indigo, periwinkle, sharply focused coral and honey light. No text of any kind, no logo, no mockup, no typography, no border, no people, no buildings, no artificial lights.
+
+</details>
+
 ### Color and contrast
 
 | Role | Use |
 | --- | --- |
 | `Surface`, `ElevatedSurface`, `PosterSurface` | Page canvas, raised panel and artwork placeholder |
-| `FieldSurface`, `FineBorder` | Translucent control fill and separator over a solid surface |
+| `FieldSurface`, `FineBorder`, `DividerBrush` | Translucent control fill, control outline and quieter row divider |
 | `PrimaryText`, `SecondaryText`, `MutedText` | Main label, supporting text and lower-emphasis information |
 | `Accent` with `AccentForeground` | Primary action and its label or glyph |
 | `Selection` with `SelectionForeground` | Selected day, tab or badge |
+| `SelectionTint` | Subtle background using the profile accent at 12% opacity. Pair it with a marker, rail or check. |
 | `ErrorText` | A readable explanation of the failure. `ErrorMessage` also requests a polite announcement. |
 | `ArtworkCaption`, `BackdropScrim` | Backing for a small caption and an opaque contrast-mode backing for copy over a backdrop |
 | `PlayerInk`, `PlayerButtonSurface`, `PlayerControlsSurface`, `PlayerTrack` | Transport symbols, buttons, controls and progress track over video |
@@ -66,6 +90,7 @@ All sizes are WinUI effective pixels. Windows handles monitor DPI. Use the bundl
 | Text style | Size | Behavior |
 | --- | ---: | --- |
 | `MediaHeading`, `CatalogHeading` | 51.84, 34 | Level 1. Featured titles wrap to three lines. Catalog titles default to one. |
+| `WelcomeHeading`, `WelcomeBody` | 44, 17.28 | Wrapping welcome title and explanatory copy. Use the 34-unit catalog size for the compact Guest heading. |
 | `DialogHeading`, `PageHeading` | 28, 24 | Level 1. PageHeader drops to 21 below 390 available units and keeps the full title as a tooltip. |
 | `SectionHeading`, `GroupHeading` | 20, 16 | Level 2 with wrapping |
 | `ItemTitle`, `MediaTitle` | 17, 15 | A two-line row title or one-line poster label |
@@ -83,7 +108,9 @@ All sizes are WinUI effective pixels. Windows handles monitor DPI. Use the bundl
 | Pattern | When to use it |
 | --- | --- |
 | `HeroButton`, `HeroSecondaryButton` | The featured action and its alternative, both 48 high. Give Play or Resume priority when available. |
-| `PrimaryButton`, `NuvioButton` | Full-width 56-unit commands such as sign-in |
+| `PrimaryButton`, `NuvioButton` | Full-width 56-unit commands |
+| `AuthPrimaryAction`, `AuthAction` | Account actions with a 48-unit minimum height, 12-unit corners and wrapping labels |
+| `SectionIcon` | A decorative 16-unit glyph next to a label. Set the accessible name on the parent control. |
 | `SystemSettingsDialog` | A native dialog with matched 40-unit `DialogPrimaryAction` and `DialogAction` footers |
 | `WrappedDialogAction`, `WrappedDialogPrimaryAction`, `DialogCommand` | Translated string actions that can grow beyond a 40 or 56 minimum |
 | `DialogTextBox`, `DialogPasswordBox`, `DialogChoice`, `DialogCheck` | Standard fields with native editing, focus and disabled states |
@@ -94,6 +121,9 @@ All sizes are WinUI effective pixels. Windows handles monitor DPI. Use the bundl
 
 ## Verify a change
 
-Run `./tools/Show-DesignSystem.ps1 -Check` to exercise the gallery and write a fresh `design-system.png` beside the isolated executable. Review it before updating the reference image. The gallery uses a fixed 1120-unit canvas so component sizes can be compared at the current display scale.
+Run `./tools/Show-DesignSystem.ps1 -Check -Screens` to check the gallery and render the reference views. Both switches can be used independently. The results are written to `artifacts/native-player-checks-design/bin/Nuvio.Desktop/release_win-x64/`.
+
+- `-Check` captures the gallery up to 1120 units wide and at 420. The palette controls move under the title and the swatches reflow into four or two columns as the window narrows.
+- `-Screens` uses an isolated guest and the [offline catalog](../tests/VisualFixtures/films.json). It captures sign-in, Guest Home, Settings, populated Home and a filtered Library at 1200 × 780 and 420 × 700 in `design-screens/`. It checks that the welcome controls fit at the reference text size. The images show the WinUI content without the window frame or title bar. Review them at the current display scale before updating references.
 
 Run `dotnet test tests/Nuvio.Tests -c Release` for the regression suite. Use the [native interaction checks](windows-design-verification.md#repeating-the-checks) and [dialog matrix](design-checks.md#repeat-the-dialog-checks) for navigation, long labels and right-to-left layouts. Check keyboard focus, Narrator, actual Windows contrast switching, text scaling and mixed-DPI displays on the target machine.

@@ -13,7 +13,7 @@ string[] required =
     "Nuvio.Desktop.exe", "Nuvio.Desktop.dll", "Nuvio.Desktop.pri", "Nuvio.Desktop.runtimeconfig.json",
     "Nuvio.Application.dll", "Nuvio.Domain.dll", "Nuvio.Infrastructure.dll", "Nuvio.Media.dll", "Nuvio.Windows.dll",
     "coreclr.dll", "hostfxr.dll", "Microsoft.UI.Xaml.dll", "Microsoft.WindowsAppRuntime.dll",
-    "Assets/Wordmark.png", "Assets/LaunchMark.png", "Assets/Fonts/jetbrains_sans_regular.ttf",
+    "Assets/Wordmark.png", "Assets/LaunchMark.png", "Assets/Dusk.png", "Assets/Fonts/jetbrains_sans_regular.ttf",
     "Assets/Details/rating_tmdb.png", "Assets/Details/rating_imdb.png",
     "Assets/Fonts/jetbrains_sans_semibold.ttf", "Assets/Fonts/jetbrains_sans_bold.ttf",
     "LICENSE", "Notices/Attribution.md", "Notices/Acornima-LICENSE.txt", "Notices/Acornima-NOTICE.txt",

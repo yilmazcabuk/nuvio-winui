@@ -20,12 +20,12 @@ public sealed partial class HomeView
     {
         var side = UsesSidebar;
         Navigation.HorizontalAlignment = side ? HorizontalAlignment.Left : HorizontalAlignment.Center;
-        Navigation.VerticalAlignment = side ? VerticalAlignment.Stretch : VerticalAlignment.Top;
+        Navigation.VerticalAlignment = side ? VerticalAlignment.Center : VerticalAlignment.Top;
         Navigation.Margin = side ? default : new Thickness(0, 10, 0, 0);
-        Navigation.Padding = side ? new Thickness(15, 0, 15, 0) : new Thickness(4);
+        Navigation.Padding = side ? new Thickness(14, 6, 14, 6) : new Thickness(4);
         Navigation.CornerRadius = new CornerRadius(side ? 0 : 32);
         Tabs.Orientation = side ? Orientation.Vertical : Orientation.Horizontal;
-        Tabs.Spacing = side ? 18 : 0;
+        Tabs.Spacing = side ? DesignMetrics.Size("SpaceL") : 0;
         SidebarSettings.Visibility = side ? Visibility.Visible : Visibility.Collapsed;
         var shortWindow = ActualHeight < 460;
         if (active == LibraryTab)
@@ -44,7 +44,7 @@ public sealed partial class HomeView
         var tint = (SolidColorBrush)Resources["NavigationSelection"];
         tint.Opacity = ProfileAppearance.Contrast.HighContrast ? 1 : .15;
         tint.Color = ((SolidColorBrush)Brush("Accent")).Color;
-        SidebarSelection.Visibility = side ? Visibility.Visible : Visibility.Collapsed;
+        SidebarSurface.Visibility = SidebarSelection.Visibility = side ? Visibility.Visible : Visibility.Collapsed;
         ResizeNavigation();
         MoveSelection(side);
         foreach (var item in new[] { HomeTab, SearchTab, LibraryTab })
@@ -82,9 +82,10 @@ public sealed partial class HomeView
         var size = side ? 24 : icon - 10;
         HomeIcon.Width = HomeIcon.Height = SearchIcon.Width = SearchIcon.Height =
             LibraryIcon.Width = LibraryIcon.Height = size;
-        HomeTab.Height = SearchTab.Height = LibraryTab.Height = side ? 38 : icon + 12;
+        var target = DesignMetrics.Size("CommandHeight");
+        HomeTab.Height = SearchTab.Height = LibraryTab.Height = side ? target : Math.Max(target, icon + 12);
         var labelWidth = ActualWidth >= 760 ? 104 : 68;
-        var width = side ? 38 : icon + 20 + (expand ? labelWidth : 0);
+        var width = side ? target : icon + 20 + (expand ? labelWidth : 0);
         foreach (var button in new[] { HomeTab, SearchTab, LibraryTab }) button.Width = width;
         foreach (var label in new[] { HomeLabel, SearchLabel, LibraryLabel })
         {
@@ -116,13 +117,14 @@ public sealed partial class HomeView
         bool frosted = hoveringNavigation || keyboardNavigation ||
             (active == HomeTab && Feed.VerticalOffset > 35);
         bool? next = UsesSidebar ? null : frosted;
-        if (frostedNavigation == next &&
-            ReferenceEquals(Navigation.Background, Brush("Surface")) == ProfileAppearance.Contrast.HighContrast) return;
+        var contrast = ProfileAppearance.Contrast.HighContrast;
+        var background = UsesSidebar ? null : contrast ? Brush("Surface")
+            : Brush(active == HomeTab ? "ArtworkCaption" : "ElevatedSurface");
+        if (frostedNavigation == next && ReferenceEquals(Navigation.Background, background)) return;
         var animate = next.HasValue && frostedNavigation.HasValue && IsLoaded && DesktopMotion.Enabled;
         frostedNavigation = next;
-        Navigation.Background = ProfileAppearance.Contrast.HighContrast ? Brush("Surface")
-            : next == null ? null : (Brush)Resources["NavigationSurface"];
-        Frost.Visibility = ProfileAppearance.Contrast.HighContrast ? Visibility.Collapsed : Visibility.Visible;
+        Navigation.Background = background;
+        Frost.Visibility = contrast || UsesSidebar ? Visibility.Collapsed : Visibility.Visible;
         var from = Frost.Opacity;
         surfaceMotion?.Stop();
         Frost.Opacity = next == true ? 1 : 0;

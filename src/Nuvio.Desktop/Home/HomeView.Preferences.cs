@@ -24,10 +24,12 @@ public sealed partial class HomeView
     {
         if (!IsLoaded || model.Lifetime.IsCancellationRequested) return;
         var background = ProfileAppearance.Apply(model.Settings.Current);
+        var acrylic = (AcrylicBrush)Resources["NavigationFrost"];
+        acrylic.TintColor = acrylic.FallbackColor = ((SolidColorBrush)Brush("ElevatedSurface")).Color;
         UpdateTitleArtwork();
         var contrast = ProfileAppearance.Contrast.HighContrast;
         HeadingShadow.Visibility = SynopsisShadow.Visibility = contrast ? Visibility.Collapsed : Visibility.Visible;
-        Dots.Background = CompactPager.Background = contrast ? Brush("BackdropScrim") : null;
+        Dots.Background = contrast ? Brush("BackdropScrim") : null;
         foreach (var rectangle in Artwork.Children.OfType<Rectangle>())
         {
             if (rectangle.Fill is not LinearGradientBrush gradient) continue;

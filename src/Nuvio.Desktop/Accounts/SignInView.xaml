@@ -10,142 +10,142 @@
             <Setter Property="Stroke" Value="{StaticResource MutedText}"/>
         </Style>
     </UserControl.Resources>
-    <Grid x:Name="Backdrop" SizeChanged="Resize" Margin="{Binding BackdropMargin, Source={StaticResource TitleBarLayout}}"
-          Padding="{Binding Inset, Source={StaticResource TitleBarLayout}}">
-        <Grid.Background>
-            <LinearGradientBrush x:Name="Wash" MappingMode="Absolute">
-                <GradientStop Color="#21113B" Offset="0.00"/>
-                <GradientStop Color="#21113B" Offset="0.14"/>
-                <GradientStop Color="#1A0E2F" Offset="0.26"/>
-                <GradientStop Color="#130A23" Offset="0.36"/>
-                <GradientStop Color="#0A060F" Offset="0.48"/>
-                <GradientStop Color="#050408" Offset="0.60"/>
-                <GradientStop Color="Black" Offset="0.70"/>
-            </LinearGradientBrush>
-        </Grid.Background>
+    <Grid x:Name="Backdrop" SizeChanged="Resize" Background="{StaticResource Surface}"
+          Margin="{Binding BackdropMargin, Source={StaticResource TitleBarLayout}}">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*"/>
-            <ColumnDefinition x:Name="PaneWidth" Width="460"/>
+            <ColumnDefinition x:Name="PaneWidth" Width="*"/>
         </Grid.ColumnDefinitions>
-        <Viewbox x:Name="BrandBox" HorizontalAlignment="Left" VerticalAlignment="Center">
-            <StackPanel Width="440">
-                <Image FlowDirection="LeftToRight" Source="ms-appx:///Assets/Wordmark.png" Height="60" HorizontalAlignment="Left"
-                       AutomationProperties.Name="Nuvio"/>
-                <TextBlock Margin="0,32,0,0" FontFamily="{StaticResource StrongFace}" FontWeight="SemiBold"
-                           FontSize="43.2" CharacterSpacing="-36" TextWrapping="Wrap" LineHeight="48.6" LineStackingStrategy="BlockLineHeight"
-                           Text="{loc:Label Key=ComposeAuthTagline}"/>
-                <TextBlock Margin="0,14,0,0" FontSize="18.36" LineHeight="28" LineStackingStrategy="BlockLineHeight"
-                        TextWrapping="Wrap" Foreground="{StaticResource SecondaryText}" Text="{loc:Label Key=ComposeAuthSignUpSubtitle}"/>
-            </StackPanel>
-        </Viewbox>
-        <Border x:Name="Pane" Grid.Column="1" Background="#06FFFFFF" BorderBrush="#12FFFFFF" BorderThickness="1,0,0,0"
-                Margin="{Binding BackdropMargin, Source={StaticResource TitleBarLayout}}"
-                Padding="{Binding Inset, Source={StaticResource TitleBarLayout}}">
-            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
-                          VerticalContentAlignment="Center" HorizontalContentAlignment="Center">
-                <Viewbox x:Name="FormBox" Margin="0,30">
-                    <StackPanel Width="331">
-                        <Image FlowDirection="LeftToRight" x:Name="CompactLogo" Visibility="Collapsed" Height="38" Margin="0,0,0,55"
-                               Source="ms-appx:///Assets/Wordmark.png" HorizontalAlignment="Left" AutomationProperties.Name="Nuvio"/>
-                        <TextBlock Text="{Binding Heading}" AutomationProperties.HeadingLevel="Level1" TextWrapping="Wrap"
-                                   FontFamily="{StaticResource StrongFace}" FontWeight="SemiBold"
-                                   FontSize="32.4" CharacterSpacing="-25" LineHeight="35.64" LineStackingStrategy="BlockLineHeight"/>
-                        <TextBlock Text="{Binding Subtitle}" Margin="0,6,0,10" FontSize="16.2" TextWrapping="Wrap"
-                                   LineHeight="22.68" LineStackingStrategy="BlockLineHeight" Foreground="{StaticResource SecondaryText}"/>
-                        <Button Style="{StaticResource DialogAction}" HorizontalAlignment="Left" MaxWidth="331"
-                                HorizontalContentAlignment="Stretch" Margin="0,0,0,14" Padding="12,0"
-                                AutomationProperties.AutomationId="ServerConnection" AutomationProperties.Name="{Binding ServerLabel}"
-                                ToolTipService.ToolTip="{loc:Label Key=WindowsServerConnection}"
-                                IsEnabled="{Binding Available}" Click="ChangeServer">
-                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
-                                <FontIcon Glyph="&#xE774;" FontSize="15"/>
-                                <TextBlock Grid.Column="1" Text="{Binding ServerLabel}" TextTrimming="CharacterEllipsis"
-                                           AutomationProperties.AutomationId="SelectedServer"/>
-                            </Grid>
-                        </Button>
-                        <StackPanel x:Name="LinkPanel" Visibility="{Binding ShowLinkStatus}" Spacing="12" Margin="0,4,0,16">
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Visibility="{Binding ShowCode}">
-                                <TextBlock x:Name="DeviceCode" Text="{Binding LinkCode}" FontFamily="{StaticResource StrongFace}"
-                                           FlowDirection="LeftToRight" IsTextSelectionEnabled="True" TextWrapping="Wrap"
-                                           VerticalAlignment="Center" FontSize="26" AutomationProperties.AutomationId="LinkCode"/>
-                                <Button Grid.Column="1" Style="{StaticResource DialogAction}" Click="CopyCode" Padding="16,0"
-                                        AutomationProperties.AutomationId="CopyCode" Content="{loc:Label Key=ActionCopy}"/>
-                            </Grid>
-                            <TextBlock x:Name="CopyStatus" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite"/>
-                            <TextBlock Text="{Binding LinkStatus}" TextWrapping="Wrap" Foreground="{StaticResource SecondaryText}"
-                                       AutomationProperties.LiveSetting="Polite"/>
-                        </StackPanel>
-                        <Border Style="{StaticResource AuthField}" Visibility="{Binding ShowPasswordFields}">
-                            <Grid ColumnDefinitions="20,*" ColumnSpacing="12">
-                                <Viewbox Width="20" Height="20">
-                                    <Canvas Width="24" Height="24">
-                                        <Path Style="{StaticResource FieldIcon}" Data="M10 20H14C17.7712 20 19.6569 20 20.8284 18.8284C22 17.6569 22 15.7712 22 12C22 8.22876 22 6.34315 20.8284 5.17157C19.6569 4 17.7712 4 14 4H10C6.22876 4 4.34315 4 3.17157 5.17157C2 6.34315 2 8.22876 2 12C2 15.7712 2 17.6569 3.17157 18.8284C4.34315 20 6.22876 20 10 20Z M6 8L8.1589 9.79908C9.99553 11.3296 10.9139 12.0949 12 12.0949C13.0861 12.0949 14.0045 11.3296 15.8411 9.79908L18 8"/>
-                                    </Canvas>
-                                </Viewbox>
-                                <TextBox x:Name="Email" Style="{StaticResource AuthTextBox}" Grid.Column="1"
-                                         FlowDirection="LeftToRight" InputScope="EmailSmtpAddress" KeyDown="InputKey" AutomationProperties.IsRequiredForForm="True"
-                                         PlaceholderText="{loc:Label Key=ComposeAuthEmail}"
-                                         AutomationProperties.Name="{loc:Label Key=ComposeAuthEmail}" AutomationProperties.AutomationId="Email"/>
-                            </Grid>
-                        </Border>
-                        <Border Style="{StaticResource AuthField}" Margin="0,14,0,0" Visibility="{Binding ShowPasswordFields}">
-                            <Grid ColumnDefinitions="20,*,30" ColumnSpacing="12">
-                                <Viewbox Width="20" Height="20">
-                                    <Canvas Width="24" Height="24">
-                                        <Path Style="{StaticResource FieldIcon}" Data="M8 22H16C18.8284 22 20.2426 22 21.1213 21.1213C22 20.2426 22 18.8284 22 16C22 13.1716 22 11.7574 21.1213 10.8787C20.2426 10 18.8284 10 16 10H8C5.17157 10 3.75736 10 2.87868 10.8787C2 11.7574 2 13.1716 2 16C2 18.8284 2 20.2426 2.87868 21.1213C3.75736 22 5.17157 22 8 22Z M6 10V8C6 4.68629 8.68629 2 12 2C15.3137 2 18 4.68629 18 8V10"/>
-                                    </Canvas>
-                                </Viewbox>
-                                <PasswordBox x:Name="Password" Style="{StaticResource AuthPasswordBox}" Grid.Column="1"
-                                             FlowDirection="LeftToRight" PasswordRevealMode="Hidden" KeyDown="InputKey" AutomationProperties.IsRequiredForForm="True"
-                                             PlaceholderText="{loc:Label Key=ComposeAuthPassword}"
-                                             AutomationProperties.Name="{loc:Label Key=ComposeAuthPassword}" AutomationProperties.AutomationId="Password"/>
-                                <Button x:Name="RevealButton" Grid.Column="2" Style="{StaticResource IconButton}" Width="30" Height="30" CornerRadius="15"
-                                        Click="Reveal" AutomationProperties.AutomationId="RevealPassword" AutomationProperties.Name="{loc:Label Key=AuthShowPassword}" ToolTipService.ToolTip="{loc:Label Key=AuthShowPassword}">
-                                    <Viewbox Width="21" Height="21">
-                                        <Canvas Width="24" Height="24">
-                                            <Path x:Name="ShowPassword" Style="{StaticResource FieldIcon}" Stroke="{StaticResource SecondaryText}"
-                                                  Data="M12 4C7.81811 4 4.97196 6.49956 3.27489 8.70433C2.42496 9.80853 2 10.3606 2 12C2 13.6394 2.42496 14.1915 3.27489 15.2957C4.97196 17.5004 7.81811 20 12 20C16.1819 20 19.028 17.5004 20.7251 15.2957C21.575 14.1915 22 13.6394 22 12C22 10.3606 21.575 9.80853 20.7251 8.70433C19.028 6.49956 16.1819 4 12 4Z M15 12C15 13.6569 13.6569 15 12 15C10.3431 15 9 13.6569 9 12C9 10.3431 10.3431 9 12 9C13.6569 9 15 10.3431 15 12Z"/>
-                                            <Path x:Name="HidePassword" Style="{StaticResource FieldIcon}" Stroke="{StaticResource SecondaryText}" Visibility="Collapsed"
-                                                  Data="M2 7C2 7 2.94141 9.19661 5 11.1288C6.61629 12.6459 8.92126 14 12 14M22 7C22 7 21.0586 9.19661 19 11.1288C18.0872 11.9856 16.9547 12.7904 15.5872 13.3287C14.5334 13.7435 13.34 14 12 14M12 14V16.5M5 11.1288L3.5 12.6288M15.5872 13.3287L17 15.5M19 11.1288L20.5 12.6288M8.41281 13.3287L7 15.5"/>
-                                        </Canvas>
-                                    </Viewbox>
-                                </Button>
-                            </Grid>
-                        </Border>
-                        <TextBlock x:Name="PasswordHint" Text="{loc:Label Key=WindowsPasswordLength}" Style="{StaticResource SecondaryBody}"
-                                   Visibility="Collapsed" Margin="0,8,0,0"/>
-                        <TextBlock x:Name="Validation" Style="{StaticResource ErrorMessage}" Visibility="Collapsed" Margin="0,12,0,0"/>
-                        <TextBlock x:Name="SignInError" Text="{Binding Error}" Style="{StaticResource ErrorMessage}"
-                                   Visibility="{Binding HasError}" Margin="0,12,0,0"/>
-                        <TextBlock Visibility="{Binding SigningUp}" Margin="0,14,0,0" TextWrapping="Wrap">
-                            <Run Text="{loc:Label Key=ComposeAuthTermsPrefix}"/> <Hyperlink NavigateUri="https://nuvio.tv/terms"><Run Text="{loc:Label Key=ComposeAuthTermsLink}"/></Hyperlink>
-                        </TextBlock>
-                        <Button x:Name="SubmitButton" Style="{StaticResource PrimaryButton}" Content="{Binding SubmitLabel}" Margin="0,24,0,0"
-                                Visibility="{Binding ShowPasswordFields}" AutomationProperties.AutomationId="Submit" Click="Submit" IsEnabled="{Binding CanSubmit}"/>
-                        <Button Style="{StaticResource NuvioButton}" Visibility="{Binding ShowRetry}" Content="{loc:Label Key=ActionRetry}"
-                                AutomationProperties.AutomationId="RetryRestore" Click="RetryRestore" Margin="0,12,0,0"/>
-                        <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Center" Margin="0,16,0,0"
-                                    Visibility="{Binding ShowRegistration}">
-                            <TextBlock Text="{Binding Prompt}" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{StaticResource SecondaryText}" FontSize="15.12"/>
-                            <Button Grid.Column="1" Background="Transparent" BorderThickness="0" Padding="6,0" FontFamily="{StaticResource StrongFace}"
-                                    FontWeight="SemiBold" FontSize="15.12" Command="{Binding ToggleMode}" Content="{Binding ToggleLabel}"/>
-                        </Grid>
-                        <Grid ColumnSpacing="16" Margin="0,24,0,24" MinHeight="19" Visibility="{Binding ShowPasswordFields}">
-                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
-                            <Rectangle Height="1" Fill="#1AFFFFFF"/>
-                            <TextBlock Text="{loc:Label Key=ComposeAuthOrSeparator}" Grid.Column="1" FontSize="14.04" Foreground="{StaticResource MutedText}"/>
-                            <Rectangle Height="1" Fill="#1AFFFFFF" Grid.Column="2"/>
-                        </Grid>
-                        <Button x:Name="LinkButton" Style="{StaticResource NuvioButton}" Visibility="{Binding ShowLink}" Margin="0,0,0,14"
-                                AutomationProperties.AutomationId="LinkSignIn"
-                                Content="{Binding LinkLabel}" Click="Link" IsEnabled="{Binding CanLink}"/>
-                        <Button Style="{StaticResource NuvioButton}" Content="{loc:Label Key=ComposeAuthContinueWithoutAccount}" Command="{Binding Guest}"
-                                AutomationProperties.AutomationId="Guest"/>
-                        <TextBlock Text="{loc:Label Key=ComposeAuthStoreLocally}" Foreground="{StaticResource MutedText}"
-                                   FontSize="14.04" TextWrapping="Wrap" Margin="0,14,0,0" TextAlignment="Center"/>
+        <Grid x:Name="BrandBox">
+            <ContentControl Style="{StaticResource WelcomeScene}" Background="{StaticResource WelcomeCaptionShade}"/>
+            <Grid Padding="{Binding Inset, Source={StaticResource TitleBarLayout}}" RowDefinitions="Auto,*">
+                <Image FlowDirection="LeftToRight" Source="ms-appx:///Assets/Wordmark.png" Height="44" Margin="48,36"
+                       HorizontalAlignment="Left" AutomationProperties.Name="Nuvio"/>
+                <Viewbox Grid.Row="1" StretchDirection="DownOnly" HorizontalAlignment="Left"
+                         VerticalAlignment="Bottom" Margin="48,0,40,58">
+                    <StackPanel Width="454" Spacing="{StaticResource SpaceM}">
+                        <TextBlock Style="{StaticResource WelcomeHeading}" Text="{loc:Label Key=ComposeAuthTagline}"
+                                   AutomationProperties.HeadingLevel="None"/>
+                        <TextBlock Style="{StaticResource WelcomeBody}" Text="{loc:Label Key=ComposeAuthSignUpSubtitle}"/>
                     </StackPanel>
                 </Viewbox>
+            </Grid>
+        </Grid>
+        <Grid x:Name="Pane" Grid.Column="1" RowDefinitions="Auto,*" Padding="{Binding Inset, Source={StaticResource TitleBarLayout}}">
+            <Grid ColumnDefinitions="Auto,*" Margin="24,18,24,0" ColumnSpacing="{StaticResource SpaceM}">
+                <Image FlowDirection="LeftToRight" x:Name="CompactLogo" Visibility="Collapsed" Height="32" Width="101"
+                       Source="ms-appx:///Assets/Wordmark.png" AutomationProperties.Name="Nuvio"/>
+                <Button x:Name="ServerPicker" Grid.Column="1" Style="{StaticResource SubtleButtonStyle}" HorizontalAlignment="Right" MaxWidth="308"
+                        HorizontalContentAlignment="Stretch" CornerRadius="{StaticResource UtilityOverlayCorner}"
+                        Height="{StaticResource CommandHeight}" Padding="10,0" Foreground="{StaticResource SecondaryText}"
+                        AutomationProperties.AutomationId="ServerConnection" AutomationProperties.Name="{Binding ServerLabel}"
+                        ToolTipService.ToolTip="{loc:Label Key=WindowsServerConnection}" IsEnabled="{Binding Available}" Click="ChangeServer">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource SpaceS}">
+                        <FontIcon Glyph="&#xE774;" Style="{StaticResource SectionIcon}"/>
+                        <TextBlock Grid.Column="1" Text="{Binding ServerLabel}" TextTrimming="CharacterEllipsis"
+                                   VerticalAlignment="Center" AutomationProperties.AutomationId="SelectedServer"/>
+                        <FontIcon Grid.Column="2" Glyph="&#xE70D;" FontSize="10"/>
+                    </Grid>
+                </Button>
+            </Grid>
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                          VerticalAlignment="Center" HorizontalContentAlignment="Stretch">
+                <StackPanel x:Name="FormBox" HorizontalAlignment="Center" Margin="0,24,0,48">
+                    <TextBlock Text="{Binding Heading}" AutomationProperties.HeadingLevel="Level1" TextWrapping="Wrap"
+                               Style="{StaticResource CatalogHeading}" CharacterSpacing="-24"/>
+                    <TextBlock Text="{Binding Subtitle}" Style="{StaticResource SupportingText}" Margin="0,6,0,24"/>
+                    <StackPanel x:Name="LinkPanel" Visibility="{Binding ShowLinkStatus}" Spacing="12" Margin="0,4,0,16">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Visibility="{Binding ShowCode}">
+                            <TextBlock x:Name="DeviceCode" Text="{Binding LinkCode}" FontFamily="{StaticResource StrongFace}"
+                                       FlowDirection="LeftToRight" IsTextSelectionEnabled="True" TextWrapping="Wrap"
+                                       VerticalAlignment="Center" FontSize="26" AutomationProperties.AutomationId="LinkCode"/>
+                            <Button Grid.Column="1" Style="{StaticResource DialogAction}" Click="CopyCode" Padding="16,0"
+                                    AutomationProperties.AutomationId="CopyCode" Content="{loc:Label Key=ActionCopy}"/>
+                        </Grid>
+                        <TextBlock x:Name="CopyStatus" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite"/>
+                        <TextBlock Text="{Binding LinkStatus}" TextWrapping="Wrap" Foreground="{StaticResource SecondaryText}"
+                                   AutomationProperties.LiveSetting="Polite"/>
+                    </StackPanel>
+                    <Border Style="{StaticResource AuthField}" Visibility="{Binding ShowPasswordFields}">
+                        <Grid ColumnDefinitions="20,*" ColumnSpacing="12">
+                            <Viewbox Width="20" Height="20">
+                                <Canvas Width="24" Height="24">
+                                    <Path Style="{StaticResource FieldIcon}" Data="M10 20H14C17.7712 20 19.6569 20 20.8284 18.8284C22 17.6569 22 15.7712 22 12C22 8.22876 22 6.34315 20.8284 5.17157C19.6569 4 17.7712 4 14 4H10C6.22876 4 4.34315 4 3.17157 5.17157C2 6.34315 2 8.22876 2 12C2 15.7712 2 17.6569 3.17157 18.8284C4.34315 20 6.22876 20 10 20Z M6 8L8.1589 9.79908C9.99553 11.3296 10.9139 12.0949 12 12.0949C13.0861 12.0949 14.0045 11.3296 15.8411 9.79908L18 8"/>
+                                </Canvas>
+                            </Viewbox>
+                            <TextBox x:Name="Email" Style="{StaticResource AuthTextBox}" Grid.Column="1"
+                                     FlowDirection="LeftToRight" InputScope="EmailSmtpAddress" KeyDown="InputKey" AutomationProperties.IsRequiredForForm="True"
+                                     PlaceholderText="{loc:Label Key=ComposeAuthEmail}"
+                                     AutomationProperties.Name="{loc:Label Key=ComposeAuthEmail}" AutomationProperties.AutomationId="Email"/>
+                        </Grid>
+                    </Border>
+                    <Border Style="{StaticResource AuthField}" Margin="0,12,0,0" Padding="16,0,6,0" Visibility="{Binding ShowPasswordFields}">
+                        <Grid ColumnDefinitions="20,*,40" ColumnSpacing="12">
+                            <Viewbox Width="20" Height="20">
+                                <Canvas Width="24" Height="24">
+                                    <Path Style="{StaticResource FieldIcon}" Data="M8 22H16C18.8284 22 20.2426 22 21.1213 21.1213C22 20.2426 22 18.8284 22 16C22 13.1716 22 11.7574 21.1213 10.8787C20.2426 10 18.8284 10 16 10H8C5.17157 10 3.75736 10 2.87868 10.8787C2 11.7574 2 13.1716 2 16C2 18.8284 2 20.2426 2.87868 21.1213C3.75736 22 5.17157 22 8 22Z M6 10V8C6 4.68629 8.68629 2 12 2C15.3137 2 18 4.68629 18 8V10"/>
+                                </Canvas>
+                            </Viewbox>
+                            <PasswordBox x:Name="Password" Style="{StaticResource AuthPasswordBox}" Grid.Column="1"
+                                         FlowDirection="LeftToRight" PasswordRevealMode="Hidden" KeyDown="InputKey" AutomationProperties.IsRequiredForForm="True"
+                                         PlaceholderText="{loc:Label Key=ComposeAuthPassword}"
+                                         AutomationProperties.Name="{loc:Label Key=ComposeAuthPassword}" AutomationProperties.AutomationId="Password"/>
+                            <Button x:Name="RevealButton" Grid.Column="2" Style="{StaticResource IconButton}"
+                                    Click="Reveal" AutomationProperties.AutomationId="RevealPassword" AutomationProperties.Name="{loc:Label Key=AuthShowPassword}" ToolTipService.ToolTip="{loc:Label Key=AuthShowPassword}">
+                                <Viewbox Width="21" Height="21">
+                                    <Canvas Width="24" Height="24">
+                                        <Path x:Name="ShowPassword" Style="{StaticResource FieldIcon}" Stroke="{StaticResource SecondaryText}"
+                                              Data="M12 4C7.81811 4 4.97196 6.49956 3.27489 8.70433C2.42496 9.80853 2 10.3606 2 12C2 13.6394 2.42496 14.1915 3.27489 15.2957C4.97196 17.5004 7.81811 20 12 20C16.1819 20 19.028 17.5004 20.7251 15.2957C21.575 14.1915 22 13.6394 22 12C22 10.3606 21.575 9.80853 20.7251 8.70433C19.028 6.49956 16.1819 4 12 4Z M15 12C15 13.6569 13.6569 15 12 15C10.3431 15 9 13.6569 9 12C9 10.3431 10.3431 9 12 9C13.6569 9 15 10.3431 15 12Z"/>
+                                        <Path x:Name="HidePassword" Style="{StaticResource FieldIcon}" Stroke="{StaticResource SecondaryText}" Visibility="Collapsed"
+                                              Data="M2 7C2 7 2.94141 9.19661 5 11.1288C6.61629 12.6459 8.92126 14 12 14M22 7C22 7 21.0586 9.19661 19 11.1288C18.0872 11.9856 16.9547 12.7904 15.5872 13.3287C14.5334 13.7435 13.34 14 12 14M12 14V16.5M5 11.1288L3.5 12.6288M15.5872 13.3287L17 15.5M19 11.1288L20.5 12.6288M8.41281 13.3287L7 15.5"/>
+                                    </Canvas>
+                                </Viewbox>
+                            </Button>
+                        </Grid>
+                    </Border>
+                    <TextBlock x:Name="PasswordHint" Text="{loc:Label Key=WindowsPasswordLength}" Style="{StaticResource SecondaryBody}"
+                               Visibility="Collapsed" Margin="0,8,0,0"/>
+                    <TextBlock x:Name="Validation" Style="{StaticResource ErrorMessage}" Visibility="Collapsed" Margin="0,12,0,0"/>
+                    <TextBlock x:Name="SignInError" Text="{Binding Error}" Style="{StaticResource ErrorMessage}"
+                               Visibility="{Binding HasError}" Margin="0,12,0,0"/>
+                    <TextBlock Visibility="{Binding SigningUp}" Margin="0,14,0,0" TextWrapping="Wrap">
+                        <Run Text="{loc:Label Key=ComposeAuthTermsPrefix}"/> <Hyperlink NavigateUri="https://nuvio.tv/terms"><Run Text="{loc:Label Key=ComposeAuthTermsLink}"/></Hyperlink>
+                    </TextBlock>
+                    <Button x:Name="SubmitButton" Style="{StaticResource AuthPrimaryAction}" Content="{Binding SubmitLabel}" Margin="0,18,0,0"
+                            Visibility="{Binding ShowPasswordFields}" AutomationProperties.AutomationId="Submit" Click="Submit" IsEnabled="{Binding CanSubmit}"/>
+                    <Button Style="{StaticResource WrappedDialogAction}" Visibility="{Binding ShowRetry}" Content="{loc:Label Key=ActionRetry}"
+                            AutomationProperties.AutomationId="RetryRestore" Click="RetryRestore" Margin="0,12,0,0"/>
+                    <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Center" Margin="0,10,0,0"
+                          Visibility="{Binding ShowRegistration}">
+                        <TextBlock Text="{Binding Prompt}" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{StaticResource SecondaryText}" FontSize="{StaticResource LabelSize}"/>
+                        <Button Grid.Column="1" Background="Transparent" BorderThickness="0" Padding="6,0" FontFamily="{StaticResource StrongFace}"
+                                MinHeight="40" Foreground="{StaticResource Accent}" FontWeight="SemiBold" FontSize="{StaticResource LabelSize}" Command="{Binding ToggleMode}" Content="{Binding ToggleLabel}"/>
+                    </Grid>
+                    <Grid ColumnSpacing="16" Margin="0,14,0,14" MinHeight="19" Visibility="{Binding ShowPasswordFields}">
+                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                        <Rectangle Height="1" Fill="{StaticResource FineBorder}"/>
+                        <TextBlock Text="{loc:Label Key=ComposeAuthOrSeparator}" Grid.Column="1" FontSize="{StaticResource UtilityBodySize}" Foreground="{StaticResource MutedText}"/>
+                        <Rectangle Height="1" Fill="{StaticResource FineBorder}" Grid.Column="2"/>
+                    </Grid>
+                    <Button x:Name="LinkButton" Style="{StaticResource AuthAction}" Visibility="{Binding ShowLink}" Margin="0,0,0,10"
+                            AutomationProperties.AutomationId="LinkSignIn" AutomationProperties.Name="{Binding LinkLabel}"
+                            Click="Link" IsEnabled="{Binding CanLink}">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpaceM}">
+                            <FontIcon Glyph="&#xE71B;" Style="{StaticResource SectionIcon}" Visibility="{Binding ShowPasswordFields}"/>
+                            <TextBlock Grid.Column="1" Text="{Binding LinkLabel}" TextWrapping="Wrap"/>
+                        </Grid>
+                    </Button>
+                    <Button Style="{StaticResource AuthAction}" Command="{Binding Guest}" AutomationProperties.AutomationId="Guest"
+                            AutomationProperties.Name="{loc:Label Key=ComposeAuthContinueWithoutAccount}">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpaceM}">
+                            <FontIcon Glyph="&#xE77B;" Style="{StaticResource SectionIcon}"/>
+                            <TextBlock Grid.Column="1" Text="{loc:Label Key=ComposeAuthContinueWithoutAccount}" TextWrapping="Wrap"/>
+                        </Grid>
+                    </Button>
+                    <TextBlock Text="{loc:Label Key=ComposeAuthStoreLocally}" Style="{StaticResource CaptionText}" Foreground="{StaticResource MutedText}"
+                               Margin="0,10,0,0" TextAlignment="Center"/>
+                </StackPanel>
             </ScrollViewer>
-        </Border>
+        </Grid>
     </Grid>
 </UserControl>

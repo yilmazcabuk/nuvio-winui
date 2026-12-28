@@ -4,7 +4,6 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Nuvio.Application.Localization;
 using Windows.ApplicationModel.DataTransfer;
-using Windows.Foundation;
 using Windows.System;
 using CredentialError = Nuvio.Application.Accounts.AccountService.CredentialError;
 
@@ -54,25 +53,15 @@ public sealed partial class SignInView : UserControl
 
     private void Resize(object sender, SizeChangedEventArgs args)
     {
-        var (width, height) = (args.NewSize.Width, args.NewSize.Height);
+        var width = args.NewSize.Width;
         var wide = width >= 900;
-        var scale = Math.Clamp(width / 1194d, 1d, 1.32d);
-        var pane = width < 1100 ? 460 : Math.Clamp(width * .30, 460 * scale, 720 * scale);
+        var pane = wide ? Math.Clamp(width * .42, 460, 624) : width;
         PaneWidth.Width = wide ? new GridLength(pane) : new GridLength(1, GridUnitType.Star);
-        Grid.SetColumnSpan(Pane, wide ? 1 : 2);
         Grid.SetColumn(Pane, wide ? 1 : 0);
+        Grid.SetColumnSpan(Pane, wide ? 1 : 2);
+        FormBox.Width = Math.Clamp(pane - 48, 1, 384);
         BrandBox.Visibility = wide ? Visibility.Visible : Visibility.Collapsed;
-        BrandBox.Margin = new Thickness(Math.Clamp(width * .055, 56 * scale, 128 * scale), 0, 20, 0);
-        BrandBox.Width = Math.Min(440 * scale, Math.Max(0, width - pane - BrandBox.Margin.Left - 20));
         CompactLogo.Visibility = wide ? Visibility.Collapsed : Visibility.Visible;
-        FormBox.Width = wide ? pane - 2 * Math.Clamp(pane * .14, 48, 96) : Math.Clamp(width - 60, 1, 342);
-
-        var angle = (wide ? 122d : 148d) * Math.PI / 180;
-        var dx = Math.Sin(angle);
-        var dy = -Math.Cos(angle);
-        var half = (width * dx + height * dy) / 2;
-        Wash.StartPoint = new Point(width / 2 - dx * half, height / 2 - dy * half);
-        Wash.EndPoint = new Point(width / 2 + dx * half, height / 2 + dy * half);
     }
 
     private void Reveal(object sender, RoutedEventArgs args) =>

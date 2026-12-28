@@ -87,6 +87,11 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         (ContinueWatchingAction.Details, UiStrings.Current[LabelKey.SettingsContinueWatchingClickActionDetails]),
         (ContinueWatchingAction.DetailsForUpcoming, UiStrings.Current[LabelKey.SettingsContinueWatchingClickActionDetailsUpcoming])
     ];
+    private sealed record SectionEntry(string Label, string Glyph)
+    {
+        public override string ToString() => Label;
+    }
+
     private ContinueWatchingStyle style;
     private readonly ProfileSettingsService settings;
     private readonly ProfileSettings opened;
@@ -99,8 +104,9 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
     private ProfileSettings? beforePreview;
     private Button? returnTo;
     private bool confirming;
-    private Button[] sectionLinks = [];
-    private Button? currentSection;
+    private readonly ChoiceButton TrackingLink;
+    private ChoiceButton[] sectionLinks = [];
+    private ChoiceButton? currentSection;
     private bool updatingPicker;
     private static TitleBarLayout Caption => (TitleBarLayout)Microsoft.UI.Xaml.Application.Current.Resources["TitleBarLayout"];
     internal SettingsDestination Destination { get; private set; }
@@ -118,6 +124,15 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         PrimaryButtonStyle = (Style)Resources["SettingsSaveAction"];
         SecondaryButtonStyle = CloseButtonStyle = (Style)Resources["SettingsAction"];
         if (UiStrings.Current.IsRightToLeft) FlowDirection = FlowDirection.RightToLeft;
+        AddSection(AppearanceSection, "\uE790", "JumpAppearance");
+        AddSection(HomeSection, "\uE80F", "JumpHome");
+        AddSection(ContinueWatchingSection, "\uE81C", "JumpContinueWatching");
+        AddSection(LibrarySection, "\uE8F1", "JumpLibrary");
+        AddSection(SearchSection, "\uE721", "JumpSearch");
+        AddSection(PlaybackSection, "\uE768", "JumpPlayback");
+        TrackingLink = AddSection(TrackingSection, "\uE9D9", "JumpTracking");
+        AddSection(ProfilePreferencesSection, "\uE77B", "JumpProfilePreferences");
+        AddSection(DeviceSection, "\uE7F8", "JumpDevice");
         if (tracking == null) TrackingLink.Visibility = TrackingArea.Visibility = Visibility.Collapsed;
         else Tracker.Child = new Tracking.TrackingPanel(tracking, lifetime);
         WatchingAs.Text = $"{UiStrings.Current[LabelKey.WindowsProfile]} · {profileName}";
@@ -140,6 +155,21 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         ThemePicker.ItemsSource = Themes.Select(theme => new ThemeChoice(theme)).ToArray();
         NavigationPicker.ItemsSource = NavigationChoices.Select(choice => choice.Label).ToArray();
         Populate(opened);
+    }
+
+    private ChoiceButton AddSection(TextBlock heading, string glyph, string id)
+    {
+        // Use the heading's localized text in both navigation layouts and for the automation name.
+        var link = new ChoiceButton
+        {
+            Content = new SectionEntry(heading.Text, glyph),
+            Tag = heading.Name,
+            Style = (Style)Resources["SectionLink"]
+        };
+        AutomationProperties.SetAutomationId(link, id);
+        link.Click += GoToSection;
+        Links.Children.Add(link);
+        return link;
     }
 
     private void SettingsOpened(ContentDialog sender, ContentDialogOpenedEventArgs args)
@@ -198,6 +228,9 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         });
         if (stacked == compact) return;
         stacked = compact;
+        ArrangeProfileActions();
+        SettingsHeader.Margin = compact ? new Thickness(4, 0, 4, 8) : new Thickness(12, 6, 12, 16);
+        Fields.Margin = compact ? new Thickness(4, 4, 8, 12) : new Thickness(16, 8, 14, 16);
         StackPicker(ThemePicker, compact);
         StackPicker(NavigationPicker, compact);
         StackPicker(Interval, compact);
@@ -207,12 +240,29 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         StackPicker(WatchFilter, compact);
     }
 
+    private void ArrangeProfileActions()
+    {
+        // Reclaim the space of actions hidden by guest mode or Settings search.
+        ProfileActions.ColumnDefinitions.Clear();
+        ProfileActions.RowDefinitions.Clear();
+        foreach (var button in ProfileActions.Children.OfType<FrameworkElement>().Where(child => child.Visibility == Visibility.Visible))
+        {
+            Grid.SetColumn(button, ProfileActions.ColumnDefinitions.Count);
+            Grid.SetRow(button, ProfileActions.RowDefinitions.Count);
+            if (stacked == true) ProfileActions.RowDefinitions.Add(new() { Height = GridLength.Auto });
+            else ProfileActions.ColumnDefinitions.Add(new());
+        }
+    }
+
     private static void StackPicker(ComboBox picker, bool compact)
     {
         picker.Margin = new Thickness(0, compact ? 6 : 0, 0, 0);
         Grid.SetColumn(picker, compact ? 0 : 1);
+        Grid.SetColumnSpan(picker, compact ? 2 : 1);
         Grid.SetRow(picker, compact ? 1 : 0);
         picker.HorizontalAlignment = compact ? HorizontalAlignment.Stretch : HorizontalAlignment.Right;
+        picker.MinWidth = compact ? 0 : 196;
+        picker.MaxWidth = compact ? double.PositiveInfinity : 260;
     }
 
     private void UpdateSectionHeader(bool wide, bool compact)
@@ -223,16 +273,16 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
 
     private void RefreshSections()
     {
-        sectionLinks = Links.Children.OfType<Button>().Where(button => button.Visibility == Visibility.Visible).ToArray();
+        sectionLinks = Links.Children.OfType<ChoiceButton>().Where(button => button.Visibility == Visibility.Visible).ToArray();
         updatingPicker = true;
-        SectionPicker.ItemsSource = sectionLinks.Select(button => (string)button.Content).ToArray();
+        SectionPicker.ItemsSource = sectionLinks.Select(button => button.Content).ToArray();
         updatingPicker = false;
         if (stacked is bool compact) UpdateSectionHeader(Sidebar.Visibility == Visibility.Visible, compact);
         if (sectionLinks.Length != 0) MarkSection(sectionLinks[0]);
         else currentSection = null;
     }
 
-    private void MarkSection(Button selected)
+    private void MarkSection(ChoiceButton selected)
     {
         currentSection = selected;
         updatingPicker = true;
@@ -240,19 +290,8 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         updatingPicker = false;
         foreach (var link in sectionLinks)
         {
-            if (link == selected)
-            {
-                var resources = Microsoft.UI.Xaml.Application.Current.Resources;
-                link.Background = (Brush)resources["Selection"];
-                link.Foreground = (Brush)resources["SelectionForeground"];
-            }
-            else
-            {
-                link.ClearValue(BackgroundProperty);
-                link.ClearValue(ForegroundProperty);
-            }
-            var text = (string)link.Content;
-            AutomationProperties.SetName(link, link == selected ? UiStrings.Current.Format(LabelKey.WindowsSelected, text) : text);
+            link.SetSelection(link == selected, ((SectionEntry)link.Content).Label);
+            link.Style = (Style)Resources[link.Selected ? "SelectedSectionLink" : "SectionLink"];
         }
     }
 
@@ -281,9 +320,9 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         DispatcherQueue.TryEnqueue(() => { if (IsLoaded) Jump(link, focus: true); });
     }
 
-    private void GoToSection(object sender, RoutedEventArgs args) => Jump((Button)sender, focus: true);
+    private void GoToSection(object sender, RoutedEventArgs args) => Jump((ChoiceButton)sender, focus: true);
 
-    private void Jump(Button link, bool focus)
+    private void Jump(ChoiceButton link, bool focus)
     {
         if (link.Visibility != Visibility.Visible || FindName((string)link.Tag) is not TextBlock header) return;
         UIElement anchor = header;
@@ -361,11 +400,12 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         Mark(StyleWide, SelectedWide, ContinueWatchingStyle.Wide);
         Mark(StylePoster, SelectedPoster, ContinueWatchingStyle.Poster);
 
-        void Mark(Button button, Border check, ContinueWatchingStyle choice)
+        void Mark(ChoiceButton button, Border check, ContinueWatchingStyle choice)
         {
             var active = selected == choice;
             var resources = Microsoft.UI.Xaml.Application.Current.Resources;
             button.BorderBrush = (Brush)resources[active ? "Selection" : "FineBorder"];
+            button.Background = (Brush)resources[active ? "SelectionTint" : "FieldSurface"];
             var reveal = active && check.Visibility == Visibility.Collapsed && IsLoaded;
             check.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
             if (reveal) DesktopMotion.Reveal(check);
@@ -375,7 +415,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
                 ContinueWatchingStyle.Wide => LabelKey.SettingsContinueWatchingStyleWide,
                 _ => LabelKey.SettingsContinueWatchingStyleCard
             }];
-            AutomationProperties.SetName(button, active ? UiStrings.Current.Format(LabelKey.WindowsSelected, label) : label);
+            button.SetSelection(active, label);
         }
     }
 

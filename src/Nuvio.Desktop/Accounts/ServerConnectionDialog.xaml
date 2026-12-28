@@ -14,7 +14,7 @@
     <ScrollViewer x:Name="Editor" MaxWidth="480" HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
         <StackPanel Spacing="{StaticResource SpaceM}" Padding="0,6,0,10">
             <TextBlock x:Name="AddressLabel" Text="{loc:Label Key=WindowsServerAddress}" Style="{StaticResource FieldLabel}"/>
-            <Border Style="{StaticResource AuthField}" Height="52">
+            <Border Style="{StaticResource AuthField}">
                 <TextBox x:Name="Address" Style="{StaticResource AuthTextBox}" InputScope="Url"
                          PlaceholderText="https://…" FlowDirection="LeftToRight"
                          IsSpellCheckEnabled="False" IsTextPredictionEnabled="False"

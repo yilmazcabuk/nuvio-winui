@@ -9,7 +9,7 @@ public sealed partial class SettingsDialog
 {
     private readonly Dictionary<string, UIElement> searchTargets = [];
     private double unfilteredOffset;
-    private Button? unfilteredSection;
+    private ChoiceButton? unfilteredSection;
     private string? windowsTarget;
     private string? updatesTarget;
 
@@ -59,6 +59,7 @@ public sealed partial class SettingsDialog
             Matches($"{ui[LabelKey.WindowsProfile]} {ui[LabelKey.ComposeSettingsPageAddons]} {Provider.Content}"));
         Session.Visibility = Show(!PreviewingChanges && Matches($"{ui[LabelKey.WindowsProfile]} {Session.Content}"));
         Sync.Visibility = Show(!PreviewingChanges && canSync && Matches($"{ui[LabelKey.WindowsProfile]} {Sync.Content}"));
+        ArrangeProfileActions();
         var profile = ProfileActions.Children.Any(action => action.Visibility == Visibility.Visible);
         ProfileActions.Visibility = Show(profile);
         ProfileSummary.Visibility = Show(profile || PreviewingChanges);
@@ -99,7 +100,7 @@ public sealed partial class SettingsDialog
             DeviceActions.Visibility = Show(searchTargets.ContainsKey(DeviceSection.Name));
         }
 
-        foreach (var link in Links.Children.OfType<Button>())
+        foreach (var link in Links.Children.OfType<ChoiceButton>())
         {
             var header = (TextBlock)FindName((string)link.Tag);
             link.Visibility = header.Visibility = Show(searchTargets.ContainsKey(header.Name));

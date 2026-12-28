@@ -71,12 +71,27 @@ public sealed partial class LibraryToolbar : UserControl
             filters.Add(LibraryOptions.FilterChoices.First(choice => choice.Value == settings.Filter).Label);
         if (model.LibraryGenre != null) filters.Add(model.LibraryGenre);
         FilterLabel.Text = filters.Count == 0 ? ui[LabelKey.WindowsFilters] : string.Join(" · ", filters);
-        if (filters.Count == 0) Filter.ClearValue(BackgroundProperty);
-        else Filter.Background = Brush("FieldSurface");
+        MarkTool(Filter, FilterActive, filters.Count != 0);
         Label(Filter, filters.Count == 0 ? FilterLabel.Text : $"{ui[LabelKey.WindowsFilters]} · {FilterLabel.Text}");
         var order = LibraryOptions.SortChoices.First(choice => choice.Value == settings.Sort).Label;
         SortLabel.Text = settings.Sort == LibrarySort.Default ? ui[LabelKey.SettingsContinueWatchingSortModeTitle] : order;
+        MarkTool(Sort, SortActive, settings.Sort != LibrarySort.Default);
         Label(Sort, $"{ui[LabelKey.SettingsSortTitles]} · {order}");
+    }
+
+    private static void MarkTool(Button button, FrameworkElement marker, bool active)
+    {
+        marker.Visibility = Show(active);
+        if (active)
+        {
+            button.Background = Brush("SelectionTint");
+            button.Foreground = Brush("PrimaryText");
+        }
+        else
+        {
+            button.ClearValue(BackgroundProperty);
+            button.ClearValue(ForegroundProperty);
+        }
     }
 
     private void SelectKind(object sender, RoutedEventArgs args) =>
@@ -160,16 +175,17 @@ public sealed partial class LibraryToolbar : UserControl
     private void UpdateMode()
     {
         (ListView ? GridMode : ListMode).ClearValue(BackgroundProperty);
-        (ListView ? ListMode : GridMode).Background = Brush("FineBorder");
-        GridMode.Foreground = Brush(ListView ? "MutedText" : "PrimaryText");
-        ListMode.Foreground = Brush(ListView ? "PrimaryText" : "MutedText");
+        (ListView ? ListMode : GridMode).Background = Brush("Selection");
+        GridMode.Foreground = Brush(ListView ? "SecondaryText" : "SelectionForeground");
+        ListMode.Foreground = Brush(ListView ? "SelectionForeground" : "SecondaryText");
         Label(GridMode, UiStrings.Current[LabelKey.WindowsGridView], !ListView);
         Label(ListMode, UiStrings.Current[LabelKey.WindowsListView], ListView);
     }
 
     private static void Label(Button button, string label, bool selected = false)
     {
-        AutomationProperties.SetName(button, selected ? UiStrings.Current.Format(LabelKey.WindowsSelected, label) : label);
+        if (button is ChoiceButton choice) choice.SetSelection(selected, label);
+        else AutomationProperties.SetName(button, label);
         ToolTipService.SetToolTip(button, label);
     }
 

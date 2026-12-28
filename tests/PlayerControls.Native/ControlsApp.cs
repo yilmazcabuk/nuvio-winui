@@ -22,7 +22,8 @@ public partial class App : Microsoft.UI.Xaml.Application
         if (!layout && command is not [_, "--check-player-controls" or "--check-player-controls-rtl"
             or "--check-routes" or "--check-windows-shell" or "--check-profile-restore"
             or "--check-navigation" or "--check-navigation-rtl" or "--check-motion"
-            or "--check-updates" or "--check-updates-rtl" or "--check-design-system" or "--design-system"])
+            or "--check-updates" or "--check-updates-rtl" or "--check-design-system" or "--design-system"
+            or "--capture-design-screens"])
         {
             Exit();
             return;
@@ -43,6 +44,12 @@ public partial class App : Microsoft.UI.Xaml.Application
         PlayerView? view = null;
         try
         {
+            if (command[1] == "--capture-design-screens")
+            {
+                await DesignScreens.CaptureAsync(window, results);
+                Environment.ExitCode = 0;
+                return;
+            }
             if (command[1] == "--check-design-system")
             {
                 await DesignGallery.CheckAsync(window, results);

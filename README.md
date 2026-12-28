@@ -6,7 +6,7 @@ This is the Windows client rewrite in C# and WinUI 3. The [solution](Nuvio.slnx)
 
 ## Design system
 
-Explore the [WinUI design system](docs/design-system.md) and [visual reference](docs/reference/winui/design-system.png). Run `./tools/Show-DesignSystem.ps1` to try the shared controls in all twelve profile themes. The isolated gallery leaves accounts and preferences untouched.
+Explore the [WinUI design system](docs/design-system.md) and [visual reference](docs/reference/winui/design-system.png). Run `./tools/Show-DesignSystem.ps1` to try the shared controls in all twelve profile themes. Use `-Screens` to render desktop and compact previews of sign-in, Home, Settings and Library with offline sample data. Both modes leave your accounts and preferences untouched.
 
 ## Build on Windows x64
 

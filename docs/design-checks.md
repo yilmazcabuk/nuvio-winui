@@ -47,7 +47,9 @@ The `--check-routes` fixture covers Back, focus, add-on confirmation, outside cl
 
 ### Verification
 
-The [design system gallery](design-system.md) passed 23 native checks, including live palette changes on existing controls, pointer and pressed states, pure black, simulated Windows contrast colors and validation. The English gallery reference was captured at 150% scaling. The x64 publish check found all four design dictionaries and confirmed the gallery was absent from the client.
+The [design system gallery](design-system.md) passed 36 native checks, including live palette changes on existing controls and selection backgrounds, pointer and pressed states, pure black, simulated Windows contrast colors, validation and compact layout. The English gallery references were captured at 150% scaling. The x64 publish check found all four design dictionaries and the welcome artwork and confirmed the gallery was absent from the client.
+
+Run `./tools/Show-DesignSystem.ps1 -Screens` to capture five production views at 1200 × 780 and 420 × 700 effective pixels without shell chrome. At the reference text size, the compact sign-in form must fit including the local storage note, password reveal and server picker. Guest Home must keep both actions in view. Check the section icons against the Settings labels and confirm that active Library filters remain visible when the toolbar collapses.
 
 The design system also passed the [Windows design regression checks](windows-design-verification.md). The Release suite passed 1,142 tests. The native host passed 458 interaction and appearance checks, including English and Arabic navigation, Settings, player and update flows. Its layout matrix passed 180 cases across 30 languages for update preferences, a synthetic release and Windows settings. The outside-click check uses WinUI hit testing on the margin and invokes the corresponding button through UI Automation. The test host uses simulated data for accounts, services and playback.
 

@@ -16,6 +16,7 @@
     <SolidColorBrush x:Key="AccentForeground" Color="#000000"/>
     <SolidColorBrush x:Key="Selection" Color="{StaticResource DefaultAccent}"/>
     <SolidColorBrush x:Key="SelectionForeground" Color="#000000"/>
+    <SolidColorBrush x:Key="SelectionTint" Color="#1FF4F6FA"/>
     <SolidColorBrush x:Key="PrimaryText" Color="#F5F7FB"/>
     <SolidColorBrush x:Key="SecondaryText" Color="#BAC3D1"/>
     <SolidColorBrush x:Key="MutedText" Color="#A0ABBC"/>
@@ -32,6 +33,9 @@
     <SolidColorBrush x:Key="FieldSurface" Color="#0FFFFFFF"/>
     <SolidColorBrush x:Key="ErrorText" Color="#FF9999"/>
     <SolidColorBrush x:Key="FineBorder" Color="#25FFFFFF"/>
+    <SolidColorBrush x:Key="DividerBrush" Color="#18FFFFFF"/>
+    <x:String x:Key="PlayGlyph">&#xE768;</x:String>
+    <x:String x:Key="DetailsGlyph">&#xE946;</x:String>
 
     <!-- Effective pixels. Windows handles DPI and text scaling. -->
     <x:Double x:Key="SpaceXS">4</x:Double>
@@ -64,6 +68,7 @@
     <x:Double x:Key="PageHeadingSize">24</x:Double>
     <x:Double x:Key="UtilityTitleSize">28</x:Double>
     <x:Double x:Key="CatalogHeadingSize">34</x:Double>
+    <x:Double x:Key="WelcomeHeadingSize">44</x:Double>
     <!-- Media type already includes the desktop 1.08 factor. -->
     <x:Double x:Key="MediaMetadataSize">15.12</x:Double>
     <x:Double x:Key="MediaBodySize">17.28</x:Double>

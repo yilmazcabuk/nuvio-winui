@@ -261,7 +261,22 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         var stacked = local && HeroInfo.MaxWidth < 500 && (!shortWindow || pagerSpace == 0);
         FeaturedActions.Orientation = stacked ? Orientation.Vertical : Orientation.Horizontal;
         FeaturedActions.Margin = new Thickness(0, shortWindow ? 12 : 24, 0, 0);
-        PlayLocal.MaxWidth = stacked ? HeroInfo.MaxWidth : Math.Max(0, HeroInfo.MaxWidth - 166);
+        // In short windows the pager leaves room for just one row of actions.
+        var inline = local && !stacked;
+        var compactDetails = inline && HeroInfo.MaxWidth < 500;
+        DetailsLabel.Visibility = compactDetails ? Visibility.Collapsed : Visibility.Visible;
+        if (compactDetails)
+        {
+            ViewDetails.Width = ViewDetails.Height;
+            ViewDetails.Padding = default;
+        }
+        else
+        {
+            ViewDetails.ClearValue(WidthProperty);
+            ViewDetails.ClearValue(PaddingProperty);
+        }
+        ViewDetails.MaxWidth = compactDetails ? ViewDetails.Height : inline ? HeroInfo.MaxWidth * .45 : HeroInfo.MaxWidth;
+        PlayLocal.MaxWidth = inline ? Math.Max(0, HeroInfo.MaxWidth - ViewDetails.MaxWidth - FeaturedActions.Spacing) : HeroInfo.MaxWidth;
         FeatureExtras.Visibility = shortWindow ? Visibility.Collapsed : Visibility.Visible;
         TitleArtwork.Width = HeroInfo.MaxWidth * .74;
         TitleArtwork.MaxHeight = shortWindow ? 56 : 120;
@@ -269,11 +284,33 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
             plain ? DesignMetrics.Size("CatalogHeadingSize") : DesignMetrics.MediaHeadingSize);
         Heading.MaxLines = shortWindow ? 1 : plain ? 2 : 3;
         Shelves.Margin = new Thickness(rail + gutter, 14, 0, 24);
-        EmptyState.Margin = new Thickness(rail + gutter, shortWindow ? 68 : 84, gutter, shortWindow ? 8 : 30);
+        ResizeWelcome(width, height, rail, shortWindow);
         if (active == HomeTab) Full.Margin = new Thickness(0, shortWindow ? 10 : 32, inset, 0);
         Dots.Margin = new Thickness(0, 0, inset - 4, 32);
         Alert.Margin = new Thickness(rail + gutter, UsesSidebar ? 16 : 72, gutter, 16);
         UpdatePagerVisibility();
+    }
+
+    private void ResizeWelcome(double width, double height, double rail, bool shortWindow)
+    {
+        var content = width - rail;
+        var stackGuestActions = content < 820;
+        GuestScene.Background = Brush(stackGuestActions ? "WelcomeCompactShade" : "WelcomeShade");
+        // Keep the sun above the stacked actions even on a tall, narrow window.
+        GuestScene.Padding = new Thickness(0, 0, 0, stackGuestActions ? Math.Max(height * .27, height - width) : 0);
+        var welcomeInset = Math.Max(24, content * .07);
+        EmptyState.Margin = new Thickness(rail + welcomeInset, shortWindow ? 68 : 84, welcomeInset, shortWindow ? 8 : 48);
+        EmptyState.VerticalAlignment = stackGuestActions ? VerticalAlignment.Bottom : VerticalAlignment.Center;
+        GuestHeading.FontSize = DesignMetrics.Size(content < 650 ? "CatalogHeadingSize" : "WelcomeHeadingSize");
+        GuestHint.MaxWidth = stackGuestActions ? 320 : double.PositiveInfinity;
+        GuestCopy.Width = stackGuestActions ? Math.Clamp(content - 2 * welcomeInset, 1, 420) : Math.Min(590, content * .5);
+        GuestVideo.MaxWidth = stackGuestActions ? GuestCopy.Width : GuestCopy.Width * .5;
+        Grid.SetColumnSpan(GuestVideo, stackGuestActions ? 2 : 1);
+        Grid.SetColumnSpan(GuestProvider, stackGuestActions ? 2 : 1);
+        Grid.SetColumn(GuestProvider, stackGuestActions ? 0 : 1);
+        Grid.SetRow(GuestProvider, stackGuestActions ? 1 : 0);
+        GuestVideo.HorizontalAlignment = GuestProvider.HorizontalAlignment =
+            stackGuestActions ? HorizontalAlignment.Stretch : HorizontalAlignment.Left;
     }
 
     private bool NeedsCompactPager(double width) =>
@@ -345,7 +382,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
                 var dot = new ChoiceButton
                 {
                     Style = DesignMetrics.Style("IconButton"), Tag = index,
-                    Content = new Border { Background = Brush("PrimaryText"), Height = 8, CornerRadius = new(4) }
+                    Content = new Border { Height = 8, CornerRadius = new(4) }
                 };
                 dot.Click += (_, _) => SelectFeatured((int)dot.Tag);
                 Dots.Children.Add(dot);

@@ -111,13 +111,15 @@ public sealed partial class HomeView
         }
         hasFeatured = populated;
         var transition = new Storyboard { FillBehavior = FillBehavior.Stop };
+        var contrast = Nuvio.Desktop.Settings.ProfileAppearance.Contrast.HighContrast;
         for (var index = 0; index < Dots.Children.Count; index++)
         {
             var dot = (ChoiceButton)Dots.Children[index];
             var pill = (Border)dot.Content;
             var selected = model.SelectedIndex == index;
             var width = selected ? 32 : 8;
-            var opacity = Nuvio.Desktop.Settings.ProfileAppearance.Contrast.HighContrast ? 1 : selected ? .92 : .35;
+            var opacity = selected || contrast ? 1 : .46;
+            pill.Background = Brush(selected && !contrast ? "Accent" : "PrimaryText");
             if (ShowingHome && DesktopMotion.Enabled && pill.ActualWidth > 0 && pill.ActualWidth != width)
             {
                 DesktopMotion.Tween(transition, pill, "Width", pill.ActualWidth, width, DesktopMotion.Slow, dependent: true);

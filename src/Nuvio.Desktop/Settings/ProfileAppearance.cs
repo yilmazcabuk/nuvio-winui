@@ -14,9 +14,9 @@ internal static class ProfileAppearance
     private static readonly Dictionary<UIElementType, string[]> ContrastRoles = new()
     {
         [UIElementType.Window] = ["Surface", "ElevatedSurface", "PosterSurface", "FieldSurface",
-            "ArtworkCaption", "BackdropScrim", "PlayerControlsSurface", "PlayerButtonSurface", "PlayerTrack"],
+            "SelectionTint", "ArtworkCaption", "BackdropScrim", "PlayerControlsSurface", "PlayerButtonSurface", "PlayerTrack"],
         [UIElementType.WindowText] = ["PrimaryText", "SecondaryText", "MutedText", "FineBorder", "ErrorText",
-            "PlayerInk", "ImdbRatingText", "TmdbRatingText"],
+            "PlayerInk", "ImdbRatingText", "TmdbRatingText", "DividerBrush"],
         [UIElementType.Highlight] = ["Accent", "AccentPointerOver", "AccentPressed", "Selection", "PlayerSelection"],
         [UIElementType.HighlightText] = ["AccentForeground", "SelectionForeground", "PlayerSelectionInk"]
     };
@@ -41,6 +41,7 @@ internal static class ProfileAppearance
                 "Surface" => background,
                 "ElevatedSurface" => palette.Elevated,
                 "PosterSurface" => palette.Card,
+                "SelectionTint" => Color.FromArgb(normal.A, palette.Accent.R, palette.Accent.G, palette.Accent.B),
                 "Accent" or "AccentPointerOver" or "AccentPressed" or "Selection" => palette.Accent,
                 "AccentForeground" or "SelectionForeground" => foreground,
                 _ => normal

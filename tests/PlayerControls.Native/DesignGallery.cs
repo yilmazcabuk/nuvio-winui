@@ -32,29 +32,68 @@ public sealed partial class DesignGallery : UserControl
         Palette.ItemsSource = themes.Select(theme => new ThemeChoice(theme)).ToArray();
         Palette.SelectedIndex = 0;
         Editor.TextChanging += (_, _) => Save.IsEnabled = !string.IsNullOrWhiteSpace(Editor.Text);
+        SizeChanged += (_, args) => ArrangeGallery(args.NewSize.Width);
     }
 
     internal static DesignGallery Show(Window window)
     {
-        var gallery = new DesignGallery { Width = 1120 };
+        var gallery = new DesignGallery { MaxWidth = 1120 };
         window.Title = "Nuvio design system";
         window.Content = new ScrollViewer
         {
             Content = gallery,
-            HorizontalContentAlignment = HorizontalAlignment.Center,
-            HorizontalScrollMode = ScrollMode.Auto,
-            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
+            HorizontalContentAlignment = HorizontalAlignment.Stretch,
+            HorizontalScrollMode = ScrollMode.Disabled,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
             Background = gallery.Background
         };
         gallery.Loaded += (_, _) =>
         {
             var scale = gallery.XamlRoot.RasterizationScale;
             var work = DisplayArea.GetFromWindowId(window.AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
-            window.AppWindow.ResizeClient(new(Math.Min((int)(gallery.Width * scale), work.Width - 64),
-                Math.Min((int)Math.Ceiling(gallery.ActualHeight * scale), work.Height - 96)));
+            window.AppWindow.ResizeClient(new(Math.Min((int)(gallery.MaxWidth * scale), work.Width - 64),
+                Math.Min((int)Math.Ceiling(800 * scale), work.Height - 96)));
         };
         window.Activate();
         return gallery;
+    }
+
+    private void ArrangeGallery(double width)
+    {
+        var compact = width < 740;
+        Page.Padding = compact ? new(16, 20, 16, 20) : new(32, 24, 32, 24);
+        Grid.SetColumnSpan(Heading, compact ? 2 : 1);
+        Grid.SetRow(Appearance, compact ? 1 : 0);
+        Grid.SetColumn(Appearance, compact ? 0 : 1);
+        Grid.SetColumnSpan(Appearance, compact ? 2 : 1);
+        Appearance.Margin = new(0, compact ? 16 : 0, 0, 0);
+        Scene.Background = (Brush)App.Current.Resources[compact ? "WelcomeCompactShade" : "WelcomeShade"];
+        Scene.Padding = new(0, 0, 0, compact ? 110 : 0);
+        Feature.FontSize = compact ? DesignMetrics.Size("CatalogHeadingSize") : DesignMetrics.MediaHeadingSize;
+        FeatureInfo.Margin = compact ? new(20, 150, 20, 24) : new(36, 24, 36, 24);
+        Actions.Orientation = width < 390 ? Orientation.Vertical : Orientation.Horizontal;
+        Play.Padding = Details.Padding = compact ? new(16, 0, 16, 0) : new(23, 0, 23, 0);
+
+        var stacked = width < 864;
+        Grid.SetColumnSpan(Fonts, stacked ? 3 : 1);
+        Split.Visibility = stacked ? Visibility.Collapsed : Visibility.Visible;
+        Grid.SetRow(Controls, stacked ? 1 : 0);
+        Grid.SetColumn(Controls, stacked ? 0 : 2);
+        Grid.SetColumnSpan(Controls, stacked ? 3 : 1);
+        Samples.RowSpacing = stacked ? DesignMetrics.Size("SpaceXXL") : 0;
+
+        var columns = width >= 1100 ? 8 : width >= 592 ? 4 : 2;
+        if (Colors.ColumnDefinitions.Count == columns) return;
+        Colors.ColumnDefinitions.Clear();
+        Colors.RowDefinitions.Clear();
+        for (var i = 0; i < columns; i++) Colors.ColumnDefinitions.Add(new());
+        for (var i = 0; i < Colors.Children.Count; i++)
+        {
+            if (i % columns == 0) Colors.RowDefinitions.Add(new() { Height = GridLength.Auto });
+            var sample = (FrameworkElement)Colors.Children[i];
+            Grid.SetRow(sample, i / columns);
+            Grid.SetColumn(sample, i % columns);
+        }
     }
 
     private static TextBlock Label(string style, string text) => new() { Style = DesignMetrics.Style(style), Text = text };
@@ -63,6 +102,7 @@ public sealed partial class DesignGallery : UserControl
     {
         var brush = (SolidColorBrush)App.Current.Resources[key];
         var value = Label("CaptionText", "");
+        value.IsTextSelectionEnabled = true;
         swatches.Add((brush, value));
         var sample = new StackPanel
         {
@@ -74,8 +114,6 @@ public sealed partial class DesignGallery : UserControl
                 Label("MediaTitle", key), value
             }
         };
-        Grid.SetColumn(sample, Colors.ColumnDefinitions.Count);
-        Colors.ColumnDefinitions.Add(new());
         Colors.Children.Add(sample);
     }
 
@@ -161,10 +199,12 @@ public sealed partial class DesignGallery : UserControl
         await Task.Delay(300);
         Check(view.Play.ActualHeight == 48 && Math.Abs(view.Save.ActualHeight - 40) < 1 &&
             view.Editor.ActualHeight >= 40 && view.Save.CornerRadius.TopLeft == 4, "Media and utility action sizes");
-        Check(view.Feature.FontSize == DesignMetrics.MediaHeadingSize && !view.Feature.IsTextTrimmed,
-            "Display heading uses the desktop scale once");
+        Check(view.Feature.FontSize == (view.ActualWidth < 740 ? DesignMetrics.Size("CatalogHeadingSize") :
+            DesignMetrics.MediaHeadingSize) && !view.Feature.IsTextTrimmed, "Display heading uses the appropriate scale once");
         Check(view.swatches.All(s => s.Value.Text.Length == 7), "All color readouts initialized");
         var accent = (SolidColorBrush)view.Save.Background;
+        var tint = (SolidColorBrush)App.Current.Resources["SelectionTint"];
+        var opacity = tint.Color.A;
         var surface = (SolidColorBrush)view.Background;
         var original = surface.Color;
         var bitmap = new RenderTargetBitmap();
@@ -178,6 +218,8 @@ public sealed partial class DesignGallery : UserControl
                   view.Save.Foreground == (Brush)App.Current.Resources["AccentForeground"] &&
                   ((SolidColorBrush)App.Current.Resources["AccentPressed"]).Color.Equals(accent.Color),
                 $"{theme} updates realized buttons in place");
+            Check(tint.Color.A == opacity && opacity is > 0 and < 255 && tint.Color.R == accent.Color.R &&
+                  tint.Color.G == accent.Color.G && tint.Color.B == accent.Color.B, $"{theme} tints selection without hiding its surface");
         }
 
         foreach (var state in new[] { "PointerOver", "Pressed" })
@@ -195,7 +237,8 @@ public sealed partial class DesignGallery : UserControl
         ProfileAppearance.ApplyContrast(role => role is UIElementType.Window or UIElementType.HighlightText
             ? Microsoft.UI.Colors.White : Microsoft.UI.Colors.Black);
         Check(surface.Color.Equals(Microsoft.UI.Colors.White) && accent.Color.Equals(Microsoft.UI.Colors.Black) &&
-              ((SolidColorBrush)App.Current.Resources["BackdropScrim"]).Color.Equals(surface.Color),
+              ((SolidColorBrush)App.Current.Resources["BackdropScrim"]).Color.Equals(surface.Color) &&
+              tint.Color.Equals(surface.Color) && ((SolidColorBrush)App.Current.Resources["DividerBrush"]).Color.Equals(accent.Color),
             "Contrast mode covers artwork and preserves highlight roles");
         view.Reset(view, new());
         Check(surface.Color.Equals(original) && ((SolidColorBrush)App.Current.Resources["BackdropScrim"]).Color.A == 0,
@@ -207,6 +250,17 @@ public sealed partial class DesignGallery : UserControl
         view.Editor.Text = "Next episode";
         view.ApplyTitle(view, new());
         Check(view.Save.IsEnabled && view.Feature.Text == view.Editor.Text, "A valid title updates the display heading");
+
+        view.Reset(view, new());
+        var scale = view.XamlRoot.RasterizationScale;
+        window.AppWindow.ResizeClient(new((int)(420 * scale), (int)(700 * scale)));
+        await Task.Delay(250);
+        var scroll = (ScrollViewer)window.Content;
+        Check(Math.Abs(view.ActualWidth - 420) < 1 && scroll.ScrollableWidth == 0 && !view.Feature.IsTextTrimmed &&
+            view.Colors.ColumnDefinitions.Count == 2 && Grid.GetRow(view.Controls) == 1 &&
+            Grid.GetRow(view.Appearance) == 1, "Compact gallery stacks sections and swatches without horizontal scrolling");
+        await bitmap.RenderAsync(view);
+        await Integration.UpdatesDialog.SaveImage(bitmap, Path.Combine(AppContext.BaseDirectory, "design-system-compact.png"));
 
         void Check(bool passed, string message)
         {
