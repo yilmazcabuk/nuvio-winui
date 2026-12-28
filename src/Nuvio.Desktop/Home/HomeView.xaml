@@ -185,7 +185,7 @@
             <Setter Property="Height" Value="324"/>
             <Setter Property="ItemsPanel">
                 <Setter.Value>
-                    <ItemsPanelTemplate><ItemsStackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+                    <ItemsPanelTemplate><ItemsStackPanel Orientation="Horizontal" Loaded="RouteShelfWheel"/></ItemsPanelTemplate>
                 </Setter.Value>
             </Setter>
         </Style>
