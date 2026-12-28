@@ -33,6 +33,8 @@ public sealed record TitleDetails(LibraryTitle Title, EpisodeDetails[] Episodes)
                 Name = string.IsNullOrWhiteSpace(display.Name) ? Title.Name : display.Name,
                 Poster = display.Poster ?? Title.Poster,
                 Background = display.Background ?? Title.Background,
+                Logo = display.Logo ?? Title.Logo,
+                Status = display.Status ?? Title.Status,
                 ReleaseInfo = display.ReleaseInfo ?? Title.ReleaseInfo,
                 Description = display.Description ?? Title.Description,
                 Runtime = display.Runtime ?? Title.Runtime,

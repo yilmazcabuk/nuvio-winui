@@ -202,6 +202,32 @@ public sealed class AddonStreamProviderTests
     }
 
     [Fact]
+    public async Task CatalogPreviewsKeepValidatedLogoStatusAndYearRanges()
+    {
+        const string page = """
+            {"metas":[
+                {"id":"one","name":"Show","logo":"https://art.test/title.png","status":" Ended ",
+                 "releaseInfo":"2016–2025","year":2016,"runtime":65,"imdbRating":8.6},
+                {"id":"two","name":"Other","logo":"file:///private.png","status":"https://private.test","year":2026},
+                {"id":"three","name":"Third","logo":"https://abc@art.test/test.png","year":12,"imdbRating":0}
+            ]}
+            """;
+        using var provider = new AddonStreamProvider(new MockHandler((_, _) => Json(page)));
+        var titles = await provider.ReadCatalogAsync(Manifest, new("series", "top", false), default);
+        Assert.Equal("https://art.test/title.png", titles[0].Logo);
+        Assert.Equal("Ended", titles[0].Status);
+        Assert.Equal("2016–2025", titles[0].ReleaseInfo);
+        Assert.Equal("1h 5m", titles[0].Runtime);
+        Assert.Equal(8.6f, titles[0].ImdbRating);
+        Assert.Equal("2026", titles[1].ReleaseInfo);
+        Assert.Null(titles[1].Logo);
+        Assert.Null(titles[1].Status);
+        Assert.Null(titles[2].Logo);
+        Assert.Null(titles[2].ReleaseInfo);
+        Assert.Null(titles[2].ImdbRating);
+    }
+
+    [Fact]
     public async Task CatalogUsesValidatedLandscapePostersWhenBackgroundIsUnavailable()
     {
         const string page = """

@@ -22,6 +22,7 @@ public sealed record LibraryTitle(string ContentId, string ContentType, string N
     public string? Poster { get; init; }
     public string PosterShape { get; init; } = "POSTER";
     public string? Background { get; init; }
+    public string? Logo { get; init; }
     public string? Description { get; init; }
     public string? ReleaseInfo { get; init; }
     public string? OriginalLanguage { get; init; }

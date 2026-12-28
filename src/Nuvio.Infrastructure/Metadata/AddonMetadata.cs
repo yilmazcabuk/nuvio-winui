@@ -3,7 +3,6 @@ using System.Text.Json;
 using Nuvio.Application.Streams;
 using Nuvio.Domain.Accounts;
 using Nuvio.Domain.Metadata;
-using Nuvio.Domain.Playback;
 
 namespace Nuvio.Infrastructure.Streams;
 
@@ -37,15 +36,7 @@ internal static partial class AddonPayload
                     Label(extras[video.VideoId], "description"), Score(extras[video.VideoId], "rating"))).ToArray();
         }
 
-        var display = new LibraryTitle(title.ContentId, title.ContentType, Label(item, "name") ?? title.Name)
-        {
-            Poster = Artwork(item, "poster"), Background = Backdrop(item),
-            Description = Label(item, "description"), ReleaseInfo = Label(item, "releaseInfo"),
-            OriginalLanguage = ContentLanguage.Resolve(
-                Text(item, "originalLanguage") ?? Text(item, "original_language") ?? Text(item, "language"),
-                Text(item, "country")),
-            Runtime = Label(item, "runtime"), ImdbRating = Score(item, "imdbRating"), Genres = Genres(item)
-        };
+        var display = ReadTitle(item, title.ContentId, title.ContentType, Label(item, "name") ?? title.Name);
         return new(display, episodes)
         {
             Trailer = ReadTrailer(item),

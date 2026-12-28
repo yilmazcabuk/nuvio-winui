@@ -85,26 +85,31 @@ internal static partial class AddonPayload
             var kind = Text(item, "type");
             if (!ValidId(id) || name is null || kind != null && LibraryTitle.NormalizeCatalogType(kind) != type)
                 continue;
-            var rating = Value(item, "imdbRating").ToString();
-            titles.Add(new LibraryTitle(id, type, name)
-            {
-                Poster = Artwork(item, "poster"),
-                Background = Backdrop(item),
-                PosterShape = Label(item, "posterShape")?.ToUpperInvariant() ?? "POSTER",
-                Description = Label(item, "description"),
-                ReleaseInfo = Label(item, "releaseInfo"),
-                OriginalLanguage = ContentLanguage.Resolve(
-                    Text(item, "originalLanguage") ?? Text(item, "original_language") ?? Text(item, "language"),
-                    Text(item, "country")),
-                Runtime = Label(item, "runtime"),
-                ImdbRating = float.TryParse(rating, NumberStyles.Float, CultureInfo.InvariantCulture, out var score)
-                    && score is >= 0 and <= 10 ? score : null,
-                Genres = Genres(item)
-            });
+            titles.Add(ReadTitle(item, id, type, name));
             if (titles.Count == 100) break;
         }
         return new(titles, consumed);
     }
+
+    // The catalog preview and the full metadata endpoint share the same display fields.
+    private static LibraryTitle ReadTitle(JsonElement item, string id, string type, string name) => new(id, type, name)
+    {
+        Poster = Artwork(item, "poster"),
+        Background = Backdrop(item),
+        Logo = Artwork(item, "logo"),
+        PosterShape = Label(item, "posterShape")?.ToUpperInvariant() ?? "POSTER",
+        Description = Label(item, "description"),
+        Status = Label(item, "status"),
+        ReleaseInfo = Label(item, "releaseInfo") ??
+            (Number(item, "year", out var year) && year is >= 1000 and <= 9999 ? year.ToString(CultureInfo.InvariantCulture) : null),
+        OriginalLanguage = ContentLanguage.Resolve(
+            Text(item, "originalLanguage") ?? Text(item, "original_language") ?? Text(item, "language"),
+            Text(item, "country")),
+        Runtime = Label(item, "runtime") ??
+            (Number(item, "runtime", out var minutes) && minutes > 0 ? minutes.ToString(CultureInfo.InvariantCulture) : null),
+        ImdbRating = Score(item, "imdbRating"),
+        Genres = Genres(item)
+    };
 
     internal static IReadOnlyList<Episode> Episodes(JsonElement root)
     {

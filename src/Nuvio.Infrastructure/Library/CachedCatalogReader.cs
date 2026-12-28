@@ -50,6 +50,8 @@ public sealed class CachedCatalogReader
                 Poster = Artwork(item.Poster),
                 PosterShape = item.PosterShape ?? "POSTER",
                 Background = Artwork(item.Background),
+                Logo = Artwork(item.Logo),
+                Status = item.Status,
                 Description = item.Description,
                 ReleaseInfo = item.ReleaseInfo,
                 Runtime = item.Runtime,
@@ -82,5 +84,6 @@ public sealed class CachedCatalogReader
     private sealed record Meta(
         string Id, string Type, string Name, string? Poster = null, string? PosterShape = null,
         string? Background = null, string? Description = null, string? ReleaseInfo = null,
-        float? ImdbRating = null, string[]? Genres = null, string? Runtime = null);
+        float? ImdbRating = null, string[]? Genres = null, string? Runtime = null,
+        string? Logo = null, string? Status = null);
 }

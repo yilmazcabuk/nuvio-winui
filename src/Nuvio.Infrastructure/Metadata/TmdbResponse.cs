@@ -50,7 +50,7 @@ internal static class TmdbResponse
             Poster = Image(json, "poster_path", "w500"), Background = Image(json, "backdrop_path", "original"),
             Description = Text(json, "overview"), Runtime = runtime is > 0 ? runtime.Value.ToString(CultureInfo.InvariantCulture) : null,
             Genres = Names(Rows(json, "genres")), OriginalLanguage = Text(json, "original_language"),
-            ReleaseInfo = release is { Length: >= 4 } ? release[..4] : null
+            Status = Text(json, "status"), ReleaseInfo = release is { Length: >= 4 } ? release[..4] : null
         };
         return new(display, [])
         {

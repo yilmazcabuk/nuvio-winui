@@ -3,6 +3,24 @@ namespace Nuvio.Tests.Details;
 public sealed class MetadataTests
 {
     [Fact]
+    public async Task DetailsFillMissingHeroFieldsWithoutErasingExistingArtwork()
+    {
+        using var fixture = new MetadataFixture();
+        await fixture.ConnectAsync();
+        fixture.Payload = """
+            {"meta":{"name":"Show","logo":"file:///invalid.png","status":"Continuing","runtime":50,"imdbRating":8.1}}
+            """;
+        var preview = fixture.Title with { Logo = "https://art.test/logo.png", ReleaseInfo = "2022–" };
+        var title = (await fixture.Service().LoadAsync(preview)).Data.Title;
+        Assert.Equal(preview.Logo, title.Logo);
+        Assert.Equal(preview.ReleaseInfo, title.ReleaseInfo);
+        Assert.Equal("Continuing", title.Status);
+        Assert.Equal("50m", title.Runtime);
+        Assert.Equal(8.1f, title.ImdbRating);
+        Assert.Null(preview.Status);
+    }
+
+    [Fact]
     public async Task DirectTrailerWinsOverWebLinkWithoutAcceptingOtherProtocolsOrCredentials()
     {
         using var f = new MetadataFixture();

@@ -80,7 +80,7 @@ public sealed partial class NativeAccountTests
     {
         var (_, profile) = await OpenFirstProfileAsync();
         const string id = "movie/#?%:ß";
-        var movie = new LibraryTitle(id, "movie", "Eclipse") { Runtime = "75", AddedAt = 20 };
+        var movie = new LibraryTitle(id, "movie", "Eclipse") { Runtime = "75", Logo = "https://art.test/logo.png", AddedAt = 20 };
         handler.Reply(Profiles);
         handler.Reply("", HttpStatusCode.Unauthorized);
         handler.Reply(Tokens.Replace("\"access\"", "\"new-token\""));
@@ -92,6 +92,7 @@ public sealed partial class NativeAccountTests
         var sent = put.Data.GetProperty("items")[0];
         Assert.Equal(id, sent.GetProperty("content_id").GetString());
         Assert.False(sent.TryGetProperty("runtime", out _));
+        Assert.False(sent.TryGetProperty("logo", out _));
         handler.Reply(Profiles);
         handler.Reply("", HttpStatusCode.NoContent);
         await profile.DeleteAsync(1, id, default);
