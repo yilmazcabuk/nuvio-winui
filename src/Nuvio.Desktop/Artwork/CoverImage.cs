@@ -68,6 +68,16 @@ public sealed partial class CoverImage : UserControl
     public bool FitToBounds { get; set; }
     public event Action<bool>? PictureChanged;
 
+    // The Home pager can keep the outgoing frame during its short transition without a second decode.
+    internal bool CopyPictureTo(Image destination)
+    {
+        if (_image.Source == null) return false;
+        destination.Stretch = _image.Stretch;
+        destination.HorizontalAlignment = _image.HorizontalAlignment;
+        destination.Source = _image.Source;
+        return true;
+    }
+
     private static readonly SemaphoreSlim PendingLoads = new(6);
     private readonly Image _image = new() { Stretch = Stretch.UniformToFill };
     private CancellationTokenSource? _request;

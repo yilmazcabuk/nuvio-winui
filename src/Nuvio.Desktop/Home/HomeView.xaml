@@ -57,7 +57,8 @@
         </DataTemplate>
         <DataTemplate x:Key="Poster">
             <StackPanel Width="176" Margin="0,0,10,12" Spacing="9" AutomationProperties.Name="{Binding Name}">
-                <Grid Width="176" Height="264" CornerRadius="12" Background="{StaticResource PosterSurface}">
+                <Grid Width="176" Height="264" CornerRadius="12" Background="{StaticResource PosterSurface}"
+                      PointerEntered="LiftCard" PointerExited="LowerCard" Unloaded="ResetCard">
                     <FontIcon Glyph="&#xE714;" FontSize="36" Foreground="{StaticResource MutedText}"/>
                     <art:CoverImage SourcePath="{Binding Cover}" VideoPath="{Binding VideoPath}" DecodeWidth="352"/>
                     <ProgressBar Visibility="{Binding HasProgress}" Minimum="0" Maximum="100"
@@ -69,7 +70,7 @@
         </DataTemplate>
         <DataTemplate x:Key="ContinueCard">
             <Grid Width="346" Height="195" Margin="{Binding Layout.Size.Spacing}" CornerRadius="12"
-                  PointerEntered="LiftContinuation" PointerExited="LowerContinuation" Unloaded="ResetContinuation"
+                  PointerEntered="LiftCard" PointerExited="LowerCard" Unloaded="ResetCard"
                   Background="{StaticResource PosterSurface}" AutomationProperties.Name="{Binding ContinuationName}">
                 <FontIcon Glyph="&#xE714;" FontSize="36" Foreground="{StaticResource MutedText}"/>
                 <art:CoverImage Landscape="{Binding ContinuationImage}" VideoPath="{Binding VideoPath}" DecodeWidth="692"
@@ -97,13 +98,14 @@
                                Opacity=".72" TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
                 <ProgressBar Visibility="{Binding HasProgress}" Minimum="0" Maximum="100" Height="3"
+                             Loaded="ShowProgress" DataContextChanged="RebindProgress"
                              Margin="9,0,9,4" Value="{Binding Percent}" VerticalAlignment="Bottom"
                              Foreground="{StaticResource Accent}" Background="#4D000000"/>
             </Grid>
         </DataTemplate>
         <DataTemplate x:Key="ContinueWide">
             <Grid Width="{Binding Layout.Size.Width}" Height="{Binding Layout.Size.Height}" Margin="{Binding Layout.Size.Spacing}"
-                  PointerEntered="LiftContinuation" PointerExited="LowerContinuation" Unloaded="ResetContinuation"
+                  PointerEntered="LiftCard" PointerExited="LowerCard" Unloaded="ResetCard"
                   ColumnDefinitions="Auto,*" Background="{StaticResource ElevatedSurface}" CornerRadius="12"
                   BorderBrush="#26FFFFFF" BorderThickness="1.5" AutomationProperties.Name="{Binding ContinuationName}">
                 <Grid Width="{Binding Layout.Size.Strip}" Background="{StaticResource PosterSurface}">
@@ -132,6 +134,7 @@
                     </StackPanel>
                     <StackPanel Grid.Row="2" Spacing="4" Visibility="{Binding HasProgress}">
                         <ProgressBar Minimum="0" Maximum="100" Height="{Binding Layout.Size.Progress}" Value="{Binding Percent}"
+                                     Loaded="ShowProgress" DataContextChanged="RebindProgress"
                                      Foreground="{StaticResource Accent}" Background="#1AFFFFFF"/>
                         <TextBlock Text="{Binding WatchedLabel}" FontSize="{Binding Layout.Size.ProgressLabel}"
                                    Foreground="{StaticResource SecondaryText}"/>
@@ -141,7 +144,7 @@
         </DataTemplate>
         <DataTemplate x:Key="ContinuePoster">
             <StackPanel Width="176" Margin="{Binding Layout.Size.Spacing}" Spacing="8"
-                        PointerEntered="LiftContinuation" PointerExited="LowerContinuation" Unloaded="ResetContinuation"
+                        PointerEntered="LiftCard" PointerExited="LowerCard" Unloaded="ResetCard"
                         AutomationProperties.Name="{Binding ContinuationName}">
                 <Grid Height="261" CornerRadius="12" Background="{StaticResource PosterSurface}">
                     <FontIcon Glyph="&#xE714;" FontSize="36" Foreground="{StaticResource MutedText}"/>
@@ -156,6 +159,7 @@
                     <Border Visibility="{Binding HasProgress}" Background="{StaticResource ElevatedSurface}" CornerRadius="10"
                             VerticalAlignment="Bottom" Margin="10" Padding="6">
                         <ProgressBar Minimum="0" Maximum="100" Value="{Binding Percent}" Height="{Binding Layout.Size.Progress}"
+                                     Loaded="ShowProgress" DataContextChanged="RebindProgress"
                                      Foreground="{StaticResource Accent}" Background="#29FFFFFF"/>
                     </Border>
                 </Grid>
@@ -235,7 +239,13 @@
             <Grid Visibility="{Binding Populated}">
                 <Grid x:Name="Artwork" VerticalAlignment="Top" IsHitTestVisible="False"
                       Margin="{Binding BackdropMargin, Source={StaticResource TitleBarLayout}}">
-                    <art:CoverImage Landscape="{Binding Featured.Backdrop}" VideoPath="{Binding Featured.VideoPath}" DecodeWidth="1920"/>
+                    <Grid x:Name="BackdropLayer">
+                        <Image x:Name="PreviousImage" Opacity="0" FlowDirection="LeftToRight" IsHitTestVisible="False">
+                            <Image.RenderTransform><TranslateTransform x:Name="PreviousOffset"/></Image.RenderTransform>
+                        </Image>
+                        <art:CoverImage x:Name="HeroImage" Landscape="{Binding Featured.Backdrop}"
+                                        VideoPath="{Binding Featured.VideoPath}" DecodeWidth="1920"/>
+                    </Grid>
                     <Rectangle>
                         <Rectangle.Fill>
                             <LinearGradientBrush EndPoint="1,0">
@@ -431,7 +441,7 @@
                                  IsHitTestVisible="False" Margin="12,0" Foreground="{StaticResource Accent}"
                                  AutomationProperties.Name="{loc:Label Key=ComposeNavSearch}"/>
                 </Grid>
-                <Grid Visibility="{Binding SearchNotice}" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                <Grid x:Name="SearchHint" Visibility="{Binding SearchNotice}" ColumnDefinitions="*,Auto" ColumnSpacing="10">
                     <TextBlock Text="{Binding SearchMessage}" TextWrapping="Wrap" VerticalAlignment="Center"
                                Foreground="{StaticResource SecondaryText}" AutomationProperties.LiveSetting="Polite"/>
                     <Button Grid.Column="1" Content="{Binding ProviderLabel}" Click="ConfigureProvider" Padding="12,0"
@@ -475,13 +485,19 @@
                 <Button Style="{StaticResource DialogAction}" Content="{loc:Label Key=CollectionsHeader}" Click="ManageCollections"
                         AutomationProperties.AutomationId="CollectionsLink" Padding="18,0"/>
             </StackPanel>
-            <TextBlock Grid.Row="2" Visibility="{Binding NoResults}" Text="{loc:Label Key=CatalogEmptyTitle}" Foreground="{StaticResource SecondaryText}"/>
+            <TextBlock x:Name="EmptyResults" Grid.Row="2" Visibility="{Binding NoResults}" Text="{loc:Label Key=CatalogEmptyTitle}" Foreground="{StaticResource SecondaryText}"/>
             <GridView Grid.Row="2" x:Name="ResultGrid" ItemsSource="{Binding Results}" ItemTemplate="{StaticResource Poster}" IsItemClickEnabled="True"
                       ItemContainerStyle="{StaticResource PosterItem}" ItemClick="Inspect" SelectionMode="None" AutomationProperties.Name="{loc:Label Key=WindowsTitles}"/>
         </Grid>
         <Grid Grid.Row="1" x:Name="Navigation" ColumnDefinitions="Auto,Auto" HorizontalAlignment="Center" VerticalAlignment="Top"
               CornerRadius="32" Padding="4" Margin="0,10,0,0" AutomationProperties.AutomationId="Navigation"
               PointerEntered="EnterNavigation" PointerExited="LeaveNavigation" GotFocus="NavigationFocus" LostFocus="NavigationBlur">
+            <Border x:Name="Frost" Grid.ColumnSpan="2" Margin="-4" CornerRadius="32" Background="{StaticResource NavigationFrost}"
+                    IsHitTestVisible="False" Opacity="0"/>
+            <Border x:Name="SidebarSelection" Height="38" Width="38" Background="{StaticResource Selection}"
+                    Visibility="Collapsed" CornerRadius="14" VerticalAlignment="Center" IsHitTestVisible="False">
+                <Border.RenderTransform><TranslateTransform x:Name="SelectionOffset"/></Border.RenderTransform>
+            </Border>
             <StackPanel x:Name="Tabs" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <Button x:Name="HomeTab" Style="{StaticResource NavigationButton}" Click="Navigate"
                         ToolTipService.ToolTip="{loc:Label Key=ComposeNavHome}" AutomationProperties.Name="{loc:Label Key=ComposeNavHome}"

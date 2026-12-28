@@ -8,6 +8,8 @@ public sealed partial class HomeView
 {
     private bool updatingFilters;
     private CatalogShelf? selectedCatalog;
+    private (string Query, bool HasItems)? shownSearch;
+    private bool searchRevealQueued;
 
     private void BrowseCatalog(object sender, RoutedEventArgs args)
     {
@@ -41,7 +43,42 @@ public sealed partial class HomeView
 
     private void FilterChanged(object sender, SelectionChangedEventArgs args)
     {
-        if (!updatingFilters) ApplyFilters();
+        if (updatingFilters) return;
+        ApplyFilters();
+        if (IsLoaded && Discover.Visibility == Visibility.Visible) RevealResults();
+    }
+
+    private void RevealSearchResults()
+    {
+        // The model signals busy, results and the empty state separately during one query change.
+        if (searchRevealQueued || !IsLoaded) return;
+        searchRevealQueued = DispatcherQueue.TryEnqueue(ShowSearchGroup);
+    }
+
+    private void ShowSearchGroup()
+    {
+        searchRevealQueued = false;
+        var query = Query.Text.Trim();
+        if (active != SearchTab || query.Length == 0)
+        {
+            if (shownSearch != null && active == SearchTab) RevealResults();
+            shownSearch = null;
+            return;
+        }
+        if (model.SearchProgress == Visibility.Visible && model.Results.Count == 0) return;
+        // A provider can append several batches for the same query. Reveal the group only once.
+        var key = (query, model.Results.Count != 0);
+        if (shownSearch == key) return;
+        shownSearch = key;
+        RevealResults();
+    }
+
+    private void RevealResults()
+    {
+        if (covered || !IsLoaded) return;
+        if (model.SearchNotice == Visibility.Visible) DesktopMotion.Reveal(SearchHint);
+        if (model.Results.Count > 0) DesktopMotion.Reveal(ResultGrid);
+        else if (model.NoResults == Visibility.Visible) DesktopMotion.Reveal(EmptyResults);
     }
 
     private void ApplyFilters()

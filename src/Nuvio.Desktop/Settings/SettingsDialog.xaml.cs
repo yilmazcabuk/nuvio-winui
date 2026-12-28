@@ -187,7 +187,7 @@ public sealed partial class SettingsDialog : ContentDialog
     private void GoToSection(object sender, RoutedEventArgs args)
     {
         if (sender is not Button { Tag: string name } || FindName(name) is not FrameworkElement header) return;
-        header.StartBringIntoView(new BringIntoViewOptions { VerticalAlignmentRatio = 0, AnimationDesired = false });
+        header.StartBringIntoView(new BringIntoViewOptions { VerticalAlignmentRatio = 0, AnimationDesired = DesktopMotion.Enabled });
     }
 
     private void Populate(ProfileSettings value)
@@ -242,7 +242,9 @@ public sealed partial class SettingsDialog : ContentDialog
             var accent = (SolidColorBrush)resources["Accent"];
             button.Background = active ? new SolidColorBrush(accent.Color) { Opacity = 0.08 } : (Brush)resources["FieldSurface"];
             button.BorderThickness = new Thickness(0);
+            var reveal = active && check.Visibility == Visibility.Collapsed && IsLoaded;
             check.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
+            if (reveal) DesktopMotion.Reveal(check);
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetItemStatus(button, active ? "Selected" : "");
         }
     }

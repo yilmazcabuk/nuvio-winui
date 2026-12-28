@@ -37,15 +37,7 @@ public sealed partial class HomeView
         ReleaseInfo.IsEnabled = !string.IsNullOrWhiteSpace(update?.Notes);
         bannerRelease = update;
         SetReleaseLabel(ReleaseLabel.ActualWidth);
-        if (reveal && preferences.AnimationsEnabled)
-        {
-            var visual = Microsoft.UI.Xaml.Hosting.ElementCompositionPreview.GetElementVisual(ReleaseBanner);
-            var fade = visual.Compositor.CreateScalarKeyFrameAnimation();
-            fade.InsertKeyFrame(0, 0);
-            fade.InsertKeyFrame(1, 1);
-            fade.Duration = TimeSpan.FromMilliseconds(180);
-            visual.StartAnimation("Opacity", fade);
-        }
+        if (reveal) DesktopMotion.Reveal(ReleaseBanner, offsetY: -4);
         AutomationProperties.SetItemStatus(Avatar, update == null ? "" : UpdatesLink.Text);
     }
 }

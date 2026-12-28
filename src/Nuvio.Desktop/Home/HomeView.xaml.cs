@@ -36,7 +36,6 @@ public sealed partial class HomeView : UserControl
         finally { openDialog = null; }
     }
     private readonly DispatcherTimer rotation = new();
-    private readonly global::Windows.UI.ViewManagement.UISettings preferences = new();
     private bool settingsOpen;
     private bool reading;
     private bool covered;
@@ -68,11 +67,13 @@ public sealed partial class HomeView : UserControl
         this.model = model;
         settingsPicker = new WindowsSettingsPicker(owner);
         InitializeComponent();
+        HeroImage.PictureChanged += ShowHeroImage;
         TitleArtwork.PictureChanged += available =>
         {
             // Reserve no space for a missing logo. The text remains readable until decoding succeeds.
             TitleArtwork.Height = available ? 120 : 0;
             TextHeading.Visibility = available ? Visibility.Collapsed : Visibility.Visible;
+            if (available && ShowingHome) DesktopMotion.Reveal(TitleArtwork);
         };
         ShadeText(Heading, HeadingShadow, 6);
         ShadeText(Synopsis, SynopsisShadow, 3);
@@ -84,12 +85,21 @@ public sealed partial class HomeView : UserControl
         UpdateCatalogFilters();
         rotation.Tick += (_, _) =>
         {
-            if (Dots.Children.Count > 1 && model.Settings.Current.CanRotate(preferences.AnimationsEnabled))
-                model.Select((model.SelectedIndex + 1) % Dots.Children.Count);
+            if (Dots.Children.Count > 1 && model.Settings.Current.CanRotate(DesktopMotion.Enabled))
+                SelectFeatured((model.SelectedIndex + 1) % Dots.Children.Count, automatic: true);
         };
         SizeChanged += (_, _) => LayoutNavigation();
-        Loaded += (_, _) => ApplyPreferences();
-        Unloaded += (_, _) => { rotation.Stop(); DismissResume(); };
+        Loaded += (_, _) =>
+        {
+            DesktopMotion.SystemSettings.AnimationsEnabledChanged += MotionChanged;
+            ApplyPreferences();
+        };
+        Unloaded += (_, _) =>
+        {
+            DesktopMotion.SystemSettings.AnimationsEnabledChanged -= MotionChanged;
+            rotation.Stop();
+            DismissResume();
+        };
         Feed.ViewChanged += (_, _) =>
         {
             UpdatePagerVisibility();
@@ -106,6 +116,7 @@ public sealed partial class HomeView : UserControl
                 ApplyPreferences();
             if (string.IsNullOrEmpty(change.PropertyName) || change.PropertyName == nameof(model.Featured))
                 RefreshDots();
+            if (change.PropertyName == nameof(model.NoResults)) RevealSearchResults();
             Alert.IsOpen = model.Error.Length > 0;
         };
         ShowPage(HomeTab);
@@ -141,13 +152,14 @@ public sealed partial class HomeView : UserControl
     {
         covered = value;
         if (covered) { StopPreview(); DismissResume(); }
+        else UpdateArtworkMotion();
         ScheduleRotation();
     }
 
     private void ScheduleRotation()
     {
         rotation.Stop();
-        if (IsLoaded && !settingsOpen && !covered && !reading && model.Settings.Current.CanRotate(preferences.AnimationsEnabled) &&
+        if (IsLoaded && !settingsOpen && !covered && !reading && model.Settings.Current.CanRotate(DesktopMotion.Enabled) &&
             ReferenceEquals(active, HomeTab) && Dots.Children.Count > 1 &&
             Feed.VerticalOffset < Hero.Height / 2 &&
             FocusManager.GetFocusedElement(XamlRoot) is not Button { FocusState: FocusState.Keyboard })
@@ -191,6 +203,7 @@ public sealed partial class HomeView : UserControl
         var scroll = visual.Compositor.CreateExpressionAnimation("feed.Translation.Y");
         scroll.SetReferenceParameter("feed", feedMotion);
         visual.StartAnimation("Translation.Y", scroll);
+        UpdateArtworkMotion();
     }
 
     private bool UsesSidebar => ActualWidth >= 768 && model.Settings.Current.DesktopNavigation == DesktopNavigationLayout.Sidebar;
@@ -210,6 +223,7 @@ public sealed partial class HomeView : UserControl
         var baseline = Math.Clamp(width * .56, 460, 640);
         Hero.Height = baseline + Math.Max(0, height - baseline) * wide;
         Artwork.Height = Math.Max(Hero.Height, height) - Artwork.Margin.Top;
+        UpdateArtworkMotion();
         HeroInfo.Margin = new Thickness(rail + inset, 0, 32, 40 + 152 * wide);
         HeroInfo.MaxWidth = Math.Min(Math.Max(0, content - inset - 32) * (content < 650 ? 1 : .58), 760);
         TitleArtwork.Width = HeroInfo.MaxWidth * .74;
@@ -236,8 +250,10 @@ public sealed partial class HomeView : UserControl
 
     private void ShowPage(Button page)
     {
+        var changed = active != null && active != page;
         if (!ReferenceEquals(page, HomeTab)) { StopPreview(); DismissResume(); }
-        if (ReferenceEquals(active, HomeTab) && ReferenceEquals(page, HomeTab)) Feed.ChangeView(null, 0, null);
+        if (ReferenceEquals(active, HomeTab) && ReferenceEquals(page, HomeTab))
+            Feed.ChangeView(null, 0, null, !DesktopMotion.Enabled);
         active = page;
         LayoutNavigation();
         var home = ReferenceEquals(HomeTab, page);
@@ -251,6 +267,7 @@ public sealed partial class HomeView : UserControl
         else Query.Text = "";
         model.Search(Query.Text, search);
         UpdateCatalogFilters();
+        if (changed) DesktopMotion.Reveal(home ? Front : Library, offsetY: 5);
         ScheduleRotation();
     }
 
@@ -270,18 +287,11 @@ public sealed partial class HomeView : UserControl
                     Height = PagerHeight, Tag = index,
                     Content = new Border { Background = Brush("PrimaryText"), Height = 8, CornerRadius = new(4) }
                 };
-                dot.Click += (_, _) => model.Select((int)dot.Tag);
+                dot.Click += (_, _) => SelectFeatured((int)dot.Tag);
                 Dots.Children.Add(dot);
             }
         }
-        for (var index = 0; index < count; index++)
-        {
-            var dot = (Button)Dots.Children[index];
-            var selected = model.SelectedIndex == index;
-            dot.Width = selected ? 40 : 16;
-            ((Border)dot.Content).Width = selected ? 32 : 8;
-            AutomationProperties.SetName(dot, model.Shelf[index].Name);
-        }
+        UpdatePager();
         ScheduleRotation();
     }
 
@@ -310,7 +320,7 @@ public sealed partial class HomeView : UserControl
         rotation.Stop();
         var previous = model.Settings.Current;
         var dialog = new SettingsDialog(model.Settings, settingsPicker, model.ProfileName, model.CanSync,
-            preferences.AnimationsEnabled, model.Lifetime, model.Tracking)
+            DesktopMotion.Enabled, model.Lifetime, model.Tracking)
         {
             XamlRoot = XamlRoot, IsGuest = model.SignedIn == Visibility.Collapsed,
             PrimaryButtonText = model.ProviderLabel, SecondaryButtonText = model.SignOutLabel

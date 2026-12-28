@@ -70,31 +70,28 @@ public sealed partial class HomeView
     {
         var offset = ResumeOffset.Y;
         motion?.Stop();
-        if (!preferences.AnimationsEnabled)
+        if (!DesktopMotion.Enabled)
         {
             ResumeOffset.Y = 0;
             if (!show) ResumePanel.Visibility = Visibility.Collapsed;
             return;
         }
 
-        var transition = motion = new Storyboard();
-        var duration = new Duration(TimeSpan.FromMilliseconds(show ? 400 : 300));
-        Add(ResumeOffset, "Y", show ? 160 : offset, show ? 0 : 160);
-        Add(ResumePanel, "Opacity", show ? 0 : 1, show ? 1 : 0);
-        if (!show) transition.Completed += (_, _) => ResumePanel.Visibility = Visibility.Collapsed;
-        transition.Begin();
-
-        void Add(DependencyObject target, string property, double from, double to)
+        var transition = motion = new Storyboard { FillBehavior = FillBehavior.Stop };
+        var duration = show ? DesktopMotion.Slow : offset > 0 ? DesktopMotion.Normal : 300;
+        var distance = Math.Max(160, ResumePanel.ActualHeight + 24);
+        ResumeOffset.Y = 0;
+        DesktopMotion.Tween(transition, ResumeOffset, "Y", show ? distance : offset,
+            show ? 0 : Math.Max(offset, distance), duration, spline: DesktopMotion.FastOutSlowIn());
+        DesktopMotion.Tween(transition, ResumePanel, "Opacity", show ? 0 : 1, show ? 1 : 0,
+            duration, spline: DesktopMotion.FastOutSlowIn());
+        transition.Completed += (_, _) =>
         {
-            var animation = new DoubleAnimation
-            {
-                From = from, To = to, Duration = duration,
-                EasingFunction = new CubicEase { EasingMode = show ? EasingMode.EaseOut : EasingMode.EaseIn }
-            };
-            Storyboard.SetTarget(animation, target);
-            Storyboard.SetTargetProperty(animation, property);
-            transition.Children.Add(animation);
-        }
+            if (motion != transition) return;
+            motion = null;
+            if (!show) ResumePanel.Visibility = Visibility.Collapsed;
+        };
+        transition.Begin();
     }
 
     private void DragResume(object sender, ManipulationDeltaRoutedEventArgs args)
@@ -106,8 +103,18 @@ public sealed partial class HomeView
 
     private void ReleaseResume(object sender, ManipulationCompletedRoutedEventArgs args)
     {
-        if (ResumeOffset.Y > 80) DismissResume(animate: true);
-        else ResumeOffset.Y = 0;
+        var offset = ResumeOffset.Y;
+        if (offset > 80) DismissResume(animate: true);
+        else
+        {
+            ResumeOffset.Y = 0;
+            if (offset > 0 && DesktopMotion.Enabled)
+            {
+                motion = new Storyboard { FillBehavior = FillBehavior.Stop };
+                DesktopMotion.Tween(motion, ResumeOffset, "Y", offset, 0, DesktopMotion.Fast, spline: DesktopMotion.FastOutSlowIn());
+                motion.Begin();
+            }
+        }
         args.Handled = true;
     }
 }

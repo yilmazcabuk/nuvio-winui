@@ -66,8 +66,10 @@ public sealed partial class HomeView
     private void RefreshSearches()
     {
         var searches = model.Settings.RecentSearches;
+        var hidden = RecentQueries.Visibility == Visibility.Collapsed;
         RecentQueries.Visibility = Query.Visibility == Visibility.Visible && string.IsNullOrWhiteSpace(Query.Text) &&
             searches.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        if (hidden && RecentQueries.Visibility == Visibility.Visible) DesktopMotion.Reveal(RecentQueries);
         if (ReferenceEquals(renderedSearches, searches)) return;
         renderedSearches = searches;
         QueryChips.Children.Clear();

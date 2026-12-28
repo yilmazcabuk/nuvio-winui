@@ -26,7 +26,7 @@ public sealed partial class HomeView
 
     private async Task HoverAsync(DetailService service)
     {
-        if (preview == null || covered || settingsOpen || !preferences.AnimationsEnabled ||
+        if (preview == null || covered || settingsOpen || !DesktopMotion.Enabled ||
             active != HomeTab || model.Featured?.Entry is not { File: null } entry) return;
         StopPreview();
         hover = CancellationTokenSource.CreateLinkedTokenSource(model.Lifetime);

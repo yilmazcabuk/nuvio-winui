@@ -10,6 +10,8 @@ namespace Nuvio.Desktop.Home;
 public sealed partial class HomeView
 {
     private Storyboard? navigationMotion;
+    private Storyboard? selectionMotion, surfaceMotion;
+    private double selectionTarget;
     private double navigationTarget;
     private bool? frostedNavigation;
     private bool hoveringNavigation;
@@ -36,15 +38,32 @@ public sealed partial class HomeView
 
         var tint = (SolidColorBrush)Resources["NavigationSelection"];
         tint.Color = ((SolidColorBrush)Brush("Accent")).Color;
+        SidebarSelection.Visibility = side ? Visibility.Visible : Visibility.Collapsed;
+        ResizeNavigation();
+        MoveSelection(side);
         foreach (var item in new[] { HomeTab, SearchTab, LibraryTab })
         {
             var selected = ReferenceEquals(active, item);
-            if (selected) item.Background = side ? Brush("Selection") : tint;
+            if (selected && !side) item.Background = tint;
             else item.ClearValue(BackgroundProperty);
             item.Foreground = selected ? Brush(side ? "SelectionForeground" : "PrimaryText") : Brush("SecondaryText");
             item.CornerRadius = new CornerRadius(side ? 14 : 24);
         }
-        ResizeNavigation();
+    }
+
+    private void MoveSelection(bool side)
+    {
+        // The sidebar stack is centered as a unit, including its fourth (settings) button.
+        var step = HomeTab.Height + Tabs.Spacing;
+        var target = side ? (Tabs.Children.IndexOf(active) - (Tabs.Children.Count - 1) / 2d) * step : 0;
+        if (target == selectionTarget) return;
+        var start = SelectionOffset.Y;
+        selectionMotion?.Stop();
+        selectionTarget = SelectionOffset.Y = target;
+        if (!side || start == 0 || !DesktopMotion.Enabled) return;
+        selectionMotion = new Storyboard { FillBehavior = FillBehavior.Stop };
+        DesktopMotion.Tween(selectionMotion, SelectionOffset, "Y", start, target, DesktopMotion.Fast);
+        selectionMotion.Begin();
     }
 
     private void ResizeNavigation()
@@ -67,7 +86,8 @@ public sealed partial class HomeView
     private void SetTabWidth(double width, bool expand)
     {
         // Only animate the 64px label reveal. Resizes and sidebar transitions settle immediately.
-        var animate = Math.Abs(width - navigationTarget) == 64 && IsLoaded && preferences.AnimationsEnabled;
+        var animate = Math.Abs(width - navigationTarget) == 64 && IsLoaded && DesktopMotion.Enabled;
+        var fraction = Math.Clamp((HomeTab.ActualWidth - Math.Min(navigationTarget, width)) / 64, 0, 1);
         navigationTarget = width;
         var from = HomeTab.ActualWidth;
         navigationMotion?.Stop();
@@ -82,8 +102,8 @@ public sealed partial class HomeView
         foreach (var button in buttons) Add(button, "Width", from, width);
         foreach (var label in labels)
         {
-            Add(label, "MaxWidth", expand ? 0 : 64, expand ? 64 : 0);
-            Add(label, "Opacity", expand ? 0 : 1, expand ? 1 : 0);
+            Add(label, "MaxWidth", 64 * fraction, expand ? 64 : 0);
+            Add(label, "Opacity", fraction, expand ? 1 : 0);
         }
         transition.Completed += (_, _) =>
         {
@@ -94,18 +114,9 @@ public sealed partial class HomeView
         };
         transition.Begin();
 
-        void Add(FrameworkElement target, string property, double start, double end)
-        {
-            var animation = new DoubleAnimation
-            {
-                From = start, To = end, Duration = TimeSpan.FromMilliseconds(320),
-                EnableDependentAnimation = property != "Opacity",
-                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut }
-            };
-            Storyboard.SetTarget(animation, target);
-            Storyboard.SetTargetProperty(animation, property);
-            transition.Children.Add(animation);
-        }
+        void Add(FrameworkElement target, string property, double start, double end) =>
+            DesktopMotion.Tween(transition, target, property, start, end, 320,
+                dependent: property != "Opacity", spline: DesktopMotion.FastOutSlowIn());
     }
 
     private void UpdateNavigationSurface()
@@ -114,8 +125,16 @@ public sealed partial class HomeView
             (active == HomeTab && Feed.VerticalOffset > 35);
         bool? next = UsesSidebar ? null : frosted;
         if (frostedNavigation == next) return;
+        var animate = next.HasValue && frostedNavigation.HasValue && IsLoaded && DesktopMotion.Enabled;
         frostedNavigation = next;
-        Navigation.Background = next == null ? null : (Brush)Resources[frosted ? "NavigationFrost" : "NavigationSurface"];
+        Navigation.Background = next == null ? null : (Brush)Resources["NavigationSurface"];
+        var from = Frost.Opacity;
+        surfaceMotion?.Stop();
+        Frost.Opacity = next == true ? 1 : 0;
+        if (!animate) return;
+        surfaceMotion = new Storyboard { FillBehavior = FillBehavior.Stop };
+        DesktopMotion.Tween(surfaceMotion, Frost, "Opacity", from, Frost.Opacity, 320, spline: DesktopMotion.FastOutSlowIn());
+        surfaceMotion.Begin();
     }
 
     private void EnterNavigation(object sender, PointerRoutedEventArgs args)

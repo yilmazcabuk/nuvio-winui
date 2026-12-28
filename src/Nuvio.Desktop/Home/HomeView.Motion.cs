@@ -1,0 +1,135 @@
+using Microsoft.UI.Composition;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Hosting;
+using Microsoft.UI.Xaml.Media.Animation;
+using Windows.UI.ViewManagement;
+
+namespace Nuvio.Desktop.Home;
+
+public sealed partial class HomeView
+{
+    private CompositionPropertySet? artworkParameters;
+    private Storyboard? pagerMotion, outgoingMotion;
+    private float incomingOffset;
+    private bool hasFeatured;
+    private bool ShowingHome => IsLoaded && !covered && !settingsOpen && active == HomeTab;
+
+    private void MotionChanged(UISettings sender, object args) => DispatcherQueue.TryEnqueue(() =>
+    {
+        if (!IsLoaded) return;
+        if (!DesktopMotion.Enabled) StopPreview();
+        UpdateArtworkMotion();
+        ScheduleRotation();
+    });
+
+    private void UpdateArtworkMotion()
+    {
+        if (feedMotion == null || Front.ActualHeight <= 0 || Hero.Height <= 0) return;
+        if (artworkParameters == null)
+        {
+            // Keep the text and gradients attached to the feed. Only the image lags behind
+            // the scroll, with no per-frame callbacks to the UI thread.
+            ElementCompositionPreview.SetIsTranslationEnabled(BackdropLayer, true);
+            var layer = ElementCompositionPreview.GetElementVisual(BackdropLayer);
+            var compositor = layer.Compositor;
+            ElementCompositionPreview.GetElementVisual(Artwork).Clip = compositor.CreateInsetClip();
+            artworkParameters = compositor.CreatePropertySet();
+            artworkParameters.InsertScalar("height", 0);
+            artworkParameters.InsertScalar("strength", 0);
+            const string distance = "Clamp(-feed.Translation.Y, 0.0, layout.height)";
+            Follow("Translation.Y", $"{distance} * 0.38 * layout.strength");
+            var scale = $"(1.0 + Min(0.30, {distance} * 0.0001) * layout.strength)";
+            Follow("Scale", $"Vector3({scale}, {scale}, 1.0)");
+
+            void Follow(string property, string expression)
+            {
+                var animation = compositor.CreateExpressionAnimation(expression);
+                animation.SetReferenceParameter("feed", feedMotion);
+                animation.SetReferenceParameter("layout", artworkParameters);
+                layer.StartAnimation(property, animation);
+            }
+        }
+        ElementCompositionPreview.GetElementVisual(BackdropLayer).CenterPoint =
+            new((float)Front.ActualWidth / 2, (float)Artwork.Height / 2, 0);
+        var wide = Math.Clamp(Front.ActualWidth / Front.ActualHeight * 9 / 16 - 1, 0, 1);
+        artworkParameters.InsertScalar("height", (float)Hero.Height);
+        artworkParameters.InsertScalar("strength", DesktopMotion.Enabled ? (float)(1 - wide) : 0);
+    }
+
+    private void SelectFeatured(int index, bool automatic = false)
+    {
+        if (index == model.SelectedIndex || index >= Dots.Children.Count) return;
+        var delta = index - model.SelectedIndex;
+        // Choose the nearest copy in the circular pager. Auto-advance always goes forward.
+        if (automatic) delta = 1;
+        else if (2 * delta >= Dots.Children.Count) delta -= Dots.Children.Count;
+        else if (-2 * delta > Dots.Children.Count) delta += Dots.Children.Count;
+        var distance = Math.Sign(delta) * (float)Front.ActualWidth;
+        var animate = ShowingHome && DesktopMotion.Enabled;
+        incomingOffset = animate ? distance * .055f : 0;
+        outgoingMotion?.Stop();
+        outgoingMotion = null;
+        PreviousImage.Source = null;
+        if (animate && HeroImage.CopyPictureTo(PreviousImage))
+        {
+            var motion = outgoingMotion = new Storyboard { FillBehavior = FillBehavior.Stop };
+            DesktopMotion.Tween(motion, PreviousImage, "Opacity", 1, 0, DesktopMotion.Slow);
+            DesktopMotion.Tween(motion, PreviousOffset, "X", 0, -incomingOffset, DesktopMotion.Slow);
+            motion.Completed += (_, _) =>
+            {
+                if (motion != outgoingMotion) return;
+                PreviousImage.Source = null;
+                outgoingMotion = null;
+            };
+            motion.Begin();
+        }
+        model.Select(index);
+        if (animate) DesktopMotion.Reveal(HeroInfo, DesktopMotion.Slow, offsetX: distance * .18f);
+    }
+
+    private void ShowHeroImage(bool ready)
+    {
+        if (!ready) return;
+        // CoverImage rejects stale decodes. A slow or missing poster must never hold up the text.
+        if (ShowingHome) DesktopMotion.Reveal(HeroImage,
+            incomingOffset == 0 ? DesktopMotion.Normal : DesktopMotion.Slow, offsetX: incomingOffset);
+        incomingOffset = 0;
+    }
+
+    private void UpdatePager()
+    {
+        var populated = model.Featured != null;
+        if (!hasFeatured && populated && ShowingHome)
+        {
+            DesktopMotion.Reveal(HeroInfo);
+            DesktopMotion.Reveal(Shelves);
+        }
+        hasFeatured = populated;
+        var transition = new Storyboard { FillBehavior = FillBehavior.Stop };
+        for (var index = 0; index < Dots.Children.Count; index++)
+        {
+            var dot = (Button)Dots.Children[index];
+            var pill = (Border)dot.Content;
+            var selected = model.SelectedIndex == index;
+            var width = selected ? 32 : 8;
+            var opacity = selected ? .92 : .35;
+            if (ShowingHome && DesktopMotion.Enabled && pill.ActualWidth > 0 && pill.ActualWidth != width)
+            {
+                DesktopMotion.Tween(transition, dot, "Width", dot.ActualWidth, width + 8, DesktopMotion.Slow, dependent: true);
+                DesktopMotion.Tween(transition, pill, "Width", pill.ActualWidth, width, DesktopMotion.Slow, dependent: true);
+                DesktopMotion.Tween(transition, pill, "Opacity", pill.Opacity, opacity, DesktopMotion.Slow);
+            }
+            dot.Width = width + 8;
+            pill.Width = width;
+            pill.Opacity = opacity;
+            AutomationProperties.SetName(dot, model.Shelf[index].Name);
+        }
+        pagerMotion?.Stop();
+        pagerMotion = null;
+        if (transition.Children.Count == 0) return;
+        pagerMotion = transition;
+        transition.Begin();
+    }
+}

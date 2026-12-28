@@ -368,20 +368,27 @@ internal sealed partial class ProfileBrowser
 
     private void ShowFeed()
     {
+        var returningFromPage = screen.Visibility == Visibility.Collapsed;
         sources?.Cancel();
         sources = null;
         overlay.Content = null;
         overlay.Visibility = Visibility.Collapsed;
         screen.Visibility = Visibility.Visible;
         home.SetCovered(false);
+        if (returningFromPage) DesktopMotion.Reveal(home);
     }
 
     private void ShowOverlay(UIElement content)
     {
+        var streamsRoute = content is StreamsView || overlay.Content is StreamsView;
         home.SetCovered(true);
         screen.Visibility = Visibility.Collapsed;
         overlay.Content = content;
         overlay.Visibility = Visibility.Visible;
+        // The video surface and the initial Details artwork have their own lifetimes.
+        if (content is PlayerView) return;
+        if (streamsRoute) DesktopMotion.Reveal(content, 160, fastOutSlowIn: true);
+        else if (content is not DetailsView) DesktopMotion.Reveal(content, offsetY: 5);
     }
 
     private void ToggleFullscreen()
