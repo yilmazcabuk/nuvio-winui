@@ -86,7 +86,7 @@ public sealed class UiStringsTests
         string[] properties = ["Text", "AutomationProperties.Name", "Content", "ToolTipService.ToolTip", "Header",
             "CloseButtonText", "PrimaryButtonText", "SecondaryButtonText", "PlaceholderText", "Title"];
         var desktop = Path.Combine(ResourceFolder(), "../../Nuvio.Desktop");
-        foreach (var folder in new[] { "Home", "Profiles", "Details", "Streams", "Player" })
+        foreach (var folder in new[] { "Home", "Profiles", "Details", "Streams", "Player", "Integration" })
         foreach (var file in Directory.GetFiles(Path.Combine(desktop, folder), "*.xaml"))
         foreach (var attribute in XDocument.Load(file).Descendants().Attributes())
         {
@@ -201,7 +201,8 @@ public sealed class UiStringsTests
                         or LabelKey.EpisodesSeason => strings.Format(key, 5),
                     LabelKey.ComposePlayerEpisodeCodeFull or LabelKey.ContinueWatchingUpNextEpisode => strings.Format(key, 2, 8),
                     LabelKey.ComposePlayerChapterRemaining or LabelKey.ComposePlayerVolumeLevel or LabelKey.ComposePlayerBrightnessLevel
-                        or LabelKey.StreamsResumeFromTime or LabelKey.PinEnterFor => strings.Format(key, "5m"),
+                        or LabelKey.StreamsResumeFromTime or LabelKey.PinEnterFor or LabelKey.WindowsBothLayers
+                        or LabelKey.WindowsDelay or LabelKey.WindowsSelected => strings.Format(key, "5m"),
                     _ => strings[key]
                 };
                 Assert.False(string.IsNullOrWhiteSpace(value), $"{locale} {key}");
