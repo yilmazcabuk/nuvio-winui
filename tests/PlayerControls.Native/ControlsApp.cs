@@ -21,7 +21,7 @@ public partial class App : Microsoft.UI.Xaml.Application
         var layout = command is [_, "--check-dialog-layout", var tag] && UiLocale.Supported.Contains(tag);
         if (!layout && command is not [_, "--check-player-controls" or "--check-player-controls-rtl"
             or "--check-windows-shell" or "--check-profile-restore"
-            or "--check-navigation" or "--check-navigation-rtl"
+            or "--check-navigation" or "--check-navigation-rtl" or "--check-motion"
             or "--check-updates" or "--check-updates-rtl"])
         {
             Exit();
@@ -31,6 +31,8 @@ public partial class App : Microsoft.UI.Xaml.Application
             command[1].EndsWith("-rtl", StringComparison.Ordinal) ? "ar-EG" : "en-US");
         if (layout) CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture;
         var window = new Window { Title = "Nuvio controls test" };
+        UnhandledException += (_, failure) =>
+            File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "player-checks.txt"), failure.Exception.ToString());
         using var fixture = new MediaFixture();
         PlayerView? view = null;
         try
@@ -38,6 +40,13 @@ public partial class App : Microsoft.UI.Xaml.Application
             if (layout)
             {
                 await Integration.UpdatesDialog.CheckLayoutAsync(window, results);
+                Environment.ExitCode = 0;
+                return;
+            }
+            if (command[1] == "--check-motion")
+            {
+                await Home.HomeView.CheckMotionAsync(window, results);
+                await Details.DetailsView.CheckMotionAsync(window, results);
                 Environment.ExitCode = 0;
                 return;
             }

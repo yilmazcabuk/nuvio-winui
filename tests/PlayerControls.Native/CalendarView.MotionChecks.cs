@@ -1,0 +1,67 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Controls;
+
+namespace Nuvio.Desktop.Calendar;
+
+public sealed partial class CalendarView
+{
+    internal static async Task CheckMotionAsync(Window window, List<string> results, ProfileServices profile)
+    {
+        var view = new CalendarView([], profile.Details, profile.Settings.Current) { Width = 1024, Height = 680 };
+        var loaded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        view.Loaded += (_, _) => loaded.TrySetResult();
+        var reduced = DesktopMotion.Reduced;
+        try
+        {
+            window.Content = view;
+            window.Activate();
+            await loaded.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            for (var i = 0; i < 100 && !view.Refresh.IsEnabled; i++) await Task.Delay(20);
+            if (!view.Refresh.IsEnabled) throw new TimeoutException("Calendar did not finish loading.");
+
+            // February and March 2021 start on the same weekday, as in CalendarMonthMotionTest.kt.
+            DesktopMotion.Reduced = true;
+            var february = new DateOnly(2021, 2, 18);
+            view.Select(february);
+            view.UpdateLayout();
+            var header = view.Weekdays.ActualOffset;
+            DesktopMotion.Reduced = false;
+            view.NextMonth(view.Next, new());
+            await Task.Delay(45);
+            var march31 = DayButton(31);
+            view.SelectDay(march31, new());
+            Check(view.selected == new DateOnly(2021, 3, 31) && march31 == DayButton(31),
+                "Selecting a day mid-transition preserves the incoming calendar grid");
+
+            view.PreviousMonth(view.Previous, new());
+            await Task.Delay(45);
+            view.SelectDay(march31, new());
+            var february18 = DayButton(18);
+            view.SelectDay(february18, new());
+            view.UpdateLayout();
+            Check(view.selected == february && view.Days.Children.Count == 28 &&
+                AutomationProperties.GetAutomationId(february18) == $"CalendarDay-{february:yyyy-MM-dd}" &&
+                view.Weekdays.ActualOffset == header, "Rapid month reversal keeps weekdays fixed and ignores outgoing dates");
+
+            DesktopMotion.Reduced = true;
+            view.NextMonth(view.Next, new());
+            view.UpdateLayout();
+            Check(view.Days.Children.Count == 31 && view.selected == february.AddMonths(1) &&
+                view.SelectedDate.Text == view.selected.ToString("dddd, d MMMM"),
+                "Reduced motion updates dates and agenda synchronously");
+        }
+        finally
+        {
+            DesktopMotion.Reduced = reduced;
+            window.Content = null;
+        }
+
+        Button DayButton(int day) => view.Days.Children.OfType<Button>().Single(button => Equals(button.Tag, day));
+        void Check(bool ok, string label)
+        {
+            if (!ok) throw new InvalidOperationException(label);
+            results.Add(label);
+        }
+    }
+}
