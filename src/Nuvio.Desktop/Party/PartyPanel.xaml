@@ -46,7 +46,8 @@
                     <StackPanel x:Name="HostControls" Spacing="8">
                         <CheckBox x:Name="HostOnly" Content="{loc:Label Key=PartyHostOnlyNote}" Click="Permissions"
                                   AutomationProperties.AutomationId="PartyHostOnly"/>
-                        <ComboBox x:Name="Guests" Header="{loc:Label Key=WindowsGuests}" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="PartyGuests"/>
+                        <ComboBox x:Name="Guests" Header="{loc:Label Key=WindowsGuests}" HorizontalAlignment="Stretch"
+                                  SelectionChanged="GuestChanged" AutomationProperties.AutomationId="PartyGuests"/>
                         <Button x:Name="RemoveMember" Content="{loc:Label Key=ActionRemove}" Click="Remove" Style="{StaticResource WrappedDialogAction}"
                                 AutomationProperties.AutomationId="PartyRemove"/>
                     </StackPanel>
@@ -65,10 +66,12 @@
                         </StackPanel>
                     </StackPanel>
                     <TextBlock Text="{loc:Label Key=PartyTabChat}" FontFamily="{StaticResource StrongFace}" FontSize="16"/>
-                    <ScrollViewer x:Name="ChatScroll" MaxHeight="176">
+                    <ScrollViewer x:Name="ChatScroll" MaxHeight="176" ViewChanged="ReadChat">
                         <TextBlock x:Name="Chat" IsTextSelectionEnabled="True" TextWrapping="Wrap"
                                    AutomationProperties.AutomationId="PartyChat"/>
                     </ScrollViewer>
+                    <Button x:Name="Unread" Content="{loc:Label Key=PartyChatNewMessages}" Visibility="Collapsed"
+                            Click="ShowLatest" Style="{StaticResource WrappedDialogAction}" AutomationProperties.AutomationId="PartyUnread"/>
                     <TextBox x:Name="Message" PlaceholderText="{loc:Label Key=PartyChatPlaceholder}" MaxLength="500" AutomationProperties.AutomationId="PartyMessage"/>
                     <Button Content="{loc:Label Key=PartyChatSend}" Style="{StaticResource WrappedDialogAction}" Click="Send" AutomationProperties.AutomationId="PartySend"/>
                     <Button Content="{loc:Label Key=PartyLeave}" Style="{StaticResource WrappedDialogAction}" Click="Leave" AutomationProperties.AutomationId="PartyLeave"/>
@@ -78,9 +81,11 @@
             </StackPanel>
         </ContentControl>
         <StackPanel x:Name="Confirm" Spacing="8" Visibility="Collapsed">
-            <TextBlock x:Name="Prompt" TextWrapping="Wrap"/>
-            <Button Content="{loc:Label Key=ActionYes}" Click="Proceed" Style="{StaticResource PrimaryButton}" AutomationProperties.AutomationId="PartyConfirm"/>
-            <Button Content="{loc:Label Key=ActionCancel}" Click="Cancel" Style="{StaticResource WrappedDialogAction}"/>
+            <TextBlock x:Name="Prompt" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+            <Button x:Name="ProceedButton" Click="Proceed" Style="{StaticResource WrappedDialogAction}"
+                    AutomationProperties.AutomationId="PartyConfirm"/>
+            <Button x:Name="CancelButton" Content="{loc:Label Key=ActionCancel}" Click="Cancel"
+                    Style="{StaticResource WrappedDialogAction}" AutomationProperties.AutomationId="PartyCancel"/>
         </StackPanel>
     </StackPanel>
 </UserControl>

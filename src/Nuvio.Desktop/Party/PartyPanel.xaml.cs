@@ -12,6 +12,7 @@ public sealed partial class PartyPanel : UserControl
     private readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromMilliseconds(250) };
     private PartyMember[] guests = [];
     private Func<Task>? confirm;
+    private Guid? pendingGuest;
     private int ticks;
     private bool detached;
     private bool busy;
@@ -145,15 +146,20 @@ public sealed partial class PartyPanel : UserControl
     {
         if (Guests.SelectedIndex < 0 || Guests.SelectedIndex >= guests.Length) return;
         var guest = guests[Guests.SelectedIndex];
-        Ask(UiStrings.Current.Format(LabelKey.PartyRemoveTitle, guest.DisplayName), () => session.RemoveAsync(guest.Id));
+        Ask(UiStrings.Current.Format(LabelKey.PartyRemoveTitle, guest.DisplayName), () => session.RemoveAsync(guest.Id), guest.Id);
     }
 
-    private void Ask(string prompt, Func<Task> action)
+    private void Ask(string prompt, Func<Task> action, Guid? guest = null)
     {
+        pendingGuest = guest;
         confirm = action;
+        ProceedButton.Content = UiStrings.Current[guest.HasValue ? LabelKey.ActionRemove : LabelKey.PartyEnd];
         Controls.IsEnabled = false;
         Confirm.Visibility = Visibility.Visible;
         Prompt.Text = prompt;
+        CancelButton.Focus(FocusState.Keyboard);
+        Confirm.StartBringIntoView();
+        FormFeedback.Announce(Prompt);
     }
 
     private void Proceed(object sender, RoutedEventArgs args)
@@ -169,8 +175,12 @@ public sealed partial class PartyPanel : UserControl
     {
         if (confirm == null) return;
         confirm = null;
+        var previous = pendingGuest.HasValue ? RemoveMember : EndRoom;
+        pendingGuest = null;
         Confirm.Visibility = Visibility.Collapsed;
         Controls.IsEnabled = !busy;
+        if (IsLoaded && previous.IsEnabled && previous.Visibility == Visibility.Visible)
+            previous.Focus(FocusState.Keyboard);
     }
 
     private async void Run(Func<Task> action)
@@ -209,6 +219,9 @@ public sealed partial class PartyPanel : UserControl
             CancelConfirmation();
             Active.Visibility = Visibility.Collapsed;
             Entry.Visibility = Visibility.Visible;
+            guests = [];
+            Guests.ItemsSource = null;
+            Unread.Visibility = Visibility.Collapsed;
             Message.Text = Chat.Text = "";
             return;
         }
@@ -225,17 +238,55 @@ public sealed partial class PartyPanel : UserControl
         Pause.Content = UiStrings.Current[room.Playback?.Paused == true ? LabelKey.ActionPlay : LabelKey.ComposeActionPause];
         HostControls.Visibility = EndRoom.Visibility = VisibleWhen(session.Connected && state.IsHost);
         HostOnly.IsChecked = room.HostOnly;
-        var others = state.Members.Where(m => m.Id != state.MemberId).ToArray();
+        UpdateGuests(state.Members.Where(m => m.Id != state.MemberId).ToArray());
+        if (!session.Connected || !state.IsHost) CancelConfirmation();
+        UpdateChat(string.Join("\n", session.Chat.Select(m => $"{(m.Mine ? UiStrings.Current[LabelKey.PartyYou] : m.Name)} · {m.Body}")));
+    }
+
+    private void GuestChanged(object sender, SelectionChangedEventArgs args) =>
+        RemoveMember.IsEnabled = Guests.SelectedIndex >= 0;
+
+    private void UpdateGuests(PartyMember[] others)
+    {
         Guests.Visibility = RemoveMember.Visibility = VisibleWhen(others.Length > 0);
-        if (!others.SequenceEqual(guests))
-        {
-            guests = others;
-            Guests.ItemsSource = guests.Select(m => m.DisplayName).ToArray();
-            if (guests.Length != 0) Guests.SelectedIndex = 0;
-        }
-        var messages = string.Join("\n", session.Chat.Select(m => $"{(m.Mine ? UiStrings.Current[LabelKey.PartyYou] : m.Name)} · {m.Body}"));
+        if (others.Length == 0) RemoveMember.IsEnabled = false;
+        if (others.SequenceEqual(guests)) return;
+        var index = Guests.SelectedIndex;
+        var selectedId = index >= 0 && index < guests.Length ? guests[index].Id : (Guid?)null;
+        var initial = guests.Length == 0;
+        guests = others;
+        Guests.ItemsSource = guests.Select(m => m.DisplayName).ToArray();
+        Guests.SelectedIndex = initial && guests.Length > 0 ? 0 : Array.FindIndex(guests, m => m.Id == selectedId);
+        RemoveMember.IsEnabled = Guests.SelectedIndex >= 0;
+        if (pendingGuest.HasValue && guests.All(m => m.Id != pendingGuest)) CancelConfirmation();
+    }
+
+    private bool ReadingLatest => ChatScroll.ScrollableHeight - ChatScroll.VerticalOffset <= 12;
+
+    private void ReadChat(object sender, ScrollViewerViewChangedEventArgs args)
+    {
+        if (ReadingLatest) Unread.Visibility = Visibility.Collapsed;
+    }
+
+    private void ShowLatest(object sender, RoutedEventArgs args)
+    {
+        ChatScroll.ChangeView(null, ChatScroll.ScrollableHeight, null, disableAnimation: true);
+        Unread.Visibility = Visibility.Collapsed;
+        ChatScroll.Focus(FocusState.Keyboard);
+    }
+
+    private void UpdateChat(string messages)
+    {
         if (messages == Chat.Text) return;
+        bool follow = ReadingLatest;
+        var offset = ChatScroll.VerticalOffset;
         Chat.Text = messages;
-        ChatScroll.DispatcherQueue.TryEnqueue(() => ChatScroll.ChangeView(null, ChatScroll.ScrollableHeight, null));
+        Unread.Visibility = VisibleWhen(!follow);
+        if (follow) ChatScroll.DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+        {
+            if (!IsLoaded || detached || Chat.Text != messages) return;
+            if (ChatScroll.VerticalOffset < offset - 12) Unread.Visibility = Visibility.Visible;
+            else ChatScroll.ChangeView(null, ChatScroll.ScrollableHeight, null, disableAnimation: true);
+        });
     }
 }

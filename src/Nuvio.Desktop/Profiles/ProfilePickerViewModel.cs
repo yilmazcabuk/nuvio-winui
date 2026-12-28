@@ -237,6 +237,12 @@ internal sealed class ProfilePickerViewModel : ObservableObject
             OnPropertyChanged(string.Empty);
             return;
         }
+        if (profile.PinEnabled && !AccountProfile.IsPin(pin))
+        {
+            Error = UiStrings.Current[LabelKey.WindowsFourDigitPin];
+            OnPropertyChanged(string.Empty);
+            return;
+        }
 
         using var operation = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
         pending = operation;

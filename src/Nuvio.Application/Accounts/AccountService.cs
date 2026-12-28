@@ -95,13 +95,24 @@ public sealed partial class AccountService(IAccountGateway gateway)
         private static AccountException StaleDirectory() => new("Profiles changed. Refresh the list and try again.");
     }
 
+    public enum CredentialError { None, Email, Password, RegistrationLength }
+
+    public static CredentialError ValidateCredentials(string email, string password, bool signUp)
+    {
+        if (string.IsNullOrWhiteSpace(email)) return CredentialError.Email;
+        if (string.IsNullOrEmpty(password)) return CredentialError.Password;
+        if (signUp && password.EnumerateRunes().Count() is < 8 or > 128) return CredentialError.RegistrationLength;
+        return CredentialError.None;
+    }
+
     public async Task<IAccountSession> LoginAsync(
         string server, string email, string password, bool signUp, CancellationToken ct = default,
         SignInServer? selection = null)
     {
-        if (string.IsNullOrWhiteSpace(email) || string.IsNullOrEmpty(password))
+        var problem = ValidateCredentials(email, password, signUp);
+        if (problem is CredentialError.Email or CredentialError.Password)
             throw new AccountException("Enter your email and password.");
-        if (signUp && password.EnumerateRunes().Count() is < 8 or > 128)
+        if (problem == CredentialError.RegistrationLength)
             throw new AccountException("Use a password between 8 and 128 characters.");
 
         var endpoint = await gateway.DiscoverAsync(server, ct).ConfigureAwait(false);

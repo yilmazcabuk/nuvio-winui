@@ -87,7 +87,7 @@
                                     </Canvas>
                                 </Viewbox>
                                 <TextBox x:Name="Email" Style="{StaticResource AuthTextBox}" Grid.Column="1"
-                                         FlowDirection="LeftToRight" InputScope="EmailSmtpAddress" KeyDown="InputKey"
+                                         FlowDirection="LeftToRight" InputScope="EmailSmtpAddress" KeyDown="InputKey" AutomationProperties.IsRequiredForForm="True"
                                          PlaceholderText="{loc:Label Key=ComposeAuthEmail}"
                                          AutomationProperties.Name="{loc:Label Key=ComposeAuthEmail}" AutomationProperties.AutomationId="Email"/>
                             </Grid>
@@ -100,7 +100,7 @@
                                     </Canvas>
                                 </Viewbox>
                                 <PasswordBox x:Name="Password" Style="{StaticResource AuthPasswordBox}" Grid.Column="1"
-                                             FlowDirection="LeftToRight" PasswordRevealMode="Hidden" KeyDown="InputKey"
+                                             FlowDirection="LeftToRight" PasswordRevealMode="Hidden" KeyDown="InputKey" AutomationProperties.IsRequiredForForm="True"
                                              PlaceholderText="{loc:Label Key=ComposeAuthPassword}"
                                              AutomationProperties.Name="{loc:Label Key=ComposeAuthPassword}" AutomationProperties.AutomationId="Password"/>
                                 <Button x:Name="RevealButton" Grid.Column="2" Style="{StaticResource IconButton}" Width="30" Height="30" CornerRadius="15"
@@ -116,12 +116,16 @@
                                 </Button>
                             </Grid>
                         </Border>
-                        <TextBlock x:Name="SignInError" Text="{Binding Error}" Foreground="#FF9999" Visibility="{Binding HasError}"
+                        <TextBlock x:Name="PasswordHint" Text="{loc:Label Key=WindowsPasswordLength}" Foreground="{StaticResource SecondaryText}"
+                                   Visibility="Collapsed" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="Validation" Foreground="{StaticResource ErrorText}" Visibility="Collapsed"
+                                   TextWrapping="Wrap" Margin="0,12,0,0" AutomationProperties.LiveSetting="Polite"/>
+                        <TextBlock x:Name="SignInError" Text="{Binding Error}" Foreground="{StaticResource ErrorText}" Visibility="{Binding HasError}"
                                    TextWrapping="Wrap" Margin="0,12,0,0" AutomationProperties.LiveSetting="Polite"/>
                         <TextBlock Visibility="{Binding SigningUp}" Margin="0,14,0,0" TextWrapping="Wrap">
-                            By creating an account, you agree to the <Hyperlink NavigateUri="https://nuvio.tv/terms">terms of service</Hyperlink>.
+                            <Run Text="{loc:Label Key=ComposeAuthTermsPrefix}"/> <Hyperlink NavigateUri="https://nuvio.tv/terms"><Run Text="{loc:Label Key=ComposeAuthTermsLink}"/></Hyperlink>
                         </TextBlock>
-                        <Button Style="{StaticResource PrimaryButton}" Content="{Binding SubmitLabel}" Margin="0,24,0,0"
+                        <Button x:Name="SubmitButton" Style="{StaticResource PrimaryButton}" Content="{Binding SubmitLabel}" Margin="0,24,0,0"
                                 Visibility="{Binding ShowPasswordFields}" AutomationProperties.AutomationId="Submit" Click="Submit" IsEnabled="{Binding CanSubmit}">
                             <Button.Resources>
                                 <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#E4E4E5"/>

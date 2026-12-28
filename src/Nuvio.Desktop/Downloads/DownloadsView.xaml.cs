@@ -284,10 +284,11 @@ public sealed partial class DownloadsView : UserControl, IBackTarget, ITitleBarS
             };
             menu.Items.Add(captions);
         }
-        var remove = new MenuFlyoutItem { Text = "Delete download" };
+        var remove = new MenuFlyoutItem { Text = UiStrings.Current[LabelKey.ActionDelete] };
         remove.Click += async (_, _) =>
         {
-            if (await ConfirmAsync("Delete download?", $"Remove {item.Session.Title} and its offline captions?", "Delete"))
+            if (await ConfirmAsync(UiStrings.Current[LabelKey.ActionDelete],
+                UiStrings.Current.Format(LabelKey.WindowsDeleteOffline, item.Session.Title), UiStrings.Current[LabelKey.ActionDelete]))
                 Execute(ct => queue.DeleteAsync(item.Id, ct));
         };
         menu.Items.Add(remove);

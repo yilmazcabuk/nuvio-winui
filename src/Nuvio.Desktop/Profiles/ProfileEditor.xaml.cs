@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Nuvio.Application.Accounts;
@@ -52,6 +53,8 @@ public sealed partial class ProfileEditor : ContentDialog
         var actions = new List<Choice> { new(UiStrings.Current[LabelKey.ProfileEditEditTitle], Operation.Identity) };
         if (profile != null)
         {
+            DeleteWarning.Text = UiStrings.Current.Format(LabelKey.ProfileDeleteConfirmMessage, profile.Name);
+            AutomationProperties.SetHelpText(ConfirmDelete, DeleteWarning.Text);
             actions.Add(new(profile.PinEnabled ? UiStrings.Current[LabelKey.WindowsChangePin] : UiStrings.Current[LabelKey.ProfileSetPinLock], Operation.SetPin));
             if (profile.PinEnabled) actions.Add(new(UiStrings.Current[LabelKey.ProfileRemovePinLock], Operation.ClearPin));
             if (profile.CanDelete()) actions.Add(new(UiStrings.Current[LabelKey.ProfileDeleteTitle], Operation.Delete));
@@ -150,20 +153,22 @@ public sealed partial class ProfileEditor : ContentDialog
 
     private async void Validate(ContentDialog sender, ContentDialogButtonClickEventArgs args)
     {
-        var message = Action switch
+        var (field, message) = Action switch
         {
-            Operation.Identity when Avatars.SelectedItem == null || Colors.SelectedItem == null => "Choose an avatar and profile color.",
-            Operation.Identity when !Identity().HasValidName => "Enter a name of up to 64 characters.",
-            Operation.Delete when ConfirmDelete.IsChecked != true => "Confirm permanent deletion to continue.",
-            Operation.SetPin when !AccountProfile.IsPin(NewPin.Password) => "Enter a four-digit PIN.",
-            Operation.SetPin when NewPin.Password != ConfirmPin.Password => "The new PINs do not match.",
-            _ when profile?.PinEnabled == true && !AccountProfile.IsPin(CurrentPin.Password) => "Enter the current four-digit PIN.",
-            _ => null
+            Operation.Identity when Avatars.SelectedItem == null => ((Control)Avatars, UiStrings.Current[LabelKey.ProfileChooseAvatar]),
+            Operation.Identity when Colors.SelectedItem == null => (Colors, (string)Colors.Header),
+            Operation.Identity when !Identity().HasValidName => (ProfileName, UiStrings.Current[LabelKey.WindowsProfileNameLimit]),
+            Operation.Delete when ConfirmDelete.IsChecked != true => (ConfirmDelete, DeleteWarning.Text),
+            _ when profile?.PinEnabled == true && !AccountProfile.IsPin(CurrentPin.Password) =>
+                (CurrentPin, UiStrings.Current[LabelKey.ProfileEnterCurrentPin]),
+            Operation.SetPin when !AccountProfile.IsPin(NewPin.Password) => (NewPin, UiStrings.Current[LabelKey.WindowsFourDigitPin]),
+            Operation.SetPin when NewPin.Password != ConfirmPin.Password => (ConfirmPin, UiStrings.Current[LabelKey.WindowsPinMismatch]),
+            _ => (null, "")
         };
-        if (message != null)
+        if (field != null)
         {
             args.Cancel = true;
-            ShowError(message);
+            ShowError(field, message);
             return;
         }
 
@@ -175,7 +180,7 @@ public sealed partial class ProfileEditor : ContentDialog
         catch (AccountException rejected) when (rejected.PinRejected)
         {
             args.Cancel = true;
-            ShowError(rejected.Message);
+            ShowError(CurrentPin, rejected.Message);
         }
         finally
         {
@@ -186,12 +191,15 @@ public sealed partial class ProfileEditor : ContentDialog
         if (args.Cancel && IsLoaded) CurrentPin.Focus(FocusState.Keyboard);
     }
 
-    private void ShowError(string message)
+    private void ShowError(Control field, string message)
     {
         Error.Text = message;
         Error.Visibility = Visibility.Visible;
+        AutomationProperties.SetHelpText(field, message);
+        field.Focus(FocusState.Keyboard);
         DesktopMotion.Reveal(Error);
         Error.StartBringIntoView();
+        FormFeedback.Announce(Error);
     }
 
     private Task ApplyAsync()

@@ -1,5 +1,6 @@
 using System.Net;
 using Nuvio.Application.Plugins;
+using Nuvio.Application.Profiles;
 using Nuvio.Application.Streams;
 using Nuvio.Domain.Streams;
 using Nuvio.Infrastructure.Plugins;
@@ -12,6 +13,38 @@ public sealed class PluginTests
 {
     private const string Address = "https://plugin.test/private/manifest.json";
     private static Scraper Script(string code) => new("movies", "Movies", code, ["movie"], true);
+
+    [Fact]
+    public async Task RemovingAConfiguredRepositoryRequiresTheOriginalSelectionAndASuccessfulWrite()
+    {
+        var first = new PluginRepository(Address, "Movies", "1", [Script("")]);
+        var selected = first with { Address = "https://plugin.test/second/manifest.json",
+            Scripts = [Script("") with { Settings = """{"name":"Private"}""" }] };
+        var store = new Snapshot([first, selected]);
+        using var plugins = new ProfilePlugins(store, new Deferred());
+        await plugins.LoadAsync(default);
+        await Assert.ThrowsAsync<StreamDiscoveryException>(() => plugins.RemoveAsync(selected with { }, default));
+        await Assert.ThrowsAsync<IOException>(() => plugins.RemoveAsync(selected, default));
+        Assert.Equal(new[] { first, selected }, plugins.Repositories);
+        store.Fail = false;
+        using var restored = new ProfilePlugins(store, new Deferred());
+        await restored.LoadAsync(default);
+        Assert.Equal(selected.Scripts[0].Settings, restored.Repositories[1].Scripts[0].Settings);
+        await restored.RemoveAsync(restored.Repositories[1], default);
+        Assert.Same(first, Assert.Single((await store.LoadAsync(default))!));
+    }
+
+    private sealed class Snapshot(PluginRepository[] saved) : IProfileSnapshot<PluginRepository[]>
+    {
+        internal bool Fail { get; set; } = true;
+        public Task<PluginRepository[]?> LoadAsync(CancellationToken ct) => Task.FromResult<PluginRepository[]?>(saved);
+        public Task SaveAsync(PluginRepository[] state, CancellationToken ct)
+        {
+            if (Fail) throw new IOException();
+            saved = state;
+            return Task.CompletedTask;
+        }
+    }
 
     [Fact]
     public async Task DesktopExportAwaitsInIndependentInterpreters()

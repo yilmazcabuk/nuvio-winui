@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
@@ -146,6 +147,7 @@ public sealed partial class ProfilePicker : UserControl, IBackTarget
         {
             SetAccent(card.Accent.Color, card.Profile);
             DesktopMotion.Reveal(PinForm, offsetY: 5);
+            AutomationProperties.SetHelpText(Pin, "");
             Pin.Focus(FocusState.Programmatic);
         }
     }
@@ -164,7 +166,12 @@ public sealed partial class ProfilePicker : UserControl, IBackTarget
         var value = Pin.Password;
         Pin.Password = "";
         await model.SelectAsync(card, value);
-        if (IsLoaded && model.Locked != null && model.Available) Pin.Focus(FocusState.Programmatic);
+        if (IsLoaded && model.Locked != null && model.Available)
+        {
+            AutomationProperties.SetHelpText(Pin, model.Error);
+            Pin.Focus(FocusState.Keyboard);
+            if (model.Error.Length > 0) FormFeedback.Announce(PinError);
+        }
         else if (IsLoaded && model.Locked == null) SetAccent(model.DefaultColor);
     }
 
@@ -174,7 +181,7 @@ public sealed partial class ProfilePicker : UserControl, IBackTarget
     {
         if (args.Key != VirtualKey.Enter) return;
         args.Handled = true;
-        await SubmitPinAsync();
+        if (!args.KeyStatus.WasKeyDown) await SubmitPinAsync();
     }
 
     internal event Action? BackChanged;

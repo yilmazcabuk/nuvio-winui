@@ -1,5 +1,6 @@
 using System.Net;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
@@ -50,8 +51,10 @@ public sealed partial class ProfilePicker
                 "Restart restores the locked profile at the PIN prompt");
             picker.Pin.Password = "1111";
             await picker.SubmitPinAsync();
-            Check(selection == null && picker.Pin.Password == "" && picker.model.Error.Length != 0,
-                "Wrong PIN clears the field and opens no library");
+            Check(selection == null && picker.Pin.Password == "" && picker.model.Error.Length != 0 &&
+                AutomationProperties.GetHelpText(picker.Pin) == picker.model.Error &&
+                ReferenceEquals(FocusManager.GetFocusedElement(picker.XamlRoot), picker.Pin),
+                "Wrong PIN clears the field, associates the error and returns focus without opening the library");
             picker.Pin.Password = "4321";
             await picker.SubmitPinAsync();
             Check(selection?.Profile.ProfileIndex == 2, "Fresh PIN unlocks the restored owner");
@@ -80,6 +83,7 @@ public sealed partial class ProfilePicker
                 Button { DataContext: ProfileCard { Profile.ProfileIndex: 2 } },
                 "Back clears the PIN and refocuses the same profile after the rows change");
             await CheckEditorAsync(picker);
+            await Plugins.PluginDialog.CheckRemovalAsync(picker.XamlRoot, results);
         }
         finally
         {
@@ -99,10 +103,34 @@ public sealed partial class ProfilePicker
         {
             var model = new SignInViewModel(service, "", () => throw new InvalidOperationException(),
                 (_, _) => throw new InvalidOperationException());
-            await model.SelectServerAsync("https://link.invalid", false);
             var view = new SignInView(model);
             window.Content = view;
             window.Activate();
+            for (int i = 0; i < 60 && !view.IsLoaded; i++) await Task.Delay(25);
+            var email = (TextBox)view.FindName("Email");
+            var password = (PasswordBox)view.FindName("Password");
+            var submit = (Button)view.FindName("SubmitButton");
+            Check(!submit.IsEnabled && !model.CanSubmit && model.Server == "", "Blank sign-in cannot open server selection");
+            password.Password = "short";
+            email.Text = "  ";
+            await Task.Yield();
+            Check(!model.CanSubmit, "Whitespace is not a sign-in address");
+            email.Text = "viewer@example.invalid";
+            await WaitForSubmitAsync(true);
+            Check(model.CanSubmit && submit.IsEnabled, "Existing accounts can use shorter passwords");
+            model.ToggleMode.Execute(null);
+            await WaitForSubmitAsync(false);
+            Check(!model.CanSubmit && ((TextBlock)view.FindName("PasswordHint")).Visibility == Visibility.Visible,
+                "Registration shows the password rule and blocks short passwords");
+            password.Password = "1234567🌙";
+            await WaitForSubmitAsync(true);
+            Check(model.CanSubmit, "Eight Unicode characters enable registration");
+            password.Password = new string('x', 129);
+            await WaitForSubmitAsync(false);
+            Check(!model.CanSubmit, "A 129-character registration password is blocked");
+            password.Password = "";
+            model.ToggleMode.Execute(null);
+            await model.SelectServerAsync("https://link.invalid", false);
             var request = model.Link.ExecuteAsync(null);
             try
             {
@@ -117,6 +145,12 @@ public sealed partial class ProfilePicker
             finally { await model.StopAsync(); }
             await request;
             Check(model.Available && model.LinkCode.Length == 0, "Cancelling a link clears the code and stops polling");
+
+            async Task WaitForSubmitAsync(bool expected)
+            {
+                // Native edit and binding notifications can finish on a later dispatcher turn.
+                for (int i = 0; i < 40 && submit.IsEnabled != expected; i++) await Task.Delay(25);
+            }
         }
 
         async Task CheckEditorAsync(ProfilePicker host)

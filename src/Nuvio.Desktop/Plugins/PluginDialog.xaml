@@ -10,27 +10,40 @@
     </ContentDialog.Title>
     <ScrollViewer x:Name="Editor" HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
         <StackPanel Spacing="12" Padding="0,0,12,8">
-            <TextBlock Text="{loc:Label Key=AddonsSectionOverview}" FontFamily="{StaticResource StrongFace}" Foreground="{StaticResource SecondaryText}"/>
-            <StackPanel Background="{StaticResource FieldSurface}" Padding="16" Spacing="8" CornerRadius="20">
-                <TextBlock x:Name="Summary" FontFamily="{StaticResource StrongFace}"/>
-                <TextBlock Text="Install only repositories you trust. Enabled scripts receive title IDs, episode numbers and their own settings. Scripts can contact websites to find streams."
-                       TextWrapping="Wrap" Foreground="{StaticResource SecondaryText}"/>
-            </StackPanel>
-            <ComboBox x:Name="Options" Header="Profile repositories" SelectionChanged="Choose"
-                      HorizontalAlignment="Stretch" Visibility="Collapsed" CornerRadius="12"/>
-            <TextBox x:Name="Url" Header="Repository manifest URL" PlaceholderText="https://…/manifest.json" CornerRadius="12"/>
-            <Button Style="{StaticResource PrimaryButton}" Content="Install or refresh" Click="Install"
-                    AutomationProperties.AutomationId="InstallPlugin" Height="44"/>
-            <StackPanel x:Name="Manage" Spacing="10" Background="{StaticResource FieldSurface}" Padding="16" CornerRadius="20">
-            <ComboBox x:Name="Installed" Header="Installed repositories" HorizontalAlignment="Stretch"
-                      SelectionChanged="SelectRepository" CornerRadius="12"/>
-            <ComboBox x:Name="Scripts" Header="Provider" HorizontalAlignment="Stretch" SelectionChanged="SelectScript" CornerRadius="12"/>
-            <CheckBox x:Name="Active" Content="Use for stream searches"/>
-            <PasswordBox x:Name="Config" Header="Provider settings (JSON)" MaxLength="16384" CornerRadius="12"/>
-            <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button Style="{StaticResource DialogAction}" Content="Save settings" Click="Configure"/>
-                <Button Style="{StaticResource DialogAction}" Content="Remove repository" Click="Remove"/>
-            </StackPanel>
+            <ContentControl x:Name="Fields" HorizontalContentAlignment="Stretch">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="{loc:Label Key=AddonsSectionOverview}" FontFamily="{StaticResource StrongFace}" Foreground="{StaticResource SecondaryText}"/>
+                    <StackPanel Background="{StaticResource FieldSurface}" Padding="16" Spacing="8" CornerRadius="20">
+                        <TextBlock x:Name="Summary" FontFamily="{StaticResource StrongFace}" TextWrapping="Wrap"/>
+                        <TextBlock Text="{loc:Label Key=WindowsPluginTrust}" TextWrapping="Wrap" Foreground="{StaticResource SecondaryText}"/>
+                    </StackPanel>
+                    <ComboBox x:Name="Options" Header="{loc:Label Key=WindowsRepositories}" SelectionChanged="Choose"
+                              HorizontalAlignment="Stretch" Visibility="Collapsed" CornerRadius="12"/>
+                    <TextBox x:Name="Url" Header="{loc:Label Key=PluginsInputManifestPlaceholder}" PlaceholderText="https://…/manifest.json"
+                             FlowDirection="LeftToRight" CornerRadius="12"/>
+                    <Button x:Name="InstallButton" Style="{StaticResource WrappedDialogAction}" Click="Install"
+                            AutomationProperties.AutomationId="InstallPlugin"/>
+                    <StackPanel x:Name="Manage" Spacing="12">
+                        <StackPanel Spacing="10" Background="{StaticResource FieldSurface}" Padding="16" CornerRadius="20">
+                            <ComboBox x:Name="Installed" Header="{loc:Label Key=PluginsSectionInstalledRepos}" HorizontalAlignment="Stretch"
+                                      SelectionChanged="SelectRepository" CornerRadius="12"/>
+                            <ComboBox x:Name="Scripts" Header="{loc:Label Key=PluginsSectionProviders}" HorizontalAlignment="Stretch"
+                                      SelectionChanged="SelectScript" CornerRadius="12"/>
+                            <CheckBox x:Name="Active" Style="{StaticResource DialogCheck}" Content="{loc:Label Key=PluginsEnableGloballyDesc}"/>
+                            <PasswordBox x:Name="Config" MaxLength="16384" CornerRadius="12" FlowDirection="LeftToRight"/>
+                            <Button Style="{StaticResource WrappedDialogAction}" Content="{loc:Label Key=ActionSave}" Click="Configure"/>
+                        </StackPanel>
+                        <Button x:Name="RemoveButton" Style="{StaticResource WrappedDialogAction}" Content="{loc:Label Key=PluginsCdDeleteRepo}"
+                                Click="Remove" AutomationProperties.AutomationId="RemovePlugin"/>
+                    </StackPanel>
+                </StackPanel>
+            </ContentControl>
+            <StackPanel x:Name="Confirmation" Spacing="12" Visibility="Collapsed">
+                <TextBlock x:Name="Prompt" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                <Button x:Name="Keep" Style="{StaticResource WrappedDialogAction}" Content="{loc:Label Key=ActionCancel}"
+                        Click="CancelRemoval" AutomationProperties.AutomationId="KeepPlugin"/>
+                <Button Style="{StaticResource WrappedDialogAction}" Content="{loc:Label Key=PluginsCdDeleteRepo}"
+                        Click="ConfirmRemoval" AutomationProperties.AutomationId="ConfirmRemovePlugin"/>
             </StackPanel>
             <ProgressBar x:Name="Progress" IsIndeterminate="True" Visibility="Collapsed"/>
             <TextBlock x:Name="Status" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>

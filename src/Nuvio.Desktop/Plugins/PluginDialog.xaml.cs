@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Nuvio.Application.Accounts;
+using Nuvio.Application.Localization;
 using Nuvio.Application.Plugins;
 using Nuvio.Application.Streams;
 using Nuvio.Domain.Streams;
@@ -13,8 +14,10 @@ public sealed partial class PluginDialog : ContentDialog
     private readonly ProfileProviders? providers;
     private readonly CancellationToken lifetime;
     private CancellationTokenSource? active;
+    private PluginRepository? pendingRemoval;
+    private PluginRepository[] displayed = [];
     private PluginRepository? Repository => Installed.SelectedIndex is var index && index >= 0 &&
-        index < plugins.Repositories.Count ? plugins.Repositories[index] : null;
+        index < displayed.Length ? displayed[index] : null;
 
     internal PluginDialog(ProfilePlugins plugins, ProfileProviders? providers, CancellationToken lifetime)
     {
@@ -23,9 +26,11 @@ public sealed partial class PluginDialog : ContentDialog
         this.lifetime = lifetime;
         InitializeComponent();
         Home.ProfileDialogLayout.Apply(this, Editor);
+        Config.Header = $"{UiStrings.Current[LabelKey.ComposeNavSettings]} (JSON)";
+        Url.TextChanged += (_, _) => UpdateInstall();
         if (providers?.Repositories.Count > 0)
         {
-            Options.Items.Add("Enter a repository URL");
+            Options.Items.Add(UiStrings.Current[LabelKey.PluginsInputManifestPlaceholder]);
             foreach (var option in providers.Repositories) Options.Items.Add(option);
             Options.SelectedIndex = 0;
             Options.Visibility = Visibility.Visible;
@@ -35,19 +40,48 @@ public sealed partial class PluginDialog : ContentDialog
 
     private void Render(int index)
     {
-        Summary.Text = $"Repositories  {plugins.Repositories.Count}      Providers  {plugins.Repositories.Sum(r => r.Scripts.Length)}";
-        Manage.Visibility = plugins.Repositories.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
-        Installed.ItemsSource = plugins.Repositories.Select(r => $"{r.Name} · {new Uri(r.Address).Host}").ToArray();
-        Installed.SelectedIndex = Math.Clamp(index, -1, Installed.Items.Count - 1);
+        displayed = plugins.Repositories.ToArray();
+        Summary.Text = $"{UiStrings.Current[LabelKey.PluginsSectionInstalledRepos]} · {displayed.Length}\n" +
+            $"{UiStrings.Current[LabelKey.PluginsSectionProviders]} · {displayed.Sum(r => r.Scripts.Length)}";
+        Manage.Visibility = displayed.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+        var labels = displayed.Select(Describe).ToArray();
+        var seen = new Dictionary<string, int>();
+        for (int i = 0; i < labels.Length; i++)
+        {
+            var count = seen[labels[i]] = seen.GetValueOrDefault(labels[i]) + 1;
+            if (count > 1) labels[i] += $" ({count})";
+        }
+        Installed.ItemsSource = labels;
+        Installed.SelectedIndex = labels.Length == 0 ? -1 : Math.Clamp(index, 0, labels.Length - 1);
+        UpdateInstall();
     }
 
-    private void Choose(object sender, SelectionChangedEventArgs args) =>
+    private static string Describe(PluginRepository item)
+    {
+        // A manifest can supply a URL as its name. Never echo paths, credentials or query strings.
+        var name = item.Name?.Trim() ?? "";
+        if (name.Length is 0 or > 120 || name.Any(c => char.IsControl(c) ||
+            char.GetUnicodeCategory(c) == System.Globalization.UnicodeCategory.Format || "/\\:@?#=%".Contains(c)))
+            name = UiStrings.Current[LabelKey.PluginsRepoFallbackLabel];
+        return Uri.TryCreate(item.Address, UriKind.Absolute, out var url) && url.Host.Length > 0
+            ? $"{name} · \u2066{url.Host}\u2069" : name;
+    }
+
+    private void Choose(object sender, SelectionChangedEventArgs args)
+    {
         Url.Visibility = Options.SelectedItem is ProviderChoice ? Visibility.Collapsed : Visibility.Visible;
+        UpdateInstall();
+    }
+
+    private void UpdateInstall() =>
+        InstallButton.Content = UiStrings.Current[Options.SelectedItem is ProviderChoice ||
+            !string.IsNullOrWhiteSpace(Url.Text) || Repository == null ? LabelKey.ActionInstall : LabelKey.ActionRefresh];
 
     private void SelectRepository(object sender, SelectionChangedEventArgs args)
     {
         Scripts.ItemsSource = Repository?.Scripts;
         Scripts.SelectedIndex = Scripts.Items.Count == 0 ? -1 : 0;
+        UpdateInstall();
     }
 
     private void SelectScript(object sender, SelectionChangedEventArgs args)
@@ -63,7 +97,34 @@ public sealed partial class PluginDialog : ContentDialog
 
     private void Remove(object sender, RoutedEventArgs args)
     {
-        if (Repository is { } item) Run(ct => plugins.RemoveAsync(item, ct));
+        if (active != null || pendingRemoval != null || Repository is not { } item) return;
+        pendingRemoval = item;
+        Status.Text = "";
+        Prompt.Text = UiStrings.Current.Format(LabelKey.WindowsPluginRemoval, Installed.SelectedItem) +
+            $"\n{UiStrings.Current[LabelKey.WindowsScripts]} · {item.Scripts.Length}";
+        Confirmation.Visibility = Visibility.Visible;
+        Fields.Visibility = Visibility.Collapsed;
+        CloseButtonText = "";
+        Keep.Focus(FocusState.Keyboard);
+        Prompt.StartBringIntoView();
+        FormFeedback.Announce(Prompt);
+    }
+
+    private void CancelRemoval(object sender, RoutedEventArgs args)
+    {
+        pendingRemoval = null;
+        Confirmation.Visibility = Visibility.Collapsed;
+        Fields.Visibility = Visibility.Visible;
+        CloseButtonText = UiStrings.Current[LabelKey.ActionDone];
+        RemoveButton.Focus(FocusState.Keyboard);
+        RemoveButton.StartBringIntoView();
+    }
+
+    private void ConfirmRemoval(object sender, RoutedEventArgs args)
+    {
+        if (pendingRemoval is not { } target) return;
+        CancelRemoval(sender, args);
+        Run(ct => plugins.RemoveAsync(target, ct));
     }
 
     private void Configure(object sender, RoutedEventArgs args)
@@ -74,29 +135,46 @@ public sealed partial class PluginDialog : ContentDialog
 
     private async void Run(Func<CancellationToken, Task> change)
     {
-        if (active != null || lifetime.IsCancellationRequested) return;
+        if (active != null || pendingRemoval != null || lifetime.IsCancellationRequested) return;
         using var request = CancellationTokenSource.CreateLinkedTokenSource(lifetime);
         active = request;
+        Fields.IsEnabled = false;
         Status.Text = "";
         Progress.Visibility = Visibility.Visible;
         int index = Installed.SelectedIndex;
         try
         {
             await change(request.Token);
-            if (lifetime.IsCancellationRequested) return;
+            if (request.IsCancellationRequested) return;
             Render(Math.Max(0, index));
             Url.Text = "";
-            Status.Text = "Plugins updated on this profile.";
+            Status.Text = UiStrings.Current[LabelKey.ActionSaved];
         }
         catch (OperationCanceledException) when (request.IsCancellationRequested) { }
         catch (Exception ex) when (ex is AccountException or StreamDiscoveryException) { Status.Text = ex.Message; }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
-        { Status.Text = "Couldn't update plugins. Check local storage."; }
-        finally { active = null; Progress.Visibility = Visibility.Collapsed; }
+        { Status.Text = UiStrings.Current[LabelKey.WindowsPluginError]; }
+        finally
+        {
+            active = null;
+            Progress.Visibility = Visibility.Collapsed;
+            Fields.IsEnabled = true;
+            if (Status.Text.Length > 0 && !request.IsCancellationRequested)
+            {
+                Status.StartBringIntoView();
+                FormFeedback.Announce(Status);
+            }
+        }
     }
 
     private void ClosingDialog(ContentDialog sender, ContentDialogClosingEventArgs args)
     {
+        if (pendingRemoval != null && !lifetime.IsCancellationRequested && !this.DismissedOutside())
+        {
+            args.Cancel = true;
+            CancelRemoval(this, new());
+            return;
+        }
         active?.Cancel();
         Config.Password = "";
     }

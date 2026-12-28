@@ -134,7 +134,7 @@
                     <Button Style="{StaticResource PrimaryButton}" Content="{loc:Label Key=WindowsUnlockProfile}" Click="Unlock"
                             IsEnabled="{Binding Available}" AutomationProperties.AutomationId="UnlockProfile"/>
                 </StackPanel>
-                <TextBlock Text="{Binding Error}" Visibility="{Binding HasError}" TextAlignment="Center" Foreground="#FF9999"
+                <TextBlock x:Name="PinError" Text="{Binding Error}" Visibility="{Binding HasError}" TextAlignment="Center" Foreground="{StaticResource ErrorText}"
                            TextWrapping="Wrap" MaxWidth="340" Margin="0,16,0,0" AutomationProperties.LiveSetting="Polite"/>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10" Margin="0,16,0,0" Visibility="{Binding Busy}">
                     <ProgressRing Width="20" Height="20" IsActive="True"/>

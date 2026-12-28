@@ -206,20 +206,21 @@ public sealed partial class TrackingPanel : UserControl
     private void Remove(object sender, RoutedEventArgs args)
     {
         if (selected is { } item && CurrentList is { } list)
-            Ask($"Remove {item.Name} from {list.Name}?", UiStrings.Current[LabelKey.ActionRemove], ct =>
+            Ask(UiStrings.Current.Format(LabelKey.LibraryRemoveFromListMessage, item.Name, list.Name), UiStrings.Current[LabelKey.ActionRemove], ct =>
                 service.EditAsync(provider, item, TrackingAction.Remove, list.Id, ct));
     }
 
     private void ChangeWatch(object sender, RoutedEventArgs args)
     {
         if (selected is not { } item) return;
-        if (IsWatched) Ask($"Clear the watched mark for {item.Label} on {NameOfService}?", UiStrings.Current[LabelKey.HeroMarkUnwatched],
+        if (IsWatched) Ask($"{UiStrings.Current[LabelKey.HeroMarkUnwatched]} · {NameOfService}\n{item.Label}", UiStrings.Current[LabelKey.HeroMarkUnwatched],
             ct => service.EditAsync(provider, item, TrackingAction.Unwatch, ct: ct));
         else Run(ct => service.EditAsync(provider, item, TrackingAction.Watch, ct: ct));
     }
 
     private void Disconnect(object sender, RoutedEventArgs args) =>
-        Ask($"Disconnect {NameOfService}? This removes the saved connection, cached lists and {Account?.Pending} pending changes from this profile.",
+        Ask(UiStrings.Current.Format(LabelKey.SettingsTrackingDisconnectTitle, NameOfService) + "\n" +
+            UiStrings.Current.Format(LabelKey.WindowsPendingRemoval, Account?.Pending ?? 0),
             UiStrings.Current[LabelKey.SettingsDebridDisconnect], ct => service.DisconnectAsync(provider, ct));
 
     private void Ask(string prompt, string label, Func<CancellationToken, Task> action)
@@ -229,6 +230,9 @@ public sealed partial class TrackingPanel : UserControl
         Proceed.Content = label;
         Confirm.Visibility = Visibility.Visible;
         CardsEnabled = Connected.IsEnabled = false;
+        Keep.Focus(FocusState.Keyboard);
+        Confirm.StartBringIntoView();
+        FormFeedback.Announce(Notice);
     }
 
     private void Confirmed(object sender, RoutedEventArgs args)

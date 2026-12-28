@@ -28,7 +28,15 @@ internal sealed class SignInViewModel : ObservableObject
     public Visibility ShowRetry => retryRestore && Available ? Visibility.Visible : Visibility.Collapsed;
     public Visibility ShowRegistration => selection?.SignupEnabled == false || linking || restoring ? Visibility.Collapsed : Visibility.Visible;
     public Visibility ShowPasswordFields => selection?.PasswordEnabled == false || linking ? Visibility.Collapsed : Visibility.Visible;
-    public bool CanSubmit => Available && ShowPasswordFields == Visibility.Visible;
+    private bool validCredentials;
+    public bool CanSubmit => Available && ShowPasswordFields == Visibility.Visible && validCredentials;
+
+    public AccountService.CredentialError CheckCredentials(string email, string password)
+    {
+        var error = AccountService.ValidateCredentials(email, password, registering);
+        SetProperty(ref validCredentials, error == AccountService.CredentialError.None, nameof(CanSubmit));
+        return error;
+    }
     public bool CanForget { get; private set; }
     public string Heading => UiStrings.Current[linking ? LabelKey.ComposeAuthLinkSignIn :
         registering ? LabelKey.ComposeAuthCreateAccount : LabelKey.ComposeAuthWelcomeBack];

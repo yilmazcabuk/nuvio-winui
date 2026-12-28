@@ -61,9 +61,8 @@
             </ComboBox>
         </StackPanel>
         <StackPanel x:Name="DeletePanel" Visibility="Collapsed" Spacing="12">
-            <TextBlock TextWrapping="Wrap" Foreground="#FF9999"
-                       Text="This permanently deletes this profile and its library, history and settings from the server."/>
-            <CheckBox x:Name="ConfirmDelete" Content="Permanently delete this profile" AutomationProperties.AutomationId="ConfirmDeleteProfile"/>
+            <TextBlock x:Name="DeleteWarning" TextWrapping="Wrap" Foreground="{StaticResource ErrorText}"/>
+            <CheckBox x:Name="ConfirmDelete" Content="{loc:Label Key=ProfileDeleteTitle}" AutomationProperties.AutomationId="ConfirmDeleteProfile"/>
         </StackPanel>
         <PasswordBox x:Name="CurrentPin" Header="{loc:Label Key=ProfileEnterCurrentPin}" InputScope="NumericPin" PasswordRevealMode="Hidden"
                      MaxLength="4" CornerRadius="12" AutomationProperties.AutomationId="CurrentProfilePin"/>
@@ -74,7 +73,7 @@
                          MaxLength="4" CornerRadius="12" AutomationProperties.AutomationId="ConfirmProfilePin"/>
         </StackPanel>
         <ProgressBar x:Name="Saving" Visibility="Collapsed" IsIndeterminate="True"/>
-        <TextBlock x:Name="Error" Visibility="Collapsed" Foreground="#FF9999" TextWrapping="Wrap"
+        <TextBlock x:Name="Error" Visibility="Collapsed" Foreground="{StaticResource ErrorText}" TextWrapping="Wrap"
                    AutomationProperties.LiveSetting="Polite"/>
     </StackPanel>
 </ContentDialog>

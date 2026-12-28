@@ -26,7 +26,12 @@
                             <VisualStateGroup x:Name="CommonStates">
                                 <VisualState x:Name="Normal"/>
                                 <VisualState x:Name="PointerOver"/>
-                                <VisualState x:Name="Focused"/>
+                                <VisualState x:Name="Focused">
+                                    <VisualState.Setters>
+                                        <Setter Target="Editor.BorderBrush" Value="{StaticResource PrimaryText}"/>
+                                        <Setter Target="Editor.BorderThickness" Value="0,0,0,2"/>
+                                    </VisualState.Setters>
+                                </VisualState>
                                 <VisualState x:Name="Disabled">
                                     <VisualState.Setters>
                                         <Setter Target="Editor.Opacity" Value="0.5"/>

@@ -1,4 +1,6 @@
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Input;
+using Nuvio.Application.Localization;
 using Nuvio.Application.Party;
 using Nuvio.Application.Profiles;
 using Nuvio.Application.Servers;
@@ -33,6 +35,7 @@ namespace Nuvio.Desktop.Player
                     throw new InvalidOperationException("Dismissing a pending confirmation blocked host controls.");
             }
             results.Add("Closing a room or guest confirmation preserves host pause, seek and play");
+            results.Add("Guest selection follows member IDs and older messages keep their reading position");
         }
 
         private sealed class HostFixture : IPartyRemote
@@ -71,9 +74,40 @@ namespace Nuvio.Desktop.Party
         internal void StartConfirmation(bool end)
         {
             Render();
+            if (!end)
+            {
+                var guest = guests.Single();
+                var other = new PartyMember(Guid.NewGuid(), guest.DisplayName);
+                UpdateGuests([other, guest]);
+                if (Guests.SelectedIndex != 1) throw new InvalidOperationException("A join stole the guest selection.");
+                UpdateGuests([guest, other]);
+                if (Guests.SelectedIndex != 0) throw new InvalidOperationException("Reordering lost the selected guest.");
+                Remove(RemoveMember, new());
+                if (pendingGuest != guest.Id || !ReferenceEquals(FocusManager.GetFocusedElement(XamlRoot), CancelButton))
+                    throw new InvalidOperationException("Removing a guest should capture the ID and focus Cancel.");
+                CancelConfirmation();
+                if (!ReferenceEquals(FocusManager.GetFocusedElement(XamlRoot), RemoveMember))
+                    throw new InvalidOperationException("Cancel did not return focus to Remove.");
+                Remove(RemoveMember, new());
+                UpdateGuests([other]);
+                if (confirm != null || Guests.SelectedIndex != -1 || RemoveMember.IsEnabled)
+                    throw new InvalidOperationException("Another guest was targeted after a departure.");
+                UpdateGuests([]);
+                Render();
+                Chat.Text = string.Join("\n", Enumerable.Range(1, 50));
+                ChatScroll.UpdateLayout();
+                ChatScroll.ChangeView(null, 0, null, disableAnimation: true);
+                UpdateChat(Chat.Text + "\n51");
+                if (Unread.Visibility != Visibility.Visible || ChatScroll.VerticalOffset != 0)
+                    throw new InvalidOperationException("Chat moved while reading old messages.");
+                ShowLatest(Unread, new());
+                if (Unread.Visibility == Visibility.Visible) throw new InvalidOperationException("Unread marker stayed visible.");
+            }
             if (end) End(EndRoom, new());
             else Remove(RemoveMember, new());
-            if (confirm == null || Controls.IsEnabled) throw new InvalidOperationException("Expected an active confirmation.");
+            var expected = UiStrings.Current[end ? LabelKey.PartyEnd : LabelKey.ActionRemove];
+            if (confirm == null || Controls.IsEnabled || !Equals(ProceedButton.Content, expected))
+                throw new InvalidOperationException("Expected an explicit confirmation for the selected action.");
         }
     }
 }

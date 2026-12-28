@@ -61,6 +61,7 @@ public sealed class ProfilePlugins(IProfileSnapshot<PluginRepository[]> store, I
     public Task RemoveAsync(PluginRepository item, CancellationToken ct)
     {
         var snapshot = entries;
+        if (!snapshot.Any(r => ReferenceEquals(r, item))) throw Changed();
         return CommitAsync(snapshot, snapshot.Where(r => !ReferenceEquals(r, item)).ToArray(), ct);
     }
 

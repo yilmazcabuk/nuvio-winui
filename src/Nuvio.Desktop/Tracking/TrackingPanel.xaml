@@ -106,10 +106,10 @@
                         <TextBlock x:Name="Summary" Style="{StaticResource TrackingHint}"/>
                         <CheckBox x:Name="OnHome" Content="Show these lists on Home" Click="SourceChanged"
                                   AutomationProperties.AutomationId="TrackerSource"/>
-                        <CheckBox x:Name="Report" Content="Share playback activity" Click="ReportingChanged"
+                        <CheckBox x:Name="Report" Style="{StaticResource DialogCheck}" Content="{loc:Label Key=WindowsSharePlayback}"
+                                  AutomationProperties.HelpText="{Binding Text, ElementName=Privacy}" Click="ReportingChanged"
                                   AutomationProperties.AutomationId="TrackerReporting"/>
-                        <TextBlock Style="{StaticResource TrackingHint}"
-                                   Text="Shares the title ID, episode and playback percentage with this service. Local videos stay private."/>
+                        <TextBlock x:Name="Privacy" Style="{StaticResource TrackingHint}" Text="{loc:Label Key=WindowsPlaybackPrivacy}"/>
                         <Button Content="{loc:Label Key=ActionRefresh}" Click="Refresh" Style="{StaticResource TrackingAction}" AutomationProperties.AutomationId="TrackerRefresh"/>
                         <Button Content="{loc:Label Key=SettingsDebridDisconnect}" Click="Disconnect" Style="{StaticResource TrackingAction}"
                                 AutomationProperties.AutomationId="TrackerDisconnect"/>
@@ -125,7 +125,7 @@
                             <CheckBox x:Name="IsSeries" Content="{loc:Label Key=CollectionsEditorTmdbSeries}"/>
                             <Button Content="Add to list" Style="{StaticResource TrackingAction}" Click="Add" AutomationProperties.AutomationId="TrackerAdd"/>
                         </StackPanel>
-                        <Button x:Name="RemoveTitle" Content="Remove from list" Style="{StaticResource TrackingAction}" Click="Remove"
+                        <Button x:Name="RemoveTitle" Content="{loc:Label Key=ActionRemove}" Style="{StaticResource TrackingAction}" Click="Remove"
                                 AutomationProperties.AutomationId="TrackerRemove"/>
                         <Button x:Name="Watch" Style="{StaticResource TrackingAction}" Click="ChangeWatch" AutomationProperties.AutomationId="TrackerWatch"/>
                     </StackPanel>
@@ -134,7 +134,7 @@
                            IsTextSelectionEnabled="True" Visibility="Collapsed"/>
                 <StackPanel x:Name="Confirm" Spacing="8" Visibility="Collapsed">
                     <Button x:Name="Proceed" Style="{StaticResource TrackingAction}" Click="Confirmed" AutomationProperties.AutomationId="TrackerConfirm"/>
-                    <Button Content="{loc:Label Key=ActionCancel}" Style="{StaticResource TrackingAction}" Click="Declined"/>
+                    <Button x:Name="Keep" Content="{loc:Label Key=ActionCancel}" Style="{StaticResource TrackingAction}" Click="Declined"/>
                 </StackPanel>
                 <Button x:Name="Cancel" Content="{loc:Label Key=ActionCancel}" Click="Stop" Style="{StaticResource TrackingAction}"
                         Visibility="Collapsed" AutomationProperties.AutomationId="TrackerCancel"/>

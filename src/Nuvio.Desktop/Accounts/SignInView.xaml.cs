@@ -6,6 +6,7 @@ using Nuvio.Application.Localization;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.Foundation;
 using Windows.System;
+using CredentialError = Nuvio.Application.Accounts.AccountService.CredentialError;
 
 namespace Nuvio.Desktop.Accounts;
 
@@ -18,14 +19,27 @@ public sealed partial class SignInView : UserControl
         this.model = model;
         InitializeComponent();
         DataContext = model;
+        Email.TextChanging += (_, _) => ValidateInput();
+        Password.PasswordChanged += (_, _) => ValidateInput();
+        ValidateInput();
         Loaded += EnterSignIn;
         var mode = model.SigningUp;
+        var fields = model.ShowPasswordFields;
         var error = model.Error;
         model.PropertyChanged += (_, _) =>
         {
-            if (IsLoaded && mode != model.SigningUp) DesktopMotion.Reveal(FormBox, offsetY: 5);
-            if (IsLoaded && model.Error.Length > 0 && error != model.Error) DesktopMotion.Reveal(SignInError);
-            mode = model.SigningUp;
+            if (mode != model.SigningUp || fields != model.ShowPasswordFields)
+            {
+                mode = model.SigningUp;
+                fields = model.ShowPasswordFields;
+                ValidateInput();
+                if (IsLoaded) DesktopMotion.Reveal(FormBox, offsetY: 5);
+            }
+            if (IsLoaded && model.Error.Length > 0 && error != model.Error)
+            {
+                DesktopMotion.Reveal(SignInError);
+                FormFeedback.Announce(SignInError);
+            }
             error = model.Error;
         };
     }
@@ -33,6 +47,7 @@ public sealed partial class SignInView : UserControl
     private async void EnterSignIn(object sender, RoutedEventArgs args)
     {
         Loaded -= EnterSignIn;
+        if (model.Error.Length > 0) FormFeedback.Announce(SignInError);
         await LaunchMark.Revealing;
         if (IsLoaded) DesktopMotion.Reveal(Backdrop, DesktopMotion.Slow, startScale: .94f, fastOutSlowIn: true);
     }
@@ -93,13 +108,36 @@ public sealed partial class SignInView : UserControl
 
     private async void Submit(object sender, RoutedEventArgs args) => await SubmitAsync();
 
+    private bool ValidateInput(bool submit = false)
+    {
+        var issue = model.CheckCredentials(Email.Text, Password.Password);
+        var invalid = issue != CredentialError.None;
+        var message = UiStrings.Current[issue == CredentialError.RegistrationLength
+            ? LabelKey.WindowsPasswordLength : LabelKey.WindowsCredentialsRequired];
+        var show = submit && invalid && model.ShowPasswordFields == Visibility.Visible;
+        Validation.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        Validation.Text = show ? message : "";
+        PasswordHint.Visibility = show && issue == CredentialError.RegistrationLength ? Visibility.Collapsed : model.SigningUp;
+        AutomationProperties.SetHelpText(Email, issue == CredentialError.Email ? message : "");
+        AutomationProperties.SetHelpText(Password, issue is CredentialError.Password or CredentialError.RegistrationLength
+            ? message : model.SigningUp == Visibility.Visible ? PasswordHint.Text : "");
+        if (show)
+        {
+            Control field = issue == CredentialError.Email ? Email : Password;
+            field.Focus(FocusState.Keyboard);
+            field.StartBringIntoView();
+            FormFeedback.Announce(Validation);
+        }
+        return model.CanSubmit;
+    }
+
     private async Task SubmitAsync()
     {
-        if (!model.CanSubmit) return;
+        if (!model.Available || !ValidateInput(submit: true)) return;
         var mode = model.SigningUp;
         if (model.Server.Length == 0 && !await ChooseServerAsync()) return;
         // Do not turn a pending registration into a login when the server disables sign-up.
-        if (model.SigningUp != mode || !model.CanSubmit) return;
+        if (model.SigningUp != mode || !ValidateInput(submit: true)) return;
         await model.SubmitAsync(Email.Text, Password.Password);
     }
 
@@ -133,7 +171,7 @@ public sealed partial class SignInView : UserControl
     {
         if (args.Key != VirtualKey.Enter) return;
         args.Handled = true;
-        if (ReferenceEquals(sender, Email)) Password.Focus(FocusState.Keyboard);
-        else await SubmitAsync();
+        if (args.KeyStatus.WasKeyDown) return;
+        await SubmitAsync();
     }
 }
