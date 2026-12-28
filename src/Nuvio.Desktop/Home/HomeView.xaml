@@ -50,6 +50,7 @@
         </DataTemplate>
         <DataTemplate x:Key="ContinueCard">
             <Grid Width="346" Height="195" Margin="{Binding Layout.Size.Spacing}" CornerRadius="12"
+                  PointerEntered="LiftContinuation" PointerExited="LowerContinuation" Unloaded="ResetContinuation"
                   Background="{StaticResource PosterSurface}" AutomationProperties.Name="{Binding ContinuationName}">
                 <FontIcon Glyph="&#xE714;" FontSize="36" Foreground="{StaticResource MutedText}"/>
                 <art:CoverImage SourcePath="{Binding ContinuationImage}" VideoPath="{Binding VideoPath}" DecodeWidth="692"
@@ -83,6 +84,7 @@
         </DataTemplate>
         <DataTemplate x:Key="ContinueWide">
             <Grid Width="{Binding Layout.Size.Width}" Height="{Binding Layout.Size.Height}" Margin="{Binding Layout.Size.Spacing}"
+                  PointerEntered="LiftContinuation" PointerExited="LowerContinuation" Unloaded="ResetContinuation"
                   ColumnDefinitions="Auto,*" Background="{StaticResource ElevatedSurface}" CornerRadius="12"
                   BorderBrush="#26FFFFFF" BorderThickness="1.5" AutomationProperties.Name="{Binding ContinuationName}">
                 <Grid Width="{Binding Layout.Size.Strip}" Background="{StaticResource PosterSurface}">
@@ -120,6 +122,7 @@
         </DataTemplate>
         <DataTemplate x:Key="ContinuePoster">
             <StackPanel Width="176" Margin="{Binding Layout.Size.Spacing}" Spacing="8"
+                        PointerEntered="LiftContinuation" PointerExited="LowerContinuation" Unloaded="ResetContinuation"
                         AutomationProperties.Name="{Binding ContinuationName}">
                 <Grid Height="261" CornerRadius="12" Background="{StaticResource PosterSurface}">
                     <FontIcon Glyph="&#xE714;" FontSize="36" Foreground="{StaticResource MutedText}"/>
@@ -166,6 +169,11 @@
                     <ItemsPanelTemplate><ItemsStackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
                 </Setter.Value>
             </Setter>
+        </Style>
+        <Style x:Key="ContinuationRow" TargetType="GridView" BasedOn="{StaticResource Row}">
+            <!-- Leave room for the first card to grow without shifting the shelf heading. -->
+            <Setter Property="Margin" Value="-9,0,0,0"/>
+            <Setter Property="Padding" Value="9,0,0,10"/>
         </Style>
     </UserControl.Resources>
     <Grid RowDefinitions="Auto,*" Background="{StaticResource Surface}">
@@ -258,13 +266,13 @@
                         <StackPanel Margin="95,14,0,24">
                             <StackPanel x:Name="RecentSection" Visibility="Collapsed">
                                 <TextBlock Style="{StaticResource Section}" Text="{loc:Label Key=ComposeSettingsPageContinueWatching}"/>
-                                <GridView x:Name="RecentRow" Style="{StaticResource Row}" ItemsSource="{Binding Recent}" Height="222"
+                                <GridView x:Name="RecentRow" Style="{StaticResource ContinuationRow}" ItemsSource="{Binding Recent}" Height="222"
                                           ItemTemplate="{StaticResource ContinueCard}"
                                           ItemClick="InspectContinuation" AutomationProperties.Name="{loc:Label Key=ComposeSettingsPageContinueWatching}"/>
                             </StackPanel>
                             <StackPanel Visibility="{Binding HasUpcoming}">
                                 <TextBlock Style="{StaticResource Section}" Text="{loc:Label Key=UpcomingSectionTitle}"/>
-                                <GridView x:Name="UpcomingRow" Style="{StaticResource Row}" ItemsSource="{Binding Upcoming}" Height="222"
+                                <GridView x:Name="UpcomingRow" Style="{StaticResource ContinuationRow}" ItemsSource="{Binding Upcoming}" Height="222"
                                           ItemTemplate="{StaticResource ContinueCard}"
                                           ItemClick="InspectContinuation" AutomationProperties.Name="{loc:Label Key=UpcomingSectionTitle}"/>
                             </StackPanel>
