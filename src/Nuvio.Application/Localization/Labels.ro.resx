@@ -303,4 +303,75 @@
   <data name="WindowsPipUnavailable" xml:space="preserve"><value>Imaginea în imagine nu este disponibilă</value></data>
   <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>Nu s-a putut deschide playerul selectat.</value></data>
   <data name="WindowsOpenInPlayer" xml:space="preserve"><value>Deschide în %1$s</value></data>
+  <data name="CalendarTitle" xml:space="preserve"><value>Calendar</value></data>
+  <data name="ComposeAuthLinkSignIn" xml:space="preserve"><value>Conectează-te prin link</value></data>
+  <data name="ComposePlayerChapterRemaining" xml:space="preserve"><value>Au mai rămas %1$s</value></data>
+  <data name="ComposePlayerChapters" xml:space="preserve"><value>Capitole</value></data>
+  <data name="ComposePlayerPanelChapters" xml:space="preserve"><value>Capitole (%1$d)</value></data>
+  <data name="ComposePlayerSpeed" xml:space="preserve"><value>Viteză de redare</value></data>
+  <data name="ComposePlayerVolume" xml:space="preserve"><value>Volum</value></data>
+  <data name="ComposeSettingsPageMediaServers" xml:space="preserve"><value>Servere media</value></data>
+  <data name="ComposeSettingsPageTracking" xml:space="preserve"><value>Urmărire</value></data>
+  <data name="CwPremiere" xml:space="preserve"><value>Premieră</value></data>
+  <data name="CwPremiereToday" xml:space="preserve"><value>Premieră azi</value></data>
+  <data name="CwPremiereTomorrow" xml:space="preserve"><value>Premieră mâine</value></data>
+  <data name="DownloadsPauseAll" xml:space="preserve"><value>Întrerupe tot</value></data>
+  <data name="DownloadsResumeAll" xml:space="preserve"><value>Reia tot</value></data>
+  <data name="DownloadsSectionDownloaded" xml:space="preserve"><value>Descărcate</value></data>
+  <data name="LibraryFilterGenre" xml:space="preserve"><value>Gen</value></data>
+  <data name="LibrarySortAddedAsc" xml:space="preserve"><value>Adăugate mai demult</value></data>
+  <data name="LibrarySortAddedDesc" xml:space="preserve"><value>Adăugate recent</value></data>
+  <data name="LibrarySortTitleAsc" xml:space="preserve"><value>Titlu A–Z</value></data>
+  <data name="LibrarySortTitleDesc" xml:space="preserve"><value>Titlu Z–A</value></data>
+  <data name="LibraryWatchedFilterAll" xml:space="preserve"><value>Toate titlurile</value></data>
+  <data name="LibraryWatchedFilterUnwatched" xml:space="preserve"><value>Nevizionate</value></data>
+  <data name="LibraryWatchedFilterWatched" xml:space="preserve"><value>Vizionate</value></data>
+  <data name="PartyTitle" xml:space="preserve"><value>Vizionare în grup</value></data>
+  <data name="PlayerSeekPosition" xml:space="preserve"><value>Derulare</value></data>
+  <data name="SettingsAppearanceReduceMotion" xml:space="preserve"><value>Redu mișcarea</value></data>
+  <data name="SettingsAppearanceTitle" xml:space="preserve"><value>Aspect</value></data>
+  <data name="SettingsContinueWatchingClickActionDetails" xml:space="preserve"><value>Deschide detaliile</value></data>
+  <data name="SettingsContinueWatchingClickActionDetailsUpcoming" xml:space="preserve"><value>Detalii doar pentru titlurile viitoare</value></data>
+  <data name="SettingsContinueWatchingClickActionStream" xml:space="preserve"><value>Deschide fluxul</value></data>
+  <data name="SettingsContinueWatchingClickActionTitle" xml:space="preserve"><value>La selectare</value></data>
+  <data name="SettingsContinueWatchingShowPremieresTitle" xml:space="preserve"><value>Arată premierele</value></data>
+  <data name="SettingsContinueWatchingSortModeSplitUpcoming" xml:space="preserve"><value>Rând separat pentru titlurile viitoare</value></data>
+  <data name="TrailerEnterFullscreen" xml:space="preserve"><value>Intră în ecran complet</value></data>
+  <data name="UpcomingSectionTitle" xml:space="preserve"><value>În curând</value></data>
+  <data name="AudioSyncModelDownload" xml:space="preserve"><value>Descarcă</value></data>
+  <data name="CalendarNextMonth" xml:space="preserve"><value>Luna următoare</value></data>
+  <data name="CalendarPreviousMonth" xml:space="preserve"><value>Luna anterioară</value></data>
+  <data name="ActionRefresh" xml:space="preserve"><value>Reîmprospătează</value></data>
+  <data name="PartyChatSend" xml:space="preserve"><value>Trimite</value></data>
+  <data name="PartyHostOnlyNote" xml:space="preserve"><value>Doar gazda poate controla redarea</value></data>
+  <data name="PartyLeave" xml:space="preserve"><value>Părăsește grupul</value></data>
+  <data name="PartyTabChat" xml:space="preserve"><value>Chat</value></data>
+  <data name="RandomEpisodeTitle" xml:space="preserve"><value>Redare aleatorie</value></data>
+  <data name="ServerConnectChecking" xml:space="preserve"><value>Se verifică…</value></data>
+  <data name="ServersAddress" xml:space="preserve"><value>Adresa serverului</value></data>
+  <data name="ServersConnect" xml:space="preserve"><value>Conectează-te</value></data>
+  <data name="ServersSectionAdd" xml:space="preserve"><value>ADAUGĂ SERVER</value></data>
+  <data name="ServersUsername" xml:space="preserve"><value>Nume de utilizator</value></data>
+  <data name="SettingsSimklConnectedDescription" xml:space="preserve"><value>Conectează Simkl pentru a sincroniza listele, istoricul vizionărilor, progresul redării și înregistrările automate.</value></data>
+  <data name="SettingsSimklSyncNow" xml:space="preserve"><value>Sincronizează acum</value></data>
+  <data name="SettingsTrackingServices" xml:space="preserve"><value>Conturi</value></data>
+  <data name="SiloAddDescription" xml:space="preserve"><value>Conectează-te cu contul Silo.</value></data>
+  <data name="UpdatesChannelBeta" xml:space="preserve"><value>Beta</value></data>
+  <data name="UpdatesChannelStable" xml:space="preserve"><value>Stabil</value></data>
+  <data name="UpdatesChannelTitle" xml:space="preserve"><value>Canal de actualizare</value></data>
+  <data name="UpdatesNoReleaseNotes" xml:space="preserve"><value>Nu au fost furnizate note de lansare.</value></data>
+  <data name="UpdatesWaitingForStable" xml:space="preserve"><value>Vei primi următoarea versiune stabilă când devine disponibilă</value></data>
+  <data name="UsenetRankingDiscard" xml:space="preserve"><value>Renunță la modificări</value></data>
+  <data name="ComposeAuthLinkTryAgain" xml:space="preserve"><value>Încearcă din nou</value></data>
+  <data name="LibraryCreateListAction" xml:space="preserve"><value>Creează</value></data>
+  <data name="ProfileBackgroundCustom" xml:space="preserve"><value>Personalizat</value></data>
+  <data name="ProfileBackgroundNormal" xml:space="preserve"><value>Normal</value></data>
+  <data name="ProfileChooseBackground" xml:space="preserve"><value>Fundalul profilului</value></data>
+  <data name="RandomEpisodeEmptySubtitle" xml:space="preserve"><value>Nu există episoade lansate pentru redare aleatorie.</value></data>
+  <data name="RandomEpisodeIncludeWatched" xml:space="preserve"><value>Include episoadele vizionate</value></data>
+  <data name="RandomEpisodeLoading" xml:space="preserve"><value>Se încarcă episoadele…</value></data>
+  <data name="ComposePlayerBrightness" xml:space="preserve"><value>Luminozitate</value></data>
+  <data name="ComposePlayerShowElapsedTime" xml:space="preserve"><value>Arată timpul scurs</value></data>
+  <data name="ComposePlayerShowRemainingTime" xml:space="preserve"><value>Arată timpul rămas</value></data>
+  <data name="SubtitleFont" xml:space="preserve"><value>Font</value></data>
 </root>

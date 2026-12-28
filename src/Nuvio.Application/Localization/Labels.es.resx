@@ -354,4 +354,24 @@
   <data name="WindowsPipUnavailable" xml:space="preserve"><value>El modo de imagen en imagen no está disponible</value></data>
   <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>No se pudo abrir el reproductor seleccionado.</value></data>
   <data name="WindowsOpenInPlayer" xml:space="preserve"><value>Abrir en %1$s</value></data>
+  <data name="ActionExitFullscreen" xml:space="preserve"><value>Salir de pantalla completa</value></data>
+  <data name="ActionFullscreen" xml:space="preserve"><value>Pantalla completa</value></data>
+  <data name="CalendarTitle" xml:space="preserve"><value>Calendario</value></data>
+  <data name="ComposePlayerMute" xml:space="preserve"><value>Silenciar</value></data>
+  <data name="ComposePlayerPictureInPicture" xml:space="preserve"><value>Imagen en imagen</value></data>
+  <data name="ComposePlayerUnmute" xml:space="preserve"><value>Activar sonido</value></data>
+  <data name="CwPremiere" xml:space="preserve"><value>Estreno</value></data>
+  <data name="CwPremiereToday" xml:space="preserve"><value>Se estrena hoy</value></data>
+  <data name="CwPremiereTomorrow" xml:space="preserve"><value>Se estrena mañana</value></data>
+  <data name="DownloadsPauseAll" xml:space="preserve"><value>Pausar todo</value></data>
+  <data name="DownloadsResumeAll" xml:space="preserve"><value>Reanudar todo</value></data>
+  <data name="DownloadsSectionDownloaded" xml:space="preserve"><value>Descargado</value></data>
+  <data name="SettingsAppearanceReduceMotion" xml:space="preserve"><value>Reducir movimiento</value></data>
+  <data name="SettingsContinueWatchingShowPremieresTitle" xml:space="preserve"><value>Mostrar estrenos</value></data>
+  <data name="AudioSyncModelDownload" xml:space="preserve"><value>Descargar</value></data>
+  <data name="CalendarNextMonth" xml:space="preserve"><value>Mes siguiente</value></data>
+  <data name="CalendarPreviousMonth" xml:space="preserve"><value>Mes anterior</value></data>
+  <data name="SiloAddDescription" xml:space="preserve"><value>Inicia sesión con tu cuenta de Silo.</value></data>
+  <data name="UpdatesChannelAllReleases" xml:space="preserve"><value>Todas las versiones</value></data>
+  <data name="UsenetRankingDiscard" xml:space="preserve"><value>Descartar cambios</value></data>
 </root>

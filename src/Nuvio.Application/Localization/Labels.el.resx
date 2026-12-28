@@ -370,4 +370,12 @@
   <data name="WindowsPipUnavailable" xml:space="preserve"><value>Η εικόνα σε εικόνα δεν διατίθεται</value></data>
   <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>Δεν ήταν δυνατό το άνοιγμα του επιλεγμένου προγράμματος αναπαραγωγής.</value></data>
   <data name="WindowsOpenInPlayer" xml:space="preserve"><value>Άνοιγμα με %1$s</value></data>
+  <data name="ActionExitFullscreen" xml:space="preserve"><value>Έξοδος από πλήρη οθόνη</value></data>
+  <data name="ActionFullscreen" xml:space="preserve"><value>Πλήρης οθόνη</value></data>
+  <data name="ComposePlayerMute" xml:space="preserve"><value>Σίγαση</value></data>
+  <data name="ComposePlayerPictureInPicture" xml:space="preserve"><value>Εικόνα σε εικόνα</value></data>
+  <data name="ComposePlayerUnmute" xml:space="preserve"><value>Άρση σίγασης</value></data>
+  <data name="SettingsAppearanceReduceMotion" xml:space="preserve"><value>Μείωση κίνησης</value></data>
+  <data name="SettingsContinueWatchingShowPremieresTitle" xml:space="preserve"><value>Εμφάνιση πρεμιέρων</value></data>
+  <data name="UpdatesChannelAllReleases" xml:space="preserve"><value>Όλες οι εκδόσεις</value></data>
 </root>

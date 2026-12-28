@@ -371,4 +371,11 @@
   <data name="WindowsPipUnavailable" xml:space="preserve"><value>O modo picture-in-picture não está disponível</value></data>
   <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>Não foi possível abrir o reprodutor selecionado.</value></data>
   <data name="WindowsOpenInPlayer" xml:space="preserve"><value>Abrir em %1$s</value></data>
+  <data name="ActionExitFullscreen" xml:space="preserve"><value>Sair da tela cheia</value></data>
+  <data name="ActionFullscreen" xml:space="preserve"><value>Tela cheia</value></data>
+  <data name="ComposePlayerMute" xml:space="preserve"><value>Silenciar</value></data>
+  <data name="ComposePlayerPictureInPicture" xml:space="preserve"><value>Imagem em imagem</value></data>
+  <data name="ComposePlayerUnmute" xml:space="preserve"><value>Ativar som</value></data>
+  <data name="SettingsAppearanceReduceMotion" xml:space="preserve"><value>Reduzir movimento</value></data>
+  <data name="UpdatesChannelAllReleases" xml:space="preserve"><value>Todas as versões</value></data>
 </root>

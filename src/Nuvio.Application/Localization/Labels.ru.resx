@@ -321,4 +321,57 @@
   <data name="WindowsPipUnavailable" xml:space="preserve"><value>Режим «Картинка в картинке» недоступен</value></data>
   <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>Не удалось открыть выбранный плеер.</value></data>
   <data name="WindowsOpenInPlayer" xml:space="preserve"><value>Открыть в %1$s</value></data>
+  <data name="CalendarTitle" xml:space="preserve"><value>Календарь</value></data>
+  <data name="ComposePlayerChapterRemaining" xml:space="preserve"><value>Осталось %1$s</value></data>
+  <data name="ComposePlayerChapters" xml:space="preserve"><value>Главы</value></data>
+  <data name="ComposePlayerPanelChapters" xml:space="preserve"><value>Главы (%1$d)</value></data>
+  <data name="ComposePlayerSpeed" xml:space="preserve"><value>Скорость воспроизведения</value></data>
+  <data name="ComposePlayerVolume" xml:space="preserve"><value>Громкость</value></data>
+  <data name="ComposeSettingsPageMediaServers" xml:space="preserve"><value>Медиасерверы</value></data>
+  <data name="CwPremiere" xml:space="preserve"><value>Премьера</value></data>
+  <data name="CwPremiereToday" xml:space="preserve"><value>Премьера сегодня</value></data>
+  <data name="CwPremiereTomorrow" xml:space="preserve"><value>Премьера завтра</value></data>
+  <data name="DownloadsPauseAll" xml:space="preserve"><value>Приостановить всё</value></data>
+  <data name="DownloadsResumeAll" xml:space="preserve"><value>Возобновить всё</value></data>
+  <data name="DownloadsSectionDownloaded" xml:space="preserve"><value>Загружено</value></data>
+  <data name="LibraryFilterGenre" xml:space="preserve"><value>Жанр</value></data>
+  <data name="LibraryWatchedFilterAll" xml:space="preserve"><value>Все названия</value></data>
+  <data name="LibraryWatchedFilterUnwatched" xml:space="preserve"><value>Непросмотренные</value></data>
+  <data name="LibraryWatchedFilterWatched" xml:space="preserve"><value>Просмотренные</value></data>
+  <data name="PartyTitle" xml:space="preserve"><value>Совместный просмотр</value></data>
+  <data name="PlayerSeekPosition" xml:space="preserve"><value>Перемотка</value></data>
+  <data name="SettingsAppearanceReduceMotion" xml:space="preserve"><value>Уменьшить движение</value></data>
+  <data name="SettingsAppearanceTitle" xml:space="preserve"><value>Внешний вид</value></data>
+  <data name="SettingsContinueWatchingClickActionDetails" xml:space="preserve"><value>Открыть сведения</value></data>
+  <data name="SettingsContinueWatchingClickActionDetailsUpcoming" xml:space="preserve"><value>Сведения только для предстоящих выпусков</value></data>
+  <data name="SettingsContinueWatchingClickActionStream" xml:space="preserve"><value>Открыть поток</value></data>
+  <data name="SettingsContinueWatchingClickActionTitle" xml:space="preserve"><value>При выборе</value></data>
+  <data name="SettingsContinueWatchingShowPremieresTitle" xml:space="preserve"><value>Показывать премьеры</value></data>
+  <data name="TrailerEnterFullscreen" xml:space="preserve"><value>На весь экран</value></data>
+  <data name="AudioSyncModelDownload" xml:space="preserve"><value>Скачать</value></data>
+  <data name="CalendarNextMonth" xml:space="preserve"><value>Следующий месяц</value></data>
+  <data name="CalendarPreviousMonth" xml:space="preserve"><value>Предыдущий месяц</value></data>
+  <data name="PartyChatSend" xml:space="preserve"><value>Отправить</value></data>
+  <data name="PartyHostOnlyNote" xml:space="preserve"><value>Только организатор может управлять воспроизведением</value></data>
+  <data name="PartyLeave" xml:space="preserve"><value>Покинуть сеанс</value></data>
+  <data name="PartyTabChat" xml:space="preserve"><value>Чат</value></data>
+  <data name="RandomEpisodeTitle" xml:space="preserve"><value>В случайном порядке</value></data>
+  <data name="ServersAddress" xml:space="preserve"><value>Адрес сервера</value></data>
+  <data name="ServersConnect" xml:space="preserve"><value>Подключиться</value></data>
+  <data name="ServersSectionAdd" xml:space="preserve"><value>ДОБАВИТЬ СЕРВЕР</value></data>
+  <data name="ServersUsername" xml:space="preserve"><value>Имя пользователя</value></data>
+  <data name="SiloAddDescription" xml:space="preserve"><value>Войдите в свой аккаунт Silo.</value></data>
+  <data name="UpdatesChannelBeta" xml:space="preserve"><value>Бета</value></data>
+  <data name="UpdatesChannelStable" xml:space="preserve"><value>Стабильный</value></data>
+  <data name="UpdatesChannelTitle" xml:space="preserve"><value>Канал обновлений</value></data>
+  <data name="UpdatesWaitingForStable" xml:space="preserve"><value>Вы получите следующую стабильную версию, когда она станет доступна</value></data>
+  <data name="UsenetRankingDiscard" xml:space="preserve"><value>Отменить изменения</value></data>
+  <data name="LibraryCreateListAction" xml:space="preserve"><value>Создать</value></data>
+  <data name="RandomEpisodeEmptySubtitle" xml:space="preserve"><value>Нет вышедших эпизодов для случайного выбора.</value></data>
+  <data name="RandomEpisodeIncludeWatched" xml:space="preserve"><value>Включить просмотренные</value></data>
+  <data name="RandomEpisodeLoading" xml:space="preserve"><value>Загрузка эпизодов…</value></data>
+  <data name="ComposePlayerBrightness" xml:space="preserve"><value>Яркость</value></data>
+  <data name="ComposePlayerShowElapsedTime" xml:space="preserve"><value>Показывать прошедшее время</value></data>
+  <data name="ComposePlayerShowRemainingTime" xml:space="preserve"><value>Показывать оставшееся время</value></data>
+  <data name="SubtitleFont" xml:space="preserve"><value>Шрифт</value></data>
 </root>

@@ -371,4 +371,11 @@
   <data name="WindowsPipUnavailable" xml:space="preserve"><value>Le mode image dans l’image est indisponible</value></data>
   <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>Impossible d’ouvrir le lecteur sélectionné.</value></data>
   <data name="WindowsOpenInPlayer" xml:space="preserve"><value>Ouvrir dans %1$s</value></data>
+  <data name="ActionExitFullscreen" xml:space="preserve"><value>Quitter le plein écran</value></data>
+  <data name="ActionFullscreen" xml:space="preserve"><value>Plein écran</value></data>
+  <data name="ComposePlayerMute" xml:space="preserve"><value>Couper le son</value></data>
+  <data name="ComposePlayerPictureInPicture" xml:space="preserve"><value>Image dans l’image</value></data>
+  <data name="ComposePlayerUnmute" xml:space="preserve"><value>Rétablir le son</value></data>
+  <data name="SettingsAppearanceReduceMotion" xml:space="preserve"><value>Réduire les animations</value></data>
+  <data name="UpdatesChannelAllReleases" xml:space="preserve"><value>Toutes les versions</value></data>
 </root>

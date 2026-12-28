@@ -370,4 +370,13 @@
   <data name="WindowsPipUnavailable" xml:space="preserve"><value>La modalità Picture in Picture non è disponibile</value></data>
   <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>Impossibile aprire il lettore selezionato.</value></data>
   <data name="WindowsOpenInPlayer" xml:space="preserve"><value>Apri in %1$s</value></data>
+  <data name="ActionExitFullscreen" xml:space="preserve"><value>Esci da schermo intero</value></data>
+  <data name="ActionFullscreen" xml:space="preserve"><value>Schermo intero</value></data>
+  <data name="ComposePlayerMute" xml:space="preserve"><value>Disattiva audio</value></data>
+  <data name="ComposePlayerPictureInPicture" xml:space="preserve"><value>Immagine nell’immagine</value></data>
+  <data name="ComposePlayerUnmute" xml:space="preserve"><value>Riattiva audio</value></data>
+  <data name="SettingsAppearanceReduceMotion" xml:space="preserve"><value>Riduci movimento</value></data>
+  <data name="SettingsContinueWatchingShowPremieresTitle" xml:space="preserve"><value>Mostra le prime uscite</value></data>
+  <data name="ServerConnectChecking" xml:space="preserve"><value>Controllo in corso…</value></data>
+  <data name="UpdatesChannelAllReleases" xml:space="preserve"><value>Tutte le versioni</value></data>
 </root>

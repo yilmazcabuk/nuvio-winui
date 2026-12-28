@@ -371,4 +371,11 @@
   <data name="WindowsPipUnavailable" xml:space="preserve"><value>A kép a képben mód nem érhető el</value></data>
   <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>A kiválasztott lejátszó nem nyitható meg.</value></data>
   <data name="WindowsOpenInPlayer" xml:space="preserve"><value>Megnyitás a(z) %1$s használatával</value></data>
+  <data name="ActionExitFullscreen" xml:space="preserve"><value>Kilépés a teljes képernyős módból</value></data>
+  <data name="ActionFullscreen" xml:space="preserve"><value>Teljes képernyő</value></data>
+  <data name="ComposePlayerMute" xml:space="preserve"><value>Némítás</value></data>
+  <data name="ComposePlayerPictureInPicture" xml:space="preserve"><value>Kép a képben</value></data>
+  <data name="ComposePlayerUnmute" xml:space="preserve"><value>Némítás feloldása</value></data>
+  <data name="SettingsAppearanceReduceMotion" xml:space="preserve"><value>Mozgás csökkentése</value></data>
+  <data name="UpdatesChannelAllReleases" xml:space="preserve"><value>Minden kiadás</value></data>
 </root>

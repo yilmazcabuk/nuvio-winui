@@ -366,4 +366,16 @@
   <data name="WindowsPipUnavailable" xml:space="preserve"><value>Obraz w obrazie jest niedostępny</value></data>
   <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>Nie udało się otworzyć wybranego odtwarzacza.</value></data>
   <data name="WindowsOpenInPlayer" xml:space="preserve"><value>Otwórz w %1$s</value></data>
+  <data name="ActionExitFullscreen" xml:space="preserve"><value>Opuść pełny ekran</value></data>
+  <data name="ActionFullscreen" xml:space="preserve"><value>Pełny ekran</value></data>
+  <data name="ComposePlayerMute" xml:space="preserve"><value>Wycisz</value></data>
+  <data name="ComposePlayerPictureInPicture" xml:space="preserve"><value>Obraz w obrazie</value></data>
+  <data name="ComposePlayerUnmute" xml:space="preserve"><value>Włącz dźwięk</value></data>
+  <data name="DownloadsPauseAll" xml:space="preserve"><value>Wstrzymaj wszystko</value></data>
+  <data name="DownloadsResumeAll" xml:space="preserve"><value>Wznów wszystko</value></data>
+  <data name="DownloadsSectionDownloaded" xml:space="preserve"><value>Pobrane</value></data>
+  <data name="SettingsAppearanceReduceMotion" xml:space="preserve"><value>Ogranicz ruch</value></data>
+  <data name="SiloAddDescription" xml:space="preserve"><value>Zaloguj się na konto Silo.</value></data>
+  <data name="UpdatesChannelAllReleases" xml:space="preserve"><value>Wszystkie wydania</value></data>
+  <data name="UsenetRankingDiscard" xml:space="preserve"><value>Odrzuć zmiany</value></data>
 </root>
