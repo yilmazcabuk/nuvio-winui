@@ -221,11 +221,5 @@ internal sealed partial class HomeViewModel
         }
     }
 
-    private TitleCard[] SearchCards()
-    {
-        var local = LibraryQuery.Search(entries, search);
-        var seen = local.Select(e => e.Title.CatalogKey()).ToHashSet();
-        return [.. Cards(local), .. matches.Where(t => seen.Add(t.CatalogKey()))
-            .Select(t => new TitleCard(new(t, null, null) { InLibrary = false }))];
-    }
+    private TitleCard[] SearchCards() => Cards(LibraryQuery.SearchCatalog(entries, search, matches));
 }

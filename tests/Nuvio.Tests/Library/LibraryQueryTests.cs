@@ -15,6 +15,23 @@ public sealed class LibraryQueryTests
     }
 
     [Fact]
+    public void CatalogSearchRanksExactTitlesAcrossSourcesWhileKeepingSavedProgress()
+    {
+        var saved = Movie("Planet Earth II", 1);
+        var broad = Movie("Escape from Planet Earth", 2);
+        var series = new LibraryTitle("id", "series", "Planet Earth");
+        var film = new LibraryTitle("id", "movie", "Planet Earth");
+        var live = new LibraryTitle("another", "movie", "Planet Earth Live");
+        var results = LibraryQuery.SearchCatalog([broad, saved], " planet EARTH ",
+            [saved.Title, film, series, series, live]);
+        Assert.Equal([film, series, saved.Title, live, broad.Title],
+            results.Select(entry => entry.Title));
+        Assert.Same(saved, results[2]);
+        Assert.False(results[0].InLibrary);
+        Assert.Same(broad, results[^1]);
+    }
+
+    [Fact]
     public void LibrarySortStripsEnglishArticlesOnceWithoutChangingSearchOrder()
     {
         var entries = new[] { Movie("  THE  Wolf", 5), Movie("An Autumn", 3), Movie("A Zebra", 1),

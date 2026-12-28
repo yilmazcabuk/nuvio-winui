@@ -1,3 +1,4 @@
+using Nuvio.Domain.Accounts;
 using Nuvio.Domain.Settings;
 using Nuvio.Domain.Streams;
 
@@ -122,6 +123,27 @@ public static class LibraryQuery
         var text = query.Trim();
         if (text.Length == 0) return entries;
         return entries.Where(entry => Matches(entry, text)).ToArray();
+    }
+
+    /// <summary>Prefer exact titles across sources. Preserve library state when the same title is returned twice.</summary>
+    public static IReadOnlyList<LibraryEntry> SearchCatalog(IReadOnlyList<LibraryEntry> entries, string query,
+        IReadOnlyList<LibraryTitle> matches)
+    {
+        var text = query.Trim();
+        if (text.Length == 0) return entries;
+        var local = Search(entries, text);
+        var result = new List<LibraryEntry>(local.Count + matches.Count);
+        var seen = new HashSet<(string Type, string Id)>();
+        foreach (var entry in local)
+            if (entry.Title.CatalogKey() is not { } key || seen.Add(key)) result.Add(entry);
+
+        foreach (var title in matches)
+            if (title.CatalogKey() is { } key && seen.Add(key))
+                result.Add(new(title, null, null) { InLibrary = false });
+
+        // OrderBy is stable. Keep provider ranking and local precedence within each tier.
+        return result.OrderBy(entry => entry.Title.Name.Equals(text, StringComparison.OrdinalIgnoreCase) ? 0
+            : entry.Title.Name.StartsWith(text, StringComparison.OrdinalIgnoreCase) ? 1 : 2).ToArray();
     }
 
     private static bool Matches(LibraryEntry entry, string text)
