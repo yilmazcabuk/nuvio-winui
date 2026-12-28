@@ -183,20 +183,32 @@ public sealed partial class HomeView : UserControl
         visual.StartAnimation("Translation.Y", scroll);
     }
 
-    private void Resize(object sender, SizeChangedEventArgs args)
+    private bool UsesSidebar => ActualWidth >= 768 && model.Settings.Current.DesktopNavigation == DesktopNavigationLayout.Sidebar;
+
+    private void Resize(object sender, SizeChangedEventArgs args) => ResizeHome(args.NewSize.Width, args.NewSize.Height);
+
+    private void ResizeHome(double width, double height)
     {
-        var size = args.NewSize;
-        if (model.Layout.Resize(size.Width)) ApplyCardStyle();
-        var scale = Math.Clamp(Math.Min(size.Width / 1280, size.Height / 820), 1, 1.18);
-        var wide = Math.Clamp(size.Width / Math.Max(size.Height, 1) * 9 / 16 - 1, 0, 1);
-        var baseline = Math.Clamp(size.Width * .56, 460, 640 * scale);
-        Hero.Height = baseline + (Math.Max(baseline, size.Height) - baseline) * wide;
-        Artwork.Height = Math.Max(Hero.Height, size.Height) - Artwork.Margin.Top;
-        var leading = 95 + 25 * wide;
-        HeroInfo.Margin = new Thickness(leading, 0, 32, 40 + 152 * wide);
-        // Constrain the whole text block to the shaded side, including titles wider than the synopsis.
-        HeroInfo.MaxWidth = Math.Clamp((size.Width - leading - 32) * .58, 260, 760);
-        Heading.FontSize = Math.Clamp(size.Width * .055, 30, 51.84 * scale);
+        if (width <= 0 || height <= 0) return;
+        var rail = UsesSidebar ? 68 : 0;
+        var content = width - rail;
+        if (model.Layout.Resize(content)) ApplyCardStyle();
+        var gutter = width switch { >= 1440 => 32, >= 1024 => 28, >= 768 => 24, _ => 16 };
+        // Interpolate the original desktop insets from 16:9 to 32:9 in logical pixels.
+        var wide = Math.Clamp(width / height * 9 / 16 - 1, 0, 1);
+        var inset = gutter + (120 - gutter) * wide;
+        var baseline = Math.Clamp(width * .56, 460, 640);
+        Hero.Height = baseline + Math.Max(0, height - baseline) * wide;
+        Artwork.Height = Math.Max(Hero.Height, height) - Artwork.Margin.Top;
+        HeroInfo.Margin = new Thickness(rail + inset, 0, 32, 40 + 152 * wide);
+        HeroInfo.MaxWidth = Math.Min(Math.Max(0, content - inset - 32) * (content < 650 ? 1 : .58), 760);
+        Heading.FontSize = Math.Clamp(content * .055, 30, 51.84);
+        Shelves.Margin = new Thickness(rail + gutter, 14, 0, 24);
+        EmptyState.Margin = new Thickness(rail + gutter, 84, gutter, 30);
+        Full.Margin = new Thickness(0, 32, inset, 0);
+        // The pager's 24px buttons have 4px horizontal and 8px vertical touch padding.
+        Dots.Margin = new Thickness(0, 0, inset - 4, 32);
+        Alert.Margin = new Thickness(rail + gutter, UsesSidebar ? 16 : 72, gutter, 16);
         UpdatePagerVisibility();
     }
 

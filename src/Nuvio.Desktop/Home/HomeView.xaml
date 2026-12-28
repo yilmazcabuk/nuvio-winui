@@ -271,15 +271,24 @@
                                 <Grid Visibility="{Binding Featured.HasDescription}" Margin="0,16,0,0">
                                     <Border x:Name="SynopsisShadow" IsHitTestVisible="False"/>
                                     <TextBlock x:Name="Synopsis" Text="{Binding Featured.Description}" MaxLines="4"
-                                               TextWrapping="Wrap" TextTrimming="CharacterEllipsis" FontSize="17.3" LineHeight="24"/>
+                                               TextWrapping="Wrap" TextTrimming="CharacterEllipsis" FontSize="17.28" LineHeight="24"/>
                                 </Grid>
                                 <Button Style="{StaticResource Pill}" Content="{loc:Label Key=HomeViewDetails}" Click="InspectFeatured"
-                                        AutomationProperties.AutomationId="ViewDetails" Margin="0,24,0,0"/>
+                                        Background="{StaticResource PrimaryText}" Foreground="{StaticResource Surface}"
+                                        Padding="24,0" BorderThickness="0" FontSize="15.12"
+                                        AutomationProperties.AutomationId="ViewDetails" Margin="0,24,0,0">
+                                    <Button.Resources>
+                                        <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="White"/>
+                                        <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#D8DADD"/>
+                                        <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#0D0D0F"/>
+                                        <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#0D0D0F"/>
+                                    </Button.Resources>
+                                </Button>
                             </StackPanel>
                             <StackPanel x:Name="Dots" Orientation="Horizontal" HorizontalAlignment="Right"
-                                        VerticalAlignment="Bottom" Margin="0,0,24,32"/>
+                                        VerticalAlignment="Bottom"/>
                         </Grid>
-                        <StackPanel Margin="95,14,0,24">
+                        <StackPanel x:Name="Shelves">
                             <StackPanel x:Name="RecentSection" Visibility="Collapsed">
                                 <TextBlock Style="{StaticResource Section}" Text="{loc:Label Key=ComposeSettingsPageContinueWatching}"/>
                                 <Grid x:Name="RecentShelf" Background="Transparent">
@@ -360,8 +369,8 @@
                     </StackPanel>
                 </ScrollViewer>
             </Grid>
-            <StackPanel Visibility="{Binding Empty}" HorizontalAlignment="Center" VerticalAlignment="Center"
-                        Spacing="16" Margin="82,30,40,30">
+            <StackPanel x:Name="EmptyState" Visibility="{Binding Empty}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        Spacing="16">
                 <Image Source="ms-appx:///Assets/Wordmark.png" FlowDirection="LeftToRight" Width="210" AutomationProperties.Name="Nuvio" Margin="0,0,0,18"/>
                 <TextBlock Text="{loc:Label Key=LibraryEmptyTitle}" AutomationProperties.HeadingLevel="Level1"
                            FontFamily="{StaticResource StrongFace}" FontSize="24" TextAlignment="Center"/>
@@ -482,7 +491,7 @@
                     AutomationProperties.AutomationId="Settings" Click="Settings"><FontIcon Glyph="&#xE713;" FontSize="21"/></Button>
         </StackPanel>
         <Button Grid.Row="1" x:Name="Full" Style="{StaticResource IconButton}" Height="48" Width="48" Margin="0,32,28,0"
-                CornerRadius="24" Background="#99202226" HorizontalAlignment="Right" VerticalAlignment="Top"
+                CornerRadius="24" Background="#D1202126" HorizontalAlignment="Right" VerticalAlignment="Top"
                 AutomationProperties.AutomationId="HomeFullscreen" Click="Expand">
             <Path Style="{StaticResource LineIcon}" Stroke="White" Data="M2,8 V4 Q2,2 4,2 H8 M16,2 H20 Q22,2 22,4 V8 M22,16 V20 Q22,22 20,22 H16 M8,22 H4 Q2,22 2,20 V16"/>
         </Button>
