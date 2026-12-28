@@ -34,9 +34,18 @@ public sealed partial class WindowsDialog : ContentDialog
         Tray.IsEnabled = Shortcuts.IsEnabled = !sandbox;
         Discord.IsChecked = current.DiscordApplicationId != null;
         ApplicationId.Text = current.DiscordApplicationId ?? discordDefault ?? "";
-        if (diagnostics.Description() is { } description)
+        if (diagnostics.Read() is { } failure)
         {
-            Report.Text = description;
+            var heading = Strings[failure.Source switch
+            {
+                FailureSource.Xaml => LabelKey.WindowsWindowError,
+                FailureSource.BackgroundTask => LabelKey.WindowsTaskError,
+                _ => LabelKey.WindowsProcessError
+            }];
+            var details = FormattableString.Invariant(
+                $"0x{failure.Code:X8} · {failure.At.UtcDateTime:yyyy-MM-dd HH:mm} UTC · v{failure.Version}");
+            // Keep the error code, timestamp and version together in right-to-left paragraphs.
+            Report.Text = Strings.IsRightToLeft ? $"{heading} \u2066{details}\u2069" : $"{heading} {details}";
             LastFailure.Visibility = Visibility.Visible;
         }
     }
