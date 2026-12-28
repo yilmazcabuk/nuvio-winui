@@ -157,9 +157,9 @@ public sealed partial class PlayerView
 
     private void ShowAppearance(object sender, TrackKind kind)
     {
-        OpenMenu("Subtitle appearance", sender);
+        OpenMenu(UiStrings.Current[LabelKey.WindowsSubtitleAppearance], sender);
         var layer = kind == TrackKind.Secondary ? SecondaryCaption : PrimaryCaption;
-        Row("Back to tracks", () => OpenTracks(sender, kind));
+        Row(UiStrings.Current[LabelKey.WindowsBackToTracks], () => OpenTracks(sender, kind));
         Label(UiStrings.Current[LabelKey.SubtitleFont], true);
         var fonts = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
         AutomationProperties.SetName(fonts, UiStrings.Current[LabelKey.SubtitleFont]);
@@ -177,29 +177,39 @@ public sealed partial class PlayerView
         Label(UiStrings.Current[LabelKey.SettingsPlaybackSubtitleTextColor], true);
         var colors = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
         AutomationProperties.SetName(colors, UiStrings.Current[LabelKey.SettingsPlaybackSubtitleTextColor]);
-        Color[] choices = [Colors.White, ColorHelper.FromArgb(255, 255, 207, 100), Colors.Cyan, Colors.Yellow, Colors.Lime];
-        foreach (var name in new[] { "White", "Gold", "Cyan", "Yellow", "Green" }) colors.Items.Add(name);
-        colors.SelectedIndex = Array.IndexOf(choices, ((SolidColorBrush)layer.Foreground).Color);
-        colors.SelectionChanged += (_, _) => { if (colors.SelectedIndex >= 0) layer.Foreground = new SolidColorBrush(choices[colors.SelectedIndex]); };
+        (LabelKey Label, Color Color)[] choices =
+        [
+            (LabelKey.ThemeWhite, Colors.White),
+            (LabelKey.ThemeGold, ColorHelper.FromArgb(255, 255, 207, 100)),
+            (LabelKey.WindowsCyan, Colors.Cyan),
+            (LabelKey.WindowsYellow, Colors.Yellow),
+            (LabelKey.WindowsGreen, Colors.Lime)
+        ];
+        foreach (var choice in choices) colors.Items.Add(UiStrings.Current[choice.Label]);
+        colors.SelectedIndex = Array.FindIndex(choices, choice => choice.Color == ((SolidColorBrush)layer.Foreground).Color);
+        colors.SelectionChanged += (_, _) =>
+        {
+            if (colors.SelectedIndex >= 0) layer.Foreground = new SolidColorBrush(choices[colors.SelectedIndex].Color);
+        };
         PanelRows.Children.Add(colors);
-        var size = Label($"Both layers  {_captionScale:P0}", true);
+        var size = Label(UiStrings.Current.Format(LabelKey.WindowsBothLayers, $"{_captionScale:P0}"), true);
         var slider = new Slider { Minimum = .6, Maximum = 1.8, StepFrequency = .1, Value = _captionScale };
         AutomationProperties.SetName(slider, UiStrings.Current[LabelKey.SettingsPlaybackSubtitleSize]);
         slider.ValueChanged += (_, args) =>
         {
             _captionScale = args.NewValue;
-            size.Text = $"Both layers  {_captionScale:P0}";
+            size.Text = UiStrings.Current.Format(LabelKey.WindowsBothLayers, $"{_captionScale:P0}");
             ResizeCaptions();
             ApplyPrimaryStyle();
         };
         PanelRows.Children.Add(slider);
-        Option("Dark background", _shade, on =>
+        Option(UiStrings.Current[LabelKey.WindowsDarkBackground], _shade, on =>
         {
             _shade = on;
             SecondaryLine.Background = PrimaryLine.Background =
                 new SolidColorBrush(on ? ColorHelper.FromArgb(173, 0, 0, 0) : Colors.Transparent);
         });
-        Option("Place at top", _topCaptions, top =>
+        Option(UiStrings.Current[LabelKey.WindowsPlaceAtTop], _topCaptions, top =>
         {
             _topCaptions = top;
             Captions.VerticalAlignment = top ? VerticalAlignment.Top : VerticalAlignment.Bottom;
