@@ -143,6 +143,62 @@ public sealed class ProfileSyncCoordinatorTests
     }
 
     [Fact]
+    public async Task ManualSyncOwnsItsChangesWhenItStartsThePass()
+    {
+        var remote = new ControlledSync();
+        var sync = new ProfileSyncCoordinator(remote, default, new Clock());
+        var manual = sync.RequestManualAsync();
+        var call = await remote.NextAsync();
+        Assert.Equal(All, call.Requested);
+        Assert.Equal(All, call.Reconcile);
+        call.Complete(Library, Plugins);
+        Assert.Equal(new ProfileSyncResult(Library, Plugins), await manual.WaitAsync(Timeout));
+    }
+
+    [Fact]
+    public async Task ManualSyncJoinsTheQueuedPassAndReportsItsFailuresWithoutReplayingChanges()
+    {
+        var remote = new ControlledSync();
+        var sync = new ProfileSyncCoordinator(remote, default, new Clock());
+        var running = sync.RequestAsync(Plugins);
+        var active = await remote.NextAsync();
+        var queued = sync.RequestAsync(Preferences);
+        var manual = sync.RequestManualAsync(History);
+        Assert.Null(await sync.RequestAsync(Addons));
+        Assert.False(manual.IsCompleted);
+        active.Complete(failed: Plugins);
+        await running.WaitAsync(Timeout);
+        var pass = await remote.NextAsync();
+        Assert.Equal(Preferences | History | Addons, pass.Requested);
+        Assert.Equal(History, pass.Reconcile);
+        Assert.False(manual.IsCompleted);
+        pass.Complete(Preferences, History);
+        Assert.Equal(new ProfileSyncResult(Preferences, Plugins | History), await queued.WaitAsync(Timeout));
+        Assert.Equal(new ProfileSyncResult(None, Plugins | History), await manual.WaitAsync(Timeout));
+        await sync.WhenIdleAsync().WaitAsync(Timeout);
+        Assert.Equal(2, remote.Count);
+    }
+
+    [Fact]
+    public async Task OnlyThePassOwnerReceivesRetirementWhenManualSyncJoins()
+    {
+        var remote = new ControlledSync();
+        var sync = new ProfileSyncCoordinator(remote, default, new Clock());
+        var running = sync.RequestAsync(History);
+        var active = await remote.NextAsync();
+        var queued = sync.RequestAsync(Preferences);
+        var manual = sync.RequestManualAsync();
+        active.Complete();
+        await running.WaitAsync(Timeout);
+        var pass = await remote.NextAsync();
+        Assert.Equal(All, pass.Reconcile);
+        pass.Complete(failed: Preferences, retired: true);
+        Assert.True((await queued.WaitAsync(Timeout))!.ProfileRetired);
+        Assert.Null(await manual.WaitAsync(Timeout));
+        Assert.Null(await sync.RequestManualAsync());
+    }
+
+    [Fact]
     public async Task AContinuousStreamReportsEachPassBeforeProcessingTheNextAndKeepsTheFinalEdit()
     {
         var remote = new ControlledSync();
@@ -197,6 +253,7 @@ public sealed class ProfileSyncCoordinatorTests
         var active = sync.RequestAsync();
         var call = await remote.NextAsync();
         var queued = sync.RequestAsync(All, true);
+        var manual = sync.RequestManualAsync();
         profile.Cancel();
         Assert.True(call.Lifetime.IsCancellationRequested);
         var idle = sync.WhenIdleAsync();
@@ -205,6 +262,7 @@ public sealed class ProfileSyncCoordinatorTests
         await idle.WaitAsync(Timeout);
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => active);
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => queued);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => manual);
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => sync.RequestAsync());
         Assert.Equal(1, remote.Count);
     }

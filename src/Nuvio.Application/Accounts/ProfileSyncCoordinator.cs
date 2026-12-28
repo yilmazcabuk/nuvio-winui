@@ -30,7 +30,17 @@ public sealed class ProfileSyncCoordinator(IProfileSync service, CancellationTok
     /// The first caller in each pass receives its changes and all outstanding failures. Further callers merged into
     /// the same queued pass receive null. A change that arrives during a running pass always triggers another pass.
     /// </summary>
-    public Task<ProfileSyncResult?> RequestAsync(ProfileResources resources = ProfileResources.All, bool reconcile = false)
+    public Task<ProfileSyncResult?> RequestAsync(ProfileResources resources = ProfileResources.All, bool reconcile = false) =>
+        Enqueue(resources, reconcile, observeMerged: false);
+
+    /// <summary>
+    /// Reconcile and await the pass containing the user's request, even when a background edit queued it first.
+    /// A joining caller receives outstanding failures only. The owner handles changes and profile retirement.
+    /// </summary>
+    public Task<ProfileSyncResult?> RequestManualAsync(ProfileResources resources = ProfileResources.All) =>
+        Enqueue(resources, reconcile: true, observeMerged: true);
+
+    private Task<ProfileSyncResult?> Enqueue(ProfileResources resources, bool reconcile, bool observeMerged)
     {
         if ((resources & ~ProfileResources.All) != 0) throw new ArgumentOutOfRangeException(nameof(resources));
         Pass first;
@@ -42,7 +52,7 @@ public sealed class ProfileSyncCoordinator(IProfileSync service, CancellationTok
             var work = pending ??= new Pass();
             work.Requested |= resources;
             if (reconcile) work.Reconcile |= resources;
-            if (merged) return Task.FromResult<ProfileSyncResult?>(null);
+            if (merged) return observeMerged ? ObserveAsync(work.Completion.Task) : Task.FromResult<ProfileSyncResult?>(null);
             if (idle != null) return work.Completion.Task;
 
             idle = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -52,6 +62,12 @@ public sealed class ProfileSyncCoordinator(IProfileSync service, CancellationTok
 
         _ = RunAsync(first);
         return first.Completion.Task;
+    }
+
+    private static async Task<ProfileSyncResult?> ObserveAsync(Task<ProfileSyncResult?> completion)
+    {
+        var result = await completion.ConfigureAwait(false);
+        return result is { ProfileRetired: false } ? new(ProfileResources.None, result.Failed) : null;
     }
 
     /// <summary>After cancelling the profile, await any in-flight persistence before releasing its services.</summary>
