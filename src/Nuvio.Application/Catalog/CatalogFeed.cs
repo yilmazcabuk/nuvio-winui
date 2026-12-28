@@ -56,8 +56,7 @@ public sealed class CatalogFeed
         var rows = new List<CatalogRow>();
         foreach (var addon in installed.Where(item => item.Enabled))
         {
-            // Older protected profiles contain the first page per type but no catalog IDs.
-            // Keep their offline shelves visible until an explicit refresh obtains the manifest.
+            // Keep older profiles' offline shelves visible while their catalog IDs are being restored.
             if (addon.Catalogs.Count == 0 && query.Length == 0)
             {
                 foreach (var type in addon.Titles.GroupBy(t => t.CatalogType()))
@@ -94,6 +93,9 @@ public sealed class CatalogSearch(CatalogPages pages, IReadOnlyList<SavedCatalog
     private readonly Lock selection = new();
     private CancellationTokenSource? pending;
 
+    // An imported provider can become searchable while this profile is open.
+    public bool HasSources => installed.Any(item => item.Enabled && item.Catalogs.Any(row => row.SupportsSearch));
+
     public async Task SearchAsync(string query, Action<IReadOnlyList<LibraryTitle>, bool> publish,
         CancellationToken ct, TimeSpan debounce = default)
     {
@@ -107,7 +109,7 @@ public sealed class CatalogSearch(CatalogPages pages, IReadOnlyList<SavedCatalog
         try
         {
             query = query.Trim();
-            if (query.Length == 0) { publish([], false); return; }
+            if (query.Length == 0 || !HasSources) { publish([], false); return; }
             if (debounce > TimeSpan.Zero) await Task.Delay(debounce, request.Token);
             var results = new CatalogFeed(pages, installed, query);
             await results.LoadAsync(_ =>

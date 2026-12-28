@@ -49,6 +49,25 @@ public sealed class CatalogFeedTests
     }
 
     [Fact]
+    public async Task DisabledAndBrowseOnlyProvidersNeverReceiveSearchQueries()
+    {
+        var source = new Source();
+        var disabled = new SavedCatalog("disabled", []) { Enabled = false, Catalogs = Addon("disabled").Catalogs };
+        var browse = new SavedCatalog("browse", []) { Catalogs = [new("movie", "top", false)] };
+        var search = new CatalogSearch(new(source), [disabled, browse]);
+        Assert.False(search.HasSources);
+        int updates = 0;
+        await search.SearchAsync("planet", (titles, failed) =>
+        {
+            updates++;
+            Assert.Empty(titles);
+            Assert.False(failed);
+        }, default);
+        Assert.Equal(1, updates);
+        Assert.Empty(source.Offsets);
+    }
+
+    [Fact]
     public async Task SearchOrdersPartialSuccessAndCancelsSupersededRequests()
     {
         var source = new Source();

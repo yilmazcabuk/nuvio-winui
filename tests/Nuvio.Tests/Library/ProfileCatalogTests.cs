@@ -230,6 +230,7 @@ public sealed class ProfileCatalogTests : IDisposable
         await catalog.RestoreAsync();
         var snapshot = catalog.Installed;
         var search = new CatalogSearch(catalog.Streams.Pages!, snapshot);
+        Assert.False(search.HasSources);
         var searchable = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var recovery = catalog.LoadMissingManifestsAsync(item =>
         {
@@ -237,6 +238,7 @@ public sealed class ProfileCatalogTests : IDisposable
         }, default);
         await searchable.Task.WaitAsync(TimeSpan.FromSeconds(5));
         Assert.False(recovery.IsCompleted);
+        Assert.True(search.HasSources);
         Assert.Equal("Offline", Assert.Single(catalog.Discover([])).Name);
         IReadOnlyList<LibraryTitle> found = [];
         await search.SearchAsync("Planet Earth", (titles, failed) =>
