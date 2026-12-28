@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
+using Nuvio.Application.Localization;
 using Nuvio.Application.Player.Controls;
 using Nuvio.Domain.Streams;
 using global::Windows.System;
@@ -15,6 +16,8 @@ public sealed partial class PlayerView
     internal async Task CheckInteractionsAsync(MediaFixture media, List<string> results)
     {
         _timer.Stop();
+        var strings = UiStrings.Current;
+        FlowDirection = strings.IsRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
         void Check(bool ok, string title)
         {
             if (!ok) throw new InvalidOperationException(title);
@@ -45,6 +48,39 @@ public sealed partial class PlayerView
         media.AudioTracks = new[] { media.AudioTracks[1] };
         RefreshTrackList();
         Check(unchanged && selected && tracks.Children.Count == 1, "Tracks retain, reselect, remove");
+        CloseMenu();
+
+        Check(AutomationProperties.GetName(Resize) == strings[LabelKey.WindowsFitOrFill] &&
+            ToolTipService.GetToolTip(PlayPause) as string == strings[LabelKey.WindowsPlayPause] &&
+            ToolTipService.GetToolTip(Mute) as string == $"{strings[LabelKey.WindowsMuteUnmute]} (M)",
+            "Transport help uses the active UI language");
+        OpenTracks(Subtitles, TrackKind.Primary);
+        var second = PanelRows.Children.OfType<Button>().First();
+        Check(AutomationProperties.GetName(second) == strings[LabelKey.WindowsSecondSubtitles] &&
+            AutomationProperties.GetName(_trackRows!.Children[0]) ==
+                strings.Format(LabelKey.WindowsSelected, strings[LabelKey.ComposeActionOff]),
+            "Track choices announce the secondary layer and current selection");
+        await Invoke(second);
+        var adjustments = PanelRows.Children.OfType<StackPanel>().Single(panel => panel.Orientation == Orientation.Horizontal);
+        var earlier = (Button)adjustments.Children[0];
+        await Invoke(earlier);
+        string offset = strings.IsRightToLeft ? "\u2066-100\u2069" : "-100";
+        Check(PanelTitle.Text == strings[LabelKey.WindowsSecondSubtitles] &&
+            PanelRows.Children.OfType<TextBlock>().Any(line => line.Text == strings.Format(LabelKey.WindowsDelay, offset)) &&
+            earlier.FlowDirection == FlowDirection.LeftToRight && media.SecondarySubtitleDelay.TotalMilliseconds == -100 &&
+            media.SubtitleDelay == TimeSpan.Zero, "Signed secondary delay stays readable and independent");
+        await Invoke((Button)adjustments.Children[1]);
+        await Invoke(PanelRows.Children.OfType<Button>().Single(button =>
+            AutomationProperties.GetName(button) == strings[LabelKey.SettingsAppearanceTitle]));
+        var colors = PanelRows.Children.OfType<ComboBox>().Single(box =>
+            AutomationProperties.GetName(box) == strings[LabelKey.SettingsPlaybackSubtitleTextColor]);
+        var originalColor = colors.SelectedIndex;
+        colors.SelectedIndex = 2;
+        Check(PanelTitle.Text == strings[LabelKey.WindowsSubtitleAppearance] &&
+            colors.Items[2] as string == strings[LabelKey.WindowsCyan] &&
+            ((Microsoft.UI.Xaml.Media.SolidColorBrush)SecondaryCaption.Foreground).Color == Microsoft.UI.Colors.Cyan &&
+            media.SecondarySubtitleDelay == TimeSpan.Zero, "Localized caption colors keep their layer and value");
+        colors.SelectedIndex = originalColor;
         CloseMenu();
 
         RouteWheel(false, 1, false, false, false);
