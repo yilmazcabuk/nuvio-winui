@@ -66,6 +66,9 @@ public static class CoverSource
 
     public static bool IsPublicImageRedirect(Uri source, Uri target) =>
         source.IsAbsoluteUri && target.IsAbsoluteUri &&
+        (MetahubArtwork.IsLiveMirror(source, target) || IsTmdbRedirect(source, target));
+
+    private static bool IsTmdbRedirect(Uri source, Uri target) =>
         source.GetLeftPart(UriPartial.Authority) is "https://episodes.metahub.space" or
             "https://images.metahub.space" && source.Query.Length == 0 && source.Fragment.Length == 0 &&
         target.GetLeftPart(UriPartial.Authority) == "https://image.tmdb.org" &&

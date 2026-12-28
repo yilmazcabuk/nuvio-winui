@@ -43,6 +43,23 @@ public sealed class RedirectTests
         Assert.False(CoverSource.IsPublicImageRedirect(new("https://example.test/file.jpg"), new(destination)));
     }
 
+    [Theory]
+    [InlineData("https://live.metahub.space/background/medium/tt1234567/img", true)]
+    [InlineData("https://live.metahub.space/background/medium/tt7654321/img", false)]
+    [InlineData("https://live.metahub.space/poster/medium/tt1234567/img", false)]
+    [InlineData("https://live.metahub.space/background/medium/tt1234567/img?token=value", false)]
+    [InlineData("https://live.metahub.space.test/background/medium/tt1234567/img", false)]
+    [InlineData("https://user@live.metahub.space/background/medium/tt1234567/img", false)]
+    [InlineData("http://live.metahub.space/background/medium/tt1234567/img", false)]
+    public void MetahubLiveMirrorKeepsTheExactPublicImagePath(string destination, bool allowed)
+    {
+        const string image = "https://images.metahub.space/background/medium/tt1234567/img";
+        Assert.Equal(allowed, CoverSource.IsPublicImageRedirect(new(image), new(destination)));
+        Assert.False(CoverSource.IsPublicImageRedirect(new(image + "?token=private"), new(destination)));
+        Assert.False(CoverSource.IsPublicImageRedirect(new("https://images.metahub.space/private"),
+            new("https://live.metahub.space/private")));
+    }
+
     private sealed class Redirect(string url) : HttpMessageHandler
     {
         public List<string> Requests { get; } = [];
