@@ -45,7 +45,7 @@ The `--check-routes` fixture covers Back, focus, add-on confirmation, outside cl
 
 ### Verification
 
-The Release suite passed 1,123 tests. The native host passed 295 interaction and appearance checks, including English and Arabic navigation, Settings, player and update flows. Its layout matrix passed 180 cases across 30 languages for update preferences, a synthetic release and Windows settings. The outside-click check uses WinUI hit testing on the margin and invokes the corresponding button through UI Automation. The test host uses simulated data for accounts, services and playback.
+The [23-item Windows design follow-up](windows-design-verification.md) passed 1,142 Release tests. The native host passed 458 interaction and appearance checks, including English and Arabic navigation, Settings, player and update flows. Its layout matrix passed 180 cases across 30 languages for update preferences, a synthetic release and Windows settings. The outside-click check uses WinUI hit testing on the margin and invokes the corresponding button through UI Automation. The test host uses simulated data for accounts, services and playback.
 
 ## Earlier visual baseline at `41a72ac`
 

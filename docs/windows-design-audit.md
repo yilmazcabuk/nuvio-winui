@@ -1,5 +1,7 @@
 # Nuvio WinUI Windows design audit
 
+**Implementation update** · All 23 findings have corresponding changes. See the [verification record](windows-design-verification.md) for the checks and remaining hardware and accessibility coverage. The observations below describe the original builds.
+
 **Scope** · Windows x64 Release at [9f66607](https://github.com/yilmazcabuk/nuvio-winui/tree/9f66607379ab476c832ddb417f7962bdbea7c07e), with a Library follow-up at `c3d00b7` · [Microsoft Windows app design guidance][design] · English UI
 
 **Fix the title bar first.** Restoring the window put the profile avatar over **Close**. Narrowing it hid an active search. People may try to open Profile and hit Close, or see filtered results with no query to edit. Next, make saving, discarding and removing data predictable, and keep failures visible where they happen.
