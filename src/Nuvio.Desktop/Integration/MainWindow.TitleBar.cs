@@ -1,6 +1,12 @@
 using Microsoft.UI.Input;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
+using Nuvio.Desktop.Settings;
+using global::Windows.System;
+using global::Windows.UI.Core;
+using global::Windows.UI.ViewManagement;
 using Nuvio.Desktop.Home;
 using Nuvio.Desktop.Player;
 using Windows.Graphics;
@@ -28,15 +34,54 @@ public sealed partial class MainWindow
             target.GoBack();
     }
 
+    // Page-specific preview handlers get first refusal (text editors, overlays and
+    // player menus). This also covers focus on Profile, Back and the search field.
+    private void WindowKeyDown(object sender, KeyRoutedEventArgs args)
+    {
+        if (args.Handled || BackTarget?.CanGoBack != true || Caption.DialogSearch != null) return;
+        if (args.Key != VirtualKey.GoBack && !(args.Key == VirtualKey.Left &&
+            InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Menu).HasFlag(CoreVirtualKeyStates.Down))) return;
+        if (VisualTreeHelper.GetOpenPopupsForXamlRoot(Root.XamlRoot).Any(p => p.IsOpen && p.Child is not Microsoft.UI.Xaml.Controls.ToolTip))
+            return;
+        args.Handled = true;
+        if (!args.KeyStatus.WasKeyDown) GoBack(sender, args);
+    }
+
+    private bool captionRefreshQueued;
+
+    private void ScheduleCaptionRefresh()
+    {
+        if (captionRefreshQueued || lifetime.IsCancellationRequested) return;
+        captionRefreshQueued = DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+        {
+            captionRefreshQueued = false;
+            UpdateTitleBar();
+        });
+    }
+
     private void TrackTitleBar(XamlRoot root)
     {
         var window = AppWindow;
+        Root.KeyDown += WindowKeyDown;
         root.Changed += Resize;
+        DesktopMotion.SystemSettings.TextScaleFactorChanged += TextScaleChanged;
+        // Some desktop hosts expose the contrast flag but do not provide the event source.
+        // The system color notification still refreshes the title bar on those hosts.
+        var trackingContrast = false;
+        try
+        {
+            ProfileAppearance.Contrast.HighContrastChanged += ContrastChanged;
+            trackingContrast = true;
+        }
+        catch (System.Runtime.InteropServices.COMException ex) when (ex.HResult == unchecked((int)0x80070490)) { }
+        DesktopMotion.SystemSettings.ColorValuesChanged += SystemColorsChanged;
+        ApplyWindowColors();
         window.Changed += OnWindowChanged;
         Caption.DialogSearchChanged += UpdateTitleBar;
         Overlay.IsEnabledChanged += (_, _) => TitleBarSearch.IsEnabled = Overlay.IsEnabled;
         Activated += (_, args) =>
         {
+            if (args.WindowActivationState != WindowActivationState.Deactivated) ScheduleCaptionRefresh();
             TitleBarBack.Opacity = TitleBarSearch.Opacity = TitleBarProfile.Opacity =
                 args.WindowActivationState == WindowActivationState.Deactivated ? .6 : 1;
             if (Caption.DialogSearch is { } dialog) dialog.Field.Opacity = TitleBarSearch.Opacity;
@@ -44,17 +89,44 @@ public sealed partial class MainWindow
         Closed += (_, _) =>
         {
             root.Changed -= Resize;
+            DesktopMotion.SystemSettings.TextScaleFactorChanged -= TextScaleChanged;
+            if (trackingContrast) ProfileAppearance.Contrast.HighContrastChanged -= ContrastChanged;
+            DesktopMotion.SystemSettings.ColorValuesChanged -= SystemColorsChanged;
             window.Changed -= OnWindowChanged;
             Caption.DialogSearchChanged -= UpdateTitleBar;
             if (searchPage != null) searchPage.SearchContextChanged -= UpdateTitleBar;
         };
         UpdateTitleBar();
 
+        void ContrastChanged(AccessibilitySettings sender, object args) => DispatcherQueue.TryEnqueue(ApplyWindowColors);
+        void SystemColorsChanged(UISettings sender, object args) => DispatcherQueue.TryEnqueue(ApplyWindowColors);
+        void TextScaleChanged(UISettings sender, object args) => DispatcherQueue.TryEnqueue(() =>
+        {
+            if (lifetime.IsCancellationRequested) return;
+            if (Screen.Content is HomeView home) home.RefreshTextScale();
+            UpdateTitleBar();
+        });
         void Resize(XamlRoot sender, XamlRootChangedEventArgs args) => UpdateTitleBar();
         void OnWindowChanged(AppWindow sender, AppWindowChangedEventArgs args)
         {
             if (args.DidPresenterChange) UpdateTitleBar();
+            if (args.DidPresenterChange || args.DidSizeChange || args.DidVisibilityChange || args.DidPositionChange)
+                ScheduleCaptionRefresh();
         }
+    }
+
+    private readonly Brush? normalShade;
+    private void ApplyWindowColors()
+    {
+        if (lifetime.IsCancellationRequested) return;
+        if (Screen.Content is HomeView home) home.RefreshColors();
+        else ProfileAppearance.Reset();
+        if (!ExtendsContentIntoTitleBar) return;
+        bool contrast = ProfileAppearance.Contrast.HighContrast;
+        AppWindow.TitleBar.ButtonForegroundColor = contrast ? null : Microsoft.UI.Colors.White;
+        AppWindow.TitleBar.ButtonInactiveForegroundColor = contrast ? null : Microsoft.UI.Colors.LightGray;
+        CaptionShade.Background = contrast ? (Brush)Microsoft.UI.Xaml.Application.Current.Resources["Surface"] : normalShade;
+        UpdateTitleBar();
     }
 
     private void UpdateTitleBar()
@@ -64,6 +136,13 @@ public sealed partial class MainWindow
         var bar = window.TitleBar;
         var scale = root.RasterizationScale;
         var caption = ExtendsContentIntoTitleBar && window.Presenter.Kind == AppWindowPresenterKind.Overlapped;
+        if (caption && window.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized }) return;
+        if (caption && !Caption.MeasureCaption(bar.LeftInset, bar.RightInset, bar.Height, scale) && Caption.Metrics.Height == 0)
+        {
+            TitleBarProfile.Visibility = TitleBarBack.Visibility = TitleBarSearch.Visibility = Visibility.Collapsed;
+            return;
+        }
+        var metrics = Caption.Metrics;
         var page = CurrentPage;
         var showBack = BackTarget is { CanGoBack: true } && (caption || page is not PlayerView);
         var profile = page is PlayerView ? null : (Screen.Content as HomeView)?.Avatar;
@@ -77,12 +156,10 @@ public sealed partial class MainWindow
         }
 
         // Fullscreen browsing keeps navigation. Video has its own auto-hiding controls.
-        var height = caption ? Math.Ceiling(bar.Height / scale) : showBack || profile != null ? 48 : 0;
-        Caption.SetHeight(height);
-        CaptionShade.Height = height * 2;
+        var height = caption ? metrics.Height : showBack || profile != null ? 48 : 0;
         var rtl = Root.FlowDirection == FlowDirection.RightToLeft;
-        var leading = caption ? (rtl ? bar.RightInset : bar.LeftInset) / scale : 0;
-        var trailing = caption ? (rtl ? bar.LeftInset : bar.RightInset) / scale : 0;
+        var leading = caption ? (rtl ? metrics.Right : metrics.Left) : 0;
+        var trailing = caption ? (rtl ? metrics.Left : metrics.Right) : 0;
         var width = root.Size.Width;
         var profileX = width - trailing - TitleBarProfile.Width;
         var showProfile = profile != null && profileX >= leading + (showBack ? TitleBarBack.Width : 0);
@@ -101,12 +178,16 @@ public sealed partial class MainWindow
         var gap = width < 500 ? 8 : 16;
         var start = leading + (showBack ? TitleBarBack.Width : 0) + gap;
         var end = (showProfile ? profileX : width - trailing) - gap;
-        var (x, fieldWidth) = TitleBarLayout.SearchBounds(width, start, end);
-        var showSearch = !string.IsNullOrEmpty(search?.SearchPlaceholder) && fieldWidth >= 48;
+        var fieldHeight = Math.Ceiling(12 + 20 * DesktopMotion.SystemSettings.TextScaleFactor);
+        var (x, y, fieldWidth, below) = TitleBarLayout.PlaceSearch(width, start, end, height, fieldHeight);
+        var showSearch = !string.IsNullOrEmpty(search?.SearchPlaceholder);
         field.Visibility = showSearch ? Visibility.Visible : Visibility.Collapsed;
         field.Width = fieldWidth;
-        var y = Math.Max(0, (height - 32) / 2);
+        field.Height = fieldHeight;
         field.Margin = new Thickness(x, y, 0, 0);
+        var inset = showSearch && below ? y + fieldHeight + 4 : height;
+        Caption.SetHeight(inset);
+        CaptionShade.Height = ProfileAppearance.Contrast.HighContrast ? inset : inset + height;
 
         if (!ExtendsContentIntoTitleBar) return;
         var input = InputNonClientPointerSource.GetForWindowId(window.Id);
@@ -119,7 +200,7 @@ public sealed partial class MainWindow
         // Only the three controls intercept pointer input. Empty space remains a native caption.
         var regions = new List<RectInt32>(3);
         if (showBack) Add(leading, 0, TitleBarBack.Width, height);
-        if (showSearch) Add(x, y, fieldWidth, 32);
+        if (showSearch && !below) Add(x, y, fieldWidth, fieldHeight);
         if (showProfile) Add(profileX, 0, TitleBarProfile.Width, height);
         if (regions.Count == 0) input.ClearRegionRects(NonClientRegionKind.Passthrough);
         else input.SetRegionRects(NonClientRegionKind.Passthrough, regions.ToArray());
@@ -130,7 +211,7 @@ public sealed partial class MainWindow
             var px = (int)Math.Round(left * scale);
             var py = (int)Math.Round(top * scale);
             regions.Add(new RectInt32(px, py, (int)Math.Round((left + w) * scale) - px,
-                Math.Min(bar.Height, (int)Math.Round((top + h) * scale)) - py));
+                Math.Min((int)Math.Round(height * scale), (int)Math.Round((top + h) * scale)) - py));
         }
     }
 }

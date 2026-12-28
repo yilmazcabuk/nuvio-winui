@@ -4,10 +4,13 @@ using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using Nuvio.Application.Accounts;
 using Nuvio.Application.Library;
 using Nuvio.Desktop.Details;
 using Nuvio.Desktop.Settings;
 using Nuvio.Domain.Settings;
+using Nuvio.Domain.Playback;
+using global::Windows.UI.ViewManagement;
 
 namespace Nuvio.Desktop.Home;
 
@@ -18,12 +21,18 @@ internal sealed partial class ProfileBrowser
         Environment.SetEnvironmentVariable("NUVIO_TEST_PROFILE", Guid.NewGuid().ToString("N"));
         using var services = new DesktopServices();
         var profile = services.ForGuest(null);
-        var model = new HomeViewModel(profile.Library, profile.Catalog, profile.Saved, profile.Settings, profile.Sync,
+        var backend = new SyncFixture();
+        var empty = new InitialLoadFixture();
+        var model = new HomeViewModel(profile.Library, new ProfileCatalog(profile.Catalog.Streams, empty),
+            profile.Saved, profile.Settings, backend,
             profile.NextUp, [], null, "Fixture", profile.Tracking, profile.Collections);
         var screen = new ContentControl();
         var overlay = new ContentControl { Visibility = Visibility.Collapsed };
         var host = new ProfileBrowser(profile, new VideoPicker(window), screen, overlay, window.AppWindow, model, () => {}, () => {});
         var root = new Grid { Children = { screen, overlay } };
+        var messages = model.Notices;
+        root.Children.Add(messages.View);
+        messages.View.VerticalAlignment = VerticalAlignment.Top;
         screen.Content = host.home;
         var loaded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         root.Loaded += (_, _) => loaded.TrySetResult();
@@ -33,12 +42,61 @@ internal sealed partial class ProfileBrowser
         await Task.Delay(350);
         try
         {
+            model.BeginProfileLoad();
+            var loading = model.RestoreAsync();
+            await empty.Reading.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            await Task.Delay(80);
+            Check(model.WaitingForTitles && model.Empty == Visibility.Collapsed &&
+                ((StackPanel)host.home.FindName("InitialLoading")).Visibility == Visibility.Visible,
+                "Initial restore shows progress and hides empty-library actions");
+            empty.Release.TrySetResult();
+            await loading;
+            await model.ReloadAsync();
+            model.EndProfileLoad(failed: false);
+            await Task.Delay(60);
+            Check(model.LoadFailure == Visibility.Visible && model.Empty == Visibility.Collapsed &&
+                ((StackPanel)host.home.FindName("FailedLoading")).Visibility == Visibility.Visible,
+                "A failed load offers retry instead of an empty library");
+            await model.RetryTitlesAsync();
+            Check(model.Empty == Visibility.Visible && model.LoadFailure == Visibility.Collapsed &&
+                !model.WaitingForTitles, "A successful empty retry reveals library actions");
+
+            var first = new PlaybackSession(1, "first", "a", "A");
+            var second = new PlaybackSession(1, "second", "b", "B");
+            messages.ReportPlayback(first, saved: false);
+            messages.ReportPlayback(first, saved: false);
+            model.RequestSync(reconcile: true);
+            Check(messages.Sync.IsOpen && !messages.Sync.IsClosable && messages.Playback.IsOpen,
+                "Sync progress and a save failure are independent shell notices");
+            backend.Response.TrySetResult(new(ProfileResources.None, ProfileResources.History));
+            await model.WhenIdleAsync().WaitAsync(TimeSpan.FromSeconds(5));
+            await Task.Delay(120);
+            messages.ReportPlayback(second, saved: false);
+            messages.ReportPlayback(second, saved: true);
+            Check(messages.Playback.IsOpen && messages.Playback.Title == "A" &&
+                messages.Sync.IsOpen && messages.Sync.ActionButton == messages.Retry, "Only a matching checkpoint clears a warning");
             var field = new TextBox { Text = "Selected folder", Margin = new Thickness(0, 500, 0, 800) };
             var view = new ScrollViewer { Content = field, Height = 320, Width = 450 };
             var loads = 0;
             view.Loaded += (_, _) => loads++;
             host.ShowOverlay(view);
             await Task.Delay(350);
+            Check(messages.Playback.IsLoaded && messages.Playback.IsOpen, "Save feedback survives navigation above the overlay");
+            messages.ReportPlayback(first, saved: true);
+            Check(!messages.Playback.IsOpen && messages.Sync.IsOpen, "Deduplicated save recovery leaves sync actionable");
+            Invoke(messages.Retry);
+            await Task.Delay(180);
+            Check(backend.Attempts == 2 && messages.Sync.IsOpen && messages.Sync.Severity == InfoBarSeverity.Success &&
+                messages.Sync.ActionButton == null,
+                "A successful manual retry removes the retry action");
+            messages.EndSync(ProfileResources.Library, manual: false);
+            messages.Sync.IsOpen = false;
+            messages.EndSync(ProfileResources.Library, manual: false);
+            Check(!messages.Sync.IsOpen, "An unchanged sync failure does not reopen a dismissed notice");
+            messages.EndSync(ProfileResources.Library | ProfileResources.Preferences, manual: false);
+            Check(messages.Sync.IsOpen && messages.Sync.ActionButton == messages.Retry,
+                "A new failure reopens the same notice even if another category is unresolved");
+            messages.EndSync(ProfileResources.None, manual: false);
             view.ChangeView(null, 400, null, true);
             field.Focus(FocusState.Keyboard);
             await Task.Delay(250);
@@ -106,12 +164,21 @@ internal sealed partial class ProfileBrowser
                       catalog.Installed.Count == 2 && !dialog.Changed, "Outside click cancels pending removal");
             }
             finally { if (!showing.IsCompleted) dialog.Hide(); await showing; }
+            foreach (var light in new[] { true, false })
+            {
+                ProfileAppearance.ApplyContrast(key => (key is UIElementType.Window or UIElementType.HighlightText) == light
+                    ? Microsoft.UI.Colors.White : Microsoft.UI.Colors.Black);
+                Check(Ratio("PrimaryText", "Surface") >= 20 && Ratio("FineBorder", "FieldSurface") >= 20 &&
+                    Ratio("PlayerInk", "PlayerControlsSurface") >= 20 && Ratio("PlayerSelectionInk", "PlayerSelection") >= 20 &&
+                    Ratio("PrimaryText", "ArtworkCaption") >= 20 && Ratio("ErrorText", "ElevatedSurface") >= 20 && Ratio("SelectionForeground", "Selection") >= 20,
+                    $"System contrast pairs for {(light ? "light" : "dark")} surfaces");
+            }
             foreach (var theme in Enum.GetValues<ProfileTheme>())
             {
                 ProfileAppearance.Apply(new(ColorTheme: theme));
                 Check(Ratio("AccentForeground", "Accent") >= 4.5 && Ratio("SelectionForeground", "Selection") >= 4.5 &&
                     new[] { "Surface", "PosterSurface", "ElevatedSurface" }.All(bg =>
-                        Ratio("SecondaryText", bg) >= 4.5 && Ratio("MutedText", bg) >= 4.5),
+                        Ratio("PrimaryText", bg) >= 4.5 && Ratio("SecondaryText", bg) >= 4.5 && Ratio("MutedText", bg) >= 4.5),
                     $"{theme} text, badge and selection contrast");
             }
         }
@@ -138,6 +205,35 @@ internal sealed partial class ProfileBrowser
         {
             if (!passed) throw new InvalidOperationException(message);
             results.Add(message);
+        }
+    }
+
+    private sealed class InitialLoadFixture : IProfileCatalogStore
+    {
+        public readonly TaskCompletionSource Reading = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public readonly TaskCompletionSource Release = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public async Task<SavedCatalog?> ReadAsync(CancellationToken ct)
+        {
+            if (!Reading.TrySetResult()) return null;
+            await Release.Task.WaitAsync(ct);
+            throw new IOException("Injected catalog read failure");
+        }
+
+        public Task ReplaceAsync(SavedCatalog? catalog, CancellationToken ct) => throw new NotSupportedException();
+    }
+
+    private sealed class SyncFixture : IProfileSync
+    {
+        public readonly TaskCompletionSource<ProfileSyncResult> Response = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public int Attempts { get; private set; }
+
+        public Task<ProfileSyncResult> SyncAsync(ProfileResources requested, ProfileResources reconcile, CancellationToken ct)
+        {
+            if (requested != ProfileResources.All || reconcile != requested)
+                throw new InvalidOperationException("Manual sync must reconcile the whole profile.");
+            return ++Attempts == 1 ? Response.Task.WaitAsync(ct)
+                : Task.FromResult(new ProfileSyncResult(ProfileResources.None, ProfileResources.None));
         }
     }
 

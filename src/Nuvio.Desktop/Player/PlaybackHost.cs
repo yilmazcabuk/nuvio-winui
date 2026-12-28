@@ -28,13 +28,14 @@ internal sealed class PlaybackHost
     private PlayerView? view;
     public bool Failed => view?.Failed == true;
     private bool closing;
-    private bool writing;
+    private Task? writing;
     private bool requested;
 
     public event Action? Back;
     public event Action? ToggleFullscreen;
     public event Action? SaveFailed;
     public event Action? CheckpointSaved;
+    public event Action? FinalCheckpointSaved;
     public event Action? ChangeSource;
     public event Action? OpenExternal;
     public bool CanOpenExternal { get; set; }
@@ -99,28 +100,35 @@ internal sealed class PlaybackHost
         server?.Update(position, duration, state.IsPaused, state.IsEnded);
     }
 
-    private async void OnCheckpoint(object? sender, object args)
+    private void OnCheckpoint(object? sender, object args)
     {
         if (closing) return;
-        if (writing)
+        if (writing is { IsCompleted: false })
         {
             requested = true;
             return;
         }
-        writing = true;
+        writing = WriteCheckpointAsync();
+    }
+
+    private async Task WriteCheckpointAsync()
+    {
         try
         {
             do
             {
                 requested = false;
-                if (await coordinator.CheckpointAsync() && !closing) CheckpointSaved?.Invoke();
+                if (await coordinator.CheckpointAsync())
+                {
+                    if (closing) FinalCheckpointSaved?.Invoke();
+                    else CheckpointSaved?.Invoke();
+                }
             } while (requested && !closing);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException)
         {
-            if (!closing) SaveFailed?.Invoke();
+            SaveFailed?.Invoke();
         }
-        finally { writing = false; }
     }
 
     public Task CloseAsync(bool exitingApp)
@@ -146,10 +154,26 @@ internal sealed class PlaybackHost
     {
         try
         {
-            await Task.WhenAll(coordinator.CloseAsync(exitingApp),
+            await Task.WhenAll(CloseCoordinatorAsync(exitingApp),
                 reports?.DisposeAsync().AsTask() ?? Task.CompletedTask,
                 server?.DisposeAsync().AsTask() ?? Task.CompletedTask);
         }
         finally { alignment?.ReleaseFiles(); }
+    }
+
+    private async Task CloseCoordinatorAsync(bool exitingApp)
+    {
+        try
+        {
+            var release = coordinator.CloseAsync(exitingApp);
+            if (writing != null) await writing;
+            await release;
+            if (coordinator.SavedOnClose) FinalCheckpointSaved?.Invoke();
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            SaveFailed?.Invoke();
+            throw;
+        }
     }
 }

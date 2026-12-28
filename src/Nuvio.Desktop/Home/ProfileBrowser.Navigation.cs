@@ -23,6 +23,7 @@ internal sealed partial class ProfileBrowser
 
     private void RestoreFocus()
     {
+        if (CurrentPage == null && home.RestorePoster()) return;
         if (restoreFocus is { IsLoaded: true, IsEnabled: true } target && target.Focus(FocusState.Programmatic)) return;
         if (CurrentPage is DetailsView details) details.FocusPlay();
         else if (CurrentPage is { } page && FocusManager.FindFirstFocusableElement(page) is Control first)

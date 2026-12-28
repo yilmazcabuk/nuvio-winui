@@ -83,6 +83,7 @@ internal sealed partial class ProfileBrowser
         });
         home.DownloadsRequested += ShowDownloads;
         home.ProviderRequested += () => RunAsync(() => ConfigureAsync());
+        home.RetryTitlesRequested += () => RunAsync(model.RetryTitlesAsync);
         home.SyncRequested += () => model.RequestSync(reconcile: true);
         home.OpenRequested += () => RunAsync(async () =>
         {
@@ -93,23 +94,30 @@ internal sealed partial class ProfileBrowser
 
     public void Start(string? video)
     {
+        model.BeginProfileLoad();
         screen.Content = home;
         RunAsync(async () =>
         {
-            await model.RestoreAsync();
-            try { await profile.Plugins.LoadAsync(model.Lifetime); }
-            catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
+            var failed = true;
+            try
             {
-                model.Error = "Couldn't read plugins for this profile. Review your repositories in Plugins.";
+                await model.RestoreAsync();
+                try { await profile.Plugins.LoadAsync(model.Lifetime); }
+                catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
+                {
+                    model.Error = "Couldn't read plugins for this profile. Review your repositories in Plugins.";
+                }
+                var hint = await profile.Prompt.ConsumeAsync(video == null && profile.Settings.Current.ResumePromptOnLaunch,
+                    model.Lifetime);
+                if (video == null)
+                {
+                    await model.ReloadAsync();
+                    if (!cancelled) home.OfferResume(hint);
+                }
+                else await PlayAsync(profile.Library.LocalPlayback(await model.AddAsync(video)));
+                failed = false;
             }
-            var hint = await profile.Prompt.ConsumeAsync(video == null && profile.Settings.Current.ResumePromptOnLaunch,
-                model.Lifetime);
-            if (video == null)
-            {
-                await model.ReloadAsync();
-                if (!cancelled) home.OfferResume(hint);
-            }
-            else await PlayAsync(profile.Library.LocalPlayback(await model.AddAsync(video)));
+            finally { model.EndProfileLoad(failed); }
             if (!cancelled) model.RequestSync();
         });
     }
@@ -160,7 +168,9 @@ internal sealed partial class ProfileBrowser
         return true;
     }
 
-    private async void RunAsync(Func<Task> action)
+    private async void RunAsync(Func<Task> action) => await RunCommandAsync(action);
+
+    private async Task RunCommandAsync(Func<Task> action)
     {
         if (busy || cancelled) return;
         busy = true;
@@ -181,7 +191,8 @@ internal sealed partial class ProfileBrowser
             if (cancelled) return;
             await ClosePlayerAsync();
             ShowFeed();
-            model.Error = "Could not open the video or update this library. Check file access and try again.";
+            if (model.LoadFailure != Visibility.Visible)
+                model.Error = "Could not open the video or update this library. Check file access and try again.";
         }
         finally
         {
@@ -403,9 +414,13 @@ internal sealed partial class ProfileBrowser
         playback = new PlaybackHost(profile.CreatePlayback(request.Session), profile.Tracking,
             request.Session.IsCatalog ? profile.Party : null, server, window: window, alignment: profile.Alignment);
         playback.ToggleFullscreen += ToggleFullscreen;
-        playback.SaveFailed += SaveFailed;
-        if (request.Session.IsCatalog)
-            playback.CheckpointSaved += () => model.RequestSync(ProfileResources.History);
+        playback.SaveFailed += () => model.Notices.ReportPlayback(request.Session, saved: false);
+        playback.FinalCheckpointSaved += () => model.Notices.ReportPlayback(request.Session, saved: true);
+        playback.CheckpointSaved += () =>
+        {
+            model.Notices.ReportPlayback(request.Session, saved: true);
+            if (request.Session.IsCatalog) model.RequestSync(ProfileResources.History);
+        };
         playback.Back += ReturnFromPlayback;
         if (context != null) AttachSources(playback, context);
         if (ExternalPlayback.Available(request))
@@ -488,13 +503,11 @@ internal sealed partial class ProfileBrowser
         });
     }
 
-    private void SaveFailed() => model.Error = "Could not save your playback position on this PC.";
-
     private async Task ClosePlayerAsync(bool exitingApp = false, bool switching = false)
     {
         if (playback == null) return;
         try { await playback.CloseAsync(exitingApp); }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException) { SaveFailed(); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException) { /* PlaybackHost already reported the failed save. */ }
         finally
         {
             playback = null;

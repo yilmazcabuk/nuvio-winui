@@ -14,6 +14,11 @@
         <ContentControl x:Name="Overlay" HorizontalContentAlignment="Stretch" Visibility="Collapsed"
                         Margin="{Binding Inset, Source={StaticResource TitleBarLayout}}"
                         VerticalContentAlignment="Stretch" FontFamily="{StaticResource BodyFace}"/>
+        <Grid Margin="{Binding Inset, Source={StaticResource TitleBarLayout}}" HorizontalAlignment="Center"
+              MaxWidth="720" VerticalAlignment="Top">
+            <ScrollViewer x:Name="Notices" Margin="8,64,8,4" MaxHeight="200" IsTabStop="False"
+                          HorizontalContentAlignment="Stretch" VerticalScrollBarVisibility="Auto"/>
+        </Grid>
         <Border x:Name="CaptionShade" Height="0" VerticalAlignment="Top" IsHitTestVisible="False">
             <Border.Background>
                 <LinearGradientBrush EndPoint="0,1">

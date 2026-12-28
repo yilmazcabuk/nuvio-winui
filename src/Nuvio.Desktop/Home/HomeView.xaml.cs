@@ -17,7 +17,8 @@ namespace Nuvio.Desktop.Home;
 
 public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
 {
-    private const double PagerHeight = 24;
+    private const double PagerHeight = 40;
+    private bool readingPager;
     private readonly HomeViewModel model;
     internal ProfileButton Avatar { get; }
     internal event Action? SearchFocusRequested;
@@ -64,6 +65,8 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
     internal void OpenDownloads(object sender, RoutedEventArgs args) => DownloadsRequested?.Invoke();
     public event Action? ProviderRequested;
     public event Action? SyncRequested;
+    internal event Action? RetryTitlesRequested;
+    private void RetryTitles(object sender, RoutedEventArgs args) => RetryTitlesRequested?.Invoke();
     public event Action? SwitchRequested;
     public event Action? ExitRequested;
     public event Action? FullscreenRequested;
@@ -166,10 +169,22 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         ScheduleRotation();
     }
 
+    private void PagerEntered(object sender, PointerRoutedEventArgs args)
+    {
+        readingPager = true;
+        rotation.Stop();
+    }
+
+    private void PagerExited(object sender, PointerRoutedEventArgs args)
+    {
+        readingPager = false;
+        ScheduleRotation();
+    }
+
     private void ScheduleRotation()
     {
         rotation.Stop();
-        if (IsLoaded && !settingsOpen && !covered && !reading && model.Settings.Current.CanRotate(DesktopMotion.Enabled) &&
+        if (IsLoaded && !settingsOpen && !covered && !reading && !readingPager && model.Settings.Current.CanRotate(DesktopMotion.Enabled) &&
             ReferenceEquals(active, HomeTab) && Dots.Children.Count > 1 &&
             Feed.VerticalOffset < Hero.Height / 2 &&
             FocusManager.GetFocusedElement(XamlRoot) is not Button { FocusState: FocusState.Keyboard })
@@ -231,7 +246,11 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         var plain = local && !hasHeroArtwork && model.Shelf.Count == 1;
         var compact = width < 650;
         var shortWindow = height < 460;
-        var pagerSpace = compact && Dots.Children.Count > 1 ? 42 : 0;
+        var pagerSpace = NeedsCompactPager(width) && Dots.Children.Count > 1 ? 48 : 0;
+        ViewDetails.Background = Brush(local ? "ElevatedSurface" : "Accent");
+        ViewDetails.Foreground = Brush(local ? "PrimaryText" : "AccentForeground");
+        ViewDetails.BorderBrush = Brush(local ? "FineBorder" : "Accent");
+        ViewDetails.BorderThickness = new Thickness(1);
         // Interpolate the original desktop insets from 16:9 to 32:9 in logical pixels.
         var wide = plain || shortWindow ? 0 : Math.Clamp(width / height * 9 / 16 - 1, 0, 1);
         var inset = gutter + (120 - gutter) * wide;
@@ -254,20 +273,23 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         Shelves.Margin = new Thickness(rail + gutter, 14, 0, 24);
         EmptyState.Margin = new Thickness(rail + gutter, shortWindow ? 68 : 84, gutter, shortWindow ? 8 : 30);
         if (active == HomeTab) Full.Margin = new Thickness(0, shortWindow ? 10 : 32, inset, 0);
-        // The pager's 24px buttons have 4px horizontal and 8px vertical touch padding.
         Dots.Margin = new Thickness(0, 0, inset - 4, 32);
         Alert.Margin = new Thickness(rail + gutter, UsesSidebar ? 16 : 72, gutter, 16);
         UpdatePagerVisibility();
     }
 
+    private bool NeedsCompactPager(double width) =>
+        width < 650 || width - (UsesSidebar ? 68 : 0) < Dots.Children.Count * PagerHeight + 464;
+
     private void UpdatePagerVisibility()
     {
         // The pager scrolls with the hero, while the fullscreen button stays in place.
         var top = Hero.Height - Feed.VerticalOffset - Dots.Margin.Bottom - PagerHeight;
-        var visible = ActualWidth >= 650 && top >= Full.Margin.Top + Full.Height;
+        var compact = NeedsCompactPager(ActualWidth);
+        var visible = !compact && top >= Full.Margin.Top + Full.Height;
         var visibility = visible ? Visibility.Visible : Visibility.Collapsed;
         if (Dots.Visibility != visibility) Dots.Visibility = visibility;
-        CompactPager.Visibility = ActualWidth < 650 && Dots.Children.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
+        CompactPager.Visibility = compact && Dots.Children.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void StepFeatured(object sender, RoutedEventArgs args)
@@ -281,7 +303,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
     internal event Action? BackChanged;
     public bool CanGoBack => active != HomeTab;
 
-    public void GoBack() => ReturnHome(FocusState.Programmatic);
+    public void GoBack() => ReturnHome(FocusState.Keyboard);
 
     private void ReturnHome(FocusState focus)
     {
@@ -322,10 +344,10 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
             Dots.Children.Clear();
             for (var index = 0; index < count; index++)
             {
-                var dot = new Button
+                var dot = new ChoiceButton
                 {
                     Style = (Style)Microsoft.UI.Xaml.Application.Current.Resources["IconButton"],
-                    Height = PagerHeight, Tag = index,
+                    Width = PagerHeight, Height = PagerHeight, Tag = index,
                     Content = new Border { Background = Brush("PrimaryText"), Height = 8, CornerRadius = new(4) }
                 };
                 dot.Click += (_, _) => SelectFeatured((int)dot.Tag);
@@ -360,29 +382,40 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         DismissResume();
         settingsOpen = true;
         rotation.Stop();
-        var previous = model.Settings.Current;
         var dialog = new SettingsDialog(model.Settings, settingsPicker, model.ProfileName, model.CanSync,
-            DesktopMotion.Enabled, model.Lifetime, model.Tracking)
+            DesktopMotion.Enabled, model.Lifetime, model.Tracking, model.ProviderLabel, model.SignOutLabel)
+            { XamlRoot = XamlRoot };
+        try
         {
-            XamlRoot = XamlRoot, IsGuest = model.SignedIn == Visibility.Collapsed,
-            PrimaryButtonText = model.ProviderLabel, SecondaryButtonText = model.SignOutLabel
-        };
-        ContentDialogResult result;
-        try { result = await ShowProfileDialogAsync(dialog); }
+            while (!model.Lifetime.IsCancellationRequested)
+            {
+                var previous = model.Settings.Current;
+                var result = await ShowProfileDialogAsync(dialog);
+                if (model.Lifetime.IsCancellationRequested) return;
+                model.UpdateTracking();
+                if (previous != model.Settings.Current) model.ApplySettings();
+                if (result == ContentDialogResult.Primary && dialog.Destination != SettingsDestination.Sync &&
+                    model.Settings.HasPendingChanges) model.RequestSync(ProfileResources.Preferences);
+                switch (dialog.Destination)
+                {
+                    case SettingsDestination.Windows when WindowsFromSettings != null:
+                        await WindowsFromSettings(dialog.DeviceTarget);
+                        continue;
+                    case SettingsDestination.Updates when UpdatesFromSettings != null:
+                        await UpdatesFromSettings(dialog.DeviceTarget);
+                        continue;
+                    case SettingsDestination.Addons: ProviderRequested?.Invoke(); break;
+                    case SettingsDestination.Account: ExitRequested?.Invoke(); break;
+                    case SettingsDestination.Sync when model.CanSync == Visibility.Visible: SyncRequested?.Invoke(); break;
+                }
+                return;
+            }
+        }
         finally
         {
             settingsOpen = false;
             ScheduleRotation();
         }
-        if (model.Lifetime.IsCancellationRequested) return;
-        model.UpdateTracking();
-        if (previous != model.Settings.Current) model.ApplySettings();
-        if (!dialog.SyncRequested && model.Settings.HasPendingChanges)
-            model.RequestSync(ProfileResources.Preferences);
-        if (dialog.PreviewingChanges) return;
-        if (result == ContentDialogResult.Primary) ProviderRequested?.Invoke();
-        else if (result == ContentDialogResult.Secondary) ExitRequested?.Invoke();
-        else if (dialog.SyncRequested && model.CanSync == Visibility.Visible) SyncRequested?.Invoke();
     }
 
     internal async void ManageCollections(object sender, RoutedEventArgs args)
@@ -413,13 +446,41 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         if (sender is Button { DataContext: CatalogShelf row }) model.More(row);
     }
 
+    private (ListViewBase List, TitleCard Card)? posterOrigin;
+
+    // ItemClick can arrive before a pointer-activated container acquires focus. Keep
+    // the item itself so virtualization can replace its container during navigation.
+    internal bool RestorePoster()
+    {
+        if (posterOrigin is not { } origin) return false;
+        posterOrigin = null;
+        var (list, card) = origin;
+        if (!list.IsLoaded) return false;
+        var item = list.Items.Contains(card) ? card : list.Items.OfType<TitleCard>()
+            .FirstOrDefault(c => card.Entry.File is { } file ? c.Entry.File?.Matches(file.Path) == true :
+                c.Entry.File == null && c.Entry.Title.ContentId == card.Entry.Title.ContentId &&
+                c.Entry.Title.CatalogType() == card.Entry.Title.CatalogType());
+        if (item == null) return false;
+        UpdateLayout();
+        if (list.ContainerFromItem(item) is not Control)
+        {
+            list.ScrollIntoView(item);
+            list.UpdateLayout();
+        }
+        return list.ContainerFromItem(item) is Control container && container.Focus(FocusState.Keyboard);
+    }
+
     private void Inspect(object sender, ItemClickEventArgs args)
     {
+        posterOrigin = ((ListViewBase)sender, (TitleCard)args.ClickedItem);
         if (active == SearchTab) UpdateSearches(SearchText);
         DetailsRequested?.Invoke(((TitleCard)args.ClickedItem).Entry);
     }
-    private void InspectContinuation(object sender, ItemClickEventArgs args) =>
+    private void InspectContinuation(object sender, ItemClickEventArgs args)
+    {
+        posterOrigin = ((ListViewBase)sender, (TitleCard)args.ClickedItem);
         ContinueRequested?.Invoke(((TitleCard)args.ClickedItem).Entry);
+    }
     public void Search(string text)
     {
         if (active == HomeTab)

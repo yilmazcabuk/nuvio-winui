@@ -1,4 +1,6 @@
 using Microsoft.UI.Xaml;
+using Nuvio.Desktop.Settings;
+using global::Windows.System;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
@@ -8,10 +10,8 @@ namespace Nuvio.Desktop.Home;
 
 public sealed partial class HomeView
 {
-    private Storyboard? navigationMotion;
     private Storyboard? selectionMotion, surfaceMotion;
     private double selectionTarget;
-    private double navigationTarget;
     private bool? frostedNavigation;
     private bool hoveringNavigation;
     private bool keyboardNavigation;
@@ -42,6 +42,7 @@ public sealed partial class HomeView
             ResizeHome(Front.ActualWidth, Front.ActualHeight);
 
         var tint = (SolidColorBrush)Resources["NavigationSelection"];
+        tint.Opacity = ProfileAppearance.Contrast.HighContrast ? 1 : .15;
         tint.Color = ((SolidColorBrush)Brush("Accent")).Color;
         SidebarSelection.Visibility = side ? Visibility.Visible : Visibility.Collapsed;
         ResizeNavigation();
@@ -49,9 +50,10 @@ public sealed partial class HomeView
         foreach (var item in new[] { HomeTab, SearchTab, LibraryTab })
         {
             var selected = ReferenceEquals(active, item);
+            item.SetSelection(selected, item == HomeTab ? HomeLabel.Text : item == SearchTab ? SearchLabel.Text : LibraryLabel.Text);
             if (selected && !side) item.Background = tint;
             else item.ClearValue(BackgroundProperty);
-            item.Foreground = selected ? Brush(side ? "SelectionForeground" : "PrimaryText") : Brush("SecondaryText");
+            item.Foreground = selected ? Brush(side || ProfileAppearance.Contrast.HighContrast ? "SelectionForeground" : "PrimaryText") : Brush("SecondaryText");
             item.CornerRadius = new CornerRadius(side ? 14 : 24);
         }
     }
@@ -75,57 +77,38 @@ public sealed partial class HomeView
     {
         var side = UsesSidebar;
         var icon = ActualWidth switch { < 800 => 26, > 1600 => 30, _ => 28 };
-        // Leave the fullscreen control clear of the expanding capsule.
-        var expand = !side && ActualWidth >= 640 &&
-            (hoveringNavigation || keyboardNavigation || active != HomeTab);
+        // Keep targets fixed as pointer and keyboard focus move across the row.
+        var expand = !side && ActualWidth >= 640 && DesktopMotion.SystemSettings.TextScaleFactor <= 1.5;
         var size = side ? 24 : icon - 10;
         HomeIcon.Width = HomeIcon.Height = SearchIcon.Width = SearchIcon.Height =
             LibraryIcon.Width = LibraryIcon.Height = size;
         HomeTab.Height = SearchTab.Height = LibraryTab.Height = side ? 38 : icon + 12;
         var labelWidth = ActualWidth >= 760 ? 104 : 68;
         var width = side ? 38 : icon + 20 + (expand ? labelWidth : 0);
-        if (navigationTarget != width) SetTabWidth(width, expand, labelWidth);
+        foreach (var button in new[] { HomeTab, SearchTab, LibraryTab }) button.Width = width;
+        foreach (var label in new[] { HomeLabel, SearchLabel, LibraryLabel })
+        {
+            label.MaxWidth = labelWidth;
+            label.Visibility = expand ? Visibility.Visible : Visibility.Collapsed;
+        }
         UpdateNavigationSurface();
     }
 
-    private void SetTabWidth(double width, bool expand, double labelWidth)
+    private void MoveTabFocus(object sender, KeyRoutedEventArgs args)
     {
-        // Only animate a label reveal. Resizes and sidebar transitions settle immediately.
-        var animate = Math.Abs(width - navigationTarget) == labelWidth && IsLoaded && DesktopMotion.Enabled;
-        var fraction = Math.Clamp((HomeTab.ActualWidth - Math.Min(navigationTarget, width)) / labelWidth, 0, 1);
-        navigationTarget = width;
-        var from = HomeTab.ActualWidth;
-        navigationMotion?.Stop();
-        navigationMotion = null;
-        var buttons = new[] { HomeTab, SearchTab, LibraryTab };
-        var labels = new[] { HomeLabel, SearchLabel, LibraryLabel };
-        foreach (var button in buttons) button.Width = width;
-        foreach (var label in labels)
+        if (args.OriginalSource is not Button current || current.Parent != Tabs) return;
+        var step = (UsesSidebar, args.Key) switch
         {
-            label.MaxWidth = labelWidth;
-            label.Visibility = expand || animate ? Visibility.Visible : Visibility.Collapsed;
-        }
-        if (!animate) return;
-
-        var transition = navigationMotion = new Storyboard();
-        foreach (var button in buttons) Add(button, "Width", from, width);
-        foreach (var label in labels)
-        {
-            Add(label, "MaxWidth", labelWidth * fraction, expand ? labelWidth : 0);
-            Add(label, "Opacity", fraction, expand ? 1 : 0);
-        }
-        transition.Completed += (_, _) =>
-        {
-            if (navigationMotion != transition) return;
-            if (!expand) foreach (var label in labels) label.Visibility = Visibility.Collapsed;
-            transition.Stop();
-            navigationMotion = null;
+            (true, VirtualKey.Up) or (false, VirtualKey.Left) => -1,
+            (true, VirtualKey.Down) or (false, VirtualKey.Right) => 1,
+            _ => 0
         };
-        transition.Begin();
-
-        void Add(FrameworkElement target, string property, double start, double end) =>
-            DesktopMotion.Tween(transition, target, property, start, end, 320,
-                dependent: property != "Opacity", spline: DesktopMotion.FastOutSlowIn());
+        if (step == 0 || Microsoft.UI.Input.InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Menu)
+            .HasFlag(global::Windows.UI.Core.CoreVirtualKeyStates.Down)) return;
+        if (!UsesSidebar && FlowDirection == FlowDirection.RightToLeft) step *= -1;
+        int count = UsesSidebar ? 4 : 3;
+        int index = (Tabs.Children.IndexOf(current) + step + count) % count;
+        args.Handled = ((Button)Tabs.Children[index]).Focus(FocusState.Keyboard);
     }
 
     private void UpdateNavigationSurface()
@@ -133,10 +116,13 @@ public sealed partial class HomeView
         bool frosted = hoveringNavigation || keyboardNavigation ||
             (active == HomeTab && Feed.VerticalOffset > 35);
         bool? next = UsesSidebar ? null : frosted;
-        if (frostedNavigation == next) return;
+        if (frostedNavigation == next &&
+            ReferenceEquals(Navigation.Background, Brush("Surface")) == ProfileAppearance.Contrast.HighContrast) return;
         var animate = next.HasValue && frostedNavigation.HasValue && IsLoaded && DesktopMotion.Enabled;
         frostedNavigation = next;
-        Navigation.Background = next == null ? null : (Brush)Resources["NavigationSurface"];
+        Navigation.Background = ProfileAppearance.Contrast.HighContrast ? Brush("Surface")
+            : next == null ? null : (Brush)Resources["NavigationSurface"];
+        Frost.Visibility = ProfileAppearance.Contrast.HighContrast ? Visibility.Collapsed : Visibility.Visible;
         var from = Frost.Opacity;
         surfaceMotion?.Stop();
         Frost.Opacity = next == true ? 1 : 0;
@@ -150,24 +136,24 @@ public sealed partial class HomeView
     {
         if (args.Pointer.PointerDeviceType != Microsoft.UI.Input.PointerDeviceType.Mouse) return;
         hoveringNavigation = true;
-        ResizeNavigation();
+        UpdateNavigationSurface();
     }
 
     private void LeaveNavigation(object sender, PointerRoutedEventArgs args)
     {
         hoveringNavigation = false;
-        ResizeNavigation();
+        UpdateNavigationSurface();
     }
 
     private void NavigationFocus(object sender, RoutedEventArgs args)
     {
         keyboardNavigation = args.OriginalSource is Button { FocusState: FocusState.Keyboard };
-        ResizeNavigation();
+        UpdateNavigationSurface();
     }
 
     private void NavigationBlur(object sender, RoutedEventArgs args)
     {
         keyboardNavigation = false;
-        ResizeNavigation();
+        UpdateNavigationSurface();
     }
 }

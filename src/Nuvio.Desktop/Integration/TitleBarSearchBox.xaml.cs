@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Nuvio.Desktop.Home;
+using Nuvio.Application.Localization;
 using Windows.System;
 
 namespace Nuvio.Desktop;
@@ -24,6 +25,7 @@ public sealed partial class TitleBarSearchBox : UserControl
         var compact = args.NewSize.Width < 160;
         Magnifier.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
         Query.Padding = new Thickness(compact ? 12 : 36, 5, 12, 5);
+        UpdateHint(args.NewSize.Width);
         UpdateShortcut();
     }
 
@@ -44,6 +46,19 @@ public sealed partial class TitleBarSearchBox : UserControl
         Shortcut.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
     }
 
+    private void UpdateHint(double width)
+    {
+        var placeholder = target?.SearchPlaceholder ?? "";
+        // Preserve the full, contextual accessible name even if the visible hint is shortened.
+        if (hint.Text != placeholder) hint.Text = placeholder;
+        hint.Measure(new global::Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+        var shortHint = placeholder.Length > 0 && width > 0 &&
+            width < hint.DesiredSize.Width + Query.Padding.Left + Query.Padding.Right + 4;
+        var text = shortHint ? UiStrings.Current[LabelKey.ComposeNavSearch] : placeholder;
+        if (Query.PlaceholderText != text) Query.PlaceholderText = text;
+        if (AutomationProperties.GetName(Query) != placeholder) AutomationProperties.SetName(Query, placeholder);
+    }
+
     internal void SetTarget(ITitleBarSearch? page)
     {
         if (!ReferenceEquals(target, page))
@@ -53,12 +68,7 @@ public sealed partial class TitleBarSearchBox : UserControl
             if (page is HomeView home) home.SearchFocusRequested += FocusQuery;
             DataContext = (page as HomeView)?.DataContext;
         }
-        var placeholder = page?.SearchPlaceholder ?? "";
-        if (Query.PlaceholderText != placeholder)
-        {
-            Query.PlaceholderText = placeholder;
-            AutomationProperties.SetName(Query, placeholder);
-        }
+        UpdateHint(ActualWidth);
         if (Query.Text != (page?.SearchText ?? "")) Query.Text = page?.SearchText ?? "";
         UpdateShortcut();
     }

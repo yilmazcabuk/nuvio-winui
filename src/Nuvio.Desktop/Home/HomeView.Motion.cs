@@ -113,21 +113,19 @@ public sealed partial class HomeView
         var transition = new Storyboard { FillBehavior = FillBehavior.Stop };
         for (var index = 0; index < Dots.Children.Count; index++)
         {
-            var dot = (Button)Dots.Children[index];
+            var dot = (ChoiceButton)Dots.Children[index];
             var pill = (Border)dot.Content;
             var selected = model.SelectedIndex == index;
             var width = selected ? 32 : 8;
-            var opacity = selected ? .92 : .35;
+            var opacity = Nuvio.Desktop.Settings.ProfileAppearance.Contrast.HighContrast ? 1 : selected ? .92 : .35;
             if (ShowingHome && DesktopMotion.Enabled && pill.ActualWidth > 0 && pill.ActualWidth != width)
             {
-                DesktopMotion.Tween(transition, dot, "Width", dot.ActualWidth, width + 8, DesktopMotion.Slow, dependent: true);
                 DesktopMotion.Tween(transition, pill, "Width", pill.ActualWidth, width, DesktopMotion.Slow, dependent: true);
                 DesktopMotion.Tween(transition, pill, "Opacity", pill.Opacity, opacity, DesktopMotion.Slow);
             }
-            dot.Width = width + 8;
             pill.Width = width;
             pill.Opacity = opacity;
-            AutomationProperties.SetName(dot, model.Shelf[index].Name);
+            dot.SetSelection(selected, model.Shelf[index].Name);
         }
         pagerMotion?.Stop();
         pagerMotion = null;

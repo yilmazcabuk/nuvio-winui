@@ -32,6 +32,7 @@ public sealed partial class PlaybackCoordinatorTests
             await player.CheckpointAsync();
         }
         await player.CloseAsync(exiting);
+        Assert.Equal(!paused, player.SavedOnClose);
         Assert.Equal(writes, hints.Writes);
         Assert.Equal(exiting ? ResumeTarget.From(session) : null, await prompt.ConsumeAsync(true));
         Assert.Null(await prompt.ConsumeAsync(true));

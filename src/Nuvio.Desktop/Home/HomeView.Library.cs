@@ -7,16 +7,27 @@ namespace Nuvio.Desktop.Home;
 
 public sealed partial class HomeView
 {
+    private bool showingCompactResults;
+    private bool CompactResults => active == SearchTab && ResultGrid.ActualWidth > 0 &&
+        ResultGrid.ActualWidth / DesktopMotion.SystemSettings.TextScaleFactor < 240;
+
+    internal void RefreshTextScale()
+    {
+        LayoutNavigation();
+        SizeLibraryItems();
+    }
+
     private void ChangeLibraryLayout()
     {
         var library = active == LibraryTab;
         LibraryTools.Visibility = library ? Visibility.Visible : Visibility.Collapsed;
         DiscoverHeading.Visibility = ResultHeader.Visibility = library ? Visibility.Collapsed : Visibility.Visible;
         ResultGrid.Margin = library ? new Thickness(-8, 14, -8, 0) : default;
-        var (template, panel) = !library ? ("Poster", "DiscoverCovers") :
+        showingCompactResults = CompactResults;
+        var (template, panel) = showingCompactResults ? ("CompactResult", "LibraryRows") : !library ? ("LibraryPoster", "DiscoverCovers") :
             LibraryTools.ListView ? ("LibraryRow", "LibraryRows") : ("LibraryPoster", "LibraryCovers");
         ResultGrid.ItemTemplate = (DataTemplate)Resources[template];
-        ResultGrid.ItemContainerStyle = (Style)Resources[library ? "LibraryItem" : "PosterItem"];
+        ResultGrid.ItemContainerStyle = (Style)Resources["LibraryItem"];
         ResultGrid.ItemsPanel = (ItemsPanelTemplate)Resources[panel];
     }
 
@@ -24,15 +35,18 @@ public sealed partial class HomeView
 
     private void SizeLibraryItems()
     {
-        if (active != LibraryTab || ResultGrid.ItemsPanelRoot is not ItemsWrapGrid panel) return;
+        if (active == HomeTab) return;
+        if (showingCompactResults != CompactResults) ChangeLibraryLayout();
+        if (showingCompactResults || ResultGrid.ItemsPanelRoot is not ItemsWrapGrid panel) return;
 
         // Use complete columns of equal 2:3 covers, with room for the native scrollbar.
         if (ResultGrid.ActualWidth <= 4) return;
         var available = ResultGrid.ActualWidth - 4;
-        var columns = Math.Max(1, (int)Math.Round(available / 194));
+        var scale = DesktopMotion.SystemSettings.TextScaleFactor;
+        var columns = Math.Max(available >= 276 * scale ? 2 : 1, (int)Math.Round(available / (194 * scale)));
         var width = Math.Floor(available / columns);
         panel.ItemWidth = width;
-        panel.ItemHeight = Math.Max(90, Math.Round((width - 16) * 1.5) + 73);
+        panel.ItemHeight = Math.Max(90, Math.Round((width - 16) * 1.5) + 32 + Math.Ceiling(41 * scale));
         panel.InvalidateMeasure();
     }
 

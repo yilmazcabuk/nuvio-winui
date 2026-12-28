@@ -12,6 +12,14 @@ public sealed partial class HomeView
 {
     private IReadOnlyList<string> renderedSearches = [];
 
+    internal void RefreshColors()
+    {
+        ApplyProfileAppearance();
+        frostedNavigation = null;
+        LayoutNavigation();
+        UpdatePager();
+    }
+
     private void ApplyProfileAppearance()
     {
         if (!IsLoaded || model.Lifetime.IsCancellationRequested) return;

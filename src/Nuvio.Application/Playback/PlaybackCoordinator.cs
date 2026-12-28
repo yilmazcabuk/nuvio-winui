@@ -94,6 +94,8 @@ public sealed class PlaybackCoordinator
         lock (closeGate) return close ??= CloseCoreAsync(exitingApp);
     }
 
+    public bool SavedOnClose { get; private set; }
+
     private async Task CloseCoreAsync(bool exitingApp)
     {
         // Stop a pending lookup, but let an outstanding checkpoint finish before saving the last frame.
@@ -103,7 +105,7 @@ public sealed class PlaybackCoordinator
         {
             try
             {
-                await SaveAsync(remember: exitingApp).ConfigureAwait(false);
+                SavedOnClose = await SaveAsync(remember: exitingApp).ConfigureAwait(false);
             }
             finally
             {

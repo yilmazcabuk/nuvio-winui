@@ -52,6 +52,10 @@ public sealed partial class HomeView
             var preview = new Image();
             await Until(() => home.Dots.Children.Count == 4 && home.HeroImage.CopyPictureTo(preview));
             home.UpdateLayout();
+            model.BeginProfileLoad();
+            Check(model.RefreshingTitles && !model.WaitingForTitles && model.Empty == Visibility.Collapsed &&
+                home.ViewDetails.Background == Brush("Accent"), "Cached titles remain visible with progress and a primary Details action");
+            model.EndProfileLoad(false);
             home.SelectFeatured(1);
             Check((home.PreviousImage.Source != null) == DesktopMotion.Enabled, "Only an animated change keeps an outgoing frame");
             await Task.Delay(60);
@@ -60,7 +64,8 @@ public sealed partial class HomeView
             await Task.Delay(520);
             home.UpdateLayout();
             Check(model.SelectedIndex == 2 && home.PreviousImage.Source == null && home.outgoingMotion == null &&
-                home.Dots.Children.OfType<Button>().Select(dot => dot.Width).SequenceEqual(new double[] { 16, 16, 40, 16 }),
+                home.Dots.Children.OfType<Button>().All(dot => dot.Width == 40 && dot.Height == 40) &&
+                home.Dots.Children.OfType<Button>().Select(dot => ((Border)dot.Content).Width).SequenceEqual(new double[] { 8, 8, 32, 8 }),
                 "Rapid pager reversal settles on one selected title and releases old artwork");
 
             await profile.Settings.SaveAsync(new(DesktopNavigation: DesktopNavigationLayout.Sidebar));

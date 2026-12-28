@@ -91,14 +91,14 @@ internal class TitleCard(LibraryEntry entry)
 }
 
 internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalog catalog, SavedLibraryService saved,
-    ProfileSettingsService settings, ProfileSyncService? sync, NextUpResolver nextUp, IReadOnlyList<LibraryTitle> fixtures, AccountProfile? profile,
+    ProfileSettingsService settings, IProfileSync? sync, NextUpResolver nextUp, IReadOnlyList<LibraryTitle> fixtures, AccountProfile? profile,
     string shelfName, TrackingService? tracking, EditCollections collections) : ObservableObject
 {
     private readonly CancellationTokenSource lifetime = new();
     private int generation;
     private ProfileSyncCoordinator? coordinator;
     public event Action? ProfileRetired;
-    private string syncError = "";
+    internal ProfileNotices Notices => field ??= new(() => RequestSync(reconcile: true));
     public Visibility CanSync => sync == null ? Visibility.Collapsed : Visibility.Visible;
     public ProfileSettingsService Settings => settings;
     public TrackingService? Tracking => tracking;
@@ -118,7 +118,7 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
         OnPropertyChanged(nameof(Folders));
         RefreshVisibleSearch();
         OnPropertyChanged(nameof(Featured));
-        OnPropertyChanged(nameof(Empty));
+        NotifyLoadState();
         OnPropertyChanged(nameof(Populated));
     }
     public IReadOnlyList<TitleCard> Tracked { get; private set; } = [];
@@ -152,7 +152,7 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
             OnPropertyChanged(nameof(HasTracked));
             OnPropertyChanged(nameof(TrackingName));
             RefreshVisibleSearch();
-            OnPropertyChanged(nameof(Empty));
+            NotifyLoadState();
             OnPropertyChanged(nameof(Populated));
             if (Shelf.Count == 0) OnPropertyChanged(nameof(Featured));
         }
@@ -182,7 +182,56 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
     public ObservableCollection<ContinuationCard> Upcoming { get; private set; } = [];
     public IReadOnlyList<TitleCard> Results { get; private set; } = [];
     public Visibility Populated => Featured != null ? Visibility.Visible : Visibility.Collapsed;
-    public Visibility Empty => Featured == null ? Visibility.Visible : Visibility.Collapsed;
+    private bool loadingProfile, loadingCatalogs, profileFailed, catalogFailed;
+    public bool WaitingForTitles => (loadingProfile || loadingCatalogs) && Featured == null;
+    public bool RefreshingTitles => (loadingProfile || loadingCatalogs) && Featured != null;
+    public Visibility Loading => WaitingForTitles ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility Refreshing => RefreshingTitles ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility LoadFailure => Featured == null && !WaitingForTitles && (profileFailed || catalogFailed)
+        ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility Empty => Featured == null && !WaitingForTitles && LoadFailure == Visibility.Collapsed
+        ? Visibility.Visible : Visibility.Collapsed;
+
+    internal void BeginProfileLoad()
+    {
+        if (Error == UiStrings.Current[LabelKey.WindowsLoadTitlesFailed]) Error = "";
+        loadingProfile = true;
+        profileFailed = false;
+        NotifyLoadState();
+    }
+
+    internal void EndProfileLoad(bool failed)
+    {
+        loadingProfile = false;
+        profileFailed |= failed;
+        NotifyLoadState();
+    }
+
+    private void NotifyLoadState()
+    {
+        OnPropertyChanged(nameof(WaitingForTitles));
+        OnPropertyChanged(nameof(RefreshingTitles));
+        OnPropertyChanged(nameof(Loading));
+        OnPropertyChanged(nameof(Refreshing));
+        OnPropertyChanged(nameof(LoadFailure));
+        OnPropertyChanged(nameof(Empty));
+    }
+
+    internal async Task RetryTitlesAsync()
+    {
+        if (loadingProfile || loadingCatalogs) return;
+        var restore = profileFailed;
+        BeginProfileLoad();
+        var failed = true;
+        try
+        {
+            if (restore) await RestoreAsync();
+            providers = null;
+            await ReloadAsync();
+            failed = false;
+        }
+        finally { EndProfileLoad(failed); }
+    }
     public Visibility HasRecent => Recent.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     public Visibility HasUpcoming => Upcoming.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     public Visibility HasSaved => Saved.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -215,7 +264,8 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
         try { await catalog.RestoreAsync(lifetime.Token); }
         catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException or StreamDiscoveryException)
         {
-            Error = "The saved add-on could not be loaded. Reconnect it in Settings.";
+            profileFailed = true;
+            if (Featured != null) Error = UiStrings.Current[LabelKey.WindowsLoadTitlesFailed];
         }
     }
 
@@ -283,45 +333,33 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
 
     public async void RequestSync(ProfileResources resources = ProfileResources.All, bool reconcile = false)
     {
-        if (sync == null || lifetime.IsCancellationRequested) return;
+        if (sync == null || lifetime.IsCancellationRequested || (reconcile && Notices.Syncing)) return;
+        if (reconcile) Notices.BeginSync();
         try
         {
             coordinator ??= new(sync, lifetime.Token, TimeProvider.System);
-            var result = await coordinator.RequestAsync(resources, reconcile);
-            if (result == null || lifetime.IsCancellationRequested) return;
+            var result = reconcile ? await coordinator.RequestManualAsync(resources) : await coordinator.RequestAsync(resources);
+            if (lifetime.IsCancellationRequested) return;
+            if (result == null)
+            {
+                if (reconcile) Notices.CancelSync();
+                return;
+            }
             if (result.ProfileRetired)
             {
+                if (reconcile) Notices.CancelSync();
                 ProfileRetired?.Invoke();
                 return;
             }
-            UpdateSyncError(result.Failed);
+            Notices.EndSync(result.Failed, reconcile);
             if ((result.Changed & (ProfileResources.Library | ProfileResources.History)) != 0) await ReloadAsync();
             else if (result.Changed.HasFlag(ProfileResources.Preferences)) ApplySettings();
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
         catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException)
         {
-            if (!lifetime.IsCancellationRequested) Error = "Could not reload this profile. Check local storage and try again.";
+            if (!lifetime.IsCancellationRequested) Notices.EndSync(resources, reconcile);
         }
-    }
-
-    private void UpdateSyncError(ProfileResources failed)
-    {
-        if (failed == ProfileResources.None)
-        {
-            if (Error == syncError) Error = "";
-            return;
-        }
-        var name = failed switch
-        {
-            ProfileResources.History => "History",
-            ProfileResources.Library => "Library",
-            ProfileResources.Preferences => "Preferences",
-            ProfileResources.Addons => "Add-on list",
-            ProfileResources.Plugins => "Plugin repository",
-            _ => "Profile"
-        };
-        Error = syncError = $"{name} sync paused. Your saved changes stay on this PC. Retry in Settings.";
     }
 
     public async Task<LocalVideo> AddAsync(string path)

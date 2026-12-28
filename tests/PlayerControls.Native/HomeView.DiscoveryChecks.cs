@@ -32,6 +32,19 @@ public sealed partial class HomeView
         await profile.Settings.RecordSearchAsync("Title 1", true);
         model.ApplySettings();
         ShowPage(SearchTab);
+        foreach (var width in new[] { 320, 386, 540, 640, 960, 1280 })
+        {
+            Width = width;
+            UpdateLayout();
+            await Task.Delay(60);
+            UpdateLayout();
+            var panel = (ItemsWrapGrid)ResultGrid.ItemsPanelRoot;
+            var columns = (int)((ResultGrid.ActualWidth - 4) / panel.ItemWidth);
+            check(columns >= 2 && (width != 540 || columns == 3) && (width != 386 || columns == 2) &&
+                ResultGrid.ActualWidth - columns * panel.ItemWidth <= columns + 4 &&
+                Math.Abs(panel.ItemHeight - 73 - (panel.ItemWidth - 16) * 1.5) <= 1,
+                $"Discover fills {width} with {columns} complete poster columns");
+        }
         foreach (var size in new[] { (541, 339), (541, 397), (376, 339) })
         {
             Width = size.Item1;

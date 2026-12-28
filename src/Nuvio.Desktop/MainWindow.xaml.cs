@@ -27,6 +27,7 @@ public sealed partial class MainWindow : Window
     public MainWindow(string root, LocalDiagnostics diagnostics, bool sandbox)
     {
         InitializeComponent();
+        normalShade = CaptionShade.Background;
         if (UiStrings.Current.IsRightToLeft) Root.FlowDirection = FlowDirection.RightToLeft;
         preferences = new WindowsPreferencesStore(root);
         this.diagnostics = diagnostics;
@@ -161,6 +162,7 @@ public sealed partial class MainWindow : Window
         if (Screen.Content is ProfilePicker previous) previous.BackChanged -= UpdateTitleBar;
         browser = new ProfileBrowser(profile, new VideoPicker(this), Screen, Overlay, AppWindow, model,
             () => ShowProfiles(), SignOut);
+        Notices.Content = model.Notices.View;
         browser.PageChanged += UpdateTitleBar;
         AttachProfile(browser, profile.DirectoryPath);
         browser.Start(video);
@@ -181,6 +183,7 @@ public sealed partial class MainWindow : Window
             ClearLinks();
             stopping = Task.WhenAll(DetachProfileAsync(), browser.StopAsync());
         }
+        Notices.Content = null;
         browser = null;
         Screen.Content = Overlay.Content = null;
         Screen.IsEnabled = Overlay.IsEnabled = true;

@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml;
 using Nuvio.Application.Catalog;
 using Nuvio.Application.Library;
 using Nuvio.Application.Localization;
+using Nuvio.Application.Streams;
 using Nuvio.Domain.Accounts;
 
 namespace Nuvio.Desktop.Home;
@@ -84,6 +85,27 @@ internal sealed partial class HomeViewModel
         discovery?.Dispose();
         discovery = CancellationTokenSource.CreateLinkedTokenSource(Lifetime);
         var ct = discovery.Token;
+        loadingCatalogs = true;
+        catalogFailed = false;
+        NotifyLoadState();
+        try { await LoadCatalogsAsync(pages, ct); }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or StreamDiscoveryException)
+        {
+            if (!ct.IsCancellationRequested) catalogFailed = true;
+        }
+        finally
+        {
+            if (!ct.IsCancellationRequested)
+            {
+                loadingCatalogs = false;
+                NotifyLoadState();
+            }
+        }
+    }
+
+    private async Task LoadCatalogsAsync(CatalogPages pages, CancellationToken ct)
+    {
         var installed = providers = catalog.Installed;
         remoteSearch = new(pages, providers);
         loadingManifests = installed.Any(item => item.Enabled && !item.ManifestLoaded);
@@ -123,7 +145,7 @@ internal sealed partial class HomeViewModel
                     Shelf = shelves[row].Items.ToArray();
                     Select(0);
                     OnPropertyChanged(nameof(Populated));
-                    OnPropertyChanged(nameof(Empty));
+                    NotifyLoadState();
                 }
             }, ct);
             foreach (var shelf in Catalogs) shelf.Render();
@@ -131,9 +153,7 @@ internal sealed partial class HomeViewModel
             ct.ThrowIfCancellationRequested();
             RefreshVisibleSearch();
             if (collections.Current.Collections.Length != 0) ProjectCollections();
-            if (feed.Rows.Count > 0 && feed.Rows.All(r => r.Titles.Count == 0))
-                Error = feed.Rows.Any(r => r.Failed)
-                    ? "Catalogs couldn't load. Refresh the add-on to retry." : "This add-on returned no titles.";
+            catalogFailed = feed.Rows.Any(r => r.Failed) || installed.Any(item => item.Enabled && !item.ManifestLoaded);
             await catalog.CacheAsync(installed, feed, ct);
             if (!ct.IsCancellationRequested && installed == catalog.Installed && feed.Rows.Count > 0)
                 await ReloadAsync(preserveBanner: true);
@@ -141,7 +161,11 @@ internal sealed partial class HomeViewModel
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
         {
-            if (!ct.IsCancellationRequested) Error = "Could not save the latest catalogs. Your previous cache is intact.";
+            if (!ct.IsCancellationRequested)
+            {
+                catalogFailed = true;
+                if (Featured != null) Error = UiStrings.Current[LabelKey.WindowsLoadTitlesFailed];
+            }
         }
     }
 
