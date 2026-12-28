@@ -10,7 +10,9 @@
   <data name="ActionExitFullscreen" xml:space="preserve"><value>Ieși din modul ecran complet</value></data>
   <data name="ActionFullscreen" xml:space="preserve"><value>Ecran complet</value></data>
   <data name="ActionInstall" xml:space="preserve"><value>Instalează</value></data>
+  <data name="ActionNext" xml:space="preserve"><value>Înainte</value></data>
   <data name="ActionPlay" xml:space="preserve"><value>Redă</value></data>
+  <data name="ActionPrevious" xml:space="preserve"><value>Anterior</value></data>
   <data name="ActionRemove" xml:space="preserve"><value>Elimină</value></data>
   <data name="ActionResume" xml:space="preserve"><value>Reia</value></data>
   <data name="CatalogEmptyTitle" xml:space="preserve"><value>Nu s-au găsit titluri</value></data>

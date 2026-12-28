@@ -8,7 +8,9 @@
   <data name="ActionClose" xml:space="preserve"><value>Cerrar</value></data>
   <data name="ActionDone" xml:space="preserve"><value>Listo</value></data>
   <data name="ActionInstall" xml:space="preserve"><value>Instalar</value></data>
+  <data name="ActionNext" xml:space="preserve"><value>Siguiente</value></data>
   <data name="ActionPlay" xml:space="preserve"><value>Reproducir</value></data>
+  <data name="ActionPrevious" xml:space="preserve"><value>Anterior</value></data>
   <data name="ActionRemove" xml:space="preserve"><value>Eliminar</value></data>
   <data name="ActionResume" xml:space="preserve"><value>Reanudar</value></data>
   <data name="CatalogEmptyTitle" xml:space="preserve"><value>No se encontraron títulos</value></data>

@@ -8,7 +8,9 @@
   <data name="ActionClose" xml:space="preserve"><value>Κλείσιμο</value></data>
   <data name="ActionDone" xml:space="preserve"><value>Τέλος</value></data>
   <data name="ActionInstall" xml:space="preserve"><value>Εγκατάσταση</value></data>
+  <data name="ActionNext" xml:space="preserve"><value>Επόμενο</value></data>
   <data name="ActionPlay" xml:space="preserve"><value>Αναπαραγωγή</value></data>
+  <data name="ActionPrevious" xml:space="preserve"><value>Προηγούμενο</value></data>
   <data name="ActionRemove" xml:space="preserve"><value>Αφαίρεση</value></data>
   <data name="ActionResume" xml:space="preserve"><value>Συνέχεια</value></data>
   <data name="CalendarTitle" xml:space="preserve"><value>Ημερολόγιο</value></data>

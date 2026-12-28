@@ -10,7 +10,9 @@
   <data name="ActionExitFullscreen" xml:space="preserve"><value>יציאה ממסך מלא</value></data>
   <data name="ActionFullscreen" xml:space="preserve"><value>מסך מלא</value></data>
   <data name="ActionInstall" xml:space="preserve"><value>התקנה</value></data>
+  <data name="ActionNext" xml:space="preserve"><value>הבא</value></data>
   <data name="ActionPlay" xml:space="preserve"><value>הפעלה</value></data>
+  <data name="ActionPrevious" xml:space="preserve"><value>הקודם</value></data>
   <data name="ActionRemove" xml:space="preserve"><value>הסרה</value></data>
   <data name="ActionResume" xml:space="preserve"><value>המשך</value></data>
   <data name="CatalogEmptyTitle" xml:space="preserve"><value>לא נמצאו כותרות</value></data>

@@ -8,7 +8,9 @@
   <data name="ActionClose" xml:space="preserve"><value>Chiudi</value></data>
   <data name="ActionDone" xml:space="preserve"><value>Fatto</value></data>
   <data name="ActionInstall" xml:space="preserve"><value>Installa</value></data>
+  <data name="ActionNext" xml:space="preserve"><value>Prossimo</value></data>
   <data name="ActionPlay" xml:space="preserve"><value>Riproduci</value></data>
+  <data name="ActionPrevious" xml:space="preserve"><value>Precedente</value></data>
   <data name="ActionRemove" xml:space="preserve"><value>Rimuovi</value></data>
   <data name="ActionResume" xml:space="preserve"><value>Riprendi</value></data>
   <data name="CalendarTitle" xml:space="preserve"><value>Calendario</value></data>

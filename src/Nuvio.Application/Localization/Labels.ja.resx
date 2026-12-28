@@ -8,7 +8,9 @@
   <data name="ActionClose" xml:space="preserve"><value>閉じる</value></data>
   <data name="ActionDone" xml:space="preserve"><value>完了</value></data>
   <data name="ActionInstall" xml:space="preserve"><value>インストール</value></data>
+  <data name="ActionNext" xml:space="preserve"><value>次へ</value></data>
   <data name="ActionPlay" xml:space="preserve"><value>再生</value></data>
+  <data name="ActionPrevious" xml:space="preserve"><value>前へ</value></data>
   <data name="ActionRemove" xml:space="preserve"><value>削除</value></data>
   <data name="ActionResume" xml:space="preserve"><value>再開</value></data>
   <data name="CatalogEmptyTitle" xml:space="preserve"><value>タイトルが見つかりません</value></data>

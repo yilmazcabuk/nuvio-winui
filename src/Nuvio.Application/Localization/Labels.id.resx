@@ -8,7 +8,9 @@
   <data name="ActionClose" xml:space="preserve"><value>Tutup</value></data>
   <data name="ActionDone" xml:space="preserve"><value>Selesai</value></data>
   <data name="ActionInstall" xml:space="preserve"><value>Pasang</value></data>
+  <data name="ActionNext" xml:space="preserve"><value>Berikutnya</value></data>
   <data name="ActionPlay" xml:space="preserve"><value>Putar</value></data>
+  <data name="ActionPrevious" xml:space="preserve"><value>Sebelumnya</value></data>
   <data name="ActionRemove" xml:space="preserve"><value>Hapus</value></data>
   <data name="ActionResume" xml:space="preserve"><value>Lanjutkan</value></data>
   <data name="CatalogEmptyTitle" xml:space="preserve"><value>Tidak ada judul ditemukan</value></data>

@@ -8,7 +8,9 @@
   <data name="ActionClose" xml:space="preserve"><value>বন্ধ করুন</value></data>
   <data name="ActionDone" xml:space="preserve"><value>সম্পন্ন</value></data>
   <data name="ActionInstall" xml:space="preserve"><value>ইনস্টল করুন</value></data>
+  <data name="ActionNext" xml:space="preserve"><value>পরবর্তী</value></data>
   <data name="ActionPlay" xml:space="preserve"><value>প্লে</value></data>
+  <data name="ActionPrevious" xml:space="preserve"><value>পূর্ববর্তী</value></data>
   <data name="ActionRemove" xml:space="preserve"><value>সরান</value></data>
   <data name="ActionResume" xml:space="preserve"><value>দেখা চালিয়ে যান</value></data>
   <data name="CatalogEmptyTitle" xml:space="preserve"><value>কোনো শিরোনাম পাওয়া যায়নি</value></data>

@@ -8,7 +8,9 @@
   <data name="ActionClose" xml:space="preserve"><value>إغلاق</value></data>
   <data name="ActionDone" xml:space="preserve"><value>تم</value></data>
   <data name="ActionInstall" xml:space="preserve"><value>تثبيت</value></data>
+  <data name="ActionNext" xml:space="preserve"><value>التالي</value></data>
   <data name="ActionPlay" xml:space="preserve"><value>تشغيل</value></data>
+  <data name="ActionPrevious" xml:space="preserve"><value>السابق</value></data>
   <data name="ActionRemove" xml:space="preserve"><value>إزالة</value></data>
   <data name="ActionResume" xml:space="preserve"><value>استئناف</value></data>
   <data name="CatalogEmptyTitle" xml:space="preserve"><value>لم يتم العثور على عناوين</value></data>

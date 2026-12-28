@@ -10,7 +10,9 @@
   <data name="ActionExitFullscreen" xml:space="preserve"><value>Tam ekrandan çık</value></data>
   <data name="ActionFullscreen" xml:space="preserve"><value>Tam ekran</value></data>
   <data name="ActionInstall" xml:space="preserve"><value>Kur</value></data>
+  <data name="ActionNext" xml:space="preserve"><value>Sonraki</value></data>
   <data name="ActionPlay" xml:space="preserve"><value>Oynat</value></data>
+  <data name="ActionPrevious" xml:space="preserve"><value>Önceki</value></data>
   <data name="ActionRemove" xml:space="preserve"><value>Kaldır</value></data>
   <data name="ActionResume" xml:space="preserve"><value>Devam et</value></data>
   <data name="CalendarTitle" xml:space="preserve"><value>Takvim</value></data>

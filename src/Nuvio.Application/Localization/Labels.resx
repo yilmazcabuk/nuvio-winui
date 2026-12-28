@@ -10,7 +10,9 @@
   <data name="ActionExitFullscreen" xml:space="preserve"><value>Exit fullscreen</value><comment>action_exit_fullscreen</comment></data>
   <data name="ActionFullscreen" xml:space="preserve"><value>Fullscreen</value><comment>action_fullscreen</comment></data>
   <data name="ActionInstall" xml:space="preserve"><value>Install</value><comment>action_install</comment></data>
+  <data name="ActionNext" xml:space="preserve"><value>Next</value><comment>action_next</comment></data>
   <data name="ActionPlay" xml:space="preserve"><value>Play</value><comment>action_play</comment></data>
+  <data name="ActionPrevious" xml:space="preserve"><value>Previous</value><comment>action_previous</comment></data>
   <data name="ActionRemove" xml:space="preserve"><value>Remove</value><comment>action_remove</comment></data>
   <data name="ActionResume" xml:space="preserve"><value>Resume</value><comment>action_resume</comment></data>
   <data name="CalendarTitle" xml:space="preserve"><value>Calendar</value><comment>calendar_title</comment></data>

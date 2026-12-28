@@ -8,7 +8,9 @@
   <data name="ActionClose" xml:space="preserve"><value>Затвори</value></data>
   <data name="ActionDone" xml:space="preserve"><value>Готово</value></data>
   <data name="ActionInstall" xml:space="preserve"><value>Инсталирай</value></data>
+  <data name="ActionNext" xml:space="preserve"><value>Напред</value></data>
   <data name="ActionPlay" xml:space="preserve"><value>Пусни</value></data>
+  <data name="ActionPrevious" xml:space="preserve"><value>Назад</value></data>
   <data name="ActionRemove" xml:space="preserve"><value>Премахни</value></data>
   <data name="ActionResume" xml:space="preserve"><value>Продължи</value></data>
   <data name="CatalogEmptyTitle" xml:space="preserve"><value>Не са намерени заглавия</value></data>

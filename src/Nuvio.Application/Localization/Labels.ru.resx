@@ -10,7 +10,9 @@
   <data name="ActionExitFullscreen" xml:space="preserve"><value>Выйти из полноэкранного режима</value></data>
   <data name="ActionFullscreen" xml:space="preserve"><value>На весь экран</value></data>
   <data name="ActionInstall" xml:space="preserve"><value>Установить</value></data>
+  <data name="ActionNext" xml:space="preserve"><value>Далее</value></data>
   <data name="ActionPlay" xml:space="preserve"><value>Воспроизвести</value></data>
+  <data name="ActionPrevious" xml:space="preserve"><value>Предыдущий</value></data>
   <data name="ActionRemove" xml:space="preserve"><value>Удалить</value></data>
   <data name="ActionResume" xml:space="preserve"><value>Продолжить</value></data>
   <data name="CatalogEmptyTitle" xml:space="preserve"><value>Названия не найдены</value></data>

@@ -8,7 +8,9 @@
   <data name="ActionClose" xml:space="preserve"><value>關閉</value></data>
   <data name="ActionDone" xml:space="preserve"><value>完成</value></data>
   <data name="ActionInstall" xml:space="preserve"><value>安裝</value></data>
+  <data name="ActionNext" xml:space="preserve"><value>下一步</value></data>
   <data name="ActionPlay" xml:space="preserve"><value>播放</value></data>
+  <data name="ActionPrevious" xml:space="preserve"><value>上一步</value></data>
   <data name="ActionRemove" xml:space="preserve"><value>移除</value></data>
   <data name="ActionResume" xml:space="preserve"><value>繼續</value></data>
   <data name="CalendarTitle" xml:space="preserve"><value>日曆</value></data>

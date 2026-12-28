@@ -8,7 +8,9 @@
   <data name="ActionClose" xml:space="preserve"><value>மூடு</value></data>
   <data name="ActionDone" xml:space="preserve"><value>முடிந்தது</value></data>
   <data name="ActionInstall" xml:space="preserve"><value>நிறுவு</value></data>
+  <data name="ActionNext" xml:space="preserve"><value>அடுத்து</value></data>
   <data name="ActionPlay" xml:space="preserve"><value>இயக்கு</value></data>
+  <data name="ActionPrevious" xml:space="preserve"><value>முந்தையது</value></data>
   <data name="ActionRemove" xml:space="preserve"><value>அகற்று</value></data>
   <data name="ActionResume" xml:space="preserve"><value>தொடரவும்</value></data>
   <data name="CatalogEmptyTitle" xml:space="preserve"><value>தலைப்புகள் எதுவும் இல்லை</value></data>

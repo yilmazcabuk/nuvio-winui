@@ -8,7 +8,9 @@
   <data name="ActionClose" xml:space="preserve"><value>بند کریں</value></data>
   <data name="ActionDone" xml:space="preserve"><value>مکمل</value></data>
   <data name="ActionInstall" xml:space="preserve"><value>انسٹال کریں</value></data>
+  <data name="ActionNext" xml:space="preserve"><value>اگلا</value></data>
   <data name="ActionPlay" xml:space="preserve"><value>چلائیں</value></data>
+  <data name="ActionPrevious" xml:space="preserve"><value>پچھلا</value></data>
   <data name="ActionRemove" xml:space="preserve"><value>ہٹائیں</value></data>
   <data name="ActionResume" xml:space="preserve"><value>جاری رکھیں</value></data>
   <data name="CatalogEmptyTitle" xml:space="preserve"><value>کوئی عنوان نہیں ملا</value></data>

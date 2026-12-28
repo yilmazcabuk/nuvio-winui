@@ -8,7 +8,9 @@
   <data name="ActionClose" xml:space="preserve"><value>Lukk</value></data>
   <data name="ActionDone" xml:space="preserve"><value>Ferdig</value></data>
   <data name="ActionInstall" xml:space="preserve"><value>Installer</value></data>
+  <data name="ActionNext" xml:space="preserve"><value>Neste</value></data>
   <data name="ActionPlay" xml:space="preserve"><value>Spill av</value></data>
+  <data name="ActionPrevious" xml:space="preserve"><value>Forrige</value></data>
   <data name="ActionRemove" xml:space="preserve"><value>Fjern</value></data>
   <data name="ActionResume" xml:space="preserve"><value>Gjenoppta</value></data>
   <data name="CatalogEmptyTitle" xml:space="preserve"><value>Ingen titler funnet</value></data>

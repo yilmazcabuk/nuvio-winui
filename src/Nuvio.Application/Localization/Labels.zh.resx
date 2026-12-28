@@ -8,7 +8,9 @@
   <data name="ActionClose" xml:space="preserve"><value>关闭</value></data>
   <data name="ActionDone" xml:space="preserve"><value>完成</value></data>
   <data name="ActionInstall" xml:space="preserve"><value>安装</value></data>
+  <data name="ActionNext" xml:space="preserve"><value>下一步</value></data>
   <data name="ActionPlay" xml:space="preserve"><value>播放</value></data>
+  <data name="ActionPrevious" xml:space="preserve"><value>上一步</value></data>
   <data name="ActionRemove" xml:space="preserve"><value>移除</value></data>
   <data name="ActionResume" xml:space="preserve"><value>继续</value></data>
   <data name="CatalogEmptyTitle" xml:space="preserve"><value>未找到作品</value></data>
