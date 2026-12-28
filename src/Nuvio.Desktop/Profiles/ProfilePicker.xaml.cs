@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using Nuvio.Application.Accounts;
 using Nuvio.Domain.Accounts;
 using Windows.System;
@@ -147,9 +148,23 @@ public sealed partial class ProfilePicker : UserControl
 
     private void Back(object sender, RoutedEventArgs args)
     {
+        var profile = model.Locked?.Profile;
         Pin.Password = "";
         model.Back();
         SetAccent(model.DefaultColor);
+        if (profile == null) return;
+        Choices.UpdateLayout();
+        RestoreCardFocus(Choices, profile.ProfileIndex);
+    }
+
+    // Resizing while the PIN form is open can recreate the profile buttons.
+    private static bool RestoreCardFocus(DependencyObject parent, int profileIndex)
+    {
+        if (parent is Button { DataContext: ProfileCard card } button)
+            return card.Profile?.ProfileIndex == profileIndex && button.Focus(FocusState.Programmatic);
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+            if (RestoreCardFocus(VisualTreeHelper.GetChild(parent, i), profileIndex)) return true;
+        return false;
     }
 
     private void HandleKey(object sender, KeyRoutedEventArgs args)
