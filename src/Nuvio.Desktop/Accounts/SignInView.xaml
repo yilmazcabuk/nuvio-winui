@@ -5,17 +5,14 @@
     xmlns:loc="using:Nuvio.Desktop.Localization"
     FontFamily="{StaticResource BodyFace}" Foreground="{StaticResource PrimaryText}">
     <UserControl.Resources>
-        <Style x:Key="Field" TargetType="Border">
-            <Setter Property="Height" Value="58"/>
-            <Setter Property="Background" Value="{StaticResource FieldSurface}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource FineBorder}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="14"/>
-            <Setter Property="Padding" Value="18,0,10,0"/>
+        <!-- Solar Linear, https://solar-icons.dev/ (CC BY 4.0). -->
+        <Style x:Key="FieldIcon" TargetType="Path">
+            <Setter Property="Stroke" Value="{StaticResource MutedText}"/>
+            <Setter Property="StrokeThickness" Value="1.5"/>
+            <Setter Property="StrokeLineJoin" Value="Round"/>
+            <Setter Property="StrokeStartLineCap" Value="Round"/>
+            <Setter Property="StrokeEndLineCap" Value="Round"/>
         </Style>
-        <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent"/>
-        <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent"/>
-        <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#6E7178"/>
     </UserControl.Resources>
     <Grid x:Name="Backdrop" SizeChanged="Resize" Margin="{Binding BackdropMargin, Source={StaticResource TitleBarLayout}}"
           Padding="{Binding Inset, Source={StaticResource TitleBarLayout}}">
@@ -62,28 +59,40 @@
                         <TextBlock Text="{Binding ServerLabel}" Visibility="{Binding ShowServer}" FontSize="13" Margin="0,-15,0,14"
                                    Foreground="{StaticResource SecondaryText}" TextTrimming="CharacterEllipsis"
                                    ToolTipService.ToolTip="{Binding ServerLabel}" AutomationProperties.AutomationId="SelectedServer"/>
-                        <Border Style="{StaticResource Field}">
-                            <Grid ColumnSpacing="12">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="20"/><ColumnDefinition/></Grid.ColumnDefinitions>
-                                <Path Stroke="{StaticResource MutedText}" StrokeThickness="1.4" VerticalAlignment="Center"
-                                      Data="M2,4 C2,1 18,1 18,4 L18,13 C18,16 2,16 2,13 Z M4,5 L10,9 L16,5"/>
-                                <TextBox x:Name="Email" FlowDirection="LeftToRight" Grid.Column="1" PlaceholderText="{loc:Label Key=ComposeAuthEmail}" InputScope="EmailSmtpAddress"
-                                         AutomationProperties.Name="{loc:Label Key=ComposeAuthEmail}" AutomationProperties.AutomationId="Email"
-                                         FontFamily="{StaticResource BodyFace}" FontSize="17.28" Padding="0,6,0,0" VerticalAlignment="Center"
-                                         VerticalContentAlignment="Center" BorderThickness="0" Background="Transparent" KeyDown="InputKey"/>
+                        <Border Style="{StaticResource AuthField}">
+                            <Grid ColumnDefinitions="20,*" ColumnSpacing="12">
+                                <Viewbox Width="20" Height="20">
+                                    <Canvas Width="24" Height="24">
+                                        <Path Style="{StaticResource FieldIcon}" Data="M10 20H14C17.7712 20 19.6569 20 20.8284 18.8284C22 17.6569 22 15.7712 22 12C22 8.22876 22 6.34315 20.8284 5.17157C19.6569 4 17.7712 4 14 4H10C6.22876 4 4.34315 4 3.17157 5.17157C2 6.34315 2 8.22876 2 12C2 15.7712 2 17.6569 3.17157 18.8284C4.34315 20 6.22876 20 10 20Z M6 8L8.1589 9.79908C9.99553 11.3296 10.9139 12.0949 12 12.0949C13.0861 12.0949 14.0045 11.3296 15.8411 9.79908L18 8"/>
+                                    </Canvas>
+                                </Viewbox>
+                                <TextBox x:Name="Email" Style="{StaticResource AuthTextBox}" Grid.Column="1"
+                                         FlowDirection="LeftToRight" InputScope="EmailSmtpAddress" KeyDown="InputKey"
+                                         PlaceholderText="{loc:Label Key=ComposeAuthEmail}"
+                                         AutomationProperties.Name="{loc:Label Key=ComposeAuthEmail}" AutomationProperties.AutomationId="Email"/>
                             </Grid>
                         </Border>
-                        <Border Style="{StaticResource Field}" Margin="0,14,0,0">
-                            <Grid ColumnSpacing="12">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="20"/><ColumnDefinition/><ColumnDefinition Width="30"/></Grid.ColumnDefinitions>
-                                <FontIcon Glyph="&#xE72E;" FontSize="18" Foreground="{StaticResource MutedText}"/>
-                                <PasswordBox x:Name="Password" FlowDirection="LeftToRight" Grid.Column="1" PlaceholderText="{loc:Label Key=ComposeAuthPassword}" PasswordRevealMode="Hidden"
-                                             AutomationProperties.Name="{loc:Label Key=ComposeAuthPassword}" AutomationProperties.AutomationId="Password"
-                                             FontFamily="{StaticResource BodyFace}" FontSize="17.28" Padding="0,6,0,0" VerticalAlignment="Center"
-                                             VerticalContentAlignment="Center" BorderThickness="0" Background="Transparent" KeyDown="InputKey"/>
-                                <Button Grid.Column="2" Style="{StaticResource IconButton}" Width="30" Height="30"
+                        <Border Style="{StaticResource AuthField}" Margin="0,14,0,0">
+                            <Grid ColumnDefinitions="20,*,30" ColumnSpacing="12">
+                                <Viewbox Width="20" Height="20">
+                                    <Canvas Width="24" Height="24">
+                                        <Path Style="{StaticResource FieldIcon}" Data="M8 22H16C18.8284 22 20.2426 22 21.1213 21.1213C22 20.2426 22 18.8284 22 16C22 13.1716 22 11.7574 21.1213 10.8787C20.2426 10 18.8284 10 16 10H8C5.17157 10 3.75736 10 2.87868 10.8787C2 11.7574 2 13.1716 2 16C2 18.8284 2 20.2426 2.87868 21.1213C3.75736 22 5.17157 22 8 22Z M6 10V8C6 4.68629 8.68629 2 12 2C15.3137 2 18 4.68629 18 8V10"/>
+                                    </Canvas>
+                                </Viewbox>
+                                <PasswordBox x:Name="Password" Style="{StaticResource AuthPasswordBox}" Grid.Column="1"
+                                             FlowDirection="LeftToRight" PasswordRevealMode="Hidden" KeyDown="InputKey"
+                                             PlaceholderText="{loc:Label Key=ComposeAuthPassword}"
+                                             AutomationProperties.Name="{loc:Label Key=ComposeAuthPassword}" AutomationProperties.AutomationId="Password"/>
+                                <Button Grid.Column="2" Style="{StaticResource IconButton}" Width="30" Height="30" CornerRadius="15"
                                         Click="Reveal" AutomationProperties.Name="Show or hide password" ToolTipService.ToolTip="Show or hide password">
-                                    <FontIcon x:Name="Eye" Glyph="&#xE7B3;" FontSize="18" Foreground="{StaticResource SecondaryText}"/>
+                                    <Viewbox Width="21" Height="21">
+                                        <Canvas Width="24" Height="24">
+                                            <Path x:Name="ShowPassword" Style="{StaticResource FieldIcon}" Stroke="{StaticResource SecondaryText}"
+                                                  Data="M12 4C7.81811 4 4.97196 6.49956 3.27489 8.70433C2.42496 9.80853 2 10.3606 2 12C2 13.6394 2.42496 14.1915 3.27489 15.2957C4.97196 17.5004 7.81811 20 12 20C16.1819 20 19.028 17.5004 20.7251 15.2957C21.575 14.1915 22 13.6394 22 12C22 10.3606 21.575 9.80853 20.7251 8.70433C19.028 6.49956 16.1819 4 12 4Z M15 12C15 13.6569 13.6569 15 12 15C10.3431 15 9 13.6569 9 12C9 10.3431 10.3431 9 12 9C13.6569 9 15 10.3431 15 12Z"/>
+                                            <Path x:Name="HidePassword" Style="{StaticResource FieldIcon}" Stroke="{StaticResource SecondaryText}" Visibility="Collapsed"
+                                                  Data="M2 7C2 7 2.94141 9.19661 5 11.1288C6.61629 12.6459 8.92126 14 12 14M22 7C22 7 21.0586 9.19661 19 11.1288C18.0872 11.9856 16.9547 12.7904 15.5872 13.3287C14.5334 13.7435 13.34 14 12 14M12 14V16.5M5 11.1288L3.5 12.6288M15.5872 13.3287L17 15.5M19 11.1288L20.5 12.6288M8.41281 13.3287L7 15.5"/>
+                                        </Canvas>
+                                    </Viewbox>
                                 </Button>
                             </Grid>
                         </Border>

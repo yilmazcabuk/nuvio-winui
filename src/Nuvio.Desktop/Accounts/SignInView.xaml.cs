@@ -41,11 +41,14 @@ public sealed partial class SignInView : UserControl
         Wash.EndPoint = new Point(width / 2 + dx * half, height / 2 + dy * half);
     }
 
-    private void Reveal(object sender, RoutedEventArgs args)
+    private void Reveal(object sender, RoutedEventArgs args) =>
+        SetPasswordVisible(Password.PasswordRevealMode == PasswordRevealMode.Hidden);
+
+    private void SetPasswordVisible(bool visible)
     {
-        var hidden = Password.PasswordRevealMode == PasswordRevealMode.Hidden;
-        Password.PasswordRevealMode = hidden ? PasswordRevealMode.Visible : PasswordRevealMode.Hidden;
-        Eye.Glyph = hidden ? "\uED1A" : "\uE7B3";
+        Password.PasswordRevealMode = visible ? PasswordRevealMode.Visible : PasswordRevealMode.Hidden;
+        ShowPassword.Visibility = visible ? Visibility.Collapsed : Visibility.Visible;
+        HidePassword.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private async void ChangeServer(object sender, RoutedEventArgs args) => await ChooseServerAsync();
@@ -104,8 +107,7 @@ public sealed partial class SignInView : UserControl
         if (previous.Length != 0)
         {
             Password.Password = string.Empty;
-            Password.PasswordRevealMode = PasswordRevealMode.Hidden;
-            Eye.Glyph = "\uE7B3";
+            SetPasswordVisible(false);
         }
         return true;
     }
