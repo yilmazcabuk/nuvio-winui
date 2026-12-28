@@ -170,7 +170,10 @@ public sealed partial class HomeView : UserControl
         var baseline = Math.Clamp(size.Width * .56, 460, 640 * scale);
         Hero.Height = baseline + (Math.Max(baseline, size.Height) - baseline) * wide;
         Artwork.Height = Math.Max(Hero.Height, size.Height) - Artwork.Margin.Top;
-        HeroInfo.Margin = new Thickness(95 + 25 * wide, 0, 40, 40 + 152 * wide);
+        var leading = 95 + 25 * wide;
+        HeroInfo.Margin = new Thickness(leading, 0, 32, 40 + 152 * wide);
+        // Constrain the whole text block to the shaded side, including titles wider than the synopsis.
+        HeroInfo.MaxWidth = Math.Clamp((size.Width - leading - 32) * .58, 260, 760);
         Heading.FontSize = Math.Clamp(size.Width * .055, 30, 51.84 * scale);
         UpdatePagerVisibility();
     }

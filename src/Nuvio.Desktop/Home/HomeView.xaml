@@ -253,8 +253,8 @@
                             <StackPanel x:Name="HeroInfo" VerticalAlignment="Bottom" HorizontalAlignment="Left">
                                 <TextBlock x:Name="Heading" Text="{Binding Featured.Name}" AutomationProperties.HeadingLevel="Level1"
                                            FontSize="51" FontWeight="Bold"
-                                    FontFamily="{StaticResource DisplayFace}" TextTrimming="CharacterEllipsis"/>
-                                <StackPanel Orientation="Horizontal" Spacing="7" Margin="0,10,0,0">
+                                    FontFamily="{StaticResource DisplayFace}" MaxLines="3" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"/>
+                                <StackPanel Orientation="Horizontal" Spacing="7" Margin="0,12,0,0">
                                     <TextBlock Text="{Binding Featured.Metadata}" FontFamily="{StaticResource StrongFace}"
                                                FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center"/>
                                     <StackPanel Orientation="Horizontal" Spacing="6" Visibility="{Binding Featured.HasRating}">
@@ -265,10 +265,11 @@
                                         <TextBlock Foreground="#F5C518" Text="{Binding Featured.Rating}" FontSize="15" FontFamily="{StaticResource StrongFace}"/>
                                     </StackPanel>
                                 </StackPanel>
-                                <TextBlock Text="{Binding Featured.Description}" MaxLines="2" MaxWidth="620" Margin="0,15,0,0"
+                                <TextBlock Text="{Binding Featured.Description}" Visibility="{Binding Featured.HasDescription}"
+                                           MaxLines="4" HorizontalAlignment="Left" Margin="0,16,0,0"
                                            TextWrapping="Wrap" TextTrimming="CharacterEllipsis" FontSize="17.3" LineHeight="24"/>
                                 <Button Style="{StaticResource Pill}" Content="{loc:Label Key=HomeViewDetails}" Click="InspectFeatured"
-                                        AutomationProperties.AutomationId="ViewDetails" Margin="0,18,0,0"/>
+                                        AutomationProperties.AutomationId="ViewDetails" Margin="0,24,0,0"/>
                             </StackPanel>
                             <StackPanel x:Name="Dots" Orientation="Horizontal" HorizontalAlignment="Right"
                                         VerticalAlignment="Bottom" Margin="0,0,24,32"/>

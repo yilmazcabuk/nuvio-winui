@@ -63,6 +63,7 @@ internal class TitleCard(LibraryEntry entry)
         get => field ??= new(entry.Title.Background, entry.Title.Poster, entry.CatalogBackdrop, entry.CatalogPoster);
     }
     public string Description => entry.Title.Description ?? "";
+    public Visibility HasDescription => string.IsNullOrWhiteSpace(Description) ? Visibility.Collapsed : Visibility.Visible;
     public string Rating => entry.Title.ImdbRating?.ToString("0.0", CultureInfo.InvariantCulture) ?? "";
     public Visibility HasRating => entry.Title.ImdbRating.HasValue ? Visibility.Visible : Visibility.Collapsed;
     public Visibility HasProgress => entry.CanResume && Percent > 0 ? Visibility.Visible : Visibility.Collapsed;
