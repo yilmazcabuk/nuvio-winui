@@ -11,6 +11,22 @@ public sealed class PlaybackActivityTests
         false, false, 1, null);
 
     [Fact]
+    public void TimelineAndTrayRequireAReadySeekableSourceWithKnownDuration()
+    {
+        Assert.True(PlaybackActivity.From(Session, Playing).CanSeek);
+        Assert.True(PlaybackActivity.From(Session, Playing with { IsPaused = true }).CanSeek);
+        foreach (var source in new[]
+        {
+            Playing with { IsSeekable = false }, Playing with { Duration = TimeSpan.Zero },
+            Playing with { IsReady = false }, Playing with { IsEnded = true }, Playing with { Error = "test" }
+        })
+        {
+            Assert.False(source.CanSeek);
+            Assert.False(PlaybackActivity.From(Session, source).CanSeek);
+        }
+    }
+
+    [Fact]
     public void WakeIsHeldOnlyWhilePlayingOnTheOwningThread()
     {
         var requests = new List<uint>();
@@ -28,6 +44,26 @@ public sealed class PlaybackActivityTests
         display.Dispose();
         display.Dispose();
         Assert.Equal(new uint[] { 0x80000003, 0x80000000, 0x80000003, 0x80000000,
+            0x80000003, 0x80000000, 0x80000003, 0x80000000 }, requests);
+    }
+
+    [Fact]
+    public void HidingOrMinimizingReleasesOnlyDisplayWakeAndVisiblePipRestoresIt()
+    {
+        var requests = new List<uint>();
+        using var display = new DisplayWake(flags => { requests.Add(flags); return 1; });
+        var playing = PlaybackActivity.From(Session, Playing);
+        display.Update(playing);
+        display.Update(playing, windowVisible: false);
+        display.Update(playing, windowVisible: false);
+        display.Update(playing, windowVisible: true);
+        display.Update(playing, windowVisible: true, minimized: true);
+        display.Update(playing, windowVisible: true, minimized: false);
+        display.Update(playing with { Playing = false }, windowVisible: true);
+        display.Update(playing with { Playing = false }, windowVisible: false);
+        display.Update(playing);
+        display.Dispose();
+        Assert.Equal(new uint[] { 0x80000003, 0x80000001, 0x80000003, 0x80000001,
             0x80000003, 0x80000000, 0x80000003, 0x80000000 }, requests);
     }
 

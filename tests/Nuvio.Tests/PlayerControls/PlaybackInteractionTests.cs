@@ -68,6 +68,53 @@ public sealed class PlaybackInteractionTests
     }
 
     [Fact]
+    public void GlobalVolumeStopsAtNormalLevelAndTheSliderCanReverseAChangeAboveIt()
+    {
+        Assert.Equal(100, PlaybackInput.VolumeStep(95, 1, false));
+        Assert.Equal(100, PlaybackInput.VolumeStep(100, 1, false));
+        Assert.Equal(120, PlaybackInput.VolumeStep(120, 1, false));
+        Assert.Equal(115, PlaybackInput.VolumeStep(120, -1, true));
+        Assert.Equal(120, PlaybackInput.VolumeStep(115, 1, true));
+        Assert.Equal(150, PlaybackInput.VolumeStep(148, 1, true));
+        Assert.Equal(0, PlaybackInput.VolumeStep(3, -1, true));
+    }
+
+    [Theory]
+    [InlineData(150)]
+    [InlineData(350)]
+    [InlineData(490)]
+    public void SecondClickWinsEvenWhenTheFirstDeadlinePassesDuringThePress(long delay)
+    {
+        input.Tap(0, 500);
+        Assert.Equal(InputCommand.Ignore, input.Tick(delay));
+        Assert.True(input.Begin(PressTarget.Video, PlayerFocus.Surface, delay, 1, true));
+        Assert.Equal(InputCommand.Ignore, input.Tick(delay + 40));
+        Assert.Equal(InputCommand.Ignore, input.Release(PressTarget.Video));
+        Assert.True(input.DoubleTap());
+        Assert.Equal(InputCommand.Ignore, input.Tick(1200));
+    }
+
+    [Fact]
+    public void SingleTapWaitsForSystemTimingAndCancellationOrBoostSuppressesIt()
+    {
+        input.Tap(0, 750);
+        Assert.True(input.TapPending);
+        Assert.Equal(InputCommand.Ignore, input.Tick(500));
+        Assert.Equal(InputCommand.Toggle, input.Tick(751));
+        Assert.Equal(InputCommand.Ignore, input.Tick(790));
+        input.Tap(800, 500);
+        input.Cancel();
+        Assert.False(input.TapPending);
+        Assert.Equal(InputCommand.Ignore, input.Tick(1400));
+        input.Begin(PressTarget.Video, PlayerFocus.Surface, 1500, 1, true);
+        Assert.Equal(InputCommand.Boost, input.Tick(1720));
+        Assert.Equal(InputCommand.Restore, input.Release(PressTarget.Video));
+        input.Tap(1730, 500);
+        Assert.False(input.TapPending);
+        Assert.False(input.DoubleTap());
+    }
+
+    [Fact]
     public void ExternalHandoffRequiresSupportAndNamesTheDestination()
     {
         var english = new UiStrings("en");

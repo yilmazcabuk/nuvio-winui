@@ -91,8 +91,9 @@ public sealed class TrayIcon : ITrayIcon
             AppendMenuW(menu, 0, (uint)TrayAction.Open, "Open Nuvio");
             AppendMenuW(menu, 1, 0, current.TrayStatus.Replace("&", "&&"));
             AppendMenuW(menu, disabled, (uint)TrayAction.Toggle, current.Playing ? "Pause" : "Play");
-            AppendMenuW(menu, disabled, (uint)TrayAction.Back, "Back 10 seconds");
-            AppendMenuW(menu, disabled, (uint)TrayAction.Forward, "Forward 10 seconds");
+            uint seekDisabled = current.CanSeek ? 0u : 1u;
+            AppendMenuW(menu, seekDisabled, (uint)TrayAction.Back, "Back 10 seconds");
+            AppendMenuW(menu, seekDisabled, (uint)TrayAction.Forward, "Forward 10 seconds");
             AppendMenuW(menu, 0x800, 0, null);
             AppendMenuW(menu, 0, (uint)TrayAction.Quit, "Quit");
             SetForegroundWindow(window);

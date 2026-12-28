@@ -1,5 +1,8 @@
 namespace Nuvio.Application.Player;
 
+/// <summary>Completion of a requested seek. A fresh sequence distinguishes repeats to the same time.</summary>
+public readonly record struct SeekResult(long Sequence, TimeSpan Target, bool Succeeded);
+
 public readonly record struct PlaybackSnapshot(
     TimeSpan Position,
     TimeSpan Duration,
@@ -14,6 +17,10 @@ public readonly record struct PlaybackSnapshot(
 
     /// <summary>The player has reached a position explicitly requested after opening.</summary>
     public bool HasUserSeek { get; init; }
+
+    public bool IsSeekable { get; init; } = true;
+    public bool CanSeek => IsSeekable && IsReady && !IsEnded && Error == null && Duration > TimeSpan.Zero;
+    public SeekResult? LastSeek { get; init; }
 }
 
 /// <summary>One media source, with transport controls independent of the window lifetime.</summary>

@@ -53,9 +53,13 @@ public sealed class FlyleafPlayerTests
         var pixels = new byte[160 * 90 * 4];
         player.Seek(TimeSpan.FromSeconds(1));
         player.Seek(TimeSpan.FromSeconds(5));
-        await WaitFor(player, state => state.IsReady && state.IsPaused &&
+        await WaitFor(player, state => state.IsReady && state.IsPaused && state.LastSeek is { Succeeded: true } &&
             state.Position.TotalSeconds >= 4.9 && player.TryCopyFrame(pixels));
         Assert.True(player.Snapshot.HasUserSeek);
+        Assert.True(player.Snapshot.CanSeek);
+        var result = Assert.IsType<SeekResult>(player.Snapshot.LastSeek);
+        Assert.True(result.Succeeded);
+        Assert.Equal(TimeSpan.FromSeconds(5), result.Target);
         // Bundled #2255aa fixture in BGRA order, allowing for YUV conversion.
         Assert.InRange(pixels[0], 165, 175);
         Assert.InRange(pixels[1], 80, 90);
@@ -64,7 +68,8 @@ public sealed class FlyleafPlayerTests
         Assert.False(player.TryCopyFrame(pixels));
         // A new seek to the same timestamp supplies a fresh frame despite an unchanged clock.
         player.Seek(TimeSpan.FromSeconds(5));
-        await WaitFor(player, state => state.IsPaused && player.TryCopyFrame(pixels));
+        await WaitFor(player, state => state.IsPaused && state.LastSeek?.Sequence > result.Sequence && player.TryCopyFrame(pixels));
+        Assert.Equal(result with { Sequence = result.Sequence + 1 }, player.Snapshot.LastSeek);
         Assert.InRange(pixels[0], 165, 175);
     }
 
@@ -159,7 +164,7 @@ public sealed class FlyleafPlayerTests
     }
 
     [Fact]
-    public async Task ReopeningTheSameVideoRestoresAppliedTracksDelaysAndBrightness()
+    public async Task ReopeningRestoresTracksAndDelaysWhileBrightnessFollowsTheProfileToAnotherVideo()
     {
         var folder = Directory.CreateTempSubdirectory();
         var file = Path.Combine(AppContext.BaseDirectory, "Fixtures", "captions.mkv");
@@ -188,6 +193,12 @@ public sealed class FlyleafPlayerTests
             Assert.Equal(150, second.SubtitleDelay.TotalMilliseconds);
             Assert.Equal(-350, second.SecondarySubtitleDelay.TotalMilliseconds);
             Assert.Equal(.6f, second.Brightness);
+            await using var another = new FlyleafPlayer(Clip, 320, 180, paused: true, volume: 0, preferences:
+                new PlaybackPreferences(new(new Nuvio.Windows.Playback.DpapiPlaybackPreferenceStore(folder.FullName)),
+                    new(1, "movie", "another", "Film")));
+            await WaitFor(another, s => s.IsReady);
+            Assert.Equal(.6f, another.Brightness);
+            Assert.Equal(TimeSpan.Zero, another.SubtitleDelay);
         }
         finally { folder.Delete(true); }
     }

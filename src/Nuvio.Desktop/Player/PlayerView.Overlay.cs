@@ -75,7 +75,7 @@ public sealed partial class PlayerView
 
         bool pinned = loading || MenuOpen || _scrubbing || _input.Holding || (!_showPause && state.IsPaused) ||
             FocusManager.GetFocusedElement(XamlRoot) is Control { FocusState: FocusState.Keyboard } control && control != this;
-        bool inSegment = _skip != null && state.Position >= _skip.Start && state.Position < _skip.End;
+        bool inSegment = state.CanSeek && _skip != null && state.Position >= _skip.Start && state.Position < _skip.End;
         _overlay.Update(now, !state.IsPaused, pinned, inSegment && !loading, !loading && GuideLabel.Text.Length > 0);
         ApplyChrome();
         Show(PauseInfo, _overlay.ShowPauseInfo && !_compact);
@@ -223,7 +223,7 @@ public sealed partial class PlayerView
         if (!_compact && _locked) UnlockControls();
         var label = UiStrings.Current[_compact ? LabelKey.WindowsExitPip : LabelKey.ComposePlayerPictureInPicture];
         AutomationProperties.SetName(PictureInPicture, label);
-        ToolTipService.SetToolTip(PictureInPicture, $"{label} (P)");
+        ToolTipService.SetToolTip(PictureInPicture, _compact ? $"{label} (P, Esc)" : $"{label} (P)");
         ArrangeControls();
     }
 

@@ -1,6 +1,7 @@
 using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
@@ -22,8 +23,8 @@ public sealed partial class PlayerView
     private Button? _returnTo;
     private Storyboard? _panelAnimation;
     private const string ResolutionName = "RTX Super Resolution";
-    private static readonly string ActiveResolution = $"{ResolutionName} · {UiStrings.Current[LabelKey.WindowsResolutionActive]}";
     private ToggleSwitch? _resolution;
+    private TextBlock? _resolutionStatus;
 
     private bool MenuOpen => Modal.Visibility == Visibility.Visible || partyDialog != null;
 
@@ -56,6 +57,7 @@ public sealed partial class PlayerView
         if (opening) _returnTo = from is Button { FocusState: FocusState.Keyboard } focused ? focused : null;
         Reveal();
         _resolution = null;
+        _resolutionStatus = null;
         PanelRows.Children.Clear();
         _trackRows = null;
         _secondLineStatus = null;
@@ -82,6 +84,7 @@ public sealed partial class PlayerView
         _trackRows = null;
         _secondLineStatus = null;
         _resolution = null;
+        _resolutionStatus = null;
         PanelRows.Children.Clear();
         AlignmentHost.Content = null;
         Modal.Visibility = Visibility.Collapsed;
@@ -146,7 +149,9 @@ public sealed partial class PlayerView
     {
         var toggle = new ToggleSwitch
         {
-            IsOn = enabled, OnContent = title, OffContent = title, Margin = new Thickness(10, 2, 0, 2)
+            // Leave OnContent and OffContent to WinUI's localized state labels.
+            Header = new TextBlock { Text = title, TextWrapping = TextWrapping.Wrap },
+            IsOn = enabled, Margin = new Thickness(10, 2, 10, 2)
         };
         AutomationProperties.SetName(toggle, title);
         toggle.Toggled += (_, _) => apply(toggle.IsOn);
@@ -156,12 +161,15 @@ public sealed partial class PlayerView
 
     private void RefreshResolution()
     {
-        if (_resolution == null || _controls is not Nuvio.Application.Player.IVideoAdjustments video) return;
+        if (_resolution == null || _resolutionStatus == null ||
+            _controls is not Nuvio.Application.Player.IVideoAdjustments video) return;
         // A successful request alone does not mean the renderer is enhancing the current frame.
-        var text = video.SuperResolutionActive ? ActiveResolution : ResolutionName;
-        if (_resolution.OnContent is string previous && previous == text) return;
-        _resolution.OnContent = _resolution.OffContent = text;
-        AutomationProperties.SetName(_resolution, text);
+        var strings = UiStrings.Current;
+        var output = strings.Format(LabelKey.WindowsVideoOutput, ResolutionName);
+        var text = $"{output} · {strings[video.SuperResolutionActive ? LabelKey.WindowsResolutionActive : LabelKey.ComposeActionOff]}";
+        if (_resolutionStatus.Text == text) return;
+        _resolutionStatus.Text = text;
+        AutomationProperties.SetHelpText(_resolution, text);
     }
 
     private void ShowVideoOptions(Nuvio.Application.Player.IVideoAdjustments video)
@@ -170,10 +178,16 @@ public sealed partial class PlayerView
         if (video.SuperResolutionSupported)
         {
             _resolution = Option(ResolutionName, video.SuperResolutionRequested, video.SetSuperResolution);
+            _resolutionStatus = Label("");
+            AutomationProperties.SetLiveSetting(_resolutionStatus, AutomationLiveSetting.Polite);
             RefreshResolution();
         }
+    }
 
-        var label = Label(UiStrings.Current.Format(LabelKey.ComposePlayerBrightnessLevel, NumericText($"{video.Brightness:P0}")), true);
+    private void ShowBrightness(Nuvio.Application.Player.IVideoAdjustments video)
+    {
+        Label(UiStrings.Current[LabelKey.SettingsProfilePreferences], true);
+        var label = Label(UiStrings.Current.Format(LabelKey.ComposePlayerBrightnessLevel, NumericText($"{video.Brightness:P0}")));
         var slider = new Slider
         {
             Minimum = 0, Maximum = 100, StepFrequency = 1, Value = video.Brightness * 100, Margin = new(12, 0, 12, 0)
@@ -190,6 +204,8 @@ public sealed partial class PlayerView
     private void ShowSettings(object sender, RoutedEventArgs args)
     {
         OpenMenu(UiStrings.Current[LabelKey.PlayerActionVideoSettings], sender);
+        if (_controls is Nuvio.Application.Player.IVideoAdjustments profileVideo) ShowBrightness(profileVideo);
+        Label(UiStrings.Current[LabelKey.WindowsCurrentVideoOnly], true);
         Row(UiStrings.Current[_crop ? LabelKey.WindowsFitVideo : LabelKey.WindowsFillScreen],
             () => Complete(() => ToggleFit(this, args)));
         if (_controls != null)
@@ -201,8 +217,6 @@ public sealed partial class PlayerView
             if (party?.Snapshot == null)
                 Option(UiStrings.Current[LabelKey.WindowsHoldDoubleSpeed], _allowBoost, value => _allowBoost = value);
             Row(UiStrings.Current[LabelKey.ComposePlayerSpeed], () => ShowSpeed(sender, args));
-            Row(UiStrings.Current[LabelKey.ComposePlayerSubtitles], () => ShowSubtitles(sender, args));
-            Row(UiStrings.Current[LabelKey.ComposePlayerAudio], () => ShowAudio(sender, args));
         }
         Option(UiStrings.Current[LabelKey.SettingsAppearanceReduceMotion], _overlay.ReduceMotion, value =>
         {
@@ -210,12 +224,18 @@ public sealed partial class PlayerView
             UpdateMotion();
         });
         Option(UiStrings.Current[LabelKey.WindowsShowTitlePaused], _showPause, value => _showPause = value);
-        if (_chapters.Count > 0) Row(UiStrings.Current[LabelKey.ComposePlayerChapters], () => ShowChapters(sender, args));
+        if (_controls != null)
+        {
+            Label(UiStrings.Current[LabelKey.ComposeSettingsPagePlayback], true);
+            Row(UiStrings.Current[LabelKey.ComposePlayerSubtitles], () => ShowSubtitles(sender, args));
+            Row(UiStrings.Current[LabelKey.ComposePlayerAudio], () => ShowAudio(sender, args));
+        }
+        if (_chapters.Count > 0 && _player.Snapshot.CanSeek)
+            Row(UiStrings.Current[LabelKey.ComposePlayerChapters], () => ShowChapters(sender, args));
         if (_changeSource != null) Row(UiStrings.Current[LabelKey.ComposePlayerSources], () => ShowSources(sender, args));
         if (_canPlayNext) Row(UiStrings.Current[LabelKey.PlayerNextEpisode], () => PlayNext(sender, args));
         if (_external != null) Row(AutomationProperties.GetName(External), () => Complete(_external));
         if (party != null) Row(UiStrings.Current[LabelKey.PartyTitle], () => Complete(() => ShowParty(sender, args)));
-        Label(UiStrings.Current[LabelKey.WindowsCurrentVideoOnly]);
     }
 
     private void ShowSpeed(object sender, RoutedEventArgs args)
@@ -233,6 +253,7 @@ public sealed partial class PlayerView
 
     private void ShowChapters(object sender, RoutedEventArgs args)
     {
+        if (!_player.Snapshot.CanSeek) return;
         OpenMenu(UiStrings.Current.Format(LabelKey.ComposePlayerPanelChapters, _chapters.Count), sender);
         foreach (var chapter in _chapters)
             Row(chapter.Title, () => Complete(() => SeekTo(chapter.Start.TotalSeconds)),

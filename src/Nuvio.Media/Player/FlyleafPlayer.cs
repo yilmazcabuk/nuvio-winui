@@ -22,6 +22,8 @@ public sealed partial class FlyleafPlayer : IVideoPlayer, IVideoSurface, IPlayba
     private readonly string deviceLanguage = CultureInfo.CurrentUICulture.Name;
     private EnginePlayer? engine;
     private bool closing, ready, userSeek, paused;
+    private bool? seekable;
+    private SeekResult? lastSeek;
     private int? seeking;
     private long? pendingSeek;
     private double volume;
@@ -64,7 +66,10 @@ public sealed partial class FlyleafPlayer : IVideoPlayer, IVideoSurface, IPlayba
                     ? "Playback was interrupted. Try another source." : null);
                 return new(TimeSpan.FromTicks(Math.Max(0, p.CurTime)), TimeSpan.FromTicks(Math.Max(0, p.Duration)),
                     true, ended || p.Status == Status.Paused, ended, volume, failure)
-                { AudioLanguage = audioLanguage, HasUserSeek = userSeek };
+                {
+                    AudioLanguage = audioLanguage, HasUserSeek = userSeek,
+                    IsSeekable = seekable == true, LastSeek = lastSeek
+                };
             }
         }
     }
@@ -89,12 +94,14 @@ public sealed partial class FlyleafPlayer : IVideoPlayer, IVideoSurface, IPlayba
     {
         lock (gate)
         {
-            if (closing) return;
+            if (closing || seekable == false) return;
             if (!pendingSeek.HasValue) Post(p =>
             {
                 int ms;
                 lock (gate)
                 {
+                    // The request might have been queued before the demuxer opened.
+                    if (seekable != true) { pendingSeek = null; return; }
                     ms = (int)Math.Clamp(pendingSeek.GetValueOrDefault(), 0, int.MaxValue);
                     pendingSeek = null;
                     seeking = ms;
@@ -111,13 +118,17 @@ public sealed partial class FlyleafPlayer : IVideoPlayer, IVideoSurface, IPlayba
         lock (gate)
         {
             if (closing) return;
-            if (seeking == result.Milliseconds)
+            if (seeking is { } target && (target == result.Milliseconds || result.Milliseconds < 0))
             {
-                userSeek = true;
+                bool success = result.Milliseconds >= 0;
+                lastSeek = new((lastSeek?.Sequence ?? 0) + 1, TimeSpan.FromMilliseconds(target), success);
                 seeking = null;
-                lastFrame = -1;
+                if (success)
+                {
+                    userSeek = true;
+                    lastFrame = -1;
+                }
             }
-            else if (result.Milliseconds < 0) seeking = null;
             ready = true;
             if (!paused) Post(p => { if (p.Status == Status.Paused) p.Play(); });
         }
@@ -183,19 +194,20 @@ public sealed partial class FlyleafPlayer : IVideoPlayer, IVideoSurface, IPlayba
                 throw new InvalidOperationException("No playable media.");
             PrepareTracks(player, languages);
             ct.ThrowIfCancellationRequested();
-            var seekable = CanSeek(player);
+            var canSeek = CanSeek(player);
             bool beginPaused, queuedSeek;
             lock (gate)
             {
+                seekable = canSeek;
                 beginPaused = paused;
-                queuedSeek = seekable && pendingSeek.HasValue;
-                if (!seekable || !queuedSeek && start == TimeSpan.Zero && !paused) ready = true;
+                queuedSeek = canSeek && pendingSeek.HasValue;
+                if (!canSeek || !queuedSeek && start == TimeSpan.Zero && !paused) ready = true;
             }
             // A seek issued while opening already supplies the initial frame. Avoid decoding a
             // second (often zero) position and letting its callback start playback prematurely.
             if (!queuedSeek)
             {
-                if (seekable && (start != TimeSpan.Zero || beginPaused))
+                if (canSeek && (start != TimeSpan.Zero || beginPaused))
                     player.SeekAccurate((int)Math.Min(start.TotalMilliseconds, int.MaxValue));
                 else if (!beginPaused) player.Play();
                 else player.Seek(0);

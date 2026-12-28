@@ -8,6 +8,7 @@ namespace Nuvio.Windows.Integration;
 public sealed record PlaybackActivity(bool Ready, bool Playing, string Title, string? Episode, long Position, long Duration)
 {
     public static PlaybackActivity Idle { get; } = new(false, false, "Browsing Nuvio", null, 0, 0);
+    public bool CanSeek { get; init; }
 
     public static PlaybackActivity From(PlaybackSession? session, PlaybackSnapshot state)
     {
@@ -16,7 +17,7 @@ public sealed record PlaybackActivity(bool Ready, bool Playing, string Title, st
         string? episode = session is { IsCatalog: true, SeasonNumber: int season, EpisodeNumber: int number }
             ? $"S{season}, E{number}" : null;
         return new(true, !state.IsPaused, title, episode, Math.Max(0, (long)state.Position.TotalSeconds),
-            Math.Max(0, (long)state.Duration.TotalSeconds));
+            Math.Max(0, (long)state.Duration.TotalSeconds)) { CanSeek = state.CanSeek };
     }
 
     public static PlaybackActivity Browsing(string? catalogTitle) =>
@@ -46,15 +47,16 @@ public sealed class DisplayWake : IDisposable
 {
     private const uint Continuous = 0x80000000, SystemRequired = 1, DisplayRequired = 2;
     private readonly Func<uint, uint> request;
-    private bool active;
+    private uint applied = Continuous;
 
     public DisplayWake(Func<uint, uint>? request = null) => this.request = request ?? SetThreadExecutionState;
 
-    public void Update(PlaybackActivity state)
+    public void Update(PlaybackActivity state, bool windowVisible = true, bool minimized = false)
     {
-        if (active == state.Playing) return;
-        uint flags = state.Playing ? Continuous | SystemRequired | DisplayRequired : Continuous;
-        if (request(flags) != 0) active = state.Playing;
+        // Hidden playback can still need audio and network activity. Only visible video needs the display.
+        uint flags = Continuous;
+        if (state.Playing) flags |= SystemRequired | (windowVisible && !minimized ? DisplayRequired : 0);
+        if (flags != applied && request(flags) != 0) applied = flags;
     }
 
     public void Dispose() => Update(PlaybackActivity.Idle);

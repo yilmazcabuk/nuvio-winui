@@ -118,6 +118,19 @@ public sealed partial class PlayerView
         VolumeSlider.Focus(FocusState.Keyboard);
         RouteKey(VirtualKey.Right);
         Check(media.Snapshot.Volume == 60 && _seekAt == 0, "Volume arrow stays on slider");
+        media.SetVolume(120);
+        RouteKey(VirtualKey.Down);
+        bool lowered = media.Snapshot.Volume == 115;
+        RouteKey(VirtualKey.Up);
+        ToggleMute();
+        ToggleMute();
+        bool restoredVolume = media.Snapshot.Volume == 120;
+        media.SetVolume(150);
+        RouteKey(VirtualKey.Up);
+        Check(lowered && restoredVolume && media.Snapshot.Volume == 150,
+            "Focused volume arrows and mute restore cover the full slider range");
+        media.SetVolume(60);
+        RenderFrame(Environment.TickCount64);
         bool external = false;
         ArrangeControls();
         bool unavailable = External.Visibility == Visibility.Collapsed;
@@ -164,6 +177,22 @@ public sealed partial class PlayerView
         TapVideo();
         RenderFrame(Environment.TickCount64 + 300);
         Check(Chrome.IsHitTestVisible && before == media.PauseChanges, "Touch reveals without pausing");
+        foreach (bool paused in new[] { false, true })
+        {
+            media.SetPaused(paused);
+            before = media.PauseChanges;
+            BeginVideoPress(false);
+            ApplyInput(_input.Release(PressTarget.Video));
+            TapVideo();
+            BeginVideoPress(false);
+            ApplyInput(_input.Release(PressTarget.Video));
+            OnVideoDoubleTapped(Screen, null!);
+            RenderFrame(Environment.TickCount64 + _system.DoubleClickTime + 1);
+            Check(IsFullscreen && before == media.PauseChanges && media.Snapshot.IsPaused == paused,
+                $"Double-click preserves playback while entering fullscreen (paused = {paused})");
+            RouteKey(VirtualKey.Escape);
+        }
+        media.SetPaused(false);
 
         Idle();
         RouteKey(VirtualKey.Tab);
@@ -229,11 +258,27 @@ public sealed partial class PlayerView
         _scrubbing = false;
         RenderFrame(Environment.TickCount64 + 400);
         Check(preview && keyboard && dragging && media.Seeks == seeks + 1, $"Preview on hover, focus, drag ({preview}, {keyboard}, {dragging})");
+        Check(_awaitingSeek, "Queueing a seek does not claim completion");
+        media.Snapshot = media.Snapshot with { LastSeek = new(1, TimeSpan.FromSeconds(85), true) };
         RenderFrame(Environment.TickCount64 + 450);
         var sliderPeer = FrameworkElementAutomationPeer.CreatePeerForElement(SeekSlider);
         var range = (IRangeValueProvider)sliderPeer.GetPattern(PatternInterface.RangeValue);
-        Check(range.Value == 85 && range.Maximum == 100 && sliderPeer.GetHelpText().Contains("01:25 / 01:40"),
+        Check(!_awaitingSeek && range.Value == 85 && range.Maximum == 100 && sliderPeer.GetHelpText().Contains("01:25 / 01:40"),
             "The timeline exposes elapsed and total seconds with readable time");
+        SeekTo(95);
+        RenderFrame(Environment.TickCount64 + 500);
+        media.Snapshot = media.Snapshot with { Position = TimeSpan.FromSeconds(85), LastSeek = new(2, TimeSpan.FromSeconds(95), false) };
+        RenderFrame(Environment.TickCount64 + 550);
+        Check(!_awaitingSeek && range.Value == 85 && sliderPeer.GetHelpText().Contains("01:25 / 01:40"),
+            "Rejected seeks keep the confirmed time");
+        media.Snapshot = media.Snapshot with { IsSeekable = false };
+        RenderFrame(Environment.TickCount64 + 600);
+        RouteKey(VirtualKey.J);
+        SeekTo(30);
+        Check(!SeekSlider.IsEnabled && !Rewind.IsEnabled && !Forward.IsEnabled && !Chapters.IsEnabled && _seekAt == 0,
+            "Non-seekable sources disable the timeline, jumps, chapters and keyboard seeks");
+        media.Snapshot = media.Snapshot with { IsSeekable = true };
+        RenderFrame(Environment.TickCount64 + 650);
         var loading = media.Snapshot with { IsReady = false };
         RefreshOverlays(loading, now);
         var animation = _loadingAnimation;
@@ -323,21 +368,54 @@ public sealed partial class PlayerView
         CancelHold();
         RouteKey(VirtualKey.GamepadMenu);
         var settings = _resolution!;
+        var sections = PanelRows.Children.OfType<TextBlock>().Select(item => item.Text).ToList();
+        Check(sections[0] == strings[LabelKey.SettingsProfilePreferences] &&
+            sections.IndexOf(strings[LabelKey.WindowsCurrentVideoOnly]) > 1 &&
+            PanelRows.Children.OfType<ToggleSwitch>().All(item =>
+                item.Header is TextBlock header && header.Text == AutomationProperties.GetName(item) &&
+                !Equals(item.OnContent, header.Text) && !Equals(item.OffContent, header.Text)),
+            "Profile brightness and session controls have separate scope and stable headings");
         Check(PanelRows.Children.OfType<ToggleSwitch>().Any(item =>
                 AutomationProperties.GetName(item) == strings[LabelKey.WindowsHardwareDecoding]) &&
             PanelRows.Children.OfType<TextBlock>().Any(item =>
                 item.Text == strings.Format(LabelKey.WindowsVideoOutput, "SDR")), "Video settings identify hardware and display output");
         settings.IsOn = true;
         RefreshResolution();
-        string inactive = AutomationProperties.GetName(settings);
+        string inactive = _resolutionStatus!.Text;
         media.SuperResolutionActive = true;
         RefreshResolution();
-        bool active = AutomationProperties.GetName(settings) == $"RTX Super Resolution · {strings[LabelKey.WindowsResolutionActive]}";
+        bool active = _resolutionStatus.Text.Contains(strings[LabelKey.WindowsResolutionActive]) &&
+            AutomationProperties.GetHelpText(settings) == _resolutionStatus.Text &&
+            AutomationProperties.GetName(settings) == "RTX Super Resolution";
         media.SuperResolutionActive = false;
         RefreshResolution();
-        Check(media.SuperResolutionRequested && active && AutomationProperties.GetName(settings) == inactive,
+        Check(media.SuperResolutionRequested && active && _resolutionStatus.Text == inactive &&
+            inactive.Contains(strings[LabelKey.ComposeActionOff]) && AutomationProperties.GetName(settings) == "RTX Super Resolution",
             "Live super-resolution status follows the renderer");
-        CloseMenu();
+        IsFullscreen = true;
+        RouteKey(VirtualKey.Escape);
+        Check(!MenuOpen && IsFullscreen && ToolTipService.GetToolTip(ClosePlayer) as string == strings[LabelKey.ComposePlayerClose] &&
+            (ToolTipService.GetToolTip(Fullscreen) as string)?.Contains("Esc") == true,
+            "Escape closes the open panel before restoring fullscreen");
+        RouteKey(VirtualKey.Escape);
+        Check(!IsFullscreen && (ToolTipService.GetToolTip(Fullscreen) as string)?.Contains("Esc") == false,
+            "The fullscreen restore hint follows the presenter");
+        var position = media.Snapshot.Position;
+        RouteKey(VirtualKey.P);
+        var exitPip = strings[LabelKey.WindowsExitPip];
+        for (int i = 0; i < 80 && AutomationProperties.GetName(PictureInPicture) != exitPip; i++)
+            await Task.Delay(25);
+        Check(_compact && (ToolTipService.GetToolTip(PictureInPicture) as string) == $"{exitPip} (P, Esc)",
+            "Picture in picture advertises Escape on the restore action");
+        LockControls(this, new());
+        RouteKey(VirtualKey.Escape);
+        Check(_compact && !_locked, "Escape unlocks the player before restoring the window");
+        RouteKey(VirtualKey.Escape);
+        for (int i = 0; i < 80 && AutomationProperties.GetName(PictureInPicture) == exitPip; i++)
+            await Task.Delay(25);
+        Check(!_compact && media.Snapshot.Position == position &&
+            (ToolTipService.GetToolTip(PictureInPicture) as string)?.Contains("Esc") == false,
+            "Leaving picture in picture preserves the position and clears the restore hint");
         await CheckPartyDismissalAsync(media, results);
         CheckPlaybackRecovery(media, results);
     }

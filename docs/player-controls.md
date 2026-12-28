@@ -6,15 +6,17 @@ The [WinUI player](../src/Nuvio.Desktop/Player/PlayerView.xaml) keeps the origin
 
 | Input | Behavior |
 | --- | --- |
-| Space, K or tap | Toggle playback. A first touch over hidden controls reveals them. Hold Space or the video for 220 ms to play at 2×. Release or leave the player to restore speed. Watch parties manage their own rates. |
-| J/L or left/right | Seek ten seconds. Hold Shift for one second. On the focused volume slider, arrows change volume. Number keys seek to tenths. |
-| Wheel, M, up/down | The wheel changes volume unless over the timeline or held with Shift, where it seeks five seconds. M toggles mute. Up and down adjust volume. Menus keep their own scroll input. |
+| Space, K or tap | Toggle playback. A first touch over hidden controls reveals them. A tap waits for the Windows double-click interval so a double-click can toggle fullscreen without changing playback. Hold Space or the video for 220 ms to play at 2×. Release or leave the player to restore speed. Watch parties manage their own rates. |
+| J/L or left/right | Seek ten seconds. Hold Shift for one second. Number keys seek to tenths. The timeline, jumps and chapters require a seekable source with a known duration. Seek announcements use the position confirmed by the player. |
+| Wheel, M, up/down | The wheel changes volume unless over the timeline or held with Shift, where it seeks five seconds. Menus keep their own scroll input. M toggles mute. Up and down adjust volume. Global shortcuts and the wheel stop increasing at 100%. Focus the volume slider to use all four arrows across its full 0–150% range. |
 | F, F11, P, Escape | Toggle fullscreen or picture in picture. Escape dismisses menus, unlocks controls or restores the presenter before leaving. |
 | Controller | Shoulders jump. A plays or pauses on the video. Y toggles fullscreen. Menu opens settings. B goes back. Native controls handle directional focus and activation. |
 | Video settings | Choose speed, crop, hardware decoding where exposed, reduced motion, the pause title and hold behavior. Compact layouts keep actions in this menu. |
 | Subtitles and audio | Switch embedded or sidecar tracks, choose files, set delay, choose two text subtitle layers, edit fonts and color per layer, or adjust size, placement and shading together. [Timing and auto-sync](alignment.md) operates on the primary track. |
 
 Video brightness persists per profile. The RTX setting applies to the current video. A saved track match takes priority over the profile language defaults when opening a title. The video renderer may retain embedded formatting on ASS and SSA. Picture-based captions have no WinUI text styling. An optional skip button requires a supplied interval or a recognized opening chapter with a following boundary within three minutes. No skip is automatic. External handoff requires an eligible local file. Provider switching, the next episode and certification text depend on the source and available metadata.
+
+The RTX switch shows the requested setting and a separate output label reports renderer activity. Visible video, including picture in picture, keeps the display awake during playback. Minimizing or hiding the window releases the display request while background playback keeps the system awake. Pausing or stopping releases both requests.
 
 ## Repeatable checks
 

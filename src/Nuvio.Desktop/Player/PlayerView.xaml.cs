@@ -38,9 +38,9 @@ public sealed partial class PlayerView : UserControl, IBackTarget
     private bool _remaining;
     private bool _fullscreen;
     private double _lastAudibleVolume = 100;
-    private long _tapAt;
     private long _hideMessageAt;
     private long _seekAt;
+    private bool _awaitingSeek;
     private long _clockSeconds = -1;
     private long _durationSeconds = -1;
     private TimeSpan _requestedPosition;
@@ -64,7 +64,9 @@ public sealed partial class PlayerView : UserControl, IBackTarget
             _fullscreen = value;
             ExpandIcon.Visibility = VisibleWhen(!value);
             RestoreIcon.Visibility = VisibleWhen(value);
-            AutomationProperties.SetName(Fullscreen, UiStrings.Current[value ? LabelKey.ActionExitFullscreen : LabelKey.TrailerEnterFullscreen]);
+            var label = UiStrings.Current[value ? LabelKey.ActionExitFullscreen : LabelKey.TrailerEnterFullscreen];
+            AutomationProperties.SetName(Fullscreen, label);
+            ToolTipService.SetToolTip(Fullscreen, value ? $"{label} (F, Esc)" : $"{label} (F)");
         }
     }
 
@@ -75,6 +77,7 @@ public sealed partial class PlayerView : UserControl, IBackTarget
         _window = window;
         _alignment = alignment;
         InitializeComponent();
+        UpdateSeekControls(player.Snapshot.CanSeek);
         Video.Attach(player);
         if (window != null)
         {
@@ -145,10 +148,15 @@ public sealed partial class PlayerView : UserControl, IBackTarget
             return;
         }
         if (!_locked && !MenuOpen) ApplyInput(_input.Tick(now));
-        if (_tapAt != 0 && now >= _tapAt)
+        if (_previous?.CanSeek != state.CanSeek) UpdateSeekControls(state.CanSeek);
+        if (_awaitingSeek && state.LastSeek is { } result && _previous?.LastSeek?.Sequence != result.Sequence &&
+            (long)_requestedPosition.TotalMilliseconds == (long)result.Target.TotalMilliseconds)
         {
-            _tapAt = 0;
-            TogglePlayback();
+            _awaitingSeek = false;
+            // The decoder can land short of the requested time or reject it altogether.
+            FrameworkElementAutomationPeer.CreatePeerForElement(SeekSlider)?.RaiseNotificationEvent(
+                result.Succeeded ? AutomationNotificationKind.ActionCompleted : AutomationNotificationKind.ActionAborted,
+                AutomationNotificationProcessing.MostRecent, PositionText(state.Position, state.Duration), "Nuvio.Seek");
         }
         if (!_scrubbing && _seekAt != 0 && now >= _seekAt)
         {
@@ -157,10 +165,7 @@ public sealed partial class PlayerView : UserControl, IBackTarget
             {
                 Seeking?.Invoke();
                 _player.Seek(_requestedPosition);
-                // Announce one committed seek, never the intermediate drag positions or normal playback ticks.
-                FrameworkElementAutomationPeer.CreatePeerForElement(SeekSlider)?.RaiseNotificationEvent(
-                    AutomationNotificationKind.ActionCompleted, AutomationNotificationProcessing.MostRecent,
-                    PositionText(_requestedPosition, state.Duration), "Nuvio.Seek");
+                _awaitingSeek = true;
             }
         }
         if (_hideMessageAt != 0 && now >= _hideMessageAt)
@@ -170,7 +175,7 @@ public sealed partial class PlayerView : UserControl, IBackTarget
         }
 
         RefreshOverlays(state, now);
-        SetIdle(state.IsPaused && state.IsReady && _tapAt == 0 && _seekAt == 0 && !_input.Holding &&
+        SetIdle(state.IsPaused && state.IsReady && !_input.TapPending && _seekAt == 0 && !_input.Holding &&
             _hideMessageAt == 0 && now - _overlay.Activity >= 500);
         if (_previous == state) return;
         _updating = true;
@@ -344,14 +349,23 @@ public sealed partial class PlayerView : UserControl, IBackTarget
         SeekTo(start.TotalSeconds + seconds);
     }
 
+    private void UpdateSeekControls(bool available)
+    {
+        Rewind.IsEnabled = Forward.IsEnabled = Chapters.IsEnabled = SeekSlider.IsEnabled = available;
+        if (available) return;
+        _awaitingSeek = _scrubbing = false;
+        _seekAt = 0;
+        ClearPreview();
+    }
+
     private void SeekTo(double seconds)
     {
-        var duration = _player.Snapshot.Duration;
-        if (duration <= TimeSpan.Zero) return;
+        var state = _player.Snapshot;
+        if (!state.CanSeek) return;
         Reveal();
-        _requestedPosition = TimeSpan.FromSeconds(Math.Clamp(seconds, 0, duration.TotalSeconds));
+        _awaitingSeek = false;
+        _requestedPosition = TimeSpan.FromSeconds(Math.Clamp(seconds, 0, state.Duration.TotalSeconds));
         _seekAt = Environment.TickCount64 + 60;
-        UpdateClock(_requestedPosition, duration);
     }
 
     private void SeekChanged(object sender, RangeBaseValueChangedEventArgs args)
@@ -363,7 +377,13 @@ public sealed partial class PlayerView : UserControl, IBackTarget
     }
 
     private void ToggleMute(object sender, RoutedEventArgs args) => ToggleMute();
-    private void ToggleMute() => SetVolume(_player.Snapshot.Volume > 0 ? 0 : _lastAudibleVolume);
+    private void ToggleMute()
+    {
+        // A keyboard volume change can be newer than the last rendered slider value.
+        var current = _player.Snapshot.Volume;
+        if (current > 0) _lastAudibleVolume = current;
+        SetVolume(current > 0 ? 0 : _lastAudibleVolume);
+    }
 
     private void SetVolume(double value)
     {

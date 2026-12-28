@@ -1,3 +1,4 @@
+using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Nuvio.Application.Localization;
@@ -24,7 +25,23 @@ public sealed partial class MainWindow
     private void InitializeWindows()
     {
         sampling.Tick += (_, _) => UpdatePlayback();
+        AppWindow.Changed += PlaybackWindowChanged;
         ApplyWindowPreferences(preferences.Load());
+    }
+
+    private void PlaybackWindowChanged(AppWindow sender, AppWindowChangedEventArgs args)
+    {
+        if (profileActive && (args.DidVisibilityChange || args.DidPresenterChange || args.DidSizeChange)
+            && browser?.CurrentPage is PlayerView player)
+            UpdateDisplayWake(PlaybackActivity.From(player.ShellSession, player.ShellSnapshot));
+    }
+
+    private void UpdateDisplayWake(PlaybackActivity state)
+    {
+        if (sandbox) return;
+        if (!state.Playing) { wake.Update(state); return; }
+        wake.Update(state, AppWindow.IsVisible,
+            minimized: AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized });
     }
 
     private void AttachProfile(ProfileBrowser active, string directory)
@@ -83,7 +100,7 @@ public sealed partial class MainWindow
             : profileActive && browser?.CurrentPage is DetailsView { Entry.File: null } details
                 ? PlaybackActivity.Browsing(details.Entry.Title.Name)
                 : PlaybackActivity.Idle;
-        if (!sandbox) wake.Update(state);
+        UpdateDisplayWake(state);
         tray?.Update(state);
         presence?.Update(state);
     }
@@ -113,6 +130,7 @@ public sealed partial class MainWindow
 
     private Task StopWindowsAsync()
     {
+        AppWindow.Changed -= PlaybackWindowChanged;
         tray?.Dispose();
         tray = null;
         var stopped = DetachProfileAsync();

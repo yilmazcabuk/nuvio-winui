@@ -46,6 +46,7 @@ public sealed class StreamPlaybackJourneyTests : IDisposable
         {
             var player = await playback.OpenAsync(request, ct);
             await WaitForFrameAsync(player, rangeSupport ? 35 : 0, ct);
+            Assert.Equal(rangeSupport, player.Snapshot.CanSeek);
             Assert.False(player.Snapshot.HasUserSeek);
             if (rangeSupport)
             {
@@ -58,9 +59,11 @@ public sealed class StreamPlaybackJourneyTests : IDisposable
             }
             else
             {
+                player.Seek(TimeSpan.FromSeconds(40));
                 player.SetPaused(false);
                 while (player.Snapshot.Position < TimeSpan.FromSeconds(2)) await Task.Delay(20, ct);
                 Assert.True(player.Snapshot.Position < TimeSpan.FromSeconds(35));
+                Assert.Null(player.Snapshot.LastSeek);
                 Assert.False(await playback.CheckpointAsync());
             }
         }

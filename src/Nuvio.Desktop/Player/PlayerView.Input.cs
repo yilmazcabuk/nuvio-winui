@@ -58,6 +58,8 @@ public sealed partial class PlayerView
         bool hiddenTouch = !_overlay.Visible && touch;
         Focus(FocusState.Programmatic);
         Reveal();
+        // If the first gesture has already expired between timer ticks, honor it before a fresh press.
+        if (_input.TapPending) ApplyInput(_input.Tick(_overlay.Activity));
         return _input.Begin(PressTarget.Video, PlayerFocus.Surface, _overlay.Activity, _controls?.Rate ?? 1,
             CanBoost && !_compact, hiddenTouch);
     }
@@ -81,19 +83,17 @@ public sealed partial class PlayerView
     {
         if (_detached || Failed || _locked || _input.SuppressTap) return;
         Reveal();
-        _tapAt = _overlay.Activity + 220;
+        _input.Tap(_overlay.Activity, _system.DoubleClickTime);
     }
 
     private void OnVideoDoubleTapped(object sender, DoubleTappedRoutedEventArgs args)
     {
-        _tapAt = 0;
-        if (!Failed && !_locked && !_input.SuppressTap) ToggleFullscreen();
+        if (_input.DoubleTap() && !_detached && !Failed && !_locked && !MenuOpen) ToggleFullscreen();
     }
 
     private void CancelHold()
     {
         _heldPointer = null;
-        _tapAt = 0;
         ApplyInput(_input.Cancel());
     }
 
@@ -131,7 +131,7 @@ public sealed partial class PlayerView
 
     private void StartScrub(object sender, PointerRoutedEventArgs args)
     {
-        if (_locked || Failed) return;
+        if (_locked || !_player.Snapshot.CanSeek) return;
         _scrubbing = true;
         Reveal();
         ShowSeekPreview(sender, args);
@@ -154,7 +154,7 @@ public sealed partial class PlayerView
     private void PreviewAt(double fraction)
     {
         double width = SeekTrack.ActualWidth;
-        if (width <= 0) return;
+        if (width <= 0 || !SeekSlider.IsEnabled) return;
         fraction = Math.Clamp(fraction, 0, 1);
         var preview = PlaybackOverlay.Preview(fraction, _player.Snapshot.Duration, _chapters);
         PreviewTime.Text = FormatTime((long)preview.Position.TotalSeconds);
@@ -204,11 +204,8 @@ public sealed partial class PlayerView
         return true;
     }
 
-    private void AdjustVolume(int direction)
-    {
-        var current = _player.Snapshot.Volume;
-        SetVolume(direction > 0 ? Math.Max(current, Math.Min(100, current + 5)) : current - 5);
-    }
+    private void AdjustVolume(int direction, bool sliderFocused = false) =>
+        SetVolume(PlaybackInput.VolumeStep(_player.Snapshot.Volume, direction, sliderFocused));
 
     private PlayerFocus FocusTarget()
     {
@@ -293,7 +290,7 @@ public sealed partial class PlayerView
             case VirtualKey.Left or VirtualKey.Right or VirtualKey.Up or VirtualKey.Down:
                 int sign = key is VirtualKey.Left or VirtualKey.Down ? -1 : 1;
                 if (PlaybackInput.Arrow(focus, key is VirtualKey.Up or VirtualKey.Down) == InputCommand.Volume)
-                    AdjustVolume(sign);
+                    AdjustVolume(sign, focus == PlayerFocus.Volume);
                 else Jump(sign * (Down(VirtualKey.Shift) ? 1 : 10));
                 break;
             case >= VirtualKey.Number0 and <= VirtualKey.Number9:
