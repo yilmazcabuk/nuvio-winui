@@ -57,7 +57,7 @@ public sealed partial class StreamsView : UserControl
         _tmdb = tmdb;
         InitializeComponent();
         Title.Text = _title.Name;
-        Backdrop.SourcePath = _title.Background ?? _title.Poster;
+        Backdrop.Landscape = new(_title.Background, _title.Poster);
     }
 
     private bool ChoosingEpisode => _labels.IsSeries && _episode == null;

@@ -47,7 +47,7 @@ public sealed partial class DetailsView : UserControl
     private void ApplyTitle(LibraryTitle title)
     {
         Heading.Text = title.Name;
-        Backdrop.SourcePath = title.Background ?? title.Poster;
+        Backdrop.Landscape = new(title.Background, title.Poster, Entry.CatalogBackdrop, Entry.CatalogPoster);
         string? year = title.ReleaseInfo?.Trim() is { Length: >= 4 } release ? release[..4] : null;
         Metadata.Text = string.Join("    ", new[] { year, title.Runtime }.Where(value => value != null));
         if (Metadata.Text.Length == 0)
