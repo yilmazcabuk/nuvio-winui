@@ -263,7 +263,7 @@ public sealed partial class PlayerView
         }
         catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or ArgumentException)
         {
-            ShowMessage("Picture in picture is unavailable");
+            ShowMessage(UiStrings.Current[LabelKey.WindowsPipUnavailable]);
         }
     }
 

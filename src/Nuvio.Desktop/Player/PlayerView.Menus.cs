@@ -21,6 +21,8 @@ public sealed partial class PlayerView
     private CancellationTokenSource? _operation;
     private Button? _returnTo;
     private Storyboard? _panelAnimation;
+    private const string ResolutionName = "RTX Super Resolution";
+    private static readonly string ActiveResolution = $"{ResolutionName} · {UiStrings.Current[LabelKey.WindowsResolutionActive]}";
     private ToggleSwitch? _resolution;
 
     private bool MenuOpen => Modal.Visibility == Visibility.Visible || partyDialog != null;
@@ -152,7 +154,7 @@ public sealed partial class PlayerView
     {
         if (_resolution == null || _controls is not Nuvio.Application.Player.IVideoAdjustments video) return;
         // A successful request alone does not mean the renderer is enhancing the current frame.
-        var text = video.SuperResolutionActive ? "RTX Super Resolution · Active" : "RTX Super Resolution";
+        var text = video.SuperResolutionActive ? ActiveResolution : ResolutionName;
         if (_resolution.OnContent is string previous && previous == text) return;
         _resolution.OnContent = _resolution.OffContent = text;
         AutomationProperties.SetName(_resolution, text);
@@ -160,14 +162,14 @@ public sealed partial class PlayerView
 
     private void ShowVideoOptions(Nuvio.Application.Player.IVideoAdjustments video)
     {
-        Label(video.HdrActive ? "HDR output" : "SDR output");
+        Label(UiStrings.Current.Format(LabelKey.WindowsVideoOutput, video.HdrActive ? "HDR" : "SDR"));
         if (video.SuperResolutionSupported)
         {
-            _resolution = Option("RTX Super Resolution", video.SuperResolutionRequested, video.SetSuperResolution);
+            _resolution = Option(ResolutionName, video.SuperResolutionRequested, video.SetSuperResolution);
             RefreshResolution();
         }
 
-        var label = Label(UiStrings.Current.Format(LabelKey.ComposePlayerBrightnessLevel, $"{video.Brightness:P0}"), true);
+        var label = Label(UiStrings.Current.Format(LabelKey.ComposePlayerBrightnessLevel, NumericText($"{video.Brightness:P0}")), true);
         var slider = new Slider
         {
             Minimum = 0, Maximum = 100, StepFrequency = 1, Value = video.Brightness * 100, Margin = new(12, 0, 12, 0)
@@ -175,7 +177,7 @@ public sealed partial class PlayerView
         AutomationProperties.SetName(slider, UiStrings.Current[LabelKey.ComposePlayerBrightness]);
         slider.ValueChanged += (_, args) =>
         {
-            label.Text = UiStrings.Current.Format(LabelKey.ComposePlayerBrightnessLevel, $"{args.NewValue:0}%");
+            label.Text = UiStrings.Current.Format(LabelKey.ComposePlayerBrightnessLevel, NumericText($"{args.NewValue:0}%"));
             video.SetBrightness((float)args.NewValue / 100);
         };
         PanelRows.Children.Add(slider);
@@ -184,14 +186,16 @@ public sealed partial class PlayerView
     private void ShowSettings(object sender, RoutedEventArgs args)
     {
         OpenMenu(UiStrings.Current[LabelKey.PlayerActionVideoSettings], sender);
-        Row(_crop ? "Fit video" : "Fill screen", () => Complete(() => ToggleFit(this, args)));
+        Row(UiStrings.Current[_crop ? LabelKey.WindowsFitVideo : LabelKey.WindowsFillScreen],
+            () => Complete(() => ToggleFit(this, args)));
         if (_controls != null)
         {
             if (_controls.HardwareAvailable)
-                Option("Hardware decoding", _controls.HardwareEnabled, _controls.SetHardware);
-            else Label("Hardware decoding unavailable for this video.");
+                Option(UiStrings.Current[LabelKey.WindowsHardwareDecoding], _controls.HardwareEnabled, _controls.SetHardware);
+            else Label(UiStrings.Current[LabelKey.WindowsHardwareUnavailable]);
             if (_controls is Nuvio.Application.Player.IVideoAdjustments video) ShowVideoOptions(video);
-            if (party?.Snapshot == null) Option("Hold to play at 2×", _allowBoost, value => _allowBoost = value);
+            if (party?.Snapshot == null)
+                Option(UiStrings.Current[LabelKey.WindowsHoldDoubleSpeed], _allowBoost, value => _allowBoost = value);
             Row(UiStrings.Current[LabelKey.ComposePlayerSpeed], () => ShowSpeed(sender, args));
             Row(UiStrings.Current[LabelKey.ComposePlayerSubtitles], () => ShowSubtitles(sender, args));
             Row(UiStrings.Current[LabelKey.ComposePlayerAudio], () => ShowAudio(sender, args));
@@ -201,13 +205,13 @@ public sealed partial class PlayerView
             _overlay.ReduceMotion = value;
             UpdateMotion();
         });
-        Option("Show title on pause", _showPause, value => _showPause = value);
+        Option(UiStrings.Current[LabelKey.WindowsShowTitlePaused], _showPause, value => _showPause = value);
         if (_chapters.Count > 0) Row(UiStrings.Current[LabelKey.ComposePlayerChapters], () => ShowChapters(sender, args));
         if (_changeSource != null) Row(UiStrings.Current[LabelKey.ComposePlayerSources], () => ShowSources(sender, args));
         if (_canPlayNext) Row(UiStrings.Current[LabelKey.PlayerNextEpisode], () => PlayNext(sender, args));
         if (_external != null) Row(AutomationProperties.GetName(External), () => Complete(_external));
         if (party != null) Row(UiStrings.Current[LabelKey.PartyTitle], () => Complete(() => ShowParty(sender, args)));
-        Label("These controls apply to the current video.");
+        Label(UiStrings.Current[LabelKey.WindowsCurrentVideoOnly]);
     }
 
     private void ShowSpeed(object sender, RoutedEventArgs args)
@@ -216,7 +220,7 @@ public sealed partial class PlayerView
         OpenMenu(UiStrings.Current[LabelKey.ComposePlayerSpeed], sender);
         if (party?.Snapshot != null)
         {
-            Label("Playback speed follows the watch party.");
+            Label(UiStrings.Current[LabelKey.WindowsPartySpeed]);
             return;
         }
         foreach (var speed in new[] { .25, .5, .75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4 })
@@ -243,10 +247,10 @@ public sealed partial class PlayerView
         }
         OpenMenu(next ? UiStrings.Current[LabelKey.PlayerNextEpisode] : UiStrings.Current[LabelKey.ComposePlayerSources], sender);
         var results = new PlaybackMenu<StreamOption>();
-        var action = next ? Row("Play next episode", () =>
+        var action = next ? Row(UiStrings.Current[LabelKey.WindowsPlayNextEpisode], () =>
         {
             if (results.Rows.Count > 0) Complete(() => _playStream(true, StreamPlan.Automatic(results.Rows)));
-        }) : Row("Choose another provider", () => Complete(_changeSource));
+        }) : Row(UiStrings.Current[LabelKey.WindowsAnotherProvider], () => Complete(_changeSource));
         var list = new StackPanel { Spacing = 4 };
         var status = Label("");
         Row(UiStrings.Current[LabelKey.ComposePlayerReload], () => LoadStreams(next, status, list, results, action, refresh: true));
@@ -285,7 +289,7 @@ public sealed partial class PlayerView
         {
             // The provider error can include credentials or a private URL.
             if (!request.IsCancellationRequested && !_detached)
-                status.Text = "Couldn’t load streams. Try again or choose another source.";
+                status.Text = UiStrings.Current[LabelKey.WindowsStreamLoadFailed];
         }
         finally
         {
