@@ -85,23 +85,22 @@ internal static partial class AddonPayload
             var kind = Text(item, "type");
             if (!ValidId(id) || name is null || kind != null && LibraryTitle.NormalizeCatalogType(kind) != type)
                 continue;
-            titles.Add(ReadTitle(item, id, type, name));
+            titles.Add(ReadTitle(item, id, type, name, Artwork(item, "banner")));
             if (titles.Count == 100) break;
         }
         return new(titles, consumed);
     }
 
     // The catalog preview and the full metadata endpoint share the same display fields.
-    private static LibraryTitle ReadTitle(JsonElement item, string id, string type, string name) => new(id, type, name)
+    private static LibraryTitle ReadTitle(JsonElement item, string id, string type, string name, string? banner = null) => new(id, type, name)
     {
         Poster = Artwork(item, "poster"),
-        Background = Backdrop(item),
+        Background = banner ?? Backdrop(item),
         Logo = Artwork(item, "logo"),
         PosterShape = Label(item, "posterShape")?.ToUpperInvariant() ?? "POSTER",
         Description = Label(item, "description"),
         Status = Label(item, "status"),
-        ReleaseInfo = Label(item, "releaseInfo") ??
-            (Number(item, "year", out var year) && year is >= 1000 and <= 9999 ? year.ToString(CultureInfo.InvariantCulture) : null),
+        ReleaseInfo = Label(item, "releaseInfo") ?? Year(item, "releaseInfo") ?? Year(item, "year"),
         OriginalLanguage = ContentLanguage.Resolve(
             Text(item, "originalLanguage") ?? Text(item, "original_language") ?? Text(item, "language"),
             Text(item, "country")),
@@ -176,6 +175,9 @@ internal static partial class AddonPayload
 
     private static bool Number(JsonElement item, string key, out int value) =>
         int.TryParse(Value(item, key).ToString(), NumberStyles.None, CultureInfo.InvariantCulture, out value);
+
+    private static string? Year(JsonElement item, string key) =>
+        Number(item, key, out var year) && year is >= 1000 and <= 9999 ? year.ToString(CultureInfo.InvariantCulture) : null;
 
     private static string? Backdrop(JsonElement item) =>
         Artwork(item, "background") ?? Artwork(item, "landscapePoster");

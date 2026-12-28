@@ -228,6 +228,23 @@ public sealed class AddonStreamProviderTests
     }
 
     [Fact]
+    public async Task CatalogUsesItsOwnBannerBeforeGenericBackgroundArt()
+    {
+        const string page = """
+            {"metas":[
+                {"id":"one","name":"First","releaseInfo":2025,"banner":"https://art.test/banner.jpg",
+                 "background":"https://art.test/back.jpg"},
+                {"id":"two","name":"Second","banner":"file:///private.jpg","background":"https://art.test/back.jpg"}
+            ]}
+            """;
+        using var provider = new AddonStreamProvider(new MockHandler((_, _) => Json(page)));
+        var titles = await provider.ReadCatalogAsync(Manifest, new("movie", "top", false), default);
+        Assert.Equal("2025", titles[0].ReleaseInfo);
+        Assert.Equal("https://art.test/banner.jpg", titles[0].Background);
+        Assert.Equal("https://art.test/back.jpg", titles[1].Background);
+    }
+
+    [Fact]
     public async Task CatalogUsesValidatedLandscapePostersWhenBackgroundIsUnavailable()
     {
         const string page = """
