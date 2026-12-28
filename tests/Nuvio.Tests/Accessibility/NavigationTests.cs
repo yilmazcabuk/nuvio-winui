@@ -14,6 +14,39 @@ public sealed class NavigationTests
         Assert.Single(view.Descendants(), element => element.Attribute(Xaml + "Name")?.Value == name);
 
     [Theory]
+    [InlineData("Recent")]
+    [InlineData("Upcoming")]
+    public void ContinuationShelfArrowsAreNamedWithoutTakingKeyboardFocus(string shelf)
+    {
+        var view = Read("Home/HomeView");
+        var style = Assert.Single(view.Descendants(), element => element.Attribute(Xaml + "Key")?.Value == "ShelfArrow");
+        foreach (var property in new[] { "IsTabStop", "AllowFocusOnInteraction" })
+        {
+            var setter = Assert.Single(style.Elements(), element => element.Attribute("Property")?.Value == property);
+            Assert.Equal("False", setter.Attribute("Value")?.Value);
+        }
+        foreach (var direction in new[] { "Previous", "Next" })
+        {
+            var arrow = Control(view, shelf + direction);
+            Assert.Equal("{StaticResource ShelfArrow}", arrow.Attribute("Style")?.Value);
+            Assert.Equal("{loc:Label Key=Action" + direction + "}", arrow.Attribute("AutomationProperties.Name")?.Value);
+        }
+    }
+
+    [Fact]
+    public void ContinuationArtworkDarkensWithoutAPaleBandAboveTheTitle()
+    {
+        var card = Assert.Single(Read("Home/HomeView").Descendants(), element => element.Attribute(Xaml + "Key")?.Value == "ContinueCard");
+        var stops = card.Descendants().Where(element => element.Name.LocalName == "GradientStop")
+            .Select(element => element.Attribute("Color")!.Value).ToArray();
+        // Named Transparent interpolates from white. Only opacity should vary across the fade.
+        Assert.NotEmpty(stops);
+        Assert.All(stops, color => Assert.Matches("^#[0-9a-fA-F]{8}$", color));
+        Assert.StartsWith("#00", stops[0]);
+        Assert.All(stops, color => Assert.Equal(stops[^1][3..], color[3..]));
+    }
+
+    [Theory]
     [InlineData("Accounts/SignInView", "{Binding Heading}")]
     [InlineData("Profiles/ProfilePicker", "{Binding Heading}")]
     [InlineData("Home/HomeView", "{Binding Featured.Name}")]
