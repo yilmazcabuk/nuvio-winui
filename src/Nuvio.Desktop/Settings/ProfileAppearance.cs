@@ -9,71 +9,65 @@ internal static class ProfileAppearance
 {
     internal static AccessibilitySettings Contrast { get; } = new();
 
+    // Capture the XAML defaults once, before a profile or a contrast theme can change them.
+    // Keep the brush instances alive for controls already on screen and realized templates.
+    private static readonly Dictionary<UIElementType, string[]> ContrastRoles = new()
+    {
+        [UIElementType.Window] = ["Surface", "ElevatedSurface", "PosterSurface", "FieldSurface",
+            "ArtworkCaption", "BackdropScrim", "PlayerControlsSurface", "PlayerButtonSurface", "PlayerTrack"],
+        [UIElementType.WindowText] = ["PrimaryText", "SecondaryText", "MutedText", "FineBorder", "ErrorText",
+            "PlayerInk", "ImdbRatingText", "TmdbRatingText"],
+        [UIElementType.Highlight] = ["Accent", "AccentPointerOver", "AccentPressed", "Selection", "PlayerSelection"],
+        [UIElementType.HighlightText] = ["AccentForeground", "SelectionForeground", "PlayerSelectionInk"]
+    };
+
+    private static readonly Dictionary<string, Color> Defaults = ContrastRoles.Values
+        .SelectMany(names => names).ToDictionary(name => name, name => Brush(name).Color);
+
     public static void Reset() => Apply(new());
 
     public static Color Apply(ProfileSettings settings)
     {
-        // Shared brush instances are also held by generated controls and template
-        // parts. Update them in place so a live system theme switch reaches both.
         if (Contrast.HighContrast)
             return ApplyContrast(DesktopMotion.SystemSettings.UIElementColor);
-        Set("PrimaryText", ColorOf(0xF5F7FB));
-        Set("SecondaryText", ColorOf(0xBAC3D1));
-        Set("MutedText", ColorOf(0xA0ABBC));
-        Set("FieldSurface", Color.FromArgb(15, 255, 255, 255));
-        Set("FineBorder", Color.FromArgb(37, 255, 255, 255));
-        Set("ErrorText", ColorOf(0xFF9999));
-        Set("ArtworkCaption", Color.FromArgb(191, 13, 13, 15));
-        Set("PlayerInk", ColorOf(0xFFFFFF));
-        Set("PlayerControlsSurface", Color.FromArgb(0, 0, 0, 0));
-        Set("PlayerButtonSurface", Color.FromArgb(89, 0, 0, 0));
-        Set("PlayerTrack", Color.FromArgb(77, 255, 255, 255));
-        Set("PlayerSelection", ColorOf(0x26384F));
-        Set("PlayerSelectionInk", ColorOf(0xFFFFFF));
-        var theme = settings.ColorTheme;
-        var palette = PaletteFor(theme);
-        var background = ColorOf(settings.Amoled ? 0 : palette.Surface);
-        var accent = ColorOf(palette.Accent);
-        var foreground = ContrastInk(accent);
-        Set("Surface", background);
-        Set("ElevatedSurface", ColorOf(palette.Elevated));
-        Set("PosterSurface", ColorOf(palette.Card));
-        Set("Accent", accent);
-        Set("AccentForeground", foreground);
-        Set("Selection", accent);
-        Set("SelectionForeground", foreground);
+
+        var palette = PaletteFor(settings.ColorTheme);
+        var background = settings.Amoled ? ColorOf(0) : palette.Surface;
+        var foreground = ContrastInk(palette.Accent);
+        foreach (var (name, normal) in Defaults)
+        {
+            Set(name, name switch
+            {
+                "Surface" => background,
+                "ElevatedSurface" => palette.Elevated,
+                "PosterSurface" => palette.Card,
+                "Accent" or "AccentPointerOver" or "AccentPressed" or "Selection" => palette.Accent,
+                "AccentForeground" or "SelectionForeground" => foreground,
+                _ => normal
+            });
+        }
         return background;
     }
 
     internal static Color ApplyContrast(Func<UIElementType, Color> read)
     {
-        var surface = read(UIElementType.Window);
-        var ink = read(UIElementType.WindowText);
-        var selected = read(UIElementType.Highlight);
-        var onSelected = read(UIElementType.HighlightText);
-        foreach (var name in new[] { "Surface", "ElevatedSurface", "PosterSurface", "FieldSurface" }) Set(name, surface);
-        foreach (var name in new[] { "PrimaryText", "SecondaryText", "MutedText", "FineBorder", "ErrorText" }) Set(name, ink);
-        Set("ArtworkCaption", surface);
-        Set("PlayerInk", ink);
-        Set("PlayerControlsSurface", surface);
-        Set("PlayerButtonSurface", surface);
-        Set("PlayerTrack", surface);
-        Set("PlayerSelection", selected);
-        Set("PlayerSelectionInk", onSelected);
-        Set("Accent", selected);
-        Set("Selection", selected);
-        Set("AccentForeground", onSelected);
-        Set("SelectionForeground", onSelected);
-        return surface;
+        foreach (var (role, names) in ContrastRoles)
+        {
+            var color = read(role);
+            foreach (var name in names) Set(name, color);
+        }
+        return Brush("Surface").Color;
     }
+
+    private static SolidColorBrush Brush(string name) => (SolidColorBrush)App.Current.Resources[name];
 
     private static void Set(string name, Color color)
     {
-        var brush = (SolidColorBrush)Microsoft.UI.Xaml.Application.Current.Resources[name];
+        var brush = Brush(name);
         if (!brush.Color.Equals(color)) brush.Color = color;
     }
 
-    public static Color Swatch(ProfileTheme theme) => ColorOf(PaletteFor(theme).Accent);
+    public static Color Swatch(ProfileTheme theme) => PaletteFor(theme).Accent;
 
     private static Color ColorOf(int rgb) => Color.FromArgb(255, (byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb);
 
@@ -91,7 +85,11 @@ internal static class ProfileAppearance
         return ColorOf(white > black ? 0xFFFFFF : 0x000000);
     }
 
-    private readonly record struct Palette(int Accent, int Surface, int Elevated, int Card);
+    private readonly record struct Palette(Color Accent, Color Surface, Color Elevated, Color Card)
+    {
+        public Palette(int accent, int surface, int elevated, int card)
+            : this(ColorOf(accent), ColorOf(surface), ColorOf(elevated), ColorOf(card)) { }
+    }
 
     private static Palette PaletteFor(ProfileTheme theme) => theme switch
     {
@@ -106,6 +104,6 @@ internal static class ProfileAppearance
         ProfileTheme.RoseGold => new(0xEFAE9D, 0x130F10, 0x231B1C, 0x332629),
         ProfileTheme.ArcticBlue => new(0x80A8FF, 0x0C0F16, 0x171D2A, 0x202B3E),
         ProfileTheme.Graphite => new(0xB8C1CE, 0x0E1013, 0x1B1E23, 0x272C33),
-        _ => new(0xF4F6FA, 0x0D0F14, 0x191D26, 0x252B37)
+        _ => new(Defaults["Accent"], Defaults["Surface"], Defaults["ElevatedSurface"], Defaults["PosterSurface"])
     };
 }

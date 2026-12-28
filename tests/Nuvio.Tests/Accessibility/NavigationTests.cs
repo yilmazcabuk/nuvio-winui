@@ -13,6 +13,28 @@ public sealed class NavigationTests
     private static XElement Control(XDocument view, string name) =>
         Assert.Single(view.Descendants(), element => element.Attribute(Xaml + "Name")?.Value == name);
 
+    private static readonly Dictionary<string, XElement> SharedStyles = Read("App").Descendants()
+        .Where(e => e.Name.LocalName == "ResourceDictionary" && e.Attribute("Source") != null)
+        .SelectMany(e => Read(Path.ChangeExtension(e.Attribute("Source")!.Value, null)).Root!.Elements())
+        .Where(e => e.Name.LocalName == "Style")
+        .ToDictionary(e => "{StaticResource " + e.Attribute(Xaml + "Key")!.Value + "}");
+
+    // A local value overrides the nearest setter in the shared BasedOn chain.
+    private static string? EffectiveValue(XElement control, string property)
+    {
+        if (control.Attribute(property) is { } local) return local.Value;
+        var key = control.Attribute("Style")?.Value;
+        var visited = new HashSet<string>();
+        while (key != null && SharedStyles.TryGetValue(key, out var style))
+        {
+            Assert.True(visited.Add(key), $"Circular style reference at {key}");
+            var setter = style.Elements().SingleOrDefault(e => e.Attribute("Property")?.Value == property);
+            if (setter != null) return setter.Attribute("Value")?.Value;
+            key = style.Attribute("BasedOn")?.Value;
+        }
+        return null;
+    }
+
     [Fact]
     public void TitleBarBackIsNamedAndMirrorsWithoutStealingPageFocus()
     {
@@ -26,17 +48,16 @@ public sealed class NavigationTests
     }
 
     [Fact]
-    public void TrackingActionsPairWhiteBackgroundWithFixedDarkLabels()
+    public void TrackingActionsKeepTheProfileAccentAndItsMatchingInkTogether()
     {
         var view = Read("Tracking/TrackingPanel");
-        var style = Assert.Single(view.Descendants(), element => element.Attribute(Xaml + "Key")?.Value == "ServiceAction");
-        string? Value(string property) =>
-            Assert.Single(style.Elements(), item => item.Attribute("Property")?.Value == property).Attribute("Value")?.Value;
-
-        Assert.Equal("White", Value("Background"));
-        Assert.Equal("#171717", Value("Foreground"));
         foreach (var provider in new[] { "Trakt", "Simkl", "MdbList" })
-            Assert.Equal("{StaticResource ServiceAction}", Control(view, provider).Attribute("Style")?.Value);
+        {
+            var action = Control(view, provider);
+            Assert.Equal("{StaticResource Accent}", EffectiveValue(action, "Background"));
+            Assert.Equal("{StaticResource AccentForeground}", EffectiveValue(action, "Foreground"));
+            Assert.Equal("{StaticResource WrappedControlLabel}", EffectiveValue(action, "ContentTemplate"));
+        }
     }
 
     [Theory]
@@ -80,7 +101,7 @@ public sealed class NavigationTests
     public void PageHeadingsRemainNavigable(string view, string title)
     {
         var heading = Assert.Single(Read(view).Descendants(), element => element.Attribute("Text")?.Value == title);
-        Assert.Equal("Level1", heading.Attribute("AutomationProperties.HeadingLevel")?.Value);
+        Assert.Equal("Level1", EffectiveValue(heading, "AutomationProperties.HeadingLevel"));
     }
 
     [Fact]

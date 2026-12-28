@@ -3,12 +3,13 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:loc="using:Nuvio.Desktop.Localization"
     xmlns:art="using:Nuvio.Desktop.Artwork"
-    Background="{StaticResource Surface}" Foreground="{StaticResource PrimaryText}" FontFamily="{StaticResource BodyFace}"
+    xmlns:desktop="using:Nuvio.Desktop"
+    Style="{StaticResource NuvioPage}"
     Loaded="OpenCalendar" Unloaded="LeaveCalendar" PreviewKeyDown="Navigate" PointerPressed="MouseBack"
     SizeChanged="ResizePanel">
-    <Grid x:Name="Shell" Padding="28,24" RowDefinitions="Auto,Auto,*" RowSpacing="14">
-        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="14">
-            <TextBlock Text="{loc:Label Key=CalendarTitle}" VerticalAlignment="Center" FontSize="24" FontFamily="{StaticResource DisplayFace}"/>
+    <Grid x:Name="Shell" RowDefinitions="Auto,Auto,*" RowSpacing="{StaticResource SpaceS}">
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{StaticResource SpaceS}">
+            <desktop:PageHeader Title="{loc:Label Key=CalendarTitle}"/>
             <Button x:Name="TodayButton" Content="{loc:Label Key=CwAirsTodayShort}" Grid.Column="1" Click="Today" Style="{StaticResource DialogAction}" Padding="16,0"
                     AutomationProperties.AutomationId="CalendarToday"/>
             <Button x:Name="Refresh" Grid.Column="2" Click="RefreshSchedule" Style="{StaticResource IconButton}"
@@ -16,54 +17,53 @@
                 <FontIcon Glyph="&#xE72C;" FontSize="18"/>
             </Button>
         </Grid>
-        <StackPanel Grid.Row="1" Spacing="6">
+        <StackPanel Grid.Row="1" Spacing="{StaticResource SpaceS}">
             <ProgressBar x:Name="Pending" IsIndeterminate="False" Visibility="Collapsed" Foreground="{StaticResource Selection}"/>
-            <TextBlock x:Name="Status" FontSize="14" Foreground="{StaticResource SecondaryText}" Visibility="Collapsed"
-                       AutomationProperties.LiveSetting="Polite" TextWrapping="Wrap"/>
+            <TextBlock x:Name="Status" Style="{StaticResource ErrorMessage}" Visibility="Collapsed"/>
         </StackPanel>
         <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" IsTabStop="False">
             <Grid x:Name="Panels" ColumnDefinitions="3*,2*" RowDefinitions="Auto,Auto">
-                <StackPanel x:Name="MonthPanel" Spacing="12">
+                <StackPanel x:Name="MonthPanel" Spacing="{StaticResource SpaceM}">
                     <Grid ColumnDefinitions="Auto,*,Auto">
                         <Button x:Name="Previous" Click="PreviousMonth" Style="{StaticResource IconButton}" AutomationProperties.Name="{loc:Label Key=CalendarPreviousMonth}"
                                 AutomationProperties.AutomationId="PreviousMonth">
                             <FontIcon Glyph="&#xE76B;" FontSize="17"/>
                         </Button>
                         <TextBlock x:Name="MonthLabel" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                   FontFamily="{StaticResource DisplayFace}" FontSize="22" AutomationProperties.LiveSetting="Polite"/>
+                                   Style="{StaticResource SectionHeading}" TextAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
                         <Button x:Name="Next" Grid.Column="2" Click="NextMonth" Style="{StaticResource IconButton}" AutomationProperties.Name="{loc:Label Key=CalendarNextMonth}"
                                 AutomationProperties.AutomationId="NextMonth">
                             <FontIcon Glyph="&#xE76C;" FontSize="17"/>
                         </Button>
                     </Grid>
-                    <Grid x:Name="MonthGrid" RowDefinitions="Auto,*" RowSpacing="5">
-                        <Grid x:Name="Weekdays" ColumnDefinitions="*,*,*,*,*,*,*" ColumnSpacing="5"/>
-                        <Grid x:Name="Days" Grid.Row="1" ColumnDefinitions="*,*,*,*,*,*,*" RowDefinitions="*,*,*,*,*,*" ColumnSpacing="5" RowSpacing="5"/>
+                    <Grid x:Name="MonthGrid" RowDefinitions="Auto,*" RowSpacing="{StaticResource SpaceXS}">
+                        <Grid x:Name="Weekdays" ColumnDefinitions="*,*,*,*,*,*,*" ColumnSpacing="{StaticResource SpaceXS}"/>
+                        <Grid x:Name="Days" Grid.Row="1" ColumnDefinitions="*,*,*,*,*,*,*" RowDefinitions="*,*,*,*,*,*"
+                              ColumnSpacing="{StaticResource SpaceXS}" RowSpacing="{StaticResource SpaceXS}"/>
                     </Grid>
                 </StackPanel>
-                <StackPanel x:Name="Agenda" Grid.Column="1" Spacing="14" Margin="24,0,0,0">
-                    <TextBlock x:Name="SelectedDate" FontFamily="{StaticResource DisplayFace}" FontSize="21"
-                               Margin="0,8" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
-                    <TextBlock x:Name="Empty" TextWrapping="Wrap" Foreground="{StaticResource SecondaryText}"/>
+                <StackPanel x:Name="Agenda" Grid.Column="1" Spacing="{StaticResource SpaceM}">
+                    <TextBlock x:Name="SelectedDate" Style="{StaticResource SectionHeading}"
+                               Margin="0,8" AutomationProperties.LiveSetting="Polite"/>
+                    <TextBlock x:Name="Empty" Style="{StaticResource SecondaryBody}"/>
                     <ItemsControl x:Name="Rows">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border CornerRadius="16" Background="{StaticResource ElevatedSurface}" Padding="12" Margin="0,0,0,12">
-                                    <Grid RowDefinitions="Auto,Auto" RowSpacing="12">
-                                        <Grid ColumnDefinitions="82,*" ColumnSpacing="12">
-                                            <Grid Width="82" Height="116" Background="{StaticResource PosterSurface}" CornerRadius="10">
+                                <Border Style="{StaticResource SurfaceCard}" Margin="0,0,0,12">
+                                    <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource SpaceM}">
+                                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpaceM}">
+                                            <Border Width="82" Height="116" Style="{StaticResource PosterTile}">
                                                 <art:CoverImage SourcePath="{Binding Poster}" DecodeWidth="180"/>
-                                            </Grid>
-                                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="6">
-                                                <TextBlock Text="{Binding Series}" FontFamily="{StaticResource DisplayFace}" FontSize="17"
-                                                           TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
-                                                <TextBlock Text="{Binding Name}" FontSize="14" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
-                                                <TextBlock Text="{Binding Time}" Foreground="{StaticResource SecondaryText}" FontSize="13" TextWrapping="Wrap"/>
+                                            </Border>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="{StaticResource SpaceXS}">
+                                                <TextBlock Text="{Binding Series}" Style="{StaticResource ItemTitle}"/>
+                                                <TextBlock Text="{Binding Name}" Style="{StaticResource BodyText}" MaxLines="2" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding Time}" Style="{StaticResource CaptionText}"/>
                                             </StackPanel>
                                         </Grid>
-                                        <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="10">
-                                            <Button Content="{loc:Label Key=SettingsMetaDetails}" Style="{StaticResource DialogAction}" Click="Details" AutomationProperties.AutomationId="CalendarDetails"/>
-                                            <Button Content="{loc:Label Key=ComposePlayerPanelStreams}" Style="{StaticResource DialogAction}" Grid.Column="1" Click="Streams" Visibility="{Binding Playable}"
+                                        <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="{StaticResource SpaceS}">
+                                            <Button Content="{loc:Label Key=SettingsMetaDetails}" Style="{StaticResource WrappedDialogAction}" Click="Details" AutomationProperties.AutomationId="CalendarDetails"/>
+                                            <Button Content="{loc:Label Key=ComposePlayerPanelStreams}" Style="{StaticResource WrappedDialogAction}" Grid.Column="1" Click="Streams" Visibility="{Binding Playable}"
                                                     AutomationProperties.AutomationId="CalendarStreams"/>
                                         </Grid>
                                     </Grid>

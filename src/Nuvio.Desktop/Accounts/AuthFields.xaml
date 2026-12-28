@@ -6,7 +6,7 @@
         <Setter Property="Background" Value="{StaticResource FieldSurface}"/>
         <Setter Property="BorderBrush" Value="{StaticResource FineBorder}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="14"/>
+        <Setter Property="CornerRadius" Value="{StaticResource IconCorner}"/>
         <Setter Property="Padding" Value="18,0"/>
     </Style>
 
@@ -14,7 +14,7 @@
          The outer field owns the only surface in every pointer and focus state. -->
     <Style x:Key="AuthEditor" TargetType="Control">
         <Setter Property="FontFamily" Value="{StaticResource BodyFace}"/>
-        <Setter Property="FontSize" Value="17.28"/>
+        <Setter Property="FontSize" Value="{StaticResource MediaBodySize}"/>
         <Setter Property="Foreground" Value="{StaticResource PrimaryText}"/>
         <Setter Property="Padding" Value="0"/>
         <Setter Property="BorderThickness" Value="0"/>

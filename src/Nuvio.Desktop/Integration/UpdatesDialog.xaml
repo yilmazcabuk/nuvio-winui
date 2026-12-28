@@ -12,7 +12,7 @@
     </ContentDialog.Title>
     <ScrollViewer x:Name="Editor" MaxWidth="640" HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
         <StackPanel Spacing="14" Padding="0,4,12,4">
-            <TextBlock x:Name="Installed" FontFamily="{StaticResource StrongFace}" Foreground="{StaticResource SecondaryText}"/>
+            <TextBlock x:Name="Installed" Style="{StaticResource FieldLabel}" Foreground="{StaticResource SecondaryText}"/>
             <StackPanel Style="{StaticResource DialogCard}">
                 <ComboBox x:Name="Channel" Header="{loc:Label Key=UpdatesChannelTitle}" Style="{StaticResource DialogChoice}"
                           AutomationProperties.AutomationId="ReleaseChannel">
@@ -29,10 +29,10 @@
             <ProgressBar x:Name="Transfer" Visibility="Collapsed" Maximum="1" Foreground="{StaticResource Accent}"
                          AutomationProperties.Name="{loc:Label Key=UpdatesTitleStatus}"/>
             <StackPanel x:Name="ReleasePanel" Style="{StaticResource DialogCard}" Visibility="Collapsed">
-                <TextBlock x:Name="ReleaseTitle" FontFamily="{StaticResource StrongFace}" FontSize="20" TextWrapping="Wrap"/>
-                <TextBlock Text="{loc:Label Key=UpdatesReleaseNotes}" Foreground="{StaticResource SecondaryText}"/>
-                <TextBlock x:Name="Notes" TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
-                <StackPanel Spacing="8">
+                <TextBlock x:Name="ReleaseTitle" Style="{StaticResource SectionHeading}"/>
+                <TextBlock Text="{loc:Label Key=UpdatesReleaseNotes}" Style="{StaticResource SecondaryBody}"/>
+                <TextBlock x:Name="Notes" Style="{StaticResource BodyText}" IsTextSelectionEnabled="True"/>
+                <StackPanel Spacing="{StaticResource SpaceS}">
                     <Button x:Name="Download" Style="{StaticResource PrimaryButton}" Content="{loc:Label Key=AudioSyncModelDownload}"
                             Click="DownloadUpdate" AutomationProperties.AutomationId="DownloadUpdate"/>
                     <Button x:Name="SkipVersion" Style="{StaticResource DialogCommand}" Content="{loc:Label Key=UpdatesSkipVersion}"

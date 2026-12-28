@@ -1,5 +1,6 @@
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Nuvio.Application.Localization;
@@ -235,13 +236,17 @@ public sealed partial class ServersView : UserControl, IBackTarget, ITitleBarSea
     private async void ForgetConnection(object sender, RoutedEventArgs args)
     {
         if (selected == null || work != null) return;
+        var title = UiStrings.Current[LabelKey.ServersRemoveConfirmTitle];
         var dialog = new ContentDialog
         {
-            XamlRoot = XamlRoot, Title = UiStrings.Current[LabelKey.ServersRemoveConfirmTitle],
+            Style = DesignMetrics.Style("SystemSettingsDialog"),
+            Title = new TextBlock { Style = DesignMetrics.Style("DialogHeading"), Text = title },
+            XamlRoot = XamlRoot,
             Content = UiStrings.Current.Format(LabelKey.ServersRemoveConfirmMessage, selected.Name),
             PrimaryButtonText = UiStrings.Current[LabelKey.ServersRemove], CloseButtonText = UiStrings.Current[LabelKey.ActionCancel],
             DefaultButton = ContentDialogButton.Close
         };
+        AutomationProperties.SetName(dialog, title);
         if (await dialog.ShowDismissibleAsync() != ContentDialogResult.Primary || !IsLoaded || selected == null) return;
         bool removed = false;
         await RunAsync(async ct =>

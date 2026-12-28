@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Nuvio.Application.Localization;
@@ -73,7 +74,7 @@ public sealed partial class CloudView : UserControl, IBackTarget, ITitleBarSearc
         Grid.SetRow(Provider, compact ? 1 : 0);
         Grid.SetColumn(Provider, compact ? 0 : 1);
         Grid.SetColumnSpan(Provider, compact ? 3 : 1);
-        Provider.Margin = compact ? new Thickness(0, 8, 0, 0) : new Thickness(0);
+        Provider.Margin = compact ? new Thickness(0, DesignMetrics.Size("SpaceS"), 0, 0) : new Thickness(0);
     }
 
     private void Closed(object sender, RoutedEventArgs e)
@@ -231,9 +232,12 @@ public sealed partial class CloudView : UserControl, IBackTarget, ITitleBarSearc
         if (!IsLoaded || dialog != null) return ContentDialogResult.None;
         dialog = new ContentDialog
         {
-            Title = title, XamlRoot = XamlRoot, Content = content, PrimaryButtonText = primary,
+            Style = DesignMetrics.Style("SystemSettingsDialog"),
+            Title = new TextBlock { Style = DesignMetrics.Style("DialogHeading"), Text = title },
+            XamlRoot = XamlRoot, Content = content, PrimaryButtonText = primary,
             SecondaryButtonText = secondary, CloseButtonText = UiStrings.Current[LabelKey.ActionCancel], DefaultButton = ContentDialogButton.Close
         };
+        AutomationProperties.SetName(dialog, title);
         try { return await dialog.ShowDismissibleAsync(); }
         finally { dialog = null; }
     }
@@ -275,14 +279,18 @@ public sealed partial class CloudView : UserControl, IBackTarget, ITitleBarSearc
                 Run(async ct => await ShowAsync(await cloud.DisconnectAsync(provider, ct), ct));
             return;
         }
-        var key = new PasswordBox { Header = "API key or access token", MaxLength = 4096 };
-        var client = new TextBox { Header = "Client ID for device sign-in", MaxLength = 256,
-            Visibility = provider == CloudProvider.Premiumize ? Visibility.Visible : Visibility.Collapsed };
-        var content = new StackPanel { Spacing = 12, Children = { key, client, new TextBlock
+        var key = new PasswordBox { Style = DesignMetrics.Style("DialogPasswordBox"), Header = "API key or access token", MaxLength = 4096 };
+        var client = new TextBox
         {
-            Text = "Enter a key or request a device code. Windows protects this connection for this profile.",
-            TextWrapping = TextWrapping.Wrap
-        } } };
+            Style = DesignMetrics.Style("DialogTextBox"), Header = "Client ID for device sign-in", MaxLength = 256,
+            Visibility = provider == CloudProvider.Premiumize ? Visibility.Visible : Visibility.Collapsed
+        };
+        var hint = new TextBlock
+        {
+            Style = DesignMetrics.Style("SecondaryBody"),
+            Text = "Enter a key or request a device code. Windows protects this connection for this profile."
+        };
+        var content = new StackPanel { Spacing = DesignMetrics.Size("SpaceM"), Children = { key, client, hint } };
         var choice = await PromptAsync("Connect " + (provider == CloudProvider.Torbox ? "TorBox" : "Premiumize"),
             content, "Use key", "Device code");
         if (choice == ContentDialogResult.Primary)
@@ -302,10 +310,10 @@ public sealed partial class CloudView : UserControl, IBackTarget, ITitleBarSearc
 
     private async void Debrid(object sender, RoutedEventArgs e)
     {
-        var source = new TextBox { Header = "Magnet or torrent hash", MaxLength = 8192 };
-        var hint = new TextBlock { Text = "Only the torrent hash is sent to your provider.", TextWrapping = TextWrapping.Wrap };
-        if (await PromptAsync("Check debrid cache", new StackPanel { Spacing = 12, Children = { source, hint } },
-            "Check") != ContentDialogResult.Primary) return;
+        var source = new TextBox { Style = DesignMetrics.Style("DialogTextBox"), Header = "Magnet or torrent hash", MaxLength = 8192 };
+        var hint = new TextBlock { Style = DesignMetrics.Style("SecondaryBody"), Text = "Only the torrent hash is sent to your provider." };
+        var form = new StackPanel { Spacing = DesignMetrics.Size("SpaceM"), Children = { source, hint } };
+        if (await PromptAsync("Check debrid cache", form, "Check") != ContentDialogResult.Primary) return;
         Run(async ct =>
         {
             var match = await cloud.IsCachedAsync(source.Text, ct);

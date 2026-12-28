@@ -136,8 +136,8 @@ public sealed partial class CalendarView : UserControl, IBackTarget, ITitleBarSe
         Grid.SetRow(Agenda, narrow ? 1 : 0);
         Grid.SetColumnSpan(Agenda, narrow ? 2 : 1);
         Grid.SetColumnSpan(MonthPanel, narrow ? 2 : 1);
-        Agenda.Margin = narrow ? new(0, 16, 0, 0) : new(24, 0, 0, 0);
-        Shell.Padding = new(narrow ? 12 : 28, 18, narrow ? 12 : 28, 20);
+        Agenda.Margin = narrow ? new(0, DesignMetrics.Size("SpaceL"), 0, 0) : new(DesignMetrics.Size("SpaceXXL"), 0, 0, 0);
+        Shell.Padding = narrow ? new Thickness(DesignMetrics.Size("SpaceM")) : (Thickness)App.Current.Resources["PagePadding"];
         MonthGrid.Height = Math.Clamp(narrow ? args.NewSize.Width * 0.68 : args.NewSize.Height - 192, 352, 780);
     }
 
@@ -162,7 +162,7 @@ public sealed partial class CalendarView : UserControl, IBackTarget, ITitleBarSe
             var label = new TextBlock
             {
                 Text = format.AbbreviatedDayNames[(i + (int)format.FirstDayOfWeek) % 7],
-                Foreground = Color("SecondaryText"), FontSize = 13, HorizontalAlignment = HorizontalAlignment.Center
+                Style = DesignMetrics.Style("CaptionText"), HorizontalAlignment = HorizontalAlignment.Center
             };
             Grid.SetColumn(label, i);
             Weekdays.Children.Add(label);
@@ -206,7 +206,7 @@ public sealed partial class CalendarView : UserControl, IBackTarget, ITitleBarSe
                 Background = Color("Surface"), CornerRadius = new(4), Padding = new(3, 0, 3, 0), Margin = new(1),
                 Child = new TextBlock
                 {
-                    Text = items.Length > 1 ? $"+{items.Length - 1}" : "•", FontSize = 14,
+                    Text = items.Length > 1 ? $"+{items.Length - 1}" : "•", FontSize = DesignMetrics.Size("UtilityBodySize"),
                     FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Foreground = Color("PrimaryText")
                 },
                 HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom
@@ -218,8 +218,12 @@ public sealed partial class CalendarView : UserControl, IBackTarget, ITitleBarSe
             Margin = new(3), CornerRadius = new(12), MinWidth = 24, MinHeight = 24,
             HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
             Background = Color(today ? "Accent" : "Surface"),
-            Child = new TextBlock { Text = date.Day.ToString(), FontSize = 13, Foreground = Color(today ? "AccentForeground" : "PrimaryText"),
-                VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center }
+            Child = new TextBlock
+            {
+                Text = date.Day.ToString(), FontSize = DesignMetrics.Size("CaptionSize"),
+                Foreground = Color(today ? "AccentForeground" : "PrimaryText"),
+                VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center
+            }
         });
         var button = new ChoiceButton
         {

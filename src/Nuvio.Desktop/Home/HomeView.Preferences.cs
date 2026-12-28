@@ -24,6 +24,10 @@ public sealed partial class HomeView
     {
         if (!IsLoaded || model.Lifetime.IsCancellationRequested) return;
         var background = ProfileAppearance.Apply(model.Settings.Current);
+        UpdateTitleArtwork();
+        var contrast = ProfileAppearance.Contrast.HighContrast;
+        HeadingShadow.Visibility = SynopsisShadow.Visibility = contrast ? Visibility.Collapsed : Visibility.Visible;
+        Dots.Background = CompactPager.Background = contrast ? Brush("BackdropScrim") : null;
         foreach (var rectangle in Artwork.Children.OfType<Rectangle>())
         {
             if (rectangle.Fill is not LinearGradientBrush gradient) continue;
@@ -34,6 +38,14 @@ public sealed partial class HomeView
             }
         }
         RefreshSearches();
+    }
+
+    private void UpdateTitleArtwork()
+    {
+        // Artwork cannot follow the user's contrast colors. Show the accessible text title instead.
+        var contrast = ProfileAppearance.Contrast.HighContrast;
+        TitleArtwork.Visibility = contrast ? Visibility.Collapsed : Visibility.Visible;
+        TextHeading.Visibility = contrast || TitleArtwork.Height == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void ClearSearches(object sender, RoutedEventArgs args) => UpdateSearches(null);
@@ -67,9 +79,8 @@ public sealed partial class HomeView
         {
             var chip = new Button
             {
-                Style = (Style)Microsoft.UI.Xaml.Application.Current.Resources["DialogAction"],
-                Content = new TextBlock { Text = text, MaxWidth = 190, TextTrimming = TextTrimming.CharacterEllipsis },
-                Padding = new Thickness(16, 0, 16, 0)
+                Style = DesignMetrics.Style("FilterPill"),
+                Content = new TextBlock { Text = text, MaxWidth = 190, TextTrimming = TextTrimming.CharacterEllipsis }
             };
             AutomationProperties.SetName(chip, text);
             chip.Click += (_, _) =>

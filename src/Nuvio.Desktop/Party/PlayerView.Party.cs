@@ -29,15 +29,14 @@ public sealed partial class PlayerView
             partyPanel = new PartyPanel(party);
             partyPanel.MicrophoneChanged += active => LiveMic.Visibility = VisibleWhen(active);
         }
+        var styles = Microsoft.UI.Xaml.Application.Current.Resources;
         partyDialog = new ContentDialog
         {
+            Style = (Style)styles["SystemSettingsDialog"],
             XamlRoot = XamlRoot,
-            Title = UiStrings.Current[LabelKey.PartyTitle],
+            Title = new TextBlock { Text = UiStrings.Current[LabelKey.PartyTitle], Style = (Style)styles["DialogHeading"] },
             Content = partyPanel,
-            CloseButtonText = UiStrings.Current[LabelKey.ActionBack],
-            CloseButtonStyle = (Style)Microsoft.UI.Xaml.Application.Current.Resources["DialogAction"],
-            CornerRadius = new(20),
-            RequestedTheme = ElementTheme.Dark
+            CloseButtonText = UiStrings.Current[LabelKey.ActionBack]
         };
         try { await partyDialog.ShowDismissibleAsync(); }
         catch (System.Runtime.InteropServices.COMException) when (_detached) { }

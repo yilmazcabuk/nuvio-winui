@@ -1,0 +1,149 @@
+<UserControl
+    x:Class="Nuvio.Desktop.DesignGallery"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Style="{StaticResource NuvioPage}">
+    <UserControl.Resources>
+        <Style x:Key="Legend" TargetType="TextBlock" BasedOn="{StaticResource CaptionText}">
+            <Setter Property="CharacterSpacing" Value="100"/>
+            <Setter Property="FontFamily" Value="{StaticResource StrongFace}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+    </UserControl.Resources>
+    <StackPanel Background="{StaticResource Surface}" Padding="32,24" Spacing="{StaticResource SpaceXXL}">
+        <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="{StaticResource SpaceXL}">
+            <Image Source="ms-appx:///Assets/Wordmark.png" Height="34" AutomationProperties.Name="Nuvio"/>
+            <Border Grid.Column="1" Background="{StaticResource FineBorder}" Width="1" Height="26"/>
+            <TextBlock Grid.Column="2" Style="{StaticResource PageHeading}" Text="Design system"/>
+            <CheckBox Grid.Column="3" x:Name="Black" Style="{StaticResource DialogCheck}" Content="Pure black" Click="ChangeTheme"/>
+            <ComboBox Grid.Column="4" x:Name="Palette" Width="164" Style="{StaticResource DialogChoice}"
+                      AutomationProperties.Name="Profile theme" SelectionChanged="ChangeTheme">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceS}">
+                            <Ellipse Width="14" Height="14" Fill="{Binding Swatch}"/>
+                            <TextBlock Text="{Binding Label}"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+        </Grid>
+
+        <Grid Style="{StaticResource MediaTile}">
+            <!-- Original vector backdrop. The scene has its own colors, like cover art in the app. -->
+            <Viewbox IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw">
+                <Canvas Width="1056" Height="248">
+                    <Canvas.Clip>
+                        <RectangleGeometry Rect="0,0,1056,248"/>
+                    </Canvas.Clip>
+                    <Canvas.Background>
+                        <LinearGradientBrush EndPoint="0,1">
+                            <GradientStop Color="#252B68"/>
+                            <GradientStop Color="#8574BE" Offset=".30"/>
+                            <GradientStop Color="#F7A2A5" Offset=".52"/>
+                            <GradientStop Color="#F9BC96" Offset=".64"/>
+                            <GradientStop Color="#67468D" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Canvas.Background>
+                    <Ellipse Width="400" Height="400" Canvas.Left="530" Canvas.Top="-110">
+                        <Ellipse.Fill>
+                            <RadialGradientBrush>
+                                <GradientStop Color="#FFF6B1" Offset="0"/>
+                                <GradientStop Color="#70FFB381" Offset=".35"/>
+                                <GradientStop Color="#00FFB381" Offset="1"/>
+                            </RadialGradientBrush>
+                        </Ellipse.Fill>
+                    </Ellipse>
+                    <Path Fill="#E4E8FF" Data="M554 33h2v2h-2z M827 40h1.5v1.5h-1.5z M934 49h1v1h-1z M876 22h2v2h-2z M631 62h1v1h-1z M528 78h1v1h-1z M983 17h1v1h-1z M793 11h1v1h-1z M660 21h1v1h-1z M617 39h1v1h-1z M476 17h2v2h-2z M505 52h1v1h-1z M858 61h1v1h-1z"/>
+                    <Ellipse Width="104" Height="104" Canvas.Left="678" Canvas.Top="44" Fill="#FFF3CB"/>
+                    <Path Fill="#67FFE1CE" Data="M745 85l47 -3 25 -4 57 5z M514 64l72 -6 24 4 76 2z M600 100l99 -5 69 4z M831 55l56 -3 32 3z"/>
+                    <Path Fill="#A66EA1" Data="M0 93L420 72 485 108 520 102 579 129 624 112 645 116 668 111 706 126 730 119 756 125 817 90 870 108 951 75 1056 90V169H0Z"/>
+                    <Path Fill="#764F91" Data="M0 105L510 94 546 103 612 134 638 130 690 148 738 142 763 134 790 128 860 89 880 96 965 53 1056 126V165H0Z"/>
+                    <Path Fill="#563E7D" Data="M0 56L458 64 491 86 515 90 569 120 622 142 700 158 786 151 859 115 883 108 936 75 1040 91 1056 89V166H0Z"/>
+                    <Path Data="M0 158H1056V248H0Z">
+                        <Path.Fill>
+                            <LinearGradientBrush StartPoint="0.65,0" EndPoint="0.69,1">
+                                <GradientStop Color="#FBB19F"/>
+                                <GradientStop Color="#9578C0" Offset=".40"/>
+                                <GradientStop Color="#394183" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Path.Fill>
+                    </Path>
+                    <Path Fill="#C8FFE0B6" Data="M667 159H780L697 162 740 163 668 164Z M706 167h58l-46 2Z M676 173l66 -1 -25 3Z M724 180h63l-29 2Z M663 184l73 -1 -38 3Z M711 190h42l-39 2Z M751 201h37l-26 1Z M681 198h29l-20 1Z"/>
+                    <Path Fill="#363368" Data="M0 2L378 9 503 80 541 105 614 129 651 148 702 160 533 165 620 176 470 207H0Z M1056 55L1013 69 964 106 928 115 866 143 779 160 850 163 894 168 1056 171Z"/>
+                    <Path Fill="#1A214A" Data="M0 0H337L429 75 485 104 534 144 624 169 557 177 660 192 486 222H0Z M1056 42L992 91 967 119 907 148 866 156 830 169 878 176 805 186 976 222H1056Z"/>
+                    <Path Fill="#0F142D" Data="M1056 77L1013 127 1011 120 1000 141 980 147 967 162 942 170 896 181 849 205 763 227 701 248H1056Z M0 48L466 140 498 170 510 173 537 191 598 209 685 248H0Z"/>
+                    <Path Fill="#0F142D" Data="M974 165l12 -30 -6 3 9 -23 7 20 -4 -2 10 27Z M999 152l11 -24 -4 2 8 -19 -4 2 6 -22 9 22 -5 -2 8 20 -4 -2 10 22Z M923 180l7 -17 -3 2 6 -16 6 15 -3 -2 7 14Z M949 174l8 -19 -4 1 6 -19 8 18 -4 -1 7 15Z M502 192l13 -28 -5 2 8 -20 8 20 -4 -1 10 27Z"/>
+                    <Path Stroke="#26234B" StrokeThickness="1.4" Data="M812 73q6 0 8 4q1 -5 8 -6 M839 82q4 -1 6 2q1 -3 5 -4 M802 89q4 -1 6 2q1 -3 5 -4"/>
+                    <Rectangle Width="1056" Height="248">
+                        <Rectangle.Fill>
+                            <LinearGradientBrush EndPoint="1,0">
+                                <GradientStop Color="#FF0E1123"/>
+                                <GradientStop Color="#F50E1123" Offset=".22"/>
+                                <GradientStop Color="#000E1123" Offset=".64"/>
+                            </LinearGradientBrush>
+                        </Rectangle.Fill>
+                    </Rectangle>
+                </Canvas>
+            </Viewbox>
+            <Border Background="{StaticResource BackdropScrim}" IsHitTestVisible="False"/>
+            <StackPanel Margin="36,0" VerticalAlignment="Center" HorizontalAlignment="Left" MaxWidth="510">
+                <TextBlock Style="{StaticResource Legend}" Text="ADVENTURE    /    1 H 48 MIN"/>
+                <TextBlock x:Name="Feature" Text="After Sundown" Style="{StaticResource MediaHeading}" MaxLines="1"/>
+                <TextBlock Text="A last crossing before the valley falls silent." Style="{StaticResource MediaSynopsis}"/>
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceM}" Margin="0,22,0,0">
+                    <Button x:Name="Play" Style="{StaticResource HeroButton}" Click="PlayClick" AutomationProperties.Name="Play">
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceS}">
+                            <FontIcon x:Name="PlayIcon" Glyph="&#xE768;" FontSize="16"/>
+                            <TextBlock x:Name="PlayText" Text="Play"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource HeroSecondaryButton}" Content="View details" Click="OpenDetails"/>
+                </StackPanel>
+            </StackPanel>
+            <ProgressBar x:Name="Progress" Value="34" VerticalAlignment="Bottom" Style="{StaticResource ArtworkProgress}"/>
+        </Grid>
+
+        <StackPanel Spacing="{StaticResource SpaceM}">
+            <TextBlock Text="COLOR ROLES" Style="{StaticResource Legend}"/>
+            <Grid x:Name="Colors" ColumnSpacing="{StaticResource SpaceM}"/>
+        </StackPanel>
+        <Border Style="{StaticResource DividerLine}"/>
+        <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="32">
+            <StackPanel Spacing="{StaticResource SpaceM}">
+                <TextBlock Text="JETBRAINS SANS" Style="{StaticResource Legend}"/>
+                <Grid x:Name="TypeScale" ColumnDefinitions="*,Auto" RowSpacing="{StaticResource SpaceS}"/>
+            </StackPanel>
+            <Border Grid.Column="1" Width="1" Background="{StaticResource FineBorder}"/>
+            <StackPanel Grid.Column="2" Spacing="{StaticResource SpaceM}">
+                <TextBlock Text="CONTROLS" Style="{StaticResource Legend}"/>
+                <Border Style="{StaticResource SettingsCard}">
+                    <StackPanel>
+                        <Grid Style="{StaticResource SettingsRow}" ColumnDefinitions="*,Auto">
+                            <StackPanel>
+                                <TextBlock Text="Show progress" Style="{StaticResource FieldLabel}"/>
+                                <TextBlock Text="Display the playback position on the cover." Style="{StaticResource CaptionText}"/>
+                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1" x:Name="Track" Style="{StaticResource SettingsSwitch}"
+                                          AutomationProperties.Name="Show progress" IsOn="True" Toggled="ShowProgress"/>
+                        </Grid>
+                        <Border Style="{StaticResource DividerLine}"/>
+                        <Grid Style="{StaticResource SettingsRow}" ColumnDefinitions="*,Auto">
+                            <TextBox x:Name="Editor" Style="{StaticResource DialogTextBox}" Text="After Sundown" MaxLength="24"
+                                     AutomationProperties.Name="Preview title"/>
+                            <Button x:Name="Save" Grid.Column="1" Style="{StaticResource DialogPrimaryAction}" Content="Apply title"
+                                    Width="112" Click="ApplyTitle"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource SpaceM}">
+                    <Button Style="{StaticResource RoundIconButton}" Click="Reset" ToolTipService.ToolTip="Reset preview"
+                            AutomationProperties.Name="Reset preview"><FontIcon Glyph="&#xE72C;" FontSize="16"/></Button>
+                    <TextBlock x:Name="Status" Grid.Column="1" Style="{StaticResource SecondaryBody}" VerticalAlignment="Center"
+                               AutomationProperties.LiveSetting="Polite" Text="Preview changes stay in this window."/>
+                    <Button Grid.Column="2" Style="{StaticResource DialogAction}" Content="Open dialog" Padding="16,0" Click="OpenDetails"/>
+                </Grid>
+            </StackPanel>
+        </Grid>
+    </StackPanel>
+</UserControl>

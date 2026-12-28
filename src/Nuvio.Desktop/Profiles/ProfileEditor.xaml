@@ -4,22 +4,21 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:loc="using:Nuvio.Desktop.Localization"
     xmlns:art="using:Nuvio.Desktop.Artwork"
-    RequestedTheme="Dark" FontFamily="{StaticResource BodyFace}" Background="{StaticResource ElevatedSurface}" CornerRadius="20"
-    PrimaryButtonStyle="{StaticResource DialogAction}" CloseButtonStyle="{StaticResource DialogAction}"
+    Style="{StaticResource SystemSettingsDialog}"
     CloseButtonText="{loc:Label Key=ActionCancel}" PrimaryButtonText="{loc:Label Key=ActionSave}" PrimaryButtonClick="Validate">
     <StackPanel x:Name="Fields" Spacing="14" MinWidth="254" Padding="5">
-        <ComboBox x:Name="ActionPicker" HorizontalAlignment="Stretch" CornerRadius="12" DisplayMemberPath="Name"
+        <ComboBox x:Name="ActionPicker" Style="{StaticResource DialogChoice}" DisplayMemberPath="Name"
                   AutomationProperties.AutomationId="ProfileAction" AutomationProperties.Name="Action"
                   SelectionChanged="ActionChanged"/>
         <StackPanel x:Name="IdentityPanel" Spacing="14">
-            <TextBox x:Name="ProfileName" Header="{loc:Label Key=ProfileNamePlaceholder}" CornerRadius="12" MaxLength="128"
+            <TextBox x:Name="ProfileName" Header="{loc:Label Key=ProfileNamePlaceholder}" Style="{StaticResource DialogTextBox}" MaxLength="128"
                      IsSpellCheckEnabled="False" AutomationProperties.AutomationId="ProfileName"/>
-            <ComboBox x:Name="Avatars" Header="{loc:Label Key=ProfileChooseAvatar}" HorizontalAlignment="Stretch" CornerRadius="12"
+            <ComboBox x:Name="Avatars" Header="{loc:Label Key=ProfileChooseAvatar}" Style="{StaticResource DialogChoice}"
                       AutomationProperties.AutomationId="ProfileAvatar">
                 <ComboBox.ItemTemplate>
                     <DataTemplate>
-                        <StackPanel Orientation="Horizontal" Spacing="12">
-                            <Grid CornerRadius="16" Height="32" Width="32" Background="#2A2A30">
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceM}">
+                            <Grid CornerRadius="16" Height="32" Width="32" Background="{StaticResource PosterSurface}">
                                 <FontIcon Glyph="&#xE77B;" FontSize="16"/>
                                 <art:CoverImage BuiltInServer="{Binding BuiltInServer}" SourcePath="{Binding Url}" DecodeWidth="80"/>
                             </Grid>
@@ -28,11 +27,11 @@
                     </DataTemplate>
                 </ComboBox.ItemTemplate>
             </ComboBox>
-            <ComboBox x:Name="Colors" Header="Profile color" HorizontalAlignment="Stretch" CornerRadius="12"
+            <ComboBox x:Name="Colors" Header="Profile color" Style="{StaticResource DialogChoice}"
                       AutomationProperties.AutomationId="ProfileColor">
                 <ComboBox.ItemTemplate>
                     <DataTemplate>
-                        <StackPanel Orientation="Horizontal" Spacing="12">
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceM}">
                             <Ellipse Width="20" Height="20" Fill="{Binding Brush}"/>
                             <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
                         </StackPanel>
@@ -40,12 +39,12 @@
                 </ComboBox.ItemTemplate>
             </ComboBox>
             <ComboBox x:Name="Backgrounds" Header="{loc:Label Key=ProfileChooseBackground}" PlaceholderText="Loading backgrounds…"
-                      HorizontalAlignment="Stretch" CornerRadius="12" AutomationProperties.AutomationId="ProfileBackground"
+                      Style="{StaticResource DialogChoice}" AutomationProperties.AutomationId="ProfileBackground"
                       SelectionChanged="BackgroundChanged" IsEnabled="False">
                 <ComboBox.ItemTemplate>
                     <DataTemplate>
-                        <StackPanel Orientation="Horizontal" Spacing="12">
-                            <Grid Height="45" Width="80" CornerRadius="8">
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceM}">
+                            <Grid Height="45" Width="80" CornerRadius="{StaticResource UtilityOverlayCorner}">
                                 <Grid.Background>
                                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
                                         <GradientStop Color="#213A51"/>
@@ -60,20 +59,19 @@
                 </ComboBox.ItemTemplate>
             </ComboBox>
         </StackPanel>
-        <StackPanel x:Name="DeletePanel" Visibility="Collapsed" Spacing="12">
+        <StackPanel x:Name="DeletePanel" Visibility="Collapsed" Spacing="{StaticResource SpaceM}">
             <TextBlock x:Name="DeleteWarning" TextWrapping="Wrap" Foreground="{StaticResource ErrorText}"/>
-            <CheckBox x:Name="ConfirmDelete" Content="{loc:Label Key=ProfileDeleteTitle}" AutomationProperties.AutomationId="ConfirmDeleteProfile"/>
+            <CheckBox x:Name="ConfirmDelete" Style="{StaticResource DialogCheck}" Content="{loc:Label Key=ProfileDeleteTitle}" AutomationProperties.AutomationId="ConfirmDeleteProfile"/>
         </StackPanel>
         <PasswordBox x:Name="CurrentPin" Header="{loc:Label Key=ProfileEnterCurrentPin}" InputScope="NumericPin" PasswordRevealMode="Hidden"
-                     MaxLength="4" CornerRadius="12" AutomationProperties.AutomationId="CurrentProfilePin"/>
+                     MaxLength="4" Style="{StaticResource DialogPasswordBox}" AutomationProperties.AutomationId="CurrentProfilePin"/>
         <StackPanel x:Name="PinPanel" Visibility="Collapsed" Spacing="14">
             <PasswordBox x:Name="NewPin" Header="{loc:Label Key=ProfileEnterNewPin}" InputScope="NumericPin" PasswordRevealMode="Hidden"
-                         MaxLength="4" CornerRadius="12" AutomationProperties.AutomationId="NewProfilePin"/>
+                         MaxLength="4" Style="{StaticResource DialogPasswordBox}" AutomationProperties.AutomationId="NewProfilePin"/>
             <PasswordBox x:Name="ConfirmPin" Header="{loc:Label Key=WindowsConfirmPin}" InputScope="NumericPin" PasswordRevealMode="Hidden"
-                         MaxLength="4" CornerRadius="12" AutomationProperties.AutomationId="ConfirmProfilePin"/>
+                         MaxLength="4" Style="{StaticResource DialogPasswordBox}" AutomationProperties.AutomationId="ConfirmProfilePin"/>
         </StackPanel>
         <ProgressBar x:Name="Saving" Visibility="Collapsed" IsIndeterminate="True"/>
-        <TextBlock x:Name="Error" Visibility="Collapsed" Foreground="{StaticResource ErrorText}" TextWrapping="Wrap"
-                   AutomationProperties.LiveSetting="Polite"/>
+        <TextBlock x:Name="Error" Visibility="Collapsed" Style="{StaticResource ErrorMessage}"/>
     </StackPanel>
 </ContentDialog>

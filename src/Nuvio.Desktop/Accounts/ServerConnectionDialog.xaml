@@ -12,9 +12,8 @@
         <TextBlock Text="{loc:Label Key=WindowsServerConnection}" Style="{StaticResource DialogHeading}"/>
     </ContentDialog.Title>
     <ScrollViewer x:Name="Editor" MaxWidth="480" HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
-        <StackPanel Spacing="12" Padding="0,6,0,10">
-            <TextBlock x:Name="AddressLabel" Text="{loc:Label Key=WindowsServerAddress}"
-                       FontFamily="{StaticResource StrongFace}" FontSize="15.12" TextWrapping="Wrap"/>
+        <StackPanel Spacing="{StaticResource SpaceM}" Padding="0,6,0,10">
+            <TextBlock x:Name="AddressLabel" Text="{loc:Label Key=WindowsServerAddress}" Style="{StaticResource FieldLabel}"/>
             <Border Style="{StaticResource AuthField}" Height="52">
                 <TextBox x:Name="Address" Style="{StaticResource AuthTextBox}" InputScope="Url"
                          PlaceholderText="https://…" FlowDirection="LeftToRight"
@@ -24,15 +23,14 @@
             <StackPanel Style="{StaticResource DialogCard}" Spacing="6">
                 <CheckBox x:Name="Remember" Content="{loc:Label Key=WindowsServerRemember}"
                           Style="{StaticResource DialogCheck}" AutomationProperties.AutomationId="RememberAccount"/>
-                <TextBlock Text="{loc:Label Key=WindowsServerLegacyHint}" TextWrapping="Wrap"
-                           Foreground="{StaticResource SecondaryText}" FontSize="14.04" LineHeight="20"/>
+                <TextBlock Text="{loc:Label Key=WindowsServerLegacyHint}" Style="{StaticResource SecondaryBody}" LineHeight="20"/>
             </StackPanel>
             <StackPanel x:Name="SavedSession" Visibility="Collapsed" Spacing="10">
-                <TextBlock Text="{loc:Label Key=WindowsServerReplaceWarning}" TextWrapping="Wrap" FontSize="14.04"/>
+                <TextBlock Text="{loc:Label Key=WindowsServerReplaceWarning}" Style="{StaticResource BodyText}"/>
                 <Button x:Name="ForgetButton" Style="{StaticResource DialogAction}" Content="{loc:Label Key=WindowsServerForget}"
                         AutomationProperties.AutomationId="ForgetSignIn" Click="Forget"/>
             </StackPanel>
-            <TextBlock x:Name="Status" Visibility="Collapsed" TextWrapping="Wrap" FontSize="14.04"
+            <TextBlock x:Name="Status" Visibility="Collapsed" Style="{StaticResource BodyText}"
                        AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="ServerStatus"/>
         </StackPanel>
     </ScrollViewer>

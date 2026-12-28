@@ -6,12 +6,8 @@
     FontFamily="{StaticResource BodyFace}" Foreground="{StaticResource PrimaryText}">
     <UserControl.Resources>
         <!-- Solar Linear, https://solar-icons.dev/ (CC BY 4.0). -->
-        <Style x:Key="FieldIcon" TargetType="Path">
+        <Style x:Key="FieldIcon" TargetType="Path" BasedOn="{StaticResource LineIcon}">
             <Setter Property="Stroke" Value="{StaticResource MutedText}"/>
-            <Setter Property="StrokeThickness" Value="1.5"/>
-            <Setter Property="StrokeLineJoin" Value="Round"/>
-            <Setter Property="StrokeStartLineCap" Value="Round"/>
-            <Setter Property="StrokeEndLineCap" Value="Round"/>
         </Style>
     </UserControl.Resources>
     <Grid x:Name="Backdrop" SizeChanged="Resize" Margin="{Binding BackdropMargin, Source={StaticResource TitleBarLayout}}"
@@ -116,24 +112,16 @@
                                 </Button>
                             </Grid>
                         </Border>
-                        <TextBlock x:Name="PasswordHint" Text="{loc:Label Key=WindowsPasswordLength}" Foreground="{StaticResource SecondaryText}"
-                                   Visibility="Collapsed" Margin="0,8,0,0" TextWrapping="Wrap"/>
-                        <TextBlock x:Name="Validation" Foreground="{StaticResource ErrorText}" Visibility="Collapsed"
-                                   TextWrapping="Wrap" Margin="0,12,0,0" AutomationProperties.LiveSetting="Polite"/>
-                        <TextBlock x:Name="SignInError" Text="{Binding Error}" Foreground="{StaticResource ErrorText}" Visibility="{Binding HasError}"
-                                   TextWrapping="Wrap" Margin="0,12,0,0" AutomationProperties.LiveSetting="Polite"/>
+                        <TextBlock x:Name="PasswordHint" Text="{loc:Label Key=WindowsPasswordLength}" Style="{StaticResource SecondaryBody}"
+                                   Visibility="Collapsed" Margin="0,8,0,0"/>
+                        <TextBlock x:Name="Validation" Style="{StaticResource ErrorMessage}" Visibility="Collapsed" Margin="0,12,0,0"/>
+                        <TextBlock x:Name="SignInError" Text="{Binding Error}" Style="{StaticResource ErrorMessage}"
+                                   Visibility="{Binding HasError}" Margin="0,12,0,0"/>
                         <TextBlock Visibility="{Binding SigningUp}" Margin="0,14,0,0" TextWrapping="Wrap">
                             <Run Text="{loc:Label Key=ComposeAuthTermsPrefix}"/> <Hyperlink NavigateUri="https://nuvio.tv/terms"><Run Text="{loc:Label Key=ComposeAuthTermsLink}"/></Hyperlink>
                         </TextBlock>
                         <Button x:Name="SubmitButton" Style="{StaticResource PrimaryButton}" Content="{Binding SubmitLabel}" Margin="0,24,0,0"
-                                Visibility="{Binding ShowPasswordFields}" AutomationProperties.AutomationId="Submit" Click="Submit" IsEnabled="{Binding CanSubmit}">
-                            <Button.Resources>
-                                <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#E4E4E5"/>
-                                <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#111111"/>
-                                <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#CACACC"/>
-                                <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#111111"/>
-                            </Button.Resources>
-                        </Button>
+                                Visibility="{Binding ShowPasswordFields}" AutomationProperties.AutomationId="Submit" Click="Submit" IsEnabled="{Binding CanSubmit}"/>
                         <Button Style="{StaticResource NuvioButton}" Visibility="{Binding ShowRetry}" Content="{loc:Label Key=ActionRetry}"
                                 AutomationProperties.AutomationId="RetryRestore" Click="RetryRestore" Margin="0,12,0,0"/>
                         <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Center" Margin="0,16,0,0"

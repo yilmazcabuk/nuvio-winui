@@ -135,9 +135,9 @@ internal sealed partial class ProfileBrowser
             if (code != null) panel.Prefill(code);
             var dialog = new ContentDialog
             {
-                XamlRoot = screen.XamlRoot, RequestedTheme = ElementTheme.Dark, Content = panel,
-                CloseButtonText = UiStrings.Current[LabelKey.ActionDone], CornerRadius = new(20),
-                CloseButtonStyle = (Style)Microsoft.UI.Xaml.Application.Current.Resources["DialogAction"]
+                XamlRoot = screen.XamlRoot, Content = panel,
+                CloseButtonText = UiStrings.Current[LabelKey.ActionDone],
+                Style = DesignMetrics.Style("SystemSettingsDialog")
             };
             home.SetCovered(true);
             try { await home.ShowProfileDialogAsync(dialog); }

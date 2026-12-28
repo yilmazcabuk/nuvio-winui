@@ -1,4 +1,3 @@
-using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Nuvio.Application.Downloads;
 using Nuvio.Application.Localization;
@@ -10,24 +9,34 @@ public sealed partial class DownloadsView
 {
     private async Task AddUsenetAsync()
     {
-        var title = new TextBox { Header = "Title", MaxLength = 256 };
+        var field = DesignMetrics.Style("DialogTextBox");
+        var check = DesignMetrics.Style("DialogCheck");
+        var title = new TextBox { Style = field, Header = "Title", MaxLength = 256 };
         var links = new TextBox
         {
+            Style = field,
             Header = "NZB links in preferred order", PlaceholderText = "One HTTPS link per line",
             AcceptsReturn = true, MaxHeight = 100, MaxLength = 32000
         };
-        var host = new TextBox { Header = "News server", PlaceholderText = "Host name", MaxLength = 256 };
-        var port = new TextBox { Header = "TLS port", Text = "563", MaxLength = 5 };
-        var user = new TextBox { Header = UiStrings.Current[LabelKey.ServersUsername], MaxLength = 256 };
-        var password = new PasswordBox { Header = UiStrings.Current[LabelKey.ComposeAuthPassword], MaxLength = 512 };
-        var fallback = new CheckBox { Content = "Try the next release if unavailable" };
-        var rank = new CheckBox { Content = "Prefer higher resolutions" };
+        var host = new TextBox { Style = field, Header = "News server", PlaceholderText = "Host name", MaxLength = 256 };
+        var port = new TextBox { Style = field, Header = "TLS port", Text = "563", MaxLength = 5 };
+        var user = new TextBox { Style = field, Header = UiStrings.Current[LabelKey.ServersUsername], MaxLength = 256 };
+        var password = new PasswordBox
+        {
+            Style = DesignMetrics.Style("DialogPasswordBox"), Header = UiStrings.Current[LabelKey.ComposeAuthPassword], MaxLength = 512
+        };
+        var fallback = new CheckBox { Style = check, Content = "Try the next release if unavailable" };
+        var rank = new CheckBox { Style = check, Content = "Prefer higher resolutions" };
         var form = new StackPanel
         {
-            Spacing = 10,
+            Spacing = DesignMetrics.Size("SpaceM"),
             Children =
             {
-                new TextBlock { Text = "For unarchived yEnc video. Windows protects the saved login for your news server.", TextWrapping = TextWrapping.Wrap },
+                new TextBlock
+                {
+                    Style = DesignMetrics.Style("SecondaryBody"),
+                    Text = "For unarchived yEnc video. Windows protects the saved login for your news server."
+                },
                 title, links, host, port, user, password, rank, fallback
             }
         };

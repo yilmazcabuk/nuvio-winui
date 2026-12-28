@@ -9,19 +9,18 @@ public sealed partial class DownloadsView
 {
     private async Task AddTorrentAsync()
     {
-        var title = new TextBox { Header = "Title", MaxLength = 256 };
-        var url = new TextBox { Header = "Torrent URL or magnet link", MaxLength = 8192 };
-        var index = new TextBox { Header = "File index (optional)", PlaceholderText = "Largest video", MaxLength = 5 };
-        var stream = new CheckBox { Content = "Stream now instead of saving offline" };
+        var field = DesignMetrics.Style("DialogTextBox");
+        var check = DesignMetrics.Style("DialogCheck");
+        var title = new TextBox { Style = field, Header = "Title", MaxLength = 256 };
+        var url = new TextBox { Style = field, Header = "Torrent URL or magnet link", MaxLength = 8192 };
+        var index = new TextBox { Style = field, Header = "File index (optional)", PlaceholderText = "Largest video", MaxLength = 5 };
+        var stream = new CheckBox { Style = check, Content = "Stream now instead of saving offline" };
         var consent = new CheckBox
         {
-            Content = new TextBlock
-            {
-                Text = "I agree to share pieces of this video. Other peers can see my IP address.",
-                TextWrapping = Microsoft.UI.Xaml.TextWrapping.Wrap
-            }
+            Style = check,
+            Content = "I agree to share pieces of this video. Other peers can see my IP address."
         };
-        var form = new StackPanel { Spacing = 12, Children = { title, url, index, stream, consent } };
+        var form = new StackPanel { Spacing = DesignMetrics.Size("SpaceM"), Children = { title, url, index, stream, consent } };
         int? selected = null;
         if (!await ConfirmAsync("Peer-to-peer video", form, "Continue", () =>
         {

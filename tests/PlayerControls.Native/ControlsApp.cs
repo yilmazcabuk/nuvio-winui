@@ -22,7 +22,7 @@ public partial class App : Microsoft.UI.Xaml.Application
         if (!layout && command is not [_, "--check-player-controls" or "--check-player-controls-rtl"
             or "--check-routes" or "--check-windows-shell" or "--check-profile-restore"
             or "--check-navigation" or "--check-navigation-rtl" or "--check-motion"
-            or "--check-updates" or "--check-updates-rtl"])
+            or "--check-updates" or "--check-updates-rtl" or "--check-design-system" or "--design-system"])
         {
             Exit();
             return;
@@ -33,10 +33,22 @@ public partial class App : Microsoft.UI.Xaml.Application
         var window = new Window { Title = "Nuvio controls test" };
         UnhandledException += (_, failure) =>
             File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "player-checks.txt"), failure.Exception.ToString());
+        if (command[1] == "--design-system")
+        {
+            DesignGallery.Show(window);
+            Environment.ExitCode = 0;
+            return;
+        }
         using var fixture = new MediaFixture();
         PlayerView? view = null;
         try
         {
+            if (command[1] == "--check-design-system")
+            {
+                await DesignGallery.CheckAsync(window, results);
+                Environment.ExitCode = 0;
+                return;
+            }
             if (layout)
             {
                 await Integration.UpdatesDialog.CheckLayoutAsync(window, results);

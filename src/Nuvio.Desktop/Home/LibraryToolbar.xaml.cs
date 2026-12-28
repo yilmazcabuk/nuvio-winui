@@ -33,7 +33,7 @@ public sealed partial class LibraryToolbar : UserControl
     private void Resize(object sender, SizeChangedEventArgs args)
     {
         var width = args.NewSize.Width;
-        Heading.FontSize = width < 520 ? 26 : 36;
+        Heading.FontSize = width < 520 ? 26 : DesignMetrics.Size("CatalogHeadingSize");
         Heading.MaxWidth = Math.Max(76, width * .44);
         Tools.RowSpacing = width < 520 ? 6 : 14;
         Count.Visibility = Show(width >= 460);

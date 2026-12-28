@@ -17,7 +17,7 @@ namespace Nuvio.Desktop.Home;
 
 public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
 {
-    private const double PagerHeight = 40;
+    private readonly double pagerHeight = DesignMetrics.Size("CommandHeight");
     private bool readingPager;
     private readonly HomeViewModel model;
     internal ProfileButton Avatar { get; }
@@ -83,10 +83,10 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         HeroImage.PictureChanged += ShowHeroImage;
         TitleArtwork.PictureChanged += available =>
         {
-            // Reserve no space for a missing logo. The text remains readable until decoding succeeds.
+            // Reserve no space until decoding succeeds. Keep this size when contrast mode hides the logo.
             TitleArtwork.Height = available ? 120 : 0;
-            TextHeading.Visibility = available ? Visibility.Collapsed : Visibility.Visible;
-            if (available && ShowingHome) DesktopMotion.Reveal(TitleArtwork);
+            UpdateTitleArtwork();
+            if (available && ShowingHome && TitleArtwork.Visibility == Visibility.Visible) DesktopMotion.Reveal(TitleArtwork);
         };
         ShadeText(Heading, HeadingShadow, 6);
         ShadeText(Synopsis, SynopsisShadow, 3);
@@ -241,16 +241,13 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         var rail = UsesSidebar ? 68 : 0;
         var content = width - rail;
         if (model.Layout.Resize(content)) ApplyCardStyle();
-        var gutter = width switch { >= 1440 => 32, >= 1024 => 28, >= 768 => 24, _ => 16 };
+        var gutter = DesignMetrics.PageGutter(width);
         var local = model.Featured?.Entry.File != null;
         var plain = local && !hasHeroArtwork && model.Shelf.Count == 1;
         var compact = width < 650;
         var shortWindow = height < 460;
         var pagerSpace = NeedsCompactPager(width) && Dots.Children.Count > 1 ? 48 : 0;
-        ViewDetails.Background = Brush(local ? "ElevatedSurface" : "Accent");
-        ViewDetails.Foreground = Brush(local ? "PrimaryText" : "AccentForeground");
-        ViewDetails.BorderBrush = Brush(local ? "FineBorder" : "Accent");
-        ViewDetails.BorderThickness = new Thickness(1);
+        ViewDetails.Style = DesignMetrics.Style(local ? "HeroSecondaryButton" : "HeroButton");
         // Interpolate the original desktop insets from 16:9 to 32:9 in logical pixels.
         var wide = plain || shortWindow ? 0 : Math.Clamp(width / height * 9 / 16 - 1, 0, 1);
         var inset = gutter + (120 - gutter) * wide;
@@ -268,7 +265,8 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         FeatureExtras.Visibility = shortWindow ? Visibility.Collapsed : Visibility.Visible;
         TitleArtwork.Width = HeroInfo.MaxWidth * .74;
         TitleArtwork.MaxHeight = shortWindow ? 56 : 120;
-        Heading.FontSize = shortWindow ? 26 : Math.Clamp(content * .055, 30, plain ? 34 : 51.84);
+        Heading.FontSize = shortWindow ? 26 : Math.Clamp(content * .055, 30,
+            plain ? DesignMetrics.Size("CatalogHeadingSize") : DesignMetrics.MediaHeadingSize);
         Heading.MaxLines = shortWindow ? 1 : plain ? 2 : 3;
         Shelves.Margin = new Thickness(rail + gutter, 14, 0, 24);
         EmptyState.Margin = new Thickness(rail + gutter, shortWindow ? 68 : 84, gutter, shortWindow ? 8 : 30);
@@ -279,12 +277,12 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
     }
 
     private bool NeedsCompactPager(double width) =>
-        width < 650 || width - (UsesSidebar ? 68 : 0) < Dots.Children.Count * PagerHeight + 464;
+        width < 650 || width - (UsesSidebar ? 68 : 0) < Dots.Children.Count * pagerHeight + 464;
 
     private void UpdatePagerVisibility()
     {
         // The pager scrolls with the hero, while the fullscreen button stays in place.
-        var top = Hero.Height - Feed.VerticalOffset - Dots.Margin.Bottom - PagerHeight;
+        var top = Hero.Height - Feed.VerticalOffset - Dots.Margin.Bottom - pagerHeight;
         var compact = NeedsCompactPager(ActualWidth);
         var visible = !compact && top >= Full.Margin.Top + Full.Height;
         var visibility = visible ? Visibility.Visible : Visibility.Collapsed;
@@ -346,8 +344,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
             {
                 var dot = new ChoiceButton
                 {
-                    Style = (Style)Microsoft.UI.Xaml.Application.Current.Resources["IconButton"],
-                    Width = PagerHeight, Height = PagerHeight, Tag = index,
+                    Style = DesignMetrics.Style("IconButton"), Tag = index,
                     Content = new Border { Background = Brush("PrimaryText"), Height = 8, CornerRadius = new(4) }
                 };
                 dot.Click += (_, _) => SelectFeatured((int)dot.Tag);

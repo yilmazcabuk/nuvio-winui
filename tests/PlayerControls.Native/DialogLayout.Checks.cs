@@ -102,7 +102,7 @@ public sealed partial class UpdatesDialog
         }
     }
 
-    private static async Task SaveImage(RenderTargetBitmap bitmap, string path)
+    internal static async Task SaveImage(RenderTargetBitmap bitmap, string path)
     {
         using var file = File.Create(path);
         using var stream = file.AsRandomAccessStream();

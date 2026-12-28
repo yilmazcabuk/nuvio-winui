@@ -5,90 +5,75 @@
     xmlns:loc="using:Nuvio.Desktop.Localization"
     Foreground="{StaticResource PrimaryText}" FontFamily="{StaticResource BodyFace}">
     <UserControl.Resources>
-        <Style x:Key="Section" TargetType="TextBlock">
-            <Setter Property="FontFamily" Value="{StaticResource DisplayFace}"/>
-            <Setter Property="CharacterSpacing" Value="85"/>
-            <Setter Property="Margin" Value="24,0,0,12"/>
-            <Setter Property="Foreground" Value="{StaticResource SecondaryText}"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="AutomationProperties.HeadingLevel" Value="Level2"/>
-        </Style>
-        <Style x:Key="Explanation" TargetType="TextBlock">
-            <Setter Property="TextWrapping" Value="Wrap"/>
-            <Setter Property="Foreground" Value="{StaticResource SecondaryText}"/>
-            <Setter Property="FontSize" Value="14.5"/>
-        </Style>
         <Style x:Key="AccountRow" TargetType="Button" BasedOn="{StaticResource NuvioButton}">
             <Setter Property="MinHeight" Value="72"/>
             <Setter Property="Height" Value="Auto"/>
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Padding" Value="20,10"/>
+            <Setter Property="Padding" Value="{StaticResource CardPadding}"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="CornerRadius" Value="0"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
         </Style>
-        <Style x:Key="Group" TargetType="StackPanel">
-            <Setter Property="Background" Value="#1B1B1B"/>
-            <Setter Property="CornerRadius" Value="24"/>
-            <Setter Property="BorderBrush" Value="#222222"/>
-            <Setter Property="BorderThickness" Value="1"/>
-        </Style>
     </UserControl.Resources>
     <ScrollViewer HorizontalContentAlignment="Stretch">
-        <StackPanel Padding="10,6,10,24">
-            <TextBlock Text="{loc:Label Key=SettingsDebridSectionTitle}" Style="{StaticResource Section}"/>
-            <StackPanel Style="{StaticResource Group}">
-                <TextBlock Text="{loc:Label Key=SettingsDebridExperimentalNotice}"
-                           Style="{StaticResource Explanation}" FontSize="13" Margin="20,13"/>
-                <Grid ColumnDefinitions="*,Auto" Padding="20,14" ColumnSpacing="12" MinHeight="81"
-                      BorderBrush="#202020" BorderThickness="0,1,0,0">
-                    <StackPanel x:Name="LibraryInfo" VerticalAlignment="Center">
-                        <TextBlock Text="{loc:Label Key=SettingsDebridCloudLibrary}" FontSize="16"/>
-                        <TextBlock Text="{loc:Label Key=SettingsDebridCloudLibraryDescription}" Style="{StaticResource Explanation}"/>
-                    </StackPanel>
-                    <ToggleSwitch Grid.Column="1" x:Name="Library" OnContent="" OffContent="" MinWidth="0"
-                                  AutomationProperties.Name="{loc:Label Key=SettingsDebridCloudLibrary}" Toggled="Changed"/>
-                </Grid>
-                <Grid ColumnDefinitions="*,Auto" Padding="20,14" ColumnSpacing="12" MinHeight="81"
-                      BorderBrush="#202020" BorderThickness="0,1,0,0">
-                    <StackPanel x:Name="ResolveInfo" VerticalAlignment="Center">
-                        <TextBlock Text="{loc:Label Key=SettingsDebridEnable}" FontSize="16" TextWrapping="Wrap"/>
-                        <TextBlock Text="{loc:Label Key=SettingsDebridEnableDescription}"
-                                   Style="{StaticResource Explanation}"/>
-                    </StackPanel>
-                    <ToggleSwitch Grid.Column="1" x:Name="Resolver" OnContent="" OffContent="" MinWidth="0"
-                                  AutomationProperties.Name="{loc:Label Key=SettingsDebridEnable}" AutomationProperties.AutomationId="ResolvePlayableLinks"
-                                  Toggled="Changed"/>
-                </Grid>
-                <Border x:Name="Guidance" Padding="20,13" BorderBrush="#202020" BorderThickness="0,1,0,0">
-                    <TextBlock Text="{loc:Label Key=SettingsDebridAddKeyFirst}" Style="{StaticResource Explanation}" FontSize="13"/>
-                </Border>
-            </StackPanel>
-            <TextBlock Text="{loc:Label Key=SettingsDebridSectionProviders}" Style="{StaticResource Section}"/>
-            <StackPanel Style="{StaticResource Group}">
-                <Button Style="{StaticResource AccountRow}" x:Name="Torbox" Click="Manage" AutomationProperties.AutomationId="ConnectCloud">
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                        <StackPanel>
-                            <TextBlock Text="Torbox" FontSize="16"/>
-                            <TextBlock x:Name="TorboxHint" Style="{StaticResource Explanation}"/>
+        <StackPanel Padding="12,8,12,24" Spacing="{StaticResource SpaceM}">
+            <TextBlock Text="{loc:Label Key=SettingsDebridSectionTitle}" Style="{StaticResource GroupHeading}"/>
+            <Border Style="{StaticResource SettingsCard}">
+                <StackPanel>
+                    <TextBlock Text="{loc:Label Key=SettingsDebridExperimentalNotice}"
+                               Style="{StaticResource CaptionText}" Margin="0,8"/>
+                    <Border Style="{StaticResource DividerLine}"/>
+                    <Grid ColumnDefinitions="*,Auto" Style="{StaticResource SettingsRow}">
+                        <StackPanel x:Name="LibraryInfo" VerticalAlignment="Center">
+                            <TextBlock Text="{loc:Label Key=SettingsDebridCloudLibrary}" Style="{StaticResource FieldLabel}"/>
+                            <TextBlock Text="{loc:Label Key=SettingsDebridCloudLibraryDescription}" Style="{StaticResource SecondaryBody}"/>
                         </StackPanel>
-                        <TextBlock Grid.Column="1" x:Name="TorboxStatus" VerticalAlignment="Center" FontSize="15"/>
+                        <ToggleSwitch Grid.Column="1" x:Name="Library" Style="{StaticResource SettingsSwitch}"
+                                      AutomationProperties.Name="{loc:Label Key=SettingsDebridCloudLibrary}" Toggled="Changed"/>
                     </Grid>
-                </Button>
-                <Border Background="#202020" Height="1"/>
-                <Button Style="{StaticResource AccountRow}" x:Name="Premiumize" Click="Manage"
-                        AutomationProperties.AutomationId="ConnectPremiumize">
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                        <StackPanel>
-                            <TextBlock Text="Premiumize" FontSize="16"/>
-                            <TextBlock x:Name="PremiumizeHint" Style="{StaticResource Explanation}"/>
+                    <Border Style="{StaticResource DividerLine}"/>
+                    <Grid ColumnDefinitions="*,Auto" Style="{StaticResource SettingsRow}">
+                        <StackPanel x:Name="ResolveInfo" VerticalAlignment="Center">
+                            <TextBlock Text="{loc:Label Key=SettingsDebridEnable}" Style="{StaticResource FieldLabel}"/>
+                            <TextBlock Text="{loc:Label Key=SettingsDebridEnableDescription}"
+                                       Style="{StaticResource SecondaryBody}"/>
                         </StackPanel>
-                        <TextBlock Grid.Column="1" x:Name="PremiumizeStatus" VerticalAlignment="Center" FontSize="15"/>
+                        <ToggleSwitch Grid.Column="1" x:Name="Resolver" Style="{StaticResource SettingsSwitch}"
+                                      AutomationProperties.Name="{loc:Label Key=SettingsDebridEnable}" AutomationProperties.AutomationId="ResolvePlayableLinks"
+                                      Toggled="Changed"/>
                     </Grid>
-                </Button>
-            </StackPanel>
-            <Button Content="{loc:Label Key=SettingsDebridLearnMore}" HorizontalAlignment="Center" Style="{StaticResource DialogAction}" Click="Learn"
-                    FontFamily="{StaticResource StrongFace}" Background="Transparent" BorderThickness="0" Margin="0,6,0,0"/>
+                    <Border x:Name="Guidance" Padding="0,10" BorderBrush="{StaticResource FineBorder}" BorderThickness="0,1,0,0">
+                        <TextBlock Text="{loc:Label Key=SettingsDebridAddKeyFirst}" Style="{StaticResource CaptionText}"/>
+                    </Border>
+                </StackPanel>
+            </Border>
+            <TextBlock Text="{loc:Label Key=SettingsDebridSectionProviders}" Style="{StaticResource GroupHeading}"/>
+            <Border Style="{StaticResource SurfaceCard}" Padding="0">
+                <StackPanel>
+                    <Button Style="{StaticResource AccountRow}" x:Name="Torbox" Click="Manage" AutomationProperties.AutomationId="ConnectCloud">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceS}">
+                            <StackPanel>
+                                <TextBlock Text="Torbox" Style="{StaticResource FieldLabel}"/>
+                                <TextBlock x:Name="TorboxHint" Style="{StaticResource SecondaryBody}"/>
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" x:Name="TorboxStatus" VerticalAlignment="Center" Style="{StaticResource BodyText}"/>
+                        </Grid>
+                    </Button>
+                    <Border Style="{StaticResource DividerLine}"/>
+                    <Button Style="{StaticResource AccountRow}" x:Name="Premiumize" Click="Manage"
+                            AutomationProperties.AutomationId="ConnectPremiumize">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceS}">
+                            <StackPanel>
+                                <TextBlock Text="Premiumize" Style="{StaticResource FieldLabel}"/>
+                                <TextBlock x:Name="PremiumizeHint" Style="{StaticResource SecondaryBody}"/>
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" x:Name="PremiumizeStatus" VerticalAlignment="Center" Style="{StaticResource BodyText}"/>
+                        </Grid>
+                    </Button>
+                </StackPanel>
+            </Border>
+            <Button Content="{loc:Label Key=SettingsDebridLearnMore}" HorizontalAlignment="Center" Style="{StaticResource WrappedDialogAction}" Click="Learn"
+                    FontFamily="{StaticResource StrongFace}" Background="Transparent" BorderThickness="0"/>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

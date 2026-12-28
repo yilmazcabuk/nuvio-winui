@@ -12,43 +12,42 @@
     </ContentDialog.Title>
     <ScrollViewer x:Name="Editor" MaxWidth="640" HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
         <StackPanel Spacing="14" Padding="0,4,12,4">
-            <TextBlock Text="{loc:Label Key=WindowsDevice}" FontFamily="{StaticResource StrongFace}" Foreground="{StaticResource SecondaryText}"/>
+            <TextBlock Text="{loc:Label Key=WindowsDevice}" Style="{StaticResource FieldLabel}" Foreground="{StaticResource SecondaryText}"/>
             <StackPanel Style="{StaticResource DialogCard}">
                 <CheckBox Style="{StaticResource DialogCheck}" x:Name="Tray" Content="{loc:Label Key=WindowsCloseToTray}"
                           AutomationProperties.AutomationId="WindowsTray"/>
-                <TextBlock TextWrapping="Wrap" Foreground="{StaticResource SecondaryText}" LineHeight="21"
+                <TextBlock Style="{StaticResource SecondaryBody}" LineHeight="21"
                            Text="{loc:Label Key=WindowsTrayHint}"/>
                 <CheckBox Style="{StaticResource DialogCheck}" x:Name="ReduceMotion" Content="{loc:Label Key=SettingsAppearanceReduceMotion}"
                           AutomationProperties.AutomationId="WindowsReduceMotion"/>
                 <ComboBox x:Name="IconChoice" Header="{loc:Label Key=WindowsAppIcon}" Style="{StaticResource DialogChoice}"
                           AutomationProperties.AutomationId="WindowsIcon"/>
-                <TextBlock TextWrapping="Wrap" Foreground="{StaticResource SecondaryText}" LineHeight="21"
+                <TextBlock Style="{StaticResource SecondaryBody}" LineHeight="21"
                            Text="{loc:Label Key=WindowsIconHint}"/>
                 <Button x:Name="Shortcuts" Content="{loc:Label Key=WindowsUpdateShortcuts}" Style="{StaticResource DialogCommand}"
                         Click="UpdateShortcuts" AutomationProperties.AutomationId="WindowsShortcut"/>
                 <TextBlock x:Name="ShortcutStatus" AutomationProperties.AutomationId="WindowsShortcutStatus"
                            Visibility="Collapsed" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
             </StackPanel>
-            <TextBlock Text="{loc:Label Key=WindowsProfile}" FontFamily="{StaticResource StrongFace}" Foreground="{StaticResource SecondaryText}"/>
+            <TextBlock Text="{loc:Label Key=WindowsProfile}" Style="{StaticResource FieldLabel}" Foreground="{StaticResource SecondaryText}"/>
             <StackPanel Style="{StaticResource DialogCard}">
                 <CheckBox Style="{StaticResource DialogCheck}" x:Name="Discord" Content="{loc:Label Key=WindowsDiscordSharing}"
                           AutomationProperties.AutomationId="WindowsDiscord"
                           Checked="ToggleDiscord" Unchecked="ToggleDiscord"/>
-                <TextBlock TextWrapping="Wrap" Foreground="{StaticResource SecondaryText}" LineHeight="21"
+                <TextBlock Style="{StaticResource SecondaryBody}" LineHeight="21"
                            Text="{loc:Label Key=WindowsDiscordHint}"/>
                 <TextBox x:Name="ApplicationId" Header="{loc:Label Key=WindowsDiscordId}"
                          AutomationProperties.Name="{loc:Label Key=WindowsDiscordId}"
                          PlaceholderText="{loc:Label Key=WindowsDiscordPlaceholder}"
-                         MaxLength="20" CornerRadius="10" Visibility="Collapsed" AutomationProperties.AutomationId="WindowsDiscordId"/>
+                         MaxLength="20" Style="{StaticResource DialogTextBox}" Visibility="Collapsed" AutomationProperties.AutomationId="WindowsDiscordId"/>
                 <TextBlock x:Name="Warning" AutomationProperties.AutomationId="WindowsWarning"
-                           Visibility="Collapsed" TextWrapping="Wrap" Foreground="{StaticResource ErrorText}"
-                           AutomationProperties.LiveSetting="Polite"/>
+                           Visibility="Collapsed" Style="{StaticResource ErrorMessage}"/>
             </StackPanel>
             <StackPanel x:Name="LastFailure" Visibility="Collapsed" Style="{StaticResource DialogCard}">
                 <TextBlock Text="{loc:Label Key=WindowsLastError}" FontFamily="{StaticResource StrongFace}"/>
                 <TextBlock x:Name="Report" AutomationProperties.AutomationId="WindowsReport"
                            TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
-                <TextBlock Text="{loc:Label Key=WindowsRetention}" TextWrapping="Wrap" Foreground="{StaticResource SecondaryText}"/>
+                <TextBlock Text="{loc:Label Key=WindowsRetention}" Style="{StaticResource SecondaryBody}"/>
                 <Button Content="{loc:Label Key=WindowsClearReport}" Style="{StaticResource DialogCommand}"
                         Click="ClearReport" AutomationProperties.AutomationId="WindowsClearReport"/>
             </StackPanel>

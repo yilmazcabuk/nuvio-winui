@@ -4,22 +4,15 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:loc="using:Nuvio.Desktop.Localization"
     xmlns:art="using:Nuvio.Desktop.Artwork"
-    Background="{StaticResource Surface}" FontFamily="{StaticResource BodyFace}" Foreground="{StaticResource PrimaryText}"
+    Style="{StaticResource NuvioPage}"
     Loaded="ViewLoaded" Unloaded="ViewUnloaded" SizeChanged="Resize"
     PreviewKeyDown="NavigateBack" PointerPressed="HandleMouseButton">
     <UserControl.Resources>
-        <CornerRadius x:Key="ListViewItemCornerRadius">12</CornerRadius>
+        <StaticResource x:Key="ListViewItemCornerRadius" ResourceKey="MediaCorner"/>
         <SolidColorBrush x:Key="ListViewItemBackgroundPointerOver" Color="Transparent"/>
-        <SolidColorBrush x:Key="RowSurface" Color="#0DFFFFFF"/>
+        <StaticResource x:Key="RowSurface" ResourceKey="FieldSurface"/>
         <SolidColorBrush x:Key="RowHover" Color="#17FFFFFF"/>
-        <Style x:Key="Pill" TargetType="Button" BasedOn="{StaticResource NuvioButton}">
-            <Setter Property="Height" Value="38"/>
-            <Setter Property="Padding" Value="16,0"/>
-            <Setter Property="CornerRadius" Value="20"/>
-            <Setter Property="FontSize" Value="14"/>
-        </Style>
-        <Style x:Key="Choice" TargetType="ListViewItem">
-            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Style x:Key="Choice" TargetType="ListViewItem" BasedOn="{StaticResource StretchListItem}">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Margin" Value="0,0,0,8"/>
             <Setter Property="Padding" Value="0"/>
@@ -38,23 +31,25 @@
         </Border>
         <Grid RowDefinitions="Auto,*" ColumnDefinitions="2*,3*"
               Padding="{Binding Inset, Source={StaticResource TitleBarLayout}}">
-            <StackPanel Grid.Row="1" x:Name="Info" VerticalAlignment="Center" Margin="24,0" Spacing="6">
-                <TextBlock x:Name="Title" FontFamily="{StaticResource DisplayFace}" FontWeight="ExtraBold"
-                           FontSize="34" TextWrapping="Wrap" MaxLines="3" TextAlignment="Center"
-                           TextTrimming="CharacterEllipsis" AutomationProperties.HeadingLevel="Level1"/>
-                <TextBlock x:Name="Subtitle" FontFamily="{StaticResource StrongFace}" FontSize="19" TextWrapping="Wrap"
-                           MaxLines="2" TextAlignment="Center" TextTrimming="CharacterEllipsis" Visibility="Collapsed"/>
-            </StackPanel>
+            <Grid Grid.Row="1" x:Name="Info" VerticalAlignment="Center" Margin="24,0">
+                <Border Background="{StaticResource BackdropScrim}" IsHitTestVisible="False"
+                        CornerRadius="{StaticResource UtilityOverlayCorner}" Margin="-8"/>
+                <StackPanel Spacing="6">
+                    <TextBlock x:Name="Title" Style="{StaticResource CatalogHeading}" TextWrapping="Wrap" MaxLines="3" TextAlignment="Center"/>
+                    <TextBlock x:Name="Subtitle" Style="{StaticResource ItemTitle}" TextAlignment="Center" Visibility="Collapsed"/>
+                </StackPanel>
+            </Grid>
             <Grid x:Name="Panel" Grid.Row="1" Grid.Column="1" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="10"
-                  Margin="0,12,12,12" Padding="16" CornerRadius="24">
+                  Margin="0,12,12,12" Padding="16" CornerRadius="{StaticResource HeroCorner}">
                 <Grid.Background>
                     <AcrylicBrush TintColor="Black" TintOpacity="0.36" FallbackColor="#E6101012"/>
                 </Grid.Background>
-                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-                    <TextBlock x:Name="Heading" FontFamily="{StaticResource StrongFace}" FontWeight="SemiBold"
-                               FontSize="20" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
-                               AutomationProperties.HeadingLevel="Level2"/>
-                    <Button x:Name="Provider" Grid.Column="1" Style="{StaticResource Pill}" Click="ChangeProvider"
+                <Border Grid.RowSpan="4" Background="{StaticResource BackdropScrim}" IsHitTestVisible="False"
+                        CornerRadius="{StaticResource HeroCorner}" Margin="-16"/>
+                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{StaticResource SpaceS}">
+                    <TextBlock x:Name="Heading" Style="{StaticResource SectionHeading}" VerticalAlignment="Center"
+                               TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                    <Button x:Name="Provider" Grid.Column="1" Style="{StaticResource FilterPill}" Click="ChangeProvider"
                             AutomationProperties.Name="Change provider" AutomationProperties.AutomationId="StreamsProvider"
                             ToolTipService.ToolTip="Change provider">
                         <StackPanel Orientation="Horizontal" Spacing="8">
@@ -62,25 +57,25 @@
                             <TextBlock x:Name="ProviderText" Text="Change provider"/>
                         </StackPanel>
                     </Button>
-                    <Button x:Name="Refresh" Grid.Column="2" Style="{StaticResource Pill}" Width="38" Padding="0"
+                    <Button x:Name="Refresh" Grid.Column="2" Style="{StaticResource RoundIconButton}"
                             Click="RetryLoading" AutomationProperties.Name="{loc:Label Key=ActionRefresh}" ToolTipService.ToolTip="{loc:Label Key=ActionRefresh}"
                             AutomationProperties.AutomationId="StreamsRefresh">
                         <FontIcon Glyph="&#xE72C;" FontSize="16"/>
                     </Button>
                 </Grid>
                 <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
-                    <ComboBox x:Name="Seasons" CornerRadius="16" Visibility="Collapsed" DisplayMemberPath="Label"
+                    <ComboBox x:Name="Seasons" Style="{StaticResource DialogChoice}" Visibility="Collapsed" DisplayMemberPath="Label"
                               SelectionChanged="SeasonChanged" AutomationProperties.Name="{loc:Label Key=WindowsSeason}"
                               AutomationProperties.AutomationId="StreamsSeason"/>
-                    <Button x:Name="ChangeEpisode" Style="{StaticResource Pill}" Click="ChooseEpisode" Visibility="Collapsed"
+                    <Button x:Name="ChangeEpisode" Style="{StaticResource FilterPill}" Click="ChooseEpisode" Visibility="Collapsed"
                             Content="Change episode" AutomationProperties.AutomationId="StreamsChangeEpisode"/>
                     <TextBlock x:Name="Resume" Grid.Column="1" TextTrimming="CharacterEllipsis" Visibility="Collapsed"
                                FontFamily="{StaticResource StrongFace}" FontSize="14" VerticalAlignment="Center"/>
-                    <Button x:Name="Mark" Grid.Column="2" Style="{StaticResource Pill}" Click="ToggleWatched"
+                    <Button x:Name="Mark" Grid.Column="2" Style="{StaticResource RoundIconButton}" Click="ToggleWatched"
                             Visibility="Collapsed" AutomationProperties.AutomationId="EpisodeWatched">
                         <FontIcon x:Name="WatchIcon" FontSize="18"/>
                     </Button>
-                    <Button x:Name="AutoPlay" Grid.Column="3" Visibility="Collapsed" Style="{StaticResource Pill}"
+                    <Button x:Name="AutoPlay" Grid.Column="3" Visibility="Collapsed" Style="{StaticResource FilterPill}"
                             Content="Autoplay" Click="StartAutomatic" AutomationProperties.AutomationId="Autoplay"
                             ToolTipService.ToolTip="Play the highest ranked stream. Try the next if startup fails."/>
                 </Grid>
@@ -90,16 +85,14 @@
                     <ListView.ItemTemplate>
                         <DataTemplate>
                             <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="14" AutomationProperties.Name="{Binding Name}"
-                                  Padding="14" MinHeight="68" Background="{StaticResource RowSurface}" CornerRadius="12"
+                                  Padding="14" MinHeight="68" Background="{StaticResource RowSurface}" CornerRadius="{StaticResource MediaCorner}"
                                   PointerEntered="EnterRow" PointerExited="LeaveRow" Unloaded="ResetRow">
                                 <StackPanel Spacing="2" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding Name}" FontFamily="{StaticResource StrongFace}" FontSize="15.12"
-                                               TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
-                                    <TextBlock Text="{Binding Description}" FontFamily="{StaticResource BodyFace}"
-                                               Visibility="{Binding HasDescription}" FontSize="13" LineHeight="18"
-                                               Foreground="#C1C5CA" TextWrapping="Wrap" MaxLines="4" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource MediaMetadata}" TextWrapping="Wrap" MaxLines="2"/>
+                                    <TextBlock Text="{Binding Description}" Style="{StaticResource CaptionText}"
+                                               Visibility="{Binding HasDescription}" LineHeight="18" MaxLines="4" TextTrimming="CharacterEllipsis"/>
                                     <TextBlock Text="{loc:Label Key=WindowsStreamingOnly}" Visibility="{Binding StreamingOnly}"
-                                               FontFamily="{StaticResource StrongFace}" FontSize="13" TextWrapping="Wrap"/>
+                                               Style="{StaticResource FieldLabel}" FontSize="{StaticResource CaptionSize}"/>
                                 </StackPanel>
                                 <Button Grid.Column="1" Click="Download" Style="{StaticResource IconButton}"
                                         Visibility="{Binding CanDownload}" ToolTipService.ToolTip="{loc:Label Key=AudioSyncModelDownload}"
@@ -119,11 +112,11 @@
                 </InfoBar>
                 <ScrollViewer x:Name="Status" Grid.Row="2" VerticalContentAlignment="Center" IsTabStop="False"
                               HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
-                    <StackPanel Spacing="16" Margin="8,12" MaxWidth="440" HorizontalAlignment="Center">
+                    <StackPanel Style="{StaticResource EmptyPanel}" Spacing="{StaticResource SpaceL}" Margin="8,12">
                         <ProgressRing x:Name="Spinner" IsActive="True" Width="32" Height="32" Foreground="{StaticResource PrimaryText}"/>
-                        <TextBlock x:Name="Message" FontSize="16" TextAlignment="Center" TextWrapping="Wrap"
+                        <TextBlock x:Name="Message" Style="{StaticResource BodyText}" FontSize="{StaticResource GroupHeadingSize}" TextAlignment="Center"
                                    AutomationProperties.LiveSetting="Polite"/>
-                        <Button x:Name="Retry" Style="{StaticResource Pill}" Content="{loc:Label Key=ComposeAuthLinkTryAgain}" Click="RetryLoading"
+                        <Button x:Name="Retry" Style="{StaticResource FilterPill}" Content="{loc:Label Key=ComposeAuthLinkTryAgain}" Click="RetryLoading"
                                 Visibility="Collapsed" HorizontalAlignment="Center" AutomationProperties.AutomationId="StreamsRetry"/>
                     </StackPanel>
                 </ScrollViewer>

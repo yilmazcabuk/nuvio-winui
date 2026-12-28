@@ -5,23 +5,17 @@
     xmlns:loc="using:Nuvio.Desktop.Localization"
     xmlns:desktop="using:Nuvio.Desktop"
     xmlns:debrid="using:Nuvio.Desktop.Debrid"
-    Background="{StaticResource Surface}" Foreground="{StaticResource PrimaryText}" FontFamily="{StaticResource BodyFace}"
+    Style="{StaticResource NuvioPage}"
     Loaded="Opened" Unloaded="Closed" KeyDown="HandleKey">
-    <UserControl.Resources>
-        <Style x:Key="Round" TargetType="Button" BasedOn="{StaticResource IconButton}">
-            <Setter Property="Background" Value="{StaticResource FieldSurface}"/>
-            <Setter Property="CornerRadius" Value="20"/>
-        </Style>
-    </UserControl.Resources>
-    <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="8" Padding="20,12">
-        <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8" SizeChanged="FitHeader">
+    <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="{StaticResource SpaceS}" Padding="{StaticResource PagePadding}">
+        <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="{StaticResource SpaceS}" SizeChanged="FitHeader">
             <desktop:PageHeader x:Name="Header" Title="{loc:Label Key=LibrarySourceCloud}"/>
             <ComboBox Grid.Column="1" x:Name="Provider" AutomationProperties.Name="Provider" MinWidth="144"
-                      VerticalAlignment="Center" SelectionChanged="SwitchProvider">
+                      Style="{StaticResource DialogChoice}" VerticalAlignment="Center" SelectionChanged="SwitchProvider">
                 <ComboBoxItem Content="TorBox"/>
                 <ComboBoxItem Content="Premiumize"/>
             </ComboBox>
-            <Button Grid.Column="2" x:Name="Account" Style="{StaticResource Round}" Click="AccountClick"
+            <Button Grid.Column="2" x:Name="Account" Style="{StaticResource RoundIconButton}" Click="AccountClick"
                     AutomationProperties.AutomationId="CloudAccount" AutomationProperties.Name="Connected services"
                     ToolTipService.ToolTip="Connected services"><FontIcon Glyph="&#xE77B;" FontSize="18"/></Button>
         </Grid>
@@ -31,13 +25,13 @@
                                  Content="{loc:Label Key=ComposeSettingsRootDownloadsTitle}"/>
             </InfoBar.ActionButton>
         </InfoBar>
-        <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="12" MaxWidth="940">
-            <TextBlock x:Name="Status" TextWrapping="Wrap" VerticalAlignment="Center" IsTextSelectionEnabled="True"
-                       Foreground="{StaticResource SecondaryText}" AutomationProperties.LiveSetting="Polite"/>
-            <StackPanel Grid.Column="1" x:Name="Tools" Visibility="Collapsed" Orientation="Horizontal" Spacing="12">
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceM}" MaxWidth="940">
+            <TextBlock x:Name="Status" Style="{StaticResource SecondaryBody}" VerticalAlignment="Center"
+                       IsTextSelectionEnabled="True" AutomationProperties.LiveSetting="Polite"/>
+            <StackPanel Grid.Column="1" x:Name="Tools" Visibility="Collapsed" Orientation="Horizontal" Spacing="{StaticResource SpaceM}">
                 <Button x:Name="CacheButton" Style="{StaticResource DialogAction}" Click="Debrid"
                         AutomationProperties.AutomationId="CloudDebrid" Content="Debrid"/>
-                <Button x:Name="RefreshButton" Style="{StaticResource Round}" Click="Refresh"
+                <Button x:Name="RefreshButton" Style="{StaticResource RoundIconButton}" Click="Refresh"
                         AutomationProperties.Name="Refresh library" ToolTipService.ToolTip="Refresh library">
                     <FontIcon Glyph="&#xE72C;" FontSize="16"/>
                 </Button>
@@ -45,34 +39,30 @@
             <Button Grid.Column="1" x:Name="Cancel" Style="{StaticResource DialogAction}" Content="{loc:Label Key=ActionCancel}"
                     Visibility="Collapsed" Click="CancelRequest"/>
         </Grid>
-        <StackPanel x:Name="Empty" Grid.Row="3" HorizontalAlignment="Center" VerticalAlignment="Center"
-                    MaxWidth="430" Spacing="14" Visibility="Collapsed">
-            <FontIcon Glyph="&#xE753;" FontSize="52" Foreground="{StaticResource SecondaryText}"/>
-            <TextBlock x:Name="Heading" TextAlignment="Center" TextWrapping="Wrap" FontSize="25"
-                       FontFamily="{StaticResource DisplayFace}"/>
-            <TextBlock x:Name="Hint" TextAlignment="Center" TextWrapping="Wrap" FontSize="16"
-                       Foreground="{StaticResource SecondaryText}"/>
-        </StackPanel>
+        <ScrollViewer x:Name="Empty" Grid.Row="3" VerticalContentAlignment="Center" Visibility="Collapsed">
+            <StackPanel Style="{StaticResource EmptyPanel}">
+                <Border Style="{StaticResource EmptyIcon}">
+                    <FontIcon Glyph="&#xE753;" FontSize="32" Foreground="{StaticResource SecondaryText}"/>
+                </Border>
+                <TextBlock x:Name="Heading" Style="{StaticResource EmptyHeading}"/>
+                <TextBlock x:Name="Hint" Style="{StaticResource EmptyDescription}"/>
+            </StackPanel>
+        </ScrollViewer>
         <debrid:ConnectedServices x:Name="Services" Grid.Row="3" Visibility="Collapsed"/>
-        <ListView x:Name="Files" Grid.Row="3" MaxWidth="940" SelectionMode="None" Visibility="Collapsed">
-            <ListView.ItemContainerStyle>
-                <Style TargetType="ListViewItem">
-                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-                </Style>
-            </ListView.ItemContainerStyle>
+        <ListView x:Name="Files" Grid.Row="3" MaxWidth="940" SelectionMode="None" Visibility="Collapsed"
+                  ItemContainerStyle="{StaticResource StretchListItem}">
             <ListView.ItemTemplate>
                 <DataTemplate>
-                    <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12" Padding="0,10">
-                        <Border Width="50" Height="64" CornerRadius="8" Background="{StaticResource PosterSurface}">
-                            <FontIcon Glyph="&#xE714;" FontSize="22" Foreground="{StaticResource SecondaryText}"/>
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto" Style="{StaticResource MediaRow}">
+                        <Border Style="{StaticResource MediaPlaceholder}">
+                            <FontIcon Glyph="&#xE714;" FontSize="24" Foreground="{StaticResource SecondaryText}"/>
                         </Border>
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
-                            <TextBlock Text="{Binding Name}" FontSize="17" FontFamily="{StaticResource StrongFace}"
-                                       TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
-                            <TextBlock Text="{Binding Detail}" TextTrimming="CharacterEllipsis"
-                                       Foreground="{StaticResource SecondaryText}"/>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="{StaticResource SpaceXS}">
+                            <TextBlock Text="{Binding Name}" Style="{StaticResource ItemTitle}"/>
+                            <TextBlock Text="{Binding Detail}" Style="{StaticResource SecondaryBody}"
+                                       MaxLines="2" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
-                        <Button Grid.Column="2" Style="{StaticResource Round}" Click="Play" AutomationProperties.Name="{Binding Play}"
+                        <Button Grid.Column="2" Style="{StaticResource RoundIconButton}" Click="Play" AutomationProperties.Name="{Binding Play}"
                                 ToolTipService.ToolTip="{loc:Label Key=ActionPlay}"><FontIcon Glyph="&#xE768;" FontSize="16"/></Button>
                         <Button Grid.Column="3" Style="{StaticResource IconButton}" Click="Download"
                                 AutomationProperties.Name="{Binding Download}" ToolTipService.ToolTip="{loc:Label Key=AudioSyncModelDownload}">

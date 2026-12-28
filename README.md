@@ -4,6 +4,10 @@ This is the Windows client rewrite in C# and WinUI 3. The [solution](Nuvio.slnx)
 
 **Development preview.** Browse catalogs, organize collections, play local or remote media, save offline copies and join a watch party. Native accounts sync saved titles, streaming progress, watched status and WinUI preferences. All 12 themes are available to everyone, including offline guests. See the [roadmap](docs/roadmap.md) and [34-area checklist](docs/rewrite-checklist.md) for the full migration.
 
+## Design system
+
+Explore the [WinUI design system](docs/design-system.md) and [visual reference](docs/reference/winui/design-system.png). Run `./tools/Show-DesignSystem.ps1` to try the shared controls in all twelve profile themes. The isolated gallery leaves accounts and preferences untouched.
+
 ## Build on Windows x64
 
 Use Git LFS and a .NET 11 SDK matching [global.json](global.json). Run the following in PowerShell from the repository root.

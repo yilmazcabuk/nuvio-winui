@@ -151,7 +151,7 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
     private void UpdateLayoutMetrics(object sender, SizeChangedEventArgs args)
     {
         var width = args.NewSize.Width;
-        int inset = width switch { >= 1440 => 32, >= 1024 => 28, >= 768 => 24, _ => 16 };
+        var inset = DesignMetrics.PageGutter(width);
         double available = Math.Max(0, width - 2 * inset);
         Info.Margin = new Thickness(inset, 0, inset, args.NewSize.Height >= 500 ? 40 : 16);
         Info.Width = Math.Min(available, 760 - inset - 32);
@@ -162,7 +162,7 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         Grid.SetColumn(SecondaryActions, compact ? 0 : 1);
         Grid.SetColumnSpan(SecondaryActions, compact ? 3 : 1);
         SecondaryActions.Margin = compact ? new Thickness(-12, 12, 0, 0) : new Thickness();
-        Heading.FontSize = Math.Clamp(width / 16, 32, 51.84);
+        Heading.FontSize = Math.Clamp(width / 16, 32, DesignMetrics.MediaHeadingSize);
         Heading.LineHeight = Heading.FontSize * 52 / 48;
         Supplement.Padding = new Thickness(inset, 14, inset, 40);
         EpisodeOptions.Orientation = width < 430 ? Orientation.Vertical : Orientation.Horizontal;
@@ -252,8 +252,8 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
             DesktopMotion.Reveal(icon);
         icon.Glyph = next;
         button.Foreground = (Microsoft.UI.Xaml.Media.Brush)global::Microsoft.UI.Xaml.Application.Current.Resources[
-            active ? "Surface" : "PrimaryText"];
-        if (active) button.Background = (Microsoft.UI.Xaml.Media.Brush)global::Microsoft.UI.Xaml.Application.Current.Resources["PrimaryText"];
+            active ? "SelectionForeground" : "PrimaryText"];
+        if (active) button.Background = (Microsoft.UI.Xaml.Media.Brush)global::Microsoft.UI.Xaml.Application.Current.Resources["Selection"];
         else button.ClearValue(BackgroundProperty);
     }
 }

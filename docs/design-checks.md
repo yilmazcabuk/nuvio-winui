@@ -1,5 +1,7 @@
 # WinUI design checks
 
+For the current resources, component examples and gallery, see the [WinUI design system](design-system.md). Run `./tools/Show-DesignSystem.ps1 -Check` to verify the gallery and capture a fresh reference image.
+
 The earlier Windows 11 pass used the app at `41a72ac` and 150% display scaling. The [roadmap](roadmap.md#visual-acceptance) links the pinned desktop tokens, type scale and motion rules. The [reference gallery](reference/README.md) keeps earlier side-by-side comparisons. This pass covers specific screens and states. The full visual matrix remains open.
 
 ## Current interaction checks
@@ -45,7 +47,9 @@ The `--check-routes` fixture covers Back, focus, add-on confirmation, outside cl
 
 ### Verification
 
-The [23-item Windows design follow-up](windows-design-verification.md) passed 1,142 Release tests. The native host passed 458 interaction and appearance checks, including English and Arabic navigation, Settings, player and update flows. Its layout matrix passed 180 cases across 30 languages for update preferences, a synthetic release and Windows settings. The outside-click check uses WinUI hit testing on the margin and invokes the corresponding button through UI Automation. The test host uses simulated data for accounts, services and playback.
+The [design system gallery](design-system.md) passed 23 native checks, including live palette changes on existing controls, pointer and pressed states, pure black, simulated Windows contrast colors and validation. The English gallery reference was captured at 150% scaling. The x64 publish check found all four design dictionaries and confirmed the gallery was absent from the client.
+
+The design system also passed the [Windows design regression checks](windows-design-verification.md). The Release suite passed 1,142 tests. The native host passed 458 interaction and appearance checks, including English and Arabic navigation, Settings, player and update flows. Its layout matrix passed 180 cases across 30 languages for update preferences, a synthetic release and Windows settings. The outside-click check uses WinUI hit testing on the margin and invokes the corresponding button through UI Automation. The test host uses simulated data for accounts, services and playback.
 
 ## Earlier visual baseline at `41a72ac`
 

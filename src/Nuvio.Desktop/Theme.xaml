@@ -4,17 +4,25 @@
     <FontFamily x:Key="BodyFace">ms-appx:///Assets/Fonts/jetbrains_sans_regular.ttf#JetBrains Sans</FontFamily>
     <FontFamily x:Key="StrongFace">ms-appx:///Assets/Fonts/jetbrains_sans_semibold.ttf#JetBrains Sans</FontFamily>
     <FontFamily x:Key="DisplayFace">ms-appx:///Assets/Fonts/jetbrains_sans_bold.ttf#JetBrains Sans</FontFamily>
+
+    <!-- Live semantic brushes. ProfileAppearance mutates these instances, including in contrast themes. -->
     <SolidColorBrush x:Key="Surface" Color="#0D0F14"/>
     <SolidColorBrush x:Key="ElevatedSurface" Color="#191D26"/>
     <SolidColorBrush x:Key="PosterSurface" Color="#252B37"/>
-    <SolidColorBrush x:Key="Accent" Color="#F4F6FA"/>
+    <Color x:Key="DefaultAccent">#F4F6FA</Color>
+    <SolidColorBrush x:Key="Accent" Color="{StaticResource DefaultAccent}"/>
+    <SolidColorBrush x:Key="AccentPointerOver" Color="{StaticResource DefaultAccent}" Opacity="0.93"/>
+    <SolidColorBrush x:Key="AccentPressed" Color="{StaticResource DefaultAccent}" Opacity="0.84"/>
     <SolidColorBrush x:Key="AccentForeground" Color="#000000"/>
-    <SolidColorBrush x:Key="Selection" Color="#F4F6FA"/>
+    <SolidColorBrush x:Key="Selection" Color="{StaticResource DefaultAccent}"/>
     <SolidColorBrush x:Key="SelectionForeground" Color="#000000"/>
     <SolidColorBrush x:Key="PrimaryText" Color="#F5F7FB"/>
     <SolidColorBrush x:Key="SecondaryText" Color="#BAC3D1"/>
     <SolidColorBrush x:Key="MutedText" Color="#A0ABBC"/>
     <SolidColorBrush x:Key="ArtworkCaption" Color="#BF0D0D0F"/>
+    <SolidColorBrush x:Key="BackdropScrim" Color="Transparent"/>
+    <SolidColorBrush x:Key="ImdbRatingText" Color="#F5C518"/>
+    <SolidColorBrush x:Key="TmdbRatingText" Color="#64DDC5"/>
     <SolidColorBrush x:Key="PlayerInk" Color="White"/>
     <SolidColorBrush x:Key="PlayerControlsSurface" Color="Transparent"/>
     <SolidColorBrush x:Key="PlayerButtonSurface" Color="#59000000"/>
@@ -24,94 +32,40 @@
     <SolidColorBrush x:Key="FieldSurface" Color="#0FFFFFFF"/>
     <SolidColorBrush x:Key="ErrorText" Color="#FF9999"/>
     <SolidColorBrush x:Key="FineBorder" Color="#25FFFFFF"/>
+
+    <!-- Effective pixels. Windows handles DPI and text scaling. -->
+    <x:Double x:Key="SpaceXS">4</x:Double>
+    <x:Double x:Key="SpaceS">8</x:Double>
+    <x:Double x:Key="SpaceM">12</x:Double>
+    <x:Double x:Key="SpaceL">16</x:Double>
+    <x:Double x:Key="SpaceXL">20</x:Double>
+    <x:Double x:Key="SpaceXXL">24</x:Double>
+    <Thickness x:Key="PagePadding">20,12</Thickness>
+    <Thickness x:Key="CardPadding">16,12</Thickness>
+    <Thickness x:Key="ActionPadding">8,0</Thickness>
+    <Thickness x:Key="WrappedActionPadding">12,8</Thickness>
     <CornerRadius x:Key="UtilityCorner">4</CornerRadius>
     <CornerRadius x:Key="UtilityOverlayCorner">8</CornerRadius>
+    <CornerRadius x:Key="MediaCorner">12</CornerRadius>
+    <CornerRadius x:Key="IconCorner">14</CornerRadius>
+    <CornerRadius x:Key="RoundCorner">20</CornerRadius>
+    <CornerRadius x:Key="HeroCorner">24</CornerRadius>
+    <x:Double x:Key="CommandHeight">40</x:Double>
+    <x:Double x:Key="HeroHeight">48</x:Double>
+    <x:Double x:Key="ButtonHeight">56</x:Double>
+
+    <x:Double x:Key="CaptionSize">13</x:Double>
     <x:Double x:Key="UtilityBodySize">14</x:Double>
+    <x:Double x:Key="LabelSize">15</x:Double>
+    <x:Double x:Key="GroupHeadingSize">16</x:Double>
+    <x:Double x:Key="ItemTitleSize">17</x:Double>
+    <x:Double x:Key="SectionHeadingSize">20</x:Double>
+    <x:Double x:Key="CompactPageHeadingSize">21</x:Double>
+    <x:Double x:Key="PageHeadingSize">24</x:Double>
     <x:Double x:Key="UtilityTitleSize">28</x:Double>
-    <Style x:Key="NuvioButton" TargetType="Button">
-        <Setter Property="HorizontalAlignment" Value="Stretch"/>
-        <Setter Property="HorizontalContentAlignment" Value="Center"/>
-        <Setter Property="VerticalContentAlignment" Value="Center"/>
-        <Setter Property="FontFamily" Value="{StaticResource BodyFace}"/>
-        <Setter Property="Foreground" Value="{StaticResource PrimaryText}"/>
-        <Setter Property="Background" Value="{StaticResource FieldSurface}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource FineBorder}"/>
-        <Setter Property="CornerRadius" Value="{StaticResource UtilityCorner}"/>
-        <Setter Property="Height" Value="56"/>
-        <Setter Property="FontSize" Value="{StaticResource UtilityBodySize}"/>
-    </Style>
-    <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource NuvioButton}">
-        <Setter Property="Foreground" Value="{StaticResource AccentForeground}"/>
-        <Setter Property="Background" Value="{StaticResource Accent}"/>
-        <Setter Property="FontFamily" Value="{StaticResource StrongFace}"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="FontSize" Value="{StaticResource UtilityBodySize}"/>
-    </Style>
-    <Style x:Key="DialogAction" TargetType="Button" BasedOn="{StaticResource NuvioButton}">
-        <Setter Property="Height" Value="40"/>
-        <Setter Property="Padding" Value="8,0"/>
-        <Setter Property="FontSize" Value="{StaticResource UtilityBodySize}"/>
-        <Setter Property="CornerRadius" Value="{StaticResource UtilityCorner}"/>
-    </Style>
-    <Style x:Key="DialogPrimaryAction" TargetType="Button" BasedOn="{StaticResource DialogAction}">
-        <Setter Property="Foreground" Value="{StaticResource AccentForeground}"/>
-        <Setter Property="Background" Value="{StaticResource Accent}"/>
-        <Setter Property="FontFamily" Value="{StaticResource StrongFace}"/>
-    </Style>
-    <Style x:Key="SystemSettingsDialog" TargetType="ContentDialog">
-        <Setter Property="RequestedTheme" Value="Dark"/>
-        <Setter Property="FontFamily" Value="{StaticResource BodyFace}"/>
-        <Setter Property="Foreground" Value="{StaticResource PrimaryText}"/>
-        <Setter Property="Background" Value="{StaticResource Surface}"/>
-        <Setter Property="CornerRadius" Value="{StaticResource UtilityOverlayCorner}"/>
-        <Setter Property="PrimaryButtonStyle" Value="{StaticResource DialogPrimaryAction}"/>
-        <Setter Property="CloseButtonStyle" Value="{StaticResource DialogAction}"/>
-    </Style>
-    <Style x:Key="DialogHeading" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="{StaticResource DisplayFace}"/>
-        <Setter Property="FontSize" Value="{StaticResource UtilityTitleSize}"/>
-        <Setter Property="TextWrapping" Value="Wrap"/>
-    </Style>
-    <Style x:Key="DialogCard" TargetType="StackPanel">
-        <Setter Property="Background" Value="{StaticResource FieldSurface}"/>
-        <Setter Property="CornerRadius" Value="{StaticResource UtilityOverlayCorner}"/>
-        <Setter Property="Padding" Value="16,12"/>
-        <Setter Property="Spacing" Value="10"/>
-    </Style>
-    <Style x:Key="DialogChoice" TargetType="ComboBox">
-        <Setter Property="HorizontalAlignment" Value="Stretch"/>
-        <Setter Property="CornerRadius" Value="{StaticResource UtilityCorner}"/>
-        <Setter Property="MinHeight" Value="40"/>
-        <Setter Property="FontFamily" Value="{StaticResource BodyFace}"/>
-        <Setter Property="FontSize" Value="{StaticResource UtilityBodySize}"/>
-    </Style>
-    <DataTemplate x:Key="WrappedControlLabel">
-        <TextBlock Text="{Binding}" TextWrapping="Wrap" VerticalAlignment="Center"/>
-    </DataTemplate>
-    <Style x:Key="WrappedDialogAction" TargetType="Button" BasedOn="{StaticResource DialogAction}">
-        <Setter Property="Height" Value="Auto"/>
-        <Setter Property="MinHeight" Value="40"/>
-        <Setter Property="Padding" Value="12,8"/>
-        <Setter Property="ContentTemplate" Value="{StaticResource WrappedControlLabel}"/>
-    </Style>
-    <Style x:Key="DialogCheck" TargetType="CheckBox">
-        <Setter Property="FontFamily" Value="{StaticResource BodyFace}"/>
-        <Setter Property="FontSize" Value="{StaticResource UtilityBodySize}"/>
-        <Setter Property="HorizontalAlignment" Value="Stretch"/>
-        <Setter Property="ContentTemplate" Value="{StaticResource WrappedControlLabel}"/>
-    </Style>
-    <Style x:Key="DialogCommand" TargetType="Button" BasedOn="{StaticResource NuvioButton}">
-        <Setter Property="Height" Value="Auto"/>
-        <Setter Property="MinHeight" Value="56"/>
-        <Setter Property="Padding" Value="12,8"/>
-        <Setter Property="ContentTemplate" Value="{StaticResource WrappedControlLabel}"/>
-    </Style>
-    <Style x:Key="IconButton" TargetType="Button">
-        <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="Width" Value="40"/>
-        <Setter Property="Height" Value="40"/>
-        <Setter Property="Padding" Value="0"/>
-        <Setter Property="CornerRadius" Value="14"/>
-    </Style>
+    <x:Double x:Key="CatalogHeadingSize">34</x:Double>
+    <!-- Media type already includes the desktop 1.08 factor. -->
+    <x:Double x:Key="MediaMetadataSize">15.12</x:Double>
+    <x:Double x:Key="MediaBodySize">17.28</x:Double>
+    <x:Double x:Key="MediaHeadingSize">51.84</x:Double>
 </ResourceDictionary>

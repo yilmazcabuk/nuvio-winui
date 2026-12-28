@@ -365,9 +365,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         {
             var active = selected == choice;
             var resources = Microsoft.UI.Xaml.Application.Current.Resources;
-            var accent = (SolidColorBrush)resources["Accent"];
-            button.Background = active ? new SolidColorBrush(accent.Color) { Opacity = 0.08 } : (Brush)resources["FieldSurface"];
-            button.BorderThickness = new Thickness(0);
+            button.BorderBrush = (Brush)resources[active ? "Selection" : "FineBorder"];
             var reveal = active && check.Visibility == Visibility.Collapsed && IsLoaded;
             check.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
             if (reveal) DesktopMotion.Reveal(check);

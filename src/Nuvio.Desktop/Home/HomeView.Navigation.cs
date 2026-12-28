@@ -35,7 +35,7 @@ public sealed partial class HomeView
         }
         else Library.Margin = side ? new Thickness(95, shortWindow ? 12 : 52, 25, 0)
             : new Thickness(16, shortWindow ? 68 : 88, 16, 0);
-        PageTitle.FontSize = shortWindow ? 24 : 34;
+        PageTitle.FontSize = DesignMetrics.Size(shortWindow ? "PageHeadingSize" : "CatalogHeadingSize");
         if (active != HomeTab)
             Full.Margin = new Thickness(0, 10, 12, 0);
         else if (Front.ActualWidth > 0)

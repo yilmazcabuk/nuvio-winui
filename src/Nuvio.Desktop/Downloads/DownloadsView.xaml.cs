@@ -236,13 +236,16 @@ public sealed partial class DownloadsView : UserControl, IBackTarget, ITitleBarS
         if (!IsLoaded || dialog != null) return false;
         dialog = new ContentDialog
         {
-            Title = title, XamlRoot = XamlRoot,
+            Style = DesignMetrics.Style("SystemSettingsDialog"),
+            Title = new TextBlock { Style = DesignMetrics.Style("DialogHeading"), Text = title },
+            XamlRoot = XamlRoot,
             Content = validate == null ? content : new ScrollViewer { Content = content },
             PrimaryButtonText = action, CloseButtonText = UiStrings.Current[LabelKey.ActionCancel], DefaultButton = ContentDialogButton.Close
         };
+        AutomationProperties.SetName(dialog, title);
         if (validate != null && content is StackPanel form)
         {
-            var error = new TextBlock { TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
+            var error = new TextBlock { Style = DesignMetrics.Style("ErrorMessage"), Visibility = Visibility.Collapsed };
             AutomationProperties.SetLiveSetting(error, Microsoft.UI.Xaml.Automation.Peers.AutomationLiveSetting.Assertive);
             dialog.PrimaryButtonClick += (_, args) =>
             {
@@ -271,14 +274,15 @@ public sealed partial class DownloadsView : UserControl, IBackTarget, ITitleBarS
             var captions = new MenuFlyoutItem { Text = "Add captions" };
             captions.Click += async (_, _) =>
             {
-                var url = new TextBox { Header = "Subtitle URL (.srt)", MaxLength = 8192 };
+                var url = new TextBox { Style = DesignMetrics.Style("DialogTextBox"), Header = "Subtitle URL (.srt)", MaxLength = 8192 };
                 var languages = new ComboBox
                 {
+                    Style = DesignMetrics.Style("DialogChoice"),
                     Header = "Language", ItemsSource = PlaybackLanguages.Subtitles.Where(tag =>
                         tag is not ("device" or "none" or "forced")).ToArray(), SelectedItem = "en"
                 };
                 if (await ConfirmAsync("Add offline captions",
-                    new StackPanel { Spacing = 12, Children = { url, languages } }, "Save") &&
+                    new StackPanel { Spacing = DesignMetrics.Size("SpaceM"), Children = { url, languages } }, "Save") &&
                     languages.SelectedItem is string language)
                     Execute(ct => queue.SaveCaptionAsync(item.Id, url.Text, language, ct));
             };
@@ -312,10 +316,11 @@ public sealed partial class DownloadsView : UserControl, IBackTarget, ITitleBarS
 
     private async Task AddVideoAsync()
     {
-        var title = new TextBox { Header = "Title", MaxLength = 256 };
-        var url = new TextBox { Header = "Direct video URL", MaxLength = 8192 };
+        var field = DesignMetrics.Style("DialogTextBox");
+        var title = new TextBox { Style = field, Header = "Title", MaxLength = 256 };
+        var url = new TextBox { Style = field, Header = "Direct video URL", MaxLength = 8192 };
         if (await ConfirmAsync(UiStrings.Current[LabelKey.WindowsAddDownload],
-            new StackPanel { Spacing = 12, Children = { title, url } }, UiStrings.Current[LabelKey.AudioSyncModelDownload]))
+            new StackPanel { Spacing = DesignMetrics.Size("SpaceM"), Children = { title, url } }, UiStrings.Current[LabelKey.AudioSyncModelDownload]))
             Execute(ct => queue.AddVideoAsync(title.Text, url.Text, ct));
     }
 }

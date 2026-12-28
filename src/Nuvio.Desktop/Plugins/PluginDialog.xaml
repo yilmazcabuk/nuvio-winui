@@ -2,35 +2,33 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:loc="using:Nuvio.Desktop.Localization"
-    RequestedTheme="Dark" FontFamily="{StaticResource BodyFace}"
-    Background="{StaticResource Surface}" CornerRadius="20" CloseButtonText="{loc:Label Key=ActionDone}"
-    CloseButtonStyle="{StaticResource DialogAction}" Closing="ClosingDialog">
+    Style="{StaticResource SystemSettingsDialog}" CloseButtonText="{loc:Label Key=ActionDone}" Closing="ClosingDialog">
     <ContentDialog.Title>
-        <TextBlock Text="{loc:Label Key=ComposeSettingsPagePlugins}" FontFamily="{StaticResource DisplayFace}" FontSize="34"/>
+        <TextBlock Text="{loc:Label Key=ComposeSettingsPagePlugins}" Style="{StaticResource DialogHeading}"/>
     </ContentDialog.Title>
     <ScrollViewer x:Name="Editor" HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
-        <StackPanel Spacing="12" Padding="0,0,12,8">
+        <StackPanel Spacing="{StaticResource SpaceM}" Padding="0,0,12,8">
             <ContentControl x:Name="Fields" HorizontalContentAlignment="Stretch">
-                <StackPanel Spacing="12">
-                    <TextBlock Text="{loc:Label Key=AddonsSectionOverview}" FontFamily="{StaticResource StrongFace}" Foreground="{StaticResource SecondaryText}"/>
-                    <StackPanel Background="{StaticResource FieldSurface}" Padding="16" Spacing="8" CornerRadius="20">
-                        <TextBlock x:Name="Summary" FontFamily="{StaticResource StrongFace}" TextWrapping="Wrap"/>
-                        <TextBlock Text="{loc:Label Key=WindowsPluginTrust}" TextWrapping="Wrap" Foreground="{StaticResource SecondaryText}"/>
+                <StackPanel Spacing="{StaticResource SpaceM}">
+                    <TextBlock Text="{loc:Label Key=AddonsSectionOverview}" Style="{StaticResource GroupHeading}"/>
+                    <StackPanel Style="{StaticResource DialogCard}">
+                        <TextBlock x:Name="Summary" Style="{StaticResource FieldLabel}"/>
+                        <TextBlock Text="{loc:Label Key=WindowsPluginTrust}" Style="{StaticResource SecondaryBody}"/>
                     </StackPanel>
                     <ComboBox x:Name="Options" Header="{loc:Label Key=WindowsRepositories}" SelectionChanged="Choose"
-                              HorizontalAlignment="Stretch" Visibility="Collapsed" CornerRadius="12"/>
+                              Style="{StaticResource DialogChoice}" Visibility="Collapsed"/>
                     <TextBox x:Name="Url" Header="{loc:Label Key=PluginsInputManifestPlaceholder}" PlaceholderText="https://…/manifest.json"
-                             FlowDirection="LeftToRight" CornerRadius="12"/>
-                    <Button x:Name="InstallButton" Style="{StaticResource WrappedDialogAction}" Click="Install"
+                             FlowDirection="LeftToRight" Style="{StaticResource DialogTextBox}"/>
+                    <Button x:Name="InstallButton" Style="{StaticResource WrappedDialogPrimaryAction}" Click="Install"
                             AutomationProperties.AutomationId="InstallPlugin"/>
-                    <StackPanel x:Name="Manage" Spacing="12">
-                        <StackPanel Spacing="10" Background="{StaticResource FieldSurface}" Padding="16" CornerRadius="20">
-                            <ComboBox x:Name="Installed" Header="{loc:Label Key=PluginsSectionInstalledRepos}" HorizontalAlignment="Stretch"
-                                      SelectionChanged="SelectRepository" CornerRadius="12"/>
-                            <ComboBox x:Name="Scripts" Header="{loc:Label Key=PluginsSectionProviders}" HorizontalAlignment="Stretch"
-                                      SelectionChanged="SelectScript" CornerRadius="12"/>
+                    <StackPanel x:Name="Manage" Spacing="{StaticResource SpaceM}">
+                        <StackPanel Style="{StaticResource DialogCard}">
+                            <ComboBox x:Name="Installed" Header="{loc:Label Key=PluginsSectionInstalledRepos}" Style="{StaticResource DialogChoice}"
+                                      SelectionChanged="SelectRepository"/>
+                            <ComboBox x:Name="Scripts" Header="{loc:Label Key=PluginsSectionProviders}" Style="{StaticResource DialogChoice}"
+                                      SelectionChanged="SelectScript"/>
                             <CheckBox x:Name="Active" Style="{StaticResource DialogCheck}" Content="{loc:Label Key=PluginsEnableGloballyDesc}"/>
-                            <PasswordBox x:Name="Config" MaxLength="16384" CornerRadius="12" FlowDirection="LeftToRight"/>
+                            <PasswordBox x:Name="Config" MaxLength="16384" Style="{StaticResource DialogPasswordBox}" FlowDirection="LeftToRight"/>
                             <Button Style="{StaticResource WrappedDialogAction}" Content="{loc:Label Key=ActionSave}" Click="Configure"/>
                         </StackPanel>
                         <Button x:Name="RemoveButton" Style="{StaticResource WrappedDialogAction}" Content="{loc:Label Key=PluginsCdDeleteRepo}"
@@ -38,15 +36,15 @@
                     </StackPanel>
                 </StackPanel>
             </ContentControl>
-            <StackPanel x:Name="Confirmation" Spacing="12" Visibility="Collapsed">
-                <TextBlock x:Name="Prompt" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+            <StackPanel x:Name="Confirmation" Spacing="{StaticResource SpaceM}" Visibility="Collapsed">
+                <TextBlock x:Name="Prompt" Style="{StaticResource BodyText}" AutomationProperties.LiveSetting="Polite"/>
                 <Button x:Name="Keep" Style="{StaticResource WrappedDialogAction}" Content="{loc:Label Key=ActionCancel}"
                         Click="CancelRemoval" AutomationProperties.AutomationId="KeepPlugin"/>
                 <Button Style="{StaticResource WrappedDialogAction}" Content="{loc:Label Key=PluginsCdDeleteRepo}"
                         Click="ConfirmRemoval" AutomationProperties.AutomationId="ConfirmRemovePlugin"/>
             </StackPanel>
             <ProgressBar x:Name="Progress" IsIndeterminate="True" Visibility="Collapsed"/>
-            <TextBlock x:Name="Status" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+            <TextBlock x:Name="Status" Style="{StaticResource BodyText}" AutomationProperties.LiveSetting="Polite"/>
         </StackPanel>
     </ScrollViewer>
 </ContentDialog>
