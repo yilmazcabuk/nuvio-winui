@@ -84,6 +84,35 @@ public sealed class NavigationTests
         });
     }
 
+    [Theory]
+    [InlineData("Email", "TextBox")]
+    [InlineData("Password", "PasswordBox")]
+    public void CredentialFieldsKeepNativeEditingWithPersistentAccessibleNames(string name, string kind)
+    {
+        var field = Control(Read("Accounts/SignInView"), name);
+        Assert.Equal(kind, field.Name.LocalName);
+        Assert.Equal("{StaticResource Auth" + kind + "}", field.Attribute("Style")?.Value);
+        Assert.Equal("{loc:Label Key=ComposeAuth" + name + "}", field.Attribute("PlaceholderText")?.Value);
+        Assert.Equal(field.Attribute("PlaceholderText")!.Value, field.Attribute("AutomationProperties.Name")?.Value);
+        Assert.Equal("LeftToRight", field.Attribute("FlowDirection")?.Value);
+        if (name == "Password") Assert.Equal("Hidden", field.Attribute("PasswordRevealMode")?.Value);
+    }
+
+    [Fact]
+    public void AuthEditorKeepsTheNativeTextHostWithoutDuplicateActions()
+    {
+        var fields = Read("Accounts/AuthFields");
+        var host = Control(fields, "ContentElement");
+        Assert.Equal("ScrollViewer", host.Name.LocalName);
+        Assert.Equal("False", host.Attribute("IsTabStop")?.Value);
+        var placeholder = Control(fields, "PlaceholderTextContentPresenter");
+        Assert.Equal("False", placeholder.Attribute("IsHitTestVisible")?.Value);
+        Assert.Equal("{StaticResource MutedText}", placeholder.Attribute("Foreground")?.Value);
+        var template = Assert.Single(host.Ancestors(), element => element.Name.LocalName == "ControlTemplate");
+        Assert.DoesNotContain(template.Descendants(), element => element.Name.LocalName is "Button" or "ToggleButton" or "Border");
+        Assert.Single(Read("Accounts/SignInView").Descendants(), item => item.Attribute("Click")?.Value == "Reveal");
+    }
+
     [Fact]
     public void CollectionNameDoesNotDependOnTheCurrentInput()
     {
