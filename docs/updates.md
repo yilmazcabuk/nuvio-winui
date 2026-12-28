@@ -14,6 +14,8 @@ Run the [native test executable](player-controls.md#repeatable-checks) with `--c
 
 The [original banner](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/commonMain/kotlin/com/nuvio/app/features/updater/AppUpdaterBanner.kt#L193-L299) sets a 68-unit minimum height, 16-unit side insets, a 24-unit cloud and 40-unit actions. [WinUI](../src/Nuvio.Desktop/Home/HomeView.xaml) uses those dimensions, the existing typefaces and the 180 ms fade when Windows allows motion. It reserves space above the feed. The size moves to the dialog when the label has less than 220 logical pixels. Progress and install confirmation use a native modal dialog. The full expansion and dismissal animation differs from Compose.
 
+At `41a72ac` the native runner passed 21 checks per language. The [application service](../src/Nuvio.Application/Updates/UpdateService.cs) distinguishes ten failure reasons. WinUI maps each reason to a translated message and exposes status through a live region. The empty status row collapses. The tests simulate a failed feed, a denied write and a rejected checksum. A retry stays available and a rejected download cannot be installed. The [desktop design check](design-checks.md) also covers long labels and the unavailable feed in the published client.
+
 The control host rendered the same synthetic release at 150% scaling in [English](reference/stage6/banner-en.png), [compact English](reference/stage6/narrow-en.png) and [compact Arabic](reference/stage6/narrow-rtl.png). The test window has system chrome. The release uses the app title bar. The check confirmed placement, size and action routing. A pixel comparison with a live Kotlin release notice is still outstanding.
 
 ## Deployment status
