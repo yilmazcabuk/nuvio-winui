@@ -251,9 +251,12 @@
                     <StackPanel>
                         <Grid x:Name="Hero">
                             <StackPanel x:Name="HeroInfo" VerticalAlignment="Bottom" HorizontalAlignment="Left">
-                                <TextBlock x:Name="Heading" Text="{Binding Featured.Name}" AutomationProperties.HeadingLevel="Level1"
-                                           FontSize="51" FontWeight="Bold"
-                                    FontFamily="{StaticResource DisplayFace}" MaxLines="3" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"/>
+                                <Grid>
+                                    <Border x:Name="HeadingShadow" IsHitTestVisible="False"/>
+                                    <TextBlock x:Name="Heading" Text="{Binding Featured.Name}" AutomationProperties.HeadingLevel="Level1"
+                                               FontSize="51" FontWeight="Bold" FontFamily="{StaticResource DisplayFace}"
+                                               MaxLines="3" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"/>
+                                </Grid>
                                 <StackPanel Orientation="Horizontal" Spacing="7" Margin="0,12,0,0">
                                     <TextBlock Text="{Binding Featured.Metadata}" FontFamily="{StaticResource StrongFace}"
                                                FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center"/>
@@ -265,9 +268,11 @@
                                         <TextBlock Foreground="#F5C518" Text="{Binding Featured.Rating}" FontSize="15" FontFamily="{StaticResource StrongFace}"/>
                                     </StackPanel>
                                 </StackPanel>
-                                <TextBlock Text="{Binding Featured.Description}" Visibility="{Binding Featured.HasDescription}"
-                                           MaxLines="4" HorizontalAlignment="Left" Margin="0,16,0,0"
-                                           TextWrapping="Wrap" TextTrimming="CharacterEllipsis" FontSize="17.3" LineHeight="24"/>
+                                <Grid Visibility="{Binding Featured.HasDescription}" Margin="0,16,0,0">
+                                    <Border x:Name="SynopsisShadow" IsHitTestVisible="False"/>
+                                    <TextBlock x:Name="Synopsis" Text="{Binding Featured.Description}" MaxLines="4"
+                                               TextWrapping="Wrap" TextTrimming="CharacterEllipsis" FontSize="17.3" LineHeight="24"/>
+                                </Grid>
                                 <Button Style="{StaticResource Pill}" Content="{loc:Label Key=HomeViewDetails}" Click="InspectFeatured"
                                         AutomationProperties.AutomationId="ViewDetails" Margin="0,24,0,0"/>
                             </StackPanel>

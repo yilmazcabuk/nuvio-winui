@@ -68,6 +68,8 @@ public sealed partial class HomeView : UserControl
         this.model = model;
         settingsPicker = new WindowsSettingsPicker(owner);
         InitializeComponent();
+        ShadeText(Heading, HeadingShadow, 6);
+        ShadeText(Synopsis, SynopsisShadow, 3);
         ConfigureContinuationRow(RecentShelf, RecentRow, RecentPrevious, RecentNext);
         ConfigureContinuationRow(UpcomingShelf, UpcomingRow, UpcomingPrevious, UpcomingNext);
         DataContext = model;
@@ -147,6 +149,26 @@ public sealed partial class HomeView : UserControl
         var label = UiStrings.Current[enabled ? LabelKey.ActionExitFullscreen : LabelKey.TrailerEnterFullscreen];
         AutomationProperties.SetName(Full, label);
         ToolTipService.SetToolTip(Full, label);
+    }
+
+    // Follow the live glyph mask as the banner rotates. Keep the artwork outside the text unchanged.
+    private static void ShadeText(TextBlock text, Border host, float blur)
+    {
+        text.Loaded += (_, _) =>
+        {
+            var compositor = ElementCompositionPreview.GetElementVisual(host).Compositor;
+            var shadow = compositor.CreateDropShadow();
+            shadow.Mask = text.GetAlphaMask();
+            shadow.Color = Colors.Black;
+            shadow.Offset = new(0, 1, 0);
+            shadow.BlurRadius = blur;
+            shadow.Opacity = .88f;
+            var layer = compositor.CreateSpriteVisual();
+            layer.RelativeSizeAdjustment = System.Numerics.Vector2.One;
+            layer.Shadow = shadow;
+            ElementCompositionPreview.SetElementChildVisual(host, layer);
+        };
+        text.Unloaded += (_, _) => ElementCompositionPreview.SetElementChildVisual(host, null);
     }
 
     private void AttachArtworkScroll(object sender, RoutedEventArgs args)
