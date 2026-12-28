@@ -23,8 +23,13 @@ public sealed class SavedCatalog(string manifest, IReadOnlyList<LibraryTitle> ti
 {
     public string Manifest { get; } = manifest;
     private IReadOnlyList<CatalogSlice> slices = [];
+    private IReadOnlyList<AddonCatalog> catalogs = [];
+    private bool manifestLoaded;
     public IReadOnlyList<LibraryTitle> Titles { get; private set; } = titles;
     public IReadOnlyList<CatalogSlice> Slices { get => slices; init => slices = value; }
+    public IReadOnlyList<AddonCatalog> Catalogs { get => catalogs; init => catalogs = value; }
+    // Older imports stored only the manifest address. A verified stream-only add-on also has zero rows.
+    public bool ManifestLoaded { get => manifestLoaded || Catalogs.Count > 0; init => manifestLoaded = value; }
 
     internal IReadOnlyList<LibraryTitle> Seed(AddonCatalog row, bool first)
     {
@@ -44,8 +49,9 @@ public sealed class SavedCatalog(string manifest, IReadOnlyList<LibraryTitle> ti
     {
         Titles = snapshot.Titles;
         slices = snapshot.Slices;
+        catalogs = snapshot.Catalogs;
+        manifestLoaded = snapshot.ManifestLoaded;
     }
-    public IReadOnlyList<AddonCatalog> Catalogs { get; init; } = [];
     public bool Enabled { get; init; } = true;
     public IReadOnlyList<SavedCatalog> Others { get; init; } = [];
 
@@ -89,7 +95,7 @@ public sealed partial class ProfileCatalog(StreamDiscoveryService streams, IProf
         var (catalogs, titles) = await streams.SnapshotAsync(manifest, ct, cached).ConfigureAwait(false);
         ct.ThrowIfCancellationRequested();
         // Stream-only add-ons legitimately have no catalogs. Retain the old provider until commit succeeds.
-        await SaveAsync([new(manifest, titles) { Catalogs = catalogs }], ct).ConfigureAwait(false);
+        await SaveAsync([new(manifest, titles) { Catalogs = catalogs, ManifestLoaded = true }], ct).ConfigureAwait(false);
     }
 
     public async Task DisconnectAsync(CancellationToken ct = default)

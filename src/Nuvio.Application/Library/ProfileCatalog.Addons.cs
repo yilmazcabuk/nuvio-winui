@@ -20,12 +20,12 @@ public sealed partial class ProfileCatalog
             // Only the manifest is required to reserve the new rows. Each page refreshes independently.
             var catalogs = await streams.DescribeAsync(manifest, ct).ConfigureAwait(false);
             updated = new SavedCatalog(manifest, existing?.Titles ?? [])
-                { Catalogs = catalogs, Slices = existing?.Slices ?? [], Enabled = existing?.Enabled ?? true };
+                { Catalogs = catalogs, ManifestLoaded = true, Slices = existing?.Slices ?? [], Enabled = existing?.Enabled ?? true };
         }
         else
         {
             var (catalogs, titles) = await streams.SnapshotAsync(manifest, ct, existing?.Titles).ConfigureAwait(false);
-            updated = new SavedCatalog(manifest, titles) { Catalogs = catalogs, Enabled = existing?.Enabled ?? true };
+            updated = new SavedCatalog(manifest, titles) { Catalogs = catalogs, ManifestLoaded = true, Enabled = existing?.Enabled ?? true };
         }
         List<SavedCatalog> items = [.. snapshot];
         if (existing == null) items.Insert(0, updated);
@@ -49,7 +49,7 @@ public sealed partial class ProfileCatalog
                 if (!rows.Any()) return provider;
                 return new SavedCatalog(provider.Manifest, rows.SelectMany(r => r.FirstPage).ToArray())
                 {
-                    Catalogs = provider.Catalogs, Enabled = provider.Enabled,
+                    Catalogs = provider.Catalogs, ManifestLoaded = provider.ManifestLoaded, Enabled = provider.Enabled,
                     Slices = rows.Select(r => new CatalogSlice(r.Request.Catalog.Type, r.Request.Catalog.Id, r.FirstPage.Count)).ToArray()
                 };
             }).ToArray();
@@ -101,7 +101,11 @@ public sealed partial class ProfileCatalog
 
     private static SavedCatalog Copy(SavedCatalog item, string manifest, bool enabled,
         IReadOnlyList<SavedCatalog>? others = null) =>
-        new(manifest, item.Titles) { Catalogs = item.Catalogs, Enabled = enabled, Others = others ?? [], Slices = item.Slices };
+        new(manifest, item.Titles)
+        {
+            Catalogs = item.Catalogs, ManifestLoaded = item.ManifestLoaded, Enabled = enabled,
+            Others = others ?? [], Slices = item.Slices
+        };
 
     private static StreamDiscoveryException Changed() => new("The add-on list changed. Try again.");
 }
