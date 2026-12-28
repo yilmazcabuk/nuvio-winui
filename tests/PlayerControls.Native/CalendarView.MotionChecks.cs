@@ -61,6 +61,21 @@ public sealed partial class CalendarView
             view.Search("");
             Check(view.selected == february.AddMonths(1) && view.releases.Length == 2,
                 "Clearing calendar search restores the original date and schedule");
+            view.Select(new DateOnly(2024, 2, 28));
+            view.SelectDay(DayButton(28), new());
+            view.MoveDay(1);
+            Check(view.cursor == new DateOnly(2024, 2, 29) && view.selected.Day == 28 &&
+                DayButton(29).IsTabStop && DayButton(29).FocusState != FocusState.Unfocused &&
+                view.Days.Children.OfType<Button>().Count(b => b.IsTabStop) == 1,
+                "One tab stop follows keyboard focus to leap day without committing it");
+            view.SelectDay(DayButton(29), new());
+            view.MoveDay(7);
+            Check(view.cursor == new DateOnly(2024, 3, 7) && view.selected.Month == 2 &&
+                DayButton(7).FocusState != FocusState.Unfocused, "Week navigation crosses months without losing focus");
+            view.MoveDay(-7);
+            view.Filter(refresh: true);
+            Check(view.cursor == view.selected && DayButton(29) is ChoiceButton { Selected: true, IsTabStop: true } &&
+                view.Empty.Visibility == Visibility.Visible, "Refreshing retains the selected empty day");
         }
         finally
         {

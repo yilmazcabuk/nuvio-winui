@@ -12,7 +12,7 @@
             <Button x:Name="TodayButton" Content="{loc:Label Key=CwAirsTodayShort}" Grid.Column="1" Click="Today" Style="{StaticResource DialogAction}" Padding="16,0"
                     AutomationProperties.AutomationId="CalendarToday"/>
             <Button x:Name="Refresh" Grid.Column="2" Click="RefreshSchedule" Style="{StaticResource IconButton}"
-                    AutomationProperties.Name="Refresh calendar" AutomationProperties.AutomationId="RefreshCalendar">
+                    AutomationProperties.Name="{loc:Label Key=ActionRefresh}" AutomationProperties.AutomationId="RefreshCalendar">
                 <FontIcon Glyph="&#xE72C;" FontSize="18"/>
             </Button>
         </Grid>

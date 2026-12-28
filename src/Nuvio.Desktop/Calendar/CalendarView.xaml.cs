@@ -27,6 +27,7 @@ public sealed partial class CalendarView : UserControl, IBackTarget, ITitleBarSe
     private CalendarRelease[] schedule = [];
     private CalendarRelease[] releases = [];
     private DateOnly selected;
+    private DateOnly cursor;
     private DateOnly? beforeSearch;
     private bool interacted;
     public event EventHandler? BackRequested;
@@ -67,7 +68,7 @@ public sealed partial class CalendarView : UserControl, IBackTarget, ITitleBarSe
         }
         if ((!interacted || term.Length > 0) && releases.All(row => row.Day != selected))
             selected = releases.FirstOrDefault(row => row.Day >= CurrentDay)?.Day ?? releases.LastOrDefault()?.Day ?? selected;
-        Render();
+        Render(refresh && FocusedDay() ? cursor : selected);
     }
 
     public CalendarView(IReadOnlyList<LibraryEntry> entries, DetailService service, ProfileSettings preferences)
@@ -75,7 +76,7 @@ public sealed partial class CalendarView : UserControl, IBackTarget, ITitleBarSe
         this.entries = entries;
         this.service = service;
         this.preferences = preferences;
-        selected = CurrentDay;
+        cursor = selected = CurrentDay;
         InitializeComponent();
     }
 
@@ -111,8 +112,8 @@ public sealed partial class CalendarView : UserControl, IBackTarget, ITitleBarSe
             var result = await service.CalendarAsync(entries, zone, refresh, ct);
             if (ct.IsCancellationRequested) return;
             schedule = result.Items;
-            Status.Text = result.Failed > 0 ? $"Could not update {result.Failed} series. Saved dates are shown where available."
-                : result.Unsaved > 0 ? "Some dates could not be saved for offline use." : "";
+            Status.Text = result.Failed > 0 ? UiStrings.Current[LabelKey.WindowsCalendarRefreshFailed]
+                : result.Unsaved > 0 ? UiStrings.Current[LabelKey.WindowsCalendarSaveFailed] : "";
             Status.Visibility = Status.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
             Filter(refresh: true);
         }
@@ -137,17 +138,22 @@ public sealed partial class CalendarView : UserControl, IBackTarget, ITitleBarSe
         Grid.SetColumnSpan(MonthPanel, narrow ? 2 : 1);
         Agenda.Margin = narrow ? new(0, 16, 0, 0) : new(24, 0, 0, 0);
         Shell.Padding = new(narrow ? 12 : 28, 18, narrow ? 12 : 28, 20);
-        MonthGrid.Height = Math.Clamp(narrow ? args.NewSize.Width * 0.68 : args.NewSize.Height - 192, 264, 780);
+        MonthGrid.Height = Math.Clamp(narrow ? args.NewSize.Width * 0.68 : args.NewSize.Height - 192, 352, 780);
     }
 
     private static Brush Color(string key) => (Brush)global::Microsoft.UI.Xaml.Application.Current.Resources[key];
     private static int Offset(DayOfWeek day, DayOfWeek first) => ((int)day - (int)first + 7) % 7;
 
-    private void Render()
+    private bool FocusedDay() => XamlRoot != null &&
+        FocusManager.GetFocusedElement(XamlRoot) is ChoiceButton button && button.Parent == Days;
+
+    private void Render(DateOnly? focus = null)
     {
+        var restore = FocusedDay();
+        cursor = focus ?? selected;
         var format = CultureInfo.CurrentCulture.DateTimeFormat;
-        var first = new DateOnly(selected.Year, selected.Month, 1);
-        MonthLabel.Text = first.ToString("MMMM yyyy");
+        var first = new DateOnly(cursor.Year, cursor.Month, 1);
+        MonthLabel.Text = first.ToString("Y");
         Previous.IsEnabled = first != DateOnly.MinValue;
         Next.IsEnabled = first != new DateOnly(9999, 12, 1);
         Weekdays.Children.Clear();
@@ -173,6 +179,7 @@ public sealed partial class CalendarView : UserControl, IBackTarget, ITitleBarSe
             Days.Children.Add(button);
         }
         RenderAgenda(lookup[selected]);
+        if (restore) FocusCursor();
     }
 
     private void RenderAgenda(IEnumerable<CalendarRelease> items)
@@ -181,8 +188,8 @@ public sealed partial class CalendarView : UserControl, IBackTarget, ITitleBarSe
         var chosen = items.Select(row => new CalendarRow(row,
             EpisodeCard.Create(row.Entry, new(row.Episode), preferences, service.Now))).ToArray();
         Empty.Text = beforeSearch != null && releases.Length == 0 ? ITitleBarSearch.NoResults
-            : releases.Length == 0 ? "No scheduled releases. Save a series with dated episodes to see it here."
-            : "No episodes scheduled for this day.";
+            : releases.Length == 0 ? UiStrings.Current[LabelKey.WindowsCalendarEmpty]
+            : UiStrings.Current[LabelKey.WindowsDayEmpty];
         Empty.Visibility = chosen.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
         Rows.ItemsSource = chosen;
     }
@@ -194,29 +201,37 @@ public sealed partial class CalendarView : UserControl, IBackTarget, ITitleBarSe
         {
             tile.Children.Add(new CoverImage { SourcePath = title.Background ?? title.Poster, DecodeWidth = 220 });
             tile.Children.Add(new Border { Background = new SolidColorBrush(global::Windows.UI.Color.FromArgb(72, 0, 0, 0)) });
-            tile.Children.Add(new TextBlock
+            tile.Children.Add(new Border
             {
-                Text = items.Length > 1 ? $"+{items.Length - 1}" : "•", FontSize = 14, Margin = new(4),
+                Background = Color("Surface"), CornerRadius = new(4), Padding = new(3, 0, 3, 0), Margin = new(1),
+                Child = new TextBlock
+                {
+                    Text = items.Length > 1 ? $"+{items.Length - 1}" : "•", FontSize = 14,
+                    FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Foreground = Color("PrimaryText")
+                },
                 HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom
             });
         }
         var today = date == CurrentDay;
         tile.Children.Add(new Border
         {
-            Margin = new(3), CornerRadius = new(12), Width = 24, Height = 24,
+            Margin = new(3), CornerRadius = new(12), MinWidth = 24, MinHeight = 24,
             HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
-            Background = today ? Color("Accent") : new SolidColorBrush(global::Windows.UI.Color.FromArgb(130, 0, 0, 0)),
+            Background = Color(today ? "Accent" : "Surface"),
             Child = new TextBlock { Text = date.Day.ToString(), FontSize = 13, Foreground = Color(today ? "AccentForeground" : "PrimaryText"),
                 VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center }
         });
-        var button = new Button
+        var button = new ChoiceButton
         {
+            IsTabStop = date == cursor,
             Tag = date.Day, Content = tile, Padding = new(0), CornerRadius = new(11), BorderThickness = new(2),
             HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch
         };
         if (date == selected) button.BorderBrush = Color("Accent");
-        AutomationProperties.SetName(button, $"{date:D}, {items.Length} episodes");
+        var label = $"{date:D}, {UiStrings.Current[LabelKey.ComposePlayerEpisodes]} {items.Length:N0}";
+        if (today) label = $"{UiStrings.Current[LabelKey.CwAirsTodayShort]}, {label}";
+        button.SetSelection(date == selected, label);
         AutomationProperties.SetAutomationId(button, $"CalendarDay-{date:yyyy-MM-dd}");
         button.Click += SelectDay;
         return button;
@@ -225,37 +240,61 @@ public sealed partial class CalendarView : UserControl, IBackTarget, ITitleBarSe
     private void SelectDay(object sender, RoutedEventArgs args)
     {
         if (sender is not Button { Tag: int day } button || button.Parent != Days) return;
-        Select(new DateOnly(selected.Year, selected.Month, day));
-        button.Focus(FocusState.Programmatic);
+        Select(new DateOnly(cursor.Year, cursor.Month, day));
+        if (button.FocusState == FocusState.Unfocused) button.Focus(FocusState.Programmatic);
+    }
+
+    private void FocusCursor()
+    {
+        var current = (ChoiceButton)Days.Children[cursor.Day - 1];
+        current.Focus(FocusState.Keyboard);
+        current.StartBringIntoView();
+    }
+
+    private void MoveDay(int step)
+    {
+        if (cursor.DayNumber + step < 0 || cursor.DayNumber + step > DateOnly.MaxValue.DayNumber) return;
+        var target = cursor.AddDays(step);
+        if (target.Month != cursor.Month || target.Year != cursor.Year)
+        {
+            Render(target);
+            return;
+        }
+        ((ChoiceButton)Days.Children[cursor.Day - 1]).IsTabStop = false;
+        cursor = target;
+        ((ChoiceButton)Days.Children[cursor.Day - 1]).IsTabStop = true;
+        FocusCursor();
     }
 
     private void Select(DateOnly day)
     {
         interacted = true;
-        var previous = selected;
-        if (day == previous) return;
-        selected = day;
+        var displayed = cursor;
+        cursor = selected = day;
         // Only the new dates move. Keep the header, weekdays and navigation targets fixed.
-        if (day.Year != previous.Year || day.Month != previous.Month)
+        if (day.Year != displayed.Year || day.Month != displayed.Month)
         {
             Render();
-            DesktopMotion.Reveal(Days, DesktopMotion.Normal, offsetX: day < previous ? -12 : 12);
+            DesktopMotion.Reveal(Days, DesktopMotion.Normal, offsetX: day < displayed ? -12 : 12);
         }
         else
         {
             // Preserve artwork, focus and any in-flight month animation when only the day changes.
-            foreach (var button in Days.Children.OfType<Button>())
+            foreach (var button in Days.Children.OfType<ChoiceButton>())
             {
-                if (Equals(button.Tag, previous.Day)) button.ClearValue(Button.BorderBrushProperty);
-                if (Equals(button.Tag, day.Day)) button.BorderBrush = Color("Accent");
+                var chosen = Equals(button.Tag, day.Day);
+                button.IsTabStop = chosen;
+                if (chosen) button.BorderBrush = Color("Accent");
+                else button.ClearValue(Button.BorderBrushProperty);
+                button.SetSelection(chosen, button.Label);
             }
             RenderAgenda(releases.Where(row => row.Day == selected));
         }
         DesktopMotion.Reveal(Agenda);
     }
 
-    private void PreviousMonth(object sender, RoutedEventArgs args) => Select(selected.AddMonths(-1));
-    private void NextMonth(object sender, RoutedEventArgs args) => Select(selected.AddMonths(1));
+    private void PreviousMonth(object sender, RoutedEventArgs args) => Select(cursor.AddMonths(-1));
+    private void NextMonth(object sender, RoutedEventArgs args) => Select(cursor.AddMonths(1));
     private void Today(object sender, RoutedEventArgs args) => Select(CurrentDay);
     private void Details(object sender, RoutedEventArgs args)
     {
@@ -272,8 +311,23 @@ public sealed partial class CalendarView : UserControl, IBackTarget, ITitleBarSe
 
     private void Navigate(object sender, KeyRoutedEventArgs args)
     {
-        bool altLeft = args.Key == VirtualKey.Left &&
-            InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Menu).HasFlag(CoreVirtualKeyStates.Down);
+        var alt = InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Menu).HasFlag(CoreVirtualKeyStates.Down);
+        if (!alt && FocusedDay())
+        {
+            var forward = FlowDirection == FlowDirection.RightToLeft ? -1 : 1;
+            var step = args.Key switch
+            {
+                VirtualKey.Right => forward, VirtualKey.Left => -forward,
+                VirtualKey.Down => 7, VirtualKey.Up => -7, _ => 0
+            };
+            if (step != 0)
+            {
+                args.Handled = true;
+                MoveDay(step);
+                return;
+            }
+        }
+        bool altLeft = alt && args.Key == VirtualKey.Left;
         if (!altLeft && args.Key is not (VirtualKey.Back or VirtualKey.GoBack or VirtualKey.Escape or VirtualKey.GamepadB))
             return;
         args.Handled = true;
@@ -295,6 +349,8 @@ public sealed record CalendarRow(CalendarRelease Release, EpisodeCard Card)
     public string Series => Release.Entry.Title.Name;
     public string Name => $"S{Card.Video.Season} E{Card.Video.Number}" + (Card.Obscured ? "" : $"    {Card.Video.Title}");
     public string Time => $"{Card.Video.Released?.ToLocalTime():t}    " +
-        (Card.Upcoming ? "Upcoming" : Card.Watched ? "Watched" : "Released") + (Release.Stale ? "   •   Saved date" : "");
+        UiStrings.Current[Card.Upcoming ? LabelKey.UpcomingSectionTitle : Card.Watched
+            ? LabelKey.LibraryWatchedFilterWatched : LabelKey.SeriesStatusReleased] +
+        (Release.Stale ? "   •   " + UiStrings.Current[LabelKey.WindowsSavedDate] : "");
     public Visibility Playable => Card.Upcoming ? Visibility.Collapsed : Visibility.Visible;
 }
