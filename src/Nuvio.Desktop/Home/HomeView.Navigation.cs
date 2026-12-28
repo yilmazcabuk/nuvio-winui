@@ -3,11 +3,15 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Animation;
 
 namespace Nuvio.Desktop.Home;
 
 public sealed partial class HomeView
 {
+    private Storyboard? navigationMotion;
+    private double navigationTarget;
+    private bool? frostedNavigation;
     private bool hoveringNavigation;
     private bool keyboardNavigation;
     private bool profileMenuOpen;
@@ -35,7 +39,8 @@ public sealed partial class HomeView
         foreach (var item in new[] { HomeTab, SearchTab, LibraryTab })
         {
             var selected = ReferenceEquals(active, item);
-            item.Background = selected ? side ? Brush("Selection") : tint : null;
+            if (selected) item.Background = side ? Brush("Selection") : tint;
+            else item.ClearValue(BackgroundProperty);
             item.Foreground = selected ? Brush(side ? "SelectionForeground" : "PrimaryText") : Brush("SecondaryText");
             item.CornerRadius = new CornerRadius(side ? 14 : 24);
         }
@@ -53,19 +58,64 @@ public sealed partial class HomeView
         HomeIcon.Width = HomeIcon.Height = SearchIcon.Width = SearchIcon.Height =
             LibraryIcon.Width = LibraryIcon.Height = size;
         AvatarIcon.Width = AvatarIcon.Height = side ? 32 : icon;
-        Avatar.Width = HomeTab.Width = SearchTab.Width = LibraryTab.Width = side ? 38 : icon + 20 + (expand ? 64 : 0);
         Avatar.Height = HomeTab.Height = SearchTab.Height = LibraryTab.Height = side ? 38 : icon + 12;
-        HomeLabel.Visibility = SearchLabel.Visibility = LibraryLabel.Visibility = SettingsLabel.Visibility =
-            expand ? Visibility.Visible : Visibility.Collapsed;
+        var width = side ? 38 : icon + 20 + (expand ? 64 : 0);
+        if (navigationTarget != width) SetTabWidth(width, expand);
         UpdateNavigationSurface();
+    }
+
+    private void SetTabWidth(double width, bool expand)
+    {
+        // Only animate the 64px label reveal. Resizes and sidebar transitions settle immediately.
+        var animate = Math.Abs(width - navigationTarget) == 64 && IsLoaded && preferences.AnimationsEnabled;
+        navigationTarget = width;
+        var from = HomeTab.ActualWidth;
+        navigationMotion?.Stop();
+        navigationMotion = null;
+        var buttons = new[] { HomeTab, SearchTab, LibraryTab, Avatar };
+        var labels = new[] { HomeLabel, SearchLabel, LibraryLabel, SettingsLabel };
+        foreach (var button in buttons) button.Width = width;
+        foreach (var label in labels) label.Visibility = expand || animate ? Visibility.Visible : Visibility.Collapsed;
+        if (!animate) return;
+
+        var transition = navigationMotion = new Storyboard();
+        foreach (var button in buttons) Add(button, "Width", from, width);
+        foreach (var label in labels)
+        {
+            Add(label, "MaxWidth", expand ? 0 : 64, expand ? 64 : 0);
+            Add(label, "Opacity", expand ? 0 : 1, expand ? 1 : 0);
+        }
+        transition.Completed += (_, _) =>
+        {
+            if (navigationMotion != transition) return;
+            if (!expand) foreach (var label in labels) label.Visibility = Visibility.Collapsed;
+            transition.Stop();
+            navigationMotion = null;
+        };
+        transition.Begin();
+
+        void Add(FrameworkElement target, string property, double start, double end)
+        {
+            var animation = new DoubleAnimation
+            {
+                From = start, To = end, Duration = TimeSpan.FromMilliseconds(320),
+                EnableDependentAnimation = property != "Opacity",
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut }
+            };
+            Storyboard.SetTarget(animation, target);
+            Storyboard.SetTargetProperty(animation, property);
+            transition.Children.Add(animation);
+        }
     }
 
     private void UpdateNavigationSurface()
     {
         bool frosted = hoveringNavigation || keyboardNavigation || profileMenuOpen ||
             (active == HomeTab && Feed.VerticalOffset > 35);
-        var surface = UsesSidebar ? null : (Brush)Resources[frosted ? "NavigationFrost" : "NavigationSurface"];
-        if (Navigation.Background != surface) Navigation.Background = surface;
+        bool? next = UsesSidebar ? null : frosted;
+        if (frostedNavigation == next) return;
+        frostedNavigation = next;
+        Navigation.Background = next == null ? null : (Brush)Resources[frosted ? "NavigationFrost" : "NavigationSurface"];
     }
 
     private void EnterNavigation(object sender, PointerRoutedEventArgs args)
