@@ -36,6 +36,7 @@ public sealed partial class HomeView
             await Task.Delay(850, ct);
             var details = await service.LoadAsync(entry.Title, ct: ct);
             if (ct.IsCancellationRequested || covered || model.Featured?.Entry != entry) return;
+            model.Featured.ShowDetails(details.Data.Title);
             if (details.Data.Trailer is { Video: not null } clip) await preview.PlayAsync(clip);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { }

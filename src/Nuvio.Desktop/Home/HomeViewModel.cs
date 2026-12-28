@@ -62,10 +62,6 @@ internal class TitleCard(LibraryEntry entry)
     {
         get => field ??= new(entry.Title.Background, entry.Title.Poster, entry.CatalogBackdrop, entry.CatalogPoster);
     }
-    public string Description => entry.Title.Description ?? "";
-    public Visibility HasDescription => string.IsNullOrWhiteSpace(Description) ? Visibility.Collapsed : Visibility.Visible;
-    public string Rating => entry.Title.ImdbRating?.ToString("0.0", CultureInfo.InvariantCulture) ?? "";
-    public Visibility HasRating => entry.Title.ImdbRating.HasValue ? Visibility.Visible : Visibility.Collapsed;
     public Visibility HasProgress => entry.CanResume && Percent > 0 ? Visibility.Visible : Visibility.Collapsed;
     // Imported checkpoints may specify a percentage before a stream duration is known.
     public double Percent => entry.HasNextUp || entry.Progress == null ? 0 : entry.Progress switch
@@ -74,15 +70,8 @@ internal class TitleCard(LibraryEntry entry)
         { DurationMs: > 0 } p => 100f * ((float)p.LastPositionMs / p.DurationMs),
         _ => 0
     };
-    // Only the featured card needs a metadata line. Shelves can contain thousands of titles.
-    public string Metadata => string.Join("  •  ", new[]
-    {
-        entry.Title.CatalogType() switch
-        {
-            "movie" => UiStrings.Current[LabelKey.MediaMovie], "series" => UiStrings.Current[LabelKey.MediaSeries], _ => entry.File != null ? UiStrings.Current[LabelKey.WindowsLocalVideo] : entry.Title.ContentType
-        },
-        entry.Title.Genres.FirstOrDefault(), entry.Title.Runtime, entry.Title.ReleaseInfo
-    }.Where(value => !string.IsNullOrWhiteSpace(value)));
+    // Shelves can contain thousands of titles. Only selected cards need a featured display projection.
+    public FeaturedCard Feature => field ??= new(this);
 }
 
 internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalog catalog, SavedLibraryService saved,
@@ -162,7 +151,8 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
     public Visibility SignedIn => profile is null ? Visibility.Collapsed : Visibility.Visible;
     public string SignOutLabel => profile is null ? UiStrings.Current[LabelKey.WindowsBackToSignIn] : UiStrings.Current[LabelKey.SettingsAccountSignOut];
     public string ShelfName => shelfName;
-    public TitleCard? Featured { get => field ?? Tracked.FirstOrDefault() ?? Folders.FirstOrDefault()?.Items.FirstOrDefault(); private set; }
+    public FeaturedCard? Featured => (Shelf.ElementAtOrDefault(SelectedIndex) ?? Tracked.FirstOrDefault() ??
+        Folders.FirstOrDefault()?.Items.FirstOrDefault())?.Feature;
     public IReadOnlyList<LibraryEntry> Entries => entries;
     public int SelectedIndex { get; private set; }
     public IReadOnlyList<TitleCard> Shelf { get; private set; } = [];
@@ -186,7 +176,6 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
     {
         if (index < 0 || index >= Shelf.Count) return;
         SelectedIndex = index;
-        Featured = Shelf[index];
         OnPropertyChanged(nameof(Featured));
     }
 
@@ -226,7 +215,6 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
         Shelf = cards;
         resumes = LibraryQuery.ContinueWatching(entries);
         SelectedIndex = Math.Clamp(SelectedIndex, 0, Math.Min(7, Math.Max(0, entries.Count - 1)));
-        Featured = Shelf.ElementAtOrDefault(SelectedIndex);
         RefreshCatalogs();
         ProjectCollections();
         ApplySettings();
