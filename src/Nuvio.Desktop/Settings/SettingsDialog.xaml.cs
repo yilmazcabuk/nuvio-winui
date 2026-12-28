@@ -11,6 +11,8 @@ using static Nuvio.Desktop.LibraryOptions;
 
 namespace Nuvio.Desktop.Settings;
 
+internal enum SettingsDestination { None, Addons, Account, Sync, Windows, Updates }
+
 internal sealed class ThemeChoice(ProfileTheme theme)
 {
     public string Label => UiStrings.Current[theme switch
@@ -90,37 +92,40 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
     private readonly ProfileSettings opened;
     private readonly WindowsSettingsPicker picker;
     private readonly CancellationToken lifetime;
-    private string providerAction = "";
-    private string sessionAction = "";
+    private readonly bool canSync;
     private bool? stacked;
     private bool transferring;
     private bool saving;
-    private bool discard;
-    private ProfileSettings? beforeReset;
+    private ProfileSettings? beforePreview;
+    private Button? returnTo;
+    private bool confirming;
     private Button[] sectionLinks = [];
     private Button? currentSection;
     private bool updatingPicker;
     private static TitleBarLayout Caption => (TitleBarLayout)Microsoft.UI.Xaml.Application.Current.Resources["TitleBarLayout"];
-    internal bool IsGuest { get; init; }
-    internal bool SyncRequested { get; private set; }
-    internal bool PreviewingChanges { get; private set; }
+    internal SettingsDestination Destination { get; private set; }
+    private bool PreviewingChanges => beforePreview != null;
 
     internal SettingsDialog(ProfileSettingsService settings, WindowsSettingsPicker picker, string profileName, Visibility signedIn,
-        bool animationsEnabled, CancellationToken lifetime, Nuvio.Application.Tracking.TrackingService? tracking)
+        bool animationsEnabled, CancellationToken lifetime, Nuvio.Application.Tracking.TrackingService? tracking,
+        string providerLabel, string accountLabel)
     {
         this.settings = settings;
         opened = settings.Current;
         this.picker = picker;
         this.lifetime = lifetime;
         InitializeComponent();
-        PrimaryButtonStyle = SecondaryButtonStyle = CloseButtonStyle = (Style)Resources["SettingsAction"];
+        PrimaryButtonStyle = (Style)Resources["SettingsSaveAction"];
+        SecondaryButtonStyle = CloseButtonStyle = (Style)Resources["SettingsAction"];
         if (UiStrings.Current.IsRightToLeft) FlowDirection = FlowDirection.RightToLeft;
         if (tracking == null) TrackingLink.Visibility = TrackingArea.Visibility = Visibility.Collapsed;
         else Tracker.Child = new Tracking.TrackingPanel(tracking, lifetime);
         WatchingAs.Text = $"{UiStrings.Current[LabelKey.WindowsProfile]} · {profileName}";
+        Provider.Content = providerLabel;
+        Session.Content = accountLabel;
+        canSync = signedIn == Visibility.Visible;
         Sync.Visibility = signedIn;
-        if (signedIn == Visibility.Visible)
-            SaveHint.Text = UiStrings.Current[LabelKey.SettingsSaveAndSync];
+        AutomationProperties.SetName(ClearSearch, $"{UiStrings.Current[LabelKey.ActionClear]} · {UiStrings.Current[LabelKey.ComposeNavSearch]}");
         ReducedMotion.Visibility = animationsEnabled ? Visibility.Collapsed : Visibility.Visible;
         Interval.ItemsSource = ProfileSettings.RotationIntervals.Select(seconds =>
             UiStrings.Current.Format(LabelKey.SettingsPlaybackTimeoutSeconds, seconds)).ToArray();
@@ -139,13 +144,18 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
 
     private void SettingsOpened(ContentDialog sender, ContentDialogOpenedEventArgs args)
     {
-        providerAction = PrimaryButtonText;
-        sessionAction = SecondaryButtonText;
+        Destination = SettingsDestination.None;
         XamlRoot.Changed += Resize;
         Caption.PropertyChanged += CaptionChanged;
-        RefreshSections();
+        if (DialogPresentation.Part(this, "CommandSpace") is { } footer) footer.MaxWidth = 520;
         Resize(XamlRoot, null);
+        ApplySearch();
         Preferences.ViewChanged += TrackSection;
+        if (returnTo != null)
+        {
+            ReducedMotion.Visibility = Show(!DesktopMotion.Enabled);
+            RestoreActionFocus();
+        }
     }
 
     private void SettingsClosed(ContentDialog sender, ContentDialogClosedEventArgs args)
@@ -167,10 +177,13 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         var compact = root.Size.Width < 560;
         var reflow = stacked != null && (stacked != compact || wide != (Sidebar.Visibility == Visibility.Visible));
         var anchor = reflow && Preferences.VerticalOffset > 0 ? currentSection : null;
-        Pane.Width = Math.Clamp(root.Size.Width - 80, 264, 1700);
+        if (DialogPresentation.Part(this, "BackgroundElement") is { } surface)
+            surface.Width = Math.Max(0, root.Size.Width - 16);
+        Pane.Width = Math.Clamp(root.Size.Width - 52, 0, wide ? 1340 : 1060);
         // The shared dialog host reserves the native caption. Size the form below it, leaving
         // room for the dialog padding and footer even on a short, high-DPI display.
         Pane.Height = Math.Max(0, root.Size.Height - Caption.Inset.Top - 144);
+        if (confirming) return;
         Sidebar.Visibility = wide ? Visibility.Visible : Visibility.Collapsed;
         UpdateSectionHeader(wide, compact);
         var formWidth = Pane.Width - (wide ? Sidebar.Width : 0);
@@ -185,11 +198,6 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         });
         if (stacked == compact) return;
         stacked = compact;
-        if (!PreviewingChanges)
-        {
-            PrimaryButtonText = compact ? UiStrings.Current[LabelKey.ComposeSettingsPageAddons] : providerAction;
-            SecondaryButtonText = compact && IsGuest ? UiStrings.Current[LabelKey.ComposeAuthSignIn] : sessionAction;
-        }
         StackPicker(ThemePicker, compact);
         StackPicker(NavigationPicker, compact);
         StackPicker(Interval, compact);
@@ -232,8 +240,17 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         updatingPicker = false;
         foreach (var link in sectionLinks)
         {
-            if (link == selected) link.Background = (Brush)Microsoft.UI.Xaml.Application.Current.Resources["FineBorder"];
-            else link.ClearValue(BackgroundProperty);
+            if (link == selected)
+            {
+                var resources = Microsoft.UI.Xaml.Application.Current.Resources;
+                link.Background = (Brush)resources["Selection"];
+                link.Foreground = (Brush)resources["SelectionForeground"];
+            }
+            else
+            {
+                link.ClearValue(BackgroundProperty);
+                link.ClearValue(ForegroundProperty);
+            }
             var text = (string)link.Content;
             AutomationProperties.SetName(link, link == selected ? UiStrings.Current.Format(LabelKey.WindowsSelected, text) : text);
         }
@@ -288,6 +305,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
                 nameof(SearchSection) => RememberSearches,
                 nameof(PlaybackSection) => Fullscreen,
                 nameof(TrackingSection) => FocusManager.FindFirstFocusableElement(Tracker) as UIElement,
+                nameof(DeviceSection) => WindowsOptions,
                 _ => ImportButton
             };
             target?.Focus(FocusState.Keyboard);
@@ -433,6 +451,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         if (!lifetime.IsCancellationRequested)
         {
             TransferNotice.Visibility = Visibility.Visible;
+            FormFeedback.Announce(TransferNotice);
             TransferNotice.StartBringIntoView();
         }
     }
@@ -440,8 +459,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
     private void Reset(object sender, RoutedEventArgs args)
     {
         if (transferring || saving || PreviewingChanges) return;
-        beforeReset = Draft();
-        var changed = ProfileSettingsState.Restore(beforeReset, null).Pending |
+        var changed = ProfileSettingsState.Restore(Draft(), null).Pending |
                       ProfileSettingsState.Restore(settings.Current, null).Pending;
         if (changed == PreferenceFields.None) changed = PreferenceFields.All;
         var groups = new List<string>();
@@ -465,66 +483,123 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
 
     private void Preview(ProfileSettings preview, LabelKey apply, string message)
     {
-        if (SearchText.Length != 0)
-        {
-            Search("");
-            SearchContextChanged?.Invoke();
-        }
-        PreviewingChanges = true;
+        beforePreview = Draft();
+        returnTo = apply == LabelKey.SettingsApplyDefaults ? ResetButton : ImportButton;
         Populate(preview);
-        // Tracking actions are immediate and outside the preferences snapshot.
-        TrackingLink.Visibility = TrackingArea.Visibility = Sync.Visibility = FilesLink.Visibility =
-            FileActions.Visibility = Failure.Visibility = Visibility.Collapsed;
+        Failure.Visibility = Visibility.Collapsed;
         PrimaryButtonText = UiStrings.Current[apply];
-        SecondaryButtonText = "";
-        CloseButtonText = UiStrings.Current[LabelKey.ActionCancel];
         SaveHint.Text = message;
-        RefreshSections();
+        SaveHint.Visibility = Visibility.Visible;
+        SearchText = "";
+        ApplySearch();
+        SearchContextChanged?.Invoke();
+        FormFeedback.Announce(SaveHint);
         ThemePicker.Focus(FocusState.Programmatic);
         SaveHint.StartBringIntoView(new BringIntoViewOptions { VerticalAlignmentRatio = 0, AnimationDesired = DesktopMotion.Enabled });
     }
 
-    private void Discard(object sender, RoutedEventArgs args)
+    private void CancelPreview()
     {
-        discard = true;
-        Hide();
+        Populate(beforePreview!);
+        beforePreview = null;
+        PrimaryButtonText = UiStrings.Current[LabelKey.ActionSave];
+        SaveHint.Visibility = Failure.Visibility = Visibility.Collapsed;
+        SearchText = "";
+        ApplySearch();
+        SearchContextChanged?.Invoke();
+        RestoreActionFocus();
     }
 
-    private void SyncLibrary(object sender, RoutedEventArgs args)
+    private void ChooseDestination(object sender, RoutedEventArgs args)
     {
-        SyncRequested = true;
-        Hide();
+        if (saving || transferring || PreviewingChanges || confirming) return;
+        var trigger = (Button)sender;
+        Destination = trigger == WindowsOptions ? SettingsDestination.Windows :
+            trigger == UpdateOptions ? SettingsDestination.Updates :
+            trigger == Sync ? SettingsDestination.Sync :
+            trigger == Provider ? SettingsDestination.Addons : SettingsDestination.Account;
+        returnTo = trigger;
+        // Device dialogs return to this same editor. Leaving it with a draft needs a decision.
+        if (Destination is SettingsDestination.Windows or SettingsDestination.Updates || Draft() == opened)
+        {
+            Hide();
+            return;
+        }
+        confirming = true;
+        PendingAction.Text = (string)trigger.Content;
+        PendingProfile.Text = WatchingAs.Text;
+        Sidebar.Visibility = SettingsHeader.Visibility = Preferences.Visibility = Visibility.Collapsed;
+        Confirmation.Visibility = Visibility.Visible;
+        PrimaryButtonText = UiStrings.Current[LabelKey.CollectionsEditorSaveChanges];
+        SecondaryButtonText = UiStrings.Current[LabelKey.UsenetRankingDiscard];
+        SearchContextChanged?.Invoke();
+        DialogPresentation.Part(this, "CloseButton")?.Focus(FocusState.Keyboard);
+    }
+
+    private void CancelDestination()
+    {
+        Destination = SettingsDestination.None;
+        confirming = false;
+        Confirmation.Visibility = Visibility.Collapsed;
+        PrimaryButtonText = UiStrings.Current[LabelKey.ActionSave];
+        SecondaryButtonText = "";
+        SettingsHeader.Visibility = Preferences.Visibility = Visibility.Visible;
+        Resize(XamlRoot, null);
+        SearchContextChanged?.Invoke();
+        RestoreActionFocus();
+    }
+
+    private void RestoreActionFocus()
+    {
+        var action = returnTo;
+        returnTo = null;
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            if (!IsLoaded || action == null) return;
+            action.Focus(FocusState.Keyboard);
+            action.StartBringIntoView(new BringIntoViewOptions { AnimationDesired = false });
+        });
     }
 
     private async void SaveOnClose(ContentDialog sender, ContentDialogClosingEventArgs args)
     {
-        if (discard || lifetime.IsCancellationRequested || this.DismissedOutside()) return;
+        if (lifetime.IsCancellationRequested) return;
         if (saving || transferring) { args.Cancel = true; return; }
-        var applying = PreviewingChanges && args.Result == ContentDialogResult.Primary;
-        if (PreviewingChanges && !applying && beforeReset == null) return;
-        // Cancel abandons the reset. Preserve the ordinary edits made before opening the preview.
-        var draft = applying ? Draft() : beforeReset ?? Draft();
-        if (!applying && draft == opened) return;
+        if (args.Result != ContentDialogResult.Primary)
+        {
+            // Cancel, Escape, Back and light dismiss leave a nested step before leaving Settings.
+            if (PreviewingChanges) { args.Cancel = true; CancelPreview(); }
+            else if (confirming && args.Result != ContentDialogResult.Secondary)
+            {
+                args.Cancel = true;
+                CancelDestination();
+            }
+            return;
+        }
+        var draft = Draft();
+        if (!PreviewingChanges && draft == opened) return;
 
         // Finish saving this profile before the host can open a provider dialog, sync or sign out.
         var deferral = args.GetDeferral();
         saving = true;
-        Fields.IsHitTestVisible = false;
+        Preferences.IsEnabled = false;
         try
         {
-            await settings.SaveDraftAsync(applying ? null : opened, draft, lifetime);
+            await settings.SaveDraftAsync(PreviewingChanges ? null : opened, draft, lifetime);
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException)
         {
             args.Cancel = true;
-            SyncRequested = false;
+            if (confirming) CancelDestination();
+            if (!PreviewingChanges) PrimaryButtonText = UiStrings.Current[LabelKey.ActionRetry];
             Failure.Visibility = Visibility.Visible;
+            FormFeedback.Announce(Failure);
             Failure.StartBringIntoView();
         }
         finally
         {
-            Fields.IsHitTestVisible = true;
+            Preferences.IsEnabled = true;
             saving = false;
             deferral.Complete();
         }

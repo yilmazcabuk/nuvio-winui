@@ -56,8 +56,8 @@ public sealed partial class HomeView
             Check(desktop.X + desktop.Width / 2 == 634 && desktop.Width == 480 &&
                 compact.X >= 56 && compact.Width > 100 && compact.X + compact.Width <= 174,
                 "Title-bar search centers on the window and fits between Back and the profile at compact widths");
-            Check(host.Navigation.ActualWidth == 152 && host.Navigation.ActualHeight == 48 &&
-                host.Navigation.HorizontalAlignment == HorizontalAlignment.Center && host.HomeTab.ActualWidth == 48 &&
+            Check(host.Navigation.ActualWidth == 464 && host.Navigation.ActualHeight == 48 &&
+                host.Navigation.HorizontalAlignment == HorizontalAlignment.Center && host.HomeTab.ActualWidth == 152 && host.HomeLabel.Visibility == Visibility.Visible &&
                 host.Navigation.Margin.Top == 10 && host.Avatar.ActualWidth == 48,
                 $"Centered desktop capsule ({host.Navigation.ActualWidth} × {host.Navigation.ActualHeight})");
             Check(host.HomeTab.Background is SolidColorBrush { Opacity: < .16 and > .14 } &&
@@ -67,9 +67,20 @@ public sealed partial class HomeView
                 model.ProfileMenuLabel.Contains(UiStrings.Current[LabelKey.WindowsProfileMenu], StringComparison.Ordinal) &&
                 new ButtonAutomationPeer(host.SearchTab).GetName() == UiStrings.Current[LabelKey.ComposeSearchDiscoverTitle],
                 "Localized accessible names");
+            var metrics = new TitleBarLayout();
+            Check(metrics.MeasureCaption(0, 216, 72, 1.5) && !metrics.MeasureCaption(0, 0, 0, 1)
+                && metrics.Metrics == (0, 144, 48), "A minimized caption retains its last logical dimensions");
+            Check(TitleBarLayout.PlaceSearch(296, 56, 94, 48, 32) == (12, 52, 272, true) &&
+                TitleBarLayout.PlaceSearch(1268, 64, 1066, 48, 54).Below &&
+                !TitleBarLayout.PlaceSearch(1268, 64, 1066, 48, 32).Below,
+                "Small windows and large text keep an editable field below caption buttons");
+            static bool Selected(ChoiceButton button) => ((ISelectionItemProvider)FrameworkElementAutomationPeer
+                .CreatePeerForElement(button).GetPattern(PatternInterface.SelectionItem)).IsSelected;
+            Check(Selected(host.HomeTab) && !Selected(host.SearchTab) && !Selected(host.LibraryTab),
+                "UI Automation exposes the active destination");
             Check(!host.CanGoBack, "Home has no back destination");
             await Invoke(host.SearchTab);
-            Check(host.CanGoBack && host.active == host.SearchTab && query.FocusState != FocusState.Unfocused &&
+            Check(host.CanGoBack && Selected(host.SearchTab) && !Selected(host.HomeTab) && host.active == host.SearchTab && query.FocusState != FocusState.Unfocused &&
                 host.Navigation.ActualWidth == 464 && host.Avatar.ActualWidth == 48 &&
                 host.Library.Margin.Top >= host.Navigation.Margin.Top + host.Navigation.ActualHeight,
                 $"Discover focuses the title-bar query ({host.Navigation.ActualWidth})");
@@ -93,12 +104,12 @@ public sealed partial class HomeView
             Check(!host.CanGoBack && host.active == host.HomeTab, "Back from Library returns to Home");
             host.Full.Focus(FocusState.Programmatic);
             await Settle();
-            Check(host.active == host.HomeTab && host.Navigation.ActualWidth == 152, "Moving focus off the Home navigation restores the compact capsule");
+            Check(host.active == host.HomeTab && host.Navigation.ActualWidth == 464, "Moving focus off the Home navigation keeps the capsule still");
 
             host.Avatar.Focus(FocusState.Keyboard);
             await Settle();
-            Check(host.Avatar.FocusState == FocusState.Keyboard && host.Navigation.ActualWidth == 152,
-                "Keyboard focus on the profile leaves the three navigation tabs compact");
+            Check(host.Avatar.FocusState == FocusState.Keyboard && host.Navigation.ActualWidth == 464,
+                "Keyboard focus on the profile leaves the three navigation tabs still");
             await Invoke(host.Avatar);
             Check(host.Avatar.Flyout.IsOpen && host.Avatar.SettingsItem.ActualWidth > 0,
                 "Opening the profile menu exposes Settings");
@@ -123,12 +134,34 @@ public sealed partial class HomeView
             await Settle();
             Check(picker.SelectedIndex == 0 && picker.Items.Count == 2, "Appearance exposes both layouts");
             picker.SelectedIndex = 1;
-            dialog.Hide();
+            string? target = null;
+            host.WindowsFromSettings = host.UpdatesFromSettings = control =>
+            {
+                target = control;
+                return Task.CompletedTask;
+            };
+            foreach (var (queryText, buttonName, expected) in new[]
+                     {
+                         ("tray", "WindowsOptions", "Tray"),
+                         (UiStrings.Current[LabelKey.UpdatesChannelTitle], "UpdateOptions", "Channel")
+                     })
+            {
+                dialog.Search(queryText);
+                var button = (Button)dialog.FindName(buttonName);
+                await Invoke(button);
+                await Settle();
+                Check(target == expected && ReferenceEquals(caption.DialogSearch?.Page, dialog) && dialog.SearchText == queryText &&
+                    button.FocusState != FocusState.Unfocused && picker.SelectedIndex == 1 &&
+                    model.Settings.Current.DesktopNavigation == DesktopNavigationLayout.TopBar,
+                    $"Returning from {expected} restores search, link focus and unsaved profile changes");
+            }
+            dialog.Search("");
+            await Invoke((Button)DialogPresentation.Part(dialog, "PrimaryButton")!);
             await host.DialogClosed.WaitAsync(TimeSpan.FromSeconds(5));
             await Settle();
             Check(caption.DialogSearch == null && search.IsLoaded, "Closing Settings releases the modal search field");
             Check(model.Settings.Current.DesktopNavigation == DesktopNavigationLayout.Sidebar,
-                "Closing Settings saves the selected layout");
+                "Save applies the selected layout");
             Check(host.Navigation.ActualWidth == 68 && host.Tabs.Orientation == Orientation.Vertical &&
                 host.SidebarSettings.Visibility == Visibility.Visible && host.Avatar.ActualWidth == 48,
                 $"Sidebar preference takes effect in place ({host.Navigation.ActualWidth})");

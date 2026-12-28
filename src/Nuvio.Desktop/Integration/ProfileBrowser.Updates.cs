@@ -10,6 +10,7 @@ namespace Nuvio.Desktop.Home;
 public sealed partial class HomeView
 {
     internal event Action<bool>? UpdatesRequested;
+    internal Func<string?, Task>? UpdatesFromSettings { get; set; }
     internal event Action? NoticeDismissed;
     internal void OpenUpdates(object sender, RoutedEventArgs args) => UpdatesRequested?.Invoke(false);
     private void StartUpdate(object sender, RoutedEventArgs args) => UpdatesRequested?.Invoke(true);
@@ -56,9 +57,13 @@ internal sealed partial class ProfileBrowser
                 model.Error = UiStrings.Current[LabelKey.WindowsUpdatePreferencesFailed];
             }
         };
-        home.UpdatesRequested += download => RunAsync(async () =>
+        home.UpdatesRequested += download => RunAsync(() => ShowAsync(download, null));
+        home.UpdatesFromSettings = target => RunCommandAsync(() => ShowAsync(false, target));
+
+        async Task ShowAsync(bool download, string? target)
         {
             using var dialog = new UpdatesDialog(center, allowInstall, download) { XamlRoot = screen.XamlRoot };
+            FocusSetting(dialog, target);
             home.SetCovered(true);
             try
             {
@@ -67,6 +72,6 @@ internal sealed partial class ProfileBrowser
                     await install(release, package);
             }
             finally { if (!cancelled && CurrentPage == null) home.SetCovered(false); }
-        });
+        }
     }
 }

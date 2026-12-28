@@ -4,10 +4,12 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:loc="using:Nuvio.Desktop.Localization"
     AutomationProperties.Name="{loc:Label Key=ComposeNavSettings}" RequestedTheme="Dark" FontFamily="{StaticResource BodyFace}"
-    Background="{StaticResource Surface}" CornerRadius="16" CloseButtonText="{loc:Label Key=ActionDone}" Closing="SaveOnClose"
+    Background="{StaticResource Surface}" CornerRadius="{StaticResource UtilityOverlayCorner}" FullSizeDesired="True"
+    PrimaryButtonText="{loc:Label Key=ActionSave}" CloseButtonText="{loc:Label Key=ActionCancel}" Closing="SaveOnClose"
     Opened="SettingsOpened" Closed="SettingsClosed">
     <ContentDialog.Resources>
-        <x:Double x:Key="ContentDialogMinWidth">280</x:Double>
+        <x:Double x:Key="ContentDialogMinWidth">0</x:Double>
+        <x:Double x:Key="ContentDialogMinHeight">0</x:Double>
         <x:Double x:Key="ContentDialogMaxWidth">4096</x:Double>
         <x:Double x:Key="ContentDialogMaxHeight">4096</x:Double>
         <Thickness x:Key="ContentDialogPadding">16,12</Thickness>
@@ -15,9 +17,14 @@
         <SolidColorBrush x:Key="ContentDialogTopOverlay" Color="Transparent"/>
         <Style x:Key="SettingsAction" TargetType="Button" BasedOn="{StaticResource DialogAction}">
             <Setter Property="Height" Value="Auto"/>
-            <Setter Property="MinHeight" Value="42"/>
+            <Setter Property="MinHeight" Value="40"/>
             <Setter Property="Padding" Value="8,4"/>
             <Setter Property="ContentTemplate" Value="{StaticResource WrappedControlLabel}"/>
+        </Style>
+        <Style x:Key="SettingsSaveAction" TargetType="Button" BasedOn="{StaticResource SettingsAction}">
+            <Setter Property="Background" Value="{StaticResource Accent}"/>
+            <Setter Property="Foreground" Value="{StaticResource AccentForeground}"/>
+            <Setter Property="FontFamily" Value="{StaticResource StrongFace}"/>
         </Style>
         <Style x:Key="SectionLink" TargetType="Button" BasedOn="{StaticResource NuvioButton}">
             <Setter Property="Background" Value="Transparent"/>
@@ -25,14 +32,10 @@
             <Setter Property="HorizontalContentAlignment" Value="Left"/>
             <Setter Property="Padding" Value="16,6"/>
             <Setter Property="Height" Value="Auto"/>
-            <Setter Property="MinHeight" Value="50"/>
+            <Setter Property="MinHeight" Value="44"/>
             <Setter Property="ContentTemplate" Value="{StaticResource WrappedControlLabel}"/>
-            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="CornerRadius" Value="{StaticResource UtilityCorner}"/>
         </Style>
-        <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#F5F7F8"/>
-        <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#E0E0E0"/>
-        <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#CCCCCC"/>
-        <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#0D0D0F"/>
         <Style x:Key="GroupTitle" TargetType="TextBlock">
             <Setter Property="TextWrapping" Value="Wrap"/>
             <Setter Property="FontFamily" Value="{StaticResource StrongFace}"/>
@@ -44,7 +47,7 @@
             <Setter Property="Background" Value="{StaticResource FieldSurface}"/>
             <Setter Property="BorderBrush" Value="{StaticResource FineBorder}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="22"/>
+            <Setter Property="CornerRadius" Value="{StaticResource UtilityOverlayCorner}"/>
             <Setter Property="Padding" Value="16,4"/>
         </Style>
         <Style x:Key="StyleHint" TargetType="TextBlock">
@@ -54,6 +57,12 @@
             <Setter Property="FontFamily" Value="{StaticResource BodyFace}"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="HorizontalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="StyleName" TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="TextAlignment" Value="Center"/>
+            <Setter Property="FontSize" Value="{StaticResource UtilityBodySize}"/>
+            <Setter Property="FontFamily" Value="{StaticResource StrongFace}"/>
         </Style>
         <Style x:Key="Label" TargetType="TextBlock">
             <Setter Property="TextWrapping" Value="Wrap"/>
@@ -76,17 +85,17 @@
         </Style>
         <Style x:Key="Picker" TargetType="ComboBox">
             <Setter Property="HorizontalAlignment" Value="Right"/>
-            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="CornerRadius" Value="{StaticResource UtilityCorner}"/>
             <Setter Property="FontFamily" Value="{StaticResource BodyFace}"/>
             <Setter Property="FontSize" Value="14"/>
         </Style>
     </ContentDialog.Resources>
-    <Grid x:Name="Pane" ColumnDefinitions="Auto,*" RowDefinitions="Auto,*">
+    <Grid x:Name="Pane" HorizontalAlignment="Center" ColumnDefinitions="Auto,*" RowDefinitions="Auto,*">
         <Grid x:Name="SettingsHeader" ColumnDefinitions="Auto,*" Margin="12,6,12,12" ColumnSpacing="8">
             <TextBlock x:Name="SettingsTitle" Text="{loc:Label Key=ComposeNavSettings}" FontFamily="{StaticResource DisplayFace}"
-                       FontSize="28" MaxWidth="244" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level1"/>
+                       FontSize="{StaticResource UtilityTitleSize}" MaxWidth="244" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level1"/>
             <ComboBox x:Name="SectionPicker" Grid.Column="1" Visibility="Collapsed" HorizontalAlignment="Stretch"
-                      VerticalAlignment="Center" SelectionChanged="PickSection" CornerRadius="10"
+                      VerticalAlignment="Center" SelectionChanged="PickSection" CornerRadius="{StaticResource UtilityCorner}"
                       AutomationProperties.Name="{loc:Label Key=ComposeNavSettings}" AutomationProperties.AutomationId="SettingsSection"/>
         </Grid>
         <ScrollViewer x:Name="Sidebar" Grid.Row="1" Width="280" IsTabStop="False"
@@ -109,27 +118,32 @@
                         AutomationProperties.AutomationId="JumpTracking" Click="GoToSection"/>
                 <Button x:Name="FilesLink" Content="{loc:Label Key=SettingsProfilePreferences}" Tag="ProfilePreferencesSection" Style="{StaticResource SectionLink}"
                         AutomationProperties.AutomationId="JumpProfilePreferences" Click="GoToSection"/>
+                <Button x:Name="DeviceLink" Content="{loc:Label Key=WindowsDevice}" Tag="DeviceSection" Style="{StaticResource SectionLink}"
+                        AutomationProperties.AutomationId="JumpDevice" Click="GoToSection"/>
             </StackPanel>
         </ScrollViewer>
         <ScrollViewer x:Name="Preferences" Grid.Column="1" Grid.RowSpan="2" VerticalScrollBarVisibility="Auto"
                       HorizontalScrollMode="Disabled" IsTabStop="False" HorizontalContentAlignment="Stretch">
         <StackPanel x:Name="Fields" Spacing="12" Margin="8,8,14,12">
-            <Grid x:Name="ProfileSummary" ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                <StackPanel VerticalAlignment="Center" Spacing="3">
-                    <TextBlock x:Name="WatchingAs" Style="{StaticResource Label}" TextTrimming="CharacterEllipsis" MaxLines="2"/>
-                    <TextBlock x:Name="SaveHint" Style="{StaticResource Description}" Text="{loc:Label Key=SettingsSaveHint}"/>
-                </StackPanel>
-                <Button x:Name="Sync" Grid.Column="1" Style="{StaticResource NuvioButton}" Height="40" CornerRadius="14"
-                        Padding="12,0" FontSize="14" Content="{loc:Label Key=SettingsSimklSyncNow}" Click="SyncLibrary"
-                        Visibility="Collapsed" AutomationProperties.AutomationId="SyncLibrary"/>
-            </Grid>
-            <StackPanel x:Name="Failure" Spacing="8" Visibility="Collapsed">
-                <TextBlock Foreground="#FF9999" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
-                           Text="{loc:Label Key=SettingsSaveFailed}"/>
-                <Button Content="{loc:Label Key=UsenetRankingDiscard}" Click="Discard" AutomationProperties.AutomationId="SettingsDiscard"/>
+            <StackPanel x:Name="ProfileSummary" Spacing="8">
+                <TextBlock x:Name="WatchingAs" Style="{StaticResource Label}" TextTrimming="CharacterEllipsis" MaxLines="2"/>
+                <TextBlock x:Name="SaveHint" Style="{StaticResource Description}" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite"/>
+                <Grid x:Name="ProfileActions" ColumnDefinitions="*,*" ColumnSpacing="8" RowDefinitions="Auto,Auto" RowSpacing="8">
+                    <Button x:Name="Provider" Style="{StaticResource SettingsAction}" Click="ChooseDestination"
+                            AutomationProperties.AutomationId="SettingsAddons"/>
+                    <Button x:Name="Session" Grid.Column="1" Style="{StaticResource SettingsAction}" Click="ChooseDestination"
+                            AutomationProperties.AutomationId="SettingsAccount"/>
+                    <Button x:Name="Sync" Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource SettingsAction}"
+                            Content="{loc:Label Key=SettingsSimklSyncNow}" Click="ChooseDestination"
+                            AutomationProperties.AutomationId="SyncLibrary"/>
+                </Grid>
             </StackPanel>
+            <TextBlock x:Name="Failure" Visibility="Collapsed" Foreground="{StaticResource ErrorText}" TextWrapping="Wrap"
+                       AutomationProperties.LiveSetting="Assertive" Text="{loc:Label Key=SettingsSaveFailed}"/>
             <TextBlock x:Name="NoResults" Visibility="Collapsed" Style="{StaticResource GroupTitle}"
                        AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="SettingsNoResults"/>
+            <Button x:Name="ClearSearch" Visibility="Collapsed" Style="{StaticResource SettingsAction}" HorizontalAlignment="Left"
+                    Content="{loc:Label Key=ActionClear}" Click="ShowAllSettings" AutomationProperties.AutomationId="SettingsClearSearch"/>
             <TextBlock x:Name="AppearanceSection" Style="{StaticResource GroupTitle}" Text="{loc:Label Key=SettingsAppearanceTitle}" AutomationProperties.HeadingLevel="Level2"/>
             <Border x:Name="AppearanceCard" Style="{StaticResource Card}">
                 <StackPanel>
@@ -193,7 +207,7 @@
             <TextBlock x:Name="ContinueWatchingSection" Style="{StaticResource GroupTitle}" Text="{loc:Label Key=ComposeSettingsPageContinueWatching}" AutomationProperties.HeadingLevel="Level2"/>
             <Grid x:Name="WatchStyles" ColumnDefinitions="*,*,*" ColumnSpacing="10">
                 <Button Grid.Column="0" x:Name="StyleCard" Style="{StaticResource NuvioButton}" Height="Auto"
-                        Padding="8" CornerRadius="12" Click="ChooseStyle" AutomationProperties.Name="{loc:Label Key=SettingsContinueWatchingStyleCard}"
+                        Padding="8" CornerRadius="{StaticResource UtilityCorner}" Click="ChooseStyle" AutomationProperties.Name="{loc:Label Key=SettingsContinueWatchingStyleCard}"
                         AutomationProperties.AutomationId="WatchStyleCard" HorizontalContentAlignment="Stretch">
                     <Grid>
                         <StackPanel Spacing="7" Margin="0,20,0,4">
@@ -206,7 +220,7 @@
                                     </Border>
                                 </Grid>
                             </Viewbox>
-                            <TextBlock Text="{loc:Label Key=SettingsContinueWatchingStyleCard}" FontSize="15" FontFamily="{StaticResource StrongFace}" HorizontalAlignment="Center"/>
+                            <TextBlock Text="{loc:Label Key=SettingsContinueWatchingStyleCard}" Style="{StaticResource StyleName}"/>
                             <TextBlock x:Name="CardHint" Style="{StaticResource StyleHint}" Text="{loc:Label Key=SettingsContinueWatchingStyleCardDescription}"/>
                         </StackPanel>
                         <Border x:Name="SelectedCard" Width="21" Height="21" Margin="2" CornerRadius="11"
@@ -216,7 +230,7 @@
                     </Grid>
                 </Button>
                 <Button Grid.Column="1" x:Name="StyleWide" Style="{StaticResource NuvioButton}" Height="Auto"
-                        Padding="8" CornerRadius="12" Click="ChooseStyle" AutomationProperties.Name="{loc:Label Key=SettingsContinueWatchingStyleWide}"
+                        Padding="8" CornerRadius="{StaticResource UtilityCorner}" Click="ChooseStyle" AutomationProperties.Name="{loc:Label Key=SettingsContinueWatchingStyleWide}"
                         AutomationProperties.AutomationId="WatchStyleWide" HorizontalContentAlignment="Stretch">
                     <Grid>
                         <StackPanel Spacing="7" Margin="0,20,0,4">
@@ -232,7 +246,7 @@
                                     </Border>
                                 </Grid>
                             </Viewbox>
-                            <TextBlock Text="{loc:Label Key=SettingsContinueWatchingStyleWide}" FontSize="15" FontFamily="{StaticResource StrongFace}" HorizontalAlignment="Center"/>
+                            <TextBlock Text="{loc:Label Key=SettingsContinueWatchingStyleWide}" Style="{StaticResource StyleName}"/>
                             <TextBlock x:Name="WideHint" Style="{StaticResource StyleHint}" Text="{loc:Label Key=SettingsContinueWatchingStyleWideDescription}"/>
                         </StackPanel>
                         <Border x:Name="SelectedWide" Width="21" Height="21" Margin="2" CornerRadius="11"
@@ -242,7 +256,7 @@
                     </Grid>
                 </Button>
                 <Button Grid.Column="2" x:Name="StylePoster" Style="{StaticResource NuvioButton}" Height="Auto"
-                        Padding="8" CornerRadius="12" Click="ChooseStyle" AutomationProperties.Name="{loc:Label Key=SettingsContinueWatchingStylePoster}"
+                        Padding="8" CornerRadius="{StaticResource UtilityCorner}" Click="ChooseStyle" AutomationProperties.Name="{loc:Label Key=SettingsContinueWatchingStylePoster}"
                         AutomationProperties.AutomationId="WatchStylePoster" HorizontalContentAlignment="Stretch">
                     <Grid>
                         <StackPanel Spacing="7" Margin="0,20,0,4">
@@ -255,7 +269,7 @@
                                     </Border>
                                 </Grid>
                             </Viewbox>
-                            <TextBlock Text="{loc:Label Key=SettingsContinueWatchingStylePoster}" FontSize="15" FontFamily="{StaticResource StrongFace}" HorizontalAlignment="Center"/>
+                            <TextBlock Text="{loc:Label Key=SettingsContinueWatchingStylePoster}" Style="{StaticResource StyleName}"/>
                             <TextBlock x:Name="PosterHint" Style="{StaticResource StyleHint}" Text="{loc:Label Key=SettingsContinueWatchingStylePosterDescription}"/>
                         </StackPanel>
                         <Border x:Name="SelectedPoster" Width="21" Height="21" Margin="2" CornerRadius="11"
@@ -428,16 +442,30 @@
                 <TextBlock Style="{StaticResource Description}"
                            Text="{loc:Label Key=SettingsFilesHint}"/>
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                    <Button x:Name="ImportButton" Style="{StaticResource SettingsAction}" CornerRadius="14"
+                    <Button x:Name="ImportButton" Style="{StaticResource SettingsAction}"
                             Content="{loc:Label Key=SettingsImport}" Click="Import" AutomationProperties.AutomationId="SettingsImport"/>
-                    <Button x:Name="ExportButton" Grid.Column="1" Style="{StaticResource SettingsAction}" CornerRadius="14"
+                    <Button x:Name="ExportButton" Grid.Column="1" Style="{StaticResource SettingsAction}"
                             Content="{loc:Label Key=SettingsExport}" Click="Export" AutomationProperties.AutomationId="SettingsExport"/>
                 </Grid>
                 <TextBlock x:Name="TransferNotice" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" Visibility="Collapsed"/>
-                <Button x:Name="ResetButton" Style="{StaticResource DialogCommand}" MinHeight="40" FontSize="14" CornerRadius="14"
+                <Button x:Name="ResetButton" Style="{StaticResource DialogCommand}" MinHeight="40" FontSize="{StaticResource UtilityBodySize}"
                         HorizontalAlignment="Left" Content="{loc:Label Key=SettingsRestoreDefaults}" Click="Reset" AutomationProperties.AutomationId="SettingsReset"/>
+            </StackPanel>
+            <StackPanel x:Name="DeviceActions" Spacing="8">
+                <TextBlock x:Name="DeviceSection" Style="{StaticResource GroupTitle}" Text="{loc:Label Key=WindowsDevice}"
+                           AutomationProperties.HeadingLevel="Level2"/>
+                <Button x:Name="WindowsOptions" Style="{StaticResource SettingsAction}" Click="ChooseDestination"
+                        AutomationProperties.AutomationId="SettingsWindows" Content="Windows"/>
+                <Button x:Name="UpdateOptions" Style="{StaticResource SettingsAction}" Click="ChooseDestination"
+                        AutomationProperties.AutomationId="SettingsUpdates" Content="{loc:Label Key=ComposeSettingsRootCheckUpdatesTitle}"/>
             </StackPanel>
         </StackPanel>
         </ScrollViewer>
+        <StackPanel x:Name="Confirmation" Grid.ColumnSpan="2" Grid.RowSpan="2" Visibility="Collapsed" Spacing="12"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+            <TextBlock x:Name="PendingAction" Style="{StaticResource DialogHeading}" AutomationProperties.HeadingLevel="Level1"/>
+            <TextBlock Text="{loc:Label Key=SettingsProfilePreferences}" Style="{StaticResource GroupTitle}"/>
+            <TextBlock x:Name="PendingProfile" Style="{StaticResource Description}"/>
+        </StackPanel>
     </Grid>
 </ContentDialog>

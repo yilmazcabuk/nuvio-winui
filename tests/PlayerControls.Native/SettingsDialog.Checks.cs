@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Nuvio.Application.Localization;
+using Nuvio.Application.Settings;
 using Nuvio.Domain.Settings;
 using Windows.Graphics;
 
@@ -31,21 +32,80 @@ public sealed partial class SettingsDialog
             await ResizeWindow(1070);
             await CheckDialog(false, dismissOutside: true);
             Check(profile.Settings.Current == new ProfileSettings(), "Outside click abandons the Settings draft");
+            await CheckCommitAsync();
             await CheckDialog(false);
             Check(profile.Settings.Current is { ColorTheme: ProfileTheme.Ocean, StartFullscreen: true },
-                "Cancel reset keeps the edits from before the preview");
+                "Explicit Save keeps the edits from before the previews");
             await CheckDialog(true);
             Check(profile.Settings.Current == new ProfileSettings(), "Apply defaults explicitly resets the saved profile");
         }
         finally { caption.SetHeight(0); }
 
+        async Task CheckCommitAsync()
+        {
+            var store = new PreferenceFixture();
+            var settings = new ProfileSettingsService(store, store);
+            foreach (var action in new[] { "Cancel", "Hide", "Discard", "Retry" })
+            {
+                var dialog = new SettingsDialog(settings, new WindowsSettingsPicker(window.AppWindow.Id),
+                    "Fixture", Visibility.Visible, true, default, null, "Add-ons", "Sign out") { XamlRoot = host.XamlRoot };
+                var opened = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                dialog.Opened += (_, _) => opened.TrySetResult();
+                var showing = dialog.ShowDismissibleAsync();
+                await opened.Task.WaitAsync(TimeSpan.FromSeconds(10));
+                await Task.Delay(250);
+                var close = (Button)DialogPresentation.Part(dialog, "CloseButton")!;
+                var save = (Button)DialogPresentation.Part(dialog, "PrimaryButton")!;
+                Check(dialog.Rotate.IsOn && dialog.Interval.IsEnabled && dialog.PrimaryButtonText == UiStrings.Current[LabelKey.ActionSave] &&
+                      dialog.CloseButtonText == UiStrings.Current[LabelKey.ActionCancel], $"Reopened preferences are unchanged before {action}");
+                dialog.Rotate.IsOn = false;
+                if (action == "Cancel") Invoke(close);
+                if (action == "Hide") dialog.Hide();
+                if (action == "Discard")
+                {
+                    Invoke(dialog.Session);
+                    await Task.Delay(250);
+                    Check(dialog.confirming && dialog.Destination == SettingsDestination.Account &&
+                        close.FocusState != FocusState.Unfocused, "Sign out with edits offers Save or Discard and focuses Cancel");
+                    Invoke(close);
+                    await Task.Delay(250);
+                    Check(!dialog.confirming && !dialog.Rotate.IsOn && dialog.Destination == SettingsDestination.None,
+                        "Canceling sign out preserves the unsaved draft");
+                    Invoke(dialog.Sync);
+                    await Task.Delay(250);
+                    Invoke((Button)DialogPresentation.Part(dialog, "SecondaryButton")!);
+                }
+                if (action == "Retry")
+                {
+                    store.Fail = true;
+                    Invoke(save);
+                    await Task.Delay(350);
+                    Check(!showing.IsCompleted && dialog.Failure.Visibility == Visibility.Visible &&
+                        dialog.PrimaryButtonText == UiStrings.Current[LabelKey.ActionRetry] &&
+                        !dialog.Rotate.IsOn && !dialog.Interval.IsEnabled && !settings.HasPendingChanges && store.Saved == null,
+                        "A failed save keeps the draft and leaves pending sync unchanged");
+                    store.Fail = false;
+                    Invoke(dialog.Sync);
+                    await Task.Delay(250);
+                    Invoke(save);
+                }
+                var result = await showing.WaitAsync(TimeSpan.FromSeconds(5));
+                if (action == "Retry")
+                    Check(result == ContentDialogResult.Primary && dialog.Destination == SettingsDestination.Sync &&
+                        settings.HasPendingChanges && store.Saved is { Value.RotateFeatured: false },
+                        "Save before sync writes the draft and keeps the sync request");
+                else
+                    Check(!settings.HasPendingChanges && store.Saved == null && settings.Current.RotateFeatured &&
+                        (action != "Discard" || dialog.Destination == SettingsDestination.Sync),
+                        $"{action} leaves stored preferences and pending sync unchanged");
+            }
+        }
+
         async Task CheckDialog(bool apply, bool dismissOutside = false)
         {
             var dialog = new SettingsDialog(profile.Settings, new WindowsSettingsPicker(window.AppWindow.Id),
-                "Fixture", Visibility.Collapsed, true, default, profile.Tracking)
-            {
-                XamlRoot = host.XamlRoot, IsGuest = true, PrimaryButtonText = "Add-ons", SecondaryButtonText = "Sign in"
-            };
+                "Fixture", Visibility.Collapsed, true, default, profile.Tracking, "Add-ons", "Sign in")
+                { XamlRoot = host.XamlRoot };
             var opened = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             dialog.Opened += (_, _) => opened.TrySetResult();
             var showing = dialog.ShowDismissibleAsync();
@@ -81,17 +141,39 @@ public sealed partial class SettingsDialog
                     await Task.Delay(300);
                     Check(ReferenceEquals(FocusManager.GetFocusedElement(host.XamlRoot), dialog.SubtitleLanguage),
                         "Enter focuses the matching preference");
+                    dialog.Search("Windows");
+                    Check(dialog.WindowsOptions.Visibility == Visibility.Visible && dialog.DeviceActions.Visibility == Visibility.Visible,
+                        "Windows is discoverable in profile settings");
+                    dialog.Search("tray");
+                    dialog.SubmitSearch();
+                    await Task.Delay(250);
+                    Check(dialog.windowsTarget == "Tray" && dialog.WindowsOptions.FocusState != FocusState.Unfocused,
+                        "Searching tray focuses the Windows link and targets the notification area control");
+                    dialog.Search(UiStrings.Current[LabelKey.SettingsAppearanceReduceMotion]);
+                    Check(dialog.windowsTarget == "ReduceMotion", "Localized motion settings target Windows");
+                    dialog.Search(UiStrings.Current[LabelKey.UpdatesChannelTitle]);
+                    dialog.SubmitSearch();
+                    await Task.Delay(250);
+                    Check(dialog.updatesTarget == "Channel" && dialog.UpdateOptions.FocusState != FocusState.Unfocused,
+                        "Localized update channel search focuses the Updates link");
                     dialog.Search("no-such-setting-032");
-                    Check(dialog.NoResults.Visibility == Visibility.Visible && dialog.sectionLinks.Length == 0,
+                    Check(dialog.NoResults.Visibility == Visibility.Visible && dialog.sectionLinks.Length == 0 &&
+                        dialog.ClearSearch.Visibility == Visibility.Visible,
                         "An unmatched setting leaves no phantom sections");
-                    dialog.Search("");
-                    Check(dialog.NoResults.Visibility == Visibility.Collapsed && dialog.sectionLinks.Length == 8 &&
+                    Invoke(dialog.ClearSearch);
+                    await Task.Delay(250);
+                    Check(dialog.NoResults.Visibility == Visibility.Collapsed && dialog.sectionLinks.Length == 9 &&
                         dialog.Fullscreen.IsOn && dialog.ThemePicker.SelectedIndex == Array.IndexOf(Themes, ProfileTheme.Ocean),
                         "Clearing Settings search restores all sections and retains draft changes");
                     Invoke(dialog.sectionLinks.Single(link => Equals(link.Tag, nameof(PlaybackSection))));
                     await Task.Delay(550);
                     Check(ReferenceEquals(FocusManager.GetFocusedElement(host.XamlRoot), dialog.Fullscreen),
                         "Playback jump focuses its first setting");
+                    dialog.Search("Windows");
+                    dialog.Search("");
+                    await Task.Delay(300);
+                    Check(dialog.currentSection?.Tag as string == nameof(PlaybackSection),
+                        "Clearing a search returns to the previously selected section");
                     caption.SetHeight(0);
                     await Task.Delay(200);
                     Check(Math.Abs(dialog.Pane.Height - (host.XamlRoot.Size.Height - 144)) < 1,
@@ -122,14 +204,29 @@ public sealed partial class SettingsDialog
                     dialog.SaveHint.Text.Contains(dialog.PlaybackSection.Text) &&
                     !dialog.SaveHint.Text.Contains(dialog.SearchSection.Text),
                     "Reset preview names only affected groups and requires Apply");
-                if (apply) Invoke((Button)DialogPresentation.Part(dialog, "PrimaryButton")!);
-                else dialog.Hide();
+                if (!apply)
+                {
+                    dialog.Hide();
+                    await Task.Delay(350);
+                    Check(!showing.IsCompleted && !dialog.PreviewingChanges && dialog.Fullscreen.IsOn &&
+                        dialog.sectionLinks.Length == 9 && profile.Settings.Current == new ProfileSettings(),
+                        "Cancel reset restores the earlier draft without committing it");
+                    var previous = dialog.Draft();
+                    dialog.Preview(new ProfileSettings(), LabelKey.SettingsApplyImport, UiStrings.Current[LabelKey.SettingsReviewImport]);
+                    await Task.Delay(250);
+                    Invoke((Button)DialogPresentation.Part(dialog, "CloseButton")!);
+                    await Task.Delay(350);
+                    Check(!showing.IsCompleted && dialog.Draft() == previous && !dialog.PreviewingChanges &&
+                        profile.Settings.Current == new ProfileSettings(), "Cancel import restores the earlier draft without committing it");
+                }
+                Invoke((Button)DialogPresentation.Part(dialog, "PrimaryButton")!);
                 await showing.WaitAsync(TimeSpan.FromSeconds(5));
             }
             finally
             {
+                if (!showing.IsCompleted && (dialog.PreviewingChanges || dialog.confirming)) dialog.Hide();
                 if (!showing.IsCompleted) dialog.Hide();
-                await showing;
+                await showing.WaitAsync(TimeSpan.FromSeconds(5));
             }
         }
 
@@ -147,5 +244,24 @@ public sealed partial class SettingsDialog
             if (!ok) throw new InvalidOperationException(name);
             results.Add(name);
         }
+    }
+
+    private sealed class PreferenceFixture : IProfileSettingsStore, IProfileSettingsRemote
+    {
+        public bool Fail { get; set; }
+        public ProfileSettingsState? Saved { get; private set; }
+        public Task<ProfileSettingsState?> ReadAsync(CancellationToken ct) => Task.FromResult(Saved);
+        public Task WriteAsync(ProfileSettingsState value, CancellationToken ct)
+        {
+            if (Fail) throw new IOException("Fixture");
+            Saved = value;
+            return Task.CompletedTask;
+        }
+        public Task<ProfileSettings> ReadImportAsync(string path, ProfileSettings defaults, CancellationToken ct) =>
+            throw new NotSupportedException();
+        public Task ExportAsync(string path, ProfileSettings value, CancellationToken ct) => throw new NotSupportedException();
+        public Task<RemoteProfileSettings> ReadSettingsAsync(int slot, CancellationToken ct) => throw new NotSupportedException();
+        public Task PushSettingsAsync(int slot, RemoteProfileSettings basis, ProfileSettingsUpdate update, CancellationToken ct) =>
+            throw new NotSupportedException();
     }
 }

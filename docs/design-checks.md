@@ -4,7 +4,7 @@ The earlier Windows 11 pass used the app at `41a72ac` and 150% display scaling. 
 
 ## Current interaction checks
 
-The production [dialog helper](../src/Nuvio.Desktop/DialogPresentation.cs) keeps the card below the measured title bar and lets clicks on the dimmed margin dismiss it. An outside click discards the current Settings draft. **Done** saves changes. A reset or import needs explicit approval. Actions already completed, such as a manual sync, stay in effect.
+The production [dialog helper](../src/Nuvio.Desktop/DialogPresentation.cs) keeps the card below the measured title bar. In Settings, **Save** commits the profile draft. **Cancel**, Escape and clicking outside discard it. Escape in a populated search field clears the query first. Canceling an import or reset preview restores the previous draft. Only **Apply import** or **Apply defaults** commits the preview. With unsaved edits, choosing Sync now, sign out or add-ons prompts you to save, discard or return to editing.
 
 The [profile palette](../src/Nuvio.Desktop/Settings/ProfileAppearance.cs) uses a default surface of `#0D0F14`, an elevated surface of `#191D26`, a card color of `#252B37` and an accent of `#F4F6FA`. Pure black is still optional. Across the twelve palettes the lowest solid-color contrast is 7.27∶1 for text on accents and 5.97∶1 for muted text on the three base surfaces. These figures exclude imagery and transparency.
 
@@ -22,7 +22,7 @@ Use the [native host](../tests/PlayerControls.Native/Controls.targets) built bel
 | 8 | Profile | The profile menu has its own accessible name and contains Settings. |
 | 9 | Details | Keyboard users can reach revealed actions and return to More. |
 | 10 | First playback | Setup explains the need for an add-on and returns focus to Play on cancellation. |
-| 11 | Settings | Jumping to a group focuses a field. Narrowing the window keeps that group visible. |
+| 11 | Settings | Jumping to a group focuses a field. Narrowing the window keeps that group visible. Clearing a search restores the previous group. Windows and update links preserve the draft, query and focus on return. |
 | 12 | Seek | Automation exposes seconds and a formatted elapsed and total time. |
 | 13 | Color | Accent, selection, secondary and muted labels meet 4.5∶1 in every palette. |
 | 14 | Link sign-in | The code has a copy action independent of Cancel, and the server can be changed. |

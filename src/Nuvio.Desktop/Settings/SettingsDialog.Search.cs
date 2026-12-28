@@ -9,31 +9,59 @@ public sealed partial class SettingsDialog
 {
     private readonly Dictionary<string, UIElement> searchTargets = [];
     private double unfilteredOffset;
+    private Button? unfilteredSection;
+    private string? windowsTarget;
+    private string? updatesTarget;
 
-    public string SearchPlaceholder => ITitleBarSearch.Placeholder(UiStrings.Current[LabelKey.ComposeNavSettings]);
+    internal string? DeviceTarget => Destination == SettingsDestination.Windows ? windowsTarget : updatesTarget;
+    public string SearchPlaceholder => confirming ? "" : ITitleBarSearch.Placeholder(UiStrings.Current[LabelKey.ComposeNavSettings]);
     public string SearchText { get; private set; } = "";
     public event Action? SearchContextChanged;
 
     public void SubmitSearch()
     {
-        if (string.IsNullOrWhiteSpace(SearchText)) return;
-        if (ProfileSummary.Visibility == Visibility.Visible && Sync.Visibility == Visibility.Visible)
-            Sync.Focus(FocusState.Keyboard);
+        if (confirming || string.IsNullOrWhiteSpace(SearchText)) return;
+        if (ProfileActions.Visibility == Visibility.Visible)
+            ProfileActions.Children.OfType<Button>().First(button => button.Visibility == Visibility.Visible).Focus(FocusState.Keyboard);
         else if (sectionLinks.Length > 0) Jump(sectionLinks[0], focus: true);
+        else ClearSearch.Focus(FocusState.Keyboard);
+    }
+
+    private void ShowAllSettings(object sender, RoutedEventArgs args)
+    {
+        Search("");
+        SearchContextChanged?.Invoke();
+        if (SectionPicker.Visibility == Visibility.Visible) SectionPicker.Focus(FocusState.Keyboard);
+        else currentSection?.Focus(FocusState.Keyboard);
     }
 
     public void Search(string text)
     {
-        if (text == SearchText) return;
-        if (string.IsNullOrWhiteSpace(SearchText)) unfilteredOffset = Preferences.VerticalOffset;
+        if (confirming || text == SearchText) return;
+        if (string.IsNullOrWhiteSpace(SearchText))
+        {
+            unfilteredOffset = Preferences.VerticalOffset;
+            unfilteredSection = currentSection;
+        }
         SearchText = text;
-        var words = text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        ApplySearch();
+    }
+
+    private void ApplySearch()
+    {
+        var ui = UiStrings.Current;
+        var words = SearchText.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
         var filtering = words.Length != 0;
         searchTargets.Clear();
 
         // Keep the original editors alive, including unsaved choices and disabled dependencies.
-        var sync = Sync.Visibility == Visibility.Visible && Matches((string)Sync.Content);
-        ProfileSummary.Visibility = Show(!filtering || sync || PreviewingChanges);
+        Provider.Visibility = Show(!PreviewingChanges &&
+            Matches($"{ui[LabelKey.WindowsProfile]} {ui[LabelKey.ComposeSettingsPageAddons]} {Provider.Content}"));
+        Session.Visibility = Show(!PreviewingChanges && Matches($"{ui[LabelKey.WindowsProfile]} {Session.Content}"));
+        Sync.Visibility = Show(!PreviewingChanges && canSync && Matches($"{ui[LabelKey.WindowsProfile]} {Sync.Content}"));
+        var profile = ProfileActions.Children.Any(action => action.Visibility == Visibility.Visible);
+        ProfileActions.Visibility = Show(profile);
+        ProfileSummary.Visibility = Show(profile || PreviewingChanges);
         FilterCard(AppearanceSection, AppearanceCard);
         FilterCard(HomeSection, HomeCard);
         FilterActions(ContinueWatchingSection, WatchStyles, [StyleCard, StyleWide, StylePoster]);
@@ -41,7 +69,11 @@ public sealed partial class SettingsDialog
         FilterCard(LibrarySection, LibraryCard);
         FilterCard(SearchSection, SearchCard);
         FilterCard(PlaybackSection, PlaybackCard);
-        if (!PreviewingChanges)
+        if (PreviewingChanges)
+        {
+            TrackingArea.Visibility = FileActions.Visibility = DeviceActions.Visibility = Visibility.Collapsed;
+        }
+        else
         {
             if (Tracker.Child is FrameworkElement panel)
             {
@@ -50,6 +82,21 @@ public sealed partial class SettingsDialog
             }
             FilterActions(ProfilePreferencesSection, FileActions, [ImportButton, ExportButton, ResetButton],
                 UiStrings.Current[LabelKey.SettingsFilesHint]);
+            // Index the destination's labels, never a profile name, identifier or diagnostic message.
+            windowsTarget = FilterDevice(WindowsOptions, "Windows",
+                ("Tray", LabelKey.WindowsCloseToTray, $"tray {ui[LabelKey.WindowsTrayHint]}"),
+                ("ReduceMotion", LabelKey.SettingsAppearanceReduceMotion, "reduce motion"),
+                ("IconChoice", LabelKey.WindowsAppIcon, ui[LabelKey.WindowsIconHint]),
+                ("Shortcuts", LabelKey.WindowsUpdateShortcuts, ""),
+                ("Discord", LabelKey.WindowsDiscordSharing, ui[LabelKey.WindowsProfile]),
+                ("ApplicationId", LabelKey.WindowsDiscordId, ""),
+                ("ClearReport", LabelKey.WindowsClearReport, ui[LabelKey.WindowsLastError]));
+            updatesTarget = FilterDevice(UpdateOptions, ui[LabelKey.ComposeSettingsRootCheckUpdatesTitle],
+                ("Channel", LabelKey.UpdatesChannelTitle,
+                    $"{ui[LabelKey.UpdatesChannelStable]} {ui[LabelKey.UpdatesChannelBeta]} {ui[LabelKey.UpdatesChannelAllReleases]}"),
+                ("Automatic", LabelKey.WindowsCheckUpdatesAtLaunch, ""),
+                ("CheckButton", LabelKey.UpdatesTitleStatus, ""));
+            DeviceActions.Visibility = Show(searchTargets.ContainsKey(DeviceSection.Name));
         }
 
         foreach (var link in Links.Children.OfType<Button>())
@@ -59,16 +106,33 @@ public sealed partial class SettingsDialog
         }
         RefreshSections();
         NoResults.Text = ITitleBarSearch.NoResults;
-        NoResults.Visibility = Show(!sync && sectionLinks.Length == 0);
+        var empty = filtering && !profile && sectionLinks.Length == 0;
+        var announce = empty && NoResults.Visibility != Visibility.Visible;
+        NoResults.Visibility = ClearSearch.Visibility = Show(empty);
+        if (announce) FormFeedback.Announce(NoResults);
         if (!filtering)
         {
             searchTargets.Clear();
             Preferences.UpdateLayout();
+            if (unfilteredSection != null && sectionLinks.Contains(unfilteredSection)) MarkSection(unfilteredSection);
         }
         Preferences.ChangeView(null, filtering ? 0 : unfilteredOffset, null, true);
 
         bool Matches(string labels) => words.All(word => CultureInfo.CurrentUICulture.CompareInfo.IndexOf(
             labels, word, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0);
+
+        string? FilterDevice(Button link, string title, params (string Name, LabelKey Label, string Aliases)[] controls)
+        {
+            var prefix = $"{DeviceSection.Text} {title}";
+            var group = Matches(prefix);
+            var target = group ? default : controls.FirstOrDefault(control => Matches($"{prefix} {ui[control.Label]}"));
+            if (!group && target.Name == null)
+                target = controls.FirstOrDefault(control => Matches($"{prefix} {ui[control.Label]} {control.Aliases}"));
+            link.Content = target.Name == null ? title : $"{title} · {ui[target.Label]}";
+            link.Visibility = Show(group || target.Name != null);
+            if (link.Visibility == Visibility.Visible) searchTargets.TryAdd(DeviceSection.Name, link);
+            return target.Name;
+        }
 
         void FilterCard(TextBlock section, Border card)
         {
