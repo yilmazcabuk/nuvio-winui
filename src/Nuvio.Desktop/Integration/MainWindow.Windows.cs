@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Nuvio.Application.Localization;
 using Nuvio.Desktop.Details;
 using Nuvio.Desktop.Home;
 using Nuvio.Desktop.Player;
@@ -36,12 +37,13 @@ public sealed partial class MainWindow
         active.RegisterWindowsDialog(() => new Integration.WindowsDialog(preferences.Load(directory), diagnostics, sandbox, services.DiscordDefault,
             choices =>
             {
-                if (active != browser || lifetime.IsCancellationRequested) return "This profile has closed.";
+                if (active != browser || lifetime.IsCancellationRequested)
+                    return UiStrings.Current[LabelKey.WindowsProfileClosed];
                 preferences.Save(directory, choices);
                 ChangeSharing(choices.DiscordApplicationId);
                 ApplyWindowPreferences(choices);
                 return choices.CloseToTray && tray?.Installed != true
-                    ? "The notification area is unavailable. Closing the window will exit Nuvio." : null;
+                    ? UiStrings.Current[LabelKey.WindowsTrayUnavailable] : null;
             }));
         ChangeSharing(preferences.Load(directory).DiscordApplicationId);
     }

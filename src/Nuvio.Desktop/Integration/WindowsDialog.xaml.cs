@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Nuvio.Application.Localization;
 using Nuvio.Windows.Integration;
 
 namespace Nuvio.Desktop.Integration;
@@ -8,6 +9,7 @@ public sealed partial class WindowsDialog : ContentDialog
 {
     private readonly Func<WindowsPreferences, string?> save;
     private readonly LocalDiagnostics diagnostics;
+    private static UiStrings Strings => UiStrings.Current;
 
     internal WindowsDialog(WindowsPreferences current, LocalDiagnostics diagnostics, bool sandbox, string? discordDefault,
         Func<WindowsPreferences, string?> save)
@@ -17,12 +19,16 @@ public sealed partial class WindowsDialog : ContentDialog
         InitializeComponent();
         Home.ProfileDialogLayout.Apply(this, Editor);
         foreach (var icon in Enum.GetValues<WindowIcon>())
-            IconChoice.Items.Add(icon switch
+            IconChoice.Items.Add(Strings[icon switch
             {
-                WindowIcon.ArcticBlue => "Arctic blue",
-                WindowIcon.RoseGold => "Rose gold",
-                _ => icon.ToString()
-            });
+                WindowIcon.ArcticBlue => LabelKey.WindowsAppIconArcticBlue,
+                WindowIcon.Copper => LabelKey.WindowsAppIconCopper,
+                WindowIcon.Emerald => LabelKey.WindowsAppIconEmerald,
+                WindowIcon.Gold => LabelKey.WindowsAppIconGold,
+                WindowIcon.Graphite => LabelKey.WindowsAppIconGraphite,
+                WindowIcon.RoseGold => LabelKey.WindowsAppIconRoseGold,
+                _ => LabelKey.WindowsAppIconOriginal
+            }]);
         IconChoice.SelectedIndex = (int)current.Icon;
         Tray.IsChecked = current.CloseToTray;
         Tray.IsEnabled = Shortcuts.IsEnabled = !sandbox;
@@ -47,7 +53,7 @@ public sealed partial class WindowsDialog : ContentDialog
         if (options.DiscordApplicationId is { } id && !WindowsPreferences.IsApplicationId(id))
         {
             args.Cancel = true;
-            Alert("Enter the numeric application ID from Discord, or turn off sharing.");
+            Alert(Strings[LabelKey.WindowsBadDiscordId]);
             ApplicationId.Focus(FocusState.Programmatic);
             return;
         }
@@ -56,13 +62,13 @@ public sealed partial class WindowsDialog : ContentDialog
             if (save(options) is not { } notice) return;
             args.Cancel = true;
             Alert(notice);
-            CloseButtonText = "Done";
+            CloseButtonText = Strings[LabelKey.ActionDone];
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException
             or System.Runtime.InteropServices.COMException)
         {
             args.Cancel = true;
-            Alert("Could not apply these Windows settings. Check access to the app folder.");
+            Alert(Strings[LabelKey.WindowsSettingsFailed]);
         }
     }
 
@@ -78,11 +84,14 @@ public sealed partial class WindowsDialog : ContentDialog
         if (!Shortcuts.IsEnabled) return;
         var results = ShortcutIcons.Apply(Choices());
         var count = results.Count(status => status == ShortcutResult.Updated);
-        ShortcutStatus.Text = results.Contains(ShortcutResult.Denied)
-            ? $"Updated {count}. Windows denied access to a shortcut."
-            : results.Contains(ShortcutResult.Failed)
-                ? $"Updated {count}. Some shortcuts could not be changed."
-                : count == 0 ? "No matching shortcuts for this installation." : $"Updated {count} shortcuts.";
+        ShortcutStatus.Text = count switch
+        {
+            _ when results.Contains(ShortcutResult.Denied) => Strings.Format(LabelKey.WindowsShortcutsDenied, count),
+            _ when results.Contains(ShortcutResult.Failed) => Strings.Format(LabelKey.WindowsShortcutsFailed, count),
+            0 => Strings[LabelKey.WindowsShortcutsEmpty],
+            1 => Strings[LabelKey.WindowsShortcutUpdated],
+            _ => Strings.Format(LabelKey.WindowsShortcutsUpdated, count)
+        };
         ShortcutStatus.Visibility = Visibility.Visible;
     }
 
@@ -95,7 +104,7 @@ public sealed partial class WindowsDialog : ContentDialog
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
-            Alert("Could not clear the local report.");
+            Alert(Strings[LabelKey.WindowsClearFailed]);
         }
     }
 }

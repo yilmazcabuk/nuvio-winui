@@ -12,35 +12,43 @@
     </ContentDialog.Title>
     <ScrollViewer x:Name="Editor" MaxWidth="640" HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
         <StackPanel Spacing="14" Padding="0,4,12,4">
-            <TextBlock Text="On this PC" FontFamily="{StaticResource StrongFace}" Foreground="{StaticResource SecondaryText}"/>
+            <TextBlock Text="{loc:Label Key=WindowsDevice}" FontFamily="{StaticResource StrongFace}" Foreground="{StaticResource SecondaryText}"/>
             <StackPanel Style="{StaticResource DialogCard}">
-                <CheckBox Style="{StaticResource DialogCheck}" x:Name="Tray" Content="Close to the notification area" AutomationProperties.AutomationId="WindowsTray"/>
+                <CheckBox Style="{StaticResource DialogCheck}" x:Name="Tray" Content="{loc:Label Key=WindowsCloseToTray}"
+                          AutomationProperties.AutomationId="WindowsTray"/>
                 <TextBlock TextWrapping="Wrap" Foreground="{StaticResource SecondaryText}" LineHeight="21"
-                           Text="Keep playback running when you close the window. Right-click the Nuvio icon to control playback or quit."/>
-                <ComboBox x:Name="IconChoice" Header="App icon" Style="{StaticResource DialogChoice}"
+                           Text="{loc:Label Key=WindowsTrayHint}"/>
+                <ComboBox x:Name="IconChoice" Header="{loc:Label Key=WindowsAppIcon}" Style="{StaticResource DialogChoice}"
                           AutomationProperties.AutomationId="WindowsIcon"/>
                 <TextBlock TextWrapping="Wrap" Foreground="{StaticResource SecondaryText}" LineHeight="21"
-                           Text="Save changes the window icon. Update matching Desktop and Start menu shortcuts separately with the selected icon."/>
-                <Button x:Name="Shortcuts" Content="Update existing shortcuts" Style="{StaticResource DialogCommand}"
+                           Text="{loc:Label Key=WindowsIconHint}"/>
+                <Button x:Name="Shortcuts" Content="{loc:Label Key=WindowsUpdateShortcuts}" Style="{StaticResource DialogCommand}"
                         Click="UpdateShortcuts" AutomationProperties.AutomationId="WindowsShortcut"/>
-                <TextBlock x:Name="ShortcutStatus" Visibility="Collapsed" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                <TextBlock x:Name="ShortcutStatus" AutomationProperties.AutomationId="WindowsShortcutStatus"
+                           Visibility="Collapsed" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
             </StackPanel>
-            <TextBlock Text="This profile" FontFamily="{StaticResource StrongFace}" Foreground="{StaticResource SecondaryText}"/>
+            <TextBlock Text="{loc:Label Key=WindowsProfile}" FontFamily="{StaticResource StrongFace}" Foreground="{StaticResource SecondaryText}"/>
             <StackPanel Style="{StaticResource DialogCard}">
-                <CheckBox Style="{StaticResource DialogCheck}" x:Name="Discord" Content="Share activity on Discord" AutomationProperties.AutomationId="WindowsDiscord"
+                <CheckBox Style="{StaticResource DialogCheck}" x:Name="Discord" Content="{loc:Label Key=WindowsDiscordSharing}"
+                          AutomationProperties.AutomationId="WindowsDiscord"
                           Checked="ToggleDiscord" Unchecked="ToggleDiscord"/>
                 <TextBlock TextWrapping="Wrap" Foreground="{StaticResource SecondaryText}" LineHeight="21"
-                           Text="Show browsing, catalog titles, episode numbers and playback progress. Local files appear as “Local video”. Discord must be running on this PC."/>
-                <TextBox x:Name="ApplicationId" Header="Discord application ID" PlaceholderText="Public numeric ID"
+                           Text="{loc:Label Key=WindowsDiscordHint}"/>
+                <TextBox x:Name="ApplicationId" Header="{loc:Label Key=WindowsDiscordId}"
+                         AutomationProperties.Name="{loc:Label Key=WindowsDiscordId}"
+                         PlaceholderText="{loc:Label Key=WindowsDiscordPlaceholder}"
                          MaxLength="20" CornerRadius="10" Visibility="Collapsed" AutomationProperties.AutomationId="WindowsDiscordId"/>
-                <TextBlock x:Name="Warning" Visibility="Collapsed" TextWrapping="Wrap" Foreground="#FFFFAE87"
+                <TextBlock x:Name="Warning" AutomationProperties.AutomationId="WindowsWarning"
+                           Visibility="Collapsed" TextWrapping="Wrap" Foreground="#FFFFAE87"
                            AutomationProperties.LiveSetting="Polite"/>
             </StackPanel>
             <StackPanel x:Name="LastFailure" Visibility="Collapsed" Style="{StaticResource DialogCard}">
-                <TextBlock Text="Last local error" FontFamily="{StaticResource StrongFace}"/>
-                <TextBlock x:Name="Report" TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
-                <TextBlock Text="Only the latest report is stored on this PC." TextWrapping="Wrap" Foreground="{StaticResource SecondaryText}"/>
-                <Button Content="Clear report" Style="{StaticResource DialogCommand}" Click="ClearReport"/>
+                <TextBlock Text="{loc:Label Key=WindowsLastError}" FontFamily="{StaticResource StrongFace}"/>
+                <TextBlock x:Name="Report" AutomationProperties.AutomationId="WindowsReport"
+                           TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
+                <TextBlock Text="{loc:Label Key=WindowsRetention}" TextWrapping="Wrap" Foreground="{StaticResource SecondaryText}"/>
+                <Button Content="{loc:Label Key=WindowsClearReport}" Style="{StaticResource DialogCommand}"
+                        Click="ClearReport" AutomationProperties.AutomationId="WindowsClearReport"/>
             </StackPanel>
         </StackPanel>
     </ScrollViewer>
