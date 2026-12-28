@@ -77,9 +77,6 @@
                        AutomationProperties.LiveSetting="Polite"/>
         </Border>
         <Grid x:Name="Chrome" IsTabStop="False">
-            <Grid.OpacityTransition>
-                <ScalarTransition Duration="0:0:0.16"/>
-            </Grid.OpacityTransition>
             <Border Height="160" VerticalAlignment="Top" IsHitTestVisible="False"
                     Margin="{Binding BackdropMargin, Source={StaticResource TitleBarLayout}}">
                 <Border.Background>
@@ -425,11 +422,14 @@
                        FontSize="18" TextAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
         </Border>
         <Grid x:Name="Modal" Visibility="Collapsed" TabFocusNavigation="Cycle">
-            <Border Background="#70000000" Tapped="DismissModal"
+            <Border x:Name="ModalShade" Background="#70000000" Tapped="DismissModal"
                     Margin="{Binding BackdropMargin, Source={StaticResource TitleBarLayout}}"/>
             <Border x:Name="PanelCard" Background="#16171D" CornerRadius="24" BorderBrush="#1FFFFFFF"
                     BorderThickness="1" Margin="12" MaxWidth="420" MaxHeight="600"
-                    VerticalAlignment="Center" HorizontalAlignment="Stretch">
+                    VerticalAlignment="Center" HorizontalAlignment="Stretch" RenderTransformOrigin="0.5,0.5">
+                <Border.RenderTransform>
+                    <CompositeTransform x:Name="PanelTransform"/>
+                </Border.RenderTransform>
                 <Grid RowDefinitions="Auto,*">
                     <Grid Margin="20,10,10,6" ColumnDefinitions="*,Auto">
                         <TextBlock x:Name="PanelTitle" FontFamily="{StaticResource StrongFace}" FontSize="21"

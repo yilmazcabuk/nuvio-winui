@@ -80,6 +80,7 @@ public sealed partial class PlayerView : UserControl
             window.Changed += WindowChanged;
         }
         _system.AnimationsEnabledChanged += AnimationsChanged;
+        RegisterButtonMotion();
         UpdateMotion();
         AddHandler(PointerWheelChangedEvent, new PointerEventHandler(WheelInput), true);
         SeekSlider.AddHandler(PointerPressedEvent, new PointerEventHandler(StartScrub), true);
@@ -107,6 +108,7 @@ public sealed partial class PlayerView : UserControl
         if (_detached) return;
         CancelHold();
         _detached = true;
+        ApplyMotion(false);
         MonitorSpeech(false);
         CloseMenu();
         if (_activation != null) _activation.InputActivationChanged -= ActivationChanged;

@@ -52,7 +52,8 @@ public sealed partial class PlayerView
         CancelHold();
         _operation?.Cancel();
         _operation = null;
-        if (!MenuOpen) _returnTo = from is Button { FocusState: FocusState.Keyboard } focused ? focused : null;
+        bool opening = !MenuOpen;
+        if (opening) _returnTo = from is Button { FocusState: FocusState.Keyboard } focused ? focused : null;
         Reveal();
         _resolution = null;
         PanelRows.Children.Clear();
@@ -65,7 +66,7 @@ public sealed partial class PlayerView
         PanelScroll.ChangeView(null, 0, null, true);
         ClosePanel.Focus(_returnTo != null ? FocusState.Keyboard : FocusState.Programmatic);
         _panelAnimation?.Stop();
-        if (_overlay.Animate) _panelAnimation = FadeIn(PanelCard);
+        if (_overlay.Animate) _panelAnimation = opening ? EnterPanel() : FadeIn(PanelRows);
     }
 
     private void CloseMenu(object sender, RoutedEventArgs args) => CloseMenu();

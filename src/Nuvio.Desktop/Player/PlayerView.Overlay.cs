@@ -36,12 +36,13 @@ public sealed partial class PlayerView
     private void AnimationsChanged(UISettings sender, object args) =>
         DispatcherQueue.TryEnqueue(() => { if (!_detached) UpdateMotion(); });
 
-    private void UpdateMotion() => ApplyMotion(_system.AnimationsEnabled);
+    private void UpdateMotion() => ApplyMotion(DesktopMotion.Enabled);
 
     private void ApplyMotion(bool systemAnimations)
     {
         _overlay.SystemAnimations = systemAnimations;
         Chrome.OpacityTransition = _overlay.Animate ? new ScalarTransition { Duration = TimeSpan.FromMilliseconds(160) } : null;
+        ConfigureTransitions(_overlay.Animate);
         if (!_overlay.Animate)
         {
             _loadingAnimation?.Stop();
@@ -49,18 +50,6 @@ public sealed partial class PlayerView
         }
         LoadingRing.IsActive = _overlay.Animate && Opening.Visibility == Visibility.Visible;
         SkipProgress.Visibility = VisibleWhen(_overlay.Animate);
-    }
-
-    private static Storyboard FadeIn(UIElement target)
-    {
-        var animation = new DoubleAnimation { From = 0, To = 1, Duration = TimeSpan.FromMilliseconds(180),
-            FillBehavior = FillBehavior.Stop };
-        Storyboard.SetTarget(animation, target);
-        Storyboard.SetTargetProperty(animation, "Opacity");
-        var storyboard = new Storyboard();
-        storyboard.Children.Add(animation);
-        storyboard.Begin();
-        return storyboard;
     }
 
     private void RefreshOverlays(PlaybackSnapshot state, long now)
