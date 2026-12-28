@@ -1,3 +1,4 @@
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Nuvio.Application.Localization;
 using Nuvio.Application.Updates;
@@ -44,11 +45,17 @@ public sealed partial class MainWindow
                 if (account == null) ShowSignIn();
                 else ShowProfiles();
             }
+            var styles = Microsoft.UI.Xaml.Application.Current.Resources;
             await new ContentDialog
             {
+                Style = (Style)styles["SystemSettingsDialog"],
                 XamlRoot = Root.XamlRoot,
                 FlowDirection = Root.FlowDirection,
-                Title = UiStrings.Current[LabelKey.WindowsInstallFailed],
+                Title = new TextBlock
+                {
+                    Text = UiStrings.Current[LabelKey.WindowsInstallFailed],
+                    Style = (Style)styles["DialogHeading"]
+                },
                 Content = UpdateMessages.Failure(e.Reason),
                 CloseButtonText = UiStrings.Current[LabelKey.ActionDone]
             }.ShowAsync();
