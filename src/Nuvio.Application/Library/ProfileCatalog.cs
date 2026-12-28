@@ -6,13 +6,15 @@ namespace Nuvio.Application.Library;
 
 public sealed record CatalogSlice(string Type, string Id, int Count);
 
-internal readonly record struct CatalogMatch(LibraryTitle Primary, string? Backdrop = null, string? Poster = null)
+internal readonly record struct CatalogMatch(LibraryTitle Primary, string? Backdrop = null, string? Poster = null,
+    LibraryTitle? Supplement = null)
 {
     // Keep provider order, but skip blank and repeated URLs so a later row can fill either slot.
     public CatalogMatch Include(LibraryTitle other) => this with
     {
         Backdrop = Backdrop ?? Alternative(other.Background),
-        Poster = Poster ?? Alternative(other.Poster)
+        Poster = Poster ?? Alternative(other.Poster),
+        Supplement = Supplement?.FillPreview(other) ?? other
     };
 
     private string? Alternative(string? url) => url?.Trim() is { Length: > 0 } value &&

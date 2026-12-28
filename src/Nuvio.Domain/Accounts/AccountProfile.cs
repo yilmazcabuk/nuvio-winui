@@ -34,6 +34,25 @@ public sealed record LibraryTitle(string ContentId, string ContentType, string N
     public string? Status { get; init; }
     public long StatusUpdatedAt { get; init; }
 
+    // Fill only display fields. Keep the original name, identifiers and provider for playback and sync.
+    public LibraryTitle FillPreview(LibraryTitle? other)
+    {
+        if (other == null || ReferenceEquals(this, other) || CatalogKey() is not { } key || other.CatalogKey() != key)
+            return this;
+        static string? Prefer(string? current, string? fallback) => string.IsNullOrWhiteSpace(current) ? fallback : current;
+
+        return this with
+        {
+            Logo = Prefer(Logo, other.Logo),
+            Status = Prefer(Status, other.Status),
+            Description = Prefer(Description, other.Description),
+            ReleaseInfo = Prefer(ReleaseInfo, other.ReleaseInfo),
+            Runtime = Prefer(Runtime, other.Runtime),
+            Genres = Genres.Length == 0 ? other.Genres : Genres,
+            ImdbRating = ImdbRating is > 0 and <= 10 ? ImdbRating : other.ImdbRating
+        };
+    }
+
     // Keep the server's ContentType unchanged on the wire. Only the routing type is case-insensitive.
     public static string? NormalizeCatalogType(string? value)
     {

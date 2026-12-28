@@ -12,6 +12,8 @@ public sealed record LibraryEntry(LibraryTitle Title, LocalVideo? File, Playback
     // Display-only alternatives. The original title remains authoritative for sync and playback.
     public string? CatalogBackdrop { get; internal init; }
     public string? CatalogPoster { get; internal init; }
+    internal LibraryTitle? CatalogSupplement { get; init; }
+    public LibraryTitle Preview() => Title.FillPreview(CatalogSupplement);
     public bool WasWatched => Progress is { IsCompleted: true } or { Watched: not null };
     public bool CanToggleHistory => CanResume || Progress is { HistoryOnly: true, IsCompleted: false };
     public bool CanResume => !HasNextUp && Progress is { IsCompleted: false, HistoryOnly: false }
@@ -164,6 +166,7 @@ public sealed class BrowseLibrary(LocalLibraryService files, PlaybackProgressSer
                 InLibrary = saved,
                 CatalogBackdrop = match.Backdrop,
                 CatalogPoster = match.Poster,
+                CatalogSupplement = match.Supplement,
                 PlayedViaAlias = aliases?.Contains(title.ContentId) == true,
                 Episodes = episodes,
                 Completion = episodes == null ? null : NextUp.From(episodes.Values)

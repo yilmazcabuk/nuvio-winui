@@ -118,6 +118,40 @@ public sealed class CatalogIdentityTests : IDisposable
     }
 
     [Fact]
+    public async Task CatalogsCompleteSparseSavedPreviewsWithoutChangingTheSyncedTitle()
+    {
+        var saved = new LibraryTitle("show", "SERIES", "My title") { Genres = ["Drama"], ReleaseInfo = "2016–2025" };
+        var other = saved with
+        {
+            Name = "Provider title", Logo = "https://art.example/logo.png", Runtime = "65",
+            ImdbRating = 8.6f, Genres = ["Mystery"], ReleaseInfo = "2016"
+        };
+        var last = other with { Logo = "https://unused.example/logo.png", Status = "Ended", Description = "Overview" };
+        var wrong = last with { ContentType = "movie", Status = "Wrong" };
+        using var provider = new AddonStreamProvider(new NoNetwork());
+        var store = new Snapshot([wrong, other],
+            new SavedCatalog("https://off.example/manifest.json", [last with { Status = "Off" }]) { Enabled = false },
+            new SavedCatalog("https://on.example/manifest.json", [last]));
+        var catalog = new ProfileCatalog(new(provider), store);
+        await catalog.RestoreAsync();
+        var entry = Assert.Single(await Library().LoadProfileAsync(catalog, Saved(), [saved], default), item => item.InLibrary);
+        var preview = entry.Preview();
+        Assert.Equal(saved.Name, preview.Name);
+        Assert.Equal(saved.ReleaseInfo, preview.ReleaseInfo);
+        Assert.Equal(saved.Genres, preview.Genres);
+        Assert.Equal(other.Logo, preview.Logo);
+        Assert.Equal("1h 5m", preview.Runtime);
+        Assert.Equal(8.6f, preview.ImdbRating);
+        Assert.Equal("Ended", preview.Status);
+        Assert.Equal("Overview", preview.Description);
+        Assert.Same(saved, entry.Title);
+        Assert.Null(entry.Title.Status);
+        Assert.Null(entry.Title.Logo);
+        Assert.Same(saved, saved.FillPreview(wrong));
+        Assert.Same(saved, saved.FillPreview(last with { ContentId = "Show" }));
+    }
+
+    [Fact]
     public async Task AlreadyShownOrBlankImagesDoNotCreateFallbackRequests()
     {
         var first = new LibraryTitle("movie", "movie", "Film")
