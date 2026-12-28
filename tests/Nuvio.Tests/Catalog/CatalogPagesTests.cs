@@ -89,6 +89,34 @@ public sealed class CatalogPagesTests
     }
 
     [Fact]
+    public async Task OnlySearchableCatalogsReceiveQueriesAcrossManifestFormats()
+    {
+        using var source = new AddonStreamProvider(new SearchManifest());
+        var catalogs = await source.DiscoverableCatalogsAsync(Films.Manifest, default);
+        Assert.Equal(["top", "optional", "legacy", "find"], catalogs.Where(c => c.SupportsSearch).Select(c => c.Id));
+        Assert.Equal(["top", "optional", "legacy"], catalogs.Where(c => !c.RequiresExtras).Select(c => c.Id));
+        Assert.True(catalogs[0].SupportsSkip);
+    }
+
+    private sealed class SearchManifest : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) =>
+            Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent("""
+                    {"catalogs":[
+                        {"type":"movie","id":"top","extra":[{"name":"search","isRequired":false},{"name":"skip"}]},
+                        {"type":"movie","id":"optional","extra":["search"]},
+                        {"type":"series","id":"legacy","extraSupported":["search"]},
+                        {"type":"movie","id":"find","extraRequired":["search"]},
+                        {"type":"movie","id":"genre","extra":[{"name":"search"},{"name":"genre","isRequired":true}]},
+                        {"type":"movie","id":"country","extraSupported":["search"],"extraRequired":["country"]}
+                    ]}
+                    """)
+            });
+    }
+
+    [Fact]
     public async Task EncodesExtrasAsOnePathSegmentAndPreservesConfiguration()
     {
         using var provider = new AddonStreamProvider(new Capture());

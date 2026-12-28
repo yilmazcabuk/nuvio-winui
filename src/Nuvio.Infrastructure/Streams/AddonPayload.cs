@@ -26,21 +26,30 @@ internal static partial class AddonPayload
             var id = Text(item, "id");
             var type = LibraryTitle.NormalizeCatalogType(Text(item, "type"));
             if (!ValidId(id) || type is null) continue;
-            var extra = Value(item, "extra");
-            var required = Value(item, "extraRequired");
-            var needsInput = required.ValueKind == JsonValueKind.Array && required.GetArrayLength() > 0 ||
-                extra.ValueKind == JsonValueKind.Array && extra.EnumerateArray().Any(field =>
-                    Value(field, "isRequired").ToString().Equals("true", StringComparison.OrdinalIgnoreCase));
-            var supported = Value(item, "extraSupported");
-            bool Supports(string name) =>
-                extra.ValueKind == JsonValueKind.Array && extra.EnumerateArray().Any(field => Text(field, "name") == name) ||
-                supported.ValueKind == JsonValueKind.Array && supported.EnumerateArray().Any(field => field.ToString() == name) ||
-                required.ValueKind == JsonValueKind.Array && required.EnumerateArray().Any(field => field.ToString() == name);
+            bool needsInput = false, requiresOther = false, search = false, skip = false;
+            ReadExtras("extra");
+            ReadExtras("extraSupported");
+            ReadExtras("extraRequired");
+
+            void ReadExtras(string key)
+            {
+                if (Value(item, key) is not { ValueKind: JsonValueKind.Array } fields) return;
+                foreach (var field in fields.EnumerateArray())
+                {
+                    var name = field.ValueKind == JsonValueKind.String ? field.GetString() : Text(field, "name");
+                    search |= name == "search";
+                    skip |= name == "skip";
+                    if (key != "extraRequired" &&
+                        !Value(field, "isRequired").ToString().Equals("true", StringComparison.OrdinalIgnoreCase)) continue;
+                    needsInput = true;
+                    requiresOther |= name != "search";
+                }
+            }
             catalogs.Add(new AddonCatalog(type, id, needsInput)
             {
                 Name = Label(item, "name"),
-                SupportsSearch = Supports("search"),
-                SupportsSkip = Supports("skip")
+                SupportsSearch = search && !requiresOther,
+                SupportsSkip = skip
             });
         }
         // A provider can legitimately be stream-only. An arbitrary HTTP 200 object cannot replace a saved catalog.
