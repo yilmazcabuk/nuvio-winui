@@ -32,6 +32,21 @@ The final [Home release banner](updates.md#winui-acceptance) and its native test
 
 The local MSI SHA-256 is `de9efefa0b75ae90bc92c32163fc6b55763d2c9aaa2deb03c5a17959e78e1124`. Signing or rebuilding changes the manifest. The [publish checker](../tools/VerifyPublish.cs) inspected the public configuration and rejected private file types. A separate search of the extracted content and 13 local build logs found no developer credential in the checked token or private-key formats. FFmpeg contained null-terminated PEM header constants. Its binary hash matched the pinned input. Such checks cannot exclude arbitrary embedded secrets.
 
+## Local verification at 41a72ac
+
+This local Windows 11 preview supersedes the earlier package for testing. Windows CI covers the pushed revision listed below. The local checks used a detached checkout, administrative extraction and isolated Guest data. They left the original installation, file associations and system protocol defaults in place.
+
+| Check | Observation |
+| --- | --- |
+| Release build | Git LFS, locked restores and native library checks passed. The solution and WiX builds had no warnings or errors. All 1,070 tests passed with zero skips. |
+| Native WinUI | 140 checks passed. Player controls passed 40 in each of English and Arabic, update recovery passed 21 per language, profile restoration passed 11 and Explorer plus wake behavior passed seven. The separate [design checks](design-checks.md) cover 180 dialog layouts across 30 languages. |
+| Unsigned package | `Nuvio-Windows-x64-0.1.45-beta.msi` has numeric version `1.1.45` and size 155,078,656 bytes. All 966 files in the administrative image matched the 460,968,718-byte self-contained publish. The verifier checked 123 required files including 24 views. All 29 satellite assemblies were present. |
+| [Update rehearsal](updates.md#verification) | The checker rejected six private MSI variants, exercised the offline channels and verified cancellation cleanup. The Kotlin installer stayed local. Its pinned checksum passed and the rollback transform replayed on a private copy. The synthetic protected queue round trip passed. |
+| [Offline helpers](offline-helpers.md) | All 28 shared binaries matched. Simulated provider requests, loopback transfer, seeking, shutdown, speech detection and subtitle timing passed. |
+| [Activation and resume](activation-recovery.md) | Both private protocol registrations opened the cold and running client and restored offscreen and hidden windows. The client exited cleanly without a notification area. Offline Flyleaf playback resumed from 15,000 ms and reached 19,000 ms after normal exit. After forced exit the new owner replaced stale IPC and played from 14,750 to 18,750 ms. |
+
+The package SHA-256 was `c679a8290a349f84404fd7af255a0355283c6a8ef069f0545ae17a695fb6d1cf` before and after testing. Direct replacement of an installed Kotlin client and a signed public update still require the [release checks](#before-release).
+
 ## Local verification at d2bbf99
 
 [Windows CI on main](https://github.com/yilmazcabuk/nuvio-winui/actions/runs/52125487187) passed at `aaedbab`. Its 1,036 tests, administrative extraction, intentional installer failure, clean install, repair and removal cover the pushed revision. The following results are from a separate, detached checkout at `d2bbf99` on the Windows 11 workstation. The Kotlin MSI stayed local. The original installation and Windows protocol defaults stayed in place.
