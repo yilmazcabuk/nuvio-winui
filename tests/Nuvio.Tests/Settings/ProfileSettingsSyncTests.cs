@@ -90,13 +90,14 @@ public sealed class ProfileSettingsSyncTests : IDisposable
         var second = Open("b");
         await first.SaveAsync(new(ColorTheme: ProfileTheme.Violet, RecentSearchesEnabled: true));
         await first.RecordSearchAsync("private search", true);
-        await second.SaveAsync(new(Amoled: true));
+        await second.SaveAsync(new(Amoled: true, DesktopNavigation: DesktopNavigationLayout.Sidebar));
         await second.SyncAsync();
 
         var restarted = Open();
         await restarted.SyncAsync();
         Assert.True(await second.SyncAsync());
-        Assert.Equal(new ProfileSettings(Amoled: true, ColorTheme: ProfileTheme.Violet, RecentSearchesEnabled: true),
+        Assert.Equal(new ProfileSettings(Amoled: true, ColorTheme: ProfileTheme.Violet, RecentSearchesEnabled: true,
+                DesktopNavigation: DesktopNavigationLayout.Sidebar),
             second.Current);
         Assert.Empty(second.RecentSearches);
         Assert.Equal("private search", Assert.Single(restarted.RecentSearches));

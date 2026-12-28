@@ -4,6 +4,8 @@ namespace Nuvio.Domain.Settings;
 
 public enum LibrarySort { Default, AddedDescending, AddedAscending, TitleAscending, TitleDescending }
 
+public enum DesktopNavigationLayout { TopBar, Sidebar }
+
 public enum LibraryFilter { All, Watched, Unwatched }
 
 public enum ContinueWatchingStyle { Card, Wide, Poster }
@@ -56,14 +58,16 @@ public sealed record ProfileSettings(
     bool ResumePromptOnLaunch = true,
     string SecondaryAudioLanguage = "none",
     string SecondarySubtitleLanguage = "none",
-    bool UseForcedSubtitles = true)
+    bool UseForcedSubtitles = true,
+    DesktopNavigationLayout DesktopNavigation = DesktopNavigationLayout.TopBar)
 {
     public static IReadOnlyList<int> RotationIntervals { get; } = Array.AsReadOnly<int>([5, 8, 12, 20, 30]);
 
     public bool IsValid() =>
         RotationIntervals.Contains(RotationSeconds) && Enum.IsDefined(Sort) && Enum.IsDefined(Filter) &&
         Enum.IsDefined(WatchStyle) && Enum.IsDefined(WatchOrder) && Enum.IsDefined(WatchAction) &&
-        Enum.IsDefined(ColorTheme) && PlaybackLanguages.IsAudio(PreferredAudioLanguage) &&
+        Enum.IsDefined(ColorTheme) && Enum.IsDefined(DesktopNavigation) &&
+        PlaybackLanguages.IsAudio(PreferredAudioLanguage) &&
         PlaybackLanguages.IsSubtitle(PreferredSubtitleLanguage) &&
         PlaybackLanguages.IsSecondaryAudio(SecondaryAudioLanguage) &&
         PlaybackLanguages.IsSecondarySubtitle(SecondarySubtitleLanguage);

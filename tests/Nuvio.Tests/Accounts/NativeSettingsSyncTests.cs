@@ -122,7 +122,8 @@ public sealed partial class NativeAccountTests
         Assert.Equal("show", Assert.Single(keys.EnumerateArray()).GetProperty("ContentId").GetString());
         var fields = handler.Calls[^2].Data.GetProperty("settings").GetProperty("preferences");
         Assert.Equal("Unwatched", fields.GetProperty("Filter").GetString());
-        Assert.Equal(23, fields.EnumerateObject().Count());
+        Assert.Equal(24, fields.EnumerateObject().Count());
+        Assert.Equal("TopBar", fields.GetProperty("DesktopNavigation").GetString());
         Assert.True(fields.GetProperty("UseForcedSubtitles").GetBoolean());
         Assert.Equal("none", fields.GetProperty("SecondaryAudioLanguage").GetString());
         Assert.Equal("none", fields.GetProperty("SecondarySubtitleLanguage").GetString());

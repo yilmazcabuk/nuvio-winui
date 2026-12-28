@@ -30,6 +30,7 @@ public sealed class JsonProfileSettingsStore(string profileDirectory) : IProfile
         {
             new JsonStringEnumConverter<LibrarySort>(allowIntegerValues: false),
             new JsonStringEnumConverter<PreferenceFields>(allowIntegerValues: false),
+            new JsonStringEnumConverter<DesktopNavigationLayout>(allowIntegerValues: false),
             new JsonStringEnumConverter<ProfileTheme>(allowIntegerValues: false),
             new JsonStringEnumConverter<ContinueWatchingStyle>(allowIntegerValues: false),
             new JsonStringEnumConverter<ContinueWatchingOrder>(allowIntegerValues: false),
@@ -122,6 +123,7 @@ public sealed class JsonProfileSettingsStore(string profileDirectory) : IProfile
         [nameof(value.Sort)] = value.Sort.ToString(),
         [nameof(value.Filter)] = value.Filter.ToString(),
         [nameof(value.ColorTheme)] = value.ColorTheme.ToString(),
+        [nameof(value.DesktopNavigation)] = value.DesktopNavigation.ToString(),
         [nameof(value.Amoled)] = value.Amoled,
         [nameof(value.RecentSearchesEnabled)] = value.RecentSearchesEnabled,
         [nameof(value.PreferredAudioLanguage)] = value.PreferredAudioLanguage,
