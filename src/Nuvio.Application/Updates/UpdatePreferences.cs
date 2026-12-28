@@ -50,7 +50,8 @@ public sealed class UpdateCenter(UpdateService service, IUpdatePreferences store
 
     public Task<IVerifiedUpdate> DownloadAsync(DesktopUpdate release, IProgress<double> progress, CancellationToken ct)
     {
-        if (release != Notice) throw new UpdateException("Check for updates again before downloading.");
+        if (release != Notice)
+            throw new UpdateException(UpdateFailure.Recheck, "Check for updates again before downloading.");
         return service.DownloadAsync(release, progress, ct);
     }
 }

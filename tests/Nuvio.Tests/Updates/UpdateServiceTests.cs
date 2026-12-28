@@ -127,7 +127,7 @@ public sealed class UpdateServiceTests
         public byte[]? PackageIdentity = [1, 145];
         public Task VerifyAsync(string path, CancellationToken ct) =>
             ReleasePolicy.SameVerifiedPublisher(ClientIdentity, PackageIdentity)
-                ? Task.CompletedTask : throw new UpdateException("Wrong publisher.");
+                ? Task.CompletedTask : throw new UpdateException(UpdateFailure.Publisher, "Wrong publisher.");
         private bool retained;
 
         public string Path => "verified";
@@ -144,7 +144,7 @@ public sealed class UpdateServiceTests
         {
             Assert.Equal(Path, path);
             Events.Add("launch");
-            if (FailLaunch) throw new UpdateException("Could not start.");
+            if (FailLaunch) throw new UpdateException(UpdateFailure.Start, "Could not start.");
             return Task.CompletedTask;
         }
 

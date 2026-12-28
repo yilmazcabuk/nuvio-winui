@@ -2,7 +2,16 @@ using Nuvio.Domain.Updates;
 
 namespace Nuvio.Application.Updates;
 
-public sealed class UpdateException(string message) : Exception(message);
+public enum UpdateFailure
+{
+    Feed, InvalidRelease, Download, Checksum, Publisher, Incompatible, Recheck, Save, Start, ProfileChanged
+}
+
+/// <summary>Callers select display text by reason. The message is a sanitized diagnostic.</summary>
+public sealed class UpdateException(UpdateFailure reason, string message) : Exception(message)
+{
+    public UpdateFailure Reason { get; } = reason;
+}
 
 /// <summary>In-app notification state. A manual check can resurface a previously dismissed build.</summary>
 public sealed record UpdateCheck(DesktopUpdate? Available, bool ShouldNotify, bool WaitingForStable);
@@ -50,14 +59,15 @@ public sealed class UpdateService(IUpdateFeed feed, string installedVersion)
             return new(available, available != null && (force || available.Tag != ignoredTag),
                 available == null && channel == UpdateChannel.Stable && policy.IsPrerelease);
         }
-        catch (InvalidReleaseException error) { throw new UpdateException(error.Message); }
+        catch (InvalidReleaseException error) { throw new UpdateException(UpdateFailure.InvalidRelease, error.Message); }
     }
 
     public async Task<IVerifiedUpdate> DownloadAsync(DesktopUpdate update, IProgress<double>? progress = null,
         CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
-        if (!policy.IsUpgrade(update)) throw new UpdateException("This version cannot upgrade the installed app.");
+        if (!policy.IsUpgrade(update))
+            throw new UpdateException(UpdateFailure.Incompatible, "This version cannot upgrade the installed app.");
         var package = await feed.DownloadVerifiedAsync(update, progress, ct).ConfigureAwait(false);
         if (ct.IsCancellationRequested)
         {
@@ -76,20 +86,31 @@ public sealed class UpdateService(IUpdateFeed feed, string installedVersion)
         {
             // Transfer ownership to the active call so a simultaneous dialog close cannot release the file.
             using var current = Interlocked.Exchange(ref pending, null)
-                ?? throw new UpdateException("This download has already been used or discarded.");
+                ?? throw new UpdateException(UpdateFailure.Recheck, "This download has already been used or discarded.");
+            var failure = UpdateFailure.Publisher;
             try
             {
                 ct.ThrowIfCancellationRequested();
                 await installer.VerifyAsync(current.Path, ct);
                 ct.ThrowIfCancellationRequested();
+                failure = UpdateFailure.Save;
                 await flush(ct).ConfigureAwait(false);
                 ct.ThrowIfCancellationRequested();
+                failure = UpdateFailure.Start;
                 await installer.StartAsync(current.Path, ct).ConfigureAwait(false);
                 current.RetainForInstaller();
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
             catch (UpdateException) { throw; }
-            catch (Exception) { throw new UpdateException("Could not finish saving changes or start the installer."); }
+            catch (Exception)
+            {
+                throw new UpdateException(failure, failure switch
+                {
+                    UpdateFailure.Publisher => "Could not verify the installer.",
+                    UpdateFailure.Save => "Could not finish saving changes.",
+                    _ => "Could not start the installer."
+                });
+            }
         }
 
         public void Dispose() => Interlocked.Exchange(ref pending, null)?.Dispose();

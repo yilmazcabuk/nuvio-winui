@@ -17,10 +17,11 @@ internal sealed class StagedUpdate(string path, FileStream handle) : IUpdatePack
     {
         ct.ThrowIfCancellationRequested();
         var folder = Directory.CreateDirectory(root);
-        if (Linked(folder)) throw new UpdateException("Choose a local updates folder.");
+        if (Linked(folder)) throw new UpdateException(UpdateFailure.Download, "Choose a local updates folder.");
         RemoveExpired(folder);
         var stage = folder.CreateSubdirectory($"{Prefix}{Guid.NewGuid():N}");
-        if (Linked(stage)) throw new UpdateException("Could not create a private updates folder.");
+        if (Linked(stage))
+            throw new UpdateException(UpdateFailure.Download, "Could not create a private updates folder.");
         var path = System.IO.Path.Combine(stage.FullName, update.AssetName);
         var partial = path + ".part";
         FileStream? reader = null;
@@ -35,7 +36,7 @@ internal sealed class StagedUpdate(string path, FileStream handle) : IUpdatePack
                 BufferSize, FileOptions.Asynchronous | FileOptions.SequentialScan);
             var actual = Convert.ToHexString(await SHA256.HashDataAsync(reader, ct).ConfigureAwait(false));
             if (reader.Length != update.SizeBytes || !expected.Equals(actual, StringComparison.OrdinalIgnoreCase))
-                throw new UpdateException("The Windows installer failed checksum verification.");
+                throw new UpdateException(UpdateFailure.Checksum, "The Windows installer failed checksum verification.");
             progress?.Report(1);
             ct.ThrowIfCancellationRequested();
             return new StagedUpdate(path, reader);
@@ -73,7 +74,8 @@ internal sealed class StagedUpdate(string path, FileStream handle) : IUpdatePack
         if (received != size) throw WrongLength();
         await file.FlushAsync(ct).ConfigureAwait(false);
 
-        static UpdateException WrongLength() => new("The Windows installer download was incomplete or oversized.");
+        static UpdateException WrongLength() =>
+            new(UpdateFailure.Download, "The Windows installer download was incomplete or oversized.");
     }
 
     public void RetainForInstaller() => retained = true;

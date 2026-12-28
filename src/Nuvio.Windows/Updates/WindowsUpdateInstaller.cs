@@ -13,11 +13,13 @@ public sealed class WindowsUpdateInstaller(DesktopUpdate release) : IUpdateInsta
 
     public Task VerifyAsync(string path, CancellationToken ct) => Task.Run(() =>
     {
-        if (!Path.IsPathFullyQualified(path) || Path.GetFileName(path) != release.AssetName ||
-            Environment.ProcessPath is not { } client || !SamePublisher(client, path))
-            throw new UpdateException("Windows could not verify the same publisher for Nuvio and this installer.");
+        if (!Path.IsPathFullyQualified(path) || Path.GetFileName(path) != release.AssetName)
+            throw new UpdateException(UpdateFailure.Incompatible, "The installer does not match this Nuvio release.");
+        if (Environment.ProcessPath is not { } client || !SamePublisher(client, path))
+            throw new UpdateException(UpdateFailure.Publisher,
+                "Windows could not verify the same publisher for Nuvio and this installer.");
         if (!MatchesPackage(path, release.ProductVersion))
-            throw new UpdateException("The installer does not match this Nuvio release.");
+            throw new UpdateException(UpdateFailure.Incompatible, "The installer does not match this Nuvio release.");
 
         Interlocked.Exchange(ref verifiedPath, path);
     }, ct);
@@ -25,7 +27,7 @@ public sealed class WindowsUpdateInstaller(DesktopUpdate release) : IUpdateInsta
     public Task StartAsync(string path, CancellationToken ct) => Task.Run(() =>
     {
         if (Interlocked.Exchange(ref verifiedPath, null) != path)
-            throw new UpdateException("Verify the installer before opening it.");
+            throw new UpdateException(UpdateFailure.Recheck, "Verify the installer before opening it.");
         var command = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "msiexec.exe"))
         {
             UseShellExecute = false,
@@ -33,7 +35,8 @@ public sealed class WindowsUpdateInstaller(DesktopUpdate release) : IUpdateInsta
             ArgumentList = { "/i", path, "/norestart" }
         };
         ct.ThrowIfCancellationRequested();
-        using var child = Process.Start(command) ?? throw new UpdateException("Windows Installer could not start.");
+        using var child = Process.Start(command)
+            ?? throw new UpdateException(UpdateFailure.Start, "Windows Installer could not start.");
     }, ct);
 
     public static bool SamePublisher(string client, string package) => WindowsPublisher.SameSigner(client, package);

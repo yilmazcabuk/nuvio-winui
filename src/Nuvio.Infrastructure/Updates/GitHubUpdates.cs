@@ -59,7 +59,7 @@ public sealed class GitHubUpdates : IUpdateFeed, IDisposable
         catch (Exception error) when (error is HttpRequestException or JsonException or IOException or OperationCanceledException)
         {
             ct.ThrowIfCancellationRequested();
-            throw new UpdateException("Could not read the Windows release feed.");
+            throw new UpdateException(UpdateFailure.Feed, "Could not read the Windows release feed.");
         }
     }
 
@@ -82,7 +82,7 @@ public sealed class GitHubUpdates : IUpdateFeed, IDisposable
             using var response = await GetAsync(AssetUrl(update.Tag, update.AssetName), true, timeout.Token)
                 .ConfigureAwait(false);
             if (response.Content.Headers.ContentLength is { } length && length != update.SizeBytes)
-                throw new UpdateException("The Windows installer size differs from its release.");
+                throw new UpdateException(UpdateFailure.Download, "The Windows installer size differs from its release.");
             await using var body = await response.Content.ReadAsStreamAsync(timeout.Token).ConfigureAwait(false);
             return await StagedUpdate.CreateAsync(directory, update, expected, body, progress, timeout.Token)
                 .ConfigureAwait(false);
@@ -91,7 +91,7 @@ public sealed class GitHubUpdates : IUpdateFeed, IDisposable
             or CryptographicException or OperationCanceledException)
         {
             ct.ThrowIfCancellationRequested();
-            throw new UpdateException("Could not download or verify the Windows installer.");
+            throw new UpdateException(UpdateFailure.Download, "Could not download or verify the Windows installer.");
         }
     }
 
@@ -105,7 +105,7 @@ public sealed class GitHubUpdates : IUpdateFeed, IDisposable
         var bytes = await response.Content.ReadAsByteArrayAsync(ct).ConfigureAwait(false);
         if (bytes.Length != update.Manifest.SizeBytes || update.Manifest.Sha256 is { } digest &&
             !digest.Equals(Convert.ToHexString(SHA256.HashData(bytes)), StringComparison.OrdinalIgnoreCase))
-            throw new UpdateException("The checksum file differs from its release.");
+            throw new UpdateException(UpdateFailure.Checksum, "The checksum file differs from its release.");
 
         string? hash = null;
         foreach (var line in Encoding.UTF8.GetString(bytes).EnumerateLines())
@@ -123,7 +123,8 @@ public sealed class GitHubUpdates : IUpdateFeed, IDisposable
         return hash;
     }
 
-    private static UpdateException InvalidChecksum() => new("The Windows installer checksum is missing or invalid.");
+    private static UpdateException InvalidChecksum() =>
+        new(UpdateFailure.Checksum, "The Windows installer checksum is missing or invalid.");
 
     private async Task<HttpResponseMessage> GetAsync(string url, bool asset, CancellationToken ct)
     {
@@ -134,7 +135,7 @@ public sealed class GitHubUpdates : IUpdateFeed, IDisposable
             using (response)
             {
                 if (!asset && response.StatusCode == HttpStatusCode.NotFound)
-                    throw new UpdateException("The Windows release feed is private or unavailable.");
+                    throw new UpdateException(UpdateFailure.Feed, "The Windows release feed is private or unavailable.");
                 if (!asset || redirects >= 3 || response.StatusCode is not (HttpStatusCode.MovedPermanently or
                     HttpStatusCode.Found or HttpStatusCode.SeeOther or HttpStatusCode.TemporaryRedirect or
                     HttpStatusCode.PermanentRedirect) || response.Headers.Location is not
