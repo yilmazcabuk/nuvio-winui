@@ -89,6 +89,7 @@ public sealed partial class MainWindow : Window
     {
         Root.Loaded -= Start;
         if (ExtendsContentIntoTitleBar) TrackTitleBar(Root.XamlRoot);
+        if (Environment.GetCommandLineArgs().Length == 1) LaunchMark.Show(Root);
         // Let WinUI finish window activation and the first layout before attaching a page.
         DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, OpenInitialPage);
     }

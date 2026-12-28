@@ -117,6 +117,11 @@ public sealed partial class ProfileEditor : ContentDialog
         IdentityPanel.Visibility = Visible(Action == Operation.Identity);
         DeletePanel.Visibility = Visible(Action == Operation.Delete);
         PinPanel.Visibility = Visible(Action == Operation.SetPin);
+        if (IsLoaded)
+        {
+            foreach (var panel in new[] { IdentityPanel, DeletePanel, PinPanel })
+                if (panel.Visibility == Visibility.Visible) DesktopMotion.Reveal(panel);
+        }
         ConfirmDelete.IsChecked = false;
         Error.Visibility = Visibility.Collapsed;
         ClearPins();
@@ -153,6 +158,7 @@ public sealed partial class ProfileEditor : ContentDialog
         args.Cancel = true;
         Error.Text = message;
         Error.Visibility = Visibility.Visible;
+        DesktopMotion.Reveal(Error);
     }
 
     internal Task ApplyAsync(ProfilePickerViewModel model)

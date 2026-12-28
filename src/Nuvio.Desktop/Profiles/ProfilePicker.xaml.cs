@@ -13,6 +13,7 @@ public sealed partial class ProfilePicker : UserControl
 {
     private readonly ProfilePickerViewModel model;
     private ProfileEditor? editor;
+    private readonly HashSet<string> revealedCards = [];
 
     public ProfilePicker(AccountService accounts, IAccountSession session, IReadOnlyList<AccountProfile> profiles,
         Action<AccountProfile, UnlockedProfile> selected, Action signOut,
@@ -22,7 +23,34 @@ public sealed partial class ProfilePicker : UserControl
         InitializeComponent();
         DataContext = model;
         SetAccent(model.DefaultColor);
+        Backdrop.PictureChanged += ready =>
+        {
+            if (ready) DesktopMotion.Reveal(Backdrop, DesktopMotion.Slow, fastOutSlowIn: true);
+        };
+        Loaded += RevealHeading;
         Loaded += RestoreSelection;
+    }
+
+    private async void RevealHeading(object sender, RoutedEventArgs args)
+    {
+        Loaded -= RevealHeading;
+        await LaunchMark.Revealing;
+        if (!IsLoaded || model.Locked != null) return;
+        var offset = 20f / (float)XamlRoot.RasterizationScale;
+        DesktopMotion.Reveal(Wordmark, 600, offsetY: offset, fastOutSlowIn: true);
+        DesktopMotion.Reveal(Heading, 600, offsetY: offset, fastOutSlowIn: true);
+        DesktopMotion.Reveal(ManageButton, 500, delay: 300, fastOutSlowIn: true);
+    }
+
+    private async void RevealCard(object sender, RoutedEventArgs args)
+    {
+        await LaunchMark.Revealing;
+        // Resizing and resolving avatar URLs rebuild the rows. Stagger each profile only once.
+        if (sender is not Button { IsLoaded: true, DataContext: ProfileCard card } button ||
+            model.Locked != null || !revealedCards.Add(card.AutomationId)) return;
+        var index = model.Rows.SelectMany(row => row).TakeWhile(item => item != card).Count();
+        DesktopMotion.Reveal(button, 500, offsetY: 30f / (float)XamlRoot.RasterizationScale,
+            startScale: .85f, delay: 150 + index * 80, fastOutSlowIn: true, fadeMillis: 450);
     }
 
     private async void RestoreSelection(object sender, RoutedEventArgs args)
@@ -117,6 +145,7 @@ public sealed partial class ProfilePicker : UserControl
         if (IsLoaded && model.Locked != null)
         {
             SetAccent(card.Accent.Color, card.Profile);
+            DesktopMotion.Reveal(PinForm, offsetY: 5);
             Pin.Focus(FocusState.Programmatic);
         }
     }

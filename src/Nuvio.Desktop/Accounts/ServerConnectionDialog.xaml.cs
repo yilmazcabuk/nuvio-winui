@@ -51,7 +51,11 @@ public sealed partial class ServerConnectionDialog : ContentDialog
         {
             Address.IsEnabled = Remember.IsEnabled = ForgetButton.IsEnabled = true;
             deferral.Complete();
-            if (args.Cancel) Status.StartBringIntoView();
+            if (args.Cancel)
+            {
+                DesktopMotion.Reveal(Status);
+                Status.StartBringIntoView(new BringIntoViewOptions { AnimationDesired = DesktopMotion.Enabled });
+            }
         }
     }
 }

@@ -15,6 +15,23 @@ public sealed partial class SignInView : UserControl
         this.model = model;
         InitializeComponent();
         DataContext = model;
+        Loaded += EnterSignIn;
+        var mode = model.SigningUp;
+        var error = model.Error;
+        model.PropertyChanged += (_, _) =>
+        {
+            if (IsLoaded && mode != model.SigningUp) DesktopMotion.Reveal(FormBox, offsetY: 5);
+            if (IsLoaded && model.Error.Length > 0 && error != model.Error) DesktopMotion.Reveal(SignInError);
+            mode = model.SigningUp;
+            error = model.Error;
+        };
+    }
+
+    private async void EnterSignIn(object sender, RoutedEventArgs args)
+    {
+        Loaded -= EnterSignIn;
+        await LaunchMark.Revealing;
+        if (IsLoaded) DesktopMotion.Reveal(Backdrop, DesktopMotion.Slow, startScale: .94f, fastOutSlowIn: true);
     }
 
     private void Resize(object sender, SizeChangedEventArgs args)

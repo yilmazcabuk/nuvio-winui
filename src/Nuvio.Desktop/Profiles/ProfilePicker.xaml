@@ -73,7 +73,7 @@
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <Button Width="150" Background="#00000000" CornerRadius="20" Padding="8" BorderThickness="0"
-                                                HorizontalContentAlignment="Center" Click="ChooseProfile"
+                                                HorizontalContentAlignment="Center" Click="ChooseProfile" Loaded="RevealCard"
                                                 PointerEntered="Hover" PointerExited="Leave" GotFocus="FocusCard" LostFocus="BlurCard"
                                                 AutomationProperties.Name="{Binding Label}" AutomationProperties.AutomationId="{Binding AutomationId}">
                                             <Button.Resources>
@@ -126,7 +126,7 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <StackPanel Visibility="{Binding ShowPin}" Width="270" Spacing="16" HorizontalAlignment="Center">
+                <StackPanel x:Name="PinForm" Visibility="{Binding ShowPin}" Width="270" Spacing="16" HorizontalAlignment="Center">
                     <PasswordBox x:Name="Pin" InputScope="NumericPin" PasswordRevealMode="Hidden" Height="54" MaxLength="4"
                                  AutomationProperties.Name="{loc:Label Key=WindowsFourDigitPin}" AutomationProperties.AutomationId="ProfilePin"
                                  VerticalContentAlignment="Center" FontSize="20" CornerRadius="14" IsEnabled="{Binding Available}"

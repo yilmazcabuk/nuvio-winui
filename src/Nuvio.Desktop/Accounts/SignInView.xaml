@@ -96,7 +96,7 @@
                                 </Button>
                             </Grid>
                         </Border>
-                        <TextBlock Text="{Binding Error}" Foreground="#FF9999" Visibility="{Binding HasError}"
+                        <TextBlock x:Name="SignInError" Text="{Binding Error}" Foreground="#FF9999" Visibility="{Binding HasError}"
                                    TextWrapping="Wrap" Margin="0,12,0,0" AutomationProperties.LiveSetting="Polite"/>
                         <TextBlock Visibility="{Binding SigningUp}" Margin="0,14,0,0" TextWrapping="Wrap">
                             By creating an account, you agree to the <Hyperlink NavigateUri="https://nuvio.tv/terms">terms of service</Hyperlink>.
