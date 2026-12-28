@@ -24,11 +24,12 @@ public sealed partial class MainWindow
             await package.InstallAsync(new WindowsUpdateInstaller(release), async ct =>
             {
                 ct.ThrowIfCancellationRequested();
-                if (browser != active) throw new UpdateException("The active profile changed.");
+                if (browser != active) throw new UpdateException(UpdateFailure.ProfileChanged, "The active profile changed.");
                 // The modal dialog has detached. Stop previews, drain profile stores and release downloads
                 // before allowing Windows Installer to acquire the application's files.
                 await LeaveProfileAsync();
-                if (lifetime.IsCancellationRequested || browser != null) throw new UpdateException("The profile changed.");
+                if (lifetime.IsCancellationRequested || browser != null)
+                    throw new UpdateException(UpdateFailure.ProfileChanged, "The profile changed.");
             }, lifetime.Token);
             Shutdown();
         }
