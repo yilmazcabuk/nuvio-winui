@@ -381,4 +381,12 @@
   <data name="UsenetRankingDiscard" xml:space="preserve"><value>放弃更改</value></data>
   <data name="DownloadsTitles_other" xml:space="preserve"><value>%1$d 部</value></data>
   <data name="CwPremiereInDays_other" xml:space="preserve"><value>%1$d 天后首播</value></data>
+  <data name="WindowsServerConnection" xml:space="preserve"><value>服务器连接</value></data>
+  <data name="WindowsServerAddress" xml:space="preserve"><value>Nuvio 服务器地址</value></data>
+  <data name="WindowsServerRemember" xml:space="preserve"><value>在此电脑上保持登录状态</value></data>
+  <data name="WindowsServerLegacyHint" xml:space="preserve"><value>使用旧版服务器时，请勿勾选此项。邮箱登录仅在本次会话中有效，且只能查看个人资料和媒体库。</value></data>
+  <data name="WindowsServerReplaceWarning" xml:space="preserve"><value>使用此服务器会移除此电脑上之前保存的登录信息。</value></data>
+  <data name="WindowsServerForget" xml:space="preserve"><value>清除登录信息</value></data>
+  <data name="WindowsServerUse" xml:space="preserve"><value>使用此服务器</value></data>
+  <data name="WindowsServerCancelled" xml:space="preserve"><value>已取消服务器检查。</value></data>
 </root>

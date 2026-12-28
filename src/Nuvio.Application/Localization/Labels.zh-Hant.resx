@@ -383,4 +383,12 @@
   <data name="ComposePlayerUnmute" xml:space="preserve"><value>取消靜音</value></data>
   <data name="SettingsAppearanceReduceMotion" xml:space="preserve"><value>減少動態效果</value></data>
   <data name="UpdatesChannelAllReleases" xml:space="preserve"><value>所有版本</value></data>
+  <data name="WindowsServerConnection" xml:space="preserve"><value>伺服器連線</value></data>
+  <data name="WindowsServerAddress" xml:space="preserve"><value>Nuvio 伺服器網址</value></data>
+  <data name="WindowsServerRemember" xml:space="preserve"><value>在這台電腦上保持登入狀態</value></data>
+  <data name="WindowsServerLegacyHint" xml:space="preserve"><value>使用舊版伺服器時，請勿勾選此項。透過電子郵件登入僅在本次工作階段有效，且只能檢視個人檔案和媒體庫。</value></data>
+  <data name="WindowsServerReplaceWarning" xml:space="preserve"><value>使用此伺服器會移除這台電腦上先前儲存的登入資訊。</value></data>
+  <data name="WindowsServerForget" xml:space="preserve"><value>清除登入資訊</value></data>
+  <data name="WindowsServerUse" xml:space="preserve"><value>使用此伺服器</value></data>
+  <data name="WindowsServerCancelled" xml:space="preserve"><value>已取消伺服器檢查。</value></data>
 </root>

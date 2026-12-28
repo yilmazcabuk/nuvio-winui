@@ -383,4 +383,12 @@
   <data name="DownloadsTitles_other" xml:space="preserve"><value>%1$d தலைப்புகள்</value></data>
   <data name="CwPremiereInDays_one" xml:space="preserve"><value>இன்னும் %1$d நாளில் முதல் காட்சி</value></data>
   <data name="CwPremiereInDays_other" xml:space="preserve"><value>இன்னும் %1$d நாட்களில் முதல் காட்சி</value></data>
+  <data name="WindowsServerConnection" xml:space="preserve"><value>சேவையக இணைப்பு</value></data>
+  <data name="WindowsServerAddress" xml:space="preserve"><value>Nuvio சேவையக URL</value></data>
+  <data name="WindowsServerRemember" xml:space="preserve"><value>இந்தக் கணினியில் உள்நுழைந்திருக்கவும்</value></data>
+  <data name="WindowsServerLegacyHint" xml:space="preserve"><value>பழைய சேவையகங்களுக்கு இந்த விருப்பத்தைத் தேர்வு செய்ய வேண்டாம். மின்னஞ்சல் வழி உள்நுழைவு ஓர் அமர்வுக்கு மட்டுமே செல்லும். சுயவிவரங்களையும் நூலகத்தையும் பார்க்க மட்டுமே முடியும்.</value></data>
+  <data name="WindowsServerReplaceWarning" xml:space="preserve"><value>இந்தச் சேவையகத்தைப் பயன்படுத்தினால் இந்தக் கணினியில் முன்பு சேமித்த உள்நுழைவுத் தகவல் நீக்கப்படும்.</value></data>
+  <data name="WindowsServerForget" xml:space="preserve"><value>உள்நுழைவை மற</value></data>
+  <data name="WindowsServerUse" xml:space="preserve"><value>பயன்படுத்து</value></data>
+  <data name="WindowsServerCancelled" xml:space="preserve"><value>சேவையகச் சரிபார்ப்பு ரத்து செய்யப்பட்டது.</value></data>
 </root>

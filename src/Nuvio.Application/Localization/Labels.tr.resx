@@ -383,4 +383,12 @@
   <data name="WindowsPipUnavailable" xml:space="preserve"><value>Resim içinde resim kullanılamıyor</value></data>
   <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>Seçilen oynatıcı açılamadı.</value></data>
   <data name="WindowsOpenInPlayer" xml:space="preserve"><value>%1$s ile aç</value></data>
+  <data name="WindowsServerConnection" xml:space="preserve"><value>Sunucu bağlantısı</value></data>
+  <data name="WindowsServerAddress" xml:space="preserve"><value>Nuvio sunucu adresi</value></data>
+  <data name="WindowsServerRemember" xml:space="preserve"><value>Bu bilgisayarda oturumumu açık tut</value></data>
+  <data name="WindowsServerLegacyHint" xml:space="preserve"><value>Eski sunucularda bu kutuyu boş bırak. E-postayla giriş yalnızca bu oturum için geçerlidir. Profillerini ve kitaplığını yalnızca görüntüleyebilirsin.</value></data>
+  <data name="WindowsServerReplaceWarning" xml:space="preserve"><value>Bu sunucuyu kullanırsan bu bilgisayarda kayıtlı önceki giriş bilgilerin silinir.</value></data>
+  <data name="WindowsServerForget" xml:space="preserve"><value>Girişi unut</value></data>
+  <data name="WindowsServerUse" xml:space="preserve"><value>Kullan</value></data>
+  <data name="WindowsServerCancelled" xml:space="preserve"><value>Sunucu denetimi iptal edildi.</value></data>
 </root>

@@ -385,4 +385,12 @@
   <data name="CwPremiereInDays_one" xml:space="preserve"><value>הבכורה בעוד %1$d יום</value></data>
   <data name="CwPremiereInDays_two" xml:space="preserve"><value>הבכורה בעוד %1$d ימים</value></data>
   <data name="CwPremiereInDays_other" xml:space="preserve"><value>הבכורה בעוד %1$d ימים</value></data>
+  <data name="WindowsServerConnection" xml:space="preserve"><value>חיבור לשרת</value></data>
+  <data name="WindowsServerAddress" xml:space="preserve"><value>כתובת שרת Nuvio</value></data>
+  <data name="WindowsServerRemember" xml:space="preserve"><value>להישאר מחובר במחשב הזה</value></data>
+  <data name="WindowsServerLegacyHint" xml:space="preserve"><value>בשרתים ישנים יש להשאיר את התיבה לא מסומנת. כניסה בדוא״ל תקפה להפעלה אחת ומאפשרת צפייה בלבד בפרופילים ובספרייה.</value></data>
+  <data name="WindowsServerReplaceWarning" xml:space="preserve"><value>שימוש בשרת הזה יסיר את פרטי הכניסה הקודמים שנשמרו במחשב הזה.</value></data>
+  <data name="WindowsServerForget" xml:space="preserve"><value>מחק פרטי כניסה</value></data>
+  <data name="WindowsServerUse" xml:space="preserve"><value>השתמש בשרת</value></data>
+  <data name="WindowsServerCancelled" xml:space="preserve"><value>בדיקת השרת בוטלה.</value></data>
 </root>

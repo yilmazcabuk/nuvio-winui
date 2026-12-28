@@ -383,4 +383,12 @@
   <data name="DownloadsTitles_other" xml:space="preserve"><value>%1$d заглавия</value></data>
   <data name="CwPremiereInDays_one" xml:space="preserve"><value>Премиера след %1$d ден</value></data>
   <data name="CwPremiereInDays_other" xml:space="preserve"><value>Премиера след %1$d дни</value></data>
+  <data name="WindowsServerConnection" xml:space="preserve"><value>Връзка със сървъра</value></data>
+  <data name="WindowsServerAddress" xml:space="preserve"><value>Адрес на сървъра на Nuvio</value></data>
+  <data name="WindowsServerRemember" xml:space="preserve"><value>Запазване на входа на този компютър</value></data>
+  <data name="WindowsServerLegacyHint" xml:space="preserve"><value>За по-стари сървъри оставете тази отметка изключена. Входът с имейл важи за една сесия и позволява само преглед на профилите и библиотеката.</value></data>
+  <data name="WindowsServerReplaceWarning" xml:space="preserve"><value>Ако използвате този сървър, предишните запазени данни за вход на този компютър ще бъдат премахнати.</value></data>
+  <data name="WindowsServerForget" xml:space="preserve"><value>Забрави входа</value></data>
+  <data name="WindowsServerUse" xml:space="preserve"><value>Използвай</value></data>
+  <data name="WindowsServerCancelled" xml:space="preserve"><value>Проверката на сървъра е отменена.</value></data>
 </root>

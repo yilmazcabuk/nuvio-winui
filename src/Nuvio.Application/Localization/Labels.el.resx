@@ -383,4 +383,12 @@
   <data name="SettingsAppearanceReduceMotion" xml:space="preserve"><value>Μείωση κίνησης</value></data>
   <data name="SettingsContinueWatchingShowPremieresTitle" xml:space="preserve"><value>Εμφάνιση πρεμιέρων</value></data>
   <data name="UpdatesChannelAllReleases" xml:space="preserve"><value>Όλες οι εκδόσεις</value></data>
+  <data name="WindowsServerConnection" xml:space="preserve"><value>Σύνδεση με διακομιστή</value></data>
+  <data name="WindowsServerAddress" xml:space="preserve"><value>Διεύθυνση URL διακομιστή Nuvio</value></data>
+  <data name="WindowsServerRemember" xml:space="preserve"><value>Παραμονή σε σύνδεση σε αυτόν τον υπολογιστή</value></data>
+  <data name="WindowsServerLegacyHint" xml:space="preserve"><value>Για παλαιότερους διακομιστές, αφήστε την επιλογή ανενεργή. Η σύνδεση με email ισχύει για μία συνεδρία και επιτρέπει μόνο την προβολή των προφίλ και της βιβλιοθήκης.</value></data>
+  <data name="WindowsServerReplaceWarning" xml:space="preserve"><value>Η χρήση αυτού του διακομιστή θα αφαιρέσει τα προηγούμενα στοιχεία σύνδεσης που αποθηκεύτηκαν σε αυτόν τον υπολογιστή.</value></data>
+  <data name="WindowsServerForget" xml:space="preserve"><value>Διαγραφή</value></data>
+  <data name="WindowsServerUse" xml:space="preserve"><value>Χρήση</value></data>
+  <data name="WindowsServerCancelled" xml:space="preserve"><value>Ο έλεγχος του διακομιστή ακυρώθηκε.</value></data>
 </root>

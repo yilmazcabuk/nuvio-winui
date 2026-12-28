@@ -385,4 +385,12 @@
   <data name="CwPremiereInDays_one" xml:space="preserve"><value>Premieră peste %1$d zi</value></data>
   <data name="CwPremiereInDays_few" xml:space="preserve"><value>Premieră peste %1$d zile</value></data>
   <data name="CwPremiereInDays_other" xml:space="preserve"><value>Premieră peste %1$d de zile</value></data>
+  <data name="WindowsServerConnection" xml:space="preserve"><value>Conexiune la server</value></data>
+  <data name="WindowsServerAddress" xml:space="preserve"><value>Adresa URL a serverului Nuvio</value></data>
+  <data name="WindowsServerRemember" xml:space="preserve"><value>Rămâi conectat pe acest PC</value></data>
+  <data name="WindowsServerLegacyHint" xml:space="preserve"><value>Pentru serverele mai vechi, lasă opțiunea debifată. Autentificarea prin e-mail este valabilă pentru o singură sesiune și permite doar vizualizarea profilurilor și a bibliotecii.</value></data>
+  <data name="WindowsServerReplaceWarning" xml:space="preserve"><value>Dacă folosești acest server, datele de conectare salvate anterior pe acest PC vor fi șterse.</value></data>
+  <data name="WindowsServerForget" xml:space="preserve"><value>Șterge accesul</value></data>
+  <data name="WindowsServerUse" xml:space="preserve"><value>Folosește</value></data>
+  <data name="WindowsServerCancelled" xml:space="preserve"><value>Verificarea serverului a fost anulată.</value></data>
 </root>

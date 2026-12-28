@@ -381,4 +381,12 @@
   <data name="LibraryCreateListAction" xml:space="preserve"><value>作成</value></data>
   <data name="DownloadsTitles_other" xml:space="preserve"><value>%1$d作品</value></data>
   <data name="CwPremiereInDays_other" xml:space="preserve"><value>初公開まであと%1$d日</value></data>
+  <data name="WindowsServerConnection" xml:space="preserve"><value>サーバー接続</value></data>
+  <data name="WindowsServerAddress" xml:space="preserve"><value>Nuvio サーバーの URL</value></data>
+  <data name="WindowsServerRemember" xml:space="preserve"><value>この PC でサインイン状態を維持する</value></data>
+  <data name="WindowsServerLegacyHint" xml:space="preserve"><value>旧サーバーではチェックを外してください。メールでのサインインは今回のセッションのみ有効で、プロフィールとライブラリは閲覧のみ可能です。</value></data>
+  <data name="WindowsServerReplaceWarning" xml:space="preserve"><value>このサーバーを使用すると、この PC に保存されていた以前のサインイン情報が削除されます。</value></data>
+  <data name="WindowsServerForget" xml:space="preserve"><value>ログインを削除</value></data>
+  <data name="WindowsServerUse" xml:space="preserve"><value>使用する</value></data>
+  <data name="WindowsServerCancelled" xml:space="preserve"><value>サーバーの確認をキャンセルしました。</value></data>
 </root>

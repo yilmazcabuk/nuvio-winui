@@ -387,4 +387,12 @@
   <data name="DownloadsTitles_few" xml:space="preserve"><value>%1$d tytuły</value></data>
   <data name="DownloadsTitles_many" xml:space="preserve"><value>%1$d tytułów</value></data>
   <data name="DownloadsTitles_other" xml:space="preserve"><value>%1$d tytułów</value></data>
+  <data name="WindowsServerConnection" xml:space="preserve"><value>Połączenie z serwerem</value></data>
+  <data name="WindowsServerAddress" xml:space="preserve"><value>Adres URL serwera Nuvio</value></data>
+  <data name="WindowsServerRemember" xml:space="preserve"><value>Pozostań zalogowany na tym komputerze</value></data>
+  <data name="WindowsServerLegacyHint" xml:space="preserve"><value>W przypadku starszych serwerów pozostaw tę opcję wyłączoną. Logowanie przez e-mail jest ważne przez jedną sesję i pozwala jedynie przeglądać profile i bibliotekę.</value></data>
+  <data name="WindowsServerReplaceWarning" xml:space="preserve"><value>Użycie tego serwera usunie poprzednie dane logowania zapisane na tym komputerze.</value></data>
+  <data name="WindowsServerForget" xml:space="preserve"><value>Usuń login</value></data>
+  <data name="WindowsServerUse" xml:space="preserve"><value>Użyj serwera</value></data>
+  <data name="WindowsServerCancelled" xml:space="preserve"><value>Anulowano sprawdzanie serwera.</value></data>
 </root>

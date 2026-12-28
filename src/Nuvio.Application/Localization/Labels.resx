@@ -383,4 +383,12 @@
   <data name="WindowsPipUnavailable" xml:space="preserve"><value>Picture in picture is unavailable</value><comment>windows_pip_unavailable</comment></data>
   <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>Couldn’t open the selected player.</value><comment>windows_player_launch_failed</comment></data>
   <data name="WindowsOpenInPlayer" xml:space="preserve"><value>Open in %1$s</value><comment>windows_open_in_player</comment></data>
+  <data name="WindowsServerConnection" xml:space="preserve"><value>Server connection</value><comment>windows_server_connection</comment></data>
+  <data name="WindowsServerAddress" xml:space="preserve"><value>Nuvio server URL</value><comment>windows_server_address</comment></data>
+  <data name="WindowsServerRemember" xml:space="preserve"><value>Stay signed in on this PC</value><comment>windows_server_remember</comment></data>
+  <data name="WindowsServerLegacyHint" xml:space="preserve"><value>On legacy servers, leave this unchecked. Email sign-in lasts one session and gives read-only access to profiles and your library.</value><comment>windows_server_legacy_hint</comment></data>
+  <data name="WindowsServerReplaceWarning" xml:space="preserve"><value>Using this server will remove the previous saved sign-in on this PC.</value><comment>windows_server_replace_warning</comment></data>
+  <data name="WindowsServerForget" xml:space="preserve"><value>Forget sign-in</value><comment>windows_server_forget</comment></data>
+  <data name="WindowsServerUse" xml:space="preserve"><value>Use server</value><comment>windows_server_use</comment></data>
+  <data name="WindowsServerCancelled" xml:space="preserve"><value>Server check cancelled.</value><comment>windows_server_cancelled</comment></data>
 </root>

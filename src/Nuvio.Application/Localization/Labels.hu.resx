@@ -383,4 +383,12 @@
   <data name="ComposePlayerUnmute" xml:space="preserve"><value>Némítás feloldása</value></data>
   <data name="SettingsAppearanceReduceMotion" xml:space="preserve"><value>Mozgás csökkentése</value></data>
   <data name="UpdatesChannelAllReleases" xml:space="preserve"><value>Minden kiadás</value></data>
+  <data name="WindowsServerConnection" xml:space="preserve"><value>Kapcsolódás a szerverhez</value></data>
+  <data name="WindowsServerAddress" xml:space="preserve"><value>A Nuvio-szerver URL-címe</value></data>
+  <data name="WindowsServerRemember" xml:space="preserve"><value>Maradjak bejelentkezve ezen a gépen</value></data>
+  <data name="WindowsServerLegacyHint" xml:space="preserve"><value>Régebbi szervereknél hagyd üresen ezt a jelölőnégyzetet. Az e-mailes bejelentkezés egy munkamenetre érvényes, és csak a profilok és a könyvtár megtekintését teszi lehetővé.</value></data>
+  <data name="WindowsServerReplaceWarning" xml:space="preserve"><value>A szerver használatával törlöd az ezen a gépen korábban mentett bejelentkezési adatokat.</value></data>
+  <data name="WindowsServerForget" xml:space="preserve"><value>Adatok törlése</value></data>
+  <data name="WindowsServerUse" xml:space="preserve"><value>Használat</value></data>
+  <data name="WindowsServerCancelled" xml:space="preserve"><value>A szerver ellenőrzése megszakadt.</value></data>
 </root>

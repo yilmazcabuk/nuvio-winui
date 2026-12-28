@@ -385,4 +385,12 @@
   <data name="UpdatesChannelAllReleases" xml:space="preserve"><value>Toutes les versions</value></data>
   <data name="DownloadsTitles_many" xml:space="preserve"><value>%1$d titres</value></data>
   <data name="CwPremiereInDays_many" xml:space="preserve"><value>Première dans %1$d jours</value></data>
+  <data name="WindowsServerConnection" xml:space="preserve"><value>Connexion au serveur</value></data>
+  <data name="WindowsServerAddress" xml:space="preserve"><value>URL du serveur Nuvio</value></data>
+  <data name="WindowsServerRemember" xml:space="preserve"><value>Rester connecté sur ce PC</value></data>
+  <data name="WindowsServerLegacyHint" xml:space="preserve"><value>Pour les anciens serveurs, laissez cette case décochée. La connexion par e-mail ne dure qu’une session et permet uniquement de consulter les profils et la bibliothèque.</value></data>
+  <data name="WindowsServerReplaceWarning" xml:space="preserve"><value>L’utilisation de ce serveur supprimera les identifiants précédemment enregistrés sur ce PC.</value></data>
+  <data name="WindowsServerForget" xml:space="preserve"><value>Oublier l’accès</value></data>
+  <data name="WindowsServerUse" xml:space="preserve"><value>Utiliser</value></data>
+  <data name="WindowsServerCancelled" xml:space="preserve"><value>Vérification du serveur annulée.</value></data>
 </root>

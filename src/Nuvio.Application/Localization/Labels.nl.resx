@@ -383,4 +383,12 @@
   <data name="DownloadsTitles_other" xml:space="preserve"><value>%1$d titels</value></data>
   <data name="CwPremiereInDays_one" xml:space="preserve"><value>Première over %1$d dag</value></data>
   <data name="CwPremiereInDays_other" xml:space="preserve"><value>Première over %1$d dagen</value></data>
+  <data name="WindowsServerConnection" xml:space="preserve"><value>Serververbinding</value></data>
+  <data name="WindowsServerAddress" xml:space="preserve"><value>URL van de Nuvio-server</value></data>
+  <data name="WindowsServerRemember" xml:space="preserve"><value>Aangemeld blijven op deze pc</value></data>
+  <data name="WindowsServerLegacyHint" xml:space="preserve"><value>Laat deze optie uit bij oudere servers. Aanmelden via e-mail geldt voor één sessie en geeft alleen leestoegang tot je profielen en bibliotheek.</value></data>
+  <data name="WindowsServerReplaceWarning" xml:space="preserve"><value>Als je deze server gebruikt, worden de eerder op deze pc opgeslagen aanmeldgegevens verwijderd.</value></data>
+  <data name="WindowsServerForget" xml:space="preserve"><value>Login vergeten</value></data>
+  <data name="WindowsServerUse" xml:space="preserve"><value>Gebruiken</value></data>
+  <data name="WindowsServerCancelled" xml:space="preserve"><value>Servercontrole geannuleerd.</value></data>
 </root>

@@ -385,4 +385,12 @@
   <data name="UpdatesChannelAllReleases" xml:space="preserve"><value>Todas as versões</value></data>
   <data name="DownloadsTitles_many" xml:space="preserve"><value>%1$d títulos</value></data>
   <data name="CwPremiereInDays_many" xml:space="preserve"><value>Estreia em %1$d dias</value></data>
+  <data name="WindowsServerConnection" xml:space="preserve"><value>Conexão com o servidor</value></data>
+  <data name="WindowsServerAddress" xml:space="preserve"><value>URL do servidor Nuvio</value></data>
+  <data name="WindowsServerRemember" xml:space="preserve"><value>Manter a sessão iniciada neste PC</value></data>
+  <data name="WindowsServerLegacyHint" xml:space="preserve"><value>Em servidores antigos, deixe esta opção desmarcada. O login por e-mail vale por uma sessão e só permite visualizar os perfis e a biblioteca.</value></data>
+  <data name="WindowsServerReplaceWarning" xml:space="preserve"><value>Usar este servidor removerá os dados de login anteriores salvos neste PC.</value></data>
+  <data name="WindowsServerForget" xml:space="preserve"><value>Esquecer login</value></data>
+  <data name="WindowsServerUse" xml:space="preserve"><value>Usar servidor</value></data>
+  <data name="WindowsServerCancelled" xml:space="preserve"><value>Verificação do servidor cancelada.</value></data>
 </root>

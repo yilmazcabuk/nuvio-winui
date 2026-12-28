@@ -385,4 +385,12 @@
   <data name="CwPremiereInDays_one" xml:space="preserve"><value>Premiéra o %1$d deň</value></data>
   <data name="CwPremiereInDays_few" xml:space="preserve"><value>Premiéra o %1$d dni</value></data>
   <data name="CwPremiereInDays_other" xml:space="preserve"><value>Premiéra o %1$d dní</value></data>
+  <data name="WindowsServerConnection" xml:space="preserve"><value>Pripojenie k serveru</value></data>
+  <data name="WindowsServerAddress" xml:space="preserve"><value>URL servera Nuvio</value></data>
+  <data name="WindowsServerRemember" xml:space="preserve"><value>Zostať prihlásený na tomto počítači</value></data>
+  <data name="WindowsServerLegacyHint" xml:space="preserve"><value>Pri starších serveroch nechajte túto možnosť vypnutú. Prihlásenie e-mailom platí pre jednu reláciu a umožňuje iba prezeranie profilov a knižnice.</value></data>
+  <data name="WindowsServerReplaceWarning" xml:space="preserve"><value>Použitím tohto servera odstránite predchádzajúce prihlásenie uložené v tomto počítači.</value></data>
+  <data name="WindowsServerForget" xml:space="preserve"><value>Zabudnúť</value></data>
+  <data name="WindowsServerUse" xml:space="preserve"><value>Použiť server</value></data>
+  <data name="WindowsServerCancelled" xml:space="preserve"><value>Kontrola servera bola zrušená.</value></data>
 </root>

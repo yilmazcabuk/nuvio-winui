@@ -383,4 +383,12 @@
   <data name="DownloadsTitles_other" xml:space="preserve"><value>%1$d titler</value></data>
   <data name="CwPremiereInDays_one" xml:space="preserve"><value>Premiere om %1$d dag</value></data>
   <data name="CwPremiereInDays_other" xml:space="preserve"><value>Premiere om %1$d dager</value></data>
+  <data name="WindowsServerConnection" xml:space="preserve"><value>Servertilkobling</value></data>
+  <data name="WindowsServerAddress" xml:space="preserve"><value>URL til Nuvio-serveren</value></data>
+  <data name="WindowsServerRemember" xml:space="preserve"><value>Forbli pålogget på denne PC-en</value></data>
+  <data name="WindowsServerLegacyHint" xml:space="preserve"><value>La dette feltet stå tomt for eldre servere. Pålogging med e-post varer i én økt og gir bare lesetilgang til profiler og biblioteket.</value></data>
+  <data name="WindowsServerReplaceWarning" xml:space="preserve"><value>Hvis du bruker denne serveren, fjernes den forrige påloggingen som ble lagret på denne PC-en.</value></data>
+  <data name="WindowsServerForget" xml:space="preserve"><value>Glem pålogging</value></data>
+  <data name="WindowsServerUse" xml:space="preserve"><value>Bruk server</value></data>
+  <data name="WindowsServerCancelled" xml:space="preserve"><value>Kontrollen av serveren ble avbrutt.</value></data>
 </root>

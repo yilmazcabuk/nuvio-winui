@@ -385,4 +385,12 @@
   <data name="CwPremiereInDays_one" xml:space="preserve"><value>Premijera za %1$d dan</value></data>
   <data name="CwPremiereInDays_few" xml:space="preserve"><value>Premijera za %1$d dana</value></data>
   <data name="CwPremiereInDays_other" xml:space="preserve"><value>Premijera za %1$d dana</value></data>
+  <data name="WindowsServerConnection" xml:space="preserve"><value>Veza s poslužiteljem</value></data>
+  <data name="WindowsServerAddress" xml:space="preserve"><value>URL poslužitelja Nuvio</value></data>
+  <data name="WindowsServerRemember" xml:space="preserve"><value>Ostani prijavljen na ovom računalu</value></data>
+  <data name="WindowsServerLegacyHint" xml:space="preserve"><value>Za starije poslužitelje ostavi ovu opciju isključenu. Prijava e-poštom vrijedi za jednu sesiju i omogućuje samo pregled profila i zbirke.</value></data>
+  <data name="WindowsServerReplaceWarning" xml:space="preserve"><value>Upotrebom ovog poslužitelja uklonit će se prethodna prijava spremljena na ovom računalu.</value></data>
+  <data name="WindowsServerForget" xml:space="preserve"><value>Zaboravi prijavu</value></data>
+  <data name="WindowsServerUse" xml:space="preserve"><value>Upotrijebi</value></data>
+  <data name="WindowsServerCancelled" xml:space="preserve"><value>Provjera poslužitelja je otkazana.</value></data>
 </root>

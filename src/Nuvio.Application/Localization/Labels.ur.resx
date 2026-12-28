@@ -383,4 +383,12 @@
   <data name="DownloadsTitles_other" xml:space="preserve"><value>%1$d عنوانات</value></data>
   <data name="CwPremiereInDays_one" xml:space="preserve"><value>%1$d دن بعد پہلی نمائش</value></data>
   <data name="CwPremiereInDays_other" xml:space="preserve"><value>%1$d دن بعد پہلی نمائش</value></data>
+  <data name="WindowsServerConnection" xml:space="preserve"><value>سرور سے کنکشن</value></data>
+  <data name="WindowsServerAddress" xml:space="preserve"><value>Nuvio سرور کا یو آر ایل</value></data>
+  <data name="WindowsServerRemember" xml:space="preserve"><value>اس کمپیوٹر پر سائن ان رہیں</value></data>
+  <data name="WindowsServerLegacyHint" xml:space="preserve"><value>پرانے سرورز کے لیے اس خانے کو خالی چھوڑیں۔ ای میل سے سائن ان صرف ایک سیشن تک رہتا ہے اور آپ پروفائلز اور لائبریری صرف دیکھ سکتے ہیں۔</value></data>
+  <data name="WindowsServerReplaceWarning" xml:space="preserve"><value>یہ سرور استعمال کرنے سے اس کمپیوٹر پر پہلے سے محفوظ سائن ان کی معلومات حذف ہو جائیں گی۔</value></data>
+  <data name="WindowsServerForget" xml:space="preserve"><value>سائن ان بھولیں</value></data>
+  <data name="WindowsServerUse" xml:space="preserve"><value>سرور استعمال کریں</value></data>
+  <data name="WindowsServerCancelled" xml:space="preserve"><value>سرور کی جانچ منسوخ ہو گئی۔</value></data>
 </root>

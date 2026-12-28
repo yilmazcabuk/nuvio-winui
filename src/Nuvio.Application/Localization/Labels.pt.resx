@@ -385,4 +385,12 @@
   <data name="CwPremiereInDays_one" xml:space="preserve"><value>Estreia dentro de %1$d dia</value></data>
   <data name="CwPremiereInDays_many" xml:space="preserve"><value>Estreia dentro de %1$d dias</value></data>
   <data name="CwPremiereInDays_other" xml:space="preserve"><value>Estreia dentro de %1$d dias</value></data>
+  <data name="WindowsServerConnection" xml:space="preserve"><value>Ligação ao servidor</value></data>
+  <data name="WindowsServerAddress" xml:space="preserve"><value>URL do servidor Nuvio</value></data>
+  <data name="WindowsServerRemember" xml:space="preserve"><value>Manter a sessão iniciada neste PC</value></data>
+  <data name="WindowsServerLegacyHint" xml:space="preserve"><value>Em servidores antigos, deixa esta opção desmarcada. O início de sessão por e-mail só é válido durante uma sessão e apenas permite consultar os perfis e a biblioteca.</value></data>
+  <data name="WindowsServerReplaceWarning" xml:space="preserve"><value>Se usares este servidor, os dados de acesso anteriores guardados neste PC serão removidos.</value></data>
+  <data name="WindowsServerForget" xml:space="preserve"><value>Esquecer</value></data>
+  <data name="WindowsServerUse" xml:space="preserve"><value>Usar servidor</value></data>
+  <data name="WindowsServerCancelled" xml:space="preserve"><value>Verificação do servidor cancelada.</value></data>
 </root>

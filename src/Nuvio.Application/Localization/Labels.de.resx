@@ -383,4 +383,12 @@
   <data name="DownloadsTitles_other" xml:space="preserve"><value>%1$d Titel</value></data>
   <data name="CwPremiereInDays_one" xml:space="preserve"><value>Premiere in %1$d Tag</value></data>
   <data name="CwPremiereInDays_other" xml:space="preserve"><value>Premiere in %1$d Tagen</value></data>
+  <data name="WindowsServerConnection" xml:space="preserve"><value>Serververbindung</value></data>
+  <data name="WindowsServerAddress" xml:space="preserve"><value>URL des Nuvio-Servers</value></data>
+  <data name="WindowsServerRemember" xml:space="preserve"><value>Auf diesem PC angemeldet bleiben</value></data>
+  <data name="WindowsServerLegacyHint" xml:space="preserve"><value>Lass diese Option bei älteren Servern deaktiviert. Die Anmeldung per E-Mail gilt für eine Sitzung und erlaubt dir nur Lesezugriff auf Profile und Mediathek.</value></data>
+  <data name="WindowsServerReplaceWarning" xml:space="preserve"><value>Wenn du diesen Server verwendest, wird die bisher auf diesem PC gespeicherte Anmeldung entfernt.</value></data>
+  <data name="WindowsServerForget" xml:space="preserve"><value>Login löschen</value></data>
+  <data name="WindowsServerUse" xml:space="preserve"><value>Verwenden</value></data>
+  <data name="WindowsServerCancelled" xml:space="preserve"><value>Serverprüfung abgebrochen.</value></data>
 </root>

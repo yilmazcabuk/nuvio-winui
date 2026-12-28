@@ -387,4 +387,12 @@
   <data name="CwPremiereInDays_few" xml:space="preserve"><value>Прем’єра через %1$d дні</value></data>
   <data name="CwPremiereInDays_many" xml:space="preserve"><value>Прем’єра через %1$d днів</value></data>
   <data name="CwPremiereInDays_other" xml:space="preserve"><value>Прем’єра через %1$d днів</value></data>
+  <data name="WindowsServerConnection" xml:space="preserve"><value>Підключення до сервера</value></data>
+  <data name="WindowsServerAddress" xml:space="preserve"><value>Адреса сервера Nuvio</value></data>
+  <data name="WindowsServerRemember" xml:space="preserve"><value>Залишатися в системі на цьому комп’ютері</value></data>
+  <data name="WindowsServerLegacyHint" xml:space="preserve"><value>Для старих серверів залиште цей параметр вимкненим. Вхід за електронною поштою діє протягом одного сеансу й дає змогу лише переглядати профілі та медіатеку.</value></data>
+  <data name="WindowsServerReplaceWarning" xml:space="preserve"><value>Якщо вибрати цей сервер, попередні дані для входу, збережені на цьому комп’ютері, буде видалено.</value></data>
+  <data name="WindowsServerForget" xml:space="preserve"><value>Забути вхід</value></data>
+  <data name="WindowsServerUse" xml:space="preserve"><value>Використати</value></data>
+  <data name="WindowsServerCancelled" xml:space="preserve"><value>Перевірку сервера скасовано.</value></data>
 </root>

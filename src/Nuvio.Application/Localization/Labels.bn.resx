@@ -383,4 +383,12 @@
   <data name="DownloadsTitles_other" xml:space="preserve"><value>%1$dটি শিরোনাম</value></data>
   <data name="CwPremiereInDays_one" xml:space="preserve"><value>%1$d দিন পর প্রিমিয়ার</value></data>
   <data name="CwPremiereInDays_other" xml:space="preserve"><value>%1$d দিন পর প্রিমিয়ার</value></data>
+  <data name="WindowsServerConnection" xml:space="preserve"><value>সার্ভারের সঙ্গে সংযোগ</value></data>
+  <data name="WindowsServerAddress" xml:space="preserve"><value>Nuvio সার্ভারের URL</value></data>
+  <data name="WindowsServerRemember" xml:space="preserve"><value>এই পিসিতে সাইন ইন করে রাখুন</value></data>
+  <data name="WindowsServerLegacyHint" xml:space="preserve"><value>পুরোনো সার্ভারের জন্য এই বিকল্পটি বন্ধ রাখুন। ইমেল দিয়ে সাইন ইন করলে শুধু একটি সেশনের জন্য প্রোফাইল ও লাইব্রেরি দেখা যাবে।</value></data>
+  <data name="WindowsServerReplaceWarning" xml:space="preserve"><value>এই সার্ভারটি ব্যবহার করলে এই পিসিতে আগে সেভ করা সাইন-ইন তথ্য মুছে যাবে।</value></data>
+  <data name="WindowsServerForget" xml:space="preserve"><value>লগইন মুছুন</value></data>
+  <data name="WindowsServerUse" xml:space="preserve"><value>ব্যবহার করুন</value></data>
+  <data name="WindowsServerCancelled" xml:space="preserve"><value>সার্ভার পরীক্ষা বাতিল করা হয়েছে।</value></data>
 </root>

@@ -391,4 +391,12 @@
   <data name="CwPremiereInDays_few" xml:space="preserve"><value>العرض الأول بعد %1$d أيام</value></data>
   <data name="CwPremiereInDays_many" xml:space="preserve"><value>العرض الأول بعد %1$d يومًا</value></data>
   <data name="CwPremiereInDays_other" xml:space="preserve"><value>العرض الأول بعد %1$d يوم</value></data>
+  <data name="WindowsServerConnection" xml:space="preserve"><value>الاتصال بالخادم</value></data>
+  <data name="WindowsServerAddress" xml:space="preserve"><value>عنوان خادم Nuvio</value></data>
+  <data name="WindowsServerRemember" xml:space="preserve"><value>إبقاء تسجيل الدخول على هذا الكمبيوتر</value></data>
+  <data name="WindowsServerLegacyHint" xml:space="preserve"><value>اترك هذا الخيار غير محدد عند استخدام خادم قديم. يسري تسجيل الدخول بالبريد الإلكتروني لجلسة واحدة ويتيح عرض الملفات الشخصية والمكتبة فقط.</value></data>
+  <data name="WindowsServerReplaceWarning" xml:space="preserve"><value>سيؤدي استخدام هذا الخادم إلى إزالة بيانات تسجيل الدخول السابقة المحفوظة على هذا الكمبيوتر.</value></data>
+  <data name="WindowsServerForget" xml:space="preserve"><value>نسيان الدخول</value></data>
+  <data name="WindowsServerUse" xml:space="preserve"><value>استخدام الخادم</value></data>
+  <data name="WindowsServerCancelled" xml:space="preserve"><value>أُلغي فحص الخادم.</value></data>
 </root>

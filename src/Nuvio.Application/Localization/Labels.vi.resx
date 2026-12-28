@@ -383,4 +383,12 @@
   <data name="ComposePlayerUnmute" xml:space="preserve"><value>Bật tiếng</value></data>
   <data name="SettingsAppearanceReduceMotion" xml:space="preserve"><value>Giảm chuyển động</value></data>
   <data name="UpdatesChannelAllReleases" xml:space="preserve"><value>Tất cả bản phát hành</value></data>
+  <data name="WindowsServerConnection" xml:space="preserve"><value>Kết nối máy chủ</value></data>
+  <data name="WindowsServerAddress" xml:space="preserve"><value>URL máy chủ Nuvio</value></data>
+  <data name="WindowsServerRemember" xml:space="preserve"><value>Duy trì đăng nhập trên máy tính này</value></data>
+  <data name="WindowsServerLegacyHint" xml:space="preserve"><value>Với máy chủ cũ, hãy bỏ chọn mục này. Đăng nhập bằng email chỉ có hiệu lực trong một phiên và chỉ cho phép xem hồ sơ và thư viện.</value></data>
+  <data name="WindowsServerReplaceWarning" xml:space="preserve"><value>Khi bạn dùng máy chủ này, thông tin đăng nhập đã lưu trước đó trên máy tính này sẽ bị xóa.</value></data>
+  <data name="WindowsServerForget" xml:space="preserve"><value>Quên đăng nhập</value></data>
+  <data name="WindowsServerUse" xml:space="preserve"><value>Dùng máy chủ</value></data>
+  <data name="WindowsServerCancelled" xml:space="preserve"><value>Đã hủy kiểm tra máy chủ.</value></data>
 </root>

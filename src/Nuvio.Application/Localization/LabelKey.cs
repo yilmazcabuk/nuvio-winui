@@ -379,4 +379,12 @@ public enum LabelKey
     WindowsPipUnavailable,
     WindowsPlayerLaunchFailed,
     WindowsOpenInPlayer,
+    WindowsServerConnection,
+    WindowsServerAddress,
+    WindowsServerRemember,
+    WindowsServerLegacyHint,
+    WindowsServerReplaceWarning,
+    WindowsServerForget,
+    WindowsServerUse,
+    WindowsServerCancelled,
 }

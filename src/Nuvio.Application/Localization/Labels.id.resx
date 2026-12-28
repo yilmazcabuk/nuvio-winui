@@ -381,4 +381,12 @@
   <data name="SubtitleFont" xml:space="preserve"><value>Fon</value></data>
   <data name="DownloadsTitles_other" xml:space="preserve"><value>%1$d judul</value></data>
   <data name="CwPremiereInDays_other" xml:space="preserve"><value>Tayang perdana dalam %1$d hari</value></data>
+  <data name="WindowsServerConnection" xml:space="preserve"><value>Koneksi server</value></data>
+  <data name="WindowsServerAddress" xml:space="preserve"><value>URL server Nuvio</value></data>
+  <data name="WindowsServerRemember" xml:space="preserve"><value>Tetap masuk di PC ini</value></data>
+  <data name="WindowsServerLegacyHint" xml:space="preserve"><value>Untuk server lama, biarkan opsi ini tidak dicentang. Login dengan email berlaku selama satu sesi dan hanya memungkinkan Anda melihat profil dan koleksi.</value></data>
+  <data name="WindowsServerReplaceWarning" xml:space="preserve"><value>Menggunakan server ini akan menghapus data login sebelumnya yang tersimpan di PC ini.</value></data>
+  <data name="WindowsServerForget" xml:space="preserve"><value>Lupakan login</value></data>
+  <data name="WindowsServerUse" xml:space="preserve"><value>Pakai server</value></data>
+  <data name="WindowsServerCancelled" xml:space="preserve"><value>Pemeriksaan server dibatalkan.</value></data>
 </root>
