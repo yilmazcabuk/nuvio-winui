@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Nuvio.Application.Catalog;
 using Nuvio.Application.Streams;
 using Nuvio.Domain.Accounts;
@@ -106,11 +107,17 @@ public sealed partial class AddonStreamProvider : IStreamProvider, ICatalogPages
         return $"{prefix}/{resource}/{type}/{Uri.EscapeDataString(id)}{extra}.json{address.Query}";
     }
 
+    // Only Popular and Featured, with an optional numeric page offset. Search terms stay on the original host.
+    [GeneratedRegex(@"\A/catalog/(?:movie|series)/(?<id>top|imdbRating)(?:/skip=[0-9]+)?\.json\z")]
+    private static partial Regex PublicCatalogPath();
+
     private static bool PublicCatalog(string url, Uri target)
     {
         const string origin = "https://v3-cinemeta.strem.io";
-        if (url is not (origin + "/catalog/movie/top.json" or origin + "/catalog/series/top.json")) return false;
-        return target.AbsoluteUri == "https://cinemeta-catalogs.strem.io/top" + url[origin.Length..];
+        if (!url.StartsWith(origin + "/", StringComparison.Ordinal)) return false;
+        var path = url[origin.Length..];
+        var match = PublicCatalogPath().Match(path);
+        return match.Success && target.AbsoluteUri == $"https://cinemeta-catalogs.strem.io/{match.Groups["id"].Value}{path}";
     }
 
     private async Task<T> RequestAsync<T>(string url, Func<JsonElement, T> read, CancellationToken ct)
