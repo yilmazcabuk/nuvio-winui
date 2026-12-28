@@ -130,7 +130,7 @@ public sealed partial class PlayerView
             Background = new SolidColorBrush(selected == true
                 ? ColorHelper.FromArgb(255, 38, 56, 79) : ColorHelper.FromArgb(18, 255, 255, 255))
         };
-        AutomationProperties.SetName(button, selected == true ? $"{label}, selected" : label);
+        AutomationProperties.SetName(button, selected == true ? UiStrings.Current.Format(LabelKey.WindowsSelected, label) : label);
         if (!string.IsNullOrWhiteSpace(detail)) AutomationProperties.SetHelpText(button, detail);
         button.Click += (_, _) => click();
         (container ?? PanelRows).Children.Add(button);

@@ -213,7 +213,7 @@
                 <Grid Grid.Row="2" Margin="0,6,0,0" ColumnDefinitions="*,Auto">
                     <StackPanel x:Name="Transport" FlowDirection="LeftToRight" Orientation="Horizontal" Spacing="10">
                         <Button x:Name="PlayPause" Style="{StaticResource PlayerButton}" Click="TogglePlayback"
-                                AutomationProperties.Name="{loc:Label Key=ActionPlay}" ToolTipService.ToolTip="Play / pause (Space)" Background="#F5F5F5">
+                                AutomationProperties.Name="{loc:Label Key=ActionPlay}" ToolTipService.ToolTip="{loc:Label Key=WindowsPlayPause}" Background="#F5F5F5">
                             <Button.Resources>
                                 <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#E0E0E0"/>
                                 <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#C0C0C0"/>
@@ -262,7 +262,7 @@
                             </Viewbox>
                         </Button>
                         <Button x:Name="Resize" Style="{StaticResource ActionButton}" Click="ToggleFit"
-                                ToolTipService.ToolTip="Fit / fill" AutomationProperties.Name="Fit or fill video">
+                                ToolTipService.ToolTip="{loc:Label Key=WindowsFitFill}" AutomationProperties.Name="{loc:Label Key=WindowsFitOrFill}">
                             <StackPanel Spacing="8" Orientation="Horizontal">
                             <Viewbox Width="24" Height="24">
                                 <Canvas Width="24" Height="24">
@@ -344,7 +344,7 @@
                     <StackPanel x:Name="Status" Grid.Column="1" Orientation="Horizontal" Spacing="18" VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal" Spacing="4">
                             <Button x:Name="Mute" Style="{StaticResource PlayerButton}" Click="ToggleMute"
-                                    ToolTipService.ToolTip="Mute / unmute (M)" AutomationProperties.Name="{loc:Label Key=ComposePlayerMute}">
+                                    ToolTipService.ToolTip="{loc:Label Key=WindowsMuteUnmute, Shortcut=M}" AutomationProperties.Name="{loc:Label Key=ComposePlayerMute}">
                                 <Grid>
                                     <Viewbox x:Name="VolumeIcon" Width="34" Height="34">
                                         <Canvas Width="24" Height="24">
