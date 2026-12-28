@@ -26,66 +26,98 @@ public sealed partial class HomeView
         };
         var ready = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         host.Loaded += (_, _) => ready.TrySetResult();
-        window.Content = new Grid { Children = { host } };
+        var search = new TitleBarSearchBox { Width = 360, FlowDirection = host.FlowDirection };
+        var query = (TextBox)search.FindName("Query");
+        search.SetTarget(host);
+        host.BackChanged += () => search.SetTarget(host);
+        host.Avatar.HorizontalAlignment = HorizontalAlignment.Right;
+        host.Avatar.VerticalAlignment = VerticalAlignment.Top;
+        window.Content = new Grid { FlowDirection = host.FlowDirection, Children = { host, host.Avatar, search } };
         window.Activate();
         try
         {
             await ready.Task.WaitAsync(TimeSpan.FromSeconds(10));
             await Settle();
-            Check(host.Navigation.ActualWidth == 200 && host.Navigation.ActualHeight == 48 &&
+            var desktop = TitleBarLayout.SearchBounds(1268, 64, 1066);
+            var compact = TitleBarLayout.SearchBounds(376, 56, 174);
+            Check(desktop.X + desktop.Width / 2 == 634 && desktop.Width == 480 &&
+                compact.X >= 56 && compact.Width > 100 && compact.X + compact.Width <= 174,
+                "Title-bar search centers on the window and fits between Back and the profile at compact widths");
+            Check(host.Navigation.ActualWidth == 152 && host.Navigation.ActualHeight == 48 &&
                 host.Navigation.HorizontalAlignment == HorizontalAlignment.Center && host.HomeTab.ActualWidth == 48 &&
-                host.Navigation.Margin.Top == 10 && host.AvatarIcon.ActualWidth == 28,
+                host.Navigation.Margin.Top == 10 && host.Avatar.ActualWidth == 48,
                 $"Centered desktop capsule ({host.Navigation.ActualWidth} × {host.Navigation.ActualHeight})");
             Check(host.HomeTab.Background is SolidColorBrush { Opacity: < .16 and > .14 } &&
-                host.SidebarSettings.Visibility == Visibility.Collapsed && host.TopSettings.Visibility == Visibility.Visible,
+                host.SidebarSettings.Visibility == Visibility.Collapsed && host.Avatar.SettingsItem.Visibility == Visibility.Visible,
                 "Translucent active tab with Settings in the profile menu");
             Check(new ButtonAutomationPeer(host.Avatar).GetName() == model.ProfileMenuLabel &&
-                model.ProfileMenuLabel.Contains(host.ProfileLabel.Text, StringComparison.Ordinal) &&
-                new ButtonAutomationPeer(host.SearchTab).GetName() == UiStrings.Current[LabelKey.ComposeNavSearch],
+                model.ProfileMenuLabel.Contains(UiStrings.Current[LabelKey.WindowsProfileMenu], StringComparison.Ordinal) &&
+                new ButtonAutomationPeer(host.SearchTab).GetName() == UiStrings.Current[LabelKey.ComposeSearchDiscoverTitle],
                 "Localized accessible names");
             Check(!host.CanGoBack, "Home has no back destination");
             await Invoke(host.SearchTab);
-            Check(host.CanGoBack && host.active == host.SearchTab && host.Query.Visibility == Visibility.Visible &&
-                host.Navigation.ActualWidth == 616 && host.Avatar.ActualWidth == 152 &&
+            Check(host.CanGoBack && host.active == host.SearchTab && query.FocusState != FocusState.Unfocused &&
+                host.Navigation.ActualWidth == 464 && host.Avatar.ActualWidth == 48 &&
                 host.Library.Margin.Top >= host.Navigation.Margin.Top + host.Navigation.ActualHeight,
-                $"Search expands the bar above its controls ({host.Navigation.ActualWidth})");
+                $"Discover focuses the title-bar query ({host.Navigation.ActualWidth})");
+            query.Text = "example";
+            await Settle();
+            Check(host.SearchText == "example" && host.Discover.Visibility == Visibility.Collapsed,
+                "A catalog query replaces Discover filters with search results");
+            await Invoke(host.SearchTab);
+            Check(query.Text == "" && host.Discover.Visibility == Visibility.Visible,
+                "Selecting Discover again clears the query and brings back the filters");
             await Invoke(host.LibraryTab);
-            Check(host.active == host.LibraryTab && host.Open.Visibility == Visibility.Visible,
+            Check(host.active == host.LibraryTab && host.Open.Visibility == Visibility.Visible &&
+                query.PlaceholderText == UiStrings.Current[LabelKey.WindowsSearchLibrary],
                 "Library actions remain accessible");
             host.GoBack();
             Check(!host.CanGoBack && host.active == host.HomeTab, "Back from Library returns to Home");
             host.Full.Focus(FocusState.Programmatic);
             await Settle();
-            Check(host.active == host.HomeTab && host.Navigation.ActualWidth == 200, "Moving focus off the Home navigation restores the compact capsule");
+            Check(host.active == host.HomeTab && host.Navigation.ActualWidth == 152, "Moving focus off the Home navigation restores the compact capsule");
 
             host.Avatar.Focus(FocusState.Keyboard);
             await Settle();
-            Check(host.ProfileLabel.Visibility == Visibility.Visible && host.Navigation.ActualWidth == 616,
-                "Keyboard focus reveals the profile action");
+            Check(host.Avatar.FocusState == FocusState.Keyboard && host.Navigation.ActualWidth == 152,
+                "Keyboard focus on the profile leaves the three navigation tabs compact");
             await Invoke(host.Avatar);
-            Check(host.ProfileMenu.IsOpen && host.TopSettings.ActualWidth > 0,
+            Check(host.Avatar.Flyout.IsOpen && host.Avatar.SettingsItem.ActualWidth > 0,
                 "Opening the profile menu exposes Settings");
-            var settingsPeer = new MenuFlyoutItemAutomationPeer(host.TopSettings);
+            var settingsPeer = new MenuFlyoutItemAutomationPeer(host.Avatar.SettingsItem);
             ((IInvokeProvider)settingsPeer.GetPattern(PatternInterface.Invoke)).Invoke();
             await Settle();
             var dialog = VisualTreeHelper.GetOpenPopupsForXamlRoot(host.XamlRoot)
                 .Select(popup => FindSettings(popup.Child)).FirstOrDefault(candidate => candidate != null)
                 ?? throw new InvalidOperationException("Opening Settings through the profile menu failed.");
             var picker = (ComboBox)dialog.FindName("NavigationPicker");
+            var caption = (TitleBarLayout)Microsoft.UI.Xaml.Application.Current.Resources["TitleBarLayout"];
+            var modal = caption.DialogSearch ?? throw new InvalidOperationException("Settings has no title-bar search.");
+            Check(ReferenceEquals(modal.Page, dialog) && modal.Field.IsLoaded && modal.Field != search,
+                "Settings hosts a separate search field inside the modal focus scope");
+            modal.Field.SetTarget(modal.Page);
+            var settingsQuery = (TextBox)modal.Field.FindName("Query");
+            settingsQuery.Text = UiStrings.Current[LabelKey.ComposeNavSearch];
+            await Settle();
+            Check(dialog.SearchText == settingsQuery.Text && host.SearchText == "",
+                "Typing in Settings leaves the browsing query untouched");
+            settingsQuery.Text = "";
+            await Settle();
             Check(picker.SelectedIndex == 0 && picker.Items.Count == 2, "Appearance exposes both layouts");
             picker.SelectedIndex = 1;
             dialog.Hide();
             await host.DialogClosed.WaitAsync(TimeSpan.FromSeconds(5));
             await Settle();
+            Check(caption.DialogSearch == null && search.IsLoaded, "Closing Settings releases the modal search field");
             Check(model.Settings.Current.DesktopNavigation == DesktopNavigationLayout.Sidebar,
                 "Closing Settings saves the selected layout");
             Check(host.Navigation.ActualWidth == 68 && host.Tabs.Orientation == Orientation.Vertical &&
-                host.SidebarSettings.Visibility == Visibility.Visible && host.TopSettings.Visibility == Visibility.Collapsed,
+                host.SidebarSettings.Visibility == Visibility.Visible && host.Avatar.ActualWidth == 48,
                 $"Sidebar preference takes effect in place ({host.Navigation.ActualWidth})");
             host.Width = 480;
             await Settle();
-            Check(host.Navigation.ActualWidth == 192 && host.Tabs.Orientation == Orientation.Horizontal &&
-                host.TopSettings.Visibility == Visibility.Visible && host.HomeLabel.Visibility == Visibility.Collapsed,
+            Check(host.Navigation.ActualWidth == 146 && host.Tabs.Orientation == Orientation.Horizontal &&
+                host.Avatar.SettingsItem.Visibility == Visibility.Visible && host.HomeLabel.Visibility == Visibility.Collapsed,
                 "Compact windows restore the top bar");
             host.Width = 1024;
             await Settle();

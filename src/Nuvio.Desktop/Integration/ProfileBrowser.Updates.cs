@@ -1,5 +1,4 @@
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Nuvio.Application.Localization;
 using Nuvio.Application.Updates;
@@ -12,7 +11,7 @@ public sealed partial class HomeView
 {
     internal event Action<bool>? UpdatesRequested;
     internal event Action? NoticeDismissed;
-    private void OpenUpdates(object sender, RoutedEventArgs args) => UpdatesRequested?.Invoke(false);
+    internal void OpenUpdates(object sender, RoutedEventArgs args) => UpdatesRequested?.Invoke(false);
     private void StartUpdate(object sender, RoutedEventArgs args) => UpdatesRequested?.Invoke(true);
     private void CloseNotice(object sender, RoutedEventArgs args) => NoticeDismissed?.Invoke();
 
@@ -29,16 +28,13 @@ public sealed partial class HomeView
 
     internal void ShowUpdateNotice(DesktopUpdate? update)
     {
-        var text = UiStrings.Current[update == null ? LabelKey.ComposeSettingsRootCheckUpdatesTitle : LabelKey.UpdatesTitleAvailable];
-        UpdatesLink.Text = update == null ? text : $"{text} · {update.Version}";
-        UpdateDot.Visibility = update == null ? Visibility.Collapsed : Visibility.Visible;
+        Avatar.ShowUpdateNotice(update);
         var reveal = update != null && ReleaseBanner.Visibility == Visibility.Collapsed;
-        ReleaseBanner.Visibility = UpdateDot.Visibility;
+        ReleaseBanner.Visibility = update == null ? Visibility.Collapsed : Visibility.Visible;
         ReleaseInfo.IsEnabled = !string.IsNullOrWhiteSpace(update?.Notes);
         bannerRelease = update;
         SetReleaseLabel(ReleaseLabel.ActualWidth);
         if (reveal) DesktopMotion.Reveal(ReleaseBanner, offsetY: -4);
-        AutomationProperties.SetItemStatus(Avatar, update == null ? "" : UpdatesLink.Text);
     }
 }
 
@@ -70,7 +66,7 @@ internal sealed partial class ProfileBrowser
                     !cancelled && allowInstall && dialog.Release is { } release && dialog.Package is { } package)
                     await install(release, package);
             }
-            finally { if (!cancelled) home.SetCovered(false); }
+            finally { if (!cancelled && CurrentPage == null) home.SetCovered(false); }
         });
     }
 }

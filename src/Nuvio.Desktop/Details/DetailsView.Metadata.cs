@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Nuvio.Application.Details;
 using Nuvio.Application.Localization;
 using Nuvio.Domain.Metadata;
@@ -19,6 +20,36 @@ public sealed partial class DetailsView
     private EpisodeItem[] displayedRows = [];
     private int[] seasons = [];
     private bool updating;
+
+    public event Action? SearchContextChanged;
+    public string SearchText { get; private set; } = "";
+    public string SearchPlaceholder => seasons.Length == 0 ? "" :
+        ITitleBarSearch.Placeholder($"{UiStrings.Current[LabelKey.ComposePlayerEpisodes]} · {Seasons.SelectedItem}");
+
+    public void Search(string text)
+    {
+        SearchText = text;
+        FilterEpisodes();
+        if (IsLoaded && !string.IsNullOrWhiteSpace(text))
+            Episodes.StartBringIntoView(new BringIntoViewOptions { VerticalAlignmentRatio = 0, AnimationDesired = false });
+    }
+
+    public void SubmitSearch()
+    {
+        if (Cards.Items.Count > 0) Cards.Focus(FocusState.Keyboard);
+    }
+
+    private void FilterEpisodes()
+    {
+        // Match only the visible episode number and title. Hidden spoilers must stay hidden.
+        var term = SearchText.Trim();
+        var matches = term.Length == 0 ? displayedRows : displayedRows
+            .Where(row => row.PlayLabel.Contains(term, StringComparison.OrdinalIgnoreCase)).ToArray();
+        Cards.ItemsSource = matches;
+        Cards.Visibility = Show(matches.Length > 0);
+        NoMatchingEpisodes.Text = ITitleBarSearch.NoResults;
+        NoMatchingEpisodes.Visibility = Show(matches.Length == 0 && term.Length != 0);
+    }
 
     public event Action<Episode>? EpisodeRequested;
     public event Action<Episode, bool>? EpisodeWatchedRequested;
@@ -87,6 +118,8 @@ public sealed partial class DetailsView
             Reveal.Visibility = Show(preferences.BlurNextUp);
             Seasons.ItemsSource = seasons.Select(n => n == 0 ? UiStrings.Current[LabelKey.EpisodesSpecials] : UiStrings.Current.Format(LabelKey.EpisodesSeason, n)).ToArray();
             Seasons.SelectedIndex = seasons.Length == 0 ? -1 : Math.Max(0, Array.IndexOf(seasons, preferred ?? seasons[0]));
+            if (seasons.Length == 0) SearchText = "";
+            SearchContextChanged?.Invoke();
             updating = false;
             await SelectSeasonAsync(refresh);
         }
@@ -106,7 +139,9 @@ public sealed partial class DetailsView
 
     private async void SeasonChanged(object sender, SelectionChangedEventArgs args)
     {
-        if (!updating) await SelectSeasonAsync(false);
+        if (updating) return;
+        SearchContextChanged?.Invoke();
+        await SelectSeasonAsync(false);
     }
 
     private async Task SelectSeasonAsync(bool refresh)
@@ -146,17 +181,18 @@ public sealed partial class DetailsView
             if (old.Select(item => item.Card.Video.Number).SequenceEqual(cards.Select(card => card.Video.Number)))
             {
                 for (var i = 0; i < cards.Length; i++) old[i].Update(cards[i]);
+                if (!string.IsNullOrWhiteSpace(SearchText)) FilterEpisodes();
                 return;
             }
-            if (Cards.ItemsPanelRoot is ItemsStackPanel panel && (uint)panel.FirstVisibleIndex < old.Length)
-                target = old[panel.FirstVisibleIndex].Card.Video.Number;
+            if (Cards.ItemsPanelRoot is ItemsStackPanel panel && (uint)panel.FirstVisibleIndex < Cards.Items.Count)
+                target = ((EpisodeItem)Cards.Items[panel.FirstVisibleIndex]).Card.Video.Number;
         }
         else target = PreferredEpisode(season);
 
-        var rows = displayedRows = cards.Select(card => new EpisodeItem(card)).ToArray();
-        Cards.ItemsSource = rows;
-        if (rows.Length != 0)
-            Cards.ScrollIntoView(rows.FirstOrDefault(row => row.Card.Video.Number == target) ?? rows[0],
+        displayedRows = cards.Select(card => new EpisodeItem(card)).ToArray();
+        FilterEpisodes();
+        if (Cards.Items.Count != 0)
+            Cards.ScrollIntoView(Cards.Items.OfType<EpisodeItem>().FirstOrDefault(row => row.Card.Video.Number == target) ?? Cards.Items[0],
                 ScrollIntoViewAlignment.Leading);
         if (IsLoaded && displayedSeason.HasValue && displayedSeason != season) DesktopMotion.Reveal(Cards);
         displayedSeason = season;

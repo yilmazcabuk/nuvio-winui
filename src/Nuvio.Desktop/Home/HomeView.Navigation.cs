@@ -1,6 +1,5 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
@@ -16,7 +15,6 @@ public sealed partial class HomeView
     private bool? frostedNavigation;
     private bool hoveringNavigation;
     private bool keyboardNavigation;
-    private bool profileMenuOpen;
 
     private void LayoutNavigation()
     {
@@ -29,15 +27,10 @@ public sealed partial class HomeView
         Tabs.Orientation = side ? Orientation.Vertical : Orientation.Horizontal;
         Tabs.Spacing = side ? 18 : 0;
         SidebarSettings.Visibility = side ? Visibility.Visible : Visibility.Collapsed;
-        TopSettings.Visibility = side ? Visibility.Collapsed : Visibility.Visible;
-        ProfileMenu.Placement = side ? FlyoutPlacementMode.Right : FlyoutPlacementMode.Bottom;
-        Grid.SetColumn(Avatar, side ? 0 : 1);
-        Avatar.VerticalAlignment = side ? VerticalAlignment.Top : VerticalAlignment.Center;
-        Avatar.Margin = side ? new Thickness(0, 31, 0, 0) : default;
         var shortWindow = ActualHeight < 460;
         Library.Margin = side ? new Thickness(95, shortWindow ? 12 : 52, 25, 0)
             : new Thickness(16, shortWindow ? 68 : 88, 16, 0);
-        PageTitle.Visibility = shortWindow && active == SearchTab ? Visibility.Collapsed : Visibility.Visible;
+        PageTitle.FontSize = shortWindow ? 24 : 34;
         if (active != HomeTab)
             Full.Margin = new Thickness(0, 10, 12, 0);
         else if (Front.ActualWidth > 0)
@@ -79,12 +72,11 @@ public sealed partial class HomeView
         var icon = ActualWidth switch { < 800 => 26, > 1600 => 30, _ => 28 };
         // Leave the fullscreen control clear of the expanding capsule.
         var expand = !side && ActualWidth >= 640 &&
-            (hoveringNavigation || keyboardNavigation || profileMenuOpen || active != HomeTab);
+            (hoveringNavigation || keyboardNavigation || active != HomeTab);
         var size = side ? 24 : icon - 10;
         HomeIcon.Width = HomeIcon.Height = SearchIcon.Width = SearchIcon.Height =
             LibraryIcon.Width = LibraryIcon.Height = size;
-        AvatarIcon.Width = AvatarIcon.Height = side ? 32 : icon;
-        Avatar.Height = HomeTab.Height = SearchTab.Height = LibraryTab.Height = side ? 38 : icon + 12;
+        HomeTab.Height = SearchTab.Height = LibraryTab.Height = side ? 38 : icon + 12;
         var labelWidth = ActualWidth >= 760 ? 104 : 68;
         var width = side ? 38 : icon + 20 + (expand ? labelWidth : 0);
         if (navigationTarget != width) SetTabWidth(width, expand, labelWidth);
@@ -100,8 +92,8 @@ public sealed partial class HomeView
         var from = HomeTab.ActualWidth;
         navigationMotion?.Stop();
         navigationMotion = null;
-        var buttons = new[] { HomeTab, SearchTab, LibraryTab, Avatar };
-        var labels = new[] { HomeLabel, SearchLabel, LibraryLabel, ProfileLabel };
+        var buttons = new[] { HomeTab, SearchTab, LibraryTab };
+        var labels = new[] { HomeLabel, SearchLabel, LibraryLabel };
         foreach (var button in buttons) button.Width = width;
         foreach (var label in labels)
         {
@@ -133,7 +125,7 @@ public sealed partial class HomeView
 
     private void UpdateNavigationSurface()
     {
-        bool frosted = hoveringNavigation || keyboardNavigation || profileMenuOpen ||
+        bool frosted = hoveringNavigation || keyboardNavigation ||
             (active == HomeTab && Feed.VerticalOffset > 35);
         bool? next = UsesSidebar ? null : frosted;
         if (frostedNavigation == next) return;
@@ -171,18 +163,6 @@ public sealed partial class HomeView
     private void NavigationBlur(object sender, RoutedEventArgs args)
     {
         keyboardNavigation = false;
-        ResizeNavigation();
-    }
-
-    private void ProfileMenuOpened(object sender, object args)
-    {
-        profileMenuOpen = true;
-        ResizeNavigation();
-    }
-
-    private void ProfileMenuClosed(object sender, object args)
-    {
-        profileMenuOpen = false;
         ResizeNavigation();
     }
 }

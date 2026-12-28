@@ -18,7 +18,7 @@ internal sealed class CloudRow(CloudFile file)
     public string Detail => file.Collection + (file.Size is { } bytes ? $" · {bytes / 1048576d:N0} MB" : "");
 }
 
-public sealed partial class CloudView : UserControl, IBackTarget
+public sealed partial class CloudView : UserControl, IBackTarget, ITitleBarSearch
 {
     private readonly CloudLibrary cloud;
     private CloudListing? listing;
@@ -30,6 +30,21 @@ public sealed partial class CloudView : UserControl, IBackTarget
     public event Action<PlaybackRequest>? PlayRequested;
     public event Action<PlaybackRequest>? DownloadRequested;
     internal event Action? DownloadsRequested;
+    public event Action? SearchContextChanged;
+    public string SearchText { get; private set; } = "";
+    public string SearchPlaceholder => ShowFiles ? ITitleBarSearch.Placeholder(UiStrings.Current[LabelKey.LibrarySourceCloud]) : "";
+    private bool ShowFiles => !manage && listing is { Connected: true } && (listing.LibraryEnabled || cached != null);
+
+    public void Search(string text)
+    {
+        SearchText = text;
+        Filter();
+    }
+
+    public void SubmitSearch()
+    {
+        if (Files.Items.Count > 0) Files.Focus(FocusState.Keyboard);
+    }
 
     public CloudView(CloudLibrary cloud)
     {
@@ -90,6 +105,7 @@ public sealed partial class CloudView : UserControl, IBackTarget
     {
         Provider.IsEnabled = Account.IsEnabled = Services.IsEnabled = Files.IsEnabled = !busy;
         CacheButton.IsEnabled = RefreshButton.IsEnabled = !busy;
+        Tools.Visibility = !busy && CanShowTools ? Visibility.Visible : Visibility.Collapsed;
         var restoreFocus = !busy && Cancel.FocusState != FocusState.Unfocused;
         Cancel.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
         if (busy) Cancel.Focus(FocusState.Programmatic);
@@ -150,49 +166,47 @@ public sealed partial class CloudView : UserControl, IBackTarget
         }
     }
 
-    private void Render(CloudListing result)
+    private bool CanShowTools => ShowFiles || !manage && listing is { Connected: true, ResolvingEnabled: true };
+
+    private void Render(CloudListing result, CloudFile[]? cachedFiles = null)
     {
-        if (listing?.Provider != result.Provider || listing?.Connected != result.Connected || cached != null)
-            Search.Text = "";
-        cached = null;
+        if (listing?.Provider != result.Provider || listing?.Connected != result.Connected || cached != cachedFiles)
+            SearchText = "";
+        cached = cachedFiles;
         listing = result;
         Provider.SelectedIndex = (int)result.Provider;
         Services.Render(result);
+        var showFiles = ShowFiles;
+        Services.Visibility = showFiles ? Visibility.Collapsed : Visibility.Visible;
+        Account.Visibility = manage || showFiles ? Visibility.Visible : Visibility.Collapsed;
+        Provider.Visibility = listing.Accounts.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        Tools.Visibility = pending == null && CanShowTools ? Visibility.Visible : Visibility.Collapsed;
+        RefreshButton.Visibility = showFiles && listing.LibraryEnabled ? Visibility.Visible : Visibility.Collapsed;
+        CacheButton.Visibility = listing.ResolvingEnabled ? Visibility.Visible : Visibility.Collapsed;
         Filter();
+        SearchContextChanged?.Invoke();
     }
 
     private void Filter()
     {
-        if (listing == null) return;
-        var showFiles = !manage && listing.Connected && (listing.LibraryEnabled || cached != null);
-        Services.Visibility = showFiles ? Visibility.Collapsed : Visibility.Visible;
-        Account.Visibility = manage || showFiles ? Visibility.Visible : Visibility.Collapsed;
-        Provider.Visibility = listing.Accounts.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        Tools.Visibility = showFiles || listing.Connected && listing.ResolvingEnabled && !manage
-            ? Visibility.Visible : Visibility.Collapsed;
-        Search.Visibility = showFiles ? Visibility.Visible : Visibility.Collapsed;
-        RefreshButton.Visibility = showFiles && listing.LibraryEnabled ? Visibility.Visible : Visibility.Collapsed;
-        CacheButton.Visibility = listing.ResolvingEnabled ? Visibility.Visible : Visibility.Collapsed;
-        if (!showFiles)
+        if (!ShowFiles || listing == null)
         {
             Files.Visibility = Empty.Visibility = Visibility.Collapsed;
             Files.ItemsSource = null;
             return;
         }
-        var term = Search.Text.Trim();
+        var term = SearchText.Trim();
         var rows = (cached ?? listing.Files).Where(file =>
             file.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
             file.Collection.Contains(term, StringComparison.OrdinalIgnoreCase)).Select(file => new CloudRow(file)).ToArray();
         Files.ItemsSource = rows;
         Files.Visibility = rows.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         Empty.Visibility = rows.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
-        Heading.Text = term != "" ? "No matches" : "No videos yet";
+        Heading.Text = term != "" ? ITitleBarSearch.NoResults : "No videos yet";
         Hint.Text = term != "" ? "Try another file or folder name." : "Refresh after adding a video to your provider.";
         if (term == "" && rows.FirstOrDefault(row => row.File.StableKey == listing.Selected) is { } last)
             Files.ScrollIntoView(last);
     }
-
-    private void SearchChanged(object sender, TextChangedEventArgs e) => Filter();
 
     private void SwitchProvider(object sender, SelectionChangedEventArgs e)
     {
@@ -302,9 +316,7 @@ public sealed partial class CloudView : UserControl, IBackTarget
                 : "Open the cached files with Premiumize?", "Open files") != ContentDialogResult.Primary) return;
             var files = await cloud.OpenCachedAsync(source.Text, ct);
             ct.ThrowIfCancellationRequested();
-            Search.Text = "";
-            cached = files;
-            Filter();
+            if (listing != null) Render(listing, files);
         });
     }
 

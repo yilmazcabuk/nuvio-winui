@@ -10,7 +10,7 @@ using global::Windows.UI.Core;
 
 namespace Nuvio.Desktop.Servers;
 
-public sealed partial class ServersView : UserControl, IBackTarget
+public sealed partial class ServersView : UserControl, IBackTarget, ITitleBarSearch
 {
     private readonly ServerService service;
     private ServerItem[] trail = [];
@@ -23,6 +23,27 @@ public sealed partial class ServersView : UserControl, IBackTarget
 
     public event EventHandler? BackRequested;
     public event Action<ServerPlayback>? PlayRequested;
+    public event Action? SearchContextChanged;
+    public string SearchPlaceholder => editing || rows.Count == 0 ? "" : ITitleBarSearch.Placeholder(Header.Title);
+    public string SearchText { get; private set; } = "";
+
+    public void Search(string text)
+    {
+        SearchText = text;
+        var term = text.Trim();
+        Browser.ItemsSource = term.Length == 0 ? rows : rows.Where(row =>
+            row.Label.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+            row.Info.Contains(term, StringComparison.OrdinalIgnoreCase)).ToArray();
+        SubtitlePanel.Visibility = Show(Browser.Items.Count == 0 || selected != null);
+        Subheading.Text = rows.Count == 0
+            ? UiStrings.Current[selected == null ? LabelKey.ServersEmpty : LabelKey.WindowsServersEmptyFolder]
+            : Browser.Items.Count == 0 ? ITitleBarSearch.NoResults : selected?.ToString() ?? "";
+    }
+
+    public void SubmitSearch()
+    {
+        if (Browser.Items.Count > 0) Browser.Focus(FocusState.Keyboard);
+    }
 
     public ServersView(ServerService service)
     {
@@ -129,16 +150,13 @@ public sealed partial class ServersView : UserControl, IBackTarget
         Form.Visibility = Visibility.Collapsed;
         DirectoryPanel.Visibility = Visibility.Visible;
         ConnectPanel.Visibility = Show(selected == null);
-        SubtitlePanel.Visibility = Visibility.Visible;
         Forget.Visibility = Show(selected != null && trail.Length == 0);
         Header.Title = trail.LastOrDefault()?.Name ?? selected?.Name ?? UiStrings.Current[LabelKey.ComposeSettingsPageMediaServers];
-        Subheading.Text = selected?.ToString() ?? "";
         if (cursor == null) rows.Clear();
         foreach (var row in page) rows.Add(row);
-        SubtitlePanel.Visibility = Show(rows.Count == 0 || selected != null);
+        Search(cursor == null ? "" : SearchText);
+        SearchContextChanged?.Invoke();
         More.Visibility = Show(next != null);
-        if (rows.Count == 0) Subheading.Text = UiStrings.Current[selected == null
-            ? LabelKey.ServersEmpty : LabelKey.WindowsServersEmptyFolder];
     }
 
     private async void Choose(object sender, ItemClickEventArgs args)
@@ -188,6 +206,7 @@ public sealed partial class ServersView : UserControl, IBackTarget
     private void NewConnection(object sender, RoutedEventArgs args)
     {
         editing = true;
+        SearchContextChanged?.Invoke();
         Header.Title = UiStrings.Current[LabelKey.ServersSectionAdd];
         if (sender is Button { Tag: string kind } && Enum.TryParse<ServerKind>(kind, out var selectedKind))
             TypePicker.SelectedIndex = (int)selectedKind;
@@ -207,6 +226,7 @@ public sealed partial class ServersView : UserControl, IBackTarget
         editing = false;
         Form.Visibility = Visibility.Collapsed;
         DirectoryPanel.Visibility = Visibility.Visible;
+        SearchContextChanged?.Invoke();
         await LoadAsync(connection, []);
     }
 
@@ -233,6 +253,8 @@ public sealed partial class ServersView : UserControl, IBackTarget
         {
             selected = null;
             rows.Clear();
+            Search("");
+            SearchContextChanged?.Invoke();
             Forget.Visibility = More.Visibility = Visibility.Collapsed;
             await LoadAsync(null, []);
         }

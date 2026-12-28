@@ -15,10 +15,15 @@ using Windows.System;
 
 namespace Nuvio.Desktop.Home;
 
-public sealed partial class HomeView : UserControl, IBackTarget
+public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
 {
     private const double PagerHeight = 24;
     private readonly HomeViewModel model;
+    internal ProfileButton Avatar { get; }
+    internal event Action? SearchFocusRequested;
+    public string SearchPlaceholder => UiStrings.Current[active == LibraryTab
+        ? LabelKey.WindowsSearchLibrary : LabelKey.WindowsSearchPlaceholder];
+    public string SearchText => model.SearchText;
     private readonly WindowsSettingsPicker settingsPicker;
     private CompositionPropertySet? feedMotion;
     private Task<ContentDialogResult>? openDialog;
@@ -45,18 +50,18 @@ public sealed partial class HomeView : UserControl, IBackTarget
     public event Action<LibraryEntry>? ContinueRequested;
     public event Action? OpenRequested;
     public event Action? PluginsRequested;
-    private void OpenPlugins(object sender, RoutedEventArgs args) => PluginsRequested?.Invoke();
+    internal void OpenPlugins(object sender, RoutedEventArgs args) => PluginsRequested?.Invoke();
     public event Action? PartyRequested;
-    internal void EnableParty() => PartyLink.Visibility = Visibility.Visible;
-    private void OpenParty(object sender, RoutedEventArgs args) => PartyRequested?.Invoke();
+    internal void EnableParty() => Avatar.EnableParty();
+    internal void OpenParty(object sender, RoutedEventArgs args) => PartyRequested?.Invoke();
     public event Action? ServersRequested;
-    private void OpenServers(object sender, RoutedEventArgs args) => ServersRequested?.Invoke();
+    internal void OpenServers(object sender, RoutedEventArgs args) => ServersRequested?.Invoke();
     public event Action? CloudRequested;
-    private void OpenCloud(object sender, RoutedEventArgs args) => CloudRequested?.Invoke();
+    internal void OpenCloud(object sender, RoutedEventArgs args) => CloudRequested?.Invoke();
     public event Action? CalendarRequested;
-    private void OpenCalendar(object sender, RoutedEventArgs args) => CalendarRequested?.Invoke();
+    internal void OpenCalendar(object sender, RoutedEventArgs args) => CalendarRequested?.Invoke();
     public event Action? DownloadsRequested;
-    private void OpenDownloads(object sender, RoutedEventArgs args) => DownloadsRequested?.Invoke();
+    internal void OpenDownloads(object sender, RoutedEventArgs args) => DownloadsRequested?.Invoke();
     public event Action? ProviderRequested;
     public event Action? SyncRequested;
     public event Action? SwitchRequested;
@@ -68,6 +73,7 @@ public sealed partial class HomeView : UserControl, IBackTarget
         this.model = model;
         settingsPicker = new WindowsSettingsPicker(owner);
         InitializeComponent();
+        Avatar = new ProfileButton(this, model);
         AddHandler(PointerPressedEvent, new PointerEventHandler(DismissOutsideResume), true);
         HeroImage.PictureChanged += ShowHeroImage;
         TitleArtwork.PictureChanged += available =>
@@ -82,7 +88,6 @@ public sealed partial class HomeView : UserControl, IBackTarget
         ConfigureContinuationRow(RecentShelf, RecentRow, RecentPrevious, RecentNext);
         ConfigureContinuationRow(UpcomingShelf, UpcomingRow, UpcomingPrevious, UpcomingNext);
         DataContext = model;
-        InitializeRecentSearches();
         model.CatalogFiltersChanged += UpdateCatalogFilters;
         UpdateCatalogFilters();
         rotation.Tick += (_, _) =>
@@ -281,7 +286,7 @@ public sealed partial class HomeView : UserControl, IBackTarget
         HomeTab.Focus(focus);
     }
 
-    private void ShowPage(Button page)
+    private void ShowPage(Button page, string? query = null)
     {
         var changed = active != null && active != page;
         if (!ReferenceEquals(page, HomeTab)) { StopPreview(); DismissResume(); }
@@ -293,17 +298,14 @@ public sealed partial class HomeView : UserControl, IBackTarget
         var search = ReferenceEquals(SearchTab, page);
         Front.Visibility = home ? Visibility.Visible : Visibility.Collapsed;
         Library.Visibility = home ? Visibility.Collapsed : Visibility.Visible;
-        PageTitle.Text = UiStrings.Current[search ? LabelKey.ComposeNavSearch : LabelKey.ComposeNavLibrary];
         Open.Visibility = search ? Visibility.Collapsed : Visibility.Visible;
-        SearchBox.Visibility = search ? Visibility.Visible : Visibility.Collapsed;
-        Query.Visibility = search ? Visibility.Visible : Visibility.Collapsed;
-        if (search) Query.Focus(FocusState.Programmatic);
-        else Query.Text = "";
-        model.Search(Query.Text, search);
+        model.Search(query ?? (changed || search ? "" : SearchText), search);
+        RefreshSearches();
         UpdateLibrarySummary();
         UpdateCatalogFilters();
         if (changed) DesktopMotion.Reveal(home ? Front : Library, offsetY: 5);
         if (changed) BackChanged?.Invoke();
+        if (search && query == null) SearchFocusRequested?.Invoke();
         ScheduleRotation();
     }
 
@@ -348,9 +350,9 @@ public sealed partial class HomeView : UserControl, IBackTarget
         }
     }
 
-    private async void Settings(object sender, RoutedEventArgs args)
+    internal async void Settings(object sender, RoutedEventArgs args)
     {
-        if (settingsOpen || covered || model.Lifetime.IsCancellationRequested) return;
+        if (settingsOpen || model.Lifetime.IsCancellationRequested) return;
         StopPreview();
         DismissResume();
         settingsOpen = true;
@@ -408,18 +410,35 @@ public sealed partial class HomeView : UserControl, IBackTarget
         if (sender is Button { DataContext: CatalogShelf row }) model.More(row);
     }
 
-    private void Inspect(object sender, ItemClickEventArgs args) => DetailsRequested?.Invoke(((TitleCard)args.ClickedItem).Entry);
+    private void Inspect(object sender, ItemClickEventArgs args)
+    {
+        if (active == SearchTab) UpdateSearches(SearchText);
+        DetailsRequested?.Invoke(((TitleCard)args.ClickedItem).Entry);
+    }
     private void InspectContinuation(object sender, ItemClickEventArgs args) =>
         ContinueRequested?.Invoke(((TitleCard)args.ClickedItem).Entry);
-    private void Search(object sender, TextChangedEventArgs args)
+    public void Search(string text)
     {
-        bool activeSearch = ReferenceEquals(active, SearchTab);
-        model.Search(Query.Text, activeSearch);
+        if (active == HomeTab)
+        {
+            ShowPage(SearchTab, text);
+            return;
+        }
+
+        model.Search(text, active == SearchTab);
+        RefreshSearches();
         UpdateCatalogFilters();
     }
+
+    public void SubmitSearch()
+    {
+        if (active == SearchTab) UpdateSearches(SearchText);
+        if (active != HomeTab && model.Results.Count > 0) ResultGrid.Focus(FocusState.Keyboard);
+    }
+
     private void ConfigureProvider(object sender, RoutedEventArgs args) => ProviderRequested?.Invoke();
-    private void SignOut(object sender, RoutedEventArgs args) => ExitRequested?.Invoke();
-    private void Switch(object sender, RoutedEventArgs args) => SwitchRequested?.Invoke();
+    internal void SignOut(object sender, RoutedEventArgs args) => ExitRequested?.Invoke();
+    internal void Switch(object sender, RoutedEventArgs args) => SwitchRequested?.Invoke();
     private void Pick(object sender, RoutedEventArgs args) => OpenRequested?.Invoke();
     private void Expand(object sender, RoutedEventArgs args) => FullscreenRequested?.Invoke();
     private void DismissError(InfoBar sender, InfoBarClosedEventArgs args) => model.Error = "";

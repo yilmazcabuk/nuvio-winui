@@ -43,7 +43,14 @@ public sealed partial class DetailsView
             false, false, true, null, null, 0)).ToArray();
         series.ShowSeason(2, cards);
         var source = series.displayedRows;
+        series.Search("Title 4");
+        check(series.Cards.Items.Count == 0 && series.NoMatchingEpisodes.Visibility == Visibility.Visible,
+            "Episode search cannot expose a hidden spoiler");
         series.ShowSeason(2, cards.Select(card => card with { Obscured = false }).ToArray());
         check(series.displayedRows == source && source.All(item => !item.Obscured), "Spoiler changes keep the same episode list");
+        check(series.Cards.Items.Count == 1 && ReferenceEquals(series.Cards.Items[0], source[3]),
+            "Revealing spoilers refreshes episode search");
+        series.Search("");
+        check(series.Cards.Items.Count == 10, "Clearing the title-bar query restores the season");
     }
 }

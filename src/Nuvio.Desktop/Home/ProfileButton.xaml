@@ -1,0 +1,42 @@
+<Button
+    x:Class="Nuvio.Desktop.Home.ProfileButton"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Nuvio.Desktop.Localization"
+    xmlns:art="using:Nuvio.Desktop.Artwork"
+    Width="48" Height="48" Padding="0" BorderThickness="0" CornerRadius="0"
+    Style="{StaticResource SubtleButtonStyle}" ToolTipService.ToolTip="{Binding ProfileMenuLabel}"
+    AutomationProperties.Name="{Binding ProfileMenuLabel}" AutomationProperties.AutomationId="ProfileMenu">
+    <Grid Width="28" Height="28">
+        <Border CornerRadius="20" BorderThickness="2" Background="{Binding ProfileIcon.Fill}" BorderBrush="{Binding ProfileIcon.Accent}">
+            <Grid CornerRadius="18">
+                <PersonPicture Initials="{Binding Initial}" Foreground="{Binding ProfileIcon.Accent}"
+                               Background="Transparent" Width="24" Height="24" AutomationProperties.AccessibilityView="Raw"/>
+                <art:CoverImage BuiltInServer="{Binding ProfileIcon.BuiltInServer}" SourcePath="{Binding ProfileIcon.Image}" DecodeWidth="80"/>
+            </Grid>
+        </Border>
+        <Ellipse x:Name="UpdateDot" Width="10" Height="10" HorizontalAlignment="Right" VerticalAlignment="Top"
+                 Margin="0,-1,-1,0" Fill="{StaticResource PrimaryText}" Stroke="{StaticResource Surface}" StrokeThickness="2"
+                 Visibility="Collapsed" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw"/>
+    </Grid>
+    <Button.Flyout>
+        <MenuFlyout Placement="Bottom">
+            <MenuFlyoutItem x:Name="TopSettings" Text="{loc:Label Key=ComposeNavSettings}" AutomationProperties.AutomationId="Settings"/>
+            <MenuFlyoutItem Text="{loc:Label Key=CalendarTitle}" x:Name="CalendarLink" AutomationProperties.AutomationId="CalendarLink"/>
+            <MenuFlyoutItem Text="{loc:Label Key=ComposeSettingsRootDownloadsTitle}" x:Name="DownloadsLink" AutomationProperties.AutomationId="DownloadsLink"/>
+            <MenuFlyoutSeparator/>
+            <MenuFlyoutItem Text="{loc:Label Key=ComposeSettingsPagePlugins}" x:Name="PluginsLink" AutomationProperties.AutomationId="PluginsLink"/>
+            <MenuFlyoutItem Text="{loc:Label Key=ComposeSettingsPageMediaServers}" x:Name="ServersLink" AutomationProperties.AutomationId="ServersLink"/>
+            <MenuFlyoutItem Text="{loc:Label Key=SettingsDebridCloudLibrary}" x:Name="CloudLink" AutomationProperties.AutomationId="CloudLink"/>
+            <MenuFlyoutItem x:Name="PartyLink" Text="{loc:Label Key=PartyTitle}" Visibility="Collapsed"
+                            AutomationProperties.AutomationId="PartyLink"/>
+            <MenuFlyoutSeparator/>
+            <MenuFlyoutItem x:Name="UpdatesLink" Text="{loc:Label Key=ComposeSettingsRootCheckUpdatesTitle}"
+                            AutomationProperties.AutomationId="UpdatesLink"/>
+            <MenuFlyoutItem Text="Windows" x:Name="WindowsLink" AutomationProperties.AutomationId="WindowsLink"/>
+            <MenuFlyoutSeparator/>
+            <MenuFlyoutItem Text="{loc:Label Key=ComposeSettingsRootSwitchProfileTitle}" Visibility="{Binding SignedIn}" x:Name="SwitchProfile"/>
+            <MenuFlyoutItem Text="{Binding SignOutLabel}" x:Name="SignOut" AutomationProperties.AutomationId="SignOut"/>
+        </MenuFlyout>
+    </Button.Flyout>
+</Button>

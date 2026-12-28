@@ -449,19 +449,12 @@
             </ScrollViewer>
         </Grid>
         <Grid Grid.Row="1" x:Name="Library" RowDefinitions="Auto,*" Visibility="Collapsed">
-            <StackPanel Spacing="12">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
                 <TextBlock x:Name="PageTitle" AutomationProperties.HeadingLevel="Level1" FontSize="34"
                            FontFamily="{StaticResource DisplayFace}" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
-                <Grid x:Name="SearchBox">
-                    <TextBox x:Name="Query" MaxLength="256" PlaceholderText="{loc:Label Key=WindowsSearchPlaceholder}" AutomationProperties.Name="{loc:Label Key=ComposeNavSearch}"
-                             AutomationProperties.AutomationId="SearchQuery" Height="48" CornerRadius="14" Padding="15,11"
-                             TextChanged="Search" PreviewKeyDown="RememberSubmittedQuery"/>
-                    <ProgressBar Visibility="{Binding SearchProgress}" IsIndeterminate="True" VerticalAlignment="Bottom"
-                                 IsHitTestVisible="False" Margin="12,0" Foreground="{StaticResource Accent}"
-                                 AutomationProperties.Name="{loc:Label Key=ComposeNavSearch}"/>
-                </Grid>
-            </StackPanel>
-            <!-- The query stays pinned. All other tools scroll with the virtualized poster grid. -->
+                <Button Grid.Column="1" x:Name="ToggleFilters" Style="{StaticResource DialogAction}" Click="ShowFilters"
+                        Padding="16,0" AutomationProperties.AutomationId="ToggleFilters" Visibility="Collapsed"/>
+            </Grid>
             <GridView Grid.Row="1" x:Name="ResultGrid" ItemsSource="{Binding Results}" ItemTemplate="{StaticResource Poster}"
                       IsItemClickEnabled="True" SizeChanged="ResultSizeChanged"
                       ItemContainerStyle="{StaticResource PosterItem}" ItemClick="Inspect" SelectionMode="None" AutomationProperties.Name="{loc:Label Key=WindowsTitles}">
@@ -481,12 +474,6 @@
                             </ScrollViewer>
                         </StackPanel>
                         <StackPanel x:Name="Discover" Spacing="10" Visibility="Collapsed">
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                                <TextBlock Text="{loc:Label Key=ComposeSearchDiscoverTitle}" FontFamily="{StaticResource StrongFace}"
-                                           FontSize="22" VerticalAlignment="Center" TextWrapping="Wrap"/>
-                                <Button Grid.Column="1" x:Name="ToggleFilters" Style="{StaticResource DialogAction}" Click="ShowFilters"
-                                        Padding="16,0" AutomationProperties.AutomationId="ToggleFilters" Visibility="Collapsed"/>
-                            </Grid>
                             <StackPanel x:Name="FilterBar" Orientation="Horizontal" Spacing="8">
                                 <ComboBox x:Name="Kinds" CornerRadius="13" HorizontalAlignment="Stretch" AutomationProperties.Name="{loc:Label Key=DiscoverType}"
                                           SelectionChanged="FilterChanged">
@@ -546,10 +533,10 @@
                 </GridView.Footer>
             </GridView>
         </Grid>
-        <Grid Grid.Row="1" x:Name="Navigation" ColumnDefinitions="Auto,Auto" HorizontalAlignment="Center" VerticalAlignment="Top"
+        <Grid Grid.Row="1" x:Name="Navigation" HorizontalAlignment="Center" VerticalAlignment="Top"
               CornerRadius="32" Padding="4" Margin="0,10,0,0" AutomationProperties.AutomationId="Navigation"
               PointerEntered="EnterNavigation" PointerExited="LeaveNavigation" GotFocus="NavigationFocus" LostFocus="NavigationBlur">
-            <Border x:Name="Frost" Grid.ColumnSpan="2" Margin="-4" CornerRadius="32" Background="{StaticResource NavigationFrost}"
+            <Border x:Name="Frost" Margin="-4" CornerRadius="32" Background="{StaticResource NavigationFrost}"
                     IsHitTestVisible="False" Opacity="0"/>
             <Border x:Name="SidebarSelection" Height="38" Width="38" Background="{StaticResource Selection}"
                     Visibility="Collapsed" CornerRadius="14" VerticalAlignment="Center" IsHitTestVisible="False">
@@ -569,16 +556,18 @@
                     </StackPanel>
                 </Button>
                 <Button x:Name="SearchTab" Style="{StaticResource NavigationButton}" Click="Navigate"
-                        ToolTipService.ToolTip="{loc:Label Key=ComposeNavSearch}" AutomationProperties.Name="{loc:Label Key=ComposeNavSearch}"
+                        ToolTipService.ToolTip="{loc:Label Key=ComposeSearchDiscoverTitle}" AutomationProperties.Name="{loc:Label Key=ComposeSearchDiscoverTitle}"
                         AutomationProperties.AutomationId="SearchTab">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <Viewbox x:Name="SearchIcon" Width="18" Height="18">
                             <Canvas Width="24" Height="24">
-                                <Path Stroke="{Binding Foreground,ElementName=SearchTab}" StrokeThickness="2.4" StrokeEndLineCap="Round"
-                                      Data="M17.7,10.4 A7.3,7.3 0 1 1 3.1,10.4 A7.3,7.3 0 1 1 17.7,10.4 M15.7,15.7 L21,21"/>
+                                <Ellipse Width="20" Height="20" Canvas.Left="2" Canvas.Top="2"
+                                         Stroke="{Binding Foreground,ElementName=SearchTab}" StrokeThickness="2"/>
+                                <Path Fill="{Binding Foreground,ElementName=SearchTab}"
+                                      Data="M18,6 L14.4,14.4 6,18 9.6,9.6 Z M13.5,12 A1.5,1.5 0 1 0 10.5,12 A1.5,1.5 0 1 0 13.5,12Z"/>
                             </Canvas>
                         </Viewbox>
-                        <TextBlock x:Name="SearchLabel" Text="{loc:Label Key=ComposeNavSearch}" Style="{StaticResource NavigationLabel}"/>
+                        <TextBlock x:Name="SearchLabel" Text="{loc:Label Key=ComposeSearchDiscoverTitle}" Style="{StaticResource NavigationLabel}"/>
                     </StackPanel>
                 </Button>
                 <Button x:Name="LibraryTab" Style="{StaticResource NavigationButton}" Click="Navigate"
@@ -600,44 +589,6 @@
                     <FontIcon Glyph="&#xE713;" FontSize="21"/>
                 </Button>
             </StackPanel>
-            <Button Grid.Column="1" x:Name="Avatar" Style="{StaticResource NavigationButton}" ToolTipService.ToolTip="{Binding ProfileMenuLabel}"
-                    AutomationProperties.Name="{Binding ProfileMenuLabel}" AutomationProperties.AutomationId="ProfileMenu">
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Grid x:Name="AvatarIcon" Width="28" Height="28">
-                        <Border CornerRadius="20" BorderThickness="2" Background="{Binding ProfileIcon.Fill}" BorderBrush="{Binding ProfileIcon.Accent}">
-                            <Grid CornerRadius="18">
-                                <TextBlock Text="{Binding Initial}" Foreground="{Binding ProfileIcon.Accent}" FontFamily="{StaticResource StrongFace}"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                <art:CoverImage BuiltInServer="{Binding ProfileIcon.BuiltInServer}" SourcePath="{Binding ProfileIcon.Image}" DecodeWidth="80"/>
-                            </Grid>
-                        </Border>
-                        <Ellipse x:Name="UpdateDot" Width="10" Height="10" HorizontalAlignment="Right" VerticalAlignment="Top"
-                                 Margin="0,-1,-1,0" Fill="{StaticResource PrimaryText}" Stroke="{StaticResource Surface}" StrokeThickness="2"
-                                 Visibility="Collapsed" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw"/>
-                    </Grid>
-                    <TextBlock x:Name="ProfileLabel" Text="{loc:Label Key=WindowsProfileMenu}" Style="{StaticResource NavigationLabel}"/>
-                </StackPanel>
-                <Button.Flyout>
-                    <MenuFlyout x:Name="ProfileMenu" Placement="Bottom" Opened="ProfileMenuOpened" Closed="ProfileMenuClosed">
-                        <MenuFlyoutItem x:Name="TopSettings" Text="{loc:Label Key=ComposeNavSettings}" Click="Settings" AutomationProperties.AutomationId="Settings"/>
-                        <MenuFlyoutItem Text="{loc:Label Key=CalendarTitle}" Click="OpenCalendar" AutomationProperties.AutomationId="CalendarLink"/>
-                        <MenuFlyoutItem Text="{loc:Label Key=ComposeSettingsRootDownloadsTitle}" Click="OpenDownloads" AutomationProperties.AutomationId="DownloadsLink"/>
-                        <MenuFlyoutSeparator/>
-                        <MenuFlyoutItem Text="{loc:Label Key=ComposeSettingsPagePlugins}" Click="OpenPlugins" AutomationProperties.AutomationId="PluginsLink"/>
-                        <MenuFlyoutItem Text="{loc:Label Key=ComposeSettingsPageMediaServers}" Click="OpenServers" AutomationProperties.AutomationId="ServersLink"/>
-                        <MenuFlyoutItem Text="{loc:Label Key=SettingsDebridCloudLibrary}" Click="OpenCloud" AutomationProperties.AutomationId="CloudLink"/>
-                        <MenuFlyoutItem x:Name="PartyLink" Text="{loc:Label Key=PartyTitle}" Click="OpenParty" Visibility="Collapsed"
-                                        AutomationProperties.AutomationId="PartyLink"/>
-                        <MenuFlyoutSeparator/>
-                        <MenuFlyoutItem x:Name="UpdatesLink" Text="{loc:Label Key=ComposeSettingsRootCheckUpdatesTitle}"
-                                        Click="OpenUpdates" AutomationProperties.AutomationId="UpdatesLink"/>
-                        <MenuFlyoutItem Text="Windows" Click="OpenWindows" AutomationProperties.AutomationId="WindowsLink"/>
-                        <MenuFlyoutSeparator/>
-                        <MenuFlyoutItem Text="{loc:Label Key=ComposeSettingsRootSwitchProfileTitle}" Visibility="{Binding SignedIn}" Click="Switch"/>
-                        <MenuFlyoutItem Text="{Binding SignOutLabel}" Click="SignOut" AutomationProperties.AutomationId="SignOut"/>
-                    </MenuFlyout>
-                </Button.Flyout>
-            </Button>
         </Grid>
         <Button Grid.Row="1" x:Name="Full" Style="{StaticResource IconButton}" Height="48" Width="48" Margin="0,32,28,0"
                 CornerRadius="24" Background="#D1202126" HorizontalAlignment="Right" VerticalAlignment="Top"

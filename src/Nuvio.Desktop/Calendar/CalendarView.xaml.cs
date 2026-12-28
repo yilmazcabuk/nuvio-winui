@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Nuvio.Application.Details;
 using Nuvio.Application.Library;
+using Nuvio.Application.Localization;
 using Nuvio.Desktop.Artwork;
 using Nuvio.Domain.Calendar;
 using Nuvio.Domain.Settings;
@@ -16,18 +17,58 @@ using global::Windows.UI.Core;
 
 namespace Nuvio.Desktop.Calendar;
 
-public sealed partial class CalendarView : UserControl, IBackTarget
+public sealed partial class CalendarView : UserControl, IBackTarget, ITitleBarSearch
 {
     private readonly IReadOnlyList<LibraryEntry> entries;
     private readonly DetailService service;
     private readonly ProfileSettings preferences;
     private readonly TimeZoneInfo zone = TimeZoneInfo.Local;
     private CancellationTokenSource? load;
+    private CalendarRelease[] schedule = [];
     private CalendarRelease[] releases = [];
     private DateOnly selected;
+    private DateOnly? beforeSearch;
     private bool interacted;
     public event EventHandler? BackRequested;
     public event Action<LibraryEntry, Episode?>? OpenRequested;
+    public string SearchPlaceholder => ITitleBarSearch.Placeholder(UiStrings.Current[LabelKey.CalendarTitle]);
+    public string SearchText { get; private set; } = "";
+
+    public void Search(string text)
+    {
+        SearchText = text;
+        Filter();
+    }
+
+    public void SubmitSearch()
+    {
+        if (FocusManager.FindFirstFocusableElement(Rows) is Control first) first.Focus(FocusState.Keyboard);
+    }
+
+    private void Filter(bool refresh = false)
+    {
+        var term = SearchText.Trim();
+        if (term.Length == 0)
+        {
+            selected = beforeSearch ?? selected;
+            beforeSearch = null;
+            releases = schedule;
+        }
+        else
+        {
+            beforeSearch ??= selected;
+            var matches = schedule.Where(row =>
+                row.Entry.Title.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                row.Episode.Title.Contains(term, StringComparison.OrdinalIgnoreCase) &&
+                (!preferences.BlurNextUp || DetailService.Watched(row.Entry, row.Episode))).ToArray();
+            // Don't rebuild a month of artwork when another keystroke leaves its results unchanged.
+            if (!refresh && matches.SequenceEqual(releases) && matches.Any(row => row.Day == selected)) return;
+            releases = matches;
+        }
+        if ((!interacted || term.Length > 0) && releases.All(row => row.Day != selected))
+            selected = releases.FirstOrDefault(row => row.Day >= CurrentDay)?.Day ?? releases.LastOrDefault()?.Day ?? selected;
+        Render();
+    }
 
     public CalendarView(IReadOnlyList<LibraryEntry> entries, DetailService service, ProfileSettings preferences)
     {
@@ -69,13 +110,11 @@ public sealed partial class CalendarView : UserControl, IBackTarget
         {
             var result = await service.CalendarAsync(entries, zone, refresh, ct);
             if (ct.IsCancellationRequested) return;
-            releases = result.Items;
-            if (!interacted && releases.All(row => row.Day != selected))
-                selected = releases.FirstOrDefault(row => row.Day >= CurrentDay)?.Day ?? releases.LastOrDefault()?.Day ?? CurrentDay;
+            schedule = result.Items;
             Status.Text = result.Failed > 0 ? $"Could not update {result.Failed} series. Saved dates are shown where available."
                 : result.Unsaved > 0 ? "Some dates could not be saved for offline use." : "";
             Status.Visibility = Status.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
-            Render();
+            Filter(refresh: true);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
         finally
@@ -141,7 +180,8 @@ public sealed partial class CalendarView : UserControl, IBackTarget
         SelectedDate.Text = selected.ToString("dddd, d MMMM");
         var chosen = items.Select(row => new CalendarRow(row,
             EpisodeCard.Create(row.Entry, new(row.Episode), preferences, service.Now))).ToArray();
-        Empty.Text = releases.Length == 0 ? "No scheduled releases. Save a series with dated episodes to see it here."
+        Empty.Text = beforeSearch != null && releases.Length == 0 ? ITitleBarSearch.NoResults
+            : releases.Length == 0 ? "No scheduled releases. Save a series with dated episodes to see it here."
             : "No episodes scheduled for this day.";
         Empty.Visibility = chosen.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
         Rows.ItemsSource = chosen;

@@ -41,12 +41,13 @@ public sealed partial class HomeView
     {
         filtersOpen = !filtersOpen;
         UpdateFilterLayout();
+        if (filtersOpen) FilterBar.StartBringIntoView();
     }
 
     private void UpdateFilterLayout()
     {
         var compact = ResultHeader.Width < 510;
-        ToggleFilters.Visibility = compact ? Visibility.Visible : Visibility.Collapsed;
+        ToggleFilters.Visibility = compact ? Discover.Visibility : Visibility.Collapsed;
         FilterBar.Visibility = !compact || filtersOpen ? Visibility.Visible : Visibility.Collapsed;
         FilterBar.Orientation = compact ? Orientation.Vertical : Orientation.Horizontal;
         Kinds.Width = compact ? double.NaN : 124;
@@ -115,9 +116,15 @@ public sealed partial class HomeView
 
     private void UpdateCatalogFilters()
     {
-        Discover.Visibility = ReferenceEquals(active, SearchTab) && string.IsNullOrWhiteSpace(Query.Text)
-            ? Visibility.Visible : Visibility.Collapsed;
-        if (Discover.Visibility != Visibility.Visible) return;
+        var discover = active == SearchTab && string.IsNullOrWhiteSpace(SearchText);
+        PageTitle.Text = UiStrings.Current[active == LibraryTab ? LabelKey.ComposeNavLibrary :
+            discover ? LabelKey.ComposeSearchDiscoverTitle : LabelKey.ComposeNavSearch];
+        Discover.Visibility = discover ? Visibility.Visible : Visibility.Collapsed;
+        if (!discover)
+        {
+            ToggleFilters.Visibility = Visibility.Collapsed;
+            return;
+        }
         updatingFilters = true;
         var genre = Genres.SelectedItem;
         var rows = model.Catalogs.ToList();
@@ -149,7 +156,7 @@ public sealed partial class HomeView
     private void ShowSearchGroup()
     {
         searchRevealQueued = false;
-        var query = Query.Text.Trim();
+        var query = SearchText.Trim();
         if (active != SearchTab || query.Length == 0)
         {
             if (shownSearch != null && active == SearchTab) RevealResults();

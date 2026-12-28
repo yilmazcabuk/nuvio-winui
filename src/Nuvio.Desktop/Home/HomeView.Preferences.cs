@@ -1,11 +1,9 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
 using Nuvio.Desktop.Settings;
-using global::Windows.System;
 using global::Windows.UI;
 
 namespace Nuvio.Desktop.Home;
@@ -13,16 +11,6 @@ namespace Nuvio.Desktop.Home;
 public sealed partial class HomeView
 {
     private IReadOnlyList<string> renderedSearches = [];
-
-    private void InitializeRecentSearches()
-    {
-        Query.RegisterPropertyChangedCallback(VisibilityProperty, (_, _) => RefreshSearches());
-        Query.TextChanged += (_, _) => RefreshSearches();
-        ResultGrid.ItemClick += (_, _) =>
-        {
-            if (ReferenceEquals(active, SearchTab)) UpdateSearches(Query.Text);
-        };
-    }
 
     private void ApplyProfileAppearance()
     {
@@ -38,12 +26,6 @@ public sealed partial class HomeView
             }
         }
         RefreshSearches();
-    }
-
-    private void RememberSubmittedQuery(object sender, KeyRoutedEventArgs args)
-    {
-        if (args.Key == VirtualKey.Enter && !args.KeyStatus.WasKeyDown)
-            UpdateSearches(Query.Text);
     }
 
     private void ClearSearches(object sender, RoutedEventArgs args) => UpdateSearches(null);
@@ -67,7 +49,7 @@ public sealed partial class HomeView
     {
         var searches = model.Settings.RecentSearches;
         var hidden = RecentQueries.Visibility == Visibility.Collapsed;
-        RecentQueries.Visibility = Query.Visibility == Visibility.Visible && string.IsNullOrWhiteSpace(Query.Text) &&
+        RecentQueries.Visibility = active == SearchTab && string.IsNullOrWhiteSpace(SearchText) &&
             searches.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         if (hidden && RecentQueries.Visibility == Visibility.Visible) DesktopMotion.Reveal(RecentQueries);
         if (ReferenceEquals(renderedSearches, searches)) return;
@@ -84,9 +66,8 @@ public sealed partial class HomeView
             AutomationProperties.SetName(chip, text);
             chip.Click += (_, _) =>
             {
-                Query.Text = text;
-                Query.SelectionStart = text.Length;
-                Query.Focus(FocusState.Programmatic);
+                Search(text);
+                SearchFocusRequested?.Invoke();
             };
             QueryChips.Children.Add(chip);
         }

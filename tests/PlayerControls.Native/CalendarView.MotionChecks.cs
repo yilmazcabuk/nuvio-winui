@@ -50,6 +50,17 @@ public sealed partial class CalendarView
             Check(view.Days.Children.Count == 31 && view.selected == february.AddMonths(1) &&
                 view.SelectedDate.Text == view.selected.ToString("dddd, d MMMM"),
                 "Reduced motion updates dates and agenda synchronously");
+            view.schedule =
+            [
+                new(new(new("one", "series", "Example"), null, null), new("ep1", 1, 1, "One"), february, false),
+                new(new(new("two", "series", "Another"), null, null), new("ep2", 1, 2, "Two"), february, false)
+            ];
+            view.Search("example");
+            Check(view.selected == february && view.Rows.Items.Single() is CalendarRow { Series: "Example" },
+                "Calendar search jumps to matching dates and filters the agenda");
+            view.Search("");
+            Check(view.selected == february.AddMonths(1) && view.releases.Length == 2,
+                "Clearing calendar search restores the original date and schedule");
         }
         finally
         {

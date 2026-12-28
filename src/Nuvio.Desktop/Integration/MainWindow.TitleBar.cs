@@ -1,6 +1,7 @@
 using Microsoft.UI.Input;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
+using Nuvio.Desktop.Home;
 using Nuvio.Desktop.Player;
 using Windows.Graphics;
 
@@ -15,7 +16,10 @@ internal interface IBackTarget
 
 public sealed partial class MainWindow
 {
-    private IBackTarget? BackTarget => (browser?.CurrentPage ?? Screen.Content) as IBackTarget;
+    private ITitleBarSearch? searchPage;
+    private object? CurrentPage => browser?.CurrentPage ?? Screen.Content;
+    private IBackTarget? BackTarget => CurrentPage as IBackTarget;
+    private static TitleBarLayout Caption => (TitleBarLayout)Microsoft.UI.Xaml.Application.Current.Resources["TitleBarLayout"];
 
     private void GoBack(object sender, RoutedEventArgs args)
     {
@@ -29,12 +33,20 @@ public sealed partial class MainWindow
         var window = AppWindow;
         root.Changed += Resize;
         window.Changed += OnWindowChanged;
-        Activated += (_, args) => TitleBarBack.Opacity =
-            args.WindowActivationState == WindowActivationState.Deactivated ? .6 : 1;
+        Caption.DialogSearchChanged += UpdateTitleBar;
+        Overlay.IsEnabledChanged += (_, _) => TitleBarSearch.IsEnabled = Overlay.IsEnabled;
+        Activated += (_, args) =>
+        {
+            TitleBarBack.Opacity = TitleBarSearch.Opacity = TitleBarProfile.Opacity =
+                args.WindowActivationState == WindowActivationState.Deactivated ? .6 : 1;
+            if (Caption.DialogSearch is { } dialog) dialog.Field.Opacity = TitleBarSearch.Opacity;
+        };
         Closed += (_, _) =>
         {
             root.Changed -= Resize;
             window.Changed -= OnWindowChanged;
+            Caption.DialogSearchChanged -= UpdateTitleBar;
+            if (searchPage != null) searchPage.SearchContextChanged -= UpdateTitleBar;
         };
         UpdateTitleBar();
 
@@ -48,33 +60,77 @@ public sealed partial class MainWindow
     private void UpdateTitleBar()
     {
         if (lifetime.IsCancellationRequested || Root.XamlRoot is not { } root) return;
-        var layout = (TitleBarLayout)Microsoft.UI.Xaml.Application.Current.Resources["TitleBarLayout"];
         var window = AppWindow;
         var bar = window.TitleBar;
         var scale = root.RasterizationScale;
         var caption = ExtendsContentIntoTitleBar && window.Presenter.Kind == AppWindowPresenterKind.Overlapped;
-        // Fullscreen browsing still needs a way back. Video has its own auto-hiding controls.
-        var visible = BackTarget is { CanGoBack: true } target && (caption || target is not PlayerView);
-        var height = caption ? Math.Ceiling(bar.Height / scale) : visible ? TitleBarBack.Width : 0;
-        layout.SetHeight(height);
-        CaptionShade.Height = height * 2;
-        TitleBarBack.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
-        TitleBarBack.Height = height;
+        var page = CurrentPage;
+        var showBack = BackTarget is { CanGoBack: true } && (caption || page is not PlayerView);
+        var profile = page is PlayerView ? null : (Screen.Content as HomeView)?.Avatar;
+        var dialog = Caption.DialogSearch;
+        var search = dialog?.Page ?? page as ITitleBarSearch;
+        if (!ReferenceEquals(search, searchPage))
+        {
+            if (searchPage != null) searchPage.SearchContextChanged -= UpdateTitleBar;
+            searchPage = search;
+            if (search != null) search.SearchContextChanged += UpdateTitleBar;
+        }
 
+        // Fullscreen browsing keeps navigation. Video has its own auto-hiding controls.
+        var height = caption ? Math.Ceiling(bar.Height / scale) : showBack || profile != null ? 48 : 0;
+        Caption.SetHeight(height);
+        CaptionShade.Height = height * 2;
         var rtl = Root.FlowDirection == FlowDirection.RightToLeft;
-        var inset = caption ? (rtl ? bar.RightInset : bar.LeftInset) : 0;
-        TitleBarBack.Margin = new Thickness(inset / scale, 0, 0, 0);
+        var leading = caption ? (rtl ? bar.RightInset : bar.LeftInset) / scale : 0;
+        var trailing = caption ? (rtl ? bar.LeftInset : bar.RightInset) / scale : 0;
+        var width = root.Size.Width;
+        var profileX = width - trailing - TitleBarProfile.Width;
+        var showProfile = profile != null && profileX >= leading + (showBack ? TitleBarBack.Width : 0);
+        TitleBarBack.Visibility = showBack ? Visibility.Visible : Visibility.Collapsed;
+        TitleBarBack.Height = TitleBarProfile.Height = height;
+        TitleBarBack.Margin = new Thickness(leading, 0, 0, 0);
+        TitleBarProfile.Margin = new Thickness(0, 0, trailing, 0);
+        TitleBarProfile.Visibility = showProfile ? Visibility.Visible : Visibility.Collapsed;
+        if (!ReferenceEquals(TitleBarProfile.Content, profile)) TitleBarProfile.Content = profile;
+        profile?.SetPage(page);
+
+        var field = dialog?.Field ?? TitleBarSearch;
+        if (dialog != null) TitleBarSearch.Visibility = Visibility.Collapsed;
+        field.Opacity = TitleBarSearch.Opacity;
+        field.SetTarget(search);
+        var gap = width < 500 ? 8 : 16;
+        var start = leading + (showBack ? TitleBarBack.Width : 0) + gap;
+        var end = (showProfile ? profileX : width - trailing) - gap;
+        var (x, fieldWidth) = TitleBarLayout.SearchBounds(width, start, end);
+        var showSearch = !string.IsNullOrEmpty(search?.SearchPlaceholder) && fieldWidth >= 48;
+        field.Visibility = showSearch ? Visibility.Visible : Visibility.Collapsed;
+        field.Width = fieldWidth;
+        var y = Math.Max(0, (height - 32) / 2);
+        field.Margin = new Thickness(x, y, 0, 0);
+
         if (!ExtendsContentIntoTitleBar) return;
         var input = InputNonClientPointerSource.GetForWindowId(window.Id);
-        if (!caption || !visible || height == 0)
+        if (!caption || height == 0)
         {
             input.ClearRegionRects(NonClientRegionKind.Passthrough);
             return;
         }
 
-        // Native hit testing uses physical pixels. Leave the rest of the caption draggable.
-        var width = (int)Math.Round(TitleBarBack.Width * scale);
-        var x = rtl ? Math.Max(0, (int)Math.Round(root.Size.Width * scale) - inset - width) : inset;
-        input.SetRegionRects(NonClientRegionKind.Passthrough, [new RectInt32(x, 0, width, bar.Height)]);
+        // Only the three controls intercept pointer input. Empty space remains a native caption.
+        var regions = new List<RectInt32>(3);
+        if (showBack) Add(leading, 0, TitleBarBack.Width, height);
+        if (showSearch) Add(x, y, fieldWidth, 32);
+        if (showProfile) Add(profileX, 0, TitleBarProfile.Width, height);
+        if (regions.Count == 0) input.ClearRegionRects(NonClientRegionKind.Passthrough);
+        else input.SetRegionRects(NonClientRegionKind.Passthrough, regions.ToArray());
+
+        void Add(double left, double top, double w, double h)
+        {
+            if (rtl) left = width - left - w;
+            var px = (int)Math.Round(left * scale);
+            var py = (int)Math.Round(top * scale);
+            regions.Add(new RectInt32(px, py, (int)Math.Round((left + w) * scale) - px,
+                Math.Min(bar.Height, (int)Math.Round((top + h) * scale)) - py));
+        }
     }
 }

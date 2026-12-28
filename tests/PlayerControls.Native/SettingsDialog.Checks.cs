@@ -71,6 +71,23 @@ public sealed partial class SettingsDialog
                             dialog.DismissedOutside(), "Outside closes Settings without triggering a footer action");
                         return;
                     }
+                    dialog.Search(dialog.SubtitleLabel.Text.ToUpperInvariant());
+                    dialog.UpdateLayout();
+                    Check(dialog.PlaybackCard.Visibility == Visibility.Visible &&
+                        dialog.AppearanceCard.Visibility == Visibility.Collapsed && dialog.sectionLinks.Length == 1 &&
+                        dialog.sectionLinks[0].Tag as string == nameof(PlaybackSection),
+                        "Localized setting names filter both the form and its section links");
+                    dialog.SubmitSearch();
+                    await Task.Delay(300);
+                    Check(ReferenceEquals(FocusManager.GetFocusedElement(host.XamlRoot), dialog.SubtitleLanguage),
+                        "Enter focuses the matching preference");
+                    dialog.Search("no-such-setting-032");
+                    Check(dialog.NoResults.Visibility == Visibility.Visible && dialog.sectionLinks.Length == 0,
+                        "An unmatched setting leaves no phantom sections");
+                    dialog.Search("");
+                    Check(dialog.NoResults.Visibility == Visibility.Collapsed && dialog.sectionLinks.Length == 8 &&
+                        dialog.Fullscreen.IsOn && dialog.ThemePicker.SelectedIndex == Array.IndexOf(Themes, ProfileTheme.Ocean),
+                        "Clearing Settings search restores all sections and retains draft changes");
                     Invoke(dialog.sectionLinks.Single(link => Equals(link.Tag, nameof(PlaybackSection))));
                     await Task.Delay(550);
                     Check(ReferenceEquals(FocusManager.GetFocusedElement(host.XamlRoot), dialog.Fullscreen),
@@ -91,9 +108,15 @@ public sealed partial class SettingsDialog
                     await Task.Delay(550);
                     Check(ReferenceEquals(FocusManager.GetFocusedElement(host.XamlRoot), dialog.ThemePicker),
                         "Compact section picker moves focus to the chosen section");
+                    dialog.Search("no-such-setting-032");
+                    Check(dialog.SectionPicker.Visibility == Visibility.Collapsed && dialog.SettingsTitle.Visibility == Visibility.Visible,
+                        "Compact search with no results replaces the empty section picker with the title");
                 }
+                dialog.Search((string)dialog.ResetButton.Content);
                 dialog.Reset(dialog.ResetButton, new RoutedEventArgs());
                 await Task.Delay(350);
+                Check(dialog.SearchText.Length == 0 && dialog.sectionLinks.Length == 6,
+                    "Reset from filtered Settings clears the query and keeps unavailable actions hidden");
                 Check(dialog.PrimaryButtonText == UiStrings.Current[LabelKey.SettingsApplyDefaults] &&
                     dialog.SaveHint.Text.Contains(dialog.AppearanceSection.Text) &&
                     dialog.SaveHint.Text.Contains(dialog.PlaybackSection.Text) &&

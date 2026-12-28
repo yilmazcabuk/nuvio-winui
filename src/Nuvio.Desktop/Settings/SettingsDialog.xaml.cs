@@ -31,7 +31,7 @@ internal sealed class ThemeChoice(ProfileTheme theme)
     public override string ToString() => Label;
 }
 
-public sealed partial class SettingsDialog : ContentDialog
+public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
 {
     private static string LanguageLabel(string code) => code switch
     {
@@ -185,8 +185,7 @@ public sealed partial class SettingsDialog : ContentDialog
         // room for the dialog padding and footer even on a short, high-DPI display.
         Pane.Height = Math.Max(0, root.Size.Height - Caption.Inset.Top - 144);
         Sidebar.Visibility = wide ? Visibility.Visible : Visibility.Collapsed;
-        SectionPicker.Visibility = wide ? Visibility.Collapsed : Visibility.Visible;
-        SettingsTitle.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
+        UpdateSectionHeader(wide, compact);
         var formWidth = Pane.Width - (wide ? Sidebar.Width : 0);
         CardHint.Visibility = WideHint.Visibility = PosterHint.Visibility =
             formWidth >= 640 ? Visibility.Visible : Visibility.Collapsed;
@@ -221,11 +220,21 @@ public sealed partial class SettingsDialog : ContentDialog
         picker.HorizontalAlignment = compact ? HorizontalAlignment.Stretch : HorizontalAlignment.Right;
     }
 
+    private void UpdateSectionHeader(bool wide, bool compact)
+    {
+        SectionPicker.Visibility = Show(!wide && sectionLinks.Length > 0);
+        SettingsTitle.Visibility = Show(!compact || sectionLinks.Length == 0);
+    }
+
     private void RefreshSections()
     {
         sectionLinks = Links.Children.OfType<Button>().Where(button => button.Visibility == Visibility.Visible).ToArray();
+        updatingPicker = true;
         SectionPicker.ItemsSource = sectionLinks.Select(button => (string)button.Content).ToArray();
-        MarkSection(sectionLinks[0]);
+        updatingPicker = false;
+        if (stacked is bool compact) UpdateSectionHeader(Sidebar.Visibility == Visibility.Visible, compact);
+        if (sectionLinks.Length != 0) MarkSection(sectionLinks[0]);
+        else currentSection = null;
     }
 
     private void MarkSection(Button selected)
@@ -273,9 +282,17 @@ public sealed partial class SettingsDialog : ContentDialog
     private void Jump(Button link, bool focus)
     {
         if (link.Visibility != Visibility.Visible || FindName((string)link.Tag) is not TextBlock header) return;
+        UIElement anchor = header;
         if (focus)
         {
-            UIElement? target = header.Name switch
+            UIElement? target;
+            if (searchTargets.TryGetValue(header.Name, out var match))
+            {
+                // A matching button may be several screens below the section heading.
+                anchor = match;
+                target = match is Button ? match : FocusManager.FindFirstFocusableElement(match) as UIElement;
+            }
+            else target = header.Name switch
             {
                 nameof(AppearanceSection) => ThemePicker,
                 nameof(HomeSection) => Rotate,
@@ -289,7 +306,10 @@ public sealed partial class SettingsDialog : ContentDialog
             target?.Focus(FocusState.Keyboard);
         }
         MarkSection(link);
-        header.StartBringIntoView(new BringIntoViewOptions { VerticalAlignmentRatio = 0, AnimationDesired = focus && DesktopMotion.Enabled });
+        anchor.StartBringIntoView(new BringIntoViewOptions
+        {
+            VerticalAlignmentRatio = anchor == header ? 0 : .5, AnimationDesired = focus && DesktopMotion.Enabled
+        });
     }
 
     private void Populate(ProfileSettings value)
@@ -458,6 +478,11 @@ public sealed partial class SettingsDialog : ContentDialog
 
     private void Preview(ProfileSettings preview, LabelKey apply, string message)
     {
+        if (SearchText.Length != 0)
+        {
+            Search("");
+            SearchContextChanged?.Invoke();
+        }
         PreviewingChanges = true;
         Populate(preview);
         // Tracking actions are immediate and outside the preferences snapshot.

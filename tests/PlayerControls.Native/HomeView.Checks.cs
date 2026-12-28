@@ -21,15 +21,21 @@ public sealed partial class HomeView
             ReleaseClose.ActualWidth >= 40 && ReleaseLabel.ActualWidth > 0;
     }
 
-    internal bool HasReleaseIndicator(string? version)
+    internal bool HasReleaseIndicator(string? version) =>
+        ReleaseBanner.Visibility == (version == null ? Visibility.Collapsed : Visibility.Visible) &&
+        (version == null || ReleaseLabel.Text.Contains(version, StringComparison.Ordinal)) && Avatar.HasIndicator(version);
+}
+
+public sealed partial class ProfileButton
+{
+    internal MenuFlyoutItem SettingsItem => TopSettings;
+    internal bool HasIndicator(string? version)
     {
-        var status = AutomationProperties.GetItemStatus(Avatar);
+        var status = AutomationProperties.GetItemStatus(this);
         if (version == null)
-            return UpdateDot.Visibility == Visibility.Collapsed && ReleaseBanner.Visibility == Visibility.Collapsed &&
-                string.IsNullOrEmpty(status) &&
+            return UpdateDot.Visibility == Visibility.Collapsed && string.IsNullOrEmpty(status) &&
                 UpdatesLink.Text == UiStrings.Current[LabelKey.ComposeSettingsRootCheckUpdatesTitle];
-        return ReleaseBanner.Visibility == Visibility.Visible && ReleaseLabel.Text.Contains(version, StringComparison.Ordinal) &&
-            UpdateDot.Visibility == Visibility.Visible && status == UpdatesLink.Text &&
+        return UpdateDot.Visibility == Visibility.Visible && status == UpdatesLink.Text &&
             status.Contains(version, StringComparison.Ordinal);
     }
 }

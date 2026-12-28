@@ -15,13 +15,13 @@ using global::Windows.UI.Core;
 
 namespace Nuvio.Desktop.Streams;
 
-public sealed partial class StreamsView : UserControl, IBackTarget
+public sealed partial class StreamsView : UserControl, IBackTarget, ITitleBarSearch
 {
     private readonly LibraryTitle _title;
     private PlaybackLabels _labels;
     private readonly StreamSources _service;
     private readonly int? _tmdb;
-    private IReadOnlyList<StreamOption> _options = [];
+    private StreamChoice[] _choices = [];
     private CancellationTokenSource? _request;
     private Episode? _episode;
     private bool _resolved;
@@ -51,6 +51,20 @@ public sealed partial class StreamsView : UserControl, IBackTarget
     public event Action<Episode, bool>? WatchedRequested;
     public event EventHandler? BackRequested;
     public event EventHandler? ChangeProviderRequested;
+    public event Action? SearchContextChanged;
+    public string SearchPlaceholder => _choices.Length == 0 ? "" : ITitleBarSearch.Placeholder(Heading.Text);
+    public string SearchText { get; private set; } = "";
+
+    public void Search(string text)
+    {
+        SearchText = text;
+        if (_choices.Length > 0) Filter();
+    }
+
+    public void SubmitSearch()
+    {
+        if (Choices.Items.Count > 0) Choices.Focus(FocusState.Keyboard);
+    }
 
     internal IReadOnlyList<Episode>? Episodes => _episodes;
     internal Episode? SelectedEpisode => _episode;
@@ -119,7 +133,9 @@ public sealed partial class StreamsView : UserControl, IBackTarget
         using var request = new CancellationTokenSource();
         _request = request;
         _finished = false;
-        _options = [];
+        _choices = [];
+        if (!refresh) SearchText = "";
+        SearchContextChanged?.Invoke();
         AutoPlay.Visibility = Visibility.Collapsed;
         Provider.Focus(FocusState.Programmatic);
         UpdateHeading();
@@ -148,8 +164,6 @@ public sealed partial class StreamsView : UserControl, IBackTarget
             {
                 var options = await _service.FindAsync(_title, _tmdb, _episode, request.Token, refresh);
                 if (request.IsCancellationRequested) return;
-                _options = options;
-                AutoPlay.Visibility = VisibleWhen(options.Count > 0);
                 if (options.Count == 0) ShowStatus("This provider has no playable streams for this title.");
                 else ShowChoices(options.Select(item => new StreamChoice(item)).ToArray());
             }
@@ -192,7 +206,7 @@ public sealed partial class StreamsView : UserControl, IBackTarget
 
     private static Visibility VisibleWhen(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;
 
-    private void ShowStatus(string message, bool loading = false)
+    private void ShowStatus(string message, bool loading = false, bool noMatches = false)
     {
         var changed = Status.Visibility != Visibility.Visible || Spinner.IsActive != loading;
         Choices.Visibility = Visibility.Collapsed;
@@ -200,7 +214,7 @@ public sealed partial class StreamsView : UserControl, IBackTarget
         Status.Visibility = Visibility.Visible;
         Spinner.IsActive = loading;
         Spinner.Visibility = VisibleWhen(loading);
-        Retry.Visibility = VisibleWhen(!loading);
+        Retry.Visibility = VisibleWhen(!loading && !noMatches);
         Refresh.IsEnabled = !loading;
         Message.Text = message;
         if (changed) DesktopMotion.Reveal(Status);
@@ -225,6 +239,23 @@ public sealed partial class StreamsView : UserControl, IBackTarget
 
     private void ShowChoices(StreamChoice[] choices)
     {
+        _choices = choices;
+        Filter();
+        SearchContextChanged?.Invoke();
+    }
+
+    private void Filter()
+    {
+        var term = SearchText.Trim();
+        var choices = term.Length == 0 ? _choices : _choices.Where(row =>
+            row.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+            row.Description.Contains(term, StringComparison.OrdinalIgnoreCase)).ToArray();
+        AutoPlay.Visibility = VisibleWhen(choices.FirstOrDefault()?.Stream != null);
+        if (choices.Length == 0)
+        {
+            ShowStatus(ITitleBarSearch.NoResults, noMatches: true);
+            return;
+        }
         Spinner.IsActive = false;
         Status.Visibility = Visibility.Collapsed;
         Choices.Visibility = Visibility.Visible;
@@ -252,7 +283,8 @@ public sealed partial class StreamsView : UserControl, IBackTarget
     private void FocusResults()
     {
         if (Choices.Visibility == Visibility.Visible) Choices.Focus(FocusState.Programmatic);
-        else Retry.Focus(FocusState.Programmatic);
+        else if (Retry.Visibility == Visibility.Visible) Retry.Focus(FocusState.Programmatic);
+        else Provider.Focus(FocusState.Programmatic);
     }
 
     private void Activate(object sender, ItemClickEventArgs args)
@@ -268,7 +300,9 @@ public sealed partial class StreamsView : UserControl, IBackTarget
 
     private void StartAutomatic(object sender, RoutedEventArgs args)
     {
-        if (!_closed && _options.Count > 0) PlayRequested?.Invoke(StreamPlan.Automatic(_options), _episode);
+        if (_closed) return;
+        var options = Choices.Items.OfType<StreamChoice>().Select(row => row.Stream).OfType<StreamOption>().ToArray();
+        if (options.Length > 0) PlayRequested?.Invoke(StreamPlan.Automatic(options), _episode);
     }
 
     private void ChangeProvider(object sender, RoutedEventArgs args) =>

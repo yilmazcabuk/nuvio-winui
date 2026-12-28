@@ -24,7 +24,11 @@ public sealed partial class HomeView
         var model = new HomeViewModel(profile.Library, profile.Catalog, profile.Saved, profile.Settings, profile.Sync,
             profile.NextUp, fixtures, null, "Test", profile.Tracking, profile.Collections);
         var home = new HomeView(model, window.AppWindow.Id) { Width = 1060, Height = 680 };
-        var root = new Grid { Children = { home, new Border { IsHitTestVisible = false } } };
+        var search = new TitleBarSearchBox { Width = 360 };
+        var query = (TextBox)search.FindName("Query");
+        search.SetTarget(home);
+        home.BackChanged += () => search.SetTarget(home);
+        var root = new Grid { Children = { home, search } };
         var reduced = DesktopMotion.Reduced;
         try
         {
@@ -60,10 +64,10 @@ public sealed partial class HomeView
 
             await profile.Settings.SaveAsync(new(DesktopNavigation: DesktopNavigationLayout.Sidebar));
             model.ApplySettings();
-            home.ShowPage(home.SearchTab);
-            home.Query.Text = "Title 2";
+            query.Focus(FocusState.Keyboard);
+            query.Text = "Title 2";
             await Until(() => model.Results.Count == 1 && home.shownSearch is ("Title 2", true));
-            Check(home.Query.FocusState != FocusState.Unfocused,
+            Check(home.active == home.SearchTab && query.FocusState != FocusState.Unfocused,
                 "Search results reveal without taking focus from the query");
             if (DesktopMotion.Enabled)
             {
@@ -110,7 +114,7 @@ public sealed partial class HomeView
             home.AnimateResume(show: false);
             await Until(() => home.ResumePanel.Visibility == Visibility.Collapsed);
             Check(home.ResumeOffset.Y == 0, "Interrupted resume prompt releases the offset on dismissal");
-            await home.CheckDiscoveryAsync(profile, Check);
+            await home.CheckDiscoveryAsync(profile, query, Check);
             await Streams.StreamsView.CheckMotionAsync(window, results, profile);
             await Downloads.DownloadsView.CheckMotionAsync(window, results, profile);
             await Calendar.CalendarView.CheckMotionAsync(window, results, profile);

@@ -92,14 +92,21 @@ namespace Nuvio.Desktop.Servers
             view.Loaded += (_, _) => loaded.TrySetResult();
             window.Content = view;
             await loaded.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            view.Search("fixture");
             await view.OpenRowAsync(view.rows.Single());
+            if (view.SearchText != "") throw new InvalidOperationException("Server navigation reused the parent filter.");
             var first = view.rows.Single();
+            view.Search("movie");
             await view.LoadAsync(view.selected, view.trail, view.next);
             if (view.retry == null || view.rows.Single() != first) throw new InvalidOperationException("Lost the first server page.");
             await view.retry();
             if (view.rows.Count != 2 || !ReferenceEquals(first, view.rows[0]) ||
                 !fixture.Cursors.SequenceEqual(new string?[] { null, "two", "two" }))
                 throw new InvalidOperationException("Retry did not append the failed page exactly once.");
+            if (!ReferenceEquals(view.Browser.Items.Single(), view.rows.Last()))
+                throw new InvalidOperationException("Server search did not include the newly loaded page.");
+            view.Search("");
+            results.Add("Server search follows pagination and clears on navigation");
             await view.OpenRowAsync(view.rows.Last());
             if (view.retry == null) throw new InvalidOperationException("No retry on failed Play.");
             await view.retry();

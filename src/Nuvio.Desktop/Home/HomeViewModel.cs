@@ -143,6 +143,7 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
     }
     private IReadOnlyList<LibraryEntry> entries = [];
     private string search = "";
+    internal string SearchText => search;
     private string error = "";
     private bool searching;
     public CancellationToken Lifetime => lifetime.Token;
@@ -324,14 +325,19 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
     public void Search(string query, bool enabled)
     {
         if (query == search && enabled == searching) return;
+        var refreshProviders = searching || enabled;
         searching = enabled;
         search = query;
-        SearchProviders();
+        if (refreshProviders) SearchProviders();
         FilterResults();
     }
 
-    private IReadOnlyList<TitleCard> Filter() => !searching ? Saved :
-        string.IsNullOrWhiteSpace(search) ? DiscoverCards() : SearchCards();
+    private IReadOnlyList<TitleCard> Filter()
+    {
+        if (searching) return string.IsNullOrWhiteSpace(search) ? DiscoverCards() : SearchCards();
+        if (string.IsNullOrWhiteSpace(search)) return Saved;
+        return Cards(LibraryQuery.Search(Saved.Select(card => card.Entry).ToArray(), search));
+    }
 
     private void FilterResults()
     {

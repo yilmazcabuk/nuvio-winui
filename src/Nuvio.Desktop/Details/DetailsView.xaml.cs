@@ -16,7 +16,7 @@ using global::Windows.UI.Core;
 
 namespace Nuvio.Desktop.Details;
 
-public sealed partial class DetailsView : UserControl, IBackTarget
+public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSearch
 {
     private readonly bool _local;
     private readonly bool editable;

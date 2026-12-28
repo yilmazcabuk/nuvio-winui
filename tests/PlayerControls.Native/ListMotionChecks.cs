@@ -2,7 +2,9 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Nuvio.Application.Localization;
+using Nuvio.Domain.Cloud;
 using Nuvio.Domain.Downloads;
 using Nuvio.Domain.Streams;
 
@@ -34,8 +36,26 @@ namespace Nuvio.Desktop.Streams
             view.ResetRow(row, new());
             if (row.BackgroundTransition != null) throw new InvalidOperationException("Hover survived recycling.");
             results.Add("Stream choices follow the latest season and release hover feedback on recycle");
+            view.Search("first");
+            if (view.Choices.Items.Count != 0 || view.Retry.Visibility == Visibility.Visible)
+                throw new InvalidOperationException("A filtered season offered a provider retry.");
+            view.Seasons.SelectedIndex = 0;
+            if (view.Choices.Items.Single() is not StreamChoice { Episode.Season: 1 })
+                throw new InvalidOperationException("Episode search did not follow the selected season.");
+            view.Search("");
             var direct = new StreamChoice(new StreamOption("File", "", "https://example.test/video.mp4?token=abc"));
             var playlist = new StreamChoice(new StreamOption("HLS", "", "https://example.test/live.m3u8"));
+            view.ShowChoices([direct, playlist]);
+            view.Search("token");
+            if (view.Choices.Items.Count != 0 || view.AutoPlay.Visibility == Visibility.Visible)
+                throw new InvalidOperationException("Search matched a private stream URL.");
+            view.Search(" hls ");
+            StreamPlan? plan = null;
+            view.PlayRequested += (request, _) => plan = request;
+            view.StartAutomatic(view.AutoPlay, new());
+            if (plan == null || plan.Current != playlist.Stream || plan.AdvanceAfterFailure())
+                throw new InvalidOperationException("Autoplay included a hidden stream.");
+            results.Add("Search follows season changes and limits autoplay to visible streams");
             view.NotifyDownload("Queued", true);
             if (direct.CanDownload != Visibility.Visible || direct.StreamingOnly == Visibility.Visible ||
                 playlist.CanDownload == Visibility.Visible || playlist.StreamingOnly != Visibility.Visible ||
@@ -76,6 +96,23 @@ namespace Nuvio.Desktop.Downloads
             if (row == null || row != view.Active.ContainerFromIndex(0) || view.pending[0].Percent != 20 ||
                 !view.pending[0].Item.CanResume) throw new InvalidOperationException("Download row lost its identity or progress.");
             results.Add("Progress and status changes reuse a download row and preserve its new action");
+            var done = item with { Id = Guid.NewGuid(), Session = item.Session with { Title = "Finished" },
+                Status = DownloadStatus.Completed };
+            view.downloads = new[] { item, done };
+            view.Search(" FINISH ");
+            if (view.pending.Count != 0 || view.finished.Single().Item != done)
+                throw new InvalidOperationException("Downloads search did not filter both sections.");
+            view.UpdateLayout();
+            view.SubmitSearch();
+            if (FocusManager.GetFocusedElement(view.XamlRoot) is not Button { DataContext: DownloadRow match } || match.Item != done)
+                throw new InvalidOperationException("Enter did not focus a matching download.");
+            view.Search("missing");
+            if (view.Empty.Visibility != Visibility.Visible || view.EmptyHint.Visibility == Visibility.Visible)
+                throw new InvalidOperationException("Downloads search showed an empty-queue hint.");
+            view.Search("");
+            if (view.pending.Single().Item != item || view.finished.Single().Item != done)
+                throw new InvalidOperationException("Clearing search lost a download.");
+            results.Add("Search filters active and completed downloads without changing the queue");
             view.Width = 376;
             view.UpdateLayout();
             if (view.MoreCommands.Visibility != Visibility.Visible || view.Fullscreen.Visibility != Visibility.Collapsed ||
@@ -90,6 +127,7 @@ namespace Nuvio.Desktop.Downloads
             await view.CheckInvalidFieldAsync(true);
             results.Add("Invalid torrent index and Usenet port keep the original draft open for correction");
             window.Content = null;
+            Cloud.CloudView.CheckSearch(profile, results);
             await Servers.ServersView.CheckRetryAsync(window, results);
         }
 
@@ -121,6 +159,32 @@ namespace Nuvio.Desktop.Downloads
                 modal.Hide();
                 await showing.WaitAsync(TimeSpan.FromSeconds(5));
             }
+        }
+    }
+}
+
+namespace Nuvio.Desktop.Cloud
+{
+    public sealed partial class CloudView
+    {
+        internal static void CheckSearch(ProfileServices profile, List<string> results)
+        {
+            var view = new CloudView(profile.Cloud);
+            var file = new CloudFile(CloudProvider.Torbox, CloudKind.File, "1", "1", "First", "Test", 100);
+            var other = file with { FileId = "2", Collection = "Second", Name = "Another" };
+            var listing = new Application.Cloud.CloudListing(file.Provider, true, new[] { file, other }, null,
+                new[] { file.Provider }, true, false);
+            view.Render(listing);
+            view.Search("SECOND");
+            if (view.Files.Items.Single() is not CloudRow row || row.File != other)
+                throw new InvalidOperationException("Cloud search missed the matching folder.");
+            view.Render(listing, [file]);
+            if (view.SearchText.Length != 0 || view.Files.Items.Count != 1)
+                throw new InvalidOperationException("Cached files inherited a previous folder filter.");
+            view.Render(listing with { Connected = false });
+            if (view.SearchPlaceholder.Length != 0)
+                throw new InvalidOperationException("Search remained available in connected services.");
+            results.Add("Cloud search matches folders and resets when the source changes");
         }
     }
 }

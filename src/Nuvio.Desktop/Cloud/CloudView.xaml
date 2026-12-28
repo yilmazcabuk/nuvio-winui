@@ -13,7 +13,7 @@
             <Setter Property="CornerRadius" Value="20"/>
         </Style>
     </UserControl.Resources>
-    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" RowSpacing="8" Padding="20,12">
+    <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="8" Padding="20,12">
         <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8" SizeChanged="FitHeader">
             <desktop:PageHeader x:Name="Header" Title="{loc:Label Key=LibrarySourceCloud}"/>
             <ComboBox Grid.Column="1" x:Name="Provider" AutomationProperties.Name="Provider" MinWidth="144"
@@ -31,24 +31,21 @@
                                  Content="{loc:Label Key=ComposeSettingsRootDownloadsTitle}"/>
             </InfoBar.ActionButton>
         </InfoBar>
-        <Grid Grid.Row="2" x:Name="Tools" Visibility="Collapsed" ColumnDefinitions="*,Auto,Auto"
-              ColumnSpacing="12" MaxWidth="940">
-            <TextBox x:Name="Search" PlaceholderText="Search files" AutomationProperties.Name="Search files"
-                     VerticalAlignment="Center" TextChanged="SearchChanged" MaxLength="256"/>
-            <Button Grid.Column="1" x:Name="CacheButton" Style="{StaticResource DialogAction}" Click="Debrid"
-                    AutomationProperties.AutomationId="CloudDebrid" Content="Debrid"/>
-            <Button Grid.Column="2" x:Name="RefreshButton" Style="{StaticResource Round}" Click="Refresh"
-                    AutomationProperties.Name="Refresh library" ToolTipService.ToolTip="Refresh library">
-                <FontIcon Glyph="&#xE72C;" FontSize="16"/>
-            </Button>
-        </Grid>
-        <Grid Grid.Row="3" ColumnDefinitions="*,Auto" ColumnSpacing="12" MaxWidth="940">
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="12" MaxWidth="940">
             <TextBlock x:Name="Status" TextWrapping="Wrap" VerticalAlignment="Center" IsTextSelectionEnabled="True"
                        Foreground="{StaticResource SecondaryText}" AutomationProperties.LiveSetting="Polite"/>
+            <StackPanel Grid.Column="1" x:Name="Tools" Visibility="Collapsed" Orientation="Horizontal" Spacing="12">
+                <Button x:Name="CacheButton" Style="{StaticResource DialogAction}" Click="Debrid"
+                        AutomationProperties.AutomationId="CloudDebrid" Content="Debrid"/>
+                <Button x:Name="RefreshButton" Style="{StaticResource Round}" Click="Refresh"
+                        AutomationProperties.Name="Refresh library" ToolTipService.ToolTip="Refresh library">
+                    <FontIcon Glyph="&#xE72C;" FontSize="16"/>
+                </Button>
+            </StackPanel>
             <Button Grid.Column="1" x:Name="Cancel" Style="{StaticResource DialogAction}" Content="{loc:Label Key=ActionCancel}"
                     Visibility="Collapsed" Click="CancelRequest"/>
         </Grid>
-        <StackPanel x:Name="Empty" Grid.Row="4" HorizontalAlignment="Center" VerticalAlignment="Center"
+        <StackPanel x:Name="Empty" Grid.Row="3" HorizontalAlignment="Center" VerticalAlignment="Center"
                     MaxWidth="430" Spacing="14" Visibility="Collapsed">
             <FontIcon Glyph="&#xE753;" FontSize="52" Foreground="{StaticResource SecondaryText}"/>
             <TextBlock x:Name="Heading" TextAlignment="Center" TextWrapping="Wrap" FontSize="25"
@@ -56,8 +53,8 @@
             <TextBlock x:Name="Hint" TextAlignment="Center" TextWrapping="Wrap" FontSize="16"
                        Foreground="{StaticResource SecondaryText}"/>
         </StackPanel>
-        <debrid:ConnectedServices x:Name="Services" Grid.Row="4" Visibility="Collapsed"/>
-        <ListView x:Name="Files" Grid.Row="4" MaxWidth="940" SelectionMode="None" Visibility="Collapsed">
+        <debrid:ConnectedServices x:Name="Services" Grid.Row="3" Visibility="Collapsed"/>
+        <ListView x:Name="Files" Grid.Row="3" MaxWidth="940" SelectionMode="None" Visibility="Collapsed">
             <ListView.ItemContainerStyle>
                 <Style TargetType="ListViewItem">
                     <Setter Property="HorizontalContentAlignment" Value="Stretch"/>

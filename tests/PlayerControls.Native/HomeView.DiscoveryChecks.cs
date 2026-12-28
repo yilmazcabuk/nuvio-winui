@@ -11,7 +11,7 @@ namespace Nuvio.Desktop.Home;
 
 public sealed partial class HomeView
 {
-    private async Task CheckDiscoveryAsync(ProfileServices profile, Action<bool, string> check)
+    private async Task CheckDiscoveryAsync(ProfileServices profile, TextBox query, Action<bool, string> check)
     {
         DesktopMotion.Reduced = true;
         Width = 541;
@@ -35,7 +35,7 @@ public sealed partial class HomeView
             Width = size.Item1;
             Height = size.Item2;
             UpdateLayout();
-            check(ResultGrid.ActualHeight > 100 && Query.ActualHeight > 0 && RecentQueries.Visibility == Visibility.Visible &&
+            check(ResultGrid.ActualHeight > 100 && query.ActualHeight > 0 && RecentQueries.Visibility == Visibility.Visible &&
                 ToggleFilters.Visibility == Visibility.Visible, $"Search keeps its query and poster viewport at {size}");
             ShowFilters(ToggleFilters, new());
             UpdateLayout();
@@ -49,7 +49,7 @@ public sealed partial class HomeView
                 tile.TransformToVisual(ResultGrid).TransformPoint(default).Y < ResultGrid.ActualHeight,
                 "Scrolling past tools reveals a real poster");
         }
-        Query.Text = "Folder only";
+        query.Text = "Folder only";
         await Task.Delay(80);
         check(model.Results.Count == 1 && model.Results[0].Name == "Folder only" &&
             model.SearchScope == UiStrings.Current[LabelKey.WindowsLocalResults], "Local search includes folder-only titles");
@@ -60,6 +60,16 @@ public sealed partial class HomeView
         for (var i = 0; i < 100 && !ShowAll.IsEnabled; i++) await Task.Delay(20);
         check(model.Results.Count == 4 && profile.Settings.Current.Filter == LibraryFilter.All &&
             ShowAll.Visibility == Visibility.Collapsed, "Resetting the watched filter restores saved titles");
+        query.Text = "Title 2";
+        await Task.Delay(80);
+        check(model.Results.Count == 1 && model.Results[0].Name == "Title 2" && RecentQueries.Visibility == Visibility.Collapsed,
+            "Library filters saved titles without showing catalog search history");
+        query.Text = "Folder only";
+        await Task.Delay(80);
+        check(model.Results.Count == 0, "Library excludes titles found only in Discovery");
+        query.Text = "";
+        await Task.Delay(80);
+        check(model.Results.Count == 4, "Clearing Library search restores all saved titles");
         await profile.Saved.AddAsync(new("first", "radio", "First"));
         await profile.Saved.AddAsync(new("second", "channel", "Second"));
         await model.ReloadAsync();

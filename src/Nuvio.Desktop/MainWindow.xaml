@@ -2,6 +2,7 @@
     x:Class="Nuvio.Desktop.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Nuvio.Desktop"
     xmlns:loc="using:Nuvio.Desktop.Localization"
     Title="Nuvio">
     <Grid x:Name="Root" Background="{StaticResource Surface}">
@@ -30,5 +31,9 @@
                 AutomationProperties.Name="{loc:Label Key=ActionBack}" ToolTipService.ToolTip="{loc:Label Key=ActionBack}">
             <FontIcon Glyph="&#xE830;" FontSize="16" IsTextScaleFactorEnabled="False" MirroredWhenRightToLeft="True"/>
         </Button>
+        <local:TitleBarSearchBox x:Name="TitleBarSearch" Visibility="Collapsed"/>
+        <ContentControl x:Name="TitleBarProfile" Visibility="Collapsed" IsTabStop="False" Width="48"
+                        HorizontalAlignment="Right" VerticalAlignment="Top" HorizontalContentAlignment="Center"
+                        VerticalContentAlignment="Center" IsEnabled="{Binding IsEnabled, ElementName=Overlay}"/>
     </Grid>
 </Window>

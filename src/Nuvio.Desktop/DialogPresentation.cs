@@ -25,6 +25,11 @@ internal static class DialogPresentation
         {
             dialog.Opened -= Opened;
             caption.PropertyChanged -= CaptionChanged;
+            if (caption.DialogSearch is { } search && ReferenceEquals(search.Page, dialog))
+            {
+                caption.SetDialogSearch(null);
+                (search.Field.Parent as Panel)?.Children.Remove(search.Field);
+            }
             if (backdrop != null)
             {
                 backdrop.Click -= Dismiss;
@@ -53,6 +58,12 @@ internal static class DialogPresentation
                 AutomationProperties.SetAccessibilityView(backdrop, AccessibilityView.Raw);
                 backdrop.Click += Dismiss;
                 layout.Children.Insert(0, backdrop);
+                if (dialog is ITitleBarSearch page)
+                {
+                    var field = new TitleBarSearchBox();
+                    layout.Children.Add(field);
+                    caption.SetDialogSearch((field, page));
+                }
             }
             caption.PropertyChanged += CaptionChanged;
             if (card != null) card.Margin = caption.Inset;

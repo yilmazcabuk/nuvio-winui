@@ -50,6 +50,7 @@ internal sealed partial class ProfileBrowser
         this.window = window;
         this.model = model;
         home = new HomeView(model, window.Id);
+        home.Avatar.Flyout.Opening += (_, _) => (CurrentPage as DetailsView)?.StopPreview();
         home.BackChanged += () => PageChanged?.Invoke();
         home.EnableTrailers(profile.Trailers, profile.Details);
         model.ContinuationChanged += id =>
@@ -78,7 +79,7 @@ internal sealed partial class ProfileBrowser
             var dialog = new PluginDialog(profile.Plugins, profile.Sync?.Providers, model.Lifetime) { XamlRoot = screen.XamlRoot };
             home.SetCovered(true);
             try { await home.ShowProfileDialogAsync(dialog); }
-            finally { if (!cancelled) home.SetCovered(false); }
+            finally { if (!cancelled && CurrentPage == null) home.SetCovered(false); }
         });
         home.DownloadsRequested += ShowDownloads;
         home.ProviderRequested += () => RunAsync(() => ConfigureAsync());
@@ -135,7 +136,7 @@ internal sealed partial class ProfileBrowser
             finally
             {
                 panel.Detach();
-                if (!cancelled) home.SetCovered(false);
+                if (!cancelled && CurrentPage == null) home.SetCovered(false);
             }
         });
     }

@@ -200,6 +200,8 @@
                         </StackPanel>
                         <TextBlock x:Name="ShuffleMessage" Visibility="Collapsed" TextWrapping="Wrap"
                                    Foreground="{StaticResource SecondaryText}" AutomationProperties.LiveSetting="Polite"/>
+                        <TextBlock x:Name="NoMatchingEpisodes" Visibility="Collapsed" TextWrapping="Wrap"
+                                   Foreground="{StaticResource SecondaryText}" AutomationProperties.LiveSetting="Polite"/>
                         <ListView x:Name="Cards" SelectionMode="None" IsItemClickEnabled="False" Height="300"
                                   ScrollViewer.HorizontalScrollMode="Enabled" ScrollViewer.VerticalScrollMode="Disabled"
                                   ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Disabled"

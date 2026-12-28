@@ -45,11 +45,12 @@ internal sealed class DownloadRow(Download item) : ObservableObject
     }
 }
 
-public sealed partial class DownloadsView : UserControl, IBackTarget
+public sealed partial class DownloadsView : UserControl, IBackTarget, ITitleBarSearch
 {
     private readonly DownloadQueue queue;
     private readonly ObservableCollection<DownloadRow> pending = [];
     private readonly ObservableCollection<DownloadRow> finished = [];
+    private IReadOnlyList<Download> downloads = [];
     private readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromMilliseconds(500) };
     private bool refreshing;
     private CancellationTokenSource? lifetime;
@@ -58,6 +59,21 @@ public sealed partial class DownloadsView : UserControl, IBackTarget
     public event Action? ToggleFullscreen;
     public event EventHandler? BackRequested;
     public event Action<PlaybackRequest>? PlayRequested;
+    public string SearchPlaceholder => ITitleBarSearch.Placeholder(UiStrings.Current[LabelKey.ComposeSettingsRootDownloadsTitle]);
+    public string SearchText { get; private set; } = "";
+
+    public void Search(string text)
+    {
+        SearchText = text;
+        Filter();
+        ContentList.ChangeView(null, 0, null, disableAnimation: true);
+    }
+
+    public void SubmitSearch()
+    {
+        var matches = pending.Count > 0 ? Active : Finished;
+        if (FocusManager.FindFirstFocusableElement(matches) is Control first) first.Focus(FocusState.Keyboard);
+    }
 
     public DownloadsView(DownloadQueue queue)
     {
@@ -152,23 +168,35 @@ public sealed partial class DownloadsView : UserControl, IBackTarget
         {
             var items = await queue.ListAsync(lifetime.Token);
             if (!IsLoaded) return;
-            Update(Active, pending, items.Where(item => item.Status != DownloadStatus.Completed));
-            Update(Finished, finished, items.Where(item => item.Status == DownloadStatus.Completed).Reverse());
-            Empty.Visibility = items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-            ContentList.Visibility = items.Count != 0 ? Visibility.Visible : Visibility.Collapsed;
-            Pending.Visibility = pending.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
-            Done.Visibility = finished.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
-            if (finished.Count > 0)
-            {
-                var count = UiStrings.Current.Count(CountKey.DownloadsTitles, finished.Count);
-                FinishedTitle.Text = $"{UiStrings.Current[LabelKey.DownloadsSectionDownloaded]} · {count}";
-            }
+            downloads = items;
+            Filter();
             if (items.Any(item => item.CanPause)) timer.Start();
             else timer.Stop();
         }
         catch (DownloadException error) { Report(error); }
         catch (OperationCanceledException) { }
         finally { refreshing = false; }
+    }
+
+    private void Filter()
+    {
+        var term = SearchText.Trim();
+        var matches = term.Length == 0 ? downloads :
+            downloads.Where(item => item.Session.Title.Contains(term, StringComparison.OrdinalIgnoreCase)).ToArray();
+        Update(Active, pending, matches.Where(item => item.Status != DownloadStatus.Completed));
+        Update(Finished, finished, matches.Where(item => item.Status == DownloadStatus.Completed).Reverse());
+        var empty = pending.Count + finished.Count == 0;
+        Empty.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
+        ContentList.Visibility = empty ? Visibility.Collapsed : Visibility.Visible;
+        EmptyTitle.Text = term.Length == 0 ? UiStrings.Current[LabelKey.DownloadsEmptyTitle] : ITitleBarSearch.NoResults;
+        EmptyHint.Visibility = term.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+        Pending.Visibility = pending.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+        Done.Visibility = finished.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+        if (finished.Count > 0)
+        {
+            var count = UiStrings.Current.Count(CountKey.DownloadsTitles, finished.Count);
+            FinishedTitle.Text = $"{UiStrings.Current[LabelKey.DownloadsSectionDownloaded]} · {count}";
+        }
     }
 
     private void Report(DownloadException error)

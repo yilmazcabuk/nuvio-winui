@@ -114,7 +114,7 @@
         <ScrollViewer x:Name="Preferences" Grid.Column="1" Grid.RowSpan="2" VerticalScrollBarVisibility="Auto"
                       HorizontalScrollMode="Disabled" IsTabStop="False" HorizontalContentAlignment="Stretch">
         <StackPanel x:Name="Fields" Spacing="12" Margin="8,8,14,12">
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <Grid x:Name="ProfileSummary" ColumnDefinitions="*,Auto" ColumnSpacing="12">
                 <StackPanel VerticalAlignment="Center" Spacing="3">
                     <TextBlock x:Name="WatchingAs" Style="{StaticResource Label}" TextTrimming="CharacterEllipsis" MaxLines="2"/>
                     <TextBlock x:Name="SaveHint" Style="{StaticResource Description}" Text="{loc:Label Key=SettingsSaveHint}"/>
@@ -128,8 +128,10 @@
                            Text="{loc:Label Key=SettingsSaveFailed}"/>
                 <Button Content="{loc:Label Key=UsenetRankingDiscard}" Click="Discard" AutomationProperties.AutomationId="SettingsDiscard"/>
             </StackPanel>
+            <TextBlock x:Name="NoResults" Visibility="Collapsed" Style="{StaticResource GroupTitle}"
+                       AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="SettingsNoResults"/>
             <TextBlock x:Name="AppearanceSection" Style="{StaticResource GroupTitle}" Text="{loc:Label Key=SettingsAppearanceTitle}" AutomationProperties.HeadingLevel="Level2"/>
-            <Border Style="{StaticResource Card}">
+            <Border x:Name="AppearanceCard" Style="{StaticResource Card}">
                 <StackPanel>
                     <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="0,9">
                         <TextBlock x:Name="ThemeLabel" Style="{StaticResource Label}" Text="{loc:Label Key=SettingsAppearanceSectionTheme}"/>
@@ -160,7 +162,7 @@
                 </StackPanel>
             </Border>
             <TextBlock x:Name="HomeSection" Style="{StaticResource GroupTitle}" Text="{loc:Label Key=ComposeNavHome}" AutomationProperties.HeadingLevel="Level2"/>
-            <Border Style="{StaticResource Card}">
+            <Border x:Name="HomeCard" Style="{StaticResource Card}">
                 <StackPanel>
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="0,9">
                         <StackPanel VerticalAlignment="Center" Spacing="3">
@@ -189,7 +191,7 @@
                 </StackPanel>
             </Border>
             <TextBlock x:Name="ContinueWatchingSection" Style="{StaticResource GroupTitle}" Text="{loc:Label Key=ComposeSettingsPageContinueWatching}" AutomationProperties.HeadingLevel="Level2"/>
-            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+            <Grid x:Name="WatchStyles" ColumnDefinitions="*,*,*" ColumnSpacing="10">
                 <Button Grid.Column="0" x:Name="StyleCard" Style="{StaticResource NuvioButton}" Height="Auto"
                         Padding="8" CornerRadius="12" Click="ChooseStyle" AutomationProperties.Name="{loc:Label Key=SettingsContinueWatchingStyleCard}"
                         AutomationProperties.AutomationId="WatchStyleCard" HorizontalContentAlignment="Stretch">
@@ -263,7 +265,7 @@
                     </Grid>
                 </Button>
             </Grid>
-            <Border Style="{StaticResource Card}">
+            <Border x:Name="WatchCard" Style="{StaticResource Card}">
                 <StackPanel>
                     <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" ColumnSpacing="10" Padding="0,10">
                         <StackPanel Spacing="3" VerticalAlignment="Center">
@@ -337,7 +339,7 @@
                 </StackPanel>
             </Border>
             <TextBlock x:Name="LibrarySection" Style="{StaticResource GroupTitle}" Text="{loc:Label Key=ComposeNavLibrary}" AutomationProperties.HeadingLevel="Level2"/>
-            <Border Style="{StaticResource Card}">
+            <Border x:Name="LibraryCard" Style="{StaticResource Card}">
                 <StackPanel>
                     <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="0,9">
                         <TextBlock x:Name="SortLabel" Style="{StaticResource Label}" Text="{loc:Label Key=SettingsSortTitles}"/>
@@ -353,7 +355,7 @@
                 </StackPanel>
             </Border>
             <TextBlock x:Name="SearchSection" Style="{StaticResource GroupTitle}" Text="{loc:Label Key=ComposeNavSearch}" AutomationProperties.HeadingLevel="Level2"/>
-            <Border Style="{StaticResource Card}">
+            <Border x:Name="SearchCard" Style="{StaticResource Card}">
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="0,9">
                     <StackPanel Spacing="3">
                         <TextBlock x:Name="SearchLabel" Style="{StaticResource Label}" Text="{loc:Label Key=SettingsContentDiscoveryRecentSearches}"/>
@@ -365,7 +367,7 @@
                 </Grid>
             </Border>
             <TextBlock x:Name="PlaybackSection" Style="{StaticResource GroupTitle}" Text="{loc:Label Key=ComposeSettingsPagePlayback}" AutomationProperties.HeadingLevel="Level2"/>
-            <Border Style="{StaticResource Card}">
+            <Border x:Name="PlaybackCard" Style="{StaticResource Card}">
                 <StackPanel>
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="0,9">
                         <TextBlock x:Name="FullscreenLabel" Style="{StaticResource Label}" Text="{loc:Label Key=SettingsStartFullscreen}"/>
@@ -428,7 +430,7 @@
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
                     <Button x:Name="ImportButton" Style="{StaticResource SettingsAction}" CornerRadius="14"
                             Content="{loc:Label Key=SettingsImport}" Click="Import" AutomationProperties.AutomationId="SettingsImport"/>
-                    <Button Grid.Column="1" Style="{StaticResource SettingsAction}" CornerRadius="14"
+                    <Button x:Name="ExportButton" Grid.Column="1" Style="{StaticResource SettingsAction}" CornerRadius="14"
                             Content="{loc:Label Key=SettingsExport}" Click="Export" AutomationProperties.AutomationId="SettingsExport"/>
                 </Grid>
                 <TextBlock x:Name="TransferNotice" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" Visibility="Collapsed"/>
