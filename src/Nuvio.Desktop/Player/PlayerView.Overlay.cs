@@ -78,7 +78,7 @@ public sealed partial class PlayerView
         bool inSegment = state.CanSeek && _skip != null && state.Position >= _skip.Start && state.Position < _skip.End;
         _overlay.Update(now, !state.IsPaused, pinned, inSegment && !loading, !loading && GuideLabel.Text.Length > 0);
         ApplyChrome();
-        Show(PauseInfo, _overlay.ShowPauseInfo && !_compact);
+        Show(PauseInfo, _overlay.ShowPauseInfo && !_compact && _subtitleMenu == null);
         Show(Guide, _overlay.ShowGuide && !_compact && !MenuOpen);
         Show(SkipPrompt, _overlay.ShowSkip && !_locked && !MenuOpen);
         if (_overlay.ShowSkip && _overlay.Animate) SkipProgress.Value = _overlay.SkipProgress;
@@ -94,7 +94,8 @@ public sealed partial class PlayerView
         if (MenuOpen && now >= _nextMenuUpdate)
         {
             _nextMenuUpdate = now + 250;
-            RefreshTrackList();
+            RefreshAudioTracks();
+            _subtitleMenu?.RefreshTracks();
             RefreshResolution();
         }
     }
@@ -128,9 +129,11 @@ public sealed partial class PlayerView
     private void PositionCaptions()
     {
         double bottom = _compact ? 6 : Math.Max(14, ActualHeight * .055);
-        if (Chrome.IsHitTestVisible) bottom = Math.Min(ActualHeight * .46, Footer.ActualHeight + Footer.Margin.Bottom + 12);
-        Captions.Margin = _topCaptions ? new Thickness(12, Chrome.IsHitTestVisible ? 78 : 12, 12, 0)
-            : new Thickness(12, 0, 12, bottom);
+        bool transport = Chrome.IsHitTestVisible && _subtitleMenu == null;
+        if (transport) bottom = Math.Min(ActualHeight * .46, Footer.ActualHeight + Footer.Margin.Bottom + 12);
+        double inset = _subtitleMenu != null && ActualWidth >= SubtitleCard.Width + 320 ? SubtitleCard.Width + 24 : 12;
+        Captions.Margin = _topCaptions ? new Thickness(12, transport ? 78 : 12, inset, 0)
+            : new Thickness(12, 0, inset, bottom);
         SkipPrompt.Margin = new Thickness(10, 0, 16, bottom);
         ResizeCaptions();
     }
@@ -145,6 +148,7 @@ public sealed partial class PlayerView
     private void ArrangeControls()
     {
         var width = ActualWidth;
+        ArrangeSubtitleMenu();
         var layout = PlayerLayout.For(width, ActualHeight);
         Header.Margin = new Thickness(0, layout.Inset, layout.Side, 0);
         Footer.Margin = new Thickness(layout.Side, 0, layout.Side, layout.Inset);

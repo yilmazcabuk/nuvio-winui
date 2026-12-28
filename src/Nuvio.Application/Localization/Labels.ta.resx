@@ -632,4 +632,12 @@
   <data name="ComposePlayerNoSubtitlesFound" xml:space="preserve"><value>வசன வரிகள் எதுவும் கிடைக்கவில்லை</value></data>
   <data name="StreamsLoadingSubtitles" xml:space="preserve"><value>துணைநிரல்களிலிருந்து வசன வரிகளை ஏற்றுகிறது…</value></data>
   <data name="PlayerExternalDownloadingSubtitles" xml:space="preserve"><value>வசன வரிகளைப் பதிவிறக்குகிறது…</value></data>
+  <data name="WindowsSubtitlePrimary" xml:space="preserve"><value>முதன்மை</value></data>
+  <data name="WindowsSubtitleSecondary" xml:space="preserve"><value>இரண்டாம்</value></data>
+  <data name="WindowsSubtitleEmbedded" xml:space="preserve"><value>உட்பொதிந்தவை</value></data>
+  <data name="WindowsSubtitleForced" xml:space="preserve"><value>கட்டாயம்</value></data>
+  <data name="WindowsSearchSubtitles" xml:space="preserve"><value>வசன வரிகளைத் தேடு</value></data>
+  <data name="WindowsSubtitleTimingShort" xml:space="preserve"><value>நேரம்</value></data>
+  <data name="WindowsSubtitleTracksShort" xml:space="preserve"><value>தடங்கள்</value></data>
+  <data name="WindowsSubtitleSample" xml:space="preserve"><value>ஒவ்வொரு கதையும் எங்கோ தொடங்குகிறது.</value></data>
 </root>

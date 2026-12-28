@@ -636,4 +636,12 @@
   <data name="ComposePlayerNoSubtitlesFound" xml:space="preserve"><value>Субтитрів не знайдено</value></data>
   <data name="StreamsLoadingSubtitles" xml:space="preserve"><value>Завантаження субтитрів з аддонів…</value></data>
   <data name="PlayerExternalDownloadingSubtitles" xml:space="preserve"><value>Завантаження субтитрів…</value></data>
+  <data name="WindowsSubtitlePrimary" xml:space="preserve"><value>Основні</value></data>
+  <data name="WindowsSubtitleSecondary" xml:space="preserve"><value>Другі</value></data>
+  <data name="WindowsSubtitleEmbedded" xml:space="preserve"><value>Вбудовані</value></data>
+  <data name="WindowsSubtitleForced" xml:space="preserve"><value>Примусові</value></data>
+  <data name="WindowsSearchSubtitles" xml:space="preserve"><value>Пошук субтитрів</value></data>
+  <data name="WindowsSubtitleTimingShort" xml:space="preserve"><value>Синхронізація</value></data>
+  <data name="WindowsSubtitleTracksShort" xml:space="preserve"><value>Доріжки</value></data>
+  <data name="WindowsSubtitleSample" xml:space="preserve"><value>Кожна історія десь починається.</value></data>
 </root>

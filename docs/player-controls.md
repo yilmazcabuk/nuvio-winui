@@ -12,7 +12,17 @@ The [WinUI player](../src/Nuvio.Desktop/Player/PlayerView.xaml) keeps the origin
 | F, F11, P, Escape | Toggle fullscreen or picture in picture. Escape dismisses menus, unlocks controls or restores the presenter before leaving. |
 | Controller | Shoulders jump. A plays or pauses on the video. Y toggles fullscreen. Menu opens settings. B goes back. Native controls handle directional focus and activation. |
 | Video settings | Choose speed, crop, hardware decoding where exposed, reduced motion, the pause title and hold behavior. Compact layouts keep actions in this menu. |
-| Subtitles and audio | Switch embedded or sidecar tracks, choose files, set delay, choose two text subtitle layers, edit fonts and color per layer, or adjust size, placement and shading together. [Timing and auto-sync](alignment.md) operates on the primary track. |
+| Subtitles and audio | Select embedded tracks or local files and adjust each delay independently. In a narrow window, open **Video settings** to reach both menus. |
+
+### Subtitles
+
+The WinUI player shows [track selection](reference/winui/subtitle-tracks.png), [appearance](reference/winui/subtitle-appearance.png) and [timing](reference/winui/subtitle-timing.png) in the same side panel. These captures use the native test player with sample tracks at 150% display scale.
+
+Choose **Primary** or **Secondary** at the top of the panel. Both show the current language or **Off**. The second line lists only compatible text tracks. Choosing a primary track closes the menu. The second line keeps the panel open while the player confirms the selection.
+
+**Tracks** shows the source and forced flag for each track. Lists with five or more tracks include a search box for languages, codes and filenames. Use the file button to add an SRT, VTT, ASS or SSA file. For supported catalog videos, **Add-ons** looks up languages on demand. Search includes providers and release names across all pages. Opening a language with several releases shows the choices before downloading.
+
+**Appearance** previews the font and color for the selected line. Size, placement and background apply to both. **Timing** adjusts the current line and offers [auto-sync](alignment.md) on the primary line. Short windows move these actions to the clock and typography icons in the header. Use the back arrow to return to the list or Escape to return to playback.
 
 Video brightness persists per profile. The RTX setting applies to the current video. A saved track match takes priority over the profile language defaults when opening a title. The video renderer may retain embedded formatting on ASS and SSA. Picture-based captions have no WinUI text styling. An optional skip button requires a supplied interval or a recognized opening chapter with a following boundary within three minutes. No skip is automatic. External handoff requires an eligible local file. Provider switching, the next episode and certification text depend on the source and available metadata.
 

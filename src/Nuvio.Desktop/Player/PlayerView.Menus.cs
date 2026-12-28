@@ -47,28 +47,52 @@ public sealed partial class PlayerView
 
     private void OpenExternal(object sender, RoutedEventArgs args) => _external?.Invoke();
 
-    private void OpenMenu(string title, object? from = null)
+    private void ClearMenu()
     {
-        CancelHold();
+        _panelAnimation?.Stop();
         _operation?.Cancel();
         _operation = null;
-        bool opening = !MenuOpen;
-        if (opening) _returnTo = from is Button { FocusState: FocusState.Keyboard } focused ? focused : null;
-        Reveal();
         _resolution = null;
         _resolutionStatus = null;
         PanelRows.Children.Clear();
         _trackRows = null;
-        _secondLineStatus = null;
-        AlignmentHost.Content = null;
-        AlignmentHost.Visibility = Visibility.Collapsed;
-        PanelCard.Visibility = Visibility.Visible;
+        if (_subtitleMenu != null)
+        {
+            _subtitleMenu.CancelRequest();
+            _subtitleMenu = null;
+            SubtitleCard.Child = null;
+            SubtitleCard.Visibility = Visibility.Collapsed;
+            Chrome.Visibility = Visibility.Visible;
+            PositionCaptions();
+        }
+    }
+
+    private void OpenMenu(string title, object? from = null, SubtitleMenu? subtitles = null)
+    {
+        CancelHold();
+        bool opening = !MenuOpen;
+        if (opening) _returnTo = from is Button { FocusState: FocusState.Keyboard } focused ? focused : null;
+        Reveal();
+        ClearMenu();
+        PanelCard.Visibility = VisibleWhen(subtitles == null);
         Modal.Visibility = Visibility.Visible;
-        PanelTitle.Text = title;
-        PanelScroll.ChangeView(null, 0, null, true);
-        ClosePanel.Focus(_returnTo != null ? FocusState.Keyboard : FocusState.Programmatic);
-        _panelAnimation?.Stop();
-        if (_overlay.Animate) _panelAnimation = opening ? EnterPanel() : FadeIn(PanelRows);
+        var focus = _returnTo != null ? FocusState.Keyboard : FocusState.Programmatic;
+        if (subtitles == null)
+        {
+            PanelTitle.Text = title;
+            PanelScroll.ChangeView(null, 0, null, true);
+            ClosePanel.Focus(focus);
+        }
+        else
+        {
+            SubtitleCard.Child = _subtitleMenu = subtitles;
+            Chrome.Visibility = Visibility.Collapsed;
+            ArrangeSubtitleMenu();
+            PositionCaptions();
+            SubtitleCard.Visibility = Visibility.Visible;
+            subtitles.FocusClose(focus);
+        }
+        if (_overlay.Animate) _panelAnimation = opening ? EnterPanel() : FadeIn(subtitles == null ? PanelRows : SubtitleCard);
     }
 
     private void CloseMenu(object sender, RoutedEventArgs args) => CloseMenu();
@@ -77,15 +101,7 @@ public sealed partial class PlayerView
     private void CloseMenu()
     {
         if (Modal.Visibility != Visibility.Visible) return;
-        _operation?.Cancel();
-        _operation = null;
-        _panelAnimation?.Stop();
-        _trackRows = null;
-        _secondLineStatus = null;
-        _resolution = null;
-        _resolutionStatus = null;
-        PanelRows.Children.Clear();
-        AlignmentHost.Content = null;
+        ClearMenu();
         Modal.Visibility = Visibility.Collapsed;
         if (_detached) return;
         Reveal();

@@ -632,4 +632,12 @@
   <data name="ComposePlayerNoSubtitlesFound" xml:space="preserve"><value>کوئی سب ٹائٹل نہیں ملا</value></data>
   <data name="StreamsLoadingSubtitles" xml:space="preserve"><value>Addons سے سب ٹائٹلز لوڈ کیے جا رہے ہیں…</value></data>
   <data name="PlayerExternalDownloadingSubtitles" xml:space="preserve"><value>سب ٹائٹلز ڈاؤن لوڈ کیے جا رہے ہیں…</value></data>
+  <data name="WindowsSubtitlePrimary" xml:space="preserve"><value>بنیادی</value></data>
+  <data name="WindowsSubtitleSecondary" xml:space="preserve"><value>ثانوی</value></data>
+  <data name="WindowsSubtitleEmbedded" xml:space="preserve"><value>شامل شدہ</value></data>
+  <data name="WindowsSubtitleForced" xml:space="preserve"><value>لازمی</value></data>
+  <data name="WindowsSearchSubtitles" xml:space="preserve"><value>سب ٹائٹلز تلاش کریں</value></data>
+  <data name="WindowsSubtitleTimingShort" xml:space="preserve"><value>ٹائمنگ</value></data>
+  <data name="WindowsSubtitleTracksShort" xml:space="preserve"><value>ٹریکس</value></data>
+  <data name="WindowsSubtitleSample" xml:space="preserve"><value>ہر کہانی کہیں نہ کہیں سے شروع ہوتی ہے۔</value></data>
 </root>

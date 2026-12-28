@@ -628,4 +628,12 @@ public enum LabelKey
     ComposePlayerNoSubtitlesFound,
     StreamsLoadingSubtitles,
     PlayerExternalDownloadingSubtitles,
+    WindowsSubtitlePrimary,
+    WindowsSubtitleSecondary,
+    WindowsSubtitleEmbedded,
+    WindowsSubtitleForced,
+    WindowsSearchSubtitles,
+    WindowsSubtitleTimingShort,
+    WindowsSubtitleTracksShort,
+    WindowsSubtitleSample,
 }

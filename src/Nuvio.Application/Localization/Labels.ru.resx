@@ -636,4 +636,12 @@
   <data name="ComposePlayerNoSubtitlesFound" xml:space="preserve"><value>Субтитры не найдены</value></data>
   <data name="StreamsLoadingSubtitles" xml:space="preserve"><value>Загрузка субтитров из аддонов…</value></data>
   <data name="PlayerExternalDownloadingSubtitles" xml:space="preserve"><value>Загрузка субтитров…</value></data>
+  <data name="WindowsSubtitlePrimary" xml:space="preserve"><value>Основные</value></data>
+  <data name="WindowsSubtitleSecondary" xml:space="preserve"><value>Вторые</value></data>
+  <data name="WindowsSubtitleEmbedded" xml:space="preserve"><value>Встроенные</value></data>
+  <data name="WindowsSubtitleForced" xml:space="preserve"><value>Принудительные</value></data>
+  <data name="WindowsSearchSubtitles" xml:space="preserve"><value>Поиск субтитров</value></data>
+  <data name="WindowsSubtitleTimingShort" xml:space="preserve"><value>Синхронизация</value></data>
+  <data name="WindowsSubtitleTracksShort" xml:space="preserve"><value>Дорожки</value></data>
+  <data name="WindowsSubtitleSample" xml:space="preserve"><value>У каждой истории есть начало.</value></data>
 </root>

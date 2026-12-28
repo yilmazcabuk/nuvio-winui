@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using Nuvio.Application.Localization;
 using Nuvio.Application.Player.Controls;
 using Nuvio.Domain.Streams;
@@ -13,6 +14,31 @@ namespace Nuvio.Desktop.Player;
 /// <summary>Compiled into the isolated test build only. Exercise the native visual tree on its UI thread.</summary>
 public sealed partial class PlayerView
 {
+    private FrameworkElement? FindSubtitleControl(string id)
+    {
+        UpdateLayout();
+        return Find(SubtitleCard);
+
+        FrameworkElement? Find(DependencyObject parent)
+        {
+            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+            {
+                var child = VisualTreeHelper.GetChild(parent, i);
+                if (child is FrameworkElement item)
+                {
+                    if (item.Visibility == Visibility.Collapsed) continue;
+                    if (AutomationProperties.GetAutomationId(item) == id) return item;
+                }
+                if (Find(child) is { } match) return match;
+            }
+            return null;
+        }
+    }
+
+    private bool HasSubtitleControl(string id) => FindSubtitleControl(id) != null;
+    private T SubtitleControl<T>(string id) where T : FrameworkElement => FindSubtitleControl(id) as T
+        ?? throw new InvalidOperationException($"Missing {typeof(T).Name} {id}");
+
     internal async Task CheckInteractionsAsync(MediaFixture media, List<string> results)
     {
         _timer.Stop();
@@ -37,16 +63,16 @@ public sealed partial class PlayerView
         }
 
         RenderFrame(Environment.TickCount64);
-        OpenTracks(Audio, TrackKind.Audio);
+        ShowAudio(Audio, new RoutedEventArgs());
         var tracks = _trackRows!;
         var original = tracks.Children[0];
-        RefreshTrackList();
+        RefreshAudioTracks();
         bool unchanged = original == tracks.Children[0];
         media.SelectAudio(3);
-        RefreshTrackList();
+        RefreshAudioTracks();
         bool selected = original != tracks.Children[0];
         media.AudioTracks = new[] { media.AudioTracks[1] };
-        RefreshTrackList();
+        RefreshAudioTracks();
         Check(unchanged && selected && tracks.Children.Count == 1, "Tracks retain, reselect, remove");
         CloseMenu();
 
@@ -54,45 +80,119 @@ public sealed partial class PlayerView
             ToolTipService.GetToolTip(PlayPause) as string == strings[LabelKey.WindowsPlayPause] &&
             ToolTipService.GetToolTip(Mute) as string == $"{strings[LabelKey.WindowsMuteUnmute]} (M)",
             "Transport help uses the active UI language");
-        OpenTracks(Subtitles, TrackKind.Primary);
-        var second = PanelRows.Children.OfType<Button>().First();
-        Check(AutomationProperties.GetName(second) == strings[LabelKey.WindowsSecondSubtitles] &&
-            AutomationProperties.GetName(_trackRows!.Children[0]) ==
-                strings.Format(LabelKey.WindowsSelected, strings[LabelKey.ComposeActionOff]),
-            "Track choices announce the secondary layer and current selection");
+        Task ClickSubtitle(string id) => Invoke(SubtitleControl<Button>(id));
+        ShowSubtitles(Subtitles, new RoutedEventArgs());
+        var second = SubtitleControl<ChoiceButton>("SubtitleSecondary");
+        Check(!second.Selected && AutomationProperties.GetName(second).Contains(strings[LabelKey.WindowsSecondSubtitles]) &&
+            AutomationProperties.GetName(SubtitleControl<Button>("SubtitleOff")) ==
+                strings.Format(LabelKey.WindowsSelected, strings[LabelKey.ComposeActionOff]) &&
+            !HasSubtitleControl("SubtitleAddons") && HasSubtitleControl("SubtitleFile"),
+            "Layer controls announce the current selection and omit unavailable providers");
         await Invoke(second);
-        var adjustments = PanelRows.Children.OfType<StackPanel>().Single(panel => panel.Orientation == Orientation.Horizontal);
-        var earlier = (Button)adjustments.Children[0];
+        await ClickSubtitle("SubtitleTiming");
+        var earlier = SubtitleControl<Button>("SubtitleDelay-100");
         await Invoke(earlier);
         string offset = strings.IsRightToLeft ? "\u200e-100\u200e" : "-100";
-        Check(PanelTitle.Text == strings[LabelKey.WindowsSecondSubtitles] &&
-            PanelRows.Children.OfType<TextBlock>().Any(line => line.Text == strings.Format(LabelKey.WindowsDelay, offset)) &&
+        Check(SubtitleControl<TextBlock>("SubtitleDelay").Text == strings.Format(LabelKey.WindowsDelay, offset) &&
             earlier.FlowDirection == FlowDirection.LeftToRight && media.SecondarySubtitleDelay.TotalMilliseconds == -100 &&
-            media.SubtitleDelay == TimeSpan.Zero, "Signed secondary delay stays readable and independent");
-        await Invoke((Button)adjustments.Children[1]);
-        await Invoke(PanelRows.Children.OfType<Button>().Single(button =>
-            AutomationProperties.GetName(button) == strings[LabelKey.SettingsAppearanceTitle]));
-        var colors = PanelRows.Children.OfType<ComboBox>().Single(box =>
-            AutomationProperties.GetName(box) == strings[LabelKey.SettingsPlaybackSubtitleTextColor]);
-        var originalColor = colors.SelectedIndex;
-        colors.SelectedIndex = 2;
-        Check(PanelTitle.Text == strings[LabelKey.WindowsSubtitleAppearance] &&
-            colors.Items[2] as string == strings[LabelKey.WindowsCyan] &&
-            ((Microsoft.UI.Xaml.Media.SolidColorBrush)SecondaryCaption.Foreground).Color == Microsoft.UI.Colors.Cyan &&
-            media.SecondarySubtitleDelay == TimeSpan.Zero, "Localized caption colors keep their layer and value");
-        colors.SelectedIndex = originalColor;
+            media.SubtitleDelay == TimeSpan.Zero && !HasSubtitleControl("TimingReference"),
+            "Signed secondary delay stays readable and independent");
+        await ClickSubtitle("SubtitleDelay0");
+        await ClickSubtitle("SubtitlePrimary");
+        Check(HasSubtitleControl("TimingReference") && HasSubtitleControl("FindTiming") && HasSubtitleControl("SpeechModel"),
+            "Primary timing exposes auto-sync and speech controls");
+        await ClickSubtitle("SubtitleSecondary");
+        await ClickSubtitle("SubtitleBack");
+        await ClickSubtitle("SubtitleAppearance");
+        var originalColor = SecondaryCaption.Foreground;
+        var cyan = SubtitleControl<ChoiceButton>("SubtitleColorCyan");
+        await Invoke(cyan);
+        var sample = SubtitleControl<TextBlock>("SubtitlePreview");
+        Check(cyan.Selected && cyan.Label == strings[LabelKey.WindowsCyan] &&
+            ((SolidColorBrush)SecondaryCaption.Foreground).Color == Microsoft.UI.Colors.Cyan &&
+            ((SolidColorBrush)PrimaryCaption.Foreground).Color == Microsoft.UI.Colors.White &&
+            sample.Foreground == SecondaryCaption.Foreground && media.SecondarySubtitleDelay == TimeSpan.Zero,
+            "Localized swatches update only the active layer and live preview");
+        SecondaryCaption.Foreground = originalColor;
+        var scale = SubtitleControl<Slider>("SubtitleScale");
+        scale.Value = 1.4;
+        SubtitleControl<ToggleSwitch>("SubtitleTop").IsOn = true;
+        Check(PrimaryCaption.FontSize == SecondaryCaption.FontSize && sample.FontSize > 24 &&
+            Captions.VerticalAlignment == VerticalAlignment.Top, "Size and placement apply to both lines and the preview");
+        scale.Value = 1;
+        SubtitleControl<ToggleSwitch>("SubtitleTop").IsOn = false;
         CloseMenu();
 
-        media.SubtitleTracks = (Nuvio.Application.Player.PlaybackTrack[])[new(4, "Embedded", "de") { SupportsSecondLine = false }, new(-1, "Sidecar", "fr", true)];
-        OpenTracks(Subtitles, TrackKind.Secondary);
-        Check(_trackRows!.Children.Count == 2 && AutomationProperties.GetAutomationId(_trackRows.Children[1]) == "SecondaryTrack-1" &&
-            _secondLineStatus?.Text == strings[LabelKey.WindowsSecondSubtitleLocal], "Second line offers only supported text tracks");
+        media.SubtitleTracks = (Nuvio.Application.Player.PlaybackTrack[])[
+            new(4, "Embedded", "de") { SupportsSecondLine = false }, new(-1, "Sidecar", "fr", true),
+            new(3, "English SDH", "eng"), new(2, "Turkish", "tur", IsForced: true), new(5, "Spanish", "es")];
+        ShowSubtitles(Subtitles, new RoutedEventArgs());
+        var filter = SubtitleControl<TextBox>("SubtitleSearch");
+        filter.Text = "SDH";
+        await Task.Delay(60);
+        Check(SubtitleControl<ChoiceButton>("PrimaryTrack3").Label == UiStrings.LanguageName("en") &&
+            !HasSubtitleControl("PrimaryTrack4") && !HasSubtitleControl("SubtitleOff"),
+            "Filtering uses track details and resolves three-letter languages");
+        filter.Text = "nomatch";
+        await Task.Delay(60);
+        Check(SubtitleControl<TextBlock>("SubtitleStatus").Text == strings[LabelKey.ComposePlayerNoSubtitlesFound],
+            "A filter with no matches reports an empty result");
+        filter.Text = "";
+        await Task.Delay(60);
+        Check(AutomationProperties.GetHelpText(SubtitleControl<Button>("PrimaryTrack2")).Contains(strings[LabelKey.WindowsSubtitleForced]),
+            "Forced tracks are labeled even if the title omits the flag");
+        await ClickSubtitle("PrimaryTrack3");
+        Check(!MenuOpen && media.SubtitleId == 3, "Selecting the primary track returns to the player");
+        Subtitles.Focus(FocusState.Keyboard);
+        ShowSubtitles(Subtitles, new RoutedEventArgs());
+        SubtitleControl<TextBox>("SubtitleSearch").Focus(FocusState.Keyboard);
+        Check(Chrome.Visibility == Visibility.Collapsed && !RouteKey(VirtualKey.M) &&
+            !RouteWheel(false, 1, false, false, false), "Search keeps keyboard shortcuts and the wheel away from playback");
+        RouteKey(VirtualKey.Escape);
+        await Task.Delay(80);
+        Check(!MenuOpen && Chrome.Visibility == Visibility.Visible && Subtitles.FocusState == FocusState.Keyboard,
+            "Escape restores keyboard focus to the subtitle opener");
+        ShowSubtitles(Subtitles, new RoutedEventArgs());
+        await ClickSubtitle("SubtitleSecondary");
+        var sidecar = SubtitleControl<ChoiceButton>("SecondaryTrack-1");
+        Check(!HasSubtitleControl("SecondaryTrack4") &&
+            SubtitleControl<TextBlock>("SubtitleHint").Text == strings[LabelKey.WindowsSecondSubtitleLocal],
+            "Second line offers only supported text tracks");
+        await Invoke(sidecar);
+        _subtitleMenu!.RefreshTracks();
+        Check(sidecar.Selected && sidecar == SubtitleControl<ChoiceButton>("SecondaryTrack-1") &&
+            media.SecondarySubtitleId == -1 && media.SubtitleId == 3,
+            "Secondary confirmation keeps its row and the primary selection");
+        media.SubtitleTracks = media.SubtitleTracks.Append(new(-2, "Another file", "es", true)).ToArray();
+        _subtitleMenu.RefreshTracks();
+        Check(HasSubtitleControl("SecondaryTrack-2") && sidecar == SubtitleControl<ChoiceButton>("SecondaryTrack-1"),
+            "New local files append without replacing the active subtitle row");
         media.SecondarySubtitleFailed = true;
-        RefreshTrackList();
-        Check(_secondLineStatus?.Text == strings[LabelKey.WindowsSecondSubtitleFailed], "Failed replacement reports a recovery hint");
+        _subtitleMenu.RefreshTracks();
+        Check(SubtitleControl<TextBlock>("SubtitleHint").Text == strings[LabelKey.WindowsSecondSubtitleFailed],
+            "Failed replacement reports a recovery hint");
         DismissModal(ModalShade, null!);
         Check(!MenuOpen, "Tapping the modal shade closes the player panel");
         media.SecondarySubtitleFailed = false;
+        Width = 380;
+        Height = 338;
+        UpdateLayout();
+        ShowSubtitles(PlayerSettings, new RoutedEventArgs());
+        var compactTool = SubtitleControl<Button>("SubtitleTiming");
+        Check(SubtitleCard.ActualHeight <= ActualHeight - 23 && SubtitleCard.ActualWidth <= ActualWidth - 23 &&
+            compactTool.ActualWidth >= 40, "Short windows keep subtitle tools and the track list within the player");
+        await ClickSubtitle("SubtitleAppearance");
+        Width = 900;
+        Height = 660;
+        UpdateLayout();
+        await ClickSubtitle("SubtitleBack");
+        Check(SubtitleControl<Button>("SubtitleTiming") != compactTool && HasSubtitleControl("PrimaryTrack3"),
+            "Resize while editing restores the full toolbar and the active layer");
+        await ClickSubtitle("SubtitleOff");
+        Check(!MenuOpen && media.SubtitleId == null && media.SecondarySubtitleId == -1, "Off changes only the chosen layer");
+        Width = Height = double.NaN;
+        UpdateLayout();
+        media.SelectSubtitle(null, true);
         media.SubtitleTracks = [];
         await CheckAddonSubtitlesAsync(media, Invoke, Check);
 
@@ -212,7 +312,7 @@ public sealed partial class PlayerView
         Mute.Focus(FocusState.Keyboard);
         await Task.Delay(80);
         Check(fast && restored && media.Rate == 1.25, $"Hold restores speed on release or blur ({fast}, {restored}, {media.Rate})");
-        OpenTracks(Audio, TrackKind.Audio);
+        ShowAudio(Audio, new RoutedEventArgs());
         Check(!RouteWheel(false, 1, false, true, false) && _seekAt == 0, "Panel wheel does not seek");
         CloseMenu();
 

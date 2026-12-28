@@ -630,4 +630,12 @@
   <data name="ComposePlayerNoSubtitlesFound" xml:space="preserve"><value>未找到字幕</value></data>
   <data name="StreamsLoadingSubtitles" xml:space="preserve"><value>正在从扩展加载字幕…</value></data>
   <data name="PlayerExternalDownloadingSubtitles" xml:space="preserve"><value>正在下载字幕…</value></data>
+  <data name="WindowsSubtitlePrimary" xml:space="preserve"><value>主要</value></data>
+  <data name="WindowsSubtitleSecondary" xml:space="preserve"><value>次要</value></data>
+  <data name="WindowsSubtitleEmbedded" xml:space="preserve"><value>内嵌</value></data>
+  <data name="WindowsSubtitleForced" xml:space="preserve"><value>强制</value></data>
+  <data name="WindowsSearchSubtitles" xml:space="preserve"><value>搜索字幕</value></data>
+  <data name="WindowsSubtitleTimingShort" xml:space="preserve"><value>时间调整</value></data>
+  <data name="WindowsSubtitleTracksShort" xml:space="preserve"><value>字幕轨</value></data>
+  <data name="WindowsSubtitleSample" xml:space="preserve"><value>每个故事都有它的起点。</value></data>
 </root>

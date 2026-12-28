@@ -632,4 +632,12 @@
   <data name="ComposePlayerNoSubtitlesFound" xml:space="preserve"><value>No subtitles found</value><comment>compose_player_no_subtitles_found</comment></data>
   <data name="StreamsLoadingSubtitles" xml:space="preserve"><value>Loading subtitles from add-ons…</value><comment>streams_loading_subtitles</comment></data>
   <data name="PlayerExternalDownloadingSubtitles" xml:space="preserve"><value>Downloading subtitles…</value><comment>player_external_downloading_subtitles</comment></data>
+  <data name="WindowsSubtitlePrimary" xml:space="preserve"><value>Primary</value><comment>windows_subtitle_primary</comment></data>
+  <data name="WindowsSubtitleSecondary" xml:space="preserve"><value>Secondary</value><comment>windows_subtitle_secondary</comment></data>
+  <data name="WindowsSubtitleEmbedded" xml:space="preserve"><value>Embedded</value><comment>windows_subtitle_embedded</comment></data>
+  <data name="WindowsSubtitleForced" xml:space="preserve"><value>Forced</value><comment>windows_subtitle_forced</comment></data>
+  <data name="WindowsSearchSubtitles" xml:space="preserve"><value>Search subtitles</value><comment>windows_search_subtitles</comment></data>
+  <data name="WindowsSubtitleTimingShort" xml:space="preserve"><value>Timing</value><comment>windows_subtitle_timing_short</comment></data>
+  <data name="WindowsSubtitleTracksShort" xml:space="preserve"><value>Tracks</value><comment>windows_subtitle_tracks_short</comment></data>
+  <data name="WindowsSubtitleSample" xml:space="preserve"><value>Every story begins somewhere.</value><comment>windows_subtitle_sample</comment></data>
 </root>

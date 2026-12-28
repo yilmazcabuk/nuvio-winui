@@ -1,0 +1,164 @@
+<UserControl
+    x:Class="Nuvio.Desktop.Player.SubtitleMenu"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="using:Nuvio.Desktop"
+    xmlns:loc="using:Nuvio.Desktop.Localization"
+    FontFamily="{StaticResource BodyFace}" Foreground="{StaticResource PrimaryText}">
+    <UserControl.Resources>
+        <Style x:Key="LayerButton" TargetType="Button">
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="CornerRadius" Value="9"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style x:Key="SourceButton" TargetType="Button" BasedOn="{StaticResource LayerButton}">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="Padding" Value="6,8"/>
+            <Setter Property="MinHeight" Value="40"/>
+        </Style>
+        <Style x:Key="ToolButton" TargetType="Button" BasedOn="{StaticResource DialogAction}">
+            <Setter Property="Height" Value="Auto"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="8,8"/>
+            <Setter Property="MinHeight" Value="44"/>
+        </Style>
+    </UserControl.Resources>
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
+        <Grid x:Name="Header" Margin="12,10,10,8" ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+            <Button x:Name="Back" Visibility="Collapsed" Style="{StaticResource IconButton}" Click="GoBack"
+                    AutomationProperties.AutomationId="SubtitleBack" AutomationProperties.Name="{loc:Label Key=ActionBack}"
+                    ToolTipService.ToolTip="{loc:Label Key=ActionBack}">
+                <FontIcon Glyph="&#xE72B;" FontSize="16" MirroredWhenRightToLeft="True"/>
+            </Button>
+            <TextBlock x:Name="Heading" Grid.Column="1" Margin="8,0" Style="{StaticResource PageHeading}"
+                       FontSize="22" MaxLines="1" Text="{loc:Label Key=ComposePlayerSubtitles}"/>
+            <StackPanel x:Name="CompactTools" Grid.Column="2" Orientation="Horizontal" Visibility="Collapsed">
+                <Button x:Name="CompactTiming" Style="{StaticResource IconButton}" Click="OpenEditor"
+                        AutomationProperties.Name="{loc:Label Key=ComposePlayerSubtitleDelay}"
+                        ToolTipService.ToolTip="{loc:Label Key=ComposePlayerSubtitleDelay}">
+                    <FontIcon Glyph="&#xE823;" FontSize="17"/>
+                </Button>
+                <Button x:Name="CompactAppearance" Style="{StaticResource IconButton}" Click="OpenEditor"
+                        AutomationProperties.Name="{loc:Label Key=WindowsSubtitleAppearance}"
+                        ToolTipService.ToolTip="{loc:Label Key=WindowsSubtitleAppearance}">
+                    <FontIcon Glyph="&#xE8D2;" FontSize="17"/>
+                </Button>
+            </StackPanel>
+            <Button x:Name="AddFile" Grid.Column="3" Style="{StaticResource IconButton}" Click="PickFile"
+                    Width="Auto" MinWidth="40" Padding="8,0" CornerRadius="9"
+                    AutomationProperties.AutomationId="SubtitleFile" AutomationProperties.Name="{loc:Label Key=WindowsAddSubtitleFile}"
+                    ToolTipService.ToolTip="{loc:Label Key=WindowsAddSubtitleFile}">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                    <FontIcon Glyph="&#xE8E5;" FontSize="16"/>
+                    <TextBlock x:Name="FileLabel" Text="{loc:Label Key=WindowsAddSubtitleFile}" VerticalAlignment="Center"
+                               Style="{StaticResource CaptionText}" MaxWidth="150" TextTrimming="CharacterEllipsis" MaxLines="1"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="CloseButton" Grid.Column="4" Style="{StaticResource IconButton}" Click="Dismiss"
+                    AutomationProperties.AutomationId="SubtitleClose" AutomationProperties.Name="{loc:Label Key=ActionClose}"
+                    ToolTipService.ToolTip="{loc:Label Key=ActionClose, Shortcut=Esc}">
+                <FontIcon Glyph="&#xE711;" FontSize="16"/>
+            </Button>
+        </Grid>
+
+        <!-- On a short player, move the filters into the scrolling content with the tracks. -->
+        <Border x:Name="Pinned" Grid.Row="1">
+            <StackPanel x:Name="Filters" Padding="16,2,16,0">
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="4" Background="{StaticResource Surface}" CornerRadius="12" Padding="4">
+                    <ui:ChoiceButton x:Name="Primary" Style="{StaticResource LayerButton}" Click="ChangeLayer"
+                                     AutomationProperties.AutomationId="SubtitlePrimary">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{loc:Label Key=WindowsSubtitlePrimary}" Style="{StaticResource CaptionText}"/>
+                                <TextBlock x:Name="PrimaryName" Style="{StaticResource ItemTitle}" MaxLines="1"/>
+                            </StackPanel>
+                            <Border x:Name="PrimaryMark" Grid.Column="1" VerticalAlignment="Center" Background="{StaticResource Accent}"
+                                    Width="4" Height="22" CornerRadius="2"/>
+                        </Grid>
+                    </ui:ChoiceButton>
+                    <ui:ChoiceButton x:Name="Secondary" Grid.Column="1" Style="{StaticResource LayerButton}" Click="ChangeLayer"
+                                     AutomationProperties.AutomationId="SubtitleSecondary">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{loc:Label Key=WindowsSubtitleSecondary}" Style="{StaticResource CaptionText}"/>
+                                <TextBlock x:Name="SecondaryName" Style="{StaticResource ItemTitle}" MaxLines="1"/>
+                            </StackPanel>
+                            <Border x:Name="SecondaryMark" Grid.Column="1" VerticalAlignment="Center" Background="{StaticResource Accent}"
+                                    Width="4" Height="22" CornerRadius="2"/>
+                        </Grid>
+                    </ui:ChoiceButton>
+                </Grid>
+                <StackPanel x:Name="Sources" Margin="0,8,0,0" Spacing="10">
+                    <Grid ColumnDefinitions="*,*,Auto">
+                        <Border Style="{StaticResource DividerLine}" Grid.ColumnSpan="3" VerticalAlignment="Bottom"/>
+                        <TextBlock x:Name="LocalHeading" Grid.ColumnSpan="2" Margin="4,10"
+                                   Style="{StaticResource GroupHeading}"/>
+                        <ui:ChoiceButton x:Name="TracksTab" Style="{StaticResource SourceButton}" Click="ChangeSource"
+                                         AutomationProperties.AutomationId="SubtitleTracks">
+                            <TextBlock x:Name="TracksLabel" Style="{StaticResource FieldLabel}" TextAlignment="Center"/>
+                        </ui:ChoiceButton>
+                        <Border x:Name="TracksMark" VerticalAlignment="Bottom" Height="2" CornerRadius="1" Margin="8,0"
+                                Background="{StaticResource Accent}"/>
+                        <ui:ChoiceButton x:Name="AddonsTab" Grid.Column="1" Style="{StaticResource SourceButton}" Click="ChangeSource"
+                                         AutomationProperties.AutomationId="SubtitleAddons">
+                            <TextBlock Text="{loc:Label Key=ComposeSettingsPageAddons}" Style="{StaticResource FieldLabel}" TextAlignment="Center"/>
+                        </ui:ChoiceButton>
+                        <Border x:Name="AddonsMark" Grid.Column="1" VerticalAlignment="Bottom" Height="2" CornerRadius="1"
+                                Margin="8,0" Background="{StaticResource Accent}"/>
+                        <Button x:Name="Refresh" Grid.Column="2" Style="{StaticResource IconButton}" Click="RefreshAddons"
+                                AutomationProperties.AutomationId="SubtitleRefresh" AutomationProperties.Name="{loc:Label Key=ActionRefresh}"
+                                ToolTipService.ToolTip="{loc:Label Key=ActionRefresh}">
+                            <FontIcon Glyph="&#xE72C;" FontSize="16"/>
+                        </Button>
+                    </Grid>
+                    <Grid x:Name="SearchBox">
+                        <TextBox x:Name="Search" Style="{StaticResource DialogTextBox}" CornerRadius="9" Padding="36,8,8,8"
+                                 PlaceholderText="{loc:Label Key=WindowsSearchSubtitles}" TextChanged="FilterChanged"
+                                 AutomationProperties.AutomationId="SubtitleSearch" AutomationProperties.Name="{loc:Label Key=WindowsSearchSubtitles}"/>
+                        <FontIcon Glyph="&#xE721;" HorizontalAlignment="Left" FontSize="15" Foreground="{StaticResource SecondaryText}"
+                                  Margin="12,0" IsHitTestVisible="False"/>
+                    </Grid>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+        <ScrollViewer x:Name="Body" Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollMode="Disabled"
+                      HorizontalScrollBarVisibility="Disabled" IsTabStop="False">
+            <StackPanel x:Name="Scrollable">
+                <StackPanel x:Name="Browser" Padding="12,8,12,12" Spacing="4">
+                    <TextBlock x:Name="Hint" Visibility="Collapsed" Style="{StaticResource SecondaryBody}"
+                               AutomationProperties.AutomationId="SubtitleHint" AutomationProperties.LiveSetting="Polite" Margin="8,4"/>
+                    <StackPanel x:Name="Rows" Spacing="2"/>
+                    <TextBlock x:Name="Status" Visibility="Collapsed" Style="{StaticResource EmptyDescription}" Margin="12,22"
+                               AutomationProperties.AutomationId="SubtitleStatus" AutomationProperties.LiveSetting="Polite"/>
+                    <Button x:Name="Retry" Visibility="Collapsed" Style="{StaticResource ToolButton}" Margin="6,0"
+                            Content="{loc:Label Key=ActionRetry}" Click="RetryClicked" AutomationProperties.AutomationId="SubtitleRetry"/>
+                    <Button x:Name="More" Visibility="Collapsed" Style="{StaticResource ToolButton}" Margin="6,4"
+                            Content="{loc:Label Key=WindowsLoadMore}" Click="MoreClicked" AutomationProperties.AutomationId="SubtitleMore"/>
+                </StackPanel>
+                <Border x:Name="Editor" Visibility="Collapsed" Padding="20,14,20,20"/>
+            </StackPanel>
+        </ScrollViewer>
+        <Grid x:Name="Footer" Grid.Row="3" ColumnDefinitions="*,*" ColumnSpacing="10" BorderBrush="{StaticResource DividerBrush}"
+              BorderThickness="0,1,0,0" Padding="16,12,16,16">
+            <Button x:Name="Timing" Style="{StaticResource ToolButton}" Click="OpenEditor"
+                    ToolTipService.ToolTip="{loc:Label Key=ComposePlayerSubtitleDelay}"
+                    AutomationProperties.AutomationId="SubtitleTiming" AutomationProperties.Name="{loc:Label Key=ComposePlayerSubtitleDelay}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                    <FontIcon Glyph="&#xE823;" FontSize="16"/>
+                    <TextBlock Grid.Column="1" Style="{StaticResource BodyText}" TextAlignment="Center"
+                               Text="{loc:Label Key=WindowsSubtitleTimingShort}"/>
+                </Grid>
+            </Button>
+            <Button x:Name="Appearance" Grid.Column="1" Style="{StaticResource ToolButton}" Click="OpenEditor"
+                    AutomationProperties.AutomationId="SubtitleAppearance" AutomationProperties.Name="{loc:Label Key=WindowsSubtitleAppearance}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                    <FontIcon Glyph="&#xE8D2;" FontSize="16"/>
+                    <TextBlock Grid.Column="1" Style="{StaticResource BodyText}" TextAlignment="Center" Text="{loc:Label Key=SettingsAppearanceTitle}"/>
+                </Grid>
+            </Button>
+        </Grid>
+    </Grid>
+</UserControl>

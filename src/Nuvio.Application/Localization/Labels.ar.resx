@@ -640,4 +640,12 @@
   <data name="ComposePlayerNoSubtitlesFound" xml:space="preserve"><value>لم يتم العثور على ترجمات</value></data>
   <data name="StreamsLoadingSubtitles" xml:space="preserve"><value>جارٍ تحميل الترجمات من الإضافات…</value></data>
   <data name="PlayerExternalDownloadingSubtitles" xml:space="preserve"><value>جارٍ تنزيل الترجمات…</value></data>
+  <data name="WindowsSubtitlePrimary" xml:space="preserve"><value>الأساسية</value></data>
+  <data name="WindowsSubtitleSecondary" xml:space="preserve"><value>الثانوية</value></data>
+  <data name="WindowsSubtitleEmbedded" xml:space="preserve"><value>مدمجة</value></data>
+  <data name="WindowsSubtitleForced" xml:space="preserve"><value>إجبارية</value></data>
+  <data name="WindowsSearchSubtitles" xml:space="preserve"><value>البحث عن ترجمات</value></data>
+  <data name="WindowsSubtitleTimingShort" xml:space="preserve"><value>التوقيت</value></data>
+  <data name="WindowsSubtitleTracksShort" xml:space="preserve"><value>المسارات</value></data>
+  <data name="WindowsSubtitleSample" xml:space="preserve"><value>لكل قصة بداية.</value></data>
 </root>

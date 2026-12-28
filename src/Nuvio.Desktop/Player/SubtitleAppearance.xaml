@@ -1,0 +1,60 @@
+<UserControl
+    x:Class="Nuvio.Desktop.Player.SubtitleAppearance"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Nuvio.Desktop.Localization"
+    Foreground="{StaticResource PrimaryText}" FontFamily="{StaticResource BodyFace}">
+    <UserControl.Resources>
+        <StaticResource x:Key="SliderTrackValueFill" ResourceKey="Accent"/>
+        <StaticResource x:Key="SliderTrackValueFillPointerOver" ResourceKey="AccentPointerOver"/>
+        <StaticResource x:Key="SliderTrackValueFillPressed" ResourceKey="AccentPressed"/>
+        <StaticResource x:Key="SliderThumbBackground" ResourceKey="Accent"/>
+        <StaticResource x:Key="SliderThumbBackgroundPointerOver" ResourceKey="AccentPointerOver"/>
+        <StaticResource x:Key="SliderThumbBackgroundPressed" ResourceKey="AccentPressed"/>
+    </UserControl.Resources>
+    <StackPanel Spacing="{StaticResource SpaceM}">
+        <Grid MinHeight="124" CornerRadius="{StaticResource MediaCorner}" IsHitTestVisible="False">
+            <ContentControl Style="{StaticResource WelcomeScene}" Background="#40080E1B"/>
+            <Border x:Name="PreviewLine" HorizontalAlignment="Center" Margin="12,16" Padding="8,2" CornerRadius="3">
+                <TextBlock x:Name="Sample" Text="{loc:Label Key=WindowsSubtitleSample}" TextAlignment="Center"
+                           TextWrapping="Wrap" AutomationProperties.AutomationId="SubtitlePreview"/>
+            </Border>
+        </Grid>
+
+        <StackPanel Spacing="{StaticResource SpaceS}">
+            <TextBlock Text="{loc:Label Key=SubtitleFont}" Style="{StaticResource FieldLabel}"/>
+            <ComboBox x:Name="Typefaces" Style="{StaticResource DialogChoice}" AutomationProperties.AutomationId="SubtitleFont"
+                      AutomationProperties.Name="{loc:Label Key=SubtitleFont}"/>
+        </StackPanel>
+        <StackPanel Spacing="{StaticResource SpaceS}">
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource SpaceS}">
+                <TextBlock Text="{loc:Label Key=SettingsPlaybackSubtitleTextColor}" Style="{StaticResource FieldLabel}"/>
+                <TextBlock x:Name="ColorName" Grid.Column="1" Style="{StaticResource SecondaryBody}"
+                           HorizontalAlignment="Right" VerticalAlignment="Center"/>
+            </Grid>
+            <Grid x:Name="Swatches" ColumnDefinitions="*,*,*,*,*" ColumnSpacing="{StaticResource SpaceS}"/>
+        </StackPanel>
+
+        <Border Style="{StaticResource DividerLine}"/>
+        <StackPanel>
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource SpaceS}">
+                <TextBlock Text="{loc:Label Key=SettingsPlaybackSubtitleSize}" Style="{StaticResource FieldLabel}"/>
+                <TextBlock x:Name="SizeLabel" Grid.Column="1" Style="{StaticResource SecondaryBody}"
+                           HorizontalAlignment="Right" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+            </Grid>
+            <Slider x:Name="SizeSlider" Minimum="0.6" Maximum="1.8" StepFrequency="0.1" SmallChange="0.1"
+                    LargeChange="0.2" IsThumbToolTipEnabled="False" AutomationProperties.AutomationId="SubtitleScale"
+                    AutomationProperties.Name="{loc:Label Key=SettingsPlaybackSubtitleSize}"/>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceM}" MinHeight="{StaticResource CommandHeight}">
+                <TextBlock Text="{loc:Label Key=WindowsDarkBackground}" Style="{StaticResource BodyText}" VerticalAlignment="Center"/>
+                <ToggleSwitch x:Name="Shade" Grid.Column="1" Style="{StaticResource SettingsSwitch}"
+                              AutomationProperties.AutomationId="SubtitleShade" AutomationProperties.Name="{loc:Label Key=WindowsDarkBackground}"/>
+            </Grid>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceM}" MinHeight="{StaticResource CommandHeight}">
+                <TextBlock Text="{loc:Label Key=WindowsPlaceAtTop}" Style="{StaticResource BodyText}" VerticalAlignment="Center"/>
+                <ToggleSwitch x:Name="PlaceAtTop" Grid.Column="1" Style="{StaticResource SettingsSwitch}"
+                              AutomationProperties.AutomationId="SubtitleTop" AutomationProperties.Name="{loc:Label Key=WindowsPlaceAtTop}"/>
+            </Grid>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

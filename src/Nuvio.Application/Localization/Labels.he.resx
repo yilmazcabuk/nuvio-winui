@@ -634,4 +634,12 @@
   <data name="ComposePlayerNoSubtitlesFound" xml:space="preserve"><value>לא נמצאו כתוביות</value></data>
   <data name="StreamsLoadingSubtitles" xml:space="preserve"><value>טוען כתוביות מתוספים…</value></data>
   <data name="PlayerExternalDownloadingSubtitles" xml:space="preserve"><value>מוריד כתוביות…</value></data>
+  <data name="WindowsSubtitlePrimary" xml:space="preserve"><value>ראשיות</value></data>
+  <data name="WindowsSubtitleSecondary" xml:space="preserve"><value>משניות</value></data>
+  <data name="WindowsSubtitleEmbedded" xml:space="preserve"><value>מוטמעות</value></data>
+  <data name="WindowsSubtitleForced" xml:space="preserve"><value>כפויות</value></data>
+  <data name="WindowsSearchSubtitles" xml:space="preserve"><value>חיפוש כתוביות</value></data>
+  <data name="WindowsSubtitleTimingShort" xml:space="preserve"><value>תזמון</value></data>
+  <data name="WindowsSubtitleTracksShort" xml:space="preserve"><value>רצועות</value></data>
+  <data name="WindowsSubtitleSample" xml:space="preserve"><value>כל סיפור מתחיל איפשהו.</value></data>
 </root>

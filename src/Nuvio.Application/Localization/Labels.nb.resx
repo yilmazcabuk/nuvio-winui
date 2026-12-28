@@ -632,4 +632,12 @@
   <data name="ComposePlayerNoSubtitlesFound" xml:space="preserve"><value>Ingen undertekster funnet</value></data>
   <data name="StreamsLoadingSubtitles" xml:space="preserve"><value>Laster undertekster fra tillegg…</value></data>
   <data name="PlayerExternalDownloadingSubtitles" xml:space="preserve"><value>Laster ned undertekster…</value></data>
+  <data name="WindowsSubtitlePrimary" xml:space="preserve"><value>Primær</value></data>
+  <data name="WindowsSubtitleSecondary" xml:space="preserve"><value>Sekundær</value></data>
+  <data name="WindowsSubtitleEmbedded" xml:space="preserve"><value>Innebygd</value></data>
+  <data name="WindowsSubtitleForced" xml:space="preserve"><value>Tvungen</value></data>
+  <data name="WindowsSearchSubtitles" xml:space="preserve"><value>Søk etter undertekster</value></data>
+  <data name="WindowsSubtitleTimingShort" xml:space="preserve"><value>Tidsjustering</value></data>
+  <data name="WindowsSubtitleTracksShort" xml:space="preserve"><value>Spor</value></data>
+  <data name="WindowsSubtitleSample" xml:space="preserve"><value>Alle historier begynner et sted.</value></data>
 </root>

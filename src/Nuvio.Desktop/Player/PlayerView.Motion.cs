@@ -110,7 +110,9 @@ public sealed partial class PlayerView
     private Storyboard EnterPanel()
     {
         var storyboard = new Storyboard { FillBehavior = FillBehavior.Stop };
-        foreach (var layer in new[] { ModalShade, PanelCard })
+        var panel = _subtitleMenu == null ? PanelCard : SubtitleCard;
+        var transform = _subtitleMenu == null ? PanelTransform : SubtitleTransform;
+        foreach (var layer in new[] { ModalShade, panel })
             DesktopMotion.Tween(storyboard, layer, "Opacity", 0, 1, 180,
                 spline: new() { ControlPoint1 = new(.25, .1), ControlPoint2 = new(.25, 1) });
         Slide("TranslateY", 14, 0);
@@ -120,7 +122,7 @@ public sealed partial class PlayerView
         return storyboard;
 
         void Slide(string property, double from, double to) =>
-            DesktopMotion.Tween(storyboard, PanelTransform, property, from, to, 220,
+            DesktopMotion.Tween(storyboard, transform, property, from, to, 220,
                 spline: new() { ControlPoint1 = new(.2, .8), ControlPoint2 = new(.2, 1) });
     }
 

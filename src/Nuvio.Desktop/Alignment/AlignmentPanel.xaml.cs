@@ -13,24 +13,27 @@ public sealed partial class AlignmentPanel : UserControl
 {
     private readonly IVideoPlayer player;
     private readonly IPlaybackControls controls;
-    private readonly SubtitleAlignment alignment;
+    private readonly SubtitleAlignment? alignment;
+    private readonly bool secondary;
     private CancellationTokenSource? pending;
     private AlignmentProposal? proposed;
     private bool installed;
     private bool following;
+    private bool compact;
     private long delay;
     private static UiStrings Labels => UiStrings.Current;
 
     public event Action? CloseRequested;
     internal event Action<bool>? MonitoringChanged;
 
-    public AlignmentPanel(IVideoPlayer player, IPlaybackControls controls, SubtitleAlignment alignment,
-        bool monitoring = false)
+    public AlignmentPanel(IVideoPlayer player, IPlaybackControls controls, SubtitleAlignment? alignment,
+        bool secondary, bool monitoring)
     {
         this.player = player;
         this.controls = controls;
-        this.alignment = alignment;
-        following = monitoring;
+        this.secondary = secondary;
+        this.alignment = secondary ? null : alignment;
+        following = this.alignment != null && monitoring;
         InitializeComponent();
         FlowDirection = Labels.IsRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
         foreach (var button in Adjustments.Children.OfType<Button>())
@@ -38,19 +41,39 @@ public sealed partial class AlignmentPanel : UserControl
             var step = int.Parse((string)button.Tag, CultureInfo.InvariantCulture);
             var label = step == 0 ? $"{Labels[LabelKey.ComposePlayerReset]} · {Labels[LabelKey.ComposePlayerSubtitleDelay]}"
                 : Milliseconds(step);
+            AutomationProperties.SetAutomationId(button, $"SubtitleDelay{button.Tag}");
             AutomationProperties.SetName(button, label);
             ToolTipService.SetToolTip(button, label);
         }
-        SelectedTrack.Text = controls.SubtitleTracks.FirstOrDefault(t => t.Id == controls.SubtitleId)?.Label
-            ?? (controls.ExternalSubtitlePath == null ? $"{Labels[LabelKey.WindowsPrimarySubtitles]} · {Labels[LabelKey.ComposeActionOff]}"
-                : Labels[LabelKey.WindowsExternalFile]);
+        delay = (long)(secondary ? controls.SecondarySubtitleDelay : controls.SubtitleDelay).TotalMilliseconds;
+        Delay.Text = Milliseconds(delay);
+        if (this.alignment == null) return;
+        AutoSync.Visibility = Visibility.Visible;
         AddReference(Labels[LabelKey.WindowsAutoReference]);
         AddReference(Labels[LabelKey.WindowsSpeechReference]);
         foreach (var track in controls.SubtitleTracks.Where(t => !t.IsExternal && t.Id != controls.SubtitleId))
             AddReference(track.Label, track.Id);
         Reference.SelectedIndex = 0;
-        delay = (long)controls.SubtitleDelay.TotalMilliseconds;
-        Delay.Text = Milliseconds(delay);
+    }
+
+    private void AdaptLayout(object sender, SizeChangedEventArgs e)
+    {
+        // Keep opposite steps either side of reset when the four values need two rows.
+        bool narrow = e.NewSize.Width < 76 + 196 * DesktopMotion.SystemSettings.TextScaleFactor;
+        if (narrow == compact) return;
+        compact = narrow;
+        Adjustments.RowSpacing = compact ? 6 : 0;
+        Grid.SetRowSpan(ResetDelay, compact ? 2 : 1);
+        foreach (var step in new[] { EarlierLarge, EarlierSmall, LaterSmall, LaterLarge })
+            Grid.SetColumnSpan(step, compact ? 2 : 1);
+        Grid.SetColumn(EarlierSmall, compact ? 0 : 1);
+        Grid.SetColumn(LaterLarge, compact ? 3 : 4);
+        Grid.SetRow(EarlierSmall, compact ? 1 : 0);
+        Grid.SetRow(LaterSmall, compact ? 1 : 0);
+        Grid.SetRow(ModelAction, compact ? 1 : 0);
+        Grid.SetColumn(ModelAction, compact ? 0 : 1);
+        ModelAction.MaxWidth = compact ? double.PositiveInfinity : 150;
+        ModelAction.Margin = new Thickness(0, compact ? 8 : 0, 0, 0);
     }
 
     private void AddReference(string label, int? id = null)
@@ -63,21 +86,16 @@ public sealed partial class AlignmentPanel : UserControl
     private static string Milliseconds(long value)
     {
         var signed = value.ToString("+0;-0;0", CultureInfo.InvariantCulture);
-        return Labels.Format(LabelKey.WindowsDelay, Labels.IsRightToLeft ? $"\u2066{signed}\u2069" : signed);
+        return Labels.Format(LabelKey.WindowsDelay, Labels.IsRightToLeft ? $"\u200e{signed}\u200e" : signed);
     }
+
     private async void Opened(object sender, RoutedEventArgs e)
     {
-        CloseButton.Focus(FocusState.Programmatic);
-        await RunAsync(null, CheckModelAsync);
+        if (alignment != null) await RunAsync(null, CheckModelAsync);
     }
 
     private void Stop(object sender, RoutedEventArgs e) => pending?.Cancel();
     private void Closed(object sender, RoutedEventArgs e) => pending?.Cancel();
-    private void Dismiss(object sender, RoutedEventArgs e)
-    {
-        pending?.Cancel();
-        CloseRequested?.Invoke();
-    }
 
     private void Status(string? text)
     {
@@ -87,8 +105,12 @@ public sealed partial class AlignmentPanel : UserControl
 
     private void ResetSuggestion()
     {
-        proposed = null;
-        Apply.Visibility = Visibility.Collapsed;
+        if (proposed != null)
+        {
+            proposed = null;
+            Analyze.Style = DesignMetrics.Style("WrappedDialogPrimaryAction");
+            Apply.Visibility = Visibility.Collapsed;
+        }
         Status(null);
     }
 
@@ -104,12 +126,13 @@ public sealed partial class AlignmentPanel : UserControl
         ResetSuggestion();
         int step = int.Parse((string)((Button)sender).Tag, CultureInfo.InvariantCulture);
         delay = SubtitleTimeline.Adjust(delay, step);
-        controls.SetSubtitleDelay(TimeSpan.FromMilliseconds(delay));
+        controls.SetSubtitleDelay(TimeSpan.FromMilliseconds(delay), secondary);
         Delay.Text = Milliseconds(delay);
     }
 
     private async Task CheckModelAsync(CancellationToken ct)
     {
+        if (alignment == null) return;
         installed = await alignment.Model.InstalledAsync(ct);
         ct.ThrowIfCancellationRequested();
         ModelState.Text = installed ? "Silero V5  ✓" : "Silero V5 · 476 KB";
@@ -121,6 +144,7 @@ public sealed partial class AlignmentPanel : UserControl
 
     private void ToggleMonitoring(object sender, RoutedEventArgs e)
     {
+        if (alignment == null) return;
         ResetSuggestion();
         if (following)
         {
@@ -147,6 +171,7 @@ public sealed partial class AlignmentPanel : UserControl
 
     private async void ToggleModel(object sender, RoutedEventArgs e)
     {
+        if (alignment == null) return;
         StopFollowing();
         ResetSuggestion();
         await RunAsync($"{ModelAction.Content} · {Labels[LabelKey.WindowsSpeechModel]}…", async ct =>
@@ -175,6 +200,7 @@ public sealed partial class AlignmentPanel : UserControl
 
     private async void FindTiming(object sender, RoutedEventArgs e)
     {
+        if (alignment == null) return;
         StopFollowing();
         ResetSuggestion();
         await RunAsync($"{Analyze.Content}…", async ct =>
@@ -204,7 +230,7 @@ public sealed partial class AlignmentPanel : UserControl
 
     private async void Accept(object sender, RoutedEventArgs e)
     {
-        if (proposed is not { } result) return;
+        if (alignment == null || proposed is not { } result) return;
         ResetSuggestion();
         await RunAsync($"{Apply.Content}…", async ct =>
         {
@@ -249,13 +275,9 @@ public sealed partial class AlignmentPanel : UserControl
             Progress.IsIndeterminate = false;
             Cancel.Visibility = Progress.Visibility = Visibility.Collapsed;
             Analyze.Visibility = Visibility.Visible;
-            Analyze.Style = (Style)App.Current.Resources[proposed == null ? "PrimaryButton" : "DialogAction"];
+            Analyze.Style = DesignMetrics.Style(proposed == null ? "WrappedDialogPrimaryAction" : "WrappedDialogAction");
             Apply.Visibility = proposed == null ? Visibility.Collapsed : Visibility.Visible;
-            if (proposed != null)
-            {
-                Body.UpdateLayout();
-                Body.ChangeView(null, Body.ScrollableHeight, null, true);
-            }
+            if (proposed != null && IsLoaded) Apply.StartBringIntoView();
         }
     }
 }

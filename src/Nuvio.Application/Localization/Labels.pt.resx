@@ -634,4 +634,12 @@
   <data name="ComposePlayerNoSubtitlesFound" xml:space="preserve"><value>Nenhuma legenda encontrada</value></data>
   <data name="StreamsLoadingSubtitles" xml:space="preserve"><value>A carregar legendas das extensões…</value></data>
   <data name="PlayerExternalDownloadingSubtitles" xml:space="preserve"><value>A transferir legendas…</value></data>
+  <data name="WindowsSubtitlePrimary" xml:space="preserve"><value>Principais</value></data>
+  <data name="WindowsSubtitleSecondary" xml:space="preserve"><value>Secundárias</value></data>
+  <data name="WindowsSubtitleEmbedded" xml:space="preserve"><value>Incorporadas</value></data>
+  <data name="WindowsSubtitleForced" xml:space="preserve"><value>Forçadas</value></data>
+  <data name="WindowsSearchSubtitles" xml:space="preserve"><value>Pesquisar legendas</value></data>
+  <data name="WindowsSubtitleTimingShort" xml:space="preserve"><value>Sincronização</value></data>
+  <data name="WindowsSubtitleTracksShort" xml:space="preserve"><value>Faixas</value></data>
+  <data name="WindowsSubtitleSample" xml:space="preserve"><value>Todas as histórias começam em algum lugar.</value></data>
 </root>

@@ -1,3 +1,4 @@
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Nuvio.Application.Library;
@@ -21,41 +22,66 @@ public sealed partial class PlayerView
         await using var subtitles = AddonSubtitles = PlaybackSubtitles.ForSession(catalog, provider,
             () => new AddonSubtitleFiles(Path.GetTempPath(), client), session, null, new("default", "tr"));
         var strings = UiStrings.Current;
-        Button[] Rows() => PanelRows.Children.OfType<Button>().ToArray();
-        Task Click(LabelKey key) => invoke(Rows().Single(button => AutomationProperties.GetName(button) == strings[key]));
-        async Task Ready()
+        Task Click(string id) => invoke(SubtitleControl<Button>(id));
+        static async Task WaitFor(Func<bool> ready, string state)
         {
-            for (int i = 0; i < 100 && _operation != null; i++) await Task.Delay(20);
+            for (int i = 0; i < 100 && !ready(); i++) await Task.Delay(20);
+            if (!ready()) throw new TimeoutException($"Waiting for {state}");
         }
 
-        OpenTracks(Subtitles, TrackKind.Primary);
-        await Click(LabelKey.SettingsPlaybackAddonSubtitleStartupAll);
-        await Ready();
-        check(AutomationProperties.GetName(Rows()[2]) == $"{UiStrings.LanguageName("tr")} (2)" && source.Downloads == 0,
+        ShowSubtitles(Subtitles, new RoutedEventArgs());
+        UpdateLayout();
+        await Click("SubtitleAddons");
+        await WaitFor(() => HasSubtitleControl("SubtitleLanguage-tr"), "add-on languages");
+        var turkish = SubtitleControl<Button>("SubtitleLanguage-tr");
+        var english = SubtitleControl<Button>("SubtitleLanguage-en");
+        check(AutomationProperties.GetName(turkish) == $"{UiStrings.LanguageName("tr")} (25)" &&
+            turkish.TransformToVisual(this).TransformPoint(new()).Y < english.TransformToVisual(this).TransformPoint(new()).Y &&
+            source.Downloads == 0,
             "Add-on languages honor profile order without downloading tracks");
-        await invoke(Rows()[2]);
-        await invoke(Rows()[1]);
-        await Ready();
-        check(PanelRows.Children.OfType<TextBlock>().Any(label => label.Text == strings[LabelKey.UpdatesDownloadFailed])
-            && media.LoadedSubtitle == null, "An unavailable add-on track offers recovery");
-        await Click(LabelKey.ActionRetry);
-        await Ready();
-        check(!MenuOpen && media.LoadedSubtitle is { Secondary: false } first && first.Path.EndsWith(".tr.srt") &&
-            File.Exists(first.Path), "Retry loads the selected add-on release on the primary line");
+        await invoke(turkish);
+        var firstRelease = SubtitleControl<Button>("SubtitleRelease1");
+        check(HasSubtitleControl("SubtitleRelease24") && !HasSubtitleControl("SubtitleRelease25"),
+            "Only the first page of releases is created initially");
+        await Click("SubtitleMore");
+        check(SubtitleControl<Button>("SubtitleRelease1") == firstRelease && HasSubtitleControl("SubtitleRelease25") &&
+            !HasSubtitleControl("SubtitleMore"), "Loading more appends the last page without replacing existing releases");
 
-        OpenTracks(Subtitles, TrackKind.Secondary);
-        await Click(LabelKey.SettingsPlaybackAddonSubtitleStartupAll);
-        await Ready();
-        await invoke(Rows()[3]);
-        await Ready();
-        check(MenuOpen && _trackKind == TrackKind.Secondary && media.LoadedSubtitle is { Secondary: true } second &&
+        await Click("SubtitleBack");
+        SubtitleControl<TextBox>("SubtitleSearch").Text = "edition 25";
+        await WaitFor(() => !HasSubtitleControl("SubtitleLanguage-en"), "filtered languages");
+        await Click("SubtitleLanguage-tr");
+        check(HasSubtitleControl("SubtitleRelease25") && !HasSubtitleControl("SubtitleRelease1") &&
+            !HasSubtitleControl("SubtitleMore") && source.Downloads == 0,
+            "Search finds releases beyond the first page and preserves their original numbers");
+        await Click("SubtitleRelease25");
+        await WaitFor(() => HasSubtitleControl("SubtitleRetry"), "download recovery");
+        check(SubtitleControl<TextBlock>("SubtitleStatus").Text == strings[LabelKey.UpdatesDownloadFailed] &&
+            media.LoadedSubtitle == null, "An unavailable add-on track offers recovery");
+        await Click("SubtitleRetry");
+        await WaitFor(() => !MenuOpen, "primary subtitle download");
+        check(media.LoadedSubtitle is { Secondary: false } first && first.Path.EndsWith(".tr.srt") &&
+            File.Exists(first.Path) && source.LastDownload == "/release25",
+            "Retry loads the selected add-on release on the primary line");
+
+        ShowSubtitles(Subtitles, new RoutedEventArgs());
+        UpdateLayout();
+        await Click("SubtitleSecondary");
+        await Click("SubtitleAddons");
+        await WaitFor(() => HasSubtitleControl("SubtitleLanguage-en"), "cached languages");
+        await Click("SubtitleLanguage-en");
+        await WaitFor(() => HasSubtitleControl("SubtitleOff"), "secondary subtitle download");
+        check(MenuOpen && SubtitleControl<ChoiceButton>("SubtitleSecondary").Selected &&
+            media.LoadedSubtitle is { Secondary: true } second &&
             second.Path.EndsWith(".en.srt") && File.Exists(second.Path) && source.Searches == 1,
             "The second line reuses results and loads its own add-on subtitle");
 
-        await Click(LabelKey.SettingsPlaybackAddonSubtitleStartupAll);
-        await Click(LabelKey.ActionRefresh);
-        await Click(LabelKey.WindowsBackToTracks);
-        check(source.RefreshToken.IsCancellationRequested && _trackRows != null && _operation == null,
+        await Click("SubtitleAddons");
+        await Click("SubtitleRefresh");
+        await WaitFor(() => source.RefreshToken.CanBeCanceled, "pending refresh");
+        await Click("SubtitleTracks");
+        check(source.RefreshToken.IsCancellationRequested && HasSubtitleControl("SubtitleOff") &&
+            SubtitleControl<ChoiceButton>("SubtitleTracks").Selected,
             "Returning to tracks cancels the pending add-on refresh");
         CloseMenu();
         AddonSubtitles = null;
@@ -64,6 +90,7 @@ public sealed partial class PlayerView
     private sealed class SubtitleFixture : HttpMessageHandler, IProfileCatalogStore
     {
         public int Downloads { get; private set; }
+        public string? LastDownload { get; private set; }
         public int Searches { get; private set; }
         public CancellationToken RefreshToken { get; private set; }
         public Task<SavedCatalog?> ReadAsync(CancellationToken ct) => Task.FromResult<SavedCatalog?>(null);
@@ -79,12 +106,13 @@ public sealed partial class PlayerView
                     RefreshToken = ct;
                     return WaitForCancellationAsync(ct);
                 }
-                return Ok("""
-                    {"subtitles":[{"lang":"eng","url":"https://captions.test/en"},
-                      {"lang":"tur","url":"https://captions.test/release1"},
-                      {"lang":"tur","url":"https://captions.test/release2"}]}
+                var releases = Enumerable.Range(1, 25).Select(i =>
+                    $$"""{"lang":"tur","label":"Edition {{i}}","url":"https://captions.test/release{{i}}"}""");
+                return Ok($$"""
+                    {"subtitles":[{"lang":"eng","url":"https://captions.test/en"},{{string.Join(",", releases)}}]}
                     """);
             }
+            LastDownload = path;
             if (++Downloads == 1) return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.BadGateway));
             return Ok("1\n00:00:00,000 --> 00:00:01,000\nTest\n");
 

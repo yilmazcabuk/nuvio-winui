@@ -632,4 +632,12 @@
   <data name="ComposePlayerNoSubtitlesFound" xml:space="preserve"><value>Keine Untertitel gefunden</value></data>
   <data name="StreamsLoadingSubtitles" xml:space="preserve"><value>Untertitel von Add-ons werden geladen…</value></data>
   <data name="PlayerExternalDownloadingSubtitles" xml:space="preserve"><value>Untertitel werden heruntergeladen…</value></data>
+  <data name="WindowsSubtitlePrimary" xml:space="preserve"><value>Hauptspur</value></data>
+  <data name="WindowsSubtitleSecondary" xml:space="preserve"><value>Zweitspur</value></data>
+  <data name="WindowsSubtitleEmbedded" xml:space="preserve"><value>Eingebettet</value></data>
+  <data name="WindowsSubtitleForced" xml:space="preserve"><value>Erzwungen</value></data>
+  <data name="WindowsSearchSubtitles" xml:space="preserve"><value>Untertitel suchen</value></data>
+  <data name="WindowsSubtitleTimingShort" xml:space="preserve"><value>Timing</value></data>
+  <data name="WindowsSubtitleTracksShort" xml:space="preserve"><value>Spuren</value></data>
+  <data name="WindowsSubtitleSample" xml:space="preserve"><value>Jede Geschichte beginnt irgendwo.</value></data>
 </root>

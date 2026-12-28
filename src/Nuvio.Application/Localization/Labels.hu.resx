@@ -632,4 +632,12 @@
   <data name="ComposePlayerNoSubtitlesFound" xml:space="preserve"><value>Nem találhatók feliratok</value></data>
   <data name="StreamsLoadingSubtitles" xml:space="preserve"><value>Feliratok betöltése a kiegészítőkből…</value></data>
   <data name="PlayerExternalDownloadingSubtitles" xml:space="preserve"><value>Feliratok letöltése…</value></data>
+  <data name="WindowsSubtitlePrimary" xml:space="preserve"><value>Elsődleges</value></data>
+  <data name="WindowsSubtitleSecondary" xml:space="preserve"><value>Másodlagos</value></data>
+  <data name="WindowsSubtitleEmbedded" xml:space="preserve"><value>Beágyazott</value></data>
+  <data name="WindowsSubtitleForced" xml:space="preserve"><value>Kényszerített</value></data>
+  <data name="WindowsSearchSubtitles" xml:space="preserve"><value>Feliratok keresése</value></data>
+  <data name="WindowsSubtitleTimingShort" xml:space="preserve"><value>Időzítés</value></data>
+  <data name="WindowsSubtitleTracksShort" xml:space="preserve"><value>Sávok</value></data>
+  <data name="WindowsSubtitleSample" xml:space="preserve"><value>Minden történet elkezdődik valahol.</value></data>
 </root>

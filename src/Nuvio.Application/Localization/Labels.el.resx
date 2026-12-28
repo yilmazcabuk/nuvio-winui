@@ -632,4 +632,12 @@
   <data name="ComposePlayerNoSubtitlesFound" xml:space="preserve"><value>Δεν βρέθηκαν υπότιτλοι</value></data>
   <data name="StreamsLoadingSubtitles" xml:space="preserve"><value>Φόρτωση υποτίτλων από πρόσθετα…</value></data>
   <data name="PlayerExternalDownloadingSubtitles" xml:space="preserve"><value>Λήψη υποτίτλων…</value></data>
+  <data name="WindowsSubtitlePrimary" xml:space="preserve"><value>Κύριοι</value></data>
+  <data name="WindowsSubtitleSecondary" xml:space="preserve"><value>Δευτερεύοντες</value></data>
+  <data name="WindowsSubtitleEmbedded" xml:space="preserve"><value>Ενσωματωμένοι</value></data>
+  <data name="WindowsSubtitleForced" xml:space="preserve"><value>Αναγκαστικοί</value></data>
+  <data name="WindowsSearchSubtitles" xml:space="preserve"><value>Αναζήτηση υποτίτλων</value></data>
+  <data name="WindowsSubtitleTimingShort" xml:space="preserve"><value>Χρονισμός</value></data>
+  <data name="WindowsSubtitleTracksShort" xml:space="preserve"><value>Κομμάτια</value></data>
+  <data name="WindowsSubtitleSample" xml:space="preserve"><value>Κάθε ιστορία ξεκινά από κάπου.</value></data>
 </root>

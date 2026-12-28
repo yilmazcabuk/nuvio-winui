@@ -1,6 +1,6 @@
 # Subtitle timing
 
-Open **Subs → Subtitle timing & auto-sync** with a primary text subtitle selected. The delay buttons move captions by 100 or 500 ms. A positive delay displays them later. **Reset** restores zero. Adjust the second subtitle separately in its own track menu.
+Open **Subs → Timing** with a primary text subtitle selected. In short windows, use the clock in the subtitle header. The delay buttons move captions by 100 or 500 ms. A positive delay displays them later. The center reset button restores zero. Choose **Secondary** to adjust the second line independently. Auto-sync is available on the primary line.
 
 **Find timing** compares the selected subtitle with up to four embedded text tracks. Pick one reference explicitly to restrict the search. **Automatic** can also compare against speech when the reference is missing, conflicts with another track or has a weak match. **Speech** skips the reference pass. Select **Install** to verify and copy the bundled Silero V5 weights to this profile. **Remove** deletes the installed copy. Installation, decoding and comparison run locally. No audio, caption text or model request goes to a server.
 

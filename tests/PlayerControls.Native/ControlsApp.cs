@@ -100,7 +100,7 @@ public partial class App : Microsoft.UI.Xaml.Application
                 Environment.ExitCode = 0;
                 return;
             }
-            view = new(fixture, "Test video", window.AppWindow);
+            view = new(fixture, "Test video", window.AppWindow, Media.Alignment.AlignmentServices.Create(AppContext.BaseDirectory));
             var loaded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             view.Loaded += (_, _) => loaded.TrySetResult();
             window.Content = view;
@@ -144,8 +144,8 @@ internal sealed class MediaFixture : IVideoPlayer, IPlaybackControls, IVideoSurf
     public IReadOnlyList<PlaybackTrack> SubtitleTracks { get; set; } = [];
     public bool SecondarySubtitleFailed { get; set; }
     public int? AudioId { get; private set; } = 2;
-    public int? SubtitleId => null;
-    public int? SecondarySubtitleId => null;
+    public int? SubtitleId { get; private set; }
+    public int? SecondarySubtitleId { get; private set; }
     public string? ExternalSubtitlePath => null;
     public string SubtitleText => "";
     public string SecondarySubtitleText => "";
@@ -172,7 +172,11 @@ internal sealed class MediaFixture : IVideoPlayer, IPlaybackControls, IVideoSurf
     }
     public void SetSubtitleStyle(string fontFamily, double fontSize) { }
     public void SelectAudio(int id) => AudioId = id;
-    public void SelectSubtitle(int? id, bool secondary = false) { }
+    public void SelectSubtitle(int? id, bool secondary = false)
+    {
+        if (secondary) SecondarySubtitleId = id;
+        else SubtitleId = id;
+    }
     public (string Path, bool Secondary)? LoadedSubtitle { get; private set; }
     public void LoadSubtitle(string path, bool secondary = false) => LoadedSubtitle = (path, secondary);
     public void LoadAudio(string path) { }

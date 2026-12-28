@@ -634,4 +634,12 @@
   <data name="ComposePlayerNoSubtitlesFound" xml:space="preserve"><value>Nenašli sa žiadne titulky</value></data>
   <data name="StreamsLoadingSubtitles" xml:space="preserve"><value>Načítavanie titulkov z doplnkov…</value></data>
   <data name="PlayerExternalDownloadingSubtitles" xml:space="preserve"><value>Sťahujú sa titulky…</value></data>
+  <data name="WindowsSubtitlePrimary" xml:space="preserve"><value>Hlavné</value></data>
+  <data name="WindowsSubtitleSecondary" xml:space="preserve"><value>Druhé</value></data>
+  <data name="WindowsSubtitleEmbedded" xml:space="preserve"><value>Vložené</value></data>
+  <data name="WindowsSubtitleForced" xml:space="preserve"><value>Vynútené</value></data>
+  <data name="WindowsSearchSubtitles" xml:space="preserve"><value>Hľadať titulky</value></data>
+  <data name="WindowsSubtitleTimingShort" xml:space="preserve"><value>Časovanie</value></data>
+  <data name="WindowsSubtitleTracksShort" xml:space="preserve"><value>Stopy</value></data>
+  <data name="WindowsSubtitleSample" xml:space="preserve"><value>Každý príbeh sa niekde začína.</value></data>
 </root>

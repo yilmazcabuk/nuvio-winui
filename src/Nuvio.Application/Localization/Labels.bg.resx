@@ -632,4 +632,12 @@
   <data name="ComposePlayerNoSubtitlesFound" xml:space="preserve"><value>Не са намерени субтитри</value></data>
   <data name="StreamsLoadingSubtitles" xml:space="preserve"><value>Зареждане на субтитри от добавки…</value></data>
   <data name="PlayerExternalDownloadingSubtitles" xml:space="preserve"><value>Изтегляне на субтитри…</value></data>
+  <data name="WindowsSubtitlePrimary" xml:space="preserve"><value>Основни</value></data>
+  <data name="WindowsSubtitleSecondary" xml:space="preserve"><value>Втори</value></data>
+  <data name="WindowsSubtitleEmbedded" xml:space="preserve"><value>Вградени</value></data>
+  <data name="WindowsSubtitleForced" xml:space="preserve"><value>Принудителни</value></data>
+  <data name="WindowsSearchSubtitles" xml:space="preserve"><value>Търсене на субтитри</value></data>
+  <data name="WindowsSubtitleTimingShort" xml:space="preserve"><value>Синхрон</value></data>
+  <data name="WindowsSubtitleTracksShort" xml:space="preserve"><value>Писти</value></data>
+  <data name="WindowsSubtitleSample" xml:space="preserve"><value>Всяка история започва някъде.</value></data>
 </root>
