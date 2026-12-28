@@ -49,7 +49,7 @@
             </StackPanel>
         </DataTemplate>
         <DataTemplate x:Key="ContinueCard">
-            <Grid Width="346" Height="195" Margin="0,0,18,0" CornerRadius="12"
+            <Grid Width="346" Height="195" Margin="{Binding Layout.Size.Spacing}" CornerRadius="12"
                   Background="{StaticResource PosterSurface}" AutomationProperties.Name="{Binding ContinuationName}">
                 <FontIcon Glyph="&#xE714;" FontSize="36" Foreground="{StaticResource MutedText}"/>
                 <art:CoverImage SourcePath="{Binding ContinuationImage}" VideoPath="{Binding VideoPath}" DecodeWidth="692"
@@ -57,7 +57,8 @@
                 <Rectangle>
                     <Rectangle.Fill>
                         <LinearGradientBrush StartPoint="0,.45" EndPoint="0,1">
-                            <GradientStop Offset="0" Color="Transparent"/>
+                            <!-- WinUI's Transparent is transparent white. Keep the same RGB as the dark stops. -->
+                            <GradientStop Offset="0" Color="#000D0D0F"/>
                             <GradientStop Offset=".60" Color="#B30D0D0F"/>
                             <GradientStop Offset="1" Color="#F20D0D0F"/>
                         </LinearGradientBrush>
@@ -65,14 +66,14 @@
                 </Rectangle>
                 <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="7" Padding="7,3"
                         CornerRadius="4" Background="#CC0D0D0F">
-                    <TextBlock Text="{Binding Badge}" FontFamily="{StaticResource StrongFace}" FontSize="11"/>
+                    <TextBlock Text="{Binding Badge}" FontFamily="{StaticResource StrongFace}" FontSize="10.8"/>
                 </Border>
-                <StackPanel VerticalAlignment="Bottom" Margin="10,0,10,11" Spacing="2">
+                <StackPanel VerticalAlignment="Bottom" Margin="10,0,10,10" Spacing="2">
                     <TextBlock Visibility="{Binding HasEpisode}" Text="{Binding EpisodeLabel}"
-                               FontFamily="{StaticResource StrongFace}" FontSize="11"/>
-                    <TextBlock Text="{Binding Name}" FontFamily="{StaticResource StrongFace}" FontSize="15"
+                               FontFamily="{StaticResource StrongFace}" FontSize="10.8"/>
+                    <TextBlock Text="{Binding Name}" FontFamily="{StaticResource StrongFace}" FontSize="15.12"
                                TextTrimming="CharacterEllipsis"/>
-                    <TextBlock Visibility="{Binding HasEpisodeTitle}" Text="{Binding EpisodeTitle}" FontSize="11"
+                    <TextBlock Visibility="{Binding HasEpisodeTitle}" Text="{Binding EpisodeTitle}" FontSize="10.8"
                                Opacity=".72" TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
                 <ProgressBar Visibility="{Binding HasProgress}" Minimum="0" Maximum="100" Height="3"
