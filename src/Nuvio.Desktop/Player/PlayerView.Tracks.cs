@@ -31,23 +31,30 @@ public sealed partial class PlayerView
         if (_controls == null) return;
         bool audio = kind == TrackKind.Audio;
         bool secondary = kind == TrackKind.Secondary;
-        OpenMenu(audio ? UiStrings.Current[LabelKey.ComposePlayerAudio] : secondary ? "Second subtitles" : UiStrings.Current[LabelKey.ComposePlayerSubtitles], sender);
+        var title = kind switch
+        {
+            TrackKind.Audio => LabelKey.ComposePlayerAudio,
+            TrackKind.Secondary => LabelKey.WindowsSecondSubtitles,
+            _ => LabelKey.ComposePlayerSubtitles
+        };
+        OpenMenu(UiStrings.Current[title], sender);
         _trackKind = kind;
         _tracks = new();
         if (!audio)
         {
-            Row(secondary ? "Primary subtitles" : "Second subtitles",
+            Row(UiStrings.Current[secondary ? LabelKey.WindowsPrimarySubtitles : LabelKey.WindowsSecondSubtitles],
                 () => OpenTracks(sender, secondary ? TrackKind.Primary : TrackKind.Secondary));
             Row(UiStrings.Current[LabelKey.SettingsAppearanceTitle], () => ShowAppearance(sender, kind));
         }
         if (_window != null)
-            Row(audio ? "Add audio file" : "Add subtitle file", () => PickTrack(audio, secondary));
+            Row(UiStrings.Current[audio ? LabelKey.WindowsAddAudioFile : LabelKey.WindowsAddSubtitleFile],
+                () => PickTrack(audio, secondary));
         if (kind == TrackKind.Primary && _alignment != null)
-            Row("Subtitle timing & auto-sync", OpenAlignment);
+            Row(UiStrings.Current[LabelKey.WindowsSubtitleTiming], OpenAlignment);
         else
             AddDelay(audio ? _controls.AudioDelay : secondary ? _controls.SecondarySubtitleDelay : _controls.SubtitleDelay,
                 audio ? _controls.SetAudioDelay : value => _controls.SetSubtitleDelay(value, secondary));
-        Label(audio ? UiStrings.Current[LabelKey.ComposePlayerAudioTracks] : "Subtitle tracks", true);
+        Label(UiStrings.Current[audio ? LabelKey.ComposePlayerAudioTracks : LabelKey.WindowsSubtitleTracks], true);
         _trackRows = new StackPanel { Spacing = 4 };
         PanelRows.Children.Add(_trackRows);
         RefreshTrackList();
@@ -71,7 +78,7 @@ public sealed partial class PlayerView
         for (int i = _trackRows.Children.Count - (audio ? 0 : 1); i < _tracks.Rows.Count; i++)
         {
             var track = _tracks.Rows[i];
-            var detail = track.IsExternal ? "External file" : track.Language;
+            var detail = track.IsExternal ? UiStrings.Current[LabelKey.WindowsExternalFile] : track.Language;
             var button = Row(track.Label, () => Complete(() =>
             {
                 if (audio) _controls.SelectAudio(track.Id);
@@ -87,7 +94,10 @@ public sealed partial class PlayerView
         using var request = _operation = new CancellationTokenSource();
         try
         {
-            var picker = new FileOpenPicker(_window.Id) { Title = audio ? "Open audio track" : "Open subtitles" };
+            var picker = new FileOpenPicker(_window.Id)
+            {
+                Title = UiStrings.Current[audio ? LabelKey.WindowsOpenAudioTrack : LabelKey.WindowsOpenSubtitles]
+            };
             string[] extensions = audio ? [".aac", ".ac3", ".dts", ".eac3", ".flac", ".m4a", ".mka", ".mp3", ".ogg", ".opus", ".wav"]
                 : [".srt", ".vtt", ".ass", ".ssa"];
             foreach (var extension in extensions) picker.FileTypeFilter.Add(extension);
@@ -99,7 +109,7 @@ public sealed partial class PlayerView
         catch (OperationCanceledException) { }
         catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or IOException or UnauthorizedAccessException)
         {
-            if (!_detached && !request.IsCancellationRequested) Label("Couldn’t open the file picker. Please try again.");
+            if (!_detached && !request.IsCancellationRequested) Label(UiStrings.Current[LabelKey.WindowsPickerError]);
         }
         finally
         {
@@ -122,7 +132,13 @@ public sealed partial class PlayerView
     private void AddDelay(TimeSpan initial, Action<TimeSpan> setDelay)
     {
         var delay = initial;
-        var value = Label($"Delay  {delay.TotalMilliseconds:+0;-0;0} ms", true);
+        string CurrentDelay()
+        {
+            var number = delay.TotalMilliseconds.ToString("+0;-0;0", System.Globalization.CultureInfo.InvariantCulture);
+            // The sign belongs before the number even when the rest of the label reads right to left.
+            return UiStrings.Current.Format(LabelKey.WindowsDelay, UiStrings.Current.IsRightToLeft ? $"\u2066{number}\u2069" : number);
+        }
+        var value = Label(CurrentDelay(), true);
         AutomationProperties.SetLiveSetting(value, AutomationLiveSetting.Polite);
         var options = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Margin = new(10, 0, 0, 0) };
         PanelRows.Children.Add(options);
@@ -131,9 +147,10 @@ public sealed partial class PlayerView
             var button = Row(step == 0 ? UiStrings.Current[LabelKey.ComposePlayerReset] : $"{step:+0;-0} ms", () =>
             {
                 delay = step == 0 ? TimeSpan.Zero : TimeSpan.FromMilliseconds(Math.Clamp(delay.TotalMilliseconds + step, -60000, 60000));
-                value.Text = $"Delay  {delay.TotalMilliseconds:+0;-0;0} ms";
+                value.Text = CurrentDelay();
                 setDelay(delay);
             }, container: options);
+            if (step != 0) button.FlowDirection = FlowDirection.LeftToRight;
             button.Padding = new(8, 6, 8, 6);
         }
     }
