@@ -69,7 +69,11 @@ public sealed partial class DetailsView
         // The compact layout reveals a second row. The wide layout gives space
         // back to Play as the action buttons close.
         SecondaryActions.Measure(new(double.PositiveInfinity, double.PositiveInfinity));
-        var size = compact ? SecondaryActions.DesiredSize.Height : SecondaryActions.DesiredSize.Width;
+        // DesiredSize includes the gap beside Play, while the animated size excludes it.
+        var margin = SecondaryActions.Margin;
+        var size = compact
+            ? SecondaryActions.DesiredSize.Height - margin.Top - margin.Bottom
+            : SecondaryActions.DesiredSize.Width - margin.Left - margin.Right;
         var end = actionsOpen ? 1d : 0d;
         var start = reversing && size > 0 ? Math.Clamp(current / size, 0, 1) : 1 - end;
         var transition = actionMotion = new Storyboard();

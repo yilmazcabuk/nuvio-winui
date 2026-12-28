@@ -196,7 +196,7 @@ public sealed partial class CalendarView : UserControl, IBackTarget, ITitleBarSe
 
     private Button Day(DateOnly date, CalendarRelease[] items)
     {
-        var tile = new Grid { CornerRadius = new(9), Background = Color("PosterSurface") };
+        var tile = new Grid { Style = DesignMetrics.Style("MediaTile") };
         if (items.FirstOrDefault()?.Entry.Title is { } title)
         {
             tile.Children.Add(new CoverImage { SourcePath = title.Background ?? title.Poster, DecodeWidth = 220 });
@@ -228,7 +228,7 @@ public sealed partial class CalendarView : UserControl, IBackTarget, ITitleBarSe
         var button = new ChoiceButton
         {
             IsTabStop = date == cursor,
-            Tag = date.Day, Content = tile, Padding = new(0), CornerRadius = new(11), BorderThickness = new(2),
+            Tag = date.Day, Content = tile, Padding = new(0), CornerRadius = new(14), BorderThickness = new(2),
             HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch
         };

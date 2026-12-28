@@ -14,15 +14,21 @@ internal static class ProfileAppearance
     private static readonly Dictionary<UIElementType, string[]> ContrastRoles = new()
     {
         [UIElementType.Window] = ["Surface", "ElevatedSurface", "PosterSurface", "FieldSurface",
-            "SelectionTint", "ArtworkCaption", "BackdropScrim", "PlayerControlsSurface", "PlayerButtonSurface", "PlayerTrack"],
+            "SelectionTint", "ArtworkCaption", "BackdropScrim", "PlayerButtonSurface", "PlayerTrack"],
         [UIElementType.WindowText] = ["PrimaryText", "SecondaryText", "MutedText", "FineBorder", "ErrorText",
-            "PlayerInk", "ImdbRatingText", "TmdbRatingText", "DividerBrush"],
-        [UIElementType.Highlight] = ["Accent", "AccentPointerOver", "AccentPressed", "Selection", "PlayerSelection"],
+            "PlayerInk", "ImdbRatingText", "TmdbRatingText", "DividerBrush", "GlassHighlight"],
+        [UIElementType.Highlight] = ["Accent", "AccentPointerOver", "AccentPressed", "Selection", "GlassSelection"],
         [UIElementType.HighlightText] = ["AccentForeground", "SelectionForeground", "PlayerSelectionInk"]
     };
 
     private static readonly Dictionary<string, Color> Defaults = ContrastRoles.Values
         .SelectMany(names => names).ToDictionary(name => name, name => Brush(name).Color);
+    private static readonly AcrylicBrush[] Materials =
+        new[] { "GlassRegular", "GlassQuiet", "GlassDense", "GlassClear" }
+            .Select(name => (AcrylicBrush)App.Current.Resources[name]).ToArray();
+    private static readonly LinearGradientBrush Rim = (LinearGradientBrush)App.Current.Resources["GlassRim"];
+    private static readonly LinearGradientBrush Sheen = (LinearGradientBrush)App.Current.Resources["GlassSheen"];
+    private static readonly Color[] RimColors = Rim.GradientStops.Select(stop => stop.Color).ToArray();
 
     public static void Reset() => Apply(new());
 
@@ -41,12 +47,13 @@ internal static class ProfileAppearance
                 "Surface" => background,
                 "ElevatedSurface" => palette.Elevated,
                 "PosterSurface" => palette.Card,
-                "SelectionTint" => Color.FromArgb(normal.A, palette.Accent.R, palette.Accent.G, palette.Accent.B),
+                "SelectionTint" or "GlassSelection" => Color.FromArgb(normal.A, palette.Accent.R, palette.Accent.G, palette.Accent.B),
                 "Accent" or "AccentPointerOver" or "AccentPressed" or "Selection" => palette.Accent,
                 "AccentForeground" or "SelectionForeground" => foreground,
                 _ => normal
             });
         }
+        UpdateMaterials(palette.Elevated, null);
         return background;
     }
 
@@ -57,7 +64,24 @@ internal static class ProfileAppearance
             var color = read(role);
             foreach (var name in names) Set(name, color);
         }
+        UpdateMaterials(Brush("Surface").Color, Brush("PrimaryText").Color);
         return Brush("Surface").Color;
+    }
+
+    private static void UpdateMaterials(Color fallback, Color? contrastRim)
+    {
+        foreach (var material in Materials)
+        {
+            material.FallbackColor = fallback;
+            material.AlwaysUseFallback = contrastRim.HasValue;
+        }
+        for (var i = 0; i < RimColors.Length; i++)
+            Rim.GradientStops[i].Color = contrastRim ?? RimColors[i];
+        // Never wash over a system highlight while its text uses HighlightText.
+        var opacity = contrastRim.HasValue ? 0 : 1;
+        Sheen.Opacity = opacity;
+        Brush("GlassHover").Opacity = opacity;
+        Brush("GlassPressed").Opacity = opacity;
     }
 
     private static SolidColorBrush Brush(string name) => (SolidColorBrush)App.Current.Resources[name];

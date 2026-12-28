@@ -16,6 +16,7 @@ public sealed partial class HomeView
     {
         ApplyProfileAppearance();
         LayoutNavigation();
+        if (active == LibraryTab) LibraryTools.Refresh();
         UpdatePager();
     }
 
@@ -26,7 +27,6 @@ public sealed partial class HomeView
         UpdateTitleArtwork();
         var contrast = ProfileAppearance.Contrast.HighContrast;
         HeadingShadow.Visibility = SynopsisShadow.Visibility = contrast ? Visibility.Collapsed : Visibility.Visible;
-        Dots.Background = contrast ? Brush("BackdropScrim") : null;
         foreach (var rectangle in Artwork.Children.OfType<Rectangle>())
         {
             if (rectangle.Fill is not LinearGradientBrush gradient) continue;

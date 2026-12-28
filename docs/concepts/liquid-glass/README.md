@@ -1,6 +1,6 @@
 # Nuvio WinUI · Liquid Glass concept
 
-**Design study only.** These six boards explore how Apple’s Liquid Glass could look in Nuvio on Windows. The [current WinUI design system](../../design-system.md) remains unchanged.
+**Original design study.** These six boards inspired Nuvio’s Liquid Glass interface. See the [WinUI design system](../../design-system.md) for the implemented materials, typography and native screenshots.
 
 [Home](home.jpg) · [Library](library.jpg) · [Player](player.jpg) · [Materials and type](system.jpg) · [Compact layout](states.jpg) · [Buttons and profiles](actions.jpg)
 
@@ -80,7 +80,7 @@ The Appearance example uses Ocean with AMOLED Black. Keep [all twelve profile pa
 
 The stills were checked before JPEG export by comparing the foreground of sampled text and icons with the composited pixels beneath their strokes. Minimum sampled ratios were 6.33∶1 for ordinary text, 6.44∶1 for large text and 4.91∶1 for icons, rounded down. The reference targets are [4.5∶1 for ordinary text and 3∶1 for large text](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) and [3∶1 for meaningful visual cues](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html).
 
-These checks cover the pictured frames only. Live video, bright HDR transitions, all focus and timeline boundaries, Narrator, localization, scaling and rendering cost would need validation in a future prototype.
+These checks cover the pictured frames only. The [native verification guide](../../design-system.md#verify-a-change) covers the working app. Use real playback and target hardware to judge bright HDR transitions and rendering cost.
 
 ### Artwork
 

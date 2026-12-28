@@ -25,7 +25,7 @@ public sealed partial class DesignGallery : UserControl
             "SecondaryText", "MutedText", "ErrorText" })
             AddColor(key);
         AddType("DialogHeading", "Dialog heading", "Bold");
-        AddType("SectionHeading", "Section heading", "Semibold");
+        AddType("SectionHeading", "Section heading", "Bold");
         AddType("ItemTitle", "Item title", "Semibold");
         AddType("FieldLabel", "Field label", "Semibold");
         AddType("BodyText", "Body text", "Regular");
@@ -70,7 +70,8 @@ public sealed partial class DesignGallery : UserControl
         Appearance.Margin = new(0, compact ? 16 : 0, 0, 0);
         Scene.Background = (Brush)App.Current.Resources[compact ? "WelcomeCompactShade" : "WelcomeShade"];
         Scene.Padding = new(0, 0, 0, compact ? 110 : 0);
-        Feature.FontSize = compact ? DesignMetrics.Size("CatalogHeadingSize") : DesignMetrics.MediaHeadingSize;
+        Feature.FontFamily = (FontFamily)App.Current.Resources[compact ? "CompactFilmFace" : "FilmFace"];
+        Feature.FontSize = DesignMetrics.FilmHeadingSize(width);
         FeatureInfo.Margin = compact ? new(20, 150, 20, 24) : new(36, 24, 36, 24);
         Actions.Orientation = width < 390 ? Orientation.Vertical : Orientation.Horizontal;
         Play.Padding = Details.Padding = compact ? new(16, 0, 16, 0) : new(23, 0, 23, 0);
@@ -200,10 +201,21 @@ public sealed partial class DesignGallery : UserControl
         }
         await Task.Delay(300);
         Check(view.Play.ActualHeight == 48 && Math.Abs(view.Save.ActualHeight - 40) < 1 &&
-            view.Editor.ActualHeight >= 40 && view.Save.CornerRadius.TopLeft == 4, "Media and utility action sizes");
-        Check(view.Feature.FontSize == (view.ActualWidth < 740 ? DesignMetrics.Size("CatalogHeadingSize") :
-            DesignMetrics.MediaHeadingSize) && !view.Feature.IsTextTrimmed, "Display heading uses the appropriate scale once");
+            view.Editor.ActualHeight >= 40 && view.Save.CornerRadius.TopLeft == 20, "Media and utility action sizes");
+        Check(Math.Abs(view.Feature.FontSize - DesignMetrics.FilmHeadingSize(view.ActualWidth)) < .1 &&
+            !view.Feature.IsTextTrimmed, "Display heading uses the appropriate scale once");
         Check(view.swatches.All(s => s.Value.Text.Length == 7), "All color readouts initialized");
+        Check(view.Feature.FontFamily.Source.StartsWith("New York", StringComparison.Ordinal) &&
+              view.Editor.FontFamily.Source.StartsWith("SF Pro Text", StringComparison.Ordinal) &&
+              Label("SectionHeading", "Shelf").FontFamily.Source.StartsWith("SF Pro Display", StringComparison.Ordinal),
+            "Film titles, body copy and shelf headings use their own local font families");
+        var regular = (AcrylicBrush)App.Current.Resources["GlassRegular"];
+        var dense = (AcrylicBrush)App.Current.Resources["GlassDense"];
+        var clear = (AcrylicBrush)App.Current.Resources["GlassClear"];
+        var sheen = (LinearGradientBrush)App.Current.Resources["GlassSheen"];
+        Check(clear.TintOpacity < regular.TintOpacity && regular.TintOpacity < dense.TintOpacity &&
+              view.Details.Background == clear && view.Details.BorderBrush == (Brush)App.Current.Resources["GlassRim"],
+            "Secondary media actions use the clearest material with a separate rim");
         var accent = (SolidColorBrush)view.Save.Background;
         var tint = (SolidColorBrush)App.Current.Resources["SelectionTint"];
         var opacity = tint.Color.A;
@@ -222,6 +234,9 @@ public sealed partial class DesignGallery : UserControl
                 $"{theme} updates realized buttons in place");
             Check(tint.Color.A == opacity && opacity is > 0 and < 255 && tint.Color.R == accent.Color.R &&
                   tint.Color.G == accent.Color.G && tint.Color.B == accent.Color.B, $"{theme} tints selection without hiding its surface");
+            Check(clear.FallbackColor.Equals(((SolidColorBrush)App.Current.Resources["ElevatedSurface"]).Color) &&
+                  regular.FallbackColor.Equals(clear.FallbackColor) && dense.FallbackColor.Equals(clear.FallbackColor),
+                $"{theme} keeps the raised surface when transparency is unavailable");
         }
 
         foreach (var state in new[] { "PointerOver", "Pressed" })
@@ -233,6 +248,21 @@ public sealed partial class DesignGallery : UserControl
                 presenter.Foreground == (Brush)App.Current.Resources["AccentForeground"], $"{state} uses profile ink and fill");
         }
         VisualStateManager.GoToState(view.Save, "Normal", false);
+        var glassContent = (ContentPresenter)DialogPresentation.Part(view.Details, "ContentPresenter")!;
+        foreach (var state in new[] { "PointerOver", "Pressed" })
+        {
+            VisualStateManager.GoToState(view.Details, state, false);
+            await Task.Delay(50);
+            Check(glassContent.Background == (Brush)App.Current.Resources[state == "Pressed" ? "GlassPressed" : "GlassHover"] &&
+                view.Details.ActualHeight == 48, $"{state} changes only the wash on the glass button");
+        }
+        VisualStateManager.GoToState(view.Details, "Normal", false);
+        view.Details.IsEnabled = false;
+        await Task.Delay(50);
+        Check(((Grid)DialogPresentation.Part(view.Details, "Lens")!).Background == (Brush)App.Current.Resources["PosterSurface"] &&
+              DialogPresentation.Part(view.Details, "Reflection")!.Visibility == Visibility.Collapsed,
+            "Disabled glass removes highlights and uses an opaque fill");
+        view.Details.IsEnabled = true;
         view.Black.IsChecked = true;
         view.ChangeTheme(view, new());
         Check(surface.Color.Equals(Microsoft.UI.Colors.Black), "Pure black updates the existing surface");
@@ -243,8 +273,14 @@ public sealed partial class DesignGallery : UserControl
               ((SolidColorBrush)App.Current.Resources["BackdropScrim"]).Color.Equals(surface.Color) &&
               tint.Color.Equals(surface.Color) && ((SolidColorBrush)App.Current.Resources["DividerBrush"]).Color.Equals(accent.Color),
             "Contrast mode covers artwork and preserves highlight roles");
+        Check(clear.AlwaysUseFallback && dense.AlwaysUseFallback && regular.AlwaysUseFallback &&
+              dense.FallbackColor.Equals(surface.Color) && sheen.Opacity == 0 &&
+              ((Brush)App.Current.Resources["GlassHover"]).Opacity == 0 &&
+              ((Brush)App.Current.Resources["GlassPressed"]).Opacity == 0,
+            "Contrast forces opaque system colors and suppresses reflections");
         view.Reset(view, new());
-        Check(surface.Color.Equals(original) && view.SceneGlow.Visibility == Visibility.Visible &&
+        Check(surface.Color.Equals(original) && !clear.AlwaysUseFallback && sheen.Opacity == 1 &&
+              view.SceneGlow.Visibility == Visibility.Visible &&
               ((SolidColorBrush)App.Current.Resources["BackdropScrim"]).Color.A == 0,
             "Restoring the default profile restores the XAML brushes");
         view.Track.IsOn = false;
@@ -261,6 +297,8 @@ public sealed partial class DesignGallery : UserControl
         await Task.Delay(250);
         var scroll = (ScrollViewer)window.Content;
         Check(Math.Abs(view.ActualWidth - 420) < 1 && scroll.ScrollableWidth == 0 && !view.Feature.IsTextTrimmed &&
+            view.Feature.FontFamily.Source.StartsWith("New York Large", StringComparison.Ordinal) &&
+            view.Feature.FontSize == DesignMetrics.Size("CompactFilmHeadingSize") &&
             view.Colors.ColumnDefinitions.Count == 2 && Grid.GetRow(view.Controls) == 1 &&
             Grid.GetRow(view.Appearance) == 1, "Compact gallery stacks sections and swatches without horizontal scrolling");
         await bitmap.RenderAsync(view);

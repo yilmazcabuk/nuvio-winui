@@ -8,6 +8,7 @@ using Microsoft.UI.Xaml.Media.Imaging;
 using Nuvio.Desktop.Accounts;
 using Nuvio.Desktop.Artwork;
 using Nuvio.Desktop.Home;
+using Nuvio.Desktop.Player;
 using Nuvio.Desktop.Settings;
 using Nuvio.Domain.Accounts;
 using Nuvio.Domain.Settings;
@@ -45,6 +46,7 @@ internal static class DesignScreens
             var directory = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(source)!, "../VisualFixtures"));
             var catalog = await DesktopServices.ReadCatalogAsync(directory, default);
             await Home("home", catalog.Name, catalog.Titles);
+            await PlayerControls();
         }
         finally
         {
@@ -56,6 +58,31 @@ internal static class DesignScreens
             profile.Plugins.Dispose();
             profile.Cloud.Dispose();
             if (Directory.Exists(sandbox)) Directory.Delete(sandbox, recursive: true);
+        }
+
+        async Task PlayerControls()
+        {
+            // A swap chain isn't part of a RenderTargetBitmap. Put a still behind the real controls.
+            using var media = new MediaFixture
+            {
+                Snapshot = new(TimeSpan.FromSeconds(2356), TimeSpan.FromMinutes(93), true, false, false, 80, null)
+            };
+            media.SetRate(1);
+            var player = new PlayerView(media, "After Sundown", window.AppWindow);
+            try
+            {
+                var screen = (Grid)player.FindName("Screen");
+                screen.Children.Add(new Image
+                {
+                    Source = new BitmapImage(new Uri("ms-appx:///Assets/Dusk.png")),
+                    Stretch = Stretch.UniformToFill,
+                    IsHitTestVisible = false
+                });
+                root.Children.Clear();
+                root.Children.Add(player);
+                await Capture("player", root);
+            }
+            finally { player.Detach(); }
         }
 
         async Task Home(string name, string shelf, IReadOnlyList<LibraryTitle> titles)

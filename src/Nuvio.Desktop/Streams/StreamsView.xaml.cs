@@ -348,15 +348,16 @@ public sealed partial class StreamsView : UserControl, IBackTarget, ITitleBarSea
         bool narrow = width < 840;
         Grid.SetRow(Info, narrow ? 0 : 1);
         Grid.SetColumnSpan(Info, narrow ? 2 : 1);
-        Info.Margin = narrow ? new Thickness(18, 8, 18, 8) : new Thickness(24, 0, 24, 0);
-        Title.FontSize = DesignMetrics.Size(narrow ? "CompactPageHeadingSize" : "CatalogHeadingSize");
-        Title.MaxLines = narrow ? 1 : 3;
-        Subtitle.FontSize = narrow ? 14 : 19;
+        var inset = DesignMetrics.PageGutter(width);
+        Info.Margin = narrow ? new Thickness(inset, 8, inset, 8) : new Thickness(inset, 0, inset, 0);
+        Title.FontSize = narrow ? 29 : DesignMetrics.Size("CompactFilmHeadingSize");
+        Title.MaxLines = narrow ? (args.NewSize.Height < 540 ? 1 : 2) : 3;
+        Subtitle.FontSize = DesignMetrics.Size(narrow ? "UtilityBodySize" : "ItemTitleSize");
         Subtitle.MaxLines = narrow ? 1 : 2;
         Title.TextAlignment = Subtitle.TextAlignment = narrow ? TextAlignment.Left : TextAlignment.Center;
         Grid.SetColumn(Panel, narrow ? 0 : 1);
         Grid.SetColumnSpan(Panel, narrow ? 2 : 1);
-        Panel.Margin = narrow ? new Thickness(12, 0, 12, 12) : new Thickness(0, 12, 12, 12);
+        Panel.Margin = narrow ? new Thickness(12, 0, 12, 12) : new Thickness(0, 24, inset, 24);
         ProviderText.Visibility = VisibleWhen(width >= 460);
     }
 }

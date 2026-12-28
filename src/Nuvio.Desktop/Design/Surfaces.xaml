@@ -11,7 +11,7 @@
         <Setter Property="FontFamily" Value="{StaticResource BodyFace}"/>
         <Setter Property="Foreground" Value="{StaticResource PrimaryText}"/>
         <Setter Property="Background" Value="{StaticResource Surface}"/>
-        <Setter Property="CornerRadius" Value="{StaticResource UtilityOverlayCorner}"/>
+        <Setter Property="CornerRadius" Value="{StaticResource PanelCorner}"/>
         <Setter Property="PrimaryButtonStyle" Value="{StaticResource DialogPrimaryAction}"/>
         <Setter Property="SecondaryButtonStyle" Value="{StaticResource DialogAction}"/>
         <Setter Property="CloseButtonStyle" Value="{StaticResource DialogAction}"/>
@@ -30,6 +30,7 @@
         <Setter Property="Padding" Value="{StaticResource CardPadding}"/>
     </Style>
     <Style x:Key="SettingsCard" TargetType="Border" BasedOn="{StaticResource SurfaceCard}">
+        <Setter Property="BorderBrush" Value="{StaticResource FineBorder}"/>
         <Setter Property="Padding" Value="16,4"/>
     </Style>
     <Style x:Key="SettingsRow" TargetType="Grid">

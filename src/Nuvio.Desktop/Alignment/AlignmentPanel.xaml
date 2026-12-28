@@ -4,11 +4,12 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:loc="using:Nuvio.Desktop.Localization"
     FontFamily="{StaticResource BodyFace}" Loaded="Opened" Unloaded="Closed">
-    <Border Style="{StaticResource SurfaceCard}" Padding="0"
+    <Border Style="{StaticResource SurfaceCard}" Padding="0" Background="{StaticResource GlassDense}"
+            BorderBrush="{StaticResource GlassRim}" CornerRadius="{StaticResource PanelCorner}"
             MaxWidth="480" MaxHeight="670" Margin="12" VerticalAlignment="Center">
         <Grid RowDefinitions="Auto,*">
             <Grid ColumnDefinitions="*,Auto" Margin="22,12,12,4">
-                <TextBlock Text="{loc:Label Key=WindowsSubtitleTiming}" FontFamily="{StaticResource StrongFace}" FontSize="21"
+                <TextBlock Text="{loc:Label Key=WindowsSubtitleTiming}" Style="{StaticResource SectionHeading}"
                            VerticalAlignment="Center" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level1"/>
                 <Button x:Name="CloseButton" Grid.Column="1" Style="{StaticResource IconButton}"
                         Click="Dismiss" AutomationProperties.Name="{loc:Label Key=ActionClose}" ToolTipService.ToolTip="{loc:Label Key=ActionClose}">
@@ -19,7 +20,7 @@
                 <StackPanel Margin="22,0,22,22" Spacing="{StaticResource SpaceM}">
                     <TextBlock x:Name="SelectedTrack" Style="{StaticResource SecondaryBody}"/>
                     <TextBlock x:Name="Delay" FontSize="16" Margin="0,6,0,0" TextWrapping="Wrap"
-                               FontFamily="{StaticResource StrongFace}" AutomationProperties.LiveSetting="Polite"/>
+                               FontFamily="{StaticResource StrongFace}" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite"/>
                     <Grid x:Name="Adjustments" ColumnDefinitions="*,*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="5" RowSpacing="5"
                           FlowDirection="LeftToRight">
                         <Button Content="−500" Tag="-500" Style="{StaticResource DialogAction}" Click="Adjust"/>
@@ -37,7 +38,7 @@
                               SelectionChanged="MethodChanged"/>
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceM}">
                         <StackPanel Spacing="3" VerticalAlignment="Center">
-                            <TextBlock Text="{loc:Label Key=WindowsSpeechModel}" FontFamily="{StaticResource StrongFace}" TextWrapping="Wrap"/>
+                            <TextBlock Text="{loc:Label Key=WindowsSpeechModel}" Style="{StaticResource FieldLabel}"/>
                             <TextBlock x:Name="ModelState" Text="{loc:Label Key=ServerConnectChecking}" Style="{StaticResource SecondaryBody}"/>
                         </StackPanel>
                         <Button x:Name="ModelAction" Grid.Column="1" Style="{StaticResource WrappedDialogAction}" MinWidth="84" MaxWidth="150"

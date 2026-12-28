@@ -24,7 +24,8 @@
         <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" IsTabStop="False">
             <Grid x:Name="Panels" ColumnDefinitions="3*,2*" RowDefinitions="Auto,Auto">
                 <StackPanel x:Name="MonthPanel" Spacing="{StaticResource SpaceM}">
-                    <Grid ColumnDefinitions="Auto,*,Auto">
+                    <Grid ColumnDefinitions="Auto,*,Auto" Background="{StaticResource GlassQuiet}"
+                          BorderBrush="{StaticResource GlassRim}" BorderThickness="1" CornerRadius="26" Padding="5">
                         <Button x:Name="Previous" Click="PreviousMonth" Style="{StaticResource IconButton}" AutomationProperties.Name="{loc:Label Key=CalendarPreviousMonth}"
                                 AutomationProperties.AutomationId="PreviousMonth">
                             <FontIcon Glyph="&#xE76B;" FontSize="17"/>

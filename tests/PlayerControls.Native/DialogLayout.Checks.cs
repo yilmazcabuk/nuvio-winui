@@ -38,7 +38,9 @@ public sealed partial class UpdatesDialog
         async Task Capture(ContentDialog dialog, string name)
         {
             var opened = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            var unloaded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             dialog.Opened += (_, _) => opened.TrySetResult();
+            dialog.Unloaded += (_, _) => unloaded.TrySetResult();
             dialog.XamlRoot = root.XamlRoot;
             var showing = dialog.ShowDismissibleAsync();
             try
@@ -77,6 +79,10 @@ public sealed partial class UpdatesDialog
             {
                 dialog.Hide();
                 await showing;
+                // ShowAsync can complete while the popup still has a visual tree.
+                // Keep the window available until WinUI has released that tree.
+                if (dialog.IsLoaded)
+                    await unloaded.Task.WaitAsync(TimeSpan.FromSeconds(10));
             }
         }
     }

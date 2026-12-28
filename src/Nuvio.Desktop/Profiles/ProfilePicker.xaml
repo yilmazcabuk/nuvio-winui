@@ -6,7 +6,7 @@
     xmlns:art="using:Nuvio.Desktop.Artwork"
     Foreground="{StaticResource PrimaryText}" FontFamily="{StaticResource BodyFace}"
     KeyDown="HandleKey">
-    <Grid Background="Black" SizeChanged="Resize" Margin="{Binding BackdropMargin, Source={StaticResource TitleBarLayout}}">
+    <Grid Background="{StaticResource Surface}" SizeChanged="Resize" Margin="{Binding BackdropMargin, Source={StaticResource TitleBarLayout}}">
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup>
                 <VisualState x:Name="WidePicker"/>
@@ -26,9 +26,9 @@
                         <StateTrigger IsActive="{Binding Managing}"/>
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
-                        <Setter Target="ManageButton.Background" Value="#26F5F7F8"/>
-                        <Setter Target="ManageButton.BorderBrush" Value="#66F5F7F8"/>
-                        <Setter Target="ManageButton.Foreground" Value="{StaticResource PrimaryText}"/>
+                        <Setter Target="ManageButton.Background" Value="{StaticResource Selection}"/>
+                        <Setter Target="ManageButton.BorderBrush" Value="{StaticResource Selection}"/>
+                        <Setter Target="ManageButton.Foreground" Value="{StaticResource SelectionForeground}"/>
                     </VisualState.Setters>
                 </VisualState>
             </VisualStateGroup>
@@ -49,7 +49,8 @@
                 </RadialGradientBrush>
             </Rectangle.Fill>
         </Rectangle>
-        <art:CoverImage x:Name="Backdrop" DecodeWidth="1600" Opacity="0.72"/>
+        <art:CoverImage x:Name="Backdrop" DecodeWidth="1600" Opacity="0.42"/>
+        <Border Background="{StaticResource BackdropScrim}" IsHitTestVisible="False"/>
         <ScrollViewer x:Name="Chooser" VerticalAlignment="Center" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
                       VerticalContentAlignment="Center" HorizontalContentAlignment="Center"
                       Margin="{Binding Inset, Source={StaticResource TitleBarLayout}}">
@@ -57,9 +58,7 @@
                 <Image x:Name="Wordmark" Height="42" Source="ms-appx:///Assets/Wordmark.png" FlowDirection="LeftToRight"
                        HorizontalAlignment="Center" AutomationProperties.Name="Nuvio"/>
                 <TextBlock x:Name="Heading" Margin="0,22,0,28" Text="{Binding Heading}" AutomationProperties.HeadingLevel="Level1"
-                           FontSize="32.4" TextWrapping="Wrap"
-                           TextAlignment="Center" FontFamily="{StaticResource DisplayFace}" FontWeight="Bold"
-                           LineHeight="38" LineStackingStrategy="BlockLineHeight"/>
+                           Style="{StaticResource CatalogHeading}" TextWrapping="Wrap" TextAlignment="Center"/>
                 <ItemsControl ItemsSource="{Binding Rows}" Visibility="{Binding ShowProfiles}" IsEnabled="{Binding Available}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate><StackPanel Spacing="20"/></ItemsPanelTemplate>
@@ -72,20 +71,19 @@
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Button Width="150" Background="#00000000" CornerRadius="20" Padding="8" BorderThickness="0"
+                                        <Button Width="150" Background="Transparent" CornerRadius="{StaticResource RoundCorner}" Padding="8" BorderThickness="0"
                                                 HorizontalContentAlignment="Center" Click="ChooseProfile" Loaded="RevealCard"
                                                 PointerEntered="Hover" PointerExited="Leave" GotFocus="FocusCard" LostFocus="BlurCard"
                                                 AutomationProperties.Name="{Binding Label}" AutomationProperties.AutomationId="{Binding AutomationId}">
                                             <Button.Resources>
-                                                <SolidColorBrush x:Key="ButtonBackground" Color="#00000000"/>
-                                                <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#12FFFFFF"/>
+                                                <StaticResource x:Key="ButtonBackgroundPointerOver" ResourceKey="GlassHover"/>
                                             </Button.Resources>
                                             <StackPanel Spacing="12">
                                                 <Grid Width="110" Height="110" HorizontalAlignment="Center">
                                                     <Border Width="100" Height="100" CornerRadius="50" BorderThickness="2"
                                                             Background="{Binding Fill}" BorderBrush="{Binding Outline}" BackgroundSizing="OuterBorderEdge">
                                                         <Grid CornerRadius="48">
-                                                            <TextBlock Text="{Binding Initial}" Foreground="{Binding Accent}" FontSize="41.04"
+                                                            <TextBlock Text="{Binding Initial}" Foreground="{Binding Accent}" FontSize="40"
                                                                        FontFamily="{StaticResource DisplayFace}" FontWeight="Bold"
                                                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                             <art:CoverImage BuiltInServer="{Binding BuiltInServer}" SourcePath="{Binding Image}" DecodeWidth="224"/>
@@ -97,8 +95,8 @@
                                                             </Viewbox>
                                                         </Grid>
                                                     </Border>
-                                                    <Border Width="34" Height="34" CornerRadius="17" Background="{StaticResource PrimaryText}"
-                                                            BorderThickness="2" BorderBrush="#0D0D0D"
+                                                    <Border Width="34" Height="34" CornerRadius="17" Background="{StaticResource Accent}"
+                                                            BorderThickness="2" BorderBrush="{StaticResource Surface}"
                                                             HorizontalAlignment="Right" VerticalAlignment="Bottom" Visibility="{Binding Editing}">
                                                         <Viewbox Width="16" Height="16" IsHitTestVisible="False">
                                                             <Path Width="24" Height="24" Stroke="{StaticResource AccentForeground}" StrokeThickness="1.5"
@@ -106,8 +104,8 @@
                                                                   Data="M4 22H20 M6 12L14.6 3A3.15 3.15 0 0 1 19 7.4L10 16L4 18Z M14 4Q14.4 7.6 18 8"/>
                                                         </Viewbox>
                                                     </Border>
-                                                    <Border Width="30" Height="30" CornerRadius="15" BorderThickness="2" Background="#212121"
-                                                            BorderBrush="#0D0D0D" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                                    <Border Width="30" Height="30" CornerRadius="15" BorderThickness="2" Background="{StaticResource ElevatedSurface}"
+                                                            BorderBrush="{StaticResource Surface}" HorizontalAlignment="Right" VerticalAlignment="Bottom"
                                                             Visibility="{Binding LockVisible}">
                                                         <Viewbox Width="14" Height="14" IsHitTestVisible="False">
                                                             <Path Width="24" Height="24" Stroke="{StaticResource SecondaryText}" StrokeThickness="1.5"
@@ -117,7 +115,7 @@
                                                 </Grid>
                                                 <TextBlock Text="{Binding Name}" TextAlignment="Center" FontFamily="{StaticResource StrongFace}"
                                                            Foreground="{Binding LabelForeground, TargetNullValue={StaticResource PrimaryText}}"
-                                                           FontSize="17.28" FontWeight="SemiBold" MaxWidth="134" TextTrimming="CharacterEllipsis"/>
+                                                           FontSize="{StaticResource ItemTitleSize}" FontWeight="SemiBold" MaxWidth="134" TextTrimming="CharacterEllipsis"/>
                                             </StackPanel>
                                         </Button>
                                     </DataTemplate>
@@ -127,11 +125,11 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
                 <StackPanel x:Name="PinForm" Visibility="{Binding ShowPin}" Width="270" Spacing="16" HorizontalAlignment="Center">
-                    <PasswordBox x:Name="Pin" InputScope="NumericPin" PasswordRevealMode="Hidden" Height="54" MaxLength="4"
+                    <PasswordBox x:Name="Pin" Style="{StaticResource DialogPasswordBox}" InputScope="NumericPin" PasswordRevealMode="Hidden" Height="54" MaxLength="4"
                                  AutomationProperties.Name="{loc:Label Key=WindowsFourDigitPin}" AutomationProperties.AutomationId="ProfilePin"
-                                 VerticalContentAlignment="Center" FontSize="20" CornerRadius="14" IsEnabled="{Binding Available}"
-                                 PlaceholderText="{loc:Label Key=WindowsFourDigitPin}" FontFamily="{StaticResource BodyFace}" KeyDown="PinKey"/>
-                    <Button Style="{StaticResource PrimaryButton}" Content="{loc:Label Key=WindowsUnlockProfile}" Click="Unlock"
+                                 VerticalContentAlignment="Center" FontSize="20" Background="{StaticResource ElevatedSurface}" IsEnabled="{Binding Available}"
+                                 PlaceholderText="{loc:Label Key=WindowsFourDigitPin}" KeyDown="PinKey"/>
+                    <Button Style="{StaticResource HeroButton}" HorizontalAlignment="Stretch" Content="{loc:Label Key=WindowsUnlockProfile}" Click="Unlock"
                             IsEnabled="{Binding Available}" AutomationProperties.AutomationId="UnlockProfile"/>
                 </StackPanel>
                 <TextBlock x:Name="PinError" Text="{Binding Error}" Visibility="{Binding HasError}" TextAlignment="Center" Foreground="{StaticResource ErrorText}"
@@ -148,17 +146,15 @@
                           IsEnabled="{Binding Available}" HorizontalAlignment="Center" Margin="0,16,0,0"
                           FontFamily="{StaticResource BodyFace}" Foreground="{StaticResource SecondaryText}"
                           AutomationProperties.AutomationId="RememberLastProfile"/>
-                <Button x:Name="ManageButton" Style="{StaticResource NuvioButton}" Click="Manage" Content="{Binding ManageLabel}"
-                        FontFamily="{StaticResource StrongFace}" FontSize="15.12" FontWeight="SemiBold" CornerRadius="24"
-                        Background="Transparent" BorderBrush="#4D969CA3" Foreground="{StaticResource SecondaryText}"
-                        Margin="0,28,0,0" HorizontalAlignment="Center" Height="40" Padding="24,0"
+                <Button x:Name="ManageButton" Style="{StaticResource GlassButton}" Click="Manage" Content="{Binding ManageLabel}"
+                        Margin="0,28,0,0" HorizontalAlignment="Center"
                         Visibility="{Binding ManageVisible}" IsEnabled="{Binding Available}" AutomationProperties.AutomationId="ManageProfiles"/>
                 <TextBlock Visibility="{Binding LegacyVisible}" Margin="0,24,0,0" Foreground="{StaticResource SecondaryText}"
                            Text="{loc:Label Key=WindowsLegacyReadOnly}" TextAlignment="Center"/>
-                <Button Style="{StaticResource NuvioButton}" Command="{Binding SignOut}" Content="{loc:Label Key=SettingsAccountSignOut}"
-                        FontFamily="{StaticResource StrongFace}" FontSize="15.12" FontWeight="SemiBold" CornerRadius="24"
+                <Button Style="{StaticResource FilterPill}" Command="{Binding SignOut}" Content="{loc:Label Key=SettingsAccountSignOut}"
+                        FontFamily="{StaticResource StrongFace}" FontSize="{StaticResource LabelSize}" FontWeight="SemiBold"
                         Background="Transparent" BorderBrush="Transparent" Foreground="{StaticResource SecondaryText}"
-                        Margin="0,6,0,0" HorizontalAlignment="Center" Height="39" Padding="24,0" AutomationProperties.AutomationId="SignOut"/>
+                        Margin="0,8,0,0" HorizontalAlignment="Center" Padding="24,0" AutomationProperties.AutomationId="SignOut"/>
             </StackPanel>
         </ScrollViewer>
     </Grid>

@@ -44,7 +44,7 @@
                            Visibility="Collapsed" Style="{StaticResource ErrorMessage}"/>
             </StackPanel>
             <StackPanel x:Name="LastFailure" Visibility="Collapsed" Style="{StaticResource DialogCard}">
-                <TextBlock Text="{loc:Label Key=WindowsLastError}" FontFamily="{StaticResource StrongFace}"/>
+                <TextBlock Text="{loc:Label Key=WindowsLastError}" Style="{StaticResource FieldLabel}"/>
                 <TextBlock x:Name="Report" AutomationProperties.AutomationId="WindowsReport"
                            TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
                 <TextBlock Text="{loc:Label Key=WindowsRetention}" Style="{StaticResource SecondaryBody}"/>

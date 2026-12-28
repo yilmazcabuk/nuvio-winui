@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Nuvio.Application.Localization;
+using Nuvio.Desktop.Settings;
 using Nuvio.Domain.Settings;
 
 namespace Nuvio.Desktop.Home;
@@ -15,6 +16,8 @@ public sealed partial class LibraryToolbar : UserControl
     internal event Action? ViewChanged;
 
     public LibraryToolbar() => InitializeComponent();
+
+    internal void ReserveFullscreen(bool reserve) => FullscreenGap.Visibility = Show(reserve);
 
     internal void Attach(HomeView owner, HomeViewModel source)
     {
@@ -44,9 +47,9 @@ public sealed partial class LibraryToolbar : UserControl
         Actions.Spacing = width < 520 ? 4 : 8;
         Scopes.Visibility = Show(width >= 560);
         Kind.Visibility = Show(width < 560);
-        var labels = width >= 760;
+        var labels = width >= 800;
         FilterLabel.Visibility = SortLabel.Visibility = Show(labels);
-        AllTitles.MaxWidth = Movies.MaxWidth = Series.MaxWidth = Math.Clamp((width - (labels ? 460 : 222)) / 3, 88, 132);
+        AllTitles.MaxWidth = Movies.MaxWidth = Series.MaxWidth = Math.Clamp((width - (labels ? 506 : 222)) / 3, 88, 132);
 
         static Thickness ActionPadding(bool text) => text ? new Thickness(16, 0, 16, 0) : new Thickness(10, 0, 10, 0);
     }
@@ -56,10 +59,12 @@ public sealed partial class LibraryToolbar : UserControl
         var ui = UiStrings.Current;
         Count.Text = ui.Count(CountKey.DownloadsTitles, model.Results.Count);
         var selected = model.LibraryKind switch { "movie" => Movies, "series" => Series, _ => AllTitles };
-        Grid.SetColumn(SelectedKind, Grid.GetColumn(selected));
         foreach (var tab in new[] { AllTitles, Movies, Series })
         {
-            tab.Foreground = Brush(tab == selected ? "PrimaryText" : "SecondaryText");
+            tab.Foreground = Brush(tab != selected ? "SecondaryText" :
+                ProfileAppearance.Contrast.HighContrast ? "SelectionForeground" : "PrimaryText");
+            if (tab == selected) tab.Background = Brush("GlassSelection");
+            else tab.ClearValue(BackgroundProperty);
             Label(tab, (string)tab.Content, tab == selected);
         }
 

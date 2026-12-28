@@ -6,7 +6,9 @@ This is the Windows client rewrite in C# and WinUI 3. The [solution](Nuvio.slnx)
 
 ## Design system
 
-Explore the [WinUI design system](docs/design-system.md) and [visual reference](docs/reference/winui/design-system.png). Run `./tools/Show-DesignSystem.ps1` to try the shared controls in all twelve profile themes. Use `-Screens` to render desktop and compact previews of sign-in, Home, Settings and Library with offline sample data. Both modes leave your accounts and preferences untouched.
+The [Liquid Glass design system](docs/design-system.md) uses WinUI acrylic for floating controls and solid surfaces for reading and editing. It picks up locally installed SF Pro and New York, with fallbacks for other systems. The app includes no Apple font files.
+
+Open the [native gallery preview](docs/reference/winui/design-system.png) or run `./tools/Show-DesignSystem.ps1` to try all twelve profile themes. Use `-Screens` to render desktop and compact previews of sign-in, Home, Settings, Library and the player with offline sample data. Both modes leave your accounts and preferences untouched.
 
 ## Build on Windows x64
 

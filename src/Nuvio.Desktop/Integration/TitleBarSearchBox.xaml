@@ -11,13 +11,13 @@
         <TextBox x:Name="Query" MaxLength="256" MinWidth="0" MinHeight="32"
                  CornerRadius="16" BorderThickness="1" Padding="36,5,12,5"
                  FontFamily="{StaticResource BodyFace}" FontSize="14"
-                 Background="{StaticResource ElevatedSurface}" BorderBrush="{StaticResource FineBorder}"
+                 Background="{StaticResource GlassQuiet}" BorderBrush="{StaticResource GlassRim}"
                  Foreground="{StaticResource PrimaryText}" PlaceholderForeground="{StaticResource SecondaryText}"
                  AutomationProperties.AutomationId="SearchQuery" AutomationProperties.AcceleratorKey="Ctrl+F"
                  GotFocus="FocusChanged" LostFocus="FocusChanged" TextChanged="TextChanged" PreviewKeyDown="HandleKey">
             <TextBox.Resources>
-                <StaticResource x:Key="TextControlBackgroundPointerOver" ResourceKey="PosterSurface"/>
-                <StaticResource x:Key="TextControlBorderBrushPointerOver" ResourceKey="MutedText"/>
+                <StaticResource x:Key="TextControlBackgroundPointerOver" ResourceKey="GlassRegular"/>
+                <StaticResource x:Key="TextControlBorderBrushPointerOver" ResourceKey="PrimaryText"/>
                 <StaticResource x:Key="TextControlBackgroundFocused" ResourceKey="Surface"/>
                 <StaticResource x:Key="TextControlBorderBrushFocused" ResourceKey="Accent"/>
                 <Thickness x:Key="TextControlBorderThemeThicknessFocused">2</Thickness>
@@ -29,7 +29,7 @@
         <Border x:Name="Shortcut" HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="Collapsed"
                 Margin="0,0,9,0" Padding="7,1" CornerRadius="6" IsHitTestVisible="False"
                 BorderThickness="1" BorderBrush="{StaticResource FineBorder}" Background="{StaticResource FieldSurface}">
-            <TextBlock Text="Ctrl + F" FlowDirection="LeftToRight" FontSize="11" FontFamily="{StaticResource StrongFace}"
+            <TextBlock Text="Ctrl + F" FlowDirection="LeftToRight" FontSize="11" FontWeight="SemiBold" FontFamily="{StaticResource StrongFace}"
                        Foreground="{StaticResource SecondaryText}" AutomationProperties.AccessibilityView="Raw"/>
         </Border>
         <ProgressBar Visibility="{Binding SearchProgress, FallbackValue=Collapsed, TargetNullValue=Collapsed}"

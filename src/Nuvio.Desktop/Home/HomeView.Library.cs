@@ -14,6 +14,7 @@ public sealed partial class HomeView
     internal void RefreshTextScale()
     {
         LayoutNavigation();
+        ApplyCardStyle();
         SizeLibraryItems();
     }
 

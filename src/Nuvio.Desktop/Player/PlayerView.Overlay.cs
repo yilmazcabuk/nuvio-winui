@@ -123,13 +123,19 @@ public sealed partial class PlayerView
         PositionCaptions();
     }
 
-    private void FooterResized(object sender, SizeChangedEventArgs args) => PositionCaptions();
+    private void ChromeResized(object sender, SizeChangedEventArgs args) => PositionCaptions();
 
     private void PositionCaptions()
     {
         double bottom = _compact ? 6 : Math.Max(14, ActualHeight * .055);
-        if (Chrome.IsHitTestVisible) bottom = Math.Min(ActualHeight * .46, Footer.ActualHeight + Footer.Margin.Bottom + 12);
-        Captions.Margin = _topCaptions ? new Thickness(12, Chrome.IsHitTestVisible ? 78 : 12, 12, 0)
+        double top = 12;
+        if (Chrome.IsHitTestVisible)
+        {
+            double gap = ActualHeight < 340 ? 4 : 12;
+            bottom = Footer.ActualHeight + Footer.Margin.Bottom + gap;
+            top = Header.ActualHeight + Header.Margin.Top + gap;
+        }
+        Captions.Margin = _topCaptions ? new Thickness(12, top, 12, 0)
             : new Thickness(12, 0, 12, bottom);
         SkipPrompt.Margin = new Thickness(10, 0, 16, bottom);
         ResizeCaptions();
@@ -146,15 +152,24 @@ public sealed partial class PlayerView
     {
         var width = ActualWidth;
         var layout = PlayerLayout.For(width, ActualHeight);
-        Header.Margin = new Thickness(0, layout.Inset, layout.Side, 0);
-        Footer.Margin = new Thickness(layout.Side, 0, layout.Side, layout.Inset);
+        bool compact = layout.Short || _compact;
+        bool shallow = compact || ActualHeight < 480;
+        int padding = compact ? 10 : width switch { >= 1440 => 28, >= 1024 => 22, >= 768 => 18, _ => 12 };
+        int vertical = compact ? 6 : shallow || width < 768 ? 10 : 18;
+        Header.Margin = new Thickness(0, Math.Min(28, layout.Inset), Math.Min(32, layout.Side), 0);
+        Header.CornerRadius = new((layout.Button + 8) / 2);
+        Footer.Margin = new Thickness(layout.Side, 0, layout.Side, shallow ? Math.Min(12, layout.Inset) : layout.Inset);
+        FooterSurface.CornerRadius = new(compact ? 22 : width < 768 ? 26 : 36);
+        MediaTitle.Margin = new(padding, vertical, padding, 0);
+        SeekTrack.Margin = new(padding, compact ? vertical : 0, padding, 0);
+        TransportRow.Margin = new(padding, shallow ? 0 : 6, padding, vertical);
+        MediaTitle.MaxLines = shallow ? 1 : 2;
         MediaTitle.FontSize = layout.Title;
-        foreach (Button button in Header.Children) button.Width = button.Height = layout.Button;
+        foreach (Button button in HeaderActions.Children) button.Width = button.Height = layout.Button;
         CloseIcon.Width = CloseIcon.Height = ExpandIcon.Width = ExpandIcon.Height = RestoreIcon.Width = RestoreIcon.Height = layout.Icon;
-        Clock.FontSize = width > 760 ? 18 : 12;
+        Clock.FontSize = width > 760 ? 17 : 12;
         Status.Spacing = width > 760 ? 18 : 4;
         Transport.Spacing = width > 1040 ? 8 : 0;
-        Header.Spacing = width > 440 ? 10 : 2;
         // The player supplies its own exit controls only when the window caption is unavailable.
         var hasCaption = _window is { Presenter.Kind: AppWindowPresenterKind.Overlapped, TitleBar.ExtendsContentIntoTitleBar: true };
         Show(ClosePlayer, !hasCaption);
@@ -165,7 +180,7 @@ public sealed partial class PlayerView
         Show(External, _external != null && width >= 400);
         Show(Fullscreen, width >= 254);
         Show(Clock, width >= 252);
-        Show(MediaTitle, !layout.Short && !_compact);
+        Show(MediaTitle, !compact);
         Show(Resize, width >= 480);
         bool jumps = width >= 1330 || (width >= 1000 && _changeSource == null && _chapters.Count == 0);
         Show(Forward, jumps);
@@ -184,8 +199,9 @@ public sealed partial class PlayerView
         Show(AudioLabel, labels);
         Show(SourcesLabel, labels);
         Show(ChaptersLabel, labels);
-        FitTransport(width - 2 * layout.Side, labels);
-        Played.Width = Math.Max(0, width - 2 * layout.Side) * SeekSlider.Value / SeekSlider.Maximum;
+        double trackWidth = Math.Max(0, width - 2 * (layout.Side + padding));
+        FitTransport(trackWidth, labels);
+        Played.Width = trackWidth * SeekSlider.Value / SeekSlider.Maximum;
         PositionCaptions();
     }
 

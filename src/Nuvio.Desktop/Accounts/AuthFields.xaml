@@ -3,19 +3,21 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Style x:Key="AuthPrimaryAction" TargetType="Button" BasedOn="{StaticResource WrappedDialogPrimaryAction}">
         <Setter Property="MinHeight" Value="{StaticResource HeroHeight}"/>
-        <Setter Property="CornerRadius" Value="{StaticResource MediaCorner}"/>
-        <Setter Property="FontSize" Value="{StaticResource LabelSize}"/>
+        <Setter Property="CornerRadius" Value="{StaticResource HeroCorner}"/>
+        <Setter Property="FontSize" Value="{StaticResource GroupHeadingSize}"/>
     </Style>
     <Style x:Key="AuthAction" TargetType="Button" BasedOn="{StaticResource NuvioButton}">
         <Setter Property="Height" Value="Auto"/>
         <Setter Property="MinHeight" Value="{StaticResource HeroHeight}"/>
-        <Setter Property="CornerRadius" Value="{StaticResource MediaCorner}"/>
+        <Setter Property="CornerRadius" Value="{StaticResource HeroCorner}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Background" Value="{StaticResource ElevatedSurface}"/>
         <Setter Property="Padding" Value="{StaticResource WrappedActionPadding}"/>
         <Setter Property="FontSize" Value="{StaticResource LabelSize}"/>
     </Style>
     <Style x:Key="AuthField" TargetType="Border">
         <Setter Property="MinHeight" Value="52"/>
-        <Setter Property="Background" Value="{StaticResource FieldSurface}"/>
+        <Setter Property="Background" Value="{StaticResource ElevatedSurface}"/>
         <Setter Property="BorderBrush" Value="{StaticResource FineBorder}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="{StaticResource MediaCorner}"/>

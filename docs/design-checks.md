@@ -53,7 +53,9 @@ Run `./tools/Show-DesignSystem.ps1 -Screens` to capture five production views at
 
 The [screen checks](../tests/PlayerControls.Native/DesignScreens.cs) also exercise the [artwork gradients](design-system.md#artwork-gradients). Compare the two featured titles at desktop width. Verify that rapid paging settles on the selected picture, a covered page defers sampling and a missing image clears the tint. Reduced motion should leave the gradient still. Simulated contrast colors should hide it.
 
-The design system also passed the [Windows design regression checks](windows-design-verification.md). The Release suite passed 1,147 tests. The native host passed 458 interaction and appearance checks, including English and Arabic navigation, Settings, player and update flows. Its layout matrix passed 180 cases across 30 languages for update preferences, a synthetic release and Windows settings. The outside-click check uses WinUI hit testing on the margin and invokes the corresponding button through UI Automation. The test host uses simulated data for accounts, services and playback.
+The Liquid Glass pass covers 1,147 Release tests and 527 native checks. The native total combines 473 [interaction checks](windows-design-verification.md#repeating-the-checks) with 54 gallery checks for typography, materials, contrast, profile changes and responsive layout. The interaction runs include English and Arabic navigation, Settings, player and update flows.
+
+The dialog matrix covers 180 cases across 30 languages for update preferences, a synthetic release and Windows settings. The outside-click check uses WinUI hit testing on the margin and invokes the corresponding button through UI Automation. The test host uses simulated data for accounts, services and playback.
 
 ## Earlier visual baseline at `41a72ac`
 

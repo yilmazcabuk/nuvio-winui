@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using Nuvio.Application.Localization;
 using Nuvio.Application.Player.Controls;
 using Nuvio.Domain.Streams;
@@ -38,6 +39,10 @@ public sealed partial class PlayerView
 
         RenderFrame(Environment.TickCount64);
         OpenTracks(Audio, TrackKind.Audio);
+        Check(Header.Background is AcrylicBrush top && FooterSurface.Background is AcrylicBrush bottom &&
+            PanelCard.Background is AcrylicBrush panelBrush && panelBrush.TintOpacity > top.TintOpacity &&
+            panelBrush.TintOpacity > bottom.TintOpacity && PanelCard.CornerRadius.TopLeft == 22,
+            "Player menus have denser glass than the two floating control groups");
         var tracks = _trackRows!;
         var original = tracks.Children[0];
         RefreshTrackList();
@@ -333,24 +338,36 @@ public sealed partial class PlayerView
         Check(media.Snapshot.Position.TotalSeconds == 95 && menu && !MenuOpen, "Controller shoulder, menu and back");
 
         EnableChangeSource(() => { });
+        Reveal();
+        SetCaption(PrimaryLine, PrimaryCaption, "First subtitle");
+        SetCaption(SecondaryLine, SecondaryCaption, "Second subtitle");
         foreach (var width in new[] { 767, 768, 1023, 1024, 1439, 1440 })
         {
             Width = width;
             Height = 338;
             UpdateLayout();
-            bool shortView = MediaTitle.Visibility == Visibility.Collapsed;
+            bool shortView = MediaTitle.Visibility == Visibility.Collapsed &&
+                Captions.Margin.Bottom >= Footer.ActualHeight + Footer.Margin.Bottom;
             Height = 660;
             UpdateLayout();
             var expected = PlayerLayout.For(width, 660);
             Check(shortView && MediaTitle.FontSize == expected.Title && Footer.Margin.Left == expected.Side &&
-                Transport.DesiredSize.Width + Status.DesiredSize.Width <= width - 2 * expected.Side,
+                Captions.Margin.Bottom >= Footer.ActualHeight + Footer.Margin.Bottom &&
+                Transport.DesiredSize.Width + Status.DesiredSize.Width <= TransportRow.ActualWidth + 1 &&
+                Math.Abs(SeekTrack.ActualWidth - TransportRow.ActualWidth) <= 1,
                 $"Logical width {width}, short and regular heights");
         }
+        Check(PlayPause.ActualWidth == 48 && PlayPause.ActualHeight == 48 && FooterSurface.CornerRadius.TopLeft == 36 &&
+            Header.CornerRadius.TopLeft == 28 && MediaTitle.FontFamily.Source.Contains("New York") &&
+            TransportRow.ActualWidth > 0 && Captions.ActualHeight > 0,
+            "Wide player preserves media targets, the film face and space for both subtitle layers");
+        SetCaption(PrimaryLine, PrimaryCaption, "");
+        SetCaption(SecondaryLine, SecondaryCaption, "");
         FitLabel.Text = AudioLabel.Text = SubtitlesLabel.Text = "Very long translated action";
         ArrangeControls();
         UpdateLayout();
         Check(AudioLabel.Visibility == Visibility.Collapsed && Audio.Visibility == Visibility.Visible &&
-            Transport.DesiredSize.Width + Status.DesiredSize.Width <= ActualWidth - 2 * Footer.Margin.Left,
+            Transport.DesiredSize.Width + Status.DesiredSize.Width <= TransportRow.ActualWidth + 1,
             "Long localized text keeps action targets accessible");
         media.SetPaused(false);
         RenderFrame(Environment.TickCount64);

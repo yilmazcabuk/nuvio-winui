@@ -73,7 +73,7 @@
                 </StackPanel>
             </Border>
             <Button Content="{loc:Label Key=SettingsDebridLearnMore}" HorizontalAlignment="Center" Style="{StaticResource WrappedDialogAction}" Click="Learn"
-                    FontFamily="{StaticResource StrongFace}" Background="Transparent" BorderThickness="0"/>
+                    FontFamily="{StaticResource StrongFace}" FontWeight="SemiBold" Background="Transparent" BorderThickness="0"/>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

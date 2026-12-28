@@ -10,8 +10,8 @@
     <UserControl.Resources>
         <StaticResource x:Key="ListViewItemCornerRadius" ResourceKey="MediaCorner"/>
         <SolidColorBrush x:Key="ListViewItemBackgroundPointerOver" Color="Transparent"/>
-        <StaticResource x:Key="RowSurface" ResourceKey="FieldSurface"/>
-        <SolidColorBrush x:Key="RowHover" Color="#17FFFFFF"/>
+        <StaticResource x:Key="RowSurface" ResourceKey="ElevatedSurface"/>
+        <StaticResource x:Key="RowHover" ResourceKey="PosterSurface"/>
         <Style x:Key="Choice" TargetType="ListViewItem" BasedOn="{StaticResource StretchListItem}">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Margin" Value="0,0,0,8"/>
@@ -23,9 +23,9 @@
         <Border IsHitTestVisible="False">
             <Border.Background>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                    <GradientStop Offset="0" Color="#33000000"/>
-                    <GradientStop Offset="0.5" Color="#66000000"/>
-                    <GradientStop Offset="1" Color="#99000000"/>
+                    <GradientStop Offset="0" Color="#99060C16"/>
+                    <GradientStop Offset="0.5" Color="#99060C16"/>
+                    <GradientStop Offset="1" Color="#C00D0F14"/>
                 </LinearGradientBrush>
             </Border.Background>
         </Border>
@@ -35,17 +35,16 @@
                 <Border Background="{StaticResource BackdropScrim}" IsHitTestVisible="False"
                         CornerRadius="{StaticResource UtilityOverlayCorner}" Margin="-8"/>
                 <StackPanel Spacing="6">
-                    <TextBlock x:Name="Title" Style="{StaticResource CatalogHeading}" TextWrapping="Wrap" MaxLines="3" TextAlignment="Center"/>
+                    <TextBlock x:Name="Title" Style="{StaticResource CatalogHeading}" TextWrapping="Wrap" MaxLines="3"
+                               FontFamily="{StaticResource CompactFilmFace}" FontWeight="SemiBold" TextAlignment="Center"/>
                     <TextBlock x:Name="Subtitle" Style="{StaticResource ItemTitle}" TextAlignment="Center" Visibility="Collapsed"/>
                 </StackPanel>
             </Grid>
-            <Grid x:Name="Panel" Grid.Row="1" Grid.Column="1" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="10"
-                  Margin="0,12,12,12" Padding="16" CornerRadius="{StaticResource HeroCorner}">
-                <Grid.Background>
-                    <AcrylicBrush TintColor="Black" TintOpacity="0.36" FallbackColor="#E6101012"/>
-                </Grid.Background>
+            <Grid x:Name="Panel" Grid.Row="1" Grid.Column="1" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="{StaticResource SpaceM}"
+                  Margin="0,12,12,12" Padding="16" CornerRadius="{StaticResource PanelCorner}" Background="{StaticResource GlassDense}"
+                  BorderBrush="{StaticResource GlassRim}" BorderThickness="1">
                 <Border Grid.RowSpan="4" Background="{StaticResource BackdropScrim}" IsHitTestVisible="False"
-                        CornerRadius="{StaticResource HeroCorner}" Margin="-16"/>
+                        CornerRadius="{StaticResource PanelCorner}" Margin="-16"/>
                 <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{StaticResource SpaceS}">
                     <TextBlock x:Name="Heading" Style="{StaticResource SectionHeading}" VerticalAlignment="Center"
                                TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
@@ -70,7 +69,7 @@
                     <Button x:Name="ChangeEpisode" Style="{StaticResource FilterPill}" Click="ChooseEpisode" Visibility="Collapsed"
                             Content="Change episode" AutomationProperties.AutomationId="StreamsChangeEpisode"/>
                     <TextBlock x:Name="Resume" Grid.Column="1" TextTrimming="CharacterEllipsis" Visibility="Collapsed"
-                               FontFamily="{StaticResource StrongFace}" FontSize="14" VerticalAlignment="Center"/>
+                               FontFamily="{StaticResource StrongFace}" FontWeight="SemiBold" FontSize="{StaticResource UtilityBodySize}" VerticalAlignment="Center"/>
                     <Button x:Name="Mark" Grid.Column="2" Style="{StaticResource RoundIconButton}" Click="ToggleWatched"
                             Visibility="Collapsed" AutomationProperties.AutomationId="EpisodeWatched">
                         <FontIcon x:Name="WatchIcon" FontSize="18"/>

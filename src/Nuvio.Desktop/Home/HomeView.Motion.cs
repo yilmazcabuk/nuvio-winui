@@ -28,7 +28,7 @@ public sealed partial class HomeView
 
     private void UpdateArtworkMotion()
     {
-        if (feedMotion == null || Front.ActualHeight <= 0 || Hero.Height <= 0) return;
+        if (feedMotion == null || Front.ActualHeight <= 0 || HeroExtent <= 0 || !double.IsFinite(Artwork.Height)) return;
         if (artworkParameters == null)
         {
             // Keep the text and gradients attached to the feed. Only the image lags behind
@@ -56,7 +56,7 @@ public sealed partial class HomeView
         ElementCompositionPreview.GetElementVisual(BackdropLayer).CenterPoint =
             new((float)Front.ActualWidth / 2, (float)Artwork.Height / 2, 0);
         var wide = Math.Clamp(Front.ActualWidth / Front.ActualHeight * 9 / 16 - 1, 0, 1);
-        artworkParameters.InsertScalar("height", (float)Hero.Height);
+        artworkParameters.InsertScalar("height", (float)HeroExtent);
         artworkParameters.InsertScalar("strength", DesktopMotion.Enabled ? (float)(1 - wide) : 0);
     }
 

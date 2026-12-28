@@ -61,7 +61,12 @@ public sealed partial class HomeView
             Check(host.Navigation.ActualWidth == host.ActualWidth && host.HomeLabel.Visibility == Visibility.Visible &&
                 Math.Abs(Center(host.Tabs).X - host.ActualWidth / 2) < 1 && host.Avatar.ActualWidth == 48 &&
                 host.Brand.Visibility == Visibility.Visible && ClearOfCommands() && MarkerAligned(),
-                "Desktop tabs center between the wordmark and fullscreen with the marker under Home");
+                "Desktop tabs center between the wordmark and fullscreen with the selected fill behind Home");
+            Check(host.TabSurface.Background == Brush("GlassRegular") && query.Background == Brush("GlassQuiet") &&
+                Math.Abs(host.TabSurface.ActualWidth - host.Tabs.ActualWidth - 12) <= 1 &&
+                host.TabSurface.ActualHeight == 52 && host.SelectionMarker.ActualHeight == host.HomeTab.ActualHeight &&
+                Math.Abs(host.SelectionMarker.ActualWidth - host.HomeTab.ActualWidth) <= 1,
+                "The glass navigation group keeps a six-unit inset around its full-size selected segment");
             Check(host.HomeGlyph.Fill != null && host.DiscoverGlyph.Fill == null && host.LibraryGlyph.Fill == null &&
                 host.SidebarSettings.Visibility == Visibility.Collapsed && host.Avatar.SettingsItem.Visibility == Visibility.Visible,
                 "The active icon is filled and Settings is in the profile menu");
@@ -117,6 +122,13 @@ public sealed partial class HomeView
             await Invoke(host.Avatar);
             Check(host.Avatar.Flyout.IsOpen && host.Avatar.SettingsItem.ActualWidth > 0,
                 "Opening the profile menu exposes Settings");
+            DependencyObject? parent = host.Avatar.SettingsItem;
+            while (parent != null && parent is not MenuFlyoutPresenter)
+                parent = VisualTreeHelper.GetParent(parent);
+            Check(parent is MenuFlyoutPresenter menu && menu.Background == (Brush)App.Current.Resources["GlassDense"] &&
+                menu.SystemBackdrop == null && host.Avatar.SettingsItem.MinHeight >= 40 &&
+                host.Avatar.SettingsItem.FontFamily.Source.StartsWith("SF Pro Text", StringComparison.Ordinal),
+                "The profile menu uses a single dense glass layer and SF Pro commands");
             var settingsPeer = new MenuFlyoutItemAutomationPeer(host.Avatar.SettingsItem);
             ((IInvokeProvider)settingsPeer.GetPattern(PatternInterface.Invoke)).Invoke();
             await Settle();
@@ -170,6 +182,9 @@ public sealed partial class HomeView
                 host.Brand.Visibility == Visibility.Collapsed && MarkerAligned() &&
                 host.SidebarSettings.Visibility == Visibility.Visible && host.Avatar.ActualWidth == 48,
                 $"Sidebar preference takes effect in place ({host.Navigation.ActualWidth})");
+            Check(host.TabSurface.Visibility == Visibility.Collapsed && host.SidebarSurface.Background == Brush("GlassQuiet") &&
+                host.SidebarSurface.ActualWidth == 56 && host.SidebarSurface.ActualHeight == 224,
+                "The sidebar replaces the top capsule with one glass surface for all four buttons");
             await Invoke(host.LibraryTab);
             Check(MarkerAligned() && host.SelectionMarker.ActualHeight > host.SelectionMarker.ActualWidth,
                 "The sidebar marker follows Library on the vertical axis");

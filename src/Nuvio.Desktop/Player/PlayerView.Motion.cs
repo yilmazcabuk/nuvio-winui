@@ -18,8 +18,7 @@ public sealed partial class PlayerView
         var ease = compositor.CreateCubicBezierEasingFunction(new(.25f, .1f), new(.25f, 1));
         var easeOut = compositor.CreateCubicBezierEasingFunction(new(.2f, .8f), new(.2f, 1));
 
-        // The parent already fades. Hold the controls for the same duration instead of
-        // removing their visuals in the first frame and fading just the gradients.
+        // Retain both groups until their parent finishes fading out.
         var hold = enabled ? Fade(160, 1, 1) : null;
         ElementCompositionPreview.SetImplicitHideAnimation(Header, hold);
         ElementCompositionPreview.SetImplicitHideAnimation(Footer, hold);
@@ -79,7 +78,7 @@ public sealed partial class PlayerView
     }
 
     private IEnumerable<Button> TransportButtons() =>
-        Header.Children.OfType<Button>().Concat(Transport.Children.OfType<Button>()).Append(Mute);
+        HeaderActions.Children.OfType<Button>().Concat(Transport.Children.OfType<Button>()).Append(Mute);
 
     private void RegisterButtonMotion()
     {

@@ -1,3 +1,4 @@
+using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
@@ -107,8 +108,9 @@ public sealed partial class PlayerView
             Text = text,
             TextWrapping = TextWrapping.Wrap,
             FontFamily = (FontFamily)Microsoft.UI.Xaml.Application.Current.Resources[section ? "StrongFace" : "BodyFace"],
-            FontSize = section ? 16 : 14,
-            Opacity = section ? 1 : .78,
+            FontWeight = section ? FontWeights.SemiBold : FontWeights.Normal,
+            FontSize = section ? 16 : 15,
+            Foreground = (Brush)Microsoft.UI.Xaml.Application.Current.Resources[section ? "PrimaryText" : "SecondaryText"],
             Margin = new Thickness(10, section ? 12 : 6, 10, 6)
         };
         PanelRows.Children.Add(label);
@@ -120,13 +122,14 @@ public sealed partial class PlayerView
         var content = new StackPanel { Spacing = 3 };
         content.Children.Add(new TextBlock
         {
-            FontFamily = (FontFamily)Microsoft.UI.Xaml.Application.Current.Resources["StrongFace"],
-            FontSize = 16, Text = (selected == true ? "✓  " : "") + label, TextWrapping = TextWrapping.Wrap
+            FontFamily = (FontFamily)Microsoft.UI.Xaml.Application.Current.Resources[selected == true ? "StrongFace" : "BodyFace"],
+            FontWeight = selected == true ? FontWeights.SemiBold : FontWeights.Normal,
+            FontSize = 15, Text = (selected == true ? "✓  " : "") + label, TextWrapping = TextWrapping.Wrap
         });
         if (!string.IsNullOrWhiteSpace(detail)) content.Children.Add(new TextBlock
         {
             FontFamily = (FontFamily)Microsoft.UI.Xaml.Application.Current.Resources["BodyFace"],
-            FontSize = 13, Text = detail, Opacity = .72, TextWrapping = TextWrapping.Wrap, MaxLines = 4,
+            FontSize = 13, Text = detail, TextWrapping = TextWrapping.Wrap, MaxLines = 4,
             TextTrimming = TextTrimming.CharacterEllipsis
         });
         var button = new Button
@@ -134,7 +137,7 @@ public sealed partial class PlayerView
             HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left,
             Content = content, CornerRadius = new(14), Padding = new(14, 10, 14, 10), MinHeight = 44,
             BorderThickness = new(0),
-            Background = (Brush)Microsoft.UI.Xaml.Application.Current.Resources[selected == true ? "PlayerSelection" : "FieldSurface"],
+            Background = (Brush)Microsoft.UI.Xaml.Application.Current.Resources[selected == true ? "GlassSelection" : "FieldSurface"],
             Foreground = (Brush)Microsoft.UI.Xaml.Application.Current.Resources[selected == true ? "PlayerSelectionInk" : "PrimaryText"]
         };
         AutomationProperties.SetName(button, selected == true ? UiStrings.Current.Format(LabelKey.WindowsSelected, label) : label);
@@ -149,7 +152,8 @@ public sealed partial class PlayerView
         var toggle = new ToggleSwitch
         {
             // Leave OnContent and OffContent to WinUI's localized state labels.
-            Header = new TextBlock { Text = title, TextWrapping = TextWrapping.Wrap },
+            Header = new TextBlock { Text = title, TextWrapping = TextWrapping.Wrap, FontSize = 15,
+                FontFamily = (FontFamily)Microsoft.UI.Xaml.Application.Current.Resources["BodyFace"] },
             IsOn = enabled, Margin = new Thickness(10, 2, 10, 2)
         };
         AutomationProperties.SetName(toggle, title);

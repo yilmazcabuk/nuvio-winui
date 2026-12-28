@@ -1,5 +1,7 @@
 # Windows visual references
 
+See the [Liquid Glass gallery](../design-system.md) for the current native desktop and compact screenshots. The comparisons below document earlier versions.
+
 ## Settings and playback
 
 The [WinUI design checks](../design-checks.md) compare the compact update dialog before and after applying the shared theme. They also cover Windows options, long translations, right-to-left captions and the offline state.

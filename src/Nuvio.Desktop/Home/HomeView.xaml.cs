@@ -17,7 +17,8 @@ namespace Nuvio.Desktop.Home;
 
 public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
 {
-    private readonly double pagerHeight = DesignMetrics.Size("CommandHeight");
+    private readonly double pagerTarget = DesignMetrics.Size("CommandHeight");
+    private double HeroExtent => Math.Max(Hero.MinHeight, Hero.ActualHeight);
     private bool readingPager;
     private readonly HomeViewModel model;
     internal ProfileButton Avatar { get; }
@@ -156,7 +157,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         {
             ContinueWatchingStyle.Wide => ("ContinueWide", model.Layout.Size.Height + 27),
             ContinueWatchingStyle.Poster => ("ContinuePoster", 338d),
-            _ => ("ContinueCard", 222d)
+            _ => ("ContinueCard", model.Layout.Size.CardHeight + 24 + Math.Ceiling(44 * DesktopMotion.SystemSettings.TextScaleFactor))
         };
         var template = (DataTemplate)Resources[key];
         RecentRow.Height = UpcomingRow.Height = height;
@@ -186,7 +187,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
     private void UpdateGlowActivity()
     {
         HeroGlow.Active = ShowingHome && model.Populated == Visibility.Visible &&
-            Feed.VerticalOffset < Hero.Height && HeroGlow.Opacity > 0;
+            Feed.VerticalOffset < HeroExtent && HeroGlow.Opacity > 0;
         GuestGlow.Active = ShowingHome && model.Empty == Visibility.Visible;
         if (HeroGlow.Active && palettePending) SampleHeroPalette();
     }
@@ -197,7 +198,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         rotation.Stop();
         if (IsLoaded && !settingsOpen && !covered && !reading && !readingPager && model.Settings.Current.CanRotate(DesktopMotion.Enabled) &&
             ReferenceEquals(active, HomeTab) && Dots.Children.Count > 1 &&
-            Feed.VerticalOffset < Hero.Height / 2 &&
+            Feed.VerticalOffset < HeroExtent / 2 &&
             FocusManager.GetFocusedElement(XamlRoot) is not Button { FocusState: FocusState.Keyboard })
             rotation.Start();
     }
@@ -249,6 +250,19 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
 
     private void Resize(object sender, SizeChangedEventArgs args) => ResizeHome(args.NewSize.Width, args.NewSize.Height);
 
+    private void HeroResized(object sender, SizeChangedEventArgs args) => UpdateArtworkLayout();
+
+    private void UpdateArtworkLayout()
+    {
+        // A long title or increased text scale can push the actions and pager down.
+        // Size the artwork separately so it never participates in measuring the scroll content.
+        Artwork.Height = HeroExtent + 104 - Artwork.Margin.Top;
+        ArtworkFade.Height = Front.ActualWidth < 650 ? Artwork.Height * .68 : Math.Min(Artwork.Height, 300);
+        UpdateArtworkMotion();
+        UpdateGlowActivity();
+        UpdatePagerVisibility();
+    }
+
     private void ResizeHome(double width, double height)
     {
         if (width <= 0 || height <= 0) return;
@@ -258,27 +272,26 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         var gutter = DesignMetrics.PageGutter(width);
         var local = model.Featured?.Entry.File != null;
         var plain = local && !hasHeroArtwork && model.Shelf.Count == 1;
-        var compact = width < 650;
+        var compact = content < 650;
         var shortWindow = height < 460;
-        var pagerSpace = NeedsCompactPager(width) && Dots.Children.Count > 1 ? 48 : 0;
-        ViewDetails.Style = DesignMetrics.Style(local ? "HeroSecondaryButton" : "HeroButton");
+        var pagerSpace = NeedsCompactPager(width) && Dots.Children.Count > 1 ? 56 : 0;
+        ViewDetails.Style = DesignMetrics.Style(local ? "GlassButton" : "HeroButton");
         // Interpolate the original desktop insets from 16:9 to 32:9 in logical pixels.
         var wide = plain || shortWindow ? 0 : Math.Clamp(width / height * 9 / 16 - 1, 0, 1);
         var inset = gutter + (120 - gutter) * wide;
-        var baseline = Math.Clamp(width * .56, 460, 640);
+        var baseline = Math.Clamp(width * .47, 484, Math.Clamp(height * .65, 484, 584));
         var ideal = plain ? (compact ? 366 : 310) : baseline + Math.Max(0, height - baseline) * wide + pagerSpace;
-        Hero.Height = shortWindow ? Math.Min(ideal, Math.Max(278, height - 4)) : ideal;
-        Artwork.Height = Math.Max(Hero.Height, height) - Artwork.Margin.Top;
-        UpdateArtworkMotion();
-        UpdateGlowActivity();
-        HeroInfo.Margin = new Thickness(rail + inset, 0, 32, (shortWindow ? 16 : plain ? 24 : 40) + 152 * wide + pagerSpace);
-        HeroInfo.MaxWidth = Math.Min(Math.Max(0, content - inset - 32) * (plain || content < 650 ? 1 : .58), 760);
-        var stacked = local && HeroInfo.MaxWidth < 500 && (!shortWindow || pagerSpace == 0);
+        Hero.MinHeight = shortWindow ? Math.Min(ideal, Math.Max(278, height - 4)) : ideal;
+        ArtworkEdge.Opacity = compact ? .34 : 1;
+        var bottom = (shortWindow ? 16 : plain || compact ? 24 : 64) + 152 * wide + pagerSpace;
+        HeroInfo.Margin = new Thickness(rail + inset, 68, inset, bottom);
+        HeroInfo.MaxWidth = Math.Min(Math.Max(0, content - 2 * inset) * (plain || compact ? 1 : .58), 760);
+        var stacked = local && HeroInfo.MaxWidth < 326 * DesktopMotion.SystemSettings.TextScaleFactor && !shortWindow;
         FeaturedActions.Orientation = stacked ? Orientation.Vertical : Orientation.Horizontal;
         FeaturedActions.Margin = new Thickness(0, shortWindow ? 12 : 24, 0, 0);
         // In short windows the pager leaves room for just one row of actions.
         var inline = local && !stacked;
-        var compactDetails = inline && HeroInfo.MaxWidth < 500;
+        var compactDetails = inline && HeroInfo.MaxWidth < 326 * DesktopMotion.SystemSettings.TextScaleFactor;
         DetailsLabel.Visibility = compactDetails ? Visibility.Collapsed : Visibility.Visible;
         if (compactDetails)
         {
@@ -290,19 +303,22 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
             ViewDetails.ClearValue(WidthProperty);
             ViewDetails.ClearValue(PaddingProperty);
         }
-        ViewDetails.MaxWidth = compactDetails ? ViewDetails.Height : inline ? HeroInfo.MaxWidth * .45 : HeroInfo.MaxWidth;
+        ViewDetails.MaxWidth = compactDetails ? ViewDetails.Height : inline ? HeroInfo.MaxWidth * .50 : HeroInfo.MaxWidth;
         PlayLocal.MaxWidth = inline ? Math.Max(0, HeroInfo.MaxWidth - ViewDetails.MaxWidth - FeaturedActions.Spacing) : HeroInfo.MaxWidth;
         FeatureExtras.Visibility = shortWindow ? Visibility.Collapsed : Visibility.Visible;
         TitleArtwork.Width = HeroInfo.MaxWidth * .74;
         TitleArtwork.MaxHeight = shortWindow ? 56 : 120;
-        Heading.FontSize = shortWindow ? 26 : Math.Clamp(content * .055, 30,
-            plain ? DesignMetrics.Size("CatalogHeadingSize") : DesignMetrics.MediaHeadingSize);
+        Heading.FontFamily = (FontFamily)Microsoft.UI.Xaml.Application.Current.Resources[
+            compact || shortWindow || plain ? "CompactFilmFace" : "FilmFace"];
+        Heading.FontSize = shortWindow ? 26 : plain ? DesignMetrics.Size("CatalogHeadingSize") : DesignMetrics.FilmHeadingSize(content);
+        Synopsis.FontSize = compact ? 16 : DesignMetrics.Size("MediaBodySize");
+        Synopsis.MaxWidth = compact ? HeroInfo.MaxWidth : Math.Min(HeroInfo.MaxWidth, 540);
         Heading.MaxLines = shortWindow ? 1 : plain ? 2 : 3;
         Shelves.Margin = new Thickness(rail + gutter, 14, 0, 24);
         ResizeWelcome(width, height, rail, shortWindow);
-        Dots.Margin = new Thickness(0, 0, inset - 4, 32);
+        WidePager.Margin = new Thickness(0, 0, inset, shortWindow ? 16 : 20);
         Alert.Margin = new Thickness(rail + gutter, UsesSidebar ? 16 : 72, gutter, 16);
-        UpdatePagerVisibility();
+        UpdateArtworkLayout();
     }
 
     private void ResizeWelcome(double width, double height, double rail, bool shortWindow)
@@ -328,23 +344,24 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
     }
 
     private bool NeedsCompactPager(double width) =>
-        width < 650 || width - (UsesSidebar ? SidebarWidth : 0) < Dots.Children.Count * pagerHeight + 464;
+        width < 650 || width - (UsesSidebar ? SidebarWidth : 0) < (Dots.Children.Count + 2) * pagerTarget + 540;
 
     private void UpdatePagerVisibility()
     {
         // The pager scrolls with the hero, while the fullscreen button stays in place.
-        var top = Hero.Height - Feed.VerticalOffset - Dots.Margin.Bottom - pagerHeight;
+        var top = HeroExtent - Feed.VerticalOffset - WidePager.Margin.Bottom - pagerTarget - 2;
         var compact = NeedsCompactPager(ActualWidth);
-        var visible = !compact && top >= Full.Margin.Top + Full.Height;
+        var visible = Dots.Children.Count > 1 && !compact && top >= Full.Margin.Top + Full.Height;
         var visibility = visible ? Visibility.Visible : Visibility.Collapsed;
-        if (Dots.Visibility != visibility) Dots.Visibility = visibility;
+        if (WidePager.Visibility != visibility) WidePager.Visibility = visibility;
         CompactPager.Visibility = compact && Dots.Children.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void StepFeatured(object sender, RoutedEventArgs args)
     {
         var count = Dots.Children.Count;
-        if (count > 1) SelectFeatured((model.SelectedIndex + (ReferenceEquals(sender, FeaturedNext) ? 1 : -1) + count) % count);
+        var previous = ReferenceEquals(sender, FeaturedPrevious) || ReferenceEquals(sender, WidePrevious);
+        if (count > 1) SelectFeatured((model.SelectedIndex + (previous ? -1 : 1) + count) % count);
     }
 
     private void Navigate(object sender, RoutedEventArgs args) => ShowPage((Button)sender);

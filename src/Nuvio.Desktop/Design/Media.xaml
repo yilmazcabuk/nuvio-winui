@@ -2,6 +2,9 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Style x:Key="MediaHeading" TargetType="TextBlock" BasedOn="{StaticResource CatalogHeading}">
+        <Setter Property="FontFamily" Value="{StaticResource FilmFace}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="CharacterSpacing" Value="-18"/>
         <Setter Property="FontSize" Value="{StaticResource MediaHeadingSize}"/>
         <Setter Property="MaxLines" Value="3"/>
         <Setter Property="TextWrapping" Value="Wrap"/>
@@ -65,18 +68,18 @@
     </Style>
     <Style x:Key="MediaSynopsis" TargetType="TextBlock" BasedOn="{StaticResource BodyText}">
         <Setter Property="FontSize" Value="{StaticResource MediaBodySize}"/>
-        <Setter Property="LineHeight" Value="24"/>
+        <Setter Property="LineHeight" Value="25"/>
         <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
         <Setter Property="MaxLines" Value="4"/>
     </Style>
     <Style x:Key="MediaTitle" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource StrongFace}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="FontSize" Value="{StaticResource LabelSize}"/>
         <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
     </Style>
     <Style x:Key="MediaMetadata" TargetType="TextBlock" BasedOn="{StaticResource MediaTitle}">
         <Setter Property="FontSize" Value="{StaticResource MediaMetadataSize}"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
     <Style x:Key="MediaTile" TargetType="Grid">
         <Setter Property="Background" Value="{StaticResource PosterSurface}"/>
@@ -91,7 +94,7 @@
     </Style>
     <Style x:Key="PosterTile" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource PosterSurface}"/>
-        <Setter Property="CornerRadius" Value="{StaticResource UtilityOverlayCorner}"/>
+        <Setter Property="CornerRadius" Value="{StaticResource MediaCorner}"/>
     </Style>
     <Style x:Key="MediaPlaceholder" TargetType="Border" BasedOn="{StaticResource PosterTile}">
         <Setter Property="Width" Value="48"/>
@@ -105,21 +108,10 @@
         <Setter Property="CornerRadius" Value="{StaticResource HeroCorner}"/>
         <Setter Property="Height" Value="{StaticResource HeroHeight}"/>
         <Setter Property="Padding" Value="23,0"/>
-        <Setter Property="FontFamily" Value="{StaticResource DisplayFace}"/>
-        <Setter Property="FontWeight" Value="Bold"/>
-        <Setter Property="FontSize" Value="{StaticResource LabelSize}"/>
+        <Setter Property="FontSize" Value="{StaticResource GroupHeadingSize}"/>
         <Setter Property="HorizontalAlignment" Value="Left"/>
     </Style>
-    <Style x:Key="HeroSecondaryButton" TargetType="Button" BasedOn="{StaticResource NuvioButton}">
-        <Setter Property="Background" Value="{StaticResource ElevatedSurface}"/>
-        <Setter Property="CornerRadius" Value="{StaticResource HeroCorner}"/>
-        <Setter Property="Height" Value="{StaticResource HeroHeight}"/>
-        <Setter Property="Padding" Value="23,0"/>
-        <Setter Property="FontFamily" Value="{StaticResource DisplayFace}"/>
-        <Setter Property="FontWeight" Value="Bold"/>
-        <Setter Property="FontSize" Value="{StaticResource LabelSize}"/>
-        <Setter Property="HorizontalAlignment" Value="Left"/>
-    </Style>
+    <Style x:Key="HeroSecondaryButton" TargetType="Button" BasedOn="{StaticResource GlassButton}"/>
     <Style x:Key="PlayerPrimaryButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
         <Setter Property="Width" Value="{StaticResource HeroHeight}"/>
         <Setter Property="Height" Value="{StaticResource HeroHeight}"/>
@@ -127,14 +119,12 @@
         <Setter Property="Padding" Value="0"/>
         <Setter Property="BorderThickness" Value="0"/>
     </Style>
-    <Style x:Key="PlayerButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+    <Style x:Key="PlayerButton" TargetType="Button" BasedOn="{StaticResource GroupedCommand}">
         <Setter Property="Width" Value="{StaticResource HeroHeight}"/>
         <Setter Property="Height" Value="{StaticResource HeroHeight}"/>
         <Setter Property="MinHeight" Value="0"/>
         <Setter Property="MinWidth" Value="0"/>
         <Setter Property="CornerRadius" Value="{StaticResource HeroCorner}"/>
         <Setter Property="Foreground" Value="{StaticResource PlayerInk}"/>
-        <Setter Property="HorizontalContentAlignment" Value="Center"/>
-        <Setter Property="VerticalContentAlignment" Value="Center"/>
     </Style>
 </ResourceDictionary>

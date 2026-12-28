@@ -17,13 +17,14 @@ public sealed class NavigationTests
         .Where(e => e.Name.LocalName == "ResourceDictionary" && e.Attribute("Source") != null)
         .SelectMany(e => Read(Path.ChangeExtension(e.Attribute("Source")!.Value, null)).Root!.Elements())
         .Where(e => e.Name.LocalName == "Style")
-        .ToDictionary(e => "{StaticResource " + e.Attribute(Xaml + "Key")!.Value + "}");
+        .ToDictionary(e => e.Attribute(Xaml + "Key") is { } key
+            ? "{StaticResource " + key.Value + "}" : e.Attribute("TargetType")!.Value);
 
     // A local value overrides the nearest setter in the shared BasedOn chain.
     private static string? EffectiveValue(XElement control, string property)
     {
         if (control.Attribute(property) is { } local) return local.Value;
-        var key = control.Attribute("Style")?.Value;
+        var key = control.Attribute("Style")?.Value ?? control.Name.LocalName;
         var visited = new HashSet<string>();
         while (key != null && SharedStyles.TryGetValue(key, out var style))
         {
