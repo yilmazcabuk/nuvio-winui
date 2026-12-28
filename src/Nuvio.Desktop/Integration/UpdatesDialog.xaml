@@ -21,7 +21,7 @@
                     <ComboBoxItem Content="{loc:Label Key=UpdatesChannelBeta}"/>
                     <ComboBoxItem Content="{loc:Label Key=UpdatesChannelAllReleases}"/>
                 </ComboBox>
-                <CheckBox x:Name="Automatic" Content="Check when I open Nuvio" AutomationProperties.AutomationId="LaunchUpdates"/>
+                <CheckBox x:Name="Automatic" Content="{loc:Label Key=WindowsCheckUpdatesAtLaunch}" AutomationProperties.AutomationId="LaunchUpdates"/>
                 <Button x:Name="CheckButton" Style="{StaticResource NuvioButton}" Click="Check" Content="{loc:Label Key=ComposeSettingsRootCheckUpdatesTitle}"
                         AutomationProperties.AutomationId="CheckUpdates"/>
             </StackPanel>

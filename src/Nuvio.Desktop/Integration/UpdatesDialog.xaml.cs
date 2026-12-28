@@ -55,7 +55,7 @@ public sealed partial class UpdatesDialog : ContentDialog, IDisposable
             // A failed write must not leave the UI promising an opt-in or a channel change.
             Channel.SelectedIndex = (int)center.Preferences.Channel;
             Automatic.IsChecked = center.Preferences.CheckAtLaunch;
-            Status.Text = "Could not save update preferences on this PC.";
+            Status.Text = Strings[LabelKey.WindowsUpdatePreferencesFailed];
             return false;
         }
     }
@@ -91,7 +91,10 @@ public sealed partial class UpdatesDialog : ContentDialog, IDisposable
                 Status.Text = Strings[check.WaitingForStable ? LabelKey.UpdatesWaitingForStable : LabelKey.UpdatesMessageNoUpdates];
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
-        catch (UpdateException e) { Status.Text = e.Message; }
+        catch (UpdateException e)
+        {
+            if (!token.IsCancellationRequested) Status.Text = UpdateMessages.Failure(e.Reason);
+        }
         finally { if (!token.IsCancellationRequested) SetBusy(false); }
     }
 
@@ -113,13 +116,16 @@ public sealed partial class UpdatesDialog : ContentDialog, IDisposable
             var package = await center.DownloadAsync(Release, progress, token);
             if (token.IsCancellationRequested) { package.Dispose(); return; }
             Package = package;
-            Status.Text = Strings[LabelKey.UpdatesMessageReady] + " Nuvio will close to start Windows Installer.";
+            Status.Text = Strings[LabelKey.UpdatesMessageReady] + " " + Strings[LabelKey.WindowsInstallerClosesApp];
             Transfer.Visibility = ReleasePanel.Visibility = Visibility.Collapsed;
             PrimaryButtonText = Strings[LabelKey.ActionInstall];
             Status.StartBringIntoView();
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
-        catch (UpdateException e) { Status.Text = e.Message; }
+        catch (UpdateException e)
+        {
+            if (!token.IsCancellationRequested) Status.Text = UpdateMessages.Failure(e.Reason);
+        }
         finally { if (!token.IsCancellationRequested && Package == null) SetBusy(false); }
     }
 

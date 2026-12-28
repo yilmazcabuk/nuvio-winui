@@ -1,5 +1,7 @@
 using Microsoft.UI.Xaml.Controls;
+using Nuvio.Application.Localization;
 using Nuvio.Application.Updates;
+using Nuvio.Desktop.Integration;
 using Nuvio.Desktop.Home;
 using Nuvio.Domain.Updates;
 using Nuvio.Windows.Updates;
@@ -44,8 +46,11 @@ public sealed partial class MainWindow
             }
             await new ContentDialog
             {
-                XamlRoot = Root.XamlRoot, Title = "Could not install the update",
-                Content = e.Message, CloseButtonText = "Close"
+                XamlRoot = Root.XamlRoot,
+                FlowDirection = Root.FlowDirection,
+                Title = UiStrings.Current[LabelKey.WindowsInstallFailed],
+                Content = UpdateMessages.Failure(e.Reason),
+                CloseButtonText = UiStrings.Current[LabelKey.ActionDone]
             }.ShowAsync();
         }
     }

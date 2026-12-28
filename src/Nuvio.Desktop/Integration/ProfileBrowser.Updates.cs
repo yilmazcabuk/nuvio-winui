@@ -65,7 +65,7 @@ internal sealed partial class ProfileBrowser
             try { center.Save(center.Preferences with { IgnoredTag = notice.Tag }); }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
             {
-                model.Error = "Could not save update preferences on this PC.";
+                model.Error = UiStrings.Current[LabelKey.WindowsUpdatePreferencesFailed];
             }
         };
         home.UpdatesRequested += download => RunAsync(async () =>
