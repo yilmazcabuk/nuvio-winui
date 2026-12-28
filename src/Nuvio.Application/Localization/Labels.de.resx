@@ -249,4 +249,20 @@
   <data name="WindowsTaskError" xml:space="preserve"><value>Fehler bei einer Hintergrundaufgabe</value></data>
   <data name="WindowsProcessError" xml:space="preserve"><value>Anwendungsfehler</value></data>
   <data name="WindowsShortcutUpdated" xml:space="preserve"><value>Eine Verknüpfung aktualisiert.</value></data>
+  <data name="WindowsResolutionActive" xml:space="preserve"><value>Aktiv</value></data>
+  <data name="WindowsVideoOutput" xml:space="preserve"><value>%1$s-Ausgabe</value></data>
+  <data name="WindowsFitVideo" xml:space="preserve"><value>Video einpassen</value></data>
+  <data name="WindowsFillScreen" xml:space="preserve"><value>Bildschirm ausfüllen</value></data>
+  <data name="WindowsHardwareDecoding" xml:space="preserve"><value>Hardwaredekodierung</value></data>
+  <data name="WindowsHardwareUnavailable" xml:space="preserve"><value>Für dieses Video ist keine Hardwaredekodierung verfügbar.</value></data>
+  <data name="WindowsHoldDoubleSpeed" xml:space="preserve"><value>Für 2× Tempo gedrückt halten</value></data>
+  <data name="WindowsShowTitlePaused" xml:space="preserve"><value>Titel bei Pause anzeigen</value></data>
+  <data name="WindowsCurrentVideoOnly" xml:space="preserve"><value>Diese Einstellungen gelten für das aktuelle Video.</value></data>
+  <data name="WindowsPartySpeed" xml:space="preserve"><value>Das Tempo richtet sich nach der Watchparty.</value></data>
+  <data name="WindowsPlayNextEpisode" xml:space="preserve"><value>Nächste Folge abspielen</value></data>
+  <data name="WindowsAnotherProvider" xml:space="preserve"><value>Anderen Anbieter wählen</value></data>
+  <data name="WindowsStreamLoadFailed" xml:space="preserve"><value>Streams konnten nicht geladen werden. Erneut versuchen oder eine andere Quelle wählen.</value></data>
+  <data name="WindowsPipUnavailable" xml:space="preserve"><value>Bild im Bild ist nicht verfügbar</value></data>
+  <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>Der ausgewählte Player konnte nicht geöffnet werden.</value></data>
+  <data name="WindowsOpenInPlayer" xml:space="preserve"><value>In %1$s öffnen</value></data>
 </root>

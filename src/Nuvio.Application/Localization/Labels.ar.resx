@@ -330,4 +330,20 @@
   <data name="WindowsTaskError" xml:space="preserve"><value>خطأ في مهمة بالخلفية</value></data>
   <data name="WindowsProcessError" xml:space="preserve"><value>خطأ في التطبيق</value></data>
   <data name="WindowsShortcutUpdated" xml:space="preserve"><value>تم تحديث اختصار واحد.</value></data>
+  <data name="WindowsResolutionActive" xml:space="preserve"><value>نشط</value></data>
+  <data name="WindowsVideoOutput" xml:space="preserve"><value>إخراج %1$s</value></data>
+  <data name="WindowsFitVideo" xml:space="preserve"><value>ملاءمة الفيديو</value></data>
+  <data name="WindowsFillScreen" xml:space="preserve"><value>ملء الشاشة</value></data>
+  <data name="WindowsHardwareDecoding" xml:space="preserve"><value>فك الترميز بالأجهزة</value></data>
+  <data name="WindowsHardwareUnavailable" xml:space="preserve"><value>فك الترميز بالأجهزة غير متاح لهذا الفيديو.</value></data>
+  <data name="WindowsHoldDoubleSpeed" xml:space="preserve"><value>اضغط مطولًا للتشغيل بسرعة 2×</value></data>
+  <data name="WindowsShowTitlePaused" xml:space="preserve"><value>إظهار العنوان عند الإيقاف المؤقت</value></data>
+  <data name="WindowsCurrentVideoOnly" xml:space="preserve"><value>تنطبق عناصر التحكم هذه على الفيديو الحالي.</value></data>
+  <data name="WindowsPartySpeed" xml:space="preserve"><value>تتبع سرعة التشغيل جلسة المشاهدة الجماعية.</value></data>
+  <data name="WindowsPlayNextEpisode" xml:space="preserve"><value>تشغيل الحلقة التالية</value></data>
+  <data name="WindowsAnotherProvider" xml:space="preserve"><value>اختيار مزوّد آخر</value></data>
+  <data name="WindowsStreamLoadFailed" xml:space="preserve"><value>تعذّر تحميل روابط البث. حاول مجددًا أو اختر مصدرًا آخر.</value></data>
+  <data name="WindowsPipUnavailable" xml:space="preserve"><value>وضع صورة داخل صورة غير متاح</value></data>
+  <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>تعذّر فتح المشغّل المحدد.</value></data>
+  <data name="WindowsOpenInPlayer" xml:space="preserve"><value>فتح باستخدام %1$s</value></data>
 </root>

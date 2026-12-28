@@ -314,4 +314,20 @@
   <data name="WindowsTaskError" xml:space="preserve"><value>پس منظر کے کام میں خرابی</value></data>
   <data name="WindowsProcessError" xml:space="preserve"><value>ایپلیکیشن کی خرابی</value></data>
   <data name="WindowsShortcutUpdated" xml:space="preserve"><value>ایک شارٹ کٹ اپ ڈیٹ ہو گیا۔</value></data>
+  <data name="WindowsResolutionActive" xml:space="preserve"><value>فعال</value></data>
+  <data name="WindowsVideoOutput" xml:space="preserve"><value>%1$s آؤٹ پٹ</value></data>
+  <data name="WindowsFitVideo" xml:space="preserve"><value>ویڈیو فٹ کریں</value></data>
+  <data name="WindowsFillScreen" xml:space="preserve"><value>اسکرین بھریں</value></data>
+  <data name="WindowsHardwareDecoding" xml:space="preserve"><value>ہارڈویئر ڈی کوڈنگ</value></data>
+  <data name="WindowsHardwareUnavailable" xml:space="preserve"><value>اس ویڈیو کے لیے ہارڈویئر ڈی کوڈنگ دستیاب نہیں۔</value></data>
+  <data name="WindowsHoldDoubleSpeed" xml:space="preserve"><value>دگنی رفتار کے لیے دبائے رکھیں</value></data>
+  <data name="WindowsShowTitlePaused" xml:space="preserve"><value>رکنے پر عنوان دکھائیں</value></data>
+  <data name="WindowsCurrentVideoOnly" xml:space="preserve"><value>یہ ترتیبات موجودہ ویڈیو پر لاگو ہوتی ہیں۔</value></data>
+  <data name="WindowsPartySpeed" xml:space="preserve"><value>رفتار مشترکہ دیکھنے کے سیشن کے مطابق رہتی ہے۔</value></data>
+  <data name="WindowsPlayNextEpisode" xml:space="preserve"><value>اگلی قسط چلائیں</value></data>
+  <data name="WindowsAnotherProvider" xml:space="preserve"><value>دوسرا فراہم کنندہ منتخب کریں</value></data>
+  <data name="WindowsStreamLoadFailed" xml:space="preserve"><value>اسٹریمز لوڈ نہیں ہو سکیں۔ دوبارہ کوشش کریں یا دوسرا ذریعہ منتخب کریں۔</value></data>
+  <data name="WindowsPipUnavailable" xml:space="preserve"><value>تصویر میں تصویر دستیاب نہیں</value></data>
+  <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>منتخب پلیئر نہیں کھل سکا۔</value></data>
+  <data name="WindowsOpenInPlayer" xml:space="preserve"><value>%1$s میں کھولیں</value></data>
 </root>

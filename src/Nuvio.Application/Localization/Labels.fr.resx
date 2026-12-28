@@ -355,4 +355,20 @@
   <data name="WindowsTaskError" xml:space="preserve"><value>Erreur de tâche en arrière-plan</value></data>
   <data name="WindowsProcessError" xml:space="preserve"><value>Erreur d’application</value></data>
   <data name="WindowsShortcutUpdated" xml:space="preserve"><value>Un raccourci mis à jour.</value></data>
+  <data name="WindowsResolutionActive" xml:space="preserve"><value>Active</value></data>
+  <data name="WindowsVideoOutput" xml:space="preserve"><value>Sortie %1$s</value></data>
+  <data name="WindowsFitVideo" xml:space="preserve"><value>Ajuster la vidéo</value></data>
+  <data name="WindowsFillScreen" xml:space="preserve"><value>Remplir l’écran</value></data>
+  <data name="WindowsHardwareDecoding" xml:space="preserve"><value>Décodage matériel</value></data>
+  <data name="WindowsHardwareUnavailable" xml:space="preserve"><value>Le décodage matériel est indisponible pour cette vidéo.</value></data>
+  <data name="WindowsHoldDoubleSpeed" xml:space="preserve"><value>Maintenir pour lire à 2×</value></data>
+  <data name="WindowsShowTitlePaused" xml:space="preserve"><value>Afficher le titre en pause</value></data>
+  <data name="WindowsCurrentVideoOnly" xml:space="preserve"><value>Ces réglages s’appliquent à la vidéo en cours.</value></data>
+  <data name="WindowsPartySpeed" xml:space="preserve"><value>La vitesse de lecture suit celle du groupe.</value></data>
+  <data name="WindowsPlayNextEpisode" xml:space="preserve"><value>Lire l’épisode suivant</value></data>
+  <data name="WindowsAnotherProvider" xml:space="preserve"><value>Choisir un autre fournisseur</value></data>
+  <data name="WindowsStreamLoadFailed" xml:space="preserve"><value>Impossible de charger les flux. Réessayez ou choisissez une autre source.</value></data>
+  <data name="WindowsPipUnavailable" xml:space="preserve"><value>Le mode image dans l’image est indisponible</value></data>
+  <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>Impossible d’ouvrir le lecteur sélectionné.</value></data>
+  <data name="WindowsOpenInPlayer" xml:space="preserve"><value>Ouvrir dans %1$s</value></data>
 </root>

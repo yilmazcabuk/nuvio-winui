@@ -347,4 +347,20 @@
   <data name="WindowsTaskError" xml:space="preserve"><value>Chyba úlohy na pozadí</value></data>
   <data name="WindowsProcessError" xml:space="preserve"><value>Chyba aplikácie</value></data>
   <data name="WindowsShortcutUpdated" xml:space="preserve"><value>Jeden odkaz bol aktualizovaný.</value></data>
+  <data name="WindowsResolutionActive" xml:space="preserve"><value>Aktívne</value></data>
+  <data name="WindowsVideoOutput" xml:space="preserve"><value>Výstup %1$s</value></data>
+  <data name="WindowsFitVideo" xml:space="preserve"><value>Prispôsobiť video</value></data>
+  <data name="WindowsFillScreen" xml:space="preserve"><value>Vyplniť obrazovku</value></data>
+  <data name="WindowsHardwareDecoding" xml:space="preserve"><value>Hardvérové dekódovanie</value></data>
+  <data name="WindowsHardwareUnavailable" xml:space="preserve"><value>Hardvérové dekódovanie nie je pre toto video dostupné.</value></data>
+  <data name="WindowsHoldDoubleSpeed" xml:space="preserve"><value>Podržaním prehrať 2× rýchlejšie</value></data>
+  <data name="WindowsShowTitlePaused" xml:space="preserve"><value>Pri pozastavení zobraziť názov</value></data>
+  <data name="WindowsCurrentVideoOnly" xml:space="preserve"><value>Tieto nastavenia platia pre aktuálne video.</value></data>
+  <data name="WindowsPartySpeed" xml:space="preserve"><value>Rýchlosť prehrávania sa riadi spoločným sledovaním.</value></data>
+  <data name="WindowsPlayNextEpisode" xml:space="preserve"><value>Prehrať ďalšiu epizódu</value></data>
+  <data name="WindowsAnotherProvider" xml:space="preserve"><value>Vybrať iného poskytovateľa</value></data>
+  <data name="WindowsStreamLoadFailed" xml:space="preserve"><value>Streamy sa nepodarilo načítať. Skúste to znova alebo vyberte iný zdroj.</value></data>
+  <data name="WindowsPipUnavailable" xml:space="preserve"><value>Obraz v obraze nie je dostupný</value></data>
+  <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>Vybraný prehrávač sa nepodarilo otvoriť.</value></data>
+  <data name="WindowsOpenInPlayer" xml:space="preserve"><value>Otvoriť v aplikácii %1$s</value></data>
 </root>

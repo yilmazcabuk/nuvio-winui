@@ -319,4 +319,20 @@
   <data name="WindowsTaskError" xml:space="preserve"><value>バックグラウンドタスクのエラー</value></data>
   <data name="WindowsProcessError" xml:space="preserve"><value>アプリケーションのエラー</value></data>
   <data name="WindowsShortcutUpdated" xml:space="preserve"><value>ショートカットを 1 件更新しました。</value></data>
+  <data name="WindowsResolutionActive" xml:space="preserve"><value>有効</value></data>
+  <data name="WindowsVideoOutput" xml:space="preserve"><value>%1$s 出力</value></data>
+  <data name="WindowsFitVideo" xml:space="preserve"><value>画面に合わせる</value></data>
+  <data name="WindowsFillScreen" xml:space="preserve"><value>画面全体に拡大</value></data>
+  <data name="WindowsHardwareDecoding" xml:space="preserve"><value>ハードウェアデコード</value></data>
+  <data name="WindowsHardwareUnavailable" xml:space="preserve"><value>この動画ではハードウェアデコードを利用できません。</value></data>
+  <data name="WindowsHoldDoubleSpeed" xml:space="preserve"><value>長押しで2倍速再生</value></data>
+  <data name="WindowsShowTitlePaused" xml:space="preserve"><value>一時停止時にタイトルを表示</value></data>
+  <data name="WindowsCurrentVideoOnly" xml:space="preserve"><value>これらの設定は現在の動画に適用されます。</value></data>
+  <data name="WindowsPartySpeed" xml:space="preserve"><value>再生速度は同時視聴の設定に従います。</value></data>
+  <data name="WindowsPlayNextEpisode" xml:space="preserve"><value>次のエピソードを再生</value></data>
+  <data name="WindowsAnotherProvider" xml:space="preserve"><value>別のプロバイダーを選ぶ</value></data>
+  <data name="WindowsStreamLoadFailed" xml:space="preserve"><value>ストリームを読み込めませんでした。再試行するか、別のソースを選んでください。</value></data>
+  <data name="WindowsPipUnavailable" xml:space="preserve"><value>ピクチャーインピクチャーは利用できません</value></data>
+  <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>選択したプレーヤーを開けませんでした。</value></data>
+  <data name="WindowsOpenInPlayer" xml:space="preserve"><value>%1$s で開く</value></data>
 </root>

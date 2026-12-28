@@ -328,4 +328,20 @@
   <data name="WindowsTaskError" xml:space="preserve"><value>Грешка във фонова задача</value></data>
   <data name="WindowsProcessError" xml:space="preserve"><value>Грешка в приложението</value></data>
   <data name="WindowsShortcutUpdated" xml:space="preserve"><value>Обновен е един пряк път.</value></data>
+  <data name="WindowsResolutionActive" xml:space="preserve"><value>Активно</value></data>
+  <data name="WindowsVideoOutput" xml:space="preserve"><value>Изход %1$s</value></data>
+  <data name="WindowsFitVideo" xml:space="preserve"><value>Побиране на видеото</value></data>
+  <data name="WindowsFillScreen" xml:space="preserve"><value>Запълване на екрана</value></data>
+  <data name="WindowsHardwareDecoding" xml:space="preserve"><value>Хардуерно декодиране</value></data>
+  <data name="WindowsHardwareUnavailable" xml:space="preserve"><value>Хардуерното декодиране не е достъпно за това видео.</value></data>
+  <data name="WindowsHoldDoubleSpeed" xml:space="preserve"><value>Задръжте за скорост 2×</value></data>
+  <data name="WindowsShowTitlePaused" xml:space="preserve"><value>Показване на заглавие при пауза</value></data>
+  <data name="WindowsCurrentVideoOnly" xml:space="preserve"><value>Тези настройки важат за текущото видео.</value></data>
+  <data name="WindowsPartySpeed" xml:space="preserve"><value>Скоростта се определя от груповото гледане.</value></data>
+  <data name="WindowsPlayNextEpisode" xml:space="preserve"><value>Пускане на следващия епизод</value></data>
+  <data name="WindowsAnotherProvider" xml:space="preserve"><value>Избор на друг доставчик</value></data>
+  <data name="WindowsStreamLoadFailed" xml:space="preserve"><value>Потоците не се заредиха. Опитайте отново или изберете друг източник.</value></data>
+  <data name="WindowsPipUnavailable" xml:space="preserve"><value>Картина в картината не е налична</value></data>
+  <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>Избраният плейър не се отвори.</value></data>
+  <data name="WindowsOpenInPlayer" xml:space="preserve"><value>Отваряне с %1$s</value></data>
 </root>

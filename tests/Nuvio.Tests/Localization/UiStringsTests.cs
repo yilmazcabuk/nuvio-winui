@@ -203,7 +203,8 @@ public sealed class UiStringsTests
                     LabelKey.ComposePlayerEpisodeCodeFull or LabelKey.ContinueWatchingUpNextEpisode => strings.Format(key, 2, 8),
                     LabelKey.ComposePlayerChapterRemaining or LabelKey.ComposePlayerVolumeLevel or LabelKey.ComposePlayerBrightnessLevel
                         or LabelKey.StreamsResumeFromTime or LabelKey.PinEnterFor or LabelKey.WindowsBothLayers
-                        or LabelKey.WindowsDelay or LabelKey.WindowsSelected => strings.Format(key, "5m"),
+                        or LabelKey.WindowsDelay or LabelKey.WindowsSelected or LabelKey.WindowsVideoOutput
+                        or LabelKey.WindowsOpenInPlayer => strings.Format(key, "5m"),
                     _ => strings[key]
                 };
                 Assert.False(string.IsNullOrWhiteSpace(value), $"{locale} {key}");

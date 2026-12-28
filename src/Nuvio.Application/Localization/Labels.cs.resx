@@ -299,4 +299,20 @@
   <data name="WindowsTaskError" xml:space="preserve"><value>Chyba úlohy na pozadí</value></data>
   <data name="WindowsProcessError" xml:space="preserve"><value>Chyba aplikace</value></data>
   <data name="WindowsShortcutUpdated" xml:space="preserve"><value>Jeden zástupce byl aktualizován.</value></data>
+  <data name="WindowsResolutionActive" xml:space="preserve"><value>Aktivní</value></data>
+  <data name="WindowsVideoOutput" xml:space="preserve"><value>Výstup %1$s</value></data>
+  <data name="WindowsFitVideo" xml:space="preserve"><value>Přizpůsobit video</value></data>
+  <data name="WindowsFillScreen" xml:space="preserve"><value>Vyplnit obrazovku</value></data>
+  <data name="WindowsHardwareDecoding" xml:space="preserve"><value>Hardwarové dekódování</value></data>
+  <data name="WindowsHardwareUnavailable" xml:space="preserve"><value>Hardwarové dekódování není pro toto video dostupné.</value></data>
+  <data name="WindowsHoldDoubleSpeed" xml:space="preserve"><value>Podržením přehrávat 2× rychleji</value></data>
+  <data name="WindowsShowTitlePaused" xml:space="preserve"><value>Zobrazit název při pozastavení</value></data>
+  <data name="WindowsCurrentVideoOnly" xml:space="preserve"><value>Tato nastavení platí pro aktuální video.</value></data>
+  <data name="WindowsPartySpeed" xml:space="preserve"><value>Rychlost přehrávání se řídí společným sledováním.</value></data>
+  <data name="WindowsPlayNextEpisode" xml:space="preserve"><value>Přehrát další díl</value></data>
+  <data name="WindowsAnotherProvider" xml:space="preserve"><value>Vybrat jiného poskytovatele</value></data>
+  <data name="WindowsStreamLoadFailed" xml:space="preserve"><value>Proudy se nepodařilo načíst. Zkuste to znovu nebo vyberte jiný zdroj.</value></data>
+  <data name="WindowsPipUnavailable" xml:space="preserve"><value>Obraz v obraze není dostupný</value></data>
+  <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>Vybraný přehrávač se nepodařilo otevřít.</value></data>
+  <data name="WindowsOpenInPlayer" xml:space="preserve"><value>Otevřít v %1$s</value></data>
 </root>

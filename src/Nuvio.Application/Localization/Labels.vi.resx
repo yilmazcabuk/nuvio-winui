@@ -354,4 +354,20 @@
   <data name="WindowsTaskError" xml:space="preserve"><value>Lỗi tác vụ nền</value></data>
   <data name="WindowsProcessError" xml:space="preserve"><value>Lỗi ứng dụng</value></data>
   <data name="WindowsShortcutUpdated" xml:space="preserve"><value>Đã cập nhật một lối tắt.</value></data>
+  <data name="WindowsResolutionActive" xml:space="preserve"><value>Đang bật</value></data>
+  <data name="WindowsVideoOutput" xml:space="preserve"><value>Đầu ra %1$s</value></data>
+  <data name="WindowsFitVideo" xml:space="preserve"><value>Chỉnh video vừa khung</value></data>
+  <data name="WindowsFillScreen" xml:space="preserve"><value>Lấp đầy màn hình</value></data>
+  <data name="WindowsHardwareDecoding" xml:space="preserve"><value>Giải mã phần cứng</value></data>
+  <data name="WindowsHardwareUnavailable" xml:space="preserve"><value>Video này không hỗ trợ giải mã phần cứng.</value></data>
+  <data name="WindowsHoldDoubleSpeed" xml:space="preserve"><value>Nhấn giữ để phát ở tốc độ 2×</value></data>
+  <data name="WindowsShowTitlePaused" xml:space="preserve"><value>Hiện tiêu đề khi tạm dừng</value></data>
+  <data name="WindowsCurrentVideoOnly" xml:space="preserve"><value>Các tùy chọn này áp dụng cho video hiện tại.</value></data>
+  <data name="WindowsPartySpeed" xml:space="preserve"><value>Tốc độ phát theo phiên xem chung.</value></data>
+  <data name="WindowsPlayNextEpisode" xml:space="preserve"><value>Phát tập tiếp theo</value></data>
+  <data name="WindowsAnotherProvider" xml:space="preserve"><value>Chọn nhà cung cấp khác</value></data>
+  <data name="WindowsStreamLoadFailed" xml:space="preserve"><value>Không tải được luồng phát. Hãy thử lại hoặc chọn nguồn khác.</value></data>
+  <data name="WindowsPipUnavailable" xml:space="preserve"><value>Không có chế độ hình trong hình</value></data>
+  <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>Không thể mở trình phát đã chọn.</value></data>
+  <data name="WindowsOpenInPlayer" xml:space="preserve"><value>Mở bằng %1$s</value></data>
 </root>

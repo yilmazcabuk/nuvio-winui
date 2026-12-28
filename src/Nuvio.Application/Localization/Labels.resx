@@ -362,4 +362,20 @@
   <data name="WindowsTaskError" xml:space="preserve"><value>Background task error</value><comment>windows_task_error</comment></data>
   <data name="WindowsProcessError" xml:space="preserve"><value>Application error</value><comment>windows_process_error</comment></data>
   <data name="WindowsShortcutUpdated" xml:space="preserve"><value>Updated one shortcut.</value><comment>windows_shortcut_updated</comment></data>
+  <data name="WindowsResolutionActive" xml:space="preserve"><value>Active</value><comment>windows_resolution_active</comment></data>
+  <data name="WindowsVideoOutput" xml:space="preserve"><value>%1$s output</value><comment>windows_video_output</comment></data>
+  <data name="WindowsFitVideo" xml:space="preserve"><value>Fit video</value><comment>windows_fit_video</comment></data>
+  <data name="WindowsFillScreen" xml:space="preserve"><value>Fill screen</value><comment>windows_fill_screen</comment></data>
+  <data name="WindowsHardwareDecoding" xml:space="preserve"><value>Hardware decoding</value><comment>windows_hardware_decoding</comment></data>
+  <data name="WindowsHardwareUnavailable" xml:space="preserve"><value>Hardware decoding unavailable for this video.</value><comment>windows_hardware_unavailable</comment></data>
+  <data name="WindowsHoldDoubleSpeed" xml:space="preserve"><value>Hold to play at 2×</value><comment>windows_hold_double_speed</comment></data>
+  <data name="WindowsShowTitlePaused" xml:space="preserve"><value>Show title on pause</value><comment>windows_show_title_paused</comment></data>
+  <data name="WindowsCurrentVideoOnly" xml:space="preserve"><value>These controls apply to the current video.</value><comment>windows_current_video_only</comment></data>
+  <data name="WindowsPartySpeed" xml:space="preserve"><value>Playback speed follows the watch party.</value><comment>windows_party_speed</comment></data>
+  <data name="WindowsPlayNextEpisode" xml:space="preserve"><value>Play next episode</value><comment>windows_play_next_episode</comment></data>
+  <data name="WindowsAnotherProvider" xml:space="preserve"><value>Choose another provider</value><comment>windows_another_provider</comment></data>
+  <data name="WindowsStreamLoadFailed" xml:space="preserve"><value>Couldn’t load streams. Try again or choose another source.</value><comment>windows_stream_load_failed</comment></data>
+  <data name="WindowsPipUnavailable" xml:space="preserve"><value>Picture in picture is unavailable</value><comment>windows_pip_unavailable</comment></data>
+  <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>Couldn’t open the selected player.</value><comment>windows_player_launch_failed</comment></data>
+  <data name="WindowsOpenInPlayer" xml:space="preserve"><value>Open in %1$s</value><comment>windows_open_in_player</comment></data>
 </root>

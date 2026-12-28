@@ -324,4 +324,20 @@
   <data name="WindowsTaskError" xml:space="preserve"><value>Pogreška pozadinskog zadatka</value></data>
   <data name="WindowsProcessError" xml:space="preserve"><value>Pogreška aplikacije</value></data>
   <data name="WindowsShortcutUpdated" xml:space="preserve"><value>Ažuriran je jedan prečac.</value></data>
+  <data name="WindowsResolutionActive" xml:space="preserve"><value>Aktivno</value></data>
+  <data name="WindowsVideoOutput" xml:space="preserve"><value>%1$s izlaz</value></data>
+  <data name="WindowsFitVideo" xml:space="preserve"><value>Prilagodi videozapis</value></data>
+  <data name="WindowsFillScreen" xml:space="preserve"><value>Ispuni zaslon</value></data>
+  <data name="WindowsHardwareDecoding" xml:space="preserve"><value>Hardversko dekodiranje</value></data>
+  <data name="WindowsHardwareUnavailable" xml:space="preserve"><value>Hardversko dekodiranje nije dostupno za ovaj videozapis.</value></data>
+  <data name="WindowsHoldDoubleSpeed" xml:space="preserve"><value>Drži za brzinu 2×</value></data>
+  <data name="WindowsShowTitlePaused" xml:space="preserve"><value>Prikaži naslov tijekom stanke</value></data>
+  <data name="WindowsCurrentVideoOnly" xml:space="preserve"><value>Ove se postavke primjenjuju na trenutačni videozapis.</value></data>
+  <data name="WindowsPartySpeed" xml:space="preserve"><value>Brzina reprodukcije prati zajedničko gledanje.</value></data>
+  <data name="WindowsPlayNextEpisode" xml:space="preserve"><value>Pokreni sljedeću epizodu</value></data>
+  <data name="WindowsAnotherProvider" xml:space="preserve"><value>Odaberi drugog pružatelja</value></data>
+  <data name="WindowsStreamLoadFailed" xml:space="preserve"><value>Nije moguće učitati prijenose. Pokušajte ponovno ili odaberite drugi izvor.</value></data>
+  <data name="WindowsPipUnavailable" xml:space="preserve"><value>Slika u slici nije dostupna</value></data>
+  <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>Nije moguće otvoriti odabrani reproduktor.</value></data>
+  <data name="WindowsOpenInPlayer" xml:space="preserve"><value>Otvori u %1$s</value></data>
 </root>

@@ -349,4 +349,20 @@
   <data name="WindowsTaskError" xml:space="preserve"><value>שגיאה במשימת רקע</value></data>
   <data name="WindowsProcessError" xml:space="preserve"><value>שגיאת יישום</value></data>
   <data name="WindowsShortcutUpdated" xml:space="preserve"><value>עודכן קיצור דרך אחד.</value></data>
+  <data name="WindowsResolutionActive" xml:space="preserve"><value>פעיל</value></data>
+  <data name="WindowsVideoOutput" xml:space="preserve"><value>פלט %1$s</value></data>
+  <data name="WindowsFitVideo" xml:space="preserve"><value>התאמת הסרטון</value></data>
+  <data name="WindowsFillScreen" xml:space="preserve"><value>מילוי המסך</value></data>
+  <data name="WindowsHardwareDecoding" xml:space="preserve"><value>פענוח בחומרה</value></data>
+  <data name="WindowsHardwareUnavailable" xml:space="preserve"><value>פענוח בחומרה אינו זמין לסרטון זה.</value></data>
+  <data name="WindowsHoldDoubleSpeed" xml:space="preserve"><value>לחיצה ממושכת למהירות כפולה</value></data>
+  <data name="WindowsShowTitlePaused" xml:space="preserve"><value>הצגת הכותרת בהשהיה</value></data>
+  <data name="WindowsCurrentVideoOnly" xml:space="preserve"><value>ההגדרות האלה חלות על הסרטון הנוכחי.</value></data>
+  <data name="WindowsPartySpeed" xml:space="preserve"><value>מהירות הניגון נקבעת לפי הצפייה המשותפת.</value></data>
+  <data name="WindowsPlayNextEpisode" xml:space="preserve"><value>ניגון הפרק הבא</value></data>
+  <data name="WindowsAnotherProvider" xml:space="preserve"><value>בחירת ספק אחר</value></data>
+  <data name="WindowsStreamLoadFailed" xml:space="preserve"><value>לא ניתן לטעון את מקורות הצפייה. נא לנסות שוב או לבחור מקור אחר.</value></data>
+  <data name="WindowsPipUnavailable" xml:space="preserve"><value>תמונה בתוך תמונה אינה זמינה</value></data>
+  <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>לא ניתן לפתוח את הנגן שנבחר.</value></data>
+  <data name="WindowsOpenInPlayer" xml:space="preserve"><value>פתיחה באמצעות %1$s</value></data>
 </root>

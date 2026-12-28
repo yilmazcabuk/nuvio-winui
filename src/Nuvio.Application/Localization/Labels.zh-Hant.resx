@@ -354,4 +354,20 @@
   <data name="WindowsTaskError" xml:space="preserve"><value>背景工作錯誤</value></data>
   <data name="WindowsProcessError" xml:space="preserve"><value>應用程式錯誤</value></data>
   <data name="WindowsShortcutUpdated" xml:space="preserve"><value>已更新 1 個捷徑。</value></data>
+  <data name="WindowsResolutionActive" xml:space="preserve"><value>已啟用</value></data>
+  <data name="WindowsVideoOutput" xml:space="preserve"><value>%1$s 輸出</value></data>
+  <data name="WindowsFitVideo" xml:space="preserve"><value>符合影片大小</value></data>
+  <data name="WindowsFillScreen" xml:space="preserve"><value>填滿畫面</value></data>
+  <data name="WindowsHardwareDecoding" xml:space="preserve"><value>硬體解碼</value></data>
+  <data name="WindowsHardwareUnavailable" xml:space="preserve"><value>此影片無法使用硬體解碼。</value></data>
+  <data name="WindowsHoldDoubleSpeed" xml:space="preserve"><value>按住以 2 倍速播放</value></data>
+  <data name="WindowsShowTitlePaused" xml:space="preserve"><value>暫停時顯示標題</value></data>
+  <data name="WindowsCurrentVideoOnly" xml:space="preserve"><value>這些設定適用於目前的影片。</value></data>
+  <data name="WindowsPartySpeed" xml:space="preserve"><value>播放速度會跟隨一起觀看的工作階段。</value></data>
+  <data name="WindowsPlayNextEpisode" xml:space="preserve"><value>播放下一集</value></data>
+  <data name="WindowsAnotherProvider" xml:space="preserve"><value>選擇其他供應商</value></data>
+  <data name="WindowsStreamLoadFailed" xml:space="preserve"><value>無法載入串流。請重試或選擇其他來源。</value></data>
+  <data name="WindowsPipUnavailable" xml:space="preserve"><value>無法使用子母畫面</value></data>
+  <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>無法開啟所選播放器。</value></data>
+  <data name="WindowsOpenInPlayer" xml:space="preserve"><value>使用 %1$s 開啟</value></data>
 </root>

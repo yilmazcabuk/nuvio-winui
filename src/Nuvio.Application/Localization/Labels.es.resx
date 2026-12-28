@@ -338,4 +338,20 @@
   <data name="WindowsTaskError" xml:space="preserve"><value>Error de tarea en segundo plano</value></data>
   <data name="WindowsProcessError" xml:space="preserve"><value>Error de aplicación</value></data>
   <data name="WindowsShortcutUpdated" xml:space="preserve"><value>Se actualizó un acceso directo.</value></data>
+  <data name="WindowsResolutionActive" xml:space="preserve"><value>Activa</value></data>
+  <data name="WindowsVideoOutput" xml:space="preserve"><value>Salida %1$s</value></data>
+  <data name="WindowsFitVideo" xml:space="preserve"><value>Ajustar vídeo</value></data>
+  <data name="WindowsFillScreen" xml:space="preserve"><value>Rellenar pantalla</value></data>
+  <data name="WindowsHardwareDecoding" xml:space="preserve"><value>Decodificación por hardware</value></data>
+  <data name="WindowsHardwareUnavailable" xml:space="preserve"><value>La decodificación por hardware no está disponible para este vídeo.</value></data>
+  <data name="WindowsHoldDoubleSpeed" xml:space="preserve"><value>Mantén pulsado para reproducir a 2×</value></data>
+  <data name="WindowsShowTitlePaused" xml:space="preserve"><value>Mostrar el título al pausar</value></data>
+  <data name="WindowsCurrentVideoOnly" xml:space="preserve"><value>Estos controles se aplican al vídeo actual.</value></data>
+  <data name="WindowsPartySpeed" xml:space="preserve"><value>La velocidad de reproducción sigue a la sesión en grupo.</value></data>
+  <data name="WindowsPlayNextEpisode" xml:space="preserve"><value>Reproducir siguiente episodio</value></data>
+  <data name="WindowsAnotherProvider" xml:space="preserve"><value>Elegir otro proveedor</value></data>
+  <data name="WindowsStreamLoadFailed" xml:space="preserve"><value>No se pudieron cargar las transmisiones. Inténtalo de nuevo o elige otra fuente.</value></data>
+  <data name="WindowsPipUnavailable" xml:space="preserve"><value>El modo de imagen en imagen no está disponible</value></data>
+  <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>No se pudo abrir el reproductor seleccionado.</value></data>
+  <data name="WindowsOpenInPlayer" xml:space="preserve"><value>Abrir en %1$s</value></data>
 </root>

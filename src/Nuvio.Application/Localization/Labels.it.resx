@@ -354,4 +354,20 @@
   <data name="WindowsTaskError" xml:space="preserve"><value>Errore dell’attività in background</value></data>
   <data name="WindowsProcessError" xml:space="preserve"><value>Errore dell’applicazione</value></data>
   <data name="WindowsShortcutUpdated" xml:space="preserve"><value>Un collegamento aggiornato.</value></data>
+  <data name="WindowsResolutionActive" xml:space="preserve"><value>Attiva</value></data>
+  <data name="WindowsVideoOutput" xml:space="preserve"><value>Uscita %1$s</value></data>
+  <data name="WindowsFitVideo" xml:space="preserve"><value>Adatta video</value></data>
+  <data name="WindowsFillScreen" xml:space="preserve"><value>Riempi schermo</value></data>
+  <data name="WindowsHardwareDecoding" xml:space="preserve"><value>Decodifica hardware</value></data>
+  <data name="WindowsHardwareUnavailable" xml:space="preserve"><value>La decodifica hardware non è disponibile per questo video.</value></data>
+  <data name="WindowsHoldDoubleSpeed" xml:space="preserve"><value>Tieni premuto per la velocità 2×</value></data>
+  <data name="WindowsShowTitlePaused" xml:space="preserve"><value>Mostra titolo in pausa</value></data>
+  <data name="WindowsCurrentVideoOnly" xml:space="preserve"><value>Questi controlli si applicano al video corrente.</value></data>
+  <data name="WindowsPartySpeed" xml:space="preserve"><value>La velocità di riproduzione segue quella del gruppo.</value></data>
+  <data name="WindowsPlayNextEpisode" xml:space="preserve"><value>Riproduci episodio successivo</value></data>
+  <data name="WindowsAnotherProvider" xml:space="preserve"><value>Scegli un altro fornitore</value></data>
+  <data name="WindowsStreamLoadFailed" xml:space="preserve"><value>Impossibile caricare i flussi. Riprova o scegli un’altra fonte.</value></data>
+  <data name="WindowsPipUnavailable" xml:space="preserve"><value>La modalità Picture in Picture non è disponibile</value></data>
+  <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>Impossibile aprire il lettore selezionato.</value></data>
+  <data name="WindowsOpenInPlayer" xml:space="preserve"><value>Apri in %1$s</value></data>
 </root>

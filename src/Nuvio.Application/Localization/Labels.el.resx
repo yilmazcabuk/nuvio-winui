@@ -354,4 +354,20 @@
   <data name="WindowsTaskError" xml:space="preserve"><value>Σφάλμα εργασίας παρασκηνίου</value></data>
   <data name="WindowsProcessError" xml:space="preserve"><value>Σφάλμα εφαρμογής</value></data>
   <data name="WindowsShortcutUpdated" xml:space="preserve"><value>Ενημερώθηκε μία συντόμευση.</value></data>
+  <data name="WindowsResolutionActive" xml:space="preserve"><value>Ενεργό</value></data>
+  <data name="WindowsVideoOutput" xml:space="preserve"><value>Έξοδος %1$s</value></data>
+  <data name="WindowsFitVideo" xml:space="preserve"><value>Προσαρμογή βίντεο</value></data>
+  <data name="WindowsFillScreen" xml:space="preserve"><value>Γέμισμα οθόνης</value></data>
+  <data name="WindowsHardwareDecoding" xml:space="preserve"><value>Αποκωδικοποίηση υλικού</value></data>
+  <data name="WindowsHardwareUnavailable" xml:space="preserve"><value>Η αποκωδικοποίηση υλικού δεν διατίθεται για αυτό το βίντεο.</value></data>
+  <data name="WindowsHoldDoubleSpeed" xml:space="preserve"><value>Παρατεταμένο πάτημα για 2×</value></data>
+  <data name="WindowsShowTitlePaused" xml:space="preserve"><value>Εμφάνιση τίτλου στην παύση</value></data>
+  <data name="WindowsCurrentVideoOnly" xml:space="preserve"><value>Αυτές οι ρυθμίσεις ισχύουν για το τρέχον βίντεο.</value></data>
+  <data name="WindowsPartySpeed" xml:space="preserve"><value>Η ταχύτητα ακολουθεί την ομαδική προβολή.</value></data>
+  <data name="WindowsPlayNextEpisode" xml:space="preserve"><value>Αναπαραγωγή επόμενου επεισοδίου</value></data>
+  <data name="WindowsAnotherProvider" xml:space="preserve"><value>Επιλογή άλλου παρόχου</value></data>
+  <data name="WindowsStreamLoadFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση των ροών. Δοκιμάστε ξανά ή επιλέξτε άλλη πηγή.</value></data>
+  <data name="WindowsPipUnavailable" xml:space="preserve"><value>Η εικόνα σε εικόνα δεν διατίθεται</value></data>
+  <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>Δεν ήταν δυνατό το άνοιγμα του επιλεγμένου προγράμματος αναπαραγωγής.</value></data>
+  <data name="WindowsOpenInPlayer" xml:space="preserve"><value>Άνοιγμα με %1$s</value></data>
 </root>

@@ -329,4 +329,20 @@
   <data name="WindowsTaskError" xml:space="preserve"><value>后台任务错误</value></data>
   <data name="WindowsProcessError" xml:space="preserve"><value>应用程序错误</value></data>
   <data name="WindowsShortcutUpdated" xml:space="preserve"><value>已更新 1 个快捷方式。</value></data>
+  <data name="WindowsResolutionActive" xml:space="preserve"><value>已启用</value></data>
+  <data name="WindowsVideoOutput" xml:space="preserve"><value>%1$s 输出</value></data>
+  <data name="WindowsFitVideo" xml:space="preserve"><value>适应视频尺寸</value></data>
+  <data name="WindowsFillScreen" xml:space="preserve"><value>填满屏幕</value></data>
+  <data name="WindowsHardwareDecoding" xml:space="preserve"><value>硬件解码</value></data>
+  <data name="WindowsHardwareUnavailable" xml:space="preserve"><value>此视频无法使用硬件解码。</value></data>
+  <data name="WindowsHoldDoubleSpeed" xml:space="preserve"><value>按住以 2 倍速播放</value></data>
+  <data name="WindowsShowTitlePaused" xml:space="preserve"><value>暂停时显示标题</value></data>
+  <data name="WindowsCurrentVideoOnly" xml:space="preserve"><value>这些设置适用于当前视频。</value></data>
+  <data name="WindowsPartySpeed" xml:space="preserve"><value>播放速度跟随一起看会话。</value></data>
+  <data name="WindowsPlayNextEpisode" xml:space="preserve"><value>播放下一集</value></data>
+  <data name="WindowsAnotherProvider" xml:space="preserve"><value>选择其他提供商</value></data>
+  <data name="WindowsStreamLoadFailed" xml:space="preserve"><value>无法加载视频流。请重试或选择其他来源。</value></data>
+  <data name="WindowsPipUnavailable" xml:space="preserve"><value>画中画不可用</value></data>
+  <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>无法打开所选播放器。</value></data>
+  <data name="WindowsOpenInPlayer" xml:space="preserve"><value>使用 %1$s 打开</value></data>
 </root>

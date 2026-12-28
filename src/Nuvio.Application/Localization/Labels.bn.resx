@@ -329,4 +329,20 @@
   <data name="WindowsTaskError" xml:space="preserve"><value>পটভূমির কাজে ত্রুটি</value></data>
   <data name="WindowsProcessError" xml:space="preserve"><value>অ্যাপ্লিকেশনের ত্রুটি</value></data>
   <data name="WindowsShortcutUpdated" xml:space="preserve"><value>একটি শর্টকাট আপডেট হয়েছে।</value></data>
+  <data name="WindowsResolutionActive" xml:space="preserve"><value>সক্রিয়</value></data>
+  <data name="WindowsVideoOutput" xml:space="preserve"><value>%1$s আউটপুট</value></data>
+  <data name="WindowsFitVideo" xml:space="preserve"><value>ভিডিও মানানসই করুন</value></data>
+  <data name="WindowsFillScreen" xml:space="preserve"><value>স্ক্রিন পূরণ করুন</value></data>
+  <data name="WindowsHardwareDecoding" xml:space="preserve"><value>হার্ডওয়্যার ডিকোডিং</value></data>
+  <data name="WindowsHardwareUnavailable" xml:space="preserve"><value>এই ভিডিওতে হার্ডওয়্যার ডিকোডিং উপলভ্য নয়।</value></data>
+  <data name="WindowsHoldDoubleSpeed" xml:space="preserve"><value>২× গতিতে চালাতে চেপে ধরুন</value></data>
+  <data name="WindowsShowTitlePaused" xml:space="preserve"><value>বিরতিতে শিরোনাম দেখান</value></data>
+  <data name="WindowsCurrentVideoOnly" xml:space="preserve"><value>এই নিয়ন্ত্রণগুলি বর্তমান ভিডিওতে প্রযোজ্য।</value></data>
+  <data name="WindowsPartySpeed" xml:space="preserve"><value>গতি একসঙ্গে দেখার সেশনের সঙ্গে মেলে।</value></data>
+  <data name="WindowsPlayNextEpisode" xml:space="preserve"><value>পরবর্তী পর্ব চালান</value></data>
+  <data name="WindowsAnotherProvider" xml:space="preserve"><value>অন্য সরবরাহকারী বাছুন</value></data>
+  <data name="WindowsStreamLoadFailed" xml:space="preserve"><value>স্ট্রিম লোড করা যায়নি। আবার চেষ্টা করুন বা অন্য উৎস বাছুন।</value></data>
+  <data name="WindowsPipUnavailable" xml:space="preserve"><value>পিকচার-ইন-পিকচার উপলভ্য নয়</value></data>
+  <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>নির্বাচিত প্লেয়ার খোলা যায়নি।</value></data>
+  <data name="WindowsOpenInPlayer" xml:space="preserve"><value>%1$s দিয়ে খুলুন</value></data>
 </root>

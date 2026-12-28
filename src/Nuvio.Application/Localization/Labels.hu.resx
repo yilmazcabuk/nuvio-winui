@@ -355,4 +355,20 @@
   <data name="WindowsTaskError" xml:space="preserve"><value>Háttérfeladat hibája</value></data>
   <data name="WindowsProcessError" xml:space="preserve"><value>Alkalmazáshiba</value></data>
   <data name="WindowsShortcutUpdated" xml:space="preserve"><value>Egy parancsikon frissítve.</value></data>
+  <data name="WindowsResolutionActive" xml:space="preserve"><value>Aktív</value></data>
+  <data name="WindowsVideoOutput" xml:space="preserve"><value>%1$s kimenet</value></data>
+  <data name="WindowsFitVideo" xml:space="preserve"><value>Videó igazítása</value></data>
+  <data name="WindowsFillScreen" xml:space="preserve"><value>Képernyő kitöltése</value></data>
+  <data name="WindowsHardwareDecoding" xml:space="preserve"><value>Hardveres dekódolás</value></data>
+  <data name="WindowsHardwareUnavailable" xml:space="preserve"><value>Ehhez a videóhoz nem érhető el hardveres dekódolás.</value></data>
+  <data name="WindowsHoldDoubleSpeed" xml:space="preserve"><value>Nyomva tartva 2× sebesség</value></data>
+  <data name="WindowsShowTitlePaused" xml:space="preserve"><value>Cím mutatása szünetben</value></data>
+  <data name="WindowsCurrentVideoOnly" xml:space="preserve"><value>Ezek a beállítások az aktuális videóra vonatkoznak.</value></data>
+  <data name="WindowsPartySpeed" xml:space="preserve"><value>A lejátszás sebességét a közös megtekintés határozza meg.</value></data>
+  <data name="WindowsPlayNextEpisode" xml:space="preserve"><value>Következő epizód lejátszása</value></data>
+  <data name="WindowsAnotherProvider" xml:space="preserve"><value>Másik szolgáltató választása</value></data>
+  <data name="WindowsStreamLoadFailed" xml:space="preserve"><value>Nem sikerült betölteni a streameket. Próbáld újra, vagy válassz másik forrást.</value></data>
+  <data name="WindowsPipUnavailable" xml:space="preserve"><value>A kép a képben mód nem érhető el</value></data>
+  <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>A kiválasztott lejátszó nem nyitható meg.</value></data>
+  <data name="WindowsOpenInPlayer" xml:space="preserve"><value>Megnyitás a(z) %1$s használatával</value></data>
 </root>

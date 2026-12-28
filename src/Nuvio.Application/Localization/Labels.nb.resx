@@ -310,4 +310,20 @@
   <data name="WindowsTaskError" xml:space="preserve"><value>Feil i bakgrunnsoppgave</value></data>
   <data name="WindowsProcessError" xml:space="preserve"><value>Programfeil</value></data>
   <data name="WindowsShortcutUpdated" xml:space="preserve"><value>Én snarvei oppdatert.</value></data>
+  <data name="WindowsResolutionActive" xml:space="preserve"><value>Aktiv</value></data>
+  <data name="WindowsVideoOutput" xml:space="preserve"><value>%1$s-utgang</value></data>
+  <data name="WindowsFitVideo" xml:space="preserve"><value>Tilpass video</value></data>
+  <data name="WindowsFillScreen" xml:space="preserve"><value>Fyll skjermen</value></data>
+  <data name="WindowsHardwareDecoding" xml:space="preserve"><value>Maskinvaredekoding</value></data>
+  <data name="WindowsHardwareUnavailable" xml:space="preserve"><value>Maskinvaredekoding er ikke tilgjengelig for denne videoen.</value></data>
+  <data name="WindowsHoldDoubleSpeed" xml:space="preserve"><value>Hold inne for dobbel hastighet</value></data>
+  <data name="WindowsShowTitlePaused" xml:space="preserve"><value>Vis tittel ved pause</value></data>
+  <data name="WindowsCurrentVideoOnly" xml:space="preserve"><value>Disse innstillingene gjelder for denne videoen.</value></data>
+  <data name="WindowsPartySpeed" xml:space="preserve"><value>Avspillingshastigheten følger seergruppen.</value></data>
+  <data name="WindowsPlayNextEpisode" xml:space="preserve"><value>Spill av neste episode</value></data>
+  <data name="WindowsAnotherProvider" xml:space="preserve"><value>Velg en annen leverandør</value></data>
+  <data name="WindowsStreamLoadFailed" xml:space="preserve"><value>Kunne ikke laste inn strømmer. Prøv på nytt eller velg en annen kilde.</value></data>
+  <data name="WindowsPipUnavailable" xml:space="preserve"><value>Bilde i bilde er ikke tilgjengelig</value></data>
+  <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>Kunne ikke åpne den valgte spilleren.</value></data>
+  <data name="WindowsOpenInPlayer" xml:space="preserve"><value>Åpne i %1$s</value></data>
 </root>

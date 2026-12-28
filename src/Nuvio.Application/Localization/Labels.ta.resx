@@ -327,4 +327,20 @@
   <data name="WindowsTaskError" xml:space="preserve"><value>பின்னணிப் பணிப் பிழை</value></data>
   <data name="WindowsProcessError" xml:space="preserve"><value>செயலிப் பிழை</value></data>
   <data name="WindowsShortcutUpdated" xml:space="preserve"><value>ஒரு குறுக்குவழி புதுப்பிக்கப்பட்டது.</value></data>
+  <data name="WindowsResolutionActive" xml:space="preserve"><value>செயலில்</value></data>
+  <data name="WindowsVideoOutput" xml:space="preserve"><value>%1$s வெளியீடு</value></data>
+  <data name="WindowsFitVideo" xml:space="preserve"><value>காணொளியைப் பொருத்து</value></data>
+  <data name="WindowsFillScreen" xml:space="preserve"><value>திரையை நிரப்பு</value></data>
+  <data name="WindowsHardwareDecoding" xml:space="preserve"><value>வன்பொருள் மறைகுறி நீக்கம்</value></data>
+  <data name="WindowsHardwareUnavailable" xml:space="preserve"><value>இந்தக் காணொளிக்கு வன்பொருள் மறைகுறி நீக்கம் கிடைக்கவில்லை.</value></data>
+  <data name="WindowsHoldDoubleSpeed" xml:space="preserve"><value>2× வேகத்திற்கு அழுத்திப் பிடி</value></data>
+  <data name="WindowsShowTitlePaused" xml:space="preserve"><value>இடைநிறுத்தும்போது தலைப்பைக் காட்டு</value></data>
+  <data name="WindowsCurrentVideoOnly" xml:space="preserve"><value>இந்தக் கட்டுப்பாடுகள் தற்போதைய காணொளிக்குப் பொருந்தும்.</value></data>
+  <data name="WindowsPartySpeed" xml:space="preserve"><value>இயக்க வேகம் குழுப் பார்வை அமர்வைப் பின்பற்றும்.</value></data>
+  <data name="WindowsPlayNextEpisode" xml:space="preserve"><value>அடுத்த அத்தியாயத்தை இயக்கு</value></data>
+  <data name="WindowsAnotherProvider" xml:space="preserve"><value>வேறு வழங்குநரைத் தேர்ந்தெடு</value></data>
+  <data name="WindowsStreamLoadFailed" xml:space="preserve"><value>ஸ்ட்ரீம்களை ஏற்ற முடியவில்லை. மீண்டும் முயலவும் அல்லது வேறு மூலத்தைத் தேர்ந்தெடுக்கவும்.</value></data>
+  <data name="WindowsPipUnavailable" xml:space="preserve"><value>படத்திற்குள் படம் கிடைக்கவில்லை</value></data>
+  <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>தேர்ந்தெடுத்த இயக்கியைத் திறக்க முடியவில்லை.</value></data>
+  <data name="WindowsOpenInPlayer" xml:space="preserve"><value>%1$s இல் திற</value></data>
 </root>

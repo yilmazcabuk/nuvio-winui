@@ -305,4 +305,20 @@
   <data name="WindowsTaskError" xml:space="preserve"><value>Ошибка фоновой задачи</value></data>
   <data name="WindowsProcessError" xml:space="preserve"><value>Ошибка приложения</value></data>
   <data name="WindowsShortcutUpdated" xml:space="preserve"><value>Обновлён один ярлык.</value></data>
+  <data name="WindowsResolutionActive" xml:space="preserve"><value>Активно</value></data>
+  <data name="WindowsVideoOutput" xml:space="preserve"><value>Вывод %1$s</value></data>
+  <data name="WindowsFitVideo" xml:space="preserve"><value>Вписать видео</value></data>
+  <data name="WindowsFillScreen" xml:space="preserve"><value>Заполнить экран</value></data>
+  <data name="WindowsHardwareDecoding" xml:space="preserve"><value>Аппаратное декодирование</value></data>
+  <data name="WindowsHardwareUnavailable" xml:space="preserve"><value>Аппаратное декодирование недоступно для этого видео.</value></data>
+  <data name="WindowsHoldDoubleSpeed" xml:space="preserve"><value>Удерживать для скорости 2×</value></data>
+  <data name="WindowsShowTitlePaused" xml:space="preserve"><value>Показывать название на паузе</value></data>
+  <data name="WindowsCurrentVideoOnly" xml:space="preserve"><value>Эти настройки применяются к текущему видео.</value></data>
+  <data name="WindowsPartySpeed" xml:space="preserve"><value>Скорость задаётся сеансом совместного просмотра.</value></data>
+  <data name="WindowsPlayNextEpisode" xml:space="preserve"><value>Воспроизвести следующую серию</value></data>
+  <data name="WindowsAnotherProvider" xml:space="preserve"><value>Выбрать другого поставщика</value></data>
+  <data name="WindowsStreamLoadFailed" xml:space="preserve"><value>Не удалось загрузить потоки. Повторите попытку или выберите другой источник.</value></data>
+  <data name="WindowsPipUnavailable" xml:space="preserve"><value>Режим «Картинка в картинке» недоступен</value></data>
+  <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>Не удалось открыть выбранный плеер.</value></data>
+  <data name="WindowsOpenInPlayer" xml:space="preserve"><value>Открыть в %1$s</value></data>
 </root>

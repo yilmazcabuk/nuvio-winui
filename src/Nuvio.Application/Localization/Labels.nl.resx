@@ -330,4 +330,20 @@
   <data name="WindowsTaskError" xml:space="preserve"><value>Fout in achtergrondtaak</value></data>
   <data name="WindowsProcessError" xml:space="preserve"><value>Toepassingsfout</value></data>
   <data name="WindowsShortcutUpdated" xml:space="preserve"><value>Eén snelkoppeling bijgewerkt.</value></data>
+  <data name="WindowsResolutionActive" xml:space="preserve"><value>Actief</value></data>
+  <data name="WindowsVideoOutput" xml:space="preserve"><value>%1$s-uitvoer</value></data>
+  <data name="WindowsFitVideo" xml:space="preserve"><value>Video passend maken</value></data>
+  <data name="WindowsFillScreen" xml:space="preserve"><value>Scherm vullen</value></data>
+  <data name="WindowsHardwareDecoding" xml:space="preserve"><value>Hardwaredecodering</value></data>
+  <data name="WindowsHardwareUnavailable" xml:space="preserve"><value>Hardwaredecodering is niet beschikbaar voor deze video.</value></data>
+  <data name="WindowsHoldDoubleSpeed" xml:space="preserve"><value>Ingedrukt houden voor 2× snelheid</value></data>
+  <data name="WindowsShowTitlePaused" xml:space="preserve"><value>Titel tonen bij pauzeren</value></data>
+  <data name="WindowsCurrentVideoOnly" xml:space="preserve"><value>Deze instellingen gelden voor de huidige video.</value></data>
+  <data name="WindowsPartySpeed" xml:space="preserve"><value>De afspeelsnelheid volgt de kijksessie van de groep.</value></data>
+  <data name="WindowsPlayNextEpisode" xml:space="preserve"><value>Volgende aflevering afspelen</value></data>
+  <data name="WindowsAnotherProvider" xml:space="preserve"><value>Andere aanbieder kiezen</value></data>
+  <data name="WindowsStreamLoadFailed" xml:space="preserve"><value>Kan streams niet laden. Probeer het opnieuw of kies een andere bron.</value></data>
+  <data name="WindowsPipUnavailable" xml:space="preserve"><value>Beeld in beeld is niet beschikbaar</value></data>
+  <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>Kan de geselecteerde speler niet openen.</value></data>
+  <data name="WindowsOpenInPlayer" xml:space="preserve"><value>Openen in %1$s</value></data>
 </root>
