@@ -295,4 +295,38 @@
   <data name="UpdatesDownloadFailed" xml:space="preserve"><value>下载失败</value></data>
   <data name="UpdatesInstallFailed" xml:space="preserve"><value>无法启动安装</value></data>
   <data name="UpdatesTitleStatus" xml:space="preserve"><value>更新状态</value></data>
+  <data name="WindowsAppIcon" xml:space="preserve"><value>应用图标</value></data>
+  <data name="WindowsAppIconArcticBlue" xml:space="preserve"><value>极地蓝</value></data>
+  <data name="WindowsAppIconCopper" xml:space="preserve"><value>铜色</value></data>
+  <data name="WindowsAppIconEmerald" xml:space="preserve"><value>翡翠绿</value></data>
+  <data name="WindowsAppIconGold" xml:space="preserve"><value>金色</value></data>
+  <data name="WindowsAppIconGraphite" xml:space="preserve"><value>石墨灰</value></data>
+  <data name="WindowsAppIconOriginal" xml:space="preserve"><value>原版</value></data>
+  <data name="WindowsAppIconRoseGold" xml:space="preserve"><value>玫瑰金</value></data>
+  <data name="WindowsDevice" xml:space="preserve"><value>在此电脑上</value></data>
+  <data name="WindowsCloseToTray" xml:space="preserve"><value>关闭时最小化到通知区域</value></data>
+  <data name="WindowsTrayHint" xml:space="preserve"><value>关闭窗口后继续播放。右键单击 Nuvio 图标可控制播放或退出。</value></data>
+  <data name="WindowsIconHint" xml:space="preserve"><value>保存后窗口图标将更改。请另行使用所选图标更新桌面和开始菜单中对应的快捷方式。</value></data>
+  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>更新现有快捷方式</value></data>
+  <data name="WindowsProfile" xml:space="preserve"><value>此个人资料</value></data>
+  <data name="WindowsDiscordSharing" xml:space="preserve"><value>在 Discord 上分享动态</value></data>
+  <data name="WindowsDiscordHint" xml:space="preserve"><value>显示浏览状态、目录中的片名、集数和播放进度。本地文件显示为“Local video”。此电脑上必须运行 Discord。</value></data>
+  <data name="WindowsDiscordId" xml:space="preserve"><value>Discord 应用程序 ID</value></data>
+  <data name="WindowsDiscordPlaceholder" xml:space="preserve"><value>公开的数字 ID</value></data>
+  <data name="WindowsLastError" xml:space="preserve"><value>上次本地错误</value></data>
+  <data name="WindowsRetention" xml:space="preserve"><value>此电脑上仅保留最新的报告。</value></data>
+  <data name="WindowsClearReport" xml:space="preserve"><value>清除报告</value></data>
+  <data name="WindowsBadDiscordId" xml:space="preserve"><value>请输入 Discord 提供的数字应用程序 ID，或关闭分享。</value></data>
+  <data name="WindowsSettingsFailed" xml:space="preserve"><value>无法应用这些 Windows 设置。请检查应用文件夹的访问权限。</value></data>
+  <data name="WindowsShortcutsDenied" xml:space="preserve"><value>已更新 %1$d 项。Windows 拒绝访问某个快捷方式。</value></data>
+  <data name="WindowsShortcutsFailed" xml:space="preserve"><value>已更新 %1$d 项。部分快捷方式无法更改。</value></data>
+  <data name="WindowsShortcutsEmpty" xml:space="preserve"><value>未找到与此安装匹配的快捷方式。</value></data>
+  <data name="WindowsShortcutsUpdated" xml:space="preserve"><value>已更新 %1$d 个快捷方式。</value></data>
+  <data name="WindowsClearFailed" xml:space="preserve"><value>无法清除本地报告。</value></data>
+  <data name="WindowsProfileClosed" xml:space="preserve"><value>此个人资料已关闭。</value></data>
+  <data name="WindowsTrayUnavailable" xml:space="preserve"><value>通知区域不可用。关闭窗口将退出 Nuvio。</value></data>
+  <data name="WindowsWindowError" xml:space="preserve"><value>窗口错误</value></data>
+  <data name="WindowsTaskError" xml:space="preserve"><value>后台任务错误</value></data>
+  <data name="WindowsProcessError" xml:space="preserve"><value>应用程序错误</value></data>
+  <data name="WindowsShortcutUpdated" xml:space="preserve"><value>已更新 1 个快捷方式。</value></data>
 </root>

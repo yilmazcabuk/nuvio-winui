@@ -320,4 +320,38 @@
   <data name="UpdatesDownloadFailed" xml:space="preserve"><value>Tải xuống thất bại</value></data>
   <data name="UpdatesInstallFailed" xml:space="preserve"><value>Không thể bắt đầu cài đặt</value></data>
   <data name="UpdatesTitleStatus" xml:space="preserve"><value>Trạng thái cập nhật</value></data>
+  <data name="WindowsAppIcon" xml:space="preserve"><value>Biểu tượng ứng dụng</value></data>
+  <data name="WindowsAppIconArcticBlue" xml:space="preserve"><value>Xanh Bắc Cực</value></data>
+  <data name="WindowsAppIconCopper" xml:space="preserve"><value>Đồng</value></data>
+  <data name="WindowsAppIconEmerald" xml:space="preserve"><value>Ngọc lục bảo</value></data>
+  <data name="WindowsAppIconGold" xml:space="preserve"><value>Vàng</value></data>
+  <data name="WindowsAppIconGraphite" xml:space="preserve"><value>Than chì</value></data>
+  <data name="WindowsAppIconOriginal" xml:space="preserve"><value>Gốc</value></data>
+  <data name="WindowsAppIconRoseGold" xml:space="preserve"><value>Vàng Hồng</value></data>
+  <data name="WindowsDevice" xml:space="preserve"><value>Trên máy tính này</value></data>
+  <data name="WindowsCloseToTray" xml:space="preserve"><value>Đóng xuống vùng thông báo</value></data>
+  <data name="WindowsTrayHint" xml:space="preserve"><value>Tiếp tục phát khi bạn đóng cửa sổ. Nhấp chuột phải vào biểu tượng Nuvio để điều khiển phát hoặc thoát.</value></data>
+  <data name="WindowsIconHint" xml:space="preserve"><value>Lưu sẽ đổi biểu tượng cửa sổ. Hãy cập nhật riêng các lối tắt tương ứng trên màn hình nền và menu Bắt đầu bằng biểu tượng đã chọn.</value></data>
+  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>Cập nhật lối tắt hiện có</value></data>
+  <data name="WindowsProfile" xml:space="preserve"><value>Hồ sơ này</value></data>
+  <data name="WindowsDiscordSharing" xml:space="preserve"><value>Chia sẻ hoạt động trên Discord</value></data>
+  <data name="WindowsDiscordHint" xml:space="preserve"><value>Hiển thị hoạt động duyệt, tiêu đề trong danh mục, số tập và tiến độ phát. Tệp cục bộ hiển thị là “Local video”. Discord phải đang chạy trên máy tính này.</value></data>
+  <data name="WindowsDiscordId" xml:space="preserve"><value>ID ứng dụng Discord</value></data>
+  <data name="WindowsDiscordPlaceholder" xml:space="preserve"><value>ID số công khai</value></data>
+  <data name="WindowsLastError" xml:space="preserve"><value>Lỗi cục bộ gần nhất</value></data>
+  <data name="WindowsRetention" xml:space="preserve"><value>Máy tính này chỉ lưu báo cáo mới nhất.</value></data>
+  <data name="WindowsClearReport" xml:space="preserve"><value>Xóa báo cáo</value></data>
+  <data name="WindowsBadDiscordId" xml:space="preserve"><value>Nhập ID ứng dụng dạng số từ Discord hoặc tắt chia sẻ.</value></data>
+  <data name="WindowsSettingsFailed" xml:space="preserve"><value>Không thể áp dụng các cài đặt Windows này. Hãy kiểm tra quyền truy cập thư mục ứng dụng.</value></data>
+  <data name="WindowsShortcutsDenied" xml:space="preserve"><value>Đã cập nhật %1$d. Windows từ chối quyền truy cập một lối tắt.</value></data>
+  <data name="WindowsShortcutsFailed" xml:space="preserve"><value>Đã cập nhật %1$d. Không thể thay đổi một số lối tắt.</value></data>
+  <data name="WindowsShortcutsEmpty" xml:space="preserve"><value>Không có lối tắt phù hợp cho bản cài đặt này.</value></data>
+  <data name="WindowsShortcutsUpdated" xml:space="preserve"><value>Đã cập nhật %1$d lối tắt.</value></data>
+  <data name="WindowsClearFailed" xml:space="preserve"><value>Không thể xóa báo cáo cục bộ.</value></data>
+  <data name="WindowsProfileClosed" xml:space="preserve"><value>Hồ sơ này đã đóng.</value></data>
+  <data name="WindowsTrayUnavailable" xml:space="preserve"><value>Vùng thông báo không khả dụng. Đóng cửa sổ sẽ thoát Nuvio.</value></data>
+  <data name="WindowsWindowError" xml:space="preserve"><value>Lỗi cửa sổ</value></data>
+  <data name="WindowsTaskError" xml:space="preserve"><value>Lỗi tác vụ nền</value></data>
+  <data name="WindowsProcessError" xml:space="preserve"><value>Lỗi ứng dụng</value></data>
+  <data name="WindowsShortcutUpdated" xml:space="preserve"><value>Đã cập nhật một lối tắt.</value></data>
 </root>

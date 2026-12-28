@@ -328,4 +328,38 @@
   <data name="UpdatesDownloadFailed" xml:space="preserve"><value>İndirme başarısız oldu</value></data>
   <data name="UpdatesInstallFailed" xml:space="preserve"><value>Kurulum başlatılamadı</value></data>
   <data name="UpdatesTitleStatus" xml:space="preserve"><value>Güncelleme durumu</value></data>
+  <data name="WindowsAppIcon" xml:space="preserve"><value>Uygulama Simgesi</value></data>
+  <data name="WindowsAppIconArcticBlue" xml:space="preserve"><value>Kutup Mavisi</value></data>
+  <data name="WindowsAppIconCopper" xml:space="preserve"><value>Bakır</value></data>
+  <data name="WindowsAppIconEmerald" xml:space="preserve"><value>Zümrüt</value></data>
+  <data name="WindowsAppIconGold" xml:space="preserve"><value>Altın</value></data>
+  <data name="WindowsAppIconGraphite" xml:space="preserve"><value>Grafit</value></data>
+  <data name="WindowsAppIconOriginal" xml:space="preserve"><value>Orijinal</value></data>
+  <data name="WindowsAppIconRoseGold" xml:space="preserve"><value>Roze Altın</value></data>
+  <data name="WindowsDevice" xml:space="preserve"><value>Bu bilgisayarda</value></data>
+  <data name="WindowsCloseToTray" xml:space="preserve"><value>Kapatınca bildirim alanına küçült</value></data>
+  <data name="WindowsTrayHint" xml:space="preserve"><value>Pencereyi kapattığınızda oynatma devam eder. Oynatmayı yönetmek veya çıkmak için Nuvio simgesine sağ tıklayın.</value></data>
+  <data name="WindowsIconHint" xml:space="preserve"><value>Kaydet düğmesi pencere simgesini değiştirir. Masaüstü ve Başlat menüsündeki ilgili kısayolları seçili simgeyle ayrıca güncelleyin.</value></data>
+  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>Mevcut kısayolları güncelle</value></data>
+  <data name="WindowsProfile" xml:space="preserve"><value>Bu profil</value></data>
+  <data name="WindowsDiscordSharing" xml:space="preserve"><value>Etkinliği Discord’da paylaş</value></data>
+  <data name="WindowsDiscordHint" xml:space="preserve"><value>Gezinme durumunu, katalog başlıklarını, bölüm numaralarını ve oynatma ilerlemesini gösterir. Yerel dosyalar “Local video” olarak görünür. Discord bu bilgisayarda çalışıyor olmalıdır.</value></data>
+  <data name="WindowsDiscordId" xml:space="preserve"><value>Discord uygulama kimliği</value></data>
+  <data name="WindowsDiscordPlaceholder" xml:space="preserve"><value>Herkese açık sayısal kimlik</value></data>
+  <data name="WindowsLastError" xml:space="preserve"><value>Son yerel hata</value></data>
+  <data name="WindowsRetention" xml:space="preserve"><value>Bu bilgisayarda yalnızca en son rapor saklanır.</value></data>
+  <data name="WindowsClearReport" xml:space="preserve"><value>Raporu temizle</value></data>
+  <data name="WindowsBadDiscordId" xml:space="preserve"><value>Discord’daki sayısal uygulama kimliğini girin veya paylaşımı kapatın.</value></data>
+  <data name="WindowsSettingsFailed" xml:space="preserve"><value>Bu Windows ayarları uygulanamadı. Uygulama klasörüne erişim iznini kontrol edin.</value></data>
+  <data name="WindowsShortcutsDenied" xml:space="preserve"><value>%1$d kısayol güncellendi. Windows bir kısayola erişimi reddetti.</value></data>
+  <data name="WindowsShortcutsFailed" xml:space="preserve"><value>%1$d kısayol güncellendi. Bazı kısayollar değiştirilemedi.</value></data>
+  <data name="WindowsShortcutsEmpty" xml:space="preserve"><value>Bu kurulumla eşleşen kısayol yok.</value></data>
+  <data name="WindowsShortcutsUpdated" xml:space="preserve"><value>%1$d kısayol güncellendi.</value></data>
+  <data name="WindowsClearFailed" xml:space="preserve"><value>Yerel rapor temizlenemedi.</value></data>
+  <data name="WindowsProfileClosed" xml:space="preserve"><value>Bu profil kapatıldı.</value></data>
+  <data name="WindowsTrayUnavailable" xml:space="preserve"><value>Bildirim alanı kullanılamıyor. Pencereyi kapattığınızda Nuvio’dan çıkılır.</value></data>
+  <data name="WindowsWindowError" xml:space="preserve"><value>Pencere hatası</value></data>
+  <data name="WindowsTaskError" xml:space="preserve"><value>Arka plan görevi hatası</value></data>
+  <data name="WindowsProcessError" xml:space="preserve"><value>Uygulama hatası</value></data>
+  <data name="WindowsShortcutUpdated" xml:space="preserve"><value>Bir kısayol güncellendi.</value></data>
 </root>

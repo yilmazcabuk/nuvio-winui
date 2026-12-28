@@ -253,4 +253,38 @@
   <data name="UpdatesDownloadFailed" xml:space="preserve"><value>Descărcarea a eșuat</value></data>
   <data name="UpdatesInstallFailed" xml:space="preserve"><value>Nu s-a putut porni instalarea</value></data>
   <data name="UpdatesTitleStatus" xml:space="preserve"><value>Stare actualizare</value></data>
+  <data name="WindowsAppIcon" xml:space="preserve"><value>Pictograma aplicației</value></data>
+  <data name="WindowsAppIconArcticBlue" xml:space="preserve"><value>Albastru arctic</value></data>
+  <data name="WindowsAppIconCopper" xml:space="preserve"><value>Cupru</value></data>
+  <data name="WindowsAppIconEmerald" xml:space="preserve"><value>Smarald</value></data>
+  <data name="WindowsAppIconGold" xml:space="preserve"><value>Auriu</value></data>
+  <data name="WindowsAppIconGraphite" xml:space="preserve"><value>Grafit</value></data>
+  <data name="WindowsAppIconOriginal" xml:space="preserve"><value>Originală</value></data>
+  <data name="WindowsAppIconRoseGold" xml:space="preserve"><value>Auriu roz</value></data>
+  <data name="WindowsDevice" xml:space="preserve"><value>Pe acest PC</value></data>
+  <data name="WindowsCloseToTray" xml:space="preserve"><value>Închide în zona de notificare</value></data>
+  <data name="WindowsTrayHint" xml:space="preserve"><value>Redarea continuă când închizi fereastra. Fă clic dreapta pe pictograma Nuvio pentru a controla redarea sau pentru a ieși.</value></data>
+  <data name="WindowsIconHint" xml:space="preserve"><value>Salvarea schimbă pictograma ferestrei. Actualizează separat comenzile rapide corespunzătoare de pe desktop și din meniul Start cu pictograma aleasă.</value></data>
+  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>Actualizează comenzile rapide</value></data>
+  <data name="WindowsProfile" xml:space="preserve"><value>Acest profil</value></data>
+  <data name="WindowsDiscordSharing" xml:space="preserve"><value>Partajează activitatea pe Discord</value></data>
+  <data name="WindowsDiscordHint" xml:space="preserve"><value>Afișează navigarea, titlurile din catalog, numerele episoadelor și progresul redării. Fișierele locale apar ca „Local video”. Discord trebuie să ruleze pe acest PC.</value></data>
+  <data name="WindowsDiscordId" xml:space="preserve"><value>ID-ul aplicației Discord</value></data>
+  <data name="WindowsDiscordPlaceholder" xml:space="preserve"><value>ID numeric public</value></data>
+  <data name="WindowsLastError" xml:space="preserve"><value>Ultima eroare locală</value></data>
+  <data name="WindowsRetention" xml:space="preserve"><value>Pe acest PC se păstrează doar ultimul raport.</value></data>
+  <data name="WindowsClearReport" xml:space="preserve"><value>Șterge raportul</value></data>
+  <data name="WindowsBadDiscordId" xml:space="preserve"><value>Introdu ID-ul numeric al aplicației din Discord sau oprește partajarea.</value></data>
+  <data name="WindowsSettingsFailed" xml:space="preserve"><value>Setările Windows nu au putut fi aplicate. Verifică accesul la folderul aplicației.</value></data>
+  <data name="WindowsShortcutsDenied" xml:space="preserve"><value>S-au actualizat %1$d. Windows a refuzat accesul la o comandă rapidă.</value></data>
+  <data name="WindowsShortcutsFailed" xml:space="preserve"><value>S-au actualizat %1$d. Unele comenzi rapide nu au putut fi schimbate.</value></data>
+  <data name="WindowsShortcutsEmpty" xml:space="preserve"><value>Nu există comenzi rapide pentru această instalare.</value></data>
+  <data name="WindowsShortcutsUpdated" xml:space="preserve"><value>S-au actualizat %1$d comenzi rapide.</value></data>
+  <data name="WindowsClearFailed" xml:space="preserve"><value>Nu s-a putut șterge raportul local.</value></data>
+  <data name="WindowsProfileClosed" xml:space="preserve"><value>Acest profil a fost închis.</value></data>
+  <data name="WindowsTrayUnavailable" xml:space="preserve"><value>Zona de notificare nu este disponibilă. Închiderea ferestrei va închide Nuvio.</value></data>
+  <data name="WindowsWindowError" xml:space="preserve"><value>Eroare de fereastră</value></data>
+  <data name="WindowsTaskError" xml:space="preserve"><value>Eroare la o activitate în fundal</value></data>
+  <data name="WindowsProcessError" xml:space="preserve"><value>Eroare de aplicație</value></data>
+  <data name="WindowsShortcutUpdated" xml:space="preserve"><value>S-a actualizat o comandă rapidă.</value></data>
 </root>

@@ -290,4 +290,38 @@
   <data name="UpdatesDownloadFailed" xml:space="preserve"><value>Preuzimanje nije uspjelo</value></data>
   <data name="UpdatesInstallFailed" xml:space="preserve"><value>Nije moguće pokrenuti instalaciju</value></data>
   <data name="UpdatesTitleStatus" xml:space="preserve"><value>Status ažuriranja</value></data>
+  <data name="WindowsAppIcon" xml:space="preserve"><value>Ikona aplikacije</value></data>
+  <data name="WindowsAppIconArcticBlue" xml:space="preserve"><value>Arktičko plava</value></data>
+  <data name="WindowsAppIconCopper" xml:space="preserve"><value>Bakrena</value></data>
+  <data name="WindowsAppIconEmerald" xml:space="preserve"><value>Smaragdna</value></data>
+  <data name="WindowsAppIconGold" xml:space="preserve"><value>Zlatna</value></data>
+  <data name="WindowsAppIconGraphite" xml:space="preserve"><value>Grafitna</value></data>
+  <data name="WindowsAppIconOriginal" xml:space="preserve"><value>Izvorna</value></data>
+  <data name="WindowsAppIconRoseGold" xml:space="preserve"><value>Ružičasto zlato</value></data>
+  <data name="WindowsDevice" xml:space="preserve"><value>Na ovom računalu</value></data>
+  <data name="WindowsCloseToTray" xml:space="preserve"><value>Zatvori u područje obavijesti</value></data>
+  <data name="WindowsTrayHint" xml:space="preserve"><value>Reprodukcija se nastavlja kada zatvorite prozor. Desnom tipkom miša kliknite ikonu Nuvio za upravljanje reprodukcijom ili izlaz.</value></data>
+  <data name="WindowsIconHint" xml:space="preserve"><value>Spremanje mijenja ikonu prozora. Zasebno ažurirajte odgovarajuće prečace na radnoj površini i izborniku Start odabranom ikonom.</value></data>
+  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>Ažuriraj postojeće prečace</value></data>
+  <data name="WindowsProfile" xml:space="preserve"><value>Ovaj profil</value></data>
+  <data name="WindowsDiscordSharing" xml:space="preserve"><value>Dijeli aktivnost na Discordu</value></data>
+  <data name="WindowsDiscordHint" xml:space="preserve"><value>Prikazuje pregledavanje, naslove iz kataloga, brojeve epizoda i tijek reprodukcije. Lokalne datoteke prikazuju se kao „Local video”. Discord mora raditi na ovom računalu.</value></data>
+  <data name="WindowsDiscordId" xml:space="preserve"><value>ID aplikacije Discord</value></data>
+  <data name="WindowsDiscordPlaceholder" xml:space="preserve"><value>Javni brojčani ID</value></data>
+  <data name="WindowsLastError" xml:space="preserve"><value>Zadnja lokalna pogreška</value></data>
+  <data name="WindowsRetention" xml:space="preserve"><value>Na ovom se računalu sprema samo zadnje izvješće.</value></data>
+  <data name="WindowsClearReport" xml:space="preserve"><value>Izbriši izvješće</value></data>
+  <data name="WindowsBadDiscordId" xml:space="preserve"><value>Unesite brojčani ID aplikacije s Discorda ili isključite dijeljenje.</value></data>
+  <data name="WindowsSettingsFailed" xml:space="preserve"><value>Nije moguće primijeniti postavke sustava Windows. Provjerite pristup mapi aplikacije.</value></data>
+  <data name="WindowsShortcutsDenied" xml:space="preserve"><value>Ažurirano %1$d. Windows je odbio pristup prečacu.</value></data>
+  <data name="WindowsShortcutsFailed" xml:space="preserve"><value>Ažurirano %1$d. Neke prečace nije moguće promijeniti.</value></data>
+  <data name="WindowsShortcutsEmpty" xml:space="preserve"><value>Nema prečaca za ovu instalaciju.</value></data>
+  <data name="WindowsShortcutsUpdated" xml:space="preserve"><value>Broj ažuriranih prečaca je %1$d.</value></data>
+  <data name="WindowsClearFailed" xml:space="preserve"><value>Lokalno izvješće nije moguće izbrisati.</value></data>
+  <data name="WindowsProfileClosed" xml:space="preserve"><value>Ovaj je profil zatvoren.</value></data>
+  <data name="WindowsTrayUnavailable" xml:space="preserve"><value>Područje obavijesti nije dostupno. Zatvaranjem prozora zatvorit ćete Nuvio.</value></data>
+  <data name="WindowsWindowError" xml:space="preserve"><value>Pogreška prozora</value></data>
+  <data name="WindowsTaskError" xml:space="preserve"><value>Pogreška pozadinskog zadatka</value></data>
+  <data name="WindowsProcessError" xml:space="preserve"><value>Pogreška aplikacije</value></data>
+  <data name="WindowsShortcutUpdated" xml:space="preserve"><value>Ažuriran je jedan prečac.</value></data>
 </root>

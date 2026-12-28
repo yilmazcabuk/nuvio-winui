@@ -320,4 +320,38 @@
   <data name="UpdatesDownloadFailed" xml:space="preserve"><value>Download fallito</value></data>
   <data name="UpdatesInstallFailed" xml:space="preserve"><value>Impossibile avviare l'installazione</value></data>
   <data name="UpdatesTitleStatus" xml:space="preserve"><value>Stato aggiornamento</value></data>
+  <data name="WindowsAppIcon" xml:space="preserve"><value>Icona app</value></data>
+  <data name="WindowsAppIconArcticBlue" xml:space="preserve"><value>Blu artico</value></data>
+  <data name="WindowsAppIconCopper" xml:space="preserve"><value>Rame</value></data>
+  <data name="WindowsAppIconEmerald" xml:space="preserve"><value>Smeraldo</value></data>
+  <data name="WindowsAppIconGold" xml:space="preserve"><value>Oro</value></data>
+  <data name="WindowsAppIconGraphite" xml:space="preserve"><value>Grafite</value></data>
+  <data name="WindowsAppIconOriginal" xml:space="preserve"><value>Originale</value></data>
+  <data name="WindowsAppIconRoseGold" xml:space="preserve"><value>Oro rosa</value></data>
+  <data name="WindowsDevice" xml:space="preserve"><value>Su questo PC</value></data>
+  <data name="WindowsCloseToTray" xml:space="preserve"><value>Chiudi nell’area di notifica</value></data>
+  <data name="WindowsTrayHint" xml:space="preserve"><value>La riproduzione continua quando chiudi la finestra. Fai clic con il tasto destro sull’icona di Nuvio per controllare la riproduzione o uscire.</value></data>
+  <data name="WindowsIconHint" xml:space="preserve"><value>Salva cambia l’icona della finestra. Aggiorna separatamente i collegamenti corrispondenti sul desktop e nel menu Start con l’icona scelta.</value></data>
+  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>Aggiorna collegamenti</value></data>
+  <data name="WindowsProfile" xml:space="preserve"><value>Questo profilo</value></data>
+  <data name="WindowsDiscordSharing" xml:space="preserve"><value>Condividi l’attività su Discord</value></data>
+  <data name="WindowsDiscordHint" xml:space="preserve"><value>Mostra la navigazione, i titoli del catalogo, i numeri degli episodi e l’avanzamento della riproduzione. I file locali appaiono come “Local video”. Discord deve essere in esecuzione su questo PC.</value></data>
+  <data name="WindowsDiscordId" xml:space="preserve"><value>ID applicazione Discord</value></data>
+  <data name="WindowsDiscordPlaceholder" xml:space="preserve"><value>ID numerico pubblico</value></data>
+  <data name="WindowsLastError" xml:space="preserve"><value>Ultimo errore locale</value></data>
+  <data name="WindowsRetention" xml:space="preserve"><value>Su questo PC viene salvato solo il rapporto più recente.</value></data>
+  <data name="WindowsClearReport" xml:space="preserve"><value>Cancella rapporto</value></data>
+  <data name="WindowsBadDiscordId" xml:space="preserve"><value>Inserisci l’ID numerico dell’applicazione Discord o disattiva la condivisione.</value></data>
+  <data name="WindowsSettingsFailed" xml:space="preserve"><value>Non è stato possibile applicare queste impostazioni di Windows. Verifica l’accesso alla cartella dell’app.</value></data>
+  <data name="WindowsShortcutsDenied" xml:space="preserve"><value>%1$d aggiornati. Windows ha negato l’accesso a un collegamento.</value></data>
+  <data name="WindowsShortcutsFailed" xml:space="preserve"><value>%1$d aggiornati. Alcuni collegamenti non sono stati modificati.</value></data>
+  <data name="WindowsShortcutsEmpty" xml:space="preserve"><value>Nessun collegamento per questa installazione.</value></data>
+  <data name="WindowsShortcutsUpdated" xml:space="preserve"><value>%1$d collegamenti aggiornati.</value></data>
+  <data name="WindowsClearFailed" xml:space="preserve"><value>Impossibile cancellare il rapporto locale.</value></data>
+  <data name="WindowsProfileClosed" xml:space="preserve"><value>Questo profilo è stato chiuso.</value></data>
+  <data name="WindowsTrayUnavailable" xml:space="preserve"><value>L’area di notifica non è disponibile. Chiudendo la finestra uscirai da Nuvio.</value></data>
+  <data name="WindowsWindowError" xml:space="preserve"><value>Errore della finestra</value></data>
+  <data name="WindowsTaskError" xml:space="preserve"><value>Errore dell’attività in background</value></data>
+  <data name="WindowsProcessError" xml:space="preserve"><value>Errore dell’applicazione</value></data>
+  <data name="WindowsShortcutUpdated" xml:space="preserve"><value>Un collegamento aggiornato.</value></data>
 </root>

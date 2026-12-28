@@ -321,4 +321,38 @@
   <data name="UpdatesDownloadFailed" xml:space="preserve"><value>Falha no download</value></data>
   <data name="UpdatesInstallFailed" xml:space="preserve"><value>Não foi possível iniciar a instalação</value></data>
   <data name="UpdatesTitleStatus" xml:space="preserve"><value>Status da atualização</value></data>
+  <data name="WindowsAppIcon" xml:space="preserve"><value>Ícone do app</value></data>
+  <data name="WindowsAppIconArcticBlue" xml:space="preserve"><value>Azul ártico</value></data>
+  <data name="WindowsAppIconCopper" xml:space="preserve"><value>Cobre</value></data>
+  <data name="WindowsAppIconEmerald" xml:space="preserve"><value>Esmeralda</value></data>
+  <data name="WindowsAppIconGold" xml:space="preserve"><value>Dourado</value></data>
+  <data name="WindowsAppIconGraphite" xml:space="preserve"><value>Grafite</value></data>
+  <data name="WindowsAppIconOriginal" xml:space="preserve"><value>Original</value></data>
+  <data name="WindowsAppIconRoseGold" xml:space="preserve"><value>Ouro rosé</value></data>
+  <data name="WindowsDevice" xml:space="preserve"><value>Neste computador</value></data>
+  <data name="WindowsCloseToTray" xml:space="preserve"><value>Fechar para a área de notificação</value></data>
+  <data name="WindowsTrayHint" xml:space="preserve"><value>A reprodução continua ao fechar a janela. Clique com o botão direito no ícone do Nuvio para controlar a reprodução ou sair.</value></data>
+  <data name="WindowsIconHint" xml:space="preserve"><value>Salvar altera o ícone da janela. Atualize separadamente os atalhos correspondentes da área de trabalho e do menu Iniciar com o ícone escolhido.</value></data>
+  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>Atualizar atalhos existentes</value></data>
+  <data name="WindowsProfile" xml:space="preserve"><value>Este perfil</value></data>
+  <data name="WindowsDiscordSharing" xml:space="preserve"><value>Compartilhar atividade no Discord</value></data>
+  <data name="WindowsDiscordHint" xml:space="preserve"><value>Mostra a navegação, títulos do catálogo, números dos episódios e progresso da reprodução. Arquivos locais aparecem como “Local video”. O Discord precisa estar aberto neste computador.</value></data>
+  <data name="WindowsDiscordId" xml:space="preserve"><value>ID do aplicativo Discord</value></data>
+  <data name="WindowsDiscordPlaceholder" xml:space="preserve"><value>ID numérico público</value></data>
+  <data name="WindowsLastError" xml:space="preserve"><value>Último erro local</value></data>
+  <data name="WindowsRetention" xml:space="preserve"><value>Somente o relatório mais recente fica salvo neste computador.</value></data>
+  <data name="WindowsClearReport" xml:space="preserve"><value>Limpar relatório</value></data>
+  <data name="WindowsBadDiscordId" xml:space="preserve"><value>Informe o ID numérico do aplicativo no Discord ou desative o compartilhamento.</value></data>
+  <data name="WindowsSettingsFailed" xml:space="preserve"><value>Não foi possível aplicar essas configurações do Windows. Verifique o acesso à pasta do aplicativo.</value></data>
+  <data name="WindowsShortcutsDenied" xml:space="preserve"><value>%1$d atualizados. O Windows negou acesso a um atalho.</value></data>
+  <data name="WindowsShortcutsFailed" xml:space="preserve"><value>%1$d atualizados. Não foi possível alterar alguns atalhos.</value></data>
+  <data name="WindowsShortcutsEmpty" xml:space="preserve"><value>Nenhum atalho encontrado para esta instalação.</value></data>
+  <data name="WindowsShortcutsUpdated" xml:space="preserve"><value>%1$d atalhos atualizados.</value></data>
+  <data name="WindowsClearFailed" xml:space="preserve"><value>Não foi possível limpar o relatório local.</value></data>
+  <data name="WindowsProfileClosed" xml:space="preserve"><value>Este perfil foi fechado.</value></data>
+  <data name="WindowsTrayUnavailable" xml:space="preserve"><value>A área de notificação está indisponível. Fechar a janela encerrará o Nuvio.</value></data>
+  <data name="WindowsWindowError" xml:space="preserve"><value>Erro da janela</value></data>
+  <data name="WindowsTaskError" xml:space="preserve"><value>Erro de tarefa em segundo plano</value></data>
+  <data name="WindowsProcessError" xml:space="preserve"><value>Erro do aplicativo</value></data>
+  <data name="WindowsShortcutUpdated" xml:space="preserve"><value>Um atalho atualizado.</value></data>
 </root>

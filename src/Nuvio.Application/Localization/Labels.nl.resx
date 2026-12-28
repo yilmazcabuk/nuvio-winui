@@ -296,4 +296,38 @@
   <data name="UpdatesDownloadFailed" xml:space="preserve"><value>Download mislukt</value></data>
   <data name="UpdatesInstallFailed" xml:space="preserve"><value>Kan installatie niet starten</value></data>
   <data name="UpdatesTitleStatus" xml:space="preserve"><value>Updatestatus</value></data>
+  <data name="WindowsAppIcon" xml:space="preserve"><value>App-pictogram</value></data>
+  <data name="WindowsAppIconArcticBlue" xml:space="preserve"><value>Arctisch blauw</value></data>
+  <data name="WindowsAppIconCopper" xml:space="preserve"><value>Koper</value></data>
+  <data name="WindowsAppIconEmerald" xml:space="preserve"><value>Smaragd</value></data>
+  <data name="WindowsAppIconGold" xml:space="preserve"><value>Goud</value></data>
+  <data name="WindowsAppIconGraphite" xml:space="preserve"><value>Grafiet</value></data>
+  <data name="WindowsAppIconOriginal" xml:space="preserve"><value>Origineel</value></data>
+  <data name="WindowsAppIconRoseGold" xml:space="preserve"><value>Roségoud</value></data>
+  <data name="WindowsDevice" xml:space="preserve"><value>Op deze pc</value></data>
+  <data name="WindowsCloseToTray" xml:space="preserve"><value>Sluiten naar het systeemvak</value></data>
+  <data name="WindowsTrayHint" xml:space="preserve"><value>Het afspelen gaat door wanneer je het venster sluit. Klik met de rechtermuisknop op het Nuvio-pictogram om het afspelen te bedienen of af te sluiten.</value></data>
+  <data name="WindowsIconHint" xml:space="preserve"><value>Opslaan wijzigt het vensterpictogram. Werk de bijbehorende snelkoppelingen op het bureaublad en in het startmenu apart bij met het gekozen pictogram.</value></data>
+  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>Snelkoppelingen bijwerken</value></data>
+  <data name="WindowsProfile" xml:space="preserve"><value>Dit profiel</value></data>
+  <data name="WindowsDiscordSharing" xml:space="preserve"><value>Activiteit delen op Discord</value></data>
+  <data name="WindowsDiscordHint" xml:space="preserve"><value>Toont je browseactiviteit, catalogustitels, afleveringsnummers en afspeelvoortgang. Lokale bestanden verschijnen als ‘Local video’. Discord moet actief zijn op deze pc.</value></data>
+  <data name="WindowsDiscordId" xml:space="preserve"><value>Discord-applicatie-ID</value></data>
+  <data name="WindowsDiscordPlaceholder" xml:space="preserve"><value>Openbare numerieke ID</value></data>
+  <data name="WindowsLastError" xml:space="preserve"><value>Laatste lokale fout</value></data>
+  <data name="WindowsRetention" xml:space="preserve"><value>Alleen het laatste rapport wordt op deze pc opgeslagen.</value></data>
+  <data name="WindowsClearReport" xml:space="preserve"><value>Rapport wissen</value></data>
+  <data name="WindowsBadDiscordId" xml:space="preserve"><value>Voer de numerieke applicatie-ID van Discord in of schakel delen uit.</value></data>
+  <data name="WindowsSettingsFailed" xml:space="preserve"><value>Deze Windows-instellingen konden niet worden toegepast. Controleer de toegang tot de appmap.</value></data>
+  <data name="WindowsShortcutsDenied" xml:space="preserve"><value>%1$d bijgewerkt. Windows heeft toegang tot een snelkoppeling geweigerd.</value></data>
+  <data name="WindowsShortcutsFailed" xml:space="preserve"><value>%1$d bijgewerkt. Sommige snelkoppelingen konden niet worden gewijzigd.</value></data>
+  <data name="WindowsShortcutsEmpty" xml:space="preserve"><value>Geen bijbehorende snelkoppelingen voor deze installatie.</value></data>
+  <data name="WindowsShortcutsUpdated" xml:space="preserve"><value>%1$d snelkoppelingen bijgewerkt.</value></data>
+  <data name="WindowsClearFailed" xml:space="preserve"><value>Kan het lokale rapport niet wissen.</value></data>
+  <data name="WindowsProfileClosed" xml:space="preserve"><value>Dit profiel is gesloten.</value></data>
+  <data name="WindowsTrayUnavailable" xml:space="preserve"><value>Het systeemvak is niet beschikbaar. Nuvio wordt afgesloten wanneer je het venster sluit.</value></data>
+  <data name="WindowsWindowError" xml:space="preserve"><value>Vensterfout</value></data>
+  <data name="WindowsTaskError" xml:space="preserve"><value>Fout in achtergrondtaak</value></data>
+  <data name="WindowsProcessError" xml:space="preserve"><value>Toepassingsfout</value></data>
+  <data name="WindowsShortcutUpdated" xml:space="preserve"><value>Eén snelkoppeling bijgewerkt.</value></data>
 </root>

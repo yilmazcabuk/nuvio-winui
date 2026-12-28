@@ -296,4 +296,38 @@
   <data name="UpdatesDownloadFailed" xml:space="preserve"><value>فشل التحميل</value></data>
   <data name="UpdatesInstallFailed" xml:space="preserve"><value>تعذر بدء التثبيت</value></data>
   <data name="UpdatesTitleStatus" xml:space="preserve"><value>حالة التحديث</value></data>
+  <data name="WindowsAppIcon" xml:space="preserve"><value>أيقونة التطبيق</value></data>
+  <data name="WindowsAppIconArcticBlue" xml:space="preserve"><value>أزرق قطبي</value></data>
+  <data name="WindowsAppIconCopper" xml:space="preserve"><value>نحاسي</value></data>
+  <data name="WindowsAppIconEmerald" xml:space="preserve"><value>الزمردي</value></data>
+  <data name="WindowsAppIconGold" xml:space="preserve"><value>ذهبي</value></data>
+  <data name="WindowsAppIconGraphite" xml:space="preserve"><value>غرافيت</value></data>
+  <data name="WindowsAppIconOriginal" xml:space="preserve"><value>الأصلية</value></data>
+  <data name="WindowsAppIconRoseGold" xml:space="preserve"><value>ذهبي وردي</value></data>
+  <data name="WindowsDevice" xml:space="preserve"><value>على هذا الكمبيوتر</value></data>
+  <data name="WindowsCloseToTray" xml:space="preserve"><value>الإغلاق إلى منطقة الإعلام</value></data>
+  <data name="WindowsTrayHint" xml:space="preserve"><value>يستمر التشغيل عند إغلاق النافذة. انقر بزر الماوس الأيمن على أيقونة Nuvio للتحكم في التشغيل أو الخروج.</value></data>
+  <data name="WindowsIconHint" xml:space="preserve"><value>يغيّر الحفظ أيقونة النافذة. حدّث اختصارات سطح المكتب وقائمة ابدأ المطابقة بشكل منفصل بالأيقونة المحددة.</value></data>
+  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>تحديث الاختصارات الحالية</value></data>
+  <data name="WindowsProfile" xml:space="preserve"><value>هذا الملف الشخصي</value></data>
+  <data name="WindowsDiscordSharing" xml:space="preserve"><value>مشاركة النشاط على Discord</value></data>
+  <data name="WindowsDiscordHint" xml:space="preserve"><value>عرض التصفح وعناوين الكتالوج وأرقام الحلقات وتقدّم التشغيل. تظهر الملفات المحلية باسم “Local video”. يجب تشغيل Discord على هذا الكمبيوتر.</value></data>
+  <data name="WindowsDiscordId" xml:space="preserve"><value>معرّف تطبيق Discord</value></data>
+  <data name="WindowsDiscordPlaceholder" xml:space="preserve"><value>معرّف رقمي عام</value></data>
+  <data name="WindowsLastError" xml:space="preserve"><value>آخر خطأ محلي</value></data>
+  <data name="WindowsRetention" xml:space="preserve"><value>يُحفظ آخر تقرير فقط على هذا الكمبيوتر.</value></data>
+  <data name="WindowsClearReport" xml:space="preserve"><value>مسح التقرير</value></data>
+  <data name="WindowsBadDiscordId" xml:space="preserve"><value>أدخل معرّف التطبيق الرقمي من Discord أو أوقف المشاركة.</value></data>
+  <data name="WindowsSettingsFailed" xml:space="preserve"><value>تعذّر تطبيق إعدادات Windows هذه. تحقّق من صلاحية الوصول إلى مجلد التطبيق.</value></data>
+  <data name="WindowsShortcutsDenied" xml:space="preserve"><value>تم تحديث %1$d. رفض Windows الوصول إلى أحد الاختصارات.</value></data>
+  <data name="WindowsShortcutsFailed" xml:space="preserve"><value>تم تحديث %1$d. تعذّر تغيير بعض الاختصارات.</value></data>
+  <data name="WindowsShortcutsEmpty" xml:space="preserve"><value>لا توجد اختصارات مطابقة لهذا التثبيت.</value></data>
+  <data name="WindowsShortcutsUpdated" xml:space="preserve"><value>تم تحديث %1$d من الاختصارات.</value></data>
+  <data name="WindowsClearFailed" xml:space="preserve"><value>تعذّر مسح التقرير المحلي.</value></data>
+  <data name="WindowsProfileClosed" xml:space="preserve"><value>أُغلق هذا الملف الشخصي.</value></data>
+  <data name="WindowsTrayUnavailable" xml:space="preserve"><value>منطقة الإعلام غير متاحة. سيؤدي إغلاق النافذة إلى إنهاء Nuvio.</value></data>
+  <data name="WindowsWindowError" xml:space="preserve"><value>خطأ في النافذة</value></data>
+  <data name="WindowsTaskError" xml:space="preserve"><value>خطأ في مهمة بالخلفية</value></data>
+  <data name="WindowsProcessError" xml:space="preserve"><value>خطأ في التطبيق</value></data>
+  <data name="WindowsShortcutUpdated" xml:space="preserve"><value>تم تحديث اختصار واحد.</value></data>
 </root>

@@ -320,4 +320,38 @@
   <data name="UpdatesDownloadFailed" xml:space="preserve"><value>Η λήψη απέτυχε</value></data>
   <data name="UpdatesInstallFailed" xml:space="preserve"><value>Αδυναμία εκκίνησης εγκατάστασης</value></data>
   <data name="UpdatesTitleStatus" xml:space="preserve"><value>Κατάσταση ενημέρωσης</value></data>
+  <data name="WindowsAppIcon" xml:space="preserve"><value>Εικονίδιο εφαρμογής</value></data>
+  <data name="WindowsAppIconArcticBlue" xml:space="preserve"><value>Παγωμένο μπλε</value></data>
+  <data name="WindowsAppIconCopper" xml:space="preserve"><value>Χαλκός</value></data>
+  <data name="WindowsAppIconEmerald" xml:space="preserve"><value>Σμαράγδι</value></data>
+  <data name="WindowsAppIconGold" xml:space="preserve"><value>Χρυσό</value></data>
+  <data name="WindowsAppIconGraphite" xml:space="preserve"><value>Γραφίτης</value></data>
+  <data name="WindowsAppIconOriginal" xml:space="preserve"><value>Αρχικό</value></data>
+  <data name="WindowsAppIconRoseGold" xml:space="preserve"><value>Ροζ χρυσό</value></data>
+  <data name="WindowsDevice" xml:space="preserve"><value>Σε αυτόν τον υπολογιστή</value></data>
+  <data name="WindowsCloseToTray" xml:space="preserve"><value>Κλείσιμο στην περιοχή ειδοποιήσεων</value></data>
+  <data name="WindowsTrayHint" xml:space="preserve"><value>Η αναπαραγωγή συνεχίζεται όταν κλείνετε το παράθυρο. Κάντε δεξί κλικ στο εικονίδιο του Nuvio για έλεγχο της αναπαραγωγής ή έξοδο.</value></data>
+  <data name="WindowsIconHint" xml:space="preserve"><value>Η αποθήκευση αλλάζει το εικονίδιο του παραθύρου. Ενημερώστε ξεχωριστά τις αντίστοιχες συντομεύσεις στην επιφάνεια εργασίας και στο μενού Έναρξη με το επιλεγμένο εικονίδιο.</value></data>
+  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>Ενημέρωση συντομεύσεων</value></data>
+  <data name="WindowsProfile" xml:space="preserve"><value>Αυτό το προφίλ</value></data>
+  <data name="WindowsDiscordSharing" xml:space="preserve"><value>Κοινοποίηση δραστηριότητας στο Discord</value></data>
+  <data name="WindowsDiscordHint" xml:space="preserve"><value>Εμφανίζει την περιήγηση, τίτλους καταλόγου, αριθμούς επεισοδίων και πρόοδο αναπαραγωγής. Τα τοπικά αρχεία εμφανίζονται ως «Local video». Το Discord πρέπει να εκτελείται σε αυτόν τον υπολογιστή.</value></data>
+  <data name="WindowsDiscordId" xml:space="preserve"><value>Αναγνωριστικό εφαρμογής Discord</value></data>
+  <data name="WindowsDiscordPlaceholder" xml:space="preserve"><value>Δημόσιο αριθμητικό ID</value></data>
+  <data name="WindowsLastError" xml:space="preserve"><value>Τελευταίο τοπικό σφάλμα</value></data>
+  <data name="WindowsRetention" xml:space="preserve"><value>Μόνο η τελευταία αναφορά αποθηκεύεται σε αυτόν τον υπολογιστή.</value></data>
+  <data name="WindowsClearReport" xml:space="preserve"><value>Εκκαθάριση αναφοράς</value></data>
+  <data name="WindowsBadDiscordId" xml:space="preserve"><value>Εισαγάγετε το αριθμητικό ID εφαρμογής από το Discord ή απενεργοποιήστε την κοινοποίηση.</value></data>
+  <data name="WindowsSettingsFailed" xml:space="preserve"><value>Δεν εφαρμόστηκαν οι ρυθμίσεις των Windows. Ελέγξτε την πρόσβαση στον φάκελο της εφαρμογής.</value></data>
+  <data name="WindowsShortcutsDenied" xml:space="preserve"><value>Ενημερώθηκαν %1$d. Τα Windows αρνήθηκαν πρόσβαση σε μια συντόμευση.</value></data>
+  <data name="WindowsShortcutsFailed" xml:space="preserve"><value>Ενημερώθηκαν %1$d. Ορισμένες συντομεύσεις δεν άλλαξαν.</value></data>
+  <data name="WindowsShortcutsEmpty" xml:space="preserve"><value>Δεν βρέθηκαν συντομεύσεις για αυτήν την εγκατάσταση.</value></data>
+  <data name="WindowsShortcutsUpdated" xml:space="preserve"><value>Ενημερώθηκαν %1$d συντομεύσεις.</value></data>
+  <data name="WindowsClearFailed" xml:space="preserve"><value>Αδυναμία εκκαθάρισης της τοπικής αναφοράς.</value></data>
+  <data name="WindowsProfileClosed" xml:space="preserve"><value>Αυτό το προφίλ έκλεισε.</value></data>
+  <data name="WindowsTrayUnavailable" xml:space="preserve"><value>Η περιοχή ειδοποιήσεων δεν είναι διαθέσιμη. Το Nuvio θα τερματιστεί όταν κλείσετε το παράθυρο.</value></data>
+  <data name="WindowsWindowError" xml:space="preserve"><value>Σφάλμα παραθύρου</value></data>
+  <data name="WindowsTaskError" xml:space="preserve"><value>Σφάλμα εργασίας παρασκηνίου</value></data>
+  <data name="WindowsProcessError" xml:space="preserve"><value>Σφάλμα εφαρμογής</value></data>
+  <data name="WindowsShortcutUpdated" xml:space="preserve"><value>Ενημερώθηκε μία συντόμευση.</value></data>
 </root>

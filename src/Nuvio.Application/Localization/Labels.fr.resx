@@ -321,4 +321,38 @@
   <data name="UpdatesDownloadFailed" xml:space="preserve"><value>Échec du téléchargement.</value></data>
   <data name="UpdatesInstallFailed" xml:space="preserve"><value>Impossible de démarrer l’installation.</value></data>
   <data name="UpdatesTitleStatus" xml:space="preserve"><value>Statut de la mise à jour</value></data>
+  <data name="WindowsAppIcon" xml:space="preserve"><value>Icône de l’application</value></data>
+  <data name="WindowsAppIconArcticBlue" xml:space="preserve"><value>Bleu arctique</value></data>
+  <data name="WindowsAppIconCopper" xml:space="preserve"><value>Cuivre</value></data>
+  <data name="WindowsAppIconEmerald" xml:space="preserve"><value>Émeraude</value></data>
+  <data name="WindowsAppIconGold" xml:space="preserve"><value>Or</value></data>
+  <data name="WindowsAppIconGraphite" xml:space="preserve"><value>Graphite</value></data>
+  <data name="WindowsAppIconOriginal" xml:space="preserve"><value>Original</value></data>
+  <data name="WindowsAppIconRoseGold" xml:space="preserve"><value>Or rose</value></data>
+  <data name="WindowsDevice" xml:space="preserve"><value>Sur ce PC</value></data>
+  <data name="WindowsCloseToTray" xml:space="preserve"><value>Fermer dans la zone de notification</value></data>
+  <data name="WindowsTrayHint" xml:space="preserve"><value>La lecture continue après la fermeture de la fenêtre. Faites un clic droit sur l’icône Nuvio pour contrôler la lecture ou quitter.</value></data>
+  <data name="WindowsIconHint" xml:space="preserve"><value>L’enregistrement modifie l’icône de la fenêtre. Mettez à jour séparément les raccourcis correspondants du Bureau et du menu Démarrer avec l’icône choisie.</value></data>
+  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>Actualiser les raccourcis</value></data>
+  <data name="WindowsProfile" xml:space="preserve"><value>Ce profil</value></data>
+  <data name="WindowsDiscordSharing" xml:space="preserve"><value>Partager l’activité sur Discord</value></data>
+  <data name="WindowsDiscordHint" xml:space="preserve"><value>Affiche la navigation, les titres du catalogue, les numéros d’épisode et la progression de la lecture. Les fichiers locaux s’affichent sous « Local video ». Discord doit être ouvert sur ce PC.</value></data>
+  <data name="WindowsDiscordId" xml:space="preserve"><value>Identifiant de l’application Discord</value></data>
+  <data name="WindowsDiscordPlaceholder" xml:space="preserve"><value>Identifiant numérique public</value></data>
+  <data name="WindowsLastError" xml:space="preserve"><value>Dernière erreur locale</value></data>
+  <data name="WindowsRetention" xml:space="preserve"><value>Seul le dernier rapport est enregistré sur ce PC.</value></data>
+  <data name="WindowsClearReport" xml:space="preserve"><value>Effacer le rapport</value></data>
+  <data name="WindowsBadDiscordId" xml:space="preserve"><value>Saisissez l’identifiant numérique de l’application Discord ou désactivez le partage.</value></data>
+  <data name="WindowsSettingsFailed" xml:space="preserve"><value>Impossible d’appliquer ces paramètres Windows. Vérifiez l’accès au dossier de l’application.</value></data>
+  <data name="WindowsShortcutsDenied" xml:space="preserve"><value>%1$d mis à jour. Windows a refusé l’accès à un raccourci.</value></data>
+  <data name="WindowsShortcutsFailed" xml:space="preserve"><value>%1$d mis à jour. Certains raccourcis n’ont pas pu être modifiés.</value></data>
+  <data name="WindowsShortcutsEmpty" xml:space="preserve"><value>Aucun raccourci correspondant à cette installation.</value></data>
+  <data name="WindowsShortcutsUpdated" xml:space="preserve"><value>%1$d raccourcis mis à jour.</value></data>
+  <data name="WindowsClearFailed" xml:space="preserve"><value>Impossible d’effacer le rapport local.</value></data>
+  <data name="WindowsProfileClosed" xml:space="preserve"><value>Ce profil a été fermé.</value></data>
+  <data name="WindowsTrayUnavailable" xml:space="preserve"><value>La zone de notification est indisponible. Fermer la fenêtre quittera Nuvio.</value></data>
+  <data name="WindowsWindowError" xml:space="preserve"><value>Erreur de fenêtre</value></data>
+  <data name="WindowsTaskError" xml:space="preserve"><value>Erreur de tâche en arrière-plan</value></data>
+  <data name="WindowsProcessError" xml:space="preserve"><value>Erreur d’application</value></data>
+  <data name="WindowsShortcutUpdated" xml:space="preserve"><value>Un raccourci mis à jour.</value></data>
 </root>

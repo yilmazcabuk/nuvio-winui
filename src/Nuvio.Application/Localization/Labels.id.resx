@@ -238,4 +238,38 @@
   <data name="UpdatesDownloadFailed" xml:space="preserve"><value>Unduhan gagal</value></data>
   <data name="UpdatesInstallFailed" xml:space="preserve"><value>Tidak dapat memulai instalasi</value></data>
   <data name="UpdatesTitleStatus" xml:space="preserve"><value>Status pembaruan</value></data>
+  <data name="WindowsAppIcon" xml:space="preserve"><value>Ikon aplikasi</value></data>
+  <data name="WindowsAppIconArcticBlue" xml:space="preserve"><value>Biru Arktik</value></data>
+  <data name="WindowsAppIconCopper" xml:space="preserve"><value>Tembaga</value></data>
+  <data name="WindowsAppIconEmerald" xml:space="preserve"><value>Zamrud</value></data>
+  <data name="WindowsAppIconGold" xml:space="preserve"><value>Emas</value></data>
+  <data name="WindowsAppIconGraphite" xml:space="preserve"><value>Grafit</value></data>
+  <data name="WindowsAppIconOriginal" xml:space="preserve"><value>Asli</value></data>
+  <data name="WindowsAppIconRoseGold" xml:space="preserve"><value>Emas mawar</value></data>
+  <data name="WindowsDevice" xml:space="preserve"><value>Di PC ini</value></data>
+  <data name="WindowsCloseToTray" xml:space="preserve"><value>Tutup ke area notifikasi</value></data>
+  <data name="WindowsTrayHint" xml:space="preserve"><value>Pemutaran berlanjut saat jendela ditutup. Klik kanan ikon Nuvio untuk mengontrol pemutaran atau keluar.</value></data>
+  <data name="WindowsIconHint" xml:space="preserve"><value>Menyimpan akan mengubah ikon jendela. Perbarui pintasan terkait di desktop dan menu Mulai secara terpisah dengan ikon pilihan.</value></data>
+  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>Perbarui pintasan yang ada</value></data>
+  <data name="WindowsProfile" xml:space="preserve"><value>Profil ini</value></data>
+  <data name="WindowsDiscordSharing" xml:space="preserve"><value>Bagikan aktivitas di Discord</value></data>
+  <data name="WindowsDiscordHint" xml:space="preserve"><value>Menampilkan penelusuran, judul katalog, nomor episode, dan progres pemutaran. File lokal tampil sebagai “Local video”. Discord harus berjalan di PC ini.</value></data>
+  <data name="WindowsDiscordId" xml:space="preserve"><value>ID aplikasi Discord</value></data>
+  <data name="WindowsDiscordPlaceholder" xml:space="preserve"><value>ID numerik publik</value></data>
+  <data name="WindowsLastError" xml:space="preserve"><value>Kesalahan lokal terakhir</value></data>
+  <data name="WindowsRetention" xml:space="preserve"><value>Hanya laporan terbaru yang disimpan di PC ini.</value></data>
+  <data name="WindowsClearReport" xml:space="preserve"><value>Hapus laporan</value></data>
+  <data name="WindowsBadDiscordId" xml:space="preserve"><value>Masukkan ID aplikasi numerik dari Discord atau nonaktifkan berbagi.</value></data>
+  <data name="WindowsSettingsFailed" xml:space="preserve"><value>Pengaturan Windows ini gagal diterapkan. Periksa akses ke folder aplikasi.</value></data>
+  <data name="WindowsShortcutsDenied" xml:space="preserve"><value>%1$d diperbarui. Windows menolak akses ke pintasan.</value></data>
+  <data name="WindowsShortcutsFailed" xml:space="preserve"><value>%1$d diperbarui. Beberapa pintasan tidak dapat diubah.</value></data>
+  <data name="WindowsShortcutsEmpty" xml:space="preserve"><value>Tidak ada pintasan yang cocok untuk instalasi ini.</value></data>
+  <data name="WindowsShortcutsUpdated" xml:space="preserve"><value>%1$d pintasan diperbarui.</value></data>
+  <data name="WindowsClearFailed" xml:space="preserve"><value>Laporan lokal tidak dapat dihapus.</value></data>
+  <data name="WindowsProfileClosed" xml:space="preserve"><value>Profil ini telah ditutup.</value></data>
+  <data name="WindowsTrayUnavailable" xml:space="preserve"><value>Area notifikasi tidak tersedia. Menutup jendela akan menutup Nuvio.</value></data>
+  <data name="WindowsWindowError" xml:space="preserve"><value>Kesalahan jendela</value></data>
+  <data name="WindowsTaskError" xml:space="preserve"><value>Kesalahan tugas latar belakang</value></data>
+  <data name="WindowsProcessError" xml:space="preserve"><value>Kesalahan aplikasi</value></data>
+  <data name="WindowsShortcutUpdated" xml:space="preserve"><value>Satu pintasan diperbarui.</value></data>
 </root>

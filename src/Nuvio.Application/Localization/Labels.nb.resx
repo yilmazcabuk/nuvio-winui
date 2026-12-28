@@ -276,4 +276,38 @@
   <data name="UpdatesDownloadFailed" xml:space="preserve"><value>Nedlasting mislyktes</value></data>
   <data name="UpdatesInstallFailed" xml:space="preserve"><value>Kunne ikke starte installasjon</value></data>
   <data name="UpdatesTitleStatus" xml:space="preserve"><value>Oppdateringsstatus</value></data>
+  <data name="WindowsAppIcon" xml:space="preserve"><value>Appikon</value></data>
+  <data name="WindowsAppIconArcticBlue" xml:space="preserve"><value>Arctic Blue</value></data>
+  <data name="WindowsAppIconCopper" xml:space="preserve"><value>Copper</value></data>
+  <data name="WindowsAppIconEmerald" xml:space="preserve"><value>Emerald</value></data>
+  <data name="WindowsAppIconGold" xml:space="preserve"><value>Gull</value></data>
+  <data name="WindowsAppIconGraphite" xml:space="preserve"><value>Graphite</value></data>
+  <data name="WindowsAppIconOriginal" xml:space="preserve"><value>Original</value></data>
+  <data name="WindowsAppIconRoseGold" xml:space="preserve"><value>Rose Gold</value></data>
+  <data name="WindowsDevice" xml:space="preserve"><value>På denne PC-en</value></data>
+  <data name="WindowsCloseToTray" xml:space="preserve"><value>Lukk til systemstatusfeltet</value></data>
+  <data name="WindowsTrayHint" xml:space="preserve"><value>Avspillingen fortsetter når du lukker vinduet. Høyreklikk på Nuvio-ikonet for å styre avspillingen eller avslutte.</value></data>
+  <data name="WindowsIconHint" xml:space="preserve"><value>Når du lagrer, endres vindusikonet. Oppdater de aktuelle snarveiene på skrivebordet og i Start-menyen separat med det valgte ikonet.</value></data>
+  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>Oppdater eksisterende snarveier</value></data>
+  <data name="WindowsProfile" xml:space="preserve"><value>Denne profilen</value></data>
+  <data name="WindowsDiscordSharing" xml:space="preserve"><value>Del aktivitet på Discord</value></data>
+  <data name="WindowsDiscordHint" xml:space="preserve"><value>Viser hva du blar gjennom, katalogtitler, episodenumre og avspillingsfremdrift. Lokale filer vises som «Local video». Discord må kjøre på denne PC-en.</value></data>
+  <data name="WindowsDiscordId" xml:space="preserve"><value>Discord-program-ID</value></data>
+  <data name="WindowsDiscordPlaceholder" xml:space="preserve"><value>Offentlig numerisk ID</value></data>
+  <data name="WindowsLastError" xml:space="preserve"><value>Siste lokale feil</value></data>
+  <data name="WindowsRetention" xml:space="preserve"><value>Bare den nyeste rapporten lagres på denne PC-en.</value></data>
+  <data name="WindowsClearReport" xml:space="preserve"><value>Slett rapport</value></data>
+  <data name="WindowsBadDiscordId" xml:space="preserve"><value>Skriv inn den numeriske program-ID-en fra Discord eller slå av deling.</value></data>
+  <data name="WindowsSettingsFailed" xml:space="preserve"><value>Kunne ikke bruke disse Windows-innstillingene. Kontroller tilgangen til appmappen.</value></data>
+  <data name="WindowsShortcutsDenied" xml:space="preserve"><value>%1$d oppdatert. Windows nektet tilgang til en snarvei.</value></data>
+  <data name="WindowsShortcutsFailed" xml:space="preserve"><value>%1$d oppdatert. Noen snarveier kunne ikke endres.</value></data>
+  <data name="WindowsShortcutsEmpty" xml:space="preserve"><value>Ingen passende snarveier for denne installasjonen.</value></data>
+  <data name="WindowsShortcutsUpdated" xml:space="preserve"><value>%1$d snarveier oppdatert.</value></data>
+  <data name="WindowsClearFailed" xml:space="preserve"><value>Kunne ikke slette den lokale rapporten.</value></data>
+  <data name="WindowsProfileClosed" xml:space="preserve"><value>Denne profilen er lukket.</value></data>
+  <data name="WindowsTrayUnavailable" xml:space="preserve"><value>Systemstatusfeltet er utilgjengelig. Nuvio avsluttes når du lukker vinduet.</value></data>
+  <data name="WindowsWindowError" xml:space="preserve"><value>Vindusfeil</value></data>
+  <data name="WindowsTaskError" xml:space="preserve"><value>Feil i bakgrunnsoppgave</value></data>
+  <data name="WindowsProcessError" xml:space="preserve"><value>Programfeil</value></data>
+  <data name="WindowsShortcutUpdated" xml:space="preserve"><value>Én snarvei oppdatert.</value></data>
 </root>

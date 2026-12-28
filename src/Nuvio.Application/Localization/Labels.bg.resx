@@ -294,4 +294,38 @@
   <data name="UpdatesDownloadFailed" xml:space="preserve"><value>Изтеглянето не бе успешно</value></data>
   <data name="UpdatesInstallFailed" xml:space="preserve"><value>Инсталацията не можа да стартира</value></data>
   <data name="UpdatesTitleStatus" xml:space="preserve"><value>Статус на актуализацията</value></data>
+  <data name="WindowsAppIcon" xml:space="preserve"><value>Икона на приложението</value></data>
+  <data name="WindowsAppIconArcticBlue" xml:space="preserve"><value>Арктическо синьо</value></data>
+  <data name="WindowsAppIconCopper" xml:space="preserve"><value>Мед</value></data>
+  <data name="WindowsAppIconEmerald" xml:space="preserve"><value>Изомруд</value></data>
+  <data name="WindowsAppIconGold" xml:space="preserve"><value>Златно</value></data>
+  <data name="WindowsAppIconGraphite" xml:space="preserve"><value>Графит</value></data>
+  <data name="WindowsAppIconOriginal" xml:space="preserve"><value>Оригинална</value></data>
+  <data name="WindowsAppIconRoseGold" xml:space="preserve"><value>Розово злато</value></data>
+  <data name="WindowsDevice" xml:space="preserve"><value>На този компютър</value></data>
+  <data name="WindowsCloseToTray" xml:space="preserve"><value>Затваряне в областта за уведомяване</value></data>
+  <data name="WindowsTrayHint" xml:space="preserve"><value>Възпроизвеждането продължава след затваряне на прозореца. Щракнете с десния бутон върху иконата на Nuvio за управление или изход.</value></data>
+  <data name="WindowsIconHint" xml:space="preserve"><value>Запазването променя иконата на прозореца. Обновете отделно съответните преки пътища на работния плот и в менюто „Старт“ с избраната икона.</value></data>
+  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>Обновяване на преките пътища</value></data>
+  <data name="WindowsProfile" xml:space="preserve"><value>Този профил</value></data>
+  <data name="WindowsDiscordSharing" xml:space="preserve"><value>Споделяне на активността в Discord</value></data>
+  <data name="WindowsDiscordHint" xml:space="preserve"><value>Показва преглежданото съдържание, заглавията от каталога, номерата на епизодите и напредъка. Локалните файлове се показват като „Local video“. Discord трябва да работи на този компютър.</value></data>
+  <data name="WindowsDiscordId" xml:space="preserve"><value>ИД на приложението в Discord</value></data>
+  <data name="WindowsDiscordPlaceholder" xml:space="preserve"><value>Публичен цифров ИД</value></data>
+  <data name="WindowsLastError" xml:space="preserve"><value>Последна локална грешка</value></data>
+  <data name="WindowsRetention" xml:space="preserve"><value>На този компютър се съхранява само последният отчет.</value></data>
+  <data name="WindowsClearReport" xml:space="preserve"><value>Изчистване на отчета</value></data>
+  <data name="WindowsBadDiscordId" xml:space="preserve"><value>Въведете цифровия ИД на приложението от Discord или изключете споделянето.</value></data>
+  <data name="WindowsSettingsFailed" xml:space="preserve"><value>Настройките на Windows не бяха приложени. Проверете достъпа до папката на приложението.</value></data>
+  <data name="WindowsShortcutsDenied" xml:space="preserve"><value>Обновени са %1$d. Windows отказа достъп до пряк път.</value></data>
+  <data name="WindowsShortcutsFailed" xml:space="preserve"><value>Обновени са %1$d. Някои преки пътища не бяха променени.</value></data>
+  <data name="WindowsShortcutsEmpty" xml:space="preserve"><value>Няма подходящи преки пътища за тази инсталация.</value></data>
+  <data name="WindowsShortcutsUpdated" xml:space="preserve"><value>Обновени са %1$d преки пътя.</value></data>
+  <data name="WindowsClearFailed" xml:space="preserve"><value>Локалният отчет не беше изчистен.</value></data>
+  <data name="WindowsProfileClosed" xml:space="preserve"><value>Този профил е затворен.</value></data>
+  <data name="WindowsTrayUnavailable" xml:space="preserve"><value>Областта за уведомяване е недостъпна. Затварянето на прозореца ще спре Nuvio.</value></data>
+  <data name="WindowsWindowError" xml:space="preserve"><value>Грешка в прозореца</value></data>
+  <data name="WindowsTaskError" xml:space="preserve"><value>Грешка във фонова задача</value></data>
+  <data name="WindowsProcessError" xml:space="preserve"><value>Грешка в приложението</value></data>
+  <data name="WindowsShortcutUpdated" xml:space="preserve"><value>Обновен е един пряк път.</value></data>
 </root>

@@ -304,4 +304,38 @@
   <data name="UpdatesDownloadFailed" xml:space="preserve"><value>La descarga falló</value></data>
   <data name="UpdatesInstallFailed" xml:space="preserve"><value>No se pudo iniciar la instalación</value></data>
   <data name="UpdatesTitleStatus" xml:space="preserve"><value>Estado de la actualización</value></data>
+  <data name="WindowsAppIcon" xml:space="preserve"><value>Icono de la app</value></data>
+  <data name="WindowsAppIconArcticBlue" xml:space="preserve"><value>Azul ártico</value></data>
+  <data name="WindowsAppIconCopper" xml:space="preserve"><value>Cobre</value></data>
+  <data name="WindowsAppIconEmerald" xml:space="preserve"><value>Esmeralda</value></data>
+  <data name="WindowsAppIconGold" xml:space="preserve"><value>Dorado</value></data>
+  <data name="WindowsAppIconGraphite" xml:space="preserve"><value>Grafito</value></data>
+  <data name="WindowsAppIconOriginal" xml:space="preserve"><value>Original</value></data>
+  <data name="WindowsAppIconRoseGold" xml:space="preserve"><value>Oro rosa</value></data>
+  <data name="WindowsDevice" xml:space="preserve"><value>En este equipo</value></data>
+  <data name="WindowsCloseToTray" xml:space="preserve"><value>Cerrar al área de notificación</value></data>
+  <data name="WindowsTrayHint" xml:space="preserve"><value>La reproducción continúa al cerrar la ventana. Haz clic con el botón derecho en el icono de Nuvio para controlar la reproducción o salir.</value></data>
+  <data name="WindowsIconHint" xml:space="preserve"><value>Guardar cambia el icono de la ventana. Actualiza por separado los accesos directos del escritorio y del menú Inicio con el icono elegido.</value></data>
+  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>Actualizar accesos directos</value></data>
+  <data name="WindowsProfile" xml:space="preserve"><value>Este perfil</value></data>
+  <data name="WindowsDiscordSharing" xml:space="preserve"><value>Compartir actividad en Discord</value></data>
+  <data name="WindowsDiscordHint" xml:space="preserve"><value>Muestra la navegación, los títulos del catálogo, los números de episodio y el progreso de reproducción. Los archivos locales aparecen como «Local video». Discord debe estar abierto en este equipo.</value></data>
+  <data name="WindowsDiscordId" xml:space="preserve"><value>ID de aplicación de Discord</value></data>
+  <data name="WindowsDiscordPlaceholder" xml:space="preserve"><value>ID numérico público</value></data>
+  <data name="WindowsLastError" xml:space="preserve"><value>Último error local</value></data>
+  <data name="WindowsRetention" xml:space="preserve"><value>Solo se guarda el informe más reciente en este equipo.</value></data>
+  <data name="WindowsClearReport" xml:space="preserve"><value>Borrar informe</value></data>
+  <data name="WindowsBadDiscordId" xml:space="preserve"><value>Introduce el ID numérico de aplicación de Discord o desactiva el uso compartido.</value></data>
+  <data name="WindowsSettingsFailed" xml:space="preserve"><value>No se pudieron aplicar estos ajustes de Windows. Comprueba el acceso a la carpeta de la aplicación.</value></data>
+  <data name="WindowsShortcutsDenied" xml:space="preserve"><value>Se actualizaron %1$d. Windows denegó el acceso a un acceso directo.</value></data>
+  <data name="WindowsShortcutsFailed" xml:space="preserve"><value>Se actualizaron %1$d. No se pudieron cambiar algunos accesos directos.</value></data>
+  <data name="WindowsShortcutsEmpty" xml:space="preserve"><value>No se encontraron accesos directos para esta instalación.</value></data>
+  <data name="WindowsShortcutsUpdated" xml:space="preserve"><value>Se actualizaron %1$d accesos directos.</value></data>
+  <data name="WindowsClearFailed" xml:space="preserve"><value>No se pudo borrar el informe local.</value></data>
+  <data name="WindowsProfileClosed" xml:space="preserve"><value>Este perfil se ha cerrado.</value></data>
+  <data name="WindowsTrayUnavailable" xml:space="preserve"><value>El área de notificación no está disponible. Al cerrar la ventana se cerrará Nuvio.</value></data>
+  <data name="WindowsWindowError" xml:space="preserve"><value>Error de ventana</value></data>
+  <data name="WindowsTaskError" xml:space="preserve"><value>Error de tarea en segundo plano</value></data>
+  <data name="WindowsProcessError" xml:space="preserve"><value>Error de aplicación</value></data>
+  <data name="WindowsShortcutUpdated" xml:space="preserve"><value>Se actualizó un acceso directo.</value></data>
 </root>

@@ -198,7 +198,8 @@ public sealed class UiStringsTests
                 var value = key switch
                 {
                     LabelKey.ComposePlayerPanelChapters or LabelKey.ProfileLabelNumber
-                        or LabelKey.EpisodesSeason => strings.Format(key, 5),
+                        or LabelKey.EpisodesSeason or LabelKey.WindowsShortcutsDenied
+                        or LabelKey.WindowsShortcutsFailed or LabelKey.WindowsShortcutsUpdated => strings.Format(key, 5),
                     LabelKey.ComposePlayerEpisodeCodeFull or LabelKey.ContinueWatchingUpNextEpisode => strings.Format(key, 2, 8),
                     LabelKey.ComposePlayerChapterRemaining or LabelKey.ComposePlayerVolumeLevel or LabelKey.ComposePlayerBrightnessLevel
                         or LabelKey.StreamsResumeFromTime or LabelKey.PinEnterFor or LabelKey.WindowsBothLayers

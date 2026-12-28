@@ -295,4 +295,38 @@
   <data name="UpdatesDownloadFailed" xml:space="preserve"><value>ডাউনলোড ব্যর্থ</value></data>
   <data name="UpdatesInstallFailed" xml:space="preserve"><value>ইনস্টলেশন শুরু করা যায়নি</value></data>
   <data name="UpdatesTitleStatus" xml:space="preserve"><value>আপডেট স্ট্যাটাস</value></data>
+  <data name="WindowsAppIcon" xml:space="preserve"><value>অ্যাপ আইকন</value></data>
+  <data name="WindowsAppIconArcticBlue" xml:space="preserve"><value>আর্কটিক ব্লু</value></data>
+  <data name="WindowsAppIconCopper" xml:space="preserve"><value>কপার</value></data>
+  <data name="WindowsAppIconEmerald" xml:space="preserve"><value>এমরাল্ড</value></data>
+  <data name="WindowsAppIconGold" xml:space="preserve"><value>সোনালি</value></data>
+  <data name="WindowsAppIconGraphite" xml:space="preserve"><value>গ্রাফাইট</value></data>
+  <data name="WindowsAppIconOriginal" xml:space="preserve"><value>অরিজিনাল</value></data>
+  <data name="WindowsAppIconRoseGold" xml:space="preserve"><value>রোজ গোল্ড</value></data>
+  <data name="WindowsDevice" xml:space="preserve"><value>এই পিসিতে</value></data>
+  <data name="WindowsCloseToTray" xml:space="preserve"><value>বন্ধ করলে বিজ্ঞপ্তি এলাকায় রাখুন</value></data>
+  <data name="WindowsTrayHint" xml:space="preserve"><value>উইন্ডো বন্ধ করলেও ভিডিও চলবে। নিয়ন্ত্রণ করতে বা বেরোতে Nuvio আইকনে ডান ক্লিক করুন।</value></data>
+  <data name="WindowsIconHint" xml:space="preserve"><value>সংরক্ষণ করলে উইন্ডোর আইকন বদলাবে। নির্বাচিত আইকন দিয়ে ডেস্কটপ ও স্টার্ট মেনুর সংশ্লিষ্ট শর্টকাট আলাদাভাবে আপডেট করুন।</value></data>
+  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>বর্তমান শর্টকাট আপডেট করুন</value></data>
+  <data name="WindowsProfile" xml:space="preserve"><value>এই প্রোফাইল</value></data>
+  <data name="WindowsDiscordSharing" xml:space="preserve"><value>Discord-এ কার্যকলাপ শেয়ার করুন</value></data>
+  <data name="WindowsDiscordHint" xml:space="preserve"><value>ব্রাউজিং, ক্যাটালগের শিরোনাম, পর্বের নম্বর ও দেখার অগ্রগতি দেখায়। স্থানীয় ফাইল “Local video” হিসেবে দেখা যায়। এই পিসিতে Discord চালু থাকতে হবে।</value></data>
+  <data name="WindowsDiscordId" xml:space="preserve"><value>Discord অ্যাপ্লিকেশন আইডি</value></data>
+  <data name="WindowsDiscordPlaceholder" xml:space="preserve"><value>সর্বজনীন সংখ্যাসূচক আইডি</value></data>
+  <data name="WindowsLastError" xml:space="preserve"><value>শেষ স্থানীয় ত্রুটি</value></data>
+  <data name="WindowsRetention" xml:space="preserve"><value>এই পিসিতে শুধু সর্বশেষ প্রতিবেদন রাখা হয়।</value></data>
+  <data name="WindowsClearReport" xml:space="preserve"><value>প্রতিবেদন মুছুন</value></data>
+  <data name="WindowsBadDiscordId" xml:space="preserve"><value>Discord থেকে সংখ্যাসূচক অ্যাপ্লিকেশন আইডি লিখুন বা শেয়ার বন্ধ করুন।</value></data>
+  <data name="WindowsSettingsFailed" xml:space="preserve"><value>Windows সেটিংস প্রয়োগ করা যায়নি। অ্যাপ ফোল্ডারে প্রবেশাধিকার যাচাই করুন।</value></data>
+  <data name="WindowsShortcutsDenied" xml:space="preserve"><value>%1$dটি আপডেট হয়েছে। Windows একটি শর্টকাটে প্রবেশাধিকার দেয়নি।</value></data>
+  <data name="WindowsShortcutsFailed" xml:space="preserve"><value>%1$dটি আপডেট হয়েছে। কিছু শর্টকাট বদলানো যায়নি।</value></data>
+  <data name="WindowsShortcutsEmpty" xml:space="preserve"><value>এই ইনস্টলেশনের জন্য কোনো শর্টকাট মেলেনি।</value></data>
+  <data name="WindowsShortcutsUpdated" xml:space="preserve"><value>%1$dটি শর্টকাট আপডেট হয়েছে।</value></data>
+  <data name="WindowsClearFailed" xml:space="preserve"><value>স্থানীয় প্রতিবেদন মোছা যায়নি।</value></data>
+  <data name="WindowsProfileClosed" xml:space="preserve"><value>এই প্রোফাইল বন্ধ হয়েছে।</value></data>
+  <data name="WindowsTrayUnavailable" xml:space="preserve"><value>বিজ্ঞপ্তি এলাকা উপলব্ধ নেই। উইন্ডো বন্ধ করলে Nuvio বন্ধ হবে।</value></data>
+  <data name="WindowsWindowError" xml:space="preserve"><value>উইন্ডোর ত্রুটি</value></data>
+  <data name="WindowsTaskError" xml:space="preserve"><value>পটভূমির কাজে ত্রুটি</value></data>
+  <data name="WindowsProcessError" xml:space="preserve"><value>অ্যাপ্লিকেশনের ত্রুটি</value></data>
+  <data name="WindowsShortcutUpdated" xml:space="preserve"><value>একটি শর্টকাট আপডেট হয়েছে।</value></data>
 </root>

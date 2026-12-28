@@ -315,4 +315,38 @@
   <data name="UpdatesDownloadFailed" xml:space="preserve"><value>ההורדה נכשלה</value></data>
   <data name="UpdatesInstallFailed" xml:space="preserve"><value>לא ניתן להתחיל בהתקנה</value></data>
   <data name="UpdatesTitleStatus" xml:space="preserve"><value>סטטוס עדכון</value></data>
+  <data name="WindowsAppIcon" xml:space="preserve"><value>סמל האפליקציה</value></data>
+  <data name="WindowsAppIconArcticBlue" xml:space="preserve"><value>כחול ארקטי</value></data>
+  <data name="WindowsAppIconCopper" xml:space="preserve"><value>נחושת</value></data>
+  <data name="WindowsAppIconEmerald" xml:space="preserve"><value>אזמרגד</value></data>
+  <data name="WindowsAppIconGold" xml:space="preserve"><value>זהב</value></data>
+  <data name="WindowsAppIconGraphite" xml:space="preserve"><value>גרפיט</value></data>
+  <data name="WindowsAppIconOriginal" xml:space="preserve"><value>מקורי</value></data>
+  <data name="WindowsAppIconRoseGold" xml:space="preserve"><value>זהב ורוד</value></data>
+  <data name="WindowsDevice" xml:space="preserve"><value>במחשב זה</value></data>
+  <data name="WindowsCloseToTray" xml:space="preserve"><value>סגירה לאזור ההודעות</value></data>
+  <data name="WindowsTrayHint" xml:space="preserve"><value>הניגון יימשך גם לאחר סגירת החלון. לחיצה ימנית על סמל Nuvio מאפשרת לשלוט בניגון או לצאת.</value></data>
+  <data name="WindowsIconHint" xml:space="preserve"><value>שמירה משנה את סמל החלון. יש לעדכן בנפרד את קיצורי הדרך המתאימים בשולחן העבודה ובתפריט התחל בסמל שנבחר.</value></data>
+  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>עדכון קיצורי דרך קיימים</value></data>
+  <data name="WindowsProfile" xml:space="preserve"><value>פרופיל זה</value></data>
+  <data name="WindowsDiscordSharing" xml:space="preserve"><value>שיתוף פעילות ב־Discord</value></data>
+  <data name="WindowsDiscordHint" xml:space="preserve"><value>מציג גלישה, כותרים מהקטלוג, מספרי פרקים והתקדמות בניגון. קבצים מקומיים יוצגו בתור “Local video”. יש להפעיל את Discord במחשב זה.</value></data>
+  <data name="WindowsDiscordId" xml:space="preserve"><value>מזהה יישום Discord</value></data>
+  <data name="WindowsDiscordPlaceholder" xml:space="preserve"><value>מזהה מספרי ציבורי</value></data>
+  <data name="WindowsLastError" xml:space="preserve"><value>השגיאה המקומית האחרונה</value></data>
+  <data name="WindowsRetention" xml:space="preserve"><value>במחשב זה נשמר רק הדוח האחרון.</value></data>
+  <data name="WindowsClearReport" xml:space="preserve"><value>מחיקת הדוח</value></data>
+  <data name="WindowsBadDiscordId" xml:space="preserve"><value>יש להזין את מזהה היישום המספרי מ־Discord או לבטל את השיתוף.</value></data>
+  <data name="WindowsSettingsFailed" xml:space="preserve"><value>לא ניתן להחיל הגדרות Windows אלה. יש לבדוק את הגישה לתיקיית היישום.</value></data>
+  <data name="WindowsShortcutsDenied" xml:space="preserve"><value>עודכנו %1$d. Windows מנע גישה לקיצור דרך.</value></data>
+  <data name="WindowsShortcutsFailed" xml:space="preserve"><value>עודכנו %1$d. לא ניתן היה לשנות חלק מקיצורי הדרך.</value></data>
+  <data name="WindowsShortcutsEmpty" xml:space="preserve"><value>לא נמצאו קיצורי דרך להתקנה זו.</value></data>
+  <data name="WindowsShortcutsUpdated" xml:space="preserve"><value>עודכנו %1$d קיצורי דרך.</value></data>
+  <data name="WindowsClearFailed" xml:space="preserve"><value>לא ניתן למחוק את הדוח המקומי.</value></data>
+  <data name="WindowsProfileClosed" xml:space="preserve"><value>פרופיל זה נסגר.</value></data>
+  <data name="WindowsTrayUnavailable" xml:space="preserve"><value>אזור ההודעות אינו זמין. סגירת החלון תסגור את Nuvio.</value></data>
+  <data name="WindowsWindowError" xml:space="preserve"><value>שגיאת חלון</value></data>
+  <data name="WindowsTaskError" xml:space="preserve"><value>שגיאה במשימת רקע</value></data>
+  <data name="WindowsProcessError" xml:space="preserve"><value>שגיאת יישום</value></data>
+  <data name="WindowsShortcutUpdated" xml:space="preserve"><value>עודכן קיצור דרך אחד.</value></data>
 </root>

@@ -321,4 +321,38 @@
   <data name="UpdatesDownloadFailed" xml:space="preserve"><value>Letöltés sikertelen</value></data>
   <data name="UpdatesInstallFailed" xml:space="preserve"><value>Nem sikerült elindítani a telepítést</value></data>
   <data name="UpdatesTitleStatus" xml:space="preserve"><value>Frissítés állapota</value></data>
+  <data name="WindowsAppIcon" xml:space="preserve"><value>Alkalmazásikon</value></data>
+  <data name="WindowsAppIconArcticBlue" xml:space="preserve"><value>Jégkék</value></data>
+  <data name="WindowsAppIconCopper" xml:space="preserve"><value>Rézvörös</value></data>
+  <data name="WindowsAppIconEmerald" xml:space="preserve"><value>Smaragd</value></data>
+  <data name="WindowsAppIconGold" xml:space="preserve"><value>Arany</value></data>
+  <data name="WindowsAppIconGraphite" xml:space="preserve"><value>Grafit</value></data>
+  <data name="WindowsAppIconOriginal" xml:space="preserve"><value>Eredeti</value></data>
+  <data name="WindowsAppIconRoseGold" xml:space="preserve"><value>Rózsaarany</value></data>
+  <data name="WindowsDevice" xml:space="preserve"><value>Ezen a gépen</value></data>
+  <data name="WindowsCloseToTray" xml:space="preserve"><value>Bezárás az értesítési területre</value></data>
+  <data name="WindowsTrayHint" xml:space="preserve"><value>A lejátszás az ablak bezárása után is folytatódik. A vezérléshez vagy kilépéshez kattints jobb gombbal a Nuvio ikonjára.</value></data>
+  <data name="WindowsIconHint" xml:space="preserve"><value>A mentés módosítja az ablak ikonját. Az asztalon és a Start menüben lévő megfelelő parancsikonokat külön frissítsd a kiválasztott ikonnal.</value></data>
+  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>Parancsikonok frissítése</value></data>
+  <data name="WindowsProfile" xml:space="preserve"><value>Ez a profil</value></data>
+  <data name="WindowsDiscordSharing" xml:space="preserve"><value>Tevékenység megosztása Discordon</value></data>
+  <data name="WindowsDiscordHint" xml:space="preserve"><value>Megjeleníti a böngészést, a katalógus címeit, az epizódszámokat és a lejátszás állását. A helyi fájlok „Local video” néven jelennek meg. A Discordnak futnia kell ezen a gépen.</value></data>
+  <data name="WindowsDiscordId" xml:space="preserve"><value>Discord-alkalmazásazonosító</value></data>
+  <data name="WindowsDiscordPlaceholder" xml:space="preserve"><value>Nyilvános számazonosító</value></data>
+  <data name="WindowsLastError" xml:space="preserve"><value>Legutóbbi helyi hiba</value></data>
+  <data name="WindowsRetention" xml:space="preserve"><value>A gépen csak a legutóbbi jelentés marad meg.</value></data>
+  <data name="WindowsClearReport" xml:space="preserve"><value>Jelentés törlése</value></data>
+  <data name="WindowsBadDiscordId" xml:space="preserve"><value>Add meg a Discord számmal jelölt alkalmazásazonosítóját, vagy kapcsold ki a megosztást.</value></data>
+  <data name="WindowsSettingsFailed" xml:space="preserve"><value>Nem sikerült alkalmazni a Windows-beállításokat. Ellenőrizd az alkalmazás mappájához való hozzáférést.</value></data>
+  <data name="WindowsShortcutsDenied" xml:space="preserve"><value>%1$d frissítve. A Windows megtagadta a hozzáférést egy parancsikonhoz.</value></data>
+  <data name="WindowsShortcutsFailed" xml:space="preserve"><value>%1$d frissítve. Néhány parancsikon módosítása nem sikerült.</value></data>
+  <data name="WindowsShortcutsEmpty" xml:space="preserve"><value>Nincsenek ehhez a telepítéshez tartozó parancsikonok.</value></data>
+  <data name="WindowsShortcutsUpdated" xml:space="preserve"><value>%1$d parancsikon frissítve.</value></data>
+  <data name="WindowsClearFailed" xml:space="preserve"><value>Nem sikerült törölni a helyi jelentést.</value></data>
+  <data name="WindowsProfileClosed" xml:space="preserve"><value>A profil bezárult.</value></data>
+  <data name="WindowsTrayUnavailable" xml:space="preserve"><value>Az értesítési terület nem érhető el. Az ablak bezárásakor a Nuvio kilép.</value></data>
+  <data name="WindowsWindowError" xml:space="preserve"><value>Ablakhiba</value></data>
+  <data name="WindowsTaskError" xml:space="preserve"><value>Háttérfeladat hibája</value></data>
+  <data name="WindowsProcessError" xml:space="preserve"><value>Alkalmazáshiba</value></data>
+  <data name="WindowsShortcutUpdated" xml:space="preserve"><value>Egy parancsikon frissítve.</value></data>
 </root>

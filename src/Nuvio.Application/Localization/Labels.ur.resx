@@ -280,4 +280,38 @@
   <data name="UpdatesDownloadFailed" xml:space="preserve"><value>ڈاؤن لوڈ ناکام ہو گیا</value></data>
   <data name="UpdatesInstallFailed" xml:space="preserve"><value>انسٹالیشن شروع نہیں ہو سکی</value></data>
   <data name="UpdatesTitleStatus" xml:space="preserve"><value>اپ ڈیٹ کی حالت</value></data>
+  <data name="WindowsAppIcon" xml:space="preserve"><value>ایپ آئیکن</value></data>
+  <data name="WindowsAppIconArcticBlue" xml:space="preserve"><value>آرکٹک بلیو</value></data>
+  <data name="WindowsAppIconCopper" xml:space="preserve"><value>کاپر</value></data>
+  <data name="WindowsAppIconEmerald" xml:space="preserve"><value>ایمرلڈ</value></data>
+  <data name="WindowsAppIconGold" xml:space="preserve"><value>سنہری</value></data>
+  <data name="WindowsAppIconGraphite" xml:space="preserve"><value>گریفائٹ</value></data>
+  <data name="WindowsAppIconOriginal" xml:space="preserve"><value>اصل</value></data>
+  <data name="WindowsAppIconRoseGold" xml:space="preserve"><value>روز گولڈ</value></data>
+  <data name="WindowsDevice" xml:space="preserve"><value>اس کمپیوٹر پر</value></data>
+  <data name="WindowsCloseToTray" xml:space="preserve"><value>بند کرنے پر اطلاع کے حصے میں بھیجیں</value></data>
+  <data name="WindowsTrayHint" xml:space="preserve"><value>ونڈو بند کرنے پر بھی ویڈیو چلتی رہے گی۔ پلے بیک کو کنٹرول کرنے یا باہر نکلنے کے لیے Nuvio کے آئیکن پر دایاں کلک کریں۔</value></data>
+  <data name="WindowsIconHint" xml:space="preserve"><value>محفوظ کرنے سے ونڈو کا آئیکن بدل جائے گا۔ ڈیسک ٹاپ اور اسٹارٹ مینیو کے متعلقہ شارٹ کٹس کو منتخب آئیکن کے ساتھ الگ سے اپ ڈیٹ کریں۔</value></data>
+  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>موجودہ شارٹ کٹس اپ ڈیٹ کریں</value></data>
+  <data name="WindowsProfile" xml:space="preserve"><value>یہ پروفائل</value></data>
+  <data name="WindowsDiscordSharing" xml:space="preserve"><value>Discord پر سرگرمی شیئر کریں</value></data>
+  <data name="WindowsDiscordHint" xml:space="preserve"><value>براؤزنگ، کیٹلاگ کے عنوانات، قسطوں کے نمبر اور پلے بیک کی پیش رفت دکھائیں۔ مقامی فائلیں “Local video” کے نام سے دکھائی دیں گی۔ اس کمپیوٹر پر Discord چلنا ضروری ہے۔</value></data>
+  <data name="WindowsDiscordId" xml:space="preserve"><value>Discord ایپلیکیشن آئی ڈی</value></data>
+  <data name="WindowsDiscordPlaceholder" xml:space="preserve"><value>عوامی عددی آئی ڈی</value></data>
+  <data name="WindowsLastError" xml:space="preserve"><value>آخری مقامی خرابی</value></data>
+  <data name="WindowsRetention" xml:space="preserve"><value>اس کمپیوٹر پر صرف تازہ ترین رپورٹ محفوظ ہوتی ہے۔</value></data>
+  <data name="WindowsClearReport" xml:space="preserve"><value>رپورٹ صاف کریں</value></data>
+  <data name="WindowsBadDiscordId" xml:space="preserve"><value>Discord سے عددی ایپلیکیشن آئی ڈی درج کریں یا شیئرنگ بند کریں۔</value></data>
+  <data name="WindowsSettingsFailed" xml:space="preserve"><value>Windows کی ترتیبات لاگو نہیں ہو سکیں۔ ایپ فولڈر تک رسائی کی جانچ کریں۔</value></data>
+  <data name="WindowsShortcutsDenied" xml:space="preserve"><value>%1$d اپ ڈیٹ ہو گئے۔ Windows نے ایک شارٹ کٹ تک رسائی مسترد کر دی۔</value></data>
+  <data name="WindowsShortcutsFailed" xml:space="preserve"><value>%1$d اپ ڈیٹ ہو گئے۔ کچھ شارٹ کٹس تبدیل نہیں ہو سکے۔</value></data>
+  <data name="WindowsShortcutsEmpty" xml:space="preserve"><value>اس انسٹالیشن کے لیے کوئی متعلقہ شارٹ کٹ نہیں ملا۔</value></data>
+  <data name="WindowsShortcutsUpdated" xml:space="preserve"><value>%1$d شارٹ کٹس اپ ڈیٹ ہو گئے۔</value></data>
+  <data name="WindowsClearFailed" xml:space="preserve"><value>مقامی رپورٹ صاف نہیں ہو سکی۔</value></data>
+  <data name="WindowsProfileClosed" xml:space="preserve"><value>یہ پروفائل بند ہو گیا ہے۔</value></data>
+  <data name="WindowsTrayUnavailable" xml:space="preserve"><value>اطلاع کا حصہ دستیاب نہیں۔ ونڈو بند کرنے سے Nuvio بند ہو جائے گا۔</value></data>
+  <data name="WindowsWindowError" xml:space="preserve"><value>ونڈو کی خرابی</value></data>
+  <data name="WindowsTaskError" xml:space="preserve"><value>پس منظر کے کام میں خرابی</value></data>
+  <data name="WindowsProcessError" xml:space="preserve"><value>ایپلیکیشن کی خرابی</value></data>
+  <data name="WindowsShortcutUpdated" xml:space="preserve"><value>ایک شارٹ کٹ اپ ڈیٹ ہو گیا۔</value></data>
 </root>

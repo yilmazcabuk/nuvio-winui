@@ -265,4 +265,38 @@
   <data name="UpdatesDownloadFailed" xml:space="preserve"><value>Stahování selhalo</value></data>
   <data name="UpdatesInstallFailed" xml:space="preserve"><value>Nelze spustit instalaci</value></data>
   <data name="UpdatesTitleStatus" xml:space="preserve"><value>Stav aktualizace</value></data>
+  <data name="WindowsAppIcon" xml:space="preserve"><value>Ikona aplikace</value></data>
+  <data name="WindowsAppIconArcticBlue" xml:space="preserve"><value>Arktická modrá</value></data>
+  <data name="WindowsAppIconCopper" xml:space="preserve"><value>Měděná</value></data>
+  <data name="WindowsAppIconEmerald" xml:space="preserve"><value>Smaragdová</value></data>
+  <data name="WindowsAppIconGold" xml:space="preserve"><value>Zlatá</value></data>
+  <data name="WindowsAppIconGraphite" xml:space="preserve"><value>Grafitová</value></data>
+  <data name="WindowsAppIconOriginal" xml:space="preserve"><value>Původní</value></data>
+  <data name="WindowsAppIconRoseGold" xml:space="preserve"><value>Růžové zlato</value></data>
+  <data name="WindowsDevice" xml:space="preserve"><value>Na tomto počítači</value></data>
+  <data name="WindowsCloseToTray" xml:space="preserve"><value>Zavřít do oznamovací oblasti</value></data>
+  <data name="WindowsTrayHint" xml:space="preserve"><value>Přehrávání pokračuje i po zavření okna. Pravým tlačítkem na ikonu Nuvio otevřete ovládání přehrávání nebo aplikaci ukončíte.</value></data>
+  <data name="WindowsIconHint" xml:space="preserve"><value>Uložením změníte ikonu okna. Ikony odpovídajících zástupců na ploše a v nabídce Start aktualizujte samostatně.</value></data>
+  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>Aktualizovat zástupce</value></data>
+  <data name="WindowsProfile" xml:space="preserve"><value>Tento profil</value></data>
+  <data name="WindowsDiscordSharing" xml:space="preserve"><value>Sdílet aktivitu na Discordu</value></data>
+  <data name="WindowsDiscordHint" xml:space="preserve"><value>Zobrazí procházení, názvy z katalogu, čísla epizod a průběh přehrávání. Místní soubory se zobrazí jako „Local video“. Discord musí na tomto počítači běžet.</value></data>
+  <data name="WindowsDiscordId" xml:space="preserve"><value>ID aplikace Discord</value></data>
+  <data name="WindowsDiscordPlaceholder" xml:space="preserve"><value>Veřejné číselné ID</value></data>
+  <data name="WindowsLastError" xml:space="preserve"><value>Poslední místní chyba</value></data>
+  <data name="WindowsRetention" xml:space="preserve"><value>Na tomto počítači se ukládá pouze poslední hlášení.</value></data>
+  <data name="WindowsClearReport" xml:space="preserve"><value>Smazat hlášení</value></data>
+  <data name="WindowsBadDiscordId" xml:space="preserve"><value>Zadejte číselné ID aplikace z Discordu nebo vypněte sdílení.</value></data>
+  <data name="WindowsSettingsFailed" xml:space="preserve"><value>Nastavení Windows se nepodařilo použít. Zkontrolujte přístup ke složce aplikace.</value></data>
+  <data name="WindowsShortcutsDenied" xml:space="preserve"><value>Aktualizováno %1$d. Windows odepřel přístup k zástupci.</value></data>
+  <data name="WindowsShortcutsFailed" xml:space="preserve"><value>Aktualizováno %1$d. Některé zástupce nelze změnit.</value></data>
+  <data name="WindowsShortcutsEmpty" xml:space="preserve"><value>Pro tuto instalaci nebyli nalezeni žádní zástupci.</value></data>
+  <data name="WindowsShortcutsUpdated" xml:space="preserve"><value>Počet aktualizovaných zástupců je %1$d.</value></data>
+  <data name="WindowsClearFailed" xml:space="preserve"><value>Místní hlášení nelze smazat.</value></data>
+  <data name="WindowsProfileClosed" xml:space="preserve"><value>Tento profil byl zavřen.</value></data>
+  <data name="WindowsTrayUnavailable" xml:space="preserve"><value>Oznamovací oblast není dostupná. Zavřením okna ukončíte Nuvio.</value></data>
+  <data name="WindowsWindowError" xml:space="preserve"><value>Chyba okna</value></data>
+  <data name="WindowsTaskError" xml:space="preserve"><value>Chyba úlohy na pozadí</value></data>
+  <data name="WindowsProcessError" xml:space="preserve"><value>Chyba aplikace</value></data>
+  <data name="WindowsShortcutUpdated" xml:space="preserve"><value>Jeden zástupce byl aktualizován.</value></data>
 </root>

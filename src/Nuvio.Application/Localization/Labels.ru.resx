@@ -271,4 +271,38 @@
   <data name="UpdatesDownloadFailed" xml:space="preserve"><value>Загрузка не удалась</value></data>
   <data name="UpdatesInstallFailed" xml:space="preserve"><value>Невозможно начать установку</value></data>
   <data name="UpdatesTitleStatus" xml:space="preserve"><value>Обновить статус</value></data>
+  <data name="WindowsAppIcon" xml:space="preserve"><value>Значок приложения</value></data>
+  <data name="WindowsAppIconArcticBlue" xml:space="preserve"><value>Арктический синий</value></data>
+  <data name="WindowsAppIconCopper" xml:space="preserve"><value>Медь</value></data>
+  <data name="WindowsAppIconEmerald" xml:space="preserve"><value>Изумрудный</value></data>
+  <data name="WindowsAppIconGold" xml:space="preserve"><value>Золотой</value></data>
+  <data name="WindowsAppIconGraphite" xml:space="preserve"><value>Графит</value></data>
+  <data name="WindowsAppIconOriginal" xml:space="preserve"><value>Оригинал</value></data>
+  <data name="WindowsAppIconRoseGold" xml:space="preserve"><value>Розовое золото</value></data>
+  <data name="WindowsDevice" xml:space="preserve"><value>На этом компьютере</value></data>
+  <data name="WindowsCloseToTray" xml:space="preserve"><value>Сворачивать в область уведомлений</value></data>
+  <data name="WindowsTrayHint" xml:space="preserve"><value>При закрытии окна воспроизведение продолжится. Щёлкните значок Nuvio правой кнопкой мыши, чтобы управлять воспроизведением или выйти.</value></data>
+  <data name="WindowsIconHint" xml:space="preserve"><value>При сохранении изменится значок окна. Обновите соответствующие ярлыки на рабочем столе и в меню «Пуск» отдельно, применив выбранный значок.</value></data>
+  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>Обновить ярлыки</value></data>
+  <data name="WindowsProfile" xml:space="preserve"><value>Этот профиль</value></data>
+  <data name="WindowsDiscordSharing" xml:space="preserve"><value>Делиться активностью в Discord</value></data>
+  <data name="WindowsDiscordHint" xml:space="preserve"><value>Показывает просмотр каталога, названия, номера серий и ход воспроизведения. Локальные файлы отображаются как «Local video». На этом компьютере должен быть запущен Discord.</value></data>
+  <data name="WindowsDiscordId" xml:space="preserve"><value>ID приложения Discord</value></data>
+  <data name="WindowsDiscordPlaceholder" xml:space="preserve"><value>Открытый числовой ID</value></data>
+  <data name="WindowsLastError" xml:space="preserve"><value>Последняя локальная ошибка</value></data>
+  <data name="WindowsRetention" xml:space="preserve"><value>На этом компьютере хранится только последний отчёт.</value></data>
+  <data name="WindowsClearReport" xml:space="preserve"><value>Удалить отчёт</value></data>
+  <data name="WindowsBadDiscordId" xml:space="preserve"><value>Введите числовой ID приложения из Discord или отключите показ активности.</value></data>
+  <data name="WindowsSettingsFailed" xml:space="preserve"><value>Не удалось применить эти параметры Windows. Проверьте доступ к папке приложения.</value></data>
+  <data name="WindowsShortcutsDenied" xml:space="preserve"><value>Обновлено %1$d. Windows отказала в доступе к ярлыку.</value></data>
+  <data name="WindowsShortcutsFailed" xml:space="preserve"><value>Обновлено %1$d. Не удалось изменить некоторые ярлыки.</value></data>
+  <data name="WindowsShortcutsEmpty" xml:space="preserve"><value>Для этой установки не найдено подходящих ярлыков.</value></data>
+  <data name="WindowsShortcutsUpdated" xml:space="preserve"><value>Обновлено ярлыков — %1$d.</value></data>
+  <data name="WindowsClearFailed" xml:space="preserve"><value>Не удалось удалить локальный отчёт.</value></data>
+  <data name="WindowsProfileClosed" xml:space="preserve"><value>Этот профиль закрыт.</value></data>
+  <data name="WindowsTrayUnavailable" xml:space="preserve"><value>Область уведомлений недоступна. При закрытии окна Nuvio завершит работу.</value></data>
+  <data name="WindowsWindowError" xml:space="preserve"><value>Ошибка окна</value></data>
+  <data name="WindowsTaskError" xml:space="preserve"><value>Ошибка фоновой задачи</value></data>
+  <data name="WindowsProcessError" xml:space="preserve"><value>Ошибка приложения</value></data>
+  <data name="WindowsShortcutUpdated" xml:space="preserve"><value>Обновлён один ярлык.</value></data>
 </root>

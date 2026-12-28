@@ -293,4 +293,38 @@
   <data name="UpdatesDownloadFailed" xml:space="preserve"><value>பதிவிறக்கம் தோல்வியடைந்தது</value></data>
   <data name="UpdatesInstallFailed" xml:space="preserve"><value>நிறுவலைத் தொடங்க முடியவில்லை</value></data>
   <data name="UpdatesTitleStatus" xml:space="preserve"><value>புதுப்பிப்பு நிலை</value></data>
+  <data name="WindowsAppIcon" xml:space="preserve"><value>பயன்பாட்டு ஐகான்</value></data>
+  <data name="WindowsAppIconArcticBlue" xml:space="preserve"><value>ஆர்க்டிக் நீலம்</value></data>
+  <data name="WindowsAppIconCopper" xml:space="preserve"><value>செம்பு</value></data>
+  <data name="WindowsAppIconEmerald" xml:space="preserve"><value>மரகதம்</value></data>
+  <data name="WindowsAppIconGold" xml:space="preserve"><value>தங்கம்</value></data>
+  <data name="WindowsAppIconGraphite" xml:space="preserve"><value>கிராஃபைட்</value></data>
+  <data name="WindowsAppIconOriginal" xml:space="preserve"><value>அசல்</value></data>
+  <data name="WindowsAppIconRoseGold" xml:space="preserve"><value>ரோஸ் கோல்ட்</value></data>
+  <data name="WindowsDevice" xml:space="preserve"><value>இந்தக் கணினியில்</value></data>
+  <data name="WindowsCloseToTray" xml:space="preserve"><value>அறிவிப்புப் பகுதிக்குச் சுருக்கு</value></data>
+  <data name="WindowsTrayHint" xml:space="preserve"><value>சாளரத்தை மூடிய பிறகும் காணொளி இயங்கும். இயக்கத்தைக் கட்டுப்படுத்த அல்லது வெளியேற Nuvio சின்னத்தை வலது கிளிக் செய்யவும்.</value></data>
+  <data name="WindowsIconHint" xml:space="preserve"><value>சேமித்தால் சாளரச் சின்னம் மாறும். தேர்ந்தெடுத்த சின்னத்துடன் டெஸ்க்டாப் மற்றும் தொடக்க மெனுவில் உள்ள தொடர்புடைய குறுக்குவழிகளைத் தனியே புதுப்பிக்கவும்.</value></data>
+  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>குறுக்குவழிகளைப் புதுப்பி</value></data>
+  <data name="WindowsProfile" xml:space="preserve"><value>இந்தச் சுயவிவரம்</value></data>
+  <data name="WindowsDiscordSharing" xml:space="preserve"><value>Discord இல் செயல்பாட்டைப் பகிர்</value></data>
+  <data name="WindowsDiscordHint" xml:space="preserve"><value>உலாவல், பட்டியல் தலைப்புகள், அத்தியாய எண்கள் மற்றும் இயக்க முன்னேற்றத்தைக் காட்டும். உள்ளூர் கோப்புகள் “Local video” எனத் தோன்றும். இந்தக் கணினியில் Discord இயங்க வேண்டும்.</value></data>
+  <data name="WindowsDiscordId" xml:space="preserve"><value>Discord செயலி ஐடி</value></data>
+  <data name="WindowsDiscordPlaceholder" xml:space="preserve"><value>பொது எண் ஐடி</value></data>
+  <data name="WindowsLastError" xml:space="preserve"><value>கடைசி உள்ளூர் பிழை</value></data>
+  <data name="WindowsRetention" xml:space="preserve"><value>சமீபத்திய அறிக்கை மட்டுமே இந்தக் கணினியில் சேமிக்கப்படும்.</value></data>
+  <data name="WindowsClearReport" xml:space="preserve"><value>அறிக்கையை நீக்கு</value></data>
+  <data name="WindowsBadDiscordId" xml:space="preserve"><value>Discord செயலியின் எண் ஐடியை உள்ளிடவும் அல்லது பகிர்வை முடக்கவும்.</value></data>
+  <data name="WindowsSettingsFailed" xml:space="preserve"><value>Windows அமைப்புகளைப் பயன்படுத்த முடியவில்லை. செயலிக் கோப்புறையின் அணுகலைச் சரிபார்க்கவும்.</value></data>
+  <data name="WindowsShortcutsDenied" xml:space="preserve"><value>%1$d புதுப்பிக்கப்பட்டன. ஒரு குறுக்குவழிக்கு Windows அணுகலை மறுத்தது.</value></data>
+  <data name="WindowsShortcutsFailed" xml:space="preserve"><value>%1$d புதுப்பிக்கப்பட்டன. சில குறுக்குவழிகளை மாற்ற முடியவில்லை.</value></data>
+  <data name="WindowsShortcutsEmpty" xml:space="preserve"><value>இந்த நிறுவலுக்குப் பொருத்தமான குறுக்குவழிகள் இல்லை.</value></data>
+  <data name="WindowsShortcutsUpdated" xml:space="preserve"><value>%1$d குறுக்குவழிகள் புதுப்பிக்கப்பட்டன.</value></data>
+  <data name="WindowsClearFailed" xml:space="preserve"><value>உள்ளூர் அறிக்கையை நீக்க முடியவில்லை.</value></data>
+  <data name="WindowsProfileClosed" xml:space="preserve"><value>இந்தச் சுயவிவரம் மூடப்பட்டது.</value></data>
+  <data name="WindowsTrayUnavailable" xml:space="preserve"><value>அறிவிப்புப் பகுதி கிடைக்கவில்லை. சாளரத்தை மூடினால் Nuvio மூடப்படும்.</value></data>
+  <data name="WindowsWindowError" xml:space="preserve"><value>சாளரப் பிழை</value></data>
+  <data name="WindowsTaskError" xml:space="preserve"><value>பின்னணிப் பணிப் பிழை</value></data>
+  <data name="WindowsProcessError" xml:space="preserve"><value>செயலிப் பிழை</value></data>
+  <data name="WindowsShortcutUpdated" xml:space="preserve"><value>ஒரு குறுக்குவழி புதுப்பிக்கப்பட்டது.</value></data>
 </root>

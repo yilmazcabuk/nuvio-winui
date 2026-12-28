@@ -320,4 +320,38 @@
   <data name="UpdatesDownloadFailed" xml:space="preserve"><value>下載失敗</value></data>
   <data name="UpdatesInstallFailed" xml:space="preserve"><value>無法開始安裝</value></data>
   <data name="UpdatesTitleStatus" xml:space="preserve"><value>更新狀態</value></data>
+  <data name="WindowsAppIcon" xml:space="preserve"><value>應用程式圖示</value></data>
+  <data name="WindowsAppIconArcticBlue" xml:space="preserve"><value>北極藍</value></data>
+  <data name="WindowsAppIconCopper" xml:space="preserve"><value>銅色</value></data>
+  <data name="WindowsAppIconEmerald" xml:space="preserve"><value>祖母綠</value></data>
+  <data name="WindowsAppIconGold" xml:space="preserve"><value>金色</value></data>
+  <data name="WindowsAppIconGraphite" xml:space="preserve"><value>石墨</value></data>
+  <data name="WindowsAppIconOriginal" xml:space="preserve"><value>原始</value></data>
+  <data name="WindowsAppIconRoseGold" xml:space="preserve"><value>玫瑰金</value></data>
+  <data name="WindowsDevice" xml:space="preserve"><value>在此電腦上</value></data>
+  <data name="WindowsCloseToTray" xml:space="preserve"><value>關閉時縮到通知區域</value></data>
+  <data name="WindowsTrayHint" xml:space="preserve"><value>關閉視窗後繼續播放。以滑鼠右鍵按一下 Nuvio 圖示即可控制播放或結束程式。</value></data>
+  <data name="WindowsIconHint" xml:space="preserve"><value>儲存後會變更視窗圖示。請另外使用選取的圖示更新桌面和開始功能表中相符的捷徑。</value></data>
+  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>更新現有捷徑</value></data>
+  <data name="WindowsProfile" xml:space="preserve"><value>這個個人檔案</value></data>
+  <data name="WindowsDiscordSharing" xml:space="preserve"><value>在 Discord 分享動態</value></data>
+  <data name="WindowsDiscordHint" xml:space="preserve"><value>顯示瀏覽狀態、目錄中的片名、集數及播放進度。本機檔案會顯示為「Local video」。此電腦必須執行 Discord。</value></data>
+  <data name="WindowsDiscordId" xml:space="preserve"><value>Discord 應用程式 ID</value></data>
+  <data name="WindowsDiscordPlaceholder" xml:space="preserve"><value>公開數字 ID</value></data>
+  <data name="WindowsLastError" xml:space="preserve"><value>上次本機錯誤</value></data>
+  <data name="WindowsRetention" xml:space="preserve"><value>此電腦只會保留最新的報告。</value></data>
+  <data name="WindowsClearReport" xml:space="preserve"><value>清除報告</value></data>
+  <data name="WindowsBadDiscordId" xml:space="preserve"><value>請輸入 Discord 提供的數字應用程式 ID，或關閉分享。</value></data>
+  <data name="WindowsSettingsFailed" xml:space="preserve"><value>無法套用這些 Windows 設定。請檢查應用程式資料夾的存取權。</value></data>
+  <data name="WindowsShortcutsDenied" xml:space="preserve"><value>已更新 %1$d 項。Windows 拒絕存取某個捷徑。</value></data>
+  <data name="WindowsShortcutsFailed" xml:space="preserve"><value>已更新 %1$d 項。部分捷徑無法變更。</value></data>
+  <data name="WindowsShortcutsEmpty" xml:space="preserve"><value>找不到符合這個安裝的捷徑。</value></data>
+  <data name="WindowsShortcutsUpdated" xml:space="preserve"><value>已更新 %1$d 個捷徑。</value></data>
+  <data name="WindowsClearFailed" xml:space="preserve"><value>無法清除本機報告。</value></data>
+  <data name="WindowsProfileClosed" xml:space="preserve"><value>此個人檔案已關閉。</value></data>
+  <data name="WindowsTrayUnavailable" xml:space="preserve"><value>無法使用通知區域。關閉視窗將結束 Nuvio。</value></data>
+  <data name="WindowsWindowError" xml:space="preserve"><value>視窗錯誤</value></data>
+  <data name="WindowsTaskError" xml:space="preserve"><value>背景工作錯誤</value></data>
+  <data name="WindowsProcessError" xml:space="preserve"><value>應用程式錯誤</value></data>
+  <data name="WindowsShortcutUpdated" xml:space="preserve"><value>已更新 1 個捷徑。</value></data>
 </root>

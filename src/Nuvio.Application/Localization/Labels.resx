@@ -328,4 +328,38 @@
   <data name="UpdatesDownloadFailed" xml:space="preserve"><value>Download failed</value><comment>updates_download_failed</comment></data>
   <data name="UpdatesInstallFailed" xml:space="preserve"><value>Unable to start installation</value><comment>updates_install_failed</comment></data>
   <data name="UpdatesTitleStatus" xml:space="preserve"><value>Update status</value><comment>updates_title_status</comment></data>
+  <data name="WindowsAppIcon" xml:space="preserve"><value>App icon</value><comment>windows_app_icon</comment></data>
+  <data name="WindowsAppIconArcticBlue" xml:space="preserve"><value>Arctic blue</value><comment>windows_app_icon_arctic_blue</comment></data>
+  <data name="WindowsAppIconCopper" xml:space="preserve"><value>Copper</value><comment>windows_app_icon_copper</comment></data>
+  <data name="WindowsAppIconEmerald" xml:space="preserve"><value>Emerald</value><comment>windows_app_icon_emerald</comment></data>
+  <data name="WindowsAppIconGold" xml:space="preserve"><value>Gold</value><comment>windows_app_icon_gold</comment></data>
+  <data name="WindowsAppIconGraphite" xml:space="preserve"><value>Graphite</value><comment>windows_app_icon_graphite</comment></data>
+  <data name="WindowsAppIconOriginal" xml:space="preserve"><value>Original</value><comment>windows_app_icon_original</comment></data>
+  <data name="WindowsAppIconRoseGold" xml:space="preserve"><value>Rose gold</value><comment>windows_app_icon_rose_gold</comment></data>
+  <data name="WindowsDevice" xml:space="preserve"><value>On this PC</value><comment>windows_device</comment></data>
+  <data name="WindowsCloseToTray" xml:space="preserve"><value>Close to the notification area</value><comment>windows_close_to_tray</comment></data>
+  <data name="WindowsTrayHint" xml:space="preserve"><value>Keep playback running when you close the window. Right-click the Nuvio icon to control playback or quit.</value><comment>windows_tray_hint</comment></data>
+  <data name="WindowsIconHint" xml:space="preserve"><value>Save changes the window icon. Update matching Desktop and Start menu shortcuts separately with the selected icon.</value><comment>windows_icon_hint</comment></data>
+  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>Update existing shortcuts</value><comment>windows_update_shortcuts</comment></data>
+  <data name="WindowsProfile" xml:space="preserve"><value>This profile</value><comment>windows_profile</comment></data>
+  <data name="WindowsDiscordSharing" xml:space="preserve"><value>Share activity on Discord</value><comment>windows_discord_sharing</comment></data>
+  <data name="WindowsDiscordHint" xml:space="preserve"><value>Show browsing, catalog titles, episode numbers and playback progress. Local files appear as “Local video”. Discord must be running on this PC.</value><comment>windows_discord_hint</comment></data>
+  <data name="WindowsDiscordId" xml:space="preserve"><value>Discord application ID</value><comment>windows_discord_id</comment></data>
+  <data name="WindowsDiscordPlaceholder" xml:space="preserve"><value>Public numeric ID</value><comment>windows_discord_placeholder</comment></data>
+  <data name="WindowsLastError" xml:space="preserve"><value>Last local error</value><comment>windows_last_error</comment></data>
+  <data name="WindowsRetention" xml:space="preserve"><value>Only the latest report is stored on this PC.</value><comment>windows_retention</comment></data>
+  <data name="WindowsClearReport" xml:space="preserve"><value>Clear report</value><comment>windows_clear_report</comment></data>
+  <data name="WindowsBadDiscordId" xml:space="preserve"><value>Enter the numeric application ID from Discord, or turn off sharing.</value><comment>windows_bad_discord_id</comment></data>
+  <data name="WindowsSettingsFailed" xml:space="preserve"><value>Could not apply these Windows settings. Check access to the app folder.</value><comment>windows_settings_failed</comment></data>
+  <data name="WindowsShortcutsDenied" xml:space="preserve"><value>Updated %1$d. Windows denied access to a shortcut.</value><comment>windows_shortcuts_denied</comment></data>
+  <data name="WindowsShortcutsFailed" xml:space="preserve"><value>Updated %1$d. Some shortcuts could not be changed.</value><comment>windows_shortcuts_failed</comment></data>
+  <data name="WindowsShortcutsEmpty" xml:space="preserve"><value>No matching shortcuts for this installation.</value><comment>windows_shortcuts_empty</comment></data>
+  <data name="WindowsShortcutsUpdated" xml:space="preserve"><value>Updated %1$d shortcuts.</value><comment>windows_shortcuts_updated</comment></data>
+  <data name="WindowsClearFailed" xml:space="preserve"><value>Could not clear the local report.</value><comment>windows_clear_failed</comment></data>
+  <data name="WindowsProfileClosed" xml:space="preserve"><value>This profile has closed.</value><comment>windows_profile_closed</comment></data>
+  <data name="WindowsTrayUnavailable" xml:space="preserve"><value>The notification area is unavailable. Closing the window will exit Nuvio.</value><comment>windows_tray_unavailable</comment></data>
+  <data name="WindowsWindowError" xml:space="preserve"><value>Window error</value><comment>windows_window_error</comment></data>
+  <data name="WindowsTaskError" xml:space="preserve"><value>Background task error</value><comment>windows_task_error</comment></data>
+  <data name="WindowsProcessError" xml:space="preserve"><value>Application error</value><comment>windows_process_error</comment></data>
+  <data name="WindowsShortcutUpdated" xml:space="preserve"><value>Updated one shortcut.</value><comment>windows_shortcut_updated</comment></data>
 </root>
