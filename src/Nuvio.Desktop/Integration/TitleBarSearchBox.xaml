@@ -7,13 +7,34 @@
     <UserControl.KeyboardAccelerators>
         <KeyboardAccelerator Modifiers="Control" Key="F" Invoked="FocusSearch"/>
     </UserControl.KeyboardAccelerators>
-    <Grid Background="{ThemeResource LayerFillColorDefaultBrush}" CornerRadius="6" SizeChanged="Resize">
-        <TextBox x:Name="Query" MaxLength="256" MinWidth="0" Height="32" CornerRadius="6" Padding="34,5,6,5"
-                 AutomationProperties.AutomationId="SearchQuery" TextChanged="TextChanged" PreviewKeyDown="HandleKey"/>
-        <FontIcon x:Name="Magnifier" Glyph="&#xE721;" FontSize="14" IsTextScaleFactorEnabled="False" IsHitTestVisible="False"
-                  HorizontalAlignment="Left" Margin="11,0,0,0" AutomationProperties.AccessibilityView="Raw"/>
+    <Grid SizeChanged="Resize">
+        <TextBox x:Name="Query" MaxLength="256" MinWidth="0" Height="32"
+                 CornerRadius="16" BorderThickness="1" Padding="36,5,12,5"
+                 FontFamily="{StaticResource BodyFace}" FontSize="14"
+                 Background="{StaticResource ElevatedSurface}" BorderBrush="{StaticResource FineBorder}"
+                 Foreground="{StaticResource PrimaryText}" PlaceholderForeground="{StaticResource SecondaryText}"
+                 AutomationProperties.AutomationId="SearchQuery" AutomationProperties.AcceleratorKey="Ctrl+F"
+                 GotFocus="FocusChanged" LostFocus="FocusChanged" TextChanged="TextChanged" PreviewKeyDown="HandleKey">
+            <TextBox.Resources>
+                <StaticResource x:Key="TextControlBackgroundPointerOver" ResourceKey="PosterSurface"/>
+                <StaticResource x:Key="TextControlBorderBrushPointerOver" ResourceKey="MutedText"/>
+                <StaticResource x:Key="TextControlBackgroundFocused" ResourceKey="Surface"/>
+                <StaticResource x:Key="TextControlBorderBrushFocused" ResourceKey="Accent"/>
+                <Thickness x:Key="TextControlBorderThemeThicknessFocused">2</Thickness>
+            </TextBox.Resources>
+        </TextBox>
+        <FontIcon x:Name="Magnifier" Glyph="&#xE721;" FontSize="15" Foreground="{StaticResource SecondaryText}"
+                  IsTextScaleFactorEnabled="False" IsHitTestVisible="False" HorizontalAlignment="Left"
+                  Margin="13,0,0,0" AutomationProperties.AccessibilityView="Raw"/>
+        <Border x:Name="Shortcut" HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="Collapsed"
+                Margin="0,0,9,0" Padding="7,1" CornerRadius="6" IsHitTestVisible="False"
+                BorderThickness="1" BorderBrush="{StaticResource FineBorder}" Background="{StaticResource FieldSurface}">
+            <TextBlock Text="Ctrl + F" FlowDirection="LeftToRight" FontSize="11" FontFamily="{StaticResource StrongFace}"
+                       Foreground="{StaticResource SecondaryText}" AutomationProperties.AccessibilityView="Raw"/>
+        </Border>
         <ProgressBar Visibility="{Binding SearchProgress, FallbackValue=Collapsed, TargetNullValue=Collapsed}"
-                     IsIndeterminate="True" VerticalAlignment="Bottom" IsHitTestVisible="False" Margin="6,0"
+                     IsIndeterminate="True" VerticalAlignment="Bottom" IsHitTestVisible="False" Margin="20,0,20,2"
+                     Foreground="{StaticResource Accent}"
                      AutomationProperties.Name="{loc:Label Key=ComposeNavSearch}"/>
     </Grid>
 </UserControl>

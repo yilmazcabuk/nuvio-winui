@@ -10,14 +10,38 @@ namespace Nuvio.Desktop;
 public sealed partial class TitleBarSearchBox : UserControl
 {
     private ITitleBarSearch? target;
+    private readonly TextBlock hint = new();
 
-    public TitleBarSearchBox() => InitializeComponent();
+    public TitleBarSearchBox()
+    {
+        InitializeComponent();
+        hint.FontFamily = Query.FontFamily;
+        hint.FontSize = Query.FontSize;
+    }
 
     private void Resize(object sender, SizeChangedEventArgs args)
     {
         var compact = args.NewSize.Width < 160;
         Magnifier.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
-        Query.Padding = new Thickness(compact ? 8 : 34, 5, 6, 5);
+        Query.Padding = new Thickness(compact ? 12 : 36, 5, 12, 5);
+        UpdateShortcut();
+    }
+
+    private void FocusChanged(object sender, RoutedEventArgs args) => UpdateShortcut();
+
+    private void UpdateShortcut()
+    {
+        // The shortcut is a hint. Give localized text, the caret and the native Clear button priority.
+        var scale = DesktopMotion.SystemSettings.TextScaleFactor;
+        var show = Query.FocusState == FocusState.Unfocused && Query.Text.Length == 0 &&
+            Query.PlaceholderText.Length > 0 && ActualWidth >= 280 * scale;
+        if (show)
+        {
+            if (hint.Text != Query.PlaceholderText) hint.Text = Query.PlaceholderText;
+            hint.Measure(new global::Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+            show = hint.DesiredSize.Width + Query.Padding.Left + 84 * scale <= ActualWidth;
+        }
+        Shortcut.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
     }
 
     internal void SetTarget(ITitleBarSearch? page)
@@ -36,10 +60,12 @@ public sealed partial class TitleBarSearchBox : UserControl
             AutomationProperties.SetName(Query, placeholder);
         }
         if (Query.Text != (page?.SearchText ?? "")) Query.Text = page?.SearchText ?? "";
+        UpdateShortcut();
     }
 
     private void TextChanged(object sender, TextChangedEventArgs args)
     {
+        UpdateShortcut();
         // Restoring a page's query must not restart a catalog request or change its scroll position.
         if (target != null && target.SearchText != Query.Text) target.Search(Query.Text);
     }

@@ -38,6 +38,19 @@ public sealed partial class HomeView
         {
             await ready.Task.WaitAsync(TimeSpan.FromSeconds(10));
             await Settle();
+            var shortcut = (Border)search.FindName("Shortcut");
+            host.Full.Focus(FocusState.Programmatic);
+            await Settle();
+            Check(shortcut.Visibility == Visibility.Visible && !shortcut.IsHitTestVisible &&
+                new TextBoxAutomationPeer(query).GetAcceleratorKey() == "Ctrl+F",
+                "The empty search shows its keyboard shortcut without intercepting clicks");
+            search.Width = 180;
+            await Settle();
+            Check(shortcut.Visibility == Visibility.Collapsed &&
+                new TextBoxAutomationPeer(query).GetName() == host.SearchPlaceholder,
+                "Compact search keeps the full accessible name and makes room for the query");
+            search.Width = 360;
+            await Settle();
             var desktop = TitleBarLayout.SearchBounds(1268, 64, 1066);
             var compact = TitleBarLayout.SearchBounds(376, 56, 174);
             Check(desktop.X + desktop.Width / 2 == 634 && desktop.Width == 480 &&
@@ -60,8 +73,12 @@ public sealed partial class HomeView
                 host.Navigation.ActualWidth == 464 && host.Avatar.ActualWidth == 48 &&
                 host.Library.Margin.Top >= host.Navigation.Margin.Top + host.Navigation.ActualHeight,
                 $"Discover focuses the title-bar query ({host.Navigation.ActualWidth})");
+            Check(shortcut.Visibility == Visibility.Collapsed, "The shortcut clears when search receives focus");
             query.Text = "example";
             await Settle();
+            host.Full.Focus(FocusState.Programmatic);
+            await Settle();
+            Check(shortcut.Visibility == Visibility.Collapsed, "A query keeps the editing area after focus moves away");
             Check(host.SearchText == "example" && host.Discover.Visibility == Visibility.Collapsed,
                 "A catalog query replaces Discover filters with search results");
             await Invoke(host.SearchTab);
