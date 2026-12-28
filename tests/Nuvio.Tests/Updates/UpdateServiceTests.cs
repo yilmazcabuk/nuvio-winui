@@ -35,8 +35,10 @@ public sealed class UpdateServiceTests
     public async Task RejectsIncompleteOrStaleOfferBeforeDownloading()
     {
         feed.Releases = [Release("0.1.46") with { Assets = [new("Nuvio-Windows-x64-0.1.46.msi", 300)] }];
-        await Assert.ThrowsAsync<UpdateException>(() => Service.CheckAsync(UpdateChannel.AllReleases));
-        await Assert.ThrowsAsync<UpdateException>(() => new UpdateService(feed, "0.1.47").DownloadAsync(Offer));
+        var missing = await Assert.ThrowsAsync<UpdateException>(() => Service.CheckAsync(UpdateChannel.AllReleases));
+        Assert.Equal(UpdateFailure.InvalidRelease, missing.Reason);
+        var stale = await Assert.ThrowsAsync<UpdateException>(() => new UpdateService(feed, "0.1.47").DownloadAsync(Offer));
+        Assert.Equal(UpdateFailure.Incompatible, stale.Reason);
         Assert.Empty(feed.Events);
     }
 
@@ -62,7 +64,9 @@ public sealed class UpdateServiceTests
         using var verified = await Service.DownloadAsync(Offer);
         var flushed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var installing = verified.InstallAsync(feed, _ => { feed.Events.Add("saving"); return flushed.Task; });
-        await Assert.ThrowsAsync<UpdateException>(() => verified.InstallAsync(feed, _ => Task.CompletedTask));
+        var duplicate = await Assert.ThrowsAsync<UpdateException>(() =>
+            verified.InstallAsync(feed, _ => Task.CompletedTask));
+        Assert.Equal(UpdateFailure.Recheck, duplicate.Reason);
         verified.Dispose();
         Assert.Equal(["download", "saving"], feed.Events);
         flushed.SetResult();
@@ -76,8 +80,47 @@ public sealed class UpdateServiceTests
         using var verified = await Service.DownloadAsync(Offer);
         var error = await Assert.ThrowsAsync<UpdateException>(() =>
             verified.InstallAsync(feed, _ => throw new IOException("private")));
+        Assert.Equal(UpdateFailure.Save, error.Reason);
         Assert.DoesNotContain("private", error.Message);
         Assert.Equal(["download", "discard"], feed.Events);
+    }
+
+    [Fact]
+    public async Task ProfileChangePreservesTheOriginalReasonDuringFlush()
+    {
+        using var verified = await Service.DownloadAsync(Offer);
+        var error = await Assert.ThrowsAsync<UpdateException>(() =>
+            verified.InstallAsync(feed, _ => throw new UpdateException(UpdateFailure.ProfileChanged, "Profile changed.")));
+        Assert.Equal(UpdateFailure.ProfileChanged, error.Reason);
+        Assert.Equal(["download", "discard"], feed.Events);
+    }
+
+    [Theory]
+    [InlineData(true, UpdateFailure.Publisher)]
+    [InlineData(false, UpdateFailure.Start)]
+    public async Task UnexpectedInstallerErrorsIdentifyTheStageWithoutExposingPrivateDetails(
+        bool failVerification, UpdateFailure expected)
+    {
+        using var verified = await Service.DownloadAsync(Offer);
+        var saved = false;
+        var error = await Assert.ThrowsAsync<UpdateException>(() =>
+            verified.InstallAsync(new FaultedInstaller(failVerification), _ =>
+            {
+                saved = true;
+                return Task.CompletedTask;
+            }));
+        Assert.Equal(!failVerification, saved);
+        Assert.Equal(expected, error.Reason);
+        Assert.DoesNotContain("private", error.Message);
+        Assert.Equal(["download", "discard"], feed.Events);
+    }
+
+    private sealed class FaultedInstaller(bool failVerification) : IUpdateInstaller
+    {
+        public Task VerifyAsync(string path, CancellationToken ct) =>
+            failVerification ? Task.FromException(new IOException("private")) : Task.CompletedTask;
+        public Task StartAsync(string path, CancellationToken ct) =>
+            Task.FromException(new IOException("private"));
     }
 
     [Fact]
@@ -95,7 +138,8 @@ public sealed class UpdateServiceTests
     {
         using var verified = await Service.DownloadAsync(Offer);
         feed.FailLaunch = true;
-        await Assert.ThrowsAsync<UpdateException>(() => verified.InstallAsync(feed, _ => Task.CompletedTask));
+        var error = await Assert.ThrowsAsync<UpdateException>(() => verified.InstallAsync(feed, _ => Task.CompletedTask));
+        Assert.Equal(UpdateFailure.Start, error.Reason);
         Assert.Equal(["download", "launch", "discard"], feed.Events);
     }
 
@@ -111,8 +155,9 @@ public sealed class UpdateServiceTests
         using var verified = await Service.DownloadAsync(Offer);
         feed.ClientIdentity = client == null ? null : Convert.FromHexString(client);
         feed.PackageIdentity = package == null ? null : Convert.FromHexString(package);
-        await Assert.ThrowsAsync<UpdateException>(() =>
+        var error = await Assert.ThrowsAsync<UpdateException>(() =>
             verified.InstallAsync(feed, _ => { feed.Events.Add("saving"); return Task.CompletedTask; }));
+        Assert.Equal(UpdateFailure.Publisher, error.Reason);
         Assert.Equal(["download", "discard"], feed.Events);
     }
 

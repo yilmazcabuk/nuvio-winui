@@ -43,6 +43,18 @@ public sealed class UpdateCenterTests
     }
 
     [Fact]
+    public async Task StaleChannelOfferRequiresANewCheckBeforeDownloading()
+    {
+        var center = new UpdateCenter(new UpdateService(new Feed(), "0.1.44-beta"), new Settings(), "0.1.44-beta");
+        await center.CheckAsync(true, default);
+        var previous = Assert.IsType<DesktopUpdate>(center.Notice);
+        center.Save(center.Preferences.Select(UpdateChannel.Stable));
+        var error = await Assert.ThrowsAsync<UpdateException>(() =>
+            center.DownloadAsync(previous, new Progress<double>(), default));
+        Assert.Equal(UpdateFailure.Recheck, error.Reason);
+    }
+
+    [Fact]
     public async Task PreviousChannelCannotPublishLateOrReplaceANewerCheck()
     {
         var feed = new Feed { Wait = new(TaskCreationOptions.RunContinuationsAsynchronously) };
