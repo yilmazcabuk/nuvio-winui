@@ -63,6 +63,80 @@ public sealed class CatalogIdentityTests : IDisposable
         Assert.False(wire.TryGetProperty("catalog_type", out _));
     }
 
+    [Fact]
+    public async Task EnabledCatalogArtworkSupplementsSavedMetadataWithoutChangingPlaybackOrStorage()
+    {
+        var saved = Saved();
+        var show = new LibraryTitle("Show:1", "SeRiEs", "Saved series")
+        {
+            Background = "https://old.example/back", Poster = "https://old.example/cover"
+        };
+        await saved.AddAsync(show);
+        var library = Library();
+        var session = library.CatalogPlayback(show, stream, episode).Session;
+        var checkpoint = PlaybackProgress.Capture(session, 9_000, 180_000, false, 1)!;
+        await new JsonPlaybackProgressStore(profile.FullName).UpsertAsync(1, _ => checkpoint, default);
+
+        var fresh = new LibraryTitle(show.ContentId, "series", "Catalog name")
+        {
+            Background = "https://new.example/back", Poster = "https://new.example/cover"
+        };
+        var ignored = fresh with { Background = "https://other.example/back", Poster = "https://other.example/cover" };
+        var store = new Snapshot(
+            [ignored with { ContentType = "movie" }, ignored with { ContentId = "show:1" },
+             show with { Background = show.Poster, Poster = " " }],
+            new SavedCatalog("https://disabled.example/manifest.json", [ignored]) { Enabled = false },
+            new SavedCatalog("https://enabled.example/manifest.json", [fresh, ignored]));
+        using var provider = new AddonStreamProvider(new NoNetwork());
+        var catalog = new ProfileCatalog(new(provider), store);
+        await catalog.RestoreAsync();
+        var page = await library.LoadProfileAsync(catalog, saved, [], default);
+        var entry = Assert.Single(page, item => item.InLibrary);
+        Assert.Equal(fresh.Background, entry.CatalogBackdrop);
+        Assert.Equal(fresh.Poster, entry.CatalogPoster);
+        Assert.Equal(show.Name, entry.Title.Name);
+        Assert.Equal(show.Background, entry.Title.Background);
+        Assert.Equal(show.Poster, Assert.Single(await saved.ListAsync()).Poster);
+        Assert.Equal(checkpoint, entry.Progress);
+        Assert.Same(entry, Assert.Single(LibraryQuery.ContinueWatching(page)));
+    }
+
+    [Fact]
+    public async Task DuplicateCatalogRowsFillMissingArtworkIndependentlyInProviderOrder()
+    {
+        var first = new LibraryTitle("show", "series", "First");
+        var other = first with { Name = "Other", Background = "https://art.example/back" };
+        var last = first with { Poster = "https://art.example/cover" };
+        using var provider = new AddonStreamProvider(new NoNetwork());
+        var catalog = new ProfileCatalog(new(provider), new Snapshot([first, other, last]));
+        await catalog.RestoreAsync();
+        var entry = Assert.Single(await Library().LoadProfileAsync(catalog, Saved(), [], default));
+        Assert.False(entry.InLibrary);
+        Assert.Same(first, entry.Title);
+        Assert.Equal(other.Background, entry.CatalogBackdrop);
+        Assert.Equal(last.Poster, entry.CatalogPoster);
+    }
+
+    [Fact]
+    public async Task AlreadyShownOrBlankImagesDoNotCreateFallbackRequests()
+    {
+        var first = new LibraryTitle("movie", "movie", "Film")
+        {
+            Poster = "https://art.example/cover", Background = "https://art.example/back"
+        };
+        var repeat = first with { Background = " " + first.Background, Poster = first.Background };
+        using var provider = new AddonStreamProvider(new NoNetwork());
+        var catalog = new ProfileCatalog(new(provider), new Snapshot([repeat, first with { Background = " " }]));
+        await catalog.RestoreAsync();
+        var entry = Assert.Single(await Library().LoadProfileAsync(catalog, Saved(), [first], default));
+        Assert.Same(first, entry.Title);
+        Assert.Null(entry.CatalogBackdrop);
+        Assert.Null(entry.CatalogPoster);
+    }
+
+    private SavedLibraryService Saved() =>
+        new(new ProtectedLibraryStore(profile.FullName, bytes => bytes, bytes => bytes), 1, TimeProvider.System);
+
     [Theory]
     [InlineData("local")]
     [InlineData("radio")]
@@ -91,10 +165,10 @@ public sealed class CatalogIdentityTests : IDisposable
             throw new Xunit.Sdk.XunitException("No network request is expected.");
     }
 
-    private sealed class Snapshot(IReadOnlyList<LibraryTitle> titles) : IProfileCatalogStore
+    private sealed class Snapshot(IReadOnlyList<LibraryTitle> titles, params SavedCatalog[] others) : IProfileCatalogStore
     {
         public Task<SavedCatalog?> ReadAsync(CancellationToken ct) =>
-            Task.FromResult<SavedCatalog?>(new("https://addon.example/manifest.json", titles));
+            Task.FromResult<SavedCatalog?>(new("https://addon.example/manifest.json", titles) { Others = others });
 
         public Task ReplaceAsync(SavedCatalog? catalog, CancellationToken ct) => throw new NotSupportedException();
     }

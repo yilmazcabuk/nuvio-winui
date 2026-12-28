@@ -9,6 +9,9 @@ namespace Nuvio.Application.Library;
 public sealed record LibraryEntry(LibraryTitle Title, LocalVideo? File, PlaybackProgress? Progress)
 {
     public bool InLibrary { get; init; } = true;
+    // Display-only alternatives. The original title remains authoritative for sync and playback.
+    public string? CatalogBackdrop { get; internal init; }
+    public string? CatalogPoster { get; internal init; }
     public bool WasWatched => Progress is { IsCompleted: true } or { Watched: not null };
     public bool CanToggleHistory => CanResume || Progress is { HistoryOnly: true, IsCompleted: false };
     public bool CanResume => !HasNextUp && Progress is { IsCompleted: false, HistoryOnly: false }
@@ -44,7 +47,8 @@ public sealed class BrowseLibrary(LocalLibraryService files, PlaybackProgressSer
         ct.ThrowIfCancellationRequested();
         var titles = await collection;
         if (fixtures.Count != 0) titles = [.. fixtures, .. titles];
-        return Project(await local, await history, titles, catalog.Discover(titles));
+        var discovered = catalog.Discover(titles, out var matches);
+        return Project(await local, await history, titles, discovered, matches);
     }
 
     public async Task<IReadOnlyList<LibraryEntry>> LoadAsync(
@@ -99,7 +103,12 @@ public sealed class BrowseLibrary(LocalLibraryService files, PlaybackProgressSer
 
     public static IReadOnlyList<LibraryEntry> Project(IReadOnlyList<LocalVideo> files,
         IReadOnlyList<PlaybackProgress> history, IReadOnlyList<LibraryTitle> titles,
-        IReadOnlyList<LibraryTitle>? discovered = null)
+        IReadOnlyList<LibraryTitle>? discovered = null) =>
+        Project(files, history, titles, discovered, null);
+
+    private static IReadOnlyList<LibraryEntry> Project(IReadOnlyList<LocalVideo> files,
+        IReadOnlyList<PlaybackProgress> history, IReadOnlyList<LibraryTitle> titles,
+        IReadOnlyList<LibraryTitle>? discovered, Dictionary<(string Type, string Id), CatalogMatch>? matches)
     {
         // A cloud ID and an unrelated local path may share display text. Never join them by title.
         var latest = new Dictionary<string, PlaybackProgress>(StringComparer.OrdinalIgnoreCase);
@@ -148,10 +157,13 @@ public sealed class BrowseLibrary(LocalLibraryService files, PlaybackProgressSer
         LibraryEntry CatalogEntry(LibraryTitle title, bool saved)
         {
             var key = title.CatalogKey();
+            var match = key is { } identity && matches != null ? matches.GetValueOrDefault(identity) : default;
             var episodes = key is ("series", _) ? series.GetValueOrDefault(title.ContentId) : null;
             return new LibraryEntry(title, null, key is { } id ? catalog.GetValueOrDefault(id) : null)
             {
                 InLibrary = saved,
+                CatalogBackdrop = match.Backdrop,
+                CatalogPoster = match.Poster,
                 PlayedViaAlias = aliases?.Contains(title.ContentId) == true,
                 Episodes = episodes,
                 Completion = episodes == null ? null : NextUp.From(episodes.Values)

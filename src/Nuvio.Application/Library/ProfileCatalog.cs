@@ -6,6 +6,19 @@ namespace Nuvio.Application.Library;
 
 public sealed record CatalogSlice(string Type, string Id, int Count);
 
+internal readonly record struct CatalogMatch(LibraryTitle Primary, string? Backdrop = null, string? Poster = null)
+{
+    // Keep provider order, but skip blank and repeated URLs so a later row can fill either slot.
+    public CatalogMatch Include(LibraryTitle other) => this with
+    {
+        Backdrop = Backdrop ?? Alternative(other.Background),
+        Poster = Poster ?? Alternative(other.Poster)
+    };
+
+    private string? Alternative(string? url) => url?.Trim() is { Length: > 0 } value &&
+        value != Primary.Background?.Trim() && value != Primary.Poster?.Trim() ? value : null;
+}
+
 public sealed class SavedCatalog(string manifest, IReadOnlyList<LibraryTitle> titles)
 {
     public string Manifest { get; } = manifest;
@@ -84,14 +97,31 @@ public sealed partial class ProfileCatalog(StreamDiscoveryService streams, IProf
         await SaveAsync([], ct).ConfigureAwait(false);
     }
 
-    public IReadOnlyList<LibraryTitle> Discover(IReadOnlyList<LibraryTitle> library)
+    public IReadOnlyList<LibraryTitle> Discover(IReadOnlyList<LibraryTitle> library) => Discover(library, out _);
+
+    internal IReadOnlyList<LibraryTitle> Discover(IReadOnlyList<LibraryTitle> library,
+        out Dictionary<(string Type, string Id), CatalogMatch> matches)
     {
+        matches = [];
         if (Current == null) return [];
         // Preserve the user's own metadata and ordering for titles returned by both sources.
-        var keys = new HashSet<(string Type, string Id)>();
         foreach (var item in library)
-            if (item.CatalogKey() is { } key) keys.Add(key);
-        return Installed.Where(addon => addon.Enabled).SelectMany(addon => addon.Titles)
-            .Where(title => title.CatalogKey() is { } key && keys.Add(key)).ToArray();
+            if (item.CatalogKey() is { } key) matches.TryAdd(key, new(item));
+        var discovered = new List<LibraryTitle>();
+        foreach (var provider in Installed)
+        {
+            if (!provider.Enabled) continue;
+            foreach (var title in provider.Titles)
+            {
+                if (title.CatalogKey() is not { } key) continue;
+                if (matches.TryGetValue(key, out var existing)) matches[key] = existing.Include(title);
+                else
+                {
+                    matches.Add(key, new(title));
+                    discovered.Add(title);
+                }
+            }
+        }
+        return discovered;
     }
 }
