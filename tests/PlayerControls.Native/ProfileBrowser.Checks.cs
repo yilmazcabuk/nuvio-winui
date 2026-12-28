@@ -169,7 +169,7 @@ internal sealed partial class ProfileBrowser
                 ProfileAppearance.ApplyContrast(key => (key is UIElementType.Window or UIElementType.HighlightText) == light
                     ? Microsoft.UI.Colors.White : Microsoft.UI.Colors.Black);
                 Check(Ratio("PrimaryText", "Surface") >= 20 && Ratio("FineBorder", "FieldSurface") >= 20 &&
-                    Ratio("PlayerInk", "PlayerButtonSurface") >= 20 && Ratio("PlayerSelectionInk", "GlassSelection") >= 20 &&
+                    Ratio("PlayerInk", "PlayerControlsSurface") >= 20 && Ratio("PlayerSelectionInk", "PlayerSelection") >= 20 &&
                     Ratio("PrimaryText", "ArtworkCaption") >= 20 && Ratio("ErrorText", "ElevatedSurface") >= 20 && Ratio("SelectionForeground", "Selection") >= 20,
                     $"System contrast pairs for {(light ? "light" : "dark")} surfaces");
             }

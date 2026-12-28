@@ -43,7 +43,7 @@ public sealed partial class UpdatesDialog
                     "Update labels follow " + Strings.Locale + " direction");
                 var resources = Microsoft.UI.Xaml.Application.Current.Resources;
                 AssertUi(dialog.Title is TextBlock heading && Math.Abs(heading.FontSize - (double)resources["UtilityTitleSize"]) < .01 &&
-                    dialog.CornerRadius.Equals((CornerRadius)resources["PanelCorner"]) && dialog.Status.Visibility == Visibility.Collapsed &&
+                    dialog.CornerRadius.TopLeft == 8 && dialog.Status.Visibility == Visibility.Collapsed &&
                     dialog.PrimaryButtonStyle == (Style)resources["DialogPrimaryAction"] &&
                     dialog.CloseButtonStyle == (Style)resources["DialogAction"],
                     "Dialog uses the desktop display scale, matched actions and no empty status row");

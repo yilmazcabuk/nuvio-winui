@@ -22,7 +22,6 @@
     </Style>
     <Style x:Key="FieldLabel" TargetType="TextBlock" BasedOn="{StaticResource BodyText}">
         <Setter Property="FontFamily" Value="{StaticResource StrongFace}"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="FontSize" Value="{StaticResource LabelSize}"/>
     </Style>
     <Style x:Key="ItemTitle" TargetType="TextBlock" BasedOn="{StaticResource FieldLabel}">
@@ -31,12 +30,11 @@
         <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
     </Style>
     <Style x:Key="GroupHeading" TargetType="TextBlock" BasedOn="{StaticResource FieldLabel}">
+        <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="FontSize" Value="{StaticResource GroupHeadingSize}"/>
         <Setter Property="AutomationProperties.HeadingLevel" Value="Level2"/>
     </Style>
     <Style x:Key="SectionHeading" TargetType="TextBlock" BasedOn="{StaticResource GroupHeading}">
-        <Setter Property="FontFamily" Value="{StaticResource DisplayFace}"/>
-        <Setter Property="FontWeight" Value="Bold"/>
         <Setter Property="FontSize" Value="{StaticResource SectionHeadingSize}"/>
     </Style>
     <Style x:Key="EmptyHeading" TargetType="TextBlock" BasedOn="{StaticResource SectionHeading}">
@@ -47,7 +45,6 @@
     </Style>
     <Style x:Key="DialogHeading" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource DisplayFace}"/>
-        <Setter Property="FontWeight" Value="Bold"/>
         <Setter Property="FontSize" Value="{StaticResource UtilityTitleSize}"/>
         <Setter Property="TextWrapping" Value="Wrap"/>
         <Setter Property="AutomationProperties.HeadingLevel" Value="Level1"/>
@@ -60,6 +57,7 @@
     </Style>
     <Style x:Key="CatalogHeading" TargetType="TextBlock" BasedOn="{StaticResource DialogHeading}">
         <Setter Property="FontSize" Value="{StaticResource CatalogHeadingSize}"/>
+        <Setter Property="FontWeight" Value="Bold"/>
         <Setter Property="TextWrapping" Value="NoWrap"/>
         <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
     </Style>

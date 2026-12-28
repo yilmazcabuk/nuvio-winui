@@ -22,7 +22,6 @@ public sealed partial class TitleBarSearchBox : UserControl
 
     private void Resize(object sender, SizeChangedEventArgs args)
     {
-        Query.CornerRadius = new CornerRadius(args.NewSize.Height / 2);
         var compact = args.NewSize.Width < 160;
         Magnifier.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
         Query.Padding = new Thickness(compact ? 12 : 36, 5, 12, 5);

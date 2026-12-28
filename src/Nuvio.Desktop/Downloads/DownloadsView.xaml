@@ -30,38 +30,36 @@
         </DataTemplate>
     </UserControl.Resources>
     <Grid RowDefinitions="Auto,Auto,*" Padding="{StaticResource PagePadding}">
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceS}" SizeChanged="FitHeader">
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="{StaticResource SpaceS}" SizeChanged="FitHeader">
             <desktop:PageHeader x:Name="Header" Title="{loc:Label Key=ComposeSettingsRootDownloadsTitle}"/>
-            <StackPanel Grid.Column="1" Style="{StaticResource GlassToolbar}" Background="{StaticResource GlassQuiet}" VerticalAlignment="Center">
-                <Button x:Name="NewDownload" Style="{StaticResource IconButton}" Click="Add" AutomationProperties.Name="{loc:Label Key=WindowsAddDownload}"
-                        AutomationProperties.AutomationId="NewDownload" ToolTipService.ToolTip="{loc:Label Key=WindowsAddDownload}">
-                    <FontIcon Glyph="&#xE710;" FontSize="18"/>
-                </Button>
-                <Button x:Name="Fullscreen" Style="{StaticResource IconButton}" Click="Expand"
-                        AutomationProperties.Name="{loc:Label Key=TrailerEnterFullscreen}" ToolTipService.ToolTip="{loc:Label Key=ActionFullscreen, Shortcut=F11}">
-                    <Grid Width="24" Height="24">
-                        <Path x:Name="Enlarge" Data="M22 14Q22 22 20 22H14 M10 22Q2 22 2 20V14 M2 10Q2 2 4 2H10 M14 2Q22 2 22 4V10"
-                              Style="{StaticResource LineIcon}" Stroke="{StaticResource PrimaryText}"/>
-                        <Path x:Name="Reduce" Visibility="Collapsed" Data="M14 22Q14 14 16 14H22 M2 14Q10 14 10 16V22 M2 10Q10 10 10 8V2 M22 10Q14 10 14 8V2"
-                              Style="{StaticResource LineIcon}" Stroke="{StaticResource PrimaryText}"/>
-                    </Grid>
-                </Button>
-                <Button x:Name="ShowFolder" Style="{StaticResource IconButton}" Click="Reveal"
-                        AutomationProperties.Name="{loc:Label Key=DownloadsOpenDirectory}" ToolTipService.ToolTip="{loc:Label Key=DownloadsOpenDirectory}">
-                    <Path Data="M13 10H18 M2 7Q2 2 6 2H7C10 2 10 6 14 6H17Q22 6 22 11V15Q22 22 15 22H9Q2 22 2 15Z"
+            <Button x:Name="NewDownload" Grid.Column="1" Style="{StaticResource IconButton}" Click="Add" AutomationProperties.Name="{loc:Label Key=WindowsAddDownload}"
+                    AutomationProperties.AutomationId="NewDownload" ToolTipService.ToolTip="{loc:Label Key=WindowsAddDownload}">
+                <FontIcon Glyph="&#xE710;" FontSize="18"/>
+            </Button>
+            <Button Grid.Column="2" x:Name="Fullscreen" Style="{StaticResource IconButton}" Click="Expand"
+                    AutomationProperties.Name="{loc:Label Key=TrailerEnterFullscreen}" ToolTipService.ToolTip="{loc:Label Key=ActionFullscreen, Shortcut=F11}">
+                <Grid Width="24" Height="24">
+                    <Path x:Name="Enlarge" Data="M22 14Q22 22 20 22H14 M10 22Q2 22 2 20V14 M2 10Q2 2 4 2H10 M14 2Q22 2 22 4V10"
                           Style="{StaticResource LineIcon}" Stroke="{StaticResource PrimaryText}"/>
-                </Button>
-                <Button x:Name="MoreCommands" Style="{StaticResource IconButton}" Visibility="Collapsed"
-                        AutomationProperties.Name="{loc:Label Key=DetailsActionsMenuLabel}" ToolTipService.ToolTip="{loc:Label Key=DetailsActionsMenuLabel}">
-                    <Button.Flyout>
-                        <MenuFlyout>
-                            <MenuFlyoutItem x:Name="FullscreenItem" Text="{loc:Label Key=TrailerEnterFullscreen}" Click="Expand"/>
-                            <MenuFlyoutItem Text="{loc:Label Key=DownloadsOpenDirectory}" Click="Reveal"/>
-                        </MenuFlyout>
-                    </Button.Flyout>
-                    <FontIcon Glyph="&#xE712;" FontSize="18"/>
-                </Button>
-            </StackPanel>
+                    <Path x:Name="Reduce" Visibility="Collapsed" Data="M14 22Q14 14 16 14H22 M2 14Q10 14 10 16V22 M2 10Q10 10 10 8V2 M22 10Q14 10 14 8V2"
+                          Style="{StaticResource LineIcon}" Stroke="{StaticResource PrimaryText}"/>
+                </Grid>
+            </Button>
+            <Button Grid.Column="3" x:Name="ShowFolder" Style="{StaticResource IconButton}" Click="Reveal"
+                    AutomationProperties.Name="{loc:Label Key=DownloadsOpenDirectory}" ToolTipService.ToolTip="{loc:Label Key=DownloadsOpenDirectory}">
+                <Path Data="M13 10H18 M2 7Q2 2 6 2H7C10 2 10 6 14 6H17Q22 6 22 11V15Q22 22 15 22H9Q2 22 2 15Z"
+                      Style="{StaticResource LineIcon}" Stroke="{StaticResource PrimaryText}"/>
+            </Button>
+            <Button Grid.Column="2" x:Name="MoreCommands" Style="{StaticResource IconButton}" Visibility="Collapsed"
+                    AutomationProperties.Name="{loc:Label Key=DetailsActionsMenuLabel}" ToolTipService.ToolTip="{loc:Label Key=DetailsActionsMenuLabel}">
+                <Button.Flyout>
+                    <MenuFlyout>
+                        <MenuFlyoutItem x:Name="FullscreenItem" Text="{loc:Label Key=TrailerEnterFullscreen}" Click="Expand"/>
+                        <MenuFlyoutItem Text="{loc:Label Key=DownloadsOpenDirectory}" Click="Reveal"/>
+                    </MenuFlyout>
+                </Button.Flyout>
+                <FontIcon Glyph="&#xE712;" FontSize="18"/>
+            </Button>
         </Grid>
         <InfoBar Grid.Row="1" x:Name="Alert" Severity="Error"/>
         <ScrollViewer Grid.Row="2" x:Name="Empty" VerticalContentAlignment="Center" Visibility="Collapsed">

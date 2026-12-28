@@ -39,10 +39,9 @@
             <Grid ColumnDefinitions="Auto,*" Margin="24,18,24,0" ColumnSpacing="{StaticResource SpaceM}">
                 <Image FlowDirection="LeftToRight" x:Name="CompactLogo" Visibility="Collapsed" Height="32" Width="101"
                        Source="ms-appx:///Assets/Wordmark.png" AutomationProperties.Name="Nuvio"/>
-                <Button x:Name="ServerPicker" Grid.Column="1" Style="{StaticResource GlassButton}" HorizontalAlignment="Right" MaxWidth="308"
-                        HorizontalContentAlignment="Stretch" CornerRadius="{StaticResource RoundCorner}"
-                        Height="{StaticResource CommandHeight}" Padding="16,0" Background="{StaticResource GlassQuiet}"
-                        FontSize="{StaticResource UtilityBodySize}"
+                <Button x:Name="ServerPicker" Grid.Column="1" Style="{StaticResource SubtleButtonStyle}" HorizontalAlignment="Right" MaxWidth="308"
+                        HorizontalContentAlignment="Stretch" CornerRadius="{StaticResource UtilityOverlayCorner}"
+                        Height="{StaticResource CommandHeight}" Padding="10,0" Foreground="{StaticResource SecondaryText}"
                         AutomationProperties.AutomationId="ServerConnection" AutomationProperties.Name="{Binding ServerLabel}"
                         ToolTipService.ToolTip="{loc:Label Key=WindowsServerConnection}" IsEnabled="{Binding Available}" Click="ChangeServer">
                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource SpaceS}">
@@ -61,7 +60,7 @@
                     <TextBlock Text="{Binding Subtitle}" Style="{StaticResource SupportingText}" Margin="0,6,0,24"/>
                     <StackPanel x:Name="LinkPanel" Visibility="{Binding ShowLinkStatus}" Spacing="12" Margin="0,4,0,16">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Visibility="{Binding ShowCode}">
-                            <TextBlock x:Name="DeviceCode" Text="{Binding LinkCode}" FontFamily="{StaticResource DisplayFace}" FontWeight="SemiBold"
+                            <TextBlock x:Name="DeviceCode" Text="{Binding LinkCode}" FontFamily="{StaticResource StrongFace}"
                                        FlowDirection="LeftToRight" IsTextSelectionEnabled="True" TextWrapping="Wrap"
                                        VerticalAlignment="Center" FontSize="26" AutomationProperties.AutomationId="LinkCode"/>
                             <Button Grid.Column="1" Style="{StaticResource DialogAction}" Click="CopyCode" Padding="16,0"

@@ -7,14 +7,26 @@
     Style="{StaticResource NuvioPage}"
     IsTabStop="True" Loaded="ViewLoaded" PreviewKeyDown="NavigateBack" PointerPressed="HandleMouseButton"
     SizeChanged="UpdateLayoutMetrics">
+    <UserControl.Resources>
+        <Style x:Key="HeroAction" TargetType="Button" BasedOn="{StaticResource IconButton}">
+            <Setter Property="Height" Value="{StaticResource ButtonHeight}"/>
+            <Setter Property="Width" Value="{StaticResource ButtonHeight}"/>
+            <Setter Property="Margin" Value="12,0,0,0"/>
+            <Setter Property="CornerRadius" Value="28"/>
+            <Setter Property="Background" Value="{StaticResource ArtworkCaption}"/>
+        </Style>
+    </UserControl.Resources>
     <Grid x:Name="Scene" Margin="{Binding BackdropMargin, Source={StaticResource TitleBarLayout}}">
         <art:CoverImage x:Name="Backdrop" DecodeWidth="1920"/>
         <Border IsHitTestVisible="False">
             <Border.Background>
-                <LinearGradientBrush x:Name="TitleShade" StartPoint="0,0" EndPoint="1,0">
-                    <GradientStop Offset="0" Color="#E60C1422"/>
-                    <GradientStop Offset="0.6" Color="#BD0C1422"/>
-                    <GradientStop Offset="1" Color="#000C1422"/>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Offset="0" Color="#0D0D0D"/>
+                    <GradientStop Offset="0.12" Color="#FA0D0D0D"/>
+                    <GradientStop Offset="0.34" Color="#D10D0D0D"/>
+                    <GradientStop Offset="0.62" Color="#590D0D0D"/>
+                    <GradientStop Offset="0.86" Color="#0F0D0D0D"/>
+                    <GradientStop Offset="1" Color="#000D0D0D"/>
                 </LinearGradientBrush>
             </Border.Background>
         </Border>
@@ -28,15 +40,15 @@
             </Border.Background>
         </Border>
         <Grid RowDefinitions="Auto,*" Padding="{Binding Inset, Source={StaticResource TitleBarLayout}}">
-            <StackPanel x:Name="TrailerControls" Style="{StaticResource GlassToolbar}" HorizontalAlignment="Right"
-                        Margin="0,24,28,16" Visibility="Collapsed">
-                <Button x:Name="TrailerToggle" Style="{StaticResource FilterPill}" Background="Transparent" BorderThickness="0"
-                        FontWeight="SemiBold" Content="{loc:Label Key=DetailTabTrailer}" Click="ToggleTrailer"/>
-                <Button x:Name="TrailerSound" Style="{StaticResource IconButton}" Click="TrailerVolume" Visibility="Collapsed">
+            <StackPanel x:Name="TrailerControls" Orientation="Horizontal" HorizontalAlignment="Right"
+                        Margin="0,32,28,16" Spacing="{StaticResource SpaceXS}" Visibility="Collapsed" Padding="4" CornerRadius="26" Background="{StaticResource ArtworkCaption}">
+                <Button x:Name="TrailerToggle" Style="{StaticResource FilterPill}" Height="44" Content="{loc:Label Key=DetailTabTrailer}" Click="ToggleTrailer"/>
+                <Button x:Name="TrailerSound" Style="{StaticResource IconButton}" Click="TrailerVolume"
+                        Visibility="Collapsed" Width="44" Height="44">
                     <FontIcon x:Name="TrailerSoundIcon" FontSize="18"/>
                 </Button>
                 <Button x:Name="TrailerStop" Style="{StaticResource IconButton}" Click="CloseTrailer"
-                        AutomationProperties.Name="{loc:Label Key=TrailerClose}" Visibility="Collapsed">
+                        AutomationProperties.Name="{loc:Label Key=TrailerClose}" Visibility="Collapsed" Width="44" Height="44">
                     <FontIcon Glyph="&#xE711;" FontSize="16"/>
                 </Button>
             </StackPanel>
@@ -49,10 +61,10 @@
                         <Border Background="{StaticResource BackdropScrim}" IsHitTestVisible="False"
                                 CornerRadius="{StaticResource UtilityOverlayCorner}" Margin="-8"/>
                         <StackPanel>
-                            <TextBlock x:Name="Heading" Style="{StaticResource MediaHeading}" MaxLines="0"/>
-                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{StaticResource SpaceM}" Margin="0,20,0,0" HorizontalAlignment="Left">
-                                <TextBlock x:Name="Metadata" Style="{StaticResource MediaMetadata}" TextWrapping="Wrap"/>
-                                <StackPanel x:Name="Rating" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Spacing="5"
+                            <TextBlock x:Name="Heading" Style="{StaticResource MediaHeading}"/>
+                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceL}" Margin="0,20,0,0">
+                                <TextBlock x:Name="Metadata" Style="{StaticResource MediaMetadata}"/>
+                                <StackPanel x:Name="Rating" Orientation="Horizontal" VerticalAlignment="Center" Spacing="5"
                                             Visibility="Collapsed">
                                     <Border Background="#F5C518" CornerRadius="3" Padding="4,0">
                                         <TextBlock Text="IMDb" Foreground="#101010" FontWeight="Bold"
@@ -60,13 +72,12 @@
                                     </Border>
                                     <TextBlock x:Name="RatingValue" Foreground="{StaticResource ImdbRatingText}" Style="{StaticResource MediaMetadata}"/>
                                 </StackPanel>
-                                <StackPanel x:Name="Tmdb" Grid.Column="2" Visibility="Collapsed" VerticalAlignment="Center" Orientation="Horizontal" Spacing="6">
+                                <StackPanel x:Name="Tmdb" Visibility="Collapsed" Orientation="Horizontal" Spacing="6">
                                     <Image Width="42" Source="ms-appx:///Assets/Details/rating_tmdb.png" FlowDirection="LeftToRight" AutomationProperties.Name="TMDB"/>
                                     <TextBlock x:Name="TmdbScore" Style="{StaticResource MediaMetadata}" Foreground="{StaticResource TmdbRatingText}"/>
                                 </StackPanel>
-                            </Grid>
-                            <TextBlock x:Name="Genres" Margin="0,12,0,0" Style="{StaticResource MediaMetadata}" TextWrapping="Wrap"
-                                       Foreground="{StaticResource SecondaryText}"/>
+                            </StackPanel>
+                            <TextBlock x:Name="Genres" Margin="0,12,0,0" Style="{StaticResource MediaMetadata}" Foreground="{StaticResource SecondaryText}"/>
                             <TextBlock x:Name="Synopsis" Margin="0,16,0,0" Style="{StaticResource MediaSynopsis}"/>
                             <Button x:Name="Expand" Background="Transparent" BorderThickness="0" Margin="0,4,0,0"
                                     Padding="12,4" Visibility="Collapsed" Click="ToggleSynopsis" AutomationProperties.AutomationId="DetailsSynopsis"
@@ -82,8 +93,8 @@
                             </Button>
                             <Grid x:Name="Actions" ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto"
                                   Margin="0,28,0,0" HorizontalAlignment="Left">
-                                <Button x:Name="Play" Style="{StaticResource HeroButton}" Click="StartPlayback" AutomationProperties.AutomationId="DetailsPlay"
-                                        HorizontalAlignment="Stretch" BorderThickness="0">
+                                <Button x:Name="Play" Style="{StaticResource PrimaryButton}" Click="StartPlayback" AutomationProperties.AutomationId="DetailsPlay"
+                                        CornerRadius="28" BorderThickness="0">
                                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpaceS}">
                                         <Viewbox Width="20" Height="20" FlowDirection="LeftToRight">
                                             <Canvas Width="24" Height="24">
@@ -93,9 +104,7 @@
                                         <TextBlock Grid.Column="1" x:Name="PlayText" VerticalAlignment="Center" Text="{loc:Label Key=ActionPlay}" TextTrimming="CharacterEllipsis"/>
                                     </Grid>
                                 </Button>
-                                <Button x:Name="More" Grid.Column="2" Style="{StaticResource GlassIconButton}" Click="MoreActions"
-                                        Width="{StaticResource HeroHeight}" Height="{StaticResource HeroHeight}"
-                                        CornerRadius="{StaticResource HeroCorner}" Margin="12,0,0,0"
+                                <Button x:Name="More" Grid.Column="2" Style="{StaticResource HeroAction}" Click="MoreActions"
                                         ToolTipService.ToolTip="{loc:Label Key=DetailsActionsMenuLabel}" AutomationProperties.Name="{loc:Label Key=DetailsActionsMenuLabel}"
                                         AutomationProperties.AutomationId="DetailsActions">
                                     <FontIcon x:Name="MoreIcon" Glyph="&#xE712;" FontSize="21" RenderTransformOrigin="0.5,0.5">
@@ -104,8 +113,7 @@
                                         </FontIcon.RenderTransform>
                                     </FontIcon>
                                 </Button>
-                                <StackPanel x:Name="SecondaryActions" Grid.Column="1" Style="{StaticResource GlassToolbar}" Visibility="Collapsed"
-                                            Padding="3" CornerRadius="{StaticResource HeroCorner}" HorizontalAlignment="Left"
+                                <StackPanel x:Name="SecondaryActions" Grid.Column="1" Orientation="Horizontal" Visibility="Collapsed"
                                             RenderTransformOrigin="0.5,0.5" SizeChanged="ClipActions">
                                     <StackPanel.Clip>
                                         <RectangleGeometry x:Name="ActionClip"/>
@@ -113,15 +121,15 @@
                                     <StackPanel.RenderTransform>
                                         <ScaleTransform x:Name="ActionScale"/>
                                     </StackPanel.RenderTransform>
-                                    <Button x:Name="History" Style="{StaticResource IconButton}" Click="ToggleHistory"
+                                    <Button x:Name="History" Style="{StaticResource HeroAction}" Click="ToggleHistory"
                                             AutomationProperties.AutomationId="DetailsHistory">
                                         <FontIcon x:Name="HistoryIcon" FontSize="21"/>
                                     </Button>
-                                    <Button x:Name="Watched" Style="{StaticResource IconButton}" Click="ToggleWatched"
+                                    <Button x:Name="Watched" Style="{StaticResource HeroAction}" Click="ToggleWatched"
                                             AutomationProperties.AutomationId="DetailsWatched">
                                         <FontIcon x:Name="WatchIcon" FontSize="21"/>
                                     </Button>
-                                    <Button x:Name="Save" Style="{StaticResource IconButton}" Click="ToggleSaved"
+                                    <Button x:Name="Save" Style="{StaticResource HeroAction}" Click="ToggleSaved"
                                             AutomationProperties.AutomationId="DetailsSave">
                                         <FontIcon x:Name="SaveIcon" FontSize="21"/>
                                     </Button>
@@ -152,7 +160,7 @@
                     <TextBlock x:Name="Status" Style="{StaticResource SecondaryBody}"
                                AutomationProperties.LiveSetting="Polite" Visibility="Collapsed"/>
                     <StackPanel x:Name="Episodes" Spacing="14" Visibility="Collapsed">
-                        <StackPanel x:Name="SeasonActions" Orientation="Horizontal" Spacing="{StaticResource SpaceM}">
+                        <StackPanel Orientation="Horizontal" Spacing="14">
                             <ComboBox x:Name="Seasons" MinWidth="132" VerticalAlignment="Center" Style="{StaticResource DialogChoice}"
                                       AutomationProperties.AutomationId="DetailsSeason" AutomationProperties.Name="{loc:Label Key=WindowsSeason}"
                                       SelectionChanged="SeasonChanged"/>
@@ -164,9 +172,9 @@
                                 </StackPanel>
                             </Button>
                         </StackPanel>
-                        <StackPanel x:Name="EpisodeOptions" Orientation="Horizontal" Spacing="{StaticResource SpaceM}">
-                            <CheckBox x:Name="IncludeWatched" Style="{StaticResource DialogCheck}" Content="{loc:Label Key=RandomEpisodeIncludeWatched}" AutomationProperties.AutomationId="ShuffleWatched"/>
-                            <CheckBox x:Name="Reveal" Style="{StaticResource DialogCheck}" Content="{loc:Label Key=WindowsRevealSpoilers}" Click="RevealSpoilers" Visibility="Collapsed"/>
+                        <StackPanel x:Name="EpisodeOptions" Orientation="Horizontal" Spacing="12">
+                            <CheckBox x:Name="IncludeWatched" Content="{loc:Label Key=RandomEpisodeIncludeWatched}" AutomationProperties.AutomationId="ShuffleWatched"/>
+                            <CheckBox x:Name="Reveal" Content="{loc:Label Key=WindowsRevealSpoilers}" Click="RevealSpoilers" Visibility="Collapsed"/>
                         </StackPanel>
                         <TextBlock x:Name="ShuffleMessage" Visibility="Collapsed" Style="{StaticResource SecondaryBody}" AutomationProperties.LiveSetting="Polite"/>
                         <TextBlock x:Name="NoMatchingEpisodes" Visibility="Collapsed" Style="{StaticResource SecondaryBody}" AutomationProperties.LiveSetting="Polite"/>
@@ -196,7 +204,7 @@
                                                 <art:CoverImage SourcePath="{Binding Thumbnail}" Obscure="{Binding Obscured}"/>
                                                 <Border HorizontalAlignment="Left" VerticalAlignment="Top" Background="{StaticResource ArtworkCaption}" CornerRadius="{StaticResource UtilityOverlayCorner}"
                                                         Padding="9,4" Margin="10">
-                                                    <TextBlock Text="{Binding Number}" FontFamily="{StaticResource StrongFace}" FontWeight="SemiBold" FontSize="{StaticResource CaptionSize}" Foreground="{StaticResource PrimaryText}"/>
+                                                    <TextBlock Text="{Binding Number}" FontFamily="{StaticResource StrongFace}" FontSize="{StaticResource CaptionSize}" Foreground="{StaticResource PrimaryText}"/>
                                                 </Border>
                                                 <ProgressBar Style="{StaticResource ArtworkProgress}" Height="4" VerticalAlignment="Bottom"
                                                              Value="{Binding Progress}" Visibility="{Binding ProgressVisible}"/>

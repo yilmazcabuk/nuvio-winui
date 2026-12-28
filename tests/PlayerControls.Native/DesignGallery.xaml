@@ -66,7 +66,7 @@
         <Border Style="{StaticResource DividerLine}"/>
         <Grid x:Name="Samples" ColumnDefinitions="*,Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="32">
             <StackPanel x:Name="Fonts" Spacing="{StaticResource SpaceM}">
-                <TextBlock Text="SF PRO   /   NEW YORK" Style="{StaticResource Legend}"/>
+                <TextBlock Text="JETBRAINS SANS" Style="{StaticResource Legend}"/>
                 <Grid x:Name="TypeScale" ColumnDefinitions="*,Auto" RowSpacing="{StaticResource SpaceS}"/>
             </StackPanel>
             <Border x:Name="Split" Grid.Column="1" Width="1" Background="{StaticResource DividerBrush}"/>

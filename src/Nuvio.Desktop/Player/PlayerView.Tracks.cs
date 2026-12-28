@@ -185,11 +185,11 @@ public sealed partial class PlayerView
         var layer = kind == TrackKind.Secondary ? SecondaryCaption : PrimaryCaption;
         Row(UiStrings.Current[LabelKey.WindowsBackToTracks], () => OpenTracks(sender, kind));
         Label(UiStrings.Current[LabelKey.SubtitleFont], true);
-        var fonts = new ComboBox { Style = DesignMetrics.Style("DialogChoice") };
+        var fonts = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
         AutomationProperties.SetName(fonts, UiStrings.Current[LabelKey.SubtitleFont]);
         FontFamily[] families = [(FontFamily)Microsoft.UI.Xaml.Application.Current.Resources["StrongFace"],
             new("Segoe UI"), new("Arial"), new("Georgia"), new("Consolas")];
-        foreach (var family in families) fonts.Items.Add(family.Source.Split(',')[0].Split('#')[^1]);
+        foreach (var family in families) fonts.Items.Add(family.Source.Split('#')[^1]);
         fonts.SelectedIndex = Array.FindIndex(families, f => f.Source == layer.FontFamily.Source);
         fonts.SelectionChanged += (_, _) =>
         {
@@ -199,7 +199,7 @@ public sealed partial class PlayerView
         };
         PanelRows.Children.Add(fonts);
         Label(UiStrings.Current[LabelKey.SettingsPlaybackSubtitleTextColor], true);
-        var colors = new ComboBox { Style = DesignMetrics.Style("DialogChoice") };
+        var colors = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
         AutomationProperties.SetName(colors, UiStrings.Current[LabelKey.SettingsPlaybackSubtitleTextColor]);
         (LabelKey Label, Color Color)[] choices =
         [
@@ -249,8 +249,8 @@ public sealed partial class PlayerView
 
     private void ApplyPrimaryStyle()
     {
-        // Pass only the first installed family name. The renderer cannot resolve WinUI fallback lists.
-        var family = PrimaryCaption.FontFamily.Source.Split(',')[0];
+        // The separate video renderer accepts installed family names rather than WinUI resource URIs.
+        var family = PrimaryCaption.FontFamily.Source;
         _controls?.SetSubtitleStyle(family.Contains('#') ? "Segoe UI" : family, 48 * _captionScale);
     }
 }

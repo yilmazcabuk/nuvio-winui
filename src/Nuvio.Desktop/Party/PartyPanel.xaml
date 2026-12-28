@@ -22,7 +22,7 @@
                     <Border Style="{StaticResource SurfaceCard}">
                         <StackPanel Spacing="6">
                             <TextBlock x:Name="RoomCode" FlowDirection="LeftToRight" AutomationProperties.AutomationId="PartyRoom"
-                                       FontFamily="{StaticResource DisplayFace}" FontWeight="Bold" FontSize="{StaticResource UtilityTitleSize}"
+                                       FontFamily="{StaticResource DisplayFace}" FontSize="{StaticResource UtilityTitleSize}"
                                        TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
                             <TextBlock x:Name="RoomTitle" Style="{StaticResource FieldLabel}"/>
                             <TextBlock x:Name="Members" Style="{StaticResource SecondaryBody}"/>

@@ -4,7 +4,6 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
-using Microsoft.UI.Xaml.Media;
 using Nuvio.Application.Details;
 using Nuvio.Application.Library;
 using Nuvio.Application.Localization;
@@ -155,25 +154,18 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         var inset = DesignMetrics.PageGutter(width);
         double available = Math.Max(0, width - 2 * inset);
         Info.Margin = new Thickness(inset, 0, inset, args.NewSize.Height >= 500 ? 40 : 16);
-        Info.Width = Math.Min(available, Info.MaxWidth);
-        // Keep the second gradient stop behind the end of the copy, even in a narrow window.
-        TitleShade.EndPoint = new((Info.Width + inset) / (.6 * Math.Max(width, 1)), 0);
-        TrailerControls.Margin = new Thickness(0, 24, inset, 16);
+        Info.Width = Math.Min(available, 760 - inset - 32);
         Actions.Width = Math.Min(520, Info.Width);
         bool compact = Actions.Width < 480;
         if (compact != (Grid.GetRow(SecondaryActions) == 1)) StopActionMotion();
         Grid.SetRow(SecondaryActions, compact ? 1 : 0);
         Grid.SetColumn(SecondaryActions, compact ? 0 : 1);
         Grid.SetColumnSpan(SecondaryActions, compact ? 3 : 1);
-        SecondaryActions.Margin = compact ? new Thickness(0, 12, 0, 0) : new Thickness(12, 0, 0, 0);
-        var compactTitle = width < 650;
-        Heading.FontFamily = (FontFamily)App.Current.Resources[compactTitle ? "CompactFilmFace" : "FilmFace"];
-        Heading.FontSize = width < 340 ? 34 : DesignMetrics.FilmHeadingSize(width);
-        Heading.LineHeight = Heading.FontSize * (compactTitle ? 50d / 44 : 82d / 76);
-        Synopsis.FontSize = compactTitle ? 16 : DesignMetrics.Size("MediaBodySize");
-        Synopsis.LineHeight = compactTitle ? 22 : 25;
+        SecondaryActions.Margin = compact ? new Thickness(-12, 12, 0, 0) : new Thickness();
+        Heading.FontSize = Math.Clamp(width / 16, 32, DesignMetrics.MediaHeadingSize);
+        Heading.LineHeight = Heading.FontSize * 52 / 48;
         Supplement.Padding = new Thickness(inset, 14, inset, 40);
-        SeasonActions.Orientation = EpisodeOptions.Orientation = compact ? Orientation.Vertical : Orientation.Horizontal;
+        EpisodeOptions.Orientation = width < 430 ? Orientation.Vertical : Orientation.Horizontal;
     }
 
     private void ViewportChanged(object sender, SizeChangedEventArgs args) =>
@@ -259,8 +251,9 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         if (icon.Glyph != next && IsLoaded && actionsOpen && button.Visibility == Visibility.Visible)
             DesktopMotion.Reveal(icon);
         icon.Glyph = next;
-        button.Foreground = (Brush)App.Current.Resources[active ? "SelectionForeground" : "PrimaryText"];
-        if (active) button.Background = (Brush)App.Current.Resources["Selection"];
+        button.Foreground = (Microsoft.UI.Xaml.Media.Brush)global::Microsoft.UI.Xaml.Application.Current.Resources[
+            active ? "SelectionForeground" : "PrimaryText"];
+        if (active) button.Background = (Microsoft.UI.Xaml.Media.Brush)global::Microsoft.UI.Xaml.Application.Current.Resources["Selection"];
         else button.ClearValue(BackgroundProperty);
     }
 }

@@ -2,7 +2,7 @@
 
 The numbers below refer to the [Windows design audit](windows-design-audit.md). The app and the opt-in test host were built for Windows x64 Release. The production app ran with isolated guest profiles, the visual catalog fixture and a silent local video. The native host used production XAML with test accounts, synthetic release data, simulated player controls and injected failures.
 
-## Original audit results
+## Results
 
 | Check | Result |
 | --- | --- |
@@ -41,16 +41,15 @@ The numbers below refer to the [Windows design audit](windows-design-audit.md). 
 
 ## Repeating the checks
 
-Run `dotnet build Nuvio.slnx -c Release` and `dotnet test tests/Nuvio.Tests -c Release` on Windows. Use the [isolated native host instructions](design-checks.md#repeat-the-dialog-checks) for the layout matrix. With the same host binary, run each option separately and read `player-checks.txt` before the next run. The current counts include the [Liquid Glass gallery](design-system.md) and additional checks for navigation, glass surfaces and caption positioning.
+Run `dotnet build Nuvio.slnx -c Release` and `dotnet test tests/Nuvio.Tests -c Release` on Windows. Use the [isolated native host instructions](design-checks.md#repeat-the-dialog-checks) for the layout matrix. With the same host binary, run each option separately and read `player-checks.txt` before the next run.
 
 | Native option | Checks |
 | --- | ---: |
 | `--check-routes` | 34 |
-| `--check-design-system` | 54 |
-| `--check-motion` | 86 |
+| `--check-motion` | 85 |
 | `--check-profile-restore` | 26 |
-| `--check-player-controls` and `--check-player-controls-rtl` | 61 each |
-| `--check-navigation` and `--check-navigation-rtl` | 75 each |
+| `--check-player-controls` and `--check-player-controls-rtl` | 59 each |
+| `--check-navigation` and `--check-navigation-rtl` | 70 each |
 | `--check-updates` and `--check-updates-rtl` | 24 each |
 | `--check-windows-shell` | 7 |
 

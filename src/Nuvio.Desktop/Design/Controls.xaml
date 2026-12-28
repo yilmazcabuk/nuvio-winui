@@ -4,12 +4,6 @@
     <!-- Native button templates own keyboard focus, disabled and system contrast states. -->
     <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Dark">
-            <StaticResource x:Key="ComboBoxDropDownBackground" ResourceKey="GlassDense"/>
-            <StaticResource x:Key="ComboBoxDropDownBorderBrush" ResourceKey="GlassRim"/>
-            <StaticResource x:Key="TextControlBackgroundFocused" ResourceKey="Surface"/>
-            <StaticResource x:Key="TextControlBorderBrushFocused" ResourceKey="Accent"/>
-            <StaticResource x:Key="ContentDialogBorderBrush" ResourceKey="FineBorder"/>
-            <SolidColorBrush x:Key="ContentDialogTopOverlay" Color="Transparent"/>
             <StaticResource x:Key="AccentButtonBackgroundPointerOver" ResourceKey="AccentPointerOver"/>
             <StaticResource x:Key="AccentButtonBackgroundPressed" ResourceKey="AccentPressed"/>
             <StaticResource x:Key="AccentButtonForegroundPointerOver" ResourceKey="AccentForeground"/>
@@ -40,7 +34,7 @@
         <Setter Property="Foreground" Value="{StaticResource PrimaryText}"/>
         <Setter Property="Background" Value="{StaticResource FieldSurface}"/>
         <Setter Property="BorderBrush" Value="{StaticResource FineBorder}"/>
-        <Setter Property="CornerRadius" Value="28"/>
+        <Setter Property="CornerRadius" Value="{StaticResource UtilityCorner}"/>
         <Setter Property="Height" Value="{StaticResource ButtonHeight}"/>
         <Setter Property="FontSize" Value="{StaticResource UtilityBodySize}"/>
     </Style>
@@ -51,19 +45,17 @@
         <Setter Property="Foreground" Value="{StaticResource AccentForeground}"/>
         <Setter Property="Background" Value="{StaticResource Accent}"/>
         <Setter Property="BorderBrush" Value="{StaticResource FineBorder}"/>
-        <Setter Property="CornerRadius" Value="28"/>
+        <Setter Property="CornerRadius" Value="{StaticResource UtilityCorner}"/>
         <Setter Property="Height" Value="{StaticResource ButtonHeight}"/>
         <Setter Property="FontFamily" Value="{StaticResource StrongFace}"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="FontSize" Value="{StaticResource UtilityBodySize}"/>
     </Style>
     <Style x:Key="DialogAction" TargetType="Button" BasedOn="{StaticResource NuvioButton}">
-        <Setter Property="CornerRadius" Value="{StaticResource RoundCorner}"/>
         <Setter Property="Height" Value="{StaticResource CommandHeight}"/>
         <Setter Property="Padding" Value="{StaticResource ActionPadding}"/>
     </Style>
     <Style x:Key="DialogPrimaryAction" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
-        <Setter Property="CornerRadius" Value="{StaticResource RoundCorner}"/>
         <Setter Property="Height" Value="{StaticResource CommandHeight}"/>
         <Setter Property="Padding" Value="{StaticResource ActionPadding}"/>
     </Style>
@@ -97,49 +89,6 @@
     <Style x:Key="RoundIconButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
         <Setter Property="CornerRadius" Value="{StaticResource RoundCorner}"/>
         <Setter Property="Background" Value="{StaticResource FieldSurface}"/>
-    </Style>
-    <!-- A grouped command sits on the shared navigation or transport background.
-         Preserve the selected fill and path ink when Windows changes pointer states. -->
-    <Style x:Key="GroupedCommand" TargetType="Button" BasedOn="{StaticResource IconButton}">
-        <Setter Property="UseSystemFocusVisuals" Value="True"/>
-        <Setter Property="HorizontalContentAlignment" Value="Center"/>
-        <Setter Property="VerticalContentAlignment" Value="Center"/>
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="Button">
-                    <Grid Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}">
-                        <VisualStateManager.VisualStateGroups>
-                            <VisualStateGroup x:Name="CommonStates">
-                                <VisualState x:Name="Normal"/>
-                                <VisualState x:Name="PointerOver">
-                                    <VisualState.Setters>
-                                        <Setter Target="Wash.Background" Value="{StaticResource GlassHover}"/>
-                                        <Setter Target="Wash.BorderBrush" Value="{StaticResource FineBorder}"/>
-                                    </VisualState.Setters>
-                                </VisualState>
-                                <VisualState x:Name="Pressed">
-                                    <VisualState.Setters>
-                                        <Setter Target="Wash.Background" Value="{StaticResource GlassPressed}"/>
-                                        <Setter Target="Wash.BorderBrush" Value="{StaticResource GlassHighlight}"/>
-                                    </VisualState.Setters>
-                                </VisualState>
-                                <VisualState x:Name="Disabled">
-                                    <VisualState.Setters>
-                                        <Setter Target="ContentPresenter.Opacity" Value=".45"/>
-                                    </VisualState.Setters>
-                                </VisualState>
-                            </VisualStateGroup>
-                        </VisualStateManager.VisualStateGroups>
-                        <Border x:Name="Wash" CornerRadius="{TemplateBinding CornerRadius}" BorderThickness="1"/>
-                        <ContentPresenter x:Name="ContentPresenter" Content="{TemplateBinding Content}"
-                            Foreground="{TemplateBinding Foreground}" Padding="{TemplateBinding Padding}"
-                            ContentTemplate="{TemplateBinding ContentTemplate}" AutomationProperties.AccessibilityView="Raw"
-                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
-                    </Grid>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
     </Style>
     <Style x:Key="FilterPill" TargetType="Button" BasedOn="{StaticResource DialogAction}">
         <Setter Property="CornerRadius" Value="{StaticResource RoundCorner}"/>

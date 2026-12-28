@@ -37,10 +37,10 @@ public readonly record struct PlayerLayout(int Side, int Inset, int Title, int B
     {
         var (side, inset, title, button, icon) = width switch
         {
-            >= 1440 => (48, 34, 29, 48, 24),
-            >= 1024 => (28, 24, 24, 48, 24),
-            >= 768 => (24, 20, 22, 44, 22),
-            _ => (16, 16, 18, 40, 22)
+            >= 1440 => (28, 28, 28, 44, 26),
+            >= 1024 => (24, 24, 24, 42, 24),
+            >= 768 => (20, 20, 22, 38, 22),
+            _ => (20, 16, 18, 38, 22)
         };
         bool compact = height < 340;
         return compact ? new(8, 6, 16, 34, 18, true) : new(side, inset, title, button, icon, false);

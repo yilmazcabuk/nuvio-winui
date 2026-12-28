@@ -45,7 +45,6 @@
             <Setter Property="BorderBrush" Value="{StaticResource Selection}"/>
             <Setter Property="Foreground" Value="{StaticResource PrimaryText}"/>
             <Setter Property="FontFamily" Value="{StaticResource StrongFace}"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
         </Style>
         <Style x:Key="SettingsChoice" TargetType="ComboBox" BasedOn="{StaticResource DialogChoice}">
             <Setter Property="ItemTemplate" Value="{StaticResource WrappedControlLabel}"/>

@@ -286,7 +286,7 @@ public sealed class PlaybackInteractionTests
     [InlineData(1023, 22)]
     [InlineData(1024, 24)]
     [InlineData(1439, 24)]
-    [InlineData(1440, 29)]
+    [InlineData(1440, 28)]
     public void ResponsiveSizingUsesLogicalPixels(double width, int title)
     {
         Assert.Equal(title, PlayerLayout.For(width, 720).Title);

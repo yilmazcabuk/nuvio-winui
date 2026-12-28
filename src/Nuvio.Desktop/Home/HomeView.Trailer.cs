@@ -20,7 +20,7 @@ public sealed partial class HomeView
         HeroInfo.PointerEntered += async (_, _) => await HoverAsync(service);
         HeroInfo.PointerExited += (_, _) => StopPreview();
         Unloaded += (_, _) => StopPreview();
-        Feed.ViewChanged += (_, _) => { if (Feed.VerticalOffset > HeroExtent / 2) StopPreview(); };
+        Feed.ViewChanged += (_, _) => { if (Feed.VerticalOffset > Hero.Height / 2) StopPreview(); };
         model.PropertyChanged += (_, args) =>
         {
             if (args.PropertyName == nameof(model.Featured)) StopPreview();

@@ -13,15 +13,15 @@
         <TextBlock x:Name="SummaryTitle" Text="{loc:Label Key=AddonsSectionOverview}" Style="{StaticResource FieldLabel}" Foreground="{StaticResource SecondaryText}"/>
         <Grid x:Name="Summary" ColumnDefinitions="*,*,*" Background="{StaticResource FieldSurface}" Padding="{StaticResource CardPadding}" CornerRadius="{StaticResource UtilityOverlayCorner}">
             <StackPanel HorizontalAlignment="Center">
-                <TextBlock x:Name="Count" FontSize="26" FontFamily="{StaticResource DisplayFace}" FontWeight="Bold" HorizontalAlignment="Center"/>
+                <TextBlock x:Name="Count" FontSize="26" FontFamily="{StaticResource DisplayFace}" HorizontalAlignment="Center"/>
                 <TextBlock TextWrapping="Wrap" Text="{loc:Label Key=ComposeSettingsPageAddons}" Foreground="{StaticResource SecondaryText}"/>
             </StackPanel>
             <StackPanel Grid.Column="1" HorizontalAlignment="Center">
-                <TextBlock x:Name="ActiveCount" FontSize="26" FontFamily="{StaticResource DisplayFace}" FontWeight="Bold" HorizontalAlignment="Center"/>
+                <TextBlock x:Name="ActiveCount" FontSize="26" FontFamily="{StaticResource DisplayFace}" HorizontalAlignment="Center"/>
                 <TextBlock TextWrapping="Wrap" Text="{loc:Label Key=DownloadsSectionActive}" Foreground="{StaticResource SecondaryText}"/>
             </StackPanel>
             <StackPanel Grid.Column="2" HorizontalAlignment="Center">
-                <TextBlock x:Name="CatalogCount" FontSize="26" FontFamily="{StaticResource DisplayFace}" FontWeight="Bold" HorizontalAlignment="Center"/>
+                <TextBlock x:Name="CatalogCount" FontSize="26" FontFamily="{StaticResource DisplayFace}" HorizontalAlignment="Center"/>
                 <TextBlock TextWrapping="Wrap" Text="{loc:Label Key=AddonsOverviewCatalogs}" Foreground="{StaticResource SecondaryText}"/>
             </StackPanel>
         </Grid>

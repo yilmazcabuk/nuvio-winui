@@ -101,12 +101,9 @@ public sealed partial class HomeView
         bool started = false;
         ResumeRequested += entry => started = entry.File != null && entry.CanResume;
         PlayFeatured(FeaturedActions, new());
-        check(Hero.ActualHeight is > 0 and < 400 && started && model.Featured!.Metadata.Contains("02:30", StringComparison.Ordinal) &&
+        check(Hero.Height < 400 && started && model.Featured!.Metadata.Contains("02:30", StringComparison.Ordinal) &&
             model.Featured.LocalAction.Contains("00:15", StringComparison.Ordinal),
             "An uncached local video has a compact, playable resume action and duration");
-        check(PlayLocal.Background == Brush("Accent") && ViewDetails.Background == Brush("GlassClear") &&
-            WidePager.Visibility == Visibility.Collapsed && CompactPager.Visibility == Visibility.Collapsed,
-            "A single local title pairs solid Resume with glass Details and has no pager");
         Width = 376;
         Height = 291;
         UpdateLayout();

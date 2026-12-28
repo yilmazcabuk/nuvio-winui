@@ -10,7 +10,7 @@ namespace Nuvio.Desktop.Home;
 
 public sealed partial class HomeView
 {
-    private const double SidebarWidth = 68, SidebarHeight = 224, HeaderHeight = 60, CapsuleInset = 6;
+    private const double SidebarWidth = 68, SidebarHeight = 224, HeaderHeight = 60;
     private Storyboard? selectionMotion;
     private (bool Sidebar, double Step, int Index)? markerPosition;
 
@@ -22,12 +22,11 @@ public sealed partial class HomeView
         Navigation.VerticalAlignment = side ? VerticalAlignment.Center : VerticalAlignment.Top;
         Navigation.Width = side ? SidebarWidth : double.NaN;
         Navigation.Height = side ? SidebarHeight : HeaderHeight;
-        Navigation.Margin = side ? new Thickness(10, 0, 0, 0) : default;
         Tabs.Orientation = side ? Orientation.Vertical : Orientation.Horizontal;
-        Tabs.Spacing = side ? DesignMetrics.Size("SpaceL") : 0;
+        Tabs.Spacing = DesignMetrics.Size(side ? "SpaceL" : "SpaceXS");
         SidebarSurface.Visibility = SidebarSettings.Visibility = side ? Visibility.Visible : Visibility.Collapsed;
-        TabSurface.Visibility = side ? Visibility.Collapsed : Visibility.Visible;
         Full.Margin = new Thickness(0, (HeaderHeight - Full.Height) / 2, gutter, 0);
+        Full.Background = Brush(side && active == HomeTab ? "ArtworkCaption" : "FieldSurface");
         HeaderShade.Visibility = !side && active == HomeTab && !ProfileAppearance.Contrast.HighContrast
             ? Visibility.Visible : Visibility.Collapsed;
         UpdateNavigationSurface();
@@ -38,14 +37,10 @@ public sealed partial class HomeView
         StyleDestination(LibraryTab, LibraryLabel, LibraryGlyph);
 
         var shortWindow = ActualHeight < 460;
-        var inlineFullscreen = active == LibraryTab && side && ActualWidth >= 1050;
-        LibraryTools.ReserveFullscreen(inlineFullscreen);
         if (active == LibraryTab)
         {
             var inset = ActualWidth switch { >= 1150 => 36, >= 760 => 26, _ => 16 };
-            var top = inlineFullscreen ? shortWindow ? 12 : 44 : side || shortWindow ? 68 : 84;
-            Library.Margin = new Thickness((side ? SidebarWidth : 0) + inset, top, inset, 0);
-            if (inlineFullscreen) Full.Margin = new Thickness(0, top + 3, inset, 0);
+            Library.Margin = new Thickness((side ? SidebarWidth : 0) + inset, side || shortWindow ? 68 : 84, inset, 0);
         }
         else Library.Margin = side ? new Thickness(SidebarWidth + 27, shortWindow ? 12 : 52, 25, 0)
             : new Thickness(16, shortWindow ? 68 : 88, 16, 0);
@@ -59,8 +54,8 @@ public sealed partial class HomeView
         var selected = button == active;
         var highlight = selected && ProfileAppearance.Contrast.HighContrast;
         button.SetSelection(selected, label.Text);
-        button.Foreground = Brush(highlight ? "SelectionForeground" : "PrimaryText");
-        if (selected && UsesSidebar) button.Background = Brush(highlight ? "Selection" : "GlassSelection");
+        button.Foreground = Brush(highlight ? "SelectionForeground" : selected ? "PrimaryText" : "SecondaryText");
+        if (highlight || selected && UsesSidebar) button.Background = Brush(highlight ? "Selection" : "SelectionTint");
         else button.ClearValue(BackgroundProperty);
         glyph.Fill = selected ? button.Foreground : null;
     }
@@ -74,10 +69,10 @@ public sealed partial class HomeView
         Brand.Visibility = side || ActualWidth < 248 ? Visibility.Collapsed : Visibility.Visible;
 
         // Reserve equal space on both ends so the tabs stay centered on the title-bar search.
-        var edge = gutter + Math.Max(Full.Width, Brand.Width) + CapsuleInset + 8;
-        var room = Math.Floor((ActualWidth - 2 * edge) / 3);
+        var edge = gutter + Math.Max(Full.Width, Brand.Width) + 8;
+        var room = Math.Floor((ActualWidth - 2 * edge - 2 * Tabs.Spacing) / 3);
         var labels = !side && room >= 100;
-        var width = side ? SidebarSettings.Width : Math.Clamp(room, 40, 64);
+        var width = side ? SidebarSettings.Width : Math.Clamp(room, 40, 76);
         if (labels)
         {
             // Measure the localized rows, including the icon and the current Windows text scale.
@@ -91,33 +86,29 @@ public sealed partial class HomeView
                 if (row.DesiredSize.Height > tab.Height - 4) labels = false;
             }
             labels &= required <= room;
-            if (labels) width = Math.Max(Math.Ceiling(required), Math.Min(room, 132));
+            if (labels) width = Math.Max(Math.Ceiling(required), Math.Min(room, 144));
         }
         if (!labels) HomeLabel.Visibility = SearchLabel.Visibility = LibraryLabel.Visibility = Visibility.Collapsed;
         HomeTab.Width = SearchTab.Width = LibraryTab.Width = width;
-        TabSurface.Width = 3 * width + 2 * CapsuleInset;
-        TabSurface.Height = HomeTab.Height + 2 * CapsuleInset;
     }
 
     private void MoveSelection(bool side)
     {
         var step = (side ? HomeTab.Height : HomeTab.Width) + Tabs.Spacing;
         var index = Tabs.Children.IndexOf(active);
-        var contrast = ProfileAppearance.Contrast.HighContrast;
-        SelectionMarker.Background = Brush(side || contrast ? "Selection" : "GlassSelection");
         if (markerPosition == (side, step, index)) return;
         var animate = markerPosition is { } previous && previous.Sidebar == side && previous.Step == step &&
-            IsLoaded && DesktopMotion.Enabled && !contrast;
+            IsLoaded && DesktopMotion.Enabled;
         markerPosition = (side, step, index);
         var start = side ? SelectionOffset.Y : SelectionOffset.X;
         selectionMotion?.Stop();
         selectionMotion = null;
 
         SelectionMarker.HorizontalAlignment = side ? HorizontalAlignment.Left : HorizontalAlignment.Center;
-        SelectionMarker.Margin = side ? new Thickness(8, 0, 0, 0) : default;
-        SelectionMarker.CornerRadius = new CornerRadius(side ? 2 : HomeTab.Height / 2);
-        SelectionMarker.Width = side ? 3 : HomeTab.Width;
-        SelectionMarker.Height = side ? 22 : HomeTab.Height;
+        SelectionMarker.VerticalAlignment = side ? VerticalAlignment.Center : VerticalAlignment.Bottom;
+        SelectionMarker.Margin = side ? new Thickness(7, 0, 0, 0) : new Thickness(0, 0, 0, 4);
+        SelectionMarker.Width = side ? 3 : 28;
+        SelectionMarker.Height = side ? 22 : 3;
         // The vertical stack includes Settings. XAML mirrors the horizontal transform for RTL.
         var target = (index - (side ? 1.5 : 1)) * step;
         SelectionOffset.X = side ? 0 : target;

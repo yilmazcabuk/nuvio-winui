@@ -6,23 +6,23 @@
     xmlns:loc="using:Nuvio.Desktop.Localization"
     IsTabStop="False" FontFamily="{StaticResource BodyFace}">
     <UserControl.Resources>
-        <Style x:Key="Tool" TargetType="Button" BasedOn="{StaticResource FilterPill}">
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="MinWidth" Value="{StaticResource CommandHeight}"/>
+        <Style x:Key="Tool" TargetType="Button" BasedOn="{StaticResource SubtleButtonStyle}">
+            <Setter Property="FontFamily" Value="{StaticResource BodyFace}"/>
+            <Setter Property="Foreground" Value="{StaticResource SecondaryText}"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="MinWidth" Value="36"/>
             <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="CornerRadius" Value="{StaticResource UtilityOverlayCorner}"/>
         </Style>
-        <Style x:Key="Segment" TargetType="Button" BasedOn="{StaticResource SubtleButtonStyle}">
+        <Style x:Key="Scope" TargetType="Button" BasedOn="{StaticResource Tool}">
             <Setter Property="Height" Value="{StaticResource CommandHeight}"/>
-            <Setter Property="MinWidth" Value="{StaticResource CommandHeight}"/>
             <Setter Property="FontFamily" Value="{StaticResource StrongFace}"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="FocusVisualMargin" Value="3"/>
-            <Setter Property="CornerRadius" Value="{StaticResource RoundCorner}"/>
-            <Setter Property="Padding" Value="0"/>
-        </Style>
-        <Style x:Key="Scope" TargetType="Button" BasedOn="{StaticResource Segment}">
-            <Setter Property="Padding" Value="16,0"/>
+            <Setter Property="Padding" Value="{StaticResource ActionPadding}"/>
             <Setter Property="MaxWidth" Value="132"/>
+        </Style>
+        <Style x:Key="ViewMode" TargetType="Button" BasedOn="{StaticResource Tool}">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="CornerRadius" Value="{StaticResource UtilityCorner}"/>
         </Style>
         <Style x:Key="ActiveMarker" TargetType="Ellipse">
             <Setter Property="Width" Value="5"/>
@@ -43,7 +43,7 @@
                            AutomationProperties.AutomationId="LibraryCount" AutomationProperties.LiveSetting="Polite"/>
             </Grid>
             <StackPanel x:Name="Actions" Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                <Button x:Name="Collections" Style="{StaticResource FilterPill}" FontWeight="SemiBold"
+                <Button x:Name="Collections" Style="{StaticResource DialogAction}" CornerRadius="{StaticResource MediaCorner}" Padding="16,0"
                         ToolTipService.ToolTip="{loc:Label Key=CollectionsHeader}" AutomationProperties.Name="{loc:Label Key=CollectionsHeader}"
                         AutomationProperties.AutomationId="CollectionsLink">
                     <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceS}">
@@ -51,7 +51,7 @@
                         <TextBlock x:Name="CollectionLabel" Text="{loc:Label Key=CollectionsHeader}" MaxWidth="150" TextTrimming="CharacterEllipsis"/>
                     </StackPanel>
                 </Button>
-                <Button x:Name="OpenVideo" Style="{StaticResource DialogPrimaryAction}" CornerRadius="{StaticResource RoundCorner}" Padding="16,0"
+                <Button x:Name="OpenVideo" Style="{StaticResource DialogPrimaryAction}" CornerRadius="{StaticResource MediaCorner}" Padding="16,0"
                         ToolTipService.ToolTip="{loc:Label Key=WindowsOpenVideo}" AutomationProperties.Name="{loc:Label Key=WindowsOpenVideo}"
                         AutomationProperties.AutomationId="LibraryOpen">
                     <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceS}">
@@ -59,7 +59,7 @@
                         <TextBlock x:Name="OpenLabel" Text="{loc:Label Key=WindowsOpenVideo}" MaxWidth="156" TextTrimming="CharacterEllipsis"/>
                     </StackPanel>
                 </Button>
-                <Button Style="{StaticResource RoundIconButton}"
+                <Button Style="{StaticResource IconButton}"
                         ToolTipService.ToolTip="{loc:Label Key=DetailsActionsMenuLabel}" AutomationProperties.Name="{loc:Label Key=DetailsActionsMenuLabel}"
                         AutomationProperties.AutomationId="LibraryMore">
                     <FontIcon Glyph="&#xE712;" FontSize="18"/>
@@ -79,33 +79,32 @@
                         </MenuFlyout>
                     </Button.Flyout>
                 </Button>
-                <Border x:Name="FullscreenGap" Width="1" Height="24" Margin="12,0,60,0" Background="{StaticResource FineBorder}"
-                        IsHitTestVisible="False" Visibility="Collapsed"/>
             </StackPanel>
         </Grid>
         <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="6">
-            <Grid x:Name="Scopes" ColumnDefinitions="Auto,Auto,Auto" HorizontalAlignment="Left" Padding="3"
-                  Background="{StaticResource FieldSurface}" BorderBrush="{StaticResource FineBorder}" BorderThickness="1"
-                  CornerRadius="{StaticResource HeroCorner}">
+            <Border Grid.ColumnSpan="2" Style="{StaticResource DividerLine}" VerticalAlignment="Bottom"/>
+            <Grid x:Name="Scopes" ColumnDefinitions="Auto,Auto,Auto" ColumnSpacing="10" HorizontalAlignment="Left" Margin="-6,0,0,0">
                 <desktop:ChoiceButton x:Name="AllTitles" Style="{StaticResource Scope}" Click="SelectKind" VerticalAlignment="Top"
                         Content="{loc:Label Key=LibraryWatchedFilterAll}" AutomationProperties.AutomationId="LibraryAll"/>
                 <desktop:ChoiceButton x:Name="Movies" Tag="movie" Grid.Column="1" Style="{StaticResource Scope}" Click="SelectKind" VerticalAlignment="Top"
                         Content="{loc:Label Key=MediaMovies}" AutomationProperties.AutomationId="LibraryMovies"/>
                 <desktop:ChoiceButton x:Name="Series" Tag="series" Grid.Column="2" Style="{StaticResource Scope}" Click="SelectKind" VerticalAlignment="Top"
                         Content="{loc:Label Key=MediaSeries}" AutomationProperties.AutomationId="LibrarySeries"/>
+                <Border x:Name="SelectedKind" Height="3" CornerRadius="2" Margin="10,0" VerticalAlignment="Bottom"
+                        Background="{StaticResource Accent}" IsHitTestVisible="False"/>
             </Grid>
-            <Button x:Name="Kind" Style="{StaticResource Tool}" Visibility="Collapsed"
+            <Button x:Name="Kind" Style="{StaticResource Tool}" Visibility="Collapsed" Margin="-8,0,0,8"
                     HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" AutomationProperties.AutomationId="LibraryKind">
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                    <TextBlock x:Name="KindLabel" FontFamily="{StaticResource StrongFace}" FontWeight="SemiBold" Foreground="{StaticResource PrimaryText}"
+                    <TextBlock x:Name="KindLabel" FontFamily="{StaticResource StrongFace}" Foreground="{StaticResource PrimaryText}"
                                TextTrimming="CharacterEllipsis"/>
                     <FontIcon Grid.Column="1" Glyph="&#xE70D;" FontSize="11"/>
                 </Grid>
                 <Button.Flyout><MenuFlyout Opening="PrepareKinds"/></Button.Flyout>
             </Button>
-            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="{StaticResource SpaceS}">
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="{StaticResource SpaceXS}" Margin="0,0,0,8">
                 <Button x:Name="Filter" Style="{StaticResource Tool}" AutomationProperties.AutomationId="LibraryFilters">
-                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceM}">
+                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceS}">
                         <Grid>
                             <FontIcon Glyph="&#xE71C;" Style="{StaticResource SectionIcon}"/>
                             <Ellipse x:Name="FilterActive" Style="{StaticResource ActiveMarker}"/>
@@ -115,7 +114,7 @@
                     <Button.Flyout><MenuFlyout Opening="PrepareFilters"/></Button.Flyout>
                 </Button>
                 <Button x:Name="Sort" Style="{StaticResource Tool}" AutomationProperties.AutomationId="LibrarySortMenu">
-                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceM}">
+                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceS}">
                         <Grid>
                             <FontIcon Glyph="&#xE8CB;" Style="{StaticResource SectionIcon}"/>
                             <Ellipse x:Name="SortActive" Style="{StaticResource ActiveMarker}"/>
@@ -124,13 +123,12 @@
                     </StackPanel>
                     <Button.Flyout><MenuFlyout Opening="PrepareSort"/></Button.Flyout>
                 </Button>
-                <StackPanel Orientation="Horizontal" Padding="3" Background="{StaticResource FieldSurface}" CornerRadius="{StaticResource HeroCorner}"
-                            BorderBrush="{StaticResource FineBorder}" BorderThickness="1">
-                    <desktop:ChoiceButton x:Name="GridMode" Style="{StaticResource Segment}" Click="ChangeView"
+                <StackPanel Orientation="Horizontal" Padding="2" Background="{StaticResource FieldSurface}" CornerRadius="{StaticResource UtilityOverlayCorner}" Margin="6,0,0,0">
+                    <desktop:ChoiceButton x:Name="GridMode" Style="{StaticResource ViewMode}" Click="ChangeView"
                             ToolTipService.ToolTip="{loc:Label Key=WindowsGridView}" AutomationProperties.AutomationId="LibraryGridView">
                         <FontIcon Glyph="&#xF0E2;" Style="{StaticResource SectionIcon}"/>
                     </desktop:ChoiceButton>
-                    <desktop:ChoiceButton x:Name="ListMode" Style="{StaticResource Segment}" Click="ChangeView"
+                    <desktop:ChoiceButton x:Name="ListMode" Style="{StaticResource ViewMode}" Click="ChangeView"
                             ToolTipService.ToolTip="{loc:Label Key=WindowsListView}" AutomationProperties.AutomationId="LibraryListView">
                         <FontIcon Glyph="&#xE8FD;" Style="{StaticResource SectionIcon}"/>
                     </desktop:ChoiceButton>
