@@ -129,14 +129,16 @@ public sealed partial class PlayerView
         AlignmentHost.Visibility = Visibility.Visible;
     }
 
+    // WinUI's RTL text renderer can put the sign after a number even inside a Unicode isolate.
+    private static string NumericText(string value) => UiStrings.Current.IsRightToLeft ? $"\u200e{value}\u200e" : value;
+
     private void AddDelay(TimeSpan initial, Action<TimeSpan> setDelay)
     {
         var delay = initial;
         string CurrentDelay()
         {
             var number = delay.TotalMilliseconds.ToString("+0;-0;0", System.Globalization.CultureInfo.InvariantCulture);
-            // The sign belongs before the number even when the rest of the label reads right to left.
-            return UiStrings.Current.Format(LabelKey.WindowsDelay, UiStrings.Current.IsRightToLeft ? $"\u2066{number}\u2069" : number);
+            return UiStrings.Current.Format(LabelKey.WindowsDelay, NumericText(number));
         }
         var value = Label(CurrentDelay(), true);
         AutomationProperties.SetLiveSetting(value, AutomationLiveSetting.Polite);
@@ -192,13 +194,13 @@ public sealed partial class PlayerView
             if (colors.SelectedIndex >= 0) layer.Foreground = new SolidColorBrush(choices[colors.SelectedIndex].Color);
         };
         PanelRows.Children.Add(colors);
-        var size = Label(UiStrings.Current.Format(LabelKey.WindowsBothLayers, $"{_captionScale:P0}"), true);
+        var size = Label(UiStrings.Current.Format(LabelKey.WindowsBothLayers, NumericText($"{_captionScale:P0}")), true);
         var slider = new Slider { Minimum = .6, Maximum = 1.8, StepFrequency = .1, Value = _captionScale };
         AutomationProperties.SetName(slider, UiStrings.Current[LabelKey.SettingsPlaybackSubtitleSize]);
         slider.ValueChanged += (_, args) =>
         {
             _captionScale = args.NewValue;
-            size.Text = UiStrings.Current.Format(LabelKey.WindowsBothLayers, $"{_captionScale:P0}");
+            size.Text = UiStrings.Current.Format(LabelKey.WindowsBothLayers, NumericText($"{_captionScale:P0}"));
             ResizeCaptions();
             ApplyPrimaryStyle();
         };

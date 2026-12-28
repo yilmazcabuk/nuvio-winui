@@ -64,7 +64,7 @@ public sealed partial class PlayerView
         var adjustments = PanelRows.Children.OfType<StackPanel>().Single(panel => panel.Orientation == Orientation.Horizontal);
         var earlier = (Button)adjustments.Children[0];
         await Invoke(earlier);
-        string offset = strings.IsRightToLeft ? "\u2066-100\u2069" : "-100";
+        string offset = strings.IsRightToLeft ? "\u200e-100\u200e" : "-100";
         Check(PanelTitle.Text == strings[LabelKey.WindowsSecondSubtitles] &&
             PanelRows.Children.OfType<TextBlock>().Any(line => line.Text == strings.Format(LabelKey.WindowsDelay, offset)) &&
             earlier.FlowDirection == FlowDirection.LeftToRight && media.SecondarySubtitleDelay.TotalMilliseconds == -100 &&
