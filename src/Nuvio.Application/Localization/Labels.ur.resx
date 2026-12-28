@@ -412,4 +412,160 @@
   <data name="SettingsAppearanceDesktopNavigation" xml:space="preserve"><value>ڈیسک ٹاپ نیویگیشن</value></data>
   <data name="SettingsAppearanceDesktopNavigationSidebar" xml:space="preserve"><value>سائیڈ بار</value></data>
   <data name="SettingsAppearanceDesktopNavigationTopBar" xml:space="preserve"><value>اوپری بار</value></data>
+  <data name="WindowsProfileMenu" xml:space="preserve"><value>پروفائل مینیو</value></data>
+  <data name="WindowsFilters" xml:space="preserve"><value>فلٹرز</value></data>
+  <data name="WindowsLocalResults" xml:space="preserve"><value>مقامی نتائج</value></data>
+  <data name="WindowsSearchResults" xml:space="preserve"><value>تلاش کے نتائج</value></data>
+  <data name="WindowsNewCollection" xml:space="preserve"><value>نیا کلیکشن</value></data>
+  <data name="WindowsNewFolder" xml:space="preserve"><value>نیا فولڈر</value></data>
+  <data name="WindowsFolder" xml:space="preserve"><value>فولڈر</value></data>
+  <data name="WindowsFavorites" xml:space="preserve"><value>پسندیدہ</value></data>
+  <data name="WindowsMoveUp" xml:space="preserve"><value>اوپر منتقل کریں</value></data>
+  <data name="WindowsMoveDown" xml:space="preserve"><value>نیچے منتقل کریں</value></data>
+  <data name="WindowsAvailableTitles" xml:space="preserve"><value>دستیاب عنوانات اور کیٹلاگ</value></data>
+  <data name="WindowsAdd" xml:space="preserve"><value>شامل کریں</value></data>
+  <data name="WindowsCollectionSaveFailed" xml:space="preserve"><value>مجموعہ محفوظ نہیں ہو سکا۔ اس کے مواد اور مقامی اسٹوریج کو چیک کریں۔</value></data>
+  <data name="WindowsPlaybackUnavailable" xml:space="preserve"><value>فلموں اور سیریز کے لیے اسٹریمز دستیاب ہیں۔</value></data>
+  <data name="WindowsHideHistory" xml:space="preserve"><value>’’دیکھنا جاری رکھیں‘‘ سے چھپائیں</value></data>
+  <data name="WindowsRestoreHistory" xml:space="preserve"><value>’’دیکھنا جاری رکھیں‘‘ میں بحال کریں</value></data>
+  <data name="WindowsCloseActions" xml:space="preserve"><value>کارروائیوں کا مینیو بند کریں</value></data>
+  <data name="WindowsRevealSpoilers" xml:space="preserve"><value>کہانی کی تفصیلات دکھائیں</value></data>
+  <data name="WindowsRefreshDetails" xml:space="preserve"><value>تفصیلات تازہ کریں</value></data>
+  <data name="WindowsLibraryFilterFailed" xml:space="preserve"><value>لائبریری کا فلٹر ری سیٹ نہیں ہو سکا۔ دوبارہ کوشش کریں۔</value></data>
+  <data name="WindowsConnectToPlay" xml:space="preserve"><value>چلانے کے لیے ایک ایڈ آن منسلک کریں</value></data>
+  <data name="UpdatesSkipVersion" xml:space="preserve"><value>یہ ورژن چھوڑ دیں</value></data>
+  <data name="SettingsRestoreDefaults" xml:space="preserve"><value>پہلے سے طے شدہ ترتیبات بحال کریں</value></data>
+  <data name="SettingsApplyDefaults" xml:space="preserve"><value>طے شدہ ترتیبات لاگو کریں</value></data>
+  <data name="SettingsProfilePreferences" xml:space="preserve"><value>پروفائل کی ترجیحات</value></data>
+  <data name="SettingsResetGroups" xml:space="preserve"><value>ان حصوں کی طے شدہ ترتیبات بحال کریں؟</value></data>
+  <data name="SettingsRotateFeatured" xml:space="preserve"><value>نمایاں عنوانات باری باری دکھائیں</value></data>
+  <data name="SettingsRotationInterval" xml:space="preserve"><value>تبدیلی کا وقفہ</value></data>
+  <data name="SettingsMotionPaused" xml:space="preserve"><value>حرکت کم ہونے پر عنوانات کی تبدیلی رک جاتی ہے۔</value></data>
+  <data name="SettingsStartFullscreen" xml:space="preserve"><value>پوری اسکرین پر پلے بیک شروع کریں</value></data>
+  <data name="SettingsPreferredSubtitles" xml:space="preserve"><value>سب ٹائٹلز کی ترجیحی زبان</value></data>
+  <data name="SettingsSecondarySubtitles" xml:space="preserve"><value>سب ٹائٹلز کی دوسری زبان</value></data>
+  <data name="SettingsSaveHint" xml:space="preserve"><value>تبدیلیاں محفوظ کرنے کے لیے ”مکمل“ منتخب کریں۔ تبدیلیاں منسوخ کرنے کے لیے ڈائیلاگ باکس سے باہر کلک کریں۔</value></data>
+  <data name="SettingsSortTitles" xml:space="preserve"><value>عنوانات ترتیب دیں</value></data>
+  <data name="SettingsShowTitles" xml:space="preserve"><value>عنوانات دکھائیں</value></data>
+  <data name="ActionCopy" xml:space="preserve"><value>کاپی کریں</value></data>
+  <data name="ActionCopied" xml:space="preserve"><value>کاپی ہو گیا</value></data>
+  <data name="AuthLinkInstructions" xml:space="preserve"><value>سائن ان کی منظوری کے لیے یہ کوڈ کسی دوسرے آلے پر درج کریں جس پر آپ اس سرور میں سائن ان ہیں۔</value></data>
+  <data name="AuthShowPassword" xml:space="preserve"><value>پاس ورڈ دکھائیں</value></data>
+  <data name="AuthHidePassword" xml:space="preserve"><value>پاس ورڈ چھپائیں</value></data>
+  <data name="AuthSignupDisabled" xml:space="preserve"><value>اس سرور پر رجسٹریشن دستیاب نہیں ہے۔</value></data>
+  <data name="AuthCopyFailed" xml:space="preserve"><value>خود کاپی کرنے کے لیے کوڈ منتخب کریں۔</value></data>
+  <data name="SettingsImport" xml:space="preserve"><value>درآمد کریں…</value></data>
+  <data name="SettingsExport" xml:space="preserve"><value>برآمد کریں…</value></data>
+  <data name="SettingsApplyImport" xml:space="preserve"><value>درآمد شدہ ترجیحات لاگو کریں</value></data>
+  <data name="SettingsSearchHint" xml:space="preserve"><value>اس کمپیوٹر پر زیادہ سے زیادہ 10 تلاشیں محفوظ ہوتی ہیں۔ بند کرنے پر یہ چھپ جاتی ہیں۔</value></data>
+  <data name="SettingsPosterHint" xml:space="preserve"><value>اقساط کے تھمب نیل دیکھنے کے لیے کارڈ یا چوڑا منظر منتخب کریں۔</value></data>
+  <data name="SettingsLanguageHint" xml:space="preserve"><value>پلیئر پہلے ترجیحی زبان، پھر دوسری زبان آزماتا ہے۔</value></data>
+  <data name="SettingsHistoryHint" xml:space="preserve"><value>اس قطار کو چھپانے سے دیکھنے کی سرگزشت محفوظ رہتی ہے۔</value></data>
+  <data name="SettingsFilesHint" xml:space="preserve"><value>JSON فائل میں صرف پروفائل کی ترجیحات منتقل ہوتی ہیں۔</value></data>
+  <data name="SettingsSaveAndSync" xml:space="preserve"><value>اس پروفائل کی تبدیلیاں محفوظ اور ہم وقت کرنے کے لیے ”مکمل“ منتخب کریں۔ تبدیلیاں منسوخ کرنے کے لیے ڈائیلاگ باکس سے باہر کلک کریں۔</value></data>
+  <data name="SettingsReviewImport" xml:space="preserve"><value>درآمد شدہ ترجیحات لاگو کرنے سے پہلے ان کا جائزہ لیں۔</value></data>
+  <data name="SettingsSaveFailed" xml:space="preserve"><value>ترجیحات محفوظ نہیں ہو سکیں۔ دوبارہ کوشش کریں یا تبدیلیاں مسترد کریں۔</value></data>
+  <data name="SettingsExported" xml:space="preserve"><value>ترجیحات برآمد ہو گئیں۔</value></data>
+  <data name="SettingsInvalidFile" xml:space="preserve"><value>ترجیحات کی موافق فائل منتخب کریں۔</value></data>
+  <data name="SettingsFileFailed" xml:space="preserve"><value>فائل تک رسائی نہیں ہو سکی۔ اجازتیں دیکھ کر دوبارہ کوشش کریں۔</value></data>
+  <data name="WindowsStreamingOnly" xml:space="preserve"><value>صرف اسٹریمنگ</value></data>
+  <data name="WindowsSecondSubtitleLocal" xml:space="preserve"><value>دوسری سطر کے لیے مقامی ٹیکسٹ سب ٹائٹل فائل استعمال کریں۔</value></data>
+  <data name="WindowsSecondSubtitleFailed" xml:space="preserve"><value>دوسرا سب ٹائٹل لوڈ نہیں ہو سکا۔ کوئی اور ٹیکسٹ فائل منتخب کریں۔</value></data>
+  <data name="WindowsInvalidPort" xml:space="preserve"><value>1 سے 65535 تک پورٹ نمبر درج کریں۔</value></data>
+  <data name="WindowsInvalidFileIndex" xml:space="preserve"><value>0 یا اس سے بڑا صحیح عدد درج کریں۔</value></data>
+  <data name="WindowsAddDownload" xml:space="preserve"><value>ڈاؤن لوڈ شامل کریں</value></data>
+  <data name="ThemeAmber" xml:space="preserve"><value>ایمبر</value></data>
+  <data name="ThemeCrimson" xml:space="preserve"><value>کرمزن</value></data>
+  <data name="ThemeOcean" xml:space="preserve"><value>اوشن</value></data>
+  <data name="ThemeRose" xml:space="preserve"><value>روز</value></data>
+  <data name="ThemeViolet" xml:space="preserve"><value>وائلٹ</value></data>
+  <data name="ThemeJade" xml:space="preserve"><value>جیڈ</value></data>
+  <data name="SettingsContinueWatchingResumePromptDescription" xml:space="preserve"><value>پلیئر سے باہر آنے کے بعد ایپ دوبارہ کھولنے پر وہیں سے جاری رکھنے کے لیے پاپ اَپ دکھائیں جہاں آپ نے چھوڑا تھا۔</value></data>
+  <data name="SettingsContinueWatchingBlurNextUpDescription" xml:space="preserve"><value>Spoilers سے بچنے کے لیے دیکھنا جاری رکھیں میں نہ دیکھی گئی اقساط کے thumbnails دھندلے کریں۔</value></data>
+  <data name="SettingsContinueWatchingShowUnairedNextUpDescription" xml:space="preserve"><value>آنے والی اقساط نشر ہونے سے پہلے ہی دیکھنا جاری رکھیں میں شامل کریں۔</value></data>
+  <data name="SettingsContinueWatchingShowPremieresDescription" xml:space="preserve"><value>دیکھنا جاری رکھیں میں اپنی لائبریری کی نئی سیریز کی پہلی قسط دکھائیں۔</value></data>
+  <data name="SettingsContinueWatchingUpNextDescription" xml:space="preserve"><value>سب سے آگے دیکھی گئی قسط کی بنیاد پر اگلی قسط دکھائیں۔ دوبارہ دیکھنے کی صورت میں اس کے بجائے حال ہی میں دیکھی گئی قسط استعمال کرنے کے لیے اسے غیر فعال کریں۔</value></data>
+  <data name="SettingsContinueWatchingUseEpisodeThumbnailsDescription" xml:space="preserve"><value>دستیاب ہونے پر قسط کے thumbnails کو ترجیح دیں۔</value></data>
+  <data name="SettingsPlaybackSubtitleUseForcedDescription" xml:space="preserve"><value>جب آڈیو اور سب ٹائٹل کی زبان ایک ہو تو forced subtitles کو ترجیح دیں؛ دستیاب نہ ہوں تو کچھ منتخب نہ کریں۔</value></data>
+  <data name="SettingsAppearanceAmoledBlack" xml:space="preserve"><value>AMOLED بلیک</value></data>
+  <data name="SettingsContentDiscoveryRecentSearches" xml:space="preserve"><value>حالیہ تلاشیں</value></data>
+  <data name="SettingsPlaybackTimeoutSeconds" xml:space="preserve"><value>%1$s سیکنڈ</value></data>
+  <data name="ComposeAuthLinkCreatingCode" xml:space="preserve"><value>کوڈ بنایا جا رہا ہے…</value></data>
+  <data name="ComposeAuthLinkWaiting" xml:space="preserve"><value>منظوری کا انتظار ہے…</value></data>
+  <data name="ComposeAuthLinkSigningIn" xml:space="preserve"><value>سائن اِن کیا جا رہا ہے…</value></data>
+  <data name="WindowsDownloadAdded" xml:space="preserve"><value>ڈاؤن لوڈز میں شامل کیا گیا</value></data>
+  <data name="AddonsEmptySubtitle" xml:space="preserve"><value>Nuvio میں کیٹلاگز، میٹاڈیٹا، اسٹریمز یا سب ٹائٹلز لوڈ کرنے کے لیے Manifest URL شامل کریں۔</value></data>
+  <data name="AddonsBadgeDisabled" xml:space="preserve"><value>غیر فعال</value></data>
+  <data name="AddonsDeleteConfirmTitle" xml:space="preserve"><value>Addon حذف کریں؟</value></data>
+  <data name="PartyStartAction" xml:space="preserve"><value>مشترکہ مشاہدہ شروع کریں</value></data>
+  <data name="PartyCodeLabel" xml:space="preserve"><value>کمرے کا کوڈ</value></data>
+  <data name="PartyJoinAction" xml:space="preserve"><value>شامل ہوں</value></data>
+  <data name="PartyChatPlaceholder" xml:space="preserve"><value>پیغام</value></data>
+  <data name="PartyEnd" xml:space="preserve"><value>سب کے لیے ختم کریں</value></data>
+  <data name="PartyEndTitle" xml:space="preserve"><value>مشترکہ مشاہدہ ختم کریں؟</value></data>
+  <data name="PartyRemoveTitle" xml:space="preserve"><value>%1$s کو ہٹائیں؟</value></data>
+  <data name="PartyControlEveryone" xml:space="preserve"><value>سب پلے بیک کنٹرول کر سکتے ہیں</value></data>
+  <data name="PartyHost" xml:space="preserve"><value>میزبان</value></data>
+  <data name="PartyYou" xml:space="preserve"><value>آپ</value></data>
+  <data name="PartyReconnecting" xml:space="preserve"><value>دوبارہ رابطہ ہو رہا ہے</value></data>
+  <data name="PartyHostHint" xml:space="preserve"><value>میزبانی کے لیے پلیئر سے کمرہ بنائیں۔</value></data>
+  <data name="PartyStartDescription" xml:space="preserve"><value>دوستوں کو بلائیں۔ سب اپنے ذرائع سے ایک ساتھ ویڈیو دیکھتے ہیں۔</value></data>
+  <data name="PartyJoinDescription" xml:space="preserve"><value>دوست کا بھیجا ہوا چھ حروف کا کوڈ لکھیں۔</value></data>
+  <data name="ActionYes" xml:space="preserve"><value>ہاں</value></data>
+  <data name="AudioSyncSettingTitle" xml:space="preserve"><value>سب ٹائٹلز کو آڈیو کے ساتھ ہم آہنگ کریں</value></data>
+  <data name="ServersEmpty" xml:space="preserve"><value>ابھی کوئی سرور منسلک نہیں ہے۔</value></data>
+  <data name="ServersAddDescription" xml:space="preserve"><value>سرور کے پتے اور %1$s اکاؤنٹ سے سائن ان کریں۔</value></data>
+  <data name="ServersSignInSubtitle" xml:space="preserve"><value>سرور کا پتہ اور %1$s کا صارف نام درج کریں۔ پاس ورڈ صرف سائن ان کرنے کے لیے استعمال ہوتا ہے۔</value></data>
+  <data name="ServersRemove" xml:space="preserve"><value>سرور ہٹائیں</value></data>
+  <data name="ServersRemoveConfirmTitle" xml:space="preserve"><value>یہ سرور ہٹائیں؟</value></data>
+  <data name="ServersRemoveConfirmMessage" xml:space="preserve"><value>آپ اس آلے پر %1$s سے سائن آؤٹ ہو جائیں گے۔ آپ اسے کسی بھی وقت دوبارہ شامل کر سکتے ہیں۔</value></data>
+  <data name="ServersErrorAddress" xml:space="preserve"><value>درست سرور کا پتہ درج کریں۔</value></data>
+  <data name="ServersErrorAuth" xml:space="preserve"><value>صارف نام یا پاس ورڈ غلط ہے۔</value></data>
+  <data name="ServersErrorUnreachable" xml:space="preserve"><value>سرور تک رسائی نہیں ہو سکی۔</value></data>
+  <data name="ServersErrorFailed" xml:space="preserve"><value>سرور سے منسلک نہیں ہو سکا۔</value></data>
+  <data name="ServersFailureUnsupported" xml:space="preserve"><value>سرور اس آئٹم کو سپورٹ نہیں کرتا۔</value></data>
+  <data name="ServersSignInAgain" xml:space="preserve"><value>دوبارہ سائن ان کریں</value></data>
+  <data name="WindowsServersToken" xml:space="preserve"><value>Plex سرور ٹوکن</value></data>
+  <data name="WindowsServersTokenHint" xml:space="preserve"><value>Plex سرور کا پتہ اور ٹوکن درج کریں۔ ٹوکن اس کمپیوٹر پر محفوظ ہوتا ہے۔</value></data>
+  <data name="WindowsServersSiloHint" xml:space="preserve"><value>اگر آپ کے ایک سے زیادہ پروفائل ہیں تو Silo پروفائل کا درست نام درج کریں۔</value></data>
+  <data name="WindowsServersPin" xml:space="preserve"><value>اگر ضرورت ہو تو پروفائل پِن</value></data>
+  <data name="WindowsServersEmptyFolder" xml:space="preserve"><value>اس لائبریری میں چلانے کے لیے کچھ نہیں ہے۔</value></data>
+  <data name="WindowsServersType" xml:space="preserve"><value>سرور کی قسم</value></data>
+  <data name="WindowsServersStorage" xml:space="preserve"><value>سرور کی فہرست پڑھی یا محفوظ نہیں کی جا سکی۔</value></data>
+  <data name="WindowsDelayHint" xml:space="preserve"><value>مثبت قدروں سے سب ٹائٹلز بعد میں نظر آتے ہیں۔</value></data>
+  <data name="WindowsTimingReference" xml:space="preserve"><value>وقت ملانے کی بنیاد</value></data>
+  <data name="WindowsAutoReference" xml:space="preserve"><value>خودکار · پہلے شامل سب ٹائٹلز، پھر گفتگو</value></data>
+  <data name="WindowsSpeechReference" xml:space="preserve"><value>منتخب آڈیو ٹریک میں گفتگو</value></data>
+  <data name="WindowsSpeechModel" xml:space="preserve"><value>گفتگو کا ماڈل</value></data>
+  <data name="WindowsSpeechHint" xml:space="preserve"><value>آڈیو اسی ڈیوائس پر رہتا ہے۔ تحریری سب ٹائٹلز والی مقامی ویڈیو استعمال کریں۔</value></data>
+  <data name="WindowsMonitoringHint" xml:space="preserve"><value>ہر دو منٹ بعد گفتگو سے قابل اعتماد مطابقت ملنے پر تاخیر درست ہوتی ہے۔ دستی تبدیلی سے نگرانی رک جاتی ہے۔</value></data>
+  <data name="WindowsStartMonitoring" xml:space="preserve"><value>پلے بیک کے دوران گفتگو سے ہم آہنگ کریں</value></data>
+  <data name="WindowsStopMonitoring" xml:space="preserve"><value>گفتگو سے ہم آہنگی روکیں</value></data>
+  <data name="WindowsFindTiming" xml:space="preserve"><value>وقت معلوم کریں</value></data>
+  <data name="WindowsApplyTiming" xml:space="preserve"><value>وقت لاگو کریں</value></data>
+  <data name="WindowsTracksRequired" xml:space="preserve"><value>پہلے آڈیو اور بنیادی تحریری سب ٹائٹلز منتخب کریں۔</value></data>
+  <data name="WindowsNoMatch" xml:space="preserve"><value>قابل اعتماد مطابقت نہیں ملی۔ کوئی اور بنیاد آزمائیں یا تاخیر درست کریں۔</value></data>
+  <data name="WindowsWithinTolerance" xml:space="preserve"><value>فرق 100 ملی سیکنڈ کے اندر ہے۔ وقت نہیں بدلا۔</value></data>
+  <data name="WindowsFileAccessFailed" xml:space="preserve"><value>مقامی میڈیا اور گفتگو کے ماڈل کی فائلوں کی اجازتیں چیک کریں۔ دوبارہ کوشش کریں۔</value></data>
+  <data name="WindowsTimingCopy" xml:space="preserve"><value>تبدیلیاں سادہ متن کی عارضی نقل پر لاگو کریں۔</value></data>
+  <data name="WindowsTimingConfidence" xml:space="preserve"><value>اعتماد</value></data>
+  <data name="WindowsTrackChanged" xml:space="preserve"><value>ٹریک بدل گیا۔ دوبارہ کوشش کریں۔</value></data>
+  <data name="WindowsGuests" xml:space="preserve"><value>مہمان</value></data>
+  <data name="WindowsVoice" xml:space="preserve"><value>صوتی چیٹ</value></data>
+  <data name="WindowsJoinMuted" xml:space="preserve"><value>مائیک بند رکھ کر شامل ہوں</value></data>
+  <data name="WindowsLeaveVoice" xml:space="preserve"><value>صوتی چیٹ چھوڑیں</value></data>
+  <data name="WindowsUnmuteMic" xml:space="preserve"><value>مائیک کھولیں</value></data>
+  <data name="WindowsListen" xml:space="preserve"><value>کمرے کی آواز سنیں</value></data>
+  <data name="WindowsSilence" xml:space="preserve"><value>آواز اور مائیک بند کریں</value></data>
+  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>شرکا آپ کے پروفائل کا نام اور مشترکہ مواد دیکھ سکتے ہیں۔</value></data>
+  <data name="WindowsVoiceOffline" xml:space="preserve"><value>صوتی رابطہ منقطع ہے۔ مائیک یا کنکشن جانچ کر دوبارہ شامل ہوں۔</value></data>
+  <data name="WindowsVoiceHint" xml:space="preserve"><value>دوسرے Windows صارفین کی آواز سنیں۔ مائیک آپ کے کھولنے تک بند رہے گا۔</value></data>
+  <data name="WindowsAddonTrust" xml:space="preserve"><value>قابل اعتماد ایڈ آن منتخب کریں۔ فعال فراہم کنندگان کو تلاشیں، کھولے گئے عنوانات اور اگلی قسط کے انتخاب کے لیے حال ہی میں دیکھی گئی سیریز بھیجی جاتی ہیں۔</value></data>
+  <data name="WindowsMoveFirst" xml:space="preserve"><value>سب سے اوپر لے جائیں</value></data>
+  <data name="WindowsDisable" xml:space="preserve"><value>غیر فعال کریں</value></data>
+  <data name="WindowsEnable" xml:space="preserve"><value>فعال کریں</value></data>
+  <data name="WindowsRepositories" xml:space="preserve"><value>پلگ ان کے ذخیرے</value></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>ذخیرہ نصب کرنے کے لیے پروفائل مینو میں پلگ ان کھولیں۔</value></data>
+  <data name="WindowsAddonError" xml:space="preserve"><value>محفوظ ایڈ آن اپ ڈیٹ نہیں ہو سکا۔ مقامی اسٹوریج دیکھیں اور دوبارہ کوشش کریں۔</value></data>
+  <data name="WindowsTimingMatches" xml:space="preserve"><value>مطابقتیں</value></data>
 </root>

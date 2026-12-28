@@ -1,6 +1,8 @@
 using System.Globalization;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Nuvio.Application.Settings;
 using Nuvio.Domain.Settings;
@@ -10,12 +12,21 @@ namespace Nuvio.Desktop.Settings;
 
 internal sealed class ThemeChoice(ProfileTheme theme)
 {
-    public string Label => theme switch
+    public string Label => UiStrings.Current[theme switch
     {
-        ProfileTheme.RoseGold => "Rose Gold",
-        ProfileTheme.ArcticBlue => "Arctic Blue",
-        _ => theme.ToString()
-    };
+        ProfileTheme.RoseGold => LabelKey.WindowsAppIconRoseGold,
+        ProfileTheme.ArcticBlue => LabelKey.WindowsAppIconArcticBlue,
+        ProfileTheme.Emerald => LabelKey.WindowsAppIconEmerald,
+        ProfileTheme.Graphite => LabelKey.WindowsAppIconGraphite,
+        ProfileTheme.Amber => LabelKey.ThemeAmber,
+        ProfileTheme.Crimson => LabelKey.ThemeCrimson,
+        ProfileTheme.Ocean => LabelKey.ThemeOcean,
+        ProfileTheme.Rose => LabelKey.ThemeRose,
+        ProfileTheme.Violet => LabelKey.ThemeViolet,
+        ProfileTheme.Jade => LabelKey.ThemeJade,
+        ProfileTheme.Gold => LabelKey.ThemeGold,
+        _ => LabelKey.ThemeWhite
+    }];
     public SolidColorBrush Swatch { get; } = new(ProfileAppearance.Swatch(theme));
     public override string ToString() => Label;
 }
@@ -29,14 +40,11 @@ public sealed partial class SettingsDialog : ContentDialog
         "forced" => UiStrings.Current[LabelKey.SettingsPlaybackOptionForced],
         "default" => UiStrings.Current[LabelKey.SettingsPlaybackOptionDefault],
         "none" => UiStrings.Current[LabelKey.SettingsPlaybackOptionNone],
-        "bn" => "Bengali",
-        "zh-CN" => "Chinese (Simplified)",
-        "zh-TW" => "Chinese (Traditional)",
-        "tl" => "Filipino",
-        "pt" => "Portuguese (Portugal)",
-        "sw" => "Swahili",
-        "zu" => "Zulu",
-        _ => CultureInfo.GetCultureInfo(code).EnglishName
+        "zh-CN" => CultureInfo.GetCultureInfo("zh-Hans").DisplayName,
+        "zh-TW" => CultureInfo.GetCultureInfo("zh-Hant").DisplayName,
+        "tl" => CultureInfo.GetCultureInfo("fil").DisplayName,
+        "pt" => CultureInfo.GetCultureInfo("pt-PT").DisplayName,
+        _ => CultureInfo.GetCultureInfo(code).DisplayName
     };
 
     private sealed class LanguageChoices(IReadOnlyList<string> tags)
@@ -60,7 +68,7 @@ public sealed partial class SettingsDialog : ContentDialog
 
     private static readonly (LibrarySort Value, string Label)[] SortChoices =
     [
-        (LibrarySort.Default, "Default order"),
+        (LibrarySort.Default, UiStrings.Current[LabelKey.SettingsContinueWatchingSortModeDefault]),
         (LibrarySort.AddedDescending, UiStrings.Current[LabelKey.LibrarySortAddedDesc]),
         (LibrarySort.AddedAscending, UiStrings.Current[LabelKey.LibrarySortAddedAsc]),
         (LibrarySort.TitleAscending, UiStrings.Current[LabelKey.LibrarySortTitleAsc]),
@@ -101,10 +109,14 @@ public sealed partial class SettingsDialog : ContentDialog
     private bool transferring;
     private bool saving;
     private bool discard;
-    private bool reset;
+    private ProfileSettings? beforeReset;
+    private Button[] sectionLinks = [];
+    private Button? currentSection;
+    private bool updatingPicker;
+    private static TitleBarLayout Caption => (TitleBarLayout)Microsoft.UI.Xaml.Application.Current.Resources["TitleBarLayout"];
     internal bool IsGuest { get; init; }
     internal bool SyncRequested { get; private set; }
-    internal bool PreviewingImport { get; private set; }
+    internal bool PreviewingChanges { get; private set; }
 
     internal SettingsDialog(ProfileSettingsService settings, WindowsSettingsPicker picker, string profileName, Visibility signedIn,
         bool animationsEnabled, CancellationToken lifetime, Nuvio.Application.Tracking.TrackingService? tracking)
@@ -114,14 +126,17 @@ public sealed partial class SettingsDialog : ContentDialog
         this.picker = picker;
         this.lifetime = lifetime;
         InitializeComponent();
+        PrimaryButtonStyle = SecondaryButtonStyle = CloseButtonStyle = (Style)Resources["SettingsAction"];
+        if (UiStrings.Current.IsRightToLeft) FlowDirection = FlowDirection.RightToLeft;
         if (tracking == null) TrackingLink.Visibility = TrackingArea.Visibility = Visibility.Collapsed;
         else Tracker.Child = new Tracking.TrackingPanel(tracking, lifetime);
-        WatchingAs.Text = $"Watching as {profileName}";
+        WatchingAs.Text = $"{UiStrings.Current[LabelKey.WindowsProfile]} · {profileName}";
         Sync.Visibility = signedIn;
         if (signedIn == Visibility.Visible)
-            SaveHint.Text = "Changes are saved when you leave Settings and sync across WinUI devices for this profile.";
+            SaveHint.Text = UiStrings.Current[LabelKey.SettingsSaveAndSync];
         ReducedMotion.Visibility = animationsEnabled ? Visibility.Collapsed : Visibility.Visible;
-        Interval.ItemsSource = ProfileSettings.RotationIntervals.Select(seconds => $"{seconds} seconds").ToArray();
+        Interval.ItemsSource = ProfileSettings.RotationIntervals.Select(seconds =>
+            UiStrings.Current.Format(LabelKey.SettingsPlaybackTimeoutSeconds, seconds)).ToArray();
         SortOrder.ItemsSource = SortChoices.Select(choice => choice.Label).ToArray();
         WatchFilter.ItemsSource = FilterChoices.Select(choice => choice.Label).ToArray();
         WatchOrder.ItemsSource = Orders.Select(choice => choice.Label).ToArray();
@@ -140,32 +155,54 @@ public sealed partial class SettingsDialog : ContentDialog
         providerAction = PrimaryButtonText;
         sessionAction = SecondaryButtonText;
         XamlRoot.Changed += Resize;
+        Caption.PropertyChanged += CaptionChanged;
+        RefreshSections();
         Resize(XamlRoot, null);
+        Preferences.ViewChanged += TrackSection;
     }
 
-    private void SettingsClosed(ContentDialog sender, ContentDialogClosedEventArgs args) =>
+    private void SettingsClosed(ContentDialog sender, ContentDialogClosedEventArgs args)
+    {
+        Preferences.ViewChanged -= TrackSection;
+        Caption.PropertyChanged -= CaptionChanged;
         XamlRoot.Changed -= Resize;
+    }
+
+    private void CaptionChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName == nameof(TitleBarLayout.Inset)) Resize(XamlRoot, null);
+    }
 
     private void Resize(XamlRoot root, XamlRootChangedEventArgs? args)
     {
         // WinUI reports logical units. Applying the raster scale again would hide the sidebar on high-DPI screens.
         var wide = root.Size.Width >= 960;
+        var compact = root.Size.Width < 560;
+        var reflow = stacked != null && (stacked != compact || wide != (Sidebar.Visibility == Visibility.Visible));
+        var anchor = reflow && Preferences.VerticalOffset > 0 ? currentSection : null;
         Pane.Width = Math.Clamp(root.Size.Width - 80, 264, 1700);
-        Pane.Height = Math.Max(180, root.Size.Height - 144);
+        // The shared dialog host reserves the native caption. Size the form below it, leaving
+        // room for the dialog padding and footer even on a short, high-DPI display.
+        Pane.Height = Math.Max(0, root.Size.Height - Caption.Inset.Top - 144);
         Sidebar.Visibility = wide ? Visibility.Visible : Visibility.Collapsed;
+        SectionPicker.Visibility = wide ? Visibility.Collapsed : Visibility.Visible;
+        SettingsTitle.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
         var formWidth = Pane.Width - (wide ? Sidebar.Width : 0);
         CardHint.Visibility = WideHint.Visibility = PosterHint.Visibility =
             formWidth >= 640 ? Visibility.Visible : Visibility.Collapsed;
-        Grid.SetColumn(SettingsTitle, wide ? 0 : 1);
+        Grid.SetColumn(SettingsHeader, wide ? 0 : 1);
         Grid.SetRow(Preferences, wide ? 0 : 1);
         Grid.SetRowSpan(Preferences, wide ? 2 : 1);
-        var compact = root.Size.Width < 560;
+        if (anchor != null) DispatcherQueue.TryEnqueue(() =>
+        {
+            if (IsLoaded) Jump(anchor, focus: false);
+        });
         if (stacked == compact) return;
         stacked = compact;
-        if (!PreviewingImport)
+        if (!PreviewingChanges)
         {
-            PrimaryButtonText = compact ? "Add-on" : providerAction;
-            SecondaryButtonText = compact && IsGuest ? "Sign in" : sessionAction;
+            PrimaryButtonText = compact ? UiStrings.Current[LabelKey.ComposeSettingsPageAddons] : providerAction;
+            SecondaryButtonText = compact && IsGuest ? UiStrings.Current[LabelKey.ComposeAuthSignIn] : sessionAction;
         }
         StackPicker(ThemePicker, compact);
         StackPicker(NavigationPicker, compact);
@@ -184,10 +221,75 @@ public sealed partial class SettingsDialog : ContentDialog
         picker.HorizontalAlignment = compact ? HorizontalAlignment.Stretch : HorizontalAlignment.Right;
     }
 
-    private void GoToSection(object sender, RoutedEventArgs args)
+    private void RefreshSections()
     {
-        if (sender is not Button { Tag: string name } || FindName(name) is not FrameworkElement header) return;
-        header.StartBringIntoView(new BringIntoViewOptions { VerticalAlignmentRatio = 0, AnimationDesired = DesktopMotion.Enabled });
+        sectionLinks = Links.Children.OfType<Button>().Where(button => button.Visibility == Visibility.Visible).ToArray();
+        SectionPicker.ItemsSource = sectionLinks.Select(button => (string)button.Content).ToArray();
+        MarkSection(sectionLinks[0]);
+    }
+
+    private void MarkSection(Button selected)
+    {
+        currentSection = selected;
+        updatingPicker = true;
+        SectionPicker.SelectedIndex = Array.IndexOf(sectionLinks, selected);
+        updatingPicker = false;
+        foreach (var link in sectionLinks)
+        {
+            if (link == selected) link.Background = (Brush)Microsoft.UI.Xaml.Application.Current.Resources["FineBorder"];
+            else link.ClearValue(BackgroundProperty);
+            var text = (string)link.Content;
+            AutomationProperties.SetName(link, link == selected ? UiStrings.Current.Format(LabelKey.WindowsSelected, text) : text);
+        }
+    }
+
+    private void TrackSection(object? sender, ScrollViewerViewChangedEventArgs args)
+    {
+        if (args.IsIntermediate || sectionLinks.Length == 0) return;
+        var active = sectionLinks[0];
+        foreach (var link in sectionLinks)
+            if (FindName((string)link.Tag) is FrameworkElement header &&
+                header.TransformToVisual(Preferences).TransformPoint(default).Y <= 12) active = link;
+        if (Preferences.VerticalOffset > 0 && Preferences.ScrollableHeight - Preferences.VerticalOffset < 1)
+        {
+            // A tall window can show the whole Tracking panel and the last section together.
+            // Keep a chosen section when there isn't enough content below it to align its top.
+            if (currentSection != null && FindName((string)currentSection.Tag) is FrameworkElement chosen &&
+                chosen.TransformToVisual(Preferences).TransformPoint(default).Y >= -1) return;
+            active = sectionLinks[^1];
+        }
+        if (active != currentSection) MarkSection(active);
+    }
+
+    private void PickSection(object sender, SelectionChangedEventArgs args)
+    {
+        if (updatingPicker || SectionPicker.SelectedIndex < 0) return;
+        var link = sectionLinks[SectionPicker.SelectedIndex];
+        DispatcherQueue.TryEnqueue(() => { if (IsLoaded) Jump(link, focus: true); });
+    }
+
+    private void GoToSection(object sender, RoutedEventArgs args) => Jump((Button)sender, focus: true);
+
+    private void Jump(Button link, bool focus)
+    {
+        if (link.Visibility != Visibility.Visible || FindName((string)link.Tag) is not TextBlock header) return;
+        if (focus)
+        {
+            UIElement? target = header.Name switch
+            {
+                nameof(AppearanceSection) => ThemePicker,
+                nameof(HomeSection) => Rotate,
+                nameof(ContinueWatchingSection) => StyleCard,
+                nameof(LibrarySection) => SortOrder,
+                nameof(SearchSection) => RememberSearches,
+                nameof(PlaybackSection) => Fullscreen,
+                nameof(TrackingSection) => FocusManager.FindFirstFocusableElement(Tracker) as UIElement,
+                _ => ImportButton
+            };
+            target?.Focus(FocusState.Keyboard);
+        }
+        MarkSection(link);
+        header.StartBringIntoView(new BringIntoViewOptions { VerticalAlignmentRatio = 0, AnimationDesired = focus && DesktopMotion.Enabled });
     }
 
     private void Populate(ProfileSettings value)
@@ -228,9 +330,8 @@ public sealed partial class SettingsDialog : ContentDialog
     private void SelectStyle(ContinueWatchingStyle selected)
     {
         style = selected;
-        ThumbnailHint.Text = selected == ContinueWatchingStyle.Poster
-            ? "Poster cards show title artwork. Switch to Card or Wide to see episode thumbnails."
-            : "Use episode images when available for Card and Wide.";
+        ThumbnailHint.Text = UiStrings.Current[selected == ContinueWatchingStyle.Poster
+            ? LabelKey.SettingsPosterHint : LabelKey.SettingsContinueWatchingUseEpisodeThumbnailsDescription];
         Mark(StyleCard, SelectedCard, ContinueWatchingStyle.Card);
         Mark(StyleWide, SelectedWide, ContinueWatchingStyle.Wide);
         Mark(StylePoster, SelectedPoster, ContinueWatchingStyle.Poster);
@@ -245,7 +346,13 @@ public sealed partial class SettingsDialog : ContentDialog
             var reveal = active && check.Visibility == Visibility.Collapsed && IsLoaded;
             check.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
             if (reveal) DesktopMotion.Reveal(check);
-            Microsoft.UI.Xaml.Automation.AutomationProperties.SetItemStatus(button, active ? "Selected" : "");
+            var label = UiStrings.Current[choice switch
+            {
+                ContinueWatchingStyle.Poster => LabelKey.SettingsContinueWatchingStylePoster,
+                ContinueWatchingStyle.Wide => LabelKey.SettingsContinueWatchingStyleWide,
+                _ => LabelKey.SettingsContinueWatchingStyleCard
+            }];
+            AutomationProperties.SetName(button, active ? UiStrings.Current.Format(LabelKey.WindowsSelected, label) : label);
         }
     }
 
@@ -295,30 +402,21 @@ public sealed partial class SettingsDialog : ContentDialog
             {
                 var preview = await settings.PreviewImportAsync(path, Draft(), lifetime);
                 if (lifetime.IsCancellationRequested) return;
-                Populate(preview);
-                PreviewingImport = true;
-                Sync.Visibility = FilesLink.Visibility = FileActions.Visibility = Failure.Visibility = Visibility.Collapsed;
-                PrimaryButtonText = "Apply import";
-                SecondaryButtonText = "";
-                CloseButtonText = UiStrings.Current[LabelKey.ActionCancel];
-                SaveHint.Text = "Review the imported preferences. Choose Apply import to save them or Cancel to keep your saved settings.";
-                Rotate.Focus(FocusState.Programmatic);
-                SaveHint.StartBringIntoView();
+                Preview(preview, LabelKey.SettingsApplyImport, UiStrings.Current[LabelKey.SettingsReviewImport]);
                 return;
             }
             await settings.ExportAsync(path, Draft(), lifetime);
-            TransferNotice.Text = "Preferences exported.";
+            TransferNotice.Text = UiStrings.Current[LabelKey.SettingsExported];
         }
         catch (OperationCanceledException) { return; }
         catch (InvalidDataException)
         {
-            TransferNotice.Text = import ? "Choose a compatible Nuvio WinUI preferences file." :
-                "Choose a separate JSON file for this export.";
+            TransferNotice.Text = UiStrings.Current[import ? LabelKey.SettingsInvalidFile : LabelKey.SettingsFileFailed];
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or
             ArgumentException or System.Runtime.InteropServices.COMException)
         {
-            TransferNotice.Text = "Couldn't access the settings file. Check permissions and try again.";
+            TransferNotice.Text = UiStrings.Current[LabelKey.SettingsFileFailed];
         }
         finally
         {
@@ -334,8 +432,44 @@ public sealed partial class SettingsDialog : ContentDialog
 
     private void Reset(object sender, RoutedEventArgs args)
     {
-        reset = true;
-        Populate(new ProfileSettings());
+        if (transferring || saving || PreviewingChanges) return;
+        beforeReset = Draft();
+        var changed = ProfileSettingsState.Restore(beforeReset, null).Pending |
+                      ProfileSettingsState.Restore(settings.Current, null).Pending;
+        if (changed == PreferenceFields.None) changed = PreferenceFields.All;
+        var groups = new List<string>();
+        void Include(TextBlock header, PreferenceFields mask)
+        {
+            if ((changed & mask) != 0) groups.Add(header.Text);
+        }
+        Include(AppearanceSection, PreferenceFields.ColorTheme | PreferenceFields.Amoled | PreferenceFields.DesktopNavigation);
+        Include(HomeSection, PreferenceFields.RotateFeatured | PreferenceFields.RotationSeconds | PreferenceFields.ShowContinueWatching);
+        Include(ContinueWatchingSection, PreferenceFields.WatchStyle | PreferenceFields.WatchOrder | PreferenceFields.WatchAction |
+            PreferenceFields.PreferFurthestEpisode | PreferenceFields.ShowUnairedNextUp | PreferenceFields.UseEpisodeThumbnails |
+            PreferenceFields.BlurNextUp | PreferenceFields.ShowPremieres | PreferenceFields.ResumePromptOnLaunch);
+        Include(LibrarySection, PreferenceFields.Sort | PreferenceFields.Filter);
+        Include(SearchSection, PreferenceFields.RecentSearchesEnabled);
+        Include(PlaybackSection, PreferenceFields.StartFullscreen | PreferenceFields.PreferredAudioLanguage |
+            PreferenceFields.SecondaryAudioLanguage | PreferenceFields.PreferredSubtitleLanguage |
+            PreferenceFields.SecondarySubtitleLanguage | PreferenceFields.UseForcedSubtitles);
+        Preview(new ProfileSettings(), LabelKey.SettingsApplyDefaults,
+            UiStrings.Current[LabelKey.SettingsResetGroups] + "\n" + string.Join(" · ", groups));
+    }
+
+    private void Preview(ProfileSettings preview, LabelKey apply, string message)
+    {
+        PreviewingChanges = true;
+        Populate(preview);
+        // Tracking actions are immediate and outside the preferences snapshot.
+        TrackingLink.Visibility = TrackingArea.Visibility = Sync.Visibility = FilesLink.Visibility =
+            FileActions.Visibility = Failure.Visibility = Visibility.Collapsed;
+        PrimaryButtonText = UiStrings.Current[apply];
+        SecondaryButtonText = "";
+        CloseButtonText = UiStrings.Current[LabelKey.ActionCancel];
+        SaveHint.Text = message;
+        RefreshSections();
+        ThemePicker.Focus(FocusState.Programmatic);
+        SaveHint.StartBringIntoView(new BringIntoViewOptions { VerticalAlignmentRatio = 0, AnimationDesired = DesktopMotion.Enabled });
     }
 
     private void Discard(object sender, RoutedEventArgs args)
@@ -352,11 +486,13 @@ public sealed partial class SettingsDialog : ContentDialog
 
     private async void SaveOnClose(ContentDialog sender, ContentDialogClosingEventArgs args)
     {
-        if (discard || lifetime.IsCancellationRequested) return;
+        if (discard || lifetime.IsCancellationRequested || this.DismissedOutside()) return;
         if (saving || transferring) { args.Cancel = true; return; }
-        if (PreviewingImport && args.Result != ContentDialogResult.Primary) return;
-        var draft = Draft();
-        if (!reset && !PreviewingImport && draft == opened) return;
+        var applying = PreviewingChanges && args.Result == ContentDialogResult.Primary;
+        if (PreviewingChanges && !applying && beforeReset == null) return;
+        // Cancel abandons the reset. Preserve the ordinary edits made before opening the preview.
+        var draft = applying ? Draft() : beforeReset ?? Draft();
+        if (!applying && draft == opened) return;
 
         // Finish saving this profile before the host can open a provider dialog, sync or sign out.
         var deferral = args.GetDeferral();
@@ -364,7 +500,7 @@ public sealed partial class SettingsDialog : ContentDialog
         Fields.IsHitTestVisible = false;
         try
         {
-            await settings.SaveDraftAsync(reset || PreviewingImport ? null : opened, draft, lifetime);
+            await settings.SaveDraftAsync(applying ? null : opened, draft, lifetime);
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException)

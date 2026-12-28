@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Nuvio.Application.Localization;
 using Nuvio.Application.Party;
 using Nuvio.Desktop.Party;
 using Nuvio.Domain.Playback;
@@ -31,17 +32,19 @@ public sealed partial class PlayerView
         partyDialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
-            Title = "Watch party",
+            Title = UiStrings.Current[LabelKey.PartyTitle],
             Content = partyPanel,
-            CloseButtonText = "Back to player",
+            CloseButtonText = UiStrings.Current[LabelKey.ActionBack],
             CloseButtonStyle = (Style)Microsoft.UI.Xaml.Application.Current.Resources["DialogAction"],
             CornerRadius = new(20),
             RequestedTheme = ElementTheme.Dark
         };
-        try { await partyDialog.ShowAsync(); }
+        try { await partyDialog.ShowDismissibleAsync(); }
         catch (System.Runtime.InteropServices.COMException) when (_detached) { }
         finally
         {
+            // The panel and room outlive the dialog, but a destructive prompt belongs to this opening.
+            partyPanel.CancelConfirmation();
             partyDialog.Content = null;
             partyDialog = null;
         }
@@ -52,7 +55,7 @@ public sealed partial class PlayerView
     private bool TryPartyControl(bool? paused = null, long? position = null)
     {
         if (party?.Snapshot == null || partyPanel == null) return false;
-        if (!party.CanControl) ShowMessage(party.Connected ? "Only the host controls playback" : "Reconnecting…");
+        if (!party.CanControl) ShowMessage(UiStrings.Current[party.Connected ? LabelKey.PartyHostOnlyNote : LabelKey.PartyReconnecting]);
         else partyPanel.ChangePlayback(paused, position);
         return true;
     }

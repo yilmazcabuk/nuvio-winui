@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Nuvio.Application.Localization;
 using Nuvio.Application.Tracking;
 using Nuvio.Domain.Tracking;
 
@@ -20,6 +21,7 @@ public sealed partial class TrackingPanel : UserControl
     private TrackingTitle[] titles = [];
     private TrackingList[] lists = [];
     private TrackingTitle? selected;
+    private Tracker? renderedProvider;
     private bool populating;
     private string NameOfService => provider.DisplayName();
     private TrackingConnection? Account => service.Connection(provider);
@@ -59,29 +61,52 @@ public sealed partial class TrackingPanel : UserControl
         {
             var name = key.DisplayName();
             bool expanded = key == provider && Editor.Visibility == Visibility.Visible;
-            button.Content = expanded ? $"Close {name}" : service.Connection(key) == null ? $"Connect {name}" : $"Manage {name}";
+            var action = expanded ? LabelKey.WindowsCloseActions :
+                service.Connection(key) == null ? LabelKey.ServersConnect : LabelKey.ComposeNavSettings;
+            button.Content = $"{UiStrings.Current[action]} · {name}";
         }
 
         var account = Account;
-        Heading.Text = account == null ? $"Connect {NameOfService}" : $"{NameOfService} · {account.Name}";
+        Heading.Text = account == null ? $"{UiStrings.Current[LabelKey.ServersConnect]} · {NameOfService}" :
+            $"{NameOfService} · {account.Name}";
         ConnectForm.Visibility = Show(account == null);
         Connected.Visibility = Show(account != null);
         Secret.Visibility = Show(provider == Tracker.Trakt);
         Instructions.Text = provider == Tracker.Trakt
             ? "Use the client ID and secret of your Trakt application. Approve this device on Trakt. Your Trakt password stays on its website."
             : $"Enter your {NameOfService} application client ID. Approve this device on {NameOfService} to link this profile.";
-        if (account == null) return;
+        if (account == null) { renderedProvider = null; return; }
         var view = account.View;
         Summary.Text = $"{view.Lists.Length} lists · {view.Playback.Length} in progress · {view.Watched.Length} watched · {account.Pending} pending";
         OnHome.IsChecked = service.Source == provider;
         Report.IsChecked = account.Reports;
-        var chosen = CurrentList?.Id;
+        var sameAccount = renderedProvider == provider;
+        renderedProvider = provider;
+        var previousIndex = sameAccount ? Lists.SelectedIndex : -1;
+        var previousLists = lists;
         lists = [.. view.Lists, .. account.HiddenLists.Select(id => new TrackingList(id, "Hidden · " + id, false, []))];
         populating = true;
-        Lists.ItemsSource = lists.Select(l => l.Name).Append("In progress").Append("Watched").ToArray();
-        Lists.SelectedIndex = Math.Max(0, Array.FindIndex(lists, l => l.Id == chosen));
+        Lists.ItemsSource = lists.Select(l => l.Name).Append("In progress")
+            .Append(UiStrings.Current[LabelKey.LibraryWatchedFilterWatched]).ToArray();
+        Lists.SelectedIndex = ListIndex(previousLists, previousIndex, lists);
         populating = false;
-        ShowList();
+        ShowList(keepSelection: sameAccount);
+    }
+
+    // The final two entries are In progress and Watched even as the number of saved lists changes.
+    private static int ListIndex(TrackingList[] previous, int index, TrackingList[] next)
+    {
+        if (index < 0) return 0;
+        if (index >= previous.Length) return next.Length + index - previous.Length;
+        var found = Array.FindIndex(next, item => item.Id == previous[index].Id);
+        return found >= 0 ? found : Math.Clamp(index, 0, Math.Max(0, next.Length - 1));
+    }
+
+    private static int TitleIndex(TrackingTitle[] next, TrackingTitle? prior, int previousIndex)
+    {
+        if (next.Length == 0) return -1;
+        var found = prior == null ? -1 : Array.FindIndex(next, prior.Matches);
+        return found >= 0 ? found : Math.Clamp(previousIndex, 0, next.Length - 1);
     }
 
     private static Visibility Show(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;
@@ -91,7 +116,7 @@ public sealed partial class TrackingPanel : UserControl
         if (!populating) ShowList();
     }
 
-    private void ShowList()
+    private void ShowList(bool keepSelection = false)
     {
         if (Account is not { } account) return;
         var list = CurrentList;
@@ -100,14 +125,20 @@ public sealed partial class TrackingPanel : UserControl
         Hidden.Visibility = Show(list != null);
         Hidden.IsChecked = list != null && account.HiddenLists.Contains(list.Id);
         AddTitle.Visibility = Show(list?.Writable == true);
+        var index = keepSelection ? TitleIndex(titles, selected, Items.SelectedIndex) : titles.Length > 0 ? 0 : -1;
+        populating = true;
         Items.ItemsSource = progress ? account.View.Playback.Select(p => $"{p.Title.Label} · {p.Percent:0}%").ToArray()
             : titles.Select(t => t.Label).ToArray();
-        Items.SelectedIndex = titles.Length > 0 ? 0 : -1;
+        Items.SelectedIndex = index;
         Items.Visibility = Show(titles.Length > 0);
+        populating = false;
         ShowTitle();
     }
 
-    private void ItemChanged(object sender, SelectionChangedEventArgs e) => ShowTitle();
+    private void ItemChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!populating) ShowTitle();
+    }
 
     private void ShowTitle()
     {
@@ -115,7 +146,7 @@ public sealed partial class TrackingPanel : UserControl
         SelectedTitle.Text = selected?.Label ?? "No titles in this selection.";
         RemoveTitle.Visibility = Show(CurrentList?.Writable == true && selected != null && provider != Tracker.Simkl);
         Watch.Visibility = Show(selected != null && selected.Series == selected.HasEpisode);
-        Watch.Content = IsWatched ? "Mark unwatched" : "Mark watched";
+        Watch.Content = UiStrings.Current[IsWatched ? LabelKey.HeroMarkUnwatched : LabelKey.HeroMarkWatched];
     }
 
     private bool IsWatched => selected != null && Account?.View.Watched.Any(selected.Matches) == true;
@@ -175,21 +206,21 @@ public sealed partial class TrackingPanel : UserControl
     private void Remove(object sender, RoutedEventArgs args)
     {
         if (selected is { } item && CurrentList is { } list)
-            Ask($"Remove {item.Name} from {list.Name}?", "Remove", ct =>
+            Ask($"Remove {item.Name} from {list.Name}?", UiStrings.Current[LabelKey.ActionRemove], ct =>
                 service.EditAsync(provider, item, TrackingAction.Remove, list.Id, ct));
     }
 
     private void ChangeWatch(object sender, RoutedEventArgs args)
     {
         if (selected is not { } item) return;
-        if (IsWatched) Ask($"Clear the watched mark for {item.Label} on {NameOfService}?", "Mark unwatched",
+        if (IsWatched) Ask($"Clear the watched mark for {item.Label} on {NameOfService}?", UiStrings.Current[LabelKey.HeroMarkUnwatched],
             ct => service.EditAsync(provider, item, TrackingAction.Unwatch, ct: ct));
         else Run(ct => service.EditAsync(provider, item, TrackingAction.Watch, ct: ct));
     }
 
     private void Disconnect(object sender, RoutedEventArgs args) =>
         Ask($"Disconnect {NameOfService}? This removes the saved connection, cached lists and {Account?.Pending} pending changes from this profile.",
-            "Disconnect", ct => service.DisconnectAsync(provider, ct));
+            UiStrings.Current[LabelKey.SettingsDebridDisconnect], ct => service.DisconnectAsync(provider, ct));
 
     private void Ask(string prompt, string label, Func<CancellationToken, Task> action)
     {

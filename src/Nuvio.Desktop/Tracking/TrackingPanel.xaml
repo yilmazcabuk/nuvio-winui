@@ -12,11 +12,16 @@
         </Style>
         <Style x:Key="TrackingAction" TargetType="Button" BasedOn="{StaticResource DialogAction}">
             <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Height" Value="Auto"/>
+            <Setter Property="MinHeight" Value="42"/>
+            <Setter Property="ContentTemplate" Value="{StaticResource WrappedControlLabel}"/>
         </Style>
         <Style x:Key="ServiceAction" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
             <Setter Property="Background" Value="White"/>
             <Setter Property="Foreground" Value="#171717"/>
-            <Setter Property="Height" Value="48"/>
+            <Setter Property="Height" Value="Auto"/>
+            <Setter Property="MinHeight" Value="48"/>
+            <Setter Property="ContentTemplate" Value="{StaticResource WrappedControlLabel}"/>
             <Setter Property="CornerRadius" Value="24"/>
             <Setter Property="FontSize" Value="15"/>
         </Style>
@@ -27,9 +32,9 @@
         <Grid Grid.Row="1" CornerRadius="24" Margin="0,0,0,14" BorderBrush="{StaticResource FineBorder}" BorderThickness="1">
             <Grid.Background>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,0.2">
-                    <GradientStop Color="#7D279B"/>
-                    <GradientStop Color="#D61F56" Offset="0.5"/>
-                    <GradientStop Color="#F22125" Offset="1"/>
+                    <GradientStop Color="#592578"/>
+                    <GradientStop Color="#A32054" Offset="0.5"/>
+                    <GradientStop Color="#B32036" Offset="1"/>
                 </LinearGradientBrush>
             </Grid.Background>
             <Image Source="ms-appx:///Assets/Tracking/trakt_tv_favicon.svg" Width="136" Height="136"
@@ -38,7 +43,7 @@
             <StackPanel Padding="18,18,18,22" Spacing="12">
                 <Image Source="ms-appx:///Assets/Tracking/trakt_logo_wordmark.svg" Width="86" Height="38" HorizontalAlignment="Left"
                        AutomationProperties.Name="Trakt"/>
-                <TextBlock Text="{loc:Label Key=SettingsTraktIntroDescription}" TextWrapping="Wrap" FontSize="15" Foreground="#D7FFFFFF"/>
+                <TextBlock Text="{loc:Label Key=SettingsTraktIntroDescription}" TextWrapping="Wrap" FontSize="15" Foreground="#F5FFFFFF"/>
                 <Button x:Name="Trakt" Tag="Trakt" Click="Choose" Style="{StaticResource ServiceAction}"
                         AutomationProperties.AutomationId="TrackerTrakt"/>
             </StackPanel>
@@ -57,7 +62,7 @@
             <StackPanel Padding="18,18,18,22" Spacing="12">
                 <Image Source="ms-appx:///Assets/Tracking/simkl_logo_wordmark.svg" Width="124" Height="30" HorizontalAlignment="Left"
                        AutomationProperties.Name="Simkl"/>
-                <TextBlock Text="{loc:Label Key=SettingsSimklConnectedDescription}" TextWrapping="Wrap" FontSize="15" Foreground="#D7FFFFFF"/>
+                <TextBlock Text="{loc:Label Key=SettingsSimklConnectedDescription}" TextWrapping="Wrap" FontSize="15" Foreground="#F5FFFFFF"/>
                 <Button x:Name="Simkl" Tag="Simkl" Click="Choose" Style="{StaticResource ServiceAction}"
                         AutomationProperties.AutomationId="TrackerSimkl"/>
             </StackPanel>
@@ -76,7 +81,7 @@
             <StackPanel Padding="18,18,18,22" Spacing="12">
                 <Image Source="ms-appx:///Assets/Tracking/mdblist_logo.svg" Width="32" Height="32" HorizontalAlignment="Left"
                        AutomationProperties.Name="MDBList"/>
-                <TextBlock Text="Sync watched history and playback progress across devices." TextWrapping="Wrap" FontSize="15" Foreground="#D7FFFFFF"/>
+                <TextBlock Text="Sync watched history and playback progress across devices." TextWrapping="Wrap" FontSize="15" Foreground="#F5FFFFFF"/>
                 <Button x:Name="MdbList" Tag="MdbList" Click="Choose" Style="{StaticResource ServiceAction}"
                         AutomationProperties.AutomationId="TrackerMdbList"/>
             </StackPanel>
@@ -111,7 +116,7 @@
                         <ComboBox x:Name="Lists" Header="Lists and history" HorizontalAlignment="Stretch"
                                   SelectionChanged="ListChanged" AutomationProperties.AutomationId="TrackerList"/>
                         <CheckBox x:Name="Hidden" Content="Hide this list" Click="HideList" AutomationProperties.AutomationId="TrackerHidden"/>
-                        <ComboBox x:Name="Items" Header="Titles" HorizontalAlignment="Stretch" SelectionChanged="ItemChanged"
+                        <ComboBox x:Name="Items" Header="{loc:Label Key=WindowsTitles}" HorizontalAlignment="Stretch" SelectionChanged="ItemChanged"
                                   AutomationProperties.AutomationId="TrackerItems"/>
                         <TextBlock x:Name="SelectedTitle" Style="{StaticResource TrackingHint}"/>
                         <StackPanel x:Name="AddTitle" Spacing="8">

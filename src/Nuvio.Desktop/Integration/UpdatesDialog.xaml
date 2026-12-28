@@ -35,7 +35,7 @@
                 <StackPanel Spacing="8">
                     <Button x:Name="Download" Style="{StaticResource PrimaryButton}" Content="{loc:Label Key=AudioSyncModelDownload}"
                             Click="DownloadUpdate" AutomationProperties.AutomationId="DownloadUpdate"/>
-                    <Button x:Name="Later" Style="{StaticResource DialogAction}" Content="{loc:Label Key=ActionLater}"
+                    <Button x:Name="SkipVersion" Style="{StaticResource DialogCommand}" Content="{loc:Label Key=UpdatesSkipVersion}"
                             Click="Dismiss" AutomationProperties.AutomationId="DismissUpdate"/>
                 </StackPanel>
             </StackPanel>

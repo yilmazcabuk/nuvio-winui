@@ -412,4 +412,160 @@
   <data name="SettingsAppearanceDesktopNavigation" xml:space="preserve"><value>Desktopnavigatie</value></data>
   <data name="SettingsAppearanceDesktopNavigationSidebar" xml:space="preserve"><value>Zijbalk</value></data>
   <data name="SettingsAppearanceDesktopNavigationTopBar" xml:space="preserve"><value>Bovenbalk</value></data>
+  <data name="WindowsProfileMenu" xml:space="preserve"><value>Profielmenu</value></data>
+  <data name="WindowsFilters" xml:space="preserve"><value>Filters</value></data>
+  <data name="WindowsLocalResults" xml:space="preserve"><value>Lokale resultaten</value></data>
+  <data name="WindowsSearchResults" xml:space="preserve"><value>Zoekresultaten</value></data>
+  <data name="WindowsNewCollection" xml:space="preserve"><value>Nieuwe collectie</value></data>
+  <data name="WindowsNewFolder" xml:space="preserve"><value>Nieuwe map</value></data>
+  <data name="WindowsFolder" xml:space="preserve"><value>Map</value></data>
+  <data name="WindowsFavorites" xml:space="preserve"><value>Favorieten</value></data>
+  <data name="WindowsMoveUp" xml:space="preserve"><value>Omhoog verplaatsen</value></data>
+  <data name="WindowsMoveDown" xml:space="preserve"><value>Omlaag verplaatsen</value></data>
+  <data name="WindowsAvailableTitles" xml:space="preserve"><value>Beschikbare titels en catalogi</value></data>
+  <data name="WindowsAdd" xml:space="preserve"><value>Toevoegen</value></data>
+  <data name="WindowsCollectionSaveFailed" xml:space="preserve"><value>Kan de collectie niet opslaan. Controleer de inhoud en de lokale opslag.</value></data>
+  <data name="WindowsPlaybackUnavailable" xml:space="preserve"><value>Streams zijn beschikbaar voor films en series.</value></data>
+  <data name="WindowsHideHistory" xml:space="preserve"><value>Verbergen in ‘Verder kijken’</value></data>
+  <data name="WindowsRestoreHistory" xml:space="preserve"><value>Terugzetten in ‘Verder kijken’</value></data>
+  <data name="WindowsCloseActions" xml:space="preserve"><value>Acties sluiten</value></data>
+  <data name="WindowsRevealSpoilers" xml:space="preserve"><value>Spoilers tonen</value></data>
+  <data name="WindowsRefreshDetails" xml:space="preserve"><value>Details vernieuwen</value></data>
+  <data name="WindowsLibraryFilterFailed" xml:space="preserve"><value>Kan het bibliotheekfilter niet opnieuw instellen. Probeer het opnieuw.</value></data>
+  <data name="WindowsConnectToPlay" xml:space="preserve"><value>Koppel een add-on om af te spelen</value></data>
+  <data name="UpdatesSkipVersion" xml:space="preserve"><value>Deze versie overslaan</value></data>
+  <data name="SettingsRestoreDefaults" xml:space="preserve"><value>Standaardwaarden herstellen</value></data>
+  <data name="SettingsApplyDefaults" xml:space="preserve"><value>Standaardwaarden toepassen</value></data>
+  <data name="SettingsProfilePreferences" xml:space="preserve"><value>Profielvoorkeuren</value></data>
+  <data name="SettingsResetGroups" xml:space="preserve"><value>Standaardwaarden voor deze onderdelen herstellen?</value></data>
+  <data name="SettingsRotateFeatured" xml:space="preserve"><value>Uitgelichte titels afwisselen</value></data>
+  <data name="SettingsRotationInterval" xml:space="preserve"><value>Wisselinterval</value></data>
+  <data name="SettingsMotionPaused" xml:space="preserve"><value>Afwisselen wordt gepauzeerd bij verminderde beweging.</value></data>
+  <data name="SettingsStartFullscreen" xml:space="preserve"><value>Afspelen op volledig scherm starten</value></data>
+  <data name="SettingsPreferredSubtitles" xml:space="preserve"><value>Voorkeurstaal voor ondertiteling</value></data>
+  <data name="SettingsSecondarySubtitles" xml:space="preserve"><value>Tweede taal voor ondertiteling</value></data>
+  <data name="SettingsSaveHint" xml:space="preserve"><value>Met ‘Gereed’ sla je de wijzigingen op. Klik buiten het dialoogvenster om ze te verwerpen.</value></data>
+  <data name="SettingsSortTitles" xml:space="preserve"><value>Titels sorteren</value></data>
+  <data name="SettingsShowTitles" xml:space="preserve"><value>Titels weergeven</value></data>
+  <data name="ActionCopy" xml:space="preserve"><value>Kopiëren</value></data>
+  <data name="ActionCopied" xml:space="preserve"><value>Gekopieerd</value></data>
+  <data name="AuthLinkInstructions" xml:space="preserve"><value>Voer deze code in op een ander apparaat dat bij deze server is aangemeld om het aanmelden goed te keuren.</value></data>
+  <data name="AuthShowPassword" xml:space="preserve"><value>Wachtwoord tonen</value></data>
+  <data name="AuthHidePassword" xml:space="preserve"><value>Wachtwoord verbergen</value></data>
+  <data name="AuthSignupDisabled" xml:space="preserve"><value>Registreren is niet beschikbaar op deze server.</value></data>
+  <data name="AuthCopyFailed" xml:space="preserve"><value>Selecteer de code om deze handmatig te kopiëren.</value></data>
+  <data name="SettingsImport" xml:space="preserve"><value>Importeren…</value></data>
+  <data name="SettingsExport" xml:space="preserve"><value>Exporteren…</value></data>
+  <data name="SettingsApplyImport" xml:space="preserve"><value>Import toepassen</value></data>
+  <data name="SettingsSearchHint" xml:space="preserve"><value>Deze pc bewaart maximaal 10 zoekopdrachten. Als je dit uitzet, worden ze verborgen.</value></data>
+  <data name="SettingsPosterHint" xml:space="preserve"><value>Kies Kaart of Breed om miniaturen van afleveringen te zien.</value></data>
+  <data name="SettingsLanguageHint" xml:space="preserve"><value>De speler probeert eerst de voorkeurstaal en daarna de tweede taal.</value></data>
+  <data name="SettingsHistoryHint" xml:space="preserve"><value>Je kijkgeschiedenis blijft bewaard als je deze rij verbergt.</value></data>
+  <data name="SettingsFilesHint" xml:space="preserve"><value>Alleen profielvoorkeuren worden via het JSON-bestand overgedragen.</value></data>
+  <data name="SettingsSaveAndSync" xml:space="preserve"><value>Met ‘Gereed’ sla je de wijzigingen voor dit profiel op en synchroniseer je ze. Klik buiten het dialoogvenster om ze te verwerpen.</value></data>
+  <data name="SettingsReviewImport" xml:space="preserve"><value>Controleer de geïmporteerde voorkeuren voordat je ze toepast.</value></data>
+  <data name="SettingsSaveFailed" xml:space="preserve"><value>Voorkeuren opslaan mislukt. Probeer het opnieuw of negeer je wijzigingen.</value></data>
+  <data name="SettingsExported" xml:space="preserve"><value>Voorkeuren geëxporteerd.</value></data>
+  <data name="SettingsInvalidFile" xml:space="preserve"><value>Kies een compatibel voorkeurenbestand.</value></data>
+  <data name="SettingsFileFailed" xml:space="preserve"><value>Geen toegang tot het bestand. Controleer de machtigingen en probeer het opnieuw.</value></data>
+  <data name="WindowsStreamingOnly" xml:space="preserve"><value>Alleen streamen</value></data>
+  <data name="WindowsSecondSubtitleLocal" xml:space="preserve"><value>Gebruik voor de tweede regel een lokaal ondertitelbestand in tekstformaat.</value></data>
+  <data name="WindowsSecondSubtitleFailed" xml:space="preserve"><value>De tweede ondertiteling kon niet worden geladen. Kies een ander tekstbestand.</value></data>
+  <data name="WindowsInvalidPort" xml:space="preserve"><value>Voer een poort van 1 tot en met 65535 in.</value></data>
+  <data name="WindowsInvalidFileIndex" xml:space="preserve"><value>Voer een geheel getal van 0 of hoger in.</value></data>
+  <data name="WindowsAddDownload" xml:space="preserve"><value>Download toevoegen</value></data>
+  <data name="ThemeAmber" xml:space="preserve"><value>Amberkleurig</value></data>
+  <data name="ThemeCrimson" xml:space="preserve"><value>Karmozijn</value></data>
+  <data name="ThemeOcean" xml:space="preserve"><value>Oceaan</value></data>
+  <data name="ThemeRose" xml:space="preserve"><value>Roze</value></data>
+  <data name="ThemeViolet" xml:space="preserve"><value>Violet</value></data>
+  <data name="ThemeJade" xml:space="preserve"><value>Jadegroen</value></data>
+  <data name="SettingsContinueWatchingResumePromptDescription" xml:space="preserve"><value>Toon een pop-up om verder te gaan waar je gebleven was bij het openen van de app na het verlaten van de speler.</value></data>
+  <data name="SettingsContinueWatchingBlurNextUpDescription" xml:space="preserve"><value>Vervaag miniaturen van de volgende aflevering in Verder kijken om spoilers te vermijden.</value></data>
+  <data name="SettingsContinueWatchingShowUnairedNextUpDescription" xml:space="preserve"><value>Toon aankomende afleveringen in Verder kijken voordat ze worden uitgezonden.</value></data>
+  <data name="SettingsContinueWatchingShowPremieresDescription" xml:space="preserve"><value>Toon de eerste aflevering van nieuwe series uit je bibliotheek bij Verder kijken.</value></data>
+  <data name="SettingsContinueWatchingUpNextDescription" xml:space="preserve"><value>Toon de volgende aflevering op basis van de verst bekeken aflevering. Schakel uit bij herbekijken om in plaats daarvan de laatst bekeken aflevering te gebruiken.</value></data>
+  <data name="SettingsContinueWatchingUseEpisodeThumbnailsDescription" xml:space="preserve"><value>Geef de voorkeur aan afleveringsminiaturen indien beschikbaar.</value></data>
+  <data name="SettingsPlaybackSubtitleUseForcedDescription" xml:space="preserve"><value>Geef de voorkeur aan geforceerde ondertiteling wanneer de audio overeenkomt met de ondertiteltaal; is die niet beschikbaar, dan wordt er niets geselecteerd.</value></data>
+  <data name="SettingsAppearanceAmoledBlack" xml:space="preserve"><value>AMOLED-zwart</value></data>
+  <data name="SettingsContentDiscoveryRecentSearches" xml:space="preserve"><value>Recente zoekopdrachten</value></data>
+  <data name="SettingsPlaybackTimeoutSeconds" xml:space="preserve"><value>%1$s s</value></data>
+  <data name="ComposeAuthLinkCreatingCode" xml:space="preserve"><value>Code aanmaken...</value></data>
+  <data name="ComposeAuthLinkWaiting" xml:space="preserve"><value>Wachten op goedkeuring...</value></data>
+  <data name="ComposeAuthLinkSigningIn" xml:space="preserve"><value>Bezig met inloggen...</value></data>
+  <data name="WindowsDownloadAdded" xml:space="preserve"><value>Toegevoegd aan downloads</value></data>
+  <data name="AddonsEmptySubtitle" xml:space="preserve"><value>Voeg een manifest-URL toe om catalogi, metadata, streams of ondertitels in Nuvio te laden.</value></data>
+  <data name="AddonsBadgeDisabled" xml:space="preserve"><value>Uitgeschakeld</value></data>
+  <data name="AddonsDeleteConfirmTitle" xml:space="preserve"><value>Add-on verwijderen?</value></data>
+  <data name="PartyStartAction" xml:space="preserve"><value>Kijksessie starten</value></data>
+  <data name="PartyCodeLabel" xml:space="preserve"><value>Sessiecode</value></data>
+  <data name="PartyJoinAction" xml:space="preserve"><value>Deelnemen</value></data>
+  <data name="PartyChatPlaceholder" xml:space="preserve"><value>Bericht</value></data>
+  <data name="PartyEnd" xml:space="preserve"><value>Beëindigen voor iedereen</value></data>
+  <data name="PartyEndTitle" xml:space="preserve"><value>De kijksessie beëindigen?</value></data>
+  <data name="PartyRemoveTitle" xml:space="preserve"><value>%1$s verwijderen?</value></data>
+  <data name="PartyControlEveryone" xml:space="preserve"><value>Iedereen kan nu het afspelen bedienen</value></data>
+  <data name="PartyHost" xml:space="preserve"><value>Organisator</value></data>
+  <data name="PartyYou" xml:space="preserve"><value>Jij</value></data>
+  <data name="PartyReconnecting" xml:space="preserve"><value>Opnieuw verbinden</value></data>
+  <data name="PartyHostHint" xml:space="preserve"><value>Start een kijksessie vanuit de speler om zelf de organisator te zijn.</value></data>
+  <data name="PartyStartDescription" xml:space="preserve"><value>Nodig je vrienden uit. Iedereen speelt af via eigen bronnen en blijft op hetzelfde punt in de video.</value></data>
+  <data name="PartyJoinDescription" xml:space="preserve"><value>Voer de code van 6 tekens in die je van je vriend hebt gekregen.</value></data>
+  <data name="ActionYes" xml:space="preserve"><value>Ja</value></data>
+  <data name="AudioSyncSettingTitle" xml:space="preserve"><value>Ondertitels met audio synchroniseren</value></data>
+  <data name="ServersEmpty" xml:space="preserve"><value>Er zijn nog geen servers verbonden.</value></data>
+  <data name="ServersAddDescription" xml:space="preserve"><value>Log in met je serveradres en je %1$s-account.</value></data>
+  <data name="ServersSignInSubtitle" xml:space="preserve"><value>Voer je serveradres in en geef op met welke %1$s-gebruiker je wilt inloggen. Je wachtwoord wordt alleen gebruikt om in te loggen.</value></data>
+  <data name="ServersRemove" xml:space="preserve"><value>Server verwijderen</value></data>
+  <data name="ServersRemoveConfirmTitle" xml:space="preserve"><value>Deze server verwijderen?</value></data>
+  <data name="ServersRemoveConfirmMessage" xml:space="preserve"><value>Hiermee log je op dit apparaat uit bij %1$s. Je kunt de server op elk moment opnieuw toevoegen.</value></data>
+  <data name="ServersErrorAddress" xml:space="preserve"><value>Voer een geldig serveradres in.</value></data>
+  <data name="ServersErrorAuth" xml:space="preserve"><value>Onjuiste gebruikersnaam of onjuist wachtwoord.</value></data>
+  <data name="ServersErrorUnreachable" xml:space="preserve"><value>De server was niet bereikbaar.</value></data>
+  <data name="ServersErrorFailed" xml:space="preserve"><value>Er kon geen verbinding worden gemaakt met de server.</value></data>
+  <data name="ServersFailureUnsupported" xml:space="preserve"><value>De server ondersteunt dit item niet.</value></data>
+  <data name="ServersSignInAgain" xml:space="preserve"><value>Opnieuw inloggen</value></data>
+  <data name="WindowsServersToken" xml:space="preserve"><value>Plex-servertoken</value></data>
+  <data name="WindowsServersTokenHint" xml:space="preserve"><value>Voer het adres en token van de Plex-server in. Het token wordt op deze pc opgeslagen.</value></data>
+  <data name="WindowsServersSiloHint" xml:space="preserve"><value>Vul bij meerdere profielen de exacte naam van het Silo-profiel in.</value></data>
+  <data name="WindowsServersPin" xml:space="preserve"><value>Profielpincode indien vereist</value></data>
+  <data name="WindowsServersEmptyFolder" xml:space="preserve"><value>Geen afspeelbare items in deze bibliotheek.</value></data>
+  <data name="WindowsServersType" xml:space="preserve"><value>Servertype</value></data>
+  <data name="WindowsServersStorage" xml:space="preserve"><value>De serverlijst kan niet worden gelezen of opgeslagen.</value></data>
+  <data name="WindowsDelayHint" xml:space="preserve"><value>Positieve waarden tonen de ondertitels later.</value></data>
+  <data name="WindowsTimingReference" xml:space="preserve"><value>Tijdreferentie</value></data>
+  <data name="WindowsAutoReference" xml:space="preserve"><value>Automatisch · eerst ingebouwde ondertitels, dan spraak</value></data>
+  <data name="WindowsSpeechReference" xml:space="preserve"><value>Spraak in het gekozen audiospoor</value></data>
+  <data name="WindowsSpeechModel" xml:space="preserve"><value>Spraakmodel</value></data>
+  <data name="WindowsSpeechHint" xml:space="preserve"><value>Audio blijft op dit apparaat. Gebruik een lokale video met tekstondertitels.</value></data>
+  <data name="WindowsMonitoringHint" xml:space="preserve"><value>Elke twee minuten wordt de vertraging bij een betrouwbare spraakmatch aangepast. Handmatige wijzigingen stoppen de controle.</value></data>
+  <data name="WindowsStartMonitoring" xml:space="preserve"><value>Tijdens afspelen met spraak synchroniseren</value></data>
+  <data name="WindowsStopMonitoring" xml:space="preserve"><value>Spraaksynchronisatie stoppen</value></data>
+  <data name="WindowsFindTiming" xml:space="preserve"><value>Timing bepalen</value></data>
+  <data name="WindowsApplyTiming" xml:space="preserve"><value>Timing toepassen</value></data>
+  <data name="WindowsTracksRequired" xml:space="preserve"><value>Kies eerst audio en primaire tekstondertitels.</value></data>
+  <data name="WindowsNoMatch" xml:space="preserve"><value>Geen betrouwbare match. Kies een andere referentie of pas de vertraging aan.</value></data>
+  <data name="WindowsWithinTolerance" xml:space="preserve"><value>Afwijking binnen 100 ms. Timing ongewijzigd.</value></data>
+  <data name="WindowsFileAccessFailed" xml:space="preserve"><value>Controleer de bestandsrechten voor lokale media en het spraakmodel. Probeer het opnieuw.</value></data>
+  <data name="WindowsTimingCopy" xml:space="preserve"><value>Pas de wijzigingen toe op een tijdelijke kopie in platte tekst.</value></data>
+  <data name="WindowsTimingConfidence" xml:space="preserve"><value>Betrouwbaarheid</value></data>
+  <data name="WindowsTrackChanged" xml:space="preserve"><value>Het spoor is gewijzigd. Probeer het opnieuw.</value></data>
+  <data name="WindowsGuests" xml:space="preserve"><value>Gasten</value></data>
+  <data name="WindowsVoice" xml:space="preserve"><value>Spraakchat</value></data>
+  <data name="WindowsJoinMuted" xml:space="preserve"><value>Gedempt deelnemen</value></data>
+  <data name="WindowsLeaveVoice" xml:space="preserve"><value>Spraakchat verlaten</value></data>
+  <data name="WindowsUnmuteMic" xml:space="preserve"><value>Microfoon aanzetten</value></data>
+  <data name="WindowsListen" xml:space="preserve"><value>Naar de kamer luisteren</value></data>
+  <data name="WindowsSilence" xml:space="preserve"><value>Geluid en microfoon dempen</value></data>
+  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>Deelnemers zien je profielnaam en wat je deelt.</value></data>
+  <data name="WindowsVoiceOffline" xml:space="preserve"><value>Spraakverbinding verbroken. Controleer je microfoon of verbinding en neem opnieuw deel.</value></data>
+  <data name="WindowsVoiceHint" xml:space="preserve"><value>Luister naar andere Windows-gebruikers. Je microfoon blijft uit tot je hem aanzet.</value></data>
+  <data name="WindowsAddonTrust" xml:space="preserve"><value>Kies een vertrouwde add-on. Actieve aanbieders ontvangen zoekopdrachten, geopende titels en onlangs bekeken series om de volgende aflevering te bepalen.</value></data>
+  <data name="WindowsMoveFirst" xml:space="preserve"><value>Bovenaan zetten</value></data>
+  <data name="WindowsDisable" xml:space="preserve"><value>Uitschakelen</value></data>
+  <data name="WindowsEnable" xml:space="preserve"><value>Inschakelen</value></data>
+  <data name="WindowsRepositories" xml:space="preserve"><value>Pluginbronnen</value></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Open Plugins in het profielmenu om een bron te installeren.</value></data>
+  <data name="WindowsAddonError" xml:space="preserve"><value>De opgeslagen add-on kon niet worden bijgewerkt. Controleer de lokale opslag en probeer het opnieuw.</value></data>
+  <data name="WindowsTimingMatches" xml:space="preserve"><value>Overeenkomsten</value></data>
 </root>

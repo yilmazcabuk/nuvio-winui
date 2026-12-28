@@ -7,37 +7,50 @@
     PrimaryButtonText="{loc:Label Key=ActionSave}" PrimaryButtonStyle="{StaticResource PrimaryButton}"
     CloseButtonStyle="{StaticResource DialogAction}" PrimaryButtonClick="Save">
     <ContentDialog.Title>
-        <TextBlock Text="{loc:Label Key=CollectionsHeader}" FontFamily="{StaticResource DisplayFace}" FontSize="34"/>
+        <TextBlock Text="{loc:Label Key=CollectionsHeader}" Style="{StaticResource DialogHeading}"/>
     </ContentDialog.Title>
     <ScrollViewer x:Name="Editor" HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
-        <StackPanel Spacing="10" Padding="0,0,12,8">
-            <Border Background="{StaticResource FieldSurface}" Padding="14" CornerRadius="18">
-                <TextBlock x:Name="Summary" Foreground="{StaticResource SecondaryText}"/>
-            </Border>
-            <TextBlock Foreground="{StaticResource SecondaryText}" TextWrapping="Wrap"
-                       Text="Organize titles into folders on this profile. Add a catalog to follow its latest titles."/>
-            <TextBox x:Name="Label" PlaceholderText="New collection or folder name" MaxLength="128"
-                     AutomationProperties.Name="{Binding PlaceholderText, RelativeSource={RelativeSource Self}}"/>
+        <StackPanel Spacing="14" Padding="0,0,12,8">
+            <TextBlock x:Name="Summary" Foreground="{StaticResource SecondaryText}" TextWrapping="Wrap"
+                       AutomationProperties.LiveSetting="Polite"/>
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                <ComboBox x:Name="Groups" Header="{loc:Label Key=CollectionsEditorTmdbCollectionMode}" HorizontalAlignment="Stretch" SelectionChanged="SelectGroup"/>
-                <StackPanel x:Name="GroupActions" Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Bottom"/>
+                <TextBox x:Name="GroupName" Header="{loc:Label Key=WindowsNewCollection}" AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource Self}}" MaxLength="128"
+                         KeyDown="SubmitName" TextChanged="NameChanged" AutomationProperties.AutomationId="NewCollection"/>
+                <Button x:Name="CreateGroup" Grid.Column="1" Style="{StaticResource DialogAction}"
+                        Content="{loc:Label Key=LibraryCreateListAction}" AutomationProperties.Name="{loc:Label Key=WindowsNewCollection}"
+                        Click="CreateCollection" VerticalAlignment="Bottom" IsEnabled="False"/>
             </Grid>
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                <ComboBox x:Name="Folders" Header="Folder" HorizontalAlignment="Stretch" SelectionChanged="SelectFolder"/>
-                <StackPanel x:Name="FolderActions" Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Bottom"/>
-            </Grid>
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                <ComboBox x:Name="Available" Header="Available titles and catalogs" HorizontalAlignment="Stretch" IsTextSearchEnabled="True"/>
-                <Button x:Name="Append" Grid.Column="1" Style="{StaticResource DialogAction}" Content="Add" Click="Add" VerticalAlignment="Bottom"/>
-            </Grid>
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                <ComboBox x:Name="Contents" Header="{loc:Label Key=WindowsTitles}" HorizontalAlignment="Stretch" DisplayMemberPath="Name"/>
-                <StackPanel x:Name="ItemActions" Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Bottom"/>
-            </Grid>
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                <ComboBox x:Name="Sources" Header="{loc:Label Key=AddonsOverviewCatalogs}" HorizontalAlignment="Stretch"/>
-                <StackPanel x:Name="SourceActions" Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Bottom"/>
-            </Grid>
+            <StackPanel x:Name="Existing" Visibility="Collapsed" Spacing="12">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <ComboBox x:Name="Groups" Header="{loc:Label Key=CollectionsEditorTmdbCollectionMode}" HorizontalAlignment="Stretch" SelectionChanged="SelectGroup"/>
+                    <StackPanel x:Name="GroupActions" Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Bottom"/>
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <TextBox x:Name="FolderName" Header="{loc:Label Key=WindowsNewFolder}" AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource Self}}" MaxLength="128"
+                             KeyDown="SubmitName" TextChanged="NameChanged" AutomationProperties.AutomationId="NewFolder"/>
+                    <Button x:Name="CreateFolderButton" Grid.Column="1" Style="{StaticResource DialogAction}"
+                            Content="{loc:Label Key=LibraryCreateListAction}" AutomationProperties.Name="{loc:Label Key=WindowsNewFolder}"
+                            Click="CreateFolder" VerticalAlignment="Bottom" IsEnabled="False"/>
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <ComboBox x:Name="Folders" Header="{loc:Label Key=WindowsFolder}" HorizontalAlignment="Stretch" SelectionChanged="SelectFolder"/>
+                    <StackPanel x:Name="FolderActions" Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Bottom"/>
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <ComboBox x:Name="Available" Header="{loc:Label Key=WindowsAvailableTitles}" HorizontalAlignment="Stretch"
+                              SelectionChanged="SelectAvailable" IsTextSearchEnabled="True"/>
+                    <Button x:Name="Append" Grid.Column="1" Style="{StaticResource DialogAction}" Content="{loc:Label Key=WindowsAdd}"
+                            Click="Add" VerticalAlignment="Bottom" IsEnabled="False"/>
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <ComboBox x:Name="Contents" Header="{loc:Label Key=WindowsTitles}" HorizontalAlignment="Stretch" DisplayMemberPath="Name"/>
+                    <StackPanel x:Name="ItemActions" Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Bottom"/>
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <ComboBox x:Name="Sources" Header="{loc:Label Key=AddonsOverviewCatalogs}" HorizontalAlignment="Stretch"/>
+                    <StackPanel x:Name="SourceActions" Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Bottom"/>
+                </Grid>
+            </StackPanel>
             <TextBlock x:Name="Error" TextWrapping="Wrap" Foreground="#FF9999" AutomationProperties.LiveSetting="Polite"/>
         </StackPanel>
     </ScrollViewer>

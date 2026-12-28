@@ -20,7 +20,7 @@ public partial class App : Microsoft.UI.Xaml.Application
         var command = Environment.GetCommandLineArgs();
         var layout = command is [_, "--check-dialog-layout", var tag] && UiLocale.Supported.Contains(tag);
         if (!layout && command is not [_, "--check-player-controls" or "--check-player-controls-rtl"
-            or "--check-windows-shell" or "--check-profile-restore"
+            or "--check-routes" or "--check-windows-shell" or "--check-profile-restore"
             or "--check-navigation" or "--check-navigation-rtl" or "--check-motion"
             or "--check-updates" or "--check-updates-rtl"])
         {
@@ -43,6 +43,12 @@ public partial class App : Microsoft.UI.Xaml.Application
                 Environment.ExitCode = 0;
                 return;
             }
+            if (command[1] == "--check-routes")
+            {
+                await Home.ProfileBrowser.CheckRoutesAsync(window, results);
+                Environment.ExitCode = 0;
+                return;
+            }
             if (command[1] == "--check-motion")
             {
                 await Home.HomeView.CheckMotionAsync(window, results);
@@ -53,6 +59,7 @@ public partial class App : Microsoft.UI.Xaml.Application
             if (command[1] is "--check-navigation" or "--check-navigation-rtl")
             {
                 await Home.HomeView.CheckNavigationAsync(window, results);
+                await Settings.SettingsDialog.CheckPreferencesAsync(window, results);
                 Environment.ExitCode = 0;
                 return;
             }
@@ -115,7 +122,8 @@ internal sealed class MediaFixture : IVideoPlayer, IPlaybackControls, IVideoSurf
     public string Source => "";
     public IReadOnlyList<PlayerChapter> Chapters => [];
     public IReadOnlyList<PlaybackTrack> AudioTracks { get; set; } = (PlaybackTrack[])[new(2, "Stereo", "en"), new(3, "Surround", "en")];
-    public IReadOnlyList<PlaybackTrack> SubtitleTracks => [];
+    public IReadOnlyList<PlaybackTrack> SubtitleTracks { get; set; } = [];
+    public bool SecondarySubtitleFailed { get; set; }
     public int? AudioId { get; private set; } = 2;
     public int? SubtitleId => null;
     public int? SecondarySubtitleId => null;

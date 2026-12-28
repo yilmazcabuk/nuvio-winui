@@ -410,4 +410,160 @@
   <data name="SettingsAppearanceDesktopNavigation" xml:space="preserve"><value>Navigasi desktop</value></data>
   <data name="SettingsAppearanceDesktopNavigationSidebar" xml:space="preserve"><value>Bilah samping</value></data>
   <data name="SettingsAppearanceDesktopNavigationTopBar" xml:space="preserve"><value>Bilah atas</value></data>
+  <data name="WindowsProfileMenu" xml:space="preserve"><value>Menu profil</value></data>
+  <data name="WindowsFilters" xml:space="preserve"><value>Filter</value></data>
+  <data name="WindowsLocalResults" xml:space="preserve"><value>Hasil lokal</value></data>
+  <data name="WindowsSearchResults" xml:space="preserve"><value>Hasil pencarian</value></data>
+  <data name="WindowsNewCollection" xml:space="preserve"><value>Koleksi Baru</value></data>
+  <data name="WindowsNewFolder" xml:space="preserve"><value>Folder Baru</value></data>
+  <data name="WindowsFolder" xml:space="preserve"><value>Folder</value></data>
+  <data name="WindowsFavorites" xml:space="preserve"><value>Favorit</value></data>
+  <data name="WindowsMoveUp" xml:space="preserve"><value>Pindah ke atas</value></data>
+  <data name="WindowsMoveDown" xml:space="preserve"><value>Pindah ke bawah</value></data>
+  <data name="WindowsAvailableTitles" xml:space="preserve"><value>Judul dan katalog yang tersedia</value></data>
+  <data name="WindowsAdd" xml:space="preserve"><value>Tambah</value></data>
+  <data name="WindowsCollectionSaveFailed" xml:space="preserve"><value>Koleksi tidak dapat disimpan. Periksa isi koleksi dan penyimpanan lokal.</value></data>
+  <data name="WindowsPlaybackUnavailable" xml:space="preserve"><value>Streaming tersedia untuk film dan serial.</value></data>
+  <data name="WindowsHideHistory" xml:space="preserve"><value>Sembunyikan dari Lanjutkan Menonton</value></data>
+  <data name="WindowsRestoreHistory" xml:space="preserve"><value>Kembalikan ke Lanjutkan Menonton</value></data>
+  <data name="WindowsCloseActions" xml:space="preserve"><value>Tutup tindakan</value></data>
+  <data name="WindowsRevealSpoilers" xml:space="preserve"><value>Tampilkan spoiler</value></data>
+  <data name="WindowsRefreshDetails" xml:space="preserve"><value>Segarkan detail</value></data>
+  <data name="WindowsLibraryFilterFailed" xml:space="preserve"><value>Filter pustaka tidak dapat diatur ulang. Coba lagi.</value></data>
+  <data name="WindowsConnectToPlay" xml:space="preserve"><value>Hubungkan pengaya untuk memutar</value></data>
+  <data name="UpdatesSkipVersion" xml:space="preserve"><value>Lewati versi ini</value></data>
+  <data name="SettingsRestoreDefaults" xml:space="preserve"><value>Pulihkan pengaturan awal</value></data>
+  <data name="SettingsApplyDefaults" xml:space="preserve"><value>Terapkan pengaturan awal</value></data>
+  <data name="SettingsProfilePreferences" xml:space="preserve"><value>Preferensi profil</value></data>
+  <data name="SettingsResetGroups" xml:space="preserve"><value>Pulihkan pengaturan awal untuk bagian ini?</value></data>
+  <data name="SettingsRotateFeatured" xml:space="preserve"><value>Ganti judul unggulan otomatis</value></data>
+  <data name="SettingsRotationInterval" xml:space="preserve"><value>Jeda pergantian</value></data>
+  <data name="SettingsMotionPaused" xml:space="preserve"><value>Pergantian dijeda saat gerakan dikurangi.</value></data>
+  <data name="SettingsStartFullscreen" xml:space="preserve"><value>Mulai pemutaran dalam layar penuh</value></data>
+  <data name="SettingsPreferredSubtitles" xml:space="preserve"><value>Bahasa takarir utama</value></data>
+  <data name="SettingsSecondarySubtitles" xml:space="preserve"><value>Bahasa takarir kedua</value></data>
+  <data name="SettingsSaveHint" xml:space="preserve"><value>Pilih “Selesai” untuk menyimpan perubahan. Klik di luar kotak dialog untuk membatalkannya.</value></data>
+  <data name="SettingsSortTitles" xml:space="preserve"><value>Urutkan judul</value></data>
+  <data name="SettingsShowTitles" xml:space="preserve"><value>Tampilkan judul</value></data>
+  <data name="ActionCopy" xml:space="preserve"><value>Salin</value></data>
+  <data name="ActionCopied" xml:space="preserve"><value>Disalin</value></data>
+  <data name="AuthLinkInstructions" xml:space="preserve"><value>Untuk menyetujui proses masuk, masukkan kode ini di perangkat lain yang sudah masuk ke server ini.</value></data>
+  <data name="AuthShowPassword" xml:space="preserve"><value>Tampilkan kata sandi</value></data>
+  <data name="AuthHidePassword" xml:space="preserve"><value>Sembunyikan kata sandi</value></data>
+  <data name="AuthSignupDisabled" xml:space="preserve"><value>Pendaftaran tidak tersedia di server ini.</value></data>
+  <data name="AuthCopyFailed" xml:space="preserve"><value>Pilih kode untuk menyalinnya secara manual.</value></data>
+  <data name="SettingsImport" xml:space="preserve"><value>Impor…</value></data>
+  <data name="SettingsExport" xml:space="preserve"><value>Ekspor…</value></data>
+  <data name="SettingsApplyImport" xml:space="preserve"><value>Terapkan hasil impor</value></data>
+  <data name="SettingsSearchHint" xml:space="preserve"><value>Hingga 10 pencarian disimpan di PC ini. Menonaktifkan opsi ini akan menyembunyikannya.</value></data>
+  <data name="SettingsPosterHint" xml:space="preserve"><value>Pilih Kartu atau Lebar untuk melihat gambar mini episode.</value></data>
+  <data name="SettingsLanguageHint" xml:space="preserve"><value>Pemutar mencoba bahasa utama, lalu bahasa kedua.</value></data>
+  <data name="SettingsHistoryHint" xml:space="preserve"><value>Menyembunyikan baris ini tidak menghapus riwayat tontonan.</value></data>
+  <data name="SettingsFilesHint" xml:space="preserve"><value>Hanya preferensi profil yang ditransfer dalam berkas JSON.</value></data>
+  <data name="SettingsSaveAndSync" xml:space="preserve"><value>Pilih “Selesai” untuk menyimpan dan menyinkronkan perubahan pada profil ini. Klik di luar kotak dialog untuk membatalkannya.</value></data>
+  <data name="SettingsReviewImport" xml:space="preserve"><value>Tinjau preferensi yang diimpor sebelum menerapkannya.</value></data>
+  <data name="SettingsSaveFailed" xml:space="preserve"><value>Preferensi gagal disimpan. Coba lagi atau batalkan perubahan.</value></data>
+  <data name="SettingsExported" xml:space="preserve"><value>Preferensi diekspor.</value></data>
+  <data name="SettingsInvalidFile" xml:space="preserve"><value>Pilih berkas preferensi yang kompatibel.</value></data>
+  <data name="SettingsFileFailed" xml:space="preserve"><value>Berkas tidak dapat diakses. Periksa izin dan coba lagi.</value></data>
+  <data name="WindowsStreamingOnly" xml:space="preserve"><value>Hanya streaming</value></data>
+  <data name="WindowsSecondSubtitleLocal" xml:space="preserve"><value>Gunakan berkas takarir teks lokal untuk baris kedua.</value></data>
+  <data name="WindowsSecondSubtitleFailed" xml:space="preserve"><value>Takarir kedua tidak dapat dimuat. Pilih berkas teks lain.</value></data>
+  <data name="WindowsInvalidPort" xml:space="preserve"><value>Masukkan port dari 1 hingga 65535.</value></data>
+  <data name="WindowsInvalidFileIndex" xml:space="preserve"><value>Masukkan bilangan bulat mulai dari 0.</value></data>
+  <data name="WindowsAddDownload" xml:space="preserve"><value>Tambahkan unduhan</value></data>
+  <data name="ThemeAmber" xml:space="preserve"><value>Kuning ambar</value></data>
+  <data name="ThemeCrimson" xml:space="preserve"><value>Delima</value></data>
+  <data name="ThemeOcean" xml:space="preserve"><value>Samudra</value></data>
+  <data name="ThemeRose" xml:space="preserve"><value>Mawar</value></data>
+  <data name="ThemeViolet" xml:space="preserve"><value>Lavender</value></data>
+  <data name="ThemeJade" xml:space="preserve"><value>Hijau giok</value></data>
+  <data name="SettingsContinueWatchingResumePromptDescription" xml:space="preserve"><value>Tampilkan popup untuk melanjutkan dari tempat Anda berhenti saat membuka aplikasi setelah keluar dari pemutar.</value></data>
+  <data name="SettingsContinueWatchingBlurNextUpDescription" xml:space="preserve"><value>Buramkan thumbnail episode berikutnya di Lanjutkan Menonton untuk menghindari spoiler.</value></data>
+  <data name="SettingsContinueWatchingShowUnairedNextUpDescription" xml:space="preserve"><value>Sertakan episode mendatang di Lanjutkan Menonton sebelum tayang.</value></data>
+  <data name="SettingsContinueWatchingShowPremieresDescription" xml:space="preserve"><value>Tampilkan episode pertama serial baru dari koleksi Anda di Lanjutkan Menonton.</value></data>
+  <data name="SettingsContinueWatchingUpNextDescription" xml:space="preserve"><value>Tampilkan episode berikutnya berdasarkan episode yang paling jauh ditonton. Nonaktifkan untuk menonton ulang agar menggunakan episode yang paling baru ditonton.</value></data>
+  <data name="SettingsContinueWatchingUseEpisodeThumbnailsDescription" xml:space="preserve"><value>Utamakan thumbnail episode jika tersedia.</value></data>
+  <data name="SettingsPlaybackSubtitleUseForcedDescription" xml:space="preserve"><value>Utamakan forced subtitles ketika mencocokkan pengaturan bahasa terjemahan.</value></data>
+  <data name="SettingsAppearanceAmoledBlack" xml:space="preserve"><value>Hitam AMOLED</value></data>
+  <data name="SettingsContentDiscoveryRecentSearches" xml:space="preserve"><value>Pencarian terbaru</value></data>
+  <data name="SettingsPlaybackTimeoutSeconds" xml:space="preserve"><value>%1$sd</value></data>
+  <data name="ComposeAuthLinkCreatingCode" xml:space="preserve"><value>Membuat kode…</value></data>
+  <data name="ComposeAuthLinkWaiting" xml:space="preserve"><value>Menunggu persetujuan…</value></data>
+  <data name="ComposeAuthLinkSigningIn" xml:space="preserve"><value>Sedang masuk…</value></data>
+  <data name="WindowsDownloadAdded" xml:space="preserve"><value>Ditambahkan ke Unduhan</value></data>
+  <data name="AddonsEmptySubtitle" xml:space="preserve"><value>Tambahkan URL manifes untuk mulai memuat katalog, metadata, streaming, atau subtitle ke Nuvio.</value></data>
+  <data name="AddonsBadgeDisabled" xml:space="preserve"><value>Tidak Aktif</value></data>
+  <data name="AddonsDeleteConfirmTitle" xml:space="preserve"><value>Hapus add-on?</value></data>
+  <data name="PartyStartAction" xml:space="preserve"><value>Mulai nonton bareng</value></data>
+  <data name="PartyCodeLabel" xml:space="preserve"><value>Kode ruang</value></data>
+  <data name="PartyJoinAction" xml:space="preserve"><value>Gabung</value></data>
+  <data name="PartyChatPlaceholder" xml:space="preserve"><value>Pesan</value></data>
+  <data name="PartyEnd" xml:space="preserve"><value>Akhiri untuk semua</value></data>
+  <data name="PartyEndTitle" xml:space="preserve"><value>Akhiri nonton bareng?</value></data>
+  <data name="PartyRemoveTitle" xml:space="preserve"><value>Keluarkan %1$s?</value></data>
+  <data name="PartyControlEveryone" xml:space="preserve"><value>Semua bisa mengontrol pemutaran</value></data>
+  <data name="PartyHost" xml:space="preserve"><value>Tuan rumah</value></data>
+  <data name="PartyYou" xml:space="preserve"><value>Anda</value></data>
+  <data name="PartyReconnecting" xml:space="preserve"><value>Menyambung kembali</value></data>
+  <data name="PartyHostHint" xml:space="preserve"><value>Mulai sesi dari pemutar untuk menjadi tuan rumah.</value></data>
+  <data name="PartyStartDescription" xml:space="preserve"><value>Undang teman. Setiap orang memutar sumber sendiri secara sinkron.</value></data>
+  <data name="PartyJoinDescription" xml:space="preserve"><value>Masukkan kode enam karakter dari teman.</value></data>
+  <data name="ActionYes" xml:space="preserve"><value>Ya</value></data>
+  <data name="AudioSyncSettingTitle" xml:space="preserve"><value>Sinkronkan subtitel dengan audio</value></data>
+  <data name="ServersEmpty" xml:space="preserve"><value>Belum ada server yang terhubung.</value></data>
+  <data name="ServersAddDescription" xml:space="preserve"><value>Masuk dengan alamat server dan akun %1$s Anda.</value></data>
+  <data name="ServersSignInSubtitle" xml:space="preserve"><value>Masukkan alamat server dan nama pengguna %1$s. Kata sandi hanya digunakan untuk masuk.</value></data>
+  <data name="ServersRemove" xml:space="preserve"><value>Hapus server</value></data>
+  <data name="ServersRemoveConfirmTitle" xml:space="preserve"><value>Hapus server ini?</value></data>
+  <data name="ServersRemoveConfirmMessage" xml:space="preserve"><value>Anda akan keluar dari %1$s di perangkat ini. Anda dapat menambahkannya kembali kapan saja.</value></data>
+  <data name="ServersErrorAddress" xml:space="preserve"><value>Masukkan alamat server yang valid.</value></data>
+  <data name="ServersErrorAuth" xml:space="preserve"><value>Nama pengguna atau kata sandi salah.</value></data>
+  <data name="ServersErrorUnreachable" xml:space="preserve"><value>Server tidak dapat dijangkau.</value></data>
+  <data name="ServersErrorFailed" xml:space="preserve"><value>Tidak dapat terhubung ke server.</value></data>
+  <data name="ServersFailureUnsupported" xml:space="preserve"><value>Server tidak mendukung item ini.</value></data>
+  <data name="ServersSignInAgain" xml:space="preserve"><value>Masuk lagi</value></data>
+  <data name="WindowsServersToken" xml:space="preserve"><value>Token server Plex</value></data>
+  <data name="WindowsServersTokenHint" xml:space="preserve"><value>Masukkan alamat dan token server Plex. Token disimpan di PC ini.</value></data>
+  <data name="WindowsServersSiloHint" xml:space="preserve"><value>Jika memiliki beberapa profil, masukkan nama profil Silo dengan tepat.</value></data>
+  <data name="WindowsServersPin" xml:space="preserve"><value>PIN profil jika diperlukan</value></data>
+  <data name="WindowsServersEmptyFolder" xml:space="preserve"><value>Tidak ada item yang dapat diputar di pustaka ini.</value></data>
+  <data name="WindowsServersType" xml:space="preserve"><value>Jenis server</value></data>
+  <data name="WindowsServersStorage" xml:space="preserve"><value>Daftar server tidak dapat dibaca atau disimpan.</value></data>
+  <data name="WindowsDelayHint" xml:space="preserve"><value>Nilai positif menunda tampilan subtitel.</value></data>
+  <data name="WindowsTimingReference" xml:space="preserve"><value>Acuan waktu</value></data>
+  <data name="WindowsAutoReference" xml:space="preserve"><value>Otomatis · subtitel tertanam, lalu ucapan</value></data>
+  <data name="WindowsSpeechReference" xml:space="preserve"><value>Ucapan pada trek audio yang dipilih</value></data>
+  <data name="WindowsSpeechModel" xml:space="preserve"><value>Model ucapan</value></data>
+  <data name="WindowsSpeechHint" xml:space="preserve"><value>Audio tetap di perangkat ini. Gunakan video lokal dengan subtitel teks.</value></data>
+  <data name="WindowsMonitoringHint" xml:space="preserve"><value>Setiap dua menit, jeda disesuaikan jika ucapan cocok dengan akurat. Perubahan manual menghentikan pemantauan.</value></data>
+  <data name="WindowsStartMonitoring" xml:space="preserve"><value>Sinkronkan dengan ucapan saat pemutaran</value></data>
+  <data name="WindowsStopMonitoring" xml:space="preserve"><value>Hentikan sinkronisasi ucapan</value></data>
+  <data name="WindowsFindTiming" xml:space="preserve"><value>Cari waktu</value></data>
+  <data name="WindowsApplyTiming" xml:space="preserve"><value>Terapkan waktu</value></data>
+  <data name="WindowsTracksRequired" xml:space="preserve"><value>Pilih audio dan subtitel teks utama terlebih dahulu.</value></data>
+  <data name="WindowsNoMatch" xml:space="preserve"><value>Tidak ada kecocokan yang andal. Coba acuan lain atau sesuaikan jeda.</value></data>
+  <data name="WindowsWithinTolerance" xml:space="preserve"><value>Selisih maksimal 100 md. Waktu tidak berubah.</value></data>
+  <data name="WindowsFileAccessFailed" xml:space="preserve"><value>Periksa izin berkas media lokal dan model ucapan. Coba lagi.</value></data>
+  <data name="WindowsTimingCopy" xml:space="preserve"><value>Terapkan perubahan pada salinan teks biasa sementara.</value></data>
+  <data name="WindowsTimingConfidence" xml:space="preserve"><value>Keyakinan</value></data>
+  <data name="WindowsTrackChanged" xml:space="preserve"><value>Trek berubah. Coba lagi.</value></data>
+  <data name="WindowsGuests" xml:space="preserve"><value>Tamu</value></data>
+  <data name="WindowsVoice" xml:space="preserve"><value>Obrolan suara</value></data>
+  <data name="WindowsJoinMuted" xml:space="preserve"><value>Gabung dengan mikrofon mati</value></data>
+  <data name="WindowsLeaveVoice" xml:space="preserve"><value>Keluar dari obrolan suara</value></data>
+  <data name="WindowsUnmuteMic" xml:space="preserve"><value>Nyalakan mikrofon</value></data>
+  <data name="WindowsListen" xml:space="preserve"><value>Dengarkan ruang</value></data>
+  <data name="WindowsSilence" xml:space="preserve"><value>Matikan suara dan mikrofon</value></data>
+  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>Peserta melihat nama profil Anda dan yang Anda bagikan.</value></data>
+  <data name="WindowsVoiceOffline" xml:space="preserve"><value>Suara terputus. Periksa mikrofon atau koneksi dan gabung lagi.</value></data>
+  <data name="WindowsVoiceHint" xml:space="preserve"><value>Dengarkan peserta Windows lain. Mikrofon tetap mati hingga Anda nyalakan.</value></data>
+  <data name="WindowsAddonTrust" xml:space="preserve"><value>Pilih add-on tepercaya. Penyedia aktif menerima pencarian, judul yang dibuka, dan serial yang baru ditonton untuk menentukan episode berikutnya.</value></data>
+  <data name="WindowsMoveFirst" xml:space="preserve"><value>Pindahkan ke atas</value></data>
+  <data name="WindowsDisable" xml:space="preserve"><value>Nonaktifkan</value></data>
+  <data name="WindowsEnable" xml:space="preserve"><value>Aktifkan</value></data>
+  <data name="WindowsRepositories" xml:space="preserve"><value>Repositori plugin</value></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Buka Plugin dari menu profil untuk memasang repositori.</value></data>
+  <data name="WindowsAddonError" xml:space="preserve"><value>Add-on tersimpan gagal diperbarui. Periksa penyimpanan lokal dan coba lagi.</value></data>
+  <data name="WindowsTimingMatches" xml:space="preserve"><value>Kecocokan</value></data>
 </root>

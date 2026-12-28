@@ -416,4 +416,160 @@
   <data name="SettingsAppearanceDesktopNavigation" xml:space="preserve"><value>Навигация на ПК</value></data>
   <data name="SettingsAppearanceDesktopNavigationSidebar" xml:space="preserve"><value>Боковая панель</value></data>
   <data name="SettingsAppearanceDesktopNavigationTopBar" xml:space="preserve"><value>Верхняя панель</value></data>
+  <data name="WindowsProfileMenu" xml:space="preserve"><value>Меню профиля</value></data>
+  <data name="WindowsFilters" xml:space="preserve"><value>Фильтры</value></data>
+  <data name="WindowsLocalResults" xml:space="preserve"><value>Локальные результаты</value></data>
+  <data name="WindowsSearchResults" xml:space="preserve"><value>Результаты поиска</value></data>
+  <data name="WindowsNewCollection" xml:space="preserve"><value>Новая коллекция</value></data>
+  <data name="WindowsNewFolder" xml:space="preserve"><value>Новая папка</value></data>
+  <data name="WindowsFolder" xml:space="preserve"><value>Папка</value></data>
+  <data name="WindowsFavorites" xml:space="preserve"><value>Избранное</value></data>
+  <data name="WindowsMoveUp" xml:space="preserve"><value>Переместить вверх</value></data>
+  <data name="WindowsMoveDown" xml:space="preserve"><value>Переместить вниз</value></data>
+  <data name="WindowsAvailableTitles" xml:space="preserve"><value>Доступные фильмы, сериалы и каталоги</value></data>
+  <data name="WindowsAdd" xml:space="preserve"><value>Добавить</value></data>
+  <data name="WindowsCollectionSaveFailed" xml:space="preserve"><value>Не удалось сохранить коллекцию. Проверьте её содержимое и локальное хранилище.</value></data>
+  <data name="WindowsPlaybackUnavailable" xml:space="preserve"><value>Трансляции доступны для фильмов и сериалов.</value></data>
+  <data name="WindowsHideHistory" xml:space="preserve"><value>Скрыть из раздела «Продолжить просмотр»</value></data>
+  <data name="WindowsRestoreHistory" xml:space="preserve"><value>Вернуть в раздел «Продолжить просмотр»</value></data>
+  <data name="WindowsCloseActions" xml:space="preserve"><value>Закрыть меню действий</value></data>
+  <data name="WindowsRevealSpoilers" xml:space="preserve"><value>Показать спойлеры</value></data>
+  <data name="WindowsRefreshDetails" xml:space="preserve"><value>Обновить сведения</value></data>
+  <data name="WindowsLibraryFilterFailed" xml:space="preserve"><value>Не удалось сбросить фильтр библиотеки. Повторите попытку.</value></data>
+  <data name="WindowsConnectToPlay" xml:space="preserve"><value>Подключите дополнение для просмотра</value></data>
+  <data name="UpdatesSkipVersion" xml:space="preserve"><value>Пропустить эту версию</value></data>
+  <data name="SettingsRestoreDefaults" xml:space="preserve"><value>Восстановить настройки по умолчанию</value></data>
+  <data name="SettingsApplyDefaults" xml:space="preserve"><value>Применить настройки по умолчанию</value></data>
+  <data name="SettingsProfilePreferences" xml:space="preserve"><value>Настройки профиля</value></data>
+  <data name="SettingsResetGroups" xml:space="preserve"><value>Восстановить настройки по умолчанию в этих разделах?</value></data>
+  <data name="SettingsRotateFeatured" xml:space="preserve"><value>Чередовать рекомендуемые фильмы и сериалы</value></data>
+  <data name="SettingsRotationInterval" xml:space="preserve"><value>Интервал смены</value></data>
+  <data name="SettingsMotionPaused" xml:space="preserve"><value>Автосмена приостановлена при уменьшении движения.</value></data>
+  <data name="SettingsStartFullscreen" xml:space="preserve"><value>Начинать воспроизведение на весь экран</value></data>
+  <data name="SettingsPreferredSubtitles" xml:space="preserve"><value>Предпочитаемый язык субтитров</value></data>
+  <data name="SettingsSecondarySubtitles" xml:space="preserve"><value>Второй язык субтитров</value></data>
+  <data name="SettingsSaveHint" xml:space="preserve"><value>Нажмите «Готово», чтобы сохранить изменения. Чтобы отменить их, нажмите за пределами диалогового окна.</value></data>
+  <data name="SettingsSortTitles" xml:space="preserve"><value>Сортировать названия</value></data>
+  <data name="SettingsShowTitles" xml:space="preserve"><value>Показать названия</value></data>
+  <data name="ActionCopy" xml:space="preserve"><value>Копировать</value></data>
+  <data name="ActionCopied" xml:space="preserve"><value>Скопировано</value></data>
+  <data name="AuthLinkInstructions" xml:space="preserve"><value>Для подтверждения входа введите этот код на другом устройстве, где вы уже вошли в учётную запись на этом сервере.</value></data>
+  <data name="AuthShowPassword" xml:space="preserve"><value>Показать пароль</value></data>
+  <data name="AuthHidePassword" xml:space="preserve"><value>Скрыть пароль</value></data>
+  <data name="AuthSignupDisabled" xml:space="preserve"><value>На этом сервере регистрация недоступна.</value></data>
+  <data name="AuthCopyFailed" xml:space="preserve"><value>Выделите код, чтобы скопировать его вручную.</value></data>
+  <data name="SettingsImport" xml:space="preserve"><value>Импорт…</value></data>
+  <data name="SettingsExport" xml:space="preserve"><value>Экспорт…</value></data>
+  <data name="SettingsApplyImport" xml:space="preserve"><value>Применить импорт</value></data>
+  <data name="SettingsSearchHint" xml:space="preserve"><value>На этом компьютере хранится до 10 запросов. Отключение параметра скроет их.</value></data>
+  <data name="SettingsPosterHint" xml:space="preserve"><value>Выберите карточку или широкий вид для показа миниатюр серий.</value></data>
+  <data name="SettingsLanguageHint" xml:space="preserve"><value>Плеер сначала пробует предпочитаемый язык, затем второй.</value></data>
+  <data name="SettingsHistoryHint" xml:space="preserve"><value>При скрытии этой строки история просмотра сохраняется.</value></data>
+  <data name="SettingsFilesHint" xml:space="preserve"><value>В файле JSON передаются только настройки профиля.</value></data>
+  <data name="SettingsSaveAndSync" xml:space="preserve"><value>Нажмите «Готово», чтобы сохранить и синхронизировать изменения в этом профиле. Чтобы отменить их, нажмите за пределами диалогового окна.</value></data>
+  <data name="SettingsReviewImport" xml:space="preserve"><value>Проверьте импортированные настройки перед применением.</value></data>
+  <data name="SettingsSaveFailed" xml:space="preserve"><value>Не удалось сохранить настройки. Повторите попытку или отмените изменения.</value></data>
+  <data name="SettingsExported" xml:space="preserve"><value>Настройки экспортированы.</value></data>
+  <data name="SettingsInvalidFile" xml:space="preserve"><value>Выберите совместимый файл настроек.</value></data>
+  <data name="SettingsFileFailed" xml:space="preserve"><value>Нет доступа к файлу. Проверьте разрешения и повторите попытку.</value></data>
+  <data name="WindowsStreamingOnly" xml:space="preserve"><value>Только онлайн</value></data>
+  <data name="WindowsSecondSubtitleLocal" xml:space="preserve"><value>Для второй строки используйте локальный текстовый файл субтитров.</value></data>
+  <data name="WindowsSecondSubtitleFailed" xml:space="preserve"><value>Не удалось загрузить вторые субтитры. Выберите другой текстовый файл.</value></data>
+  <data name="WindowsInvalidPort" xml:space="preserve"><value>Введите номер порта от 1 до 65535.</value></data>
+  <data name="WindowsInvalidFileIndex" xml:space="preserve"><value>Введите целое число от 0 и выше.</value></data>
+  <data name="WindowsAddDownload" xml:space="preserve"><value>Добавить загрузку</value></data>
+  <data name="ThemeAmber" xml:space="preserve"><value>Янтарь</value></data>
+  <data name="ThemeCrimson" xml:space="preserve"><value>малиновый</value></data>
+  <data name="ThemeOcean" xml:space="preserve"><value>Океан</value></data>
+  <data name="ThemeRose" xml:space="preserve"><value>Роза</value></data>
+  <data name="ThemeViolet" xml:space="preserve"><value>Фиолетовый</value></data>
+  <data name="ThemeJade" xml:space="preserve"><value>Джейд</value></data>
+  <data name="SettingsContinueWatchingResumePromptDescription" xml:space="preserve"><value>Покажите всплывающее окно, чтобы продолжить с того места, на котором вы остановились, при открытии приложения после выхода из плеера.</value></data>
+  <data name="SettingsContinueWatchingBlurNextUpDescription" xml:space="preserve"><value>Размытие миниатюр непросмотренных эпизодов в режиме «Продолжить просмотр», чтобы избежать спойлеров.</value></data>
+  <data name="SettingsContinueWatchingShowUnairedNextUpDescription" xml:space="preserve"><value>Включите предстоящие серии в «Продолжить просмотр» перед их выходом в эфир.</value></data>
+  <data name="SettingsContinueWatchingShowPremieresDescription" xml:space="preserve"><value>Показывать первую серию новых сериалов из вашей медиатеки в разделе «Продолжить просмотр».</value></data>
+  <data name="SettingsContinueWatchingUpNextDescription" xml:space="preserve"><value>Показ следующей серии на основе самой последней просматриваемой серии. Отключите повторные просмотры, чтобы вместо этого использовать последний просмотренный выпуск.</value></data>
+  <data name="SettingsContinueWatchingUseEpisodeThumbnailsDescription" xml:space="preserve"><value>Предпочитайте миниатюры эпизодов, если они доступны.</value></data>
+  <data name="SettingsPlaybackSubtitleUseForcedDescription" xml:space="preserve"><value>Предпочитать принудительные субтитры, если звук соответствует языку субтитров; если недоступен, ничего не выбирайте.</value></data>
+  <data name="SettingsAppearanceAmoledBlack" xml:space="preserve"><value>AMOLED Черный</value></data>
+  <data name="SettingsContentDiscoveryRecentSearches" xml:space="preserve"><value>Недавние запросы</value></data>
+  <data name="SettingsPlaybackTimeoutSeconds" xml:space="preserve"><value>%1$s с</value></data>
+  <data name="ComposeAuthLinkCreatingCode" xml:space="preserve"><value>Создание кода…</value></data>
+  <data name="ComposeAuthLinkWaiting" xml:space="preserve"><value>Ожидание одобрения…</value></data>
+  <data name="ComposeAuthLinkSigningIn" xml:space="preserve"><value>Вход в систему…</value></data>
+  <data name="WindowsDownloadAdded" xml:space="preserve"><value>Добавлено в загрузки</value></data>
+  <data name="AddonsEmptySubtitle" xml:space="preserve"><value>Добавьте манифест URL, чтобы начать загрузку каталогов, метаданных, потоков или субтитров в Nuvio.</value></data>
+  <data name="AddonsBadgeDisabled" xml:space="preserve"><value>Отключено</value></data>
+  <data name="AddonsDeleteConfirmTitle" xml:space="preserve"><value>Удалить аддон?</value></data>
+  <data name="PartyStartAction" xml:space="preserve"><value>Начать совместный просмотр</value></data>
+  <data name="PartyCodeLabel" xml:space="preserve"><value>Код комнаты</value></data>
+  <data name="PartyJoinAction" xml:space="preserve"><value>Войти</value></data>
+  <data name="PartyChatPlaceholder" xml:space="preserve"><value>Сообщение</value></data>
+  <data name="PartyEnd" xml:space="preserve"><value>Завершить для всех</value></data>
+  <data name="PartyEndTitle" xml:space="preserve"><value>Завершить совместный просмотр?</value></data>
+  <data name="PartyRemoveTitle" xml:space="preserve"><value>Исключить %1$s?</value></data>
+  <data name="PartyControlEveryone" xml:space="preserve"><value>Все могут управлять воспроизведением</value></data>
+  <data name="PartyHost" xml:space="preserve"><value>Организатор</value></data>
+  <data name="PartyYou" xml:space="preserve"><value>Вы</value></data>
+  <data name="PartyReconnecting" xml:space="preserve"><value>Повторное подключение</value></data>
+  <data name="PartyHostHint" xml:space="preserve"><value>Создайте комнату в плеере, чтобы стать организатором.</value></data>
+  <data name="PartyStartDescription" xml:space="preserve"><value>Пригласите друзей. Каждый синхронно смотрит видео из своего источника.</value></data>
+  <data name="PartyJoinDescription" xml:space="preserve"><value>Введите код из шести символов, полученный от друга.</value></data>
+  <data name="ActionYes" xml:space="preserve"><value>Да</value></data>
+  <data name="AudioSyncSettingTitle" xml:space="preserve"><value>Синхронизировать субтитры со звуком</value></data>
+  <data name="ServersEmpty" xml:space="preserve"><value>Пока нет подключённых серверов.</value></data>
+  <data name="ServersAddDescription" xml:space="preserve"><value>Войдите с адресом сервера и учётной записью %1$s.</value></data>
+  <data name="ServersSignInSubtitle" xml:space="preserve"><value>Введите адрес сервера и имя пользователя %1$s. Пароль используется только для входа.</value></data>
+  <data name="ServersRemove" xml:space="preserve"><value>Удалить сервер</value></data>
+  <data name="ServersRemoveConfirmTitle" xml:space="preserve"><value>Удалить этот сервер?</value></data>
+  <data name="ServersRemoveConfirmMessage" xml:space="preserve"><value>Вы выйдете из %1$s на этом устройстве. Сервер можно добавить снова в любое время.</value></data>
+  <data name="ServersErrorAddress" xml:space="preserve"><value>Введите корректный адрес сервера.</value></data>
+  <data name="ServersErrorAuth" xml:space="preserve"><value>Неверное имя пользователя или пароль.</value></data>
+  <data name="ServersErrorUnreachable" xml:space="preserve"><value>Сервер недоступен.</value></data>
+  <data name="ServersErrorFailed" xml:space="preserve"><value>Не удалось подключиться к серверу.</value></data>
+  <data name="ServersFailureUnsupported" xml:space="preserve"><value>Сервер не поддерживает этот элемент.</value></data>
+  <data name="ServersSignInAgain" xml:space="preserve"><value>Войти снова</value></data>
+  <data name="WindowsServersToken" xml:space="preserve"><value>Токен сервера Plex</value></data>
+  <data name="WindowsServersTokenHint" xml:space="preserve"><value>Укажите адрес и токен сервера Plex. Токен хранится на этом компьютере.</value></data>
+  <data name="WindowsServersSiloHint" xml:space="preserve"><value>Если у вас несколько профилей, введите точное имя профиля Silo.</value></data>
+  <data name="WindowsServersPin" xml:space="preserve"><value>PIN-код профиля, если нужен</value></data>
+  <data name="WindowsServersEmptyFolder" xml:space="preserve"><value>В этой медиатеке нечего воспроизводить.</value></data>
+  <data name="WindowsServersType" xml:space="preserve"><value>Тип сервера</value></data>
+  <data name="WindowsServersStorage" xml:space="preserve"><value>Не удалось прочитать или сохранить список серверов.</value></data>
+  <data name="WindowsDelayHint" xml:space="preserve"><value>Положительные значения задерживают показ субтитров.</value></data>
+  <data name="WindowsTimingReference" xml:space="preserve"><value>Основа синхронизации</value></data>
+  <data name="WindowsAutoReference" xml:space="preserve"><value>Автоматически · сначала встроенные субтитры, затем речь</value></data>
+  <data name="WindowsSpeechReference" xml:space="preserve"><value>Речь в выбранной аудиодорожке</value></data>
+  <data name="WindowsSpeechModel" xml:space="preserve"><value>Модель речи</value></data>
+  <data name="WindowsSpeechHint" xml:space="preserve"><value>Звук обрабатывается на устройстве. Используйте локальное видео с текстовыми субтитрами.</value></data>
+  <data name="WindowsMonitoringHint" xml:space="preserve"><value>Каждые две минуты задержка корректируется при точном совпадении с речью. Ручные изменения отключают отслеживание.</value></data>
+  <data name="WindowsStartMonitoring" xml:space="preserve"><value>Синхронизировать с речью при просмотре</value></data>
+  <data name="WindowsStopMonitoring" xml:space="preserve"><value>Остановить синхронизацию с речью</value></data>
+  <data name="WindowsFindTiming" xml:space="preserve"><value>Рассчитать сдвиг</value></data>
+  <data name="WindowsApplyTiming" xml:space="preserve"><value>Применить синхронизацию</value></data>
+  <data name="WindowsTracksRequired" xml:space="preserve"><value>Сначала выберите звук и основные текстовые субтитры.</value></data>
+  <data name="WindowsNoMatch" xml:space="preserve"><value>Нет надёжных совпадений. Смените основу или измените задержку.</value></data>
+  <data name="WindowsWithinTolerance" xml:space="preserve"><value>Расхождение в пределах 100 мс. Без изменений.</value></data>
+  <data name="WindowsFileAccessFailed" xml:space="preserve"><value>Проверьте права доступа к локальным медиафайлам и модели речи. Повторите попытку.</value></data>
+  <data name="WindowsTimingCopy" xml:space="preserve"><value>Применить изменения к временной копии в виде простого текста.</value></data>
+  <data name="WindowsTimingConfidence" xml:space="preserve"><value>Уверенность</value></data>
+  <data name="WindowsTrackChanged" xml:space="preserve"><value>Дорожка изменилась. Повторите попытку.</value></data>
+  <data name="WindowsGuests" xml:space="preserve"><value>Гости</value></data>
+  <data name="WindowsVoice" xml:space="preserve"><value>Голосовой чат</value></data>
+  <data name="WindowsJoinMuted" xml:space="preserve"><value>Войти с выключенным микрофоном</value></data>
+  <data name="WindowsLeaveVoice" xml:space="preserve"><value>Выйти из голосового чата</value></data>
+  <data name="WindowsUnmuteMic" xml:space="preserve"><value>Включить микрофон</value></data>
+  <data name="WindowsListen" xml:space="preserve"><value>Слушать участников</value></data>
+  <data name="WindowsSilence" xml:space="preserve"><value>Отключить звук и микрофон</value></data>
+  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>Участники видят имя вашего профиля и то, чем вы делитесь.</value></data>
+  <data name="WindowsVoiceOffline" xml:space="preserve"><value>Голосовая связь прервана. Проверьте микрофон или соединение и войдите снова.</value></data>
+  <data name="WindowsVoiceHint" xml:space="preserve"><value>Слушайте других пользователей Windows. Микрофон выключен, пока вы его не включите.</value></data>
+  <data name="WindowsAddonTrust" xml:space="preserve"><value>Выбирайте проверенные дополнения. Активные поставщики получают поисковые запросы, открытые названия и недавно просмотренные сериалы для выбора следующей серии.</value></data>
+  <data name="WindowsMoveFirst" xml:space="preserve"><value>В начало списка</value></data>
+  <data name="WindowsDisable" xml:space="preserve"><value>Отключить</value></data>
+  <data name="WindowsEnable" xml:space="preserve"><value>Включить</value></data>
+  <data name="WindowsRepositories" xml:space="preserve"><value>Репозитории плагинов</value></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Для установки репозитория откройте «Плагины» в меню профиля.</value></data>
+  <data name="WindowsAddonError" xml:space="preserve"><value>Не удалось обновить сохранённое дополнение. Проверьте локальное хранилище и повторите попытку.</value></data>
+  <data name="WindowsTimingMatches" xml:space="preserve"><value>Совпадения</value></data>
 </root>

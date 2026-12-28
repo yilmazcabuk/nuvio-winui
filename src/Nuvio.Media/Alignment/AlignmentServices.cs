@@ -74,10 +74,12 @@ public sealed class LocalAlignmentMedia(string directory) : IAlignmentMedia
 
     private static AlignmentException Missing() => new("Choose a text subtitle. Image subtitles cannot be aligned.");
 
+    internal static bool IsLocal(string path) => Path.IsPathFullyQualified(path) &&
+        !path.StartsWith(@"\\", StringComparison.Ordinal) && !path.StartsWith("//", StringComparison.Ordinal);
+
     internal static string Local(string path)
     {
-        if (!Path.IsPathFullyQualified(path) || path.StartsWith(@"\\", StringComparison.Ordinal) ||
-            path.StartsWith("//", StringComparison.Ordinal) || !File.Exists(path))
+        if (!IsLocal(path) || !File.Exists(path))
             throw new AlignmentException("Automatic timing requires a local video and local subtitles.");
         return Path.GetFullPath(path);
     }

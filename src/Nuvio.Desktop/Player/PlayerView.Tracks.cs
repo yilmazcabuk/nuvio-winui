@@ -19,6 +19,7 @@ public sealed partial class PlayerView
     private TrackKind _trackKind;
     private PlaybackMenu<PlaybackTrack> _tracks = new();
     private StackPanel? _trackRows;
+    private TextBlock? _secondLineStatus;
     private double _captionScale = 1;
     private bool _topCaptions;
     private bool _shade = true;
@@ -46,6 +47,11 @@ public sealed partial class PlayerView
                 () => OpenTracks(sender, secondary ? TrackKind.Primary : TrackKind.Secondary));
             Row(UiStrings.Current[LabelKey.SettingsAppearanceTitle], () => ShowAppearance(sender, kind));
         }
+        if (secondary)
+        {
+            _secondLineStatus = Label("");
+            AutomationProperties.SetLiveSetting(_secondLineStatus, AutomationLiveSetting.Polite);
+        }
         if (_window != null)
             Row(UiStrings.Current[audio ? LabelKey.WindowsAddAudioFile : LabelKey.WindowsAddSubtitleFile],
                 () => PickTrack(audio, secondary));
@@ -67,6 +73,20 @@ public sealed partial class PlayerView
         bool secondary = _trackKind == TrackKind.Secondary;
         int? selection = audio ? _controls.AudioId : secondary ? _controls.SecondarySubtitleId : _controls.SubtitleId;
         var items = audio ? _controls.AudioTracks : _controls.SubtitleTracks;
+        if (secondary && _secondLineStatus != null)
+        {
+            var limited = items.Count == 0 || items.Any(track => !track.SupportsSecondLine);
+            if (limited) items = items.Where(track => track.SupportsSecondLine).ToArray();
+            var failed = _controls.SecondarySubtitleFailed;
+            var status = failed ? UiStrings.Current[LabelKey.WindowsSecondSubtitleFailed]
+                : limited ? UiStrings.Current[LabelKey.WindowsSecondSubtitleLocal] : "";
+            Show(_secondLineStatus, status.Length > 0);
+            if (_secondLineStatus.Text != status)
+            {
+                _secondLineStatus.Text = status;
+                if (failed) _secondLineStatus.StartBringIntoView();
+            }
+        }
         var change = _tracks.Update(items, selection);
         if (change == MenuChange.None && _trackRows.Children.Count != 0) return;
         bool reset = change != MenuChange.Append;
@@ -79,11 +99,13 @@ public sealed partial class PlayerView
         {
             var track = _tracks.Rows[i];
             var detail = track.IsExternal ? UiStrings.Current[LabelKey.WindowsExternalFile] : track.Language;
-            var button = Row(track.Label, () => Complete(() =>
+            var button = Row(track.Label, () =>
             {
+                // The second layer loads asynchronously. Keep its menu open to show success or the recovery hint.
+                if (!secondary) CloseMenu();
                 if (audio) _controls.SelectAudio(track.Id);
                 else _controls.SelectSubtitle(track.Id, secondary);
-            }), selection == track.Id, _trackRows, detail);
+            }, selection == track.Id, _trackRows, detail);
             AutomationProperties.SetAutomationId(button, $"{_trackKind}Track{track.Id}");
         }
     }

@@ -13,6 +13,12 @@ internal sealed unsafe partial class MediaReader : IDisposable
     private AVPacket* packet;
     public List<int> TextTracks { get; } = [];
 
+    internal static bool IsTextSubtitle(AVStream* stream)
+    {
+        var descriptor = avcodec_descriptor_get(stream->codecpar->codec_id);
+        return descriptor != null && (descriptor->props & CodecPropFlags.TextSub) != 0;
+    }
+
     public MediaReader(string file)
     {
         AVDictionary* options = null;
@@ -29,8 +35,7 @@ internal sealed unsafe partial class MediaReader : IDisposable
             {
                 var stream = input->streams[i]->codecpar;
                 if (stream->codec_type != AVMediaType.Subtitle) continue;
-                var descriptor = avcodec_descriptor_get(stream->codec_id);
-                if (descriptor != null && (descriptor->props & CodecPropFlags.TextSub) != 0) TextTracks.Add(i);
+                if (IsTextSubtitle(input->streams[i])) TextTracks.Add(i);
             }
         }
         catch { Dispose(); throw; }

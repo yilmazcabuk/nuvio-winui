@@ -16,7 +16,6 @@ public sealed partial class MainWindow
     private readonly DispatcherTimer sampling = new() { Interval = TimeSpan.FromMilliseconds(400) };
     private readonly DisplayWake wake = new();
     private ITrayIcon? tray;
-    private long overlayChanged;
     private DiscordPresence? presence;
     private Task sharing = Task.CompletedTask;
     private int generation;
@@ -25,13 +24,13 @@ public sealed partial class MainWindow
     private void InitializeWindows()
     {
         sampling.Tick += (_, _) => UpdatePlayback();
-        overlayChanged = Overlay.RegisterPropertyChangedCallback(ContentControl.ContentProperty, (_, _) => UpdatePlayback());
         ApplyWindowPreferences(preferences.Load());
     }
 
     private void AttachProfile(ProfileBrowser active, string directory)
     {
         profileActive = true;
+        active.PageChanged += UpdatePlayback;
         active.RegisterUpdates(services.Updates, !sandbox, (release, package) => InstallUpdateAsync(active, release, package));
         CheckAtLaunch();
         active.RegisterWindowsDialog(() => new Integration.WindowsDialog(preferences.Load(directory), diagnostics, sandbox, services.DiscordDefault,
@@ -66,7 +65,7 @@ public sealed partial class MainWindow
         if (lifetime.IsCancellationRequested) return;
         if (command == TrayAction.Open) ActivateLinks([]);
         else if (command == TrayAction.Quit) Shutdown();
-        else if (profileActive && Overlay.Content is PlayerView player && player.ShellSnapshot is
+        else if (profileActive && browser?.CurrentPage is PlayerView player && player.ShellSnapshot is
             { IsReady: true, IsEnded: false, Error: null })
         {
             if (command == TrayAction.Toggle) player.TrayPlayPause();
@@ -77,11 +76,11 @@ public sealed partial class MainWindow
 
     private void UpdatePlayback()
     {
-        var player = profileActive ? Overlay.Content as PlayerView : null;
+        var player = profileActive ? browser?.CurrentPage as PlayerView : null;
         if (player == null) sampling.Stop();
         else if (!sampling.IsEnabled) sampling.Start();
         var state = player != null ? PlaybackActivity.From(player.ShellSession, player.ShellSnapshot)
-            : profileActive && Overlay.Content is DetailsView { Entry.File: null } details
+            : profileActive && browser?.CurrentPage is DetailsView { Entry.File: null } details
                 ? PlaybackActivity.Browsing(details.Entry.Title.Name)
                 : PlaybackActivity.Idle;
         if (!sandbox) wake.Update(state);
@@ -114,7 +113,6 @@ public sealed partial class MainWindow
 
     private Task StopWindowsAsync()
     {
-        Overlay.UnregisterPropertyChangedCallback(ContentControl.ContentProperty, overlayChanged);
         tray?.Dispose();
         tray = null;
         var stopped = DetachProfileAsync();

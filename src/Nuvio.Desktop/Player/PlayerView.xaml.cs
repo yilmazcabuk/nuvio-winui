@@ -2,6 +2,7 @@ using Microsoft.UI.Input;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
@@ -50,6 +51,8 @@ public sealed partial class PlayerView : UserControl, IBackTarget
     public event EventHandler? Paused;
     internal event Action<PlaybackSnapshot>? Sample;
     internal event Action? PlaybackFailed;
+    internal event Action? RetryRequested;
+    internal bool ReturnsToStreams { get; set; }
     internal event Action? Seeking;
     public bool Failed => _player.Snapshot.Error != null;
 
@@ -129,9 +132,14 @@ public sealed partial class PlayerView : UserControl, IBackTarget
     {
         if (_detached) return;
         var state = _player.Snapshot;
+        if (state.Error != null)
+        {
+            ShowRecovery(state.Error);
+            return;
+        }
         if (_speechMonitor != null && now >= _nextSpeechPoll) PollSpeech(state, now);
-        if (state.IsReady && state.Error is null) Sample?.Invoke(state);
-        if (state.IsEnded && state.Error == null)
+        if (state.IsReady) Sample?.Invoke(state);
+        if (state.IsEnded)
         {
             RequestBack();
             return;
@@ -149,6 +157,10 @@ public sealed partial class PlayerView : UserControl, IBackTarget
             {
                 Seeking?.Invoke();
                 _player.Seek(_requestedPosition);
+                // Announce one committed seek, never the intermediate drag positions or normal playback ticks.
+                FrameworkElementAutomationPeer.CreatePeerForElement(SeekSlider)?.RaiseNotificationEvent(
+                    AutomationNotificationKind.ActionCompleted, AutomationNotificationProcessing.MostRecent,
+                    PositionText(_requestedPosition, state.Duration), "Nuvio.Seek");
             }
         }
         if (_hideMessageAt != 0 && now >= _hideMessageAt)
@@ -157,24 +169,6 @@ public sealed partial class PlayerView : UserControl, IBackTarget
             MessagePanel.Visibility = Visibility.Collapsed;
         }
 
-        if (state.Error != null)
-        {
-            CancelHold();
-            CloseMenu();
-            UnlockControls();
-            Opening.Visibility = Visibility.Collapsed;
-            LoadingRing.IsActive = false;
-            PauseInfo.Visibility = Visibility.Collapsed;
-            Captions.Visibility = Visibility.Collapsed;
-            SkipPrompt.Visibility = Visibility.Collapsed;
-            Footer.Visibility = Visibility.Collapsed;
-            Message.Text = $"{UiStrings.Current[LabelKey.ComposePlayerPlaybackError]}\n{state.Error}";
-            MessagePanel.Visibility = Visibility.Visible;
-            Reveal();
-            _timer.Stop();
-            PlaybackFailed?.Invoke();
-            return;
-        }
         RefreshOverlays(state, now);
         SetIdle(state.IsPaused && state.IsReady && _tapAt == 0 && _seekAt == 0 && !_input.Holding &&
             _hideMessageAt == 0 && now - _overlay.Activity >= 500);
@@ -198,8 +192,11 @@ public sealed partial class PlayerView : UserControl, IBackTarget
             }
             if (!_scrubbing && _seekAt == 0)
             {
-                SeekSlider.Value = state.Duration > TimeSpan.Zero
-                    ? Math.Clamp(state.Position / state.Duration, 0, 1) * SeekSlider.Maximum : 0;
+                // UI Automation reads elapsed and total seconds. Only the visual progress bar needs subsecond ticks.
+                SeekSlider.Maximum = Math.Max(1, Math.Ceiling(state.Duration.TotalSeconds));
+                SeekSlider.Value = Math.Clamp(Math.Floor(state.Position.TotalSeconds), 0, SeekSlider.Maximum);
+                Played.Width = state.Duration > TimeSpan.Zero
+                    ? SeekTrack.ActualWidth * Math.Clamp(state.Position / state.Duration, 0, 1) : 0;
                 UpdateClock(state.Position, state.Duration);
             }
             _previous = state;
@@ -210,11 +207,51 @@ public sealed partial class PlayerView : UserControl, IBackTarget
         }
     }
 
+    private void ShowRecovery(string error)
+    {
+        if (Recovery.Visibility == Visibility.Visible) return;
+        _timer.Stop();
+        _seekAt = 0;
+        CancelHold();
+        CloseMenu();
+        UnlockControls();
+        CloseParty();
+        LoadingRing.IsActive = false;
+        foreach (var item in new UIElement[] { Chrome, Header, Footer, Opening, PauseInfo, Captions, SkipPrompt,
+                     Guide, MessagePanel, LiveMic })
+            item.Visibility = Visibility.Collapsed;
+        ProtectedCursor = _arrow;
+        FailureReason.Text = error;
+        RetryPlayback.Visibility = VisibleWhen(RetryRequested != null);
+        RecoverySources.Visibility = VisibleWhen(_changeSource != null);
+        if (ReturnsToStreams)
+            RecoveryBack.Content = $"{UiStrings.Current[LabelKey.ActionBack]} · {UiStrings.Current[LabelKey.ComposePlayerPanelStreams]}";
+        Recovery.Visibility = Visibility.Visible;
+        FocusRecovery();
+        PlaybackFailed?.Invoke();
+    }
+
+    private void FocusRecovery()
+    {
+        if (RetryRequested != null) RetryPlayback.Focus(FocusState.Keyboard);
+        else if (_changeSource != null) RecoverySources.Focus(FocusState.Keyboard);
+        else if (RecoveryBack.Visibility == Visibility.Visible) RecoveryBack.Focus(FocusState.Keyboard);
+        else Focus(FocusState.Programmatic);
+    }
+
+    private void RetryFailedPlayback(object sender, RoutedEventArgs args) => RetryRequested?.Invoke();
+
+    private static string PositionText(TimeSpan position, TimeSpan duration) =>
+        NumericText($"{FormatTime((long)position.TotalSeconds)} / {FormatTime((long)duration.TotalSeconds)}");
+
     private void UpdateClock(TimeSpan position, TimeSpan duration)
     {
         var elapsed = (long)position.TotalSeconds;
         var total = (long)duration.TotalSeconds;
         if (elapsed == _clockSeconds && total == _durationSeconds) return;
+        var time = PositionText(position, duration);
+        AutomationProperties.SetHelpText(Clock, time);
+        AutomationProperties.SetHelpText(SeekSlider, time);
         _clockSeconds = elapsed;
         _durationSeconds = total;
         Clock.Content = _remaining ? $"−{FormatTime(Math.Max(0, total - elapsed))}" : $"{FormatTime(elapsed)} / {FormatTime(total)}";
@@ -247,6 +284,7 @@ public sealed partial class PlayerView : UserControl, IBackTarget
 
     private void Reveal()
     {
+        if (Recovery.Visibility == Visibility.Visible) return;
         SetIdle(false);
         _overlay.Reveal(Environment.TickCount64);
         ApplyChrome();
@@ -320,7 +358,7 @@ public sealed partial class PlayerView : UserControl, IBackTarget
     {
         var ratio = args.NewValue / SeekSlider.Maximum;
         Played.Width = SeekTrack.ActualWidth * ratio;
-        if (!_updating) SeekTo(ratio * _player.Snapshot.Duration.TotalSeconds);
+        if (!_updating) SeekTo(args.NewValue);
         if (_scrubbing || SeekSlider.FocusState == FocusState.Keyboard) PreviewAt(ratio);
     }
 

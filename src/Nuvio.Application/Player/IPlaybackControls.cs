@@ -3,7 +3,10 @@ using Nuvio.Application.Player.Controls;
 
 namespace Nuvio.Application.Player;
 
-public sealed record PlaybackTrack(int Id, string Label, string? Language, bool IsExternal = false, bool IsForced = false);
+public sealed record PlaybackTrack(int Id, string Label, string? Language, bool IsExternal = false, bool IsForced = false)
+{
+    public bool SupportsSecondLine { get; init; } = true;
+}
 
 /// <summary>Optional capabilities of a loaded source. Track identifiers are scoped to this player.</summary>
 public interface IPlaybackControls : IPartyRatePlayer
@@ -15,6 +18,7 @@ public interface IPlaybackControls : IPartyRatePlayer
     int? AudioId { get; }
     int? SubtitleId { get; }
     int? SecondarySubtitleId { get; }
+    bool SecondarySubtitleFailed => false;
     string? ExternalSubtitlePath { get; }
     string SubtitleText { get; }
     string SecondarySubtitleText { get; }

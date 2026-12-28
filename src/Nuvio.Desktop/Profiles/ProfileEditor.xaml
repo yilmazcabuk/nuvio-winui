@@ -4,10 +4,10 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:loc="using:Nuvio.Desktop.Localization"
     xmlns:art="using:Nuvio.Desktop.Artwork"
-    RequestedTheme="Dark" FontFamily="{StaticResource BodyFace}" Background="#151518" CornerRadius="20"
+    RequestedTheme="Dark" FontFamily="{StaticResource BodyFace}" Background="{StaticResource ElevatedSurface}" CornerRadius="20"
     PrimaryButtonStyle="{StaticResource DialogAction}" CloseButtonStyle="{StaticResource DialogAction}"
     CloseButtonText="{loc:Label Key=ActionCancel}" PrimaryButtonText="{loc:Label Key=ActionSave}" PrimaryButtonClick="Validate">
-    <StackPanel Spacing="14" MinWidth="254" Padding="5">
+    <StackPanel x:Name="Fields" Spacing="14" MinWidth="254" Padding="5">
         <ComboBox x:Name="ActionPicker" HorizontalAlignment="Stretch" CornerRadius="12" DisplayMemberPath="Name"
                   AutomationProperties.AutomationId="ProfileAction" AutomationProperties.Name="Action"
                   SelectionChanged="ActionChanged"/>
@@ -73,6 +73,7 @@
             <PasswordBox x:Name="ConfirmPin" Header="{loc:Label Key=WindowsConfirmPin}" InputScope="NumericPin" PasswordRevealMode="Hidden"
                          MaxLength="4" CornerRadius="12" AutomationProperties.AutomationId="ConfirmProfilePin"/>
         </StackPanel>
+        <ProgressBar x:Name="Saving" Visibility="Collapsed" IsIndeterminate="True"/>
         <TextBlock x:Name="Error" Visibility="Collapsed" Foreground="#FF9999" TextWrapping="Wrap"
                    AutomationProperties.LiveSetting="Polite"/>
     </StackPanel>

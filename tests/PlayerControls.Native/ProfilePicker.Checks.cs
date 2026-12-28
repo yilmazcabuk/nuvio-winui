@@ -5,10 +5,17 @@ using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Nuvio.Application.Accounts;
+using Nuvio.Application.Localization;
+using Nuvio.Desktop.Accounts;
 using Nuvio.Infrastructure.Accounts;
 using Nuvio.Windows.Accounts;
 
 namespace Nuvio.Desktop.Profiles;
+
+public sealed partial class ProfileEditor
+{
+    internal bool RejectedPinVisible => Error.Visibility == Visibility.Visible && !string.IsNullOrEmpty(Error.Text);
+}
 
 public sealed partial class ProfilePicker
 {
@@ -24,6 +31,7 @@ public sealed partial class ProfilePicker
         ProfilePicker? picker = null;
         try
         {
+            await CheckLinkAsync();
             account = await new AccountEntry(service).SignInAsync(
                 ct => service.LoginAsync("https://fixture.invalid", "viewer@example.invalid", "sample", false, ct),
                 remember: true, default);
@@ -71,6 +79,7 @@ public sealed partial class ProfilePicker
             Check(!picker.CanGoBack && picker.Pin.Password == "" && FocusManager.GetFocusedElement(picker.XamlRoot) is
                 Button { DataContext: ProfileCard { Profile.ProfileIndex: 2 } },
                 "Back clears the PIN and refocuses the same profile after the rows change");
+            await CheckEditorAsync(picker);
         }
         finally
         {
@@ -84,6 +93,64 @@ public sealed partial class ProfilePicker
             var peer = new CheckBoxAutomationPeer(picker!.RememberSelection);
             ((IToggleProvider)peer.GetPattern(PatternInterface.Toggle)).Toggle();
             await Task.Yield();
+        }
+
+        async Task CheckLinkAsync()
+        {
+            var model = new SignInViewModel(service, "", () => throw new InvalidOperationException(),
+                (_, _) => throw new InvalidOperationException());
+            await model.SelectServerAsync("https://link.invalid", false);
+            var view = new SignInView(model);
+            window.Content = view;
+            window.Activate();
+            var request = model.Link.ExecuteAsync(null);
+            try
+            {
+                for (int i = 0; i < 60 && (model.LinkCode.Length == 0 || !view.IsLoaded); i++) await Task.Delay(25);
+                var code = (TextBlock)view.FindName("DeviceCode");
+                Check(model.ShowPasswordFields == Visibility.Collapsed && !model.CanSubmit &&
+                    model.ShowRegistration == Visibility.Collapsed, "Link-only server hides password and account creation");
+                Check(code.IsTextSelectionEnabled && code.Text == "135790" &&
+                    model.LinkLabel == UiStrings.Current[LabelKey.ActionCancel],
+                    "Device code is selectable and separate from Cancel");
+            }
+            finally { await model.StopAsync(); }
+            await request;
+            Check(model.Available && model.LinkCode.Length == 0, "Cancelling a link clears the code and stops polling");
+        }
+
+        async Task CheckEditorAsync(ProfilePicker host)
+        {
+            var locked = host.model.Rows.SelectMany(row => row).Single(card => card.Profile?.ProfileIndex == 2);
+            var dialog = new ProfileEditor(locked.Profile, host.model) { XamlRoot = host.XamlRoot };
+            var opened = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            dialog.Opened += (_, _) => opened.TrySetResult();
+            var showing = dialog.ShowDismissibleAsync();
+            try
+            {
+                await opened.Task.WaitAsync(TimeSpan.FromSeconds(10));
+                var name = (TextBox)dialog.FindName("ProfileName");
+                var pin = (PasswordBox)dialog.FindName("CurrentPin");
+                var save = (Button)DialogPresentation.Part(dialog, "PrimaryButton")!;
+                name.Text = "New name";
+                pin.Password = "1111";
+                Invoke();
+                await Task.Delay(450);
+                Check(!showing.IsCompleted && dialog.RejectedPinVisible, "Rejected PIN keeps the editor open with an error");
+                Check(string.IsNullOrEmpty(pin.Password) && name.Text == "New name", "Only the rejected PIN is cleared");
+                Check(ReferenceEquals(FocusManager.GetFocusedElement(host.XamlRoot), pin), "Rejected PIN refocuses the field");
+                pin.Password = "4321";
+                Invoke();
+                Check(await showing.WaitAsync(TimeSpan.FromSeconds(5)) == ContentDialogResult.Primary,
+                    "Correcting only the PIN commits the edit");
+
+                void Invoke() => ((IInvokeProvider)new ButtonAutomationPeer(save).GetPattern(PatternInterface.Invoke)).Invoke();
+            }
+            finally
+            {
+                if (!showing.IsCompleted) dialog.Hide();
+                await showing;
+            }
         }
 
         async Task RestartAsync()
@@ -130,6 +197,13 @@ public sealed partial class ProfilePicker
             var body = request.Content == null ? "" : await request.Content.ReadAsStringAsync(ct);
             var data = request.RequestUri!.AbsolutePath switch
             {
+                "/.well-known/nuvio" when request.RequestUri.Host == "link.invalid" => """
+                    {"service":"nuvio","version":2,"api_version":"v1","self_hosted":true,
+                     "backend_url":"https://link.invalid","capabilities":{"email_password_auth":false,"tv_login":true}}
+                    """,
+                "/v1/auth/tv-login/start" => """
+                    {"code":"135790","device_nonce":"fixture","poll_interval_seconds":30,"expires_at":"2099-01-01T00:00:00Z"}
+                    """,
                 "/.well-known/nuvio" => """
                     {"service":"nuvio","version":2,"api_version":"v1","self_hosted":true,
                      "backend_url":"https://fixture.invalid","capabilities":{"email_password_auth":true}}
@@ -138,6 +212,8 @@ public sealed partial class ProfilePicker
                     {"access_token":"sample","refresh_token":"rotation","expires_in":900,
                      "user":{"id":"fixture","email":"viewer@example.invalid"}}
                     """,
+                "/v1/profiles" when request.Method == HttpMethod.Put && !body.Contains("New name", StringComparison.Ordinal)
+                    => throw new InvalidOperationException("Draft was lost after a rejected PIN."),
                 "/v1/profiles" => """
                     [{"id":"first","name":"One","profile_index":1,"pin_enabled":false},
                      {"id":"second","name":"Two","profile_index":2,"pin_enabled":true}]

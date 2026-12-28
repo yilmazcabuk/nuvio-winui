@@ -112,7 +112,7 @@ public sealed partial class ProfilePicker : UserControl, IBackTarget
         if (model.Managing)
         {
             if (editor != null || !model.Available) return;
-            var dialog = editor = new ProfileEditor(card.Profile, model.Avatars, model.Server) { XamlRoot = XamlRoot };
+            var dialog = editor = new ProfileEditor(card.Profile, model) { XamlRoot = XamlRoot };
             using var loading = new CancellationTokenSource();
             if (card.Profile != null)
             {
@@ -125,8 +125,7 @@ public sealed partial class ProfilePicker : UserControl, IBackTarget
             }
             try
             {
-                if (await dialog.ShowAsync() == ContentDialogResult.Primary && IsLoaded)
-                    await dialog.ApplyAsync(model);
+                await dialog.ShowDismissibleAsync();
             }
             finally
             {

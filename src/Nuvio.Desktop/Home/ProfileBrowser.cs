@@ -39,9 +39,6 @@ internal sealed partial class ProfileBrowser
     private bool automaticFullscreen;
     private bool Fullscreen => window.Presenter.Kind == AppWindowPresenterKind.FullScreen;
 
-    internal UIElement? CurrentPage => overlay.Content as UIElement;
-    internal event Action? PageChanged;
-
     public ProfileBrowser(ProfileServices profile, VideoPicker picker, ContentControl screen,
         ContentControl overlay, AppWindow window, HomeViewModel model, Action switchProfile, Action signOut)
     {
@@ -57,7 +54,7 @@ internal sealed partial class ProfileBrowser
         home.EnableTrailers(profile.Trailers, profile.Details);
         model.ContinuationChanged += id =>
         {
-            if (!cancelled && overlay.Content is DetailsView active &&
+            if (!cancelled && CurrentPage is DetailsView active &&
                 (id == null || id == active.Entry.Title.ContentId) && model.Find(active.Entry) is { } updated)
                 active.UpdateEntry(updated);
         };
@@ -143,15 +140,16 @@ internal sealed partial class ProfileBrowser
         });
     }
 
-    private async Task<bool> ConfigureAsync(string? address = null)
+    private async Task<bool> ConfigureAsync(string? address = null, bool forPlayback = false)
     {
         var dialog = new ProviderDialog(profile.Catalog, profile.Sync?.Providers, model.Lifetime) { XamlRoot = screen.XamlRoot };
         if (address != null) dialog.Prefill(address);
+        if (forPlayback) dialog.ExplainPlayback();
         home.SetCovered(true);
         try { await home.ShowProfileDialogAsync(dialog); }
         finally
         {
-            if (!cancelled && overlay.Content == null) home.SetCovered(false);
+            if (!cancelled && CurrentPage == null) home.SetCovered(false);
         }
         if (!dialog.Changed || cancelled) return false;
         model.Error = "";
@@ -165,6 +163,8 @@ internal sealed partial class ProfileBrowser
     {
         if (busy || cancelled) return;
         busy = true;
+        var origin = CurrentPage;
+        restoreFocus = FocusedControl();
         screen.IsEnabled = overlay.IsEnabled = false;
         try { await action(); }
         catch (OperationCanceledException) when (cancelled) { }
@@ -185,7 +185,13 @@ internal sealed partial class ProfileBrowser
         finally
         {
             busy = false;
-            if (!cancelled) screen.IsEnabled = overlay.IsEnabled = true;
+            if (!cancelled)
+            {
+                screen.IsEnabled = overlay.IsEnabled = true;
+                if (origin == CurrentPage || restoringPage) RestoreFocus();
+            }
+            restoreFocus = null;
+            restoringPage = false;
         }
     }
 
@@ -193,12 +199,23 @@ internal sealed partial class ProfileBrowser
     {
         if (busy || cancelled) return;
         entry = model.Find(entry) ?? entry;
+        var autoPlay = direct || resume && !LibraryQuery.OpenContinuationDetails(entry, profile.Settings.Current.WatchAction);
+        if (autoPlay && entry.File is { } local)
+        {
+            RunAsync(() => PlayAsync(profile.Library.LocalPlayback(local)));
+            return;
+        }
         var details = new DetailsView(entry, model.CanEdit(entry), profile.Details, profile.Settings.Current);
-        if (entry.File == null) details.EnableTrailers(profile.Trailers);
+        if (entry.File == null)
+        {
+            details.EnableTrailers(profile.Trailers);
+            details.MetadataChanged += () => UpdateProviderHint(details);
+            UpdateProviderHint(details);
+        }
         details.EpisodeRequested += episode => RunAsync(() => FindSourcesAsync(details, selected: episode));
         details.EpisodeWatchedRequested += (episode, watched) => RunAsync(() => EditHistoryAsync(details,
             profile.Library.MarkWatchedAsync(details.Entry, episode, watched, model.Lifetime)));
-        details.BackRequested += (_, _) => ShowFeed();
+        details.BackRequested += (_, _) => GoBack();
         details.WatchedRequested += watched => RunAsync(() => EditHistoryAsync(details,
             profile.Library.MarkWatchedAsync(details.Entry, null, watched, model.Lifetime)));
         details.HiddenRequested += hidden => RunAsync(async () =>
@@ -232,8 +249,7 @@ internal sealed partial class ProfileBrowser
         }
         ShowOverlay(details);
         if (selected != null) RunAsync(() => FindSourcesAsync(details, selected: selected));
-        else if (direct || resume && !LibraryQuery.OpenContinuationDetails(entry, profile.Settings.Current.WatchAction))
-            RunAsync(() => entry.File is { } file ? PlayAsync(profile.Library.LocalPlayback(file)) : FindSourcesAsync(details));
+        else if (autoPlay) RunAsync(() => FindSourcesAsync(details));
     }
 
     private async Task EditHistoryAsync(DetailsView details, Task edit)
@@ -267,31 +283,29 @@ internal sealed partial class ProfileBrowser
         }
     }
 
+    private void UpdateProviderHint(DetailsView details) =>
+        details.SetNeedsProvider(details.Entry.File == null && !streams.CanSearch(details.Entry.Title, details.TmdbId));
+
     private async Task FindSourcesAsync(DetailsView details, bool changeProvider = false, Episode? selected = null,
         bool configured = false)
     {
         if (!configured && (changeProvider || !streams.CanSearch(details.Entry.Title, details.TmdbId)))
         {
-            if (!await ConfigureAsync() || cancelled) return;
+            if (!await ConfigureAsync(forPlayback: true) || cancelled) return;
         }
+        UpdateProviderHint(details);
         var catalog = profile.Catalog.Current;
         if (!streams.CanSearch(details.Entry.Title, details.TmdbId))
         {
-            ShowFeed();
+            if (CurrentPage is StreamsView) GoBack();
             return;
         }
 
         sources?.Cancel();
         var choices = new StreamsView(details.Entry, streams, details.TmdbId, selected, changeProvider);
         sources = choices;
-        choices.BackRequested += (_, _) =>
-        {
-            if (busy || cancelled) return;
-            choices.Cancel();
-            sources = null;
-            if (model.Find(details.Entry) is { } latest) details.UpdateEntry(latest);
-            ShowOverlay(details);
-        };
+        choices.BackRequested += (_, _) => GoBack();
+        choices.DownloadsRequested += ShowDownloads;
         choices.ChangeProviderRequested += (_, _) => RunAsync(() => FindSourcesAsync(details, true, choices.SelectedEpisode));
         choices.WatchedRequested += (episode, watched) => RunAsync(() => EditHistoryAsync(details,
             profile.Library.MarkWatchedAsync(details.Entry, episode, watched, model.Lifetime)));
@@ -301,9 +315,9 @@ internal sealed partial class ProfileBrowser
             {
                 var request = profile.Library.CatalogPlayback(details.Entry.Title, option, episode, catalog);
                 await profile.Downloads.EnqueueAsync(request, model.Lifetime);
-                if (!cancelled) choices.NotifyDownload("Added to Downloads");
+                if (!cancelled) choices.NotifyDownload(UiStrings.Current[LabelKey.WindowsDownloadAdded], success: true);
             }
-            catch (DownloadException ex) { if (!cancelled) choices.NotifyDownload(ex.Message); }
+            catch (DownloadException ex) { if (!cancelled) choices.NotifyDownload(ex.Message, success: false); }
         });
         choices.PlayRequested += (plan, episode) => RunAsync(() =>
         {
@@ -319,10 +333,10 @@ internal sealed partial class ProfileBrowser
     {
         if (busy || cancelled) return;
         var servers = new ServersView(profile.Servers);
-        servers.BackRequested += (_, _) => ShowFeed();
+        servers.BackRequested += (_, _) => GoBack();
         servers.PlayRequested += async server =>
         {
-            if (cancelled || busy || playback != null || !ReferenceEquals(overlay.Content, servers))
+            if (cancelled || busy || playback != null || !ReferenceEquals(CurrentPage, servers))
             {
                 await server.DisposeAsync();
                 return;
@@ -336,16 +350,17 @@ internal sealed partial class ProfileBrowser
     {
         if (busy || cancelled) return;
         var cloud = new CloudView(profile.Cloud);
-        cloud.BackRequested += (_, _) => ShowFeed();
+        cloud.BackRequested += (_, _) => GoBack();
+        cloud.DownloadsRequested += ShowDownloads;
         cloud.PlayRequested += request => RunAsync(() => PlayAsync(request));
         cloud.DownloadRequested += request => RunAsync(async () =>
         {
             try
             {
                 await profile.Downloads.EnqueueAsync(request, model.Lifetime);
-                if (!cancelled) cloud.NotifyDownload("Added to Downloads");
+                if (!cancelled) cloud.NotifyDownload(UiStrings.Current[LabelKey.WindowsDownloadAdded], success: true);
             }
-            catch (DownloadException ex) { if (!cancelled) cloud.NotifyDownload(ex.Message); }
+            catch (DownloadException ex) { if (!cancelled) cloud.NotifyDownload(ex.Message, success: false); }
         });
         ShowOverlay(cloud);
     }
@@ -354,7 +369,7 @@ internal sealed partial class ProfileBrowser
     {
         if (busy || cancelled) return;
         var view = new Calendar.CalendarView(model.Entries, profile.Details, profile.Settings.Current);
-        view.BackRequested += (_, _) => ShowFeed();
+        view.BackRequested += (_, _) => GoBack();
         view.OpenRequested += (entry, episode) => Inspect(entry, selected: episode);
         ShowOverlay(view);
     }
@@ -365,36 +380,9 @@ internal sealed partial class ProfileBrowser
         var downloads = new DownloadsView(profile.Downloads);
         downloads.ToggleFullscreen += ToggleFullscreen;
         downloads.SetFullscreen(Fullscreen);
-        downloads.BackRequested += (_, _) => ShowFeed();
+        downloads.BackRequested += (_, _) => GoBack();
         downloads.PlayRequested += request => RunAsync(() => PlayAsync(request));
         ShowOverlay(downloads);
-    }
-
-    private void ShowFeed()
-    {
-        var returningFromPage = screen.Visibility == Visibility.Collapsed;
-        sources?.Cancel();
-        sources = null;
-        overlay.Content = null;
-        overlay.Visibility = Visibility.Collapsed;
-        screen.Visibility = Visibility.Visible;
-        home.SetCovered(false);
-        PageChanged?.Invoke();
-        if (returningFromPage) DesktopMotion.Reveal(home);
-    }
-
-    private void ShowOverlay(UIElement content)
-    {
-        var streamsRoute = content is StreamsView || overlay.Content is StreamsView;
-        home.SetCovered(true);
-        screen.Visibility = Visibility.Collapsed;
-        overlay.Content = content;
-        overlay.Visibility = Visibility.Visible;
-        PageChanged?.Invoke();
-        // The video surface and the initial Details artwork have their own lifetimes.
-        if (content is PlayerView) return;
-        if (streamsRoute) DesktopMotion.Reveal(content, 160, fastOutSlowIn: true);
-        else if (content is not DetailsView) DesktopMotion.Reveal(content, offsetY: 5);
     }
 
     private void ToggleFullscreen()
@@ -408,7 +396,7 @@ internal sealed partial class ProfileBrowser
     {
         if (cancelled || playback != null) return;
         home.StopPreview();
-        if (overlay.Content is DetailsView details) details.StopPreview();
+        if (CurrentPage is DetailsView details) details.StopPreview();
         await profile.Trailers.StopAsync();
         if (cancelled) return;
         playback = new PlaybackHost(profile.CreatePlayback(request.Session), profile.Tracking,
@@ -433,7 +421,7 @@ internal sealed partial class ProfileBrowser
                 }
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException or System.Runtime.InteropServices.COMException)
                 {
-                    if (!cancelled && overlay.Content is PlayerView player) player.NotifyLaunchFailure();
+                    if (!cancelled && CurrentPage is PlayerView player) player.NotifyLaunchFailure();
                 }
             });
         }
@@ -444,12 +432,23 @@ internal sealed partial class ProfileBrowser
         }
         var player = await playback.OpenAsync(request, Fullscreen);
         if (player == null || cancelled) return;
+        player.ReturnsToStreams = context != null && sources != null;
+        // A server session or transfer preview may have closed along with its player.
+        if (server == null && (switching || context != null || CurrentPage is null or DetailsView))
+        {
+            player.RetryRequested += () => RunAsync(async () =>
+            {
+                if (CurrentPage != player) return;
+                await ClosePlayerAsync(switching: true);
+                await PlayAsync(request, plan, context: context, switching: true);
+            });
+        }
         if (plan != null)
         {
             player.Sample += OnStarted;
             player.PlaybackFailed += () =>
             {
-                if (cancelled || busy || !ReferenceEquals(overlay.Content, player) || !plan.AdvanceAfterFailure()) return;
+                if (cancelled || busy || !ReferenceEquals(CurrentPage, player) || !plan.AdvanceAfterFailure()) return;
                 RunAsync(async () =>
                 {
                     await ClosePlayerAsync(switching: true);
@@ -477,16 +476,11 @@ internal sealed partial class ProfileBrowser
             try
             {
                 var streamed = sources != null;
-                var retry = playback?.Failed == true ? sources : null;
                 await ClosePlayerAsync();
                 if (cancelled) return;
-                if (retry != null)
-                {
-                    ShowOverlay(retry);
-                    return;
-                }
-                ShowFeed();
                 await model.ReloadAsync();
+                if (cancelled) return;
+                GoBack();
                 if (streamed) model.RequestSync(ProfileResources.History);
             }
             finally { returning = false; }
@@ -517,7 +511,7 @@ internal sealed partial class ProfileBrowser
         cancelled = true;
         sources?.Cancel();
         home.SetCovered(true);
-        if (overlay.Content is DetailsView details) details.StopPreview();
+        if (CurrentPage is DetailsView details) details.StopPreview();
         model.Cancel();
     }
 

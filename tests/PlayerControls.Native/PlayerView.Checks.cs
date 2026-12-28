@@ -83,6 +83,18 @@ public sealed partial class PlayerView
         colors.SelectedIndex = originalColor;
         CloseMenu();
 
+        media.SubtitleTracks = (Nuvio.Application.Player.PlaybackTrack[])[new(4, "Embedded", "de") { SupportsSecondLine = false }, new(-1, "Sidecar", "fr", true)];
+        OpenTracks(Subtitles, TrackKind.Secondary);
+        Check(_trackRows!.Children.Count == 2 && AutomationProperties.GetAutomationId(_trackRows.Children[1]) == "SecondaryTrack-1" &&
+            _secondLineStatus?.Text == strings[LabelKey.WindowsSecondSubtitleLocal], "Second line offers only supported text tracks");
+        media.SecondarySubtitleFailed = true;
+        RefreshTrackList();
+        Check(_secondLineStatus?.Text == strings[LabelKey.WindowsSecondSubtitleFailed], "Failed replacement reports a recovery hint");
+        DismissModal(ModalShade, null!);
+        Check(!MenuOpen, "Tapping the modal shade closes the player panel");
+        media.SecondarySubtitleFailed = false;
+        media.SubtitleTracks = [];
+
         RouteWheel(false, 1, false, false, false);
         RouteWheel(true, 1, false, false, false);
         RouteWheel(false, 1, false, true, false);
@@ -211,12 +223,17 @@ public sealed partial class PlayerView
         await Task.Delay(80);
         bool keyboard = PreviewChapter.Text == "Opening";
         _scrubbing = true;
-        SeekSlider.Value = 8500;
+        SeekSlider.Value = 85;
         RenderFrame(Environment.TickCount64 + 300);
         bool dragging = PreviewTime.Text == "01:25" && media.Seeks == seeks;
         _scrubbing = false;
         RenderFrame(Environment.TickCount64 + 400);
         Check(preview && keyboard && dragging && media.Seeks == seeks + 1, $"Preview on hover, focus, drag ({preview}, {keyboard}, {dragging})");
+        RenderFrame(Environment.TickCount64 + 450);
+        var sliderPeer = FrameworkElementAutomationPeer.CreatePeerForElement(SeekSlider);
+        var range = (IRangeValueProvider)sliderPeer.GetPattern(PatternInterface.RangeValue);
+        Check(range.Value == 85 && range.Maximum == 100 && sliderPeer.GetHelpText().Contains("01:25 / 01:40"),
+            "The timeline exposes elapsed and total seconds with readable time");
         var loading = media.Snapshot with { IsReady = false };
         RefreshOverlays(loading, now);
         var animation = _loadingAnimation;
@@ -321,5 +338,37 @@ public sealed partial class PlayerView
         Check(media.SuperResolutionRequested && active && AutomationProperties.GetName(settings) == inactive,
             "Live super-resolution status follows the renderer");
         CloseMenu();
+        await CheckPartyDismissalAsync(media, results);
+        CheckPlaybackRecovery(media, results);
+    }
+
+    private void CheckPlaybackRecovery(MediaFixture media, List<string> results)
+    {
+        var retries = 0;
+        RetryRequested += () => retries++;
+        ReturnsToStreams = true;
+        foreach (bool hidden in new[] { false, true })
+        {
+            Recovery.Visibility = Visibility.Collapsed;
+            Chrome.Visibility = Visibility.Visible;
+            MediaTitle.Visibility = Footer.Visibility = Header.Visibility = Visibility.Visible;
+            Focus(FocusState.Programmatic);
+            _overlay.Hover = false;
+            Reveal();
+            if (hidden) RefreshOverlays(media.Snapshot, Environment.TickCount64 + 4000);
+            if (Chrome.IsHitTestVisible == hidden) throw new InvalidOperationException("Incorrect initial control visibility.");
+            var before = media.Snapshot;
+            media.Snapshot = before with { Error = "Fixture failure" };
+            RenderFrame(Environment.TickCount64);
+            Reveal();
+            if (Recovery.Visibility != Visibility.Visible || Chrome.Visibility != Visibility.Collapsed ||
+                Footer.Visibility != Visibility.Collapsed || RetryPlayback.Visibility != Visibility.Visible ||
+                RecoverySources.Visibility != Visibility.Visible || RouteKey(VirtualKey.Right))
+                throw new InvalidOperationException("A failed player exposed stale controls.");
+            RetryFailedPlayback(RetryPlayback, new());
+            media.Snapshot = before;
+        }
+        if (retries != 2) throw new InvalidOperationException("Recovery did not route retry.");
+        results.Add("Playback failures with visible and hidden controls share recovery actions");
     }
 }

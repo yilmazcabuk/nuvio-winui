@@ -3,6 +3,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:loc="using:Nuvio.Desktop.Localization"
+    xmlns:desktop="using:Nuvio.Desktop"
     Background="{StaticResource Surface}" Foreground="{StaticResource PrimaryText}" FontFamily="{StaticResource BodyFace}"
     Loaded="Opened" Unloaded="Closed" KeyDown="HandleKey">
     <UserControl.Resources>
@@ -33,16 +34,15 @@
             </Grid>
         </DataTemplate>
     </UserControl.Resources>
-    <Grid RowDefinitions="Auto,Auto,*" Background="#0D0D0D" Padding="20,0,20,12">
-        <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="10" MinHeight="68">
-            <TextBlock Text="{loc:Label Key=ComposeSettingsRootDownloadsTitle}" AutomationProperties.HeadingLevel="Level1" FontSize="40"
-                       FontFamily="{StaticResource DisplayFace}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-            <Button x:Name="NewDownload" Grid.Column="1" Style="{StaticResource IconButton}" Click="Add" AutomationProperties.Name="Add download"
-                    AutomationProperties.AutomationId="NewDownload" ToolTipService.ToolTip="Add download">
+    <Grid RowDefinitions="Auto,Auto,*" Padding="20,12">
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8" SizeChanged="FitHeader">
+            <desktop:PageHeader x:Name="Header" Title="{loc:Label Key=ComposeSettingsRootDownloadsTitle}"/>
+            <Button x:Name="NewDownload" Grid.Column="1" Style="{StaticResource IconButton}" Click="Add" AutomationProperties.Name="{loc:Label Key=WindowsAddDownload}"
+                    AutomationProperties.AutomationId="NewDownload" ToolTipService.ToolTip="{loc:Label Key=WindowsAddDownload}">
                 <FontIcon Glyph="&#xE710;" FontSize="18"/>
             </Button>
             <Button Grid.Column="2" x:Name="Fullscreen" Style="{StaticResource IconButton}" Click="Expand"
-                    AutomationProperties.Name="{loc:Label Key=TrailerEnterFullscreen}" ToolTipService.ToolTip="Fullscreen (F11)">
+                    AutomationProperties.Name="{loc:Label Key=TrailerEnterFullscreen}" ToolTipService.ToolTip="{loc:Label Key=ActionFullscreen, Shortcut=F11}">
                 <Grid Width="24" Height="24">
                     <Path x:Name="Enlarge" Data="M22 14Q22 22 20 22H14 M10 22Q2 22 2 20V14 M2 10Q2 2 4 2H10 M14 2Q22 2 22 4V10"
                           Stroke="{StaticResource PrimaryText}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
@@ -50,16 +50,26 @@
                           Stroke="{StaticResource PrimaryText}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                 </Grid>
             </Button>
-            <Button Grid.Column="3" Style="{StaticResource IconButton}" Click="Reveal"
+            <Button Grid.Column="3" x:Name="ShowFolder" Style="{StaticResource IconButton}" Click="Reveal"
                     AutomationProperties.Name="{loc:Label Key=DownloadsOpenDirectory}" ToolTipService.ToolTip="{loc:Label Key=DownloadsOpenDirectory}">
                 <Path Width="24" Height="24" Data="M13 10H18 M2 7Q2 2 6 2H7C10 2 10 6 14 6H17Q22 6 22 11V15Q22 22 15 22H9Q2 22 2 15Z"
                       Stroke="{StaticResource PrimaryText}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+            </Button>
+            <Button Grid.Column="2" x:Name="MoreCommands" Style="{StaticResource IconButton}" Visibility="Collapsed"
+                    AutomationProperties.Name="{loc:Label Key=DetailsActionsMenuLabel}" ToolTipService.ToolTip="{loc:Label Key=DetailsActionsMenuLabel}">
+                <Button.Flyout>
+                    <MenuFlyout>
+                        <MenuFlyoutItem x:Name="FullscreenItem" Text="{loc:Label Key=TrailerEnterFullscreen}" Click="Expand"/>
+                        <MenuFlyoutItem Text="{loc:Label Key=DownloadsOpenDirectory}" Click="Reveal"/>
+                    </MenuFlyout>
+                </Button.Flyout>
+                <FontIcon Glyph="&#xE712;" FontSize="18"/>
             </Button>
         </Grid>
         <InfoBar Grid.Row="1" x:Name="Alert" Severity="Error"/>
         <ScrollViewer Grid.Row="2" x:Name="Empty" HorizontalContentAlignment="Center" Visibility="Collapsed">
             <StackPanel Margin="12,70,12,24" Spacing="8">
-                <Border Background="#222222" CornerRadius="32" Width="64" Height="64" Margin="0,0,0,8">
+                <Border Background="{StaticResource PosterSurface}" CornerRadius="32" Width="64" Height="64" Margin="0,0,0,8">
                     <Viewbox Width="32" Height="32">
                         <Canvas Width="24" Height="24">
                             <Path Data="M17 9C22 9 22 10 22 15V16C22 22 22 22 16 22H8C2 22 2 22 2 16V15C2 10 2 9 7 9 M12 2V15 M15 11.5L12 15L9 11.5"

@@ -71,11 +71,20 @@ public sealed partial class UpdatesDialog
                 AssertUi(service.Notice != null && dialog.ReleasePanel.Visibility == Visibility.Visible &&
                     dialog.ReleaseTitle.Text.Contains("0.1.45-beta"), "Matching Windows update appears");
                 AssertUi(host.HasReleaseIndicator("0.1.45-beta"), "Profile menu, badge and accessible status show the release");
-                await Invoke(dialog.Later);
+                AssertUi((string)dialog.SkipVersion.Content == Strings[LabelKey.UpdatesSkipVersion],
+                    "Skipping identifies the scope of the dismissal");
+                await Invoke(dialog.SkipVersion);
                 AssertUi(host.HasReleaseIndicator(null) && dialog.Status.Visibility == Visibility.Collapsed,
                     "Dismissal clears the badge and accessible status");
                 AssertUi(service.Notice == null && service.Preferences.IgnoredTag == "v0.1.45-beta",
                     "Dismissal hides this tag");
+                var restarted = new UpdateCenter(new UpdateService(feed, "0.1.44-beta"),
+                    feed, "0.1.44-beta");
+                restarted.Save(restarted.Preferences with { CheckAtLaunch = true });
+                await restarted.CheckAsync(false, default);
+                AssertUi(restarted.Notice == null, "Launch check respects the skipped version");
+                await restarted.CheckAsync(true, default);
+                AssertUi(restarted.Notice?.Tag == "v0.1.45-beta", "Manual check can recover a skipped version");
                 dialog.Channel.SelectedIndex = 0;
                 await Invoke(dialog.CheckButton);
                 AssertUi(service.Preferences.Channel == UpdateChannel.Stable && service.Notice == null &&
@@ -150,10 +159,12 @@ public sealed partial class UpdatesDialog
         public string Path => throw new InvalidOperationException();
         public bool Retained, Discarded, DenyWrite, CheckFailure, RejectChecksum;
         public int Requests;
-        public UpdatePreferences Load() => new();
+        private UpdatePreferences saved = new();
+        public UpdatePreferences Load() => saved;
         public void Save(UpdatePreferences preferences)
         {
             if (DenyWrite) throw new UnauthorizedAccessException();
+            saved = preferences;
         }
         public void Dispose() => Discarded = true;
         public void RetainForInstaller() => Retained = true;

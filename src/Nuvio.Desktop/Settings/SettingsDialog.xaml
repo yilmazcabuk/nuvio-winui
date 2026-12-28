@@ -4,8 +4,6 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:loc="using:Nuvio.Desktop.Localization"
     AutomationProperties.Name="{loc:Label Key=ComposeNavSettings}" RequestedTheme="Dark" FontFamily="{StaticResource BodyFace}"
-    PrimaryButtonStyle="{StaticResource DialogAction}" SecondaryButtonStyle="{StaticResource DialogAction}"
-    CloseButtonStyle="{StaticResource DialogAction}"
     Background="{StaticResource Surface}" CornerRadius="16" CloseButtonText="{loc:Label Key=ActionDone}" Closing="SaveOnClose"
     Opened="SettingsOpened" Closed="SettingsClosed">
     <ContentDialog.Resources>
@@ -15,12 +13,20 @@
         <Thickness x:Key="ContentDialogPadding">16,12</Thickness>
         <Thickness x:Key="ContentDialogTitleMargin">0</Thickness>
         <SolidColorBrush x:Key="ContentDialogTopOverlay" Color="Transparent"/>
+        <Style x:Key="SettingsAction" TargetType="Button" BasedOn="{StaticResource DialogAction}">
+            <Setter Property="Height" Value="Auto"/>
+            <Setter Property="MinHeight" Value="42"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="ContentTemplate" Value="{StaticResource WrappedControlLabel}"/>
+        </Style>
         <Style x:Key="SectionLink" TargetType="Button" BasedOn="{StaticResource NuvioButton}">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="HorizontalContentAlignment" Value="Left"/>
-            <Setter Property="Padding" Value="16,0"/>
-            <Setter Property="Height" Value="50"/>
+            <Setter Property="Padding" Value="16,6"/>
+            <Setter Property="Height" Value="Auto"/>
+            <Setter Property="MinHeight" Value="50"/>
+            <Setter Property="ContentTemplate" Value="{StaticResource WrappedControlLabel}"/>
             <Setter Property="CornerRadius" Value="14"/>
         </Style>
         <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#F5F7F8"/>
@@ -28,6 +34,7 @@
         <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#CCCCCC"/>
         <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#0D0D0F"/>
         <Style x:Key="GroupTitle" TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap"/>
             <Setter Property="FontFamily" Value="{StaticResource StrongFace}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="FontSize" Value="16"/>
@@ -41,6 +48,8 @@
             <Setter Property="Padding" Value="16,4"/>
         </Style>
         <Style x:Key="StyleHint" TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="TextAlignment" Value="Center"/>
             <Setter Property="Foreground" Value="{StaticResource SecondaryText}"/>
             <Setter Property="FontFamily" Value="{StaticResource BodyFace}"/>
             <Setter Property="FontSize" Value="13"/>
@@ -73,11 +82,16 @@
         </Style>
     </ContentDialog.Resources>
     <Grid x:Name="Pane" ColumnDefinitions="Auto,*" RowDefinitions="Auto,*">
-        <TextBlock x:Name="SettingsTitle" Text="{loc:Label Key=ComposeNavSettings}" FontFamily="{StaticResource DisplayFace}"
-                   FontSize="28" Margin="12,8,12,20" AutomationProperties.HeadingLevel="Level1"/>
+        <Grid x:Name="SettingsHeader" ColumnDefinitions="Auto,*" Margin="12,6,12,12" ColumnSpacing="8">
+            <TextBlock x:Name="SettingsTitle" Text="{loc:Label Key=ComposeNavSettings}" FontFamily="{StaticResource DisplayFace}"
+                       FontSize="28" MaxWidth="244" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level1"/>
+            <ComboBox x:Name="SectionPicker" Grid.Column="1" Visibility="Collapsed" HorizontalAlignment="Stretch"
+                      VerticalAlignment="Center" SelectionChanged="PickSection" CornerRadius="10"
+                      AutomationProperties.Name="{loc:Label Key=ComposeNavSettings}" AutomationProperties.AutomationId="SettingsSection"/>
+        </Grid>
         <ScrollViewer x:Name="Sidebar" Grid.Row="1" Width="280" IsTabStop="False"
                       VerticalScrollBarVisibility="Auto" HorizontalScrollMode="Disabled">
-            <StackPanel Margin="0,0,16,0" Spacing="3">
+            <StackPanel x:Name="Links" Margin="0,0,16,0" Spacing="3">
                 <Border Background="{StaticResource FineBorder}" Height="1" Margin="0,0,0,8"/>
                 <Button Content="{loc:Label Key=SettingsAppearanceTitle}" Tag="AppearanceSection" Style="{StaticResource SectionLink}"
                         AutomationProperties.AutomationId="JumpAppearance" Click="GoToSection"/>
@@ -93,7 +107,7 @@
                         AutomationProperties.AutomationId="JumpPlayback" Click="GoToSection"/>
                 <Button x:Name="TrackingLink" Content="{loc:Label Key=ComposeSettingsPageTracking}" Tag="TrackingSection" Style="{StaticResource SectionLink}"
                         AutomationProperties.AutomationId="JumpTracking" Click="GoToSection"/>
-                <Button x:Name="FilesLink" Content="Profile preferences" Tag="ProfilePreferencesSection" Style="{StaticResource SectionLink}"
+                <Button x:Name="FilesLink" Content="{loc:Label Key=SettingsProfilePreferences}" Tag="ProfilePreferencesSection" Style="{StaticResource SectionLink}"
                         AutomationProperties.AutomationId="JumpProfilePreferences" Click="GoToSection"/>
             </StackPanel>
         </ScrollViewer>
@@ -103,16 +117,15 @@
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                 <StackPanel VerticalAlignment="Center" Spacing="3">
                     <TextBlock x:Name="WatchingAs" Style="{StaticResource Label}" TextTrimming="CharacterEllipsis" MaxLines="2"/>
-                    <TextBlock x:Name="SaveHint" Style="{StaticResource Description}" Text="Changes are saved to this profile when you leave Settings."/>
+                    <TextBlock x:Name="SaveHint" Style="{StaticResource Description}" Text="{loc:Label Key=SettingsSaveHint}"/>
                 </StackPanel>
                 <Button x:Name="Sync" Grid.Column="1" Style="{StaticResource NuvioButton}" Height="40" CornerRadius="14"
                         Padding="12,0" FontSize="14" Content="{loc:Label Key=SettingsSimklSyncNow}" Click="SyncLibrary"
-                        AutomationProperties.HelpText="Sync settings and library changes for this profile."
                         Visibility="Collapsed" AutomationProperties.AutomationId="SyncLibrary"/>
             </Grid>
             <StackPanel x:Name="Failure" Spacing="8" Visibility="Collapsed">
                 <TextBlock Foreground="#FF9999" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
-                           Text="Couldn't save settings. Check local storage, then try closing again or discard the changes."/>
+                           Text="{loc:Label Key=SettingsSaveFailed}"/>
                 <Button Content="{loc:Label Key=UsenetRankingDiscard}" Click="Discard" AutomationProperties.AutomationId="SettingsDiscard"/>
             </StackPanel>
             <TextBlock x:Name="AppearanceSection" Style="{StaticResource GroupTitle}" Text="{loc:Label Key=SettingsAppearanceTitle}" AutomationProperties.HeadingLevel="Level2"/>
@@ -140,7 +153,7 @@
                     </Grid>
                     <Border Height="1" Background="{StaticResource FineBorder}"/>
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="0,9">
-                        <TextBlock x:Name="BlackLabel" Style="{StaticResource Label}" Text="Pure black background"/>
+                        <TextBlock x:Name="BlackLabel" Style="{StaticResource Label}" Text="{loc:Label Key=SettingsAppearanceAmoledBlack}"/>
                         <ToggleSwitch x:Name="PureBlack" Grid.Column="1" Style="{StaticResource Switch}"
                                       AutomationProperties.LabeledBy="{Binding ElementName=BlackLabel}" AutomationProperties.AutomationId="Amoled"/>
                     </Grid>
@@ -151,16 +164,16 @@
                 <StackPanel>
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="0,9">
                         <StackPanel VerticalAlignment="Center" Spacing="3">
-                            <TextBlock x:Name="RotateLabel" Style="{StaticResource Label}" Text="Rotate featured titles"/>
+                            <TextBlock x:Name="RotateLabel" Style="{StaticResource Label}" Text="{loc:Label Key=SettingsRotateFeatured}"/>
                             <TextBlock x:Name="ReducedMotion" Style="{StaticResource Description}" Visibility="Collapsed"
-                                       Text="Rotation is paused while motion is reduced."/>
+                                       Text="{loc:Label Key=SettingsMotionPaused}"/>
                         </StackPanel>
                         <ToggleSwitch x:Name="Rotate" Grid.Column="1" Style="{StaticResource Switch}" Toggled="RotationChanged"
                                       AutomationProperties.LabeledBy="{Binding ElementName=RotateLabel}" AutomationProperties.AutomationId="RotateFeatured"/>
                     </Grid>
                     <Border Height="1" Background="{StaticResource FineBorder}"/>
                     <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="0,9">
-                        <TextBlock x:Name="IntervalLabel" Style="{StaticResource Label}" Text="Rotation interval"/>
+                        <TextBlock x:Name="IntervalLabel" Style="{StaticResource Label}" Text="{loc:Label Key=SettingsRotationInterval}"/>
                         <ComboBox x:Name="Interval" Grid.Column="1" Style="{StaticResource Picker}"
                                   AutomationProperties.LabeledBy="{Binding ElementName=IntervalLabel}" AutomationProperties.AutomationId="RotationInterval"/>
                     </Grid>
@@ -168,7 +181,7 @@
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="0,10">
                         <StackPanel VerticalAlignment="Center" Spacing="3">
                             <TextBlock x:Name="ContinueLabel" Style="{StaticResource Label}" Text="{loc:Label Key=SettingsContinueWatchingShowTitle}"/>
-                            <TextBlock Style="{StaticResource Description}" Text="Hiding this row keeps your viewing history."/>
+                            <TextBlock Style="{StaticResource Description}" Text="{loc:Label Key=SettingsHistoryHint}"/>
                         </StackPanel>
                         <ToggleSwitch x:Name="ContinueWatching" Grid.Column="1" Style="{StaticResource Switch}"
                                       AutomationProperties.LabeledBy="{Binding ElementName=ContinueLabel}" AutomationProperties.AutomationId="ShowContinueWatching"/>
@@ -271,7 +284,7 @@
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Padding="0,10">
                         <StackPanel Spacing="3" VerticalAlignment="Center">
                             <TextBlock x:Name="PreferFurthestEpisodeLabel" Text="{loc:Label Key=SettingsContinueWatchingUpNextTitle}" Style="{StaticResource Label}"/>
-                            <TextBlock Text="Turn off to follow your most recent rewatch." Style="{StaticResource Description}"/>
+                            <TextBlock Text="{loc:Label Key=SettingsContinueWatchingUpNextDescription}" Style="{StaticResource Description}"/>
                         </StackPanel>
                         <ToggleSwitch Grid.Column="1" x:Name="PreferFurthestEpisode" Style="{StaticResource Switch}"
                              AutomationProperties.LabeledBy="{Binding ElementName=PreferFurthestEpisodeLabel}" AutomationProperties.AutomationId="PreferFurthestEpisode"/>
@@ -280,7 +293,7 @@
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Padding="0,10">
                         <StackPanel Spacing="3" VerticalAlignment="Center">
                             <TextBlock x:Name="ShowUnairedNextUpLabel" Text="{loc:Label Key=SettingsContinueWatchingShowUnairedNextUpTitle}" Style="{StaticResource Label}"/>
-                            <TextBlock Text="Include upcoming episodes before they air." Style="{StaticResource Description}"/>
+                            <TextBlock Text="{loc:Label Key=SettingsContinueWatchingShowUnairedNextUpDescription}" Style="{StaticResource Description}"/>
                         </StackPanel>
                         <ToggleSwitch Grid.Column="1" x:Name="ShowUnairedNextUp" Style="{StaticResource Switch}"
                              AutomationProperties.LabeledBy="{Binding ElementName=ShowUnairedNextUpLabel}" AutomationProperties.AutomationId="ShowUnairedNextUp"/>
@@ -298,7 +311,7 @@
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Padding="0,10">
                         <StackPanel Spacing="3" VerticalAlignment="Center">
                             <TextBlock x:Name="ShowPremieresLabel" Text="{loc:Label Key=SettingsContinueWatchingShowPremieresTitle}" Style="{StaticResource Label}"/>
-                            <TextBlock Text="Include first episodes of new series saved to your library." Style="{StaticResource Description}"/>
+                            <TextBlock Text="{loc:Label Key=SettingsContinueWatchingShowPremieresDescription}" Style="{StaticResource Description}"/>
                         </StackPanel>
                         <ToggleSwitch Grid.Column="1" x:Name="ShowPremieres" Style="{StaticResource Switch}"
                              AutomationProperties.LabeledBy="{Binding ElementName=ShowPremieresLabel}" AutomationProperties.AutomationId="ShowPremieres"/>
@@ -307,7 +320,7 @@
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Padding="0,10">
                         <StackPanel Spacing="3" VerticalAlignment="Center">
                             <TextBlock x:Name="BlurNextUpLabel" Text="{loc:Label Key=SettingsMetaBlurUnwatchedEpisodes}" Style="{StaticResource Label}"/>
-                            <TextBlock Text="Hide spoilers in episode thumbnails on Card and Wide." Style="{StaticResource Description}"/>
+                            <TextBlock Text="{loc:Label Key=SettingsContinueWatchingBlurNextUpDescription}" Style="{StaticResource Description}"/>
                         </StackPanel>
                         <ToggleSwitch Grid.Column="1" x:Name="BlurNextUp" Style="{StaticResource Switch}"
                              AutomationProperties.LabeledBy="{Binding ElementName=BlurNextUpLabel}" AutomationProperties.AutomationId="BlurNextUp"/>
@@ -316,7 +329,7 @@
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Padding="0,10">
                         <StackPanel Spacing="3" VerticalAlignment="Center">
                             <TextBlock x:Name="ResumePromptOnLaunchLabel" Text="{loc:Label Key=SettingsContinueWatchingResumePromptTitle}" Style="{StaticResource Label}"/>
-                            <TextBlock Text="Offer to continue when you close the app during playback." Style="{StaticResource Description}"/>
+                            <TextBlock Text="{loc:Label Key=SettingsContinueWatchingResumePromptDescription}" Style="{StaticResource Description}"/>
                         </StackPanel>
                         <ToggleSwitch Grid.Column="1" x:Name="ResumePromptOnLaunch" Style="{StaticResource Switch}"
                              AutomationProperties.LabeledBy="{Binding ElementName=ResumePromptOnLaunchLabel}" AutomationProperties.AutomationId="ResumePromptOnLaunch"/>
@@ -327,13 +340,13 @@
             <Border Style="{StaticResource Card}">
                 <StackPanel>
                     <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="0,9">
-                        <TextBlock x:Name="SortLabel" Style="{StaticResource Label}" Text="Sort titles"/>
+                        <TextBlock x:Name="SortLabel" Style="{StaticResource Label}" Text="{loc:Label Key=SettingsSortTitles}"/>
                         <ComboBox x:Name="SortOrder" Grid.Column="1" Style="{StaticResource Picker}"
                                   AutomationProperties.LabeledBy="{Binding ElementName=SortLabel}" AutomationProperties.AutomationId="LibrarySort"/>
                     </Grid>
                     <Border Height="1" Background="{StaticResource FineBorder}"/>
                     <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="0,9">
-                        <TextBlock x:Name="FilterLabel" Style="{StaticResource Label}" Text="Show titles"/>
+                        <TextBlock x:Name="FilterLabel" Style="{StaticResource Label}" Text="{loc:Label Key=SettingsShowTitles}"/>
                         <ComboBox x:Name="WatchFilter" Grid.Column="1" Style="{StaticResource Picker}"
                                   AutomationProperties.LabeledBy="{Binding ElementName=FilterLabel}" AutomationProperties.AutomationId="LibraryFilter"/>
                     </Grid>
@@ -343,9 +356,9 @@
             <Border Style="{StaticResource Card}">
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="0,9">
                     <StackPanel Spacing="3">
-                        <TextBlock x:Name="SearchLabel" Style="{StaticResource Label}" Text="Remember recent searches"/>
+                        <TextBlock x:Name="SearchLabel" Style="{StaticResource Label}" Text="{loc:Label Key=SettingsContentDiscoveryRecentSearches}"/>
                         <TextBlock Style="{StaticResource Description}"
-                                   Text="Keep up to 10 successful searches on this PC when you press Enter or open a result. Turning this off hides the list."/>
+                                   Text="{loc:Label Key=SettingsSearchHint}"/>
                     </StackPanel>
                     <ToggleSwitch x:Name="RememberSearches" Grid.Column="1" Style="{StaticResource Switch}"
                                   AutomationProperties.LabeledBy="{Binding ElementName=SearchLabel}" AutomationProperties.AutomationId="RememberSearches"/>
@@ -355,7 +368,7 @@
             <Border Style="{StaticResource Card}">
                 <StackPanel>
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="0,9">
-                        <TextBlock x:Name="FullscreenLabel" Style="{StaticResource Label}" Text="Start playback in fullscreen"/>
+                        <TextBlock x:Name="FullscreenLabel" Style="{StaticResource Label}" Text="{loc:Label Key=SettingsStartFullscreen}"/>
                         <ToggleSwitch x:Name="Fullscreen" Grid.Column="1" Style="{StaticResource Switch}"
                                       AutomationProperties.LabeledBy="{Binding ElementName=FullscreenLabel}" AutomationProperties.AutomationId="StartFullscreen"/>
                     </Grid>
@@ -377,7 +390,7 @@
                     </StackPanel>
                     <Border Height="1" Background="{StaticResource FineBorder}"/>
                     <StackPanel Padding="0,12" Spacing="8">
-                        <TextBlock x:Name="SubtitleLabel" Style="{StaticResource Label}" Text="Preferred subtitle language"/>
+                        <TextBlock x:Name="SubtitleLabel" Style="{StaticResource Label}" Text="{loc:Label Key=SettingsPreferredSubtitles}"/>
                         <ComboBox x:Name="SubtitleLanguage" Style="{StaticResource Picker}" HorizontalAlignment="Stretch"
                                   MaxDropDownHeight="288" IsTextSearchEnabled="True"
                                   AutomationProperties.LabeledBy="{Binding ElementName=SubtitleLabel}"
@@ -385,18 +398,18 @@
                     </StackPanel>
                     <Border Height="1" Background="{StaticResource FineBorder}"/>
                     <StackPanel Padding="0,12" Spacing="8">
-                        <TextBlock x:Name="SecondarySubtitleLabel" Style="{StaticResource Label}" Text="Secondary subtitle language"/>
+                        <TextBlock x:Name="SecondarySubtitleLabel" Style="{StaticResource Label}" Text="{loc:Label Key=SettingsSecondarySubtitles}"/>
                         <ComboBox x:Name="SecondarySubtitle" Style="{StaticResource Picker}" HorizontalAlignment="Stretch"
                                   MaxDropDownHeight="288" IsTextSearchEnabled="True"
                                   AutomationProperties.LabeledBy="{Binding ElementName=SecondarySubtitleLabel}"
                                   AutomationProperties.AutomationId="SecondarySubtitleLanguage"/>
-                        <TextBlock Style="{StaticResource Description}" Text="Playback tries your preferred language first, then your secondary language."/>
+                        <TextBlock Style="{StaticResource Description}" Text="{loc:Label Key=SettingsLanguageHint}"/>
                     </StackPanel>
                     <Border Height="1" Background="{StaticResource FineBorder}"/>
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="0,9">
                         <StackPanel Spacing="4">
                             <TextBlock x:Name="ForcedLabel" Style="{StaticResource Label}" Text="{loc:Label Key=SettingsPlaybackSubtitleUseForced}"/>
-                            <TextBlock Style="{StaticResource Description}" Text="When audio matches your language, show only forced subtitles if available."/>
+                            <TextBlock Style="{StaticResource Description}" Text="{loc:Label Key=SettingsPlaybackSubtitleUseForcedDescription}"/>
                         </StackPanel>
                         <ToggleSwitch x:Name="ForcedCaptions" Grid.Column="1" Style="{StaticResource Switch}"
                                       AutomationProperties.LabeledBy="{Binding ElementName=ForcedLabel}"
@@ -409,18 +422,18 @@
                 <Border x:Name="Tracker"/>
             </StackPanel>
             <StackPanel x:Name="FileActions" Spacing="10">
-                <TextBlock x:Name="ProfilePreferencesSection" Style="{StaticResource GroupTitle}" Text="Profile preferences" AutomationProperties.HeadingLevel="Level2"/>
+                <TextBlock x:Name="ProfilePreferencesSection" Style="{StaticResource GroupTitle}" Text="{loc:Label Key=SettingsProfilePreferences}" AutomationProperties.HeadingLevel="Level2"/>
                 <TextBlock Style="{StaticResource Description}"
-                           Text="Transfer these preferences as a JSON file. Your account, add-ons and viewing history stay private."/>
+                           Text="{loc:Label Key=SettingsFilesHint}"/>
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                    <Button Style="{StaticResource NuvioButton}" Height="40" FontSize="14" CornerRadius="14"
-                            Content="Import…" Click="Import" AutomationProperties.AutomationId="SettingsImport"/>
-                    <Button Grid.Column="1" Style="{StaticResource NuvioButton}" Height="40" FontSize="14" CornerRadius="14"
-                            Content="Export…" Click="Export" AutomationProperties.AutomationId="SettingsExport"/>
+                    <Button x:Name="ImportButton" Style="{StaticResource SettingsAction}" CornerRadius="14"
+                            Content="{loc:Label Key=SettingsImport}" Click="Import" AutomationProperties.AutomationId="SettingsImport"/>
+                    <Button Grid.Column="1" Style="{StaticResource SettingsAction}" CornerRadius="14"
+                            Content="{loc:Label Key=SettingsExport}" Click="Export" AutomationProperties.AutomationId="SettingsExport"/>
                 </Grid>
                 <TextBlock x:Name="TransferNotice" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" Visibility="Collapsed"/>
-                <Button Style="{StaticResource NuvioButton}" Height="40" FontSize="14" CornerRadius="14" Padding="12,0"
-                        HorizontalAlignment="Left" Content="Restore defaults" Click="Reset" AutomationProperties.AutomationId="SettingsReset"/>
+                <Button x:Name="ResetButton" Style="{StaticResource DialogCommand}" MinHeight="40" FontSize="14" CornerRadius="14"
+                        HorizontalAlignment="Left" Content="{loc:Label Key=SettingsRestoreDefaults}" Click="Reset" AutomationProperties.AutomationId="SettingsReset"/>
             </StackPanel>
         </StackPanel>
         </ScrollViewer>

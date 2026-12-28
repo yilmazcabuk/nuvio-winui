@@ -4,67 +4,63 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:loc="using:Nuvio.Desktop.Localization"
     FontFamily="{StaticResource BodyFace}" Loaded="Opened" Unloaded="Closed">
-    <Border Background="#16171D" CornerRadius="24" BorderBrush="#1FFFFFFF" BorderThickness="1"
+    <Border Background="{StaticResource ElevatedSurface}" CornerRadius="24" BorderBrush="#1FFFFFFF" BorderThickness="1"
             MaxWidth="480" MaxHeight="670" Margin="12" VerticalAlignment="Center">
         <Grid RowDefinitions="Auto,*">
             <Grid ColumnDefinitions="*,Auto" Margin="22,12,12,4">
-                <TextBlock Text="Subtitle sync" FontFamily="{StaticResource StrongFace}" FontSize="21"
-                           VerticalAlignment="Center"/>
+                <TextBlock Text="{loc:Label Key=WindowsSubtitleTiming}" FontFamily="{StaticResource StrongFace}" FontSize="21"
+                           VerticalAlignment="Center" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level1"/>
                 <Button x:Name="CloseButton" Grid.Column="1" Style="{StaticResource IconButton}"
-                        Click="Dismiss" AutomationProperties.Name="Close subtitle sync">
+                        Click="Dismiss" AutomationProperties.Name="{loc:Label Key=ActionClose}" ToolTipService.ToolTip="{loc:Label Key=ActionClose}">
                     <FontIcon Glyph="&#xE711;" FontSize="16"/>
                 </Button>
             </Grid>
             <ScrollViewer x:Name="Body" Grid.Row="1" VerticalScrollBarVisibility="Auto">
                 <StackPanel Margin="22,0,22,22" Spacing="12">
-                    <TextBlock x:Name="SelectedTrack" Foreground="{StaticResource SecondaryText}"
-                               TextTrimming="CharacterEllipsis"/>
-                    <Grid ColumnDefinitions="*,Auto" Margin="0,6,0,0">
-                        <TextBlock Text="{loc:Label Key=ComposePlayerSubtitleDelay}" FontSize="16" FontFamily="{StaticResource StrongFace}"/>
-                        <TextBlock x:Name="Delay" Grid.Column="1" FontSize="16"
-                                   FontFamily="{StaticResource StrongFace}" AutomationProperties.LiveSetting="Polite"/>
+                    <TextBlock x:Name="SelectedTrack" Foreground="{StaticResource SecondaryText}" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="Delay" FontSize="16" Margin="0,6,0,0" TextWrapping="Wrap"
+                               FontFamily="{StaticResource StrongFace}" AutomationProperties.LiveSetting="Polite"/>
+                    <Grid x:Name="Adjustments" ColumnDefinitions="*,*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="5" RowSpacing="5"
+                          FlowDirection="LeftToRight">
+                        <Button Content="−500" Tag="-500" Style="{StaticResource DialogAction}" Click="Adjust"/>
+                        <Button Content="−100" Tag="-100" Grid.Column="1" Style="{StaticResource DialogAction}" Click="Adjust"/>
+                        <Button Content="+100" Tag="100" Grid.Column="2" Style="{StaticResource DialogAction}" Click="Adjust"/>
+                        <Button Content="+500" Tag="500" Grid.Column="3" Style="{StaticResource DialogAction}" Click="Adjust"/>
+                        <Button Content="{loc:Label Key=ComposePlayerReset}" Tag="0" Grid.Row="1" Grid.ColumnSpan="4"
+                                Style="{StaticResource DialogAction}" Click="Adjust"/>
                     </Grid>
-                    <Grid x:Name="Adjustments" ColumnDefinitions="*,*,*,*,*" ColumnSpacing="5">
-                        <Button Content="−500" Tag="-500" Style="{StaticResource DialogAction}" Click="Adjust"
-                                AutomationProperties.Name="500 milliseconds earlier"/>
-                        <Button Content="−100" Tag="-100" Grid.Column="1" Style="{StaticResource DialogAction}" Click="Adjust"
-                                AutomationProperties.Name="100 milliseconds earlier"/>
-                        <Button Content="{loc:Label Key=ComposePlayerReset}" Tag="0" Grid.Column="2" Style="{StaticResource DialogAction}" Click="Adjust"
-                                AutomationProperties.Name="Reset delay"/>
-                        <Button Content="+100" Tag="100" Grid.Column="3" Style="{StaticResource DialogAction}" Click="Adjust"
-                                AutomationProperties.Name="100 milliseconds later"/>
-                        <Button Content="+500" Tag="500" Grid.Column="4" Style="{StaticResource DialogAction}" Click="Adjust"
-                                AutomationProperties.Name="500 milliseconds later"/>
-                    </Grid>
-                    <TextBlock Text="Positive values show subtitles later." Foreground="{StaticResource SecondaryText}"
-                               TextWrapping="Wrap"/>
+                    <TextBlock Text="{loc:Label Key=WindowsDelayHint}" Foreground="{StaticResource SecondaryText}" TextWrapping="Wrap"/>
                     <Border Height="1" Background="{StaticResource FineBorder}" Margin="0,4"/>
-                    <TextBlock Text="Automatic timing" FontSize="16" FontFamily="{StaticResource StrongFace}"/>
+                    <TextBlock Text="{loc:Label Key=AudioSyncSettingTitle}" FontSize="16" FontFamily="{StaticResource StrongFace}"
+                               TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2"/>
                     <ComboBox x:Name="Reference" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
-                              SelectionChanged="MethodChanged" AutomationProperties.Name="Timing reference"/>
+                              Header="{loc:Label Key=WindowsTimingReference}" AutomationProperties.AutomationId="TimingReference"
+                              SelectionChanged="MethodChanged"/>
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                         <StackPanel Spacing="3" VerticalAlignment="Center">
-                            <TextBlock Text="Speech model" FontFamily="{StaticResource StrongFace}"/>
+                            <TextBlock Text="{loc:Label Key=WindowsSpeechModel}" FontFamily="{StaticResource StrongFace}" TextWrapping="Wrap"/>
                             <TextBlock x:Name="ModelState" Text="{loc:Label Key=ServerConnectChecking}" TextWrapping="Wrap"
                                        Foreground="{StaticResource SecondaryText}"/>
                         </StackPanel>
-                        <Button x:Name="ModelAction" Grid.Column="1" Style="{StaticResource DialogAction}" MinWidth="94"
+                        <Button x:Name="ModelAction" Grid.Column="1" Style="{StaticResource DialogAction}" MinWidth="84" MaxWidth="150"
+                                ContentTemplate="{StaticResource WrappedControlLabel}" Height="Auto" MinHeight="42"
                                 Content="{loc:Label Key=ActionInstall}" Click="ToggleModel" AutomationProperties.AutomationId="SpeechModel"/>
                     </Grid>
-                    <TextBlock Text="Audio analysis stays on this device. Use a local video with text subtitles."
-                               Foreground="{StaticResource SecondaryText}" TextWrapping="Wrap"/>
+                    <TextBlock Text="{loc:Label Key=WindowsSpeechHint}" Foreground="{StaticResource SecondaryText}" TextWrapping="Wrap"/>
                     <StackPanel x:Name="Monitoring" Spacing="6" Visibility="Collapsed">
                         <Button x:Name="Follow" Style="{StaticResource DialogAction}" Click="ToggleMonitoring"
+                                Height="Auto" MinHeight="42" ContentTemplate="{StaticResource WrappedControlLabel}"
                                 AutomationProperties.AutomationId="MonitorSpeech"/>
-                        <TextBlock Text="Automatically adjust this track for confident speech matches every two minutes. Manual changes stop monitoring."
-                                   Foreground="{StaticResource SecondaryText}" TextWrapping="Wrap"/>
+                        <TextBlock Text="{loc:Label Key=WindowsMonitoringHint}" Foreground="{StaticResource SecondaryText}" TextWrapping="Wrap"/>
                     </StackPanel>
-                    <ProgressBar x:Name="Progress" Visibility="Collapsed" Maximum="100" AutomationProperties.Name="Sync progress"/>
+                    <ProgressBar x:Name="Progress" Visibility="Collapsed" Maximum="100" AutomationProperties.Name="{loc:Label Key=WindowsSubtitleTiming}"/>
                     <TextBlock x:Name="Message" Visibility="Collapsed" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
-                    <Button x:Name="Analyze" Style="{StaticResource PrimaryButton}" Height="46" Content="Find timing"
+                    <Button x:Name="Analyze" Style="{StaticResource PrimaryButton}" Height="Auto" MinHeight="46"
+                            ContentTemplate="{StaticResource WrappedControlLabel}" Content="{loc:Label Key=WindowsFindTiming}"
                             Click="FindTiming" AutomationProperties.AutomationId="FindTiming"/>
                     <Button x:Name="Cancel" Style="{StaticResource DialogAction}" Content="{loc:Label Key=ActionCancel}" Click="Stop" Visibility="Collapsed"/>
-                    <Button x:Name="Apply" Style="{StaticResource PrimaryButton}" Height="46" Content="Apply timing"
+                    <Button x:Name="Apply" Style="{StaticResource PrimaryButton}" Height="Auto" MinHeight="46"
+                            ContentTemplate="{StaticResource WrappedControlLabel}" Content="{loc:Label Key=WindowsApplyTiming}"
                             Click="Accept" Visibility="Collapsed"/>
                 </StackPanel>
             </ScrollViewer>

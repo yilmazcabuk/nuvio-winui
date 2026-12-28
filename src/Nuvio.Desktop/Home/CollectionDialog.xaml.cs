@@ -1,10 +1,12 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Input;
 using Nuvio.Application.Collections;
 using Nuvio.Application.Localization;
 using Nuvio.Domain.Accounts;
 using Nuvio.Domain.Collections;
+using global::Windows.System;
 
 namespace Nuvio.Desktop.Home;
 
@@ -26,47 +28,55 @@ public sealed partial class CollectionDialog : ContentDialog
         InitializeComponent();
         ProfileDialogLayout.Apply(this, Editor);
         titles = model.Shelf.Concat(model.Tracked).Concat(model.Catalogs.SelectMany(s => s.Items))
-            .Where(card => card.Entry.File == null).Select(card => card.Entry.Title)
+            .Where(card => card.Entry.Title.CatalogKey() != null).Select(card => card.Entry.Title)
             .DistinctBy(t => t.CatalogKey()).OrderBy(t => t.Name).ToArray();
         catalogs = model.Catalogs.Select(s => new CollectionSource("addon", s.Row.Request.Manifest,
             s.Row.Request.Catalog.Type, s.Row.Request.Catalog.Id)).ToArray();
         Available.ItemsSource = model.Catalogs.Select(s => $"{UiStrings.Current[LabelKey.DiscoverCatalog]} · {s.Heading}")
             .Concat(titles.Select(t => t.Name)).ToArray();
-        Actions(GroupActions, Groups, "collection", EditGroup, true);
-        Actions(FolderActions, Folders, "folder", EditFolder, true);
-        Actions(ItemActions, Contents, "title", index => EditContent(index, false));
-        Actions(SourceActions, Sources, "catalog", index => EditContent(index, true));
+        Actions(GroupActions, Groups, EditGroup);
+        Actions(FolderActions, Folders, EditFolder);
+        Actions(ItemActions, Contents, index => EditContent(index, false));
+        Actions(SourceActions, Sources, index => EditContent(index, true));
+        AutomationProperties.SetName(CreateGroup, $"{CreateGroup.Content} · {Groups.Header}");
+        AutomationProperties.SetName(CreateFolderButton, $"{CreateFolderButton.Content} · {Folders.Header}");
         Render(0, 0);
     }
 
-    private static void Actions(StackPanel parent, ComboBox list, string type, Action<int> action, bool create = false)
+    private static void Actions(StackPanel parent, ComboBox list, Action<int> action)
     {
-        if (create) AddButton("\uE710", UiStrings.Current[LabelKey.LibraryCreateListAction], -2);
-        AddButton("\uE74A", "Move up", 1);
-        AddButton("\uE74B", "Move down", 2);
-        AddButton("\uE711", UiStrings.Current[LabelKey.ActionRemove], -1);
+        var up = AddButton("\uE74A", LabelKey.WindowsMoveUp, -1);
+        var down = AddButton("\uE74B", LabelKey.WindowsMoveDown, 1);
+        var remove = AddButton("\uE711", LabelKey.ActionRemove, 0);
+        list.SelectionChanged += (_, _) =>
+        {
+            var index = list.SelectedIndex;
+            up.IsEnabled = index > 0;
+            down.IsEnabled = index >= 0 && index < list.Items.Count - 1;
+            remove.IsEnabled = index >= 0;
+        };
 
-        void AddButton(string glyph, string label, int kind)
+        Button AddButton(string glyph, LabelKey label, int delta)
         {
             var button = new Button { Style = (Style)Microsoft.UI.Xaml.Application.Current.Resources["IconButton"],
-                Content = new FontIcon { Glyph = glyph, FontSize = 14 }, Width = 30, Height = 32 };
-            var hint = $"{label} {type}";
+                Content = new FontIcon { Glyph = glyph, FontSize = 14 }, Width = 30, Height = 32, IsEnabled = false };
+            var hint = $"{UiStrings.Current[label]} · {list.Header}";
             AutomationProperties.SetName(button, hint);
             ToolTipService.SetToolTip(button, hint);
             button.Click += (_, _) =>
             {
                 int selected = list.SelectedIndex;
-                if (kind < 0) { if (selected >= 0 || kind == -2) action(kind); return; }
-                int target = selected + (kind == 1 ? -1 : 1);
-                if (selected >= 0 && target >= 0 && target < list.Items.Count) action(target);
+                if (selected >= 0) action(delta == 0 ? -1 : selected + delta);
             };
             parent.Children.Add(button);
+            return button;
         }
     }
 
     private void Render(int group, int folder)
     {
-        Summary.Text = $"Collections  {draft.Collections.Length}      Folders  {draft.Collections.Sum(g => g.Folders.Length)}";
+        Summary.Text = $"{UiStrings.Current[LabelKey.CollectionsHeader]}  {draft.Collections.Length}    ·    {Folders.Header}  {draft.Collections.Sum(g => g.Folders.Length)}";
+        Existing.Visibility = draft.Collections.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         Groups.ItemsSource = draft.Collections;
         Groups.SelectedIndex = Math.Min(group, Groups.Items.Count - 1);
         Folders.SelectedIndex = Math.Min(folder, Folders.Items.Count - 1);
@@ -76,49 +86,67 @@ public sealed partial class CollectionDialog : ContentDialog
     {
         Folders.ItemsSource = Group?.Folders;
         Folders.SelectedIndex = Folders.Items.Count > 0 ? 0 : -1;
-        FolderActions.IsHitTestVisible = Group != null;
     }
 
     private void SelectFolder(object sender, SelectionChangedEventArgs args)
     {
-        Append.IsEnabled = Folder != null;
+        UpdateAppend();
         Contents.ItemsSource = Folder?.Items;
         Sources.ItemsSource = Folder?.Sources.Select(s => $"{s.CatalogId ?? s.Provider} · {s.MediaType}").ToArray();
         Contents.SelectedIndex = Contents.Items.Count - 1;
         Sources.SelectedIndex = Sources.Items.Count - 1;
     }
 
-    private string? ReadLabel()
+    private void SelectAvailable(object sender, SelectionChangedEventArgs args) => UpdateAppend();
+    private void UpdateAppend() => Append.IsEnabled = Folder != null && Available.SelectedIndex >= 0;
+
+    private void NameChanged(object sender, TextChangedEventArgs args)
     {
-        var label = Label.Text.Trim();
-        Error.Text = label.Length == 0 ? "Enter a name first." : "";
-        Label.Text = "";
-        return label.Length > 0 ? label : null;
+        var field = (TextBox)sender;
+        var button = field == GroupName ? CreateGroup : CreateFolderButton;
+        button.IsEnabled = !string.IsNullOrWhiteSpace(field.Text);
+    }
+
+    private void SubmitName(object sender, KeyRoutedEventArgs args)
+    {
+        if (args.Key != VirtualKey.Enter) return;
+        args.Handled = true;
+        if (ReferenceEquals(sender, GroupName)) AddCollection();
+        else AddFolder();
+    }
+
+    private void CreateCollection(object sender, RoutedEventArgs args) => AddCollection();
+    private void CreateFolder(object sender, RoutedEventArgs args) => AddFolder();
+
+    private void AddCollection()
+    {
+        var name = GroupName.Text.Trim();
+        if (name.Length == 0) return;
+        var favorites = new MediaFolder(Guid.NewGuid(), UiStrings.Current[LabelKey.WindowsFavorites], [], []);
+        draft = draft.Replace(new(Guid.NewGuid(), name, [favorites]));
+        GroupName.Text = "";
+        Render(draft.Collections.Length - 1, 0);
+    }
+
+    private void AddFolder()
+    {
+        var name = FolderName.Text.Trim();
+        if (name.Length == 0 || Group is not { } group) return;
+        draft = draft.Replace(group with { Folders = [.. group.Folders, new(Guid.NewGuid(), name, [], [])] });
+        FolderName.Text = "";
+        Render(Groups.SelectedIndex, group.Folders.Length);
     }
 
     private void EditGroup(int position)
     {
-        if (position == -2)
-        {
-            if (ReadLabel() is not { } label) return;
-            draft = draft.Replace(new(Guid.NewGuid(), label, [new(Guid.NewGuid(), "Favorites", [], [])]));
-            Render(draft.Collections.Length - 1, 0);
-            return;
-        }
         draft = draft with { Collections = Edit(draft.Collections, Groups.SelectedIndex, position) };
+        if (draft.Collections.Length == 0) FolderName.Text = "";
         Render(Math.Max(0, position), 0);
     }
 
     private void EditFolder(int position)
     {
         if (Group is not { } group) return;
-        if (position == -2)
-        {
-            if (ReadLabel() is not { } label) return;
-            draft = draft.Replace(group with { Folders = [.. group.Folders, new(Guid.NewGuid(), label, [], [])] });
-            Render(Groups.SelectedIndex, group.Folders.Length);
-            return;
-        }
         draft = draft.Replace(group with { Folders = Edit(group.Folders, Folders.SelectedIndex, position) });
         Render(Groups.SelectedIndex, Math.Max(0, position));
     }
@@ -150,15 +178,24 @@ public sealed partial class CollectionDialog : ContentDialog
         Render(Groups.SelectedIndex, Folders.SelectedIndex);
     }
 
+    private Task SaveDraftAsync()
+    {
+        // A pending folder belongs to the selected collection, before creating another one.
+        AddFolder();
+        AddCollection();
+        return editor.ApplyAsync(editor.Current, draft, lifetime);
+    }
+
     private async void Save(ContentDialog sender, ContentDialogButtonClickEventArgs args)
     {
         var deferred = args.GetDeferral();
-        try { await editor.ApplyAsync(editor.Current, draft, lifetime); }
+        try { await SaveDraftAsync(); }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
         catch (Exception ex) when (ex is InvalidDataException or UnauthorizedAccessException or IOException)
         {
             args.Cancel = true;
-            Error.Text = "Couldn't save this collection. Check its contents and local storage.";
+            Error.Text = UiStrings.Current[LabelKey.WindowsCollectionSaveFailed];
+            Error.StartBringIntoView();
         }
         finally { deferred.Complete(); }
     }

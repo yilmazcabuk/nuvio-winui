@@ -420,4 +420,160 @@
   <data name="SettingsAppearanceDesktopNavigation" xml:space="preserve"><value>التنقل على سطح المكتب</value></data>
   <data name="SettingsAppearanceDesktopNavigationSidebar" xml:space="preserve"><value>الشريط الجانبي</value></data>
   <data name="SettingsAppearanceDesktopNavigationTopBar" xml:space="preserve"><value>الشريط العلوي</value></data>
+  <data name="WindowsProfileMenu" xml:space="preserve"><value>قائمة الملف الشخصي</value></data>
+  <data name="WindowsFilters" xml:space="preserve"><value>عوامل التصفية</value></data>
+  <data name="WindowsLocalResults" xml:space="preserve"><value>النتائج المحلية</value></data>
+  <data name="WindowsSearchResults" xml:space="preserve"><value>نتائج البحث</value></data>
+  <data name="WindowsNewCollection" xml:space="preserve"><value>مجموعة جديدة</value></data>
+  <data name="WindowsNewFolder" xml:space="preserve"><value>مجلد جديد</value></data>
+  <data name="WindowsFolder" xml:space="preserve"><value>مجلد</value></data>
+  <data name="WindowsFavorites" xml:space="preserve"><value>المفضلة</value></data>
+  <data name="WindowsMoveUp" xml:space="preserve"><value>نقل لأعلى</value></data>
+  <data name="WindowsMoveDown" xml:space="preserve"><value>نقل لأسفل</value></data>
+  <data name="WindowsAvailableTitles" xml:space="preserve"><value>العناوين والكتالوجات المتاحة</value></data>
+  <data name="WindowsAdd" xml:space="preserve"><value>إضافة</value></data>
+  <data name="WindowsCollectionSaveFailed" xml:space="preserve"><value>تعذّر حفظ المجموعة. تحقّق من محتوياتها ومساحة التخزين المحلية.</value></data>
+  <data name="WindowsPlaybackUnavailable" xml:space="preserve"><value>البث متاح للأفلام والمسلسلات.</value></data>
+  <data name="WindowsHideHistory" xml:space="preserve"><value>إخفاء من «متابعة المشاهدة»</value></data>
+  <data name="WindowsRestoreHistory" xml:space="preserve"><value>إعادة إلى «متابعة المشاهدة»</value></data>
+  <data name="WindowsCloseActions" xml:space="preserve"><value>إغلاق الإجراءات</value></data>
+  <data name="WindowsRevealSpoilers" xml:space="preserve"><value>إظهار تفاصيل قد تحرق الأحداث</value></data>
+  <data name="WindowsRefreshDetails" xml:space="preserve"><value>تحديث التفاصيل</value></data>
+  <data name="WindowsLibraryFilterFailed" xml:space="preserve"><value>تعذّرت إعادة ضبط فلتر المكتبة. حاول مرة أخرى.</value></data>
+  <data name="WindowsConnectToPlay" xml:space="preserve"><value>اربط إضافة للتشغيل</value></data>
+  <data name="UpdatesSkipVersion" xml:space="preserve"><value>تخط هذا الإصدار</value></data>
+  <data name="SettingsRestoreDefaults" xml:space="preserve"><value>استعادة الإعدادات الافتراضية</value></data>
+  <data name="SettingsApplyDefaults" xml:space="preserve"><value>تطبيق الإعدادات الافتراضية</value></data>
+  <data name="SettingsProfilePreferences" xml:space="preserve"><value>تفضيلات الملف الشخصي</value></data>
+  <data name="SettingsResetGroups" xml:space="preserve"><value>هل تريد استعادة الإعدادات الافتراضية لهذه الأقسام؟</value></data>
+  <data name="SettingsRotateFeatured" xml:space="preserve"><value>تبديل العناوين المميزة</value></data>
+  <data name="SettingsRotationInterval" xml:space="preserve"><value>الفاصل بين التبديلات</value></data>
+  <data name="SettingsMotionPaused" xml:space="preserve"><value>يتوقف التبديل مؤقتًا عند تقليل الحركة.</value></data>
+  <data name="SettingsStartFullscreen" xml:space="preserve"><value>بدء التشغيل بملء الشاشة</value></data>
+  <data name="SettingsPreferredSubtitles" xml:space="preserve"><value>لغة الترجمة المفضلة</value></data>
+  <data name="SettingsSecondarySubtitles" xml:space="preserve"><value>لغة الترجمة الثانية</value></data>
+  <data name="SettingsSaveHint" xml:space="preserve"><value>اختر «تم» لحفظ التغييرات. انقر خارج مربع الحوار لتجاهل التغييرات.</value></data>
+  <data name="SettingsSortTitles" xml:space="preserve"><value>ترتيب العناوين</value></data>
+  <data name="SettingsShowTitles" xml:space="preserve"><value>عرض العناوين</value></data>
+  <data name="ActionCopy" xml:space="preserve"><value>نسخ</value></data>
+  <data name="ActionCopied" xml:space="preserve"><value>تم النسخ</value></data>
+  <data name="AuthLinkInstructions" xml:space="preserve"><value>للموافقة على تسجيل الدخول، أدخل هذا الرمز على جهاز آخر مسجّل دخوله إلى هذا الخادم.</value></data>
+  <data name="AuthShowPassword" xml:space="preserve"><value>إظهار كلمة المرور</value></data>
+  <data name="AuthHidePassword" xml:space="preserve"><value>إخفاء كلمة المرور</value></data>
+  <data name="AuthSignupDisabled" xml:space="preserve"><value>التسجيل غير متاح على هذا الخادم.</value></data>
+  <data name="AuthCopyFailed" xml:space="preserve"><value>حدّد الرمز لنسخه يدويًا.</value></data>
+  <data name="SettingsImport" xml:space="preserve"><value>استيراد…</value></data>
+  <data name="SettingsExport" xml:space="preserve"><value>تصدير…</value></data>
+  <data name="SettingsApplyImport" xml:space="preserve"><value>تطبيق الاستيراد</value></data>
+  <data name="SettingsSearchHint" xml:space="preserve"><value>يحتفظ هذا الكمبيوتر بما يصل إلى 10 عمليات بحث. يؤدي إيقاف الخيار إلى إخفائها.</value></data>
+  <data name="SettingsPosterHint" xml:space="preserve"><value>اختر بطاقة أو عريض لعرض الصور المصغرة للحلقات.</value></data>
+  <data name="SettingsLanguageHint" xml:space="preserve"><value>يحاول المشغل استخدام اللغة المفضلة أولًا ثم اللغة الثانية.</value></data>
+  <data name="SettingsHistoryHint" xml:space="preserve"><value>يظل سجل المشاهدة محفوظًا عند إخفاء هذا الصف.</value></data>
+  <data name="SettingsFilesHint" xml:space="preserve"><value>ينقل ملف JSON تفضيلات الملف الشخصي فقط.</value></data>
+  <data name="SettingsSaveAndSync" xml:space="preserve"><value>اختر «تم» لحفظ تغييرات هذا الملف الشخصي ومزامنتها. انقر خارج مربع الحوار لتجاهل التغييرات.</value></data>
+  <data name="SettingsReviewImport" xml:space="preserve"><value>راجع التفضيلات المستوردة قبل تطبيقها.</value></data>
+  <data name="SettingsSaveFailed" xml:space="preserve"><value>تعذّر حفظ التفضيلات. أعد المحاولة أو تجاهل التغييرات.</value></data>
+  <data name="SettingsExported" xml:space="preserve"><value>تم تصدير التفضيلات.</value></data>
+  <data name="SettingsInvalidFile" xml:space="preserve"><value>اختر ملف تفضيلات متوافقًا.</value></data>
+  <data name="SettingsFileFailed" xml:space="preserve"><value>تعذّر الوصول إلى الملف. تحقّق من الأذونات وأعد المحاولة.</value></data>
+  <data name="WindowsStreamingOnly" xml:space="preserve"><value>للبث فقط</value></data>
+  <data name="WindowsSecondSubtitleLocal" xml:space="preserve"><value>استخدم ملف ترجمة نصيًا محليًا للسطر الثاني.</value></data>
+  <data name="WindowsSecondSubtitleFailed" xml:space="preserve"><value>تعذّر تحميل الترجمة الثانية. اختر ملفًا نصيًا آخر.</value></data>
+  <data name="WindowsInvalidPort" xml:space="preserve"><value>أدخل رقم منفذ من 1 إلى 65535.</value></data>
+  <data name="WindowsInvalidFileIndex" xml:space="preserve"><value>أدخل عددًا صحيحًا يبدأ من 0.</value></data>
+  <data name="WindowsAddDownload" xml:space="preserve"><value>إضافة تنزيل</value></data>
+  <data name="ThemeAmber" xml:space="preserve"><value>الكهرماني</value></data>
+  <data name="ThemeCrimson" xml:space="preserve"><value>القرمزي</value></data>
+  <data name="ThemeOcean" xml:space="preserve"><value>المحيطي</value></data>
+  <data name="ThemeRose" xml:space="preserve"><value>الوردي</value></data>
+  <data name="ThemeViolet" xml:space="preserve"><value>البنفسجي</value></data>
+  <data name="ThemeJade" xml:space="preserve"><value>يشمي</value></data>
+  <data name="SettingsContinueWatchingResumePromptDescription" xml:space="preserve"><value>إظهار نافذة منبثقة لمتابعة المشاهدة من حيث توقفت عند فتح التطبيق بعد الخروج من المشغّل.</value></data>
+  <data name="SettingsContinueWatchingBlurNextUpDescription" xml:space="preserve"><value>تعتيم صور الحلقات التالية في متابعة المشاهدة لتجنب حرق الأحداث.</value></data>
+  <data name="SettingsContinueWatchingShowUnairedNextUpDescription" xml:space="preserve"><value>إظهار الحلقات القادمة في متابعة المشاهدة قبل موعد عرضها.</value></data>
+  <data name="SettingsContinueWatchingShowPremieresDescription" xml:space="preserve"><value>عرض الحلقة الأولى من المسلسلات الجديدة في مكتبتك ضمن «متابعة المشاهدة».</value></data>
+  <data name="SettingsContinueWatchingUpNextDescription" xml:space="preserve"><value>يحدد الحلقة التالية بناءً على أعلى رقم حلقة شاهدته سابقاً. عطل هذا الخيار عند إعادة مشاهدة المسلسل ليعتمد على الحلقة الأخيرة التي شاهدتها للتو.</value></data>
+  <data name="SettingsContinueWatchingUseEpisodeThumbnailsDescription" xml:space="preserve"><value>تفضيل الصور المصغرة للحلقات عند توفرها.</value></data>
+  <data name="SettingsPlaybackSubtitleUseForcedDescription" xml:space="preserve"><value>تفضيل الترجمات الإجبارية عندما تتطابق لغة الصوت مع لغة الترجمة؛ وإذا لم تتوفر، فلا يتم اختيار شيء.</value></data>
+  <data name="SettingsAppearanceAmoledBlack" xml:space="preserve"><value>أسود AMOLED</value></data>
+  <data name="SettingsContentDiscoveryRecentSearches" xml:space="preserve"><value>عمليات البحث الأخيرة</value></data>
+  <data name="SettingsPlaybackTimeoutSeconds" xml:space="preserve"><value>%1$s ث</value></data>
+  <data name="ComposeAuthLinkCreatingCode" xml:space="preserve"><value>جارٍ إنشاء الرمز…</value></data>
+  <data name="ComposeAuthLinkWaiting" xml:space="preserve"><value>في انتظار الموافقة…</value></data>
+  <data name="ComposeAuthLinkSigningIn" xml:space="preserve"><value>جارٍ تسجيل الدخول…</value></data>
+  <data name="WindowsDownloadAdded" xml:space="preserve"><value>تمت الإضافة إلى التنزيلات</value></data>
+  <data name="AddonsEmptySubtitle" xml:space="preserve"><value>أضف رابط Manifest لبدء تحميل الكتالوجات والبيانات الوصفية ومصادر البث أو الترجمات إلى Nuvio.</value></data>
+  <data name="AddonsBadgeDisabled" xml:space="preserve"><value>معطل</value></data>
+  <data name="AddonsDeleteConfirmTitle" xml:space="preserve"><value>حذف الإضافة؟</value></data>
+  <data name="PartyStartAction" xml:space="preserve"><value>بدء حفلة مشاهدة</value></data>
+  <data name="PartyCodeLabel" xml:space="preserve"><value>رمز الحفلة</value></data>
+  <data name="PartyJoinAction" xml:space="preserve"><value>انضمام</value></data>
+  <data name="PartyChatPlaceholder" xml:space="preserve"><value>رسالة</value></data>
+  <data name="PartyEnd" xml:space="preserve"><value>إنهاء للجميع</value></data>
+  <data name="PartyEndTitle" xml:space="preserve"><value>إنهاء حفلة المشاهدة؟</value></data>
+  <data name="PartyRemoveTitle" xml:space="preserve"><value>هل تريد إزالة %1$s؟</value></data>
+  <data name="PartyControlEveryone" xml:space="preserve"><value>يمكن للجميع التحكم في التشغيل الآن</value></data>
+  <data name="PartyHost" xml:space="preserve"><value>المضيف</value></data>
+  <data name="PartyYou" xml:space="preserve"><value>أنت</value></data>
+  <data name="PartyReconnecting" xml:space="preserve"><value>جارٍ إعادة الاتصال</value></data>
+  <data name="PartyHostHint" xml:space="preserve"><value>للاستضافة، ابدأ حفلة من المشغّل.</value></data>
+  <data name="PartyStartDescription" xml:space="preserve"><value>ادعُ أصدقاءك. يشغّل كل شخص المحتوى من مصادره الخاصة ويبقى الجميع متزامنين.</value></data>
+  <data name="PartyJoinDescription" xml:space="preserve"><value>أدخل الرمز المكوّن من 6 أحرف الذي شاركه صديقك.</value></data>
+  <data name="ActionYes" xml:space="preserve"><value>نعم</value></data>
+  <data name="AudioSyncSettingTitle" xml:space="preserve"><value>مزامنة الترجمة مع الصوت</value></data>
+  <data name="ServersEmpty" xml:space="preserve"><value>لا توجد خوادم متصلة بعد.</value></data>
+  <data name="ServersAddDescription" xml:space="preserve"><value>سجّل الدخول باستخدام عنوان الخادم ومستخدم %1$s.</value></data>
+  <data name="ServersSignInSubtitle" xml:space="preserve"><value>أدخل عنوان الخادم ومستخدم %1$s لتسجيل الدخول. تُستخدم كلمة المرور لتسجيل الدخول فقط.</value></data>
+  <data name="ServersRemove" xml:space="preserve"><value>إزالة الخادم</value></data>
+  <data name="ServersRemoveConfirmTitle" xml:space="preserve"><value>إزالة هذا الخادم؟</value></data>
+  <data name="ServersRemoveConfirmMessage" xml:space="preserve"><value>سيؤدي هذا إلى تسجيل خروجك من %1$s على هذا الجهاز. يمكنك إضافته مجددًا في أي وقت.</value></data>
+  <data name="ServersErrorAddress" xml:space="preserve"><value>أدخل عنوان خادم صالحًا.</value></data>
+  <data name="ServersErrorAuth" xml:space="preserve"><value>اسم المستخدم أو كلمة المرور غير صحيحة.</value></data>
+  <data name="ServersErrorUnreachable" xml:space="preserve"><value>تعذر الوصول إلى الخادم.</value></data>
+  <data name="ServersErrorFailed" xml:space="preserve"><value>تعذر الاتصال بالخادم.</value></data>
+  <data name="ServersFailureUnsupported" xml:space="preserve"><value>الخادم لا يدعم هذا العنصر.</value></data>
+  <data name="ServersSignInAgain" xml:space="preserve"><value>تسجيل الدخول مرة أخرى</value></data>
+  <data name="WindowsServersToken" xml:space="preserve"><value>رمز خادم Plex</value></data>
+  <data name="WindowsServersTokenHint" xml:space="preserve"><value>أدخل عنوان خادم Plex ورمزه. يُحفَظ الرمز على هذا الكمبيوتر.</value></data>
+  <data name="WindowsServersSiloHint" xml:space="preserve"><value>إذا كانت لديك عدة ملفات شخصية، فأدخل اسم ملف Silo الشخصي بدقة.</value></data>
+  <data name="WindowsServersPin" xml:space="preserve"><value>رمز PIN للملف الشخصي إن لزم</value></data>
+  <data name="WindowsServersEmptyFolder" xml:space="preserve"><value>لا توجد عناصر قابلة للتشغيل في هذه المكتبة.</value></data>
+  <data name="WindowsServersType" xml:space="preserve"><value>نوع الخادم</value></data>
+  <data name="WindowsServersStorage" xml:space="preserve"><value>تعذّرت قراءة قائمة الخوادم أو حفظها.</value></data>
+  <data name="WindowsDelayHint" xml:space="preserve"><value>القيم الموجبة تؤخر ظهور الترجمة.</value></data>
+  <data name="WindowsTimingReference" xml:space="preserve"><value>مرجع التوقيت</value></data>
+  <data name="WindowsAutoReference" xml:space="preserve"><value>تلقائي · الترجمة المضمّنة ثم الكلام</value></data>
+  <data name="WindowsSpeechReference" xml:space="preserve"><value>الكلام في المسار الصوتي المحدد</value></data>
+  <data name="WindowsSpeechModel" xml:space="preserve"><value>نموذج الكلام</value></data>
+  <data name="WindowsSpeechHint" xml:space="preserve"><value>يبقى الصوت على هذا الجهاز. استخدم فيديو محليًا بترجمة نصية.</value></data>
+  <data name="WindowsMonitoringHint" xml:space="preserve"><value>يُضبط التأخير كل دقيقتين عند وجود تطابق موثوق مع الكلام. تتوقف المراقبة عند التعديل اليدوي.</value></data>
+  <data name="WindowsStartMonitoring" xml:space="preserve"><value>مزامنة الكلام أثناء التشغيل</value></data>
+  <data name="WindowsStopMonitoring" xml:space="preserve"><value>إيقاف مزامنة الكلام</value></data>
+  <data name="WindowsFindTiming" xml:space="preserve"><value>تحديد التوقيت</value></data>
+  <data name="WindowsApplyTiming" xml:space="preserve"><value>تطبيق التوقيت</value></data>
+  <data name="WindowsTracksRequired" xml:space="preserve"><value>اختر أولًا مسارًا صوتيًا وترجمة نصية أساسية.</value></data>
+  <data name="WindowsNoMatch" xml:space="preserve"><value>لا يوجد تطابق موثوق. اختر مرجعًا آخر أو اضبط التأخير.</value></data>
+  <data name="WindowsWithinTolerance" xml:space="preserve"><value>الفارق ضمن 100 مللي ثانية. لم يتغير التوقيت.</value></data>
+  <data name="WindowsFileAccessFailed" xml:space="preserve"><value>تحقّق من أذونات ملفات الوسائط المحلية ونموذج الكلام، ثم حاول مرة أخرى.</value></data>
+  <data name="WindowsTimingCopy" xml:space="preserve"><value>تطبيق التغييرات على نسخة نصية مؤقتة بلا تنسيق.</value></data>
+  <data name="WindowsTimingConfidence" xml:space="preserve"><value>الثقة</value></data>
+  <data name="WindowsTrackChanged" xml:space="preserve"><value>تغيّر المسار. حاول مرة أخرى.</value></data>
+  <data name="WindowsGuests" xml:space="preserve"><value>الضيوف</value></data>
+  <data name="WindowsVoice" xml:space="preserve"><value>المحادثة الصوتية</value></data>
+  <data name="WindowsJoinMuted" xml:space="preserve"><value>الانضمام مع كتم الميكروفون</value></data>
+  <data name="WindowsLeaveVoice" xml:space="preserve"><value>مغادرة الصوت</value></data>
+  <data name="WindowsUnmuteMic" xml:space="preserve"><value>تشغيل الميكروفون</value></data>
+  <data name="WindowsListen" xml:space="preserve"><value>سماع الغرفة</value></data>
+  <data name="WindowsSilence" xml:space="preserve"><value>كتم الصوت والميكروفون</value></data>
+  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>يرى المشاركون اسم ملفك الشخصي وما تشاركه.</value></data>
+  <data name="WindowsVoiceOffline" xml:space="preserve"><value>انقطع الصوت. تحقق من الميكروفون أو الاتصال ثم انضم مجددًا.</value></data>
+  <data name="WindowsVoiceHint" xml:space="preserve"><value>استمع إلى مستخدمي Windows. يبقى الميكروفون مكتومًا حتى تشغّله.</value></data>
+  <data name="WindowsAddonTrust" xml:space="preserve"><value>اختر إضافة موثوقة. تتلقى الجهات المفعّلة عمليات البحث والعناوين المفتوحة والمسلسلات التي شاهدتها مؤخرًا لتحديد الحلقة التالية.</value></data>
+  <data name="WindowsMoveFirst" xml:space="preserve"><value>نقل إلى البداية</value></data>
+  <data name="WindowsDisable" xml:space="preserve"><value>تعطيل</value></data>
+  <data name="WindowsEnable" xml:space="preserve"><value>تفعيل</value></data>
+  <data name="WindowsRepositories" xml:space="preserve"><value>مستودعات المكونات الإضافية</value></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>افتح المكونات الإضافية من قائمة الملف الشخصي لتثبيت مستودع.</value></data>
+  <data name="WindowsAddonError" xml:space="preserve"><value>تعذّر تحديث الإضافة المحفوظة. تحقق من التخزين المحلي وأعد المحاولة.</value></data>
+  <data name="WindowsTimingMatches" xml:space="preserve"><value>التطابقات</value></data>
 </root>

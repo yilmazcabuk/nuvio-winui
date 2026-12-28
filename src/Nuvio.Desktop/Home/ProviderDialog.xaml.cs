@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
@@ -16,11 +18,14 @@ public sealed partial class ProviderDialog : ContentDialog
     private readonly ProfileProviders? providers;
     private readonly CancellationToken lifetime;
     private CancellationTokenSource? request;
+    private SavedCatalog? pendingRemoval;
+    private readonly SavedCatalog[] installed;
     internal bool Changed { get; private set; }
 
     internal ProviderDialog(ProfileCatalog catalog, ProfileProviders? providers, CancellationToken lifetime)
     {
         this.catalog = catalog;
+        installed = catalog.Installed.ToArray();
         this.providers = providers;
         this.lifetime = lifetime;
         InitializeComponent();
@@ -30,7 +35,7 @@ public sealed partial class ProviderDialog : ContentDialog
         CatalogCount.Text = catalog.Installed.Where(addon => addon.Enabled).Sum(addon => addon.Catalogs.Count).ToString();
         if (providers?.Addons is { Count: > 0 } choices)
         {
-            Options.Items.Add("Enter a manifest URL");
+            Options.Items.Add(UiStrings.Current[LabelKey.AddonsInputPlaceholder]);
             foreach (var choice in choices) Options.Items.Add(choice);
             Options.SelectedIndex = 0;
             Options.Visibility = Visibility.Visible;
@@ -43,21 +48,41 @@ public sealed partial class ProviderDialog : ContentDialog
         if (catalog.Installed.Count != 0)
         {
             Installed.Visibility = Visibility.Visible;
-            foreach (var item in catalog.Installed)
-                Selection.Items.Add($"{Selection.Items.Count + 1}. {new Uri(item.Manifest).Host}" +
-                    (item.Enabled ? "" : " · Disabled"));
+            foreach (var item in installed)
+                Selection.Items.Add(Describe(item) + (item.Enabled ? "" : " · " + UiStrings.Current[LabelKey.AddonsBadgeDisabled]));
             Selection.SelectedIndex = 0;
-            Address.PlaceholderText = "Leave blank to refresh the selected add-on";
         }
-        Remove.Visibility = SelectedAddon == null ? Visibility.Collapsed : Visibility.Visible;
+        else
+        {
+            Summary.Visibility = SummaryTitle.Visibility = Visibility.Collapsed;
+            Guidance.Visibility = Visibility.Visible;
+        }
         UpdateAction();
     }
 
-    private SavedCatalog? SelectedAddon => Selection.SelectedIndex < 0 ? null : catalog.Installed[Selection.SelectedIndex];
+    internal void ExplainPlayback()
+    {
+        Heading.Text = UiStrings.Current[LabelKey.WindowsConnectToPlay];
+        Guidance.Visibility = Visibility.Visible;
+        Opened += (_, _) => (Options.Visibility == Visibility.Visible ? (Control)Options : Address).Focus(FocusState.Programmatic);
+    }
+
+    internal static string Describe(SavedCatalog item)
+    {
+        // Manifest paths and queries may include account credentials. Distinguish even two
+        // stream-only configurations on the same host without displaying those components.
+        var uri = new Uri(item.Manifest);
+        var id = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(item.Manifest)).AsSpan(0, 5));
+        var name = item.Catalogs.Select(row => row.Name).FirstOrDefault(n => !string.IsNullOrWhiteSpace(n));
+        return $"{uri.Authority} · {id}" + (name == null ? "" : $" · {name}");
+    }
+
+    private SavedCatalog? SelectedAddon => Selection.SelectedIndex < 0 ? null : installed[Selection.SelectedIndex];
 
     private void Selected(object sender, SelectionChangedEventArgs args)
     {
-        Toggle.Content = SelectedAddon?.Enabled == true ? "Disable" : "Enable";
+        ToolTipService.SetToolTip(Selection, Selection.SelectedItem);
+        Toggle.Content = UiStrings.Current[SelectedAddon?.Enabled == true ? LabelKey.WindowsDisable : LabelKey.WindowsEnable];
         Promote.IsEnabled = Selection.SelectedIndex > 0;
         UpdateAction();
     }
@@ -70,8 +95,8 @@ public sealed partial class ProviderDialog : ContentDialog
     private void UpdateAction()
     {
         var empty = Options.SelectedItem is not ProviderChoice && string.IsNullOrWhiteSpace(Address.Text);
-        ConnectButton.IsEnabled = !empty || SelectedAddon != null;
-        ConnectButton.Content = SelectedAddon == null ? UiStrings.Current[LabelKey.ServersConnect] : empty ? UiStrings.Current[LabelKey.AddonsRefresh] : UiStrings.Current[LabelKey.AddonsInstallButton];
+        ConnectButton.IsEnabled = !empty && pendingRemoval == null;
+        ConnectButton.Content = SelectedAddon == null ? UiStrings.Current[LabelKey.ServersConnect] : UiStrings.Current[LabelKey.AddonsInstallButton];
     }
 
     private void OptionChanged(object sender, SelectionChangedEventArgs args)
@@ -82,7 +107,36 @@ public sealed partial class ProviderDialog : ContentDialog
 
     private void AddressChanged(object sender, TextChangedEventArgs args) => UpdateAction();
     private async void Apply(object sender, RoutedEventArgs args) => await ChangeAsync();
-    private async void Disconnect(object sender, RoutedEventArgs args) => await ChangeAsync(catalog.RemoveAsync);
+    private async void RefreshInstalled(object sender, RoutedEventArgs args) =>
+        await ChangeAsync((item, ct) => catalog.InstallAsync(item.Manifest, ct, deferPages: true));
+
+    private void Disconnect(object sender, RoutedEventArgs args)
+    {
+        if (SelectedAddon is not { } selected || request != null) return;
+        pendingRemoval = selected;
+        Target.Text = UiStrings.Current[LabelKey.AddonsDeleteConfirmTitle] + "  " + Describe(selected);
+        InstalledActions.Visibility = Visibility.Collapsed;
+        Confirmation.Visibility = Visibility.Visible;
+        Selection.IsEnabled = Address.IsEnabled = Options.IsEnabled = ConnectButton.IsEnabled = false;
+        Keep.Focus(FocusState.Programmatic);
+    }
+
+    private void CancelRemoval(object sender, RoutedEventArgs args)
+    {
+        pendingRemoval = null;
+        InstalledActions.Visibility = Visibility.Visible;
+        Confirmation.Visibility = Visibility.Collapsed;
+        Selection.IsEnabled = Address.IsEnabled = Options.IsEnabled = true;
+        UpdateAction();
+        Remove.Focus(FocusState.Programmatic);
+    }
+
+    private async void ConfirmRemoval(object sender, RoutedEventArgs args)
+    {
+        if (pendingRemoval is not { } target) return;
+        CancelRemoval(sender, args);
+        await ChangeAsync((_, ct) => catalog.RemoveAsync(target, ct));
+    }
 
     private async void OnInput(object sender, KeyRoutedEventArgs args)
     {
@@ -103,7 +157,7 @@ public sealed partial class ProviderDialog : ContentDialog
         if (request != null || lifetime.IsCancellationRequested) return;
         using var operation = CancellationTokenSource.CreateLinkedTokenSource(lifetime);
         request = operation;
-        Toggle.IsEnabled = Promote.IsEnabled = Selection.IsEnabled = Address.IsEnabled = Options.IsEnabled = ConnectButton.IsEnabled = Remove.IsEnabled = false;
+        Refresh.IsEnabled = Toggle.IsEnabled = Promote.IsEnabled = Selection.IsEnabled = Address.IsEnabled = Options.IsEnabled = ConnectButton.IsEnabled = Remove.IsEnabled = false;
         BusyBar.Visibility = Visibility.Visible;
         Error.Visibility = Visibility.Collapsed;
         try
@@ -113,7 +167,7 @@ public sealed partial class ProviderDialog : ContentDialog
             else
             {
                 var url = Options.SelectedItem is ProviderChoice choice ? providers!.ResolveAddon(choice)
-                    : string.IsNullOrWhiteSpace(Address.Text) ? SelectedAddon!.Manifest : Address.Text.Trim();
+                    : Address.Text.Trim();
                 await catalog.InstallAsync(url, operation.Token, deferPages: true);
             }
             Changed = true;
@@ -123,7 +177,7 @@ public sealed partial class ProviderDialog : ContentDialog
         catch (AccountException error) { Error.Text = error.Message; }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException)
         {
-            Error.Text = "Couldn't update the saved add-on. Check local storage and try again.";
+            Error.Text = UiStrings.Current[LabelKey.WindowsAddonError];
         }
         finally { request = null; }
 
@@ -134,7 +188,7 @@ public sealed partial class ProviderDialog : ContentDialog
         }
         BusyBar.Visibility = Visibility.Collapsed;
         Error.Visibility = Visibility.Visible;
-        Toggle.IsEnabled = Promote.IsEnabled = Selection.IsEnabled = Address.IsEnabled = Options.IsEnabled = Remove.IsEnabled = true;
+        Refresh.IsEnabled = Toggle.IsEnabled = Promote.IsEnabled = Selection.IsEnabled = Address.IsEnabled = Options.IsEnabled = Remove.IsEnabled = true;
         Promote.IsEnabled = Selection.SelectedIndex > 0;
         UpdateAction();
     }

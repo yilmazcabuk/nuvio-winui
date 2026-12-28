@@ -1,3 +1,4 @@
+using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Nuvio.Application.Details;
@@ -15,12 +16,14 @@ public sealed partial class DetailsView
     private CancellationTokenSource? load, seasonLoad;
     private TitleDetails? titleDetails;
     private int? displayedSeason;
+    private EpisodeItem[] displayedRows = [];
     private int[] seasons = [];
     private bool updating;
 
     public event Action<Episode>? EpisodeRequested;
     public event Action<Episode, bool>? EpisodeWatchedRequested;
     internal TitleDetails? LoadedTitle => titleDetails;
+    internal event Action? MetadataChanged;
     internal int? TmdbId => titleDetails?.TmdbId;
 
     private bool CanReadDetails => !_local && service != null && Entry.Title.CatalogType() != null;
@@ -58,6 +61,7 @@ public sealed partial class DetailsView
             int? preferred = CurrentSeason ?? Entry.NextEpisode?.Season ?? Entry.Progress?.Session.SeasonNumber;
             updating = true;
             titleDetails = data;
+            MetadataChanged?.Invoke();
             UpdateTrailer();
             ApplyTitle(data.Title);
             ShowRating(Tmdb, data.Localized);
@@ -127,16 +131,40 @@ public sealed partial class DetailsView
     {
         if (updating || service == null || titleDetails == null || CurrentSeason is not { } season) return;
         var now = service.Now;
-        var rows = titleDetails.Episodes.Where(row => row.Video.Season == season)
-            .Select(row => new EpisodeItem(EpisodeCard.Create(Entry, row, preferences, now, Reveal.IsChecked == true)))
-            .ToArray();
+        var cards = titleDetails.Episodes.Where(row => row.Video.Season == season)
+            .Select(row => EpisodeCard.Create(Entry, row, preferences, now, Reveal.IsChecked == true)).ToArray();
+        ShowSeason(season, cards);
+    }
+
+    private void ShowSeason(int season, EpisodeCard[] cards)
+    {
+        var old = displayedRows;
+        int? target = null;
+        if (displayedSeason == season)
+        {
+            // Spoiler, progress and translation updates should not recreate the list or move focus.
+            if (old.Select(item => item.Card.Video.Number).SequenceEqual(cards.Select(card => card.Video.Number)))
+            {
+                for (var i = 0; i < cards.Length; i++) old[i].Update(cards[i]);
+                return;
+            }
+            if (Cards.ItemsPanelRoot is ItemsStackPanel panel && (uint)panel.FirstVisibleIndex < old.Length)
+                target = old[panel.FirstVisibleIndex].Card.Video.Number;
+        }
+        else target = PreferredEpisode(season);
+
+        var rows = displayedRows = cards.Select(card => new EpisodeItem(card)).ToArray();
         Cards.ItemsSource = rows;
-        var next = Entry.NextEpisode?.Number ?? Entry.Progress?.Session.EpisodeNumber;
-        if (rows.FirstOrDefault(row => row.Card.Video.Number == next) is { } preferred)
-            Cards.ScrollIntoView(preferred, ScrollIntoViewAlignment.Leading);
+        if (rows.Length != 0)
+            Cards.ScrollIntoView(rows.FirstOrDefault(row => row.Card.Video.Number == target) ?? rows[0],
+                ScrollIntoViewAlignment.Leading);
         if (IsLoaded && displayedSeason.HasValue && displayedSeason != season) DesktopMotion.Reveal(Cards);
         displayedSeason = season;
     }
+
+    private int? PreferredEpisode(int season) =>
+        (Entry.NextEpisode?.Season ?? Entry.Progress?.Session.SeasonNumber) == season
+            ? Entry.NextEpisode?.Number ?? Entry.Progress?.Session.EpisodeNumber : null;
 
     private void RevealSpoilers(object sender, RoutedEventArgs args) => PopulateEpisodes();
 
@@ -171,8 +199,17 @@ public sealed partial class DetailsView
     }
 }
 
-public sealed record EpisodeItem(EpisodeCard Card)
+public sealed class EpisodeItem(EpisodeCard card) : ObservableObject
 {
+    public EpisodeCard Card { get; private set; } = card;
+
+    public void Update(EpisodeCard value)
+    {
+        if (value == Card) return;
+        Card = value;
+        OnPropertyChanged(string.Empty);
+    }
+
     public override string ToString() => PlayLabel;
     public string AutomationId => $"DetailsEpisode-{Card.Video.Season}-{Card.Video.Number}";
     public string MarkId => $"MarkEpisode-{Card.Video.Season}-{Card.Video.Number}";

@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Nuvio.Application.Alignment;
 using Nuvio.Application.Player;
@@ -18,6 +19,7 @@ public sealed partial class AlignmentPanel : UserControl
     private bool installed;
     private bool following;
     private long delay;
+    private static UiStrings Labels => UiStrings.Current;
 
     public event Action? CloseRequested;
     internal event Action<bool>? MonitoringChanged;
@@ -30,18 +32,39 @@ public sealed partial class AlignmentPanel : UserControl
         this.alignment = alignment;
         following = monitoring;
         InitializeComponent();
+        FlowDirection = Labels.IsRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+        foreach (var button in Adjustments.Children.OfType<Button>())
+        {
+            var step = int.Parse((string)button.Tag, CultureInfo.InvariantCulture);
+            var label = step == 0 ? $"{Labels[LabelKey.ComposePlayerReset]} · {Labels[LabelKey.ComposePlayerSubtitleDelay]}"
+                : Milliseconds(step);
+            AutomationProperties.SetName(button, label);
+            ToolTipService.SetToolTip(button, label);
+        }
         SelectedTrack.Text = controls.SubtitleTracks.FirstOrDefault(t => t.Id == controls.SubtitleId)?.Label
-            ?? (controls.ExternalSubtitlePath == null ? "Select a primary subtitle" : "External subtitle");
-        Reference.Items.Add(new ComboBoxItem { Content = "Automatic · embedded, then speech" });
-        Reference.Items.Add(new ComboBoxItem { Content = "Speech in the selected audio track" });
+            ?? (controls.ExternalSubtitlePath == null ? $"{Labels[LabelKey.WindowsPrimarySubtitles]} · {Labels[LabelKey.ComposeActionOff]}"
+                : Labels[LabelKey.WindowsExternalFile]);
+        AddReference(Labels[LabelKey.WindowsAutoReference]);
+        AddReference(Labels[LabelKey.WindowsSpeechReference]);
         foreach (var track in controls.SubtitleTracks.Where(t => !t.IsExternal && t.Id != controls.SubtitleId))
-            Reference.Items.Add(new ComboBoxItem { Content = track.Label, Tag = track.Id });
+            AddReference(track.Label, track.Id);
         Reference.SelectedIndex = 0;
         delay = (long)controls.SubtitleDelay.TotalMilliseconds;
         Delay.Text = Milliseconds(delay);
     }
 
-    private static string Milliseconds(long value) => $"{value:+0;-0;0} ms";
+    private void AddReference(string label, int? id = null)
+    {
+        var item = new ComboBoxItem { Content = label, Tag = id };
+        ToolTipService.SetToolTip(item, label);
+        Reference.Items.Add(item);
+    }
+
+    private static string Milliseconds(long value)
+    {
+        var signed = value.ToString("+0;-0;0", CultureInfo.InvariantCulture);
+        return Labels.Format(LabelKey.WindowsDelay, Labels.IsRightToLeft ? $"\u2066{signed}\u2069" : signed);
+    }
     private async void Opened(object sender, RoutedEventArgs e)
     {
         CloseButton.Focus(FocusState.Programmatic);
@@ -69,7 +92,11 @@ public sealed partial class AlignmentPanel : UserControl
         Status(null);
     }
 
-    private void MethodChanged(object sender, SelectionChangedEventArgs e) => ResetSuggestion();
+    private void MethodChanged(object sender, SelectionChangedEventArgs e)
+    {
+        ResetSuggestion();
+        if (Reference.SelectedItem is ComboBoxItem choice) ToolTipService.SetToolTip(Reference, choice.Content);
+    }
 
     private void Adjust(object sender, RoutedEventArgs e)
     {
@@ -85,10 +112,11 @@ public sealed partial class AlignmentPanel : UserControl
     {
         installed = await alignment.Model.InstalledAsync(ct);
         ct.ThrowIfCancellationRequested();
-        ModelState.Text = installed ? "Installed · Silero V5" : "Silero V5 · 476 KB · offline";
+        ModelState.Text = installed ? "Silero V5  ✓" : "Silero V5 · 476 KB";
         ModelAction.Content = installed ? UiStrings.Current[LabelKey.ActionRemove] : UiStrings.Current[LabelKey.ActionInstall];
+        AutomationProperties.SetName(ModelAction, $"{ModelAction.Content} · {Labels[LabelKey.WindowsSpeechModel]}");
         Monitoring.Visibility = (installed || following) && MonitoringChanged != null ? Visibility.Visible : Visibility.Collapsed;
-        Follow.Content = following ? "Stop speech sync" : "Start speech sync while playing";
+        Follow.Content = Labels[following ? LabelKey.WindowsStopMonitoring : LabelKey.WindowsStartMonitoring];
     }
 
     private void ToggleMonitoring(object sender, RoutedEventArgs e)
@@ -97,12 +125,12 @@ public sealed partial class AlignmentPanel : UserControl
         if (following)
         {
             StopFollowing();
-            Status("Speech sync stopped. Current delay kept.");
+            Status($"{Labels[LabelKey.AudioSyncSettingTitle]} · {Labels[LabelKey.ComposeActionOff]}\n{Milliseconds(delay)}");
             return;
         }
         if (controls.AudioId == null || controls.SubtitleId == null && controls.ExternalSubtitlePath == null)
         {
-            Status("Select audio and a primary text subtitle first.");
+            Status(Labels[LabelKey.WindowsTracksRequired]);
             return;
         }
         MonitoringChanged?.Invoke(true);
@@ -113,7 +141,7 @@ public sealed partial class AlignmentPanel : UserControl
     {
         if (!following) return;
         following = false;
-        Follow.Content = "Start speech sync while playing";
+        Follow.Content = Labels[LabelKey.WindowsStartMonitoring];
         MonitoringChanged?.Invoke(false);
     }
 
@@ -121,7 +149,7 @@ public sealed partial class AlignmentPanel : UserControl
     {
         StopFollowing();
         ResetSuggestion();
-        await RunAsync(installed ? "Removing speech model…" : "Installing speech model…", async ct =>
+        await RunAsync($"{ModelAction.Content} · {Labels[LabelKey.WindowsSpeechModel]}…", async ct =>
         {
             if (installed) await alignment.Model.RemoveAsync(ct);
             else
@@ -134,7 +162,7 @@ public sealed partial class AlignmentPanel : UserControl
                 }), ct);
             }
             await CheckModelAsync(ct);
-            Status(installed ? "Speech model ready." : "Speech model removed.");
+            Status(null);
         });
     }
 
@@ -149,25 +177,26 @@ public sealed partial class AlignmentPanel : UserControl
     {
         StopFollowing();
         ResetSuggestion();
-        await RunAsync("Comparing subtitle timing…", async ct =>
+        await RunAsync($"{Analyze.Content}…", async ct =>
         {
             var selection = Current();
             var result = await alignment.AnalyzeAsync(selection, Reference.SelectedIndex == 1, ct);
             ct.ThrowIfCancellationRequested();
-            if (!StillSelected(selection)) { Status("The track changed. Try again."); return; }
-            if (result == null) { Status("No reliable match. Try another reference or adjust the delay."); return; }
+            if (!StillSelected(selection)) { Status(Labels[LabelKey.WindowsTrackChanged]); return; }
+            if (result == null) { Status(Labels[LabelKey.WindowsNoMatch]); return; }
             var match = result.Match;
-            var source = result.Source == MatchSource.Speech ? "Speech" : "Embedded subtitles";
-            var evidence = $"{source} · {match.Matches} matches · {match.Confidence:P0} confidence";
+            var source = Labels[result.Source == MatchSource.Speech ? LabelKey.WindowsSpeechReference : LabelKey.WindowsSubtitleTracks];
+            var evidence = $"{source}\n{Labels[LabelKey.WindowsTimingMatches]} {match.Matches} · " +
+                $"{Labels[LabelKey.WindowsTimingConfidence]} {match.Confidence:P0}";
             var timing = match.Timeline;
             if (match.WithinTolerance(100, delay))
             {
-                Status($"{evidence}\nAlready within 100 ms. Timing unchanged.");
+                Status($"{evidence}\n{Labels[LabelKey.WindowsWithinTolerance]}");
                 return;
             }
-            var action = timing.Rate == 1
-                ? $"Set the delay to {Milliseconds((long)timing.ShiftMs)}?"
-                : $"Apply {timing.Rate:F5}× timing with a {Milliseconds((long)timing.ShiftMs)} offset to a temporary plain-text copy?";
+            var action = Milliseconds((long)timing.ShiftMs);
+            if (timing.Rate != 1)
+                action = $"{Labels[LabelKey.WindowsTimingCopy]}\n{timing.Rate:F5}× · {action}";
             Status($"{evidence}\n{action}");
             proposed = result;
         });
@@ -177,16 +206,16 @@ public sealed partial class AlignmentPanel : UserControl
     {
         if (proposed is not { } result) return;
         ResetSuggestion();
-        await RunAsync("Applying timing…", async ct =>
+        await RunAsync($"{Apply.Content}…", async ct =>
         {
-            if (!StillSelected(result.Selection)) { Status("The track changed. Try again."); return; }
+            if (!StillSelected(result.Selection)) { Status(Labels[LabelKey.WindowsTrackChanged]); return; }
             if (result.Match.Timeline.Rate == 1)
                 controls.SetSubtitleDelay(TimeSpan.FromMilliseconds(result.Match.Timeline.ShiftMs));
             else
             {
                 var path = await alignment.RetimeAsync(result, ct);
                 ct.ThrowIfCancellationRequested();
-                if (!StillSelected(result.Selection)) { Status("The track changed. Try again."); return; }
+                if (!StillSelected(result.Selection)) { Status(Labels[LabelKey.WindowsTrackChanged]); return; }
                 controls.LoadSubtitle(path);
                 controls.SetSubtitleDelay(TimeSpan.Zero);
             }
@@ -206,11 +235,11 @@ public sealed partial class AlignmentPanel : UserControl
         Cancel.Visibility = Progress.Visibility = Visibility.Visible;
         Status(status);
         try { await operation(request.Token); }
-        catch (OperationCanceledException) { Status("Cancelled."); }
+        catch (OperationCanceledException) { Status(null); }
         catch (AlignmentException error) { Status(error.Message); }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException)
         {
-            Status("Could not access local media or model files. Check file permissions and try again.");
+            Status(Labels[LabelKey.WindowsFileAccessFailed]);
         }
         finally
         {

@@ -34,7 +34,8 @@ internal static class ProfileDialogLayout
         void Resize(XamlRoot root, XamlRootChangedEventArgs? args)
         {
             body.Width = Math.Clamp(root.Size.Width - 96, 248, 1040);
-            body.MaxHeight = Math.Max(root.Size.Height - 210, 144);
+            var caption = (TitleBarLayout)palette["TitleBarLayout"];
+            body.MaxHeight = Math.Max(root.Size.Height - caption.Inset.Top - 210, 64);
         }
     }
 }

@@ -1,0 +1,123 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Nuvio.Application.Library;
+using Nuvio.Application.Localization;
+using Nuvio.Domain.Accounts;
+using Nuvio.Domain.Library;
+using Nuvio.Domain.Playback;
+using Nuvio.Domain.Settings;
+
+namespace Nuvio.Desktop.Home;
+
+public sealed partial class HomeView
+{
+    private async Task CheckDiscoveryAsync(ProfileServices profile, Action<bool, string> check)
+    {
+        DesktopMotion.Reduced = true;
+        Width = 541;
+        Height = 339;
+        UpdateLayout();
+        StepFeatured(FeaturedNext, new());
+        check(CompactPager.Visibility == Visibility.Visible && model.SelectedIndex == 1 && !rotation.IsEnabled &&
+            CompactPager.TransformToVisual(this).TransformPoint(default).Y + CompactPager.ActualHeight <= Height,
+            "A compact window can advance the featured title without motion");
+        StepFeatured(FeaturedPrevious, new());
+        check(model.SelectedIndex == 0, "Compact Previous restores the first title");
+
+        await CollectionDialog.CheckDraftAsync(model, check);
+        model.ProjectCollections();
+        await profile.Settings.SaveAsync(new(RecentSearchesEnabled: true, Filter: LibraryFilter.Watched));
+        await profile.Settings.RecordSearchAsync("Title 1", true);
+        model.ApplySettings();
+        ShowPage(SearchTab);
+        foreach (var size in new[] { (541, 339), (541, 397), (376, 339) })
+        {
+            Width = size.Item1;
+            Height = size.Item2;
+            UpdateLayout();
+            check(ResultGrid.ActualHeight > 100 && Query.ActualHeight > 0 && RecentQueries.Visibility == Visibility.Visible &&
+                ToggleFilters.Visibility == Visibility.Visible, $"Search keeps its query and poster viewport at {size}");
+            ShowFilters(ToggleFilters, new());
+            UpdateLayout();
+            check(FilterBar.Visibility == Visibility.Visible && FilterBar.Orientation == Orientation.Vertical &&
+                Genres.ActualWidth > 0 && Genres.ActualWidth <= ResultGrid.ActualWidth, "Compact filters fit the grid");
+            ShowFilters(ToggleFilters, new());
+            ResultGrid.ScrollIntoView(model.Results[0], ScrollIntoViewAlignment.Leading);
+            await Task.Delay(80);
+            UpdateLayout();
+            check(ResultGrid.ContainerFromIndex(0) is GridViewItem tile &&
+                tile.TransformToVisual(ResultGrid).TransformPoint(default).Y < ResultGrid.ActualHeight,
+                "Scrolling past tools reveals a real poster");
+        }
+        Query.Text = "Folder only";
+        await Task.Delay(80);
+        check(model.Results.Count == 1 && model.Results[0].Name == "Folder only" &&
+            model.SearchScope == UiStrings.Current[LabelKey.WindowsLocalResults], "Local search includes folder-only titles");
+        ShowPage(LibraryTab);
+        UpdateLayout();
+        check(model.Results.Count == 0 && ShowAll.Visibility == Visibility.Visible, "A hidden library has a reset");
+        ResetFilter(ShowAll, new());
+        for (var i = 0; i < 100 && !ShowAll.IsEnabled; i++) await Task.Delay(20);
+        check(model.Results.Count == 4 && profile.Settings.Current.Filter == LibraryFilter.All &&
+            ShowAll.Visibility == Visibility.Collapsed, "Resetting the watched filter restores saved titles");
+        await profile.Saved.AddAsync(new("first", "radio", "First"));
+        await profile.Saved.AddAsync(new("second", "channel", "Second"));
+        await model.ReloadAsync();
+        check(model.Entries.Where(entry => entry.Title.CatalogType() == null).Count() == 2 &&
+            model.Entries.All(entry => model.Find(entry)?.Title.ContentId == entry.Title.ContentId),
+            "Unsupported saved titles resolve by their own identity");
+
+        Width = 1268;
+        Height = 814;
+        ShowPage(HomeTab);
+        model.ShowLocalFixture();
+        UpdateLayout();
+        bool started = false;
+        ResumeRequested += entry => started = entry.File != null && entry.CanResume;
+        PlayFeatured(FeaturedActions, new());
+        check(Hero.Height < 400 && started && model.Featured!.Metadata.Contains("02:30", StringComparison.Ordinal) &&
+            model.Featured.LocalAction.Contains("00:15", StringComparison.Ordinal),
+            "An uncached local video has a compact, playable resume action and duration");
+        Width = 376;
+        Height = 291;
+        UpdateLayout();
+        var playTop = PlayLocal.TransformToVisual(this).TransformPoint(default).Y;
+        check(playTop > Navigation.ActualHeight + Navigation.Margin.Top && playTop + PlayLocal.ActualHeight <= Height,
+            "Local resume stays below navigation and above the fold in a short snapped window");
+        DesktopMotion.Reduced = false;
+    }
+}
+
+internal sealed partial class HomeViewModel
+{
+    internal void ShowLocalFixture()
+    {
+        var video = new LocalVideo(@"C:\fixture\sample.mp4", "Sample");
+        var progress = new PlaybackProgress(new(1, video.Path, video.Path, video.Title), video.Path, 15000, 150000, 1, false);
+        entries = (LibraryEntry[])[new(new LibraryTitle(video.Path, "local", video.Title), video, progress)];
+        Shelf = Cards(entries);
+        Select(0);
+        ApplySettings();
+    }
+}
+
+public sealed partial class CollectionDialog
+{
+    internal static async Task CheckDraftAsync(HomeViewModel model, Action<bool, string> check)
+    {
+        var editor = model.Collections;
+        var dialog = new CollectionDialog(editor, model);
+        dialog.GroupName.Text = "Weekend films";
+        await dialog.SaveDraftAsync();
+        await editor.LoadAsync(model.Lifetime);
+        dialog = new CollectionDialog(editor, model);
+        check(dialog.Group?.Name == "Weekend films" && dialog.Groups.Items.Count == 1 &&
+            !((Button)dialog.GroupActions.Children[0]).IsEnabled, "Save creates a pending collection exactly once");
+        dialog.FolderName.Text = "Saturday";
+        dialog.AddFolder();
+        dialog.Replace(dialog.Folder! with { Items = [new("folder", "movie", "Folder only")] });
+        await dialog.SaveDraftAsync();
+        check(editor.Current.Collections.Single().Folders.Count(folder => folder.Name == "Saturday") == 1,
+            "Creating a folder followed by Save keeps one copy");
+    }
+}

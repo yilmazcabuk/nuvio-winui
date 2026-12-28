@@ -414,4 +414,160 @@
   <data name="SettingsAppearanceDesktopNavigation" xml:space="preserve"><value>Navegación de escritorio</value></data>
   <data name="SettingsAppearanceDesktopNavigationSidebar" xml:space="preserve"><value>Barra lateral</value></data>
   <data name="SettingsAppearanceDesktopNavigationTopBar" xml:space="preserve"><value>Barra superior</value></data>
+  <data name="WindowsProfileMenu" xml:space="preserve"><value>Menú del perfil</value></data>
+  <data name="WindowsFilters" xml:space="preserve"><value>Filtros</value></data>
+  <data name="WindowsLocalResults" xml:space="preserve"><value>Resultados locales</value></data>
+  <data name="WindowsSearchResults" xml:space="preserve"><value>Resultados de búsqueda</value></data>
+  <data name="WindowsNewCollection" xml:space="preserve"><value>Nueva colección</value></data>
+  <data name="WindowsNewFolder" xml:space="preserve"><value>Nueva carpeta</value></data>
+  <data name="WindowsFolder" xml:space="preserve"><value>Carpeta</value></data>
+  <data name="WindowsFavorites" xml:space="preserve"><value>Favoritos</value></data>
+  <data name="WindowsMoveUp" xml:space="preserve"><value>Mover arriba</value></data>
+  <data name="WindowsMoveDown" xml:space="preserve"><value>Mover abajo</value></data>
+  <data name="WindowsAvailableTitles" xml:space="preserve"><value>Títulos y catálogos disponibles</value></data>
+  <data name="WindowsAdd" xml:space="preserve"><value>Añadir</value></data>
+  <data name="WindowsCollectionSaveFailed" xml:space="preserve"><value>No se pudo guardar la colección. Comprueba su contenido y el almacenamiento local.</value></data>
+  <data name="WindowsPlaybackUnavailable" xml:space="preserve"><value>Hay transmisiones disponibles para películas y series.</value></data>
+  <data name="WindowsHideHistory" xml:space="preserve"><value>Ocultar de «Seguir viendo»</value></data>
+  <data name="WindowsRestoreHistory" xml:space="preserve"><value>Restaurar en «Seguir viendo»</value></data>
+  <data name="WindowsCloseActions" xml:space="preserve"><value>Cerrar acciones</value></data>
+  <data name="WindowsRevealSpoilers" xml:space="preserve"><value>Mostrar spoilers</value></data>
+  <data name="WindowsRefreshDetails" xml:space="preserve"><value>Actualizar detalles</value></data>
+  <data name="WindowsLibraryFilterFailed" xml:space="preserve"><value>No se pudo restablecer el filtro de la biblioteca. Inténtalo de nuevo.</value></data>
+  <data name="WindowsConnectToPlay" xml:space="preserve"><value>Conecta un complemento para reproducir</value></data>
+  <data name="UpdatesSkipVersion" xml:space="preserve"><value>Omitir esta versión</value></data>
+  <data name="SettingsRestoreDefaults" xml:space="preserve"><value>Restaurar valores predeterminados</value></data>
+  <data name="SettingsApplyDefaults" xml:space="preserve"><value>Aplicar valores predeterminados</value></data>
+  <data name="SettingsProfilePreferences" xml:space="preserve"><value>Preferencias del perfil</value></data>
+  <data name="SettingsResetGroups" xml:space="preserve"><value>¿Restaurar los valores predeterminados de estas secciones?</value></data>
+  <data name="SettingsRotateFeatured" xml:space="preserve"><value>Alternar títulos destacados</value></data>
+  <data name="SettingsRotationInterval" xml:space="preserve"><value>Intervalo de rotación</value></data>
+  <data name="SettingsMotionPaused" xml:space="preserve"><value>La rotación se pausa al reducir el movimiento.</value></data>
+  <data name="SettingsStartFullscreen" xml:space="preserve"><value>Iniciar la reproducción en pantalla completa</value></data>
+  <data name="SettingsPreferredSubtitles" xml:space="preserve"><value>Idioma preferido de los subtítulos</value></data>
+  <data name="SettingsSecondarySubtitles" xml:space="preserve"><value>Idioma secundario de los subtítulos</value></data>
+  <data name="SettingsSaveHint" xml:space="preserve"><value>Pulsa «Listo» para guardar los cambios. Haz clic fuera del cuadro de diálogo para descartarlos.</value></data>
+  <data name="SettingsSortTitles" xml:space="preserve"><value>Ordenar títulos</value></data>
+  <data name="SettingsShowTitles" xml:space="preserve"><value>Mostrar títulos</value></data>
+  <data name="ActionCopy" xml:space="preserve"><value>Copiar</value></data>
+  <data name="ActionCopied" xml:space="preserve"><value>Copiado</value></data>
+  <data name="AuthLinkInstructions" xml:space="preserve"><value>Para aprobar el inicio de sesión, introduce este código en otro dispositivo con la sesión iniciada en este servidor.</value></data>
+  <data name="AuthShowPassword" xml:space="preserve"><value>Mostrar contraseña</value></data>
+  <data name="AuthHidePassword" xml:space="preserve"><value>Ocultar contraseña</value></data>
+  <data name="AuthSignupDisabled" xml:space="preserve"><value>El registro no está disponible en este servidor.</value></data>
+  <data name="AuthCopyFailed" xml:space="preserve"><value>Selecciona el código para copiarlo manualmente.</value></data>
+  <data name="SettingsImport" xml:space="preserve"><value>Importar…</value></data>
+  <data name="SettingsExport" xml:space="preserve"><value>Exportar…</value></data>
+  <data name="SettingsApplyImport" xml:space="preserve"><value>Aplicar importación</value></data>
+  <data name="SettingsSearchHint" xml:space="preserve"><value>Se guardan hasta 10 búsquedas en este equipo. Al desactivar esta opción se ocultan.</value></data>
+  <data name="SettingsPosterHint" xml:space="preserve"><value>Elige Tarjeta o Ancha para ver las miniaturas de episodios.</value></data>
+  <data name="SettingsLanguageHint" xml:space="preserve"><value>La reproducción intenta usar primero el idioma preferido y luego el secundario.</value></data>
+  <data name="SettingsHistoryHint" xml:space="preserve"><value>Al ocultar esta fila se conserva el historial de reproducción.</value></data>
+  <data name="SettingsFilesHint" xml:space="preserve"><value>El archivo JSON solo transfiere las preferencias del perfil.</value></data>
+  <data name="SettingsSaveAndSync" xml:space="preserve"><value>Pulsa «Listo» para guardar y sincronizar los cambios de este perfil. Haz clic fuera del cuadro de diálogo para descartarlos.</value></data>
+  <data name="SettingsReviewImport" xml:space="preserve"><value>Revisa las preferencias importadas antes de aplicarlas.</value></data>
+  <data name="SettingsSaveFailed" xml:space="preserve"><value>No se pudieron guardar las preferencias. Vuelve a intentarlo o descarta los cambios.</value></data>
+  <data name="SettingsExported" xml:space="preserve"><value>Preferencias exportadas.</value></data>
+  <data name="SettingsInvalidFile" xml:space="preserve"><value>Elige un archivo de preferencias compatible.</value></data>
+  <data name="SettingsFileFailed" xml:space="preserve"><value>No se pudo acceder al archivo. Comprueba los permisos y vuelve a intentarlo.</value></data>
+  <data name="WindowsStreamingOnly" xml:space="preserve"><value>Solo reproducción en línea</value></data>
+  <data name="WindowsSecondSubtitleLocal" xml:space="preserve"><value>Usa un archivo local de subtítulos de texto para la segunda línea.</value></data>
+  <data name="WindowsSecondSubtitleFailed" xml:space="preserve"><value>No se pudieron cargar los segundos subtítulos. Elige otro archivo de texto.</value></data>
+  <data name="WindowsInvalidPort" xml:space="preserve"><value>Introduce un puerto del 1 al 65535.</value></data>
+  <data name="WindowsInvalidFileIndex" xml:space="preserve"><value>Introduce un número entero mayor o igual que 0.</value></data>
+  <data name="WindowsAddDownload" xml:space="preserve"><value>Añadir descarga</value></data>
+  <data name="ThemeAmber" xml:space="preserve"><value>Ámbar</value></data>
+  <data name="ThemeCrimson" xml:space="preserve"><value>Carmesí</value></data>
+  <data name="ThemeOcean" xml:space="preserve"><value>Océano</value></data>
+  <data name="ThemeRose" xml:space="preserve"><value>Rosa</value></data>
+  <data name="ThemeViolet" xml:space="preserve"><value>Violeta</value></data>
+  <data name="ThemeJade" xml:space="preserve"><value>Jade</value></data>
+  <data name="SettingsContinueWatchingResumePromptDescription" xml:space="preserve"><value>Mostrar un aviso para continuar donde lo dejaste al abrir la app después de salir del reproductor.</value></data>
+  <data name="SettingsContinueWatchingBlurNextUpDescription" xml:space="preserve"><value>Difumina las miniaturas del próximo episodio en Continuar viendo para evitar spoilers.</value></data>
+  <data name="SettingsContinueWatchingShowUnairedNextUpDescription" xml:space="preserve"><value>Incluya los próximos episodios en Continuar viendo antes de que salgan al aire.</value></data>
+  <data name="SettingsContinueWatchingShowPremieresDescription" xml:space="preserve"><value>Mostrar el primer episodio de las series nuevas de tu biblioteca en Seguir viendo.</value></data>
+  <data name="SettingsContinueWatchingUpNextDescription" xml:space="preserve"><value>Cuando está activado, Siguiente siempre continúa desde el episodio más avanzado visto. Cuando está desactivado, sigue el episodio visto más recientemente. Útil si vuelves a ver episodios anteriores.</value></data>
+  <data name="SettingsContinueWatchingUseEpisodeThumbnailsDescription" xml:space="preserve"><value>Prefiere miniaturas de episodios cuando estén disponibles.</value></data>
+  <data name="SettingsPlaybackSubtitleUseForcedDescription" xml:space="preserve"><value>Prefiere los subtítulos forzados cuando coincidan con la configuración de idioma de los subtítulos.</value></data>
+  <data name="SettingsAppearanceAmoledBlack" xml:space="preserve"><value>Negro AMOLED</value></data>
+  <data name="SettingsContentDiscoveryRecentSearches" xml:space="preserve"><value>Búsquedas recientes</value></data>
+  <data name="SettingsPlaybackTimeoutSeconds" xml:space="preserve"><value>%1$s s</value></data>
+  <data name="ComposeAuthLinkCreatingCode" xml:space="preserve"><value>Creando código…</value></data>
+  <data name="ComposeAuthLinkWaiting" xml:space="preserve"><value>Esperando aprobación…</value></data>
+  <data name="ComposeAuthLinkSigningIn" xml:space="preserve"><value>Iniciando sesión…</value></data>
+  <data name="WindowsDownloadAdded" xml:space="preserve"><value>Añadido a Descargas</value></data>
+  <data name="AddonsEmptySubtitle" xml:space="preserve"><value>Agrega una URL de manifiesto para empezar a cargar catálogos, metadatos, streams o subtítulos en Nuvio.</value></data>
+  <data name="AddonsBadgeDisabled" xml:space="preserve"><value>Desactivado</value></data>
+  <data name="AddonsDeleteConfirmTitle" xml:space="preserve"><value>¿Eliminar complemento?</value></data>
+  <data name="PartyStartAction" xml:space="preserve"><value>Iniciar una sesión para ver en grupo</value></data>
+  <data name="PartyCodeLabel" xml:space="preserve"><value>Código de grupo</value></data>
+  <data name="PartyJoinAction" xml:space="preserve"><value>Unirse</value></data>
+  <data name="PartyChatPlaceholder" xml:space="preserve"><value>Mensaje</value></data>
+  <data name="PartyEnd" xml:space="preserve"><value>Finalizar para todos</value></data>
+  <data name="PartyEndTitle" xml:space="preserve"><value>¿Finalizar la sesión para ver en grupo?</value></data>
+  <data name="PartyRemoveTitle" xml:space="preserve"><value>¿Expulsar a %1$s?</value></data>
+  <data name="PartyControlEveryone" xml:space="preserve"><value>Ahora todos pueden controlar la reproducción</value></data>
+  <data name="PartyHost" xml:space="preserve"><value>Anfitrión</value></data>
+  <data name="PartyYou" xml:space="preserve"><value>Tú</value></data>
+  <data name="PartyReconnecting" xml:space="preserve"><value>Reconectando</value></data>
+  <data name="PartyHostHint" xml:space="preserve"><value>Para ser anfitrión, inicia un grupo desde el reproductor.</value></data>
+  <data name="PartyStartDescription" xml:space="preserve"><value>Invita a tus amigos. Cada persona reproduce desde sus propias fuentes y todos se mantienen sincronizados.</value></data>
+  <data name="PartyJoinDescription" xml:space="preserve"><value>Introduce el código de 6 caracteres que ha compartido tu amigo.</value></data>
+  <data name="ActionYes" xml:space="preserve"><value>Sí</value></data>
+  <data name="AudioSyncSettingTitle" xml:space="preserve"><value>Sincronizar subtítulos con el audio</value></data>
+  <data name="ServersEmpty" xml:space="preserve"><value>Aún no hay servidores conectados.</value></data>
+  <data name="ServersAddDescription" xml:space="preserve"><value>Inicia sesión con la dirección de tu servidor y un usuario de %1$s.</value></data>
+  <data name="ServersSignInSubtitle" xml:space="preserve"><value>Introduce la dirección de tu servidor y el usuario de %1$s para iniciar sesión. Tu contraseña solo se usa para iniciar sesión.</value></data>
+  <data name="ServersRemove" xml:space="preserve"><value>Eliminar servidor</value></data>
+  <data name="ServersRemoveConfirmTitle" xml:space="preserve"><value>¿Eliminar este servidor?</value></data>
+  <data name="ServersRemoveConfirmMessage" xml:space="preserve"><value>Se cerrará tu sesión de %1$s en este dispositivo. Puedes volver a añadirlo cuando quieras.</value></data>
+  <data name="ServersErrorAddress" xml:space="preserve"><value>Introduce una dirección de servidor válida.</value></data>
+  <data name="ServersErrorAuth" xml:space="preserve"><value>El nombre de usuario o la contraseña son incorrectos.</value></data>
+  <data name="ServersErrorUnreachable" xml:space="preserve"><value>No se ha podido conectar con el servidor.</value></data>
+  <data name="ServersErrorFailed" xml:space="preserve"><value>No se ha podido conectar con el servidor.</value></data>
+  <data name="ServersFailureUnsupported" xml:space="preserve"><value>El servidor no admite este elemento.</value></data>
+  <data name="ServersSignInAgain" xml:space="preserve"><value>Iniciar sesión de nuevo</value></data>
+  <data name="WindowsServersToken" xml:space="preserve"><value>Token del servidor Plex</value></data>
+  <data name="WindowsServersTokenHint" xml:space="preserve"><value>Introduce la dirección y el token del servidor Plex. El token se guarda en este equipo.</value></data>
+  <data name="WindowsServersSiloHint" xml:space="preserve"><value>Si tienes varios perfiles, introduce el nombre exacto del perfil de Silo.</value></data>
+  <data name="WindowsServersPin" xml:space="preserve"><value>PIN del perfil, si se requiere</value></data>
+  <data name="WindowsServersEmptyFolder" xml:space="preserve"><value>No hay contenido reproducible en esta biblioteca.</value></data>
+  <data name="WindowsServersType" xml:space="preserve"><value>Tipo de servidor</value></data>
+  <data name="WindowsServersStorage" xml:space="preserve"><value>No se pudo leer o guardar la lista de servidores.</value></data>
+  <data name="WindowsDelayHint" xml:space="preserve"><value>Los valores positivos retrasan los subtítulos.</value></data>
+  <data name="WindowsTimingReference" xml:space="preserve"><value>Referencia de tiempo</value></data>
+  <data name="WindowsAutoReference" xml:space="preserve"><value>Automático · subtítulos integrados y luego voz</value></data>
+  <data name="WindowsSpeechReference" xml:space="preserve"><value>Voz de la pista de audio seleccionada</value></data>
+  <data name="WindowsSpeechModel" xml:space="preserve"><value>Modelo de voz</value></data>
+  <data name="WindowsSpeechHint" xml:space="preserve"><value>El audio se queda en este dispositivo. Usa un vídeo local con subtítulos de texto.</value></data>
+  <data name="WindowsMonitoringHint" xml:space="preserve"><value>Cada dos minutos se ajusta el retraso si la voz coincide con suficiente precisión. Los cambios manuales detienen el seguimiento.</value></data>
+  <data name="WindowsStartMonitoring" xml:space="preserve"><value>Sincronizar con la voz durante la reproducción</value></data>
+  <data name="WindowsStopMonitoring" xml:space="preserve"><value>Detener la sincronización con la voz</value></data>
+  <data name="WindowsFindTiming" xml:space="preserve"><value>Calcular sincronización</value></data>
+  <data name="WindowsApplyTiming" xml:space="preserve"><value>Aplicar sincronización</value></data>
+  <data name="WindowsTracksRequired" xml:space="preserve"><value>Selecciona primero el audio y los subtítulos principales de texto.</value></data>
+  <data name="WindowsNoMatch" xml:space="preserve"><value>No hay coincidencias fiables. Usa otra referencia o ajusta el retraso.</value></data>
+  <data name="WindowsWithinTolerance" xml:space="preserve"><value>Diferencia de hasta 100 ms. Sin cambios.</value></data>
+  <data name="WindowsFileAccessFailed" xml:space="preserve"><value>Comprueba los permisos de los archivos locales y del modelo de voz. Inténtalo de nuevo.</value></data>
+  <data name="WindowsTimingCopy" xml:space="preserve"><value>Aplicar los cambios a una copia temporal de texto sin formato.</value></data>
+  <data name="WindowsTimingConfidence" xml:space="preserve"><value>Confianza</value></data>
+  <data name="WindowsTrackChanged" xml:space="preserve"><value>La pista ha cambiado. Inténtalo de nuevo.</value></data>
+  <data name="WindowsGuests" xml:space="preserve"><value>Invitados</value></data>
+  <data name="WindowsVoice" xml:space="preserve"><value>Chat de voz</value></data>
+  <data name="WindowsJoinMuted" xml:space="preserve"><value>Entrar en silencio</value></data>
+  <data name="WindowsLeaveVoice" xml:space="preserve"><value>Salir del chat de voz</value></data>
+  <data name="WindowsUnmuteMic" xml:space="preserve"><value>Activar micrófono</value></data>
+  <data name="WindowsListen" xml:space="preserve"><value>Escuchar la sala</value></data>
+  <data name="WindowsSilence" xml:space="preserve"><value>Silenciar sonido y micrófono</value></data>
+  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>La sala ve tu nombre de perfil y lo que compartes.</value></data>
+  <data name="WindowsVoiceOffline" xml:space="preserve"><value>Se perdió la conexión de voz. Comprueba el micrófono o la conexión y vuelve a entrar.</value></data>
+  <data name="WindowsVoiceHint" xml:space="preserve"><value>Escucha a otros usuarios de Windows. El micrófono sigue apagado hasta que lo actives.</value></data>
+  <data name="WindowsAddonTrust" xml:space="preserve"><value>Elige un complemento de confianza. Los proveedores activos reciben las búsquedas, los títulos abiertos y las series vistas recientemente para determinar el siguiente episodio.</value></data>
+  <data name="WindowsMoveFirst" xml:space="preserve"><value>Mover al principio</value></data>
+  <data name="WindowsDisable" xml:space="preserve"><value>Desactivar</value></data>
+  <data name="WindowsEnable" xml:space="preserve"><value>Activar</value></data>
+  <data name="WindowsRepositories" xml:space="preserve"><value>Repositorios de plugins</value></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Abre Plugins desde el menú del perfil para instalar un repositorio.</value></data>
+  <data name="WindowsAddonError" xml:space="preserve"><value>No se pudo actualizar el complemento guardado. Comprueba el almacenamiento local y vuelve a intentarlo.</value></data>
+  <data name="WindowsTimingMatches" xml:space="preserve"><value>Coincidencias</value></data>
 </root>

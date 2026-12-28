@@ -138,12 +138,14 @@ public sealed class NavigationTests
         Assert.Equal("RememberAccount", Control(view, "Remember").Attribute("AutomationProperties.AutomationId")?.Value);
     }
 
-    [Fact]
-    public void CollectionNameDoesNotDependOnTheCurrentInput()
+    [Theory]
+    [InlineData("GroupName", "WindowsNewCollection")]
+    [InlineData("FolderName", "WindowsNewFolder")]
+    public void CollectionNameDoesNotDependOnTheCurrentInput(string name, string label)
     {
-        var field = Control(Read("Home/CollectionDialog"), "Label");
-        Assert.False(string.IsNullOrWhiteSpace(field.Attribute("PlaceholderText")?.Value));
-        Assert.Equal("{Binding PlaceholderText, RelativeSource={RelativeSource Self}}",
+        var field = Control(Read("Home/CollectionDialog"), name);
+        Assert.Equal("{loc:Label Key=" + label + "}", field.Attribute("Header")?.Value);
+        Assert.Equal("{Binding Header, RelativeSource={RelativeSource Self}}",
             field.Attribute("AutomationProperties.Name")?.Value);
     }
 

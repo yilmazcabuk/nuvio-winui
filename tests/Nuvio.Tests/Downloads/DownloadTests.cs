@@ -252,6 +252,9 @@ public sealed class DownloadTests : IAsyncLifetime
     [InlineData("https://user@fixture.invalid/video")]
     [InlineData("http://insecure.invalid/movie")]
     [InlineData("https://fixture.invalid/hls.m3u8?token=secret")]
+    [InlineData("https://fixture.invalid/playlist.MPD?filename=movie.mp4")]
+    [InlineData("https://fixture.invalid/video.ism")]
+    [InlineData("https://fixture.invalid/movie.m3u")]
     [InlineData("file:///C:/movie.mp4")]
     public async Task RejectsUnsupportedSourcesBeforeQueuing(string url)
     {

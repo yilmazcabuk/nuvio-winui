@@ -410,4 +410,160 @@
   <data name="SettingsAppearanceDesktopNavigation" xml:space="preserve"><value>桌面导航</value></data>
   <data name="SettingsAppearanceDesktopNavigationSidebar" xml:space="preserve"><value>侧边栏</value></data>
   <data name="SettingsAppearanceDesktopNavigationTopBar" xml:space="preserve"><value>顶部栏</value></data>
+  <data name="WindowsProfileMenu" xml:space="preserve"><value>个人资料菜单</value></data>
+  <data name="WindowsFilters" xml:space="preserve"><value>筛选条件</value></data>
+  <data name="WindowsLocalResults" xml:space="preserve"><value>本地结果</value></data>
+  <data name="WindowsSearchResults" xml:space="preserve"><value>搜索结果</value></data>
+  <data name="WindowsNewCollection" xml:space="preserve"><value>新建收藏</value></data>
+  <data name="WindowsNewFolder" xml:space="preserve"><value>新建文件夹</value></data>
+  <data name="WindowsFolder" xml:space="preserve"><value>文件夹</value></data>
+  <data name="WindowsFavorites" xml:space="preserve"><value>收藏夹</value></data>
+  <data name="WindowsMoveUp" xml:space="preserve"><value>上移</value></data>
+  <data name="WindowsMoveDown" xml:space="preserve"><value>下移</value></data>
+  <data name="WindowsAvailableTitles" xml:space="preserve"><value>可用影片和目录</value></data>
+  <data name="WindowsAdd" xml:space="preserve"><value>添加</value></data>
+  <data name="WindowsCollectionSaveFailed" xml:space="preserve"><value>无法保存合集。请检查合集内容和本地存储空间。</value></data>
+  <data name="WindowsPlaybackUnavailable" xml:space="preserve"><value>电影和剧集支持在线播放。</value></data>
+  <data name="WindowsHideHistory" xml:space="preserve"><value>从“继续观看”中隐藏</value></data>
+  <data name="WindowsRestoreHistory" xml:space="preserve"><value>恢复到“继续观看”</value></data>
+  <data name="WindowsCloseActions" xml:space="preserve"><value>关闭操作菜单</value></data>
+  <data name="WindowsRevealSpoilers" xml:space="preserve"><value>显示剧透</value></data>
+  <data name="WindowsRefreshDetails" xml:space="preserve"><value>刷新详情</value></data>
+  <data name="WindowsLibraryFilterFailed" xml:space="preserve"><value>无法重置媒体库筛选条件。请重试。</value></data>
+  <data name="WindowsConnectToPlay" xml:space="preserve"><value>连接附加组件以播放</value></data>
+  <data name="UpdatesSkipVersion" xml:space="preserve"><value>跳过此版本</value></data>
+  <data name="SettingsRestoreDefaults" xml:space="preserve"><value>恢复默认设置</value></data>
+  <data name="SettingsApplyDefaults" xml:space="preserve"><value>应用默认设置</value></data>
+  <data name="SettingsProfilePreferences" xml:space="preserve"><value>个人资料偏好设置</value></data>
+  <data name="SettingsResetGroups" xml:space="preserve"><value>要将以下部分恢复为默认设置吗？</value></data>
+  <data name="SettingsRotateFeatured" xml:space="preserve"><value>轮播精选内容</value></data>
+  <data name="SettingsRotationInterval" xml:space="preserve"><value>轮播间隔</value></data>
+  <data name="SettingsMotionPaused" xml:space="preserve"><value>减少动态效果时暂停轮播。</value></data>
+  <data name="SettingsStartFullscreen" xml:space="preserve"><value>以全屏模式开始播放</value></data>
+  <data name="SettingsPreferredSubtitles" xml:space="preserve"><value>首选字幕语言</value></data>
+  <data name="SettingsSecondarySubtitles" xml:space="preserve"><value>备选字幕语言</value></data>
+  <data name="SettingsSaveHint" xml:space="preserve"><value>点击“完成”保存更改。点击对话框外部可放弃更改。</value></data>
+  <data name="SettingsSortTitles" xml:space="preserve"><value>排序方式</value></data>
+  <data name="SettingsShowTitles" xml:space="preserve"><value>显示内容</value></data>
+  <data name="ActionCopy" xml:space="preserve"><value>复制</value></data>
+  <data name="ActionCopied" xml:space="preserve"><value>已复制</value></data>
+  <data name="AuthLinkInstructions" xml:space="preserve"><value>请在另一台已登录此服务器的设备上输入此代码，批准登录。</value></data>
+  <data name="AuthShowPassword" xml:space="preserve"><value>显示密码</value></data>
+  <data name="AuthHidePassword" xml:space="preserve"><value>隐藏密码</value></data>
+  <data name="AuthSignupDisabled" xml:space="preserve"><value>此服务器未开放注册。</value></data>
+  <data name="AuthCopyFailed" xml:space="preserve"><value>请选择代码并手动复制。</value></data>
+  <data name="SettingsImport" xml:space="preserve"><value>导入…</value></data>
+  <data name="SettingsExport" xml:space="preserve"><value>导出…</value></data>
+  <data name="SettingsApplyImport" xml:space="preserve"><value>应用导入的设置</value></data>
+  <data name="SettingsSearchHint" xml:space="preserve"><value>此电脑最多保存 10 条搜索记录。关闭后将隐藏这些记录。</value></data>
+  <data name="SettingsPosterHint" xml:space="preserve"><value>选择卡片或宽屏布局即可查看剧集缩略图。</value></data>
+  <data name="SettingsLanguageHint" xml:space="preserve"><value>播放时先尝试首选语言，再尝试备选语言。</value></data>
+  <data name="SettingsHistoryHint" xml:space="preserve"><value>隐藏此行会保留观看记录。</value></data>
+  <data name="SettingsFilesHint" xml:space="preserve"><value>JSON 文件仅传输个人资料偏好设置。</value></data>
+  <data name="SettingsSaveAndSync" xml:space="preserve"><value>点击“完成”保存并同步此个人资料的更改。点击对话框外部可放弃更改。</value></data>
+  <data name="SettingsReviewImport" xml:space="preserve"><value>请先检查导入的偏好设置，再应用。</value></data>
+  <data name="SettingsSaveFailed" xml:space="preserve"><value>无法保存偏好设置。请重试或放弃更改。</value></data>
+  <data name="SettingsExported" xml:space="preserve"><value>偏好设置已导出。</value></data>
+  <data name="SettingsInvalidFile" xml:space="preserve"><value>请选择兼容的偏好设置文件。</value></data>
+  <data name="SettingsFileFailed" xml:space="preserve"><value>无法访问文件。请检查权限后重试。</value></data>
+  <data name="WindowsStreamingOnly" xml:space="preserve"><value>仅限在线播放</value></data>
+  <data name="WindowsSecondSubtitleLocal" xml:space="preserve"><value>请为第二行选择本地文本字幕文件。</value></data>
+  <data name="WindowsSecondSubtitleFailed" xml:space="preserve"><value>无法加载第二字幕。请选择其他文本文件。</value></data>
+  <data name="WindowsInvalidPort" xml:space="preserve"><value>请输入 1 到 65535 之间的端口号。</value></data>
+  <data name="WindowsInvalidFileIndex" xml:space="preserve"><value>请输入大于或等于 0 的整数。</value></data>
+  <data name="WindowsAddDownload" xml:space="preserve"><value>添加下载</value></data>
+  <data name="ThemeAmber" xml:space="preserve"><value>琥珀</value></data>
+  <data name="ThemeCrimson" xml:space="preserve"><value>绯红</value></data>
+  <data name="ThemeOcean" xml:space="preserve"><value>海洋蓝</value></data>
+  <data name="ThemeRose" xml:space="preserve"><value>玫瑰</value></data>
+  <data name="ThemeViolet" xml:space="preserve"><value>紫罗兰</value></data>
+  <data name="ThemeJade" xml:space="preserve"><value>玉色</value></data>
+  <data name="SettingsContinueWatchingResumePromptDescription" xml:space="preserve"><value>从播放器退出后再次打开应用时，弹窗提示从上次位置继续。</value></data>
+  <data name="SettingsContinueWatchingBlurNextUpDescription" xml:space="preserve"><value>在继续观看中模糊未看剧集的缩略图，避免剧透。</value></data>
+  <data name="SettingsContinueWatchingShowUnairedNextUpDescription" xml:space="preserve"><value>在即将播出的剧集播出前，也将其纳入继续观看。</value></data>
+  <data name="SettingsContinueWatchingShowPremieresDescription" xml:space="preserve"><value>在“继续观看”中显示媒体库内新剧集的第一集。</value></data>
+  <data name="SettingsContinueWatchingUpNextDescription" xml:space="preserve"><value>根据观看进度最靠后的一集来显示下一集。重看时关闭此项，则改为依据最近观看的一集。</value></data>
+  <data name="SettingsContinueWatchingUseEpisodeThumbnailsDescription" xml:space="preserve"><value>优先使用剧集缩略图。</value></data>
+  <data name="SettingsPlaybackSubtitleUseForcedDescription" xml:space="preserve"><value>当音频与字幕语言一致时优先使用强制字幕；若没有则不选择字幕。</value></data>
+  <data name="SettingsAppearanceAmoledBlack" xml:space="preserve"><value>AMOLED 纯黑</value></data>
+  <data name="SettingsContentDiscoveryRecentSearches" xml:space="preserve"><value>最近搜索</value></data>
+  <data name="SettingsPlaybackTimeoutSeconds" xml:space="preserve"><value>%1$s 秒</value></data>
+  <data name="ComposeAuthLinkCreatingCode" xml:space="preserve"><value>正在生成验证码…</value></data>
+  <data name="ComposeAuthLinkWaiting" xml:space="preserve"><value>等待确认…</value></data>
+  <data name="ComposeAuthLinkSigningIn" xml:space="preserve"><value>正在登录…</value></data>
+  <data name="WindowsDownloadAdded" xml:space="preserve"><value>已添加到下载</value></data>
+  <data name="AddonsEmptySubtitle" xml:space="preserve"><value>添加清单链接，即可把目录、元数据、播放源或字幕加载到 Nuvio。</value></data>
+  <data name="AddonsBadgeDisabled" xml:space="preserve"><value>已禁用</value></data>
+  <data name="AddonsDeleteConfirmTitle" xml:space="preserve"><value>删除扩展？</value></data>
+  <data name="PartyStartAction" xml:space="preserve"><value>发起一起看</value></data>
+  <data name="PartyCodeLabel" xml:space="preserve"><value>房间代码</value></data>
+  <data name="PartyJoinAction" xml:space="preserve"><value>加入</value></data>
+  <data name="PartyChatPlaceholder" xml:space="preserve"><value>消息</value></data>
+  <data name="PartyEnd" xml:space="preserve"><value>为所有人结束</value></data>
+  <data name="PartyEndTitle" xml:space="preserve"><value>结束一起看？</value></data>
+  <data name="PartyRemoveTitle" xml:space="preserve"><value>移除 %1$s？</value></data>
+  <data name="PartyControlEveryone" xml:space="preserve"><value>现在所有人都可以控制播放</value></data>
+  <data name="PartyHost" xml:space="preserve"><value>房主</value></data>
+  <data name="PartyYou" xml:space="preserve"><value>你</value></data>
+  <data name="PartyReconnecting" xml:space="preserve"><value>正在重新连接</value></data>
+  <data name="PartyHostHint" xml:space="preserve"><value>如需创建房间，请在播放器中发起。</value></data>
+  <data name="PartyStartDescription" xml:space="preserve"><value>邀请好友，大家用各自的播放源播放并保持同步。</value></data>
+  <data name="PartyJoinDescription" xml:space="preserve"><value>输入朋友分享的 6 位代码。</value></data>
+  <data name="ActionYes" xml:space="preserve"><value>是</value></data>
+  <data name="AudioSyncSettingTitle" xml:space="preserve"><value>将字幕与音频同步</value></data>
+  <data name="ServersEmpty" xml:space="preserve"><value>还没有连接任何服务器。</value></data>
+  <data name="ServersAddDescription" xml:space="preserve"><value>使用服务器地址和 %1$s 用户登录。</value></data>
+  <data name="ServersSignInSubtitle" xml:space="preserve"><value>输入服务器地址和用于登录的 %1$s 用户。你的密码仅用于登录。</value></data>
+  <data name="ServersRemove" xml:space="preserve"><value>移除服务器</value></data>
+  <data name="ServersRemoveConfirmTitle" xml:space="preserve"><value>移除此服务器？</value></data>
+  <data name="ServersRemoveConfirmMessage" xml:space="preserve"><value>这会在本设备上退出 %1$s 的登录，之后你可以随时重新添加。</value></data>
+  <data name="ServersErrorAddress" xml:space="preserve"><value>请输入有效的服务器地址。</value></data>
+  <data name="ServersErrorAuth" xml:space="preserve"><value>用户名或密码不正确。</value></data>
+  <data name="ServersErrorUnreachable" xml:space="preserve"><value>无法访问该服务器。</value></data>
+  <data name="ServersErrorFailed" xml:space="preserve"><value>无法连接到服务器。</value></data>
+  <data name="ServersFailureUnsupported" xml:space="preserve"><value>该服务器不支持此内容。</value></data>
+  <data name="ServersSignInAgain" xml:space="preserve"><value>重新登录</value></data>
+  <data name="WindowsServersToken" xml:space="preserve"><value>Plex 服务器令牌</value></data>
+  <data name="WindowsServersTokenHint" xml:space="preserve"><value>请输入 Plex 服务器地址和令牌。令牌将保存在此电脑上。</value></data>
+  <data name="WindowsServersSiloHint" xml:space="preserve"><value>如果有多个个人资料，请准确输入 Silo 个人资料名称。</value></data>
+  <data name="WindowsServersPin" xml:space="preserve"><value>个人资料 PIN 码（如需要）</value></data>
+  <data name="WindowsServersEmptyFolder" xml:space="preserve"><value>此媒体库中没有可播放的项目。</value></data>
+  <data name="WindowsServersType" xml:space="preserve"><value>服务器类型</value></data>
+  <data name="WindowsServersStorage" xml:space="preserve"><value>无法读取或保存服务器列表。</value></data>
+  <data name="WindowsDelayHint" xml:space="preserve"><value>正值会让字幕延后显示。</value></data>
+  <data name="WindowsTimingReference" xml:space="preserve"><value>时间参考</value></data>
+  <data name="WindowsAutoReference" xml:space="preserve"><value>自动 · 先使用内嵌字幕，再使用语音</value></data>
+  <data name="WindowsSpeechReference" xml:space="preserve"><value>所选音轨中的语音</value></data>
+  <data name="WindowsSpeechModel" xml:space="preserve"><value>语音模型</value></data>
+  <data name="WindowsSpeechHint" xml:space="preserve"><value>音频仅在本设备上处理。请使用带文本字幕的本地视频。</value></data>
+  <data name="WindowsMonitoringHint" xml:space="preserve"><value>每两分钟检查一次语音匹配情况，匹配可靠时调整延迟。手动调整会停止监测。</value></data>
+  <data name="WindowsStartMonitoring" xml:space="preserve"><value>播放时与语音同步</value></data>
+  <data name="WindowsStopMonitoring" xml:space="preserve"><value>停止语音同步</value></data>
+  <data name="WindowsFindTiming" xml:space="preserve"><value>检测时间</value></data>
+  <data name="WindowsApplyTiming" xml:space="preserve"><value>应用时间调整</value></data>
+  <data name="WindowsTracksRequired" xml:space="preserve"><value>请先选择音轨和主文本字幕。</value></data>
+  <data name="WindowsNoMatch" xml:space="preserve"><value>没有可靠匹配。请尝试其他参考源或调整延迟。</value></data>
+  <data name="WindowsWithinTolerance" xml:space="preserve"><value>误差在 100 毫秒内，时间未更改。</value></data>
+  <data name="WindowsFileAccessFailed" xml:space="preserve"><value>请检查本地媒体和语音模型的文件权限后重试。</value></data>
+  <data name="WindowsTimingCopy" xml:space="preserve"><value>将更改应用于临时纯文本副本。</value></data>
+  <data name="WindowsTimingConfidence" xml:space="preserve"><value>置信度</value></data>
+  <data name="WindowsTrackChanged" xml:space="preserve"><value>轨道已更改，请重试。</value></data>
+  <data name="WindowsGuests" xml:space="preserve"><value>来宾</value></data>
+  <data name="WindowsVoice" xml:space="preserve"><value>语音聊天</value></data>
+  <data name="WindowsJoinMuted" xml:space="preserve"><value>静音加入</value></data>
+  <data name="WindowsLeaveVoice" xml:space="preserve"><value>退出语音聊天</value></data>
+  <data name="WindowsUnmuteMic" xml:space="preserve"><value>打开麦克风</value></data>
+  <data name="WindowsListen" xml:space="preserve"><value>收听房间声音</value></data>
+  <data name="WindowsSilence" xml:space="preserve"><value>关闭声音和麦克风</value></data>
+  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>房间成员可以看到你的个人资料名称和分享的内容。</value></data>
+  <data name="WindowsVoiceOffline" xml:space="preserve"><value>语音连接已断开。请检查麦克风或网络后重新加入。</value></data>
+  <data name="WindowsVoiceHint" xml:space="preserve"><value>收听其他 Windows 用户的声音。麦克风默认关闭，需手动开启。</value></data>
+  <data name="WindowsAddonTrust" xml:space="preserve"><value>请选择可信的扩展。已启用的提供商会收到搜索内容、打开的影片和用于确定下一集的最近观看的剧集。</value></data>
+  <data name="WindowsMoveFirst" xml:space="preserve"><value>移至顶部</value></data>
+  <data name="WindowsDisable" xml:space="preserve"><value>禁用</value></data>
+  <data name="WindowsEnable" xml:space="preserve"><value>启用</value></data>
+  <data name="WindowsRepositories" xml:space="preserve"><value>插件仓库</value></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>从个人资料菜单打开“插件”即可安装仓库。</value></data>
+  <data name="WindowsAddonError" xml:space="preserve"><value>无法更新已保存的扩展。请检查本地存储后重试。</value></data>
+  <data name="WindowsTimingMatches" xml:space="preserve"><value>匹配数</value></data>
 </root>

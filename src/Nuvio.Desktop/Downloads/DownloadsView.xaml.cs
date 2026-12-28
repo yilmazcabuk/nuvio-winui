@@ -75,6 +75,8 @@ public sealed partial class DownloadsView : UserControl, IBackTarget
         await RefreshAsync();
     }
 
+    internal async void RefreshOnReturn() => await RefreshAsync();
+
     private void Closed(object sender, RoutedEventArgs e)
     {
         timer.Stop();
@@ -89,12 +91,22 @@ public sealed partial class DownloadsView : UserControl, IBackTarget
         if (dialog == null) BackRequested?.Invoke(this, EventArgs.Empty);
     }
 
+    private void FitHeader(object sender, SizeChangedEventArgs args)
+    {
+        var compact = args.NewSize.Width < 480;
+        ShowFolder.Visibility = Fullscreen.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
+        MoreCommands.Visibility = compact ? Visibility.Visible : Visibility.Collapsed;
+    }
+
     public void SetFullscreen(bool enabled)
     {
         fullscreen = enabled;
         Enlarge.Visibility = enabled ? Visibility.Collapsed : Visibility.Visible;
         Reduce.Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
-        AutomationProperties.SetName(Fullscreen, enabled ? "Exit fullscreen" : "Enter fullscreen");
+        var action = UiStrings.Current[enabled ? LabelKey.ActionExitFullscreen : LabelKey.TrailerEnterFullscreen];
+        AutomationProperties.SetName(Fullscreen, action);
+        ToolTipService.SetToolTip(Fullscreen, $"{action} (F11)");
+        FullscreenItem.Text = action;
     }
 
     private void Expand(object sender, RoutedEventArgs e)
@@ -190,15 +202,34 @@ public sealed partial class DownloadsView : UserControl, IBackTarget
         });
     }
 
-    private async Task<bool> ConfirmAsync(string title, object content, string action)
+    private async Task<bool> ConfirmAsync(string title, object content, string action,
+        Func<(Control Field, string Message)?>? validate = null)
     {
         if (!IsLoaded || dialog != null) return false;
         dialog = new ContentDialog
         {
-            Title = title, Content = content, XamlRoot = XamlRoot,
-            PrimaryButtonText = action, CloseButtonText = "Cancel", DefaultButton = ContentDialogButton.Close
+            Title = title, XamlRoot = XamlRoot,
+            Content = validate == null ? content : new ScrollViewer { Content = content },
+            PrimaryButtonText = action, CloseButtonText = UiStrings.Current[LabelKey.ActionCancel], DefaultButton = ContentDialogButton.Close
         };
-        try { return await dialog.ShowAsync() == ContentDialogResult.Primary; }
+        if (validate != null && content is StackPanel form)
+        {
+            var error = new TextBlock { TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
+            AutomationProperties.SetLiveSetting(error, Microsoft.UI.Xaml.Automation.Peers.AutomationLiveSetting.Assertive);
+            dialog.PrimaryButtonClick += (_, args) =>
+            {
+                if (form.Children.Contains(error)) form.Children.Remove(error);
+                if (validate() is not { } invalid) return;
+                args.Cancel = true;
+                form.Children.Insert(form.Children.IndexOf(invalid.Field) + 1, error);
+                error.Text = invalid.Message;
+                error.Visibility = Visibility.Visible;
+                invalid.Field.Focus(FocusState.Keyboard);
+                if (invalid.Field is TextBox box) box.SelectAll();
+                error.StartBringIntoView();
+            };
+        }
+        try { return await dialog.ShowDismissibleAsync() == ContentDialogResult.Primary; }
         finally { dialog = null; }
     }
 
@@ -254,7 +285,8 @@ public sealed partial class DownloadsView : UserControl, IBackTarget
     {
         var title = new TextBox { Header = "Title", MaxLength = 256 };
         var url = new TextBox { Header = "Direct video URL", MaxLength = 8192 };
-        if (await ConfirmAsync("Add download", new StackPanel { Spacing = 12, Children = { title, url } }, "Download"))
+        if (await ConfirmAsync(UiStrings.Current[LabelKey.WindowsAddDownload],
+            new StackPanel { Spacing = 12, Children = { title, url } }, UiStrings.Current[LabelKey.AudioSyncModelDownload]))
             Execute(ct => queue.AddVideoAsync(title.Text, url.Text, ct));
     }
 }

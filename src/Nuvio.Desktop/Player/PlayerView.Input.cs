@@ -87,7 +87,7 @@ public sealed partial class PlayerView
     private void OnVideoDoubleTapped(object sender, DoubleTappedRoutedEventArgs args)
     {
         _tapAt = 0;
-        if (!_locked && !_input.SuppressTap) ToggleFullscreen();
+        if (!Failed && !_locked && !_input.SuppressTap) ToggleFullscreen();
     }
 
     private void CancelHold()
@@ -246,6 +246,7 @@ public sealed partial class PlayerView
         CancelHold();
         if (_locked) UnlockControls();
         else if (MenuOpen) CloseMenu();
+        else if (Failed) RequestBack();
         else if (_compact) RestorePresenter();
         else if (IsFullscreen) ToggleFullscreen();
         else RequestBack();

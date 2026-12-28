@@ -1,6 +1,9 @@
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Nuvio.Application.Localization;
+using Windows.ApplicationModel.DataTransfer;
 using Windows.Foundation;
 using Windows.System;
 
@@ -65,6 +68,9 @@ public sealed partial class SignInView : UserControl
         Password.PasswordRevealMode = visible ? PasswordRevealMode.Visible : PasswordRevealMode.Hidden;
         ShowPassword.Visibility = visible ? Visibility.Collapsed : Visibility.Visible;
         HidePassword.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+        var label = UiStrings.Current[visible ? LabelKey.AuthHidePassword : LabelKey.AuthShowPassword];
+        AutomationProperties.SetName(RevealButton, label);
+        ToolTipService.SetToolTip(RevealButton, label);
     }
 
     private async void ChangeServer(object sender, RoutedEventArgs args) => await ChooseServerAsync();
@@ -74,10 +80,10 @@ public sealed partial class SignInView : UserControl
     {
         var previous = model.Server;
         var dialog = new ServerConnectionDialog(model) { XamlRoot = XamlRoot };
-        var result = await dialog.ShowAsync();
+        var result = await dialog.ShowDismissibleAsync();
         if (dialog.ForgetRequested) await model.ForgetAsync();
         if (result != ContentDialogResult.Primary) return false;
-        if (previous.Length != 0)
+        if (previous.Length != 0 || model.ShowPasswordFields == Visibility.Collapsed)
         {
             Password.Password = string.Empty;
             SetPasswordVisible(false);
@@ -100,7 +106,27 @@ public sealed partial class SignInView : UserControl
     private async void Link(object sender, RoutedEventArgs args)
     {
         if (model.Available && model.Server.Length == 0 && !await ChooseServerAsync()) return;
+        CopyStatus.Visibility = Visibility.Collapsed;
+        SetPasswordVisible(false);
         if (model.Link.CanExecute(null)) await model.Link.ExecuteAsync(null);
+    }
+
+    private void CopyCode(object sender, RoutedEventArgs args)
+    {
+        if (model.LinkCode.Length == 0) return;
+        var copied = false;
+        try
+        {
+            var data = new DataPackage();
+            data.SetText(model.LinkCode);
+            copied = Clipboard.SetContentWithOptions(data, new ClipboardContentOptions
+            {
+                IsAllowedInHistory = false, IsRoamable = false
+            });
+        }
+        catch (Exception error) when (error is UnauthorizedAccessException or System.Runtime.InteropServices.COMException) { }
+        CopyStatus.Text = UiStrings.Current[copied ? LabelKey.ActionCopied : LabelKey.AuthCopyFailed];
+        CopyStatus.Visibility = Visibility.Visible;
     }
 
     private async void InputKey(object sender, KeyRoutedEventArgs args)

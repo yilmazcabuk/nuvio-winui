@@ -40,7 +40,7 @@ public sealed partial class UpdatesDialog
             var opened = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             dialog.Opened += (_, _) => opened.TrySetResult();
             dialog.XamlRoot = root.XamlRoot;
-            var showing = dialog.ShowAsync().AsTask();
+            var showing = dialog.ShowDismissibleAsync();
             try
             {
                 await opened.Task.WaitAsync(TimeSpan.FromSeconds(10));

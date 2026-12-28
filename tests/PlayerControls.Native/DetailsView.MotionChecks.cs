@@ -64,6 +64,7 @@ public sealed partial class DetailsView
             await Settle();
             Check(Grid.GetRow(view.SecondaryActions) == 1 && view.SecondaryActions.ActualHeight > 0 &&
                 double.IsNaN(view.SecondaryActions.Height), "Compact actions open on a separate row");
+            view.CheckDetailActions(Check);
         }
         finally
         {

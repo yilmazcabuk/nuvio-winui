@@ -412,4 +412,160 @@
   <data name="SettingsAppearanceDesktopNavigation" xml:space="preserve"><value>桌面導覽</value></data>
   <data name="SettingsAppearanceDesktopNavigationSidebar" xml:space="preserve"><value>側邊欄</value></data>
   <data name="SettingsAppearanceDesktopNavigationTopBar" xml:space="preserve"><value>頂部列</value></data>
+  <data name="WindowsProfileMenu" xml:space="preserve"><value>個人檔案選單</value></data>
+  <data name="WindowsFilters" xml:space="preserve"><value>篩選條件</value></data>
+  <data name="WindowsLocalResults" xml:space="preserve"><value>本機結果</value></data>
+  <data name="WindowsSearchResults" xml:space="preserve"><value>搜尋結果</value></data>
+  <data name="WindowsNewCollection" xml:space="preserve"><value>新收藏</value></data>
+  <data name="WindowsNewFolder" xml:space="preserve"><value>新資料夾</value></data>
+  <data name="WindowsFolder" xml:space="preserve"><value>資料夾</value></data>
+  <data name="WindowsFavorites" xml:space="preserve"><value>我的最愛</value></data>
+  <data name="WindowsMoveUp" xml:space="preserve"><value>上移</value></data>
+  <data name="WindowsMoveDown" xml:space="preserve"><value>下移</value></data>
+  <data name="WindowsAvailableTitles" xml:space="preserve"><value>可用影片和目錄</value></data>
+  <data name="WindowsAdd" xml:space="preserve"><value>新增</value></data>
+  <data name="WindowsCollectionSaveFailed" xml:space="preserve"><value>無法儲存合輯。請檢查合輯內容和本機儲存空間。</value></data>
+  <data name="WindowsPlaybackUnavailable" xml:space="preserve"><value>電影和影集可串流播放。</value></data>
+  <data name="WindowsHideHistory" xml:space="preserve"><value>從「繼續觀看」隱藏</value></data>
+  <data name="WindowsRestoreHistory" xml:space="preserve"><value>還原至「繼續觀看」</value></data>
+  <data name="WindowsCloseActions" xml:space="preserve"><value>關閉操作選單</value></data>
+  <data name="WindowsRevealSpoilers" xml:space="preserve"><value>顯示劇透</value></data>
+  <data name="WindowsRefreshDetails" xml:space="preserve"><value>重新整理詳細資料</value></data>
+  <data name="WindowsLibraryFilterFailed" xml:space="preserve"><value>無法重設媒體庫篩選條件。請再試一次。</value></data>
+  <data name="WindowsConnectToPlay" xml:space="preserve"><value>連接附加元件以播放</value></data>
+  <data name="UpdatesSkipVersion" xml:space="preserve"><value>略過此版本</value></data>
+  <data name="SettingsRestoreDefaults" xml:space="preserve"><value>還原預設值</value></data>
+  <data name="SettingsApplyDefaults" xml:space="preserve"><value>套用預設值</value></data>
+  <data name="SettingsProfilePreferences" xml:space="preserve"><value>個人檔案偏好設定</value></data>
+  <data name="SettingsResetGroups" xml:space="preserve"><value>要將下列區段還原為預設值嗎？</value></data>
+  <data name="SettingsRotateFeatured" xml:space="preserve"><value>輪播精選內容</value></data>
+  <data name="SettingsRotationInterval" xml:space="preserve"><value>輪播間隔</value></data>
+  <data name="SettingsMotionPaused" xml:space="preserve"><value>開啟減少動態效果時會暫停輪播。</value></data>
+  <data name="SettingsStartFullscreen" xml:space="preserve"><value>以全螢幕模式開始播放</value></data>
+  <data name="SettingsPreferredSubtitles" xml:space="preserve"><value>偏好字幕語言</value></data>
+  <data name="SettingsSecondarySubtitles" xml:space="preserve"><value>備用字幕語言</value></data>
+  <data name="SettingsSaveHint" xml:space="preserve"><value>點選「完成」即可儲存變更。按一下對話方塊外部即可捨棄變更。</value></data>
+  <data name="SettingsSortTitles" xml:space="preserve"><value>排序方式</value></data>
+  <data name="SettingsShowTitles" xml:space="preserve"><value>顯示內容</value></data>
+  <data name="ActionCopy" xml:space="preserve"><value>複製</value></data>
+  <data name="ActionCopied" xml:space="preserve"><value>已複製</value></data>
+  <data name="AuthLinkInstructions" xml:space="preserve"><value>請在另一部已登入此伺服器的裝置輸入此代碼，核准登入。</value></data>
+  <data name="AuthShowPassword" xml:space="preserve"><value>顯示密碼</value></data>
+  <data name="AuthHidePassword" xml:space="preserve"><value>隱藏密碼</value></data>
+  <data name="AuthSignupDisabled" xml:space="preserve"><value>此伺服器未開放註冊。</value></data>
+  <data name="AuthCopyFailed" xml:space="preserve"><value>請選取代碼並手動複製。</value></data>
+  <data name="SettingsImport" xml:space="preserve"><value>匯入…</value></data>
+  <data name="SettingsExport" xml:space="preserve"><value>匯出…</value></data>
+  <data name="SettingsApplyImport" xml:space="preserve"><value>套用匯入的設定</value></data>
+  <data name="SettingsSearchHint" xml:space="preserve"><value>這部電腦最多儲存 10 筆搜尋紀錄。關閉後會隱藏這些紀錄。</value></data>
+  <data name="SettingsPosterHint" xml:space="preserve"><value>選擇卡片或寬版配置即可查看劇集縮圖。</value></data>
+  <data name="SettingsLanguageHint" xml:space="preserve"><value>播放時會先嘗試偏好的語言，再嘗試備用語言。</value></data>
+  <data name="SettingsHistoryHint" xml:space="preserve"><value>隱藏此列仍會保留觀看紀錄。</value></data>
+  <data name="SettingsFilesHint" xml:space="preserve"><value>JSON 檔案只會傳輸個人檔案偏好設定。</value></data>
+  <data name="SettingsSaveAndSync" xml:space="preserve"><value>點選「完成」即可儲存並同步此個人檔案的變更。按一下對話方塊外部即可捨棄變更。</value></data>
+  <data name="SettingsReviewImport" xml:space="preserve"><value>套用前請先檢查匯入的偏好設定。</value></data>
+  <data name="SettingsSaveFailed" xml:space="preserve"><value>無法儲存偏好設定。請重試或捨棄變更。</value></data>
+  <data name="SettingsExported" xml:space="preserve"><value>已匯出偏好設定。</value></data>
+  <data name="SettingsInvalidFile" xml:space="preserve"><value>請選擇相容的偏好設定檔。</value></data>
+  <data name="SettingsFileFailed" xml:space="preserve"><value>無法存取檔案。請檢查權限後再試一次。</value></data>
+  <data name="WindowsStreamingOnly" xml:space="preserve"><value>僅限串流播放</value></data>
+  <data name="WindowsSecondSubtitleLocal" xml:space="preserve"><value>請為第二行選擇本機文字字幕檔。</value></data>
+  <data name="WindowsSecondSubtitleFailed" xml:space="preserve"><value>無法載入第二字幕。請選擇其他文字檔。</value></data>
+  <data name="WindowsInvalidPort" xml:space="preserve"><value>請輸入 1 到 65535 之間的連接埠號碼。</value></data>
+  <data name="WindowsInvalidFileIndex" xml:space="preserve"><value>請輸入大於或等於 0 的整數。</value></data>
+  <data name="WindowsAddDownload" xml:space="preserve"><value>新增下載</value></data>
+  <data name="ThemeAmber" xml:space="preserve"><value>琥珀</value></data>
+  <data name="ThemeCrimson" xml:space="preserve"><value>深紅</value></data>
+  <data name="ThemeOcean" xml:space="preserve"><value>海洋</value></data>
+  <data name="ThemeRose" xml:space="preserve"><value>玫瑰</value></data>
+  <data name="ThemeViolet" xml:space="preserve"><value>紫羅蘭</value></data>
+  <data name="ThemeJade" xml:space="preserve"><value>翡翠</value></data>
+  <data name="SettingsContinueWatchingResumePromptDescription" xml:space="preserve"><value>從播放器離開後再開啟應用程式時，顯示彈出視窗以從上次離開的地方繼續。</value></data>
+  <data name="SettingsContinueWatchingBlurNextUpDescription" xml:space="preserve"><value>模糊「繼續觀看」中未觀看集數的縮圖，以避免劇透。</value></data>
+  <data name="SettingsContinueWatchingShowUnairedNextUpDescription" xml:space="preserve"><value>在集數播出前，將其納入「繼續觀看」。</value></data>
+  <data name="SettingsContinueWatchingShowPremieresDescription" xml:space="preserve"><value>在「繼續觀看」中顯示媒體庫內新影集的第一集。</value></data>
+  <data name="SettingsContinueWatchingUpNextDescription" xml:space="preserve"><value>依觀看進度最遠的集數顯示下一集。重新觀看時可停用，改以最近觀看的集數為準。</value></data>
+  <data name="SettingsContinueWatchingUseEpisodeThumbnailsDescription" xml:space="preserve"><value>可用時優先使用集數縮圖。</value></data>
+  <data name="SettingsPlaybackSubtitleUseForcedDescription" xml:space="preserve"><value>音訊符合字幕語言時優先使用強制字幕；若無法使用則不選取任何字幕。</value></data>
+  <data name="SettingsAppearanceAmoledBlack" xml:space="preserve"><value>AMOLED 純黑</value></data>
+  <data name="SettingsContentDiscoveryRecentSearches" xml:space="preserve"><value>最近搜尋</value></data>
+  <data name="SettingsPlaybackTimeoutSeconds" xml:space="preserve"><value>%1$s 秒</value></data>
+  <data name="ComposeAuthLinkCreatingCode" xml:space="preserve"><value>正在建立代碼…</value></data>
+  <data name="ComposeAuthLinkWaiting" xml:space="preserve"><value>等待核准…</value></data>
+  <data name="ComposeAuthLinkSigningIn" xml:space="preserve"><value>登入中…</value></data>
+  <data name="WindowsDownloadAdded" xml:space="preserve"><value>已加入下載</value></data>
+  <data name="AddonsEmptySubtitle" xml:space="preserve"><value>新增 manifest URL，開始將目錄、中繼資料、串流或字幕載入 Nuvio。</value></data>
+  <data name="AddonsBadgeDisabled" xml:space="preserve"><value>已停用</value></data>
+  <data name="AddonsDeleteConfirmTitle" xml:space="preserve"><value>刪除附加元件？</value></data>
+  <data name="PartyStartAction" xml:space="preserve"><value>建立同樂派對</value></data>
+  <data name="PartyCodeLabel" xml:space="preserve"><value>派對代碼</value></data>
+  <data name="PartyJoinAction" xml:space="preserve"><value>加入</value></data>
+  <data name="PartyChatPlaceholder" xml:space="preserve"><value>輸入訊息</value></data>
+  <data name="PartyEnd" xml:space="preserve"><value>為所有人結束派對</value></data>
+  <data name="PartyEndTitle" xml:space="preserve"><value>要結束同樂派對嗎？</value></data>
+  <data name="PartyRemoveTitle" xml:space="preserve"><value>要移除 %1$s 嗎？</value></data>
+  <data name="PartyControlEveryone" xml:space="preserve"><value>現在所有人皆可控制播放</value></data>
+  <data name="PartyHost" xml:space="preserve"><value>主持人</value></data>
+  <data name="PartyYou" xml:space="preserve"><value>你</value></data>
+  <data name="PartyReconnecting" xml:space="preserve"><value>重新連線中</value></data>
+  <data name="PartyHostHint" xml:space="preserve"><value>若要擔任主持人，請從播放器內建立派對。</value></data>
+  <data name="PartyStartDescription" xml:space="preserve"><value>邀請好友加入，大家各自從自己的片源播放並保持進度同步。</value></data>
+  <data name="PartyJoinDescription" xml:space="preserve"><value>請輸入好友分享的 6 位數代碼。</value></data>
+  <data name="ActionYes" xml:space="preserve"><value>是</value></data>
+  <data name="AudioSyncSettingTitle" xml:space="preserve"><value>同步字幕與音訊</value></data>
+  <data name="ServersEmpty" xml:space="preserve"><value>尚未連接任何伺服器。</value></data>
+  <data name="ServersAddDescription" xml:space="preserve"><value>使用你的伺服器位址與 %1$s 使用者帳號登入。</value></data>
+  <data name="ServersSignInSubtitle" xml:space="preserve"><value>輸入你的伺服器位址以及要登入的 %1$s 使用者帳號。你的密碼僅用於登入驗證。</value></data>
+  <data name="ServersRemove" xml:space="preserve"><value>移除伺服器</value></data>
+  <data name="ServersRemoveConfirmTitle" xml:space="preserve"><value>要移除此伺服器嗎？</value></data>
+  <data name="ServersRemoveConfirmMessage" xml:space="preserve"><value>這將會在此裝置上登出你的 %1$s 帳號。你可以隨時重新新增。</value></data>
+  <data name="ServersErrorAddress" xml:space="preserve"><value>請輸入有效的伺服器位址。</value></data>
+  <data name="ServersErrorAuth" xml:space="preserve"><value>使用者名稱或密碼不正確。</value></data>
+  <data name="ServersErrorUnreachable" xml:space="preserve"><value>無法連線至伺服器。</value></data>
+  <data name="ServersErrorFailed" xml:space="preserve"><value>無法連接至伺服器。</value></data>
+  <data name="ServersFailureUnsupported" xml:space="preserve"><value>伺服器不支援此項目。</value></data>
+  <data name="ServersSignInAgain" xml:space="preserve"><value>重新登入</value></data>
+  <data name="WindowsServersToken" xml:space="preserve"><value>Plex 伺服器權杖</value></data>
+  <data name="WindowsServersTokenHint" xml:space="preserve"><value>輸入 Plex 伺服器位址和權杖。權杖會儲存在這台電腦上。</value></data>
+  <data name="WindowsServersSiloHint" xml:space="preserve"><value>若有多份個人資料，請輸入確切的 Silo 個人資料名稱。</value></data>
+  <data name="WindowsServersPin" xml:space="preserve"><value>個人資料 PIN 碼（如有需要）</value></data>
+  <data name="WindowsServersEmptyFolder" xml:space="preserve"><value>此媒體庫沒有可播放的項目。</value></data>
+  <data name="WindowsServersType" xml:space="preserve"><value>伺服器類型</value></data>
+  <data name="WindowsServersStorage" xml:space="preserve"><value>無法讀取或儲存伺服器清單。</value></data>
+  <data name="WindowsDelayHint" xml:space="preserve"><value>正值會延後顯示字幕。</value></data>
+  <data name="WindowsTimingReference" xml:space="preserve"><value>時間參考</value></data>
+  <data name="WindowsAutoReference" xml:space="preserve"><value>自動 · 先使用內嵌字幕，再使用語音</value></data>
+  <data name="WindowsSpeechReference" xml:space="preserve"><value>所選音軌中的語音</value></data>
+  <data name="WindowsSpeechModel" xml:space="preserve"><value>語音模型</value></data>
+  <data name="WindowsSpeechHint" xml:space="preserve"><value>音訊只會在此裝置上處理。請使用含文字字幕的本機影片。</value></data>
+  <data name="WindowsMonitoringHint" xml:space="preserve"><value>每兩分鐘檢查一次語音比對結果，比對可靠時調整延遲。手動調整會停止監測。</value></data>
+  <data name="WindowsStartMonitoring" xml:space="preserve"><value>播放時與語音同步</value></data>
+  <data name="WindowsStopMonitoring" xml:space="preserve"><value>停止語音同步</value></data>
+  <data name="WindowsFindTiming" xml:space="preserve"><value>偵測時間</value></data>
+  <data name="WindowsApplyTiming" xml:space="preserve"><value>套用時間調整</value></data>
+  <data name="WindowsTracksRequired" xml:space="preserve"><value>請先選擇音軌和主要文字字幕。</value></data>
+  <data name="WindowsNoMatch" xml:space="preserve"><value>沒有可靠的比對結果。請嘗試其他參考來源或調整延遲。</value></data>
+  <data name="WindowsWithinTolerance" xml:space="preserve"><value>誤差在 100 毫秒內，時間未變更。</value></data>
+  <data name="WindowsFileAccessFailed" xml:space="preserve"><value>請檢查本機媒體和語音模型的檔案權限後再試一次。</value></data>
+  <data name="WindowsTimingCopy" xml:space="preserve"><value>將變更套用至暫時的純文字副本。</value></data>
+  <data name="WindowsTimingConfidence" xml:space="preserve"><value>信賴度</value></data>
+  <data name="WindowsTrackChanged" xml:space="preserve"><value>軌道已變更，請再試一次。</value></data>
+  <data name="WindowsGuests" xml:space="preserve"><value>來賓</value></data>
+  <data name="WindowsVoice" xml:space="preserve"><value>語音聊天</value></data>
+  <data name="WindowsJoinMuted" xml:space="preserve"><value>靜音加入</value></data>
+  <data name="WindowsLeaveVoice" xml:space="preserve"><value>離開語音聊天</value></data>
+  <data name="WindowsUnmuteMic" xml:space="preserve"><value>開啟麥克風</value></data>
+  <data name="WindowsListen" xml:space="preserve"><value>聆聽房間聲音</value></data>
+  <data name="WindowsSilence" xml:space="preserve"><value>關閉聲音和麥克風</value></data>
+  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>房間成員可以看到你的個人檔案名稱和分享的內容。</value></data>
+  <data name="WindowsVoiceOffline" xml:space="preserve"><value>語音連線已中斷。請檢查麥克風或網路後重新加入。</value></data>
+  <data name="WindowsVoiceHint" xml:space="preserve"><value>聆聽其他 Windows 使用者的聲音。麥克風預設關閉，需手動開啟。</value></data>
+  <data name="WindowsAddonTrust" xml:space="preserve"><value>請選擇可信任的附加元件。已啟用的供應商會收到搜尋內容、開啟的影片和用於判斷下一集的最近觀看影集。</value></data>
+  <data name="WindowsMoveFirst" xml:space="preserve"><value>移至頂端</value></data>
+  <data name="WindowsDisable" xml:space="preserve"><value>停用</value></data>
+  <data name="WindowsEnable" xml:space="preserve"><value>啟用</value></data>
+  <data name="WindowsRepositories" xml:space="preserve"><value>外掛程式存放庫</value></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>從個人檔案選單開啟「外掛程式」即可安裝存放庫。</value></data>
+  <data name="WindowsAddonError" xml:space="preserve"><value>無法更新已儲存的附加元件。請檢查本機儲存空間後再試一次。</value></data>
+  <data name="WindowsTimingMatches" xml:space="preserve"><value>符合次數</value></data>
 </root>

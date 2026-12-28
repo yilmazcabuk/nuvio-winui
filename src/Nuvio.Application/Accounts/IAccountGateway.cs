@@ -6,6 +6,8 @@ namespace Nuvio.Application.Accounts;
 public class AccountException(string message) : Exception(message)
 {
     public bool ProfileRetired { get; init; }
+    // Set only when the server explicitly declined the pre-write PIN challenge.
+    public bool PinRejected { get; init; }
 }
 
 /// <summary>An in-memory identity. Authentication credentials stay inside the adapter.</summary>

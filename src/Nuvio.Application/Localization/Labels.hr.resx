@@ -414,4 +414,160 @@
   <data name="SettingsAppearanceDesktopNavigation" xml:space="preserve"><value>Navigacija na računalu</value></data>
   <data name="SettingsAppearanceDesktopNavigationSidebar" xml:space="preserve"><value>Bočna traka</value></data>
   <data name="SettingsAppearanceDesktopNavigationTopBar" xml:space="preserve"><value>Gornja traka</value></data>
+  <data name="WindowsProfileMenu" xml:space="preserve"><value>Izbornik profila</value></data>
+  <data name="WindowsFilters" xml:space="preserve"><value>Filtri</value></data>
+  <data name="WindowsLocalResults" xml:space="preserve"><value>Lokalni rezultati</value></data>
+  <data name="WindowsSearchResults" xml:space="preserve"><value>Rezultati pretraživanja</value></data>
+  <data name="WindowsNewCollection" xml:space="preserve"><value>Nova zbirka</value></data>
+  <data name="WindowsNewFolder" xml:space="preserve"><value>Nova mapa</value></data>
+  <data name="WindowsFolder" xml:space="preserve"><value>Mapa</value></data>
+  <data name="WindowsFavorites" xml:space="preserve"><value>Favoriti</value></data>
+  <data name="WindowsMoveUp" xml:space="preserve"><value>Pomakni gore</value></data>
+  <data name="WindowsMoveDown" xml:space="preserve"><value>Pomakni dolje</value></data>
+  <data name="WindowsAvailableTitles" xml:space="preserve"><value>Dostupni naslovi i katalozi</value></data>
+  <data name="WindowsAdd" xml:space="preserve"><value>Dodaj</value></data>
+  <data name="WindowsCollectionSaveFailed" xml:space="preserve"><value>Zbirku nije moguće spremiti. Provjerite njezin sadržaj i lokalnu pohranu.</value></data>
+  <data name="WindowsPlaybackUnavailable" xml:space="preserve"><value>Prijenosi su dostupni za filmove i serije.</value></data>
+  <data name="WindowsHideHistory" xml:space="preserve"><value>Sakrij iz odjeljka „Nastavi gledati”</value></data>
+  <data name="WindowsRestoreHistory" xml:space="preserve"><value>Vrati u odjeljak „Nastavi gledati”</value></data>
+  <data name="WindowsCloseActions" xml:space="preserve"><value>Zatvori radnje</value></data>
+  <data name="WindowsRevealSpoilers" xml:space="preserve"><value>Prikaži spojlere</value></data>
+  <data name="WindowsRefreshDetails" xml:space="preserve"><value>Osvježi pojedinosti</value></data>
+  <data name="WindowsLibraryFilterFailed" xml:space="preserve"><value>Nije moguće poništiti filtar zbirke. Pokušajte ponovno.</value></data>
+  <data name="WindowsConnectToPlay" xml:space="preserve"><value>Povežite dodatak za reprodukciju</value></data>
+  <data name="UpdatesSkipVersion" xml:space="preserve"><value>Preskoči ovu verziju</value></data>
+  <data name="SettingsRestoreDefaults" xml:space="preserve"><value>Vrati zadane postavke</value></data>
+  <data name="SettingsApplyDefaults" xml:space="preserve"><value>Primijeni zadane postavke</value></data>
+  <data name="SettingsProfilePreferences" xml:space="preserve"><value>Postavke profila</value></data>
+  <data name="SettingsResetGroups" xml:space="preserve"><value>Vratiti zadane postavke ovih odjeljaka?</value></data>
+  <data name="SettingsRotateFeatured" xml:space="preserve"><value>Izmjenjuj istaknute naslove</value></data>
+  <data name="SettingsRotationInterval" xml:space="preserve"><value>Razmak između izmjena</value></data>
+  <data name="SettingsMotionPaused" xml:space="preserve"><value>Izmjena je pauzirana kad je kretanje smanjeno.</value></data>
+  <data name="SettingsStartFullscreen" xml:space="preserve"><value>Pokreni reprodukciju preko cijelog zaslona</value></data>
+  <data name="SettingsPreferredSubtitles" xml:space="preserve"><value>Željeni jezik titlova</value></data>
+  <data name="SettingsSecondarySubtitles" xml:space="preserve"><value>Drugi jezik titlova</value></data>
+  <data name="SettingsSaveHint" xml:space="preserve"><value>Odaberite „Gotovo” za spremanje promjena. Kliknite izvan dijaloškog okvira da biste ih odbacili.</value></data>
+  <data name="SettingsSortTitles" xml:space="preserve"><value>Razvrstaj naslove</value></data>
+  <data name="SettingsShowTitles" xml:space="preserve"><value>Prikaži naslove</value></data>
+  <data name="ActionCopy" xml:space="preserve"><value>Kopiraj</value></data>
+  <data name="ActionCopied" xml:space="preserve"><value>Kopirano</value></data>
+  <data name="AuthLinkInstructions" xml:space="preserve"><value>Za odobrenje prijave unesite ovaj kod na drugom uređaju prijavljenom na taj poslužitelj.</value></data>
+  <data name="AuthShowPassword" xml:space="preserve"><value>Prikaži lozinku</value></data>
+  <data name="AuthHidePassword" xml:space="preserve"><value>Sakrij lozinku</value></data>
+  <data name="AuthSignupDisabled" xml:space="preserve"><value>Registracija nije dostupna na ovom poslužitelju.</value></data>
+  <data name="AuthCopyFailed" xml:space="preserve"><value>Odaberite kod da biste ga ručno kopirali.</value></data>
+  <data name="SettingsImport" xml:space="preserve"><value>Uvezi…</value></data>
+  <data name="SettingsExport" xml:space="preserve"><value>Izvezi…</value></data>
+  <data name="SettingsApplyImport" xml:space="preserve"><value>Primijeni uvoz</value></data>
+  <data name="SettingsSearchHint" xml:space="preserve"><value>Na ovom se računalu čuva do 10 pretraživanja. Isključivanjem se skrivaju.</value></data>
+  <data name="SettingsPosterHint" xml:space="preserve"><value>Odaberite karticu ili široki prikaz za sličice epizoda.</value></data>
+  <data name="SettingsLanguageHint" xml:space="preserve"><value>Reproduktor prvo pokušava koristiti željeni jezik, a zatim drugi.</value></data>
+  <data name="SettingsHistoryHint" xml:space="preserve"><value>Skrivanje ovog retka čuva povijest gledanja.</value></data>
+  <data name="SettingsFilesHint" xml:space="preserve"><value>Datoteka JSON prenosi samo postavke profila.</value></data>
+  <data name="SettingsSaveAndSync" xml:space="preserve"><value>Odaberite „Gotovo” za spremanje i sinkronizaciju promjena na ovom profilu. Kliknite izvan dijaloškog okvira da biste ih odbacili.</value></data>
+  <data name="SettingsReviewImport" xml:space="preserve"><value>Prije primjene pregledajte uvezene postavke.</value></data>
+  <data name="SettingsSaveFailed" xml:space="preserve"><value>Spremanje postavki nije uspjelo. Pokušajte ponovno ili odbacite promjene.</value></data>
+  <data name="SettingsExported" xml:space="preserve"><value>Postavke su izvezene.</value></data>
+  <data name="SettingsInvalidFile" xml:space="preserve"><value>Odaberite kompatibilnu datoteku postavki.</value></data>
+  <data name="SettingsFileFailed" xml:space="preserve"><value>Datoteka nije dostupna. Provjerite dozvole i pokušajte ponovno.</value></data>
+  <data name="WindowsStreamingOnly" xml:space="preserve"><value>Samo streaming</value></data>
+  <data name="WindowsSecondSubtitleLocal" xml:space="preserve"><value>Za drugi redak upotrijebite lokalnu tekstualnu datoteku s titlovima.</value></data>
+  <data name="WindowsSecondSubtitleFailed" xml:space="preserve"><value>Drugi titlovi nisu se učitali. Odaberite drugu tekstualnu datoteku.</value></data>
+  <data name="WindowsInvalidPort" xml:space="preserve"><value>Unesite priključak od 1 do 65535.</value></data>
+  <data name="WindowsInvalidFileIndex" xml:space="preserve"><value>Unesite cijeli broj veći od ili jednak 0.</value></data>
+  <data name="WindowsAddDownload" xml:space="preserve"><value>Dodaj preuzimanje</value></data>
+  <data name="ThemeAmber" xml:space="preserve"><value>Jantar</value></data>
+  <data name="ThemeCrimson" xml:space="preserve"><value>Grimizna</value></data>
+  <data name="ThemeOcean" xml:space="preserve"><value>Ocean</value></data>
+  <data name="ThemeRose" xml:space="preserve"><value>Ruža</value></data>
+  <data name="ThemeViolet" xml:space="preserve"><value>Ljubičasta</value></data>
+  <data name="ThemeJade" xml:space="preserve"><value>Žad</value></data>
+  <data name="SettingsContinueWatchingResumePromptDescription" xml:space="preserve"><value>Prikaži skočni prozor za nastavak gdje ste stali pri otvaranju aplikacije nakon izlaska iz reproduktora.</value></data>
+  <data name="SettingsContinueWatchingBlurNextUpDescription" xml:space="preserve"><value>Zamuti sličice nepogledanih epizoda u Nastavi gledati kako bi se izbjegli spojleri.</value></data>
+  <data name="SettingsContinueWatchingShowUnairedNextUpDescription" xml:space="preserve"><value>Uključi nadolazeće epizode u Nastavi gledati prije nego što se emitiraju.</value></data>
+  <data name="SettingsContinueWatchingShowPremieresDescription" xml:space="preserve"><value>Prikaži prvu epizodu novih serija iz zbirke u odjeljku Nastavi gledati.</value></data>
+  <data name="SettingsContinueWatchingUpNextDescription" xml:space="preserve"><value>Prikaži sljedeću epizodu na temelju najdalje pogledane epizode. Onemogućite kod ponovnog gledanja kako bi se koristila najnovije pogledana epizoda.</value></data>
+  <data name="SettingsContinueWatchingUseEpisodeThumbnailsDescription" xml:space="preserve"><value>Preferiraj sličice epizoda kada su dostupne.</value></data>
+  <data name="SettingsPlaybackSubtitleUseForcedDescription" xml:space="preserve"><value>Preferiraj prisilne titlove kada zvuk odgovara jeziku titla; ako nisu dostupni, ne odabiri ništa.</value></data>
+  <data name="SettingsAppearanceAmoledBlack" xml:space="preserve"><value>AMOLED crna</value></data>
+  <data name="SettingsContentDiscoveryRecentSearches" xml:space="preserve"><value>Nedavna pretraživanja</value></data>
+  <data name="SettingsPlaybackTimeoutSeconds" xml:space="preserve"><value>%1$s s</value></data>
+  <data name="ComposeAuthLinkCreatingCode" xml:space="preserve"><value>Stvaranje kôda…</value></data>
+  <data name="ComposeAuthLinkWaiting" xml:space="preserve"><value>Čeka se odobrenje…</value></data>
+  <data name="ComposeAuthLinkSigningIn" xml:space="preserve"><value>Prijava…</value></data>
+  <data name="WindowsDownloadAdded" xml:space="preserve"><value>Dodano u preuzimanja</value></data>
+  <data name="AddonsEmptySubtitle" xml:space="preserve"><value>Dodajte URL manifesta kako biste započeli učitavanje kataloga, metapodataka, streamova ili titlova u Nuvio.</value></data>
+  <data name="AddonsBadgeDisabled" xml:space="preserve"><value>Onemogućeno</value></data>
+  <data name="AddonsDeleteConfirmTitle" xml:space="preserve"><value>Izbrisati dodatak?</value></data>
+  <data name="PartyStartAction" xml:space="preserve"><value>Pokreni zajedničko gledanje</value></data>
+  <data name="PartyCodeLabel" xml:space="preserve"><value>Kôd grupe</value></data>
+  <data name="PartyJoinAction" xml:space="preserve"><value>Pridruži se</value></data>
+  <data name="PartyChatPlaceholder" xml:space="preserve"><value>Poruka</value></data>
+  <data name="PartyEnd" xml:space="preserve"><value>Završi za sve</value></data>
+  <data name="PartyEndTitle" xml:space="preserve"><value>Završiti zajedničko gledanje?</value></data>
+  <data name="PartyRemoveTitle" xml:space="preserve"><value>Ukloniti %1$s?</value></data>
+  <data name="PartyControlEveryone" xml:space="preserve"><value>Sada svatko može upravljati reprodukcijom</value></data>
+  <data name="PartyHost" xml:space="preserve"><value>Domaćin</value></data>
+  <data name="PartyYou" xml:space="preserve"><value>Vi</value></data>
+  <data name="PartyReconnecting" xml:space="preserve"><value>Ponovno povezivanje</value></data>
+  <data name="PartyHostHint" xml:space="preserve"><value>Za gostiteljstvo pokrenite zajedničko gledanje iz reproduktora.</value></data>
+  <data name="PartyStartDescription" xml:space="preserve"><value>Pozovite svoje prijateljice i prijatelje. Svatko reproducira iz vlastitih izvora i ostaje usklađen.</value></data>
+  <data name="PartyJoinDescription" xml:space="preserve"><value>Unesite kôd od šest znakova koji je vaš prijatelj podijelio.</value></data>
+  <data name="ActionYes" xml:space="preserve"><value>Da</value></data>
+  <data name="AudioSyncSettingTitle" xml:space="preserve"><value>Sinkroniziraj titlove sa zvukom</value></data>
+  <data name="ServersEmpty" xml:space="preserve"><value>Još nema povezanih poslužitelja.</value></data>
+  <data name="ServersAddDescription" xml:space="preserve"><value>Prijavite se adresom poslužitelja i %1$s korisnikom.</value></data>
+  <data name="ServersSignInSubtitle" xml:space="preserve"><value>Unesite adresu poslužitelja i %1$s korisnika za prijavu. Vaša lozinka koristi se samo za prijavu.</value></data>
+  <data name="ServersRemove" xml:space="preserve"><value>Ukloni poslužitelj</value></data>
+  <data name="ServersRemoveConfirmTitle" xml:space="preserve"><value>Ukloniti ovaj poslužitelj?</value></data>
+  <data name="ServersRemoveConfirmMessage" xml:space="preserve"><value>Ovo vas odjavljuje s %1$s na ovom uređaju. Možete ga vratiti bilo kada.</value></data>
+  <data name="ServersErrorAddress" xml:space="preserve"><value>Unesite valjanu adresu poslužitelja.</value></data>
+  <data name="ServersErrorAuth" xml:space="preserve"><value>Neispravno korisničko ime ili lozinka.</value></data>
+  <data name="ServersErrorUnreachable" xml:space="preserve"><value>Poslužitelj nije moguće dosegnuti.</value></data>
+  <data name="ServersErrorFailed" xml:space="preserve"><value>Povezivanje s poslužiteljem nije uspjelo.</value></data>
+  <data name="ServersFailureUnsupported" xml:space="preserve"><value>Poslužitelj ne podržava ovu stavku.</value></data>
+  <data name="ServersSignInAgain" xml:space="preserve"><value>Prijavite se ponovno</value></data>
+  <data name="WindowsServersToken" xml:space="preserve"><value>Token za Plex poslužitelj</value></data>
+  <data name="WindowsServersTokenHint" xml:space="preserve"><value>Unesite adresu i token Plex poslužitelja. Token se pohranjuje na ovom računalu.</value></data>
+  <data name="WindowsServersSiloHint" xml:space="preserve"><value>Ako imate više profila, unesite točan naziv profila Silo.</value></data>
+  <data name="WindowsServersPin" xml:space="preserve"><value>PIN profila, ako je potreban</value></data>
+  <data name="WindowsServersEmptyFolder" xml:space="preserve"><value>U ovoj zbirci nema sadržaja za reprodukciju.</value></data>
+  <data name="WindowsServersType" xml:space="preserve"><value>Vrsta poslužitelja</value></data>
+  <data name="WindowsServersStorage" xml:space="preserve"><value>Nije moguće pročitati ili spremiti popis poslužitelja.</value></data>
+  <data name="WindowsDelayHint" xml:space="preserve"><value>Pozitivne vrijednosti odgađaju prikaz titlova.</value></data>
+  <data name="WindowsTimingReference" xml:space="preserve"><value>Vremenska referenca</value></data>
+  <data name="WindowsAutoReference" xml:space="preserve"><value>Automatski · ugrađeni titlovi pa govor</value></data>
+  <data name="WindowsSpeechReference" xml:space="preserve"><value>Govor u odabranom zvučnom zapisu</value></data>
+  <data name="WindowsSpeechModel" xml:space="preserve"><value>Govorni model</value></data>
+  <data name="WindowsSpeechHint" xml:space="preserve"><value>Zvuk ostaje na uređaju. Koristite lokalni videozapis s tekstualnim titlovima.</value></data>
+  <data name="WindowsMonitoringHint" xml:space="preserve"><value>Svake dvije minute pouzdano podudaranje govora prilagođava odgodu. Ručne promjene zaustavljaju praćenje.</value></data>
+  <data name="WindowsStartMonitoring" xml:space="preserve"><value>Usklađuj s govorom pri reprodukciji</value></data>
+  <data name="WindowsStopMonitoring" xml:space="preserve"><value>Zaustavi usklađivanje s govorom</value></data>
+  <data name="WindowsFindTiming" xml:space="preserve"><value>Odredi vrijeme</value></data>
+  <data name="WindowsApplyTiming" xml:space="preserve"><value>Primijeni vrijeme</value></data>
+  <data name="WindowsTracksRequired" xml:space="preserve"><value>Prvo odaberite zvuk i glavne tekstualne titlove.</value></data>
+  <data name="WindowsNoMatch" xml:space="preserve"><value>Nema pouzdanog podudaranja. Promijenite referencu ili odgodu.</value></data>
+  <data name="WindowsWithinTolerance" xml:space="preserve"><value>Razlika je do 100 ms. Vrijeme nije promijenjeno.</value></data>
+  <data name="WindowsFileAccessFailed" xml:space="preserve"><value>Provjerite dopuštenja lokalnih medijskih datoteka i govornog modela. Pokušajte ponovno.</value></data>
+  <data name="WindowsTimingCopy" xml:space="preserve"><value>Primijeni promjene na privremenu kopiju u običnom tekstu.</value></data>
+  <data name="WindowsTimingConfidence" xml:space="preserve"><value>Pouzdanost</value></data>
+  <data name="WindowsTrackChanged" xml:space="preserve"><value>Zapis je promijenjen. Pokušajte ponovno.</value></data>
+  <data name="WindowsGuests" xml:space="preserve"><value>Gosti</value></data>
+  <data name="WindowsVoice" xml:space="preserve"><value>Glasovni razgovor</value></data>
+  <data name="WindowsJoinMuted" xml:space="preserve"><value>Pridruži se bez mikrofona</value></data>
+  <data name="WindowsLeaveVoice" xml:space="preserve"><value>Napusti glasovni razgovor</value></data>
+  <data name="WindowsUnmuteMic" xml:space="preserve"><value>Uključi mikrofon</value></data>
+  <data name="WindowsListen" xml:space="preserve"><value>Slušaj sobu</value></data>
+  <data name="WindowsSilence" xml:space="preserve"><value>Isključi zvuk i mikrofon</value></data>
+  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>Sudionici vide naziv profila i što dijelite.</value></data>
+  <data name="WindowsVoiceOffline" xml:space="preserve"><value>Glasovna veza prekinuta. Provjerite mikrofon ili vezu i ponovno se pridružite.</value></data>
+  <data name="WindowsVoiceHint" xml:space="preserve"><value>Slušajte druge korisnike sustava Windows. Mikrofon je isključen dok ga ne uključite.</value></data>
+  <data name="WindowsAddonTrust" xml:space="preserve"><value>Odaberite pouzdan dodatak. Aktivni pružatelji primaju pretraživanja, otvorene naslove i nedavno gledane serije za odabir sljedeće epizode.</value></data>
+  <data name="WindowsMoveFirst" xml:space="preserve"><value>Premjesti na vrh</value></data>
+  <data name="WindowsDisable" xml:space="preserve"><value>Onemogući</value></data>
+  <data name="WindowsEnable" xml:space="preserve"><value>Omogući</value></data>
+  <data name="WindowsRepositories" xml:space="preserve"><value>Repozitoriji dodataka</value></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Za instalaciju repozitorija otvorite dodatke u izborniku profila.</value></data>
+  <data name="WindowsAddonError" xml:space="preserve"><value>Spremljeni dodatak nije moguće ažurirati. Provjerite lokalnu pohranu i pokušajte ponovno.</value></data>
+  <data name="WindowsTimingMatches" xml:space="preserve"><value>Podudaranja</value></data>
 </root>

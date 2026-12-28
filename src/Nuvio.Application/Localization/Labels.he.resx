@@ -414,4 +414,160 @@
   <data name="SettingsAppearanceDesktopNavigation" xml:space="preserve"><value>ניווט בשולחן העבודה</value></data>
   <data name="SettingsAppearanceDesktopNavigationSidebar" xml:space="preserve"><value>סרגל צד</value></data>
   <data name="SettingsAppearanceDesktopNavigationTopBar" xml:space="preserve"><value>סרגל עליון</value></data>
+  <data name="WindowsProfileMenu" xml:space="preserve"><value>תפריט הפרופיל</value></data>
+  <data name="WindowsFilters" xml:space="preserve"><value>מסננים</value></data>
+  <data name="WindowsLocalResults" xml:space="preserve"><value>תוצאות מקומיות</value></data>
+  <data name="WindowsSearchResults" xml:space="preserve"><value>תוצאות חיפוש</value></data>
+  <data name="WindowsNewCollection" xml:space="preserve"><value>אוסף חדש</value></data>
+  <data name="WindowsNewFolder" xml:space="preserve"><value>תיקייה חדשה</value></data>
+  <data name="WindowsFolder" xml:space="preserve"><value>תיקייה</value></data>
+  <data name="WindowsFavorites" xml:space="preserve"><value>מועדפים</value></data>
+  <data name="WindowsMoveUp" xml:space="preserve"><value>העברה למעלה</value></data>
+  <data name="WindowsMoveDown" xml:space="preserve"><value>העברה למטה</value></data>
+  <data name="WindowsAvailableTitles" xml:space="preserve"><value>כותרים וקטלוגים זמינים</value></data>
+  <data name="WindowsAdd" xml:space="preserve"><value>הוספה</value></data>
+  <data name="WindowsCollectionSaveFailed" xml:space="preserve"><value>לא ניתן לשמור את האוסף. יש לבדוק את תוכנו ואת האחסון המקומי.</value></data>
+  <data name="WindowsPlaybackUnavailable" xml:space="preserve"><value>הזרמה זמינה לסרטים ולסדרות.</value></data>
+  <data name="WindowsHideHistory" xml:space="preserve"><value>הסתרה מ״המשך צפייה״</value></data>
+  <data name="WindowsRestoreHistory" xml:space="preserve"><value>החזרה ל״המשך צפייה״</value></data>
+  <data name="WindowsCloseActions" xml:space="preserve"><value>סגירת הפעולות</value></data>
+  <data name="WindowsRevealSpoilers" xml:space="preserve"><value>הצגת ספוילרים</value></data>
+  <data name="WindowsRefreshDetails" xml:space="preserve"><value>רענון פרטים</value></data>
+  <data name="WindowsLibraryFilterFailed" xml:space="preserve"><value>לא ניתן לאפס את מסנן הספרייה. יש לנסות שוב.</value></data>
+  <data name="WindowsConnectToPlay" xml:space="preserve"><value>יש לחבר תוסף כדי להפעיל</value></data>
+  <data name="UpdatesSkipVersion" xml:space="preserve"><value>דילוג על גרסה זו</value></data>
+  <data name="SettingsRestoreDefaults" xml:space="preserve"><value>שחזור ברירות המחדל</value></data>
+  <data name="SettingsApplyDefaults" xml:space="preserve"><value>החלת ברירות המחדל</value></data>
+  <data name="SettingsProfilePreferences" xml:space="preserve"><value>העדפות הפרופיל</value></data>
+  <data name="SettingsResetGroups" xml:space="preserve"><value>לשחזר את ברירות המחדל במקטעים האלה?</value></data>
+  <data name="SettingsRotateFeatured" xml:space="preserve"><value>החלפה בין כותרים נבחרים</value></data>
+  <data name="SettingsRotationInterval" xml:space="preserve"><value>מרווח בין החלפות</value></data>
+  <data name="SettingsMotionPaused" xml:space="preserve"><value>ההחלפה מושהית כאשר התנועה מצומצמת.</value></data>
+  <data name="SettingsStartFullscreen" xml:space="preserve"><value>התחלת ניגון במסך מלא</value></data>
+  <data name="SettingsPreferredSubtitles" xml:space="preserve"><value>שפת כתוביות מועדפת</value></data>
+  <data name="SettingsSecondarySubtitles" xml:space="preserve"><value>שפת כתוביות משנית</value></data>
+  <data name="SettingsSaveHint" xml:space="preserve"><value>לחצו על ״סיום״ כדי לשמור את השינויים. לחצו מחוץ לתיבת הדו־שיח כדי לבטל אותם.</value></data>
+  <data name="SettingsSortTitles" xml:space="preserve"><value>מיון כותרים</value></data>
+  <data name="SettingsShowTitles" xml:space="preserve"><value>הצגת כותרים</value></data>
+  <data name="ActionCopy" xml:space="preserve"><value>העתקה</value></data>
+  <data name="ActionCopied" xml:space="preserve"><value>הועתק</value></data>
+  <data name="AuthLinkInstructions" xml:space="preserve"><value>לאישור הכניסה יש להזין קוד זה במכשיר אחר שכבר מחובר לחשבון בשרת זה.</value></data>
+  <data name="AuthShowPassword" xml:space="preserve"><value>הצגת סיסמה</value></data>
+  <data name="AuthHidePassword" xml:space="preserve"><value>הסתרת סיסמה</value></data>
+  <data name="AuthSignupDisabled" xml:space="preserve"><value>ההרשמה אינה זמינה בשרת זה.</value></data>
+  <data name="AuthCopyFailed" xml:space="preserve"><value>יש לבחור את הקוד כדי להעתיק אותו ידנית.</value></data>
+  <data name="SettingsImport" xml:space="preserve"><value>ייבוא…</value></data>
+  <data name="SettingsExport" xml:space="preserve"><value>ייצוא…</value></data>
+  <data name="SettingsApplyImport" xml:space="preserve"><value>החלת הייבוא</value></data>
+  <data name="SettingsSearchHint" xml:space="preserve"><value>עד 10 חיפושים נשמרים במחשב זה. כיבוי האפשרות יסתיר אותם.</value></data>
+  <data name="SettingsPosterHint" xml:space="preserve"><value>כדי לראות תמונות ממוזערות של פרקים יש לבחור בכרטיס או בתצוגה רחבה.</value></data>
+  <data name="SettingsLanguageHint" xml:space="preserve"><value>הנגן מנסה קודם את השפה המועדפת ואז את השפה המשנית.</value></data>
+  <data name="SettingsHistoryHint" xml:space="preserve"><value>היסטוריית הצפייה נשמרת גם בהסתרת השורה.</value></data>
+  <data name="SettingsFilesHint" xml:space="preserve"><value>רק העדפות הפרופיל מועברות בקובץ JSON.</value></data>
+  <data name="SettingsSaveAndSync" xml:space="preserve"><value>לחצו על ״סיום״ כדי לשמור ולסנכרן את השינויים בפרופיל הזה. לחצו מחוץ לתיבת הדו־שיח כדי לבטל אותם.</value></data>
+  <data name="SettingsReviewImport" xml:space="preserve"><value>יש לבדוק את ההעדפות שיובאו לפני החלתן.</value></data>
+  <data name="SettingsSaveFailed" xml:space="preserve"><value>שמירת ההעדפות נכשלה. אפשר לנסות שוב או לבטל את השינויים.</value></data>
+  <data name="SettingsExported" xml:space="preserve"><value>ההעדפות יוצאו.</value></data>
+  <data name="SettingsInvalidFile" xml:space="preserve"><value>יש לבחור קובץ העדפות תואם.</value></data>
+  <data name="SettingsFileFailed" xml:space="preserve"><value>אין גישה לקובץ. יש לבדוק את ההרשאות ולנסות שוב.</value></data>
+  <data name="WindowsStreamingOnly" xml:space="preserve"><value>צפייה ישירה בלבד</value></data>
+  <data name="WindowsSecondSubtitleLocal" xml:space="preserve"><value>יש לבחור קובץ כתוביות מקומי בפורמט טקסט לשורה השנייה.</value></data>
+  <data name="WindowsSecondSubtitleFailed" xml:space="preserve"><value>לא ניתן לטעון את הכתוביות השניות. יש לבחור קובץ טקסט אחר.</value></data>
+  <data name="WindowsInvalidPort" xml:space="preserve"><value>יש להזין מספר יציאה בין 1 ל־65535.</value></data>
+  <data name="WindowsInvalidFileIndex" xml:space="preserve"><value>יש להזין מספר שלם מ־0 ומעלה.</value></data>
+  <data name="WindowsAddDownload" xml:space="preserve"><value>הוספת הורדה</value></data>
+  <data name="ThemeAmber" xml:space="preserve"><value>ענבר</value></data>
+  <data name="ThemeCrimson" xml:space="preserve"><value>ארגמן</value></data>
+  <data name="ThemeOcean" xml:space="preserve"><value>אוקיינוס</value></data>
+  <data name="ThemeRose" xml:space="preserve"><value>ורד</value></data>
+  <data name="ThemeViolet" xml:space="preserve"><value>סגול</value></data>
+  <data name="ThemeJade" xml:space="preserve"><value>ירקן</value></data>
+  <data name="SettingsContinueWatchingResumePromptDescription" xml:space="preserve"><value>הצגת חלון קופץ להמשך מהמקום שבו הפסקת בעת פתיחת האפליקציה לאחר יציאה מהנגן.</value></data>
+  <data name="SettingsContinueWatchingBlurNextUpDescription" xml:space="preserve"><value>טשטוש Thumbnails של הפרק הבא ב"המשך צפייה" כדי למנוע ספוילרים</value></data>
+  <data name="SettingsContinueWatchingShowUnairedNextUpDescription" xml:space="preserve"><value>הכללת פרקים עתידיים ב"המשך צפייה" לפני שהם משודרים.</value></data>
+  <data name="SettingsContinueWatchingShowPremieresDescription" xml:space="preserve"><value>הצגת הפרק הראשון בסדרות חדשות מהספרייה שלך תחת המשך צפייה.</value></data>
+  <data name="SettingsContinueWatchingUpNextDescription" xml:space="preserve"><value>הפרק הבא יוצג בהתבסס על הפרק הרחוק ביותר שנצפה. השבתה תציג את הפרק האחרון שנצפה במקום זאת (מתאים לצפייה חוזרת).</value></data>
+  <data name="SettingsContinueWatchingUseEpisodeThumbnailsDescription" xml:space="preserve"><value>העדפת תמונות ממוזערות של פרקים כשהן זמינות.</value></data>
+  <data name="SettingsPlaybackSubtitleUseForcedDescription" xml:space="preserve"><value>העדפת כתוביות כפויות כשהשמע תואם לשפת הכתוביות; אם אינן זמינות, לא תיבחר אף כתובית.</value></data>
+  <data name="SettingsAppearanceAmoledBlack" xml:space="preserve"><value>שחור AMOLED</value></data>
+  <data name="SettingsContentDiscoveryRecentSearches" xml:space="preserve"><value>חיפושים אחרונים</value></data>
+  <data name="SettingsPlaybackTimeoutSeconds" xml:space="preserve"><value>%1$s שנ׳</value></data>
+  <data name="ComposeAuthLinkCreatingCode" xml:space="preserve"><value>יצירת קוד…</value></data>
+  <data name="ComposeAuthLinkWaiting" xml:space="preserve"><value>ממתין לאישור…</value></data>
+  <data name="ComposeAuthLinkSigningIn" xml:space="preserve"><value>מתחבר…</value></data>
+  <data name="WindowsDownloadAdded" xml:space="preserve"><value>נוסף להורדות</value></data>
+  <data name="AddonsEmptySubtitle" xml:space="preserve"><value>יש להוסיף כתובת manifest כדי להתחיל לטעון קטלוגים, מטא-דאטה, זרמים או כתוביות אל Nuvio.</value></data>
+  <data name="AddonsBadgeDisabled" xml:space="preserve"><value>מושבת</value></data>
+  <data name="AddonsDeleteConfirmTitle" xml:space="preserve"><value>למחוק את התוסף?</value></data>
+  <data name="PartyStartAction" xml:space="preserve"><value>פתיחת מסיבת צפייה</value></data>
+  <data name="PartyCodeLabel" xml:space="preserve"><value>קוד מסיבה</value></data>
+  <data name="PartyJoinAction" xml:space="preserve"><value>הצטרפות</value></data>
+  <data name="PartyChatPlaceholder" xml:space="preserve"><value>הודעה</value></data>
+  <data name="PartyEnd" xml:space="preserve"><value>סיום עבור כולם</value></data>
+  <data name="PartyEndTitle" xml:space="preserve"><value>לסיים את מסיבת הצפייה?</value></data>
+  <data name="PartyRemoveTitle" xml:space="preserve"><value>להסיר את %1$s?</value></data>
+  <data name="PartyControlEveryone" xml:space="preserve"><value>כרגע כולם יכולים לשלוט בהפעלה</value></data>
+  <data name="PartyHost" xml:space="preserve"><value>מארח</value></data>
+  <data name="PartyYou" xml:space="preserve"><value>אני</value></data>
+  <data name="PartyReconnecting" xml:space="preserve"><value>מתבצע חיבור מחדש</value></data>
+  <data name="PartyHostHint" xml:space="preserve"><value>כדי לארח, יש לפתוח מסיבה מתוך הנגן.</value></data>
+  <data name="PartyStartDescription" xml:space="preserve"><value>אפשר להזמין חברים. כל אחד מפעיל מהמקורות שלו וכולם נשארים מסונכרנים.</value></data>
+  <data name="PartyJoinDescription" xml:space="preserve"><value>יש להזין את הקוד בן 6 התווים ששותף איתך.</value></data>
+  <data name="ActionYes" xml:space="preserve"><value>כן</value></data>
+  <data name="AudioSyncSettingTitle" xml:space="preserve"><value>סנכרון כתוביות לשמע</value></data>
+  <data name="ServersEmpty" xml:space="preserve"><value>עדיין לא חובר אף שרת.</value></data>
+  <data name="ServersAddDescription" xml:space="preserve"><value>יש להתחבר עם כתובת השרת ומשתמש %1$s.</value></data>
+  <data name="ServersSignInSubtitle" xml:space="preserve"><value>יש להזין את כתובת השרת ואת משתמש %1$s להתחברות. הסיסמה משמשת להתחברות בלבד.</value></data>
+  <data name="ServersRemove" xml:space="preserve"><value>הסרת שרת</value></data>
+  <data name="ServersRemoveConfirmTitle" xml:space="preserve"><value>להסיר את השרת?</value></data>
+  <data name="ServersRemoveConfirmMessage" xml:space="preserve"><value>פעולה זו תנתק אותך מ-%1$s במכשיר זה. ניתן להוסיף אותו מחדש בכל עת.</value></data>
+  <data name="ServersErrorAddress" xml:space="preserve"><value>יש להזין כתובת שרת תקינה.</value></data>
+  <data name="ServersErrorAuth" xml:space="preserve"><value>שם משתמש או סיסמה שגויים.</value></data>
+  <data name="ServersErrorUnreachable" xml:space="preserve"><value>לא ניתן להגיע לשרת.</value></data>
+  <data name="ServersErrorFailed" xml:space="preserve"><value>לא ניתן להתחבר לשרת.</value></data>
+  <data name="ServersFailureUnsupported" xml:space="preserve"><value>השרת אינו תומך בפריט זה.</value></data>
+  <data name="ServersSignInAgain" xml:space="preserve"><value>התחברות מחדש</value></data>
+  <data name="WindowsServersToken" xml:space="preserve"><value>אסימון שרת Plex</value></data>
+  <data name="WindowsServersTokenHint" xml:space="preserve"><value>יש להזין את כתובת שרת Plex ואת האסימון. האסימון נשמר במחשב זה.</value></data>
+  <data name="WindowsServersSiloHint" xml:space="preserve"><value>אם יש כמה פרופילים, יש להזין את שם פרופיל Silo במדויק.</value></data>
+  <data name="WindowsServersPin" xml:space="preserve"><value>קוד PIN לפרופיל, אם נדרש</value></data>
+  <data name="WindowsServersEmptyFolder" xml:space="preserve"><value>אין פריטים שניתן להפעיל בספרייה זו.</value></data>
+  <data name="WindowsServersType" xml:space="preserve"><value>סוג שרת</value></data>
+  <data name="WindowsServersStorage" xml:space="preserve"><value>לא ניתן לקרוא או לשמור את רשימת השרתים.</value></data>
+  <data name="WindowsDelayHint" xml:space="preserve"><value>ערכים חיוביים מציגים את הכתוביות מאוחר יותר.</value></data>
+  <data name="WindowsTimingReference" xml:space="preserve"><value>מקור לתזמון</value></data>
+  <data name="WindowsAutoReference" xml:space="preserve"><value>אוטומטי · כתוביות מוטמעות ואחר כך דיבור</value></data>
+  <data name="WindowsSpeechReference" xml:space="preserve"><value>דיבור ברצועת השמע שנבחרה</value></data>
+  <data name="WindowsSpeechModel" xml:space="preserve"><value>מודל דיבור</value></data>
+  <data name="WindowsSpeechHint" xml:space="preserve"><value>השמע נשאר במכשיר. יש להשתמש בסרטון מקומי עם כתוביות טקסט.</value></data>
+  <data name="WindowsMonitoringHint" xml:space="preserve"><value>ההשהיה מותאמת כל שתי דקות אם נמצאה התאמה מהימנה לדיבור. שינוי ידני מפסיק את המעקב.</value></data>
+  <data name="WindowsStartMonitoring" xml:space="preserve"><value>סנכרון לדיבור בזמן הנגינה</value></data>
+  <data name="WindowsStopMonitoring" xml:space="preserve"><value>הפסקת הסנכרון לדיבור</value></data>
+  <data name="WindowsFindTiming" xml:space="preserve"><value>מציאת תזמון</value></data>
+  <data name="WindowsApplyTiming" xml:space="preserve"><value>החלת התזמון</value></data>
+  <data name="WindowsTracksRequired" xml:space="preserve"><value>יש לבחור תחילה שמע וכתוביות טקסט ראשיות.</value></data>
+  <data name="WindowsNoMatch" xml:space="preserve"><value>אין התאמה מהימנה. יש לשנות את המקור או את ההשהיה.</value></data>
+  <data name="WindowsWithinTolerance" xml:space="preserve"><value>הפער עד 100 אלפיות שנייה. התזמון לא השתנה.</value></data>
+  <data name="WindowsFileAccessFailed" xml:space="preserve"><value>יש לבדוק את הרשאות קובצי המדיה המקומיים ומודל הדיבור ולנסות שוב.</value></data>
+  <data name="WindowsTimingCopy" xml:space="preserve"><value>החלת השינויים על עותק זמני בטקסט פשוט.</value></data>
+  <data name="WindowsTimingConfidence" xml:space="preserve"><value>רמת ביטחון</value></data>
+  <data name="WindowsTrackChanged" xml:space="preserve"><value>הרצועה השתנתה. יש לנסות שוב.</value></data>
+  <data name="WindowsGuests" xml:space="preserve"><value>אורחים</value></data>
+  <data name="WindowsVoice" xml:space="preserve"><value>צ׳אט קולי</value></data>
+  <data name="WindowsJoinMuted" xml:space="preserve"><value>הצטרפות עם מיקרופון מושתק</value></data>
+  <data name="WindowsLeaveVoice" xml:space="preserve"><value>יציאה מהצ׳אט הקולי</value></data>
+  <data name="WindowsUnmuteMic" xml:space="preserve"><value>הפעלת המיקרופון</value></data>
+  <data name="WindowsListen" xml:space="preserve"><value>האזנה לחדר</value></data>
+  <data name="WindowsSilence" xml:space="preserve"><value>השתקת קול ומיקרופון</value></data>
+  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>המשתתפים רואים את שם הפרופיל ואת מה שמשותף.</value></data>
+  <data name="WindowsVoiceOffline" xml:space="preserve"><value>השיחה נותקה. יש לבדוק את המיקרופון או החיבור ולהצטרף מחדש.</value></data>
+  <data name="WindowsVoiceHint" xml:space="preserve"><value>אפשר להאזין למשתתפים מ־Windows. המיקרופון נשאר כבוי עד להפעלתו.</value></data>
+  <data name="WindowsAddonTrust" xml:space="preserve"><value>יש לבחור תוסף מהימן. ספקים פעילים מקבלים חיפושים, כותרים שנפתחו וסדרות שנצפו לאחרונה לבחירת הפרק הבא.</value></data>
+  <data name="WindowsMoveFirst" xml:space="preserve"><value>העברה לראש הרשימה</value></data>
+  <data name="WindowsDisable" xml:space="preserve"><value>השבתה</value></data>
+  <data name="WindowsEnable" xml:space="preserve"><value>הפעלה</value></data>
+  <data name="WindowsRepositories" xml:space="preserve"><value>מאגרי תוספים</value></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>להתקנת מאגר יש לפתוח את התוספים מתפריט הפרופיל.</value></data>
+  <data name="WindowsAddonError" xml:space="preserve"><value>לא ניתן לעדכן את התוסף השמור. יש לבדוק את האחסון המקומי ולנסות שוב.</value></data>
+  <data name="WindowsTimingMatches" xml:space="preserve"><value>התאמות</value></data>
 </root>

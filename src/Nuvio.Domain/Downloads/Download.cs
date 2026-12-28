@@ -5,6 +5,20 @@ namespace Nuvio.Domain.Downloads;
 public enum DownloadStatus { Queued, Downloading, Paused, Completed, Failed, Removing }
 public enum DownloadKind { Direct, Torrent, Usenet }
 
+/// <summary>Playback URLs are already validated at discovery. Playlists require segment handling we do not support.</summary>
+public static class DirectDownload
+{
+    public static bool SupportsStream(string url)
+    {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri)) return false;
+        var path = uri.AbsolutePath;
+        return !path.EndsWith(".mpd", StringComparison.OrdinalIgnoreCase) &&
+            !path.EndsWith(".m3u8", StringComparison.OrdinalIgnoreCase) &&
+            !path.EndsWith(".m3u", StringComparison.OrdinalIgnoreCase) &&
+            !path.EndsWith(".ism", StringComparison.OrdinalIgnoreCase);
+    }
+}
+
 public sealed record Download(Guid Id, PlaybackSession Session, DownloadKind Kind,
     DownloadStatus Status = DownloadStatus.Queued, long Bytes = 0, long? Total = null,
     string? Error = null, string? CaptionLanguage = null)

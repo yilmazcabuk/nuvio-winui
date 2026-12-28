@@ -19,9 +19,11 @@ internal sealed partial class ProfileBrowser
         host.PlayStream = (next, plan) => RunAsync(() => SwitchAsync(next, plan));
         host.ChangeSource += () => RunAsync(async () =>
         {
-            if (playback != host || !await ConfigureAsync() || cancelled) return;
+            if (playback != host || !await ConfigureAsync(forPlayback: true) || cancelled) return;
             await ClosePlayerAsync();
-            if (!cancelled) await FindSourcesAsync(details, true, menu.Current, configured: true);
+            if (cancelled) return;
+            GoBack();
+            await FindSourcesAsync(details, true, menu.Current, configured: true);
         });
 
         async Task SwitchAsync(bool next, StreamPlan plan)
@@ -32,11 +34,7 @@ internal sealed partial class ProfileBrowser
             // Finish the outgoing checkpoint before opening another source for the same episode.
             await ClosePlayerAsync(switching: true);
             if (cancelled) return;
-            if (next)
-            {
-                sources?.Cancel();
-                sources = null;
-            }
+            if (next) RemoveSources();
             await PlayAsync(request, plan, context: new(details, target), switching: true);
         }
     }

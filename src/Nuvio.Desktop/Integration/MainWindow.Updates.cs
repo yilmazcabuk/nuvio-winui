@@ -58,7 +58,7 @@ public sealed partial class MainWindow
                 },
                 Content = UpdateMessages.Failure(e.Reason),
                 CloseButtonText = UiStrings.Current[LabelKey.ActionDone]
-            }.ShowAsync();
+            }.ShowDismissibleAsync();
         }
     }
 }

@@ -20,6 +20,7 @@ public sealed partial class FlyleafPlayer
     private bool audioOutput;
     private CancellationTokenSource? secondaryRequest;
     private volatile TimedCue[] cues = [];
+    private volatile bool secondaryFailed;
     private Task secondaryLoad = Task.CompletedTask;
 
     public IReadOnlyList<PlayerChapter> Chapters { get; private set; } = [];
@@ -28,6 +29,7 @@ public sealed partial class FlyleafPlayer
     public int? AudioId { get; private set; }
     public int? SubtitleId { get; private set; }
     public int? SecondarySubtitleId { get; private set; }
+    public bool SecondarySubtitleFailed => secondaryFailed;
     public string? ExternalSubtitlePath { get; private set; }
     public TimeSpan AudioDelay { get; private set; }
     public TimeSpan SubtitleDelay { get; private set; }
@@ -74,14 +76,19 @@ public sealed partial class FlyleafPlayer
 
     private static unsafe bool Forced(StreamBase stream) => ((int)stream.AVStream->disposition & 64) != 0;
 
-    private void PrepareTracks(EnginePlayer player, TrackLanguages? preferences)
+    private unsafe void PrepareTracks(EnginePlayer player, TrackLanguages? preferences)
     {
         Chapters = player.Chapters?.Select((chapter, i) => new PlayerChapter(TimeSpan.FromTicks(chapter.StartTime),
             string.IsNullOrWhiteSpace(chapter.Title) ? $"Chapter {i + 1}" : chapter.Title)).ToArray() ?? [];
         HardwareAvailable = player.Video.HWAcceleration;
         HardwareEnabled = player.Video.HWAcceleration;
         AudioTracks = player.Audio.Streams.Select(Describe).ToArray();
-        SubtitleTracks = player.Subtitles.Streams.Select(t => Describe(t) with { IsForced = Forced(t) }).ToArray();
+        var local = LocalAlignmentMedia.IsLocal(Source);
+        SubtitleTracks = player.Subtitles.Streams.Select(t => Describe(t) with
+        {
+            IsForced = Forced(t),
+            SupportsSecondLine = local && MediaReader.IsTextSubtitle(t.AVStream)
+        }).ToArray();
         FindSidecars();
         var preferred = settings?.PreferredAudio(AudioTracks) ?? (preferences == null ? null :
             AudioSelection.Choose(preferences, deviceLanguage, AudioTracks.Select(t => (t.Id, t.Language)).ToArray()));
@@ -133,7 +140,7 @@ public sealed partial class FlyleafPlayer
         var name = Path.GetFileNameWithoutExtension(path);
         var tag = name.Split('.').Skip(1).Select(ContentLanguage.Normalize).FirstOrDefault(t => t != null);
         captions[id] = path;
-        SubtitleTracks = [.. SubtitleTracks, new(id, name, tag, true)];
+        SubtitleTracks = [.. SubtitleTracks, new(id, name, tag, true) { SupportsSecondLine = LocalAlignmentMedia.IsLocal(path) }];
         return id;
     }
 
@@ -168,6 +175,11 @@ public sealed partial class FlyleafPlayer
     public void LoadSubtitle(string path, bool secondary = false) => Post(p =>
     {
         if (File.Exists(path)) OpenCaption(p, RegisterCaption(path), secondary, remember: true);
+        else if (secondary)
+        {
+            secondaryRequest?.Cancel();
+            secondaryFailed = true;
+        }
     });
 
     public void SelectSubtitle(int? id, bool secondary = false) => Post(p => OpenCaption(p, id, secondary, remember: true));
@@ -181,18 +193,24 @@ public sealed partial class FlyleafPlayer
             secondaryRequest?.Cancel();
             secondaryRequest?.Dispose();
             secondaryRequest = null;
-            lock (gate)
+            secondaryFailed = false;
+            if (id == null)
             {
-                cues = [];
-                SecondarySubtitleId = null;
+                lock (gate)
+                {
+                    cues = [];
+                    SecondarySubtitleId = null;
+                }
+                if (remember) settings?.SubtitleSelected(null, true);
             }
-            if (id.HasValue)
+            else if (selectedTrack?.SupportsSecondLine == true)
             {
+                // Keep the old track selected and visible while its replacement is being decoded.
                 var path = captions.GetValueOrDefault(id.Value);
                 secondaryRequest = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
                 secondaryLoad = LoadSecondaryAsync(secondaryLoad, path ?? Source, id.Value, path != null, secondaryRequest.Token, remember);
             }
-            else if (remember) settings?.SubtitleSelected(null, true);
+            else secondaryFailed = remember;
             return;
         }
 
@@ -226,7 +244,7 @@ public sealed partial class FlyleafPlayer
             await previous.ConfigureAwait(false);
             ct.ThrowIfCancellationRequested();
             var items = await AlignmentServices.ReadCuesAsync(path, external ? null : id, ct).ConfigureAwait(false);
-            if (items.Count == 0) return;
+            if (items.Count == 0) throw new AlignmentException("No text cues found.");
             var sorted = items.OrderBy(t => t.StartMs).ToArray();
             lock (gate)
             {
@@ -239,7 +257,12 @@ public sealed partial class FlyleafPlayer
                 if (!ct.IsCancellationRequested) settings?.SubtitleSelected(SubtitleTracks.First(t => t.Id == id), true);
             });
         }
-        catch (Exception ex) when (ex is IOException or AlignmentException or UnauthorizedAccessException or OperationCanceledException or ArgumentException or InvalidDataException) { }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+        catch (Exception ex) when (ex is IOException or AlignmentException or UnauthorizedAccessException or ArgumentException or InvalidDataException)
+        {
+            lock (gate)
+                if (!closing && !ct.IsCancellationRequested) secondaryFailed = true;
+        }
     }
 
     private static string? AudioEndpoint(EnginePlayer p) =>

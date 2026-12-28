@@ -2,6 +2,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:loc="using:Nuvio.Desktop.Localization"
+    xmlns:desktop="using:Nuvio.Desktop"
     Background="{StaticResource Surface}" Foreground="{StaticResource PrimaryText}" FontFamily="{StaticResource BodyFace}"
     IsTabStop="True" Loaded="EnterView" Unloaded="LeaveView" PreviewKeyDown="Navigate" PointerPressed="MouseBack">
     <UserControl.Resources>
@@ -16,9 +17,8 @@
             <Setter Property="FontFamily" Value="{StaticResource BodyFace}"/>
         </Style>
     </UserControl.Resources>
-    <Grid RowDefinitions="Auto,Auto,*" RowSpacing="6" Padding="24,12,24,24" HorizontalAlignment="Stretch">
-        <TextBlock x:Name="Heading" Text="{loc:Label Key=ComposeSettingsPageMediaServers}" FontSize="25" FontFamily="{StaticResource DisplayFace}"
-                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center" AutomationProperties.HeadingLevel="Level1"/>
+    <Grid RowDefinitions="Auto,Auto,*" RowSpacing="6" Padding="20,12,20,24" HorizontalAlignment="Stretch">
+        <desktop:PageHeader x:Name="Header" Title="{loc:Label Key=ComposeSettingsPageMediaServers}"/>
         <StackPanel Grid.Row="1" Spacing="8">
             <ProgressBar x:Name="Pending" Foreground="{StaticResource Selection}" Visibility="Collapsed"/>
             <TextBlock x:Name="Status" Visibility="Collapsed" TextWrapping="Wrap" Foreground="{StaticResource SecondaryText}"
@@ -28,21 +28,21 @@
         </StackPanel>
         <Grid Grid.Row="2" x:Name="DirectoryPanel" RowDefinitions="Auto,*,Auto" RowSpacing="12">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                <Border x:Name="SubtitlePanel" Background="#1B1B1B" BorderBrush="#09FFFFFF" BorderThickness="1" Padding="16,12" CornerRadius="23">
+                <Border x:Name="SubtitlePanel" Background="{StaticResource ElevatedSurface}" BorderBrush="{StaticResource FineBorder}" BorderThickness="1" Padding="16,12" CornerRadius="23">
                     <TextBlock x:Name="Subheading" Foreground="{StaticResource SecondaryText}" FontSize="15" TextWrapping="Wrap" VerticalAlignment="Center"/>
                 </Border>
-                <Button x:Name="Forget" Grid.Column="1" Content="Forget" Style="{StaticResource DialogAction}"
+                <Button x:Name="Forget" Grid.Column="1" Content="{loc:Label Key=ServersRemove}" Style="{StaticResource DialogAction}"
                         HorizontalAlignment="Right" Padding="16,0" Click="ForgetConnection" Visibility="Collapsed"
                         AutomationProperties.AutomationId="ForgetServer"/>
             </Grid>
             <ListView x:Name="Browser" Grid.Row="1" SelectionMode="None" IsItemClickEnabled="True" ItemClick="Choose"
                       VerticalAlignment="Top" VerticalContentAlignment="Top"
-                      AutomationProperties.Name="Media server items" AutomationProperties.AutomationId="ServersItems">
+                      AutomationProperties.Name="{loc:Label Key=ComposeSettingsPageMediaServers}" AutomationProperties.AutomationId="ServersItems">
                 <ListView.Footer>
                     <StackPanel x:Name="ConnectPanel" Visibility="Collapsed" Spacing="12" Margin="0,4,0,0">
                         <TextBlock Text="{loc:Label Key=ServersSectionAdd}" Margin="24,0" FontSize="12.5" CharacterSpacing="92"
                                    Foreground="{StaticResource SecondaryText}" FontFamily="{StaticResource DisplayFace}"/>
-                        <StackPanel Background="#1B1B1B" BorderBrush="#09FFFFFF" BorderThickness="1" CornerRadius="23">
+                        <StackPanel Background="{StaticResource ElevatedSurface}" BorderBrush="{StaticResource FineBorder}" BorderThickness="1" CornerRadius="23">
                     <Button AutomationProperties.Name="Jellyfin" AutomationProperties.AutomationId="AddServer" Tag="Jellyfin"
                             Click="NewConnection" Style="{StaticResource ConnectProvider}">
                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
@@ -51,7 +51,7 @@
                             </Border>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock Text="Jellyfin" FontSize="16"/>
-                                <TextBlock Text="Sign in with your server address and Jellyfin user."
+                                <TextBlock x:Name="JellyfinHint"
                                            FontSize="15" Foreground="{StaticResource SecondaryText}" TextWrapping="Wrap"/>
                             </StackPanel>
                         </Grid>
@@ -68,7 +68,7 @@
                             </Border>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock Text="Emby" FontSize="16"/>
-                                <TextBlock Text="Sign in with your server address and Emby user."
+                                <TextBlock x:Name="EmbyHint"
                                            FontSize="15" Foreground="{StaticResource SecondaryText}" TextWrapping="Wrap"/>
                             </StackPanel>
                         </Grid>
@@ -84,7 +84,7 @@
                             </Border>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock Text="Plex" FontSize="16"/>
-                                <TextBlock Text="Connect with a Plex server token."
+                                <TextBlock Text="{loc:Label Key=WindowsServersTokenHint}"
                                            FontSize="15" Foreground="{StaticResource SecondaryText}" TextWrapping="Wrap"/>
                             </StackPanel>
                         </Grid>
@@ -136,22 +136,22 @@
                     </DataTemplate>
                 </ListView.ItemTemplate>
             </ListView>
-            <Button x:Name="More" Grid.Row="2" Style="{StaticResource DialogAction}" Visibility="Collapsed" Content="Load more"
+            <Button x:Name="More" Grid.Row="2" Style="{StaticResource DialogAction}" Visibility="Collapsed" Content="{loc:Label Key=WindowsLoadMore}"
                     AutomationProperties.AutomationId="MoreServerItems" Click="LoadMore"/>
         </Grid>
         <ScrollViewer x:Name="Form" Grid.Row="2" Visibility="Collapsed" IsTabStop="False" VerticalScrollBarVisibility="Auto">
             <StackPanel x:Name="Fields" MaxWidth="520" HorizontalAlignment="Center" Spacing="16" Padding="22,16,22,24"
                         Background="{StaticResource ElevatedSurface}" CornerRadius="20">
-                <ComboBox x:Name="TypePicker" Header="Server type" SelectionChanged="TypeChanged"
+                <ComboBox x:Name="TypePicker" Header="{loc:Label Key=WindowsServersType}" SelectionChanged="TypeChanged"
                           HorizontalAlignment="Stretch" AutomationProperties.AutomationId="ServerType"/>
                 <TextBox x:Name="Address" Header="{loc:Label Key=ServersAddress}" PlaceholderText="https://media.example.org" MaxLength="2048"
                          AutomationProperties.AutomationId="ServerAddress"/>
                 <TextBox x:Name="Account" Header="{loc:Label Key=ServersUsername}" MaxLength="256" AutomationProperties.AutomationId="ServerAccount"/>
                 <PasswordBox x:Name="Secret" Header="{loc:Label Key=ComposeAuthPassword}" PasswordRevealMode="Hidden" MaxLength="8192"
                              AutomationProperties.AutomationId="ServerSecret"/>
-                <TextBox x:Name="Profile" Header="Silo profile name" MaxLength="256" Visibility="Collapsed"
+                <TextBox x:Name="Profile" Header="{loc:Label Key=ProfileNamePlaceholder}" MaxLength="256" Visibility="Collapsed"
                          AutomationProperties.AutomationId="ServerProfile"/>
-                <PasswordBox x:Name="Pin" Header="Profile PIN, if required" PasswordRevealMode="Hidden" Visibility="Collapsed" MaxLength="32"
+                <PasswordBox x:Name="Pin" Header="{loc:Label Key=WindowsServersPin}" PasswordRevealMode="Hidden" Visibility="Collapsed" MaxLength="32"
                              AutomationProperties.AutomationId="ServerPin"/>
                 <TextBlock x:Name="Hint" TextWrapping="Wrap" Foreground="{StaticResource SecondaryText}" FontSize="14"/>
                 <Button Content="{loc:Label Key=ServersConnect}" Style="{StaticResource PrimaryButton}" Click="Connect" CornerRadius="25"

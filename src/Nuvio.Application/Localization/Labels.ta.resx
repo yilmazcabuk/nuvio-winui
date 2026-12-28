@@ -412,4 +412,160 @@
   <data name="SettingsAppearanceDesktopNavigation" xml:space="preserve"><value>கணினி வழிசெலுத்தல்</value></data>
   <data name="SettingsAppearanceDesktopNavigationSidebar" xml:space="preserve"><value>பக்கப்பட்டை</value></data>
   <data name="SettingsAppearanceDesktopNavigationTopBar" xml:space="preserve"><value>மேல் பட்டை</value></data>
+  <data name="WindowsProfileMenu" xml:space="preserve"><value>சுயவிவர மெனு</value></data>
+  <data name="WindowsFilters" xml:space="preserve"><value>வடிகட்டிகள்</value></data>
+  <data name="WindowsLocalResults" xml:space="preserve"><value>சாதனத்தில் கிடைத்த முடிவுகள்</value></data>
+  <data name="WindowsSearchResults" xml:space="preserve"><value>தேடல் முடிவுகள்</value></data>
+  <data name="WindowsNewCollection" xml:space="preserve"><value>புதிய தொகுப்பு</value></data>
+  <data name="WindowsNewFolder" xml:space="preserve"><value>புதிய கோப்புறை</value></data>
+  <data name="WindowsFolder" xml:space="preserve"><value>கோப்புறை</value></data>
+  <data name="WindowsFavorites" xml:space="preserve"><value>பிடித்தவை</value></data>
+  <data name="WindowsMoveUp" xml:space="preserve"><value>மேலே நகர்த்து</value></data>
+  <data name="WindowsMoveDown" xml:space="preserve"><value>கீழே நகர்த்து</value></data>
+  <data name="WindowsAvailableTitles" xml:space="preserve"><value>கிடைக்கும் தலைப்புகளும் பட்டியல்களும்</value></data>
+  <data name="WindowsAdd" xml:space="preserve"><value>சேர்</value></data>
+  <data name="WindowsCollectionSaveFailed" xml:space="preserve"><value>தொகுப்பைச் சேமிக்க முடியவில்லை. அதன் உள்ளடக்கத்தையும் சாதனச் சேமிப்பகத்தையும் சரிபார்க்கவும்.</value></data>
+  <data name="WindowsPlaybackUnavailable" xml:space="preserve"><value>திரைப்படங்களுக்கும் தொடர்களுக்கும் ஸ்ட்ரீம்கள் கிடைக்கும்.</value></data>
+  <data name="WindowsHideHistory" xml:space="preserve"><value>‘தொடர்ந்து பார்க்கவும்’ பகுதியிலிருந்து மறை</value></data>
+  <data name="WindowsRestoreHistory" xml:space="preserve"><value>‘தொடர்ந்து பார்க்கவும்’ பகுதிக்கு மீட்டமை</value></data>
+  <data name="WindowsCloseActions" xml:space="preserve"><value>செயல்களை மூடு</value></data>
+  <data name="WindowsRevealSpoilers" xml:space="preserve"><value>கதையை வெளிப்படுத்தும் விவரங்களைக் காட்டு</value></data>
+  <data name="WindowsRefreshDetails" xml:space="preserve"><value>விவரங்களைப் புதுப்பி</value></data>
+  <data name="WindowsLibraryFilterFailed" xml:space="preserve"><value>நூலக வடிப்பானை மீட்டமைக்க முடியவில்லை. மீண்டும் முயலவும்.</value></data>
+  <data name="WindowsConnectToPlay" xml:space="preserve"><value>இயக்க ஓர் இணைநிரலை இணைக்கவும்</value></data>
+  <data name="UpdatesSkipVersion" xml:space="preserve"><value>இந்தப் பதிப்பைத் தவிர்</value></data>
+  <data name="SettingsRestoreDefaults" xml:space="preserve"><value>இயல்புநிலைகளை மீட்டமை</value></data>
+  <data name="SettingsApplyDefaults" xml:space="preserve"><value>இயல்புநிலைகளைப் பயன்படுத்து</value></data>
+  <data name="SettingsProfilePreferences" xml:space="preserve"><value>சுயவிவர விருப்பங்கள்</value></data>
+  <data name="SettingsResetGroups" xml:space="preserve"><value>இந்தப் பிரிவுகளின் இயல்புநிலைகளை மீட்டமைக்கவா?</value></data>
+  <data name="SettingsRotateFeatured" xml:space="preserve"><value>சிறப்புத் தலைப்புகளை மாற்றிக் காட்டு</value></data>
+  <data name="SettingsRotationInterval" xml:space="preserve"><value>மாற்ற இடைவெளி</value></data>
+  <data name="SettingsMotionPaused" xml:space="preserve"><value>இயக்கம் குறைக்கப்பட்டால் தலைப்பு மாற்றம் இடைநிறுத்தப்படும்.</value></data>
+  <data name="SettingsStartFullscreen" xml:space="preserve"><value>முழுத்திரையில் இயக்கத் தொடங்கு</value></data>
+  <data name="SettingsPreferredSubtitles" xml:space="preserve"><value>விருப்ப வசன மொழி</value></data>
+  <data name="SettingsSecondarySubtitles" xml:space="preserve"><value>இரண்டாவது வசன மொழி</value></data>
+  <data name="SettingsSaveHint" xml:space="preserve"><value>மாற்றங்களைச் சேமிக்க “முடிந்தது” என்பதைத் தேர்ந்தெடுக்கவும். மாற்றங்களை நிராகரிக்கச் உரையாடல் பெட்டிக்கு வெளியே கிளிக் செய்யவும்.</value></data>
+  <data name="SettingsSortTitles" xml:space="preserve"><value>தலைப்புகளை வரிசைப்படுத்து</value></data>
+  <data name="SettingsShowTitles" xml:space="preserve"><value>தலைப்புகளைக் காட்டு</value></data>
+  <data name="ActionCopy" xml:space="preserve"><value>நகலெடு</value></data>
+  <data name="ActionCopied" xml:space="preserve"><value>நகலெடுக்கப்பட்டது</value></data>
+  <data name="AuthLinkInstructions" xml:space="preserve"><value>உள்நுழைவை அங்கீகரிக்க, இந்தச் சேவையகத்தில் உள்நுழைந்துள்ள மற்றொரு சாதனத்தில் இந்தக் குறியீட்டை உள்ளிடவும்.</value></data>
+  <data name="AuthShowPassword" xml:space="preserve"><value>கடவுச்சொல்லைக் காட்டு</value></data>
+  <data name="AuthHidePassword" xml:space="preserve"><value>கடவுச்சொல்லை மறை</value></data>
+  <data name="AuthSignupDisabled" xml:space="preserve"><value>இந்தச் சேவையகத்தில் பதிவு செய்ய இயலாது.</value></data>
+  <data name="AuthCopyFailed" xml:space="preserve"><value>குறியீட்டைத் தேர்ந்தெடுத்து நீங்களே நகலெடுக்கவும்.</value></data>
+  <data name="SettingsImport" xml:space="preserve"><value>இறக்குமதி…</value></data>
+  <data name="SettingsExport" xml:space="preserve"><value>ஏற்றுமதி…</value></data>
+  <data name="SettingsApplyImport" xml:space="preserve"><value>இறக்குமதியைப் பயன்படுத்து</value></data>
+  <data name="SettingsSearchHint" xml:space="preserve"><value>இந்தக் கணினியில் 10 தேடல்கள் வரை சேமிக்கப்படும். இதை முடக்கினால் அவை மறைக்கப்படும்.</value></data>
+  <data name="SettingsPosterHint" xml:space="preserve"><value>அத்தியாயங்களின் சிறுபடங்களைக் காண அட்டை அல்லது அகலமான காட்சியைத் தேர்ந்தெடுக்கவும்.</value></data>
+  <data name="SettingsLanguageHint" xml:space="preserve"><value>இயக்கி முதலில் விருப்ப மொழியையும் பிறகு இரண்டாவது மொழியையும் முயற்சிக்கும்.</value></data>
+  <data name="SettingsHistoryHint" xml:space="preserve"><value>இந்த வரிசையை மறைத்தாலும் பார்த்த வரலாறு அப்படியே இருக்கும்.</value></data>
+  <data name="SettingsFilesHint" xml:space="preserve"><value>JSON கோப்பில் சுயவிவர விருப்பங்கள் மட்டுமே மாற்றப்படும்.</value></data>
+  <data name="SettingsSaveAndSync" xml:space="preserve"><value>இந்தச் சுயவிவரத்தின் மாற்றங்களைச் சேமித்து ஒத்திசைக்க “முடிந்தது” என்பதைத் தேர்ந்தெடுக்கவும். மாற்றங்களை நிராகரிக்கச் உரையாடல் பெட்டிக்கு வெளியே கிளிக் செய்யவும்.</value></data>
+  <data name="SettingsReviewImport" xml:space="preserve"><value>இறக்குமதி செய்த விருப்பங்களைப் பயன்படுத்தும் முன் சரிபார்க்கவும்.</value></data>
+  <data name="SettingsSaveFailed" xml:space="preserve"><value>விருப்பங்களைச் சேமிக்க முடியவில்லை. மீண்டும் முயலவும் அல்லது மாற்றங்களை நிராகரிக்கவும்.</value></data>
+  <data name="SettingsExported" xml:space="preserve"><value>விருப்பங்கள் ஏற்றுமதி செய்யப்பட்டன.</value></data>
+  <data name="SettingsInvalidFile" xml:space="preserve"><value>இணக்கமான விருப்பக் கோப்பைத் தேர்ந்தெடுக்கவும்.</value></data>
+  <data name="SettingsFileFailed" xml:space="preserve"><value>கோப்பை அணுக முடியவில்லை. அனுமதிகளைச் சரிபார்த்து மீண்டும் முயலவும்.</value></data>
+  <data name="WindowsStreamingOnly" xml:space="preserve"><value>ஸ்ட்ரீமிங் மட்டும்</value></data>
+  <data name="WindowsSecondSubtitleLocal" xml:space="preserve"><value>இரண்டாவது வரிக்கு உங்கள் சாதனத்தில் உள்ள உரை வடிவ வசனக் கோப்பைப் பயன்படுத்தவும்.</value></data>
+  <data name="WindowsSecondSubtitleFailed" xml:space="preserve"><value>இரண்டாவது வசனத்தை ஏற்ற முடியவில்லை. வேறு உரைக் கோப்பைத் தேர்ந்தெடுக்கவும்.</value></data>
+  <data name="WindowsInvalidPort" xml:space="preserve"><value>1 முதல் 65535 வரையிலான போர்ட் எண்ணை உள்ளிடவும்.</value></data>
+  <data name="WindowsInvalidFileIndex" xml:space="preserve"><value>0 அல்லது அதற்கு மேற்பட்ட முழு எண்ணை உள்ளிடவும்.</value></data>
+  <data name="WindowsAddDownload" xml:space="preserve"><value>பதிவிறக்கத்தைச் சேர்</value></data>
+  <data name="ThemeAmber" xml:space="preserve"><value>அம்பர்</value></data>
+  <data name="ThemeCrimson" xml:space="preserve"><value>கிரிம்சன்</value></data>
+  <data name="ThemeOcean" xml:space="preserve"><value>கடல் நீலம்</value></data>
+  <data name="ThemeRose" xml:space="preserve"><value>ரோஸ்</value></data>
+  <data name="ThemeViolet" xml:space="preserve"><value>வயலட்</value></data>
+  <data name="ThemeJade" xml:space="preserve"><value>ஜேடு</value></data>
+  <data name="SettingsContinueWatchingResumePromptDescription" xml:space="preserve"><value>பிளேயரிலிருந்து வெளியேறிய பிறகு பயன்பாட்டைத் திறக்கும்போது, விட்ட இடத்திலிருந்து தொடர ஒரு பாப்அப்பைக் காட்டு.</value></data>
+  <data name="SettingsContinueWatchingBlurNextUpDescription" xml:space="preserve"><value>கதை வெளிப்பாடுகளைத் தவிர்க்க, தொடர்ந்து பார்ப்பதில் பார்க்காத எபிசோடுகளின் சிறுபடங்களை மங்கலாக்கவும்.</value></data>
+  <data name="SettingsContinueWatchingShowUnairedNextUpDescription" xml:space="preserve"><value>ஒளிபரப்பாகும் முன்பே வரவிருக்கும் எபிசோடுகளை தொடர்ந்து பார்ப்பதில் சேர்க்கவும்.</value></data>
+  <data name="SettingsContinueWatchingShowPremieresDescription" xml:space="preserve"><value>நூலகத்தில் உள்ள புதிய தொடர்களின் முதல் அத்தியாயத்தைத் தொடர்ந்து பார்க்கும் பகுதியில் காட்டு.</value></data>
+  <data name="SettingsContinueWatchingUpNextDescription" xml:space="preserve"><value>அதிக தூரம் பார்த்த எபிசோடை அடிப்படையாகக் கொண்டு அடுத்த எபிசோடைக் காட்டவும். மீண்டும் பார்ப்பதற்கு இதை முடக்கினால், சமீபத்தில் பார்த்த எபிசோடு பயன்படுத்தப்படும்.</value></data>
+  <data name="SettingsContinueWatchingUseEpisodeThumbnailsDescription" xml:space="preserve"><value>கிடைக்கும்போது எபிசோடு சிறுபடங்களுக்கு முன்னுரிமை கொடு.</value></data>
+  <data name="SettingsPlaybackSubtitleUseForcedDescription" xml:space="preserve"><value>ஒலி வசன மொழியுடன் பொருந்தும்போது கட்டாய வசன வரிகளுக்கு முன்னுரிமை கொடு; கிடைக்காவிட்டால் எதையும் தேர்ந்தெடுக்க வேண்டாம்.</value></data>
+  <data name="SettingsAppearanceAmoledBlack" xml:space="preserve"><value>AMOLED கருப்பு</value></data>
+  <data name="SettingsContentDiscoveryRecentSearches" xml:space="preserve"><value>சமீபத்திய தேடல்கள்</value></data>
+  <data name="SettingsPlaybackTimeoutSeconds" xml:space="preserve"><value>%1$s வி</value></data>
+  <data name="ComposeAuthLinkCreatingCode" xml:space="preserve"><value>குறியீட்டை உருவாக்குகிறது…</value></data>
+  <data name="ComposeAuthLinkWaiting" xml:space="preserve"><value>அனுமதிக்காகக் காத்திருக்கிறது…</value></data>
+  <data name="ComposeAuthLinkSigningIn" xml:space="preserve"><value>உள்நுழைகிறது…</value></data>
+  <data name="WindowsDownloadAdded" xml:space="preserve"><value>பதிவிறக்கங்களில் சேர்க்கப்பட்டது</value></data>
+  <data name="AddonsEmptySubtitle" xml:space="preserve"><value>Nuvio-வில் பட்டியல்கள், மெட்டாடேட்டா, ஸ்ட்ரீம்கள் அல்லது வசன வரிகளை ஏற்ற, manifest URL-ஐச் சேர்க்கவும்.</value></data>
+  <data name="AddonsBadgeDisabled" xml:space="preserve"><value>முடக்கப்பட்டது</value></data>
+  <data name="AddonsDeleteConfirmTitle" xml:space="preserve"><value>துணைநிரலை நீக்கவா?</value></data>
+  <data name="PartyStartAction" xml:space="preserve"><value>ஒன்றாகப் பார்க்கும் அறையைத் தொடங்கு</value></data>
+  <data name="PartyCodeLabel" xml:space="preserve"><value>அறைக் குறியீடு</value></data>
+  <data name="PartyJoinAction" xml:space="preserve"><value>சேர்</value></data>
+  <data name="PartyChatPlaceholder" xml:space="preserve"><value>செய்தி</value></data>
+  <data name="PartyEnd" xml:space="preserve"><value>அனைவருக்கும் முடி</value></data>
+  <data name="PartyEndTitle" xml:space="preserve"><value>ஒன்றாகப் பார்க்கும் அறையை முடிக்கவா?</value></data>
+  <data name="PartyRemoveTitle" xml:space="preserve"><value>%1$s-ஐ அகற்றவா?</value></data>
+  <data name="PartyControlEveryone" xml:space="preserve"><value>இப்போது அனைவரும் பிளேபேக்கைக் கட்டுப்படுத்தலாம்</value></data>
+  <data name="PartyHost" xml:space="preserve"><value>நிர்வாகி</value></data>
+  <data name="PartyYou" xml:space="preserve"><value>நீங்கள்</value></data>
+  <data name="PartyReconnecting" xml:space="preserve"><value>மீண்டும் இணைக்கிறது</value></data>
+  <data name="PartyHostHint" xml:space="preserve"><value>அறையை நடத்த, பிளேயரில் இருந்து தொடங்கவும்.</value></data>
+  <data name="PartyStartDescription" xml:space="preserve"><value>நண்பர்களை அழைக்கவும். ஒவ்வொருவரும் தங்கள் சொந்த ஆதாரத்தில் பார்க்கலாம்; அனைவரும் ஒரே நேரத்தில் ஒத்திசைவாக இருப்பார்கள்.</value></data>
+  <data name="PartyJoinDescription" xml:space="preserve"><value>நண்பர் பகிர்ந்த 6 எழுத்துக் குறியீட்டை உள்ளிடவும்.</value></data>
+  <data name="ActionYes" xml:space="preserve"><value>ஆம்</value></data>
+  <data name="AudioSyncSettingTitle" xml:space="preserve"><value>வசனங்களை ஒலியுடன் ஒத்திசை</value></data>
+  <data name="ServersEmpty" xml:space="preserve"><value>இதுவரை சேவையகங்கள் இணைக்கப்படவில்லை.</value></data>
+  <data name="ServersAddDescription" xml:space="preserve"><value>சேவையக முகவரி மற்றும் %1$s பயனருடன் உள்நுழையவும்.</value></data>
+  <data name="ServersSignInSubtitle" xml:space="preserve"><value>உள்நுழைய சேவையக முகவரியையும் %1$s பயனரையும் உள்ளிடவும். உங்கள் கடவுச்சொல் உள்நுழைவதற்காக மட்டுமே பயன்படுத்தப்படும்.</value></data>
+  <data name="ServersRemove" xml:space="preserve"><value>சேவையகத்தை அகற்றவும்</value></data>
+  <data name="ServersRemoveConfirmTitle" xml:space="preserve"><value>இந்தச் சேவையகத்தை அகற்றவா?</value></data>
+  <data name="ServersRemoveConfirmMessage" xml:space="preserve"><value>இந்தச் சாதனத்தில் %1$s-இலிருந்து வெளியேறுவீர்கள். எப்போது வேண்டுமானாலும் மீண்டும் சேர்க்கலாம்.</value></data>
+  <data name="ServersErrorAddress" xml:space="preserve"><value>சரியான சேவையக முகவரியை உள்ளிடவும்.</value></data>
+  <data name="ServersErrorAuth" xml:space="preserve"><value>பயனர்பெயர் அல்லது கடவுச்சொல் தவறானது.</value></data>
+  <data name="ServersErrorUnreachable" xml:space="preserve"><value>சேவையகத்தை அணுக முடியவில்லை.</value></data>
+  <data name="ServersErrorFailed" xml:space="preserve"><value>சேவையகத்துடன் இணைக்க முடியவில்லை.</value></data>
+  <data name="ServersFailureUnsupported" xml:space="preserve"><value>இந்த உருப்படியைச் சேவையகம் ஆதரிக்கவில்லை.</value></data>
+  <data name="ServersSignInAgain" xml:space="preserve"><value>மீண்டும் உள்நுழைக</value></data>
+  <data name="WindowsServersToken" xml:space="preserve"><value>Plex சேவையக டோக்கன்</value></data>
+  <data name="WindowsServersTokenHint" xml:space="preserve"><value>Plex சேவையக முகவரியையும் டோக்கனையும் உள்ளிடவும். டோக்கன் இந்தக் கணினியில் சேமிக்கப்படும்.</value></data>
+  <data name="WindowsServersSiloHint" xml:space="preserve"><value>பல சுயவிவரங்கள் இருந்தால் சரியான Silo சுயவிவரப் பெயரை உள்ளிடவும்.</value></data>
+  <data name="WindowsServersPin" xml:space="preserve"><value>தேவைப்பட்டால் சுயவிவர PIN</value></data>
+  <data name="WindowsServersEmptyFolder" xml:space="preserve"><value>இந்த நூலகத்தில் இயக்கக்கூடிய உருப்படிகள் இல்லை.</value></data>
+  <data name="WindowsServersType" xml:space="preserve"><value>சேவையக வகை</value></data>
+  <data name="WindowsServersStorage" xml:space="preserve"><value>சேவையகப் பட்டியலைப் படிக்கவோ சேமிக்கவோ முடியவில்லை.</value></data>
+  <data name="WindowsDelayHint" xml:space="preserve"><value>நேர்மறை மதிப்புகள் வசனங்களைத் தாமதமாகக் காட்டும்.</value></data>
+  <data name="WindowsTimingReference" xml:space="preserve"><value>நேரக் குறிப்பு</value></data>
+  <data name="WindowsAutoReference" xml:space="preserve"><value>தானியக்கம் · முதலில் உள்ளமைந்த வசனங்கள், பின் பேச்சு</value></data>
+  <data name="WindowsSpeechReference" xml:space="preserve"><value>தேர்ந்தெடுத்த ஒலித் தடத்தில் உள்ள பேச்சு</value></data>
+  <data name="WindowsSpeechModel" xml:space="preserve"><value>பேச்சு மாதிரி</value></data>
+  <data name="WindowsSpeechHint" xml:space="preserve"><value>ஒலி இந்தச் சாதனத்திலேயே இருக்கும். உரை வசனங்களுடன் உள்ளூர் வீடியோவைப் பயன்படுத்தவும்.</value></data>
+  <data name="WindowsMonitoringHint" xml:space="preserve"><value>இரண்டு நிமிடங்களுக்கு ஒருமுறை பேச்சு சரியாகப் பொருந்தினால் தாமதம் சரிசெய்யப்படும். கைமுறை மாற்றங்கள் கண்காணிப்பை நிறுத்தும்.</value></data>
+  <data name="WindowsStartMonitoring" xml:space="preserve"><value>இயக்கும்போது பேச்சுடன் ஒத்திசை</value></data>
+  <data name="WindowsStopMonitoring" xml:space="preserve"><value>பேச்சு ஒத்திசைவை நிறுத்து</value></data>
+  <data name="WindowsFindTiming" xml:space="preserve"><value>நேரத்தைக் கண்டறி</value></data>
+  <data name="WindowsApplyTiming" xml:space="preserve"><value>நேரத்தைப் பயன்படுத்து</value></data>
+  <data name="WindowsTracksRequired" xml:space="preserve"><value>முதலில் ஒலியையும் முதன்மை உரை வசனங்களையும் தேர்ந்தெடுக்கவும்.</value></data>
+  <data name="WindowsNoMatch" xml:space="preserve"><value>நம்பகமான பொருத்தம் இல்லை. வேறு குறிப்பைத் தேர்ந்தெடுக்கவும் அல்லது தாமதத்தை மாற்றவும்.</value></data>
+  <data name="WindowsWithinTolerance" xml:space="preserve"><value>வேறுபாடு 100 மி.வி.க்குள் உள்ளது. நேரம் மாறவில்லை.</value></data>
+  <data name="WindowsFileAccessFailed" xml:space="preserve"><value>உள்ளூர் ஊடகம் மற்றும் பேச்சு மாதிரிக்கான கோப்பு அனுமதிகளைச் சரிபார்த்து மீண்டும் முயலவும்.</value></data>
+  <data name="WindowsTimingCopy" xml:space="preserve"><value>மாற்றங்களைத் தற்காலிக எளிய உரை நகலில் பயன்படுத்து.</value></data>
+  <data name="WindowsTimingConfidence" xml:space="preserve"><value>நம்பகத்தன்மை</value></data>
+  <data name="WindowsTrackChanged" xml:space="preserve"><value>தடம் மாறியுள்ளது. மீண்டும் முயலவும்.</value></data>
+  <data name="WindowsGuests" xml:space="preserve"><value>விருந்தினர்கள்</value></data>
+  <data name="WindowsVoice" xml:space="preserve"><value>குரல் அரட்டை</value></data>
+  <data name="WindowsJoinMuted" xml:space="preserve"><value>மைக் அணைத்து இணையவும்</value></data>
+  <data name="WindowsLeaveVoice" xml:space="preserve"><value>குரல் அரட்டையிலிருந்து வெளியேறு</value></data>
+  <data name="WindowsUnmuteMic" xml:space="preserve"><value>மைக்கை இயக்கு</value></data>
+  <data name="WindowsListen" xml:space="preserve"><value>அறையின் குரலைக் கேள்</value></data>
+  <data name="WindowsSilence" xml:space="preserve"><value>ஒலி மற்றும் மைக்கை அணை</value></data>
+  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>உங்கள் சுயவிவரப் பெயரும் பகிரும் தகவலும் அறையில் தெரியும்.</value></data>
+  <data name="WindowsVoiceOffline" xml:space="preserve"><value>குரல் இணைப்பு துண்டிக்கப்பட்டது. மைக் அல்லது இணைப்பைச் சரிபார்த்து மீண்டும் இணையவும்.</value></data>
+  <data name="WindowsVoiceHint" xml:space="preserve"><value>மற்ற Windows பயனர்களின் குரலைக் கேளுங்கள். இயக்கும் வரை மைக் அணைந்திருக்கும்.</value></data>
+  <data name="WindowsAddonTrust" xml:space="preserve"><value>நம்பகமான துணை நிரலைத் தேர்ந்தெடுக்கவும். இயக்கப்பட்ட வழங்குநர்கள் தேடல்கள், திறந்த தலைப்புகள் மற்றும் அடுத்த அத்தியாயத்தைத் தேர்வுசெய்யப் பயன்படும் சமீபத்தில் பார்த்த தொடர்களைப் பெறுவார்கள்.</value></data>
+  <data name="WindowsMoveFirst" xml:space="preserve"><value>முதலிடத்திற்கு நகர்த்து</value></data>
+  <data name="WindowsDisable" xml:space="preserve"><value>முடக்கு</value></data>
+  <data name="WindowsEnable" xml:space="preserve"><value>இயக்கு</value></data>
+  <data name="WindowsRepositories" xml:space="preserve"><value>செருகுநிரல் களஞ்சியங்கள்</value></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>களஞ்சியத்தை நிறுவ சுயவிவர மெனுவில் செருகுநிரல்களைத் திறக்கவும்.</value></data>
+  <data name="WindowsAddonError" xml:space="preserve"><value>சேமித்த துணை நிரலைப் புதுப்பிக்க முடியவில்லை. உள்ளகச் சேமிப்பகத்தைச் சரிபார்த்து மீண்டும் முயலவும்.</value></data>
+  <data name="WindowsTimingMatches" xml:space="preserve"><value>பொருத்தங்கள்</value></data>
 </root>

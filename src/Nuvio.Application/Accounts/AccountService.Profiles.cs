@@ -63,7 +63,7 @@ public sealed partial class AccountService
             var result = await active.Connection.VerifyPinAsync(profile.ProfileIndex, currentPin!, ct).ConfigureAwait(false);
             if (!result.Unlocked)
                 throw new AccountException(result.RetryAfterSeconds > 0
-                    ? $"Try again in {result.RetryAfterSeconds} seconds." : "Incorrect profile PIN.");
+                    ? $"Try again in {result.RetryAfterSeconds} seconds." : "Incorrect profile PIN.") { PinRejected = true };
         }
         ct.ThrowIfCancellationRequested();
         // A timeout may follow an accepted write. No previous profile can unlock a slot until reloaded.

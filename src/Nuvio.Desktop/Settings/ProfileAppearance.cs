@@ -14,14 +14,14 @@ internal static class ProfileAppearance
         var palette = PaletteFor(theme);
         var background = ColorOf(settings.Amoled ? 0 : palette.Surface);
         var accent = ColorOf(palette.Accent);
-        var foreground = ColorOf(palette.LightText ? 0xFFFFFF : 0x111111);
+        var foreground = ContrastInk(accent);
         Set("Surface", background);
         Set("ElevatedSurface", ColorOf(palette.Elevated));
         Set("PosterSurface", ColorOf(palette.Card));
         Set("Accent", accent);
         Set("AccentForeground", foreground);
-        Set("Selection", theme == ProfileTheme.White ? ColorOf(0xF5F7F8) : accent);
-        Set("SelectionForeground", theme == ProfileTheme.White ? ColorOf(0x0D0D0F) : foreground);
+        Set("Selection", accent);
+        Set("SelectionForeground", foreground);
         return background;
     }
 
@@ -35,21 +35,35 @@ internal static class ProfileAppearance
 
     private static Color ColorOf(int rgb) => Color.FromArgb(255, (byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb);
 
-    private readonly record struct Palette(int Accent, int Surface, int Elevated, int Card, bool LightText = false);
+    // Compare both inks using linear sRGB. Profile accents are also used for selected badges.
+    private static Color ContrastInk(Color background)
+    {
+        static double Linear(byte channel)
+        {
+            var c = channel / 255d;
+            return c <= 0.04045 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
+        }
+        var luminance = 0.2126 * Linear(background.R) + 0.7152 * Linear(background.G) + 0.0722 * Linear(background.B);
+        var white = 1.05 / (luminance + 0.05);
+        var black = (luminance + 0.05) / 0.05;
+        return ColorOf(white > black ? 0xFFFFFF : 0x000000);
+    }
+
+    private readonly record struct Palette(int Accent, int Surface, int Elevated, int Card);
 
     private static Palette PaletteFor(ProfileTheme theme) => theme switch
     {
-        ProfileTheme.Crimson => new(0xE53935, 0x0D0D0D, 0x1A1A1A, 0x241A1A, true),
-        ProfileTheme.Ocean => new(0x1E88E5, 0x0D0D0F, 0x1A1A1E, 0x1A1F24, true),
-        ProfileTheme.Violet => new(0x8E24AA, 0x0D0D0F, 0x1A1A1E, 0x1F1A24, true),
-        ProfileTheme.Emerald => new(0x43A047, 0x0D0D0D, 0x1A1A1A, 0x1A241A, true),
-        ProfileTheme.Amber => new(0xFB8C00, 0x0F0D0D, 0x1E1A1A, 0x24201A),
-        ProfileTheme.Rose => new(0xD81B60, 0x0D0D0D, 0x1A1A1A, 0x241A1F, true),
-        ProfileTheme.Gold => new(0xE8A91C, 0x0F0E0B, 0x1D1A14, 0x262116),
-        ProfileTheme.Jade => new(0x22D37C, 0x0B0F0D, 0x141D18, 0x16251D),
-        ProfileTheme.RoseGold => new(0xEC70A9, 0x100C0F, 0x1F161D, 0x281A24),
-        ProfileTheme.ArcticBlue => new(0x3185F5, 0x0B0E14, 0x141A24, 0x161E2A, true),
-        ProfileTheme.Graphite => new(0xAAB2BE, 0x0C0D0F, 0x17191D, 0x20242A),
-        _ => new(0xF5F5F5, 0x0D0D0F, 0x151518, 0x202126)
+        ProfileTheme.Crimson => new(0xFF6468, 0x110E11, 0x20191D, 0x302329),
+        ProfileTheme.Ocean => new(0x53B5EF, 0x0B1015, 0x141E27, 0x1E2C38),
+        ProfileTheme.Violet => new(0xC697FF, 0x100E16, 0x1D1928, 0x2B2439),
+        ProfileTheme.Emerald => new(0x68C784, 0x0C120F, 0x16221B, 0x203027),
+        ProfileTheme.Amber => new(0xFFA438, 0x120F0C, 0x221C15, 0x30291E),
+        ProfileTheme.Rose => new(0xFF719F, 0x120D11, 0x22181F, 0x32222D),
+        ProfileTheme.Gold => new(0xEBC05A, 0x12100B, 0x221D13, 0x30291C),
+        ProfileTheme.Jade => new(0x46D8AA, 0x0A1211, 0x142220, 0x1C302D),
+        ProfileTheme.RoseGold => new(0xEFAE9D, 0x130F10, 0x231B1C, 0x332629),
+        ProfileTheme.ArcticBlue => new(0x80A8FF, 0x0C0F16, 0x171D2A, 0x202B3E),
+        ProfileTheme.Graphite => new(0xB8C1CE, 0x0E1013, 0x1B1E23, 0x272C33),
+        _ => new(0xF4F6FA, 0x0D0F14, 0x191D26, 0x252B37)
     };
 }

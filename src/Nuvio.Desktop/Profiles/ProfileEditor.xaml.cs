@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
+using Nuvio.Application.Accounts;
 using Nuvio.Application.Localization;
 using Nuvio.Domain.Accounts;
 
@@ -30,16 +31,20 @@ public sealed partial class ProfileEditor : ContentDialog
     }
 
     private readonly AccountProfile? profile;
+    private readonly ProfilePickerViewModel model;
     private readonly string server;
     private Operation Action => (ActionPicker.SelectedItem as Choice)?.Kind ?? Operation.Identity;
     internal event Action<string?, string?>? PreviewBackground;
 
-    internal ProfileEditor(AccountProfile? profile, IReadOnlyList<ProfileAvatar> avatars, string server)
+    internal ProfileEditor(AccountProfile? profile, ProfilePickerViewModel model)
     {
         this.profile = profile;
-        this.server = server;
+        this.model = model;
+        server = model.Server;
+        var avatars = model.Avatars;
         InitializeComponent();
-        Title = profile == null ? UiStrings.Current[LabelKey.ComposeProfileAddProfile] : $"Manage {profile.Name}";
+        Title = profile == null ? UiStrings.Current[LabelKey.ComposeProfileAddProfile] :
+            $"{UiStrings.Current[LabelKey.ProfileEditEditTitle]} · {profile.Name}";
         PrimaryButtonText = profile == null ? UiStrings.Current[LabelKey.ProfileCreateProfile] : UiStrings.Current[LabelKey.CollectionsEditorSaveChanges];
         ProfileName.Text = profile?.Name ?? "";
         CurrentPin.Visibility = Visible(profile?.PinEnabled == true);
@@ -66,8 +71,9 @@ public sealed partial class ProfileEditor : ContentDialog
 
         var colors = new List<Tint>
         {
-            new("Blue", "#1E88E5"), new("Teal", "#26A69A"), new("Green", "#66BB6A"),
-            new("Amber", "#FFB300"), new("Coral", "#EF5350"), new("Violet", "#AB70ED"), new("Pink", "#EC407A")
+            new("Blue", "#1E88E5"), new("Teal", "#26A69A"), new(UiStrings.Current[LabelKey.WindowsGreen], "#66BB6A"),
+            new(UiStrings.Current[LabelKey.ThemeAmber], "#FFB300"), new("Coral", "#EF5350"),
+            new(UiStrings.Current[LabelKey.ThemeViolet], "#AB70ED"), new("Pink", "#EC407A")
         };
         var selected = colors.FindIndex(c => c.Hex.Equals(profile?.AvatarColorHex, StringComparison.OrdinalIgnoreCase));
         if (selected < 0 && profile != null && new ProfileIdentity("", profile.AvatarColorHex).HasValidColor)
@@ -142,7 +148,7 @@ public sealed partial class ProfileEditor : ContentDialog
             backdrop?.Image, backdrop?.Reset == true);
     }
 
-    private void Validate(ContentDialog sender, ContentDialogButtonClickEventArgs args)
+    private async void Validate(ContentDialog sender, ContentDialogButtonClickEventArgs args)
     {
         var message = Action switch
         {
@@ -154,14 +160,41 @@ public sealed partial class ProfileEditor : ContentDialog
             _ when profile?.PinEnabled == true && !AccountProfile.IsPin(CurrentPin.Password) => "Enter the current four-digit PIN.",
             _ => null
         };
-        if (message == null) return;
-        args.Cancel = true;
+        if (message != null)
+        {
+            args.Cancel = true;
+            ShowError(message);
+            return;
+        }
+
+        var deferral = args.GetDeferral();
+        Error.Visibility = Visibility.Collapsed;
+        Saving.Visibility = Visibility.Visible;
+        Fields.IsHitTestVisible = false;
+        try { await ApplyAsync(); }
+        catch (AccountException rejected) when (rejected.PinRejected)
+        {
+            args.Cancel = true;
+            ShowError(rejected.Message);
+        }
+        finally
+        {
+            Fields.IsHitTestVisible = true;
+            Saving.Visibility = Visibility.Collapsed;
+            deferral.Complete();
+        }
+        if (args.Cancel && IsLoaded) CurrentPin.Focus(FocusState.Keyboard);
+    }
+
+    private void ShowError(string message)
+    {
         Error.Text = message;
         Error.Visibility = Visibility.Visible;
         DesktopMotion.Reveal(Error);
+        Error.StartBringIntoView();
     }
 
-    internal Task ApplyAsync(ProfilePickerViewModel model)
+    private Task ApplyAsync()
     {
         var current = CurrentPin.Password;
         var next = NewPin.Password;

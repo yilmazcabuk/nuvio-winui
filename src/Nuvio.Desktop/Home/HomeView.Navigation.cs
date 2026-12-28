@@ -34,7 +34,14 @@ public sealed partial class HomeView
         Grid.SetColumn(Avatar, side ? 0 : 1);
         Avatar.VerticalAlignment = side ? VerticalAlignment.Top : VerticalAlignment.Center;
         Avatar.Margin = side ? new Thickness(0, 31, 0, 0) : default;
-        Library.Margin = side ? new Thickness(95, 52, 25, 0) : new Thickness(24, 88, 24, 0);
+        var shortWindow = ActualHeight < 460;
+        Library.Margin = side ? new Thickness(95, shortWindow ? 12 : 52, 25, 0)
+            : new Thickness(16, shortWindow ? 68 : 88, 16, 0);
+        PageTitle.Visibility = shortWindow && active == SearchTab ? Visibility.Collapsed : Visibility.Visible;
+        if (active != HomeTab)
+            Full.Margin = new Thickness(0, 10, 12, 0);
+        else if (Front.ActualWidth > 0)
+            ResizeHome(Front.ActualWidth, Front.ActualHeight);
 
         var tint = (SolidColorBrush)Resources["NavigationSelection"];
         tint.Color = ((SolidColorBrush)Brush("Accent")).Color;
@@ -78,31 +85,36 @@ public sealed partial class HomeView
             LibraryIcon.Width = LibraryIcon.Height = size;
         AvatarIcon.Width = AvatarIcon.Height = side ? 32 : icon;
         Avatar.Height = HomeTab.Height = SearchTab.Height = LibraryTab.Height = side ? 38 : icon + 12;
-        var width = side ? 38 : icon + 20 + (expand ? 64 : 0);
-        if (navigationTarget != width) SetTabWidth(width, expand);
+        var labelWidth = ActualWidth >= 760 ? 104 : 68;
+        var width = side ? 38 : icon + 20 + (expand ? labelWidth : 0);
+        if (navigationTarget != width) SetTabWidth(width, expand, labelWidth);
         UpdateNavigationSurface();
     }
 
-    private void SetTabWidth(double width, bool expand)
+    private void SetTabWidth(double width, bool expand, double labelWidth)
     {
-        // Only animate the 64px label reveal. Resizes and sidebar transitions settle immediately.
-        var animate = Math.Abs(width - navigationTarget) == 64 && IsLoaded && DesktopMotion.Enabled;
-        var fraction = Math.Clamp((HomeTab.ActualWidth - Math.Min(navigationTarget, width)) / 64, 0, 1);
+        // Only animate a label reveal. Resizes and sidebar transitions settle immediately.
+        var animate = Math.Abs(width - navigationTarget) == labelWidth && IsLoaded && DesktopMotion.Enabled;
+        var fraction = Math.Clamp((HomeTab.ActualWidth - Math.Min(navigationTarget, width)) / labelWidth, 0, 1);
         navigationTarget = width;
         var from = HomeTab.ActualWidth;
         navigationMotion?.Stop();
         navigationMotion = null;
         var buttons = new[] { HomeTab, SearchTab, LibraryTab, Avatar };
-        var labels = new[] { HomeLabel, SearchLabel, LibraryLabel, SettingsLabel };
+        var labels = new[] { HomeLabel, SearchLabel, LibraryLabel, ProfileLabel };
         foreach (var button in buttons) button.Width = width;
-        foreach (var label in labels) label.Visibility = expand || animate ? Visibility.Visible : Visibility.Collapsed;
+        foreach (var label in labels)
+        {
+            label.MaxWidth = labelWidth;
+            label.Visibility = expand || animate ? Visibility.Visible : Visibility.Collapsed;
+        }
         if (!animate) return;
 
         var transition = navigationMotion = new Storyboard();
         foreach (var button in buttons) Add(button, "Width", from, width);
         foreach (var label in labels)
         {
-            Add(label, "MaxWidth", 64 * fraction, expand ? 64 : 0);
+            Add(label, "MaxWidth", labelWidth * fraction, expand ? labelWidth : 0);
             Add(label, "Opacity", fraction, expand ? 1 : 0);
         }
         transition.Completed += (_, _) =>

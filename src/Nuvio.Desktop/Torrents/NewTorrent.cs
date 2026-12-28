@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml.Controls;
 using Nuvio.Application.Downloads;
+using Nuvio.Application.Localization;
 using Nuvio.Domain.Torrents;
 
 namespace Nuvio.Desktop.Downloads;
@@ -21,17 +22,15 @@ public sealed partial class DownloadsView
             }
         };
         var form = new StackPanel { Spacing = 12, Children = { title, url, index, stream, consent } };
-        if (!await ConfirmAsync("Peer-to-peer video", new ScrollViewer { Content = form }, "Continue")) return;
         int? selected = null;
-        if (index.Text.Trim().Length != 0)
+        if (!await ConfirmAsync("Peer-to-peer video", form, "Continue", () =>
         {
+            if (string.IsNullOrWhiteSpace(index.Text)) return null;
             if (!int.TryParse(index.Text, out var number) || number < 0)
-            {
-                Report(new DownloadException("The first file is 0. Enter a whole number."));
-                return;
-            }
+                return (index, UiStrings.Current[LabelKey.WindowsInvalidFileIndex]);
             selected = number;
-        }
+            return null;
+        })) return;
         var source = new TorrentSource(url.Text.Trim(), selected);
         Execute(async ct =>
         {

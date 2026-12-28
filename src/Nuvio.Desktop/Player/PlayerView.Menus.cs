@@ -58,6 +58,7 @@ public sealed partial class PlayerView
         _resolution = null;
         PanelRows.Children.Clear();
         _trackRows = null;
+        _secondLineStatus = null;
         AlignmentHost.Content = null;
         AlignmentHost.Visibility = Visibility.Collapsed;
         PanelCard.Visibility = Visibility.Visible;
@@ -79,13 +80,15 @@ public sealed partial class PlayerView
         _operation = null;
         _panelAnimation?.Stop();
         _trackRows = null;
+        _secondLineStatus = null;
         _resolution = null;
         PanelRows.Children.Clear();
         AlignmentHost.Content = null;
         Modal.Visibility = Visibility.Collapsed;
         if (_detached) return;
         Reveal();
-        if (_returnTo?.Focus(FocusState.Keyboard) != true) Focus(FocusState.Programmatic);
+        if (Recovery.Visibility == Visibility.Visible) FocusRecovery();
+        else if (_returnTo?.Focus(FocusState.Keyboard) != true) Focus(FocusState.Programmatic);
         _returnTo = null;
     }
 

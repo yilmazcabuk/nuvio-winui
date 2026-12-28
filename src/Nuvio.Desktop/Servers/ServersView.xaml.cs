@@ -2,6 +2,7 @@ using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Nuvio.Application.Localization;
 using Nuvio.Application.Servers;
 using Nuvio.Domain.Servers;
 using global::Windows.System;
@@ -12,8 +13,9 @@ namespace Nuvio.Desktop.Servers;
 public sealed partial class ServersView : UserControl, IBackTarget
 {
     private readonly ServerService service;
-    private readonly List<ServerItem> trail = [];
-    private readonly List<ServerRow> rows = [];
+    private ServerItem[] trail = [];
+    private readonly System.Collections.ObjectModel.ObservableCollection<ServerRow> rows = [];
+    private Func<Task>? retry;
     private CancellationTokenSource? work;
     private ServerIdentity? selected;
     private string? next;
@@ -26,6 +28,9 @@ public sealed partial class ServersView : UserControl, IBackTarget
     {
         this.service = service;
         InitializeComponent();
+        JellyfinHint.Text = UiStrings.Current.Format(LabelKey.ServersAddDescription, "Jellyfin");
+        EmbyHint.Text = UiStrings.Current.Format(LabelKey.ServersAddDescription, "Emby");
+        Browser.ItemsSource = rows;
         TypePicker.ItemsSource = Enum.GetNames<ServerKind>();
         TypePicker.SelectedIndex = 0;
     }
@@ -33,7 +38,7 @@ public sealed partial class ServersView : UserControl, IBackTarget
     private static Visibility Show(bool value) => value ? Visibility.Visible : Visibility.Collapsed;
     private ServerKind Kind => (ServerKind)TypePicker.SelectedIndex;
 
-    private async void EnterView(object sender, RoutedEventArgs args) => await LoadAsync();
+    private async void EnterView(object sender, RoutedEventArgs args) => await LoadAsync(null, []);
 
     private void LeaveView(object sender, RoutedEventArgs args)
     {
@@ -41,11 +46,12 @@ public sealed partial class ServersView : UserControl, IBackTarget
         ClearSecrets();
     }
 
-    private async Task RunAsync(Func<CancellationToken, Task> action)
+    private async Task RunAsync(Func<CancellationToken, Task> action, bool repeatable = true)
     {
         if (work != null) return;
         using var owner = new CancellationTokenSource();
         work = owner;
+        retry = null;
         var ct = owner.Token;
         // Keep keyboard Back available while all child controls are disabled.
         Focus(FocusState.Programmatic);
@@ -54,13 +60,25 @@ public sealed partial class ServersView : UserControl, IBackTarget
         Pending.IsIndeterminate = true;
         Form.IsEnabled = Browser.IsEnabled = More.IsEnabled = Forget.IsEnabled = false;
         try { await action(ct); }
-        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            if (repeatable && IsLoaded) OfferRetry();
+        }
         catch (Exception e) when (e is ServerException or IOException or UnauthorizedAccessException or InvalidDataException)
         {
             if (ct.IsCancellationRequested) return;
-            Status.Text = e is ServerException ? e.Message : "Could not read or save this profile’s media servers.";
+            Status.Text = UiStrings.Current[e is ServerException server ? server.Failure switch
+            {
+                ServerFailure.InvalidAddress => LabelKey.ServersErrorAddress,
+                ServerFailure.Rejected when editing && Kind != ServerKind.Plex => LabelKey.ServersErrorAuth,
+                ServerFailure.Expired => LabelKey.ServersSignInAgain,
+                ServerFailure.Profile => LabelKey.WindowsServersSiloHint,
+                ServerFailure.Unsupported => LabelKey.ServersFailureUnsupported,
+                ServerFailure.Offline => LabelKey.ServersErrorUnreachable,
+                _ => LabelKey.ServersErrorFailed
+            } : LabelKey.WindowsServersStorage];
             Status.Visibility = Visibility.Visible;
-            Retry.Visibility = Show(!editing);
+            if (repeatable) OfferRetry();
         }
         finally
         {
@@ -75,72 +93,79 @@ public sealed partial class ServersView : UserControl, IBackTarget
                 else Browser.Focus(FocusState.Programmatic);
             }
         }
+
+        void OfferRetry()
+        {
+            // Capture the exact page or playback request. Never hold a login or replay a destructive operation.
+            retry = () => RunAsync(action);
+            Retry.Visibility = Visibility.Visible;
+        }
     }
 
-    private Task LoadAsync(bool append = false) => RunAsync(ct => BrowseAsync(append, ct));
+    private Task LoadAsync(ServerIdentity? server, ServerItem[] path, string? cursor = null) =>
+        RunAsync(ct => BrowseAsync(server, path, cursor, ct));
 
-    private async Task BrowseAsync(bool append, CancellationToken ct)
+    private async Task BrowseAsync(ServerIdentity? server, ServerItem[] path, string? cursor, CancellationToken ct)
     {
+        // Commit navigation only after the request succeeds so Back can simply cancel slow requests.
+        ServerRow[] page;
+        string? following = null;
+        if (server == null)
+        {
+            var servers = await service.ListAsync(ct);
+            page = servers.Select(s => new ServerRow(s, null)).ToArray();
+        }
+        else
+        {
+            var result = await service.BrowseAsync(server.Id, path.LastOrDefault(), cursor, ct);
+            page = result.Items.Select(item => new ServerRow(null, item)).ToArray();
+            following = result.Next;
+        }
+        ct.ThrowIfCancellationRequested();
+        selected = server;
+        trail = path;
+        next = following;
         editing = false;
         Form.Visibility = Visibility.Collapsed;
         DirectoryPanel.Visibility = Visibility.Visible;
         ConnectPanel.Visibility = Show(selected == null);
         SubtitlePanel.Visibility = Visibility.Visible;
-        Forget.Visibility = Show(selected != null && trail.Count == 0);
-        Heading.Text = trail.LastOrDefault()?.Name ?? selected?.Name ?? "SERVERS";
-        Heading.FontSize = selected == null ? 12.5 : 23;
-        Heading.CharacterSpacing = selected == null ? 92 : 0;
-        Heading.Foreground = (Microsoft.UI.Xaml.Media.Brush)global::Microsoft.UI.Xaml.Application.Current.Resources[
-            selected == null ? "SecondaryText" : "PrimaryText"];
-        Subheading.Text = selected?.ToString() ?? "Choose a saved server or connect a new one.";
-        if (!append)
-        {
-            rows.Clear();
-            Browser.ItemsSource = null;
-            More.Visibility = Visibility.Collapsed;
-        }
-        if (selected == null)
-        {
-            var servers = await service.ListAsync(ct);
-            ct.ThrowIfCancellationRequested();
-            rows.AddRange(servers.Select(s => new ServerRow(s, null)));
-            next = null;
-        }
-        else
-        {
-            var result = await service.BrowseAsync(selected.Id, trail.LastOrDefault(), append ? next : null, ct);
-            ct.ThrowIfCancellationRequested();
-            rows.AddRange(result.Items.Select(item => new ServerRow(null, item)));
-            next = result.Next;
-        }
-        Browser.ItemsSource = rows.ToArray();
+        Forget.Visibility = Show(selected != null && trail.Length == 0);
+        Header.Title = trail.LastOrDefault()?.Name ?? selected?.Name ?? UiStrings.Current[LabelKey.ComposeSettingsPageMediaServers];
+        Subheading.Text = selected?.ToString() ?? "";
+        if (cursor == null) rows.Clear();
+        foreach (var row in page) rows.Add(row);
         SubtitlePanel.Visibility = Show(rows.Count == 0 || selected != null);
         More.Visibility = Show(next != null);
-        if (rows.Count == 0) Subheading.Text = selected == null
-            ? "No servers connected yet."
-            : "No playable items in this library.";
+        if (rows.Count == 0) Subheading.Text = UiStrings.Current[selected == null
+            ? LabelKey.ServersEmpty : LabelKey.WindowsServersEmptyFolder];
     }
 
     private async void Choose(object sender, ItemClickEventArgs args)
     {
         if (work != null || args.ClickedItem is not ServerRow row) return;
-        if (row.Connection != null)
-        {
-            selected = row.Connection;
-            await LoadAsync();
-        }
+        await OpenRowAsync(row);
+    }
+
+    private async Task OpenRowAsync(ServerRow row)
+    {
+        if (row.Connection != null) await LoadAsync(row.Connection, []);
         else if (row.Item is { Playable: false } folder)
-        {
-            trail.Add(folder);
-            await LoadAsync();
-        }
+            await LoadAsync(selected, [.. trail, folder]);
         else if (row.Item is { } item && selected is { } connection)
         {
             await RunAsync(async ct =>
             {
                 var playback = await service.PlayAsync(connection.Id, item, ct);
-                if (ct.IsCancellationRequested || PlayRequested == null) await playback.DisposeAsync();
-                else PlayRequested(playback);
+                if (ct.IsCancellationRequested || PlayRequested == null)
+                {
+                    await playback.DisposeAsync();
+                    return;
+                }
+                // Restore the row before the browser captures the return target for playback.
+                Browser.IsEnabled = true;
+                if (Browser.ContainerFromItem(row) is Control origin) origin.Focus(FocusState.Programmatic);
+                PlayRequested(playback);
             });
         }
     }
@@ -151,19 +176,19 @@ public sealed partial class ServersView : UserControl, IBackTarget
         ClearSecrets();
         Account.Visibility = Show(Kind != ServerKind.Plex);
         Profile.Visibility = Pin.Visibility = Show(Kind == ServerKind.Silo);
-        Secret.Header = Kind == ServerKind.Plex ? "Plex server token" : "Password";
+        Secret.Header = UiStrings.Current[Kind == ServerKind.Plex ? LabelKey.WindowsServersToken : LabelKey.ComposeAuthPassword];
         Hint.Text = Kind switch
         {
-            ServerKind.Plex => "Use a Plex Media Server address and an authorized Plex token. This profile stores the token on this PC.",
-            ServerKind.Silo => "If your Silo account has multiple profiles, enter the exact profile name. Only session tokens are saved on this PC.",
-            _ => "Only the session token is saved on this PC. Sign in again if your server expires the session."
+            ServerKind.Plex => UiStrings.Current[LabelKey.WindowsServersTokenHint],
+            ServerKind.Silo => UiStrings.Current[LabelKey.WindowsServersSiloHint],
+            _ => UiStrings.Current.Format(LabelKey.ServersSignInSubtitle, Kind)
         };
     }
 
     private void NewConnection(object sender, RoutedEventArgs args)
     {
         editing = true;
-        Heading.Text = "Connect a server";
+        Header.Title = UiStrings.Current[LabelKey.ServersSectionAdd];
         if (sender is Button { Tag: string kind } && Enum.TryParse<ServerKind>(kind, out var selectedKind))
             TypePicker.SelectedIndex = (int)selectedKind;
         DirectoryPanel.Visibility = Status.Visibility = Retry.Visibility = Visibility.Collapsed;
@@ -176,13 +201,13 @@ public sealed partial class ServersView : UserControl, IBackTarget
         if (work != null) return;
         var login = new ServerLogin(Kind, Address.Text, Account.Text, Secret.Password, Profile.Text, Pin.Password);
         ClearSecrets();
-        await RunAsync(async ct =>
-        {
-            var connection = await service.ConnectAsync(login, ct);
-            ct.ThrowIfCancellationRequested();
-            selected = connection;
-            await BrowseAsync(false, ct);
-        });
+        ServerIdentity? connection = null;
+        await RunAsync(async ct => connection = await service.ConnectAsync(login, ct), repeatable: false);
+        if (connection == null || !IsLoaded) return;
+        editing = false;
+        Form.Visibility = Visibility.Collapsed;
+        DirectoryPanel.Visibility = Visibility.Visible;
+        await LoadAsync(connection, []);
     }
 
     private void ClearSecrets() => Secret.Password = Pin.Password = "";
@@ -192,34 +217,48 @@ public sealed partial class ServersView : UserControl, IBackTarget
         if (selected == null || work != null) return;
         var dialog = new ContentDialog
         {
-            XamlRoot = XamlRoot, Title = "Forget this server?", Content = "This removes its saved session from this profile on this PC.",
-            PrimaryButtonText = "Forget", CloseButtonText = "Cancel", DefaultButton = ContentDialogButton.Close
+            XamlRoot = XamlRoot, Title = UiStrings.Current[LabelKey.ServersRemoveConfirmTitle],
+            Content = UiStrings.Current.Format(LabelKey.ServersRemoveConfirmMessage, selected.Name),
+            PrimaryButtonText = UiStrings.Current[LabelKey.ServersRemove], CloseButtonText = UiStrings.Current[LabelKey.ActionCancel],
+            DefaultButton = ContentDialogButton.Close
         };
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary || !IsLoaded || selected == null) return;
+        if (await dialog.ShowDismissibleAsync() != ContentDialogResult.Primary || !IsLoaded || selected == null) return;
+        bool removed = false;
         await RunAsync(async ct =>
         {
             await service.ForgetAsync(selected.Id, ct);
-            ct.ThrowIfCancellationRequested();
+            removed = true;
+        }, repeatable: false);
+        if (removed && IsLoaded)
+        {
             selected = null;
-            await BrowseAsync(false, ct);
-        });
+            rows.Clear();
+            Forget.Visibility = More.Visibility = Visibility.Collapsed;
+            await LoadAsync(null, []);
+        }
     }
 
-    private async void RetryRequest(object sender, RoutedEventArgs args) => await LoadAsync();
-    private async void LoadMore(object sender, RoutedEventArgs args) => await LoadAsync(true);
+    private async void RetryRequest(object sender, RoutedEventArgs args)
+    {
+        if (retry != null) await retry();
+    }
+    private async void LoadMore(object sender, RoutedEventArgs args)
+    {
+        if (next != null) await LoadAsync(selected, trail, next);
+    }
 
     public async void GoBack()
     {
-        if (work != null) { work.Cancel(); BackRequested?.Invoke(this, EventArgs.Empty); return; }
-        if (editing) { editing = false; ClearSecrets(); }
-        else if (trail.Count > 0) trail.RemoveAt(trail.Count - 1);
-        else if (selected != null) selected = null;
-        else { BackRequested?.Invoke(this, EventArgs.Empty); return; }
-        await LoadAsync();
+        if (work != null) { work.Cancel(); return; }
+        if (editing) { ClearSecrets(); await LoadAsync(null, []); }
+        else if (trail.Length > 0) await LoadAsync(selected, trail[..^1]);
+        else if (selected != null) await LoadAsync(null, []);
+        else BackRequested?.Invoke(this, EventArgs.Empty);
     }
 
     private void Navigate(object sender, KeyRoutedEventArgs args)
     {
+        if (TypePicker.IsDropDownOpen) return;
         bool altLeft = args.Key == VirtualKey.Left &&
             InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Menu).HasFlag(CoreVirtualKeyStates.Down);
         if (!altLeft && args.Key is not (VirtualKey.GoBack or VirtualKey.Escape or VirtualKey.GamepadB) &&
@@ -240,8 +279,16 @@ public sealed record ServerRow(ServerIdentity? Connection, ServerItem? Item)
 {
     public string Label => Connection?.Name ?? Item?.Name ?? "";
     public string Info => Connection is { } server ? $"{server.Kind}   •   {server.Account}"
-        : Item is { Kind: ServerItemKind.Episode } episode ? $"S{episode.Season} E{episode.Number}"
-        : $"{Item?.Kind}   {Item?.Year}".Trim();
+        : Item is { Kind: ServerItemKind.Episode, Season: int season, Number: int episode }
+            ? UiStrings.Current.Format(LabelKey.ComposePlayerEpisodeCodeFull, season, episode)
+            : $"{UiStrings.Current[Item?.Kind switch
+            {
+                ServerItemKind.Library => LabelKey.ComposeNavLibrary,
+                ServerItemKind.Series => LabelKey.MediaSeries,
+                ServerItemKind.Movie => LabelKey.MediaMovie,
+                ServerItemKind.Season => LabelKey.WindowsSeason,
+                _ => LabelKey.StreamsEpisodeFallbackTitle
+            }]}   {Item?.Year}".Trim();
     public string Icon => Connection != null ? "\uE968" : Item?.Playable == true ? "\uE768" : "\uE8B7";
     public override string ToString() => Label;
 }

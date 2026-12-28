@@ -412,4 +412,160 @@
   <data name="SettingsAppearanceDesktopNavigation" xml:space="preserve"><value>Điều hướng trên máy tính</value></data>
   <data name="SettingsAppearanceDesktopNavigationSidebar" xml:space="preserve"><value>Thanh bên</value></data>
   <data name="SettingsAppearanceDesktopNavigationTopBar" xml:space="preserve"><value>Thanh trên cùng</value></data>
+  <data name="WindowsProfileMenu" xml:space="preserve"><value>Menu hồ sơ</value></data>
+  <data name="WindowsFilters" xml:space="preserve"><value>Bộ lọc</value></data>
+  <data name="WindowsLocalResults" xml:space="preserve"><value>Kết quả trên thiết bị</value></data>
+  <data name="WindowsSearchResults" xml:space="preserve"><value>Kết quả tìm kiếm</value></data>
+  <data name="WindowsNewCollection" xml:space="preserve"><value>Bộ sưu tập mới</value></data>
+  <data name="WindowsNewFolder" xml:space="preserve"><value>Thư mục mới</value></data>
+  <data name="WindowsFolder" xml:space="preserve"><value>Thư mục</value></data>
+  <data name="WindowsFavorites" xml:space="preserve"><value>Yêu thích</value></data>
+  <data name="WindowsMoveUp" xml:space="preserve"><value>Di chuyển lên</value></data>
+  <data name="WindowsMoveDown" xml:space="preserve"><value>Di chuyển xuống</value></data>
+  <data name="WindowsAvailableTitles" xml:space="preserve"><value>Phim và danh mục có sẵn</value></data>
+  <data name="WindowsAdd" xml:space="preserve"><value>Thêm</value></data>
+  <data name="WindowsCollectionSaveFailed" xml:space="preserve"><value>Không thể lưu bộ sưu tập. Hãy kiểm tra nội dung và bộ nhớ trên thiết bị.</value></data>
+  <data name="WindowsPlaybackUnavailable" xml:space="preserve"><value>Có nguồn phát cho phim lẻ và phim bộ.</value></data>
+  <data name="WindowsHideHistory" xml:space="preserve"><value>Ẩn khỏi mục Tiếp tục xem</value></data>
+  <data name="WindowsRestoreHistory" xml:space="preserve"><value>Khôi phục vào mục Tiếp tục xem</value></data>
+  <data name="WindowsCloseActions" xml:space="preserve"><value>Đóng menu thao tác</value></data>
+  <data name="WindowsRevealSpoilers" xml:space="preserve"><value>Hiện nội dung tiết lộ cốt truyện</value></data>
+  <data name="WindowsRefreshDetails" xml:space="preserve"><value>Làm mới chi tiết</value></data>
+  <data name="WindowsLibraryFilterFailed" xml:space="preserve"><value>Không thể đặt lại bộ lọc thư viện. Hãy thử lại.</value></data>
+  <data name="WindowsConnectToPlay" xml:space="preserve"><value>Kết nối tiện ích để phát</value></data>
+  <data name="UpdatesSkipVersion" xml:space="preserve"><value>Bỏ qua phiên bản này</value></data>
+  <data name="SettingsRestoreDefaults" xml:space="preserve"><value>Khôi phục mặc định</value></data>
+  <data name="SettingsApplyDefaults" xml:space="preserve"><value>Áp dụng mặc định</value></data>
+  <data name="SettingsProfilePreferences" xml:space="preserve"><value>Tùy chọn hồ sơ</value></data>
+  <data name="SettingsResetGroups" xml:space="preserve"><value>Khôi phục mặc định cho các mục này?</value></data>
+  <data name="SettingsRotateFeatured" xml:space="preserve"><value>Tự chuyển phim nổi bật</value></data>
+  <data name="SettingsRotationInterval" xml:space="preserve"><value>Khoảng thời gian chuyển</value></data>
+  <data name="SettingsMotionPaused" xml:space="preserve"><value>Tạm dừng tự chuyển khi giảm chuyển động.</value></data>
+  <data name="SettingsStartFullscreen" xml:space="preserve"><value>Bắt đầu phát toàn màn hình</value></data>
+  <data name="SettingsPreferredSubtitles" xml:space="preserve"><value>Ngôn ngữ phụ đề ưu tiên</value></data>
+  <data name="SettingsSecondarySubtitles" xml:space="preserve"><value>Ngôn ngữ phụ đề thứ hai</value></data>
+  <data name="SettingsSaveHint" xml:space="preserve"><value>Chọn “Xong” để lưu thay đổi. Nhấp ra ngoài hộp thoại để hủy thay đổi.</value></data>
+  <data name="SettingsSortTitles" xml:space="preserve"><value>Sắp xếp phim</value></data>
+  <data name="SettingsShowTitles" xml:space="preserve"><value>Hiện phim</value></data>
+  <data name="ActionCopy" xml:space="preserve"><value>Sao chép</value></data>
+  <data name="ActionCopied" xml:space="preserve"><value>Đã sao chép</value></data>
+  <data name="AuthLinkInstructions" xml:space="preserve"><value>Để chấp thuận đăng nhập, hãy nhập mã này trên một thiết bị khác đã đăng nhập vào máy chủ này.</value></data>
+  <data name="AuthShowPassword" xml:space="preserve"><value>Hiện mật khẩu</value></data>
+  <data name="AuthHidePassword" xml:space="preserve"><value>Ẩn mật khẩu</value></data>
+  <data name="AuthSignupDisabled" xml:space="preserve"><value>Máy chủ này không cho phép đăng ký.</value></data>
+  <data name="AuthCopyFailed" xml:space="preserve"><value>Chọn mã để sao chép thủ công.</value></data>
+  <data name="SettingsImport" xml:space="preserve"><value>Nhập…</value></data>
+  <data name="SettingsExport" xml:space="preserve"><value>Xuất…</value></data>
+  <data name="SettingsApplyImport" xml:space="preserve"><value>Áp dụng tùy chọn đã nhập</value></data>
+  <data name="SettingsSearchHint" xml:space="preserve"><value>Máy tính này lưu tối đa 10 lượt tìm kiếm. Tắt tùy chọn này sẽ ẩn chúng.</value></data>
+  <data name="SettingsPosterHint" xml:space="preserve"><value>Chọn Thẻ hoặc Rộng để xem hình thu nhỏ của tập phim.</value></data>
+  <data name="SettingsLanguageHint" xml:space="preserve"><value>Trình phát thử ngôn ngữ ưu tiên trước, sau đó đến ngôn ngữ thứ hai.</value></data>
+  <data name="SettingsHistoryHint" xml:space="preserve"><value>Ẩn hàng này vẫn giữ lại lịch sử xem.</value></data>
+  <data name="SettingsFilesHint" xml:space="preserve"><value>Tệp JSON chỉ chuyển tùy chọn hồ sơ.</value></data>
+  <data name="SettingsSaveAndSync" xml:space="preserve"><value>Chọn “Xong” để lưu và đồng bộ các thay đổi của hồ sơ này. Nhấp ra ngoài hộp thoại để hủy thay đổi.</value></data>
+  <data name="SettingsReviewImport" xml:space="preserve"><value>Xem lại các tùy chọn đã nhập trước khi áp dụng.</value></data>
+  <data name="SettingsSaveFailed" xml:space="preserve"><value>Không lưu được tùy chọn. Hãy thử lại hoặc hủy thay đổi.</value></data>
+  <data name="SettingsExported" xml:space="preserve"><value>Đã xuất tùy chọn.</value></data>
+  <data name="SettingsInvalidFile" xml:space="preserve"><value>Chọn tệp tùy chọn tương thích.</value></data>
+  <data name="SettingsFileFailed" xml:space="preserve"><value>Không thể truy cập tệp. Hãy kiểm tra quyền rồi thử lại.</value></data>
+  <data name="WindowsStreamingOnly" xml:space="preserve"><value>Chỉ phát trực tuyến</value></data>
+  <data name="WindowsSecondSubtitleLocal" xml:space="preserve"><value>Dùng tệp phụ đề dạng văn bản trên thiết bị cho dòng thứ hai.</value></data>
+  <data name="WindowsSecondSubtitleFailed" xml:space="preserve"><value>Không thể tải phụ đề thứ hai. Hãy chọn tệp văn bản khác.</value></data>
+  <data name="WindowsInvalidPort" xml:space="preserve"><value>Nhập cổng từ 1 đến 65535.</value></data>
+  <data name="WindowsInvalidFileIndex" xml:space="preserve"><value>Nhập số nguyên từ 0 trở lên.</value></data>
+  <data name="WindowsAddDownload" xml:space="preserve"><value>Thêm lượt tải xuống</value></data>
+  <data name="ThemeAmber" xml:space="preserve"><value>Cam</value></data>
+  <data name="ThemeCrimson" xml:space="preserve"><value>Đỏ thẫm</value></data>
+  <data name="ThemeOcean" xml:space="preserve"><value>Xanh lam</value></data>
+  <data name="ThemeRose" xml:space="preserve"><value>Hồng</value></data>
+  <data name="ThemeViolet" xml:space="preserve"><value>Tím</value></data>
+  <data name="ThemeJade" xml:space="preserve"><value>Ngọc bích</value></data>
+  <data name="SettingsContinueWatchingResumePromptDescription" xml:space="preserve"><value>Hiển thị hộp thoại để tiếp tục từ chỗ đã dừng khi mở lại ứng dụng sau khi thoát khỏi trình phát.</value></data>
+  <data name="SettingsContinueWatchingBlurNextUpDescription" xml:space="preserve"><value>Làm mờ ảnh thu nhỏ tập tiếp theo trong Tiếp tục xem để tránh tiết lộ nội dung.</value></data>
+  <data name="SettingsContinueWatchingShowUnairedNextUpDescription" xml:space="preserve"><value>Bao gồm các tập sắp phát sóng trong Tiếp tục xem trước khi phát sóng.</value></data>
+  <data name="SettingsContinueWatchingShowPremieresDescription" xml:space="preserve"><value>Hiển thị tập đầu tiên của các loạt phim mới từ thư viện của bạn trong Tiếp tục xem.</value></data>
+  <data name="SettingsContinueWatchingUpNextDescription" xml:space="preserve"><value>Hiển thị tập tiếp theo dựa trên tập xa nhất đã xem. Tắt khi xem lại để dùng tập vừa xem gần nhất.</value></data>
+  <data name="SettingsContinueWatchingUseEpisodeThumbnailsDescription" xml:space="preserve"><value>Ưu tiên ảnh thu nhỏ của từng tập phim khi có sẵn</value></data>
+  <data name="SettingsPlaybackSubtitleUseForcedDescription" xml:space="preserve"><value>Ưu tiên phụ đề bắt buộc khi ngôn ngữ âm thanh trùng với ngôn ngữ phụ đề; nếu không có thì không chọn gì cả.</value></data>
+  <data name="SettingsAppearanceAmoledBlack" xml:space="preserve"><value>Đen AMOLED</value></data>
+  <data name="SettingsContentDiscoveryRecentSearches" xml:space="preserve"><value>Các tìm kiếm gần đây</value></data>
+  <data name="SettingsPlaybackTimeoutSeconds" xml:space="preserve"><value>%1$s giây</value></data>
+  <data name="ComposeAuthLinkCreatingCode" xml:space="preserve"><value>Đang tạo mã…</value></data>
+  <data name="ComposeAuthLinkWaiting" xml:space="preserve"><value>Đang chờ phê duyệt…</value></data>
+  <data name="ComposeAuthLinkSigningIn" xml:space="preserve"><value>Đang đăng nhập…</value></data>
+  <data name="WindowsDownloadAdded" xml:space="preserve"><value>Đã thêm vào mục tải xuống</value></data>
+  <data name="AddonsEmptySubtitle" xml:space="preserve"><value>Thêm URL tệp kê khai của tiện ích để Nuvio bắt đầu tải danh mục, siêu dữ liệu, luồng phát hoặc phụ đề.</value></data>
+  <data name="AddonsBadgeDisabled" xml:space="preserve"><value>Đã tắt</value></data>
+  <data name="AddonsDeleteConfirmTitle" xml:space="preserve"><value>Xóa tiện ích?</value></data>
+  <data name="PartyStartAction" xml:space="preserve"><value>Tạo phòng xem chung</value></data>
+  <data name="PartyCodeLabel" xml:space="preserve"><value>Mã phòng</value></data>
+  <data name="PartyJoinAction" xml:space="preserve"><value>Tham gia</value></data>
+  <data name="PartyChatPlaceholder" xml:space="preserve"><value>Tin nhắn</value></data>
+  <data name="PartyEnd" xml:space="preserve"><value>Kết thúc với mọi người</value></data>
+  <data name="PartyEndTitle" xml:space="preserve"><value>Kết thúc phòng xem chung?</value></data>
+  <data name="PartyRemoveTitle" xml:space="preserve"><value>Xóa %1$s?</value></data>
+  <data name="PartyControlEveryone" xml:space="preserve"><value>Hiện tại mọi người đều có thể điều khiển phát lại</value></data>
+  <data name="PartyHost" xml:space="preserve"><value>Chủ phòng</value></data>
+  <data name="PartyYou" xml:space="preserve"><value>Bạn</value></data>
+  <data name="PartyReconnecting" xml:space="preserve"><value>Đang kết nối lại</value></data>
+  <data name="PartyHostHint" xml:space="preserve"><value>Để làm chủ phòng, vui lòng tạo phòng từ trình phát video.</value></data>
+  <data name="PartyStartDescription" xml:space="preserve"><value>Mời bạn bè. Mỗi người phát từ nguồn riêng và luôn được đồng bộ.</value></data>
+  <data name="PartyJoinDescription" xml:space="preserve"><value>Nhập mã gồm 6 ký tự bạn bè đã chia sẻ.</value></data>
+  <data name="ActionYes" xml:space="preserve"><value>Có</value></data>
+  <data name="AudioSyncSettingTitle" xml:space="preserve"><value>Đồng bộ phụ đề với âm thanh</value></data>
+  <data name="ServersEmpty" xml:space="preserve"><value>Chưa kết nối máy chủ nào.</value></data>
+  <data name="ServersAddDescription" xml:space="preserve"><value>Đăng nhập bằng địa chỉ máy chủ và người dùng %1$s của bạn.</value></data>
+  <data name="ServersSignInSubtitle" xml:space="preserve"><value>Nhập địa chỉ máy chủ và người dùng %1$s để đăng nhập. Mật khẩu của bạn chỉ được dùng để đăng nhập.</value></data>
+  <data name="ServersRemove" xml:space="preserve"><value>Xóa máy chủ</value></data>
+  <data name="ServersRemoveConfirmTitle" xml:space="preserve"><value>Xóa máy chủ này?</value></data>
+  <data name="ServersRemoveConfirmMessage" xml:space="preserve"><value>Thao tác này sẽ đăng xuất bạn khỏi %1$s trên thiết bị này. Bạn có thể thêm lại bất cứ lúc nào.</value></data>
+  <data name="ServersErrorAddress" xml:space="preserve"><value>Nhập địa chỉ máy chủ hợp lệ.</value></data>
+  <data name="ServersErrorAuth" xml:space="preserve"><value>Tên người dùng hoặc mật khẩu không đúng.</value></data>
+  <data name="ServersErrorUnreachable" xml:space="preserve"><value>Không thể kết nối với máy chủ.</value></data>
+  <data name="ServersErrorFailed" xml:space="preserve"><value>Không thể kết nối với máy chủ.</value></data>
+  <data name="ServersFailureUnsupported" xml:space="preserve"><value>Máy chủ không hỗ trợ mục này.</value></data>
+  <data name="ServersSignInAgain" xml:space="preserve"><value>Đăng nhập lại</value></data>
+  <data name="WindowsServersToken" xml:space="preserve"><value>Mã thông báo máy chủ Plex</value></data>
+  <data name="WindowsServersTokenHint" xml:space="preserve"><value>Nhập địa chỉ và mã thông báo máy chủ Plex. Mã thông báo được lưu trên máy tính này.</value></data>
+  <data name="WindowsServersSiloHint" xml:space="preserve"><value>Nếu bạn có nhiều hồ sơ, hãy nhập chính xác tên hồ sơ Silo.</value></data>
+  <data name="WindowsServersPin" xml:space="preserve"><value>Mã PIN hồ sơ, nếu cần</value></data>
+  <data name="WindowsServersEmptyFolder" xml:space="preserve"><value>Không có mục nào có thể phát trong thư viện này.</value></data>
+  <data name="WindowsServersType" xml:space="preserve"><value>Loại máy chủ</value></data>
+  <data name="WindowsServersStorage" xml:space="preserve"><value>Không thể đọc hoặc lưu danh sách máy chủ.</value></data>
+  <data name="WindowsDelayHint" xml:space="preserve"><value>Giá trị dương làm phụ đề hiện muộn hơn.</value></data>
+  <data name="WindowsTimingReference" xml:space="preserve"><value>Mốc thời gian</value></data>
+  <data name="WindowsAutoReference" xml:space="preserve"><value>Tự động · phụ đề nhúng rồi đến lời thoại</value></data>
+  <data name="WindowsSpeechReference" xml:space="preserve"><value>Lời thoại trong bản âm thanh đã chọn</value></data>
+  <data name="WindowsSpeechModel" xml:space="preserve"><value>Mô hình giọng nói</value></data>
+  <data name="WindowsSpeechHint" xml:space="preserve"><value>Âm thanh chỉ được xử lý trên thiết bị này. Dùng video cục bộ có phụ đề văn bản.</value></data>
+  <data name="WindowsMonitoringHint" xml:space="preserve"><value>Mỗi hai phút, độ trễ được điều chỉnh nếu lời thoại khớp đủ chính xác. Thay đổi thủ công sẽ dừng theo dõi.</value></data>
+  <data name="WindowsStartMonitoring" xml:space="preserve"><value>Đồng bộ với lời thoại khi phát</value></data>
+  <data name="WindowsStopMonitoring" xml:space="preserve"><value>Dừng đồng bộ lời thoại</value></data>
+  <data name="WindowsFindTiming" xml:space="preserve"><value>Tìm thời điểm</value></data>
+  <data name="WindowsApplyTiming" xml:space="preserve"><value>Áp dụng thời điểm</value></data>
+  <data name="WindowsTracksRequired" xml:space="preserve"><value>Trước tiên hãy chọn âm thanh và phụ đề văn bản chính.</value></data>
+  <data name="WindowsNoMatch" xml:space="preserve"><value>Không tìm thấy kết quả khớp đáng tin cậy. Hãy đổi mốc hoặc chỉnh độ trễ.</value></data>
+  <data name="WindowsWithinTolerance" xml:space="preserve"><value>Sai lệch trong vòng 100 mili giây. Giữ nguyên thời điểm.</value></data>
+  <data name="WindowsFileAccessFailed" xml:space="preserve"><value>Kiểm tra quyền truy cập tệp nội dung cục bộ và mô hình giọng nói. Hãy thử lại.</value></data>
+  <data name="WindowsTimingCopy" xml:space="preserve"><value>Áp dụng thay đổi cho bản sao văn bản thuần túy tạm thời.</value></data>
+  <data name="WindowsTimingConfidence" xml:space="preserve"><value>Độ tin cậy</value></data>
+  <data name="WindowsTrackChanged" xml:space="preserve"><value>Đã đổi bản phát. Hãy thử lại.</value></data>
+  <data name="WindowsGuests" xml:space="preserve"><value>Khách</value></data>
+  <data name="WindowsVoice" xml:space="preserve"><value>Trò chuyện thoại</value></data>
+  <data name="WindowsJoinMuted" xml:space="preserve"><value>Tham gia khi tắt mic</value></data>
+  <data name="WindowsLeaveVoice" xml:space="preserve"><value>Rời trò chuyện thoại</value></data>
+  <data name="WindowsUnmuteMic" xml:space="preserve"><value>Bật mic</value></data>
+  <data name="WindowsListen" xml:space="preserve"><value>Nghe phòng</value></data>
+  <data name="WindowsSilence" xml:space="preserve"><value>Tắt âm thanh và mic</value></data>
+  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>Người trong phòng thấy tên hồ sơ và nội dung bạn chia sẻ.</value></data>
+  <data name="WindowsVoiceOffline" xml:space="preserve"><value>Mất kết nối thoại. Hãy kiểm tra mic hoặc kết nối rồi tham gia lại.</value></data>
+  <data name="WindowsVoiceHint" xml:space="preserve"><value>Nghe người dùng Windows khác. Mic sẽ tắt cho đến khi bạn bật.</value></data>
+  <data name="WindowsAddonTrust" xml:space="preserve"><value>Chọn tiện ích đáng tin cậy. Nhà cung cấp đang bật nhận thông tin tìm kiếm, các phim đã mở và phim bộ vừa xem để xác định tập tiếp theo.</value></data>
+  <data name="WindowsMoveFirst" xml:space="preserve"><value>Đưa lên đầu</value></data>
+  <data name="WindowsDisable" xml:space="preserve"><value>Tắt</value></data>
+  <data name="WindowsEnable" xml:space="preserve"><value>Bật</value></data>
+  <data name="WindowsRepositories" xml:space="preserve"><value>Kho plugin</value></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Mở Plugin trong menu hồ sơ để cài đặt kho.</value></data>
+  <data name="WindowsAddonError" xml:space="preserve"><value>Không thể cập nhật tiện ích đã lưu. Kiểm tra bộ nhớ cục bộ và thử lại.</value></data>
+  <data name="WindowsTimingMatches" xml:space="preserve"><value>Số lần khớp</value></data>
 </root>

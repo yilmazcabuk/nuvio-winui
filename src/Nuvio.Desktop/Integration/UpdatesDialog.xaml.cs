@@ -141,7 +141,7 @@ public sealed partial class UpdatesDialog : ContentDialog, IDisposable
     private void SetBusy(bool value)
     {
         busy = value;
-        Automatic.IsEnabled = Channel.IsEnabled = CheckButton.IsEnabled = Later.IsEnabled = !value;
+        Automatic.IsEnabled = Channel.IsEnabled = CheckButton.IsEnabled = SkipVersion.IsEnabled = !value;
         Download.IsEnabled = allowInstall && !value;
         Transfer.Visibility = value ? Visibility.Visible : Visibility.Collapsed;
         Transfer.IsIndeterminate = value;

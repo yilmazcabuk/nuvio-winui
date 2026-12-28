@@ -7,46 +7,63 @@
     Background="{StaticResource Surface}" CornerRadius="20" CloseButtonText="{loc:Label Key=ActionCancel}"
     CloseButtonStyle="{StaticResource DialogAction}" Closing="DialogClosing">
     <ContentDialog.Title>
-        <TextBlock Text="{loc:Label Key=ComposeSettingsPageAddons}" FontFamily="{StaticResource DisplayFace}" FontSize="34"/>
+        <TextBlock x:Name="Heading" TextWrapping="Wrap" Text="{loc:Label Key=ComposeSettingsPageAddons}" FontFamily="{StaticResource DisplayFace}" FontSize="34"/>
     </ContentDialog.Title>
     <ScrollViewer x:Name="Editor" HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
     <StackPanel Spacing="14" Padding="0,4,12,4">
-        <TextBlock Text="{loc:Label Key=AddonsSectionOverview}" FontFamily="{StaticResource StrongFace}" Foreground="{StaticResource SecondaryText}"/>
-        <Grid ColumnDefinitions="*,*,*" Background="{StaticResource FieldSurface}" Padding="14" CornerRadius="20">
+        <TextBlock x:Name="Guidance" Text="{loc:Label Key=AddonsEmptySubtitle}" TextWrapping="Wrap" Visibility="Collapsed"/>
+        <TextBlock x:Name="SummaryTitle" Text="{loc:Label Key=AddonsSectionOverview}" FontFamily="{StaticResource StrongFace}" Foreground="{StaticResource SecondaryText}"/>
+        <Grid x:Name="Summary" ColumnDefinitions="*,*,*" Background="{StaticResource FieldSurface}" Padding="14" CornerRadius="20">
             <StackPanel HorizontalAlignment="Center">
                 <TextBlock x:Name="Count" FontSize="26" FontFamily="{StaticResource DisplayFace}" HorizontalAlignment="Center"/>
-                <TextBlock Text="{loc:Label Key=ComposeSettingsPageAddons}" Foreground="{StaticResource SecondaryText}"/>
+                <TextBlock TextWrapping="Wrap" Text="{loc:Label Key=ComposeSettingsPageAddons}" Foreground="{StaticResource SecondaryText}"/>
             </StackPanel>
             <StackPanel Grid.Column="1" HorizontalAlignment="Center">
                 <TextBlock x:Name="ActiveCount" FontSize="26" FontFamily="{StaticResource DisplayFace}" HorizontalAlignment="Center"/>
-                <TextBlock Text="{loc:Label Key=DownloadsSectionActive}" Foreground="{StaticResource SecondaryText}"/>
+                <TextBlock TextWrapping="Wrap" Text="{loc:Label Key=DownloadsSectionActive}" Foreground="{StaticResource SecondaryText}"/>
             </StackPanel>
             <StackPanel Grid.Column="2" HorizontalAlignment="Center">
                 <TextBlock x:Name="CatalogCount" FontSize="26" FontFamily="{StaticResource DisplayFace}" HorizontalAlignment="Center"/>
-                <TextBlock Text="{loc:Label Key=AddonsOverviewCatalogs}" Foreground="{StaticResource SecondaryText}"/>
+                <TextBlock TextWrapping="Wrap" Text="{loc:Label Key=AddonsOverviewCatalogs}" Foreground="{StaticResource SecondaryText}"/>
             </StackPanel>
         </Grid>
         <TextBlock TextWrapping="Wrap" Foreground="{StaticResource SecondaryText}" LineHeight="21"
-                   Text="Choose a trusted add-on. Enabled providers receive searches, opened titles and recently watched series used for Next Up."/>
+                   Text="{loc:Label Key=WindowsAddonTrust}"/>
         <StackPanel x:Name="Installed" Visibility="Collapsed" Spacing="12" Padding="16" Background="{StaticResource FieldSurface}" CornerRadius="20">
             <ComboBox x:Name="Selection" Header="{loc:Label Key=AddonsSectionInstalled}" CornerRadius="12"
                       HorizontalAlignment="Stretch" SelectionChanged="Selected" AutomationProperties.AutomationId="InstalledAddons"/>
-            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-                <Button x:Name="Toggle" Style="{StaticResource DialogAction}" Click="ToggleEnabled"/>
-                <Button x:Name="Promote" Grid.Column="1" Style="{StaticResource DialogAction}" Content="Move to top" Click="MakeFirst"/>
-            </Grid>
+            <StackPanel x:Name="InstalledActions" Spacing="8">
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                    <Button x:Name="Toggle" Style="{StaticResource WrappedDialogAction}" Click="ToggleEnabled"/>
+                    <Button x:Name="Promote" Grid.Column="1" Style="{StaticResource WrappedDialogAction}" Content="{loc:Label Key=WindowsMoveFirst}" Click="MakeFirst"/>
+                </Grid>
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                    <Button x:Name="Refresh" Style="{StaticResource WrappedDialogAction}" Content="{loc:Label Key=AddonsRefresh}" Click="RefreshInstalled"/>
+                    <Button x:Name="Remove" Grid.Column="1" Content="{loc:Label Key=AddonsDelete}" Style="{StaticResource WrappedDialogAction}"
+                            Click="Disconnect" AutomationProperties.AutomationId="RemoveProvider"/>
+                </Grid>
+            </StackPanel>
+            <StackPanel x:Name="Confirmation" Visibility="Collapsed" Spacing="8">
+                <TextBlock x:Name="Target" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive"/>
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                    <Button x:Name="Keep" Content="{loc:Label Key=ActionCancel}" Style="{StaticResource WrappedDialogAction}" Click="CancelRemoval"/>
+                    <Button Grid.Column="1" Content="{loc:Label Key=AddonsDelete}" Style="{StaticResource WrappedDialogAction}" Click="ConfirmRemoval"
+                            AutomationProperties.AutomationId="ConfirmRemoveProvider"/>
+                </Grid>
+            </StackPanel>
         </StackPanel>
-        <ComboBox x:Name="Options" Header="Profile add-ons" Visibility="Collapsed"
+        <TextBlock Text="{loc:Label Key=AddonsSectionAddAddon}" FontFamily="{StaticResource StrongFace}"/>
+        <ComboBox x:Name="Options" Header="{loc:Label Key=ComposeSettingsPageAddons}" Visibility="Collapsed"
                   AutomationProperties.AutomationId="ProfileAddons" HorizontalAlignment="Stretch"
                   SelectionChanged="OptionChanged" CornerRadius="12" MaxDropDownHeight="240"/>
         <TextBox x:Name="Address" Header="{loc:Label Key=AddonsInputPlaceholder}" PlaceholderText="https://…/manifest.json"
                  AutomationProperties.AutomationId="ProviderAddress" Padding="12,10"
                  FontFamily="{StaticResource BodyFace}" CornerRadius="12" TextChanged="AddressChanged"
                  IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" KeyDown="OnInput"/>
-        <Expander x:Name="PluginList" Header="Plugin repositories" Visibility="Collapsed"
+        <Expander x:Name="PluginList" Header="{loc:Label Key=WindowsRepositories}" Visibility="Collapsed"
                   HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
             <StackPanel Spacing="8">
-                <TextBlock Text="Open Plugins from the profile menu to install a repository." TextWrapping="Wrap"
+                <TextBlock Text="{loc:Label Key=WindowsRepositoryHint}" TextWrapping="Wrap"
                            Foreground="{StaticResource SecondaryText}"/>
                 <ScrollViewer MaxHeight="100" HorizontalScrollMode="Disabled">
                     <ItemsControl x:Name="Repositories" AutomationProperties.AutomationId="ProfileRepositories">
@@ -64,8 +81,6 @@
         <ProgressBar x:Name="BusyBar" Visibility="Collapsed" IsIndeterminate="True"/>
         <Button x:Name="ConnectButton" Style="{StaticResource PrimaryButton}" Click="Apply"
                 AutomationProperties.AutomationId="ConnectProvider"/>
-        <Button x:Name="Remove" Content="{loc:Label Key=AddonsDelete}" Style="{StaticResource NuvioButton}" Click="Disconnect"
-                AutomationProperties.AutomationId="RemoveProvider"/>
     </StackPanel>
     </ScrollViewer>
 </ContentDialog>

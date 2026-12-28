@@ -48,6 +48,14 @@ public sealed partial class HomeView
         if (entry != null) ResumeRequested?.Invoke(entry);
     }
 
+    private void DismissOutsideResume(object sender, PointerRoutedEventArgs args)
+    {
+        if (ResumePanel.Visibility != Visibility.Visible || resumeTarget == null) return;
+        var point = args.GetCurrentPoint(ResumePanel).Position;
+        if (point.X < 0 || point.Y < 0 || point.X >= ResumePanel.ActualWidth || point.Y >= ResumePanel.ActualHeight)
+            DismissResume(animate: true);
+    }
+
     private void ExpireResume(object? sender, object args) => DismissResume(animate: true);
 
     private void DismissResume(bool animate = false)

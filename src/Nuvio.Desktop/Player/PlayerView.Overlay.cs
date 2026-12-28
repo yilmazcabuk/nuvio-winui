@@ -158,6 +158,7 @@ public sealed partial class PlayerView
         // The player supplies its own exit controls only when the window caption is unavailable.
         var hasCaption = _window is { Presenter.Kind: AppWindowPresenterKind.Overlapped, TitleBar.ExtendsContentIntoTitleBar: true };
         Show(ClosePlayer, !hasCaption);
+        Show(RecoveryBack, !hasCaption);
         Show(LockPlayer, _compact);
         Show(PictureInPicture, _window != null);
         Show(WatchParty, party != null && width >= 400);

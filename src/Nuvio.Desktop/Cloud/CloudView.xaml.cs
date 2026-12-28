@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Nuvio.Application.Localization;
 using Nuvio.Application.Cloud;
 using Nuvio.Application.Playback;
 using Nuvio.Domain.Cloud;
@@ -28,6 +29,7 @@ public sealed partial class CloudView : UserControl, IBackTarget
     public event EventHandler? BackRequested;
     public event Action<PlaybackRequest>? PlayRequested;
     public event Action<PlaybackRequest>? DownloadRequested;
+    internal event Action? DownloadsRequested;
 
     public CloudView(CloudLibrary cloud)
     {
@@ -38,14 +40,26 @@ public sealed partial class CloudView : UserControl, IBackTarget
         Services.LearnRequested += ShowHelp;
     }
 
-    internal void NotifyDownload(string message)
+    private void ViewDownloads(object sender, RoutedEventArgs args) => DownloadsRequested?.Invoke();
+
+    internal void NotifyDownload(string message, bool success)
     {
-        Alert.Severity = InfoBarSeverity.Informational;
+        Alert.Severity = success ? InfoBarSeverity.Success : InfoBarSeverity.Error;
+        OpenDownloads.Visibility = success ? Visibility.Visible : Visibility.Collapsed;
         Alert.Message = message;
         Alert.IsOpen = true;
     }
 
     private void Opened(object sender, RoutedEventArgs e) => RefreshLibrary();
+
+    private void FitHeader(object sender, SizeChangedEventArgs args)
+    {
+        var compact = args.NewSize.Width < 480;
+        Grid.SetRow(Provider, compact ? 1 : 0);
+        Grid.SetColumn(Provider, compact ? 0 : 1);
+        Grid.SetColumnSpan(Provider, compact ? 3 : 1);
+        Provider.Margin = compact ? new Thickness(0, 8, 0, 0) : new Thickness(0);
+    }
 
     private void Closed(object sender, RoutedEventArgs e)
     {
@@ -89,6 +103,7 @@ public sealed partial class CloudView : UserControl, IBackTarget
         using var operation = new CancellationTokenSource();
         pending = operation;
         Alert.IsOpen = false;
+        OpenDownloads.Visibility = Visibility.Collapsed;
         Status.Text = "Working…";
         Toggle(true);
         try { await action(operation.Token); }
@@ -203,9 +218,9 @@ public sealed partial class CloudView : UserControl, IBackTarget
         dialog = new ContentDialog
         {
             Title = title, XamlRoot = XamlRoot, Content = content, PrimaryButtonText = primary,
-            SecondaryButtonText = secondary, CloseButtonText = "Cancel", DefaultButton = ContentDialogButton.Close
+            SecondaryButtonText = secondary, CloseButtonText = UiStrings.Current[LabelKey.ActionCancel], DefaultButton = ContentDialogButton.Close
         };
-        try { return await dialog.ShowAsync(); }
+        try { return await dialog.ShowDismissibleAsync(); }
         finally { dialog = null; }
     }
 
@@ -297,11 +312,15 @@ public sealed partial class CloudView : UserControl, IBackTarget
     private void Download(object sender, RoutedEventArgs e) => Resolve(sender, true);
     private void Resolve(object sender, bool download)
     {
-        var file = ((CloudRow)((Button)sender).DataContext).File;
+        var origin = (Button)sender;
+        var file = ((CloudRow)origin.DataContext).File;
         Run(async ct =>
         {
             var request = await cloud.PlaybackAsync(file, ct);
             ct.ThrowIfCancellationRequested();
+            // The profile browser remembers this control for Back and after enqueueing.
+            Files.IsEnabled = true;
+            if (origin.DataContext is CloudRow row && row.File == file) origin.Focus(FocusState.Programmatic);
             if (download) DownloadRequested?.Invoke(request);
             else PlayRequested?.Invoke(request);
         });

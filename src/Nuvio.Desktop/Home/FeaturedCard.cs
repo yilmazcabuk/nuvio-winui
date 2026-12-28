@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml;
 using Nuvio.Application.Library;
 using Nuvio.Application.Localization;
 using Nuvio.Domain.Accounts;
+using Nuvio.Desktop.Streams;
 using Nuvio.Windows.Artwork;
 
 namespace Nuvio.Desktop.Home;
@@ -18,7 +19,12 @@ internal sealed class FeaturedCard(TitleCard card) : ObservableObject
     public string? VideoPath => card.VideoPath;
     public string? Logo => preview.Logo ?? Backdrop.TitleLogo;
     public string Description => preview.Description ?? "";
-    public string Metadata => Labels.Summary;
+    public string Metadata => Entry is { File: not null, Progress.DurationMs: > 0 } &&
+        Entry.Progress is { } progress ? $"{Labels.Summary}  •  {PlaybackLabels.Clock(progress.DurationMs)}" : Labels.Summary;
+    public Visibility LocalControls => Show(Entry.File != null);
+    public Visibility LocalProgress => Show(Entry.File != null && Entry.CanResume && card.Percent > 0);
+    public string LocalAction => Entry.File == null ? "" : new PlaybackLabels(Entry).Action;
+    public double LocalPercent => card.Percent;
     public string Status => Labels.Status;
     public string Rating => Labels.Rating;
     public Visibility HasDescription => Show(!string.IsNullOrWhiteSpace(Description));

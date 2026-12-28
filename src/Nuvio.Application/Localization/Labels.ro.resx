@@ -414,4 +414,160 @@
   <data name="SettingsAppearanceDesktopNavigation" xml:space="preserve"><value>Navigare pe desktop</value></data>
   <data name="SettingsAppearanceDesktopNavigationSidebar" xml:space="preserve"><value>Bară laterală</value></data>
   <data name="SettingsAppearanceDesktopNavigationTopBar" xml:space="preserve"><value>Bară de sus</value></data>
+  <data name="WindowsProfileMenu" xml:space="preserve"><value>Meniul profilului</value></data>
+  <data name="WindowsFilters" xml:space="preserve"><value>Filtre</value></data>
+  <data name="WindowsLocalResults" xml:space="preserve"><value>Rezultate locale</value></data>
+  <data name="WindowsSearchResults" xml:space="preserve"><value>Rezultatele căutării</value></data>
+  <data name="WindowsNewCollection" xml:space="preserve"><value>Colecție nouă</value></data>
+  <data name="WindowsNewFolder" xml:space="preserve"><value>Dosar nou</value></data>
+  <data name="WindowsFolder" xml:space="preserve"><value>Dosar</value></data>
+  <data name="WindowsFavorites" xml:space="preserve"><value>Preferate</value></data>
+  <data name="WindowsMoveUp" xml:space="preserve"><value>Mută în sus</value></data>
+  <data name="WindowsMoveDown" xml:space="preserve"><value>Mută în jos</value></data>
+  <data name="WindowsAvailableTitles" xml:space="preserve"><value>Titluri și cataloage disponibile</value></data>
+  <data name="WindowsAdd" xml:space="preserve"><value>Adaugă</value></data>
+  <data name="WindowsCollectionSaveFailed" xml:space="preserve"><value>Colecția nu a putut fi salvată. Verifică-i conținutul și spațiul de stocare local.</value></data>
+  <data name="WindowsPlaybackUnavailable" xml:space="preserve"><value>Sunt disponibile fluxuri pentru filme și seriale.</value></data>
+  <data name="WindowsHideHistory" xml:space="preserve"><value>Ascunde din „Continuă vizionarea”</value></data>
+  <data name="WindowsRestoreHistory" xml:space="preserve"><value>Restabilește în „Continuă vizionarea”</value></data>
+  <data name="WindowsCloseActions" xml:space="preserve"><value>Închide acțiunile</value></data>
+  <data name="WindowsRevealSpoilers" xml:space="preserve"><value>Arată spoilere</value></data>
+  <data name="WindowsRefreshDetails" xml:space="preserve"><value>Actualizează detaliile</value></data>
+  <data name="WindowsLibraryFilterFailed" xml:space="preserve"><value>Filtrul bibliotecii nu a putut fi resetat. Încearcă din nou.</value></data>
+  <data name="WindowsConnectToPlay" xml:space="preserve"><value>Conectează o extensie pentru redare</value></data>
+  <data name="UpdatesSkipVersion" xml:space="preserve"><value>Omite această versiune</value></data>
+  <data name="SettingsRestoreDefaults" xml:space="preserve"><value>Restabilește valorile implicite</value></data>
+  <data name="SettingsApplyDefaults" xml:space="preserve"><value>Aplică valorile implicite</value></data>
+  <data name="SettingsProfilePreferences" xml:space="preserve"><value>Preferințele profilului</value></data>
+  <data name="SettingsResetGroups" xml:space="preserve"><value>Restabilești valorile implicite pentru aceste secțiuni?</value></data>
+  <data name="SettingsRotateFeatured" xml:space="preserve"><value>Alternează titlurile promovate</value></data>
+  <data name="SettingsRotationInterval" xml:space="preserve"><value>Interval de rotație</value></data>
+  <data name="SettingsMotionPaused" xml:space="preserve"><value>Rotația este întreruptă când mișcarea este redusă.</value></data>
+  <data name="SettingsStartFullscreen" xml:space="preserve"><value>Pornește redarea pe tot ecranul</value></data>
+  <data name="SettingsPreferredSubtitles" xml:space="preserve"><value>Limba preferată pentru subtitrări</value></data>
+  <data name="SettingsSecondarySubtitles" xml:space="preserve"><value>Limba secundară pentru subtitrări</value></data>
+  <data name="SettingsSaveHint" xml:space="preserve"><value>Alege „Gata” pentru a salva modificările. Dă clic în afara casetei de dialog pentru a renunța la ele.</value></data>
+  <data name="SettingsSortTitles" xml:space="preserve"><value>Sortează titlurile</value></data>
+  <data name="SettingsShowTitles" xml:space="preserve"><value>Afișează titlurile</value></data>
+  <data name="ActionCopy" xml:space="preserve"><value>Copiază</value></data>
+  <data name="ActionCopied" xml:space="preserve"><value>Copiat</value></data>
+  <data name="AuthLinkInstructions" xml:space="preserve"><value>Pentru a aproba conectarea, introdu acest cod pe un alt dispozitiv autentificat pe acest server.</value></data>
+  <data name="AuthShowPassword" xml:space="preserve"><value>Afișează parola</value></data>
+  <data name="AuthHidePassword" xml:space="preserve"><value>Ascunde parola</value></data>
+  <data name="AuthSignupDisabled" xml:space="preserve"><value>Înregistrarea nu este disponibilă pe acest server.</value></data>
+  <data name="AuthCopyFailed" xml:space="preserve"><value>Selectează codul pentru a-l copia manual.</value></data>
+  <data name="SettingsImport" xml:space="preserve"><value>Importă…</value></data>
+  <data name="SettingsExport" xml:space="preserve"><value>Exportă…</value></data>
+  <data name="SettingsApplyImport" xml:space="preserve"><value>Aplică importul</value></data>
+  <data name="SettingsSearchHint" xml:space="preserve"><value>Acest PC păstrează cel mult 10 căutări. Dezactivarea opțiunii le ascunde.</value></data>
+  <data name="SettingsPosterHint" xml:space="preserve"><value>Alege Card sau Lat pentru a vedea miniaturile episoadelor.</value></data>
+  <data name="SettingsLanguageHint" xml:space="preserve"><value>Playerul încearcă mai întâi limba preferată, apoi limba secundară.</value></data>
+  <data name="SettingsHistoryHint" xml:space="preserve"><value>Ascunderea acestui rând păstrează istoricul vizionărilor.</value></data>
+  <data name="SettingsFilesHint" xml:space="preserve"><value>Fișierul JSON transferă doar preferințele profilului.</value></data>
+  <data name="SettingsSaveAndSync" xml:space="preserve"><value>Alege „Gata” pentru a salva și a sincroniza modificările acestui profil. Dă clic în afara casetei de dialog pentru a renunța la ele.</value></data>
+  <data name="SettingsReviewImport" xml:space="preserve"><value>Verifică preferințele importate înainte de aplicare.</value></data>
+  <data name="SettingsSaveFailed" xml:space="preserve"><value>Nu s-au putut salva preferințele. Reîncearcă sau renunță la modificări.</value></data>
+  <data name="SettingsExported" xml:space="preserve"><value>Preferințe exportate.</value></data>
+  <data name="SettingsInvalidFile" xml:space="preserve"><value>Alege un fișier de preferințe compatibil.</value></data>
+  <data name="SettingsFileFailed" xml:space="preserve"><value>Nu s-a putut accesa fișierul. Verifică permisiunile și reîncearcă.</value></data>
+  <data name="WindowsStreamingOnly" xml:space="preserve"><value>Doar redare online</value></data>
+  <data name="WindowsSecondSubtitleLocal" xml:space="preserve"><value>Folosește un fișier local de subtitrări în format text pentru al doilea rând.</value></data>
+  <data name="WindowsSecondSubtitleFailed" xml:space="preserve"><value>A doua subtitrare nu a putut fi încărcată. Alege alt fișier text.</value></data>
+  <data name="WindowsInvalidPort" xml:space="preserve"><value>Introdu un port între 1 și 65535.</value></data>
+  <data name="WindowsInvalidFileIndex" xml:space="preserve"><value>Introdu un număr întreg mai mare sau egal cu 0.</value></data>
+  <data name="WindowsAddDownload" xml:space="preserve"><value>Adaugă o descărcare</value></data>
+  <data name="ThemeAmber" xml:space="preserve"><value>Chihlimbar</value></data>
+  <data name="ThemeCrimson" xml:space="preserve"><value>Caciu (Crimson)</value></data>
+  <data name="ThemeOcean" xml:space="preserve"><value>Ocean</value></data>
+  <data name="ThemeRose" xml:space="preserve"><value>Roz (Rose)</value></data>
+  <data name="ThemeViolet" xml:space="preserve"><value>Violet</value></data>
+  <data name="ThemeJade" xml:space="preserve"><value>Verde-jad</value></data>
+  <data name="SettingsContinueWatchingResumePromptDescription" xml:space="preserve"><value>Afișează o fereastră pop-up pentru a continua de unde ai rămas atunci când deschizi aplicația după ce ai ieșit din player.</value></data>
+  <data name="SettingsContinueWatchingBlurNextUpDescription" xml:space="preserve"><value>Estompează miniaturile episoadelor următoare din Continuă vizionarea pentru a evita spoilerele.</value></data>
+  <data name="SettingsContinueWatchingShowUnairedNextUpDescription" xml:space="preserve"><value>Include episoadele viitoare în Continuă vizionarea înainte ca acestea să fie difuzate.</value></data>
+  <data name="SettingsContinueWatchingShowPremieresDescription" xml:space="preserve"><value>Afișează primul episod al serialelor noi din bibliotecă în Continuă vizionarea.</value></data>
+  <data name="SettingsContinueWatchingUpNextDescription" xml:space="preserve"><value>Afișează următorul episod bazat pe cel mai avansat episod vizionat. Dezactivează pentru revizionări pentru a folosi în schimb cel mai recent episod vizionat.</value></data>
+  <data name="SettingsContinueWatchingUseEpisodeThumbnailsDescription" xml:space="preserve"><value>Preferă miniaturile episoadelor atunci când sunt disponibile.</value></data>
+  <data name="SettingsPlaybackSubtitleUseForcedDescription" xml:space="preserve"><value>Preferă subtitrările forțate atunci când corespund setărilor tale de limbă.</value></data>
+  <data name="SettingsAppearanceAmoledBlack" xml:space="preserve"><value>Negru AMOLED</value></data>
+  <data name="SettingsContentDiscoveryRecentSearches" xml:space="preserve"><value>Căutări recente</value></data>
+  <data name="SettingsPlaybackTimeoutSeconds" xml:space="preserve"><value>%1$s s</value></data>
+  <data name="ComposeAuthLinkCreatingCode" xml:space="preserve"><value>Se creează codul…</value></data>
+  <data name="ComposeAuthLinkWaiting" xml:space="preserve"><value>Se așteaptă aprobarea…</value></data>
+  <data name="ComposeAuthLinkSigningIn" xml:space="preserve"><value>Se realizează autentificarea…</value></data>
+  <data name="WindowsDownloadAdded" xml:space="preserve"><value>Adăugat la descărcări</value></data>
+  <data name="AddonsEmptySubtitle" xml:space="preserve"><value>Adaugă un URL de manifest pentru a începe încărcarea de cataloage, metadate, fluxuri sau subtitrări în Nuvio.</value></data>
+  <data name="AddonsBadgeDisabled" xml:space="preserve"><value>Dezactivat</value></data>
+  <data name="AddonsDeleteConfirmTitle" xml:space="preserve"><value>Ștergi suplimentul?</value></data>
+  <data name="PartyStartAction" xml:space="preserve"><value>Începe vizionarea în grup</value></data>
+  <data name="PartyCodeLabel" xml:space="preserve"><value>Codul camerei</value></data>
+  <data name="PartyJoinAction" xml:space="preserve"><value>Alătură-te</value></data>
+  <data name="PartyChatPlaceholder" xml:space="preserve"><value>Mesaj</value></data>
+  <data name="PartyEnd" xml:space="preserve"><value>Încheie pentru toți</value></data>
+  <data name="PartyEndTitle" xml:space="preserve"><value>Închei vizionarea în grup?</value></data>
+  <data name="PartyRemoveTitle" xml:space="preserve"><value>Elimini pe %1$s?</value></data>
+  <data name="PartyControlEveryone" xml:space="preserve"><value>Toți pot controla redarea</value></data>
+  <data name="PartyHost" xml:space="preserve"><value>Gazdă</value></data>
+  <data name="PartyYou" xml:space="preserve"><value>Tu</value></data>
+  <data name="PartyReconnecting" xml:space="preserve"><value>Reconectare</value></data>
+  <data name="PartyHostHint" xml:space="preserve"><value>Pentru a găzdui, pornește o sesiune din player.</value></data>
+  <data name="PartyStartDescription" xml:space="preserve"><value>Invită prieteni. Fiecare redă sincron propria sursă.</value></data>
+  <data name="PartyJoinDescription" xml:space="preserve"><value>Introdu codul de șase caractere primit de la un prieten.</value></data>
+  <data name="ActionYes" xml:space="preserve"><value>Da</value></data>
+  <data name="AudioSyncSettingTitle" xml:space="preserve"><value>Sincronizează subtitrările cu sunetul</value></data>
+  <data name="ServersEmpty" xml:space="preserve"><value>Nu ai conectat încă niciun server.</value></data>
+  <data name="ServersAddDescription" xml:space="preserve"><value>Conectează-te cu adresa serverului și contul %1$s.</value></data>
+  <data name="ServersSignInSubtitle" xml:space="preserve"><value>Introdu adresa serverului și numele de utilizator %1$s. Parola este folosită doar pentru autentificare.</value></data>
+  <data name="ServersRemove" xml:space="preserve"><value>Elimină serverul</value></data>
+  <data name="ServersRemoveConfirmTitle" xml:space="preserve"><value>Elimini acest server?</value></data>
+  <data name="ServersRemoveConfirmMessage" xml:space="preserve"><value>Te vei deconecta de la %1$s pe acest dispozitiv. Poți adăuga din nou serverul oricând.</value></data>
+  <data name="ServersErrorAddress" xml:space="preserve"><value>Introdu o adresă de server validă.</value></data>
+  <data name="ServersErrorAuth" xml:space="preserve"><value>Nume de utilizator sau parolă incorectă.</value></data>
+  <data name="ServersErrorUnreachable" xml:space="preserve"><value>Serverul nu este accesibil.</value></data>
+  <data name="ServersErrorFailed" xml:space="preserve"><value>Conectarea la server a eșuat.</value></data>
+  <data name="ServersFailureUnsupported" xml:space="preserve"><value>Serverul nu acceptă acest element.</value></data>
+  <data name="ServersSignInAgain" xml:space="preserve"><value>Conectează-te din nou</value></data>
+  <data name="WindowsServersToken" xml:space="preserve"><value>Token de server Plex</value></data>
+  <data name="WindowsServersTokenHint" xml:space="preserve"><value>Introdu adresa și tokenul serverului Plex. Tokenul este stocat pe acest PC.</value></data>
+  <data name="WindowsServersSiloHint" xml:space="preserve"><value>Dacă ai mai multe profiluri, introdu numele exact al profilului Silo.</value></data>
+  <data name="WindowsServersPin" xml:space="preserve"><value>PIN-ul profilului, dacă este necesar</value></data>
+  <data name="WindowsServersEmptyFolder" xml:space="preserve"><value>Nu există elemente redabile în această bibliotecă.</value></data>
+  <data name="WindowsServersType" xml:space="preserve"><value>Tip de server</value></data>
+  <data name="WindowsServersStorage" xml:space="preserve"><value>Lista serverelor nu a putut fi citită sau salvată.</value></data>
+  <data name="WindowsDelayHint" xml:space="preserve"><value>Valorile pozitive întârzie subtitrările.</value></data>
+  <data name="WindowsTimingReference" xml:space="preserve"><value>Referință de timp</value></data>
+  <data name="WindowsAutoReference" xml:space="preserve"><value>Automat · întâi subtitrările încorporate, apoi vocea</value></data>
+  <data name="WindowsSpeechReference" xml:space="preserve"><value>Vocea din pista audio selectată</value></data>
+  <data name="WindowsSpeechModel" xml:space="preserve"><value>Model vocal</value></data>
+  <data name="WindowsSpeechHint" xml:space="preserve"><value>Sunetul rămâne pe dispozitiv. Folosește un videoclip local cu subtitrări text.</value></data>
+  <data name="WindowsMonitoringHint" xml:space="preserve"><value>La fiecare două minute, întârzierea se ajustează dacă vocea se potrivește sigur. Modificările manuale opresc monitorizarea.</value></data>
+  <data name="WindowsStartMonitoring" xml:space="preserve"><value>Sincronizează cu vocea în timpul redării</value></data>
+  <data name="WindowsStopMonitoring" xml:space="preserve"><value>Oprește sincronizarea cu vocea</value></data>
+  <data name="WindowsFindTiming" xml:space="preserve"><value>Calculează sincronizarea</value></data>
+  <data name="WindowsApplyTiming" xml:space="preserve"><value>Aplică sincronizarea</value></data>
+  <data name="WindowsTracksRequired" xml:space="preserve"><value>Selectează întâi sunetul și subtitrarea text principală.</value></data>
+  <data name="WindowsNoMatch" xml:space="preserve"><value>Nicio potrivire sigură. Schimbă referința sau ajustează întârzierea.</value></data>
+  <data name="WindowsWithinTolerance" xml:space="preserve"><value>Diferența este de cel mult 100 ms. Nicio schimbare.</value></data>
+  <data name="WindowsFileAccessFailed" xml:space="preserve"><value>Verifică permisiunile fișierelor locale și ale modelului vocal. Încearcă din nou.</value></data>
+  <data name="WindowsTimingCopy" xml:space="preserve"><value>Aplică schimbările unei copii temporare în text simplu.</value></data>
+  <data name="WindowsTimingConfidence" xml:space="preserve"><value>Încredere</value></data>
+  <data name="WindowsTrackChanged" xml:space="preserve"><value>Pista s-a schimbat. Încearcă din nou.</value></data>
+  <data name="WindowsGuests" xml:space="preserve"><value>Invitați</value></data>
+  <data name="WindowsVoice" xml:space="preserve"><value>Chat vocal</value></data>
+  <data name="WindowsJoinMuted" xml:space="preserve"><value>Intră cu microfonul oprit</value></data>
+  <data name="WindowsLeaveVoice" xml:space="preserve"><value>Ieși din chatul vocal</value></data>
+  <data name="WindowsUnmuteMic" xml:space="preserve"><value>Pornește microfonul</value></data>
+  <data name="WindowsListen" xml:space="preserve"><value>Ascultă camera</value></data>
+  <data name="WindowsSilence" xml:space="preserve"><value>Oprește sunetul și microfonul</value></data>
+  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>Participanții văd numele profilului și ce distribui.</value></data>
+  <data name="WindowsVoiceOffline" xml:space="preserve"><value>Conexiunea vocală s-a întrerupt. Verifică microfonul sau conexiunea și intră din nou.</value></data>
+  <data name="WindowsVoiceHint" xml:space="preserve"><value>Ascultă ceilalți utilizatori Windows. Microfonul rămâne oprit până îl pornești.</value></data>
+  <data name="WindowsAddonTrust" xml:space="preserve"><value>Alege un supliment de încredere. Furnizorii activi primesc căutările, titlurile deschise și serialele vizionate recent pentru a determina episodul următor.</value></data>
+  <data name="WindowsMoveFirst" xml:space="preserve"><value>Mută la început</value></data>
+  <data name="WindowsDisable" xml:space="preserve"><value>Dezactivează</value></data>
+  <data name="WindowsEnable" xml:space="preserve"><value>Activează</value></data>
+  <data name="WindowsRepositories" xml:space="preserve"><value>Depozite de module</value></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Deschide Module din meniul profilului pentru a instala un depozit.</value></data>
+  <data name="WindowsAddonError" xml:space="preserve"><value>Nu s-a putut actualiza suplimentul salvat. Verifică stocarea locală și reîncearcă.</value></data>
+  <data name="WindowsTimingMatches" xml:space="preserve"><value>Potriviri</value></data>
 </root>

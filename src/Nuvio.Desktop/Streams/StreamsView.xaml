@@ -45,7 +45,7 @@
                 <TextBlock x:Name="Subtitle" FontFamily="{StaticResource StrongFace}" FontSize="19" TextWrapping="Wrap"
                            MaxLines="2" TextAlignment="Center" TextTrimming="CharacterEllipsis" Visibility="Collapsed"/>
             </StackPanel>
-            <Grid x:Name="Panel" Grid.Row="1" Grid.Column="1" RowDefinitions="Auto,Auto,*" RowSpacing="10"
+            <Grid x:Name="Panel" Grid.Row="1" Grid.Column="1" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="10"
                   Margin="0,12,12,12" Padding="16" CornerRadius="24">
                 <Grid.Background>
                     <AcrylicBrush TintColor="Black" TintOpacity="0.36" FallbackColor="#E6101012"/>
@@ -98,6 +98,8 @@
                                     <TextBlock Text="{Binding Description}" FontFamily="{StaticResource BodyFace}"
                                                Visibility="{Binding HasDescription}" FontSize="13" LineHeight="18"
                                                Foreground="#C1C5CA" TextWrapping="Wrap" MaxLines="4" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{loc:Label Key=WindowsStreamingOnly}" Visibility="{Binding StreamingOnly}"
+                                               FontFamily="{StaticResource StrongFace}" FontSize="13" TextWrapping="Wrap"/>
                                 </StackPanel>
                                 <Button Grid.Column="1" Click="Download" Style="{StaticResource IconButton}"
                                         Visibility="{Binding CanDownload}" ToolTipService.ToolTip="{loc:Label Key=AudioSyncModelDownload}"
@@ -109,7 +111,12 @@
                         </DataTemplate>
                     </ListView.ItemTemplate>
                 </ListView>
-                <InfoBar Grid.Row="2" x:Name="DownloadNotice" VerticalAlignment="Bottom" Margin="8"/>
+                <InfoBar Grid.Row="3" x:Name="DownloadNotice">
+                    <InfoBar.ActionButton>
+                        <HyperlinkButton x:Name="OpenDownloads" Click="ViewDownloads"
+                                         Content="{loc:Label Key=ComposeSettingsRootDownloadsTitle}"/>
+                    </InfoBar.ActionButton>
+                </InfoBar>
                 <ScrollViewer x:Name="Status" Grid.Row="2" VerticalContentAlignment="Center" IsTabStop="False"
                               HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
                     <StackPanel Spacing="16" Margin="8,12" MaxWidth="440" HorizontalAlignment="Center">

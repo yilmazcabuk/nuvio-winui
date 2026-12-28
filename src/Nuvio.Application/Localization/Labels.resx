@@ -412,4 +412,160 @@
   <data name="SettingsAppearanceDesktopNavigation" xml:space="preserve"><value>Desktop Navigation</value><comment>settings_appearance_desktop_navigation</comment></data>
   <data name="SettingsAppearanceDesktopNavigationSidebar" xml:space="preserve"><value>Sidebar</value><comment>settings_appearance_desktop_navigation_sidebar</comment></data>
   <data name="SettingsAppearanceDesktopNavigationTopBar" xml:space="preserve"><value>Top Bar</value><comment>settings_appearance_desktop_navigation_top_bar</comment></data>
+  <data name="WindowsProfileMenu" xml:space="preserve"><value>Profile menu</value><comment>windows_profile_menu</comment></data>
+  <data name="WindowsFilters" xml:space="preserve"><value>Filters</value><comment>windows_filters</comment></data>
+  <data name="WindowsLocalResults" xml:space="preserve"><value>Local results</value><comment>windows_local_results</comment></data>
+  <data name="WindowsSearchResults" xml:space="preserve"><value>Search results</value><comment>windows_search_results</comment></data>
+  <data name="WindowsNewCollection" xml:space="preserve"><value>New Collection</value><comment>windows_new_collection</comment></data>
+  <data name="WindowsNewFolder" xml:space="preserve"><value>New Folder</value><comment>windows_new_folder</comment></data>
+  <data name="WindowsFolder" xml:space="preserve"><value>Folder</value><comment>windows_folder</comment></data>
+  <data name="WindowsFavorites" xml:space="preserve"><value>Favorites</value><comment>windows_favorites</comment></data>
+  <data name="WindowsMoveUp" xml:space="preserve"><value>Move up</value><comment>windows_move_up</comment></data>
+  <data name="WindowsMoveDown" xml:space="preserve"><value>Move down</value><comment>windows_move_down</comment></data>
+  <data name="WindowsAvailableTitles" xml:space="preserve"><value>Available titles and catalogs</value><comment>windows_available_titles</comment></data>
+  <data name="WindowsAdd" xml:space="preserve"><value>Add</value><comment>windows_add</comment></data>
+  <data name="WindowsCollectionSaveFailed" xml:space="preserve"><value>Couldn’t save the collection. Check its contents and local storage.</value><comment>windows_collection_save_failed</comment></data>
+  <data name="WindowsPlaybackUnavailable" xml:space="preserve"><value>Streams are available for movies and series.</value><comment>windows_playback_unavailable</comment></data>
+  <data name="WindowsHideHistory" xml:space="preserve"><value>Hide from Continue Watching</value><comment>windows_hide_history</comment></data>
+  <data name="WindowsRestoreHistory" xml:space="preserve"><value>Restore to Continue Watching</value><comment>windows_restore_history</comment></data>
+  <data name="WindowsCloseActions" xml:space="preserve"><value>Close actions</value><comment>windows_close_actions</comment></data>
+  <data name="WindowsRevealSpoilers" xml:space="preserve"><value>Reveal spoilers</value><comment>windows_reveal_spoilers</comment></data>
+  <data name="WindowsRefreshDetails" xml:space="preserve"><value>Refresh details</value><comment>windows_refresh_details</comment></data>
+  <data name="WindowsLibraryFilterFailed" xml:space="preserve"><value>Couldn’t reset the library filter. Try again.</value><comment>windows_library_filter_failed</comment></data>
+  <data name="WindowsConnectToPlay" xml:space="preserve"><value>Connect an add-on to play</value><comment>windows_connect_to_play</comment></data>
+  <data name="UpdatesSkipVersion" xml:space="preserve"><value>Skip this version</value><comment>updates_skip_version</comment></data>
+  <data name="SettingsRestoreDefaults" xml:space="preserve"><value>Restore defaults</value><comment>settings_restore_defaults</comment></data>
+  <data name="SettingsApplyDefaults" xml:space="preserve"><value>Apply defaults</value><comment>settings_apply_defaults</comment></data>
+  <data name="SettingsProfilePreferences" xml:space="preserve"><value>Profile preferences</value><comment>settings_profile_preferences</comment></data>
+  <data name="SettingsResetGroups" xml:space="preserve"><value>Restore defaults for these sections?</value><comment>settings_reset_groups</comment></data>
+  <data name="SettingsRotateFeatured" xml:space="preserve"><value>Rotate featured titles</value><comment>settings_rotate_featured</comment></data>
+  <data name="SettingsRotationInterval" xml:space="preserve"><value>Rotation interval</value><comment>settings_rotation_interval</comment></data>
+  <data name="SettingsMotionPaused" xml:space="preserve"><value>Rotation is paused while motion is reduced.</value><comment>settings_motion_paused</comment></data>
+  <data name="SettingsStartFullscreen" xml:space="preserve"><value>Start playback in fullscreen</value><comment>settings_start_fullscreen</comment></data>
+  <data name="SettingsPreferredSubtitles" xml:space="preserve"><value>Preferred subtitle language</value><comment>settings_preferred_subtitles</comment></data>
+  <data name="SettingsSecondarySubtitles" xml:space="preserve"><value>Secondary subtitle language</value><comment>settings_secondary_subtitles</comment></data>
+  <data name="SettingsSaveHint" xml:space="preserve"><value>Done saves changes. Click outside to discard.</value><comment>settings_save_hint</comment></data>
+  <data name="SettingsSortTitles" xml:space="preserve"><value>Sort titles</value><comment>settings_sort_titles</comment></data>
+  <data name="SettingsShowTitles" xml:space="preserve"><value>Show titles</value><comment>settings_show_titles</comment></data>
+  <data name="ActionCopy" xml:space="preserve"><value>Copy</value><comment>action_copy</comment></data>
+  <data name="ActionCopied" xml:space="preserve"><value>Copied</value><comment>action_copied</comment></data>
+  <data name="AuthLinkInstructions" xml:space="preserve"><value>On another device signed in to this server, enter this code to approve sign-in.</value><comment>auth_link_instructions</comment></data>
+  <data name="AuthShowPassword" xml:space="preserve"><value>Show password</value><comment>auth_show_password</comment></data>
+  <data name="AuthHidePassword" xml:space="preserve"><value>Hide password</value><comment>auth_hide_password</comment></data>
+  <data name="AuthSignupDisabled" xml:space="preserve"><value>Registration is unavailable on this server.</value><comment>auth_signup_disabled</comment></data>
+  <data name="AuthCopyFailed" xml:space="preserve"><value>Select the code to copy it manually.</value><comment>auth_copy_failed</comment></data>
+  <data name="SettingsImport" xml:space="preserve"><value>Import…</value><comment>settings_import</comment></data>
+  <data name="SettingsExport" xml:space="preserve"><value>Export…</value><comment>settings_export</comment></data>
+  <data name="SettingsApplyImport" xml:space="preserve"><value>Apply import</value><comment>settings_apply_import</comment></data>
+  <data name="SettingsSearchHint" xml:space="preserve"><value>Up to 10 searches are kept on this PC. Turning this off hides them.</value><comment>settings_search_hint</comment></data>
+  <data name="SettingsPosterHint" xml:space="preserve"><value>Choose Card or Wide to see episode thumbnails.</value><comment>settings_poster_hint</comment></data>
+  <data name="SettingsLanguageHint" xml:space="preserve"><value>Playback tries the preferred language first, then the secondary language.</value><comment>settings_language_hint</comment></data>
+  <data name="SettingsHistoryHint" xml:space="preserve"><value>Hiding this row keeps your viewing history.</value><comment>settings_history_hint</comment></data>
+  <data name="SettingsFilesHint" xml:space="preserve"><value>Only profile preferences are transferred in the JSON file.</value><comment>settings_files_hint</comment></data>
+  <data name="SettingsSaveAndSync" xml:space="preserve"><value>Done saves and syncs changes for this profile. Click outside to discard.</value><comment>settings_save_and_sync</comment></data>
+  <data name="SettingsReviewImport" xml:space="preserve"><value>Review the imported preferences before applying them.</value><comment>settings_review_import</comment></data>
+  <data name="SettingsSaveFailed" xml:space="preserve"><value>Could not save preferences. Retry or discard your changes.</value><comment>settings_save_failed</comment></data>
+  <data name="SettingsExported" xml:space="preserve"><value>Preferences exported.</value><comment>settings_exported</comment></data>
+  <data name="SettingsInvalidFile" xml:space="preserve"><value>Choose a compatible preferences file.</value><comment>settings_invalid_file</comment></data>
+  <data name="SettingsFileFailed" xml:space="preserve"><value>Could not access the file. Check permissions and try again.</value><comment>settings_file_failed</comment></data>
+  <data name="WindowsStreamingOnly" xml:space="preserve"><value>Streaming only</value><comment>windows_streaming_only</comment></data>
+  <data name="WindowsSecondSubtitleLocal" xml:space="preserve"><value>Use a local text subtitle file for the second line.</value><comment>windows_second_subtitle_local</comment></data>
+  <data name="WindowsSecondSubtitleFailed" xml:space="preserve"><value>Could not load the second subtitle. Choose a different text file.</value><comment>windows_second_subtitle_failed</comment></data>
+  <data name="WindowsInvalidPort" xml:space="preserve"><value>Enter a port from 1 to 65535.</value><comment>windows_invalid_port</comment></data>
+  <data name="WindowsInvalidFileIndex" xml:space="preserve"><value>Enter a whole number starting at 0.</value><comment>windows_invalid_file_index</comment></data>
+  <data name="WindowsAddDownload" xml:space="preserve"><value>Add download</value><comment>windows_add_download</comment></data>
+  <data name="ThemeAmber" xml:space="preserve"><value>Amber</value><comment>theme_amber</comment></data>
+  <data name="ThemeCrimson" xml:space="preserve"><value>Crimson</value><comment>theme_crimson</comment></data>
+  <data name="ThemeOcean" xml:space="preserve"><value>Ocean</value><comment>theme_ocean</comment></data>
+  <data name="ThemeRose" xml:space="preserve"><value>Rose</value><comment>theme_rose</comment></data>
+  <data name="ThemeViolet" xml:space="preserve"><value>Violet</value><comment>theme_violet</comment></data>
+  <data name="ThemeJade" xml:space="preserve"><value>Jade</value><comment>theme_jade</comment></data>
+  <data name="SettingsContinueWatchingResumePromptDescription" xml:space="preserve"><value>Show a popup to continue where you left off when opening the app after leaving from the player.</value><comment>settings_continue_watching_resume_prompt_description</comment></data>
+  <data name="SettingsContinueWatchingBlurNextUpDescription" xml:space="preserve"><value>Blur unwatched episode thumbnails in Continue Watching to avoid spoilers.</value><comment>settings_continue_watching_blur_next_up_description</comment></data>
+  <data name="SettingsContinueWatchingShowUnairedNextUpDescription" xml:space="preserve"><value>Include upcoming episodes in Continue Watching before they air.</value><comment>settings_continue_watching_show_unaired_next_up_description</comment></data>
+  <data name="SettingsContinueWatchingShowPremieresDescription" xml:space="preserve"><value>Show the first episode of new series from your library in Continue Watching.</value><comment>settings_continue_watching_show_premieres_description</comment></data>
+  <data name="SettingsContinueWatchingUpNextDescription" xml:space="preserve"><value>Show next episode based on the furthest watched episode. Disable for rewatches to use the most recently watched episode instead.</value><comment>settings_continue_watching_up_next_description</comment></data>
+  <data name="SettingsContinueWatchingUseEpisodeThumbnailsDescription" xml:space="preserve"><value>Prefer episode thumbnails when available.</value><comment>settings_continue_watching_use_episode_thumbnails_description</comment></data>
+  <data name="SettingsPlaybackSubtitleUseForcedDescription" xml:space="preserve"><value>Prefer forced subtitles when audio matches the subtitle language; if unavailable, select nothing.</value><comment>settings_playback_subtitle_use_forced_description</comment></data>
+  <data name="SettingsAppearanceAmoledBlack" xml:space="preserve"><value>AMOLED Black</value><comment>settings_appearance_amoled_black</comment></data>
+  <data name="SettingsContentDiscoveryRecentSearches" xml:space="preserve"><value>Recent Searches</value><comment>settings_content_discovery_recent_searches</comment></data>
+  <data name="SettingsPlaybackTimeoutSeconds" xml:space="preserve"><value>%1$ss</value><comment>settings_playback_timeout_seconds</comment></data>
+  <data name="ComposeAuthLinkCreatingCode" xml:space="preserve"><value>Creating code…</value><comment>compose_auth_link_creating_code</comment></data>
+  <data name="ComposeAuthLinkWaiting" xml:space="preserve"><value>Waiting for approval…</value><comment>compose_auth_link_waiting</comment></data>
+  <data name="ComposeAuthLinkSigningIn" xml:space="preserve"><value>Signing in…</value><comment>compose_auth_link_signing_in</comment></data>
+  <data name="WindowsDownloadAdded" xml:space="preserve"><value>Added to Downloads</value><comment>windows_download_added</comment></data>
+  <data name="AddonsEmptySubtitle" xml:space="preserve"><value>Add a manifest URL to start loading catalogs, metadata, streams or subtitles into Nuvio.</value><comment>addons_empty_subtitle</comment></data>
+  <data name="AddonsBadgeDisabled" xml:space="preserve"><value>Disabled</value><comment>addons_badge_disabled</comment></data>
+  <data name="AddonsDeleteConfirmTitle" xml:space="preserve"><value>Delete addon?</value><comment>addons_delete_confirm_title</comment></data>
+  <data name="PartyStartAction" xml:space="preserve"><value>Start watch party</value><comment>party_start_action</comment></data>
+  <data name="PartyCodeLabel" xml:space="preserve"><value>Party code</value><comment>party_code_label</comment></data>
+  <data name="PartyJoinAction" xml:space="preserve"><value>Join</value><comment>party_join_action</comment></data>
+  <data name="PartyChatPlaceholder" xml:space="preserve"><value>Message</value><comment>party_chat_placeholder</comment></data>
+  <data name="PartyEnd" xml:space="preserve"><value>End for everyone</value><comment>party_end</comment></data>
+  <data name="PartyEndTitle" xml:space="preserve"><value>End the watch party?</value><comment>party_end_title</comment></data>
+  <data name="PartyRemoveTitle" xml:space="preserve"><value>Remove %1$s?</value><comment>party_remove_title</comment></data>
+  <data name="PartyControlEveryone" xml:space="preserve"><value>Everyone can control playback now</value><comment>party_control_everyone</comment></data>
+  <data name="PartyHost" xml:space="preserve"><value>Host</value><comment>party_host</comment></data>
+  <data name="PartyYou" xml:space="preserve"><value>You</value><comment>party_you</comment></data>
+  <data name="PartyReconnecting" xml:space="preserve"><value>Reconnecting</value><comment>party_reconnecting</comment></data>
+  <data name="PartyHostHint" xml:space="preserve"><value>To host, start a party from the player.</value><comment>party_host_hint</comment></data>
+  <data name="PartyStartDescription" xml:space="preserve"><value>Invite your friends. Everyone plays from their own sources and stays in sync.</value><comment>party_start_description</comment></data>
+  <data name="PartyJoinDescription" xml:space="preserve"><value>Enter the 6-character code your friend shared.</value><comment>party_join_description</comment></data>
+  <data name="ActionYes" xml:space="preserve"><value>Yes</value><comment>action_yes</comment></data>
+  <data name="AudioSyncSettingTitle" xml:space="preserve"><value>Sync subtitles to audio</value><comment>audio_sync_setting_title</comment></data>
+  <data name="ServersEmpty" xml:space="preserve"><value>No servers connected yet.</value><comment>servers_empty</comment></data>
+  <data name="ServersAddDescription" xml:space="preserve"><value>Sign in with your server address and %1$s user.</value><comment>servers_add_description</comment></data>
+  <data name="ServersSignInSubtitle" xml:space="preserve"><value>Enter your server address and the %1$s user to sign in with. Your password is only used to sign in.</value><comment>servers_sign_in_subtitle</comment></data>
+  <data name="ServersRemove" xml:space="preserve"><value>Remove server</value><comment>servers_remove</comment></data>
+  <data name="ServersRemoveConfirmTitle" xml:space="preserve"><value>Remove this server?</value><comment>servers_remove_confirm_title</comment></data>
+  <data name="ServersRemoveConfirmMessage" xml:space="preserve"><value>This signs you out of %1$s on this device. You can add it back anytime.</value><comment>servers_remove_confirm_message</comment></data>
+  <data name="ServersErrorAddress" xml:space="preserve"><value>Enter a valid server address.</value><comment>servers_error_address</comment></data>
+  <data name="ServersErrorAuth" xml:space="preserve"><value>Incorrect username or password.</value><comment>servers_error_auth</comment></data>
+  <data name="ServersErrorUnreachable" xml:space="preserve"><value>Could not reach the server.</value><comment>servers_error_unreachable</comment></data>
+  <data name="ServersErrorFailed" xml:space="preserve"><value>Could not connect to the server.</value><comment>servers_error_failed</comment></data>
+  <data name="ServersFailureUnsupported" xml:space="preserve"><value>The server doesn't support this item.</value><comment>servers_failure_unsupported</comment></data>
+  <data name="ServersSignInAgain" xml:space="preserve"><value>Sign in again</value><comment>servers_sign_in_again</comment></data>
+  <data name="WindowsServersToken" xml:space="preserve"><value>Plex server token</value><comment>windows_servers_token</comment></data>
+  <data name="WindowsServersTokenHint" xml:space="preserve"><value>Enter the Plex server address and token. The token is stored on this PC.</value><comment>windows_servers_token_hint</comment></data>
+  <data name="WindowsServersSiloHint" xml:space="preserve"><value>Enter the exact Silo profile name if you have multiple profiles.</value><comment>windows_servers_silo_hint</comment></data>
+  <data name="WindowsServersPin" xml:space="preserve"><value>Profile PIN, if required</value><comment>windows_servers_pin</comment></data>
+  <data name="WindowsServersEmptyFolder" xml:space="preserve"><value>No playable items in this library.</value><comment>windows_servers_empty_folder</comment></data>
+  <data name="WindowsServersType" xml:space="preserve"><value>Server type</value><comment>windows_servers_type</comment></data>
+  <data name="WindowsServersStorage" xml:space="preserve"><value>Could not read or save the server list.</value><comment>windows_servers_storage</comment></data>
+  <data name="WindowsDelayHint" xml:space="preserve"><value>Positive values show subtitles later.</value><comment>windows_delay_hint</comment></data>
+  <data name="WindowsTimingReference" xml:space="preserve"><value>Timing reference</value><comment>windows_timing_reference</comment></data>
+  <data name="WindowsAutoReference" xml:space="preserve"><value>Automatic · embedded subtitles, then speech</value><comment>windows_auto_reference</comment></data>
+  <data name="WindowsSpeechReference" xml:space="preserve"><value>Speech in the selected audio track</value><comment>windows_speech_reference</comment></data>
+  <data name="WindowsSpeechModel" xml:space="preserve"><value>Speech model</value><comment>windows_speech_model</comment></data>
+  <data name="WindowsSpeechHint" xml:space="preserve"><value>Audio stays on this device. Use a local video with text subtitles.</value><comment>windows_speech_hint</comment></data>
+  <data name="WindowsMonitoringHint" xml:space="preserve"><value>Every two minutes, reliable speech matches adjust the delay. Manual changes stop monitoring.</value><comment>windows_monitoring_hint</comment></data>
+  <data name="WindowsStartMonitoring" xml:space="preserve"><value>Sync to speech during playback</value><comment>windows_start_monitoring</comment></data>
+  <data name="WindowsStopMonitoring" xml:space="preserve"><value>Stop speech sync</value><comment>windows_stop_monitoring</comment></data>
+  <data name="WindowsFindTiming" xml:space="preserve"><value>Find timing</value><comment>windows_find_timing</comment></data>
+  <data name="WindowsApplyTiming" xml:space="preserve"><value>Apply timing</value><comment>windows_apply_timing</comment></data>
+  <data name="WindowsTracksRequired" xml:space="preserve"><value>Select audio and a primary text subtitle first.</value><comment>windows_tracks_required</comment></data>
+  <data name="WindowsNoMatch" xml:space="preserve"><value>No reliable match. Try another reference or adjust the delay.</value><comment>windows_no_match</comment></data>
+  <data name="WindowsWithinTolerance" xml:space="preserve"><value>Already within 100 ms. Timing unchanged.</value><comment>windows_within_tolerance</comment></data>
+  <data name="WindowsFileAccessFailed" xml:space="preserve"><value>Check file permissions for local media and the speech model. Try again.</value><comment>windows_file_access_failed</comment></data>
+  <data name="WindowsTimingCopy" xml:space="preserve"><value>Apply these changes to a temporary plain-text copy.</value><comment>windows_timing_copy</comment></data>
+  <data name="WindowsTimingConfidence" xml:space="preserve"><value>Confidence</value><comment>windows_timing_confidence</comment></data>
+  <data name="WindowsTrackChanged" xml:space="preserve"><value>The track changed. Try again.</value><comment>windows_track_changed</comment></data>
+  <data name="WindowsGuests" xml:space="preserve"><value>Guests</value><comment>windows_guests</comment></data>
+  <data name="WindowsVoice" xml:space="preserve"><value>Voice chat</value><comment>windows_voice</comment></data>
+  <data name="WindowsJoinMuted" xml:space="preserve"><value>Join muted</value><comment>windows_join_muted</comment></data>
+  <data name="WindowsLeaveVoice" xml:space="preserve"><value>Leave voice chat</value><comment>windows_leave_voice</comment></data>
+  <data name="WindowsUnmuteMic" xml:space="preserve"><value>Unmute microphone</value><comment>windows_unmute_mic</comment></data>
+  <data name="WindowsListen" xml:space="preserve"><value>Hear the room</value><comment>windows_listen</comment></data>
+  <data name="WindowsSilence" xml:space="preserve"><value>Mute sound and mic</value><comment>windows_silence</comment></data>
+  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>The room can see your profile name and what you share.</value><comment>windows_who_sees_party</comment></data>
+  <data name="WindowsVoiceOffline" xml:space="preserve"><value>Voice disconnected. Check your microphone or connection and rejoin.</value><comment>windows_voice_offline</comment></data>
+  <data name="WindowsVoiceHint" xml:space="preserve"><value>Listen to other Windows participants. Your mic stays off until you turn it on.</value><comment>windows_voice_hint</comment></data>
+  <data name="WindowsAddonTrust" xml:space="preserve"><value>Choose a trusted add-on. Enabled providers receive searches, opened titles and recently watched series used for Next Up.</value><comment>windows_addon_trust</comment></data>
+  <data name="WindowsMoveFirst" xml:space="preserve"><value>Move to top</value><comment>windows_move_first</comment></data>
+  <data name="WindowsDisable" xml:space="preserve"><value>Disable</value><comment>windows_disable</comment></data>
+  <data name="WindowsEnable" xml:space="preserve"><value>Enable</value><comment>windows_enable</comment></data>
+  <data name="WindowsRepositories" xml:space="preserve"><value>Plugin repositories</value><comment>windows_repositories</comment></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Open Plugins from the profile menu to install a repository.</value><comment>windows_repository_hint</comment></data>
+  <data name="WindowsAddonError" xml:space="preserve"><value>Couldn't update the saved add-on. Check local storage and try again.</value><comment>windows_addon_error</comment></data>
+  <data name="WindowsTimingMatches" xml:space="preserve"><value>Matches</value><comment>windows_timing_matches</comment></data>
 </root>

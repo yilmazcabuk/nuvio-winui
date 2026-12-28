@@ -412,4 +412,160 @@
   <data name="SettingsAppearanceDesktopNavigation" xml:space="preserve"><value>Masaüstü Gezinme</value></data>
   <data name="SettingsAppearanceDesktopNavigationSidebar" xml:space="preserve"><value>Kenar Çubuğu</value></data>
   <data name="SettingsAppearanceDesktopNavigationTopBar" xml:space="preserve"><value>Üst Çubuk</value></data>
+  <data name="WindowsProfileMenu" xml:space="preserve"><value>Profil menüsü</value></data>
+  <data name="WindowsFilters" xml:space="preserve"><value>Filtreler</value></data>
+  <data name="WindowsLocalResults" xml:space="preserve"><value>Yerel sonuçlar</value></data>
+  <data name="WindowsSearchResults" xml:space="preserve"><value>Arama sonuçları</value></data>
+  <data name="WindowsNewCollection" xml:space="preserve"><value>Yeni koleksiyon</value></data>
+  <data name="WindowsNewFolder" xml:space="preserve"><value>Yeni klasör</value></data>
+  <data name="WindowsFolder" xml:space="preserve"><value>Klasör</value></data>
+  <data name="WindowsFavorites" xml:space="preserve"><value>Favoriler</value></data>
+  <data name="WindowsMoveUp" xml:space="preserve"><value>Yukarı taşı</value></data>
+  <data name="WindowsMoveDown" xml:space="preserve"><value>Aşağı taşı</value></data>
+  <data name="WindowsAvailableTitles" xml:space="preserve"><value>Mevcut içerikler ve kataloglar</value></data>
+  <data name="WindowsAdd" xml:space="preserve"><value>Ekle</value></data>
+  <data name="WindowsCollectionSaveFailed" xml:space="preserve"><value>Koleksiyon kaydedilemedi. İçeriğini ve yerel depolamayı kontrol edin.</value></data>
+  <data name="WindowsPlaybackUnavailable" xml:space="preserve"><value>Filmler ve diziler için yayınlar mevcuttur.</value></data>
+  <data name="WindowsHideHistory" xml:space="preserve"><value>İzlemeye Devam Et bölümünden gizle</value></data>
+  <data name="WindowsRestoreHistory" xml:space="preserve"><value>İzlemeye Devam Et bölümüne geri yükle</value></data>
+  <data name="WindowsCloseActions" xml:space="preserve"><value>İşlemleri kapat</value></data>
+  <data name="WindowsRevealSpoilers" xml:space="preserve"><value>Spoilerları göster</value></data>
+  <data name="WindowsRefreshDetails" xml:space="preserve"><value>Ayrıntıları yenile</value></data>
+  <data name="WindowsLibraryFilterFailed" xml:space="preserve"><value>Kitaplık filtresi sıfırlanamadı. Tekrar deneyin.</value></data>
+  <data name="WindowsConnectToPlay" xml:space="preserve"><value>Oynatmak için bir eklenti bağlayın</value></data>
+  <data name="UpdatesSkipVersion" xml:space="preserve"><value>Bu sürümü atla</value></data>
+  <data name="SettingsRestoreDefaults" xml:space="preserve"><value>Varsayılanlara dön</value></data>
+  <data name="SettingsApplyDefaults" xml:space="preserve"><value>Varsayılanları uygula</value></data>
+  <data name="SettingsProfilePreferences" xml:space="preserve"><value>Profil tercihleri</value></data>
+  <data name="SettingsResetGroups" xml:space="preserve"><value>Bu bölümler varsayılanlara döndürülsün mü?</value></data>
+  <data name="SettingsRotateFeatured" xml:space="preserve"><value>Öne çıkanları sırayla göster</value></data>
+  <data name="SettingsRotationInterval" xml:space="preserve"><value>Değişim aralığı</value></data>
+  <data name="SettingsMotionPaused" xml:space="preserve"><value>Hareket azaltıldığında otomatik geçiş duraklatılır.</value></data>
+  <data name="SettingsStartFullscreen" xml:space="preserve"><value>Oynatmayı tam ekranda başlat</value></data>
+  <data name="SettingsPreferredSubtitles" xml:space="preserve"><value>Tercih edilen altyazı dili</value></data>
+  <data name="SettingsSecondarySubtitles" xml:space="preserve"><value>İkinci altyazı dili</value></data>
+  <data name="SettingsSaveHint" xml:space="preserve"><value>Değişiklikleri kaydetmek için “Tamam”ı seçin. Değişiklikleri iptal etmek için iletişim kutusunun dışına tıklayın.</value></data>
+  <data name="SettingsSortTitles" xml:space="preserve"><value>Yapımları sırala</value></data>
+  <data name="SettingsShowTitles" xml:space="preserve"><value>Yapımları göster</value></data>
+  <data name="ActionCopy" xml:space="preserve"><value>Kopyala</value></data>
+  <data name="ActionCopied" xml:space="preserve"><value>Kopyalandı</value></data>
+  <data name="AuthLinkInstructions" xml:space="preserve"><value>Girişi onaylamak için bu sunucuda oturum açmış başka bir cihazda bu kodu girin.</value></data>
+  <data name="AuthShowPassword" xml:space="preserve"><value>Parolayı göster</value></data>
+  <data name="AuthHidePassword" xml:space="preserve"><value>Parolayı gizle</value></data>
+  <data name="AuthSignupDisabled" xml:space="preserve"><value>Bu sunucuda kayıt yapılamıyor.</value></data>
+  <data name="AuthCopyFailed" xml:space="preserve"><value>Kodu elle kopyalamak için seçin.</value></data>
+  <data name="SettingsImport" xml:space="preserve"><value>İçe aktar…</value></data>
+  <data name="SettingsExport" xml:space="preserve"><value>Dışa aktar…</value></data>
+  <data name="SettingsApplyImport" xml:space="preserve"><value>İçe aktarılanları uygula</value></data>
+  <data name="SettingsSearchHint" xml:space="preserve"><value>Bu bilgisayarda en fazla 10 arama saklanır. Bu seçeneği kapatmak aramaları gizler.</value></data>
+  <data name="SettingsPosterHint" xml:space="preserve"><value>Bölüm küçük resimlerini görmek için Kart veya Geniş seçeneğini kullanın.</value></data>
+  <data name="SettingsLanguageHint" xml:space="preserve"><value>Oynatma sırasında önce tercih edilen dil, ardından ikinci dil denenir.</value></data>
+  <data name="SettingsHistoryHint" xml:space="preserve"><value>Bu satırı gizlediğinizde izleme geçmişiniz korunur.</value></data>
+  <data name="SettingsFilesHint" xml:space="preserve"><value>JSON dosyasıyla yalnızca profil tercihleri aktarılır.</value></data>
+  <data name="SettingsSaveAndSync" xml:space="preserve"><value>Bu profilin değişikliklerini kaydedip eşitlemek için “Tamam”ı seçin. Değişiklikleri iptal etmek için iletişim kutusunun dışına tıklayın.</value></data>
+  <data name="SettingsReviewImport" xml:space="preserve"><value>İçe aktarılan tercihleri uygulamadan önce gözden geçirin.</value></data>
+  <data name="SettingsSaveFailed" xml:space="preserve"><value>Tercihler kaydedilemedi. Yeniden deneyin veya değişiklikleri iptal edin.</value></data>
+  <data name="SettingsExported" xml:space="preserve"><value>Tercihler dışa aktarıldı.</value></data>
+  <data name="SettingsInvalidFile" xml:space="preserve"><value>Uyumlu bir tercih dosyası seçin.</value></data>
+  <data name="SettingsFileFailed" xml:space="preserve"><value>Dosyaya erişilemedi. İzinleri kontrol edip yeniden deneyin.</value></data>
+  <data name="WindowsStreamingOnly" xml:space="preserve"><value>Yalnızca çevrimiçi oynatma</value></data>
+  <data name="WindowsSecondSubtitleLocal" xml:space="preserve"><value>İkinci satır için yerel bir metin altyazı dosyası kullanın.</value></data>
+  <data name="WindowsSecondSubtitleFailed" xml:space="preserve"><value>İkinci altyazı yüklenemedi. Başka bir metin dosyası seçin.</value></data>
+  <data name="WindowsInvalidPort" xml:space="preserve"><value>1 ile 65535 arasında bir bağlantı noktası girin.</value></data>
+  <data name="WindowsInvalidFileIndex" xml:space="preserve"><value>0 veya daha büyük bir tam sayı girin.</value></data>
+  <data name="WindowsAddDownload" xml:space="preserve"><value>İndirme ekle</value></data>
+  <data name="ThemeAmber" xml:space="preserve"><value>Kehribar</value></data>
+  <data name="ThemeCrimson" xml:space="preserve"><value>Kızıl</value></data>
+  <data name="ThemeOcean" xml:space="preserve"><value>Okyanus</value></data>
+  <data name="ThemeRose" xml:space="preserve"><value>Gül</value></data>
+  <data name="ThemeViolet" xml:space="preserve"><value>Mor</value></data>
+  <data name="ThemeJade" xml:space="preserve"><value>Yeşim</value></data>
+  <data name="SettingsContinueWatchingResumePromptDescription" xml:space="preserve"><value>Oynatıcıdan çıktıktan sonra uygulamayı açınca kaldığın yerden devam etmen için bir pencere göster.</value></data>
+  <data name="SettingsContinueWatchingBlurNextUpDescription" xml:space="preserve"><value>Sürprizbozanları (spoiler) önlemek için İzlemeye Devam Et rafındaki sonraki bölüm küçük resimlerini bulanıklaştır.</value></data>
+  <data name="SettingsContinueWatchingShowUnairedNextUpDescription" xml:space="preserve"><value>Gelecek bölümleri daha yayınlanmadan önce İzlemeye Devam Et rafına dahil et.</value></data>
+  <data name="SettingsContinueWatchingShowPremieresDescription" xml:space="preserve"><value>Kütüphanendeki yeni dizilerin ilk bölümünü İzlemeye Devam Et rafında göster.</value></data>
+  <data name="SettingsContinueWatchingUpNextDescription" xml:space="preserve"><value>Açıksa Sonraki, her zaman en ileri izlenen bölümden devam eder. Kapalıysa en son izlenen bölümden ilerler. Önceki bölümleri yeniden izliyorsan işe yarar.</value></data>
+  <data name="SettingsContinueWatchingUseEpisodeThumbnailsDescription" xml:space="preserve"><value>Varsa bölüm küçük resimlerini tercih et.</value></data>
+  <data name="SettingsPlaybackSubtitleUseForcedDescription" xml:space="preserve"><value>Ses altyazı diliyle eşleştiğinde zorunlu altyazıları tercih eder; mevcut değilse hiçbir şey seçmez.</value></data>
+  <data name="SettingsAppearanceAmoledBlack" xml:space="preserve"><value>AMOLED siyah</value></data>
+  <data name="SettingsContentDiscoveryRecentSearches" xml:space="preserve"><value>Son Aramalar</value></data>
+  <data name="SettingsPlaybackTimeoutSeconds" xml:space="preserve"><value>%1$ssn</value></data>
+  <data name="ComposeAuthLinkCreatingCode" xml:space="preserve"><value>Kod oluşturuluyor…</value></data>
+  <data name="ComposeAuthLinkWaiting" xml:space="preserve"><value>Onay bekleniyor…</value></data>
+  <data name="ComposeAuthLinkSigningIn" xml:space="preserve"><value>Giriş yapılıyor…</value></data>
+  <data name="WindowsDownloadAdded" xml:space="preserve"><value>İndirilenlere eklendi</value></data>
+  <data name="AddonsEmptySubtitle" xml:space="preserve"><value>Nuvio'ya katalog, meta veri, yayın veya altyazı yüklemeye başlamak için bir manifest URL'si ekle.</value></data>
+  <data name="AddonsBadgeDisabled" xml:space="preserve"><value>Devre dışı</value></data>
+  <data name="AddonsDeleteConfirmTitle" xml:space="preserve"><value>Eklenti silinsin mi?</value></data>
+  <data name="PartyStartAction" xml:space="preserve"><value>Birlikte izlemeyi başlat</value></data>
+  <data name="PartyCodeLabel" xml:space="preserve"><value>Oda kodu</value></data>
+  <data name="PartyJoinAction" xml:space="preserve"><value>Katıl</value></data>
+  <data name="PartyChatPlaceholder" xml:space="preserve"><value>Mesaj</value></data>
+  <data name="PartyEnd" xml:space="preserve"><value>Herkes için bitir</value></data>
+  <data name="PartyEndTitle" xml:space="preserve"><value>Birlikte izleme bitirilsin mi?</value></data>
+  <data name="PartyRemoveTitle" xml:space="preserve"><value>%1$s çıkarılsın mı?</value></data>
+  <data name="PartyControlEveryone" xml:space="preserve"><value>Oynatmayı artık herkes yönetebilir</value></data>
+  <data name="PartyHost" xml:space="preserve"><value>Ev sahibi</value></data>
+  <data name="PartyYou" xml:space="preserve"><value>Siz</value></data>
+  <data name="PartyReconnecting" xml:space="preserve"><value>Yeniden bağlanılıyor</value></data>
+  <data name="PartyHostHint" xml:space="preserve"><value>Ev sahibi olmak için odayı oynatıcıdan başlatın.</value></data>
+  <data name="PartyStartDescription" xml:space="preserve"><value>Arkadaşlarınızı çağırın. Herkes kendi kaynağından oynatır, herkes aynı anda kalır.</value></data>
+  <data name="PartyJoinDescription" xml:space="preserve"><value>Arkadaşınızın paylaştığı 6 karakterlik kodu girin.</value></data>
+  <data name="ActionYes" xml:space="preserve"><value>Evet</value></data>
+  <data name="AudioSyncSettingTitle" xml:space="preserve"><value>Altyazıları sesle eşitle</value></data>
+  <data name="ServersEmpty" xml:space="preserve"><value>Henüz bağlı sunucu yok.</value></data>
+  <data name="ServersAddDescription" xml:space="preserve"><value>Sunucu adresiniz ve %1$s kullanıcınız ile giriş yapın.</value></data>
+  <data name="ServersSignInSubtitle" xml:space="preserve"><value>Sunucu adresinizi ve giriş yapılacak %1$s kullanıcısını girin. Şifreniz yalnızca giriş yapmak için kullanılır.</value></data>
+  <data name="ServersRemove" xml:space="preserve"><value>Sunucuyu kaldır</value></data>
+  <data name="ServersRemoveConfirmTitle" xml:space="preserve"><value>Bu sunucu kaldırılsın mı?</value></data>
+  <data name="ServersRemoveConfirmMessage" xml:space="preserve"><value>Bu işlem bu cihazdaki %1$s oturumunuzu kapatır. İstediğiniz zaman tekrar ekleyebilirsiniz.</value></data>
+  <data name="ServersErrorAddress" xml:space="preserve"><value>Geçerli bir sunucu adresi girin.</value></data>
+  <data name="ServersErrorAuth" xml:space="preserve"><value>Hatalı kullanıcı adı veya şifre.</value></data>
+  <data name="ServersErrorUnreachable" xml:space="preserve"><value>Sunucuya ulaşılamadı.</value></data>
+  <data name="ServersErrorFailed" xml:space="preserve"><value>Sunucuya bağlanılamadı.</value></data>
+  <data name="ServersFailureUnsupported" xml:space="preserve"><value>Sunucu bu öğeyi desteklemiyor.</value></data>
+  <data name="ServersSignInAgain" xml:space="preserve"><value>Yeniden giriş yap</value></data>
+  <data name="WindowsServersToken" xml:space="preserve"><value>Plex sunucu belirteci</value></data>
+  <data name="WindowsServersTokenHint" xml:space="preserve"><value>Plex sunucu adresini ve belirtecini girin. Belirteç bu bilgisayarda saklanır.</value></data>
+  <data name="WindowsServersSiloHint" xml:space="preserve"><value>Birden çok profiliniz varsa Silo profil adını tam olarak girin.</value></data>
+  <data name="WindowsServersPin" xml:space="preserve"><value>Gerekiyorsa profil PIN kodu</value></data>
+  <data name="WindowsServersEmptyFolder" xml:space="preserve"><value>Bu kitaplıkta oynatılabilir öğe yok.</value></data>
+  <data name="WindowsServersType" xml:space="preserve"><value>Sunucu türü</value></data>
+  <data name="WindowsServersStorage" xml:space="preserve"><value>Sunucu listesi okunamadı veya kaydedilemedi.</value></data>
+  <data name="WindowsDelayHint" xml:space="preserve"><value>Pozitif değerler altyazıları daha geç gösterir.</value></data>
+  <data name="WindowsTimingReference" xml:space="preserve"><value>Zamanlama referansı</value></data>
+  <data name="WindowsAutoReference" xml:space="preserve"><value>Otomatik · önce gömülü altyazılar, sonra konuşma</value></data>
+  <data name="WindowsSpeechReference" xml:space="preserve"><value>Seçilen ses parçasındaki konuşma</value></data>
+  <data name="WindowsSpeechModel" xml:space="preserve"><value>Konuşma modeli</value></data>
+  <data name="WindowsSpeechHint" xml:space="preserve"><value>Ses bu cihazda kalır. Metin altyazılı yerel bir video kullanın.</value></data>
+  <data name="WindowsMonitoringHint" xml:space="preserve"><value>Her iki dakikada bir güvenilir konuşma eşleşmelerine göre gecikme ayarlanır. Elle yapılan değişiklikler izlemeyi durdurur.</value></data>
+  <data name="WindowsStartMonitoring" xml:space="preserve"><value>Oynatma sırasında konuşmayla eşitle</value></data>
+  <data name="WindowsStopMonitoring" xml:space="preserve"><value>Konuşmayla eşitlemeyi durdur</value></data>
+  <data name="WindowsFindTiming" xml:space="preserve"><value>Zamanlamayı bul</value></data>
+  <data name="WindowsApplyTiming" xml:space="preserve"><value>Zamanlamayı uygula</value></data>
+  <data name="WindowsTracksRequired" xml:space="preserve"><value>Önce sesi ve birincil metin altyazısını seçin.</value></data>
+  <data name="WindowsNoMatch" xml:space="preserve"><value>Güvenilir eşleşme yok. Başka bir referans deneyin veya gecikmeyi ayarlayın.</value></data>
+  <data name="WindowsWithinTolerance" xml:space="preserve"><value>Fark 100 ms içinde. Zamanlama değişmedi.</value></data>
+  <data name="WindowsFileAccessFailed" xml:space="preserve"><value>Yerel medya ve konuşma modelinin dosya izinlerini kontrol edin. Tekrar deneyin.</value></data>
+  <data name="WindowsTimingCopy" xml:space="preserve"><value>Değişiklikleri geçici bir düz metin kopyasına uygula.</value></data>
+  <data name="WindowsTimingConfidence" xml:space="preserve"><value>Güven düzeyi</value></data>
+  <data name="WindowsTrackChanged" xml:space="preserve"><value>Parça değişti. Tekrar deneyin.</value></data>
+  <data name="WindowsGuests" xml:space="preserve"><value>Konuklar</value></data>
+  <data name="WindowsVoice" xml:space="preserve"><value>Sesli sohbet</value></data>
+  <data name="WindowsJoinMuted" xml:space="preserve"><value>Mikrofon kapalı katıl</value></data>
+  <data name="WindowsLeaveVoice" xml:space="preserve"><value>Sesli sohbetten ayrıl</value></data>
+  <data name="WindowsUnmuteMic" xml:space="preserve"><value>Mikrofonu aç</value></data>
+  <data name="WindowsListen" xml:space="preserve"><value>Odayı dinle</value></data>
+  <data name="WindowsSilence" xml:space="preserve"><value>Sesi ve mikrofonu kapat</value></data>
+  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>Odadakiler profil adınızı ve paylaştıklarınızı görür.</value></data>
+  <data name="WindowsVoiceOffline" xml:space="preserve"><value>Ses bağlantısı kesildi. Mikrofonu veya bağlantıyı kontrol edip yeniden katılın.</value></data>
+  <data name="WindowsVoiceHint" xml:space="preserve"><value>Diğer Windows kullanıcılarını dinleyin. Siz açana kadar mikrofon kapalı kalır.</value></data>
+  <data name="WindowsAddonTrust" xml:space="preserve"><value>Güvendiğiniz bir eklenti seçin. Etkin sağlayıcılara aramalarınız, açtığınız yapımlar ve sıradaki bölümü belirlemek için son izlediğiniz diziler gönderilir.</value></data>
+  <data name="WindowsMoveFirst" xml:space="preserve"><value>En üste taşı</value></data>
+  <data name="WindowsDisable" xml:space="preserve"><value>Devre dışı bırak</value></data>
+  <data name="WindowsEnable" xml:space="preserve"><value>Etkinleştir</value></data>
+  <data name="WindowsRepositories" xml:space="preserve"><value>Eklenti depoları</value></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Bir depo kurmak için profil menüsünden Eklentiler’i açın.</value></data>
+  <data name="WindowsAddonError" xml:space="preserve"><value>Kayıtlı eklenti güncellenemedi. Yerel depolamayı kontrol edip yeniden deneyin.</value></data>
+  <data name="WindowsTimingMatches" xml:space="preserve"><value>Eşleşme sayısı</value></data>
 </root>

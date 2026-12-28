@@ -189,7 +189,7 @@
                             Visibility="Collapsed" IsHitTestVisible="False"/>
                     <Border Background="#4DFFFFFF" Height="10" CornerRadius="5"/>
                     <Border x:Name="Played" Background="{StaticResource Accent}" Height="10" Width="0" CornerRadius="5" HorizontalAlignment="Left"/>
-                    <local:PlaybackSlider x:Name="SeekSlider" Opacity="0" Maximum="10000" StepFrequency="1"
+                    <local:PlaybackSlider x:Name="SeekSlider" Opacity="0" Maximum="1" StepFrequency="0.1"
                             AutomationProperties.Name="{loc:Label Key=PlayerSeekPosition}" IsThumbToolTipEnabled="False"
                             GotFocus="SliderFocusChanged" LostFocus="SliderFocusChanged"
                             PointerEntered="ShowSeekPreview" PointerMoved="ShowSeekPreview" PointerExited="HideSeekPreview"
@@ -421,10 +421,25 @@
             <TextBlock x:Name="Message" FontFamily="{StaticResource StrongFace}" TextWrapping="Wrap"
                        FontSize="18" TextAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
         </Border>
+        <ScrollViewer x:Name="Recovery" Visibility="Collapsed" Background="{StaticResource Surface}"
+                      VerticalContentAlignment="Center" HorizontalContentAlignment="Stretch"
+                      VerticalScrollBarVisibility="Auto" HorizontalScrollMode="Disabled" IsTabStop="False">
+            <StackPanel MaxWidth="440" Padding="16" Spacing="12" HorizontalAlignment="Stretch">
+                <TextBlock Text="{loc:Label Key=ComposePlayerPlaybackError}" TextWrapping="Wrap"
+                           FontFamily="{StaticResource DisplayFace}" FontSize="24" AutomationProperties.HeadingLevel="Level1"/>
+                <TextBlock x:Name="FailureReason" TextWrapping="Wrap" FontSize="16" AutomationProperties.LiveSetting="Assertive"/>
+                <Button x:Name="RetryPlayback" Content="{loc:Label Key=ActionRetry}" Style="{StaticResource DialogPrimaryAction}"
+                        Click="RetryFailedPlayback" AutomationProperties.AutomationId="RetryPlayback"/>
+                <Button x:Name="RecoverySources" Content="{loc:Label Key=ComposePlayerSources}" Style="{StaticResource DialogAction}"
+                        Click="ShowSources" AutomationProperties.AutomationId="RecoverySources"/>
+                <Button x:Name="RecoveryBack" Content="{loc:Label Key=ActionBack}" Style="{StaticResource DialogAction}"
+                        Click="CloseClicked" AutomationProperties.AutomationId="RecoveryBack"/>
+            </StackPanel>
+        </ScrollViewer>
         <Grid x:Name="Modal" Visibility="Collapsed" TabFocusNavigation="Cycle">
             <Border x:Name="ModalShade" Background="#70000000" Tapped="DismissModal"
                     Margin="{Binding BackdropMargin, Source={StaticResource TitleBarLayout}}"/>
-            <Border x:Name="PanelCard" Background="#16171D" CornerRadius="24" BorderBrush="#1FFFFFFF"
+            <Border x:Name="PanelCard" Background="{StaticResource ElevatedSurface}" CornerRadius="24" BorderBrush="#1FFFFFFF"
                     BorderThickness="1" Margin="12" MaxWidth="420" MaxHeight="600"
                     VerticalAlignment="Center" HorizontalAlignment="Stretch" RenderTransformOrigin="0.5,0.5">
                 <Border.RenderTransform>

@@ -91,6 +91,9 @@ public sealed partial class HomeView
 
     private void ShowHeroImage(bool ready)
     {
+        hasHeroArtwork = ready;
+        if (model.Featured?.Entry.File != null && model.Shelf.Count == 1)
+            ResizeHome(Front.ActualWidth, Front.ActualHeight);
         if (!ready) return;
         // CoverImage rejects stale decodes. A slow or missing poster must never hold up the text.
         if (ShowingHome) DesktopMotion.Reveal(HeroImage,

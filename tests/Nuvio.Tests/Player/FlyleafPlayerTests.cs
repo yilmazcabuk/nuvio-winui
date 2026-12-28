@@ -111,6 +111,13 @@ public sealed class FlyleafPlayerTests
             await WaitFor(player, s => s.IsPaused);
             Assert.Equal(main, player.ExternalSubtitlePath);
             Assert.NotEqual(player.SubtitleId, player.SecondarySubtitleId);
+            var goodTrack = player.SecondarySubtitleId;
+            var invalid = Path.Combine(folder.FullName, "invalid.srt");
+            await File.WriteAllTextAsync(invalid, "No timed cues");
+            player.LoadSubtitle(invalid, secondary: true);
+            await WaitFor(player, _ => player.SecondarySubtitleFailed);
+            Assert.Equal(goodTrack, player.SecondarySubtitleId);
+            Assert.Equal("Bonjour", player.SecondarySubtitleText);
             Assert.Equal(1.25, player.Rate);
             player.SetSubtitleDelay(TimeSpan.FromSeconds(10), secondary: true);
             await WaitFor(player, _ => player.SecondarySubtitleText == "");
@@ -119,6 +126,7 @@ public sealed class FlyleafPlayerTests
             player.SelectSubtitle(null, secondary: true);
             player.SelectSubtitle(null);
             await WaitFor(player, _ => player.SubtitleId == null && player.SecondarySubtitleId == null);
+            Assert.False(player.SecondarySubtitleFailed);
             await Task.WhenAll(player.DisposeAsync().AsTask(), player.DisposeAsync().AsTask()).WaitAsync(TimeSpan.FromSeconds(5));
             Assert.Empty(player.SubtitleText);
             Assert.Empty(player.SecondarySubtitleText);

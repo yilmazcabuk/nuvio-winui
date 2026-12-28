@@ -412,4 +412,160 @@
   <data name="SettingsAppearanceDesktopNavigation" xml:space="preserve"><value>Πλοήγηση στην επιφάνεια εργασίας</value></data>
   <data name="SettingsAppearanceDesktopNavigationSidebar" xml:space="preserve"><value>Πλευρική γραμμή</value></data>
   <data name="SettingsAppearanceDesktopNavigationTopBar" xml:space="preserve"><value>Επάνω γραμμή</value></data>
+  <data name="WindowsProfileMenu" xml:space="preserve"><value>Μενού προφίλ</value></data>
+  <data name="WindowsFilters" xml:space="preserve"><value>Φίλτρα</value></data>
+  <data name="WindowsLocalResults" xml:space="preserve"><value>Τοπικά αποτελέσματα</value></data>
+  <data name="WindowsSearchResults" xml:space="preserve"><value>Αποτελέσματα αναζήτησης</value></data>
+  <data name="WindowsNewCollection" xml:space="preserve"><value>Νέα συλλογή</value></data>
+  <data name="WindowsNewFolder" xml:space="preserve"><value>Νέος φάκελος</value></data>
+  <data name="WindowsFolder" xml:space="preserve"><value>Φάκελος</value></data>
+  <data name="WindowsFavorites" xml:space="preserve"><value>Αγαπημένα</value></data>
+  <data name="WindowsMoveUp" xml:space="preserve"><value>Μετακίνηση πάνω</value></data>
+  <data name="WindowsMoveDown" xml:space="preserve"><value>Μετακίνηση κάτω</value></data>
+  <data name="WindowsAvailableTitles" xml:space="preserve"><value>Διαθέσιμοι τίτλοι και κατάλογοι</value></data>
+  <data name="WindowsAdd" xml:space="preserve"><value>Προσθήκη</value></data>
+  <data name="WindowsCollectionSaveFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η αποθήκευση της συλλογής. Ελέγξτε το περιεχόμενό της και τον τοπικό χώρο αποθήκευσης.</value></data>
+  <data name="WindowsPlaybackUnavailable" xml:space="preserve"><value>Υπάρχουν ροές για ταινίες και σειρές.</value></data>
+  <data name="WindowsHideHistory" xml:space="preserve"><value>Απόκρυψη από τη «Συνέχεια παρακολούθησης»</value></data>
+  <data name="WindowsRestoreHistory" xml:space="preserve"><value>Επαναφορά στη «Συνέχεια παρακολούθησης»</value></data>
+  <data name="WindowsCloseActions" xml:space="preserve"><value>Κλείσιμο ενεργειών</value></data>
+  <data name="WindowsRevealSpoilers" xml:space="preserve"><value>Εμφάνιση σπόιλερ</value></data>
+  <data name="WindowsRefreshDetails" xml:space="preserve"><value>Ανανέωση λεπτομερειών</value></data>
+  <data name="WindowsLibraryFilterFailed" xml:space="preserve"><value>Αποτυχία επαναφοράς του φίλτρου βιβλιοθήκης. Δοκιμάστε ξανά.</value></data>
+  <data name="WindowsConnectToPlay" xml:space="preserve"><value>Συνδέστε ένα πρόσθετο για αναπαραγωγή</value></data>
+  <data name="UpdatesSkipVersion" xml:space="preserve"><value>Παράλειψη έκδοσης</value></data>
+  <data name="SettingsRestoreDefaults" xml:space="preserve"><value>Επαναφορά προεπιλογών</value></data>
+  <data name="SettingsApplyDefaults" xml:space="preserve"><value>Εφαρμογή προεπιλογών</value></data>
+  <data name="SettingsProfilePreferences" xml:space="preserve"><value>Προτιμήσεις προφίλ</value></data>
+  <data name="SettingsResetGroups" xml:space="preserve"><value>Επαναφορά προεπιλογών για αυτές τις ενότητες;</value></data>
+  <data name="SettingsRotateFeatured" xml:space="preserve"><value>Εναλλαγή προτεινόμενων τίτλων</value></data>
+  <data name="SettingsRotationInterval" xml:space="preserve"><value>Διάστημα εναλλαγής</value></data>
+  <data name="SettingsMotionPaused" xml:space="preserve"><value>Η εναλλαγή διακόπτεται όταν μειώνεται η κίνηση.</value></data>
+  <data name="SettingsStartFullscreen" xml:space="preserve"><value>Έναρξη αναπαραγωγής σε πλήρη οθόνη</value></data>
+  <data name="SettingsPreferredSubtitles" xml:space="preserve"><value>Προτιμώμενη γλώσσα υποτίτλων</value></data>
+  <data name="SettingsSecondarySubtitles" xml:space="preserve"><value>Δεύτερη γλώσσα υποτίτλων</value></data>
+  <data name="SettingsSaveHint" xml:space="preserve"><value>Επιλέξτε «Τέλος» για να αποθηκεύσετε τις αλλαγές. Κάντε κλικ έξω από το πλαίσιο διαλόγου για να τις απορρίψετε.</value></data>
+  <data name="SettingsSortTitles" xml:space="preserve"><value>Ταξινόμηση τίτλων</value></data>
+  <data name="SettingsShowTitles" xml:space="preserve"><value>Εμφάνιση τίτλων</value></data>
+  <data name="ActionCopy" xml:space="preserve"><value>Αντιγραφή</value></data>
+  <data name="ActionCopied" xml:space="preserve"><value>Αντιγράφηκε</value></data>
+  <data name="AuthLinkInstructions" xml:space="preserve"><value>Για έγκριση της σύνδεσης, εισαγάγετε αυτόν τον κωδικό σε άλλη συσκευή που είναι ήδη συνδεδεμένη σε αυτόν τον διακομιστή.</value></data>
+  <data name="AuthShowPassword" xml:space="preserve"><value>Εμφάνιση κωδικού πρόσβασης</value></data>
+  <data name="AuthHidePassword" xml:space="preserve"><value>Απόκρυψη κωδικού πρόσβασης</value></data>
+  <data name="AuthSignupDisabled" xml:space="preserve"><value>Η εγγραφή δεν είναι διαθέσιμη σε αυτόν τον διακομιστή.</value></data>
+  <data name="AuthCopyFailed" xml:space="preserve"><value>Επιλέξτε τον κωδικό για να τον αντιγράψετε χειροκίνητα.</value></data>
+  <data name="SettingsImport" xml:space="preserve"><value>Εισαγωγή…</value></data>
+  <data name="SettingsExport" xml:space="preserve"><value>Εξαγωγή…</value></data>
+  <data name="SettingsApplyImport" xml:space="preserve"><value>Εφαρμογή εισαγωγής</value></data>
+  <data name="SettingsSearchHint" xml:space="preserve"><value>Αποθηκεύονται έως 10 αναζητήσεις σε αυτόν τον υπολογιστή. Η απενεργοποίηση τις αποκρύπτει.</value></data>
+  <data name="SettingsPosterHint" xml:space="preserve"><value>Επιλέξτε κάρτα ή ευρεία προβολή για να δείτε μικρογραφίες επεισοδίων.</value></data>
+  <data name="SettingsLanguageHint" xml:space="preserve"><value>Το πρόγραμμα αναπαραγωγής δοκιμάζει πρώτα την προτιμώμενη γλώσσα και μετά τη δεύτερη.</value></data>
+  <data name="SettingsHistoryHint" xml:space="preserve"><value>Η απόκρυψη αυτής της σειράς διατηρεί το ιστορικό προβολής.</value></data>
+  <data name="SettingsFilesHint" xml:space="preserve"><value>Το αρχείο JSON μεταφέρει μόνο τις προτιμήσεις του προφίλ.</value></data>
+  <data name="SettingsSaveAndSync" xml:space="preserve"><value>Επιλέξτε «Τέλος» για να αποθηκεύσετε και να συγχρονίσετε τις αλλαγές αυτού του προφίλ. Κάντε κλικ έξω από το πλαίσιο διαλόγου για να τις απορρίψετε.</value></data>
+  <data name="SettingsReviewImport" xml:space="preserve"><value>Ελέγξτε τις προτιμήσεις που εισαγάγατε πριν τις εφαρμόσετε.</value></data>
+  <data name="SettingsSaveFailed" xml:space="preserve"><value>Αδυναμία αποθήκευσης προτιμήσεων. Δοκιμάστε ξανά ή απορρίψτε τις αλλαγές.</value></data>
+  <data name="SettingsExported" xml:space="preserve"><value>Οι προτιμήσεις εξήχθησαν.</value></data>
+  <data name="SettingsInvalidFile" xml:space="preserve"><value>Επιλέξτε συμβατό αρχείο προτιμήσεων.</value></data>
+  <data name="SettingsFileFailed" xml:space="preserve"><value>Αδυναμία πρόσβασης στο αρχείο. Ελέγξτε τα δικαιώματα και δοκιμάστε ξανά.</value></data>
+  <data name="WindowsStreamingOnly" xml:space="preserve"><value>Μόνο μετάδοση</value></data>
+  <data name="WindowsSecondSubtitleLocal" xml:space="preserve"><value>Χρησιμοποιήστε τοπικό αρχείο υποτίτλων κειμένου για τη δεύτερη γραμμή.</value></data>
+  <data name="WindowsSecondSubtitleFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση των δεύτερων υποτίτλων. Επιλέξτε άλλο αρχείο κειμένου.</value></data>
+  <data name="WindowsInvalidPort" xml:space="preserve"><value>Εισαγάγετε θύρα από 1 έως 65535.</value></data>
+  <data name="WindowsInvalidFileIndex" xml:space="preserve"><value>Εισαγάγετε ακέραιο αριθμό από το 0 και πάνω.</value></data>
+  <data name="WindowsAddDownload" xml:space="preserve"><value>Προσθήκη λήψης</value></data>
+  <data name="ThemeAmber" xml:space="preserve"><value>Κεχριμπάρι</value></data>
+  <data name="ThemeCrimson" xml:space="preserve"><value>Κόκκινο</value></data>
+  <data name="ThemeOcean" xml:space="preserve"><value>Ωκεανός</value></data>
+  <data name="ThemeRose" xml:space="preserve"><value>Τριαντάφυλλο</value></data>
+  <data name="ThemeViolet" xml:space="preserve"><value>Βιολετί</value></data>
+  <data name="ThemeJade" xml:space="preserve"><value>Νεφρίτης</value></data>
+  <data name="SettingsContinueWatchingResumePromptDescription" xml:space="preserve"><value>Εμφάνιση αναδυόμενου παραθύρου για συνέχεια από εκεί που σταματήσατε κατά το άνοιγμα της εφαρμογής μετά από έξοδο από το πρόγραμμα αναπαραγωγής.</value></data>
+  <data name="SettingsContinueWatchingBlurNextUpDescription" xml:space="preserve"><value>Θόλωμα μικρογραφιών επεισοδίων που δεν έχετε παρακολουθήσει στη Συνέχεια παρακολούθησης για αποφυγή σπόιλερ.</value></data>
+  <data name="SettingsContinueWatchingShowUnairedNextUpDescription" xml:space="preserve"><value>Συμπερίληψη επερχόμενων επεισοδίων στη Συνέχεια παρακολούθησης πριν προβληθούν.</value></data>
+  <data name="SettingsContinueWatchingShowPremieresDescription" xml:space="preserve"><value>Εμφάνιση του πρώτου επεισοδίου νέων σειρών της βιβλιοθήκης στη Συνέχιση παρακολούθησης.</value></data>
+  <data name="SettingsContinueWatchingUpNextDescription" xml:space="preserve"><value>Εμφάνιση επόμενου επεισοδίου με βάση το πιο προχωρημένο προβληθέν επεισόδιο. Απενεργοποιήστε το για επαναπροβολές ώστε να χρησιμοποιείται το πιο πρόσφατα προβληθέν επεισόδιο.</value></data>
+  <data name="SettingsContinueWatchingUseEpisodeThumbnailsDescription" xml:space="preserve"><value>Προτίμηση μικρογραφιών επεισοδίου όταν είναι διαθέσιμες.</value></data>
+  <data name="SettingsPlaybackSubtitleUseForcedDescription" xml:space="preserve"><value>Προτίμηση αναγκαστικών υποτίτλων όταν ταιριάζουν με τις ρυθμίσεις γλώσσας υποτίτλων σας.</value></data>
+  <data name="SettingsAppearanceAmoledBlack" xml:space="preserve"><value>AMOLED Μαύρο</value></data>
+  <data name="SettingsContentDiscoveryRecentSearches" xml:space="preserve"><value>Πρόσφατες αναζητήσεις</value></data>
+  <data name="SettingsPlaybackTimeoutSeconds" xml:space="preserve"><value>%1$s δευτ.</value></data>
+  <data name="ComposeAuthLinkCreatingCode" xml:space="preserve"><value>Δημιουργία κωδικού…</value></data>
+  <data name="ComposeAuthLinkWaiting" xml:space="preserve"><value>Αναμονή έγκρισης…</value></data>
+  <data name="ComposeAuthLinkSigningIn" xml:space="preserve"><value>Γίνεται σύνδεση…</value></data>
+  <data name="WindowsDownloadAdded" xml:space="preserve"><value>Προστέθηκε στις λήψεις</value></data>
+  <data name="AddonsEmptySubtitle" xml:space="preserve"><value>Προσθέστε μια διεύθυνση URL του μανιφέστου για να ξεκινήσετε τη φόρτωση καταλόγων, μεταδεδομένων, ροών ή υποτίτλων στο Nuvio.</value></data>
+  <data name="AddonsBadgeDisabled" xml:space="preserve"><value>Απενεργοποιημένο</value></data>
+  <data name="AddonsDeleteConfirmTitle" xml:space="preserve"><value>Διαγραφή πρόσθετου;</value></data>
+  <data name="PartyStartAction" xml:space="preserve"><value>Έναρξη πάρτι προβολής</value></data>
+  <data name="PartyCodeLabel" xml:space="preserve"><value>Κωδικός πάρτι</value></data>
+  <data name="PartyJoinAction" xml:space="preserve"><value>Συμμετοχή</value></data>
+  <data name="PartyChatPlaceholder" xml:space="preserve"><value>Μήνυμα</value></data>
+  <data name="PartyEnd" xml:space="preserve"><value>Τερματισμός για όλους</value></data>
+  <data name="PartyEndTitle" xml:space="preserve"><value>Τερματισμός του πάρτι προβολής;</value></data>
+  <data name="PartyRemoveTitle" xml:space="preserve"><value>Αφαίρεση %1$s;</value></data>
+  <data name="PartyControlEveryone" xml:space="preserve"><value>Όλοι μπορούν να ελέγχουν την αναπαραγωγή τώρα</value></data>
+  <data name="PartyHost" xml:space="preserve"><value>Διοργανωτής</value></data>
+  <data name="PartyYou" xml:space="preserve"><value>Εσείς</value></data>
+  <data name="PartyReconnecting" xml:space="preserve"><value>Επανασύνδεση</value></data>
+  <data name="PartyHostHint" xml:space="preserve"><value>Για να διοργανώσετε, ξεκινήστε ένα πάρτι από το πρόγραμμα αναπαραγωγής.</value></data>
+  <data name="PartyStartDescription" xml:space="preserve"><value>Προσκαλέστε τους φίλους σας. Όλοι αναπαράγουν από τις δικές τους πηγές και μένουν συγχρονισμένοι.</value></data>
+  <data name="PartyJoinDescription" xml:space="preserve"><value>Εισάγετε τον κωδικό 6 χαρακτήρων που μοιράστηκε μαζί σας ο φίλος σας.</value></data>
+  <data name="ActionYes" xml:space="preserve"><value>Ναι</value></data>
+  <data name="AudioSyncSettingTitle" xml:space="preserve"><value>Συγχρονισμός υποτίτλων με τον ήχο</value></data>
+  <data name="ServersEmpty" xml:space="preserve"><value>Δεν έχουν συνδεθεί ακόμα διακομιστές.</value></data>
+  <data name="ServersAddDescription" xml:space="preserve"><value>Συνδεθείτε με τη διεύθυνση του διακομιστή σας και τον χρήστη %1$s.</value></data>
+  <data name="ServersSignInSubtitle" xml:space="preserve"><value>Εισάγετε τη διεύθυνση του διακομιστή σας και τον χρήστη %1$s για τη σύνδεση. Ο κωδικός πρόσβασης χρησιμοποιείται μόνο για τη σύνδεση.</value></data>
+  <data name="ServersRemove" xml:space="preserve"><value>Αφαίρεση διακομιστή</value></data>
+  <data name="ServersRemoveConfirmTitle" xml:space="preserve"><value>Αφαίρεση αυτού του διακομιστή;</value></data>
+  <data name="ServersRemoveConfirmMessage" xml:space="preserve"><value>Θα αποσυνδεθείτε από το %1$s σε αυτή τη συσκευή. Μπορείτε να το προσθέσετε ξανά ανά πάσα στιγμή.</value></data>
+  <data name="ServersErrorAddress" xml:space="preserve"><value>Εισάγετε έγκυρη διεύθυνση διακομιστή.</value></data>
+  <data name="ServersErrorAuth" xml:space="preserve"><value>Λανθασμένο όνομα χρήστη ή κωδικός πρόσβασης.</value></data>
+  <data name="ServersErrorUnreachable" xml:space="preserve"><value>Δεν ήταν δυνατή η πρόσβαση στον διακομιστή.</value></data>
+  <data name="ServersErrorFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η σύνδεση με τον διακομιστή.</value></data>
+  <data name="ServersFailureUnsupported" xml:space="preserve"><value>Ο διακομιστής δεν υποστηρίζει αυτό το στοιχείο.</value></data>
+  <data name="ServersSignInAgain" xml:space="preserve"><value>Συνδεθείτε ξανά</value></data>
+  <data name="WindowsServersToken" xml:space="preserve"><value>Διακριτικό διακομιστή Plex</value></data>
+  <data name="WindowsServersTokenHint" xml:space="preserve"><value>Εισαγάγετε τη διεύθυνση και το διακριτικό του διακομιστή Plex. Το διακριτικό αποθηκεύεται σε αυτόν τον υπολογιστή.</value></data>
+  <data name="WindowsServersSiloHint" xml:space="preserve"><value>Αν έχετε πολλά προφίλ, εισαγάγετε το ακριβές όνομα του προφίλ Silo.</value></data>
+  <data name="WindowsServersPin" xml:space="preserve"><value>PIN προφίλ, αν απαιτείται</value></data>
+  <data name="WindowsServersEmptyFolder" xml:space="preserve"><value>Δεν υπάρχουν στοιχεία για αναπαραγωγή σε αυτή τη βιβλιοθήκη.</value></data>
+  <data name="WindowsServersType" xml:space="preserve"><value>Τύπος διακομιστή</value></data>
+  <data name="WindowsServersStorage" xml:space="preserve"><value>Αδυναμία ανάγνωσης ή αποθήκευσης της λίστας διακομιστών.</value></data>
+  <data name="WindowsDelayHint" xml:space="preserve"><value>Οι θετικές τιμές εμφανίζουν τους υπότιτλους αργότερα.</value></data>
+  <data name="WindowsTimingReference" xml:space="preserve"><value>Αναφορά χρονισμού</value></data>
+  <data name="WindowsAutoReference" xml:space="preserve"><value>Αυτόματα · ενσωματωμένοι υπότιτλοι και μετά ομιλία</value></data>
+  <data name="WindowsSpeechReference" xml:space="preserve"><value>Ομιλία στο επιλεγμένο κανάλι ήχου</value></data>
+  <data name="WindowsSpeechModel" xml:space="preserve"><value>Μοντέλο ομιλίας</value></data>
+  <data name="WindowsSpeechHint" xml:space="preserve"><value>Ο ήχος παραμένει στη συσκευή. Χρησιμοποιήστε τοπικό βίντεο με υπότιτλους κειμένου.</value></data>
+  <data name="WindowsMonitoringHint" xml:space="preserve"><value>Ανά δύο λεπτά η καθυστέρηση προσαρμόζεται αν η αντιστοίχιση ομιλίας είναι αξιόπιστη. Η χειροκίνητη αλλαγή σταματά την παρακολούθηση.</value></data>
+  <data name="WindowsStartMonitoring" xml:space="preserve"><value>Συγχρονισμός με ομιλία στην αναπαραγωγή</value></data>
+  <data name="WindowsStopMonitoring" xml:space="preserve"><value>Διακοπή συγχρονισμού ομιλίας</value></data>
+  <data name="WindowsFindTiming" xml:space="preserve"><value>Εύρεση χρονισμού</value></data>
+  <data name="WindowsApplyTiming" xml:space="preserve"><value>Εφαρμογή χρονισμού</value></data>
+  <data name="WindowsTracksRequired" xml:space="preserve"><value>Επιλέξτε πρώτα ήχο και κύριους υπότιτλους κειμένου.</value></data>
+  <data name="WindowsNoMatch" xml:space="preserve"><value>Δεν βρέθηκε αξιόπιστη αντιστοίχιση. Αλλάξτε αναφορά ή καθυστέρηση.</value></data>
+  <data name="WindowsWithinTolerance" xml:space="preserve"><value>Απόκλιση εντός 100 ms. Ο χρονισμός διατηρήθηκε.</value></data>
+  <data name="WindowsFileAccessFailed" xml:space="preserve"><value>Ελέγξτε τα δικαιώματα των τοπικών μέσων και του μοντέλου ομιλίας. Δοκιμάστε ξανά.</value></data>
+  <data name="WindowsTimingCopy" xml:space="preserve"><value>Εφαρμογή αλλαγών σε προσωρινό αντίγραφο απλού κειμένου.</value></data>
+  <data name="WindowsTimingConfidence" xml:space="preserve"><value>Βεβαιότητα</value></data>
+  <data name="WindowsTrackChanged" xml:space="preserve"><value>Το κανάλι άλλαξε. Δοκιμάστε ξανά.</value></data>
+  <data name="WindowsGuests" xml:space="preserve"><value>Καλεσμένοι</value></data>
+  <data name="WindowsVoice" xml:space="preserve"><value>Φωνητική συνομιλία</value></data>
+  <data name="WindowsJoinMuted" xml:space="preserve"><value>Συμμετοχή σε σίγαση</value></data>
+  <data name="WindowsLeaveVoice" xml:space="preserve"><value>Έξοδος από τη φωνητική συνομιλία</value></data>
+  <data name="WindowsUnmuteMic" xml:space="preserve"><value>Ενεργοποίηση μικροφώνου</value></data>
+  <data name="WindowsListen" xml:space="preserve"><value>Ακρόαση δωματίου</value></data>
+  <data name="WindowsSilence" xml:space="preserve"><value>Σίγαση ήχου και μικροφώνου</value></data>
+  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>Οι συμμετέχοντες βλέπουν το όνομα προφίλ και όσα μοιράζεστε.</value></data>
+  <data name="WindowsVoiceOffline" xml:space="preserve"><value>Η φωνητική σύνδεση χάθηκε. Ελέγξτε μικρόφωνο ή σύνδεση και μπείτε ξανά.</value></data>
+  <data name="WindowsVoiceHint" xml:space="preserve"><value>Ακούστε τους χρήστες Windows. Το μικρόφωνο παραμένει κλειστό μέχρι να το ανοίξετε.</value></data>
+  <data name="WindowsAddonTrust" xml:space="preserve"><value>Επιλέξτε ένα αξιόπιστο πρόσθετο. Οι ενεργοί πάροχοι λαμβάνουν τις αναζητήσεις, τους τίτλους που ανοίξατε και τις πρόσφατες σειρές για την επιλογή του επόμενου επεισοδίου.</value></data>
+  <data name="WindowsMoveFirst" xml:space="preserve"><value>Μετακίνηση στην κορυφή</value></data>
+  <data name="WindowsDisable" xml:space="preserve"><value>Απενεργοποίηση</value></data>
+  <data name="WindowsEnable" xml:space="preserve"><value>Ενεργοποίηση</value></data>
+  <data name="WindowsRepositories" xml:space="preserve"><value>Αποθετήρια προσθηκών</value></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Ανοίξτε τις προσθήκες από το μενού προφίλ για να εγκαταστήσετε ένα αποθετήριο.</value></data>
+  <data name="WindowsAddonError" xml:space="preserve"><value>Αδυναμία ενημέρωσης του αποθηκευμένου πρόσθετου. Ελέγξτε τον τοπικό χώρο αποθήκευσης και δοκιμάστε ξανά.</value></data>
+  <data name="WindowsTimingMatches" xml:space="preserve"><value>Αντιστοιχίσεις</value></data>
 </root>

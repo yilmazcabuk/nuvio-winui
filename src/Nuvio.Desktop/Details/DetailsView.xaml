@@ -113,14 +113,23 @@
                                     <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#111111"/>
                                     <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#111111"/>
                                 </Button.Resources>
-                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
                                     <Viewbox Width="20" Height="20" FlowDirection="LeftToRight">
                                         <Canvas Width="24" Height="24">
                                             <Path Fill="{Binding Foreground, ElementName=PlayText}" Data="M20.4086 9.35258C22.5305 10.5065 22.5305 13.4935 20.4086 14.6474L7.59662 21.6145C5.53435 22.736 3 21.2763 3 18.9671L3 5.0329C3 2.72368 5.53435 1.26402 7.59661 2.38548L20.4086 9.35258Z"/>
                                         </Canvas>
                                     </Viewbox>
-                                    <TextBlock x:Name="PlayText" VerticalAlignment="Center" Text="{loc:Label Key=ActionPlay}" TextTrimming="CharacterEllipsis"/>
-                                </StackPanel>
+                                    <TextBlock Grid.Column="1" x:Name="PlayText" VerticalAlignment="Center" Text="{loc:Label Key=ActionPlay}" TextTrimming="CharacterEllipsis"/>
+                                </Grid>
+                            </Button>
+                            <Button x:Name="More" Grid.Column="2" Style="{StaticResource HeroAction}" Click="MoreActions"
+                                    ToolTipService.ToolTip="{loc:Label Key=DetailsActionsMenuLabel}" AutomationProperties.Name="{loc:Label Key=DetailsActionsMenuLabel}"
+                                    AutomationProperties.AutomationId="DetailsActions">
+                                <FontIcon x:Name="MoreIcon" Glyph="&#xE712;" FontSize="21" RenderTransformOrigin="0.5,0.5">
+                                    <FontIcon.RenderTransform>
+                                        <RotateTransform x:Name="MoreRotation"/>
+                                    </FontIcon.RenderTransform>
+                                </FontIcon>
                             </Button>
                             <StackPanel x:Name="SecondaryActions" Grid.Column="1" Orientation="Horizontal" Visibility="Collapsed"
                                         RenderTransformOrigin="0.5,0.5" SizeChanged="ClipActions">
@@ -143,22 +152,18 @@
                                     <FontIcon x:Name="SaveIcon" FontSize="21"/>
                                 </Button>
                             </StackPanel>
-                            <Button x:Name="More" Grid.Column="2" Style="{StaticResource HeroAction}" Click="MoreActions"
-                                    ToolTipService.ToolTip="{loc:Label Key=DetailsActionsMenuLabel}" AutomationProperties.Name="{loc:Label Key=DetailsActionsMenuLabel}"
-                                    AutomationProperties.AutomationId="DetailsActions">
-                                <FontIcon x:Name="MoreIcon" Glyph="&#xE712;" FontSize="21" RenderTransformOrigin="0.5,0.5">
-                                    <FontIcon.RenderTransform>
-                                        <RotateTransform x:Name="MoreRotation"/>
-                                    </FontIcon.RenderTransform>
-                                </FontIcon>
-                            </Button>
                         </Grid>
+                        <TextBlock x:Name="ActionHint" Margin="0,8,0,0" TextWrapping="Wrap" Visibility="Collapsed"
+                                   FontFamily="{StaticResource StrongFace}" FontSize="15"/>
                         <Grid x:Name="Unavailable" Margin="0,28,0,0" ColumnDefinitions="Auto,*" ColumnSpacing="10">
                             <FontIcon Glyph="&#xE946;" FontSize="18" Foreground="#CCD3DC"/>
-                            <TextBlock Grid.Column="1" Text="Streams are available for movies and series."
+                            <TextBlock Grid.Column="1" Text="{loc:Label Key=WindowsPlaybackUnavailable}"
                                        FontFamily="{StaticResource BodyFace}" Foreground="#CCD3DC"
                                        FontSize="16" TextWrapping="Wrap"/>
                         </Grid>
+                        <Button x:Name="RemoveUnavailable" Content="{loc:Label Key=HeroRemoveFromLibrary}" Visibility="Collapsed"
+                                Margin="0,12,0,0" HorizontalAlignment="Left" Style="{StaticResource DialogAction}" Click="ToggleSaved"
+                                AutomationProperties.AutomationId="RemoveUnavailable"/>
                     </StackPanel>
                 </Grid>
                 <StackPanel x:Name="Supplement" Background="#F00D0D0D" Padding="28,18,28,36" Spacing="20" Visibility="Collapsed">
@@ -169,8 +174,8 @@
                                        FontSize="22" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                         <Button x:Name="Refresh" Style="{StaticResource IconButton}" Grid.Column="1" Click="RefreshTitle"
-                                AutomationProperties.AutomationId="RefreshDetails" AutomationProperties.Name="Refresh details"
-                                ToolTipService.ToolTip="Refresh details">
+                                AutomationProperties.AutomationId="RefreshDetails" AutomationProperties.Name="{loc:Label Key=WindowsRefreshDetails}"
+                                ToolTipService.ToolTip="{loc:Label Key=WindowsRefreshDetails}">
                             <FontIcon Glyph="&#xE72C;" FontSize="19"/>
                         </Button>
                     </Grid>
@@ -191,7 +196,7 @@
                         </StackPanel>
                         <StackPanel x:Name="EpisodeOptions" Orientation="Horizontal" Spacing="12">
                             <CheckBox x:Name="IncludeWatched" Content="{loc:Label Key=RandomEpisodeIncludeWatched}" AutomationProperties.AutomationId="ShuffleWatched"/>
-                            <CheckBox x:Name="Reveal" Content="Reveal spoilers" Click="RevealSpoilers" Visibility="Collapsed"/>
+                            <CheckBox x:Name="Reveal" Content="{loc:Label Key=WindowsRevealSpoilers}" Click="RevealSpoilers" Visibility="Collapsed"/>
                         </StackPanel>
                         <TextBlock x:Name="ShuffleMessage" Visibility="Collapsed" TextWrapping="Wrap"
                                    Foreground="{StaticResource SecondaryText}" AutomationProperties.LiveSetting="Polite"/>

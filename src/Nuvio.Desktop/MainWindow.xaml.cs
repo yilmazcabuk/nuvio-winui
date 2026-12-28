@@ -101,7 +101,7 @@ public sealed partial class MainWindow : Window
                 {
                     XamlRoot = Root.XamlRoot, Title = "Could not open the catalog",
                     Content = "Check films.json and the artwork in the selected folder.", CloseButtonText = "Close"
-                }.ShowAsync();
+                }.ShowDismissibleAsync();
             }
         }
         else

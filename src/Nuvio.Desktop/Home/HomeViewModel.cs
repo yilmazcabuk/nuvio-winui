@@ -100,6 +100,7 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
             }).Select(t => new TitleCard(new(t, null, null) { InLibrary = false })).ToArray())))
             .Where(row => row.Items.Length > 0).ToArray();
         OnPropertyChanged(nameof(Folders));
+        RefreshVisibleSearch();
         OnPropertyChanged(nameof(Featured));
         OnPropertyChanged(nameof(Empty));
         OnPropertyChanged(nameof(Populated));
@@ -134,6 +135,7 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
             OnPropertyChanged(nameof(Tracked));
             OnPropertyChanged(nameof(HasTracked));
             OnPropertyChanged(nameof(TrackingName));
+            RefreshVisibleSearch();
             OnPropertyChanged(nameof(Empty));
             OnPropertyChanged(nameof(Populated));
             if (Shelf.Count == 0) OnPropertyChanged(nameof(Featured));
@@ -147,6 +149,7 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
     public string ProviderLabel => catalog.Installed.Count == 0 ? UiStrings.Current[LabelKey.AddonsSectionAddAddon] : UiStrings.Current[LabelKey.AddonsConfigure];
 
     public string ProfileName => string.IsNullOrWhiteSpace(profile?.Name) ? UiStrings.Current[LabelKey.WindowsGuest] : profile.Name;
+    public string ProfileMenuLabel => $"{UiStrings.Current[LabelKey.WindowsProfileMenu]} · {ProfileName}";
     public string Initial => StringInfo.GetNextTextElement(ProfileName).ToUpperInvariant();
     public Visibility SignedIn => profile is null ? Visibility.Collapsed : Visibility.Visible;
     public string SignOutLabel => profile is null ? UiStrings.Current[LabelKey.WindowsBackToSignIn] : UiStrings.Current[LabelKey.SettingsAccountSignOut];
@@ -243,6 +246,9 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
     {
         if (selected.File is { } file) return entries.FirstOrDefault(entry => entry.File?.Matches(file.Path) == true);
         var key = selected.Title.CatalogKey();
+        if (key == null)
+            return entries.FirstOrDefault(entry => entry.File == null && entry.Title.CatalogKey() == null &&
+                entry.Title.ContentId == selected.Title.ContentId);
         if (key is ("series", _) && suggestions.TryGetValue(selected.Title.ContentId, out var next)) return next;
         return entries.FirstOrDefault(entry => entry.File == null && entry.Title.CatalogKey() == key);
     }
@@ -321,13 +327,20 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
         searching = enabled;
         search = query;
         SearchProviders();
-        Results = Filter();
-        OnPropertyChanged(nameof(Results));
-        OnPropertyChanged(nameof(NoResults));
+        FilterResults();
     }
 
     private IReadOnlyList<TitleCard> Filter() => !searching ? Saved :
         string.IsNullOrWhiteSpace(search) ? DiscoverCards() : SearchCards();
+
+    private void FilterResults()
+    {
+        Results = Filter();
+        OnPropertyChanged(nameof(Results));
+        OnPropertyChanged(nameof(NoResults));
+        OnPropertyChanged(nameof(SearchScope));
+        OnPropertyChanged(nameof(ShowSearchScope));
+    }
 
     private static TitleCard[] Cards(IReadOnlyList<LibraryEntry> items) =>
         items.Select(item => new TitleCard(item)).ToArray();

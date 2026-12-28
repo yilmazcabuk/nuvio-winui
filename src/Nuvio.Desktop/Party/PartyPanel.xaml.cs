@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Nuvio.Application.Localization;
 using Nuvio.Application.Party;
 using Nuvio.Domain.Party;
 
@@ -24,9 +25,10 @@ public sealed partial class PartyPanel : UserControl
         this.session = session;
         InitializeComponent();
         Heading.Visibility = VisibleWhen(session.IsCompanion);
-        Intro.Text = session.IsCompanion
-            ? "Join as a companion to chat and control playback when the host allows it. Your profile name is visible to the room."
-            : "Start a room or join others watching the same title and episode. Your profile name and title are visible to the room. Everyone plays their own video.";
+        var strings = UiStrings.Current;
+        Intro.Text = (session.IsCompanion
+            ? strings[LabelKey.PartyJoinDescription] + " " + strings[LabelKey.PartyHostHint]
+            : strings[LabelKey.PartyStartDescription]) + " " + strings[LabelKey.WindowsWhoSeesParty];
         CreateRoom.Visibility = VisibleWhen(!session.IsCompanion);
         timer.Tick += Tick;
     }
@@ -109,15 +111,13 @@ public sealed partial class PartyPanel : UserControl
         VoiceActions.Visibility = VisibleWhen(joined);
         if (voice is not { Connected: true })
         {
-            VoiceInfo.Text = voice == null ? "Listen to other Windows participants. Your microphone stays off until you unmute."
-                : "Voice disconnected. Check your microphone or connection, then rejoin.";
+            VoiceInfo.Text = UiStrings.Current[voice == null ? LabelKey.WindowsVoiceHint : LabelKey.WindowsVoiceOffline];
             return;
         }
-        Mic.IsEnabled = !voice.Deafened;
-        Mic.Content = voice.Muted ? "Unmute microphone" : "Mute microphone";
-        Deafen.Content = voice.Deafened ? "Hear the room" : "Deafen and mute";
+        Mic.Content = UiStrings.Current[voice.Muted ? LabelKey.WindowsUnmuteMic : LabelKey.WindowsMuteMic];
+        Deafen.Content = UiStrings.Current[voice.Deafened ? LabelKey.WindowsListen : LabelKey.WindowsSilence];
         VoiceInfo.Text = string.Join(" · ", voice.Members.Select(m => m.DisplayName +
-            (m.Deafened ? " (deafened)" : m.Muted ? " (muted)" : "")));
+            (m.Deafened ? " (🔇)" : m.Muted ? $" ({UiStrings.Current[LabelKey.ComposePlayerMuted]})" : "")));
     }
     private void Join(object sender, RoutedEventArgs args) => Run(() => session.JoinAsync(Code.Text));
     private void Permissions(object sender, RoutedEventArgs args) => Run(() => session.SetHostOnlyAsync(HostOnly.IsChecked == true));
@@ -139,13 +139,13 @@ public sealed partial class PartyPanel : UserControl
     }
 
     private void Leave(object sender, RoutedEventArgs args) => Run(() => session.LeaveAsync());
-    private void End(object sender, RoutedEventArgs args) => Ask("End this room for everyone?", () => session.LeaveAsync(end: true));
+    private void End(object sender, RoutedEventArgs args) => Ask(UiStrings.Current[LabelKey.PartyEndTitle], () => session.LeaveAsync(end: true));
 
     private void Remove(object sender, RoutedEventArgs args)
     {
         if (Guests.SelectedIndex < 0 || Guests.SelectedIndex >= guests.Length) return;
         var guest = guests[Guests.SelectedIndex];
-        Ask($"Remove {guest.DisplayName} from this room?", () => session.RemoveAsync(guest.Id));
+        Ask(UiStrings.Current.Format(LabelKey.PartyRemoveTitle, guest.DisplayName), () => session.RemoveAsync(guest.Id));
     }
 
     private void Ask(string prompt, Func<Task> action)
@@ -159,15 +159,18 @@ public sealed partial class PartyPanel : UserControl
     private void Proceed(object sender, RoutedEventArgs args)
     {
         var action = confirm;
-        Cancel(sender, args);
+        CancelConfirmation();
         if (action != null) Run(action);
     }
 
-    private void Cancel(object sender, RoutedEventArgs args)
+    private void Cancel(object sender, RoutedEventArgs args) => CancelConfirmation();
+
+    internal void CancelConfirmation()
     {
+        if (confirm == null) return;
         confirm = null;
         Confirm.Visibility = Visibility.Collapsed;
-        Controls.IsEnabled = true;
+        Controls.IsEnabled = !busy;
     }
 
     private async void Run(Func<Task> action)
@@ -203,7 +206,7 @@ public sealed partial class PartyPanel : UserControl
         if (state?.Party is not { } room)
         {
             timer.Stop();
-            if (confirm != null) Cancel(this, null!);
+            CancelConfirmation();
             Active.Visibility = Visibility.Collapsed;
             Entry.Visibility = Visibility.Visible;
             Message.Text = Chat.Text = "";
@@ -215,10 +218,11 @@ public sealed partial class PartyPanel : UserControl
         Code.Text = "";
         RoomCode.Text = room.Code.Insert(3, " ");
         RoomTitle.Text = room.Media.Title;
-        Members.Text = string.Join(" · ", state.Members.Select(m => m.DisplayName + (m.Id == room.HostMemberId ? " (host)" : "")));
-        Access.Text = !session.Connected ? "Reconnecting…" : room.HostOnly ? "Host controls only" : "Everyone can control playback";
+        Members.Text = string.Join(" · ", state.Members.Select(m => m.DisplayName + (m.Id == room.HostMemberId ? $" ({UiStrings.Current[LabelKey.PartyHost]})" : "")));
+        Access.Text = UiStrings.Current[!session.Connected ? LabelKey.PartyReconnecting :
+            room.HostOnly ? LabelKey.PartyHostOnlyNote : LabelKey.PartyControlEveryone];
         Transport.Visibility = VisibleWhen(session.CanControl);
-        Pause.Content = room.Playback?.Paused == true ? "Play" : "Pause";
+        Pause.Content = UiStrings.Current[room.Playback?.Paused == true ? LabelKey.ActionPlay : LabelKey.ComposeActionPause];
         HostControls.Visibility = EndRoom.Visibility = VisibleWhen(session.Connected && state.IsHost);
         HostOnly.IsChecked = room.HostOnly;
         var others = state.Members.Where(m => m.Id != state.MemberId).ToArray();
@@ -229,7 +233,7 @@ public sealed partial class PartyPanel : UserControl
             Guests.ItemsSource = guests.Select(m => m.DisplayName).ToArray();
             if (guests.Length != 0) Guests.SelectedIndex = 0;
         }
-        var messages = string.Join("\n", session.Chat.Select(m => $"{(m.Mine ? "You" : m.Name)} · {m.Body}"));
+        var messages = string.Join("\n", session.Chat.Select(m => $"{(m.Mine ? UiStrings.Current[LabelKey.PartyYou] : m.Name)} · {m.Body}"));
         if (messages == Chat.Text) return;
         Chat.Text = messages;
         ChatScroll.DispatcherQueue.TryEnqueue(() => ChatScroll.ChangeView(null, ChatScroll.ScrollableHeight, null));

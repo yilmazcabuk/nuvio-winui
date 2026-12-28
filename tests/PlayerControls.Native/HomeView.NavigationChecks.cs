@@ -39,26 +39,28 @@ public sealed partial class HomeView
             Check(host.HomeTab.Background is SolidColorBrush { Opacity: < .16 and > .14 } &&
                 host.SidebarSettings.Visibility == Visibility.Collapsed && host.TopSettings.Visibility == Visibility.Visible,
                 "Translucent active tab with Settings in the profile menu");
-            Check(new ButtonAutomationPeer(host.Avatar).GetName() == model.ProfileName &&
+            Check(new ButtonAutomationPeer(host.Avatar).GetName() == model.ProfileMenuLabel &&
+                model.ProfileMenuLabel.Contains(host.ProfileLabel.Text, StringComparison.Ordinal) &&
                 new ButtonAutomationPeer(host.SearchTab).GetName() == UiStrings.Current[LabelKey.ComposeNavSearch],
                 "Localized accessible names");
             Check(!host.CanGoBack, "Home has no back destination");
             await Invoke(host.SearchTab);
             Check(host.CanGoBack && host.active == host.SearchTab && host.Query.Visibility == Visibility.Visible &&
-                host.Navigation.ActualWidth == 456 && host.Avatar.ActualWidth == 112 &&
+                host.Navigation.ActualWidth == 616 && host.Avatar.ActualWidth == 152 &&
                 host.Library.Margin.Top >= host.Navigation.Margin.Top + host.Navigation.ActualHeight,
                 $"Search expands the bar above its controls ({host.Navigation.ActualWidth})");
             await Invoke(host.LibraryTab);
             Check(host.active == host.LibraryTab && host.Open.Visibility == Visibility.Visible,
                 "Library actions remain accessible");
             host.GoBack();
+            Check(!host.CanGoBack && host.active == host.HomeTab, "Back from Library returns to Home");
+            host.Full.Focus(FocusState.Programmatic);
             await Settle();
-            Check(!host.CanGoBack && host.active == host.HomeTab && host.Navigation.ActualWidth == 200,
-                "Back from Library restores the compact Home capsule");
+            Check(host.active == host.HomeTab && host.Navigation.ActualWidth == 200, "Moving focus off the Home navigation restores the compact capsule");
 
             host.Avatar.Focus(FocusState.Keyboard);
             await Settle();
-            Check(host.SettingsLabel.Visibility == Visibility.Visible && host.Navigation.ActualWidth == 456,
+            Check(host.ProfileLabel.Visibility == Visibility.Visible && host.Navigation.ActualWidth == 616,
                 "Keyboard focus reveals the profile action");
             await Invoke(host.Avatar);
             Check(host.ProfileMenu.IsOpen && host.TopSettings.ActualWidth > 0,

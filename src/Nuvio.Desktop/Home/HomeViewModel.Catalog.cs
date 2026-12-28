@@ -52,10 +52,11 @@ internal sealed partial class HomeViewModel
         kind = type;
         genre = genreName;
         if (!searching || !string.IsNullOrWhiteSpace(search)) return;
-        Results = Filter();
-        OnPropertyChanged(nameof(Results));
-        OnPropertyChanged(nameof(NoResults));
+        FilterResults();
     }
+
+    private IEnumerable<TitleCard> AdditionalCards() =>
+        Tracked.Concat(Catalogs.SelectMany(s => s.Items)).Concat(Folders.SelectMany(f => f.Items));
 
     private IReadOnlyList<TitleCard> DiscoverCards()
     {
@@ -63,7 +64,7 @@ internal sealed partial class HomeViewModel
         if (selectedShelf == null && Tracked.Count == 0 && Catalogs.Count == 0 && Folders.Length == 0 &&
             genre == null && kind == null) return Shelf;
         var cards = selectedShelf != null ? selectedShelf.Items.AsEnumerable() :
-            Shelf.Concat(Tracked).Concat(Catalogs.SelectMany(s => s.Items)).Concat(Folders.SelectMany(f => f.Items));
+            Shelf.Concat(AdditionalCards());
         var ids = new HashSet<(string, string)>();
         return cards.Where(card =>
         {
@@ -128,7 +129,7 @@ internal sealed partial class HomeViewModel
             foreach (var shelf in Catalogs) shelf.Render();
             await load;
             ct.ThrowIfCancellationRequested();
-            CatalogFiltersChanged?.Invoke();
+            RefreshVisibleSearch();
             if (collections.Current.Collections.Length != 0) ProjectCollections();
             if (feed.Rows.Count > 0 && feed.Rows.All(r => r.Titles.Count == 0))
                 Error = feed.Rows.Any(r => r.Failed)
@@ -156,7 +157,7 @@ internal sealed partial class HomeViewModel
             await page;
             ct.ThrowIfCancellationRequested();
             shelf.Render();
-            CatalogFiltersChanged?.Invoke();
+            RefreshVisibleSearch();
             if (collections.Current.Collections.Length > 0) ProjectCollections();
             if (failed && !shelf.Row.Failed && activeFeed != null && providers != null)
                 await catalog.CacheAsync(providers, activeFeed, ct);
@@ -173,6 +174,8 @@ internal sealed partial class HomeViewModel
     private bool HasQuery => searching && !string.IsNullOrWhiteSpace(search);
     private bool SearchBusy => HasQuery && (readingResults || loadingManifests && remoteSearch?.HasSources != true);
     public Visibility SearchProgress => SearchBusy ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility ShowSearchScope => HasQuery && Results.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+    public string SearchScope => UiStrings.Current[matches.Count == 0 ? LabelKey.WindowsLocalResults : LabelKey.WindowsSearchResults];
     public Visibility SearchNotice => HasQuery && !SearchBusy && remoteSearch != null &&
         (!remoteSearch.HasSources || searchFailed && matches.Count == 0) ? Visibility.Visible : Visibility.Collapsed;
     public string SearchMessage => UiStrings.Current[
@@ -205,9 +208,7 @@ internal sealed partial class HomeViewModel
                 if (ct.IsCancellationRequested || version != searchVersion) return;
                 matches = titles;
                 searchFailed = failed;
-                Results = Filter();
-                OnPropertyChanged(nameof(Results));
-                OnPropertyChanged(nameof(NoResults));
+                FilterResults();
             }, ct, TimeSpan.FromMilliseconds(300));
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
@@ -221,5 +222,18 @@ internal sealed partial class HomeViewModel
         }
     }
 
-    private TitleCard[] SearchCards() => Cards(LibraryQuery.SearchCatalog(entries, search, matches));
+    private void RefreshVisibleSearch()
+    {
+        if (!searching) return;
+        if (HasQuery) FilterResults();
+        else CatalogFiltersChanged?.Invoke();
+    }
+
+    private TitleCard[] SearchCards()
+    {
+        // Keep saved state and local files first when a provider or folder repeats an existing title.
+        IReadOnlyList<LibraryEntry> local = Tracked.Count == 0 && Catalogs.Count == 0 && Folders.Length == 0
+            ? entries : (LibraryEntry[])[.. entries, .. AdditionalCards().Select(card => card.Entry)];
+        return Cards(LibraryQuery.SearchCatalog(local, search, matches));
+    }
 }

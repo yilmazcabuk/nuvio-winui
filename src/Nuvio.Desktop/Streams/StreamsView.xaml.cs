@@ -8,6 +8,7 @@ using Nuvio.Application.Library;
 using Nuvio.Application.Localization;
 using Nuvio.Application.Streams;
 using Nuvio.Domain.Accounts;
+using Nuvio.Domain.Downloads;
 using Nuvio.Domain.Streams;
 using global::Windows.System;
 using global::Windows.UI.Core;
@@ -31,15 +32,20 @@ public sealed partial class StreamsView : UserControl, IBackTarget
 
     public event Action<StreamPlan, Episode?>? PlayRequested;
     public event Action<StreamOption, Episode?>? DownloadRequested;
-    internal void NotifyDownload(string message)
+    internal event Action? DownloadsRequested;
+    private void ViewDownloads(object sender, RoutedEventArgs args) => DownloadsRequested?.Invoke();
+
+    internal void NotifyDownload(string message, bool success)
     {
+        DownloadNotice.Severity = success ? InfoBarSeverity.Success : InfoBarSeverity.Error;
+        OpenDownloads.Visibility = VisibleWhen(success);
         DownloadNotice.Title = message;
         DownloadNotice.IsOpen = true;
     }
 
     private void Download(object sender, RoutedEventArgs args)
     {
-        if (!_closed && sender is Button { DataContext: StreamChoice { Stream: { } option } })
+        if (!_closed && sender is Button { DataContext: StreamChoice { Stream: { } option, CanDownload: Visibility.Visible } })
             DownloadRequested?.Invoke(option, _episode);
     }
     public event Action<Episode, bool>? WatchedRequested;
@@ -334,7 +340,8 @@ internal sealed class StreamChoice
     public string Name { get; }
     public string Description { get; }
     public Visibility HasDescription => Description.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
-    public Visibility CanDownload => Stream == null ? Visibility.Collapsed : Visibility.Visible;
+    public Visibility CanDownload { get; } = Visibility.Collapsed;
+    public Visibility StreamingOnly { get; } = Visibility.Collapsed;
     public string Glyph => Episode != null ? "\uE76C" : "\uE768";
 
     public StreamChoice(Episode episode, string status)
@@ -348,6 +355,8 @@ internal sealed class StreamChoice
     public StreamChoice(StreamOption stream)
     {
         Stream = stream;
+        if (DirectDownload.SupportsStream(stream.Url)) CanDownload = Visibility.Visible;
+        else StreamingOnly = Visibility.Visible;
         Name = stream.Name;
         Description = stream.Description;
     }

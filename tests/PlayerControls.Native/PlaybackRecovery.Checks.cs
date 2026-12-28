@@ -1,0 +1,147 @@
+using Microsoft.UI.Xaml;
+using Nuvio.Application.Party;
+using Nuvio.Application.Profiles;
+using Nuvio.Application.Servers;
+using Nuvio.Domain.Party;
+using Nuvio.Domain.Servers;
+
+namespace Nuvio.Desktop.Player
+{
+    public sealed partial class PlayerView
+    {
+        private async Task CheckPartyDismissalAsync(MediaFixture media, List<string> results)
+        {
+            var remote = new HostFixture();
+            EnableParty(new PartyService(remote, new("host", 1, "Host", false), TimeProvider.System,
+                _ => { }, _ => Task.CompletedTask), new(1, "movie", "movie", "Fixture") { IsCatalog = true });
+            await party!.CreateAsync();
+            foreach (var end in new[] { false, true })
+            {
+                ShowParty(WatchParty, new());
+                for (int i = 0; i < 100 && partyPanel?.IsLoaded != true; i++) await Task.Delay(25);
+                if (partyPanel?.IsLoaded != true) throw new InvalidOperationException("Watch party did not open.");
+                partyPanel.StartConfirmation(end);
+                partyDialog!.Hide();
+                for (int i = 0; i < 100 && partyDialog != null; i++) await Task.Delay(25);
+                if (partyDialog != null) throw new InvalidOperationException("Watch party did not close.");
+                int before = remote.Changes;
+                TryPartyControl(paused: true);
+                TryPartyControl(position: 12000);
+                TryPartyControl(paused: false);
+                if (remote.Changes != before + 3 || !party.CanControl || party.Snapshot?.Members.Length != 2 ||
+                    media.Snapshot.IsPaused || media.Snapshot.Position.TotalSeconds < 12)
+                    throw new InvalidOperationException("Dismissing a pending confirmation blocked host controls.");
+            }
+            results.Add("Closing a room or guest confirmation preserves host pause, seek and play");
+        }
+
+        private sealed class HostFixture : IPartyRemote
+        {
+            private readonly Guid id = Guid.NewGuid();
+            private readonly PartyMember[] members = [new(Guid.NewGuid(), "Host"), new(Guid.NewGuid(), "Guest")];
+            private PartyMedia? media;
+            private PartyPlayback? playback;
+            public bool PartiesEnabled => true;
+            public bool VoiceEnabled => false;
+            public int Changes { get; private set; }
+            public Task<long> ClockAsync(CancellationToken ct) => Task.FromResult(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+            public Task<PartySnapshot> UpdateRoomAsync(RoomRequest request, CancellationToken ct)
+            {
+                if (request.Action is RoomAction.End or RoomAction.Remove) throw new InvalidOperationException("Unconfirmed action.");
+                if (request.Action == RoomAction.ChangePlayback) Changes++;
+                media ??= request.Media!;
+                playback = request.Playback ?? playback;
+                var room = new PartyRoom(id, "ABC234", members[0].Id, true, media, playback, 6);
+                return Task.FromResult(new PartySnapshot(room, members, members[0].Id, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()));
+            }
+
+            public Task<PartyPreview> PreviewAsync(string code, CancellationToken ct) => throw new NotSupportedException();
+            public Task<PartyMessage[]> MessagesAsync(Guid room, string device, long after, CancellationToken ct) =>
+                Task.FromResult(Array.Empty<PartyMessage>());
+            public Task<PartyMessage> SendMessageAsync(Guid room, string device, string text, Guid clientId, CancellationToken ct) =>
+                throw new NotSupportedException();
+        }
+    }
+}
+
+namespace Nuvio.Desktop.Party
+{
+    public sealed partial class PartyPanel
+    {
+        internal void StartConfirmation(bool end)
+        {
+            Render();
+            if (end) End(EndRoom, new());
+            else Remove(RemoveMember, new());
+            if (confirm == null || Controls.IsEnabled) throw new InvalidOperationException("Expected an active confirmation.");
+        }
+    }
+}
+
+namespace Nuvio.Desktop.Servers
+{
+    public sealed partial class ServersView
+    {
+        internal static async Task CheckRetryAsync(Window window, List<string> results)
+        {
+            var fixture = new DirectoryFixture();
+            var view = new ServersView(new ServerService(fixture, fixture, 1, TimeProvider.System));
+            bool exited = false;
+            view.BackRequested += (_, _) => exited = true;
+            var loaded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            view.Loaded += (_, _) => loaded.TrySetResult();
+            window.Content = view;
+            await loaded.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            await view.OpenRowAsync(view.rows.Single());
+            var first = view.rows.Single();
+            await view.LoadAsync(view.selected, view.trail, view.next);
+            if (view.retry == null || view.rows.Single() != first) throw new InvalidOperationException("Lost the first server page.");
+            await view.retry();
+            if (view.rows.Count != 2 || !ReferenceEquals(first, view.rows[0]) ||
+                !fixture.Cursors.SequenceEqual(new string?[] { null, "two", "two" }))
+                throw new InvalidOperationException("Retry did not append the failed page exactly once.");
+            await view.OpenRowAsync(view.rows.Last());
+            if (view.retry == null) throw new InvalidOperationException("No retry on failed Play.");
+            await view.retry();
+            if (!fixture.Plays.SequenceEqual(new[] { "video", "video" }) || view.rows.Count != 2)
+                throw new InvalidOperationException("Retry did not open the original media item.");
+            var waiting = view.OpenRowAsync(first);
+            view.GoBack();
+            await waiting.WaitAsync(TimeSpan.FromSeconds(5));
+            if (exited || view.rows.Count != 2 || view.trail.Length != 0)
+                throw new InvalidOperationException("Back skipped the current server directory.");
+            results.Add("Server retry repeats page and playback requests, Back cancels an outstanding navigation");
+            window.Content = null;
+        }
+
+        private sealed class DirectoryFixture : IServerProvider, IProfileSnapshot<ServerState>
+        {
+            public List<string?> Cursors { get; } = [];
+            public List<string> Plays { get; } = [];
+            public Task<ServerState?> LoadAsync(CancellationToken ct) =>
+                Task.FromResult<ServerState?>(new([new(new(Guid.NewGuid(), ServerKind.Jellyfin, "https://example.test",
+                    "Local fixture", "Guest"), "test", "guest", "fixture")]));
+            public Task SaveAsync(ServerState state, CancellationToken ct) => throw new NotSupportedException();
+            public Task<ServerConnection> ConnectAsync(ServerLogin login, DateTimeOffset now, CancellationToken ct) =>
+                throw new NotSupportedException();
+            public Task<ServerConnection> RefreshAsync(ServerConnection server, DateTimeOffset now, CancellationToken ct) =>
+                throw new NotSupportedException();
+            public Task SetPlayedAsync(ServerConnection server, string episodeId, bool played, CancellationToken ct) =>
+                throw new NotSupportedException();
+            public async Task<ServerPage> BrowseAsync(ServerConnection server, ServerItem? parent, string? cursor, CancellationToken ct)
+            {
+                Cursors.Add(cursor);
+                if (parent != null) await Task.Delay(Timeout.Infinite, ct);
+                if (cursor == null) return new([new("folder", "Folder", ServerItemKind.Library)], "two");
+                if (Cursors.Count == 2) throw new ServerException(ServerFailure.Offline);
+                return new([new("video", "Movie", ServerItemKind.Movie)]);
+            }
+
+            public Task<IServerStream> OpenAsync(ServerConnection server, ServerItem item, CancellationToken ct)
+            {
+                Plays.Add(item.Id);
+                throw new ServerException(ServerFailure.Offline);
+            }
+        }
+    }
+}

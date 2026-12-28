@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Nuvio.Application.Downloads;
+using Nuvio.Application.Localization;
 using Nuvio.Domain.Usenet;
 
 namespace Nuvio.Desktop.Downloads;
@@ -17,8 +18,8 @@ public sealed partial class DownloadsView
         };
         var host = new TextBox { Header = "News server", PlaceholderText = "Host name", MaxLength = 256 };
         var port = new TextBox { Header = "TLS port", Text = "563", MaxLength = 5 };
-        var user = new TextBox { Header = "Username", MaxLength = 256 };
-        var password = new PasswordBox { Header = "Password", MaxLength = 512 };
+        var user = new TextBox { Header = UiStrings.Current[LabelKey.ServersUsername], MaxLength = 256 };
+        var password = new PasswordBox { Header = UiStrings.Current[LabelKey.ComposeAuthPassword], MaxLength = 512 };
         var fallback = new CheckBox { Content = "Try the next release if unavailable" };
         var rank = new CheckBox { Content = "Prefer higher resolutions" };
         var form = new StackPanel
@@ -30,10 +31,12 @@ public sealed partial class DownloadsView
                 title, links, host, port, user, password, rank, fallback
             }
         };
-        if (!await ConfirmAsync("Usenet", new ScrollViewer { Content = form }, "Download")) return;
-        if (!int.TryParse(port.Text, out var number))
+        int number = 0;
+        if (!await ConfirmAsync("Usenet", form, UiStrings.Current[LabelKey.AudioSyncModelDownload], () =>
+            int.TryParse(port.Text, out number) && number is >= 1 and <= 65535
+                ? null : (port, UiStrings.Current[LabelKey.WindowsInvalidPort])))
         {
-            Report(new DownloadException("Enter a valid server port."));
+            password.Password = "";
             return;
         }
         var server = new NewsServer(host.Text.Trim(), number, true, user.Text, password.Password);

@@ -13,7 +13,7 @@ namespace Nuvio.Desktop.Home
         // Wait for restore, modal dialogs and playback. Never interrupt another profile or auto-confirm.
         internal bool TryNavigate(AppLink link)
         {
-            if (cancelled || busy || playback != null || overlay.Content != null ||
+            if (cancelled || busy || playback != null || CurrentPage != null ||
                 !home.IsLoaded || !home.DialogClosed.IsCompleted) return false;
             switch (link.Kind)
             {

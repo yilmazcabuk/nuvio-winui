@@ -184,7 +184,8 @@ internal sealed class ProfilePickerViewModel : ObservableObject
             if (change != null)
             {
                 try { await change(operation.Token); }
-                catch (AccountException e) { Error = e.Message; }
+                // A rejected PIN precedes any write. Let the open editor retry that field in place.
+                catch (AccountException e) when (!e.PinRejected) { Error = e.Message; }
             }
             // A lost response may follow a committed change. Never reuse the old PIN policy.
             try

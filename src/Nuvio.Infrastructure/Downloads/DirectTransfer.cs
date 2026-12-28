@@ -18,8 +18,7 @@ internal sealed class DirectTransfer(DownloadFiles files, HttpMessageHandler? ha
 
     public void Validate(string source)
     {
-        if (!AddonStreamProvider.TryGetDirectUrl(source, out var url) ||
-            Path.GetExtension(new Uri(url).AbsolutePath).ToLowerInvariant() is ".mpd" or ".m3u8" or ".m3u" or ".ism")
+        if (!AddonStreamProvider.TryGetDirectUrl(source, out var url) || !DirectDownload.SupportsStream(url))
             throw new DownloadException("Choose a direct HTTPS video file or local HTTP file.");
     }
 

@@ -4,18 +4,18 @@
     <FontFamily x:Key="BodyFace">ms-appx:///Assets/Fonts/jetbrains_sans_regular.ttf#JetBrains Sans</FontFamily>
     <FontFamily x:Key="StrongFace">ms-appx:///Assets/Fonts/jetbrains_sans_semibold.ttf#JetBrains Sans</FontFamily>
     <FontFamily x:Key="DisplayFace">ms-appx:///Assets/Fonts/jetbrains_sans_bold.ttf#JetBrains Sans</FontFamily>
-    <SolidColorBrush x:Key="Surface" Color="#0D0D0F"/>
-    <SolidColorBrush x:Key="ElevatedSurface" Color="#151518"/>
-    <SolidColorBrush x:Key="PosterSurface" Color="#202126"/>
-    <SolidColorBrush x:Key="Accent" Color="#F5F5F5"/>
-    <SolidColorBrush x:Key="AccentForeground" Color="#111111"/>
-    <SolidColorBrush x:Key="Selection" Color="#F5F7F8"/>
-    <SolidColorBrush x:Key="SelectionForeground" Color="#0D0D0F"/>
-    <SolidColorBrush x:Key="PrimaryText" Color="#F5F7F8"/>
-    <SolidColorBrush x:Key="SecondaryText" Color="#969CA3"/>
-    <SolidColorBrush x:Key="MutedText" Color="#6E7178"/>
-    <SolidColorBrush x:Key="FieldSurface" Color="#0AFFFFFF"/>
-    <SolidColorBrush x:Key="FineBorder" Color="#15FFFFFF"/>
+    <SolidColorBrush x:Key="Surface" Color="#0D0F14"/>
+    <SolidColorBrush x:Key="ElevatedSurface" Color="#191D26"/>
+    <SolidColorBrush x:Key="PosterSurface" Color="#252B37"/>
+    <SolidColorBrush x:Key="Accent" Color="#F4F6FA"/>
+    <SolidColorBrush x:Key="AccentForeground" Color="#000000"/>
+    <SolidColorBrush x:Key="Selection" Color="#F4F6FA"/>
+    <SolidColorBrush x:Key="SelectionForeground" Color="#000000"/>
+    <SolidColorBrush x:Key="PrimaryText" Color="#F5F7FB"/>
+    <SolidColorBrush x:Key="SecondaryText" Color="#BAC3D1"/>
+    <SolidColorBrush x:Key="MutedText" Color="#A0ABBC"/>
+    <SolidColorBrush x:Key="FieldSurface" Color="#0FFFFFFF"/>
+    <SolidColorBrush x:Key="FineBorder" Color="#25FFFFFF"/>
     <Style x:Key="NuvioButton" TargetType="Button">
         <Setter Property="HorizontalAlignment" Value="Stretch"/>
         <Setter Property="HorizontalContentAlignment" Value="Center"/>
@@ -77,6 +77,12 @@
     <DataTemplate x:Key="WrappedControlLabel">
         <TextBlock Text="{Binding}" TextWrapping="Wrap" VerticalAlignment="Center"/>
     </DataTemplate>
+    <Style x:Key="WrappedDialogAction" TargetType="Button" BasedOn="{StaticResource DialogAction}">
+        <Setter Property="Height" Value="Auto"/>
+        <Setter Property="MinHeight" Value="42"/>
+        <Setter Property="Padding" Value="10,6"/>
+        <Setter Property="ContentTemplate" Value="{StaticResource WrappedControlLabel}"/>
+    </Style>
     <Style x:Key="DialogCheck" TargetType="CheckBox">
         <Setter Property="FontFamily" Value="{StaticResource BodyFace}"/>
         <Setter Property="FontSize" Value="15.12"/>

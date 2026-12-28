@@ -22,6 +22,8 @@ public sealed partial class DetailsView : UserControl, IBackTarget
     private readonly bool editable;
     private string metadata = "";
     private bool _expanded;
+    private bool needsProvider;
+    private Button? hintedAction;
 
     public event EventHandler? BackRequested;
     public event EventHandler? PlayRequested;
@@ -42,6 +44,11 @@ public sealed partial class DetailsView : UserControl, IBackTarget
         this.preferences = preferences ?? new();
         Backdrop.PictureChanged += RevealBackdrop;
         Synopsis.IsTextTrimmedChanged += (_, _) => RefreshExpandButton();
+        foreach (Button action in SecondaryActions.Children)
+        {
+            action.GotFocus += (_, _) => DescribeAction(action);
+            action.PointerEntered += (_, _) => DescribeAction(action);
+        }
         ApplyTitle(entry.Title);
         Unloaded += (_, _) =>
         {
@@ -92,11 +99,12 @@ public sealed partial class DetailsView : UserControl, IBackTarget
         History.Visibility = canHide ? Visibility.Visible : Visibility.Collapsed;
         More.Visibility = editable || !labels.IsSeries || canHide ? Visibility.Visible : Visibility.Collapsed;
         SetAction(Watched, WatchIcon, entry.WasWatched, UiStrings.Current[LabelKey.HeroMarkWatched], UiStrings.Current[LabelKey.HeroMarkUnwatched], "\uECCA", "\uE930");
-        SetAction(History, HistoryIcon, IsHidden, "Hide from Continue Watching",
-            "Restore to Continue Watching", "\uED1A", "\uE7B3");
+        SetAction(History, HistoryIcon, IsHidden, UiStrings.Current[LabelKey.WindowsHideHistory],
+            UiStrings.Current[LabelKey.WindowsRestoreHistory], "\uED1A", "\uE7B3");
         SetAction(Save, SaveIcon, entry.InLibrary, UiStrings.Current[LabelKey.HeroAddToLibrary], UiStrings.Current[LabelKey.HeroRemoveFromLibrary], "\uE710", "\uE73E");
         Actions.Visibility = labels.CanOpen ? Visibility.Visible : Visibility.Collapsed;
         Unavailable.Visibility = labels.CanOpen ? Visibility.Collapsed : Visibility.Visible;
+        RemoveUnavailable.Visibility = Show(!labels.CanOpen && editable && entry.InLibrary);
         if (entry.File != null)
         {
             var extension = Path.GetExtension(entry.File.Path).TrimStart('.').ToUpperInvariant();
@@ -104,16 +112,34 @@ public sealed partial class DetailsView : UserControl, IBackTarget
             if (entry.Progress is { DurationMs: > 0 } stored)
                 Metadata.Text += $"    {PlaybackLabels.Clock(stored.DurationMs)}";
         }
-        if (entry.WasWatched && !labels.IsSeries) Metadata.Text += "    Watched";
-        PlayText.Text = labels.Action;
-        AutomationProperties.SetName(Play, PlayText.Text);
+        if (entry.WasWatched && !labels.IsSeries) Metadata.Text += "    " + UiStrings.Current[LabelKey.EpisodesCdWatched];
+        UpdatePlayLabel(labels);
         PopulateEpisodes();
+    }
+
+    internal void SetNeedsProvider(bool needed)
+    {
+        needsProvider = needed;
+        UpdatePlayLabel(new PlaybackLabels(Entry));
+    }
+
+    private void UpdatePlayLabel(PlaybackLabels labels)
+    {
+        PlayText.Text = needsProvider && !_local && labels.CanOpen && !labels.IsSeries
+            ? UiStrings.Current[LabelKey.WindowsConnectToPlay] : labels.Action;
+        AutomationProperties.SetName(Play, PlayText.Text);
+        ToolTipService.SetToolTip(Play, PlayText.Text);
+    }
+
+    internal void FocusPlay()
+    {
+        if (Actions.Visibility == Visibility.Visible) Play.Focus(FocusState.Programmatic);
+        else Focus(FocusState.Programmatic);
     }
 
     private async void ViewLoaded(object sender, RoutedEventArgs args)
     {
-        if (Actions.Visibility == Visibility.Visible) Play.Focus(FocusState.Programmatic);
-        else Focus(FocusState.Programmatic);
+        FocusPlay();
         if (!metadataShown)
         {
             metadataShown = true;
@@ -165,7 +191,9 @@ public sealed partial class DetailsView : UserControl, IBackTarget
         if (!altLeft && args.Key is not (VirtualKey.Back or VirtualKey.GoBack or VirtualKey.Escape or VirtualKey.GamepadB))
             return;
         args.Handled = true;
-        if (!args.KeyStatus.WasKeyDown) GoBack();
+        if (args.KeyStatus.WasKeyDown) return;
+        if (args.Key == VirtualKey.Escape && actionsOpen) CloseActions();
+        else GoBack();
     }
 
     private void HandleMouseButton(object sender, PointerRoutedEventArgs args)
@@ -190,7 +218,26 @@ public sealed partial class DetailsView : UserControl, IBackTarget
     {
         actionsOpen = !actionsOpen;
         AnimateActions();
-        SetAction(More, MoreIcon, actionsOpen, UiStrings.Current[LabelKey.DetailsActionsMenuLabel], "Close actions", "\uE712", "\uE712");
+        SetAction(More, MoreIcon, actionsOpen, UiStrings.Current[LabelKey.DetailsActionsMenuLabel], UiStrings.Current[LabelKey.WindowsCloseActions], "\uE712", "\uE712");
+        var first = SecondaryActions.Children.OfType<Button>().FirstOrDefault(button => button.Visibility == Visibility.Visible);
+        ActionHint.Visibility = Show(actionsOpen && first != null);
+        if (actionsOpen && first != null)
+        {
+            DescribeAction(first);
+            if (More.FocusState == FocusState.Keyboard) first.Focus(FocusState.Keyboard);
+        }
+    }
+
+    private void CloseActions()
+    {
+        More.Focus(FocusState.Keyboard);
+        MoreActions(More, new());
+    }
+
+    private void DescribeAction(Button action)
+    {
+        hintedAction = action;
+        ActionHint.Text = AutomationProperties.GetName(action);
     }
 
     private void SetAction(Button button, FontIcon icon, bool active, string label, string activeLabel,
@@ -199,6 +246,7 @@ public sealed partial class DetailsView : UserControl, IBackTarget
         var name = active ? activeLabel : label;
         ToolTipService.SetToolTip(button, name);
         AutomationProperties.SetName(button, name);
+        if (button == hintedAction) ActionHint.Text = name;
         var next = active ? activeGlyph : glyph;
         if (icon.Glyph != next && IsLoaded && actionsOpen && button.Visibility == Visibility.Visible)
             DesktopMotion.Reveal(icon);

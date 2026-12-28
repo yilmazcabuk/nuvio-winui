@@ -23,23 +23,28 @@ internal sealed class SignInViewModel : ObservableObject
 
     public string Server { get; private set; }
     public bool Remember { get; private set; }
-    public string ServerLabel => selection?.IsLegacy == true ? $"Legacy · {Server}" : Server;
-    public Visibility ShowServer => Server.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+    public string ServerLabel => Server.Length == 0 ? UiStrings.Current[LabelKey.WindowsServerConnection] :
+        selection?.IsLegacy == true ? $"Legacy · {Server}" : Server;
     public Visibility ShowRetry => retryRestore && Available ? Visibility.Visible : Visibility.Collapsed;
-    public Visibility ShowRegistration => selection?.SignupEnabled == false ? Visibility.Collapsed : Visibility.Visible;
-    public bool CanSubmit => Available && selection?.PasswordEnabled != false;
+    public Visibility ShowRegistration => selection?.SignupEnabled == false || linking || restoring ? Visibility.Collapsed : Visibility.Visible;
+    public Visibility ShowPasswordFields => selection?.PasswordEnabled == false || linking ? Visibility.Collapsed : Visibility.Visible;
+    public bool CanSubmit => Available && ShowPasswordFields == Visibility.Visible;
     public bool CanForget { get; private set; }
-    public string Heading => UiStrings.Current[registering ? LabelKey.ComposeAuthCreateAccount : LabelKey.ComposeAuthWelcomeBack];
-    public string Subtitle => UiStrings.Current[registering ? LabelKey.ComposeAuthSignUpSubtitle : LabelKey.ComposeAuthSignInSubtitle];
-    public string SubmitLabel => restoring ? "Restoring session…" :
-        pending != null && !linking ? "Please wait…" :
+    public string Heading => UiStrings.Current[linking ? LabelKey.ComposeAuthLinkSignIn :
+        registering ? LabelKey.ComposeAuthCreateAccount : LabelKey.ComposeAuthWelcomeBack];
+    public string Subtitle => UiStrings.Current[linking ? LabelKey.AuthLinkInstructions :
+        registering ? LabelKey.ComposeAuthSignUpSubtitle : LabelKey.ComposeAuthSignInSubtitle];
+    public string SubmitLabel => pending != null && !linking ? UiStrings.Current[LabelKey.ComposeAuthLinkSigningIn] :
         UiStrings.Current[registering ? LabelKey.ComposeAuthCreateAccount : LabelKey.ComposeAuthSignIn];
     public string Prompt => UiStrings.Current[registering ? LabelKey.ComposeAuthAlreadyHaveAccount : LabelKey.ComposeAuthDontHaveAccount];
     public string ToggleLabel => UiStrings.Current[registering ? LabelKey.ComposeAuthSignIn : LabelKey.ComposeAuthSignUp];
-    public string LinkLabel => restoring || linking && code is null ? UiStrings.Current[LabelKey.ActionCancel] :
-        linking ? $"Code  {code}     ·     {UiStrings.Current[LabelKey.ActionCancel]}" : UiStrings.Current[LabelKey.ComposeAuthLinkSignIn];
+    public string LinkLabel => UiStrings.Current[restoring || linking ? LabelKey.ActionCancel : LabelKey.ComposeAuthLinkSignIn];
+    public string LinkCode => code ?? "";
+    public string LinkStatus => UiStrings.Current[code == null ? LabelKey.ComposeAuthLinkCreatingCode : LabelKey.ComposeAuthLinkWaiting];
+    public Visibility ShowLinkStatus => linking ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility ShowCode => linking && code != null ? Visibility.Visible : Visibility.Collapsed;
     public Visibility SigningUp => registering ? Visibility.Visible : Visibility.Collapsed;
-    public Visibility ShowLink => registering || selection?.LinkEnabled == false ? Visibility.Collapsed : Visibility.Visible;
+    public Visibility ShowLink => !restoring && (registering || selection?.LinkEnabled == false) ? Visibility.Collapsed : Visibility.Visible;
     public Visibility HasError => string.IsNullOrEmpty(Error) ? Visibility.Collapsed : Visibility.Visible;
     public string Error { get; private set; } = "";
     public bool Available => pending is null;
@@ -89,8 +94,8 @@ internal sealed class SignInViewModel : ObservableObject
             Server = choice.Address;
             Remember = remember;
             CanForget = retryRestore = false;
+            Error = registering && !choice.SignupEnabled ? UiStrings.Current[LabelKey.AuthSignupDisabled] : "";
             if (!choice.SignupEnabled) registering = false;
-            Error = choice.PasswordEnabled ? "" : "Use Sign In with Link on this server.";
         }
         finally
         {
@@ -125,9 +130,11 @@ internal sealed class SignInViewModel : ObservableObject
         return AuthenticateAsync(true, token => accounts.LinkAsync(Server,
             new Progress<string>(value =>
             {
-                if (pending?.Token != token) return;
+                if (pending?.Token != token || token.IsCancellationRequested) return;
                 code = value;
-                OnPropertyChanged(nameof(LinkLabel));
+                OnPropertyChanged(nameof(LinkCode));
+                OnPropertyChanged(nameof(ShowCode));
+                OnPropertyChanged(nameof(LinkStatus));
             }), token, selection));
     }
 
