@@ -274,4 +274,30 @@
   <data name="WindowsRefreshProfiles" xml:space="preserve"><value>רענון פרופילים</value></data>
   <data name="WindowsSavePin" xml:space="preserve"><value>שמירת קוד</value></data>
   <data name="WindowsUnlockProfile" xml:space="preserve"><value>פתח</value></data>
+  <data name="ThemeGold" xml:space="preserve"><value>זהב</value></data>
+  <data name="ThemeWhite" xml:space="preserve"><value>לבן</value></data>
+  <data name="WindowsAddAudioFile" xml:space="preserve"><value>הוספת קובץ שמע</value></data>
+  <data name="WindowsAddSubtitleFile" xml:space="preserve"><value>הוספת קובץ כתוביות</value></data>
+  <data name="WindowsBackToTracks" xml:space="preserve"><value>חזרה לרצועות</value></data>
+  <data name="WindowsBothLayers" xml:space="preserve"><value>שתי השכבות  %1$s</value></data>
+  <data name="WindowsCyan" xml:space="preserve"><value>ציאן</value></data>
+  <data name="WindowsDarkBackground" xml:space="preserve"><value>רקע כהה</value></data>
+  <data name="WindowsDelay" xml:space="preserve"><value>השהיה  %1$s אלפיות שנייה</value></data>
+  <data name="WindowsExternalFile" xml:space="preserve"><value>קובץ חיצוני</value></data>
+  <data name="WindowsFitFill" xml:space="preserve"><value>התאמה / מילוי</value></data>
+  <data name="WindowsFitOrFill" xml:space="preserve"><value>התאמת הסרטון או מילוי המסך</value></data>
+  <data name="WindowsGreen" xml:space="preserve"><value>ירוק</value></data>
+  <data name="WindowsMuteUnmute" xml:space="preserve"><value>השתקה / ביטול השתקה</value></data>
+  <data name="WindowsOpenAudioTrack" xml:space="preserve"><value>פתיחת רצועת שמע</value></data>
+  <data name="WindowsOpenSubtitles" xml:space="preserve"><value>פתיחת כתוביות</value></data>
+  <data name="WindowsPickerError" xml:space="preserve"><value>לא ניתן לפתוח את בורר הקבצים. נא לנסות שוב.</value></data>
+  <data name="WindowsPlaceAtTop" xml:space="preserve"><value>הצגה למעלה</value></data>
+  <data name="WindowsPlayPause" xml:space="preserve"><value>הפעלה / השהיה (רווח)</value></data>
+  <data name="WindowsPrimarySubtitles" xml:space="preserve"><value>כתוביות ראשיות</value></data>
+  <data name="WindowsSecondSubtitles" xml:space="preserve"><value>כתוביות משניות</value></data>
+  <data name="WindowsSelected" xml:space="preserve"><value>נבחר %1$s</value></data>
+  <data name="WindowsSubtitleAppearance" xml:space="preserve"><value>מראה הכתוביות</value></data>
+  <data name="WindowsSubtitleTiming" xml:space="preserve"><value>תזמון כתוביות וסנכרון אוטומטי</value></data>
+  <data name="WindowsSubtitleTracks" xml:space="preserve"><value>רצועות כתוביות</value></data>
+  <data name="WindowsYellow" xml:space="preserve"><value>צהוב</value></data>
 </root>

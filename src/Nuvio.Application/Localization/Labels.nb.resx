@@ -235,4 +235,30 @@
   <data name="WindowsRefreshProfiles" xml:space="preserve"><value>Oppdater profiler</value></data>
   <data name="WindowsSavePin" xml:space="preserve"><value>Lagre PIN-kode</value></data>
   <data name="WindowsUnlockProfile" xml:space="preserve"><value>Lås opp</value></data>
+  <data name="ThemeGold" xml:space="preserve"><value>Gull</value></data>
+  <data name="ThemeWhite" xml:space="preserve"><value>Hvit</value></data>
+  <data name="WindowsAddAudioFile" xml:space="preserve"><value>Legg til lydfil</value></data>
+  <data name="WindowsAddSubtitleFile" xml:space="preserve"><value>Legg til undertekstfil</value></data>
+  <data name="WindowsBackToTracks" xml:space="preserve"><value>Tilbake til spor</value></data>
+  <data name="WindowsBothLayers" xml:space="preserve"><value>Begge lag  %1$s</value></data>
+  <data name="WindowsCyan" xml:space="preserve"><value>Cyan</value></data>
+  <data name="WindowsDarkBackground" xml:space="preserve"><value>Mørk bakgrunn</value></data>
+  <data name="WindowsDelay" xml:space="preserve"><value>Forsinkelse  %1$s ms</value></data>
+  <data name="WindowsExternalFile" xml:space="preserve"><value>Ekstern fil</value></data>
+  <data name="WindowsFitFill" xml:space="preserve"><value>Tilpass / fyll</value></data>
+  <data name="WindowsFitOrFill" xml:space="preserve"><value>Tilpass videoen eller fyll skjermen</value></data>
+  <data name="WindowsGreen" xml:space="preserve"><value>Grønn</value></data>
+  <data name="WindowsMuteUnmute" xml:space="preserve"><value>Demp / slå på lyd</value></data>
+  <data name="WindowsOpenAudioTrack" xml:space="preserve"><value>Åpne lydspor</value></data>
+  <data name="WindowsOpenSubtitles" xml:space="preserve"><value>Åpne undertekster</value></data>
+  <data name="WindowsPickerError" xml:space="preserve"><value>Kunne ikke åpne filvelgeren. Prøv på nytt.</value></data>
+  <data name="WindowsPlaceAtTop" xml:space="preserve"><value>Plasser øverst</value></data>
+  <data name="WindowsPlayPause" xml:space="preserve"><value>Spill av / pause (mellomrom)</value></data>
+  <data name="WindowsPrimarySubtitles" xml:space="preserve"><value>Primær teksting</value></data>
+  <data name="WindowsSecondSubtitles" xml:space="preserve"><value>Sekundær teksting</value></data>
+  <data name="WindowsSelected" xml:space="preserve"><value>%1$s, valgt</value></data>
+  <data name="WindowsSubtitleAppearance" xml:space="preserve"><value>Utseende på undertekster</value></data>
+  <data name="WindowsSubtitleTiming" xml:space="preserve"><value>Tidsjustering og automatisk synkronisering av undertekster</value></data>
+  <data name="WindowsSubtitleTracks" xml:space="preserve"><value>Undertekstspor</value></data>
+  <data name="WindowsYellow" xml:space="preserve"><value>Gul</value></data>
 </root>

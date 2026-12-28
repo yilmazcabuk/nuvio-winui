@@ -279,4 +279,30 @@
   <data name="WindowsRefreshProfiles" xml:space="preserve"><value>Ανανέωση προφίλ</value></data>
   <data name="WindowsSavePin" xml:space="preserve"><value>Αποθήκευση PIN</value></data>
   <data name="WindowsUnlockProfile" xml:space="preserve"><value>Ξεκλείδωμα</value></data>
+  <data name="ThemeGold" xml:space="preserve"><value>Χρυσό</value></data>
+  <data name="ThemeWhite" xml:space="preserve"><value>Λευκό</value></data>
+  <data name="WindowsAddAudioFile" xml:space="preserve"><value>Προσθήκη αρχείου ήχου</value></data>
+  <data name="WindowsAddSubtitleFile" xml:space="preserve"><value>Προσθήκη αρχείου υποτίτλων</value></data>
+  <data name="WindowsBackToTracks" xml:space="preserve"><value>Πίσω στα κομμάτια</value></data>
+  <data name="WindowsBothLayers" xml:space="preserve"><value>Και τα δύο επίπεδα  %1$s</value></data>
+  <data name="WindowsCyan" xml:space="preserve"><value>Κυανό</value></data>
+  <data name="WindowsDarkBackground" xml:space="preserve"><value>Σκούρο φόντο</value></data>
+  <data name="WindowsDelay" xml:space="preserve"><value>Καθυστέρηση  %1$s ms</value></data>
+  <data name="WindowsExternalFile" xml:space="preserve"><value>Εξωτερικό αρχείο</value></data>
+  <data name="WindowsFitFill" xml:space="preserve"><value>Προσαρμογή / γέμισμα</value></data>
+  <data name="WindowsFitOrFill" xml:space="preserve"><value>Προσαρμογή βίντεο ή γέμισμα οθόνης</value></data>
+  <data name="WindowsGreen" xml:space="preserve"><value>Πράσινο</value></data>
+  <data name="WindowsMuteUnmute" xml:space="preserve"><value>Σίγαση / άρση σίγασης</value></data>
+  <data name="WindowsOpenAudioTrack" xml:space="preserve"><value>Άνοιγμα κομματιού ήχου</value></data>
+  <data name="WindowsOpenSubtitles" xml:space="preserve"><value>Άνοιγμα υποτίτλων</value></data>
+  <data name="WindowsPickerError" xml:space="preserve"><value>Δεν ήταν δυνατό το άνοιγμα της επιλογής αρχείων. Δοκιμάστε ξανά.</value></data>
+  <data name="WindowsPlaceAtTop" xml:space="preserve"><value>Τοποθέτηση επάνω</value></data>
+  <data name="WindowsPlayPause" xml:space="preserve"><value>Αναπαραγωγή / παύση (διάστημα)</value></data>
+  <data name="WindowsPrimarySubtitles" xml:space="preserve"><value>Κύριοι υπότιτλοι</value></data>
+  <data name="WindowsSecondSubtitles" xml:space="preserve"><value>Δεύτεροι υπότιτλοι</value></data>
+  <data name="WindowsSelected" xml:space="preserve"><value>Επιλέχθηκε %1$s</value></data>
+  <data name="WindowsSubtitleAppearance" xml:space="preserve"><value>Εμφάνιση υποτίτλων</value></data>
+  <data name="WindowsSubtitleTiming" xml:space="preserve"><value>Χρονισμός και αυτόματος συγχρονισμός υποτίτλων</value></data>
+  <data name="WindowsSubtitleTracks" xml:space="preserve"><value>Κομμάτια υποτίτλων</value></data>
+  <data name="WindowsYellow" xml:space="preserve"><value>Κίτρινο</value></data>
 </root>

@@ -280,4 +280,30 @@
   <data name="WindowsRefreshProfiles" xml:space="preserve"><value>Atualizar perfis</value></data>
   <data name="WindowsSavePin" xml:space="preserve"><value>Salvar PIN</value></data>
   <data name="WindowsUnlockProfile" xml:space="preserve"><value>Desbloquear</value></data>
+  <data name="ThemeGold" xml:space="preserve"><value>Dourado</value></data>
+  <data name="ThemeWhite" xml:space="preserve"><value>Branco</value></data>
+  <data name="WindowsAddAudioFile" xml:space="preserve"><value>Adicionar arquivo de áudio</value></data>
+  <data name="WindowsAddSubtitleFile" xml:space="preserve"><value>Adicionar arquivo de legendas</value></data>
+  <data name="WindowsBackToTracks" xml:space="preserve"><value>Voltar às faixas</value></data>
+  <data name="WindowsBothLayers" xml:space="preserve"><value>Ambas as camadas  %1$s</value></data>
+  <data name="WindowsCyan" xml:space="preserve"><value>Ciano</value></data>
+  <data name="WindowsDarkBackground" xml:space="preserve"><value>Fundo escuro</value></data>
+  <data name="WindowsDelay" xml:space="preserve"><value>Atraso  %1$s ms</value></data>
+  <data name="WindowsExternalFile" xml:space="preserve"><value>Arquivo externo</value></data>
+  <data name="WindowsFitFill" xml:space="preserve"><value>Ajustar / preencher</value></data>
+  <data name="WindowsFitOrFill" xml:space="preserve"><value>Ajustar vídeo ou preencher tela</value></data>
+  <data name="WindowsGreen" xml:space="preserve"><value>Verde</value></data>
+  <data name="WindowsMuteUnmute" xml:space="preserve"><value>Silenciar / ativar som</value></data>
+  <data name="WindowsOpenAudioTrack" xml:space="preserve"><value>Abrir faixa de áudio</value></data>
+  <data name="WindowsOpenSubtitles" xml:space="preserve"><value>Abrir legendas</value></data>
+  <data name="WindowsPickerError" xml:space="preserve"><value>Não foi possível abrir o seletor de arquivos. Tente novamente.</value></data>
+  <data name="WindowsPlaceAtTop" xml:space="preserve"><value>Posicionar no topo</value></data>
+  <data name="WindowsPlayPause" xml:space="preserve"><value>Reproduzir / pausar (espaço)</value></data>
+  <data name="WindowsPrimarySubtitles" xml:space="preserve"><value>Legendas principais</value></data>
+  <data name="WindowsSecondSubtitles" xml:space="preserve"><value>Legendas secundárias</value></data>
+  <data name="WindowsSelected" xml:space="preserve"><value>%1$s, selecionado</value></data>
+  <data name="WindowsSubtitleAppearance" xml:space="preserve"><value>Aparência das legendas</value></data>
+  <data name="WindowsSubtitleTiming" xml:space="preserve"><value>Ajuste de tempo e sincronização automática das legendas</value></data>
+  <data name="WindowsSubtitleTracks" xml:space="preserve"><value>Faixas de legendas</value></data>
+  <data name="WindowsYellow" xml:space="preserve"><value>Amarelo</value></data>
 </root>

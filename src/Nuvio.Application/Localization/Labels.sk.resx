@@ -272,4 +272,30 @@
   <data name="WindowsRefreshProfiles" xml:space="preserve"><value>Obnoviť profily</value></data>
   <data name="WindowsSavePin" xml:space="preserve"><value>Uložiť PIN</value></data>
   <data name="WindowsUnlockProfile" xml:space="preserve"><value>Odomknúť</value></data>
+  <data name="ThemeGold" xml:space="preserve"><value>Zlatá</value></data>
+  <data name="ThemeWhite" xml:space="preserve"><value>Biela</value></data>
+  <data name="WindowsAddAudioFile" xml:space="preserve"><value>Pridať zvukový súbor</value></data>
+  <data name="WindowsAddSubtitleFile" xml:space="preserve"><value>Pridať súbor s titulkami</value></data>
+  <data name="WindowsBackToTracks" xml:space="preserve"><value>Späť na stopy</value></data>
+  <data name="WindowsBothLayers" xml:space="preserve"><value>Obe vrstvy  %1$s</value></data>
+  <data name="WindowsCyan" xml:space="preserve"><value>Azúrová</value></data>
+  <data name="WindowsDarkBackground" xml:space="preserve"><value>Tmavé pozadie</value></data>
+  <data name="WindowsDelay" xml:space="preserve"><value>Oneskorenie  %1$s ms</value></data>
+  <data name="WindowsExternalFile" xml:space="preserve"><value>Externý súbor</value></data>
+  <data name="WindowsFitFill" xml:space="preserve"><value>Prispôsobiť / vyplniť</value></data>
+  <data name="WindowsFitOrFill" xml:space="preserve"><value>Prispôsobiť video alebo vyplniť obrazovku</value></data>
+  <data name="WindowsGreen" xml:space="preserve"><value>Zelená</value></data>
+  <data name="WindowsMuteUnmute" xml:space="preserve"><value>Stlmiť / zapnúť zvuk</value></data>
+  <data name="WindowsOpenAudioTrack" xml:space="preserve"><value>Otvoriť zvukovú stopu</value></data>
+  <data name="WindowsOpenSubtitles" xml:space="preserve"><value>Otvoriť titulky</value></data>
+  <data name="WindowsPickerError" xml:space="preserve"><value>Výber súboru sa nepodarilo otvoriť. Skúste to znova.</value></data>
+  <data name="WindowsPlaceAtTop" xml:space="preserve"><value>Umiestniť hore</value></data>
+  <data name="WindowsPlayPause" xml:space="preserve"><value>Prehrať / pozastaviť (medzerník)</value></data>
+  <data name="WindowsPrimarySubtitles" xml:space="preserve"><value>Hlavné titulky</value></data>
+  <data name="WindowsSecondSubtitles" xml:space="preserve"><value>Druhé titulky</value></data>
+  <data name="WindowsSelected" xml:space="preserve"><value>Vybraté %1$s</value></data>
+  <data name="WindowsSubtitleAppearance" xml:space="preserve"><value>Vzhľad titulkov</value></data>
+  <data name="WindowsSubtitleTiming" xml:space="preserve"><value>Časovanie a automatická synchronizácia titulkov</value></data>
+  <data name="WindowsSubtitleTracks" xml:space="preserve"><value>Stopy titulkov</value></data>
+  <data name="WindowsYellow" xml:space="preserve"><value>Žltá</value></data>
 </root>

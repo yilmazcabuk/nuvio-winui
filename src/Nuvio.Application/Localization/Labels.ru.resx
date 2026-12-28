@@ -230,4 +230,30 @@
   <data name="WindowsRefreshProfiles" xml:space="preserve"><value>Обновить профили</value></data>
   <data name="WindowsSavePin" xml:space="preserve"><value>Сохранить PIN</value></data>
   <data name="WindowsUnlockProfile" xml:space="preserve"><value>Разблокировать</value></data>
+  <data name="ThemeGold" xml:space="preserve"><value>Золото</value></data>
+  <data name="ThemeWhite" xml:space="preserve"><value>Белый</value></data>
+  <data name="WindowsAddAudioFile" xml:space="preserve"><value>Добавить аудиофайл</value></data>
+  <data name="WindowsAddSubtitleFile" xml:space="preserve"><value>Добавить файл субтитров</value></data>
+  <data name="WindowsBackToTracks" xml:space="preserve"><value>Назад к дорожкам</value></data>
+  <data name="WindowsBothLayers" xml:space="preserve"><value>Оба слоя  %1$s</value></data>
+  <data name="WindowsCyan" xml:space="preserve"><value>Бирюзовый</value></data>
+  <data name="WindowsDarkBackground" xml:space="preserve"><value>Тёмный фон</value></data>
+  <data name="WindowsDelay" xml:space="preserve"><value>Задержка  %1$s мс</value></data>
+  <data name="WindowsExternalFile" xml:space="preserve"><value>Внешний файл</value></data>
+  <data name="WindowsFitFill" xml:space="preserve"><value>Вписать / заполнить</value></data>
+  <data name="WindowsFitOrFill" xml:space="preserve"><value>Вписать видео или заполнить экран</value></data>
+  <data name="WindowsGreen" xml:space="preserve"><value>Зелёный</value></data>
+  <data name="WindowsMuteUnmute" xml:space="preserve"><value>Выключить / включить звук</value></data>
+  <data name="WindowsOpenAudioTrack" xml:space="preserve"><value>Открыть аудиодорожку</value></data>
+  <data name="WindowsOpenSubtitles" xml:space="preserve"><value>Открыть субтитры</value></data>
+  <data name="WindowsPickerError" xml:space="preserve"><value>Не удалось открыть окно выбора файла. Повторите попытку.</value></data>
+  <data name="WindowsPlaceAtTop" xml:space="preserve"><value>Разместить сверху</value></data>
+  <data name="WindowsPlayPause" xml:space="preserve"><value>Воспроизведение / пауза (пробел)</value></data>
+  <data name="WindowsPrimarySubtitles" xml:space="preserve"><value>Основные субтитры</value></data>
+  <data name="WindowsSecondSubtitles" xml:space="preserve"><value>Вторые субтитры</value></data>
+  <data name="WindowsSelected" xml:space="preserve"><value>Выбрано %1$s</value></data>
+  <data name="WindowsSubtitleAppearance" xml:space="preserve"><value>Оформление субтитров</value></data>
+  <data name="WindowsSubtitleTiming" xml:space="preserve"><value>Настройка времени и автосинхронизация субтитров</value></data>
+  <data name="WindowsSubtitleTracks" xml:space="preserve"><value>Дорожки субтитров</value></data>
+  <data name="WindowsYellow" xml:space="preserve"><value>Жёлтый</value></data>
 </root>

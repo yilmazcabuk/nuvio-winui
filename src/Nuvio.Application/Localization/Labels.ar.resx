@@ -255,4 +255,30 @@
   <data name="WindowsRefreshProfiles" xml:space="preserve"><value>تحديث الملفات الشخصية</value></data>
   <data name="WindowsSavePin" xml:space="preserve"><value>حفظ رمز PIN</value></data>
   <data name="WindowsUnlockProfile" xml:space="preserve"><value>فتح</value></data>
+  <data name="ThemeGold" xml:space="preserve"><value>ذهبي</value></data>
+  <data name="ThemeWhite" xml:space="preserve"><value>الأبيض</value></data>
+  <data name="WindowsAddAudioFile" xml:space="preserve"><value>إضافة ملف صوتي</value></data>
+  <data name="WindowsAddSubtitleFile" xml:space="preserve"><value>إضافة ملف ترجمة</value></data>
+  <data name="WindowsBackToTracks" xml:space="preserve"><value>العودة إلى المسارات</value></data>
+  <data name="WindowsBothLayers" xml:space="preserve"><value>كلتا الطبقتين  %1$s</value></data>
+  <data name="WindowsCyan" xml:space="preserve"><value>سماوي</value></data>
+  <data name="WindowsDarkBackground" xml:space="preserve"><value>خلفية داكنة</value></data>
+  <data name="WindowsDelay" xml:space="preserve"><value>التأخير  %1$s مللي ثانية</value></data>
+  <data name="WindowsExternalFile" xml:space="preserve"><value>ملف خارجي</value></data>
+  <data name="WindowsFitFill" xml:space="preserve"><value>ملاءمة / ملء</value></data>
+  <data name="WindowsFitOrFill" xml:space="preserve"><value>ملاءمة الفيديو أو ملء الشاشة</value></data>
+  <data name="WindowsGreen" xml:space="preserve"><value>أخضر</value></data>
+  <data name="WindowsMuteUnmute" xml:space="preserve"><value>كتم الصوت / إلغاء الكتم</value></data>
+  <data name="WindowsOpenAudioTrack" xml:space="preserve"><value>فتح مسار صوتي</value></data>
+  <data name="WindowsOpenSubtitles" xml:space="preserve"><value>فتح الترجمة</value></data>
+  <data name="WindowsPickerError" xml:space="preserve"><value>تعذّر فتح نافذة اختيار الملفات. حاول مجددًا.</value></data>
+  <data name="WindowsPlaceAtTop" xml:space="preserve"><value>وضع في الأعلى</value></data>
+  <data name="WindowsPlayPause" xml:space="preserve"><value>تشغيل / إيقاف مؤقت (المسافة)</value></data>
+  <data name="WindowsPrimarySubtitles" xml:space="preserve"><value>الترجمة الأساسية</value></data>
+  <data name="WindowsSecondSubtitles" xml:space="preserve"><value>الترجمة الثانية</value></data>
+  <data name="WindowsSelected" xml:space="preserve"><value>تم اختيار %1$s</value></data>
+  <data name="WindowsSubtitleAppearance" xml:space="preserve"><value>مظهر الترجمة</value></data>
+  <data name="WindowsSubtitleTiming" xml:space="preserve"><value>توقيت الترجمة والمزامنة التلقائية</value></data>
+  <data name="WindowsSubtitleTracks" xml:space="preserve"><value>مسارات الترجمة</value></data>
+  <data name="WindowsYellow" xml:space="preserve"><value>أصفر</value></data>
 </root>

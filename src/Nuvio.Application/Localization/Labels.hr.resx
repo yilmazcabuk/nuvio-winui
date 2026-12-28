@@ -249,4 +249,30 @@
   <data name="WindowsRefreshProfiles" xml:space="preserve"><value>Osvježi profile</value></data>
   <data name="WindowsSavePin" xml:space="preserve"><value>Spremi PIN</value></data>
   <data name="WindowsUnlockProfile" xml:space="preserve"><value>Otključaj</value></data>
+  <data name="ThemeGold" xml:space="preserve"><value>Zlatna</value></data>
+  <data name="ThemeWhite" xml:space="preserve"><value>Bijela</value></data>
+  <data name="WindowsAddAudioFile" xml:space="preserve"><value>Dodaj zvučnu datoteku</value></data>
+  <data name="WindowsAddSubtitleFile" xml:space="preserve"><value>Dodaj datoteku titlova</value></data>
+  <data name="WindowsBackToTracks" xml:space="preserve"><value>Natrag na zapise</value></data>
+  <data name="WindowsBothLayers" xml:space="preserve"><value>Oba sloja  %1$s</value></data>
+  <data name="WindowsCyan" xml:space="preserve"><value>Cijan</value></data>
+  <data name="WindowsDarkBackground" xml:space="preserve"><value>Tamna pozadina</value></data>
+  <data name="WindowsDelay" xml:space="preserve"><value>Kašnjenje  %1$s ms</value></data>
+  <data name="WindowsExternalFile" xml:space="preserve"><value>Vanjska datoteka</value></data>
+  <data name="WindowsFitFill" xml:space="preserve"><value>Prilagodi / ispuni</value></data>
+  <data name="WindowsFitOrFill" xml:space="preserve"><value>Prilagodi videozapis ili ispuni zaslon</value></data>
+  <data name="WindowsGreen" xml:space="preserve"><value>Zelena</value></data>
+  <data name="WindowsMuteUnmute" xml:space="preserve"><value>Isključi / uključi zvuk</value></data>
+  <data name="WindowsOpenAudioTrack" xml:space="preserve"><value>Otvori zvučni zapis</value></data>
+  <data name="WindowsOpenSubtitles" xml:space="preserve"><value>Otvori titlove</value></data>
+  <data name="WindowsPickerError" xml:space="preserve"><value>Nije moguće otvoriti odabir datoteke. Pokušajte ponovno.</value></data>
+  <data name="WindowsPlaceAtTop" xml:space="preserve"><value>Postavi na vrh</value></data>
+  <data name="WindowsPlayPause" xml:space="preserve"><value>Reprodukcija / stanka (razmaknica)</value></data>
+  <data name="WindowsPrimarySubtitles" xml:space="preserve"><value>Glavni titlovi</value></data>
+  <data name="WindowsSecondSubtitles" xml:space="preserve"><value>Drugi titlovi</value></data>
+  <data name="WindowsSelected" xml:space="preserve"><value>Odabrano %1$s</value></data>
+  <data name="WindowsSubtitleAppearance" xml:space="preserve"><value>Izgled titlova</value></data>
+  <data name="WindowsSubtitleTiming" xml:space="preserve"><value>Vrijeme i automatska sinkronizacija titlova</value></data>
+  <data name="WindowsSubtitleTracks" xml:space="preserve"><value>Zapisi titlova</value></data>
+  <data name="WindowsYellow" xml:space="preserve"><value>Žuta</value></data>
 </root>

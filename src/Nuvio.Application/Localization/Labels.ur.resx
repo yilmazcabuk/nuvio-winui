@@ -239,4 +239,30 @@
   <data name="WindowsRefreshProfiles" xml:space="preserve"><value>پروفائل تازہ کریں</value></data>
   <data name="WindowsSavePin" xml:space="preserve"><value>پن محفوظ کریں</value></data>
   <data name="WindowsUnlockProfile" xml:space="preserve"><value>ان لاک کریں</value></data>
+  <data name="ThemeGold" xml:space="preserve"><value>سنہری</value></data>
+  <data name="ThemeWhite" xml:space="preserve"><value>سفید</value></data>
+  <data name="WindowsAddAudioFile" xml:space="preserve"><value>آڈیو فائل شامل کریں</value></data>
+  <data name="WindowsAddSubtitleFile" xml:space="preserve"><value>سب ٹائٹل فائل شامل کریں</value></data>
+  <data name="WindowsBackToTracks" xml:space="preserve"><value>ٹریکس پر واپس جائیں</value></data>
+  <data name="WindowsBothLayers" xml:space="preserve"><value>دونوں تہیں  %1$s</value></data>
+  <data name="WindowsCyan" xml:space="preserve"><value>فیروزی</value></data>
+  <data name="WindowsDarkBackground" xml:space="preserve"><value>گہرا پس منظر</value></data>
+  <data name="WindowsDelay" xml:space="preserve"><value>تاخیر  %1$s ملی سیکنڈ</value></data>
+  <data name="WindowsExternalFile" xml:space="preserve"><value>بیرونی فائل</value></data>
+  <data name="WindowsFitFill" xml:space="preserve"><value>فٹ کریں / بھریں</value></data>
+  <data name="WindowsFitOrFill" xml:space="preserve"><value>ویڈیو فٹ کریں یا اسکرین بھریں</value></data>
+  <data name="WindowsGreen" xml:space="preserve"><value>سبز</value></data>
+  <data name="WindowsMuteUnmute" xml:space="preserve"><value>آواز بند / بحال کریں</value></data>
+  <data name="WindowsOpenAudioTrack" xml:space="preserve"><value>آڈیو ٹریک کھولیں</value></data>
+  <data name="WindowsOpenSubtitles" xml:space="preserve"><value>سب ٹائٹلز کھولیں</value></data>
+  <data name="WindowsPickerError" xml:space="preserve"><value>فائل منتخب کرنے کی ونڈو نہیں کھل سکی۔ دوبارہ کوشش کریں۔</value></data>
+  <data name="WindowsPlaceAtTop" xml:space="preserve"><value>اوپر رکھیں</value></data>
+  <data name="WindowsPlayPause" xml:space="preserve"><value>چلائیں / روکیں (اسپیس)</value></data>
+  <data name="WindowsPrimarySubtitles" xml:space="preserve"><value>بنیادی سب ٹائٹلز</value></data>
+  <data name="WindowsSecondSubtitles" xml:space="preserve"><value>دوسرے سب ٹائٹلز</value></data>
+  <data name="WindowsSelected" xml:space="preserve"><value>%1$s منتخب ہے</value></data>
+  <data name="WindowsSubtitleAppearance" xml:space="preserve"><value>سب ٹائٹلز کی شکل</value></data>
+  <data name="WindowsSubtitleTiming" xml:space="preserve"><value>سب ٹائٹلز کی ٹائمنگ اور خودکار مطابقت</value></data>
+  <data name="WindowsSubtitleTracks" xml:space="preserve"><value>سب ٹائٹل ٹریکس</value></data>
+  <data name="WindowsYellow" xml:space="preserve"><value>پیلا</value></data>
 </root>

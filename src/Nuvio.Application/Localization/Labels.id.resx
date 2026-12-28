@@ -197,4 +197,30 @@
   <data name="WindowsRefreshProfiles" xml:space="preserve"><value>Muat ulang profil</value></data>
   <data name="WindowsSavePin" xml:space="preserve"><value>Simpan PIN</value></data>
   <data name="WindowsUnlockProfile" xml:space="preserve"><value>Buka kunci</value></data>
+  <data name="ThemeGold" xml:space="preserve"><value>Emas</value></data>
+  <data name="ThemeWhite" xml:space="preserve"><value>Putih</value></data>
+  <data name="WindowsAddAudioFile" xml:space="preserve"><value>Tambahkan berkas audio</value></data>
+  <data name="WindowsAddSubtitleFile" xml:space="preserve"><value>Tambahkan berkas subtitel</value></data>
+  <data name="WindowsBackToTracks" xml:space="preserve"><value>Kembali ke trek</value></data>
+  <data name="WindowsBothLayers" xml:space="preserve"><value>Kedua lapisan  %1$s</value></data>
+  <data name="WindowsCyan" xml:space="preserve"><value>Sian</value></data>
+  <data name="WindowsDarkBackground" xml:space="preserve"><value>Latar gelap</value></data>
+  <data name="WindowsDelay" xml:space="preserve"><value>Penundaan  %1$s ms</value></data>
+  <data name="WindowsExternalFile" xml:space="preserve"><value>Berkas eksternal</value></data>
+  <data name="WindowsFitFill" xml:space="preserve"><value>Sesuaikan / isi</value></data>
+  <data name="WindowsFitOrFill" xml:space="preserve"><value>Sesuaikan video atau isi layar</value></data>
+  <data name="WindowsGreen" xml:space="preserve"><value>Hijau</value></data>
+  <data name="WindowsMuteUnmute" xml:space="preserve"><value>Bisukan / aktifkan suara</value></data>
+  <data name="WindowsOpenAudioTrack" xml:space="preserve"><value>Buka trek audio</value></data>
+  <data name="WindowsOpenSubtitles" xml:space="preserve"><value>Buka subtitel</value></data>
+  <data name="WindowsPickerError" xml:space="preserve"><value>Pemilih berkas tidak dapat dibuka. Coba lagi.</value></data>
+  <data name="WindowsPlaceAtTop" xml:space="preserve"><value>Letakkan di atas</value></data>
+  <data name="WindowsPlayPause" xml:space="preserve"><value>Putar / jeda (spasi)</value></data>
+  <data name="WindowsPrimarySubtitles" xml:space="preserve"><value>Subtitel utama</value></data>
+  <data name="WindowsSecondSubtitles" xml:space="preserve"><value>Subtitel kedua</value></data>
+  <data name="WindowsSelected" xml:space="preserve"><value>%1$s dipilih</value></data>
+  <data name="WindowsSubtitleAppearance" xml:space="preserve"><value>Tampilan subtitel</value></data>
+  <data name="WindowsSubtitleTiming" xml:space="preserve"><value>Waktu dan sinkronisasi otomatis subtitel</value></data>
+  <data name="WindowsSubtitleTracks" xml:space="preserve"><value>Trek subtitel</value></data>
+  <data name="WindowsYellow" xml:space="preserve"><value>Kuning</value></data>
 </root>

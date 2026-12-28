@@ -254,4 +254,30 @@
   <data name="WindowsRefreshProfiles" xml:space="preserve"><value>刷新个人资料</value></data>
   <data name="WindowsSavePin" xml:space="preserve"><value>保存 PIN 码</value></data>
   <data name="WindowsUnlockProfile" xml:space="preserve"><value>解锁</value></data>
+  <data name="ThemeGold" xml:space="preserve"><value>金色</value></data>
+  <data name="ThemeWhite" xml:space="preserve"><value>白色</value></data>
+  <data name="WindowsAddAudioFile" xml:space="preserve"><value>添加音频文件</value></data>
+  <data name="WindowsAddSubtitleFile" xml:space="preserve"><value>添加字幕文件</value></data>
+  <data name="WindowsBackToTracks" xml:space="preserve"><value>返回轨道列表</value></data>
+  <data name="WindowsBothLayers" xml:space="preserve"><value>两个字幕层  %1$s</value></data>
+  <data name="WindowsCyan" xml:space="preserve"><value>青色</value></data>
+  <data name="WindowsDarkBackground" xml:space="preserve"><value>深色背景</value></data>
+  <data name="WindowsDelay" xml:space="preserve"><value>延迟  %1$s 毫秒</value></data>
+  <data name="WindowsExternalFile" xml:space="preserve"><value>外部文件</value></data>
+  <data name="WindowsFitFill" xml:space="preserve"><value>适应 / 填充</value></data>
+  <data name="WindowsFitOrFill" xml:space="preserve"><value>适应视频尺寸或填充屏幕</value></data>
+  <data name="WindowsGreen" xml:space="preserve"><value>绿色</value></data>
+  <data name="WindowsMuteUnmute" xml:space="preserve"><value>静音 / 取消静音</value></data>
+  <data name="WindowsOpenAudioTrack" xml:space="preserve"><value>打开音轨</value></data>
+  <data name="WindowsOpenSubtitles" xml:space="preserve"><value>打开字幕</value></data>
+  <data name="WindowsPickerError" xml:space="preserve"><value>无法打开文件选择器。请重试。</value></data>
+  <data name="WindowsPlaceAtTop" xml:space="preserve"><value>置于顶部</value></data>
+  <data name="WindowsPlayPause" xml:space="preserve"><value>播放 / 暂停（空格）</value></data>
+  <data name="WindowsPrimarySubtitles" xml:space="preserve"><value>主字幕</value></data>
+  <data name="WindowsSecondSubtitles" xml:space="preserve"><value>第二字幕</value></data>
+  <data name="WindowsSelected" xml:space="preserve"><value>已选择 %1$s</value></data>
+  <data name="WindowsSubtitleAppearance" xml:space="preserve"><value>字幕外观</value></data>
+  <data name="WindowsSubtitleTiming" xml:space="preserve"><value>字幕时间调整与自动同步</value></data>
+  <data name="WindowsSubtitleTracks" xml:space="preserve"><value>字幕轨道</value></data>
+  <data name="WindowsYellow" xml:space="preserve"><value>黄色</value></data>
 </root>

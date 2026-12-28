@@ -244,4 +244,30 @@
   <data name="WindowsRefreshProfiles" xml:space="preserve"><value>プロフィールを更新</value></data>
   <data name="WindowsSavePin" xml:space="preserve"><value>PIN を保存</value></data>
   <data name="WindowsUnlockProfile" xml:space="preserve"><value>解除</value></data>
+  <data name="ThemeGold" xml:space="preserve"><value>ゴールド</value></data>
+  <data name="ThemeWhite" xml:space="preserve"><value>ホワイト</value></data>
+  <data name="WindowsAddAudioFile" xml:space="preserve"><value>音声ファイルを追加</value></data>
+  <data name="WindowsAddSubtitleFile" xml:space="preserve"><value>字幕ファイルを追加</value></data>
+  <data name="WindowsBackToTracks" xml:space="preserve"><value>トラックに戻る</value></data>
+  <data name="WindowsBothLayers" xml:space="preserve"><value>両方のレイヤー  %1$s</value></data>
+  <data name="WindowsCyan" xml:space="preserve"><value>シアン</value></data>
+  <data name="WindowsDarkBackground" xml:space="preserve"><value>暗い背景</value></data>
+  <data name="WindowsDelay" xml:space="preserve"><value>遅延  %1$s ミリ秒</value></data>
+  <data name="WindowsExternalFile" xml:space="preserve"><value>外部ファイル</value></data>
+  <data name="WindowsFitFill" xml:space="preserve"><value>合わせる / 埋める</value></data>
+  <data name="WindowsFitOrFill" xml:space="preserve"><value>動画を画面に合わせるか全体に拡大</value></data>
+  <data name="WindowsGreen" xml:space="preserve"><value>緑</value></data>
+  <data name="WindowsMuteUnmute" xml:space="preserve"><value>ミュート / ミュート解除</value></data>
+  <data name="WindowsOpenAudioTrack" xml:space="preserve"><value>音声トラックを開く</value></data>
+  <data name="WindowsOpenSubtitles" xml:space="preserve"><value>字幕を開く</value></data>
+  <data name="WindowsPickerError" xml:space="preserve"><value>ファイル選択画面を開けませんでした。もう一度お試しください。</value></data>
+  <data name="WindowsPlaceAtTop" xml:space="preserve"><value>上部に配置</value></data>
+  <data name="WindowsPlayPause" xml:space="preserve"><value>再生 / 一時停止（スペース）</value></data>
+  <data name="WindowsPrimarySubtitles" xml:space="preserve"><value>メイン字幕</value></data>
+  <data name="WindowsSecondSubtitles" xml:space="preserve"><value>第2字幕</value></data>
+  <data name="WindowsSelected" xml:space="preserve"><value>%1$s、選択済み</value></data>
+  <data name="WindowsSubtitleAppearance" xml:space="preserve"><value>字幕の表示設定</value></data>
+  <data name="WindowsSubtitleTiming" xml:space="preserve"><value>字幕のタイミングと自動同期</value></data>
+  <data name="WindowsSubtitleTracks" xml:space="preserve"><value>字幕トラック</value></data>
+  <data name="WindowsYellow" xml:space="preserve"><value>黄色</value></data>
 </root>

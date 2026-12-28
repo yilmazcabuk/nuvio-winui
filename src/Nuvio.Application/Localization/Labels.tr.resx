@@ -287,4 +287,30 @@
   <data name="WindowsRefreshProfiles" xml:space="preserve"><value>Profilleri yenile</value></data>
   <data name="WindowsSavePin" xml:space="preserve"><value>PIN'i kaydet</value></data>
   <data name="WindowsUnlockProfile" xml:space="preserve"><value>Kilidi aç</value></data>
+  <data name="ThemeGold" xml:space="preserve"><value>Altın</value></data>
+  <data name="ThemeWhite" xml:space="preserve"><value>Beyaz</value></data>
+  <data name="WindowsAddAudioFile" xml:space="preserve"><value>Ses dosyası ekle</value></data>
+  <data name="WindowsAddSubtitleFile" xml:space="preserve"><value>Altyazı dosyası ekle</value></data>
+  <data name="WindowsBackToTracks" xml:space="preserve"><value>Parçalara geri dön</value></data>
+  <data name="WindowsBothLayers" xml:space="preserve"><value>Her iki katman  %1$s</value></data>
+  <data name="WindowsCyan" xml:space="preserve"><value>Camgöbeği</value></data>
+  <data name="WindowsDarkBackground" xml:space="preserve"><value>Koyu arka plan</value></data>
+  <data name="WindowsDelay" xml:space="preserve"><value>Gecikme  %1$s ms</value></data>
+  <data name="WindowsExternalFile" xml:space="preserve"><value>Harici dosya</value></data>
+  <data name="WindowsFitFill" xml:space="preserve"><value>Sığdır / doldur</value></data>
+  <data name="WindowsFitOrFill" xml:space="preserve"><value>Videoyu sığdır veya ekranı doldur</value></data>
+  <data name="WindowsGreen" xml:space="preserve"><value>Yeşil</value></data>
+  <data name="WindowsMuteUnmute" xml:space="preserve"><value>Sesi kapat / aç</value></data>
+  <data name="WindowsOpenAudioTrack" xml:space="preserve"><value>Ses parçasını aç</value></data>
+  <data name="WindowsOpenSubtitles" xml:space="preserve"><value>Altyazıları aç</value></data>
+  <data name="WindowsPickerError" xml:space="preserve"><value>Dosya seçici açılamadı. Lütfen tekrar deneyin.</value></data>
+  <data name="WindowsPlaceAtTop" xml:space="preserve"><value>Üste yerleştir</value></data>
+  <data name="WindowsPlayPause" xml:space="preserve"><value>Oynat / duraklat (Boşluk)</value></data>
+  <data name="WindowsPrimarySubtitles" xml:space="preserve"><value>Birincil altyazılar</value></data>
+  <data name="WindowsSecondSubtitles" xml:space="preserve"><value>İkinci altyazılar</value></data>
+  <data name="WindowsSelected" xml:space="preserve"><value>%1$s seçildi</value></data>
+  <data name="WindowsSubtitleAppearance" xml:space="preserve"><value>Altyazı görünümü</value></data>
+  <data name="WindowsSubtitleTiming" xml:space="preserve"><value>Altyazı zamanlaması ve otomatik eşitleme</value></data>
+  <data name="WindowsSubtitleTracks" xml:space="preserve"><value>Altyazı parçaları</value></data>
+  <data name="WindowsYellow" xml:space="preserve"><value>Sarı</value></data>
 </root>

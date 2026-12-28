@@ -255,4 +255,30 @@
   <data name="WindowsRefreshProfiles" xml:space="preserve"><value>Profielen vernieuwen</value></data>
   <data name="WindowsSavePin" xml:space="preserve"><value>Pincode opslaan</value></data>
   <data name="WindowsUnlockProfile" xml:space="preserve"><value>Ontgrendelen</value></data>
+  <data name="ThemeGold" xml:space="preserve"><value>Goud</value></data>
+  <data name="ThemeWhite" xml:space="preserve"><value>Wit</value></data>
+  <data name="WindowsAddAudioFile" xml:space="preserve"><value>Audiobestand toevoegen</value></data>
+  <data name="WindowsAddSubtitleFile" xml:space="preserve"><value>Ondertitelbestand toevoegen</value></data>
+  <data name="WindowsBackToTracks" xml:space="preserve"><value>Terug naar sporen</value></data>
+  <data name="WindowsBothLayers" xml:space="preserve"><value>Beide lagen  %1$s</value></data>
+  <data name="WindowsCyan" xml:space="preserve"><value>Cyaan</value></data>
+  <data name="WindowsDarkBackground" xml:space="preserve"><value>Donkere achtergrond</value></data>
+  <data name="WindowsDelay" xml:space="preserve"><value>Vertraging  %1$s ms</value></data>
+  <data name="WindowsExternalFile" xml:space="preserve"><value>Extern bestand</value></data>
+  <data name="WindowsFitFill" xml:space="preserve"><value>Passend / vullend</value></data>
+  <data name="WindowsFitOrFill" xml:space="preserve"><value>Video passend maken of scherm vullen</value></data>
+  <data name="WindowsGreen" xml:space="preserve"><value>Groen</value></data>
+  <data name="WindowsMuteUnmute" xml:space="preserve"><value>Dempen / dempen opheffen</value></data>
+  <data name="WindowsOpenAudioTrack" xml:space="preserve"><value>Audiospoor openen</value></data>
+  <data name="WindowsOpenSubtitles" xml:space="preserve"><value>Ondertitels openen</value></data>
+  <data name="WindowsPickerError" xml:space="preserve"><value>Kan het bestandsvenster niet openen. Probeer het opnieuw.</value></data>
+  <data name="WindowsPlaceAtTop" xml:space="preserve"><value>Bovenaan plaatsen</value></data>
+  <data name="WindowsPlayPause" xml:space="preserve"><value>Afspelen / pauzeren (spatie)</value></data>
+  <data name="WindowsPrimarySubtitles" xml:space="preserve"><value>Primaire ondertitels</value></data>
+  <data name="WindowsSecondSubtitles" xml:space="preserve"><value>Tweede ondertitels</value></data>
+  <data name="WindowsSelected" xml:space="preserve"><value>%1$s, geselecteerd</value></data>
+  <data name="WindowsSubtitleAppearance" xml:space="preserve"><value>Weergave van ondertitels</value></data>
+  <data name="WindowsSubtitleTiming" xml:space="preserve"><value>Timing en automatische synchronisatie van ondertitels</value></data>
+  <data name="WindowsSubtitleTracks" xml:space="preserve"><value>Ondertitelsporen</value></data>
+  <data name="WindowsYellow" xml:space="preserve"><value>Geel</value></data>
 </root>

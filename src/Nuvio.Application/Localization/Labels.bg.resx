@@ -253,4 +253,30 @@
   <data name="WindowsRefreshProfiles" xml:space="preserve"><value>Обнови профилите</value></data>
   <data name="WindowsSavePin" xml:space="preserve"><value>Запази ПИН</value></data>
   <data name="WindowsUnlockProfile" xml:space="preserve"><value>Отключи</value></data>
+  <data name="ThemeGold" xml:space="preserve"><value>Злато</value></data>
+  <data name="ThemeWhite" xml:space="preserve"><value>Бял</value></data>
+  <data name="WindowsAddAudioFile" xml:space="preserve"><value>Добавяне на аудиофайл</value></data>
+  <data name="WindowsAddSubtitleFile" xml:space="preserve"><value>Добавяне на файл със субтитри</value></data>
+  <data name="WindowsBackToTracks" xml:space="preserve"><value>Към пистите</value></data>
+  <data name="WindowsBothLayers" xml:space="preserve"><value>Двата слоя  %1$s</value></data>
+  <data name="WindowsCyan" xml:space="preserve"><value>Циан</value></data>
+  <data name="WindowsDarkBackground" xml:space="preserve"><value>Тъмен фон</value></data>
+  <data name="WindowsDelay" xml:space="preserve"><value>Закъснение  %1$s мс</value></data>
+  <data name="WindowsExternalFile" xml:space="preserve"><value>Външен файл</value></data>
+  <data name="WindowsFitFill" xml:space="preserve"><value>Побиране / запълване</value></data>
+  <data name="WindowsFitOrFill" xml:space="preserve"><value>Побиране на видеото или запълване на екрана</value></data>
+  <data name="WindowsGreen" xml:space="preserve"><value>Зелен</value></data>
+  <data name="WindowsMuteUnmute" xml:space="preserve"><value>Изключване / включване на звука</value></data>
+  <data name="WindowsOpenAudioTrack" xml:space="preserve"><value>Отваряне на аудиописта</value></data>
+  <data name="WindowsOpenSubtitles" xml:space="preserve"><value>Отваряне на субтитри</value></data>
+  <data name="WindowsPickerError" xml:space="preserve"><value>Изборът на файл е недостъпен. Опитайте отново.</value></data>
+  <data name="WindowsPlaceAtTop" xml:space="preserve"><value>Показване отгоре</value></data>
+  <data name="WindowsPlayPause" xml:space="preserve"><value>Пускане / пауза (интервал)</value></data>
+  <data name="WindowsPrimarySubtitles" xml:space="preserve"><value>Основни субтитри</value></data>
+  <data name="WindowsSecondSubtitles" xml:space="preserve"><value>Втори субтитри</value></data>
+  <data name="WindowsSelected" xml:space="preserve"><value>Избрано %1$s</value></data>
+  <data name="WindowsSubtitleAppearance" xml:space="preserve"><value>Вид на субтитрите</value></data>
+  <data name="WindowsSubtitleTiming" xml:space="preserve"><value>Синхронизация на субтитрите и автоматично сверяване</value></data>
+  <data name="WindowsSubtitleTracks" xml:space="preserve"><value>Писти със субтитри</value></data>
+  <data name="WindowsYellow" xml:space="preserve"><value>Жълт</value></data>
 </root>

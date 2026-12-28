@@ -279,4 +279,30 @@
   <data name="WindowsRefreshProfiles" xml:space="preserve"><value>Làm mới hồ sơ</value></data>
   <data name="WindowsSavePin" xml:space="preserve"><value>Lưu mã PIN</value></data>
   <data name="WindowsUnlockProfile" xml:space="preserve"><value>Mở khóa</value></data>
+  <data name="ThemeGold" xml:space="preserve"><value>Vàng kim</value></data>
+  <data name="ThemeWhite" xml:space="preserve"><value>Trắng</value></data>
+  <data name="WindowsAddAudioFile" xml:space="preserve"><value>Thêm tệp âm thanh</value></data>
+  <data name="WindowsAddSubtitleFile" xml:space="preserve"><value>Thêm tệp phụ đề</value></data>
+  <data name="WindowsBackToTracks" xml:space="preserve"><value>Quay lại các bản</value></data>
+  <data name="WindowsBothLayers" xml:space="preserve"><value>Cả hai lớp  %1$s</value></data>
+  <data name="WindowsCyan" xml:space="preserve"><value>Xanh lơ</value></data>
+  <data name="WindowsDarkBackground" xml:space="preserve"><value>Nền tối</value></data>
+  <data name="WindowsDelay" xml:space="preserve"><value>Độ trễ  %1$s ms</value></data>
+  <data name="WindowsExternalFile" xml:space="preserve"><value>Tệp bên ngoài</value></data>
+  <data name="WindowsFitFill" xml:space="preserve"><value>Vừa khung / lấp đầy</value></data>
+  <data name="WindowsFitOrFill" xml:space="preserve"><value>Chỉnh video vừa khung hoặc lấp đầy màn hình</value></data>
+  <data name="WindowsGreen" xml:space="preserve"><value>Xanh lá</value></data>
+  <data name="WindowsMuteUnmute" xml:space="preserve"><value>Tắt / bật tiếng</value></data>
+  <data name="WindowsOpenAudioTrack" xml:space="preserve"><value>Mở bản âm thanh</value></data>
+  <data name="WindowsOpenSubtitles" xml:space="preserve"><value>Mở phụ đề</value></data>
+  <data name="WindowsPickerError" xml:space="preserve"><value>Không mở được hộp chọn tệp. Vui lòng thử lại.</value></data>
+  <data name="WindowsPlaceAtTop" xml:space="preserve"><value>Đặt ở trên</value></data>
+  <data name="WindowsPlayPause" xml:space="preserve"><value>Phát / tạm dừng (phím cách)</value></data>
+  <data name="WindowsPrimarySubtitles" xml:space="preserve"><value>Phụ đề chính</value></data>
+  <data name="WindowsSecondSubtitles" xml:space="preserve"><value>Phụ đề thứ hai</value></data>
+  <data name="WindowsSelected" xml:space="preserve"><value>Đã chọn %1$s</value></data>
+  <data name="WindowsSubtitleAppearance" xml:space="preserve"><value>Giao diện phụ đề</value></data>
+  <data name="WindowsSubtitleTiming" xml:space="preserve"><value>Căn thời gian và tự động đồng bộ phụ đề</value></data>
+  <data name="WindowsSubtitleTracks" xml:space="preserve"><value>Bản phụ đề</value></data>
+  <data name="WindowsYellow" xml:space="preserve"><value>Vàng</value></data>
 </root>

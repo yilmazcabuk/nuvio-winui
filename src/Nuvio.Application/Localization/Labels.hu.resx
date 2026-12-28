@@ -280,4 +280,30 @@
   <data name="WindowsRefreshProfiles" xml:space="preserve"><value>Profilok frissítése</value></data>
   <data name="WindowsSavePin" xml:space="preserve"><value>PIN-kód mentése</value></data>
   <data name="WindowsUnlockProfile" xml:space="preserve"><value>Feloldás</value></data>
+  <data name="ThemeGold" xml:space="preserve"><value>Arany</value></data>
+  <data name="ThemeWhite" xml:space="preserve"><value>Fehér</value></data>
+  <data name="WindowsAddAudioFile" xml:space="preserve"><value>Hangfájl hozzáadása</value></data>
+  <data name="WindowsAddSubtitleFile" xml:space="preserve"><value>Feliratfájl hozzáadása</value></data>
+  <data name="WindowsBackToTracks" xml:space="preserve"><value>Vissza a sávokhoz</value></data>
+  <data name="WindowsBothLayers" xml:space="preserve"><value>Mindkét réteg  %1$s</value></data>
+  <data name="WindowsCyan" xml:space="preserve"><value>Cián</value></data>
+  <data name="WindowsDarkBackground" xml:space="preserve"><value>Sötét háttér</value></data>
+  <data name="WindowsDelay" xml:space="preserve"><value>Késleltetés  %1$s ms</value></data>
+  <data name="WindowsExternalFile" xml:space="preserve"><value>Külső fájl</value></data>
+  <data name="WindowsFitFill" xml:space="preserve"><value>Igazítás / kitöltés</value></data>
+  <data name="WindowsFitOrFill" xml:space="preserve"><value>Videó igazítása vagy képernyő kitöltése</value></data>
+  <data name="WindowsGreen" xml:space="preserve"><value>Zöld</value></data>
+  <data name="WindowsMuteUnmute" xml:space="preserve"><value>Némítás / hang visszaállítása</value></data>
+  <data name="WindowsOpenAudioTrack" xml:space="preserve"><value>Hangsáv megnyitása</value></data>
+  <data name="WindowsOpenSubtitles" xml:space="preserve"><value>Felirat megnyitása</value></data>
+  <data name="WindowsPickerError" xml:space="preserve"><value>Nem sikerült megnyitni a fájlválasztót. Próbáld újra.</value></data>
+  <data name="WindowsPlaceAtTop" xml:space="preserve"><value>Elhelyezés felül</value></data>
+  <data name="WindowsPlayPause" xml:space="preserve"><value>Lejátszás / szünet (szóköz)</value></data>
+  <data name="WindowsPrimarySubtitles" xml:space="preserve"><value>Elsődleges felirat</value></data>
+  <data name="WindowsSecondSubtitles" xml:space="preserve"><value>Második felirat</value></data>
+  <data name="WindowsSelected" xml:space="preserve"><value>%1$s kiválasztva</value></data>
+  <data name="WindowsSubtitleAppearance" xml:space="preserve"><value>Felirat megjelenése</value></data>
+  <data name="WindowsSubtitleTiming" xml:space="preserve"><value>Felirat időzítése és automatikus szinkronizálása</value></data>
+  <data name="WindowsSubtitleTracks" xml:space="preserve"><value>Feliratsávok</value></data>
+  <data name="WindowsYellow" xml:space="preserve"><value>Sárga</value></data>
 </root>

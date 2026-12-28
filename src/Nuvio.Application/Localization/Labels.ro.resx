@@ -212,4 +212,30 @@
   <data name="WindowsRefreshProfiles" xml:space="preserve"><value>Reîncarcă profilurile</value></data>
   <data name="WindowsSavePin" xml:space="preserve"><value>Salvează PIN-ul</value></data>
   <data name="WindowsUnlockProfile" xml:space="preserve"><value>Deblochează</value></data>
+  <data name="ThemeGold" xml:space="preserve"><value>Auriu</value></data>
+  <data name="ThemeWhite" xml:space="preserve"><value>Alb</value></data>
+  <data name="WindowsAddAudioFile" xml:space="preserve"><value>Adaugă fișier audio</value></data>
+  <data name="WindowsAddSubtitleFile" xml:space="preserve"><value>Adaugă fișier de subtitrări</value></data>
+  <data name="WindowsBackToTracks" xml:space="preserve"><value>Înapoi la piste</value></data>
+  <data name="WindowsBothLayers" xml:space="preserve"><value>Ambele straturi  %1$s</value></data>
+  <data name="WindowsCyan" xml:space="preserve"><value>Cyan</value></data>
+  <data name="WindowsDarkBackground" xml:space="preserve"><value>Fundal întunecat</value></data>
+  <data name="WindowsDelay" xml:space="preserve"><value>Întârziere  %1$s ms</value></data>
+  <data name="WindowsExternalFile" xml:space="preserve"><value>Fișier extern</value></data>
+  <data name="WindowsFitFill" xml:space="preserve"><value>Potrivire / umplere</value></data>
+  <data name="WindowsFitOrFill" xml:space="preserve"><value>Potrivește imaginea sau umple ecranul</value></data>
+  <data name="WindowsGreen" xml:space="preserve"><value>Verde</value></data>
+  <data name="WindowsMuteUnmute" xml:space="preserve"><value>Dezactivează / activează sunetul</value></data>
+  <data name="WindowsOpenAudioTrack" xml:space="preserve"><value>Deschide pista audio</value></data>
+  <data name="WindowsOpenSubtitles" xml:space="preserve"><value>Deschide subtitrările</value></data>
+  <data name="WindowsPickerError" xml:space="preserve"><value>Nu s-a putut deschide selectorul de fișiere. Încearcă din nou.</value></data>
+  <data name="WindowsPlaceAtTop" xml:space="preserve"><value>Afișează sus</value></data>
+  <data name="WindowsPlayPause" xml:space="preserve"><value>Redare / pauză (spațiu)</value></data>
+  <data name="WindowsPrimarySubtitles" xml:space="preserve"><value>Subtitrări principale</value></data>
+  <data name="WindowsSecondSubtitles" xml:space="preserve"><value>Subtitrări secundare</value></data>
+  <data name="WindowsSelected" xml:space="preserve"><value>%1$s, selectat</value></data>
+  <data name="WindowsSubtitleAppearance" xml:space="preserve"><value>Aspectul subtitrărilor</value></data>
+  <data name="WindowsSubtitleTiming" xml:space="preserve"><value>Temporizare și sincronizare automată a subtitrărilor</value></data>
+  <data name="WindowsSubtitleTracks" xml:space="preserve"><value>Piste de subtitrări</value></data>
+  <data name="WindowsYellow" xml:space="preserve"><value>Galben</value></data>
 </root>

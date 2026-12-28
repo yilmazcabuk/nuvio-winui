@@ -287,4 +287,30 @@
   <data name="WindowsRefreshProfiles" xml:space="preserve"><value>Refresh profiles</value><comment>windows_refresh_profiles</comment></data>
   <data name="WindowsSavePin" xml:space="preserve"><value>Save PIN</value><comment>windows_save_pin</comment></data>
   <data name="WindowsUnlockProfile" xml:space="preserve"><value>Unlock</value><comment>windows_unlock_profile</comment></data>
+  <data name="ThemeGold" xml:space="preserve"><value>Gold</value><comment>theme_gold</comment></data>
+  <data name="ThemeWhite" xml:space="preserve"><value>White</value><comment>theme_white</comment></data>
+  <data name="WindowsAddAudioFile" xml:space="preserve"><value>Add audio file</value><comment>windows_add_audio_file</comment></data>
+  <data name="WindowsAddSubtitleFile" xml:space="preserve"><value>Add subtitle file</value><comment>windows_add_subtitle_file</comment></data>
+  <data name="WindowsBackToTracks" xml:space="preserve"><value>Back to tracks</value><comment>windows_back_to_tracks</comment></data>
+  <data name="WindowsBothLayers" xml:space="preserve"><value>Both layers  %1$s</value><comment>windows_both_layers</comment></data>
+  <data name="WindowsCyan" xml:space="preserve"><value>Cyan</value><comment>windows_cyan</comment></data>
+  <data name="WindowsDarkBackground" xml:space="preserve"><value>Dark background</value><comment>windows_dark_background</comment></data>
+  <data name="WindowsDelay" xml:space="preserve"><value>Delay  %1$s ms</value><comment>windows_delay</comment></data>
+  <data name="WindowsExternalFile" xml:space="preserve"><value>External file</value><comment>windows_external_file</comment></data>
+  <data name="WindowsFitFill" xml:space="preserve"><value>Fit / fill</value><comment>windows_fit_fill</comment></data>
+  <data name="WindowsFitOrFill" xml:space="preserve"><value>Fit or fill video</value><comment>windows_fit_or_fill</comment></data>
+  <data name="WindowsGreen" xml:space="preserve"><value>Green</value><comment>windows_green</comment></data>
+  <data name="WindowsMuteUnmute" xml:space="preserve"><value>Mute / unmute</value><comment>windows_mute_unmute</comment></data>
+  <data name="WindowsOpenAudioTrack" xml:space="preserve"><value>Open audio track</value><comment>windows_open_audio_track</comment></data>
+  <data name="WindowsOpenSubtitles" xml:space="preserve"><value>Open subtitles</value><comment>windows_open_subtitles</comment></data>
+  <data name="WindowsPickerError" xml:space="preserve"><value>Couldn’t open the file picker. Please try again.</value><comment>windows_picker_error</comment></data>
+  <data name="WindowsPlaceAtTop" xml:space="preserve"><value>Place at top</value><comment>windows_place_at_top</comment></data>
+  <data name="WindowsPlayPause" xml:space="preserve"><value>Play / pause (Space)</value><comment>windows_play_pause</comment></data>
+  <data name="WindowsPrimarySubtitles" xml:space="preserve"><value>Primary subtitles</value><comment>windows_primary_subtitles</comment></data>
+  <data name="WindowsSecondSubtitles" xml:space="preserve"><value>Second subtitles</value><comment>windows_second_subtitles</comment></data>
+  <data name="WindowsSelected" xml:space="preserve"><value>%1$s, selected</value><comment>windows_selected</comment></data>
+  <data name="WindowsSubtitleAppearance" xml:space="preserve"><value>Subtitle appearance</value><comment>windows_subtitle_appearance</comment></data>
+  <data name="WindowsSubtitleTiming" xml:space="preserve"><value>Subtitle timing &amp; auto-sync</value><comment>windows_subtitle_timing</comment></data>
+  <data name="WindowsSubtitleTracks" xml:space="preserve"><value>Subtitle tracks</value><comment>windows_subtitle_tracks</comment></data>
+  <data name="WindowsYellow" xml:space="preserve"><value>Yellow</value><comment>windows_yellow</comment></data>
 </root>

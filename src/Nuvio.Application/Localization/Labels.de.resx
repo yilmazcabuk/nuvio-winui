@@ -174,4 +174,30 @@
   <data name="WindowsRefreshProfiles" xml:space="preserve"><value>Profile aktualisieren</value></data>
   <data name="WindowsSavePin" xml:space="preserve"><value>PIN speichern</value></data>
   <data name="WindowsUnlockProfile" xml:space="preserve"><value>Entsperren</value></data>
+  <data name="ThemeGold" xml:space="preserve"><value>Gold</value></data>
+  <data name="ThemeWhite" xml:space="preserve"><value>Weiß</value></data>
+  <data name="WindowsAddAudioFile" xml:space="preserve"><value>Audiodatei hinzufügen</value></data>
+  <data name="WindowsAddSubtitleFile" xml:space="preserve"><value>Untertiteldatei hinzufügen</value></data>
+  <data name="WindowsBackToTracks" xml:space="preserve"><value>Zurück zu den Spuren</value></data>
+  <data name="WindowsBothLayers" xml:space="preserve"><value>Beide Ebenen  %1$s</value></data>
+  <data name="WindowsCyan" xml:space="preserve"><value>Cyan</value></data>
+  <data name="WindowsDarkBackground" xml:space="preserve"><value>Dunkler Hintergrund</value></data>
+  <data name="WindowsDelay" xml:space="preserve"><value>Verzögerung  %1$s ms</value></data>
+  <data name="WindowsExternalFile" xml:space="preserve"><value>Externe Datei</value></data>
+  <data name="WindowsFitFill" xml:space="preserve"><value>Einpassen / ausfüllen</value></data>
+  <data name="WindowsFitOrFill" xml:space="preserve"><value>Video einpassen oder Bildschirm ausfüllen</value></data>
+  <data name="WindowsGreen" xml:space="preserve"><value>Grün</value></data>
+  <data name="WindowsMuteUnmute" xml:space="preserve"><value>Stummschalten / Ton einschalten</value></data>
+  <data name="WindowsOpenAudioTrack" xml:space="preserve"><value>Tonspur öffnen</value></data>
+  <data name="WindowsOpenSubtitles" xml:space="preserve"><value>Untertitel öffnen</value></data>
+  <data name="WindowsPickerError" xml:space="preserve"><value>Die Dateiauswahl konnte nicht geöffnet werden. Bitte erneut versuchen.</value></data>
+  <data name="WindowsPlaceAtTop" xml:space="preserve"><value>Oben platzieren</value></data>
+  <data name="WindowsPlayPause" xml:space="preserve"><value>Wiedergabe / Pause (Leertaste)</value></data>
+  <data name="WindowsPrimarySubtitles" xml:space="preserve"><value>Hauptuntertitel</value></data>
+  <data name="WindowsSecondSubtitles" xml:space="preserve"><value>Zweite Untertitel</value></data>
+  <data name="WindowsSelected" xml:space="preserve"><value>%1$s, ausgewählt</value></data>
+  <data name="WindowsSubtitleAppearance" xml:space="preserve"><value>Darstellung der Untertitel</value></data>
+  <data name="WindowsSubtitleTiming" xml:space="preserve"><value>Untertitel-Timing und automatische Synchronisierung</value></data>
+  <data name="WindowsSubtitleTracks" xml:space="preserve"><value>Untertitelspuren</value></data>
+  <data name="WindowsYellow" xml:space="preserve"><value>Gelb</value></data>
 </root>

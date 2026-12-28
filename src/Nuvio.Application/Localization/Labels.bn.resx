@@ -254,4 +254,30 @@
   <data name="WindowsRefreshProfiles" xml:space="preserve"><value>প্রোফাইল রিফ্রেশ করুন</value></data>
   <data name="WindowsSavePin" xml:space="preserve"><value>পিন সংরক্ষণ করুন</value></data>
   <data name="WindowsUnlockProfile" xml:space="preserve"><value>আনলক করুন</value></data>
+  <data name="ThemeGold" xml:space="preserve"><value>গোল্ড</value></data>
+  <data name="ThemeWhite" xml:space="preserve"><value>সাদা</value></data>
+  <data name="WindowsAddAudioFile" xml:space="preserve"><value>অডিও ফাইল যোগ করুন</value></data>
+  <data name="WindowsAddSubtitleFile" xml:space="preserve"><value>সাবটাইটেল ফাইল যোগ করুন</value></data>
+  <data name="WindowsBackToTracks" xml:space="preserve"><value>ট্র্যাকে ফিরুন</value></data>
+  <data name="WindowsBothLayers" xml:space="preserve"><value>উভয় স্তর  %1$s</value></data>
+  <data name="WindowsCyan" xml:space="preserve"><value>সায়ান</value></data>
+  <data name="WindowsDarkBackground" xml:space="preserve"><value>গাঢ় পটভূমি</value></data>
+  <data name="WindowsDelay" xml:space="preserve"><value>বিলম্ব  %1$s মি.সে.</value></data>
+  <data name="WindowsExternalFile" xml:space="preserve"><value>বাহ্যিক ফাইল</value></data>
+  <data name="WindowsFitFill" xml:space="preserve"><value>মানানসই / পূরণ</value></data>
+  <data name="WindowsFitOrFill" xml:space="preserve"><value>ভিডিও মানানসই করুন বা স্ক্রিন পূরণ করুন</value></data>
+  <data name="WindowsGreen" xml:space="preserve"><value>সবুজ</value></data>
+  <data name="WindowsMuteUnmute" xml:space="preserve"><value>শব্দ বন্ধ / চালু</value></data>
+  <data name="WindowsOpenAudioTrack" xml:space="preserve"><value>অডিও ট্র্যাক খুলুন</value></data>
+  <data name="WindowsOpenSubtitles" xml:space="preserve"><value>সাবটাইটেল খুলুন</value></data>
+  <data name="WindowsPickerError" xml:space="preserve"><value>ফাইল নির্বাচক খোলা যায়নি। আবার চেষ্টা করুন।</value></data>
+  <data name="WindowsPlaceAtTop" xml:space="preserve"><value>উপরে রাখুন</value></data>
+  <data name="WindowsPlayPause" xml:space="preserve"><value>চালান / বিরতি (স্পেস)</value></data>
+  <data name="WindowsPrimarySubtitles" xml:space="preserve"><value>প্রধান সাবটাইটেল</value></data>
+  <data name="WindowsSecondSubtitles" xml:space="preserve"><value>দ্বিতীয় সাবটাইটেল</value></data>
+  <data name="WindowsSelected" xml:space="preserve"><value>%1$s নির্বাচিত</value></data>
+  <data name="WindowsSubtitleAppearance" xml:space="preserve"><value>সাবটাইটেলের চেহারা</value></data>
+  <data name="WindowsSubtitleTiming" xml:space="preserve"><value>সাবটাইটেলের সময় ও স্বয়ংক্রিয় সিঙ্ক</value></data>
+  <data name="WindowsSubtitleTracks" xml:space="preserve"><value>সাবটাইটেল ট্র্যাক</value></data>
+  <data name="WindowsYellow" xml:space="preserve"><value>হলুদ</value></data>
 </root>
