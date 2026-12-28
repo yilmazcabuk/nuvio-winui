@@ -55,6 +55,7 @@ public sealed class UiStringsTests
 
     [Theory]
     [InlineData("Home/HomeView.xaml", "Nuvio", "Wordmark.png")]
+    [InlineData("Home/HomeView.xaml", "IMDb", "Details/rating_imdb.png")]
     [InlineData("Profiles/ProfilePicker.xaml", "Nuvio", "Wordmark.png")]
     [InlineData("Details/DetailsView.xaml", "TMDB", "Details/rating_tmdb.png")]
     public void BrandAssetsKeepTheirNameAndDirection(string view, string brand, string resource)
