@@ -607,4 +607,25 @@
   <data name="WindowsSynced" xml:space="preserve"><value>Profile synced.</value><comment>windows_synced</comment></data>
   <data name="WindowsSyncPaused" xml:space="preserve"><value>Sync paused. Changes are saved on this PC.</value><comment>windows_sync_paused</comment></data>
   <data name="WindowsPlaybackSaveError" xml:space="preserve"><value>Couldn’t save playback progress on this PC. Resume may start earlier.</value><comment>windows_playback_save_error</comment></data>
+  <data name="SettingsMdblistConnectedDescription" xml:space="preserve"><value>Sync watched history and playback progress across devices</value><comment>settings_mdblist_connected_description</comment></data>
+  <data name="SettingsHomescreenHidden" xml:space="preserve"><value>Hidden</value><comment>settings_homescreen_hidden</comment></data>
+  <data name="SettingsDebridDeviceAuthInstructions" xml:space="preserve"><value>Open the link and enter this code to approve Nuvio.</value><comment>settings_debrid_device_auth_instructions</comment></data>
+  <data name="WindowsTrackerClientId" xml:space="preserve"><value>Application client ID</value><comment>windows_tracker_client_id</comment></data>
+  <data name="WindowsTrackerSecret" xml:space="preserve"><value>Application client secret</value><comment>windows_tracker_secret</comment></data>
+  <data name="WindowsTrackerCode" xml:space="preserve"><value>Get device code</value><comment>windows_tracker_code</comment></data>
+  <data name="WindowsTrackerHome" xml:space="preserve"><value>Show these lists on Home</value><comment>windows_tracker_home</comment></data>
+  <data name="WindowsTrackerLists" xml:space="preserve"><value>Lists and history</value><comment>windows_tracker_lists</comment></data>
+  <data name="WindowsTrackerHide" xml:space="preserve"><value>Hide this list</value><comment>windows_tracker_hide</comment></data>
+  <data name="WindowsTrackerTitleId" xml:space="preserve"><value>IMDb or TMDB ID</value><comment>windows_tracker_title_id</comment></data>
+  <data name="WindowsTrackerAdd" xml:space="preserve"><value>Add to list</value><comment>windows_tracker_add</comment></data>
+  <data name="WindowsDownloadHint" xml:space="preserve"><value>Choose Download file on a stream to watch offline.</value><comment>windows_download_hint</comment></data>
+  <data name="WindowsLegacyReadOnly" xml:space="preserve"><value>Legacy server · Read-only</value><comment>windows_legacy_read_only</comment></data>
+  <data name="WindowsTrackerPending" xml:space="preserve"><value>Pending</value><comment>windows_tracker_pending</comment></data>
+  <data name="WindowsTrackerProgress" xml:space="preserve"><value>In progress</value><comment>windows_tracker_progress</comment></data>
+  <data name="WindowsTrackerCredentials" xml:space="preserve"><value>Enter the application credentials to link this profile.</value><comment>windows_tracker_credentials</comment></data>
+  <data name="WindowsTrackerReconnect" xml:space="preserve"><value>Authorization expired. Reconnect this device.</value><comment>windows_tracker_reconnect</comment></data>
+  <data name="WindowsTrackerStorage" xml:space="preserve"><value>Couldn’t open protected tracking data.</value><comment>windows_tracker_storage</comment></data>
+  <data name="WindowsTrackerCheck" xml:space="preserve"><value>Check your account, list and title ID before retrying.</value><comment>windows_tracker_check</comment></data>
+  <data name="WindowsTrackerRefreshError" xml:space="preserve"><value>Refresh failed. Saved lists and pending changes remain on this PC.</value><comment>windows_tracker_refresh_error</comment></data>
+  <data name="WindowsTrackerBusy" xml:space="preserve"><value>Service busy. Try again later.</value><comment>windows_tracker_busy</comment></data>
 </root>

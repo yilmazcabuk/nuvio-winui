@@ -607,4 +607,25 @@
   <data name="WindowsSynced" xml:space="preserve"><value>Профилът е синхронизиран.</value><comment>windows_synced</comment></data>
   <data name="WindowsSyncPaused" xml:space="preserve"><value>Синхронизирането е спряно. Промените са запазени на този компютър.</value><comment>windows_sync_paused</comment></data>
   <data name="WindowsPlaybackSaveError" xml:space="preserve"><value>Напредъкът не беше запазен на този компютър. Възпроизвеждането може да продължи от по-ранно място.</value><comment>windows_playback_save_error</comment></data>
+  <data name="SettingsMdblistConnectedDescription" xml:space="preserve"><value>Синхронизиране на историята на гледанията и напредъка на възпроизвеждането между устройствата</value></data>
+  <data name="SettingsHomescreenHidden" xml:space="preserve"><value>Скрит</value></data>
+  <data name="SettingsDebridDeviceAuthInstructions" xml:space="preserve"><value>Отворете връзката и въведете този код, за да одобрите Nuvio.</value></data>
+  <data name="WindowsTrackerClientId" xml:space="preserve"><value>Клиентски ID на приложението</value></data>
+  <data name="WindowsTrackerSecret" xml:space="preserve"><value>Клиентска тайна на приложението</value></data>
+  <data name="WindowsTrackerCode" xml:space="preserve"><value>Получаване на код за устройство</value></data>
+  <data name="WindowsTrackerHome" xml:space="preserve"><value>Показвай списъците на началния екран</value></data>
+  <data name="WindowsTrackerLists" xml:space="preserve"><value>Списъци и история</value></data>
+  <data name="WindowsTrackerHide" xml:space="preserve"><value>Скрий списъка</value></data>
+  <data name="WindowsTrackerTitleId" xml:space="preserve"><value>IMDb или TMDB ID</value></data>
+  <data name="WindowsTrackerAdd" xml:space="preserve"><value>Добави в списъка</value></data>
+  <data name="WindowsDownloadHint" xml:space="preserve"><value>Изберете изтегляне на файл от потока за гледане офлайн.</value></data>
+  <data name="WindowsLegacyReadOnly" xml:space="preserve"><value>Стар сървър · Само за четене</value></data>
+  <data name="WindowsTrackerPending" xml:space="preserve"><value>Изчакващи</value></data>
+  <data name="WindowsTrackerProgress" xml:space="preserve"><value>В процес</value></data>
+  <data name="WindowsTrackerCredentials" xml:space="preserve"><value>Въведете данните на приложението за свързване на профила.</value></data>
+  <data name="WindowsTrackerReconnect" xml:space="preserve"><value>Разрешението изтече. Свържете устройството отново.</value></data>
+  <data name="WindowsTrackerStorage" xml:space="preserve"><value>Защитените данни за проследяване са недостъпни.</value></data>
+  <data name="WindowsTrackerCheck" xml:space="preserve"><value>Проверете профила, списъка и ID на заглавието преди нов опит.</value></data>
+  <data name="WindowsTrackerRefreshError" xml:space="preserve"><value>Обновяването не успя. Списъците и чакащите промени остават на компютъра.</value></data>
+  <data name="WindowsTrackerBusy" xml:space="preserve"><value>Услугата е заета. Опитайте по-късно.</value></data>
 </root>

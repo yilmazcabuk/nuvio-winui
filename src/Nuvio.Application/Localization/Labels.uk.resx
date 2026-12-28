@@ -611,4 +611,25 @@
   <data name="WindowsSynced" xml:space="preserve"><value>Профіль синхронізовано.</value><comment>windows_synced</comment></data>
   <data name="WindowsSyncPaused" xml:space="preserve"><value>Синхронізацію призупинено. Зміни збережено на цьому ПК.</value><comment>windows_sync_paused</comment></data>
   <data name="WindowsPlaybackSaveError" xml:space="preserve"><value>Не вдалося зберегти позицію перегляду на цьому ПК. Відтворення може поновитися з попереднього місця.</value><comment>windows_playback_save_error</comment></data>
+  <data name="SettingsMdblistConnectedDescription" xml:space="preserve"><value>Синхронізація історії та перебігу відтворення між пристроями</value></data>
+  <data name="SettingsHomescreenHidden" xml:space="preserve"><value>Приховано</value></data>
+  <data name="SettingsDebridDeviceAuthInstructions" xml:space="preserve"><value>Відкрийте посилання та введіть цей код, щоб підтвердити Nuvio.</value></data>
+  <data name="WindowsTrackerClientId" xml:space="preserve"><value>ID клієнта застосунку</value></data>
+  <data name="WindowsTrackerSecret" xml:space="preserve"><value>Секрет клієнта застосунку</value></data>
+  <data name="WindowsTrackerCode" xml:space="preserve"><value>Отримати код пристрою</value></data>
+  <data name="WindowsTrackerHome" xml:space="preserve"><value>Показувати списки на головній</value></data>
+  <data name="WindowsTrackerLists" xml:space="preserve"><value>Списки й історія</value></data>
+  <data name="WindowsTrackerHide" xml:space="preserve"><value>Приховати список</value></data>
+  <data name="WindowsTrackerTitleId" xml:space="preserve"><value>ID IMDb або TMDB</value></data>
+  <data name="WindowsTrackerAdd" xml:space="preserve"><value>Додати до списку</value></data>
+  <data name="WindowsDownloadHint" xml:space="preserve"><value>Виберіть «Завантажити файл» у потоці для перегляду офлайн.</value></data>
+  <data name="WindowsLegacyReadOnly" xml:space="preserve"><value>Старий сервер · Лише читання</value></data>
+  <data name="WindowsTrackerPending" xml:space="preserve"><value>Очікують</value></data>
+  <data name="WindowsTrackerProgress" xml:space="preserve"><value>Триває</value></data>
+  <data name="WindowsTrackerCredentials" xml:space="preserve"><value>Введіть дані застосунку, щоб прив’язати профіль.</value></data>
+  <data name="WindowsTrackerReconnect" xml:space="preserve"><value>Авторизація закінчилась. Під’єднайте пристрій знову.</value></data>
+  <data name="WindowsTrackerStorage" xml:space="preserve"><value>Не вдалося відкрити захищені дані відстеження.</value></data>
+  <data name="WindowsTrackerCheck" xml:space="preserve"><value>Перевірте обліковий запис, список та ID назви перед повтором.</value></data>
+  <data name="WindowsTrackerRefreshError" xml:space="preserve"><value>Помилка оновлення. Списки й очікувані зміни залишаються на ПК.</value></data>
+  <data name="WindowsTrackerBusy" xml:space="preserve"><value>Сервіс зайнятий. Спробуйте пізніше.</value></data>
 </root>

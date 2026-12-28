@@ -609,4 +609,25 @@
   <data name="WindowsSynced" xml:space="preserve"><value>Profil sincronizat.</value><comment>windows_synced</comment></data>
   <data name="WindowsSyncPaused" xml:space="preserve"><value>Sincronizare suspendată. Modificările sunt salvate pe acest PC.</value><comment>windows_sync_paused</comment></data>
   <data name="WindowsPlaybackSaveError" xml:space="preserve"><value>Nu s-a putut salva progresul pe acest PC. Redarea se poate relua dintr-un punct anterior.</value><comment>windows_playback_save_error</comment></data>
+  <data name="SettingsMdblistConnectedDescription" xml:space="preserve"><value>Sincronizează istoricul și progresul redării între dispozitive</value></data>
+  <data name="SettingsHomescreenHidden" xml:space="preserve"><value>Ascuns</value></data>
+  <data name="SettingsDebridDeviceAuthInstructions" xml:space="preserve"><value>Deschide linkul și introdu acest cod pentru a aproba Nuvio.</value></data>
+  <data name="WindowsTrackerClientId" xml:space="preserve"><value>ID client aplicație</value></data>
+  <data name="WindowsTrackerSecret" xml:space="preserve"><value>Secret client aplicație</value></data>
+  <data name="WindowsTrackerCode" xml:space="preserve"><value>Obține codul dispozitivului</value></data>
+  <data name="WindowsTrackerHome" xml:space="preserve"><value>Arată listele pe pagina principală</value></data>
+  <data name="WindowsTrackerLists" xml:space="preserve"><value>Liste și istoric</value></data>
+  <data name="WindowsTrackerHide" xml:space="preserve"><value>Ascunde lista</value></data>
+  <data name="WindowsTrackerTitleId" xml:space="preserve"><value>ID IMDb sau TMDB</value></data>
+  <data name="WindowsTrackerAdd" xml:space="preserve"><value>Adaugă în listă</value></data>
+  <data name="WindowsDownloadHint" xml:space="preserve"><value>Alege Descarcă fișierul la un flux pentru vizionare offline.</value></data>
+  <data name="WindowsLegacyReadOnly" xml:space="preserve"><value>Server vechi · Doar citire</value></data>
+  <data name="WindowsTrackerPending" xml:space="preserve"><value>În așteptare</value></data>
+  <data name="WindowsTrackerProgress" xml:space="preserve"><value>În curs</value></data>
+  <data name="WindowsTrackerCredentials" xml:space="preserve"><value>Introdu datele aplicației pentru a conecta profilul.</value></data>
+  <data name="WindowsTrackerReconnect" xml:space="preserve"><value>Autorizarea a expirat. Reconectează dispozitivul.</value></data>
+  <data name="WindowsTrackerStorage" xml:space="preserve"><value>Nu se pot deschide datele de urmărire protejate.</value></data>
+  <data name="WindowsTrackerCheck" xml:space="preserve"><value>Verifică contul, lista și ID-ul titlului înainte de a reîncerca.</value></data>
+  <data name="WindowsTrackerRefreshError" xml:space="preserve"><value>Actualizare eșuată. Listele și modificările în așteptare rămân pe PC.</value></data>
+  <data name="WindowsTrackerBusy" xml:space="preserve"><value>Serviciu ocupat. Reîncearcă mai târziu.</value></data>
 </root>

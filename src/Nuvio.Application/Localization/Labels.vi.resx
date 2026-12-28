@@ -607,4 +607,25 @@
   <data name="WindowsSynced" xml:space="preserve"><value>Đã đồng bộ hồ sơ.</value><comment>windows_synced</comment></data>
   <data name="WindowsSyncPaused" xml:space="preserve"><value>Đã tạm dừng đồng bộ. Thay đổi đã lưu trên máy tính này.</value><comment>windows_sync_paused</comment></data>
   <data name="WindowsPlaybackSaveError" xml:space="preserve"><value>Không thể lưu tiến trình phát trên máy tính này. Video có thể tiếp tục từ vị trí trước đó.</value><comment>windows_playback_save_error</comment></data>
+  <data name="SettingsMdblistConnectedDescription" xml:space="preserve"><value>Đồng bộ lịch sử đã xem và tiến trình phát lại trên các thiết bị</value></data>
+  <data name="SettingsHomescreenHidden" xml:space="preserve"><value>Ẩn</value></data>
+  <data name="SettingsDebridDeviceAuthInstructions" xml:space="preserve"><value>Mở liên kết và nhập mã để xác nhận Nuvio</value></data>
+  <data name="WindowsTrackerClientId" xml:space="preserve"><value>ID ứng dụng khách</value></data>
+  <data name="WindowsTrackerSecret" xml:space="preserve"><value>Mã bí mật ứng dụng khách</value></data>
+  <data name="WindowsTrackerCode" xml:space="preserve"><value>Lấy mã thiết bị</value></data>
+  <data name="WindowsTrackerHome" xml:space="preserve"><value>Hiển thị danh sách ở Trang chủ</value></data>
+  <data name="WindowsTrackerLists" xml:space="preserve"><value>Danh sách và lịch sử</value></data>
+  <data name="WindowsTrackerHide" xml:space="preserve"><value>Ẩn danh sách</value></data>
+  <data name="WindowsTrackerTitleId" xml:space="preserve"><value>ID IMDb hoặc TMDB</value></data>
+  <data name="WindowsTrackerAdd" xml:space="preserve"><value>Thêm vào danh sách</value></data>
+  <data name="WindowsDownloadHint" xml:space="preserve"><value>Chọn Tải tệp trên luồng phát để xem ngoại tuyến.</value></data>
+  <data name="WindowsLegacyReadOnly" xml:space="preserve"><value>Máy chủ cũ · Chỉ đọc</value></data>
+  <data name="WindowsTrackerPending" xml:space="preserve"><value>Đang chờ</value></data>
+  <data name="WindowsTrackerProgress" xml:space="preserve"><value>Đang xem</value></data>
+  <data name="WindowsTrackerCredentials" xml:space="preserve"><value>Nhập thông tin xác thực ứng dụng để liên kết hồ sơ.</value></data>
+  <data name="WindowsTrackerReconnect" xml:space="preserve"><value>Ủy quyền hết hạn. Kết nối lại thiết bị.</value></data>
+  <data name="WindowsTrackerStorage" xml:space="preserve"><value>Không mở được dữ liệu theo dõi được bảo vệ.</value></data>
+  <data name="WindowsTrackerCheck" xml:space="preserve"><value>Kiểm tra tài khoản, danh sách và ID nội dung trước khi thử lại.</value></data>
+  <data name="WindowsTrackerRefreshError" xml:space="preserve"><value>Làm mới thất bại. Danh sách và thay đổi đang chờ vẫn ở máy này.</value></data>
+  <data name="WindowsTrackerBusy" xml:space="preserve"><value>Dịch vụ bận. Thử lại sau.</value></data>
 </root>

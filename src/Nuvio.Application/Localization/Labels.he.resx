@@ -609,4 +609,25 @@
   <data name="WindowsSynced" xml:space="preserve"><value>הפרופיל סונכרן.</value><comment>windows_synced</comment></data>
   <data name="WindowsSyncPaused" xml:space="preserve"><value>הסנכרון מושהה. השינויים שמורים במחשב זה.</value><comment>windows_sync_paused</comment></data>
   <data name="WindowsPlaybackSaveError" xml:space="preserve"><value>שמירת מיקום ההפעלה במחשב זה נכשלה. ייתכן שהניגון יימשך מנקודה מוקדמת יותר.</value><comment>windows_playback_save_error</comment></data>
+  <data name="SettingsMdblistConnectedDescription" xml:space="preserve"><value>סנכרון היסטוריית צפייה והתקדמות הפעלה בין מכשירים</value></data>
+  <data name="SettingsHomescreenHidden" xml:space="preserve"><value>מוסתר</value></data>
+  <data name="SettingsDebridDeviceAuthInstructions" xml:space="preserve"><value>יש לפתוח את הקישור ולהזין את הקוד כדי לאשר את Nuvio.</value></data>
+  <data name="WindowsTrackerClientId" xml:space="preserve"><value>מזהה לקוח של היישום</value></data>
+  <data name="WindowsTrackerSecret" xml:space="preserve"><value>סוד לקוח של היישום</value></data>
+  <data name="WindowsTrackerCode" xml:space="preserve"><value>קבלת קוד מכשיר</value></data>
+  <data name="WindowsTrackerHome" xml:space="preserve"><value>הצגת הרשימות בדף הבית</value></data>
+  <data name="WindowsTrackerLists" xml:space="preserve"><value>רשימות והיסטוריה</value></data>
+  <data name="WindowsTrackerHide" xml:space="preserve"><value>הסתרת רשימה זו</value></data>
+  <data name="WindowsTrackerTitleId" xml:space="preserve"><value>מזהה IMDb או TMDB</value></data>
+  <data name="WindowsTrackerAdd" xml:space="preserve"><value>הוספה לרשימה</value></data>
+  <data name="WindowsDownloadHint" xml:space="preserve"><value>לצפייה לא מקוונת יש לבחור בהורדת קובץ מהזרם.</value></data>
+  <data name="WindowsLegacyReadOnly" xml:space="preserve"><value>שרת ישן · לקריאה בלבד</value></data>
+  <data name="WindowsTrackerPending" xml:space="preserve"><value>בהמתנה</value></data>
+  <data name="WindowsTrackerProgress" xml:space="preserve"><value>בתהליך</value></data>
+  <data name="WindowsTrackerCredentials" xml:space="preserve"><value>לקישור הפרופיל יש להזין את פרטי היישום.</value></data>
+  <data name="WindowsTrackerReconnect" xml:space="preserve"><value>תוקף ההרשאה פג. יש לחבר את המכשיר מחדש.</value></data>
+  <data name="WindowsTrackerStorage" xml:space="preserve"><value>לא ניתן לפתוח נתוני מעקב מוגנים.</value></data>
+  <data name="WindowsTrackerCheck" xml:space="preserve"><value>יש לבדוק את החשבון, הרשימה ומזהה הכותר לפני ניסיון חוזר.</value></data>
+  <data name="WindowsTrackerRefreshError" xml:space="preserve"><value>הרענון נכשל. הרשימות והשינויים הממתינים נשארו במחשב.</value></data>
+  <data name="WindowsTrackerBusy" xml:space="preserve"><value>השירות עמוס. יש לנסות שוב מאוחר יותר.</value></data>
 </root>

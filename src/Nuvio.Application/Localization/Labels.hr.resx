@@ -609,4 +609,25 @@
   <data name="WindowsSynced" xml:space="preserve"><value>Profil je sinkroniziran.</value><comment>windows_synced</comment></data>
   <data name="WindowsSyncPaused" xml:space="preserve"><value>Sinkronizacija je pauzirana. Promjene su spremljene na ovom računalu.</value><comment>windows_sync_paused</comment></data>
   <data name="WindowsPlaybackSaveError" xml:space="preserve"><value>Nije moguće spremiti napredak na ovom računalu. Reprodukcija se može nastaviti od ranijeg mjesta.</value><comment>windows_playback_save_error</comment></data>
+  <data name="SettingsMdblistConnectedDescription" xml:space="preserve"><value>Sinkronizirajte povijest gledanja i napredak reprodukcije na svim uređajima</value></data>
+  <data name="SettingsHomescreenHidden" xml:space="preserve"><value>Sakriveno</value></data>
+  <data name="SettingsDebridDeviceAuthInstructions" xml:space="preserve"><value>Otvorite poveznicu i unesite ovaj kôd za odobrenje aplikacije Nuvio.</value></data>
+  <data name="WindowsTrackerClientId" xml:space="preserve"><value>ID klijenta aplikacije</value></data>
+  <data name="WindowsTrackerSecret" xml:space="preserve"><value>Tajna klijenta aplikacije</value></data>
+  <data name="WindowsTrackerCode" xml:space="preserve"><value>Dohvati kod uređaja</value></data>
+  <data name="WindowsTrackerHome" xml:space="preserve"><value>Prikaži popise na početnoj stranici</value></data>
+  <data name="WindowsTrackerLists" xml:space="preserve"><value>Popisi i povijest</value></data>
+  <data name="WindowsTrackerHide" xml:space="preserve"><value>Sakrij popis</value></data>
+  <data name="WindowsTrackerTitleId" xml:space="preserve"><value>IMDb ili TMDB ID</value></data>
+  <data name="WindowsTrackerAdd" xml:space="preserve"><value>Dodaj na popis</value></data>
+  <data name="WindowsDownloadHint" xml:space="preserve"><value>Odaberite Preuzmi datoteku na streamu za izvanmrežno gledanje.</value></data>
+  <data name="WindowsLegacyReadOnly" xml:space="preserve"><value>Stari poslužitelj · Samo za čitanje</value></data>
+  <data name="WindowsTrackerPending" xml:space="preserve"><value>Na čekanju</value></data>
+  <data name="WindowsTrackerProgress" xml:space="preserve"><value>U tijeku</value></data>
+  <data name="WindowsTrackerCredentials" xml:space="preserve"><value>Unesite podatke aplikacije za povezivanje profila.</value></data>
+  <data name="WindowsTrackerReconnect" xml:space="preserve"><value>Odobrenje je isteklo. Ponovno povežite uređaj.</value></data>
+  <data name="WindowsTrackerStorage" xml:space="preserve"><value>Zaštićeni podaci praćenja nisu dostupni.</value></data>
+  <data name="WindowsTrackerCheck" xml:space="preserve"><value>Prije ponovnog pokušaja provjerite račun, popis i ID naslova.</value></data>
+  <data name="WindowsTrackerRefreshError" xml:space="preserve"><value>Osvježavanje nije uspjelo. Popisi i promjene na čekanju ostaju na računalu.</value></data>
+  <data name="WindowsTrackerBusy" xml:space="preserve"><value>Usluga je zauzeta. Pokušajte kasnije.</value></data>
 </root>

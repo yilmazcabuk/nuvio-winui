@@ -609,4 +609,25 @@
   <data name="WindowsSynced" xml:space="preserve"><value>Profil sa synchronizoval.</value><comment>windows_synced</comment></data>
   <data name="WindowsSyncPaused" xml:space="preserve"><value>Synchronizácia je pozastavená. Zmeny sú uložené v tomto počítači.</value><comment>windows_sync_paused</comment></data>
   <data name="WindowsPlaybackSaveError" xml:space="preserve"><value>Pozíciu prehrávania sa nepodarilo uložiť v tomto počítači. Prehrávanie môže pokračovať od skoršieho miesta.</value><comment>windows_playback_save_error</comment></data>
+  <data name="SettingsMdblistConnectedDescription" xml:space="preserve"><value>Synchronizovať históriu sledovania a postup prehrávania medzi zariadeniami</value></data>
+  <data name="SettingsHomescreenHidden" xml:space="preserve"><value>Skryté</value></data>
+  <data name="SettingsDebridDeviceAuthInstructions" xml:space="preserve"><value>Otvorte odkaz a zadajte tento kód na schválenie Nuvio.</value></data>
+  <data name="WindowsTrackerClientId" xml:space="preserve"><value>ID klienta aplikácie</value></data>
+  <data name="WindowsTrackerSecret" xml:space="preserve"><value>Tajný kľúč klienta aplikácie</value></data>
+  <data name="WindowsTrackerCode" xml:space="preserve"><value>Získať kód zariadenia</value></data>
+  <data name="WindowsTrackerHome" xml:space="preserve"><value>Zobraziť zoznamy na domovskej stránke</value></data>
+  <data name="WindowsTrackerLists" xml:space="preserve"><value>Zoznamy a história</value></data>
+  <data name="WindowsTrackerHide" xml:space="preserve"><value>Skryť zoznam</value></data>
+  <data name="WindowsTrackerTitleId" xml:space="preserve"><value>ID IMDb alebo TMDB</value></data>
+  <data name="WindowsTrackerAdd" xml:space="preserve"><value>Pridať do zoznamu</value></data>
+  <data name="WindowsDownloadHint" xml:space="preserve"><value>Na sledovanie offline vyberte pri streame Stiahnuť súbor.</value></data>
+  <data name="WindowsLegacyReadOnly" xml:space="preserve"><value>Starší server · Iba na čítanie</value></data>
+  <data name="WindowsTrackerPending" xml:space="preserve"><value>Čakajúce</value></data>
+  <data name="WindowsTrackerProgress" xml:space="preserve"><value>Rozpozerané</value></data>
+  <data name="WindowsTrackerCredentials" xml:space="preserve"><value>Na prepojenie profilu zadajte údaje aplikácie.</value></data>
+  <data name="WindowsTrackerReconnect" xml:space="preserve"><value>Oprávnenie vypršalo. Znovu pripojte zariadenie.</value></data>
+  <data name="WindowsTrackerStorage" xml:space="preserve"><value>Chránené údaje sledovania sa nedajú otvoriť.</value></data>
+  <data name="WindowsTrackerCheck" xml:space="preserve"><value>Pred ďalším pokusom skontrolujte účet, zoznam a ID titulu.</value></data>
+  <data name="WindowsTrackerRefreshError" xml:space="preserve"><value>Obnovenie zlyhalo. Zoznamy a čakajúce zmeny zostávajú v počítači.</value></data>
+  <data name="WindowsTrackerBusy" xml:space="preserve"><value>Služba je obsadená. Skúste neskôr.</value></data>
 </root>

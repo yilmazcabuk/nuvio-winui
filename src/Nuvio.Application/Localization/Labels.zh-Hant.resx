@@ -607,4 +607,25 @@
   <data name="WindowsSynced" xml:space="preserve"><value>個人檔案已同步。</value><comment>windows_synced</comment></data>
   <data name="WindowsSyncPaused" xml:space="preserve"><value>同步已暫停。變更已儲存在此電腦上。</value><comment>windows_sync_paused</comment></data>
   <data name="WindowsPlaybackSaveError" xml:space="preserve"><value>無法在此電腦上儲存播放進度。繼續播放時可能會從較早的位置開始。</value><comment>windows_playback_save_error</comment></data>
+  <data name="SettingsMdblistConnectedDescription" xml:space="preserve"><value>跨裝置同步觀看紀錄與播放進度</value></data>
+  <data name="SettingsHomescreenHidden" xml:space="preserve"><value>隱藏</value></data>
+  <data name="SettingsDebridDeviceAuthInstructions" xml:space="preserve"><value>開啟連結並輸入此代碼以核准 Nuvio。</value></data>
+  <data name="WindowsTrackerClientId" xml:space="preserve"><value>應用程式用戶端 ID</value></data>
+  <data name="WindowsTrackerSecret" xml:space="preserve"><value>應用程式用戶端密碼</value></data>
+  <data name="WindowsTrackerCode" xml:space="preserve"><value>取得裝置代碼</value></data>
+  <data name="WindowsTrackerHome" xml:space="preserve"><value>在首頁顯示清單</value></data>
+  <data name="WindowsTrackerLists" xml:space="preserve"><value>清單與歷史記錄</value></data>
+  <data name="WindowsTrackerHide" xml:space="preserve"><value>隱藏此清單</value></data>
+  <data name="WindowsTrackerTitleId" xml:space="preserve"><value>IMDb 或 TMDB ID</value></data>
+  <data name="WindowsTrackerAdd" xml:space="preserve"><value>新增至清單</value></data>
+  <data name="WindowsDownloadHint" xml:space="preserve"><value>在串流中選擇「下載檔案」即可離線觀看。</value></data>
+  <data name="WindowsLegacyReadOnly" xml:space="preserve"><value>舊版伺服器 · 唯讀</value></data>
+  <data name="WindowsTrackerPending" xml:space="preserve"><value>待處理</value></data>
+  <data name="WindowsTrackerProgress" xml:space="preserve"><value>觀看中</value></data>
+  <data name="WindowsTrackerCredentials" xml:space="preserve"><value>輸入應用程式認證以連結此個人檔案。</value></data>
+  <data name="WindowsTrackerReconnect" xml:space="preserve"><value>授權已過期。請重新連線裝置。</value></data>
+  <data name="WindowsTrackerStorage" xml:space="preserve"><value>無法開啟受保護的追蹤資料。</value></data>
+  <data name="WindowsTrackerCheck" xml:space="preserve"><value>請檢查帳號、清單及影片 ID 後重試。</value></data>
+  <data name="WindowsTrackerRefreshError" xml:space="preserve"><value>重新整理失敗。清單和待處理的變更仍保留在此電腦上。</value></data>
+  <data name="WindowsTrackerBusy" xml:space="preserve"><value>服務忙碌。請稍後重試。</value></data>
 </root>

@@ -607,4 +607,25 @@
   <data name="WindowsSynced" xml:space="preserve"><value>Profil synkronisert.</value><comment>windows_synced</comment></data>
   <data name="WindowsSyncPaused" xml:space="preserve"><value>Synkronisering satt på pause. Endringer er lagret på denne PC-en.</value><comment>windows_sync_paused</comment></data>
   <data name="WindowsPlaybackSaveError" xml:space="preserve"><value>Kunne ikke lagre avspillingsposisjonen på denne PC-en. Avspillingen kan fortsette fra et tidligere punkt.</value><comment>windows_playback_save_error</comment></data>
+  <data name="SettingsMdblistConnectedDescription" xml:space="preserve"><value>Synkroniser historikk og avspillingsfremdrift på tvers av enheter</value></data>
+  <data name="SettingsHomescreenHidden" xml:space="preserve"><value>Skjult</value></data>
+  <data name="SettingsDebridDeviceAuthInstructions" xml:space="preserve"><value>Åpne lenken og skriv inn denne koden for å godkjenne Nuvio.</value></data>
+  <data name="WindowsTrackerClientId" xml:space="preserve"><value>Appens klient-ID</value></data>
+  <data name="WindowsTrackerSecret" xml:space="preserve"><value>Appens klienthemmelighet</value></data>
+  <data name="WindowsTrackerCode" xml:space="preserve"><value>Hent enhetskode</value></data>
+  <data name="WindowsTrackerHome" xml:space="preserve"><value>Vis listene på startsiden</value></data>
+  <data name="WindowsTrackerLists" xml:space="preserve"><value>Lister og historikk</value></data>
+  <data name="WindowsTrackerHide" xml:space="preserve"><value>Skjul denne listen</value></data>
+  <data name="WindowsTrackerTitleId" xml:space="preserve"><value>IMDb- eller TMDB-ID</value></data>
+  <data name="WindowsTrackerAdd" xml:space="preserve"><value>Legg til i listen</value></data>
+  <data name="WindowsDownloadHint" xml:space="preserve"><value>Velg Last ned fil på en strøm for å se uten nett.</value></data>
+  <data name="WindowsLegacyReadOnly" xml:space="preserve"><value>Eldre server · Skrivebeskyttet</value></data>
+  <data name="WindowsTrackerPending" xml:space="preserve"><value>Venter</value></data>
+  <data name="WindowsTrackerProgress" xml:space="preserve"><value>Pågår</value></data>
+  <data name="WindowsTrackerCredentials" xml:space="preserve"><value>Oppgi appens legitimasjon for å koble til profilen.</value></data>
+  <data name="WindowsTrackerReconnect" xml:space="preserve"><value>Godkjenning utløpt. Koble til enheten på nytt.</value></data>
+  <data name="WindowsTrackerStorage" xml:space="preserve"><value>Kan ikke åpne beskyttede sporingsdata.</value></data>
+  <data name="WindowsTrackerCheck" xml:space="preserve"><value>Sjekk konto, liste og tittel-ID før du prøver igjen.</value></data>
+  <data name="WindowsTrackerRefreshError" xml:space="preserve"><value>Oppdatering mislyktes. Lister og ventende endringer blir på PC-en.</value></data>
+  <data name="WindowsTrackerBusy" xml:space="preserve"><value>Tjenesten er opptatt. Prøv senere.</value></data>
 </root>

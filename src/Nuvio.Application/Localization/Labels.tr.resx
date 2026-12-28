@@ -607,4 +607,25 @@
   <data name="WindowsSynced" xml:space="preserve"><value>Profil eşitlendi.</value><comment>windows_synced</comment></data>
   <data name="WindowsSyncPaused" xml:space="preserve"><value>Eşitleme duraklatıldı. Değişiklikler bu bilgisayara kaydedildi.</value><comment>windows_sync_paused</comment></data>
   <data name="WindowsPlaybackSaveError" xml:space="preserve"><value>İzleme ilerlemesi bu bilgisayara kaydedilemedi. Oynatma daha önceki bir noktadan devam edebilir.</value><comment>windows_playback_save_error</comment></data>
+  <data name="SettingsMdblistConnectedDescription" xml:space="preserve"><value>İzleme geçmişini ve oynatma ilerlemesini cihazlar arasında senkronize edin</value></data>
+  <data name="SettingsHomescreenHidden" xml:space="preserve"><value>Gizli</value></data>
+  <data name="SettingsDebridDeviceAuthInstructions" xml:space="preserve"><value>Bağlantıyı aç ve Nuvio'yu onaylamak için bu kodu gir.</value></data>
+  <data name="WindowsTrackerClientId" xml:space="preserve"><value>Uygulama istemci kimliği</value></data>
+  <data name="WindowsTrackerSecret" xml:space="preserve"><value>Uygulama istemci sırrı</value></data>
+  <data name="WindowsTrackerCode" xml:space="preserve"><value>Cihaz kodu al</value></data>
+  <data name="WindowsTrackerHome" xml:space="preserve"><value>Listeleri ana sayfada göster</value></data>
+  <data name="WindowsTrackerLists" xml:space="preserve"><value>Listeler ve geçmiş</value></data>
+  <data name="WindowsTrackerHide" xml:space="preserve"><value>Bu listeyi gizle</value></data>
+  <data name="WindowsTrackerTitleId" xml:space="preserve"><value>IMDb veya TMDB kimliği</value></data>
+  <data name="WindowsTrackerAdd" xml:space="preserve"><value>Listeye ekle</value></data>
+  <data name="WindowsDownloadHint" xml:space="preserve"><value>Çevrimdışı izlemek için yayında Dosyayı indir’i seçin.</value></data>
+  <data name="WindowsLegacyReadOnly" xml:space="preserve"><value>Eski sunucu · Salt okunur</value></data>
+  <data name="WindowsTrackerPending" xml:space="preserve"><value>Bekleyen</value></data>
+  <data name="WindowsTrackerProgress" xml:space="preserve"><value>Devam eden</value></data>
+  <data name="WindowsTrackerCredentials" xml:space="preserve"><value>Profili bağlamak için uygulama kimlik bilgilerini girin.</value></data>
+  <data name="WindowsTrackerReconnect" xml:space="preserve"><value>Yetki süresi doldu. Cihazı yeniden bağlayın.</value></data>
+  <data name="WindowsTrackerStorage" xml:space="preserve"><value>Korumalı takip verileri açılamadı.</value></data>
+  <data name="WindowsTrackerCheck" xml:space="preserve"><value>Yeniden denemeden önce hesabı, listeyi ve içerik kimliğini kontrol edin.</value></data>
+  <data name="WindowsTrackerRefreshError" xml:space="preserve"><value>Yenileme başarısız. Listeler ve bekleyen değişiklikler bu bilgisayarda kalır.</value></data>
+  <data name="WindowsTrackerBusy" xml:space="preserve"><value>Hizmet meşgul. Daha sonra deneyin.</value></data>
 </root>

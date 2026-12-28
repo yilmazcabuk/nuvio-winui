@@ -607,4 +607,25 @@
   <data name="WindowsSynced" xml:space="preserve"><value>Το προφίλ συγχρονίστηκε.</value><comment>windows_synced</comment></data>
   <data name="WindowsSyncPaused" xml:space="preserve"><value>Παύση συγχρονισμού. Οι αλλαγές αποθηκεύτηκαν σε αυτόν τον υπολογιστή.</value><comment>windows_sync_paused</comment></data>
   <data name="WindowsPlaybackSaveError" xml:space="preserve"><value>Δεν αποθηκεύτηκε η θέση αναπαραγωγής στον υπολογιστή. Η συνέχιση μπορεί να ξεκινήσει από προηγούμενο σημείο.</value><comment>windows_playback_save_error</comment></data>
+  <data name="SettingsMdblistConnectedDescription" xml:space="preserve"><value>Συγχρονισμός ιστορικού παρακολούθησης και προόδου αναπαραγωγής σε όλες τις συσκευές</value></data>
+  <data name="SettingsHomescreenHidden" xml:space="preserve"><value>Κρυφό</value></data>
+  <data name="SettingsDebridDeviceAuthInstructions" xml:space="preserve"><value>Ανοίξτε τον σύνδεσμο και εισαγάγετε αυτόν τον κωδικό για να εγκρίνετε το Nuvio.</value></data>
+  <data name="WindowsTrackerClientId" xml:space="preserve"><value>Αναγνωριστικό πελάτη εφαρμογής</value></data>
+  <data name="WindowsTrackerSecret" xml:space="preserve"><value>Μυστικό πελάτη εφαρμογής</value></data>
+  <data name="WindowsTrackerCode" xml:space="preserve"><value>Λήψη κωδικού συσκευής</value></data>
+  <data name="WindowsTrackerHome" xml:space="preserve"><value>Προβολή λιστών στην Αρχική</value></data>
+  <data name="WindowsTrackerLists" xml:space="preserve"><value>Λίστες και ιστορικό</value></data>
+  <data name="WindowsTrackerHide" xml:space="preserve"><value>Απόκρυψη λίστας</value></data>
+  <data name="WindowsTrackerTitleId" xml:space="preserve"><value>ID IMDb ή TMDB</value></data>
+  <data name="WindowsTrackerAdd" xml:space="preserve"><value>Προσθήκη στη λίστα</value></data>
+  <data name="WindowsDownloadHint" xml:space="preserve"><value>Επιλέξτε Λήψη αρχείου στη ροή για προβολή εκτός σύνδεσης.</value></data>
+  <data name="WindowsLegacyReadOnly" xml:space="preserve"><value>Παλιός διακομιστής · Μόνο ανάγνωση</value></data>
+  <data name="WindowsTrackerPending" xml:space="preserve"><value>Σε αναμονή</value></data>
+  <data name="WindowsTrackerProgress" xml:space="preserve"><value>Σε εξέλιξη</value></data>
+  <data name="WindowsTrackerCredentials" xml:space="preserve"><value>Εισαγάγετε τα στοιχεία εφαρμογής για σύνδεση του προφίλ.</value></data>
+  <data name="WindowsTrackerReconnect" xml:space="preserve"><value>Η εξουσιοδότηση έληξε. Συνδέστε ξανά τη συσκευή.</value></data>
+  <data name="WindowsTrackerStorage" xml:space="preserve"><value>Αδύνατο το άνοιγμα προστατευμένων δεδομένων παρακολούθησης.</value></data>
+  <data name="WindowsTrackerCheck" xml:space="preserve"><value>Ελέγξτε λογαριασμό, λίστα και ID τίτλου πριν δοκιμάσετε ξανά.</value></data>
+  <data name="WindowsTrackerRefreshError" xml:space="preserve"><value>Αποτυχία ανανέωσης. Λίστες και εκκρεμείς αλλαγές παραμένουν στον υπολογιστή.</value></data>
+  <data name="WindowsTrackerBusy" xml:space="preserve"><value>Η υπηρεσία είναι απασχολημένη. Δοκιμάστε αργότερα.</value></data>
 </root>

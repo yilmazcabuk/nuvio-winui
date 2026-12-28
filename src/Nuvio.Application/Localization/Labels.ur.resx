@@ -607,4 +607,25 @@
   <data name="WindowsSynced" xml:space="preserve"><value>پروفائل کی مطابقت پذیری مکمل ہو گئی۔</value><comment>windows_synced</comment></data>
   <data name="WindowsSyncPaused" xml:space="preserve"><value>مطابقت پذیری رکی ہوئی ہے۔ تبدیلیاں اس کمپیوٹر پر محفوظ ہیں۔</value><comment>windows_sync_paused</comment></data>
   <data name="WindowsPlaybackSaveError" xml:space="preserve"><value>اس کمپیوٹر پر پلے بیک کی پیش رفت محفوظ نہیں ہو سکی۔ دوبارہ چلانے پر کسی پچھلے مقام سے آغاز ہو سکتا ہے۔</value><comment>windows_playback_save_error</comment></data>
+  <data name="SettingsMdblistConnectedDescription" xml:space="preserve"><value>دیکھی گئی ہسٹری اور پلے بیک کی پیش رفت کو ڈیوائسز کے درمیان سنک کریں</value></data>
+  <data name="SettingsHomescreenHidden" xml:space="preserve"><value>چھپا ہوا</value></data>
+  <data name="SettingsDebridDeviceAuthInstructions" xml:space="preserve"><value>لنک کھولیں اور Nuvio کی منظوری کے لیے یہ کوڈ درج کریں۔</value></data>
+  <data name="WindowsTrackerClientId" xml:space="preserve"><value>ایپ کلائنٹ آئی ڈی</value></data>
+  <data name="WindowsTrackerSecret" xml:space="preserve"><value>ایپ کلائنٹ سیکرٹ</value></data>
+  <data name="WindowsTrackerCode" xml:space="preserve"><value>ڈیوائس کوڈ لیں</value></data>
+  <data name="WindowsTrackerHome" xml:space="preserve"><value>ہوم پر فہرستیں دکھائیں</value></data>
+  <data name="WindowsTrackerLists" xml:space="preserve"><value>فہرستیں اور تاریخ</value></data>
+  <data name="WindowsTrackerHide" xml:space="preserve"><value>فہرست چھپائیں</value></data>
+  <data name="WindowsTrackerTitleId" xml:space="preserve"><value>IMDb یا TMDB آئی ڈی</value></data>
+  <data name="WindowsTrackerAdd" xml:space="preserve"><value>فہرست میں شامل کریں</value></data>
+  <data name="WindowsDownloadHint" xml:space="preserve"><value>آف لائن دیکھنے کے لیے اسٹریم پر فائل ڈاؤن لوڈ منتخب کریں۔</value></data>
+  <data name="WindowsLegacyReadOnly" xml:space="preserve"><value>پرانا سرور · صرف پڑھیں</value></data>
+  <data name="WindowsTrackerPending" xml:space="preserve"><value>زیر التوا</value></data>
+  <data name="WindowsTrackerProgress" xml:space="preserve"><value>جاری</value></data>
+  <data name="WindowsTrackerCredentials" xml:space="preserve"><value>پروفائل جوڑنے کے لیے ایپ کی اسناد درج کریں۔</value></data>
+  <data name="WindowsTrackerReconnect" xml:space="preserve"><value>اجازت ختم ہو گئی۔ آلہ دوبارہ جوڑیں۔</value></data>
+  <data name="WindowsTrackerStorage" xml:space="preserve"><value>محفوظ ٹریکنگ ڈیٹا نہیں کھل سکا۔</value></data>
+  <data name="WindowsTrackerCheck" xml:space="preserve"><value>دوبارہ کوشش سے پہلے اکاؤنٹ، فہرست اور عنوان کی آئی ڈی دیکھیں۔</value></data>
+  <data name="WindowsTrackerRefreshError" xml:space="preserve"><value>ریفریش ناکام۔ فہرستیں اور زیر التوا تبدیلیاں پی سی پر ہیں۔</value></data>
+  <data name="WindowsTrackerBusy" xml:space="preserve"><value>سروس مصروف ہے۔ بعد میں کوشش کریں۔</value></data>
 </root>

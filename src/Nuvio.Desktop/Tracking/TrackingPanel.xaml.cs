@@ -72,21 +72,22 @@ public sealed partial class TrackingPanel : UserControl
         ConnectForm.Visibility = Show(account == null);
         Connected.Visibility = Show(account != null);
         Secret.Visibility = Show(provider == Tracker.Trakt);
-        Instructions.Text = provider == Tracker.Trakt
-            ? "Use the client ID and secret of your Trakt application. Approve this device on Trakt. Your Trakt password stays on its website."
-            : $"Enter your {NameOfService} application client ID. Approve this device on {NameOfService} to link this profile.";
+        Instructions.Text = UiStrings.Current[LabelKey.WindowsTrackerCredentials];
         if (account == null) { renderedProvider = null; return; }
         var view = account.View;
-        Summary.Text = $"{view.Lists.Length} lists · {view.Playback.Length} in progress · {view.Watched.Length} watched · {account.Pending} pending";
+        Summary.Text = $"{UiStrings.Current[LabelKey.WindowsTrackerLists]} · {view.Lists.Length}\n" +
+            $"{UiStrings.Current[LabelKey.WindowsTrackerProgress]} · {view.Playback.Length}\n" +
+            $"{UiStrings.Current[LabelKey.LibraryWatchedFilterWatched]} · {view.Watched.Length}\n" +
+            $"{UiStrings.Current[LabelKey.WindowsTrackerPending]} · {account.Pending}";
         OnHome.IsChecked = service.Source == provider;
         Report.IsChecked = account.Reports;
         var sameAccount = renderedProvider == provider;
         renderedProvider = provider;
         var previousIndex = sameAccount ? Lists.SelectedIndex : -1;
         var previousLists = lists;
-        lists = [.. view.Lists, .. account.HiddenLists.Select(id => new TrackingList(id, "Hidden · " + id, false, []))];
+        lists = [.. view.Lists, .. account.HiddenLists.Select(id => new TrackingList(id, $"{UiStrings.Current[LabelKey.SettingsHomescreenHidden]} · {id}", false, []))];
         populating = true;
-        Lists.ItemsSource = lists.Select(l => l.Name).Append("In progress")
+        Lists.ItemsSource = lists.Select(l => l.Name).Append(UiStrings.Current[LabelKey.WindowsTrackerProgress])
             .Append(UiStrings.Current[LabelKey.LibraryWatchedFilterWatched]).ToArray();
         Lists.SelectedIndex = ListIndex(previousLists, previousIndex, lists);
         populating = false;
@@ -143,7 +144,7 @@ public sealed partial class TrackingPanel : UserControl
     private void ShowTitle()
     {
         selected = Items.SelectedIndex >= 0 && Items.SelectedIndex < titles.Length ? titles[Items.SelectedIndex] : null;
-        SelectedTitle.Text = selected?.Label ?? "No titles in this selection.";
+        SelectedTitle.Text = selected?.Label ?? UiStrings.Current[LabelKey.CatalogEmptyTitle];
         RemoveTitle.Visibility = Show(CurrentList?.Writable == true && selected != null && provider != Tracker.Simkl);
         Watch.Visibility = Show(selected != null && selected.Series == selected.HasEpisode);
         Watch.Content = UiStrings.Current[IsWatched ? LabelKey.HeroMarkUnwatched : LabelKey.HeroMarkWatched];
@@ -157,7 +158,7 @@ public sealed partial class TrackingPanel : UserControl
         var secret = Secret.Password;
         if (string.IsNullOrWhiteSpace(id) || provider == Tracker.Trakt && string.IsNullOrWhiteSpace(secret))
         {
-            NoticeText("Enter the application credentials first.");
+            NoticeText(UiStrings.Current[LabelKey.WindowsTrackerCredentials]);
             return;
         }
         Secret.Password = ClientId.Text = "";
@@ -166,7 +167,7 @@ public sealed partial class TrackingPanel : UserControl
             await service.ConnectAsync(provider, id, secret, (code, url) => DispatcherQueue.TryEnqueue(() =>
             {
                 if (!ct.IsCancellationRequested && operation != null)
-                    NoticeText($"Open {url} and enter {code}. Waiting for approval…");
+                    NoticeText($"{UiStrings.Current[LabelKey.SettingsDebridDeviceAuthInstructions]}\n\u2066{url}\u2069\n\u2066{code}\u2069\n{UiStrings.Current[LabelKey.ComposeAuthLinkWaiting]}");
             }), ct);
             await service.RefreshAsync(provider, ct);
         });
@@ -196,7 +197,7 @@ public sealed partial class TrackingPanel : UserControl
         if (CurrentList is not { } list) return;
         if (TrackingTitle.ExternalId(ExternalId.Text.Trim()) is not { } id)
         {
-            NoticeText("Enter an IMDb ID such as tt1234567 or a TMDB ID such as tmdb:123.");
+            NoticeText($"{ExternalId.Header} · {ExternalId.PlaceholderText}");
             return;
         }
         var title = new TrackingTitle(id, id, IsSeries.IsChecked == true);
@@ -265,23 +266,22 @@ public sealed partial class TrackingPanel : UserControl
         operation = work;
         CardsEnabled = Connected.IsEnabled = ConnectForm.IsEnabled = false;
         Cancel.Visibility = Visibility.Visible;
-        NoticeText("Working…");
+        NoticeText($"{NameOfService}…");
         try
         {
             await action(work.Token);
             NoticeText("");
         }
-        catch (OperationCanceledException) { NoticeText("Cancelled."); }
+        catch (OperationCanceledException) { NoticeText(UiStrings.Current[LabelKey.MovieStatusCancelled]); }
         catch (TrackingException error)
         {
             NoticeText(error.Reason switch
             {
-                TrackingFailure.Expired => "Authorization expired. Connect this device again.",
-                TrackingFailure.RateLimited => $"The service is busy. Try again in {error.RetrySeconds} seconds.",
-                TrackingFailure.Storage => "Couldn’t open this profile’s protected tracking data.",
-                TrackingFailure.Rejected => "The service could not confirm the change. Check your account before retrying.",
-                TrackingFailure.InvalidInput => "Check the selected list and title ID.",
-                _ => "Couldn’t refresh tracking. Saved lists and pending changes remain on this PC."
+                TrackingFailure.Expired => UiStrings.Current[LabelKey.WindowsTrackerReconnect],
+                TrackingFailure.RateLimited => $"{UiStrings.Current[LabelKey.WindowsTrackerBusy]} ({TimeSpan.FromSeconds(error.RetrySeconds):c})",
+                TrackingFailure.Storage => UiStrings.Current[LabelKey.WindowsTrackerStorage],
+                TrackingFailure.Rejected or TrackingFailure.InvalidInput => UiStrings.Current[LabelKey.WindowsTrackerCheck],
+                _ => UiStrings.Current[LabelKey.WindowsTrackerRefreshError]
             });
         }
         finally

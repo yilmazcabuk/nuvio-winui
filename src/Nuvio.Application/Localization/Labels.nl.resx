@@ -607,4 +607,25 @@
   <data name="WindowsSynced" xml:space="preserve"><value>Profiel gesynchroniseerd.</value><comment>windows_synced</comment></data>
   <data name="WindowsSyncPaused" xml:space="preserve"><value>Synchronisatie gepauzeerd. Wijzigingen zijn opgeslagen op deze pc.</value><comment>windows_sync_paused</comment></data>
   <data name="WindowsPlaybackSaveError" xml:space="preserve"><value>Kan de afspeelpositie niet opslaan op deze pc. Het afspelen kan op een eerder punt worden hervat.</value><comment>windows_playback_save_error</comment></data>
+  <data name="SettingsMdblistConnectedDescription" xml:space="preserve"><value>Synchroniseer je kijkgeschiedenis en afspeelvoortgang tussen apparaten</value></data>
+  <data name="SettingsHomescreenHidden" xml:space="preserve"><value>Verborgen</value></data>
+  <data name="SettingsDebridDeviceAuthInstructions" xml:space="preserve"><value>Open de link en voer deze code in om Nuvio goed te keuren.</value></data>
+  <data name="WindowsTrackerClientId" xml:space="preserve"><value>Client-ID van app</value></data>
+  <data name="WindowsTrackerSecret" xml:space="preserve"><value>Clientgeheim van app</value></data>
+  <data name="WindowsTrackerCode" xml:space="preserve"><value>Apparaatcode ophalen</value></data>
+  <data name="WindowsTrackerHome" xml:space="preserve"><value>Lijsten tonen op startpagina</value></data>
+  <data name="WindowsTrackerLists" xml:space="preserve"><value>Lijsten en geschiedenis</value></data>
+  <data name="WindowsTrackerHide" xml:space="preserve"><value>Lijst verbergen</value></data>
+  <data name="WindowsTrackerTitleId" xml:space="preserve"><value>IMDb- of TMDB-ID</value></data>
+  <data name="WindowsTrackerAdd" xml:space="preserve"><value>Toevoegen aan lijst</value></data>
+  <data name="WindowsDownloadHint" xml:space="preserve"><value>Kies Bestand downloaden bij een stream om offline te kijken.</value></data>
+  <data name="WindowsLegacyReadOnly" xml:space="preserve"><value>Oude server · Alleen-lezen</value></data>
+  <data name="WindowsTrackerPending" xml:space="preserve"><value>In afwachting</value></data>
+  <data name="WindowsTrackerProgress" xml:space="preserve"><value>Bezig</value></data>
+  <data name="WindowsTrackerCredentials" xml:space="preserve"><value>Voer de appgegevens in om dit profiel te koppelen.</value></data>
+  <data name="WindowsTrackerReconnect" xml:space="preserve"><value>Machtiging verlopen. Verbind het apparaat opnieuw.</value></data>
+  <data name="WindowsTrackerStorage" xml:space="preserve"><value>Kan beveiligde volggegevens niet openen.</value></data>
+  <data name="WindowsTrackerCheck" xml:space="preserve"><value>Controleer account, lijst en titel-ID en probeer opnieuw.</value></data>
+  <data name="WindowsTrackerRefreshError" xml:space="preserve"><value>Vernieuwen mislukt. Lijsten en openstaande wijzigingen blijven op de pc.</value></data>
+  <data name="WindowsTrackerBusy" xml:space="preserve"><value>Service bezet. Probeer het later opnieuw.</value></data>
 </root>

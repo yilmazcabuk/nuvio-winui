@@ -607,4 +607,25 @@
   <data name="WindowsSynced" xml:space="preserve"><value>Profil szinkronizálva.</value><comment>windows_synced</comment></data>
   <data name="WindowsSyncPaused" xml:space="preserve"><value>Szinkronizálás szüneteltetve. A módosításokat mentettük erre a gépre.</value><comment>windows_sync_paused</comment></data>
   <data name="WindowsPlaybackSaveError" xml:space="preserve"><value>Nem sikerült menteni a lejátszási pozíciót erre a gépre. A folytatás korábbi ponttól indulhat.</value><comment>windows_playback_save_error</comment></data>
+  <data name="SettingsMdblistConnectedDescription" xml:space="preserve"><value>Megtekintési előzmények és lejátszási előrehaladás szinkronizálása az eszközök között</value></data>
+  <data name="SettingsHomescreenHidden" xml:space="preserve"><value>Rejtett</value></data>
+  <data name="SettingsDebridDeviceAuthInstructions" xml:space="preserve"><value>Nyisd meg a linket, és add meg ezt a kódot a Nuvio jóváhagyásához.</value></data>
+  <data name="WindowsTrackerClientId" xml:space="preserve"><value>Alkalmazás ügyfélazonosítója</value></data>
+  <data name="WindowsTrackerSecret" xml:space="preserve"><value>Alkalmazás titkos ügyfélkulcsa</value></data>
+  <data name="WindowsTrackerCode" xml:space="preserve"><value>Eszközkód kérése</value></data>
+  <data name="WindowsTrackerHome" xml:space="preserve"><value>Listák megjelenítése a kezdőlapon</value></data>
+  <data name="WindowsTrackerLists" xml:space="preserve"><value>Listák és előzmények</value></data>
+  <data name="WindowsTrackerHide" xml:space="preserve"><value>Lista elrejtése</value></data>
+  <data name="WindowsTrackerTitleId" xml:space="preserve"><value>IMDb- vagy TMDB-azonosító</value></data>
+  <data name="WindowsTrackerAdd" xml:space="preserve"><value>Hozzáadás a listához</value></data>
+  <data name="WindowsDownloadHint" xml:space="preserve"><value>Offline megtekintéshez válaszd a Fájl letöltése lehetőséget a streamnél.</value></data>
+  <data name="WindowsLegacyReadOnly" xml:space="preserve"><value>Régi szerver · Csak olvasható</value></data>
+  <data name="WindowsTrackerPending" xml:space="preserve"><value>Függőben</value></data>
+  <data name="WindowsTrackerProgress" xml:space="preserve"><value>Folyamatban</value></data>
+  <data name="WindowsTrackerCredentials" xml:space="preserve"><value>A profil kapcsolásához add meg az alkalmazás adatait.</value></data>
+  <data name="WindowsTrackerReconnect" xml:space="preserve"><value>Az engedély lejárt. Csatlakoztasd újra az eszközt.</value></data>
+  <data name="WindowsTrackerStorage" xml:space="preserve"><value>A védett követési adatok nem nyithatók meg.</value></data>
+  <data name="WindowsTrackerCheck" xml:space="preserve"><value>Ellenőrizd a fiókot, listát és címazonosítót, majd próbáld újra.</value></data>
+  <data name="WindowsTrackerRefreshError" xml:space="preserve"><value>A frissítés sikertelen. A listák és függő módosítások a gépen maradnak.</value></data>
+  <data name="WindowsTrackerBusy" xml:space="preserve"><value>A szolgáltatás foglalt. Próbáld később.</value></data>
 </root>

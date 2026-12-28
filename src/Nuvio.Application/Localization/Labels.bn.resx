@@ -607,4 +607,25 @@
   <data name="WindowsSynced" xml:space="preserve"><value>প্রোফাইল সিঙ্ক হয়েছে।</value><comment>windows_synced</comment></data>
   <data name="WindowsSyncPaused" xml:space="preserve"><value>সিঙ্ক থেমে আছে। পরিবর্তনগুলো এই পিসিতে সংরক্ষিত আছে।</value><comment>windows_sync_paused</comment></data>
   <data name="WindowsPlaybackSaveError" xml:space="preserve"><value>এই পিসিতে অগ্রগতি সংরক্ষণ করা যায়নি। আবার চালালে আগের কোনো স্থান থেকে শুরু হতে পারে।</value><comment>windows_playback_save_error</comment></data>
+  <data name="SettingsMdblistConnectedDescription" xml:space="preserve"><value>সমস্ত ডিভাইস জুড়ে দেখার হিস্ট্রি এবং প্লেব্যাকের অগ্রগতি সিঙ্ক করুন</value></data>
+  <data name="SettingsHomescreenHidden" xml:space="preserve"><value>হাইড করা</value></data>
+  <data name="SettingsDebridDeviceAuthInstructions" xml:space="preserve"><value>লিঙ্ক খুলুন এবং Nuvio অনুমোদন করতে এই কোড লিখুন।</value></data>
+  <data name="WindowsTrackerClientId" xml:space="preserve"><value>অ্যাপের ক্লায়েন্ট আইডি</value></data>
+  <data name="WindowsTrackerSecret" xml:space="preserve"><value>অ্যাপের ক্লায়েন্ট সিক্রেট</value></data>
+  <data name="WindowsTrackerCode" xml:space="preserve"><value>ডিভাইস কোড নিন</value></data>
+  <data name="WindowsTrackerHome" xml:space="preserve"><value>হোমে এই তালিকাগুলি দেখান</value></data>
+  <data name="WindowsTrackerLists" xml:space="preserve"><value>তালিকা ও ইতিহাস</value></data>
+  <data name="WindowsTrackerHide" xml:space="preserve"><value>এই তালিকা লুকান</value></data>
+  <data name="WindowsTrackerTitleId" xml:space="preserve"><value>IMDb বা TMDB আইডি</value></data>
+  <data name="WindowsTrackerAdd" xml:space="preserve"><value>তালিকায় যোগ করুন</value></data>
+  <data name="WindowsDownloadHint" xml:space="preserve"><value>অফলাইনে দেখতে স্ট্রিমে ফাইল ডাউনলোড বেছে নিন।</value></data>
+  <data name="WindowsLegacyReadOnly" xml:space="preserve"><value>পুরোনো সার্ভার · শুধু পড়া যায়</value></data>
+  <data name="WindowsTrackerPending" xml:space="preserve"><value>বাকি</value></data>
+  <data name="WindowsTrackerProgress" xml:space="preserve"><value>চলছে</value></data>
+  <data name="WindowsTrackerCredentials" xml:space="preserve"><value>প্রোফাইল যুক্ত করতে অ্যাপের পরিচয়পত্র দিন।</value></data>
+  <data name="WindowsTrackerReconnect" xml:space="preserve"><value>অনুমোদনের মেয়াদ শেষ। ডিভাইসটি আবার যুক্ত করুন।</value></data>
+  <data name="WindowsTrackerStorage" xml:space="preserve"><value>সুরক্ষিত ট্র্যাকিং ডেটা খোলা যায়নি।</value></data>
+  <data name="WindowsTrackerCheck" xml:space="preserve"><value>আবার চেষ্টা করার আগে অ্যাকাউন্ট, তালিকা ও শিরোনাম আইডি দেখুন।</value></data>
+  <data name="WindowsTrackerRefreshError" xml:space="preserve"><value>রিফ্রেশ ব্যর্থ। তালিকা ও বাকি পরিবর্তন এই পিসিতে আছে।</value></data>
+  <data name="WindowsTrackerBusy" xml:space="preserve"><value>পরিষেবা ব্যস্ত। পরে চেষ্টা করুন।</value></data>
 </root>

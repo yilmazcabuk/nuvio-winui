@@ -609,4 +609,25 @@
   <data name="WindowsSynced" xml:space="preserve"><value>Perfil sincronizado.</value><comment>windows_synced</comment></data>
   <data name="WindowsSyncPaused" xml:space="preserve"><value>Sincronização pausada. As alterações foram salvas neste computador.</value><comment>windows_sync_paused</comment></data>
   <data name="WindowsPlaybackSaveError" xml:space="preserve"><value>Não foi possível salvar o progresso neste computador. A reprodução pode ser retomada em um ponto anterior.</value><comment>windows_playback_save_error</comment></data>
+  <data name="SettingsMdblistConnectedDescription" xml:space="preserve"><value>Sincronize o histórico de visualização e o progresso de reprodução entre dispositivos</value></data>
+  <data name="SettingsHomescreenHidden" xml:space="preserve"><value>Oculto</value></data>
+  <data name="SettingsDebridDeviceAuthInstructions" xml:space="preserve"><value>Abra o link e insira este código para aprovar o Nuvio.</value></data>
+  <data name="WindowsTrackerClientId" xml:space="preserve"><value>ID do cliente do app</value></data>
+  <data name="WindowsTrackerSecret" xml:space="preserve"><value>Segredo do cliente do app</value></data>
+  <data name="WindowsTrackerCode" xml:space="preserve"><value>Obter código do dispositivo</value></data>
+  <data name="WindowsTrackerHome" xml:space="preserve"><value>Mostrar listas no Início</value></data>
+  <data name="WindowsTrackerLists" xml:space="preserve"><value>Listas e histórico</value></data>
+  <data name="WindowsTrackerHide" xml:space="preserve"><value>Ocultar lista</value></data>
+  <data name="WindowsTrackerTitleId" xml:space="preserve"><value>ID do IMDb ou TMDB</value></data>
+  <data name="WindowsTrackerAdd" xml:space="preserve"><value>Adicionar à lista</value></data>
+  <data name="WindowsDownloadHint" xml:space="preserve"><value>Escolha Baixar arquivo na transmissão para assistir offline.</value></data>
+  <data name="WindowsLegacyReadOnly" xml:space="preserve"><value>Servidor antigo · Somente leitura</value></data>
+  <data name="WindowsTrackerPending" xml:space="preserve"><value>Pendentes</value></data>
+  <data name="WindowsTrackerProgress" xml:space="preserve"><value>Em andamento</value></data>
+  <data name="WindowsTrackerCredentials" xml:space="preserve"><value>Insira as credenciais do app para vincular o perfil.</value></data>
+  <data name="WindowsTrackerReconnect" xml:space="preserve"><value>Autorização expirada. Reconecte o dispositivo.</value></data>
+  <data name="WindowsTrackerStorage" xml:space="preserve"><value>Não foi possível abrir os dados de rastreamento protegidos.</value></data>
+  <data name="WindowsTrackerCheck" xml:space="preserve"><value>Confira a conta, lista e ID do título antes de tentar novamente.</value></data>
+  <data name="WindowsTrackerRefreshError" xml:space="preserve"><value>A atualização falhou. Listas e alterações pendentes ficam neste PC.</value></data>
+  <data name="WindowsTrackerBusy" xml:space="preserve"><value>Serviço ocupado. Tente mais tarde.</value></data>
 </root>

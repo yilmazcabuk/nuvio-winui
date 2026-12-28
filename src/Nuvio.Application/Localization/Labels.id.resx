@@ -605,4 +605,25 @@
   <data name="WindowsSynced" xml:space="preserve"><value>Profil disinkronkan.</value><comment>windows_synced</comment></data>
   <data name="WindowsSyncPaused" xml:space="preserve"><value>Sinkronisasi dijeda. Perubahan tersimpan di PC ini.</value><comment>windows_sync_paused</comment></data>
   <data name="WindowsPlaybackSaveError" xml:space="preserve"><value>Progres pemutaran tidak dapat disimpan di PC ini. Pemutaran mungkin dilanjutkan dari posisi sebelumnya.</value><comment>windows_playback_save_error</comment></data>
+  <data name="SettingsMdblistConnectedDescription" xml:space="preserve"><value>Sinkronkan riwayat dan progres pemutaran di semua perangkat</value></data>
+  <data name="SettingsHomescreenHidden" xml:space="preserve"><value>Tersembunyi</value></data>
+  <data name="SettingsDebridDeviceAuthInstructions" xml:space="preserve"><value>Buka browser dan masukkan kode ini untuk untuk mengizinkan Nuvio.</value></data>
+  <data name="WindowsTrackerClientId" xml:space="preserve"><value>ID klien aplikasi</value></data>
+  <data name="WindowsTrackerSecret" xml:space="preserve"><value>Rahasia klien aplikasi</value></data>
+  <data name="WindowsTrackerCode" xml:space="preserve"><value>Dapatkan kode perangkat</value></data>
+  <data name="WindowsTrackerHome" xml:space="preserve"><value>Tampilkan daftar di Beranda</value></data>
+  <data name="WindowsTrackerLists" xml:space="preserve"><value>Daftar dan riwayat</value></data>
+  <data name="WindowsTrackerHide" xml:space="preserve"><value>Sembunyikan daftar</value></data>
+  <data name="WindowsTrackerTitleId" xml:space="preserve"><value>ID IMDb atau TMDB</value></data>
+  <data name="WindowsTrackerAdd" xml:space="preserve"><value>Tambahkan ke daftar</value></data>
+  <data name="WindowsDownloadHint" xml:space="preserve"><value>Pilih Unduh file pada streaming untuk menonton offline.</value></data>
+  <data name="WindowsLegacyReadOnly" xml:space="preserve"><value>Server lama · Hanya baca</value></data>
+  <data name="WindowsTrackerPending" xml:space="preserve"><value>Tertunda</value></data>
+  <data name="WindowsTrackerProgress" xml:space="preserve"><value>Sedang berlangsung</value></data>
+  <data name="WindowsTrackerCredentials" xml:space="preserve"><value>Masukkan kredensial aplikasi untuk menautkan profil.</value></data>
+  <data name="WindowsTrackerReconnect" xml:space="preserve"><value>Otorisasi kedaluwarsa. Hubungkan kembali perangkat.</value></data>
+  <data name="WindowsTrackerStorage" xml:space="preserve"><value>Data pelacakan terlindungi tidak dapat dibuka.</value></data>
+  <data name="WindowsTrackerCheck" xml:space="preserve"><value>Periksa akun, daftar, dan ID judul sebelum mencoba lagi.</value></data>
+  <data name="WindowsTrackerRefreshError" xml:space="preserve"><value>Penyegaran gagal. Daftar dan perubahan tertunda tetap di PC ini.</value></data>
+  <data name="WindowsTrackerBusy" xml:space="preserve"><value>Layanan sibuk. Coba lagi nanti.</value></data>
 </root>

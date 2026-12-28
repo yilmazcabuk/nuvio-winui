@@ -81,7 +81,7 @@
             <StackPanel Padding="18,18,18,22" Spacing="12">
                 <Image Source="ms-appx:///Assets/Tracking/mdblist_logo.svg" Width="32" Height="32" HorizontalAlignment="Left"
                        AutomationProperties.Name="MDBList"/>
-                <TextBlock Text="Sync watched history and playback progress across devices." TextWrapping="Wrap" FontSize="15" Foreground="#F5FFFFFF"/>
+                <TextBlock Text="{loc:Label Key=SettingsMdblistConnectedDescription}" TextWrapping="Wrap" FontSize="15" Foreground="#F5FFFFFF"/>
                 <Button x:Name="MdbList" Tag="MdbList" Click="Choose" Style="{StaticResource ServiceAction}"
                         AutomationProperties.AutomationId="TrackerMdbList"/>
             </StackPanel>
@@ -93,18 +93,18 @@
                 <ContentControl x:Name="ConnectForm" HorizontalContentAlignment="Stretch">
                     <StackPanel Spacing="10">
                         <TextBlock x:Name="Instructions" Style="{StaticResource TrackingHint}"/>
-                        <TextBox x:Name="ClientId" Header="Application client ID" MaxLength="256"
+                        <TextBox x:Name="ClientId" Header="{loc:Label Key=WindowsTrackerClientId}" MaxLength="256"
                                  AutomationProperties.AutomationId="TrackerClientId"/>
-                        <PasswordBox x:Name="Secret" Header="Application client secret" MaxLength="256"
+                        <PasswordBox x:Name="Secret" Header="{loc:Label Key=WindowsTrackerSecret}" MaxLength="256"
                                      AutomationProperties.AutomationId="TrackerSecret"/>
-                        <Button Content="Get device code" Click="Begin" Style="{StaticResource PrimaryButton}" Height="44"
+                        <Button Content="{loc:Label Key=WindowsTrackerCode}" Click="Begin" Style="{StaticResource TrackingAction}"
                                 AutomationProperties.AutomationId="TrackerConnect"/>
                     </StackPanel>
                 </ContentControl>
                 <ContentControl x:Name="Connected" HorizontalContentAlignment="Stretch" Visibility="Collapsed">
                     <StackPanel Spacing="10">
                         <TextBlock x:Name="Summary" Style="{StaticResource TrackingHint}"/>
-                        <CheckBox x:Name="OnHome" Content="Show these lists on Home" Click="SourceChanged"
+                        <CheckBox x:Name="OnHome" Style="{StaticResource DialogCheck}" Content="{loc:Label Key=WindowsTrackerHome}" Click="SourceChanged"
                                   AutomationProperties.AutomationId="TrackerSource"/>
                         <CheckBox x:Name="Report" Style="{StaticResource DialogCheck}" Content="{loc:Label Key=WindowsSharePlayback}"
                                   AutomationProperties.HelpText="{Binding Text, ElementName=Privacy}" Click="ReportingChanged"
@@ -113,17 +113,17 @@
                         <Button Content="{loc:Label Key=ActionRefresh}" Click="Refresh" Style="{StaticResource TrackingAction}" AutomationProperties.AutomationId="TrackerRefresh"/>
                         <Button Content="{loc:Label Key=SettingsDebridDisconnect}" Click="Disconnect" Style="{StaticResource TrackingAction}"
                                 AutomationProperties.AutomationId="TrackerDisconnect"/>
-                        <ComboBox x:Name="Lists" Header="Lists and history" HorizontalAlignment="Stretch"
+                        <ComboBox x:Name="Lists" Header="{loc:Label Key=WindowsTrackerLists}" HorizontalAlignment="Stretch"
                                   SelectionChanged="ListChanged" AutomationProperties.AutomationId="TrackerList"/>
-                        <CheckBox x:Name="Hidden" Content="Hide this list" Click="HideList" AutomationProperties.AutomationId="TrackerHidden"/>
+                        <CheckBox x:Name="Hidden" Style="{StaticResource DialogCheck}" Content="{loc:Label Key=WindowsTrackerHide}" Click="HideList" AutomationProperties.AutomationId="TrackerHidden"/>
                         <ComboBox x:Name="Items" Header="{loc:Label Key=WindowsTitles}" HorizontalAlignment="Stretch" SelectionChanged="ItemChanged"
                                   AutomationProperties.AutomationId="TrackerItems"/>
                         <TextBlock x:Name="SelectedTitle" Style="{StaticResource TrackingHint}"/>
                         <StackPanel x:Name="AddTitle" Spacing="8">
-                            <TextBox x:Name="ExternalId" Header="IMDb or TMDB ID" PlaceholderText="tt1234567 or tmdb:123"
+                            <TextBox x:Name="ExternalId" Header="{loc:Label Key=WindowsTrackerTitleId}" PlaceholderText="tt1234567 / tmdb:123"
                                      MaxLength="48" AutomationProperties.AutomationId="TrackerItemId"/>
                             <CheckBox x:Name="IsSeries" Content="{loc:Label Key=CollectionsEditorTmdbSeries}"/>
-                            <Button Content="Add to list" Style="{StaticResource TrackingAction}" Click="Add" AutomationProperties.AutomationId="TrackerAdd"/>
+                            <Button Content="{loc:Label Key=WindowsTrackerAdd}" Style="{StaticResource TrackingAction}" Click="Add" AutomationProperties.AutomationId="TrackerAdd"/>
                         </StackPanel>
                         <Button x:Name="RemoveTitle" Content="{loc:Label Key=ActionRemove}" Style="{StaticResource TrackingAction}" Click="Remove"
                                 AutomationProperties.AutomationId="TrackerRemove"/>

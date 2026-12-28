@@ -607,4 +607,25 @@
   <data name="WindowsSynced" xml:space="preserve"><value>சுயவிவரம் ஒத்திசைக்கப்பட்டது.</value><comment>windows_synced</comment></data>
   <data name="WindowsSyncPaused" xml:space="preserve"><value>ஒத்திசைவு இடைநிறுத்தப்பட்டது. மாற்றங்கள் இந்தக் கணினியில் சேமிக்கப்பட்டன.</value><comment>windows_sync_paused</comment></data>
   <data name="WindowsPlaybackSaveError" xml:space="preserve"><value>இந்தக் கணினியில் இயக்க முன்னேற்றத்தைச் சேமிக்க முடியவில்லை. முந்தைய இடத்திலிருந்து இயக்கம் தொடரலாம்.</value><comment>windows_playback_save_error</comment></data>
+  <data name="SettingsMdblistConnectedDescription" xml:space="preserve"><value>சாதனங்களுக்கிடையே பார்த்த வரலாற்றையும் பிளேபேக் முன்னேற்றத்தையும் ஒத்திசைக்கவும்</value></data>
+  <data name="SettingsHomescreenHidden" xml:space="preserve"><value>மறைக்கப்பட்டது</value></data>
+  <data name="SettingsDebridDeviceAuthInstructions" xml:space="preserve"><value>இணைப்பைத் திறந்து, Nuvio-வை அனுமதிக்க இந்தக் குறியீட்டை உள்ளிடவும்.</value></data>
+  <data name="WindowsTrackerClientId" xml:space="preserve"><value>செயலியின் கிளையன்ட் ஐடி</value></data>
+  <data name="WindowsTrackerSecret" xml:space="preserve"><value>செயலியின் கிளையன்ட் ரகசியம்</value></data>
+  <data name="WindowsTrackerCode" xml:space="preserve"><value>சாதனக் குறியீட்டைப் பெறு</value></data>
+  <data name="WindowsTrackerHome" xml:space="preserve"><value>முகப்பில் பட்டியல்களைக் காட்டு</value></data>
+  <data name="WindowsTrackerLists" xml:space="preserve"><value>பட்டியலும் வரலாறும்</value></data>
+  <data name="WindowsTrackerHide" xml:space="preserve"><value>பட்டியலை மறை</value></data>
+  <data name="WindowsTrackerTitleId" xml:space="preserve"><value>IMDb அல்லது TMDB ஐடி</value></data>
+  <data name="WindowsTrackerAdd" xml:space="preserve"><value>பட்டியலில் சேர்</value></data>
+  <data name="WindowsDownloadHint" xml:space="preserve"><value>ஆஃப்லைனில் பார்க்க ஸ்ட்ரீமில் கோப்பைப் பதிவிறக்கு என்பதைத் தேர்ந்தெடுக்கவும்.</value></data>
+  <data name="WindowsLegacyReadOnly" xml:space="preserve"><value>பழைய சேவையகம் · படிக்க மட்டும்</value></data>
+  <data name="WindowsTrackerPending" xml:space="preserve"><value>நிலுவை</value></data>
+  <data name="WindowsTrackerProgress" xml:space="preserve"><value>நடப்பில்</value></data>
+  <data name="WindowsTrackerCredentials" xml:space="preserve"><value>சுயவிவரத்தை இணைக்கச் செயலி விவரங்களை உள்ளிடவும்.</value></data>
+  <data name="WindowsTrackerReconnect" xml:space="preserve"><value>அனுமதி காலாவதியானது. சாதனத்தை மீண்டும் இணைக்கவும்.</value></data>
+  <data name="WindowsTrackerStorage" xml:space="preserve"><value>பாதுகாக்கப்பட்ட கண்காணிப்புத் தரவைத் திறக்க முடியவில்லை.</value></data>
+  <data name="WindowsTrackerCheck" xml:space="preserve"><value>மீண்டும் முயலும் முன் கணக்கு, பட்டியல், தலைப்பு ஐடியைச் சரிபார்க்கவும்.</value></data>
+  <data name="WindowsTrackerRefreshError" xml:space="preserve"><value>புதுப்பிப்பு தோல்வி. பட்டியல்களும் நிலுவை மாற்றங்களும் கணினியில் உள்ளன.</value></data>
+  <data name="WindowsTrackerBusy" xml:space="preserve"><value>சேவை பிஸியாக உள்ளது. பின்னர் முயலவும்.</value></data>
 </root>

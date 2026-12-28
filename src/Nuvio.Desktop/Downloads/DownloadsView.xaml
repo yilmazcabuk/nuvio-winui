@@ -80,7 +80,7 @@
                 </Border>
                 <TextBlock x:Name="EmptyTitle" TextAlignment="Center" FontSize="17" FontFamily="{StaticResource StrongFace}"
                            AutomationProperties.LiveSetting="Polite"/>
-                <TextBlock x:Name="EmptyHint" Text="On a stream, choose Download file to watch it offline."
+                <TextBlock x:Name="EmptyHint" Text="{loc:Label Key=WindowsDownloadHint}"
                            Foreground="{StaticResource SecondaryText}" FontSize="15" TextWrapping="Wrap" TextAlignment="Center"/>
             </StackPanel>
         </ScrollViewer>

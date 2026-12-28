@@ -605,4 +605,25 @@
   <data name="WindowsSynced" xml:space="preserve"><value>プロフィールを同期しました。</value><comment>windows_synced</comment></data>
   <data name="WindowsSyncPaused" xml:space="preserve"><value>同期を一時停止しました。変更はこの PC に保存されています。</value><comment>windows_sync_paused</comment></data>
   <data name="WindowsPlaybackSaveError" xml:space="preserve"><value>この PC に再生位置を保存できませんでした。少し前の位置から再開する場合があります。</value><comment>windows_playback_save_error</comment></data>
+  <data name="SettingsMdblistConnectedDescription" xml:space="preserve"><value>端末間で視聴履歴と再生の進行状況を同期</value></data>
+  <data name="SettingsHomescreenHidden" xml:space="preserve"><value>非表示</value></data>
+  <data name="SettingsDebridDeviceAuthInstructions" xml:space="preserve"><value>リンクを開き、このコードを入力してNuvioを承認してください。</value></data>
+  <data name="WindowsTrackerClientId" xml:space="preserve"><value>アプリのクライアント ID</value></data>
+  <data name="WindowsTrackerSecret" xml:space="preserve"><value>アプリのクライアント シークレット</value></data>
+  <data name="WindowsTrackerCode" xml:space="preserve"><value>デバイスコードを取得</value></data>
+  <data name="WindowsTrackerHome" xml:space="preserve"><value>ホームにリストを表示</value></data>
+  <data name="WindowsTrackerLists" xml:space="preserve"><value>リストと履歴</value></data>
+  <data name="WindowsTrackerHide" xml:space="preserve"><value>リストを非表示</value></data>
+  <data name="WindowsTrackerTitleId" xml:space="preserve"><value>IMDb または TMDB ID</value></data>
+  <data name="WindowsTrackerAdd" xml:space="preserve"><value>リストに追加</value></data>
+  <data name="WindowsDownloadHint" xml:space="preserve"><value>オフラインで視聴するには配信元で「ファイルをダウンロード」を選択します。</value></data>
+  <data name="WindowsLegacyReadOnly" xml:space="preserve"><value>旧サーバー · 読み取り専用</value></data>
+  <data name="WindowsTrackerPending" xml:space="preserve"><value>保留中</value></data>
+  <data name="WindowsTrackerProgress" xml:space="preserve"><value>視聴中</value></data>
+  <data name="WindowsTrackerCredentials" xml:space="preserve"><value>プロフィールをリンクするにはアプリの認証情報を入力してください。</value></data>
+  <data name="WindowsTrackerReconnect" xml:space="preserve"><value>認証期限切れです。端末を再接続してください。</value></data>
+  <data name="WindowsTrackerStorage" xml:space="preserve"><value>保護された追跡データを開けません。</value></data>
+  <data name="WindowsTrackerCheck" xml:space="preserve"><value>アカウント、リスト、作品 ID を確認して再試行してください。</value></data>
+  <data name="WindowsTrackerRefreshError" xml:space="preserve"><value>更新に失敗しました。リストと保留中の変更は PC に残ります。</value></data>
+  <data name="WindowsTrackerBusy" xml:space="preserve"><value>サービスが混雑しています。後で再試行してください。</value></data>
 </root>

@@ -615,4 +615,25 @@
   <data name="WindowsSynced" xml:space="preserve"><value>تمت مزامنة الملف الشخصي.</value><comment>windows_synced</comment></data>
   <data name="WindowsSyncPaused" xml:space="preserve"><value>توقفت المزامنة مؤقتًا. التغييرات محفوظة على هذا الكمبيوتر.</value><comment>windows_sync_paused</comment></data>
   <data name="WindowsPlaybackSaveError" xml:space="preserve"><value>تعذّر حفظ تقدّم التشغيل على هذا الكمبيوتر. قد يُستأنف التشغيل من موضع سابق.</value><comment>windows_playback_save_error</comment></data>
+  <data name="SettingsMdblistConnectedDescription" xml:space="preserve"><value>مزامنة سجل المشاهدة وتقدم التشغيل بين الأجهزة</value></data>
+  <data name="SettingsHomescreenHidden" xml:space="preserve"><value>مخفية</value></data>
+  <data name="SettingsDebridDeviceAuthInstructions" xml:space="preserve"><value>افتح الرابط وأدخل هذا الرمز للموافقة على ربط Nuvio.</value></data>
+  <data name="WindowsTrackerClientId" xml:space="preserve"><value>معرّف عميل التطبيق</value></data>
+  <data name="WindowsTrackerSecret" xml:space="preserve"><value>سر عميل التطبيق</value></data>
+  <data name="WindowsTrackerCode" xml:space="preserve"><value>الحصول على رمز الجهاز</value></data>
+  <data name="WindowsTrackerHome" xml:space="preserve"><value>إظهار هذه القوائم في الرئيسية</value></data>
+  <data name="WindowsTrackerLists" xml:space="preserve"><value>القوائم والسجل</value></data>
+  <data name="WindowsTrackerHide" xml:space="preserve"><value>إخفاء هذه القائمة</value></data>
+  <data name="WindowsTrackerTitleId" xml:space="preserve"><value>معرّف IMDb أو TMDB</value></data>
+  <data name="WindowsTrackerAdd" xml:space="preserve"><value>إضافة إلى القائمة</value></data>
+  <data name="WindowsDownloadHint" xml:space="preserve"><value>اختر تنزيل الملف من البث للمشاهدة دون اتصال.</value></data>
+  <data name="WindowsLegacyReadOnly" xml:space="preserve"><value>خادم قديم · للقراءة فقط</value></data>
+  <data name="WindowsTrackerPending" xml:space="preserve"><value>قيد الانتظار</value></data>
+  <data name="WindowsTrackerProgress" xml:space="preserve"><value>قيد المشاهدة</value></data>
+  <data name="WindowsTrackerCredentials" xml:space="preserve"><value>أدخل بيانات اعتماد التطبيق لربط هذا الملف الشخصي.</value></data>
+  <data name="WindowsTrackerReconnect" xml:space="preserve"><value>انتهى التفويض. أعد توصيل الجهاز.</value></data>
+  <data name="WindowsTrackerStorage" xml:space="preserve"><value>تعذّر فتح بيانات التتبّع المحمية.</value></data>
+  <data name="WindowsTrackerCheck" xml:space="preserve"><value>تحقق من الحساب والقائمة ومعرّف العنوان قبل المحاولة مجددًا.</value></data>
+  <data name="WindowsTrackerRefreshError" xml:space="preserve"><value>فشل التحديث. تبقى القوائم المحفوظة والتغييرات المعلقة على هذا الكمبيوتر.</value></data>
+  <data name="WindowsTrackerBusy" xml:space="preserve"><value>الخدمة مشغولة. حاول لاحقًا.</value></data>
 </root>
