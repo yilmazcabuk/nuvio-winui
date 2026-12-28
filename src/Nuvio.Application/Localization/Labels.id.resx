@@ -374,4 +374,6 @@
   <data name="ComposePlayerShowElapsedTime" xml:space="preserve"><value>Tampilkan waktu yang berlalu</value></data>
   <data name="ComposePlayerShowRemainingTime" xml:space="preserve"><value>Tampilkan sisa waktu</value></data>
   <data name="SubtitleFont" xml:space="preserve"><value>Fon</value></data>
+  <data name="DownloadsTitles_other" xml:space="preserve"><value>%1$d judul</value></data>
+  <data name="CwPremiereInDays_other" xml:space="preserve"><value>Tayang perdana dalam %1$d hari</value></data>
 </root>

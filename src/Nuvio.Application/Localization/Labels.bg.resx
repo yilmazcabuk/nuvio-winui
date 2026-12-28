@@ -374,4 +374,8 @@
   <data name="SiloAddDescription" xml:space="preserve"><value>Влезте с профила си в Silo.</value></data>
   <data name="UpdatesChannelAllReleases" xml:space="preserve"><value>Всички версии</value></data>
   <data name="UsenetRankingDiscard" xml:space="preserve"><value>Отхвърли промените</value></data>
+  <data name="DownloadsTitles_one" xml:space="preserve"><value>%1$d заглавие</value></data>
+  <data name="DownloadsTitles_other" xml:space="preserve"><value>%1$d заглавия</value></data>
+  <data name="CwPremiereInDays_one" xml:space="preserve"><value>Премиера след %1$d ден</value></data>
+  <data name="CwPremiereInDays_other" xml:space="preserve"><value>Премиера след %1$d дни</value></data>
 </root>

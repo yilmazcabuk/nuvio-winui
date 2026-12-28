@@ -377,4 +377,7 @@
   <data name="CalendarNextMonth" xml:space="preserve"><value>החודש הבא</value></data>
   <data name="CalendarPreviousMonth" xml:space="preserve"><value>החודש הקודם</value></data>
   <data name="UsenetRankingDiscard" xml:space="preserve"><value>ביטול השינויים</value></data>
+  <data name="CwPremiereInDays_one" xml:space="preserve"><value>הבכורה בעוד %1$d יום</value></data>
+  <data name="CwPremiereInDays_two" xml:space="preserve"><value>הבכורה בעוד %1$d ימים</value></data>
+  <data name="CwPremiereInDays_other" xml:space="preserve"><value>הבכורה בעוד %1$d ימים</value></data>
 </root>

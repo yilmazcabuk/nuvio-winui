@@ -374,4 +374,10 @@
   <data name="UpdatesChannelAllReleases" xml:space="preserve"><value>Sve verzije</value></data>
   <data name="UsenetRankingDiscard" xml:space="preserve"><value>Odbaci promjene</value></data>
   <data name="SubtitleFont" xml:space="preserve"><value>Font</value></data>
+  <data name="DownloadsTitles_one" xml:space="preserve"><value>%1$d naslov</value></data>
+  <data name="DownloadsTitles_few" xml:space="preserve"><value>%1$d naslova</value></data>
+  <data name="DownloadsTitles_other" xml:space="preserve"><value>%1$d naslova</value></data>
+  <data name="CwPremiereInDays_one" xml:space="preserve"><value>Premijera za %1$d dan</value></data>
+  <data name="CwPremiereInDays_few" xml:space="preserve"><value>Premijera za %1$d dana</value></data>
+  <data name="CwPremiereInDays_other" xml:space="preserve"><value>Premijera za %1$d dana</value></data>
 </root>

@@ -374,4 +374,16 @@
   <data name="SiloAddDescription" xml:space="preserve"><value>سجّل الدخول بحساب Silo الخاص بك.</value></data>
   <data name="UpdatesChannelAllReleases" xml:space="preserve"><value>كل الإصدارات</value></data>
   <data name="UsenetRankingDiscard" xml:space="preserve"><value>تجاهل التغييرات</value></data>
+  <data name="DownloadsTitles_zero" xml:space="preserve"><value>العناوين (%1$d)</value></data>
+  <data name="DownloadsTitles_one" xml:space="preserve"><value>%1$d عنوان</value></data>
+  <data name="DownloadsTitles_two" xml:space="preserve"><value>العناوين (%1$d)</value></data>
+  <data name="DownloadsTitles_few" xml:space="preserve"><value>%1$d عناوين</value></data>
+  <data name="DownloadsTitles_many" xml:space="preserve"><value>%1$d عنوانًا</value></data>
+  <data name="DownloadsTitles_other" xml:space="preserve"><value>%1$d عنوان</value></data>
+  <data name="CwPremiereInDays_zero" xml:space="preserve"><value>الأيام حتى العرض الأول (%1$d)</value></data>
+  <data name="CwPremiereInDays_one" xml:space="preserve"><value>العرض الأول بعد %1$d يوم</value></data>
+  <data name="CwPremiereInDays_two" xml:space="preserve"><value>الأيام حتى العرض الأول (%1$d)</value></data>
+  <data name="CwPremiereInDays_few" xml:space="preserve"><value>العرض الأول بعد %1$d أيام</value></data>
+  <data name="CwPremiereInDays_many" xml:space="preserve"><value>العرض الأول بعد %1$d يومًا</value></data>
+  <data name="CwPremiereInDays_other" xml:space="preserve"><value>العرض الأول بعد %1$d يوم</value></data>
 </root>

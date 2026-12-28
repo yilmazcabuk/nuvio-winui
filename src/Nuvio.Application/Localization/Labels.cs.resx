@@ -374,4 +374,10 @@
   <data name="ComposePlayerShowElapsedTime" xml:space="preserve"><value>Zobrazit uplynulý čas</value></data>
   <data name="ComposePlayerShowRemainingTime" xml:space="preserve"><value>Zobrazit zbývající čas</value></data>
   <data name="SubtitleFont" xml:space="preserve"><value>Písmo</value></data>
+  <data name="DownloadsTitles_one" xml:space="preserve"><value>%1$d titul</value></data>
+  <data name="DownloadsTitles_few" xml:space="preserve"><value>%1$d tituly</value></data>
+  <data name="DownloadsTitles_other" xml:space="preserve"><value>%1$d titulů</value></data>
+  <data name="CwPremiereInDays_one" xml:space="preserve"><value>Premiéra za %1$d den</value></data>
+  <data name="CwPremiereInDays_few" xml:space="preserve"><value>Premiéra za %1$d dny</value></data>
+  <data name="CwPremiereInDays_other" xml:space="preserve"><value>Premiéra za %1$d dní</value></data>
 </root>

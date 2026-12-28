@@ -374,4 +374,8 @@
   <data name="UpdatesChannelAllReleases" xml:space="preserve"><value>تمام ریلیز</value></data>
   <data name="UsenetRankingDiscard" xml:space="preserve"><value>تبدیلیاں مسترد کریں</value></data>
   <data name="SubtitleFont" xml:space="preserve"><value>فونٹ</value></data>
+  <data name="DownloadsTitles_one" xml:space="preserve"><value>%1$d عنوان</value></data>
+  <data name="DownloadsTitles_other" xml:space="preserve"><value>%1$d عنوانات</value></data>
+  <data name="CwPremiereInDays_one" xml:space="preserve"><value>%1$d دن بعد پہلی نمائش</value></data>
+  <data name="CwPremiereInDays_other" xml:space="preserve"><value>%1$d دن بعد پہلی نمائش</value></data>
 </root>

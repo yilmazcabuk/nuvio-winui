@@ -374,4 +374,8 @@
   <data name="SiloAddDescription" xml:space="preserve"><value>আপনার Silo অ্যাকাউন্ট দিয়ে সাইন ইন করুন।</value></data>
   <data name="UpdatesChannelAllReleases" xml:space="preserve"><value>সব রিলিজ</value></data>
   <data name="UsenetRankingDiscard" xml:space="preserve"><value>পরিবর্তন বাতিল করুন</value></data>
+  <data name="DownloadsTitles_one" xml:space="preserve"><value>%1$dটি শিরোনাম</value></data>
+  <data name="DownloadsTitles_other" xml:space="preserve"><value>%1$dটি শিরোনাম</value></data>
+  <data name="CwPremiereInDays_one" xml:space="preserve"><value>%1$d দিন পর প্রিমিয়ার</value></data>
+  <data name="CwPremiereInDays_other" xml:space="preserve"><value>%1$d দিন পর প্রিমিয়ার</value></data>
 </root>

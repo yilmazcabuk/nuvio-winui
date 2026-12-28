@@ -374,4 +374,8 @@
   <data name="SiloAddDescription" xml:space="preserve"><value>உங்கள் Silo கணக்கில் உள்நுழையவும்.</value></data>
   <data name="UpdatesChannelAllReleases" xml:space="preserve"><value>அனைத்துப் பதிப்புகள்</value></data>
   <data name="UsenetRankingDiscard" xml:space="preserve"><value>மாற்றங்களைக் கைவிடு</value></data>
+  <data name="DownloadsTitles_one" xml:space="preserve"><value>%1$d தலைப்பு</value></data>
+  <data name="DownloadsTitles_other" xml:space="preserve"><value>%1$d தலைப்புகள்</value></data>
+  <data name="CwPremiereInDays_one" xml:space="preserve"><value>இன்னும் %1$d நாளில் முதல் காட்சி</value></data>
+  <data name="CwPremiereInDays_other" xml:space="preserve"><value>இன்னும் %1$d நாட்களில் முதல் காட்சி</value></data>
 </root>

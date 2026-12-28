@@ -374,4 +374,10 @@
   <data name="ComposePlayerShowElapsedTime" xml:space="preserve"><value>Arată timpul scurs</value></data>
   <data name="ComposePlayerShowRemainingTime" xml:space="preserve"><value>Arată timpul rămas</value></data>
   <data name="SubtitleFont" xml:space="preserve"><value>Font</value></data>
+  <data name="DownloadsTitles_one" xml:space="preserve"><value>%1$d titlu</value></data>
+  <data name="DownloadsTitles_few" xml:space="preserve"><value>%1$d titluri</value></data>
+  <data name="DownloadsTitles_other" xml:space="preserve"><value>%1$d de titluri</value></data>
+  <data name="CwPremiereInDays_one" xml:space="preserve"><value>Premieră peste %1$d zi</value></data>
+  <data name="CwPremiereInDays_few" xml:space="preserve"><value>Premieră peste %1$d zile</value></data>
+  <data name="CwPremiereInDays_other" xml:space="preserve"><value>Premieră peste %1$d de zile</value></data>
 </root>

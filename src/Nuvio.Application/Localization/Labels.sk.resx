@@ -374,4 +374,10 @@
   <data name="SiloAddDescription" xml:space="preserve"><value>Prihláste sa pomocou účtu Silo.</value></data>
   <data name="UpdatesChannelAllReleases" xml:space="preserve"><value>Všetky verzie</value></data>
   <data name="UsenetRankingDiscard" xml:space="preserve"><value>Zahodiť zmeny</value></data>
+  <data name="DownloadsTitles_one" xml:space="preserve"><value>%1$d titul</value></data>
+  <data name="DownloadsTitles_few" xml:space="preserve"><value>%1$d tituly</value></data>
+  <data name="DownloadsTitles_other" xml:space="preserve"><value>%1$d titulov</value></data>
+  <data name="CwPremiereInDays_one" xml:space="preserve"><value>Premiéra o %1$d deň</value></data>
+  <data name="CwPremiereInDays_few" xml:space="preserve"><value>Premiéra o %1$d dni</value></data>
+  <data name="CwPremiereInDays_other" xml:space="preserve"><value>Premiéra o %1$d dní</value></data>
 </root>

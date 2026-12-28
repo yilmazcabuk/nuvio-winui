@@ -379,4 +379,5 @@
   <data name="SettingsContinueWatchingShowPremieresTitle" xml:space="preserve"><value>Mostra le prime uscite</value></data>
   <data name="ServerConnectChecking" xml:space="preserve"><value>Controllo in corso…</value></data>
   <data name="UpdatesChannelAllReleases" xml:space="preserve"><value>Tutte le versioni</value></data>
+  <data name="DownloadsTitles_many" xml:space="preserve"><value>%1$d titoli</value></data>
 </root>

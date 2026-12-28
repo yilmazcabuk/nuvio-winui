@@ -374,4 +374,8 @@
   <data name="ComposePlayerShowRemainingTime" xml:space="preserve"><value>Verbleibende Zeit anzeigen</value></data>
   <data name="StreamsOpenExternalPlayer" xml:space="preserve"><value>In externem Player öffnen</value></data>
   <data name="SubtitleFont" xml:space="preserve"><value>Schriftart</value></data>
+  <data name="DownloadsTitles_one" xml:space="preserve"><value>%1$d Titel</value></data>
+  <data name="DownloadsTitles_other" xml:space="preserve"><value>%1$d Titel</value></data>
+  <data name="CwPremiereInDays_one" xml:space="preserve"><value>Premiere in %1$d Tag</value></data>
+  <data name="CwPremiereInDays_other" xml:space="preserve"><value>Premiere in %1$d Tagen</value></data>
 </root>

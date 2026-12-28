@@ -374,4 +374,6 @@
   <data name="SiloAddDescription" xml:space="preserve"><value>使用你的 Silo 账号登录。</value></data>
   <data name="UpdatesChannelAllReleases" xml:space="preserve"><value>所有版本</value></data>
   <data name="UsenetRankingDiscard" xml:space="preserve"><value>放弃更改</value></data>
+  <data name="DownloadsTitles_other" xml:space="preserve"><value>%1$d 部</value></data>
+  <data name="CwPremiereInDays_other" xml:space="preserve"><value>%1$d 天后首播</value></data>
 </root>

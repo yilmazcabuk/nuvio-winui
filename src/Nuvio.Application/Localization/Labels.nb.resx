@@ -374,4 +374,8 @@
   <data name="RandomEpisodeIncludeWatched" xml:space="preserve"><value>Ta med episoder du har sett</value></data>
   <data name="RandomEpisodeLoading" xml:space="preserve"><value>Laster inn episoder…</value></data>
   <data name="SubtitleFont" xml:space="preserve"><value>Skrifttype</value></data>
+  <data name="DownloadsTitles_one" xml:space="preserve"><value>%1$d tittel</value></data>
+  <data name="DownloadsTitles_other" xml:space="preserve"><value>%1$d titler</value></data>
+  <data name="CwPremiereInDays_one" xml:space="preserve"><value>Premiere om %1$d dag</value></data>
+  <data name="CwPremiereInDays_other" xml:space="preserve"><value>Premiere om %1$d dager</value></data>
 </root>

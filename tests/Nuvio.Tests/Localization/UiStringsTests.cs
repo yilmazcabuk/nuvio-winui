@@ -49,8 +49,7 @@ public sealed class UiStringsTests
             var translation = Read(file);
             foreach (var (key, arguments) in translation)
                 Assert.True(neutral[key].SequenceEqual(arguments), $"{file} {key}");
-            foreach (var key in neutral.Keys.Where(key => key.StartsWith("Windows", StringComparison.Ordinal)))
-                Assert.True(translation.ContainsKey(key), $"{file} {key}");
+            Assert.Equal(neutral.Keys.Order(), translation.Keys.Order());
         }
     }
 
@@ -167,8 +166,13 @@ public sealed class UiStringsTests
         Assert.Equal("Premiera za 3 dni", new UiStrings("pl").Count(CountKey.CwPremiereInDays, 3));
         Assert.Equal("few", UiLocale.Quantity("pl", 22));
         Assert.Equal("many", UiLocale.Quantity("pl", 12));
-        Assert.Equal("1 title", new UiStrings("ja-JP").Count(CountKey.DownloadsTitles, 1));
-        Assert.Equal("2 titles", new UiStrings("ja-JP").Count(CountKey.DownloadsTitles, 2));
+        Assert.Equal("1作品", new UiStrings("ja-JP").Count(CountKey.DownloadsTitles, 1));
+        Assert.Equal("2作品", new UiStrings("ja-JP").Count(CountKey.DownloadsTitles, 2));
+        Assert.Equal("22 tytuły", new UiStrings("pl-PL").Count(CountKey.DownloadsTitles, 22));
+        Assert.Equal("Премьера через 11 дней", new UiStrings("ru-RU").Count(CountKey.CwPremiereInDays, 11));
+        Assert.Equal("20 de titluri", new UiStrings("ro-RO").Count(CountKey.DownloadsTitles, 20));
+        Assert.Equal("1 title", new UiStrings("fa-IR").Count(CountKey.DownloadsTitles, 1));
+        Assert.Equal("2 titles", new UiStrings("fa-IR").Count(CountKey.DownloadsTitles, 2));
     }
 
     [Fact]
@@ -212,8 +216,15 @@ public sealed class UiStringsTests
                 Assert.DoesNotContain('%', value);
             }
             foreach (var key in Enum.GetValues<CountKey>())
-                foreach (var count in new[] { 0, 1, 2, 5, 11, 22, 100 })
+            {
+                Assert.False(string.IsNullOrWhiteSpace(resources.GetString($"{key}_other")), $"{locale} {key}");
+                foreach (var count in new[] { 0, 1, 2, 5, 11, 22, 100, 1_000_000 })
+                {
+                    var form = UiLocale.Quantity(locale, count);
+                    Assert.False(string.IsNullOrWhiteSpace(resources.GetString($"{key}_{form}")), $"{locale} {key} {form}");
                     Assert.DoesNotContain('%', strings.Count(key, count));
+                }
+            }
         }
     }
 }

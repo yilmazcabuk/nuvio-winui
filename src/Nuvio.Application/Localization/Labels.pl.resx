@@ -378,4 +378,8 @@
   <data name="SiloAddDescription" xml:space="preserve"><value>Zaloguj się na konto Silo.</value></data>
   <data name="UpdatesChannelAllReleases" xml:space="preserve"><value>Wszystkie wydania</value></data>
   <data name="UsenetRankingDiscard" xml:space="preserve"><value>Odrzuć zmiany</value></data>
+  <data name="DownloadsTitles_one" xml:space="preserve"><value>%1$d tytuł</value></data>
+  <data name="DownloadsTitles_few" xml:space="preserve"><value>%1$d tytuły</value></data>
+  <data name="DownloadsTitles_many" xml:space="preserve"><value>%1$d tytułów</value></data>
+  <data name="DownloadsTitles_other" xml:space="preserve"><value>%1$d tytułów</value></data>
 </root>

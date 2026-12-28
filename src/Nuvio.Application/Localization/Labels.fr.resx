@@ -378,4 +378,6 @@
   <data name="ComposePlayerUnmute" xml:space="preserve"><value>Rétablir le son</value></data>
   <data name="SettingsAppearanceReduceMotion" xml:space="preserve"><value>Réduire les animations</value></data>
   <data name="UpdatesChannelAllReleases" xml:space="preserve"><value>Toutes les versions</value></data>
+  <data name="DownloadsTitles_many" xml:space="preserve"><value>%1$d titres</value></data>
+  <data name="CwPremiereInDays_many" xml:space="preserve"><value>Première dans %1$d jours</value></data>
 </root>
