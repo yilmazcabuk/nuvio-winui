@@ -62,3 +62,12 @@ These Stage 3 checks established direct HTTPS image decoding and exposed a compa
 At `600e503`, the Release adapter accepted one public hop from each Cinemeta top catalog to the matching path on `cinemeta-catalogs.strem.io`. The Windows image loader accepted the public Metahub redirect to `image.tmdb.org/t/p/`. A fresh, anonymous check retrieved 50 movies, 50 series and a 62,832-byte episode image. These observations depend on current public responses.
 
 [Redirect fixtures](../tests/Nuvio.Tests/Catalog/RedirectTests.cs) cover the allowed paths and reject lookalike hosts, insecure destinations, embedded credentials, private prefixes and token-bearing URLs. Other redirect chains can still fail. This exception does not apply to authenticated server requests.
+
+## Home and Search at `4c84306`
+
+The self-contained x64 preview passed the publish verifier. The 1,097 automated tests passed with no skips. The following checks used isolated Guest data on a Windows 11 desktop at 150% scaling.
+
+- **Public artwork.** A Metahub background returned HTTP 307 to the same public image path on `live.metahub.space`. Following that single hop returned an image and the banner rendered. The [redirect tests](../tests/Nuvio.Tests/Catalog/RedirectTests.cs) reject changed IDs, paths and origins. A second banner and three resume cards started with small poster URLs only. All four rendered the matching landscape art. [Selection tests](../tests/Nuvio.Tests/Artwork/LandscapeArtworkTests.cs) cover priority, duplicate URLs and limiting derived requests to public Metahub paths.
+- **Continue Watching.** The instrumented native view exercised the hover state, 1.045 scale and transparent item background. Invoking Next moved the viewport from 0 to 506.67 effective pixels. Previous returned to 0. The arrows hid on exit. Test code invoked these handlers directly. A physical pointer check remains open.
+- **Search.** The test began with five saved titles and an enabled Cinemeta manifest with no catalog rows. Searching for “Planet Earth” returned results outside the library on first launch and again after restart. Some provider image paths returned HTTP 404. Those titles retained the standard placeholder. Actual results depend on the enabled providers.
+- **Tracking.** In a separate run the three action labels were present in UI Automation and visibly dark on white across all 12 profile palettes. Opening Simkl changed the label to Close Simkl. This check used no provider account.
