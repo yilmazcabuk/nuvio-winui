@@ -182,7 +182,7 @@ public sealed record EpisodeItem(EpisodeCard Card)
     public Visibility ProgressVisible => Progress > 0 ? Visibility.Visible : Visibility.Collapsed;
     public Visibility MarkVisible => Released ? Visibility.Visible : Visibility.Collapsed;
     public string PlayLabel => $"{Number}  {Title}";
-    public string MarkLabel => Card.Watched ? $"Mark {Number} as unwatched" : $"Mark {Number} as watched";
+    public string MarkLabel => $"{UiStrings.Current[Card.Watched ? LabelKey.EpisodeMarkUnwatched : LabelKey.EpisodeMarkWatched]} · {Number}";
     public string MarkGlyph => Card.Watched ? "\uE930" : "\uECCA";
     public string Subtitle => string.Join("   ", new[]
     {
