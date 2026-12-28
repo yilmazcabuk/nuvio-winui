@@ -8,6 +8,7 @@
     KeyDown="HandleKey">
     <UserControl.Resources>
         <Style x:Key="Section" TargetType="TextBlock">
+            <Setter Property="AutomationProperties.HeadingLevel" Value="Level2"/>
             <Setter Property="FontFamily" Value="{StaticResource StrongFace}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="FontSize" Value="19"/>
@@ -231,7 +232,8 @@
                     <StackPanel>
                         <Grid x:Name="Hero">
                             <StackPanel x:Name="HeroInfo" VerticalAlignment="Bottom" HorizontalAlignment="Left">
-                                <TextBlock x:Name="Heading" Text="{Binding Featured.Name}" FontSize="51" FontWeight="Bold"
+                                <TextBlock x:Name="Heading" Text="{Binding Featured.Name}" AutomationProperties.HeadingLevel="Level1"
+                                           FontSize="51" FontWeight="Bold"
                                     FontFamily="{StaticResource DisplayFace}" TextTrimming="CharacterEllipsis"/>
                                 <StackPanel Orientation="Horizontal" Spacing="7" Margin="0,10,0,0">
                                     <TextBlock Text="{Binding Featured.Metadata}" FontFamily="{StaticResource StrongFace}"
@@ -316,7 +318,8 @@
             <StackPanel Visibility="{Binding Empty}" HorizontalAlignment="Center" VerticalAlignment="Center"
                         Spacing="16" Margin="82,30,40,30">
                 <Image Source="ms-appx:///Assets/Wordmark.png" FlowDirection="LeftToRight" Width="210" AutomationProperties.Name="Nuvio" Margin="0,0,0,18"/>
-                <TextBlock Text="{loc:Label Key=LibraryEmptyTitle}" FontFamily="{StaticResource StrongFace}" FontSize="24" TextAlignment="Center"/>
+                <TextBlock Text="{loc:Label Key=LibraryEmptyTitle}" AutomationProperties.HeadingLevel="Level1"
+                           FontFamily="{StaticResource StrongFace}" FontSize="24" TextAlignment="Center"/>
                 <TextBlock Foreground="{StaticResource SecondaryText}" TextWrapping="Wrap" TextAlignment="Center"
                            Text="{loc:Label Key=WindowsGuestHint}" FontSize="16"/>
                 <Button Content="{loc:Label Key=WindowsOpenVideo}" Style="{StaticResource Pill}" Click="Pick" Margin="0,12,0,0"
@@ -332,7 +335,7 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
-            <TextBlock x:Name="PageTitle" FontSize="34" FontFamily="{StaticResource DisplayFace}" FontWeight="Bold"/>
+            <TextBlock x:Name="PageTitle" AutomationProperties.HeadingLevel="Level1" FontSize="34" FontFamily="{StaticResource DisplayFace}" FontWeight="Bold"/>
             <StackPanel Grid.Row="1" Spacing="12">
                 <TextBox x:Name="Query" MaxLength="256" PlaceholderText="{loc:Label Key=WindowsSearchPlaceholder}" AutomationProperties.Name="{loc:Label Key=WindowsSearchLibrary}"
                          AutomationProperties.AutomationId="SearchQuery" Height="48" CornerRadius="14" Padding="15,11"
