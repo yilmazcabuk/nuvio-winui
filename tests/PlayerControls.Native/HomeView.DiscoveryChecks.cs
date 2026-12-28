@@ -45,6 +45,7 @@ public sealed partial class HomeView
                 Math.Abs(panel.ItemHeight - 73 - (panel.ItemWidth - 16) * 1.5) <= 1,
                 $"Discover fills {width} with {columns} complete poster columns");
         }
+        await CheckCatalogFilterAsync(check);
         foreach (var size in new[] { (541, 339), (541, 397), (376, 339) })
         {
             Width = size.Item1;
@@ -113,6 +114,60 @@ public sealed partial class HomeView
         DesktopMotion.Reduced = false;
     }
 
+    private async Task CheckCatalogFilterAsync(Action<bool, string> check)
+    {
+        static CatalogShelf Shelf(string type, string name, string host = "first.test")
+        {
+            var shelf = new CatalogShelf(new(new($"https://{host}/manifest.json", new(type, name, false) { Name = name }),
+                (LibraryTitle[])[new($"{host}-{type}-{name}", type, $"{type} {name}")]));
+            shelf.Render();
+            return shelf;
+        }
+
+        var previous = model.Catalogs;
+        var rows = new[] { Shelf("movie", "Popular"), Shelf("series", "Popular"), Shelf("movie", "Featured"),
+            Shelf("series", "Featured"), Shelf("movie", "Featured", "second.test") };
+        model.SetCatalogFixture(rows);
+        UpdateLayout();
+        var options = Providers.Items.Select(item => item.ToString()).ToArray();
+        check(options.Length == 6 && options.Distinct().Count() == 6 &&
+              options[3]!.Contains(UiStrings.Current[LabelKey.MediaMovies]) &&
+              options[4]!.Contains(UiStrings.Current[LabelKey.MediaSeries]),
+            "Discover distinguishes repeated catalog names across media types and providers");
+
+        Providers.SelectedIndex = rows.Length;
+        Providers.IsDropDownOpen = true;
+        await Task.Delay(120);
+        // GetChildren can look correct even when NextSibling returns the same Popular
+        // item indefinitely. Bound the walk so a regression fails instead of hanging.
+        var peer = FrameworkElementAutomationPeer.CreatePeerForElement(Providers);
+        var child = peer.Navigate(AutomationNavigationDirection.FirstChild) as AutomationPeer;
+        var names = new List<string>();
+        while (child != null && names.Count < options.Length)
+        {
+            names.Add(child.GetName());
+            child = child.Navigate(AutomationNavigationDirection.NextSibling) as AutomationPeer;
+        }
+        check(names.SequenceEqual(options) && (child == null || !names.Contains(child.GetName())),
+            "Accessibility navigation visits each catalog once without cycling on a duplicate name");
+
+        var source = Providers.ItemsSource;
+        model.ProjectCollections();
+        await Task.Delay(80);
+        check(Providers.IsDropDownOpen && ReferenceEquals(Providers.ItemsSource, source) &&
+              Providers.SelectedIndex == rows.Length && ReferenceEquals(model.Results, rows[^1].Items),
+            "An open Catalog dropdown keeps the selected provider through a background refresh");
+        Providers.IsDropDownOpen = false;
+        for (int i = 0; i < rows.Length; i++)
+        {
+            Providers.SelectedIndex = i + 1;
+            UpdateLayout();
+            check(ReferenceEquals(model.Results, rows[i].Items), $"Catalog choice {i + 1} displays its own shelf");
+        }
+        model.SetCatalogFixture(previous);
+        check(Providers.SelectedIndex == 0 && selectedCatalog == null, "Removing the selected shelf restores all catalogs");
+    }
+
     private async Task CheckLibraryAsync(TextBox query, Action<bool, string> check)
     {
         async Task InvokeTool(string name)
@@ -167,6 +222,12 @@ public sealed partial class HomeView
 
 internal sealed partial class HomeViewModel
 {
+    internal void SetCatalogFixture(IReadOnlyList<CatalogShelf> shelves)
+    {
+        Catalogs = shelves;
+        CatalogFiltersChanged?.Invoke();
+    }
+
     internal void ShowLocalFixture()
     {
         var video = new LocalVideo(@"C:\fixture\sample.mp4", "Sample");
