@@ -11,6 +11,7 @@ internal static class SearchField
     // Keep the caret, native Clear button and caption drag regions stationary.
     internal static void TrackFocus(TextBox editor, Border halo, FontIcon icon)
     {
+        editor.Loaded += StyleClearButton;
         editor.GotFocus += Update;
         editor.LostFocus += Update;
 
@@ -26,5 +27,14 @@ internal static class SearchField
             icon.CenterPoint = new(icon.ActualSize / 2, 0);
             icon.Scale = animate && accent ? new(1.08f, 1.08f, 1) : Vector3.One;
         }
+    }
+
+    private static void StyleClearButton(object sender, RoutedEventArgs args)
+    {
+        // Replace only the visuals. TextBox owns visibility, focus, IME and clearing the query.
+        if (sender is TextBox { Parent: FrameworkElement host } editor &&
+            DialogPresentation.Part(editor, "DeleteButton") is Button clear &&
+            host.Resources.TryGetValue("SearchClearTemplate", out var template))
+            clear.Template = (ControlTemplate)template;
     }
 }

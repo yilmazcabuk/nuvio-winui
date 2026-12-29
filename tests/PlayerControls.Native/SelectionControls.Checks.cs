@@ -29,8 +29,11 @@ public sealed partial class DesignGallery
             await Task.Yield();
             check(Black.IsChecked == true && checkedBox.Opacity == 1 && !Track.IsOn && position.X == 0 &&
                 track.Opacity == 0, "Automation toggles both controls immediately with reduced motion");
+            CheckHover(Black, "Checked box", check);
+            CheckHover(Track, "Off switch", check);
             Black.IsThreeState = true;
             Black.IsChecked = null;
+            CheckHover(Black, "Mixed box", check);
             Black.IsEnabled = Track.IsEnabled = false;
             // IsEnabled propagates to the template on the next layout pass.
             await Task.Delay(150);

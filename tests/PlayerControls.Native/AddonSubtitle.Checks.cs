@@ -36,12 +36,14 @@ public sealed partial class PlayerView
         await WaitFor(() => HasSubtitleControl("SubtitleLanguage-tr"), "add-on languages");
         var turkish = SubtitleControl<Button>("SubtitleLanguage-tr");
         var english = SubtitleControl<Button>("SubtitleLanguage-en");
+        DesignGallery.CheckHovers(SubtitleCard, "Subtitle providers and languages", check);
         check(AutomationProperties.GetName(turkish) == $"{UiStrings.LanguageName("tr")} (25)" &&
             turkish.TransformToVisual(this).TransformPoint(new()).Y < english.TransformToVisual(this).TransformPoint(new()).Y &&
             source.Downloads == 0,
             "Add-on languages honor profile order without downloading tracks");
         await invoke(turkish);
         var firstRelease = SubtitleControl<Button>("SubtitleRelease1");
+        DesignGallery.CheckHovers(SubtitleCard, "Subtitle releases", check);
         var body = (ScrollViewer)_subtitleMenu!.FindName("Body");
         check(HasSubtitleControl("SubtitleRelease24") && !HasSubtitleControl("SubtitleRelease25") &&
             !HasSubtitleControl("SubtitleMore") && body.ScrollableHeight > 0,
@@ -62,6 +64,7 @@ public sealed partial class PlayerView
             "Search finds releases beyond the first page and preserves their original numbers");
         await Click("SubtitleRelease25");
         await WaitFor(() => HasSubtitleControl("SubtitleRetry"), "download recovery");
+        DesignGallery.CheckHover(SubtitleControl<Button>("SubtitleRetry"), "Retry subtitle download", check);
         check(SubtitleControl<TextBlock>("SubtitleStatus").Text == strings[LabelKey.UpdatesDownloadFailed] &&
             media.LoadedSubtitle == null, "An unavailable add-on track offers recovery");
         await Click("SubtitleRetry");

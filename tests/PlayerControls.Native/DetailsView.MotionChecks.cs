@@ -48,6 +48,8 @@ public sealed partial class DetailsView
             Check(height > 0 && view.Expand.Visibility == Visibility.Visible && width > 0,
                 $"Details starts with a trimmed synopsis and accessible Play action ({height}, {view.Expand.Visibility}, {width})");
             CheckGradient();
+            DesignGallery.CheckHover(view.Expand, "Expand synopsis", Check);
+            DesignGallery.CheckHover(view.More, "Closed movie actions", Check);
 
             view.ToggleSynopsis(view.Expand, new());
             view.MoreActions(view.More, new());
@@ -84,6 +86,10 @@ public sealed partial class DetailsView
                 double.IsNaN(view.SecondaryActions.Height), "Compact actions open on a separate row");
             CheckGradient();
             view.CheckDetailActions(Check);
+            // Realize the active trailer toolbar without starting media or contacting a provider.
+            view.TrailerControls.Visibility = view.TrailerSound.Visibility = view.TrailerStop.Visibility = Visibility.Visible;
+            DesignGallery.CheckHovers(view.TrailerControls, "Trailer", Check);
+            view.TrailerControls.Visibility = view.TrailerSound.Visibility = view.TrailerStop.Visibility = Visibility.Collapsed;
             await view.CheckTitleArtworkAsync(title, Check);
             await view.CheckCreditsAsync(title, portraits, Check);
             await CheckCatalogPreviewAsync(Check);

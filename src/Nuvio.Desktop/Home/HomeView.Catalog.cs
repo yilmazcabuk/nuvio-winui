@@ -111,23 +111,8 @@ public sealed partial class HomeView
     {
         // WinUI can loop opening a ComboBox with equal string items. Keep shelf identity
         // separate from the display name, even across providers with identical catalogs.
-        var all = UiStrings.Current[LabelKey.DiscoverCatalog];
-        yield return new(null, all);
-        var counts = rows.CountBy(row => row.Heading, StringComparer.OrdinalIgnoreCase)
-            .ToDictionary(StringComparer.OrdinalIgnoreCase);
-        var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { all };
-        foreach (var row in rows)
-        {
-            var name = row.Heading;
-            if (counts[name] > 1)
-            {
-                var kind = row.Row.Request.Catalog.Type == "series" ? LabelKey.MediaSeries : LabelKey.MediaMovies;
-                name = $"{name} · {UiStrings.Current[kind]}";
-            }
-            var label = name;
-            for (var i = 2; !used.Add(label); i++) label = $"{name} ({i})";
-            yield return new(row, label);
-        }
+        yield return new(null, UiStrings.Current[LabelKey.DiscoverCatalog]);
+        foreach (var row in rows) yield return new(row, row.Heading);
     }
 
     private void UpdateCatalogFilters()

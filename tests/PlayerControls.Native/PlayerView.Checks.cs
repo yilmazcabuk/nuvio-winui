@@ -1,3 +1,4 @@
+using System.Numerics;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
@@ -49,6 +50,12 @@ public sealed partial class PlayerView
             if (!ok) throw new InvalidOperationException(title);
             results.Add(title);
         }
+        void CheckSliderHover(Slider slider, string label)
+        {
+            var value = slider.Value;
+            DesignGallery.CheckHover(slider, label, Check);
+            Check(slider.Value == value, $"{label} hover leaves its value unchanged");
+        }
         static async Task Invoke(Button button)
         {
             var peer = new ButtonAutomationPeer(button);
@@ -64,6 +71,7 @@ public sealed partial class PlayerView
 
         RenderFrame(Environment.TickCount64);
         ShowAudio(Audio, new RoutedEventArgs());
+        DesignGallery.CheckHovers(PanelCard, "Audio tracks and delay", Check);
         var tracks = _trackRows!;
         var original = tracks.Children[0];
         RefreshAudioTracks();
@@ -83,6 +91,7 @@ public sealed partial class PlayerView
         Task ClickSubtitle(string id) => Invoke(SubtitleControl<Button>(id));
         ShowSubtitles(Subtitles, new RoutedEventArgs());
         var second = SubtitleControl<ChoiceButton>("SubtitleSecondary");
+        DesignGallery.CheckHovers(SubtitleCard, "Subtitle layers and tools", Check);
         Check(!second.Selected && AutomationProperties.GetName(second).Contains(strings[LabelKey.WindowsSecondSubtitles]) &&
             AutomationProperties.GetName(SubtitleControl<Button>("SubtitleOff")) ==
                 strings.Format(LabelKey.WindowsSelected, strings[LabelKey.ComposeActionOff]) &&
@@ -99,6 +108,7 @@ public sealed partial class PlayerView
             "Signed secondary delay stays readable and independent");
         await ClickSubtitle("SubtitleDelay0");
         await ClickSubtitle("SubtitlePrimary");
+        DesignGallery.CheckHovers(SubtitleCard, "Subtitle timing", Check);
         Check(HasSubtitleControl("TimingReference") && HasSubtitleControl("FindTiming") && HasSubtitleControl("SpeechModel"),
             "Primary timing exposes auto-sync and speech controls");
         await ClickSubtitle("SubtitleSecondary");
@@ -115,6 +125,8 @@ public sealed partial class PlayerView
             "Localized swatches update only the active layer and live preview");
         SecondaryCaption.Foreground = originalColor;
         var scale = SubtitleControl<Slider>("SubtitleScale");
+        DesignGallery.CheckHovers(SubtitleCard, "Subtitle appearance", Check);
+        CheckSliderHover(scale, "Subtitle size");
         scale.Value = 1.4;
         SubtitleControl<ToggleSwitch>("SubtitleTop").IsOn = true;
         Check(PrimaryCaption.FontSize == SecondaryCaption.FontSize && sample.FontSize > 24 &&
@@ -128,6 +140,7 @@ public sealed partial class PlayerView
             new(3, "English SDH", "eng"), new(2, "Turkish", "tur", IsForced: true), new(5, "Spanish", "es")];
         ShowSubtitles(Subtitles, new RoutedEventArgs());
         var filter = SubtitleControl<TextBox>("SubtitleSearch");
+        filter.Focus(FocusState.Keyboard);
         filter.Text = "SDH";
         await Task.Delay(60);
         Check(SubtitleControl<ChoiceButton>("PrimaryTrack3").Label == UiStrings.LanguageName("en") &&
@@ -137,8 +150,11 @@ public sealed partial class PlayerView
         await Task.Delay(60);
         Check(SubtitleControl<TextBlock>("SubtitleStatus").Text == strings[LabelKey.ComposePlayerNoSubtitlesFound],
             "A filter with no matches reports an empty result");
-        filter.Text = "";
-        await Task.Delay(60);
+        var clear = (Button)DialogPresentation.Part(filter, "DeleteButton")!;
+        DesignGallery.CheckHover(clear, "Clear subtitle search", Check);
+        await Invoke(clear);
+        Check(filter.Text == "" && clear.Visibility == Visibility.Collapsed, "Clear resets the subtitle filter");
+        DesignGallery.CheckHovers(SubtitleCard, "Subtitle tracks and search", Check);
         Check(AutomationProperties.GetHelpText(SubtitleControl<Button>("PrimaryTrack2")).Contains(strings[LabelKey.WindowsSubtitleForced]),
             "Forced tracks are labeled even if the title omits the flag");
         await ClickSubtitle("PrimaryTrack3");
@@ -179,6 +195,7 @@ public sealed partial class PlayerView
         UpdateLayout();
         ShowSubtitles(PlayerSettings, new RoutedEventArgs());
         var compactTool = SubtitleControl<Button>("SubtitleTiming");
+        DesignGallery.CheckHovers(SubtitleCard, "Compact subtitles", Check);
         Check(SubtitleCard.ActualHeight <= ActualHeight - 23 && SubtitleCard.ActualWidth <= ActualWidth - 23 &&
             compactTool.ActualWidth >= 40, "Short windows keep subtitle tools and the track list within the player");
         await ClickSubtitle("SubtitleAppearance");
@@ -318,6 +335,9 @@ public sealed partial class PlayerView
 
         _overlay.ReduceMotion = true;
         ApplyMotion(true);
+        UpdateIconScale(PlayPause, pointerOver: true, pressed: false);
+        Check(PlayPause.Content is UIElement { ScaleTransition: null } still && still.Scale == Vector3.One,
+            "Reduced motion keeps the playback icon still on hover");
         ConfigureOverlay("Guide", [], new(TimeSpan.Zero, TimeSpan.FromSeconds(60), "Skip intro"));
         Focus(FocusState.Programmatic);
         long now = Environment.TickCount64;
@@ -328,6 +348,7 @@ public sealed partial class PlayerView
         bool guideEnded = Guide.Visibility == Visibility.Collapsed;
         RefreshOverlays(media.Snapshot, now + 9000);
         bool skipVisible = SkipPrompt.Visibility == Visibility.Visible && SkipProgress.Visibility == Visibility.Collapsed;
+        DesignGallery.CheckHovers(SkipPrompt, "Skip prompt with reduced motion", Check);
         media.SetPaused(true);
         RefreshOverlays(media.Snapshot, now + 10500);
         bool ended = SkipPrompt.Visibility == Visibility.Collapsed;
@@ -345,17 +366,44 @@ public sealed partial class PlayerView
         Check(appOverride && systemOverride && Chrome.OpacityTransition != null, "Live motion policy");
         Reveal();
         UpdateLayout();
+        // VisualStateManager does not change the read-only IsPointerOver or IsPressed flags.
+        foreach (var button in TransportButtons().Where(b => b.Visibility == Visibility.Visible && b.IsEnabled))
+        {
+            var icon = (UIElement)button.Content;
+            var size = button.ActualSize;
+            UpdateIconScale(button, pointerOver: true, pressed: false);
+            bool hovered = icon.Scale.X > 1 && icon.Scale.X == icon.Scale.Y &&
+                icon.CenterPoint == new Vector3(icon.ActualSize / 2, 0) && button.Scale == Vector3.One;
+            UpdateIconScale(button, pointerOver: true, pressed: true);
+            bool pressed = icon.Scale.X < 1 && icon.Scale.X == icon.Scale.Y;
+            UpdateIconScale(button, pointerOver: false, pressed: false);
+            Check(hovered && pressed && icon.Scale == Vector3.One && button.ActualSize == size,
+                $"{button.Name} scales its content on hover and press, then resets without moving the target");
+        }
         ConfigureOverlay(null, (PlayerChapter[])[new(TimeSpan.Zero, "Opening"), new(TimeSpan.FromMinutes(1), "Finale")], null);
         int seeks = media.Seeks;
-        PreviewAt(.75);
+        PreviewAt(.75, fromPointer: true);
         bool preview = PreviewTime.Text == "01:15" && PreviewChapter.Text == "Finale" && media.Seeks == seeks;
+        HideSeekPreview(SeekSlider, null!);
+        Check(SeekPoint.Visibility == Visibility.Collapsed && SeekBubble.Visibility == Visibility.Collapsed,
+            "Leaving an unfocused timeline clears the hover marker and chapter bubble");
         SeekSlider.Focus(FocusState.Keyboard);
         await Task.Delay(80);
         bool keyboard = PreviewChapter.Text == "Opening";
+        PreviewAt(.75, fromPointer: true);
+        media.Snapshot = media.Snapshot with { Position = TimeSpan.FromSeconds(41) };
+        RenderFrame(Environment.TickCount64 + 120);
+        Check(SeekSlider.Value == 41 && PreviewTime.Text == "01:15" && PreviewChapter.Text == "Finale",
+            "Playback advances under a stationary pointer without replacing its chapter preview");
+        HideSeekPreview(SeekSlider, null!);
+        Check(SeekBubble.Visibility == Visibility.Visible && PreviewTime.Text == "00:41" &&
+            PreviewChapter.Text == "Opening" && media.Seeks == seeks,
+            "Pointer exit restores the keyboard timeline position and chapter without seeking");
         _scrubbing = true;
         SeekSlider.Value = 85;
+        HideSeekPreview(SeekSlider, null!);
         RenderFrame(Environment.TickCount64 + 300);
-        bool dragging = PreviewTime.Text == "01:25" && media.Seeks == seeks;
+        bool dragging = SeekBubble.Visibility == Visibility.Visible && PreviewTime.Text == "01:25" && media.Seeks == seeks;
         _scrubbing = false;
         RenderFrame(Environment.TickCount64 + 400);
         Check(preview && keyboard && dragging && media.Seeks == seeks + 1, $"Preview on hover, focus, drag ({preview}, {keyboard}, {dragging})");
@@ -388,6 +436,11 @@ public sealed partial class PlayerView
         ApplyMotion(false);
         Check(one && !LoadingRing.IsActive, "Loading animates once per message");
         RefreshOverlays(media.Snapshot, now);
+        ShowSpeed(Speed, new());
+        DesignGallery.CheckHovers(PanelCard, "Playback speeds", Check);
+        ShowChapters(Chapters, new());
+        DesignGallery.CheckHovers(PanelCard, "Chapters", Check);
+        CloseMenu();
 
         var items = Enumerable.Range(0, 40).Select(i => new StreamOption("Stream " + i, "", "https://example.test/" + i)).ToList();
         StreamPlan? selectedPlan = null;
@@ -401,6 +454,7 @@ public sealed partial class PlayerView
         var list = (StackPanel)PanelRows.Children.Last();
         var first = list.Children[0];
         UpdateLayout();
+        DesignGallery.CheckHovers(PanelCard, "Stream actions and sources", Check);
         PanelScroll.ChangeView(null, 600, null, true);
         await Task.Delay(100);
         var scroll = PanelScroll.VerticalOffset;
@@ -448,6 +502,8 @@ public sealed partial class PlayerView
                 $"Logical width {width}, short and regular heights");
         }
         Reveal();
+        DesignGallery.CheckHovers(Chrome, "Player header, transport and clock", Check);
+        CheckSliderHover(VolumeSlider, "Volume");
         double MutePosition()
         {
             UpdateLayout();
@@ -486,6 +542,8 @@ public sealed partial class PlayerView
         CancelHold();
         RouteKey(VirtualKey.GamepadMenu);
         var settings = _resolution!;
+        DesignGallery.CheckHovers(PanelCard, "Playback settings", Check);
+        CheckSliderHover(PanelRows.Children.OfType<Slider>().Single(), "Player brightness");
         var sections = PanelRows.Children.OfType<TextBlock>().Select(item => item.Text).ToList();
         Check(sections[0] == strings[LabelKey.SettingsProfilePreferences] &&
             sections.IndexOf(strings[LabelKey.WindowsCurrentVideoOnly]) > 1 &&
@@ -525,7 +583,10 @@ public sealed partial class PlayerView
             await Task.Delay(25);
         Check(_compact && (ToolTipService.GetToolTip(PictureInPicture) as string) == $"{exitPip} (P, Esc)",
             "Picture in picture advertises Escape on the restore action");
+        Reveal();
+        DesignGallery.CheckHovers(Chrome, "Picture in picture controls", Check);
         LockControls(this, new());
+        DesignGallery.CheckHovers(UnlockPlayer, "Unlock player", Check);
         RouteKey(VirtualKey.Escape);
         Check(_compact && !_locked, "Escape unlocks the player before restoring the window");
         RouteKey(VirtualKey.Escape);
@@ -536,6 +597,7 @@ public sealed partial class PlayerView
             "Leaving picture in picture preserves the position and clears the restore hint");
         await CheckPartyDismissalAsync(media, results);
         CheckPlaybackRecovery(media, results);
+        DesignGallery.CheckHovers(Recovery, "Playback recovery", Check);
     }
 
     private void CheckPlaybackRecovery(MediaFixture media, List<string> results)

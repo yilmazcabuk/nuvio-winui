@@ -54,6 +54,7 @@ public sealed partial class DetailsView
             UpdateLayout();
             check(images[0].Picture != null && images[1].Picture == null && images[2].Picture == null &&
                 Math.Abs(height - CreditSection.ActualHeight) < 1, "Decoded, missing and absent portraits keep the same layout");
+            DesignGallery.CheckHovers(People, "Person with portrait or initials", check);
 
             Width = 400;
             FlowDirection = FlowDirection.RightToLeft;

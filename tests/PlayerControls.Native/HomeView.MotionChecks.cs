@@ -71,6 +71,12 @@ public sealed partial class HomeView
                 home.Dots.Children.OfType<Button>().All(dot => dot.Width == 40 && dot.Height == 40) &&
                 home.Dots.Children.OfType<Button>().Select(dot => ((Border)dot.Content).Width).SequenceEqual(new double[] { 8, 8, 32, 8 }),
                 "Rapid pager reversal settles on one selected title and releases old artwork");
+            DesignGallery.CheckHovers(home.HeroInfo, "Featured actions", Check);
+            home.PagerEntered(home.Dots, null!);
+            Check(home.readingPager && !home.rotation.IsEnabled, "Hovering over the featured pager pauses rotation");
+            DesignGallery.CheckHovers(home.Dots, "Featured pager", Check);
+            home.PagerExited(home.Dots, null!);
+            Check(!home.readingPager && model.SelectedIndex == 2, "Leaving the pager releases rotation without changing titles");
 
             var shelf = home.SavedSection.Children.OfType<GridView>().Single();
             var saved = (GridViewItem)shelf.ContainerFromIndex(1);
@@ -180,6 +186,7 @@ public sealed partial class HomeView
             home.ResumePanel.Visibility = Visibility.Visible;
             home.AnimateResume(show: true);
             await Task.Delay(50);
+            DesignGallery.CheckHovers(home.ResumePanel, "Resume prompt", Check);
             home.AnimateResume(show: false);
             await Until(() => home.ResumePanel.Visibility == Visibility.Collapsed);
             Check(home.ResumeOffset.Y == 0, "Interrupted resume prompt releases the offset on dismissal");

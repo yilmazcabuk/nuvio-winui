@@ -29,7 +29,9 @@ public sealed partial class PluginDialog
                 dialog.Installed.SelectedIndex = 1;
                 if (dialog.Config.Password != configured.Scripts[0].Settings)
                     throw new InvalidOperationException("Stored settings were lost on reopening.");
+                if (fail) DesignGallery.CheckHovers(dialog, "Plugins", results);
                 dialog.Remove(dialog.RemoveButton, new());
+                if (fail) DesignGallery.CheckHovers(dialog, "Confirm plugin removal", results);
                 if (!ReferenceEquals(FocusManager.GetFocusedElement(root), dialog.Keep) ||
                     !dialog.Prompt.Text.Contains(configured.Name) || !dialog.Prompt.Text.Contains(" · 2") ||
                     dialog.Prompt.Text.Contains("private") || snapshot.Writes != 0)

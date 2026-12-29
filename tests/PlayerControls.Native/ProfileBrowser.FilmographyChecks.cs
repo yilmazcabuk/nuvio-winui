@@ -15,6 +15,8 @@ internal sealed partial class ProfileBrowser
 {
     private sealed class SampleCredits : IPersonFilmography
     {
+        private int attempts;
+
         public Task<CharacterCredits> CharactersAsync(string imdbTitleId, IReadOnlySet<string> requested, CancellationToken ct) =>
             throw new InvalidOperationException("Private credits should not trigger a character lookup.");
 
@@ -22,7 +24,7 @@ internal sealed partial class ProfileBrowser
             throw new InvalidOperationException("The fixture only supplies IMDb IDs.");
 
         public Task<FilmographyCredit[]?> FindAsync(string imdbPersonId, CancellationToken ct) =>
-            Task.FromResult<FilmographyCredit[]?>(imdbPersonId == "nm1234567" ?
+            Task.FromResult<FilmographyCredit[]?>(++attempts == 1 ? null : imdbPersonId == "nm1234567" ?
                 [new(new("movie-fixture", "movie", "Test film"), "Pilot"),
                  new(new("movie-other", "movie", "Film") { ReleaseInfo = "2024" }),
                  new(new("series-fixture", "series", "Test series") { ReleaseInfo = "2025" }, "Detective", 123),
@@ -39,6 +41,11 @@ internal sealed partial class ProfileBrowser
         await Task.Delay(350);
         var page = (FilmographyView)CurrentPage!;
         var titles = (GridView)page.FindName("Titles");
+        var retry = (Button)page.FindName("Retry");
+        DesignGallery.CheckHover(retry, "Retry filmography", check);
+        invoke(retry);
+        for (var i = 0; i < 100 && titles.ContainerFromIndex(1) == null; i++) await Task.Delay(25);
+        check(retry.Visibility == Visibility.Collapsed && titles.Items.Count > 0, "Retry loads filmography after a failed lookup");
         FilmographyGroup[] Groups() => titles.ItemsSource is ICollectionView { CollectionGroups: { } sections }
             ? sections.Cast<ICollectionViewGroup>().Select(group => (FilmographyGroup)group.Group).ToArray() : [];
 
@@ -56,6 +63,8 @@ internal sealed partial class ProfileBrowser
         var all = (ChoiceButton)page.FindName("All");
         var movies = (ChoiceButton)page.FindName("Movies");
         var series = (ChoiceButton)page.FindName("Series");
+        foreach (var pill in new[] { all, movies, series })
+            DesignGallery.CheckHover(pill, $"Filmography {pill.Name}", check);
         check(all.Selected && titles.Items.Count == 3 && ((TextBlock)page.FindName("Context")).Text.Contains("Pilot"),
             "A portrait opens other movies and series with the current character in the header");
         var groups = Groups();

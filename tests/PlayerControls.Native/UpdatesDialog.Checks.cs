@@ -111,6 +111,8 @@ public sealed partial class UpdatesDialog
         }
         AssertUi(feed.Discarded && !feed.Retained, "Closing discards the verified download");
         AssertUi(host.NoticeWithinBounds(), "Update banner reserves its own row above Home");
+        foreach (var button in new[] { host.InfoButton, host.UpdateButton, host.DismissButton })
+            DesignGallery.CheckHover(button, $"Update banner {button.Name}", AssertUi);
         bool? request = null;
         host.UpdatesRequested += download => request = download;
         await Invoke(host.InfoButton);
@@ -128,6 +130,7 @@ public sealed partial class UpdatesDialog
             {
                 AssertUi(direct.Package != null && direct.PrimaryButtonText == Strings[LabelKey.ActionInstall] &&
                     !feed.Retained, "Banner action stages the download without installing");
+                DesignGallery.CheckHovers(direct, "Update confirmation", AssertUi);
             }
             finally
             {

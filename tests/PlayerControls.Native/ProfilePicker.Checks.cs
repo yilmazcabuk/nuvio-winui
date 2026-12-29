@@ -39,6 +39,24 @@ public sealed partial class ProfilePicker
             await ShowAsync();
             Check(picker!.RememberSelection is { Visibility: Visibility.Visible, IsChecked: false },
                 "Remembered sign-in starts with profile restoration off");
+            DesignGallery.CheckHovers(picker, "Profile picker", Check);
+            var cards = DesignGallery.HoverTargets(picker).OfType<Button>()
+                .Where(button => button.DataContext is ProfileCard { Profile: not null }).ToArray();
+            Check(cards.Length > 0, "Profile previews have realized cards");
+            foreach (var button in cards)
+            {
+                var card = (ProfileCard)button.DataContext;
+                picker.Hover(button, null!);
+                Check(PreviewMatches(card.Accent.Color) && picker.Backdrop.SourcePath == picker.model.BackgroundFor(card.Profile),
+                    "Entering a profile previews its own accent and background");
+                picker.Leave(button, null!);
+                Check(PreviewMatches(picker.model.DefaultColor) && picker.model.Locked == null && selection == null,
+                    "Leaving a profile restores the default accent without choosing it");
+            }
+
+            bool PreviewMatches(global::Windows.UI.Color color) =>
+                (picker.Accent.Color.R, picker.Accent.Color.G, picker.Accent.Color.B) == (color.R, color.G, color.B);
+
             await ToggleAsync();
             Check(picker.model.RememberProfile, "Checkbox updates the selection policy");
             await picker.SelectAsync(picker.model.Rows.SelectMany(row => row).Single(card => card.Profile?.ProfileIndex == 2));
@@ -49,6 +67,7 @@ public sealed partial class ProfilePicker
             await RestartAsync();
             Check(picker.model.Locked?.Profile?.ProfileIndex == 2 && selection == null,
                 "Restart restores the locked profile at the PIN prompt");
+            DesignGallery.CheckHovers(picker, "Profile unlock", Check);
             picker.Pin.Password = "1111";
             await picker.SubmitPinAsync();
             Check(selection == null && picker.Pin.Password == "" && picker.model.Error.Length != 0 &&
@@ -111,6 +130,21 @@ public sealed partial class ProfilePicker
             var password = (PasswordBox)view.FindName("Password");
             var submit = (Button)view.FindName("SubmitButton");
             Check(!submit.IsEnabled && !model.CanSubmit && model.Server == "", "Blank sign-in cannot open server selection");
+            var server = new ServerConnectionDialog(model) { XamlRoot = view.XamlRoot };
+            var opened = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            server.Opened += (_, _) => opened.TrySetResult();
+            var showing = server.ShowDismissibleAsync();
+            try
+            {
+                await opened.Task.WaitAsync(TimeSpan.FromSeconds(10));
+                DesignGallery.CheckHovers(server, "Server connection", Check);
+            }
+            finally
+            {
+                server.Hide();
+                await showing;
+            }
+            Check(model.Server == "" && !server.ForgetRequested, "Hover leaves the server and account unchanged");
             password.Password = "short";
             email.Text = "  ";
             await Task.Yield();
@@ -118,6 +152,7 @@ public sealed partial class ProfilePicker
             email.Text = "viewer@example.invalid";
             await WaitForSubmitAsync(true);
             Check(model.CanSubmit && submit.IsEnabled, "Existing accounts can use shorter passwords");
+            DesignGallery.CheckHovers(view, "Sign in", Check);
             model.ToggleMode.Execute(null);
             await WaitForSubmitAsync(false);
             Check(!model.CanSubmit && ((TextBlock)view.FindName("PasswordHint")).Visibility == Visibility.Visible,
@@ -125,6 +160,7 @@ public sealed partial class ProfilePicker
             password.Password = "1234567🌙";
             await WaitForSubmitAsync(true);
             Check(model.CanSubmit, "Eight Unicode characters enable registration");
+            DesignGallery.CheckHovers(view, "Registration", Check);
             password.Password = new string('x', 129);
             await WaitForSubmitAsync(false);
             Check(!model.CanSubmit, "A 129-character registration password is blocked");
@@ -141,6 +177,7 @@ public sealed partial class ProfilePicker
                 Check(code.IsTextSelectionEnabled && code.Text == "135790" &&
                     model.LinkLabel == UiStrings.Current[LabelKey.ActionCancel],
                     "Device code is selectable and separate from Cancel");
+                DesignGallery.CheckHovers(view, "Device link", Check);
             }
             finally { await model.StopAsync(); }
             await request;
@@ -166,6 +203,7 @@ public sealed partial class ProfilePicker
                 var name = (TextBox)dialog.FindName("ProfileName");
                 var pin = (PasswordBox)dialog.FindName("CurrentPin");
                 var save = (Button)DialogPresentation.Part(dialog, "PrimaryButton")!;
+                DesignGallery.CheckHovers(dialog, "Profile editor", Check);
                 name.Text = "New name";
                 pin.Password = "1111";
                 Invoke();

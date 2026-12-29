@@ -144,6 +144,7 @@ internal sealed partial class ProfileBrowser
                 .Select(popup => popup.Child).OfType<ProviderDialog>().Single();
             Check(((TextBlock)setup.FindName("Guidance")).Visibility == Visibility.Visible &&
                 ((Grid)setup.FindName("Summary")).Visibility == Visibility.Collapsed, "First playback explains add-on setup");
+            DesignGallery.CheckHovers(setup, "First playback setup", Check);
             Invoke((Button)DialogPresentation.Part(setup, "DialogBackdrop")!);
             await host.home.DialogClosed.WaitAsync(TimeSpan.FromSeconds(5));
             await Task.Delay(300);
@@ -162,6 +163,7 @@ internal sealed partial class ProfileBrowser
             try
             {
                 var selection = (ComboBox)dialog.FindName("Selection");
+                DesignGallery.CheckHovers(dialog, "Provider settings", Check);
                 var names = selection.Items.Cast<string>().ToArray();
                 Check(names.Distinct().Count() == 2 && names.All(n => !n.Contains("private")),
                     "Same-host configurations have distinct labels with no path or token");
@@ -170,6 +172,7 @@ internal sealed partial class ProfileBrowser
                 await Task.Delay(150);
                 Check(!selection.IsEnabled && ((TextBlock)dialog.FindName("Target")).Text.Contains(names[1])
                     && catalog.Installed.Count == 2, "Remove identifies the exact installation before changing it");
+                DesignGallery.CheckHovers(dialog, "Provider removal", Check);
                 Invoke((Button)dialog.FindName("Keep"));
                 await Task.Delay(150);
                 Check(selection.IsEnabled && catalog.Installed.Count == 2, "Cancel leaves both installations intact");

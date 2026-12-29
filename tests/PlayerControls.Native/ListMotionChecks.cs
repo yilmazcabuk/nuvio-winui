@@ -35,9 +35,16 @@ namespace Nuvio.Desktop.Streams
                 throw new InvalidOperationException("The season selector moved the results area.");
             results.Add("The results area keeps its position when the season selector loads");
             var row = (Grid)((ListViewItem)view.Choices.ContainerFromIndex(0)).ContentTemplateRoot;
+            DesignGallery.CheckHovers(view, "Stream seasons", results);
+            var size = row.ActualSize;
             view.SetRowSurface(row, true);
-            if ((row.BackgroundTransition != null) != DesktopMotion.Enabled)
+            if ((row.BackgroundTransition != null) != DesktopMotion.Enabled || !ReferenceEquals(row.Background, view.Resources["RowHover"]))
                 throw new InvalidOperationException("Unexpected hover policy.");
+            view.LeaveRow(row, null!);
+            view.UpdateLayout();
+            if (!ReferenceEquals(row.Background, view.Resources["RowSurface"]) || size != row.ActualSize)
+                throw new InvalidOperationException("A stream row shifted or stayed highlighted on exit.");
+            view.SetRowSurface(row, true);
             view.ResetRow(row, new());
             if (row.BackgroundTransition != null) throw new InvalidOperationException("Hover survived recycling.");
             results.Add("Stream choices follow the latest season and release hover feedback on recycle");
@@ -53,6 +60,7 @@ namespace Nuvio.Desktop.Streams
             view.Seasons.Visibility = Visibility.Collapsed;
             view.ShowChoices([direct, playlist]);
             view.UpdateLayout();
+            DesignGallery.CheckHovers(view, "Stream choices", results);
             var streamsTop = view.Choices.TransformToVisual(view.Panel).TransformPoint(default).Y;
             view.Search("token");
             view.UpdateLayout();
@@ -69,6 +77,7 @@ namespace Nuvio.Desktop.Streams
                 throw new InvalidOperationException("Autoplay included a hidden stream.");
             results.Add("Search follows season changes and limits autoplay to visible streams");
             view.NotifyDownload("Queued", true);
+            DesignGallery.CheckHovers(view, "Stream download notice", results);
             if (direct.CanDownload != Visibility.Visible || direct.StreamingOnly == Visibility.Visible ||
                 playlist.CanDownload == Visibility.Visible || playlist.StreamingOnly != Visibility.Visible ||
                 view.DownloadNotice.Severity != InfoBarSeverity.Success || view.OpenDownloads.Visibility != Visibility.Visible)
@@ -108,6 +117,7 @@ namespace Nuvio.Desktop.Downloads
             if (row == null || row != view.Active.ContainerFromIndex(0) || view.pending[0].Percent != 20 ||
                 !view.pending[0].Item.CanResume) throw new InvalidOperationException("Download row lost its identity or progress.");
             results.Add("Progress and status changes reuse a download row and preserve its new action");
+            DesignGallery.CheckHovers(view, "Paused download", results);
             var done = item with { Id = Guid.NewGuid(), Session = item.Session with { Title = "Finished" },
                 Status = DownloadStatus.Completed };
             view.downloads = new[] { item, done };
@@ -115,6 +125,7 @@ namespace Nuvio.Desktop.Downloads
             if (view.pending.Count != 0 || view.finished.Single().Item != done)
                 throw new InvalidOperationException("Downloads search did not filter both sections.");
             view.UpdateLayout();
+            DesignGallery.CheckHovers(view, "Completed download", results);
             view.SubmitSearch();
             if (FocusManager.GetFocusedElement(view.XamlRoot) is not Button { DataContext: DownloadRow match } || match.Item != done)
                 throw new InvalidOperationException("Enter did not focus a matching download.");
@@ -127,6 +138,7 @@ namespace Nuvio.Desktop.Downloads
             results.Add("Search filters active and completed downloads without changing the queue");
             view.Width = 376;
             view.UpdateLayout();
+            DesignGallery.CheckHovers(view, "Compact Downloads", results);
             if (view.MoreCommands.Visibility != Visibility.Visible || view.Fullscreen.Visibility != Visibility.Collapsed ||
                 view.Header.Title != UiStrings.Current[LabelKey.ComposeSettingsRootDownloadsTitle])
                 throw new InvalidOperationException("Downloads header did not adapt to a narrow window.");
@@ -135,15 +147,15 @@ namespace Nuvio.Desktop.Downloads
             if (view.MoreCommands.Visibility != Visibility.Collapsed || view.ShowFolder.Visibility != Visibility.Visible)
                 throw new InvalidOperationException("Downloads actions did not return at desktop width.");
             results.Add("Downloads exposes compact overflow and restores visible actions on resize");
-            await view.CheckInvalidFieldAsync(false);
-            await view.CheckInvalidFieldAsync(true);
+            await view.CheckInvalidFieldAsync(false, results);
+            await view.CheckInvalidFieldAsync(true, results);
             results.Add("Invalid torrent index and Usenet port keep the original draft open for correction");
             window.Content = null;
-            Cloud.CloudView.CheckSearch(profile, results);
+            await Cloud.CloudView.CheckSearchAsync(window, profile, results);
             await Servers.ServersView.CheckRetryAsync(window, results);
         }
 
-        private async Task CheckInvalidFieldAsync(bool usenet)
+        private async Task CheckInvalidFieldAsync(bool usenet, List<string> results)
         {
             var showing = usenet ? AddUsenetAsync() : AddTorrentAsync();
             var modal = dialog ?? throw new InvalidOperationException("Transfer form did not open.");
@@ -155,6 +167,7 @@ namespace Nuvio.Desktop.Downloads
                 boxes[0].Text = "Keep this title";
                 field.Text = "abc";
                 for (int i = 0; i < 80 && !field.IsLoaded; i++) await Task.Delay(25);
+                DesignGallery.CheckHovers(modal, usenet ? "Usenet form" : "Torrent form", results);
                 var button = (Button)DialogPresentation.Part(modal, "PrimaryButton")!;
                 ((IInvokeProvider)new ButtonAutomationPeer(button).GetPattern(PatternInterface.Invoke)).Invoke();
                 var message = UiStrings.Current[usenet ? LabelKey.WindowsInvalidPort : LabelKey.WindowsInvalidFileIndex];
@@ -179,14 +192,20 @@ namespace Nuvio.Desktop.Cloud
 {
     public sealed partial class CloudView
     {
-        internal static void CheckSearch(ProfileServices profile, List<string> results)
+        internal static async Task CheckSearchAsync(Window window, ProfileServices profile, List<string> results)
         {
             var view = new CloudView(profile.Cloud);
+            view.Loaded -= view.Opened; // Use the fixture listing instead of refreshing a real account.
+            var loaded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            view.Loaded += (_, _) => loaded.TrySetResult();
+            window.Content = view;
+            await loaded.Task.WaitAsync(TimeSpan.FromSeconds(5));
             var file = new CloudFile(CloudProvider.Torbox, CloudKind.File, "1", "1", "First", "Test", 100);
             var other = file with { FileId = "2", Collection = "Second", Name = "Another" };
             var listing = new Application.Cloud.CloudListing(file.Provider, true, new[] { file, other }, null,
                 new[] { file.Provider }, true, false);
             view.Render(listing);
+            DesignGallery.CheckHovers(view, "Cloud library", results);
             view.Search("SECOND");
             if (view.Files.Items.Single() is not CloudRow row || row.File != other)
                 throw new InvalidOperationException("Cloud search missed the matching folder.");
@@ -194,6 +213,7 @@ namespace Nuvio.Desktop.Cloud
             if (view.SearchText.Length != 0 || view.Files.Items.Count != 1)
                 throw new InvalidOperationException("Cached files inherited a previous folder filter.");
             view.Render(listing with { Connected = false });
+            DesignGallery.CheckHovers(view, "Connected services", results);
             if (view.SearchPlaceholder.Length != 0)
                 throw new InvalidOperationException("Search remained available in connected services.");
             results.Add("Cloud search matches folders and resets when the source changes");

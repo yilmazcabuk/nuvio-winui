@@ -12,12 +12,48 @@ namespace Nuvio.Desktop.Home;
 internal sealed class CatalogShelf(CatalogRow row) : ObservableObject
 {
     public CatalogRow Row => row;
-    public string Heading => row.Request.Catalog.Name ?? (row.Request.Catalog.Type == "series" ? UiStrings.Current[LabelKey.MediaSeries] : UiStrings.Current[LabelKey.MediaMovies]);
+    public string Heading { get; private set; } = row.Request.Catalog.Name?.Trim() is { Length: > 0 } name
+        ? name : MediaType(row);
     public ObservableCollection<TitleCard> Items { get; } = [];
     public Visibility Visible => row.Finished && Items.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
     public Visibility RetryVisible => row.Failed && !row.Loading ? Visibility.Visible : Visibility.Collapsed;
     public Visibility Loading => row.Loading ? Visibility.Visible : Visibility.Collapsed;
     public bool CanPage => row.Request.Catalog.SupportsSkip && !row.Finished && !row.Failed && !row.Loading;
+
+    private static string MediaType(CatalogRow row) =>
+        UiStrings.Current[row.Request.Catalog.Type == "series" ? LabelKey.MediaSeries : LabelKey.MediaMovies];
+
+    public static Dictionary<CatalogRow, CatalogShelf> Create(IReadOnlyList<CatalogRow> rows)
+    {
+        // Resolve names before pages arrive so Home, Discover and accessibility labels stay in sync.
+        var shelves = rows.ToDictionary(row => row, row => new CatalogShelf(row));
+        QualifyDuplicates(MediaType);
+        // Manifest paths and queries can contain account credentials.
+        QualifyDuplicates(row => Uri.TryCreate(row.Request.Manifest, UriKind.Absolute, out var uri) ? uri.Authority : "");
+
+        // Multiple configurations can share a host. Also reserve Discover's all-catalogs option.
+        var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { UiStrings.Current[LabelKey.DiscoverCatalog] };
+        foreach (var shelf in shelves.Values)
+        {
+            var heading = shelf.Heading;
+            for (var i = 2; !used.Add(shelf.Heading); i++) shelf.Heading = $"{heading} ({i})";
+        }
+        return shelves;
+
+        void QualifyDuplicates(Func<CatalogRow, string> qualifier)
+        {
+            foreach (var group in shelves.Values.GroupBy(shelf => shelf.Heading, StringComparer.OrdinalIgnoreCase))
+            {
+                if (group.Count() == 1) continue;
+                foreach (var shelf in group)
+                {
+                    var suffix = qualifier(shelf.Row);
+                    if (suffix.Length > 0 && !shelf.Heading.Equals(suffix, StringComparison.OrdinalIgnoreCase))
+                        shelf.Heading += $" · {suffix}";
+                }
+            }
+        }
+    }
 
     public void Render()
     {
@@ -130,7 +166,7 @@ internal sealed partial class HomeViewModel
             NotifySearchState();
         }
         var feed = activeFeed = new CatalogFeed(pages, installed);
-        var shelves = feed.Rows.ToDictionary(row => row, row => new CatalogShelf(row));
+        var shelves = CatalogShelf.Create(feed.Rows);
         selectedShelf = null;
         Catalogs = shelves.Values.ToArray();
         OnPropertyChanged(nameof(Catalogs));

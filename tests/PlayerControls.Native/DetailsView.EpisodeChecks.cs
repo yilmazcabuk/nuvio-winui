@@ -40,6 +40,7 @@ public sealed partial class DetailsView
             $"Season pills select the season in progress and put specials last ({pills.Length} pills, season {view.CurrentSeason})");
         check(view.FindName("ShuffleButton") == null && view.FindName("IncludeWatched") == null &&
             view.Reveal.Visibility == Visibility.Visible, "Episode options retain spoiler controls without shuffle");
+        DesignGallery.CheckHover(view.Reveal, "Hidden spoilers", check);
 
         global::Windows.Foundation.Rect Bounds(FrameworkElement element) => element.TransformToVisual(view.Episodes)
             .TransformBounds(new(0, 0, element.ActualWidth, element.ActualHeight));
@@ -70,13 +71,40 @@ public sealed partial class DetailsView
                     "Compact RTL season pills wrap without clipping");
         }
 
+        var card = (Grid)view.Cards.TryGetElement(0);
+        var play = (Button)card.FindName("EpisodePlay");
+        var art = (Grid)card.FindName("EpisodeArt");
+        check(card.Children.IndexOf(play) > card.Children.IndexOf(art) && !art.IsHitTestVisible &&
+            Bounds(play).Equals(Bounds(art)), "The episode hover layer covers the full thumbnail above the artwork");
+        DesignGallery.CheckHover(play, "Episode thumbnail", check);
+        DesignGallery.CheckHover((Button)card.FindName("EpisodeWatched"), "Episode watched action", check);
+        DesignGallery.CheckHover(view.Reveal, "Revealed spoilers", check);
+        DesignGallery.CheckHover(pills[0], "Other season", check);
+        DesignGallery.CheckHover(pills[1], "Selected season", check);
+        check(!Selection(pills[0]).IsSelected && Selection(pills[1]).IsSelected && view.CurrentSeason == 2,
+            "Hovering season pills keeps the active season");
+        var beforeHover = Bounds(card);
+        var offset = view.PageScroll.VerticalOffset;
         var top = view.Section.TransformToVisual(view.PageScroll).TransformPoint(default).Y;
         view.SetEpisodeHover(top + 2);
-        check(view.PageScroll.VerticalScrollBarVisibility is ScrollBarVisibility.Auto or ScrollBarVisibility.Visible,
-            "Hovering episodes shows the page scrollbar");
+        view.UpdateLayout();
+        check(view.PageScroll.VerticalScrollBarVisibility is ScrollBarVisibility.Auto or ScrollBarVisibility.Visible &&
+            Bounds(card).Equals(beforeHover) && view.PageScroll.VerticalOffset == offset,
+            "Hovering episodes shows the page scrollbar without moving the cards or scrolling the page");
         view.SetEpisodeHover(top - 2);
         check(view.PageScroll.VerticalScrollBarVisibility == ScrollBarVisibility.Hidden && view.PageScroll.ScrollableHeight > 0,
             "Leaving episodes hides the scrollbar while preserving vertical scrolling");
+        var bottom = view.Episodes.TransformToVisual(view.PageScroll).TransformPoint(default).Y + view.Episodes.ActualHeight;
+        view.SetEpisodeHover(bottom - 1);
+        check(view.PageScroll.VerticalScrollBarVisibility == ScrollBarVisibility.Auto, "The last episode still shows the scrollbar");
+        view.SetEpisodeHover(bottom);
+        check(view.PageScroll.VerticalScrollBarVisibility == ScrollBarVisibility.Hidden, "Credits end the episode hover region");
+        view.SetEpisodeHover(top + 2);
+        view.SetEpisodeHover(null);
+        view.UpdateLayout();
+        check(view.PageScroll.VerticalScrollBarVisibility == ScrollBarVisibility.Hidden &&
+            Bounds(card).Equals(beforeHover) && view.PageScroll.VerticalOffset == offset,
+            "Leaving the page clears episode hover without shifting the layout");
 
         view.Reveal.IsChecked = false;
         view.RevealSpoilers(view.Reveal, new());
@@ -114,6 +142,7 @@ public sealed partial class DetailsView
         view.UpdateLayout();
         check(view.Play.Visibility == Visibility.Collapsed && view.Save.FocusState != FocusState.Unfocused &&
             view.Unavailable.Visibility == Visibility.Collapsed, "Series with cards focus the sole library action and omit the generic episode chooser");
+        DesignGallery.CheckHover(view.Save, "Add series to library", check);
         var saves = 0;
         view.SaveRequested += (_, _) => saves++;
         ((IInvokeProvider)new ButtonAutomationPeer(view.Save).GetPattern(PatternInterface.Invoke)).Invoke();
@@ -187,6 +216,7 @@ public sealed partial class DetailsView
             "The library pill gets its own compact row when the facts and label cannot fit together");
         view.UpdateEntry(unplayed with { InLibrary = true });
         view.UpdateLayout();
+        DesignGallery.CheckHover(view.Save, "Saved series", check);
         check(Math.Abs(Bounds(view.Save).Top - compactTop) < 1 && view.SaveText.Text == UiStrings.Current[LabelKey.ActionSaved],
             "The Saved pill stays in the same row on small screens");
         view.titleDetails = new(title, []);
@@ -199,6 +229,6 @@ public sealed partial class DetailsView
         view.UpdateLayout();
         check(view.Play.Visibility == Visibility.Visible && view.PlayText.Text.Contains("S2 E8") &&
             Bounds(view.Play).Top >= Bounds(view.Synopsis).Bottom, "A specific episode restores the series Resume action");
-        await CheckReadOnlyActionsAsync(window, hidden, check);
+        await CheckDirectActionsAsync(window, hidden, check);
     }
 }

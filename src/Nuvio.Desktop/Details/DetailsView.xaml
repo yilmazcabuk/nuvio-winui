@@ -232,15 +232,20 @@
                             <ItemsRepeater.ItemTemplate>
                                 <DataTemplate>
                                     <Grid VerticalAlignment="Top" RowDefinitions="Auto,Auto,Auto" RowSpacing="{StaticResource SpaceS}">
-                                        <Button Style="{StaticResource SubtleAction}" Padding="0" CornerRadius="{StaticResource MediaCorner}" Background="{StaticResource PosterSurface}"
+                                        <!-- The image sets the aspect ratio. Keep it below the button's hover layer. -->
+                                        <Grid x:Name="EpisodeArt" CornerRadius="{StaticResource MediaCorner}" Background="{StaticResource PosterSurface}"
+                                              IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw">
+                                            <FontIcon Glyph="&#xE714;" FontSize="24" Foreground="{StaticResource MutedText}"/>
+                                            <Viewbox>
+                                                <art:CoverImage Width="320" Height="180" SourcePath="{Binding Thumbnail}" Obscure="{Binding Obscured}"/>
+                                            </Viewbox>
+                                        </Grid>
+                                        <Button x:Name="EpisodePlay" Style="{StaticResource SubtleAction}" Padding="0" CornerRadius="{StaticResource MediaCorner}"
                                                 HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                                VerticalAlignment="Stretch" VerticalContentAlignment="Stretch"
                                                 IsEnabled="{Binding Released}" Click="ChooseEpisode" AutomationProperties.Name="{Binding PlayLabel}"
                                                 AutomationProperties.AutomationId="{Binding AutomationId}">
                                             <Grid CornerRadius="{StaticResource MediaCorner}">
-                                                <FontIcon Glyph="&#xE714;" FontSize="24" Foreground="{StaticResource MutedText}"/>
-                                                <Viewbox>
-                                                    <art:CoverImage Width="320" Height="180" SourcePath="{Binding Thumbnail}" Obscure="{Binding Obscured}"/>
-                                                </Viewbox>
                                                 <Border HorizontalAlignment="Left" VerticalAlignment="Top" Background="{StaticResource ArtworkCaption}" CornerRadius="{StaticResource UtilityOverlayCorner}"
                                                         Padding="9,4" Margin="10">
                                                     <TextBlock Text="{Binding Number}" FontFamily="{StaticResource StrongFace}" FontSize="{StaticResource CaptionSize}" Foreground="{StaticResource PrimaryText}"/>
@@ -254,7 +259,7 @@
                                                 <TextBlock Text="{Binding Title}" Style="{StaticResource MediaTitle}"/>
                                                 <TextBlock Text="{Binding Subtitle}" Style="{StaticResource CaptionText}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
                                             </StackPanel>
-                                            <Button Grid.Column="1" Style="{StaticResource IconButton}" Click="WatchEpisode"
+                                            <Button x:Name="EpisodeWatched" Grid.Column="1" Style="{StaticResource IconButton}" Click="WatchEpisode"
                                                     AutomationProperties.AutomationId="{Binding MarkId}" Visibility="{Binding MarkVisible}"
                                                     AutomationProperties.Name="{Binding MarkLabel}" ToolTipService.ToolTip="{Binding MarkLabel}">
                                                 <FontIcon Glyph="{Binding MarkGlyph}" FontSize="18"/>

@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
+using Nuvio.Application.Catalog;
 using Nuvio.Application.Library;
 using Nuvio.Application.Localization;
 using Nuvio.Domain.Accounts;
@@ -78,8 +79,9 @@ public sealed partial class HomeView
             "A compact window can advance the featured title without motion");
         StepFeatured(FeaturedPrevious, new());
         check(model.SelectedIndex == 0, "Compact Previous restores the first title");
+        DesignGallery.CheckHovers(CompactPager, "Compact featured pager", check);
 
-        await CollectionDialog.CheckDraftAsync(model, check);
+        await CollectionDialog.CheckDraftAsync(XamlRoot, model, check);
         model.ProjectCollections();
         await profile.Settings.SaveAsync(new(RecentSearchesEnabled: true, Filter: LibraryFilter.Watched));
         await profile.Settings.RecordSearchAsync("Title 1", true);
@@ -99,6 +101,7 @@ public sealed partial class HomeView
                 $"Discover fills {width} with {columns} complete poster columns");
         }
         await CheckCatalogFilterAsync(check);
+        DesignGallery.CheckHovers(Library, "Discover", check);
         foreach (var size in new[] { (541, 339), (541, 397), (376, 339) })
         {
             Width = size.Item1;
@@ -110,6 +113,7 @@ public sealed partial class HomeView
             UpdateLayout();
             check(FilterBar.Visibility == Visibility.Visible && FilterBar.Orientation == Orientation.Vertical &&
                 Genres.ActualWidth > 0 && Genres.ActualWidth <= ResultGrid.ActualWidth, "Compact filters fit the grid");
+            if (Width == 376) DesignGallery.CheckHovers(Library, "Compact Discover filters", check);
             ShowFilters(ToggleFilters, new());
             ResultGrid.ScrollIntoView(model.Results[0], ScrollIntoViewAlignment.Leading);
             await Task.Delay(80);
@@ -125,6 +129,7 @@ public sealed partial class HomeView
         ShowPage(LibraryTab);
         UpdateLayout();
         check(model.Results.Count == 0 && ShowAll.Visibility == Visibility.Visible, "A hidden library has a reset");
+        DesignGallery.CheckHovers(Library, "Empty Library", check);
         ResetFilter(ShowAll, new());
         for (var i = 0; i < 100 && !ShowAll.IsEnabled; i++) await Task.Delay(20);
         check(model.Results.Count == 4 && profile.Settings.Current.Filter == LibraryFilter.All &&
@@ -178,24 +183,32 @@ public sealed partial class HomeView
 
     private async Task CheckCatalogFilterAsync(Action<bool, string> check)
     {
-        static CatalogShelf Shelf(string type, string name, string host = "first.test")
-        {
-            var shelf = new CatalogShelf(new(new($"https://{host}/manifest.json", new(type, name, false) { Name = name }),
-                (LibraryTitle[])[new($"{host}-{type}-{name}", type, $"{type} {name}")]));
-            shelf.Render();
-            return shelf;
-        }
+        static CatalogRow Source(string type, string name, string host = "first.test") =>
+            new(new($"https://{host}/private/manifest.json?token=secret", new(type, name, false) { Name = name }),
+                (LibraryTitle[])[new($"{host}-{type}-{name}", type, $"{type} {name}")]);
 
         var previous = model.Catalogs;
-        var rows = new[] { Shelf("movie", "Popular"), Shelf("series", "Popular"), Shelf("movie", "Featured"),
-            Shelf("series", "Featured"), Shelf("movie", "Featured", "second.test") };
+        var sources = new[] { Source("movie", "Popular"), Source("series", "Popular"), Source("movie", "Featured"),
+            Source("series", "Featured"), Source("movie", "Featured", "second.test") };
+        var rows = CatalogShelf.Create(sources).Values.ToArray();
+        var movies = UiStrings.Current[LabelKey.MediaMovies];
+        var series = UiStrings.Current[LabelKey.MediaSeries];
+        var headings = new[] { $"Popular · {movies}", $"Popular · {series}", $"Featured · {movies} · first.test",
+            $"Featured · {series}", $"Featured · {movies} · second.test" };
+        check(rows.Select(s => s.Heading).SequenceEqual(headings) && rows.Select(s => s.Row).SequenceEqual(sources),
+            "Home distinguishes movie and series shelves in provider order before loading their pages");
+        foreach (var shelf in rows) shelf.Render();
+        var other = CatalogShelf.Create(new[] { Source("movie", "Staff picks"), Source("movie", ""),
+            Source("movie", "", "first.test/alternate"), Source("series", " ") }).Values;
+        check(other.Select(s => s.Heading).SequenceEqual(new[] { "Staff picks", $"{movies} · first.test",
+            $"{movies} · first.test (2)", series }),
+            "Unique provider names survive and unnamed shelves on one host keep private manifest data hidden");
         model.SetCatalogFixture(rows);
         UpdateLayout();
         var options = Providers.Items.Select(item => item.ToString()).ToArray();
-        check(options.Length == 6 && options.Distinct().Count() == 6 &&
-              options[3]!.Contains(UiStrings.Current[LabelKey.MediaMovies]) &&
-              options[4]!.Contains(UiStrings.Current[LabelKey.MediaSeries]),
-            "Discover distinguishes repeated catalog names across media types and providers");
+        check(options.Distinct().Count() == 6 && options.Skip(1).SequenceEqual(headings) &&
+            rows.Select(s => s.Heading).SequenceEqual(headings),
+            "Home and Discover keep identical, distinct catalog labels after loading");
 
         Providers.SelectedIndex = rows.Length;
         Providers.IsDropDownOpen = true;
@@ -259,6 +272,7 @@ public sealed partial class HomeView
         Height = 680;
         UpdateLayout();
         await InvokeTool("Series");
+        DesignGallery.CheckHovers(Library, "Library", check);
         check(model.Results.Single().Name == "Title 4" && model.LibraryCount == 4,
             "Series keeps the full library count independent of displayed titles");
         await InvokeTool("Movies");
@@ -276,6 +290,7 @@ public sealed partial class HomeView
         check(model.Settings.Current.Sort == LibrarySort.TitleDescending && model.Results[0].Name == "Title 4",
             "The library uses the same saved order as Settings");
         await InvokeTool("ListMode");
+        DesignGallery.CheckHovers(Library, "Library list view", check);
         check(ResultGrid.ItemsPanelRoot is ItemsStackPanel && ResultGrid.ContainerFromIndex(0) is GridViewItem row &&
             row.ActualWidth > ResultGrid.ActualWidth * .9, "List view gives each title a full row");
         await InvokeTool("GridMode");
@@ -285,6 +300,7 @@ public sealed partial class HomeView
         check(ResultGrid.ContainerFromIndex(1) is GridViewItem second && second.ActualWidth <= ResultGrid.ActualWidth / 2 &&
             ((Button)LibraryTools.FindName("Kind")).Visibility == Visibility.Visible,
             "A compact window fits two posters and keeps the type picker accessible");
+        DesignGallery.CheckHovers(LibraryTools, "Compact Library", check);
         model.FilterLibrary("series", "Drama");
         ShowPage(SearchTab);
         query.Text = "Title 1";
@@ -324,19 +340,32 @@ internal sealed partial class HomeViewModel
 
 public sealed partial class CollectionDialog
 {
-    internal static async Task CheckDraftAsync(HomeViewModel model, Action<bool, string> check)
+    internal static async Task CheckDraftAsync(XamlRoot root, HomeViewModel model, Action<bool, string> check)
     {
         var editor = model.Collections;
         var dialog = new CollectionDialog(editor, model);
         dialog.GroupName.Text = "Weekend films";
         await dialog.SaveDraftAsync();
         await editor.LoadAsync(model.Lifetime);
-        dialog = new CollectionDialog(editor, model);
+        dialog = new CollectionDialog(editor, model) { XamlRoot = root };
         check(dialog.Group?.Name == "Weekend films" && dialog.Groups.Items.Count == 1 &&
             !((Button)dialog.GroupActions.Children[0]).IsEnabled, "Save creates a pending collection exactly once");
         dialog.FolderName.Text = "Saturday";
         dialog.AddFolder();
         dialog.Replace(dialog.Folder! with { Items = [new("folder", "movie", "Folder only")] });
+        var opened = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        dialog.Opened += (_, _) => opened.TrySetResult();
+        var showing = dialog.ShowDismissibleAsync();
+        try
+        {
+            await opened.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            DesignGallery.CheckHovers(dialog, "Collection editor", check);
+        }
+        finally
+        {
+            dialog.Hide();
+            await showing;
+        }
         await dialog.SaveDraftAsync();
         check(editor.Current.Collections.Single().Folders.Count(folder => folder.Name == "Saturday") == 1,
             "Creating a folder followed by Save keeps one copy");

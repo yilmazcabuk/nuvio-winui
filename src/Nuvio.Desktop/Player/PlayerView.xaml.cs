@@ -373,6 +373,8 @@ public sealed partial class PlayerView : UserControl, IBackTarget
         var ratio = args.NewValue / SeekSlider.Maximum;
         Played.Width = SeekTrack.ActualWidth * ratio;
         if (!_updating) SeekTo(args.NewValue);
+        // Playback ticks move the slider under a stationary pointer. Keep its chapter until exit or input.
+        if (_updating && _pointerPreview) return;
         if (_scrubbing || SeekSlider.FocusState == FocusState.Keyboard) PreviewAt(ratio);
     }
 

@@ -53,6 +53,7 @@ public sealed partial class UpdatesDialog
                     await bitmap.RenderAsync(dialog);
                     var state = $"{name}-{size.Width}";
                     await SaveImage(bitmap, Path.Combine(output.FullName, state + ".png"));
+                    DesignGallery.CheckHovers(dialog, state, results);
                     if (dialog.FlowDirection != root.FlowDirection)
                         throw new InvalidOperationException($"Wrong reading direction in {state}.");
                     if (Descendants(dialog).OfType<TextBlock>().FirstOrDefault(t => t.IsTextTrimmed) is { } clipped)

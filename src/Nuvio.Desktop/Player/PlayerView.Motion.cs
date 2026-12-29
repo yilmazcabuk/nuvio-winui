@@ -35,7 +35,9 @@ public sealed partial class PlayerView
         {
             if (button.Content is not UIElement icon) continue;
             icon.ScaleTransition = enabled ? new Vector3Transition { Duration = TimeSpan.FromMilliseconds(120) } : null;
-            if (!enabled) icon.Scale = Vector3.One;
+            // The pointer can already be over a button when animations are re-enabled.
+            if (enabled) UpdateIconScale(button, button.IsPointerOver, button.IsPressed);
+            else icon.Scale = Vector3.One;
         }
 
         ScalarKeyFrameAnimation Fade(int millis, float from, float to)
@@ -95,16 +97,20 @@ public sealed partial class PlayerView
             button.RegisterPropertyChangedCallback(Button.IsPointerOverProperty, ScaleIcon);
         }
 
-        // Scale the contents only so a press at the edge stays inside the original hit box.
         static void ScaleIcon(DependencyObject sender, DependencyProperty property)
         {
             var button = (Button)sender;
-            if (button.Content is not UIElement { ScaleTransition: not null } icon) return;
-            float scale = button.IsPressed ? (button.Name == nameof(PlayPause) ? .91f : .94f) :
-                button.IsPointerOver ? 1.04f : 1;
-            icon.CenterPoint = new(icon.ActualSize / 2, 0);
-            icon.Scale = new(scale, scale, 1);
+            UpdateIconScale(button, button.IsPointerOver, button.IsPressed);
         }
+    }
+
+    // Scale the contents only so a press at the edge stays inside the original hit box.
+    private static void UpdateIconScale(Button button, bool pointerOver, bool pressed)
+    {
+        if (button.Content is not UIElement { ScaleTransition: not null } icon) return;
+        float scale = pressed ? (button.Name == nameof(PlayPause) ? .91f : .94f) : pointerOver ? 1.04f : 1;
+        icon.CenterPoint = new(icon.ActualSize / 2, 0);
+        icon.Scale = new(scale, scale, 1);
     }
 
     private Storyboard EnterPanel()

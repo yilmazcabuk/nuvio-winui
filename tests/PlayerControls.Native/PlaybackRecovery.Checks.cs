@@ -22,6 +22,7 @@ namespace Nuvio.Desktop.Player
                 ShowParty(WatchParty, new());
                 for (int i = 0; i < 100 && partyPanel?.IsLoaded != true; i++) await Task.Delay(25);
                 if (partyPanel?.IsLoaded != true) throw new InvalidOperationException("Watch party did not open.");
+                if (!end) DesignGallery.CheckHovers(partyPanel, "Watch party", results);
                 partyPanel.StartConfirmation(end);
                 partyDialog!.Hide();
                 for (int i = 0; i < 100 && partyDialog != null; i++) await Task.Delay(25);
@@ -127,6 +128,7 @@ namespace Nuvio.Desktop.Servers
             window.Content = view;
             await loaded.Task.WaitAsync(TimeSpan.FromSeconds(5));
             view.Search("fixture");
+            DesignGallery.CheckHovers(view, "Media servers", results);
             await view.OpenRowAsync(view.rows.Single());
             if (view.SearchText != "") throw new InvalidOperationException("Server navigation reused the parent filter.");
             var first = view.rows.Single();
@@ -134,6 +136,7 @@ namespace Nuvio.Desktop.Servers
             for (int i = 0; i < 120 && view.retry == null; i++) await Task.Delay(25);
             if (view.retry == null || view.rows.Single() != first || fixture.Cursors.Count != 2)
                 throw new InvalidOperationException("An underfilled directory should request the next page once and offer retry.");
+            DesignGallery.CheckHovers(view, "Server directory and retry", results);
             await view.retry();
             if (view.rows.Count != 2 || !ReferenceEquals(first, view.rows[0]) || view.next != null ||
                 !fixture.Cursors.SequenceEqual(new string?[] { null, "two", "two" }))

@@ -36,6 +36,8 @@ public sealed partial class DetailsView
         for (var i = 0; i < 100 && view.RetryDetails.Visibility != Visibility.Visible; i++) await Task.Delay(25);
         check(source.Requests == 2 && view.RetryDetails.Visibility == Visibility.Visible && view.RetryDetails.IsEnabled &&
             view.Status.Visibility == Visibility.Visible, "Try again appears only after automatic recovery fails");
+        view.UpdateLayout();
+        DesignGallery.CheckHover(view.RetryDetails, "Retry details", check);
         ((IInvokeProvider)new ButtonAutomationPeer(view.RetryDetails).GetPattern(PatternInterface.Invoke)).Invoke();
         for (var i = 0; i < 100 && view.RetryDetails.Visibility == Visibility.Visible; i++) await Task.Delay(25);
         check(source.Requests == 3 && view.Heading.Text == "Recovered" && view.People.Children.Count == 1 &&
@@ -50,11 +52,11 @@ public sealed partial class DetailsView
         AutomationProperties.GetName(button) == UiStrings.Current[label] &&
         ToolTipService.GetToolTip(button) as string == UiStrings.Current[label] && button.Focus(FocusState.Keyboard);
 
-    private static async Task CheckReadOnlyActionsAsync(Window window, LibraryEntry hidden, Action<bool, string> check)
+    private static async Task CheckDirectActionsAsync(Window window, LibraryEntry hidden, Action<bool, string> check)
     {
-        async Task<DetailsView> Mount(LibraryEntry entry)
+        async Task<DetailsView> Mount(LibraryEntry entry, bool editable = false)
         {
-            var page = new DetailsView(entry, editable: false) { Width = 400, Height = 640 };
+            var page = new DetailsView(entry, editable) { Width = 400, Height = 640 };
             window.Content = new Grid { Children = { page } };
             for (var i = 0; i < 100 && !page.IsLoaded; i++) await Task.Delay(25);
             page.UpdateLayout();
@@ -64,6 +66,7 @@ public sealed partial class DetailsView
         var series = await Mount(hidden);
         check(series.HasDirectAction(series.History, LabelKey.WindowsRestoreHistory),
             "A non-editable series exposes its single history action directly");
+        DesignGallery.CheckHover(series.History, "Restore series history", check);
         series.UpdateEntry(hidden with { Progress = null });
         series.UpdateLayout();
         check(series.Actions.Visibility == Visibility.Collapsed && series.More.Visibility == Visibility.Collapsed,
@@ -72,6 +75,12 @@ public sealed partial class DetailsView
         var movie = await Mount(new(new("tt1122336", "movie", "Film"), null, null));
         check(movie.Play.Visibility == Visibility.Visible && movie.HasDirectAction(movie.Watched, LabelKey.HeroMarkWatched),
             "A non-editable movie shows Mark watched directly alongside playback");
+        DesignGallery.CheckHover(movie.Watched, "Mark movie watched", check);
+
+        var unsupported = await Mount(new(new("unknown", "radio", "Radio"), null, null), editable: true);
+        check(unsupported.Unavailable.Visibility == Visibility.Visible && unsupported.RemoveUnavailable.Visibility == Visibility.Visible &&
+            unsupported.Actions.Visibility == Visibility.Collapsed, "Library removal is independent of playback");
+        DesignGallery.CheckHover(unsupported.RemoveUnavailable, "Remove unavailable title", check);
     }
 
     private void CheckDetailActions(Action<bool, string> check)
@@ -87,6 +96,7 @@ public sealed partial class DetailsView
             var contentHeight = Info.ActualHeight - Actions.ActualHeight;
             MoreActions(More, new());
             UpdateLayout();
+            DesignGallery.CheckHovers(Actions, $"Movie actions at {width}", check);
             check(Watched.FocusState == FocusState.Keyboard, $"Keyboard activation focuses the first action at {width}");
             check(new[] { History, Watched, Save, More }.All(button =>
                     ToolTipService.GetToolTip(button) is string { Length: > 0 } label && label == AutomationProperties.GetName(button)) &&
@@ -119,8 +129,5 @@ public sealed partial class DetailsView
             AutomationProperties.GetName(Play) == PlayText.Text, "Setup label survives entry changes");
         SetNeedsProvider(false);
         check(PlayText.Text == UiStrings.Current[LabelKey.ActionPlay], "A configured movie plays normally");
-        var unsupported = new DetailsView(new(new("unknown", "radio", "Radio"), null, null), true);
-        check(unsupported.Unavailable.Visibility == Visibility.Visible && unsupported.RemoveUnavailable.Visibility == Visibility.Visible &&
-            unsupported.Actions.Visibility == Visibility.Collapsed, "Library removal is independent of playback");
     }
 }

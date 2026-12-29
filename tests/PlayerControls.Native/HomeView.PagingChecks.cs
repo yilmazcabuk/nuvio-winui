@@ -34,6 +34,7 @@ public sealed partial class HomeView
             var scroll = ScrollPaging.Viewport(FindRow(home.Feed)!)!;
             await Task.Delay(100);
             check(source.Paths.Count == 1, "Home does not prefetch another full shelf before horizontal scrolling");
+            DesignGallery.CheckHovers(home.Shelves, "Catalog shelf", check);
             scroll.ChangeView(scroll.ScrollableWidth - 50, null, null, true);
             await until(() => shelf.Items.Count == 48);
             check(scroll.HorizontalOffset > 0 && source.Paths.Count == 2, "Approaching the end of a shelf appends one page in place");
@@ -48,6 +49,7 @@ public sealed partial class HomeView
             await Task.Delay(100);
             check(source.Paths.Count == 3 && model.Results.Count == 48 && viewport.VerticalOffset > 0,
                 "Failed pagination keeps the current grid and waits for a retry");
+            DesignGallery.CheckHover(home.PageRetry, "Catalog page retry", check);
             home.RetryResults(home.PageRetry, new());
             await until(() => model.Results.Count == 72);
             check(ReferenceEquals(results, model.Results) && viewport.VerticalOffset > 0 &&

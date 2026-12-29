@@ -56,6 +56,7 @@ public sealed partial class CalendarView
                 new(new(new("two", "series", "Another"), null, null), new("ep2", 1, 2, "Two"), february, false)
             ];
             view.Search("example");
+            DesignGallery.CheckHovers(view, "Calendar and agenda", Check);
             Check(view.selected == february && view.Rows.Items.Single() is CalendarRow { Series: "Example" },
                 "Calendar search jumps to matching dates and filters the agenda");
             view.Search("");

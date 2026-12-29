@@ -488,12 +488,12 @@
                                     <DataTemplate>
                                         <StackPanel Visibility="{Binding Visible}" CanBeScrollAnchor="True">
                                             <Grid ColumnDefinitions="*,Auto" Margin="0,0,25,0">
-                                                <Button Click="BrowseCatalog" Style="{StaticResource SubtleAction}" Padding="0"
+                                                <Button Click="BrowseCatalog" Style="{StaticResource SubtleAction}" Padding="10,6" Margin="-10,0,0,12"
                                                         HorizontalAlignment="Left" AutomationProperties.Name="{Binding Heading}">
-                                                    <StackPanel Orientation="Horizontal" Spacing="10">
-                                                        <TextBlock Style="{StaticResource Section}" Text="{Binding Heading}" MaxWidth="300"/>
-                                                        <FontIcon Glyph="&#xE76C;" FontSize="13" Margin="0,0,0,11"/>
-                                                    </StackPanel>
+                                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                                        <TextBlock Style="{StaticResource Section}" Text="{Binding Heading}" Margin="0"/>
+                                                        <FontIcon Grid.Column="1" Glyph="&#xE76C;" FontSize="13" MirroredWhenRightToLeft="True"/>
+                                                    </Grid>
                                                 </Button>
                                                 <Grid Grid.Column="1" MinHeight="{StaticResource CommandHeight}" Margin="0,0,0,8">
                                                     <ProgressRing Width="22" Height="22" Visibility="{Binding Loading}"/>

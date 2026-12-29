@@ -200,6 +200,7 @@ public sealed partial class DesignGallery : UserControl
         }
         await Task.Delay(300);
         await view.CheckSelectionAsync(Check);
+        CheckHovers(view, "Design gallery", Check);
         Check(view.Play.ActualHeight == 48 && Math.Abs(view.Save.ActualHeight - 40) < 1 &&
             view.Editor.ActualHeight >= 40 && view.Save.CornerRadius.TopLeft == 13 &&
             view.Play.CornerRadius == view.Save.CornerRadius, "Media and utility action sizes and shared corners");

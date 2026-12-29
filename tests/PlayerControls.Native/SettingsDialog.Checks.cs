@@ -56,6 +56,7 @@ public sealed partial class SettingsDialog
                 await Task.Delay(250);
                 var close = (Button)DialogPresentation.Part(dialog, "CloseButton")!;
                 var save = (Button)DialogPresentation.Part(dialog, "PrimaryButton")!;
+                if (action == "Cancel") DesignGallery.CheckHovers(dialog, "Settings", Check);
                 Check(dialog.Rotate.IsOn && dialog.Interval.IsEnabled && dialog.PrimaryButtonText == UiStrings.Current[LabelKey.ActionSave] &&
                       dialog.CloseButtonText == UiStrings.Current[LabelKey.ActionCancel], $"Reopened preferences are unchanged before {action}");
                 dialog.Rotate.IsOn = false;
@@ -160,6 +161,8 @@ public sealed partial class SettingsDialog
                     Check(dialog.NoResults.Visibility == Visibility.Visible && dialog.sectionLinks.Length == 0 &&
                         dialog.ClearSearch.Visibility == Visibility.Visible,
                         "An unmatched setting leaves no phantom sections");
+                    dialog.UpdateLayout();
+                    DesignGallery.CheckHover(dialog.ClearSearch, "Clear settings search", Check);
                     Invoke(dialog.ClearSearch);
                     await Task.Delay(250);
                     Check(dialog.NoResults.Visibility == Visibility.Collapsed && dialog.sectionLinks.Length == 9 &&
@@ -182,6 +185,7 @@ public sealed partial class SettingsDialog
                     Invoke(dialog.TrackingLink);
                     await Task.Delay(550);
                     await ResizeWindow(540);
+                    DesignGallery.CheckHovers(dialog, "Compact settings", Check);
                     var top = dialog.TrackingSection.TransformToVisual(dialog.Preferences).TransformPoint(default).Y;
                     Check(dialog.SectionPicker.Visibility == Visibility.Visible &&
                           top >= -2 && top < dialog.Preferences.ActualHeight &&

@@ -75,6 +75,9 @@ public sealed partial class HomeView
                 host.HomeGlyph.Fill == Brush(ProfileAppearance.Contrast.HighContrast ? "SelectionForeground" : "CinematicAccent"),
                 "The selected destination uses live surface, highlight and icon brushes");
             CheckFullscreen();
+            CheckNavigationHovers("Top bar");
+            DesignGallery.CheckHover(host.Avatar, "Profile", Check);
+            DesignGallery.CheckHover(query, "Search field", Check);
             Check(host.HomeGlyph.Fill != null && host.DiscoverGlyph.Fill == null && host.LibraryGlyph.Fill == null &&
                 host.SidebarSettings.Visibility == Visibility.Collapsed && host.Avatar.SettingsItem.Visibility == Visibility.Visible,
                 "The active icon is filled and Settings is in the profile menu");
@@ -110,6 +113,27 @@ public sealed partial class HomeView
                 magnifier.Foreground == Brush(accent ? "CinematicAccent" : "SecondaryText") &&
                 DialogPresentation.Part(query, "DeleteButton") is Button { Visibility: Visibility.Visible },
                 "Focus highlights the fixed search field and typing reveals WinUI's Clear button");
+            var clear = (Button)DialogPresentation.Part(query, "DeleteButton")!;
+            var circle = (Border)DialogPresentation.Part(clear, "ClearSurface")!;
+            var glyph = (FontIcon)DialogPresentation.Part(clear, "ClearGlyph")!;
+            var hit = Bounds(clear);
+            var cross = Bounds(glyph);
+            foreach (var state in new[] { "PointerOver", "Pressed", "Normal" })
+            {
+                var changed = VisualStateManager.GoToState(clear, state, false);
+                query.UpdateLayout();
+                Check(changed && circle.Opacity == (state == "Normal" ? 0 : 1) &&
+                    circle.ActualWidth == circle.ActualHeight && circle.CornerRadius.TopLeft * 2 >= circle.ActualWidth &&
+                    circle.ActualWidth > 0 && circle.ActualWidth < Math.Min(hit.Width, hit.Height) &&
+                    Math.Abs(Center(circle).X - Center(glyph).X) <= 1 && Math.Abs(Center(circle).Y - Center(glyph).Y) <= 1 &&
+                    Bounds(clear) == hit && Bounds(glyph) == cross && query.ActualSize == idleSize,
+                    $"Search Clear keeps an inset circle, centered glyph and full hit target in {state}");
+            }
+            await Invoke(clear);
+            Check(query.Text == "" && host.SearchText == "" && query.FocusState != FocusState.Unfocused &&
+                clear.Visibility == Visibility.Collapsed, "Native Clear empties search and keeps the editor focused");
+            query.Text = "example";
+            await Settle();
             host.Full.Focus(FocusState.Programmatic);
             await Settle();
             Check(shortcut.Visibility == Visibility.Collapsed && halo.Opacity == 0 && query.ActualSize == idleSize,
@@ -151,6 +175,9 @@ public sealed partial class HomeView
             await Invoke(host.Avatar);
             Check(host.Avatar.Flyout.IsOpen && host.Avatar.SettingsItem.ActualWidth > 0,
                 "Opening the profile menu exposes Settings");
+            foreach (var item in ((MenuFlyout)host.Avatar.Flyout).Items.OfType<MenuFlyoutItem>()
+                         .Where(item => item.IsEnabled && item.Visibility == Visibility.Visible))
+                DesignGallery.CheckHover(item, $"Profile menu {item.Name}", Check);
             var settingsPeer = new MenuFlyoutItemAutomationPeer(host.Avatar.SettingsItem);
             ((IInvokeProvider)settingsPeer.GetPattern(PatternInterface.Invoke)).Invoke();
             await Settle();
@@ -205,6 +232,7 @@ public sealed partial class HomeView
                 host.SidebarSettings.Visibility == Visibility.Visible && host.Avatar.ActualWidth == 48,
                 $"Sidebar preference takes effect in place ({host.Navigation.ActualWidth})");
             CheckFullscreen();
+            CheckNavigationHovers("Sidebar");
             Check(host.HomeTab.Focus(FocusState.Keyboard) && host.HomeTab.FocusState == FocusState.Keyboard &&
                 host.HomeTab.UseSystemFocusVisuals && MarkerAligned(),
                 "Keyboard focus stays distinct from the borderless selection");
@@ -233,6 +261,7 @@ public sealed partial class HomeView
                 host.Avatar.SettingsItem.Visibility == Visibility.Visible && host.HomeLabel.Visibility == Visibility.Collapsed &&
                 host.Brand.Width == 28 && ClearOfCommands() && MarkerAligned(),
                 "Compact windows keep the mark, three targets and fullscreen separate");
+            CheckNavigationHovers("Compact bar");
             host.Width = 1024;
             await Settle();
             Check(host.Navigation.ActualWidth == SidebarWidth && host.Tabs.Orientation == Orientation.Vertical && MarkerAligned(),
@@ -262,6 +291,12 @@ public sealed partial class HomeView
             Math.Abs(Center(host.SelectionMarker).X - Center(host.active).X) <= 1 &&
             host.SelectionMarker.ActualWidth == host.active.ActualWidth &&
             host.SelectionMarker.ActualHeight == host.active.ActualHeight;
+
+        void CheckNavigationHovers(string layout)
+        {
+            DesignGallery.CheckHovers(host.Navigation, layout, Check);
+            Check(MarkerAligned(), $"{layout} keeps the marker aligned after hovering over its commands");
+        }
 
         void CheckFullscreen()
         {

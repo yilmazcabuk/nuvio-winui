@@ -16,6 +16,7 @@ public sealed partial class PlayerView
     private Point _pressOrigin;
     private bool _boostPaused;
     private bool _scrubbing;
+    private bool _pointerPreview;
     private bool _allowBoost = true;
 
     private bool CanBoost => _allowBoost && _controls != null && party?.Snapshot == null;
@@ -148,13 +149,14 @@ public sealed partial class PlayerView
     private void ShowSeekPreview(object sender, PointerRoutedEventArgs args)
     {
         if (SeekTrack.ActualWidth > 0)
-            PreviewAt(args.GetCurrentPoint(SeekTrack).Position.X / SeekTrack.ActualWidth);
+            PreviewAt(args.GetCurrentPoint(SeekTrack).Position.X / SeekTrack.ActualWidth, fromPointer: true);
     }
 
-    private void PreviewAt(double fraction)
+    private void PreviewAt(double fraction, bool fromPointer = false)
     {
         double width = SeekTrack.ActualWidth;
         if (width <= 0 || !SeekSlider.IsEnabled) return;
+        _pointerPreview = fromPointer && !_scrubbing;
         fraction = Math.Clamp(fraction, 0, 1);
         var preview = PlaybackOverlay.Preview(fraction, _player.Snapshot.Duration, _chapters);
         PreviewTime.Text = FormatTime((long)preview.Position.TotalSeconds);
@@ -169,10 +171,16 @@ public sealed partial class PlayerView
 
     private void HideSeekPreview(object sender, PointerRoutedEventArgs args)
     {
-        if (!_scrubbing && SeekSlider.FocusState != FocusState.Keyboard) ClearPreview();
+        if (_scrubbing) return;
+        if (SeekSlider.FocusState == FocusState.Keyboard) PreviewAt(SeekSlider.Value / SeekSlider.Maximum);
+        else ClearPreview();
     }
 
-    private void ClearPreview() => SeekPoint.Visibility = SeekBubble.Visibility = Visibility.Collapsed;
+    private void ClearPreview()
+    {
+        _pointerPreview = false;
+        SeekPoint.Visibility = SeekBubble.Visibility = Visibility.Collapsed;
+    }
 
     private static bool Down(VirtualKey key) =>
         (InputKeyboardSource.GetKeyStateForCurrentThread(key) & CoreVirtualKeyStates.Down) != 0;

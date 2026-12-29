@@ -40,7 +40,7 @@ public sealed partial class DetailsView
         var index = Array.FindIndex(matches, item => item.Released);
         if (index < 0 || Cards.GetOrCreateElement(index) is not Grid card) return;
         card.StartBringIntoView();
-        if (card.Children[0] is Button play) play.Focus(FocusState.Keyboard);
+        if (card.FindName("EpisodePlay") is Button play) play.Focus(FocusState.Keyboard);
     }
 
     private void FilterEpisodes()
