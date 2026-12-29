@@ -85,7 +85,7 @@
                            Style="{StaticResource CaptionText}" Foreground="{StaticResource CinematicAccent}" Margin="1,3,1,0"
                            TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{Binding Character}"/>
                 <Grid Grid.Row="3" ColumnDefinitions="*,Auto" ColumnSpacing="5" Margin="1,3,1,0">
-                    <TextBlock Text="{Binding LibraryMetadata}" Style="{StaticResource CaptionText}" Foreground="{StaticResource MutedText}"
+                    <TextBlock x:Name="PosterMetadata" Text="{Binding LibraryMetadata}" Style="{StaticResource CaptionText}" Foreground="{StaticResource MutedText}"
                                TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" Visibility="{Binding Feature.HasRating}">
                         <FontIcon Glyph="&#xE735;" FontSize="11" Foreground="{StaticResource ImdbRatingText}"/>

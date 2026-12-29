@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Nuvio.Application.Details;
@@ -12,6 +13,11 @@ using global::Windows.System;
 
 namespace Nuvio.Desktop.Home;
 
+internal sealed record FilmographyGroup(string Label, TitleCard[] Items)
+{
+    public int Count => Items.Length;
+}
+
 public sealed partial class FilmographyView : UserControl, IBackTarget, ITitleBarSearch
 {
     private readonly DetailService service;
@@ -19,6 +25,11 @@ public sealed partial class FilmographyView : UserControl, IBackTarget, ITitleBa
     private readonly Task<DetailResult> identities;
     private readonly CreditItem person;
     private readonly CancellationTokenSource lifetime = new();
+    private readonly CollectionViewSource sections = new()
+    {
+        IsSourceGrouped = true,
+        ItemsPath = new PropertyPath(nameof(FilmographyGroup.Items))
+    };
     private TitleCard[]? titles;
     private bool showCharacters;
     private ChoiceButton selected;
@@ -38,7 +49,10 @@ public sealed partial class FilmographyView : UserControl, IBackTarget, ITitleBa
         person.PropertyChanged += PersonChanged;
         selected = All;
         home.ConfigureFilmography(Titles);
-        Titles.SizeChanged += (_, _) => SizeTitles();
+        Titles.SizeChanged += (_, args) =>
+        {
+            if (args.NewSize.Width != args.PreviousSize.Width) SizeTitles();
+        };
         AutomationProperties.SetName(Titles, person.Name);
         SetFilters();
     }
@@ -99,6 +113,7 @@ public sealed partial class FilmographyView : UserControl, IBackTarget, ITitleBa
             showCharacters = results.Credits.Any(credit => credit.Character != null);
             titles = results.Credits.Select(credit => new TitleCard(new(credit.Title, null, null) { InLibrary = false })
             {
+                ShowMediaType = false,
                 Character = credit.Character,
                 CharacterLine = showCharacters ? Visibility.Visible : Visibility.Collapsed
             }).ToArray();
@@ -110,6 +125,9 @@ public sealed partial class FilmographyView : UserControl, IBackTarget, ITitleBa
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
     }
+
+    // Switching between grouped and flat sources can replace the panel at the same width.
+    private void PanelLoaded(object sender, RoutedEventArgs args) => SizeTitles();
 
     private void SizeTitles()
     {
@@ -148,8 +166,21 @@ public sealed partial class FilmographyView : UserControl, IBackTarget, ITitleBa
         var query = SearchText.Trim();
         var matches = titles.Where(card => (type == null || card.Entry.Title.CatalogType() == type) &&
             card.Name.Contains(query, StringComparison.CurrentCultureIgnoreCase)).ToArray();
-        Titles.ItemsSource = matches;
-        if (matches.Length > 0) Titles.ScrollIntoView(matches[0], ScrollIntoViewAlignment.Leading);
+        if (selected == All)
+        {
+            // The service orders credits newest first. Keep that order within each section.
+            var byType = matches.ToLookup(card => card.Entry.Title.CatalogType());
+            var groups = new List<FilmographyGroup>(2);
+            if (byType.Contains("movie")) groups.Add(new(UiStrings.Current[LabelKey.MediaMovies], byType["movie"].ToArray()));
+            if (byType.Contains("series")) groups.Add(new(UiStrings.Current[LabelKey.MediaSeries], byType["series"].ToArray()));
+            sections.Source = groups;
+            Titles.ItemsSource = sections.View;
+        }
+        else
+        {
+            Titles.ItemsSource = matches;
+            if (matches.Length > 0) Titles.ScrollIntoView(matches[0], ScrollIntoViewAlignment.Leading);
+        }
         ShowStatus(matches.Length > 0 ? "" : UiStrings.Current[LabelKey.CatalogEmptyTitle], retry: titles.Length == 0);
     }
 

@@ -7,9 +7,12 @@
     xmlns:loc="using:Nuvio.Desktop.Localization"
     Style="{StaticResource NuvioPage}" Loaded="Open" Unloaded="Leave"
     SizeChanged="Resize" PreviewKeyDown="Navigate" PointerPressed="MouseBack">
-    <Grid Background="{StaticResource Surface}">
-        <Border x:Name="Glow" IsHitTestVisible="False"/>
-        <Border Background="{StaticResource BackdropScrim}" IsHitTestVisible="False"/>
+    <Grid>
+        <Grid x:Name="Backdrop" Background="{StaticResource Surface}" IsHitTestVisible="False"
+              Margin="{Binding BackdropMargin, Source={StaticResource TitleBarLayout}}">
+            <Border x:Name="Glow"/>
+            <Border Background="{StaticResource BackdropScrim}"/>
+        </Grid>
         <Grid x:Name="Layout" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="{StaticResource SpaceL}">
             <Grid x:Name="Identity" ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpaceL}">
                 <Grid x:Name="Portrait" Width="96" Height="96" CornerRadius="48" Background="{StaticResource CinematicTint}"
@@ -39,8 +42,25 @@
                 <GridView x:Name="Titles" Margin="-8,0,-8,0" SelectionMode="None" IsItemClickEnabled="True"
                           ItemClick="OpenTitle" AutomationProperties.AutomationId="FilmographyTitles"
                           ScrollViewer.HorizontalScrollMode="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto">
+                    <GridView.GroupStyle>
+                        <GroupStyle>
+                            <GroupStyle.HeaderTemplate>
+                                <DataTemplate>
+                                    <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="{StaticResource SpaceM}">
+                                        <TextBlock Text="{Binding Label}" Style="{StaticResource SectionHeading}"
+                                                   Foreground="{StaticResource PrimaryText}" AutomationProperties.HeadingLevel="Level2"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding Count}" Style="{StaticResource SupportingText}"
+                                                   VerticalAlignment="Center"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </GroupStyle.HeaderTemplate>
+                        </GroupStyle>
+                    </GridView.GroupStyle>
                     <GridView.ItemsPanel>
-                        <ItemsPanelTemplate><ItemsWrapGrid Orientation="Horizontal"/></ItemsPanelTemplate>
+                        <ItemsPanelTemplate>
+                            <ItemsWrapGrid Orientation="Horizontal" GroupHeaderPlacement="Top" AreStickyGroupHeadersEnabled="False"
+                                           Loaded="PanelLoaded"/>
+                        </ItemsPanelTemplate>
                     </GridView.ItemsPanel>
                 </GridView>
                 <StackPanel x:Name="Message" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="{StaticResource SpaceM}">

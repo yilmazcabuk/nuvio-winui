@@ -23,6 +23,7 @@ internal class TitleCard(LibraryEntry entry)
 {
     public LibraryEntry Entry => entry;
     public string Name => entry.Title.Name;
+    public bool ShowMediaType { get; init; } = true;
     public string? Character { get; init; }
     public Visibility CharacterLine { get; init; } = Visibility.Collapsed;
     // Reserve the same height on every card, with unused space after the date.
@@ -32,6 +33,7 @@ internal class TitleCard(LibraryEntry entry)
     {
         get
         {
+            if (!ShowMediaType) return entry.Title.ReleaseInfo ?? "";
             var kind = entry.Title.CatalogType() switch
             {
                 "movie" => UiStrings.Current[LabelKey.MediaMovie],
@@ -41,8 +43,15 @@ internal class TitleCard(LibraryEntry entry)
             return string.IsNullOrWhiteSpace(entry.Title.ReleaseInfo) ? kind : $"{entry.Title.ReleaseInfo}  ·  {kind}";
         }
     }
-    public string LibraryLabel => Character != null ? $"{Name}, {Character}, {LibraryMetadata}" : entry.WasWatched
-        ? $"{Name}, {LibraryMetadata}, {UiStrings.Current[LabelKey.LibraryWatchedFilterWatched]}" : $"{Name}, {LibraryMetadata}";
+    public string LibraryLabel
+    {
+        get
+        {
+            var label = Character == null ? Name : $"{Name}, {Character}";
+            if (LibraryMetadata is { Length: > 0 } metadata) label += $", {metadata}";
+            return entry.WasWatched ? $"{label}, {UiStrings.Current[LabelKey.LibraryWatchedFilterWatched]}" : label;
+        }
+    }
     public string EpisodeLabel => entry.NextEpisode is { } next
         ? UiStrings.Current.Format(LabelKey.ComposePlayerEpisodeCodeFull, next.Season, next.Number)
         : entry.Progress?.Session is { SeasonNumber: int s, EpisodeNumber: int e }

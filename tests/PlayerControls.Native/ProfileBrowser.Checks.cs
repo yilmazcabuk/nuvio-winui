@@ -39,7 +39,14 @@ internal sealed partial class ProfileBrowser
             profile.Saved, profile.Settings, backend,
             profile.NextUp, [], null, "Fixture", profile.Tracking, profile.Collections);
         var screen = new ContentControl();
-        var overlay = new ContentControl { Visibility = Visibility.Collapsed };
+        // Match MainWindow. The viewport sets the poster widths, so a content-sized host
+        // would feed the measured width of the posters back into the next layout pass.
+        var overlay = new ContentControl
+        {
+            Visibility = Visibility.Collapsed,
+            HorizontalContentAlignment = HorizontalAlignment.Stretch,
+            VerticalContentAlignment = VerticalAlignment.Stretch
+        };
         var host = new ProfileBrowser(profile, new VideoPicker(window), screen, overlay, window.AppWindow, model, () => {}, () => {});
         var root = new Grid { Children = { screen, overlay } };
         var messages = model.Notices;

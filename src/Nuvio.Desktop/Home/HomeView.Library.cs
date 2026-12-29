@@ -58,9 +58,11 @@ public sealed partial class HomeView
         var scale = DesktopMotion.SystemSettings.TextScaleFactor;
         var columns = Math.Max(available >= 276 * scale ? 2 : 1, (int)Math.Round(available / (194 * scale)));
         var width = Math.Floor(available / columns);
-        panel.ItemWidth = width;
         var caption = 32 + Math.Ceiling(41 * scale) + (showCharacters ? 3 + Math.Ceiling(18 * scale) : 0);
-        panel.ItemHeight = Math.Max(90, Math.Round((width - 16) * 1.5) + caption);
+        var height = Math.Max(90, Math.Round((width - 16) * 1.5) + caption);
+        if (panel.ItemWidth == width && panel.ItemHeight == height) return;
+        panel.ItemWidth = width;
+        panel.ItemHeight = height;
         panel.InvalidateMeasure();
     }
 
