@@ -125,9 +125,19 @@ public sealed partial class DetailsView
             view.UpdateLayout();
             var gap = Bounds(view.Section).Top - Bounds(view.Synopsis).Bottom;
             check(view.HasDirectAction(view.Save, LabelKey.HeroAddToLibrary) &&
+                view.SaveText.Text == UiStrings.Current[LabelKey.HeroAddToLibrary] && view.SaveText.ActualWidth > 0 &&
+                view.Save.ActualHeight == DesignMetrics.Size("CommandHeight") && view.Save.ActualWidth > view.Save.ActualHeight &&
+                Bounds(view.Save).Left >= Bounds(view.Facts).Right && Bounds(view.Save).Right <= Bounds(view.Info).Right + 1 &&
                 gap is >= 0 and <= 36 && Bounds(view.Save).Bottom <= Bounds(view.Synopsis).Top &&
                 view.Hero.ActualHeight <= view.PageScroll.ViewportHeight * .65,
-                $"Series keep the direct library button beside metadata with no empty playback row at {width}");
+                $"Series fit a compact Add to library pill beside metadata with no empty playback row at {width}");
+            var synopsisTop = Bounds(view.Synopsis).Top;
+            view.UpdateEntry(unplayed with { InLibrary = true });
+            view.UpdateLayout();
+            check(view.HasDirectAction(view.Save, LabelKey.HeroRemoveFromLibrary) &&
+                view.SaveText.Text == UiStrings.Current[LabelKey.ActionSaved] && view.SaveText.ActualWidth > 0 &&
+                Math.Abs(Bounds(view.Synopsis).Top - synopsisTop) < 1 && view.PageScroll.ScrollableWidth == 0,
+                $"Saving updates the pill and its removal action without shifting the synopsis at {width}");
             view.UpdateEntry(hidden);
             view.UpdateLayout();
             check(view.More.Visibility == Visibility.Visible && !view.actionsOpen &&
@@ -140,16 +150,29 @@ public sealed partial class DetailsView
             view.UpdateLayout();
             check(Math.Abs(Bounds(view.More).Left - before.Left) < 1 &&
                 Math.Abs(Bounds(view.Synopsis).Bottom - Bounds(view.Section).Top + gap) < 1 &&
-                view.Save.ActualWidth > 0 && view.History.FocusState == FocusState.Keyboard && view.PageScroll.ScrollableWidth == 0,
+                view.SaveText.Visibility == Visibility.Collapsed && view.Save.ActualWidth == view.More.ActualWidth &&
+                view.History.FocusState == FocusState.Keyboard && view.PageScroll.ScrollableWidth == 0,
                 $"Opening series actions keeps More and the episode section in place at {width}");
             view.UpdateEntry(unplayed);
             view.UpdateLayout();
             check(view.Save.FocusState == FocusState.Keyboard && view.HasDirectAction(view.Save, LabelKey.HeroAddToLibrary) && !view.actionsOpen,
                 $"Removing an action while More is open leaves just the direct button at {width}");
         }
+        view.Width = 320;
+        view.UpdateLayout();
+        var compactTop = Bounds(view.Save).Top;
+        check(compactTop >= Bounds(view.Synopsis).Bottom && Bounds(view.Save).Bottom <= Bounds(view.Section).Top &&
+            Math.Abs(Bounds(view.Save).Left - Bounds(view.Synopsis).Left) < 1 &&
+            view.Save.ActualHeight == DesignMetrics.Size("CommandHeight") && view.PageScroll.ScrollableWidth == 0,
+            "The library pill gets its own compact row when the facts and label cannot fit together");
+        view.UpdateEntry(unplayed with { InLibrary = true });
+        view.UpdateLayout();
+        check(Math.Abs(Bounds(view.Save).Top - compactTop) < 1 && view.SaveText.Text == UiStrings.Current[LabelKey.ActionSaved],
+            "The Saved pill stays in the same row on small screens");
         view.titleDetails = new(title, []);
         view.SetNeedsProvider(true);
-        check(view.Play.Visibility == Visibility.Visible && view.PlayText.Text == UiStrings.Current[LabelKey.WindowsConnectToPlay],
+        check(view.Play.Visibility == Visibility.Visible && view.PlayText.Text == UiStrings.Current[LabelKey.WindowsConnectToPlay] &&
+            view.SaveText.Visibility == Visibility.Collapsed && view.Save.Width == view.More.Width,
             "Provider setup remains reachable for a series with no episodes");
         view.SetNeedsProvider(false);
         view.UpdateEntry(resumable);

@@ -166,6 +166,7 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         SetAction(History, HistoryIcon, IsHidden, UiStrings.Current[LabelKey.WindowsHideHistory],
             UiStrings.Current[LabelKey.WindowsRestoreHistory], "\uED1A", "\uE7B3");
         SetAction(Save, SaveIcon, entry.InLibrary, UiStrings.Current[LabelKey.HeroAddToLibrary], UiStrings.Current[LabelKey.HeroRemoveFromLibrary], "\uE710", "\uE73E");
+        SaveText.Text = UiStrings.Current[entry.InLibrary ? LabelKey.ActionSaved : LabelKey.HeroAddToLibrary];
         Unavailable.Visibility = labels.CanOpen ? Visibility.Collapsed : Visibility.Visible;
         RemoveUnavailable.Visibility = Show(!labels.CanOpen && editable && entry.InLibrary);
         if (entry.File != null)
@@ -248,20 +249,42 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
 
     private void ArrangeActions()
     {
-        // Without a playback target, put the available actions beside the title facts.
-        var inline = Play.Visibility == Visibility.Collapsed;
-        // Reserve room for all reachable commands so opening More never reflows the text.
+        var noPlayback = Play.Visibility == Visibility.Collapsed;
+        var libraryPill = noPlayback && SingleAction == Save;
+        // Keep room for the year, runtime and rating. On small screens the pill sits below
+        // the synopsis in both states, so saving a title never moves it between rows.
+        var stacked = libraryPill && Info.Width < 340;
+        var inline = noPlayback && !stacked;
+        if (SaveText.Visibility != Show(libraryPill))
+        {
+            Save.Style = (Style)Resources[libraryPill ? "LibraryPill" : "HeroAction"];
+            SaveText.Visibility = Show(libraryPill);
+            SaveIcon.FontSize = libraryPill ? 16 : 21;
+        }
+        Save.Margin = stacked ? default : More.Margin;
+        Save.MaxWidth = libraryPill && double.IsFinite(Info.Width)
+            ? stacked ? Info.Width : Info.Width / 2 - Save.Margin.Left
+            : double.PositiveInfinity;
+
+        // Measure the translated pill, or reserve all reachable icons so opening More
+        // never reflows the title facts.
         var commands = availableActions.Length + (More.Visibility == Visibility.Visible ? 1 : 0);
+        var actionWidth = commands * (More.Width + More.Margin.Left);
+        if (inline && libraryPill)
+        {
+            Save.Measure(new(double.PositiveInfinity, double.PositiveInfinity));
+            actionWidth = Save.DesiredSize.Width;
+        }
         Facts.MaxWidth = Genres.MaxWidth = inline && double.IsFinite(Info.Width) && commands > 0
-            ? Math.Max(0, Info.Width - commands * (More.Width + More.Margin.Left)) : double.PositiveInfinity;
+            ? Math.Max(0, Info.Width - actionWidth) : double.PositiveInfinity;
         Grid.SetColumnSpan(Facts, inline ? 1 : 2);
         Grid.SetColumnSpan(Genres, inline ? 1 : 2);
         Grid.SetRow(Actions, inline ? 1 : 5);
         Grid.SetRowSpan(Actions, inline ? 2 : 1);
         Grid.SetColumn(Actions, inline ? 1 : 0);
         Grid.SetColumnSpan(Actions, inline ? 1 : 2);
-        Actions.Margin = new Thickness(0, inline ? 20 : 28, 0, 0);
-        Actions.Width = inline ? double.NaN : Math.Min(520, Info.Width);
+        Actions.Margin = new Thickness(0, inline ? 20 : stacked ? 12 : 28, 0, 0);
+        Actions.Width = noPlayback ? double.NaN : Math.Min(520, Info.Width);
         bool compact = !inline && More.Visibility == Visibility.Visible && Actions.Width < 480;
         if (compact != (Grid.GetRow(SecondaryActions) == 1)) StopActionMotion();
         Grid.SetRow(SecondaryActions, compact ? 1 : 0);

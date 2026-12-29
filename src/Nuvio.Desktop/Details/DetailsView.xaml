@@ -40,6 +40,13 @@
             <Setter Property="Background" Value="{StaticResource CinematicSurface}"/>
             <Setter Property="BorderThickness" Value="1"/>
         </Style>
+        <Style x:Key="LibraryPill" TargetType="Button" BasedOn="{StaticResource HeroAction}">
+            <Setter Property="Width" Value="Auto"/>
+            <Setter Property="Height" Value="Auto"/>
+            <Setter Property="MinHeight" Value="{StaticResource CommandHeight}"/>
+            <Setter Property="CornerRadius" Value="{StaticResource RoundCorner}"/>
+            <Setter Property="Padding" Value="14,6"/>
+        </Style>
     </UserControl.Resources>
     <Grid x:Name="Scene" Margin="{Binding BackdropMargin, Source={StaticResource TitleBarLayout}}">
         <art:CoverImage x:Name="Backdrop" DecodeWidth="1920"/>
@@ -178,7 +185,12 @@
                                     </Button>
                                     <Button x:Name="Save" Style="{StaticResource HeroAction}" Click="ToggleSaved"
                                             AutomationProperties.AutomationId="DetailsSave">
-                                        <FontIcon x:Name="SaveIcon" FontSize="21"/>
+                                        <Grid ColumnDefinitions="Auto,*">
+                                            <FontIcon x:Name="SaveIcon" FontSize="21"/>
+                                            <TextBlock x:Name="SaveText" Grid.Column="1" Visibility="Collapsed"
+                                                       Margin="8,0,0,0" VerticalAlignment="Center"
+                                                       TextWrapping="Wrap" AutomationProperties.AccessibilityView="Raw"/>
+                                        </Grid>
                                     </Button>
                                 </StackPanel>
                             </Grid>
