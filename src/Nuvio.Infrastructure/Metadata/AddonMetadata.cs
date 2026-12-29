@@ -37,14 +37,17 @@ internal static partial class AddonPayload
         }
 
         var display = ReadTitle(item, title.ContentId, title.ContentType, Label(item, "name") ?? title.Name);
-        return new(display, episodes)
+        var appExtras = Value(item, "app_extras");
+        var cast = People(item, "cast").Concat(People(appExtras, "cast")).Concat(LinkedPeople(item, cast: true));
+        var directors = People(item, "director").Concat(People(item, "directors"))
+            .Concat(People(appExtras, "directors")).Concat(LinkedPeople(item, cast: false));
+        return new TitleDetails(display, episodes)
         {
             Trailer = ReadTrailer(item),
-            Cast = Names(item, "cast"), Directors = Names(item, "director"),
             Certification = Label(item, "certification"), Country = Label(item, "country"),
             OriginalTitle = Label(item, "originalTitle"), ImdbId = Label(item, "imdb_id"),
             TmdbId = Number(item, "tmdb_id", out var tmdb) && tmdb > 0 ? tmdb : null
-        };
+        }.WithCredits(cast, directors);
     }
 
     private static Trailer? ReadTrailer(JsonElement item)
@@ -69,10 +72,37 @@ internal static partial class AddonPayload
         float.TryParse(Value(item, field).ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
             && value is > 0 and <= 10 ? value : null;
 
-    private static string[] Names(JsonElement item, string key) =>
-        Value(item, key) is { ValueKind: JsonValueKind.Array } rows
-            ? rows.EnumerateArray().Where(e => e.ValueKind == JsonValueKind.String)
-                .Select(e => e.GetString()!.Trim()).Where(s => s.Length != 0 && !s.Contains("://"))
-                .Distinct().Take(24).ToArray()
-            : Label(item, key) is { } name ? [name] : [];
+    private static IEnumerable<CreditProfile> People(JsonElement item, string key)
+    {
+        var value = Value(item, key);
+        if (value.ValueKind == JsonValueKind.String)
+        {
+            foreach (var name in value.GetString()!.Split(',', 65, StringSplitOptions.TrimEntries).Take(64))
+                if (name.Length > 0 && !name.Contains("://")) yield return new(name);
+            yield break;
+        }
+
+        IEnumerable<JsonElement> rows = value.ValueKind == JsonValueKind.Array ? value.EnumerateArray() : [value];
+        foreach (var row in rows.Take(64))
+        {
+            if (row.ValueKind == JsonValueKind.String)
+            {
+                if (row.GetString()!.Trim() is { Length: > 0 } text && !text.Contains("://")) yield return new(text);
+            }
+            else if (Label(row, "name") is { } name)
+                yield return new(name, Artwork(row, "photo"), Label(row, "character"));
+        }
+    }
+
+    private static IEnumerable<CreditProfile> LinkedPeople(JsonElement item, bool cast)
+    {
+        if (Value(item, "links") is not { ValueKind: JsonValueKind.Array } links) yield break;
+        foreach (var row in links.EnumerateArray().Take(128))
+        {
+            var category = Label(row, "category")?.ToLowerInvariant();
+            if (cast ? category is not ("cast" or "actor" or "actors") : category is not ("director" or "directors"))
+                continue;
+            if (Label(row, "name") is { } name) yield return new(name, Artwork(row, "photo"), Label(row, "character"));
+        }
+    }
 }

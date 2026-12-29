@@ -10,6 +10,12 @@ The episode shelf exposes season selection, streams, watch status and progress. 
 
 The calendar includes saved or previously played series. Release instants are mapped to the local time zone on each opening. The window retains up to 60 dated episodes per series and 62 days of history, reserving space for 30 upcoming episodes. Four series refresh concurrently. The next air time plus three hours, recent activity and a capped 30-minute to 24-hour failure backoff determine retries. Manual refresh retries immediately. Failed updates retain dated episodes and mark snapshots older than 60 days. Calendar and shuffle snapshots stay local.
 
+## Credit portraits
+
+More information shows directors or series creators and up to 12 cast members. Each person appears once, with their roles or character name beneath the portrait. Details reads photos from add-on credits, including `app_extras`, and [TMDB credit profiles](https://developer.themoviedb.org/reference/movie-credits) when enrichment is enabled. The portrait keeps its size while loading and shows initials if the image is missing.
+
+For name-only credits from the public Cinemeta manifest on a numeric IMDb title, Details can send the credited name to `v3.sg.media-imdb.com`. This keyless suggestion endpoint is undocumented. A single exact person match with an image on `m.media-amazon.com` is required. Two people who share a name can still be confused if the service returns only one of them. The lookup skips private providers, localized and offline results, and Home previews. It sends no title ID, provider address or credentials. Successful URLs stay in a bounded in-memory cache for the active profile.
+
 ## Verification
 
 The focused xUnit command is

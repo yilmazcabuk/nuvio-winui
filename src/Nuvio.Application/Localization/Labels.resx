@@ -247,7 +247,7 @@
   <data name="LibraryCreateListAction" xml:space="preserve"><value>Create</value><comment>library_create_list_action</comment></data>
   <data name="MediaMovies" xml:space="preserve"><value>Movies</value><comment>media_movies</comment></data>
   <data name="MediaSeries" xml:space="preserve"><value>Series</value><comment>media_series</comment></data>
-  <data name="PersonRoleCreator" xml:space="preserve"><value>Creators</value><comment>person_role_creator</comment></data>
+  <data name="PersonRoleCreator" xml:space="preserve"><value>Creator</value><comment>person_role_creator</comment></data>
   <data name="ProfileBackgroundCustom" xml:space="preserve"><value>Custom</value><comment>profile_background_custom</comment></data>
   <data name="ProfileBackgroundNormal" xml:space="preserve"><value>Normal</value><comment>profile_background_normal</comment></data>
   <data name="ProfileChooseAvatar" xml:space="preserve"><value>Avatar</value><comment>profile_choose_avatar</comment></data>

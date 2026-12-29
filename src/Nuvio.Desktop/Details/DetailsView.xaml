@@ -8,6 +8,24 @@
     IsTabStop="True" Loaded="ViewLoaded" PreviewKeyDown="NavigateBack" PointerPressed="HandleMouseButton"
     SizeChanged="UpdateLayoutMetrics">
     <UserControl.Resources>
+        <DataTemplate x:Key="CreditTemplate">
+            <StackPanel ToolTipService.ToolTip="{Binding Label}">
+                <Grid Width="112" Height="112" CornerRadius="56" HorizontalAlignment="Center"
+                      Background="{StaticResource CinematicSurface}" AutomationProperties.AccessibilityView="Raw">
+                    <Border Background="{StaticResource CinematicTint}"/>
+                    <TextBlock Text="{Binding Initials}" FontFamily="{StaticResource StrongFace}"
+                               FontSize="{StaticResource UtilityTitleSize}" Foreground="{StaticResource CinematicAccent}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw"/>
+                    <art:CoverImage SourcePath="{Binding Photo}" DecodeWidth="240" FadeIn="True"
+                                    AutomationProperties.AccessibilityView="Raw"/>
+                    <Border CornerRadius="56" BorderThickness="1" BorderBrush="{StaticResource CinematicEdge}"/>
+                </Grid>
+                <TextBlock Text="{Binding Name}" TextAlignment="Center" Margin="0,10,0,0"
+                           Style="{StaticResource FieldLabel}" MaxLines="2" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Text="{Binding Role}" TextAlignment="Center" Margin="0,3,0,0"
+                           Style="{StaticResource CaptionText}" MaxLines="2" TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+        </DataTemplate>
         <Style x:Key="HeroAction" TargetType="Button" BasedOn="{StaticResource IconButton}">
             <Setter Property="ToolTipService.Placement" Value="Top"/>
             <Setter Property="Height" Value="{StaticResource ButtonHeight}"/>
@@ -254,7 +272,13 @@
                             </ListView.ItemTemplate>
                         </ListView>
                     </StackPanel>
-                    <TextBlock x:Name="Credits" TextWrapping="Wrap" FontSize="16" LineHeight="26" Visibility="Collapsed"/>
+                    <StackPanel x:Name="CreditSection" Spacing="{StaticResource SpaceL}" Visibility="Collapsed">
+                        <TextBlock x:Name="SeriesCreditsHeading" Text="{loc:Label Key=WindowsMoreInformation}"
+                                   Style="{StaticResource SectionHeading}" Visibility="Collapsed"/>
+                        <Grid x:Name="People" ColumnSpacing="{StaticResource SpaceM}" RowSpacing="{StaticResource SpaceXXL}"
+                              SizeChanged="PeopleSizeChanged" Visibility="Collapsed"/>
+                        <TextBlock x:Name="Credits" Style="{StaticResource SupportingText}" Visibility="Collapsed"/>
+                    </StackPanel>
                     <TextBlock x:Name="Attribution" Style="{StaticResource CaptionText}" Visibility="Collapsed"
                                Text="This product uses the TMDB API but is not endorsed or certified by TMDB."/>
                 </StackPanel>

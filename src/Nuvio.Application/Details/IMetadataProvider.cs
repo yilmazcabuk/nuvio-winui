@@ -12,6 +12,12 @@ public interface IMetadataProvider
     Task<EpisodeDetails[]?> TranslateSeasonAsync(int tmdbId, int season, CancellationToken ct);
 }
 
+public interface ICreditPortraits
+{
+    bool Supports(string manifest, string id);
+    Task<string?> FindAsync(string name, CancellationToken ct);
+}
+
 public sealed record MetadataKey(string[] Manifests, string Type, string Id, string Locale);
 
 public interface IMetadataStore

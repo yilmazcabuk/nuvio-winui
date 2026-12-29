@@ -30,6 +30,13 @@ internal static class TmdbResponse
     private static string[] Names(IEnumerable<JsonElement> rows) =>
         rows.Select(row => Text(row, "name")).OfType<string>().Distinct().Take(24).ToArray();
 
+    private static IEnumerable<CreditProfile> People(IEnumerable<JsonElement> rows)
+    {
+        foreach (var row in rows.Take(64))
+            if (Text(row, "name") is { } name)
+                yield return new(name, Image(row, "profile_path", "w185"), Text(row, "character"));
+    }
+
     internal static int? Match(JsonElement root, bool series)
     {
         var ids = Rows(root, series ? "tv_results" : "movie_results").Select(item => Number(Field(item, "id")))
@@ -43,6 +50,7 @@ internal static class TmdbResponse
         if (Number(Field(json, "id")) != expectedId || expectedImdb != null && imdb != null && expectedImdb != imdb)
             return null;
         var credits = Field(json, "credits");
+        var directors = series ? Rows(json, "created_by") : Rows(credits, "crew").Where(c => Text(c, "job") == "Director");
         var runtime = series ? Rows(json, "episode_run_time").Select(Number).FirstOrDefault() : Number(Field(json, "runtime"));
         var release = Text(json, series ? "first_air_date" : "release_date");
         var display = new LibraryTitle(title.ContentId, title.ContentType, Text(json, series ? "name" : "title") ?? "")
@@ -52,15 +60,14 @@ internal static class TmdbResponse
             Genres = Names(Rows(json, "genres")), OriginalLanguage = Text(json, "original_language"),
             Status = Text(json, "status"), ReleaseInfo = release is { Length: >= 4 } ? release[..4] : null
         };
-        return new(display, [])
+        return new TitleDetails(display, [])
         {
             Trailer = Rows(Field(json, "videos"), "results")
                 .Where(row => Text(row, "site") == "YouTube" && Text(row, "type") == "Trailer")
                 .Select(row => Trailer.YouTube(Text(row, "key"))).FirstOrDefault(item => item != null),
             Localized = true, TmdbId = expectedId, ImdbId = imdb, TmdbRating = Rating(Field(json, "vote_average")),
-            OriginalTitle = Text(json, series ? "original_name" : "original_title"), Cast = Names(Rows(credits, "cast")),
-            Directors = Names(series ? Rows(json, "created_by") : Rows(credits, "crew").Where(c => Text(c, "job") == "Director"))
-        };
+            OriginalTitle = Text(json, series ? "original_name" : "original_title")
+        }.WithCredits(People(Rows(credits, "cast")), People(directors));
     }
 
     internal static EpisodeDetails[]? Season(JsonElement root, int season)

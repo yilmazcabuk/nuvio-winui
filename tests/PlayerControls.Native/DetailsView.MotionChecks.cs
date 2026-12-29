@@ -25,9 +25,10 @@ public sealed partial class DetailsView
         using var addons = new AddonStreamProvider();
         using var client = new HttpClient();
         var root = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        var portraits = new DelayedPortraits();
         var service = new DetailService(new ProfileCatalog(new(addons), new PreviewCatalog(title)),
             new MetadataProvider(addons, client, "", ""), new ProtectedMetadataStore(root, b => b, b => b),
-            TimeProvider.System, Random.Shared);
+            TimeProvider.System, Random.Shared, portraits);
         var view = new DetailsView(new LibraryEntry(title, null, null), editable: true, service) { Width = 1024, Height = 720 };
         var loaded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         view.Loaded += (_, _) => loaded.TrySetResult();
@@ -83,6 +84,7 @@ public sealed partial class DetailsView
             CheckGradient();
             view.CheckDetailActions(Check);
             await view.CheckTitleArtworkAsync(title, Check);
+            await view.CheckCreditsAsync(title, portraits, Check);
             await CheckCatalogPreviewAsync(Check);
         }
         finally

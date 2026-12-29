@@ -66,6 +66,7 @@ public sealed partial class CoverImage : UserControl
 
     // A wordmark must fit the slot without cropping. Other artwork fills the card.
     public bool FitToBounds { get; set; }
+    public bool FadeIn { get; set; }
     internal ImageSource? Picture => _image.Source;
     public event Action<bool>? PictureChanged;
 
@@ -190,6 +191,7 @@ public sealed partial class CoverImage : UserControl
                 _image.HorizontalAlignment = portrait ? HorizontalAlignment.Right :
                     FitToBounds ? HorizontalAlignment.Left : HorizontalAlignment.Stretch;
                 _image.Source = picture;
+                if (FadeIn) DesktopMotion.Reveal(_image);
                 PictureChanged?.Invoke(true);
             }
             finally

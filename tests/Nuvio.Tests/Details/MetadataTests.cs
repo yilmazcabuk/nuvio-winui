@@ -1,3 +1,5 @@
+using Nuvio.Domain.Metadata;
+
 namespace Nuvio.Tests.Details;
 
 public sealed class MetadataTests
@@ -18,6 +20,81 @@ public sealed class MetadataTests
         Assert.Equal("50m", title.Runtime);
         Assert.Equal(8.1f, title.ImdbRating);
         Assert.Null(preview.Status);
+    }
+
+    [Fact]
+    public async Task AddonPortraitsJoinOrderedNamesAndSurviveProtectedSnapshot()
+    {
+        using var f = new MetadataFixture();
+        await f.ConnectAsync();
+        var movie = f.Title with { ContentType = "movie" };
+        f.Payload = """
+            {"meta":{"name":"Film","cast":[" Ana ","Bo",{"name":"Cy","character":"Pilot"},null],
+              "director":"Dee, Ana","app_extras":{
+                "cast":[{"name":"ANA","photo":"https://art.example/a.jpg","character":" Mayor "},
+                        {"name":"bo","photo":"https://user@art.example/private.jpg"},
+                        {"name":" cy ","photo":"https://art.example/c.jpg"},{"photo":"https://art.example/missing.jpg"}],
+                "directors":[{"name":"Dee","photo":"https://art.example/d.jpg"}]},
+              "links":[{"category":"Cast","name":"Eli"},{"category":"Director","name":"ana"}]}}
+            """;
+        var first = await f.Service().LoadAsync(movie);
+        Assert.Equal(["Ana", "Bo", "Cy", "Eli"], first.Data.Cast);
+        Assert.Equal(["Dee", "Ana"], first.Data.Directors);
+        Assert.Equal([
+            new CreditProfile("Ana", "https://art.example/a.jpg", "Mayor"),
+            new CreditProfile("Cy", "https://art.example/c.jpg", "Pilot"),
+            new CreditProfile("Dee", "https://art.example/d.jpg")
+        ], first.Data.CreditProfiles);
+        f.Payload = null;
+        var offline = await f.Service().LoadAsync(movie, refresh: true);
+        Assert.True(offline.Offline);
+        Assert.Equal(first.Data.CreditProfiles, offline.Data.CreditProfiles);
+    }
+
+    [Fact]
+    public async Task AddonCreditNamesStayBoundedAndMalformedPicturesLeaveNamesAvailable()
+    {
+        using var f = new MetadataFixture();
+        await f.ConnectAsync();
+        f.Payload = System.Text.Json.JsonSerializer.Serialize(new
+        {
+            meta = new
+            {
+                name = "Film", director = new { name = "One", photo = "file:///local.png" },
+                cast = Enumerable.Range(0, 100).Select(n => new { name = $"Actor {n}", photo = "http://art.example/plain.png" }),
+                app_extras = new { cast = false, directors = new[] { " ", "https://art.example/invalid" } }
+            }
+        });
+        var result = await f.Service().LoadAsync(f.Title with { ContentType = "movie" });
+        Assert.Equal(Enumerable.Range(0, 24).Select(n => $"Actor {n}"), result.Data.Cast);
+        Assert.Equal("One", Assert.Single(result.Data.Directors));
+        Assert.Empty(result.Data.CreditProfiles);
+    }
+
+    [Fact]
+    public async Task MovieCreditsMatchPhotosAndCharactersByNameAcrossProviders()
+    {
+        using var f = new MetadataFixture();
+        await f.ConnectAsync();
+        f.Payload = """
+            {"meta":{"name":"Film","cast":[{"name":"Ana","character":"Pilot"},{"name":"Bo","photo":"https://art.example/b.jpg"},
+                {"name":"Removed","photo":"https://art.example/old.jpg"}]}}
+            """;
+        f.Tmdb = _ => """
+            {"id":23,"credits":{"cast":[{"name":"BO","character":"Chief","profile_path":"//invalid"},
+                {"name":"Ana","profile_path":"/a.jpg"},{"name":"Cy","profile_path":"/../invalid.jpg"}],
+                "crew":[{"name":"Writer","job":"Writer","profile_path":"/w.jpg"},
+                    {"name":"Dee","job":"Director","profile_path":"/d.jpg"}]}}
+            """;
+        var movie = f.Title with { ContentId = "tmdb:23", ContentType = "movie" };
+        var result = await f.Service("en-US").LoadAsync(movie);
+        Assert.Equal(["BO", "Ana", "Cy"], result.Data.Cast);
+        Assert.Equal("Dee", Assert.Single(result.Data.Directors));
+        Assert.Equal([
+            new CreditProfile("BO", "https://art.example/b.jpg", "Chief"),
+            new CreditProfile("Ana", "https://image.tmdb.org/t/p/w185/a.jpg", "Pilot"),
+            new CreditProfile("Dee", "https://image.tmdb.org/t/p/w185/d.jpg")
+        ], result.Data.CreditProfiles);
     }
 
     [Fact]
@@ -50,6 +127,7 @@ public sealed class MetadataTests
         Assert.Equal(8.5f, first.Data.Title.ImdbRating);
         Assert.Equal(["One", "Two"], first.Data.Cast);
         Assert.Equal("Director", Assert.Single(first.Data.Directors));
+        Assert.Empty(first.Data.CreditProfiles);
         Assert.Equal(7.2f, first.Data.Episodes[0].Rating);
         Assert.True(first.Data.Episodes[1].Upcoming(f.Now));
         Assert.False(first.SaveFailed);
@@ -97,7 +175,10 @@ public sealed class MetadataTests
         {
             "/3/find/tt1234567?external_source=imdb_id" => """{"movie_results":[{"id":88}],"tv_results":[{"id":7}]}""",
             "/3/tv/7?language=fr-FR&append_to_response=credits,external_ids,videos" =>
-                """{"id":7,"name":"Série","overview":"","vote_average":8.2,"poster_path":"/poster.jpg","backdrop_path":"//example.invalid","credits":{"cast":[{"name":"Acteur"}]}}""",
+                """
+                {"id":7,"name":"Série","overview":"","vote_average":8.2,"poster_path":"/poster.jpg","backdrop_path":"//example.invalid",
+                 "credits":{"cast":[{"name":"Acteur"}]},"created_by":[{"name":"Créateur","profile_path":"/creator.jpg"}]}
+                """,
             "/3/tv/7/season/1?language=fr-FR" =>
                 """{"season_number":1,"episodes":[{"episode_number":1,"name":"Pilote","air_date":"2000-01-01"},{"episode_number":2,"name":"Unknown"}]}""",
             _ => throw new InvalidOperationException()
@@ -110,6 +191,8 @@ public sealed class MetadataTests
         Assert.Equal(f.Title.Background, result.Data.Title.Background);
         Assert.Equal("https://image.tmdb.org/t/p/w500/poster.jpg", result.Data.Title.Poster);
         Assert.Equal("Acteur", Assert.Single(result.Data.Cast));
+        Assert.Equal("Créateur", Assert.Single(result.Data.Directors));
+        Assert.Equal(new CreditProfile("Créateur", "https://image.tmdb.org/t/p/w185/creator.jpg"), Assert.Single(result.Data.CreditProfiles));
         Assert.Equal(8.2f, result.Data.TmdbRating);
         var localized = await service.SeasonAsync(result.Data, 1, false, default);
         Assert.Equal(2, localized.Episodes.Length);

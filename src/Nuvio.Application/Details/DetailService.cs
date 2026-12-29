@@ -5,10 +5,14 @@ using Nuvio.Domain.Metadata;
 namespace Nuvio.Application.Details;
 
 public sealed record DetailResult(TitleDetails Data, DateTimeOffset? FetchedAt = null,
-    bool Offline = false, bool TranslationFailed = false, bool SaveFailed = false);
+    bool Offline = false, bool TranslationFailed = false, bool SaveFailed = false)
+{
+    // Older snapshots don't identify which installed provider supplied their credits.
+    public bool? PublicCredits { get; init; }
+}
 
 public sealed partial class DetailService(ProfileCatalog catalog, IMetadataProvider provider, IMetadataStore store,
-    TimeProvider clock, Random random)
+    TimeProvider clock, Random random, ICreditPortraits? portraits = null)
 {
     public DateTimeOffset Now => clock.GetUtcNow();
     public bool TranslationsEnabled => provider.Locale.Length > 0;
@@ -41,6 +45,17 @@ public sealed partial class DetailService(ProfileCatalog catalog, IMetadataProvi
     public Task<DetailResult> LoadAsync(LibraryTitle title, bool refresh = false, CancellationToken ct = default) =>
         LoadAsync(title, Key(title), refresh, ct);
 
+    // Called only by the visible Details page. Home previews and background jobs never look people up.
+    public Task<string?> PortraitAsync(DetailResult result, string name, CancellationToken ct)
+    {
+        var data = result.Data;
+        if (portraits == null || result.PublicCredits != true || result.Offline || data.Localized ||
+            !(data.Cast.Contains(name) || data.Directors.Contains(name)) ||
+            data.CreditProfiles.Any(p => p.Photo != null && p.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
+            return Task.FromResult<string?>(null);
+        return portraits.FindAsync(name, ct);
+    }
+
     private async Task<DetailResult> LoadAsync(LibraryTitle title, MetadataKey key, bool refresh, CancellationToken ct)
     {
         var fallback = new TitleDetails(title, []);
@@ -56,17 +71,22 @@ public sealed partial class DetailService(ProfileCatalog catalog, IMetadataProvi
             else
             {
                 cached = cached with { Data = fallback.Overlay(cached.Data) };
-                if (!refresh && !cached.TranslationFailed && cached.FetchedAt > Now.AddHours(-6)) return cached;
+                var needsProfiles = cached.PublicCredits == null &&
+                    (cached.Data.Cast.Length > 0 || cached.Data.Directors.Length > 0) &&
+                    (TranslationsEnabled || key.Manifests.Any(m => portraits?.Supports(m, key.Id) == true));
+                if (!refresh && !needsProfiles && !cached.TranslationFailed && cached.FetchedAt > Now.AddHours(-6)) return cached;
             }
         }
 
         TitleDetails? fetched = null;
+        bool publicCredits = false;
         foreach (var manifest in key.Manifests)
         {
             ct.ThrowIfCancellationRequested();
             var next = await provider.FetchAsync(manifest, title, ct).ConfigureAwait(false);
             if (next == null || next.Title.CatalogKey() != title.CatalogKey()) continue;
             fetched = next;
+            publicCredits = portraits?.Supports(manifest, key.Id) == true;
             if (key.Type == "movie" || next.Episodes.Length > 0) break;
         }
 
@@ -87,7 +107,7 @@ public sealed partial class DetailService(ProfileCatalog catalog, IMetadataProvi
                 : new(data, Offline: key.Manifests.Length != 0, TranslationFailed: translationFailed);
         if (translationFailed && cached is { Data.Localized: true })
             return new(data, TranslationFailed: true);
-        var result = new DetailResult(data, Now, TranslationFailed: translationFailed);
+        var result = new DetailResult(data, Now, TranslationFailed: translationFailed) { PublicCredits = publicCredits };
         var saved = await WriteAsync(key, "title", result, ct).ConfigureAwait(false);
         return result with { SaveFailed = !saved };
     }

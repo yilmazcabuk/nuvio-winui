@@ -53,10 +53,12 @@ internal sealed class MetadataFixture : TimeProvider, IDisposable
     }
 
     public Task ConnectAsync(string name = "test") => catalog.ConnectAsync($"https://fixture.example/{name}/manifest.json");
+    public Task InstallAsync(string manifest) => catalog.InstallAsync(manifest);
 
-    public DetailService Service(string language = "", string profile = "one") => new(catalog,
+    public DetailService Service(string language = "", string profile = "one", ICreditPortraits? portraits = null) => new(catalog,
         new MetadataProvider(addons, tmdb, language == "" ? "" : "test-token", language),
-        new ProtectedMetadataStore(Path.Combine(Root, profile), DpapiProtector.Protect, DpapiProtector.Unprotect), this, new Random(121));
+        new ProtectedMetadataStore(Path.Combine(Root, profile), DpapiProtector.Protect, DpapiProtector.Unprotect), this,
+        new Random(121), portraits);
 
     public void Dispose()
     {

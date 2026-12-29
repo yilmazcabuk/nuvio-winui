@@ -8,6 +8,11 @@ public sealed record EpisodeDetails(Episode Video, string? Overview = null, floa
     public bool Upcoming(DateTimeOffset now) => Video.Released > now;
 }
 
+public sealed record CreditProfile(string Name, string? Photo = null, string? Character = null)
+{
+    public override string ToString() => Name;
+}
+
 public sealed record TitleDetails(LibraryTitle Title, EpisodeDetails[] Episodes)
 {
     public string? ImdbId { get; init; }
@@ -17,15 +22,47 @@ public sealed record TitleDetails(LibraryTitle Title, EpisodeDetails[] Episodes)
     public string? OriginalTitle { get; init; }
     public string[] Cast { get; init; } = [];
     public string[] Directors { get; init; } = [];
+    public CreditProfile[] CreditProfiles { get; init; } = [];
     public string? Country { get; init; }
     public Trailer? Trailer { get; init; }
     public string? Certification { get; init; }
+
+    // Keep the original name lists readable in saved details. A person can have both roles.
+    public TitleDetails WithCredits(IEnumerable<CreditProfile> cast, IEnumerable<CreditProfile> directors)
+    {
+        static string[] Names(CreditProfile[] rows) => rows.Select(row => row.Name.Trim())
+            .Where(name => name.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).Take(24).ToArray();
+
+        var actors = cast.ToArray();
+        var crew = directors.ToArray();
+        var castNames = Names(actors);
+        var directorNames = Names(crew);
+        return this with
+        {
+            Cast = castNames, Directors = directorNames,
+            CreditProfiles = MatchProfiles(castNames, directorNames, actors.Concat(crew))
+        };
+    }
+
+    private static CreditProfile[] MatchProfiles(string[] cast, string[] directors, IEnumerable<CreditProfile> rows)
+    {
+        var people = rows.Where(row => row != null).ToLookup(row => row.Name.Trim(), StringComparer.OrdinalIgnoreCase);
+        if (people.Count == 0) return [];
+        return cast.Concat(directors).Where(name => !string.IsNullOrWhiteSpace(name))
+            .Select(name => name.Trim()).Distinct(StringComparer.OrdinalIgnoreCase)
+            .Select(name => new CreditProfile(name,
+                people[name].Select(row => row.Photo).FirstOrDefault(value => !string.IsNullOrWhiteSpace(value)),
+                people[name].Select(row => row.Character).FirstOrDefault(value => !string.IsNullOrWhiteSpace(value))))
+            .Where(row => row.Photo != null || row.Character != null).ToArray();
+    }
 
     // IDs on the originating catalog are authoritative for both playback and history.
     // Enrichment is a display projection. Missing translations and artwork never clear good data.
     public TitleDetails Overlay(TitleDetails other)
     {
         var display = other.Title;
+        var cast = other.Cast.Length == 0 ? Cast : other.Cast;
+        var directors = other.Directors.Length == 0 ? Directors : other.Directors;
         return this with
         {
             Title = Title with
@@ -46,8 +83,8 @@ public sealed record TitleDetails(LibraryTitle Title, EpisodeDetails[] Episodes)
             ImdbId = other.ImdbId ?? ImdbId, TmdbId = other.TmdbId ?? TmdbId,
             Localized = Localized || other.Localized,
             OriginalTitle = other.OriginalTitle ?? OriginalTitle, TmdbRating = other.TmdbRating ?? TmdbRating,
-            Cast = other.Cast.Length == 0 ? Cast : other.Cast,
-            Directors = other.Directors.Length == 0 ? Directors : other.Directors,
+            Cast = cast, Directors = directors,
+            CreditProfiles = MatchProfiles(cast, directors, other.CreditProfiles.Concat(CreditProfiles)),
             Trailer = Trailer ?? other.Trailer,
             Country = other.Country ?? Country, Certification = other.Certification ?? Certification
         };

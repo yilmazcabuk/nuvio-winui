@@ -90,6 +90,7 @@ public sealed partial class DetailsView
         Supplement.Visibility = Visibility.Visible;
         Section.Text = series ? UiStrings.Current[LabelKey.ComposePlayerEpisodes] : UiStrings.Current[LabelKey.WindowsMoreInformation];
         SetDetailsBusy(true);
+        Task portraits = Task.CompletedTask;
         try
         {
             var result = await service.LoadAsync(Entry.Title, refresh, ct);
@@ -104,20 +105,15 @@ public sealed partial class DetailsView
             ShowRating(Tmdb, data.Localized);
             Attribution.Visibility = Show(data.Localized);
             TmdbScore.Text = data.TmdbRating?.ToString("0.0") ?? "";
-            Credits.Text = string.Join("\n", new[]
-            {
-                data.OriginalTitle != data.Title.Name ? data.OriginalTitle : null,
-                data.Directors.Length == 0 ? null : UiStrings.Current[series ? LabelKey.PersonRoleCreator : LabelKey.DetailsDirector] + "    " + string.Join(", ", data.Directors),
-                data.Cast.Length == 0 ? null : UiStrings.Current[LabelKey.SettingsMetaCast] + "    " + string.Join(", ", data.Cast.Take(12)),
-                string.Join("    ", new[] { data.Country, data.Certification }.OfType<string>())
-            }.Where(s => !string.IsNullOrWhiteSpace(s)));
-            Credits.Visibility = Show(Credits.Text.Length > 0);
+            var people = ShowCredits(data, series);
+            portraits = Task.WhenAll(people.Where(person => person.Photo == null)
+                .Select(person => person.LoadPhotoAsync(service, result, ct)));
             Status.Text = result.Offline ? result.FetchedAt.HasValue
                 ? "Showing saved details. Refresh to try again." : "Details unavailable. Check your provider or try again."
                 : result.SaveFailed ? "Could not save these details for offline use."
                 : result.TranslationFailed ? "Translation unavailable. Showing provider details."
                 : series && data.Episodes.Length == 0 ? "No episodes available from your providers."
-                : !series && Credits.Text.Length == 0 ? "No additional credits available." : "";
+                : !series && CreditSection.Visibility == Visibility.Collapsed ? "No additional credits available." : "";
             Status.Visibility = Show(Status.Text.Length > 0);
             seasons = data.Episodes.Select(row => row.Video.Season).Distinct().OrderBy(n => n == 0).ThenBy(n => n).ToArray();
             Episodes.Visibility = Show(seasons.Length > 0);
@@ -134,6 +130,7 @@ public sealed partial class DetailsView
         {
             if (!ct.IsCancellationRequested) SetDetailsBusy(false);
         }
+        await portraits;
     }
 
     private int? CurrentSeason => Seasons.SelectedIndex is var index && index >= 0 && index < seasons.Length ? seasons[index] : null;
