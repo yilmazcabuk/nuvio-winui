@@ -36,6 +36,16 @@ public sealed partial class UiStrings(string? languageTag)
     public string this[LabelKey key] => Lookup(Locale, key.ToString()) ?? Lookup("en", key.ToString())
         ?? throw new ArgumentOutOfRangeException(nameof(key));
 
+    public string? WatchStatus(string status) => status.Trim().ToLowerInvariant() switch
+    {
+        "watching" => this[LabelKey.LibraryStatusWatching],
+        "plantowatch" or "plan to watch" or "plan_to_watch" or "plan-to-watch" => this[LabelKey.LibraryStatusPlanToWatch],
+        "hold" or "onhold" or "on hold" or "on_hold" or "on-hold" => this[LabelKey.LibraryStatusOnHold],
+        "completed" => this[LabelKey.LibraryStatusCompleted],
+        "dropped" => this[LabelKey.LibraryStatusDropped],
+        _ => null
+    };
+
     public string Format(LabelKey key, params object[] values) =>
         Render(this[key], CultureInfo.GetCultureInfo(Locale), values);
 

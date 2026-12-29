@@ -100,7 +100,11 @@
   <data name="LibrarySortAddedDesc" xml:space="preserve"><value>Đã thêm gần đây</value></data>
   <data name="LibrarySortTitleAsc" xml:space="preserve"><value>Tên A–Z</value></data>
   <data name="LibrarySortTitleDesc" xml:space="preserve"><value>Tên Z–A</value></data>
+  <data name="LibraryStatusWatching" xml:space="preserve"><value>Đang xem</value></data>
   <data name="LibraryStatusPlanToWatch" xml:space="preserve"><value>Xem sau</value></data>
+  <data name="LibraryStatusOnHold" xml:space="preserve"><value>Tạm dừng</value></data>
+  <data name="LibraryStatusCompleted" xml:space="preserve"><value>Đã hoàn tất</value></data>
+  <data name="LibraryStatusDropped" xml:space="preserve"><value>Đã bỏ</value></data>
   <data name="LibraryWatchedFilterAll" xml:space="preserve"><value>Tất cả</value></data>
   <data name="LibraryWatchedFilterUnwatched" xml:space="preserve"><value>Chưa xem</value></data>
   <data name="LibraryWatchedFilterWatched" xml:space="preserve"><value>Đã xem</value></data>

@@ -362,7 +362,11 @@
   <data name="DownloadsResumeAll" xml:space="preserve"><value>Nastavi sve</value></data>
   <data name="DownloadsSectionDownloaded" xml:space="preserve"><value>Preuzeto</value></data>
   <data name="LibraryFilterGenre" xml:space="preserve"><value>Žanr</value></data>
+  <data name="LibraryStatusWatching" xml:space="preserve"><value>Gleda se</value></data>
   <data name="LibraryStatusPlanToWatch" xml:space="preserve"><value>Plan za gledanje</value></data>
+  <data name="LibraryStatusOnHold" xml:space="preserve"><value>Na čekanju</value></data>
+  <data name="LibraryStatusCompleted" xml:space="preserve"><value>Završeno</value></data>
+  <data name="LibraryStatusDropped" xml:space="preserve"><value>Napušteno</value></data>
   <data name="LibraryWatchedFilterAll" xml:space="preserve"><value>Svi naslovi</value></data>
   <data name="LibraryWatchedFilterUnwatched" xml:space="preserve"><value>Nepogledano</value></data>
   <data name="LibraryWatchedFilterWatched" xml:space="preserve"><value>Pogledano</value></data>

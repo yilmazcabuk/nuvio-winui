@@ -85,7 +85,13 @@ public sealed partial class TrackingPanel : UserControl
         renderedProvider = provider;
         var previousIndex = sameAccount ? Lists.SelectedIndex : -1;
         var previousLists = lists;
-        lists = [.. view.Lists, .. account.HiddenLists.Select(id => new TrackingList(id, $"{UiStrings.Current[LabelKey.SettingsHomescreenHidden]} · {id}", false, []))];
+        // Simkl's fixed list IDs are watch statuses. Other trackers can have user-named lists.
+        string? Status(string id) => provider == Tracker.Simkl ? UiStrings.Current.WatchStatus(id) : null;
+        lists = [
+            .. view.Lists.Select(list => Status(list.Id) is { } name ? list with { Name = name } : list),
+            .. account.HiddenLists.Select(id => new TrackingList(id,
+                $"{UiStrings.Current[LabelKey.SettingsHomescreenHidden]} · {Status(id) ?? id}", false, []))
+        ];
         populating = true;
         Lists.ItemsSource = lists.Select(l => l.Name).Append(UiStrings.Current[LabelKey.WindowsTrackerProgress])
             .Append(UiStrings.Current[LabelKey.LibraryWatchedFilterWatched]).ToArray();

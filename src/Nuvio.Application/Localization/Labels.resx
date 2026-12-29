@@ -106,7 +106,11 @@
   <data name="LibrarySortAddedDesc" xml:space="preserve"><value>Newest added</value><comment>library_sort_added_desc</comment></data>
   <data name="LibrarySortTitleAsc" xml:space="preserve"><value>Title A–Z</value><comment>library_sort_title_asc</comment></data>
   <data name="LibrarySortTitleDesc" xml:space="preserve"><value>Title Z–A</value><comment>library_sort_title_desc</comment></data>
+  <data name="LibraryStatusWatching" xml:space="preserve"><value>Watching</value><comment>library_status_watching</comment></data>
   <data name="LibraryStatusPlanToWatch" xml:space="preserve"><value>Plan to Watch</value><comment>library_status_plan_to_watch</comment></data>
+  <data name="LibraryStatusOnHold" xml:space="preserve"><value>On Hold</value><comment>library_status_on_hold</comment></data>
+  <data name="LibraryStatusCompleted" xml:space="preserve"><value>Completed</value><comment>library_status_completed</comment></data>
+  <data name="LibraryStatusDropped" xml:space="preserve"><value>Dropped</value><comment>library_status_dropped</comment></data>
   <data name="LibraryWatchedFilterAll" xml:space="preserve"><value>All titles</value><comment>library_watched_filter_all</comment></data>
   <data name="LibraryWatchedFilterUnwatched" xml:space="preserve"><value>Unwatched</value><comment>library_watched_filter_unwatched</comment></data>
   <data name="LibraryWatchedFilterWatched" xml:space="preserve"><value>Watched</value><comment>library_watched_filter_watched</comment></data>

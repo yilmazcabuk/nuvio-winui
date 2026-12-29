@@ -364,7 +364,11 @@
   <data name="DownloadsResumeAll" xml:space="preserve"><value>全部继续</value></data>
   <data name="DownloadsSectionDownloaded" xml:space="preserve"><value>已下载</value></data>
   <data name="LibraryFilterGenre" xml:space="preserve"><value>类型</value></data>
+  <data name="LibraryStatusWatching" xml:space="preserve"><value>观看中</value></data>
   <data name="LibraryStatusPlanToWatch" xml:space="preserve"><value>计划观看</value></data>
+  <data name="LibraryStatusOnHold" xml:space="preserve"><value>暂时搁置</value></data>
+  <data name="LibraryStatusCompleted" xml:space="preserve"><value>已完成</value></data>
+  <data name="LibraryStatusDropped" xml:space="preserve"><value>已放弃</value></data>
   <data name="LibraryWatchedFilterAll" xml:space="preserve"><value>全部影片</value></data>
   <data name="LibraryWatchedFilterUnwatched" xml:space="preserve"><value>未观看</value></data>
   <data name="LibraryWatchedFilterWatched" xml:space="preserve"><value>已观看</value></data>

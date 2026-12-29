@@ -90,7 +90,11 @@
   <data name="LibrarySortAddedDesc" xml:space="preserve"><value>Adicionados recentemente</value></data>
   <data name="LibrarySortTitleAsc" xml:space="preserve"><value>Título A–Z</value></data>
   <data name="LibrarySortTitleDesc" xml:space="preserve"><value>Título Z–A</value></data>
+  <data name="LibraryStatusWatching" xml:space="preserve"><value>A ver</value></data>
   <data name="LibraryStatusPlanToWatch" xml:space="preserve"><value>A planear ver</value></data>
+  <data name="LibraryStatusOnHold" xml:space="preserve"><value>Em espera</value></data>
+  <data name="LibraryStatusCompleted" xml:space="preserve"><value>Concluído</value></data>
+  <data name="LibraryStatusDropped" xml:space="preserve"><value>Abandonado</value></data>
   <data name="LibraryWatchedFilterAll" xml:space="preserve"><value>Todos</value></data>
   <data name="LibraryWatchedFilterUnwatched" xml:space="preserve"><value>Por ver</value></data>
   <data name="LibraryWatchedFilterWatched" xml:space="preserve"><value>Visto</value></data>

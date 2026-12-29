@@ -319,7 +319,11 @@
   <data name="LibrarySortAddedDesc" xml:space="preserve"><value>Terakhir ditambahkan</value></data>
   <data name="LibrarySortTitleAsc" xml:space="preserve"><value>Judul A–Z</value></data>
   <data name="LibrarySortTitleDesc" xml:space="preserve"><value>Judul Z–A</value></data>
+  <data name="LibraryStatusWatching" xml:space="preserve"><value>Sedang ditonton</value></data>
   <data name="LibraryStatusPlanToWatch" xml:space="preserve"><value>Rencana ditonton</value></data>
+  <data name="LibraryStatusOnHold" xml:space="preserve"><value>Ditunda</value></data>
+  <data name="LibraryStatusCompleted" xml:space="preserve"><value>Selesai</value></data>
+  <data name="LibraryStatusDropped" xml:space="preserve"><value>Dibatalkan</value></data>
   <data name="LibraryWatchedFilterAll" xml:space="preserve"><value>Semua judul</value></data>
   <data name="LibraryWatchedFilterUnwatched" xml:space="preserve"><value>Belum ditonton</value></data>
   <data name="LibraryWatchedFilterWatched" xml:space="preserve"><value>Sudah ditonton</value></data>

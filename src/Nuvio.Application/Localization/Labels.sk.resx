@@ -97,7 +97,11 @@
   <data name="LibrarySortAddedDesc" xml:space="preserve"><value>Pridané ↓</value></data>
   <data name="LibrarySortTitleAsc" xml:space="preserve"><value>Názov A-Z</value></data>
   <data name="LibrarySortTitleDesc" xml:space="preserve"><value>Názov Z-A</value></data>
+  <data name="LibraryStatusWatching" xml:space="preserve"><value>Sledujem</value></data>
   <data name="LibraryStatusPlanToWatch" xml:space="preserve"><value>Chystám sa pozerať</value></data>
+  <data name="LibraryStatusOnHold" xml:space="preserve"><value>Pozastavené</value></data>
+  <data name="LibraryStatusCompleted" xml:space="preserve"><value>Dokončené</value></data>
+  <data name="LibraryStatusDropped" xml:space="preserve"><value>Zanechané</value></data>
   <data name="LibraryWatchedFilterAll" xml:space="preserve"><value>Všetko</value></data>
   <data name="LibraryWatchedFilterUnwatched" xml:space="preserve"><value>Nepozreté</value></data>
   <data name="LibraryWatchedFilterWatched" xml:space="preserve"><value>Pozreté</value></data>

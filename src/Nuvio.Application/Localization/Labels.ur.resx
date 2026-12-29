@@ -353,7 +353,11 @@
   <data name="DownloadsResumeAll" xml:space="preserve"><value>سب دوبارہ شروع کریں</value></data>
   <data name="DownloadsSectionDownloaded" xml:space="preserve"><value>ڈاؤن لوڈ شدہ</value></data>
   <data name="LibraryFilterGenre" xml:space="preserve"><value>صنف</value></data>
+  <data name="LibraryStatusWatching" xml:space="preserve"><value>دیکھ رہے ہیں</value></data>
   <data name="LibraryStatusPlanToWatch" xml:space="preserve"><value>دیکھنے کا ارادہ</value></data>
+  <data name="LibraryStatusOnHold" xml:space="preserve"><value>روکا گیا</value></data>
+  <data name="LibraryStatusCompleted" xml:space="preserve"><value>مکمل</value></data>
+  <data name="LibraryStatusDropped" xml:space="preserve"><value>چھوڑ دیا</value></data>
   <data name="LibraryWatchedFilterAll" xml:space="preserve"><value>تمام عنوانات</value></data>
   <data name="LibraryWatchedFilterUnwatched" xml:space="preserve"><value>نہیں دیکھے گئے</value></data>
   <data name="LibraryWatchedFilterWatched" xml:space="preserve"><value>دیکھے گئے</value></data>

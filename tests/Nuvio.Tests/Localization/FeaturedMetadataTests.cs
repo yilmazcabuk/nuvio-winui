@@ -8,6 +8,23 @@ public sealed class FeaturedMetadataTests
     private static readonly UiStrings English = new("en");
 
     [Theory]
+    [InlineData("WATCHING", "Watching", "İzleniyor")]
+    [InlineData("hold", "On Hold", "Beklemede")]
+    [InlineData("ONHOLD", "On Hold", "Beklemede")]
+    [InlineData(" on_hold ", "On Hold", "Beklemede")]
+    [InlineData("On hold", "On Hold", "Beklemede")]
+    [InlineData("on-hold", "On Hold", "Beklemede")]
+    [InlineData("CoMpLeTeD", "Completed", "Tamamlandı")]
+    [InlineData("DROPPED", "Dropped", "Bırakıldı")]
+    public void WatchStatusesUseLocalizedCasingForMoviesAndSeries(string status, string english, string turkish)
+    {
+        var title = new LibraryTitle("id", "series", "Example") { Status = status };
+        Assert.Equal(english, FeaturedMetadata.From(title, English).Status);
+        Assert.Equal(turkish, FeaturedMetadata.From(title with { ContentType = "movie" }, new("tr")).Status);
+        Assert.Equal(status, title.Status);
+    }
+
+    [Theory]
     [InlineData("series", "PLANTOWATCH")]
     [InlineData("movie", "planToWatch")]
     [InlineData("series", " plan_to_watch ")]

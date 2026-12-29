@@ -362,7 +362,11 @@
   <data name="DownloadsResumeAll" xml:space="preserve"><value>அனைத்தையும் தொடர்</value></data>
   <data name="DownloadsSectionDownloaded" xml:space="preserve"><value>பதிவிறக்கியவை</value></data>
   <data name="LibraryFilterGenre" xml:space="preserve"><value>வகை</value></data>
+  <data name="LibraryStatusWatching" xml:space="preserve"><value>பார்த்துக்கொண்டிருக்கிறது</value></data>
   <data name="LibraryStatusPlanToWatch" xml:space="preserve"><value>பின்னர் பார்க்கத் திட்டம்</value></data>
+  <data name="LibraryStatusOnHold" xml:space="preserve"><value>நிறுத்தி வைத்தது</value></data>
+  <data name="LibraryStatusCompleted" xml:space="preserve"><value>முடிக்கப்பட்டது</value></data>
+  <data name="LibraryStatusDropped" xml:space="preserve"><value>கைவிடப்பட்டது</value></data>
   <data name="LibraryWatchedFilterAll" xml:space="preserve"><value>அனைத்துத் தலைப்புகள்</value></data>
   <data name="LibraryWatchedFilterUnwatched" xml:space="preserve"><value>பார்க்காதவை</value></data>
   <data name="LibraryWatchedFilterWatched" xml:space="preserve"><value>பார்த்தவை</value></data>

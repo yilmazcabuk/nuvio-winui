@@ -340,7 +340,11 @@
   <data name="DownloadsResumeAll" xml:space="preserve"><value>Возобновить всё</value></data>
   <data name="DownloadsSectionDownloaded" xml:space="preserve"><value>Загружено</value></data>
   <data name="LibraryFilterGenre" xml:space="preserve"><value>Жанр</value></data>
+  <data name="LibraryStatusWatching" xml:space="preserve"><value>Смотрю</value></data>
   <data name="LibraryStatusPlanToWatch" xml:space="preserve"><value>Буду смотреть</value></data>
+  <data name="LibraryStatusOnHold" xml:space="preserve"><value>Отложено</value></data>
+  <data name="LibraryStatusCompleted" xml:space="preserve"><value>Просмотрено</value></data>
+  <data name="LibraryStatusDropped" xml:space="preserve"><value>Брошено</value></data>
   <data name="LibraryWatchedFilterAll" xml:space="preserve"><value>Все названия</value></data>
   <data name="LibraryWatchedFilterUnwatched" xml:space="preserve"><value>Непросмотренные</value></data>
   <data name="LibraryWatchedFilterWatched" xml:space="preserve"><value>Просмотренные</value></data>

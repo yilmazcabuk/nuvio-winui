@@ -101,7 +101,11 @@
   <data name="LibrarySortAddedDesc" xml:space="preserve"><value>Legutóbb hozzáadott</value></data>
   <data name="LibrarySortTitleAsc" xml:space="preserve"><value>Cím szerint A–Z</value></data>
   <data name="LibrarySortTitleDesc" xml:space="preserve"><value>Cím szerint Z–A</value></data>
+  <data name="LibraryStatusWatching" xml:space="preserve"><value>Nézem</value></data>
   <data name="LibraryStatusPlanToWatch" xml:space="preserve"><value>Megnézendő</value></data>
+  <data name="LibraryStatusOnHold" xml:space="preserve"><value>Félretéve</value></data>
+  <data name="LibraryStatusCompleted" xml:space="preserve"><value>Befejezve</value></data>
+  <data name="LibraryStatusDropped" xml:space="preserve"><value>Félbehagyva</value></data>
   <data name="LibraryWatchedFilterAll" xml:space="preserve"><value>Összes</value></data>
   <data name="LibraryWatchedFilterUnwatched" xml:space="preserve"><value>Nem megtekintett</value></data>
   <data name="LibraryWatchedFilterWatched" xml:space="preserve"><value>Megtekintett</value></data>

@@ -99,7 +99,11 @@
   <data name="LibrarySortAddedDesc" xml:space="preserve"><value>הוספו לאחרונה</value></data>
   <data name="LibrarySortTitleAsc" xml:space="preserve"><value>כותרת א׳–ת׳</value></data>
   <data name="LibrarySortTitleDesc" xml:space="preserve"><value>כותרת ת׳–א׳</value></data>
+  <data name="LibraryStatusWatching" xml:space="preserve"><value>בצפייה</value></data>
   <data name="LibraryStatusPlanToWatch" xml:space="preserve"><value>מתוכנן לצפייה</value></data>
+  <data name="LibraryStatusOnHold" xml:space="preserve"><value>בהמתנה</value></data>
+  <data name="LibraryStatusCompleted" xml:space="preserve"><value>הושלם</value></data>
+  <data name="LibraryStatusDropped" xml:space="preserve"><value>ננטש</value></data>
   <data name="LibraryWatchedFilterAll" xml:space="preserve"><value>הכול</value></data>
   <data name="LibraryWatchedFilterUnwatched" xml:space="preserve"><value>לא נצפה</value></data>
   <data name="LibraryWatchedFilterWatched" xml:space="preserve"><value>נצפה</value></data>

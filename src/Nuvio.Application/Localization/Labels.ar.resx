@@ -364,7 +364,11 @@
   <data name="DownloadsResumeAll" xml:space="preserve"><value>استئناف الكل</value></data>
   <data name="DownloadsSectionDownloaded" xml:space="preserve"><value>تم التنزيل</value></data>
   <data name="LibraryFilterGenre" xml:space="preserve"><value>النوع</value></data>
+  <data name="LibraryStatusWatching" xml:space="preserve"><value>أشاهده</value></data>
   <data name="LibraryStatusPlanToWatch" xml:space="preserve"><value>أخطط للمشاهدة</value></data>
+  <data name="LibraryStatusOnHold" xml:space="preserve"><value>قيد الانتظار</value></data>
+  <data name="LibraryStatusCompleted" xml:space="preserve"><value>مكتمل</value></data>
+  <data name="LibraryStatusDropped" xml:space="preserve"><value>متروك</value></data>
   <data name="LibraryWatchedFilterAll" xml:space="preserve"><value>كل العناوين</value></data>
   <data name="LibraryWatchedFilterUnwatched" xml:space="preserve"><value>لم تتم مشاهدتها</value></data>
   <data name="LibraryWatchedFilterWatched" xml:space="preserve"><value>تمت مشاهدتها</value></data>

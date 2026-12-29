@@ -364,7 +364,11 @@
   <data name="DownloadsResumeAll" xml:space="preserve"><value>সব আবার চালু করুন</value></data>
   <data name="DownloadsSectionDownloaded" xml:space="preserve"><value>ডাউনলোড করা হয়েছে</value></data>
   <data name="LibraryFilterGenre" xml:space="preserve"><value>ধরন</value></data>
+  <data name="LibraryStatusWatching" xml:space="preserve"><value>দেখছেন</value></data>
   <data name="LibraryStatusPlanToWatch" xml:space="preserve"><value>দেখার পরিকল্পনা</value></data>
+  <data name="LibraryStatusOnHold" xml:space="preserve"><value>স্থগিত</value></data>
+  <data name="LibraryStatusCompleted" xml:space="preserve"><value>সম্পন্ন</value></data>
+  <data name="LibraryStatusDropped" xml:space="preserve"><value>বাদ দেওয়া হয়েছে</value></data>
   <data name="LibraryWatchedFilterAll" xml:space="preserve"><value>সব শিরোনাম</value></data>
   <data name="LibraryWatchedFilterUnwatched" xml:space="preserve"><value>দেখা হয়নি</value></data>
   <data name="LibraryWatchedFilterWatched" xml:space="preserve"><value>দেখা হয়েছে</value></data>
