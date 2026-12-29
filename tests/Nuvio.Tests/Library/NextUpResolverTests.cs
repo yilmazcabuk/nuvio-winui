@@ -294,6 +294,8 @@ public sealed partial class NextUpResolverTests
 
     private sealed class Source : IStreamProvider, IProfileCatalogStore
     {
+        public SavedCatalog Installed { get; set; } = new("provider", []);
+        public Func<string, string, IReadOnlyList<Episode>>? ProviderEpisodes { get; set; }
         public Func<string, IReadOnlyList<Episode>>? Metadata { get; set; }
         public Task Block { get; set; } = Task.CompletedTask;
         public Func<CancellationToken, Task>? OnRequest { get; set; }
@@ -301,7 +303,7 @@ public sealed partial class NextUpResolverTests
         public int Requests { get; private set; }
         public string ValidateProvider(string url) => url;
         public Task<SavedCatalog?> ReadAsync(CancellationToken ct) =>
-            Task.FromResult<SavedCatalog?>(new("provider", []));
+            Task.FromResult<SavedCatalog?>(Installed);
         public Task ReplaceAsync(SavedCatalog? catalog, CancellationToken ct) => Task.CompletedTask;
         public Task<IReadOnlyList<AddonCatalog>> CatalogsAsync(string manifest, CancellationToken ct) =>
             Task.FromResult<IReadOnlyList<AddonCatalog>>([]);
@@ -311,6 +313,7 @@ public sealed partial class NextUpResolverTests
             if (OnRequest != null) await OnRequest(ct);
             if (seriesId == "slow") await Block.WaitAsync(ct);
             if (seriesId == "broken") throw new StreamDiscoveryException("Unavailable");
+            if (ProviderEpisodes != null) return ProviderEpisodes(manifest, seriesId);
             if (Metadata != null) return Metadata(seriesId);
             return [new("new", 1, 2, "Next") { Released = Released },
                 new("reassigned", 1, 1, "First") { Thumbnail = "https://images.test/one" }];

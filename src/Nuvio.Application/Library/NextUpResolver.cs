@@ -13,12 +13,27 @@ public sealed class NextUpResolver(ProfileCatalog catalog, TimeProvider clock)
     private const int ParallelRequests = 4;
     private enum Kind { Next, Resume, Premiere }
     private readonly record struct Lookup(NextUpKey Key, Kind Kind);
-    private readonly record struct Candidate(LibraryEntry Entry, Lookup Lookup, long Activity);
-    private sealed record Result(Episode? Episode, DateTimeOffset Expires, DateTimeOffset? ReconsiderAt);
+    private readonly record struct Candidate(LibraryEntry Entry, Lookup Lookup, long Activity)
+    {
+        public Episode? SelectEpisode(IReadOnlyList<Episode> episodes, DateTimeOffset now, bool showUnaired,
+            out DateTimeOffset? reconsiderAt)
+        {
+            reconsiderAt = null;
+            var key = Lookup.Key;
+            return Lookup.Kind switch
+            {
+                Kind.Resume => new Episode(Entry.Progress!.Session.VideoId, key.Season, key.Number, "")
+                    .ResolveForResume(episodes),
+                Kind.Premiere => new Episode("", 1, 1, "").ResolveForResume(episodes),
+                _ => Entry.Completion!.Resolve(episodes, now, showUnaired, out reconsiderAt)
+            };
+        }
+    }
+    private sealed record Result(Episode? Episode, DateTimeOffset Expires, DateTimeOffset? ReconsiderAt, bool ArtworkChecked);
     private readonly object gate = new();
     private readonly Dictionary<Lookup, Result> cache = [];
     private readonly SemaphoreSlim requests = new(ParallelRequests);
-    private SavedCatalog? source;
+    private IReadOnlyList<SavedCatalog>? source;
     private (bool ShowUnaired, bool PreferFurthest) preferences;
     private long generation;
     private DateTimeOffset? nextRefresh;
@@ -30,7 +45,7 @@ public sealed class NextUpResolver(ProfileCatalog catalog, TimeProvider clock)
         {
             lock (gate)
             {
-                if (source != catalog.Current || nextRefresh == null) return null;
+                if (source != catalog.Installed || nextRefresh == null) return null;
                 var wait = nextRefresh.Value - clock.GetUtcNow() + TimeSpan.FromSeconds(1);
                 return TimeSpan.FromTicks(Math.Clamp(wait.Ticks, TimeSpan.TicksPerSecond, 6 * TimeSpan.TicksPerHour));
             }
@@ -43,19 +58,20 @@ public sealed class NextUpResolver(ProfileCatalog catalog, TimeProvider clock)
         bool showPremieres = false)
     {
         ct.ThrowIfCancellationRequested();
-        var provider = catalog.Current;
+        var installed = catalog.Installed;
         long version;
         lock (gate)
         {
             version = ++generation;
             nextRefresh = null;
-            if (provider != source) cache.Clear();
+            if (installed != source) cache.Clear();
             else if (preferences != (showUnairedNextUp, preferFurthestEpisode))
                 foreach (var key in cache.Keys.Where(k => k.Kind == Kind.Next).ToArray()) cache.Remove(key);
-            source = provider;
+            source = installed;
             preferences = (showUnairedNextUp, preferFurthestEpisode);
         }
-        if (provider == null) yield break;
+        var providers = installed.Where(p => p.Enabled && !p.SubtitleOnly).ToArray();
+        if (providers.Length == 0) yield break;
 
         var dismissed = hidden.ToHashSet();
         var candidates = Candidates(entries, preferFurthestEpisode, includeResumeArtwork)
@@ -79,7 +95,8 @@ public sealed class NextUpResolver(ProfileCatalog catalog, TimeProvider clock)
             keys.Add(key);
             Result? saved;
             lock (gate) saved = version == generation ? cache.GetValueOrDefault(key) : null;
-            if (saved == null || saved.Expires <= clock.GetUtcNow()) queue.Add(candidate);
+            if (saved == null || saved.Expires <= clock.GetUtcNow() || includeResumeArtwork && !saved.ArtworkChecked)
+                queue.Add(candidate);
             else if (Suggest(candidate, saved) is { } cached) yield return cached;
         }
         lock (gate)
@@ -87,6 +104,14 @@ public sealed class NextUpResolver(ProfileCatalog catalog, TimeProvider clock)
             if (generation != version) yield break;
             foreach (var key in cache.Keys.Where(k => !keys.Contains(k)).ToArray()) cache.Remove(key);
         }
+
+        if (queue.Count == 0) yield break;
+        // Index cached series once per shelf. A stream-only add-on can be first in the profile.
+        var series = providers.Length == 1 ? null : providers.ToDictionary(p => p,
+            p => p.Titles.Where(t => t.CatalogType() == "series").Select(t => t.ContentId).ToHashSet(StringComparer.Ordinal));
+
+        IEnumerable<SavedCatalog> ProvidersFor(string id) => series == null ? providers : providers.OrderBy(p =>
+            series[p].Contains(id) ? 0 : p.Catalogs.Any(row => row.Type == "series") ? 1 : 2);
 
         // Finish the initial shelf before starting deferred work. Keep only four live tasks,
         // so leaving Home or stopping enumeration does not enqueue the rest of the catalog.
@@ -154,7 +179,7 @@ public sealed class NextUpResolver(ProfileCatalog catalog, TimeProvider clock)
         bool Current()
         {
             ct.ThrowIfCancellationRequested();
-            return version == Volatile.Read(ref generation) && provider == catalog.Current;
+            return version == Volatile.Read(ref generation) && installed == catalog.Installed;
         }
 
         async Task<(Candidate, Result?)> LoadAsync(Candidate candidate)
@@ -163,26 +188,45 @@ public sealed class NextUpResolver(ProfileCatalog catalog, TimeProvider clock)
             await requests.WaitAsync(token).ConfigureAwait(false);
             try
             {
-                if (!Current()) return (candidate, null);
                 var entry = candidate.Entry;
-                var episodes = await catalog.Streams.EpisodesAsync(provider.Manifest, entry.Title.ContentId, token)
-                    .ConfigureAwait(false);
-                var now = clock.GetLocalNow();
-                var key = candidate.Lookup.Key;
+                Episode? next = null;
                 DateTimeOffset? reconsiderAt = null;
-                var next = candidate.Lookup.Kind switch
+                var responded = false;
+                foreach (var provider in ProvidersFor(entry.Title.ContentId))
                 {
-                    Kind.Resume => new Episode(entry.Progress!.Session.VideoId, key.Season, key.Number, "")
-                        .ResolveForResume(episodes),
-                    Kind.Premiere => new Episode("", 1, 1, "").ResolveForResume(episodes),
-                    _ => entry.Completion!.Resolve(episodes, now, showUnairedNextUp, out reconsiderAt)
-                };
+                    if (!Current()) return (candidate, null);
+                    if (provider.SubtitleOnly) continue;
+                    IReadOnlyList<Episode> episodes;
+                    try
+                    {
+                        episodes = await catalog.Streams.EpisodesAsync(provider.Manifest, entry.Title.ContentId, token)
+                            .ConfigureAwait(false);
+                    }
+                    catch (StreamDiscoveryException) { continue; }
+                    responded = true;
+                    if (episodes.Count == 0) continue;
+
+                    // Once selected, only borrow a still for that exact episode. Keep its ID, title and release.
+                    if (next != null)
+                    {
+                        if (next.ResolveForResume(episodes) is not { } other || !LibraryQuery.HasEpisodeThumbnail(entry, other))
+                            continue;
+                        next = next with { Thumbnail = other.Thumbnail };
+                        break;
+                    }
+                    next = candidate.SelectEpisode(episodes, clock.GetLocalNow(), showUnairedNextUp, out reconsiderAt);
+                    if (next == null && candidate.Lookup.Kind == Kind.Resume) continue;
+                    // A real episode list remains authoritative for Next Up ordering and unaired releases.
+                    if (next == null || !includeResumeArtwork || LibraryQuery.HasEpisodeThumbnail(entry, next)) break;
+                }
+                if (!responded) return (candidate, null);
                 // Keep the raw pilot, including future dates. Each refresh rechecks the moving window.
+                var now = clock.GetLocalNow();
                 var expires = entry.IsPremiere && next?.Released != null ? now.AddHours(12) : now.AddMinutes(5);
                 if (reconsiderAt < expires) expires = reconsiderAt.Value;
-                return (candidate, new Result(next, expires, reconsiderAt));
+                var artworkChecked = includeResumeArtwork || next == null || LibraryQuery.HasEpisodeThumbnail(entry, next);
+                return (candidate, new Result(next, expires, reconsiderAt, artworkChecked));
             }
-            catch (StreamDiscoveryException) { return (candidate, null); }
             finally { requests.Release(); }
         }
     }
@@ -200,7 +244,7 @@ public sealed class NextUpResolver(ProfileCatalog catalog, TimeProvider clock)
                 { IsCatalog: true, SeasonNumber: int season, EpisodeNumber: int episode })
             {
                 var key = new NextUpKey(entry.Title.ContentId, season, episode);
-                if (key.IsValid()) yield return new(entry, new(key, Kind.Resume), entry.ContinueAt);
+                if (key.IsValidForResume()) yield return new(entry, new(key, Kind.Resume), entry.ContinueAt);
             }
         }
     }

@@ -78,13 +78,16 @@ public static class LibraryQuery
     public static bool SeparateUpcoming(LibraryEntry entry, ContinueWatchingOrder order) =>
         order == ContinueWatchingOrder.SplitUpcoming && entry.IsUpcoming;
 
+    internal static bool HasEpisodeThumbnail(LibraryEntry entry, Episode episode) =>
+        episode.Thumbnail?.Trim() is { Length: > 0 } url &&
+        url != entry.Title.Poster?.Trim() && url != entry.Title.Background?.Trim() &&
+        url != entry.CatalogPoster?.Trim() && url != entry.CatalogBackdrop?.Trim();
+
     public static bool ShouldBlurThumbnail(LibraryEntry entry, Episode? episode, ProfileSettings settings)
     {
         if (!settings.BlurNextUp || !settings.UseEpisodeThumbnails ||
-            settings.WatchStyle == ContinueWatchingStyle.Poster || episode?.Thumbnail is not { } image)
+            settings.WatchStyle == ContinueWatchingStyle.Poster || episode == null || !HasEpisodeThumbnail(entry, episode))
             return false;
-        var url = image.Trim();
-        if (url.Length == 0 || url == entry.Title.Poster?.Trim() || url == entry.Title.Background?.Trim()) return false;
         return entry.ProgressFor(episode) is not ({ IsCompleted: true } or { Watched: not null });
     }
 

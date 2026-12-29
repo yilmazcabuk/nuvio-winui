@@ -8,7 +8,10 @@ namespace Nuvio.Domain.Playback;
 /// <summary>Dismissal follows the completed episode, independent of provider IDs or the next release.</summary>
 public readonly record struct NextUpKey(string ContentId, int Season, int Number)
 {
-    public bool IsValid() => Season > 0 && Number >= 0 && ContentId is { Length: <= 1024 } &&
+    // Specials can be resumed, but never seed a Next Up suggestion or dismissal.
+    public bool IsValid() => Season > 0 && IsValidForResume();
+
+    public bool IsValidForResume() => Season >= 0 && Number >= 0 && ContentId is { Length: <= 1024 } &&
         HistoryIdentity.SafeToken(ContentId);
 
     internal bool IsSeed() => IsValid() && ContentId.ToLowerInvariant() is not
