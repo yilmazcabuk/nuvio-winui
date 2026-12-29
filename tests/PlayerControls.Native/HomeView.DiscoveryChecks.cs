@@ -224,16 +224,14 @@ public sealed partial class HomeView
         UpdateLayout();
         double PosterTop() => ((GridViewItem)ResultGrid.ContainerFromIndex(0)).TransformToVisual(ResultGrid).TransformPoint(default).Y;
         var top = PosterTop();
-        check(NextPage.Visibility == Visibility.Visible && NextPage.IsEnabled &&
-            NextPage.TransformToVisual(ResultGrid).TransformPoint(default).Y > top,
-            "Discover offers another page below the posters");
-        LoadCatalogPage(NextPage, new());
+        check(PageRetry.Visibility == Visibility.Collapsed && !PageProgress.IsActive,
+            "Discover keeps the paging footer hidden until a page is loading or needs a retry");
+        PageProgress.Visibility = Visibility.Visible;
         UpdateLayout();
-        check(!NextPage.IsEnabled && Math.Abs(PosterTop() - top) < 1,
-            "Requesting the next catalog page keeps the first poster in place");
-        NextPage.Visibility = Visibility.Collapsed;
+        check(Math.Abs(PosterTop() - top) < 1, "Page progress keeps the first poster in place");
+        PageProgress.Visibility = Visibility.Collapsed;
         UpdateLayout();
-        check(Math.Abs(PosterTop() - top) < 1, "Removing the paging action leaves the results in place");
+        check(Math.Abs(PosterTop() - top) < 1, "Removing page progress leaves the results in place");
         ApplyFilters();
         Height = 339;
         for (int i = 0; i < rows.Length; i++)
@@ -243,7 +241,7 @@ public sealed partial class HomeView
             check(ReferenceEquals(model.Results, rows[i].Items), $"Catalog choice {i + 1} displays its own shelf");
         }
         model.SetCatalogFixture(previous);
-        check(Providers.SelectedIndex == 0 && selectedCatalog == null && NextPage.Visibility == Visibility.Collapsed,
+        check(Providers.SelectedIndex == 0 && selectedCatalog == null && PageRetry.Visibility == Visibility.Collapsed,
             "Removing the selected shelf restores all catalogs and hides paging");
     }
 

@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
@@ -14,10 +15,14 @@ namespace Nuvio.Desktop.Servers;
 public sealed partial class ServersView : UserControl, IBackTarget, ITitleBarSearch
 {
     private readonly ServerService service;
+    private readonly ScrollPaging paging;
     private ServerItem[] trail = [];
-    private readonly System.Collections.ObjectModel.ObservableCollection<ServerRow> rows = [];
+    private readonly ObservableCollection<ServerRow> rows = [];
+    private ObservableCollection<ServerRow>? matches;
+    private readonly HashSet<string> loadedCursors = new(StringComparer.Ordinal);
     private Func<Task>? retry;
     private CancellationTokenSource? work;
+    private CancellationTokenSource? pageLoad;
     private ServerIdentity? selected;
     private string? next;
     private bool editing;
@@ -32,13 +37,22 @@ public sealed partial class ServersView : UserControl, IBackTarget, ITitleBarSea
     {
         SearchText = text;
         var term = text.Trim();
-        Browser.ItemsSource = term.Length == 0 ? rows : rows.Where(row =>
-            row.Label.Contains(term, StringComparison.OrdinalIgnoreCase) ||
-            row.Info.Contains(term, StringComparison.OrdinalIgnoreCase)).ToArray();
+        matches = term.Length == 0 ? null : new(rows.Where(row => Matches(row, term)));
+        Browser.ItemsSource = matches ?? rows;
+        RefreshDirectory();
+    }
+
+    private static bool Matches(ServerRow row, string term) =>
+        row.Label.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+        row.Info.Contains(term, StringComparison.OrdinalIgnoreCase);
+
+    private void RefreshDirectory()
+    {
         SubtitlePanel.Visibility = Show(Browser.Items.Count == 0 || selected != null);
         Subheading.Text = rows.Count == 0
             ? UiStrings.Current[selected == null ? LabelKey.ServersEmpty : LabelKey.WindowsServersEmptyFolder]
             : Browser.Items.Count == 0 ? ITitleBarSearch.NoResults : selected?.ToString() ?? "";
+        if (next != null) paging.Check();
     }
 
     public void SubmitSearch()
@@ -53,6 +67,7 @@ public sealed partial class ServersView : UserControl, IBackTarget, ITitleBarSea
         JellyfinHint.Text = UiStrings.Current.Format(LabelKey.ServersAddDescription, "Jellyfin");
         EmbyHint.Text = UiStrings.Current.Format(LabelKey.ServersAddDescription, "Emby");
         Browser.ItemsSource = rows;
+        paging = new(Browser, horizontal: false, RequestPage);
         TypePicker.ItemsSource = Enum.GetNames<ServerKind>();
         TypePicker.SelectedIndex = 0;
     }
@@ -65,26 +80,33 @@ public sealed partial class ServersView : UserControl, IBackTarget, ITitleBarSea
     private void LeaveView(object sender, RoutedEventArgs args)
     {
         work?.Cancel();
+        pageLoad?.Cancel();
         ClearSecrets();
     }
 
-    private async Task RunAsync(Func<CancellationToken, Task> action, bool repeatable = true)
+    private async Task RunAsync(Func<CancellationToken, Task> action, bool repeatable = true, bool appending = false)
     {
-        if (work != null) return;
+        if (work != null || appending && pageLoad != null) return;
         using var owner = new CancellationTokenSource();
-        work = owner;
+        if (appending) pageLoad = owner;
+        else
+        {
+            // Navigation or playback takes precedence over an automatic page request.
+            work = owner;
+            pageLoad?.Cancel();
+            Focus(FocusState.Programmatic);
+            Form.IsEnabled = Browser.IsEnabled = Forget.IsEnabled = false;
+        }
         retry = null;
         var ct = owner.Token;
-        // Keep keyboard Back available while all child controls are disabled.
-        Focus(FocusState.Programmatic);
         Status.Visibility = Retry.Visibility = Visibility.Collapsed;
-        Pending.Visibility = Visibility.Visible;
-        Pending.IsIndeterminate = true;
-        Form.IsEnabled = Browser.IsEnabled = More.IsEnabled = Forget.IsEnabled = false;
+        var indicator = appending ? PagePending : Pending;
+        indicator.Visibility = Visibility.Visible;
+        indicator.IsIndeterminate = true;
         try { await action(ct); }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
-            if (repeatable && IsLoaded) OfferRetry();
+            if (!appending && repeatable && IsLoaded) OfferRetry();
         }
         catch (Exception e) when (e is ServerException or IOException or UnauthorizedAccessException or InvalidDataException)
         {
@@ -104,28 +126,33 @@ public sealed partial class ServersView : UserControl, IBackTarget, ITitleBarSea
         }
         finally
         {
-            Pending.IsIndeterminate = false;
-            Pending.Visibility = Visibility.Collapsed;
-            Form.IsEnabled = Browser.IsEnabled = More.IsEnabled = Forget.IsEnabled = true;
-            work = null;
-            if (IsLoaded && FocusState != FocusState.Unfocused)
+            indicator.IsIndeterminate = false;
+            indicator.Visibility = Visibility.Collapsed;
+            if (appending) pageLoad = null;
+            else
             {
-                if (editing) TypePicker.Focus(FocusState.Programmatic);
-                else if (Retry.Visibility == Visibility.Visible) Retry.Focus(FocusState.Programmatic);
-                else Browser.Focus(FocusState.Programmatic);
+                Form.IsEnabled = Browser.IsEnabled = Forget.IsEnabled = true;
+                work = null;
+                if (IsLoaded && FocusState != FocusState.Unfocused)
+                {
+                    if (editing) TypePicker.Focus(FocusState.Programmatic);
+                    else if (Retry.Visibility == Visibility.Visible) Retry.Focus(FocusState.Programmatic);
+                    else Browser.Focus(FocusState.Programmatic);
+                }
             }
+            if (ct.IsCancellationRequested && IsLoaded) paging.Check();
         }
 
         void OfferRetry()
         {
             // Capture the exact page or playback request. Never hold a login or replay a destructive operation.
-            retry = () => RunAsync(action);
+            retry = () => RunAsync(action, appending: appending);
             Retry.Visibility = Visibility.Visible;
         }
     }
 
     private Task LoadAsync(ServerIdentity? server, ServerItem[] path, string? cursor = null) =>
-        RunAsync(ct => BrowseAsync(server, path, cursor, ct));
+        RunAsync(ct => BrowseAsync(server, path, cursor, ct), appending: cursor != null);
 
     private async Task BrowseAsync(ServerIdentity? server, ServerItem[] path, string? cursor, CancellationToken ct)
     {
@@ -146,7 +173,9 @@ public sealed partial class ServersView : UserControl, IBackTarget, ITitleBarSea
         ct.ThrowIfCancellationRequested();
         selected = server;
         trail = path;
-        next = following;
+        if (cursor == null) loadedCursors.Clear();
+        else loadedCursors.Add(cursor);
+        next = !string.IsNullOrEmpty(following) && !loadedCursors.Contains(following) ? following : null;
         editing = false;
         Form.Visibility = Visibility.Collapsed;
         DirectoryPanel.Visibility = Visibility.Visible;
@@ -155,9 +184,19 @@ public sealed partial class ServersView : UserControl, IBackTarget, ITitleBarSea
         Header.Title = trail.LastOrDefault()?.Name ?? selected?.Name ?? UiStrings.Current[LabelKey.ComposeSettingsPageMediaServers];
         if (cursor == null) rows.Clear();
         foreach (var row in page) rows.Add(row);
-        Search(cursor == null ? "" : SearchText);
+        if (cursor == null) Search("");
+        else
+        {
+            // Extend the current filtered collection without resetting its position.
+            if (matches != null)
+            {
+                var term = SearchText.Trim();
+                foreach (var row in page)
+                    if (Matches(row, term)) matches.Add(row);
+            }
+            RefreshDirectory();
+        }
         SearchContextChanged?.Invoke();
-        More.Visibility = Show(next != null);
     }
 
     private async void Choose(object sender, ItemClickEventArgs args)
@@ -257,10 +296,11 @@ public sealed partial class ServersView : UserControl, IBackTarget, ITitleBarSea
         if (removed && IsLoaded)
         {
             selected = null;
+            next = null;
             rows.Clear();
             Search("");
             SearchContextChanged?.Invoke();
-            Forget.Visibility = More.Visibility = Visibility.Collapsed;
+            Forget.Visibility = Visibility.Collapsed;
             await LoadAsync(null, []);
         }
     }
@@ -269,9 +309,12 @@ public sealed partial class ServersView : UserControl, IBackTarget, ITitleBarSea
     {
         if (retry != null) await retry();
     }
-    private async void LoadMore(object sender, RoutedEventArgs args)
+
+    private async void RequestPage()
     {
-        if (next != null) await LoadAsync(selected, trail, next);
+        if (!IsLoaded || editing || selected == null || next == null || retry != null ||
+            work != null || pageLoad != null) return;
+        await LoadAsync(selected, trail, next);
     }
 
     public async void GoBack()

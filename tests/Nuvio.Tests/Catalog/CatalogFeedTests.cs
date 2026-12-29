@@ -85,6 +85,97 @@ public sealed class CatalogFeedTests
         await search.SearchAsync(" ", (titles, _) => Assert.Empty(titles), default);
     }
 
+    [Fact]
+    public async Task SearchAppendsOneStableDistinctBatchForRepeatedEndOfListEvents()
+    {
+        var slow = new TaskCompletionSource<CatalogPage>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var source = new QueryPages(request => request.Offset == 0
+            ? Task.FromResult(new CatalogPage([Film(request.Manifest)], 2))
+            : request.Manifest == "first" ? slow.Task
+            : Task.FromResult(new CatalogPage([Film("shared"), Film("last")], 2)));
+        var single = new SavedCatalog("single", [])
+        {
+            Catalogs = [new("movie", "search", true) { SupportsSearch = true }]
+        };
+        var search = new CatalogSearch(new(source), [Addon("first"), Addon("second"), single]);
+        await search.SearchAsync("  term  ", (_, _) => { }, default);
+        Assert.True(search.CanPage);
+        var updates = new List<IReadOnlyList<LibraryTitle>>();
+        var loading = search.LoadNextAsync((items, _) => updates.Add(items), default);
+        Assert.False(search.CanPage);
+        await search.LoadNextAsync((_, _) => Assert.Fail("Duplicate batch"), default);
+        Assert.Empty(updates);
+        slow.SetResult(new([Film("first"), Film("new"), Film("shared")], 3));
+        await loading;
+        Assert.Equal(["first", "second", "single", "new", "shared", "last"],
+            Assert.Single(updates).Select(t => t.Name));
+        Assert.Equal([0, 0, 0, 2, 2], source.Requests.Select(r => r.Offset));
+        Assert.All(source.Requests, r => Assert.Equal("term", r.Query));
+        Assert.Single(source.Requests, r => r.Manifest == "single");
+    }
+
+    [Fact]
+    public async Task FailedSearchPagesRequireRetryAndKeepTheFailedProvidersCursor()
+    {
+        var attempts = 0;
+        var source = new QueryPages(request =>
+        {
+            if (request.Offset == 0) return Task.FromResult(new CatalogPage([Film(request.Manifest)], 1));
+            if (request.Manifest == "ready") return Task.FromResult(new CatalogPage([], 0));
+            if (++attempts == 1) throw new StreamDiscoveryException("Offline");
+            return Task.FromResult(new CatalogPage([Film("recovered")], 1));
+        });
+        var search = new CatalogSearch(new(source), [Addon("failed"), Addon("ready")]);
+        await search.SearchAsync("term", (_, _) => { }, default);
+        await search.LoadNextAsync((items, failed) =>
+        {
+            Assert.True(failed);
+            Assert.Equal(["failed", "ready"], items.Select(t => t.Name));
+        }, default);
+        Assert.False(search.CanPage);
+        Assert.True(search.CanRetry);
+        await search.LoadNextAsync((_, _) => Assert.Fail("Automatic retry"), default);
+        await search.LoadNextAsync((items, failed) =>
+        {
+            Assert.False(failed);
+            Assert.Equal(["failed", "ready", "recovered"], items.Select(t => t.Name));
+        }, default, retry: true);
+        Assert.True(search.CanPage);
+        Assert.False(search.CanRetry);
+        Assert.Equal([0, 0, 1, 1, 1], source.Requests.Select(r => r.Offset));
+        Assert.Equal("failed", source.Requests.Last().Manifest);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("new")]
+    public async Task ChangingOrClearingSearchDiscardsPendingPages(string replacement)
+    {
+        var slow = new TaskCompletionSource<CatalogPage>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var source = new QueryPages(request => request.Offset > 0
+            ? slow.Task : Task.FromResult(new CatalogPage([Film(request.Query)], 1)));
+        var search = new CatalogSearch(new(source), [Addon("provider")]);
+        await search.SearchAsync("old", (_, _) => { }, default);
+        var loading = search.LoadNextAsync((_, _) => Assert.Fail("Old page was published"), default);
+        Assert.False(loading.IsCompleted);
+        await search.SearchAsync(replacement, (items, _) =>
+            Assert.Equal(replacement, string.Join(',', items.Select(t => t.Name))), default);
+        await loading.WaitAsync(TimeSpan.FromSeconds(3));
+        slow.SetResult(new([Film("obsolete")], 1));
+        Assert.Equal(replacement.Length != 0, search.CanPage);
+        Assert.False(search.CanRetry);
+    }
+
+    private sealed class QueryPages(Func<CatalogRequest, Task<CatalogPage>> read) : ICatalogPages
+    {
+        public readonly List<CatalogRequest> Requests = [];
+        public Task<CatalogPage> ReadAsync(CatalogRequest request, CancellationToken ct)
+        {
+            Requests.Add(request);
+            return read(request);
+        }
+    }
+
     private sealed class Source : ICatalogPages
     {
         public readonly List<int> Offsets = [];

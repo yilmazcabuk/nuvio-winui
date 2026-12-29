@@ -96,6 +96,12 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         GettingFocus += FitPosterFocus;
         ConfigureContinuationRow(RecentShelf, RecentRow, RecentPrevious, RecentNext);
         ConfigureContinuationRow(UpcomingShelf, UpcomingRow, UpcomingPrevious, UpcomingNext);
+        resultPaging = new ScrollPaging(ResultGrid, horizontal: false, () =>
+        {
+            if (active == SearchTab && !covered && !settingsOpen) model.PageResults();
+        });
+        model.PagingChanged += UpdatePaging;
+        model.CatalogPageAdded += UpdateGenres;
         DataContext = model;
         model.CatalogFiltersChanged += UpdateCatalogFilters;
         UpdateCatalogFilters();
@@ -172,7 +178,11 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
     {
         covered = value;
         if (covered) { StopPreview(); DismissResume(); }
-        else UpdateArtworkMotion();
+        else
+        {
+            UpdateArtworkMotion();
+            resultPaging.Check();
+        }
         UpdateHero();
     }
 
@@ -503,11 +513,6 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
     private void PlayFeatured(object sender, RoutedEventArgs args)
     {
         if (model.Featured?.Entry is { File: not null } local) ResumeRequested?.Invoke(local);
-    }
-
-    private void More(object sender, RoutedEventArgs args)
-    {
-        if (sender is Button { DataContext: CatalogShelf row }) model.More(row);
     }
 
     private (ListViewBase List, TitleCard Card)? posterOrigin;

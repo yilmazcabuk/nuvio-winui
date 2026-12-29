@@ -131,10 +131,11 @@ namespace Nuvio.Desktop.Servers
             if (view.SearchText != "") throw new InvalidOperationException("Server navigation reused the parent filter.");
             var first = view.rows.Single();
             view.Search("movie");
-            await view.LoadAsync(view.selected, view.trail, view.next);
-            if (view.retry == null || view.rows.Single() != first) throw new InvalidOperationException("Lost the first server page.");
+            for (int i = 0; i < 120 && view.retry == null; i++) await Task.Delay(25);
+            if (view.retry == null || view.rows.Single() != first || fixture.Cursors.Count != 2)
+                throw new InvalidOperationException("An underfilled directory should request the next page once and offer retry.");
             await view.retry();
-            if (view.rows.Count != 2 || !ReferenceEquals(first, view.rows[0]) ||
+            if (view.rows.Count != 2 || !ReferenceEquals(first, view.rows[0]) || view.next != null ||
                 !fixture.Cursors.SequenceEqual(new string?[] { null, "two", "two" }))
                 throw new InvalidOperationException("Retry did not append the failed page exactly once.");
             if (!ReferenceEquals(view.Browser.Items.Single(), view.rows.Last()))
@@ -152,12 +153,28 @@ namespace Nuvio.Desktop.Servers
             if (exited || view.rows.Count != 2 || view.trail.Length != 0)
                 throw new InvalidOperationException("Back skipped the current server directory.");
             results.Add("Server retry repeats page and playback requests, Back cancels an outstanding navigation");
+
+            fixture.LongDirectory = true;
+            await view.LoadAsync(view.selected, []);
+            view.UpdateLayout();
+            await Task.Delay(100);
+            if (view.pageLoad != null) throw new InvalidOperationException("The entire directory was requested before scrolling.");
+            view.Browser.ScrollIntoView(view.rows.Last());
+            for (int i = 0; i < 120 && view.pageLoad == null; i++) await Task.Delay(25);
+            if (view.pageLoad == null || !view.Browser.IsEnabled || fixture.Cursors.Last() != "tail")
+                throw new InvalidOperationException("Scrolling to the end should request another page without disabling the list.");
+            view.GoBack();
+            for (int i = 0; i < 120 && (view.pageLoad != null || view.work != null); i++) await Task.Delay(25);
+            if (view.pageLoad != null || view.selected != null || view.retry != null || view.rows.Single().Connection == null)
+                throw new InvalidOperationException("Back should cancel the automatic page and return to the server list.");
+            results.Add("Server directories load near the end, remain interactive and cancel background pages on Back");
             window.Content = null;
         }
 
         private sealed class DirectoryFixture : IServerProvider, IProfileSnapshot<ServerState>
         {
             public List<string?> Cursors { get; } = [];
+            public bool LongDirectory { get; set; }
             public List<string> Plays { get; } = [];
             public Task<ServerState?> LoadAsync(CancellationToken ct) =>
                 Task.FromResult<ServerState?>(new([new(new(Guid.NewGuid(), ServerKind.Jellyfin, "https://example.test",
@@ -172,10 +189,12 @@ namespace Nuvio.Desktop.Servers
             public async Task<ServerPage> BrowseAsync(ServerConnection server, ServerItem? parent, string? cursor, CancellationToken ct)
             {
                 Cursors.Add(cursor);
-                if (parent != null) await Task.Delay(Timeout.Infinite, ct);
+                if (parent != null || cursor == "tail") await Task.Delay(Timeout.Infinite, ct);
+                if (LongDirectory) return new(Enumerable.Range(1, 80).Select(i =>
+                    new ServerItem($"movie-{i}", $"Movie {i}", ServerItemKind.Movie)).ToArray(), "tail");
                 if (cursor == null) return new([new("folder", "Folder", ServerItemKind.Library)], "two");
                 if (Cursors.Count == 2) throw new ServerException(ServerFailure.Offline);
-                return new([new("video", "Movie", ServerItemKind.Movie)]);
+                return new([new("video", "Movie", ServerItemKind.Movie)], "two");
             }
 
             public Task<IServerStream> OpenAsync(ServerConnection server, ServerItem item, CancellationToken ct)

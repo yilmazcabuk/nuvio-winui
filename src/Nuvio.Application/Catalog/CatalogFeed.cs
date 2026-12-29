@@ -92,9 +92,21 @@ public sealed class CatalogSearch(CatalogPages pages, IReadOnlyList<SavedCatalog
 {
     private readonly Lock selection = new();
     private CancellationTokenSource? pending;
+    private IReadOnlyList<CatalogRow> rows = [];
+    private IReadOnlyList<LibraryTitle> visible = [];
 
     // An imported provider can become searchable while this profile is open.
     public bool HasSources => installed.Any(item => item.Enabled && item.Catalogs.Any(row => row.SupportsSearch));
+    public bool CanPage => CanLoad(retry: false);
+    public bool CanRetry => CanLoad(retry: true);
+
+    private bool CanLoad(bool retry)
+    {
+        lock (selection) return pending == null && Eligible(retry).Any();
+    }
+
+    private IEnumerable<CatalogRow> Eligible(bool retry) => rows.Where(row => !row.Finished &&
+        (retry ? row.Failed : !row.Failed && row.Request.Catalog.SupportsSkip));
 
     public async Task SearchAsync(string query, Action<IReadOnlyList<LibraryTitle>, bool> publish,
         CancellationToken ct, TimeSpan debounce = default)
@@ -104,29 +116,64 @@ public sealed class CatalogSearch(CatalogPages pages, IReadOnlyList<SavedCatalog
         {
             var previous = pending;
             pending = request;
+            rows = [];
+            visible = [];
             previous?.Cancel();
         }
         try
         {
             query = query.Trim();
-            if (query.Length == 0 || !HasSources) { publish([], false); return; }
+            if (query.Length == 0 || !HasSources) { Publish(request, [], publish); return; }
             if (debounce > TimeSpan.Zero) await Task.Delay(debounce, request.Token);
             var results = new CatalogFeed(pages, installed, query);
-            await results.LoadAsync(_ =>
-            {
-                lock (selection)
-                {
-                    if (request.IsCancellationRequested || pending != request) return;
-                    publish(results.Rows.SelectMany(r => r.Titles).DistinctBy(t => t.CatalogKey()).ToArray(),
-                        results.Rows.Any(row => row.Failed));
-                }
-            }, request.Token);
+            await results.LoadAsync(_ => Publish(request, results.Rows, publish), request.Token);
+            lock (selection)
+                if (pending == request && !request.IsCancellationRequested) rows = results.Rows;
         }
         catch (OperationCanceledException) when (request.IsCancellationRequested && !ct.IsCancellationRequested) { }
         finally
         {
             lock (selection)
                 if (pending == request) pending = null;
+        }
+    }
+
+    public async Task LoadNextAsync(Action<IReadOnlyList<LibraryTitle>, bool> publish, CancellationToken ct,
+        bool retry = false)
+    {
+        using var request = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        CatalogRow[] batch;
+        lock (selection)
+        {
+            if (pending != null) return;
+            batch = Eligible(retry).ToArray();
+            if (batch.Length == 0) return;
+            pending = request;
+        }
+        try
+        {
+            await Task.WhenAll(batch.Select(row => row.LoadAsync(pages, request.Token)));
+            Publish(request, rows, publish, append: true);
+        }
+        catch (OperationCanceledException) when (request.IsCancellationRequested && !ct.IsCancellationRequested) { }
+        finally
+        {
+            lock (selection)
+                if (pending == request) pending = null;
+        }
+    }
+
+    private void Publish(CancellationTokenSource request, IReadOnlyList<CatalogRow> sources,
+        Action<IReadOnlyList<LibraryTitle>, bool> publish, bool append = false)
+    {
+        lock (selection)
+        {
+            if (pending != request || request.IsCancellationRequested) return;
+            var titles = sources.SelectMany(row => row.Titles);
+            // Page two of the first provider must not move page one of the other providers.
+            if (append) titles = visible.Concat(titles);
+            visible = titles.DistinctBy(title => title.CatalogKey()).ToArray();
+            publish(visible, sources.Any(row => row.Failed));
         }
     }
 }

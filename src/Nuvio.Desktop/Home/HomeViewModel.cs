@@ -104,7 +104,7 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
     public TrackingService? Tracking => tracking;
     public EditCollections Collections => collections;
     public CollectionShelf[] Folders { get; private set; } = [];
-    public void ProjectCollections()
+    public void ProjectCollections(bool refreshResults = true)
     {
         Folders = collections.Current.Collections.SelectMany(group => group.Folders.Select(folder =>
             new CollectionShelf($"{group.Name} · {folder.Name}", folder.Resolve(source => source.Provider switch
@@ -116,7 +116,7 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
             }).Select(t => new TitleCard(new(t, null, null) { InLibrary = false })).ToArray())))
             .Where(row => row.Items.Length > 0).ToArray();
         OnPropertyChanged(nameof(Folders));
-        RefreshVisibleSearch();
+        if (refreshResults) RefreshVisibleSearch();
         OnPropertyChanged(nameof(Featured));
         NotifyLoadState();
         OnPropertyChanged(nameof(Populated));
@@ -388,8 +388,9 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
 
     private IReadOnlyList<TitleCard> Filter()
     {
-        if (searching) return string.IsNullOrWhiteSpace(search) ? DiscoverCards() : SearchCards();
-        return LibraryCards();
+        if (!searching) return LibraryCards();
+        var cards = HasQuery ? SearchCards() : DiscoverCards();
+        return cards as ObservableCollection<TitleCard> ?? new ObservableCollection<TitleCard>(cards);
     }
 
     private void FilterResults()

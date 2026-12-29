@@ -1,6 +1,5 @@
 using System.Globalization;
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Controls;
 using Nuvio.Application.Localization;
 using Nuvio.Application.Streams;
 
@@ -15,6 +14,7 @@ public sealed partial class SubtitleMenu
     private SubtitleChoice? download;
     private bool lookupFailed;
     private bool downloadFailed;
+    private readonly ScrollPaging? paging;
     private Action? appendPage;
 
     internal void CancelRequest()
@@ -119,20 +119,17 @@ public sealed partial class SubtitleMenu
     {
         if (count == 0) ShowStatus(LabelKey.ComposePlayerNoSubtitlesFound);
         int next = 0;
-        appendPage = () =>
+        Append();
+
+        void Append()
         {
+            appendPage = null;
             int end = Math.Min(next + 24, count);
             for (; next < end; next++) add(next);
-            More.Visibility = Visible(next < count);
-        };
-        appendPage();
-    }
-
-    private void MoreClicked(object sender, RoutedEventArgs args)
-    {
-        var first = Rows.Children.Count;
-        appendPage?.Invoke();
-        if (first < Rows.Children.Count) ((Button)Rows.Children[first]).Focus(FocusState.Keyboard);
+            if (next == count) return;
+            appendPage = Append;
+            paging?.Check();
+        }
     }
 
     private void RetryClicked(object sender, RoutedEventArgs args)

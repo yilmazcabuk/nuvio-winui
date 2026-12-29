@@ -33,7 +33,7 @@ public sealed partial class HomeView
     private void RouteShelfWheel(object sender, RoutedEventArgs args)
     {
         var panel = (ItemsStackPanel)sender;
-        if (ItemsControl.GetItemsOwner(panel) is not GridView row || RowViewport(row) is not { } viewport ||
+        if (ItemsControl.GetItemsOwner(panel) is not GridView row || ScrollPaging.Viewport(row) is not { } viewport ||
             VisualTreeHelper.GetChildrenCount(viewport) == 0) return;
 
         // A horizontal ScrollViewer otherwise turns vertical wheel ticks into sideways motion.

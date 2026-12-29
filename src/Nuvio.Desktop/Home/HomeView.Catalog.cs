@@ -12,6 +12,53 @@ public sealed partial class HomeView
     private (string Query, bool HasItems)? shownSearch;
     private bool searchRevealQueued;
     private bool filtersOpen;
+    private readonly ScrollPaging resultPaging;
+
+    private void WatchCatalog(object sender, RoutedEventArgs args)
+    {
+        var grid = (GridView)sender;
+        if (grid.Tag is ScrollPaging) return;
+        var paging = new ScrollPaging(grid, horizontal: true, () =>
+        {
+            if (!ShowingHome || grid.DataContext is not CatalogShelf { CanPage: true } shelf) return;
+            var top = grid.TransformToVisual(Feed).TransformPoint(default).Y;
+            if (top < Feed.ViewportHeight && top + grid.ActualHeight > 0) model.PageShelf(shelf);
+        });
+        grid.Tag = paging;
+        // A short or overlapping page can leave the scrollable extent unchanged.
+        CatalogShelf? observed = null;
+        grid.DataContextChanged += (_, _) => Observe(grid.IsLoaded ? grid.DataContext as CatalogShelf : null);
+        grid.Loaded += (_, _) => Observe(grid.DataContext as CatalogShelf);
+        grid.Unloaded += (_, _) => Observe(null);
+        Observe(grid.DataContext as CatalogShelf);
+
+        void Observe(CatalogShelf? shelf)
+        {
+            if (observed == shelf) return;
+            if (observed != null) observed.PropertyChanged -= Changed;
+            observed = shelf;
+            if (observed == null) return;
+            observed.PropertyChanged += Changed;
+            paging.Check();
+        }
+        void Changed(object? source, System.ComponentModel.PropertyChangedEventArgs change) => paging.Check();
+    }
+
+    private void RetryShelf(object sender, RoutedEventArgs args)
+    {
+        if (sender is Button { DataContext: CatalogShelf shelf }) model.PageShelf(shelf, retry: true);
+    }
+
+    private void RetryResults(object sender, RoutedEventArgs args) => model.PageResults(retry: true);
+
+    private void UpdatePaging()
+    {
+        var busy = active == SearchTab && model.Paging;
+        PageProgress.IsActive = busy;
+        PageProgress.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
+        PageRetry.Visibility = active == SearchTab && !busy && model.CanRetryPage ? Visibility.Visible : Visibility.Collapsed;
+        if (active == SearchTab && !busy) resultPaging.Check();
+    }
 
     private void ResultSizeChanged(object sender, SizeChangedEventArgs args)
     {
@@ -91,11 +138,11 @@ public sealed partial class HomeView
         Discover.Visibility = discover ? Visibility.Visible : Visibility.Collapsed;
         if (!discover)
         {
-            NextPage.Visibility = ToggleFilters.Visibility = Visibility.Collapsed;
+            ToggleFilters.Visibility = Visibility.Collapsed;
+            UpdatePaging();
             return;
         }
         updatingFilters = true;
-        var genre = Genres.SelectedItem;
         var rows = model.Catalogs;
         if (!ReferenceEquals(rows, displayedCatalogs))
         {
@@ -104,13 +151,25 @@ public sealed partial class HomeView
         }
         Providers.SelectedItem = Providers.Items.Cast<CatalogChoice>().FirstOrDefault(choice => choice.Shelf == selectedCatalog)
             ?? Providers.Items[0];
-        var tags = model.Shelf.Concat(model.Tracked).Concat(rows.SelectMany(row => row.Items)).Concat(model.Folders.SelectMany(folder => folder.Items))
-            .SelectMany(c => c.Entry.Title.Genres).Distinct(StringComparer.OrdinalIgnoreCase).Order().Prepend(UiStrings.Current[LabelKey.DiscoverAllGenres]).ToArray();
-        Genres.ItemsSource = tags;
-        Genres.SelectedIndex = Math.Max(0, Array.IndexOf(tags, genre as string ?? ""));
+        UpdateGenres();
         if (Kinds.SelectedIndex == -1) Kinds.SelectedIndex = 0;
         updatingFilters = false;
         ApplyFilters();
+    }
+
+    private void UpdateGenres()
+    {
+        if (active != SearchTab || !string.IsNullOrWhiteSpace(SearchText)) return;
+        var tags = model.Shelf.Concat(model.Tracked).Concat(model.Catalogs.SelectMany(row => row.Items))
+            .Concat(model.Folders.SelectMany(folder => folder.Items)).SelectMany(c => c.Entry.Title.Genres)
+            .Distinct(StringComparer.OrdinalIgnoreCase).Order().Prepend(UiStrings.Current[LabelKey.DiscoverAllGenres]).ToArray();
+        if (Genres.ItemsSource is string[] current && current.SequenceEqual(tags)) return;
+        var previous = updatingFilters;
+        updatingFilters = true;
+        var genre = Genres.SelectedItem as string;
+        Genres.ItemsSource = tags;
+        Genres.SelectedIndex = Math.Max(0, Array.IndexOf(tags, genre ?? ""));
+        updatingFilters = previous;
     }
 
     private void FilterChanged(object sender, SelectionChangedEventArgs args)
@@ -158,16 +217,7 @@ public sealed partial class HomeView
         selectedCatalog = (Providers.SelectedItem as CatalogChoice)?.Shelf;
         model.FilterCatalogs(selectedCatalog, Kinds.SelectedIndex switch { 1 => "movie", 2 => "series", _ => null },
             Genres.SelectedIndex > 0 ? Genres.SelectedItem as string : null);
-        NextPage.Content = selectedCatalog?.Action;
-        NextPage.Visibility = selectedCatalog is { Row.Finished: false } ? Visibility.Visible : Visibility.Collapsed;
-        NextPage.IsEnabled = selectedCatalog is { Row.Loading: false };
+        UpdatePaging();
         UpdateFilterLayout();
-    }
-
-    private void LoadCatalogPage(object sender, RoutedEventArgs args)
-    {
-        if (selectedCatalog == null) return;
-        NextPage.IsEnabled = false;
-        model.More(selectedCatalog);
     }
 }

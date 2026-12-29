@@ -495,11 +495,11 @@
                                                 </Button>
                                                 <Grid Grid.Column="1" MinHeight="{StaticResource CommandHeight}" Margin="0,0,0,8">
                                                     <ProgressRing Width="22" Height="22" Visibility="{Binding Loading}"/>
-                                                    <Button Style="{StaticResource DialogAction}" Click="More"
-                                                            Visibility="{Binding ActionVisible}" Content="{Binding Action}"/>
+                                                    <Button Style="{StaticResource DialogAction}" Click="RetryShelf"
+                                                            Visibility="{Binding RetryVisible}" Content="{loc:Label Key=ActionRetry}"/>
                                                 </Grid>
                                             </Grid>
-                                            <GridView Style="{StaticResource Row}" ItemsSource="{Binding Items}"
+                                            <GridView Style="{StaticResource Row}" ItemsSource="{Binding Items}" Loaded="WatchCatalog"
                                                       ItemClick="Inspect" AutomationProperties.Name="{Binding Heading}"/>
                                         </StackPanel>
                                     </DataTemplate>
@@ -603,8 +603,10 @@
                 </GridView.Header>
                 <GridView.Footer>
                     <StackPanel>
-                        <Button x:Name="NextPage" Style="{StaticResource DialogAction}" HorizontalAlignment="Center"
-                                Click="LoadCatalogPage" Margin="0,8,0,24" Visibility="Collapsed"/>
+                        <ProgressRing x:Name="PageProgress" Width="24" Height="24" Margin="0,8,0,24" IsActive="False"
+                                      Visibility="Collapsed" AutomationProperties.Name="{loc:Label Key=WindowsLoadingTitles}"/>
+                        <Button x:Name="PageRetry" Style="{StaticResource DialogAction}" HorizontalAlignment="Center"
+                                Content="{loc:Label Key=ActionRetry}" Click="RetryResults" Margin="0,8,0,24" Visibility="Collapsed"/>
                         <StackPanel x:Name="SearchHint" Visibility="{Binding SearchNotice}" Spacing="8" Margin="0,8,0,24">
                             <TextBlock Text="{Binding SearchMessage}" Style="{StaticResource SecondaryBody}" AutomationProperties.LiveSetting="Polite"/>
                             <Button Content="{Binding ProviderLabel}" Click="ConfigureProvider" Padding="12,0" HorizontalAlignment="Left"

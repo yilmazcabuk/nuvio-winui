@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Nuvio.Application.Library;
 using Nuvio.Application.Localization;
 using Nuvio.Application.Streams;
@@ -41,11 +42,16 @@ public sealed partial class PlayerView
             "Add-on languages honor profile order without downloading tracks");
         await invoke(turkish);
         var firstRelease = SubtitleControl<Button>("SubtitleRelease1");
-        check(HasSubtitleControl("SubtitleRelease24") && !HasSubtitleControl("SubtitleRelease25"),
-            "Only the first page of releases is created initially");
-        await Click("SubtitleMore");
-        check(SubtitleControl<Button>("SubtitleRelease1") == firstRelease && HasSubtitleControl("SubtitleRelease25") &&
-            !HasSubtitleControl("SubtitleMore"), "Loading more appends the last page without replacing existing releases");
+        var body = (ScrollViewer)_subtitleMenu!.FindName("Body");
+        check(HasSubtitleControl("SubtitleRelease24") && !HasSubtitleControl("SubtitleRelease25") &&
+            !HasSubtitleControl("SubtitleMore") && body.ScrollableHeight > 0,
+            "Only the first page of releases is created initially, without a paging button");
+        var focus = FocusManager.GetFocusedElement(XamlRoot);
+        body.ChangeView(null, body.ScrollableHeight, null, disableAnimation: true);
+        await WaitFor(() => HasSubtitleControl("SubtitleRelease25"), "automatic subtitle pagination");
+        check(SubtitleControl<Button>("SubtitleRelease1") == firstRelease && body.VerticalOffset > 0 &&
+            ReferenceEquals(FocusManager.GetFocusedElement(XamlRoot), focus) && source.Searches == 1,
+            "Scrolling appends releases without moving focus, replacing rows or querying providers again");
 
         await Click("SubtitleBack");
         SubtitleControl<TextBox>("SubtitleSearch").Text = "edition 25";

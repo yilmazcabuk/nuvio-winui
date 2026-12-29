@@ -135,8 +135,6 @@
                                AutomationProperties.AutomationId="SubtitleStatus" AutomationProperties.LiveSetting="Polite"/>
                     <Button x:Name="Retry" Visibility="Collapsed" Style="{StaticResource ToolButton}" Margin="6,0"
                             Content="{loc:Label Key=ActionRetry}" Click="RetryClicked" AutomationProperties.AutomationId="SubtitleRetry"/>
-                    <Button x:Name="More" Visibility="Collapsed" Style="{StaticResource ToolButton}" Margin="6,4"
-                            Content="{loc:Label Key=WindowsLoadMore}" Click="MoreClicked" AutomationProperties.AutomationId="SubtitleMore"/>
                 </StackPanel>
                 <Border x:Name="Editor" Visibility="Collapsed" Padding="20,14,20,20"/>
             </StackPanel>

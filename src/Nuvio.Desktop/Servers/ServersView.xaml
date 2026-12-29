@@ -32,7 +32,7 @@
             <Button x:Name="Retry" Visibility="Collapsed" Content="{loc:Label Key=ActionRetry}" Click="RetryRequest" Style="{StaticResource DialogAction}"
                     HorizontalAlignment="Left" Padding="16,0" AutomationProperties.AutomationId="ServersRetry"/>
         </StackPanel>
-        <Grid Grid.Row="2" x:Name="DirectoryPanel" RowDefinitions="Auto,*,Auto" RowSpacing="{StaticResource SpaceM}">
+        <Grid Grid.Row="2" x:Name="DirectoryPanel" RowDefinitions="Auto,*" RowSpacing="{StaticResource SpaceM}">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceM}">
                 <Border x:Name="SubtitlePanel" Style="{StaticResource SurfaceCard}">
                     <TextBlock x:Name="Subheading" Style="{StaticResource SupportingText}" VerticalAlignment="Center"/>
@@ -42,7 +42,7 @@
                         AutomationProperties.AutomationId="ForgetServer"/>
             </Grid>
             <ListView x:Name="Browser" Grid.Row="1" SelectionMode="None" IsItemClickEnabled="True" ItemClick="Choose"
-                      VerticalAlignment="Top" VerticalContentAlignment="Top"
+                      VerticalContentAlignment="Top"
                       AutomationProperties.Name="{loc:Label Key=ComposeSettingsPageMediaServers}" AutomationProperties.AutomationId="ServersItems">
                 <ListView.Footer>
                     <StackPanel x:Name="ConnectPanel" Visibility="Collapsed" Spacing="{StaticResource SpaceM}" Margin="0,4,0,0">
@@ -138,8 +138,8 @@
                     </DataTemplate>
                 </ListView.ItemTemplate>
             </ListView>
-            <Button x:Name="More" Grid.Row="2" Style="{StaticResource DialogAction}" Visibility="Collapsed" Content="{loc:Label Key=WindowsLoadMore}"
-                    AutomationProperties.AutomationId="MoreServerItems" Click="LoadMore"/>
+            <ProgressBar x:Name="PagePending" Grid.Row="1" VerticalAlignment="Bottom" IsHitTestVisible="False"
+                         Foreground="{StaticResource Selection}" Visibility="Collapsed"/>
         </Grid>
         <ScrollViewer x:Name="Form" Grid.Row="2" Visibility="Collapsed" IsTabStop="False" VerticalScrollBarVisibility="Auto">
             <StackPanel x:Name="Fields" MaxWidth="520" HorizontalAlignment="Center" Spacing="{StaticResource SpaceL}"

@@ -41,6 +41,7 @@ public sealed partial class SubtitleMenu : UserControl
         this.appearance = appearance;
         this.timing = timing;
         InitializeComponent();
+        if (addons != null) paging = new(Body, horizontal: false, () => appendPage?.Invoke());
         AddonsTab.Visibility = Visible(addons != null);
         TracksTab.Visibility = Visible(addons != null);
         LocalHeading.Visibility = Visible(addons == null);
@@ -239,7 +240,7 @@ public sealed partial class SubtitleMenu : UserControl
         AddonsTab.Foreground = Brush(online ? "PrimaryText" : "SecondaryText");
         Refresh.Visibility = Visible(online);
         Rows.Children.Clear();
-        Status.Visibility = More.Visibility = Retry.Visibility = Visibility.Collapsed;
+        Status.Visibility = Retry.Visibility = Visibility.Collapsed;
         UpdateHint();
         if (online) RenderAddons();
         else RenderTracks();

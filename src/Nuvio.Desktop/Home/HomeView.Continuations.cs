@@ -4,7 +4,6 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Hosting;
 using Microsoft.UI.Xaml.Input;
-using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 
 namespace Nuvio.Desktop.Home;
@@ -50,7 +49,7 @@ public sealed partial class HomeView
         shelf.PointerEntered += (_, args) =>
         {
             if (args.Pointer.PointerDeviceType == PointerDeviceType.Touch || viewport != null) return;
-            viewport = RowViewport(row);
+            viewport = ScrollPaging.Viewport(row);
             if (viewport == null) return;
             viewport.ViewChanged += Scrolled;
             widthToken = viewport.RegisterPropertyChangedCallback(ScrollViewer.ScrollableWidthProperty, (_, _) => Refresh());
@@ -91,13 +90,6 @@ public sealed partial class HomeView
             var target = viewport.HorizontalOffset + direction * .9 * viewport.ViewportWidth;
             viewport.ChangeView(Math.Clamp(target, 0, viewport.ScrollableWidth), null, null, !DesktopMotion.Enabled);
         }
-    }
-
-    private static ScrollViewer? RowViewport(GridView row)
-    {
-        for (DependencyObject? node = row.ItemsPanelRoot; node != null && node != row; node = VisualTreeHelper.GetParent(node))
-            if (node is ScrollViewer scroll) return scroll;
-        return null;
     }
 
     private void LiftCard(object sender, PointerRoutedEventArgs args)

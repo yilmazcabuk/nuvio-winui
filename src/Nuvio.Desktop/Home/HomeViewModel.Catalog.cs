@@ -15,9 +15,9 @@ internal sealed class CatalogShelf(CatalogRow row) : ObservableObject
     public string Heading => row.Request.Catalog.Name ?? (row.Request.Catalog.Type == "series" ? UiStrings.Current[LabelKey.MediaSeries] : UiStrings.Current[LabelKey.MediaMovies]);
     public ObservableCollection<TitleCard> Items { get; } = [];
     public Visibility Visible => row.Finished && Items.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
-    public Visibility ActionVisible => row.Finished || row.Loading ? Visibility.Collapsed : Visibility.Visible;
+    public Visibility RetryVisible => row.Failed && !row.Loading ? Visibility.Visible : Visibility.Collapsed;
     public Visibility Loading => row.Loading ? Visibility.Visible : Visibility.Collapsed;
-    public string Action => row.Failed ? UiStrings.Current[LabelKey.ActionRetry] : UiStrings.Current[LabelKey.WindowsLoadMore];
+    public bool CanPage => row.Request.Catalog.SupportsSkip && !row.Finished && !row.Failed && !row.Loading;
 
     public void Render()
     {
@@ -67,14 +67,14 @@ internal sealed partial class HomeViewModel
         var cards = selectedShelf != null ? selectedShelf.Items.AsEnumerable() :
             Shelf.Concat(AdditionalCards());
         var ids = new HashSet<(string, string)>();
-        return cards.Where(card =>
-        {
-            var title = card.Entry.Title;
-            return (kind == null || title.CatalogType() == kind) &&
-                (genre == null || title.Genres.Contains(genre, StringComparer.OrdinalIgnoreCase)) &&
-                (title.CatalogKey() is not { } key || ids.Add(key));
-        }).ToArray();
+        return cards.Where(MatchesDiscovery).Where(card =>
+            card.Entry.Title.CatalogKey() is not { } key || ids.Add(key)).ToArray();
     }
+
+    private bool MatchesDiscovery(TitleCard card) =>
+        (kind == null || card.Entry.Title.CatalogType() == kind) &&
+        (genre == null || card.Entry.Title.Genres.Contains(genre, StringComparer.OrdinalIgnoreCase));
+
     private IReadOnlyList<LibraryTitle> matches = [];
     public IReadOnlyList<CatalogShelf> Catalogs { get; private set; } = [];
 
@@ -169,21 +169,107 @@ internal sealed partial class HomeViewModel
         }
     }
 
-    public async void More(CatalogShelf shelf)
+    private int nextShelf;
+    private bool pagingQuery;
+    public event Action? PagingChanged;
+    public event Action? CatalogPageAdded;
+    private bool MatchesFilter(CatalogShelf shelf) => (selectedShelf == null || selectedShelf == shelf) &&
+        (kind == null || kind == shelf.Row.Request.Catalog.Type);
+    public bool Paging => searching && (HasQuery ? pagingQuery : Catalogs.Any(s => MatchesFilter(s) && s.Row.Loading));
+    public bool CanRetryPage => searching && (HasQuery ? remoteSearch?.CanRetry == true :
+        Catalogs.Any(s => MatchesFilter(s) && s.Row.Failed && !s.Row.Loading));
+
+    public async void PageResults(bool retry = false)
     {
-        if (discovery == null || !Catalogs.Contains(shelf) || catalog.Streams.Pages is not { } pages) return;
+        if (!searching || Paging || Lifetime.IsCancellationRequested || discovery == null) return;
+        if (!HasQuery)
+        {
+            // Rotate through applicable shelves when browsing all catalogs, one page at a time.
+            for (var i = 0; i < Catalogs.Count; i++)
+            {
+                var index = (nextShelf + i) % Catalogs.Count;
+                var shelf = Catalogs[index];
+                if (!MatchesFilter(shelf) || !(retry ? shelf.Row.Failed : shelf.CanPage)) continue;
+                nextShelf = index + 1;
+                PageShelf(shelf, retry);
+                break;
+            }
+            return;
+        }
+        if (readingResults || remoteSearch == null || !(retry ? remoteSearch.CanRetry : remoteSearch.CanPage)) return;
+        var version = searchVersion;
+        var ct = discovery.Token;
+        pagingQuery = true;
+        PagingChanged?.Invoke();
+        try
+        {
+            await remoteSearch.LoadNextAsync((titles, failed) =>
+            {
+                if (ct.IsCancellationRequested || version != searchVersion) return;
+                var start = matches.Count;
+                matches = titles;
+                searchFailed = failed;
+                AppendResults(titles.Skip(start).Select(title => new TitleCard(new(title, null, null) { InLibrary = false })));
+                NotifySearchState();
+            }, ct, retry);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested || version != searchVersion) { }
+        finally
+        {
+            if (version == searchVersion && !ct.IsCancellationRequested)
+            {
+                pagingQuery = false;
+                PagingChanged?.Invoke();
+            }
+        }
+    }
+
+    // A second provider's first page may already be visible. Append new matches below it,
+    // keeping the current containers, selection and scroll position intact.
+    private void AppendResults(IEnumerable<TitleCard> additions)
+    {
+        if (Results is ObservableCollection<TitleCard> current && !ReferenceEquals(current, selectedShelf?.Items))
+        {
+            var known = current.Select(card => card.Entry.Title.CatalogKey()).ToHashSet();
+            foreach (var card in additions)
+                if (card.Entry.Title.CatalogKey() is { } key && known.Add(key)) current.Add(card);
+        }
+        OnPropertyChanged(nameof(NoResults));
+        OnPropertyChanged(nameof(SearchScope));
+        OnPropertyChanged(nameof(ShowSearchScope));
+    }
+
+    public async void PageShelf(CatalogShelf shelf, bool retry = false)
+    {
+        if (discovery == null || !Catalogs.Contains(shelf) || catalog.Streams.Pages is not { } pages ||
+            shelf.Row.Loading || !(retry ? shelf.Row.Failed : shelf.CanPage)) return;
         var ct = discovery.Token;
         try
         {
-            var failed = shelf.Row.Failed;
+            var count = shelf.Items.Count;
+            var first = shelf.Items.FirstOrDefault();
             var page = shelf.Row.LoadAsync(pages, ct);
-            shelf.Render();
+            if (!page.IsCompleted)
+            {
+                shelf.Render();
+                PagingChanged?.Invoke();
+            }
             await page;
             ct.ThrowIfCancellationRequested();
             shelf.Render();
-            RefreshVisibleSearch();
-            if (collections.Current.Collections.Length > 0) ProjectCollections();
-            if (failed && !shelf.Row.Failed && activeFeed != null && providers != null)
+            if (!shelf.Row.Failed && (count != shelf.Items.Count || first != shelf.Items.FirstOrDefault()))
+            {
+                if (collections.Current.Collections.Length > 0) ProjectCollections(refreshResults: false);
+                if (searching && !HasQuery && MatchesFilter(shelf))
+                {
+                    // Retrying a failed first page can replace an offline snapshot.
+                    if (first != null && first != shelf.Items.FirstOrDefault()) FilterResults();
+                    else AppendResults(shelf.Items.Skip(count).Where(MatchesDiscovery));
+                }
+                CatalogPageAdded?.Invoke();
+            }
+            PagingChanged?.Invoke();
+            if (retry && !shelf.Row.Failed && activeFeed != null && providers != null)
                 await catalog.CacheAsync(providers, activeFeed, ct);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
@@ -219,6 +305,7 @@ internal sealed partial class HomeViewModel
     private async void SearchProviders()
     {
         var version = ++searchVersion;
+        pagingQuery = false;
         matches = [];
         searchFailed = false;
         readingResults = HasQuery && remoteSearch?.HasSources == true;
@@ -242,6 +329,7 @@ internal sealed partial class HomeViewModel
             {
                 readingResults = false;
                 NotifySearchState();
+                PagingChanged?.Invoke();
             }
         }
     }
