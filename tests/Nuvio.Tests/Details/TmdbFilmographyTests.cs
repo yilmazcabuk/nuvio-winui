@@ -58,7 +58,7 @@ public sealed class TmdbFilmographyTests
     }
 
     [Fact]
-    public async Task CombinedCreditsMapMovieAndSeriesIdentitiesSeparatelyAndIgnoreMalformedRows()
+    public async Task CombinedCreditsKeepMovieAndSeriesCharactersOnlyForCastAndIgnoreMalformedRows()
     {
         using var addons = new AddonStreamProvider();
         using var client = new HttpClient(new Handler(path =>
@@ -66,28 +66,34 @@ public sealed class TmdbFilmographyTests
             Assert.Equal("/3/person/38/combined_credits?language=fr-FR", path);
             return """
                 {"id":38,"cast":[{"id":7,"media_type":"movie","title":"Film","release_date":"2025-04-01",
-                      "poster_path":"/poster.jpg","backdrop_path":"/backdrop.jpg","overview":"Plot"},
+                      "poster_path":"/poster.jpg","backdrop_path":"/backdrop.jpg","overview":"Plot","character":"  Ana "},
+                    {"id":7,"media_type":"tv","original_name":"Série","first_air_date":"2022-11-05",
+                      "poster_path":"/../bad.jpg","character":"Jules","episode_count":3},
+                    {"id":7,"media_type":"tv","name":"Série","character":"Renée","episode_count":1},
                     {"id":0,"media_type":"movie","title":"Zero"},{"id":5,"media_type":"person","name":"Wrong"},
                     {"id":6,"media_type":"movie","title":"\uD800"},null],
-                 "crew":[{"id":7,"media_type":"tv","original_name":"Série","first_air_date":"2022-11-05",
-                      "poster_path":"/../bad.jpg"}]}
+                 "crew":[{"id":7,"media_type":"movie","title":"Film","job":"Director","character":"Ignored"}]}
                 """;
         }));
         var provider = new MetadataProvider(addons, client, "test-token", "fr-FR");
-        var titles = await provider.FilmographyAsync(38, default);
-        Assert.NotNull(titles);
-        Assert.Equal(2, titles.Length);
-        Assert.Equal("movie", titles[0].ContentType);
-        Assert.Equal("tmdb:7", titles[0].ContentId);
-        Assert.Equal("2025", titles[0].ReleaseInfo);
-        Assert.Equal("https://image.tmdb.org/t/p/w500/poster.jpg", titles[0].Poster);
-        Assert.Equal("https://image.tmdb.org/t/p/original/backdrop.jpg", titles[0].Background);
-        Assert.Equal("Plot", titles[0].Description);
-        Assert.Equal("series", titles[1].ContentType);
-        Assert.Equal("tmdb:7", titles[1].ContentId);
-        Assert.Equal("Série", titles[1].Name);
-        Assert.Equal("2022", titles[1].ReleaseInfo);
-        Assert.Null(titles[1].Poster);
+        var credits = await provider.FilmographyAsync(38, default);
+        Assert.NotNull(credits);
+        Assert.Equal(["Ana", "Jules", "Renée", null], credits.Select(credit => credit.Character));
+        var film = credits[0].Title;
+        Assert.Equal("movie", film.ContentType);
+        Assert.Equal("tmdb:7", film.ContentId);
+        Assert.Equal("2025", film.ReleaseInfo);
+        Assert.Equal("https://image.tmdb.org/t/p/w500/poster.jpg", film.Poster);
+        Assert.Equal("https://image.tmdb.org/t/p/original/backdrop.jpg", film.Background);
+        Assert.Equal("Plot", film.Description);
+        var series = credits[1].Title;
+        Assert.Equal("series", series.ContentType);
+        Assert.Equal("tmdb:7", series.ContentId);
+        Assert.Equal("Série", series.Name);
+        Assert.Equal("2022", series.ReleaseInfo);
+        Assert.Null(series.Poster);
+        Assert.Equal(series.CatalogKey(), credits[2].Title.CatalogKey());
+        Assert.Equal(film.CatalogKey(), credits[3].Title.CatalogKey());
     }
 
     [Fact]

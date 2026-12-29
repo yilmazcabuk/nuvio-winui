@@ -23,6 +23,10 @@ For public Cinemeta credits on a numeric IMDb title, the visible Details page ca
 
 Selecting a person opens a searchable grid of their other movies and series. When configured, [TMDB combined credits](https://developer.themoviedb.org/reference/person-combined-credits) uses the TMDB person ID. Otherwise Wikidata can look up a verified IMDb or TMDB person ID and return up to 500 movie and series credits with IMDb IDs. Results depend on provider coverage. Private add-ons that provide only names cannot populate this grid. The app never sends private names, manifest URLs or access tokens to these public lookups.
 
+The grid shows the person's character in each production beneath its title. Multiple characters share one card. Crew-only credits and missing roles show the year and format directly under the title. The grid keeps the same poster height across a row. Character names belong to the credit and never enter the saved title or playback history.
+
+TMDB supplies its cast characters with combined credits. Wikidata provides character qualifiers on the person's cast and voice performances. When those are incomplete the app reads at most one linked English Wikipedia page for the entire grid, preferring a [dedicated filmography](https://www.wikidata.org/wiki/Property:P1283) to the person's biography. A role must match the exact linked work in an acting table. Unlinked titles and conflicting matches stay unlabeled. Source and license links appear when the grid uses an article.
+
 Selecting a poster opens its Details page. For IMDb-based catalogs only the selected TMDB result needs an external ID lookup. Back restores the grid, then the original title and portrait.
 
 ## Verification

@@ -30,22 +30,24 @@ public sealed class FilmographyTests
             ]));
         }
 
-        Task<LibraryTitle[]?> IPersonFilmography.FindAsync(string id, CancellationToken ct)
+        Task<FilmographyCredit[]?> IPersonFilmography.FindAsync(string id, CancellationToken ct)
         {
             Requests.Add(id);
-            return Task.FromResult<LibraryTitle[]?>([
-                new("tt1234567", "series", "This title"),
-                new("tt1234567", "movie", "This title with the wrong media type"),
-                new("tt0000001", "movie", "Film") { ReleaseInfo = "2003" },
-                new("tt0000001", "movie", "Duplicate"),
-                new("tt0000001", "series", "Duplicate with the wrong media type"),
-                new("tt0000002", "series", "Show") { ReleaseInfo = "2019" }
+            return Task.FromResult<FilmographyCredit[]?>([
+                new(new("tt1234567", "series", "This title"), "Mira"),
+                new(new("tt1234567", "movie", "This title with the wrong media type")),
+                new(new("tt0000001", "movie", "Film") { ReleaseInfo = "2003" }),
+                new(new("tt0000001", "movie", "Duplicate"), "First"),
+                new(new("tt0000001", "movie", "Film"), " first "),
+                new(new("tt0000001", "movie", "Film"), "Second"),
+                new(new("tt0000001", "series", "Duplicate with the wrong media type")),
+                new(new("tt0000002", "series", "Show") { ReleaseInfo = "2019" }, "Captain", 123)
             ]);
         }
-        public Task<LibraryTitle[]?> FindByTmdbIdAsync(int id, CancellationToken ct)
+        public Task<FilmographyCredit[]?> FindByTmdbIdAsync(int id, CancellationToken ct)
         {
             Requests.Add($"tmdb:{id}");
-            return Task.FromResult<LibraryTitle[]?>(null);
+            return Task.FromResult<FilmographyCredit[]?>(null);
         }
     }
 
@@ -68,7 +70,10 @@ public sealed class FilmographyTests
             new CreditProfile("Two", Character: "Mayor"), new CreditProfile("Three", ImdbId: "nm0000003")],
             filled.Data.CreditProfiles);
         var related = await service.FilmographyAsync(filled, "One", default);
-        Assert.Equal(["Show", "Film"], related!.Titles.Select(title => title.Name));
+        Assert.Equal(["Show", "Film"], related!.Credits.Select(c => c.Title.Name));
+        Assert.Equal(["Captain", "First / Second"], related.Credits.Select(c => c.Character));
+        Assert.Equal(123L, related.Credits[0].WikipediaPageId);
+        Assert.Null(related.Credits[1].WikipediaPageId);
         Assert.Equal(["tt1234567", "nm0000001"], source.Requests);
         await service.FilmographyAsync(filled, "Director", default);
         Assert.Equal(["Director", "nm1234567"], source.Requests.Skip(2));
@@ -85,8 +90,8 @@ public sealed class FilmographyTests
         var service = fixture.Service(portraits: source, filmography: source);
         var origin = await service.LoadAsync(fixture.Title);
         Assert.Same(origin, await service.WithCharactersAsync(origin, default));
-        Assert.Empty((await service.FilmographyAsync(origin, "One", default))!.Titles);
-        Assert.Empty((await service.FilmographyAsync(origin with { PublicCredits = true }, "Other", default))!.Titles);
+        Assert.Empty((await service.FilmographyAsync(origin, "One", default))!.Credits);
+        Assert.Empty((await service.FilmographyAsync(origin with { PublicCredits = true }, "Other", default))!.Credits);
         Assert.Empty(source.Requests);
         var identified = origin with { Data = origin.Data with { CreditProfiles = [new("One", TmdbId: 42)] } };
         Assert.Null(await service.FilmographyAsync(identified, "One", default));
@@ -109,7 +114,9 @@ public sealed class FilmographyTests
         };
         var result = await service.FilmographyAsync(origin, "One", default);
         Assert.True(result!.FromTmdb);
-        var movie = Assert.Single(result.Titles);
+        var credit = Assert.Single(result.Credits);
+        Assert.Null(credit.Character);
+        var movie = credit.Title;
         Assert.Single(fixture.Requests);
         Assert.Equal("tt0000022", (await service.FilmographyTitleAsync(fixture.Title, movie, default)).ContentId);
         Assert.Equal("tmdb:7", movie.ContentId);

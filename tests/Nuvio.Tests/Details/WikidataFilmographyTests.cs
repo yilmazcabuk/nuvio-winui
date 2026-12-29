@@ -17,7 +17,6 @@ public sealed class WikidataFilmographyTests
         const string payload = """
             {"results":{"bindings":[
               {"id":{"value":"tt1234567"},"type":{"value":"movie"},"workLabel":{"value":" Film "},"year":{"value":"2022"}},
-              {"id":{"value":"tt1234567"},"type":{"value":"movie"},"workLabel":{"value":"Duplicate"}},
               {"id":{"value":"tt23456789"},"type":{"value":"series"},"workLabel":{"value":"Q123"},"fallback":{"value":"Série"},"year":{"value":"bad"}},
               {"id":{"value":"tt1111111"},"type":{"value":"episode"},"workLabel":{"value":"Not a series"}},
               {"id":{"value":"tt1111111/path"},"type":{"value":"movie"},"workLabel":{"value":"Unsafe ID"}},
@@ -35,16 +34,89 @@ public sealed class WikidataFilmographyTests
         }));
         var titles = await new WikidataFilmography(client).FindAsync("nm0001993", default);
         Assert.NotNull(titles);
-        Assert.Collection(titles, movie =>
+        Assert.Collection(titles, credit =>
         {
+            Assert.Null(credit.Character);
+            var movie = credit.Title;
             Assert.Equal(("tt1234567", "movie", "Film", "2022"), (movie.ContentId, movie.ContentType, movie.Name, movie.ReleaseInfo));
             Assert.Equal("https://images.metahub.space/poster/medium/tt1234567/img", movie.Poster);
             Assert.Equal("https://images.metahub.space/background/large/tt1234567/img", movie.Background);
-        }, series =>
+        }, credit =>
         {
+            var series = credit.Title;
             Assert.Equal(("tt23456789", "series", "Série"), (series.ContentId, series.ContentType, series.Name));
             Assert.Null(series.ReleaseInfo);
         });
+    }
+
+    [Fact]
+    public async Task OneQueryKeepsCrewAndReturnsEveryDistinctPerformanceForTheRequestedPerson()
+    {
+        const string payload = """
+            {"results":{"bindings":[
+              {"id":{"value":"tt1234567"},"type":{"value":"movie"},"workLabel":{"value":"Film"}},
+              {"id":{"value":"tt1234567"},"type":{"value":"movie"},"workLabel":{"value":"Film"},"acting":{"value":"1"},"characterLabel":{"value":" Ada "},"characterName":{"value":"Fallback"}},
+              {"id":{"value":"tt1234567"},"type":{"value":"movie"},"workLabel":{"value":"Film"},"acting":{"value":"1"},"characterLabel":{"value":"Q123"},"characterName":{"value":"Bea"}},
+              {"id":{"value":"tt14792896"},"type":{"value":"series"},"workLabel":{"value":"Liaison"},"acting":{"value":"1"},"characterName":{"value":"Gabriel Delage"}},
+              {"id":{"value":"tt2345678"},"type":{"value":"movie"},"workLabel":{"value":"Directed"},"acting":{"value":"0"},"characterLabel":{"value":"Wrong actor"}}
+            ]}}
+            """;
+        var calls = 0;
+        using var client = new HttpClient(new Handler(query =>
+        {
+            calls++;
+            Assert.Contains("?person wdt:P345 \"nm0001993\"", query);
+            Assert.Contains("(p:P161 ps:P161) (p:P725 ps:P725)", query);
+            Assert.Contains("?work ?statement ?performance", query);
+            Assert.Contains("?performance ?actor ?person", query);
+            Assert.Contains("?performance pq:P453 ?character", query);
+            Assert.Contains("?performance pq:P4633 ?characterName", query);
+            Assert.Contains("?personArticle schema:about ?person", query);
+            Assert.Contains("?workArticle schema:about ?work", query);
+            Assert.Contains("?role IN (wdt:P161, wdt:P725)", query);
+            return payload;
+        }));
+        var credits = await new WikidataFilmography(client).FindAsync("nm0001993", default);
+        Assert.Equal(1, calls);
+        Assert.NotNull(credits);
+        Assert.Equal([null, "Ada", "Bea", "Gabriel Delage", null], credits.Select(c => c.Character));
+        Assert.Equal(["Film", "Film", "Film", "Liaison", "Directed"], credits.Select(c => c.Title.Name));
+    }
+
+    [Fact]
+    public async Task AnActorArticleFillsOnlyMissingActingRolesWithAnExactWorkLink()
+    {
+        const string payload = """
+            {"results":{"bindings":[
+              {"id":{"value":"tt1111111"},"type":{"value":"movie"},"workLabel":{"value":"Translated"},"acting":{"value":"1"},
+               "personArticle":{"value":"https://en.wikipedia.org/wiki/Actor"},"performances":{"value":"https://en.wikipedia.org/wiki/The_Film"},
+               "workArticle":{"value":"https://en.wikipedia.org/wiki/Name_%28film%29"}},
+              {"id":{"value":"tt2222222"},"type":{"value":"movie"},"workLabel":{"value":"Name"},"acting":{"value":"0"},
+               "workArticle":{"value":"https://en.wikipedia.org/wiki/Crew"}},
+              {"id":{"value":"tt3333333"},"type":{"value":"series"},"workLabel":{"value":"Name"},"acting":{"value":"1"},
+               "workArticle":{"value":"https://en.wikipedia.org/wiki/Name_(series)"}},
+              {"id":{"value":"tt4444444"},"type":{"value":"movie"},"workLabel":{"value":"Other"},"acting":{"value":"1"},
+               "workArticle":{"value":"https://en.wikipedia.org/wiki/Other"},"characterName":{"value":"Original"}}
+            ]}}
+            """;
+        const string source = """
+            == Film ==
+            === As an actor ===
+            {| class="wikitable"
+            ! Year !! Title !! Role(s)
+            |-
+            | 2000 || ''[[Name (film)|Name]]'' || Anna
+            |-
+            | 2001 || ''[[Crew]]'' || Wrong
+            |-
+            | 2002 || ''[[Other]]'' || Alternate
+            |}
+            """;
+        using var client = new HttpClient(new Handler(_ => payload, source));
+        var credits = await new WikidataFilmography(client).FindAsync("nm0001993", default);
+        Assert.NotNull(credits);
+        Assert.Equal(["Anna", null, null, "Original"], credits.Select(c => c.Character));
+        Assert.Equal([42L, null, null, null], credits.Select(c => c.WikipediaPageId));
     }
 
     [Fact]

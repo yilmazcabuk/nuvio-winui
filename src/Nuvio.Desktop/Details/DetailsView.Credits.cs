@@ -2,8 +2,6 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Documents;
-using Microsoft.UI.Xaml.Media;
 using Nuvio.Application.Details;
 using Nuvio.Application.Localization;
 using Nuvio.Domain.Accounts;
@@ -50,28 +48,11 @@ public sealed partial class DetailsView
             var enriched = await identities;
             if (ct.IsCancellationRequested || ReferenceEquals(result, enriched)) return;
             if (enriched.WikipediaPageId is > 0 and var pageId)
-            {
-                if (Credits.Text.Length > 0) Credits.Inlines.Add(new Run { Text = "   ·   " });
-                AddSource("Wikipedia", $"https://en.wikipedia.org/?curid={pageId}");
-                Credits.Inlines.Add(new Run { Text = "  " });
-                AddSource("CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/");
-                Credits.Visibility = Visibility.Visible;
-            }
+                CreditAttribution.AppendWikipedia(Credits, pageId);
             foreach (var item in items.Where(item => item.Role.Length == 0))
                 item.SetCharacter(enriched.Data.CreditProfiles.FirstOrDefault(p =>
                     p.Name.Equals(item.Name, StringComparison.OrdinalIgnoreCase))?.Character);
         }
-    }
-
-    private void AddSource(string label, string url)
-    {
-        var link = new Hyperlink
-        {
-            NavigateUri = new Uri(url), Foreground = (Brush)App.Current.Resources["SecondaryText"],
-            FontSize = DesignMetrics.Size("CaptionSize")
-        };
-        link.Inlines.Add(new Run { Text = label });
-        Credits.Inlines.Add(link);
     }
 
     private CreditItem[] ShowCredits(TitleDetails data, bool series)

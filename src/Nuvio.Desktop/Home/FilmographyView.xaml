@@ -52,8 +52,7 @@
                 </StackPanel>
                 <ProgressBar x:Name="Opening" Visibility="Collapsed" VerticalAlignment="Top" IsHitTestVisible="False"/>
             </Grid>
-            <TextBlock x:Name="Attribution" Grid.Row="3" Style="{StaticResource CaptionText}" Visibility="Collapsed"
-                       Text="This product uses the TMDB API but is not endorsed or certified by TMDB."/>
+            <TextBlock x:Name="Attribution" Grid.Row="3" Style="{StaticResource CaptionText}" Visibility="Collapsed" Margin="0,0,0,8"/>
         </Grid>
     </Grid>
 </UserControl>

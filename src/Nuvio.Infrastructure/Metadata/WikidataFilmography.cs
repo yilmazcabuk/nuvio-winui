@@ -19,10 +19,10 @@ public sealed class WikidataFilmography(HttpClient client) : IPersonFilmography
     private static bool ImdbId(string? id, string prefix) => id is { Length: >= 9 and <= 12 } &&
         id.StartsWith(prefix, StringComparison.Ordinal) && id.Skip(2).All(char.IsAsciiDigit);
 
-    public Task<LibraryTitle[]?> FindAsync(string imdbPersonId, CancellationToken ct) =>
+    public Task<FilmographyCredit[]?> FindAsync(string imdbPersonId, CancellationToken ct) =>
         TitlesAsync("P345", ImdbId(imdbPersonId, "nm") ? imdbPersonId : null, ct);
 
-    public Task<LibraryTitle[]?> FindByTmdbIdAsync(int tmdbPersonId, CancellationToken ct) =>
+    public Task<FilmographyCredit[]?> FindByTmdbIdAsync(int tmdbPersonId, CancellationToken ct) =>
         TitlesAsync("P4985", tmdbPersonId > 0 ? tmdbPersonId.ToString(CultureInfo.InvariantCulture) : null, ct);
 
     private static string Languages()
@@ -32,14 +32,19 @@ public sealed class WikidataFilmography(HttpClient client) : IPersonFilmography
             ? language + ",en" : "en";
     }
 
-    private async Task<LibraryTitle[]?> TitlesAsync(string property, string? id, CancellationToken ct)
+    private sealed record TitleRow(FilmographyCredit Credit, bool Acting, string? PersonArticle, string? WorkArticle);
+
+    private async Task<FilmographyCredit[]?> TitlesAsync(string property, string? id, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
         if (id == null) return null;
         // Cast, directors, screenwriters, producers, creators and voice actors. Use the earliest
         // release or series start date across territories. Exclude episodes and non-video works.
+        // Only cast and voice statements for this same person and work can supply characters.
         var query = $$"""
-            SELECT ?id ?type ?workLabel (MIN(YEAR(?date)) AS ?year) (SAMPLE(?original) AS ?fallback) WHERE {
+            SELECT ?id ?type ?workLabel ?characterLabel ?characterName ?personArticle ?performances ?workArticle
+                   (MAX(?performer) AS ?acting)
+                   (MIN(YEAR(?date)) AS ?year) (SAMPLE(?original) AS ?fallback) WHERE {
               ?person wdt:{{property}} "{{id}}" .
               VALUES ?role { wdt:P161 wdt:P57 wdt:P58 wdt:P162 wdt:P170 wdt:P725 }
               ?work ?role ?person ; wdt:P345 ?id ; wdt:P31 ?kind .
@@ -48,16 +53,47 @@ public sealed class WikidataFilmography(HttpClient client) : IPersonFilmography
                 (wd:Q202866 "movie") (wd:Q93204 "movie")
                 (wd:Q5398426 "series") (wd:Q1259759 "series") (wd:Q581714 "series")
               }
+              BIND(IF(?role IN (wdt:P161, wdt:P725), 1, 0) AS ?performer)
+              OPTIONAL { ?personArticle schema:about ?person ; schema:isPartOf <https://en.wikipedia.org/> . }
+              OPTIONAL {
+                ?person wdt:P1283 ?filmography .
+                ?performances schema:about ?filmography ; schema:isPartOf <https://en.wikipedia.org/> .
+              }
+              OPTIONAL { ?workArticle schema:about ?work ; schema:isPartOf <https://en.wikipedia.org/> . }
+              OPTIONAL {
+                VALUES (?statement ?actor) { (p:P161 ps:P161) (p:P725 ps:P725) }
+                ?work ?statement ?performance .
+                ?performance ?actor ?person ; a wikibase:BestRank .
+                OPTIONAL { ?performance pq:P453 ?character . }
+                OPTIONAL { ?performance pq:P4633 ?characterName . }
+              }
               OPTIONAL { ?work (wdt:P577|wdt:P580) ?date . }
               OPTIONAL { ?work wdt:P1476 ?original . }
               SERVICE wikibase:label { bd:serviceParam wikibase:language "{{Languages()}}". }
             }
-            GROUP BY ?id ?type ?workLabel
+            GROUP BY ?id ?type ?workLabel ?characterLabel ?characterName ?personArticle ?performances ?workArticle
             ORDER BY DESC(?year)
             LIMIT 500
             """;
-        var titles = await QueryAsync(query, ReadTitle, ct).ConfigureAwait(false);
-        return titles?.DistinctBy(title => (title.ContentType, title.ContentId)).ToArray();
+        var rows = await QueryAsync(query, ReadCredit, ct).ConfigureAwait(false);
+        if (rows == null) return null;
+        var credits = rows.Select(row => row.Credit).ToArray();
+        var articles = rows.Select(row => row.PersonArticle).OfType<string>().Distinct().Take(2).ToArray();
+        if (articles.Length != 1) return credits;
+
+        // At most one additional page for the entire grid. Join by the work's article link,
+        // never by its localized title. A crew row or a known character cannot be overwritten.
+        var known = credits.Where(credit => credit.Character != null).Select(credit => credit.Title.ContentId).ToHashSet();
+        bool NeedsRole(TitleRow row) => row.Acting && row.WorkArticle != null && !known.Contains(row.Credit.Title.ContentId);
+        if (!rows.Any(NeedsRole)) return credits;
+        var article = await WikipediaFilmography.ReadAsync(client, articles[0], ct).ConfigureAwait(false);
+        for (var i = 0; i < rows.Length; i++)
+        {
+            var row = rows[i];
+            if (NeedsRole(row) && WikipediaCast.ArticleKey(row.WorkArticle!) is { } key && article.Roles.TryGetValue(key, out var role))
+                credits[i] = row.Credit with { Character = role, WikipediaPageId = article.PageId };
+        }
+        return credits;
     }
 
     private sealed record CastRow(CreditProfile? Person, string? Article);
@@ -141,7 +177,7 @@ public sealed class WikidataFilmography(HttpClient client) : IPersonFilmography
         }
     }
 
-    private static LibraryTitle? ReadTitle(JsonElement row)
+    private static TitleRow? ReadCredit(JsonElement row)
     {
         var id = Value(row, "id");
         var type = Value(row, "type");
@@ -149,12 +185,16 @@ public sealed class WikidataFilmography(HttpClient client) : IPersonFilmography
         var name = Label(row, "workLabel") ?? Label(row, "fallback");
         if (name == null) return null;
         var year = Value(row, "year");
-        return new(id, type, name)
+        var title = new LibraryTitle(id, type, name)
         {
             ReleaseInfo = year is { Length: 4 } && year.All(char.IsAsciiDigit) ? year : null,
             Poster = $"https://images.metahub.space/poster/medium/{id}/img",
             Background = $"https://images.metahub.space/background/large/{id}/img"
         };
+        var acting = Value(row, "acting") == "1";
+        var character = acting ? Label(row, "characterLabel") ?? Label(row, "characterName") : null;
+        return new(new(title, character), acting, Value(row, "performances") ?? Value(row, "personArticle"),
+            Value(row, "workArticle"));
     }
 
     private static CreditProfile? ReadPerson(JsonElement row)

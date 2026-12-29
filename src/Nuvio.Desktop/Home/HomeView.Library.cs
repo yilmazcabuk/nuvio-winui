@@ -48,16 +48,9 @@ public sealed partial class HomeView
         grid.ItemContainerStyle = (Style)Resources["LibraryItem"];
         ConfigurePosterPresenter(grid, true);
         grid.GettingFocus += FitPosterFocus;
-        grid.SizeChanged += (_, _) => Fit();
-        grid.Loaded += (_, _) => Fit();
-
-        void Fit()
-        {
-            if (grid.ItemsPanelRoot is ItemsWrapGrid panel) SizePosters(grid, panel);
-        }
     }
 
-    private static void SizePosters(GridView grid, ItemsWrapGrid panel)
+    internal static void SizePosters(GridView grid, ItemsWrapGrid panel, bool showCharacters = false)
     {
         // Use complete columns of equal 2:3 covers, with room for the native scrollbar.
         if (grid.ActualWidth <= 4) return;
@@ -66,7 +59,8 @@ public sealed partial class HomeView
         var columns = Math.Max(available >= 276 * scale ? 2 : 1, (int)Math.Round(available / (194 * scale)));
         var width = Math.Floor(available / columns);
         panel.ItemWidth = width;
-        panel.ItemHeight = Math.Max(90, Math.Round((width - 16) * 1.5) + 32 + Math.Ceiling(41 * scale));
+        var caption = 32 + Math.Ceiling(41 * scale) + (showCharacters ? 3 + Math.Ceiling(18 * scale) : 0);
+        panel.ItemHeight = Math.Max(90, Math.Round((width - 16) * 1.5) + caption);
         panel.InvalidateMeasure();
     }
 

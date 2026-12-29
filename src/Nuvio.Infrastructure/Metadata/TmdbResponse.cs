@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using Nuvio.Application.Details;
 using Nuvio.Domain.Accounts;
 using Nuvio.Domain.Metadata;
 using Nuvio.Domain.Streams;
@@ -46,14 +47,15 @@ internal static class TmdbResponse
         }
     }
 
-    internal static LibraryTitle[]? Filmography(JsonElement root, int personId)
+    internal static FilmographyCredit[]? Filmography(JsonElement root, int personId)
     {
         if (Number(Field(root, "id")) != personId ||
             Field(root, "cast").ValueKind != JsonValueKind.Array && Field(root, "crew").ValueKind != JsonValueKind.Array)
             return null;
 
-        var titles = new List<LibraryTitle>();
-        foreach (var row in Rows(root, "cast").Take(1000).Concat(Rows(root, "crew").Take(1000)))
+        var credits = new List<FilmographyCredit>();
+        foreach (var group in new[] { "cast", "crew" })
+        foreach (var row in Rows(root, group).Take(1000))
         {
             var id = Number(Field(row, "id"));
             if (id is not > 0) continue;
@@ -63,15 +65,16 @@ internal static class TmdbResponse
             var name = Text(row, series ? "name" : "title") ?? Text(row, series ? "original_name" : "original_title");
             if (name == null) continue;
             var date = Text(row, series ? "first_air_date" : "release_date");
-            titles.Add(new LibraryTitle($"tmdb:{id}", series ? "series" : "movie", name)
+            var title = new LibraryTitle($"tmdb:{id}", series ? "series" : "movie", name)
             {
                 Poster = Image(row, "poster_path", "w500"), Background = Image(row, "backdrop_path", "original"),
                 Description = Text(row, "overview"), OriginalLanguage = Text(row, "original_language"),
                 ReleaseInfo = DateOnly.TryParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var release)
                     ? release.ToString("yyyy", CultureInfo.InvariantCulture) : null
-            });
+            };
+            credits.Add(new(title, group == "cast" ? Text(row, "character") : null));
         }
-        return titles.ToArray();
+        return credits.ToArray();
     }
 
     internal static string? ExternalImdbId(JsonElement root, int titleId) =>

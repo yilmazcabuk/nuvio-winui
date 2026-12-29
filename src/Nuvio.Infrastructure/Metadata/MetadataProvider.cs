@@ -74,7 +74,7 @@ public sealed class MetadataProvider : IMetadataProvider
         return TmdbResponse.Season(json, season);
     }
 
-    public async Task<LibraryTitle[]?> FilmographyAsync(int personId, CancellationToken ct)
+    public async Task<FilmographyCredit[]?> FilmographyAsync(int personId, CancellationToken ct)
     {
         if (Locale == "" || personId <= 0) return null;
         var json = await GetAsync($"person/{personId}/combined_credits?language={Locale}", ct).ConfigureAwait(false);

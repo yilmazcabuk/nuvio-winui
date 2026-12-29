@@ -23,6 +23,10 @@ internal class TitleCard(LibraryEntry entry)
 {
     public LibraryEntry Entry => entry;
     public string Name => entry.Title.Name;
+    public string? Character { get; init; }
+    public Visibility CharacterLine { get; init; } = Visibility.Collapsed;
+    // Reserve the same height on every card, with unused space after the date.
+    public int CharacterRow => Character == null ? 4 : 2;
     public Visibility Watched => entry.WasWatched ? Visibility.Visible : Visibility.Collapsed;
     public string LibraryMetadata
     {
@@ -37,7 +41,7 @@ internal class TitleCard(LibraryEntry entry)
             return string.IsNullOrWhiteSpace(entry.Title.ReleaseInfo) ? kind : $"{entry.Title.ReleaseInfo}  ·  {kind}";
         }
     }
-    public string LibraryLabel => entry.WasWatched
+    public string LibraryLabel => Character != null ? $"{Name}, {Character}, {LibraryMetadata}" : entry.WasWatched
         ? $"{Name}, {LibraryMetadata}, {UiStrings.Current[LabelKey.LibraryWatchedFilterWatched]}" : $"{Name}, {LibraryMetadata}";
     public string EpisodeLabel => entry.NextEpisode is { } next
         ? UiStrings.Current.Format(LabelKey.ComposePlayerEpisodeCodeFull, next.Season, next.Number)

@@ -9,13 +9,28 @@ public static class WikipediaCast
 {
     public static async Task<CharacterCredits> ReadAsync(HttpClient client, string article, CancellationToken ct)
     {
-        ct.ThrowIfCancellationRequested();
-        const string prefix = "https://en.wikipedia.org/wiki/";
-        if (article is not { Length: <= 1024 } || !article.StartsWith(prefix, StringComparison.Ordinal)) return new([]);
-        var key = Uri.UnescapeDataString(article[prefix.Length..]).Replace(' ', '_');
-        if (key is "" or "." or ".." || key.Length > 255 || key.Any(char.IsControl) ||
-            key.IndexOfAny(['/', '\\', ':', '?', '#', '%', '[', ']', '{', '}', '<', '>', '|']) >= 0) return new([]);
+        if (await ReadPageAsync(client, article, ct).ConfigureAwait(false) is not { } page) return new([]);
+        var people = ReadPeople(page.Source).GroupBy(person => person.Name, StringComparer.OrdinalIgnoreCase)
+            .Where(group => group.Count() == 1).Take(100).Select(group => group.Single()).ToArray();
+        return people.Length == 0 ? new([]) : new(people, page.PageId);
+    }
 
+    internal static string? ArticleKey(string url)
+    {
+        const string prefix = "https://en.wikipedia.org/wiki/";
+        if (url is not { Length: <= 1024 } || !url.StartsWith(prefix, StringComparison.Ordinal)) return null;
+        return TitleKey(Uri.UnescapeDataString(url[prefix.Length..]));
+    }
+
+    internal static string? TitleKey(string title) =>
+        title is "" or "." or ".." || title.Length > 255 || title.Any(char.IsControl) ||
+        title.IndexOfAny(['/', '\\', ':', '?', '#', '%', '[', ']', '{', '}', '<', '>', '|']) >= 0
+            ? null : title.Replace(' ', '_');
+
+    internal static async Task<(long PageId, string Source)?> ReadPageAsync(HttpClient client, string article, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        if (ArticleKey(article) is not { } key) return null;
         using var request = new HttpRequestMessage(HttpMethod.Get,
             "https://en.wikipedia.org/w/rest.php/v1/page/" + Uri.EscapeDataString(key));
         request.Headers.UserAgent.ParseAdd("Nuvio-WinUI/1.0 (https://github.com/yilmazcabuk/nuvio-winui)");
@@ -23,7 +38,7 @@ public static class WikipediaCast
         try
         {
             using var response = await client.SendAsync(request, ct).ConfigureAwait(false);
-            if (!response.IsSuccessStatusCode) return new([]);
+            if (!response.IsSuccessStatusCode) return null;
             var bytes = await response.Content.ReadAsByteArrayAsync(ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested();
             using var json = JsonDocument.Parse(bytes, new JsonDocumentOptions { MaxDepth = 16 });
@@ -31,15 +46,13 @@ public static class WikipediaCast
             if (page.ValueKind != JsonValueKind.Object || !page.TryGetProperty("key", out var title) ||
                 title.GetString() != key || !page.TryGetProperty("id", out var id) || !id.TryGetInt64(out var pageId) ||
                 pageId <= 0 || !page.TryGetProperty("source", out var source) ||
-                source.GetString() is not { Length: > 0 and <= 524288 } text) return new([]);
-            var people = ReadPeople(text).GroupBy(person => person.Name, StringComparer.OrdinalIgnoreCase)
-                .Where(group => group.Count() == 1).Take(100).Select(group => group.Single()).ToArray();
-            return people.Length == 0 ? new([]) : new(people, pageId);
+                source.GetString() is not { Length: > 0 and <= 524288 } text) return null;
+            return (pageId, text);
         }
-        catch (OperationCanceledException) when (!ct.IsCancellationRequested) { return new([]); }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested) { return null; }
         catch (Exception e) when (e is HttpRequestException or IOException or JsonException or InvalidOperationException)
         {
-            return new([]);
+            return null;
         }
     }
 
@@ -72,7 +85,7 @@ public static class WikipediaCast
     }
 
     // Accept plain text or one complete internal link, including a display label.
-    private static string? Label(string value)
+    internal static string? Label(string value)
     {
         if (value.StartsWith("[[", StringComparison.Ordinal) && value.EndsWith("]]", StringComparison.Ordinal))
         {

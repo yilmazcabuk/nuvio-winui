@@ -55,7 +55,7 @@
             </StackPanel>
         </DataTemplate>
         <DataTemplate x:Key="LibraryPoster">
-            <Grid Margin="8,6,8,14" RowDefinitions="*,Auto,Auto" AutomationProperties.Name="{Binding LibraryLabel}"
+            <Grid Margin="8,6,8,14" RowDefinitions="*,Auto,Auto,Auto,Auto" AutomationProperties.Name="{Binding LibraryLabel}"
                   Background="Transparent" PointerEntered="EnterPoster" PointerExited="LeavePoster"
                   DataContextChanged="RebindPoster" Unloaded="ResetPoster">
                 <Grid Style="{StaticResource PosterFrame}">
@@ -81,7 +81,10 @@
                 </Grid>
                 <TextBlock Grid.Row="1" Text="{Binding Name}" Style="{StaticResource MediaTitle}" Margin="1,9,0,0"
                            ToolTipService.ToolTip="{Binding Name}"/>
-                <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="5" Margin="1,3,1,0">
+                <TextBlock x:Name="CharacterName" Grid.Row="{Binding CharacterRow}" Text="{Binding Character}" Visibility="{Binding CharacterLine}"
+                           Style="{StaticResource CaptionText}" Foreground="{StaticResource CinematicAccent}" Margin="1,3,1,0"
+                           TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{Binding Character}"/>
+                <Grid Grid.Row="3" ColumnDefinitions="*,Auto" ColumnSpacing="5" Margin="1,3,1,0">
                     <TextBlock Text="{Binding LibraryMetadata}" Style="{StaticResource CaptionText}" Foreground="{StaticResource MutedText}"
                                TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" Visibility="{Binding Feature.HasRating}">

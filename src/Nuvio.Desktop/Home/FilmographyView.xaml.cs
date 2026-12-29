@@ -20,6 +20,7 @@ public sealed partial class FilmographyView : UserControl, IBackTarget, ITitleBa
     private readonly CreditItem person;
     private readonly CancellationTokenSource lifetime = new();
     private TitleCard[]? titles;
+    private bool showCharacters;
     private ChoiceButton selected;
 
     internal FilmographyView(HomeView home, DetailService service, LibraryTitle origin,
@@ -37,6 +38,7 @@ public sealed partial class FilmographyView : UserControl, IBackTarget, ITitleBa
         person.PropertyChanged += PersonChanged;
         selected = All;
         home.ConfigureFilmography(Titles);
+        Titles.SizeChanged += (_, _) => SizeTitles();
         AutomationProperties.SetName(Titles, person.Name);
         SetFilters();
     }
@@ -89,14 +91,29 @@ public sealed partial class FilmographyView : UserControl, IBackTarget, ITitleBa
                 ShowStatus(UiStrings.Current[LabelKey.WindowsLoadTitlesFailed], retry: true);
                 return;
             }
+            Attribution.Inlines.Clear();
+            Attribution.Text = results.FromTmdb ? "This product uses the TMDB API but is not endorsed or certified by TMDB." : "";
             Attribution.Visibility = results.FromTmdb ? Visibility.Visible : Visibility.Collapsed;
-            titles = results.Titles.Select(title => new TitleCard(new(title, null, null) { InLibrary = false })).ToArray();
+            if (results.Credits.FirstOrDefault(c => c.WikipediaPageId != null)?.WikipediaPageId is > 0 and var pageId)
+                CreditAttribution.AppendWikipedia(Attribution, pageId);
+            showCharacters = results.Credits.Any(credit => credit.Character != null);
+            titles = results.Credits.Select(credit => new TitleCard(new(credit.Title, null, null) { InLibrary = false })
+            {
+                Character = credit.Character,
+                CharacterLine = showCharacters ? Visibility.Visible : Visibility.Collapsed
+            }).ToArray();
             Busy.IsActive = false;
             SetFilters();
             Filter();
+            SizeTitles();
             if (titles.Length > 0) DesktopMotion.Reveal(Titles);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+    }
+
+    private void SizeTitles()
+    {
+        if (Titles.ItemsPanelRoot is ItemsWrapGrid panel) HomeView.SizePosters(Titles, panel, showCharacters);
     }
 
     private void SetFilters()
