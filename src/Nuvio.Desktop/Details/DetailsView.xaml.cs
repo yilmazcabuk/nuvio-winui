@@ -50,6 +50,7 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         Backdrop.VideoPath = entry.File?.Path;
         this.service = service;
         this.preferences = preferences ?? new();
+        if (entry.Title.CatalogType() == "series") TrackEpisodeHover();
         Backdrop.PictureChanged += RevealBackdrop;
         if (CanReadDetails)
         {
@@ -219,9 +220,8 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         Heading.FontSize = Math.Clamp(width / 16, 32, DesignMetrics.MediaHeadingSize);
         Heading.LineHeight = Heading.FontSize * 52 / 48;
         Supplement.Padding = new Thickness(inset, 14, inset, 40);
-        EpisodeOptions.Orientation = width < 430 ? Orientation.Vertical : Orientation.Horizontal;
-        IncludeWatched.MaxWidth = Reveal.MaxWidth = EpisodeOptions.Orientation == Orientation.Vertical
-            ? available : (available - EpisodeOptions.Spacing) / 2;
+        Reveal.MaxWidth = available;
+        SizeEpisodes(available);
     }
 
     private void ViewportChanged(object sender, SizeChangedEventArgs args) =>

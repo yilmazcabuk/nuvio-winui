@@ -1,0 +1,102 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
+using Microsoft.UI.Xaml.Automation.Provider;
+using Microsoft.UI.Xaml.Controls;
+using Nuvio.Application.Details;
+using Nuvio.Application.Localization;
+using Nuvio.Domain.Accounts;
+using Nuvio.Domain.Metadata;
+using Nuvio.Domain.Playback;
+
+namespace Nuvio.Desktop.Details;
+
+public sealed partial class DetailsView
+{
+    private static async Task CheckEpisodesAsync(Window window, DetailService service, IMetadataStore store, Action<bool, string> check)
+    {
+        var title = new LibraryTitle("tt1122335", "series", "Series");
+        var episodes = Enumerable.Range(0, 8).SelectMany(season => Enumerable.Range(1, 10).Select(i =>
+            new EpisodeDetails(new($"s{season}e{i}", season, i, $"Title {i}"), "Line one\nLine two\nLine three"))).ToArray();
+        await store.WriteAsync(new([], "series", title.ContentId, ""), "title",
+            new DetailResult(new(title, episodes), service.Now), default);
+        var progress = new PlaybackProgress(new(1, title.ContentId, "s2e8", title.Name, 2, 8), "s2e8", 15000, 150000, 1, false);
+        var view = new DetailsView(new(title, null, progress), true, service, new(BlurNextUp: true)) { Width = 1024, Height = 720 };
+        window.Content = new Grid { Children = { view } };
+        for (var i = 0; i < 100 && view.displayedRows.Length == 0; i++) await Task.Delay(25);
+        view.UpdateLayout();
+
+        static ISelectionItemProvider Selection(ChoiceButton pill) => (ISelectionItemProvider)FrameworkElementAutomationPeer
+            .CreatePeerForElement(pill).GetPattern(PatternInterface.SelectionItem);
+        var pills = view.Seasons.Children.OfType<ChoiceButton>().ToArray();
+        check(pills.Length == 8 && pills.Where(p => Selection(p).IsSelected).ToArray() is [{ Tag: 2 }] &&
+            pills[^1].Label == UiStrings.Current[LabelKey.EpisodesSpecials] &&
+            view.displayedRows.All(row => row.Card.Video.Season == 2),
+            $"Season pills select the season in progress and put specials last ({pills.Length} pills, season {view.CurrentSeason})");
+        check(view.FindName("ShuffleButton") == null && view.FindName("IncludeWatched") == null &&
+            view.Reveal.Visibility == Visibility.Visible, "Episode options retain spoiler controls without shuffle");
+
+        global::Windows.Foundation.Rect Bounds(FrameworkElement element) => element.TransformToVisual(view.Episodes)
+            .TransformBounds(new(0, 0, element.ActualWidth, element.ActualHeight));
+        view.Reveal.IsChecked = true;
+        view.RevealSpoilers(view.Reveal, new());
+        foreach (var width in new[] { 1268, 1024, 400 })
+        {
+            view.Width = width;
+            view.FlowDirection = width == 400 ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+            view.UpdateLayout();
+            view.Episodes.StartBringIntoView(new BringIntoViewOptions { VerticalAlignmentRatio = 0, AnimationDesired = false });
+            for (var i = 0; i < 100 && (view.PageScroll.VerticalOffset == 0 ||
+                view.Cards.TryGetElement(0) == null || view.Cards.TryGetElement(1) == null); i++) await Task.Delay(25);
+            view.UpdateLayout();
+            var first = Bounds((FrameworkElement)view.Cards.TryGetElement(0));
+            var second = Bounds((FrameworkElement)view.Cards.TryGetElement(1));
+            check(view.PageScroll.ScrollableWidth == 0 && view.PageScroll.ScrollableHeight > 0 &&
+                first.Width > 0 && second.Width > 0 && first.Left >= -1 && second.Right <= view.Episodes.ActualWidth + 1 &&
+                (width == 400 ? second.Top >= first.Bottom : second.Left >= first.Right),
+                $"Episode cards fit the page and wrap into rows at {width}");
+            var columns = view.EpisodeGrid.MaximumRowsOrColumns;
+            var nextRow = Bounds((FrameworkElement)view.Cards.GetOrCreateElement(columns));
+            check(nextRow.Top >= first.Bottom + 12 && Math.Abs(nextRow.Left - first.Left) < 1,
+                $"The next row clears the full three-line summary at {width}");
+            if (width == 400)
+                check(Bounds(pills[^1]).Top >= Bounds(pills[0]).Bottom &&
+                    pills.All(p => Bounds(p).Left >= -1 && Bounds(p).Right <= view.Episodes.ActualWidth + 1),
+                    "Compact RTL season pills wrap without clipping");
+        }
+
+        var top = view.Section.TransformToVisual(view.PageScroll).TransformPoint(default).Y;
+        view.SetEpisodeHover(top + 2);
+        check(view.PageScroll.VerticalScrollBarVisibility is ScrollBarVisibility.Auto or ScrollBarVisibility.Visible,
+            "Hovering episodes shows the page scrollbar");
+        view.SetEpisodeHover(top - 2);
+        check(view.PageScroll.VerticalScrollBarVisibility == ScrollBarVisibility.Hidden && view.PageScroll.ScrollableHeight > 0,
+            "Leaving episodes hides the scrollbar while preserving vertical scrolling");
+
+        view.Reveal.IsChecked = false;
+        view.RevealSpoilers(view.Reveal, new());
+        var source = view.displayedRows;
+        view.Search("Title 4");
+        check(view.Cards.ItemsSourceView.Count == 0 && view.NoMatchingEpisodes.Visibility == Visibility.Visible,
+            "Episode search cannot expose a hidden spoiler");
+        view.Reveal.IsChecked = true;
+        view.RevealSpoilers(view.Reveal, new());
+        check(view.displayedRows == source && source.All(item => !item.Obscured), "Spoiler changes keep the same episode list");
+        check(view.Cards.ItemsSourceView.Count == 1 && ReferenceEquals(view.Cards.ItemsSourceView.GetAt(0), source[3]),
+            "Revealing spoilers refreshes episode search");
+        view.UpdateLayout();
+        view.SubmitSearch();
+        check(Microsoft.UI.Xaml.Input.FocusManager.GetFocusedElement(view.XamlRoot) is Button focused &&
+            AutomationProperties.GetAutomationId(focused) == "DetailsEpisode-2-4",
+            "Submitting episode search focuses the first playable result");
+        view.Search("");
+        check(view.Cards.ItemsSourceView.Count == 10, "Clearing the title-bar query restores the season");
+
+        Selection(pills[0]).Select();
+        for (var i = 0; i < 100 && !Selection(pills[0]).IsSelected; i++) await Task.Delay(25);
+        check(Selection(pills[0]).IsSelected && !Selection(pills[1]).IsSelected &&
+            AutomationProperties.GetAutomationId(pills[0]) == "DetailsSeason-1" && view.SearchPlaceholder.Contains(pills[0].Label) &&
+            view.displayedRows.Length == 10 && view.displayedRows.All(row => row.Card.Video.Season == 1),
+            "Selecting a season updates the active pill, episodes and title-bar search");
+    }
+}

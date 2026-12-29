@@ -178,10 +178,17 @@ public sealed class NavigationTests
         var caption = Assert.Single(expand.Descendants(), element => element.Name.LocalName == "TextBlock");
         Assert.Equal("{Binding ElementName=" + caption.Attribute(Xaml + "Name")!.Value + "}",
             expand.Attribute("AutomationProperties.LabeledBy")?.Value);
-        var shuffle = Control(details, "ShuffleButton");
-        var text = Assert.Single(shuffle.Descendants(), element => element.Name.LocalName == "TextBlock");
-        Assert.Equal(text.Attribute("Text")!.Value, shuffle.Attribute("AutomationProperties.Name")?.Value);
+    }
+
+    [Fact]
+    public void EpisodeChoicesHaveLocalizedNamesAndUseOnlyThePageScroller()
+    {
+        var details = Read("Details/DetailsView");
+        Assert.Equal("{loc:Label Key=WindowsSeason}", Control(details, "Seasons").Attribute("AutomationProperties.Name")?.Value);
         Assert.Equal("{loc:Label Key=ComposePlayerEpisodes}", Control(details, "Cards").Attribute("AutomationProperties.Name")?.Value);
+        Assert.Equal("Disabled", Control(details, "PageScroll").Attribute("HorizontalScrollMode")?.Value);
+        Assert.DoesNotContain(Control(details, "Episodes").Descendants(), element =>
+            element.Name.LocalName is "ComboBox" or "ScrollViewer" or "ListView");
     }
 
     [Fact]

@@ -1,4 +1,4 @@
-# Details, shuffle and calendar
+# Details and calendar
 
 ## Where the data comes from
 
@@ -8,7 +8,9 @@ When Details opens, a failed provider or translation lookup gets one automatic r
 
 TMDB enrichment is optional. A deployment may supply a [TMDB read access token](https://developer.themoviedb.org/docs/authentication-application) through `NUVIO_TMDB_READ_TOKEN` at process launch. Keep it out of source control and diagnostics. The separate HTTPS client attaches the bearer only to the TMDB API host and refuses redirects. Without this token the application makes no TMDB requests. `NUVIO_TMDB_LANGUAGE` can override the Windows display language with a language or language-region code. A numeric `tmdb:` ID takes precedence over an add-on hint. [IMDb lookup](https://developer.themoviedb.org/reference/find-by-id) accepts one match of the requested media type. A selected season enriches matching episode numbers while retaining provider IDs, dates and missing artwork. The app shows the pinned TMDB mark and attribution with enriched results. This product uses the TMDB API but is not endorsed or certified by TMDB.
 
-The episode shelf exposes season selection, streams, watch status and progress. The profile's blur preference also hides unwatched titles, scores and descriptions until revealed. Future episodes have no play or manual watched action. Shuffle considers released, numbered episodes across the series. It filters watched episodes unless requested, excludes duplicate positions and IDs and avoids an immediate repeat across cycle boundaries. The two cycle histories are independent. Profile-local positions survive a change of video ID. A reroll is an explicit new selection.
+On a series page, select a season pill to see its episodes. Details opens to the season in progress or the next episode's season when available. Specials follow the numbered seasons. Both the pills and episode cards wrap to fit the window. Use the page to scroll vertically. The scrollbar appears when the pointer is over Episodes.
+
+Search in the title bar filters the current season. The profile's blur preference hides unwatched titles, scores and descriptions until revealed. Future episodes have no play or manual watched action. Released episodes show progress and support manual watch status changes.
 
 The calendar includes saved or previously played series. Release instants are mapped to the local time zone on each opening. The window retains up to 60 dated episodes per series and 62 days of history, reserving space for 30 upcoming episodes. Four series refresh concurrently. The next air time plus three hours, recent activity and a capped 30-minute to 24-hour failure backoff determine retries. Manual refresh retries immediately. Failed updates retain dated episodes and mark snapshots older than 60 days. Calendar and shuffle snapshots stay local.
 
@@ -49,7 +51,7 @@ The integrated Release build in `artifacts/stage4-app` opened on a private deskt
 | [Shuffled episode](reference/stage4/shuffle.png) | Shuffle opened episode three with the provider's controlled stream choice. No stream was started. |
 | [Calendar](reference/stage4/calendar.png) | Saving the series populated the calendar. Previous month showed November, next returned to December and Today offered Details and Streams for the released episode four. |
 
-Other shuffle surfaces and user-facing TMDB credential management are outside this implementation.
+These screenshots document the earlier layout. The current Details page has season pills and a wrapping grid, and the Shuffle controls have been removed.
 
 ## Cold launch follow-up
 

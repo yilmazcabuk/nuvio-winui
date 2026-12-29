@@ -1,7 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Automation;
 using Nuvio.Application.Details;
 using Nuvio.Application.Localization;
 using Nuvio.Domain.Metadata;
@@ -18,13 +18,13 @@ public sealed partial class DetailsView
     private TitleDetails? titleDetails;
     private int? displayedSeason;
     private EpisodeItem[] displayedRows = [];
-    private int[] seasons = [];
+    private ChoiceButton? selectedSeason;
     private bool updating;
 
     public event Action? SearchContextChanged;
     public string SearchText { get; private set; } = "";
-    public string SearchPlaceholder => seasons.Length == 0 ? "" :
-        ITitleBarSearch.Placeholder($"{UiStrings.Current[LabelKey.ComposePlayerEpisodes]} · {Seasons.SelectedItem}");
+    public string SearchPlaceholder => selectedSeason == null ? "" :
+        ITitleBarSearch.Placeholder($"{UiStrings.Current[LabelKey.ComposePlayerEpisodes]} · {selectedSeason.Label}");
 
     public void Search(string text)
     {
@@ -36,7 +36,11 @@ public sealed partial class DetailsView
 
     public void SubmitSearch()
     {
-        if (Cards.Items.Count > 0) Cards.Focus(FocusState.Keyboard);
+        if (Cards.ItemsSource is not EpisodeItem[] matches) return;
+        var index = Array.FindIndex(matches, item => item.Released);
+        if (index < 0 || Cards.GetOrCreateElement(index) is not Grid card) return;
+        card.StartBringIntoView();
+        if (card.Children[0] is Button play) play.Focus(FocusState.Keyboard);
     }
 
     private void FilterEpisodes()
@@ -117,12 +121,7 @@ public sealed partial class DetailsView
                 : series && data.Episodes.Length == 0 ? "No episodes available from your providers."
                 : !series && CreditSection.Visibility == Visibility.Collapsed ? "No additional credits available." : "";
             Status.Visibility = Show(Status.Text.Length > 0);
-            seasons = data.Episodes.Select(row => row.Video.Season).Distinct().OrderBy(n => n == 0).ThenBy(n => n).ToArray();
-            Episodes.Visibility = Show(seasons.Length > 0);
-            Reveal.Visibility = Show(preferences.BlurNextUp);
-            Seasons.ItemsSource = seasons.Select(n => n == 0 ? UiStrings.Current[LabelKey.EpisodesSpecials] : UiStrings.Current.Format(LabelKey.EpisodesSeason, n)).ToArray();
-            Seasons.SelectedIndex = seasons.Length == 0 ? -1 : Math.Max(0, Array.IndexOf(seasons, preferred ?? seasons[0]));
-            if (seasons.Length == 0) SearchText = "";
+            ShowSeasons(data, preferred);
             SearchContextChanged?.Invoke();
             updating = false;
             await SelectSeasonAsync(refresh);
@@ -135,11 +134,41 @@ public sealed partial class DetailsView
         await portraits;
     }
 
-    private int? CurrentSeason => Seasons.SelectedIndex is var index && index >= 0 && index < seasons.Length ? seasons[index] : null;
+    private int? CurrentSeason => selectedSeason?.Tag as int?;
 
-    private async void SeasonChanged(object sender, SelectionChangedEventArgs args)
+    private void ShowSeasons(TitleDetails data, int? preferred)
     {
-        if (updating) return;
+        var seasons = data.Episodes.Select(row => row.Video.Season).Distinct().OrderBy(n => n == 0).ThenBy(n => n).ToArray();
+        Episodes.Visibility = Show(seasons.Length > 0);
+        Reveal.Visibility = Show(preferences.BlurNextUp);
+        selectedSeason = null;
+        Seasons.Children.Clear();
+        if (seasons.Length == 0)
+        {
+            SearchText = "";
+            return;
+        }
+
+        var current = preferred is int number && seasons.Contains(number) ? number : seasons[0];
+        foreach (var season in seasons)
+        {
+            var label = season == 0 ? UiStrings.Current[LabelKey.EpisodesSpecials]
+                : UiStrings.Current.Format(LabelKey.EpisodesSeason, season);
+            var pill = new ChoiceButton { Tag = season, Style = DesignMetrics.Style("FilterPill") };
+            AutomationProperties.SetAutomationId(pill, $"DetailsSeason-{season}");
+            pill.SetFilterPill(season == current, label);
+            if (season == current) selectedSeason = pill;
+            pill.Click += SeasonChanged;
+            Seasons.Children.Add(pill);
+        }
+    }
+
+    private async void SeasonChanged(object sender, RoutedEventArgs args)
+    {
+        if (updating || sender is not ChoiceButton pill || pill == selectedSeason) return;
+        selectedSeason?.SetFilterPill(false, selectedSeason.Label);
+        selectedSeason = pill;
+        pill.SetFilterPill(true, pill.Label);
         SearchContextChanged?.Invoke();
         await SelectSeasonAsync(false);
     }
@@ -174,33 +203,20 @@ public sealed partial class DetailsView
     private void ShowSeason(int season, EpisodeCard[] cards)
     {
         var old = displayedRows;
-        int? target = null;
-        if (displayedSeason == season)
+        // Keep the page position and keyboard focus during spoiler, progress and translation updates.
+        if (displayedSeason == season &&
+            old.Select(item => item.Card.Video.Number).SequenceEqual(cards.Select(card => card.Video.Number)))
         {
-            // Spoiler, progress and translation updates should not recreate the list or move focus.
-            if (old.Select(item => item.Card.Video.Number).SequenceEqual(cards.Select(card => card.Video.Number)))
-            {
-                for (var i = 0; i < cards.Length; i++) old[i].Update(cards[i]);
-                if (!string.IsNullOrWhiteSpace(SearchText)) FilterEpisodes();
-                return;
-            }
-            if (Cards.ItemsPanelRoot is ItemsStackPanel panel && (uint)panel.FirstVisibleIndex < Cards.Items.Count)
-                target = ((EpisodeItem)Cards.Items[panel.FirstVisibleIndex]).Card.Video.Number;
+            for (var i = 0; i < cards.Length; i++) old[i].Update(cards[i]);
+            if (!string.IsNullOrWhiteSpace(SearchText)) FilterEpisodes();
+            return;
         }
-        else target = PreferredEpisode(season);
 
         displayedRows = cards.Select(card => new EpisodeItem(card)).ToArray();
         FilterEpisodes();
-        if (Cards.Items.Count != 0)
-            Cards.ScrollIntoView(Cards.Items.OfType<EpisodeItem>().FirstOrDefault(row => row.Card.Video.Number == target) ?? Cards.Items[0],
-                ScrollIntoViewAlignment.Leading);
         if (IsLoaded && displayedSeason.HasValue && displayedSeason != season) DesktopMotion.Reveal(Cards);
         displayedSeason = season;
     }
-
-    private int? PreferredEpisode(int season) =>
-        (Entry.NextEpisode?.Season ?? Entry.Progress?.Session.SeasonNumber) == season
-            ? Entry.NextEpisode?.Number ?? Entry.Progress?.Session.EpisodeNumber : null;
 
     private void RevealSpoilers(object sender, RoutedEventArgs args) => PopulateEpisodes();
 
@@ -213,25 +229,6 @@ public sealed partial class DetailsView
     {
         if (sender is Button { DataContext: EpisodeItem { Released: true } item })
             EpisodeWatchedRequested?.Invoke(item.Card.Video, !item.Card.Watched);
-    }
-
-    private async void Shuffle(object sender, RoutedEventArgs args)
-    {
-        if (load == null || service == null || titleDetails == null) return;
-        var ct = load.Token;
-        ShuffleButton.IsEnabled = false;
-        try
-        {
-            var result = await service.ShuffleAsync(Entry, titleDetails, IncludeWatched.IsChecked == true, Guid.NewGuid(), ct);
-            if (ct.IsCancellationRequested) return;
-            ShuffleMessage.Text = result.Pick == null
-                ? IncludeWatched.IsChecked == true ? UiStrings.Current[LabelKey.RandomEpisodeEmptySubtitle] : "No unwatched episodes. Try including watched episodes."
-                : result.SaveFailed ? "Shuffle history could not be saved." : "";
-            ShuffleMessage.Visibility = Show(ShuffleMessage.Text.Length > 0);
-            if (result.Pick != null) EpisodeRequested?.Invoke(result.Pick);
-        }
-        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
-        finally { ShuffleButton.IsEnabled = true; }
     }
 }
 

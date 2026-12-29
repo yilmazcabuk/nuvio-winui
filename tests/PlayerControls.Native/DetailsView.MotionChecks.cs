@@ -26,8 +26,9 @@ public sealed partial class DetailsView
         using var client = new HttpClient();
         var root = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
         var portraits = new DelayedPortraits();
+        var store = new ProtectedMetadataStore(root, bytes => bytes.ToArray(), bytes => bytes);
         var service = new DetailService(new ProfileCatalog(new(addons), new PreviewCatalog(title)),
-            new MetadataProvider(addons, client, "", ""), new ProtectedMetadataStore(root, b => b, b => b),
+            new MetadataProvider(addons, client, "", ""), store,
             TimeProvider.System, Random.Shared, portraits);
         var view = new DetailsView(new LibraryEntry(title, null, null), editable: true, service) { Width = 1024, Height = 720 };
         var loaded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -86,6 +87,7 @@ public sealed partial class DetailsView
             await view.CheckTitleArtworkAsync(title, Check);
             await view.CheckCreditsAsync(title, portraits, Check);
             await CheckCatalogPreviewAsync(Check);
+            await CheckEpisodesAsync(window, service, store, Check);
             await CheckDetailsRetryAsync(window, root, client, Check);
         }
         finally

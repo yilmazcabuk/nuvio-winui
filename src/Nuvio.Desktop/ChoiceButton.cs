@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using Nuvio.Application.Localization;
 
 namespace Nuvio.Desktop;
@@ -11,6 +12,14 @@ public sealed class ChoiceButton : Button
 {
     internal string Label { get; private set; } = "";
     internal bool Selected { get; private set; }
+
+    internal void SetFilterPill(bool selected, string label)
+    {
+        Content = label;
+        SetSelection(selected, label);
+        Background = (Brush)App.Current.Resources[selected ? "CinematicAccent" : "FieldSurface"];
+        Foreground = (Brush)App.Current.Resources[selected ? "CinematicInk" : "PrimaryText"];
+    }
 
     internal void SetSelection(bool selected, string label)
     {

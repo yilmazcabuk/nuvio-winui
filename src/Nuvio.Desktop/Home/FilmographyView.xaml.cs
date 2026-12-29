@@ -3,7 +3,6 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Input;
-using Microsoft.UI.Xaml.Media;
 using Nuvio.Application.Details;
 using Nuvio.Application.Localization;
 using Nuvio.Desktop.Artwork;
@@ -144,10 +143,7 @@ public sealed partial class FilmographyView : UserControl, IBackTarget, ITitleBa
         {
             var label = UiStrings.Current[key];
             if (count != null) label += $"  {count}";
-            button.Content = label;
-            button.SetSelection(button == selected, label);
-            button.Background = (Brush)App.Current.Resources[button.Selected ? "CinematicAccent" : "FieldSurface"];
-            button.Foreground = (Brush)App.Current.Resources[button.Selected ? "CinematicInk" : "PrimaryText"];
+            button.SetFilterPill(button == selected, label);
         }
     }
 
