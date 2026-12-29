@@ -1,8 +1,9 @@
 using Microsoft.UI.Composition;
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Hosting;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 using Windows.UI.ViewManagement;
 
@@ -10,10 +11,12 @@ namespace Nuvio.Desktop.Home;
 
 public sealed partial class HomeView
 {
+    private const double SelectedPillWidth = 32;
     private CompositionPropertySet? artworkParameters;
-    private Storyboard? pagerMotion, outgoingMotion;
+    private Storyboard? pagerMotion, outgoingMotion, rotation;
+    private bool rotationPaused;
     private float incomingOffset;
-    private bool hasFeatured;
+    private FeaturedCard? displayedFeature;
     private int pictureVersion;
     private bool palettePending;
     private bool ShowingHome => IsLoaded && !covered && !settingsOpen && active == HomeTab;
@@ -120,15 +123,73 @@ public sealed partial class HomeView
         UpdateControlAccent();
     }
 
+    private void StopRotation()
+    {
+        if (rotation == null) return;
+        rotation.Stop();
+        rotation = null;
+        rotationPaused = false;
+        CompactProgress.Visibility = Visibility.Collapsed;
+    }
+
+    private void UpdateRotation()
+    {
+        var settings = model.Settings.Current;
+        if (!ShowingHome || Feed.VerticalOffset >= Hero.Height / 2 || !settings.CanRotate(DesktopMotion.Enabled) ||
+            Dots.Children.Count < 2 || model.SelectedIndex >= Dots.Children.Count)
+        {
+            StopRotation();
+            return;
+        }
+
+        var interval = TimeSpan.FromSeconds(settings.RotationSeconds);
+        if (rotation != null && rotation.Duration.TimeSpan != interval) StopRotation();
+        rotation ??= StartRotation(interval);
+        var pause = reading || readingPager ||
+            FocusManager.GetFocusedElement(XamlRoot) is Button { FocusState: FocusState.Keyboard };
+        if (pause == rotationPaused) return;
+        rotationPaused = pause;
+        if (pause) rotation.Pause();
+        else rotation.Resume();
+    }
+
+    private Storyboard StartRotation(TimeSpan interval)
+    {
+        // Both layouts share one clock. Slide the rounded fill inside its track so the
+        // buttons never move, even when switching layouts partway through a slide.
+        var pill = (Border)((ChoiceButton)Dots.Children[model.SelectedIndex]).Content;
+        var clock = new Storyboard { Duration = interval };
+        Fill((TranslateTransform)pill.Child.RenderTransform, SelectedPillWidth - pill.Height);
+        Fill(CompactFillOffset, CompactProgress.Width - CompactProgress.Height);
+        CompactProgress.Visibility = Visibility.Visible;
+        clock.Completed += (_, _) =>
+        {
+            if (rotation != clock) return;
+            if (rotationPaused || !model.Settings.Current.CanRotate(DesktopMotion.Enabled)) StopRotation();
+            else SelectFeatured((model.SelectedIndex + 1) % Dots.Children.Count, automatic: true);
+        };
+        clock.Begin();
+        return clock;
+
+        void Fill(TranslateTransform offset, double distance)
+        {
+            var fill = new DoubleAnimation { From = -distance, To = 0, Duration = interval };
+            Storyboard.SetTarget(fill, offset);
+            Storyboard.SetTargetProperty(fill, "X");
+            clock.Children.Add(fill);
+        }
+    }
+
     private void UpdatePager()
     {
-        var populated = model.Featured != null;
-        if (!hasFeatured && populated && ShowingHome)
+        var featured = model.Featured;
+        if (displayedFeature == null && featured != null && ShowingHome)
         {
             DesktopMotion.Reveal(HeroInfo);
             DesktopMotion.Reveal(Shelves);
         }
-        hasFeatured = populated;
+        if (displayedFeature != featured) StopRotation();
+        displayedFeature = featured;
         var transition = new Storyboard { FillBehavior = FillBehavior.Stop };
         var contrast = Nuvio.Desktop.Settings.ProfileAppearance.Contrast.HighContrast;
         for (var index = 0; index < Dots.Children.Count; index++)
@@ -136,9 +197,10 @@ public sealed partial class HomeView
             var dot = (ChoiceButton)Dots.Children[index];
             var pill = (Border)dot.Content;
             var selected = model.SelectedIndex == index;
-            var width = selected ? 32 : 8;
+            var width = selected ? SelectedPillWidth : 8;
             var opacity = selected || contrast ? 1 : .46;
-            pill.Background = Brush(selected && !contrast ? "CinematicAccent" : "PrimaryText");
+            pill.Background = Brush(selected && !contrast ? "CinematicEdge" : "PrimaryText");
+            ((Border)pill.Child).Background = selected && !contrast ? Brush("CinematicAccent") : null;
             if (ShowingHome && DesktopMotion.Enabled && pill.ActualWidth > 0 && pill.ActualWidth != width)
             {
                 DesktopMotion.Tween(transition, pill, "Width", pill.ActualWidth, width, DesktopMotion.Slow, dependent: true);

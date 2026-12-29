@@ -74,7 +74,8 @@ public sealed partial class HomeView
         Height = 339;
         UpdateLayout();
         StepFeatured(FeaturedNext, new());
-        check(CompactPager.Visibility == Visibility.Visible && model.SelectedIndex == 1 && !rotation.IsEnabled &&
+        check(CompactPager.Visibility == Visibility.Visible && model.SelectedIndex == 1 && rotation == null &&
+            CompactProgress.Visibility == Visibility.Collapsed &&
             CompactPager.TransformToVisual(this).TransformPoint(default).Y + CompactPager.ActualHeight <= Height,
             "A compact window can advance the featured title without motion");
         StepFeatured(FeaturedPrevious, new());

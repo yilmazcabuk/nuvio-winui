@@ -422,7 +422,15 @@
                                         AutomationProperties.Name="{loc:Label Key=ActionPrevious}" ToolTipService.ToolTip="{loc:Label Key=ActionPrevious}">
                                     <FontIcon Glyph="&#xE76B;" Style="{StaticResource SectionIcon}" MirroredWhenRightToLeft="True"/>
                                 </Button>
-                                <TextBlock x:Name="FeaturedIndex" VerticalAlignment="Center" FontFamily="{StaticResource StrongFace}"/>
+                                <Grid MinWidth="32">
+                                    <TextBlock x:Name="FeaturedIndex" HorizontalAlignment="Center" VerticalAlignment="Center" FontFamily="{StaticResource StrongFace}"/>
+                                    <Border x:Name="CompactProgress" Width="32" Height="3" CornerRadius="1.5" Background="{StaticResource CinematicEdge}"
+                                            VerticalAlignment="Bottom" Margin="0,0,0,4" Visibility="Collapsed" IsHitTestVisible="False">
+                                        <Border Background="{StaticResource CinematicAccent}" CornerRadius="1.5">
+                                            <Border.RenderTransform><TranslateTransform x:Name="CompactFillOffset"/></Border.RenderTransform>
+                                        </Border>
+                                    </Border>
+                                </Grid>
                                 <Button x:Name="FeaturedNext" Style="{StaticResource IconButton}" Click="StepFeatured"
                                         AutomationProperties.Name="{loc:Label Key=ActionNext}" ToolTipService.ToolTip="{loc:Label Key=ActionNext}">
                                     <FontIcon Glyph="&#xE76C;" Style="{StaticResource SectionIcon}" MirroredWhenRightToLeft="True"/>

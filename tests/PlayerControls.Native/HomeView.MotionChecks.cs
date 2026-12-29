@@ -73,10 +73,48 @@ public sealed partial class HomeView
                 "Rapid pager reversal settles on one selected title and releases old artwork");
             DesignGallery.CheckHovers(home.HeroInfo, "Featured actions", Check);
             home.PagerEntered(home.Dots, null!);
-            Check(home.readingPager && !home.rotation.IsEnabled, "Hovering over the featured pager pauses rotation");
+            Check(home.readingPager && (home.rotation == null || home.rotationPaused), "Hovering over the featured pager pauses rotation");
             DesignGallery.CheckHovers(home.Dots, "Featured pager", Check);
             home.PagerExited(home.Dots, null!);
             Check(!home.readingPager && model.SelectedIndex == 2, "Leaving the pager releases rotation without changing titles");
+
+            if (DesktopMotion.Enabled)
+            {
+                // Keep the real pointer outside the test while exercising hover explicitly.
+                home.IsHitTestVisible = false;
+                query.Focus(FocusState.Programmatic);
+                home.reading = false;
+                home.SelectFeatured(1);
+                var clock = home.rotation ?? throw new InvalidOperationException("Featured countdown did not start");
+                var seconds = profile.Settings.Current.RotationSeconds;
+                var pill = (Border)((ChoiceButton)home.Dots.Children[1]).Content;
+                var fill = (TranslateTransform)pill.Child.RenderTransform;
+                var travel = SelectedPillWidth - pill.Height;
+                var compactTravel = home.CompactProgress.Width - home.CompactProgress.Height;
+                clock.Seek(TimeSpan.FromSeconds(seconds / 2.0));
+                await Until(() => Math.Abs(fill.X / travel + .5) < .1);
+                Check(clock.Duration.TimeSpan == TimeSpan.FromSeconds(seconds) &&
+                    Math.Abs(fill.X / travel - home.CompactFillOffset.X / compactTravel) < .02,
+                    "Wide and compact progress follow the same configured slide interval");
+                home.PagerEntered(home.Dots, null!);
+                await Task.Delay(80);
+                var paused = fill.X;
+                await Task.Delay(180);
+                Check(home.rotationPaused && fill.X == paused && model.SelectedIndex == 1,
+                    "Hover freezes the active fill and slide together");
+                home.PagerExited(home.Dots, null!);
+                await Until(() => fill.X > paused);
+                Check(home.rotation == clock, "Leaving the pager resumes the same countdown");
+                clock.Seek(TimeSpan.FromSeconds(seconds - .2));
+                await Until(() => model.SelectedIndex == 2);
+                Check(home.rotation != null && home.rotation != clock && fill.X == 0,
+                    "Finishing the fill advances once and releases the previous indicator");
+                DesktopMotion.Reduced = true;
+                Check(home.rotation == null && home.CompactProgress.Visibility == Visibility.Collapsed,
+                    "Enabling reduced motion cancels the active countdown");
+                DesktopMotion.Reduced = false;
+                home.IsHitTestVisible = true;
+            }
 
             var shelf = home.SavedSection.Children.OfType<GridView>().Single();
             var saved = (GridViewItem)shelf.ContainerFromIndex(1);
@@ -158,7 +196,7 @@ public sealed partial class HomeView
             home.ShowPage(home.HomeTab);
             home.SelectFeatured(0);
             LaunchMark.Show(root);
-            Check(home.pagerMotion == null && home.PreviousImage.Source == null && !home.rotation.IsEnabled &&
+            Check(home.pagerMotion == null && home.PreviousImage.Source == null && home.rotation == null &&
                 root.Children.Count == 2 && home.UsesSidebar && home.selectionMotion == null &&
                 home.SelectionOffset.Y == 0 && home.SelectionMarker.Height == home.HomeTab.Height,
                 "Reduced motion skips the intro, sidebar travel, paging and rotation");

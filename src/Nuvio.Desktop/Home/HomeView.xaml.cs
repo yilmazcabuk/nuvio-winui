@@ -42,7 +42,6 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         try { return await openDialog; }
         finally { openDialog = null; }
     }
-    private readonly DispatcherTimer rotation = new();
     private bool settingsOpen;
     private bool reading;
     private bool covered;
@@ -105,22 +104,19 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         DataContext = model;
         model.CatalogFiltersChanged += UpdateCatalogFilters;
         UpdateCatalogFilters();
-        rotation.Tick += (_, _) =>
-        {
-            if (Dots.Children.Count > 1 && model.Settings.Current.CanRotate(DesktopMotion.Enabled))
-                SelectFeatured((model.SelectedIndex + 1) % Dots.Children.Count, automatic: true);
-        };
         SizeChanged += (_, _) => LayoutNavigation();
         Loaded += (_, _) =>
         {
             DesktopMotion.SystemSettings.AnimationsEnabledChanged += MotionChanged;
+            DesktopMotion.ReducedChanged += UpdateRotation;
             ApplyPreferences();
         };
         Unloaded += (_, _) =>
         {
             DesktopMotion.SystemSettings.AnimationsEnabledChanged -= MotionChanged;
+            DesktopMotion.ReducedChanged -= UpdateRotation;
             SetVisibleFeature(null);
-            rotation.Stop();
+            StopRotation();
             DismissResume();
         };
         Feed.ViewChanged += (_, _) =>
@@ -130,7 +126,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
             UpdateNavigationSurface();
             UpdateHero();
         };
-        HeroInfo.PointerEntered += (_, _) => { reading = true; rotation.Stop(); };
+        HeroInfo.PointerEntered += (_, _) => { reading = true; UpdateRotation(); };
         HeroInfo.PointerExited += (_, _) => { reading = false; UpdateHero(); };
         Hero.GotFocus += (_, _) => UpdateHero();
         Hero.LostFocus += (_, _) => UpdateHero();
@@ -157,7 +153,6 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         var current = model.Settings.Current;
         ApplyCardStyle();
         RecentSection.Visibility = current.ShowContinueWatching ? model.HasRecent : Visibility.Collapsed;
-        rotation.Interval = TimeSpan.FromSeconds(current.RotationSeconds);
         UpdateHero();
     }
 
@@ -190,7 +185,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
     private void PagerEntered(object sender, PointerRoutedEventArgs args)
     {
         readingPager = true;
-        rotation.Stop();
+        UpdateRotation();
     }
 
     private void PagerExited(object sender, PointerRoutedEventArgs args)
@@ -221,12 +216,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         UpdateGlowActivity();
         SetVisibleFeature(ShowingHome && (Feed.VerticalOffset == 0 || Feed.VerticalOffset < Hero.Height)
             ? model.Featured : null);
-        rotation.Stop();
-        if (ShowingHome && !reading && !readingPager && model.Settings.Current.CanRotate(DesktopMotion.Enabled) &&
-            Dots.Children.Count > 1 &&
-            Feed.VerticalOffset < Hero.Height / 2 &&
-            FocusManager.GetFocusedElement(XamlRoot) is not Button { FocusState: FocusState.Keyboard })
-            rotation.Start();
+        UpdateRotation();
     }
 
     public void SetFullscreen(bool enabled)
@@ -425,13 +415,18 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         var count = model.Shelf.Count > 1 ? Math.Min(model.Shelf.Count, MaxFeatured) : 0;
         if (Dots.Children.Count != count)
         {
+            StopRotation();
             Dots.Children.Clear();
             for (var index = 0; index < count; index++)
             {
                 var dot = new ChoiceButton
                 {
                     Style = DesignMetrics.Style("IconButton"), Tag = index,
-                    Content = new Border { Height = 8, CornerRadius = new(4) }
+                    Content = new Border
+                    {
+                        Height = 8, CornerRadius = new(4),
+                        Child = new Border { CornerRadius = new(4), RenderTransform = new TranslateTransform(), IsHitTestVisible = false }
+                    }
                 };
                 dot.Click += (_, _) => SelectFeatured((int)dot.Tag);
                 Dots.Children.Add(dot);
