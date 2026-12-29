@@ -645,4 +645,27 @@
   <data name="WindowsSubtitleTimingShort" xml:space="preserve"><value>நேரம்</value></data>
   <data name="WindowsSubtitleTracksShort" xml:space="preserve"><value>தடங்கள்</value></data>
   <data name="WindowsSubtitleSample" xml:space="preserve"><value>ஒவ்வொரு கதையும் எங்கோ தொடங்குகிறது.</value></data>
+  <data name="StreamsResolution" xml:space="preserve"><value>தெளிவுத்திறன்</value></data>
+  <data name="StreamsSource" xml:space="preserve"><value>மூலம்</value></data>
+  <data name="StreamsLanguage" xml:space="preserve"><value>மொழி</value></data>
+  <data name="StreamsSize" xml:space="preserve"><value>அளவு</value></data>
+  <data name="StreamsPeers" xml:space="preserve"><value>இணையர்கள்</value></data>
+  <data name="StreamsUnspecified" xml:space="preserve"><value>குறிப்பிடப்படவில்லை</value></data>
+  <data name="StreamsChangeProvider" xml:space="preserve"><value>வழங்குநரை மாற்று</value></data>
+  <data name="StreamsChangeEpisode" xml:space="preserve"><value>அத்தியாயத்தை மாற்று</value></data>
+  <data name="StreamsAutoplay" xml:space="preserve"><value>தானே இயக்கு</value></data>
+  <data name="StreamsAutoplayHint" xml:space="preserve"><value>தரவரிசையில் முதலிடத்தில் உள்ள ஸ்ட்ரீமை இயக்கவும். அது தொடங்கவில்லை எனில் அடுத்ததை முயலவும்.</value></data>
+  <data name="StreamsExpandDetails" xml:space="preserve"><value>ஸ்ட்ரீம் விவரங்களைக் காட்டு</value></data>
+  <data name="StreamsCollapseDetails" xml:space="preserve"><value>ஸ்ட்ரீம் விவரங்களை மறை</value></data>
+  <data name="StreamsSortBy" xml:space="preserve"><value>வரிசைப்படுத்து</value></data>
+  <data name="StreamsAscending" xml:space="preserve"><value>ஏறுவரிசை</value></data>
+  <data name="StreamsDescending" xml:space="preserve"><value>இறங்குவரிசை</value></data>
+  <data name="StreamsRange" xml:space="preserve"><value>%3$d இல் %1$d–%2$d</value></data>
+  <data name="StreamsNoEpisodes" xml:space="preserve"><value>இந்த வழங்குநரிடம் இந்தத் தொடரின் அத்தியாயங்கள் இல்லை.</value></data>
+  <data name="StreamsNoStreams" xml:space="preserve"><value>இந்த வழங்குநரிடம் இந்தத் தலைப்புக்கான இயக்கக்கூடிய ஸ்ட்ரீம்கள் இல்லை.</value></data>
+  <data name="StreamsIndexer" xml:space="preserve"><value>அட்டவணை</value></data>
+  <data name="StreamsMicAudio" xml:space="preserve"><value>மைக் ஒலி</value></data>
+  <data name="StreamsBrazilianDub" xml:space="preserve"><value>பிரேசிலிய போர்த்துகீசியக் குரலாக்கம்</value></data>
+  <data name="StreamsDubbed" xml:space="preserve"><value>மொழிமாற்றம்</value></data>
+  <data name="StreamsProviderFlags" xml:space="preserve"><value>வழங்குநர் குறிப்பிட்ட நாட்டுக் கொடிகள்</value></data>
 </root>

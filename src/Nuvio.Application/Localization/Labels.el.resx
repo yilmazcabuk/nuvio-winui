@@ -645,4 +645,27 @@
   <data name="WindowsSubtitleTimingShort" xml:space="preserve"><value>Χρονισμός</value></data>
   <data name="WindowsSubtitleTracksShort" xml:space="preserve"><value>Κομμάτια</value></data>
   <data name="WindowsSubtitleSample" xml:space="preserve"><value>Κάθε ιστορία ξεκινά από κάπου.</value></data>
+  <data name="StreamsResolution" xml:space="preserve"><value>Ανάλυση</value></data>
+  <data name="StreamsSource" xml:space="preserve"><value>Πηγή</value></data>
+  <data name="StreamsLanguage" xml:space="preserve"><value>Γλώσσα</value></data>
+  <data name="StreamsSize" xml:space="preserve"><value>Μέγεθος</value></data>
+  <data name="StreamsPeers" xml:space="preserve"><value>Ομότιμοι</value></data>
+  <data name="StreamsUnspecified" xml:space="preserve"><value>Δεν ορίζεται</value></data>
+  <data name="StreamsChangeProvider" xml:space="preserve"><value>Αλλαγή παρόχου</value></data>
+  <data name="StreamsChangeEpisode" xml:space="preserve"><value>Αλλαγή επεισοδίου</value></data>
+  <data name="StreamsAutoplay" xml:space="preserve"><value>Αυτόματη αναπαραγωγή</value></data>
+  <data name="StreamsAutoplayHint" xml:space="preserve"><value>Αναπαραγωγή της πρώτης ροής στην κατάταξη. Αν δεν ξεκινήσει, θα δοκιμαστεί η επόμενη.</value></data>
+  <data name="StreamsExpandDetails" xml:space="preserve"><value>Εμφάνιση λεπτομερειών ροής</value></data>
+  <data name="StreamsCollapseDetails" xml:space="preserve"><value>Απόκρυψη λεπτομερειών ροής</value></data>
+  <data name="StreamsSortBy" xml:space="preserve"><value>Ταξινόμηση κατά</value></data>
+  <data name="StreamsAscending" xml:space="preserve"><value>Αύξουσα</value></data>
+  <data name="StreamsDescending" xml:space="preserve"><value>Φθίνουσα</value></data>
+  <data name="StreamsRange" xml:space="preserve"><value>%1$d–%2$d από %3$d</value></data>
+  <data name="StreamsNoEpisodes" xml:space="preserve"><value>Αυτός ο πάροχος δεν διαθέτει επεισόδια για αυτή τη σειρά.</value></data>
+  <data name="StreamsNoStreams" xml:space="preserve"><value>Αυτός ο πάροχος δεν διαθέτει ροές που μπορούν να αναπαραχθούν για αυτόν τον τίτλο.</value></data>
+  <data name="StreamsIndexer" xml:space="preserve"><value>Ευρετήριο</value></data>
+  <data name="StreamsMicAudio" xml:space="preserve"><value>Ήχος μικροφώνου</value></data>
+  <data name="StreamsBrazilianDub" xml:space="preserve"><value>Βραζιλιάνικη μεταγλώττιση</value></data>
+  <data name="StreamsDubbed" xml:space="preserve"><value>Μεταγλωττισμένο</value></data>
+  <data name="StreamsProviderFlags" xml:space="preserve"><value>Σημαίες χωρών από τον πάροχο</value></data>
 </root>

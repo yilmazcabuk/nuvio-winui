@@ -7,8 +7,8 @@ using Microsoft.UI.Xaml.Media;
 using Nuvio.Application.Library;
 using Nuvio.Application.Localization;
 using Nuvio.Application.Streams;
+using Nuvio.Desktop.Artwork;
 using Nuvio.Domain.Accounts;
-using Nuvio.Domain.Downloads;
 using Nuvio.Domain.Streams;
 using global::Windows.System;
 using global::Windows.UI.Core;
@@ -25,6 +25,7 @@ public sealed partial class StreamsView : UserControl, IBackTarget, ITitleBarSea
     private CancellationTokenSource? _request;
     private Episode? _episode;
     private bool _resolved;
+    private bool _sharedProvider;
     private Episode? _previousEpisode;
     private IReadOnlyList<Episode>? _episodes;
     private bool _finished;
@@ -78,8 +79,13 @@ public sealed partial class StreamsView : UserControl, IBackTarget, ITitleBarSea
         _tmdb = tmdb;
         InitializeComponent();
         Title.Text = _title.Name;
+        var type = UiStrings.Current[_labels.IsSeries ? LabelKey.MediaSeries : LabelKey.MediaMovie];
+        Kind.Text = entry.Preview().ReleaseInfo?.Trim() is { Length: > 0 } year ? $"{type}  ·  {year}" : type;
+        Poster.SourcePath = _title.Poster ?? entry.CatalogPoster;
+        PosterFrame.Visibility = VisibleWhen(Poster.SourcePath != null);
         Backdrop.PictureChanged += RevealBackdrop;
-        Backdrop.Landscape = new(_title.Background, _title.Poster);
+        Backdrop.Landscape = new(_title.Background, _title.Poster, entry.CatalogBackdrop, entry.CatalogPoster);
+        InitializeSort();
     }
 
     private void RevealBackdrop(bool ready)
@@ -91,10 +97,18 @@ public sealed partial class StreamsView : UserControl, IBackTarget, ITitleBarSea
 
     private bool ChoosingEpisode => _labels.IsSeries && _episode == null;
 
+    internal int? Accent { get; private set; }
+
+    internal void SetArtworkAccent(int? accent)
+    {
+        Accent = accent;
+        ArtworkLight.Background = ArtworkGlow.LightBrush(.76, .28, .78, .86, accent ?? 0x548879, 52);
+    }
+
     internal void SetTitleLogo(ImageSource? logo)
     {
-        TitleArtwork.Source = logo;
-        Title.Opacity = logo == null ? 1 : 0;
+        TitleArtwork.Source = Poster.SourcePath == null ? logo : null;
+        Title.Opacity = TitleArtwork.Source == null ? 1 : 0;
     }
 
     internal void UpdateEntry(LibraryEntry entry)
@@ -139,7 +153,10 @@ public sealed partial class StreamsView : UserControl, IBackTarget, ITitleBarSea
         using var request = new CancellationTokenSource();
         _request = request;
         _finished = false;
-        _choices = [];
+        Seasons.Visibility = Visibility.Collapsed;
+        _choices = _matches = _ordered = [];
+        _expanded = null;
+        UpdateComparison();
         if (!refresh) SearchText = "";
         SearchContextChanged?.Invoke();
         AutoPlay.Visibility = Visibility.Collapsed;
@@ -164,14 +181,20 @@ public sealed partial class StreamsView : UserControl, IBackTarget, ITitleBarSea
             if (ChoosingEpisode)
             {
                 if (_episodes is { Count: > 0 }) ShowSeasons(_episodes);
-                else ShowStatus("This provider has no episodes for this series.");
+                else ShowStatus(UiStrings.Current[LabelKey.StreamsNoEpisodes]);
             }
             else
             {
                 var options = await _service.FindAsync(_title, _tmdb, _episode, request.Token, refresh);
                 if (request.IsCancellationRequested) return;
-                if (options.Count == 0) ShowStatus("This provider has no playable streams for this title.");
-                else ShowChoices(options.Select(item => new StreamChoice(item)).ToArray());
+                if (options.Count == 0) ShowStatus(UiStrings.Current[LabelKey.StreamsNoStreams]);
+                else
+                {
+                    // A combined provider response can contain hundreds of release descriptions.
+                    var rows = await Task.Run(() => options.Select(item => new StreamChoice(item)).ToArray(), request.Token);
+                    if (request.IsCancellationRequested) return;
+                    ShowChoices(rows);
+                }
             }
         }
         catch (OperationCanceledException) when (request.IsCancellationRequested) { return; }
@@ -194,7 +217,7 @@ public sealed partial class StreamsView : UserControl, IBackTarget, ITitleBarSea
     {
         Heading.Text = UiStrings.Current[ChoosingEpisode ? LabelKey.ComposePlayerEpisodes : LabelKey.ComposePlayerPanelStreams];
         AutomationProperties.SetName(Choices, Heading.Text);
-        Seasons.Visibility = Visibility.Collapsed;
+        if (!ChoosingEpisode || _episodes == null) Seasons.Visibility = Visibility.Collapsed;
         ChangeEpisode.Visibility = Subtitle.Visibility = Mark.Visibility = VisibleWhen(_episode != null);
         if (_episode is { } episode)
         {
@@ -207,7 +230,9 @@ public sealed partial class StreamsView : UserControl, IBackTarget, ITitleBarSea
             if (!string.IsNullOrEmpty(episode.Title)) Subtitle.Text += $"  •  {episode.Title}";
         }
         Resume.Text = _labels.Status(_episode);
-        Resume.Visibility = VisibleWhen(!ChoosingEpisode && Resume.Text.Length > 0);
+        ResumeLine.Visibility = VisibleWhen(!ChoosingEpisode && Resume.Text.Length > 0);
+        ResumeProgress.Value = _labels.Percent(_episode);
+        LayoutHeader(ActualWidth, ActualHeight);
     }
 
     private static Visibility VisibleWhen(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;
@@ -215,6 +240,7 @@ public sealed partial class StreamsView : UserControl, IBackTarget, ITitleBarSea
     private void ShowStatus(string message, bool loading = false, bool noMatches = false)
     {
         var changed = Status.Visibility != Visibility.Visible || Spinner.IsActive != loading;
+        Paging.Visibility = Visibility.Collapsed;
         Choices.Visibility = Visibility.Collapsed;
         Choices.ItemsSource = null;
         Status.Visibility = Visibility.Visible;
@@ -241,34 +267,6 @@ public sealed partial class StreamsView : UserControl, IBackTarget, ITitleBarSea
         var rows = _episodes.Where(item => item.Season == season.Number)
             .Select(item => new StreamChoice(item, _labels.Status(item))).ToArray();
         if (rows.Length > 0) ShowChoices(rows);
-    }
-
-    private void ShowChoices(StreamChoice[] choices)
-    {
-        _choices = choices;
-        Filter();
-        SearchContextChanged?.Invoke();
-    }
-
-    private void Filter()
-    {
-        var term = SearchText.Trim();
-        var choices = term.Length == 0 ? _choices : _choices.Where(row =>
-            row.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
-            row.Description.Contains(term, StringComparison.OrdinalIgnoreCase)).ToArray();
-        AutoPlay.Visibility = VisibleWhen(choices.FirstOrDefault()?.Stream != null);
-        if (choices.Length == 0)
-        {
-            ShowStatus(ITitleBarSearch.NoResults, noMatches: true);
-            return;
-        }
-        Spinner.IsActive = false;
-        Status.Visibility = Visibility.Collapsed;
-        Choices.Visibility = Visibility.Visible;
-        Choices.ItemsSource = choices;
-        var previous = choices.FirstOrDefault(item => item.Episode != null && item.Episode.VideoId == _previousEpisode?.VideoId);
-        Choices.ScrollIntoView(previous ?? choices[0]);
-        DesktopMotion.Reveal(Choices);
     }
 
     private void EnterRow(object sender, PointerRoutedEventArgs args)
@@ -301,13 +299,19 @@ public sealed partial class StreamsView : UserControl, IBackTarget, ITitleBarSea
             _episode = choice.Episode;
             LoadChoices();
         }
-        else if (choice.Stream != null) PlayRequested?.Invoke(StreamPlan.Manual(choice.Stream), _episode);
+        else if (choice.Stream != null) ToggleDetails(choice);
+    }
+
+    private void PlayStream(object sender, RoutedEventArgs args)
+    {
+        if (!_closed && sender is Button { DataContext: StreamChoice { Stream: { } option } })
+            PlayRequested?.Invoke(StreamPlan.Manual(option), _episode);
     }
 
     private void StartAutomatic(object sender, RoutedEventArgs args)
     {
         if (_closed) return;
-        var options = Choices.Items.OfType<StreamChoice>().Select(row => row.Stream).OfType<StreamOption>().ToArray();
+        var options = _matches.Select(row => row.Stream).OfType<StreamOption>().ToArray();
         if (options.Length > 0) PlayRequested?.Invoke(StreamPlan.Automatic(options), _episode);
     }
 
@@ -348,26 +352,54 @@ public sealed partial class StreamsView : UserControl, IBackTarget, ITitleBarSea
         GoBack();
     }
 
-    private void Resize(object sender, SizeChangedEventArgs args)
+    private void Resize(object sender, SizeChangedEventArgs args) =>
+        LayoutHeader(args.NewSize.Width, args.NewSize.Height);
+
+    private void LayoutHeader(double width, double height)
     {
-        var width = args.NewSize.Width;
-        bool narrow = width < 840;
-        Grid.SetRow(Info, narrow ? 0 : 1);
-        Grid.SetColumnSpan(Info, narrow ? 2 : 1);
-        Info.Margin = narrow ? new Thickness(18, 8, 18, 8) : new Thickness(24, 0, 24, 0);
-        Title.FontSize = DesignMetrics.Size(narrow ? "CompactPageHeadingSize" : "CatalogHeadingSize");
-        Title.MaxLines = narrow ? 1 : 3;
-        // Reserve the compact header so a late logo cannot move the list under the pointer.
-        TitleArtwork.HorizontalAlignment = narrow ? HorizontalAlignment.Left : HorizontalAlignment.Center;
-        TitleArtwork.MaxHeight = narrow ? 44 : args.NewSize.Height < 460 ? 72 : 120;
-        TitleSlot.MinHeight = narrow ? TitleArtwork.MaxHeight : 0;
-        Subtitle.FontSize = narrow ? 14 : 19;
-        Subtitle.MaxLines = narrow ? 1 : 2;
-        Title.TextAlignment = Subtitle.TextAlignment = narrow ? TextAlignment.Left : TextAlignment.Center;
-        Grid.SetColumn(Panel, narrow ? 0 : 1);
-        Grid.SetColumnSpan(Panel, narrow ? 2 : 1);
-        Panel.Margin = narrow ? new Thickness(12, 0, 12, 12) : new Thickness(0, 12, 12, 12);
-        ProviderText.Visibility = VisibleWhen(width >= 460);
+        var compact = width < 620;
+        var low = height < 450;
+        var stacked = compact && !low;
+        var iconOnly = !stacked && width < 520;
+        ContentArea.Margin = compact || low ? new Thickness(10, 8, 10, 10) : new Thickness(24, 18, 24, 20);
+        Info.Margin = new Thickness(0, 0, 0, compact || low ? 10 : 18);
+        PosterFrame.Visibility = VisibleWhen(Poster.SourcePath != null && !low);
+        PosterFrame.Width = compact ? 56 : 68;
+        PosterFrame.Height = compact ? 76 : 92;
+        PosterFrame.Margin = new Thickness(0, 0, compact ? 10 : 16, 0);
+        Kind.Visibility = VisibleWhen(!compact && !low);
+        Title.FontSize = compact || low ? 19 : 28;
+        TitleSlot.Height = TitleArtwork.MaxHeight = compact || low ? 30 : 40;
+        ResumeProgress.Visibility = VisibleWhen(width >= 550 && ResumeProgress.Value > 0);
+        ResumeProgress.Width = width >= 860 ? 96 : 58;
+
+        Grid.SetRow(Actions, stacked ? 1 : 0);
+        Grid.SetColumn(Actions, stacked ? 0 : 2);
+        Grid.SetColumnSpan(Actions, stacked ? 3 : 1);
+        Actions.ColumnDefinitions[2].Width = stacked ? new GridLength(1, GridUnitType.Star) : GridLength.Auto;
+        Actions.ColumnSpacing = _episode == null ? 0 : 8;
+        // Reserve Autoplay's slot so filtering to zero results keeps the header stable.
+        Actions.MinHeight = !ChoosingEpisode ? 42 : 0;
+        Info.RowSpacing = stacked && !ChoosingEpisode ? 10 : 0;
+        EpisodeLabel.Visibility = VisibleWhen(width >= 930 || stacked && width >= 490);
+        var padding = EpisodeLabel.Visibility == Visibility.Visible ? 16 : 10;
+        ChangeEpisode.Padding = new Thickness(padding, 0, padding, 0);
+        AutoLabel.Visibility = VisibleWhen(!iconOnly);
+        AutoPlay.Padding = iconOnly ? new Thickness(10, 0, 10, 0) : new Thickness(20, 0, 20, 0);
+        AutoPlay.HorizontalAlignment = stacked ? HorizontalAlignment.Stretch : HorizontalAlignment.Right;
+        Toolbar.Padding = compact || low ? new Thickness(10, 5, 10, 5) : new Thickness(18, 10, 18, 10);
+        Toolbar.ColumnSpacing = compact ? 3 : 8;
+        Heading.FontSize = compact ? 17 : 20;
+        LayoutProvider(width);
+    }
+
+    private void LayoutProvider(double width)
+    {
+        var compactName = width is >= 320 and < 410 && _sharedProvider;
+        ProviderIcon.Visibility = VisibleWhen(!compactName);
+        ProviderText.Visibility = VisibleWhen(compactName || width >= 410);
+        ProviderText.MaxWidth = Math.Clamp(width - 360, 70, 220);
+        Provider.Padding = width < 410 ? new Thickness(4, 0, 4, 0) : new Thickness(9, 0, 9, 0);
     }
 }
 
@@ -375,35 +407,4 @@ internal sealed class SeasonChoice(int number)
 {
     public int Number => number;
     public string Label => number == 0 ? UiStrings.Current[LabelKey.EpisodesSpecials] : UiStrings.Current.Format(LabelKey.EpisodesSeason, number);
-}
-
-internal sealed class StreamChoice
-{
-    public Episode? Episode { get; }
-    public StreamOption? Stream { get; }
-    public string Name { get; }
-    public string Description { get; }
-    public Visibility HasDescription => Description.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
-    public Visibility CanDownload { get; } = Visibility.Collapsed;
-    public Visibility StreamingOnly { get; } = Visibility.Collapsed;
-    public string Glyph => Episode != null ? "\uE76C" : "\uE768";
-
-    public StreamChoice(Episode episode, string status)
-    {
-        Episode = episode;
-        Name = $"{UiStrings.Current[LabelKey.StreamsEpisodeFallbackTitle]} {episode.Number}";
-        Description = episode.Title == Name ? "" : episode.Title;
-        if (status.Length > 0) Description = Description.Length == 0 ? status : $"{status}  •  {Description}";
-    }
-
-    public StreamChoice(StreamOption stream)
-    {
-        Stream = stream;
-        if (DirectDownload.SupportsStream(stream.Url)) CanDownload = Visibility.Visible;
-        else StreamingOnly = Visibility.Visible;
-        Name = stream.Name;
-        Description = stream.Description;
-    }
-
-    public override string ToString() => Name;
 }

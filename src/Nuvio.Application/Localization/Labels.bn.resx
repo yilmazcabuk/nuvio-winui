@@ -645,4 +645,27 @@
   <data name="WindowsSubtitleTimingShort" xml:space="preserve"><value>সময়</value></data>
   <data name="WindowsSubtitleTracksShort" xml:space="preserve"><value>ট্র্যাক</value></data>
   <data name="WindowsSubtitleSample" xml:space="preserve"><value>প্রতিটি গল্পই কোথাও না কোথাও শুরু হয়।</value></data>
+  <data name="StreamsResolution" xml:space="preserve"><value>রেজোলিউশন</value></data>
+  <data name="StreamsSource" xml:space="preserve"><value>উৎস</value></data>
+  <data name="StreamsLanguage" xml:space="preserve"><value>ভাষা</value></data>
+  <data name="StreamsSize" xml:space="preserve"><value>আকার</value></data>
+  <data name="StreamsPeers" xml:space="preserve"><value>পিয়ার</value></data>
+  <data name="StreamsUnspecified" xml:space="preserve"><value>অনির্দিষ্ট</value></data>
+  <data name="StreamsChangeProvider" xml:space="preserve"><value>সরবরাহকারী বদলান</value></data>
+  <data name="StreamsChangeEpisode" xml:space="preserve"><value>পর্ব বদলান</value></data>
+  <data name="StreamsAutoplay" xml:space="preserve"><value>অটোপ্লে</value></data>
+  <data name="StreamsAutoplayHint" xml:space="preserve"><value>তালিকার শীর্ষস্থানীয় স্ট্রিমটি চালান। চালু না হলে পরেরটি চালানোর চেষ্টা করুন।</value></data>
+  <data name="StreamsExpandDetails" xml:space="preserve"><value>স্ট্রিমের বিবরণ দেখান</value></data>
+  <data name="StreamsCollapseDetails" xml:space="preserve"><value>স্ট্রিমের বিবরণ লুকান</value></data>
+  <data name="StreamsSortBy" xml:space="preserve"><value>সাজানোর ভিত্তি</value></data>
+  <data name="StreamsAscending" xml:space="preserve"><value>ঊর্ধ্বক্রম</value></data>
+  <data name="StreamsDescending" xml:space="preserve"><value>নিম্নক্রম</value></data>
+  <data name="StreamsRange" xml:space="preserve"><value>%3$dটির মধ্যে %1$d–%2$d</value></data>
+  <data name="StreamsNoEpisodes" xml:space="preserve"><value>এই সরবরাহকারীর কাছে এই সিরিজের কোনো পর্ব নেই।</value></data>
+  <data name="StreamsNoStreams" xml:space="preserve"><value>এই সরবরাহকারীর কাছে এই শিরোনামের জন্য চালানোর মতো কোনো স্ট্রিম নেই।</value></data>
+  <data name="StreamsIndexer" xml:space="preserve"><value>সূচি</value></data>
+  <data name="StreamsMicAudio" xml:space="preserve"><value>মাইকের অডিও</value></data>
+  <data name="StreamsBrazilianDub" xml:space="preserve"><value>ব্রাজিলীয় পর্তুগিজ ডাব</value></data>
+  <data name="StreamsDubbed" xml:space="preserve"><value>ডাব করা</value></data>
+  <data name="StreamsProviderFlags" xml:space="preserve"><value>সরবরাহকারীর দেওয়া দেশের পতাকা</value></data>
 </root>

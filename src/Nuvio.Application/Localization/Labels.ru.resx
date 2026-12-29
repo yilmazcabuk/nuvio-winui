@@ -649,4 +649,27 @@
   <data name="WindowsSubtitleTimingShort" xml:space="preserve"><value>Синхронизация</value></data>
   <data name="WindowsSubtitleTracksShort" xml:space="preserve"><value>Дорожки</value></data>
   <data name="WindowsSubtitleSample" xml:space="preserve"><value>У каждой истории есть начало.</value></data>
+  <data name="StreamsResolution" xml:space="preserve"><value>Разрешение</value></data>
+  <data name="StreamsSource" xml:space="preserve"><value>Источник</value></data>
+  <data name="StreamsLanguage" xml:space="preserve"><value>Язык</value></data>
+  <data name="StreamsSize" xml:space="preserve"><value>Размер</value></data>
+  <data name="StreamsPeers" xml:space="preserve"><value>Пиры</value></data>
+  <data name="StreamsUnspecified" xml:space="preserve"><value>Не указан</value></data>
+  <data name="StreamsChangeProvider" xml:space="preserve"><value>Сменить поставщика</value></data>
+  <data name="StreamsChangeEpisode" xml:space="preserve"><value>Сменить серию</value></data>
+  <data name="StreamsAutoplay" xml:space="preserve"><value>Автовоспроизведение</value></data>
+  <data name="StreamsAutoplayHint" xml:space="preserve"><value>Воспроизвести поток с наивысшим рейтингом. Если воспроизведение не начнётся, попробовать следующий.</value></data>
+  <data name="StreamsExpandDetails" xml:space="preserve"><value>Показать сведения о потоке</value></data>
+  <data name="StreamsCollapseDetails" xml:space="preserve"><value>Скрыть сведения о потоке</value></data>
+  <data name="StreamsSortBy" xml:space="preserve"><value>Сортировка по</value></data>
+  <data name="StreamsAscending" xml:space="preserve"><value>По возрастанию</value></data>
+  <data name="StreamsDescending" xml:space="preserve"><value>По убыванию</value></data>
+  <data name="StreamsRange" xml:space="preserve"><value>%1$d–%2$d из %3$d</value></data>
+  <data name="StreamsNoEpisodes" xml:space="preserve"><value>У этого поставщика нет серий этого сериала.</value></data>
+  <data name="StreamsNoStreams" xml:space="preserve"><value>У этого поставщика нет доступных для воспроизведения потоков для этого названия.</value></data>
+  <data name="StreamsIndexer" xml:space="preserve"><value>Индекс</value></data>
+  <data name="StreamsMicAudio" xml:space="preserve"><value>Звук с микрофона</value></data>
+  <data name="StreamsBrazilianDub" xml:space="preserve"><value>Бразильский дубляж</value></data>
+  <data name="StreamsDubbed" xml:space="preserve"><value>Дубляж</value></data>
+  <data name="StreamsProviderFlags" xml:space="preserve"><value>Флаги стран от поставщика</value></data>
 </root>

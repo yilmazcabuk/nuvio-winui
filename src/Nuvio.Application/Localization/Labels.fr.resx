@@ -647,4 +647,27 @@
   <data name="WindowsSubtitleTimingShort" xml:space="preserve"><value>Décalage</value></data>
   <data name="WindowsSubtitleTracksShort" xml:space="preserve"><value>Pistes</value></data>
   <data name="WindowsSubtitleSample" xml:space="preserve"><value>Chaque histoire commence quelque part.</value></data>
+  <data name="StreamsResolution" xml:space="preserve"><value>Résolution</value></data>
+  <data name="StreamsSource" xml:space="preserve"><value>Source</value></data>
+  <data name="StreamsLanguage" xml:space="preserve"><value>Langue</value></data>
+  <data name="StreamsSize" xml:space="preserve"><value>Taille</value></data>
+  <data name="StreamsPeers" xml:space="preserve"><value>Pairs</value></data>
+  <data name="StreamsUnspecified" xml:space="preserve"><value>Non précisé</value></data>
+  <data name="StreamsChangeProvider" xml:space="preserve"><value>Changer de fournisseur</value></data>
+  <data name="StreamsChangeEpisode" xml:space="preserve"><value>Changer d’épisode</value></data>
+  <data name="StreamsAutoplay" xml:space="preserve"><value>Lecture automatique</value></data>
+  <data name="StreamsAutoplayHint" xml:space="preserve"><value>Lit le flux le mieux classé. Si la lecture ne démarre pas, essaie le suivant.</value></data>
+  <data name="StreamsExpandDetails" xml:space="preserve"><value>Afficher les détails du flux</value></data>
+  <data name="StreamsCollapseDetails" xml:space="preserve"><value>Masquer les détails du flux</value></data>
+  <data name="StreamsSortBy" xml:space="preserve"><value>Trier par</value></data>
+  <data name="StreamsAscending" xml:space="preserve"><value>Croissant</value></data>
+  <data name="StreamsDescending" xml:space="preserve"><value>Décroissant</value></data>
+  <data name="StreamsRange" xml:space="preserve"><value>%1$d–%2$d sur %3$d</value></data>
+  <data name="StreamsNoEpisodes" xml:space="preserve"><value>Ce fournisseur ne propose aucun épisode de cette série.</value></data>
+  <data name="StreamsNoStreams" xml:space="preserve"><value>Ce fournisseur ne propose aucun flux lisible pour ce titre.</value></data>
+  <data name="StreamsIndexer" xml:space="preserve"><value>Index</value></data>
+  <data name="StreamsMicAudio" xml:space="preserve"><value>Son du micro</value></data>
+  <data name="StreamsBrazilianDub" xml:space="preserve"><value>Doublage brésilien</value></data>
+  <data name="StreamsDubbed" xml:space="preserve"><value>Doublé</value></data>
+  <data name="StreamsProviderFlags" xml:space="preserve"><value>Drapeaux du fournisseur</value></data>
 </root>

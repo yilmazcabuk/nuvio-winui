@@ -129,6 +129,7 @@ internal sealed partial class ProfileBrowser
     private static int? ArtworkAccent(UIElement page) => page switch
     {
         DetailsView details => details.BackdropAccent,
+        StreamsView streams => streams.Accent,
         FilmographyView credits => credits.Accent,
         _ => null
     };

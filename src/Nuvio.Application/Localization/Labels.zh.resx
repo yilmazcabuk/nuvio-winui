@@ -643,4 +643,27 @@
   <data name="WindowsSubtitleTimingShort" xml:space="preserve"><value>时间调整</value></data>
   <data name="WindowsSubtitleTracksShort" xml:space="preserve"><value>字幕轨</value></data>
   <data name="WindowsSubtitleSample" xml:space="preserve"><value>每个故事都有它的起点。</value></data>
+  <data name="StreamsResolution" xml:space="preserve"><value>分辨率</value></data>
+  <data name="StreamsSource" xml:space="preserve"><value>来源</value></data>
+  <data name="StreamsLanguage" xml:space="preserve"><value>语言</value></data>
+  <data name="StreamsSize" xml:space="preserve"><value>大小</value></data>
+  <data name="StreamsPeers" xml:space="preserve"><value>节点数</value></data>
+  <data name="StreamsUnspecified" xml:space="preserve"><value>未指定</value></data>
+  <data name="StreamsChangeProvider" xml:space="preserve"><value>更换提供商</value></data>
+  <data name="StreamsChangeEpisode" xml:space="preserve"><value>切换剧集</value></data>
+  <data name="StreamsAutoplay" xml:space="preserve"><value>自动播放</value></data>
+  <data name="StreamsAutoplayHint" xml:space="preserve"><value>播放排名最高的播放源。如果无法开始播放，将尝试下一个。</value></data>
+  <data name="StreamsExpandDetails" xml:space="preserve"><value>显示播放源详情</value></data>
+  <data name="StreamsCollapseDetails" xml:space="preserve"><value>隐藏播放源详情</value></data>
+  <data name="StreamsSortBy" xml:space="preserve"><value>排序依据</value></data>
+  <data name="StreamsAscending" xml:space="preserve"><value>升序</value></data>
+  <data name="StreamsDescending" xml:space="preserve"><value>降序</value></data>
+  <data name="StreamsRange" xml:space="preserve"><value>第 %1$d–%2$d 项，共 %3$d 项</value></data>
+  <data name="StreamsNoEpisodes" xml:space="preserve"><value>此提供商未提供该剧的任何集数。</value></data>
+  <data name="StreamsNoStreams" xml:space="preserve"><value>此提供商未提供此作品可用的播放源。</value></data>
+  <data name="StreamsIndexer" xml:space="preserve"><value>索引</value></data>
+  <data name="StreamsMicAudio" xml:space="preserve"><value>麦克风录音</value></data>
+  <data name="StreamsBrazilianDub" xml:space="preserve"><value>巴西葡萄牙语配音</value></data>
+  <data name="StreamsDubbed" xml:space="preserve"><value>配音</value></data>
+  <data name="StreamsProviderFlags" xml:space="preserve"><value>提供商标注的国旗</value></data>
 </root>

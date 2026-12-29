@@ -649,4 +649,27 @@
   <data name="WindowsSubtitleTimingShort" xml:space="preserve"><value>Синхронізація</value></data>
   <data name="WindowsSubtitleTracksShort" xml:space="preserve"><value>Доріжки</value></data>
   <data name="WindowsSubtitleSample" xml:space="preserve"><value>Кожна історія десь починається.</value></data>
+  <data name="StreamsResolution" xml:space="preserve"><value>Роздільність</value></data>
+  <data name="StreamsSource" xml:space="preserve"><value>Джерело</value></data>
+  <data name="StreamsLanguage" xml:space="preserve"><value>Мова</value></data>
+  <data name="StreamsSize" xml:space="preserve"><value>Розмір</value></data>
+  <data name="StreamsPeers" xml:space="preserve"><value>Піри</value></data>
+  <data name="StreamsUnspecified" xml:space="preserve"><value>Не вказано</value></data>
+  <data name="StreamsChangeProvider" xml:space="preserve"><value>Змінити постачальника</value></data>
+  <data name="StreamsChangeEpisode" xml:space="preserve"><value>Змінити епізод</value></data>
+  <data name="StreamsAutoplay" xml:space="preserve"><value>Автовідтворення</value></data>
+  <data name="StreamsAutoplayHint" xml:space="preserve"><value>Відтворити потік із найвищим рейтингом. Якщо він не запуститься, спробувати наступний.</value></data>
+  <data name="StreamsExpandDetails" xml:space="preserve"><value>Показати відомості про потік</value></data>
+  <data name="StreamsCollapseDetails" xml:space="preserve"><value>Приховати відомості про потік</value></data>
+  <data name="StreamsSortBy" xml:space="preserve"><value>Сортувати за</value></data>
+  <data name="StreamsAscending" xml:space="preserve"><value>За зростанням</value></data>
+  <data name="StreamsDescending" xml:space="preserve"><value>За спаданням</value></data>
+  <data name="StreamsRange" xml:space="preserve"><value>%1$d–%2$d із %3$d</value></data>
+  <data name="StreamsNoEpisodes" xml:space="preserve"><value>У цього постачальника немає епізодів цього серіалу.</value></data>
+  <data name="StreamsNoStreams" xml:space="preserve"><value>У цього постачальника немає потоків, доступних для відтворення цього твору.</value></data>
+  <data name="StreamsIndexer" xml:space="preserve"><value>Індекс</value></data>
+  <data name="StreamsMicAudio" xml:space="preserve"><value>Звук із мікрофона</value></data>
+  <data name="StreamsBrazilianDub" xml:space="preserve"><value>Бразильський дубляж</value></data>
+  <data name="StreamsDubbed" xml:space="preserve"><value>Дубляж</value></data>
+  <data name="StreamsProviderFlags" xml:space="preserve"><value>Прапори країн від постачальника</value></data>
 </root>

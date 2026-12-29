@@ -647,4 +647,27 @@
   <data name="WindowsSubtitleTimingShort" xml:space="preserve"><value>Sincronização</value></data>
   <data name="WindowsSubtitleTracksShort" xml:space="preserve"><value>Faixas</value></data>
   <data name="WindowsSubtitleSample" xml:space="preserve"><value>Toda história começa em algum lugar.</value></data>
+  <data name="StreamsResolution" xml:space="preserve"><value>Resolução</value></data>
+  <data name="StreamsSource" xml:space="preserve"><value>Fonte</value></data>
+  <data name="StreamsLanguage" xml:space="preserve"><value>Idioma</value></data>
+  <data name="StreamsSize" xml:space="preserve"><value>Tamanho</value></data>
+  <data name="StreamsPeers" xml:space="preserve"><value>Pares</value></data>
+  <data name="StreamsUnspecified" xml:space="preserve"><value>Não informado</value></data>
+  <data name="StreamsChangeProvider" xml:space="preserve"><value>Trocar provedor</value></data>
+  <data name="StreamsChangeEpisode" xml:space="preserve"><value>Trocar episódio</value></data>
+  <data name="StreamsAutoplay" xml:space="preserve"><value>Reprodução automática</value></data>
+  <data name="StreamsAutoplayHint" xml:space="preserve"><value>Reproduz o stream mais bem classificado. Se a reprodução não iniciar, tenta o próximo.</value></data>
+  <data name="StreamsExpandDetails" xml:space="preserve"><value>Mostrar detalhes do stream</value></data>
+  <data name="StreamsCollapseDetails" xml:space="preserve"><value>Ocultar detalhes do stream</value></data>
+  <data name="StreamsSortBy" xml:space="preserve"><value>Ordenar por</value></data>
+  <data name="StreamsAscending" xml:space="preserve"><value>Crescente</value></data>
+  <data name="StreamsDescending" xml:space="preserve"><value>Decrescente</value></data>
+  <data name="StreamsRange" xml:space="preserve"><value>%1$d–%2$d de %3$d</value></data>
+  <data name="StreamsNoEpisodes" xml:space="preserve"><value>Este provedor não tem episódios desta série.</value></data>
+  <data name="StreamsNoStreams" xml:space="preserve"><value>Este provedor não tem streams disponíveis para reproduzir este título.</value></data>
+  <data name="StreamsIndexer" xml:space="preserve"><value>Índice</value></data>
+  <data name="StreamsMicAudio" xml:space="preserve"><value>Áudio de microfone</value></data>
+  <data name="StreamsBrazilianDub" xml:space="preserve"><value>Dublagem brasileira</value></data>
+  <data name="StreamsDubbed" xml:space="preserve"><value>Dublado</value></data>
+  <data name="StreamsProviderFlags" xml:space="preserve"><value>Bandeiras do provedor</value></data>
 </root>

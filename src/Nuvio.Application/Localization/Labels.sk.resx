@@ -647,4 +647,27 @@
   <data name="WindowsSubtitleTimingShort" xml:space="preserve"><value>Časovanie</value></data>
   <data name="WindowsSubtitleTracksShort" xml:space="preserve"><value>Stopy</value></data>
   <data name="WindowsSubtitleSample" xml:space="preserve"><value>Každý príbeh sa niekde začína.</value></data>
+  <data name="StreamsResolution" xml:space="preserve"><value>Rozlíšenie</value></data>
+  <data name="StreamsSource" xml:space="preserve"><value>Zdroj</value></data>
+  <data name="StreamsLanguage" xml:space="preserve"><value>Jazyk</value></data>
+  <data name="StreamsSize" xml:space="preserve"><value>Veľkosť</value></data>
+  <data name="StreamsPeers" xml:space="preserve"><value>Peeri</value></data>
+  <data name="StreamsUnspecified" xml:space="preserve"><value>Neuvedené</value></data>
+  <data name="StreamsChangeProvider" xml:space="preserve"><value>Zmeniť poskytovateľa</value></data>
+  <data name="StreamsChangeEpisode" xml:space="preserve"><value>Zmeniť epizódu</value></data>
+  <data name="StreamsAutoplay" xml:space="preserve"><value>Automatické prehrávanie</value></data>
+  <data name="StreamsAutoplayHint" xml:space="preserve"><value>Prehrá najvyššie hodnotený stream. Ak sa nespustí, skúsi ďalší.</value></data>
+  <data name="StreamsExpandDetails" xml:space="preserve"><value>Zobraziť podrobnosti streamu</value></data>
+  <data name="StreamsCollapseDetails" xml:space="preserve"><value>Skryť podrobnosti streamu</value></data>
+  <data name="StreamsSortBy" xml:space="preserve"><value>Zoradiť podľa</value></data>
+  <data name="StreamsAscending" xml:space="preserve"><value>Vzostupne</value></data>
+  <data name="StreamsDescending" xml:space="preserve"><value>Zostupne</value></data>
+  <data name="StreamsRange" xml:space="preserve"><value>%1$d–%2$d z %3$d</value></data>
+  <data name="StreamsNoEpisodes" xml:space="preserve"><value>Tento poskytovateľ nemá epizódy tohto seriálu.</value></data>
+  <data name="StreamsNoStreams" xml:space="preserve"><value>Tento poskytovateľ nemá pre tento titul žiadne prehrateľné streamy.</value></data>
+  <data name="StreamsIndexer" xml:space="preserve"><value>Index</value></data>
+  <data name="StreamsMicAudio" xml:space="preserve"><value>Zvuk z mikrofónu</value></data>
+  <data name="StreamsBrazilianDub" xml:space="preserve"><value>Brazílsky dabing</value></data>
+  <data name="StreamsDubbed" xml:space="preserve"><value>Dabované</value></data>
+  <data name="StreamsProviderFlags" xml:space="preserve"><value>Vlajky od poskytovateľa</value></data>
 </root>

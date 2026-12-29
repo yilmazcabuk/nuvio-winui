@@ -645,4 +645,27 @@
   <data name="WindowsSubtitleTimingShort" xml:space="preserve"><value>Timing</value><comment>windows_subtitle_timing_short</comment></data>
   <data name="WindowsSubtitleTracksShort" xml:space="preserve"><value>Tracks</value><comment>windows_subtitle_tracks_short</comment></data>
   <data name="WindowsSubtitleSample" xml:space="preserve"><value>Every story begins somewhere.</value><comment>windows_subtitle_sample</comment></data>
+  <data name="StreamsResolution" xml:space="preserve"><value>Resolution</value><comment>streams_resolution</comment></data>
+  <data name="StreamsSource" xml:space="preserve"><value>Source</value><comment>streams_source</comment></data>
+  <data name="StreamsLanguage" xml:space="preserve"><value>Language</value><comment>streams_language</comment></data>
+  <data name="StreamsSize" xml:space="preserve"><value>Size</value><comment>streams_size</comment></data>
+  <data name="StreamsPeers" xml:space="preserve"><value>Peers</value><comment>streams_peers</comment></data>
+  <data name="StreamsUnspecified" xml:space="preserve"><value>Unspecified</value><comment>streams_unspecified</comment></data>
+  <data name="StreamsChangeProvider" xml:space="preserve"><value>Change provider</value><comment>streams_change_provider</comment></data>
+  <data name="StreamsChangeEpisode" xml:space="preserve"><value>Change episode</value><comment>streams_change_episode</comment></data>
+  <data name="StreamsAutoplay" xml:space="preserve"><value>Autoplay</value><comment>streams_autoplay</comment></data>
+  <data name="StreamsAutoplayHint" xml:space="preserve"><value>Play the highest ranked stream. Try the next if startup fails.</value><comment>streams_autoplay_hint</comment></data>
+  <data name="StreamsExpandDetails" xml:space="preserve"><value>Show stream details</value><comment>streams_expand_details</comment></data>
+  <data name="StreamsCollapseDetails" xml:space="preserve"><value>Hide stream details</value><comment>streams_collapse_details</comment></data>
+  <data name="StreamsSortBy" xml:space="preserve"><value>Sort by</value><comment>streams_sort_by</comment></data>
+  <data name="StreamsAscending" xml:space="preserve"><value>Ascending</value><comment>streams_ascending</comment></data>
+  <data name="StreamsDescending" xml:space="preserve"><value>Descending</value><comment>streams_descending</comment></data>
+  <data name="StreamsRange" xml:space="preserve"><value>%1$d–%2$d of %3$d</value><comment>streams_range</comment></data>
+  <data name="StreamsNoEpisodes" xml:space="preserve"><value>This provider has no episodes for this series.</value><comment>streams_no_episodes</comment></data>
+  <data name="StreamsNoStreams" xml:space="preserve"><value>This provider has no playable streams for this title.</value><comment>streams_no_streams</comment></data>
+  <data name="StreamsIndexer" xml:space="preserve"><value>Index</value><comment>streams_indexer</comment></data>
+  <data name="StreamsMicAudio" xml:space="preserve"><value>Mic audio</value><comment>streams_mic_audio</comment></data>
+  <data name="StreamsBrazilianDub" xml:space="preserve"><value>Brazilian dub</value><comment>streams_brazilian_dub</comment></data>
+  <data name="StreamsDubbed" xml:space="preserve"><value>Dubbed</value><comment>streams_dubbed</comment></data>
+  <data name="StreamsProviderFlags" xml:space="preserve"><value>Provider flags</value><comment>streams_provider_flags</comment></data>
 </root>

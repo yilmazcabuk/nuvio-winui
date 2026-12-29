@@ -643,4 +643,27 @@
   <data name="WindowsSubtitleTimingShort" xml:space="preserve"><value>タイミング</value></data>
   <data name="WindowsSubtitleTracksShort" xml:space="preserve"><value>トラック</value></data>
   <data name="WindowsSubtitleSample" xml:space="preserve"><value>どんな物語も、どこかで始まる。</value></data>
+  <data name="StreamsResolution" xml:space="preserve"><value>解像度</value></data>
+  <data name="StreamsSource" xml:space="preserve"><value>ソース</value></data>
+  <data name="StreamsLanguage" xml:space="preserve"><value>言語</value></data>
+  <data name="StreamsSize" xml:space="preserve"><value>サイズ</value></data>
+  <data name="StreamsPeers" xml:space="preserve"><value>ピア数</value></data>
+  <data name="StreamsUnspecified" xml:space="preserve"><value>指定なし</value></data>
+  <data name="StreamsChangeProvider" xml:space="preserve"><value>プロバイダーを変更</value></data>
+  <data name="StreamsChangeEpisode" xml:space="preserve"><value>エピソードを変更</value></data>
+  <data name="StreamsAutoplay" xml:space="preserve"><value>自動再生</value></data>
+  <data name="StreamsAutoplayHint" xml:space="preserve"><value>最上位のストリームを再生します。再生できない場合は次のストリームを試します。</value></data>
+  <data name="StreamsExpandDetails" xml:space="preserve"><value>ストリームの詳細を表示</value></data>
+  <data name="StreamsCollapseDetails" xml:space="preserve"><value>ストリームの詳細を非表示</value></data>
+  <data name="StreamsSortBy" xml:space="preserve"><value>並べ替え</value></data>
+  <data name="StreamsAscending" xml:space="preserve"><value>昇順</value></data>
+  <data name="StreamsDescending" xml:space="preserve"><value>降順</value></data>
+  <data name="StreamsRange" xml:space="preserve"><value>全%3$d件中%1$d～%2$d件</value></data>
+  <data name="StreamsNoEpisodes" xml:space="preserve"><value>このプロバイダーはこのシリーズのエピソードを提供していません。</value></data>
+  <data name="StreamsNoStreams" xml:space="preserve"><value>このプロバイダーには、この作品の再生可能なストリームがありません。</value></data>
+  <data name="StreamsIndexer" xml:space="preserve"><value>インデックス</value></data>
+  <data name="StreamsMicAudio" xml:space="preserve"><value>マイク音声</value></data>
+  <data name="StreamsBrazilianDub" xml:space="preserve"><value>ブラジルポルトガル語吹替</value></data>
+  <data name="StreamsDubbed" xml:space="preserve"><value>吹替</value></data>
+  <data name="StreamsProviderFlags" xml:space="preserve"><value>プロバイダーが示す国旗</value></data>
 </root>

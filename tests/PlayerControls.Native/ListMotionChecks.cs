@@ -32,7 +32,7 @@ namespace Nuvio.Desktop.Streams
                 view.Spinner.IsActive || view.Status.Visibility == Visibility.Visible)
                 throw new InvalidOperationException("Stale loading state or season after changing streams.");
             if (loadingTop <= 0 || view.Choices.TransformToVisual(view.Panel).TransformPoint(default).Y != loadingTop)
-                throw new InvalidOperationException("The season selector moved the results area.");
+                throw new InvalidOperationException($"The season selector moved the results area from {loadingTop} to {view.Choices.TransformToVisual(view.Panel).TransformPoint(default).Y}.");
             results.Add("The results area keeps its position when the season selector loads");
             var row = (Grid)((ListViewItem)view.Choices.ContainerFromIndex(0)).ContentTemplateRoot;
             DesignGallery.CheckHovers(view, "Stream seasons", results);
@@ -76,6 +76,7 @@ namespace Nuvio.Desktop.Streams
             if (plan == null || plan.Current != playlist.Stream || plan.AdvanceAfterFailure())
                 throw new InvalidOperationException("Autoplay included a hidden stream.");
             results.Add("Search follows season changes and limits autoplay to visible streams");
+            await view.CheckCompareAsync(results);
             view.NotifyDownload("Queued", true);
             DesignGallery.CheckHovers(view, "Stream download notice", results);
             if (direct.CanDownload != Visibility.Visible || direct.StreamingOnly == Visibility.Visible ||
@@ -88,6 +89,96 @@ namespace Nuvio.Desktop.Streams
             results.Add("Files and playlists expose distinct download actions and feedback");
             view.Cancel();
             window.Content = null;
+        }
+
+        private async Task CheckCompareAsync(List<string> results)
+        {
+            static StreamChoice Row(int id, string label) => new(new StreamOption(
+                "[RD+] Sample\nWEB-DL", $"{label}\n👤 {id} ⚙️ Index", $"https://example.test/{id}.mp4"));
+            void Check(bool ok, string message)
+            {
+                if (!ok) throw new InvalidOperationException(message);
+                results.Add(message);
+            }
+            bool Order(params StreamChoice[] rows) => Choices.Items.OfType<StreamChoice>().SequenceEqual(rows);
+
+            Search("");
+            Width = 1060;
+            Height = 680;
+            var hindi = Row(1, "Pilot.720p.Hindi.x264 💾 900 MB");
+            var english = Row(2, "Pilot.1080p.English.AAC 💾 2 GB");
+            var tamil = Row(3, "Pilot.2160p.Tamil.HEVC 💾 11 GB");
+            var unknown = Row(4, "Pilot.mkv");
+            ShowChoices([unknown, tamil, english, hindi]);
+            UpdateLayout();
+            var languages = new[] { hindi, english, tamil }.OrderBy(row => row.Language);
+            Check(SortHeaders.Visibility == Visibility.Visible && CompactSort.Visibility == Visibility.Collapsed &&
+                hindi.Wide == Visibility.Visible && ProviderText.Text == "Sample" && ServiceText.Text == "RD+" &&
+                Order([.. languages, unknown]),
+                "Compare shows the common provider and orders languages with missing tags last");
+            SortColumn(SortSize, new());
+            Check(Order(tamil, english, hindi, unknown), "Descending file size compares bytes across units");
+            SortColumn(SortSize, new());
+            Check(Order(hindi, english, tamil, unknown), "Ascending file size keeps unknown sizes last");
+
+            StreamPlan? plan = null;
+            PlayRequested += (request, _) => plan = request;
+            ToggleDetails(hindi);
+            UpdateLayout();
+            Check(hindi.Details == Visibility.Visible && english.Details == Visibility.Collapsed && plan == null,
+                "Opening a release only expands that stream without starting playback");
+            ToggleDetails(hindi);
+            var root = (Grid)((ListViewItem)Choices.ContainerFromItem(hindi)).ContentTemplateRoot;
+            Check(((Button)root.FindName("PlayButton")).Content is Microsoft.UI.Xaml.Shapes.Path
+                { Data: not null, Fill: not null, ActualWidth: > 0, ActualHeight: > 0 }, "A repeated row renders its Play icon");
+            void Invoke(string name)
+            {
+                var button = (Button)root.FindName(name);
+                ((IInvokeProvider)new ButtonAutomationPeer(button).GetPattern(PatternInterface.Invoke)).Invoke();
+            }
+            StreamOption? download = null;
+            DownloadRequested += (option, _) => download = option;
+            Invoke("DownloadButton");
+            for (var i = 0; i < 40 && download == null; i++) await Task.Delay(25);
+            Check(download == hindi.Stream && plan == null && hindi.Details == Visibility.Collapsed,
+                "Download uses the displayed stream without expanding or playing it");
+            Invoke("PlayButton");
+            for (var i = 0; i < 40 && plan == null; i++) await Task.Delay(25);
+            Check(hindi.Details == Visibility.Collapsed && plan != null && plan.Current == hindi.Stream &&
+                !plan.AdvanceAfterFailure(), "Manual Play uses exactly the selected stream");
+            Width = 400;
+            UpdateLayout();
+            Check(CompactSort.Visibility == Visibility.Visible && SortHeaders.Visibility == Visibility.Collapsed &&
+                hindi.Compact == Visibility.Visible && Order(hindi, english, tamil, unknown),
+                "Compact sorting preserves the chosen order");
+
+            // Equal quality preserves provider order in automatic plans, even on a different
+            // page sorted by size. The excluded UHD release would win if the search were lost.
+            var matches = Enumerable.Range(1, 32).Select(i => Row(i + 10,
+                $"Archive.{i}.1080p.English.mkv 💾 {33 - i} GB")).ToArray();
+            ShowChoices([tamil, .. matches]);
+            Search("archive");
+            UpdateLayout();
+            var first = Choices.Items.OfType<StreamChoice>().ToArray();
+            Check(ResultCount.Text == matches.Length.ToString("N0") && first.Length > 0 && first.Length < matches.Length &&
+                first.SequenceEqual(matches.Reverse().Take(first.Length)) && NextPage.IsEnabled,
+                "Compare sorts and counts all matching streams across pages");
+            Page(NextPage, new());
+            UpdateLayout();
+            Check(Order(matches.Reverse().Skip(first.Length).Take(first.Length).ToArray()),
+                "Next page continues in size order without gaps or duplicated streams");
+            Page(PreviousPage, new());
+            Check(Order(first) && !PreviousPage.IsEnabled, "Previous page restores the start of the filtered comparison");
+            Page(NextPage, new());
+            plan = null;
+            StartAutomatic(AutoPlay, new());
+            if (plan == null) throw new InvalidOperationException("Autoplay did not produce a stream plan.");
+            foreach (var match in matches)
+            {
+                if (plan.Current != match.Stream || plan.AdvanceAfterFailure() != (match != matches[^1]))
+                    throw new InvalidOperationException("Autoplay lost the filtered provider order across pages.");
+            }
+            results.Add("Autoplay uses every filtered page in provider order for ties");
         }
     }
 }

@@ -205,6 +205,7 @@ public sealed class UiStringsTests
                 var value = key switch
                 {
                     LabelKey.WindowsPendingRemoval => strings.Format(key, 2),
+                    LabelKey.StreamsRange => strings.Format(key, 1, 6, 26),
                     LabelKey.LibraryRemoveFromListMessage => strings.Format(key, "Movie", "List"),
                     LabelKey.ProfileDeleteConfirmMessage or LabelKey.SettingsTrackingDisconnectTitle or
                         LabelKey.WindowsPluginRemoval or LabelKey.WindowsDeleteOffline => strings.Format(key, "Sample"),

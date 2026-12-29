@@ -647,4 +647,27 @@
   <data name="WindowsSubtitleTimingShort" xml:space="preserve"><value>Sincronizare</value></data>
   <data name="WindowsSubtitleTracksShort" xml:space="preserve"><value>Piste</value></data>
   <data name="WindowsSubtitleSample" xml:space="preserve"><value>Orice poveste începe undeva.</value></data>
+  <data name="StreamsResolution" xml:space="preserve"><value>Rezoluție</value></data>
+  <data name="StreamsSource" xml:space="preserve"><value>Sursă</value></data>
+  <data name="StreamsLanguage" xml:space="preserve"><value>Limbă</value></data>
+  <data name="StreamsSize" xml:space="preserve"><value>Dimensiune</value></data>
+  <data name="StreamsPeers" xml:space="preserve"><value>Parteneri</value></data>
+  <data name="StreamsUnspecified" xml:space="preserve"><value>Nespecificată</value></data>
+  <data name="StreamsChangeProvider" xml:space="preserve"><value>Schimbă furnizorul</value></data>
+  <data name="StreamsChangeEpisode" xml:space="preserve"><value>Schimbă episodul</value></data>
+  <data name="StreamsAutoplay" xml:space="preserve"><value>Redare automată</value></data>
+  <data name="StreamsAutoplayHint" xml:space="preserve"><value>Redă fluxul cel mai bine clasat. Dacă nu pornește, încearcă următorul flux.</value></data>
+  <data name="StreamsExpandDetails" xml:space="preserve"><value>Afișează detaliile fluxului</value></data>
+  <data name="StreamsCollapseDetails" xml:space="preserve"><value>Ascunde detaliile fluxului</value></data>
+  <data name="StreamsSortBy" xml:space="preserve"><value>Sortare după</value></data>
+  <data name="StreamsAscending" xml:space="preserve"><value>Crescător</value></data>
+  <data name="StreamsDescending" xml:space="preserve"><value>Descrescător</value></data>
+  <data name="StreamsRange" xml:space="preserve"><value>%1$d–%2$d din %3$d</value></data>
+  <data name="StreamsNoEpisodes" xml:space="preserve"><value>Acest furnizor nu are episoade pentru acest serial.</value></data>
+  <data name="StreamsNoStreams" xml:space="preserve"><value>Acest furnizor nu are fluxuri care pot fi redate pentru acest titlu.</value></data>
+  <data name="StreamsIndexer" xml:space="preserve"><value>Index</value></data>
+  <data name="StreamsMicAudio" xml:space="preserve"><value>Sunet de la microfon</value></data>
+  <data name="StreamsBrazilianDub" xml:space="preserve"><value>Dublaj brazilian</value></data>
+  <data name="StreamsDubbed" xml:space="preserve"><value>Dublat</value></data>
+  <data name="StreamsProviderFlags" xml:space="preserve"><value>Steaguri indicate de furnizor</value></data>
 </root>

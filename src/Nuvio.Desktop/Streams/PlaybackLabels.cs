@@ -42,6 +42,14 @@ internal sealed class PlaybackLabels
 
     public bool Watched(Episode episode) => entry.ProgressFor(episode) is { IsCompleted: true } or { Watched: not null };
 
+    public double Percent(Episode? episode)
+    {
+        var progress = episode == null ? entry.Progress : entry.ProgressFor(episode);
+        if (progress?.ProgressPercent is float percent) return Math.Clamp(percent, 0, 100);
+        return progress is { DurationMs: > 0 }
+            ? Math.Clamp(100d * progress.ResumePosition(0) / progress.DurationMs, 0, 100) : 0;
+    }
+
     public string Status(Episode? episode)
     {
         if (episode == null) return ResumeText;

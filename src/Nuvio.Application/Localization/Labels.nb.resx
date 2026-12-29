@@ -645,4 +645,27 @@
   <data name="WindowsSubtitleTimingShort" xml:space="preserve"><value>Tidsjustering</value></data>
   <data name="WindowsSubtitleTracksShort" xml:space="preserve"><value>Spor</value></data>
   <data name="WindowsSubtitleSample" xml:space="preserve"><value>Alle historier begynner et sted.</value></data>
+  <data name="StreamsResolution" xml:space="preserve"><value>Oppløsning</value></data>
+  <data name="StreamsSource" xml:space="preserve"><value>Kilde</value></data>
+  <data name="StreamsLanguage" xml:space="preserve"><value>Språk</value></data>
+  <data name="StreamsSize" xml:space="preserve"><value>Størrelse</value></data>
+  <data name="StreamsPeers" xml:space="preserve"><value>Noder</value></data>
+  <data name="StreamsUnspecified" xml:space="preserve"><value>Ikke angitt</value></data>
+  <data name="StreamsChangeProvider" xml:space="preserve"><value>Bytt leverandør</value></data>
+  <data name="StreamsChangeEpisode" xml:space="preserve"><value>Bytt episode</value></data>
+  <data name="StreamsAutoplay" xml:space="preserve"><value>Autospill</value></data>
+  <data name="StreamsAutoplayHint" xml:space="preserve"><value>Spill av strømmen med høyest rangering. Prøv den neste hvis avspillingen ikke starter.</value></data>
+  <data name="StreamsExpandDetails" xml:space="preserve"><value>Vis strømdetaljer</value></data>
+  <data name="StreamsCollapseDetails" xml:space="preserve"><value>Skjul strømdetaljer</value></data>
+  <data name="StreamsSortBy" xml:space="preserve"><value>Sorter etter</value></data>
+  <data name="StreamsAscending" xml:space="preserve"><value>Stigende</value></data>
+  <data name="StreamsDescending" xml:space="preserve"><value>Synkende</value></data>
+  <data name="StreamsRange" xml:space="preserve"><value>%1$d–%2$d av %3$d</value></data>
+  <data name="StreamsNoEpisodes" xml:space="preserve"><value>Denne leverandøren har ingen episoder av denne serien.</value></data>
+  <data name="StreamsNoStreams" xml:space="preserve"><value>Denne leverandøren har ingen avspillbare strømmer for denne tittelen.</value></data>
+  <data name="StreamsIndexer" xml:space="preserve"><value>Indeks</value></data>
+  <data name="StreamsMicAudio" xml:space="preserve"><value>Mikrofonlyd</value></data>
+  <data name="StreamsBrazilianDub" xml:space="preserve"><value>Brasiliansk dubbing</value></data>
+  <data name="StreamsDubbed" xml:space="preserve"><value>Dubbet</value></data>
+  <data name="StreamsProviderFlags" xml:space="preserve"><value>Flagg fra leverandøren</value></data>
 </root>
