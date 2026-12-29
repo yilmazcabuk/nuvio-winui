@@ -172,10 +172,22 @@ public sealed partial class SettingsDialog
                     await Task.Delay(550);
                     Check(ReferenceEquals(FocusManager.GetFocusedElement(host.XamlRoot), dialog.Fullscreen),
                         "Playback jump focuses its first setting");
-                    dialog.Search("Windows");
-                    dialog.Search("");
+                    // Exercise the modal editor. Filtering while focus is still on Fullscreen makes
+                    // WinUI scroll a different field into view as soon as Playback is hidden.
+                    var search = caption.DialogSearch?.Field ?? throw new InvalidOperationException("Missing Settings search");
+                    search.SetTarget(dialog);
+                    var query = (TextBox)search.FindName("Query");
+                    query.Focus(FocusState.Keyboard);
+                    query.Text = "Windows";
+                    await Task.Delay(150);
+                    var clear = (Button)DialogPresentation.Part(query, "DeleteButton")!;
+                    Check(dialog.SearchText == "Windows" && clear.Visibility == Visibility.Visible &&
+                        dialog.PlaybackSection.Visibility == Visibility.Collapsed, "Typing in Settings filters out Playback");
+                    DesignGallery.CheckHover(clear, "Clear modal query", Check);
+                    Invoke(clear);
                     await Task.Delay(300);
-                    Check(dialog.currentSection?.Tag as string == nameof(PlaybackSection),
+                    Check(query.Text == "" && dialog.SearchText == "" &&
+                        dialog.currentSection?.Tag as string == nameof(PlaybackSection),
                         "Clearing a search returns to the previously selected section");
                     caption.SetHeight(0);
                     await Task.Delay(200);
