@@ -1,9 +1,12 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
+using Nuvio.Application.Details;
 using Nuvio.Application.Library;
 using Nuvio.Desktop.Settings;
 using Nuvio.Domain.Accounts;
 using Nuvio.Infrastructure.Library;
+using Nuvio.Infrastructure.Metadata;
 using Nuvio.Infrastructure.Playback;
 using Nuvio.Infrastructure.Streams;
 using Nuvio.Windows.Artwork;
@@ -18,7 +21,13 @@ public sealed partial class DetailsView
         {
             Description = string.Concat(Enumerable.Repeat("A long description wraps across several lines. ", 16))
         };
-        var view = new DetailsView(new LibraryEntry(title, null, null), editable: true) { Width = 1024, Height = 720 };
+        using var addons = new AddonStreamProvider();
+        using var client = new HttpClient();
+        var root = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        var service = new DetailService(new ProfileCatalog(new(addons), new PreviewCatalog(title)),
+            new MetadataProvider(addons, client, "", ""), new ProtectedMetadataStore(root, b => b, b => b),
+            TimeProvider.System, Random.Shared);
+        var view = new DetailsView(new LibraryEntry(title, null, null), editable: true, service) { Width = 1024, Height = 720 };
         var loaded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         view.Loaded += (_, _) => loaded.TrySetResult();
         var reduced = DesktopMotion.Reduced;
@@ -35,6 +44,7 @@ public sealed partial class DetailsView
             var width = view.Play.ActualWidth;
             Check(height > 0 && view.Expand.Visibility == Visibility.Visible && width > 0,
                 $"Details starts with a trimmed synopsis and accessible Play action ({height}, {view.Expand.Visibility}, {width})");
+            CheckGradient();
 
             view.ToggleSynopsis(view.Expand, new());
             view.MoreActions(view.More, new());
@@ -69,6 +79,7 @@ public sealed partial class DetailsView
             await Settle();
             Check(Grid.GetRow(view.SecondaryActions) == 1 && view.SecondaryActions.ActualHeight > 0 &&
                 double.IsNaN(view.SecondaryActions.Height), "Compact actions open on a separate row");
+            CheckGradient();
             view.CheckDetailActions(Check);
             await view.CheckTitleArtworkAsync(title, Check);
             await CheckCatalogPreviewAsync(Check);
@@ -77,6 +88,17 @@ public sealed partial class DetailsView
         {
             DesktopMotion.Reduced = reduced;
             window.Content = null;
+        }
+
+        void CheckGradient()
+        {
+            var gradient = view.SupplementGradient;
+            var top = Canvas.GetTop(gradient) - view.Hero.ActualHeight;
+            Check(gradient.Visibility == Visibility.Visible && gradient.Parent is Canvas { IsHitTestVisible: false } &&
+                gradient.ActualWidth == view.Supplement.ActualWidth && top < 0 &&
+                Math.Abs(top + gradient.ActualHeight - view.Supplement.ActualHeight) < 1 &&
+                Math.Abs(view.PageScroll.ExtentHeight - view.Hero.ActualHeight - view.Supplement.ActualHeight) < 1,
+                $"The gradient overlaps the hero and covers the information section without adding scroll space at {view.Width}");
         }
 
         async Task Settle()
@@ -102,7 +124,13 @@ public sealed partial class DetailsView
         CoverSource.AllowCatalogDirectory(assets);
         try
         {
-            var artwork = title with { Logo = new Uri(Path.Combine(assets, "Wordmark.png")).AbsoluteUri };
+            Supplement.Visibility = Visibility.Visible;
+            var fallback = ((RadialGradientBrush)PrimaryGlow.Background).GradientStops[0].Color;
+            var artwork = title with
+            {
+                Logo = new Uri(Path.Combine(assets, "Wordmark.png")).AbsoluteUri,
+                Background = new Uri(Path.Combine(assets, "Dusk.png")).AbsoluteUri
+            };
             ApplyTitle(artwork);
             UpdateLayout();
             double PlayTop() => Play.TransformToVisual(Info).TransformPoint(default).Y;
@@ -114,16 +142,30 @@ public sealed partial class DetailsView
             check(logoReady && TitleArtwork.ActualHeight > 0 && TitleArtwork.Opacity == (contrast ? 0 : 1) &&
                 Heading.Text == title.Name && Heading.Opacity == (contrast ? 1 : 0) && Math.Abs(PlayTop() - top) < 1,
                 "A decoded logo preserves the heading and playback position");
+            bool Tinted() => ((RadialGradientBrush)PrimaryGlow.Background).GradientStops[0].Color != fallback;
+            for (var i = 0; i < 100 && !Tinted(); i++) await Task.Delay(25);
+            check(Tinted() && SecondaryGlow.Background is RadialGradientBrush,
+                "The backdrop replaces the default information gradient with artwork colors");
             Width = 400;
             Height = 390;
             UpdateLayout();
             check(TitleArtwork.ActualWidth <= Info.ActualWidth && TitleArtwork.ActualHeight is > 0 and <= 57,
                 "The logo fits the compact Details header");
+            PageScroll.ChangeView(null, PageScroll.ScrollableHeight, null, true);
+            bool CoversBottom() => PageScroll.VerticalOffset > 0 && PageScroll.ScrollableHeight - PageScroll.VerticalOffset < 1 &&
+                Math.Abs(SupplementGradient.TransformToVisual(PageScroll).TransformPoint(new(0, SupplementGradient.ActualHeight)).Y
+                    - PageScroll.ViewportHeight) < 1;
+            for (var i = 0; i < 100 && !CoversBottom(); i++) await Task.Delay(25);
+            check(CoversBottom(), "The gradient reaches the bottom of the viewport when scrolled to the end of Details");
             ProfileAppearance.ApplyContrast(_ => Microsoft.UI.Colors.Black);
             check(Heading.Opacity == 1 && TitleArtwork.Opacity == 0, "High contrast uses the text heading");
+            check(SupplementGradient.Opacity == 0 && Supplement.Background is SolidColorBrush { Color.A: 255 },
+                "High contrast replaces the information gradient with an opaque surface");
             ProfileAppearance.Reset();
             ApplyTitle(title with { Logo = new Uri(Path.Combine(assets, "missing-logo.png")).AbsoluteUri });
             await Task.Delay(80);
+            check(!Tinted() && SupplementGradient.Opacity == (contrast ? 0 : 1),
+                "Removing the backdrop restores the default information gradient");
             check(!logoReady && Heading.Opacity == 1 && TitleArtwork.Opacity == 0,
                 "An unavailable replacement logo restores the text heading");
             var local = new DetailsView(new(artwork, new(@"C:\local.mp4", title.Name), null), true);

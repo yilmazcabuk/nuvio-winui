@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Hosting;
 using Microsoft.UI.Xaml.Media.Animation;
 
 namespace Nuvio.Desktop.Details;
@@ -8,6 +9,25 @@ public sealed partial class DetailsView
 {
     private Storyboard? synopsisMotion, actionMotion;
     private bool metadataShown, actionsOpen;
+
+    private void SizeGradient(object sender, SizeChangedEventArgs args)
+    {
+        const double overlap = 200;
+        Canvas.SetTop(SupplementGradient, Hero.ActualHeight - overlap);
+        SupplementGradient.Width = Supplement.ActualWidth;
+        SupplementGradient.Height = Supplement.ActualHeight + overlap;
+    }
+
+    private void AttachGradientScroll(object sender, RoutedEventArgs args)
+    {
+        if (!CanReadDetails) return;
+        // Follow the content without clipping the fade to the scroll viewer or handling every scroll tick.
+        ElementCompositionPreview.SetIsTranslationEnabled(SupplementGradient, true);
+        var visual = ElementCompositionPreview.GetElementVisual(SupplementGradient);
+        var scroll = visual.Compositor.CreateExpressionAnimation("page.Translation.Y");
+        scroll.SetReferenceParameter("page", ElementCompositionPreview.GetScrollViewerManipulationPropertySet(PageScroll));
+        visual.StartAnimation("Translation.Y", scroll);
+    }
 
     // One DetailsView belongs to one title. Returning from streams and refreshing
     // the provider can rebind the artwork, but must not replay the entrance.

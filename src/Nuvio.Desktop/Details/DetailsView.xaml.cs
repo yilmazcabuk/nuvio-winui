@@ -8,6 +8,7 @@ using Microsoft.UI.Xaml.Media;
 using Nuvio.Application.Details;
 using Nuvio.Application.Library;
 using Nuvio.Application.Localization;
+using Nuvio.Desktop.Artwork;
 using Nuvio.Desktop.Streams;
 using Nuvio.Domain.Accounts;
 using Nuvio.Domain.Settings;
@@ -23,6 +24,7 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
     private readonly bool editable;
     private readonly SolidColorBrush scrim = (SolidColorBrush)App.Current.Resources["BackdropScrim"];
     private long colorCallback;
+    private int backdropVersion;
     private bool logoReady;
     private string metadata = "";
     private bool _expanded;
@@ -47,10 +49,15 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         this.service = service;
         this.preferences = preferences ?? new();
         Backdrop.PictureChanged += RevealBackdrop;
+        if (CanReadDetails)
+        {
+            UpdateSupplementGradient(false);
+            Backdrop.PictureChanged += UpdateSupplementGradient;
+        }
         TitleArtwork.PictureChanged += ready =>
         {
             logoReady = ready;
-            UpdateTitleArtwork();
+            UpdateArtworkVisibility();
         };
         Synopsis.IsTextTrimmedChanged += (_, _) => RefreshExpandButton();
         foreach (Button action in SecondaryActions.Children)
@@ -113,8 +120,21 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         return landscape.TitleLogo ?? new LandscapeArtwork(preview.Background, preview.Poster).TitleLogo;
     }
 
-    private void UpdateTitleArtwork()
+    private async void UpdateSupplementGradient(bool ready)
     {
+        // A metadata refresh can replace the backdrop while its thumbnail is being sampled.
+        var version = ++backdropVersion;
+        var palette = ready ? await Backdrop.SamplePaletteAsync() : null;
+        if (version != backdropVersion) return;
+
+        var colors = palette ?? new ArtworkPalette(0x607EAC, 0x876BAC);
+        PrimaryGlow.Background = ArtworkGlow.LightBrush(.85, .84, .78, .84, colors.Primary, 100);
+        SecondaryGlow.Background = ArtworkGlow.LightBrush(.06, .9, .72, .9, colors.Secondary, 66);
+    }
+
+    private void UpdateArtworkVisibility()
+    {
+        SupplementGradient.Opacity = scrim.Color.A == 0 ? 1 : 0;
         // Keep the text as the accessible heading and measure both states so a late logo never moves the actions.
         var useLogo = logoReady && scrim.Color.A == 0;
         Heading.Opacity = useLogo ? 0 : 1;
@@ -172,8 +192,8 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
 
     private async void ViewLoaded(object sender, RoutedEventArgs args)
     {
-        colorCallback = scrim.RegisterPropertyChangedCallback(SolidColorBrush.ColorProperty, (_, _) => UpdateTitleArtwork());
-        UpdateTitleArtwork();
+        colorCallback = scrim.RegisterPropertyChangedCallback(SolidColorBrush.ColorProperty, (_, _) => UpdateArtworkVisibility());
+        UpdateArtworkVisibility();
         FocusPlay();
         if (!metadataShown)
         {

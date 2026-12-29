@@ -68,7 +68,7 @@ public sealed partial class CoverImage : UserControl
     public bool FitToBounds { get; set; }
     public event Action<bool>? PictureChanged;
 
-    // Only the featured image requests this thumbnail. Sample the picture underneath
+    // Home and Details sample the displayed artwork underneath
     // the scrims, including any local video thumbnail or fallback poster already chosen.
     internal async Task<ArtworkPalette?> SamplePaletteAsync()
     {

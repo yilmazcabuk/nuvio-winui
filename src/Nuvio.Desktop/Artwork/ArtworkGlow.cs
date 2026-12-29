@@ -122,6 +122,16 @@ public sealed partial class ArtworkGlow : Grid
 
     private void AddLight(double x, double y, double width, double height, int rgb, byte alpha)
     {
+        // Overscan covers the full translation range. Clip the result to the host.
+        lights!.Children.Add(new Border
+        {
+            Background = LightBrush(x, y, width, height, rgb, alpha),
+            Margin = new Thickness(-40, -24, -40, -24)
+        });
+    }
+
+    internal static RadialGradientBrush LightBrush(double x, double y, double width, double height, int rgb, byte alpha)
+    {
         var brush = new RadialGradientBrush { Center = new(x, y), GradientOrigin = new(x, y), RadiusX = width, RadiusY = height };
         Stop(0, 1);
         Stop(.18, .92);
@@ -129,8 +139,7 @@ public sealed partial class ArtworkGlow : Grid
         Stop(.68, .235);
         Stop(.88, .045);
         Stop(1, 0);
-        // Overscan covers the full translation range. Clip the result to the host.
-        lights!.Children.Add(new Border { Background = brush, Margin = new Thickness(-40, -24, -40, -24) });
+        return brush;
 
         void Stop(double offset, double weight) => brush.GradientStops.Add(new GradientStop
         {

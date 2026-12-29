@@ -40,6 +40,22 @@
             </Border.Background>
         </Border>
         <Grid RowDefinitions="Auto,*" Padding="{Binding Inset, Source={StaticResource TitleBarLayout}}">
+            <!-- The fade can extend behind the trailer controls when the episode list scrolls to the top. -->
+            <Canvas Grid.Row="1" IsHitTestVisible="False">
+                <Grid x:Name="SupplementGradient" Visibility="{Binding Visibility, ElementName=Supplement}">
+                    <Grid.Background>
+                        <LinearGradientBrush MappingMode="Absolute" StartPoint="0,0" EndPoint="0,280">
+                            <GradientStop Offset="0" Color="#000E0F16"/>
+                            <GradientStop Offset="0.18" Color="#100E0F16"/>
+                            <GradientStop Offset="0.42" Color="#600E0F16"/>
+                            <GradientStop Offset="0.72" Color="#CA0E0F16"/>
+                            <GradientStop Offset="1" Color="#EF0E0F16"/>
+                        </LinearGradientBrush>
+                    </Grid.Background>
+                    <Border x:Name="PrimaryGlow"/>
+                    <Border x:Name="SecondaryGlow"/>
+                </Grid>
+            </Canvas>
             <StackPanel x:Name="TrailerControls" Orientation="Horizontal" HorizontalAlignment="Right"
                         Margin="0,32,28,16" Spacing="{StaticResource SpaceXS}" Visibility="Collapsed" Padding="4" CornerRadius="26" Background="{StaticResource ArtworkCaption}">
                 <Button x:Name="TrailerToggle" Style="{StaticResource FilterPill}" Height="44" Content="{loc:Label Key=DetailTabTrailer}" Click="ToggleTrailer"/>
@@ -53,9 +69,9 @@
                 </Button>
             </StackPanel>
             <ScrollViewer x:Name="PageScroll" Grid.Row="1" HorizontalContentAlignment="Stretch" HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto"
-                          IsTabStop="False" SizeChanged="ViewportChanged">
+                          IsTabStop="False" SizeChanged="ViewportChanged" Loaded="AttachGradientScroll">
                 <StackPanel>
-                <Grid x:Name="Hero">
+                <Grid x:Name="Hero" SizeChanged="SizeGradient">
                     <Grid x:Name="Info" MaxWidth="700" Margin="28,0,32,40" VerticalAlignment="Bottom"
                           HorizontalAlignment="Left">
                         <Border Background="{StaticResource BackdropScrim}" IsHitTestVisible="False"
@@ -151,7 +167,7 @@
                         </StackPanel>
                     </Grid>
                 </Grid>
-                <StackPanel x:Name="Supplement" Background="{StaticResource Surface}" Padding="28,18,28,36" Spacing="{StaticResource SpaceXL}" Visibility="Collapsed">
+                <StackPanel x:Name="Supplement" SizeChanged="SizeGradient" Background="{StaticResource BackdropScrim}" Padding="28,18,28,36" Spacing="{StaticResource SpaceXL}" Visibility="Collapsed">
                     <Grid ColumnDefinitions="*,Auto">
                         <TextBlock x:Name="Section" Text="{loc:Label Key=WindowsMoreInformation}"
                                    Style="{StaticResource SectionHeading}" VerticalAlignment="Center" Margin="0,0,12,0"/>
