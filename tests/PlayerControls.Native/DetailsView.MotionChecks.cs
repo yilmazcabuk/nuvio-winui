@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Hosting;
 using Microsoft.UI.Xaml.Media;
 using Nuvio.Application.Details;
 using Nuvio.Application.Library;
@@ -157,6 +158,7 @@ public sealed partial class DetailsView
                     - PageScroll.ViewportHeight) < 1;
             for (var i = 0; i < 100 && !CoversBottom(); i++) await Task.Delay(25);
             check(CoversBottom(), "The gradient reaches the bottom of the viewport when scrolled to the end of Details");
+            await CheckOverscrollAsync(check);
             ProfileAppearance.ApplyContrast(_ => Microsoft.UI.Colors.Black);
             check(Heading.Opacity == 1 && TitleArtwork.Opacity == 0, "High contrast uses the text heading");
             check(SupplementGradient.Opacity == 0 && Supplement.Background is SolidColorBrush { Color.A: 255 },
@@ -183,6 +185,35 @@ public sealed partial class DetailsView
         {
             ProfileAppearance.Reset();
             CoverSource.AllowCatalogDirectory(null);
+        }
+    }
+
+    private async Task CheckOverscrollAsync(Action<bool, string> check)
+    {
+        // ChangeView clamps at the end. Drive the same compositor expressions with a simulated pull and release.
+        var page = ElementCompositionPreview.GetElementVisual(PageScroll).Compositor.CreatePropertySet();
+        var limit = (float)PageScroll.ScrollableHeight;
+        page.InsertVector3("Translation", new(0, -limit, 0));
+        FollowPage(page);
+        try
+        {
+            foreach (var pull in new[] { 120, 40, 0 })
+            {
+                page.InsertVector3("Translation", new(0, -limit - pull, 0));
+                bool Aligned()
+                {
+                    var bounds = SupplementGradient.TransformToVisual(PageScroll).TransformBounds(
+                        new(0, 0, SupplementGradient.ActualWidth, SupplementGradient.ActualHeight));
+                    return Math.Abs(bounds.Bottom - PageScroll.ViewportHeight) < 1 &&
+                        Math.Abs(bounds.Height - SupplementGradient.ActualHeight - pull) < 1;
+                }
+                for (var i = 0; i < 100 && !Aligned(); i++) await Task.Delay(25);
+                check(Aligned(), $"The gradient covers the bottom during a {pull} pixel pull and release");
+            }
+        }
+        finally
+        {
+            FollowPage(ElementCompositionPreview.GetScrollViewerManipulationPropertySet(PageScroll));
         }
     }
 

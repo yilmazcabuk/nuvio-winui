@@ -1,3 +1,4 @@
+using Microsoft.UI.Composition;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Hosting;
@@ -20,13 +21,25 @@ public sealed partial class DetailsView
 
     private void AttachGradientScroll(object sender, RoutedEventArgs args)
     {
-        if (!CanReadDetails) return;
+        if (CanReadDetails)
+            FollowPage(ElementCompositionPreview.GetScrollViewerManipulationPropertySet(PageScroll));
+    }
+
+    private void FollowPage(CompositionPropertySet page)
+    {
         // Follow the content without clipping the fade to the scroll viewer or handling every scroll tick.
         ElementCompositionPreview.SetIsTranslationEnabled(SupplementGradient, true);
         var visual = ElementCompositionPreview.GetElementVisual(SupplementGradient);
         var scroll = visual.Compositor.CreateExpressionAnimation("page.Translation.Y");
-        scroll.SetReferenceParameter("page", ElementCompositionPreview.GetScrollViewerManipulationPropertySet(PageScroll));
+        scroll.SetReferenceParameter("page", page);
         visual.StartAnimation("Translation.Y", scroll);
+
+        // During elastic overscroll, stretch from the moving top edge just enough to fill the viewport.
+        var stretch = visual.Compositor.CreateExpressionAnimation(
+            "Max(1.0, (viewport.Size.Y - this.Target.Offset.Y - page.Translation.Y) / Max(1.0, this.Target.Size.Y))");
+        stretch.SetReferenceParameter("viewport", ElementCompositionPreview.GetElementVisual(PageScroll));
+        stretch.SetReferenceParameter("page", page);
+        visual.StartAnimation("Scale.Y", stretch);
     }
 
     // One DetailsView belongs to one title. Returning from streams and refreshing
