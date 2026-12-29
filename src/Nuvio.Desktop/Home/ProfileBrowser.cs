@@ -225,6 +225,17 @@ internal sealed partial class ProfileBrowser
         };
         if (entry.File == null)
         {
+            details.PersonRequested += (origin, identities, person) =>
+            {
+                if (busy || cancelled || CurrentPage != details) return;
+                var credits = new FilmographyView(home, profile.Details, origin, identities, person, details.BackdropAccent);
+                credits.BackRequested += GoBack;
+                credits.TitleRequested += title =>
+                {
+                    if (CurrentPage == credits) Inspect(new(title, null, null) { InLibrary = false });
+                };
+                ShowOverlay(credits);
+            };
             details.EnableTrailers(profile.Trailers);
             details.MetadataChanged += () => UpdateProviderHint(details);
             UpdateProviderHint(details);

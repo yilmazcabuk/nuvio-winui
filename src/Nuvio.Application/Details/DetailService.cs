@@ -9,10 +9,13 @@ public sealed record DetailResult(TitleDetails Data, DateTimeOffset? FetchedAt =
 {
     // Older snapshots don't identify which installed provider supplied their credits.
     public bool? PublicCredits { get; init; }
+    // Name-only results can be complete. Refresh a pre-filmography snapshot once to recover discarded IDs.
+    public bool CreditIdsParsed { get; init; }
+    public long? WikipediaPageId { get; init; }
 }
 
 public sealed partial class DetailService(ProfileCatalog catalog, IMetadataProvider provider, IMetadataStore store,
-    TimeProvider clock, Random random, ICreditPortraits? portraits = null)
+    TimeProvider clock, Random random, ICreditPortraits? portraits = null, IPersonFilmography? filmography = null)
 {
     public DateTimeOffset Now => clock.GetUtcNow();
     public bool TranslationsEnabled => provider.Locale.Length > 0;
@@ -53,7 +56,8 @@ public sealed partial class DetailService(ProfileCatalog catalog, IMetadataProvi
             !(data.Cast.Contains(name) || data.Directors.Contains(name)) ||
             data.CreditProfiles.Any(p => p.Photo != null && p.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
             return Task.FromResult<string?>(null);
-        return portraits.FindAsync(name, ct);
+        var person = data.CreditProfiles.FirstOrDefault(p => p.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+        return portraits.FindAsync(name, person?.ImdbId, ct);
     }
 
     private async Task<DetailResult> LoadAsync(LibraryTitle title, MetadataKey key, bool refresh, CancellationToken ct)
@@ -71,9 +75,8 @@ public sealed partial class DetailService(ProfileCatalog catalog, IMetadataProvi
             else
             {
                 cached = cached with { Data = fallback.Overlay(cached.Data) };
-                var needsProfiles = cached.PublicCredits == null &&
-                    (cached.Data.Cast.Length > 0 || cached.Data.Directors.Length > 0) &&
-                    (TranslationsEnabled || key.Manifests.Any(m => portraits?.Supports(m, key.Id) == true));
+                var needsProfiles = !cached.CreditIdsParsed &&
+                    (cached.Data.Cast.Length > 0 || cached.Data.Directors.Length > 0);
                 if (!refresh && !needsProfiles && !cached.TranslationFailed && cached.FetchedAt > Now.AddHours(-6)) return cached;
             }
         }
@@ -107,7 +110,10 @@ public sealed partial class DetailService(ProfileCatalog catalog, IMetadataProvi
                 : new(data, Offline: key.Manifests.Length != 0, TranslationFailed: translationFailed);
         if (translationFailed && cached is { Data.Localized: true })
             return new(data, TranslationFailed: true);
-        var result = new DetailResult(data, Now, TranslationFailed: translationFailed) { PublicCredits = publicCredits };
+        var result = new DetailResult(data, Now, TranslationFailed: translationFailed)
+        {
+            PublicCredits = publicCredits, CreditIdsParsed = true
+        };
         var saved = await WriteAsync(key, "title", result, ct).ConfigureAwait(false);
         return result with { SaveFailed = !saved };
     }

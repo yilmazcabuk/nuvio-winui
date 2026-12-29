@@ -52,10 +52,7 @@ public sealed class MetadataProvider : IMetadataProvider
         if (Locale == "" || details.Title.CatalogType() is not { } type) return null;
         bool series = type == "series";
         var id = details.Title.ContentId;
-        var tmdb = details.TmdbId;
-        if (id.StartsWith("tmdb:", StringComparison.OrdinalIgnoreCase) &&
-            int.TryParse(id.AsSpan(5), NumberStyles.None, CultureInfo.InvariantCulture, out var explicitId) && explicitId > 0)
-            tmdb = explicitId;
+        var tmdb = ExplicitId(id) ?? details.TmdbId;
         string? imdb = IsImdb(id) ? id : IsImdb(details.ImdbId) ? details.ImdbId : null;
         if (tmdb is not > 0)
         {
@@ -77,11 +74,33 @@ public sealed class MetadataProvider : IMetadataProvider
         return TmdbResponse.Season(json, season);
     }
 
+    public async Task<LibraryTitle[]?> FilmographyAsync(int personId, CancellationToken ct)
+    {
+        if (Locale == "" || personId <= 0) return null;
+        var json = await GetAsync($"person/{personId}/combined_credits?language={Locale}", ct).ConfigureAwait(false);
+        return TmdbResponse.Filmography(json, personId);
+    }
+
+    public async Task<string?> ExternalImdbIdAsync(LibraryTitle title, CancellationToken ct)
+    {
+        if (Locale == "" || ExplicitId(title.ContentId) is not int id || title.CatalogType() is not { } type)
+            return null;
+        var resource = type == "series" ? "tv" : "movie";
+        var json = await GetAsync($"{resource}/{id}/external_ids", ct).ConfigureAwait(false);
+        var imdb = TmdbResponse.ExternalImdbId(json, id);
+        return imdb is { Length: >= 9 and <= 12 } && IsImdb(imdb) ? imdb : null;
+    }
+
+    private static int? ExplicitId(string id) =>
+        id.StartsWith("tmdb:", StringComparison.OrdinalIgnoreCase) && id.Skip(5).All(char.IsAsciiDigit) &&
+        int.TryParse(id.AsSpan(5), NumberStyles.None, CultureInfo.InvariantCulture, out var value) && value > 0 ? value : null;
+
     private static bool IsImdb(string? value) => value is { Length: >= 3 and <= 16 } &&
         value.StartsWith("tt", StringComparison.Ordinal) && value.Skip(2).All(char.IsAsciiDigit);
 
     private async Task<JsonElement> GetAsync(string resource, CancellationToken ct)
     {
+        ct.ThrowIfCancellationRequested();
         using var request = new HttpRequestMessage(HttpMethod.Get, $"https://api.themoviedb.org/3/{resource}");
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         try

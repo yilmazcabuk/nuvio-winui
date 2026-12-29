@@ -10,11 +10,20 @@ The episode shelf exposes season selection, streams, watch status and progress. 
 
 The calendar includes saved or previously played series. Release instants are mapped to the local time zone on each opening. The window retains up to 60 dated episodes per series and 62 days of history, reserving space for 30 upcoming episodes. Four series refresh concurrently. The next air time plus three hours, recent activity and a capped 30-minute to 24-hour failure backoff determine retries. Manual refresh retries immediately. Failed updates retain dated episodes and mark snapshots older than 60 days. Calendar and shuffle snapshots stay local.
 
-## Credit portraits
+## Credit portraits, characters and filmographies
 
-More information shows directors or series creators and up to 12 cast members. Each person appears once, with their roles or character name beneath the portrait. Details reads photos from add-on credits, including `app_extras`, and [TMDB credit profiles](https://developer.themoviedb.org/reference/movie-credits) when enrichment is enabled. The portrait keeps its size while loading and shows initials if the image is missing.
+More information shows directors or series creators and up to 12 cast members. Each person appears once. Director or Creator takes priority when the same name also appears in the cast. Actors have their character name below the portrait when known. Missing characters leave that line blank. Portraits keep their size while loading and show initials if the image is missing.
 
-For name-only credits from the public Cinemeta manifest on a numeric IMDb title, Details can send the credited name to `v3.sg.media-imdb.com`. This keyless suggestion endpoint is undocumented. A single exact person match with an image on `m.media-amazon.com` is required. Two people who share a name can still be confused if the service returns only one of them. The lookup skips private providers, localized and offline results, and Home previews. It sends no title ID, provider address or credentials. Successful URLs stay in a bounded in-memory cache for the active profile.
+Details reads photos, character names and person IDs from add-on credits, including `app_extras`, and [TMDB credits](https://developer.themoviedb.org/reference/movie-credits) when enabled. Older saved credits refresh once to recover previously discarded IDs. An unsuccessful refresh retains the saved copy.
+
+For public Cinemeta credits on a numeric IMDb title, the visible Details page can fill gaps without a token. These background requests skip private providers, localized or offline results and Home previews.
+
+- The undocumented IMDb suggestion endpoint at `v3.sg.media-imdb.com` receives a credited name. The app matches exact names and uses a person ID from the title's credits to distinguish namesakes. Without an ID only a single exact match qualifies. Photos must be hosted on `m.media-amazon.com`. Person IDs and photo URLs stay in a bounded in-memory cache for the active profile. A namesake can still be mistaken for the intended person when the ID is unavailable and the service returns only one match.
+- The [Wikidata Query Service](https://www.wikidata.org/wiki/Wikidata:Data_access/en) receives the IMDb title ID. It returns cast IDs and character names where available. When roles are missing, the [MediaWiki REST API](https://www.mediawiki.org/wiki/API:REST_API/Reference) can supply the English Wikipedia article linked to that exact title. Only unambiguous actor and character pairs from simple cast lists qualify. Details links to the source article and license when displaying those credits.
+
+Selecting a person opens a searchable grid of their other movies and series. When configured, [TMDB combined credits](https://developer.themoviedb.org/reference/person-combined-credits) uses the TMDB person ID. Otherwise Wikidata can look up a verified IMDb or TMDB person ID and return up to 500 movie and series credits with IMDb IDs. Results depend on provider coverage. Private add-ons that provide only names cannot populate this grid. The app never sends private names, manifest URLs or access tokens to these public lookups.
+
+Selecting a poster opens its Details page. For IMDb-based catalogs only the selected TMDB result needs an external ID lookup. Back restores the grid, then the original title and portrait.
 
 ## Verification
 

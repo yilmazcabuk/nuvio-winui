@@ -62,6 +62,7 @@ public sealed partial class DetailsView
 
     private void StopLoading()
     {
+        creditSource = null;
         seasonLoad?.Cancel();
         seasonLoad?.Dispose();
         seasonLoad = null;
@@ -106,8 +107,7 @@ public sealed partial class DetailsView
             Attribution.Visibility = Show(data.Localized);
             TmdbScore.Text = data.TmdbRating?.ToString("0.0") ?? "";
             var people = ShowCredits(data, series);
-            portraits = Task.WhenAll(people.Where(person => person.Photo == null)
-                .Select(person => person.LoadPhotoAsync(service, result, ct)));
+            portraits = FillCreditsAsync(result, people, ct);
             Status.Text = result.Offline ? result.FetchedAt.HasValue
                 ? "Showing saved details. Refresh to try again." : "Details unavailable. Check your provider or try again."
                 : result.SaveFailed ? "Could not save these details for offline use."

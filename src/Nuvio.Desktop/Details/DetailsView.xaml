@@ -9,22 +9,26 @@
     SizeChanged="UpdateLayoutMetrics">
     <UserControl.Resources>
         <DataTemplate x:Key="CreditTemplate">
-            <StackPanel ToolTipService.ToolTip="{Binding Label}">
-                <Grid Width="112" Height="112" CornerRadius="56" HorizontalAlignment="Center"
-                      Background="{StaticResource CinematicSurface}" AutomationProperties.AccessibilityView="Raw">
-                    <Border Background="{StaticResource CinematicTint}"/>
-                    <TextBlock Text="{Binding Initials}" FontFamily="{StaticResource StrongFace}"
-                               FontSize="{StaticResource UtilityTitleSize}" Foreground="{StaticResource CinematicAccent}"
-                               HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw"/>
-                    <art:CoverImage SourcePath="{Binding Photo}" DecodeWidth="240" FadeIn="True"
-                                    AutomationProperties.AccessibilityView="Raw"/>
-                    <Border CornerRadius="56" BorderThickness="1" BorderBrush="{StaticResource CinematicEdge}"/>
-                </Grid>
-                <TextBlock Text="{Binding Name}" TextAlignment="Center" Margin="0,10,0,0"
-                           Style="{StaticResource FieldLabel}" MaxLines="2" TextTrimming="CharacterEllipsis"/>
-                <TextBlock Text="{Binding Role}" TextAlignment="Center" Margin="0,3,0,0"
-                           Style="{StaticResource CaptionText}" MaxLines="2" TextTrimming="CharacterEllipsis"/>
-            </StackPanel>
+            <Button Style="{StaticResource SubtleAction}" Click="OpenPerson" ToolTipService.ToolTip="{Binding Label}"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="0,8"
+                    AutomationProperties.Name="{Binding Label}" AutomationProperties.AutomationId="CreditPerson">
+                <StackPanel>
+                    <Grid Width="112" Height="112" CornerRadius="56" HorizontalAlignment="Center"
+                          Background="{StaticResource CinematicSurface}" AutomationProperties.AccessibilityView="Raw">
+                        <Border Background="{StaticResource CinematicTint}"/>
+                        <TextBlock Text="{Binding Initials}" FontFamily="{StaticResource StrongFace}"
+                                   FontSize="{StaticResource UtilityTitleSize}" Foreground="{StaticResource CinematicAccent}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw"/>
+                        <art:CoverImage SourcePath="{Binding Photo}" DecodeWidth="240" FadeIn="True"
+                                        AutomationProperties.AccessibilityView="Raw"/>
+                        <Border CornerRadius="56" BorderThickness="1" BorderBrush="{StaticResource CinematicEdge}"/>
+                    </Grid>
+                    <TextBlock Text="{Binding Name}" TextAlignment="Center" Margin="0,10,0,0"
+                               Style="{StaticResource FieldLabel}" MaxLines="2" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding Role}" TextAlignment="Center" Margin="0,3,0,0" MinHeight="18"
+                               Style="{StaticResource CaptionText}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+            </Button>
         </DataTemplate>
         <Style x:Key="HeroAction" TargetType="Button" BasedOn="{StaticResource IconButton}">
             <Setter Property="ToolTipService.Placement" Value="Top"/>

@@ -1,0 +1,59 @@
+<UserControl
+    x:Class="Nuvio.Desktop.Home.FilmographyView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:desktop="using:Nuvio.Desktop"
+    xmlns:art="using:Nuvio.Desktop.Artwork"
+    xmlns:loc="using:Nuvio.Desktop.Localization"
+    Style="{StaticResource NuvioPage}" Loaded="Open" Unloaded="Leave"
+    SizeChanged="Resize" PreviewKeyDown="Navigate" PointerPressed="MouseBack">
+    <Grid Background="{StaticResource Surface}">
+        <Border x:Name="Glow" IsHitTestVisible="False"/>
+        <Border Background="{StaticResource BackdropScrim}" IsHitTestVisible="False"/>
+        <Grid x:Name="Layout" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="{StaticResource SpaceL}">
+            <Grid x:Name="Identity" ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpaceL}">
+                <Grid x:Name="Portrait" Width="96" Height="96" CornerRadius="48" Background="{StaticResource CinematicTint}"
+                      AutomationProperties.AccessibilityView="Raw">
+                    <TextBlock Text="{Binding Initials}" Style="{StaticResource DialogHeading}" Foreground="{StaticResource PrimaryText}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw"/>
+                    <art:CoverImage SourcePath="{Binding Photo}" DecodeWidth="240" AutomationProperties.AccessibilityView="Raw"/>
+                    <Border CornerRadius="48" BorderThickness="1" BorderBrush="{StaticResource CinematicEdge}"/>
+                </Grid>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="5">
+                    <TextBlock x:Name="PersonName" Text="{Binding Name}" Style="{StaticResource PageHeading}"/>
+                    <TextBlock x:Name="Context" Style="{StaticResource SupportingText}" TextTrimming="CharacterEllipsis" MaxLines="1"/>
+                </StackPanel>
+            </Grid>
+            <ScrollViewer Grid.Row="1" HorizontalScrollMode="Enabled" HorizontalScrollBarVisibility="Hidden"
+                          VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled" IsTabStop="False">
+                <StackPanel x:Name="Choices" Orientation="Horizontal" Spacing="{StaticResource SpaceS}" Margin="2,3">
+                    <desktop:ChoiceButton x:Name="All" Style="{StaticResource FilterPill}" Click="Choose"
+                                          AutomationProperties.AutomationId="FilmographyAll"/>
+                    <desktop:ChoiceButton x:Name="Movies" Style="{StaticResource FilterPill}" Click="Choose"
+                                          AutomationProperties.AutomationId="FilmographyMovies"/>
+                    <desktop:ChoiceButton x:Name="Series" Style="{StaticResource FilterPill}" Click="Choose"
+                                          AutomationProperties.AutomationId="FilmographySeries"/>
+                </StackPanel>
+            </ScrollViewer>
+            <Grid Grid.Row="2">
+                <GridView x:Name="Titles" Margin="-8,0,-8,0" SelectionMode="None" IsItemClickEnabled="True"
+                          ItemClick="OpenTitle" AutomationProperties.AutomationId="FilmographyTitles"
+                          ScrollViewer.HorizontalScrollMode="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto">
+                    <GridView.ItemsPanel>
+                        <ItemsPanelTemplate><ItemsWrapGrid Orientation="Horizontal"/></ItemsPanelTemplate>
+                    </GridView.ItemsPanel>
+                </GridView>
+                <StackPanel x:Name="Message" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="{StaticResource SpaceM}">
+                    <ProgressRing x:Name="Busy" Width="32" Height="32" Foreground="{StaticResource CinematicAccent}"/>
+                    <TextBlock x:Name="Status" TextAlignment="Center" Style="{StaticResource SupportingText}"
+                               AutomationProperties.LiveSetting="Polite"/>
+                    <Button x:Name="Retry" Style="{StaticResource FilterPill}" HorizontalAlignment="Center"
+                            Content="{loc:Label Key=ActionRetry}" Click="Open"/>
+                </StackPanel>
+                <ProgressBar x:Name="Opening" Visibility="Collapsed" VerticalAlignment="Top" IsHitTestVisible="False"/>
+            </Grid>
+            <TextBlock x:Name="Attribution" Grid.Row="3" Style="{StaticResource CaptionText}" Visibility="Collapsed"
+                       Text="This product uses the TMDB API but is not endorsed or certified by TMDB."/>
+        </Grid>
+    </Grid>
+</UserControl>

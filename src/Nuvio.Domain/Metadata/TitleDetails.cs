@@ -8,7 +8,8 @@ public sealed record EpisodeDetails(Episode Video, string? Overview = null, floa
     public bool Upcoming(DateTimeOffset now) => Video.Released > now;
 }
 
-public sealed record CreditProfile(string Name, string? Photo = null, string? Character = null)
+public sealed record CreditProfile(string Name, string? Photo = null, string? Character = null,
+    int? TmdbId = null, string? ImdbId = null)
 {
     public override string ToString() => Name;
 }
@@ -48,12 +49,27 @@ public sealed record TitleDetails(LibraryTitle Title, EpisodeDetails[] Episodes)
     {
         var people = rows.Where(row => row != null).ToLookup(row => row.Name.Trim(), StringComparer.OrdinalIgnoreCase);
         if (people.Count == 0) return [];
-        return cast.Concat(directors).Where(name => !string.IsNullOrWhiteSpace(name))
-            .Select(name => name.Trim()).Distinct(StringComparer.OrdinalIgnoreCase)
-            .Select(name => new CreditProfile(name,
-                people[name].Select(row => row.Photo).FirstOrDefault(value => !string.IsNullOrWhiteSpace(value)),
-                people[name].Select(row => row.Character).FirstOrDefault(value => !string.IsNullOrWhiteSpace(value))))
-            .Where(row => row.Photo != null || row.Character != null).ToArray();
+        var names = cast.Concat(directors).Where(name => !string.IsNullOrWhiteSpace(name))
+            .Select(name => name.Trim()).Distinct(StringComparer.OrdinalIgnoreCase);
+        var profiles = new List<CreditProfile>();
+        foreach (var name in names)
+        {
+            string? photo = null, character = null, imdb = null;
+            int? tmdb = null;
+            foreach (var row in people[name])
+            {
+                // Overlay supplies the preferred rows first. Don't borrow fields from a namesake.
+                if (tmdb != null && row.TmdbId > 0 && row.TmdbId != tmdb ||
+                    imdb != null && row.ImdbId != null && row.ImdbId != imdb) continue;
+                if (row.TmdbId > 0) tmdb ??= row.TmdbId;
+                imdb ??= row.ImdbId;
+                if (!string.IsNullOrWhiteSpace(row.Photo)) photo ??= row.Photo;
+                if (!string.IsNullOrWhiteSpace(row.Character)) character ??= row.Character;
+            }
+            if (photo != null || character != null || tmdb != null || imdb != null)
+                profiles.Add(new(name, photo, character, tmdb, imdb));
+        }
+        return profiles.ToArray();
     }
 
     // IDs on the originating catalog are authoritative for both playback and history.

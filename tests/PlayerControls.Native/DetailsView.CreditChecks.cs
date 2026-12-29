@@ -11,11 +11,22 @@ namespace Nuvio.Desktop.Details;
 
 public sealed partial class DetailsView
 {
+    internal Button BindTestCredit()
+    {
+        var data = new TitleDetails(Entry.Title, []).WithCredits(
+            (CreditProfile[])[new("A. Actor", Character: "Pilot", ImdbId: "nm1234567")], Array.Empty<CreditProfile>());
+        creditSource = Task.FromResult(new DetailResult(data));
+        ShowCredits(data, false);
+        UpdateLayout();
+        return (Button)VisualTreeHelper.GetChild(People.Children[0], 0);
+    }
+
     private sealed class DelayedPortraits : ICreditPortraits
     {
         public TaskCompletionSource<string?> Reply { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public bool Supports(string manifest, string id) => true;
-        public Task<string?> FindAsync(string name, CancellationToken ct) => Reply.Task;
+        public Task<string?> FindAsync(string name, string? imdbId, CancellationToken ct) => Reply.Task;
+        public Task<string?> PersonIdAsync(string name, CancellationToken ct) => Task.FromResult<string?>(null);
     }
 
     private async Task CheckCreditsAsync(LibraryTitle title, DelayedPortraits portraits, Action<bool, string> check)
@@ -28,13 +39,13 @@ public sealed partial class DetailsView
             Width = 1024;
             Height = 720;
             var data = new TitleDetails(title, []) { OriginalTitle = "Original", Country = "France", Certification = "PG" }
-                .WithCredits((CreditProfile[])[new("Lee Morgan", Character: "Jo"), new("Jules Reyes", Photo("missing.png")), new("Zoë Lane")],
+                .WithCredits((CreditProfile[])[new("Lee Morgan", Character: "Jo"), new("Jules Reyes", Photo("missing.png"), "Pilot"), new("Zoë Lane")],
                     (CreditProfile[])[new("LEE MORGAN", Photo("Dusk.png"))]);
             var people = ShowCredits(data, false);
             UpdateLayout();
-            check(people.Length == 3 && people[0].Role == "Director · Jo" && people[2].Initials == "ZL" &&
-                people[2].Role == "Cast" && Credits.Text == "Original   ·   France   ·   PG",
-                "Credits combine roles on one portrait and keep names and title facts");
+            check(people.Length == 3 && people[0].Role == "Director" && people[2].Initials == "ZL" &&
+                people[1].Role == "Pilot" && people[2].Role == "" && Credits.Text == "Original   ·   France   ·   PG",
+                "The director appears once without a cast label and the other names and title facts remain");
             var images = FindPortraits(People).ToArray();
             var height = CreditSection.ActualHeight;
             check(images.Length == 3 && images.All(image => image.ActualWidth == 112 && image.ActualHeight == 112) &&

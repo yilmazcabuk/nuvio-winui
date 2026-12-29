@@ -10,12 +10,24 @@ public interface IMetadataProvider
     Task<TitleDetails?> FetchAsync(string manifest, LibraryTitle title, CancellationToken ct);
     Task<TitleDetails?> TranslateAsync(TitleDetails details, CancellationToken ct);
     Task<EpisodeDetails[]?> TranslateSeasonAsync(int tmdbId, int season, CancellationToken ct);
+    Task<LibraryTitle[]?> FilmographyAsync(int personId, CancellationToken ct);
+    Task<string?> ExternalImdbIdAsync(LibraryTitle title, CancellationToken ct);
 }
 
 public interface ICreditPortraits
 {
     bool Supports(string manifest, string id);
-    Task<string?> FindAsync(string name, CancellationToken ct);
+    Task<string?> FindAsync(string name, string? imdbId, CancellationToken ct);
+    Task<string?> PersonIdAsync(string name, CancellationToken ct);
+}
+
+public sealed record CharacterCredits(CreditProfile[] People, long? WikipediaPageId = null);
+
+public interface IPersonFilmography
+{
+    Task<CharacterCredits> CharactersAsync(string imdbTitleId, IReadOnlySet<string> requested, CancellationToken ct);
+    Task<LibraryTitle[]?> FindAsync(string imdbPersonId, CancellationToken ct);
+    Task<LibraryTitle[]?> FindByTmdbIdAsync(int tmdbPersonId, CancellationToken ct);
 }
 
 public sealed record MetadataKey(string[] Manifests, string Type, string Id, string Locale);

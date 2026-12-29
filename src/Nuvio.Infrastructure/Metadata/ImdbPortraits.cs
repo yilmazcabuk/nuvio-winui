@@ -13,7 +13,8 @@ public sealed partial class ImdbPortraits(HttpClient client) : ICreditPortraits
     }) { Timeout = TimeSpan.FromSeconds(3), MaxResponseContentBufferSize = 128 * 1024 };
 
     private readonly SemaphoreSlim pending = new(3);
-    private readonly Dictionary<string, string> photos = new(StringComparer.OrdinalIgnoreCase);
+    private sealed record Person(string Id, string? Photo);
+    private readonly Dictionary<string, Person[]> people = new(StringComparer.OrdinalIgnoreCase);
     private readonly Queue<string> oldest = new();
 
     public ImdbPortraits() : this(Public) { }
@@ -28,28 +29,40 @@ public sealed partial class ImdbPortraits(HttpClient client) : ICreditPortraits
     [GeneratedRegex(@"\Ahttps://m\.media-amazon\.com/images/M/[A-Za-z0-9@_-]{1,256}\._V1_\.jpg\z")]
     private static partial Regex Portrait();
 
-    public async Task<string?> FindAsync(string name, CancellationToken ct)
+    public Task<string?> FindAsync(string name, CancellationToken ct) => FindAsync(name, null, ct);
+
+    public async Task<string?> FindAsync(string name, string? imdbId, CancellationToken ct)
+    {
+        var candidates = await ResolveAsync(name, ct).ConfigureAwait(false);
+        if (imdbId == null) return candidates is [var only] ? only.Photo : null;
+        return candidates.FirstOrDefault(p => p.Id == imdbId)?.Photo;
+    }
+
+    public async Task<string?> PersonIdAsync(string name, CancellationToken ct) =>
+        await ResolveAsync(name, ct).ConfigureAwait(false) is [var only] ? only.Id : null;
+
+    private async Task<Person[]> ResolveAsync(string name, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
-        if (!PersonName().IsMatch(name)) return null;
+        if (!PersonName().IsMatch(name)) return [];
         await pending.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            lock (photos)
-                if (photos.TryGetValue(name, out var cached)) return cached;
-            var photo = await LookupAsync(name, ct).ConfigureAwait(false);
-            if (photo == null) return null;
-            lock (photos)
+            lock (people)
+                if (people.TryGetValue(name, out var cached)) return cached;
+            var candidates = await LookupAsync(name, ct).ConfigureAwait(false);
+            if (candidates.Length == 0) return [];
+            lock (people)
             {
-                if (photos.TryAdd(name, photo)) oldest.Enqueue(name);
-                if (oldest.Count > 128) photos.Remove(oldest.Dequeue());
+                if (people.TryAdd(name, candidates)) oldest.Enqueue(name);
+                if (oldest.Count > 128) people.Remove(oldest.Dequeue());
+                return people[name];
             }
-            return photo;
         }
         finally { pending.Release(); }
     }
 
-    private async Task<string?> LookupAsync(string name, CancellationToken ct)
+    private async Task<Person[]> LookupAsync(string name, CancellationToken ct)
     {
         try
         {
@@ -57,20 +70,23 @@ public sealed partial class ImdbPortraits(HttpClient client) : ICreditPortraits
             var bytes = await client.GetByteArrayAsync(url, ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested();
             using var json = JsonDocument.Parse(bytes, new JsonDocumentOptions { MaxDepth = 16 });
-            if (Field(json.RootElement, "d") is not { ValueKind: JsonValueKind.Array } rows) return null;
+            if (Field(json.RootElement, "d") is not { ValueKind: JsonValueKind.Array } rows) return [];
 
-            // Check uniqueness before inspecting images. A namesake without a photo is still ambiguous.
-            var people = rows.EnumerateArray().Where(row =>
+            // Keep namesakes even without photos. A later title-specific ID can disambiguate
+            // them from this cache without another request or a guess based on popularity.
+            return rows.EnumerateArray().Where(row =>
                 Text(row, "id") is { Length: > 2 and <= 18 } id && id.StartsWith("nm", StringComparison.Ordinal) &&
                 id.Skip(2).All(char.IsAsciiDigit) &&
-                string.Equals(Text(row, "l"), name, StringComparison.OrdinalIgnoreCase)).Take(2).ToArray();
-            if (people.Length != 1 || Text(Field(people[0], "i"), "imageUrl") is not { } photo ||
-                !Portrait().IsMatch(photo)) return null;
-            return photo.Replace("._V1_.jpg", "._V1_UX240_.jpg", StringComparison.Ordinal);
+                string.Equals(Text(row, "l"), name, StringComparison.OrdinalIgnoreCase)).Take(16).Select(row =>
+                {
+                    var image = Text(Field(row, "i"), "imageUrl");
+                    return new Person(Text(row, "id")!, image != null && Portrait().IsMatch(image)
+                        ? image.Replace("._V1_.jpg", "._V1_UX240_.jpg", StringComparison.Ordinal) : null);
+                }).ToArray();
         }
-        catch (OperationCanceledException) when (!ct.IsCancellationRequested) { return null; }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested) { return []; }
         // JsonElement.GetString also rejects incomplete Unicode escapes with InvalidOperationException.
-        catch (Exception e) when (e is HttpRequestException or IOException or JsonException or InvalidOperationException) { return null; }
+        catch (Exception e) when (e is HttpRequestException or IOException or JsonException or InvalidOperationException) { return []; }
     }
 
     private static JsonElement Field(JsonElement row, string key) =>

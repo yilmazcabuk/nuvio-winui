@@ -39,10 +39,29 @@ public sealed partial class HomeView
         if (active == HomeTab) return;
         if (showingCompactResults != CompactResults) ChangeLibraryLayout();
         if (showingCompactResults || ResultGrid.ItemsPanelRoot is not ItemsWrapGrid panel) return;
+        SizePosters(ResultGrid, panel);
+    }
 
+    internal void ConfigureFilmography(GridView grid)
+    {
+        grid.ItemTemplate = (DataTemplate)Resources["LibraryPoster"];
+        grid.ItemContainerStyle = (Style)Resources["LibraryItem"];
+        ConfigurePosterPresenter(grid, true);
+        grid.GettingFocus += FitPosterFocus;
+        grid.SizeChanged += (_, _) => Fit();
+        grid.Loaded += (_, _) => Fit();
+
+        void Fit()
+        {
+            if (grid.ItemsPanelRoot is ItemsWrapGrid panel) SizePosters(grid, panel);
+        }
+    }
+
+    private static void SizePosters(GridView grid, ItemsWrapGrid panel)
+    {
         // Use complete columns of equal 2:3 covers, with room for the native scrollbar.
-        if (ResultGrid.ActualWidth <= 4) return;
-        var available = ResultGrid.ActualWidth - 4;
+        if (grid.ActualWidth <= 4) return;
+        var available = grid.ActualWidth - 4;
         var scale = DesktopMotion.SystemSettings.TextScaleFactor;
         var columns = Math.Max(available >= 276 * scale ? 2 : 1, (int)Math.Round(available / (194 * scale)));
         var width = Math.Floor(available / columns);

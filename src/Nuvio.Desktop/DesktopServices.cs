@@ -153,7 +153,7 @@ internal sealed class DesktopServices : IDisposable
             TransferServices.Create(directory, slot, DpapiProtector.Protect, DpapiProtector.Unprotect),
             new DetailService(catalog, new MetadataProvider(addons),
                 new ProtectedMetadataStore(directory, DpapiProtector.Protect, DpapiProtector.Unprotect), clock, Random.Shared,
-                new ImdbPortraits()),
+                new ImdbPortraits(), new WikidataFilmography()),
             migrated ? null : new TrackingService(
                 new ProtectedTrackingStore(directory, DpapiProtector.Protect, DpapiProtector.Unprotect),
                 new TrackingRemote(client, clock), slot, clock),

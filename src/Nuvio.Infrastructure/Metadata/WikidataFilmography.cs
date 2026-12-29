@@ -1,0 +1,180 @@
+using System.Globalization;
+using System.Text.Json;
+using Nuvio.Application.Details;
+using Nuvio.Domain.Accounts;
+using Nuvio.Domain.Metadata;
+
+namespace Nuvio.Infrastructure.Metadata;
+
+/// <summary>Resolve public film, series and person IDs to their credits.</summary>
+public sealed class WikidataFilmography(HttpClient client) : IPersonFilmography
+{
+    private static readonly HttpClient Public = new(new HttpClientHandler
+    {
+        UseCookies = false, UseDefaultCredentials = false, AllowAutoRedirect = false
+    }) { Timeout = TimeSpan.FromSeconds(12), MaxResponseContentBufferSize = 1024 * 1024 };
+
+    public WikidataFilmography() : this(Public) { }
+
+    private static bool ImdbId(string? id, string prefix) => id is { Length: >= 9 and <= 12 } &&
+        id.StartsWith(prefix, StringComparison.Ordinal) && id.Skip(2).All(char.IsAsciiDigit);
+
+    public Task<LibraryTitle[]?> FindAsync(string imdbPersonId, CancellationToken ct) =>
+        TitlesAsync("P345", ImdbId(imdbPersonId, "nm") ? imdbPersonId : null, ct);
+
+    public Task<LibraryTitle[]?> FindByTmdbIdAsync(int tmdbPersonId, CancellationToken ct) =>
+        TitlesAsync("P4985", tmdbPersonId > 0 ? tmdbPersonId.ToString(CultureInfo.InvariantCulture) : null, ct);
+
+    private static string Languages()
+    {
+        var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        return language is { Length: 2 } and not ("en" or "iv") && language.All(char.IsAsciiLetter)
+            ? language + ",en" : "en";
+    }
+
+    private async Task<LibraryTitle[]?> TitlesAsync(string property, string? id, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        if (id == null) return null;
+        // Cast, directors, screenwriters, producers, creators and voice actors. Use the earliest
+        // release or series start date across territories. Exclude episodes and non-video works.
+        var query = $$"""
+            SELECT ?id ?type ?workLabel (MIN(YEAR(?date)) AS ?year) (SAMPLE(?original) AS ?fallback) WHERE {
+              ?person wdt:{{property}} "{{id}}" .
+              VALUES ?role { wdt:P161 wdt:P57 wdt:P58 wdt:P162 wdt:P170 wdt:P725 }
+              ?work ?role ?person ; wdt:P345 ?id ; wdt:P31 ?kind .
+              VALUES (?kind ?type) {
+                (wd:Q11424 "movie") (wd:Q506240 "movie") (wd:Q24862 "movie")
+                (wd:Q202866 "movie") (wd:Q93204 "movie")
+                (wd:Q5398426 "series") (wd:Q1259759 "series") (wd:Q581714 "series")
+              }
+              OPTIONAL { ?work (wdt:P577|wdt:P580) ?date . }
+              OPTIONAL { ?work wdt:P1476 ?original . }
+              SERVICE wikibase:label { bd:serviceParam wikibase:language "{{Languages()}}". }
+            }
+            GROUP BY ?id ?type ?workLabel
+            ORDER BY DESC(?year)
+            LIMIT 500
+            """;
+        var titles = await QueryAsync(query, ReadTitle, ct).ConfigureAwait(false);
+        return titles?.DistinctBy(title => (title.ContentType, title.ContentId)).ToArray();
+    }
+
+    private sealed record CastRow(CreditProfile? Person, string? Article);
+
+    public async Task<CharacterCredits> CharactersAsync(string imdbTitleId, IReadOnlySet<string> requested, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        if (requested.Count == 0 || !ImdbId(imdbTitleId, "tt")) return new([]);
+        // Match public catalog names in English or the shared multilingual label. Only
+        // character names follow the UI language, with the credited text as a fallback.
+        var query = $$"""
+            SELECT DISTINCT ?who (STR(?label) AS ?name) ?characterLabel ?role ?article WHERE {
+              ?work wdt:P345 "{{imdbTitleId}}" .
+              OPTIONAL { ?article schema:about ?work ; schema:isPartOf <https://en.wikipedia.org/> . }
+              OPTIONAL {
+                ?work p:P161 ?cast .
+                ?cast ps:P161 ?actor .
+                ?actor wdt:P345 ?who ; rdfs:label ?label .
+                FILTER(LANG(?label) IN ("en","mul"))
+                OPTIONAL { ?cast pq:P453 ?character . }
+                OPTIONAL { ?cast pq:P4633 ?role . }
+              }
+              SERVICE wikibase:label { bd:serviceParam wikibase:language "{{Languages()}}". }
+            }
+            LIMIT 500
+            """;
+        var rows = await QueryAsync(query, row => new CastRow(ReadPerson(row), Value(row, "article")), ct).ConfigureAwait(false);
+        if (rows == null) return new([]);
+        // Keep a unique person ID even when the role is missing. Never reintroduce
+        // a name that belongs to multiple people through a text-only article.
+        // Only the title ID goes into the query. Match the visible names locally.
+        var names = rows.Select(row => row.Person).OfType<CreditProfile>().Where(person => requested.Contains(person.Name))
+            .ToLookup(person => person.Name, StringComparer.OrdinalIgnoreCase);
+        var people = names
+            .Where(group => group.Select(p => p.ImdbId).Distinct().Count() == 1)
+            .ToDictionary(group => group.Key, group => group.FirstOrDefault(p => p.Character != null) ?? group.First(),
+                StringComparer.OrdinalIgnoreCase);
+        if (names.Count == requested.Count && people.Values.All(p => p.Character != null)) return new(people.Values.ToArray());
+
+        // Follow only the article associated with this exact IMDb title, never a free-text search.
+        var articles = rows.Select(row => row.Article).OfType<string>().Distinct().Take(2).ToArray();
+        if (articles.Length != 1) return new(people.Values.ToArray());
+        var article = await WikipediaCast.ReadAsync(client, articles[0], ct).ConfigureAwait(false);
+        bool usedArticle = false;
+        foreach (var row in article.People)
+        {
+            if (row.Character == null || !requested.Contains(row.Name)) continue;
+            if (people.TryGetValue(row.Name, out var match))
+            {
+                if (match.Character != null) continue;
+                people[row.Name] = match with { Character = row.Character };
+            }
+            else if (!names.Contains(row.Name)) people.Add(row.Name, row);
+            else continue;
+            usedArticle = true;
+        }
+        return new(people.Values.ToArray(), usedArticle ? article.WikipediaPageId : null);
+    }
+
+    private async Task<T[]?> QueryAsync<T>(string query, Func<JsonElement, T?> read, CancellationToken ct) where T : class
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get,
+            "https://query.wikidata.org/sparql?format=json&query=" + Uri.EscapeDataString(query));
+        request.Headers.UserAgent.ParseAdd("Nuvio-WinUI/1.0 (https://github.com/yilmazcabuk/nuvio-winui)");
+        request.Headers.Accept.ParseAdd("application/sparql-results+json");
+        try
+        {
+            using var response = await client.SendAsync(request, ct).ConfigureAwait(false);
+            if (!response.IsSuccessStatusCode) return null;
+            var bytes = await response.Content.ReadAsByteArrayAsync(ct).ConfigureAwait(false);
+            ct.ThrowIfCancellationRequested();
+            using var json = JsonDocument.Parse(bytes, new JsonDocumentOptions { MaxDepth = 16 });
+            var rows = Field(Field(json.RootElement, "results"), "bindings");
+            if (rows.ValueKind != JsonValueKind.Array) return null;
+            return rows.EnumerateArray().Take(500).Select(read).OfType<T>().ToArray();
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested) { return null; }
+        catch (Exception e) when (e is HttpRequestException or IOException or JsonException or InvalidOperationException)
+        {
+            return null;
+        }
+    }
+
+    private static LibraryTitle? ReadTitle(JsonElement row)
+    {
+        var id = Value(row, "id");
+        var type = Value(row, "type");
+        if (id == null || !ImdbId(id, "tt") || type is not ("movie" or "series")) return null;
+        var name = Label(row, "workLabel") ?? Label(row, "fallback");
+        if (name == null) return null;
+        var year = Value(row, "year");
+        return new(id, type, name)
+        {
+            ReleaseInfo = year is { Length: 4 } && year.All(char.IsAsciiDigit) ? year : null,
+            Poster = $"https://images.metahub.space/poster/medium/{id}/img",
+            Background = $"https://images.metahub.space/background/large/{id}/img"
+        };
+    }
+
+    private static CreditProfile? ReadPerson(JsonElement row)
+    {
+        var id = Value(row, "who");
+        if (!ImdbId(id, "nm") || Label(row, "name") is not { } name) return null;
+        return new(name, Character: Label(row, "characterLabel") ?? Label(row, "role"), ImdbId: id);
+    }
+
+    private static string? Label(JsonElement row, string key)
+    {
+        var text = Value(row, key);
+        if (text is not { Length: > 0 and <= 512 } || text.Contains("://") || text.Any(char.IsControl)) return null;
+        // The label service returns a bare entity ID when neither requested language is available.
+        return text.Length > 1 && text[0] == 'Q' && text.Skip(1).All(char.IsAsciiDigit) ? null : text;
+    }
+
+    private static JsonElement Field(JsonElement item, string key) =>
+        item.ValueKind == JsonValueKind.Object && item.TryGetProperty(key, out var value) ? value : default;
+
+    private static string? Value(JsonElement row, string key) =>
+        Field(Field(row, key), "value") is { ValueKind: JsonValueKind.String } value ? value.GetString()?.Trim() : null;
+}

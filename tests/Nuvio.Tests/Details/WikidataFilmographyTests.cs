@@ -1,0 +1,234 @@
+using System.Globalization;
+using System.Net;
+using System.Text.Json;
+using Nuvio.Domain.Metadata;
+using Nuvio.Infrastructure.Metadata;
+
+namespace Nuvio.Tests.Details;
+
+public sealed class WikidataFilmographyTests
+{
+    private static readonly HashSet<string> Requested = new(StringComparer.OrdinalIgnoreCase)
+        { "Maya", "Noah", "Sam", "Bad ID", "Q523", "Jo", "Lee", "Jules" };
+
+    [Fact]
+    public async Task CreditedMoviesAndSeriesUseOnlyValidCatalogIdsAndFixedArtworkHosts()
+    {
+        const string payload = """
+            {"results":{"bindings":[
+              {"id":{"value":"tt1234567"},"type":{"value":"movie"},"workLabel":{"value":" Film "},"year":{"value":"2022"}},
+              {"id":{"value":"tt1234567"},"type":{"value":"movie"},"workLabel":{"value":"Duplicate"}},
+              {"id":{"value":"tt23456789"},"type":{"value":"series"},"workLabel":{"value":"Q123"},"fallback":{"value":"Série"},"year":{"value":"bad"}},
+              {"id":{"value":"tt1111111"},"type":{"value":"episode"},"workLabel":{"value":"Not a series"}},
+              {"id":{"value":"tt1111111/path"},"type":{"value":"movie"},"workLabel":{"value":"Unsafe ID"}},
+              {"id":{"value":"tt1111111"},"type":{"value":"movie"},"workLabel":{"value":"Q1234"}},
+              {"id":{"value":"tt1111111"},"type":{"value":"movie"},"workLabel":{"value":"https://invalid.test"}},
+              null, {}, {"id":false}
+            ]}}
+            """;
+        using var client = new HttpClient(new Handler(query =>
+        {
+            Assert.Contains("?person wdt:P345 \"nm0001993\"", query);
+            Assert.Contains("wdt:P161", query);
+            Assert.Contains("wdt:P57", query);
+            return payload;
+        }));
+        var titles = await new WikidataFilmography(client).FindAsync("nm0001993", default);
+        Assert.NotNull(titles);
+        Assert.Collection(titles, movie =>
+        {
+            Assert.Equal(("tt1234567", "movie", "Film", "2022"), (movie.ContentId, movie.ContentType, movie.Name, movie.ReleaseInfo));
+            Assert.Equal("https://images.metahub.space/poster/medium/tt1234567/img", movie.Poster);
+            Assert.Equal("https://images.metahub.space/background/large/tt1234567/img", movie.Background);
+        }, series =>
+        {
+            Assert.Equal(("tt23456789", "series", "Série"), (series.ContentId, series.ContentType, series.Name));
+            Assert.Null(series.ReleaseInfo);
+        });
+    }
+
+    [Fact]
+    public async Task TmdbPersonUsesItsOwnPropertyAndTheUiLanguageWithEnglishFallback()
+    {
+        var original = CultureInfo.CurrentUICulture;
+        using var client = new HttpClient(new Handler(query =>
+        {
+            Assert.Contains("?person wdt:P4985 \"1925\"", query);
+            Assert.Contains("wikibase:language \"fr,en\"", query);
+            return """{"results":{"bindings":[]}}""";
+        }));
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("fr-FR");
+            var titles = await new WikidataFilmography(client).FindByTmdbIdAsync(1925, default);
+            Assert.NotNull(titles);
+            Assert.Empty(titles);
+        }
+        finally { CultureInfo.CurrentUICulture = original; }
+    }
+
+    [Fact]
+    public async Task CharactersKeepUniqueIdsEvenWithoutUsableRolesAndSkipNamesakes()
+    {
+        const string payload = """
+            {"results":{"bindings":[
+              {"who":{"value":"nm1234567"},"name":{"value":" Maya "},"characterLabel":{"value":"Pilot"},"role":{"value":"Fallback"}},
+              {"who":{"value":"nm1234567"},"name":{"value":"Maya"},"characterLabel":{"value":"Pilot"}},
+              {"who":{"value":"nm23456789"},"name":{"value":"Noah"},"characterLabel":{"value":"Q123"},"role":{"value":" Chief "}},
+              {"who":{"value":"nm3456789"},"name":{"value":"Sam"},"role":{"value":"Nurse"}},
+              {"who":{"value":"nm4567890"},"name":{"value":"SAM"}},
+              {"who":{"value":"tt1234567"},"name":{"value":"Bad ID"},"role":{"value":"Mayor"}},
+              {"who":{"value":"nm5678901"},"name":{"value":"Q523"},"role":{"value":"Mayor"}},
+              {"who":{"value":"nm5678901"},"name":{"value":" "},"role":{"value":"Mayor"}},
+              {"who":{"value":"nm6789012"},"name":{"value":"Jo"},"role":{"value":"Q555"}},
+              {"who":{"value":"nm7890123"},"name":{"value":"Lee"},"characterLabel":{"value":"https://invalid.test"}},
+              null, {"name":42}
+            ]}}
+            """;
+        using var client = new HttpClient(new Handler(query =>
+        {
+            Assert.Contains("?work wdt:P345 \"tt0816692\"", query);
+            Assert.Contains("pq:P453", query);
+            Assert.Contains("pq:P4633", query);
+            return payload;
+        }));
+        var people = await new WikidataFilmography(client).CharactersAsync("tt0816692", Requested, default);
+        Assert.Equal([
+            new CreditProfile("Maya", Character: "Pilot", ImdbId: "nm1234567"),
+            new CreditProfile("Noah", Character: "Chief", ImdbId: "nm23456789"),
+            new CreditProfile("Jo", ImdbId: "nm6789012"),
+            new CreditProfile("Lee", ImdbId: "nm7890123")
+        ], people.People);
+        Assert.Null(people.WikipediaPageId);
+    }
+
+    private const string PartialCredits = """
+        {"results":{"bindings":[
+          {"who":{"value":"nm1234567"},"name":{"value":"Maya"},"role":{"value":"Pilot"},"article":{"value":"https://en.wikipedia.org/wiki/The_Film"}},
+          {"who":{"value":"nm2345678"},"name":{"value":"Noah"}},
+          {"who":{"value":"nm3456789"},"name":{"value":"Sam"},"role":{"value":"Cook"}},
+          {"who":{"value":"nm4567890"},"name":{"value":"SAM"}},
+          {"who":{"value":"nm5678901"},"name":{"value":"Lee"}}
+        ]}}
+        """;
+
+    [Fact]
+    public async Task AnArticleCanFillMissingRolesWithoutOverwritingIdsOrRevivingAmbiguousNames()
+    {
+        const string source = """
+            == Cast ==
+            * Maya as Co-pilot
+            * NOAH as [[The Captain]]
+            * Sam as Cook
+            * Lee as Nurse
+            * LEE as Doctor
+            * Jules as Mayor
+            """;
+        using var client = new HttpClient(new Handler(_ => PartialCredits, source));
+        var result = await new WikidataFilmography(client).CharactersAsync("tt1234567", Requested, default);
+        Assert.Equal([
+            new CreditProfile("Maya", Character: "Pilot", ImdbId: "nm1234567"),
+            new CreditProfile("Noah", Character: "The Captain", ImdbId: "nm2345678"),
+            new CreditProfile("Lee", ImdbId: "nm5678901"),
+            new CreditProfile("Jules", Character: "Mayor")
+        ], result.People);
+        Assert.Equal(42L, result.WikipediaPageId);
+    }
+
+    [Fact]
+    public async Task OnlyRequestedActorsCanTriggerOrReceiveArticleRoles()
+    {
+        const string payload = """
+            {"results":{"bindings":[
+              {"who":{"value":"nm1234567"},"name":{"value":"Maya"},"role":{"value":"Pilot"},"article":{"value":"https://en.wikipedia.org/wiki/The_Film"}},
+              {"who":{"value":"nm2345678"},"name":{"value":"Unlisted"}}
+            ]}}
+            """;
+        using var client = new HttpClient(new Handler(_ => payload));
+        var wanted = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "Maya" };
+        var complete = await new WikidataFilmography(client).CharactersAsync("tt1234567", wanted, default);
+        Assert.Equal("Pilot", Assert.Single(complete.People).Character);
+        wanted.Add("Jules");
+        using var fallback = new HttpClient(new Handler(_ => payload, "== Cast ==\n* Jules as Mayor\n* Other as Chef"));
+        var filled = await new WikidataFilmography(fallback).CharactersAsync("tt1234567", wanted, default);
+        Assert.Equal(["Pilot", "Mayor"], filled.People.Select(p => p.Character));
+    }
+
+    [Fact]
+    public async Task OnlyRolesUsedFromTheArticleEarnAttribution()
+    {
+        using var client = new HttpClient(new Handler(_ => PartialCredits, "== Cast ==\n* Maya as Co-pilot\n* Sam as Cook"));
+        var result = await new WikidataFilmography(client).CharactersAsync("tt1234567", Requested, default);
+        Assert.Null(result.WikipediaPageId);
+        Assert.Equal([
+            new CreditProfile("Maya", Character: "Pilot", ImdbId: "nm1234567"),
+            new CreditProfile("Noah", ImdbId: "nm2345678"),
+            new CreditProfile("Lee", ImdbId: "nm5678901")
+        ], result.People);
+    }
+
+    [Fact]
+    public async Task ConflictingArticleLinksDoNotDiscardStructuredCreditsOrTriggerWikipedia()
+    {
+        const string payload = """
+            {"results":{"bindings":[
+              {"who":{"value":"nm2345678"},"name":{"value":"Noah"},"article":{"value":"https://en.wikipedia.org/wiki/The_Film"}},
+              {"article":{"value":"https://en.wikipedia.org/wiki/Other"}}
+            ]}}
+            """;
+        using var client = new HttpClient(new Handler(_ => payload));
+        var result = await new WikidataFilmography(client).CharactersAsync("tt1234567", Requested, default);
+        Assert.Null(result.WikipediaPageId);
+        Assert.Equal(new CreditProfile("Noah", ImdbId: "nm2345678"), Assert.Single(result.People));
+    }
+
+    [Fact]
+    public async Task InvalidIdentifiersAndCancellationNeverIssueRequests()
+    {
+        using var client = new HttpClient(new Handler(_ => throw new Xunit.Sdk.XunitException("Unexpected request")));
+        var source = new WikidataFilmography(client);
+        foreach (var id in new[] { "", "tt0001993", "nm123456", "nm12345678901", "nm123456７", "nm1234567\"", "nm1234567?q" })
+            Assert.Null(await source.FindAsync(id, default));
+        Assert.Null(await source.FindByTmdbIdAsync(0, default));
+        Assert.Empty((await source.CharactersAsync("nm1234567", Requested, default)).People);
+        Assert.Empty((await source.CharactersAsync("tt1234567\"", Requested, default)).People);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => source.FindAsync("nm0001993", new(true)));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => source.CharactersAsync("tt0816692", Requested, new(true)));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("{")]
+    [InlineData("""{"results":{"bindings":{}}}""")]
+    public async Task UnavailableOrMalformedRepliesRemainRetryable(string? payload)
+    {
+        using var client = new HttpClient(new Handler(_ => payload));
+        Assert.Null(await new WikidataFilmography(client).FindAsync("nm0001993", default));
+        Assert.Empty((await new WikidataFilmography(client).CharactersAsync("tt0816692", Requested, default)).People);
+    }
+
+    private sealed class Handler(Func<string, string?> read, string? article = null) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            Assert.Equal(HttpMethod.Get, request.Method);
+            Assert.NotEmpty(request.Headers.UserAgent);
+            Assert.Null(request.Headers.Authorization);
+            if (request.RequestUri!.Host == "en.wikipedia.org")
+            {
+                Assert.NotNull(article);
+                Assert.Equal("https://en.wikipedia.org/w/rest.php/v1/page/The_Film", request.RequestUri.AbsoluteUri);
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent(JsonSerializer.Serialize(new { key = "The_Film", id = 42, source = article }))
+                });
+            }
+            Assert.Equal("https://query.wikidata.org/sparql", request.RequestUri.GetLeftPart(UriPartial.Path));
+            var payload = read(Uri.UnescapeDataString(request.RequestUri.Query));
+            return Task.FromResult(new HttpResponseMessage(payload == null ? HttpStatusCode.BadGateway : HttpStatusCode.OK)
+            {
+                Content = new StringContent(payload ?? "")
+            });
+        }
+    }
+}

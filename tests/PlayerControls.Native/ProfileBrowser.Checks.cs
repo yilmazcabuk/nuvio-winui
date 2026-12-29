@@ -5,11 +5,14 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Nuvio.Application.Accounts;
+using Nuvio.Application.Details;
 using Nuvio.Application.Library;
 using Nuvio.Desktop.Details;
 using Nuvio.Desktop.Settings;
 using Nuvio.Domain.Settings;
 using Nuvio.Domain.Playback;
+using Nuvio.Infrastructure.Metadata;
+using Nuvio.Infrastructure.Streams;
 using Nuvio.Windows.Artwork;
 using global::Windows.UI.ViewManagement;
 
@@ -22,6 +25,14 @@ internal sealed partial class ProfileBrowser
         Environment.SetEnvironmentVariable("NUVIO_TEST_PROFILE", Guid.NewGuid().ToString("N"));
         using var services = new DesktopServices();
         var profile = services.ForGuest(null);
+        using var addons = new AddonStreamProvider();
+        using var client = new HttpClient();
+        profile = profile with
+        {
+            Details = new DetailService(profile.Catalog, new MetadataProvider(addons, client, "", ""),
+                new ProtectedMetadataStore(profile.DirectoryPath, b => b, b => b), TimeProvider.System, Random.Shared,
+                filmography: new SampleCredits())
+        };
         var backend = new SyncFixture();
         var empty = new InitialLoadFixture();
         var model = new HomeViewModel(profile.Library, new ProfileCatalog(profile.Catalog.Streams, empty),
@@ -131,6 +142,7 @@ internal sealed partial class ProfileBrowser
             await Task.Delay(300);
             Check(host.CurrentPage == details && overlay.IsEnabled && ReferenceEquals(FocusManager.GetFocusedElement(root.XamlRoot), play),
                 "Closing setup keeps the title and returns focus to Play");
+            await host.CheckFilmographyAsync(details, Invoke, Check);
             host.GoBack();
 
             await host.CheckStreamsArtworkAsync(Check);

@@ -131,7 +131,34 @@ public sealed class ImdbPortraitTests
         var photo = await portraits.FindAsync(Name, default);
         Assert.NotNull(photo);
         Assert.Equal(photo, await portraits.FindAsync(Name.ToUpperInvariant(), default));
+        Assert.Equal("nm123", await portraits.PersonIdAsync(Name, default));
         Assert.Equal(2, attempts);
+    }
+
+    [Fact]
+    public async Task TitleSpecificIdResolvesNamesakesFromTheSameSuggestionResponse()
+    {
+        using var fixture = new MetadataFixture();
+        var handler = new Handler(_ => JsonSerializer.Serialize(new
+        {
+            d = new object[]
+            {
+                new { id = "nm1000001", l = "One" },
+                new { id = "nm1000002", l = "One", i = new { imageUrl = Photo } }
+            }
+        }));
+        using var client = new HttpClient(handler);
+        var portraits = new ImdbPortraits(client);
+        var service = fixture.Service(portraits: portraits);
+        await fixture.InstallAsync(Manifest);
+        var result = await service.LoadAsync(fixture.Title);
+        Assert.Null(await service.PortraitAsync(result, "One", default));
+        var data = result.Data with { CreditProfiles = [new("One", ImdbId: "nm1000002")] };
+        Assert.Equal("https://m.media-amazon.com/images/M/MV5BA123@@._V1_UX240_.jpg",
+            await service.PortraitAsync(result with { Data = data }, "One", default));
+        Assert.Null(await portraits.FindAsync("One", "nm1000003", default));
+        Assert.Null(await portraits.PersonIdAsync("One", default));
+        Assert.Equal(1, handler.Started);
     }
 
     [Fact]

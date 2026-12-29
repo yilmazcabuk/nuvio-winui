@@ -14,9 +14,15 @@ internal static class TmdbResponse
     private static IEnumerable<JsonElement> Rows(JsonElement item, string name) =>
         Field(item, name) is { ValueKind: JsonValueKind.Array } rows ? rows.EnumerateArray() : [];
 
+    private static string? RawString(JsonElement item, string name)
+    {
+        if (Field(item, name) is not { ValueKind: JsonValueKind.String } field) return null;
+        try { return field.GetString(); }
+        catch (InvalidOperationException) { return null; } // Incomplete Unicode escape in a provider field.
+    }
+
     private static string? Text(JsonElement item, string name) =>
-        Field(item, name) is { ValueKind: JsonValueKind.String } field && field.GetString()?.Trim() is { Length: > 0 } text &&
-        !text.Contains("://") ? text : null;
+        RawString(item, name)?.Trim() is { Length: > 0 } text && !text.Contains("://") ? text : null;
 
     private static int? Number(JsonElement value) => value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out var n) ? n : null;
     private static float? Rating(JsonElement value) =>
@@ -33,9 +39,43 @@ internal static class TmdbResponse
     private static IEnumerable<CreditProfile> People(IEnumerable<JsonElement> rows)
     {
         foreach (var row in rows.Take(64))
-            if (Text(row, "name") is { } name)
-                yield return new(name, Image(row, "profile_path", "w185"), Text(row, "character"));
+        {
+            if (Text(row, "name") is not { } name) continue;
+            var id = Number(Field(row, "id"));
+            yield return new(name, Image(row, "profile_path", "w185"), Text(row, "character"), id > 0 ? id : null);
+        }
     }
+
+    internal static LibraryTitle[]? Filmography(JsonElement root, int personId)
+    {
+        if (Number(Field(root, "id")) != personId ||
+            Field(root, "cast").ValueKind != JsonValueKind.Array && Field(root, "crew").ValueKind != JsonValueKind.Array)
+            return null;
+
+        var titles = new List<LibraryTitle>();
+        foreach (var row in Rows(root, "cast").Take(1000).Concat(Rows(root, "crew").Take(1000)))
+        {
+            var id = Number(Field(row, "id"));
+            if (id is not > 0) continue;
+            var media = Text(row, "media_type");
+            if (media is not ("movie" or "tv")) continue;
+            var series = media == "tv";
+            var name = Text(row, series ? "name" : "title") ?? Text(row, series ? "original_name" : "original_title");
+            if (name == null) continue;
+            var date = Text(row, series ? "first_air_date" : "release_date");
+            titles.Add(new LibraryTitle($"tmdb:{id}", series ? "series" : "movie", name)
+            {
+                Poster = Image(row, "poster_path", "w500"), Background = Image(row, "backdrop_path", "original"),
+                Description = Text(row, "overview"), OriginalLanguage = Text(row, "original_language"),
+                ReleaseInfo = DateOnly.TryParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var release)
+                    ? release.ToString("yyyy", CultureInfo.InvariantCulture) : null
+            });
+        }
+        return titles.ToArray();
+    }
+
+    internal static string? ExternalImdbId(JsonElement root, int titleId) =>
+        Number(Field(root, "id")) == titleId ? RawString(root, "imdb_id") : null;
 
     internal static int? Match(JsonElement root, bool series)
     {

@@ -54,7 +54,7 @@ internal sealed partial class ProfileBrowser
         if (CurrentPage is { } previous)
         {
             previous.Visibility = Visibility.Visible;
-            Settings.ProfileAppearance.SetArtworkAccent((previous as DetailsView)?.BackdropAccent);
+            Settings.ProfileAppearance.SetArtworkAccent(ArtworkAccent(previous));
             if (previous is DownloadsView downloads)
             {
                 downloads.SetFullscreen(Fullscreen);
@@ -119,10 +119,17 @@ internal sealed partial class ProfileBrowser
         }
         returnTo[content] = focus;
         pages.Children.Add(content);
-        Settings.ProfileAppearance.SetArtworkAccent((content as DetailsView)?.BackdropAccent);
+        Settings.ProfileAppearance.SetArtworkAccent(ArtworkAccent(content));
         PageChanged?.Invoke();
         if (content is PlayerView) return;
         if (content is StreamsView || previous is StreamsView) DesktopMotion.Reveal(content, 160, fastOutSlowIn: true);
         else if (content is not DetailsView) DesktopMotion.Reveal(content, offsetY: 5);
     }
+
+    private static int? ArtworkAccent(UIElement page) => page switch
+    {
+        DetailsView details => details.BackdropAccent,
+        FilmographyView credits => credits.Accent,
+        _ => null
+    };
 }

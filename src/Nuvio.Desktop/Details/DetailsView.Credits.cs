@@ -2,14 +2,78 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Documents;
+using Microsoft.UI.Xaml.Media;
 using Nuvio.Application.Details;
 using Nuvio.Application.Localization;
+using Nuvio.Domain.Accounts;
 using Nuvio.Domain.Metadata;
 
 namespace Nuvio.Desktop.Details;
 
 public sealed partial class DetailsView
 {
+    internal event Action<LibraryTitle, Task<DetailResult>, CreditItem>? PersonRequested;
+    private Task<DetailResult>? creditSource;
+
+    private void OpenPerson(object sender, RoutedEventArgs args)
+    {
+        if (creditSource != null && sender is Button { DataContext: CreditItem person })
+            PersonRequested?.Invoke(titleDetails?.Title ?? Entry.Title, creditSource, person);
+    }
+
+    private async Task FillCreditsAsync(DetailResult result, CreditItem[] items, CancellationToken ct)
+    {
+        if (service == null) return;
+        var identities = service.WithCharactersAsync(result, ct);
+        creditSource = identities;
+        var photos = items.Where(person => person.Photo == null).Select(LoadPortraitAsync);
+        try
+        {
+            await Task.WhenAll(photos.Append(LoadCharactersAsync()));
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+
+        async Task LoadPortraitAsync(CreditItem person)
+        {
+            await person.LoadPhotoAsync(service, result, ct);
+            var enriched = await identities;
+            if (ct.IsCancellationRequested || ReferenceEquals(result, enriched)) return;
+            // A title-specific person ID can resolve a name that had several matching photos.
+            if (enriched.Data.CreditProfiles.Any(p => p.ImdbId != null &&
+                p.Name.Equals(person.Name, StringComparison.OrdinalIgnoreCase)))
+                await person.LoadPhotoAsync(service, enriched, ct);
+        }
+
+        async Task LoadCharactersAsync()
+        {
+            var enriched = await identities;
+            if (ct.IsCancellationRequested || ReferenceEquals(result, enriched)) return;
+            if (enriched.WikipediaPageId is > 0 and var pageId)
+            {
+                if (Credits.Text.Length > 0) Credits.Inlines.Add(new Run { Text = "   ·   " });
+                AddSource("Wikipedia", $"https://en.wikipedia.org/?curid={pageId}");
+                Credits.Inlines.Add(new Run { Text = "  " });
+                AddSource("CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/");
+                Credits.Visibility = Visibility.Visible;
+            }
+            foreach (var item in items.Where(item => item.Role.Length == 0))
+                item.SetCharacter(enriched.Data.CreditProfiles.FirstOrDefault(p =>
+                    p.Name.Equals(item.Name, StringComparison.OrdinalIgnoreCase))?.Character);
+        }
+    }
+
+    private void AddSource(string label, string url)
+    {
+        var link = new Hyperlink
+        {
+            NavigateUri = new Uri(url), Foreground = (Brush)App.Current.Resources["SecondaryText"],
+            FontSize = DesignMetrics.Size("CaptionSize")
+        };
+        link.Inlines.Add(new Run { Text = label });
+        Credits.Inlines.Add(link);
+    }
+
     private CreditItem[] ShowCredits(TitleDetails data, bool series)
     {
         var people = CreditItem.From(data, series);
@@ -21,6 +85,7 @@ public sealed partial class DetailsView
         // The grid can still be collapsed on its first layout. Start with the actual page width.
         ArrangePeople(PageScroll.ViewportWidth - Supplement.Padding.Left - Supplement.Padding.Right, rebuild: true);
 
+        Credits.Inlines.Clear();
         Credits.Text = string.Join("   ·   ", new[]
         {
             data.OriginalTitle != data.Title.Name ? data.OriginalTitle : null, data.Country, data.Certification
@@ -61,7 +126,14 @@ public sealed class CreditItem(string name, string role, string? photo) : Observ
 {
     public string Name => name;
     public string Role => role;
-    public string Label => $"{Name} · {Role}";
+    public string Label => Role.Length == 0 ? Name : $"{Name} · {Role}";
+    internal void SetCharacter(string? character)
+    {
+        if (string.IsNullOrWhiteSpace(character) || Role.Length > 0) return;
+        role = character;
+        OnPropertyChanged(nameof(Role));
+        OnPropertyChanged(nameof(Label));
+    }
     public string? Photo { get => photo; private set => SetProperty(ref photo, value); }
     public string Initials
     {
@@ -77,14 +149,11 @@ public sealed class CreditItem(string name, string role, string? photo) : Observ
     {
         var comparer = StringComparer.OrdinalIgnoreCase;
         var director = UiStrings.Current[series ? LabelKey.PersonRoleCreator : LabelKey.DetailsDirector];
-        var cast = UiStrings.Current[LabelKey.SettingsMetaCast];
         return data.Directors.Concat(data.Cast.Take(12)).Where(name => !string.IsNullOrWhiteSpace(name))
             .Distinct(comparer).Select(name =>
             {
                 var profile = data.CreditProfiles.FirstOrDefault(p => comparer.Equals(p.Name, name));
-                var role = profile?.Character ?? cast;
-                if (data.Directors.Contains(name, comparer))
-                    role = data.Cast.Contains(name, comparer) ? $"{director} · {role}" : director;
+                var role = data.Directors.Contains(name, comparer) ? director : profile?.Character ?? "";
                 return new CreditItem(name, role, profile?.Photo);
             }).ToArray();
     }

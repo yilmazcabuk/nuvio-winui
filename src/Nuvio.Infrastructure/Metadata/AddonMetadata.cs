@@ -72,6 +72,15 @@ internal static partial class AddonPayload
         float.TryParse(Value(item, field).ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
             && value is > 0 and <= 10 ? value : null;
 
+    private static CreditProfile Person(JsonElement row, string name)
+    {
+        static string? PersonId(string? id) => id is { Length: >= 9 and <= 12 } &&
+            id.StartsWith("nm", StringComparison.Ordinal) && id.Skip(2).All(char.IsAsciiDigit) ? id : null;
+        var hasId = Number(row, "tmdbId", out var id) && id > 0 || Number(row, "tmdb_id", out id) && id > 0;
+        var imdb = PersonId(Text(row, "imdbId")) ?? PersonId(Text(row, "imdb_id"));
+        return new(name, Artwork(row, "photo"), Label(row, "character"), hasId ? id : null, imdb);
+    }
+
     private static IEnumerable<CreditProfile> People(JsonElement item, string key)
     {
         var value = Value(item, key);
@@ -90,7 +99,7 @@ internal static partial class AddonPayload
                 if (row.GetString()!.Trim() is { Length: > 0 } text && !text.Contains("://")) yield return new(text);
             }
             else if (Label(row, "name") is { } name)
-                yield return new(name, Artwork(row, "photo"), Label(row, "character"));
+                yield return Person(row, name);
         }
     }
 
@@ -102,7 +111,7 @@ internal static partial class AddonPayload
             var category = Label(row, "category")?.ToLowerInvariant();
             if (cast ? category is not ("cast" or "actor" or "actors") : category is not ("director" or "directors"))
                 continue;
-            if (Label(row, "name") is { } name) yield return new(name, Artwork(row, "photo"), Label(row, "character"));
+            if (Label(row, "name") is { } name) yield return Person(row, name);
         }
     }
 }
