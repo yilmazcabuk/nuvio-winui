@@ -102,14 +102,14 @@
                           HorizontalAlignment="Left">
                         <Border Background="{StaticResource BackdropScrim}" IsHitTestVisible="False"
                                 CornerRadius="{StaticResource UtilityOverlayCorner}" Margin="-8"/>
-                        <StackPanel>
-                            <Grid>
+                        <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="Auto,*">
+                            <Grid Grid.ColumnSpan="2">
                                 <TextBlock x:Name="Heading" Style="{StaticResource MediaHeading}" VerticalAlignment="Bottom"/>
                                 <art:CoverImage x:Name="TitleArtwork" HorizontalAlignment="Left" VerticalAlignment="Bottom"
                                                 FitToBounds="True" DecodeWidth="1125" Opacity="0"
                                                 AutomationProperties.AccessibilityView="Raw"/>
                             </Grid>
-                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceL}" Margin="0,20,0,0">
+                            <details:InlineWrapPanel x:Name="Facts" Grid.Row="1" Grid.ColumnSpan="2" Spacing="16" Margin="0,20,0,0">
                                 <TextBlock x:Name="Metadata" Style="{StaticResource MediaMetadata}"/>
                                 <StackPanel x:Name="Rating" Orientation="Horizontal" VerticalAlignment="Center" Spacing="5"
                                             Visibility="Collapsed">
@@ -123,10 +123,10 @@
                                     <Image Width="42" Source="ms-appx:///Assets/Details/rating_tmdb.png" FlowDirection="LeftToRight" AutomationProperties.Name="TMDB"/>
                                     <TextBlock x:Name="TmdbScore" Style="{StaticResource MediaMetadata}" Foreground="{StaticResource TmdbRatingText}"/>
                                 </StackPanel>
-                            </StackPanel>
-                            <TextBlock x:Name="Genres" Margin="0,12,0,0" Style="{StaticResource MediaMetadata}" Foreground="{StaticResource SecondaryText}"/>
-                            <TextBlock x:Name="Synopsis" Margin="0,16,0,0" Style="{StaticResource MediaSynopsis}"/>
-                            <Button x:Name="Expand" Style="{StaticResource SubtleAction}" Margin="0,4,0,0"
+                            </details:InlineWrapPanel>
+                            <TextBlock x:Name="Genres" Grid.Row="2" Grid.ColumnSpan="2" Margin="0,12,0,0" Style="{StaticResource MediaMetadata}" Foreground="{StaticResource SecondaryText}"/>
+                            <TextBlock x:Name="Synopsis" Grid.Row="3" Grid.ColumnSpan="2" Margin="0,16,0,0" Style="{StaticResource MediaSynopsis}"/>
+                            <Button x:Name="Expand" Grid.Row="4" Grid.ColumnSpan="2" Style="{StaticResource SubtleAction}" Margin="0,4,0,0"
                                     Padding="12,4" Visibility="Collapsed" Click="ToggleSynopsis" AutomationProperties.AutomationId="DetailsSynopsis"
                                     AutomationProperties.LabeledBy="{Binding ElementName=ExpandText}">
                                 <StackPanel Orientation="Horizontal" Spacing="5">
@@ -138,8 +138,8 @@
                                     </FontIcon>
                                 </StackPanel>
                             </Button>
-                            <Grid x:Name="Actions" ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto"
-                                  Margin="0,28,0,0" HorizontalAlignment="Left">
+                            <Grid x:Name="Actions" Grid.Row="5" Grid.ColumnSpan="2" ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto"
+                                  Margin="0,28,0,0" HorizontalAlignment="Left" VerticalAlignment="Center">
                                 <Button x:Name="Play" Style="{StaticResource PrimaryButton}" Click="StartPlayback" AutomationProperties.AutomationId="DetailsPlay"
                                         Background="{StaticResource CinematicAccent}" Foreground="{StaticResource CinematicInk}">
                                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpaceS}">
@@ -182,14 +182,14 @@
                                     </Button>
                                 </StackPanel>
                             </Grid>
-                            <Grid x:Name="Unavailable" Margin="0,28,0,0" ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                            <Grid x:Name="Unavailable" Grid.Row="6" Grid.ColumnSpan="2" Margin="0,28,0,0" ColumnDefinitions="Auto,*" ColumnSpacing="10">
                                 <FontIcon Glyph="&#xE946;" FontSize="18" Foreground="{StaticResource SecondaryText}"/>
                                 <TextBlock Grid.Column="1" Text="{loc:Label Key=WindowsPlaybackUnavailable}" Style="{StaticResource SupportingText}"/>
                             </Grid>
-                            <Button x:Name="RemoveUnavailable" Content="{loc:Label Key=HeroRemoveFromLibrary}" Visibility="Collapsed"
+                            <Button x:Name="RemoveUnavailable" Grid.Row="7" Grid.ColumnSpan="2" Content="{loc:Label Key=HeroRemoveFromLibrary}" Visibility="Collapsed"
                                     Margin="0,12,0,0" HorizontalAlignment="Left" Style="{StaticResource DialogAction}" Click="ToggleSaved"
                                     AutomationProperties.AutomationId="RemoveUnavailable"/>
-                        </StackPanel>
+                        </Grid>
                     </Grid>
                 </Grid>
                 <StackPanel x:Name="Supplement" SizeChanged="SizeGradient" Background="{StaticResource BackdropScrim}" Padding="28,18,28,36" Spacing="{StaticResource SpaceXL}" Visibility="Collapsed">
@@ -205,7 +205,7 @@
                             Style="{StaticResource FilterPill}" HorizontalAlignment="Left" Click="TryAgain"
                             AutomationProperties.AutomationId="RetryDetails" Visibility="Collapsed"/>
                     <StackPanel x:Name="Episodes" Spacing="14" Visibility="Collapsed">
-                        <details:SeasonPillPanel x:Name="Seasons" XYFocusKeyboardNavigation="Enabled"
+                        <details:InlineWrapPanel x:Name="Seasons" XYFocusKeyboardNavigation="Enabled"
                                                  AutomationProperties.AutomationId="DetailsSeasons"
                                                  AutomationProperties.Name="{loc:Label Key=WindowsSeason}"/>
                         <CheckBox x:Name="Reveal" Style="{StaticResource DialogCheck}"

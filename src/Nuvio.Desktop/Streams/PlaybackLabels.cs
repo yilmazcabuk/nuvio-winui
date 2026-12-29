@@ -20,7 +20,7 @@ internal sealed class PlaybackLabels
         var type = entry.Title.CatalogType();
         IsSeries = type == "series";
         CanOpen = entry.File != null || type != null;
-        Action = IsSeries ? UiStrings.Current[LabelKey.WindowsChooseEpisode] : UiStrings.Current[LabelKey.ActionPlay];
+        Action = IsSeries && entry.File == null ? "" : UiStrings.Current[LabelKey.ActionPlay];
         if (entry.NextEpisode is { } next)
         {
             ResumeEpisode = next;

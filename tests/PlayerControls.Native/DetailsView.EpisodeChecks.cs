@@ -15,7 +15,11 @@ public sealed partial class DetailsView
 {
     private static async Task CheckEpisodesAsync(Window window, DetailService service, IMetadataStore store, Action<bool, string> check)
     {
-        var title = new LibraryTitle("tt1122335", "series", "Series");
+        var title = new LibraryTitle("tt1122335", "series", "Series")
+        {
+            ReleaseInfo = "2025", Runtime = "48", ImdbRating = 8.1f, Genres = ["Drama", "Crime"],
+            Description = "A short series synopsis."
+        };
         var episodes = Enumerable.Range(0, 8).SelectMany(season => Enumerable.Range(1, 10).Select(i =>
             new EpisodeDetails(new($"s{season}e{i}", season, i, $"Title {i}"), "Line one\nLine two\nLine three"))).ToArray();
         await store.WriteAsync(new([], "series", title.ContentId, ""), "title",
@@ -98,5 +102,43 @@ public sealed partial class DetailsView
             AutomationProperties.GetAutomationId(pills[0]) == "DetailsSeason-1" && view.SearchPlaceholder.Contains(pills[0].Label) &&
             view.displayedRows.Length == 10 && view.displayedRows.All(row => row.Card.Video.Season == 1),
             "Selecting a season updates the active pill, episodes and title-bar search");
+
+        var resumable = view.Entry;
+        view.UpdateEntry(resumable with { Progress = null });
+        view.SetNeedsProvider(true);
+        view.FocusPrimaryAction();
+        view.PageScroll.ChangeView(null, 0, null, true);
+        view.UpdateLayout();
+        check(view.Play.Visibility == Visibility.Collapsed && view.More.FocusState != FocusState.Unfocused &&
+            view.Unavailable.Visibility == Visibility.Collapsed, "Series with cards focus More and omit the generic episode chooser");
+        foreach (var width in new[] { 400, 1024 })
+        {
+            view.Width = width;
+            view.FlowDirection = width == 400 ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+            view.UpdateLayout();
+            var gap = Bounds(view.Section).Top - Bounds(view.Synopsis).Bottom;
+            check(gap is >= 0 and <= 36 && Bounds(view.More).Bottom <= Bounds(view.Synopsis).Top &&
+                view.Hero.ActualHeight <= view.PageScroll.ViewportHeight * .65,
+                $"Series keep More beside metadata and leave no empty playback row at {width}");
+            var before = Bounds(view.More);
+            view.MoreActions(view.More, new());
+            view.StopActionMotion();
+            view.UpdateLayout();
+            check(Math.Abs(Bounds(view.More).Left - before.Left) < 1 &&
+                Math.Abs(Bounds(view.Synopsis).Bottom - Bounds(view.Section).Top + gap) < 1 &&
+                view.Save.ActualWidth > 0 && view.PageScroll.ScrollableWidth == 0,
+                $"Opening series actions keeps More and the episode section in place at {width}");
+            view.CloseActions();
+            view.StopActionMotion();
+        }
+        view.titleDetails = new(title, []);
+        view.SetNeedsProvider(true);
+        check(view.Play.Visibility == Visibility.Visible && view.PlayText.Text == UiStrings.Current[LabelKey.WindowsConnectToPlay],
+            "Provider setup remains reachable for a series with no episodes");
+        view.SetNeedsProvider(false);
+        view.UpdateEntry(resumable);
+        view.UpdateLayout();
+        check(view.Play.Visibility == Visibility.Visible && view.PlayText.Text.Contains("S2 E8") &&
+            Bounds(view.Play).Top >= Bounds(view.Synopsis).Bottom, "A specific episode restores the series Resume action");
     }
 }

@@ -153,7 +153,6 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         SetAction(History, HistoryIcon, IsHidden, UiStrings.Current[LabelKey.WindowsHideHistory],
             UiStrings.Current[LabelKey.WindowsRestoreHistory], "\uED1A", "\uE7B3");
         SetAction(Save, SaveIcon, entry.InLibrary, UiStrings.Current[LabelKey.HeroAddToLibrary], UiStrings.Current[LabelKey.HeroRemoveFromLibrary], "\uE710", "\uE73E");
-        Actions.Visibility = labels.CanOpen ? Visibility.Visible : Visibility.Collapsed;
         Unavailable.Visibility = labels.CanOpen ? Visibility.Collapsed : Visibility.Visible;
         RemoveUnavailable.Visibility = Show(!labels.CanOpen && editable && entry.InLibrary);
         if (entry.File != null)
@@ -176,15 +175,21 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
 
     private void UpdatePlayLabel(PlaybackLabels labels)
     {
-        PlayText.Text = needsProvider && !_local && labels.CanOpen && !labels.IsSeries
-            ? UiStrings.Current[LabelKey.WindowsConnectToPlay] : labels.Action;
+        // Episode cards open sources directly. Keep a setup route if there are no cards.
+        var connect = needsProvider && !_local && labels.CanOpen &&
+            (!labels.IsSeries || labels.ResumeEpisode == null && titleDetails is { Episodes.Length: 0 });
+        PlayText.Text = connect ? UiStrings.Current[LabelKey.WindowsConnectToPlay] : labels.Action;
+        Play.Visibility = Show(PlayText.Text.Length != 0);
+        Actions.Visibility = Show(labels.CanOpen && (Play.Visibility == Visibility.Visible || More.Visibility == Visibility.Visible));
         AutomationProperties.SetName(Play, PlayText.Text);
         ToolTipService.SetToolTip(Play, PlayText.Text);
+        ArrangeActions();
     }
 
-    internal void FocusPlay()
+    internal void FocusPrimaryAction()
     {
-        if (Actions.Visibility == Visibility.Visible) Play.Focus(FocusState.Programmatic);
+        if (Actions.Visibility == Visibility.Visible)
+            (Play.Visibility == Visibility.Visible ? Play : More).Focus(FocusState.Programmatic);
         else Focus(FocusState.Programmatic);
     }
 
@@ -192,7 +197,7 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
     {
         colorCallback = scrim.RegisterPropertyChangedCallback(SolidColorBrush.ColorProperty, (_, _) => UpdateArtworkVisibility());
         UpdateArtworkVisibility();
-        FocusPlay();
+        FocusPrimaryAction();
         if (!metadataShown)
         {
             metadataShown = true;
@@ -206,17 +211,11 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         var width = args.NewSize.Width;
         var inset = DesignMetrics.PageGutter(width);
         double available = Math.Max(0, width - 2 * inset);
-        Info.Margin = new Thickness(inset, 0, inset, args.NewSize.Height >= 500 ? 40 : 16);
+        Info.Margin = new Thickness(inset, 0, inset, args.NewSize.Height < 500 || HasEpisodeSection ? 16 : 40);
         Info.Width = Math.Min(available, 760 - inset - 32);
         TitleArtwork.Width = Info.Width * .74;
         TitleArtwork.Height = Math.Min(args.NewSize.Height < 460 ? 56 : 120, TitleArtwork.Width / 3);
-        Actions.Width = Math.Min(520, Info.Width);
-        bool compact = Actions.Width < 480;
-        if (compact != (Grid.GetRow(SecondaryActions) == 1)) StopActionMotion();
-        Grid.SetRow(SecondaryActions, compact ? 1 : 0);
-        Grid.SetColumn(SecondaryActions, compact ? 0 : 1);
-        Grid.SetColumnSpan(SecondaryActions, compact ? 3 : 1);
-        SecondaryActions.Margin = compact ? new Thickness(-12, 12, 0, 0) : new Thickness();
+        ArrangeActions();
         Heading.FontSize = Math.Clamp(width / 16, 32, DesignMetrics.MediaHeadingSize);
         Heading.LineHeight = Heading.FontSize * 52 / 48;
         Supplement.Padding = new Thickness(inset, 14, inset, 40);
@@ -224,8 +223,36 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         SizeEpisodes(available);
     }
 
+    private void ArrangeActions()
+    {
+        // Without a playback target, put More beside the title facts and remove the button row.
+        var inline = Play.Visibility == Visibility.Collapsed;
+        // Reserve room for all reachable commands so opening More never reflows the text.
+        var commands = SecondaryActions.Children.Count(child => child.Visibility == Visibility.Visible) + 1;
+        Facts.MaxWidth = Genres.MaxWidth = inline && double.IsFinite(Info.Width) && More.Visibility == Visibility.Visible
+            ? Math.Max(0, Info.Width - commands * (More.Width + More.Margin.Left)) : double.PositiveInfinity;
+        Grid.SetColumnSpan(Facts, inline ? 1 : 2);
+        Grid.SetColumnSpan(Genres, inline ? 1 : 2);
+        Grid.SetRow(Actions, inline ? 1 : 5);
+        Grid.SetRowSpan(Actions, inline ? 2 : 1);
+        Grid.SetColumn(Actions, inline ? 1 : 0);
+        Grid.SetColumnSpan(Actions, inline ? 1 : 2);
+        Actions.Margin = new Thickness(0, inline ? 20 : 28, 0, 0);
+        Actions.Width = inline ? double.NaN : Math.Min(520, Info.Width);
+        bool compact = !inline && Actions.Width < 480;
+        if (compact != (Grid.GetRow(SecondaryActions) == 1)) StopActionMotion();
+        Grid.SetRow(SecondaryActions, compact ? 1 : 0);
+        Grid.SetColumn(More, inline ? 1 : 2);
+        Grid.SetColumn(SecondaryActions, compact ? 0 : inline ? 2 : 1);
+        Grid.SetColumnSpan(SecondaryActions, compact ? 3 : 1);
+        SecondaryActions.Margin = compact ? new Thickness(-12, 12, 0, 0) : new Thickness();
+    }
+
+    private bool HasEpisodeSection => CanReadDetails && Entry.Title.CatalogType() == "series";
+
     private void ViewportChanged(object sender, SizeChangedEventArgs args) =>
-        Hero.MinHeight = Math.Max(0, args.NewSize.Height - (CanReadDetails ? 82 : 0));
+        Hero.MinHeight = HasEpisodeSection ? Math.Min(380, args.NewSize.Height * .49)
+            : Math.Max(0, args.NewSize.Height - (CanReadDetails ? 82 : 0));
 
     private void RefreshExpandButton() =>
         Expand.Visibility = _expanded || Synopsis.IsTextTrimmed ? Visibility.Visible : Visibility.Collapsed;
