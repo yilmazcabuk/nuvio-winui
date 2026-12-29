@@ -85,6 +85,15 @@ public sealed partial class DetailsView
     private void ClipActions(object sender, SizeChangedEventArgs args) =>
         ActionClip.Rect = new(0, 0, args.NewSize.Width, args.NewSize.Height);
 
+    private void UpdateActionVisibility(bool animating = false)
+    {
+        var interactive = actionsOpen || SingleAction != null;
+        MoreRotation.Angle = actionsOpen ? 90 : 0;
+        SecondaryActions.IsHitTestVisible = interactive;
+        foreach (Button action in SecondaryActions.Children) action.IsTabStop = interactive;
+        SecondaryActions.Visibility = Show(interactive || animating);
+    }
+
     private void AnimateActions()
     {
         var compact = Grid.GetRow(SecondaryActions) == 1;
@@ -92,11 +101,8 @@ public sealed partial class DetailsView
         var reversing = actionMotion != null;
         actionMotion?.Stop();
         actionMotion = null;
-        MoreRotation.Angle = actionsOpen ? 90 : 0;
-        SecondaryActions.IsHitTestVisible = actionsOpen;
-        foreach (Button action in SecondaryActions.Children) action.IsTabStop = actionsOpen;
         var animate = DesktopMotion.Enabled;
-        SecondaryActions.Visibility = Show(actionsOpen || animate);
+        UpdateActionVisibility(animate);
         if (!animate) return;
 
         // The compact layout reveals a second row. The wide layout gives space
@@ -126,7 +132,7 @@ public sealed partial class DetailsView
     {
         actionMotion?.Stop();
         actionMotion = null;
-        SecondaryActions.Visibility = Show(actionsOpen);
+        UpdateActionVisibility();
     }
 
     private void StopMotion()

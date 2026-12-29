@@ -30,6 +30,8 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
     private string metadata = "";
     private bool _expanded;
     private bool needsProvider;
+    private Button[] availableActions = [];
+    private Button? SingleAction => availableActions is [var only] ? only : null;
 
     public event EventHandler? BackRequested;
     public event EventHandler? PlayRequested;
@@ -141,6 +143,9 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
 
     internal void UpdateEntry(LibraryEntry entry)
     {
+        var focused = IsLoaded ? FocusManager.GetFocusedElement(XamlRoot) as Button : null;
+        var focusState = focused?.FocusState ?? FocusState.Unfocused;
+        var hadActionFocus = focused != null && (focused == More || availableActions.Contains(focused));
         Entry = entry;
         Metadata.Text = metadata;
         var labels = new PlaybackLabels(entry);
@@ -148,7 +153,15 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         Watched.Visibility = labels.IsSeries ? Visibility.Collapsed : Visibility.Visible;
         var canHide = entry.CanToggleHistory || entry.HasNextUp;
         History.Visibility = canHide ? Visibility.Visible : Visibility.Collapsed;
-        More.Visibility = editable || !labels.IsSeries || canHide ? Visibility.Visible : Visibility.Collapsed;
+        var visible = SecondaryActions.Children.OfType<Button>().Where(button => button.Visibility == Visibility.Visible).ToArray();
+        More.Visibility = Show(visible.Length > 1);
+        if (!availableActions.SequenceEqual(visible))
+        {
+            availableActions = visible;
+            if (visible.Length <= 1) actionsOpen = false;
+            StopActionMotion();
+            UpdateMoreLabel();
+        }
         SetAction(Watched, WatchIcon, entry.WasWatched, UiStrings.Current[LabelKey.HeroMarkWatched], UiStrings.Current[LabelKey.HeroMarkUnwatched], "\uECCA", "\uE930");
         SetAction(History, HistoryIcon, IsHidden, UiStrings.Current[LabelKey.WindowsHideHistory],
             UiStrings.Current[LabelKey.WindowsRestoreHistory], "\uED1A", "\uE7B3");
@@ -164,6 +177,8 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         }
         if (entry.WasWatched && !labels.IsSeries) Metadata.Text += "    " + UiStrings.Current[LabelKey.EpisodesCdWatched];
         UpdatePlayLabel(labels);
+        if (hadActionFocus && focusState != FocusState.Unfocused && focused?.FocusState == FocusState.Unfocused)
+            FocusSecondaryAction(focusState);
         PopulateEpisodes();
     }
 
@@ -180,7 +195,7 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
             (!labels.IsSeries || labels.ResumeEpisode == null && titleDetails is { Episodes.Length: 0 });
         PlayText.Text = connect ? UiStrings.Current[LabelKey.WindowsConnectToPlay] : labels.Action;
         Play.Visibility = Show(PlayText.Text.Length != 0);
-        Actions.Visibility = Show(labels.CanOpen && (Play.Visibility == Visibility.Visible || More.Visibility == Visibility.Visible));
+        Actions.Visibility = Show(labels.CanOpen && (Play.Visibility == Visibility.Visible || availableActions.Length > 0));
         AutomationProperties.SetName(Play, PlayText.Text);
         ToolTipService.SetToolTip(Play, PlayText.Text);
         ArrangeActions();
@@ -188,9 +203,17 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
 
     internal void FocusPrimaryAction()
     {
-        if (Actions.Visibility == Visibility.Visible)
-            (Play.Visibility == Visibility.Visible ? Play : More).Focus(FocusState.Programmatic);
-        else Focus(FocusState.Programmatic);
+        if (Actions.Visibility == Visibility.Visible && Play.Visibility == Visibility.Visible)
+            Play.Focus(FocusState.Programmatic);
+        else FocusSecondaryAction(FocusState.Programmatic);
+    }
+
+    private void FocusSecondaryAction(FocusState state)
+    {
+        if (Actions.Visibility == Visibility.Visible && availableActions.Length > 0)
+            (SingleAction ?? More).Focus(state);
+        else if (Actions.Visibility == Visibility.Visible) Play.Focus(state);
+        else Focus(state);
     }
 
     private async void ViewLoaded(object sender, RoutedEventArgs args)
@@ -225,11 +248,11 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
 
     private void ArrangeActions()
     {
-        // Without a playback target, put More beside the title facts and remove the button row.
+        // Without a playback target, put the available actions beside the title facts.
         var inline = Play.Visibility == Visibility.Collapsed;
         // Reserve room for all reachable commands so opening More never reflows the text.
-        var commands = SecondaryActions.Children.Count(child => child.Visibility == Visibility.Visible) + 1;
-        Facts.MaxWidth = Genres.MaxWidth = inline && double.IsFinite(Info.Width) && More.Visibility == Visibility.Visible
+        var commands = availableActions.Length + (More.Visibility == Visibility.Visible ? 1 : 0);
+        Facts.MaxWidth = Genres.MaxWidth = inline && double.IsFinite(Info.Width) && commands > 0
             ? Math.Max(0, Info.Width - commands * (More.Width + More.Margin.Left)) : double.PositiveInfinity;
         Grid.SetColumnSpan(Facts, inline ? 1 : 2);
         Grid.SetColumnSpan(Genres, inline ? 1 : 2);
@@ -239,7 +262,7 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         Grid.SetColumnSpan(Actions, inline ? 1 : 2);
         Actions.Margin = new Thickness(0, inline ? 20 : 28, 0, 0);
         Actions.Width = inline ? double.NaN : Math.Min(520, Info.Width);
-        bool compact = !inline && Actions.Width < 480;
+        bool compact = !inline && More.Visibility == Visibility.Visible && Actions.Width < 480;
         if (compact != (Grid.GetRow(SecondaryActions) == 1)) StopActionMotion();
         Grid.SetRow(SecondaryActions, compact ? 1 : 0);
         Grid.SetColumn(More, inline ? 1 : 2);
@@ -299,13 +322,16 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
 
     private void MoreActions(object sender, RoutedEventArgs args)
     {
+        if (availableActions.Length < 2) return;
         actionsOpen = !actionsOpen;
         AnimateActions();
-        SetAction(More, MoreIcon, actionsOpen, UiStrings.Current[LabelKey.DetailsActionsMenuLabel], UiStrings.Current[LabelKey.WindowsCloseActions], "\uE712", "\uE712");
+        UpdateMoreLabel();
         if (actionsOpen && More.FocusState == FocusState.Keyboard)
-            SecondaryActions.Children.OfType<Button>().FirstOrDefault(button => button.Visibility == Visibility.Visible)
-                ?.Focus(FocusState.Keyboard);
+            availableActions[0].Focus(FocusState.Keyboard);
     }
+
+    private void UpdateMoreLabel() => SetAction(More, MoreIcon, actionsOpen,
+        UiStrings.Current[LabelKey.DetailsActionsMenuLabel], UiStrings.Current[LabelKey.WindowsCloseActions], "\uE712", "\uE712");
 
     private void CloseActions()
     {

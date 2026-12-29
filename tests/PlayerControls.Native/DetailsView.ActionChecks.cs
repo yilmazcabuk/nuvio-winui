@@ -43,6 +43,37 @@ public sealed partial class DetailsView
             "Trying again restores the credits and clears the error action");
     }
 
+    private bool HasDirectAction(Button button, LabelKey label) =>
+        Actions.Visibility == Visibility.Visible && More.Visibility == Visibility.Collapsed &&
+        SecondaryActions.Visibility == Visibility.Visible && SecondaryActions.IsHitTestVisible &&
+        button.Visibility == Visibility.Visible && button.ActualWidth > 0 && button.IsTabStop &&
+        AutomationProperties.GetName(button) == UiStrings.Current[label] &&
+        ToolTipService.GetToolTip(button) as string == UiStrings.Current[label] && button.Focus(FocusState.Keyboard);
+
+    private static async Task CheckReadOnlyActionsAsync(Window window, LibraryEntry hidden, Action<bool, string> check)
+    {
+        async Task<DetailsView> Mount(LibraryEntry entry)
+        {
+            var page = new DetailsView(entry, editable: false) { Width = 400, Height = 640 };
+            window.Content = new Grid { Children = { page } };
+            for (var i = 0; i < 100 && !page.IsLoaded; i++) await Task.Delay(25);
+            page.UpdateLayout();
+            return page;
+        }
+
+        var series = await Mount(hidden);
+        check(series.HasDirectAction(series.History, LabelKey.WindowsRestoreHistory),
+            "A non-editable series exposes its single history action directly");
+        series.UpdateEntry(hidden with { Progress = null });
+        series.UpdateLayout();
+        check(series.Actions.Visibility == Visibility.Collapsed && series.More.Visibility == Visibility.Collapsed,
+            "A series with no commands leaves no empty action strip");
+
+        var movie = await Mount(new(new("tt1122336", "movie", "Film"), null, null));
+        check(movie.Play.Visibility == Visibility.Visible && movie.HasDirectAction(movie.Watched, LabelKey.HeroMarkWatched),
+            "A non-editable movie shows Mark watched directly alongside playback");
+    }
+
     private void CheckDetailActions(Action<bool, string> check)
     {
         DesktopMotion.Reduced = true;

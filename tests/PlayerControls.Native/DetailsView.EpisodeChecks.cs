@@ -104,32 +104,48 @@ public sealed partial class DetailsView
             "Selecting a season updates the active pill, episodes and title-bar search");
 
         var resumable = view.Entry;
-        view.UpdateEntry(resumable with { Progress = null });
+        var unplayed = resumable with { Progress = null, InLibrary = false };
+        var hidden = resumable with { Progress = progress with { HistoryOnly = true } };
+        view.UpdateEntry(unplayed);
         view.SetNeedsProvider(true);
         view.FocusPrimaryAction();
         view.PageScroll.ChangeView(null, 0, null, true);
         view.UpdateLayout();
-        check(view.Play.Visibility == Visibility.Collapsed && view.More.FocusState != FocusState.Unfocused &&
-            view.Unavailable.Visibility == Visibility.Collapsed, "Series with cards focus More and omit the generic episode chooser");
+        check(view.Play.Visibility == Visibility.Collapsed && view.Save.FocusState != FocusState.Unfocused &&
+            view.Unavailable.Visibility == Visibility.Collapsed, "Series with cards focus the sole library action and omit the generic episode chooser");
+        var saves = 0;
+        view.SaveRequested += (_, _) => saves++;
+        ((IInvokeProvider)new ButtonAutomationPeer(view.Save).GetPattern(PatternInterface.Invoke)).Invoke();
+        for (var i = 0; i < 100 && saves == 0; i++) await Task.Delay(25);
+        check(saves == 1 && !view.actionsOpen, "The direct library button invokes Save once without opening More");
         foreach (var width in new[] { 400, 1024 })
         {
             view.Width = width;
             view.FlowDirection = width == 400 ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
             view.UpdateLayout();
             var gap = Bounds(view.Section).Top - Bounds(view.Synopsis).Bottom;
-            check(gap is >= 0 and <= 36 && Bounds(view.More).Bottom <= Bounds(view.Synopsis).Top &&
+            check(view.HasDirectAction(view.Save, LabelKey.HeroAddToLibrary) &&
+                gap is >= 0 and <= 36 && Bounds(view.Save).Bottom <= Bounds(view.Synopsis).Top &&
                 view.Hero.ActualHeight <= view.PageScroll.ViewportHeight * .65,
-                $"Series keep More beside metadata and leave no empty playback row at {width}");
+                $"Series keep the direct library button beside metadata with no empty playback row at {width}");
+            view.UpdateEntry(hidden);
+            view.UpdateLayout();
+            check(view.More.Visibility == Visibility.Visible && !view.actionsOpen &&
+                view.SecondaryActions.Visibility == Visibility.Collapsed && view.More.FocusState == FocusState.Keyboard,
+                $"A second series action restores a closed, keyboard-accessible More button at {width}");
+            gap = Bounds(view.Section).Top - Bounds(view.Synopsis).Bottom;
             var before = Bounds(view.More);
             view.MoreActions(view.More, new());
             view.StopActionMotion();
             view.UpdateLayout();
             check(Math.Abs(Bounds(view.More).Left - before.Left) < 1 &&
                 Math.Abs(Bounds(view.Synopsis).Bottom - Bounds(view.Section).Top + gap) < 1 &&
-                view.Save.ActualWidth > 0 && view.PageScroll.ScrollableWidth == 0,
+                view.Save.ActualWidth > 0 && view.History.FocusState == FocusState.Keyboard && view.PageScroll.ScrollableWidth == 0,
                 $"Opening series actions keeps More and the episode section in place at {width}");
-            view.CloseActions();
-            view.StopActionMotion();
+            view.UpdateEntry(unplayed);
+            view.UpdateLayout();
+            check(view.Save.FocusState == FocusState.Keyboard && view.HasDirectAction(view.Save, LabelKey.HeroAddToLibrary) && !view.actionsOpen,
+                $"Removing an action while More is open leaves just the direct button at {width}");
         }
         view.titleDetails = new(title, []);
         view.SetNeedsProvider(true);
@@ -140,5 +156,6 @@ public sealed partial class DetailsView
         view.UpdateLayout();
         check(view.Play.Visibility == Visibility.Visible && view.PlayText.Text.Contains("S2 E8") &&
             Bounds(view.Play).Top >= Bounds(view.Synopsis).Bottom, "A specific episode restores the series Resume action");
+        await CheckReadOnlyActionsAsync(window, hidden, check);
     }
 }
