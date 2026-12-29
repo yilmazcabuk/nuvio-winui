@@ -27,7 +27,8 @@ public sealed partial class NativeAccountTests : IDisposable
          "imdb_rating":8.1,"genres":["Nature"],"addon_base_url":"addon","added_at":24,"status":"watching"}]}
         """;
 
-    private sealed record Call(string Method, string Address, string? Auth, string? Body, string? ApiKey = null)
+    private sealed record Call(string Method, string Address, string? Auth, string? Body, string? ApiKey = null,
+        string? ProfileId = null, string? IfMatch = null)
     {
         public JsonElement Data => JsonSerializer.Deserialize<JsonElement>(Body!);
     }
@@ -46,7 +47,9 @@ public sealed partial class NativeAccountTests : IDisposable
             Calls.Add(new Call(request.Method.Method, request.RequestUri!.AbsoluteUri,
                 request.Headers.Authorization?.ToString(),
                 request.Content == null ? null : await request.Content.ReadAsStringAsync(ct),
-                request.Headers.TryGetValues("apikey", out var keys) ? keys.Single() : null));
+                request.Headers.TryGetValues("apikey", out var keys) ? keys.Single() : null,
+                request.Headers.TryGetValues("X-Nuvio-Profile-Id", out var ids) ? ids.Single() : null,
+                request.Headers.IfMatch.SingleOrDefault()?.ToString()));
             BeforeResponse?.Invoke(Calls[^1]);
             return Replies.Dequeue();
         }

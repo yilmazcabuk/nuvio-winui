@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Nuvio.Application.Accounts;
@@ -25,8 +26,9 @@ try
     await fixture.StartAsync(args[1]);
     phase = "synthetic sessions";
     Check(await fixture.SqlAsync("SELECT count(*) FROM users;") == "0", "Expected a fresh database.");
+    var wireA = fixture.NewHandler();
     var wireB = fixture.NewHandler();
-    using var httpA = new HttpClient(fixture.NewHandler());
+    using var httpA = new HttpClient(wireA);
     using var httpB = new HttpClient(wireB);
     var a = new AccountService(new NativeAccountGateway(httpA));
     var b = new AccountService(new NativeAccountGateway(httpB));
@@ -34,12 +36,14 @@ try
     var password = Guid.NewGuid().ToString("N") + "aB6!";
     var owner = await a.LoginAsync(fixture.Address, email, password, true);
     var peer = await b.LoginAsync(fixture.Address, email, password, false);
-    Check(owner.UserId == peer.UserId && !owner.IsRemembered && !peer.IsRemembered &&
-        Guid.TryParse(owner.UserId, out var accountId) &&
+    Check(Guid.TryParse(owner.UserId, out var accountId) &&
+        owner.UserId == peer.UserId && !owner.IsRemembered && !peer.IsRemembered &&
         await fixture.SqlAsync($"SELECT count(*) FROM users WHERE id = '{accountId:D}';") == "1",
         "Unexpected test account.");
     var left = await a.UnlockAsync(owner, (await a.ProfilesAsync(owner)).Single(), null);
     var right = await b.UnlockAsync(peer, (await b.ProfilesAsync(peer)).Single(), null);
+    wireA.ExpectedProfileId = left.Profile.Id;
+    wireB.ExpectedProfileId = right.Profile.Id;
     var clock = new Clock();
     var root = Path.Combine(fixture.DirectoryPath, "primary");
     // Fixture titles are synthetic. Identity delegates avoid a Windows account dependency.
@@ -62,7 +66,8 @@ try
     }
 
     phase = "temporary transaction gate";
-    // Hold the API AFTER sequence assignment, before commit. A different title remains writable.
+    // Hold one API write after sequence assignment. Current servers serialize writes by profile,
+    // so only this disposable database simulates a legacy writer that skipped the profile lock.
     await fixture.SqlAsync("""
         CREATE TABLE qa_pause (gate int PRIMARY KEY);
         CREATE FUNCTION qa_hold() RETURNS trigger LANGUAGE plpgsql AS $$
@@ -100,8 +105,24 @@ try
                 await Task.Delay(100);
             }
             var fast = delete ? "fast-2" : "fast-1";
-            if (resource == Library) await right.PushAsync(1, [Movie(fast)], default);
-            else await right.PushProgressAsync(1, [Progress(fast)], default);
+            await fixture.SqlAsync(resource == Library ? $"""
+                WITH change AS (
+                  INSERT INTO library_items (user_id, profile_id, content_id, content_type, name, added_at)
+                  VALUES ('{accountId:D}', 1, '{fast}', 'movie', '{fast}', 1000) RETURNING *
+                )
+                INSERT INTO library_item_events (user_id, profile_id, operation, content_id, content_type, name, added_at)
+                SELECT user_id, profile_id, 'upsert', content_id, content_type, name, added_at FROM change;
+                """ : $"""
+                WITH change AS (
+                  INSERT INTO watch_progress (user_id, profile_id, progress_key, content_id, content_type,
+                                              video_id, position, duration, last_watched)
+                  VALUES ('{accountId:D}', 1, '{fast}', '{fast}', 'movie', '{fast}', 17000, 180000, 1000) RETURNING *
+                )
+                INSERT INTO watch_progress_events (user_id, profile_id, operation, progress_key, content_id, content_type,
+                                                   video_id, position, duration, last_watched)
+                SELECT user_id, profile_id, 'upsert', progress_key, content_id, content_type,
+                       video_id, position, duration, last_watched FROM change;
+                """);
             await Refresh(resource, resource);
             Check(!blocked.IsCompleted, "Second event did not commit first.");
         }
@@ -118,7 +139,7 @@ try
             ? (await Saved(root, right).ListAsync()).Any(t => t.ContentId == "late")
             : await playback.ResumeAsync(Session("late"), 0) > 0;
         Check(onServer != delete && inCache == delete, "Missing evidence of a delayed commit behind the cursor.");
-        Console.WriteLine($"Reproduced {phase} behind a higher committed event.");
+        Console.WriteLine($"Simulated legacy {phase} behind a higher committed event.");
     }
 
     const ProfileResources both = Library | History;
@@ -151,6 +172,17 @@ try
         "Snapshot discarded a pending edit.");
     Console.WriteLine("PASS on-demand repair recovered both deletes and published both pending edits.");
 
+    phase = "unchanged and stale playback checkpoints";
+    var checkpoint = Progress("retry");
+    await left.PushProgressAsync(1, [checkpoint], default);
+    var cursor = (await left.ProgressSnapshotAsync(1, default)).Cursor;
+    await right.PushProgressAsync(1, [checkpoint], default);
+    await right.PushProgressAsync(1, [checkpoint with { LastWatched = 999, Position = 5000 }], default);
+    var currentProgress = await left.ProgressSnapshotAsync(1, default);
+    Check(currentProgress.Cursor == cursor && currentProgress.Items.Single(p => p.ProgressKey == "retry") == checkpoint,
+        "An identical or stale checkpoint changed the server position or cursor.");
+    Console.WriteLine("PASS the server kept the newest playback checkpoint and the client accepted both no-ops.");
+
     phase = "settings competition";
     var firstSettings = new ProfileSettingsService(new JsonProfileSettingsStore(Path.Combine(root, "first")), left);
     var secondStore = new JsonProfileSettingsStore(Path.Combine(root, "second"));
@@ -160,32 +192,44 @@ try
     await firstSettings.SetNextUpHiddenAsync(hidden, true);
     await secondSettings.SaveAsync(new(StartFullscreen: true));
     int previous = wireB.SyncWrites;
-    // Hold B's initial GET response until A has committed its document. B must rebase before writing.
-    wireB.PauseSettingsAfter = HttpMethod.Get;
-    wireB.WhilePaused = () => firstSettings.SyncAsync();
+    // Commit A's changes after B has already built its PUT against the empty document.
+    wireB.BeforeNextSyncWrite = () => firstSettings.SyncAsync();
     await secondSettings.SyncAsync();
     await firstSettings.SyncAsync();
-    Check(wireB.SyncWrites == previous + 1 && !secondSettings.HasPendingChanges &&
+    Check(wireB.SettingsReads == 2 && wireB.SyncResponses.Skip(previous).SequenceEqual(
+        [HttpStatusCode.PreconditionFailed, HttpStatusCode.NoContent]) && !secondSettings.HasPendingChanges &&
         firstSettings.Current == secondSettings.Current && firstSettings.Current is { RotationSeconds: 20, StartFullscreen: true }
         && secondSettings.HiddenNextUp.SequenceEqual([hidden]), "Concurrent settings failed to merge.");
-    Console.WriteLine("PASS competing settings before PUT merged disjoint edits with one write.");
+    Console.WriteLine("PASS stale settings PUT returned 412 and a single rebase preserved both edits.");
 
-    // A changes another field before B can verify its successful PUT. B must retain pending work.
+    // Repeated conflicts must leave the local edit pending.
+    phase = "repeated settings competition";
     await firstSettings.SaveAsync(firstSettings.Current with { RotationSeconds = 30 });
     await secondSettings.SaveAsync(secondSettings.Current with { StartFullscreen = false });
-    wireB.PauseSettingsAfter = HttpMethod.Put;
-    wireB.WhilePaused = () => firstSettings.SyncAsync();
-    bool uncertain = false;
+    previous = wireB.SyncWrites;
+    wireB.BeforeNextSyncWrite = async () =>
+    {
+        await firstSettings.SyncAsync();
+        await firstSettings.SaveAsync(firstSettings.Current with { RotationSeconds = 5 });
+        wireB.BeforeNextSyncWrite = () => firstSettings.SyncAsync();
+    };
+    bool conflict = false;
     try { await secondSettings.SyncAsync(); }
-    catch (AccountException error) when (error is not SettingsChangedBeforeWriteException) { uncertain = true; }
-    Check(uncertain && secondSettings.HasPendingChanges, "Unverified settings were acknowledged.");
+    catch (SettingsChangedBeforeWriteException) { conflict = true; }
+    Check(conflict && secondSettings.HasPendingChanges && wireB.SettingsReads == 4 &&
+        wireB.SyncResponses.Skip(previous).SequenceEqual([HttpStatusCode.PreconditionFailed, HttpStatusCode.PreconditionFailed]) &&
+        (await left.ReadSettingsAsync(1, default)).Value is { RotationSeconds: 5, StartFullscreen: true },
+        "A repeated conflict overwrote the remote document or lost the pending edit.");
     secondSettings = new ProfileSettingsService(secondStore, right);
     await secondSettings.SyncAsync();
-    Check(wireB.SyncWrites == previous + 2 && !secondSettings.HasPendingChanges &&
-        secondSettings.Current is { RotationSeconds: 30, StartFullscreen: false }, "Redundant settings retry.");
-    Console.WriteLine("PASS competing replacement after PUT stayed pending until re-read, with no duplicate upload.");
+    await firstSettings.SyncAsync();
+    Check(wireB.SettingsReads == 5 && wireB.SyncWrites == previous + 3 && !secondSettings.HasPendingChanges &&
+        firstSettings.Current == secondSettings.Current && secondSettings.Current is { RotationSeconds: 5, StartFullscreen: false },
+        "Reopened settings did not recover with a single conditional write.");
+    Console.WriteLine("PASS a second conflict stayed pending and reopening merged it without extra reads.");
 
     phase = "account switch";
+    previous = wireB.SyncWrites;
     await secondSettings.SaveAsync(secondSettings.Current with { RotationSeconds = 12 });
     await b.LogoutAsync(peer);
     var alternate = await b.LoginAsync(fixture.Address, $"other-{Guid.NewGuid():N}@example.invalid",
@@ -196,7 +240,7 @@ try
     catch (AccountException) { refused = true; }
     var foreign = await other.ReadSettingsAsync(1, default);
     Check(refused && secondSettings.HasPendingChanges && foreign.Value == null && foreign.HiddenNextUp.Count == 0
-        && wireB.SyncWrites == previous + 2, "Settings crossed account owners.");
+        && wireB.SyncWrites == previous, "Settings crossed account owners.");
     await b.LogoutAsync(alternate);
     peer = await b.LoginAsync(fixture.Address, email, password, false);
     right = await b.UnlockAsync(peer, (await b.ProfilesAsync(peer)).Single(), null);
@@ -204,7 +248,7 @@ try
     await secondSettings.SyncAsync();
     await firstSettings.SyncAsync();
     Check(firstSettings.Current.RotationSeconds == 12 && !secondSettings.HasPendingChanges &&
-        wireB.SyncWrites == previous + 3, "Original account did not recover its settings.");
+        wireB.SyncWrites == previous + 1, "Original account did not recover its settings.");
     Console.WriteLine("PASS switching accounts rejected stale uploads, original account recovered pending settings.");
 
     foreach (bool reuse in new[] { false, true })
@@ -214,20 +258,25 @@ try
         await a.SaveProfileAsync(owner, null, new("Synthetic", "#112233"), null);
         var original = (await a.ProfilesAsync(owner)).Single(p => p.ProfileIndex == 2);
         var old = await b.UnlockAsync(peer, (await b.ProfilesAsync(peer)).Single(p => p.ProfileIndex == 2), null);
+        wireB.ExpectedProfileId = original.Id;
         var path = Path.Combine(fixture.DirectoryPath, $"secondary-{Guid.NewGuid():N}");
         var stale = Open(path, old);
         Check((await stale.RequestAsync(both))?.Failed == None, "Could not sync secondary profile.");
         await Saved(path, old).AddAsync(Movie("queued"));
-        await a.DeleteProfileAsync(owner, original, null);
-        if (reuse)
+        // B has already checked the directory and issued a write for the original UUID.
+        // Change the slot immediately before that request reaches the API.
+        wireB.BeforeNextSyncWrite = async () =>
         {
+            await a.DeleteProfileAsync(owner, original, null);
+            if (!reuse) return;
             await a.ProfilesAsync(owner);
             await a.SaveProfileAsync(owner, null, new("Replacement", "#112233"), null);
-        }
+        };
         int writes = wireB.SyncWrites;
         Check((await stale.RequestAsync(both))?.ProfileRetired == true && await stale.RequestAsync(both) == null &&
-            wireB.SyncWrites == writes && (await Store(path).ReadAsync(2,default)).Pending.ContainsKey("queued"),
-            "Old profile sent or lost a pending edit.");
+            wireB.SyncWrites == writes + 1 && wireB.SyncResponses[^1] == (reuse ? HttpStatusCode.Conflict : HttpStatusCode.NotFound) &&
+            (await Store(path).ReadAsync(2, default)).Pending.ContainsKey("queued"),
+            "An ownership change during upload failed to retire the old profile or retain the pending edit.");
         if (reuse)
         {
             var current = (await a.ProfilesAsync(owner)).Single(p => p.ProfileIndex == 2);
@@ -235,11 +284,12 @@ try
             Check(current.Id != original.Id && (await fresh.SnapshotAsync(2, default)).Items.Count == 0,
                 "Data crossed slot owners.");
         }
-        Console.WriteLine($"PASS {phase} retired the stale client without sending its edit.");
+        Console.WriteLine($"PASS {phase} after the owner check rejected the write and kept the edit pending.");
     }
 
     phase = "synthetic account deletion";
     var primary = await b.UnlockAsync(peer, (await b.ProfilesAsync(peer)).Single(p => p.ProfileIndex == 1), null);
+    wireB.ExpectedProfileId = primary.Profile.Id;
     sync = Open(root, primary);
     await Refresh(both, both);
     await Saved(root, primary).AddAsync(Movie("last-edit"));

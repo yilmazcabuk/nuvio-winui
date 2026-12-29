@@ -10,9 +10,8 @@ public sealed partial class NativeAccountGateway
     private sealed record Overview(ProfileCursor[] Profiles);
     private sealed record PushResponse(int Applied, long LatestEventId);
 
-    private sealed partial class Connection : ILibraryRemote
+    private sealed partial class ProfileSync
     {
-        public ILibraryRemote Library => this;
         private static string LibraryPath(int slot) => FormattableString.Invariant($"sync/profiles/{slot}/library");
 
         public async Task<long> GetCursorAsync(int slot, CancellationToken ct)

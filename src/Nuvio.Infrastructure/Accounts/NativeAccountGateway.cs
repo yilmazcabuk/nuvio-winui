@@ -5,6 +5,7 @@ using System.Text.Json;
 using Nuvio.Application.Accounts;
 using Nuvio.Application.Library;
 using Nuvio.Application.Playback;
+using Nuvio.Application.Settings;
 using Nuvio.Domain.Accounts;
 using Nuvio.Domain.Library;
 
@@ -94,14 +95,18 @@ public sealed partial class NativeAccountGateway(HttpClient client, ISessionStor
         throw new AccountException("This server does not support a compatible Nuvio API.");
     }
 
+    private sealed record SyncWrite(Guid? ProfileId, EntityTagHeaderValue? IfMatch);
+
     private async Task<T> RequestAsync<T>(string address, object? body, string? bearer, CancellationToken ct,
-        HttpMethod? method = null, string? publicKey = null)
+        HttpMethod? method = null, string? publicKey = null, SyncWrite? write = null)
     {
         ct.ThrowIfCancellationRequested();
         using var request = new HttpRequestMessage(method ?? (body == null ? HttpMethod.Get : HttpMethod.Post), address);
         if (body != null) request.Content = JsonContent.Create(body, body.GetType(), options: Json);
         if (bearer != null) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearer);
         if (publicKey != null) request.Headers.Add("apikey", publicKey);
+        if (write?.ProfileId is Guid id) request.Headers.Add("X-Nuvio-Profile-Id", id.ToString("D"));
+        if (write?.IfMatch is { } revision) request.Headers.IfMatch.Add(revision);
         try
         {
             // Full library and history snapshots can exceed the normal client response cap.
@@ -113,6 +118,10 @@ public sealed partial class NativeAccountGateway(HttpClient client, ISessionStor
             using var response = await client.SendAsync(request, completion, ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested();
             if (response.StatusCode == HttpStatusCode.Unauthorized && bearer != null) throw new TokenExpiredException();
+            if (write?.IfMatch != null && response.StatusCode == HttpStatusCode.PreconditionFailed)
+                throw new SettingsChangedBeforeWriteException();
+            if (write?.ProfileId != null && response.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Conflict)
+                throw new AccountException("The profile changed on the server. Select a profile again.") { ProfileRetired = true };
             if (response.StatusCode == HttpStatusCode.Forbidden && typeof(T) == typeof(Domain.Party.PartySnapshot) &&
                 address.EndsWith("/heartbeat", StringComparison.Ordinal))
                 throw new Application.Party.PartyException("You are no longer in the room.", true);
@@ -133,7 +142,8 @@ public sealed partial class NativeAccountGateway(HttpClient client, ISessionStor
                         "Incorrect email or password.",
                     HttpStatusCode.Unauthorized => "Your session expired. Sign in again.",
                     HttpStatusCode.Forbidden => "This action is disabled on the server.",
-                    HttpStatusCode.Conflict => "An account already uses this email.",
+                    HttpStatusCode.Conflict when address.EndsWith("/auth/signup", StringComparison.Ordinal) =>
+                        "An account already uses this email.",
                     HttpStatusCode.BadRequest => "The server rejected the request. Check the details you entered.",
                     HttpStatusCode.TooManyRequests => "Too many requests. Try again later.",
                     _ => $"Nuvio server request failed (HTTP {(int)response.StatusCode})."
@@ -151,7 +161,9 @@ public sealed partial class NativeAccountGateway(HttpClient client, ISessionStor
             }
             var bytes = await response.Content.ReadAsByteArrayAsync(ct).ConfigureAwait(false);
             if (typeof(T) == typeof(Discovery) && bytes.Length > 65536) throw InvalidResponse();
-            return JsonSerializer.Deserialize<T>(bytes, Json) ?? throw InvalidResponse();
+            var result = JsonSerializer.Deserialize<T>(bytes, Json) ?? throw InvalidResponse();
+            if (result is SettingsEnvelope settings) settings.ReadRevision(response.Headers.ETag);
+            return result;
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
@@ -173,8 +185,8 @@ public sealed partial class NativeAccountGateway(HttpClient client, ISessionStor
         public bool DueForRenewal(Tokens tokens) => gateway.DueForRenewal(tokens);
 
         public Task<T> SendAsync<T>(string path, object? body, CancellationToken ct, string? token = null,
-            HttpMethod? method = null) =>
-            gateway.RequestAsync<T>($"{server}/v1/{path}", body, token, ct, method);
+            HttpMethod? method = null, SyncWrite? write = null) =>
+            gateway.RequestAsync<T>($"{server}/v1/{path}", body, token, ct, method, write: write);
 
         public async Task<Tokens> AuthenticateAsync(string path, object body, CancellationToken ct)
         {
@@ -234,6 +246,22 @@ public sealed partial class NativeAccountGateway(HttpClient client, ISessionStor
         }
     }
 
+    private sealed partial class ProfileSync(Connection owner, AccountProfile profile) : IProfileSyncRemote
+    {
+        // Bind writes to the original unlock, even if another directory read later reuses its slot.
+        private readonly Guid? profileId = Guid.TryParse(profile.Id, out var id) ? id : null;
+        private readonly string prefix = FormattableString.Invariant($"sync/profiles/{profile.ProfileIndex}/");
+
+        private Task<T> AuthorizedAsync<T>(string path, object? body, CancellationToken ct, HttpMethod? method = null,
+            EntityTagHeaderValue? ifMatch = null)
+        {
+            if (path != "sync/overview" && !path.StartsWith(prefix, StringComparison.Ordinal))
+                throw InvalidResponse();
+            var write = method == null ? null : new SyncWrite(profileId, ifMatch);
+            return owner.AuthorizedAsync<T>(path, body, ct, method, write);
+        }
+    }
+
     private sealed partial class Connection(Endpoint endpoint, Tokens initial, ISessionLease? saved = null)
         : IAccountConnection, IProfileBookmarkStore
     {
@@ -248,7 +276,10 @@ public sealed partial class NativeAccountGateway(HttpClient client, ISessionStor
 
         private static AccountException SignedOut() => new("Your session expired. Sign in again.");
 
-        private async Task<T> AuthorizedAsync<T>(string path, object? body, CancellationToken ct, HttpMethod? method = null)
+        public IProfileSyncRemote OpenProfileSync(AccountProfile profile) => new ProfileSync(this, profile);
+
+        public async Task<T> AuthorizedAsync<T>(string path, object? body, CancellationToken ct, HttpMethod? method = null,
+            SyncWrite? write = null)
         {
             // Refresh tokens rotate once. A second concurrent refresh would invalidate this session.
             await gate.WaitAsync(ct).ConfigureAwait(false);
@@ -257,7 +288,7 @@ public sealed partial class NativeAccountGateway(HttpClient client, ISessionStor
                 var current = tokens ?? throw SignedOut();
                 if (!endpoint.DueForRenewal(current))
                 {
-                    try { return await endpoint.SendAsync<T>(path, body, ct, current.AccessToken, method).ConfigureAwait(false); }
+                    try { return await endpoint.SendAsync<T>(path, body, ct, current.AccessToken, method, write).ConfigureAwait(false); }
                     catch (TokenExpiredException) { /* Server invalidated the access token before its deadline. */ }
                 }
                 var rotated = await RefreshAsync(endpoint, UserId, current.RefreshToken, ct).ConfigureAwait(false);
@@ -276,7 +307,7 @@ public sealed partial class NativeAccountGateway(HttpClient client, ISessionStor
                         throw;
                     }
                 }
-                try { return await endpoint.SendAsync<T>(path, body, ct, rotated.AccessToken, method).ConfigureAwait(false); }
+                try { return await endpoint.SendAsync<T>(path, body, ct, rotated.AccessToken, method, write).ConfigureAwait(false); }
                 catch (TokenExpiredException) { throw SignedOut(); }
             }
             finally { gate.Release(); }

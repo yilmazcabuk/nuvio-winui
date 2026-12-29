@@ -8,7 +8,8 @@ namespace Nuvio.Application.Accounts;
 public sealed partial class UnlockedProfile : ILibraryRemote
 {
     private readonly IAccountConnection connection;
-    private ILibraryRemote Remote => connection.Library;
+    private readonly IProfileSyncRemote? sync;
+    private IProfileSyncRemote Remote => sync ?? throw new AccountException("This server supports read-only access.");
     private readonly Func<bool> current;
     private volatile bool retired;
     public AccountProfile Profile { get; }
@@ -34,6 +35,7 @@ public sealed partial class UnlockedProfile : ILibraryRemote
     {
         Profile = profile;
         this.connection = connection;
+        sync = connection.OpenProfileSync(profile);
         this.current = current;
     }
 
@@ -87,17 +89,22 @@ public sealed partial class UnlockedProfile : ILibraryRemote
         Check(slot, ct);
     }
 
-    public async Task PushAsync(int slot, IReadOnlyList<LibraryTitle> items, CancellationToken ct)
+    private async Task WriteAsync(int slot, CancellationToken ct, Func<Task> write)
     {
         await VerifyOwnerAsync(slot, ct).ConfigureAwait(false);
-        await Remote.PushAsync(slot, items, ct).ConfigureAwait(false);
+        try { await write().ConfigureAwait(false); }
+        catch (AccountException error) when (error.ProfileRetired)
+        {
+            // The server can detect a reassigned slot after our directory check.
+            retired = true;
+            throw;
+        }
         Check(slot, ct);
     }
 
-    public async Task DeleteAsync(int slot, string contentId, CancellationToken ct)
-    {
-        await VerifyOwnerAsync(slot, ct).ConfigureAwait(false);
-        await Remote.DeleteAsync(slot, contentId, ct).ConfigureAwait(false);
-        Check(slot, ct);
-    }
+    public Task PushAsync(int slot, IReadOnlyList<LibraryTitle> items, CancellationToken ct) =>
+        WriteAsync(slot, ct, () => Remote.PushAsync(slot, items, ct));
+
+    public Task DeleteAsync(int slot, string contentId, CancellationToken ct) =>
+        WriteAsync(slot, ct, () => Remote.DeleteAsync(slot, contentId, ct));
 }

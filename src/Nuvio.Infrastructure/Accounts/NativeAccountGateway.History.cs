@@ -32,10 +32,8 @@ public sealed partial class NativeAccountGateway
         typeof(T) == typeof(ProgressSnapshot) || typeof(T) == typeof(ProgressPage) ||
         typeof(T) == typeof(HistorySnapshot<WatchedItem>) || typeof(T) == typeof(HistoryPage<WatchedItem>);
 
-    private sealed partial class Connection : IHistoryRemote
+    private sealed partial class ProfileSync
     {
-        public IHistoryRemote History => this;
-
         private static string ProgressPath(int slot) => FormattableString.Invariant($"sync/profiles/{slot}/watch-progress");
         private static string WatchedPath(int slot) => FormattableString.Invariant($"sync/profiles/{slot}/watched");
 
@@ -127,8 +125,9 @@ public sealed partial class NativeAccountGateway
                 throw new HistorySyncException("Invalid progress upload.");
             var result = await AuthorizedAsync<HistoryPushResponse>(ProgressPath(slot), new { entries }, ct, HttpMethod.Put)
                 .ConfigureAwait(false);
-            if (result.Applied != entries.Count || result.LatestEventId < 0)
-                throw new HistorySyncException("The server did not confirm every progress update.");
+            // The API counts changes. An identical retry or a checkpoint older than the server's is a no-op.
+            if (result.Applied < 0 || result.Applied > entries.Count || result.LatestEventId < 0)
+                throw new HistorySyncException("The server returned an invalid progress acknowledgement.");
         }
 
         public async Task DeleteProgressAsync(int slot, string progressKey, CancellationToken ct)

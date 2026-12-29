@@ -148,26 +148,43 @@ internal sealed class DisposableApi(bool wsl) : IAsyncDisposable
 internal sealed class LocalHandler(Process server, string address) : DelegatingHandler(
     new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false, UseProxy = false })
 {
-    public int SyncWrites { get; private set; }
+    public List<HttpStatusCode> SyncResponses { get; } = [];
+    public int SyncWrites => SyncResponses.Count;
     public int Snapshots { get; private set; }
-    public HttpMethod? PauseSettingsAfter { get; set; }
-    public Func<Task>? WhilePaused { get; set; }
+    public int SettingsReads { get; private set; }
+    public string? ExpectedProfileId { get; set; }
+    public Func<Task>? BeforeNextSyncWrite { get; set; }
+    private string? settingsTag;
 
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
     {
         var uri = request.RequestUri!;
         if (server.HasExited || uri.GetLeftPart(UriPartial.Authority) != address || uri.UserInfo.Length > 0)
             throw new CheckFailed("Refused non-fixture request.");
-        if (request.Method != HttpMethod.Get && uri.AbsolutePath.StartsWith("/v1/sync/")) SyncWrites++;
-        else if (uri.Segments[^1] is "library" or "watch-progress" or "watched") Snapshots++;
-        var response = await base.SendAsync(request, ct);
-        if (response.IsSuccessStatusCode && request.Method == PauseSettingsAfter &&
-            uri.AbsolutePath.EndsWith("/settings/winui", StringComparison.Ordinal) && WhilePaused is { } edit)
+        var write = request.Method != HttpMethod.Get && uri.AbsolutePath.StartsWith("/v1/sync/", StringComparison.Ordinal);
+        var settings = uri.AbsolutePath.EndsWith("/settings/winui", StringComparison.Ordinal);
+        if (write)
         {
-            WhilePaused = null;
-            try { await edit(); }
-            catch { response.Dispose(); throw; }
+            if (ExpectedProfileId != null && (!request.Headers.TryGetValues("X-Nuvio-Profile-Id", out var ids) ||
+                !ids.SequenceEqual([ExpectedProfileId], StringComparer.OrdinalIgnoreCase)))
+                throw new CheckFailed("Sync write missing the original unlocked profile ID.");
+            if (settings && (!Regex.IsMatch(settingsTag ?? "", @"^""nuvio-settings-[a-f0-9]{64}""$") ||
+                request.Headers.IfMatch.Count != 1 || request.Headers.IfMatch.Single().ToString() != settingsTag))
+                throw new CheckFailed("Settings write did not match the last strong settings ETag.");
+            if (BeforeNextSyncWrite is { } edit)
+            {
+                BeforeNextSyncWrite = null;
+                await edit();
+            }
         }
+        var response = await base.SendAsync(request, ct);
+        if (write) SyncResponses.Add(response.StatusCode);
+        else if (settings)
+        {
+            SettingsReads++;
+            settingsTag = response.Headers.ETag?.ToString();
+        }
+        else if (uri.Segments[^1] is "library" or "watch-progress" or "watched") Snapshots++;
         return response;
     }
 }

@@ -13,7 +13,7 @@ public class RemoteProfileSettings(ProfileSettings? value)
 
 public sealed record ProfileSettingsUpdate(ProfileSettings Preferences, IReadOnlyList<NextUpKey> HiddenNextUp);
 
-/// <summary>The remote document changed before any write was sent. A fresh merge can be attempted safely.</summary>
+/// <summary>The remote document changed and the proposed write was not applied. A fresh merge is safe.</summary>
 public sealed class SettingsChangedBeforeWriteException()
     : AccountException("Settings changed on another device. Sync again.");
 

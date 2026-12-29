@@ -220,7 +220,7 @@ public sealed partial class NativeAccountTests
             profile.PushWatchedAsync(1, Enumerable.Repeat(WatchedRow, 501).ToArray(), default));
         Assert.All(handler.Calls.Skip(4), c => Assert.Equal("GET", c.Method));
         handler.Reply(Profiles);
-        handler.Reply("""{"applied":0,"latest_event_id":10}""");
+        handler.Reply("""{"applied":2,"latest_event_id":10}""");
         await Assert.ThrowsAsync<HistorySyncException>(() => profile.PushProgressAsync(1, [ProgressRow], default));
         handler.Reply(Profiles);
         handler.Reply("""{"applied":2,"latest_event_id":10}""");

@@ -1,8 +1,6 @@
 using System.Buffers.Text;
 using System.Text.Json;
 using Nuvio.Application.Accounts;
-using Nuvio.Application.Library;
-using Nuvio.Application.Playback;
 using Nuvio.Domain.Accounts;
 
 namespace Nuvio.Infrastructure.Accounts;
@@ -70,8 +68,7 @@ public sealed partial class NativeAccountGateway
         public string Server => endpoint.Server;
         public bool IsRemembered => false;
         public bool IsLegacy => true;
-        public ILibraryRemote Library => throw LegacyReadOnly();
-        public IHistoryRemote History => throw LegacyReadOnly();
+        public IProfileSyncRemote? OpenProfileSync(AccountProfile profile) => null;
         public Task RememberAsync(CancellationToken ct) =>
             throw new AccountException("Turn off “Stay signed in on this PC” to use this legacy server.");
 

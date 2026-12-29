@@ -1,4 +1,6 @@
 using Nuvio.Application.Library;
+using Nuvio.Application.Playback;
+using Nuvio.Application.Settings;
 using Nuvio.Domain.Accounts;
 
 namespace Nuvio.Application.Accounts;
@@ -54,11 +56,14 @@ public interface IDeviceLink
 
 public readonly record struct PinVerification(bool Unlocked, long RetryAfterSeconds);
 
-public partial interface IAccountConnection : IAccountSession
+/// <summary>All synced resources share the same profile identity for the lifetime of an unlock.</summary>
+public interface IProfileSyncRemote : ILibraryRemote, IHistoryRemote, IProfileSettingsRemote;
+
+public interface IAccountConnection : IAccountSession
 {
     Task<IReadOnlyList<AccountProfile>> ProfilesAsync(CancellationToken ct);
     Task<PinVerification> VerifyPinAsync(int slot, string pin, CancellationToken ct);
-    ILibraryRemote Library { get; }
+    IProfileSyncRemote? OpenProfileSync(AccountProfile profile);
     Task RememberAsync(CancellationToken ct);
     Task DisconnectAsync(bool preserveRememberedSession, CancellationToken ct);
 }
