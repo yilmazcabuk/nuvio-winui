@@ -306,15 +306,23 @@ internal sealed partial class ProfileBrowser
             if (!await ConfigureAsync(forPlayback: true) || cancelled) return;
         }
         UpdateProviderHint(details);
-        var catalog = profile.Catalog.Current;
         if (!streams.CanSearch(details.Entry.Title, details.TmdbId))
         {
             if (CurrentPage is StreamsView) GoBack();
             return;
         }
+        ShowSources(details, selected, changeProvider);
+    }
 
+    private void ShowSources(DetailsView details, Episode? selected, bool changeProvider)
+    {
+        var catalog = profile.Catalog.Current;
         sources?.Cancel();
         var choices = new StreamsView(details.Entry, streams, details.TmdbId, selected, changeProvider);
+        // Details stays mounted. Direct resume can reach Streams before the logo finishes loading.
+        choices.SetTitleLogo(details.TitleLogo);
+        details.TitleLogoChanged += choices.SetTitleLogo;
+        choices.Unloaded += (_, _) => details.TitleLogoChanged -= choices.SetTitleLogo;
         sources = choices;
         choices.BackRequested += (_, _) => GoBack();
         choices.DownloadsRequested += ShowDownloads;

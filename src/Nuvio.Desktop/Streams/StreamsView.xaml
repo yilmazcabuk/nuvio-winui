@@ -35,7 +35,12 @@
                 <Border Background="{StaticResource BackdropScrim}" IsHitTestVisible="False"
                         CornerRadius="{StaticResource UtilityOverlayCorner}" Margin="-8"/>
                 <StackPanel Spacing="6">
-                    <TextBlock x:Name="Title" Style="{StaticResource CatalogHeading}" TextWrapping="Wrap" MaxLines="3" TextAlignment="Center"/>
+                    <Grid x:Name="TitleSlot">
+                        <TextBlock x:Name="Title" Style="{StaticResource CatalogHeading}" TextWrapping="Wrap" MaxLines="3"
+                                   TextAlignment="Center" VerticalAlignment="Center"/>
+                        <Image x:Name="TitleArtwork" Stretch="Uniform" MaxWidth="480" MaxHeight="120"
+                               HorizontalAlignment="Center" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw"/>
+                    </Grid>
                     <TextBlock x:Name="Subtitle" Style="{StaticResource ItemTitle}" TextAlignment="Center" Visibility="Collapsed"/>
                 </StackPanel>
             </Grid>

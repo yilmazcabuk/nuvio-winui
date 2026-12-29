@@ -25,7 +25,6 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
     private readonly SolidColorBrush scrim = (SolidColorBrush)App.Current.Resources["BackdropScrim"];
     private long colorCallback;
     private int backdropVersion;
-    private bool logoReady;
     private string metadata = "";
     private bool _expanded;
     private bool needsProvider;
@@ -37,6 +36,8 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
     public event Action<bool>? WatchedRequested;
     public event Action<bool>? HiddenRequested;
     internal LibraryEntry Entry { get; private set; }
+    internal ImageSource? TitleLogo => scrim.Color.A == 0 ? TitleArtwork.Picture : null;
+    internal event Action<ImageSource?>? TitleLogoChanged;
 
     internal DetailsView(LibraryEntry entry, bool editable, DetailService? service = null, ProfileSettings? preferences = null)
     {
@@ -53,11 +54,8 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
             UpdateSupplementGradient(false);
             Backdrop.PictureChanged += UpdateSupplementGradient;
         }
-        TitleArtwork.PictureChanged += ready =>
-        {
-            logoReady = ready;
-            UpdateArtworkVisibility();
-        };
+        TitleArtwork.LoadWith(this);
+        TitleArtwork.PictureChanged += _ => UpdateArtworkVisibility();
         Synopsis.IsTextTrimmedChanged += (_, _) => RefreshExpandButton();
         ApplyTitle();
         Unloaded += (_, _) =>
@@ -130,9 +128,10 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
     {
         SupplementGradient.Opacity = scrim.Color.A == 0 ? 1 : 0;
         // Keep the text as the accessible heading and measure both states so a late logo never moves the actions.
-        var useLogo = logoReady && scrim.Color.A == 0;
-        Heading.Opacity = useLogo ? 0 : 1;
-        TitleArtwork.Opacity = useLogo ? 1 : 0;
+        var logo = TitleLogo;
+        Heading.Opacity = logo == null ? 1 : 0;
+        TitleArtwork.Opacity = logo == null ? 0 : 1;
+        TitleLogoChanged?.Invoke(logo);
     }
 
     internal void UpdateEntry(LibraryEntry entry)

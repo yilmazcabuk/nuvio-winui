@@ -66,6 +66,7 @@ public sealed partial class CoverImage : UserControl
 
     // A wordmark must fit the slot without cropping. Other artwork fills the card.
     public bool FitToBounds { get; set; }
+    internal ImageSource? Picture => _image.Source;
     public event Action<bool>? PictureChanged;
 
     // Home and Details sample the displayed artwork underneath
@@ -107,6 +108,8 @@ public sealed partial class CoverImage : UserControl
 
     private static readonly SemaphoreSlim PendingLoads = new(6);
     private readonly Image _image = new() { Stretch = Stretch.UniformToFill };
+    private FrameworkElement? _loadOwner;
+    private bool CanLoad => (_loadOwner ?? this).IsLoaded;
     private CancellationTokenSource? _request;
     private bool queued;
 
@@ -118,20 +121,34 @@ public sealed partial class CoverImage : UserControl
         HorizontalContentAlignment = HorizontalAlignment.Stretch;
         VerticalContentAlignment = VerticalAlignment.Stretch;
         Content = _image;
-        Loaded += (_, _) => LoadImage();
-        Unloaded += (_, _) => Reset();
+        Loaded += StartLoading;
+        Unloaded += StopLoading;
     }
+
+    // A page can share a picture even if WinUI defers loading its collapsed visual subtree.
+    internal void LoadWith(FrameworkElement owner)
+    {
+        var previous = _loadOwner ?? this;
+        previous.Loaded -= StartLoading;
+        previous.Unloaded -= StopLoading;
+        _loadOwner = owner;
+        owner.Loaded += StartLoading;
+        owner.Unloaded += StopLoading;
+    }
+
+    private void StartLoading(object sender, RoutedEventArgs args) => LoadImage();
+    private void StopLoading(object sender, RoutedEventArgs args) => Reset();
 
     private static void SourceChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
         var cover = (CoverImage)sender;
         cover.Reset();
-        if (!cover.IsLoaded || cover.queued) return;
+        if (!cover.CanLoad || cover.queued) return;
         // Read path and spoiler policy together after all bindings on a recycled card have settled.
         cover.queued = cover.DispatcherQueue.TryEnqueue(() =>
         {
             cover.queued = false;
-            if (cover.IsLoaded) cover.LoadImage();
+            if (cover.CanLoad) cover.LoadImage();
         });
     }
 
@@ -153,7 +170,7 @@ public sealed partial class CoverImage : UserControl
         var obscure = Obscure;
         var server = BuiltInServer;
         var landscape = local || server != null ? null : Landscape;
-        if (!IsLoaded || landscape == null && string.IsNullOrWhiteSpace(path)) return;
+        if (!CanLoad || landscape == null && string.IsNullOrWhiteSpace(path)) return;
 
         using var request = new CancellationTokenSource();
         _request = request;
@@ -166,7 +183,7 @@ public sealed partial class CoverImage : UserControl
                 var picture = landscape == null
                     ? await DecodeAsync(path!, local, server, width, obscure, request.Token)
                     : await DecodeLandscapeAsync(landscape, width, obscure, request.Token);
-                if (!ReferenceEquals(request, _request) || !IsLoaded) return;
+                if (!ReferenceEquals(request, _request) || !CanLoad) return;
                 var portrait = landscape != null && picture is { PixelWidth: > 0 } && picture.PixelWidth < picture.PixelHeight;
                 if (picture is not { PixelWidth: > 0, PixelHeight: > 0 }) return;
                 _image.Stretch = portrait || FitToBounds ? Stretch.Uniform : Stretch.UniformToFill;

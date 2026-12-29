@@ -10,6 +10,7 @@ using Nuvio.Desktop.Details;
 using Nuvio.Desktop.Settings;
 using Nuvio.Domain.Settings;
 using Nuvio.Domain.Playback;
+using Nuvio.Windows.Artwork;
 using global::Windows.UI.ViewManagement;
 
 namespace Nuvio.Desktop.Home;
@@ -132,6 +133,8 @@ internal sealed partial class ProfileBrowser
                 "Closing setup keeps the title and returns focus to Play");
             host.GoBack();
 
+            await host.CheckStreamsArtworkAsync(Check);
+
             var catalog = new ProfileCatalog(profile.Catalog.Streams, new Saved());
             await catalog.RestoreAsync();
             var dialog = new ProviderDialog(catalog, null, default) { XamlRoot = root.XamlRoot };
@@ -205,6 +208,53 @@ internal sealed partial class ProfileBrowser
         {
             if (!passed) throw new InvalidOperationException(message);
             results.Add(message);
+        }
+    }
+
+    private async Task CheckStreamsArtworkAsync(Action<bool, string> check)
+    {
+        var assets = Path.Combine(AppContext.BaseDirectory, "Assets");
+        CoverSource.AllowCatalogDirectory(assets);
+        try
+        {
+            var title = new Domain.Accounts.LibraryTitle("series-fixture", "series", "Test series")
+                { Logo = new Uri(Path.Combine(assets, "Wordmark.png")).AbsoluteUri };
+            var details = new DetailsView(new(title, null, null), true);
+            ShowOverlay(details);
+            // Direct resume can hide Details before its first image finishes decoding.
+            ShowSources(details, new("two", 2, 7, "Game On"), false);
+            var view = sources!;
+            var artwork = (Image)view.FindName("TitleArtwork");
+            var caption = (TextBlock)view.FindName("Title");
+            var episode = (TextBlock)view.FindName("Subtitle");
+            check(caption.Opacity == 1 && caption.Text == title.Name, "Streams keeps the title while artwork loads");
+            var contrast = ProfileAppearance.Contrast.HighContrast;
+            for (var i = 0; i < 120 && (!view.IsLoaded || !contrast && artwork.Source == null); i++) await Task.Delay(25);
+            view.UpdateLayout();
+            check(ReferenceEquals(artwork.Source, details.TitleLogo) && (contrast || artwork.Source != null) &&
+                caption.Opacity == (contrast ? 1 : 0) && episode.Visibility == Visibility.Visible && episode.Text.Contains("Game On"),
+                "Direct resume shares the Details logo and retains the episode caption");
+            view.GoBack();
+            view.UpdateLayout();
+            check(episode.Visibility == Visibility.Collapsed && ReferenceEquals(artwork.Source, details.TitleLogo),
+                "Change episode keeps the series artwork");
+            view.Width = 400;
+            view.UpdateLayout();
+            var panel = (Grid)view.FindName("Panel");
+            var top = panel.TransformToVisual(view).TransformPoint(default).Y;
+            check(contrast || artwork.ActualHeight is > 0 and <= 44 && artwork.ActualWidth <= view.ActualWidth,
+                "The logo fits the compact episode header");
+            ProfileAppearance.ApplyContrast(_ => Microsoft.UI.Colors.Black);
+            view.UpdateLayout();
+            check(artwork.Source == null && caption.Opacity == 1 &&
+                Math.Abs(panel.TransformToVisual(view).TransformPoint(default).Y - top) < 1,
+                "High contrast restores the series name without moving the episode list");
+        }
+        finally
+        {
+            ProfileAppearance.Reset();
+            CoverSource.AllowCatalogDirectory(null);
+            ShowFeed();
         }
     }
 

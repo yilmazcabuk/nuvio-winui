@@ -91,6 +91,12 @@ public sealed partial class StreamsView : UserControl, IBackTarget, ITitleBarSea
 
     private bool ChoosingEpisode => _labels.IsSeries && _episode == null;
 
+    internal void SetTitleLogo(ImageSource? logo)
+    {
+        TitleArtwork.Source = logo;
+        Title.Opacity = logo == null ? 1 : 0;
+    }
+
     internal void UpdateEntry(LibraryEntry entry)
     {
         var previous = WatchIcon.Glyph;
@@ -351,6 +357,10 @@ public sealed partial class StreamsView : UserControl, IBackTarget, ITitleBarSea
         Info.Margin = narrow ? new Thickness(18, 8, 18, 8) : new Thickness(24, 0, 24, 0);
         Title.FontSize = DesignMetrics.Size(narrow ? "CompactPageHeadingSize" : "CatalogHeadingSize");
         Title.MaxLines = narrow ? 1 : 3;
+        // Reserve the compact header so a late logo cannot move the list under the pointer.
+        TitleArtwork.HorizontalAlignment = narrow ? HorizontalAlignment.Left : HorizontalAlignment.Center;
+        TitleArtwork.MaxHeight = narrow ? 44 : args.NewSize.Height < 460 ? 72 : 120;
+        TitleSlot.MinHeight = narrow ? TitleArtwork.MaxHeight : 0;
         Subtitle.FontSize = narrow ? 14 : 19;
         Subtitle.MaxLines = narrow ? 1 : 2;
         Title.TextAlignment = Subtitle.TextAlignment = narrow ? TextAlignment.Left : TextAlignment.Center;

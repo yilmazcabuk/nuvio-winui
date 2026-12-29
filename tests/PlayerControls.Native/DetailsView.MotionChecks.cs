@@ -137,10 +137,10 @@ public sealed partial class DetailsView
             double PlayTop() => Play.TransformToVisual(Info).TransformPoint(default).Y;
             var top = PlayTop();
             check(Heading.Opacity == 1 && TitleArtwork.Opacity == 0, "The title stays readable while its logo loads");
-            for (var i = 0; i < 100 && !logoReady; i++) await Task.Delay(25);
+            for (var i = 0; i < 100 && TitleArtwork.Picture == null; i++) await Task.Delay(25);
             UpdateLayout();
             var contrast = ProfileAppearance.Contrast.HighContrast;
-            check(logoReady && TitleArtwork.ActualHeight > 0 && TitleArtwork.Opacity == (contrast ? 0 : 1) &&
+            check(TitleArtwork.Picture != null && TitleArtwork.ActualHeight > 0 && TitleArtwork.Opacity == (contrast ? 0 : 1) &&
                 Heading.Text == title.Name && Heading.Opacity == (contrast ? 1 : 0) && Math.Abs(PlayTop() - top) < 1,
                 "A decoded logo preserves the heading and playback position");
             bool Tinted() => ((RadialGradientBrush)PrimaryGlow.Background).GradientStops[0].Color != fallback;
@@ -168,7 +168,7 @@ public sealed partial class DetailsView
             await Task.Delay(80);
             check(!Tinted() && SupplementGradient.Opacity == (contrast ? 0 : 1),
                 "Removing the backdrop restores the default information gradient");
-            check(!logoReady && Heading.Opacity == 1 && TitleArtwork.Opacity == 0,
+            check(TitleArtwork.Picture == null && Heading.Opacity == 1 && TitleArtwork.Opacity == 0,
                 "An unavailable replacement logo restores the text heading");
             var local = new DetailsView(new(artwork, new(@"C:\local.mp4", title.Name), null), true);
             check(local.TitleArtwork.SourcePath == null && local.Heading.Opacity == 1,
