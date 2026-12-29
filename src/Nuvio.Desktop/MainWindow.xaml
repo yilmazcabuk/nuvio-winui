@@ -31,7 +31,7 @@
         <Button x:Name="TitleBarBack" Visibility="Collapsed" Width="48"
                 HorizontalAlignment="Left" VerticalAlignment="Top" AllowFocusOnInteraction="False"
                 IsEnabled="{Binding IsEnabled, ElementName=Overlay}"
-                Style="{StaticResource SubtleButtonStyle}" CornerRadius="0" Padding="0" BorderThickness="0"
+                Style="{StaticResource SubtleAction}" CornerRadius="{StaticResource IconCorner}" Padding="0"
                 Click="GoBack" AutomationProperties.AutomationId="TitleBarBack"
                 AutomationProperties.Name="{loc:Label Key=ActionBack}" ToolTipService.ToolTip="{loc:Label Key=ActionBack}">
             <FontIcon Glyph="&#xE830;" FontSize="16" IsTextScaleFactorEnabled="False" MirroredWhenRightToLeft="True"/>

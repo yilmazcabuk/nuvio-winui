@@ -16,6 +16,7 @@ Choose a profile theme, toggle pure black, edit the sample title or open the det
 | Sign-in | [Split view](reference/winui/welcome-sign-in.png) | [Single column](reference/winui/welcome-sign-in-compact.png) |
 | Guest Home | [Inline actions](reference/winui/welcome-home.png) | [Stacked actions](reference/winui/welcome-home-compact.png) |
 | Featured Home | [Warm](reference/winui/featured-eclipse.png) · [Cool](reference/winui/featured-lagoon.png) | [Compact pager](reference/winui/featured-eclipse-compact.png) |
+| Cinematic navigation | [Top bar](reference/winui/navigation-top.png) · [Side rail](reference/winui/navigation-side.png) | [Icon tabs](reference/winui/library-filters-compact.png) |
 | Settings | [Sidebar](reference/winui/settings-sections.png) | [Section picker](reference/winui/settings-sections-compact.png) |
 | Library | [Filter labels](reference/winui/library-filters.png) | [Filter markers](reference/winui/library-filters-compact.png) |
 
@@ -27,7 +28,9 @@ Choose a profile theme, toggle pure black, edit the sample title or open the det
 | --- | --- |
 | [Theme.xaml](../src/Nuvio.Desktop/Theme.xaml) | Default brushes, font files, sizing, spacing, padding and corners |
 | [Typography.xaml](../src/Nuvio.Desktop/Design/Typography.xaml) | Text hierarchy, line limits, heading levels and validation messages |
-| [Controls.xaml](../src/Nuvio.Desktop/Design/Controls.xaml) | Native interaction states, actions, icons, editors, checkboxes, switches and list items |
+| [Controls.xaml](../src/Nuvio.Desktop/Design/Controls.xaml) | Shared Cinematic button template, actions, icons, editors and list items |
+| [SelectionControls.xaml](../src/Nuvio.Desktop/Design/SelectionControls.xaml) | Checkbox, switch, drag thumb and state transitions |
+| [SearchField.xaml](../src/Nuvio.Desktop/Design/SearchField.xaml) | Editor, icon and focus halo scoped to title bar and subtitle searches |
 | [Surfaces.xaml](../src/Nuvio.Desktop/Design/Surfaces.xaml) | Pages, dialogs, cards, settings rows, separators and empty states |
 | [Media.xaml](../src/Nuvio.Desktop/Design/Media.xaml) | Welcome scenes, featured titles, synopsis, metadata, cover art, progress and playback controls |
 | [AuthFields.xaml](../src/Nuvio.Desktop/Accounts/AuthFields.xaml) | Account actions, sign-in and server address editors with native editing and placeholder parts |
@@ -54,8 +57,9 @@ In code, use `DesignMetrics.Style("DialogTextBox")` for a generated field and `D
 
 - At 900 units and wider, [sign-in](../src/Nuvio.Desktop/Accounts/SignInView.xaml) pairs a `WelcomeScene` illustration with a form up to 384 units wide. Below that breakpoint the wordmark moves beside the server picker. Keep all account actions inside the scrollable form so a short window or a translated message can add height.
 - On [Guest Home](../src/Nuvio.Desktop/Home/HomeView.xaml), place the actions beside one another when the area beyond the sidebar is at least 820 units wide. For a narrower area, stack the actions and move the horizon up. Use `WelcomeShade` for text at the leading edge, `WelcomeCaptionShade` for a caption along the bottom and `WelcomeCompactShade` when there is less room for artwork. The template uses its bottom padding to reserve space under the image and paints `BackdropScrim` last for contrast themes.
-- [Navigation](../src/Nuvio.Desktop/Home/HomeView.Navigation.cs) centers Home, Discover and Library between the wordmark and fullscreen. Reserve equal space at both ends. Measure all three localized labels at the current Windows text scale and switch to icons together if the longest label cannot fit. The mark stays left-to-right in mirrored layouts. On Home, a gradient keeps the tabs readable over artwork. As the feed scrolls, the header and title bar become opaque together.
-- The sidebar preference applies at 768 units wide and 240 units tall or larger. In smaller windows, the same buttons move into the top row and Settings stays available from Profile. A filled icon and an accent marker identify the current destination. Use `ChoiceButton.SetSelection` to expose that selection to assistive technology.
+- [Navigation](../src/Nuvio.Desktop/Home/HomeView.Navigation.cs) measures all three translated destinations at the current Windows text scale. At 960 units and wider, the top bar fits search and Profile beside the tabs when at least 280 units remain for editing. A release notice, large text or a narrower window moves search to the caption area. Tabs then center under the field and switch to icons together when labels no longer fit.
+- The [shell](../src/Nuvio.Desktop/Integration/MainWindow.TitleBar.cs) keeps one editor across browsing destinations. Only controls inside the native caption need passthrough rectangles. Ctrl+F focuses search, and the shortcut hint yields to the caret and native Clear button. A modal uses its own editor so the browsing query survives a Settings search.
+- The side rail applies at 768 units wide and 240 units tall or larger. Settings and fullscreen sit below the three destinations, clear of scrolling shelf actions. Smaller windows use the top row and keep Settings available from Profile. A filled icon and a moving highlight identify the current destination. Use `ChoiceButton.SetSelection` to expose that selection to assistive technology.
 - Give each filter a marker and an accessible label with its current value even when the toolbar has room for icons alone. [Settings](../src/Nuvio.Desktop/Settings/SettingsDialog.xaml) reuses one localized icon and label template for the sidebar and compact picker.
 
 <details>
@@ -71,7 +75,7 @@ Generated [Dusk.png](../src/Nuvio.Desktop/Assets/Dusk.png) with the built-in ima
 
 [ArtworkGlow](../src/Nuvio.Desktop/Artwork/ArtworkGlow.cs) adds soft radial gradients behind the text and controls. Sign-in and Guest Home use fixed indigo, rose and blue tones picked for the bundled Dusk illustration. On a wide sign-in screen, `SignInEdge` blends the landscape into the form background.
 
-Featured Home samples the displayed banner, fallback poster or local thumbnail once it is visible. [ArtworkPalette](../src/Nuvio.Windows/Artwork/ArtworkPalette.cs) groups similar hues and selects a dominant color and a second tint. Compare the gold and plum in [The Last Eclipse](reference/winui/featured-eclipse.png) with the teal and blue in [A Blue Horizon](reference/winui/featured-lagoon.png). Missing and neutral images keep the regular shading. The sample comes from the decoded image, so it requires no extra download. Keep the profile accent on controls and keep the tint off playing trailers.
+Featured Home samples the displayed banner, fallback poster or local thumbnail once it is visible. [ArtworkPalette](../src/Nuvio.Windows/Artwork/ArtworkPalette.cs) groups similar hues and selects a dominant color and a second tint. Compare the gold and plum in [The Last Eclipse](reference/winui/featured-eclipse.png) with the teal and blue in [A Blue Horizon](reference/winui/featured-lagoon.png). Home and Details reuse these samples to color media actions, selected navigation and search focus. The controls return to the profile accent when artwork is missing, neutral or out of view. Settings, account actions and player controls keep the profile palette.
 
 The compositor moves each gradient up to 38 units horizontally and 22 vertically over a 16–22 second loop. Featured colors fade over 400 ms. Stop the drift when Home is covered or the feature scrolls out of view. Reduced motion keeps the colors still and switches palettes immediately. A Windows contrast theme hides the gradients.
 
@@ -83,6 +87,9 @@ The compositor moves each gradient up to 38 units horizontally and 22 vertically
 | `FieldSurface`, `FineBorder`, `DividerBrush` | Translucent control fill, control outline and quieter row divider |
 | `PrimaryText`, `SecondaryText`, `MutedText` | Main label, supporting text and lower-emphasis information |
 | `Accent` with `AccentForeground` | Primary action and its label or glyph |
+| `CinematicAccent` with `CinematicInk` | Artwork-aware action and its contrasting label or glyph |
+| `CinematicSurface`, `CinematicStroke` | Translucent backing and rim for search, navigation and controls over artwork |
+| `CinematicTint`, `CinematicEdge` | Selection fill, outline and search focus halo |
 | `Selection` with `SelectionForeground` | Selected day, tab or badge |
 | `SelectionTint` | Subtle background using the profile accent at 12% opacity. Pair it with a marker, rail or check. |
 | `ErrorText` | A readable explanation of the failure. `ErrorMessage` also requests a polite announcement. |
@@ -111,10 +118,14 @@ All sizes are WinUI effective pixels. Windows handles monitor DPI. Use the bundl
 
 - Use `SpaceXS`, `SpaceS`, `SpaceM`, `SpaceL`, `SpaceXL` and `SpaceXXL` for 4, 8, 12, 16, 20 and 24 units. `PagePadding` is 20 horizontally and 12 vertically. `CardPadding` is 16 and 12.
 - Media page gutters start at 16 and increase to 24, 28 and 32 when width reaches 768, 1024 and 1440. Use `DesignMetrics.PageGutter(width)`. The shell owns caption insets.
-- Use `UtilityCorner` (4) for controls, `UtilityOverlayCorner` (8) for dialogs and cards and `MediaCorner` (12) for cover art. Round buttons use a radius that matches half their height.
+- Use `ActionCorner` (13) for buttons, `UtilityCorner` (4) for ordinary fields, `UtilityOverlayCorner` (8) for dialogs and cards and `MediaCorner` (12) for cover art. Round buttons use a radius that matches half their height.
 - Follow [DesktopMotion](../src/Nuvio.Desktop/DesktopMotion.cs) for transitions. Fast, normal and slow are 150, 220 and 400 ms. Lay out the final state first. Honor both the system and app reduced-motion preferences. Keep the hit target stationary during hover effects.
 
 ### Actions and states
+
+Build local button styles on `CinematicButton` or `SubtleAction`. The hit target and focus outline stay fixed while the face compresses on press. The hover layer uses the button's own foreground, preserving the distinction between primary and secondary actions. [MotionStateManager](../src/Nuvio.Desktop/Design/MotionStateManager.cs) applies state changes immediately when motion is reduced.
+
+`DialogCheck` wraps long labels and supports checked, unchecked, indeterminate and disabled states. `SettingsSwitch` displays a 48 × 28 track within a 40-unit target. Use `CinematicSwitch` when a native header and localized on/off text belong inside the control.
 
 | Pattern | When to use it |
 | --- | --- |
@@ -136,5 +147,7 @@ Run `./tools/Show-DesignSystem.ps1 -Check -Screens` to check the gallery and ren
 
 - `-Check` captures the gallery up to 1120 units wide and at 420. The palette controls move under the title and the swatches reflow into four or two columns as the window narrows.
 - `-Screens` uses an isolated guest and the [offline catalog](../tests/VisualFixtures/films.json). It captures sign-in, Guest Home, Settings, populated Home and a filtered Library at 1200 × 780 and 420 × 700 in `design-screens/`. Compare `home-1200.png` and `home-lagoon-1200.png` to check the change in color. The host checks the gradient states and verifies that the welcome controls fit at the reference text size. The images show the WinUI content without the window frame or title bar. Review them at the current display scale before updating references.
+
+The additional `navigation-top-1200.png` and `navigation-side-1200.png` captures include the production search and profile controls with space reserved for the window caption. Compare them on the same artwork to check alignment and accent colors.
 
 Run `dotnet test tests/Nuvio.Tests -c Release` for the regression suite. Use the [native interaction checks](windows-design-verification.md#repeating-the-checks) and [dialog matrix](design-checks.md#repeat-the-dialog-checks) for navigation, long labels and right-to-left layouts. Check keyboard focus, Narrator, actual Windows contrast switching, text scaling and mixed-DPI displays on the target machine.

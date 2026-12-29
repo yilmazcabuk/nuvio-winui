@@ -176,6 +176,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
 
     internal void SetCovered(bool value)
     {
+        if (!covered && value) ProfileAppearance.SetArtworkAccent(null);
         covered = value;
         if (covered) { StopPreview(); DismissResume(); }
         else
@@ -203,7 +204,16 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         HeroGlow.Active = ShowingHome && model.Populated == Visibility.Visible &&
             Feed.VerticalOffset < Hero.Height && HeroGlow.Opacity > 0;
         GuestGlow.Active = ShowingHome && model.Empty == Visibility.Visible;
+        UpdateControlAccent();
         if (HeroGlow.Active && palettePending) SampleHeroPalette();
+    }
+
+    private void UpdateControlAccent()
+    {
+        // A covered feed can still receive a decode while another page owns the caption.
+        if (covered || !IsLoaded) return;
+        ProfileAppearance.SetArtworkAccent(GuestGlow.Active ? 0x8D50E9 : HeroGlow.Active ? HeroGlow.Palette?.Primary : null,
+            transition: HeroGlow.Active);
     }
 
     private void UpdateHero()
@@ -357,10 +367,10 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
 
     private void UpdatePagerVisibility()
     {
-        // The pager scrolls with the hero, while the fullscreen button stays in place.
+        // Let the pager scroll up to the top bar. The side rail stays outside the feed.
         var top = Hero.Height - Feed.VerticalOffset - Dots.Margin.Bottom - pagerHeight;
         var compact = ActualWidth - (UsesSidebar ? SidebarWidth : 0) < FullPagerWidth;
-        var visible = !compact && top >= Full.Margin.Top + Full.Height;
+        var visible = !compact && top >= (UsesSidebar ? 0 : HeaderHeight);
         var visibility = visible ? Visibility.Visible : Visibility.Collapsed;
         if (Dots.Visibility != visibility) Dots.Visibility = visibility;
         CompactPager.Visibility = compact && Dots.Children.Count > 1 ? Visibility.Visible : Visibility.Collapsed;

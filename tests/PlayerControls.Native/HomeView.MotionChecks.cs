@@ -57,7 +57,8 @@ public sealed partial class HomeView
             home.UpdateLayout();
             model.BeginProfileLoad();
             Check(model.RefreshingTitles && !model.WaitingForTitles && model.Empty == Visibility.Collapsed &&
-                home.ViewDetails.Background == Brush("Accent"), "Cached titles remain visible with progress and a primary Details action");
+                home.ViewDetails.Background == Brush("CinematicAccent") && home.ViewDetails.Foreground == Brush("CinematicInk"),
+                "Cached titles remain visible with progress and a matching primary Details action");
             model.EndProfileLoad(false);
             home.SelectFeatured(1);
             Check((home.PreviousImage.Source != null) == DesktopMotion.Enabled, "Only an animated change keeps an outgoing frame");
@@ -152,7 +153,8 @@ public sealed partial class HomeView
             home.SelectFeatured(0);
             LaunchMark.Show(root);
             Check(home.pagerMotion == null && home.PreviousImage.Source == null && !home.rotation.IsEnabled &&
-                root.Children.Count == 2 && home.SelectionOffset.Y == -84,
+                root.Children.Count == 2 && home.UsesSidebar && home.selectionMotion == null &&
+                home.SelectionOffset.Y == 0 && home.SelectionMarker.Height == home.HomeTab.Height,
                 "Reduced motion skips the intro, sidebar travel, paging and rotation");
             DesktopMotion.Reduced = false;
             var progress = new ProgressBar { Minimum = 0, Maximum = 100 };

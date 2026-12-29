@@ -37,6 +37,8 @@ public sealed class TitleBarLayout : ObservableObject
         return true;
     }
 
+    internal static double SearchHeight(double textScale) => Math.Max(42, Math.Ceiling(12 + 20 * textScale));
+
     internal static (double X, double Y, double Width, bool Below) PlaceSearch(
         double window, double start, double end, double captionHeight, double fieldHeight)
     {

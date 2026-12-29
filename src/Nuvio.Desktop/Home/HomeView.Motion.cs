@@ -98,6 +98,7 @@ public sealed partial class HomeView
         if (!ready)
         {
             HeroGlow.SetArtwork(null);
+            UpdateControlAccent();
             return;
         }
         // CoverImage rejects stale decodes. A slow or missing poster must never hold up the text.
@@ -114,7 +115,9 @@ public sealed partial class HomeView
         var version = pictureVersion;
         // Ignore GPU readbacks from an earlier selection, including rapid reversals.
         var palette = await HeroImage.SamplePaletteAsync();
-        if (version == pictureVersion && IsLoaded) HeroGlow.SetArtwork(palette);
+        if (version != pictureVersion || !IsLoaded) return;
+        HeroGlow.SetArtwork(palette);
+        UpdateControlAccent();
     }
 
     private void UpdatePager()
@@ -135,7 +138,7 @@ public sealed partial class HomeView
             var selected = model.SelectedIndex == index;
             var width = selected ? 32 : 8;
             var opacity = selected || contrast ? 1 : .46;
-            pill.Background = Brush(selected && !contrast ? "Accent" : "PrimaryText");
+            pill.Background = Brush(selected && !contrast ? "CinematicAccent" : "PrimaryText");
             if (ShowingHome && DesktopMotion.Enabled && pill.ActualWidth > 0 && pill.ActualWidth != width)
             {
                 DesktopMotion.Tween(transition, pill, "Width", pill.ActualWidth, width, DesktopMotion.Slow, dependent: true);

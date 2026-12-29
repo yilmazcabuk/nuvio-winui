@@ -81,12 +81,19 @@ internal static class DesignScreens
 
                     // The initial decode may have happened in a compact window. Compare hues, not exact pixels.
                     var eclipse = glow.Palette ?? throw new InvalidOperationException("Eclipse artwork has no palette.");
+                    var action = (Button)page.FindName("ViewDetails");
+                    var accent = (SolidColorBrush)action.Background;
+                    var profileAccent = (SolidColorBrush)App.Current.Resources["Accent"];
+                    await Check(() => accent.Color.R > accent.Color.B, "The featured button follows the warm backdrop");
                     model.Select(1);
                     model.Select(2);
                     model.Select(3);
                     await Check(() => glow.Palette is { } sea && sea != eclipse &&
                         (sea.Primary >> 8 & 255) > (sea.Primary >> 16), "Rapid selection settles on the cool lagoon palette");
+                    await Check(() => accent.Color.G > accent.Color.R && action.Background == accent,
+                        "The same button follows the latest artwork after rapid selection");
                     await Save("home-lagoon", 1200, root);
+                    await CaptureNavigation();
                     try
                     {
                         DesktopMotion.Reduced = false;
@@ -100,6 +107,7 @@ internal static class DesignScreens
                     finally { DesktopMotion.Reduced = true; }
 
                     page.SetCovered(true);
+                    await Check(() => accent.Color.Equals(profileAccent.Color), "Covered Home releases the artwork accent");
                     model.Select(3);
                     await Check(() => hero.CopyPictureTo(probe) && glow.Palette == null && !glow.IsDrifting,
                         "Covered Home defers sampling a new picture");
@@ -111,10 +119,62 @@ internal static class DesignScreens
                         glow.Palette is { } sun && (sun.Primary >> 16) > (sun.Primary & 255),
                         "Reduced motion switches palettes without a fade");
                 });
+                async Task CaptureNavigation()
+                {
+                    // Use the production search and profile controls, reserving the shell's caption inset.
+                    var caption = (TitleBarLayout)App.Current.Resources["TitleBarLayout"];
+                    var settings = profile.Settings.Current;
+                    var search = new TitleBarSearchBox
+                    {
+                        Height = TitleBarLayout.SearchHeight(DesktopMotion.SystemSettings.TextScaleFactor),
+                        Width = 480, HorizontalAlignment = HorizontalAlignment.Center
+                    };
+                    search.SetTarget(page);
+                    search.Margin = new Thickness(0, (48 - search.Height) / 2, 0, 0);
+                    page.Avatar.HorizontalAlignment = HorizontalAlignment.Right;
+                    page.Avatar.VerticalAlignment = VerticalAlignment.Top;
+                    page.Avatar.Margin = new Thickness(0, 0, 24, 0);
+                    root.Children.Add(search);
+                    root.Children.Add(page.Avatar);
+                    caption.SetHeight(48);
+                    page.Margin = caption.Inset;
+                    try
+                    {
+                        await Task.Delay(250);
+                        var slot = page.HeaderSearch ?? throw new InvalidOperationException("No desktop search slot.");
+                        search.HorizontalAlignment = HorizontalAlignment.Left;
+                        search.Width = slot.Width;
+                        search.Margin = new Thickness(slot.X, caption.Inset.Top + slot.CenterY - search.Height / 2, 0, 0);
+                        page.Avatar.Margin = new Thickness(0, caption.Inset.Top + slot.CenterY - page.Avatar.Height / 2, slot.ProfileInset, 0);
+                        page.UpdateLayout();
+                        await Save("navigation-top", 1200, root);
+                        await profile.Settings.SaveAsync(settings with { DesktopNavigation = DesktopNavigationLayout.Sidebar });
+                        model.ApplySettings();
+                        await Check(() => ((StackPanel)page.FindName("Tabs")).Orientation == Orientation.Vertical,
+                            "The same populated feed can move its controls into the side rail");
+                        search.HorizontalAlignment = HorizontalAlignment.Center;
+                        search.Width = 480;
+                        search.Margin = new Thickness(0, (48 - search.Height) / 2, 0, 0);
+                        page.Avatar.Margin = new Thickness(0, 0, 24, 0);
+                        await Task.Delay(250);
+                        await Save("navigation-side", 1200, root);
+                    }
+                    finally
+                    {
+                        search.SetTarget(null);
+                        root.Children.Remove(search);
+                        root.Children.Remove(page.Avatar);
+                        caption.SetHeight(0);
+                        page.Margin = caption.Inset;
+                        await profile.Settings.SaveAsync(settings);
+                        model.ApplySettings();
+                    }
+                }
                 if (titles.Count != 0)
                 {
                     hero.Landscape = null;
-                    await Check(() => glow.Palette == null && glow.Children.Count == 0 && !glow.IsDrifting,
+                    await Check(() => glow.Palette == null && glow.Children.Count == 0 && !glow.IsDrifting &&
+                        ((SolidColorBrush)App.Current.Resources["CinematicAccent"]).Color.Equals(((SolidColorBrush)App.Current.Resources["Accent"]).Color),
                         "Missing artwork clears the featured tint");
                     var tab = new ButtonAutomationPeer((Button)page.FindName("LibraryTab"));
                     ((IInvokeProvider)tab.GetPattern(PatternInterface.Invoke)).Invoke();
@@ -173,7 +233,7 @@ internal static class DesignScreens
             finally
             {
                 DesktopMotion.Reduced = true;
-                ProfileAppearance.Reset();
+                ProfileAppearance.Apply(new());
             }
             await Check(() => glow.Visibility == Visibility.Visible && !glow.IsDrifting, $"{glow.Name} restores the static gradient");
         }

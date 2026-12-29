@@ -57,6 +57,7 @@ public sealed partial class SubtitleMenu
             button = new Button();
             AutomationProperties.SetName(button, name);
         }
+        button.Style = DesignMetrics.Style("SubtleAction");
         button.Content = content;
         button.HorizontalAlignment = button.HorizontalContentAlignment = HorizontalAlignment.Stretch;
         button.Padding = new(10, 8, 12, 8);

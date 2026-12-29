@@ -6,14 +6,11 @@
     Style="{StaticResource NuvioPage}"
     IsTabStop="True" Loaded="EnterView" Unloaded="LeaveView" PreviewKeyDown="Navigate" PointerPressed="MouseBack">
     <UserControl.Resources>
-        <Style x:Key="ConnectProvider" TargetType="Button">
-            <Setter Property="Background" Value="Transparent"/>
+        <Style x:Key="ConnectProvider" TargetType="Button" BasedOn="{StaticResource SubtleAction}">
             <Setter Property="HorizontalAlignment" Value="Stretch"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Setter Property="MinHeight" Value="74"/>
             <Setter Property="Padding" Value="20,12"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="CornerRadius" Value="{StaticResource UtilityCorner}"/>
             <Setter Property="FontFamily" Value="{StaticResource BodyFace}"/>
         </Style>
         <Style x:Key="ProviderIcon" TargetType="Border" BasedOn="{StaticResource PosterTile}">

@@ -16,15 +16,13 @@ public sealed partial class TitleBarSearchBox : UserControl
     public TitleBarSearchBox()
     {
         InitializeComponent();
+        SearchField.TrackFocus(Query, FocusHalo, Magnifier);
         hint.FontFamily = Query.FontFamily;
         hint.FontSize = Query.FontSize;
     }
 
     private void Resize(object sender, SizeChangedEventArgs args)
     {
-        var compact = args.NewSize.Width < 160;
-        Magnifier.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
-        Query.Padding = new Thickness(compact ? 12 : 36, 5, 12, 5);
         UpdateHint(args.NewSize.Width);
         UpdateShortcut();
     }
@@ -48,6 +46,12 @@ public sealed partial class TitleBarSearchBox : UserControl
 
     private void UpdateHint(double width)
     {
+        // A text scale change does not always resize the field.
+        var compact = width < 160;
+        Magnifier.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
+        var scale = DesktopMotion.SystemSettings.TextScaleFactor;
+        var padding = Math.Floor((TitleBarLayout.SearchHeight(scale) - 2 - 20 * scale) / 2);
+        Query.Padding = new Thickness(compact ? 12 : 40, padding, 12, padding);
         var placeholder = target?.SearchPlaceholder ?? "";
         // Preserve the full, contextual accessible name even if the visible hint is shortened.
         if (hint.Text != placeholder) hint.Text = placeholder;

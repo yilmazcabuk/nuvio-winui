@@ -6,7 +6,7 @@
     xmlns:loc="using:Nuvio.Desktop.Localization"
     FontFamily="{StaticResource BodyFace}" Foreground="{StaticResource PrimaryText}">
     <UserControl.Resources>
-        <Style x:Key="LayerButton" TargetType="Button">
+        <Style x:Key="LayerButton" TargetType="Button" BasedOn="{StaticResource CinematicButton}">
             <Setter Property="HorizontalAlignment" Value="Stretch"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Setter Property="Padding" Value="12,8"/>
@@ -115,11 +115,14 @@
                         </Button>
                     </Grid>
                     <Grid x:Name="SearchBox">
-                        <TextBox x:Name="Search" Style="{StaticResource DialogTextBox}" CornerRadius="9" Padding="36,8,8,8"
+                        <Grid.Resources>
+                            <ResourceDictionary Source="ms-appx:///Design/SearchField.xaml"/>
+                        </Grid.Resources>
+                        <Border x:Name="FocusHalo" Style="{StaticResource SearchHalo}"/>
+                        <TextBox x:Name="Search" Style="{StaticResource SearchEditor}"
                                  PlaceholderText="{loc:Label Key=WindowsSearchSubtitles}" TextChanged="FilterChanged"
                                  AutomationProperties.AutomationId="SubtitleSearch" AutomationProperties.Name="{loc:Label Key=WindowsSearchSubtitles}"/>
-                        <FontIcon Glyph="&#xE721;" HorizontalAlignment="Left" FontSize="15" Foreground="{StaticResource SecondaryText}"
-                                  Margin="12,0" IsHitTestVisible="False"/>
+                        <FontIcon x:Name="Magnifier" Style="{StaticResource SearchIcon}"/>
                     </Grid>
                 </StackPanel>
             </StackPanel>

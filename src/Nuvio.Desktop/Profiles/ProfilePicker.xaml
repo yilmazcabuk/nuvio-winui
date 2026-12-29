@@ -72,7 +72,7 @@
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Button Width="150" Background="#00000000" CornerRadius="20" Padding="8" BorderThickness="0"
+                                        <Button Width="150" Style="{StaticResource SubtleAction}" CornerRadius="20" Padding="8"
                                                 HorizontalContentAlignment="Center" Click="ChooseProfile" Loaded="RevealCard"
                                                 PointerEntered="Hover" PointerExited="Leave" GotFocus="FocusCard" LostFocus="BlurCard"
                                                 AutomationProperties.Name="{Binding Label}" AutomationProperties.AutomationId="{Binding AutomationId}">
@@ -142,21 +142,20 @@
                 </StackPanel>
                 <Button Style="{StaticResource PrimaryButton}" Content="{loc:Label Key=WindowsRefreshProfiles}" Click="Refresh"
                         Visibility="{Binding RetryVisible}" IsEnabled="{Binding Available}" Margin="0,16,0,0"/>
-                <CheckBox x:Name="RememberSelection" Content="{loc:Label Key=SettingsAdvancedRememberLastProfile}"
+                <CheckBox x:Name="RememberSelection" Style="{StaticResource DialogCheck}" Content="{loc:Label Key=SettingsAdvancedRememberLastProfile}"
                           ToolTipService.ToolTip="{loc:Label Key=SettingsAdvancedRememberLastProfileDescription}"
                           Visibility="{Binding RememberVisible}" IsChecked="{Binding RememberProfile, Mode=TwoWay}"
                           IsEnabled="{Binding Available}" HorizontalAlignment="Center" Margin="0,16,0,0"
-                          FontFamily="{StaticResource BodyFace}" Foreground="{StaticResource SecondaryText}"
                           AutomationProperties.AutomationId="RememberLastProfile"/>
                 <Button x:Name="ManageButton" Style="{StaticResource NuvioButton}" Click="Manage" Content="{Binding ManageLabel}"
-                        FontFamily="{StaticResource StrongFace}" FontSize="15.12" FontWeight="SemiBold" CornerRadius="24"
+                        FontSize="15.12"
                         Background="Transparent" BorderBrush="#4D969CA3" Foreground="{StaticResource SecondaryText}"
                         Margin="0,28,0,0" HorizontalAlignment="Center" Height="40" Padding="24,0"
                         Visibility="{Binding ManageVisible}" IsEnabled="{Binding Available}" AutomationProperties.AutomationId="ManageProfiles"/>
                 <TextBlock Visibility="{Binding LegacyVisible}" Margin="0,24,0,0" Foreground="{StaticResource SecondaryText}"
                            Text="{loc:Label Key=WindowsLegacyReadOnly}" TextAlignment="Center"/>
                 <Button Style="{StaticResource NuvioButton}" Command="{Binding SignOut}" Content="{loc:Label Key=SettingsAccountSignOut}"
-                        FontFamily="{StaticResource StrongFace}" FontSize="15.12" FontWeight="SemiBold" CornerRadius="24"
+                        FontSize="15.12"
                         Background="Transparent" BorderBrush="Transparent" Foreground="{StaticResource SecondaryText}"
                         Margin="0,6,0,0" HorizontalAlignment="Center" Height="39" Padding="24,0" AutomationProperties.AutomationId="SignOut"/>
             </StackPanel>

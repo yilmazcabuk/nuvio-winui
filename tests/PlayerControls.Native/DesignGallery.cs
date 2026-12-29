@@ -199,8 +199,10 @@ public sealed partial class DesignGallery : UserControl
             await ready.Task.WaitAsync(TimeSpan.FromSeconds(10));
         }
         await Task.Delay(300);
+        await view.CheckSelectionAsync(Check);
         Check(view.Play.ActualHeight == 48 && Math.Abs(view.Save.ActualHeight - 40) < 1 &&
-            view.Editor.ActualHeight >= 40 && view.Save.CornerRadius.TopLeft == 4, "Media and utility action sizes");
+            view.Editor.ActualHeight >= 40 && view.Save.CornerRadius.TopLeft == 13 &&
+            view.Play.CornerRadius == view.Save.CornerRadius, "Media and utility action sizes and shared corners");
         Check(view.Feature.FontSize == (view.ActualWidth < 740 ? DesignMetrics.Size("CatalogHeadingSize") :
             DesignMetrics.MediaHeadingSize) && !view.Feature.IsTextTrimmed, "Display heading uses the appropriate scale once");
         Check(view.swatches.All(s => s.Value.Text.Length == 7), "All color readouts initialized");
@@ -216,7 +218,7 @@ public sealed partial class DesignGallery : UserControl
         foreach (var theme in view.themes)
         {
             view.Palette.SelectedIndex = Array.IndexOf(view.themes, theme);
-            Check(view.Play.Background == accent && accent.Color.Equals(ProfileAppearance.Swatch(theme)) &&
+            Check(((SolidColorBrush)view.Play.Background).Color.Equals(accent.Color) && accent.Color.Equals(ProfileAppearance.Swatch(theme)) &&
                   view.Save.Foreground == (Brush)App.Current.Resources["AccentForeground"] &&
                   ((SolidColorBrush)App.Current.Resources["AccentPressed"]).Color.Equals(accent.Color),
                 $"{theme} updates realized buttons in place");
@@ -224,20 +226,33 @@ public sealed partial class DesignGallery : UserControl
                   tint.Color.G == accent.Color.G && tint.Color.B == accent.Color.B, $"{theme} tints selection without hiding its surface");
         }
 
-        foreach (var state in new[] { "PointerOver", "Pressed" })
+        var face = (Border)DialogPresentation.Part(view.Save, "Face")!;
+        var wash = DialogPresentation.Part(view.Save, "Wash")!;
+        var press = (ScaleTransform)((Grid)face.Parent).RenderTransform;
+        var size = view.Save.ActualSize;
+        foreach (var state in new[] { "PointerOver", "Pressed", "Normal" })
         {
             var presenter = (ContentPresenter)DialogPresentation.Part(view.Save, "ContentPresenter")!;
-            VisualStateManager.GoToState(view.Save, state, false);
-            await Task.Delay(150);
-            Check(presenter.Background == (Brush)App.Current.Resources["Accent" + state] &&
-                presenter.Foreground == (Brush)App.Current.Resources["AccentForeground"], $"{state} uses profile ink and fill");
+            VisualStateManager.GoToState(view.Save, state, true);
+            await Task.Delay(250);
+            Check(face.Background == accent && presenter.Foreground == (Brush)App.Current.Resources["AccentForeground"] &&
+                wash.Opacity == (state == "Normal" ? 0 : 1) && view.Save.ActualSize == size &&
+                (state == "Pressed" ? press.ScaleX < 1 : press.ScaleX == 1),
+                $"{state} keeps the ink, accent and target in place while the button face responds");
         }
-        VisualStateManager.GoToState(view.Save, "Normal", false);
+        ProfileAppearance.SetArtworkAccent(0x3020E0);
+        var media = (SolidColorBrush)view.Play.Background;
+        Check(media.Color.B > media.Color.R && media.Color.R >= 130 && !media.Color.Equals(accent.Color) &&
+            view.Save.Background == accent, "Artwork tints media actions independently of settings commands");
         view.Black.IsChecked = true;
         view.ChangeTheme(view, new());
         Check(surface.Color.Equals(Microsoft.UI.Colors.Black), "Pure black updates the existing surface");
         ProfileAppearance.ApplyContrast(role => role is UIElementType.Window or UIElementType.HighlightText
             ? Microsoft.UI.Colors.White : Microsoft.UI.Colors.Black);
+        Check(media.Color.Equals(Microsoft.UI.Colors.Black) &&
+            ((SolidColorBrush)view.Play.Foreground).Color.Equals(Microsoft.UI.Colors.White),
+            "System contrast replaces the artwork accent and its foreground together");
+        ProfileAppearance.SetArtworkAccent(null);
         Check(surface.Color.Equals(Microsoft.UI.Colors.White) && accent.Color.Equals(Microsoft.UI.Colors.Black) &&
               view.SceneGlow.Visibility == Visibility.Collapsed &&
               ((SolidColorBrush)App.Current.Resources["BackdropScrim"]).Color.Equals(surface.Color) &&

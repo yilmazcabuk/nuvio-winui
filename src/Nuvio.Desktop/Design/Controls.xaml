@@ -1,9 +1,10 @@
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <!-- Native button templates own keyboard focus, disabled and system contrast states. -->
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Nuvio.Desktop">
     <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Dark">
+            <SolidColorBrush x:Key="ActionRim" Color="#42FFFFFF"/>
             <StaticResource x:Key="AccentButtonBackgroundPointerOver" ResourceKey="AccentPointerOver"/>
             <StaticResource x:Key="AccentButtonBackgroundPressed" ResourceKey="AccentPressed"/>
             <StaticResource x:Key="AccentButtonForegroundPointerOver" ResourceKey="AccentForeground"/>
@@ -25,31 +26,103 @@
             <StaticResource x:Key="ToggleSwitchKnobFillOnPointerOver" ResourceKey="AccentForeground"/>
             <StaticResource x:Key="ToggleSwitchKnobFillOnPressed" ResourceKey="AccentForeground"/>
         </ResourceDictionary>
+        <ResourceDictionary x:Key="HighContrast">
+            <SolidColorBrush x:Key="ActionRim" Color="{ThemeResource SystemColorHighlightColor}"/>
+        </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
-    <Style x:Key="NuvioButton" TargetType="Button">
-        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+
+    <!-- The outer target never moves. Wash the fill under the label so a selected or
+         artwork-colored button keeps its own foreground/background pair on interaction. -->
+    <Style x:Key="CinematicButton" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
         <Setter Property="HorizontalContentAlignment" Value="Center"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
-        <Setter Property="FontFamily" Value="{StaticResource BodyFace}"/>
-        <Setter Property="Foreground" Value="{StaticResource PrimaryText}"/>
-        <Setter Property="Background" Value="{StaticResource FieldSurface}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource FineBorder}"/>
-        <Setter Property="CornerRadius" Value="{StaticResource UtilityCorner}"/>
-        <Setter Property="Height" Value="{StaticResource ButtonHeight}"/>
-        <Setter Property="FontSize" Value="{StaticResource UtilityBodySize}"/>
-    </Style>
-    <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource AccentButtonStyle}">
-        <Setter Property="HorizontalAlignment" Value="Stretch"/>
-        <Setter Property="HorizontalContentAlignment" Value="Center"/>
-        <Setter Property="VerticalContentAlignment" Value="Center"/>
-        <Setter Property="Foreground" Value="{StaticResource AccentForeground}"/>
-        <Setter Property="Background" Value="{StaticResource Accent}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource FineBorder}"/>
-        <Setter Property="CornerRadius" Value="{StaticResource UtilityCorner}"/>
-        <Setter Property="Height" Value="{StaticResource ButtonHeight}"/>
         <Setter Property="FontFamily" Value="{StaticResource StrongFace}"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="FontSize" Value="{StaticResource UtilityBodySize}"/>
+        <Setter Property="Foreground" Value="{StaticResource PrimaryText}"/>
+        <Setter Property="Background" Value="{StaticResource FieldSurface}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource CinematicStroke}"/>
+        <Setter Property="CornerRadius" Value="{StaticResource ActionCorner}"/>
+        <Setter Property="UseSystemFocusVisuals" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid Background="Transparent">
+                        <VisualStateManager.CustomVisualStateManager>
+                            <local:MotionStateManager/>
+                        </VisualStateManager.CustomVisualStateManager>
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualStateGroup.Transitions>
+                                    <VisualTransition To="Pressed" GeneratedDuration="0:0:0.085"/>
+                                    <VisualTransition GeneratedDuration="0:0:0.16">
+                                        <VisualTransition.GeneratedEasingFunction>
+                                            <CubicEase EasingMode="EaseOut"/>
+                                        </VisualTransition.GeneratedEasingFunction>
+                                    </VisualTransition>
+                                </VisualStateGroup.Transitions>
+                                <VisualState x:Name="Normal"/>
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Wash.Opacity" Value="1"/>
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Wash.Opacity" Value="1"/>
+                                        <Setter Target="Highlight.Opacity" Value=".15"/>
+                                        <Setter Target="Press.ScaleX" Value=".965"/>
+                                        <Setter Target="Press.ScaleY" Value=".965"/>
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="Face.Background" Value="{ThemeResource ButtonBackgroundDisabled}"/>
+                                        <Setter Target="Face.BorderBrush" Value="{ThemeResource ButtonBorderBrushDisabled}"/>
+                                        <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource ButtonForegroundDisabled}"/>
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <Grid RenderTransformOrigin=".5,.5">
+                            <Grid.RenderTransform>
+                                <ScaleTransform x:Name="Press"/>
+                            </Grid.RenderTransform>
+                            <Border x:Name="Face" Background="{TemplateBinding Background}" BackgroundSizing="OuterBorderEdge"
+                                    BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="{TemplateBinding CornerRadius}"/>
+                            <Grid x:Name="Wash" Opacity="0" IsHitTestVisible="False">
+                                <Border x:Name="Highlight" Background="{TemplateBinding Foreground}" Opacity=".09"
+                                        CornerRadius="{TemplateBinding CornerRadius}"/>
+                                <Border BorderBrush="{ThemeResource ActionRim}" BorderThickness="1"
+                                        CornerRadius="{TemplateBinding CornerRadius}"/>
+                            </Grid>
+                            <ContentPresenter x:Name="ContentPresenter" Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              ContentTransitions="{TemplateBinding ContentTransitions}"
+                                              Foreground="{TemplateBinding Foreground}" Padding="{TemplateBinding Padding}"
+                                              Margin="{TemplateBinding BorderThickness}"
+                                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              AutomationProperties.AccessibilityView="Raw"/>
+                        </Grid>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="SubtleAction" TargetType="Button" BasedOn="{StaticResource CinematicButton}">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+    </Style>
+    <Style x:Key="NuvioButton" TargetType="Button" BasedOn="{StaticResource CinematicButton}">
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="Height" Value="{StaticResource ButtonHeight}"/>
+    </Style>
+    <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource NuvioButton}">
+        <Setter Property="Foreground" Value="{StaticResource AccentForeground}"/>
+        <Setter Property="Background" Value="{StaticResource Accent}"/>
+        <Setter Property="BorderBrush" Value="{ThemeResource ActionRim}"/>
     </Style>
     <Style x:Key="DialogAction" TargetType="Button" BasedOn="{StaticResource NuvioButton}">
         <Setter Property="Height" Value="{StaticResource CommandHeight}"/>
@@ -77,10 +150,7 @@
     <Style x:Key="DialogCommand" TargetType="Button" BasedOn="{StaticResource WrappedDialogAction}">
         <Setter Property="MinHeight" Value="{StaticResource ButtonHeight}"/>
     </Style>
-    <Style x:Key="IconButton" TargetType="Button">
-        <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="Foreground" Value="{StaticResource PrimaryText}"/>
-        <Setter Property="BorderThickness" Value="0"/>
+    <Style x:Key="IconButton" TargetType="Button" BasedOn="{StaticResource SubtleAction}">
         <Setter Property="Width" Value="{StaticResource CommandHeight}"/>
         <Setter Property="Height" Value="{StaticResource CommandHeight}"/>
         <Setter Property="Padding" Value="0"/>
@@ -88,7 +158,8 @@
     </Style>
     <Style x:Key="RoundIconButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
         <Setter Property="CornerRadius" Value="{StaticResource RoundCorner}"/>
-        <Setter Property="Background" Value="{StaticResource FieldSurface}"/>
+        <Setter Property="Background" Value="{StaticResource CinematicSurface}"/>
+        <Setter Property="BorderThickness" Value="1"/>
     </Style>
     <Style x:Key="FilterPill" TargetType="Button" BasedOn="{StaticResource DialogAction}">
         <Setter Property="CornerRadius" Value="{StaticResource RoundCorner}"/>
@@ -118,19 +189,6 @@
     <Style x:Key="DialogChoice" TargetType="ComboBox" BasedOn="{StaticResource DialogField}"/>
     <Style x:Key="DialogTextBox" TargetType="TextBox" BasedOn="{StaticResource DialogField}"/>
     <Style x:Key="DialogPasswordBox" TargetType="PasswordBox" BasedOn="{StaticResource DialogField}"/>
-    <Style x:Key="DialogCheck" TargetType="CheckBox">
-        <Setter Property="FontFamily" Value="{StaticResource BodyFace}"/>
-        <Setter Property="FontSize" Value="{StaticResource UtilityBodySize}"/>
-        <Setter Property="HorizontalAlignment" Value="Stretch"/>
-        <Setter Property="ContentTemplate" Value="{StaticResource WrappedControlLabel}"/>
-    </Style>
-    <Style x:Key="SettingsSwitch" TargetType="ToggleSwitch">
-        <Setter Property="HorizontalAlignment" Value="Right"/>
-        <Setter Property="MinWidth" Value="0"/>
-        <Setter Property="Width" Value="48"/>
-        <Setter Property="OffContent" Value=""/>
-        <Setter Property="OnContent" Value=""/>
-    </Style>
     <Style x:Key="StretchListItem" TargetType="ListViewItem">
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
     </Style>

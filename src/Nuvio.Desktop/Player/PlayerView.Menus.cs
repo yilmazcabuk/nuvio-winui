@@ -147,6 +147,7 @@ public sealed partial class PlayerView
         });
         var button = new Button
         {
+            Style = DesignMetrics.Style("CinematicButton"),
             HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left,
             Content = content, CornerRadius = new(14), Padding = new(14, 10, 14, 10), MinHeight = 44,
             BorderThickness = new(0),
@@ -164,6 +165,7 @@ public sealed partial class PlayerView
     {
         var toggle = new ToggleSwitch
         {
+            Style = DesignMetrics.Style("CinematicSwitch"),
             // Leave OnContent and OffContent to WinUI's localized state labels.
             Header = new TextBlock { Text = title, TextWrapping = TextWrapping.Wrap },
             IsOn = enabled, Margin = new Thickness(10, 2, 10, 2)

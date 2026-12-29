@@ -32,6 +32,7 @@ public sealed partial class HomeView
         Avatar.ShowUpdateNotice(update);
         var reveal = update != null && ReleaseBanner.Visibility == Visibility.Collapsed;
         ReleaseBanner.Visibility = update == null ? Visibility.Collapsed : Visibility.Visible;
+        LayoutNavigation();
         ReleaseInfo.IsEnabled = !string.IsNullOrWhiteSpace(update?.Notes);
         bannerRelease = update;
         SetReleaseLabel(ReleaseLabel.ActualWidth);

@@ -1,0 +1,40 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Scope these native TextBox state brushes to search. Keep selection, Clear and IME support. -->
+    <StaticResource x:Key="TextControlBackgroundPointerOver" ResourceKey="PosterSurface"/>
+    <StaticResource x:Key="TextControlBorderBrushPointerOver" ResourceKey="CinematicEdge"/>
+    <StaticResource x:Key="TextControlBackgroundFocused" ResourceKey="ElevatedSurface"/>
+    <StaticResource x:Key="TextControlBorderBrushFocused" ResourceKey="CinematicAccent"/>
+    <StaticResource x:Key="TextControlButtonBackgroundPointerOver" ResourceKey="CinematicTint"/>
+    <StaticResource x:Key="TextControlButtonBackgroundPressed" ResourceKey="CinematicEdge"/>
+    <Thickness x:Key="TextControlBorderThemeThicknessFocused">2</Thickness>
+
+    <Style x:Key="SearchEditor" TargetType="TextBox" BasedOn="{StaticResource DialogTextBox}">
+        <Setter Property="MinHeight" Value="42"/>
+        <Setter Property="MinWidth" Value="0"/>
+        <Setter Property="CornerRadius" Value="16"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Padding" Value="40,10,12,10"/>
+        <Setter Property="Background" Value="{StaticResource CinematicSurface}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource CinematicStroke}"/>
+        <Setter Property="Foreground" Value="{StaticResource PrimaryText}"/>
+        <Setter Property="PlaceholderForeground" Value="{StaticResource SecondaryText}"/>
+    </Style>
+    <Style x:Key="SearchHalo" TargetType="Border">
+        <Setter Property="Margin" Value="-3"/>
+        <Setter Property="CornerRadius" Value="19"/>
+        <Setter Property="Opacity" Value="0"/>
+        <Setter Property="IsHitTestVisible" Value="False"/>
+        <Setter Property="BorderThickness" Value="3"/>
+        <Setter Property="BorderBrush" Value="{StaticResource CinematicTint}"/>
+    </Style>
+    <Style x:Key="SearchIcon" TargetType="FontIcon" BasedOn="{StaticResource SectionIcon}">
+        <Setter Property="Glyph" Value="&#xE721;"/>
+        <Setter Property="Foreground" Value="{StaticResource SecondaryText}"/>
+        <Setter Property="IsTextScaleFactorEnabled" Value="False"/>
+        <Setter Property="IsHitTestVisible" Value="False"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="Margin" Value="14,0,0,0"/>
+    </Style>
+</ResourceDictionary>

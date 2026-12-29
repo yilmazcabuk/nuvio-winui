@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Animation;
 using Nuvio.Domain.Settings;
 using global::Windows.UI;
 using global::Windows.UI.ViewManagement;
@@ -14,17 +15,70 @@ internal static class ProfileAppearance
     private static readonly Dictionary<UIElementType, string[]> ContrastRoles = new()
     {
         [UIElementType.Window] = ["Surface", "ElevatedSurface", "PosterSurface", "FieldSurface",
-            "SelectionTint", "ArtworkCaption", "BackdropScrim", "PlayerControlsSurface", "PlayerButtonSurface", "PlayerTrack"],
+            "SelectionTint", "ArtworkCaption", "BackdropScrim", "PlayerControlsSurface", "PlayerButtonSurface", "PlayerTrack",
+            "CinematicSurface", "CinematicTint"],
         [UIElementType.WindowText] = ["PrimaryText", "SecondaryText", "MutedText", "FineBorder", "ErrorText",
-            "PlayerInk", "ImdbRatingText", "TmdbRatingText", "DividerBrush"],
-        [UIElementType.Highlight] = ["Accent", "AccentPointerOver", "AccentPressed", "Selection", "PlayerSelection"],
-        [UIElementType.HighlightText] = ["AccentForeground", "SelectionForeground", "PlayerSelectionInk"]
+            "PlayerInk", "ImdbRatingText", "TmdbRatingText", "DividerBrush", "CinematicStroke"],
+        [UIElementType.Highlight] = ["Accent", "AccentPointerOver", "AccentPressed", "Selection", "PlayerSelection",
+            "CinematicAccent", "CinematicEdge"],
+        [UIElementType.HighlightText] = ["AccentForeground", "SelectionForeground", "PlayerSelectionInk", "CinematicInk"]
     };
 
     private static readonly Dictionary<string, Color> Defaults = ContrastRoles.Values
         .SelectMany(names => names).ToDictionary(name => name, name => Brush(name).Color);
 
-    public static void Reset() => Apply(new());
+    private static int? artwork;
+    private static Storyboard? accentFade;
+
+    public static void Reset()
+    {
+        artwork = null;
+        Apply(new());
+    }
+
+    internal static void SetArtworkAccent(int? rgb, bool transition = false)
+    {
+        if (artwork == rgb) return;
+        artwork = rgb;
+        if (!Contrast.HighContrast) ApplyArtworkAccent(transition && DesktopMotion.Enabled);
+    }
+
+    private static void ApplyArtworkAccent(bool animate = false)
+    {
+        // The backdrop tints are deliberately dark. Mix with white for the smaller controls,
+        // retaining the sampled hue and a readable foreground even for deep blues.
+        var accent = Brush("Accent").Color;
+        if (artwork is { } rgb)
+        {
+            var tint = ColorOf(rgb);
+            static byte Lift(byte value) => (byte)(130 + (value * 125 + 127) / 255);
+            accent = Color.FromArgb(255, Lift(tint.R), Lift(tint.G), Lift(tint.B));
+        }
+        // Read the displayed color before interrupting a transition. A fast title change
+        // can clear the old picture and complete the next decode a few frames later.
+        var previous = Brush("CinematicAccent").Color;
+        accentFade?.Stop();
+        accentFade = null;
+        Set("CinematicAccent", accent);
+        Set("CinematicInk", ContrastInk(accent));
+        Set("CinematicTint", Color.FromArgb(Defaults["CinematicTint"].A, accent.R, accent.G, accent.B));
+        Set("CinematicEdge", Color.FromArgb(Defaults["CinematicEdge"].A, accent.R, accent.G, accent.B));
+        if (!animate || previous.Equals(accent)) return;
+        accentFade = new Storyboard { FillBehavior = FillBehavior.Stop };
+        foreach (var key in new[] { "CinematicAccent", "CinematicTint", "CinematicEdge" })
+        {
+            var brush = Brush(key);
+            var change = new ColorAnimation
+            {
+                From = Color.FromArgb(brush.Color.A, previous.R, previous.G, previous.B),
+                To = brush.Color, Duration = TimeSpan.FromMilliseconds(DesktopMotion.Normal)
+            };
+            Storyboard.SetTarget(change, brush);
+            Storyboard.SetTargetProperty(change, "Color");
+            accentFade.Children.Add(change);
+        }
+        accentFade.Begin();
+    }
 
     public static Color Apply(ProfileSettings settings)
     {
@@ -36,6 +90,7 @@ internal static class ProfileAppearance
         var foreground = ContrastInk(palette.Accent);
         foreach (var (name, normal) in Defaults)
         {
+            if (name is "CinematicAccent" or "CinematicInk" or "CinematicTint" or "CinematicEdge") continue;
             Set(name, name switch
             {
                 "Surface" => background,
@@ -47,11 +102,14 @@ internal static class ProfileAppearance
                 _ => normal
             });
         }
+        ApplyArtworkAccent();
         return background;
     }
 
     internal static Color ApplyContrast(Func<UIElementType, Color> read)
     {
+        accentFade?.Stop();
+        accentFade = null;
         foreach (var (role, names) in ContrastRoles)
         {
             var color = read(role);

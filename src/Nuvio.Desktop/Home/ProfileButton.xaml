@@ -4,14 +4,14 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:loc="using:Nuvio.Desktop.Localization"
     xmlns:art="using:Nuvio.Desktop.Artwork"
-    Width="48" Height="48" Padding="0" BorderThickness="0" CornerRadius="0"
-    Style="{StaticResource SubtleButtonStyle}" ToolTipService.ToolTip="{Binding ProfileMenuLabel}"
+    Width="48" Height="48" Padding="0" CornerRadius="24"
+    Style="{StaticResource SubtleAction}" ToolTipService.ToolTip="{Binding ProfileMenuLabel}"
     AutomationProperties.Name="{Binding ProfileMenuLabel}" AutomationProperties.AutomationId="ProfileMenu">
-    <Grid Width="28" Height="28">
-        <Border CornerRadius="20" BorderThickness="2" Background="{Binding ProfileIcon.Fill}" BorderBrush="{Binding ProfileIcon.Accent}">
+    <Grid Width="36" Height="36">
+        <Border CornerRadius="18" BorderThickness="2" Background="{Binding ProfileIcon.Fill}" BorderBrush="{StaticResource CinematicEdge}">
             <Grid CornerRadius="18">
                 <PersonPicture Initials="{Binding Initial}" Foreground="{Binding ProfileIcon.Accent}"
-                               Background="Transparent" Width="24" Height="24" AutomationProperties.AccessibilityView="Raw"/>
+                               Background="Transparent" Width="32" Height="32" AutomationProperties.AccessibilityView="Raw"/>
                 <art:CoverImage BuiltInServer="{Binding ProfileIcon.BuiltInServer}" SourcePath="{Binding ProfileIcon.Image}" DecodeWidth="80"/>
             </Grid>
         </Border>

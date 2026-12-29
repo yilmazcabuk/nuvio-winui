@@ -25,6 +25,8 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
     private readonly SolidColorBrush scrim = (SolidColorBrush)App.Current.Resources["BackdropScrim"];
     private long colorCallback;
     private int backdropVersion;
+    internal int? BackdropAccent { get; private set; }
+    internal event Action? BackdropAccentChanged;
     private string metadata = "";
     private bool _expanded;
     private bool needsProvider;
@@ -119,6 +121,8 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         var palette = ready ? await Backdrop.SamplePaletteAsync() : null;
         if (version != backdropVersion) return;
 
+        BackdropAccent = palette?.Primary;
+        BackdropAccentChanged?.Invoke();
         var colors = palette ?? new ArtworkPalette(0x607EAC, 0x876BAC);
         PrimaryGlow.Background = ArtworkGlow.LightBrush(.85, .84, .78, .84, colors.Primary, 100);
         SecondaryGlow.Background = ArtworkGlow.LightBrush(.06, .9, .72, .9, colors.Secondary, 66);
@@ -216,6 +220,8 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         Heading.LineHeight = Heading.FontSize * 52 / 48;
         Supplement.Padding = new Thickness(inset, 14, inset, 40);
         EpisodeOptions.Orientation = width < 430 ? Orientation.Vertical : Orientation.Horizontal;
+        IncludeWatched.MaxWidth = Reveal.MaxWidth = EpisodeOptions.Orientation == Orientation.Vertical
+            ? available : (available - EpisodeOptions.Spacing) / 2;
     }
 
     private void ViewportChanged(object sender, SizeChangedEventArgs args) =>
@@ -291,8 +297,8 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
             DesktopMotion.Reveal(icon);
         icon.Glyph = next;
         button.Foreground = (Microsoft.UI.Xaml.Media.Brush)global::Microsoft.UI.Xaml.Application.Current.Resources[
-            active ? "SelectionForeground" : "PrimaryText"];
-        if (active) button.Background = (Microsoft.UI.Xaml.Media.Brush)global::Microsoft.UI.Xaml.Application.Current.Resources["Selection"];
+            active ? "CinematicInk" : "PrimaryText"];
+        if (active) button.Background = (Microsoft.UI.Xaml.Media.Brush)global::Microsoft.UI.Xaml.Application.Current.Resources["CinematicAccent"];
         else button.ClearValue(BackgroundProperty);
     }
 }

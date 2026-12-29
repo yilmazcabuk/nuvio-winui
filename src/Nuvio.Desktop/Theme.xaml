@@ -17,6 +17,13 @@
     <SolidColorBrush x:Key="Selection" Color="{StaticResource DefaultAccent}"/>
     <SolidColorBrush x:Key="SelectionForeground" Color="#000000"/>
     <SolidColorBrush x:Key="SelectionTint" Color="#1FF4F6FA"/>
+    <!-- Navigation and media actions follow the visible artwork. Other commands retain the profile palette. -->
+    <SolidColorBrush x:Key="CinematicSurface" Color="#CB191629"/>
+    <SolidColorBrush x:Key="CinematicStroke" Color="#33FFFFFF"/>
+    <SolidColorBrush x:Key="CinematicAccent" Color="{StaticResource DefaultAccent}"/>
+    <SolidColorBrush x:Key="CinematicInk" Color="#000000"/>
+    <SolidColorBrush x:Key="CinematicTint" Color="#33F4F6FA"/>
+    <SolidColorBrush x:Key="CinematicEdge" Color="#59F4F6FA"/>
     <SolidColorBrush x:Key="PrimaryText" Color="#F5F7FB"/>
     <SolidColorBrush x:Key="SecondaryText" Color="#BAC3D1"/>
     <SolidColorBrush x:Key="MutedText" Color="#A0ABBC"/>
@@ -49,6 +56,7 @@
     <Thickness x:Key="ActionPadding">8,0</Thickness>
     <Thickness x:Key="WrappedActionPadding">12,8</Thickness>
     <CornerRadius x:Key="UtilityCorner">4</CornerRadius>
+    <CornerRadius x:Key="ActionCorner">13</CornerRadius>
     <CornerRadius x:Key="UtilityOverlayCorner">8</CornerRadius>
     <CornerRadius x:Key="MediaCorner">12</CornerRadius>
     <CornerRadius x:Key="IconCorner">14</CornerRadius>

@@ -6,7 +6,7 @@
     xmlns:loc="using:Nuvio.Desktop.Localization"
     IsTabStop="False" FontFamily="{StaticResource BodyFace}">
     <UserControl.Resources>
-        <Style x:Key="Tool" TargetType="Button" BasedOn="{StaticResource SubtleButtonStyle}">
+        <Style x:Key="Tool" TargetType="Button" BasedOn="{StaticResource SubtleAction}">
             <Setter Property="FontFamily" Value="{StaticResource BodyFace}"/>
             <Setter Property="Foreground" Value="{StaticResource SecondaryText}"/>
             <Setter Property="Height" Value="36"/>

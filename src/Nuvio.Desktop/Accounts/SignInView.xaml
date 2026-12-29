@@ -39,7 +39,7 @@
             <Grid ColumnDefinitions="Auto,*" Margin="24,18,24,0" ColumnSpacing="{StaticResource SpaceM}">
                 <Image FlowDirection="LeftToRight" x:Name="CompactLogo" Visibility="Collapsed" Height="32" Width="101"
                        Source="ms-appx:///Assets/Wordmark.png" AutomationProperties.Name="Nuvio"/>
-                <Button x:Name="ServerPicker" Grid.Column="1" Style="{StaticResource SubtleButtonStyle}" HorizontalAlignment="Right" MaxWidth="308"
+                <Button x:Name="ServerPicker" Grid.Column="1" Style="{StaticResource SubtleAction}" HorizontalAlignment="Right" MaxWidth="308"
                         HorizontalContentAlignment="Stretch" CornerRadius="{StaticResource UtilityOverlayCorner}"
                         Height="{StaticResource CommandHeight}" Padding="10,0" Foreground="{StaticResource SecondaryText}"
                         AutomationProperties.AutomationId="ServerConnection" AutomationProperties.Name="{Binding ServerLabel}"
@@ -122,7 +122,7 @@
                     <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Center" Margin="0,10,0,0"
                           Visibility="{Binding ShowRegistration}">
                         <TextBlock Text="{Binding Prompt}" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{StaticResource SecondaryText}" FontSize="{StaticResource LabelSize}"/>
-                        <Button Grid.Column="1" Background="Transparent" BorderThickness="0" Padding="6,0" FontFamily="{StaticResource StrongFace}"
+                        <Button Grid.Column="1" Style="{StaticResource SubtleAction}" Padding="6,0" FontFamily="{StaticResource StrongFace}"
                                 MinHeight="40" Foreground="{StaticResource Accent}" FontWeight="SemiBold" FontSize="{StaticResource LabelSize}" Command="{Binding ToggleMode}" Content="{Binding ToggleLabel}"/>
                     </Grid>
                     <Grid ColumnSpacing="16" Margin="0,14,0,14" MinHeight="19" Visibility="{Binding ShowPasswordFields}">

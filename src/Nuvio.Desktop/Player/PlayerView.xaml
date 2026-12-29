@@ -365,9 +365,9 @@
                                         AutomationProperties.Name="{loc:Label Key=ComposePlayerVolume}" ValueChanged="VolumeChanged"/>
                             </Grid>
                         </StackPanel>
-                        <Button x:Name="Clock" FlowDirection="LeftToRight" Background="Transparent" BorderThickness="0" Padding="0"
+                        <Button x:Name="Clock" Style="{StaticResource SubtleAction}" FlowDirection="LeftToRight" Padding="0"
                                 AutomationProperties.Name="{loc:Label Key=ComposePlayerShowRemainingTime}" ToolTipService.ToolTip="{loc:Label Key=ComposePlayerShowRemainingTime}"
-                                Click="ToggleRemaining" FontFamily="{StaticResource BodyFace}" FontSize="18" Foreground="White">
+                                Click="ToggleRemaining" FontFamily="{StaticResource BodyFace}" FontWeight="Normal" FontSize="18" Foreground="{StaticResource PlayerInk}">
                             <Grid>
                                 <!-- Measure the full clock at the active text scale, even before the duration is known. -->
                                 <TextBlock Text="00:00:00 / 00:00:00" Typography.NumeralAlignment="Tabular"
@@ -379,7 +379,7 @@
                 </Grid>
             </Grid>
         </Grid>
-        <Button x:Name="LiveMic" Content="{loc:Label Key=WindowsMuteMic}" Click="MutePartyMic" Visibility="Collapsed"
+        <Button x:Name="LiveMic" Style="{StaticResource CinematicButton}" Content="{loc:Label Key=WindowsMuteMic}" Click="MutePartyMic" Visibility="Collapsed"
                 HorizontalAlignment="Left" VerticalAlignment="Top" Margin="18" Padding="14,7" CornerRadius="16"
                 Background="#C0962140" Foreground="White" AutomationProperties.AutomationId="PlayerMuteMic"/>
         <Button x:Name="UnlockPlayer" Style="{StaticResource HeaderButton}" Click="UnlockControls"
@@ -392,12 +392,13 @@
                 </Canvas>
             </Viewbox>
         </Button>
-        <Button x:Name="SkipPrompt" Click="SkipSegment" Background="White" Foreground="Black"
+        <Button x:Name="SkipPrompt" Style="{StaticResource CinematicButton}" Click="SkipSegment"
+                Background="{StaticResource Accent}" Foreground="{StaticResource AccentForeground}"
                 HorizontalAlignment="Right" VerticalAlignment="Bottom" CornerRadius="14" Padding="18,10"
                 Visibility="Collapsed" FontFamily="{StaticResource StrongFace}">
             <StackPanel>
                 <TextBlock x:Name="SkipLabel" FontSize="16"/>
-                <ProgressBar x:Name="SkipProgress" Maximum="1" Foreground="Black"/>
+                <ProgressBar x:Name="SkipProgress" Maximum="1" Foreground="{StaticResource AccentForeground}"/>
             </StackPanel>
         </Button>
         <StackPanel x:Name="Opening" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="16"

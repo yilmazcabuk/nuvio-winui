@@ -14,7 +14,8 @@
             <Setter Property="Width" Value="{StaticResource ButtonHeight}"/>
             <Setter Property="Margin" Value="12,0,0,0"/>
             <Setter Property="CornerRadius" Value="28"/>
-            <Setter Property="Background" Value="{StaticResource ArtworkCaption}"/>
+            <Setter Property="Background" Value="{StaticResource CinematicSurface}"/>
+            <Setter Property="BorderThickness" Value="1"/>
         </Style>
     </UserControl.Resources>
     <Grid x:Name="Scene" Margin="{Binding BackdropMargin, Source={StaticResource TitleBarLayout}}">
@@ -101,7 +102,7 @@
                             </StackPanel>
                             <TextBlock x:Name="Genres" Margin="0,12,0,0" Style="{StaticResource MediaMetadata}" Foreground="{StaticResource SecondaryText}"/>
                             <TextBlock x:Name="Synopsis" Margin="0,16,0,0" Style="{StaticResource MediaSynopsis}"/>
-                            <Button x:Name="Expand" Background="Transparent" BorderThickness="0" Margin="0,4,0,0"
+                            <Button x:Name="Expand" Style="{StaticResource SubtleAction}" Margin="0,4,0,0"
                                     Padding="12,4" Visibility="Collapsed" Click="ToggleSynopsis" AutomationProperties.AutomationId="DetailsSynopsis"
                                     AutomationProperties.LabeledBy="{Binding ElementName=ExpandText}">
                                 <StackPanel Orientation="Horizontal" Spacing="5">
@@ -116,7 +117,7 @@
                             <Grid x:Name="Actions" ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto"
                                   Margin="0,28,0,0" HorizontalAlignment="Left">
                                 <Button x:Name="Play" Style="{StaticResource PrimaryButton}" Click="StartPlayback" AutomationProperties.AutomationId="DetailsPlay"
-                                        CornerRadius="28" BorderThickness="0">
+                                        Background="{StaticResource CinematicAccent}" Foreground="{StaticResource CinematicInk}">
                                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpaceS}">
                                         <Viewbox Width="20" Height="20" FlowDirection="LeftToRight">
                                             <Canvas Width="24" Height="24">
@@ -196,8 +197,10 @@
                             </Button>
                         </StackPanel>
                         <StackPanel x:Name="EpisodeOptions" Orientation="Horizontal" Spacing="12">
-                            <CheckBox x:Name="IncludeWatched" Content="{loc:Label Key=RandomEpisodeIncludeWatched}" AutomationProperties.AutomationId="ShuffleWatched"/>
-                            <CheckBox x:Name="Reveal" Content="{loc:Label Key=WindowsRevealSpoilers}" Click="RevealSpoilers" Visibility="Collapsed"/>
+                            <CheckBox x:Name="IncludeWatched" Style="{StaticResource DialogCheck}"
+                                      Content="{loc:Label Key=RandomEpisodeIncludeWatched}" AutomationProperties.AutomationId="ShuffleWatched"/>
+                            <CheckBox x:Name="Reveal" Style="{StaticResource DialogCheck}"
+                                      Content="{loc:Label Key=WindowsRevealSpoilers}" Click="RevealSpoilers" Visibility="Collapsed"/>
                         </StackPanel>
                         <TextBlock x:Name="ShuffleMessage" Visibility="Collapsed" Style="{StaticResource SecondaryBody}" AutomationProperties.LiveSetting="Polite"/>
                         <TextBlock x:Name="NoMatchingEpisodes" Visibility="Collapsed" Style="{StaticResource SecondaryBody}" AutomationProperties.LiveSetting="Polite"/>
@@ -219,10 +222,10 @@
                             <ListView.ItemTemplate>
                                 <DataTemplate>
                                     <Grid Width="264" RowDefinitions="Auto,Auto,Auto" RowSpacing="{StaticResource SpaceS}">
-                                        <Button Padding="0" BorderThickness="0" CornerRadius="{StaticResource MediaCorner}" Background="{StaticResource PosterSurface}"
+                                        <Button Style="{StaticResource SubtleAction}" Padding="0" CornerRadius="{StaticResource MediaCorner}" Background="{StaticResource PosterSurface}"
                                                 IsEnabled="{Binding Released}" Click="ChooseEpisode" AutomationProperties.Name="{Binding PlayLabel}"
                                                 AutomationProperties.AutomationId="{Binding AutomationId}">
-                                            <Grid Height="148" Width="264">
+                                            <Grid Height="148" Width="264" CornerRadius="{StaticResource MediaCorner}">
                                                 <FontIcon Glyph="&#xE714;" FontSize="24" Foreground="{StaticResource MutedText}"/>
                                                 <art:CoverImage SourcePath="{Binding Thumbnail}" Obscure="{Binding Obscured}"/>
                                                 <Border HorizontalAlignment="Left" VerticalAlignment="Top" Background="{StaticResource ArtworkCaption}" CornerRadius="{StaticResource UtilityOverlayCorner}"

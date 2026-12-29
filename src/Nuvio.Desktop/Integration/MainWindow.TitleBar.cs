@@ -183,8 +183,15 @@ public sealed partial class MainWindow
         var gap = width < 500 ? 8 : 16;
         var start = leading + SearchBackWidth(BackTarget, TitleBarBack.Width) + gap;
         var end = (showProfile ? profileX : width - trailing) - gap;
-        var fieldHeight = Math.Ceiling(12 + 20 * DesktopMotion.SystemSettings.TextScaleFactor);
+        var fieldHeight = TitleBarLayout.SearchHeight(DesktopMotion.SystemSettings.TextScaleFactor);
         var (x, y, fieldWidth, below) = TitleBarLayout.PlaceSearch(width, start, end, height, fieldHeight);
+        var slot = (search as HomeView)?.HeaderSearch;
+        if (slot is { } header)
+        {
+            var center = height + header.CenterY;
+            (x, y, fieldWidth, below) = (header.X, center - fieldHeight / 2, header.Width, false);
+            TitleBarProfile.Margin = new Thickness(0, center - height / 2, header.ProfileInset, 0);
+        }
         var showSearch = !string.IsNullOrEmpty(search?.SearchPlaceholder);
         field.Visibility = showSearch ? Visibility.Visible : Visibility.Collapsed;
         field.Width = fieldWidth;
@@ -202,11 +209,11 @@ public sealed partial class MainWindow
             return;
         }
 
-        // Only the three controls intercept pointer input. Empty space remains a native caption.
+        // The wide browsing row sits below the drag region and needs no passthrough rectangles.
         var regions = new List<RectInt32>(3);
         if (showBack) Add(leading, 0, TitleBarBack.Width, height);
-        if (showSearch && !below) Add(x, y, fieldWidth, fieldHeight);
-        if (showProfile) Add(profileX, 0, TitleBarProfile.Width, height);
+        if (slot == null && showSearch && !below) Add(x, y, fieldWidth, fieldHeight);
+        if (slot == null && showProfile) Add(profileX, 0, TitleBarProfile.Width, height);
         if (regions.Count == 0) input.ClearRegionRects(NonClientRegionKind.Passthrough);
         else input.SetRegionRects(NonClientRegionKind.Passthrough, regions.ToArray());
 

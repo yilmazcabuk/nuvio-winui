@@ -39,8 +39,13 @@ public sealed partial class HomeView
             await ready.Task.WaitAsync(TimeSpan.FromSeconds(10));
             await Settle();
             var shortcut = (Border)search.FindName("Shortcut");
+            var halo = (Border)search.FindName("FocusHalo");
+            var magnifier = (FontIcon)search.FindName("Magnifier");
             host.Full.Focus(FocusState.Programmatic);
             await Settle();
+            Check(query.Background == Brush("CinematicSurface") && query.BorderBrush == Brush("CinematicStroke") &&
+                halo.Opacity == 0 && !halo.IsHitTestVisible && !magnifier.IsHitTestVisible,
+                "The search field uses the live navigation surface and leaves pointer input with the editor");
             Check(shortcut.Visibility == Visibility.Visible && !shortcut.IsHitTestVisible &&
                 new TextBoxAutomationPeer(query).GetAcceleratorKey() == "Ctrl+F",
                 "The empty search shows its keyboard shortcut without intercepting clicks");
@@ -59,9 +64,16 @@ public sealed partial class HomeView
             var desktopTabs = host.Tabs.ActualWidth;
             var fullscreen = Bounds(host.Full);
             Check(host.Navigation.ActualWidth == host.ActualWidth && host.HomeLabel.Visibility == Visibility.Visible &&
-                Math.Abs(Center(host.Tabs).X - host.ActualWidth / 2) < 1 && host.Avatar.ActualWidth == 48 &&
+                host.HeaderSearch is { Width: >= 280 } slot && Bounds(host.NavigationSurface).Right + 24 <= slot.X &&
+                slot.X + slot.Width + 12 <= fullscreen.Left &&
+                fullscreen.Right + host.Avatar.Width <= host.ActualWidth - slot.ProfileInset && host.Avatar.ActualWidth == 48 &&
                 host.Brand.Visibility == Visibility.Visible && ClearOfCommands() && MarkerAligned(),
-                "Desktop tabs center between the wordmark and fullscreen with the marker under Home");
+                "Desktop search, tabs, fullscreen and profile have separate slots beside the wordmark");
+            Check(host.NavigationSurface.Background == Brush("CinematicSurface") &&
+                host.NavigationSurface.BorderBrush == Brush("CinematicStroke") &&
+                host.SelectionMarker.Background == Brush(ProfileAppearance.Contrast.HighContrast ? "Selection" : "CinematicTint") &&
+                host.HomeGlyph.Fill == Brush(ProfileAppearance.Contrast.HighContrast ? "SelectionForeground" : "CinematicAccent"),
+                "The selected destination uses live surface, highlight and icon brushes");
             Check(host.HomeGlyph.Fill != null && host.DiscoverGlyph.Fill == null && host.LibraryGlyph.Fill == null &&
                 host.SidebarSettings.Visibility == Visibility.Collapsed && host.Avatar.SettingsItem.Visibility == Visibility.Visible,
                 "The active icon is filled and Settings is in the profile menu");
@@ -72,15 +84,17 @@ public sealed partial class HomeView
             var metrics = new TitleBarLayout();
             Check(metrics.MeasureCaption(0, 216, 72, 1.5) && !metrics.MeasureCaption(0, 0, 0, 1)
                 && metrics.Metrics == (0, 144, 48), "A minimized caption retains its last logical dimensions");
-            Check(TitleBarLayout.PlaceSearch(296, 56, 94, 48, 32) == (12, 52, 272, true) &&
-                TitleBarLayout.PlaceSearch(1268, 64, 1066, 48, 54).Below &&
-                !TitleBarLayout.PlaceSearch(1268, 64, 1066, 48, 32).Below,
+            var searchHeight = TitleBarLayout.SearchHeight(1);
+            Check(searchHeight == 42 && TitleBarLayout.PlaceSearch(296, 56, 94, 48, searchHeight) == (12, 52, 272, true) &&
+                TitleBarLayout.PlaceSearch(1268, 64, 1066, 48, TitleBarLayout.SearchHeight(2)).Below &&
+                TitleBarLayout.PlaceSearch(1268, 64, 1066, 48, searchHeight) == (394, 3, 480, false),
                 "Small windows and large text keep an editable field below caption buttons");
             static bool Selected(ChoiceButton button) => ((ISelectionItemProvider)FrameworkElementAutomationPeer
                 .CreatePeerForElement(button).GetPattern(PatternInterface.SelectionItem)).IsSelected;
             Check(Selected(host.HomeTab) && !Selected(host.SearchTab) && !Selected(host.LibraryTab),
                 "UI Automation exposes the active destination");
             Check(!host.CanGoBack, "Home has no back destination");
+            var idleSize = query.ActualSize;
             await Invoke(host.SearchTab);
             Check(host.CanGoBack && Selected(host.SearchTab) && !Selected(host.HomeTab) && host.active == host.SearchTab && query.FocusState != FocusState.Unfocused &&
                 host.Tabs.ActualWidth == desktopTabs && host.Avatar.ActualWidth == 48 && Bounds(host.Full) == fullscreen &&
@@ -90,9 +104,15 @@ public sealed partial class HomeView
             Check(shortcut.Visibility == Visibility.Collapsed, "The shortcut clears when search receives focus");
             query.Text = "example";
             await Settle();
+            var accent = !ProfileAppearance.Contrast.HighContrast;
+            Check(query.ActualSize == idleSize && halo.Opacity == (accent ? 1 : 0) &&
+                magnifier.Foreground == Brush(accent ? "CinematicAccent" : "SecondaryText") &&
+                DialogPresentation.Part(query, "DeleteButton") is Button { Visibility: Visibility.Visible },
+                "Focus highlights the fixed search field and typing reveals WinUI's Clear button");
             host.Full.Focus(FocusState.Programmatic);
             await Settle();
-            Check(shortcut.Visibility == Visibility.Collapsed, "A query keeps the editing area after focus moves away");
+            Check(shortcut.Visibility == Visibility.Collapsed && halo.Opacity == 0 && query.ActualSize == idleSize,
+                "A query keeps the editing area after focus moves away");
             Check(host.SearchText == "example" && host.Discover.Visibility == Visibility.Collapsed,
                 "A catalog query replaces Discover filters with search results");
             await Invoke(host.SearchTab);
@@ -113,7 +133,7 @@ public sealed partial class HomeView
             // A 430-DIP window with a 138-DIP caption button strip and a 48-DIP profile
             // fits inline search only if it borrows the space needed by Back.
             (double X, double Y, double Width, bool Below) NarrowSearch() =>
-                TitleBarLayout.PlaceSearch(430, 8 + MainWindow.SearchBackWidth(host, 48), 236, 48, 32);
+                TitleBarLayout.PlaceSearch(430, 8 + MainWindow.SearchBackWidth(host, 48), 236, 48, searchHeight);
             var beforeTyping = NarrowSearch();
             query.Focus(FocusState.Keyboard);
             query.Text = "e";
@@ -179,16 +199,22 @@ public sealed partial class HomeView
             Check(caption.DialogSearch == null && search.IsLoaded, "Closing Settings releases the modal search field");
             Check(model.Settings.Current.DesktopNavigation == DesktopNavigationLayout.Sidebar,
                 "Save applies the selected layout");
-            Check(host.Navigation.ActualWidth == SidebarWidth && host.Tabs.Orientation == Orientation.Vertical &&
+            Check(host.HeaderSearch == null && host.Navigation.ActualWidth == SidebarWidth && host.Tabs.Orientation == Orientation.Vertical &&
                 host.Brand.Visibility == Visibility.Collapsed && MarkerAligned() &&
                 host.SidebarSettings.Visibility == Visibility.Visible && host.Avatar.ActualWidth == 48,
                 $"Sidebar preference takes effect in place ({host.Navigation.ActualWidth})");
             await Invoke(host.LibraryTab);
-            Check(MarkerAligned() && host.SelectionMarker.ActualHeight > host.SelectionMarker.ActualWidth,
-                "The sidebar marker follows Library on the vertical axis");
+            Check(MarkerAligned() && host.LibraryGlyph.Fill != null && host.HomeGlyph.Fill == null,
+                "The sidebar marker and filled icon follow Library on the vertical axis");
+            var rail = Bounds(host.NavigationSurface);
+            Check(rail.Left >= 0 && rail.Right <= SidebarWidth && Bounds(host.LibraryTab).Bottom <= Bounds(host.SidebarSettings).Top &&
+                Bounds(host.SidebarSettings).Bottom <= Bounds(host.Full).Top && Bounds(host.Full).Bottom <= rail.Bottom &&
+                Bounds(host.Full).Left >= rail.Left && Bounds(host.Full).Right <= rail.Right,
+                $"Sidebar Settings and fullscreen stay in the rail clear of shelf actions " +
+                $"(rail {rail}, settings {Bounds(host.SidebarSettings)}, fullscreen {Bounds(host.Full)})");
             host.Width = 296;
             await Settle();
-            Check(host.Tabs.Orientation == Orientation.Horizontal && host.HomeTab.ActualWidth >= 40 &&
+            Check(host.HeaderSearch == null && host.Tabs.Orientation == Orientation.Horizontal && host.HomeTab.ActualWidth >= 40 &&
                 host.Avatar.SettingsItem.Visibility == Visibility.Visible && host.HomeLabel.Visibility == Visibility.Collapsed &&
                 host.Brand.Width == 28 && ClearOfCommands() && MarkerAligned(),
                 "Compact windows keep the mark, three targets and fullscreen separate");
@@ -214,13 +240,15 @@ public sealed partial class HomeView
         global::Windows.Foundation.Point Center(FrameworkElement item) =>
             item.TransformToVisual(host).TransformPoint(new(item.ActualWidth / 2, item.ActualHeight / 2));
 
-        bool MarkerAligned() => host.UsesSidebar
-            ? Math.Abs(Center(host.SelectionMarker).Y - Center(host.active).Y) <= 1
-            : Math.Abs(Center(host.SelectionMarker).X - Center(host.active).X) <= 1;
+        bool MarkerAligned() =>
+            Math.Abs(Center(host.SelectionMarker).Y - Center(host.active).Y) <= 1 &&
+            Math.Abs(Center(host.SelectionMarker).X - Center(host.active).X) <= 1 &&
+            host.SelectionMarker.ActualWidth == host.active.ActualWidth &&
+            host.SelectionMarker.ActualHeight == host.active.ActualHeight;
 
         bool ClearOfCommands()
         {
-            var tabs = Bounds(host.Tabs);
+            var tabs = Bounds(host.NavigationSurface);
             var brand = Bounds(host.Brand);
             var full = Bounds(host.Full);
             // TransformToVisual(host) returns the host's logical coordinates, even in RTL.

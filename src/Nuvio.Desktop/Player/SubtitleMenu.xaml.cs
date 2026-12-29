@@ -41,6 +41,7 @@ public sealed partial class SubtitleMenu : UserControl
         this.appearance = appearance;
         this.timing = timing;
         InitializeComponent();
+        SearchField.TrackFocus(Search, FocusHalo, Magnifier);
         if (addons != null) paging = new(Body, horizontal: false, () => appendPage?.Invoke());
         AddonsTab.Visibility = Visible(addons != null);
         TracksTab.Visibility = Visible(addons != null);

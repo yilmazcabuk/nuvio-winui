@@ -227,6 +227,7 @@ public sealed partial class CalendarView : UserControl, IBackTarget, ITitleBarSe
         });
         var button = new ChoiceButton
         {
+            Style = DesignMetrics.Style("CinematicButton"),
             IsTabStop = date == cursor,
             Tag = date.Day, Content = tile, Padding = new(0), CornerRadius = new(11), BorderThickness = new(2),
             HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch,

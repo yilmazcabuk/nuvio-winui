@@ -218,6 +218,11 @@ internal sealed partial class ProfileBrowser
             return;
         }
         var details = new DetailsView(entry, model.CanEdit(entry), profile.Details, profile.Settings.Current);
+        details.BackdropAccentChanged += () =>
+        {
+            if (!cancelled && CurrentPage == details)
+                Settings.ProfileAppearance.SetArtworkAccent(details.BackdropAccent, transition: true);
+        };
         if (entry.File == null)
         {
             details.EnableTrailers(profile.Trailers);
