@@ -95,9 +95,6 @@ public sealed partial class HomeView
     {
         pictureVersion++;
         palettePending = ready;
-        hasHeroArtwork = ready;
-        if (model.Featured?.Entry.File != null && model.Shelf.Count == 1)
-            ResizeHome(Front.ActualWidth, Front.ActualHeight);
         if (!ready)
         {
             HeroGlow.SetArtwork(null);

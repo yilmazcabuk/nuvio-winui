@@ -63,7 +63,7 @@
                         <FontIcon Glyph="&#xE72C;" FontSize="16"/>
                     </Button>
                 </Grid>
-                <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+                <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10" MinHeight="{StaticResource CommandHeight}">
                     <ComboBox x:Name="Seasons" Style="{StaticResource DialogChoice}" Visibility="Collapsed" DisplayMemberPath="Label"
                               SelectionChanged="SeasonChanged" AutomationProperties.Name="{loc:Label Key=WindowsSeason}"
                               AutomationProperties.AutomationId="StreamsSeason"/>

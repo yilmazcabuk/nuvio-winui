@@ -44,7 +44,6 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
     }
     private readonly DispatcherTimer rotation = new();
     private bool settingsOpen;
-    private bool hasHeroArtwork;
     private bool reading;
     private bool covered;
     private Button active = null!;
@@ -119,6 +118,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         };
         Feed.ViewChanged += (_, _) =>
         {
+            TrackFeedOffset();
             UpdatePagerVisibility();
             UpdateNavigationSurface();
             UpdateHero();
@@ -263,22 +263,26 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         if (model.Layout.Resize(content)) ApplyCardStyle();
         var gutter = DesignMetrics.PageGutter(width);
         var local = model.Featured?.Entry.File != null;
-        var plain = local && !hasHeroArtwork && model.Shelf.Count == 1;
+        // A cached video thumbnail can arrive or be released after the feed is visible.
+        var singleLocal = local && model.Shelf.Count == 1;
         var compact = width < 650;
         var shortWindow = height < 460;
-        var pagerSpace = NeedsCompactPager(width) && Dots.Children.Count > 1 ? 48 : 0;
+        // Reserve the compact controls and their bottom margin in the minimum hero
+        // height. Ease the action inset back to normal as the full pager gains room.
+        var pagerRow = pagerHeight + CompactPager.Margin.Bottom;
+        var pagerSpace = singleLocal ? 0 : Math.Clamp(pagerRow - (content - FullPagerWidth) / 2, 0, pagerRow);
         ViewDetails.Style = DesignMetrics.Style(local ? "HeroSecondaryButton" : "HeroButton");
         // Interpolate the original desktop insets from 16:9 to 32:9 in logical pixels.
-        var wide = plain || shortWindow ? 0 : Math.Clamp(width / height * 9 / 16 - 1, 0, 1);
+        var wide = singleLocal || shortWindow ? 0 : Math.Clamp(width / height * 9 / 16 - 1, 0, 1);
         var inset = gutter + (120 - gutter) * wide;
-        var baseline = Math.Clamp(width * .56, 460, 640);
-        var ideal = plain ? (compact ? 366 : 310) : baseline + Math.Max(0, height - baseline) * wide + pagerSpace;
+        var baseline = Math.Clamp(width * .56, 460 + pagerRow, 640);
+        var ideal = singleLocal ? (compact ? 366 : 310) : baseline + Math.Max(0, height - baseline) * wide;
         Hero.Height = shortWindow ? Math.Min(ideal, Math.Max(278, height - 4)) : ideal;
         Artwork.Height = Math.Max(Hero.Height, height) - Artwork.Margin.Top;
         UpdateArtworkMotion();
         UpdateGlowActivity();
-        HeroInfo.Margin = new Thickness(rail + inset, 0, 32, (shortWindow ? 16 : plain ? 24 : 40) + 152 * wide + pagerSpace);
-        HeroInfo.MaxWidth = Math.Min(Math.Max(0, content - inset - 32) * (plain || content < 650 ? 1 : .58), 760);
+        HeroInfo.Margin = new Thickness(rail + inset, 0, 32, (shortWindow ? 16 : singleLocal ? 24 : 40) + 152 * wide + pagerSpace);
+        HeroInfo.MaxWidth = Math.Min(Math.Max(0, content - inset - 32) * (singleLocal || content < 650 ? 1 : .58), 760);
         var stacked = local && HeroInfo.MaxWidth < 500 && (!shortWindow || pagerSpace == 0);
         FeaturedActions.Orientation = stacked ? Orientation.Vertical : Orientation.Horizontal;
         FeaturedActions.Margin = new Thickness(0, shortWindow ? 12 : 24, 0, 0);
@@ -299,11 +303,14 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         ViewDetails.MaxWidth = compactDetails ? ViewDetails.Height : inline ? HeroInfo.MaxWidth * .45 : HeroInfo.MaxWidth;
         PlayLocal.MaxWidth = inline ? Math.Max(0, HeroInfo.MaxWidth - ViewDetails.MaxWidth - FeaturedActions.Spacing) : HeroInfo.MaxWidth;
         FeatureExtras.Visibility = shortWindow ? Visibility.Collapsed : Visibility.Visible;
+        // Late status and synopsis data share the existing four-line preview budget.
+        // Local videos have no provider metadata to wait for.
+        FeatureExtras.Height = local ? double.NaN : Synopsis.LineHeight * Synopsis.MaxLines;
         TitleArtwork.Width = HeroInfo.MaxWidth * .74;
         TitleArtwork.MaxHeight = shortWindow ? 56 : 120;
         Heading.FontSize = shortWindow ? 26 : Math.Clamp(content * .055, 30,
-            plain ? DesignMetrics.Size("CatalogHeadingSize") : DesignMetrics.MediaHeadingSize);
-        Heading.MaxLines = shortWindow ? 1 : plain ? 2 : 3;
+            singleLocal ? DesignMetrics.Size("CatalogHeadingSize") : DesignMetrics.MediaHeadingSize);
+        Heading.MaxLines = shortWindow ? 1 : singleLocal ? 2 : 3;
         Shelves.Margin = new Thickness(rail + gutter, 14, 0, 24);
         ResizeWelcome(width, height, rail, shortWindow);
         Dots.Margin = new Thickness(0, 0, inset - 4, 32);
@@ -333,14 +340,15 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
             stackGuestActions ? HorizontalAlignment.Stretch : HorizontalAlignment.Left;
     }
 
-    private bool NeedsCompactPager(double width) =>
-        width < 650 || width - (UsesSidebar ? SidebarWidth : 0) < Dots.Children.Count * pagerHeight + 464;
+    // Size for the full pager before the remaining providers finish populating it.
+    private const int MaxFeatured = 8;
+    private double FullPagerWidth => MaxFeatured * pagerHeight + 464;
 
     private void UpdatePagerVisibility()
     {
         // The pager scrolls with the hero, while the fullscreen button stays in place.
         var top = Hero.Height - Feed.VerticalOffset - Dots.Margin.Bottom - pagerHeight;
-        var compact = NeedsCompactPager(ActualWidth);
+        var compact = ActualWidth - (UsesSidebar ? SidebarWidth : 0) < FullPagerWidth;
         var visible = !compact && top >= Full.Margin.Top + Full.Height;
         var visibility = visible ? Visibility.Visible : Visibility.Collapsed;
         if (Dots.Visibility != visibility) Dots.Visibility = visibility;
@@ -393,7 +401,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
 
     private void RefreshDots()
     {
-        var count = model.Shelf.Count > 1 ? Math.Min(model.Shelf.Count, 8) : 0;
+        var count = model.Shelf.Count > 1 ? Math.Min(model.Shelf.Count, MaxFeatured) : 0;
         if (Dots.Children.Count != count)
         {
             Dots.Children.Clear();

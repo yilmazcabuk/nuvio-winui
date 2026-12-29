@@ -22,6 +22,8 @@ namespace Nuvio.Desktop.Streams
             await loaded.Task.WaitAsync(TimeSpan.FromSeconds(5));
             // Start from an offline provider error, then simulate an episode list arriving.
             view.ShowStatus("Loading", loading: true);
+            view.UpdateLayout();
+            var loadingTop = view.Status.TransformToVisual(view.Panel).TransformPoint(default).Y;
             view._episodes = new Episode[] { new("one", 1, 1, "First"), new("two", 2, 1, "Second") };
             view.ShowSeasons(view._episodes);
             view.Seasons.SelectedIndex = 1;
@@ -29,6 +31,9 @@ namespace Nuvio.Desktop.Streams
             if (view.Choices.Items.Single() is not StreamChoice { Episode.Season: 2 } ||
                 view.Spinner.IsActive || view.Status.Visibility == Visibility.Visible)
                 throw new InvalidOperationException("Stale loading state or season after changing streams.");
+            if (loadingTop <= 0 || view.Choices.TransformToVisual(view.Panel).TransformPoint(default).Y != loadingTop)
+                throw new InvalidOperationException("The season selector moved the results area.");
+            results.Add("The results area keeps its position when the season selector loads");
             var row = (Grid)((ListViewItem)view.Choices.ContainerFromIndex(0)).ContentTemplateRoot;
             view.SetRowSurface(row, true);
             if ((row.BackgroundTransition != null) != DesktopMotion.Enabled)
@@ -45,8 +50,15 @@ namespace Nuvio.Desktop.Streams
             view.Search("");
             var direct = new StreamChoice(new StreamOption("File", "", "https://example.test/video.mp4?token=abc"));
             var playlist = new StreamChoice(new StreamOption("HLS", "", "https://example.test/live.m3u8"));
+            view.Seasons.Visibility = Visibility.Collapsed;
             view.ShowChoices([direct, playlist]);
+            view.UpdateLayout();
+            var streamsTop = view.Choices.TransformToVisual(view.Panel).TransformPoint(default).Y;
             view.Search("token");
+            view.UpdateLayout();
+            if (streamsTop != loadingTop || view.Status.TransformToVisual(view.Panel).TransformPoint(default).Y != streamsTop)
+                throw new InvalidOperationException("Autoplay moved the stream results area.");
+            results.Add("Showing and hiding Autoplay keeps the results area in place");
             if (view.Choices.Items.Count != 0 || view.AutoPlay.Visibility == Visibility.Visible)
                 throw new InvalidOperationException("Search matched a private stream URL.");
             view.Search(" hls ");

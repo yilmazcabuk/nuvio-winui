@@ -91,7 +91,7 @@ public sealed partial class HomeView
         Discover.Visibility = discover ? Visibility.Visible : Visibility.Collapsed;
         if (!discover)
         {
-            ToggleFilters.Visibility = Visibility.Collapsed;
+            NextPage.Visibility = ToggleFilters.Visibility = Visibility.Collapsed;
             return;
         }
         updatingFilters = true;
@@ -159,14 +159,15 @@ public sealed partial class HomeView
         model.FilterCatalogs(selectedCatalog, Kinds.SelectedIndex switch { 1 => "movie", 2 => "series", _ => null },
             Genres.SelectedIndex > 0 ? Genres.SelectedItem as string : null);
         NextPage.Content = selectedCatalog?.Action;
-        NextPage.Visibility = selectedCatalog?.ActionVisible ?? Visibility.Collapsed;
+        NextPage.Visibility = selectedCatalog is { Row.Finished: false } ? Visibility.Visible : Visibility.Collapsed;
+        NextPage.IsEnabled = selectedCatalog is { Row.Loading: false };
         UpdateFilterLayout();
     }
 
     private void LoadCatalogPage(object sender, RoutedEventArgs args)
     {
         if (selectedCatalog == null) return;
-        NextPage.Visibility = Visibility.Collapsed;
+        NextPage.IsEnabled = false;
         model.More(selectedCatalog);
     }
 }

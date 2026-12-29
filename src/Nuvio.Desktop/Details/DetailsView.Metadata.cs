@@ -72,6 +72,14 @@ public sealed partial class DetailsView
 
     private async void RefreshTitle(object sender, RoutedEventArgs args) => await LoadDetailsAsync(true);
 
+    private void SetDetailsBusy(bool busy)
+    {
+        Refresh.IsEnabled = !busy;
+        RefreshIcon.Visibility = Show(!busy);
+        BusyRing.IsActive = busy;
+        BusyRing.Visibility = Show(busy);
+    }
+
     private async Task LoadDetailsAsync(bool refresh)
     {
         if (!CanReadDetails || service == null) return;
@@ -81,9 +89,7 @@ public sealed partial class DetailsView
         bool series = Entry.Title.CatalogType() == "series";
         Supplement.Visibility = Visibility.Visible;
         Section.Text = series ? UiStrings.Current[LabelKey.ComposePlayerEpisodes] : UiStrings.Current[LabelKey.WindowsMoreInformation];
-        BusyRing.IsActive = true;
-        BusyRing.Visibility = Visibility.Visible;
-        Refresh.IsEnabled = false;
+        SetDetailsBusy(true);
         try
         {
             var result = await service.LoadAsync(Entry.Title, refresh, ct);
@@ -126,12 +132,7 @@ public sealed partial class DetailsView
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
         finally
         {
-            if (!ct.IsCancellationRequested)
-            {
-                Refresh.IsEnabled = true;
-                BusyRing.IsActive = false;
-                BusyRing.Visibility = Visibility.Collapsed;
-            }
+            if (!ct.IsCancellationRequested) SetDetailsBusy(false);
         }
     }
 

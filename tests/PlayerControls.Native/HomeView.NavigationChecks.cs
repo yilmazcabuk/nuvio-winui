@@ -110,6 +110,19 @@ public sealed partial class HomeView
             Check(host.active == host.HomeTab && host.Tabs.ActualWidth == desktopTabs && MarkerAligned(),
                 "Back restores the Home marker and moving focus keeps the row still");
 
+            // A 430-DIP window with a 138-DIP caption button strip and a 48-DIP profile
+            // fits inline search only if it borrows the space needed by Back.
+            (double X, double Y, double Width, bool Below) NarrowSearch() =>
+                TitleBarLayout.PlaceSearch(430, 8 + MainWindow.SearchBackWidth(host, 48), 236, 48, 32);
+            var beforeTyping = NarrowSearch();
+            query.Focus(FocusState.Keyboard);
+            query.Text = "e";
+            await Settle();
+            Check(host.CanGoBack && host.SearchText == "e" && beforeTyping.Below && NarrowSearch() == beforeTyping,
+                "Typing the first character on Home keeps narrow search and the page inset in place");
+            host.GoBack();
+            await Settle();
+
             host.Avatar.Focus(FocusState.Keyboard);
             await Settle();
             Check(host.Avatar.FocusState == FocusState.Keyboard && host.Tabs.ActualWidth == desktopTabs,

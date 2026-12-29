@@ -201,8 +201,7 @@ public sealed partial class PlayerView
         {
             Transport.Measure(available);
             Status.Measure(available);
-            double reserve = Clock.Visibility == Visibility.Visible ? Math.Max(0, Clock.FontSize * 10 - Clock.DesiredSize.Width) : 0;
-            return Transport.DesiredSize.Width + Status.DesiredSize.Width + reserve <= width;
+            return Transport.DesiredSize.Width + Status.DesiredSize.Width <= width;
         }
         if (Fits()) return;
         if (labels)

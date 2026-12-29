@@ -367,7 +367,14 @@
                         </StackPanel>
                         <Button x:Name="Clock" FlowDirection="LeftToRight" Background="Transparent" BorderThickness="0" Padding="0"
                                 AutomationProperties.Name="{loc:Label Key=ComposePlayerShowRemainingTime}" ToolTipService.ToolTip="{loc:Label Key=ComposePlayerShowRemainingTime}"
-                                Click="ToggleRemaining" FontFamily="{StaticResource BodyFace}" FontSize="18" Foreground="White"/>
+                                Click="ToggleRemaining" FontFamily="{StaticResource BodyFace}" FontSize="18" Foreground="White">
+                            <Grid>
+                                <!-- Measure the full clock at the active text scale, even before the duration is known. -->
+                                <TextBlock Text="00:00:00 / 00:00:00" Typography.NumeralAlignment="Tabular"
+                                           Opacity="0" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw"/>
+                                <TextBlock x:Name="ClockText" Typography.NumeralAlignment="Tabular" TextAlignment="Right"/>
+                            </Grid>
+                        </Button>
                     </StackPanel>
                 </Grid>
             </Grid>

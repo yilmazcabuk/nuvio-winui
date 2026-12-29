@@ -129,6 +129,11 @@ public sealed partial class MainWindow
         UpdateTitleBar();
     }
 
+    // Typing the first character on Home opens Discover and makes Back visible.
+    // Reserve its slot before typing so the focused field stays on the same row.
+    internal static double SearchBackWidth(IBackTarget? page, double width) =>
+        page is HomeView or { CanGoBack: true } ? width : 0;
+
     private void UpdateTitleBar()
     {
         if (lifetime.IsCancellationRequested || Root.XamlRoot is not { } root) return;
@@ -176,7 +181,7 @@ public sealed partial class MainWindow
         field.Opacity = TitleBarSearch.Opacity;
         field.SetTarget(search);
         var gap = width < 500 ? 8 : 16;
-        var start = leading + (showBack ? TitleBarBack.Width : 0) + gap;
+        var start = leading + SearchBackWidth(BackTarget, TitleBarBack.Width) + gap;
         var end = (showProfile ? profileX : width - trailing) - gap;
         var fieldHeight = Math.Ceiling(12 + 20 * DesktopMotion.SystemSettings.TextScaleFactor);
         var (x, y, fieldWidth, below) = TitleBarLayout.PlaceSearch(width, start, end, height, fieldHeight);

@@ -25,6 +25,17 @@ public sealed partial class DetailsView
             CloseActions();
             check(More.FocusState == FocusState.Keyboard && SecondaryActions.Visibility == Visibility.Collapsed,
                 "Closing actions restores focus to More");
+            Supplement.Visibility = Visibility.Visible;
+            SetDetailsBusy(true);
+            UpdateLayout();
+            var start = Section.TransformToVisual(Supplement).TransformPoint(default).X;
+            var headingWidth = Section.ActualWidth;
+            SetDetailsBusy(false);
+            UpdateLayout();
+            check(headingWidth > 0 && Section.ActualWidth == headingWidth &&
+                Section.TransformToVisual(Supplement).TransformPoint(default).X == start,
+                $"Refreshing details leaves the section heading in place at {width}");
+            Supplement.Visibility = Visibility.Collapsed;
         }
 
         SetNeedsProvider(true);

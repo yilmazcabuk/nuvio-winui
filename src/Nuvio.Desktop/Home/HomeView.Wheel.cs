@@ -8,6 +8,28 @@ namespace Nuvio.Desktop.Home;
 
 public sealed partial class HomeView
 {
+    private double lastFeedOffset;
+
+    private void TrackFeedOffset()
+    {
+        var previous = lastFeedOffset;
+        var offset = lastFeedOffset = Feed.VerticalOffset;
+        if (previous <= offset || offset != Feed.ScrollableHeight ||
+            Feed.CurrentAnchor is not FrameworkElement anchor || anchor == Hero) return;
+
+        // Near the end WinUI clamps the old offset to the shorter extent before
+        // subtracting the removed shelf's height. Correct only the excess movement.
+        double Top() => anchor.TransformToVisual(Feed).TransformPoint(default).Y;
+        var expected = Top() - (previous - offset);
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            if (!anchor.IsLoaded || anchor.Visibility != Visibility.Visible ||
+                Feed.ScrollableHeight != offset || Feed.VerticalOffset >= offset) return;
+            var shift = Top() - expected;
+            if (shift > 1) Feed.ChangeView(null, Math.Min(offset, Feed.VerticalOffset + shift), null, true);
+        });
+    }
+
     private void RouteShelfWheel(object sender, RoutedEventArgs args)
     {
         var panel = (ItemsStackPanel)sender;

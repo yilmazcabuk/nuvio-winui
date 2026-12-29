@@ -259,7 +259,7 @@ public sealed partial class PlayerView : UserControl, IBackTarget
         AutomationProperties.SetHelpText(SeekSlider, time);
         _clockSeconds = elapsed;
         _durationSeconds = total;
-        Clock.Content = _remaining ? $"−{FormatTime(Math.Max(0, total - elapsed))}" : $"{FormatTime(elapsed)} / {FormatTime(total)}";
+        ClockText.Text = _remaining ? $"−{FormatTime(Math.Max(0, total - elapsed))}" : $"{FormatTime(elapsed)} / {FormatTime(total)}";
     }
 
     private static string FormatTime(long seconds) => seconds >= 3600

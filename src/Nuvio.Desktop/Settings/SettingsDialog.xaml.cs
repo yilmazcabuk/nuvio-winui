@@ -584,11 +584,22 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
 
     private void RestoreActionFocus()
     {
-        var action = returnTo;
+        if (returnTo is not { } action) return;
         returnTo = null;
-        DispatcherQueue.TryEnqueue(() =>
+        // A reopened dialog can raise Opened before the link has rejoined the visual tree.
+        if (action.IsLoaded) Restore();
+        else action.Loaded += LoadedAction;
+
+        void LoadedAction(object sender, RoutedEventArgs args)
         {
-            if (!IsLoaded || action == null) return;
+            action.Loaded -= LoadedAction;
+            Restore();
+        }
+
+        void Restore() => DispatcherQueue.TryEnqueue(() =>
+        {
+            if (!action.IsLoaded) return;
+            action.UpdateLayout();
             action.Focus(FocusState.Keyboard);
             action.StartBringIntoView(new BringIntoViewOptions { AnimationDesired = false });
         });

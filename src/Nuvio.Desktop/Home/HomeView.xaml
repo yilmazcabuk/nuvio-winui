@@ -346,9 +346,9 @@
                         </Rectangle.Fill>
                     </Rectangle>
                 </Grid>
-                <ScrollViewer x:Name="Feed" HorizontalContentAlignment="Stretch" Loaded="AttachArtworkScroll">
+                <ScrollViewer x:Name="Feed" HorizontalContentAlignment="Stretch" Loaded="AttachArtworkScroll" VerticalAnchorRatio="0">
                     <StackPanel>
-                        <Grid x:Name="Hero">
+                        <Grid x:Name="Hero" CanBeScrollAnchor="True">
                             <Grid x:Name="HeroInfo" VerticalAlignment="Bottom" HorizontalAlignment="Left">
                                 <Border Background="{StaticResource BackdropScrim}" IsHitTestVisible="False"
                                         CornerRadius="{StaticResource UtilityOverlayCorner}" Margin="-8"/>
@@ -368,7 +368,7 @@
                                             <ContentPresenter Content="{Binding Featured}" ContentTemplate="{StaticResource FeaturedRating}"/>
                                         </StackPanel>
                                     </Grid>
-                                    <StackPanel x:Name="FeatureExtras">
+                                    <Grid x:Name="FeatureExtras" RowDefinitions="Auto,*">
                                         <Grid Visibility="{Binding Featured.HasSecondaryRow}" Margin="0,6,0,0"
                                               ColumnDefinitions="*,Auto,Auto" HorizontalAlignment="Left">
                                             <Border Visibility="{Binding Featured.HasStatus}" Padding="7,2" CornerRadius="6"
@@ -381,11 +381,11 @@
                                             <ContentPresenter Grid.Column="2" VerticalAlignment="Center" Visibility="{Binding Featured.HasSecondaryRating}"
                                                               Content="{Binding Featured}" ContentTemplate="{StaticResource FeaturedRating}"/>
                                         </Grid>
-                                        <Grid Visibility="{Binding Featured.HasDescription}" Margin="0,16,0,0">
+                                        <Grid Grid.Row="1" Visibility="{Binding Featured.HasDescription}" Margin="0,16,0,0">
                                             <Border x:Name="SynopsisShadow" IsHitTestVisible="False"/>
                                             <TextBlock x:Name="Synopsis" Text="{Binding Featured.Description}" Style="{StaticResource MediaSynopsis}"/>
                                         </Grid>
-                                    </StackPanel>
+                                    </Grid>
                                     <ProgressBar Style="{StaticResource MediaProgress}" Visibility="{Binding Featured.LocalProgress}"
                                                  Value="{Binding Featured.LocalPercent}" Margin="0,12,0,0" Background="{StaticResource PosterSurface}"/>
                                     <StackPanel x:Name="FeaturedActions" Orientation="Horizontal" Spacing="10" Margin="0,24,0,0">
@@ -426,7 +426,7 @@
                             </StackPanel>
                         </Grid>
                         <StackPanel x:Name="Shelves">
-                            <StackPanel x:Name="RecentSection" Visibility="Collapsed">
+                            <StackPanel x:Name="RecentSection" Visibility="Collapsed" CanBeScrollAnchor="True">
                                 <TextBlock Style="{StaticResource Section}" Text="{loc:Label Key=ComposeSettingsPageContinueWatching}"/>
                                 <Grid x:Name="RecentShelf" Background="Transparent">
                                     <GridView x:Name="RecentRow" Style="{StaticResource ContinuationRow}" ItemsSource="{Binding Recent}" Height="222"
@@ -442,7 +442,7 @@
                                     </Button>
                                 </Grid>
                             </StackPanel>
-                            <StackPanel Visibility="{Binding HasUpcoming}">
+                            <StackPanel Visibility="{Binding HasUpcoming}" CanBeScrollAnchor="True">
                                 <TextBlock Style="{StaticResource Section}" Text="{loc:Label Key=UpcomingSectionTitle}"/>
                                 <Grid x:Name="UpcomingShelf" Background="Transparent">
                                     <GridView x:Name="UpcomingRow" Style="{StaticResource ContinuationRow}" ItemsSource="{Binding Upcoming}" Height="222"
@@ -458,7 +458,7 @@
                                     </Button>
                                 </Grid>
                             </StackPanel>
-                            <StackPanel Visibility="{Binding HasSaved}">
+                            <StackPanel x:Name="SavedSection" Visibility="{Binding HasSaved}" CanBeScrollAnchor="True">
                                 <TextBlock Style="{StaticResource Section}" Text="{Binding ShelfName}"/>
                                 <GridView Style="{StaticResource Row}" ItemsSource="{Binding Saved}"
                                           ItemClick="Inspect" AutomationProperties.Name="{Binding ShelfName}"/>
@@ -466,7 +466,7 @@
                             <ItemsControl ItemsSource="{Binding Folders}" HorizontalContentAlignment="Stretch">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <StackPanel>
+                                        <StackPanel CanBeScrollAnchor="True">
                                             <TextBlock Style="{StaticResource Section}" Text="{Binding Heading}"/>
                                             <GridView Style="{StaticResource Row}" ItemsSource="{Binding Items}"
                                                       ItemClick="Inspect" AutomationProperties.Name="{Binding Heading}"/>
@@ -474,7 +474,7 @@
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
-                            <StackPanel Visibility="{Binding HasTracked}">
+                            <StackPanel Visibility="{Binding HasTracked}" CanBeScrollAnchor="True">
                                 <TextBlock Style="{StaticResource Section}" Text="{Binding TrackingName}"/>
                                 <GridView Style="{StaticResource Row}" ItemsSource="{Binding Tracked}"
                                           ItemClick="Inspect" AutomationProperties.Name="{Binding TrackingName}"/>
@@ -482,7 +482,7 @@
                             <ItemsControl ItemsSource="{Binding Catalogs}" HorizontalContentAlignment="Stretch">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <StackPanel Visibility="{Binding Visible}">
+                                        <StackPanel Visibility="{Binding Visible}" CanBeScrollAnchor="True">
                                             <Grid ColumnDefinitions="*,Auto" Margin="0,0,25,0">
                                                 <Button Click="BrowseCatalog" Background="Transparent" Padding="0" BorderThickness="0"
                                                         HorizontalAlignment="Left" AutomationProperties.Name="{Binding Heading}">
@@ -491,9 +491,11 @@
                                                         <FontIcon Glyph="&#xE76C;" FontSize="13" Margin="0,0,0,11"/>
                                                     </StackPanel>
                                                 </Button>
-                                                <ProgressRing Grid.Column="1" Width="22" Height="22" Visibility="{Binding Loading}"/>
-                                                <Button Grid.Column="1" Style="{StaticResource DialogAction}" Click="More"
-                                                        Visibility="{Binding ActionVisible}" Content="{Binding Action}" Margin="0,0,0,8"/>
+                                                <Grid Grid.Column="1" MinHeight="{StaticResource CommandHeight}" Margin="0,0,0,8">
+                                                    <ProgressRing Width="22" Height="22" Visibility="{Binding Loading}"/>
+                                                    <Button Style="{StaticResource DialogAction}" Click="More"
+                                                            Visibility="{Binding ActionVisible}" Content="{Binding Action}"/>
+                                                </Grid>
                                             </Grid>
                                             <GridView Style="{StaticResource Row}" ItemsSource="{Binding Items}"
                                                       ItemClick="Inspect" AutomationProperties.Name="{Binding Heading}"/>
@@ -591,8 +593,6 @@
                                 <ComboBox x:Name="Genres" Style="{StaticResource DialogChoice}" AutomationProperties.Name="{loc:Label Key=LibraryFilterGenre}"
                                           SelectionChanged="FilterChanged"/>
                             </StackPanel>
-                            <Button x:Name="NextPage" Style="{StaticResource DialogAction}" HorizontalAlignment="Left"
-                                    Click="LoadCatalogPage" Visibility="Collapsed"/>
                         </StackPanel>
                         <TextBlock Text="{Binding SearchScope}" Visibility="{Binding ShowSearchScope}" Style="{StaticResource SectionHeading}"/>
                         <TextBlock x:Name="EmptyResults" Text="{loc:Label Key=CatalogEmptyTitle}" Visibility="{Binding NoResults}"
@@ -600,10 +600,14 @@
                     </StackPanel>
                 </GridView.Header>
                 <GridView.Footer>
-                    <StackPanel x:Name="SearchHint" Visibility="{Binding SearchNotice}" Spacing="8" Margin="0,8,0,24">
-                        <TextBlock Text="{Binding SearchMessage}" Style="{StaticResource SecondaryBody}" AutomationProperties.LiveSetting="Polite"/>
-                        <Button Content="{Binding ProviderLabel}" Click="ConfigureProvider" Padding="12,0" HorizontalAlignment="Left"
-                                Style="{StaticResource DialogAction}" AutomationProperties.AutomationId="SearchAddons"/>
+                    <StackPanel>
+                        <Button x:Name="NextPage" Style="{StaticResource DialogAction}" HorizontalAlignment="Center"
+                                Click="LoadCatalogPage" Margin="0,8,0,24" Visibility="Collapsed"/>
+                        <StackPanel x:Name="SearchHint" Visibility="{Binding SearchNotice}" Spacing="8" Margin="0,8,0,24">
+                            <TextBlock Text="{Binding SearchMessage}" Style="{StaticResource SecondaryBody}" AutomationProperties.LiveSetting="Polite"/>
+                            <Button Content="{Binding ProviderLabel}" Click="ConfigureProvider" Padding="12,0" HorizontalAlignment="Left"
+                                    Style="{StaticResource DialogAction}" AutomationProperties.AutomationId="SearchAddons"/>
+                        </StackPanel>
                     </StackPanel>
                 </GridView.Footer>
             </GridView>

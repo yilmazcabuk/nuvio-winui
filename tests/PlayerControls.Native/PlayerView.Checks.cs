@@ -447,6 +447,23 @@ public sealed partial class PlayerView
                 Transport.DesiredSize.Width + Status.DesiredSize.Width <= width - 2 * expected.Side,
                 $"Logical width {width}, short and regular heights");
         }
+        Reveal();
+        double MutePosition()
+        {
+            UpdateLayout();
+            return Mute.TransformToVisual(Footer).TransformPoint(default).X;
+        }
+        UpdateClock(TimeSpan.Zero, TimeSpan.Zero);
+        var beforeDuration = MutePosition();
+        UpdateClock(TimeSpan.FromHours(1), TimeSpan.FromHours(12));
+        var afterHour = MutePosition();
+        ToggleRemaining(Clock, new());
+        var remaining = MutePosition();
+        ToggleRemaining(Clock, new());
+        Check(Clock.ActualWidth > 0 && VolumeTrack.ActualWidth > 0 &&
+            beforeDuration == afterHour && remaining == afterHour && MutePosition() == beforeDuration,
+            "Volume controls stay put as duration arrives, playback passes an hour and the clock switches modes");
+
         FitLabel.Text = AudioLabel.Text = SubtitlesLabel.Text = "Very long translated action";
         ArrangeControls();
         UpdateLayout();

@@ -16,6 +16,59 @@ public sealed partial class HomeView
     private async Task CheckDiscoveryAsync(ProfileServices profile, TextBox query, Action<bool, string> check)
     {
         DesktopMotion.Reduced = true;
+        double Top(FrameworkElement element) => element.TransformToVisual(Feed).TransformPoint(default).Y;
+        UpdateLayout();
+        var heading = Top(Heading);
+        var details = Top(ViewDetails);
+        var featured = model.Featured!;
+        featured.ShowDetails(featured.Entry.Title with
+        {
+            Status = "Released", ImdbRating = 8.2f, Description = string.Concat(Enumerable.Repeat("Long description. ", 24))
+        });
+        UpdateLayout();
+        check(Synopsis.ActualHeight > 0 && Math.Abs(Top(Heading) - heading) < 1 && Math.Abs(Top(ViewDetails) - details) < 1,
+            "Late status, rating and description leave the featured title and action in place");
+
+        Width = 600;
+        Height = 560;
+        UpdateLayout();
+        var firstShelf = Top(Shelves);
+        var hadPager = CompactPager.Visibility == Visibility.Visible;
+        var original = model.Shelf;
+        model.SetFeaturedFixture(new[] { original[0] });
+        UpdateLayout();
+        check(hadPager && CompactPager.Visibility == Visibility.Collapsed && Math.Abs(Top(Shelves) - firstShelf) < 1,
+            "A single catalog result and multiple compact pages use the same hero height");
+        model.SetFeaturedFixture(original);
+
+        Width = FullPagerWidth + (model.Settings.Current.DesktopNavigation == DesktopNavigationLayout.Sidebar ? SidebarWidth : 0) - 1;
+        UpdateLayout();
+        var action = Top(ViewDetails);
+        firstShelf = Top(Shelves);
+        hadPager = CompactPager.Visibility == Visibility.Visible;
+        Width += 2;
+        UpdateLayout();
+        check(hadPager && Dots.Visibility == Visibility.Visible && Math.Abs(Top(ViewDetails) - action) < 3 &&
+            Math.Abs(Top(Shelves) - firstShelf) < 3, "Changing pager layouts keeps the action and shelves in place");
+
+        Width = 600;
+        Height = 300;
+        UpdateLayout();
+        Feed.ChangeView(null, Hero.Height + 24, null, true);
+        await Task.Delay(160);
+        var saved = Top(SavedSection);
+        check(Math.Abs(saved) < 16, "The saved shelf is at the top of the viewport");
+        foreach (var visibility in new[] { Visibility.Visible, Visibility.Collapsed })
+        {
+            RecentSection.Visibility = visibility;
+            UpdateLayout();
+            await Task.Delay(160);
+            check(Math.Abs(Top(SavedSection) - saved) < 1,
+                $"Continue Watching ({visibility}) preserves the visible shelf near the end of the feed");
+        }
+        Feed.ChangeView(null, 0, null, true);
+        await Task.Delay(100);
+
         Width = 541;
         Height = 339;
         UpdateLayout();
@@ -105,6 +158,15 @@ public sealed partial class HomeView
         check(Hero.Height < 400 && started && model.Featured!.Metadata.Contains("02:30", StringComparison.Ordinal) &&
             model.Featured.LocalAction.Contains("00:15", StringComparison.Ordinal),
             "An uncached local video has a compact, playable resume action and duration");
+        var play = Top(PlayLocal);
+        var shelf = Top(Shelves);
+        foreach (var ready in new[] { true, false })
+        {
+            ShowHeroImage(ready);
+            UpdateLayout();
+            check(Math.Abs(Top(PlayLocal) - play) < 1 && Math.Abs(Top(Shelves) - shelf) < 1,
+                $"Local thumbnail availability ({ready}) keeps Resume and the first shelf stationary");
+        }
         Width = 376;
         Height = 291;
         UpdateLayout();
@@ -158,6 +220,22 @@ public sealed partial class HomeView
               Providers.SelectedIndex == rows.Length && ReferenceEquals(model.Results, rows[^1].Items),
             "An open Catalog dropdown keeps the selected provider through a background refresh");
         Providers.IsDropDownOpen = false;
+        Height = 740;
+        UpdateLayout();
+        double PosterTop() => ((GridViewItem)ResultGrid.ContainerFromIndex(0)).TransformToVisual(ResultGrid).TransformPoint(default).Y;
+        var top = PosterTop();
+        check(NextPage.Visibility == Visibility.Visible && NextPage.IsEnabled &&
+            NextPage.TransformToVisual(ResultGrid).TransformPoint(default).Y > top,
+            "Discover offers another page below the posters");
+        LoadCatalogPage(NextPage, new());
+        UpdateLayout();
+        check(!NextPage.IsEnabled && Math.Abs(PosterTop() - top) < 1,
+            "Requesting the next catalog page keeps the first poster in place");
+        NextPage.Visibility = Visibility.Collapsed;
+        UpdateLayout();
+        check(Math.Abs(PosterTop() - top) < 1, "Removing the paging action leaves the results in place");
+        ApplyFilters();
+        Height = 339;
         for (int i = 0; i < rows.Length; i++)
         {
             Providers.SelectedIndex = i + 1;
@@ -165,7 +243,8 @@ public sealed partial class HomeView
             check(ReferenceEquals(model.Results, rows[i].Items), $"Catalog choice {i + 1} displays its own shelf");
         }
         model.SetCatalogFixture(previous);
-        check(Providers.SelectedIndex == 0 && selectedCatalog == null, "Removing the selected shelf restores all catalogs");
+        check(Providers.SelectedIndex == 0 && selectedCatalog == null && NextPage.Visibility == Visibility.Collapsed,
+            "Removing the selected shelf restores all catalogs and hides paging");
     }
 
     private async Task CheckLibraryAsync(TextBox query, Action<bool, string> check)
@@ -222,6 +301,12 @@ public sealed partial class HomeView
 
 internal sealed partial class HomeViewModel
 {
+    internal void SetFeaturedFixture(IReadOnlyList<TitleCard> cards)
+    {
+        Shelf = cards;
+        Select(0);
+    }
+
     internal void SetCatalogFixture(IReadOnlyList<CatalogShelf> shelves)
     {
         Catalogs = shelves;
