@@ -7,6 +7,54 @@ namespace Nuvio.Tests.Details;
 
 public sealed class CreditIdentityTests
 {
+    [Fact]
+    public async Task EncodedCastAndLinkedPeopleShareOneIdentityBeforeMatchingCredits()
+    {
+        using var fixture = new MetadataFixture();
+        await fixture.ConnectAsync();
+        fixture.Payload = """
+            {"meta":{"name":"Example",
+              "cast":["Vincent D&apos;Onofrio","Vincent D'Onofrio","https&#58;//private.example/person"],
+              "director":"Jo O&#39;Neil, Jo O'Neil",
+              "app_extras":{"cast":[{"name":"Vincent D&#39;Onofrio","character":"Wilson &quot;Kingpin&quot; Fisk",
+                "photo":"https://art.example/v.jpg?a=1&amp;b=2","imdbId":"nm1234567"}]},
+              "links":[{"category":"Cast","name":"Vincent D&amp;apos;Onofrio","tmdbId":42}]}}
+            """;
+
+        var result = await fixture.Service().LoadAsync(fixture.Title with { ContentType = "movie" });
+        Assert.Equal("Vincent D'Onofrio", Assert.Single(result.Data.Cast));
+        Assert.Equal("Jo O'Neil", Assert.Single(result.Data.Directors));
+        Assert.Equal(new CreditProfile("Vincent D'Onofrio", "https://art.example/v.jpg?a=1&amp;b=2",
+            "Wilson \"Kingpin\" Fisk", 42, "nm1234567"), Assert.Single(result.Data.CreditProfiles));
+    }
+
+    [Fact]
+    public async Task ExistingEncodedCreditsAreReadableFromCacheWithoutAProviderRequest()
+    {
+        const string manifest = "https://fixture.example/test/manifest.json";
+        using var fixture = new MetadataFixture();
+        await fixture.InstallAsync(manifest);
+        var film = fixture.Title with { ContentType = "movie" };
+        var store = new ProtectedMetadataStore(Path.Combine(fixture.Root, "one"),
+            DpapiProtector.Protect, DpapiProtector.Unprotect);
+        var data = new TitleDetails(film, [])
+        {
+            Cast = ["Vincent D&apos;Onofrio", "Vincent D'Onofrio"],
+            Directors = ["Jo O&#39;Neil"],
+            CreditProfiles = [new("Vincent D&apos;Onofrio", "https://art.example/v.jpg", "King &amp; Mayor", 42, "nm1234567")]
+        };
+        await store.WriteAsync(new([manifest], "movie", film.ContentId, ""), "title",
+            new DetailResult(data, fixture.Now) { CreditIdsParsed = true }, default);
+        fixture.Requests.Clear();
+
+        var saved = await fixture.Service().LoadAsync(film);
+        Assert.Empty(fixture.Requests);
+        Assert.Equal("Vincent D'Onofrio", Assert.Single(saved.Data.Cast));
+        Assert.Equal("Jo O'Neil", Assert.Single(saved.Data.Directors));
+        Assert.Equal(new CreditProfile("Vincent D'Onofrio", "https://art.example/v.jpg", "King & Mayor", 42, "nm1234567"),
+            Assert.Single(saved.Data.CreditProfiles));
+    }
+
     [Theory]
     [InlineData("", false)]
     [InlineData("fr", true)]

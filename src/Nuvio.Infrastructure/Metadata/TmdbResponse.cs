@@ -41,9 +41,10 @@ internal static class TmdbResponse
     {
         foreach (var row in rows.Take(64))
         {
-            if (Text(row, "name") is not { } name) continue;
+            if (CreditText.Decode(RawString(row, "name")) is not { } name) continue;
             var id = Number(Field(row, "id"));
-            yield return new(name, Image(row, "profile_path", "w185"), Text(row, "character"), id > 0 ? id : null);
+            yield return new(name, Image(row, "profile_path", "w185"),
+                CreditText.Decode(RawString(row, "character")), id > 0 ? id : null);
         }
     }
 
@@ -72,7 +73,7 @@ internal static class TmdbResponse
                 ReleaseInfo = DateOnly.TryParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var release)
                     ? release.ToString("yyyy", CultureInfo.InvariantCulture) : null
             };
-            credits.Add(new(title, group == "cast" ? Text(row, "character") : null));
+            credits.Add(new(title, group == "cast" ? CreditText.Decode(RawString(row, "character")) : null));
         }
         return credits.ToArray();
     }

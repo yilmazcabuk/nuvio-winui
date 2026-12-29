@@ -48,12 +48,12 @@ public sealed class TmdbFilmographyTests
     {
         using var fixture = new MetadataFixture();
         fixture.Tmdb = _ => """
-            {"id":45,"created_by":[{"name":"Author","id":7}],
-             "credits":{"cast":[{"name":"Actor","id":9},{"name":"Extra","id":0}]}}
+            {"id":45,"created_by":[{"name":"O&#39;Neil","id":7}],
+             "credits":{"cast":[{"name":"D&apos;Angelo","character":"Mo &amp; Jo","id":9},{"name":"Extra","id":0}]}}
             """;
         var show = fixture.Title with { ContentId = "tmdb:45" };
         var translated = await fixture.Service("en").LoadAsync(show);
-        Assert.Equal([new CreditProfile("Actor", TmdbId: 9), new CreditProfile("Author", TmdbId: 7)],
+        Assert.Equal([new CreditProfile("D'Angelo", Character: "Mo & Jo", TmdbId: 9), new CreditProfile("O'Neil", TmdbId: 7)],
             translated.Data.CreditProfiles);
     }
 
@@ -69,7 +69,7 @@ public sealed class TmdbFilmographyTests
                       "poster_path":"/poster.jpg","backdrop_path":"/backdrop.jpg","overview":"Plot","character":"  Ana "},
                     {"id":7,"media_type":"tv","original_name":"Série","first_air_date":"2022-11-05",
                       "poster_path":"/../bad.jpg","character":"Jules","episode_count":3},
-                    {"id":7,"media_type":"tv","name":"Série","character":"Renée","episode_count":1},
+                    {"id":7,"media_type":"tv","name":"Série","character":"Renée O&apos;Neil","episode_count":1},
                     {"id":0,"media_type":"movie","title":"Zero"},{"id":5,"media_type":"person","name":"Wrong"},
                     {"id":6,"media_type":"movie","title":"\uD800"},null],
                  "crew":[{"id":7,"media_type":"movie","title":"Film","job":"Director","character":"Ignored"}]}
@@ -78,7 +78,7 @@ public sealed class TmdbFilmographyTests
         var provider = new MetadataProvider(addons, client, "test-token", "fr-FR");
         var credits = await provider.FilmographyAsync(38, default);
         Assert.NotNull(credits);
-        Assert.Equal(["Ana", "Jules", "Renée", null], credits.Select(credit => credit.Character));
+        Assert.Equal(["Ana", "Jules", "Renée O'Neil", null], credits.Select(credit => credit.Character));
         var film = credits[0].Title;
         Assert.Equal("movie", film.ContentType);
         Assert.Equal("tmdb:7", film.ContentId);

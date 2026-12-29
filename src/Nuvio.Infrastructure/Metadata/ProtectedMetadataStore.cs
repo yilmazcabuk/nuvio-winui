@@ -47,7 +47,10 @@ public sealed class ProtectedMetadataStore(string directory, Func<byte[], byte[]
             try
             {
                 var snapshot = JsonSerializer.Deserialize<Snapshot<T>>(plain, Options);
-                return snapshot?.Id == id ? snapshot.Data : null;
+                if (snapshot?.Id != id) return null;
+                if (snapshot.Data is DetailResult result)
+                    return (result with { Data = CreditText.Restore(result.Data) }) as T;
+                return snapshot.Data;
             }
             finally { CryptographicOperations.ZeroMemory(plain); }
         }

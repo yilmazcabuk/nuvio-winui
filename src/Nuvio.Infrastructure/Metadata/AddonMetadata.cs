@@ -3,6 +3,7 @@ using System.Text.Json;
 using Nuvio.Application.Streams;
 using Nuvio.Domain.Accounts;
 using Nuvio.Domain.Metadata;
+using Nuvio.Infrastructure.Metadata;
 
 namespace Nuvio.Infrastructure.Streams;
 
@@ -78,7 +79,7 @@ internal static partial class AddonPayload
             id.StartsWith("nm", StringComparison.Ordinal) && id.Skip(2).All(char.IsAsciiDigit) ? id : null;
         var hasId = Number(row, "tmdbId", out var id) && id > 0 || Number(row, "tmdb_id", out id) && id > 0;
         var imdb = PersonId(Text(row, "imdbId")) ?? PersonId(Text(row, "imdb_id"));
-        return new(name, Artwork(row, "photo"), Label(row, "character"), hasId ? id : null, imdb);
+        return new(name, Artwork(row, "photo"), CreditText.Decode(Text(row, "character")), hasId ? id : null, imdb);
     }
 
     private static IEnumerable<CreditProfile> People(JsonElement item, string key)
@@ -86,8 +87,8 @@ internal static partial class AddonPayload
         var value = Value(item, key);
         if (value.ValueKind == JsonValueKind.String)
         {
-            foreach (var name in value.GetString()!.Split(',', 65, StringSplitOptions.TrimEntries).Take(64))
-                if (name.Length > 0 && !name.Contains("://")) yield return new(name);
+            foreach (var part in value.GetString()!.Split(',', 65).Take(64))
+                if (CreditText.Decode(part) is { } name) yield return new(name);
             yield break;
         }
 
@@ -96,9 +97,9 @@ internal static partial class AddonPayload
         {
             if (row.ValueKind == JsonValueKind.String)
             {
-                if (row.GetString()!.Trim() is { Length: > 0 } text && !text.Contains("://")) yield return new(text);
+                if (CreditText.Decode(row.GetString()) is { } text) yield return new(text);
             }
-            else if (Label(row, "name") is { } name)
+            else if (CreditText.Decode(Text(row, "name")) is { } name)
                 yield return Person(row, name);
         }
     }
@@ -111,7 +112,7 @@ internal static partial class AddonPayload
             var category = Label(row, "category")?.ToLowerInvariant();
             if (cast ? category is not ("cast" or "actor" or "actors") : category is not ("director" or "directors"))
                 continue;
-            if (Label(row, "name") is { } name) yield return Person(row, name);
+            if (CreditText.Decode(Text(row, "name")) is { } name) yield return Person(row, name);
         }
     }
 }
