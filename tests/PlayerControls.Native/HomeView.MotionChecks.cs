@@ -158,6 +158,7 @@ public sealed partial class HomeView
             await Until(() => home.ResumePanel.Visibility == Visibility.Collapsed);
             Check(home.ResumeOffset.Y == 0, "Interrupted resume prompt releases the offset on dismissal");
             await home.CheckDiscoveryAsync(profile, query, Check);
+            await CheckFeaturedAsync(window, profile, Until, Check);
             await Streams.StreamsView.CheckMotionAsync(window, results, profile);
             await Downloads.DownloadsView.CheckMotionAsync(window, results, profile);
             await Calendar.CalendarView.CheckMotionAsync(window, results, profile);

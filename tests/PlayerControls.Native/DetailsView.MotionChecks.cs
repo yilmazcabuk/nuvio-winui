@@ -2,6 +2,9 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Nuvio.Application.Library;
 using Nuvio.Domain.Accounts;
+using Nuvio.Infrastructure.Library;
+using Nuvio.Infrastructure.Playback;
+using Nuvio.Infrastructure.Streams;
 
 namespace Nuvio.Desktop.Details;
 
@@ -65,6 +68,7 @@ public sealed partial class DetailsView
             Check(Grid.GetRow(view.SecondaryActions) == 1 && view.SecondaryActions.ActualHeight > 0 &&
                 double.IsNaN(view.SecondaryActions.Height), "Compact actions open on a separate row");
             view.CheckDetailActions(Check);
+            await CheckCatalogPreviewAsync(Check);
         }
         finally
         {
@@ -86,5 +90,38 @@ public sealed partial class DetailsView
             if (!ok) throw new InvalidOperationException(label);
             results.Add(label);
         }
+    }
+
+    private static async Task CheckCatalogPreviewAsync(Action<bool, string> check)
+    {
+        var saved = new LibraryTitle("tt123", "series", "Saved show") { ImdbRating = 8.4f };
+        var cached = saved with
+        {
+            Name = "Catalog name", Genres = ["Drama"], ReleaseInfo = "2026–", Runtime = "45", Description = "Cached overview"
+        };
+        var root = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        var library = new BrowseLibrary(new(new JsonLocalLibraryStore(root)),
+            new(new JsonPlaybackProgressStore(root), TimeProvider.System), 1);
+        var collection = new SavedLibraryService(new ProtectedLibraryStore(root, b => b, b => b), 1, TimeProvider.System);
+        using var provider = new AddonStreamProvider();
+        var catalog = new ProfileCatalog(new(provider), new PreviewCatalog(cached));
+        await catalog.RestoreAsync();
+        var entry = (await library.LoadProfileAsync(catalog, collection, new[] { saved }, default)).Single();
+        var view = new DetailsView(entry, true);
+        check(view.Heading.Text == saved.Name && view.Synopsis.Text == cached.Description &&
+            view.Genres.Text == "Drama" && view.Metadata.Text.Contains("2026") && view.Metadata.Text.Contains("45m"),
+            "Details shows cached catalog fields before a provider responds");
+
+        view.ApplyTitle(saved with { Runtime = "52", Description = "Fresh overview" });
+        check(view.Synopsis.Text == "Fresh overview" && view.Genres.Text == "Drama" &&
+            view.Metadata.Text.Contains("2026") && view.Metadata.Text.Contains("52m") && ReferenceEquals(view.Entry.Title, saved),
+            "Sparse details override only supplied fields and preserve the saved title");
+    }
+
+    private sealed class PreviewCatalog(LibraryTitle cached) : IProfileCatalogStore
+    {
+        public Task<SavedCatalog?> ReadAsync(CancellationToken ct) =>
+            Task.FromResult<SavedCatalog?>(new("https://catalog.test/manifest.json", new[] { cached }));
+        public Task ReplaceAsync(SavedCatalog? catalog, CancellationToken ct) => throw new NotSupportedException();
     }
 }

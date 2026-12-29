@@ -23,7 +23,7 @@ public sealed partial class HomeView
         if (!IsLoaded) return;
         if (!DesktopMotion.Enabled) StopPreview();
         UpdateArtworkMotion();
-        ScheduleRotation();
+        UpdateHero();
     });
 
     private void UpdateArtworkMotion()

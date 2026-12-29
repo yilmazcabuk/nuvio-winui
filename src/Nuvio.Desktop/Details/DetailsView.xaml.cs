@@ -49,7 +49,7 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
             action.GotFocus += (_, _) => DescribeAction(action);
             action.PointerEntered += (_, _) => DescribeAction(action);
         }
-        ApplyTitle(entry.Title);
+        ApplyTitle();
         Unloaded += (_, _) =>
         {
             StopLoading();
@@ -57,8 +57,11 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         };
     }
 
-    private void ApplyTitle(LibraryTitle title)
+    private void ApplyTitle(LibraryTitle? details = null)
     {
+        // Keep the catalog fallback in the view so it never enters the synced title or the details cache.
+        var preview = Entry.Preview();
+        var title = details?.FillPreview(preview) ?? preview;
         Heading.Text = title.Name;
         var landscape = new LandscapeArtwork(title.Background, title.Poster, Entry.CatalogBackdrop, Entry.CatalogPoster);
         if (Backdrop.Landscape != landscape) Backdrop.Landscape = landscape;

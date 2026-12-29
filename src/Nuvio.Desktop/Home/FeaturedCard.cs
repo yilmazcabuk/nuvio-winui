@@ -19,6 +19,9 @@ internal sealed class FeaturedCard(TitleCard card) : ObservableObject
     public string? VideoPath => card.VideoPath;
     public string? Logo => preview.Logo ?? Backdrop.TitleLogo;
     public string Description => preview.Description ?? "";
+    internal bool NeedsDetails => string.IsNullOrWhiteSpace(Description) ||
+        string.IsNullOrWhiteSpace(preview.ReleaseInfo) || string.IsNullOrWhiteSpace(preview.Runtime) ||
+        preview.Genres.Length == 0 || preview.ImdbRating is not (> 0 and <= 10);
     public string Metadata => Entry is { File: not null, Progress.DurationMs: > 0 } &&
         Entry.Progress is { } progress ? $"{Labels.Summary}  •  {PlaybackLabels.Clock(progress.DurationMs)}" : Labels.Summary;
     public Visibility LocalControls => Show(Entry.File != null);

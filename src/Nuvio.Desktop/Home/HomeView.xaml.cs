@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml.Hosting;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Nuvio.Application.Accounts;
+using Nuvio.Application.Details;
 using Nuvio.Application.Library;
 using Nuvio.Application.Localization;
 using Nuvio.Desktop.Settings;
@@ -71,9 +72,10 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
     public event Action? ExitRequested;
     public event Action? FullscreenRequested;
 
-    internal HomeView(HomeViewModel model, WindowId owner)
+    internal HomeView(HomeViewModel model, WindowId owner, DetailService? details = null)
     {
         this.model = model;
+        this.details = details;
         settingsPicker = new WindowsSettingsPicker(owner);
         InitializeComponent();
         GuestGlow.UseDusk();
@@ -111,6 +113,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         Unloaded += (_, _) =>
         {
             DesktopMotion.SystemSettings.AnimationsEnabledChanged -= MotionChanged;
+            SetVisibleFeature(null);
             rotation.Stop();
             DismissResume();
         };
@@ -118,12 +121,12 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         {
             UpdatePagerVisibility();
             UpdateNavigationSurface();
-            ScheduleRotation();
+            UpdateHero();
         };
         HeroInfo.PointerEntered += (_, _) => { reading = true; rotation.Stop(); };
-        HeroInfo.PointerExited += (_, _) => { reading = false; ScheduleRotation(); };
-        Hero.GotFocus += (_, _) => ScheduleRotation();
-        Hero.LostFocus += (_, _) => ScheduleRotation();
+        HeroInfo.PointerExited += (_, _) => { reading = false; UpdateHero(); };
+        Hero.GotFocus += (_, _) => UpdateHero();
+        Hero.LostFocus += (_, _) => UpdateHero();
         model.PropertyChanged += (_, change) =>
         {
             if (string.IsNullOrEmpty(change.PropertyName) || change.PropertyName == nameof(model.HasRecent))
@@ -148,7 +151,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         ApplyCardStyle();
         RecentSection.Visibility = current.ShowContinueWatching ? model.HasRecent : Visibility.Collapsed;
         rotation.Interval = TimeSpan.FromSeconds(current.RotationSeconds);
-        ScheduleRotation();
+        UpdateHero();
     }
 
     private void ApplyCardStyle()
@@ -169,7 +172,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         covered = value;
         if (covered) { StopPreview(); DismissResume(); }
         else UpdateArtworkMotion();
-        ScheduleRotation();
+        UpdateHero();
     }
 
     private void PagerEntered(object sender, PointerRoutedEventArgs args)
@@ -181,7 +184,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
     private void PagerExited(object sender, PointerRoutedEventArgs args)
     {
         readingPager = false;
-        ScheduleRotation();
+        UpdateHero();
     }
 
     private void UpdateGlowActivity()
@@ -192,12 +195,14 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         if (HeroGlow.Active && palettePending) SampleHeroPalette();
     }
 
-    private void ScheduleRotation()
+    private void UpdateHero()
     {
         UpdateGlowActivity();
+        SetVisibleFeature(ShowingHome && (Feed.VerticalOffset == 0 || Feed.VerticalOffset < Hero.Height)
+            ? model.Featured : null);
         rotation.Stop();
-        if (IsLoaded && !settingsOpen && !covered && !reading && !readingPager && model.Settings.Current.CanRotate(DesktopMotion.Enabled) &&
-            ReferenceEquals(active, HomeTab) && Dots.Children.Count > 1 &&
+        if (ShowingHome && !reading && !readingPager && model.Settings.Current.CanRotate(DesktopMotion.Enabled) &&
+            Dots.Children.Count > 1 &&
             Feed.VerticalOffset < Hero.Height / 2 &&
             FocusManager.GetFocusedElement(XamlRoot) is not Button { FocusState: FocusState.Keyboard })
             rotation.Start();
@@ -381,7 +386,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         if (changed) DesktopMotion.Reveal(home ? Front : Library, offsetY: 5);
         if (changed) BackChanged?.Invoke();
         if (search && query == null) SearchFocusRequested?.Invoke();
-        ScheduleRotation();
+        UpdateHero();
     }
 
     private static Brush Brush(string key) => (Brush)Microsoft.UI.Xaml.Application.Current.Resources[key];
@@ -406,7 +411,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         FeaturedIndex.Text = $"{model.SelectedIndex + 1} / {count}";
         ResizeHome(Front.ActualWidth, Front.ActualHeight);
         UpdatePager();
-        ScheduleRotation();
+        UpdateHero();
     }
 
     private void HandleKey(object sender, KeyRoutedEventArgs args)
@@ -430,8 +435,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         StopPreview();
         DismissResume();
         settingsOpen = true;
-        UpdateGlowActivity();
-        rotation.Stop();
+        UpdateHero();
         var dialog = new SettingsDialog(model.Settings, settingsPicker, model.ProfileName, model.CanSync,
             DesktopMotion.Enabled, model.Lifetime, model.Tracking, model.ProviderLabel, model.SignOutLabel)
             { XamlRoot = XamlRoot };
@@ -464,7 +468,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         finally
         {
             settingsOpen = false;
-            ScheduleRotation();
+            UpdateHero();
         }
     }
 
@@ -472,13 +476,14 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
     {
         if (model.Lifetime.IsCancellationRequested || settingsOpen) return;
         settingsOpen = true;
+        UpdateHero();
         try
         {
             var dialog = new CollectionDialog(model.Collections, model) { XamlRoot = XamlRoot };
             if (await ShowProfileDialogAsync(dialog) == ContentDialogResult.Primary && !model.Lifetime.IsCancellationRequested)
                 model.ProjectCollections();
         }
-        finally { settingsOpen = false; }
+        finally { settingsOpen = false; UpdateHero(); }
     }
 
     private void InspectFeatured(object sender, RoutedEventArgs args)

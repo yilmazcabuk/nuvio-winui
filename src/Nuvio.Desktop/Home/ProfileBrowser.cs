@@ -49,10 +49,10 @@ internal sealed partial class ProfileBrowser
         this.overlay = overlay;
         this.window = window;
         this.model = model;
-        home = new HomeView(model, window.Id);
+        home = new HomeView(model, window.Id, profile.Details);
         home.Avatar.Flyout.Opening += (_, _) => (CurrentPage as DetailsView)?.StopPreview();
         home.BackChanged += () => PageChanged?.Invoke();
-        home.EnableTrailers(profile.Trailers, profile.Details);
+        home.EnableTrailers(profile.Trailers);
         model.ContinuationChanged += id =>
         {
             if (!cancelled && CurrentPage is DetailsView active &&
