@@ -102,6 +102,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
     private readonly ChoiceButton TrackingLink;
     private ChoiceButton[] sectionLinks = [];
     private ChoiceButton? currentSection;
+    private UIElement? sectionFocus;
     private bool updatingPicker;
     private static TitleBarLayout Caption => (TitleBarLayout)Microsoft.UI.Xaml.Application.Current.Resources["TitleBarLayout"];
     internal SettingsDestination Destination { get; private set; }
@@ -310,12 +311,29 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
 
     private void PickSection(object sender, SelectionChangedEventArgs args)
     {
-        if (updatingPicker || SectionPicker.SelectedIndex < 0) return;
+        if (updatingPicker || SectionPicker.Visibility != Visibility.Visible || SectionPicker.SelectedIndex < 0) return;
         var link = sectionLinks[SectionPicker.SelectedIndex];
-        DispatcherQueue.TryEnqueue(() => { if (IsLoaded) Jump(link, focus: true); });
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            if (IsLoaded && SectionPicker.Visibility == Visibility.Visible && SectionPicker.SelectedItem == link.Content)
+                Jump(link, focus: true);
+        });
     }
 
     private void GoToSection(object sender, RoutedEventArgs args) => Jump((ChoiceButton)sender, focus: true);
+
+    private void BringSettingIntoView(UIElement sender, BringIntoViewRequestedEventArgs args)
+    {
+        // WinUI queues the focus scroll before our aligned request. Applying both can
+        // overshoot the heading. Leave ordinary Tab navigation and explicit requests alone.
+        if (sectionFocus == null) return;
+        if (double.IsNaN(args.VerticalAlignmentRatio))
+        {
+            if (args.TargetElement != sectionFocus) return;
+            args.Handled = true;
+        }
+        sectionFocus = null;
+    }
 
     private void Jump(ChoiceButton link, bool focus)
     {
@@ -342,6 +360,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
                 nameof(DeviceSection) => WindowsOptions,
                 _ => ImportButton
             };
+            sectionFocus = target;
             target?.Focus(FocusState.Keyboard);
         }
         MarkSection(link);

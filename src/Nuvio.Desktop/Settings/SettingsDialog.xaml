@@ -100,7 +100,8 @@
                 Visibility="{Binding Visibility, ElementName=Sidebar}" IsHitTestVisible="False"/>
         <ScrollViewer x:Name="Preferences" Grid.Column="1" Grid.RowSpan="2" VerticalScrollBarVisibility="Auto"
                       HorizontalScrollMode="Disabled" IsTabStop="False" HorizontalContentAlignment="Stretch">
-        <StackPanel x:Name="Fields" Spacing="{StaticResource SpaceM}" Margin="8,8,14,12">
+        <StackPanel x:Name="Fields" Spacing="{StaticResource SpaceM}" Margin="8,8,14,12"
+                    BringIntoViewRequested="BringSettingIntoView">
             <StackPanel x:Name="ProfileSummary" Spacing="{StaticResource SpaceS}">
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpaceM}" Margin="0,0,0,4">
                     <Border Background="{StaticResource SelectionTint}" Width="32" Height="32" CornerRadius="16">

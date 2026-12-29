@@ -19,7 +19,10 @@ public sealed partial class SettingsDialog
         using var services = new DesktopServices();
         var profile = services.ForGuest(null);
         var caption = (TitleBarLayout)Microsoft.UI.Xaml.Application.Current.Resources["TitleBarLayout"];
-        var host = new Grid();
+        var host = new Grid
+        {
+            FlowDirection = UiStrings.Current.IsRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight
+        };
         var ready = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         host.Loaded += (_, _) => ready.TrySetResult();
         window.Content = host;
@@ -168,12 +171,22 @@ public sealed partial class SettingsDialog
                     Check(dialog.NoResults.Visibility == Visibility.Collapsed && dialog.sectionLinks.Length == 9 &&
                         dialog.Fullscreen.IsOn && dialog.ThemePicker.SelectedIndex == Array.IndexOf(Themes, ProfileTheme.Ocean),
                         "Clearing Settings search restores all sections and retains draft changes");
+                    var scrollTargets = new List<UIElement>();
+                    void TrackRequest(UIElement sender, BringIntoViewRequestedEventArgs args)
+                    {
+                        if (!args.Handled && (args.TargetElement == dialog.Fullscreen || args.TargetElement == dialog.PlaybackSection))
+                            scrollTargets.Add(args.TargetElement);
+                    }
+                    dialog.Fields.BringIntoViewRequested += TrackRequest;
                     Invoke(dialog.sectionLinks.Single(link => Equals(link.Tag, nameof(PlaybackSection))));
                     // Focus moves before the animated scroll finishes. Searching midway saves a
                     // partial offset, which can still correspond to the preceding section.
                     bool PlaybackInView() => dialog.currentSection?.Tag as string == nameof(PlaybackSection) &&
                         Math.Abs(dialog.PlaybackSection.TransformToVisual(dialog.Preferences).TransformPoint(default).Y) <= 1;
                     for (int i = 0; i < 100 && !PlaybackInView(); i++) await Task.Delay(25);
+                    dialog.Fields.BringIntoViewRequested -= TrackRequest;
+                    Check(scrollTargets.Count == 1 && scrollTargets[0] == dialog.PlaybackSection,
+                        "Only the heading scroll request reaches the viewport during a section jump");
                     Check(PlaybackInView() && ReferenceEquals(FocusManager.GetFocusedElement(host.XamlRoot), dialog.Fullscreen),
                         $"Playback jump reaches the section and focuses its first setting (offset {dialog.Preferences.VerticalOffset}, " +
                         $"header {dialog.PlaybackSection.TransformToVisual(dialog.Preferences).TransformPoint(default).Y}, " +
@@ -196,6 +209,11 @@ public sealed partial class SettingsDialog
                     Check(query.Text == "" && dialog.SearchText == "" && PlaybackInView(),
                         $"Clearing a search returns to Playback (saved {dialog.unfilteredOffset}, " +
                         $"restored {dialog.Preferences.VerticalOffset}, section {dialog.currentSection?.Tag})");
+                    dialog.ThemePicker.Focus(FocusState.Keyboard);
+                    double ThemeTop() => dialog.ThemePicker.TransformToVisual(dialog.Preferences).TransformPoint(default).Y;
+                    for (int i = 0; i < 80 && ThemeTop() < -1; i++) await Task.Delay(25);
+                    Check(ThemeTop() >= -1 && ThemeTop() < dialog.Preferences.ActualHeight &&
+                        dialog.ThemePicker.FocusState == FocusState.Keyboard, "Ordinary keyboard focus still scrolls settings into view");
                     caption.SetHeight(0);
                     await Task.Delay(200);
                     Check(Math.Abs(dialog.Pane.Height - (host.XamlRoot.Size.Height - 144)) < 1,
@@ -209,6 +227,13 @@ public sealed partial class SettingsDialog
                     Check(dialog.SectionPicker.Visibility == Visibility.Visible &&
                           top >= -2 && top < dialog.Preferences.ActualHeight &&
                           dialog.currentSection == dialog.TrackingLink, "Narrowing Settings keeps Tracking visible");
+                    // A later navigation can supersede the pick before the ComboBox callback runs.
+                    dialog.SectionPicker.SelectedIndex = 0;
+                    dialog.Jump(dialog.TrackingLink, focus: false);
+                    await Task.Yield();
+                    Check(dialog.currentSection == dialog.TrackingLink &&
+                        dialog.SectionPicker.SelectedItem == dialog.TrackingLink.Content,
+                        "A queued pick does not override a newer section selection");
                     dialog.SectionPicker.SelectedIndex = 0;
                     await Task.Delay(550);
                     Check(ReferenceEquals(FocusManager.GetFocusedElement(host.XamlRoot), dialog.ThemePicker),
