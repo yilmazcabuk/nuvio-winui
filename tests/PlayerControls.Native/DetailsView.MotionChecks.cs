@@ -86,6 +86,7 @@ public sealed partial class DetailsView
             await view.CheckTitleArtworkAsync(title, Check);
             await view.CheckCreditsAsync(title, portraits, Check);
             await CheckCatalogPreviewAsync(Check);
+            await CheckDetailsRetryAsync(window, root, client, Check);
         }
         finally
         {

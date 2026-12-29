@@ -71,12 +71,11 @@ public sealed partial class DetailsView
         load = null;
     }
 
-    private async void RefreshTitle(object sender, RoutedEventArgs args) => await LoadDetailsAsync(true);
+    private async void TryAgain(object sender, RoutedEventArgs args) => await LoadDetailsAsync(true);
 
     private void SetDetailsBusy(bool busy)
     {
-        Refresh.IsEnabled = !busy;
-        RefreshIcon.Visibility = Show(!busy);
+        RetryDetails.IsEnabled = !busy;
         BusyRing.IsActive = busy;
         BusyRing.Visibility = Show(busy);
     }
@@ -94,7 +93,9 @@ public sealed partial class DetailsView
         Task portraits = Task.CompletedTask;
         try
         {
-            var result = await service.LoadAsync(Entry.Title, refresh, ct);
+            var result = refresh
+                ? await service.LoadAsync(Entry.Title, refresh: true, ct)
+                : await service.LoadForDisplayAsync(Entry.Title, ct);
             if (ct.IsCancellationRequested) return;
             var data = result.Data;
             int? preferred = CurrentSeason ?? Entry.NextEpisode?.Season ?? Entry.Progress?.Session.SeasonNumber;
@@ -108,8 +109,9 @@ public sealed partial class DetailsView
             TmdbScore.Text = data.TmdbRating?.ToString("0.0") ?? "";
             var people = ShowCredits(data, series);
             portraits = FillCreditsAsync(result, people, ct);
+            RetryDetails.Visibility = Show(result.Offline || result.TranslationFailed);
             Status.Text = result.Offline ? result.FetchedAt.HasValue
-                ? "Showing saved details. Refresh to try again." : "Details unavailable. Check your provider or try again."
+                ? "Showing saved details." : "Details unavailable. Check your provider."
                 : result.SaveFailed ? "Could not save these details for offline use."
                 : result.TranslationFailed ? "Translation unavailable. Showing provider details."
                 : series && data.Episodes.Length == 0 ? "No episodes available from your providers."

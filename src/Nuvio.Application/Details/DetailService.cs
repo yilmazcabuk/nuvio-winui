@@ -48,6 +48,10 @@ public sealed partial class DetailService(ProfileCatalog catalog, IMetadataProvi
     public Task<DetailResult> LoadAsync(LibraryTitle title, bool refresh = false, CancellationToken ct = default) =>
         LoadAsync(title, Key(title), refresh, ct);
 
+    // Only an open Details page retries. Background lookups keep their own request budgets.
+    public Task<DetailResult> LoadForDisplayAsync(LibraryTitle title, CancellationToken ct) =>
+        LoadAsync(title, Key(title), refresh: false, ct, retry: true);
+
     // Called only by the visible Details page. Home previews and background jobs never look people up.
     public Task<string?> PortraitAsync(DetailResult result, string name, CancellationToken ct)
     {
@@ -60,7 +64,8 @@ public sealed partial class DetailService(ProfileCatalog catalog, IMetadataProvi
         return portraits.FindAsync(name, person?.ImdbId, ct);
     }
 
-    private async Task<DetailResult> LoadAsync(LibraryTitle title, MetadataKey key, bool refresh, CancellationToken ct)
+    private async Task<DetailResult> LoadAsync(LibraryTitle title, MetadataKey key, bool refresh, CancellationToken ct,
+        bool retry = false)
     {
         var fallback = new TitleDetails(title, []);
         if (key.Type == "") return new(fallback);
@@ -83,27 +88,41 @@ public sealed partial class DetailService(ProfileCatalog catalog, IMetadataProvi
 
         TitleDetails? fetched = null;
         bool publicCredits = false;
-        foreach (var manifest in key.Manifests)
+        async Task FetchProvidersAsync()
         {
-            ct.ThrowIfCancellationRequested();
-            var next = await provider.FetchAsync(manifest, title, ct).ConfigureAwait(false);
-            if (next == null || next.Title.CatalogKey() != title.CatalogKey()) continue;
-            fetched = next;
-            publicCredits = portraits?.Supports(manifest, key.Id) == true;
-            if (key.Type == "movie" || next.Episodes.Length > 0) break;
+            foreach (var manifest in key.Manifests)
+            {
+                ct.ThrowIfCancellationRequested();
+                var next = await provider.FetchAsync(manifest, title, ct).ConfigureAwait(false);
+                if (next == null || next.Title.CatalogKey() != title.CatalogKey()) continue;
+                fetched = next;
+                publicCredits = portraits?.Supports(manifest, key.Id) == true;
+                if (key.Type == "movie" || next.Episodes.Length > 0) break;
+            }
         }
 
+        await FetchProvidersAsync().ConfigureAwait(false);
         var data = fetched == null ? fallback : fallback.Overlay(fetched);
-        var translationFailed = false;
-        if (TranslationsEnabled)
+        var translated = TranslationsEnabled ? await provider.TranslateAsync(data, ct).ConfigureAwait(false) : null;
+        var missingProvider = key.Manifests.Length != 0 && (key.Type == "series"
+            ? data.Episodes.Length == 0 : fetched == null && translated == null);
+        if (retry && (missingProvider || TranslationsEnabled && translated == null))
         {
-            var translated = await provider.TranslateAsync(data, ct).ConfigureAwait(false);
-            if (translated != null) data = data.Overlay(translated);
-            else translationFailed = true;
+            await Task.Delay(TimeSpan.FromMilliseconds(500), clock, ct).ConfigureAwait(false);
+            if (!ReferenceEquals(installed, catalog.Installed)) return new(fallback, Offline: true);
+            if (missingProvider)
+            {
+                await FetchProvidersAsync().ConfigureAwait(false);
+                if (fetched != null) data = fallback.Overlay(fetched);
+            }
+            if (TranslationsEnabled && translated == null)
+                translated = await provider.TranslateAsync(data, ct).ConfigureAwait(false);
         }
 
         ct.ThrowIfCancellationRequested();
         if (!ReferenceEquals(installed, catalog.Installed)) return new(fallback, Offline: true);
+        if (translated != null) data = data.Overlay(translated);
+        var translationFailed = TranslationsEnabled && translated == null;
         // A transient missing/empty episode list must not evict a playable offline series.
         if (fetched == null && !data.Localized || key.Type == "series" && data.Episodes.Length == 0)
             return cached is not null ? cached with { Offline = true }

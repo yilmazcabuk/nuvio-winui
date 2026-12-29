@@ -16,6 +16,15 @@ internal sealed class MetadataFixture : TimeProvider, IDisposable
     private readonly ProfileCatalog catalog;
     public DateTimeOffset Now { get; set; } = DateTimeOffset.Parse("2026-11-01T06:00:00Z");
     public override DateTimeOffset GetUtcNow() => Now;
+    public Action? OnDelay { get; set; }
+
+    public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
+    {
+        Now += dueTime;
+        OnDelay?.Invoke();
+        return base.CreateTimer(callback, state, TimeSpan.Zero, period);
+    }
+
     public List<Uri> Requests { get; } = [];
     public string Root => temp.FullName;
     public LibraryTitle Title { get; } = new("tt1234567", "Series", "Catalog")
