@@ -93,6 +93,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         ShadeText(Heading, HeadingShadow, 6);
         ShadeText(Synopsis, SynopsisShadow, 3);
         ConfigurePosterPresenter(Shelves, true);
+        GettingFocus += FitPosterFocus;
         ConfigureContinuationRow(RecentShelf, RecentRow, RecentPrevious, RecentNext);
         ConfigureContinuationRow(UpcomingShelf, UpcomingRow, UpcomingPrevious, UpcomingNext);
         DataContext = model;
@@ -530,7 +531,9 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
             list.ScrollIntoView(item);
             list.UpdateLayout();
         }
-        return list.ContainerFromItem(item) is Control container && container.Focus(FocusState.Keyboard);
+        // Let WinUI follow the last input device. Pointer navigation should not
+        // leave a keyboard focus rectangle around the poster, caption and gutter.
+        return list.ContainerFromItem(item) is Control container && container.Focus(FocusState.Programmatic);
     }
 
     private void Inspect(object sender, ItemClickEventArgs args)

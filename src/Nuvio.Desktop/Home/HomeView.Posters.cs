@@ -2,6 +2,7 @@ using System.Numerics;
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Nuvio.Desktop.Settings;
@@ -30,6 +31,15 @@ public sealed partial class HomeView
         };
     }
 
+    private static void FitPosterFocus(UIElement sender, GettingFocusEventArgs args)
+    {
+        // The default focus target includes the caption and the gap to the next poster.
+        // Let WinUI draw its indicator on the rounded artwork in poster templates.
+        if (args.NewFocusedElement is GridViewItem { ContentTemplateRoot: FrameworkElement content } item &&
+            VisualTreeHelper.GetChildrenCount(item) > 0 && VisualTreeHelper.GetChild(item, 0) is ListViewItemPresenter presenter)
+            Control.SetIsTemplateFocusTarget(presenter, content.FindName("HoverTint") is null);
+    }
+
     private void EnterPoster(object sender, PointerRoutedEventArgs args)
     {
         if (args.Pointer.PointerDeviceType != PointerDeviceType.Touch) SetPosterHover((FrameworkElement)sender, true);
@@ -50,10 +60,11 @@ public sealed partial class HomeView
     private static void SetPosterHover(FrameworkElement poster, bool over, bool reset = false)
     {
         if (poster.FindName("PosterArt") is not FrameworkElement art ||
-            poster.FindName("PosterOutline") is not Border outline) return;
+            poster.FindName("HoverTint") is not Border tint) return;
         var contrast = ProfileAppearance.Contrast.HighContrast;
-        outline.Opacity = over && !contrast ? .6 : 0;
-        if (reset || contrast || !DesktopMotion.Enabled)
+        var animate = !reset && !contrast && DesktopMotion.Enabled;
+        tint.Opacity = over && !animate && !contrast ? .08 : 0;
+        if (!animate)
         {
             art.ScaleTransition = null;
             art.Scale = Vector3.One;

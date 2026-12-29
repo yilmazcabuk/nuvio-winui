@@ -31,10 +31,12 @@
                 <TextBlock Foreground="{StaticResource ImdbRatingText}" Text="{Binding Rating}" Style="{StaticResource MediaMetadata}"/>
             </StackPanel>
         </DataTemplate>
-        <Style x:Key="PosterHighlight" TargetType="Border">
-            <Setter Property="BorderBrush" Value="{StaticResource PrimaryText}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="{StaticResource MediaCorner}"/>
+        <Style x:Key="PosterFrame" TargetType="Grid" BasedOn="{StaticResource MediaTile}">
+            <Setter Property="Control.IsTemplateFocusTarget" Value="True"/>
+            <Setter Property="FocusVisualMargin" Value="0"/>
+        </Style>
+        <Style x:Key="PosterTint" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource PrimaryText}"/>
             <Setter Property="IsHitTestVisible" Value="False"/>
             <Setter Property="Opacity" Value="0"/>
         </Style>
@@ -42,12 +44,12 @@
             <StackPanel Width="176" Margin="0,0,10,12" Spacing="9" AutomationProperties.Name="{Binding Name}"
                         Background="Transparent" PointerEntered="EnterPoster" PointerExited="LeavePoster"
                         DataContextChanged="RebindPoster" Unloaded="ResetPoster">
-                <Grid Width="176" Height="264" Style="{StaticResource MediaTile}">
+                <Grid Width="176" Height="264" Style="{StaticResource PosterFrame}">
                     <FontIcon Glyph="&#xE714;" FontSize="36" Foreground="{StaticResource MutedText}"/>
                     <art:CoverImage x:Name="PosterArt" SourcePath="{Binding Cover}" VideoPath="{Binding VideoPath}" DecodeWidth="352"/>
+                    <Border x:Name="HoverTint" Style="{StaticResource PosterTint}"/>
                     <ProgressBar Style="{StaticResource ArtworkProgress}" Visibility="{Binding HasProgress}"
                                  Value="{Binding Percent}" VerticalAlignment="Bottom"/>
-                    <Border x:Name="PosterOutline" Style="{StaticResource PosterHighlight}"/>
                 </Grid>
                 <TextBlock Text="{Binding Name}" Style="{StaticResource MediaTitle}"/>
             </StackPanel>
@@ -56,9 +58,10 @@
             <Grid Margin="8,6,8,14" RowDefinitions="*,Auto,Auto" AutomationProperties.Name="{Binding LibraryLabel}"
                   Background="Transparent" PointerEntered="EnterPoster" PointerExited="LeavePoster"
                   DataContextChanged="RebindPoster" Unloaded="ResetPoster">
-                <Grid Style="{StaticResource MediaTile}">
+                <Grid Style="{StaticResource PosterFrame}">
                     <FontIcon Glyph="&#xE714;" FontSize="36" Foreground="{StaticResource MutedText}"/>
                     <art:CoverImage x:Name="PosterArt" SourcePath="{Binding Cover}" VideoPath="{Binding VideoPath}" DecodeWidth="432"/>
+                    <Border x:Name="HoverTint" Style="{StaticResource PosterTint}"/>
                     <Border BorderBrush="{StaticResource DividerBrush}" BorderThickness="1" CornerRadius="{StaticResource MediaCorner}" IsHitTestVisible="False"/>
                     <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="9" Width="26" Height="26"
                             Background="{StaticResource ArtworkCaption}" CornerRadius="13" Visibility="{Binding Watched}">
@@ -75,7 +78,6 @@
                         <ProgressBar Style="{StaticResource MediaProgress}" Value="{Binding Percent}"
                                      Margin="10,0,10,10" Height="4" VerticalAlignment="Bottom"/>
                     </Grid>
-                    <Border x:Name="PosterOutline" Style="{StaticResource PosterHighlight}"/>
                 </Grid>
                 <TextBlock Grid.Row="1" Text="{Binding Name}" Style="{StaticResource MediaTitle}" Margin="1,9,0,0"
                            ToolTipService.ToolTip="{Binding Name}"/>
@@ -204,11 +206,12 @@
                         Background="Transparent" PointerEntered="EnterPoster" PointerExited="LeavePoster"
                         DataContextChanged="RebindPoster" Unloaded="ResetPoster"
                         AutomationProperties.Name="{Binding ContinuationName}">
-                <Grid Height="261" Style="{StaticResource MediaTile}">
+                <Grid Height="261" Style="{StaticResource PosterFrame}">
                     <FontIcon Glyph="&#xE714;" FontSize="36" Foreground="{StaticResource MutedText}"/>
                     <Viewbox x:Name="PosterArt" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center">
                         <art:CoverImage SourcePath="{Binding Cover}" VideoPath="{Binding VideoPath}" DecodeWidth="352"/>
                     </Viewbox>
+                    <Border x:Name="HoverTint" Style="{StaticResource PosterTint}"/>
                     <Border Visibility="{Binding HasSuggestion}" HorizontalAlignment="Right" VerticalAlignment="Top"
                             CornerRadius="5" Background="{StaticResource Accent}" Padding="6,3" Margin="8">
                         <TextBlock Text="{Binding Badge}" Foreground="{StaticResource AccentForeground}"
@@ -219,7 +222,6 @@
                         <ProgressBar Style="{StaticResource MediaProgress}" Value="{Binding Percent}" Height="{Binding Layout.Size.Progress}"
                                      Loaded="ShowProgress" DataContextChanged="RebindProgress"/>
                     </Border>
-                    <Border x:Name="PosterOutline" Style="{StaticResource PosterHighlight}"/>
                 </Grid>
                 <Grid Height="{Binding Layout.Size.PosterTitleHeight}" Padding="4,0" ColumnDefinitions="*,Auto">
                     <TextBlock Text="{Binding Name}" FontFamily="{StaticResource StrongFace}"

@@ -71,6 +71,30 @@ public sealed partial class HomeView
                 home.Dots.Children.OfType<Button>().Select(dot => ((Border)dot.Content).Width).SequenceEqual(new double[] { 8, 8, 32, 8 }),
                 "Rapid pager reversal settles on one selected title and releases old artwork");
 
+            var shelf = home.SavedSection.Children.OfType<GridView>().Single();
+            var saved = (GridViewItem)shelf.ContainerFromIndex(1);
+            var savedPresenter = (ListViewItemPresenter)VisualTreeHelper.GetChild(saved, 0);
+            var contrast = Nuvio.Desktop.Settings.ProfileAppearance.Contrast.HighContrast;
+            if (!contrast)
+                Check(savedPresenter.PointerOverBorderBrush is null or SolidColorBrush { Color.A: 0 } &&
+                    savedPresenter.PointerOverBackground is SolidColorBrush { Color.A: 0 } &&
+                    savedPresenter.PressedBackground is SolidColorBrush { Color.A: 0 },
+                    "Home shelf presenters leave the title and gutter clear on hover and press");
+            // WinUI resolves programmatic focus using the host's last input device.
+            home.Full.Focus(FocusState.Programmatic);
+            var returnState = home.Full.FocusState;
+            home.posterOrigin = (shelf, model.Saved[1]);
+            Check(home.RestorePoster() && saved.FocusState == returnState && saved.UseSystemFocusVisuals,
+                "Back restores the same Home item using the current input device");
+            home.Full.Focus(FocusState.Keyboard);
+            Check(saved.Focus(FocusState.Keyboard) && saved.FocusState == FocusState.Keyboard && saved.UseSystemFocusVisuals,
+                "Keyboard navigation still shows the native focus indicator on Home");
+            Check(!Control.GetIsTemplateFocusTarget(savedPresenter) &&
+                Control.GetIsTemplateFocusTarget((Grid)((Panel)saved.ContentTemplateRoot).Children[0]),
+                "Keyboard focus fits the artwork and excludes the caption and gutter");
+            home.Full.Focus(FocusState.Programmatic);
+            home.Feed.ChangeView(null, 0, null, true);
+
             await profile.Settings.SaveAsync(new(DesktopNavigation: DesktopNavigationLayout.Sidebar));
             model.ApplySettings();
             query.Focus(FocusState.Keyboard);
@@ -80,7 +104,6 @@ public sealed partial class HomeView
                 "Search results reveal without taking focus from the query");
             home.UpdateLayout();
             var item = (GridViewItem)home.ResultGrid.ContainerFromIndex(0);
-            var contrast = Nuvio.Desktop.Settings.ProfileAppearance.Contrast.HighContrast;
             if (!contrast)
             {
                 var presenter = (ListViewItemPresenter)VisualTreeHelper.GetChild(item, 0);
@@ -98,13 +121,14 @@ public sealed partial class HomeView
                 root.Children.Add(poster);
                 await Until(() => poster.IsLoaded && poster.ActualHeight > 0);
                 var art = (FrameworkElement)poster.FindName("PosterArt");
-                var outline = (Border)poster.FindName("PosterOutline");
+                var tint = (Border)poster.FindName("HoverTint");
                 var frame = (Grid)poster.Children[0];
                 SetPosterHover(poster, true);
                 Check(poster.Scale == Vector3.One && frame.Scale == Vector3.One && poster.Background != null &&
-                    frame.Children.Contains(outline) && outline.CornerRadius == frame.CornerRadius &&
-                    !outline.IsHitTestVisible && Math.Abs(outline.Opacity - (contrast ? 0 : .6)) < .01,
-                    $"{template} keeps a stationary rounded frame around just the artwork");
+                    Control.GetIsTemplateFocusTarget(frame) && frame.Children.Contains(tint) &&
+                    tint.BorderBrush == null && !tint.IsHitTestVisible &&
+                    (tint.Opacity > 0) == (!contrast && !DesktopMotion.Enabled),
+                    $"{template} hovers without an outline or moving the caption");
                 if (DesktopMotion.Enabled && !contrast)
                     Check(art.Scale == new Vector3(1.025f, 1.025f, 1) &&
                         art.ScaleTransition?.Duration == TimeSpan.FromMilliseconds(110),
@@ -112,14 +136,14 @@ public sealed partial class HomeView
                 SetPosterHover(poster, false);
                 SetPosterHover(poster, true);
                 poster.DataContext = new ContinuationCard(model.Shelf[1].Entry, model.Layout, model.Settings.Current);
-                Check(art.ScaleTransition == null && art.Scale == Vector3.One && outline.Opacity == 0,
+                Check(art.ScaleTransition == null && art.Scale == Vector3.One && tint.Opacity == 0,
                     $"{template} resets a rapidly reversed hover on recycling");
                 DesktopMotion.Reduced = true;
                 SetPosterHover(poster, true);
-                Check(art.ScaleTransition == null && art.Scale == Vector3.One && (outline.Opacity > 0) == !contrast,
+                Check(art.ScaleTransition == null && art.Scale == Vector3.One && (tint.Opacity > 0) == !contrast,
                     $"{template} gives static hover feedback with reduced motion");
                 root.Children.Remove(poster);
-                await Until(() => !poster.IsLoaded && outline.Opacity == 0);
+                await Until(() => !poster.IsLoaded && tint.Opacity == 0);
                 DesktopMotion.Reduced = false;
             }
 

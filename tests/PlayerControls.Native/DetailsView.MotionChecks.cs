@@ -1,10 +1,12 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Nuvio.Application.Library;
+using Nuvio.Desktop.Settings;
 using Nuvio.Domain.Accounts;
 using Nuvio.Infrastructure.Library;
 using Nuvio.Infrastructure.Playback;
 using Nuvio.Infrastructure.Streams;
+using Nuvio.Windows.Artwork;
 
 namespace Nuvio.Desktop.Details;
 
@@ -68,6 +70,7 @@ public sealed partial class DetailsView
             Check(Grid.GetRow(view.SecondaryActions) == 1 && view.SecondaryActions.ActualHeight > 0 &&
                 double.IsNaN(view.SecondaryActions.Height), "Compact actions open on a separate row");
             view.CheckDetailActions(Check);
+            await view.CheckTitleArtworkAsync(title, Check);
             await CheckCatalogPreviewAsync(Check);
         }
         finally
@@ -92,12 +95,62 @@ public sealed partial class DetailsView
         }
     }
 
+    private async Task CheckTitleArtworkAsync(LibraryTitle title, Action<bool, string> check)
+    {
+        check(Heading.Opacity == 1 && TitleArtwork.SourcePath == null, "Missing logos leave the title visible");
+        var assets = Path.Combine(AppContext.BaseDirectory, "Assets");
+        CoverSource.AllowCatalogDirectory(assets);
+        try
+        {
+            var artwork = title with { Logo = new Uri(Path.Combine(assets, "Wordmark.png")).AbsoluteUri };
+            ApplyTitle(artwork);
+            UpdateLayout();
+            double PlayTop() => Play.TransformToVisual(Info).TransformPoint(default).Y;
+            var top = PlayTop();
+            check(Heading.Opacity == 1 && TitleArtwork.Opacity == 0, "The title stays readable while its logo loads");
+            for (var i = 0; i < 100 && !logoReady; i++) await Task.Delay(25);
+            UpdateLayout();
+            var contrast = ProfileAppearance.Contrast.HighContrast;
+            check(logoReady && TitleArtwork.ActualHeight > 0 && TitleArtwork.Opacity == (contrast ? 0 : 1) &&
+                Heading.Text == title.Name && Heading.Opacity == (contrast ? 1 : 0) && Math.Abs(PlayTop() - top) < 1,
+                "A decoded logo preserves the heading and playback position");
+            Width = 400;
+            Height = 390;
+            UpdateLayout();
+            check(TitleArtwork.ActualWidth <= Info.ActualWidth && TitleArtwork.ActualHeight is > 0 and <= 57,
+                "The logo fits the compact Details header");
+            ProfileAppearance.ApplyContrast(_ => Microsoft.UI.Colors.Black);
+            check(Heading.Opacity == 1 && TitleArtwork.Opacity == 0, "High contrast uses the text heading");
+            ProfileAppearance.Reset();
+            ApplyTitle(title with { Logo = new Uri(Path.Combine(assets, "missing-logo.png")).AbsoluteUri });
+            await Task.Delay(80);
+            check(!logoReady && Heading.Opacity == 1 && TitleArtwork.Opacity == 0,
+                "An unavailable replacement logo restores the text heading");
+            var local = new DetailsView(new(artwork, new(@"C:\local.mp4", title.Name), null), true);
+            check(local.TitleArtwork.SourcePath == null && local.Heading.Opacity == 1,
+                "Local playback keeps the text heading");
+            var poster = title with { Poster = "https://images.metahub.space/poster/medium/tt0000001/img" };
+            var derived = new DetailsView(new(poster, null, null), true);
+            derived.ApplyTitle(title);
+            check(derived.TitleArtwork.SourcePath == "https://images.metahub.space/logo/large/tt0000001/img",
+                "Sparse details preserve the logo derived from recognized preview artwork");
+            derived.ApplyTitle(title with { ContentId = "tt0000002" });
+            check(derived.TitleArtwork.SourcePath == null, "A different title cannot inherit the preview logo");
+        }
+        finally
+        {
+            ProfileAppearance.Reset();
+            CoverSource.AllowCatalogDirectory(null);
+        }
+    }
+
     private static async Task CheckCatalogPreviewAsync(Action<bool, string> check)
     {
         var saved = new LibraryTitle("tt123", "series", "Saved show") { ImdbRating = 8.4f };
         var cached = saved with
         {
-            Name = "Catalog name", Genres = ["Drama"], ReleaseInfo = "2026–", Runtime = "45", Description = "Cached overview"
+            Name = "Catalog name", Genres = ["Drama"], ReleaseInfo = "2026–", Runtime = "45", Description = "Cached overview",
+            Logo = "https://catalog.test/logo.png"
         };
         var root = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
         var library = new BrowseLibrary(new(new JsonLocalLibraryStore(root)),
@@ -108,12 +161,12 @@ public sealed partial class DetailsView
         await catalog.RestoreAsync();
         var entry = (await library.LoadProfileAsync(catalog, collection, new[] { saved }, default)).Single();
         var view = new DetailsView(entry, true);
-        check(view.Heading.Text == saved.Name && view.Synopsis.Text == cached.Description &&
+        check(view.Heading.Text == saved.Name && view.TitleArtwork.SourcePath == cached.Logo && view.Synopsis.Text == cached.Description &&
             view.Genres.Text == "Drama" && view.Metadata.Text.Contains("2026") && view.Metadata.Text.Contains("45m"),
             "Details shows cached catalog fields before a provider responds");
 
         view.ApplyTitle(saved with { Runtime = "52", Description = "Fresh overview" });
-        check(view.Synopsis.Text == "Fresh overview" && view.Genres.Text == "Drama" &&
+        check(view.Synopsis.Text == "Fresh overview" && view.TitleArtwork.SourcePath == cached.Logo && view.Genres.Text == "Drama" &&
             view.Metadata.Text.Contains("2026") && view.Metadata.Text.Contains("52m") && ReferenceEquals(view.Entry.Title, saved),
             "Sparse details override only supplied fields and preserve the saved title");
     }

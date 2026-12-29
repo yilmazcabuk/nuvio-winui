@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using Nuvio.Application.Details;
 using Nuvio.Application.Library;
 using Nuvio.Application.Localization;
@@ -20,6 +21,9 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
 {
     private readonly bool _local;
     private readonly bool editable;
+    private readonly SolidColorBrush scrim = (SolidColorBrush)App.Current.Resources["BackdropScrim"];
+    private long colorCallback;
+    private bool logoReady;
     private string metadata = "";
     private bool _expanded;
     private bool needsProvider;
@@ -43,6 +47,11 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         this.service = service;
         this.preferences = preferences ?? new();
         Backdrop.PictureChanged += RevealBackdrop;
+        TitleArtwork.PictureChanged += ready =>
+        {
+            logoReady = ready;
+            UpdateTitleArtwork();
+        };
         Synopsis.IsTextTrimmedChanged += (_, _) => RefreshExpandButton();
         foreach (Button action in SecondaryActions.Children)
         {
@@ -52,6 +61,7 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         ApplyTitle();
         Unloaded += (_, _) =>
         {
+            scrim.UnregisterPropertyChangedCallback(SolidColorBrush.ColorProperty, colorCallback);
             StopLoading();
             StopMotion();
         };
@@ -65,6 +75,8 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         Heading.Text = title.Name;
         var landscape = new LandscapeArtwork(title.Background, title.Poster, Entry.CatalogBackdrop, Entry.CatalogPoster);
         if (Backdrop.Landscape != landscape) Backdrop.Landscape = landscape;
+        TitleArtwork.SourcePath = _local ? null : ResolveLogo(title, preview, landscape);
+        TitleArtwork.Visibility = Show(CanReadDetails || TitleArtwork.SourcePath != null);
         string? year = title.ReleaseInfo?.Trim() is { Length: >= 4 } release ? release[..4] : null;
         Metadata.Text = string.Join("    ", new[] { year, title.Runtime }.Where(value => value != null));
         if (Metadata.Text.Length == 0)
@@ -89,6 +101,24 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
 
         metadata = Metadata.Text;
         UpdateEntry(Entry);
+    }
+
+    private static string? ResolveLogo(LibraryTitle title, LibraryTitle preview, LandscapeArtwork landscape)
+    {
+        if (!string.IsNullOrWhiteSpace(title.Logo)) return title.Logo;
+        if (ReferenceEquals(title, preview)) return landscape.TitleLogo;
+        if (title.CatalogKey() is not { } key || key != preview.CatalogKey())
+            return new LandscapeArtwork(title.Background, title.Poster).TitleLogo;
+        // FillPreview merges explicit logos but keeps the provider's poster and background unchanged.
+        return landscape.TitleLogo ?? new LandscapeArtwork(preview.Background, preview.Poster).TitleLogo;
+    }
+
+    private void UpdateTitleArtwork()
+    {
+        // Keep the text as the accessible heading and measure both states so a late logo never moves the actions.
+        var useLogo = logoReady && scrim.Color.A == 0;
+        Heading.Opacity = useLogo ? 0 : 1;
+        TitleArtwork.Opacity = useLogo ? 1 : 0;
     }
 
     internal void UpdateEntry(LibraryEntry entry)
@@ -142,6 +172,8 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
 
     private async void ViewLoaded(object sender, RoutedEventArgs args)
     {
+        colorCallback = scrim.RegisterPropertyChangedCallback(SolidColorBrush.ColorProperty, (_, _) => UpdateTitleArtwork());
+        UpdateTitleArtwork();
         FocusPlay();
         if (!metadataShown)
         {
@@ -158,6 +190,8 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         double available = Math.Max(0, width - 2 * inset);
         Info.Margin = new Thickness(inset, 0, inset, args.NewSize.Height >= 500 ? 40 : 16);
         Info.Width = Math.Min(available, 760 - inset - 32);
+        TitleArtwork.Width = Info.Width * .74;
+        TitleArtwork.Height = Math.Min(args.NewSize.Height < 460 ? 56 : 120, TitleArtwork.Width / 3);
         Actions.Width = Math.Min(520, Info.Width);
         bool compact = Actions.Width < 480;
         if (compact != (Grid.GetRow(SecondaryActions) == 1)) StopActionMotion();

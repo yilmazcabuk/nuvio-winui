@@ -61,7 +61,12 @@
                         <Border Background="{StaticResource BackdropScrim}" IsHitTestVisible="False"
                                 CornerRadius="{StaticResource UtilityOverlayCorner}" Margin="-8"/>
                         <StackPanel>
-                            <TextBlock x:Name="Heading" Style="{StaticResource MediaHeading}"/>
+                            <Grid>
+                                <TextBlock x:Name="Heading" Style="{StaticResource MediaHeading}" VerticalAlignment="Bottom"/>
+                                <art:CoverImage x:Name="TitleArtwork" HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                                                FitToBounds="True" DecodeWidth="1125" Opacity="0"
+                                                AutomationProperties.AccessibilityView="Raw"/>
+                            </Grid>
                             <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceL}" Margin="0,20,0,0">
                                 <TextBlock x:Name="Metadata" Style="{StaticResource MediaMetadata}"/>
                                 <StackPanel x:Name="Rating" Orientation="Horizontal" VerticalAlignment="Center" Spacing="5"
