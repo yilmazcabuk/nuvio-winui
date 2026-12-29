@@ -29,7 +29,6 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
     private string metadata = "";
     private bool _expanded;
     private bool needsProvider;
-    private Button? hintedAction;
 
     public event EventHandler? BackRequested;
     public event EventHandler? PlayRequested;
@@ -60,11 +59,6 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
             UpdateArtworkVisibility();
         };
         Synopsis.IsTextTrimmedChanged += (_, _) => RefreshExpandButton();
-        foreach (Button action in SecondaryActions.Children)
-        {
-            action.GotFocus += (_, _) => DescribeAction(action);
-            action.PointerEntered += (_, _) => DescribeAction(action);
-        }
         ApplyTitle();
         Unloaded += (_, _) =>
         {
@@ -276,13 +270,9 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         actionsOpen = !actionsOpen;
         AnimateActions();
         SetAction(More, MoreIcon, actionsOpen, UiStrings.Current[LabelKey.DetailsActionsMenuLabel], UiStrings.Current[LabelKey.WindowsCloseActions], "\uE712", "\uE712");
-        var first = SecondaryActions.Children.OfType<Button>().FirstOrDefault(button => button.Visibility == Visibility.Visible);
-        ActionHint.Visibility = Show(actionsOpen && first != null);
-        if (actionsOpen && first != null)
-        {
-            DescribeAction(first);
-            if (More.FocusState == FocusState.Keyboard) first.Focus(FocusState.Keyboard);
-        }
+        if (actionsOpen && More.FocusState == FocusState.Keyboard)
+            SecondaryActions.Children.OfType<Button>().FirstOrDefault(button => button.Visibility == Visibility.Visible)
+                ?.Focus(FocusState.Keyboard);
     }
 
     private void CloseActions()
@@ -291,19 +281,12 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         MoreActions(More, new());
     }
 
-    private void DescribeAction(Button action)
-    {
-        hintedAction = action;
-        ActionHint.Text = AutomationProperties.GetName(action);
-    }
-
     private void SetAction(Button button, FontIcon icon, bool active, string label, string activeLabel,
         string glyph, string activeGlyph)
     {
         var name = active ? activeLabel : label;
         ToolTipService.SetToolTip(button, name);
         AutomationProperties.SetName(button, name);
-        if (button == hintedAction) ActionHint.Text = name;
         var next = active ? activeGlyph : glyph;
         if (icon.Glyph != next && IsLoaded && actionsOpen && button.Visibility == Visibility.Visible)
             DesktopMotion.Reveal(icon);

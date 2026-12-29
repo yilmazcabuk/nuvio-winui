@@ -9,6 +9,7 @@
     SizeChanged="UpdateLayoutMetrics">
     <UserControl.Resources>
         <Style x:Key="HeroAction" TargetType="Button" BasedOn="{StaticResource IconButton}">
+            <Setter Property="ToolTipService.Placement" Value="Top"/>
             <Setter Property="Height" Value="{StaticResource ButtonHeight}"/>
             <Setter Property="Width" Value="{StaticResource ButtonHeight}"/>
             <Setter Property="Margin" Value="12,0,0,0"/>
@@ -156,7 +157,6 @@
                                     </Button>
                                 </StackPanel>
                             </Grid>
-                            <TextBlock x:Name="ActionHint" Margin="0,8,0,0" Style="{StaticResource FieldLabel}" Visibility="Collapsed"/>
                             <Grid x:Name="Unavailable" Margin="0,28,0,0" ColumnDefinitions="Auto,*" ColumnSpacing="10">
                                 <FontIcon Glyph="&#xE946;" FontSize="18" Foreground="{StaticResource SecondaryText}"/>
                                 <TextBlock Grid.Column="1" Text="{loc:Label Key=WindowsPlaybackUnavailable}" Style="{StaticResource SupportingText}"/>

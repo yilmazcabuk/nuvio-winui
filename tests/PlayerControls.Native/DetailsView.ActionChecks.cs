@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Controls;
 using Nuvio.Application.Details;
 using Nuvio.Application.Library;
 using Nuvio.Application.Localization;
@@ -18,13 +19,22 @@ public sealed partial class DetailsView
             Width = width;
             UpdateLayout();
             More.Focus(FocusState.Keyboard);
+            var playTop = Play.TransformToVisual(Hero).TransformPoint(default).Y;
+            var contentHeight = Info.ActualHeight - Actions.ActualHeight;
             MoreActions(More, new());
             UpdateLayout();
-            check(Watched.FocusState == FocusState.Keyboard && ActionHint.Text == AutomationProperties.GetName(Watched),
-                $"Keyboard activation focuses and labels the first action at {width}");
+            check(Watched.FocusState == FocusState.Keyboard, $"Keyboard activation focuses the first action at {width}");
+            check(new[] { History, Watched, Save, More }.All(button =>
+                    ToolTipService.GetToolTip(button) is string { Length: > 0 } label && label == AutomationProperties.GetName(button)) &&
+                ToolTipService.GetToolTip(More) as string == UiStrings.Current[LabelKey.WindowsCloseActions],
+                $"Hover titles match the current accessible action names at {width}");
+            check(Math.Abs(Info.ActualHeight - Actions.ActualHeight - contentHeight) < 1 &&
+                (Grid.GetRow(SecondaryActions) == 1 || Math.Abs(Play.TransformToVisual(Hero).TransformPoint(default).Y - playTop) < 1),
+                $"Opening More adds no caption space and keeps inline actions in place at {width}");
             CloseActions();
-            check(More.FocusState == FocusState.Keyboard && SecondaryActions.Visibility == Visibility.Collapsed,
-                "Closing actions restores focus to More");
+            check(More.FocusState == FocusState.Keyboard && SecondaryActions.Visibility == Visibility.Collapsed &&
+                ToolTipService.GetToolTip(More) as string == UiStrings.Current[LabelKey.DetailsActionsMenuLabel],
+                "Closing actions restores focus and the More tooltip");
             Supplement.Visibility = Visibility.Visible;
             SetDetailsBusy(true);
             UpdateLayout();
