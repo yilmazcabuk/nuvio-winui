@@ -17,7 +17,8 @@ public sealed partial class DetailsView
     {
         var title = new LibraryTitle("tt1122335", "series", "Series")
         {
-            ReleaseInfo = "2025", Runtime = "48", ImdbRating = 8.1f, Genres = ["Drama", "Crime"],
+            // At 150% scale these facts sum to a fraction more than their rounded column width.
+            ReleaseInfo = "2025", Runtime = "43", ImdbRating = 7.0f, Genres = ["Documentary", "Crime"],
             Description = "A short series synopsis."
         };
         var episodes = Enumerable.Range(0, 8).SelectMany(season => Enumerable.Range(1, 10).Select(i =>
@@ -123,6 +124,25 @@ public sealed partial class DetailsView
             view.Width = width;
             view.FlowDirection = width == 400 ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
             view.UpdateLayout();
+            check(Bounds(view.Rating).Left >= Bounds(view.Metadata).Right &&
+                Bounds(view.Rating).Bottom <= Bounds(view.Facts).Bottom + 1 &&
+                Bounds(view.Genres).Top >= Bounds(view.Rating).Bottom + view.Genres.Margin.Top - 1,
+                $"IMDb stays beside the runtime and clear of the genres at {width}");
+            if (width == 400)
+            {
+                var genreTop = Bounds(view.Genres).Top;
+                view.TmdbScore.Text = "8.2";
+                view.Tmdb.Visibility = Visibility.Visible;
+                view.UpdateLayout();
+                check(view.Tmdb.ActualHeight > 0 && Bounds(view.Tmdb).Top >= Bounds(view.Rating).Bottom &&
+                    Bounds(view.Tmdb).Bottom <= Bounds(view.Facts).Bottom + 1 &&
+                    Bounds(view.Genres).Top >= Bounds(view.Tmdb).Bottom + view.Genres.Margin.Top - 1,
+                    "A wrapped second rating occupies its own row above the genres");
+                view.Tmdb.Visibility = Visibility.Collapsed;
+                view.UpdateLayout();
+                check(Math.Abs(Bounds(view.Genres).Top - genreTop) < 1,
+                    "Hiding the second rating releases its row without resizing the window");
+            }
             var gap = Bounds(view.Section).Top - Bounds(view.Synopsis).Bottom;
             check(view.HasDirectAction(view.Save, LabelKey.HeroAddToLibrary) &&
                 view.SaveText.Text == UiStrings.Current[LabelKey.HeroAddToLibrary] && view.SaveText.ActualWidth > 0 &&
