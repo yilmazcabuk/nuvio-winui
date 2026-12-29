@@ -169,9 +169,15 @@ public sealed partial class SettingsDialog
                         dialog.Fullscreen.IsOn && dialog.ThemePicker.SelectedIndex == Array.IndexOf(Themes, ProfileTheme.Ocean),
                         "Clearing Settings search restores all sections and retains draft changes");
                     Invoke(dialog.sectionLinks.Single(link => Equals(link.Tag, nameof(PlaybackSection))));
-                    await Task.Delay(550);
-                    Check(ReferenceEquals(FocusManager.GetFocusedElement(host.XamlRoot), dialog.Fullscreen),
-                        "Playback jump focuses its first setting");
+                    // Focus moves before the animated scroll finishes. Searching midway saves a
+                    // partial offset, which can still correspond to the preceding section.
+                    bool PlaybackInView() => dialog.currentSection?.Tag as string == nameof(PlaybackSection) &&
+                        Math.Abs(dialog.PlaybackSection.TransformToVisual(dialog.Preferences).TransformPoint(default).Y) <= 1;
+                    for (int i = 0; i < 100 && !PlaybackInView(); i++) await Task.Delay(25);
+                    Check(PlaybackInView() && ReferenceEquals(FocusManager.GetFocusedElement(host.XamlRoot), dialog.Fullscreen),
+                        $"Playback jump reaches the section and focuses its first setting (offset {dialog.Preferences.VerticalOffset}, " +
+                        $"header {dialog.PlaybackSection.TransformToVisual(dialog.Preferences).TransformPoint(default).Y}, " +
+                        $"section {dialog.currentSection?.Tag}, focus {dialog.Fullscreen.FocusState})");
                     // Exercise the modal editor. Filtering while focus is still on Fullscreen makes
                     // WinUI scroll a different field into view as soon as Playback is hidden.
                     var search = caption.DialogSearch?.Field ?? throw new InvalidOperationException("Missing Settings search");
@@ -179,16 +185,17 @@ public sealed partial class SettingsDialog
                     var query = (TextBox)search.FindName("Query");
                     query.Focus(FocusState.Keyboard);
                     query.Text = "Windows";
-                    await Task.Delay(150);
                     var clear = (Button)DialogPresentation.Part(query, "DeleteButton")!;
+                    for (int i = 0; i < 80 && (dialog.SearchText != "Windows" || clear.ActualWidth == 0 ||
+                         dialog.Preferences.VerticalOffset > 1); i++) await Task.Delay(25);
                     Check(dialog.SearchText == "Windows" && clear.Visibility == Visibility.Visible &&
                         dialog.PlaybackSection.Visibility == Visibility.Collapsed, "Typing in Settings filters out Playback");
                     DesignGallery.CheckHover(clear, "Clear modal query", Check);
                     Invoke(clear);
-                    await Task.Delay(300);
-                    Check(query.Text == "" && dialog.SearchText == "" &&
-                        dialog.currentSection?.Tag as string == nameof(PlaybackSection),
-                        "Clearing a search returns to the previously selected section");
+                    for (int i = 0; i < 100 && (dialog.SearchText != "" || !PlaybackInView()); i++) await Task.Delay(25);
+                    Check(query.Text == "" && dialog.SearchText == "" && PlaybackInView(),
+                        $"Clearing a search returns to Playback (saved {dialog.unfilteredOffset}, " +
+                        $"restored {dialog.Preferences.VerticalOffset}, section {dialog.currentSection?.Tag})");
                     caption.SetHeight(0);
                     await Task.Delay(200);
                     Check(Math.Abs(dialog.Pane.Height - (host.XamlRoot.Size.Height - 144)) < 1,
