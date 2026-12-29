@@ -7,6 +7,21 @@ public sealed class FeaturedMetadataTests
 {
     private static readonly UiStrings English = new("en");
 
+    [Theory]
+    [InlineData("series", "PLANTOWATCH")]
+    [InlineData("movie", "planToWatch")]
+    [InlineData("series", " plan_to_watch ")]
+    [InlineData("movie", "Plan to watch")]
+    [InlineData("series", "plan-to-watch")]
+    public void PlanToWatchKeepsLibraryLabelCasing(string type, string status)
+    {
+        var title = new LibraryTitle("id", type, "Example") { Status = status };
+        Assert.Equal("Plan to Watch", FeaturedMetadata.From(title, English).Status);
+        Assert.Equal("İzlenecekler", FeaturedMetadata.From(title, new("tr")).Status);
+        Assert.Equal(status, title.Status);
+        Assert.Equal("PLANNED", FeaturedMetadata.From(title with { Status = "planned" }, English).Status);
+    }
+
     [Fact]
     public void SeriesKeepTheYearRangeWithTheRuntimeAboveTheStatusAndScore()
     {

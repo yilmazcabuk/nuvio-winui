@@ -100,6 +100,7 @@
   <data name="LibrarySortAddedDesc" xml:space="preserve"><value>最近新增</value></data>
   <data name="LibrarySortTitleAsc" xml:space="preserve"><value>標題 A–Z</value></data>
   <data name="LibrarySortTitleDesc" xml:space="preserve"><value>標題 Z–A</value></data>
+  <data name="LibraryStatusPlanToWatch" xml:space="preserve"><value>待觀看</value></data>
   <data name="LibraryWatchedFilterAll" xml:space="preserve"><value>全部</value></data>
   <data name="LibraryWatchedFilterUnwatched" xml:space="preserve"><value>未觀看</value></data>
   <data name="LibraryWatchedFilterWatched" xml:space="preserve"><value>已觀看</value></data>

@@ -27,7 +27,11 @@ public sealed record FeaturedMetadata(string Summary, string Status, string Rati
     private static string StatusLabel(string status, bool series, UiStrings labels)
     {
         if (status.Length == 0 || status.Contains("://")) return "";
-        LabelKey? key = status.ToLowerInvariant() switch
+        var code = status.ToLowerInvariant();
+        // Library labels keep their localized casing, separate from production status badges.
+        if (code is "plantowatch" or "plan to watch" or "plan_to_watch" or "plan-to-watch")
+            return labels[LabelKey.LibraryStatusPlanToWatch];
+        LabelKey? key = code switch
         {
             "ended" => series ? LabelKey.SeriesStatusEnded : LabelKey.MovieStatusEnded,
             "continuing" or "returning series" => series ? LabelKey.SeriesStatusContinuing : LabelKey.MovieStatusContinuing,

@@ -299,6 +299,7 @@
   <data name="LibrarySortAddedDesc" xml:space="preserve"><value>Zuletzt hinzugefügt</value></data>
   <data name="LibrarySortTitleAsc" xml:space="preserve"><value>Titel A–Z</value></data>
   <data name="LibrarySortTitleDesc" xml:space="preserve"><value>Titel Z–A</value></data>
+  <data name="LibraryStatusPlanToWatch" xml:space="preserve"><value>Geplant</value></data>
   <data name="LibraryWatchedFilterAll" xml:space="preserve"><value>Alle Titel</value></data>
   <data name="LibraryWatchedFilterUnwatched" xml:space="preserve"><value>Ungesehen</value></data>
   <data name="LibraryWatchedFilterWatched" xml:space="preserve"><value>Gesehen</value></data>

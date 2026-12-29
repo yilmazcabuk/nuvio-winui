@@ -358,6 +358,7 @@
   <data name="DownloadsResumeAll" xml:space="preserve"><value>Відновити все</value></data>
   <data name="DownloadsSectionDownloaded" xml:space="preserve"><value>Завантажено</value></data>
   <data name="LibraryFilterGenre" xml:space="preserve"><value>Жанр</value></data>
+  <data name="LibraryStatusPlanToWatch" xml:space="preserve"><value>У планах</value></data>
   <data name="LibraryWatchedFilterAll" xml:space="preserve"><value>Усі назви</value></data>
   <data name="LibraryWatchedFilterUnwatched" xml:space="preserve"><value>Непереглянуті</value></data>
   <data name="LibraryWatchedFilterWatched" xml:space="preserve"><value>Переглянуті</value></data>

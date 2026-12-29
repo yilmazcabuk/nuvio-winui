@@ -354,6 +354,7 @@
   <data name="DownloadsResumeAll" xml:space="preserve"><value>すべて再開</value></data>
   <data name="DownloadsSectionDownloaded" xml:space="preserve"><value>ダウンロード済み</value></data>
   <data name="LibraryFilterGenre" xml:space="preserve"><value>ジャンル</value></data>
+  <data name="LibraryStatusPlanToWatch" xml:space="preserve"><value>視聴予定</value></data>
   <data name="LibraryWatchedFilterAll" xml:space="preserve"><value>すべての作品</value></data>
   <data name="LibraryWatchedFilterUnwatched" xml:space="preserve"><value>未視聴</value></data>
   <data name="LibraryWatchedFilterWatched" xml:space="preserve"><value>視聴済み</value></data>

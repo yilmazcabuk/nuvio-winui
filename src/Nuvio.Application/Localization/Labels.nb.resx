@@ -348,6 +348,7 @@
   <data name="DownloadsResumeAll" xml:space="preserve"><value>Gjenoppta alle</value></data>
   <data name="DownloadsSectionDownloaded" xml:space="preserve"><value>Lastet ned</value></data>
   <data name="LibraryFilterGenre" xml:space="preserve"><value>Sjanger</value></data>
+  <data name="LibraryStatusPlanToWatch" xml:space="preserve"><value>Planlagt å se</value></data>
   <data name="LibraryWatchedFilterAll" xml:space="preserve"><value>Alle titler</value></data>
   <data name="LibraryWatchedFilterUnwatched" xml:space="preserve"><value>Ikke sett</value></data>
   <data name="LibraryWatchedFilterWatched" xml:space="preserve"><value>Sett</value></data>

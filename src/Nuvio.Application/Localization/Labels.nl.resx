@@ -364,6 +364,7 @@
   <data name="DownloadsResumeAll" xml:space="preserve"><value>Alles hervatten</value></data>
   <data name="DownloadsSectionDownloaded" xml:space="preserve"><value>Gedownload</value></data>
   <data name="LibraryFilterGenre" xml:space="preserve"><value>Genre</value></data>
+  <data name="LibraryStatusPlanToWatch" xml:space="preserve"><value>Nog te kijken</value></data>
   <data name="LibraryWatchedFilterAll" xml:space="preserve"><value>Alle titels</value></data>
   <data name="LibraryWatchedFilterUnwatched" xml:space="preserve"><value>Niet bekeken</value></data>
   <data name="LibraryWatchedFilterWatched" xml:space="preserve"><value>Bekeken</value></data>

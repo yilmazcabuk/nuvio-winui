@@ -102,6 +102,7 @@ public enum LabelKey
     LibrarySortAddedDesc,
     LibrarySortTitleAsc,
     LibrarySortTitleDesc,
+    LibraryStatusPlanToWatch,
     LibraryWatchedFilterAll,
     LibraryWatchedFilterUnwatched,
     LibraryWatchedFilterWatched,

@@ -339,6 +339,7 @@
   <data name="DownloadsResumeAll" xml:space="preserve"><value>Obnovit vše</value></data>
   <data name="DownloadsSectionDownloaded" xml:space="preserve"><value>Staženo</value></data>
   <data name="LibraryFilterGenre" xml:space="preserve"><value>Žánr</value></data>
+  <data name="LibraryStatusPlanToWatch" xml:space="preserve"><value>Plánuji zhlédnout</value></data>
   <data name="LibraryWatchedFilterAll" xml:space="preserve"><value>Všechny tituly</value></data>
   <data name="LibraryWatchedFilterUnwatched" xml:space="preserve"><value>Nezhlédnuté</value></data>
   <data name="LibraryWatchedFilterWatched" xml:space="preserve"><value>Zhlédnuté</value></data>

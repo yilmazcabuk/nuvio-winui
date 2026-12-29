@@ -101,6 +101,7 @@
   <data name="LibrarySortAddedDesc" xml:space="preserve"><value>Πρόσφατη προσθήκη</value></data>
   <data name="LibrarySortTitleAsc" xml:space="preserve"><value>Τίτλος Α–Ω</value></data>
   <data name="LibrarySortTitleDesc" xml:space="preserve"><value>Τίτλος Ω–Α</value></data>
+  <data name="LibraryStatusPlanToWatch" xml:space="preserve"><value>Σχεδιάζω να παρακολουθήσω</value></data>
   <data name="LibraryWatchedFilterAll" xml:space="preserve"><value>Όλα</value></data>
   <data name="LibraryWatchedFilterUnwatched" xml:space="preserve"><value>Μη προβληθέντα</value></data>
   <data name="LibraryWatchedFilterWatched" xml:space="preserve"><value>Προβληθέντα</value></data>

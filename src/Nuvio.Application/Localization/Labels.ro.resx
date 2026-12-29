@@ -328,6 +328,7 @@
   <data name="LibrarySortAddedDesc" xml:space="preserve"><value>Adăugate recent</value></data>
   <data name="LibrarySortTitleAsc" xml:space="preserve"><value>Titlu A–Z</value></data>
   <data name="LibrarySortTitleDesc" xml:space="preserve"><value>Titlu Z–A</value></data>
+  <data name="LibraryStatusPlanToWatch" xml:space="preserve"><value>De vizionat</value></data>
   <data name="LibraryWatchedFilterAll" xml:space="preserve"><value>Toate titlurile</value></data>
   <data name="LibraryWatchedFilterUnwatched" xml:space="preserve"><value>Nevizionate</value></data>
   <data name="LibraryWatchedFilterWatched" xml:space="preserve"><value>Vizionate</value></data>

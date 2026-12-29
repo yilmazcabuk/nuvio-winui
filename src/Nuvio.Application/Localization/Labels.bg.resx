@@ -362,6 +362,7 @@
   <data name="DownloadsResumeAll" xml:space="preserve"><value>Продължи всички</value></data>
   <data name="DownloadsSectionDownloaded" xml:space="preserve"><value>Изтеглени</value></data>
   <data name="LibraryFilterGenre" xml:space="preserve"><value>Жанр</value></data>
+  <data name="LibraryStatusPlanToWatch" xml:space="preserve"><value>План за гледане</value></data>
   <data name="LibraryWatchedFilterAll" xml:space="preserve"><value>Всички заглавия</value></data>
   <data name="LibraryWatchedFilterUnwatched" xml:space="preserve"><value>Негледани</value></data>
   <data name="LibraryWatchedFilterWatched" xml:space="preserve"><value>Гледани</value></data>
