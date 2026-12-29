@@ -16,6 +16,7 @@
         </Style>
         <Style x:Key="NavigationButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
             <Setter Property="Foreground" Value="{StaticResource SecondaryText}"/>
+            <Setter Property="CornerRadius" Value="{StaticResource RoundCorner}"/>
             <Setter Property="FocusVisualMargin" Value="0"/>
         </Style>
         <Style x:Key="NavigationLabel" TargetType="TextBlock">
@@ -643,6 +644,16 @@
         </Grid>
         <Grid Grid.Row="1" x:Name="Navigation" RowDefinitions="*,Auto" VerticalAlignment="Top" Background="Transparent" KeyDown="MoveTabFocus"
               AutomationProperties.AutomationId="Navigation">
+            <Grid.Resources>
+                <!-- The rail owns the outline. Hover and press only brighten the fill. -->
+                <ResourceDictionary>
+                    <ResourceDictionary.ThemeDictionaries>
+                        <ResourceDictionary x:Key="Dark">
+                            <SolidColorBrush x:Key="ActionRim" Color="Transparent"/>
+                        </ResourceDictionary>
+                    </ResourceDictionary.ThemeDictionaries>
+                </ResourceDictionary>
+            </Grid.Resources>
             <Grid x:Name="HeaderShade" IsHitTestVisible="False" Margin="{Binding BackdropMargin, Source={StaticResource TitleBarLayout}}">
                 <Border Margin="0,0,0,-68">
                     <Border.Background>
@@ -665,10 +676,11 @@
                        Width="88" Height="28" AutomationProperties.Name="Nuvio"/>
             </Canvas>
             <Border x:Name="NavigationSurface" Grid.RowSpan="2" Background="{StaticResource CinematicSurface}" BorderThickness="1"
+                    CornerRadius="{StaticResource HeroCorner}"
                     BorderBrush="{StaticResource CinematicStroke}" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center"/>
             <Grid x:Name="TabTrack" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <Border x:Name="SelectionMarker" Background="{StaticResource CinematicTint}" IsHitTestVisible="False"
-                        BorderBrush="{StaticResource CinematicEdge}" BorderThickness="1" CornerRadius="{StaticResource IconCorner}"
+                        CornerRadius="{StaticResource RoundCorner}"
                         HorizontalAlignment="Left" VerticalAlignment="Top">
                     <Border.RenderTransform><TranslateTransform x:Name="SelectionOffset"/></Border.RenderTransform>
                 </Border>
@@ -726,10 +738,14 @@
             </Grid>
             <Button x:Name="Full" Style="{StaticResource NavigationButton}" BorderBrush="{StaticResource CinematicStroke}"
                     AutomationProperties.AutomationId="HomeFullscreen" Click="Expand">
-                <Grid>
-                    <Path x:Name="EnterFull" Style="{StaticResource LineIcon}" Stroke="{StaticResource PrimaryText}" Data="M4 9 V5 Q4 4 5 4 H9 M15 4 H19 Q20 4 20 5 V9 M20 15 V19 Q20 20 19 20 H15 M9 20 H5 Q4 20 4 19 V15"/>
-                    <Path x:Name="ExitFull" Style="{StaticResource LineIcon}" Stroke="{StaticResource PrimaryText}" Visibility="Collapsed" Data="M4 9 H8 Q9 9 9 8 V4 M15 4 V8 Q15 9 16 9 H20 M20 15 H16 Q15 15 15 16 V20 M9 20 V16 Q9 15 8 15 H4"/>
-                </Grid>
+                <Viewbox Width="22" Height="22" FlowDirection="LeftToRight">
+                    <Canvas Width="24" Height="24">
+                        <Path x:Name="EnterFull" Style="{StaticResource LineIcon}" Stroke="{StaticResource SecondaryText}" StrokeThickness="1.8"
+                              Data="M13.5 3.5 H20.5 V10.5 M20.5 3.5 L14 10 M10 14 L3.5 20.5 M3.5 13.5 V20.5 H10.5"/>
+                        <Path x:Name="ExitFull" Style="{StaticResource LineIcon}" Stroke="{StaticResource SecondaryText}" StrokeThickness="1.8"
+                              Visibility="Collapsed" Data="M14 3 V10 H21 M14 10 L20.5 3.5 M3.5 20.5 L10 14 M3 14 H10 V21"/>
+                    </Canvas>
+                </Viewbox>
             </Button>
         </Grid>
         <Border Grid.Row="1" x:Name="ResumePanel" Visibility="Collapsed" MaxWidth="488" VerticalAlignment="Bottom"

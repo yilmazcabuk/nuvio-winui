@@ -26,7 +26,6 @@ public sealed partial class HomeView
         Navigation.Width = side ? SidebarWidth : double.NaN;
         Navigation.Height = side ? SidebarHeight : HeaderHeight;
         Tabs.Orientation = side ? Orientation.Vertical : Orientation.Horizontal;
-        NavigationSurface.CornerRadius = new(side ? 22 : 18);
         SidebarDivider.Visibility = SidebarSettings.Visibility = side ? Visibility.Visible : Visibility.Collapsed;
 
         // Use a separate row in the rail so rounded border pixels never push Settings over fullscreen.
@@ -35,14 +34,12 @@ public sealed partial class HomeView
         Full.HorizontalAlignment = side ? HorizontalAlignment.Center : HorizontalAlignment.Right;
         Full.VerticalAlignment = VerticalAlignment.Center;
         Full.Width = side ? SidebarSettings.Width : Full.Height;
-        Full.CornerRadius = new(side ? 14 : Full.Height / 2);
         Full.BorderThickness = new(side ? 0 : 1);
         if (side) Full.ClearValue(BackgroundProperty);
         else Full.Background = Brush("CinematicSurface");
 
         var contrast = ProfileAppearance.Contrast.HighContrast;
         SelectionMarker.Background = Brush(contrast ? "Selection" : "CinematicTint");
-        SelectionMarker.BorderBrush = Brush(contrast ? "Selection" : "CinematicEdge");
         HeaderShade.Visibility = !side && active == HomeTab && !contrast
             ? Visibility.Visible : Visibility.Collapsed;
         UpdateNavigationSurface();

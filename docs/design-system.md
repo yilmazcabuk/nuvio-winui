@@ -59,7 +59,8 @@ In code, use `DesignMetrics.Style("DialogTextBox")` for a generated field and `D
 - On [Guest Home](../src/Nuvio.Desktop/Home/HomeView.xaml), place the actions beside one another when the area beyond the sidebar is at least 820 units wide. For a narrower area, stack the actions and move the horizon up. Use `WelcomeShade` for text at the leading edge, `WelcomeCaptionShade` for a caption along the bottom and `WelcomeCompactShade` when there is less room for artwork. The template uses its bottom padding to reserve space under the image and paints `BackdropScrim` last for contrast themes.
 - [Navigation](../src/Nuvio.Desktop/Home/HomeView.Navigation.cs) measures all three translated destinations at the current Windows text scale. At 960 units and wider, the top bar fits search and Profile beside the tabs when at least 280 units remain for editing. A release notice, large text or a narrower window moves search to the caption area. Tabs then center under the field and switch to icons together when labels no longer fit.
 - The [shell](../src/Nuvio.Desktop/Integration/MainWindow.TitleBar.cs) keeps one editor across browsing destinations. Only controls inside the native caption need passthrough rectangles. Ctrl+F focuses search, and the shortcut hint yields to the caret and native Clear button. A modal uses its own editor so the browsing query survives a Settings search.
-- The side rail applies at 768 units wide and 240 units tall or larger. Settings and fullscreen sit below the three destinations, clear of scrolling shelf actions. Smaller windows use the top row and keep Settings available from Profile. A filled icon and a moving highlight identify the current destination. Use `ChoiceButton.SetSelection` to expose that selection to assistive technology.
+- The side rail applies at 768 units wide and 240 units tall or larger. Settings and fullscreen sit below the three destinations, clear of scrolling shelf actions. Smaller windows use the top row and keep Settings available from Profile.
+- Both layouts mark the current destination with a filled icon and a rounded, borderless tint. Hover and press brighten the fill. Keep the system focus ring for keyboard navigation and use `ChoiceButton.SetSelection` to expose selection to assistive technology. Fullscreen uses a pair of arrows that point outward to expand and inward to restore.
 - Give each filter a marker and an accessible label with its current value even when the toolbar has room for icons alone. [Settings](../src/Nuvio.Desktop/Settings/SettingsDialog.xaml) reuses one localized icon and label template for the sidebar and compact picker.
 
 <details>
@@ -89,7 +90,7 @@ The compositor moves each gradient up to 38 units horizontally and 22 vertically
 | `Accent` with `AccentForeground` | Primary action and its label or glyph |
 | `CinematicAccent` with `CinematicInk` | Artwork-aware action and its contrasting label or glyph |
 | `CinematicSurface`, `CinematicStroke` | Translucent backing and rim for search, navigation and controls over artwork |
-| `CinematicTint`, `CinematicEdge` | Selection fill, outline and search focus halo |
+| `CinematicTint`, `CinematicEdge` | Navigation selection fill, portrait edges and search focus halo |
 | `Selection` with `SelectionForeground` | Selected day, tab or badge |
 | `SelectionTint` | Subtle background using the profile accent at 12% opacity. Pair it with a marker, rail or check. |
 | `ErrorText` | A readable explanation of the failure. `ErrorMessage` also requests a polite announcement. |

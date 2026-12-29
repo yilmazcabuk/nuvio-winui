@@ -74,6 +74,7 @@ public sealed partial class HomeView
                 host.SelectionMarker.Background == Brush(ProfileAppearance.Contrast.HighContrast ? "Selection" : "CinematicTint") &&
                 host.HomeGlyph.Fill == Brush(ProfileAppearance.Contrast.HighContrast ? "SelectionForeground" : "CinematicAccent"),
                 "The selected destination uses live surface, highlight and icon brushes");
+            CheckFullscreen();
             Check(host.HomeGlyph.Fill != null && host.DiscoverGlyph.Fill == null && host.LibraryGlyph.Fill == null &&
                 host.SidebarSettings.Visibility == Visibility.Collapsed && host.Avatar.SettingsItem.Visibility == Visibility.Visible,
                 "The active icon is filled and Settings is in the profile menu");
@@ -203,6 +204,20 @@ public sealed partial class HomeView
                 host.Brand.Visibility == Visibility.Collapsed && MarkerAligned() &&
                 host.SidebarSettings.Visibility == Visibility.Visible && host.Avatar.ActualWidth == 48,
                 $"Sidebar preference takes effect in place ({host.Navigation.ActualWidth})");
+            CheckFullscreen();
+            Check(host.HomeTab.Focus(FocusState.Keyboard) && host.HomeTab.FocusState == FocusState.Keyboard &&
+                host.HomeTab.UseSystemFocusVisuals && MarkerAligned(),
+                "Keyboard focus stays distinct from the borderless selection");
+            if (!ProfileAppearance.Contrast.HighContrast)
+            {
+                var template = (FrameworkElement)VisualTreeHelper.GetChild(host.HomeTab, 0);
+                var wash = (Grid)template.FindName("Wash");
+                Check(VisualStateManager.GoToState(host.HomeTab, "PointerOver", false) && wash.Opacity > 0 &&
+                    wash.Children.OfType<Border>().All(b => b.BorderThickness == default ||
+                        b.BorderBrush is SolidColorBrush { Color.A: 0 }),
+                    "Hover brightens the selected tab without adding a second outline");
+                VisualStateManager.GoToState(host.HomeTab, "Normal", false);
+            }
             await Invoke(host.LibraryTab);
             Check(MarkerAligned() && host.LibraryGlyph.Fill != null && host.HomeGlyph.Fill == null,
                 "The sidebar marker and filled icon follow Library on the vertical axis");
@@ -241,10 +256,31 @@ public sealed partial class HomeView
             item.TransformToVisual(host).TransformPoint(new(item.ActualWidth / 2, item.ActualHeight / 2));
 
         bool MarkerAligned() =>
+            host.SelectionMarker.BorderThickness == default &&
+            host.SelectionMarker.CornerRadius == host.active.CornerRadius &&
             Math.Abs(Center(host.SelectionMarker).Y - Center(host.active).Y) <= 1 &&
             Math.Abs(Center(host.SelectionMarker).X - Center(host.active).X) <= 1 &&
             host.SelectionMarker.ActualWidth == host.active.ActualWidth &&
             host.SelectionMarker.ActualHeight == host.active.ActualHeight;
+
+        void CheckFullscreen()
+        {
+            var bounds = Bounds(host.Full);
+            foreach (var enabled in new[] { true, false })
+            {
+                host.SetFullscreen(enabled);
+                host.UpdateLayout();
+                var icon = enabled ? host.ExitFull : host.EnterFull;
+                var other = enabled ? host.EnterFull : host.ExitFull;
+                var label = UiStrings.Current[enabled ? LabelKey.ActionExitFullscreen : LabelKey.TrailerEnterFullscreen];
+                Check(icon.Visibility == Visibility.Visible && other.Visibility == Visibility.Collapsed &&
+                    icon.Stroke == host.SidebarSettings.Foreground && icon.StrokeThickness == host.HomeGlyph.StrokeThickness &&
+                    Math.Abs(Center(icon).X - Center(host.Full).X) <= 1 &&
+                    Math.Abs(Center(icon).Y - Center(host.Full).Y) <= 1 && Bounds(host.Full) == bounds &&
+                    new ButtonAutomationPeer(host.Full).GetName() == label && ToolTipService.GetToolTip(host.Full) as string == label,
+                    $"{label} keeps the navigation icon centered, correctly labeled and aligned with its neighbors");
+            }
+        }
 
         bool ClearOfCommands()
         {
