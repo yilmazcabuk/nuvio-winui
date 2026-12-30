@@ -35,10 +35,7 @@ public sealed partial class LibraryToolbar : UserControl
         OpenVideo.Click += owner.Pick;
         Downloads.Click += owner.OpenDownloads;
         Calendar.Click += owner.OpenCalendar;
-        Providers.Click += owner.ConfigureProvider;
-        Plugins.Click += owner.OpenPlugins;
-        Servers.Click += owner.OpenServers;
-        Cloud.Click += owner.OpenCloud;
+        owner.AttachSources(Sources);
         UpdateMode();
     }
 

@@ -8,19 +8,20 @@ namespace Nuvio.Desktop.Home;
 
 public sealed partial class ProfileButton : Button
 {
+    private readonly MenuFlyoutItem serversLink;
+    private readonly MenuFlyoutItem cloudLink;
+
     internal ProfileButton(HomeView home, HomeViewModel model)
     {
         InitializeComponent();
         DataContext = model;
         TopSettings.Click += home.Settings;
+        WindowsLink.Click += home.OpenWindows;
+        UpdatesLink.Click += home.OpenUpdates;
         CalendarLink.Click += home.OpenCalendar;
         DownloadsLink.Click += home.OpenDownloads;
-        PluginsLink.Click += home.OpenPlugins;
-        ServersLink.Click += home.OpenServers;
-        CloudLink.Click += home.OpenCloud;
         PartyLink.Click += home.OpenParty;
-        UpdatesLink.Click += home.OpenUpdates;
-        WindowsLink.Click += home.OpenWindows;
+        (serversLink, cloudLink) = home.AttachSources(Sources);
         SwitchProfile.Click += home.Switch;
         SignOut.Click += home.SignOut;
     }
@@ -31,8 +32,8 @@ public sealed partial class ProfileButton : Button
     {
         CalendarLink.IsEnabled = page is not Calendar.CalendarView;
         DownloadsLink.IsEnabled = page is not Downloads.DownloadsView;
-        ServersLink.IsEnabled = page is not Servers.ServersView;
-        CloudLink.IsEnabled = page is not Cloud.CloudView;
+        serversLink.IsEnabled = page is not Servers.ServersView;
+        cloudLink.IsEnabled = page is not Cloud.CloudView;
     }
 
     internal void ShowUpdateNotice(DesktopUpdate? update)

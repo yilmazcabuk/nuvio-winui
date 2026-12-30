@@ -142,13 +142,8 @@
                             <MenuFlyoutItem x:Name="Calendar" Text="{loc:Label Key=CalendarTitle}"
                                             AutomationProperties.AutomationId="LibraryCalendar" Icon="Calendar" Style="{StaticResource CompactMenuItem}"/>
                             <MenuFlyoutSeparator Style="{StaticResource CompactMenuSeparator}"/>
-                            <MenuFlyoutSubItem Text="{loc:Label Key=ComposePlayerSources}" AutomationProperties.AutomationId="LibrarySources"
-                                               Icon="Library" Style="{StaticResource CompactSubMenu}">
-                                <MenuFlyoutItem x:Name="Providers" Text="{loc:Label Key=ComposeSettingsPageAddons}" Icon="Add" Style="{StaticResource CompactMenuItem}"/>
-                                <MenuFlyoutItem x:Name="Plugins" Text="{loc:Label Key=ComposeSettingsPagePlugins}" Icon="AllApps" Style="{StaticResource CompactMenuItem}"/>
-                                <MenuFlyoutItem x:Name="Servers" Text="{loc:Label Key=ComposeSettingsPageMediaServers}" Icon="Remote" Style="{StaticResource CompactMenuItem}"/>
-                                <MenuFlyoutItem x:Name="Cloud" Text="{loc:Label Key=SettingsDebridCloudLibrary}" Icon="World" Style="{StaticResource CompactMenuItem}"/>
-                            </MenuFlyoutSubItem>
+                            <MenuFlyoutSubItem x:Name="Sources" Style="{StaticResource CompactSubMenu}" Icon="Library"
+                                               Text="{loc:Label Key=ComposePlayerSources}" AutomationProperties.AutomationId="LibrarySources"/>
                         </MenuFlyout>
                     </Button.Flyout>
                 </Button>

@@ -577,6 +577,30 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         if (active != HomeTab && model.Results.Count > 0) ResultGrid.Focus(FocusState.Keyboard);
     }
 
+    // Profile and Library share the same destinations. Each flyout needs its own item instances.
+    internal (MenuFlyoutItem Servers, MenuFlyoutItem Cloud) AttachSources(MenuFlyoutSubItem sources)
+    {
+        Add(LabelKey.ComposeSettingsPageAddons, Symbol.Add, "ProvidersLink", ConfigureProvider);
+        Add(LabelKey.ComposeSettingsPagePlugins, Symbol.AllApps, "PluginsLink", OpenPlugins);
+        var servers = Add(LabelKey.ComposeSettingsPageMediaServers, Symbol.Remote, "ServersLink", OpenServers);
+        var cloud = Add(LabelKey.SettingsDebridCloudLibrary, Symbol.World, "CloudLink", OpenCloud);
+        return (servers, cloud);
+
+        MenuFlyoutItem Add(LabelKey label, Symbol icon, string id, RoutedEventHandler action)
+        {
+            var item = new MenuFlyoutItem
+            {
+                Text = UiStrings.Current[label],
+                Icon = new SymbolIcon(icon),
+                Style = DesignMetrics.Style("CompactMenuItem")
+            };
+            AutomationProperties.SetAutomationId(item, id);
+            item.Click += action;
+            sources.Items.Add(item);
+            return item;
+        }
+    }
+
     internal void ConfigureProvider(object sender, RoutedEventArgs args) => ProviderRequested?.Invoke();
     internal void SignOut(object sender, RoutedEventArgs args) => ExitRequested?.Invoke();
     internal void Switch(object sender, RoutedEventArgs args) => SwitchRequested?.Invoke();

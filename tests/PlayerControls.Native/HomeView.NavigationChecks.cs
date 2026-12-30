@@ -178,6 +178,7 @@ public sealed partial class HomeView
             foreach (var item in ((MenuFlyout)host.Avatar.Flyout).Items.OfType<MenuFlyoutItem>()
                          .Where(item => item.IsEnabled && item.Visibility == Visibility.Visible))
                 DesignGallery.CheckHover(item, $"Profile menu {item.Name}", Check);
+            await CheckProfileSources();
             var settingsPeer = new MenuFlyoutItemAutomationPeer(host.Avatar.SettingsItem);
             ((IInvokeProvider)settingsPeer.GetPattern(PatternInterface.Invoke)).Invoke();
             await Settle();
@@ -291,6 +292,34 @@ public sealed partial class HomeView
             Math.Abs(Center(host.SelectionMarker).X - Center(host.active).X) <= 1 &&
             host.SelectionMarker.ActualWidth == host.active.ActualWidth &&
             host.SelectionMarker.ActualHeight == host.active.ActualHeight;
+
+        async Task CheckProfileSources()
+        {
+            var menu = (MenuFlyout)host.Avatar.Flyout;
+            var visible = menu.Items.Where(item => item.Visibility == Visibility.Visible).ToArray();
+            Check(visible is [MenuFlyoutItem { Name: "TopSettings" }, MenuFlyoutItem { Name: "WindowsLink" },
+                MenuFlyoutItem { Name: "UpdatesLink" }, MenuFlyoutSeparator, MenuFlyoutItem { Name: "CalendarLink" },
+                MenuFlyoutItem { Name: "DownloadsLink" }, MenuFlyoutSubItem, MenuFlyoutSeparator, MenuFlyoutItem { Name: "SignOut" }]
+                && ((MenuFlyoutItem)visible[^1]).Text == UiStrings.Current[LabelKey.WindowsBackToSignIn],
+                "Guest Profile groups settings, media and account actions without unavailable options");
+            var sources = visible.OfType<MenuFlyoutSubItem>().Single();
+            var expected = new[] { LabelKey.ComposeSettingsPageAddons, LabelKey.ComposeSettingsPagePlugins,
+                LabelKey.ComposeSettingsPageMediaServers, LabelKey.SettingsDebridCloudLibrary };
+            Check(sources.Text == UiStrings.Current[LabelKey.ComposePlayerSources] &&
+                sources.Items.Cast<MenuFlyoutItem>().Select(item => item.Text).SequenceEqual(expected.Select(key => UiStrings.Current[key])),
+                "Profile groups Add-ons, Plugins, Media servers and Cloud library under Sources");
+            var peer = FrameworkElementAutomationPeer.CreatePeerForElement(sources);
+            ((IExpandCollapseProvider)peer.GetPattern(PatternInterface.ExpandCollapse)).Expand();
+            await Settle();
+            Check(sources.Items.All(item => item.IsLoaded && item.ActualHeight >= 40),
+                "The Sources submenu opens with all four commands");
+            var requests = 0;
+            host.ProviderRequested += () => requests++;
+            new MenuFlyoutItemAutomationPeer((MenuFlyoutItem)sources.Items[0]).Invoke();
+            await Settle();
+            Check(requests == 1 && !menu.IsOpen, "Add-ons closes Profile and requests the provider editor once");
+            await Invoke(host.Avatar);
+        }
 
         void CheckNavigationHovers(string layout)
         {
