@@ -7,9 +7,44 @@ namespace Nuvio.Application.Streams;
 
 /// <summary>Best-effort comparison fields from the provider's display text and file hints.</summary>
 public sealed partial record StreamMetadata(
-    int? Resolution, string Source, string Language, string Audio, long? SizeBytes, int? Peers,
+    int? Resolution, string Source, string LanguageCode, string Audio, long? SizeBytes, int? Peers,
     string Provider, string Service, string Indexer, string Codec, string Release, string Flags)
 {
+    public string Language => LanguageCode.Length == 0 ? "" :
+        CultureInfo.GetCultureInfo(LanguageCode.Split('-')[0]).EnglishName;
+
+    // Estimate source fidelity independently of advertised pixel count and file size.
+    public int? SourceQuality => Source switch
+    {
+        "Remux" => 14,
+        "BluRay" => 13,
+        "WEB-DL" => 12,
+        "BDRip" => 11,
+        "BRRip" => 10,
+        "WEBRip" => 9,
+        "DCPRip" => 8,
+        "HDTV" => 7,
+        "HDRip" => 6,
+        "DVDRip" => 5,
+        "Screener" => 4,
+        "TeleCine" => 3,
+        "TeleSync" => 2,
+        "CAM" => 1,
+        _ => null
+    };
+
+    // Match each preferred audio tag before falling back to its neutral language.
+    public int? AudioPriority(IReadOnlyList<string> targets)
+    {
+        if (LanguageCode.Length == 0) return null;
+        for (var i = 0; i < targets.Count; i++)
+        {
+            if (targets[i] == LanguageCode) return i * 2;
+            if (targets[i].StartsWith(LanguageCode + "-", StringComparison.Ordinal)) return i * 2 + 1;
+        }
+        return targets.Count * 2;
+    }
+
     public string Size => SizeBytes switch
     {
         null => "",
@@ -43,6 +78,7 @@ public sealed partial record StreamMetadata(
             _ => null
         };
         var type = source.Groups.Skip<Group>(1).FirstOrDefault(g => g.Success)?.Name ?? "";
+        if (type == "BluRay" && RemuxTag().IsMatch(text)) type = "Remux";
         var count = PeerTag().Match(labels).Groups[1].Value.Replace(",", "");
         int? peers = int.TryParse(count, out var number) ? number : null;
         var size = ReportedSize().Match(labels);
@@ -56,7 +92,7 @@ public sealed partial record StreamMetadata(
         if (peers.HasValue) release = PeerTag().Replace(release, "", 1);
         if (bytes.HasValue && size.Success) release = ReportedSize().Replace(release, "", 1);
         if (indexer.Length > 0) release = IndexTag().Replace(release, "", 1);
-        return new(height, type == "WebDL" ? "WEB-DL" : type, LanguageLabel(text), AudioLabel(text),
+        return new(height, type == "WebDL" ? "WEB-DL" : type, ReadLanguageCode(text), AudioLabel(text),
             option.VideoSize is > 0 ? option.VideoSize : bytes, peers, provider, service.Groups[1].Value,
             indexer, CodecTag().Match(text).Value, ReleaseText(release, provider, name), string.Join(" / ", flags));
     }
@@ -107,14 +143,13 @@ public sealed partial record StreamMetadata(
         return label.Length > 64 || label is "Direct stream" or "HD" or "SD" ? "" : label;
     }
 
-    private static string LanguageLabel(string text)
+    private static string ReadLanguageCode(string text)
     {
         // A country flag can indicate the upload's region or its subtitles. Only use explicit tags.
         foreach (var word in LanguageTag().EnumerateMatches(text))
         {
             var tag = text.Substring(word.Index, word.Length);
-            if (ContentLanguage.Normalize(tag) is not { } code) continue;
-            return CultureInfo.GetCultureInfo(code.Split('-')[0]).EnglishName;
+            if (ContentLanguage.Normalize(tag) is { } code) return code;
         }
         return "";
     }
@@ -151,14 +186,19 @@ public sealed partial record StreamMetadata(
     [GeneratedRegex(@"\b(?:(?<pixels>4320|2160|1440|1080|720|576|480|360|240)p|(?<pixels>[48])k)\b", Tags)]
     private static partial Regex VideoTag();
 
+    private const string RemuxPattern = @"\b(?:bd|uhd)?remux\b";
+
+    [GeneratedRegex(RemuxPattern, Tags)]
+    private static partial Regex RemuxTag();
+
     // Named groups are the display names. The provider's own label wins over filename tokens.
     [GeneratedRegex(@"\b(?:(?<TeleSync>tele[ .-]?sync|hd[ .-]?ts|tsrip)|(?<TeleCine>tele[ .-]?cine|hd[ .-]?tc)|" +
         @"(?<CAM>(?:hd[ .-]?)?cam(?:rip)?)|(?<Screener>(?:dvd)?scr(?:eener)?)|(?<DCPRip>dcprip)|" +
         @"(?<WebDL>web[ .-]?dl)|(?<WEBRip>web[ .-]?rip)|(?<BluRay>blu[ .-]?ray)|(?<BDRip>bdrip)|" +
-        @"(?<BRRip>brrip)|(?<HDTV>hdtv)|(?<DVDRip>dvdrip)|(?<Remux>remux))\b", Tags)]
+        @"(?<BRRip>brrip)|(?<HDTV>hdtv)|(?<HDRip>hdrip)|(?<DVDRip>dvdrip)|(?<Remux>" + RemuxPattern + @"))\b", Tags)]
     private static partial Regex SourceTag();
 
-    [GeneratedRegex(@"\b(?:pt-br|(?-i:EN)|eng|spa|por|fre|fra|ger|deu|rus|ita|jpn|kor|hin|tur|ara|[a-z]{4,24})" +
+    [GeneratedRegex(@"\b(?:pt-br|zh-cn|zh-tw|(?-i:EN)|eng|spa|por|fre|fra|ger|deu|rus|ita|jpn|kor|hin|tur|ara|[a-z]{4,24})" +
         @"\b(?![ .-]+sub(?:s|titles?)?\b)", Tags)]
     private static partial Regex LanguageTag();
 

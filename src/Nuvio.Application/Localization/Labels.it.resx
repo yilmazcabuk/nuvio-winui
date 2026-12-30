@@ -662,6 +662,16 @@
   <data name="StreamsSortBy" xml:space="preserve"><value>Ordina per</value></data>
   <data name="StreamsAscending" xml:space="preserve"><value>Crescente</value></data>
   <data name="StreamsDescending" xml:space="preserve"><value>Decrescente</value></data>
+  <data name="StreamsHighestQuality" xml:space="preserve"><value>Prima la qualità più alta</value></data>
+  <data name="StreamsLowestQuality" xml:space="preserve"><value>Prima la qualità più bassa</value></data>
+  <data name="StreamsHighestResolution" xml:space="preserve"><value>Prima la più alta</value></data>
+  <data name="StreamsLowestResolution" xml:space="preserve"><value>Prima la più bassa</value></data>
+  <data name="StreamsLargestFirst" xml:space="preserve"><value>Prima i più grandi</value></data>
+  <data name="StreamsSmallestFirst" xml:space="preserve"><value>Prima i più piccoli</value></data>
+  <data name="StreamsMostPeers" xml:space="preserve"><value>Prima con più peer</value></data>
+  <data name="StreamsFewestPeers" xml:space="preserve"><value>Prima con meno peer</value></data>
+  <data name="StreamsPreferredFirst" xml:space="preserve"><value>Audio preferito per primo</value></data>
+  <data name="StreamsPreferredLast" xml:space="preserve"><value>Audio preferito per ultimo</value></data>
   <data name="StreamsNoEpisodes" xml:space="preserve"><value>Questo fornitore non ha episodi per questa serie.</value></data>
   <data name="StreamsNoStreams" xml:space="preserve"><value>Questo fornitore non ha flussi riproducibili per questo titolo.</value></data>
   <data name="StreamsIndexer" xml:space="preserve"><value>Indice</value></data>

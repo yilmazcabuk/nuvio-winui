@@ -660,6 +660,16 @@
   <data name="StreamsSortBy" xml:space="preserve"><value>Сортиране по</value></data>
   <data name="StreamsAscending" xml:space="preserve"><value>Възходящо</value></data>
   <data name="StreamsDescending" xml:space="preserve"><value>Низходящо</value></data>
+  <data name="StreamsHighestQuality" xml:space="preserve"><value>Първо с най-високо качество</value></data>
+  <data name="StreamsLowestQuality" xml:space="preserve"><value>Първо с най-ниско качество</value></data>
+  <data name="StreamsHighestResolution" xml:space="preserve"><value>Първо най-високата</value></data>
+  <data name="StreamsLowestResolution" xml:space="preserve"><value>Първо най-ниската</value></data>
+  <data name="StreamsLargestFirst" xml:space="preserve"><value>Първо най-големите</value></data>
+  <data name="StreamsSmallestFirst" xml:space="preserve"><value>Първо най-малките</value></data>
+  <data name="StreamsMostPeers" xml:space="preserve"><value>Първо с най-много пиъри</value></data>
+  <data name="StreamsFewestPeers" xml:space="preserve"><value>Първо с най-малко пиъри</value></data>
+  <data name="StreamsPreferredFirst" xml:space="preserve"><value>Предпочитаният звук в началото</value></data>
+  <data name="StreamsPreferredLast" xml:space="preserve"><value>Предпочитаният звук в края</value></data>
   <data name="StreamsNoEpisodes" xml:space="preserve"><value>Този доставчик няма епизоди за този сериал.</value></data>
   <data name="StreamsNoStreams" xml:space="preserve"><value>Този доставчик няма източници за възпроизвеждане на това заглавие.</value></data>
   <data name="StreamsIndexer" xml:space="preserve"><value>Индекс</value></data>

@@ -664,6 +664,16 @@
   <data name="StreamsSortBy" xml:space="preserve"><value>Sortuj według</value></data>
   <data name="StreamsAscending" xml:space="preserve"><value>Rosnąco</value></data>
   <data name="StreamsDescending" xml:space="preserve"><value>Malejąco</value></data>
+  <data name="StreamsHighestQuality" xml:space="preserve"><value>Od najwyższej jakości</value></data>
+  <data name="StreamsLowestQuality" xml:space="preserve"><value>Od najniższej jakości</value></data>
+  <data name="StreamsHighestResolution" xml:space="preserve"><value>Od najwyższej</value></data>
+  <data name="StreamsLowestResolution" xml:space="preserve"><value>Od najniższej</value></data>
+  <data name="StreamsLargestFirst" xml:space="preserve"><value>Od największych</value></data>
+  <data name="StreamsSmallestFirst" xml:space="preserve"><value>Od najmniejszych</value></data>
+  <data name="StreamsMostPeers" xml:space="preserve"><value>Od największej liczby peerów</value></data>
+  <data name="StreamsFewestPeers" xml:space="preserve"><value>Od najmniejszej liczby peerów</value></data>
+  <data name="StreamsPreferredFirst" xml:space="preserve"><value>Preferowany język audio na początku</value></data>
+  <data name="StreamsPreferredLast" xml:space="preserve"><value>Preferowany język audio na końcu</value></data>
   <data name="StreamsNoEpisodes" xml:space="preserve"><value>Ten dostawca nie oferuje odcinków tego serialu.</value></data>
   <data name="StreamsNoStreams" xml:space="preserve"><value>Ten dostawca nie oferuje strumieni tego tytułu, które można odtworzyć.</value></data>
   <data name="StreamsIndexer" xml:space="preserve"><value>Indeks</value></data>

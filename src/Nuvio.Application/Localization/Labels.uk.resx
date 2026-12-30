@@ -664,6 +664,16 @@
   <data name="StreamsSortBy" xml:space="preserve"><value>Сортувати за</value></data>
   <data name="StreamsAscending" xml:space="preserve"><value>За зростанням</value></data>
   <data name="StreamsDescending" xml:space="preserve"><value>За спаданням</value></data>
+  <data name="StreamsHighestQuality" xml:space="preserve"><value>Спочатку найкраща якість</value></data>
+  <data name="StreamsLowestQuality" xml:space="preserve"><value>Спочатку найгірша якість</value></data>
+  <data name="StreamsHighestResolution" xml:space="preserve"><value>Спочатку найвища</value></data>
+  <data name="StreamsLowestResolution" xml:space="preserve"><value>Спочатку найнижча</value></data>
+  <data name="StreamsLargestFirst" xml:space="preserve"><value>Спочатку найбільші</value></data>
+  <data name="StreamsSmallestFirst" xml:space="preserve"><value>Спочатку найменші</value></data>
+  <data name="StreamsMostPeers" xml:space="preserve"><value>Спочатку більше пірів</value></data>
+  <data name="StreamsFewestPeers" xml:space="preserve"><value>Спочатку менше пірів</value></data>
+  <data name="StreamsPreferredFirst" xml:space="preserve"><value>Бажана мова аудіо на початку</value></data>
+  <data name="StreamsPreferredLast" xml:space="preserve"><value>Бажана мова аудіо в кінці</value></data>
   <data name="StreamsNoEpisodes" xml:space="preserve"><value>У цього постачальника немає епізодів цього серіалу.</value></data>
   <data name="StreamsNoStreams" xml:space="preserve"><value>У цього постачальника немає потоків, доступних для відтворення цього твору.</value></data>
   <data name="StreamsIndexer" xml:space="preserve"><value>Індекс</value></data>

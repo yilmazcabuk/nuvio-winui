@@ -668,6 +668,16 @@
   <data name="StreamsSortBy" xml:space="preserve"><value>ترتيب حسب</value></data>
   <data name="StreamsAscending" xml:space="preserve"><value>تصاعدي</value></data>
   <data name="StreamsDescending" xml:space="preserve"><value>تنازلي</value></data>
+  <data name="StreamsHighestQuality" xml:space="preserve"><value>الأعلى جودة أولًا</value></data>
+  <data name="StreamsLowestQuality" xml:space="preserve"><value>الأقل جودة أولًا</value></data>
+  <data name="StreamsHighestResolution" xml:space="preserve"><value>الأعلى أولًا</value></data>
+  <data name="StreamsLowestResolution" xml:space="preserve"><value>الأقل أولًا</value></data>
+  <data name="StreamsLargestFirst" xml:space="preserve"><value>الأكبر أولًا</value></data>
+  <data name="StreamsSmallestFirst" xml:space="preserve"><value>الأصغر أولًا</value></data>
+  <data name="StreamsMostPeers" xml:space="preserve"><value>الأكثر أقرانًا أولًا</value></data>
+  <data name="StreamsFewestPeers" xml:space="preserve"><value>الأقل أقرانًا أولًا</value></data>
+  <data name="StreamsPreferredFirst" xml:space="preserve"><value>الصوت المفضل أولًا</value></data>
+  <data name="StreamsPreferredLast" xml:space="preserve"><value>الصوت المفضل أخيرًا</value></data>
   <data name="StreamsNoEpisodes" xml:space="preserve"><value>لا تتوفر حلقات لهذا المسلسل لدى هذا المزوّد.</value></data>
   <data name="StreamsNoStreams" xml:space="preserve"><value>لا تتوفر مصادر بث قابلة للتشغيل لهذا العنوان لدى هذا المزوّد.</value></data>
   <data name="StreamsIndexer" xml:space="preserve"><value>الفهرس</value></data>

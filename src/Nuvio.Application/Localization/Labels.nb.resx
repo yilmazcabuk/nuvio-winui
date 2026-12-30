@@ -660,6 +660,16 @@
   <data name="StreamsSortBy" xml:space="preserve"><value>Sorter etter</value></data>
   <data name="StreamsAscending" xml:space="preserve"><value>Stigende</value></data>
   <data name="StreamsDescending" xml:space="preserve"><value>Synkende</value></data>
+  <data name="StreamsHighestQuality" xml:space="preserve"><value>Høyest kvalitet først</value></data>
+  <data name="StreamsLowestQuality" xml:space="preserve"><value>Lavest kvalitet først</value></data>
+  <data name="StreamsHighestResolution" xml:space="preserve"><value>Høyeste først</value></data>
+  <data name="StreamsLowestResolution" xml:space="preserve"><value>Laveste først</value></data>
+  <data name="StreamsLargestFirst" xml:space="preserve"><value>Størst først</value></data>
+  <data name="StreamsSmallestFirst" xml:space="preserve"><value>Minst først</value></data>
+  <data name="StreamsMostPeers" xml:space="preserve"><value>Flest noder først</value></data>
+  <data name="StreamsFewestPeers" xml:space="preserve"><value>Færrest noder først</value></data>
+  <data name="StreamsPreferredFirst" xml:space="preserve"><value>Foretrukket lydspråk først</value></data>
+  <data name="StreamsPreferredLast" xml:space="preserve"><value>Foretrukket lydspråk sist</value></data>
   <data name="StreamsNoEpisodes" xml:space="preserve"><value>Denne leverandøren har ingen episoder av denne serien.</value></data>
   <data name="StreamsNoStreams" xml:space="preserve"><value>Denne leverandøren har ingen avspillbare strømmer for denne tittelen.</value></data>
   <data name="StreamsIndexer" xml:space="preserve"><value>Indeks</value></data>

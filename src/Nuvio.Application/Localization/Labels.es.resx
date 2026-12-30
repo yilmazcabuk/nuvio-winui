@@ -662,6 +662,16 @@
   <data name="StreamsSortBy" xml:space="preserve"><value>Ordenar por</value></data>
   <data name="StreamsAscending" xml:space="preserve"><value>Ascendente</value></data>
   <data name="StreamsDescending" xml:space="preserve"><value>Descendente</value></data>
+  <data name="StreamsHighestQuality" xml:space="preserve"><value>Mayor calidad primero</value></data>
+  <data name="StreamsLowestQuality" xml:space="preserve"><value>Menor calidad primero</value></data>
+  <data name="StreamsHighestResolution" xml:space="preserve"><value>Más alta primero</value></data>
+  <data name="StreamsLowestResolution" xml:space="preserve"><value>Más baja primero</value></data>
+  <data name="StreamsLargestFirst" xml:space="preserve"><value>Más grandes primero</value></data>
+  <data name="StreamsSmallestFirst" xml:space="preserve"><value>Más pequeños primero</value></data>
+  <data name="StreamsMostPeers" xml:space="preserve"><value>Más pares primero</value></data>
+  <data name="StreamsFewestPeers" xml:space="preserve"><value>Menos pares primero</value></data>
+  <data name="StreamsPreferredFirst" xml:space="preserve"><value>Audio preferido primero</value></data>
+  <data name="StreamsPreferredLast" xml:space="preserve"><value>Audio preferido al final</value></data>
   <data name="StreamsNoEpisodes" xml:space="preserve"><value>Este proveedor no tiene episodios de esta serie.</value></data>
   <data name="StreamsNoStreams" xml:space="preserve"><value>Este proveedor no tiene streams que se puedan reproducir para este título.</value></data>
   <data name="StreamsIndexer" xml:space="preserve"><value>Índice</value></data>

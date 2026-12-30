@@ -660,6 +660,16 @@
   <data name="StreamsSortBy" xml:space="preserve"><value>வரிசைப்படுத்து</value></data>
   <data name="StreamsAscending" xml:space="preserve"><value>ஏறுவரிசை</value></data>
   <data name="StreamsDescending" xml:space="preserve"><value>இறங்குவரிசை</value></data>
+  <data name="StreamsHighestQuality" xml:space="preserve"><value>உயர்ந்த தரம் முதலில்</value></data>
+  <data name="StreamsLowestQuality" xml:space="preserve"><value>குறைந்த தரம் முதலில்</value></data>
+  <data name="StreamsHighestResolution" xml:space="preserve"><value>அதிகமானவை முதலில்</value></data>
+  <data name="StreamsLowestResolution" xml:space="preserve"><value>குறைவானவை முதலில்</value></data>
+  <data name="StreamsLargestFirst" xml:space="preserve"><value>பெரியவை முதலில்</value></data>
+  <data name="StreamsSmallestFirst" xml:space="preserve"><value>சிறியவை முதலில்</value></data>
+  <data name="StreamsMostPeers" xml:space="preserve"><value>அதிக இணையர்கள் முதலில்</value></data>
+  <data name="StreamsFewestPeers" xml:space="preserve"><value>குறைந்த இணையர்கள் முதலில்</value></data>
+  <data name="StreamsPreferredFirst" xml:space="preserve"><value>விருப்பமான ஒலி மொழி முதலில்</value></data>
+  <data name="StreamsPreferredLast" xml:space="preserve"><value>விருப்பமான ஒலி மொழி கடைசியில்</value></data>
   <data name="StreamsNoEpisodes" xml:space="preserve"><value>இந்த வழங்குநரிடம் இந்தத் தொடரின் அத்தியாயங்கள் இல்லை.</value></data>
   <data name="StreamsNoStreams" xml:space="preserve"><value>இந்த வழங்குநரிடம் இந்தத் தலைப்புக்கான இயக்கக்கூடிய ஸ்ட்ரீம்கள் இல்லை.</value></data>
   <data name="StreamsIndexer" xml:space="preserve"><value>அட்டவணை</value></data>

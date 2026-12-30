@@ -660,6 +660,16 @@
   <data name="StreamsSortBy" xml:space="preserve"><value>Ταξινόμηση κατά</value></data>
   <data name="StreamsAscending" xml:space="preserve"><value>Αύξουσα</value></data>
   <data name="StreamsDescending" xml:space="preserve"><value>Φθίνουσα</value></data>
+  <data name="StreamsHighestQuality" xml:space="preserve"><value>Πρώτα η καλύτερη ποιότητα</value></data>
+  <data name="StreamsLowestQuality" xml:space="preserve"><value>Πρώτα η χαμηλότερη ποιότητα</value></data>
+  <data name="StreamsHighestResolution" xml:space="preserve"><value>Πρώτα η υψηλότερη</value></data>
+  <data name="StreamsLowestResolution" xml:space="preserve"><value>Πρώτα η χαμηλότερη</value></data>
+  <data name="StreamsLargestFirst" xml:space="preserve"><value>Πρώτα τα μεγαλύτερα</value></data>
+  <data name="StreamsSmallestFirst" xml:space="preserve"><value>Πρώτα τα μικρότερα</value></data>
+  <data name="StreamsMostPeers" xml:space="preserve"><value>Πρώτα με περισσότερους ομότιμους</value></data>
+  <data name="StreamsFewestPeers" xml:space="preserve"><value>Πρώτα με λιγότερους ομότιμους</value></data>
+  <data name="StreamsPreferredFirst" xml:space="preserve"><value>Πρώτα ο προτιμώμενος ήχος</value></data>
+  <data name="StreamsPreferredLast" xml:space="preserve"><value>Τελευταίος ο προτιμώμενος ήχος</value></data>
   <data name="StreamsNoEpisodes" xml:space="preserve"><value>Αυτός ο πάροχος δεν διαθέτει επεισόδια για αυτή τη σειρά.</value></data>
   <data name="StreamsNoStreams" xml:space="preserve"><value>Αυτός ο πάροχος δεν διαθέτει ροές που μπορούν να αναπαραχθούν για αυτόν τον τίτλο.</value></data>
   <data name="StreamsIndexer" xml:space="preserve"><value>Ευρετήριο</value></data>

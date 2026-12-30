@@ -660,6 +660,16 @@
   <data name="StreamsSortBy" xml:space="preserve"><value>Sorteren op</value></data>
   <data name="StreamsAscending" xml:space="preserve"><value>Oplopend</value></data>
   <data name="StreamsDescending" xml:space="preserve"><value>Aflopend</value></data>
+  <data name="StreamsHighestQuality" xml:space="preserve"><value>Beste kwaliteit eerst</value></data>
+  <data name="StreamsLowestQuality" xml:space="preserve"><value>Laagste kwaliteit eerst</value></data>
+  <data name="StreamsHighestResolution" xml:space="preserve"><value>Hoogste eerst</value></data>
+  <data name="StreamsLowestResolution" xml:space="preserve"><value>Laagste eerst</value></data>
+  <data name="StreamsLargestFirst" xml:space="preserve"><value>Grootste eerst</value></data>
+  <data name="StreamsSmallestFirst" xml:space="preserve"><value>Kleinste eerst</value></data>
+  <data name="StreamsMostPeers" xml:space="preserve"><value>Meeste peers eerst</value></data>
+  <data name="StreamsFewestPeers" xml:space="preserve"><value>Minste peers eerst</value></data>
+  <data name="StreamsPreferredFirst" xml:space="preserve"><value>Voorkeurstaal voor audio eerst</value></data>
+  <data name="StreamsPreferredLast" xml:space="preserve"><value>Voorkeurstaal voor audio laatst</value></data>
   <data name="StreamsNoEpisodes" xml:space="preserve"><value>Deze aanbieder heeft geen afleveringen van deze serie.</value></data>
   <data name="StreamsNoStreams" xml:space="preserve"><value>Deze aanbieder heeft geen afspeelbare streams voor deze titel.</value></data>
   <data name="StreamsIndexer" xml:space="preserve"><value>Index</value></data>

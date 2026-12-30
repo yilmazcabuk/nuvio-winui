@@ -664,6 +664,16 @@
   <data name="StreamsSortBy" xml:space="preserve"><value>Сортировка по</value></data>
   <data name="StreamsAscending" xml:space="preserve"><value>По возрастанию</value></data>
   <data name="StreamsDescending" xml:space="preserve"><value>По убыванию</value></data>
+  <data name="StreamsHighestQuality" xml:space="preserve"><value>Сначала лучшее качество</value></data>
+  <data name="StreamsLowestQuality" xml:space="preserve"><value>Сначала худшее качество</value></data>
+  <data name="StreamsHighestResolution" xml:space="preserve"><value>Сначала самое высокое</value></data>
+  <data name="StreamsLowestResolution" xml:space="preserve"><value>Сначала самое низкое</value></data>
+  <data name="StreamsLargestFirst" xml:space="preserve"><value>Сначала самые большие</value></data>
+  <data name="StreamsSmallestFirst" xml:space="preserve"><value>Сначала самые маленькие</value></data>
+  <data name="StreamsMostPeers" xml:space="preserve"><value>Сначала больше пиров</value></data>
+  <data name="StreamsFewestPeers" xml:space="preserve"><value>Сначала меньше пиров</value></data>
+  <data name="StreamsPreferredFirst" xml:space="preserve"><value>Предпочитаемая озвучка в начале</value></data>
+  <data name="StreamsPreferredLast" xml:space="preserve"><value>Предпочитаемая озвучка в конце</value></data>
   <data name="StreamsNoEpisodes" xml:space="preserve"><value>У этого поставщика нет серий этого сериала.</value></data>
   <data name="StreamsNoStreams" xml:space="preserve"><value>У этого поставщика нет доступных для воспроизведения потоков для этого названия.</value></data>
   <data name="StreamsIndexer" xml:space="preserve"><value>Индекс</value></data>

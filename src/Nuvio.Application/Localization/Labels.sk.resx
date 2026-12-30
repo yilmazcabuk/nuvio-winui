@@ -662,6 +662,16 @@
   <data name="StreamsSortBy" xml:space="preserve"><value>Zoradiť podľa</value></data>
   <data name="StreamsAscending" xml:space="preserve"><value>Vzostupne</value></data>
   <data name="StreamsDescending" xml:space="preserve"><value>Zostupne</value></data>
+  <data name="StreamsHighestQuality" xml:space="preserve"><value>Od najvyššej kvality</value></data>
+  <data name="StreamsLowestQuality" xml:space="preserve"><value>Od najnižšej kvality</value></data>
+  <data name="StreamsHighestResolution" xml:space="preserve"><value>Od najvyššieho</value></data>
+  <data name="StreamsLowestResolution" xml:space="preserve"><value>Od najnižšieho</value></data>
+  <data name="StreamsLargestFirst" xml:space="preserve"><value>Od najväčších</value></data>
+  <data name="StreamsSmallestFirst" xml:space="preserve"><value>Od najmenších</value></data>
+  <data name="StreamsMostPeers" xml:space="preserve"><value>Od najviac peerov</value></data>
+  <data name="StreamsFewestPeers" xml:space="preserve"><value>Od najmenej peerov</value></data>
+  <data name="StreamsPreferredFirst" xml:space="preserve"><value>Preferovaný jazyk zvuku prvý</value></data>
+  <data name="StreamsPreferredLast" xml:space="preserve"><value>Preferovaný jazyk zvuku posledný</value></data>
   <data name="StreamsNoEpisodes" xml:space="preserve"><value>Tento poskytovateľ nemá epizódy tohto seriálu.</value></data>
   <data name="StreamsNoStreams" xml:space="preserve"><value>Tento poskytovateľ nemá pre tento titul žiadne prehrateľné streamy.</value></data>
   <data name="StreamsIndexer" xml:space="preserve"><value>Index</value></data>

@@ -660,6 +660,16 @@
   <data name="StreamsSortBy" xml:space="preserve"><value>排序依據</value></data>
   <data name="StreamsAscending" xml:space="preserve"><value>遞增</value></data>
   <data name="StreamsDescending" xml:space="preserve"><value>遞減</value></data>
+  <data name="StreamsHighestQuality" xml:space="preserve"><value>畫質由高到低</value></data>
+  <data name="StreamsLowestQuality" xml:space="preserve"><value>畫質由低到高</value></data>
+  <data name="StreamsHighestResolution" xml:space="preserve"><value>由高到低</value></data>
+  <data name="StreamsLowestResolution" xml:space="preserve"><value>由低到高</value></data>
+  <data name="StreamsLargestFirst" xml:space="preserve"><value>由大到小</value></data>
+  <data name="StreamsSmallestFirst" xml:space="preserve"><value>由小到大</value></data>
+  <data name="StreamsMostPeers" xml:space="preserve"><value>節點數由多到少</value></data>
+  <data name="StreamsFewestPeers" xml:space="preserve"><value>節點數由少到多</value></data>
+  <data name="StreamsPreferredFirst" xml:space="preserve"><value>偏好音訊排在最前</value></data>
+  <data name="StreamsPreferredLast" xml:space="preserve"><value>偏好音訊排在最後</value></data>
   <data name="StreamsNoEpisodes" xml:space="preserve"><value>此供應商未提供這部影集的任何集數。</value></data>
   <data name="StreamsNoStreams" xml:space="preserve"><value>此供應商未提供此作品的可播放串流。</value></data>
   <data name="StreamsIndexer" xml:space="preserve"><value>索引</value></data>

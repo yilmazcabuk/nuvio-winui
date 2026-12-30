@@ -9,6 +9,7 @@ using Nuvio.Application.Localization;
 using Nuvio.Application.Streams;
 using Nuvio.Desktop.Artwork;
 using Nuvio.Domain.Accounts;
+using Nuvio.Domain.Playback;
 using Nuvio.Domain.Streams;
 using global::Windows.System;
 using global::Windows.UI.Core;
@@ -21,6 +22,7 @@ public sealed partial class StreamsView : UserControl, IBackTarget, ITitleBarSea
     private PlaybackLabels _labels;
     private readonly StreamSources _service;
     private readonly int? _tmdb;
+    private readonly string[] _preferredAudio;
     private StreamChoice[] _choices = [];
     private CancellationTokenSource? _request;
     private Episode? _episode;
@@ -69,9 +71,11 @@ public sealed partial class StreamsView : UserControl, IBackTarget, ITitleBarSea
 
     internal IReadOnlyList<Episode>? Episodes => _episodes;
     internal Episode? SelectedEpisode => _episode;
-    public StreamsView(LibraryEntry entry, StreamSources service, int? tmdb, Episode? selected = null, bool changedProvider = false)
+    public StreamsView(LibraryEntry entry, StreamSources service, int? tmdb, Episode? selected = null,
+        bool changedProvider = false, IReadOnlyList<string>? preferredAudio = null)
     {
         _title = entry.Title;
+        _preferredAudio = (preferredAudio ?? []).Select(ContentLanguage.Normalize).OfType<string>().Distinct().ToArray();
         _labels = new PlaybackLabels(entry);
         _episode = selected ?? _labels.ResumeEpisode;
         _resolved = selected != null && !changedProvider;

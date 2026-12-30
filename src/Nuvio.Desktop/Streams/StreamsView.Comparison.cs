@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
@@ -85,7 +86,8 @@ public sealed partial class StreamsView
         foreach (Button button in SortHeaders.Children)
         {
             var key = (LabelKey)button.Tag;
-            foreach (var descending in new[] { false, true })
+            var first = DefaultDescending(key);
+            foreach (var descending in new[] { first, !first })
             {
                 var item = new MenuFlyoutItem { Text = SortLabel(key, descending) };
                 item.Click += (_, _) => SetSort(key, descending);
@@ -96,8 +98,22 @@ public sealed partial class StreamsView
         UpdateColumns();
     }
 
-    private static string SortLabel(LabelKey key, bool descending) =>
-        $"{UiStrings.Current[key]} · {UiStrings.Current[descending ? LabelKey.StreamsDescending : LabelKey.StreamsAscending]}";
+    private static bool DefaultDescending(LabelKey key) => key != LabelKey.StreamsLanguage;
+
+    private string SortLabel(LabelKey key, bool descending)
+    {
+        var direction = key switch
+        {
+            LabelKey.StreamsResolution => descending ? LabelKey.StreamsHighestResolution : LabelKey.StreamsLowestResolution,
+            LabelKey.StreamsSource => descending ? LabelKey.StreamsHighestQuality : LabelKey.StreamsLowestQuality,
+            LabelKey.StreamsSize => descending ? LabelKey.StreamsLargestFirst : LabelKey.StreamsSmallestFirst,
+            LabelKey.StreamsPeers => descending ? LabelKey.StreamsMostPeers : LabelKey.StreamsFewestPeers,
+            LabelKey.StreamsLanguage when _preferredAudio.Length > 0 =>
+                descending ? LabelKey.StreamsPreferredLast : LabelKey.StreamsPreferredFirst,
+            _ => descending ? LabelKey.StreamsDescending : LabelKey.StreamsAscending
+        };
+        return $"{UiStrings.Current[key]} · {UiStrings.Current[direction]}";
+    }
 
     private void UpdateColumns()
     {
@@ -112,6 +128,7 @@ public sealed partial class StreamsView
             button.Content = labels[key] + (selected ? arrow : "");
             button.Foreground = (Brush)App.Current.Resources[selected ? "CinematicAccent" : "SecondaryText"];
             AutomationProperties.SetName(button, selected ? SortLabel(key, _descending) : labels[key]);
+            ToolTipService.SetToolTip(button, SortLabel(key, selected ? !_descending : DefaultDescending(key)));
         }
         SortText.Text = labels[_sort] + arrow;
         AutomationProperties.SetName(CompactSort, $"{labels[LabelKey.StreamsSortBy]} {SortLabel(_sort, _descending)}");
@@ -120,7 +137,7 @@ public sealed partial class StreamsView
     private void SortColumn(object sender, RoutedEventArgs args)
     {
         var key = (LabelKey)((Button)sender).Tag;
-        SetSort(key, key == _sort ? !_descending : key is LabelKey.StreamsSize or LabelKey.StreamsPeers or LabelKey.StreamsResolution);
+        SetSort(key, key == _sort ? !_descending : DefaultDescending(key));
     }
 
     private void SetSort(LabelKey key, bool descending)
@@ -133,21 +150,30 @@ public sealed partial class StreamsView
 
     private void SortResults()
     {
-        object? Key(StreamChoice row) => _sort switch
+        long? Key(StreamChoice row) => _sort switch
         {
             LabelKey.StreamsResolution => row.Metadata.Resolution,
-            LabelKey.StreamsSource => row.Metadata.Source.Length == 0 ? null : row.Metadata.Source,
+            LabelKey.StreamsSource => row.Metadata.SourceQuality,
             LabelKey.StreamsSize => row.Metadata.SizeBytes,
             LabelKey.StreamsPeers => row.Metadata.Peers,
-            _ => row.Metadata.Language.Length == 0 ? null : row.Language
+            _ => row.Metadata.AudioPriority(_preferredAudio)
         };
 
-        // Sort numeric values in their original units. Unknowns follow known values in either direction.
-        var knownFirst = _matches.OrderBy(row => Key(row) == null);
-        var ordered = (_descending ? knownFirst.ThenByDescending(Key) : knownFirst.ThenBy(Key))
-            .ThenByDescending(row => row.Metadata.Resolution)
-            .ThenByDescending(row => row.Metadata.Peers)
-            .ToArray();
+        // Nullable values already sort last in descending order. Keep them there when reversed.
+        var sorted = _descending ? _matches.OrderByDescending(Key)
+            : _matches.OrderBy(row => Key(row) == null).ThenBy(Key);
+        if (_sort == LabelKey.StreamsLanguage)
+        {
+            var comparer = StringComparer.Create(CultureInfo.CurrentUICulture, ignoreCase: true);
+            sorted = _descending ? sorted.ThenByDescending(row => row.Language, comparer)
+                : sorted.ThenBy(row => row.Language, comparer);
+        }
+
+        // Break ties by playback quality, then availability. LINQ preserves provider order for equal rows.
+        if (_sort != LabelKey.StreamsSource) sorted = sorted.ThenByDescending(row => row.Metadata.SourceQuality);
+        if (_sort != LabelKey.StreamsResolution) sorted = sorted.ThenByDescending(row => row.Metadata.Resolution);
+        if (_sort != LabelKey.StreamsPeers) sorted = sorted.ThenByDescending(row => row.Metadata.Peers);
+        var ordered = sorted.ToArray();
         Choices.ItemsSource = ordered;
         Choices.ScrollIntoView(ordered[0]);
     }

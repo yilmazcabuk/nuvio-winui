@@ -662,6 +662,16 @@
   <data name="StreamsSortBy" xml:space="preserve"><value>מיון לפי</value></data>
   <data name="StreamsAscending" xml:space="preserve"><value>סדר עולה</value></data>
   <data name="StreamsDescending" xml:space="preserve"><value>סדר יורד</value></data>
+  <data name="StreamsHighestQuality" xml:space="preserve"><value>האיכות הגבוהה ביותר תחילה</value></data>
+  <data name="StreamsLowestQuality" xml:space="preserve"><value>האיכות הנמוכה ביותר תחילה</value></data>
+  <data name="StreamsHighestResolution" xml:space="preserve"><value>הגבוהה ביותר תחילה</value></data>
+  <data name="StreamsLowestResolution" xml:space="preserve"><value>הנמוכה ביותר תחילה</value></data>
+  <data name="StreamsLargestFirst" xml:space="preserve"><value>הגדולים ביותר תחילה</value></data>
+  <data name="StreamsSmallestFirst" xml:space="preserve"><value>הקטנים ביותר תחילה</value></data>
+  <data name="StreamsMostPeers" xml:space="preserve"><value>הכי הרבה עמיתים תחילה</value></data>
+  <data name="StreamsFewestPeers" xml:space="preserve"><value>הכי מעט עמיתים תחילה</value></data>
+  <data name="StreamsPreferredFirst" xml:space="preserve"><value>השמע המועדף תחילה</value></data>
+  <data name="StreamsPreferredLast" xml:space="preserve"><value>השמע המועדף בסוף</value></data>
   <data name="StreamsNoEpisodes" xml:space="preserve"><value>אין לספק זה פרקים של הסדרה הזו.</value></data>
   <data name="StreamsNoStreams" xml:space="preserve"><value>אין לספק זה מקורות זמינים להפעלה עבור הכותר הזה.</value></data>
   <data name="StreamsIndexer" xml:space="preserve"><value>אינדקס</value></data>

@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -334,7 +335,11 @@ internal sealed partial class ProfileBrowser
     {
         var catalog = profile.Catalog.Current;
         sources?.Cancel();
-        var choices = new StreamsView(details.Entry, streams, details.TmdbId, selected, changeProvider);
+        var title = details.Entry.Title;
+        var audio = profile.Settings.Current.TrackLanguages()
+            .ForContent(catalog?.OriginalLanguageFor(title) ?? title.OriginalLanguage)
+            .AudioTargets(CultureInfo.CurrentUICulture.Name);
+        var choices = new StreamsView(details.Entry, streams, details.TmdbId, selected, changeProvider, audio);
         // Details stays mounted. Direct resume can reach Streams before the logo finishes loading.
         choices.SetTitleLogo(details.TitleLogo);
         choices.SetArtworkAccent(details.BackdropAccent);

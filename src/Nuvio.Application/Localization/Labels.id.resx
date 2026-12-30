@@ -658,6 +658,16 @@
   <data name="StreamsSortBy" xml:space="preserve"><value>Urutkan menurut</value></data>
   <data name="StreamsAscending" xml:space="preserve"><value>Menaik</value></data>
   <data name="StreamsDescending" xml:space="preserve"><value>Menurun</value></data>
+  <data name="StreamsHighestQuality" xml:space="preserve"><value>Kualitas terbaik dulu</value></data>
+  <data name="StreamsLowestQuality" xml:space="preserve"><value>Kualitas terendah dulu</value></data>
+  <data name="StreamsHighestResolution" xml:space="preserve"><value>Tertinggi dulu</value></data>
+  <data name="StreamsLowestResolution" xml:space="preserve"><value>Terendah dulu</value></data>
+  <data name="StreamsLargestFirst" xml:space="preserve"><value>Terbesar dulu</value></data>
+  <data name="StreamsSmallestFirst" xml:space="preserve"><value>Terkecil dulu</value></data>
+  <data name="StreamsMostPeers" xml:space="preserve"><value>Peer terbanyak dulu</value></data>
+  <data name="StreamsFewestPeers" xml:space="preserve"><value>Peer paling sedikit dulu</value></data>
+  <data name="StreamsPreferredFirst" xml:space="preserve"><value>Audio favorit di awal</value></data>
+  <data name="StreamsPreferredLast" xml:space="preserve"><value>Audio favorit di akhir</value></data>
   <data name="StreamsNoEpisodes" xml:space="preserve"><value>Penyedia ini tidak memiliki episode untuk serial ini.</value></data>
   <data name="StreamsNoStreams" xml:space="preserve"><value>Penyedia ini tidak memiliki stream yang dapat diputar untuk judul ini.</value></data>
   <data name="StreamsIndexer" xml:space="preserve"><value>Indeks</value></data>

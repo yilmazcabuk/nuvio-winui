@@ -4,7 +4,6 @@ using Microsoft.UI.Xaml;
 using Nuvio.Application.Localization;
 using Nuvio.Application.Streams;
 using Nuvio.Domain.Downloads;
-using Nuvio.Domain.Playback;
 using Nuvio.Domain.Streams;
 
 namespace Nuvio.Desktop.Streams;
@@ -102,8 +101,8 @@ internal sealed class StreamChoice : ObservableObject
         Name = StreamMetadata.DisplayText(stream.Name);
         Description = StreamMetadata.DisplayText(stream.Description);
         Metadata = StreamMetadata.Parse(stream);
-        Language = ContentLanguage.Normalize(Metadata.Language) is { } code
-            ? CultureInfo.GetCultureInfo(code).DisplayName : Labels[LabelKey.StreamsUnspecified];
+        Language = Metadata.LanguageCode.Length > 0
+            ? CultureInfo.GetCultureInfo(Metadata.LanguageCode).DisplayName : Labels[LabelKey.StreamsUnspecified];
         Source = Metadata.Source.Length > 0 ? Metadata.Source : Name.ReplaceLineEndings(" ").Trim();
         if (Source.Length == 0 || Source == Resolution || Metadata.Source.Length == 0 && Metadata.Service.Length > 0)
             Source = "—";

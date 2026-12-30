@@ -660,6 +660,16 @@
   <data name="StreamsSortBy" xml:space="preserve"><value>Sort by</value><comment>streams_sort_by</comment></data>
   <data name="StreamsAscending" xml:space="preserve"><value>Ascending</value><comment>streams_ascending</comment></data>
   <data name="StreamsDescending" xml:space="preserve"><value>Descending</value><comment>streams_descending</comment></data>
+  <data name="StreamsHighestQuality" xml:space="preserve"><value>Highest quality first</value><comment>streams_highest_quality</comment></data>
+  <data name="StreamsLowestQuality" xml:space="preserve"><value>Lowest quality first</value><comment>streams_lowest_quality</comment></data>
+  <data name="StreamsHighestResolution" xml:space="preserve"><value>Highest first</value><comment>streams_highest_resolution</comment></data>
+  <data name="StreamsLowestResolution" xml:space="preserve"><value>Lowest first</value><comment>streams_lowest_resolution</comment></data>
+  <data name="StreamsLargestFirst" xml:space="preserve"><value>Largest first</value><comment>streams_largest_first</comment></data>
+  <data name="StreamsSmallestFirst" xml:space="preserve"><value>Smallest first</value><comment>streams_smallest_first</comment></data>
+  <data name="StreamsMostPeers" xml:space="preserve"><value>Most peers first</value><comment>streams_most_peers</comment></data>
+  <data name="StreamsFewestPeers" xml:space="preserve"><value>Fewest peers first</value><comment>streams_fewest_peers</comment></data>
+  <data name="StreamsPreferredFirst" xml:space="preserve"><value>Preferred audio first</value><comment>streams_preferred_first</comment></data>
+  <data name="StreamsPreferredLast" xml:space="preserve"><value>Preferred audio last</value><comment>streams_preferred_last</comment></data>
   <data name="StreamsNoEpisodes" xml:space="preserve"><value>This provider has no episodes for this series.</value><comment>streams_no_episodes</comment></data>
   <data name="StreamsNoStreams" xml:space="preserve"><value>This provider has no playable streams for this title.</value><comment>streams_no_streams</comment></data>
   <data name="StreamsIndexer" xml:space="preserve"><value>Index</value><comment>streams_indexer</comment></data>

@@ -660,6 +660,16 @@
   <data name="StreamsSortBy" xml:space="preserve"><value>Rendezés</value></data>
   <data name="StreamsAscending" xml:space="preserve"><value>Növekvő</value></data>
   <data name="StreamsDescending" xml:space="preserve"><value>Csökkenő</value></data>
+  <data name="StreamsHighestQuality" xml:space="preserve"><value>Legjobb minőség elöl</value></data>
+  <data name="StreamsLowestQuality" xml:space="preserve"><value>Leggyengébb minőség elöl</value></data>
+  <data name="StreamsHighestResolution" xml:space="preserve"><value>Legnagyobb felbontás elöl</value></data>
+  <data name="StreamsLowestResolution" xml:space="preserve"><value>Legkisebb felbontás elöl</value></data>
+  <data name="StreamsLargestFirst" xml:space="preserve"><value>Legnagyobb elöl</value></data>
+  <data name="StreamsSmallestFirst" xml:space="preserve"><value>Legkisebb elöl</value></data>
+  <data name="StreamsMostPeers" xml:space="preserve"><value>Legtöbb partner elöl</value></data>
+  <data name="StreamsFewestPeers" xml:space="preserve"><value>Legkevesebb partner elöl</value></data>
+  <data name="StreamsPreferredFirst" xml:space="preserve"><value>Elsődleges hangnyelv elöl</value></data>
+  <data name="StreamsPreferredLast" xml:space="preserve"><value>Elsődleges hangnyelv hátul</value></data>
   <data name="StreamsNoEpisodes" xml:space="preserve"><value>Ennél a szolgáltatónál nincs epizód ehhez a sorozathoz.</value></data>
   <data name="StreamsNoStreams" xml:space="preserve"><value>Ennél a szolgáltatónál nincs lejátszható stream ehhez a címhez.</value></data>
   <data name="StreamsIndexer" xml:space="preserve"><value>Index</value></data>

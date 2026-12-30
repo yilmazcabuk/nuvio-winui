@@ -63,6 +63,11 @@ public sealed class StreamMetadataTests
     [InlineData("Torrentio", "Example.1080p.HD-CAM", "CAM")]
     [InlineData("Torrentio", "Example.720p.WEBRip", "WEBRip")]
     [InlineData("Torrentio", "Example DCPRip", "DCPRip")]
+    [InlineData("Torrentio", "Example.BluRay.2160p.REMUX.mkv", "Remux")]
+    [InlineData("Torrentio Blu-ray", "Example BDRemux", "Remux")]
+    [InlineData("Torrentio", "Example 4K UHDRemux", "Remux")]
+    [InlineData("Torrentio", "Example.1080p.HDRip", "HDRip")]
+    [InlineData("Torrentio CAM", "Example BluRay REMUX", "CAM")]
     [InlineData("Torrentio", "En nombre de otro.1080p.ts", "")]
     public void SourceUsesExplicitLabelsAndRecognizedReleaseTypes(string name, string release, string expected)
     {
@@ -70,6 +75,28 @@ public sealed class StreamMetadataTests
         Assert.Equal(expected, row.Source);
         Assert.Equal("Torrentio", row.Provider);
         if (expected.Length == 0) Assert.Empty(row.Language);
+    }
+
+    [Fact]
+    public void SourceQualityRanksRecognizedFormatsIndependentlyOfResolution()
+    {
+        string[] formats = ["Remux", "BluRay", "WEB-DL", "BDRip", "BRRip", "WEBRip", "DCPRip",
+            "HDTV", "HDRip", "DVDRip", "Screener", "TeleCine", "TeleSync", "CAM"];
+        var rows = formats.Reverse().Select(source => StreamMetadata.Parse(new("Provider", source, ""))).ToArray();
+        Assert.All(rows, row => Assert.NotNull(row.SourceQuality));
+        Assert.Equal(formats, rows.OrderByDescending(row => row.SourceQuality).Select(row => row.Source));
+        Assert.Null(StreamMetadata.Parse(new("Provider", "Example 4K", "")).SourceQuality);
+    }
+
+    [Fact]
+    public void PreferredAudioRanksExactThenNeutralTagsBeforeTheNextTarget()
+    {
+        string[] targets = ["pt-BR", "en"];
+        var rows = new[] { "French", "ENG", "Portuguese", "PT-BR" }
+            .Select(tag => StreamMetadata.Parse(new("Provider", tag, "")));
+        Assert.Equal(["pt-BR", "pt", "en", "fr"],
+            rows.OrderBy(row => row.AudioPriority(targets)).Select(row => row.LanguageCode));
+        Assert.Null(StreamMetadata.Parse(new("Provider", "English subtitles 🇧🇷", "")).AudioPriority(targets));
     }
 
     [Fact]

@@ -660,6 +660,16 @@
   <data name="StreamsSortBy" xml:space="preserve"><value>Sắp xếp theo</value></data>
   <data name="StreamsAscending" xml:space="preserve"><value>Tăng dần</value></data>
   <data name="StreamsDescending" xml:space="preserve"><value>Giảm dần</value></data>
+  <data name="StreamsHighestQuality" xml:space="preserve"><value>Chất lượng cao nhất trước</value></data>
+  <data name="StreamsLowestQuality" xml:space="preserve"><value>Chất lượng thấp nhất trước</value></data>
+  <data name="StreamsHighestResolution" xml:space="preserve"><value>Cao nhất trước</value></data>
+  <data name="StreamsLowestResolution" xml:space="preserve"><value>Thấp nhất trước</value></data>
+  <data name="StreamsLargestFirst" xml:space="preserve"><value>Lớn nhất trước</value></data>
+  <data name="StreamsSmallestFirst" xml:space="preserve"><value>Nhỏ nhất trước</value></data>
+  <data name="StreamsMostPeers" xml:space="preserve"><value>Nhiều máy ngang hàng nhất trước</value></data>
+  <data name="StreamsFewestPeers" xml:space="preserve"><value>Ít máy ngang hàng nhất trước</value></data>
+  <data name="StreamsPreferredFirst" xml:space="preserve"><value>Âm thanh ưu tiên ở đầu</value></data>
+  <data name="StreamsPreferredLast" xml:space="preserve"><value>Âm thanh ưu tiên ở cuối</value></data>
   <data name="StreamsNoEpisodes" xml:space="preserve"><value>Nhà cung cấp này không có tập nào của phim bộ này.</value></data>
   <data name="StreamsNoStreams" xml:space="preserve"><value>Nhà cung cấp này không có luồng nào phát được cho tựa phim này.</value></data>
   <data name="StreamsIndexer" xml:space="preserve"><value>Chỉ mục</value></data>

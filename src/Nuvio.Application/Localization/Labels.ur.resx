@@ -660,6 +660,16 @@
   <data name="StreamsSortBy" xml:space="preserve"><value>ترتیب کی بنیاد</value></data>
   <data name="StreamsAscending" xml:space="preserve"><value>صعودی</value></data>
   <data name="StreamsDescending" xml:space="preserve"><value>نزولی</value></data>
+  <data name="StreamsHighestQuality" xml:space="preserve"><value>سب سے بہتر معیار پہلے</value></data>
+  <data name="StreamsLowestQuality" xml:space="preserve"><value>سب سے کم معیار پہلے</value></data>
+  <data name="StreamsHighestResolution" xml:space="preserve"><value>سب سے زیادہ پہلے</value></data>
+  <data name="StreamsLowestResolution" xml:space="preserve"><value>سب سے کم پہلے</value></data>
+  <data name="StreamsLargestFirst" xml:space="preserve"><value>سب سے بڑا پہلے</value></data>
+  <data name="StreamsSmallestFirst" xml:space="preserve"><value>سب سے چھوٹا پہلے</value></data>
+  <data name="StreamsMostPeers" xml:space="preserve"><value>سب سے زیادہ پیئرز پہلے</value></data>
+  <data name="StreamsFewestPeers" xml:space="preserve"><value>سب سے کم پیئرز پہلے</value></data>
+  <data name="StreamsPreferredFirst" xml:space="preserve"><value>پسندیدہ آڈیو پہلے</value></data>
+  <data name="StreamsPreferredLast" xml:space="preserve"><value>پسندیدہ آڈیو آخر میں</value></data>
   <data name="StreamsNoEpisodes" xml:space="preserve"><value>اس فراہم کنندہ کے پاس اس سیریز کی کوئی قسط نہیں ہے۔</value></data>
   <data name="StreamsNoStreams" xml:space="preserve"><value>اس فراہم کنندہ کے پاس اس عنوان کے لیے کوئی قابل پلے اسٹریم نہیں ہے۔</value></data>
   <data name="StreamsIndexer" xml:space="preserve"><value>اشاریہ</value></data>

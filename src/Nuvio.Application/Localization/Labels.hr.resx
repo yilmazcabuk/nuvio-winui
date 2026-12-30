@@ -662,6 +662,16 @@
   <data name="StreamsSortBy" xml:space="preserve"><value>Poredaj po</value></data>
   <data name="StreamsAscending" xml:space="preserve"><value>Uzlazno</value></data>
   <data name="StreamsDescending" xml:space="preserve"><value>Silazno</value></data>
+  <data name="StreamsHighestQuality" xml:space="preserve"><value>Prvo najviša kvaliteta</value></data>
+  <data name="StreamsLowestQuality" xml:space="preserve"><value>Prvo najniža kvaliteta</value></data>
+  <data name="StreamsHighestResolution" xml:space="preserve"><value>Prvo najviša</value></data>
+  <data name="StreamsLowestResolution" xml:space="preserve"><value>Prvo najniža</value></data>
+  <data name="StreamsLargestFirst" xml:space="preserve"><value>Prvo najveće</value></data>
+  <data name="StreamsSmallestFirst" xml:space="preserve"><value>Prvo najmanje</value></data>
+  <data name="StreamsMostPeers" xml:space="preserve"><value>Prvo s najviše korisnika</value></data>
+  <data name="StreamsFewestPeers" xml:space="preserve"><value>Prvo s najmanje korisnika</value></data>
+  <data name="StreamsPreferredFirst" xml:space="preserve"><value>Željeni jezik zvuka prvi</value></data>
+  <data name="StreamsPreferredLast" xml:space="preserve"><value>Željeni jezik zvuka zadnji</value></data>
   <data name="StreamsNoEpisodes" xml:space="preserve"><value>Ovaj pružatelj nema epizoda ove serije.</value></data>
   <data name="StreamsNoStreams" xml:space="preserve"><value>Ovaj pružatelj nema dostupnih streamova za reprodukciju ovog naslova.</value></data>
   <data name="StreamsIndexer" xml:space="preserve"><value>Indeks</value></data>

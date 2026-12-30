@@ -68,6 +68,8 @@ Keep the publish folder together. It includes .NET, the Windows App SDK, WinUI v
 3. Browse the Home shelves or open **Search** to filter by type, catalog or genre. Pick a title, open Details and choose a movie or episode. Select a specific stream or use **Autoplay** to try ranked sources until one starts. A manual choice stays on the selected stream.
 4. Close during playback, reopen the same profile and resume. Sources are resolved again. For series, the chooser matches season and episode numbers across providers. A provider with ambiguous episode IDs cannot supply that match.
 
+In **Streams**, select a column heading or use **Sort by** in a narrow window. **Language** starts with your preferred audio languages. **Source** estimates quality from release tags, placing Remux, Blu-ray and WEB-DL ahead of camera captures. **Resolution**, **Size** and **Peers** compare numeric values. Select the heading again to reverse the order. Missing values stay at the end, and sorting leaves **Autoplay** unchanged.
+
 Enabled providers can receive search terms, catalog requests and IDs for the titles and episodes you open. With Continue Watching enabled, Home can also request episode lists for Next Up, resume artwork and premieres. It checks the first 32 eligible series before continuing in the background, with up to four requests at once and a limit of 300 series per refresh. Premiere checks use up to 50 of those slots after active shows. Hidden suggestions skip the Next Up lookup. Turn off **Show Continue Watching** to stop these automatic requests. Account credentials stay separate. Exported preferences exclude hidden series IDs.
 
 ### More ways to browse and watch

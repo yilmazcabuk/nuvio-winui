@@ -15,7 +15,7 @@ namespace Nuvio.Desktop.Streams
         internal static async Task CheckMotionAsync(Window window, List<string> results, ProfileServices profile)
         {
             var view = new StreamsView(new(new("fixture", "series", "Test"), null, null),
-                new(profile.Catalog, profile.Plugins, TimeProvider.System), null);
+                new(profile.Catalog, profile.Plugins, TimeProvider.System), null, preferredAudio: new[] { "ta-IN", "hi" });
             var loaded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             view.Loaded += (_, _) => loaded.TrySetResult();
             window.Content = view;
@@ -111,11 +111,32 @@ namespace Nuvio.Desktop.Streams
             var unknown = Row(4, "Pilot.mkv");
             ShowChoices([unknown, tamil, english, hindi]);
             UpdateLayout();
-            var languages = new[] { hindi, english, tamil }.OrderBy(row => row.Language);
             Check(SortHeaders.Visibility == Visibility.Visible && CompactSort.Visibility == Visibility.Collapsed &&
                 hindi.Wide == Visibility.Visible && ProviderText.Text == "Sample" && ServiceText.Text == "RD+" &&
-                Order([.. languages, unknown]),
-                "Compare shows the common provider and orders languages with missing tags last");
+                Order(tamil, hindi, english, unknown),
+                "Compare shows the common provider and prioritizes primary and secondary audio preferences");
+            SortColumn(SortLanguage, new());
+            Check(Order(english, hindi, tamil, unknown), "Reversing language priority keeps unspecified audio last");
+
+            var remux = new StreamChoice(new StreamOption("Sample", "BluRay.720p.REMUX 👤 0", "https://example.test/5"));
+            var cam = new StreamChoice(new StreamOption("Sample", "CAM.2160p 👤 111", "https://example.test/6"));
+            var untagged = new StreamChoice(new StreamOption("Sample", "Pilot", "https://example.test/7"));
+            ShowChoices([cam, untagged, hindi, remux, english]);
+            SortColumn(SortSource, new());
+            Check(Order(remux, english, hindi, cam, untagged),
+                "Source sorts by quality before resolution and keeps unrecognized sources last");
+            SortColumn(SortSource, new());
+            Check(Order(cam, english, hindi, remux, untagged), "Reversing source quality keeps unknown sources last");
+            SortColumn(SortResolution, new());
+            Check(Order(cam, english, remux, hindi, untagged), "Resolution ranks pixel heights with source quality breaking ties");
+            SortColumn(SortResolution, new());
+            Check(Order(remux, hindi, english, cam, untagged), "Lowest resolution first keeps missing heights last");
+            SortColumn(SortPeers, new());
+            Check(Order(cam, english, hindi, remux, untagged), "Peers sorts by count with zero before missing");
+            SortColumn(SortPeers, new());
+            Check(Order(remux, hindi, english, cam, untagged), "Fewest peers first keeps zero ahead of other counts");
+
+            ShowChoices([unknown, tamil, english, hindi]);
             SortColumn(SortSize, new());
             Check(Order(tamil, english, hindi, unknown), "Descending file size compares bytes across units");
             SortColumn(SortSize, new());
@@ -151,6 +172,12 @@ namespace Nuvio.Desktop.Streams
             Check(CompactSort.Visibility == Visibility.Visible && SortHeaders.Visibility == Visibility.Collapsed &&
                 hindi.Compact == Visibility.Visible && Order(hindi, english, tamil, unknown),
                 "Compact sorting preserves the chosen order");
+            var labels = UiStrings.Current;
+            Check(CompactSort.Flyout is MenuFlyout menu && menu.Items.Count == 10 &&
+                ((MenuFlyoutItem)menu.Items[2]).Text.EndsWith(labels[LabelKey.StreamsHighestQuality]) &&
+                ((MenuFlyoutItem)menu.Items[3]).Text.EndsWith(labels[LabelKey.StreamsLowestQuality]) &&
+                ((MenuFlyoutItem)menu.Items[4]).Text.EndsWith(labels[LabelKey.StreamsPreferredFirst]),
+                "Compact sorting describes source quality and preferred audio in the default direction first");
 
             // Equal quality preserves provider order in automatic plans even when the list is
             // sorted by size. The excluded UHD release would win if the search were lost.

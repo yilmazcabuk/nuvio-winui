@@ -660,6 +660,16 @@
   <data name="StreamsSortBy" xml:space="preserve"><value>Sıralama ölçütü</value></data>
   <data name="StreamsAscending" xml:space="preserve"><value>Artan</value></data>
   <data name="StreamsDescending" xml:space="preserve"><value>Azalan</value></data>
+  <data name="StreamsHighestQuality" xml:space="preserve"><value>Önce en yüksek kalite</value></data>
+  <data name="StreamsLowestQuality" xml:space="preserve"><value>Önce en düşük kalite</value></data>
+  <data name="StreamsHighestResolution" xml:space="preserve"><value>Önce en yüksek</value></data>
+  <data name="StreamsLowestResolution" xml:space="preserve"><value>Önce en düşük</value></data>
+  <data name="StreamsLargestFirst" xml:space="preserve"><value>Önce en büyük</value></data>
+  <data name="StreamsSmallestFirst" xml:space="preserve"><value>Önce en küçük</value></data>
+  <data name="StreamsMostPeers" xml:space="preserve"><value>Önce en çok eşi olanlar</value></data>
+  <data name="StreamsFewestPeers" xml:space="preserve"><value>Önce en az eşi olanlar</value></data>
+  <data name="StreamsPreferredFirst" xml:space="preserve"><value>Tercih edilen ses dili önce</value></data>
+  <data name="StreamsPreferredLast" xml:space="preserve"><value>Tercih edilen ses dili en son</value></data>
   <data name="StreamsNoEpisodes" xml:space="preserve"><value>Bu sağlayıcıda bu diziye ait bölüm yok.</value></data>
   <data name="StreamsNoStreams" xml:space="preserve"><value>Bu sağlayıcıda bu içerik için oynatılabilir yayın yok.</value></data>
   <data name="StreamsIndexer" xml:space="preserve"><value>Dizin</value></data>

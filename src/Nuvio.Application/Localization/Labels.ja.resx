@@ -658,6 +658,16 @@
   <data name="StreamsSortBy" xml:space="preserve"><value>並べ替え</value></data>
   <data name="StreamsAscending" xml:space="preserve"><value>昇順</value></data>
   <data name="StreamsDescending" xml:space="preserve"><value>降順</value></data>
+  <data name="StreamsHighestQuality" xml:space="preserve"><value>画質の高い順</value></data>
+  <data name="StreamsLowestQuality" xml:space="preserve"><value>画質の低い順</value></data>
+  <data name="StreamsHighestResolution" xml:space="preserve"><value>高い順</value></data>
+  <data name="StreamsLowestResolution" xml:space="preserve"><value>低い順</value></data>
+  <data name="StreamsLargestFirst" xml:space="preserve"><value>大きい順</value></data>
+  <data name="StreamsSmallestFirst" xml:space="preserve"><value>小さい順</value></data>
+  <data name="StreamsMostPeers" xml:space="preserve"><value>ピア数の多い順</value></data>
+  <data name="StreamsFewestPeers" xml:space="preserve"><value>ピア数の少ない順</value></data>
+  <data name="StreamsPreferredFirst" xml:space="preserve"><value>優先音声を先頭に</value></data>
+  <data name="StreamsPreferredLast" xml:space="preserve"><value>優先音声を最後に</value></data>
   <data name="StreamsNoEpisodes" xml:space="preserve"><value>このプロバイダーはこのシリーズのエピソードを提供していません。</value></data>
   <data name="StreamsNoStreams" xml:space="preserve"><value>このプロバイダーには、この作品の再生可能なストリームがありません。</value></data>
   <data name="StreamsIndexer" xml:space="preserve"><value>インデックス</value></data>
