@@ -309,7 +309,7 @@ public sealed partial class HomeView
                     ?? throw new InvalidOperationException("Sidebar Settings did not open.");
                 settings.Search(UiStrings.Current[LabelKey.ComposePlayerSources]);
                 var action = (Button)settings.FindName(name);
-                Check(action.Visibility == Visibility.Visible && new ButtonAutomationPeer(action).GetName() == (string)action.Content,
+                Check(action.Visibility == Visibility.Visible && new ButtonAutomationPeer(action).GetName() == action.Content.ToString(),
                     $"Sources search exposes the localized {name} command");
                 await Invoke(action);
                 await host.DialogClosed.WaitAsync(TimeSpan.FromSeconds(5));

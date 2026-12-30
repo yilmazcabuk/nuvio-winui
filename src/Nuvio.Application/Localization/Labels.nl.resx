@@ -570,7 +570,12 @@
   <data name="WindowsDisable" xml:space="preserve"><value>Uitschakelen</value></data>
   <data name="WindowsEnable" xml:space="preserve"><value>Inschakelen</value></data>
   <data name="WindowsRepositories" xml:space="preserve"><value>Pluginbronnen</value></data>
-  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Open Instellingen → Bronnen → Plug-ins om een repository te installeren.</value></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Open Instellingen → Verbindingen → Bronnen → Plug-ins om een repository te installeren.</value></data>
+  <data name="SettingsConnections" xml:space="preserve"><value>Verbindingen</value></data>
+  <data name="SettingsProfile" xml:space="preserve"><value>Profiel</value></data>
+  <data name="SettingsPrivacy" xml:space="preserve"><value>Privacy</value></data>
+  <data name="TrackerConnected" xml:space="preserve"><value>Verbonden</value></data>
+  <data name="SettingsRememberSearches" xml:space="preserve"><value>Recente zoekopdrachten onthouden</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>De opgeslagen add-on kon niet worden bijgewerkt. Controleer de lokale opslag en probeer het opnieuw.</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Overeenkomsten</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>Rasterweergave</value></data>

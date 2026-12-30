@@ -32,9 +32,9 @@ The picker captures at `a27dec9` and profile editor at `9c0d468` use a synthetic
 
 The Details and Streams captures show the same **The Last Eclipse** fixture in the self-contained x64 preview. The Details captures at `13c4de0` show the initial keyboard focus and the result of **More actions → Mark as watched**.
 
-The [Settings capture](winui/settings.png) at `30a015e` uses the offline guest catalog with rotation off and recent searches enabled. Choose **Arctic Blue** and **Pure black background**, then select **Done**. Reopen Settings. The guest picker offers all 12 themes. Scroll past Library to see recent searches, preferred audio and subtitle languages and the preference transfer controls.
+The [Settings capture](winui/settings.png) at `30a015e` used the offline guest catalog, **Arctic Blue** and a pure black background. In the current app, select the theme and **AMOLED Black** under **Settings → Appearance**. Turn off featured rotation under **Home**, enable **Remember recent searches** under **Profile → Privacy**, then select **Save**. Reopen Settings to check the changes.
 
-For the [playback languages capture](winui/playback-languages.png) at `30a015e`, use the offline catalog with the default theme. Set audio to **Czech** with **English** as the secondary choice. Set subtitles to **Chinese (Traditional)** with **Dutch** as the secondary choice. Choose **Done**, reopen Settings and scroll until **Playback** is at the top. The four choices should remain visible above **Profile preferences**.
+For the [playback languages capture](winui/playback-languages.png) at `30a015e`, use the offline catalog with the default theme. Open **Settings → Playback**. Set audio to **Czech** with **English** as the secondary choice. Set subtitles to **Chinese (Traditional)** with **Dutch** as the secondary choice. Choose **Save**, reopen **Settings → Playback** and check all four choices.
 
 The [Card capture](winui/continue-watching.png) at `30a015e` uses four synthetic movie checkpoints. The landscape cards follow the pinned [Kotlin component](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/commonMain/kotlin/com/nuvio/app/features/home/components/HomeContinueWatchingSection.kt#L683-L889). Each measures 346 × 195 logical pixels at the reference size, with a 12-unit corner radius, 18-unit gap and a 3-unit progress line.
 
@@ -42,7 +42,7 @@ The [Wide](winui/continue-wide.png), [Poster](winui/continue-poster.png) and [pi
 
 ### Reproduce the Continue Watching fixture
 
-After publishing, use PowerShell 7 from the repository root. This seeds a fresh catalog sandbox. Scroll Home to 52% while **The Last Eclipse** is featured. The four landscape badges should read **1h 10m left**, **41m left**, **1h 26m left** and **48m left**. Choose **Settings → Continue Watching → Wide** or **Poster**, then **Done**. Check that all four titles keep their order and progress. For the settings capture choose **Poster**, **Separate Upcoming Row** and **Details for Upcoming Only**. Scroll until the Continue Watching heading sits just below Settings.
+After publishing, use PowerShell 7 from the repository root. This seeds a fresh catalog sandbox. Scroll Home to 52% while **The Last Eclipse** is featured. The four landscape badges should read **1h 10m left**, **41m left**, **1h 26m left** and **48m left**. Open **Settings → Home → Continue Watching**, choose **Wide** or **Poster**, then select **Save**. Check that all four titles keep their order and progress. For the settings capture choose **Poster**, **Separate Upcoming Row** and **Details for Upcoming Only**. Scroll until the Continue Watching heading is at the top of the page.
 
 ```powershell
 $catalog = (Resolve-Path tests/VisualFixtures).Path
@@ -77,7 +77,7 @@ try {
 }
 ```
 
-The [resume prompt](winui/resume-prompt.png) at `30a015e` appears before scrolling and expires after 15 seconds. It uses a 54 × 78 cover, a 42-unit play button and a 72-unit bottom margin. For the [episode options](winui/continue-options.png) capture, keep Card selected. Choose **Separate Upcoming Row**, **Details for Upcoming Only** and **Blur unwatched episodes**. Scroll Settings to show the row above **Library**. No account or network access is required.
+The [resume prompt](winui/resume-prompt.png) at `30a015e` appears before scrolling and expires after 15 seconds. It uses a 54 × 78 cover, a 42-unit play button and a 72-unit bottom margin. For the [episode options](winui/continue-options.png) capture, open **Settings → Home → Continue Watching** and keep Card selected. Choose **Separate Upcoming Row**, **Details for Upcoming Only** and **Blur unwatched episodes**. No account or network access is required.
 
 The stream capture reflects `1d7974e`. Select **Play** in Details and connect a loopback add-on that returns two movie sources for `movie-0`. The sample labels are **Test Cinema** (1080p · English) and **Backup** (720p · English). They are synthetic and make no claims about decoded resolution.
 

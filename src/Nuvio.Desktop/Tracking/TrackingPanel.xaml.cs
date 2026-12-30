@@ -1,5 +1,7 @@
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media.Imaging;
 using Nuvio.Application.Localization;
 using Nuvio.Application.Tracking;
 using Nuvio.Domain.Tracking;
@@ -13,9 +15,19 @@ internal static class TrackerLabels
 
 public sealed partial class TrackingPanel : UserControl
 {
+    private sealed record ServiceRow(Tracker Key, Button Button, Border? Divider, string Asset, LabelKey Description)
+    {
+        public SvgImageSource Logo { get; } = new(new Uri($"ms-appx:///Assets/Tracking/{Asset}.svg"));
+    }
+
+    private sealed record ServiceCaption(string Name, SvgImageSource Logo, string Action, Visibility Connected, string SearchText);
+
     private readonly TrackingService service;
     private readonly CancellationToken lifetime;
+    private readonly ServiceRow[] rows;
+    private Func<string, bool> serviceFilter = _ => true;
     private Tracker provider;
+    private bool editorOpen;
     private CancellationTokenSource? operation;
     private Func<CancellationToken, Task>? confirmation;
     private TrackingTitle[] titles = [];
@@ -33,11 +45,37 @@ public sealed partial class TrackingPanel : UserControl
         service = tracking;
         this.lifetime = lifetime;
         InitializeComponent();
+        rows =
+        [
+            new(Tracker.Trakt, Trakt, null, "trakt_tv_favicon", LabelKey.SettingsTraktIntroDescription),
+            new(Tracker.Simkl, Simkl, BeforeSimkl, "simkl_logo_glyph", LabelKey.SettingsSimklConnectedDescription),
+            new(Tracker.MdbList, MdbList, BeforeMdbList, "mdblist_logo", LabelKey.SettingsMdblistConnectedDescription)
+        ];
+        RenderServices();
         Loaded += (_, _) => Run(service.InitializeAsync);
         Unloaded += (_, _) => { operation?.Cancel(); Secret.Password = ""; };
     }
 
-    private bool CardsEnabled
+    // Keep one editor and its bindings for the lifetime of Settings. Its host spans both lists.
+    internal void PlaceEditorBelowLists(Panel host)
+    {
+        Sections.Children.Remove(Editor);
+        host.Children.Add(Editor);
+    }
+
+    private void ResizeCredentials(object sender, SizeChangedEventArgs args) => ArrangeCredentials();
+
+    private void ArrangeCredentials()
+    {
+        var stack = Credentials.ActualWidth < 520;
+        Grid.SetColumnSpan(ClientId, stack || Secret.Visibility == Visibility.Collapsed ? 2 : 1);
+        Grid.SetColumn(Secret, stack ? 0 : 1);
+        Grid.SetColumnSpan(Secret, stack ? 2 : 1);
+        Grid.SetRow(Secret, stack ? 1 : 0);
+        Secret.Margin = new Thickness(0, stack ? 12 : 0, 0, 0);
+    }
+
+    private bool ServicesEnabled
     {
         set => Trakt.IsEnabled = Simkl.IsEnabled = MdbList.IsEnabled = value;
     }
@@ -45,33 +83,66 @@ public sealed partial class TrackingPanel : UserControl
     private void Choose(object sender, RoutedEventArgs args)
     {
         var choice = Enum.Parse<Tracker>((string)((Button)sender).Tag);
-        bool open = choice != provider || Editor.Visibility == Visibility.Collapsed;
+        editorOpen = choice != provider || !editorOpen;
         provider = choice;
         Secret.Password = ClientId.Text = ExternalId.Text = "";
         NoticeText("");
-        Grid.SetRow(Editor, 2 + 2 * (int)provider);
-        Editor.Visibility = Show(open);
         Render();
-        if (open) DispatcherQueue.TryEnqueue(() => Editor.StartBringIntoView());
+        if (Editor.Visibility == Visibility.Visible)
+        {
+            // A queued scroll animation can outlive this form when the user switches pages.
+            Editor.UpdateLayout();
+            Editor.StartBringIntoView(new BringIntoViewOptions { VerticalAlignmentRatio = 0, AnimationDesired = false });
+        }
+    }
+
+    internal Button? FilterServices(Func<string, bool> matches)
+    {
+        serviceFilter = matches;
+        Button? first = null;
+        foreach (var row in rows)
+        {
+            var visible = matches(((ServiceCaption)row.Button.Content).SearchText);
+            row.Button.Visibility = Show(visible);
+            if (row.Divider != null) row.Divider.Visibility = Show(visible && first != null);
+            if (visible) first ??= row.Button;
+            if (row.Key == provider) Editor.Visibility = Show(editorOpen && visible);
+        }
+        ServiceList.Visibility = Show(first != null);
+        return first;
+    }
+
+    private void RenderServices()
+    {
+        var ui = UiStrings.Current;
+        foreach (var row in rows)
+        {
+            var name = row.Key.DisplayName();
+            var connected = service.Connection(row.Key) != null;
+            var status = connected ? ui[LabelKey.TrackerConnected] : "";
+            var primary = ui[connected ? LabelKey.ComposeNavSettings : LabelKey.ServersConnect];
+            var expanded = editorOpen && row.Key == provider;
+            var action = expanded ? ui[LabelKey.WindowsCloseActions] : primary;
+            // Keep a Connect or Settings search result visible when its editor opens.
+            var labels = $"{name} {primary} {status}" + (expanded ? $" {action}" : "");
+            row.Button.Content = new ServiceCaption(name, row.Logo, action, Show(connected), labels);
+            AutomationProperties.SetName(row.Button, $"{name} · {action}");
+            AutomationProperties.SetItemStatus(row.Button, status);
+            if (row.Key == provider) Description.Text = ui[row.Description];
+        }
+        FilterServices(serviceFilter);
     }
 
     private void Render()
     {
-        foreach (var (key, button) in new[] { (Tracker.Trakt, Trakt), (Tracker.Simkl, Simkl), (Tracker.MdbList, MdbList) })
-        {
-            var name = key.DisplayName();
-            bool expanded = key == provider && Editor.Visibility == Visibility.Visible;
-            var action = expanded ? LabelKey.WindowsCloseActions :
-                service.Connection(key) == null ? LabelKey.ServersConnect : LabelKey.ComposeNavSettings;
-            button.Content = $"{UiStrings.Current[action]} · {name}";
-        }
-
+        RenderServices();
         var account = Account;
         Heading.Text = account == null ? $"{UiStrings.Current[LabelKey.ServersConnect]} · {NameOfService}" :
             $"{NameOfService} · {account.Name}";
         ConnectForm.Visibility = Show(account == null);
         Connected.Visibility = Show(account != null);
         Secret.Visibility = Show(provider == Tracker.Trakt);
+        ArrangeCredentials();
         Instructions.Text = UiStrings.Current[LabelKey.WindowsTrackerCredentials];
         if (account == null) { renderedProvider = null; return; }
         var view = account.View;
@@ -236,7 +307,7 @@ public sealed partial class TrackingPanel : UserControl
         NoticeText(prompt);
         Proceed.Content = label;
         Confirm.Visibility = Visibility.Visible;
-        CardsEnabled = Connected.IsEnabled = false;
+        ServicesEnabled = Connected.IsEnabled = false;
         Keep.Focus(FocusState.Keyboard);
         Confirm.StartBringIntoView();
         FormFeedback.Announce(Notice);
@@ -253,7 +324,7 @@ public sealed partial class TrackingPanel : UserControl
     {
         confirmation = null;
         Confirm.Visibility = Visibility.Collapsed;
-        CardsEnabled = Connected.IsEnabled = true;
+        ServicesEnabled = Connected.IsEnabled = true;
         NoticeText("");
     }
 
@@ -270,7 +341,7 @@ public sealed partial class TrackingPanel : UserControl
         if (operation != null || lifetime.IsCancellationRequested) return;
         using var work = CancellationTokenSource.CreateLinkedTokenSource(lifetime);
         operation = work;
-        CardsEnabled = Connected.IsEnabled = ConnectForm.IsEnabled = false;
+        ServicesEnabled = Connected.IsEnabled = ConnectForm.IsEnabled = false;
         Cancel.Visibility = Visibility.Visible;
         NoticeText($"{NameOfService}…");
         try
@@ -294,7 +365,7 @@ public sealed partial class TrackingPanel : UserControl
         {
             operation = null;
             Cancel.Visibility = Visibility.Collapsed;
-            CardsEnabled = Connected.IsEnabled = ConnectForm.IsEnabled = true;
+            ServicesEnabled = Connected.IsEnabled = ConnectForm.IsEnabled = true;
             if (IsLoaded && !lifetime.IsCancellationRequested) Render();
         }
     }

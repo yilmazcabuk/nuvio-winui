@@ -574,7 +574,12 @@
   <data name="WindowsDisable" xml:space="preserve"><value>Отключить</value></data>
   <data name="WindowsEnable" xml:space="preserve"><value>Включить</value></data>
   <data name="WindowsRepositories" xml:space="preserve"><value>Репозитории плагинов</value></data>
-  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Для установки репозитория откройте «Настройки → Источники → Плагины».</value></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Для установки репозитория откройте «Настройки → Подключения → Источники → Плагины».</value></data>
+  <data name="SettingsConnections" xml:space="preserve"><value>Подключения</value></data>
+  <data name="SettingsProfile" xml:space="preserve"><value>Профиль</value></data>
+  <data name="SettingsPrivacy" xml:space="preserve"><value>Конфиденциальность</value></data>
+  <data name="TrackerConnected" xml:space="preserve"><value>Подключено</value></data>
+  <data name="SettingsRememberSearches" xml:space="preserve"><value>Запоминать недавние запросы</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>Не удалось обновить сохранённое дополнение. Проверьте локальное хранилище и повторите попытку.</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Совпадения</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>Вид сеткой</value></data>

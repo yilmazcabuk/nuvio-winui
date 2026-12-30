@@ -570,7 +570,12 @@
   <data name="WindowsDisable" xml:space="preserve"><value>Letiltás</value></data>
   <data name="WindowsEnable" xml:space="preserve"><value>Engedélyezés</value></data>
   <data name="WindowsRepositories" xml:space="preserve"><value>Bővítménytárolók</value></data>
-  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Tároló telepítéséhez nyissa meg a Beállítások → Források → Bővítmények menüpontot.</value></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Tároló telepítéséhez nyissa meg a Beállítások → Kapcsolatok → Források → Bővítmények menüpontot.</value></data>
+  <data name="SettingsConnections" xml:space="preserve"><value>Kapcsolatok</value></data>
+  <data name="SettingsProfile" xml:space="preserve"><value>Profil</value></data>
+  <data name="SettingsPrivacy" xml:space="preserve"><value>Adatvédelem</value></data>
+  <data name="TrackerConnected" xml:space="preserve"><value>Csatlakoztatva</value></data>
+  <data name="SettingsRememberSearches" xml:space="preserve"><value>Legutóbbi keresések megjegyzése</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>A mentett kiegészítő frissítése sikertelen. Ellenőrizze a helyi tárhelyet, és próbálja újra.</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Egyezések</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>Rácsnézet</value></data>

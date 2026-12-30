@@ -574,7 +574,12 @@
   <data name="WindowsDisable" xml:space="preserve"><value>Вимкнути</value></data>
   <data name="WindowsEnable" xml:space="preserve"><value>Увімкнути</value></data>
   <data name="WindowsRepositories" xml:space="preserve"><value>Репозиторії плагінів</value></data>
-  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Щоб установити репозиторій, відкрийте «Налаштування → Джерела → Плагіни».</value></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Щоб установити репозиторій, відкрийте «Налаштування → Підключення → Джерела → Плагіни».</value></data>
+  <data name="SettingsConnections" xml:space="preserve"><value>Підключення</value></data>
+  <data name="SettingsProfile" xml:space="preserve"><value>Профіль</value></data>
+  <data name="SettingsPrivacy" xml:space="preserve"><value>Конфіденційність</value></data>
+  <data name="TrackerConnected" xml:space="preserve"><value>Підключено</value></data>
+  <data name="SettingsRememberSearches" xml:space="preserve"><value>Запам’ятовувати нещодавні пошуки</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>Не вдалося оновити збережене доповнення. Перевірте локальне сховище та спробуйте знову.</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Збіги</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>Вигляд сітки</value></data>

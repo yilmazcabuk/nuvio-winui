@@ -572,7 +572,12 @@
   <data name="WindowsDisable" xml:space="preserve"><value>Zakázat</value></data>
   <data name="WindowsEnable" xml:space="preserve"><value>Povolit</value></data>
   <data name="WindowsRepositories" xml:space="preserve"><value>Repozitáře pluginů</value></data>
-  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Chcete-li nainstalovat repozitář, otevřete Nastavení → Zdroje → Pluginy.</value></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Chcete-li nainstalovat repozitář, otevřete Nastavení → Připojení → Zdroje → Pluginy.</value></data>
+  <data name="SettingsConnections" xml:space="preserve"><value>Připojení</value></data>
+  <data name="SettingsProfile" xml:space="preserve"><value>Profil</value></data>
+  <data name="SettingsPrivacy" xml:space="preserve"><value>Soukromí</value></data>
+  <data name="TrackerConnected" xml:space="preserve"><value>Připojeno</value></data>
+  <data name="SettingsRememberSearches" xml:space="preserve"><value>Pamatovat si nedávná hledání</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>Uložený doplněk nelze aktualizovat. Zkontrolujte místní úložiště a zkuste to znovu.</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Shody</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>Zobrazení v mřížce</value></data>

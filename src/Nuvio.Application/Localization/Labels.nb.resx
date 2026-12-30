@@ -570,7 +570,12 @@
   <data name="WindowsDisable" xml:space="preserve"><value>Deaktiver</value></data>
   <data name="WindowsEnable" xml:space="preserve"><value>Aktiver</value></data>
   <data name="WindowsRepositories" xml:space="preserve"><value>Utvidelsesarkiver</value></data>
-  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Åpne Innstillinger → Kilder → Plugins for å installere et arkiv.</value></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Åpne Innstillinger → Tilkoblinger → Kilder → Plugins for å installere et arkiv.</value></data>
+  <data name="SettingsConnections" xml:space="preserve"><value>Tilkoblinger</value></data>
+  <data name="SettingsProfile" xml:space="preserve"><value>Profil</value></data>
+  <data name="SettingsPrivacy" xml:space="preserve"><value>Personvern</value></data>
+  <data name="TrackerConnected" xml:space="preserve"><value>Tilkoblet</value></data>
+  <data name="SettingsRememberSearches" xml:space="preserve"><value>Husk nylige søk</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>Kunne ikke oppdatere det lagrede tillegget. Kontroller lokal lagring og prøv igjen.</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Treff</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>Rutenettvisning</value></data>

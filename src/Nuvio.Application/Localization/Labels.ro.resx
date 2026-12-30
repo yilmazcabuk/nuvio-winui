@@ -572,7 +572,12 @@
   <data name="WindowsDisable" xml:space="preserve"><value>Dezactivează</value></data>
   <data name="WindowsEnable" xml:space="preserve"><value>Activează</value></data>
   <data name="WindowsRepositories" xml:space="preserve"><value>Depozite de module</value></data>
-  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Pentru a instala un depozit, deschide Setări → Surse → Module (Plugins).</value></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Pentru a instala un depozit, deschide Setări → Conexiuni → Surse → Module (Plugins).</value></data>
+  <data name="SettingsConnections" xml:space="preserve"><value>Conexiuni</value></data>
+  <data name="SettingsProfile" xml:space="preserve"><value>Profil</value></data>
+  <data name="SettingsPrivacy" xml:space="preserve"><value>Confidențialitate</value></data>
+  <data name="TrackerConnected" xml:space="preserve"><value>Conectat</value></data>
+  <data name="SettingsRememberSearches" xml:space="preserve"><value>Reține căutările recente</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>Nu s-a putut actualiza suplimentul salvat. Verifică stocarea locală și reîncearcă.</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Potriviri</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>Vizualizare grilă</value></data>

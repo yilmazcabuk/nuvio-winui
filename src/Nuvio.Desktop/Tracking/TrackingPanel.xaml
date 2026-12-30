@@ -5,94 +5,56 @@
     xmlns:loc="using:Nuvio.Desktop.Localization"
     FontFamily="{StaticResource BodyFace}" Foreground="{StaticResource PrimaryText}">
     <UserControl.Resources>
-        <!-- Keep provider artwork in the header so labels and actions always sit on a profile surface. -->
-        <Style x:Key="ServiceCard" TargetType="StackPanel" BasedOn="{StaticResource DialogCard}">
-            <Setter Property="Padding" Value="0"/>
-            <Setter Property="Spacing" Value="0"/>
-            <Setter Property="BorderBrush" Value="{StaticResource FineBorder}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Margin" Value="0,0,0,12"/>
-        </Style>
-        <Style x:Key="Watermark" TargetType="Image">
-            <Setter Property="Width" Value="64"/>
-            <Setter Property="Height" Value="64"/>
-            <Setter Property="HorizontalAlignment" Value="Right"/>
-            <Setter Property="Opacity" Value="0.08"/>
-            <Setter Property="IsHitTestVisible" Value="False"/>
-            <Setter Property="AutomationProperties.AccessibilityView" Value="Raw"/>
+        <DataTemplate x:Key="ServiceCaption">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource SpaceM}">
+                <Image Source="{Binding Logo}" Width="30" Height="30" FlowDirection="LeftToRight"
+                       AutomationProperties.AccessibilityView="Raw"/>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Name}" Style="{StaticResource FieldLabel}"/>
+                    <TextBlock Text="{loc:Label Key=TrackerConnected}" Style="{StaticResource CaptionText}"
+                               Visibility="{Binding Connected}"/>
+                </StackPanel>
+                <TextBlock Grid.Column="2" Text="{Binding Action}" Style="{StaticResource SecondaryBody}"
+                           TextAlignment="Right" MaxWidth="124" VerticalAlignment="Center"/>
+            </Grid>
+        </DataTemplate>
+        <Style x:Key="ServiceRow" TargetType="Button" BasedOn="{StaticResource SubtleAction}">
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="ContentTemplate" Value="{StaticResource ServiceCaption}"/>
+            <Setter Property="MinHeight" Value="58"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="14,6"/>
         </Style>
     </UserControl.Resources>
-    <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto">
-        <TextBlock Text="{loc:Label Key=SettingsTrackingServices}" Margin="4,0,0,12" Style="{StaticResource SecondaryBody}"/>
-        <StackPanel Grid.Row="1" Style="{StaticResource ServiceCard}">
-            <Grid Height="64" Padding="16,0">
-                <Grid.Background>
-                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0.2">
-                        <GradientStop Color="#592578"/>
-                        <GradientStop Color="#A32054" Offset="0.5"/>
-                        <GradientStop Color="#B32036" Offset="1"/>
-                    </LinearGradientBrush>
-                </Grid.Background>
-                <Image Source="ms-appx:///Assets/Tracking/trakt_tv_favicon.svg" Style="{StaticResource Watermark}"/>
-                <Image Source="ms-appx:///Assets/Tracking/trakt_logo_wordmark.svg" Width="86" Height="38" HorizontalAlignment="Left"
-                       AutomationProperties.Name="Trakt"/>
-            </Grid>
-            <StackPanel Padding="{StaticResource CardPadding}" Spacing="{StaticResource SpaceS}">
-                <TextBlock Text="{loc:Label Key=SettingsTraktIntroDescription}" Style="{StaticResource SupportingText}"/>
-                <Button x:Name="Trakt" Tag="Trakt" Click="Choose" Style="{StaticResource WrappedDialogPrimaryAction}"
+    <StackPanel x:Name="Sections" Spacing="{StaticResource SpaceS}">
+        <Border x:Name="ServiceList" Style="{StaticResource SurfaceCard}" Padding="0">
+            <StackPanel>
+                <Button x:Name="Trakt" Tag="Trakt" Click="Choose" Style="{StaticResource ServiceRow}"
                         AutomationProperties.AutomationId="TrackerTrakt"/>
-            </StackPanel>
-        </StackPanel>
-        <StackPanel Grid.Row="3" Style="{StaticResource ServiceCard}">
-            <Grid Height="64" Padding="16,0">
-                <Grid.Background>
-                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0.2">
-                        <GradientStop Color="#050505"/>
-                        <GradientStop Color="#292929" Offset="0.5"/>
-                        <GradientStop Color="#111111" Offset="1"/>
-                    </LinearGradientBrush>
-                </Grid.Background>
-                <Image Source="ms-appx:///Assets/Tracking/simkl_logo_glyph.svg" Style="{StaticResource Watermark}"/>
-                <Image Source="ms-appx:///Assets/Tracking/simkl_logo_wordmark.svg" Width="124" Height="30" HorizontalAlignment="Left"
-                       AutomationProperties.Name="Simkl"/>
-            </Grid>
-            <StackPanel Padding="{StaticResource CardPadding}" Spacing="{StaticResource SpaceS}">
-                <TextBlock Text="{loc:Label Key=SettingsSimklConnectedDescription}" Style="{StaticResource SupportingText}"/>
-                <Button x:Name="Simkl" Tag="Simkl" Click="Choose" Style="{StaticResource WrappedDialogPrimaryAction}"
+                <Border x:Name="BeforeSimkl" Style="{StaticResource DividerLine}"/>
+                <Button x:Name="Simkl" Tag="Simkl" Click="Choose" Style="{StaticResource ServiceRow}"
                         AutomationProperties.AutomationId="TrackerSimkl"/>
-            </StackPanel>
-        </StackPanel>
-        <StackPanel Grid.Row="5" Style="{StaticResource ServiceCard}">
-            <Grid Height="64" Padding="16,0">
-                <Grid.Background>
-                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0.2">
-                        <GradientStop Color="#173D69"/>
-                        <GradientStop Color="#225C97" Offset="0.5"/>
-                        <GradientStop Color="#16385D" Offset="1"/>
-                    </LinearGradientBrush>
-                </Grid.Background>
-                <Image Source="ms-appx:///Assets/Tracking/mdblist_logo.svg" Style="{StaticResource Watermark}"/>
-                <Image Source="ms-appx:///Assets/Tracking/mdblist_logo.svg" Width="32" Height="32" HorizontalAlignment="Left"
-                       AutomationProperties.Name="MDBList"/>
-            </Grid>
-            <StackPanel Padding="{StaticResource CardPadding}" Spacing="{StaticResource SpaceS}">
-                <TextBlock Text="{loc:Label Key=SettingsMdblistConnectedDescription}" Style="{StaticResource SupportingText}"/>
-                <Button x:Name="MdbList" Tag="MdbList" Click="Choose" Style="{StaticResource WrappedDialogPrimaryAction}"
+                <Border x:Name="BeforeMdbList" Style="{StaticResource DividerLine}"/>
+                <Button x:Name="MdbList" Tag="MdbList" Click="Choose" Style="{StaticResource ServiceRow}"
                         AutomationProperties.AutomationId="TrackerMdbList"/>
             </StackPanel>
-        </StackPanel>
-        <Border x:Name="Editor" Grid.Row="2" Visibility="Collapsed" Margin="0,0,0,12"
-                Style="{StaticResource SurfaceCard}">
+        </Border>
+        <Border x:Name="Editor" Visibility="Collapsed" Style="{StaticResource SurfaceCard}">
             <StackPanel Spacing="{StaticResource SpaceM}">
                 <TextBlock x:Name="Heading" Style="{StaticResource GroupHeading}"/>
                 <ContentControl x:Name="ConnectForm" HorizontalContentAlignment="Stretch">
                     <StackPanel Spacing="{StaticResource SpaceM}">
+                        <TextBlock x:Name="Description" Style="{StaticResource SupportingText}"/>
                         <TextBlock x:Name="Instructions" Style="{StaticResource CaptionText}"/>
-                        <TextBox x:Name="ClientId" Style="{StaticResource DialogTextBox}" Header="{loc:Label Key=WindowsTrackerClientId}" MaxLength="256"
-                                 AutomationProperties.AutomationId="TrackerClientId"/>
-                        <PasswordBox x:Name="Secret" Style="{StaticResource DialogPasswordBox}" Header="{loc:Label Key=WindowsTrackerSecret}" MaxLength="256"
-                                     AutomationProperties.AutomationId="TrackerSecret"/>
-                        <Button Content="{loc:Label Key=WindowsTrackerCode}" Click="Begin" Style="{StaticResource WrappedDialogPrimaryAction}"
+                        <Grid x:Name="Credentials" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="{StaticResource SpaceM}"
+                              SizeChanged="ResizeCredentials">
+                            <TextBox x:Name="ClientId" Style="{StaticResource DialogTextBox}" Header="{loc:Label Key=WindowsTrackerClientId}" MaxLength="256"
+                                     AutomationProperties.AutomationId="TrackerClientId"/>
+                            <PasswordBox x:Name="Secret" Grid.Column="1" Style="{StaticResource DialogPasswordBox}" Header="{loc:Label Key=WindowsTrackerSecret}" MaxLength="256"
+                                         AutomationProperties.AutomationId="TrackerSecret"/>
+                        </Grid>
+                        <Button Content="{loc:Label Key=WindowsTrackerCode}" Click="Begin" HorizontalAlignment="Left" Style="{StaticResource WrappedDialogPrimaryAction}"
                                 AutomationProperties.AutomationId="TrackerConnect"/>
                     </StackPanel>
                 </ContentControl>
@@ -135,5 +97,5 @@
                         Visibility="Collapsed" AutomationProperties.AutomationId="TrackerCancel"/>
             </StackPanel>
         </Border>
-    </Grid>
+    </StackPanel>
 </UserControl>

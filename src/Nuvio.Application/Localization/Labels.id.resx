@@ -568,7 +568,12 @@
   <data name="WindowsDisable" xml:space="preserve"><value>Nonaktifkan</value></data>
   <data name="WindowsEnable" xml:space="preserve"><value>Aktifkan</value></data>
   <data name="WindowsRepositories" xml:space="preserve"><value>Repositori plugin</value></data>
-  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Untuk memasang repositori, buka Pengaturan → Sumber → Plugin.</value></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Untuk memasang repositori, buka Pengaturan → Koneksi → Sumber → Plugin.</value></data>
+  <data name="SettingsConnections" xml:space="preserve"><value>Koneksi</value></data>
+  <data name="SettingsProfile" xml:space="preserve"><value>Profil</value></data>
+  <data name="SettingsPrivacy" xml:space="preserve"><value>Privasi</value></data>
+  <data name="TrackerConnected" xml:space="preserve"><value>Terhubung</value></data>
+  <data name="SettingsRememberSearches" xml:space="preserve"><value>Ingat pencarian terbaru</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>Add-on tersimpan gagal diperbarui. Periksa penyimpanan lokal dan coba lagi.</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Kecocokan</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>Tampilan kisi</value></data>

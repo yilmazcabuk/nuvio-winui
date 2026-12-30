@@ -574,7 +574,12 @@
   <data name="WindowsDisable" xml:space="preserve"><value>Wyłącz</value></data>
   <data name="WindowsEnable" xml:space="preserve"><value>Włącz</value></data>
   <data name="WindowsRepositories" xml:space="preserve"><value>Repozytoria wtyczek</value></data>
-  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Aby zainstalować repozytorium, otwórz Ustawienia → Źródła → Wtyczki.</value></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Aby zainstalować repozytorium, otwórz Ustawienia → Połączenia → Źródła → Wtyczki.</value></data>
+  <data name="SettingsConnections" xml:space="preserve"><value>Połączenia</value></data>
+  <data name="SettingsProfile" xml:space="preserve"><value>Profil</value></data>
+  <data name="SettingsPrivacy" xml:space="preserve"><value>Prywatność</value></data>
+  <data name="TrackerConnected" xml:space="preserve"><value>Połączono</value></data>
+  <data name="SettingsRememberSearches" xml:space="preserve"><value>Zapamiętuj ostatnie wyszukiwania</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>Nie udało się zaktualizować zapisanego dodatku. Sprawdź pamięć lokalną i spróbuj ponownie.</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Dopasowania</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>Widok siatki</value></data>

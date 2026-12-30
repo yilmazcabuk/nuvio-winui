@@ -570,7 +570,12 @@
   <data name="WindowsDisable" xml:space="preserve"><value>Disable</value><comment>windows_disable</comment></data>
   <data name="WindowsEnable" xml:space="preserve"><value>Enable</value><comment>windows_enable</comment></data>
   <data name="WindowsRepositories" xml:space="preserve"><value>Plugin repositories</value><comment>windows_repositories</comment></data>
-  <data name="WindowsRepositoryHint" xml:space="preserve"><value>To install a repository, open Settings → Sources → Plugins.</value><comment>windows_repository_hint</comment></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>To install a repository, open Settings → Connections → Sources → Plugins.</value><comment>windows_repository_hint</comment></data>
+  <data name="SettingsConnections" xml:space="preserve"><value>Connections</value><comment>settings_connections</comment></data>
+  <data name="SettingsProfile" xml:space="preserve"><value>Profile</value><comment>settings_profile</comment></data>
+  <data name="SettingsPrivacy" xml:space="preserve"><value>Privacy</value><comment>settings_privacy</comment></data>
+  <data name="TrackerConnected" xml:space="preserve"><value>Connected</value><comment>tracker_connected</comment></data>
+  <data name="SettingsRememberSearches" xml:space="preserve"><value>Remember recent searches</value><comment>settings_remember_searches</comment></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>Couldn't update the saved add-on. Check local storage and try again.</value><comment>windows_addon_error</comment></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Matches</value><comment>windows_timing_matches</comment></data>
   <data name="WindowsGridView" xml:space="preserve"><value>Grid view</value><comment>windows_grid_view</comment></data>

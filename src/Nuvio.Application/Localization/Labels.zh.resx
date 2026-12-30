@@ -568,7 +568,12 @@
   <data name="WindowsDisable" xml:space="preserve"><value>禁用</value></data>
   <data name="WindowsEnable" xml:space="preserve"><value>启用</value></data>
   <data name="WindowsRepositories" xml:space="preserve"><value>插件仓库</value></data>
-  <data name="WindowsRepositoryHint" xml:space="preserve"><value>要安装仓库，请打开“设置 → 来源 → 插件”。</value></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>要安装仓库，请打开“设置 → 连接 → 来源 → 插件”。</value></data>
+  <data name="SettingsConnections" xml:space="preserve"><value>连接</value></data>
+  <data name="SettingsProfile" xml:space="preserve"><value>个人资料</value></data>
+  <data name="SettingsPrivacy" xml:space="preserve"><value>隐私</value></data>
+  <data name="TrackerConnected" xml:space="preserve"><value>已连接</value></data>
+  <data name="SettingsRememberSearches" xml:space="preserve"><value>记住最近的搜索</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>无法更新已保存的扩展。请检查本地存储后重试。</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>匹配数</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>网格视图</value></data>

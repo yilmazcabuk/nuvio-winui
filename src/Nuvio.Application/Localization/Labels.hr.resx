@@ -572,7 +572,12 @@
   <data name="WindowsDisable" xml:space="preserve"><value>Onemogući</value></data>
   <data name="WindowsEnable" xml:space="preserve"><value>Omogući</value></data>
   <data name="WindowsRepositories" xml:space="preserve"><value>Repozitoriji dodataka</value></data>
-  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Za instalaciju repozitorija otvorite Postavke → Izvori → Priključci.</value></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Za instalaciju repozitorija otvorite Postavke → Veze → Izvori → Priključci.</value></data>
+  <data name="SettingsConnections" xml:space="preserve"><value>Veze</value></data>
+  <data name="SettingsProfile" xml:space="preserve"><value>Profil</value></data>
+  <data name="SettingsPrivacy" xml:space="preserve"><value>Privatnost</value></data>
+  <data name="TrackerConnected" xml:space="preserve"><value>Povezano</value></data>
+  <data name="SettingsRememberSearches" xml:space="preserve"><value>Zapamti nedavna pretraživanja</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>Spremljeni dodatak nije moguće ažurirati. Provjerite lokalnu pohranu i pokušajte ponovno.</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Podudaranja</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>Prikaz u mreži</value></data>

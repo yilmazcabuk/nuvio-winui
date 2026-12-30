@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
@@ -37,17 +38,36 @@ public sealed partial class SettingsDialog
             Check(profile.Settings.Current == new ProfileSettings(), "Outside click abandons the Settings draft");
             await CheckCommitAsync();
             await CheckDialog(false);
-            Check(profile.Settings.Current is { ColorTheme: ProfileTheme.Ocean, StartFullscreen: true },
+            Check(profile.Settings.Current is { ColorTheme: ProfileTheme.Ocean, StartFullscreen: true, RecentSearchesEnabled: true },
                 "Explicit Save keeps the edits from before the previews");
             await CheckDialog(true);
             Check(profile.Settings.Current == new ProfileSettings(), "Apply defaults explicitly resets the saved profile");
         }
         finally { caption.SetHeight(0); }
 
+        static bool OnlyPage(SettingsDialog dialog, FrameworkElement selected)
+        {
+            FrameworkElement[] pages = [dialog.AppearancePage, dialog.HomePage, dialog.PlaybackPage,
+                dialog.ConnectionsPage, dialog.ProfilePage, dialog.DevicePage];
+            return pages.All(page => page.Visibility == (page == selected ? Visibility.Visible : Visibility.Collapsed));
+        }
+
+        async Task SelectPage(SettingsDialog dialog, string heading, FrameworkElement page, Control firstSetting)
+        {
+            var link = dialog.sectionLinks.Single(item => Equals(item.Tag, heading));
+            if (dialog.SectionPicker.Visibility == Visibility.Visible) dialog.SectionPicker.SelectedItem = link.Content;
+            else Invoke(link);
+            bool Ready() => dialog.currentSection == link && OnlyPage(dialog, page) &&
+                ReferenceEquals(FocusManager.GetFocusedElement(host.XamlRoot), firstSetting);
+            for (int i = 0; i < 80 && !Ready(); i++) await Task.Delay(25);
+            Check(Ready(), $"Selecting {heading} displays just that page and focuses {firstSetting.Name}");
+        }
+
         async Task CheckCommitAsync()
         {
             var store = new PreferenceFixture();
             var settings = new ProfileSettingsService(store, store);
+            await settings.LoadAsync();
             foreach (var action in new[] { "Cancel", "Hide", "Discard", "Retry" })
             {
                 var dialog = new SettingsDialog(settings, new WindowsSettingsPicker(window.AppWindow.Id),
@@ -62,7 +82,10 @@ public sealed partial class SettingsDialog
                 if (action == "Cancel") DesignGallery.CheckHovers(dialog, "Settings", Check);
                 Check(dialog.Rotate.IsOn && dialog.Interval.IsEnabled && dialog.PrimaryButtonText == UiStrings.Current[LabelKey.ActionSave] &&
                       dialog.CloseButtonText == UiStrings.Current[LabelKey.ActionCancel], $"Reopened preferences are unchanged before {action}");
+                await SelectPage(dialog, nameof(HomeSection), dialog.HomePage, dialog.Rotate);
                 dialog.Rotate.IsOn = false;
+                if (action is "Discard" or "Retry")
+                    await SelectPage(dialog, nameof(ProfileSection), dialog.ProfilePage, dialog.RememberSearches);
                 if (action == "Cancel") Invoke(close);
                 if (action == "Hide") dialog.Hide();
                 if (action == "Discard")
@@ -96,8 +119,9 @@ public sealed partial class SettingsDialog
                 var result = await showing.WaitAsync(TimeSpan.FromSeconds(5));
                 if (action == "Retry")
                     Check(result == ContentDialogResult.Primary && dialog.Destination == SettingsDestination.Sync &&
-                        settings.HasPendingChanges && store.Saved is { Value.RotateFeatured: false },
-                        "Save before sync writes the draft and keeps the sync request");
+                        settings.HasPendingChanges && store.Saved is
+                            { Value: { RotateFeatured: false, Sort: LibrarySort.TitleDescending, Filter: LibraryFilter.Unwatched } },
+                        "Save before sync writes the draft and preserves the Library sort and filter");
                 else
                     Check(!settings.HasPendingChanges && store.Saved == null && settings.Current.RotateFeatured &&
                         (action != "Discard" || dialog.Destination == SettingsDestination.Sync),
@@ -110,7 +134,8 @@ public sealed partial class SettingsDialog
             var draft = dialog.Draft();
             var close = (Button)DialogPresentation.Part(dialog, "CloseButton")!;
             dialog.Search(UiStrings.Current[LabelKey.AddonsConfigure]);
-            Check(dialog.SourceActions.Visibility == Visibility.Visible && dialog.Provider.Visibility == Visibility.Visible,
+            Check(dialog.ConnectionsPage.Visibility == Visibility.Visible && dialog.SourceGroup.Visibility == Visibility.Visible &&
+                dialog.Provider.Visibility == Visibility.Visible,
                 "The previous add-on action label still finds the new Sources section");
             foreach (var (label, button, destination) in new[]
             {
@@ -122,8 +147,9 @@ public sealed partial class SettingsDialog
                 dialog.Search(UiStrings.Current[label]);
                 dialog.SubmitSearch();
                 for (int i = 0; i < 80 && button.FocusState == FocusState.Unfocused; i++) await Task.Delay(25);
-                Check(dialog.SourcesSection.Visibility == Visibility.Visible &&
-                    dialog.SourceActions.Visibility == Visibility.Visible &&
+                Check(dialog.currentSection?.Tag as string == nameof(ConnectionsSection) &&
+                    dialog.SourcesSection.Visibility == Visibility.Visible && dialog.TrackingArea.Visibility == Visibility.Collapsed &&
+                    dialog.SourceGroup.Visibility == Visibility.Visible &&
                     dialog.SourceActions.Children.OfType<Button>().Where(b => b.Visibility == Visibility.Visible).SequenceEqual(new[] { button }) &&
                     button.FocusState != FocusState.Unfocused, $"Localized Settings search isolates and focuses {destination}");
                 Invoke(button);
@@ -155,8 +181,10 @@ public sealed partial class SettingsDialog
                     "Settings reserves the native caption area");
                 if (!apply)
                 {
+                    Check(dialog.sectionLinks.Length == 6 && OnlyPage(dialog, dialog.AppearancePage) &&
+                        dialog.FindName("SortOrder") == null && dialog.FindName("WatchFilter") == null,
+                        "Settings opens on Appearance with six pages and leaves sorting and filtering in Library");
                     dialog.ThemePicker.SelectedIndex = Array.IndexOf(Themes, ProfileTheme.Ocean);
-                    dialog.Fullscreen.IsOn = true;
                     if (dismissOutside)
                     {
                         var card = DialogPresentation.Part(dialog, "BackgroundElement")!;
@@ -168,12 +196,24 @@ public sealed partial class SettingsDialog
                             dialog.DismissedOutside(), "Outside closes Settings without triggering a footer action");
                         return;
                     }
+                    await SelectPage(dialog, nameof(HomeSection), dialog.HomePage, dialog.Rotate);
+                    Check(dialog.ContinueWatchingSection.Visibility == Visibility.Visible,
+                        "Home includes Continue Watching preferences");
+                    await SelectPage(dialog, nameof(ProfileSection), dialog.ProfilePage, dialog.RememberSearches);
+                    Check(dialog.ProfileSummary.Visibility == Visibility.Visible &&
+                        dialog.PrivacySection.Visibility == Visibility.Visible && dialog.FileActions.Visibility == Visibility.Visible,
+                        "Profile groups account actions, privacy and settings files");
+                    dialog.RememberSearches.IsOn = true;
+                    await SelectPage(dialog, nameof(DeviceSection), dialog.DevicePage, dialog.WindowsOptions);
+                    Check(dialog.UpdateOptions.Visibility == Visibility.Visible, "Device includes Windows and updates");
+                    await SelectPage(dialog, nameof(PlaybackSection), dialog.PlaybackPage, dialog.Fullscreen);
+                    dialog.Fullscreen.IsOn = true;
+                    await SelectPage(dialog, nameof(AppearanceSection), dialog.AppearancePage, dialog.ThemePicker);
                     dialog.Search(dialog.SubtitleLabel.Text.ToUpperInvariant());
                     dialog.UpdateLayout();
-                    Check(dialog.PlaybackCard.Visibility == Visibility.Visible &&
-                        dialog.AppearanceCard.Visibility == Visibility.Collapsed && dialog.sectionLinks.Length == 1 &&
+                    Check(OnlyPage(dialog, dialog.PlaybackPage) && dialog.sectionLinks.Length == 1 &&
                         dialog.sectionLinks[0].Tag as string == nameof(PlaybackSection),
-                        "Localized setting names filter both the form and its section links");
+                        "Searching from Appearance brings up the matching Playback page and link");
                     dialog.SubmitSearch();
                     await Task.Delay(300);
                     Check(ReferenceEquals(FocusManager.GetFocusedElement(host.XamlRoot), dialog.SubtitleLanguage),
@@ -192,7 +232,7 @@ public sealed partial class SettingsDialog
                     finally { languages.IsDropDownOpen = false; }
                     Check(languages.SelectedIndex == selected, "Closing the language dropdown preserves the draft");
                     dialog.Search("Windows");
-                    Check(dialog.WindowsOptions.Visibility == Visibility.Visible && dialog.DeviceActions.Visibility == Visibility.Visible,
+                    Check(dialog.WindowsOptions.Visibility == Visibility.Visible && dialog.DevicePage.Visibility == Visibility.Visible,
                         "Windows is discoverable in profile settings");
                     dialog.Search("tray");
                     dialog.SubmitSearch();
@@ -206,7 +246,21 @@ public sealed partial class SettingsDialog
                     await Task.Delay(250);
                     Check(dialog.updatesTarget == "Channel" && dialog.UpdateOptions.FocusState != FocusState.Unfocused,
                         "Localized update channel search focuses the Updates link");
+                    dialog.Search(dialog.PrivacySection.Text);
+                    dialog.SubmitSearch();
+                    await Task.Delay(250);
+                    Check(dialog.ProfilePage.Visibility == Visibility.Visible && dialog.RememberSearches.IsOn &&
+                        dialog.RememberSearches.FocusState != FocusState.Unfocused && dialog.FileActions.Visibility == Visibility.Collapsed,
+                        "Privacy search focuses the edited Profile preference and hides unrelated file actions");
                     await CheckSourceActions(dialog);
+                    var tracking = (FrameworkElement)dialog.Tracker.Child;
+                    var mdbList = (Button)tracking.FindName("MdbList");
+                    dialog.Search("MDBList");
+                    dialog.SubmitSearch();
+                    for (int i = 0; i < 80 && mdbList.FocusState == FocusState.Unfocused; i++) await Task.Delay(25);
+                    Check(mdbList.FocusState != FocusState.Unfocused && dialog.SourceGroup.Visibility == Visibility.Collapsed &&
+                        ((Button)tracking.FindName("Trakt")).Visibility == Visibility.Collapsed,
+                        "Searching for a tracker focuses its row and hides unrelated services and sources");
                     dialog.Search("no-such-setting-032");
                     Check(dialog.NoResults.Visibility == Visibility.Visible && dialog.sectionLinks.Length == 0 &&
                         dialog.ClearSearch.Visibility == Visibility.Visible,
@@ -215,81 +269,93 @@ public sealed partial class SettingsDialog
                     DesignGallery.CheckHover(dialog.ClearSearch, "Clear settings search", Check);
                     Invoke(dialog.ClearSearch);
                     await Task.Delay(250);
-                    Check(dialog.NoResults.Visibility == Visibility.Collapsed && dialog.sectionLinks.Length == 10 &&
-                        dialog.Fullscreen.IsOn && dialog.ThemePicker.SelectedIndex == Array.IndexOf(Themes, ProfileTheme.Ocean),
-                        "Clearing Settings search restores all sections and retains draft changes");
-                    var scrollTargets = new List<UIElement>();
-                    void TrackRequest(UIElement sender, BringIntoViewRequestedEventArgs args)
-                    {
-                        if (!args.Handled && (args.TargetElement == dialog.Fullscreen || args.TargetElement == dialog.PlaybackSection))
-                            scrollTargets.Add(args.TargetElement);
-                    }
-                    dialog.Fields.BringIntoViewRequested += TrackRequest;
-                    Invoke(dialog.sectionLinks.Single(link => Equals(link.Tag, nameof(PlaybackSection))));
-                    // Focus moves before the animated scroll finishes. Searching midway saves a
-                    // partial offset, which can still correspond to the preceding section.
-                    bool PlaybackInView() => dialog.currentSection?.Tag as string == nameof(PlaybackSection) &&
-                        Math.Abs(dialog.PlaybackSection.TransformToVisual(dialog.Preferences).TransformPoint(default).Y) <= 1;
-                    for (int i = 0; i < 100 && !PlaybackInView(); i++) await Task.Delay(25);
-                    dialog.Fields.BringIntoViewRequested -= TrackRequest;
-                    Check(scrollTargets.Count == 1 && scrollTargets[0] == dialog.PlaybackSection,
-                        "Only the heading scroll request reaches the viewport during a section jump");
-                    Check(PlaybackInView() && ReferenceEquals(FocusManager.GetFocusedElement(host.XamlRoot), dialog.Fullscreen),
-                        $"Playback jump reaches the section and focuses its first setting (offset {dialog.Preferences.VerticalOffset}, " +
-                        $"header {dialog.PlaybackSection.TransformToVisual(dialog.Preferences).TransformPoint(default).Y}, " +
-                        $"section {dialog.currentSection?.Tag}, focus {dialog.Fullscreen.FocusState})");
-                    // Exercise the modal editor. Filtering while focus is still on Fullscreen makes
-                    // WinUI scroll a different field into view as soon as Playback is hidden.
+                    Check(dialog.NoResults.Visibility == Visibility.Collapsed && dialog.sectionLinks.Length == 6 &&
+                        OnlyPage(dialog, dialog.AppearancePage) && dialog.Fullscreen.IsOn && dialog.RememberSearches.IsOn &&
+                        dialog.ThemePicker.SelectedIndex == Array.IndexOf(Themes, ProfileTheme.Ocean),
+                        "Clearing Settings search restores Appearance and keeps edits across pages");
+                    await SelectPage(dialog, nameof(PlaybackSection), dialog.PlaybackPage, dialog.Fullscreen);
+                    // Exercise the modal search box and its built-in clear command.
                     var search = caption.DialogSearch?.Field ?? throw new InvalidOperationException("Missing Settings search");
                     search.SetTarget(dialog);
                     var query = (TextBox)search.FindName("Query");
                     query.Focus(FocusState.Keyboard);
                     query.Text = "Windows";
                     var clear = (Button)DialogPresentation.Part(query, "DeleteButton")!;
-                    for (int i = 0; i < 80 && (dialog.SearchText != "Windows" || clear.ActualWidth == 0 ||
-                         dialog.Preferences.VerticalOffset > 1); i++) await Task.Delay(25);
+                    for (int i = 0; i < 80 && (dialog.SearchText != "Windows" || clear.ActualWidth == 0); i++) await Task.Delay(25);
                     Check(dialog.SearchText == "Windows" && clear.Visibility == Visibility.Visible &&
-                        dialog.PlaybackSection.Visibility == Visibility.Collapsed, "Typing in Settings filters out Playback");
+                        dialog.PlaybackPage.Visibility == Visibility.Collapsed && dialog.DevicePage.Visibility == Visibility.Visible,
+                        "Typing in Settings filters out Playback and shows Device");
                     DesignGallery.CheckHover(clear, "Clear modal query", Check);
                     Invoke(clear);
-                    for (int i = 0; i < 100 && (dialog.SearchText != "" || !PlaybackInView()); i++) await Task.Delay(25);
-                    Check(query.Text == "" && dialog.SearchText == "" && PlaybackInView(),
-                        $"Clearing a search returns to Playback (saved {dialog.unfilteredOffset}, " +
-                        $"restored {dialog.Preferences.VerticalOffset}, section {dialog.currentSection?.Tag})");
-                    dialog.ThemePicker.Focus(FocusState.Keyboard);
-                    double ThemeTop() => dialog.ThemePicker.TransformToVisual(dialog.Preferences).TransformPoint(default).Y;
-                    for (int i = 0; i < 80 && ThemeTop() < -1; i++) await Task.Delay(25);
-                    Check(ThemeTop() >= -1 && ThemeTop() < dialog.Preferences.ActualHeight &&
-                        dialog.ThemePicker.FocusState == FocusState.Keyboard, "Ordinary keyboard focus still scrolls settings into view");
+                    for (int i = 0; i < 80 && dialog.SearchText != ""; i++) await Task.Delay(25);
+                    Check(query.Text == "" && dialog.SearchText == "" && OnlyPage(dialog, dialog.PlaybackPage) &&
+                        dialog.currentSection?.Tag as string == nameof(PlaybackSection),
+                        "Clearing the modal search restores the active Playback page");
                     caption.SetHeight(0);
                     await Task.Delay(200);
                     Check(Math.Abs(dialog.Pane.Height - (host.XamlRoot.Size.Height - 144)) < 1,
                         "The open settings form follows caption height changes");
                     caption.SetHeight(48);
-                    Invoke(dialog.TrackingLink);
-                    await Task.Delay(550);
+                    await SelectPage(dialog, nameof(ConnectionsSection), dialog.ConnectionsPage, dialog.Provider);
+                    var connections = dialog.currentSection!;
+                    Check(dialog.SourcesSection.Visibility == Visibility.Visible && dialog.TrackingArea.Visibility == Visibility.Visible,
+                        "Connections groups source management and tracking");
+                    Check(Grid.GetColumn(dialog.TrackingArea) == 1 && Grid.GetRow(dialog.TrackingArea) == 0 &&
+                        Math.Abs(dialog.SourceGroup.ActualWidth - dialog.TrackingArea.ActualWidth) <= 1,
+                        "Desktop Connections pairs Sources and Tracking in equal columns");
+                    foreach (var provider in new[] { "Trakt", "Simkl", "MdbList" })
+                    {
+                        var row = (Button)tracking.FindName(provider);
+                        var name = AutomationProperties.GetName(row);
+                        Check(row.Visibility == Visibility.Visible && name.Contains(provider, StringComparison.OrdinalIgnoreCase) &&
+                            name.Contains(UiStrings.Current[LabelKey.ServersConnect]),
+                            $"The {provider} row announces its name and available action");
+                    }
+                    var trakt = (Button)tracking.FindName("Trakt");
+                    var editor = (Border)DialogPresentation.Part(dialog, "Editor")!;
+                    Invoke(trakt);
+                    for (int i = 0; i < 80 && editor.Visibility != Visibility.Visible; i++) await Task.Delay(25);
+                    dialog.UpdateLayout();
+                    Check(editor.Visibility == Visibility.Visible && mdbList.Visibility == Visibility.Visible &&
+                        Math.Abs(editor.ActualWidth - dialog.ConnectionGroups.ActualWidth) <= 1,
+                        "The tracking editor spans both lists and keeps the other services available");
+                    var secretField = (PasswordBox)DialogPresentation.Part(editor, "Secret")!;
+                    Check(Grid.GetColumn(secretField) == 1 && Grid.GetRow(secretField) == 0,
+                        "Desktop Connections places the Trakt credentials side by side");
+                    dialog.Search("MDBList");
+                    Check(editor.Visibility == Visibility.Collapsed, "A filtered-out tracking form takes no space");
+                    dialog.Search("");
+                    Check(editor.Visibility == Visibility.Visible, "Clearing a filter restores the selected tracking form");
                     await ResizeWindow(540);
-                    DesignGallery.CheckHovers(dialog, "Compact settings", Check);
-                    var top = dialog.TrackingSection.TransformToVisual(dialog.Preferences).TransformPoint(default).Y;
-                    Check(dialog.SectionPicker.Visibility == Visibility.Visible &&
-                          top >= -2 && top < dialog.Preferences.ActualHeight &&
-                          dialog.currentSection == dialog.TrackingLink, "Narrowing Settings keeps Tracking visible");
+                    Check(Grid.GetColumn(dialog.TrackingArea) == 0 && Grid.GetRow(dialog.TrackingArea) == 1 &&
+                        dialog.ConnectionsSection.Visibility == Visibility.Collapsed && editor.Visibility == Visibility.Visible,
+                        "Compact Connections stacks the groups under the picker and preserves the open editor");
+                    Check(Grid.GetColumn(secretField) == 0 && Grid.GetRow(secretField) == 1 && Grid.GetColumnSpan(secretField) == 2,
+                        "Compact Connections stacks the Trakt credentials at full width");
+                    Invoke(trakt);
+                    for (int i = 0; i < 80 && editor.Visibility != Visibility.Collapsed; i++) await Task.Delay(25);
+                    Check(editor.Visibility == Visibility.Collapsed, "Choosing the current tracker closes its editor");
+                    Check(dialog.SectionPicker.Visibility == Visibility.Visible && OnlyPage(dialog, dialog.ConnectionsPage) &&
+                        dialog.SectionPicker.SelectedItem == connections.Content, "Narrowing Settings keeps Connections selected");
                     // A later navigation can supersede the pick before the ComboBox callback runs.
                     dialog.SectionPicker.SelectedIndex = 0;
-                    dialog.Jump(dialog.TrackingLink, focus: false);
+                    dialog.Jump(connections, focus: false);
                     await Task.Yield();
-                    Check(dialog.currentSection == dialog.TrackingLink &&
-                        dialog.SectionPicker.SelectedItem == dialog.TrackingLink.Content,
-                        "A queued pick does not override a newer section selection");
-                    dialog.SectionPicker.SelectedIndex = 0;
-                    await Task.Delay(550);
-                    Check(ReferenceEquals(FocusManager.GetFocusedElement(host.XamlRoot), dialog.ThemePicker),
-                        "Compact section picker moves focus to the chosen section");
-                    dialog.SectionPicker.SelectedItem = dialog.sectionLinks.Single(link => Equals(link.Tag, nameof(SourcesSection))).Content;
-                    await Task.Delay(550);
-                    Check(dialog.currentSection?.Tag as string == nameof(SourcesSection) &&
-                        dialog.Provider.FocusState != FocusState.Unfocused && dialog.Plugins.Visibility == Visibility.Visible &&
-                        dialog.Servers.Visibility == Visibility.Visible, "Compact Sources navigation shows all actions and focuses Add-ons");
+                    Check(dialog.currentSection == connections && dialog.SectionPicker.SelectedItem == connections.Content,
+                        "A queued pick does not override a newer page selection");
+                    await SelectPage(dialog, nameof(AppearanceSection), dialog.AppearancePage, dialog.ThemePicker);
+                    await SelectPage(dialog, nameof(ConnectionsSection), dialog.ConnectionsPage, dialog.Provider);
+                    Check(dialog.Plugins.Visibility == Visibility.Visible && dialog.Servers.Visibility == Visibility.Visible,
+                        "Compact Connections navigation keeps all source actions available");
+                    // The editor scrolls into view when expanded. Measure hover bounds after returning to the first row.
+                    bool FirstSourceVisible()
+                    {
+                        var top = dialog.Provider.TransformToVisual(dialog.Preferences).TransformPoint(default).Y;
+                        return top >= -1 && top + dialog.Provider.ActualHeight <= dialog.Preferences.ViewportHeight + 1;
+                    }
+                    for (int i = 0; i < 80 && !FirstSourceVisible(); i++) await Task.Delay(25);
+                    Check(FirstSourceVisible(), "Reopening Connections shows the first source");
+                    DesignGallery.CheckHovers(dialog, "Compact settings", Check);
                     dialog.Search("no-such-setting-032");
                     Check(dialog.SectionPicker.Visibility == Visibility.Collapsed && dialog.SettingsTitle.Visibility == Visibility.Visible,
                         "Compact search with no results replaces the empty section picker with the title");
@@ -297,27 +363,34 @@ public sealed partial class SettingsDialog
                 dialog.Search((string)dialog.ResetButton.Content);
                 dialog.Reset(dialog.ResetButton, new RoutedEventArgs());
                 await Task.Delay(350);
-                Check(dialog.SearchText.Length == 0 && dialog.sectionLinks.Length == 6 &&
-                    dialog.SourceActions.Visibility == Visibility.Collapsed,
+                Check(dialog.SearchText.Length == 0 && dialog.sectionLinks.Length == 4 &&
+                    dialog.sectionLinks.All(link => link.Tag as string is not (nameof(ConnectionsSection) or nameof(DeviceSection))) &&
+                    dialog.FileActions.Visibility == Visibility.Collapsed,
                     "Reset from filtered Settings clears the query and keeps unavailable actions hidden");
                 Check(dialog.PrimaryButtonText == UiStrings.Current[LabelKey.SettingsApplyDefaults] &&
                     dialog.SaveHint.Text.Contains(dialog.AppearanceSection.Text) &&
                     dialog.SaveHint.Text.Contains(dialog.PlaybackSection.Text) &&
-                    !dialog.SaveHint.Text.Contains(dialog.SearchSection.Text),
+                    dialog.SaveHint.Text.Contains(dialog.PrivacySection.Text),
                     "Reset preview names only affected groups and requires Apply");
                 if (!apply)
                 {
                     dialog.Hide();
                     await Task.Delay(350);
                     Check(!showing.IsCompleted && !dialog.PreviewingChanges && dialog.Fullscreen.IsOn &&
-                        dialog.sectionLinks.Length == 10 && profile.Settings.Current == new ProfileSettings(),
+                        dialog.sectionLinks.Length == 6 && dialog.RememberSearches.IsOn && profile.Settings.Current == new ProfileSettings(),
                         "Cancel reset restores the earlier draft without committing it");
                     var previous = dialog.Draft();
-                    dialog.Preview(new ProfileSettings(), LabelKey.SettingsApplyImport, UiStrings.Current[LabelKey.SettingsReviewImport]);
+                    var imported = new ProfileSettings(Sort: LibrarySort.TitleAscending, Filter: LibraryFilter.Watched);
+                    dialog.Preview(imported, LabelKey.SettingsApplyImport, UiStrings.Current[LabelKey.SettingsReviewImport]);
                     await Task.Delay(250);
+                    Check(dialog.Draft() == imported &&
+                        dialog.SaveHint.Text.Contains(LibraryOptions.SortChoices.Single(choice => choice.Value == imported.Sort).Label) &&
+                        dialog.SaveHint.Text.Contains(LibraryOptions.FilterChoices.Single(choice => choice.Value == imported.Filter).Label),
+                        "Import previews disclose Library sort and filter changes without duplicate editors");
                     Invoke((Button)DialogPresentation.Part(dialog, "CloseButton")!);
                     await Task.Delay(350);
                     Check(!showing.IsCompleted && dialog.Draft() == previous && !dialog.PreviewingChanges &&
+                        OnlyPage(dialog, dialog.ProfilePage) && dialog.ImportButton.FocusState != FocusState.Unfocused &&
                         profile.Settings.Current == new ProfileSettings(), "Cancel import restores the earlier draft without committing it");
                 }
                 Invoke((Button)DialogPresentation.Part(dialog, "PrimaryButton")!);
@@ -337,7 +410,10 @@ public sealed partial class SettingsDialog
         async Task ResizeWindow(int width)
         {
             window.AppWindow.ResizeClient(new SizeInt32((int)(width * scale), (int)(590 * scale)));
-            await Task.Delay(450);
+            bool Resized() => Math.Abs(host.ActualWidth - width) <= 1 && Math.Abs(host.ActualHeight - 590) <= 1;
+            for (int i = 0; i < 100 && !Resized(); i++) await Task.Delay(25);
+            Check(Resized(), $"Settings host resized to {width} × 590");
+            host.UpdateLayout();
         }
 
         void Check(bool ok, string name)
@@ -351,7 +427,8 @@ public sealed partial class SettingsDialog
     {
         public bool Fail { get; set; }
         public ProfileSettingsState? Saved { get; private set; }
-        public Task<ProfileSettingsState?> ReadAsync(CancellationToken ct) => Task.FromResult(Saved);
+        public Task<ProfileSettingsState?> ReadAsync(CancellationToken ct) =>
+            Task.FromResult<ProfileSettingsState?>(Saved ?? new(new(Sort: LibrarySort.TitleDescending, Filter: LibraryFilter.Unwatched)));
         public Task WriteAsync(ProfileSettingsState value, CancellationToken ct)
         {
             if (Fail) throw new IOException("Fixture");

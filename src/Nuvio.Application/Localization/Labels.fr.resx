@@ -572,7 +572,12 @@
   <data name="WindowsDisable" xml:space="preserve"><value>Désactiver</value></data>
   <data name="WindowsEnable" xml:space="preserve"><value>Activer</value></data>
   <data name="WindowsRepositories" xml:space="preserve"><value>Dépôts de plugins</value></data>
-  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Pour installer un dépôt, ouvrez Paramètres → Sources → Plugins.</value></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Pour installer un dépôt, ouvrez Paramètres → Connexions → Sources → Plugins.</value></data>
+  <data name="SettingsConnections" xml:space="preserve"><value>Connexions</value></data>
+  <data name="SettingsProfile" xml:space="preserve"><value>Profil</value></data>
+  <data name="SettingsPrivacy" xml:space="preserve"><value>Confidentialité</value></data>
+  <data name="TrackerConnected" xml:space="preserve"><value>Connecté</value></data>
+  <data name="SettingsRememberSearches" xml:space="preserve"><value>Mémoriser les recherches récentes</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>Impossible de mettre à jour l’extension enregistrée. Vérifiez le stockage local et réessayez.</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Correspondances</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>Vue en grille</value></data>

@@ -570,7 +570,12 @@
   <data name="WindowsDisable" xml:space="preserve"><value>Изключи</value></data>
   <data name="WindowsEnable" xml:space="preserve"><value>Включи</value></data>
   <data name="WindowsRepositories" xml:space="preserve"><value>Хранилища за приставки</value></data>
-  <data name="WindowsRepositoryHint" xml:space="preserve"><value>За да инсталирате хранилище, отворете „Настройки → Източници → Плъгини“.</value></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>За да инсталирате хранилище, отворете „Настройки → Връзки → Източници → Плъгини“.</value></data>
+  <data name="SettingsConnections" xml:space="preserve"><value>Връзки</value></data>
+  <data name="SettingsProfile" xml:space="preserve"><value>Профил</value></data>
+  <data name="SettingsPrivacy" xml:space="preserve"><value>Поверителност</value></data>
+  <data name="TrackerConnected" xml:space="preserve"><value>Свързано</value></data>
+  <data name="SettingsRememberSearches" xml:space="preserve"><value>Запомни последните търсения</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>Неуспешно обновяване на добавката. Проверете локалното хранилище и опитайте отново.</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Съвпадения</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>Изглед като мрежа</value></data>

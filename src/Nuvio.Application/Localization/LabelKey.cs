@@ -715,4 +715,9 @@ public enum LabelKey
     PartyClap,
     PartySad,
     PartyFire,
+    SettingsConnections,
+    SettingsProfile,
+    SettingsPrivacy,
+    TrackerConnected,
+    SettingsRememberSearches,
 }

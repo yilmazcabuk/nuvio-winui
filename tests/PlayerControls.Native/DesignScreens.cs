@@ -259,14 +259,28 @@ internal static class DesignScreens
                             await Save("theme-menu", 1200, popup);
                         }
                         finally { theme.IsDropDownOpen = false; }
-                        var sources = ((StackPanel)dialog.FindName("Links")).Children.OfType<ChoiceButton>()
-                            .Single(link => Equals(link.Tag, "SourcesSection"));
-                        ((IInvokeProvider)new ButtonAutomationPeer(sources).GetPattern(PatternInterface.Invoke)).Invoke();
-                        var section = (FrameworkElement)dialog.FindName("SourcesSection");
-                        var scroll = (ScrollViewer)dialog.FindName("Preferences");
-                        await Check(() => sources.Selected && section.TransformToVisual(scroll).TransformPoint(default).Y is >= -1 and <= 1,
-                            "Settings jumps to Sources");
-                        await Save("settings-sources", 1200, DialogPresentation.Part(dialog, "BackgroundElement")!);
+                        foreach (var name in new[] { "Home", "Playback", "Profile", "Device", "Connections" })
+                        {
+                            var link = ((StackPanel)dialog.FindName("Links")).Children.OfType<ChoiceButton>()
+                                .Single(link => Equals(link.Tag, name + "Section"));
+                            ((IInvokeProvider)new ButtonAutomationPeer(link).GetPattern(PatternInterface.Invoke)).Invoke();
+                            var pageBody = (FrameworkElement)dialog.FindName(name + "Page");
+                            await Check(() => link.Selected && pageBody.Visibility == Visibility.Visible && pageBody.ActualHeight > 0,
+                                $"Settings opens {name}");
+                            await Task.Delay(120);
+                            await Save($"settings-{name.ToLowerInvariant()}", 1200, DialogPresentation.Part(dialog, "BackgroundElement")!);
+                        }
+                        var tracking = (FrameworkElement)((Border)dialog.FindName("Tracker")).Child;
+                        var trakt = (Button)tracking.FindName("Trakt");
+                        var editor = (Border)DialogPresentation.Part(dialog, "Editor")!;
+                        var invoke = (IInvokeProvider)new ButtonAutomationPeer(trakt).GetPattern(PatternInterface.Invoke);
+                        invoke.Invoke();
+                        await Check(() => editor.Visibility == Visibility.Visible && editor.ActualWidth > 0,
+                            "Tracking opens the selected account editor");
+                        await Task.Delay(200);
+                        await Save("settings-tracking", 1200, DialogPresentation.Part(dialog, "BackgroundElement")!);
+                        invoke.Invoke();
+                        await Check(() => editor.Visibility == Visibility.Collapsed, "Tracking collapses its editor");
                     });
                 }
                 finally { dialog.Hide(); await showing; }

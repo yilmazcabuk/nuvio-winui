@@ -570,7 +570,12 @@
   <data name="WindowsDisable" xml:space="preserve"><value>Απενεργοποίηση</value></data>
   <data name="WindowsEnable" xml:space="preserve"><value>Ενεργοποίηση</value></data>
   <data name="WindowsRepositories" xml:space="preserve"><value>Αποθετήρια προσθηκών</value></data>
-  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Για να εγκαταστήσετε ένα αποθετήριο, ανοίξτε τη διαδρομή «Ρυθμίσεις → Πηγές → Αποθετήρια πρόσθετων».</value></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Για να εγκαταστήσετε ένα αποθετήριο, ανοίξτε τη διαδρομή «Ρυθμίσεις → Συνδέσεις → Πηγές → Αποθετήρια πρόσθετων».</value></data>
+  <data name="SettingsConnections" xml:space="preserve"><value>Συνδέσεις</value></data>
+  <data name="SettingsProfile" xml:space="preserve"><value>Προφίλ</value></data>
+  <data name="SettingsPrivacy" xml:space="preserve"><value>Απόρρητο</value></data>
+  <data name="TrackerConnected" xml:space="preserve"><value>Συνδεδεμένο</value></data>
+  <data name="SettingsRememberSearches" xml:space="preserve"><value>Αποθήκευση πρόσφατων αναζητήσεων</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>Αδυναμία ενημέρωσης του αποθηκευμένου πρόσθετου. Ελέγξτε τον τοπικό χώρο αποθήκευσης και δοκιμάστε ξανά.</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Αντιστοιχίσεις</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>Προβολή πλέγματος</value></data>

@@ -572,7 +572,12 @@
   <data name="WindowsDisable" xml:space="preserve"><value>Desativar</value></data>
   <data name="WindowsEnable" xml:space="preserve"><value>Ativar</value></data>
   <data name="WindowsRepositories" xml:space="preserve"><value>Repositórios de plugins</value></data>
-  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Para instalar um repositório, abra Configurações → Fontes → Plugins.</value></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Para instalar um repositório, abra Configurações → Conexões → Fontes → Plugins.</value></data>
+  <data name="SettingsConnections" xml:space="preserve"><value>Conexões</value></data>
+  <data name="SettingsProfile" xml:space="preserve"><value>Perfil</value></data>
+  <data name="SettingsPrivacy" xml:space="preserve"><value>Privacidade</value></data>
+  <data name="TrackerConnected" xml:space="preserve"><value>Conectado</value></data>
+  <data name="SettingsRememberSearches" xml:space="preserve"><value>Lembrar buscas recentes</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>Não foi possível atualizar o complemento salvo. Verifique o armazenamento local e tente novamente.</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Correspondências</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>Exibição em grade</value></data>

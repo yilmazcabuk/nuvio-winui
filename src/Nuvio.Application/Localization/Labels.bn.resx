@@ -570,7 +570,12 @@
   <data name="WindowsDisable" xml:space="preserve"><value>নিষ্ক্রিয় করুন</value></data>
   <data name="WindowsEnable" xml:space="preserve"><value>সক্রিয় করুন</value></data>
   <data name="WindowsRepositories" xml:space="preserve"><value>প্লাগইন সংগ্রহশালা</value></data>
-  <data name="WindowsRepositoryHint" xml:space="preserve"><value>সংগ্রহশালা ইনস্টল করতে সেটিংস → সোর্স → প্লাগইন খুলুন।</value></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>সংগ্রহশালা ইনস্টল করতে সেটিংস → সংযোগ → সোর্স → প্লাগইন খুলুন।</value></data>
+  <data name="SettingsConnections" xml:space="preserve"><value>সংযোগ</value></data>
+  <data name="SettingsProfile" xml:space="preserve"><value>প্রোফাইল</value></data>
+  <data name="SettingsPrivacy" xml:space="preserve"><value>গোপনীয়তা</value></data>
+  <data name="TrackerConnected" xml:space="preserve"><value>সংযুক্ত</value></data>
+  <data name="SettingsRememberSearches" xml:space="preserve"><value>সাম্প্রতিক সার্চগুলো মনে রাখুন</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>সংরক্ষিত অ্যাড-অন আপডেট করা যায়নি। স্থানীয় স্টোরেজ পরীক্ষা করে আবার চেষ্টা করুন।</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>মিল</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>গ্রিড ভিউ</value></data>

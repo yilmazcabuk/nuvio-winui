@@ -22,9 +22,7 @@ public sealed partial class SettingsDialog
     public void SubmitSearch()
     {
         if (confirming || string.IsNullOrWhiteSpace(SearchText)) return;
-        if (ProfileActions.Visibility == Visibility.Visible)
-            ProfileActions.Children.OfType<Button>().First(button => button.Visibility == Visibility.Visible).Focus(FocusState.Keyboard);
-        else if (sectionLinks.Length > 0) Jump(sectionLinks[0], focus: true);
+        if (currentSection != null) Jump(currentSection, focus: true);
         else ClearSearch.Focus(FocusState.Keyboard);
     }
 
@@ -45,50 +43,53 @@ public sealed partial class SettingsDialog
             unfilteredSection = currentSection;
         }
         SearchText = text;
-        ApplySearch();
+        var clear = string.IsNullOrWhiteSpace(text);
+        ApplySearch(clear ? unfilteredSection : null);
+        if (clear && currentSection == unfilteredSection)
+            Preferences.ChangeView(null, unfilteredOffset, null, true);
     }
 
-    private void ApplySearch()
+    private void ApplySearch(ChoiceButton? preferred = null)
     {
         var ui = UiStrings.Current;
         var words = SearchText.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
         var filtering = words.Length != 0;
         searchTargets.Clear();
 
-        // Keep the original editors alive, including unsaved choices and disabled dependencies.
-        Session.Visibility = Show(!PreviewingChanges && Matches($"{ui[LabelKey.WindowsProfile]} {Session.Content}"));
-        Sync.Visibility = Show(!PreviewingChanges && canSync && Matches($"{ui[LabelKey.WindowsProfile]} {Sync.Content}"));
-        ArrangeProfileActions();
-        var profile = ProfileActions.Children.Any(action => action.Visibility == Visibility.Visible);
-        ProfileActions.Visibility = Show(profile);
-        ProfileSummary.Visibility = Show(profile || PreviewingChanges);
+        // All six pages stay mounted so filtering and navigation preserve the same draft.
         FilterCard(AppearanceSection, AppearanceCard);
         FilterCard(HomeSection, HomeCard);
-        FilterActions(ContinueWatchingSection, WatchStyles, [StyleCard, StyleWide, StylePoster]);
-        FilterCard(ContinueWatchingSection, WatchCard);
-        FilterCard(LibrarySection, LibraryCard);
-        FilterCard(SearchSection, SearchCard);
+        FilterActions(HomeSection, WatchStyles, [StyleCard, StyleWide, StylePoster], ContinueWatchingSection.Text);
+        FilterCard(HomeSection, WatchCard, ContinueWatchingSection.Text);
+        ContinueWatchingSection.Visibility = Show(WatchStyles.Visibility == Visibility.Visible || WatchCard.Visibility == Visibility.Visible);
         FilterCard(PlaybackSection, PlaybackCard);
-        foreach (var source in SourceActions.Children.OfType<Button>())
-        {
-            source.Visibility = Show(!PreviewingChanges &&
-                Matches($"{SourcesSection.Text} {source.Content} {AutomationProperties.GetHelpText(source)}"));
-            if (source.Visibility == Visibility.Visible) searchTargets.TryAdd(SourcesSection.Name, source);
-        }
-        SourceActions.Visibility = Show(searchTargets.ContainsKey(SourcesSection.Name));
+        LanguageHint.Visibility = LanguageChoicesGrid.Visibility;
+
+        var showSources = !PreviewingChanges && FilterRows(ConnectionsSection, SourceActions.Children, SourcesSection.Text);
+        SourceGroup.Visibility = SourceActions.Visibility = Show(showSources);
+        var service = !PreviewingChanges && Tracker.Child is Tracking.TrackingPanel panel
+            ? panel.FilterServices(labels => Matches($"{ConnectionsSection.Text} {TrackingSection.Text} {ui[LabelKey.SettingsTrackingServices]} {labels}"))
+            : null;
+        TrackingArea.Visibility = Show(service != null);
+        if (service != null) searchTargets.TryAdd(ConnectionsSection.Name, service);
+
+        var account = $"{ProfileSection.Text} {ui[LabelKey.WindowsProfile]}";
+        Session.Visibility = Show(!PreviewingChanges && Matches($"{account} {Session.Content}"));
+        Sync.Visibility = Show(!PreviewingChanges && canSync && Matches($"{account} {Sync.Content}"));
+        var profileAction = ProfileActions.Children.OfType<Button>().FirstOrDefault(button => button.Visibility == Visibility.Visible);
+        ProfileSummary.Visibility = Show(profileAction != null);
+        if (profileAction != null) searchTargets.TryAdd(ProfileSection.Name, profileAction);
+        FilterCard(ProfileSection, PrivacyCard, $"{PrivacySection.Text} {ui[LabelKey.ComposeNavSearch]} {ui[LabelKey.SettingsContentDiscoveryRecentSearches]}");
+        PrivacySection.Visibility = PrivacyCard.Visibility;
+
         if (PreviewingChanges)
         {
-            TrackingArea.Visibility = FileActions.Visibility = DeviceActions.Visibility = Visibility.Collapsed;
+            FileActions.Visibility = DeviceActions.Visibility = Visibility.Collapsed;
         }
         else
         {
-            if (Tracker.Child is FrameworkElement panel)
-            {
-                var providers = Enum.GetNames<Domain.Tracking.Tracker>().Select(panel.FindName).OfType<Button>().ToArray();
-                FilterActions(TrackingSection, TrackingArea, providers, UiStrings.Current[LabelKey.SettingsTrackingServices]);
-            }
-            FilterActions(ProfilePreferencesSection, FileActions, [ImportButton, ExportButton, ResetButton],
-                UiStrings.Current[LabelKey.SettingsFilesHint]);
+            FilterActions(ProfileSection, FileActions, [ImportButton, ExportButton, ResetButton],
+                $"{ProfilePreferencesSection.Text} {ui[LabelKey.SettingsFilesHint]}");
             // Index the destination's labels, never a profile name, identifier or diagnostic message.
             windowsTarget = FilterDevice(WindowsOptions, "Windows",
                 ("Tray", LabelKey.WindowsCloseToTray, $"tray {ui[LabelKey.WindowsTrayHint]}"),
@@ -106,24 +107,18 @@ public sealed partial class SettingsDialog
             DeviceActions.Visibility = Show(searchTargets.ContainsKey(DeviceSection.Name));
         }
 
-        foreach (var link in Links.Children.OfType<ChoiceButton>())
-        {
-            var header = (TextBlock)FindName((string)link.Tag);
-            link.Visibility = header.Visibility = Show(searchTargets.ContainsKey(header.Name));
-        }
-        RefreshSections();
+        foreach (var page in pages)
+            page.Link.Visibility = Show(searchTargets.ContainsKey(page.Heading.Name));
+        ArrangeGroups();
+        RefreshSections(preferred);
         NoResults.Text = ITitleBarSearch.NoResults;
-        var empty = filtering && !profile && sectionLinks.Length == 0;
+        var empty = filtering && sectionLinks.Length == 0;
         var announce = empty && NoResults.Visibility != Visibility.Visible;
         NoResults.Visibility = ClearSearch.Visibility = Show(empty);
         if (announce) FormFeedback.Announce(NoResults);
-        if (!filtering)
-        {
-            searchTargets.Clear();
-            Preferences.UpdateLayout();
-            if (unfilteredSection != null && sectionLinks.Contains(unfilteredSection)) MarkSection(unfilteredSection);
-        }
-        Preferences.ChangeView(null, filtering ? 0 : unfilteredOffset, null, true);
+        if (!filtering) searchTargets.Clear();
+        Preferences.UpdateLayout();
+        Preferences.ChangeView(null, 0, null, true);
 
         bool Matches(string labels) => words.All(word => CultureInfo.CurrentUICulture.CompareInfo.IndexOf(
             labels, word, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0);
@@ -141,10 +136,15 @@ public sealed partial class SettingsDialog
             return target.Name;
         }
 
-        void FilterCard(TextBlock section, Border card)
+        void FilterCard(TextBlock page, Border card, string group = "")
         {
-            // Multi-row cards interleave rows with dividers. Only show a divider between two matches.
-            IEnumerable<UIElement> rows = card.Child is StackPanel stack ? stack.Children : new[] { card.Child };
+            IEnumerable<UIElement> rows = card.Child is StackPanel panel ? panel.Children : new[] { card.Child };
+            card.Visibility = Show(FilterRows(page, rows, group));
+        }
+
+        bool FilterRows(TextBlock page, IEnumerable<UIElement> rows, string group)
+        {
+            // Multi-row cards interleave controls with dividers. Only divide visible matches.
             var any = false;
             Border? divider = null;
             foreach (var row in rows)
@@ -155,14 +155,20 @@ public sealed partial class SettingsDialog
                     divider = line;
                     continue;
                 }
-                var match = Matches($"{section.Text} {Labels(row)}");
-                row.Visibility = Show(match);
-                if (!match) continue;
+                if (row == LanguageChoicesGrid)
+                {
+                    row.Visibility = Show(FilterRows(page, LanguageChoicesGrid.Children, LanguageHint.Text));
+                }
+                else
+                {
+                    row.Visibility = Show(Matches($"{page.Text} {group} {Labels(row)}"));
+                    if (row.Visibility == Visibility.Visible) searchTargets.TryAdd(page.Name, row);
+                }
+                if (row.Visibility != Visibility.Visible) continue;
                 if (any && divider != null) divider.Visibility = Visibility.Visible;
                 any = true;
-                searchTargets.TryAdd(section.Name, row);
             }
-            card.Visibility = Show(any);
+            return any;
         }
 
         void FilterActions(TextBlock section, UIElement group, Button[] actions, string hint = "")
@@ -178,6 +184,7 @@ public sealed partial class SettingsDialog
     {
         TextBlock { Visibility: Visibility.Visible } label => label.Text,
         Panel panel => string.Join(' ', panel.Children.Select(Labels)),
+        Button { Content: SectionEntry entry } button => $"{entry.Label} {AutomationProperties.GetHelpText(button)}",
         Button { Content: string caption } => caption,
         Button { Content: UIElement visual } => Labels(visual),
         _ => ""

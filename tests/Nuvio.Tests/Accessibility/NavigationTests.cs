@@ -48,15 +48,29 @@ public sealed class NavigationTests
     }
 
     [Fact]
-    public void TrackingActionsKeepTheProfileAccentAndItsMatchingInkTogether()
+    public void CompactTrackingRowsKeepReadableLabelsAndDistinctAutomationIds()
     {
         var view = Read("Tracking/TrackingPanel");
+        var row = Assert.Single(view.Descendants(), item => item.Attribute(Xaml + "Key")?.Value == "ServiceRow");
+        var caption = Assert.Single(view.Descendants(), item => item.Attribute(Xaml + "Key")?.Value == "ServiceCaption");
+        var name = Assert.Single(caption.Descendants(), item => item.Attribute("Text")?.Value == "{Binding Name}");
+        Assert.Equal("Wrap", EffectiveValue(name, "TextWrapping"));
+        var inherited = new XElement("Button", new XAttribute("Style", row.Attribute("BasedOn")!.Value));
         foreach (var provider in new[] { "Trakt", "Simkl", "MdbList" })
         {
             var action = Control(view, provider);
-            Assert.Equal("{StaticResource Accent}", EffectiveValue(action, "Background"));
-            Assert.Equal("{StaticResource AccentForeground}", EffectiveValue(action, "Foreground"));
-            Assert.Equal("{StaticResource WrappedControlLabel}", EffectiveValue(action, "ContentTemplate"));
+            Assert.Equal("Button", action.Name.LocalName);
+            Assert.Equal(provider, action.Attribute("Tag")?.Value);
+            Assert.Equal("Tracker" + provider, action.Attribute("AutomationProperties.AutomationId")?.Value);
+            Assert.Equal("{StaticResource ServiceRow}", action.Attribute("Style")?.Value);
+            string? RowValue(string property) => action.Attribute(property)?.Value ??
+                row.Elements().SingleOrDefault(item => item.Attribute("Property")?.Value == property)?.Attribute("Value")?.Value ??
+                EffectiveValue(inherited, property);
+            Assert.Equal("{StaticResource ServiceCaption}", RowValue("ContentTemplate"));
+            Assert.Equal("58", RowValue("MinHeight"));
+            Assert.Equal("Transparent", RowValue("Background"));
+            Assert.Equal("{StaticResource PrimaryText}", EffectiveValue(name, "Foreground") ?? RowValue("Foreground"));
+            Assert.Equal("True", RowValue("UseSystemFocusVisuals"));
         }
     }
 

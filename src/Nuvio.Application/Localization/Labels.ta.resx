@@ -570,7 +570,12 @@
   <data name="WindowsDisable" xml:space="preserve"><value>முடக்கு</value></data>
   <data name="WindowsEnable" xml:space="preserve"><value>இயக்கு</value></data>
   <data name="WindowsRepositories" xml:space="preserve"><value>செருகுநிரல் களஞ்சியங்கள்</value></data>
-  <data name="WindowsRepositoryHint" xml:space="preserve"><value>களஞ்சியத்தை நிறுவ, அமைப்புகள் → ஆதாரங்கள் → செருகுநிரல்கள் என்பதைத் திறக்கவும்.</value></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>களஞ்சியத்தை நிறுவ, அமைப்புகள் → இணைப்புகள் → ஆதாரங்கள் → செருகுநிரல்கள் என்பதைத் திறக்கவும்.</value></data>
+  <data name="SettingsConnections" xml:space="preserve"><value>இணைப்புகள்</value></data>
+  <data name="SettingsProfile" xml:space="preserve"><value>சுயவிவரம்</value></data>
+  <data name="SettingsPrivacy" xml:space="preserve"><value>தனியுரிமை</value></data>
+  <data name="TrackerConnected" xml:space="preserve"><value>இணைக்கப்பட்டது</value></data>
+  <data name="SettingsRememberSearches" xml:space="preserve"><value>சமீபத்திய தேடல்களை நினைவில் கொள்</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>சேமித்த துணை நிரலைப் புதுப்பிக்க முடியவில்லை. உள்ளகச் சேமிப்பகத்தைச் சரிபார்த்து மீண்டும் முயலவும்.</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>பொருத்தங்கள்</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>கட்டக் காட்சி</value></data>

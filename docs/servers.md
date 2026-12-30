@@ -1,6 +1,6 @@
 # Media servers
 
-Open **Settings → Sources → Media servers**. You can also reach Media servers from **Library → More actions → Sources**. Choose Jellyfin, Emby, Plex or Silo and enter the HTTPS address of the server. Local test servers may use HTTP on loopback. Credentials in the address, query strings, fragments and cross-origin playback plans are refused.
+Open **Settings → Connections → Sources → Media servers**. You can also reach Media servers from **Library → More actions → Sources**. Choose Jellyfin, Emby, Plex or Silo and enter the HTTPS address of the server. Local test servers may use HTTP on loopback. Credentials in the address, query strings, fragments and cross-origin playback plans are refused.
 
 | Server | Sign-in | Playback reports |
 | --- | --- | --- |
