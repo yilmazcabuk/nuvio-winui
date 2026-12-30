@@ -11,9 +11,11 @@ public sealed partial class DetailsView
     private Storyboard? synopsisMotion, actionMotion;
     private bool metadataShown, actionsOpen;
 
-    private void SizeGradient(object sender, SizeChangedEventArgs args)
+    private void SizeGradient(object sender, SizeChangedEventArgs args) => PositionGradient();
+
+    private void PositionGradient()
     {
-        const double overlap = 200;
+        var overlap = Compact ? 200 : 100;
         Canvas.SetTop(SupplementGradient, Hero.ActualHeight - overlap);
         SupplementGradient.Width = Supplement.ActualWidth;
         SupplementGradient.Height = Supplement.ActualHeight + overlap;

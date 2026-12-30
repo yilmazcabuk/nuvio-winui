@@ -53,6 +53,9 @@ public sealed partial class DetailsView
             Check(height > 0 && view.Expand.Visibility == Visibility.Visible && width > 0,
                 $"Details starts with a trimmed synopsis and accessible Play action ({height}, {view.Expand.Visibility}, {width})");
             CheckGradient();
+            Check(view.Info.ActualWidth < view.ActualWidth * .56 &&
+                Math.Abs(view.Hero.ActualHeight - Canvas.GetTop(view.SupplementGradient) - 100) < 1,
+                "Cinematic movies keep the synopsis to one side and delay the fade into credits");
             DesignGallery.CheckHover(view.Expand, "Expand synopsis", Check);
             DesignGallery.CheckHover(view.More, "Closed movie actions", Check);
 

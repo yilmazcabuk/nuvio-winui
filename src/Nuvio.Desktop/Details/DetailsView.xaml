@@ -60,7 +60,7 @@
         <art:CoverImage x:Name="Backdrop" DecodeWidth="1920"/>
         <Border IsHitTestVisible="False">
             <Border.Background>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                <LinearGradientBrush x:Name="SideShade" StartPoint="0,0" EndPoint="1,0">
                     <GradientStop Offset="0" Color="#0D0D0D"/>
                     <GradientStop Offset="0.12" Color="#FA0D0D0D"/>
                     <GradientStop Offset="0.34" Color="#D10D0D0D"/>
@@ -72,7 +72,7 @@
         </Border>
         <Border IsHitTestVisible="False">
             <Border.Background>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                <LinearGradientBrush x:Name="BottomShade" StartPoint="0,0" EndPoint="0,1">
                     <GradientStop Offset="0.32" Color="#000D0D0D"/>
                     <GradientStop Offset="0.78" Color="#590D0D0D"/>
                     <GradientStop Offset="1" Color="#E60D0D0D"/>
@@ -83,7 +83,7 @@
             <Canvas IsHitTestVisible="False">
                 <Grid x:Name="SupplementGradient" Visibility="{Binding Visibility, ElementName=Supplement}">
                     <Grid.Background>
-                        <LinearGradientBrush MappingMode="Absolute" StartPoint="0,0" EndPoint="0,280">
+                        <LinearGradientBrush x:Name="SupplementFade" MappingMode="Absolute" StartPoint="0,0" EndPoint="0,280">
                             <GradientStop Offset="0" Color="#000E0F16"/>
                             <GradientStop Offset="0.18" Color="#100E0F16"/>
                             <GradientStop Offset="0.42" Color="#600E0F16"/>

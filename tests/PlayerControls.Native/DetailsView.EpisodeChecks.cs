@@ -51,6 +51,10 @@ public sealed partial class DetailsView
         view.UpdateLayout();
         var cinematicTop = Bounds(view.Cards).Top - Bounds(view.Hero).Top;
         var cinematicHeight = view.EpisodeGrid.MinItemHeight;
+        check(view.Hero.ActualHeight / view.PageScroll.ActualHeight is >= .66 and <= .70 &&
+            Canvas.GetTop(view.SupplementGradient) > view.PageScroll.ActualHeight * .50 &&
+            Bounds(pills[0]).Bottom - Bounds(view.Hero).Top < view.PageScroll.ActualHeight,
+            "Cinematic leaves the upper half free of the episode fade and the season picker in view");
         check(Bounds(pills[0]).Top >= Bounds(view.Section).Bottom && view.displayedRows[0].SummaryLines == 3,
             "Cinematic keeps seasons below the heading and three-line descriptions");
         var rows = view.displayedRows;
@@ -59,7 +63,8 @@ public sealed partial class DetailsView
         check(ReferenceEquals(rows, view.displayedRows) && view.CurrentSeason == 2 && view.Reveal.IsChecked == true &&
             view.displayedRows[0].SummaryLines == 1 && view.EpisodeGrid.MinItemHeight < cinematicHeight &&
             Bounds(view.Cards).Top - Bounds(view.Hero).Top < cinematicTop &&
-            Math.Abs(view.Hero.MinHeight - view.PageScroll.ActualHeight * .40) < 1,
+            Math.Abs(view.Hero.MinHeight - view.PageScroll.ActualHeight * .40) < 1 &&
+            Math.Abs(view.Hero.ActualHeight - Canvas.GetTop(view.SupplementGradient) - 200) < 1,
             "Switching to Compact lifts episodes and preserves the active season and spoiler choice");
         foreach (var width in new[] { 1268, 1024, 400 })
         {

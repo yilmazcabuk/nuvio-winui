@@ -256,6 +256,9 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
 
     private void ApplyLayoutPreset()
     {
+        BottomShade.StartPoint = new(0, Compact ? 0 : .2);
+        SupplementFade.EndPoint = new(0, Compact ? 280 : 160);
+        PositionGradient();
         Play.Style = Compact ? (Style)Resources["CompactPlay"] : DesignMetrics.Style("PrimaryButton");
         History.Style = Watched.Style = More.Style = (Style)Resources[Compact ? "CompactHeroAction" : "HeroAction"];
         if (SaveText.Visibility == Visibility.Collapsed) Save.Style = More.Style;
@@ -275,7 +278,10 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         var inset = DesignMetrics.PageGutter(width);
         double available = Math.Max(0, width - 2 * inset);
         Info.Margin = new Thickness(inset, 0, inset, Compact ? 12 : height < 500 || HasEpisodeSection ? 16 : 40);
-        Info.Width = Math.Min(available, 760 - inset - 32);
+        var infoLimit = Compact ? 760 - inset - 32 : Math.Clamp(width * .48, 560, 700);
+        Info.Width = Math.Min(available, infoLimit);
+        // Scale the shade with the copy on wide screens, keeping the far side of the artwork clear.
+        SideShade.EndPoint = new(Compact || width == 0 ? 1 : Math.Clamp((Info.Width + inset) * 1.8 / width, .7, 1), 0);
         TitleArtwork.Width = Info.Width * .74;
         TitleArtwork.Height = Math.Min(height < 460 ? 56 : Compact ? 80 : 120, TitleArtwork.Width / 3);
         ArrangeActions();
@@ -354,10 +360,19 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
     private void ViewportChanged(object sender, SizeChangedEventArgs args) => SizeHero(args.NewSize.Height);
 
     // These are minimums. A translated title, larger type or an expanded synopsis can grow the hero.
-    private void SizeHero(double height) =>
-        Hero.MinHeight = Compact
-            ? HasEpisodeSection ? Math.Min(320, height * .40) : height * .60
-            : HasEpisodeSection ? Math.Min(380, height * .49) : Math.Max(0, height - (CanReadDetails ? 82 : 0));
+    private void SizeHero(double height)
+    {
+        if (HasEpisodeSection)
+        {
+            // Leave room for the season picker and the first row, even on shorter displays.
+            Hero.MinHeight = Compact ? Math.Min(320, height * .40)
+                : Math.Clamp(height - 200, height * .50, height * .68);
+        }
+        else
+        {
+            Hero.MinHeight = Compact ? height * .60 : Math.Max(0, height - (CanReadDetails ? 82 : 0));
+        }
+    }
 
     private void RefreshExpandButton() =>
         Expand.Visibility = _expanded || Synopsis.IsTextTrimmed ? Visibility.Visible : Visibility.Collapsed;

@@ -335,7 +335,7 @@
                             </LinearGradientBrush>
                         </Rectangle.Fill>
                     </Rectangle>
-                    <Rectangle Height="160" VerticalAlignment="Top">
+                    <Rectangle x:Name="ArtworkTopShade" Height="160" VerticalAlignment="Top">
                         <Rectangle.Fill>
                             <LinearGradientBrush EndPoint="0,1">
                                 <GradientStop Color="#D10D0D0F" Offset="0"/>

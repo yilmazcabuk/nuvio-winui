@@ -192,6 +192,7 @@ public sealed partial class HomeView
         var previousWidth = double.PositiveInfinity;
         foreach (var layout in new[] { HomeLayout.Cinematic, HomeLayout.Balanced, HomeLayout.Compact })
         {
+            double Top(FrameworkElement element) => element.TransformToVisual(Hero).TransformPoint(default).Y;
             Width = 1200;
             Height = 780;
             await profile.Settings.SaveAsync(original with { HomeLayout = layout });
@@ -205,10 +206,22 @@ public sealed partial class HomeView
             previousHeight = Hero.ActualHeight;
             previousWidth = poster.ActualWidth;
 
+            if (layout == HomeLayout.Cinematic)
+            {
+                var available = Front.ActualWidth - (UsesSidebar ? SidebarWidth : 0);
+                check(Hero.ActualHeight / Front.ActualHeight is >= .88 and <= .90 &&
+                    Top(shelf) < Front.ActualHeight && HeroInfo.MaxWidth / available is >= .44 and <= .46 &&
+                    Synopsis.MaxLines == 2 && FeatureExtras.ActualHeight < 4 * Synopsis.LineHeight,
+                    "Cinematic keeps the first shelf heading visible and the summary in the lower left");
+                // Measure horizontal coverage of a 16:9 backdrop after scaling to fill the artwork.
+                var coverage = Artwork.ActualWidth / (Artwork.ActualHeight * 16 / 9);
+                check(coverage >= .88 && ArtworkTopShade.ActualHeight <= 100 && ArtworkFade.ActualHeight <= 150,
+                    $"Cinematic preserves at least 88% of the photo width with shorter fades ({coverage:P1})");
+            }
+
             Width = 541;
             Height = 339;
             UpdateLayout();
-            double Top(FrameworkElement element) => element.TransformToVisual(Hero).TransformPoint(default).Y;
             check(Top(Heading) >= HeaderHeight && Top(ViewDetails) + ViewDetails.ActualHeight <= Top(CompactPager) &&
                 Top(CompactPager) + CompactPager.ActualHeight <= Height,
                 $"{layout} keeps title, actions and the pager clear of one another at snapped size");

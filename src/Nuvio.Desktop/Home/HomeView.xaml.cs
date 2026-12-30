@@ -28,6 +28,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
     public string SearchText => model.SearchText;
     private readonly WindowsSettingsPicker settingsPicker;
     private CompositionPropertySet? feedMotion;
+    private double artworkOverlap;
     private Task<ContentDialogResult>? openDialog;
 
     internal Task DialogClosed => openDialog ?? Task.CompletedTask;
@@ -283,6 +284,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         var dense = layout == HomeLayout.Compact;
         var cinematic = layout == HomeLayout.Cinematic;
         var shortWindow = height < 460;
+        var cinemaDesktop = cinematic && !singleLocal && !shortWindow && content >= 960;
         // Reserve the compact controls and their bottom margin in the minimum hero
         // height. Ease the action inset back to normal as the full pager gains room.
         var pagerRow = pagerHeight + CompactPager.Margin.Bottom;
@@ -295,6 +297,8 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         // A lone local video has no catalog summary, so keep its resume action near the top.
         var ideal = layout switch
         {
+            // Leave the first shelf heading visible even on a short desktop display.
+            HomeLayout.Cinematic when cinemaDesktop => Math.Min(height * .89, height - 54),
             HomeLayout.Cinematic => Math.Max(418 + pagerSpace, height * .80),
             HomeLayout.Compact => Math.Max(220 + pagerSpace, height * .30),
             _ => Math.Max(322 + pagerSpace, height * .50)
@@ -302,11 +306,14 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         if (singleLocal) ideal = Math.Min(ideal, width < 650 ? 366 : 310);
         Hero.MinHeight = shortWindow ? Math.Min(ideal, Math.Max(278, height - 4)) : ideal;
         var bottom = shortWindow || dense ? 16 : cinematic ? 40 + 152 * wide : 24;
+        if (cinemaDesktop) bottom = 24 + 20 * wide;
         HeroInfo.Margin = new Thickness(rail + inset, UsesSidebar ? 16 : HeaderHeight + 12, 32, bottom + pagerSpace);
-        HeroInfo.MaxWidth = Math.Min(Math.Max(0, content - inset - 32) * (singleLocal || content < 650 ? 1 : .58), 760);
+        var copyWidth = Math.Max(0, content - inset - 32) * (singleLocal || content < 650 ? 1 : .58);
+        if (cinemaDesktop) copyWidth = Math.Max(local ? 500 : 0, content * .45);
+        HeroInfo.MaxWidth = Math.Min(copyWidth, 760);
         var stacked = local && HeroInfo.MaxWidth < 500 && (!shortWindow || pagerSpace == 0);
         FeaturedActions.Orientation = stacked ? Orientation.Vertical : Orientation.Horizontal;
-        FeaturedActions.Margin = new Thickness(0, shortWindow || dense ? 12 : cinematic ? 24 : 16, 0, 0);
+        FeaturedActions.Margin = new Thickness(0, shortWindow || dense ? 12 : cinematic && !cinemaDesktop ? 24 : 16, 0, 0);
         // In short windows the pager leaves room for just one row of actions.
         var inline = local && !stacked;
         var compactDetails = inline && HeroInfo.MaxWidth < 500;
@@ -325,11 +332,10 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         PlayLocal.MaxWidth = inline ? Math.Max(0, HeroInfo.MaxWidth - ViewDetails.MaxWidth - FeaturedActions.Spacing) : HeroInfo.MaxWidth;
         FeatureExtras.Visibility = shortWindow ? Visibility.Collapsed : Visibility.Visible;
         FeatureMetadata.Margin = new Thickness(0, dense ? 6 : cinematic ? 12 : 8, 0, 0);
-        FeatureSummary.Margin = new Thickness(0, dense ? 6 : cinematic ? 16 : 8, 0, 0);
-        // Reserve room for late metadata. Compact shows a single preview line and can
-        // grow by one status row. Local videos have no provider metadata to wait for.
-        Synopsis.MaxLines = dense ? 1 : cinematic ? 4 : 3;
-        FeatureExtras.Height = local || dense ? double.NaN : Synopsis.LineHeight * Synopsis.MaxLines;
+        FeatureSummary.Margin = new Thickness(0, dense ? 6 : cinematic && !cinemaDesktop ? 16 : 8, 0, 0);
+        // Short previews grow with their content. Reserve space for late metadata on longer ones.
+        Synopsis.MaxLines = dense ? 1 : cinemaDesktop ? 2 : cinematic ? 4 : 3;
+        FeatureExtras.Height = local || Synopsis.MaxLines <= 2 ? double.NaN : Synopsis.LineHeight * Synopsis.MaxLines;
         TitleArtwork.Width = HeroInfo.MaxWidth * .74;
         TitleArtwork.MaxHeight = dense ? 44 : shortWindow ? 56 : cinematic ? 120 : 84;
         Heading.FontSize = shortWindow ? 26 : Math.Clamp(content * .055, 30,
@@ -339,7 +345,11 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         ResizeWelcome(width, height, rail, shortWindow);
         Dots.Margin = new Thickness(0, 0, inset - 4, dense ? 16 : cinematic ? 32 : 24);
         Alert.Margin = new Thickness(rail + gutter, UsesSidebar ? 16 : 72, gutter, 16);
-        ArtworkFade.Height = dense ? 160 : cinematic ? 300 : 230;
+        ArtworkTopShade.Height = cinemaDesktop ? 100 : 160;
+        ArtworkFade.Height = dense ? 160 : cinemaDesktop ? 150 : cinematic ? 300 : 230;
+        // UniformToFill also scales the photo to cover the overlap beneath the shelf.
+        // Limit it on a tall cinematic banner to keep more of the landscape in view.
+        artworkOverlap = cinemaDesktop ? 56 : ArtworkFade.Height * .6;
         FitArtwork();
     }
 
@@ -352,7 +362,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
     private void FitArtwork()
     {
         // Fade into the first shelf, keeping later shelves clear of the artwork.
-        Artwork.Height = Hero.ActualHeight + ArtworkFade.Height * .6 - Artwork.Margin.Top;
+        Artwork.Height = Hero.ActualHeight + artworkOverlap - Artwork.Margin.Top;
         UpdateArtworkMotion();
         UpdatePagerVisibility();
     }

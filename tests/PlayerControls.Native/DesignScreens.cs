@@ -73,6 +73,8 @@ internal static class DesignScreens
                 root.Children.Add(details);
                 await Check(() => ((Button)details.FindName("TrailerToggle")).ActualWidth > 0, $"Offline {type} trailer is visible");
                 await Capture("trailer-" + type, root);
+                details.ApplyPreferences(new(DetailsLayout: DetailsLayout.Cinematic));
+                await Capture("cinematic-" + type, root);
             }
         }
         finally
