@@ -1,7 +1,6 @@
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Nuvio.Application.Alignment;
-using Nuvio.Application.Party;
 using Nuvio.Application.Playback;
 using Nuvio.Application.Player;
 using Nuvio.Application.Player.Controls;
@@ -19,7 +18,6 @@ internal sealed class PlaybackHost
 {
     private readonly PlaybackCoordinator coordinator;
     private readonly TrackingService? tracking;
-    private readonly PartyService? party;
     private readonly ServerPlayback? server;
     private readonly AppWindow? window;
     private readonly SubtitleAlignment? alignment;
@@ -50,7 +48,7 @@ internal sealed class PlaybackHost
     public IReadOnlyList<PlayerChapter> Chapters { get; set; } = [];
     public PlayerSkip? Skip { get; set; }
 
-    public PlaybackHost(PlaybackCoordinator coordinator, TrackingService? tracking = null, PartyService? party = null,
+    public PlaybackHost(PlaybackCoordinator coordinator, TrackingService? tracking = null,
         ServerPlayback? server = null, AppWindow? window = null, SubtitleAlignment? alignment = null,
         PlaybackSubtitles? subtitles = null)
     {
@@ -60,7 +58,6 @@ internal sealed class PlaybackHost
         this.subtitles = subtitles;
         this.server = server;
         this.tracking = server == null ? tracking : null;
-        this.party = server == null ? party : null;
         checkpoint.Tick += OnCheckpoint;
     }
 
@@ -77,7 +74,6 @@ internal sealed class PlaybackHost
         if (CanChangeSource) view.EnableChangeSource(() => ChangeSource?.Invoke());
         if (LoadStreamsAsync != null && PlayStream != null)
             view.EnableStreams(LoadStreamsAsync, PlayStream, CanPlayNext);
-        if (party != null) view.EnableParty(party, request.Session);
         view.BackRequested += (_, _) => Back?.Invoke();
         view.FullscreenRequested += (_, _) => ToggleFullscreen?.Invoke();
         view.Paused += OnCheckpoint;

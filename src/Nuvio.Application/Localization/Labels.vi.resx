@@ -677,4 +677,8 @@
   <data name="StreamsBrazilianDub" xml:space="preserve"><value>Lồng tiếng Brazil</value></data>
   <data name="StreamsDubbed" xml:space="preserve"><value>Lồng tiếng</value></data>
   <data name="StreamsProviderFlags" xml:space="preserve"><value>Cờ quốc gia do nhà cung cấp ghi</value></data>
+  <data name="PartyReady" xml:space="preserve"><value>Sẵn sàng</value></data>
+  <data name="PartyBuffering" xml:space="preserve"><value>Đang tải…</value></data>
+  <data name="PartyCompanion" xml:space="preserve"><value>Đồng hành</value></data>
+  <data name="PartyChatRetrying" xml:space="preserve"><value>Không thể trò chuyện. Đang thử lại…</value></data>
 </root>

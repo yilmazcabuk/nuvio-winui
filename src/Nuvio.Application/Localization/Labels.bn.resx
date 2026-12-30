@@ -677,4 +677,8 @@
   <data name="StreamsBrazilianDub" xml:space="preserve"><value>ব্রাজিলীয় পর্তুগিজ ডাব</value></data>
   <data name="StreamsDubbed" xml:space="preserve"><value>ডাব করা</value></data>
   <data name="StreamsProviderFlags" xml:space="preserve"><value>সরবরাহকারীর দেওয়া দেশের পতাকা</value></data>
+  <data name="PartyReady" xml:space="preserve"><value>প্রস্তুত</value></data>
+  <data name="PartyBuffering" xml:space="preserve"><value>বাফার হচ্ছে…</value></data>
+  <data name="PartyCompanion" xml:space="preserve"><value>সঙ্গী</value></data>
+  <data name="PartyChatRetrying" xml:space="preserve"><value>চ্যাট করা যাচ্ছে না। আবার চেষ্টা করা হচ্ছে…</value></data>
 </root>

@@ -11,24 +11,25 @@ public sealed partial class PartySession : IAsyncDisposable
     private readonly TimeProvider clock;
     private readonly Action<CancellationToken> guard;
     private readonly Func<CancellationToken, Task> verify;
-    private readonly IVideoPlayer? player;
+    private IVideoPlayer? player;
     private readonly Func<IPartyAudio>? audio;
     private readonly CancellationTokenSource lifetime = new();
     private readonly SemaphoreSlim gate = new(1, 1);
     private long offset;
     private long cursor;
+    private long retryChatAt;
+    private int chatGeneration;
     private Guid? retryId;
     private string? retryText;
-    private bool nudging;
-    private double speed = 1;
     private long Now => clock.GetUtcNow().ToUnixTimeMilliseconds();
     public long RoomTime => Now + offset;
     public PartyMedia? Media { get; }
     public PartySnapshot? Snapshot { get; private set; }
     public bool Connected { get; private set; }
-    public bool IsCompanion => player == null;
+    public bool IsCompanion { get; }
     public bool CanControl => Connected && Snapshot?.CanControl == true;
     public PartyMessage[] Chat { get; private set; } = [];
+    public bool ChatUnavailable { get; private set; }
 
     internal PartySession(IPartyRemote remote, PartyIdentity identity, TimeProvider clock, Action<CancellationToken> guard,
         Func<CancellationToken, Task> verify, PartyMedia? media, IVideoPlayer? player, Func<IPartyAudio>? audio)
@@ -39,17 +40,20 @@ public sealed partial class PartySession : IAsyncDisposable
         this.guard = guard;
         this.verify = verify;
         this.player = player;
+        IsCompanion = player == null;
         this.audio = audio;
         Media = media;
     }
 
     public Task CreateAsync() => RunAsync(async ct =>
     {
-        if (Snapshot != null || Media == null || player?.Snapshot is not { IsReady: true } local)
+        if (Snapshot != null || Media == null || player?.Snapshot.IsReady != true)
             throw new PartyException("Open a catalog title first.");
         await verify(ct);
         var start = Now;
         SetClock(await remote.ClockAsync(ct), start);
+        if (player?.Snapshot is not { IsReady: true, Error: null } local)
+            throw new PartyException("Open a catalog title first.");
         var state = new PartyPlayback(1, local.IsPaused, (long)local.Position.TotalMilliseconds, RoomTime, MediaKey: Media.Key);
         await ChangeAsync(new(RoomAction.Create, identity, Media: Media, Playback: state), ct);
     });
@@ -67,18 +71,15 @@ public sealed partial class PartySession : IAsyncDisposable
         await ChangeAsync(new(RoomAction.Join, identity, Code: code), ct);
     });
 
-    public Task RefreshAsync() => RunAsync(async ct =>
+    public async Task RefreshAsync()
     {
-        var room = RoomId;
-        await ChangeAsync(new(RoomAction.Heartbeat, identity, room), ct);
-        var rows = await remote.MessagesAsync(room, identity.DeviceId, cursor, ct);
-        guard(ct);
-        if (rows.Length != 0)
+        await RunAsync(async ct =>
         {
-            Merge(rows);
-            cursor = Math.Max(cursor, rows.Max(row => row.Id));
-        }
-    });
+            RefreshRequested = false;
+            await ChangeAsync(new(RoomAction.Heartbeat, identity, RoomId), ct);
+        });
+        await RefreshChatAsync();
+    }
 
     public Task SetHostOnlyAsync(bool value) => RunAsync(ct =>
         ChangeAsync(new(RoomAction.HostOnly, identity, RequireHost(), HostOnly: value), ct));
@@ -91,24 +92,68 @@ public sealed partial class PartySession : IAsyncDisposable
         return ChangeAsync(new(RoomAction.Remove, identity, room, RemoveMember: member), ct);
     });
 
-    public Task LeaveAsync(bool end = false) => RunAsync(async ct =>
+    public Task LeaveAsync(bool end = false)
     {
-        var room = end ? RequireHost() : RoomId;
-        var result = await remote.UpdateRoomAsync(new(end ? RoomAction.End : RoomAction.Leave, identity, room), ct);
-        ThrowError(result.Error);
-        Reset();
-    });
+        // A confirmed exit silences the microphone even if a prior request still owns the gate.
+        StopVoice();
+        return RunAsync(async ct =>
+        {
+            var room = end ? RequireHost() : RoomId;
+            var result = await remote.UpdateRoomAsync(new(end ? RoomAction.End : RoomAction.Leave, identity, room), ct);
+            ThrowError(result.Error);
+            Reset();
+        });
+    }
 
     public Task SendAsync(string message) => RunAsync(async ct =>
     {
         var text = message.Trim();
         if (text.Length is 0 or > 500) throw new PartyException("Write a message of up to 500 characters.");
         if (retryText != text) (retryId, retryText) = (Guid.NewGuid(), text);
-        var row = await remote.SendMessageAsync(RoomId, identity.DeviceId, text, retryId!.Value, ct);
+        PartyMessage row;
+        try { row = await remote.SendMessageAsync(RoomId, identity.DeviceId, text, retryId!.Value, ct); }
+        catch (AccountException error) when (!error.ProfileRetired)
+        {
+            guard(ct);
+            throw new PartyException(error.Message);
+        }
         guard(ct);
         Merge([row]);
         retryText = null;
     });
+
+    private async Task RefreshChatAsync()
+    {
+        if (Snapshot?.Party is not { } room || Now < retryChatAt) return;
+        var generation = chatGeneration;
+        var ct = lifetime.Token;
+        PartyMessage[] rows;
+        try { rows = await remote.MessagesAsync(room.Id, identity.DeviceId, cursor, ct); }
+        catch (Exception error) when (error is AccountException or PartyException)
+        {
+            await RunAsync(_ =>
+            {
+                if (generation != chatGeneration) return Task.CompletedTask;
+                if (error is PartyException { Closed: true } or AccountException { ProfileRetired: true })
+                    return Task.FromException(error);
+                ChatUnavailable = true;
+                retryChatAt = Now + 4000;
+                return Task.CompletedTask;
+            });
+            return;
+        }
+        await RunAsync(_ =>
+        {
+            if (generation != chatGeneration) return Task.CompletedTask;
+            ChatUnavailable = false;
+            if (rows.Length > 0)
+            {
+                Merge(rows);
+                cursor = Math.Max(cursor, rows.Max(row => row.Id));
+            }
+            return Task.CompletedTask;
+        });
+    }
 
     // A POST can return a newer row before the previous GET catches up. Only a GET advances the cursor.
     private void Merge(PartyMessage[] rows) => Chat = Chat.Concat(rows).DistinctBy(m => m.Id)
@@ -130,9 +175,8 @@ public sealed partial class PartySession : IAsyncDisposable
         }
         catch (AccountException error)
         {
-            StopVoice();
-            Connected = false;
             if (error.ProfileRetired) Reset();
+            else Disconnect();
             throw new PartyException(error.Message, error.ProfileRetired);
         }
         catch (PartyException error)
@@ -172,12 +216,16 @@ public sealed partial class PartySession : IAsyncDisposable
         var previous = Snapshot?.Party;
         if (room.Playback != null && !room.Playback.ValidFor(room.Media.Key))
             throw new PartyException("The room returned an invalid playback state.");
+        // A heartbeat is authoritative on equal sequences (older servers allow simultaneous writers).
         if (previous?.Media.Key == room.Media.Key && previous.Playback != null &&
-            room.Playback?.IsNewerThan(previous.Playback) != true)
+            (room.Playback == null || room.Playback.Seq < previous.Playback.Seq))
             room = room with { Playback = previous.Playback };
         SetClock(response.ServerTimeMs, start);
+        var recovered = !Connected;
+        if (previous == null) ResetPlayerTracking();
         Snapshot = response with { Party = room };
         Connected = true;
+        if (recovered || previous?.Playback != room.Playback) Follow(force: true);
     }
 
     private static void ThrowError(string? error)
@@ -195,15 +243,25 @@ public sealed partial class PartySession : IAsyncDisposable
         };
     }
 
+    private void Disconnect()
+    {
+        Connected = false;
+        StopVoice();
+        StopRealtime();
+        RestorePlayerRate();
+    }
+
     private void Reset()
     {
-        StopVoice();
+        Disconnect();
         Snapshot = null;
         Chat = [];
+        backoff = 0;
+        chatGeneration++;
+        ChatUnavailable = false;
+        retryChatAt = 0;
         cursor = 0;
         retryText = null;
-        Connected = false;
-        SetRate(1);
     }
 
     public async ValueTask DisposeAsync()

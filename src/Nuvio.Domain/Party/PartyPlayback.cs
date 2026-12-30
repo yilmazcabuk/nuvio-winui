@@ -10,9 +10,8 @@ public sealed record PartyPlayback(long Seq, bool Paused, long PositionMs, long 
         (MediaKey == null || MediaKey == key) && Rate is >= 0.25 and <= 4 && At is > 0 and < 253402300800000 &&
         Seq is >= 0 and < long.MaxValue && PositionMs is >= 0 and <= 31536000000;
 
-    public bool IsNewerThan(PartyPlayback? previous) =>
-        previous == null || Seq > previous.Seq || Seq == previous.Seq &&
-        string.CompareOrdinal(MemberId?.ToString(), previous.MemberId?.ToString()) > 0;
+    // Room revisions are assigned by the server. Member IDs identify authors, never write order.
+    public bool IsNewerThan(PartyPlayback? previous) => previous == null || Seq > previous.Seq;
 
     public long Position(long now, long duration = 0)
     {

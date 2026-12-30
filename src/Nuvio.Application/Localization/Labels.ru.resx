@@ -681,4 +681,8 @@
   <data name="StreamsBrazilianDub" xml:space="preserve"><value>Бразильский дубляж</value></data>
   <data name="StreamsDubbed" xml:space="preserve"><value>Дубляж</value></data>
   <data name="StreamsProviderFlags" xml:space="preserve"><value>Флаги стран от поставщика</value></data>
+  <data name="PartyReady" xml:space="preserve"><value>Готово</value></data>
+  <data name="PartyBuffering" xml:space="preserve"><value>Буферизация…</value></data>
+  <data name="PartyCompanion" xml:space="preserve"><value>Спутник</value></data>
+  <data name="PartyChatRetrying" xml:space="preserve"><value>Чат недоступен. Повторная попытка…</value></data>
 </root>

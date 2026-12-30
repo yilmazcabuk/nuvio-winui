@@ -25,13 +25,14 @@ public sealed class PartySyncTests
     }
 
     [Fact]
-    public void PlaybackClampsToDurationAndBreaksEqualSequenceTiesByMember()
+    public void PlaybackClampsToDurationAndOnlyANewerRevisionSupersedesTheCurrentState()
     {
         Assert.Equal(10_000, State.Position(4_000));
         Assert.Equal(12_000, State.Position(20_000, 12_000));
         Assert.Equal(13_000, (State with { Rate = 1.5 }).Position(7_000));
         Assert.False(State.IsNewerThan(State));
-        Assert.True((State with { MemberId = Guid.NewGuid() }).IsNewerThan(State));
+        Assert.False((State with { MemberId = Guid.NewGuid() }).IsNewerThan(State));
+        Assert.True((State with { Seq = 6 }).IsNewerThan(State));
         Assert.False((State with { Seq = 4 }).IsNewerThan(State));
         Assert.False((State with { Rate = double.NaN }).ValidFor("movie|tt1||"));
         Assert.False(State.ValidFor("movie|tt2||"));

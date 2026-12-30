@@ -8,16 +8,29 @@ using Nuvio.Domain.Party;
 
 namespace Nuvio.Desktop.Player;
 
+// The panel owns the heartbeat timer even while its dialog is closed.
+internal sealed record SuspendedParty(PartySession Session, PartyPanel Panel);
+
 public sealed partial class PlayerView
 {
     private PartySession? party;
     private PartyPanel? partyPanel;
     private ContentDialog? partyDialog;
 
-    internal void EnableParty(PartyService service, PlaybackSession session)
+    internal void EnableParty(PartyService service, PlaybackSession session, SuspendedParty? suspended = null)
     {
-        if (PartyMedia.From(session) == null) return;
-        party = service.Open(session, _player);
+        if (suspended != null && suspended.Session.TryResumePlayer(session, _player))
+        {
+            party = suspended.Session;
+            partyPanel = suspended.Panel;
+            partyPanel.MicrophoneChanged += ShowMicrophone;
+        }
+        else
+        {
+            suspended?.Panel.Detach();
+            if (PartyMedia.From(session) == null) return;
+            party = service.Open(session, _player);
+        }
         WatchParty.Visibility = Visibility.Visible;
     }
 
@@ -27,7 +40,7 @@ public sealed partial class PlayerView
         if (partyPanel == null)
         {
             partyPanel = new PartyPanel(party);
-            partyPanel.MicrophoneChanged += active => LiveMic.Visibility = VisibleWhen(active);
+            partyPanel.MicrophoneChanged += ShowMicrophone;
         }
         var styles = Microsoft.UI.Xaml.Application.Current.Resources;
         partyDialog = new ContentDialog
@@ -43,11 +56,13 @@ public sealed partial class PlayerView
         finally
         {
             // The panel and room outlive the dialog, but a destructive prompt belongs to this opening.
-            partyPanel.CancelConfirmation();
+            partyPanel?.CancelConfirmation();
             partyDialog.Content = null;
             partyDialog = null;
         }
     }
+
+    private void ShowMicrophone(bool active) => LiveMic.Visibility = VisibleWhen(active);
 
     private void MutePartyMic(object sender, RoutedEventArgs args) => partyPanel?.MuteMic();
 
@@ -59,10 +74,38 @@ public sealed partial class PlayerView
         return true;
     }
 
+    private void SuspendParty()
+    {
+        if (party?.Snapshot == null || partyPanel == null)
+        {
+            CloseParty();
+            return;
+        }
+        party.SuspendPlayer();
+        partyPanel.PlayerSuspended();
+        partyPanel.CancelConfirmation();
+        partyDialog?.Hide();
+    }
+
+    internal SuspendedParty? TakeParty()
+    {
+        if (party?.Snapshot == null || partyPanel == null) return null;
+        SuspendParty();
+        partyPanel.MicrophoneChanged -= ShowMicrophone;
+        var suspended = new SuspendedParty(party, partyPanel);
+        party = null;
+        partyPanel = null;
+        return suspended;
+    }
+
     private void CloseParty()
     {
         partyDialog?.Hide();
-        if (partyPanel != null) partyPanel.Detach();
+        if (partyPanel != null)
+        {
+            partyPanel.MicrophoneChanged -= ShowMicrophone;
+            partyPanel.Detach();
+        }
         else if (party != null) _ = party.DisposeAsync();
     }
 }

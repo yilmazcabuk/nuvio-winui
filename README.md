@@ -79,7 +79,7 @@ Enabled providers can receive search terms, catalog requests and IDs for the tit
 - **Media servers** supports direct playback from [Jellyfin, Emby, Plex and Silo](docs/servers.md). **Cloud library** connects to [TorBox or Premiumize](docs/cloud.md). Connecting an account leaves cached-link resolution off until you enable it.
 - **Downloads** manages [direct transfers, torrents and Usenet](docs/transfers.md). Use the download button beside a direct stream or add a source from Downloads. Torrent transfers require explicit consent and can expose your IP to peers.
 - **Settings → Tracking** links [Trakt, Simkl or MDBList](docs/tracking.md). Choose the source shown on Home separately from sharing playback activity.
-- **Watch party** appears for [compatible native servers](docs/party.md). Start or join from the catalog player. Open the profile menu to join as a companion. Voice starts muted.
+- **Watch party** appears for [compatible native servers](docs/party.md). Start or join from the catalog player, or join as a companion from the profile menu. See who is ready or buffering and switch streams for the same episode without leaving. Voice starts muted and requires a new opt-in after switching streams.
 
 ### Try the offline fixtures
 

@@ -7,6 +7,8 @@
     <StackPanel Spacing="{StaticResource SpaceM}">
         <TextBlock x:Name="Heading" Text="{loc:Label Key=PartyTitle}" Style="{StaticResource DialogHeading}"/>
         <TextBlock x:Name="Notice" Style="{StaticResource BodyText}" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite"/>
+        <Button x:Name="LiveMute" Content="{loc:Label Key=WindowsMuteMic}" Click="StopMic"
+                Style="{StaticResource WrappedDialogAction}" Visibility="Collapsed" AutomationProperties.AutomationId="PartyMute"/>
         <ContentControl x:Name="Controls" HorizontalContentAlignment="Stretch">
             <StackPanel Spacing="{StaticResource SpaceM}">
                 <StackPanel x:Name="Entry" Spacing="{StaticResource SpaceM}">
@@ -25,7 +27,7 @@
                                        FontFamily="{StaticResource DisplayFace}" FontSize="{StaticResource UtilityTitleSize}"
                                        TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
                             <TextBlock x:Name="RoomTitle" Style="{StaticResource FieldLabel}"/>
-                            <TextBlock x:Name="Members" Style="{StaticResource SecondaryBody}"/>
+                            <TextBlock x:Name="Members" Style="{StaticResource SecondaryBody}" AutomationProperties.AutomationId="PartyMembers"/>
                             <TextBlock x:Name="Access" Style="{StaticResource SecondaryBody}"/>
                         </StackPanel>
                     </Border>
@@ -61,6 +63,8 @@
                         </StackPanel>
                     </StackPanel>
                     <TextBlock Text="{loc:Label Key=PartyTabChat}" Style="{StaticResource GroupHeading}"/>
+                    <TextBlock x:Name="ChatStatus" Text="{loc:Label Key=PartyChatRetrying}" Visibility="Collapsed"
+                               AutomationProperties.LiveSetting="Polite" Style="{StaticResource SecondaryBody}"/>
                     <ScrollViewer x:Name="ChatScroll" MaxHeight="176" ViewChanged="ReadChat">
                         <TextBlock x:Name="Chat" IsTextSelectionEnabled="True" Style="{StaticResource BodyText}"
                                    AutomationProperties.AutomationId="PartyChat"/>

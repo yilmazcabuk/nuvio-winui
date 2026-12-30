@@ -677,4 +677,8 @@
   <data name="StreamsBrazilianDub" xml:space="preserve"><value>பிரேசிலிய போர்த்துகீசியக் குரலாக்கம்</value></data>
   <data name="StreamsDubbed" xml:space="preserve"><value>மொழிமாற்றம்</value></data>
   <data name="StreamsProviderFlags" xml:space="preserve"><value>வழங்குநர் குறிப்பிட்ட நாட்டுக் கொடிகள்</value></data>
+  <data name="PartyReady" xml:space="preserve"><value>தயார்</value></data>
+  <data name="PartyBuffering" xml:space="preserve"><value>தரவு ஏற்றப்படுகிறது…</value></data>
+  <data name="PartyCompanion" xml:space="preserve"><value>துணை</value></data>
+  <data name="PartyChatRetrying" xml:space="preserve"><value>அரட்டை கிடைக்கவில்லை. மீண்டும் முயற்சிக்கிறது…</value></data>
 </root>

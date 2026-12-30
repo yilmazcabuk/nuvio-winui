@@ -677,4 +677,8 @@
   <data name="StreamsBrazilianDub" xml:space="preserve"><value>巴西葡萄牙語配音</value></data>
   <data name="StreamsDubbed" xml:space="preserve"><value>配音</value></data>
   <data name="StreamsProviderFlags" xml:space="preserve"><value>供應商標示的國旗</value></data>
+  <data name="PartyReady" xml:space="preserve"><value>已就緒</value></data>
+  <data name="PartyBuffering" xml:space="preserve"><value>正在緩衝…</value></data>
+  <data name="PartyCompanion" xml:space="preserve"><value>陪伴模式</value></data>
+  <data name="PartyChatRetrying" xml:space="preserve"><value>無法聊天。正在重試…</value></data>
 </root>

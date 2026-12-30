@@ -677,4 +677,8 @@
   <data name="StreamsBrazilianDub" xml:space="preserve"><value>Brasiliansk dubbing</value></data>
   <data name="StreamsDubbed" xml:space="preserve"><value>Dubbet</value></data>
   <data name="StreamsProviderFlags" xml:space="preserve"><value>Flagg fra leverandøren</value></data>
+  <data name="PartyReady" xml:space="preserve"><value>Klar</value></data>
+  <data name="PartyBuffering" xml:space="preserve"><value>Bufrer…</value></data>
+  <data name="PartyCompanion" xml:space="preserve"><value>Følgesvenn</value></data>
+  <data name="PartyChatRetrying" xml:space="preserve"><value>Chatten er utilgjengelig. Prøver igjen…</value></data>
 </root>

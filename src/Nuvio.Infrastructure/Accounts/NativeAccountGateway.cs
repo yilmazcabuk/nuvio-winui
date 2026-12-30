@@ -122,8 +122,9 @@ public sealed partial class NativeAccountGateway(HttpClient client, ISessionStor
                 throw new SettingsChangedBeforeWriteException();
             if (write?.ProfileId != null && response.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Conflict)
                 throw new AccountException("The profile changed on the server. Select a profile again.") { ProfileRetired = true };
-            if (response.StatusCode == HttpStatusCode.Forbidden && typeof(T) == typeof(Domain.Party.PartySnapshot) &&
-                address.EndsWith("/heartbeat", StringComparison.Ordinal))
+            if (response.StatusCode == HttpStatusCode.Forbidden &&
+                (typeof(T) == typeof(Domain.Party.PartySnapshot) && address.EndsWith("/heartbeat", StringComparison.Ordinal)
+                    || Connection.IsChatResponse<T>()))
                 throw new Application.Party.PartyException("You are no longer in the room.", true);
             if (response.StatusCode == HttpStatusCode.RequestEntityTooLarge && typeof(T) == typeof(PushResponse))
                 throw new LibraryBatchTooLargeException();

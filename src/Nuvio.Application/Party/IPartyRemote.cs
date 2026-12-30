@@ -27,5 +27,6 @@ public interface IPartyRemote
 
 public interface IPartyRatePlayer
 {
+    double Rate { get; }
     void SetRate(double rate);
 }

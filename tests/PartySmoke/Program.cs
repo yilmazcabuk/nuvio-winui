@@ -17,7 +17,8 @@ try
     Check(await fixture.SqlAsync("SELECT count(*) FROM users;") == "0", "Expected a new database.");
 
     phase = "separate sign-ins";
-    using var left = new HttpClient(fixture.NewHandler());
+    var exit = new InterruptHeartbeat(fixture.NewHandler());
+    using var left = new HttpClient(exit);
     var outage = new InterruptHeartbeat(fixture.NewHandler());
     using var right = new HttpClient(outage);
     using var third = new HttpClient(fixture.NewHandler());
@@ -56,20 +57,53 @@ try
     Check(follower.Snapshot.Position.TotalMilliseconds is >= 65_000 and < 70_000 && !follower.Snapshot.IsPaused,
         "The guest did not follow the host's seek.");
 
+    phase = "competing playback writes";
+    var revision = host.Snapshot.Party!.Playback!.Seq;
+    await Task.WhenAll(host.PlaybackAsync(true, 30_000), guest.PlaybackAsync(true, 90_000));
+    await Task.WhenAll(host.RefreshAsync(), guest.RefreshAsync(), companion.RefreshAsync());
+    Check(host.Snapshot.Party.Playback!.Seq == revision + 2 &&
+        host.Snapshot.Party.Playback == guest.Snapshot!.Party!.Playback &&
+        host.Snapshot.Party.Playback == companion.Snapshot!.Party!.Playback &&
+        local.Snapshot.Position == follower.Snapshot.Position, "Clients disagreed after concurrent writes.");
+    Console.WriteLine("PASS concurrent playback writes converge on one revision");
+
+    phase = "live playback, chat and presence";
+    var seat = guest.Snapshot!.MemberId!.Value;
+    await UntilAsync(() => host.Readiness(seat) == PartyReadiness.Ready &&
+        guest.Readiness(companion.Snapshot!.MemberId!.Value) == PartyReadiness.Companion, host, guest, companion);
+    follower.Buffer(true);
+    await UntilAsync(() => host.Readiness(seat) == PartyReadiness.Buffering, host, guest);
+    follower.Buffer(false);
+    await UntilAsync(() => host.Readiness(seat) == PartyReadiness.Ready, host, guest);
+    await host.PlaybackAsync(true, 55_000);
+    await UntilAsync(() => follower.Snapshot.Position.TotalSeconds == 55 &&
+        companion.Snapshot!.Party!.Playback!.PositionMs == 55_000, guest, companion);
+    var replacement = new SyntheticPlayer();
+    guest.SuspendPlayer();
+    await UntilAsync(() => host.Readiness(seat) == PartyReadiness.Buffering, host, guest);
+    Check(guest.TryResumePlayer(movie, replacement) && replacement.Snapshot.Position.TotalSeconds == 55 &&
+        guest.Snapshot.MemberId == seat, "Stream replacement lost playback or membership.");
     phase = "chat recovery";
     await guest.SendAsync("Synthetic guest");
     await host.SendAsync("Synthetic host");
+    await UntilAsync(() => guest.Chat.Length == 2 && host.Chat.Length == 2 && companion.Chat.Length == 2,
+        host, guest, companion);
+    Console.WriteLine("PASS WebSocket playback, readiness, stream replacement and chat without polling");
     await host.RefreshAsync();
     await guest.RefreshAsync();
     await companion.RefreshAsync();
     Check(guest.Chat.Length == 2 && host.Chat.Length == 2 && companion.Chat.Length == 2, "Missing messages.");
     Check(guest.Chat[0].Mine && !guest.Chat[1].Mine, "Unexpected sender.");
-    var seat = guest.Snapshot!.MemberId;
     outage.DropNext = true;
     await ExpectFailureAsync(guest.RefreshAsync);
     Check(!guest.Connected && !guest.CanControl, "Controls remained active during the outage.");
+    await host.PlaybackAsync(true, 77_000);
     await guest.RefreshAsync();
-    Check(guest.Connected && seat == guest.Snapshot.MemberId && guest.Chat.Length == 2, "Seat or history changed.");
+    Check(guest.Connected && seat == guest.Snapshot.MemberId && guest.Chat.Length == 2 &&
+        replacement.Snapshot.Position.TotalSeconds == 77, "Missed a change during the outage.");
+    await UntilAsync(() => guest.RealtimeConnected && guest.Readiness(host.Snapshot.MemberId!.Value) == PartyReadiness.Ready, host, guest);
+    await host.PlaybackAsync(true, 83_000);
+    await UntilAsync(() => replacement.Snapshot.Position.TotalSeconds == 83, guest);
     Console.WriteLine("PASS three accounts, seek correction, chat, heartbeat outage, seat recovery");
 
     phase = "voice relay";
@@ -79,6 +113,9 @@ try
     await host.Voice.SetStateAsync(false, false);
     await sink.FirstPacket.Task.WaitAsync(TimeSpan.FromSeconds(4));
     Check(source.Opened && !sink.Opened && sink.Sender == host.Snapshot.MemberId, "Unexpected audio source.");
+    outage.FailChat = true;
+    await guest.RefreshAsync();
+    Check(guest.ChatUnavailable && guest.CanControl && guest.Voice!.Connected, "Chat outage disrupted playback or voice.");
     await guest.Voice!.SetStateAsync(true, true);
     await Task.Delay(130);
     int quiet = sink.Played;
@@ -89,7 +126,6 @@ try
     await Task.Delay(160);
     Check(sink.Played == quiet && host.Voice.Connected && guest.Voice.Connected && !sink.Opened,
         "Un-deafening unexpectedly activated a microphone.");
-    host.StopVoice();
     guest.StopVoice();
     Console.WriteLine("PASS native WebSocket relay, sender UUID, synthetic PCM, mute, deafen, leave");
 
@@ -106,11 +142,31 @@ try
     await host.RefreshAsync();
     host.Follow(force: true);
     Check(local.Snapshot.IsPaused && local.Snapshot.Position.TotalMilliseconds == 80_000, "Companion controls failed.");
-    await host.RemoveAsync(seat!.Value);
-    await ExpectFailureAsync(guest.RefreshAsync, closed: true);
-    await host.LeaveAsync(end: true);
-    await ExpectFailureAsync(companion.RefreshAsync, closed: true);
+    await host.RemoveAsync(seat);
+    await UntilAsync(() => guest.Snapshot == null, guest);
+    phase = "immediate microphone stop before end";
+    await host.Voice!.SetStateAsync(false, false);
+    exit.HoldExit = true;
+    var ending = host.LeaveAsync(end: true);
+    await exit.ExitStarted.Task.WaitAsync(TimeSpan.FromSeconds(3));
+    Check(host.Voice == null && !ending.IsCompleted, "A pending exit left the microphone live.");
+    exit.ReleaseExit.TrySetResult();
+    await ending;
+    await UntilAsync(() => companion.Snapshot == null, companion);
     Check(guest.Snapshot == null && companion.Snapshot == null, "Expired seat retained.");
+    Console.WriteLine("PASS isolated chat outage, immediate mic shutdown and live removal/end");
+
+    phase = "abandoned host";
+    await host.CreateAsync();
+    await companion.JoinAsync(host.Snapshot!.Party!.Code);
+    await host.SetHostOnlyAsync(true);
+    await fixture.SqlAsync("UPDATE watch_party_members SET last_seen_at = NOW() - interval '1 day' WHERE is_host;");
+    await companion.RefreshAsync();
+    Check(companion.CanControl && companion.Snapshot!.IsHost && companion.Snapshot.Members.Length == 1,
+        "An abandoned host retained control.");
+    await ExpectFailureAsync(host.RefreshAsync, closed: true);
+    await companion.LeaveAsync(end: true);
+    Console.WriteLine("PASS host handoff after heartbeat grace period");
     foreach (var (service, account) in sessions) await service.LogoutAsync(account);
     Console.WriteLine("PASS stale permissions, companion control, removal, end, logout");
     return 0;
@@ -125,6 +181,21 @@ catch (Exception error)
 static void Check(bool condition, string reason)
 {
     if (!condition) throw new CheckFailed(reason);
+}
+
+static async Task UntilAsync(Func<bool> condition, params PartySession[] sessions)
+{
+    // Mimic dispatcher ticks, with no REST refresh to mask a missing socket event.
+    using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+    while (!condition())
+    {
+        foreach (var session in sessions)
+        {
+            session.Follow();
+            session.MaintainRealtime();
+        }
+        await Task.Delay(20, deadline.Token);
+    }
 }
 
 static async Task ExpectFailureAsync(Func<Task> operation, bool closed = false)

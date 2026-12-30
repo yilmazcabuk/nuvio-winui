@@ -5,6 +5,7 @@ using Nuvio.Application.Party;
 using Nuvio.Application.Profiles;
 using Nuvio.Application.Servers;
 using Nuvio.Domain.Party;
+using Nuvio.Domain.Playback;
 using Nuvio.Domain.Servers;
 
 namespace Nuvio.Desktop.Player
@@ -14,8 +15,10 @@ namespace Nuvio.Desktop.Player
         private async Task CheckPartyDismissalAsync(MediaFixture media, List<string> results)
         {
             var remote = new HostFixture();
-            EnableParty(new PartyService(remote, new("host", 1, "Host", false), TimeProvider.System,
-                _ => { }, _ => Task.CompletedTask), new(1, "movie", "movie", "Fixture") { IsCatalog = true });
+            var service = new PartyService(remote, new("host", 1, "Host", false), TimeProvider.System,
+                _ => { }, _ => Task.CompletedTask);
+            var item = new PlaybackSession(1, "movie", "movie", "Fixture") { IsCatalog = true };
+            EnableParty(service, item);
             await party!.CreateAsync();
             foreach (var end in new[] { false, true })
             {
@@ -37,6 +40,33 @@ namespace Nuvio.Desktop.Player
             }
             results.Add("Closing a room or guest confirmation preserves host pause, seek and play");
             results.Add("Guest selection follows member IDs and older messages keep their reading position");
+
+            var original = party;
+            var suspended = TakeParty() ?? throw new InvalidOperationException("Switching sources dropped the party.");
+            using var next = new MediaFixture();
+            var replacement = new PlayerView(next, "Another source");
+            try
+            {
+                replacement.EnableParty(service, item with { VideoId = "other" }, suspended);
+                replacement.TryPartyControl(paused: true, position: 54000);
+                if (replacement.party != original || replacement.partyPanel != suspended.Panel ||
+                    next.Snapshot.Position.TotalSeconds != 54 || media.Snapshot.IsPaused)
+                    throw new InvalidOperationException("The new source did not inherit exclusive playback control.");
+                replacement.RetryRequested += () => { };
+                replacement.ShowRecovery("Fixture failure");
+                await original.PlaybackAsync(true, 62000);
+                if (next.Snapshot.Position.TotalSeconds != 54)
+                    throw new InvalidOperationException("A failed source kept receiving party commands.");
+                var retry = replacement.TakeParty() ?? throw new InvalidOperationException("Recovery dropped the party.");
+                EnableParty(service, item, retry);
+            }
+            finally { replacement.Detach(); }
+            if (party != original || partyPanel != suspended.Panel || !partyPanel.HeartbeatActive ||
+                party.Snapshot?.IsHost != true || media.Snapshot.Position.TotalSeconds != 62 || !media.Snapshot.IsPaused)
+                throw new InvalidOperationException("Retry lost the host seat or the latest room position.");
+            TryPartyControl(paused: false);
+            if (media.Snapshot.IsPaused) throw new InvalidOperationException("The restored host cannot play.");
+            results.Add("Switching sources and retrying a failed player preserve the host, heartbeat and room position");
         }
 
         private sealed class HostFixture : IPartyRemote
@@ -72,6 +102,8 @@ namespace Nuvio.Desktop.Party
 {
     public sealed partial class PartyPanel
     {
+        internal bool HeartbeatActive => !detached && timer.IsEnabled;
+
         internal void StartConfirmation(bool end)
         {
             Render();

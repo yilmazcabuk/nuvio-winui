@@ -220,7 +220,8 @@ public sealed partial class PlayerView : UserControl, IBackTarget
         CancelHold();
         CloseMenu();
         UnlockControls();
-        CloseParty();
+        if (RetryRequested != null || _changeSource != null) SuspendParty();
+        else CloseParty();
         LoadingRing.IsActive = false;
         foreach (var item in new UIElement[] { Chrome, Header, Footer, Opening, PauseInfo, Captions, SkipPrompt,
                      Guide, MessagePanel, LiveMic })

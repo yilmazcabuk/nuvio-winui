@@ -22,6 +22,7 @@ public sealed partial class FlyleafPlayer : IVideoPlayer, IVideoSurface, IPlayba
     private readonly string deviceLanguage = CultureInfo.CurrentUICulture.Name;
     private EnginePlayer? engine;
     private bool closing, ready, userSeek, paused;
+    private volatile bool buffering;
     private bool? seekable;
     private SeekResult? lastSeek;
     private int? seeking;
@@ -68,7 +69,8 @@ public sealed partial class FlyleafPlayer : IVideoPlayer, IVideoSurface, IPlayba
                     true, ended || p.Status == Status.Paused, ended, volume, failure)
                 {
                     AudioLanguage = audioLanguage, HasUserSeek = userSeek,
-                    IsSeekable = seekable == true, LastSeek = lastSeek
+                    IsSeekable = seekable == true, LastSeek = lastSeek,
+                    IsBuffering = buffering || pendingSeek.HasValue || seeking.HasValue
                 };
             }
         }
@@ -184,6 +186,8 @@ public sealed partial class FlyleafPlayer : IVideoPlayer, IVideoSurface, IPlayba
             }
             ct.ThrowIfCancellationRequested();
             player.SeekResultCompleted += OnSeek;
+            player.BufferingStarted += (_, _) => buffering = true;
+            player.BufferingCompleted += (_, _) => buffering = false;
             SetupOutput(player);
             // Without a render endpoint Flyleaf schedules asynchronous audio disable during open.
             // Start with the video clock instead of racing that teardown on the first Play.

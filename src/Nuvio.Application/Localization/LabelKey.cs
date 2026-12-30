@@ -673,4 +673,8 @@ public enum LabelKey
     StreamsBrazilianDub,
     StreamsDubbed,
     StreamsProviderFlags,
+    PartyReady,
+    PartyBuffering,
+    PartyCompanion,
+    PartyChatRetrying,
 }

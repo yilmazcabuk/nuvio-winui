@@ -677,4 +677,8 @@
   <data name="StreamsBrazilianDub" xml:space="preserve"><value>Бразилски дублаж</value></data>
   <data name="StreamsDubbed" xml:space="preserve"><value>Дублиран</value></data>
   <data name="StreamsProviderFlags" xml:space="preserve"><value>Знамена от доставчика</value></data>
+  <data name="PartyReady" xml:space="preserve"><value>В готовност</value></data>
+  <data name="PartyBuffering" xml:space="preserve"><value>Буфериране…</value></data>
+  <data name="PartyCompanion" xml:space="preserve"><value>Придружител</value></data>
+  <data name="PartyChatRetrying" xml:space="preserve"><value>Чатът е недостъпен. Нов опит…</value></data>
 </root>

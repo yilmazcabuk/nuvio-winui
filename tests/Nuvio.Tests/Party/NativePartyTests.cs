@@ -75,6 +75,35 @@ public sealed partial class NativeAccountTests
     }
 
     [Fact]
+    public async Task PartyTreatsChatOutageSeparatelyFromRevocation()
+    {
+        await using var companion = await JoinNativePartyAsync();
+        handler.Reply(RoomSnapshot);
+        handler.Reply("{}", HttpStatusCode.ServiceUnavailable);
+        await companion.RefreshAsync();
+        Assert.True(companion.ChatUnavailable);
+        Assert.True(companion.CanControl);
+        handler.Reply("{}", HttpStatusCode.ServiceUnavailable);
+        await Assert.ThrowsAsync<PartyException>(() => companion.SendAsync("Hi"));
+        Assert.True(companion.CanControl);
+        handler.Reply("{}", HttpStatusCode.Forbidden);
+        Assert.True((await Assert.ThrowsAsync<PartyException>(() => companion.SendAsync("Hi"))).Closed);
+        Assert.Null(companion.Snapshot);
+    }
+
+    [Fact]
+    public async Task PartyHeartbeatSettlesConflictingLegacySequencesRegardlessOfWriter()
+    {
+        await using var companion = await JoinNativePartyAsync();
+        handler.Reply(RoomSnapshot.Replace("42000", "85000"));
+        handler.Reply("""{"messages":[]}""");
+        await companion.RefreshAsync();
+        Assert.Equal(85000, companion.Snapshot!.Party!.Playback!.PositionMs);
+        handler.Reply(RoomSnapshot);
+        await companion.LeaveAsync();
+    }
+
+    [Fact]
     public async Task PartyChatRetriesOneClientIdUntilAcknowledgmentWithoutSkippingOtherAuthors()
     {
         await using var companion = await JoinNativePartyAsync();

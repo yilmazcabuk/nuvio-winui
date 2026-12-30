@@ -679,4 +679,8 @@
   <data name="StreamsBrazilianDub" xml:space="preserve"><value>Doblaje brasileño</value></data>
   <data name="StreamsDubbed" xml:space="preserve"><value>Doblado</value></data>
   <data name="StreamsProviderFlags" xml:space="preserve"><value>Banderas del proveedor</value></data>
+  <data name="PartyReady" xml:space="preserve"><value>Listo</value></data>
+  <data name="PartyBuffering" xml:space="preserve"><value>Cargando…</value></data>
+  <data name="PartyCompanion" xml:space="preserve"><value>Acompañante</value></data>
+  <data name="PartyChatRetrying" xml:space="preserve"><value>Chat no disponible. Reintentando…</value></data>
 </root>

@@ -28,17 +28,31 @@ public sealed partial class PartySession
 {
     public bool VoiceAvailable => remote is IPartyVoiceRemote && remote.VoiceEnabled && audio != null;
     public PartyVoice? Voice { get; private set; }
+    private int voiceGeneration;
 
-    public Task JoinVoiceAsync() => RunAsync(async ct =>
+    public Task JoinVoiceAsync()
     {
-        if (!Connected || !VoiceAvailable || Snapshot?.MemberId is not Guid seat || audio == null ||
-            remote is not IPartyVoiceRemote server) throw new PartyException("Voice is unavailable.");
         StopVoice();
+        var generation = voiceGeneration;
+        return RunAsync(ct => ConnectVoiceAsync(generation, ct));
+    }
+
+    private async Task ConnectVoiceAsync(int generation, CancellationToken ct)
+    {
+        if (generation != voiceGeneration) return;
+        if (!Connected || !VoiceAvailable || !IsCompanion && player == null ||
+            Snapshot?.MemberId is not Guid seat || audio == null ||
+            remote is not IPartyVoiceRemote server) throw new PartyException("Voice is unavailable.");
         var room = RoomId;
         var channel = await server.ConnectVoiceAsync(room, seat, ct);
         try
         {
             guard(ct);
+            if (generation != voiceGeneration || ct.IsCancellationRequested)
+            {
+                channel.Dispose();
+                return;
+            }
             Voice = new(channel, audio(), guard, id => Snapshot?.Members.Any(m => m.Id == id) == true && id != seat);
         }
         catch
@@ -46,10 +60,11 @@ public sealed partial class PartySession
             channel.Dispose();
             throw;
         }
-    });
+    }
 
     public void StopVoice()
     {
+        voiceGeneration++;
         Voice?.Dispose();
         Voice = null;
     }

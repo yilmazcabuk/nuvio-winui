@@ -679,4 +679,8 @@
   <data name="StreamsBrazilianDub" xml:space="preserve"><value>Brazílsky dabing</value></data>
   <data name="StreamsDubbed" xml:space="preserve"><value>Dabované</value></data>
   <data name="StreamsProviderFlags" xml:space="preserve"><value>Vlajky od poskytovateľa</value></data>
+  <data name="PartyReady" xml:space="preserve"><value>Pripravené</value></data>
+  <data name="PartyBuffering" xml:space="preserve"><value>Načítava sa…</value></data>
+  <data name="PartyCompanion" xml:space="preserve"><value>Sprievodca</value></data>
+  <data name="PartyChatRetrying" xml:space="preserve"><value>Čet je nedostupný. Skúšame znova…</value></data>
 </root>

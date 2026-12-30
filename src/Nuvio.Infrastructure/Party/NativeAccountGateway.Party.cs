@@ -41,12 +41,38 @@ public sealed partial class NativeAccountGateway
 
         private sealed record MessagePage(PartyMessage[] Messages, string? Error = null);
         private sealed record SentMessage(PartyMessage? Message, string? Error = null);
+        internal static bool IsChatResponse<T>() => typeof(T) == typeof(MessagePage) || typeof(T) == typeof(SentMessage);
+
+        private async Task<T> ChatAsync<T>(string path, object? body, CancellationToken ct)
+        {
+            // A stalled chat endpoint must not hold the account's token-rotation lock. Renewal
+            // still goes through AuthorizedAsync, including a single retry on an expired token.
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            deadline.CancelAfter(TimeSpan.FromSeconds(3));
+            try
+            {
+                Tokens current;
+                await gate.WaitAsync(deadline.Token).ConfigureAwait(false);
+                try { current = tokens ?? throw SignedOut(); }
+                finally { gate.Release(); }
+                if (!endpoint.DueForRenewal(current))
+                {
+                    try { return await endpoint.SendAsync<T>(path, body, deadline.Token, current.AccessToken).ConfigureAwait(false); }
+                    catch (TokenExpiredException) { }
+                }
+                return await AuthorizedAsync<T>(path, body, ct).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+            {
+                throw new PartyException("Chat timed out. Please try again.");
+            }
+        }
 
         public async Task<PartyMessage[]> MessagesAsync(Guid room, string device, long after, CancellationToken ct)
         {
             string path = $"party/{room:D}/messages?device_id={Uri.EscapeDataString(device)}";
             if (after > 0) path += FormattableString.Invariant($"&after={after}");
-            var page = await AuthorizedAsync<MessagePage>(path, null, ct).ConfigureAwait(false);
+            var page = await ChatAsync<MessagePage>(path, null, ct).ConfigureAwait(false);
             CheckChat(page.Error);
             if (page.Messages.Length > 100 || page.Messages.Any(m => !Valid(m))) throw InvalidResponse();
             return page.Messages;
@@ -54,13 +80,13 @@ public sealed partial class NativeAccountGateway
 
         public async Task<PartyMessage> SendMessageAsync(Guid room, string device, string text, Guid clientId, CancellationToken ct)
         {
-            var sent = await AuthorizedAsync<SentMessage>($"party/{room:D}/messages",
+            var sent = await ChatAsync<SentMessage>($"party/{room:D}/messages",
                 new { deviceId = device, body = text, clientId }, ct).ConfigureAwait(false);
             CheckChat(sent.Error);
             return Valid(sent.Message) ? sent.Message! : throw InvalidResponse();
         }
 
-        private static bool Valid(PartyMessage? m) => m is { Id: > 0, Body.Length: > 0 and <= 1000, Name.Length: <= 128 };
+        internal static bool Valid(PartyMessage? m) => m is { Id: > 0, Body.Length: > 0 and <= 1000, Name.Length: <= 128 };
 
         private static void CheckChat(string? error)
         {

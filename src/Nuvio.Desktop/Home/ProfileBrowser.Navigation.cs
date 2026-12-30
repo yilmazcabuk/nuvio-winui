@@ -33,6 +33,7 @@ internal sealed partial class ProfileBrowser
     private void RemoveSources()
     {
         if (sources == null) return;
+        DiscardSuspendedParty();
         sources.Cancel();
         if (CurrentPage is PlayerView player) returnTo[player] = returnTo[sources];
         returnTo.Remove(sources);
@@ -83,6 +84,7 @@ internal sealed partial class ProfileBrowser
 
     private void ShowFeed()
     {
+        DiscardSuspendedParty();
         var returningFromPage = screen.Visibility == Visibility.Collapsed;
         sources?.Cancel();
         sources = null;
@@ -98,6 +100,7 @@ internal sealed partial class ProfileBrowser
 
     private void ShowOverlay(UIElement content)
     {
+        if (content is not StreamsView) DiscardSuspendedParty();
         var previous = CurrentPage;
         var focus = busy ? restoreFocus : FocusedControl();
         restoringPage = false;

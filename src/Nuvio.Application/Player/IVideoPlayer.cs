@@ -19,6 +19,7 @@ public readonly record struct PlaybackSnapshot(
     public bool HasUserSeek { get; init; }
 
     public bool IsSeekable { get; init; } = true;
+    public bool IsBuffering { get; init; }
     public bool CanSeek => IsSeekable && IsReady && !IsEnded && Error == null && Duration > TimeSpan.Zero;
     public SeekResult? LastSeek { get; init; }
 }

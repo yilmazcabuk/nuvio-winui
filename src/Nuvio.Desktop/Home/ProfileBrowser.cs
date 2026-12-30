@@ -453,7 +453,7 @@ internal sealed partial class ProfileBrowser
         await profile.Trailers.StopAsync();
         if (cancelled) return;
         playback = new PlaybackHost(profile.CreatePlayback(request.Session), profile.Tracking,
-            request.Session.IsCatalog ? profile.Party : null, server, window: window, alignment: profile.Alignment,
+            server, window: window, alignment: profile.Alignment,
             subtitles: server == null ? profile.CreateSubtitles(request.Session, plan?.Current) : null);
         playback.ToggleFullscreen += ToggleFullscreen;
         playback.SaveFailed += () => model.Notices.ReportPlayback(request.Session, saved: false);
@@ -490,6 +490,12 @@ internal sealed partial class ProfileBrowser
         }
         var player = await playback.OpenAsync(request, Fullscreen);
         if (player == null || cancelled) return;
+        if (server == null && request.Session.IsCatalog && profile.Party != null)
+        {
+            player.EnableParty(profile.Party, request.Session, suspendedParty);
+            suspendedParty = null;
+        }
+        else DiscardSuspendedParty();
         player.ReturnsToStreams = context != null && sources != null;
         // A server session or transfer preview may have closed along with its player.
         if (server == null && (switching || context != null || CurrentPage is null or DetailsView))
@@ -497,8 +503,7 @@ internal sealed partial class ProfileBrowser
             player.RetryRequested += () => RunAsync(async () =>
             {
                 if (CurrentPage != player) return;
-                await ClosePlayerAsync(switching: true);
-                await PlayAsync(request, plan, context: context, switching: true);
+                await ReplaceSourceAsync(request, plan, context);
             });
         }
         if (plan != null)
@@ -507,12 +512,8 @@ internal sealed partial class ProfileBrowser
             player.PlaybackFailed += () =>
             {
                 if (cancelled || busy || !ReferenceEquals(CurrentPage, player) || !plan.AdvanceAfterFailure()) return;
-                RunAsync(async () =>
-                {
-                    await ClosePlayerAsync(switching: true);
-                    if (!cancelled) await PlayAsync(new(request.Session, plan.Current.Url, request.OriginalLanguage),
-                        plan, context: context, switching: true);
-                });
+                RunAsync(() => ReplaceSourceAsync(new(request.Session, plan.Current.Url, request.OriginalLanguage),
+                    plan, context));
             };
 
             void OnStarted(Nuvio.Application.Player.PlaybackSnapshot state)
@@ -565,6 +566,7 @@ internal sealed partial class ProfileBrowser
     public void Cancel()
     {
         cancelled = true;
+        DiscardSuspendedParty();
         sources?.Cancel();
         home.SetCovered(true);
         if (CurrentPage is DetailsView details) details.StopPreview();

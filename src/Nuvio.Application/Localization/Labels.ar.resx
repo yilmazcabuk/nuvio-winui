@@ -685,4 +685,8 @@
   <data name="StreamsBrazilianDub" xml:space="preserve"><value>دبلجة برازيلية</value></data>
   <data name="StreamsDubbed" xml:space="preserve"><value>مدبلج</value></data>
   <data name="StreamsProviderFlags" xml:space="preserve"><value>أعلام الدول لدى المزوّد</value></data>
+  <data name="PartyReady" xml:space="preserve"><value>جاهز</value></data>
+  <data name="PartyBuffering" xml:space="preserve"><value>جارٍ التخزين المؤقت…</value></data>
+  <data name="PartyCompanion" xml:space="preserve"><value>مرافق</value></data>
+  <data name="PartyChatRetrying" xml:space="preserve"><value>الدردشة غير متاحة. جارٍ إعادة المحاولة…</value></data>
 </root>

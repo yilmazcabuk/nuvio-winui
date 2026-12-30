@@ -5,15 +5,30 @@ using Nuvio.Application.Player;
 internal sealed class InterruptHeartbeat(HttpMessageHandler inner) : DelegatingHandler(inner)
 {
     public bool DropNext { get; set; }
+    public bool FailChat { get; set; }
+    public bool HoldExit { get; set; }
+    public TaskCompletionSource ExitStarted { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    public TaskCompletionSource ReleaseExit { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
     {
+        var path = request.RequestUri!.AbsolutePath;
+        if (FailChat && path.EndsWith("/messages", StringComparison.Ordinal))
+        {
+            FailChat = false;
+            return new HttpResponseMessage(System.Net.HttpStatusCode.ServiceUnavailable);
+        }
+        if (HoldExit && path.EndsWith("/end", StringComparison.Ordinal))
+        {
+            ExitStarted.TrySetResult();
+            await ReleaseExit.Task.WaitAsync(TimeSpan.FromSeconds(5), ct);
+        }
         if (DropNext && request.RequestUri!.AbsolutePath.EndsWith("/heartbeat", StringComparison.Ordinal))
         {
             DropNext = false;
             throw new HttpRequestException();
         }
-        return base.SendAsync(request, ct);
+        return await base.SendAsync(request, ct);
     }
 }
 
@@ -24,6 +39,7 @@ internal sealed class SyntheticPlayer : IVideoPlayer
     public PlaybackSnapshot Snapshot { get; private set; } =
         new(TimeSpan.Zero, TimeSpan.FromMinutes(10), true, true, false, 1, null);
     public bool TryCopyFrame(Span<byte> destination) => false;
+    public void Buffer(bool value) => Snapshot = Snapshot with { IsBuffering = value };
     public void SetPaused(bool paused) => Snapshot = Snapshot with { IsPaused = paused };
     public void Seek(TimeSpan position) => Snapshot = Snapshot with { Position = position };
     public void SetVolume(double volume) { }

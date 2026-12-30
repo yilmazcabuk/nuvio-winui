@@ -25,7 +25,6 @@ public interface IPlaybackControls : IPartyRatePlayer
     TimeSpan AudioDelay { get; }
     TimeSpan SubtitleDelay { get; }
     TimeSpan SecondarySubtitleDelay { get; }
-    double Rate { get; }
     bool HardwareAvailable { get; }
     bool HardwareEnabled { get; }
     void SetHardware(bool enabled);

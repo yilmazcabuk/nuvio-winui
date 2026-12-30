@@ -679,4 +679,8 @@
   <data name="StreamsBrazilianDub" xml:space="preserve"><value>דיבוב ברזילאי</value></data>
   <data name="StreamsDubbed" xml:space="preserve"><value>מדובב</value></data>
   <data name="StreamsProviderFlags" xml:space="preserve"><value>דגלי מדינות מהספק</value></data>
+  <data name="PartyReady" xml:space="preserve"><value>מוכן</value></data>
+  <data name="PartyBuffering" xml:space="preserve"><value>בטעינה…</value></data>
+  <data name="PartyCompanion" xml:space="preserve"><value>מלווה</value></data>
+  <data name="PartyChatRetrying" xml:space="preserve"><value>הצ׳אט אינו זמין. מתבצע ניסיון נוסף…</value></data>
 </root>
