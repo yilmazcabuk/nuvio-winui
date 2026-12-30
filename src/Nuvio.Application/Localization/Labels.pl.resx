@@ -728,4 +728,19 @@
   <data name="PartyClap" xml:space="preserve"><value>Brawa</value></data>
   <data name="PartySad" xml:space="preserve"><value>Smutek</value></data>
   <data name="PartyFire" xml:space="preserve"><value>Ogień</value></data>
+  <data name="SettingsNavTopHint" xml:space="preserve"><value>Nawigacja u góry</value></data>
+  <data name="SettingsNavSideHint" xml:space="preserve"><value>Nawigacja po lewej</value></data>
+  <data name="SettingsColorTheme" xml:space="preserve"><value>Motyw kolorystyczny</value></data>
+  <data name="SettingsHomeLayout" xml:space="preserve"><value>Układ strony głównej</value></data>
+  <data name="SettingsDetailsLayout" xml:space="preserve"><value>Układ strony szczegółów</value></data>
+  <data name="SettingsCinematic" xml:space="preserve"><value>Kinowy</value></data>
+  <data name="SettingsBalanced" xml:space="preserve"><value>Zrównoważony</value></data>
+  <data name="SettingsCompact" xml:space="preserve"><value>Kompaktowy</value></data>
+  <data name="SettingsHomeCinematicHint" xml:space="preserve"><value>Duża grafika wyróżnionego tytułu</value></data>
+  <data name="SettingsHomeBalancedHint" xml:space="preserve"><value>Grafika i więcej tytułów</value></data>
+  <data name="SettingsHomeCompactHint" xml:space="preserve"><value>Więcej tytułów na pierwszy rzut oka</value></data>
+  <data name="SettingsDetailsCinematicHint" xml:space="preserve"><value>Więcej miejsca na grafikę</value></data>
+  <data name="SettingsDetailsCompactHint" xml:space="preserve"><value>Pokaż więcej odcinków</value></data>
+  <data name="SettingsDetailsLayoutHint" xml:space="preserve"><value>Dotyczy stron filmów i seriali.</value></data>
+  <data name="WindowsTaskbarPreview" xml:space="preserve"><value>Podgląd paska zadań</value></data>
 </root>

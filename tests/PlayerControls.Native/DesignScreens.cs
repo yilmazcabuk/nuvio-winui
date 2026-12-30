@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Nuvio.Application.Details;
+using Nuvio.Application.Localization;
 using Nuvio.Desktop.Accounts;
 using Nuvio.Desktop.Artwork;
 using Nuvio.Desktop.Home;
@@ -203,6 +204,13 @@ internal static class DesignScreens
                         page.Avatar.Margin = new Thickness(0, 0, 24, 0);
                         await Task.Delay(250);
                         await Save("navigation-side", 1200, root);
+                        foreach (var layout in Enum.GetValues<HomeLayout>())
+                        {
+                            await profile.Settings.SaveAsync(profile.Settings.Current with { HomeLayout = layout });
+                            model.ApplySettings();
+                            await Task.Delay(250);
+                            await Save("home-" + layout.ToString().ToLowerInvariant(), 1200, root);
+                        }
                     }
                     finally
                     {
@@ -258,8 +266,15 @@ internal static class DesignScreens
                     return;
                 }
 
+                var original = model.Settings.Current;
+                await model.Settings.SaveAsync(original with
+                {
+                    ColorTheme = ProfileTheme.Violet, DesktopNavigation = DesktopNavigationLayout.Sidebar, RotationSeconds = 5
+                });
+                ProfileAppearance.Apply(model.Settings.Current);
                 var dialog = new SettingsDialog(model.Settings, new WindowsSettingsPicker(window.AppWindow.Id),
-                    model.ProfileName, model.CanSync, true, model.Lifetime, model.Tracking, model.ProviderLabel, model.SignOutLabel)
+                    model.ProfileName, model.CanSync, true, model.Lifetime, model.Tracking, model.ProviderLabel, model.SignOutLabel,
+                    new(Nuvio.Windows.Integration.WindowIcon.Original, false, _ => { }))
                     { XamlRoot = root.XamlRoot };
                 var opened = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
                 dialog.Opened += (_, _) => opened.TrySetResult();
@@ -270,23 +285,20 @@ internal static class DesignScreens
                     // Capture only the opaque settings surface. The native popup's dimmer is a separate visual.
                     await Capture("settings", DialogPresentation.Part(dialog, "BackgroundElement")!, async () =>
                     {
-                        var theme = (ComboBox)dialog.FindName("ThemePicker");
-                        theme.IsDropDownOpen = true;
-                        try
+                        foreach (var (key, name) in new[]
                         {
-                            await Check(() => theme.ContainerFromIndex(theme.SelectedIndex) is ComboBoxItem { ActualHeight: >= 40 },
-                                "Theme menu realizes the selected row");
-                            var selected = (ComboBoxItem)theme.ContainerFromIndex(theme.SelectedIndex);
-                            await Check(() => DialogPresentation.Part(selected, "SelectionMark")?.Opacity == 1,
-                                "Theme menu marks the current profile palette");
-                            var popup = VisualTreeHelper.GetOpenPopupsForXamlRoot(root.XamlRoot)
-                                .Select(entry => DialogPresentation.Part(entry.Child, "PopupBorder")).OfType<Border>().First();
-                            await Task.Delay(250);
-                            await Check(() => popup.CornerRadius.TopLeft == 12 && theme.CornerRadius.TopLeft == 8,
-                                "Theme menu keeps the compact list corners after native placement");
-                            await Save("theme-menu", 1200, popup);
+                            (LabelKey.SettingsColorTheme, "themes"),
+                            (LabelKey.SettingsDetailsLayout, "details")
+                        })
+                        {
+                            dialog.Search(UiStrings.Current[key]);
+                            await Task.Delay(220);
+                            var grid = (Grid)dialog.FindName(name == "themes" ? "ThemeCards" : "DetailsLayouts");
+                            await Check(() => grid.ActualWidth > 0 && grid.Children.Cast<ChoiceButton>().Count(card => card.Selected) == 1,
+                                $"The {name} picker displays one current selection");
+                            await Save("settings-" + name, 1200, DialogPresentation.Part(dialog, "BackgroundElement")!);
+                            dialog.Search("");
                         }
-                        finally { theme.IsDropDownOpen = false; }
                         foreach (var name in new[] { "Home", "Playback", "Profile", "Device", "Connections" })
                         {
                             var link = ((StackPanel)dialog.FindName("Links")).Children.OfType<ChoiceButton>()
@@ -309,9 +321,40 @@ internal static class DesignScreens
                         await Save("settings-tracking", 1200, DialogPresentation.Part(dialog, "BackgroundElement")!);
                         invoke.Invoke();
                         await Check(() => editor.Visibility == Visibility.Collapsed, "Tracking collapses its editor");
+                    }, async () =>
+                    {
+                        foreach (var (key, name, gridName) in new[]
+                        {
+                            (LabelKey.SettingsAppearanceDesktopNavigation, "navigation", "NavigationPicker"),
+                            (LabelKey.SettingsColorTheme, "themes", "ThemeCards"),
+                            (LabelKey.SettingsDetailsLayout, "details", "DetailsLayouts"),
+                            (LabelKey.SettingsHomeLayout, "home", "HomeLayouts"),
+                            (LabelKey.WindowsAppIcon, "device", "IconCards")
+                        })
+                        {
+                            dialog.Search(UiStrings.Current[key]);
+                            await Task.Delay(200);
+                            var cards = (Grid)dialog.FindName(gridName);
+                            var viewport = (ScrollViewer)dialog.FindName("Preferences");
+                            await Check(() => cards.ActualWidth > 0 && viewport.ScrollableWidth < 1 &&
+                                cards.Children.Cast<ChoiceButton>().All(card => card.ActualWidth > 0 &&
+                                    card.ActualWidth <= cards.ActualWidth + 1),
+                                $"Narrow {name} options reflow inside Settings");
+                            if (gridName == "HomeLayouts")
+                                await Check(() => cards.ColumnDefinitions.Count == 3 &&
+                                    cards.Children.Cast<ChoiceButton>().Select(c => c.ActualHeight).Distinct().Count() == 1,
+                                    "Narrow Home previews stay aligned when their captions wrap");
+                            await Save("settings-" + name, 420, DialogPresentation.Part(dialog, "BackgroundElement")!);
+                        }
                     });
                 }
-                finally { dialog.Hide(); await showing; }
+                finally
+                {
+                    dialog.Hide();
+                    await showing;
+                    await model.Settings.SaveAsync(original);
+                    ProfileAppearance.Apply(original);
+                }
             }
             finally { model.Cancel(); }
         }
@@ -357,7 +400,7 @@ internal static class DesignScreens
             results.Add(description);
         }
 
-        async Task Capture(string name, FrameworkElement view, Func<Task>? desktopChecks = null)
+        async Task Capture(string name, FrameworkElement view, Func<Task>? desktopChecks = null, Func<Task>? compactChecks = null)
         {
             var scale = root.XamlRoot.RasterizationScale;
             foreach (var (width, height) in new[] { (1200, 780), (420, 700) })
@@ -381,6 +424,7 @@ internal static class DesignScreens
                 }
                 await Save(name, width, view);
                 if (width == 1200 && desktopChecks != null) await desktopChecks();
+                if (width == 420 && compactChecks != null) await compactChecks();
             }
         }
 

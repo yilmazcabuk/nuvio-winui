@@ -722,4 +722,19 @@
   <data name="PartyClap" xml:space="preserve"><value>Tepuk tangan</value></data>
   <data name="PartySad" xml:space="preserve"><value>Sedih</value></data>
   <data name="PartyFire" xml:space="preserve"><value>Api</value></data>
+  <data name="SettingsNavTopHint" xml:space="preserve"><value>Navigasi di atas</value></data>
+  <data name="SettingsNavSideHint" xml:space="preserve"><value>Navigasi di kiri</value></data>
+  <data name="SettingsColorTheme" xml:space="preserve"><value>Tema warna</value></data>
+  <data name="SettingsHomeLayout" xml:space="preserve"><value>Tata letak beranda</value></data>
+  <data name="SettingsDetailsLayout" xml:space="preserve"><value>Tata letak halaman detail</value></data>
+  <data name="SettingsCinematic" xml:space="preserve"><value>Sinematik</value></data>
+  <data name="SettingsBalanced" xml:space="preserve"><value>Seimbang</value></data>
+  <data name="SettingsCompact" xml:space="preserve"><value>Ringkas</value></data>
+  <data name="SettingsHomeCinematicHint" xml:space="preserve"><value>Gambar unggulan berukuran besar</value></data>
+  <data name="SettingsHomeBalancedHint" xml:space="preserve"><value>Gambar dan lebih banyak judul</value></data>
+  <data name="SettingsHomeCompactHint" xml:space="preserve"><value>Lebih banyak judul dalam sekali lihat</value></data>
+  <data name="SettingsDetailsCinematicHint" xml:space="preserve"><value>Lebih banyak ruang untuk gambar</value></data>
+  <data name="SettingsDetailsCompactHint" xml:space="preserve"><value>Lihat lebih banyak episode</value></data>
+  <data name="SettingsDetailsLayoutHint" xml:space="preserve"><value>Berlaku untuk halaman film dan serial.</value></data>
+  <data name="WindowsTaskbarPreview" xml:space="preserve"><value>Pratinjau bilah tugas</value></data>
 </root>

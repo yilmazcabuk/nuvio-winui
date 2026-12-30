@@ -732,4 +732,19 @@
   <data name="PartyClap" xml:space="preserve"><value>تصفيق</value></data>
   <data name="PartySad" xml:space="preserve"><value>حزن</value></data>
   <data name="PartyFire" xml:space="preserve"><value>نار</value></data>
+  <data name="SettingsNavTopHint" xml:space="preserve"><value>التنقل في الأعلى</value></data>
+  <data name="SettingsNavSideHint" xml:space="preserve"><value>التنقل على الجانب</value></data>
+  <data name="SettingsColorTheme" xml:space="preserve"><value>سمة الألوان</value></data>
+  <data name="SettingsHomeLayout" xml:space="preserve"><value>تخطيط الصفحة الرئيسية</value></data>
+  <data name="SettingsDetailsLayout" xml:space="preserve"><value>تخطيط صفحة التفاصيل</value></data>
+  <data name="SettingsCinematic" xml:space="preserve"><value>سينمائي</value></data>
+  <data name="SettingsBalanced" xml:space="preserve"><value>متوازن</value></data>
+  <data name="SettingsCompact" xml:space="preserve"><value>مدمج</value></data>
+  <data name="SettingsHomeCinematicHint" xml:space="preserve"><value>صورة كبيرة للعنوان المميز</value></data>
+  <data name="SettingsHomeBalancedHint" xml:space="preserve"><value>الصورة والمزيد من العناوين</value></data>
+  <data name="SettingsHomeCompactHint" xml:space="preserve"><value>عناوين أكثر بنظرة واحدة</value></data>
+  <data name="SettingsDetailsCinematicHint" xml:space="preserve"><value>مساحة أكبر للصورة</value></data>
+  <data name="SettingsDetailsCompactHint" xml:space="preserve"><value>عرض المزيد من الحلقات</value></data>
+  <data name="SettingsDetailsLayoutHint" xml:space="preserve"><value>ينطبق على صفحات الأفلام والمسلسلات.</value></data>
+  <data name="WindowsTaskbarPreview" xml:space="preserve"><value>معاينة شريط المهام</value></data>
 </root>

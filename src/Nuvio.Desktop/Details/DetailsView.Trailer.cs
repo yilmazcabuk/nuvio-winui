@@ -55,7 +55,7 @@ public sealed partial class DetailsView
             }
             catch (System.Runtime.InteropServices.COMException) { }
             Status.Text = "Couldn’t open this trailer in your browser.";
-            Status.Visibility = Visibility.Visible;
+            Supplement.Visibility = Status.Visibility = Visibility.Visible;
         }
     }
 

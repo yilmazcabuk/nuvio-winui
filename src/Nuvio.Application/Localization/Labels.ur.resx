@@ -724,4 +724,19 @@
   <data name="PartyClap" xml:space="preserve"><value>تالیاں</value></data>
   <data name="PartySad" xml:space="preserve"><value>اداسی</value></data>
   <data name="PartyFire" xml:space="preserve"><value>آگ</value></data>
+  <data name="SettingsNavTopHint" xml:space="preserve"><value>اوپر نیویگیشن</value></data>
+  <data name="SettingsNavSideHint" xml:space="preserve"><value>اسکرین کے کنارے پر نیویگیشن</value></data>
+  <data name="SettingsColorTheme" xml:space="preserve"><value>رنگوں کی تھیم</value></data>
+  <data name="SettingsHomeLayout" xml:space="preserve"><value>ہوم کی ترتیب</value></data>
+  <data name="SettingsDetailsLayout" xml:space="preserve"><value>تفصیلات کے صفحے کی ترتیب</value></data>
+  <data name="SettingsCinematic" xml:space="preserve"><value>سنیما انداز</value></data>
+  <data name="SettingsBalanced" xml:space="preserve"><value>متوازن</value></data>
+  <data name="SettingsCompact" xml:space="preserve"><value>مختصر</value></data>
+  <data name="SettingsHomeCinematicHint" xml:space="preserve"><value>نمایاں عنوان کی بڑی تصویر</value></data>
+  <data name="SettingsHomeBalancedHint" xml:space="preserve"><value>تصویر اور مزید عنوانات</value></data>
+  <data name="SettingsHomeCompactHint" xml:space="preserve"><value>ایک نظر میں مزید عنوانات</value></data>
+  <data name="SettingsDetailsCinematicHint" xml:space="preserve"><value>تصویر کے لیے زیادہ جگہ</value></data>
+  <data name="SettingsDetailsCompactHint" xml:space="preserve"><value>مزید اقساط دیکھیں</value></data>
+  <data name="SettingsDetailsLayoutHint" xml:space="preserve"><value>فلموں اور سیریز کے صفحات پر لاگو ہوتا ہے۔</value></data>
+  <data name="WindowsTaskbarPreview" xml:space="preserve"><value>ٹاسک بار کا پیش منظر</value></data>
 </root>

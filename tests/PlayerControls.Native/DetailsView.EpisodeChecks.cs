@@ -8,6 +8,7 @@ using Nuvio.Application.Localization;
 using Nuvio.Domain.Accounts;
 using Nuvio.Domain.Metadata;
 using Nuvio.Domain.Playback;
+using Nuvio.Domain.Settings;
 
 namespace Nuvio.Desktop.Details;
 
@@ -26,7 +27,8 @@ public sealed partial class DetailsView
         await store.WriteAsync(new([], "series", title.ContentId, ""), "title",
             new DetailResult(new(title, episodes), service.Now), default);
         var progress = new PlaybackProgress(new(1, title.ContentId, "s2e8", title.Name, 2, 8), "s2e8", 15000, 150000, 1, false);
-        var view = new DetailsView(new(title, null, progress), true, service, new(BlurNextUp: true)) { Width = 1024, Height = 720 };
+        var view = new DetailsView(new(title, null, progress), true, service,
+            new(BlurNextUp: true, DetailsLayout: DetailsLayout.Cinematic)) { Width = 1024, Height = 720 };
         window.Content = new Grid { Children = { view } };
         for (var i = 0; i < 100 && view.displayedRows.Length == 0; i++) await Task.Delay(25);
         view.UpdateLayout();
@@ -46,6 +48,19 @@ public sealed partial class DetailsView
             .TransformBounds(new(0, 0, element.ActualWidth, element.ActualHeight));
         view.Reveal.IsChecked = true;
         view.RevealSpoilers(view.Reveal, new());
+        view.UpdateLayout();
+        var cinematicTop = Bounds(view.Cards).Top - Bounds(view.Hero).Top;
+        var cinematicHeight = view.EpisodeGrid.MinItemHeight;
+        check(Bounds(pills[0]).Top >= Bounds(view.Section).Bottom && view.displayedRows[0].SummaryLines == 3,
+            "Cinematic keeps seasons below the heading and three-line descriptions");
+        var rows = view.displayedRows;
+        view.ApplyPreferences(view.preferences with { DetailsLayout = DetailsLayout.Compact });
+        view.UpdateLayout();
+        check(ReferenceEquals(rows, view.displayedRows) && view.CurrentSeason == 2 && view.Reveal.IsChecked == true &&
+            view.displayedRows[0].SummaryLines == 1 && view.EpisodeGrid.MinItemHeight < cinematicHeight &&
+            Bounds(view.Cards).Top - Bounds(view.Hero).Top < cinematicTop &&
+            Math.Abs(view.Hero.MinHeight - view.PageScroll.ActualHeight * .40) < 1,
+            "Switching to Compact lifts episodes and preserves the active season and spoiler choice");
         foreach (var width in new[] { 1268, 1024, 400 })
         {
             view.Width = width;
@@ -64,11 +79,15 @@ public sealed partial class DetailsView
             var columns = view.EpisodeGrid.MaximumRowsOrColumns;
             var nextRow = Bounds((FrameworkElement)view.Cards.GetOrCreateElement(columns));
             check(nextRow.Top >= first.Bottom + 12 && Math.Abs(nextRow.Left - first.Left) < 1,
-                $"The next row clears the full three-line summary at {width}");
+                $"The next row clears the episode summary at {width}");
             if (width == 400)
-                check(Bounds(pills[^1]).Top >= Bounds(pills[0]).Bottom &&
+                check(Bounds(pills[0]).Top >= Bounds(view.Section).Bottom && Bounds(pills[^1]).Top >= Bounds(pills[0]).Bottom &&
                     pills.All(p => Bounds(p).Left >= -1 && Bounds(p).Right <= view.Episodes.ActualWidth + 1),
                     "Compact RTL season pills wrap without clipping");
+            else
+                check(Bounds(pills[0]).Left >= Bounds(view.Section).Right &&
+                    Bounds(pills[0]).Top < Bounds(view.Section).Bottom && Bounds(pills[0]).Bottom > Bounds(view.Section).Top,
+                    $"Compact places the season selector next to the episode heading at {width}");
         }
 
         var card = (Grid)view.Cards.TryGetElement(0);

@@ -11,13 +11,23 @@ public sealed partial class DetailsView
     {
         if (width <= 0) return;
         var scale = DesktopMotion.SystemSettings.TextScaleFactor;
+        var inline = Compact && HasEpisodeSection && width >= 540 * scale;
+        Grid.SetColumnSpan(SectionCaption, inline ? 1 : 2);
+        SectionCaption.MinHeight = inline ? DesignMetrics.Size("CommandHeight") : 0;
+        SectionCaption.MaxWidth = inline ? width / 3 : double.PositiveInfinity;
+        Grid.SetRow(Seasons, inline ? 0 : 1);
+        Grid.SetColumn(Seasons, inline ? 1 : 0);
+        Grid.SetColumnSpan(Seasons, inline ? 1 : 3);
+        Seasons.Margin = new Thickness(0, inline ? 0 : Supplement.Spacing, 0, 0);
+
         var gap = EpisodeGrid.MinColumnSpacing;
-        var columns = Math.Max(1, (int)((width + gap) / (240 * scale + gap)));
+        var minimum = (Compact ? 224 : 240) * scale;
+        var columns = Math.Max(1, (int)((width + gap) / (minimum + gap)));
         var cardWidth = (width + gap) / columns - gap;
-        // Reserve a 16:9 frame, the title and date, then three lines of synopsis.
+        // Reserve a 16:9 frame, the title and date, then the visible lines of synopsis.
         // The first episode can have no description or thumbnail at all.
         EpisodeGrid.MaximumRowsOrColumns = columns;
-        EpisodeGrid.MinItemHeight = Math.Ceiling(cardWidth * 9 / 16 + 16 + 90 * scale);
+        EpisodeGrid.MinItemHeight = Math.Ceiling(cardWidth * 9 / 16 + 16 + (36 + 18 * EpisodeSummaryLines) * scale);
     }
 
     private void TrackEpisodeHover()

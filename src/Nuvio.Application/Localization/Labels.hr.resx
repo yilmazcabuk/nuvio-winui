@@ -726,4 +726,19 @@
   <data name="PartyClap" xml:space="preserve"><value>Pljesak</value></data>
   <data name="PartySad" xml:space="preserve"><value>Tuga</value></data>
   <data name="PartyFire" xml:space="preserve"><value>Vatra</value></data>
+  <data name="SettingsNavTopHint" xml:space="preserve"><value>Navigacija na vrhu</value></data>
+  <data name="SettingsNavSideHint" xml:space="preserve"><value>Navigacija slijeva</value></data>
+  <data name="SettingsColorTheme" xml:space="preserve"><value>Tema boja</value></data>
+  <data name="SettingsHomeLayout" xml:space="preserve"><value>Raspored početne stranice</value></data>
+  <data name="SettingsDetailsLayout" xml:space="preserve"><value>Raspored stranice s pojedinostima</value></data>
+  <data name="SettingsCinematic" xml:space="preserve"><value>Kino</value></data>
+  <data name="SettingsBalanced" xml:space="preserve"><value>Uravnotežen</value></data>
+  <data name="SettingsCompact" xml:space="preserve"><value>Kompaktan</value></data>
+  <data name="SettingsHomeCinematicHint" xml:space="preserve"><value>Velika slika istaknutog naslova</value></data>
+  <data name="SettingsHomeBalancedHint" xml:space="preserve"><value>Slika i više naslova</value></data>
+  <data name="SettingsHomeCompactHint" xml:space="preserve"><value>Više naslova na prvi pogled</value></data>
+  <data name="SettingsDetailsCinematicHint" xml:space="preserve"><value>Više prostora za sliku</value></data>
+  <data name="SettingsDetailsCompactHint" xml:space="preserve"><value>Prikaži više epizoda</value></data>
+  <data name="SettingsDetailsLayoutHint" xml:space="preserve"><value>Primjenjuje se na stranice filmova i serija.</value></data>
+  <data name="WindowsTaskbarPreview" xml:space="preserve"><value>Pretpregled programske trake</value></data>
 </root>

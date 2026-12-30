@@ -91,7 +91,7 @@ public sealed partial class DetailsView
     private void CheckDetailActions(Action<bool, string> check)
     {
         DesktopMotion.Reduced = true;
-        CloseActions();
+        if (actionsOpen) CloseActions();
         foreach (var width in new[] { 400, 1024 })
         {
             Width = width;

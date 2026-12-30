@@ -29,6 +29,7 @@ public sealed partial class HomeView
         UpdateLayout();
         check(Synopsis.ActualHeight > 0 && Math.Abs(Top(Heading) - heading) < 1 && Math.Abs(Top(ViewDetails) - details) < 1,
             "Late status, rating and description leave the featured title and action in place");
+        await CheckHomeLayoutsAsync(profile, check);
 
         Width = 600;
         Height = 560;
@@ -55,7 +56,7 @@ public sealed partial class HomeView
         Width = 600;
         Height = 300;
         UpdateLayout();
-        Feed.ChangeView(null, Hero.Height + 24, null, true);
+        Feed.ChangeView(null, Hero.ActualHeight + 24, null, true);
         await Task.Delay(160);
         var saved = Top(SavedSection);
         check(Math.Abs(saved) < 16, "The saved shelf is at the top of the viewport");
@@ -161,7 +162,7 @@ public sealed partial class HomeView
         bool started = false;
         ResumeRequested += entry => started = entry.File != null && entry.CanResume;
         PlayFeatured(FeaturedActions, new());
-        check(Hero.Height < 400 && started && model.Featured!.Metadata.Contains("02:30", StringComparison.Ordinal) &&
+        check(Hero.ActualHeight < 400 && started && model.Featured!.Metadata.Contains("02:30", StringComparison.Ordinal) &&
             model.Featured.LocalAction.Contains("00:15", StringComparison.Ordinal),
             "An uncached local video has a compact, playable resume action and duration");
         var play = Top(PlayLocal);
@@ -180,6 +181,40 @@ public sealed partial class HomeView
         check(playTop > Navigation.ActualHeight + Navigation.Margin.Top && playTop + PlayLocal.ActualHeight <= Height,
             "Local resume stays below navigation and above the fold in a short snapped window");
         DesktopMotion.Reduced = false;
+    }
+
+    private async Task CheckHomeLayoutsAsync(ProfileServices profile, Action<bool, string> check)
+    {
+        var original = profile.Settings.Current;
+        var featured = model.Featured;
+        var shelf = SavedSection.Children.OfType<GridView>().Single();
+        var previousHeight = double.PositiveInfinity;
+        var previousWidth = double.PositiveInfinity;
+        foreach (var layout in new[] { HomeLayout.Cinematic, HomeLayout.Balanced, HomeLayout.Compact })
+        {
+            Width = 1200;
+            Height = 780;
+            await profile.Settings.SaveAsync(original with { HomeLayout = layout });
+            model.ApplySettings();
+            UpdateLayout();
+            var poster = (FrameworkElement)((GridViewItem)shelf.ContainerFromIndex(0)).ContentTemplateRoot;
+            check(model.Featured == featured && Hero.ActualHeight < previousHeight - 72 &&
+                poster.ActualWidth < previousWidth && poster.ActualHeight <= shelf.ActualHeight &&
+                Synopsis.ActualHeight > 0 && ViewDetails.ActualHeight > 0,
+                $"{layout} applies immediately to the banner and posters without changing the featured title");
+            previousHeight = Hero.ActualHeight;
+            previousWidth = poster.ActualWidth;
+
+            Width = 541;
+            Height = 339;
+            UpdateLayout();
+            double Top(FrameworkElement element) => element.TransformToVisual(Hero).TransformPoint(default).Y;
+            check(Top(Heading) >= HeaderHeight && Top(ViewDetails) + ViewDetails.ActualHeight <= Top(CompactPager) &&
+                Top(CompactPager) + CompactPager.ActualHeight <= Height,
+                $"{layout} keeps title, actions and the pager clear of one another at snapped size");
+        }
+        await profile.Settings.SaveAsync(original);
+        model.ApplySettings();
     }
 
     private async Task CheckCatalogFilterAsync(Action<bool, string> check)

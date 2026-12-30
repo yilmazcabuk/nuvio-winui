@@ -18,7 +18,7 @@ public sealed partial class HomeView
         preview.Changed += UpdateTrailerGlow;
         HeroInfo.PointerEntered += async (_, _) => await HoverAsync();
         HeroInfo.PointerExited += (_, _) => StopPreview();
-        Feed.ViewChanged += (_, _) => { if (Feed.VerticalOffset > Hero.Height / 2) StopPreview(); };
+        Feed.ViewChanged += (_, _) => { if (Feed.VerticalOffset > Hero.ActualHeight / 2) StopPreview(); };
     }
 
     private void UpdateTrailerGlow()

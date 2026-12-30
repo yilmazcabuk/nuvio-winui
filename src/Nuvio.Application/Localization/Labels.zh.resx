@@ -722,4 +722,19 @@
   <data name="PartyClap" xml:space="preserve"><value>鼓掌</value></data>
   <data name="PartySad" xml:space="preserve"><value>难过</value></data>
   <data name="PartyFire" xml:space="preserve"><value>火焰</value></data>
+  <data name="SettingsNavTopHint" xml:space="preserve"><value>顶部导航</value></data>
+  <data name="SettingsNavSideHint" xml:space="preserve"><value>左侧导航</value></data>
+  <data name="SettingsColorTheme" xml:space="preserve"><value>颜色主题</value></data>
+  <data name="SettingsHomeLayout" xml:space="preserve"><value>首页布局</value></data>
+  <data name="SettingsDetailsLayout" xml:space="preserve"><value>详情页布局</value></data>
+  <data name="SettingsCinematic" xml:space="preserve"><value>影院模式</value></data>
+  <data name="SettingsBalanced" xml:space="preserve"><value>均衡</value></data>
+  <data name="SettingsCompact" xml:space="preserve"><value>紧凑</value></data>
+  <data name="SettingsHomeCinematicHint" xml:space="preserve"><value>大幅展示精选海报</value></data>
+  <data name="SettingsHomeBalancedHint" xml:space="preserve"><value>展示海报和更多影片</value></data>
+  <data name="SettingsHomeCompactHint" xml:space="preserve"><value>一屏浏览更多影片</value></data>
+  <data name="SettingsDetailsCinematicHint" xml:space="preserve"><value>为海报留出更多空间</value></data>
+  <data name="SettingsDetailsCompactHint" xml:space="preserve"><value>查看更多集数</value></data>
+  <data name="SettingsDetailsLayoutHint" xml:space="preserve"><value>适用于电影和剧集页面。</value></data>
+  <data name="WindowsTaskbarPreview" xml:space="preserve"><value>任务栏预览</value></data>
 </root>

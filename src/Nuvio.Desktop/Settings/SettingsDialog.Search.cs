@@ -57,7 +57,12 @@ public sealed partial class SettingsDialog
         searchTargets.Clear();
 
         // All six pages stay mounted so filtering and navigation preserve the same draft.
+        FilterChoices(AppearanceSection, NavigationLabel, NavigationPicker);
         FilterCard(AppearanceSection, AppearanceCard);
+        ShowThemes(themesExpanded || (filtering && ThemeRow.Visibility == Visibility.Visible));
+        FilterChoices(AppearanceSection, DetailsLabel, DetailsLayouts, DetailsHint.Text);
+        DetailsHint.Visibility = DetailsLayouts.Visibility;
+        FilterChoices(HomeSection, LayoutLabel, HomeLayouts);
         FilterCard(HomeSection, HomeCard);
         FilterActions(HomeSection, WatchStyles, [StyleCard, StyleWide, StylePoster], ContinueWatchingSection.Text);
         FilterCard(HomeSection, WatchCard, ContinueWatchingSection.Text);
@@ -82,6 +87,7 @@ public sealed partial class SettingsDialog
         FilterCard(ProfileSection, PrivacyCard, $"{PrivacySection.Text} {ui[LabelKey.ComposeNavSearch]} {ui[LabelKey.SettingsContentDiscoveryRecentSearches]}");
         PrivacySection.Visibility = PrivacyCard.Visibility;
 
+        IconPanel.Visibility = Visibility.Collapsed;
         if (PreviewingChanges)
         {
             FileActions.Visibility = DeviceActions.Visibility = Visibility.Collapsed;
@@ -90,12 +96,18 @@ public sealed partial class SettingsDialog
         {
             FilterActions(ProfileSection, FileActions, [ImportButton, ExportButton, ResetButton],
                 $"{ProfilePreferencesSection.Text} {ui[LabelKey.SettingsFilesHint]}");
+            if (appIcons != null)
+            {
+                var iconPrefix = $"{DeviceSection.Text} Windows {IconLabel.Text} {TaskbarLabel.Text}";
+                var icon = IconCards.Children.OfType<ChoiceButton>().FirstOrDefault(card => Matches($"{iconPrefix} {card.Label}"));
+                var shortcut = Matches($"{DeviceSection.Text} {Shortcuts.Content} {IconHint.Text}");
+                IconPanel.Visibility = Show(icon != null || shortcut);
+                if (icon != null || shortcut) searchTargets.TryAdd(DeviceSection.Name, icon ?? (Button)Shortcuts);
+            }
             // Index the destination's labels, never a profile name, identifier or diagnostic message.
             windowsTarget = FilterDevice(WindowsOptions, "Windows",
                 ("Tray", LabelKey.WindowsCloseToTray, $"tray {ui[LabelKey.WindowsTrayHint]}"),
                 ("ReduceMotion", LabelKey.SettingsAppearanceReduceMotion, "reduce motion"),
-                ("IconChoice", LabelKey.WindowsAppIcon, ui[LabelKey.WindowsIconHint]),
-                ("Shortcuts", LabelKey.WindowsUpdateShortcuts, ""),
                 ("Discord", LabelKey.WindowsDiscordSharing, ui[LabelKey.WindowsProfile]),
                 ("ApplicationId", LabelKey.WindowsDiscordId, ""),
                 ("ClearReport", LabelKey.WindowsClearReport, ui[LabelKey.WindowsLastError]));
@@ -104,7 +116,7 @@ public sealed partial class SettingsDialog
                     $"{ui[LabelKey.UpdatesChannelStable]} {ui[LabelKey.UpdatesChannelBeta]} {ui[LabelKey.UpdatesChannelAllReleases]}"),
                 ("Automatic", LabelKey.WindowsCheckUpdatesAtLaunch, ""),
                 ("CheckButton", LabelKey.UpdatesTitleStatus, ""));
-            DeviceActions.Visibility = Show(searchTargets.ContainsKey(DeviceSection.Name));
+            DeviceActions.Visibility = Show(WindowsOptions.Visibility == Visibility.Visible || UpdateOptions.Visibility == Visibility.Visible);
         }
 
         foreach (var page in pages)
@@ -136,6 +148,12 @@ public sealed partial class SettingsDialog
             return target.Name;
         }
 
+        void FilterChoices(TextBlock section, TextBlock title, Grid choices, string hint = "")
+        {
+            FilterActions(section, choices, choices.Children.OfType<Button>().ToArray(), $"{title.Text} {hint}");
+            title.Visibility = choices.Visibility;
+        }
+
         void FilterCard(TextBlock page, Border card, string group = "")
         {
             IEnumerable<UIElement> rows = card.Child is StackPanel panel ? panel.Children : new[] { card.Child };
@@ -155,7 +173,14 @@ public sealed partial class SettingsDialog
                     divider = line;
                     continue;
                 }
-                if (row == LanguageChoicesGrid)
+                if (row == ThemeRow)
+                {
+                    var prefix = $"{page.Text} {ThemeLabel.Text} {ui[LabelKey.SettingsAppearanceSectionTheme]}";
+                    var theme = ThemeCards.Children.OfType<ChoiceButton>().FirstOrDefault(card => Matches($"{prefix} {card.Label}"));
+                    row.Visibility = Show(theme != null);
+                    if (theme != null) searchTargets.TryAdd(page.Name, Matches(prefix) ? ThemePicker : theme);
+                }
+                else if (row == LanguageChoicesGrid)
                 {
                     row.Visibility = Show(FilterRows(page, LanguageChoicesGrid.Children, LanguageHint.Text));
                 }

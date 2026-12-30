@@ -56,6 +56,13 @@ internal sealed partial class ProfileBrowser
         home.Avatar.Flyout.Opening += (_, _) => (CurrentPage as DetailsView)?.StopPreview();
         home.BackChanged += () => PageChanged?.Invoke();
         home.EnableTrailers(profile.Trailers);
+        model.PropertyChanged += (_, change) =>
+        {
+            // Settings can be opened over Details. Back also restores mounted pages.
+            if (cancelled || !string.IsNullOrEmpty(change.PropertyName)) return;
+            foreach (var details in pages.Children.OfType<DetailsView>())
+                details.ApplyPreferences(profile.Settings.Current);
+        };
         model.ContinuationChanged += id =>
         {
             if (!cancelled && CurrentPage is DetailsView active &&

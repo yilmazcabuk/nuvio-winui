@@ -9,6 +9,7 @@ public sealed partial class WindowsDialog : ContentDialog
 {
     private readonly Func<WindowsPreferences, string?> save;
     private readonly LocalDiagnostics diagnostics;
+    private readonly WindowIcon icon;
     private static UiStrings Strings => UiStrings.Current;
 
     internal WindowsDialog(WindowsPreferences current, LocalDiagnostics diagnostics, bool sandbox, string? discordDefault,
@@ -18,21 +19,10 @@ public sealed partial class WindowsDialog : ContentDialog
         this.diagnostics = diagnostics;
         InitializeComponent();
         Home.ProfileDialogLayout.Apply(this, Editor);
-        foreach (var icon in Enum.GetValues<WindowIcon>())
-            IconChoice.Items.Add(Strings[icon switch
-            {
-                WindowIcon.ArcticBlue => LabelKey.WindowsAppIconArcticBlue,
-                WindowIcon.Copper => LabelKey.WindowsAppIconCopper,
-                WindowIcon.Emerald => LabelKey.WindowsAppIconEmerald,
-                WindowIcon.Gold => LabelKey.WindowsAppIconGold,
-                WindowIcon.Graphite => LabelKey.WindowsAppIconGraphite,
-                WindowIcon.RoseGold => LabelKey.WindowsAppIconRoseGold,
-                _ => LabelKey.WindowsAppIconOriginal
-            }]);
-        IconChoice.SelectedIndex = (int)current.Icon;
+        icon = current.Icon;
         Tray.IsChecked = current.CloseToTray;
         ReduceMotion.IsChecked = current.ReduceMotion;
-        Tray.IsEnabled = Shortcuts.IsEnabled = !sandbox;
+        Tray.IsEnabled = !sandbox;
         Discord.IsChecked = current.DiscordApplicationId != null;
         ApplicationId.Text = current.DiscordApplicationId ?? discordDefault ?? "";
         if (diagnostics.Read() is { } failure)
@@ -54,7 +44,7 @@ public sealed partial class WindowsDialog : ContentDialog
     private void ToggleDiscord(object sender, RoutedEventArgs args) =>
         ApplicationId.Visibility = Discord.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
 
-    private WindowsPreferences Choices() => new(Tray.IsChecked == true, (WindowIcon)IconChoice.SelectedIndex,
+    private WindowsPreferences Choices() => new(Tray.IsChecked == true, icon,
         Discord.IsChecked == true ? ApplicationId.Text.Trim() : null, ReduceMotion.IsChecked == true);
 
     private void Save(ContentDialog sender, ContentDialogButtonClickEventArgs args)
@@ -87,22 +77,6 @@ public sealed partial class WindowsDialog : ContentDialog
         Warning.Text = notice;
         Warning.Visibility = Visibility.Visible;
         Warning.StartBringIntoView();
-    }
-
-    private void UpdateShortcuts(object sender, RoutedEventArgs args)
-    {
-        if (!Shortcuts.IsEnabled) return;
-        var results = ShortcutIcons.Apply(Choices());
-        var count = results.Count(status => status == ShortcutResult.Updated);
-        ShortcutStatus.Text = count switch
-        {
-            _ when results.Contains(ShortcutResult.Denied) => Strings.Format(LabelKey.WindowsShortcutsDenied, count),
-            _ when results.Contains(ShortcutResult.Failed) => Strings.Format(LabelKey.WindowsShortcutsFailed, count),
-            0 => Strings[LabelKey.WindowsShortcutsEmpty],
-            1 => Strings[LabelKey.WindowsShortcutUpdated],
-            _ => Strings.Format(LabelKey.WindowsShortcutsUpdated, count)
-        };
-        ShortcutStatus.Visibility = Visibility.Visible;
     }
 
     private void ClearReport(object sender, RoutedEventArgs args)

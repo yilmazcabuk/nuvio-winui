@@ -16,6 +16,7 @@ public sealed partial class DetailsView
         var data = new TitleDetails(Entry.Title, []).WithCredits(
             (CreditProfile[])[new("A. Actor", Character: "Pilot", ImdbId: "nm1234567")], Array.Empty<CreditProfile>());
         creditSource = Task.FromResult(new DetailResult(data));
+        Supplement.Visibility = Visibility.Visible;
         ShowCredits(data, false);
         UpdateLayout();
         return (Button)VisualTreeHelper.GetChild(People.Children[0], 0);

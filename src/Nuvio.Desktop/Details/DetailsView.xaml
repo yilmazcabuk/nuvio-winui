@@ -47,6 +47,14 @@
             <Setter Property="CornerRadius" Value="{StaticResource RoundCorner}"/>
             <Setter Property="Padding" Value="14,6"/>
         </Style>
+        <Style x:Key="CompactHeroAction" TargetType="Button" BasedOn="{StaticResource HeroAction}">
+            <Setter Property="Width" Value="{StaticResource CommandHeight}"/>
+            <Setter Property="Height" Value="{StaticResource CommandHeight}"/>
+        </Style>
+        <Style x:Key="CompactPlay" TargetType="Button" BasedOn="{StaticResource DialogPrimaryAction}">
+            <Setter Property="MinWidth" Value="116"/>
+            <Setter Property="Padding" Value="18,0"/>
+        </Style>
     </UserControl.Resources>
     <Grid x:Name="Scene" Margin="{Binding BackdropMargin, Source={StaticResource TitleBarLayout}}">
         <art:CoverImage x:Name="Backdrop" DecodeWidth="1920"/>
@@ -212,10 +220,15 @@
                     </Grid>
                 </Grid>
                 <StackPanel x:Name="Supplement" SizeChanged="SizeGradient" Background="{StaticResource BackdropScrim}" Padding="28,18,28,36" Spacing="{StaticResource SpaceXL}" Visibility="Collapsed">
-                    <Grid ColumnDefinitions="*,20">
-                        <TextBlock x:Name="Section" Text="{loc:Label Key=WindowsMoreInformation}"
-                                   Style="{StaticResource SectionHeading}" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                        <ProgressRing x:Name="BusyRing" Grid.Column="1" Width="20" Height="20"
+                    <Grid x:Name="SectionHeader" ColumnDefinitions="Auto,*,20" RowDefinitions="Auto,Auto">
+                        <Grid x:Name="SectionCaption" Grid.ColumnSpan="2" VerticalAlignment="Top" Margin="0,0,12,0">
+                            <TextBlock x:Name="Section" Text="{loc:Label Key=WindowsMoreInformation}"
+                                       Style="{StaticResource SectionHeading}" VerticalAlignment="Center"/>
+                        </Grid>
+                        <details:InlineWrapPanel x:Name="Seasons" Grid.Row="1" Grid.ColumnSpan="3" Visibility="Collapsed"
+                                                 XYFocusKeyboardNavigation="Enabled" AutomationProperties.AutomationId="DetailsSeasons"
+                                                 AutomationProperties.Name="{loc:Label Key=WindowsSeason}"/>
+                        <ProgressRing x:Name="BusyRing" Grid.Column="2" Width="20" Height="20"
                                       IsActive="False" Visibility="Collapsed"/>
                     </Grid>
                     <TextBlock x:Name="Status" Style="{StaticResource SecondaryBody}"
@@ -224,9 +237,6 @@
                             Style="{StaticResource FilterPill}" HorizontalAlignment="Left" Click="TryAgain"
                             AutomationProperties.AutomationId="RetryDetails" Visibility="Collapsed"/>
                     <StackPanel x:Name="Episodes" Spacing="14" Visibility="Collapsed">
-                        <details:InlineWrapPanel x:Name="Seasons" XYFocusKeyboardNavigation="Enabled"
-                                                 AutomationProperties.AutomationId="DetailsSeasons"
-                                                 AutomationProperties.Name="{loc:Label Key=WindowsSeason}"/>
                         <CheckBox x:Name="Reveal" Style="{StaticResource DialogCheck}"
                                   Content="{loc:Label Key=WindowsRevealSpoilers}" Click="RevealSpoilers" Visibility="Collapsed"/>
                         <TextBlock x:Name="NoMatchingEpisodes" Visibility="Collapsed" Style="{StaticResource SecondaryBody}" AutomationProperties.LiveSetting="Polite"/>
@@ -273,7 +283,8 @@
                                             </Button>
                                         </Grid>
                                         <TextBlock Text="{Binding Summary}" Grid.Row="2" Style="{StaticResource CaptionText}"
-                                                   MaxLines="3" TextTrimming="CharacterEllipsis"/>
+                                                   ToolTipService.ToolTip="{Binding Summary}"
+                                                   MaxLines="{Binding SummaryLines}" TextTrimming="CharacterEllipsis"/>
                                     </Grid>
                                 </DataTemplate>
                             </ItemsRepeater.ItemTemplate>

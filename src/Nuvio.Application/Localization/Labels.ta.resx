@@ -724,4 +724,19 @@
   <data name="PartyClap" xml:space="preserve"><value>கைதட்டல்</value></data>
   <data name="PartySad" xml:space="preserve"><value>சோகம்</value></data>
   <data name="PartyFire" xml:space="preserve"><value>நெருப்பு</value></data>
+  <data name="SettingsNavTopHint" xml:space="preserve"><value>மேலே வழிசெலுத்தல்</value></data>
+  <data name="SettingsNavSideHint" xml:space="preserve"><value>இடப்புறம் வழிசெலுத்தல்</value></data>
+  <data name="SettingsColorTheme" xml:space="preserve"><value>வண்ணத் தீம்</value></data>
+  <data name="SettingsHomeLayout" xml:space="preserve"><value>முகப்புப் பக்க அமைப்பு</value></data>
+  <data name="SettingsDetailsLayout" xml:space="preserve"><value>விவரப் பக்க அமைப்பு</value></data>
+  <data name="SettingsCinematic" xml:space="preserve"><value>திரையரங்கம்</value></data>
+  <data name="SettingsBalanced" xml:space="preserve"><value>சமநிலை</value></data>
+  <data name="SettingsCompact" xml:space="preserve"><value>சுருக்கம்</value></data>
+  <data name="SettingsHomeCinematicHint" xml:space="preserve"><value>சிறப்புப் படைப்பு பெரிய படத்துடன்</value></data>
+  <data name="SettingsHomeBalancedHint" xml:space="preserve"><value>படமும் கூடுதல் தலைப்புகளும்</value></data>
+  <data name="SettingsHomeCompactHint" xml:space="preserve"><value>ஒரே பார்வையில் அதிக தலைப்புகள்</value></data>
+  <data name="SettingsDetailsCinematicHint" xml:space="preserve"><value>படத்திற்கு அதிக இடம்</value></data>
+  <data name="SettingsDetailsCompactHint" xml:space="preserve"><value>மேலும் அத்தியாயங்களைக் காட்டு</value></data>
+  <data name="SettingsDetailsLayoutHint" xml:space="preserve"><value>திரைப்படங்கள் மற்றும் தொடர்களின் பக்கங்களுக்குப் பொருந்தும்.</value></data>
+  <data name="WindowsTaskbarPreview" xml:space="preserve"><value>பணிப்பட்டியின் முன்னோட்டம்</value></data>
 </root>

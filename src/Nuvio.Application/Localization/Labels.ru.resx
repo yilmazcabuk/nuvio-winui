@@ -728,4 +728,19 @@
   <data name="PartyClap" xml:space="preserve"><value>Аплодисменты</value></data>
   <data name="PartySad" xml:space="preserve"><value>Грусть</value></data>
   <data name="PartyFire" xml:space="preserve"><value>Огонь</value></data>
+  <data name="SettingsNavTopHint" xml:space="preserve"><value>Навигация сверху</value></data>
+  <data name="SettingsNavSideHint" xml:space="preserve"><value>Навигация слева</value></data>
+  <data name="SettingsColorTheme" xml:space="preserve"><value>Цветовая тема</value></data>
+  <data name="SettingsHomeLayout" xml:space="preserve"><value>Макет главной страницы</value></data>
+  <data name="SettingsDetailsLayout" xml:space="preserve"><value>Макет страницы сведений</value></data>
+  <data name="SettingsCinematic" xml:space="preserve"><value>Кино</value></data>
+  <data name="SettingsBalanced" xml:space="preserve"><value>Сбалансированный</value></data>
+  <data name="SettingsCompact" xml:space="preserve"><value>Компактный</value></data>
+  <data name="SettingsHomeCinematicHint" xml:space="preserve"><value>Большая обложка рекомендации</value></data>
+  <data name="SettingsHomeBalancedHint" xml:space="preserve"><value>Обложка и больше названий</value></data>
+  <data name="SettingsHomeCompactHint" xml:space="preserve"><value>Больше названий на экране</value></data>
+  <data name="SettingsDetailsCinematicHint" xml:space="preserve"><value>Больше места для обложки</value></data>
+  <data name="SettingsDetailsCompactHint" xml:space="preserve"><value>Показать больше серий</value></data>
+  <data name="SettingsDetailsLayoutHint" xml:space="preserve"><value>Применяется к страницам фильмов и сериалов.</value></data>
+  <data name="WindowsTaskbarPreview" xml:space="preserve"><value>Предпросмотр панели задач</value></data>
 </root>

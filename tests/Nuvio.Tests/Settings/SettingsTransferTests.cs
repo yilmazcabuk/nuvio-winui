@@ -13,7 +13,7 @@ public sealed class SettingsTransferTests : IDisposable
         ContinueWatchingOrder.SplitUpcoming, ContinueWatchingAction.DetailsForUpcoming, false, false, false,
         BlurNextUp: true, ShowPremieres: false, ResumePromptOnLaunch: false,
         SecondaryAudioLanguage: "en", SecondarySubtitleLanguage: "zh-TW", UseForcedSubtitles: false,
-        DesktopNavigation: DesktopNavigationLayout.Sidebar);
+        DesktopNavigation: DesktopNavigationLayout.Sidebar, HomeLayout: HomeLayout.Compact, DetailsLayout: DetailsLayout.Cinematic);
     private string Transfer => Path.Combine(root.FullName, "preferences.json");
     private string Active => Path.Combine(root.FullName, "settings.json");
     private ProfileSettingsService Open() => new(new JsonProfileSettingsStore(root.FullName));
@@ -32,7 +32,7 @@ public sealed class SettingsTransferTests : IDisposable
         using var json = JsonDocument.Parse(text);
         Assert.Equal("nuvio-winui.preferences", json.RootElement.GetProperty("Format").GetString());
         Assert.Equal(1, json.RootElement.GetProperty("Version").GetInt32());
-        Assert.Equal(24, json.RootElement.GetProperty("Settings").EnumerateObject().Count());
+        Assert.Equal(26, json.RootElement.GetProperty("Settings").EnumerateObject().Count());
         var before = await File.ReadAllTextAsync(Active);
         var draft = await settings.PreviewImportAsync(Transfer, settings.Current);
         Assert.Equal(custom, draft);
@@ -70,6 +70,8 @@ public sealed class SettingsTransferTests : IDisposable
     [InlineData("""{"Format":"nuvio-winui.preferences","Version":1,"Settings":{"Filter":"unexpected"}}""")]
     [InlineData("""{"Format":"nuvio-winui.preferences","Version":1,"Settings":{"ColorTheme":"unsupported"}}""")]
     [InlineData("""{"Format":"nuvio-winui.preferences","Version":1,"Settings":{"DesktopNavigation":"unsupported"}}""")]
+    [InlineData("""{"Format":"nuvio-winui.preferences","Version":1,"Settings":{"HomeLayout":1}}""")]
+    [InlineData("""{"Format":"nuvio-winui.preferences","Version":1,"Settings":{"DetailsLayout":"Balanced"}}""")]
     [InlineData("""{"Format":"nuvio-winui.preferences","Version":1,"Settings":{"PreferredSubtitleLanguage":"auto"}}""")]
     [InlineData("""{"Format":"nuvio-winui.preferences","Version":1,"Settings":{"PreferredAudioLanguage":null}}""")]
     [InlineData("""{"Format":"nuvio-winui.preferences","Version":1,"Settings":{"SecondaryAudioLanguage":"device"}}""")]

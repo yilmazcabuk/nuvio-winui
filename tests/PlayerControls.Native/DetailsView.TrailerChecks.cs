@@ -11,7 +11,7 @@ public sealed partial class DetailsView
     internal void ShowSampleTrailer()
     {
         // Layout only. No video or external URL is opened by this fixture.
-        EnableTrailers(new(new FlyleafPlayerFactory(muted: true)));
+        if (preview == null) EnableTrailers(new(new FlyleafPlayerFactory(muted: true)));
         titleDetails = (titleDetails ?? new TitleDetails(Entry.Title, [])) with { Trailer = Trailer.YouTube("abcdefghijk") };
         UpdateTrailer();
     }

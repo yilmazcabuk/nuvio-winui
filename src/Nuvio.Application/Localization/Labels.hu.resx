@@ -724,4 +724,19 @@
   <data name="PartyClap" xml:space="preserve"><value>Taps</value></data>
   <data name="PartySad" xml:space="preserve"><value>Szomorúság</value></data>
   <data name="PartyFire" xml:space="preserve"><value>Tűz</value></data>
+  <data name="SettingsNavTopHint" xml:space="preserve"><value>Navigáció felül</value></data>
+  <data name="SettingsNavSideHint" xml:space="preserve"><value>Navigáció a bal oldalon</value></data>
+  <data name="SettingsColorTheme" xml:space="preserve"><value>Színtéma</value></data>
+  <data name="SettingsHomeLayout" xml:space="preserve"><value>A kezdőlap elrendezése</value></data>
+  <data name="SettingsDetailsLayout" xml:space="preserve"><value>Az adatlap elrendezése</value></data>
+  <data name="SettingsCinematic" xml:space="preserve"><value>Mozis</value></data>
+  <data name="SettingsBalanced" xml:space="preserve"><value>Kiegyensúlyozott</value></data>
+  <data name="SettingsCompact" xml:space="preserve"><value>Kompakt</value></data>
+  <data name="SettingsHomeCinematicHint" xml:space="preserve"><value>Nagyméretű kiemelt kép</value></data>
+  <data name="SettingsHomeBalancedHint" xml:space="preserve"><value>Kép és több cím</value></data>
+  <data name="SettingsHomeCompactHint" xml:space="preserve"><value>Több cím egyszerre</value></data>
+  <data name="SettingsDetailsCinematicHint" xml:space="preserve"><value>Több hely a képnek</value></data>
+  <data name="SettingsDetailsCompactHint" xml:space="preserve"><value>Több epizód megjelenítése</value></data>
+  <data name="SettingsDetailsLayoutHint" xml:space="preserve"><value>A filmek és sorozatok adatlapjaira érvényes.</value></data>
+  <data name="WindowsTaskbarPreview" xml:space="preserve"><value>A tálca előnézete</value></data>
 </root>

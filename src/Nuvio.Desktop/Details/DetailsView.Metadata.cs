@@ -13,7 +13,7 @@ namespace Nuvio.Desktop.Details;
 public sealed partial class DetailsView
 {
     private readonly DetailService? service;
-    private readonly ProfileSettings preferences;
+    private ProfileSettings preferences;
     private CancellationTokenSource? load, seasonLoad;
     private TitleDetails? titleDetails;
     private int? displayedSeason;
@@ -31,7 +31,7 @@ public sealed partial class DetailsView
         SearchText = text;
         FilterEpisodes();
         if (IsLoaded && !string.IsNullOrWhiteSpace(text))
-            Episodes.StartBringIntoView(new BringIntoViewOptions { VerticalAlignmentRatio = 0, AnimationDesired = false });
+            SectionHeader.StartBringIntoView(new BringIntoViewOptions { VerticalAlignmentRatio = 0, AnimationDesired = false });
     }
 
     public void SubmitSearch()
@@ -118,10 +118,11 @@ public sealed partial class DetailsView
                 ? "Showing saved details." : "Details unavailable. Check your provider."
                 : result.SaveFailed ? "Could not save these details for offline use."
                 : result.TranslationFailed ? "Translation unavailable. Showing provider details."
-                : series && data.Episodes.Length == 0 ? "No episodes available from your providers."
-                : !series && CreditSection.Visibility == Visibility.Collapsed ? "No additional credits available." : "";
+                : series && data.Episodes.Length == 0 ? "No episodes available from your providers." : "";
             Status.Visibility = Show(Status.Text.Length > 0);
             ShowSeasons(data, preferred);
+            Supplement.Visibility = Show(series || Status.Visibility == Visibility.Visible ||
+                CreditSection.Visibility == Visibility.Visible || Attribution.Visibility == Visibility.Visible);
             SearchContextChanged?.Invoke();
             updating = false;
             await SelectSeasonAsync(refresh);
@@ -139,7 +140,7 @@ public sealed partial class DetailsView
     private void ShowSeasons(TitleDetails data, int? preferred)
     {
         var seasons = data.Episodes.Select(row => row.Video.Season).Distinct().OrderBy(n => n == 0).ThenBy(n => n).ToArray();
-        Episodes.Visibility = Show(seasons.Length > 0);
+        Seasons.Visibility = Episodes.Visibility = Show(seasons.Length > 0);
         Reveal.Visibility = Show(preferences.BlurNextUp);
         selectedSeason = null;
         Seasons.Children.Clear();
@@ -212,7 +213,7 @@ public sealed partial class DetailsView
             return;
         }
 
-        displayedRows = cards.Select(card => new EpisodeItem(card)).ToArray();
+        displayedRows = cards.Select(card => new EpisodeItem(card, EpisodeSummaryLines)).ToArray();
         FilterEpisodes();
         if (IsLoaded && displayedSeason.HasValue && displayedSeason != season) DesktopMotion.Reveal(Cards);
         displayedSeason = season;
@@ -232,9 +233,10 @@ public sealed partial class DetailsView
     }
 }
 
-public sealed class EpisodeItem(EpisodeCard card) : ObservableObject
+public sealed class EpisodeItem(EpisodeCard card, int summaryLines) : ObservableObject
 {
     public EpisodeCard Card { get; private set; } = card;
+    public int SummaryLines { get => summaryLines; internal set => SetProperty(ref summaryLines, value); }
 
     public void Update(EpisodeCard value)
     {

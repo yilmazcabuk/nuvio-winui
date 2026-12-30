@@ -52,6 +52,7 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         Backdrop.VideoPath = entry.File?.Path;
         this.service = service;
         this.preferences = preferences ?? new();
+        ApplyLayoutPreset();
         if (entry.Title.CatalogType() == "series") TrackEpisodeHover();
         Backdrop.PictureChanged += RevealBackdrop;
         if (CanReadDetails)
@@ -231,19 +232,56 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         await LoadDetailsAsync(false);
     }
 
-    private void UpdateLayoutMetrics(object sender, SizeChangedEventArgs args)
+    private bool Compact => preferences.DetailsLayout == DetailsLayout.Compact;
+    private int EpisodeSummaryLines => Compact ? 1 : 3;
+
+    internal void ApplyPreferences(ProfileSettings settings)
     {
-        var width = args.NewSize.Width;
+        var previous = preferences;
+        preferences = settings;
+        if (previous.DetailsLayout != settings.DetailsLayout)
+        {
+            StopActionMotion();
+            ApplyLayoutPreset();
+            SizePage(ActualWidth, ActualHeight);
+            SizeHero(PageScroll.ActualHeight);
+        }
+        if (previous.BlurNextUp != settings.BlurNextUp)
+        {
+            Reveal.Visibility = Show(settings.BlurNextUp);
+            Reveal.IsChecked = false;
+            PopulateEpisodes();
+        }
+    }
+
+    private void ApplyLayoutPreset()
+    {
+        Play.Style = Compact ? (Style)Resources["CompactPlay"] : DesignMetrics.Style("PrimaryButton");
+        History.Style = Watched.Style = More.Style = (Style)Resources[Compact ? "CompactHeroAction" : "HeroAction"];
+        if (SaveText.Visibility == Visibility.Collapsed) Save.Style = More.Style;
+        Facts.Margin = new Thickness(0, Compact ? 12 : 20, 0, 0);
+        Genres.Margin = new Thickness(0, Compact ? 6 : 12, 0, 0);
+        Synopsis.Margin = new Thickness(0, Compact ? 10 : 16, 0, 0);
+        Supplement.Spacing = Compact ? DesignMetrics.Size("SpaceM") : DesignMetrics.Size("SpaceXL");
+        EpisodeGrid.MinRowSpacing = Compact ? 14 : 20;
+        foreach (var row in displayedRows) row.SummaryLines = EpisodeSummaryLines;
+    }
+
+    private void UpdateLayoutMetrics(object sender, SizeChangedEventArgs args) =>
+        SizePage(args.NewSize.Width, args.NewSize.Height);
+
+    private void SizePage(double width, double height)
+    {
         var inset = DesignMetrics.PageGutter(width);
         double available = Math.Max(0, width - 2 * inset);
-        Info.Margin = new Thickness(inset, 0, inset, args.NewSize.Height < 500 || HasEpisodeSection ? 16 : 40);
+        Info.Margin = new Thickness(inset, 0, inset, Compact ? 12 : height < 500 || HasEpisodeSection ? 16 : 40);
         Info.Width = Math.Min(available, 760 - inset - 32);
         TitleArtwork.Width = Info.Width * .74;
-        TitleArtwork.Height = Math.Min(args.NewSize.Height < 460 ? 56 : 120, TitleArtwork.Width / 3);
+        TitleArtwork.Height = Math.Min(height < 460 ? 56 : Compact ? 80 : 120, TitleArtwork.Width / 3);
         ArrangeActions();
         Heading.FontSize = Math.Clamp(width / 16, 32, DesignMetrics.MediaHeadingSize);
         Heading.LineHeight = Heading.FontSize * 52 / 48;
-        Supplement.Padding = new Thickness(inset, 14, inset, 40);
+        Supplement.Padding = new Thickness(inset, Compact ? 8 : 14, inset, 40);
         Reveal.MaxWidth = available;
         SizeEpisodes(available);
     }
@@ -270,7 +308,7 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         var inline = noPlayback && !stacked;
         if (SaveText.Visibility != Show(libraryPill))
         {
-            Save.Style = (Style)Resources[libraryPill ? "HeroPill" : "HeroAction"];
+            Save.Style = libraryPill ? (Style)Resources["HeroPill"] : More.Style;
             SaveText.Visibility = Show(libraryPill);
             SaveIcon.FontSize = libraryPill ? 16 : 21;
         }
@@ -296,23 +334,30 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         Grid.SetRowSpan(CommandRow, inline ? 2 : 1);
         Grid.SetColumn(CommandRow, inline ? 1 : 0);
         Grid.SetColumnSpan(CommandRow, inline ? 1 : 2);
-        CommandRow.Margin = new Thickness(inline && !hasActions ? CommandRow.Spacing : 0, inline ? 20 : stacked ? 12 : 28, 0, 0);
+        CommandRow.Margin = new Thickness(inline && !hasActions ? CommandRow.Spacing : 0,
+            inline ? Facts.Margin.Top : stacked || Compact ? 12 : 28, 0, 0);
         // Let the trailer wrap below a usable Play button on narrow windows.
-        Actions.Width = noPlayback ? double.NaN : Math.Min(520, remaining >= 220 ? remaining : Info.Width);
-        bool compact = !inline && More.Visibility == Visibility.Visible && Actions.Width < 480;
-        if (compact != (Grid.GetRow(SecondaryActions) == 1)) StopActionMotion();
-        Grid.SetRow(SecondaryActions, compact ? 1 : 0);
+        var budget = Math.Min(520, remaining >= 220 ? remaining : Info.Width);
+        Actions.Width = noPlayback || Compact ? double.NaN : budget;
+        Actions.MaxWidth = !noPlayback && Compact && double.IsFinite(budget) ? budget : double.PositiveInfinity;
+        var wrap = !inline && !noPlayback && More.Visibility == Visibility.Visible && budget < 480;
+        if (wrap != (Grid.GetRow(SecondaryActions) == 1)) StopActionMotion();
+        Grid.SetRow(SecondaryActions, wrap ? 1 : 0);
         Grid.SetColumn(More, noPlayback ? 1 : 2);
-        Grid.SetColumn(SecondaryActions, compact ? 0 : noPlayback ? 2 : 1);
-        Grid.SetColumnSpan(SecondaryActions, compact ? 3 : 1);
-        SecondaryActions.Margin = compact ? new Thickness(-12, 12, 0, 0) : new Thickness();
+        Grid.SetColumn(SecondaryActions, wrap ? 0 : noPlayback ? 2 : 1);
+        Grid.SetColumnSpan(SecondaryActions, wrap ? 3 : 1);
+        SecondaryActions.Margin = wrap ? new Thickness(-12, 12, 0, 0) : new Thickness();
     }
 
     private bool HasEpisodeSection => CanReadDetails && Entry.Title.CatalogType() == "series";
 
-    private void ViewportChanged(object sender, SizeChangedEventArgs args) =>
-        Hero.MinHeight = HasEpisodeSection ? Math.Min(380, args.NewSize.Height * .49)
-            : Math.Max(0, args.NewSize.Height - (CanReadDetails ? 82 : 0));
+    private void ViewportChanged(object sender, SizeChangedEventArgs args) => SizeHero(args.NewSize.Height);
+
+    // These are minimums. A translated title, larger type or an expanded synopsis can grow the hero.
+    private void SizeHero(double height) =>
+        Hero.MinHeight = Compact
+            ? HasEpisodeSection ? Math.Min(320, height * .40) : height * .60
+            : HasEpisodeSection ? Math.Min(380, height * .49) : Math.Max(0, height - (CanReadDetails ? 82 : 0));
 
     private void RefreshExpandButton() =>
         Expand.Visibility = _expanded || Synopsis.IsTextTrimmed ? Visibility.Visible : Visibility.Collapsed;

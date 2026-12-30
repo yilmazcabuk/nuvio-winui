@@ -68,7 +68,6 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         (DesktopNavigationLayout.TopBar, UiStrings.Current[LabelKey.SettingsAppearanceDesktopNavigationTopBar]),
         (DesktopNavigationLayout.Sidebar, UiStrings.Current[LabelKey.SettingsAppearanceDesktopNavigationSidebar])
     ];
-    private static readonly ProfileTheme[] Themes = Enum.GetValues<ProfileTheme>();
     private static readonly (ContinueWatchingOrder Value, string Label)[] Orders =
     [
         (ContinueWatchingOrder.Default, UiStrings.Current[LabelKey.SettingsContinueWatchingSortModeDefault]),
@@ -98,7 +97,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
     private ProfileSettings? beforePreview;
     private Button? returnTo;
     private bool confirming;
-    private sealed record SettingsPage(ChoiceButton Link, TextBlock Heading, StackPanel Body, Control FirstControl);
+    private sealed record SettingsPage(ChoiceButton Link, TextBlock Heading, StackPanel Body, Func<Control> FirstControl);
     private readonly List<SettingsPage> pages = [];
     private bool paired;
     private ProfileSettings draftBase;
@@ -111,22 +110,24 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
 
     internal SettingsDialog(ProfileSettingsService settings, WindowsSettingsPicker picker, string profileName, Visibility signedIn,
         bool animationsEnabled, CancellationToken lifetime, Nuvio.Application.Tracking.TrackingService? tracking,
-        string providerLabel, string accountLabel)
+        string providerLabel, string accountLabel, AppIconSettings? appIcons = null)
     {
         this.settings = settings;
         draftBase = opened = settings.Current;
         this.picker = picker;
         this.lifetime = lifetime;
+        this.appIcons = appIcons;
         InitializeComponent();
         PrimaryButtonStyle = (Style)Resources["SettingsSaveAction"];
         SecondaryButtonStyle = CloseButtonStyle = (Style)Resources["SettingsAction"];
         if (UiStrings.Current.IsRightToLeft) FlowDirection = FlowDirection.RightToLeft;
-        AddSection(AppearanceSection, AppearancePage, ThemePicker, "\uE790", "JumpAppearance");
-        AddSection(HomeSection, HomePage, Rotate, "\uE80F", "JumpHome");
-        AddSection(PlaybackSection, PlaybackPage, Fullscreen, "\uE768", "JumpPlayback");
-        AddSection(ConnectionsSection, ConnectionsPage, Provider, "\uE71B", "JumpConnections");
-        AddSection(ProfileSection, ProfilePage, RememberSearches, "\uE77B", "JumpProfile");
-        AddSection(DeviceSection, DevicePage, WindowsOptions, "\uE7F8", "JumpDevice");
+        BuildPreviews();
+        AddSection(AppearanceSection, AppearancePage, () => navigation.Current, "\uE790", "JumpAppearance");
+        AddSection(HomeSection, HomePage, () => homeLayouts.Current, "\uE80F", "JumpHome");
+        AddSection(PlaybackSection, PlaybackPage, () => Fullscreen, "\uE768", "JumpPlayback");
+        AddSection(ConnectionsSection, ConnectionsPage, () => Provider, "\uE71B", "JumpConnections");
+        AddSection(ProfileSection, ProfilePage, () => RememberSearches, "\uE77B", "JumpProfile");
+        AddSection(DeviceSection, DevicePage, () => appIcons == null ? WindowsOptions : icons.Current, "\uE7F8", "JumpDevice");
         if (tracking != null)
         {
             var panel = new Tracking.TrackingPanel(tracking, lifetime);
@@ -152,8 +153,6 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         SubtitleLanguage.ItemsSource = SubtitleChoices.Labels;
         SecondaryAudio.ItemsSource = SecondaryAudioChoices.Labels;
         SecondarySubtitle.ItemsSource = SecondarySubtitleChoices.Labels;
-        ThemePicker.ItemsSource = Themes.Select(theme => new ThemeChoice(theme)).ToArray();
-        NavigationPicker.ItemsSource = NavigationChoices.Select(choice => choice.Label).ToArray();
         Populate(opened);
     }
 
@@ -164,7 +163,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         AutomationProperties.SetName(button, label);
     }
 
-    private void AddSection(TextBlock heading, StackPanel body, Control first, string glyph, string id)
+    private void AddSection(TextBlock heading, StackPanel body, Func<Control> first, string glyph, string id)
     {
         // Use the heading's localized text in both navigation layouts and for the automation name.
         var link = new ChoiceButton
@@ -187,6 +186,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         if (DialogPresentation.Part(this, "CommandSpace") is { } footer) footer.MaxWidth = 520;
         Resize(XamlRoot, null);
         ApplySearch(currentSection);
+        if (returnTo == null && AppearancePage.Visibility == Visibility.Visible) navigation.Current.Focus(FocusState.Programmatic);
         if (returnTo != null)
         {
             ReducedMotion.Visibility = Show(!DesktopMotion.Enabled);
@@ -227,6 +227,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         Grid.SetColumn(SettingsHeader, wide ? 0 : 1);
         Grid.SetRow(Preferences, wide ? 0 : 1);
         Grid.SetRowSpan(Preferences, wide ? 2 : 1);
+        ArrangePreviews(formWidth - (compact ? 12 : 30));
         var twoColumns = formWidth >= 648;
         if (stacked == compact && paired == twoColumns) return;
         stacked = compact;
@@ -234,8 +235,6 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         ArrangeGroups();
         SettingsHeader.Margin = compact ? new Thickness(4, 0, 4, 8) : new Thickness(12, 6, 12, 16);
         Fields.Margin = compact ? new Thickness(4, 4, 8, 12) : new Thickness(16, 8, 14, 16);
-        StackPicker(ThemePicker, compact);
-        StackPicker(NavigationPicker, compact);
         StackPicker(Interval, compact);
         StackPicker(WatchOrder, compact);
         StackPicker(WatchAction, compact);
@@ -250,11 +249,13 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         ArrangeGrid(TransferActions, stacked == false);
     }
 
-    private static void ArrangeGrid(Grid grid, bool twoColumns)
+    private static void ArrangeGrid(Grid grid, bool twoColumns) => ArrangeGrid(grid, twoColumns ? 2 : 1);
+
+    private static void ArrangeGrid(Grid grid, int maxColumns)
     {
         // Repack only visible controls. Filtered results never reserve an empty column.
         var items = grid.Children.OfType<FrameworkElement>().Where(child => child.Visibility == Visibility.Visible).ToArray();
-        var columns = twoColumns && items.Length > 1 ? 2 : 1;
+        var columns = Math.Clamp(items.Length, 1, maxColumns);
         var rows = (items.Length + columns - 1) / columns;
         while (grid.ColumnDefinitions.Count < columns) grid.ColumnDefinitions.Add(new());
         while (grid.ColumnDefinitions.Count > columns) grid.ColumnDefinitions.RemoveAt(columns);
@@ -331,7 +332,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         Preferences.ChangeView(null, 0, null, true);
         if (!focus) return;
 
-        Control? target = page.FirstControl;
+        Control? target = page.FirstControl();
         if (searchTargets.TryGetValue(page.Heading.Name, out var match))
             target = match as Control ?? FocusManager.FindFirstFocusableElement(match) as Control;
         if (target?.Focus(FocusState.Keyboard) != true)
@@ -346,8 +347,10 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
     {
         // Preserve the library choices from the profile, imported file or reset preview.
         draftBase = value;
-        ThemePicker.SelectedIndex = Array.IndexOf(Themes, value.ColorTheme);
-        NavigationPicker.SelectedIndex = Array.FindIndex(NavigationChoices, choice => choice.Value == value.DesktopNavigation);
+        themes.Select(value.ColorTheme);
+        navigation.Select(value.DesktopNavigation);
+        homeLayouts.Select(value.HomeLayout);
+        detailsLayouts.Select(value.DetailsLayout);
         PureBlack.IsOn = value.Amoled;
         RememberSearches.IsOn = value.RecentSearchesEnabled;
         Rotate.IsOn = value.RotateFeatured;
@@ -388,20 +391,13 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
 
         void Mark(ChoiceButton button, Border check, ContinueWatchingStyle choice)
         {
-            var active = selected == choice;
-            var resources = Microsoft.UI.Xaml.Application.Current.Resources;
-            button.BorderBrush = (Brush)resources[active ? "Selection" : "FineBorder"];
-            button.Background = (Brush)resources[active ? "SelectionTint" : "FieldSurface"];
-            var reveal = active && check.Visibility == Visibility.Collapsed && IsLoaded;
-            check.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
-            if (reveal) DesktopMotion.Reveal(check);
             var label = UiStrings.Current[choice switch
             {
                 ContinueWatchingStyle.Poster => LabelKey.SettingsContinueWatchingStylePoster,
                 ContinueWatchingStyle.Wide => LabelKey.SettingsContinueWatchingStyleWide,
                 _ => LabelKey.SettingsContinueWatchingStyleCard
             }];
-            button.SetSelection(active, label);
+            MarkChoice(button, check, label, selected == choice);
         }
     }
 
@@ -421,9 +417,10 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         ResumePromptOnLaunch = ResumePromptOnLaunch.IsOn,
         StartFullscreen = Fullscreen.IsOn,
         UseForcedSubtitles = ForcedCaptions.IsOn,
-        ColorTheme = ThemePicker.SelectedIndex >= 0 ? Themes[ThemePicker.SelectedIndex] : opened.ColorTheme,
-        DesktopNavigation = NavigationPicker.SelectedIndex >= 0
-            ? NavigationChoices[NavigationPicker.SelectedIndex].Value : opened.DesktopNavigation,
+        ColorTheme = themes.Value,
+        DesktopNavigation = navigation.Value,
+        HomeLayout = homeLayouts.Value,
+        DetailsLayout = detailsLayouts.Value,
         Amoled = PureBlack.IsOn,
         RecentSearchesEnabled = RememberSearches.IsOn,
         PreferredAudioLanguage = AudioChoices.Selected(AudioLanguage, opened.PreferredAudioLanguage),
@@ -489,8 +486,8 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         {
             if ((changed & mask) != 0) groups.Add(header.Text);
         }
-        Include(AppearanceSection, PreferenceFields.ColorTheme | PreferenceFields.Amoled | PreferenceFields.DesktopNavigation);
-        Include(HomeSection, PreferenceFields.RotateFeatured | PreferenceFields.RotationSeconds | PreferenceFields.ShowContinueWatching);
+        Include(AppearanceSection, PreferenceFields.ColorTheme | PreferenceFields.Amoled | PreferenceFields.DesktopNavigation | PreferenceFields.DetailsLayout);
+        Include(HomeSection, PreferenceFields.HomeLayout | PreferenceFields.RotateFeatured | PreferenceFields.RotationSeconds | PreferenceFields.ShowContinueWatching);
         Include(ContinueWatchingSection, PreferenceFields.WatchStyle | PreferenceFields.WatchOrder | PreferenceFields.WatchAction |
             PreferenceFields.PreferFurthestEpisode | PreferenceFields.ShowUnairedNextUp | PreferenceFields.UseEpisodeThumbnails |
             PreferenceFields.BlurNextUp | PreferenceFields.ShowPremieres | PreferenceFields.ResumePromptOnLaunch);
@@ -523,7 +520,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         ApplySearch();
         SearchContextChanged?.Invoke();
         FormFeedback.Announce(SaveHint);
-        ThemePicker.Focus(FocusState.Programmatic);
+        navigation.Current.Focus(FocusState.Programmatic);
         SaveHint.StartBringIntoView(new BringIntoViewOptions { VerticalAlignmentRatio = 0, AnimationDesired = DesktopMotion.Enabled });
     }
 
@@ -556,7 +553,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         };
         returnTo = trigger;
         // Device dialogs return to this same editor. Leaving it with a draft needs a decision.
-        if (Destination is SettingsDestination.Windows or SettingsDestination.Updates || Draft() == opened)
+        if (Destination is SettingsDestination.Windows or SettingsDestination.Updates || (!IconChanged && Draft() == opened))
         {
             Hide();
             return;
@@ -625,7 +622,8 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
             return;
         }
         var draft = Draft();
-        if (!PreviewingChanges && draft == opened) return;
+        var saveProfile = PreviewingChanges || draft != opened;
+        if (!saveProfile && !IconChanged) return;
 
         // Finish saving this profile before the host can open a provider dialog, sync or sign out.
         var deferral = args.GetDeferral();
@@ -633,10 +631,12 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         Preferences.IsEnabled = false;
         try
         {
-            await settings.SaveDraftAsync(PreviewingChanges ? null : opened, draft, lifetime);
+            if (saveProfile) await settings.SaveDraftAsync(PreviewingChanges ? null : opened, draft, lifetime);
+            if (IconChanged && !lifetime.IsCancellationRequested) appIcons!.Save(icons.Value);
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException)
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException
+            or System.Runtime.InteropServices.COMException)
         {
             args.Cancel = true;
             if (confirming) CancelDestination();

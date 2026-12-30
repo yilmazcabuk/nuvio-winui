@@ -724,4 +724,19 @@
   <data name="PartyClap" xml:space="preserve"><value>Аплодисменти</value></data>
   <data name="PartySad" xml:space="preserve"><value>Тъга</value></data>
   <data name="PartyFire" xml:space="preserve"><value>Огън</value></data>
+  <data name="SettingsNavTopHint" xml:space="preserve"><value>Навигация отгоре</value></data>
+  <data name="SettingsNavSideHint" xml:space="preserve"><value>Навигация вляво</value></data>
+  <data name="SettingsColorTheme" xml:space="preserve"><value>Цветова тема</value></data>
+  <data name="SettingsHomeLayout" xml:space="preserve"><value>Оформление на началната страница</value></data>
+  <data name="SettingsDetailsLayout" xml:space="preserve"><value>Оформление на страницата с подробности</value></data>
+  <data name="SettingsCinematic" xml:space="preserve"><value>Кино</value></data>
+  <data name="SettingsBalanced" xml:space="preserve"><value>Балансирано</value></data>
+  <data name="SettingsCompact" xml:space="preserve"><value>Компактно</value></data>
+  <data name="SettingsHomeCinematicHint" xml:space="preserve"><value>Голямо изображение на избраното заглавие</value></data>
+  <data name="SettingsHomeBalancedHint" xml:space="preserve"><value>Изображение и повече заглавия</value></data>
+  <data name="SettingsHomeCompactHint" xml:space="preserve"><value>Повече заглавия с един поглед</value></data>
+  <data name="SettingsDetailsCinematicHint" xml:space="preserve"><value>Повече място за изображението</value></data>
+  <data name="SettingsDetailsCompactHint" xml:space="preserve"><value>Вижте повече епизоди</value></data>
+  <data name="SettingsDetailsLayoutHint" xml:space="preserve"><value>Важи за страниците на филми и сериали.</value></data>
+  <data name="WindowsTaskbarPreview" xml:space="preserve"><value>Преглед на лентата на задачите</value></data>
 </root>

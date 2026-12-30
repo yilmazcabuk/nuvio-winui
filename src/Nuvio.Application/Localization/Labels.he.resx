@@ -726,4 +726,19 @@
   <data name="PartyClap" xml:space="preserve"><value>מחיאות כפיים</value></data>
   <data name="PartySad" xml:space="preserve"><value>עצב</value></data>
   <data name="PartyFire" xml:space="preserve"><value>אש</value></data>
+  <data name="SettingsNavTopHint" xml:space="preserve"><value>ניווט בחלק העליון</value></data>
+  <data name="SettingsNavSideHint" xml:space="preserve"><value>ניווט בצד המסך</value></data>
+  <data name="SettingsColorTheme" xml:space="preserve"><value>ערכת צבעים</value></data>
+  <data name="SettingsHomeLayout" xml:space="preserve"><value>פריסת דף הבית</value></data>
+  <data name="SettingsDetailsLayout" xml:space="preserve"><value>פריסת דף הפרטים</value></data>
+  <data name="SettingsCinematic" xml:space="preserve"><value>קולנועית</value></data>
+  <data name="SettingsBalanced" xml:space="preserve"><value>מאוזנת</value></data>
+  <data name="SettingsCompact" xml:space="preserve"><value>קומפקטית</value></data>
+  <data name="SettingsHomeCinematicHint" xml:space="preserve"><value>תמונה גדולה של הכותר המוצג</value></data>
+  <data name="SettingsHomeBalancedHint" xml:space="preserve"><value>תמונה וכותרים נוספים</value></data>
+  <data name="SettingsHomeCompactHint" xml:space="preserve"><value>יותר כותרים במבט אחד</value></data>
+  <data name="SettingsDetailsCinematicHint" xml:space="preserve"><value>יותר מקום לתמונה</value></data>
+  <data name="SettingsDetailsCompactHint" xml:space="preserve"><value>הצגת פרקים נוספים</value></data>
+  <data name="SettingsDetailsLayoutHint" xml:space="preserve"><value>חל על דפי הסרטים והסדרות.</value></data>
+  <data name="WindowsTaskbarPreview" xml:space="preserve"><value>תצוגה מקדימה של שורת המשימות</value></data>
 </root>

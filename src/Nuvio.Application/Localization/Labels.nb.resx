@@ -724,4 +724,19 @@
   <data name="PartyClap" xml:space="preserve"><value>Applaus</value></data>
   <data name="PartySad" xml:space="preserve"><value>Trist</value></data>
   <data name="PartyFire" xml:space="preserve"><value>Flammer</value></data>
+  <data name="SettingsNavTopHint" xml:space="preserve"><value>Navigasjon øverst</value></data>
+  <data name="SettingsNavSideHint" xml:space="preserve"><value>Navigasjon til venstre</value></data>
+  <data name="SettingsColorTheme" xml:space="preserve"><value>Fargetema</value></data>
+  <data name="SettingsHomeLayout" xml:space="preserve"><value>Oppsett for startsiden</value></data>
+  <data name="SettingsDetailsLayout" xml:space="preserve"><value>Oppsett for detaljsiden</value></data>
+  <data name="SettingsCinematic" xml:space="preserve"><value>Kino</value></data>
+  <data name="SettingsBalanced" xml:space="preserve"><value>Balansert</value></data>
+  <data name="SettingsCompact" xml:space="preserve"><value>Kompakt</value></data>
+  <data name="SettingsHomeCinematicHint" xml:space="preserve"><value>Stort bilde av fremhevet tittel</value></data>
+  <data name="SettingsHomeBalancedHint" xml:space="preserve"><value>Bilde og flere titler</value></data>
+  <data name="SettingsHomeCompactHint" xml:space="preserve"><value>Flere titler på et øyeblikk</value></data>
+  <data name="SettingsDetailsCinematicHint" xml:space="preserve"><value>Mer plass til bildet</value></data>
+  <data name="SettingsDetailsCompactHint" xml:space="preserve"><value>Vis flere episoder</value></data>
+  <data name="SettingsDetailsLayoutHint" xml:space="preserve"><value>Gjelder sider for filmer og serier.</value></data>
+  <data name="WindowsTaskbarPreview" xml:space="preserve"><value>Forhåndsvisning av oppgavelinjen</value></data>
 </root>

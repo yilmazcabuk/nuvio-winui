@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml.Input;
 using Nuvio.Application.Localization;
 using Nuvio.Application.Settings;
 using Nuvio.Domain.Settings;
+using Nuvio.Windows.Integration;
 using Windows.Graphics;
 
 namespace Nuvio.Desktop.Settings;
@@ -30,18 +31,20 @@ public sealed partial class SettingsDialog
         window.Activate();
         await ready.Task.WaitAsync(TimeSpan.FromSeconds(10));
         var scale = host.XamlRoot.RasterizationScale;
+        var savedIcon = WindowIcon.Original;
         caption.SetHeight(48);
         try
         {
             await ResizeWindow(1070);
             await CheckDialog(false, dismissOutside: true);
-            Check(profile.Settings.Current == new ProfileSettings(), "Outside click abandons the Settings draft");
+            Check(profile.Settings.Current == new ProfileSettings() && savedIcon == WindowIcon.Original, "Outside click abandons the Settings draft");
             await CheckCommitAsync();
             await CheckDialog(false);
-            Check(profile.Settings.Current is { ColorTheme: ProfileTheme.Ocean, StartFullscreen: true, RecentSearchesEnabled: true },
+            Check(profile.Settings.Current is { ColorTheme: ProfileTheme.Ocean, StartFullscreen: true, RecentSearchesEnabled: true,
+                HomeLayout: HomeLayout.Compact, DetailsLayout: DetailsLayout.Cinematic } && savedIcon == WindowIcon.Emerald,
                 "Explicit Save keeps the edits from before the previews");
             await CheckDialog(true);
-            Check(profile.Settings.Current == new ProfileSettings(), "Apply defaults explicitly resets the saved profile");
+            Check(profile.Settings.Current == new ProfileSettings() && savedIcon == WindowIcon.Emerald, "Apply defaults resets only the profile, keeping the device icon");
         }
         finally { caption.SetHeight(0); }
 
@@ -82,7 +85,7 @@ public sealed partial class SettingsDialog
                 if (action == "Cancel") DesignGallery.CheckHovers(dialog, "Settings", Check);
                 Check(dialog.Rotate.IsOn && dialog.Interval.IsEnabled && dialog.PrimaryButtonText == UiStrings.Current[LabelKey.ActionSave] &&
                       dialog.CloseButtonText == UiStrings.Current[LabelKey.ActionCancel], $"Reopened preferences are unchanged before {action}");
-                await SelectPage(dialog, nameof(HomeSection), dialog.HomePage, dialog.Rotate);
+                await SelectPage(dialog, nameof(HomeSection), dialog.HomePage, dialog.homeLayouts.Current);
                 dialog.Rotate.IsOn = false;
                 if (action is "Discard" or "Retry")
                     await SelectPage(dialog, nameof(ProfileSection), dialog.ProfilePage, dialog.RememberSearches);
@@ -179,7 +182,8 @@ public sealed partial class SettingsDialog
         async Task CheckDialog(bool apply, bool dismissOutside = false)
         {
             var dialog = new SettingsDialog(profile.Settings, new WindowsSettingsPicker(window.AppWindow.Id),
-                "Fixture", Visibility.Collapsed, true, default, profile.Tracking, UiStrings.Current[LabelKey.AddonsConfigure], "Sign in")
+                "Fixture", Visibility.Collapsed, true, default, profile.Tracking, UiStrings.Current[LabelKey.AddonsConfigure], "Sign in",
+                new(savedIcon, false, icon => savedIcon = icon))
                 { XamlRoot = host.XamlRoot };
             var opened = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             dialog.Opened += (_, _) => opened.TrySetResult();
@@ -196,7 +200,22 @@ public sealed partial class SettingsDialog
                     Check(dialog.sectionLinks.Length == 6 && OnlyPage(dialog, dialog.AppearancePage) &&
                         dialog.FindName("SortOrder") == null && dialog.FindName("WatchFilter") == null,
                         "Settings opens on Appearance with six pages and leaves sorting and filtering in Library");
-                    dialog.ThemePicker.SelectedIndex = Array.IndexOf(Themes, ProfileTheme.Ocean);
+                    Invoke(dialog.ThemePicker);
+                    await Task.Delay(200);
+                    Check(dialog.ThemeCards.Visibility == Visibility.Visible && dialog.ThemeCards.Children.Count == 12 &&
+                          dialog.ThemeCards.ColumnDefinitions.Count == 4, "Theme picker expands to show all twelve palettes");
+                    await Pick(dialog.ThemeCards, ProfileTheme.Ocean);
+                    Check(dialog.themes.Current.Label == dialog.CurrentTheme.Text, "Theme button reflects the preview selection");
+                    Invoke(dialog.ThemePicker);
+                    await Task.Delay(120);
+                    await Pick(dialog.DetailsLayouts, DetailsLayout.Cinematic);
+                    await SelectPage(dialog, nameof(DeviceSection), dialog.DevicePage, dialog.icons.Current);
+                    Check(dialog.IconCards.Children.Count == 7 && !dialog.Shortcuts.IsEnabled, "All icons are offered without touching real shortcuts");
+                    await Pick(dialog.IconCards, WindowIcon.Emerald);
+                    for (int i = 0; i < 80 && dialog.iconImages.Values.Any(picture => picture.Source == null); i++) await Task.Delay(25);
+                    Check(dialog.iconImages.Values.All(picture => picture.Source is Microsoft.UI.Xaml.Media.Imaging.SoftwareBitmapSource) &&
+                        dialog.TaskbarIcon.Source == dialog.iconImages[WindowIcon.Emerald].Source && savedIcon == WindowIcon.Original,
+                        "Taskbar previews the device icon before committing it");
                     if (dismissOutside)
                     {
                         var card = DialogPresentation.Part(dialog, "BackgroundElement")!;
@@ -208,7 +227,8 @@ public sealed partial class SettingsDialog
                             dialog.DismissedOutside(), "Outside closes Settings without triggering a footer action");
                         return;
                     }
-                    await SelectPage(dialog, nameof(HomeSection), dialog.HomePage, dialog.Rotate);
+                    await SelectPage(dialog, nameof(HomeSection), dialog.HomePage, dialog.homeLayouts.Current);
+                    await Pick(dialog.HomeLayouts, HomeLayout.Compact);
                     Check(dialog.ContinueWatchingSection.Visibility == Visibility.Visible,
                         "Home includes Continue Watching preferences");
                     await SelectPage(dialog, nameof(ProfileSection), dialog.ProfilePage, dialog.RememberSearches);
@@ -216,11 +236,16 @@ public sealed partial class SettingsDialog
                         dialog.PrivacySection.Visibility == Visibility.Visible && dialog.FileActions.Visibility == Visibility.Visible,
                         "Profile groups account actions, privacy and settings files");
                     dialog.RememberSearches.IsOn = true;
-                    await SelectPage(dialog, nameof(DeviceSection), dialog.DevicePage, dialog.WindowsOptions);
+                    await SelectPage(dialog, nameof(DeviceSection), dialog.DevicePage, dialog.icons.Current);
                     Check(dialog.UpdateOptions.Visibility == Visibility.Visible, "Device includes Windows and updates");
                     await SelectPage(dialog, nameof(PlaybackSection), dialog.PlaybackPage, dialog.Fullscreen);
                     dialog.Fullscreen.IsOn = true;
-                    await SelectPage(dialog, nameof(AppearanceSection), dialog.AppearancePage, dialog.ThemePicker);
+                    await SelectPage(dialog, nameof(AppearanceSection), dialog.AppearancePage, dialog.navigation.Current);
+                    dialog.Search(UiStrings.Current[LabelKey.ThemeOcean]);
+                    dialog.SubmitSearch();
+                    await Task.Delay(200);
+                    Check(dialog.ThemeCards.Visibility == Visibility.Visible && dialog.themes.Current.FocusState != FocusState.Unfocused,
+                        "A palette search expands and focuses its card");
                     dialog.Search(dialog.SubtitleLabel.Text.ToUpperInvariant());
                     dialog.UpdateLayout();
                     Check(OnlyPage(dialog, dialog.PlaybackPage) && dialog.sectionLinks.Length == 1 &&
@@ -283,7 +308,7 @@ public sealed partial class SettingsDialog
                     await Task.Delay(250);
                     Check(dialog.NoResults.Visibility == Visibility.Collapsed && dialog.sectionLinks.Length == 6 &&
                         OnlyPage(dialog, dialog.AppearancePage) && dialog.Fullscreen.IsOn && dialog.RememberSearches.IsOn &&
-                        dialog.ThemePicker.SelectedIndex == Array.IndexOf(Themes, ProfileTheme.Ocean),
+                        dialog.themes.Value == ProfileTheme.Ocean && dialog.homeLayouts.Value == HomeLayout.Compact,
                         "Clearing Settings search restores Appearance and keeps edits across pages");
                     await SelectPage(dialog, nameof(PlaybackSection), dialog.PlaybackPage, dialog.Fullscreen);
                     // Exercise the modal search box and its built-in clear command.
@@ -355,7 +380,7 @@ public sealed partial class SettingsDialog
                     await Task.Yield();
                     Check(dialog.currentSection == connections && dialog.SectionPicker.SelectedItem == connections.Content,
                         "A queued pick does not override a newer page selection");
-                    await SelectPage(dialog, nameof(AppearanceSection), dialog.AppearancePage, dialog.ThemePicker);
+                    await SelectPage(dialog, nameof(AppearanceSection), dialog.AppearancePage, dialog.navigation.Current);
                     await SelectPage(dialog, nameof(ConnectionsSection), dialog.ConnectionsPage, dialog.Provider);
                     Check(dialog.Plugins.Visibility == Visibility.Visible && dialog.Servers.Visibility == Visibility.Visible,
                         "Compact Connections navigation keeps all source actions available");
@@ -414,6 +439,16 @@ public sealed partial class SettingsDialog
                 if (!showing.IsCompleted) dialog.Hide();
                 await showing.WaitAsync(TimeSpan.FromSeconds(5));
             }
+        }
+
+        async Task Pick<T>(Grid group, T value) where T : struct, Enum
+        {
+            var options = group.Children.Cast<ChoiceButton>().ToList();
+            var choice = options.Single(card => card.Name == group.Name + value);
+            Invoke(choice);
+            for (int i = 0; i < 80 && !choice.Selected; i++) await Task.Delay(25);
+            Check(choice.Selected && options.Count(item => item.Selected) == 1 &&
+                  AutomationProperties.GetName(choice).Contains(choice.Label), $"Visual picker selects only {choice.Name}");
         }
 
         static void Invoke(Button button) =>

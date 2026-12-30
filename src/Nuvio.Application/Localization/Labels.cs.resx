@@ -726,4 +726,19 @@
   <data name="PartyClap" xml:space="preserve"><value>Potlesk</value></data>
   <data name="PartySad" xml:space="preserve"><value>Smutek</value></data>
   <data name="PartyFire" xml:space="preserve"><value>Oheň</value></data>
+  <data name="SettingsNavTopHint" xml:space="preserve"><value>Navigace nahoře</value></data>
+  <data name="SettingsNavSideHint" xml:space="preserve"><value>Navigace vlevo</value></data>
+  <data name="SettingsColorTheme" xml:space="preserve"><value>Barevný motiv</value></data>
+  <data name="SettingsHomeLayout" xml:space="preserve"><value>Rozložení domovské stránky</value></data>
+  <data name="SettingsDetailsLayout" xml:space="preserve"><value>Rozložení stránky s podrobnostmi</value></data>
+  <data name="SettingsCinematic" xml:space="preserve"><value>Filmové</value></data>
+  <data name="SettingsBalanced" xml:space="preserve"><value>Vyvážené</value></data>
+  <data name="SettingsCompact" xml:space="preserve"><value>Kompaktní</value></data>
+  <data name="SettingsHomeCinematicHint" xml:space="preserve"><value>Velký obrázek vybraného titulu</value></data>
+  <data name="SettingsHomeBalancedHint" xml:space="preserve"><value>Obrázek a více titulů</value></data>
+  <data name="SettingsHomeCompactHint" xml:space="preserve"><value>Více titulů najednou</value></data>
+  <data name="SettingsDetailsCinematicHint" xml:space="preserve"><value>Více místa pro obrázek</value></data>
+  <data name="SettingsDetailsCompactHint" xml:space="preserve"><value>Zobrazit více epizod</value></data>
+  <data name="SettingsDetailsLayoutHint" xml:space="preserve"><value>Platí pro stránky filmů a seriálů.</value></data>
+  <data name="WindowsTaskbarPreview" xml:space="preserve"><value>Náhled hlavního panelu</value></data>
 </root>

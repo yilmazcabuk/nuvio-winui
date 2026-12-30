@@ -5,13 +5,15 @@ namespace Nuvio.Desktop.Home;
 
 public sealed partial class HomeView
 {
+    internal Func<Settings.AppIconSettings>? AppIcons { get; set; }
     internal Func<string?, Task>? WindowsFromSettings { get; set; }
 }
 
 internal sealed partial class ProfileBrowser
 {
-    internal void RegisterWindowsDialog(Func<ContentDialog> create)
+    internal void RegisterWindowsDialog(Func<ContentDialog> create, Func<Settings.AppIconSettings> icons)
     {
+        home.AppIcons = icons;
         home.WindowsFromSettings = target => RunCommandAsync(() => ShowAsync(target));
 
         async Task ShowAsync(string? target)

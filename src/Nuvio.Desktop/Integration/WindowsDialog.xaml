@@ -20,14 +20,6 @@
                            Text="{loc:Label Key=WindowsTrayHint}"/>
                 <CheckBox Style="{StaticResource DialogCheck}" x:Name="ReduceMotion" Content="{loc:Label Key=SettingsAppearanceReduceMotion}"
                           AutomationProperties.AutomationId="WindowsReduceMotion"/>
-                <ComboBox x:Name="IconChoice" Header="{loc:Label Key=WindowsAppIcon}" Style="{StaticResource DialogChoice}"
-                          AutomationProperties.AutomationId="WindowsIcon"/>
-                <TextBlock Style="{StaticResource SecondaryBody}" LineHeight="21"
-                           Text="{loc:Label Key=WindowsIconHint}"/>
-                <Button x:Name="Shortcuts" Content="{loc:Label Key=WindowsUpdateShortcuts}" Style="{StaticResource DialogCommand}"
-                        Click="UpdateShortcuts" AutomationProperties.AutomationId="WindowsShortcut"/>
-                <TextBlock x:Name="ShortcutStatus" AutomationProperties.AutomationId="WindowsShortcutStatus"
-                           Visibility="Collapsed" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
             </StackPanel>
             <TextBlock Text="{loc:Label Key=WindowsProfile}" Style="{StaticResource FieldLabel}" Foreground="{StaticResource SecondaryText}"/>
             <StackPanel Style="{StaticResource DialogCard}">

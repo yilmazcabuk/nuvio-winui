@@ -724,4 +724,19 @@
   <data name="PartyClap" xml:space="preserve"><value>Applause</value><comment>party_clap</comment></data>
   <data name="PartySad" xml:space="preserve"><value>Sad</value><comment>party_sad</comment></data>
   <data name="PartyFire" xml:space="preserve"><value>Fire</value><comment>party_fire</comment></data>
+  <data name="SettingsNavTopHint" xml:space="preserve"><value>Navigation across the top</value><comment>settings_nav_top_hint</comment></data>
+  <data name="SettingsNavSideHint" xml:space="preserve"><value>Navigation along the left</value><comment>settings_nav_side_hint</comment></data>
+  <data name="SettingsColorTheme" xml:space="preserve"><value>Color theme</value><comment>settings_color_theme</comment></data>
+  <data name="SettingsHomeLayout" xml:space="preserve"><value>Home layout</value><comment>settings_home_layout</comment></data>
+  <data name="SettingsDetailsLayout" xml:space="preserve"><value>Details page layout</value><comment>settings_details_layout</comment></data>
+  <data name="SettingsCinematic" xml:space="preserve"><value>Cinematic</value><comment>settings_cinematic</comment></data>
+  <data name="SettingsBalanced" xml:space="preserve"><value>Balanced</value><comment>settings_balanced</comment></data>
+  <data name="SettingsCompact" xml:space="preserve"><value>Compact</value><comment>settings_compact</comment></data>
+  <data name="SettingsHomeCinematicHint" xml:space="preserve"><value>Large featured artwork</value><comment>settings_home_cinematic_hint</comment></data>
+  <data name="SettingsHomeBalancedHint" xml:space="preserve"><value>Artwork and more titles</value><comment>settings_home_balanced_hint</comment></data>
+  <data name="SettingsHomeCompactHint" xml:space="preserve"><value>More titles at a glance</value><comment>settings_home_compact_hint</comment></data>
+  <data name="SettingsDetailsCinematicHint" xml:space="preserve"><value>More room for artwork</value><comment>settings_details_cinematic_hint</comment></data>
+  <data name="SettingsDetailsCompactHint" xml:space="preserve"><value>See more episodes</value><comment>settings_details_compact_hint</comment></data>
+  <data name="SettingsDetailsLayoutHint" xml:space="preserve"><value>Applies to movie and series pages.</value><comment>settings_details_layout_hint</comment></data>
+  <data name="WindowsTaskbarPreview" xml:space="preserve"><value>Taskbar preview</value><comment>windows_taskbar_preview</comment></data>
 </root>

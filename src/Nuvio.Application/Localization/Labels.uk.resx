@@ -728,4 +728,19 @@
   <data name="PartyClap" xml:space="preserve"><value>Оплески</value></data>
   <data name="PartySad" xml:space="preserve"><value>Сум</value></data>
   <data name="PartyFire" xml:space="preserve"><value>Вогонь</value></data>
+  <data name="SettingsNavTopHint" xml:space="preserve"><value>Навігація вгорі</value></data>
+  <data name="SettingsNavSideHint" xml:space="preserve"><value>Навігація ліворуч</value></data>
+  <data name="SettingsColorTheme" xml:space="preserve"><value>Колірна тема</value></data>
+  <data name="SettingsHomeLayout" xml:space="preserve"><value>Макет головної сторінки</value></data>
+  <data name="SettingsDetailsLayout" xml:space="preserve"><value>Макет сторінки з подробицями</value></data>
+  <data name="SettingsCinematic" xml:space="preserve"><value>Кінематографічний</value></data>
+  <data name="SettingsBalanced" xml:space="preserve"><value>Збалансований</value></data>
+  <data name="SettingsCompact" xml:space="preserve"><value>Компактний</value></data>
+  <data name="SettingsHomeCinematicHint" xml:space="preserve"><value>Велика обкладинка добірки</value></data>
+  <data name="SettingsHomeBalancedHint" xml:space="preserve"><value>Обкладинка й більше назв</value></data>
+  <data name="SettingsHomeCompactHint" xml:space="preserve"><value>Більше назв на одному екрані</value></data>
+  <data name="SettingsDetailsCinematicHint" xml:space="preserve"><value>Більше місця для обкладинки</value></data>
+  <data name="SettingsDetailsCompactHint" xml:space="preserve"><value>Показати більше серій</value></data>
+  <data name="SettingsDetailsLayoutHint" xml:space="preserve"><value>Застосовується до сторінок фільмів і серіалів.</value></data>
+  <data name="WindowsTaskbarPreview" xml:space="preserve"><value>Попередній перегляд панелі завдань</value></data>
 </root>

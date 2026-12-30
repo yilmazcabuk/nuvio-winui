@@ -144,13 +144,13 @@ internal static class ProfileAppearance
         return ColorOf(white > black ? 0xFFFFFF : 0x000000);
     }
 
-    private readonly record struct Palette(Color Accent, Color Surface, Color Elevated, Color Card)
+    internal readonly record struct Palette(Color Accent, Color Surface, Color Elevated, Color Card)
     {
         public Palette(int accent, int surface, int elevated, int card)
             : this(ColorOf(accent), ColorOf(surface), ColorOf(elevated), ColorOf(card)) { }
     }
 
-    private static Palette PaletteFor(ProfileTheme theme) => theme switch
+    internal static Palette PaletteFor(ProfileTheme theme) => theme switch
     {
         ProfileTheme.Crimson => new(0xFF6468, 0x110E11, 0x20191D, 0x302329),
         ProfileTheme.Ocean => new(0x53B5EF, 0x0B1015, 0x141E27, 0x1E2C38),

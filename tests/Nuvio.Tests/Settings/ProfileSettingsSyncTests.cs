@@ -108,6 +108,27 @@ public sealed class ProfileSettingsSyncTests : IDisposable
     }
 
     [Fact]
+    public async Task OfflineHomeAndDetailsLayoutEditsMergeIndependentlyAndCanBeReset()
+    {
+        var first = Open();
+        var second = Open("b");
+        await first.SaveAsync(new(HomeLayout: HomeLayout.Cinematic));
+        await second.SaveAsync(new(DetailsLayout: DetailsLayout.Cinematic));
+        await first.SyncAsync();
+        var restarted = Open("b");
+        await restarted.SyncAsync();
+        Assert.True(await first.SyncAsync());
+        Assert.Equal(new ProfileSettings(HomeLayout: HomeLayout.Cinematic, DetailsLayout: DetailsLayout.Cinematic), first.Current);
+        Assert.Equal(first.Current, restarted.Current);
+
+        await first.SaveAsync(new());
+        await first.SyncAsync();
+        Assert.True(await restarted.SyncAsync());
+        Assert.Equal(HomeLayout.Balanced, restarted.Current.HomeLayout);
+        Assert.Equal(DetailsLayout.Compact, restarted.Current.DetailsLayout);
+    }
+
+    [Fact]
     public async Task TrackEditsMergeSeparatelyWhenDifferentDevicesChangeDifferentLanguages()
     {
         var first = Open();
@@ -126,18 +147,18 @@ public sealed class ProfileSettingsSyncTests : IDisposable
     }
 
     [Fact]
-    public async Task OlderAllFieldsMarkerDoesNotOverwriteNewerRemoteTrackPreferences()
+    public async Task OlderAllFieldsMarkerDoesNotOverwriteNewerRemotePreferences()
     {
         var folder = root.CreateSubdirectory("a");
         await File.WriteAllTextAsync(Path.Combine(folder.FullName, "settings.json"),
             """{"Version":1,"Settings":{"StartFullscreen":true},"Pending":"All"}""");
-        server.Saved = new(PreferredAudioLanguage: "tr", PreferredSubtitleLanguage: "zh-TW",
-            SecondaryAudioLanguage: "ja", SecondarySubtitleLanguage: "en");
+        var remote = new ProfileSettings(PreferredAudioLanguage: "tr", PreferredSubtitleLanguage: "zh-TW",
+            SecondaryAudioLanguage: "ja", SecondarySubtitleLanguage: "en",
+            HomeLayout: HomeLayout.Compact, DetailsLayout: DetailsLayout.Cinematic);
+        server.Saved = remote;
         var client = Open();
         await client.SyncAsync();
-        Assert.Equal(new ProfileSettings(StartFullscreen: true, PreferredAudioLanguage: "tr", PreferredSubtitleLanguage: "zh-TW",
-            SecondaryAudioLanguage: "ja", SecondarySubtitleLanguage: "en"),
-            server.Saved);
+        Assert.Equal(remote with { StartFullscreen = true }, server.Saved);
         Assert.Equal(server.Saved, client.Current);
     }
 

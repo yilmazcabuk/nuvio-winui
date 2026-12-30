@@ -726,4 +726,19 @@
   <data name="PartyClap" xml:space="preserve"><value>Aplauze</value></data>
   <data name="PartySad" xml:space="preserve"><value>Tristețe</value></data>
   <data name="PartyFire" xml:space="preserve"><value>Foc</value></data>
+  <data name="SettingsNavTopHint" xml:space="preserve"><value>Navigare în partea de sus</value></data>
+  <data name="SettingsNavSideHint" xml:space="preserve"><value>Navigare în stânga</value></data>
+  <data name="SettingsColorTheme" xml:space="preserve"><value>Temă de culori</value></data>
+  <data name="SettingsHomeLayout" xml:space="preserve"><value>Aspectul paginii de pornire</value></data>
+  <data name="SettingsDetailsLayout" xml:space="preserve"><value>Aspectul paginii de detalii</value></data>
+  <data name="SettingsCinematic" xml:space="preserve"><value>Cinematografic</value></data>
+  <data name="SettingsBalanced" xml:space="preserve"><value>Echilibrat</value></data>
+  <data name="SettingsCompact" xml:space="preserve"><value>Compact</value></data>
+  <data name="SettingsHomeCinematicHint" xml:space="preserve"><value>Imagine mare pentru titlul promovat</value></data>
+  <data name="SettingsHomeBalancedHint" xml:space="preserve"><value>Imagine și mai multe titluri</value></data>
+  <data name="SettingsHomeCompactHint" xml:space="preserve"><value>Mai multe titluri dintr-o privire</value></data>
+  <data name="SettingsDetailsCinematicHint" xml:space="preserve"><value>Mai mult spațiu pentru imagine</value></data>
+  <data name="SettingsDetailsCompactHint" xml:space="preserve"><value>Vezi mai multe episoade</value></data>
+  <data name="SettingsDetailsLayoutHint" xml:space="preserve"><value>Se aplică paginilor filmelor și serialelor.</value></data>
+  <data name="WindowsTaskbarPreview" xml:space="preserve"><value>Previzualizarea barei de activități</value></data>
 </root>

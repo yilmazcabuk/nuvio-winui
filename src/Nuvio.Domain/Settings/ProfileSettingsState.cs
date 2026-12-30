@@ -28,8 +28,11 @@ public enum PreferenceFields
     SecondarySubtitleLanguage = 2097152,
     UseForcedSubtitles = 4194304,
     DesktopNavigation = 8388608,
+    HomeLayout = 16777216,
+    DetailsLayout = 33554432,
     All = RotateFeatured | RotationSeconds | ShowContinueWatching | StartFullscreen | Sort | Filter |
-        ColorTheme | DesktopNavigation | Amoled | RecentSearchesEnabled | PreferredAudioLanguage | PreferredSubtitleLanguage |
+        ColorTheme | DesktopNavigation | HomeLayout | DetailsLayout | Amoled | RecentSearchesEnabled |
+        PreferredAudioLanguage | PreferredSubtitleLanguage |
         WatchStyle | WatchOrder | WatchAction | PreferFurthestEpisode | ShowUnairedNextUp | UseEpisodeThumbnails |
         BlurNextUp | ShowPremieres | ResumePromptOnLaunch | SecondaryAudioLanguage | SecondarySubtitleLanguage | UseForcedSubtitles
 }
@@ -78,6 +81,8 @@ public sealed record ProfileSettingsState(ProfileSettings Value, PreferenceField
         if (before.Filter != after.Filter) result |= PreferenceFields.Filter;
         if (before.ColorTheme != after.ColorTheme) result |= PreferenceFields.ColorTheme;
         if (before.DesktopNavigation != after.DesktopNavigation) result |= PreferenceFields.DesktopNavigation;
+        if (before.HomeLayout != after.HomeLayout) result |= PreferenceFields.HomeLayout;
+        if (before.DetailsLayout != after.DetailsLayout) result |= PreferenceFields.DetailsLayout;
         if (before.Amoled != after.Amoled) result |= PreferenceFields.Amoled;
         if (before.RecentSearchesEnabled != after.RecentSearchesEnabled) result |= PreferenceFields.RecentSearchesEnabled;
         if (before.PreferredAudioLanguage != after.PreferredAudioLanguage) result |= PreferenceFields.PreferredAudioLanguage;
@@ -108,6 +113,8 @@ public sealed record ProfileSettingsState(ProfileSettings Value, PreferenceField
             Filter = fields.HasFlag(PreferenceFields.Filter) ? source.Filter : target.Filter,
             ColorTheme = fields.HasFlag(PreferenceFields.ColorTheme) ? source.ColorTheme : target.ColorTheme,
             DesktopNavigation = fields.HasFlag(PreferenceFields.DesktopNavigation) ? source.DesktopNavigation : target.DesktopNavigation,
+            HomeLayout = fields.HasFlag(PreferenceFields.HomeLayout) ? source.HomeLayout : target.HomeLayout,
+            DetailsLayout = fields.HasFlag(PreferenceFields.DetailsLayout) ? source.DetailsLayout : target.DetailsLayout,
             Amoled = fields.HasFlag(PreferenceFields.Amoled) ? source.Amoled : target.Amoled,
             RecentSearchesEnabled = fields.HasFlag(PreferenceFields.RecentSearchesEnabled)
                 ? source.RecentSearchesEnabled : target.RecentSearchesEnabled,

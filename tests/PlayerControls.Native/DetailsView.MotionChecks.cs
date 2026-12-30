@@ -6,6 +6,8 @@ using Nuvio.Application.Details;
 using Nuvio.Application.Library;
 using Nuvio.Desktop.Settings;
 using Nuvio.Domain.Accounts;
+using Nuvio.Domain.Metadata;
+using Nuvio.Domain.Settings;
 using Nuvio.Infrastructure.Library;
 using Nuvio.Infrastructure.Metadata;
 using Nuvio.Infrastructure.Playback;
@@ -30,7 +32,10 @@ public sealed partial class DetailsView
         var service = new DetailService(new ProfileCatalog(new(addons), new PreviewCatalog(title)),
             new MetadataProvider(addons, client, "", ""), store,
             TimeProvider.System, Random.Shared, portraits);
-        var view = new DetailsView(new LibraryEntry(title, null, null), editable: true, service) { Width = 1024, Height = 720 };
+        await store.WriteAsync(new([], "movie", title.ContentId, ""), "title",
+            new DetailResult(new TitleDetails(title, []) { Country = "France" }, service.Now), default);
+        var view = new DetailsView(new LibraryEntry(title, null, null), editable: true, service,
+            new(DetailsLayout: DetailsLayout.Cinematic)) { Width = 1024, Height = 720 };
         var loaded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         view.Loaded += (_, _) => loaded.TrySetResult();
         var reduced = DesktopMotion.Reduced;
@@ -87,6 +92,7 @@ public sealed partial class DetailsView
             CheckGradient();
             view.CheckDetailActions(Check);
             view.CheckTrailerLayout(Check);
+            view.CheckMovieLayouts(Check);
             // Realize the active trailer toolbar without starting media or contacting a provider.
             view.TrailerControls.Visibility = view.TrailerSound.Visibility = view.TrailerStop.Visibility = Visibility.Visible;
             view.ArrangeActions();
@@ -95,6 +101,14 @@ public sealed partial class DetailsView
             view.ArrangeActions();
             await view.CheckTitleArtworkAsync(title, Check);
             await view.CheckCreditsAsync(title, portraits, Check);
+            var bare = title with { ContentId = "tt1122337", Description = null };
+            await store.WriteAsync(new([], "movie", bare.ContentId, ""), "title", new DetailResult(new(bare, []), service.Now), default);
+            var movie = new DetailsView(new(bare, null, null), true, service);
+            window.Content = movie;
+            for (var i = 0; i < 100 && movie.LoadedTitle == null; i++) await Task.Delay(25);
+            movie.UpdateLayout();
+            Check(movie.LoadedTitle != null && movie.Supplement.Visibility == Visibility.Collapsed && movie.Play.ActualWidth > 0,
+                "A movie with no credits, attribution or error omits the empty information section");
             await CheckCatalogPreviewAsync(Check);
             await CheckEpisodesAsync(window, service, store, Check);
             await CheckDetailsRetryAsync(window, root, client, Check);
@@ -130,6 +144,25 @@ public sealed partial class DetailsView
             if (!ok) throw new InvalidOperationException(label);
             results.Add(label);
         }
+    }
+
+    private void CheckMovieLayouts(Action<bool, string> check)
+    {
+        var cinematic = preferences;
+        var hero = Hero.ActualHeight;
+        var width = Play.ActualWidth;
+        ApplyPreferences(cinematic with { DetailsLayout = DetailsLayout.Compact });
+        UpdateLayout();
+        check(Hero.ActualHeight < hero && Math.Abs(Hero.MinHeight - PageScroll.ActualHeight * .60) < 1 &&
+            Play.ActualWidth >= PlayText.ActualWidth + 28 && Play.ActualWidth < width / 2 &&
+            Play.ActualHeight == DesignMetrics.Size("CommandHeight"),
+            $"Compact movie fits Play to the label and brings credits higher ({Play.ActualWidth}, {Hero.ActualHeight})");
+        CheckDetailActions(check);
+        CheckTrailerLayout(check);
+        ApplyPreferences(cinematic);
+        UpdateLayout();
+        check(Math.Abs(Hero.ActualHeight - hero) < 1 && Math.Abs(Play.ActualWidth - width) < 1,
+            "Reapplying Cinematic restores the original movie layout in place");
     }
 
     private async Task CheckTitleArtworkAsync(LibraryTitle title, Action<bool, string> check)

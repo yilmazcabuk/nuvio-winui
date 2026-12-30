@@ -726,4 +726,19 @@
   <data name="PartyClap" xml:space="preserve"><value>Aplausos</value></data>
   <data name="PartySad" xml:space="preserve"><value>Tristeza</value></data>
   <data name="PartyFire" xml:space="preserve"><value>Fuego</value></data>
+  <data name="SettingsNavTopHint" xml:space="preserve"><value>Navegación en la parte superior</value></data>
+  <data name="SettingsNavSideHint" xml:space="preserve"><value>Navegación a la izquierda</value></data>
+  <data name="SettingsColorTheme" xml:space="preserve"><value>Tema de color</value></data>
+  <data name="SettingsHomeLayout" xml:space="preserve"><value>Diseño de la página de inicio</value></data>
+  <data name="SettingsDetailsLayout" xml:space="preserve"><value>Diseño de la página de detalles</value></data>
+  <data name="SettingsCinematic" xml:space="preserve"><value>Cinematográfico</value></data>
+  <data name="SettingsBalanced" xml:space="preserve"><value>Equilibrado</value></data>
+  <data name="SettingsCompact" xml:space="preserve"><value>Compacto</value></data>
+  <data name="SettingsHomeCinematicHint" xml:space="preserve"><value>Imagen destacada grande</value></data>
+  <data name="SettingsHomeBalancedHint" xml:space="preserve"><value>Imagen y más títulos</value></data>
+  <data name="SettingsHomeCompactHint" xml:space="preserve"><value>Más títulos de un vistazo</value></data>
+  <data name="SettingsDetailsCinematicHint" xml:space="preserve"><value>Más espacio para la imagen</value></data>
+  <data name="SettingsDetailsCompactHint" xml:space="preserve"><value>Ver más episodios</value></data>
+  <data name="SettingsDetailsLayoutHint" xml:space="preserve"><value>Se aplica a las páginas de películas y series.</value></data>
+  <data name="WindowsTaskbarPreview" xml:space="preserve"><value>Vista previa de la barra de tareas</value></data>
 </root>

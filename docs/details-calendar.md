@@ -1,5 +1,7 @@
 # Details and calendar
 
+Choose **Settings → Appearance → Details page layout** for the current profile. **Compact** brings episodes and credits higher, places season buttons beside the heading when they fit and shows one line of each episode summary. Hover over a summary to read the full text. **Cinematic** gives artwork more room and shows up to three lines per summary. Saving a layout keeps the current title and season open.
+
 ## Where the data comes from
 
 Details starts with the selected title. Enabled add-ons that supplied that title are queried first. The original host IDs remain authoritative for streams and history. A mismatch, empty episode list or failed refresh retains the last usable series. Each profile uses separate protected snapshots under `Metadata/v1`, keyed by ordered provider configuration, content type, ID and language. Normal refresh intervals are six hours for a title and one day for an enriched season.

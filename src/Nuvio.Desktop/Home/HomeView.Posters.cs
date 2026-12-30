@@ -1,4 +1,5 @@
 using System.Numerics;
+using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -6,8 +7,29 @@ using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Nuvio.Desktop.Settings;
+using Nuvio.Domain.Settings;
 
 namespace Nuvio.Desktop.Home;
+
+// The shared Home templates include catalog and folder rows with their own data contexts.
+// Keep the shelf sizes local to this view so changing density never rebuilds the feed.
+public sealed class HomeShelfLayout : ObservableObject
+{
+    private HomeLayout layout = HomeLayout.Balanced;
+
+    internal void Apply(HomeLayout value) => SetProperty(ref layout, value, string.Empty);
+
+    public double PosterWidth => layout switch
+    {
+        HomeLayout.Cinematic => 176,
+        HomeLayout.Compact => 112,
+        _ => 156
+    };
+    public double PosterHeight => PosterWidth * 1.5;
+    public double RowHeight => PosterHeight + 60;
+    public double CardWidth => layout == HomeLayout.Compact ? 272 : 346;
+    public double CardHeight => Math.Round(CardWidth * 9 / 16);
+}
 
 public sealed partial class HomeView
 {

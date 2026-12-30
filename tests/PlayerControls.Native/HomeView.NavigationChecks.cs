@@ -187,7 +187,7 @@ public sealed partial class HomeView
             var dialog = VisualTreeHelper.GetOpenPopupsForXamlRoot(host.XamlRoot)
                 .Select(popup => FindSettings(popup.Child)).FirstOrDefault(candidate => candidate != null)
                 ?? throw new InvalidOperationException("Opening Settings through the profile menu failed.");
-            var picker = (ComboBox)dialog.FindName("NavigationPicker");
+            var choices = ((Grid)dialog.FindName("NavigationPicker")).Children.Cast<ChoiceButton>().ToArray();
             var caption = (TitleBarLayout)Microsoft.UI.Xaml.Application.Current.Resources["TitleBarLayout"];
             var modal = caption.DialogSearch ?? throw new InvalidOperationException("Settings has no title-bar search.");
             Check(ReferenceEquals(modal.Page, dialog) && modal.Field.IsLoaded && modal.Field != search,
@@ -200,8 +200,8 @@ public sealed partial class HomeView
                 "Typing in Settings leaves the browsing query untouched");
             settingsQuery.Text = "";
             await Settle();
-            Check(picker.SelectedIndex == 0 && picker.Items.Count == 2, "Appearance exposes both layouts");
-            picker.SelectedIndex = 1;
+            Check(choices.Length == 2 && choices[0].Selected && !choices[1].Selected, "Appearance exposes both layouts");
+            await Invoke(choices[1]);
             string? target = null;
             host.WindowsFromSettings = host.UpdatesFromSettings = control =>
             {
@@ -219,7 +219,7 @@ public sealed partial class HomeView
                 await Invoke(button);
                 await Settle();
                 Check(target == expected && ReferenceEquals(caption.DialogSearch?.Page, dialog) && dialog.SearchText == queryText &&
-                    button.FocusState != FocusState.Unfocused && picker.SelectedIndex == 1 &&
+                    button.FocusState != FocusState.Unfocused && choices[1].Selected && !choices[0].Selected &&
                     model.Settings.Current.DesktopNavigation == DesktopNavigationLayout.TopBar,
                     $"Returning from {expected} restores search, link focus and unsaved profile changes");
             }

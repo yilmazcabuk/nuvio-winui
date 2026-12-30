@@ -724,4 +724,19 @@
   <data name="PartyClap" xml:space="preserve"><value>Alkış</value></data>
   <data name="PartySad" xml:space="preserve"><value>Üzüntü</value></data>
   <data name="PartyFire" xml:space="preserve"><value>Ateş</value></data>
+  <data name="SettingsNavTopHint" xml:space="preserve"><value>Üstte gezinme çubuğu</value></data>
+  <data name="SettingsNavSideHint" xml:space="preserve"><value>Solda gezinme çubuğu</value></data>
+  <data name="SettingsColorTheme" xml:space="preserve"><value>Renk teması</value></data>
+  <data name="SettingsHomeLayout" xml:space="preserve"><value>Ana sayfa düzeni</value></data>
+  <data name="SettingsDetailsLayout" xml:space="preserve"><value>Ayrıntı sayfası düzeni</value></data>
+  <data name="SettingsCinematic" xml:space="preserve"><value>Sinematik</value></data>
+  <data name="SettingsBalanced" xml:space="preserve"><value>Dengeli</value></data>
+  <data name="SettingsCompact" xml:space="preserve"><value>Kompakt</value></data>
+  <data name="SettingsHomeCinematicHint" xml:space="preserve"><value>Öne çıkan içerik için büyük görsel</value></data>
+  <data name="SettingsHomeBalancedHint" xml:space="preserve"><value>Görsel ve daha fazla içerik</value></data>
+  <data name="SettingsHomeCompactHint" xml:space="preserve"><value>Tek bakışta daha fazla içerik</value></data>
+  <data name="SettingsDetailsCinematicHint" xml:space="preserve"><value>Görsel için daha fazla alan</value></data>
+  <data name="SettingsDetailsCompactHint" xml:space="preserve"><value>Daha fazla bölüm göster</value></data>
+  <data name="SettingsDetailsLayoutHint" xml:space="preserve"><value>Film ve dizi sayfaları için geçerlidir.</value></data>
+  <data name="WindowsTaskbarPreview" xml:space="preserve"><value>Görev çubuğu önizlemesi</value></data>
 </root>

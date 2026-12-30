@@ -722,4 +722,19 @@
   <data name="PartyClap" xml:space="preserve"><value>拍手</value></data>
   <data name="PartySad" xml:space="preserve"><value>悲しい</value></data>
   <data name="PartyFire" xml:space="preserve"><value>炎</value></data>
+  <data name="SettingsNavTopHint" xml:space="preserve"><value>上部にナビゲーションを表示</value></data>
+  <data name="SettingsNavSideHint" xml:space="preserve"><value>左側にナビゲーションを表示</value></data>
+  <data name="SettingsColorTheme" xml:space="preserve"><value>カラーテーマ</value></data>
+  <data name="SettingsHomeLayout" xml:space="preserve"><value>ホームのレイアウト</value></data>
+  <data name="SettingsDetailsLayout" xml:space="preserve"><value>詳細ページのレイアウト</value></data>
+  <data name="SettingsCinematic" xml:space="preserve"><value>シネマ</value></data>
+  <data name="SettingsBalanced" xml:space="preserve"><value>バランス</value></data>
+  <data name="SettingsCompact" xml:space="preserve"><value>コンパクト</value></data>
+  <data name="SettingsHomeCinematicHint" xml:space="preserve"><value>注目作品の画像を大きく表示</value></data>
+  <data name="SettingsHomeBalancedHint" xml:space="preserve"><value>画像とより多くの作品を表示</value></data>
+  <data name="SettingsHomeCompactHint" xml:space="preserve"><value>多くの作品をひと目で確認</value></data>
+  <data name="SettingsDetailsCinematicHint" xml:space="preserve"><value>画像をより大きく表示</value></data>
+  <data name="SettingsDetailsCompactHint" xml:space="preserve"><value>より多くのエピソードを表示</value></data>
+  <data name="SettingsDetailsLayoutHint" xml:space="preserve"><value>映画とシリーズのページに適用されます。</value></data>
+  <data name="WindowsTaskbarPreview" xml:space="preserve"><value>タスクバーのプレビュー</value></data>
 </root>

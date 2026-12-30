@@ -724,4 +724,19 @@
   <data name="PartyClap" xml:space="preserve"><value>Vỗ tay</value></data>
   <data name="PartySad" xml:space="preserve"><value>Buồn</value></data>
   <data name="PartyFire" xml:space="preserve"><value>Lửa</value></data>
+  <data name="SettingsNavTopHint" xml:space="preserve"><value>Thanh điều hướng ở trên cùng</value></data>
+  <data name="SettingsNavSideHint" xml:space="preserve"><value>Thanh điều hướng bên trái</value></data>
+  <data name="SettingsColorTheme" xml:space="preserve"><value>Chủ đề màu</value></data>
+  <data name="SettingsHomeLayout" xml:space="preserve"><value>Bố cục trang chủ</value></data>
+  <data name="SettingsDetailsLayout" xml:space="preserve"><value>Bố cục trang chi tiết</value></data>
+  <data name="SettingsCinematic" xml:space="preserve"><value>Điện ảnh</value></data>
+  <data name="SettingsBalanced" xml:space="preserve"><value>Cân bằng</value></data>
+  <data name="SettingsCompact" xml:space="preserve"><value>Thu gọn</value></data>
+  <data name="SettingsHomeCinematicHint" xml:space="preserve"><value>Ảnh nổi bật cỡ lớn</value></data>
+  <data name="SettingsHomeBalancedHint" xml:space="preserve"><value>Hình ảnh và nhiều phim hơn</value></data>
+  <data name="SettingsHomeCompactHint" xml:space="preserve"><value>Xem nhiều phim hơn cùng lúc</value></data>
+  <data name="SettingsDetailsCinematicHint" xml:space="preserve"><value>Thêm không gian cho hình ảnh</value></data>
+  <data name="SettingsDetailsCompactHint" xml:space="preserve"><value>Xem nhiều tập hơn</value></data>
+  <data name="SettingsDetailsLayoutHint" xml:space="preserve"><value>Áp dụng cho trang phim lẻ và phim bộ.</value></data>
+  <data name="WindowsTaskbarPreview" xml:space="preserve"><value>Xem trước thanh tác vụ</value></data>
 </root>
