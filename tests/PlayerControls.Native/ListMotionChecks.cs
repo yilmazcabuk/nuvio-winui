@@ -152,33 +152,49 @@ namespace Nuvio.Desktop.Streams
                 hindi.Compact == Visibility.Visible && Order(hindi, english, tamil, unknown),
                 "Compact sorting preserves the chosen order");
 
-            // Equal quality preserves provider order in automatic plans, even on a different
-            // page sorted by size. The excluded UHD release would win if the search were lost.
-            var matches = Enumerable.Range(1, 32).Select(i => Row(i + 10,
-                $"Archive.{i}.1080p.English.mkv 💾 {33 - i} GB")).ToArray();
+            // Equal quality preserves provider order in automatic plans even when the list is
+            // sorted by size. The excluded UHD release would win if the search were lost.
+            const int count = 96;
+            var matches = Enumerable.Range(1, count).Select(i => Row(i + 10,
+                $"Archive.{i}.1080p.English.mkv 💾 {count + 1 - i} GB")).ToArray();
             ShowChoices([tamil, .. matches]);
             Search("archive");
             UpdateLayout();
-            var first = Choices.Items.OfType<StreamChoice>().ToArray();
-            Check(ResultCount.Text == matches.Length.ToString("N0") && first.Length > 0 && first.Length < matches.Length &&
-                first.SequenceEqual(matches.Reverse().Take(first.Length)) && NextPage.IsEnabled,
-                "Compare sorts and counts all matching streams across pages");
-            Page(NextPage, new());
-            UpdateLayout();
-            Check(Order(matches.Reverse().Skip(first.Length).Take(first.Length).ToArray()),
-                "Next page continues in size order without gaps or duplicated streams");
-            Page(PreviousPage, new());
-            Check(Order(first) && !PreviousPage.IsEnabled, "Previous page restores the start of the filtered comparison");
-            Page(NextPage, new());
+            var sorted = matches.Reverse().ToArray();
+            Check(ResultCount.Text == count.ToString("N0") && Order(sorted) && FindName("Paging") == null,
+                "Compare presents every filtered release in one size-sorted list without a pager");
+            Check(Choices.ItemsPanelRoot is ItemsStackPanel && Choices.ContainerFromItem(sorted[^1]) == null,
+                "The long stream list virtualizes offscreen releases");
+
+            async Task ScrollToAsync(StreamChoice target)
+            {
+                Choices.ScrollIntoView(target);
+                for (var i = 0; i < 80; i++)
+                {
+                    if (Choices.ContainerFromItem(target) is ListViewItem { ActualHeight: > 0 } item)
+                    {
+                        var top = item.TransformToVisual(Choices).TransformPoint(default).Y;
+                        if (top >= -1 && top + item.ActualHeight <= Choices.ActualHeight + 1) return;
+                    }
+                    await Task.Delay(25);
+                }
+                throw new InvalidOperationException($"Could not scroll to {target.Description} in the stream comparison.");
+            }
+
+            var source = Choices.ItemsSource;
+            await ScrollToAsync(sorted[^1]);
+            await ScrollToAsync(sorted[0]);
+            Check(ReferenceEquals(source, Choices.ItemsSource) && Order(sorted),
+                "Scrolling to the last release and back preserves the full list and its order");
             plan = null;
             StartAutomatic(AutoPlay, new());
             if (plan == null) throw new InvalidOperationException("Autoplay did not produce a stream plan.");
             foreach (var match in matches)
             {
                 if (plan.Current != match.Stream || plan.AdvanceAfterFailure() != (match != matches[^1]))
-                    throw new InvalidOperationException("Autoplay lost the filtered provider order across pages.");
+                    throw new InvalidOperationException("Autoplay lost the filtered provider order after scrolling.");
             }
-            results.Add("Autoplay uses every filtered page in provider order for ties");
+            results.Add("Autoplay includes offscreen matches in provider order for ties");
         }
     }
 }

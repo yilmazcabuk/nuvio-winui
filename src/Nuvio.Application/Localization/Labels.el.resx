@@ -660,7 +660,6 @@
   <data name="StreamsSortBy" xml:space="preserve"><value>Ταξινόμηση κατά</value></data>
   <data name="StreamsAscending" xml:space="preserve"><value>Αύξουσα</value></data>
   <data name="StreamsDescending" xml:space="preserve"><value>Φθίνουσα</value></data>
-  <data name="StreamsRange" xml:space="preserve"><value>%1$d–%2$d από %3$d</value></data>
   <data name="StreamsNoEpisodes" xml:space="preserve"><value>Αυτός ο πάροχος δεν διαθέτει επεισόδια για αυτή τη σειρά.</value></data>
   <data name="StreamsNoStreams" xml:space="preserve"><value>Αυτός ο πάροχος δεν διαθέτει ροές που μπορούν να αναπαραχθούν για αυτόν τον τίτλο.</value></data>
   <data name="StreamsIndexer" xml:space="preserve"><value>Ευρετήριο</value></data>

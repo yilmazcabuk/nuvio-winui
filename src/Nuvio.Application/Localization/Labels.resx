@@ -660,7 +660,6 @@
   <data name="StreamsSortBy" xml:space="preserve"><value>Sort by</value><comment>streams_sort_by</comment></data>
   <data name="StreamsAscending" xml:space="preserve"><value>Ascending</value><comment>streams_ascending</comment></data>
   <data name="StreamsDescending" xml:space="preserve"><value>Descending</value><comment>streams_descending</comment></data>
-  <data name="StreamsRange" xml:space="preserve"><value>%1$d–%2$d of %3$d</value><comment>streams_range</comment></data>
   <data name="StreamsNoEpisodes" xml:space="preserve"><value>This provider has no episodes for this series.</value><comment>streams_no_episodes</comment></data>
   <data name="StreamsNoStreams" xml:space="preserve"><value>This provider has no playable streams for this title.</value><comment>streams_no_streams</comment></data>
   <data name="StreamsIndexer" xml:space="preserve"><value>Index</value><comment>streams_indexer</comment></data>

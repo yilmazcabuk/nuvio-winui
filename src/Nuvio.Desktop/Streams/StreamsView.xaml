@@ -184,7 +184,7 @@
                             <TextBlock x:Name="Heading" Style="{StaticResource SectionHeading}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
                             <Border x:Name="CountBadge" Grid.Column="1" Background="{StaticResource FieldSurface}" Padding="7,2" CornerRadius="7"
                                     VerticalAlignment="Center" Visibility="Collapsed">
-                                <TextBlock x:Name="ResultCount" Style="{StaticResource CellHint}" Margin="0"/>
+                                <TextBlock x:Name="ResultCount" Style="{StaticResource CellHint}" Margin="0" AutomationProperties.LiveSetting="Polite"/>
                             </Border>
                         </Grid>
                         <Button x:Name="Provider" Grid.Column="1" Style="{StaticResource SubtleAction}" Click="ChangeProvider" Padding="9,0" Height="40"
@@ -226,25 +226,12 @@
                             </Button>
                         </Grid>
                     </Grid>
-                    <Grid Grid.Row="2" x:Name="ResultsArea" RowDefinitions="*,Auto" SizeChanged="ResizeResults">
+                    <Grid Grid.Row="2" x:Name="ResultsArea" SizeChanged="ResizeResults">
                         <ListView x:Name="Choices" SelectionMode="None" IsItemClickEnabled="True" ItemClick="Activate"
                                   ItemContainerStyle="{StaticResource Choice}" Visibility="Collapsed" Padding="0"
                                   ScrollViewer.HorizontalScrollMode="Disabled" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                  ScrollViewer.VerticalScrollMode="Enabled" ScrollViewer.VerticalScrollBarVisibility="Auto"
                                   AutomationProperties.AutomationId="StreamsChoices"/>
-                        <Grid Grid.Row="1" x:Name="Paging" Visibility="Collapsed" ColumnDefinitions="*,Auto,Auto" Padding="18,5,14,5"
-                              ColumnSpacing="8" BorderThickness="0,1,0,0" BorderBrush="{StaticResource DividerBrush}">
-                            <TextBlock x:Name="PageRange" Style="{StaticResource CellHint}" Margin="0" AutomationProperties.LiveSetting="Polite"/>
-                            <Button x:Name="PreviousPage" Grid.Column="1" Style="{StaticResource RoundIconButton}" Background="Transparent"
-                                    Width="38" Height="38" Click="Page" AutomationProperties.AutomationId="StreamsPreviousPage"
-                                    AutomationProperties.Name="{loc:Label Key=ActionPrevious}" ToolTipService.ToolTip="{loc:Label Key=ActionPrevious}">
-                                <FontIcon Glyph="&#xE76B;" FontSize="14" MirroredWhenRightToLeft="True"/>
-                            </Button>
-                            <Button x:Name="NextPage" Grid.Column="2" Style="{StaticResource RoundIconButton}" Background="Transparent"
-                                    Width="38" Height="38" Click="Page" AutomationProperties.AutomationId="StreamsNextPage"
-                                    AutomationProperties.Name="{loc:Label Key=ActionNext}" ToolTipService.ToolTip="{loc:Label Key=ActionNext}">
-                                <FontIcon Glyph="&#xE76C;" FontSize="14" MirroredWhenRightToLeft="True"/>
-                            </Button>
-                        </Grid>
                         <ScrollViewer x:Name="Status" VerticalContentAlignment="Center" IsTabStop="False"
                                       HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
                             <StackPanel Style="{StaticResource EmptyPanel}" Spacing="{StaticResource SpaceL}" Margin="8,12">

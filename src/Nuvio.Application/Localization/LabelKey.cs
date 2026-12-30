@@ -656,7 +656,6 @@ public enum LabelKey
     StreamsSortBy,
     StreamsAscending,
     StreamsDescending,
-    StreamsRange,
     StreamsNoEpisodes,
     StreamsNoStreams,
     StreamsIndexer,

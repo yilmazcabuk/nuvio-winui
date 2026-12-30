@@ -664,7 +664,6 @@
   <data name="StreamsSortBy" xml:space="preserve"><value>Сортировка по</value></data>
   <data name="StreamsAscending" xml:space="preserve"><value>По возрастанию</value></data>
   <data name="StreamsDescending" xml:space="preserve"><value>По убыванию</value></data>
-  <data name="StreamsRange" xml:space="preserve"><value>%1$d–%2$d из %3$d</value></data>
   <data name="StreamsNoEpisodes" xml:space="preserve"><value>У этого поставщика нет серий этого сериала.</value></data>
   <data name="StreamsNoStreams" xml:space="preserve"><value>У этого поставщика нет доступных для воспроизведения потоков для этого названия.</value></data>
   <data name="StreamsIndexer" xml:space="preserve"><value>Индекс</value></data>

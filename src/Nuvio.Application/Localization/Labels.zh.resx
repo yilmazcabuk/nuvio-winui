@@ -658,7 +658,6 @@
   <data name="StreamsSortBy" xml:space="preserve"><value>排序依据</value></data>
   <data name="StreamsAscending" xml:space="preserve"><value>升序</value></data>
   <data name="StreamsDescending" xml:space="preserve"><value>降序</value></data>
-  <data name="StreamsRange" xml:space="preserve"><value>第 %1$d–%2$d 项，共 %3$d 项</value></data>
   <data name="StreamsNoEpisodes" xml:space="preserve"><value>此提供商未提供该剧的任何集数。</value></data>
   <data name="StreamsNoStreams" xml:space="preserve"><value>此提供商未提供此作品可用的播放源。</value></data>
   <data name="StreamsIndexer" xml:space="preserve"><value>索引</value></data>

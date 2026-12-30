@@ -8,15 +8,12 @@ namespace Nuvio.Desktop.Streams;
 
 public sealed partial class StreamsView
 {
-    // Keep provider order for Autoplay. Sorting and paging only affect presentation.
+    // Keep provider order for Autoplay. Sort only the list shown to the user.
     private StreamChoice[] _matches = [];
-    private StreamChoice[] _ordered = [];
     private StreamChoice? _expanded;
     private LabelKey _sort = LabelKey.StreamsLanguage;
     private bool _descending;
     private bool _compact;
-    private int _first;
-    private int _pageSize = 6;
     private bool Comparing => _choices.FirstOrDefault()?.Stream != null;
 
     private void ShowChoices(StreamChoice[] choices)
@@ -55,7 +52,7 @@ public sealed partial class StreamsView
     {
         var term = SearchText.Trim();
         _matches = term.Length == 0 ? _choices : _choices.Where(row => row.Matches(term)).ToArray();
-        _ordered = [];
+        if (_expanded != null && !_matches.Contains(_expanded)) ToggleDetails(_expanded);
         AutoPlay.Visibility = VisibleWhen(Comparing && _matches.Length > 0);
         ResultCount.Text = _matches.Length.ToString("N0");
         if (_matches.Length == 0)
@@ -70,7 +67,6 @@ public sealed partial class StreamsView
         if (Comparing) SortResults();
         else
         {
-            Paging.Visibility = Visibility.Collapsed;
             Choices.ItemsSource = _matches;
             var previous = _matches.FirstOrDefault(item => item.Episode!.VideoId == _previousEpisode?.VideoId);
             Choices.ScrollIntoView(previous ?? _matches[0]);
@@ -148,50 +144,22 @@ public sealed partial class StreamsView
 
         // Sort numeric values in their original units. Unknowns follow known values in either direction.
         var knownFirst = _matches.OrderBy(row => Key(row) == null);
-        _ordered = (_descending ? knownFirst.ThenByDescending(Key) : knownFirst.ThenBy(Key))
+        var ordered = (_descending ? knownFirst.ThenByDescending(Key) : knownFirst.ThenBy(Key))
             .ThenByDescending(row => row.Metadata.Resolution)
             .ThenByDescending(row => row.Metadata.Peers)
             .ToArray();
-        ShowPage(0);
+        Choices.ItemsSource = ordered;
+        Choices.ScrollIntoView(ordered[0]);
     }
 
     private void ResizeResults(object sender, SizeChangedEventArgs args)
     {
         var compact = args.NewSize.Width < 740;
-        if (compact != _compact)
-        {
-            _compact = compact;
-            if (Comparing)
-                foreach (var row in _choices) row.IsCompact = compact;
-            UpdateColumns();
-        }
-
-        // ResultsArea includes the footer, so showing it never changes the page calculation.
-        const int footer = 50, rowHeight = 56;
-        var size = Math.Max(3, (int)((args.NewSize.Height - footer) / rowHeight));
-        if (size == _pageSize) return;
-        _pageSize = size;
-        if (_ordered.Length > 0) ShowPage(_first / size * size);
-    }
-
-    private void Page(object sender, RoutedEventArgs args)
-    {
-        var start = _first + (ReferenceEquals(sender, NextPage) ? _pageSize : -_pageSize);
-        if (start >= 0 && start < _ordered.Length) ShowPage(start);
-    }
-
-    private void ShowPage(int start)
-    {
-        _first = start;
-        var end = Math.Min(_ordered.Length, start + _pageSize);
-        var page = _ordered[start..end];
-        if (_expanded != null && !page.Contains(_expanded)) ToggleDetails(_expanded);
-        Choices.ItemsSource = page;
-        Choices.ScrollIntoView(page[0]);
-        PageRange.Text = UiStrings.Current.Format(LabelKey.StreamsRange, start + 1, end, _ordered.Length);
-        Paging.Visibility = VisibleWhen(_ordered.Length > _pageSize);
-        PreviousPage.IsEnabled = start > 0;
-        NextPage.IsEnabled = end < _ordered.Length;
+        if (compact == _compact) return;
+        _compact = compact;
+        if (!Comparing) return;
+        foreach (var row in _choices) row.IsCompact = compact;
+        UpdateColumns();
     }
 
     private void ToggleDetails(StreamChoice row)

@@ -660,7 +660,6 @@
   <data name="StreamsSortBy" xml:space="preserve"><value>Sắp xếp theo</value></data>
   <data name="StreamsAscending" xml:space="preserve"><value>Tăng dần</value></data>
   <data name="StreamsDescending" xml:space="preserve"><value>Giảm dần</value></data>
-  <data name="StreamsRange" xml:space="preserve"><value>%1$d–%2$d trên %3$d</value></data>
   <data name="StreamsNoEpisodes" xml:space="preserve"><value>Nhà cung cấp này không có tập nào của phim bộ này.</value></data>
   <data name="StreamsNoStreams" xml:space="preserve"><value>Nhà cung cấp này không có luồng nào phát được cho tựa phim này.</value></data>
   <data name="StreamsIndexer" xml:space="preserve"><value>Chỉ mục</value></data>

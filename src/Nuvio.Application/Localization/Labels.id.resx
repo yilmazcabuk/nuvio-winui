@@ -658,7 +658,6 @@
   <data name="StreamsSortBy" xml:space="preserve"><value>Urutkan menurut</value></data>
   <data name="StreamsAscending" xml:space="preserve"><value>Menaik</value></data>
   <data name="StreamsDescending" xml:space="preserve"><value>Menurun</value></data>
-  <data name="StreamsRange" xml:space="preserve"><value>%1$d–%2$d dari %3$d</value></data>
   <data name="StreamsNoEpisodes" xml:space="preserve"><value>Penyedia ini tidak memiliki episode untuk serial ini.</value></data>
   <data name="StreamsNoStreams" xml:space="preserve"><value>Penyedia ini tidak memiliki stream yang dapat diputar untuk judul ini.</value></data>
   <data name="StreamsIndexer" xml:space="preserve"><value>Indeks</value></data>

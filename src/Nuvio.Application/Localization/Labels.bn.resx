@@ -660,7 +660,6 @@
   <data name="StreamsSortBy" xml:space="preserve"><value>সাজানোর ভিত্তি</value></data>
   <data name="StreamsAscending" xml:space="preserve"><value>ঊর্ধ্বক্রম</value></data>
   <data name="StreamsDescending" xml:space="preserve"><value>নিম্নক্রম</value></data>
-  <data name="StreamsRange" xml:space="preserve"><value>%3$dটির মধ্যে %1$d–%2$d</value></data>
   <data name="StreamsNoEpisodes" xml:space="preserve"><value>এই সরবরাহকারীর কাছে এই সিরিজের কোনো পর্ব নেই।</value></data>
   <data name="StreamsNoStreams" xml:space="preserve"><value>এই সরবরাহকারীর কাছে এই শিরোনামের জন্য চালানোর মতো কোনো স্ট্রিম নেই।</value></data>
   <data name="StreamsIndexer" xml:space="preserve"><value>সূচি</value></data>

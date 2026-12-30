@@ -668,7 +668,6 @@
   <data name="StreamsSortBy" xml:space="preserve"><value>ترتيب حسب</value></data>
   <data name="StreamsAscending" xml:space="preserve"><value>تصاعدي</value></data>
   <data name="StreamsDescending" xml:space="preserve"><value>تنازلي</value></data>
-  <data name="StreamsRange" xml:space="preserve"><value>&#x200F;&#x200E;%1$d–%2$d&#x200E; من %3$d</value></data>
   <data name="StreamsNoEpisodes" xml:space="preserve"><value>لا تتوفر حلقات لهذا المسلسل لدى هذا المزوّد.</value></data>
   <data name="StreamsNoStreams" xml:space="preserve"><value>لا تتوفر مصادر بث قابلة للتشغيل لهذا العنوان لدى هذا المزوّد.</value></data>
   <data name="StreamsIndexer" xml:space="preserve"><value>الفهرس</value></data>

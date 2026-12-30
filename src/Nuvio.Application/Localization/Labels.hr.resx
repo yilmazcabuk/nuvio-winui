@@ -662,7 +662,6 @@
   <data name="StreamsSortBy" xml:space="preserve"><value>Poredaj po</value></data>
   <data name="StreamsAscending" xml:space="preserve"><value>Uzlazno</value></data>
   <data name="StreamsDescending" xml:space="preserve"><value>Silazno</value></data>
-  <data name="StreamsRange" xml:space="preserve"><value>%1$d–%2$d od %3$d</value></data>
   <data name="StreamsNoEpisodes" xml:space="preserve"><value>Ovaj pružatelj nema epizoda ove serije.</value></data>
   <data name="StreamsNoStreams" xml:space="preserve"><value>Ovaj pružatelj nema dostupnih streamova za reprodukciju ovog naslova.</value></data>
   <data name="StreamsIndexer" xml:space="preserve"><value>Indeks</value></data>

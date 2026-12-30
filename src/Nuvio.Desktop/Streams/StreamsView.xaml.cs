@@ -154,7 +154,7 @@ public sealed partial class StreamsView : UserControl, IBackTarget, ITitleBarSea
         _request = request;
         _finished = false;
         Seasons.Visibility = Visibility.Collapsed;
-        _choices = _matches = _ordered = [];
+        _choices = _matches = [];
         _expanded = null;
         UpdateComparison();
         if (!refresh) SearchText = "";
@@ -240,7 +240,6 @@ public sealed partial class StreamsView : UserControl, IBackTarget, ITitleBarSea
     private void ShowStatus(string message, bool loading = false, bool noMatches = false)
     {
         var changed = Status.Visibility != Visibility.Visible || Spinner.IsActive != loading;
-        Paging.Visibility = Visibility.Collapsed;
         Choices.Visibility = Visibility.Collapsed;
         Choices.ItemsSource = null;
         Status.Visibility = Visibility.Visible;

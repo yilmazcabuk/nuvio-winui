@@ -660,7 +660,6 @@
   <data name="StreamsSortBy" xml:space="preserve"><value>Sorteren op</value></data>
   <data name="StreamsAscending" xml:space="preserve"><value>Oplopend</value></data>
   <data name="StreamsDescending" xml:space="preserve"><value>Aflopend</value></data>
-  <data name="StreamsRange" xml:space="preserve"><value>%1$d–%2$d van %3$d</value></data>
   <data name="StreamsNoEpisodes" xml:space="preserve"><value>Deze aanbieder heeft geen afleveringen van deze serie.</value></data>
   <data name="StreamsNoStreams" xml:space="preserve"><value>Deze aanbieder heeft geen afspeelbare streams voor deze titel.</value></data>
   <data name="StreamsIndexer" xml:space="preserve"><value>Index</value></data>

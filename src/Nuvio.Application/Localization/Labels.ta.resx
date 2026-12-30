@@ -660,7 +660,6 @@
   <data name="StreamsSortBy" xml:space="preserve"><value>வரிசைப்படுத்து</value></data>
   <data name="StreamsAscending" xml:space="preserve"><value>ஏறுவரிசை</value></data>
   <data name="StreamsDescending" xml:space="preserve"><value>இறங்குவரிசை</value></data>
-  <data name="StreamsRange" xml:space="preserve"><value>%3$d இல் %1$d–%2$d</value></data>
   <data name="StreamsNoEpisodes" xml:space="preserve"><value>இந்த வழங்குநரிடம் இந்தத் தொடரின் அத்தியாயங்கள் இல்லை.</value></data>
   <data name="StreamsNoStreams" xml:space="preserve"><value>இந்த வழங்குநரிடம் இந்தத் தலைப்புக்கான இயக்கக்கூடிய ஸ்ட்ரீம்கள் இல்லை.</value></data>
   <data name="StreamsIndexer" xml:space="preserve"><value>அட்டவணை</value></data>
