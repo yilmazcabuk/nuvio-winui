@@ -183,7 +183,33 @@ internal static class DesignScreens
                     if (tools.Visibility != Visibility.Visible || model.Results.Count != titles.Count ||
                         !await tools.SaveAsync(LibrarySort.TitleDescending, LibraryFilter.Unwatched))
                         throw new InvalidOperationException("Could not display the offline library with active filters.");
-                    await Capture("library", root);
+                    await Capture("library", root, async () =>
+                    {
+                        foreach (var name in new[] { "Sort", "Filter" })
+                        {
+                            var trigger = (Button)tools.FindName(name);
+                            var menu = (MenuFlyout)trigger.Flyout;
+                            menu.ShowAt(trigger);
+                            try
+                            {
+                                await Check(() => menu.IsOpen && menu.Items.Count > 0 && menu.Items[0].ActualHeight >= 56,
+                                    $"Library {name} realizes the poster menu");
+                                var rows = menu.Items.OfType<ToggleMenuFlyoutItem>().ToArray();
+                                var current = rows.Single(row => row.IsChecked);
+                                await Check(() => DialogPresentation.Part(current, "CheckGlyph")?.Opacity == 1,
+                                    $"Library {name} shows a checked choice");
+                                var stack = (Grid)current.Tag;
+                                await Check(() => stack.Children.Count == 3 && stack.Children.Cast<Grid>()
+                                    .All(tile => tile.Children.OfType<CoverImage>().Single().Picture != null),
+                                    $"Library {name} loads the first three posters");
+                                DependencyObject element = current;
+                                while (element is not MenuFlyoutPresenter) element = VisualTreeHelper.GetParent(element);
+                                await Save($"library-{name.ToLowerInvariant()}-menu", 1200, (FrameworkElement)element);
+                            }
+                            finally { menu.Hide(); }
+                            await Check(() => !menu.IsOpen, $"Library {name} closes");
+                        }
+                    });
                     return;
                 }
 
@@ -197,7 +223,26 @@ internal static class DesignScreens
                 {
                     await opened.Task.WaitAsync(TimeSpan.FromSeconds(10));
                     // Capture only the opaque settings surface. The native popup's dimmer is a separate visual.
-                    await Capture("settings", DialogPresentation.Part(dialog, "BackgroundElement")!);
+                    await Capture("settings", DialogPresentation.Part(dialog, "BackgroundElement")!, async () =>
+                    {
+                        var theme = (ComboBox)dialog.FindName("ThemePicker");
+                        theme.IsDropDownOpen = true;
+                        try
+                        {
+                            await Check(() => theme.ContainerFromIndex(theme.SelectedIndex) is ComboBoxItem { ActualHeight: >= 40 },
+                                "Theme menu realizes the selected row");
+                            var selected = (ComboBoxItem)theme.ContainerFromIndex(theme.SelectedIndex);
+                            await Check(() => DialogPresentation.Part(selected, "SelectionMark")?.Opacity == 1,
+                                "Theme menu marks the current profile palette");
+                            var popup = VisualTreeHelper.GetOpenPopupsForXamlRoot(root.XamlRoot)
+                                .Select(entry => DialogPresentation.Part(entry.Child, "PopupBorder")).OfType<Border>().First();
+                            await Task.Delay(250);
+                            await Check(() => popup.CornerRadius.TopLeft == 12 && theme.CornerRadius.TopLeft == 8,
+                                "Theme menu keeps the compact list corners after native placement");
+                            await Save("theme-menu", 1200, popup);
+                        }
+                        finally { theme.IsDropDownOpen = false; }
+                    });
                 }
                 finally { dialog.Hide(); await showing; }
             }

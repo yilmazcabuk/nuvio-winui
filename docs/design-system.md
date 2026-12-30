@@ -29,6 +29,7 @@ Choose a profile theme, toggle pure black, edit the sample title or open the det
 | [Theme.xaml](../src/Nuvio.Desktop/Theme.xaml) | Default brushes, font files, sizing, spacing, padding and corners |
 | [Typography.xaml](../src/Nuvio.Desktop/Design/Typography.xaml) | Text hierarchy, line limits, heading levels and validation messages |
 | [Controls.xaml](../src/Nuvio.Desktop/Design/Controls.xaml) | Shared Cinematic button template, actions, icons, editors and list items |
+| [CompactMenus.xaml](../src/Nuvio.Desktop/Design/CompactMenus.xaml) | Command menus, checked choices, separators and nested menus |
 | [SelectionControls.xaml](../src/Nuvio.Desktop/Design/SelectionControls.xaml) | Checkbox, switch, drag thumb and state transitions |
 | [SearchField.xaml](../src/Nuvio.Desktop/Design/SearchField.xaml) | Editor, icon and focus halo scoped to title bar and subtitle searches |
 | [Surfaces.xaml](../src/Nuvio.Desktop/Design/Surfaces.xaml) | Pages, dialogs, cards, settings rows, separators and empty states |
@@ -71,6 +72,14 @@ Generated [Dusk.png](../src/Nuvio.Desktop/Assets/Dusk.png) with the built-in ima
 > An original premium cinematic landscape illustration for a desktop cinema app welcome background, landscape 3:2, full bleed. Dusk in a vast tranquil alpine valley with a glassy winding lake, deep layers of jagged mountains and dark silhouetted pine forests. A distinct oversized pale apricot disk of the setting sun nestled behind the distant mountains at 68 percent from the left and 55 percent from the top, its long, delicate luminous reflection ripples on the water below. A few tiny birds in flight cut across the bright sky. A sweep of lightly textured violet and rose clouds glows above the horizon. Upper third dissolves to rich midnight blue with delicate scattered pinprick stars. Subtle cyan blue rim light on closer ridges. Dark near-black framing ridge at the left, with pines, passes down to the bottom edge. Keep the left third and lower left very dark and quiet, to leave room for typography that will be laid over it in the app. Gorgeous atmospheric perspective and refined, clean, layered shapes of a sophisticated hand-painted animated film background, fine painterly textures and subtle soft edges, dramatic scale, understated, evocative. Deep navy shadows, cool indigo, periwinkle, sharply focused coral and honey light. No text of any kind, no logo, no mockup, no typography, no border, no people, no buildings, no artificial lights.
 
 </details>
+
+### Dropdowns
+
+Use [Compact list](reference/winui/theme-menu.png) for pickers and commands. Apply `DialogChoice` to a native ComboBox. Its item container reserves room for a trailing check and a leading selection bar, so custom content such as theme swatches, avatars and typefaces stays aligned. [ChoicePopup](../src/Nuvio.Desktop/Design/ChoicePopup.cs) rounds the popup after WinUI positions it.
+
+For commands, set `MenuFlyoutPresenterStyle` to `CompactMenu`. Apply `CompactMenuItem` to each command, `CompactMenuChoice` to checked options, `CompactSubMenu` to submenu triggers and `CompactMenuSeparator` between groups. Keep the same styles when creating items in code.
+
+Use Poster preview for [Library sorting](reference/winui/library-sort-menu.png), [watch status and genres](reference/winui/library-filter-menu.png) and the compact media type menu. Each option shows up to three covers from its results. Hovering or moving keyboard focus previews that choice over the current shelf. Dismissing the menu restores the original scroll position. Only choosing a row applies its change. Library commands such as Downloads and Calendar use Compact list.
 
 ### Artwork gradients
 
@@ -150,5 +159,7 @@ Run `./tools/Show-DesignSystem.ps1 -Check -Screens` to check the gallery and ren
 - `-Screens` uses an isolated guest and the [offline catalog](../tests/VisualFixtures/films.json). It captures sign-in, Guest Home, Settings, populated Home and a filtered Library at 1200 × 780 and 420 × 700 in `design-screens/`. Compare `home-1200.png` and `home-lagoon-1200.png` to check the change in color. The host checks the gradient states and verifies that the welcome controls fit at the reference text size. The images show the WinUI content without the window frame or title bar. Review them at the current display scale before updating references.
 
 The additional `navigation-top-1200.png` and `navigation-side-1200.png` captures include the production search and profile controls with space reserved for the window caption. Compare them on the same artwork to check alignment and accent colors.
+
+The `theme-menu-1200.png`, `library-sort-menu-1200.png` and `library-filter-menu-1200.png` captures show the open native menus. The checks verify the selected rows and decoded poster stacks.
 
 Run `dotnet test tests/Nuvio.Tests -c Release` for the regression suite. Use the [native interaction checks](windows-design-verification.md#repeating-the-checks) and [dialog matrix](design-checks.md#repeat-the-dialog-checks) for navigation, long labels and right-to-left layouts. Check keyboard focus, Narrator, actual Windows contrast switching, text scaling and mixed-DPI displays on the target machine.

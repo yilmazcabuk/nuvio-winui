@@ -119,6 +119,28 @@ public sealed class LibraryQueryTests
     }
 
     [Fact]
+    public void PreviewRespectsWatchStatusSearchKindAndGenreWithoutChangingSavedOrder()
+    {
+        var first = Movie("An Ocean", 1);
+        var otherKind = first with { Title = new("1", "series", "Ocean") { Genres = ["Documentary"] } };
+        var otherGenre = first with { Title = new("2", "movie", "Ocean") { Genres = ["Drama"] } };
+        var otherTitle = Movie("Mountain", 1);
+        var watched = Movie("Ocean", 1, 147);
+        var second = Movie("Ocean Blue", 1);
+        LibraryEntry[] source = [first, otherKind, watched, otherTitle, second, otherGenre];
+        var saved = LibraryQuery.Saved(source, new(Sort: LibrarySort.TitleDescending, Filter: LibraryFilter.Unwatched));
+        var order = saved.ToArray();
+
+        var preview = LibraryQuery.FilterSaved(saved, " OCEAN ", "movie", "documentary");
+        Assert.Same(second, preview.First());
+        Assert.Equal([second, first], preview);
+        Assert.Same(saved, LibraryQuery.FilterSaved(saved, " ", null, null));
+        Assert.Equal(order, saved);
+        Assert.Empty(LibraryQuery.FilterSaved(saved, "Ocean", "series", "Drama"));
+        Assert.Equal([otherKind], LibraryQuery.FilterSaved(saved, "DOCU", "series", null));
+    }
+
+    [Fact]
     public void ContinueWatchingOrdersByActivitySkippingFinishedTitles()
     {
         var older = Movie("A", 5);

@@ -123,6 +123,7 @@ public sealed partial class DownloadsView : UserControl, IBackTarget, ITitleBarS
         AutomationProperties.SetName(Fullscreen, action);
         ToolTipService.SetToolTip(Fullscreen, $"{action} (F11)");
         FullscreenItem.Text = action;
+        FullscreenItem.Icon = new SymbolIcon(enabled ? Symbol.BackToWindow : Symbol.FullScreen);
     }
 
     private void Expand(object sender, RoutedEventArgs e)
@@ -264,14 +265,17 @@ public sealed partial class DownloadsView : UserControl, IBackTarget, ITitleBarS
         finally { dialog = null; }
     }
 
+    private static MenuFlyoutItem Command(string text, Symbol icon) =>
+        new() { Style = DesignMetrics.Style("CompactMenuItem"), Text = text, Icon = new SymbolIcon(icon) };
+
     private void Actions(object sender, RoutedEventArgs e)
     {
         var button = (Button)sender;
         var item = ((DownloadRow)button.DataContext).Item;
-        var menu = new MenuFlyout();
+        var menu = new MenuFlyout { MenuFlyoutPresenterStyle = DesignMetrics.Style("CompactMenu") };
         if (item.Status == DownloadStatus.Completed)
         {
-            var captions = new MenuFlyoutItem { Text = "Add captions" };
+            var captions = Command("Add captions", Symbol.ClosedCaption);
             captions.Click += async (_, _) =>
             {
                 var url = new TextBox { Style = DesignMetrics.Style("DialogTextBox"), Header = "Subtitle URL (.srt)", MaxLength = 8192 };
@@ -288,7 +292,7 @@ public sealed partial class DownloadsView : UserControl, IBackTarget, ITitleBarS
             };
             menu.Items.Add(captions);
         }
-        var remove = new MenuFlyoutItem { Text = UiStrings.Current[LabelKey.ActionDelete] };
+        var remove = Command(UiStrings.Current[LabelKey.ActionDelete], Symbol.Delete);
         remove.Click += async (_, _) =>
         {
             if (await ConfirmAsync(UiStrings.Current[LabelKey.ActionDelete],
@@ -301,12 +305,12 @@ public sealed partial class DownloadsView : UserControl, IBackTarget, ITitleBarS
 
     private void Add(object sender, RoutedEventArgs e)
     {
-        var menu = new MenuFlyout();
-        var video = new MenuFlyoutItem { Text = "Direct video" };
+        var menu = new MenuFlyout { MenuFlyoutPresenterStyle = DesignMetrics.Style("CompactMenu") };
+        var video = Command("Direct video", Symbol.Video);
         video.Click += async (_, _) => await AddVideoAsync();
-        var torrent = new MenuFlyoutItem { Text = "Torrent" };
+        var torrent = Command("Torrent", Symbol.Share);
         torrent.Click += async (_, _) => await AddTorrentAsync();
-        var usenet = new MenuFlyoutItem { Text = "Usenet" };
+        var usenet = Command("Usenet", Symbol.World);
         usenet.Click += async (_, _) => await AddUsenetAsync();
         menu.Items.Add(video);
         menu.Items.Add(torrent);

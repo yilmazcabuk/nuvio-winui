@@ -649,6 +649,23 @@
                             Click="DiscoverTitles" AutomationProperties.AutomationId="LibraryDiscover"/>
                 </StackPanel>
             </ScrollViewer>
+            <!-- Leave the actual results and their scroll position intact while a menu previews a choice. -->
+            <Grid x:Name="LibraryPreviewLayer" Grid.Row="1" Margin="-8,0" Visibility="Collapsed"
+                  Background="{StaticResource Surface}" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw">
+                <GridView x:Name="LibraryPreviewGrid" Margin="0,14,0,0" SelectionMode="None" IsTabStop="False"
+                          ScrollViewer.VerticalScrollBarVisibility="Hidden" AutomationProperties.AccessibilityView="Raw"
+                          SizeChanged="PreviewSizeChanged">
+                    <GridView.ItemContainerStyle>
+                        <Style TargetType="GridViewItem" BasedOn="{StaticResource LibraryItem}">
+                            <Setter Property="IsTabStop" Value="False"/>
+                            <Setter Property="AutomationProperties.AccessibilityView" Value="Raw"/>
+                        </Style>
+                    </GridView.ItemContainerStyle>
+                    <GridView.ItemContainerTransitions><TransitionCollection/></GridView.ItemContainerTransitions>
+                </GridView>
+                <TextBlock x:Name="PreviewEmpty" Text="{loc:Label Key=CatalogEmptyTitle}" Style="{StaticResource EmptyHeading}"
+                           Margin="16" VerticalAlignment="Center" HorizontalAlignment="Center" AutomationProperties.AccessibilityView="Raw"/>
+            </Grid>
         </Grid>
         <Grid Grid.Row="1" x:Name="Navigation" RowDefinitions="*,Auto" VerticalAlignment="Top" Background="Transparent" KeyDown="MoveTabFocus"
               AutomationProperties.AutomationId="Navigation">

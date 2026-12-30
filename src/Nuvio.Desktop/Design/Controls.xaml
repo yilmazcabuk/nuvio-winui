@@ -10,6 +10,17 @@
             <StaticResource x:Key="AccentButtonForegroundPointerOver" ResourceKey="AccentForeground"/>
             <StaticResource x:Key="AccentButtonForegroundPressed" ResourceKey="AccentForeground"/>
             <StaticResource x:Key="ComboBoxItemPillFillBrush" ResourceKey="Accent"/>
+            <StaticResource x:Key="ComboBoxDropDownBackground" ResourceKey="ElevatedSurface"/>
+            <StaticResource x:Key="ComboBoxDropDownBorderBrush" ResourceKey="FineBorder"/>
+            <StaticResource x:Key="ComboBoxDropDownForeground" ResourceKey="PrimaryText"/>
+            <StaticResource x:Key="ComboBoxDropDownGlyphForeground" ResourceKey="SecondaryText"/>
+            <StaticResource x:Key="ComboBoxBackgroundPointerOver" ResourceKey="DividerBrush"/>
+            <StaticResource x:Key="ComboBoxBorderBrushPointerOver" ResourceKey="CinematicStroke"/>
+            <StaticResource x:Key="ComboBoxBackgroundPressed" ResourceKey="SelectionTint"/>
+            <StaticResource x:Key="ComboBoxBorderBrushPressed" ResourceKey="Accent"/>
+            <StaticResource x:Key="ComboBoxItemForegroundSelected" ResourceKey="Accent"/>
+            <StaticResource x:Key="ComboBoxItemBackgroundSelected" ResourceKey="SelectionTint"/>
+            <Thickness x:Key="ComboBoxDropdownContentMargin">0,5</Thickness>
             <StaticResource x:Key="CheckBoxCheckBackgroundFillChecked" ResourceKey="Accent"/>
             <StaticResource x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" ResourceKey="AccentPointerOver"/>
             <StaticResource x:Key="CheckBoxCheckBackgroundFillCheckedPressed" ResourceKey="AccentPressed"/>
@@ -186,7 +197,115 @@
         <Setter Property="FontFamily" Value="{StaticResource BodyFace}"/>
         <Setter Property="FontSize" Value="{StaticResource UtilityBodySize}"/>
     </Style>
-    <Style x:Key="DialogChoice" TargetType="ComboBox" BasedOn="{StaticResource DialogField}"/>
+    <!-- Keep the native ComboBox popup, input handling and item templates. Reserve the check
+         column in every row so the text and artwork stay put when selection changes. -->
+    <Style x:Key="CompactChoiceItem" TargetType="ComboBoxItem" BasedOn="{StaticResource DefaultComboBoxItemStyle}">
+        <Setter Property="Foreground" Value="{StaticResource PrimaryText}"/>
+        <Setter Property="FontFamily" Value="{StaticResource BodyFace}"/>
+        <Setter Property="FontSize" Value="{StaticResource UtilityBodySize}"/>
+        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="Padding" Value="13,6,38,6"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="FocusVisualMargin" Value="-2"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBoxItem">
+                    <Grid x:Name="LayoutRoot" Margin="5,0" MinHeight="{StaticResource CommandHeight}"
+                          Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}"
+                          Control.IsTemplateFocusTarget="True">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal"/>
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Wash.Opacity" Value=".06"/>
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Wash.Opacity" Value=".11"/>
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="LayoutRoot.Opacity" Value=".52"/>
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Selected">
+                                    <VisualState.Setters>
+                                        <Setter Target="SelectionMark.Opacity" Value="1"/>
+                                        <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource ComboBoxItemForegroundSelected}"/>
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="SelectedUnfocused">
+                                    <VisualState.Setters>
+                                        <Setter Target="SelectionMark.Opacity" Value="1"/>
+                                        <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource ComboBoxItemForegroundSelected}"/>
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="SelectedPointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="SelectionMark.Opacity" Value="1"/>
+                                        <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource ComboBoxItemForegroundSelected}"/>
+                                        <Setter Target="Wash.Opacity" Value=".06"/>
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="SelectedPressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="SelectionMark.Opacity" Value="1"/>
+                                        <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource ComboBoxItemForegroundSelected}"/>
+                                        <Setter Target="Wash.Opacity" Value=".11"/>
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="SelectedDisabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="SelectionMark.Opacity" Value="1"/>
+                                        <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource ComboBoxItemForegroundSelected}"/>
+                                        <Setter Target="LayoutRoot.Opacity" Value=".52"/>
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="InputModeStates">
+                                <VisualState x:Name="InputModeDefault"/>
+                                <VisualState x:Name="TouchInputMode">
+                                    <VisualState.Setters>
+                                        <Setter Target="LayoutRoot.MinHeight" Value="44"/>
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="GameControllerInputMode">
+                                    <VisualState.Setters>
+                                        <Setter Target="LayoutRoot.MinHeight" Value="44"/>
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <Grid x:Name="SelectionMark" Opacity="0" IsHitTestVisible="False"
+                              Background="{ThemeResource ComboBoxItemBackgroundSelected}">
+                            <Border Width="3" Height="20" CornerRadius="1.5" HorizontalAlignment="Left"
+                                    Background="{ThemeResource ComboBoxItemForegroundSelected}"/>
+                            <FontIcon Glyph="&#xE73E;" FontSize="15" Margin="0,0,12,0" HorizontalAlignment="Right" IsTextScaleFactorEnabled="False"
+                                      Foreground="{ThemeResource ComboBoxItemForegroundSelected}" AutomationProperties.AccessibilityView="Raw"/>
+                        </Grid>
+                        <Border x:Name="Wash" Opacity="0" IsHitTestVisible="False" Background="{TemplateBinding Foreground}"/>
+                        <ContentPresenter x:Name="ContentPresenter" Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}" ContentTransitions="{TemplateBinding ContentTransitions}"
+                                          Foreground="{TemplateBinding Foreground}" Margin="{TemplateBinding Padding}"
+                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}" TextWrapping="Wrap"/>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="DialogChoice" TargetType="ComboBox" BasedOn="{StaticResource DialogField}">
+        <Setter Property="ItemContainerStyle" Value="{StaticResource CompactChoiceItem}"/>
+        <Setter Property="local:ChoicePopup.CornerRadius" Value="{StaticResource MediaCorner}"/>
+        <Setter Property="CornerRadius" Value="{StaticResource UtilityOverlayCorner}"/>
+        <Setter Property="Foreground" Value="{StaticResource PrimaryText}"/>
+        <Setter Property="Background" Value="{StaticResource FieldSurface}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource FineBorder}"/>
+        <Setter Property="UseSystemFocusVisuals" Value="True"/>
+    </Style>
     <Style x:Key="DialogTextBox" TargetType="TextBox" BasedOn="{StaticResource DialogField}"/>
     <Style x:Key="DialogPasswordBox" TargetType="PasswordBox" BasedOn="{StaticResource DialogField}"/>
     <Style x:Key="StretchListItem" TargetType="ListViewItem">

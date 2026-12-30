@@ -12,6 +12,7 @@ public sealed partial class StreamsView
     // Keep provider order for Autoplay. Sort only the list shown to the user.
     private StreamChoice[] _matches = [];
     private StreamChoice? _expanded;
+    private readonly List<(LabelKey Key, bool Descending, ToggleMenuFlyoutItem Choice)> _sortChoices = [];
     private LabelKey _sort = LabelKey.StreamsLanguage;
     private bool _descending;
     private bool _compact;
@@ -82,19 +83,38 @@ public sealed partial class StreamsView
         SortLanguage.Tag = LabelKey.StreamsLanguage;
         SortSize.Tag = LabelKey.StreamsSize;
         SortPeers.Tag = LabelKey.StreamsPeers;
-        var menu = new MenuFlyout();
+        var menu = new MenuFlyout { MenuFlyoutPresenterStyle = DesignMetrics.Style("CompactMenu") };
         foreach (Button button in SortHeaders.Children)
         {
             var key = (LabelKey)button.Tag;
             var first = DefaultDescending(key);
             foreach (var descending in new[] { first, !first })
             {
-                var item = new MenuFlyoutItem { Text = SortLabel(key, descending) };
+                var item = new ToggleMenuFlyoutItem
+                {
+                    Style = DesignMetrics.Style("CompactMenuChoice"),
+                    Icon = new FontIcon { Glyph = descending ? "\uE74B" : "\uE74A" },
+                    Text = SortLabel(key, descending)
+                };
                 item.Click += (_, _) => SetSort(key, descending);
+                _sortChoices.Add((key, descending, item));
                 menu.Items.Add(item);
             }
         }
         CompactSort.Flyout = menu;
+        menu.Opened += (_, _) =>
+        {
+            SortChevron.Glyph = "\uE70E";
+            CompactSort.Background = (Brush)App.Current.Resources["SelectionTint"];
+            CompactSort.Foreground = CompactSort.BorderBrush = (Brush)App.Current.Resources["Accent"];
+        };
+        menu.Closed += (_, _) =>
+        {
+            SortChevron.Glyph = "\uE70D";
+            CompactSort.ClearValue(BackgroundProperty);
+            CompactSort.ClearValue(ForegroundProperty);
+            CompactSort.ClearValue(BorderBrushProperty);
+        };
         UpdateColumns();
     }
 
@@ -131,6 +151,8 @@ public sealed partial class StreamsView
             ToolTipService.SetToolTip(button, SortLabel(key, selected ? !_descending : DefaultDescending(key)));
         }
         SortText.Text = labels[_sort] + arrow;
+        foreach (var (key, descending, choice) in _sortChoices)
+            choice.IsChecked = key == _sort && descending == _descending;
         AutomationProperties.SetName(CompactSort, $"{labels[LabelKey.StreamsSortBy]} {SortLabel(_sort, _descending)}");
     }
 

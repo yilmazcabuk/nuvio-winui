@@ -173,11 +173,30 @@ namespace Nuvio.Desktop.Streams
                 hindi.Compact == Visibility.Visible && Order(hindi, english, tamil, unknown),
                 "Compact sorting preserves the chosen order");
             var labels = UiStrings.Current;
-            Check(CompactSort.Flyout is MenuFlyout menu && menu.Items.Count == 10 &&
-                ((MenuFlyoutItem)menu.Items[2]).Text.EndsWith(labels[LabelKey.StreamsHighestQuality]) &&
-                ((MenuFlyoutItem)menu.Items[3]).Text.EndsWith(labels[LabelKey.StreamsLowestQuality]) &&
-                ((MenuFlyoutItem)menu.Items[4]).Text.EndsWith(labels[LabelKey.StreamsPreferredFirst]),
+            var menu = (MenuFlyout)CompactSort.Flyout;
+            var sorts = menu.Items.OfType<ToggleMenuFlyoutItem>().ToArray();
+            Check(sorts.Length == 10 &&
+                sorts[2].Text.EndsWith(labels[LabelKey.StreamsHighestQuality]) &&
+                sorts[3].Text.EndsWith(labels[LabelKey.StreamsLowestQuality]) &&
+                sorts[4].Text.EndsWith(labels[LabelKey.StreamsPreferredFirst]),
                 "Compact sorting describes source quality and preferred audio in the default direction first");
+
+            bool Selected(int index) => sorts.Count(item => item.IsChecked) == 1 && sorts[index].IsChecked &&
+                sorts.All(item => DialogPresentation.Part(item, "SelectionMark")?.Visibility ==
+                    (item.IsChecked ? Visibility.Visible : Visibility.Collapsed));
+            menu.ShowAt(CompactSort);
+            try
+            {
+                for (var i = 0; i < 80 && (!menu.IsOpen || sorts[^1].ActualHeight == 0); i++) await Task.Delay(25);
+                Check(menu.IsOpen && sorts.All(item => item.Icon != null && item.ActualHeight >= 40) && Selected(7),
+                    "Opening the compact menu marks only the current file size direction");
+                DesignGallery.CheckHover(sorts[7], "Selected compact sort", Check);
+                SetSort(LabelKey.StreamsSize, true);
+                Check(Selected(6) && Order(tamil, english, hindi, unknown),
+                    "Reversing file size moves the compact menu selection and reorders streams");
+                SetSort(LabelKey.StreamsSize, false);
+            }
+            finally { menu.Hide(); }
 
             // Equal quality preserves provider order in automatic plans even when the list is
             // sorted by size. The excluded UHD release would win if the search were lost.

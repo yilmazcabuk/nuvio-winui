@@ -128,6 +128,18 @@ public static class LibraryQuery
         return entries.Where(entry => Matches(entry, text)).ToArray();
     }
 
+    // Keep the saved order and let thumbnail strips stop after their first few matches.
+    public static IEnumerable<LibraryEntry> FilterSaved(IReadOnlyList<LibraryEntry> saved,
+        string query, string? kind, string? genre)
+    {
+        var text = query.Trim();
+        if (text.Length == 0 && kind == null && genre == null) return saved;
+        return saved.Where(entry =>
+            (kind == null || entry.Title.CatalogType() == kind) &&
+            (genre == null || entry.Title.Genres.Contains(genre, StringComparer.OrdinalIgnoreCase)) &&
+            (text.Length == 0 || Matches(entry, text)));
+    }
+
     /// <summary>Prefer exact titles across sources. Preserve library state when the same title is returned twice.</summary>
     public static IReadOnlyList<LibraryEntry> SearchCatalog(IReadOnlyList<LibraryEntry> entries, string query,
         IReadOnlyList<LibraryTitle> matches)

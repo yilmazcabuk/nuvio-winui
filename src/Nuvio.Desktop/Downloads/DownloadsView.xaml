@@ -53,9 +53,10 @@
             <Button Grid.Column="2" x:Name="MoreCommands" Style="{StaticResource IconButton}" Visibility="Collapsed"
                     AutomationProperties.Name="{loc:Label Key=DetailsActionsMenuLabel}" ToolTipService.ToolTip="{loc:Label Key=DetailsActionsMenuLabel}">
                 <Button.Flyout>
-                    <MenuFlyout>
-                        <MenuFlyoutItem x:Name="FullscreenItem" Text="{loc:Label Key=TrailerEnterFullscreen}" Click="Expand"/>
-                        <MenuFlyoutItem Text="{loc:Label Key=DownloadsOpenDirectory}" Click="Reveal"/>
+                    <MenuFlyout MenuFlyoutPresenterStyle="{StaticResource CompactMenu}">
+                        <MenuFlyoutItem x:Name="FullscreenItem" Style="{StaticResource CompactMenuItem}" Icon="FullScreen"
+                                        Text="{loc:Label Key=TrailerEnterFullscreen}" Click="Expand"/>
+                        <MenuFlyoutItem Style="{StaticResource CompactMenuItem}" Icon="Folder" Text="{loc:Label Key=DownloadsOpenDirectory}" Click="Reveal"/>
                     </MenuFlyout>
                 </Button.Flyout>
                 <FontIcon Glyph="&#xE712;" FontSize="18"/>

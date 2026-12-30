@@ -20,23 +20,32 @@
                  Visibility="Collapsed" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw"/>
     </Grid>
     <Button.Flyout>
-        <MenuFlyout Placement="Bottom">
-            <MenuFlyoutItem x:Name="TopSettings" Text="{loc:Label Key=ComposeNavSettings}" AutomationProperties.AutomationId="Settings"/>
-            <MenuFlyoutItem Text="{loc:Label Key=CalendarTitle}" x:Name="CalendarLink" AutomationProperties.AutomationId="CalendarLink"/>
-            <MenuFlyoutItem Text="{loc:Label Key=ComposeSettingsRootDownloadsTitle}" x:Name="DownloadsLink" AutomationProperties.AutomationId="DownloadsLink"/>
-            <MenuFlyoutSeparator/>
-            <MenuFlyoutItem Text="{loc:Label Key=ComposeSettingsPagePlugins}" x:Name="PluginsLink" AutomationProperties.AutomationId="PluginsLink"/>
-            <MenuFlyoutItem Text="{loc:Label Key=ComposeSettingsPageMediaServers}" x:Name="ServersLink" AutomationProperties.AutomationId="ServersLink"/>
-            <MenuFlyoutItem Text="{loc:Label Key=SettingsDebridCloudLibrary}" x:Name="CloudLink" AutomationProperties.AutomationId="CloudLink"/>
-            <MenuFlyoutItem x:Name="PartyLink" Text="{loc:Label Key=PartyTitle}" Visibility="Collapsed"
-                            AutomationProperties.AutomationId="PartyLink"/>
-            <MenuFlyoutSeparator/>
-            <MenuFlyoutItem x:Name="UpdatesLink" Text="{loc:Label Key=ComposeSettingsRootCheckUpdatesTitle}"
-                            AutomationProperties.AutomationId="UpdatesLink"/>
-            <MenuFlyoutItem Text="Windows" x:Name="WindowsLink" AutomationProperties.AutomationId="WindowsLink"/>
-            <MenuFlyoutSeparator/>
-            <MenuFlyoutItem Text="{loc:Label Key=ComposeSettingsRootSwitchProfileTitle}" Visibility="{Binding SignedIn}" x:Name="SwitchProfile"/>
-            <MenuFlyoutItem Text="{Binding SignOutLabel}" x:Name="SignOut" AutomationProperties.AutomationId="SignOut"/>
+        <MenuFlyout Placement="Bottom" MenuFlyoutPresenterStyle="{StaticResource CompactMenu}">
+            <MenuFlyoutItem x:Name="TopSettings" Style="{StaticResource CompactMenuItem}" Icon="Setting"
+                            Text="{loc:Label Key=ComposeNavSettings}" AutomationProperties.AutomationId="Settings"/>
+            <MenuFlyoutItem x:Name="CalendarLink" Style="{StaticResource CompactMenuItem}" Icon="Calendar"
+                            Text="{loc:Label Key=CalendarTitle}" AutomationProperties.AutomationId="CalendarLink"/>
+            <MenuFlyoutItem x:Name="DownloadsLink" Style="{StaticResource CompactMenuItem}" Icon="Download"
+                            Text="{loc:Label Key=ComposeSettingsRootDownloadsTitle}" AutomationProperties.AutomationId="DownloadsLink"/>
+            <MenuFlyoutSeparator Style="{StaticResource CompactMenuSeparator}"/>
+            <MenuFlyoutItem x:Name="PluginsLink" Style="{StaticResource CompactMenuItem}" Icon="AllApps"
+                            Text="{loc:Label Key=ComposeSettingsPagePlugins}" AutomationProperties.AutomationId="PluginsLink"/>
+            <MenuFlyoutItem x:Name="ServersLink" Style="{StaticResource CompactMenuItem}" Icon="Remote"
+                            Text="{loc:Label Key=ComposeSettingsPageMediaServers}" AutomationProperties.AutomationId="ServersLink"/>
+            <MenuFlyoutItem x:Name="CloudLink" Style="{StaticResource CompactMenuItem}" Icon="World"
+                            Text="{loc:Label Key=SettingsDebridCloudLibrary}" AutomationProperties.AutomationId="CloudLink"/>
+            <MenuFlyoutItem x:Name="PartyLink" Style="{StaticResource CompactMenuItem}" Icon="People"
+                            Text="{loc:Label Key=PartyTitle}" Visibility="Collapsed" AutomationProperties.AutomationId="PartyLink"/>
+            <MenuFlyoutSeparator Style="{StaticResource CompactMenuSeparator}"/>
+            <MenuFlyoutItem x:Name="UpdatesLink" Style="{StaticResource CompactMenuItem}" Icon="Refresh"
+                            Text="{loc:Label Key=ComposeSettingsRootCheckUpdatesTitle}" AutomationProperties.AutomationId="UpdatesLink"/>
+            <MenuFlyoutItem x:Name="WindowsLink" Style="{StaticResource CompactMenuItem}" Icon="NewWindow"
+                            Text="Windows" AutomationProperties.AutomationId="WindowsLink"/>
+            <MenuFlyoutSeparator Style="{StaticResource CompactMenuSeparator}"/>
+            <MenuFlyoutItem x:Name="SwitchProfile" Style="{StaticResource CompactMenuItem}" Icon="OtherUser"
+                            Text="{loc:Label Key=ComposeSettingsRootSwitchProfileTitle}" Visibility="{Binding SignedIn}"/>
+            <MenuFlyoutItem x:Name="SignOut" Style="{StaticResource CompactMenuItem}" Icon="LeaveChat"
+                            Text="{Binding SignOutLabel}" AutomationProperties.AutomationId="SignOut"/>
         </MenuFlyout>
     </Button.Flyout>
 </Button>

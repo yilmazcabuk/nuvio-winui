@@ -331,13 +331,13 @@
                 <StackPanel>
                     <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" Style="{StaticResource SettingsRow}">
                         <TextBlock x:Name="SortLabel" Style="{StaticResource Label}" Text="{loc:Label Key=SettingsSortTitles}"/>
-                        <ComboBox x:Name="SortOrder" Grid.Column="1" Style="{StaticResource SettingsChoice}"
+                        <ComboBox x:Name="SortOrder" Grid.Column="1" Style="{StaticResource DialogChoice}" ItemTemplate="{StaticResource SectionCaption}"
                                   AutomationProperties.LabeledBy="{Binding ElementName=SortLabel}" AutomationProperties.AutomationId="LibrarySort"/>
                     </Grid>
                     <Border Style="{StaticResource DividerLine}"/>
                     <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" Style="{StaticResource SettingsRow}">
                         <TextBlock x:Name="FilterLabel" Style="{StaticResource Label}" Text="{loc:Label Key=SettingsShowTitles}"/>
-                        <ComboBox x:Name="WatchFilter" Grid.Column="1" Style="{StaticResource SettingsChoice}"
+                        <ComboBox x:Name="WatchFilter" Grid.Column="1" Style="{StaticResource DialogChoice}" ItemTemplate="{StaticResource SectionCaption}"
                                   AutomationProperties.LabeledBy="{Binding ElementName=FilterLabel}" AutomationProperties.AutomationId="LibraryFilter"/>
                     </Grid>
                 </StackPanel>

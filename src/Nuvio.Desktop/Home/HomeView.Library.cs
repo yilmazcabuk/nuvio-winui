@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Nuvio.Application.Library;
 using Nuvio.Application.Localization;
 using Nuvio.Domain.Settings;
 
@@ -19,6 +20,7 @@ public sealed partial class HomeView
 
     private void ChangeLibraryLayout()
     {
+        PreviewLibrary(null);
         var library = active == LibraryTab;
         LibraryTools.Visibility = library ? Visibility.Visible : Visibility.Collapsed;
         DiscoverHeading.Visibility = ResultHeader.Visibility = library ? Visibility.Collapsed : Visibility.Visible;
@@ -34,10 +36,14 @@ public sealed partial class HomeView
 
     private void ResultsLoaded(object sender, RoutedEventArgs args) => SizeLibraryItems();
 
+    private void PreviewSizeChanged(object sender, SizeChangedEventArgs args) => SizeLibraryItems();
+
     private void SizeLibraryItems()
     {
         if (active == HomeTab) return;
         if (showingCompactResults != CompactResults) ChangeLibraryLayout();
+        if (LibraryPreviewLayer.Visibility == Visibility.Visible && LibraryPreviewGrid.ItemsPanelRoot is ItemsWrapGrid preview)
+            SizePosters(LibraryPreviewGrid, preview);
         if (showingCompactResults || ResultGrid.ItemsPanelRoot is not ItemsWrapGrid panel) return;
         SizePosters(ResultGrid, panel);
     }
@@ -66,8 +72,33 @@ public sealed partial class HomeView
         panel.InvalidateMeasure();
     }
 
+    internal void PreviewLibrary(IEnumerable<LibraryEntry>? entries)
+    {
+        if (entries == null || active != LibraryTab || !IsLoaded || covered || model.Lifetime.IsCancellationRequested)
+        {
+            if (LibraryPreviewLayer.Visibility == Visibility.Collapsed) return;
+            LibraryPreviewLayer.Visibility = Visibility.Collapsed;
+            LibraryPreviewGrid.ItemsSource = null;
+            LibraryTools.PreviewCount(null);
+            return;
+        }
+
+        var matches = entries as IReadOnlyList<LibraryEntry> ?? entries.ToArray();
+        LibraryTools.PreviewCount(matches.Count);
+        PreviewEmpty.Visibility = matches.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        LibraryPreviewGrid.ItemTemplate = ResultGrid.ItemTemplate;
+        LibraryPreviewGrid.ItemsPanel = ResultGrid.ItemsPanel;
+        // The preview cannot scroll. Bound the card projections to the visible viewport
+        // even for very large libraries, including a partially visible last row.
+        var columns = LibraryTools.ListView ? 1 : Math.Max(2, (int)Math.Ceiling((Library.ActualWidth + 16) / 194));
+        var rows = Math.Max(1, (int)Math.Ceiling(Library.ActualHeight / 90));
+        LibraryPreviewGrid.ItemsSource = matches.Take(columns * rows).Select(entry => new TitleCard(entry)).ToArray();
+        LibraryPreviewLayer.Visibility = Visibility.Visible;
+    }
+
     private void RefreshLibrary()
     {
+        PreviewLibrary(null);
         if (active == HomeTab) return;
         var empty = active == LibraryTab && model.Results.Count == 0;
         ResultGrid.Visibility = empty ? Visibility.Collapsed : Visibility.Visible;

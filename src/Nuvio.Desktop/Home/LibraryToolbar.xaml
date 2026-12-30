@@ -20,6 +20,78 @@
             <Setter Property="Padding" Value="{StaticResource ActionPadding}"/>
             <Setter Property="MaxWidth" Value="132"/>
         </Style>
+        <Style x:Key="MenuTrigger" TargetType="Button" BasedOn="{StaticResource Tool}">
+            <Setter Property="Background" Value="{StaticResource FieldSurface}"/>
+            <Setter Property="Foreground" Value="{StaticResource PrimaryText}"/>
+            <Setter Property="FontFamily" Value="{StaticResource StrongFace}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource DividerBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="{StaticResource MediaCorner}"/>
+            <Setter Property="Height" Value="38"/>
+        </Style>
+        <Style x:Key="PosterMenu" TargetType="MenuFlyoutPresenter" BasedOn="{StaticResource CompactMenu}">
+            <Setter Property="Padding" Value="6"/>
+            <Setter Property="MinWidth" Value="277"/>
+            <Setter Property="CornerRadius" Value="16"/>
+        </Style>
+        <Style x:Key="PosterChoice" TargetType="ToggleMenuFlyoutItem" BasedOn="{StaticResource DefaultToggleMenuFlyoutItemStyle}">
+            <Setter Property="FontFamily" Value="{StaticResource BodyFace}"/>
+            <Setter Property="FontSize" Value="{StaticResource UtilityBodySize}"/>
+            <Setter Property="Foreground" Value="{StaticResource PrimaryText}"/>
+            <Setter Property="MinHeight" Value="56"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleMenuFlyoutItem">
+                        <Grid x:Name="LayoutRoot" Background="Transparent" CornerRadius="{TemplateBinding CornerRadius}">
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup x:Name="CommonStates">
+                                    <VisualState x:Name="Normal"/>
+                                    <VisualState x:Name="PointerOver">
+                                        <VisualState.Setters>
+                                            <Setter Target="Wash.Background" Value="{StaticResource FieldSurface}"/>
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="Pressed">
+                                        <VisualState.Setters>
+                                            <Setter Target="Wash.Background" Value="{StaticResource FineBorder}"/>
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="Disabled">
+                                        <VisualState.Setters>
+                                            <Setter Target="LayoutRoot.Opacity" Value=".55"/>
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                </VisualStateGroup>
+                                <VisualStateGroup x:Name="CheckStates">
+                                    <VisualState x:Name="Unchecked"/>
+                                    <VisualState x:Name="Checked">
+                                        <VisualState.Setters>
+                                            <Setter Target="LayoutRoot.Background" Value="{StaticResource SelectionTint}"/>
+                                            <Setter Target="TextBlock.FontFamily" Value="{StaticResource StrongFace}"/>
+                                            <Setter Target="TextBlock.Foreground" Value="{StaticResource Accent}"/>
+                                            <Setter Target="CheckGlyph.Opacity" Value="1"/>
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+                            <Border x:Name="Wash" CornerRadius="{TemplateBinding CornerRadius}"/>
+                            <Grid ColumnDefinitions="64,*,18" ColumnSpacing="12" Margin="12,7">
+                                <ContentPresenter Content="{TemplateBinding Tag}" VerticalAlignment="Center"
+                                                  IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw"/>
+                                <TextBlock x:Name="TextBlock" Grid.Column="1" Text="{TemplateBinding Text}" TextWrapping="Wrap"
+                                           Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center"/>
+                                <Border x:Name="CheckGlyph" Grid.Column="2" Height="18" CornerRadius="9" VerticalAlignment="Center"
+                                        Background="{StaticResource Accent}" Opacity="0">
+                                    <FontIcon Glyph="&#xE73E;" FontSize="11" Foreground="{StaticResource AccentForeground}"
+                                              IsTextScaleFactorEnabled="False" AutomationProperties.AccessibilityView="Raw"/>
+                                </Border>
+                            </Grid>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <Style x:Key="ViewMode" TargetType="Button" BasedOn="{StaticResource Tool}">
             <Setter Property="Padding" Value="0"/>
             <Setter Property="CornerRadius" Value="{StaticResource UtilityCorner}"/>
@@ -64,17 +136,18 @@
                         AutomationProperties.AutomationId="LibraryMore">
                     <FontIcon Glyph="&#xE712;" FontSize="18"/>
                     <Button.Flyout>
-                        <MenuFlyout>
+                        <MenuFlyout MenuFlyoutPresenterStyle="{StaticResource CompactMenu}">
                             <MenuFlyoutItem x:Name="Downloads" Text="{loc:Label Key=ComposeSettingsRootDownloadsTitle}"
-                                            AutomationProperties.AutomationId="LibraryDownloads" Icon="Download"/>
+                                            AutomationProperties.AutomationId="LibraryDownloads" Icon="Download" Style="{StaticResource CompactMenuItem}"/>
                             <MenuFlyoutItem x:Name="Calendar" Text="{loc:Label Key=CalendarTitle}"
-                                            AutomationProperties.AutomationId="LibraryCalendar" Icon="Calendar"/>
-                            <MenuFlyoutSeparator/>
-                            <MenuFlyoutSubItem Text="{loc:Label Key=ComposePlayerSources}" AutomationProperties.AutomationId="LibrarySources">
-                                <MenuFlyoutItem x:Name="Providers" Text="{loc:Label Key=ComposeSettingsPageAddons}"/>
-                                <MenuFlyoutItem x:Name="Plugins" Text="{loc:Label Key=ComposeSettingsPagePlugins}"/>
-                                <MenuFlyoutItem x:Name="Servers" Text="{loc:Label Key=ComposeSettingsPageMediaServers}"/>
-                                <MenuFlyoutItem x:Name="Cloud" Text="{loc:Label Key=SettingsDebridCloudLibrary}"/>
+                                            AutomationProperties.AutomationId="LibraryCalendar" Icon="Calendar" Style="{StaticResource CompactMenuItem}"/>
+                            <MenuFlyoutSeparator Style="{StaticResource CompactMenuSeparator}"/>
+                            <MenuFlyoutSubItem Text="{loc:Label Key=ComposePlayerSources}" AutomationProperties.AutomationId="LibrarySources"
+                                               Icon="Library" Style="{StaticResource CompactSubMenu}">
+                                <MenuFlyoutItem x:Name="Providers" Text="{loc:Label Key=ComposeSettingsPageAddons}" Icon="Add" Style="{StaticResource CompactMenuItem}"/>
+                                <MenuFlyoutItem x:Name="Plugins" Text="{loc:Label Key=ComposeSettingsPagePlugins}" Icon="AllApps" Style="{StaticResource CompactMenuItem}"/>
+                                <MenuFlyoutItem x:Name="Servers" Text="{loc:Label Key=ComposeSettingsPageMediaServers}" Icon="Remote" Style="{StaticResource CompactMenuItem}"/>
+                                <MenuFlyoutItem x:Name="Cloud" Text="{loc:Label Key=SettingsDebridCloudLibrary}" Icon="World" Style="{StaticResource CompactMenuItem}"/>
                             </MenuFlyoutSubItem>
                         </MenuFlyout>
                     </Button.Flyout>
@@ -93,35 +166,40 @@
                 <Border x:Name="SelectedKind" Height="3" CornerRadius="2" Margin="10,0" VerticalAlignment="Bottom"
                         Background="{StaticResource Accent}" IsHitTestVisible="False"/>
             </Grid>
-            <Button x:Name="Kind" Style="{StaticResource Tool}" Visibility="Collapsed" Margin="-8,0,0,8"
-                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" AutomationProperties.AutomationId="LibraryKind">
+            <Button x:Name="Kind" Style="{StaticResource MenuTrigger}" Visibility="Collapsed" Margin="-8,0,0,8"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" AutomationProperties.AutomationId="LibraryKind">
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                    <TextBlock x:Name="KindLabel" FontFamily="{StaticResource StrongFace}" Foreground="{StaticResource PrimaryText}"
+                    <TextBlock x:Name="KindLabel" FontFamily="{StaticResource StrongFace}"
                                TextTrimming="CharacterEllipsis"/>
-                    <FontIcon Grid.Column="1" Glyph="&#xE70D;" FontSize="11"/>
+                    <FontIcon x:Name="KindArrow" Grid.Column="1" Glyph="&#xE70D;" FontSize="11"/>
                 </Grid>
-                <Button.Flyout><MenuFlyout Opening="PrepareKinds"/></Button.Flyout>
+                <Button.Flyout><MenuFlyout Opening="PrepareKinds" MenuFlyoutPresenterStyle="{StaticResource PosterMenu}"
+                                           Placement="BottomEdgeAlignedLeft"/></Button.Flyout>
             </Button>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="{StaticResource SpaceXS}" Margin="0,0,0,8">
-                <Button x:Name="Filter" Style="{StaticResource Tool}" AutomationProperties.AutomationId="LibraryFilters">
+                <Button x:Name="Filter" Style="{StaticResource MenuTrigger}" AutomationProperties.AutomationId="LibraryFilters">
                     <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceS}">
                         <Grid>
                             <FontIcon Glyph="&#xE71C;" Style="{StaticResource SectionIcon}"/>
                             <Ellipse x:Name="FilterActive" Style="{StaticResource ActiveMarker}"/>
                         </Grid>
                         <TextBlock x:Name="FilterLabel" MaxWidth="130" TextTrimming="CharacterEllipsis"/>
+                        <FontIcon x:Name="FilterArrow" Glyph="&#xE70D;" FontSize="11"/>
                     </StackPanel>
-                    <Button.Flyout><MenuFlyout Opening="PrepareFilters"/></Button.Flyout>
+                    <Button.Flyout><MenuFlyout Opening="PrepareFilters" MenuFlyoutPresenterStyle="{StaticResource PosterMenu}"
+                                               Placement="BottomEdgeAlignedLeft"/></Button.Flyout>
                 </Button>
-                <Button x:Name="Sort" Style="{StaticResource Tool}" AutomationProperties.AutomationId="LibrarySortMenu">
+                <Button x:Name="Sort" Style="{StaticResource MenuTrigger}" AutomationProperties.AutomationId="LibrarySortMenu">
                     <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceS}">
                         <Grid>
                             <FontIcon Glyph="&#xE8CB;" Style="{StaticResource SectionIcon}"/>
                             <Ellipse x:Name="SortActive" Style="{StaticResource ActiveMarker}"/>
                         </Grid>
                         <TextBlock x:Name="SortLabel" MaxWidth="134" TextTrimming="CharacterEllipsis"/>
+                        <FontIcon x:Name="SortArrow" Glyph="&#xE70D;" FontSize="11"/>
                     </StackPanel>
-                    <Button.Flyout><MenuFlyout Opening="PrepareSort"/></Button.Flyout>
+                    <Button.Flyout><MenuFlyout Opening="PrepareSort" MenuFlyoutPresenterStyle="{StaticResource PosterMenu}"
+                                               Placement="BottomEdgeAlignedRight"/></Button.Flyout>
                 </Button>
                 <StackPanel Orientation="Horizontal" Padding="2" Background="{StaticResource FieldSurface}" CornerRadius="{StaticResource UtilityOverlayCorner}" Margin="6,0,0,0">
                     <desktop:ChoiceButton x:Name="GridMode" Style="{StaticResource ViewMode}" Click="ChangeView"

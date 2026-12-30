@@ -218,10 +218,11 @@
                         <Grid x:Name="CompactSorting" ColumnDefinitions="Auto,*" Margin="12,0" ColumnSpacing="9" Visibility="Collapsed">
                             <TextBlock Text="{loc:Label Key=StreamsSortBy}" Style="{StaticResource CellHint}" Margin="0"/>
                             <Button x:Name="CompactSort" Grid.Column="1" Style="{StaticResource FilterPill}" HorizontalAlignment="Left"
-                                    Height="32" CornerRadius="9" Padding="10,0" Visibility="Collapsed" AutomationProperties.AutomationId="StreamsSort">
+                                    Height="36" CornerRadius="{StaticResource UtilityOverlayCorner}" Padding="12,0"
+                                    Visibility="Collapsed" AutomationProperties.AutomationId="StreamsSort">
                                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                                    <TextBlock x:Name="SortText" FontSize="12" TextTrimming="CharacterEllipsis"/>
-                                    <FontIcon Grid.Column="1" Glyph="&#xE70D;" FontSize="11"/>
+                                    <TextBlock x:Name="SortText" TextTrimming="CharacterEllipsis"/>
+                                    <FontIcon x:Name="SortChevron" Grid.Column="1" Glyph="&#xE70D;" FontSize="11"/>
                                 </Grid>
                             </Button>
                         </Grid>

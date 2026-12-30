@@ -145,6 +145,19 @@ public sealed partial class SettingsDialog
                     await Task.Delay(300);
                     Check(ReferenceEquals(FocusManager.GetFocusedElement(host.XamlRoot), dialog.SubtitleLanguage),
                         "Enter focuses the matching preference");
+                    var languages = dialog.SubtitleLanguage;
+                    var selected = languages.SelectedIndex;
+                    languages.IsDropDownOpen = true;
+                    try
+                    {
+                        for (int i = 0; i < 80 && languages.ContainerFromIndex(selected) is not ComboBoxItem { ActualHeight: >= 40 }; i++)
+                            await Task.Delay(25);
+                        Check(languages.Items.Count > 12 && languages.ContainerFromIndex(selected) is ComboBoxItem row &&
+                              DialogPresentation.Part(row, "SelectionMark")?.Opacity == 1,
+                            "The language dropdown marks its current choice in a long list");
+                    }
+                    finally { languages.IsDropDownOpen = false; }
+                    Check(languages.SelectedIndex == selected, "Closing the language dropdown preserves the draft");
                     dialog.Search("Windows");
                     Check(dialog.WindowsOptions.Visibility == Visibility.Visible && dialog.DeviceActions.Visibility == Visibility.Visible,
                         "Windows is discoverable in profile settings");

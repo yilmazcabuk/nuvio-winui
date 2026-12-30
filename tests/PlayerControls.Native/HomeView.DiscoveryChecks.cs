@@ -287,7 +287,54 @@ public sealed partial class HomeView
         ResetFilter(ShowAll, new());
         await Task.Delay(100);
         check(query.Text == "" && model.Results.Count == 4, "All titles restores the query and both local filters");
-        await LibraryTools.SaveAsync(LibrarySort.TitleDescending, LibraryFilter.Unwatched);
+        var current = model.CurrentLibrary;
+        var committed = ResultGrid.ItemsSource;
+        async Task CheckPreview(string trigger, int index, int choices, string? first)
+        {
+            var button = (Button)LibraryTools.FindName(trigger);
+            var menu = (MenuFlyout)button.Flyout;
+            menu.ShowAt(button);
+            try
+            {
+                for (var i = 0; i < 80 && (!menu.IsOpen || menu.Items.Count == 0 || !menu.Items[0].IsLoaded); i++)
+                    await Task.Delay(25);
+                var rows = menu.Items.OfType<ToggleMenuFlyoutItem>().ToArray();
+                check(rows.Length == choices && rows.Count(item => item.IsChecked) == 1 &&
+                    rows.All(item => item.ActualHeight >= 56 && DialogPresentation.Part(item, "CheckGlyph")?.Opacity == (item.IsChecked ? 1 : 0)),
+                    $"Library {trigger} uses one checked poster row");
+                var row = rows[index];
+                DesignGallery.CheckHover(row, $"Library {trigger} choice", check);
+                row.Focus(FocusState.Keyboard);
+                bool ExpectedPreview() => LibraryPreviewLayer.Visibility == Visibility.Visible &&
+                    (first == null ? PreviewEmpty.Visibility == Visibility.Visible :
+                        LibraryPreviewGrid.Items.FirstOrDefault() is TitleCard card && card.Name == first);
+                for (var i = 0; i < 80 && !ExpectedPreview(); i++) await Task.Delay(25);
+                check(ExpectedPreview() && model.CurrentLibrary == current && ReferenceEquals(ResultGrid.ItemsSource, committed),
+                    $"Keyboard focus previews Library {trigger} without changing the query or saving a preference");
+            }
+            finally { menu.Hide(); }
+            for (var i = 0; i < 80 && (menu.IsOpen || LibraryPreviewLayer.Visibility != Visibility.Collapsed); i++)
+                await Task.Delay(25);
+            check(!menu.IsOpen && LibraryPreviewLayer.Visibility == Visibility.Collapsed &&
+                LibraryPreviewGrid.ItemsSource == null && model.CurrentLibrary == current && ReferenceEquals(ResultGrid.ItemsSource, committed),
+                $"Dismissing Library {trigger} releases the preview and restores the original results");
+        }
+        await CheckPreview("Sort", 4, 5, "Title 4");
+        await CheckPreview("Filter", 1, 3, null);
+        var sort = (Button)LibraryTools.FindName("Sort");
+        var orderMenu = (MenuFlyout)sort.Flyout;
+        orderMenu.ShowAt(sort);
+        try
+        {
+            for (var i = 0; i < 80 && (!orderMenu.IsOpen || orderMenu.Items.Count == 0); i++) await Task.Delay(25);
+            new MenuFlyoutItemAutomationPeer((MenuFlyoutItem)orderMenu.Items[4]).Invoke();
+            for (var i = 0; i < 80 && (!sort.IsEnabled || model.Settings.Current.Sort != LibrarySort.TitleDescending); i++)
+                await Task.Delay(25);
+        }
+        finally { orderMenu.Hide(); }
+        check(model.Settings.Current.Sort == LibrarySort.TitleDescending && model.Results[0].Name == "Title 4",
+            "Invoking the poster choice commits the same order shown in the preview");
+        await LibraryTools.SaveAsync(model.Settings.Current.Sort, LibraryFilter.Unwatched);
         check(model.Settings.Current.Sort == LibrarySort.TitleDescending && model.Results[0].Name == "Title 4",
             "The library uses the same saved order as Settings");
         await InvokeTool("ListMode");
@@ -302,6 +349,9 @@ public sealed partial class HomeView
             ((Button)LibraryTools.FindName("Kind")).Visibility == Visibility.Visible,
             "A compact window fits two posters and keeps the type picker accessible");
         DesignGallery.CheckHovers(LibraryTools, "Compact Library", check);
+        current = model.CurrentLibrary;
+        committed = ResultGrid.ItemsSource;
+        await CheckPreview("Kind", 1, 3, "Title 3");
         model.FilterLibrary("series", "Drama");
         ShowPage(SearchTab);
         query.Text = "Title 1";

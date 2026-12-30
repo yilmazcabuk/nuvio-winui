@@ -140,8 +140,19 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         ReducedMotion.Visibility = animationsEnabled ? Visibility.Collapsed : Visibility.Visible;
         Interval.ItemsSource = ProfileSettings.RotationIntervals.Select(seconds =>
             UiStrings.Current.Format(LabelKey.SettingsPlaybackTimeoutSeconds, seconds)).ToArray();
-        SortOrder.ItemsSource = SortChoices.Select(choice => choice.Label).ToArray();
-        WatchFilter.ItemsSource = FilterChoices.Select(choice => choice.Label).ToArray();
+        SortOrder.ItemsSource = SortChoices.Select(choice => new SectionEntry(choice.Label, choice.Value switch
+        {
+            LibrarySort.AddedDescending or LibrarySort.AddedAscending => "\uE787",
+            LibrarySort.TitleAscending => "\uE74A",
+            LibrarySort.TitleDescending => "\uE74B",
+            _ => "\uE8F1"
+        })).ToArray();
+        WatchFilter.ItemsSource = FilterChoices.Select(choice => new SectionEntry(choice.Label, choice.Value switch
+        {
+            LibraryFilter.Watched => "\uE7B3",
+            LibraryFilter.Unwatched => "\uED1A",
+            _ => "\uF0E2"
+        })).ToArray();
         WatchOrder.ItemsSource = Orders.Select(choice => choice.Label).ToArray();
         WatchAction.ItemsSource = Actions.Select(choice => choice.Label).ToArray();
         AudioLanguage.ItemsSource = AudioChoices.Labels;

@@ -1,8 +1,11 @@
+using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
+using Nuvio.Application.Library;
 using Nuvio.Application.Localization;
+using Nuvio.Desktop.Artwork;
 using Nuvio.Domain.Settings;
 
 namespace Nuvio.Desktop.Home;
@@ -10,6 +13,10 @@ namespace Nuvio.Desktop.Home;
 public sealed partial class LibraryToolbar : UserControl
 {
     private HomeViewModel model = null!;
+    private HomeView page = null!;
+    private readonly DispatcherTimer previewDelay = new() { Interval = TimeSpan.FromMilliseconds(95) };
+    private ToggleMenuFlyoutItem? previewItem;
+    private MenuFlyout? openMenu;
     private bool saving;
     internal bool ListView { get; private set; }
     internal event Action? ViewChanged;
@@ -19,6 +26,11 @@ public sealed partial class LibraryToolbar : UserControl
     internal void Attach(HomeView owner, HomeViewModel source)
     {
         model = source;
+        page = owner;
+        previewDelay.Tick += ShowPreview;
+        ConnectMenu(Kind, KindArrow);
+        ConnectMenu(Filter, FilterArrow);
+        ConnectMenu(Sort, SortArrow);
         Collections.Click += owner.ManageCollections;
         OpenVideo.Click += owner.Pick;
         Downloads.Click += owner.OpenDownloads;
@@ -44,9 +56,9 @@ public sealed partial class LibraryToolbar : UserControl
         Actions.Spacing = width < 520 ? 4 : 8;
         Scopes.Visibility = Show(width >= 560);
         Kind.Visibility = Show(width < 560);
-        var labels = width >= 760;
-        FilterLabel.Visibility = SortLabel.Visibility = Show(labels);
-        AllTitles.MaxWidth = Movies.MaxWidth = Series.MaxWidth = Math.Clamp((width - (labels ? 460 : 222)) / 3, 88, 132);
+        var labels = width >= 800;
+        FilterLabel.Visibility = SortLabel.Visibility = FilterArrow.Visibility = SortArrow.Visibility = Show(labels);
+        AllTitles.MaxWidth = Movies.MaxWidth = Series.MaxWidth = Math.Clamp((width - (labels ? 526 : 222)) / 3, 88, 132);
 
         static Thickness ActionPadding(bool text) => text ? new Thickness(16, 0, 16, 0) : new Thickness(10, 0, 10, 0);
     }
@@ -54,7 +66,7 @@ public sealed partial class LibraryToolbar : UserControl
     internal void Refresh()
     {
         var ui = UiStrings.Current;
-        Count.Text = ui.Count(CountKey.DownloadsTitles, model.Results.Count);
+        PreviewCount(null);
         var selected = model.LibraryKind switch { "movie" => Movies, "series" => Series, _ => AllTitles };
         Grid.SetColumn(SelectedKind, Grid.GetColumn(selected));
         foreach (var tab in new[] { AllTitles, Movies, Series })
@@ -77,6 +89,36 @@ public sealed partial class LibraryToolbar : UserControl
         SortLabel.Text = settings.Sort == LibrarySort.Default ? ui[LabelKey.SettingsContinueWatchingSortModeTitle] : order;
         MarkTool(Sort, SortActive, settings.Sort != LibrarySort.Default);
         Label(Sort, $"{ui[LabelKey.SettingsSortTitles]} · {order}");
+    }
+
+    internal void PreviewCount(int? count) =>
+        Count.Text = UiStrings.Current.Count(CountKey.DownloadsTitles, count ?? model.Results.Count);
+
+    private void ConnectMenu(Button trigger, FontIcon arrow)
+    {
+        var menu = (MenuFlyout)trigger.Flyout;
+        menu.Opening += (_, _) =>
+        {
+            openMenu = menu;
+            arrow.Glyph = "\uE70E";
+            trigger.Background = Brush("SelectionTint");
+            trigger.BorderBrush = trigger.Foreground = Brush("Accent");
+        };
+        menu.Closed += (_, _) =>
+        {
+            arrow.Glyph = "\uE70D";
+            trigger.ClearValue(BorderBrushProperty);
+            trigger.ClearValue(ForegroundProperty);
+            trigger.ClearValue(BackgroundProperty);
+            if (trigger == Sort) MarkTool(Sort, SortActive, model.Settings.Current.Sort != LibrarySort.Default);
+            if (trigger == Filter) MarkTool(Filter, FilterActive, model.Settings.Current.Filter != LibraryFilter.All || model.LibraryGenre != null);
+            if (openMenu == menu)
+            {
+                openMenu = null;
+                ClearPreview();
+            }
+            menu.Items.Clear();
+        };
     }
 
     private static void MarkTool(Button button, FrameworkElement marker, bool active)
@@ -102,7 +144,7 @@ public sealed partial class LibraryToolbar : UserControl
         var items = ((MenuFlyout)sender).Items;
         items.Clear();
         foreach (var tab in new[] { AllTitles, Movies, Series })
-            items.Add(Choice((string)tab.Content, (string?)tab.Tag == model.LibraryKind,
+            items.Add(Choice((string)tab.Content, model.CurrentLibrary with { Kind = (string?)tab.Tag },
                 () => model.FilterLibrary((string?)tab.Tag, model.LibraryGenre)));
     }
 
@@ -111,7 +153,7 @@ public sealed partial class LibraryToolbar : UserControl
         var items = ((MenuFlyout)sender).Items;
         items.Clear();
         foreach (var (sort, label) in LibraryOptions.SortChoices)
-            items.Add(Choice(label, sort == model.Settings.Current.Sort,
+            items.Add(Choice(label, model.CurrentLibrary with { Sort = sort },
                 async () => await SaveAsync(sort, model.Settings.Current.Filter)));
     }
 
@@ -120,25 +162,104 @@ public sealed partial class LibraryToolbar : UserControl
         var items = ((MenuFlyout)sender).Items;
         items.Clear();
         foreach (var (filter, label) in LibraryOptions.FilterChoices)
-            items.Add(Choice(label, filter == model.Settings.Current.Filter,
+            items.Add(Choice(label, model.CurrentLibrary with { Filter = filter },
                 async () => await SaveAsync(model.Settings.Current.Sort, filter)));
 
         if (model.LibraryGenres.Count == 0) return;
-        items.Add(new MenuFlyoutSeparator());
-        var genreMenu = new MenuFlyoutSubItem { Text = UiStrings.Current[LabelKey.LibraryFilterGenre] };
-        genreMenu.Items.Add(Choice(UiStrings.Current[LabelKey.DiscoverAllGenres], model.LibraryGenre == null,
+        items.Add(new MenuFlyoutSeparator { Style = DesignMetrics.Style("CompactMenuSeparator") });
+        var genreMenu = new MenuFlyoutSubItem
+        {
+            Text = UiStrings.Current[LabelKey.LibraryFilterGenre],
+            Icon = new SymbolIcon(Symbol.Video),
+            Style = DesignMetrics.Style("CompactSubMenu")
+        };
+        genreMenu.Items.Add(Choice(UiStrings.Current[LabelKey.DiscoverAllGenres], model.CurrentLibrary with { Genre = null },
             () => model.FilterLibrary(model.LibraryKind, null)));
         foreach (var genre in model.LibraryGenres)
-            genreMenu.Items.Add(Choice(genre, genre == model.LibraryGenre,
+            genreMenu.Items.Add(Choice(genre, model.CurrentLibrary with { Genre = genre },
                 () => model.FilterLibrary(model.LibraryKind, genre)));
         items.Add(genreMenu);
     }
 
-    private static MenuFlyoutItemBase Choice(string text, bool selected, Action choose)
+    private ToggleMenuFlyoutItem Choice(string text, LibraryPreview choice, Action choose)
     {
-        var item = new ToggleMenuFlyoutItem { Text = text, IsChecked = selected };
-        item.Click += (_, _) => choose();
+        var posters = new Grid { Height = 40, HorizontalAlignment = HorizontalAlignment.Left };
+        var item = new ToggleMenuFlyoutItem
+        {
+            Text = text, IsChecked = choice == model.CurrentLibrary, Style = (Style)Resources["PosterChoice"],
+            Tag = posters
+        };
+        // Defer genre queries and decoding until the submenu actually opens. The shelf
+        // and the stack use the same projection, including the Library search query.
+        item.Loaded += (_, _) =>
+        {
+            if (item.DataContext is IEnumerable<LibraryEntry>) return;
+            var entries = model.PreviewLibrary(choice);
+            item.DataContext = entries;
+            FillPosters(posters, entries);
+        };
+        item.PointerEntered += (_, e) =>
+        {
+            if (e.Pointer.PointerDeviceType != PointerDeviceType.Touch) QueuePreview(item);
+        };
+        item.GotFocus += (_, _) =>
+        {
+            if (item.FocusState == FocusState.Keyboard) QueuePreview(item);
+        };
+        item.PointerExited += (_, _) => LeaveChoice(item);
+        item.LostFocus += (_, _) => LeaveChoice(item);
+        item.Click += (_, _) =>
+        {
+            ClearPreview();
+            choose();
+        };
         return item;
+    }
+
+    private static void FillPosters(Grid stack, IEnumerable<LibraryEntry> entries)
+    {
+        foreach (var entry in entries.Take(3))
+        {
+            var card = new TitleCard(entry);
+            var tile = new Grid
+            {
+                Width = 28, Height = 40, CornerRadius = new(5), Background = Brush("PosterSurface"),
+                BorderBrush = Brush("ElevatedSurface"), BorderThickness = new(1),
+                HorizontalAlignment = HorizontalAlignment.Left, Margin = new(stack.Children.Count * 18, 0, 0, 0)
+            };
+            tile.Children.Add(new FontIcon { Glyph = "\uE714", FontSize = 13, Foreground = Brush("MutedText") });
+            tile.Children.Add(new CoverImage { SourcePath = card.Cover, VideoPath = card.VideoPath, DecodeWidth = 64 });
+            stack.Children.Insert(0, tile);
+        }
+        if (stack.Children.Count == 0)
+            stack.Children.Add(new FontIcon { Glyph = "\uE721", FontSize = 18, Foreground = Brush("MutedText") });
+    }
+
+    private void QueuePreview(ToggleMenuFlyoutItem? item)
+    {
+        previewDelay.Stop();
+        previewItem = item;
+        previewDelay.Start();
+    }
+
+    private void ShowPreview(object? sender, object args)
+    {
+        previewDelay.Stop();
+        if (openMenu is { IsOpen: true })
+            page.PreviewLibrary(previewItem is { IsLoaded: true, DataContext: IEnumerable<LibraryEntry> entries } ? entries : null);
+    }
+
+    private void LeaveChoice(ToggleMenuFlyoutItem item)
+    {
+        // Crossing directly to the next row should not flash the committed shelf.
+        if (previewItem == item) QueuePreview(null);
+    }
+
+    private void ClearPreview()
+    {
+        previewDelay.Stop();
+        previewItem = null;
+        page.PreviewLibrary(null);
     }
 
     internal async Task<bool> SaveAsync(LibrarySort sort, LibraryFilter filter)

@@ -11,6 +11,7 @@
                 <ResourceDictionary Source="Theme.xaml"/>
                 <ResourceDictionary Source="Design/Typography.xaml"/>
                 <ResourceDictionary Source="Design/Controls.xaml"/>
+                <ResourceDictionary Source="Design/CompactMenus.xaml"/>
                 <ResourceDictionary Source="Design/SelectionControls.xaml"/>
                 <ResourceDictionary Source="Design/Surfaces.xaml"/>
                 <ResourceDictionary Source="Design/Media.xaml"/>

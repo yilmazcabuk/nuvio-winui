@@ -113,6 +113,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         };
         Unloaded += (_, _) =>
         {
+            PreviewLibrary(null);
             DesktopMotion.SystemSettings.AnimationsEnabledChanged -= MotionChanged;
             DesktopMotion.ReducedChanged -= UpdateRotation;
             SetVisibleFeature(null);
@@ -173,7 +174,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
     {
         if (!covered && value) ProfileAppearance.SetArtworkAccent(null);
         covered = value;
-        if (covered) { StopPreview(); DismissResume(); }
+        if (covered) { PreviewLibrary(null); StopPreview(); DismissResume(); }
         else
         {
             UpdateArtworkMotion();

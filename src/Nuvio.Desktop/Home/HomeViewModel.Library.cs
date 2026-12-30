@@ -4,6 +4,8 @@ using Nuvio.Domain.Settings;
 
 namespace Nuvio.Desktop.Home;
 
+internal readonly record struct LibraryPreview(LibrarySort Sort, LibraryFilter Filter, string? Kind, string? Genre);
+
 internal sealed partial class HomeViewModel
 {
     private IReadOnlyList<LibraryEntry> savedEntries = [];
@@ -54,15 +56,20 @@ internal sealed partial class HomeViewModel
         if (!searching) FilterResults();
     }
 
+    internal LibraryPreview CurrentLibrary => new(Settings.Current.Sort, Settings.Current.Filter, LibraryKind, LibraryGenre);
+
+    internal IEnumerable<LibraryEntry> PreviewLibrary(LibraryPreview choice)
+    {
+        var settings = Settings.Current;
+        var ordered = choice.Sort == settings.Sort && choice.Filter == settings.Filter
+            ? savedEntries
+            : LibraryQuery.Saved(entries, settings with { Sort = choice.Sort, Filter = choice.Filter });
+        return LibraryQuery.FilterSaved(ordered, search, choice.Kind, choice.Genre);
+    }
+
     private IReadOnlyList<TitleCard> LibraryCards()
     {
-        var matches = LibraryQuery.Search(savedEntries, search);
-        if (LibraryKind == null && LibraryGenre == null)
-            return ReferenceEquals(matches, savedEntries) ? Saved : Cards(matches);
-
-        return matches.Where(entry =>
-            (LibraryKind == null || entry.Title.CatalogType() == LibraryKind) &&
-            (LibraryGenre == null || entry.Title.Genres.Contains(LibraryGenre, StringComparer.OrdinalIgnoreCase)))
-            .Select(entry => new TitleCard(entry)).ToArray();
+        var matches = PreviewLibrary(CurrentLibrary);
+        return ReferenceEquals(matches, savedEntries) ? Saved : matches.Select(entry => new TitleCard(entry)).ToArray();
     }
 }
