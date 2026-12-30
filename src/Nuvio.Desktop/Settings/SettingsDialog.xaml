@@ -473,11 +473,13 @@
             </StackPanel>
         </StackPanel>
         </ScrollViewer>
-        <StackPanel x:Name="Confirmation" Grid.ColumnSpan="2" Grid.RowSpan="2" Visibility="Collapsed" Spacing="{StaticResource SpaceM}"
-                    HorizontalAlignment="Center" VerticalAlignment="Center">
-            <TextBlock x:Name="PendingAction" Style="{StaticResource DialogHeading}"/>
-            <TextBlock Text="{loc:Label Key=SettingsProfilePreferences}" Style="{StaticResource GroupTitle}"/>
-            <TextBlock x:Name="PendingProfile" Style="{StaticResource CaptionText}"/>
-        </StackPanel>
+        <ScrollViewer x:Name="Confirmation" Grid.ColumnSpan="2" Grid.RowSpan="2" Visibility="Collapsed"
+                      HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto" IsTabStop="False">
+            <StackPanel Spacing="{StaticResource SpaceS}" Padding="4,4,12,4">
+                <TextBlock x:Name="PendingAction" Style="{StaticResource DialogHeading}"/>
+                <TextBlock Text="{loc:Label Key=SettingsProfilePreferences}" Style="{StaticResource GroupTitle}"/>
+                <TextBlock x:Name="PendingProfile" Style="{StaticResource CaptionText}"/>
+            </StackPanel>
+        </ScrollViewer>
     </Grid>
 </ContentDialog>

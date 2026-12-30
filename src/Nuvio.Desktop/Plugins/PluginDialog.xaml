@@ -44,7 +44,7 @@
                         Click="ConfirmRemoval" AutomationProperties.AutomationId="ConfirmRemovePlugin"/>
             </StackPanel>
             <ProgressBar x:Name="Progress" IsIndeterminate="True" Visibility="Collapsed"/>
-            <TextBlock x:Name="Status" Style="{StaticResource BodyText}" AutomationProperties.LiveSetting="Polite"/>
+            <TextBlock x:Name="Status" Visibility="Collapsed" Style="{StaticResource BodyText}" AutomationProperties.LiveSetting="Polite"/>
         </StackPanel>
     </ScrollViewer>
 </ContentDialog>

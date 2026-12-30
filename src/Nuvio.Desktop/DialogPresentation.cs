@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
+using Nuvio.Application.Localization;
 
 namespace Nuvio.Desktop;
 
@@ -12,6 +13,27 @@ internal static class DialogPresentation
         "DismissedOutside", typeof(bool), typeof(ContentDialog), new PropertyMetadata(false));
 
     internal static bool DismissedOutside(this ContentDialog dialog) => (bool)dialog.GetValue(OutsideProperty);
+
+    internal static ContentDialog Prompt(XamlRoot root, string title, object content,
+        string primary = "", string secondary = "", string? close = null)
+    {
+        var dialog = new ContentDialog
+        {
+            XamlRoot = root,
+            FlowDirection = UiStrings.Current.IsRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight,
+            Style = DesignMetrics.Style("SystemSettingsDialog"),
+            Title = new TextBlock { Style = DesignMetrics.Style("DialogHeading"), Text = title },
+            Content = content,
+            PrimaryButtonText = primary,
+            SecondaryButtonText = secondary,
+            CloseButtonText = close ?? UiStrings.Current[LabelKey.ActionCancel],
+            DefaultButton = primary.Length == 0 ? ContentDialogButton.None : ContentDialogButton.Close
+        };
+        dialog.Resources["ContentDialogMaxWidth"] = secondary.Length == 0 ? 424d : 520d;
+        dialog.Resources["ContentDialogMinWidth"] = 288d;
+        AutomationProperties.SetName(dialog, title);
+        return dialog;
+    }
 
     internal static async Task<ContentDialogResult> ShowDismissibleAsync(this ContentDialog dialog)
     {
@@ -24,7 +46,13 @@ internal static class DialogPresentation
         finally
         {
             dialog.Opened -= Opened;
+            dialog.LayoutUpdated -= AttachTemplate;
             caption.PropertyChanged -= CaptionChanged;
+            DetachTemplate();
+        }
+
+        void DetachTemplate()
+        {
             if (caption.DialogSearch is { } search && ReferenceEquals(search.Page, dialog))
             {
                 caption.SetDialogSearch(null);
@@ -34,16 +62,33 @@ internal static class DialogPresentation
             {
                 backdrop.Click -= Dismiss;
                 (backdrop.Parent as Panel)?.Children.Remove(backdrop);
+                backdrop = null;
             }
         }
 
         void Opened(ContentDialog sender, ContentDialogOpenedEventArgs args)
         {
+            caption.PropertyChanged += CaptionChanged;
+            // Native prompts can finish applying their template after Opened.
+            dialog.LayoutUpdated += AttachTemplate;
+            AttachTemplate(null, null);
+        }
+
+        void AttachTemplate(object? sender, object? args)
+        {
+            if (card?.IsLoaded == true) return;
+            var current = Part(dialog, "BackgroundElement");
+            if (current == null || ReferenceEquals(current, card)) return;
+            DetachTemplate();
             // Keep the dimmer edge to edge. Inset only the card, including when fullscreen changes.
-            card = Part(dialog, "BackgroundElement");
+            card = current;
+            // WinUI keeps the second column for Close even if it is the only action.
+            if (dialog is not Settings.SettingsDialog && string.IsNullOrEmpty(dialog.SecondaryButtonText)
+                && Part(dialog, "CommandSpace") is { } footer)
+                footer.MaxWidth = 368;
             // WinUI can host its dimming rectangle in a separate popup. Capture taps on the
             // transparent space around this card, without reacting to events bubbled by its controls.
-            if (card != null && VisualTreeHelper.GetParent(card) is Grid layout)
+            if (VisualTreeHelper.GetParent(card) is Grid layout)
             {
                 backdrop = new Button
                 {
@@ -65,13 +110,18 @@ internal static class DialogPresentation
                     caption.SetDialogSearch((field, page));
                 }
             }
-            caption.PropertyChanged += CaptionChanged;
-            if (card != null) card.Margin = caption.Inset;
+            ApplyInset();
+        }
+
+        void ApplyInset()
+        {
+            if (card == null) return;
+            card.Margin = dialog is Settings.SettingsDialog ? caption.Inset : new Thickness(16, caption.Inset.Top, 16, 0);
         }
 
         void CaptionChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
         {
-            if (card != null) card.Margin = caption.Inset;
+            ApplyInset();
         }
 
         void Dismiss(object sender, RoutedEventArgs args)

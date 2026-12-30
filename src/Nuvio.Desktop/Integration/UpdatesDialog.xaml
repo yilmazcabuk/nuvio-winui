@@ -10,7 +10,7 @@
         <TextBlock Text="{loc:Label Key=ComposeSettingsRootCheckUpdatesTitle}"
                    Style="{StaticResource DialogHeading}"/>
     </ContentDialog.Title>
-    <ScrollViewer x:Name="Editor" MaxWidth="640" HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
+    <ScrollViewer x:Name="Editor" HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
         <StackPanel Spacing="14" Padding="0,4,12,4">
             <TextBlock x:Name="Installed" Style="{StaticResource FieldLabel}" Foreground="{StaticResource SecondaryText}"/>
             <StackPanel Style="{StaticResource DialogCard}">

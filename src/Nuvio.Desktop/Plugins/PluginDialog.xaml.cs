@@ -99,7 +99,7 @@ public sealed partial class PluginDialog : ContentDialog
     {
         if (active != null || pendingRemoval != null || Repository is not { } item) return;
         pendingRemoval = item;
-        Status.Text = "";
+        Status.Visibility = Visibility.Collapsed;
         Prompt.Text = UiStrings.Current.Format(LabelKey.WindowsPluginRemoval, Installed.SelectedItem) +
             $"\n{UiStrings.Current[LabelKey.WindowsScripts]} · {item.Scripts.Length}";
         Confirmation.Visibility = Visibility.Visible;
@@ -139,6 +139,7 @@ public sealed partial class PluginDialog : ContentDialog
         using var request = CancellationTokenSource.CreateLinkedTokenSource(lifetime);
         active = request;
         Fields.IsEnabled = false;
+        Status.Visibility = Visibility.Collapsed;
         Status.Text = "";
         Progress.Visibility = Visibility.Visible;
         int index = Installed.SelectedIndex;
@@ -161,6 +162,7 @@ public sealed partial class PluginDialog : ContentDialog
             Fields.IsEnabled = true;
             if (Status.Text.Length > 0 && !request.IsCancellationRequested)
             {
+                Status.Visibility = Visibility.Visible;
                 Status.StartBringIntoView();
                 FormFeedback.Announce(Status);
             }

@@ -1,5 +1,3 @@
-using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Controls;
 using Nuvio.Application.Localization;
 using Nuvio.Application.Updates;
 using Nuvio.Desktop.Integration;
@@ -45,20 +43,8 @@ public sealed partial class MainWindow
                 if (account == null) ShowSignIn();
                 else ShowProfiles();
             }
-            var styles = Microsoft.UI.Xaml.Application.Current.Resources;
-            await new ContentDialog
-            {
-                Style = (Style)styles["SystemSettingsDialog"],
-                XamlRoot = Root.XamlRoot,
-                FlowDirection = Root.FlowDirection,
-                Title = new TextBlock
-                {
-                    Text = UiStrings.Current[LabelKey.WindowsInstallFailed],
-                    Style = (Style)styles["DialogHeading"]
-                },
-                Content = UpdateMessages.Failure(e.Reason),
-                CloseButtonText = UiStrings.Current[LabelKey.ActionDone]
-            }.ShowDismissibleAsync();
+            await DialogPresentation.Prompt(Root.XamlRoot, UiStrings.Current[LabelKey.WindowsInstallFailed],
+                UpdateMessages.Failure(e.Reason), close: UiStrings.Current[LabelKey.ActionDone]).ShowDismissibleAsync();
         }
     }
 }

@@ -210,12 +210,13 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         // WinUI reports logical units. Applying the raster scale again would hide the sidebar on high-DPI screens.
         var wide = root.Size.Width >= 960;
         var compact = root.Size.Width < 560;
-        Pane.Width = Math.Clamp(root.Size.Width - 52, 0, 1040);
+        Pane.Width = Math.Clamp(root.Size.Width - 52, 0, confirming ? 480 : 1040);
         if (DialogPresentation.Part(this, "BackgroundElement") is { } surface)
             surface.Width = Math.Min(Pane.Width + 36, Math.Max(0, root.Size.Width - 16));
         // The shared dialog host reserves the native caption. Size the form below it, leaving
         // room for the dialog padding and footer even on a short, high-DPI display.
-        Pane.Height = Math.Clamp(root.Size.Height - Caption.Inset.Top - 144, 0, 536);
+        Pane.MaxHeight = Math.Clamp(root.Size.Height - Caption.Inset.Top - 144, 0, 536);
+        Pane.Height = confirming ? double.NaN : Pane.MaxHeight;
         if (confirming) return;
         Sidebar.Visibility = wide ? Visibility.Visible : Visibility.Collapsed;
         foreach (var page in pages) page.Heading.Visibility = Show(wide);
@@ -567,6 +568,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         Confirmation.Visibility = Visibility.Visible;
         PrimaryButtonText = UiStrings.Current[LabelKey.CollectionsEditorSaveChanges];
         SecondaryButtonText = UiStrings.Current[LabelKey.UsenetRankingDiscard];
+        Resize(XamlRoot, null);
         SearchContextChanged?.Invoke();
         DialogPresentation.Part(this, "CloseButton")?.Focus(FocusState.Keyboard);
     }

@@ -44,6 +44,7 @@ public sealed partial class ProfileEditor : ContentDialog
         server = model.Server;
         var avatars = model.Avatars;
         InitializeComponent();
+        if (UiStrings.Current.IsRightToLeft) FlowDirection = FlowDirection.RightToLeft;
         Title = profile == null ? UiStrings.Current[LabelKey.ComposeProfileAddProfile] :
             $"{UiStrings.Current[LabelKey.ProfileEditEditTitle]} · {profile.Name}";
         PrimaryButtonText = profile == null ? UiStrings.Current[LabelKey.ProfileCreateProfile] : UiStrings.Current[LabelKey.CollectionsEditorSaveChanges];

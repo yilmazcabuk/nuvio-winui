@@ -137,6 +137,8 @@ Build local button styles on `CinematicButton` or `SubtleAction`. The hit target
 
 `DialogCheck` wraps long labels and supports checked, unchecked, indeterminate and disabled states. `SettingsSwitch` displays a 48 × 28 track within a 40-unit target. Use `CinematicSwitch` when a native header and localized on/off text belong inside the control.
 
+Use [DialogPresentation.Prompt](../src/Nuvio.Desktop/DialogPresentation.cs) for short messages and forms. [ProfileDialogLayout](../src/Nuvio.Desktop/Home/ProfileDialogLayout.cs) caps single-column editors at 520 effective pixels of content, with 440 for Collections and server setup and 380 for watch parties. Let the content determine the height. Keep actions visible as longer forms scroll. The two-column Settings editor has its own size and shrinks for pending changes.
+
 | Pattern | When to use it |
 | --- | --- |
 | `HeroButton`, `HeroSecondaryButton` | The featured action and its alternative, both 48 high. Give Play or Resume priority when available. |

@@ -11,7 +11,7 @@
     <ContentDialog.Title>
         <TextBlock Text="{loc:Label Key=WindowsServerConnection}" Style="{StaticResource DialogHeading}"/>
     </ContentDialog.Title>
-    <ScrollViewer x:Name="Editor" MaxWidth="480" HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
+    <ScrollViewer x:Name="Editor" HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
         <StackPanel Spacing="{StaticResource SpaceM}" Padding="0,6,0,10">
             <TextBlock x:Name="AddressLabel" Text="{loc:Label Key=WindowsServerAddress}" Style="{StaticResource FieldLabel}"/>
             <Border Style="{StaticResource AuthField}">

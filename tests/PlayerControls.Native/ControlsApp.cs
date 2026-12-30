@@ -32,8 +32,11 @@ public partial class App : Microsoft.UI.Xaml.Application
             command[1].EndsWith("-rtl", StringComparison.Ordinal) ? "ar-EG" : "en-US");
         if (layout) CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture;
         var window = new Window { Title = "Nuvio controls test" };
+        var report = Path.Combine(layout
+            ? Directory.CreateDirectory(Path.Combine(AppContext.BaseDirectory, "dialogs", command[2])).FullName
+            : AppContext.BaseDirectory, "player-checks.txt");
         UnhandledException += (_, failure) =>
-            File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "player-checks.txt"), failure.Exception.ToString());
+            File.WriteAllText(report, failure.Exception.ToString());
         if (command[1] == "--design-system")
         {
             DesignGallery.Show(window);
@@ -116,7 +119,7 @@ public partial class App : Microsoft.UI.Xaml.Application
         finally
         {
             view?.Detach();
-            File.WriteAllLines(Path.Combine(AppContext.BaseDirectory, "player-checks.txt"), results);
+            File.WriteAllLines(report, results);
             window.Close();
             Exit();
         }

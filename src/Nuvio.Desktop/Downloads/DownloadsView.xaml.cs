@@ -235,15 +235,8 @@ public sealed partial class DownloadsView : UserControl, IBackTarget, ITitleBarS
         Func<(Control Field, string Message)?>? validate = null)
     {
         if (!IsLoaded || dialog != null) return false;
-        dialog = new ContentDialog
-        {
-            Style = DesignMetrics.Style("SystemSettingsDialog"),
-            Title = new TextBlock { Style = DesignMetrics.Style("DialogHeading"), Text = title },
-            XamlRoot = XamlRoot,
-            Content = validate == null ? content : new ScrollViewer { Content = content },
-            PrimaryButtonText = action, CloseButtonText = UiStrings.Current[LabelKey.ActionCancel], DefaultButton = ContentDialogButton.Close
-        };
-        AutomationProperties.SetName(dialog, title);
+        dialog = DialogPresentation.Prompt(XamlRoot, title,
+            validate == null ? content : new ScrollViewer { Content = content }, action);
         if (validate != null && content is StackPanel form)
         {
             var error = new TextBlock { Style = DesignMetrics.Style("ErrorMessage"), Visibility = Visibility.Collapsed };

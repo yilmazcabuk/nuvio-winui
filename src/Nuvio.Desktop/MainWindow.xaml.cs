@@ -98,11 +98,8 @@ public sealed partial class MainWindow : Window
             catch (Exception e) when (e is IOException or InvalidDataException or ArgumentException or UnauthorizedAccessException)
             {
                 ShowSignIn();
-                await new Microsoft.UI.Xaml.Controls.ContentDialog
-                {
-                    XamlRoot = Root.XamlRoot, Title = "Could not open the catalog",
-                    Content = "Check films.json and the artwork in the selected folder.", CloseButtonText = "Close"
-                }.ShowDismissibleAsync();
+                await DialogPresentation.Prompt(Root.XamlRoot, "Could not open the catalog",
+                    "Check films.json and the artwork in the selected folder.", close: "Close").ShowDismissibleAsync();
             }
         }
         else

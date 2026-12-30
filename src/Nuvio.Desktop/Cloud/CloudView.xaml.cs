@@ -1,5 +1,4 @@
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Nuvio.Application.Localization;
@@ -230,14 +229,7 @@ public sealed partial class CloudView : UserControl, IBackTarget, ITitleBarSearc
     private async Task<ContentDialogResult> PromptAsync(string title, object content, string primary, string secondary = "")
     {
         if (!IsLoaded || dialog != null) return ContentDialogResult.None;
-        dialog = new ContentDialog
-        {
-            Style = DesignMetrics.Style("SystemSettingsDialog"),
-            Title = new TextBlock { Style = DesignMetrics.Style("DialogHeading"), Text = title },
-            XamlRoot = XamlRoot, Content = content, PrimaryButtonText = primary,
-            SecondaryButtonText = secondary, CloseButtonText = UiStrings.Current[LabelKey.ActionCancel], DefaultButton = ContentDialogButton.Close
-        };
-        AutomationProperties.SetName(dialog, title);
+        dialog = DialogPresentation.Prompt(XamlRoot, title, content, primary, secondary);
         try { return await dialog.ShowDismissibleAsync(); }
         finally { dialog = null; }
     }

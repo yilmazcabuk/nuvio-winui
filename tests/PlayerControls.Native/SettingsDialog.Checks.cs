@@ -90,14 +90,26 @@ public sealed partial class SettingsDialog
                 if (action == "Hide") dialog.Hide();
                 if (action == "Discard")
                 {
+                    var editorSize = dialog.Pane.ActualSize;
                     Invoke(dialog.Session);
                     await Task.Delay(250);
                     Check(dialog.confirming && dialog.Destination == SettingsDestination.Account &&
                         close.FocusState != FocusState.Unfocused, "Sign out with edits offers Save or Discard and focuses Cancel");
+                    var card = DialogPresentation.Part(dialog, "BackgroundElement")!;
+                    Check(card.ActualWidth is > 0 and <= 517 && dialog.Pane.ActualHeight is > 0 and < 180 &&
+                        dialog.Confirmation.ScrollableHeight < 1, "The unsaved changes prompt fits its message and actions");
+                    await ResizeWindow(420, 380);
+                    Check(card.ActualWidth <= host.ActualWidth - 15 && card.ActualHeight <= host.ActualHeight - caption.Inset.Top &&
+                        dialog.Confirmation.ScrollableWidth < 1 && new[] { "PrimaryButton", "SecondaryButton", "CloseButton" }
+                            .All(name => DialogPresentation.Part(dialog, name) is { ActualWidth: > 0, ActualHeight: > 0 }),
+                        "Compact confirmation keeps all three actions and the message within the window");
+                    await ResizeWindow(1070);
                     Invoke(close);
                     await Task.Delay(250);
                     Check(!dialog.confirming && !dialog.Rotate.IsOn && dialog.Destination == SettingsDestination.None,
                         "Canceling sign out preserves the unsaved draft");
+                    Check(dialog.Pane.ActualSize == editorSize && dialog.Sidebar.Visibility == Visibility.Visible,
+                        "Canceling a resized confirmation restores the full Settings editor");
                     Invoke(dialog.Sync);
                     await Task.Delay(250);
                     Invoke((Button)DialogPresentation.Part(dialog, "SecondaryButton")!);
@@ -154,7 +166,7 @@ public sealed partial class SettingsDialog
                     button.FocusState != FocusState.Unfocused, $"Localized Settings search isolates and focuses {destination}");
                 Invoke(button);
                 for (int i = 0; i < 80 && !dialog.confirming; i++) await Task.Delay(25);
-                Check(dialog.confirming && dialog.Destination == destination,
+                Check(dialog.confirming && dialog.Destination == destination && dialog.PendingAction.Text == UiStrings.Current[label],
                     $"{destination} requests a decision before leaving Settings with unsaved edits");
                 Invoke(close);
                 for (int i = 0; i < 80 && (dialog.confirming || button.FocusState == FocusState.Unfocused); i++) await Task.Delay(25);
@@ -407,12 +419,12 @@ public sealed partial class SettingsDialog
         static void Invoke(Button button) =>
             ((IInvokeProvider)new ButtonAutomationPeer(button).GetPattern(PatternInterface.Invoke)).Invoke();
 
-        async Task ResizeWindow(int width)
+        async Task ResizeWindow(int width, int height = 590)
         {
-            window.AppWindow.ResizeClient(new SizeInt32((int)(width * scale), (int)(590 * scale)));
-            bool Resized() => Math.Abs(host.ActualWidth - width) <= 1 && Math.Abs(host.ActualHeight - 590) <= 1;
+            window.AppWindow.ResizeClient(new SizeInt32((int)(width * scale), (int)(height * scale)));
+            bool Resized() => Math.Abs(host.ActualWidth - width) <= 1 && Math.Abs(host.ActualHeight - height) <= 1;
             for (int i = 0; i < 100 && !Resized(); i++) await Task.Delay(25);
-            Check(Resized(), $"Settings host resized to {width} × 590");
+            Check(Resized(), $"Settings host resized to {width} × {height}");
             host.UpdateLayout();
         }
 

@@ -280,6 +280,7 @@ public sealed partial class ProfilePicker
                     {"service":"nuvio","version":2,"api_version":"v1","self_hosted":true,
                      "backend_url":"https://fixture.invalid","capabilities":{"email_password_auth":true}}
                     """,
+                "/v1/auth/logout" => "true",
                 "/v1/auth/login" or "/v1/auth/refresh" => """
                     {"access_token":"sample","refresh_token":"rotation","expires_in":900,
                      "user":{"id":"fixture","email":"viewer@example.invalid"}}

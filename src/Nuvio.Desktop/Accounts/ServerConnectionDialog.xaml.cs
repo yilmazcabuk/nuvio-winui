@@ -13,7 +13,7 @@ public sealed partial class ServerConnectionDialog : ContentDialog
     {
         this.model = model;
         InitializeComponent();
-        Home.ProfileDialogLayout.Apply(this, Editor);
+        Home.ProfileDialogLayout.Apply(this, Editor, maxWidth: 440);
         Address.Text = model.Server;
         Remember.IsChecked = model.Remember;
         if (model.CanForget) SavedSession.Visibility = Visibility.Visible;

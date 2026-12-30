@@ -4,19 +4,25 @@
     xmlns:loc="using:Nuvio.Desktop.Localization"
     Style="{StaticResource SystemSettingsDialog}" CloseButtonText="{loc:Label Key=ActionCancel}"
     PrimaryButtonText="{loc:Label Key=ActionSave}" PrimaryButtonClick="Save">
+    <ContentDialog.Resources>
+        <Style x:Key="InlineAction" TargetType="Button" BasedOn="{StaticResource DialogAction}">
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="VerticalAlignment" Value="Bottom"/>
+        </Style>
+    </ContentDialog.Resources>
     <ContentDialog.Title>
         <TextBlock Text="{loc:Label Key=CollectionsHeader}" Style="{StaticResource DialogHeading}"/>
     </ContentDialog.Title>
     <ScrollViewer x:Name="Editor" HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
-        <StackPanel Spacing="14" Padding="0,0,12,8">
+        <StackPanel Spacing="{StaticResource SpaceM}" Padding="0,0,8,0">
             <TextBlock x:Name="Summary" Style="{StaticResource SecondaryBody}"
                        AutomationProperties.LiveSetting="Polite"/>
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceS}">
                 <TextBox x:Name="GroupName" Style="{StaticResource DialogTextBox}" Header="{loc:Label Key=WindowsNewCollection}" AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource Self}}" MaxLength="128"
                          KeyDown="SubmitName" TextChanged="NameChanged" AutomationProperties.AutomationId="NewCollection"/>
-                <Button x:Name="CreateGroup" Grid.Column="1" Style="{StaticResource DialogAction}"
+                <Button x:Name="CreateGroup" Grid.Column="1" Style="{StaticResource InlineAction}"
                         Content="{loc:Label Key=LibraryCreateListAction}" AutomationProperties.Name="{loc:Label Key=WindowsNewCollection}"
-                        Click="CreateCollection" VerticalAlignment="Bottom" IsEnabled="False"/>
+                        Click="CreateCollection" IsEnabled="False"/>
             </Grid>
             <StackPanel x:Name="Existing" Visibility="Collapsed" Spacing="{StaticResource SpaceM}">
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceS}">
@@ -26,9 +32,9 @@
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceS}">
                     <TextBox x:Name="FolderName" Style="{StaticResource DialogTextBox}" Header="{loc:Label Key=WindowsNewFolder}" AutomationProperties.Name="{Binding Header, RelativeSource={RelativeSource Self}}" MaxLength="128"
                              KeyDown="SubmitName" TextChanged="NameChanged" AutomationProperties.AutomationId="NewFolder"/>
-                    <Button x:Name="CreateFolderButton" Grid.Column="1" Style="{StaticResource DialogAction}"
+                    <Button x:Name="CreateFolderButton" Grid.Column="1" Style="{StaticResource InlineAction}"
                             Content="{loc:Label Key=LibraryCreateListAction}" AutomationProperties.Name="{loc:Label Key=WindowsNewFolder}"
-                            Click="CreateFolder" VerticalAlignment="Bottom" IsEnabled="False"/>
+                            Click="CreateFolder" IsEnabled="False"/>
                 </Grid>
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceS}">
                     <ComboBox x:Name="Folders" Header="{loc:Label Key=WindowsFolder}" Style="{StaticResource DialogChoice}" SelectionChanged="SelectFolder"/>
@@ -37,8 +43,8 @@
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceS}">
                     <ComboBox x:Name="Available" Header="{loc:Label Key=WindowsAvailableTitles}" Style="{StaticResource DialogChoice}"
                               SelectionChanged="SelectAvailable" IsTextSearchEnabled="True"/>
-                    <Button x:Name="Append" Grid.Column="1" Style="{StaticResource DialogAction}" Content="{loc:Label Key=WindowsAdd}"
-                            Click="Add" VerticalAlignment="Bottom" IsEnabled="False"/>
+                    <Button x:Name="Append" Grid.Column="1" Style="{StaticResource InlineAction}" Content="{loc:Label Key=WindowsAdd}"
+                            Click="Add" IsEnabled="False"/>
                 </Grid>
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceS}">
                     <ComboBox x:Name="Contents" Header="{loc:Label Key=WindowsTitles}" Style="{StaticResource DialogChoice}" DisplayMemberPath="Name"/>
@@ -49,7 +55,7 @@
                     <StackPanel x:Name="SourceActions" Grid.Column="1" Orientation="Horizontal" Spacing="{StaticResource SpaceXS}" VerticalAlignment="Bottom"/>
                 </Grid>
             </StackPanel>
-            <TextBlock x:Name="Error" Style="{StaticResource ErrorMessage}"/>
+            <TextBlock x:Name="Error" Style="{StaticResource ErrorMessage}" Visibility="Collapsed"/>
         </StackPanel>
     </ScrollViewer>
 </ContentDialog>
