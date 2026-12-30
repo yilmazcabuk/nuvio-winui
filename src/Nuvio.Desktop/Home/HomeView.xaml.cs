@@ -484,6 +484,8 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
                         await UpdatesFromSettings(dialog.DeviceTarget);
                         continue;
                     case SettingsDestination.Addons: ProviderRequested?.Invoke(); break;
+                    case SettingsDestination.Plugins: PluginsRequested?.Invoke(); break;
+                    case SettingsDestination.Servers: ServersRequested?.Invoke(); break;
                     case SettingsDestination.Account: ExitRequested?.Invoke(); break;
                     case SettingsDestination.Sync when model.CanSync == Visibility.Visible: SyncRequested?.Invoke(); break;
                 }
@@ -575,30 +577,6 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
     {
         if (active == SearchTab) UpdateSearches(SearchText);
         if (active != HomeTab && model.Results.Count > 0) ResultGrid.Focus(FocusState.Keyboard);
-    }
-
-    // Profile and Library share the same destinations. Each flyout needs its own item instances.
-    internal (MenuFlyoutItem Servers, MenuFlyoutItem Cloud) AttachSources(MenuFlyoutSubItem sources)
-    {
-        Add(LabelKey.ComposeSettingsPageAddons, Symbol.Add, "ProvidersLink", ConfigureProvider);
-        Add(LabelKey.ComposeSettingsPagePlugins, Symbol.AllApps, "PluginsLink", OpenPlugins);
-        var servers = Add(LabelKey.ComposeSettingsPageMediaServers, Symbol.Remote, "ServersLink", OpenServers);
-        var cloud = Add(LabelKey.SettingsDebridCloudLibrary, Symbol.World, "CloudLink", OpenCloud);
-        return (servers, cloud);
-
-        MenuFlyoutItem Add(LabelKey label, Symbol icon, string id, RoutedEventHandler action)
-        {
-            var item = new MenuFlyoutItem
-            {
-                Text = UiStrings.Current[label],
-                Icon = new SymbolIcon(icon),
-                Style = DesignMetrics.Style("CompactMenuItem")
-            };
-            AutomationProperties.SetAutomationId(item, id);
-            item.Click += action;
-            sources.Items.Add(item);
-            return item;
-        }
     }
 
     internal void ConfigureProvider(object sender, RoutedEventArgs args) => ProviderRequested?.Invoke();

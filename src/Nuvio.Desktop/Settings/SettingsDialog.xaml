@@ -22,6 +22,18 @@
         <Style x:Key="SettingsSaveAction" TargetType="Button" BasedOn="{StaticResource WrappedDialogPrimaryAction}">
             <Setter Property="Padding" Value="8,4"/>
         </Style>
+        <DataTemplate x:Key="DestinationCaption">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceM}">
+                <TextBlock Text="{Binding}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                <FontIcon Grid.Column="1" Glyph="&#xE974;" FontSize="12" Foreground="{StaticResource SecondaryText}"
+                          MirroredWhenRightToLeft="True" AutomationProperties.AccessibilityView="Raw"/>
+            </Grid>
+        </DataTemplate>
+        <Style x:Key="DestinationAction" TargetType="Button" BasedOn="{StaticResource WrappedDialogAction}">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="ContentTemplate" Value="{StaticResource DestinationCaption}"/>
+            <Setter Property="Padding" Value="14,8"/>
+        </Style>
         <DataTemplate x:Key="SectionCaption">
             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpaceM}">
                 <FontIcon Style="{StaticResource SectionIcon}" Glyph="{Binding Glyph}"/>
@@ -112,8 +124,6 @@
                 </Grid>
                 <TextBlock x:Name="SaveHint" Style="{StaticResource CaptionText}" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite"/>
                 <Grid x:Name="ProfileActions" ColumnSpacing="{StaticResource SpaceS}" RowSpacing="{StaticResource SpaceS}">
-                    <Button x:Name="Provider" Style="{StaticResource SettingsAction}" Click="ChooseDestination"
-                            AutomationProperties.AutomationId="SettingsAddons"/>
                     <Button x:Name="Session" Style="{StaticResource SettingsAction}" Click="ChooseDestination"
                             AutomationProperties.AutomationId="SettingsAccount"/>
                     <Button x:Name="Sync" Style="{StaticResource SettingsAction}"
@@ -407,6 +417,15 @@
                     </Grid>
                 </StackPanel>
             </Border>
+            <StackPanel x:Name="SourceActions" Spacing="{StaticResource SpaceS}">
+                <TextBlock x:Name="SourcesSection" Style="{StaticResource GroupTitle}" Text="{loc:Label Key=ComposePlayerSources}"/>
+                <Button x:Name="Provider" Style="{StaticResource DestinationAction}" Click="ChooseDestination"
+                        AutomationProperties.AutomationId="SettingsAddons" Content="{loc:Label Key=ComposeSettingsPageAddons}"/>
+                <Button x:Name="Plugins" Style="{StaticResource DestinationAction}" Click="ChooseDestination"
+                        AutomationProperties.AutomationId="SettingsPlugins" Content="{loc:Label Key=ComposeSettingsPagePlugins}"/>
+                <Button x:Name="Servers" Style="{StaticResource DestinationAction}" Click="ChooseDestination"
+                        AutomationProperties.AutomationId="SettingsServers" Content="{loc:Label Key=ComposeSettingsPageMediaServers}"/>
+            </StackPanel>
             <StackPanel x:Name="TrackingArea" Spacing="{StaticResource SpaceM}">
                 <TextBlock x:Name="TrackingSection" Text="{loc:Label Key=ComposeSettingsPageTracking}" Style="{StaticResource GroupTitle}"/>
                 <Border x:Name="Tracker"/>
@@ -427,9 +446,9 @@
             </StackPanel>
             <StackPanel x:Name="DeviceActions" Spacing="{StaticResource SpaceS}">
                 <TextBlock x:Name="DeviceSection" Style="{StaticResource GroupTitle}" Text="{loc:Label Key=WindowsDevice}"/>
-                <Button x:Name="WindowsOptions" Style="{StaticResource SettingsAction}" Click="ChooseDestination"
+                <Button x:Name="WindowsOptions" Style="{StaticResource DestinationAction}" Click="ChooseDestination"
                         AutomationProperties.AutomationId="SettingsWindows" Content="Windows"/>
-                <Button x:Name="UpdateOptions" Style="{StaticResource SettingsAction}" Click="ChooseDestination"
+                <Button x:Name="UpdateOptions" Style="{StaticResource DestinationAction}" Click="ChooseDestination"
                         AutomationProperties.AutomationId="SettingsUpdates" Content="{loc:Label Key=ComposeSettingsRootCheckUpdatesTitle}"/>
             </StackPanel>
         </StackPanel>

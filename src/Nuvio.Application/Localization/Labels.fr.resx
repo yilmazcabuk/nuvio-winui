@@ -572,7 +572,7 @@
   <data name="WindowsDisable" xml:space="preserve"><value>Désactiver</value></data>
   <data name="WindowsEnable" xml:space="preserve"><value>Activer</value></data>
   <data name="WindowsRepositories" xml:space="preserve"><value>Dépôts de plugins</value></data>
-  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Ouvrez Plugins dans le menu du profil pour installer un dépôt.</value></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Pour installer un dépôt, ouvrez Paramètres → Sources → Plugins.</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>Impossible de mettre à jour l’extension enregistrée. Vérifiez le stockage local et réessayez.</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Correspondances</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>Vue en grille</value></data>

@@ -105,10 +105,43 @@ public sealed partial class SettingsDialog
             }
         }
 
+        async Task CheckSourceActions(SettingsDialog dialog)
+        {
+            var draft = dialog.Draft();
+            var close = (Button)DialogPresentation.Part(dialog, "CloseButton")!;
+            dialog.Search(UiStrings.Current[LabelKey.AddonsConfigure]);
+            Check(dialog.SourceActions.Visibility == Visibility.Visible && dialog.Provider.Visibility == Visibility.Visible,
+                "The previous add-on action label still finds the new Sources section");
+            foreach (var (label, button, destination) in new[]
+            {
+                (LabelKey.ComposeSettingsPageAddons, dialog.Provider, SettingsDestination.Addons),
+                (LabelKey.ComposeSettingsPagePlugins, dialog.Plugins, SettingsDestination.Plugins),
+                (LabelKey.ComposeSettingsPageMediaServers, dialog.Servers, SettingsDestination.Servers)
+            })
+            {
+                dialog.Search(UiStrings.Current[label]);
+                dialog.SubmitSearch();
+                for (int i = 0; i < 80 && button.FocusState == FocusState.Unfocused; i++) await Task.Delay(25);
+                Check(dialog.SourcesSection.Visibility == Visibility.Visible &&
+                    dialog.SourceActions.Visibility == Visibility.Visible &&
+                    dialog.SourceActions.Children.OfType<Button>().Where(b => b.Visibility == Visibility.Visible).SequenceEqual(new[] { button }) &&
+                    button.FocusState != FocusState.Unfocused, $"Localized Settings search isolates and focuses {destination}");
+                Invoke(button);
+                for (int i = 0; i < 80 && !dialog.confirming; i++) await Task.Delay(25);
+                Check(dialog.confirming && dialog.Destination == destination,
+                    $"{destination} requests a decision before leaving Settings with unsaved edits");
+                Invoke(close);
+                for (int i = 0; i < 80 && (dialog.confirming || button.FocusState == FocusState.Unfocused); i++) await Task.Delay(25);
+                Check(!dialog.confirming && dialog.Destination == SettingsDestination.None &&
+                    dialog.Draft() == draft && button.FocusState != FocusState.Unfocused,
+                    $"Canceling {destination} restores the Settings draft and action focus");
+            }
+        }
+
         async Task CheckDialog(bool apply, bool dismissOutside = false)
         {
             var dialog = new SettingsDialog(profile.Settings, new WindowsSettingsPicker(window.AppWindow.Id),
-                "Fixture", Visibility.Collapsed, true, default, profile.Tracking, "Add-ons", "Sign in")
+                "Fixture", Visibility.Collapsed, true, default, profile.Tracking, UiStrings.Current[LabelKey.AddonsConfigure], "Sign in")
                 { XamlRoot = host.XamlRoot };
             var opened = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             dialog.Opened += (_, _) => opened.TrySetResult();
@@ -173,6 +206,7 @@ public sealed partial class SettingsDialog
                     await Task.Delay(250);
                     Check(dialog.updatesTarget == "Channel" && dialog.UpdateOptions.FocusState != FocusState.Unfocused,
                         "Localized update channel search focuses the Updates link");
+                    await CheckSourceActions(dialog);
                     dialog.Search("no-such-setting-032");
                     Check(dialog.NoResults.Visibility == Visibility.Visible && dialog.sectionLinks.Length == 0 &&
                         dialog.ClearSearch.Visibility == Visibility.Visible,
@@ -181,7 +215,7 @@ public sealed partial class SettingsDialog
                     DesignGallery.CheckHover(dialog.ClearSearch, "Clear settings search", Check);
                     Invoke(dialog.ClearSearch);
                     await Task.Delay(250);
-                    Check(dialog.NoResults.Visibility == Visibility.Collapsed && dialog.sectionLinks.Length == 9 &&
+                    Check(dialog.NoResults.Visibility == Visibility.Collapsed && dialog.sectionLinks.Length == 10 &&
                         dialog.Fullscreen.IsOn && dialog.ThemePicker.SelectedIndex == Array.IndexOf(Themes, ProfileTheme.Ocean),
                         "Clearing Settings search restores all sections and retains draft changes");
                     var scrollTargets = new List<UIElement>();
@@ -251,6 +285,11 @@ public sealed partial class SettingsDialog
                     await Task.Delay(550);
                     Check(ReferenceEquals(FocusManager.GetFocusedElement(host.XamlRoot), dialog.ThemePicker),
                         "Compact section picker moves focus to the chosen section");
+                    dialog.SectionPicker.SelectedItem = dialog.sectionLinks.Single(link => Equals(link.Tag, nameof(SourcesSection))).Content;
+                    await Task.Delay(550);
+                    Check(dialog.currentSection?.Tag as string == nameof(SourcesSection) &&
+                        dialog.Provider.FocusState != FocusState.Unfocused && dialog.Plugins.Visibility == Visibility.Visible &&
+                        dialog.Servers.Visibility == Visibility.Visible, "Compact Sources navigation shows all actions and focuses Add-ons");
                     dialog.Search("no-such-setting-032");
                     Check(dialog.SectionPicker.Visibility == Visibility.Collapsed && dialog.SettingsTitle.Visibility == Visibility.Visible,
                         "Compact search with no results replaces the empty section picker with the title");
@@ -258,7 +297,8 @@ public sealed partial class SettingsDialog
                 dialog.Search((string)dialog.ResetButton.Content);
                 dialog.Reset(dialog.ResetButton, new RoutedEventArgs());
                 await Task.Delay(350);
-                Check(dialog.SearchText.Length == 0 && dialog.sectionLinks.Length == 6,
+                Check(dialog.SearchText.Length == 0 && dialog.sectionLinks.Length == 6 &&
+                    dialog.SourceActions.Visibility == Visibility.Collapsed,
                     "Reset from filtered Settings clears the query and keeps unavailable actions hidden");
                 Check(dialog.PrimaryButtonText == UiStrings.Current[LabelKey.SettingsApplyDefaults] &&
                     dialog.SaveHint.Text.Contains(dialog.AppearanceSection.Text) &&
@@ -270,7 +310,7 @@ public sealed partial class SettingsDialog
                     dialog.Hide();
                     await Task.Delay(350);
                     Check(!showing.IsCompleted && !dialog.PreviewingChanges && dialog.Fullscreen.IsOn &&
-                        dialog.sectionLinks.Length == 9 && profile.Settings.Current == new ProfileSettings(),
+                        dialog.sectionLinks.Length == 10 && profile.Settings.Current == new ProfileSettings(),
                         "Cancel reset restores the earlier draft without committing it");
                     var previous = dialog.Draft();
                     dialog.Preview(new ProfileSettings(), LabelKey.SettingsApplyImport, UiStrings.Current[LabelKey.SettingsReviewImport]);

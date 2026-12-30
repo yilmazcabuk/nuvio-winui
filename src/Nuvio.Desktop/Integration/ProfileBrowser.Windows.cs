@@ -5,16 +5,13 @@ namespace Nuvio.Desktop.Home;
 
 public sealed partial class HomeView
 {
-    internal event Action? WindowsRequested;
     internal Func<string?, Task>? WindowsFromSettings { get; set; }
-    internal void OpenWindows(object sender, RoutedEventArgs args) => WindowsRequested?.Invoke();
 }
 
 internal sealed partial class ProfileBrowser
 {
     internal void RegisterWindowsDialog(Func<ContentDialog> create)
     {
-        home.WindowsRequested += () => RunAsync(() => ShowAsync(null));
         home.WindowsFromSettings = target => RunCommandAsync(() => ShowAsync(target));
 
         async Task ShowAsync(string? target)

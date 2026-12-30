@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Nuvio.Application.Localization;
 
@@ -55,8 +56,6 @@ public sealed partial class SettingsDialog
         searchTargets.Clear();
 
         // Keep the original editors alive, including unsaved choices and disabled dependencies.
-        Provider.Visibility = Show(!PreviewingChanges &&
-            Matches($"{ui[LabelKey.WindowsProfile]} {ui[LabelKey.ComposeSettingsPageAddons]} {Provider.Content}"));
         Session.Visibility = Show(!PreviewingChanges && Matches($"{ui[LabelKey.WindowsProfile]} {Session.Content}"));
         Sync.Visibility = Show(!PreviewingChanges && canSync && Matches($"{ui[LabelKey.WindowsProfile]} {Sync.Content}"));
         ArrangeProfileActions();
@@ -70,6 +69,13 @@ public sealed partial class SettingsDialog
         FilterCard(LibrarySection, LibraryCard);
         FilterCard(SearchSection, SearchCard);
         FilterCard(PlaybackSection, PlaybackCard);
+        foreach (var source in SourceActions.Children.OfType<Button>())
+        {
+            source.Visibility = Show(!PreviewingChanges &&
+                Matches($"{SourcesSection.Text} {source.Content} {AutomationProperties.GetHelpText(source)}"));
+            if (source.Visibility == Visibility.Visible) searchTargets.TryAdd(SourcesSection.Name, source);
+        }
+        SourceActions.Visibility = Show(searchTargets.ContainsKey(SourcesSection.Name));
         if (PreviewingChanges)
         {
             TrackingArea.Visibility = FileActions.Visibility = DeviceActions.Visibility = Visibility.Collapsed;

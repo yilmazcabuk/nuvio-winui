@@ -7,39 +7,55 @@
     Width="48" Height="48" Padding="0" CornerRadius="24"
     Style="{StaticResource SubtleAction}" ToolTipService.ToolTip="{Binding ProfileMenuLabel}"
     AutomationProperties.Name="{Binding ProfileMenuLabel}" AutomationProperties.AutomationId="ProfileMenu">
+    <Button.Resources>
+        <DataTemplate x:Key="ProfilePicture">
+            <Border Width="36" Height="36" CornerRadius="18" BorderThickness="2"
+                    Background="{Binding ProfileIcon.Fill}" BorderBrush="{StaticResource CinematicEdge}">
+                <Grid CornerRadius="18">
+                    <PersonPicture Initials="{Binding Initial}" Foreground="{Binding ProfileIcon.Accent}"
+                                   Background="Transparent" Width="32" Height="32" AutomationProperties.AccessibilityView="Raw"/>
+                    <art:CoverImage BuiltInServer="{Binding ProfileIcon.BuiltInServer}" SourcePath="{Binding ProfileIcon.Image}" DecodeWidth="80"/>
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </Button.Resources>
     <Grid Width="36" Height="36">
-        <Border CornerRadius="18" BorderThickness="2" Background="{Binding ProfileIcon.Fill}" BorderBrush="{StaticResource CinematicEdge}">
-            <Grid CornerRadius="18">
-                <PersonPicture Initials="{Binding Initial}" Foreground="{Binding ProfileIcon.Accent}"
-                               Background="Transparent" Width="32" Height="32" AutomationProperties.AccessibilityView="Raw"/>
-                <art:CoverImage BuiltInServer="{Binding ProfileIcon.BuiltInServer}" SourcePath="{Binding ProfileIcon.Image}" DecodeWidth="80"/>
-            </Grid>
-        </Border>
+        <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource ProfilePicture}"/>
         <Ellipse x:Name="UpdateDot" Width="10" Height="10" HorizontalAlignment="Right" VerticalAlignment="Top"
                  Margin="0,-1,-1,0" Fill="{StaticResource PrimaryText}" Stroke="{StaticResource Surface}" StrokeThickness="2"
                  Visibility="Collapsed" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw"/>
     </Grid>
     <Button.Flyout>
         <MenuFlyout Placement="Bottom" MenuFlyoutPresenterStyle="{StaticResource CompactMenu}">
-            <MenuFlyoutItem x:Name="TopSettings" Style="{StaticResource CompactMenuItem}" Icon="Setting"
-                            Text="{loc:Label Key=ComposeNavSettings}" AutomationProperties.AutomationId="Settings"/>
-            <MenuFlyoutItem x:Name="WindowsLink" Style="{StaticResource CompactMenuItem}" Icon="NewWindow"
-                            Text="Windows" AutomationProperties.AutomationId="WindowsLink"/>
-            <MenuFlyoutItem x:Name="UpdatesLink" Style="{StaticResource CompactMenuItem}" Icon="Refresh"
-                            Text="{loc:Label Key=ComposeSettingsRootCheckUpdatesTitle}" AutomationProperties.AutomationId="UpdatesLink"/>
+            <MenuFlyoutItem x:Name="ProfileHeader" Text="{Binding ProfileName}" IsEnabled="False" IsTabStop="False"
+                            AutomationProperties.AccessibilityView="Raw">
+                <MenuFlyoutItem.Template>
+                    <ControlTemplate TargetType="MenuFlyoutItem">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpaceM}" Padding="5,8,12,8">
+                            <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource ProfilePicture}"/>
+                            <TextBlock Grid.Column="1" Text="{TemplateBinding Text}" Style="{StaticResource ItemTitle}"
+                                       VerticalAlignment="Center" Foreground="{StaticResource PrimaryText}"/>
+                        </Grid>
+                    </ControlTemplate>
+                </MenuFlyoutItem.Template>
+            </MenuFlyoutItem>
+            <MenuFlyoutItem x:Name="SwitchProfile" Style="{StaticResource CompactMenuItem}" Icon="OtherUser"
+                            Text="{loc:Label Key=ComposeSettingsRootSwitchProfileTitle}" Visibility="{Binding SignedIn}"
+                            AutomationProperties.AutomationId="SwitchProfile"/>
             <MenuFlyoutSeparator Style="{StaticResource CompactMenuSeparator}"/>
             <MenuFlyoutItem x:Name="CalendarLink" Style="{StaticResource CompactMenuItem}" Icon="Calendar"
                             Text="{loc:Label Key=CalendarTitle}" AutomationProperties.AutomationId="CalendarLink"/>
             <MenuFlyoutItem x:Name="DownloadsLink" Style="{StaticResource CompactMenuItem}" Icon="Download"
                             Text="{loc:Label Key=ComposeSettingsRootDownloadsTitle}" AutomationProperties.AutomationId="DownloadsLink"/>
+            <MenuFlyoutItem x:Name="CloudLink" Style="{StaticResource CompactMenuItem}" Icon="World"
+                            Text="{loc:Label Key=SettingsDebridCloudLibrary}" AutomationProperties.AutomationId="CloudLink"/>
             <MenuFlyoutItem x:Name="PartyLink" Style="{StaticResource CompactMenuItem}" Icon="People"
                             Text="{loc:Label Key=PartyTitle}" Visibility="Collapsed" AutomationProperties.AutomationId="PartyLink"/>
-            <MenuFlyoutSubItem x:Name="Sources" Style="{StaticResource CompactSubMenu}" Icon="Library"
-                               Text="{loc:Label Key=ComposePlayerSources}" AutomationProperties.AutomationId="ProfileSources"/>
             <MenuFlyoutSeparator Style="{StaticResource CompactMenuSeparator}"/>
-            <MenuFlyoutItem x:Name="SwitchProfile" Style="{StaticResource CompactMenuItem}" Icon="OtherUser"
-                            Text="{loc:Label Key=ComposeSettingsRootSwitchProfileTitle}" Visibility="{Binding SignedIn}"
-                            AutomationProperties.AutomationId="SwitchProfile"/>
+            <MenuFlyoutItem x:Name="UpdatesLink" Style="{StaticResource CompactMenuItem}" Icon="Refresh"
+                            Visibility="Collapsed" AutomationProperties.AutomationId="UpdatesLink"/>
+            <MenuFlyoutItem x:Name="SettingsLink" Style="{StaticResource CompactMenuItem}" Icon="Setting"
+                            Text="{loc:Label Key=ComposeNavSettings}" AutomationProperties.AutomationId="Settings"/>
             <MenuFlyoutItem x:Name="SignOut" Style="{StaticResource CompactMenuItem}" Icon="LeaveChat"
                             Text="{Binding SignOutLabel}" AutomationProperties.AutomationId="SignOut"/>
         </MenuFlyout>

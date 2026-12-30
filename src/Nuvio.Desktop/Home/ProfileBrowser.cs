@@ -384,7 +384,7 @@ internal sealed partial class ProfileBrowser
 
     private void ShowServers()
     {
-        if (busy || cancelled) return;
+        if (busy || cancelled || CurrentPage is ServersView) return;
         var servers = new ServersView(profile.Servers);
         servers.BackRequested += (_, _) => GoBack();
         servers.PlayRequested += async server =>

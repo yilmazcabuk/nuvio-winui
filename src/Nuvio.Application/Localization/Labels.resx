@@ -570,7 +570,7 @@
   <data name="WindowsDisable" xml:space="preserve"><value>Disable</value><comment>windows_disable</comment></data>
   <data name="WindowsEnable" xml:space="preserve"><value>Enable</value><comment>windows_enable</comment></data>
   <data name="WindowsRepositories" xml:space="preserve"><value>Plugin repositories</value><comment>windows_repositories</comment></data>
-  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Open Plugins from the profile menu to install a repository.</value><comment>windows_repository_hint</comment></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>To install a repository, open Settings → Sources → Plugins.</value><comment>windows_repository_hint</comment></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>Couldn't update the saved add-on. Check local storage and try again.</value><comment>windows_addon_error</comment></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Matches</value><comment>windows_timing_matches</comment></data>
   <data name="WindowsGridView" xml:space="preserve"><value>Grid view</value><comment>windows_grid_view</comment></data>

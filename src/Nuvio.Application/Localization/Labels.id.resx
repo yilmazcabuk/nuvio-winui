@@ -568,7 +568,7 @@
   <data name="WindowsDisable" xml:space="preserve"><value>Nonaktifkan</value></data>
   <data name="WindowsEnable" xml:space="preserve"><value>Aktifkan</value></data>
   <data name="WindowsRepositories" xml:space="preserve"><value>Repositori plugin</value></data>
-  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Buka Plugin dari menu profil untuk memasang repositori.</value></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Untuk memasang repositori, buka Pengaturan → Sumber → Plugin.</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>Add-on tersimpan gagal diperbarui. Periksa penyimpanan lokal dan coba lagi.</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Kecocokan</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>Tampilan kisi</value></data>

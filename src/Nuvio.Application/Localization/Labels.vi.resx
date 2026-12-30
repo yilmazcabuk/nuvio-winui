@@ -570,7 +570,7 @@
   <data name="WindowsDisable" xml:space="preserve"><value>Tắt</value></data>
   <data name="WindowsEnable" xml:space="preserve"><value>Bật</value></data>
   <data name="WindowsRepositories" xml:space="preserve"><value>Kho plugin</value></data>
-  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Mở Plugin trong menu hồ sơ để cài đặt kho.</value></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Để cài đặt kho lưu trữ, hãy mở Cài đặt → Nguồn → Trình mở rộng.</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>Không thể cập nhật tiện ích đã lưu. Kiểm tra bộ nhớ cục bộ và thử lại.</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Số lần khớp</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>Chế độ xem lưới</value></data>

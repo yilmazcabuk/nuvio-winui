@@ -8,21 +8,17 @@ namespace Nuvio.Desktop.Home;
 
 public sealed partial class ProfileButton : Button
 {
-    private readonly MenuFlyoutItem serversLink;
-    private readonly MenuFlyoutItem cloudLink;
-
     internal ProfileButton(HomeView home, HomeViewModel model)
     {
         InitializeComponent();
         DataContext = model;
-        TopSettings.Click += home.Settings;
-        WindowsLink.Click += home.OpenWindows;
-        UpdatesLink.Click += home.OpenUpdates;
+        SwitchProfile.Click += home.Switch;
         CalendarLink.Click += home.OpenCalendar;
         DownloadsLink.Click += home.OpenDownloads;
+        CloudLink.Click += home.OpenCloud;
         PartyLink.Click += home.OpenParty;
-        (serversLink, cloudLink) = home.AttachSources(Sources);
-        SwitchProfile.Click += home.Switch;
+        UpdatesLink.Click += home.OpenUpdates;
+        SettingsLink.Click += home.Settings;
         SignOut.Click += home.SignOut;
     }
 
@@ -32,15 +28,13 @@ public sealed partial class ProfileButton : Button
     {
         CalendarLink.IsEnabled = page is not Calendar.CalendarView;
         DownloadsLink.IsEnabled = page is not Downloads.DownloadsView;
-        serversLink.IsEnabled = page is not Servers.ServersView;
-        cloudLink.IsEnabled = page is not Cloud.CloudView;
+        CloudLink.IsEnabled = page is not Cloud.CloudView;
     }
 
     internal void ShowUpdateNotice(DesktopUpdate? update)
     {
-        var text = UiStrings.Current[update == null ? LabelKey.ComposeSettingsRootCheckUpdatesTitle : LabelKey.UpdatesTitleAvailable];
-        UpdatesLink.Text = update == null ? text : $"{text} · {update.Version}";
-        UpdateDot.Visibility = update == null ? Visibility.Collapsed : Visibility.Visible;
-        AutomationProperties.SetItemStatus(this, update == null ? "" : UpdatesLink.Text);
+        UpdatesLink.Text = update == null ? "" : $"{UiStrings.Current[LabelKey.UpdatesTitleAvailable]} · {update.Version}";
+        UpdatesLink.Visibility = UpdateDot.Visibility = update == null ? Visibility.Collapsed : Visibility.Visible;
+        AutomationProperties.SetItemStatus(this, UpdatesLink.Text);
     }
 }

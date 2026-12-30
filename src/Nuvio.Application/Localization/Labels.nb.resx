@@ -570,7 +570,7 @@
   <data name="WindowsDisable" xml:space="preserve"><value>Deaktiver</value></data>
   <data name="WindowsEnable" xml:space="preserve"><value>Aktiver</value></data>
   <data name="WindowsRepositories" xml:space="preserve"><value>Utvidelsesarkiver</value></data>
-  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Åpne Utvidelser i profilmenyen for å installere et arkiv.</value></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Åpne Innstillinger → Kilder → Plugins for å installere et arkiv.</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>Kunne ikke oppdatere det lagrede tillegget. Kontroller lokal lagring og prøv igjen.</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Treff</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>Rutenettvisning</value></data>

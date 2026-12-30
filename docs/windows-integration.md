@@ -1,12 +1,12 @@
 # Windows integration
 
-Open **Profile → Windows** to choose a window icon or close to the notification area. The original icon and normal exit are the defaults. Right-click the tray icon for status, play or pause, ten-second jumps, Open and Quit. Commands reuse the player controls, including watch party permissions. Closing exits if Windows cannot confirm a working notification icon. Explorer restarts trigger icon registration again. Active playback requests display and system wake on the window dispatcher. Pausing, stopping, an error, profile change and exit release the request.
+Open **Settings → On this PC → Windows** to choose a window icon or close to the notification area. The original icon and normal exit are the defaults. Right-click the tray icon for status, play or pause, ten-second jumps, Open and Quit. Commands reuse the player controls, including watch party permissions. Closing exits if Windows cannot confirm a working notification icon. Explorer restarts trigger icon registration again. Active playback requests display and system wake on the window dispatcher. Pausing, stopping, an error, profile change and exit release the request.
 
 **Update existing shortcuts** is a separate, immediate action. It changes the icon on matching current-user Desktop or Start menu shortcuts for this executable. The adapter uses the Windows Shell Link interface and preserves the shortcut arguments. It skips other installations and never elevates. Machine-wide shortcuts, pinned taskbar links and protected files may retain the original icon.
 
 ## Privacy
 
-The icon and close behavior apply to the local device. Discord activity requires a public application ID and explicit consent per profile. The app connects to local, same-user Discord pipes. It shares the browsing state, catalog title, episode and approximate play time. Local files appear as **Local video**. Paths, profile names, URLs and images are excluded. Disabling sharing, leaving a profile or quitting attempts to clear the activity before closing the pipe. There is no remote crash submission. A single local report contains the failing subsystem, UTC time, numeric error code and version. Review or clear it in **Profile → Windows**.
+The icon and close behavior apply to the local device. Discord activity requires a public application ID and explicit consent per profile. The app connects to local, same-user Discord pipes. It shares the browsing state, catalog title, episode and approximate play time. Local files appear as **Local video**. Paths, profile names, URLs and images are excluded. Disabling sharing, leaving a profile or quitting attempts to clear the activity before closing the pipe. There is no remote crash submission. A single local report contains the failing subsystem, UTC time, numeric error code and version. Review or clear it in **Settings → On this PC → Windows**.
 
 ## Launches
 

@@ -60,8 +60,9 @@ internal static class DesignScreens
 
         async Task Home(string name, string shelf, IReadOnlyList<LibraryTitle> titles)
         {
+            var identity = titles.Count == 0 ? null : new AccountProfile("fixture", 1, "Alex", false);
             var model = new HomeViewModel(profile.Library, profile.Catalog, profile.Saved, profile.Settings, profile.Sync,
-                profile.NextUp, titles, null, shelf, profile.Tracking, profile.Collections);
+                profile.NextUp, titles, identity, shelf, profile.Tracking, profile.Collections);
             var page = new HomeView(model, window.AppWindow.Id);
             root.Children.Clear();
             root.Children.Add(page);
@@ -148,6 +149,22 @@ internal static class DesignScreens
                         page.Avatar.Margin = new Thickness(0, caption.Inset.Top + slot.CenterY - page.Avatar.Height / 2, slot.ProfileInset, 0);
                         page.UpdateLayout();
                         await Save("navigation-top", 1200, root);
+                        page.Avatar.EnableParty();
+                        var menu = (MenuFlyout)page.Avatar.Flyout;
+                        menu.ShowAt(page.Avatar);
+                        try
+                        {
+                            await Check(() => menu.IsOpen && menu.Items.Where(item => item.Visibility == Visibility.Visible)
+                                .OfType<MenuFlyoutItem>().Select(item => item.Name).SequenceEqual(new[] { "ProfileHeader", "SwitchProfile",
+                                    "CalendarLink", "DownloadsLink", "CloudLink", "PartyLink", "SettingsLink", "SignOut" }) &&
+                                menu.Items[0] is MenuFlyoutItem { Text: "Alex", ActualHeight: > 0 },
+                                "The signed-in menu shows the active profile, switch action and available media commands");
+                            DependencyObject presenter = menu.Items[0];
+                            while (presenter is not MenuFlyoutPresenter) presenter = VisualTreeHelper.GetParent(presenter);
+                            await Save("profile-menu", 1200, (FrameworkElement)presenter);
+                        }
+                        finally { menu.Hide(); }
+                        await Check(() => !menu.IsOpen, "Profile menu closes");
                         await profile.Settings.SaveAsync(settings with { DesktopNavigation = DesktopNavigationLayout.Sidebar });
                         model.ApplySettings();
                         await Check(() => ((StackPanel)page.FindName("Tabs")).Orientation == Orientation.Vertical,
@@ -242,6 +259,14 @@ internal static class DesignScreens
                             await Save("theme-menu", 1200, popup);
                         }
                         finally { theme.IsDropDownOpen = false; }
+                        var sources = ((StackPanel)dialog.FindName("Links")).Children.OfType<ChoiceButton>()
+                            .Single(link => Equals(link.Tag, "SourcesSection"));
+                        ((IInvokeProvider)new ButtonAutomationPeer(sources).GetPattern(PatternInterface.Invoke)).Invoke();
+                        var section = (FrameworkElement)dialog.FindName("SourcesSection");
+                        var scroll = (ScrollViewer)dialog.FindName("Preferences");
+                        await Check(() => sources.Selected && section.TransformToVisual(scroll).TransformPoint(default).Y is >= -1 and <= 1,
+                            "Settings jumps to Sources");
+                        await Save("settings-sources", 1200, DialogPresentation.Part(dialog, "BackgroundElement")!);
                     });
                 }
                 finally { dialog.Hide(); await showing; }

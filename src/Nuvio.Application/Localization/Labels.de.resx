@@ -570,7 +570,7 @@
   <data name="WindowsDisable" xml:space="preserve"><value>Deaktivieren</value></data>
   <data name="WindowsEnable" xml:space="preserve"><value>Aktivieren</value></data>
   <data name="WindowsRepositories" xml:space="preserve"><value>Plugin-Repositorys</value></data>
-  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Öffne im Profilmenü „Plugins“, um ein Repository zu installieren.</value></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Öffne „Einstellungen → Quellen → Plugins“, um ein Repository zu installieren.</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>Das gespeicherte Add-on konnte nicht aktualisiert werden. Prüfe den lokalen Speicher und versuche es erneut.</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Treffer</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>Rasteransicht</value></data>

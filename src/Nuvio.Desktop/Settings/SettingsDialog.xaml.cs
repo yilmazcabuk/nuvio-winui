@@ -10,7 +10,7 @@ using static Nuvio.Desktop.LibraryOptions;
 
 namespace Nuvio.Desktop.Settings;
 
-internal enum SettingsDestination { None, Addons, Account, Sync, Windows, Updates }
+internal enum SettingsDestination { None, Addons, Plugins, Servers, Account, Sync, Windows, Updates }
 
 internal sealed class ThemeChoice(ProfileTheme theme)
 {
@@ -126,13 +126,15 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         AddSection(LibrarySection, "\uE8F1", "JumpLibrary");
         AddSection(SearchSection, "\uE721", "JumpSearch");
         AddSection(PlaybackSection, "\uE768", "JumpPlayback");
+        AddSection(SourcesSection, "\uE71D", "JumpSources");
         TrackingLink = AddSection(TrackingSection, "\uE9D9", "JumpTracking");
         AddSection(ProfilePreferencesSection, "\uE77B", "JumpProfilePreferences");
         AddSection(DeviceSection, "\uE7F8", "JumpDevice");
         if (tracking == null) TrackingLink.Visibility = TrackingArea.Visibility = Visibility.Collapsed;
         else Tracker.Child = new Tracking.TrackingPanel(tracking, lifetime);
         WatchingAs.Text = $"{UiStrings.Current[LabelKey.WindowsProfile]} · {profileName}";
-        Provider.Content = providerLabel;
+        ToolTipService.SetToolTip(Provider, providerLabel);
+        AutomationProperties.SetHelpText(Provider, providerLabel);
         Session.Content = accountLabel;
         canSync = signedIn == Visibility.Visible;
         Sync.Visibility = signedIn;
@@ -367,6 +369,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
                 nameof(LibrarySection) => SortOrder,
                 nameof(SearchSection) => RememberSearches,
                 nameof(PlaybackSection) => Fullscreen,
+                nameof(SourcesSection) => Provider,
                 nameof(TrackingSection) => FocusManager.FindFirstFocusableElement(Tracker) as UIElement,
                 nameof(DeviceSection) => WindowsOptions,
                 _ => ImportButton
@@ -577,10 +580,17 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
     {
         if (saving || transferring || PreviewingChanges || confirming) return;
         var trigger = (Button)sender;
-        Destination = trigger == WindowsOptions ? SettingsDestination.Windows :
-            trigger == UpdateOptions ? SettingsDestination.Updates :
-            trigger == Sync ? SettingsDestination.Sync :
-            trigger == Provider ? SettingsDestination.Addons : SettingsDestination.Account;
+        Destination = trigger.Name switch
+        {
+            nameof(Session) => SettingsDestination.Account,
+            nameof(Sync) => SettingsDestination.Sync,
+            nameof(Provider) => SettingsDestination.Addons,
+            nameof(Plugins) => SettingsDestination.Plugins,
+            nameof(Servers) => SettingsDestination.Servers,
+            nameof(WindowsOptions) => SettingsDestination.Windows,
+            nameof(UpdateOptions) => SettingsDestination.Updates,
+            _ => throw new InvalidOperationException($"Unknown settings destination '{trigger.Name}'")
+        };
         returnTo = trigger;
         // Device dialogs return to this same editor. Leaving it with a draft needs a decision.
         if (Destination is SettingsDestination.Windows or SettingsDestination.Updates || Draft() == opened)

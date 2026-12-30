@@ -570,7 +570,7 @@
   <data name="WindowsDisable" xml:space="preserve"><value>غیر فعال کریں</value></data>
   <data name="WindowsEnable" xml:space="preserve"><value>فعال کریں</value></data>
   <data name="WindowsRepositories" xml:space="preserve"><value>پلگ ان کے ذخیرے</value></data>
-  <data name="WindowsRepositoryHint" xml:space="preserve"><value>ذخیرہ نصب کرنے کے لیے پروفائل مینو میں پلگ ان کھولیں۔</value></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>ذخیرہ نصب کرنے کے لیے ترتیبات ← ذرائع ← پلگ اِنز کھولیں۔</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>محفوظ ایڈ آن اپ ڈیٹ نہیں ہو سکا۔ مقامی اسٹوریج دیکھیں اور دوبارہ کوشش کریں۔</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>مطابقتیں</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>گرڈ کی شکل میں دیکھیں</value></data>

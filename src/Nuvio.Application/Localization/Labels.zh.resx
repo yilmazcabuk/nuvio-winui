@@ -568,7 +568,7 @@
   <data name="WindowsDisable" xml:space="preserve"><value>禁用</value></data>
   <data name="WindowsEnable" xml:space="preserve"><value>启用</value></data>
   <data name="WindowsRepositories" xml:space="preserve"><value>插件仓库</value></data>
-  <data name="WindowsRepositoryHint" xml:space="preserve"><value>从个人资料菜单打开“插件”即可安装仓库。</value></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>要安装仓库，请打开“设置 → 来源 → 插件”。</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>无法更新已保存的扩展。请检查本地存储后重试。</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>匹配数</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>网格视图</value></data>

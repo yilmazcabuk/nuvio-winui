@@ -578,7 +578,7 @@
   <data name="WindowsDisable" xml:space="preserve"><value>تعطيل</value></data>
   <data name="WindowsEnable" xml:space="preserve"><value>تفعيل</value></data>
   <data name="WindowsRepositories" xml:space="preserve"><value>مستودعات المكونات الإضافية</value></data>
-  <data name="WindowsRepositoryHint" xml:space="preserve"><value>افتح المكونات الإضافية من قائمة الملف الشخصي لتثبيت مستودع.</value></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>لتثبيت مستودع، افتح الإعدادات ← المصادر ← الملحقات.</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>تعذّر تحديث الإضافة المحفوظة. تحقق من التخزين المحلي وأعد المحاولة.</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>التطابقات</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>عرض الشبكة</value></data>

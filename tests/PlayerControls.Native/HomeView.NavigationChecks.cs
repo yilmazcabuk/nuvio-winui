@@ -148,6 +148,7 @@ public sealed partial class HomeView
                 query.PlaceholderText == UiStrings.Current[LabelKey.WindowsSearchLibrary] &&
                 host.LibraryEmpty.Visibility == Visibility.Visible && host.BrowseTitles.Visibility == Visibility.Visible,
                 "An empty Library keeps actions and a way to find titles accessible");
+            await CheckLibrarySources();
             host.GoBack();
             Check(!host.CanGoBack && host.active == host.HomeTab, "Back from Library returns to Home");
             host.Full.Focus(FocusState.Programmatic);
@@ -173,12 +174,13 @@ public sealed partial class HomeView
             Check(host.Avatar.FocusState == FocusState.Keyboard && host.Tabs.ActualWidth == desktopTabs,
                 "Keyboard focus on the profile leaves the three navigation tabs still");
             await Invoke(host.Avatar);
+            for (int i = 0; i < 60 && host.Avatar.SettingsItem.ActualWidth == 0; i++) await Task.Delay(25);
             Check(host.Avatar.Flyout.IsOpen && host.Avatar.SettingsItem.ActualWidth > 0,
-                "Opening the profile menu exposes Settings");
+                $"Opening the profile menu exposes Settings (open {host.Avatar.Flyout.IsOpen}, row width {host.Avatar.SettingsItem.ActualWidth})");
             foreach (var item in ((MenuFlyout)host.Avatar.Flyout).Items.OfType<MenuFlyoutItem>()
                          .Where(item => item.IsEnabled && item.Visibility == Visibility.Visible))
                 DesignGallery.CheckHover(item, $"Profile menu {item.Name}", Check);
-            await CheckProfileSources();
+            await CheckProfileMenu();
             var settingsPeer = new MenuFlyoutItemAutomationPeer(host.Avatar.SettingsItem);
             ((IInvokeProvider)settingsPeer.GetPattern(PatternInterface.Invoke)).Invoke();
             await Settle();
@@ -234,6 +236,7 @@ public sealed partial class HomeView
                 $"Sidebar preference takes effect in place ({host.Navigation.ActualWidth})");
             CheckFullscreen();
             CheckNavigationHovers("Sidebar");
+            await CheckSettingsSources(caption);
             Check(host.HomeTab.Focus(FocusState.Keyboard) && host.HomeTab.FocusState == FocusState.Keyboard &&
                 host.HomeTab.UseSystemFocusVisuals && MarkerAligned(),
                 "Keyboard focus stays distinct from the borderless selection");
@@ -293,21 +296,58 @@ public sealed partial class HomeView
             host.SelectionMarker.ActualWidth == host.active.ActualWidth &&
             host.SelectionMarker.ActualHeight == host.active.ActualHeight;
 
-        async Task CheckProfileSources()
+        async Task CheckSettingsSources(TitleBarLayout caption)
+        {
+            var requests = new List<string>();
+            host.ProviderRequested += () => requests.Add("Provider");
+            host.PluginsRequested += () => requests.Add("Plugins");
+            host.ServersRequested += () => requests.Add("Servers");
+            foreach (var name in new[] { "Provider", "Plugins", "Servers" })
+            {
+                await Invoke(host.SidebarSettings);
+                var settings = caption.DialogSearch?.Page as SettingsDialog
+                    ?? throw new InvalidOperationException("Sidebar Settings did not open.");
+                settings.Search(UiStrings.Current[LabelKey.ComposePlayerSources]);
+                var action = (Button)settings.FindName(name);
+                Check(action.Visibility == Visibility.Visible && new ButtonAutomationPeer(action).GetName() == (string)action.Content,
+                    $"Sources search exposes the localized {name} command");
+                await Invoke(action);
+                await host.DialogClosed.WaitAsync(TimeSpan.FromSeconds(5));
+                Check(requests is [var requested] && requested == name && caption.DialogSearch == null,
+                    $"Settings closes and opens {name} once");
+                requests.Clear();
+            }
+        }
+
+        async Task CheckProfileMenu()
         {
             var menu = (MenuFlyout)host.Avatar.Flyout;
             var visible = menu.Items.Where(item => item.Visibility == Visibility.Visible).ToArray();
-            Check(visible is [MenuFlyoutItem { Name: "TopSettings" }, MenuFlyoutItem { Name: "WindowsLink" },
-                MenuFlyoutItem { Name: "UpdatesLink" }, MenuFlyoutSeparator, MenuFlyoutItem { Name: "CalendarLink" },
-                MenuFlyoutItem { Name: "DownloadsLink" }, MenuFlyoutSubItem, MenuFlyoutSeparator, MenuFlyoutItem { Name: "SignOut" }]
+            Check(visible is [MenuFlyoutItem { Name: "ProfileHeader", IsEnabled: false, IsTabStop: false },
+                MenuFlyoutSeparator, MenuFlyoutItem { Name: "CalendarLink" }, MenuFlyoutItem { Name: "DownloadsLink" },
+                MenuFlyoutItem { Name: "CloudLink" }, MenuFlyoutSeparator, MenuFlyoutItem { Name: "SettingsLink" },
+                MenuFlyoutItem { Name: "SignOut" }] && ((MenuFlyoutItem)visible[0]).Text == model.ProfileName
                 && ((MenuFlyoutItem)visible[^1]).Text == UiStrings.Current[LabelKey.WindowsBackToSignIn],
-                "Guest Profile groups settings, media and account actions without unavailable options");
-            var sources = visible.OfType<MenuFlyoutSubItem>().Single();
+                "Guest Profile shows the current identity, media shortcuts, Settings and Back to sign in");
+            var requests = 0;
+            host.CloudRequested += () => requests++;
+            new MenuFlyoutItemAutomationPeer((MenuFlyoutItem)visible[4]).Invoke();
+            await Settle();
+            Check(requests == 1 && !menu.IsOpen, "Cloud library opens directly from Profile");
+            await Invoke(host.Avatar);
+        }
+
+        async Task CheckLibrarySources()
+        {
+            var more = (Button)host.LibraryTools.FindName("More");
+            await Invoke(more);
+            var menu = (MenuFlyout)more.Flyout;
+            var sources = menu.Items.OfType<MenuFlyoutSubItem>().Single();
             var expected = new[] { LabelKey.ComposeSettingsPageAddons, LabelKey.ComposeSettingsPagePlugins,
                 LabelKey.ComposeSettingsPageMediaServers, LabelKey.SettingsDebridCloudLibrary };
             Check(sources.Text == UiStrings.Current[LabelKey.ComposePlayerSources] &&
                 sources.Items.Cast<MenuFlyoutItem>().Select(item => item.Text).SequenceEqual(expected.Select(key => UiStrings.Current[key])),
-                "Profile groups Add-ons, Plugins, Media servers and Cloud library under Sources");
+                "Library keeps Add-ons, Plugins, Media servers and Cloud library under Sources");
             var peer = FrameworkElementAutomationPeer.CreatePeerForElement(sources);
             ((IExpandCollapseProvider)peer.GetPattern(PatternInterface.ExpandCollapse)).Expand();
             await Settle();
@@ -317,8 +357,7 @@ public sealed partial class HomeView
             host.ProviderRequested += () => requests++;
             new MenuFlyoutItemAutomationPeer((MenuFlyoutItem)sources.Items[0]).Invoke();
             await Settle();
-            Check(requests == 1 && !menu.IsOpen, "Add-ons closes Profile and requests the provider editor once");
-            await Invoke(host.Avatar);
+            Check(requests == 1 && !menu.IsOpen, "Add-ons closes the Library menu and requests the provider editor once");
         }
 
         void CheckNavigationHovers(string layout)

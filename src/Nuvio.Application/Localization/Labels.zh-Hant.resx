@@ -570,7 +570,7 @@
   <data name="WindowsDisable" xml:space="preserve"><value>停用</value></data>
   <data name="WindowsEnable" xml:space="preserve"><value>啟用</value></data>
   <data name="WindowsRepositories" xml:space="preserve"><value>外掛程式存放庫</value></data>
-  <data name="WindowsRepositoryHint" xml:space="preserve"><value>從個人檔案選單開啟「外掛程式」即可安裝存放庫。</value></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>若要安裝存放庫，請開啟「設定 → 來源 → 外掛」。</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>無法更新已儲存的附加元件。請檢查本機儲存空間後再試一次。</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>符合次數</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>格狀檢視</value></data>

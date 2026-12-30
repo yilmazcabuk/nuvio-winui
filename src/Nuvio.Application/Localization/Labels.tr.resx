@@ -570,7 +570,7 @@
   <data name="WindowsDisable" xml:space="preserve"><value>Devre dışı bırak</value></data>
   <data name="WindowsEnable" xml:space="preserve"><value>Etkinleştir</value></data>
   <data name="WindowsRepositories" xml:space="preserve"><value>Eklenti depoları</value></data>
-  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Bir depo kurmak için profil menüsünden Eklentiler’i açın.</value></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Bir depo kurmak için Ayarlar → Kaynaklar → Pluginler yolunu izleyin.</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>Kayıtlı eklenti güncellenemedi. Yerel depolamayı kontrol edip yeniden deneyin.</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Eşleşme sayısı</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>Izgara görünümü</value></data>

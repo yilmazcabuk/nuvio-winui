@@ -572,7 +572,7 @@
   <data name="WindowsDisable" xml:space="preserve"><value>Desativar</value></data>
   <data name="WindowsEnable" xml:space="preserve"><value>Ativar</value></data>
   <data name="WindowsRepositories" xml:space="preserve"><value>Repositórios de plugins</value></data>
-  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Abra Plugins no menu do perfil para instalar um repositório.</value></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Para instalar um repositório, abra Definições → Fontes → Plugins.</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>Não foi possível atualizar o suplemento guardado. Verifique o armazenamento local e tente de novo.</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Correspondências</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>Vista em grelha</value></data>

@@ -131,7 +131,7 @@
                         <TextBlock x:Name="OpenLabel" Text="{loc:Label Key=WindowsOpenVideo}" MaxWidth="156" TextTrimming="CharacterEllipsis"/>
                     </StackPanel>
                 </Button>
-                <Button Style="{StaticResource IconButton}"
+                <Button x:Name="More" Style="{StaticResource IconButton}"
                         ToolTipService.ToolTip="{loc:Label Key=DetailsActionsMenuLabel}" AutomationProperties.Name="{loc:Label Key=DetailsActionsMenuLabel}"
                         AutomationProperties.AutomationId="LibraryMore">
                     <FontIcon Glyph="&#xE712;" FontSize="18"/>
@@ -142,8 +142,17 @@
                             <MenuFlyoutItem x:Name="Calendar" Text="{loc:Label Key=CalendarTitle}"
                                             AutomationProperties.AutomationId="LibraryCalendar" Icon="Calendar" Style="{StaticResource CompactMenuItem}"/>
                             <MenuFlyoutSeparator Style="{StaticResource CompactMenuSeparator}"/>
-                            <MenuFlyoutSubItem x:Name="Sources" Style="{StaticResource CompactSubMenu}" Icon="Library"
-                                               Text="{loc:Label Key=ComposePlayerSources}" AutomationProperties.AutomationId="LibrarySources"/>
+                            <MenuFlyoutSubItem Style="{StaticResource CompactSubMenu}" Icon="Library"
+                                               Text="{loc:Label Key=ComposePlayerSources}" AutomationProperties.AutomationId="LibrarySources">
+                                <MenuFlyoutItem x:Name="Providers" Style="{StaticResource CompactMenuItem}" Icon="Add"
+                                                Text="{loc:Label Key=ComposeSettingsPageAddons}" AutomationProperties.AutomationId="ProvidersLink"/>
+                                <MenuFlyoutItem x:Name="Plugins" Style="{StaticResource CompactMenuItem}" Icon="AllApps"
+                                                Text="{loc:Label Key=ComposeSettingsPagePlugins}" AutomationProperties.AutomationId="PluginsLink"/>
+                                <MenuFlyoutItem x:Name="Servers" Style="{StaticResource CompactMenuItem}" Icon="Remote"
+                                                Text="{loc:Label Key=ComposeSettingsPageMediaServers}" AutomationProperties.AutomationId="ServersLink"/>
+                                <MenuFlyoutItem x:Name="Cloud" Style="{StaticResource CompactMenuItem}" Icon="World"
+                                                Text="{loc:Label Key=SettingsDebridCloudLibrary}" AutomationProperties.AutomationId="CloudLink"/>
+                            </MenuFlyoutSubItem>
                         </MenuFlyout>
                     </Button.Flyout>
                 </Button>

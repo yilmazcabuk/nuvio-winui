@@ -570,7 +570,7 @@
   <data name="WindowsDisable" xml:space="preserve"><value>Απενεργοποίηση</value></data>
   <data name="WindowsEnable" xml:space="preserve"><value>Ενεργοποίηση</value></data>
   <data name="WindowsRepositories" xml:space="preserve"><value>Αποθετήρια προσθηκών</value></data>
-  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Ανοίξτε τις προσθήκες από το μενού προφίλ για να εγκαταστήσετε ένα αποθετήριο.</value></data>
+  <data name="WindowsRepositoryHint" xml:space="preserve"><value>Για να εγκαταστήσετε ένα αποθετήριο, ανοίξτε τη διαδρομή «Ρυθμίσεις → Πηγές → Αποθετήρια πρόσθετων».</value></data>
   <data name="WindowsAddonError" xml:space="preserve"><value>Αδυναμία ενημέρωσης του αποθηκευμένου πρόσθετου. Ελέγξτε τον τοπικό χώρο αποθήκευσης και δοκιμάστε ξανά.</value></data>
   <data name="WindowsTimingMatches" xml:space="preserve"><value>Αντιστοιχίσεις</value></data>
   <data name="WindowsGridView" xml:space="preserve"><value>Προβολή πλέγματος</value></data>
