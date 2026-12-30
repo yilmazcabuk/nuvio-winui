@@ -4,7 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:loc="using:Nuvio.Desktop.Localization"
     xmlns:art="using:Nuvio.Desktop.Artwork"
-    Width="48" Height="48" Padding="0" CornerRadius="24"
+    Width="48" Height="48" Padding="0" CornerRadius="24" FocusVisualMargin="0"
     Style="{StaticResource SubtleAction}" ToolTipService.ToolTip="{Binding ProfileMenuLabel}"
     AutomationProperties.Name="{Binding ProfileMenuLabel}" AutomationProperties.AutomationId="ProfileMenu">
     <Button.Resources>

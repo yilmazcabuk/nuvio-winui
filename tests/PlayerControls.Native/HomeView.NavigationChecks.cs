@@ -236,6 +236,7 @@ public sealed partial class HomeView
                 $"Sidebar preference takes effect in place ({host.Navigation.ActualWidth})");
             CheckFullscreen();
             CheckNavigationHovers("Sidebar");
+            await CheckSettingsFocus(caption);
             await CheckSettingsSources(caption);
             Check(host.HomeTab.Focus(FocusState.Keyboard) && host.HomeTab.FocusState == FocusState.Keyboard &&
                 host.HomeTab.UseSystemFocusVisuals && MarkerAligned(),
@@ -295,6 +296,31 @@ public sealed partial class HomeView
             Math.Abs(Center(host.SelectionMarker).X - Center(host.active).X) <= 1 &&
             host.SelectionMarker.ActualWidth == host.active.ActualWidth &&
             host.SelectionMarker.ActualHeight == host.active.ActualHeight;
+
+        async Task CheckSettingsFocus(TitleBarLayout caption)
+        {
+            foreach (var opener in new Button[] { host.SidebarSettings, host.Avatar })
+            foreach (var input in new[] { FocusState.Pointer, FocusState.Keyboard })
+            {
+                opener.Focus(input);
+                await Invoke(opener);
+                if (opener == host.Avatar)
+                {
+                    host.Avatar.SettingsItem.Focus(input);
+                    new MenuFlyoutItemAutomationPeer(host.Avatar.SettingsItem).Invoke();
+                    await Settle();
+                }
+                var settings = caption.DialogSearch?.Page as SettingsDialog
+                    ?? throw new InvalidOperationException("Settings did not open for focus checks.");
+                // Match keyboard dismissal after interacting with a Settings control.
+                DialogPresentation.Part(settings, "CloseButton")!.Focus(FocusState.Keyboard);
+                settings.Hide();
+                await host.DialogClosed.WaitAsync(TimeSpan.FromSeconds(5));
+                await Settle();
+                Check(opener.FocusState == input && opener.UseSystemFocusVisuals && !host.Avatar.Flyout.IsOpen,
+                    $"Dismissing Settings restores {input} focus to {(opener == host.Avatar ? "Profile" : "the sidebar")} (got {opener.FocusState})");
+            }
+        }
 
         async Task CheckSettingsSources(TitleBarLayout caption)
         {

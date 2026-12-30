@@ -494,6 +494,9 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
     internal async void Settings(object sender, RoutedEventArgs args)
     {
         if (settingsOpen || model.Lifetime.IsCancellationRequested) return;
+        // Escape changes WinUI's last input to keyboard even when Settings was clicked.
+        // Remember the opening interaction before the menu and its focus disappear.
+        var focus = sender is Control { FocusState: FocusState.Keyboard } ? FocusState.Keyboard : FocusState.Pointer;
         StopPreview();
         DismissResume();
         settingsOpen = true;
@@ -514,6 +517,11 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
                     model.Settings.HasPendingChanges) model.RequestSync(ProfileResources.Preferences);
                 switch (dialog.Destination)
                 {
+                    case SettingsDestination.None:
+                        // The sidebar may have been replaced by the top bar on Save.
+                        var opener = ReferenceEquals(sender, SidebarSettings) && UsesSidebar ? SidebarSettings : Avatar;
+                        if (opener.IsLoaded && opener.IsEnabled) opener.Focus(focus);
+                        break;
                     case SettingsDestination.Windows when WindowsFromSettings != null:
                         await WindowsFromSettings(dialog.DeviceTarget);
                         continue;
