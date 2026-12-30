@@ -1,5 +1,10 @@
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
+using Microsoft.UI.Xaml.Automation.Provider;
+using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media.Imaging;
 using Nuvio.Application.Localization;
 using Nuvio.Application.Party;
 using Nuvio.Application.Profiles;
@@ -7,6 +12,7 @@ using Nuvio.Application.Servers;
 using Nuvio.Domain.Party;
 using Nuvio.Domain.Playback;
 using Nuvio.Domain.Servers;
+using global::Windows.System;
 
 namespace Nuvio.Desktop.Player
 {
@@ -16,20 +22,44 @@ namespace Nuvio.Desktop.Player
         {
             var remote = new HostFixture();
             var service = new PartyService(remote, new("host", 1, "Host", false), TimeProvider.System,
-                _ => { }, _ => Task.CompletedTask);
+                _ => { }, _ => Task.CompletedTask, () => remote.Audio);
             var item = new PlaybackSession(1, "movie", "movie", "Fixture") { IsCatalog = true };
+            await CheckInvitationAsync(item, media, results);
             EnableParty(service, item);
-            await party!.CreateAsync();
+            ShowParty(WatchParty, new());
+            UpdateLayout();
+            if (partyPanel?.FindName("CreateRoom") is not Button create)
+                throw new InvalidOperationException("The player did not offer to host a party.");
+            var peer = new ButtonAutomationPeer(create);
+            ((IInvokeProvider)peer.GetPattern(PatternInterface.Invoke)).Invoke();
+            for (int i = 0; i < 100 && party!.Snapshot == null; i++) await Task.Delay(25);
+            if (party?.Snapshot?.IsHost != true) throw new InvalidOperationException("The party did not start.");
             foreach (var end in new[] { false, true })
             {
-                ShowParty(WatchParty, new());
+                if (!PartyOpen) ShowParty(PartyStatus, new());
                 for (int i = 0; i < 100 && partyPanel?.IsLoaded != true; i++) await Task.Delay(25);
                 if (partyPanel?.IsLoaded != true) throw new InvalidOperationException("Watch party did not open.");
-                if (!end) DesignGallery.CheckHovers(partyPanel, "Watch party", results);
+                if (!end)
+                {
+                    DesignGallery.CheckHovers(partyPanel, "Watch party", results);
+                    await CheckPartyDockAsync(remote, results);
+                }
                 partyPanel.StartConfirmation(end);
-                partyDialog!.Hide();
-                for (int i = 0; i < 100 && partyDialog != null; i++) await Task.Delay(25);
-                if (partyDialog != null) throw new InvalidOperationException("Watch party did not close.");
+                if (end)
+                {
+                    IsFullscreen = true;
+                    RouteKey(VirtualKey.Escape);
+                    if (!PartyOpen || !IsFullscreen) throw new InvalidOperationException("Escape skipped the confirmation.");
+                    RouteKey(VirtualKey.GamepadB);
+                    if (!IsFullscreen) throw new InvalidOperationException("Closing the party left fullscreen.");
+                    IsFullscreen = false;
+                }
+                else DismissParty(ClosePartyDock, new());
+                UpdateLayout();
+                if (PartyOpen || Math.Abs(PlayerStage.ActualWidth - ActualWidth) > 1 ||
+                    PartyStatus.Visibility != Visibility.Visible || PartyChat.Visibility != Visibility.Visible ||
+                    PartyCount.Text != "2" || !AutomationProperties.GetName(PartyStatus).Contains("2"))
+                    throw new InvalidOperationException("The compact party controls did not replace the dock.");
                 int before = remote.Changes;
                 TryPartyControl(paused: true);
                 TryPartyControl(position: 12000);
@@ -40,9 +70,12 @@ namespace Nuvio.Desktop.Player
             }
             results.Add("Closing a room or guest confirmation preserves host pause, seek and play");
             results.Add("Guest selection follows member IDs and older messages keep their reading position");
+            await CheckPartyVoiceAsync(results);
 
             var original = party;
             var suspended = TakeParty() ?? throw new InvalidOperationException("Switching sources dropped the party.");
+            if (original.Voice != null || PartyContent.Child != null)
+                throw new InvalidOperationException("The old player kept the voice channel or a parented party panel.");
             using var next = new MediaFixture();
             var replacement = new PlayerView(next, "Another source");
             try
@@ -69,15 +102,221 @@ namespace Nuvio.Desktop.Player
             results.Add("Switching sources and retrying a failed player preserve the host, heartbeat and room position");
         }
 
-        private sealed class HostFixture : IPartyRemote
+        private async Task CheckInvitationAsync(PlaybackSession item, MediaFixture media, List<string> results)
         {
+            var original = media.Snapshot;
+            foreach (bool full in new[] { true, false })
+            {
+                var remote = new HostFixture(PartyMedia.From(item));
+                var service = new PartyService(remote, new("guest", 1, "Guest", false), TimeProvider.System,
+                    _ => { }, _ => Task.CompletedTask);
+                media.Snapshot = original with { IsReady = false, IsPaused = true };
+                EnableParty(service, item);
+                var preview = remote.CreateInvitation();
+                JoinPartyWhenReady(preview);
+                RenderFrame(Environment.TickCount64);
+                TogglePlayback();
+                if (remote.Previews != 0 || PendingPartyPreview != preview || !media.Snapshot.IsPaused)
+                    throw new InvalidOperationException("An invitation started before the player was ready.");
+                media.Snapshot = media.Snapshot with { IsReady = true };
+                RenderFrame(Environment.TickCount64);
+                RenderFrame(Environment.TickCount64);
+                SeekTo(12);
+                if (remote.Previews != 1 || !media.Snapshot.IsPaused || PendingPartyPreview != preview || _seekAt != 0 ||
+                    SeekSlider.IsEnabled || CanBoost)
+                    throw new InvalidOperationException("The player did not wait for a single room revalidation.");
+                remote.Verified.SetResult(full ? preview with { Members = 6 } : preview);
+                for (int i = 0; i < 100 && PendingPartyPreview != null; i++) await Task.Delay(20);
+                RenderFrame(Environment.TickCount64);
+                if (PendingPartyPreview != null || Opening.Visibility != Visibility.Collapsed || !SeekSlider.IsEnabled ||
+                    partyPanel == null || PartyOpen != full || media.Snapshot.IsPaused != full)
+                    throw new InvalidOperationException("An invitation did not show a failure or follow the host.");
+                if (full)
+                {
+                    if (party!.Snapshot != null || partyPanel.FindName("Notice") is not FrameworkElement { Visibility: Visibility.Visible })
+                        throw new InvalidOperationException("A full room did not explain why joining failed.");
+                    await CapturePartyAsync("full");
+                }
+                else if (party!.Snapshot?.IsHost != false || !partyPanel.HeartbeatActive || media.Snapshot.Position.TotalSeconds < 72)
+                    throw new InvalidOperationException("Invitation did not seek to host playback as a guest.");
+                CloseParty();
+            }
+            media.Snapshot = original;
+            RenderFrame(Environment.TickCount64);
+            results.Add("Invitations wait for playback readiness, recheck room capacity, expose errors and sync before playback");
+        }
+
+        private async Task CheckPartyDockAsync(HostFixture remote, List<string> results)
+        {
+            Width = 1160;
+            Height = 660;
+            UpdateLayout();
+            if (MenuOpen || PlayerStage.ActualWidth < 500 || PartyDock.ActualWidth < 320 ||
+                Math.Abs(PlayerStage.ActualWidth + PartyDock.ActualWidth - ActualWidth) > 1 ||
+                Captions.MaxWidth > PlayerStage.ActualWidth || PlayerStage.ActualHeight != PartyDock.ActualHeight)
+                throw new InvalidOperationException("The sidebar did not reserve video and caption space.");
+            await CapturePartyAsync("dock");
+            Width = 480;
+            UpdateLayout();
+            if (PlayerStage.ActualHeight < 200 || Math.Abs(PlayerStage.ActualHeight + PartyDock.ActualHeight - ActualHeight) > 1)
+                throw new InvalidOperationException("The narrow watch party did not fit below the video.");
+            await CapturePartyAsync("stacked");
+            Width = 380;
+            Height = 338;
+            UpdateLayout();
+            if (PartyShade.Visibility != Visibility.Visible || PartyDock.ActualWidth > ActualWidth || !PartyHasFocus())
+                throw new InvalidOperationException("The smallest player did not contain its dismissible party pane.");
+            await CapturePartyAsync("small");
+            DismissParty(ClosePartyDock, new());
+            Width = 1160;
+            Height = 660;
+            remote.IncludeMessages = true;
+            await party!.RefreshAsync();
+            TryPartyControl(paused: false);
+            UpdateLayout();
+            if (UnreadBadge.Visibility != Visibility.Visible || UnreadCount.Text != "2" ||
+                !AutomationProperties.GetName(PartyChat).Contains(UiStrings.Current[LabelKey.PartyChatNewMessages]))
+                throw new InvalidOperationException("The collapsed chat did not announce new messages.");
+            await CapturePartyAsync("closed");
+            if (PartyBar.ActualWidth + Header.ActualWidth > ActualWidth - 2 * Header.Margin.Right)
+                throw new InvalidOperationException("Compact watch party controls overlap the player header.");
+            DesignGallery.CheckHovers(PartyBar, "Compact watch party", results);
+            PartyChat.Focus(FocusState.Keyboard);
+            ShowParty(PartyChat, new());
+            UpdateLayout();
+            for (int i = 0; i < 100 && UnreadBadge.Visibility == Visibility.Visible; i++) await Task.Delay(20);
+            if (UnreadBadge.Visibility == Visibility.Visible) throw new InvalidOperationException("Opening the latest chat kept it unread.");
+            await CapturePartyAsync("chat");
+            if (!PartyHasFocus() || FocusManager.GetFocusedElement(XamlRoot) is not TextBox { Name: "Message" } ||
+                RouteKey(VirtualKey.Space) || RouteKey(VirtualKey.F) ||
+                RouteKey(VirtualKey.K) || RouteKey(VirtualKey.Left) || RouteKey(VirtualKey.Number3))
+                throw new InvalidOperationException("The player consumed typing or navigation in the party sidebar.");
+            _overlay.Hover = false;
+            RefreshOverlays(_player.Snapshot, Environment.TickCount64 + 4000);
+            if (!PartyHasFocus() || Chrome.IsHitTestVisible)
+                throw new InvalidOperationException("Idle playback stole focus from the party or pinned player controls.");
+            RouteKey(VirtualKey.Escape);
+            if (PartyOpen || !ReferenceEquals(FocusManager.GetFocusedElement(XamlRoot), PartyChat))
+                throw new InvalidOperationException("Escape did not restore focus to the chat shortcut.");
+            ShowParty(PartyStatus, new());
+            var people = new ButtonAutomationPeer((Button)partyPanel!.FindName("PeopleTab"));
+            ((IInvokeProvider)people.GetPattern(PatternInterface.Invoke)).Invoke();
+            await Task.Delay(80);
+            if (partyPanel.FindName("PeoplePage") is not FrameworkElement { Visibility: Visibility.Visible })
+                throw new InvalidOperationException("The people tab did not show the room.");
+            await CapturePartyAsync("people");
+            Focus(FocusState.Programmatic);
+            if (!RouteKey(VirtualKey.K) || !PartyOpen)
+                throw new InvalidOperationException("The dock blocked the player's keyboard controls.");
+            RouteKey(VirtualKey.K);
+            results.Add("Watch party adapts beside or below video and preserves caption width, keyboard focus and player shortcuts");
+        }
+
+        private async Task CheckPartyVoiceAsync(List<string> results)
+        {
+            async Task InvokeVoiceAsync(string name)
+            {
+                var peer = new ButtonAutomationPeer((Button)partyPanel!.FindName(name));
+                ((IInvokeProvider)peer.GetPattern(PatternInterface.Invoke)).Invoke();
+                await Task.Delay(80);
+            }
+            if (PartyVoice.Visibility != Visibility.Visible) throw new InvalidOperationException("Missing voice shortcut.");
+            ShowParty(PartyVoice, new());
+            UpdateLayout();
+            await InvokeVoiceAsync("JoinVoice");
+            if (party?.Voice is not { Connected: true, Muted: true } || LiveMic.Visibility == Visibility.Visible)
+                throw new InvalidOperationException("Joining voice did not start muted.");
+            var roster = (StackPanel)partyPanel!.FindName("VoiceRoster");
+            var labels = roster.Children.OfType<Grid>().SelectMany(row => row.Children.OfType<StackPanel>())
+                .SelectMany(info => info.Children.OfType<TextBlock>()).Select(text => text.Text).ToArray();
+            if (roster.Children.Count != 2 || !labels.Contains(UiStrings.Current[LabelKey.PartySpeaking]) ||
+                !labels.Contains(UiStrings.Current[LabelKey.ComposePlayerMuted]))
+                throw new InvalidOperationException("The voice roster did not show a muted host and speaking guest.");
+            await CapturePartyAsync("voice");
+            await InvokeVoiceAsync("Mic");
+            if (party.Voice.Muted || LiveMic.Visibility != Visibility.Visible)
+                throw new InvalidOperationException("An active microphone has no mute shortcut.");
+            ToggleCompact();
+            var exit = UiStrings.Current[LabelKey.WindowsExitPip];
+            for (int i = 0; i < 80 && AutomationProperties.GetName(PictureInPicture) != exit; i++) await Task.Delay(25);
+            Width = 320;
+            Height = 220;
+            UpdateLayout();
+            if (!_compact || PartyOpen || PartyStatus.Visibility == Visibility.Visible ||
+                PartyBar.ActualWidth + Header.ActualWidth + 16 > ActualWidth || LiveMic.Visibility != Visibility.Visible)
+                throw new InvalidOperationException("Picture in picture failed to reserve space for the live microphone.");
+            await CapturePartyAsync("pip");
+            LockControls(LockPlayer, new());
+            MutePartyMic(LiveMic, new());
+            for (int i = 0; i < 80 && LiveMic.Visibility == Visibility.Visible; i++) await Task.Delay(25);
+            if (!party.Voice.Muted || LiveMic.Visibility == Visibility.Visible)
+                throw new InvalidOperationException("Locked picture in picture blocked muting the microphone.");
+            UnlockControls();
+            ToggleCompact();
+            Width = 1160;
+            Height = 660;
+            for (int i = 0; i < 80 && AutomationProperties.GetName(PictureInPicture) == exit; i++) await Task.Delay(25);
+            UpdateLayout();
+            if (PartyOpen || PartyVoice.Visibility != Visibility.Visible ||
+                !AutomationProperties.GetName(PartyVoice).Contains(UiStrings.Current[LabelKey.ComposePlayerMuted]))
+                throw new InvalidOperationException($"Leaving picture in picture lost the muted voice indicator ({_compact}, {PlayerStage.ActualWidth}, {PartyVoice.Visibility}, {AutomationProperties.GetName(PartyVoice)}).");
+            await CapturePartyAsync("muted");
+            results.Add("The voice roster distinguishes a speaking guest from the muted host");
+            results.Add("Voice starts muted and a live microphone stays accessible through picture in picture and lock");
+        }
+
+        private async Task CapturePartyAsync(string name)
+        {
+            if (Environment.GetEnvironmentVariable("NUVIO_CAPTURE_PARTY") != "1") return;
+            await Task.Delay(320);
+            var bitmap = new RenderTargetBitmap();
+            await bitmap.RenderAsync(this, (int)ActualWidth, (int)ActualHeight);
+            await Integration.UpdatesDialog.SaveImage(bitmap,
+                Path.Combine(AppContext.BaseDirectory, $"party-{UiStrings.Current.Locale}-{name}.png"));
+        }
+
+        private sealed class SilentVoice : IVoiceChannel, IPartyAudio
+        {
+            public VoicePacket? Roster { get; set; }
+            public void Dispose() { }
+            public void Play(Guid member, byte[] pcm) { }
+            public void Silence() { }
+            public Task SendAsync(byte[] pcm, CancellationToken ct) => throw new NotSupportedException();
+            public Task StateAsync(bool muted, bool deafened, bool speaking, CancellationToken ct) => Task.CompletedTask;
+            public Task<VoicePacket> ReceiveAsync(CancellationToken ct)
+            {
+                if (Roster is not { } first) return new TaskCompletionSource<VoicePacket>().Task.WaitAsync(ct);
+                Roster = null;
+                return Task.FromResult(first);
+            }
+            public async IAsyncEnumerable<byte[]> CaptureAsync([System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct)
+            {
+                await Task.Delay(Timeout.Infinite, ct);
+                yield break;
+            }
+        }
+
+        private sealed class HostFixture(PartyMedia? invitation = null) : IPartyRemote, IPartyVoiceRemote
+        {
+            private readonly bool guest = invitation != null;
             private readonly Guid id = Guid.NewGuid();
             private readonly PartyMember[] members = [new(Guid.NewGuid(), "Host"), new(Guid.NewGuid(), "Guest")];
-            private PartyMedia? media;
+            private PartyMedia? media = invitation;
             private PartyPlayback? playback;
             public bool PartiesEnabled => true;
-            public bool VoiceEnabled => false;
+            public bool VoiceEnabled => true;
+            public SilentVoice Audio { get; } = new();
+            public Task<IVoiceChannel> ConnectVoiceAsync(Guid room, Guid seat, CancellationToken ct)
+            {
+                Audio.Roster = new(seat, Members: members.Select(member =>
+                    new VoiceMember(member.Id, member.DisplayName, member.Id == seat, false, member.Id != seat)).ToArray());
+                return Task.FromResult<IVoiceChannel>(Audio);
+            }
             public int Changes { get; private set; }
+            public int Previews { get; private set; }
+            public bool IncludeMessages { get; set; }
+            public PartyPreview CreateInvitation() => new(media, members[0], 1, 6) { Code = "ABC234" };
+            public TaskCompletionSource<PartyPreview> Verified { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
             public Task<long> ClockAsync(CancellationToken ct) => Task.FromResult(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
             public Task<PartySnapshot> UpdateRoomAsync(RoomRequest request, CancellationToken ct)
             {
@@ -85,13 +324,25 @@ namespace Nuvio.Desktop.Player
                 if (request.Action == RoomAction.ChangePlayback) Changes++;
                 media ??= request.Media!;
                 playback = request.Playback ?? playback;
+                if (request.Action == RoomAction.Join)
+                    playback = new(1, false, 72000, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), MediaKey: media.Key);
                 var room = new PartyRoom(id, "ABC234", members[0].Id, true, media, playback, 6);
-                return Task.FromResult(new PartySnapshot(room, members, members[0].Id, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()));
+                var seat = guest ? members[1].Id : members[0].Id;
+                return Task.FromResult(new PartySnapshot(room, members, seat, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()));
             }
 
-            public Task<PartyPreview> PreviewAsync(string code, CancellationToken ct) => throw new NotSupportedException();
+            public Task<PartyPreview> PreviewAsync(string code, CancellationToken ct)
+            {
+                Previews++;
+                return Verified.Task.WaitAsync(ct);
+            }
             public Task<PartyMessage[]> MessagesAsync(Guid room, string device, long after, CancellationToken ct) =>
-                Task.FromResult(Array.Empty<PartyMessage>());
+                Task.FromResult<PartyMessage[]>(!IncludeMessages || after != 0 ? [] :
+                [
+                    new(101, members[1].Id, "Guest", "Ready for the next episode?", DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), false),
+                    new(102, members[0].Id, "Host", "Yes, I just found my headphones.", DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), true),
+                    new(103, members[1].Id, "Guest", "Great!", DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), false)
+                ]);
             public Task<PartyMessage> SendMessageAsync(Guid room, string device, string text, Guid clientId, CancellationToken ct) =>
                 throw new NotSupportedException();
         }
@@ -107,6 +358,8 @@ namespace Nuvio.Desktop.Party
         internal void StartConfirmation(bool end)
         {
             Render();
+            SelectTab(SettingsTab);
+            UpdateLayout();
             if (!end)
             {
                 var guest = guests.Single();
@@ -117,7 +370,7 @@ namespace Nuvio.Desktop.Party
                 if (Guests.SelectedIndex != 0) throw new InvalidOperationException("Reordering lost the selected guest.");
                 Remove(RemoveMember, new());
                 if (pendingGuest != guest.Id || !ReferenceEquals(FocusManager.GetFocusedElement(XamlRoot), CancelButton))
-                    throw new InvalidOperationException("Removing a guest should capture the ID and focus Cancel.");
+                    throw new InvalidOperationException($"Removing a guest should capture the ID and focus Cancel. ID match {pendingGuest == guest.Id}, focus {(FocusManager.GetFocusedElement(XamlRoot) as FrameworkElement)?.Name}");
                 CancelConfirmation();
                 if (!ReferenceEquals(FocusManager.GetFocusedElement(XamlRoot), RemoveMember))
                     throw new InvalidOperationException("Cancel did not return focus to Remove.");
@@ -127,14 +380,25 @@ namespace Nuvio.Desktop.Party
                     throw new InvalidOperationException("Another guest was targeted after a departure.");
                 UpdateGuests([]);
                 Render();
-                Chat.Text = string.Join("\n", Enumerable.Range(1, 50));
+                OpenChat();
+                var messages = Enumerable.Range(1, 50).Select(i =>
+                    new PartyMessage(i, guest.Id, guest.DisplayName, $"Message {i}", joinedAt + i, false)).ToArray();
+                UpdateChat(messages);
                 ChatScroll.UpdateLayout();
                 ChatScroll.ChangeView(null, 0, null, disableAnimation: true);
-                UpdateChat(Chat.Text + "\n51");
-                if (Unread.Visibility != Visibility.Visible || ChatScroll.VerticalOffset != 0)
+                UpdateChat([.. messages, messages[0] with { Id = 51 }]);
+                if (Unread.Visibility != Visibility.Visible || UnreadCount != 1 || ChatScroll.VerticalOffset != 0)
                     throw new InvalidOperationException("Chat moved while reading old messages.");
                 ShowLatest(Unread, new());
                 if (Unread.Visibility == Visibility.Visible) throw new InvalidOperationException("Unread marker stayed visible.");
+                SetVisible(false);
+                UpdateChat([messages[0] with { Id = 0, SentAt = joinedAt - 1 }, .. messages,
+                    messages[0] with { Id = 51 }, messages[0] with { Id = 52, Mine = true }]);
+                UpdateChat([.. displayed, messages[0] with { Id = 53 }]);
+                if (UnreadCount != 1) throw new InvalidOperationException("Hidden chat must count only new messages from others.");
+                SetVisible(true);
+                SelectTab(SettingsTab);
+                UpdateLayout();
             }
             if (end) End(EndRoom, new());
             else Remove(RemoveMember, new());

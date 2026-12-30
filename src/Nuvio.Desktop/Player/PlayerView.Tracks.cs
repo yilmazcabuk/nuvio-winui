@@ -35,9 +35,9 @@ public sealed partial class PlayerView
     private void ArrangeSubtitleMenu()
     {
         if (_subtitleMenu == null) return;
-        SubtitleCard.Width = Math.Clamp(ActualWidth - 24, 0, 436);
-        SubtitleCard.Margin = new(12, Math.Max(12, (ActualHeight - SubtitleCard.MaxHeight) / 2), 12, 12);
-        _subtitleMenu.Adapt(SubtitleCard.Width, Math.Min(ActualHeight - 26, SubtitleCard.MaxHeight - 2));
+        SubtitleCard.Width = Math.Clamp(PlayerStage.ActualWidth - 24, 0, 436);
+        SubtitleCard.Margin = new(12, Math.Max(12, (PlayerStage.ActualHeight - SubtitleCard.MaxHeight) / 2), 12, 12);
+        _subtitleMenu.Adapt(SubtitleCard.Width, Math.Min(PlayerStage.ActualHeight - 26, SubtitleCard.MaxHeight - 2));
     }
 
     private AlignmentPanel EditTiming(bool secondary)
@@ -157,8 +157,8 @@ public sealed partial class PlayerView
 
     private void ResizeCaptions()
     {
-        PrimaryCaption.FontSize = SecondaryCaption.FontSize = _captionScale * Math.Clamp(ActualHeight / 27, 14, 54);
-        Captions.MaxWidth = Math.Max(0, ActualWidth - 24);
+        PrimaryCaption.FontSize = SecondaryCaption.FontSize = _captionScale * Math.Clamp(PlayerStage.ActualHeight / 27, 14, 54);
+        Captions.MaxWidth = Math.Max(0, PlayerStage.ActualWidth - 24);
     }
 
     private void ApplyPrimaryStyle()

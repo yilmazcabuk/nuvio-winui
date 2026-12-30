@@ -58,17 +58,47 @@ public sealed partial class PartySession : IAsyncDisposable
         await ChangeAsync(new(RoomAction.Create, identity, Media: Media, Playback: state), ct);
     });
 
-    public Task JoinAsync(string input) => RunAsync(async ct =>
+    public async Task<PartyPreview> PreviewAsync(string input)
+    {
+        PartyPreview? result = null;
+        await RunAsync(async ct => result = await ReadPreviewAsync(input, ct));
+        return result!;
+    }
+
+    private async Task<PartyPreview> ReadPreviewAsync(string input, CancellationToken ct)
     {
         if (Snapshot != null) throw new PartyException("Leave this room first.");
         var code = PartySnapshot.ParseCode(input) ?? throw new PartyException("Enter a six-character room code.");
         await verify(ct);
         var preview = await remote.PreviewAsync(code, ct);
+        ct.ThrowIfCancellationRequested();
+        guard(ct);
         ThrowError(preview.Error);
-        if (preview.Media == null || !IsCompanion && preview.Media.Key != Media?.Key)
+        if (preview.Media?.HasCatalogIdentity() != true || preview.MaxMembers is <= 0 or > 100 ||
+            preview.Members <= 0 || preview.Members > preview.MaxMembers ||
+            preview.Host?.Id == Guid.Empty ||
+            preview.Participants is { } people && (people.Length != preview.Members ||
+                people.Any(m => m == null || m.Id == Guid.Empty) ||
+                people.DistinctBy(m => m.Id).Count() != people.Length ||
+                preview.Host != null && !people.Any(m => m.Id == preview.Host.Id)))
+            throw new PartyException("The room could not be verified.");
+        return preview with { Code = code };
+    }
+
+    public Task JoinAsync(string input) => JoinAsync(input, null);
+    public Task JoinAsync(PartyPreview invitation) => JoinAsync(invitation.Code, invitation);
+
+    private Task JoinAsync(string input, PartyPreview? invitation) => RunAsync(async ct =>
+    {
+        // Source selection can outlive the original room. Check both before and after claiming a seat.
+        var preview = await ReadPreviewAsync(input, ct);
+        if (invitation != null && (invitation.Media?.HasCatalogIdentity() != true ||
+            invitation.Media.Key != preview.Media!.Key || invitation.Host?.Id != preview.Host?.Id))
+            throw new PartyException("The room has changed. Check the invitation again.");
+        if (!IsCompanion && (preview.Media!.Key != Media?.Key || player?.Snapshot is not { IsReady: true, Error: null }))
             throw new PartyException("Open the same title and episode as the host before joining.");
         if (preview.Members >= preview.MaxMembers) throw new PartyException("This room is full.");
-        await ChangeAsync(new(RoomAction.Join, identity, Code: code), ct);
+        await ChangeAsync(new(RoomAction.Join, identity, Code: preview.Code), ct, preview);
     });
 
     public async Task RefreshAsync()
@@ -193,26 +223,43 @@ public sealed partial class PartySession : IAsyncDisposable
         offset = server - started - Math.Max(0, Now - started) / 2;
     }
 
-    private async Task ChangeAsync(RoomRequest request, CancellationToken ct)
+    private async Task ChangeAsync(RoomRequest request, CancellationToken ct, PartyPreview? expected = null)
     {
         var start = Now;
         var response = await remote.UpdateRoomAsync(request, ct);
-        guard(ct);
+        try
+        {
+            ct.ThrowIfCancellationRequested();
+            guard(ct);
+            ApplyRoom(request, response, start, expected);
+        }
+        catch (Exception error) when (error is OperationCanceledException or PartyException or AccountException)
+        {
+            // The server may have accepted a join just as the guest backed out or changed sources.
+            // Release only this device's seat, even if the reply never became our active snapshot.
+            if (response is { Party: { } room, Error: null, MemberId: not null } && room.Id != Guid.Empty &&
+                (request.Action is RoomAction.Join or RoomAction.Create ||
+                    error is PartyException { Closed: true } && Snapshot?.Party?.Id == room.Id))
+                await ReleaseSeatAsync(room.Id);
+            throw;
+        }
+    }
+
+    private void ApplyRoom(RoomRequest request, PartySnapshot response, long start, PartyPreview? expected)
+    {
         ThrowError(response.Error);
         if (response.Party is not { } room || response.MemberId is not { } seat ||
-            room.Id == Guid.Empty || room.Media == null || PartySnapshot.ParseCode(room.Code) != room.Code ||
-            room.MaxMembers is <= 0 or > 100 || response.Members.Length > room.MaxMembers ||
+            room.Id == Guid.Empty || room.Media == null || room.Code == null || PartySnapshot.ParseCode(room.Code) != room.Code ||
+            room.MaxMembers is <= 0 or > 100 || response.Members == null || response.Members.Length > room.MaxMembers ||
             response.Members.Any(m => m == null || m.Id == Guid.Empty) || !response.Members.Any(m => m.Id == seat) ||
             request.Code != null && request.Code != room.Code ||
             Snapshot is { } current && (current.Party!.Id != room.Id || current.MemberId != seat))
             throw new PartyException("The room could not be verified.", true);
 
-        if (!IsCompanion && room.Media.Key != Media?.Key)
-        {
-            Reset();
-            await remote.UpdateRoomAsync(new(RoomAction.Leave, identity, room.Id), ct);
-            throw new PartyException("The host changed the title. Open the same title before rejoining.", true);
-        }
+        if (!room.Media.HasCatalogIdentity() || !IsCompanion && room.Media.Key != Media?.Key ||
+            expected != null && (room.Media.Key != expected.Media!.Key ||
+                expected.Host is { } host && room.HostMemberId != host.Id))
+            throw new PartyException("The room has changed. Check the invitation again.", true);
         var previous = Snapshot?.Party;
         if (room.Playback != null && !room.Playback.ValidFor(room.Media.Key))
             throw new PartyException("The room returned an invalid playback state.");
@@ -270,12 +317,16 @@ public sealed partial class PartySession : IAsyncDisposable
         lifetime.Cancel();
         var room = Snapshot?.Party;
         Reset();
-        if (room == null) return;
+        if (room != null) await ReleaseSeatAsync(room.Id);
+    }
+
+    private async Task ReleaseSeatAsync(Guid room)
+    {
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(2));
         try
         {
             guard(deadline.Token);
-            await remote.UpdateRoomAsync(new(RoomAction.Leave, identity, room.Id), deadline.Token);
+            await remote.UpdateRoomAsync(new(RoomAction.Leave, identity, room), deadline.Token);
         }
         catch (Exception error) when (error is OperationCanceledException or PartyException or AccountException) { }
     }

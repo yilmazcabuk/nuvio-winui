@@ -225,7 +225,7 @@ public sealed class PartyRealtimeTests
         public void Play(Guid member, byte[] pcm) { }
         public void Silence() { }
         public void Dispose() { }
-        public Task StateAsync(bool muted, bool deafened, CancellationToken ct) => Task.CompletedTask;
+        public Task StateAsync(bool muted, bool deafened, bool speaking, CancellationToken ct) => Task.CompletedTask;
         public Task SendAsync(byte[] pcm, CancellationToken ct) => throw new NotSupportedException();
         public async Task<VoicePacket> ReceiveAsync(CancellationToken ct)
         {

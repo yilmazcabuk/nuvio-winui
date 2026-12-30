@@ -560,7 +560,7 @@
   <data name="WindowsUnmuteMic" xml:space="preserve"><value>Nyalakan mikrofon</value></data>
   <data name="WindowsListen" xml:space="preserve"><value>Dengarkan ruang</value></data>
   <data name="WindowsSilence" xml:space="preserve"><value>Matikan suara dan mikrofon</value></data>
-  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>Peserta melihat nama profil Anda dan yang Anda bagikan.</value></data>
+  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>Siapa pun yang memiliki kode dapat melihat judul dan nama peserta.</value></data>
   <data name="WindowsVoiceOffline" xml:space="preserve"><value>Suara terputus. Periksa mikrofon atau koneksi dan gabung lagi.</value></data>
   <data name="WindowsVoiceHint" xml:space="preserve"><value>Dengarkan peserta Windows lain. Mikrofon tetap mati hingga Anda nyalakan.</value></data>
   <data name="WindowsAddonTrust" xml:space="preserve"><value>Pilih add-on tepercaya. Penyedia aktif menerima pencarian, judul yang dibuka, dan serial yang baru ditonton untuk menentukan episode berikutnya.</value></data>
@@ -679,4 +679,20 @@
   <data name="PartyBuffering" xml:space="preserve"><value>Memuat…</value></data>
   <data name="PartyCompanion" xml:space="preserve"><value>Pendamping</value></data>
   <data name="PartyChatRetrying" xml:space="preserve"><value>Obrolan tidak tersedia. Mencoba lagi…</value></data>
+  <data name="PartyPeople" xml:space="preserve"><value>Anggota</value></data>
+  <data name="PartyRoomSettings" xml:space="preserve"><value>Pengaturan ruang</value></data>
+  <data name="PartySpeaking" xml:space="preserve"><value>Berbicara</value></data>
+  <data name="PartyCopyInvite" xml:space="preserve"><value>Salin tautan undangan</value></data>
+  <data name="PartyPreviewAction" xml:space="preserve"><value>Pratinjau ruang</value></data>
+  <data name="PartyWatchHere" xml:space="preserve"><value>Pilih sumber</value></data>
+  <data name="PartyJoinCompanion" xml:space="preserve"><value>Gabung tanpa video</value></data>
+  <data name="PartyEpisodeUnavailable" xml:space="preserve"><value>Penyedia ini tidak menemukan episode untuk nonton bareng. Coba penyedia lain.</value></data>
+  <data name="PartyChooseSource" xml:space="preserve"><value>Pilih sumber untuk bergabung</value></data>
+  <data name="PartyFull" xml:space="preserve"><value>Ruang ini penuh.</value></data>
+  <data name="PartyWrongVideo" xml:space="preserve"><value>Buka undangan dari profil untuk menonton judul dan episode ini.</value></data>
+  <data name="PartyEmptyChat" xml:space="preserve"><value>Belum ada pesan. Sapa temanmu!</value></data>
+  <data name="PartyVoiceTab" xml:space="preserve"><value>Suara</value></data>
+  <data name="PartyInviteHint" xml:space="preserve"><value>Masukkan kode ruang atau tempel tautan undangan.</value></data>
+  <data name="PartyJoining" xml:space="preserve"><value>Bergabung untuk nonton bareng…</value></data>
+  <data name="PartyDeafened" xml:space="preserve"><value>Audio dinonaktifkan</value></data>
 </root>

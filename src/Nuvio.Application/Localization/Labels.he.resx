@@ -564,7 +564,7 @@
   <data name="WindowsUnmuteMic" xml:space="preserve"><value>הפעלת המיקרופון</value></data>
   <data name="WindowsListen" xml:space="preserve"><value>האזנה לחדר</value></data>
   <data name="WindowsSilence" xml:space="preserve"><value>השתקת קול ומיקרופון</value></data>
-  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>המשתתפים רואים את שם הפרופיל ואת מה שמשותף.</value></data>
+  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>כל מי שיש לו את הקוד יכול לראות את הכותר ואת שמות המשתתפים.</value></data>
   <data name="WindowsVoiceOffline" xml:space="preserve"><value>השיחה נותקה. יש לבדוק את המיקרופון או החיבור ולהצטרף מחדש.</value></data>
   <data name="WindowsVoiceHint" xml:space="preserve"><value>אפשר להאזין למשתתפים מ־Windows. המיקרופון נשאר כבוי עד להפעלתו.</value></data>
   <data name="WindowsAddonTrust" xml:space="preserve"><value>יש לבחור תוסף מהימן. ספקים פעילים מקבלים חיפושים, כותרים שנפתחו וסדרות שנצפו לאחרונה לבחירת הפרק הבא.</value></data>
@@ -683,4 +683,20 @@
   <data name="PartyBuffering" xml:space="preserve"><value>בטעינה…</value></data>
   <data name="PartyCompanion" xml:space="preserve"><value>מלווה</value></data>
   <data name="PartyChatRetrying" xml:space="preserve"><value>הצ׳אט אינו זמין. מתבצע ניסיון נוסף…</value></data>
+  <data name="PartyPeople" xml:space="preserve"><value>אנשים</value></data>
+  <data name="PartyRoomSettings" xml:space="preserve"><value>הגדרות החדר</value></data>
+  <data name="PartySpeaking" xml:space="preserve"><value>מדבר</value></data>
+  <data name="PartyCopyInvite" xml:space="preserve"><value>העתקת קישור להזמנה</value></data>
+  <data name="PartyPreviewAction" xml:space="preserve"><value>תצוגה מקדימה של החדר</value></data>
+  <data name="PartyWatchHere" xml:space="preserve"><value>בחירת מקור</value></data>
+  <data name="PartyJoinCompanion" xml:space="preserve"><value>הצטרפות ללא וידאו</value></data>
+  <data name="PartyEpisodeUnavailable" xml:space="preserve"><value>הספק לא מצא את הפרק לצפייה משותפת. אפשר לנסות ספק אחר.</value></data>
+  <data name="PartyChooseSource" xml:space="preserve"><value>בחרו מקור כדי להצטרף</value></data>
+  <data name="PartyFull" xml:space="preserve"><value>החדר מלא.</value></data>
+  <data name="PartyWrongVideo" xml:space="preserve"><value>פתחו את ההזמנה דרך הפרופיל כדי לצפות בכותר ובפרק האלה.</value></data>
+  <data name="PartyEmptyChat" xml:space="preserve"><value>עדיין אין הודעות. אמרו שלום!</value></data>
+  <data name="PartyVoiceTab" xml:space="preserve"><value>קול</value></data>
+  <data name="PartyInviteHint" xml:space="preserve"><value>הזינו קוד לחדר או הדביקו קישור להזמנה.</value></data>
+  <data name="PartyJoining" xml:space="preserve"><value>מצטרף לצפייה המשותפת…</value></data>
+  <data name="PartyDeafened" xml:space="preserve"><value>השמע כבוי</value></data>
 </root>

@@ -562,7 +562,7 @@
   <data name="WindowsUnmuteMic" xml:space="preserve"><value>Microfoon aanzetten</value></data>
   <data name="WindowsListen" xml:space="preserve"><value>Naar de kamer luisteren</value></data>
   <data name="WindowsSilence" xml:space="preserve"><value>Geluid en microfoon dempen</value></data>
-  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>Deelnemers zien je profielnaam en wat je deelt.</value></data>
+  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>Iedereen met de code kan de titel en de namen van de deelnemers zien.</value></data>
   <data name="WindowsVoiceOffline" xml:space="preserve"><value>Spraakverbinding verbroken. Controleer je microfoon of verbinding en neem opnieuw deel.</value></data>
   <data name="WindowsVoiceHint" xml:space="preserve"><value>Luister naar andere Windows-gebruikers. Je microfoon blijft uit tot je hem aanzet.</value></data>
   <data name="WindowsAddonTrust" xml:space="preserve"><value>Kies een vertrouwde add-on. Actieve aanbieders ontvangen zoekopdrachten, geopende titels en onlangs bekeken series om de volgende aflevering te bepalen.</value></data>
@@ -681,4 +681,20 @@
   <data name="PartyBuffering" xml:space="preserve"><value>Bufferen…</value></data>
   <data name="PartyCompanion" xml:space="preserve"><value>Begeleider</value></data>
   <data name="PartyChatRetrying" xml:space="preserve"><value>Chat niet beschikbaar. Opnieuw proberen…</value></data>
+  <data name="PartyPeople" xml:space="preserve"><value>Mensen</value></data>
+  <data name="PartyRoomSettings" xml:space="preserve"><value>Kamerinstellingen</value></data>
+  <data name="PartySpeaking" xml:space="preserve"><value>Spreekt</value></data>
+  <data name="PartyCopyInvite" xml:space="preserve"><value>Uitnodigingslink kopiëren</value></data>
+  <data name="PartyPreviewAction" xml:space="preserve"><value>Kamervoorbeeld</value></data>
+  <data name="PartyWatchHere" xml:space="preserve"><value>Bron kiezen</value></data>
+  <data name="PartyJoinCompanion" xml:space="preserve"><value>Meedoen zonder video</value></data>
+  <data name="PartyEpisodeUnavailable" xml:space="preserve"><value>Deze aanbieder kan de aflevering van de groep niet vinden. Probeer een andere aanbieder.</value></data>
+  <data name="PartyChooseSource" xml:space="preserve"><value>Kies een bron om mee te doen</value></data>
+  <data name="PartyFull" xml:space="preserve"><value>De kamer is vol.</value></data>
+  <data name="PartyWrongVideo" xml:space="preserve"><value>Open de uitnodiging vanuit je profiel om deze titel en aflevering te bekijken.</value></data>
+  <data name="PartyEmptyChat" xml:space="preserve"><value>Nog geen berichten. Zeg hallo!</value></data>
+  <data name="PartyVoiceTab" xml:space="preserve"><value>Spraak</value></data>
+  <data name="PartyInviteHint" xml:space="preserve"><value>Voer een kamercode in of plak een uitnodigingslink.</value></data>
+  <data name="PartyJoining" xml:space="preserve"><value>Deelnemen aan de kijkgroep…</value></data>
+  <data name="PartyDeafened" xml:space="preserve"><value>Geluid uit</value></data>
 </root>

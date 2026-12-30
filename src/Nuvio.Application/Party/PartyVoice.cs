@@ -1,3 +1,5 @@
+using Nuvio.Domain.Party;
+
 namespace Nuvio.Application.Party;
 
 public sealed record VoiceMember(Guid MemberId, string DisplayName, bool Muted, bool Deafened, bool Speaking);
@@ -10,15 +12,14 @@ public interface IPartyVoiceRemote
 
 public interface IVoiceChannel : IDisposable
 {
-    Task StateAsync(bool muted, bool deafened, CancellationToken ct);
+    Task StateAsync(bool muted, bool deafened, bool speaking, CancellationToken ct);
     Task SendAsync(byte[] pcm, CancellationToken ct);
     Task<VoicePacket> ReceiveAsync(CancellationToken ct);
 }
 
 public interface IPartyAudio : IDisposable
 {
-    // The native server relays opaque bytes. Windows peers agree on 20 ms of 16 kHz mono signed PCM16.
-    const int FrameBytes = 640;
+    const int FrameBytes = PartyVoiceActivity.FrameBytes;
     IAsyncEnumerable<byte[]> CaptureAsync(CancellationToken ct);
     void Play(Guid member, byte[] pcm);
     void Silence();
@@ -120,7 +121,7 @@ public sealed class PartyVoice : IDisposable
             try
             {
                 guard(ct);
-                await channel.StateAsync(mute || deafen, deafen, ct);
+                await channel.StateAsync(mute || deafen, deafen, false, ct);
                 guard(ct);
                 if (!mute && !deafen)
                 {
@@ -140,6 +141,7 @@ public sealed class PartyVoice : IDisposable
 
     private async Task RecordAsync(CancellationToken ct)
     {
+        var activity = new PartyVoiceActivity();
         try
         {
             await foreach (var pcm in audio.CaptureAsync(ct).ConfigureAwait(false))
@@ -149,6 +151,12 @@ public sealed class PartyVoice : IDisposable
                 try
                 {
                     guard(ct);
+                    if (muted || deafened) continue;
+                    if (activity.Update(pcm))
+                    {
+                        await channel.StateAsync(false, false, activity.Speaking, life.Token).ConfigureAwait(false);
+                        guard(ct);
+                    }
                     if (!muted && !deafened) await channel.SendAsync(pcm, life.Token).ConfigureAwait(false);
                 }
                 finally { sender.Release(); }

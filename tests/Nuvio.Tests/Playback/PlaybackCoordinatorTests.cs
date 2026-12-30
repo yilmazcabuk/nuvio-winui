@@ -99,6 +99,21 @@ public sealed partial class PlaybackCoordinatorTests
     }
 
     [Fact]
+    public async Task PartyWaitsPausedAtZeroWithoutLoadingOrOverwritingAPersonalResume()
+    {
+        var coordinator = Create();
+        store.Current = new PlaybackProgress(session, "opaque", 32_500, 180_000, 1, false);
+        store.HoldRead = true;
+        factory.Player.Snapshot = factory.Player.Snapshot with { Position = TimeSpan.Zero };
+        var player = await coordinator.OpenAsync(Request.ForParty()).WaitAsync(TimeSpan.FromSeconds(2));
+        Assert.Equal((Source, TimeSpan.Zero), factory.Request);
+        Assert.True(player.Snapshot.IsPaused);
+        await coordinator.CloseAsync();
+        Assert.Empty(store.Writes);
+        Assert.Equal(32_500, store.Current.LastPositionMs);
+    }
+
+    [Fact]
     public async Task CloseDuringResumeLookupCancelsOpeningBeforeCreatingAPlayer()
     {
         var coordinator = Create();
@@ -334,7 +349,7 @@ public sealed partial class PlaybackCoordinatorTests
         public int Width => 1;
         public int Height => 1;
         public bool TryCopyFrame(Span<byte> destination) => false;
-        public void SetPaused(bool paused) => throw new NotSupportedException();
+        public void SetPaused(bool paused) => Snapshot = Snapshot with { IsPaused = paused };
         public void Seek(TimeSpan position) => throw new NotSupportedException();
         public void SetVolume(double volume) => throw new NotSupportedException();
 

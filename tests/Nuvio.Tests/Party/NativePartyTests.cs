@@ -22,26 +22,99 @@ public sealed partial class NativeAccountTests
          "member_id":"33333333-3333-3333-3333-333333333333","server_time_ms":1890000000000}
         """;
 
-    private async Task<PartySession> JoinNativePartyAsync()
+    private async Task<PartySession> OpenPartyCompanionAsync(string profiles = Profiles)
     {
         handler.Reply(Discovery.Replace("\"tv_login\":true", "\"watch_party\":true,\"voice_chat\":true"));
         handler.Reply(Tokens);
         var signed = await accounts.LoginAsync(Server, "guest@example.invalid", "fixture", false);
-        handler.Reply(Profiles);
+        handler.Reply(profiles);
         var first = (await accounts.ProfilesAsync(signed))[0];
-        handler.Reply(Profiles);
+        handler.Reply(profiles);
         var profile = await accounts.UnlockAsync(signed, first, null);
-        var companion = profile.CreateParty(TimeProvider.System)!.Open();
-        handler.Reply(Profiles);
+        return profile.CreateParty(TimeProvider.System)!.Open();
+    }
+
+    private async Task<PartySession> JoinNativePartyAsync()
+    {
+        var profiles = Profiles.Replace("\"#110055\"", "\"#110055\",\"avatar_url\":\"https://private.invalid/me.jpg\"");
+        var companion = await OpenPartyCompanionAsync(profiles);
+        handler.Reply(profiles);
         handler.Reply(RoomPreview);
         handler.Reply(RoomSnapshot);
         await companion.JoinAsync("abc 234");
         Assert.Null(handler.Calls[^2].Auth);
         Assert.Equal(Server + "/v1/party/preview/ABC234", handler.Calls[^2].Address);
         Assert.Equal("Bearer access", handler.Calls[^1].Auth);
-        Assert.Equal(1, handler.Calls[^1].Data.GetProperty("identity").GetProperty("profile_index").GetInt32());
+        var identity = handler.Calls[^1].Data.GetProperty("identity");
+        Assert.Equal(1, identity.GetProperty("profile_index").GetInt32());
+        Assert.Equal("#110055", identity.GetProperty("avatar_color").GetString());
+        Assert.False(identity.TryGetProperty("avatar_url", out _));
         Assert.Equal(42000, companion.Snapshot!.Party!.Playback!.PositionMs);
         return companion;
+    }
+
+    [Fact]
+    public async Task PartyPreviewNormalizesCodeAndNeverClaimsASeatEvenWhenFull()
+    {
+        await using var companion = await OpenPartyCompanionAsync();
+        var full = RoomPreview.Replace("\"max_members\":6", """
+            "max_members":1,"participants":[{"id":"22222222-2222-2222-2222-222222222222",
+            "display_name":"Host","avatar_color":"#110055"}]
+            """);
+        handler.Reply(Profiles);
+        handler.Reply(full);
+        var preview = await companion.PreviewAsync(" abc-234 ");
+        Assert.Equal("ABC234", preview.Code);
+        Assert.DoesNotContain(preview.Code, preview.ToString());
+        Assert.Equal("movie|tt123||", preview.Media!.Key);
+        Assert.Equal("Host", preview.Host!.DisplayName);
+        Assert.Equal("#110055", Assert.Single(preview.Participants!).AvatarColor);
+        Assert.Equal(preview.Members, preview.MaxMembers);
+        Assert.False(companion.Connected);
+        Assert.Null(companion.Snapshot);
+        handler.Reply(Profiles);
+        handler.Reply(full);
+        await Assert.ThrowsAsync<PartyException>(() => companion.JoinAsync(preview));
+        Assert.Equal(2, handler.Calls.Count(call => call.Address == Server + "/v1/party/preview/ABC234"));
+        Assert.DoesNotContain(handler.Calls, call => call.Address == Server + "/v1/party/join");
+    }
+
+    [Theory]
+    [InlineData("tt123", "../video")]
+    [InlineData("tt123", "https://host.invalid/secret")]
+    [InlineData("tt123", "..")]
+    [InlineData("movie", "series")]
+    [InlineData("\"members\":1", "\"members\":7")]
+    public async Task PartyPreviewRejectsInvalidCatalogCoordinatesAndOccupancy(string before, string after)
+    {
+        await using var companion = await OpenPartyCompanionAsync();
+        handler.Reply(Profiles);
+        handler.Reply(RoomPreview.Replace(before, after));
+        await Assert.ThrowsAsync<PartyException>(() => companion.PreviewAsync("ABC234"));
+        Assert.Null(companion.Snapshot);
+        Assert.Equal(Server + "/v1/party/preview/ABC234", handler.Calls[^1].Address);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task PartyRejectsAChangedInvitationAndReleasesALateSeat(bool changedAfterCheck)
+    {
+        await using var companion = await OpenPartyCompanionAsync();
+        handler.Reply(Profiles);
+        handler.Reply(RoomPreview);
+        var preview = await companion.PreviewAsync("abc234");
+        handler.Reply(Profiles);
+        handler.Reply(changedAfterCheck ? RoomPreview : RoomPreview.Replace("tt123", "tt456"));
+        if (changedAfterCheck)
+        {
+            handler.Reply(RoomSnapshot.Replace("tt123", "tt456"));
+            handler.Reply("""{"ok":true}""");
+        }
+        await Assert.ThrowsAsync<PartyException>(() => companion.JoinAsync(preview));
+        Assert.Null(companion.Snapshot);
+        Assert.False(companion.Connected);
+        Assert.Equal(Server + (changedAfterCheck ? RoomPath + "/leave" : "/v1/party/preview/ABC234"), handler.Calls[^1].Address);
     }
 
     [Fact]

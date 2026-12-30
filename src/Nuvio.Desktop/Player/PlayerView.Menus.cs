@@ -25,7 +25,7 @@ public sealed partial class PlayerView
     private ToggleSwitch? _resolution;
     private TextBlock? _resolutionStatus;
 
-    private bool MenuOpen => Modal.Visibility == Visibility.Visible || partyDialog != null;
+    private bool MenuOpen => Modal.Visibility == Visibility.Visible;
 
     internal void EnableChangeSource(Action change) => _changeSource = change;
 
@@ -231,7 +231,7 @@ public sealed partial class PlayerView
                 Option(UiStrings.Current[LabelKey.WindowsHardwareDecoding], _controls.HardwareEnabled, _controls.SetHardware);
             else Label(UiStrings.Current[LabelKey.WindowsHardwareUnavailable]);
             if (_controls is Nuvio.Application.Player.IVideoAdjustments video) ShowVideoOptions(video);
-            if (party?.Snapshot == null)
+            if (party?.Snapshot == null && PendingPartyPreview == null)
                 Option(UiStrings.Current[LabelKey.WindowsHoldDoubleSpeed], _allowBoost, value => _allowBoost = value);
             Row(UiStrings.Current[LabelKey.ComposePlayerSpeed], () => ShowSpeed(sender, args));
         }
@@ -252,14 +252,15 @@ public sealed partial class PlayerView
         if (_changeSource != null) Row(UiStrings.Current[LabelKey.ComposePlayerSources], () => ShowSources(sender, args));
         if (_canPlayNext) Row(UiStrings.Current[LabelKey.PlayerNextEpisode], () => PlayNext(sender, args));
         if (_external != null) Row(AutomationProperties.GetName(External), () => Complete(_external));
-        if (party != null) Row(UiStrings.Current[LabelKey.PartyTitle], () => Complete(() => ShowParty(sender, args)));
+        if (party != null && PendingPartyPreview == null)
+            Row(UiStrings.Current[LabelKey.PartyTitle], () => Complete(() => ShowParty(sender, args)));
     }
 
     private void ShowSpeed(object sender, RoutedEventArgs args)
     {
         if (_controls == null) return;
         OpenMenu(UiStrings.Current[LabelKey.ComposePlayerSpeed], sender);
-        if (party?.Snapshot != null)
+        if (party?.Snapshot != null || PendingPartyPreview != null)
         {
             Label(UiStrings.Current[LabelKey.WindowsPartySpeed]);
             return;

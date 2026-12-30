@@ -6,7 +6,7 @@ namespace Nuvio.Desktop.Home;
 /// <summary>The profile editors use the same logical sizing as Settings, including on high-DPI displays.</summary>
 internal static class ProfileDialogLayout
 {
-    public static void Apply(ContentDialog dialog, FrameworkElement body)
+    public static void Apply(ContentDialog dialog, FrameworkElement body, double maxWidth = 1040)
     {
         if (Nuvio.Application.Localization.UiStrings.Current.IsRightToLeft)
             dialog.FlowDirection = FlowDirection.RightToLeft;
@@ -23,7 +23,7 @@ internal static class ProfileDialogLayout
 
         void Resize(XamlRoot root, XamlRootChangedEventArgs? args)
         {
-            body.Width = Math.Clamp(root.Size.Width - 96, 248, 1040);
+            body.Width = Math.Clamp(root.Size.Width - 96, 248, maxWidth);
             var caption = (TitleBarLayout)App.Current.Resources["TitleBarLayout"];
             body.MaxHeight = Math.Max(root.Size.Height - caption.Inset.Top - 210, 64);
         }

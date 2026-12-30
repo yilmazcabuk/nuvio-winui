@@ -13,7 +13,9 @@ public sealed class PartyService(IPartyRemote remote, AccountProfile profile, Ti
     {
         if ((session == null) != (player == null) || session != null && session.ProfileId != profile.ProfileIndex)
             throw new ArgumentException("Use the active profile to open a watch party.");
-        var identity = new PartyIdentity(Guid.NewGuid().ToString("N"), profile.Name, profile.ProfileIndex);
+        // Room previews can be read with an invitation code. Never share profile image URLs.
+        var color = new ProfileIdentity(profile.Name, profile.AvatarColorHex).HasValidColor ? profile.AvatarColorHex : null;
+        var identity = new PartyIdentity(Guid.NewGuid().ToString("N"), profile.Name, profile.ProfileIndex, color);
         return new(remote, identity, clock, guard, verify, session == null ? null : PartyMedia.From(session), player, audio);
     }
 }

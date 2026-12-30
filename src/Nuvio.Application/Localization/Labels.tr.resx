@@ -562,7 +562,7 @@
   <data name="WindowsUnmuteMic" xml:space="preserve"><value>Mikrofonu aç</value></data>
   <data name="WindowsListen" xml:space="preserve"><value>Odayı dinle</value></data>
   <data name="WindowsSilence" xml:space="preserve"><value>Sesi ve mikrofonu kapat</value></data>
-  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>Odadakiler profil adınızı ve paylaştıklarınızı görür.</value></data>
+  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>Kodu bilen herkes içeriğin adını ve katılımcıların isimlerini görebilir.</value></data>
   <data name="WindowsVoiceOffline" xml:space="preserve"><value>Ses bağlantısı kesildi. Mikrofonu veya bağlantıyı kontrol edip yeniden katılın.</value></data>
   <data name="WindowsVoiceHint" xml:space="preserve"><value>Diğer Windows kullanıcılarını dinleyin. Siz açana kadar mikrofon kapalı kalır.</value></data>
   <data name="WindowsAddonTrust" xml:space="preserve"><value>Güvendiğiniz bir eklenti seçin. Etkin sağlayıcılara aramalarınız, açtığınız yapımlar ve sıradaki bölümü belirlemek için son izlediğiniz diziler gönderilir.</value></data>
@@ -681,4 +681,20 @@
   <data name="PartyBuffering" xml:space="preserve"><value>Arabelleğe alınıyor…</value></data>
   <data name="PartyCompanion" xml:space="preserve"><value>Eşlikçi</value></data>
   <data name="PartyChatRetrying" xml:space="preserve"><value>Sohbet kullanılamıyor. Yeniden deneniyor…</value></data>
+  <data name="PartyPeople" xml:space="preserve"><value>Kişiler</value></data>
+  <data name="PartyRoomSettings" xml:space="preserve"><value>Oda ayarları</value></data>
+  <data name="PartySpeaking" xml:space="preserve"><value>Konuşuyor</value></data>
+  <data name="PartyCopyInvite" xml:space="preserve"><value>Davet bağlantısını kopyala</value></data>
+  <data name="PartyPreviewAction" xml:space="preserve"><value>Odayı önizle</value></data>
+  <data name="PartyWatchHere" xml:space="preserve"><value>Kaynak seç</value></data>
+  <data name="PartyJoinCompanion" xml:space="preserve"><value>Görüntü olmadan katıl</value></data>
+  <data name="PartyEpisodeUnavailable" xml:space="preserve"><value>Bu sağlayıcı birlikte izlenen bölümü bulamadı. Başka bir sağlayıcı deneyin.</value></data>
+  <data name="PartyChooseSource" xml:space="preserve"><value>Katılmak için kaynak seçin</value></data>
+  <data name="PartyFull" xml:space="preserve"><value>Bu oda dolu.</value></data>
+  <data name="PartyWrongVideo" xml:space="preserve"><value>Bu içeriği ve bölümü izlemek için daveti profilinizden açın.</value></data>
+  <data name="PartyEmptyChat" xml:space="preserve"><value>Henüz mesaj yok. Merhaba deyin!</value></data>
+  <data name="PartyVoiceTab" xml:space="preserve"><value>Ses</value></data>
+  <data name="PartyInviteHint" xml:space="preserve"><value>Oda kodunu girin veya davet bağlantısını yapıştırın.</value></data>
+  <data name="PartyJoining" xml:space="preserve"><value>İzleme partisine katılınıyor…</value></data>
+  <data name="PartyDeafened" xml:space="preserve"><value>Ses kapalı</value></data>
 </root>

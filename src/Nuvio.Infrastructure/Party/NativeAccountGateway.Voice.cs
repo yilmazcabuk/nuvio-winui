@@ -23,9 +23,9 @@ public sealed partial class NativeAccountGateway
         private readonly byte[] buffer = new byte[16 * 1024 + 16];
         private sealed record Frame(string Type, VoiceMember[]? Participants = null);
 
-        public Task StateAsync(bool muted, bool deafened, CancellationToken ct)
+        public Task StateAsync(bool muted, bool deafened, bool speaking, CancellationToken ct)
         {
-            var bytes = JsonSerializer.SerializeToUtf8Bytes(new { type = "state", muted, deafened, speaking = false });
+            var bytes = JsonSerializer.SerializeToUtf8Bytes(new { type = "state", muted, deafened, speaking });
             return SendAsync(bytes, WebSocketMessageType.Text, ct);
         }
 

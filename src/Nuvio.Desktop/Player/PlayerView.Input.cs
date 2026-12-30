@@ -19,7 +19,7 @@ public sealed partial class PlayerView
     private bool _pointerPreview;
     private bool _allowBoost = true;
 
-    private bool CanBoost => _allowBoost && _controls != null && party?.Snapshot == null;
+    private bool CanBoost => _allowBoost && _controls != null && party?.Snapshot == null && PendingPartyPreview == null;
 
     private void RevealControls(object sender, PointerRoutedEventArgs args)
     {
@@ -132,7 +132,7 @@ public sealed partial class PlayerView
 
     private void StartScrub(object sender, PointerRoutedEventArgs args)
     {
-        if (_locked || !_player.Snapshot.CanSeek) return;
+        if (_locked || PendingPartyPreview != null || !_player.Snapshot.CanSeek) return;
         _scrubbing = true;
         Reveal();
         ShowSeekPreview(sender, args);
@@ -251,6 +251,10 @@ public sealed partial class PlayerView
         CancelHold();
         if (_locked) UnlockControls();
         else if (MenuOpen) CloseMenu();
+        else if (PartyOpen)
+        {
+            if (partyPanel?.CancelPrompt() != true) HidePartyDock();
+        }
         else if (Failed) RequestBack();
         else if (_compact) RestorePresenter();
         else if (IsFullscreen) ToggleFullscreen();
@@ -261,6 +265,7 @@ public sealed partial class PlayerView
     {
         if (key is VirtualKey.Escape or VirtualKey.GamepadB or VirtualKey.GoBack)
         {
+            if (PartyOpen && FocusManager.GetFocusedElement(XamlRoot) is ComboBox { IsDropDownOpen: true }) return false;
             if (!repeat) GoBack();
             return true;
         }
@@ -268,6 +273,7 @@ public sealed partial class PlayerView
         if (Modified) { CancelHold(); return false; }
         if (key == VirtualKey.Tab || key is >= VirtualKey.GamepadA and <= VirtualKey.GamepadRightThumbstickLeft)
             Reveal();
+        if (PartyHasFocus() || PartyShade.Visibility == Visibility.Visible) return false;
         var focus = FocusTarget();
         if (key == VirtualKey.Space)
         {

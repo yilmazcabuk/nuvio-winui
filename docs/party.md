@@ -1,17 +1,26 @@
 # Watch parties on Windows
 
-A native Nuvio account with the server’s `watch_party` capability is required. Guest, migrated and legacy read-only profiles do not open a room. Use a private room code and share it only with people you want to invite. The host’s profile name and title are visible in the room preview.
+A native Nuvio account with the server’s `watch_party` capability is required. Guest, migrated and legacy read-only profiles do not open a room. Anyone with the invitation code can preview the title, host and participant names. Share the link or code privately.
 
 ## Start, join or follow
 
-* In the [catalog player](reference/stage4/party.png), open **Watch party** and choose **Start a party**. Others open the same title and episode, enter the six-character code and choose **Join party**. Each client plays its own source. Local file paths, stream URLs, request headers, and video keys are excluded from the room payload.
-* Open **Watch party** in the [profile menu](reference/stage4/companion.png) to use a companion without video. Chat is available to all members. When the host allows it, the companion can pause, resume and skip ten seconds in either direction. Closing the companion leaves the room. Returning to the player keeps the player’s seat active.
-* The host can enable **Only the host can control playback**, remove another participant or end the room. Removing someone and ending a party require confirmation. If the host switches titles in another client, the Windows player leaves the mismatched room. Open the new title before rejoining.
-* The participant list shows **Ready**, **Buffering…** or **Companion** for clients that share their status. A buffering player catches up when ready. Other players keep watching. The room socket sends only a readiness label for presence.
+1. In the catalog player, open **Watch party** and choose **Start watch party**. In **Settings**, copy the six-character code or select **Copy invite link**. The app asks Windows to exclude links from clipboard history and roaming.
+2. Open the link or go to **Profile → Watch party**, enter a code or paste the link, then select **Preview room**. The preview shows the title, episode, host, occupancy and available participants. Artwork comes from your catalog. Previews use no seats. On older servers only the host and count may be available.
+3. Select **Choose a source** to find the movie or exact episode using your own providers. A missing or ambiguous episode requires another lookup. Each player supplies its own stream. Local file paths, stream URLs, request headers and video keys stay out of the room payload. Playback opens paused and checks the room again before joining and following the host. If you already have the right video open, preview and join directly from the player.
+4. To participate without playback, select **Join without video** from the profile preview. When permitted, a companion can pause, resume and skip ten seconds in either direction. Closing the companion leaves the room.
+
+## While watching
+
+Closing the sidebar keeps your seat. Open it again from the player controls. Narrow windows put the panel below the video or over it when space is limited. Escape cancels a confirmation before closing the panel.
+
+* **Chat** shows message times in local time. Press Enter to send. New messages from others appear in the unread count when the sidebar is closed, another tab is selected or you are reading older messages. Select **New messages** to catch up.
+* **People** shows profile initials, the host and each participant’s reported status. A buffering player catches up when ready. Other players keep watching. Windows shares a profile color for the avatar and never requests a participant’s image URL.
+* **Voice** shows who is speaking and who has muted or deafened. Speaking indicators use microphone level, so background noise can activate them.
+* **Settings** contains the invitation, playback controls and host actions. The host can restrict controls, remove a guest or end the room. Removing someone and ending a party require confirmation. If the host switches titles in another client, Windows leaves the mismatched room.
 
 ## Voice
 
-The [native voice route](https://github.com/yilmazcabuk/nuvio-api/blob/1d6b9d1f94fb75a673167765e3caf52d2ce46edd/crates/api/src/routes/voice.rs) relays binary audio as well as participant status and signaling. A server must advertise `voice_chat`. Choose **Join muted** to listen. **Unmute microphone** opens the Windows default recording device. An active microphone displays a **Mute mic** button over the player. **Deafen and mute** stops capture and silences playback. **Hear the room** keeps the microphone muted. Leaving voice or losing the room stops capture.
+The [native voice route](https://github.com/yilmazcabuk/nuvio-api/blob/1d6b9d1f94fb75a673167765e3caf52d2ce46edd/crates/api/src/routes/voice.rs) relays binary audio as well as participant status and signaling. A server must advertise `voice_chat`. Choose **Join muted** to listen. **Unmute microphone** opens the Windows default recording device. An active microphone displays a **Mute mic** button over the player. **Mute sound and mic** stops capture and silences voice chat. **Hear the room** keeps the microphone muted. Leaving voice or losing the room stops capture.
 
 The microphone stops locally as soon as you leave or confirm **End for everyone**, even if the server takes time to respond. **Mute mic** remains available during a pending command or confirmation. If the room is busy, muting may also disconnect voice. Rejoin explicitly after a stream change or a failed heartbeat.
 
@@ -31,13 +40,13 @@ The [drift calculation](../src/Nuvio.Domain/Party/PartyPlayback.cs) follows Kotl
 
 The regular tests use no network. Run `dotnet test tests/Nuvio.Tests -c Release --filter FullyQualifiedName~Party`.
 
-The [standalone smoke test](../tests/PartySmoke/Program.cs) accepts a trusted local `nuvio-api` executable and starts its own API and disposable PostgreSQL container on loopback. Use API revision `d76944fac69d23333ce4fb0cc5ca29679a3e7e57` or later for server ordering and seat expiry, and a local Docker engine with `postgres:17-alpine` already available. Set `$api` to the executable path and run from the repository root.
+The [standalone smoke test](../tests/PartySmoke/Program.cs) accepts a trusted local `nuvio-api` executable and starts its own API and disposable PostgreSQL container on loopback. Use API revision `1e1ce9ee446390678ef70bed6e220e6079b32e49` or later for the preview roster, and a local Docker engine with `postgres:17-alpine` already available. Set `$api` to the executable path and run from the repository root.
 
 ```powershell
 dotnet build tests/PartySmoke -c Release --artifacts-path artifacts/party-smoke -p:RestoreLockedMode=true
 dotnet artifacts/party-smoke/bin/PartySmoke/release/PartySmoke.dll --run-disposable $api
 ```
 
-Append `--wsl-docker` when the local Docker engine runs in the default WSL distribution. The [shared fixture](../tests/SyncRecovery/DisposableApi.cs) checks the service origin, uses an empty database and removes the container on exit. Three synthetic accounts exercise concurrent seeks, socket delivery without polling, readiness, source replacement, heartbeat recovery, chat failure, guest removal, ending a room and host transfer. Two voice sockets exchange synthetic audio and test mute, deafen and a delayed exit. The runner uses in-memory players and audio endpoints.
+Append `--wsl-docker` when the local Docker engine runs in the default WSL distribution. The [shared fixture](../tests/SyncRecovery/DisposableApi.cs) checks the service origin, uses an empty database and removes the container on exit. Three synthetic accounts exercise previews without joining, player and companion joins, concurrent seeks, socket delivery without polling, readiness, source replacement, heartbeat recovery, chat failure, guest removal, ending a room and host transfer. Two voice sockets exchange synthetic audio and test speaking indicators, mute, deafen and a delayed exit. The runner uses in-memory players and audio endpoints.
 
-Separate private Windows desktop checks used a local API fixture and silent video test pattern. They covered starting a room in mpv, toggling host permissions, confirming end, joining as a companion, pausing, sending a message and leaving. The captures above show empty room-code fields with example placeholders. Actual microphone and speaker hardware, acoustic quality, public networks and live mixed-client playback were not tested.
+Native Windows checks use synthetic rooms and playback to exercise the [invitation flow](../tests/PlayerControls.Native/ProfileBrowser.PartyChecks.cs) and [player sidebar](../tests/PlayerControls.Native/PlaybackRecovery.Checks.cs). Actual microphone and speaker hardware, acoustic quality, public networks and live mixed-client playback require separate verification.

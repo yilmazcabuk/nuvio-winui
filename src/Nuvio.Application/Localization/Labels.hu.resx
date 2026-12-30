@@ -562,7 +562,7 @@
   <data name="WindowsUnmuteMic" xml:space="preserve"><value>Mikrofon bekapcsolása</value></data>
   <data name="WindowsListen" xml:space="preserve"><value>Szoba hallgatása</value></data>
   <data name="WindowsSilence" xml:space="preserve"><value>Hang és mikrofon némítása</value></data>
-  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>A többiek látják a profilneved és amit megosztasz.</value></data>
+  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>A kód birtokában bárki láthatja a címet és a résztvevők nevét.</value></data>
   <data name="WindowsVoiceOffline" xml:space="preserve"><value>A hangkapcsolat megszakadt. Ellenőrizd a mikrofont vagy a kapcsolatot, majd lépj be újra.</value></data>
   <data name="WindowsVoiceHint" xml:space="preserve"><value>Hallgasd a Windows-felhasználókat. A mikrofon kikapcsolva marad, amíg be nem kapcsolod.</value></data>
   <data name="WindowsAddonTrust" xml:space="preserve"><value>Megbízható kiegészítőt válasszon. Az aktív szolgáltatók megkapják a kereséseket, a megnyitott címeket és a következő epizód kiválasztásához használt, nemrég nézett sorozatokat.</value></data>
@@ -681,4 +681,20 @@
   <data name="PartyBuffering" xml:space="preserve"><value>Pufferelés…</value></data>
   <data name="PartyCompanion" xml:space="preserve"><value>Kísérő</value></data>
   <data name="PartyChatRetrying" xml:space="preserve"><value>A csevegés nem érhető el. Újrapróbálkozás…</value></data>
+  <data name="PartyPeople" xml:space="preserve"><value>Tagok</value></data>
+  <data name="PartyRoomSettings" xml:space="preserve"><value>Szobabeállítások</value></data>
+  <data name="PartySpeaking" xml:space="preserve"><value>Beszél</value></data>
+  <data name="PartyCopyInvite" xml:space="preserve"><value>Meghívólink másolása</value></data>
+  <data name="PartyPreviewAction" xml:space="preserve"><value>Szoba előnézete</value></data>
+  <data name="PartyWatchHere" xml:space="preserve"><value>Forrás kiválasztása</value></data>
+  <data name="PartyJoinCompanion" xml:space="preserve"><value>Csatlakozás videó nélkül</value></data>
+  <data name="PartyEpisodeUnavailable" xml:space="preserve"><value>Ennél a szolgáltatónál nem található a közösen nézett epizód. Próbálj másikat.</value></data>
+  <data name="PartyChooseSource" xml:space="preserve"><value>Válassz forrást a csatlakozáshoz</value></data>
+  <data name="PartyFull" xml:space="preserve"><value>A szoba megtelt.</value></data>
+  <data name="PartyWrongVideo" xml:space="preserve"><value>A cím és az epizód megtekintéséhez nyisd meg a meghívót a profilodból.</value></data>
+  <data name="PartyEmptyChat" xml:space="preserve"><value>Még nincs üzenet. Köszönj a többieknek!</value></data>
+  <data name="PartyVoiceTab" xml:space="preserve"><value>Hang</value></data>
+  <data name="PartyInviteHint" xml:space="preserve"><value>Írd be a szoba kódját, vagy illeszd be a meghívólinket.</value></data>
+  <data name="PartyJoining" xml:space="preserve"><value>Csatlakozás a közös nézéshez…</value></data>
+  <data name="PartyDeafened" xml:space="preserve"><value>Hang kikapcsolva</value></data>
 </root>

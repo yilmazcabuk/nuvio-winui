@@ -5,9 +5,8 @@
     xmlns:loc="using:Nuvio.Desktop.Localization"
     xmlns:local="using:Nuvio.Desktop.Player"
     Background="Black" Foreground="{StaticResource PlayerInk}" IsTabStop="True" UseSystemFocusVisuals="False"
-    Loaded="ViewLoaded" SizeChanged="ViewResized" PreviewKeyDown="HandleShortcut"
-    PreviewKeyUp="ReleaseShortcut" LosingFocus="FocusChanged" XYFocusKeyboardNavigation="Enabled"
-    PointerMoved="RevealControls">
+    Loaded="ViewLoaded" SizeChanged="FitPartyDock" PreviewKeyDown="HandleShortcut"
+    PreviewKeyUp="ReleaseShortcut" LosingFocus="FocusChanged" XYFocusKeyboardNavigation="Enabled">
     <UserControl.Resources>
         <Style x:Key="HeaderButton" TargetType="Button" BasedOn="{StaticResource PlayerButton}">
             <Setter Property="Background" Value="{StaticResource PlayerButtonSurface}"/>
@@ -25,7 +24,8 @@
             <Setter Property="TextWrapping" Value="Wrap"/>
         </Style>
     </UserControl.Resources>
-    <Grid Background="Black">
+    <Grid ColumnDefinitions="*,Auto" RowDefinitions="*,Auto">
+    <Grid x:Name="PlayerStage" Background="Black" SizeChanged="ViewResized" PointerMoved="RevealControls">
         <Grid x:Name="Screen" FlowDirection="LeftToRight" Background="Black" Tapped="OnVideoTapped" DoubleTapped="OnVideoDoubleTapped"
               Margin="{Binding BackdropMargin, Source={StaticResource TitleBarLayout}}"
               PointerPressed="PressVideo" PointerReleased="ReleaseVideo" PointerCanceled="CancelVideo"
@@ -167,7 +167,7 @@
                 </Button>
             </StackPanel>
 
-            <Grid x:Name="Footer" VerticalAlignment="Bottom" Background="{StaticResource PlayerControlsSurface}" SizeChanged="FooterResized"
+            <Grid x:Name="Footer" VerticalAlignment="Bottom" Background="{StaticResource PlayerControlsSurface}" SizeChanged="OverlayResized"
                   PointerEntered="ControlsEntered" PointerExited="ControlsExited" RowDefinitions="Auto,30,Auto">
                 <TextBlock x:Name="MediaTitle" FontFamily="{StaticResource DisplayFace}" FontWeight="Bold" FontSize="24"
                            MaxWidth="760" HorizontalAlignment="Left" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxLines="2"/>
@@ -379,9 +379,40 @@
                 </Grid>
             </Grid>
         </Grid>
-        <Button x:Name="LiveMic" Style="{StaticResource CinematicButton}" Content="{loc:Label Key=WindowsMuteMic}" Click="MutePartyMic" Visibility="Collapsed"
-                HorizontalAlignment="Left" VerticalAlignment="Top" Margin="18" Padding="14,7" CornerRadius="16"
-                Background="#C0962140" Foreground="White" AutomationProperties.AutomationId="PlayerMuteMic"/>
+        <StackPanel x:Name="PartyBar" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Top"
+                    Spacing="6" SizeChanged="OverlayResized" PointerEntered="ControlsEntered" PointerExited="ControlsExited">
+            <Button x:Name="LiveMic" Style="{StaticResource ActionButton}" Click="MutePartyMic" Visibility="Collapsed"
+                    Background="#C0962140" Foreground="White" AutomationProperties.AutomationId="PlayerMuteMic"
+                    AutomationProperties.Name="{loc:Label Key=WindowsMuteMic}" ToolTipService.ToolTip="{loc:Label Key=WindowsMuteMic}">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                    <FontIcon Glyph="&#xE720;" FontSize="17"/>
+                    <TextBlock x:Name="LiveMicLabel" Text="{loc:Label Key=WindowsMuteMic}" FontSize="13" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="PartyStatus" Style="{StaticResource ActionButton}" Click="ShowParty" Visibility="Collapsed"
+                    Background="{StaticResource ArtworkCaption}" AutomationProperties.AutomationId="PlayerPartyStatus">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                    <FontIcon x:Name="PartyStatusIcon" Glyph="&#xE716;" FontSize="17"/>
+                    <TextBlock x:Name="PartyCount" FontSize="14" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="PartyConnection" FontSize="13" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="PartyChat" Style="{StaticResource ActionButton}" Click="ShowParty" Visibility="Collapsed"
+                    Background="{StaticResource ArtworkCaption}" AutomationProperties.AutomationId="PlayerPartyChat">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                    <FontIcon Glyph="&#xE8F2;" FontSize="17"/>
+                    <Border x:Name="UnreadBadge" CornerRadius="10" Background="{StaticResource Accent}" MinWidth="20" Padding="5,2">
+                        <TextBlock x:Name="UnreadCount" FontSize="12" Foreground="{StaticResource AccentForeground}"
+                                   HorizontalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+                    </Border>
+                </StackPanel>
+            </Button>
+            <Button x:Name="PartyVoice" Style="{StaticResource ActionButton}" Click="ShowParty" Visibility="Collapsed"
+                    Background="{StaticResource ArtworkCaption}" AutomationProperties.AutomationId="PlayerPartyVoice"
+                    AutomationProperties.Name="{loc:Label Key=WindowsVoice}" ToolTipService.ToolTip="{loc:Label Key=WindowsVoice}">
+                <FontIcon x:Name="PartyVoiceIcon" Glyph="&#xE720;" FontSize="17"/>
+            </Button>
+        </StackPanel>
         <Button x:Name="UnlockPlayer" Style="{StaticResource HeaderButton}" Click="UnlockControls"
                 HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8" Visibility="Collapsed"
                 AutomationProperties.Name="{loc:Label Key=ComposePlayerUnlockControls}" ToolTipService.ToolTip="{loc:Label Key=ComposePlayerUnlockControls, Shortcut=Esc}">
@@ -404,7 +435,7 @@
         <StackPanel x:Name="Opening" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="16"
                     IsHitTestVisible="False">
             <ProgressRing x:Name="LoadingRing" Width="52" Height="52" Foreground="White" IsActive="False"/>
-            <TextBlock x:Name="LoadingLabel" FontFamily="{StaticResource StrongFace}" FontSize="18"
+            <TextBlock x:Name="LoadingLabel" FontFamily="{StaticResource StrongFace}" FontSize="18" TextAlignment="Center" TextWrapping="Wrap"
                        Text="{loc:Label Key=WindowsOpeningVideo}" AutomationProperties.LiveSetting="Polite"/>
         </StackPanel>
         <Border x:Name="MessagePanel" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="540"
@@ -459,5 +490,21 @@
                 </Border.RenderTransform>
             </Border>
         </Grid>
+    </Grid>
+    <Border x:Name="PartyShade" Background="#70000000" Tapped="DismissParty" Visibility="Collapsed"/>
+    <Grid x:Name="PartyDock" Grid.Column="1" Background="{StaticResource Surface}" RowDefinitions="Auto,*"
+          BorderBrush="{StaticResource FineBorder}" BorderThickness="1,0,0,0" Padding="14,6,14,12"
+          Visibility="Collapsed" AutomationProperties.AutomationId="PlayerPartyDock">
+        <Grid ColumnDefinitions="*,Auto" Margin="3,0,0,6">
+            <TextBlock Text="{loc:Label Key=PartyTitle}" FontFamily="{StaticResource StrongFace}" FontSize="20"
+                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            <Button x:Name="ClosePartyDock" Grid.Column="1" Style="{StaticResource PlayerButton}" Click="DismissParty"
+                    AutomationProperties.AutomationId="PlayerCloseParty" AutomationProperties.Name="{loc:Label Key=ActionClose}"
+                    ToolTipService.ToolTip="{loc:Label Key=ActionClose, Shortcut=Esc}">
+                <FontIcon Glyph="&#xE711;" FontSize="17"/>
+            </Button>
+        </Grid>
+        <Border x:Name="PartyContent" Grid.Row="1"/>
+    </Grid>
     </Grid>
 </UserControl>

@@ -570,7 +570,7 @@
   <data name="WindowsUnmuteMic" xml:space="preserve"><value>تشغيل الميكروفون</value></data>
   <data name="WindowsListen" xml:space="preserve"><value>سماع الغرفة</value></data>
   <data name="WindowsSilence" xml:space="preserve"><value>كتم الصوت والميكروفون</value></data>
-  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>يرى المشاركون اسم ملفك الشخصي وما تشاركه.</value></data>
+  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>يمكن لأي شخص لديه الرمز رؤية العنوان وأسماء المشاركين.</value></data>
   <data name="WindowsVoiceOffline" xml:space="preserve"><value>انقطع الصوت. تحقق من الميكروفون أو الاتصال ثم انضم مجددًا.</value></data>
   <data name="WindowsVoiceHint" xml:space="preserve"><value>استمع إلى مستخدمي Windows. يبقى الميكروفون مكتومًا حتى تشغّله.</value></data>
   <data name="WindowsAddonTrust" xml:space="preserve"><value>اختر إضافة موثوقة. تتلقى الجهات المفعّلة عمليات البحث والعناوين المفتوحة والمسلسلات التي شاهدتها مؤخرًا لتحديد الحلقة التالية.</value></data>
@@ -689,4 +689,20 @@
   <data name="PartyBuffering" xml:space="preserve"><value>جارٍ التخزين المؤقت…</value></data>
   <data name="PartyCompanion" xml:space="preserve"><value>مرافق</value></data>
   <data name="PartyChatRetrying" xml:space="preserve"><value>الدردشة غير متاحة. جارٍ إعادة المحاولة…</value></data>
+  <data name="PartyPeople" xml:space="preserve"><value>الأشخاص</value></data>
+  <data name="PartyRoomSettings" xml:space="preserve"><value>إعدادات الغرفة</value></data>
+  <data name="PartySpeaking" xml:space="preserve"><value>يتحدث</value></data>
+  <data name="PartyCopyInvite" xml:space="preserve"><value>نسخ رابط الدعوة</value></data>
+  <data name="PartyPreviewAction" xml:space="preserve"><value>معاينة الغرفة</value></data>
+  <data name="PartyWatchHere" xml:space="preserve"><value>اختيار مصدر</value></data>
+  <data name="PartyJoinCompanion" xml:space="preserve"><value>الانضمام بدون فيديو</value></data>
+  <data name="PartyEpisodeUnavailable" xml:space="preserve"><value>لم يعثر هذا المزوّد على حلقة المجموعة. جرّب مزوّدًا آخر.</value></data>
+  <data name="PartyChooseSource" xml:space="preserve"><value>اختر مصدرًا للانضمام</value></data>
+  <data name="PartyFull" xml:space="preserve"><value>الغرفة ممتلئة.</value></data>
+  <data name="PartyWrongVideo" xml:space="preserve"><value>افتح الدعوة من ملفك الشخصي لمشاهدة هذا العنوان والحلقة.</value></data>
+  <data name="PartyEmptyChat" xml:space="preserve"><value>لا توجد رسائل بعد. ألقِ التحية!</value></data>
+  <data name="PartyVoiceTab" xml:space="preserve"><value>الصوت</value></data>
+  <data name="PartyInviteHint" xml:space="preserve"><value>أدخل رمز المجموعة أو الصق رابط الدعوة.</value></data>
+  <data name="PartyJoining" xml:space="preserve"><value>جارٍ الانضمام إلى مجموعة المشاهدة…</value></data>
+  <data name="PartyDeafened" xml:space="preserve"><value>الصوت والميكروفون مكتومان</value></data>
 </root>

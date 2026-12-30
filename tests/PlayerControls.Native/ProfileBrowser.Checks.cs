@@ -27,8 +27,13 @@ internal sealed partial class ProfileBrowser
         var profile = services.ForGuest(null);
         using var addons = new AddonStreamProvider();
         using var client = new HttpClient();
+        var invitation = new InvitationFixture();
         profile = profile with
         {
+            Party = new(invitation, new("guest", 1, "Guest", false), TimeProvider.System, _ => { }, _ => Task.CompletedTask),
+            Catalog = new(new(invitation), invitation),
+            CreatePlayback = _ => new(new(new Infrastructure.Playback.JsonPlaybackProgressStore(profile.DirectoryPath),
+                TimeProvider.System), invitation),
             Details = new DetailService(profile.Catalog, new MetadataProvider(addons, client, "", ""),
                 new ProtectedMetadataStore(profile.DirectoryPath, b => b, b => b), TimeProvider.System, Random.Shared,
                 filmography: new SampleCredits())
@@ -154,6 +159,7 @@ internal sealed partial class ProfileBrowser
             host.GoBack();
 
             await host.CheckStreamsArtworkAsync(Check);
+            await host.CheckInvitationAsync(invitation, Invoke, Check);
 
             var catalog = new ProfileCatalog(profile.Catalog.Streams, new Saved());
             await catalog.RestoreAsync();
@@ -302,6 +308,9 @@ internal sealed partial class ProfileBrowser
 
         public Task<ProfileSyncResult> SyncAsync(ProfileResources requested, ProfileResources reconcile, CancellationToken ct)
         {
+            // Returning from the invitation player only synchronizes the new checkpoint.
+            if (Attempts >= 2 && requested == ProfileResources.History && reconcile == ProfileResources.None)
+                return Task.FromResult(new ProfileSyncResult(ProfileResources.None, ProfileResources.None));
             if (requested != ProfileResources.All || reconcile != requested)
                 throw new InvalidOperationException("Manual sync must reconcile the whole profile.");
             return ++Attempts == 1 ? Response.Task.WaitAsync(ct)

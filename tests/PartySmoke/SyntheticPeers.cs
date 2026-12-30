@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Runtime.CompilerServices;
 using Nuvio.Application.Party;
 using Nuvio.Application.Player;
@@ -49,11 +50,22 @@ internal sealed class SyntheticPlayer : IVideoPlayer
 
 internal sealed class SyntheticAudio : IPartyAudio
 {
+    private static readonly byte[] Tone = CreateTone();
+    private static readonly byte[] SilenceFrame = new byte[IPartyAudio.FrameBytes];
     private int played;
+    public volatile bool Quiet;
     public Guid Sender { get; private set; }
     public TaskCompletionSource FirstPacket { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
     public bool Opened { get; private set; }
     public int Played => Volatile.Read(ref played);
+
+    private static byte[] CreateTone()
+    {
+        var pcm = new byte[IPartyAudio.FrameBytes];
+        for (int i = 0; i < pcm.Length; i += sizeof(short))
+            BinaryPrimitives.WriteInt16LittleEndian(pcm.AsSpan(i), (short)(i % 64 < 32 ? 3000 : -3000));
+        return pcm;
+    }
 
     public async IAsyncEnumerable<byte[]> CaptureAsync([EnumeratorCancellation] CancellationToken ct)
     {
@@ -61,13 +73,14 @@ internal sealed class SyntheticAudio : IPartyAudio
         while (true)
         {
             await Task.Delay(20, ct);
-            yield return Enumerable.Repeat((byte)37, IPartyAudio.FrameBytes).ToArray();
+            yield return Quiet ? SilenceFrame : Tone;
         }
     }
 
     public void Play(Guid member, byte[] pcm)
     {
-        if (pcm.Length != 640 || pcm.Any(b => b != 37)) throw new CheckFailed("Wrong PCM frame.");
+        if (!pcm.AsSpan().SequenceEqual(Tone) && !pcm.AsSpan().SequenceEqual(SilenceFrame))
+            throw new CheckFailed("Wrong PCM frame.");
         Sender = member;
         Interlocked.Increment(ref played);
         FirstPacket.TrySetResult();

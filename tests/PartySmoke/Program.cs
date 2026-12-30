@@ -44,11 +44,25 @@ try
     await using var companion = (await LoginAsync(third, new SyntheticAudio())).Open();
     Check(await fixture.SqlAsync("SELECT count(*) FROM users;") == "3", "Sign-ins did not use the fixture.");
 
-    phase = "room and playback";
+    phase = "read-only invitation preview";
     await host.CreateAsync();
     var code = host.Snapshot!.Party!.Code;
-    await guest.JoinAsync(code);
-    await companion.JoinAsync(code);
+    var preview = await guest.PreviewAsync(code);
+    Check(guest.Snapshot == null && preview.Code == code && preview.Media?.Key == host.Snapshot.Party.Media.Key &&
+        preview.Members == 1 && preview.Participants is [var owner] && owner == preview.Host &&
+        owner.Id == host.Snapshot.MemberId && owner.AvatarUrl == null && owner.AvatarColor is { Length: 7 },
+        "Unexpected host preview.");
+    Check(await fixture.SqlAsync("SELECT count(*) FROM watch_party_members;") == "1", "Preview joined the room.");
+    await guest.JoinAsync(preview);
+    var roster = await companion.PreviewAsync(code);
+    Check(companion.Snapshot == null && roster.Members == 2 && roster.Participants is { Length: 2 } people &&
+        people.Any(m => m.Id == guest.Snapshot!.MemberId) && people.All(m => m.AvatarUrl == null &&
+        m.AvatarColor is { Length: 7 } && !string.IsNullOrWhiteSpace(m.DisplayName)), "Unexpected roster preview.");
+    Check(await fixture.SqlAsync("SELECT count(*) FROM watch_party_members;") == "2", "Unexpected reserved seat.");
+    await companion.JoinAsync(roster);
+    Console.WriteLine("PASS read-only preview, public roster, independent player and companion joins");
+
+    phase = "room and playback";
     await host.RefreshAsync();
     Check(host.Snapshot.Members.Length == 3 && host.Snapshot.IsHost, "Unexpected room seats.");
     await host.PlaybackAsync(false, 65_000);
@@ -113,6 +127,25 @@ try
     await host.Voice.SetStateAsync(false, false);
     await sink.FirstPacket.Task.WaitAsync(TimeSpan.FromSeconds(4));
     Check(source.Opened && !sink.Opened && sink.Sender == host.Snapshot.MemberId, "Unexpected audio source.");
+    phase = "speaking and silence on both peers";
+    bool BothSeeHost(bool speaking, bool muted = false, bool deafened = false)
+    {
+        bool Matches(VoiceMember member) => member.MemberId == host.Snapshot.MemberId &&
+            member.Speaking == speaking && member.Muted == muted && member.Deafened == deafened;
+        return host.Voice!.Members.Any(Matches) && guest.Voice!.Members.Any(Matches);
+    }
+    await UntilAsync(() => BothSeeHost(true));
+    source.Quiet = true;
+    await UntilAsync(() => BothSeeHost(false));
+    source.Quiet = false;
+    await UntilAsync(() => BothSeeHost(true));
+    await host.Voice.SetStateAsync(true, true);
+    await UntilAsync(() => BothSeeHost(false, muted: true, deafened: true));
+    await host.Voice.SetStateAsync(false, false);
+    await UntilAsync(() => BothSeeHost(true));
+    Console.WriteLine("PASS sender and listener speaking indications, silence, deafen and resume");
+
+    phase = "voice relay during chat outage";
     outage.FailChat = true;
     await guest.RefreshAsync();
     Check(guest.ChatUnavailable && guest.CanControl && guest.Voice!.Connected, "Chat outage disrupted playback or voice.");
@@ -122,6 +155,7 @@ try
     await Task.Delay(160);
     Check(sink.Played == quiet, "Deafened client received audio.");
     await host.Voice.SetStateAsync(true, false);
+    await UntilAsync(() => BothSeeHost(false, muted: true));
     await guest.Voice.SetStateAsync(true, false);
     await Task.Delay(160);
     Check(sink.Played == quiet && host.Voice.Connected && guest.Voice.Connected && !sink.Opened,

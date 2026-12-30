@@ -562,7 +562,7 @@
   <data name="WindowsUnmuteMic" xml:space="preserve"><value>Mikrofon einschalten</value></data>
   <data name="WindowsListen" xml:space="preserve"><value>Raum hören</value></data>
   <data name="WindowsSilence" xml:space="preserve"><value>Ton und Mikrofon stummschalten</value></data>
-  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>Die Gruppe sieht deinen Profilnamen und geteilte Inhalte.</value></data>
+  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>Alle mit dem Code können den Titel und die Namen der Teilnehmenden sehen.</value></data>
   <data name="WindowsVoiceOffline" xml:space="preserve"><value>Sprachverbindung getrennt. Prüfe Mikrofon oder Verbindung und tritt erneut bei.</value></data>
   <data name="WindowsVoiceHint" xml:space="preserve"><value>Höre anderen Windows-Nutzern zu. Dein Mikrofon bleibt aus, bis du es einschaltest.</value></data>
   <data name="WindowsAddonTrust" xml:space="preserve"><value>Wähle ein vertrauenswürdiges Add-on. Aktive Anbieter erhalten Suchanfragen, geöffnete Titel und kürzlich gesehene Serien zur Auswahl der nächsten Folge.</value></data>
@@ -681,4 +681,20 @@
   <data name="PartyBuffering" xml:space="preserve"><value>Wird gepuffert…</value></data>
   <data name="PartyCompanion" xml:space="preserve"><value>Begleitmodus</value></data>
   <data name="PartyChatRetrying" xml:space="preserve"><value>Chat nicht verfügbar. Neuer Versuch…</value></data>
+  <data name="PartyPeople" xml:space="preserve"><value>Personen</value></data>
+  <data name="PartyRoomSettings" xml:space="preserve"><value>Raumeinstellungen</value></data>
+  <data name="PartySpeaking" xml:space="preserve"><value>Spricht</value></data>
+  <data name="PartyCopyInvite" xml:space="preserve"><value>Einladungslink kopieren</value></data>
+  <data name="PartyPreviewAction" xml:space="preserve"><value>Raumvorschau</value></data>
+  <data name="PartyWatchHere" xml:space="preserve"><value>Quelle auswählen</value></data>
+  <data name="PartyJoinCompanion" xml:space="preserve"><value>Ohne Video beitreten</value></data>
+  <data name="PartyEpisodeUnavailable" xml:space="preserve"><value>Dieser Anbieter hat die Folge der Watchparty nicht gefunden. Versuche einen anderen Anbieter.</value></data>
+  <data name="PartyChooseSource" xml:space="preserve"><value>Zum Beitreten eine Quelle wählen</value></data>
+  <data name="PartyFull" xml:space="preserve"><value>Der Raum ist voll.</value></data>
+  <data name="PartyWrongVideo" xml:space="preserve"><value>Öffne die Einladung in deinem Profil, um diesen Titel und diese Folge anzusehen.</value></data>
+  <data name="PartyEmptyChat" xml:space="preserve"><value>Noch keine Nachrichten. Sag Hallo!</value></data>
+  <data name="PartyVoiceTab" xml:space="preserve"><value>Sprache</value></data>
+  <data name="PartyInviteHint" xml:space="preserve"><value>Gib den Partycode ein oder füge den Einladungslink ein.</value></data>
+  <data name="PartyJoining" xml:space="preserve"><value>Watchparty wird beigetreten…</value></data>
+  <data name="PartyDeafened" xml:space="preserve"><value>Ton ausgeschaltet</value></data>
 </root>

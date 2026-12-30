@@ -40,13 +40,20 @@ public sealed class PlaybackCoordinator
             ObjectDisposedException.ThrowIf(closing.IsCancellationRequested, this);
             if (player is not null) throw new InvalidOperationException("Playback is already open.");
             using var opening = CancellationTokenSource.CreateLinkedTokenSource(ct, closing.Token);
-            var resumeMs = await progress.ResumeAsync(request.Session, 0, opening.Token).ConfigureAwait(false);
+            // The room's synchronization command supplies the initial position and pause state.
+            var resumeMs = request.WaitForRoom ? 0 :
+                await progress.ResumeAsync(request.Session, 0, opening.Token).ConfigureAwait(false);
             opening.Token.ThrowIfCancellationRequested();
             var created = factory.Create(request.Source, TimeSpan.FromMilliseconds(resumeMs), request.OriginalLanguage);
-            if (opening.IsCancellationRequested)
+            try
+            {
+                opening.Token.ThrowIfCancellationRequested();
+                if (request.WaitForRoom) created.SetPaused(true);
+            }
+            catch
             {
                 await created.DisposeAsync().ConfigureAwait(false);
-                opening.Token.ThrowIfCancellationRequested();
+                throw;
             }
             session = request.Session;
             resumePositionMs = resumeMs;

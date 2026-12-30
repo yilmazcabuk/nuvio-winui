@@ -7,6 +7,8 @@ public sealed class PlaybackRequest(PlaybackSession session, string source, stri
 {
     public PlaybackSession Session { get; } = session;
     public string? OriginalLanguage { get; } = originalLanguage;
+    internal bool WaitForRoom { get; private init; }
+    public PlaybackRequest ForParty() => new(Session, Source, OriginalLanguage) { WaitForRoom = true };
     internal string Source { get; } = !string.IsNullOrWhiteSpace(source)
         ? source : throw new ArgumentException("Choose a playable source.", nameof(source));
 }

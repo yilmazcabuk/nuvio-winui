@@ -562,7 +562,7 @@
   <data name="WindowsUnmuteMic" xml:space="preserve"><value>Включване на микрофона</value></data>
   <data name="WindowsListen" xml:space="preserve"><value>Слушане на стаята</value></data>
   <data name="WindowsSilence" xml:space="preserve"><value>Спиране на звука и микрофона</value></data>
-  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>Участниците виждат името на профила ви и какво споделяте.</value></data>
+  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>Всеки с кода може да види заглавието и имената на участниците.</value></data>
   <data name="WindowsVoiceOffline" xml:space="preserve"><value>Гласовата връзка прекъсна. Проверете микрофона или връзката и влезте отново.</value></data>
   <data name="WindowsVoiceHint" xml:space="preserve"><value>Слушайте участниците с Windows. Микрофонът е изключен, докато не го включите.</value></data>
   <data name="WindowsAddonTrust" xml:space="preserve"><value>Изберете надеждна добавка. Активните доставчици получават търсенията, отворените заглавия и наскоро гледаните сериали за следващия епизод.</value></data>
@@ -681,4 +681,20 @@
   <data name="PartyBuffering" xml:space="preserve"><value>Буфериране…</value></data>
   <data name="PartyCompanion" xml:space="preserve"><value>Придружител</value></data>
   <data name="PartyChatRetrying" xml:space="preserve"><value>Чатът е недостъпен. Нов опит…</value></data>
+  <data name="PartyPeople" xml:space="preserve"><value>Хора</value></data>
+  <data name="PartyRoomSettings" xml:space="preserve"><value>Настройки на стаята</value></data>
+  <data name="PartySpeaking" xml:space="preserve"><value>Говори</value></data>
+  <data name="PartyCopyInvite" xml:space="preserve"><value>Копирай връзката за покана</value></data>
+  <data name="PartyPreviewAction" xml:space="preserve"><value>Преглед на стаята</value></data>
+  <data name="PartyWatchHere" xml:space="preserve"><value>Избор на източник</value></data>
+  <data name="PartyJoinCompanion" xml:space="preserve"><value>Включване без видео</value></data>
+  <data name="PartyEpisodeUnavailable" xml:space="preserve"><value>Този доставчик не откри епизода за общо гледане. Опитайте друг.</value></data>
+  <data name="PartyChooseSource" xml:space="preserve"><value>Изберете източник, за да се включите</value></data>
+  <data name="PartyFull" xml:space="preserve"><value>Стаята е пълна.</value></data>
+  <data name="PartyWrongVideo" xml:space="preserve"><value>Отворете поканата от профила си, за да гледате това заглавие и епизод.</value></data>
+  <data name="PartyEmptyChat" xml:space="preserve"><value>Още няма съобщения. Поздравете другите!</value></data>
+  <data name="PartyVoiceTab" xml:space="preserve"><value>Глас</value></data>
+  <data name="PartyInviteHint" xml:space="preserve"><value>Въведете код или поставете връзка за покана.</value></data>
+  <data name="PartyJoining" xml:space="preserve"><value>Присъединяване към общото гледане…</value></data>
+  <data name="PartyDeafened" xml:space="preserve"><value>Звукът е изключен</value></data>
 </root>

@@ -54,7 +54,7 @@ public sealed partial class PlayerView
 
     private void RefreshOverlays(PlaybackSnapshot state, long now)
     {
-        bool loading = !state.IsReady;
+        bool loading = !state.IsReady || PendingPartyPreview != null;
         if (!loading && _chapters.Count == 0 && _controls?.Chapters is { Count: > 0 } chapters)
         {
             ConfigureOverlay(GuideLabel.Text, chapters, _skip);
@@ -65,7 +65,8 @@ public sealed partial class PlayerView
             Opening.Visibility = VisibleWhen(loading);
             LoadingRing.IsActive = loading && _overlay.Animate;
         }
-        string? text = loading ? UiStrings.Current[state.Duration > TimeSpan.Zero ? LabelKey.WindowsPreparingVideo : LabelKey.WindowsOpeningVideo] : null;
+        string? text = loading ? UiStrings.Current[state.IsReady ? LabelKey.PartyJoining :
+            state.Duration > TimeSpan.Zero ? LabelKey.WindowsPreparingVideo : LabelKey.WindowsOpeningVideo] : null;
         if (text != null && LoadingLabel.Text != text) LoadingLabel.Text = text;
         if (_overlay.StartLoadingAnimation(text))
         {
@@ -74,7 +75,8 @@ public sealed partial class PlayerView
         }
 
         bool pinned = loading || MenuOpen || _scrubbing || _input.Holding || (!_showPause && state.IsPaused) ||
-            FocusManager.GetFocusedElement(XamlRoot) is Control { FocusState: FocusState.Keyboard } control && control != this;
+            FocusManager.GetFocusedElement(XamlRoot) is Control { FocusState: FocusState.Keyboard } control &&
+            control != this && !PartyHasFocus();
         bool inSegment = state.CanSeek && _skip != null && state.Position >= _skip.Start && state.Position < _skip.End;
         _overlay.Update(now, !state.IsPaused, pinned, inSegment && !loading, !loading && GuideLabel.Text.Length > 0);
         ApplyChrome();
@@ -119,20 +121,22 @@ public sealed partial class PlayerView
         Chrome.IsHitTestVisible = visible;
         Chrome.Opacity = visible ? 1 : 0;
         Header.Visibility = Footer.Visibility = VisibleWhen(visible);
-        if (!visible && !_locked) Focus(FocusState.Programmatic);
-        ProtectedCursor = visible || _locked || SkipPrompt.Visibility == Visibility.Visible ? _arrow : null;
+        ArrangePartyBar();
+        if (!visible && !_locked && !PartyHasFocus()) Focus(FocusState.Programmatic);
+        ProtectedCursor = visible || _locked || PartyOpen || LiveMic.Visibility == Visibility.Visible ||
+            SkipPrompt.Visibility == Visibility.Visible ? _arrow : null;
         PositionCaptions();
     }
 
-    private void FooterResized(object sender, SizeChangedEventArgs args) => PositionCaptions();
+    private void OverlayResized(object sender, SizeChangedEventArgs args) => PositionCaptions();
 
     private void PositionCaptions()
     {
-        double bottom = _compact ? 6 : Math.Max(14, ActualHeight * .055);
+        double bottom = _compact ? 6 : Math.Max(14, PlayerStage.ActualHeight * .055);
         bool transport = Chrome.IsHitTestVisible && _subtitleMenu == null;
-        if (transport) bottom = Math.Min(ActualHeight * .46, Footer.ActualHeight + Footer.Margin.Bottom + 12);
-        double inset = _subtitleMenu != null && ActualWidth >= SubtitleCard.Width + 320 ? SubtitleCard.Width + 24 : 12;
-        Captions.Margin = _topCaptions ? new Thickness(12, transport ? 78 : 12, inset, 0)
+        if (transport) bottom = Math.Min(PlayerStage.ActualHeight * .46, Footer.ActualHeight + Footer.Margin.Bottom + 12);
+        double inset = _subtitleMenu != null && PlayerStage.ActualWidth >= SubtitleCard.Width + 320 ? SubtitleCard.Width + 24 : 12;
+        Captions.Margin = _topCaptions ? new Thickness(12, transport || PartyBar.ActualWidth > 0 ? 78 : 12, inset, 0)
             : new Thickness(12, 0, inset, bottom);
         SkipPrompt.Margin = new Thickness(10, 0, 16, bottom);
         ResizeCaptions();
@@ -147,9 +151,9 @@ public sealed partial class PlayerView
 
     private void ArrangeControls()
     {
-        var width = ActualWidth;
+        var width = PlayerStage.ActualWidth;
         ArrangeSubtitleMenu();
-        var layout = PlayerLayout.For(width, ActualHeight);
+        var layout = PlayerLayout.For(width, PlayerStage.ActualHeight);
         Header.Margin = new Thickness(0, layout.Inset, layout.Side, 0);
         Footer.Margin = new Thickness(layout.Side, 0, layout.Side, layout.Inset);
         MediaTitle.FontSize = layout.Title;
@@ -165,9 +169,9 @@ public sealed partial class PlayerView
         Show(RecoveryBack, !hasCaption);
         Show(LockPlayer, _compact);
         Show(PictureInPicture, _window != null);
-        Show(WatchParty, party != null && width >= 400);
         Show(External, _external != null && width >= 400);
         Show(Fullscreen, width >= 254);
+        ArrangePartyBar();
         Show(Clock, width >= 252);
         Show(MediaTitle, !layout.Short && !_compact);
         Show(Resize, width >= 480);
@@ -223,6 +227,7 @@ public sealed partial class PlayerView
         if (!args.DidPresenterChange || _detached) return;
         IsFullscreen = sender.Presenter.Kind == AppWindowPresenterKind.FullScreen;
         _compact = sender.Presenter.Kind == AppWindowPresenterKind.CompactOverlay;
+        if (_compact) HidePartyDock();
         if (!_compact && _locked) UnlockControls();
         var label = UiStrings.Current[_compact ? LabelKey.WindowsExitPip : LabelKey.ComposePlayerPictureInPicture];
         AutomationProperties.SetName(PictureInPicture, label);

@@ -562,7 +562,7 @@
   <data name="WindowsUnmuteMic" xml:space="preserve"><value>مائیک کھولیں</value></data>
   <data name="WindowsListen" xml:space="preserve"><value>کمرے کی آواز سنیں</value></data>
   <data name="WindowsSilence" xml:space="preserve"><value>آواز اور مائیک بند کریں</value></data>
-  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>شرکا آپ کے پروفائل کا نام اور مشترکہ مواد دیکھ سکتے ہیں۔</value></data>
+  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>جس کے پاس کوڈ ہے وہ عنوان اور شرکا کے نام دیکھ سکتا ہے۔</value></data>
   <data name="WindowsVoiceOffline" xml:space="preserve"><value>صوتی رابطہ منقطع ہے۔ مائیک یا کنکشن جانچ کر دوبارہ شامل ہوں۔</value></data>
   <data name="WindowsVoiceHint" xml:space="preserve"><value>دوسرے Windows صارفین کی آواز سنیں۔ مائیک آپ کے کھولنے تک بند رہے گا۔</value></data>
   <data name="WindowsAddonTrust" xml:space="preserve"><value>قابل اعتماد ایڈ آن منتخب کریں۔ فعال فراہم کنندگان کو تلاشیں، کھولے گئے عنوانات اور اگلی قسط کے انتخاب کے لیے حال ہی میں دیکھی گئی سیریز بھیجی جاتی ہیں۔</value></data>
@@ -681,4 +681,20 @@
   <data name="PartyBuffering" xml:space="preserve"><value>بفر ہو رہا ہے…</value></data>
   <data name="PartyCompanion" xml:space="preserve"><value>ساتھی</value></data>
   <data name="PartyChatRetrying" xml:space="preserve"><value>چیٹ دستیاب نہیں۔ دوبارہ کوشش جاری ہے…</value></data>
+  <data name="PartyPeople" xml:space="preserve"><value>شرکا</value></data>
+  <data name="PartyRoomSettings" xml:space="preserve"><value>کمرے کی ترتیبات</value></data>
+  <data name="PartySpeaking" xml:space="preserve"><value>بول رہے ہیں</value></data>
+  <data name="PartyCopyInvite" xml:space="preserve"><value>دعوت کا لنک کاپی کریں</value></data>
+  <data name="PartyPreviewAction" xml:space="preserve"><value>کمرے کا پیش منظر</value></data>
+  <data name="PartyWatchHere" xml:space="preserve"><value>ذریعہ منتخب کریں</value></data>
+  <data name="PartyJoinCompanion" xml:space="preserve"><value>ویڈیو کے بغیر شامل ہوں</value></data>
+  <data name="PartyEpisodeUnavailable" xml:space="preserve"><value>اس فراہم کنندہ کے پاس مطلوبہ قسط نہیں ملی۔ کوئی اور فراہم کنندہ آزمائیں۔</value></data>
+  <data name="PartyChooseSource" xml:space="preserve"><value>شامل ہونے کے لیے ذریعہ منتخب کریں</value></data>
+  <data name="PartyFull" xml:space="preserve"><value>کمرہ بھر چکا ہے۔</value></data>
+  <data name="PartyWrongVideo" xml:space="preserve"><value>یہ عنوان اور قسط دیکھنے کے لیے اپنے پروفائل سے دعوت کھولیں۔</value></data>
+  <data name="PartyEmptyChat" xml:space="preserve"><value>ابھی کوئی پیغام نہیں۔ سلام کریں!</value></data>
+  <data name="PartyVoiceTab" xml:space="preserve"><value>آواز</value></data>
+  <data name="PartyInviteHint" xml:space="preserve"><value>پارٹی کا کوڈ درج کریں یا دعوت کا لنک پیسٹ کریں۔</value></data>
+  <data name="PartyJoining" xml:space="preserve"><value>واچ پارٹی میں شامل ہو رہے ہیں…</value></data>
+  <data name="PartyDeafened" xml:space="preserve"><value>آواز بند ہے</value></data>
 </root>

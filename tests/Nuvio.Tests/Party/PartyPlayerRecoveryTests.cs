@@ -75,6 +75,24 @@ public sealed class PartyPlayerRecoveryTests
     }
 
     [Fact]
+    public async Task BackDuringJoinReleasesTheLateSeatWithoutStartingPlayback()
+    {
+        var room = new Room(false) { HoldJoin = true, Position = 47_000 };
+        using var player = new Player();
+        await using var session = room.Service.Open(Episode, player);
+        var invitation = await session.PreviewAsync("ABC234");
+        var joining = session.JoinAsync(invitation);
+        Assert.False(joining.IsCompleted);
+        await session.DisposeAsync();
+        room.ContinueJoin.SetResult();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => joining);
+        Assert.Equal([RoomAction.Join, RoomAction.Leave], room.Requests.Select(r => r.Action));
+        Assert.False(session.Connected);
+        Assert.Null(session.Snapshot);
+        Assert.Equal(TimeSpan.Zero, player.Snapshot.Position);
+    }
+
+    [Fact]
     public async Task HostChangingEpisodeWhileThePlayerIsSuspendedClosesTheSeat()
     {
         var room = new Room(false);
@@ -96,6 +114,8 @@ public sealed class PartyPlayerRecoveryTests
         private readonly PartyMember guest = new(Guid.NewGuid(), "Guest");
         public PartyMedia Media { get; set; } = PartyMedia.From(Episode)!;
         public long Position { get; set; }
+        public bool HoldJoin { get; init; }
+        public TaskCompletionSource ContinueJoin { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public List<RoomRequest> Requests { get; } = [];
         public PartyService Service => new(this, new("profile", 1, "Alex", false), TimeProvider.System,
             _ => { }, _ => Task.CompletedTask, () => throw new InvalidOperationException("Unexpected audio activation."));
@@ -106,13 +126,14 @@ public sealed class PartyPlayerRecoveryTests
         public Task<long> ClockAsync(CancellationToken ct) => Task.FromResult(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
         public Task<PartyPreview> PreviewAsync(string code, CancellationToken ct) => Task.FromResult(new PartyPreview(Media, host, 1, 6));
 
-        public Task<PartySnapshot> UpdateRoomAsync(RoomRequest request, CancellationToken ct)
+        public async Task<PartySnapshot> UpdateRoomAsync(RoomRequest request, CancellationToken ct)
         {
             Requests.Add(request);
+            if (HoldJoin && request.Action == RoomAction.Join) await ContinueJoin.Task;
             var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             var playback = new PartyPlayback(Requests.Count, true, Position, now, host.Id, Media.Key);
             var state = new PartyRoom(id, "ABC234", host.Id, true, Media, playback, 6);
-            return Task.FromResult(new PartySnapshot(state, [host, guest], hosting ? host.Id : guest.Id, now));
+            return new PartySnapshot(state, [host, guest], hosting ? host.Id : guest.Id, now);
         }
 
         public Task<PartyMessage[]> MessagesAsync(Guid room, string device, long after, CancellationToken ct) =>
@@ -124,7 +145,7 @@ public sealed class PartyPlayerRecoveryTests
     private sealed class VoiceChannel : IVoiceChannel
     {
         public bool Disposed { get; private set; }
-        public Task StateAsync(bool muted, bool deafened, CancellationToken ct) => throw new NotSupportedException();
+        public Task StateAsync(bool muted, bool deafened, bool speaking, CancellationToken ct) => throw new NotSupportedException();
         public Task SendAsync(byte[] pcm, CancellationToken ct) => throw new NotSupportedException();
         public Task<VoicePacket> ReceiveAsync(CancellationToken ct) => throw new NotSupportedException();
         public void Dispose() => Disposed = true;

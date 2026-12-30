@@ -562,7 +562,7 @@
   <data name="WindowsUnmuteMic" xml:space="preserve"><value>Ενεργοποίηση μικροφώνου</value></data>
   <data name="WindowsListen" xml:space="preserve"><value>Ακρόαση δωματίου</value></data>
   <data name="WindowsSilence" xml:space="preserve"><value>Σίγαση ήχου και μικροφώνου</value></data>
-  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>Οι συμμετέχοντες βλέπουν το όνομα προφίλ και όσα μοιράζεστε.</value></data>
+  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>Όποιος έχει τον κωδικό μπορεί να δει τον τίτλο και τα ονόματα των συμμετεχόντων.</value></data>
   <data name="WindowsVoiceOffline" xml:space="preserve"><value>Η φωνητική σύνδεση χάθηκε. Ελέγξτε μικρόφωνο ή σύνδεση και μπείτε ξανά.</value></data>
   <data name="WindowsVoiceHint" xml:space="preserve"><value>Ακούστε τους χρήστες Windows. Το μικρόφωνο παραμένει κλειστό μέχρι να το ανοίξετε.</value></data>
   <data name="WindowsAddonTrust" xml:space="preserve"><value>Επιλέξτε ένα αξιόπιστο πρόσθετο. Οι ενεργοί πάροχοι λαμβάνουν τις αναζητήσεις, τους τίτλους που ανοίξατε και τις πρόσφατες σειρές για την επιλογή του επόμενου επεισοδίου.</value></data>
@@ -681,4 +681,20 @@
   <data name="PartyBuffering" xml:space="preserve"><value>Φόρτωση…</value></data>
   <data name="PartyCompanion" xml:space="preserve"><value>Συνοδός</value></data>
   <data name="PartyChatRetrying" xml:space="preserve"><value>Η συνομιλία δεν είναι διαθέσιμη. Νέα προσπάθεια…</value></data>
+  <data name="PartyPeople" xml:space="preserve"><value>Άτομα</value></data>
+  <data name="PartyRoomSettings" xml:space="preserve"><value>Ρυθμίσεις δωματίου</value></data>
+  <data name="PartySpeaking" xml:space="preserve"><value>Μιλάει</value></data>
+  <data name="PartyCopyInvite" xml:space="preserve"><value>Αντιγραφή συνδέσμου πρόσκλησης</value></data>
+  <data name="PartyPreviewAction" xml:space="preserve"><value>Προεπισκόπηση δωματίου</value></data>
+  <data name="PartyWatchHere" xml:space="preserve"><value>Επιλογή πηγής</value></data>
+  <data name="PartyJoinCompanion" xml:space="preserve"><value>Συμμετοχή χωρίς βίντεο</value></data>
+  <data name="PartyEpisodeUnavailable" xml:space="preserve"><value>Ο πάροχος δεν βρήκε το επεισόδιο της ομάδας. Δοκιμάστε άλλον πάροχο.</value></data>
+  <data name="PartyChooseSource" xml:space="preserve"><value>Επιλέξτε πηγή για συμμετοχή</value></data>
+  <data name="PartyFull" xml:space="preserve"><value>Το δωμάτιο είναι γεμάτο.</value></data>
+  <data name="PartyWrongVideo" xml:space="preserve"><value>Ανοίξτε την πρόσκληση από το προφίλ σας για να δείτε αυτόν τον τίτλο και το επεισόδιο.</value></data>
+  <data name="PartyEmptyChat" xml:space="preserve"><value>Δεν υπάρχουν ακόμη μηνύματα. Πείτε ένα γεια!</value></data>
+  <data name="PartyVoiceTab" xml:space="preserve"><value>Φωνή</value></data>
+  <data name="PartyInviteHint" xml:space="preserve"><value>Εισαγάγετε κωδικό ομάδας ή επικολλήστε σύνδεσμο πρόσκλησης.</value></data>
+  <data name="PartyJoining" xml:space="preserve"><value>Σύνδεση στην κοινή προβολή…</value></data>
+  <data name="PartyDeafened" xml:space="preserve"><value>Ήχος κλειστός</value></data>
 </root>

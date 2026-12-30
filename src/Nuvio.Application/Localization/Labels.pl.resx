@@ -566,7 +566,7 @@
   <data name="WindowsUnmuteMic" xml:space="preserve"><value>Włącz mikrofon</value></data>
   <data name="WindowsListen" xml:space="preserve"><value>Słuchaj pokoju</value></data>
   <data name="WindowsSilence" xml:space="preserve"><value>Wycisz dźwięk i mikrofon</value></data>
-  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>Uczestnicy widzą nazwę profilu i udostępniane treści.</value></data>
+  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>Każdy, kto ma kod, może zobaczyć tytuł i nazwy uczestników.</value></data>
   <data name="WindowsVoiceOffline" xml:space="preserve"><value>Utracono połączenie głosowe. Sprawdź mikrofon lub połączenie i dołącz ponownie.</value></data>
   <data name="WindowsVoiceHint" xml:space="preserve"><value>Słuchaj uczestników w systemie Windows. Mikrofon pozostanie wyłączony, dopóki go nie włączysz.</value></data>
   <data name="WindowsAddonTrust" xml:space="preserve"><value>Wybierz zaufany dodatek. Aktywni dostawcy otrzymują wyszukiwania, otwarte tytuły i ostatnio oglądane seriale używane do wyboru następnego odcinka.</value></data>
@@ -685,4 +685,20 @@
   <data name="PartyBuffering" xml:space="preserve"><value>Buforowanie…</value></data>
   <data name="PartyCompanion" xml:space="preserve"><value>Towarzysz</value></data>
   <data name="PartyChatRetrying" xml:space="preserve"><value>Czat jest niedostępny. Ponawianie próby…</value></data>
+  <data name="PartyPeople" xml:space="preserve"><value>Osoby</value></data>
+  <data name="PartyRoomSettings" xml:space="preserve"><value>Ustawienia pokoju</value></data>
+  <data name="PartySpeaking" xml:space="preserve"><value>Mówi</value></data>
+  <data name="PartyCopyInvite" xml:space="preserve"><value>Kopiuj link zaproszenia</value></data>
+  <data name="PartyPreviewAction" xml:space="preserve"><value>Podgląd pokoju</value></data>
+  <data name="PartyWatchHere" xml:space="preserve"><value>Wybierz źródło</value></data>
+  <data name="PartyJoinCompanion" xml:space="preserve"><value>Dołącz bez wideo</value></data>
+  <data name="PartyEpisodeUnavailable" xml:space="preserve"><value>Ten dostawca nie znalazł wspólnie oglądanego odcinka. Spróbuj innego dostawcy.</value></data>
+  <data name="PartyChooseSource" xml:space="preserve"><value>Wybierz źródło, aby dołączyć</value></data>
+  <data name="PartyFull" xml:space="preserve"><value>Pokój jest pełny.</value></data>
+  <data name="PartyWrongVideo" xml:space="preserve"><value>Otwórz zaproszenie w profilu, aby obejrzeć ten tytuł i odcinek.</value></data>
+  <data name="PartyEmptyChat" xml:space="preserve"><value>Brak wiadomości. Przywitaj się!</value></data>
+  <data name="PartyVoiceTab" xml:space="preserve"><value>Głos</value></data>
+  <data name="PartyInviteHint" xml:space="preserve"><value>Wpisz kod pokoju lub wklej link zaproszenia.</value></data>
+  <data name="PartyJoining" xml:space="preserve"><value>Dołączanie do wspólnego oglądania…</value></data>
+  <data name="PartyDeafened" xml:space="preserve"><value>Dźwięk wyłączony</value></data>
 </root>

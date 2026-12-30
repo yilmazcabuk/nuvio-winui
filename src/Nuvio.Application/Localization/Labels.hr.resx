@@ -564,7 +564,7 @@
   <data name="WindowsUnmuteMic" xml:space="preserve"><value>Uključi mikrofon</value></data>
   <data name="WindowsListen" xml:space="preserve"><value>Slušaj sobu</value></data>
   <data name="WindowsSilence" xml:space="preserve"><value>Isključi zvuk i mikrofon</value></data>
-  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>Sudionici vide naziv profila i što dijelite.</value></data>
+  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>Svatko s kodom može vidjeti naslov i imena sudionika.</value></data>
   <data name="WindowsVoiceOffline" xml:space="preserve"><value>Glasovna veza prekinuta. Provjerite mikrofon ili vezu i ponovno se pridružite.</value></data>
   <data name="WindowsVoiceHint" xml:space="preserve"><value>Slušajte druge korisnike sustava Windows. Mikrofon je isključen dok ga ne uključite.</value></data>
   <data name="WindowsAddonTrust" xml:space="preserve"><value>Odaberite pouzdan dodatak. Aktivni pružatelji primaju pretraživanja, otvorene naslove i nedavno gledane serije za odabir sljedeće epizode.</value></data>
@@ -683,4 +683,20 @@
   <data name="PartyBuffering" xml:space="preserve"><value>Učitavanje…</value></data>
   <data name="PartyCompanion" xml:space="preserve"><value>Pratitelj</value></data>
   <data name="PartyChatRetrying" xml:space="preserve"><value>Chat nije dostupan. Ponovni pokušaj…</value></data>
+  <data name="PartyPeople" xml:space="preserve"><value>Osobe</value></data>
+  <data name="PartyRoomSettings" xml:space="preserve"><value>Postavke sobe</value></data>
+  <data name="PartySpeaking" xml:space="preserve"><value>Govori</value></data>
+  <data name="PartyCopyInvite" xml:space="preserve"><value>Kopiraj poveznicu pozivnice</value></data>
+  <data name="PartyPreviewAction" xml:space="preserve"><value>Pregled sobe</value></data>
+  <data name="PartyWatchHere" xml:space="preserve"><value>Odaberi izvor</value></data>
+  <data name="PartyJoinCompanion" xml:space="preserve"><value>Pridruži se bez videa</value></data>
+  <data name="PartyEpisodeUnavailable" xml:space="preserve"><value>Ovaj pružatelj nije pronašao epizodu za zajedničko gledanje. Pokušaj s drugim.</value></data>
+  <data name="PartyChooseSource" xml:space="preserve"><value>Odaberi izvor za pridruživanje</value></data>
+  <data name="PartyFull" xml:space="preserve"><value>Soba je puna.</value></data>
+  <data name="PartyWrongVideo" xml:space="preserve"><value>Otvori pozivnicu iz profila za gledanje ovog naslova i epizode.</value></data>
+  <data name="PartyEmptyChat" xml:space="preserve"><value>Još nema poruka. Pozdravi ostale!</value></data>
+  <data name="PartyVoiceTab" xml:space="preserve"><value>Glas</value></data>
+  <data name="PartyInviteHint" xml:space="preserve"><value>Unesi kod sobe ili zalijepi poveznicu pozivnice.</value></data>
+  <data name="PartyJoining" xml:space="preserve"><value>Pridruživanje zajedničkom gledanju…</value></data>
+  <data name="PartyDeafened" xml:space="preserve"><value>Zvuk isključen</value></data>
 </root>

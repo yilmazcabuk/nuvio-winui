@@ -13,7 +13,7 @@ The icon and close behavior apply to the local device. Discord activity requires
 WinUI owns a byte-range lock under its Preview root and publishes an ephemeral loopback endpoint there. If the lock is held, a second process asks the owner to restore its window. A failed transfer exits without opening another writer. The endpoint proves possession of the per-run secret before a second WinUI process sends a private invite or manifest.
 
 - `nuvio://downloads`, `nuvio://movie/tt1234` and `nuvio://details/series/tmdb:42` open the corresponding page after profile selection.
-- `nuvio://party/ABC123` fills the companion form for a supported profile. Joining needs confirmation.
+- `nuvio://party/ABC123` opens a [room preview](party.md) for a supported profile. You can choose your own source for the invited movie or episode, or join without video. Opening a link never reserves a seat or starts playback.
 - `stremio://example.invalid/manifest.json` and corresponding Nuvio add-on links fill an HTTPS manifest. The user must explicitly connect.
 - File paths, credentials, server changes and sign-in callbacks have no activation route. Links wait for the current modal dialog or player to close. Leaving an active profile discards pending navigation.
 

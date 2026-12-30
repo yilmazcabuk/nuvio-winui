@@ -564,7 +564,7 @@
   <data name="WindowsUnmuteMic" xml:space="preserve"><value>Ativar microfone</value></data>
   <data name="WindowsListen" xml:space="preserve"><value>Ouvir a sala</value></data>
   <data name="WindowsSilence" xml:space="preserve"><value>Silenciar som e microfone</value></data>
-  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>A sala vê o teu nome de perfil e o que partilhas.</value></data>
+  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>Qualquer pessoa com o código pode ver o título e os nomes dos participantes.</value></data>
   <data name="WindowsVoiceOffline" xml:space="preserve"><value>Ligação de voz perdida. Verifica o microfone ou a ligação e volta a entrar.</value></data>
   <data name="WindowsVoiceHint" xml:space="preserve"><value>Ouve os outros participantes no Windows. O microfone fica desligado até o ativares.</value></data>
   <data name="WindowsAddonTrust" xml:space="preserve"><value>Escolha um suplemento de confiança. Os fornecedores ativos recebem as pesquisas, os títulos abertos e as séries vistas recentemente para determinar o próximo episódio.</value></data>
@@ -683,4 +683,20 @@
   <data name="PartyBuffering" xml:space="preserve"><value>A carregar…</value></data>
   <data name="PartyCompanion" xml:space="preserve"><value>Acompanhante</value></data>
   <data name="PartyChatRetrying" xml:space="preserve"><value>Conversa indisponível. A tentar novamente…</value></data>
+  <data name="PartyPeople" xml:space="preserve"><value>Pessoas</value></data>
+  <data name="PartyRoomSettings" xml:space="preserve"><value>Definições da sala</value></data>
+  <data name="PartySpeaking" xml:space="preserve"><value>A falar</value></data>
+  <data name="PartyCopyInvite" xml:space="preserve"><value>Copiar ligação de convite</value></data>
+  <data name="PartyPreviewAction" xml:space="preserve"><value>Pré-visualizar sala</value></data>
+  <data name="PartyWatchHere" xml:space="preserve"><value>Escolher fonte</value></data>
+  <data name="PartyJoinCompanion" xml:space="preserve"><value>Entrar sem vídeo</value></data>
+  <data name="PartyEpisodeUnavailable" xml:space="preserve"><value>Este fornecedor não encontrou o episódio da sessão. Experimente outro fornecedor.</value></data>
+  <data name="PartyChooseSource" xml:space="preserve"><value>Escolha uma fonte para entrar</value></data>
+  <data name="PartyFull" xml:space="preserve"><value>A sala está cheia.</value></data>
+  <data name="PartyWrongVideo" xml:space="preserve"><value>Abra o convite a partir do seu perfil para ver este título e episódio.</value></data>
+  <data name="PartyEmptyChat" xml:space="preserve"><value>Ainda não há mensagens. Diga olá!</value></data>
+  <data name="PartyVoiceTab" xml:space="preserve"><value>Voz</value></data>
+  <data name="PartyInviteHint" xml:space="preserve"><value>Introduza o código da sala ou cole uma ligação de convite.</value></data>
+  <data name="PartyJoining" xml:space="preserve"><value>A entrar na sessão…</value></data>
+  <data name="PartyDeafened" xml:space="preserve"><value>Som desligado</value></data>
 </root>

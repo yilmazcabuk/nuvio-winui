@@ -564,7 +564,7 @@
   <data name="WindowsUnmuteMic" xml:space="preserve"><value>Zapnout mikrofon</value></data>
   <data name="WindowsListen" xml:space="preserve"><value>Poslouchat místnost</value></data>
   <data name="WindowsSilence" xml:space="preserve"><value>Ztlumit zvuk i mikrofon</value></data>
-  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>Účastníci vidí název vašeho profilu a sdílený obsah.</value></data>
+  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>Každý, kdo má kód, vidí název a jména účastníků.</value></data>
   <data name="WindowsVoiceOffline" xml:space="preserve"><value>Hlasové spojení vypadlo. Zkontrolujte mikrofon či připojení a připojte se znovu.</value></data>
   <data name="WindowsVoiceHint" xml:space="preserve"><value>Poslouchejte účastníky na Windows. Mikrofon zůstane vypnutý, dokud ho nezapnete.</value></data>
   <data name="WindowsAddonTrust" xml:space="preserve"><value>Vyberte důvěryhodný doplněk. Aktivní poskytovatelé dostávají hledání, otevřené tituly a nedávno sledované seriály pro výběr další epizody.</value></data>
@@ -683,4 +683,20 @@
   <data name="PartyBuffering" xml:space="preserve"><value>Načítání…</value></data>
   <data name="PartyCompanion" xml:space="preserve"><value>Doprovod</value></data>
   <data name="PartyChatRetrying" xml:space="preserve"><value>Chat není dostupný. Zkoušíme to znovu…</value></data>
+  <data name="PartyPeople" xml:space="preserve"><value>Lidé</value></data>
+  <data name="PartyRoomSettings" xml:space="preserve"><value>Nastavení místnosti</value></data>
+  <data name="PartySpeaking" xml:space="preserve"><value>Mluví</value></data>
+  <data name="PartyCopyInvite" xml:space="preserve"><value>Kopírovat odkaz na pozvánku</value></data>
+  <data name="PartyPreviewAction" xml:space="preserve"><value>Náhled místnosti</value></data>
+  <data name="PartyWatchHere" xml:space="preserve"><value>Vybrat zdroj</value></data>
+  <data name="PartyJoinCompanion" xml:space="preserve"><value>Připojit se bez videa</value></data>
+  <data name="PartyEpisodeUnavailable" xml:space="preserve"><value>Poskytovatel nenašel epizodu pro společné sledování. Zkuste jiného.</value></data>
+  <data name="PartyChooseSource" xml:space="preserve"><value>Pro připojení vyberte zdroj</value></data>
+  <data name="PartyFull" xml:space="preserve"><value>Místnost je plná.</value></data>
+  <data name="PartyWrongVideo" xml:space="preserve"><value>Chcete-li sledovat tento titul a epizodu, otevřete pozvánku ze svého profilu.</value></data>
+  <data name="PartyEmptyChat" xml:space="preserve"><value>Zatím žádné zprávy. Pozdravte ostatní!</value></data>
+  <data name="PartyVoiceTab" xml:space="preserve"><value>Hlas</value></data>
+  <data name="PartyInviteHint" xml:space="preserve"><value>Zadejte kód nebo vložte odkaz na pozvánku.</value></data>
+  <data name="PartyJoining" xml:space="preserve"><value>Připojování ke společnému sledování…</value></data>
+  <data name="PartyDeafened" xml:space="preserve"><value>Zvuk vypnut</value></data>
 </root>

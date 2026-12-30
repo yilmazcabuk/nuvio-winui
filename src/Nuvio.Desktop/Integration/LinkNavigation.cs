@@ -28,11 +28,3 @@ namespace Nuvio.Desktop.Home
         }
     }
 }
-
-namespace Nuvio.Desktop.Party
-{
-    public sealed partial class PartyPanel
-    {
-        internal void Prefill(string invite) => Code.Text = invite;
-    }
-}

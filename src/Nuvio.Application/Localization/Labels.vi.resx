@@ -562,7 +562,7 @@
   <data name="WindowsUnmuteMic" xml:space="preserve"><value>Bật mic</value></data>
   <data name="WindowsListen" xml:space="preserve"><value>Nghe phòng</value></data>
   <data name="WindowsSilence" xml:space="preserve"><value>Tắt âm thanh và mic</value></data>
-  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>Người trong phòng thấy tên hồ sơ và nội dung bạn chia sẻ.</value></data>
+  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>Bất kỳ ai có mã đều có thể xem tên phim và tên người tham gia.</value></data>
   <data name="WindowsVoiceOffline" xml:space="preserve"><value>Mất kết nối thoại. Hãy kiểm tra mic hoặc kết nối rồi tham gia lại.</value></data>
   <data name="WindowsVoiceHint" xml:space="preserve"><value>Nghe người dùng Windows khác. Mic sẽ tắt cho đến khi bạn bật.</value></data>
   <data name="WindowsAddonTrust" xml:space="preserve"><value>Chọn tiện ích đáng tin cậy. Nhà cung cấp đang bật nhận thông tin tìm kiếm, các phim đã mở và phim bộ vừa xem để xác định tập tiếp theo.</value></data>
@@ -681,4 +681,20 @@
   <data name="PartyBuffering" xml:space="preserve"><value>Đang tải…</value></data>
   <data name="PartyCompanion" xml:space="preserve"><value>Đồng hành</value></data>
   <data name="PartyChatRetrying" xml:space="preserve"><value>Không thể trò chuyện. Đang thử lại…</value></data>
+  <data name="PartyPeople" xml:space="preserve"><value>Thành viên</value></data>
+  <data name="PartyRoomSettings" xml:space="preserve"><value>Cài đặt phòng</value></data>
+  <data name="PartySpeaking" xml:space="preserve"><value>Đang nói</value></data>
+  <data name="PartyCopyInvite" xml:space="preserve"><value>Sao chép liên kết mời</value></data>
+  <data name="PartyPreviewAction" xml:space="preserve"><value>Xem trước phòng</value></data>
+  <data name="PartyWatchHere" xml:space="preserve"><value>Chọn nguồn</value></data>
+  <data name="PartyJoinCompanion" xml:space="preserve"><value>Tham gia không có video</value></data>
+  <data name="PartyEpisodeUnavailable" xml:space="preserve"><value>Nhà cung cấp này không tìm thấy tập phim đang xem chung. Hãy thử nhà cung cấp khác.</value></data>
+  <data name="PartyChooseSource" xml:space="preserve"><value>Chọn nguồn để tham gia</value></data>
+  <data name="PartyFull" xml:space="preserve"><value>Phòng đã đầy.</value></data>
+  <data name="PartyWrongVideo" xml:space="preserve"><value>Mở lời mời từ hồ sơ của bạn để xem đúng phim và tập này.</value></data>
+  <data name="PartyEmptyChat" xml:space="preserve"><value>Chưa có tin nhắn. Hãy chào mọi người!</value></data>
+  <data name="PartyVoiceTab" xml:space="preserve"><value>Thoại</value></data>
+  <data name="PartyInviteHint" xml:space="preserve"><value>Nhập mã phòng hoặc dán liên kết mời.</value></data>
+  <data name="PartyJoining" xml:space="preserve"><value>Đang tham gia xem chung…</value></data>
+  <data name="PartyDeafened" xml:space="preserve"><value>Đã tắt âm thanh</value></data>
 </root>

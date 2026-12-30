@@ -88,7 +88,7 @@ public sealed partial class PlayerView : UserControl, IBackTarget
         _system.AnimationsEnabledChanged += AnimationsChanged;
         RegisterButtonMotion();
         UpdateMotion();
-        AddHandler(PointerWheelChangedEvent, new PointerEventHandler(WheelInput), true);
+        PlayerStage.AddHandler(PointerWheelChangedEvent, new PointerEventHandler(WheelInput), true);
         SeekSlider.AddHandler(PointerPressedEvent, new PointerEventHandler(StartScrub), true);
         SeekSlider.AddHandler(PointerReleasedEvent, new PointerEventHandler(EndScrub), true);
         SeekSlider.AddHandler(PointerCaptureLostEvent, new PointerEventHandler(EndScrub), true);
@@ -224,7 +224,7 @@ public sealed partial class PlayerView : UserControl, IBackTarget
         else CloseParty();
         LoadingRing.IsActive = false;
         foreach (var item in new UIElement[] { Chrome, Header, Footer, Opening, PauseInfo, Captions, SkipPrompt,
-                     Guide, MessagePanel, LiveMic })
+                     Guide, MessagePanel, PartyBar })
             item.Visibility = Visibility.Collapsed;
         ProtectedCursor = _arrow;
         FailureReason.Text = error;
@@ -352,6 +352,7 @@ public sealed partial class PlayerView : UserControl, IBackTarget
 
     private void UpdateSeekControls(bool available)
     {
+        available &= PendingPartyPreview == null;
         Rewind.IsEnabled = Forward.IsEnabled = Chapters.IsEnabled = SeekSlider.IsEnabled = available;
         if (available) return;
         _awaitingSeek = _scrubbing = false;
@@ -362,7 +363,7 @@ public sealed partial class PlayerView : UserControl, IBackTarget
     private void SeekTo(double seconds)
     {
         var state = _player.Snapshot;
-        if (!state.CanSeek) return;
+        if (!state.CanSeek || PendingPartyPreview != null) return;
         Reveal();
         _awaitingSeek = false;
         _requestedPosition = TimeSpan.FromSeconds(Math.Clamp(seconds, 0, state.Duration.TotalSeconds));

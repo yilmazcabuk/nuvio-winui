@@ -566,7 +566,7 @@
   <data name="WindowsUnmuteMic" xml:space="preserve"><value>Включить микрофон</value></data>
   <data name="WindowsListen" xml:space="preserve"><value>Слушать участников</value></data>
   <data name="WindowsSilence" xml:space="preserve"><value>Отключить звук и микрофон</value></data>
-  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>Участники видят имя вашего профиля и то, чем вы делитесь.</value></data>
+  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>Все, у кого есть код, могут видеть название и имена участников.</value></data>
   <data name="WindowsVoiceOffline" xml:space="preserve"><value>Голосовая связь прервана. Проверьте микрофон или соединение и войдите снова.</value></data>
   <data name="WindowsVoiceHint" xml:space="preserve"><value>Слушайте других пользователей Windows. Микрофон выключен, пока вы его не включите.</value></data>
   <data name="WindowsAddonTrust" xml:space="preserve"><value>Выбирайте проверенные дополнения. Активные поставщики получают поисковые запросы, открытые названия и недавно просмотренные сериалы для выбора следующей серии.</value></data>
@@ -685,4 +685,20 @@
   <data name="PartyBuffering" xml:space="preserve"><value>Буферизация…</value></data>
   <data name="PartyCompanion" xml:space="preserve"><value>Спутник</value></data>
   <data name="PartyChatRetrying" xml:space="preserve"><value>Чат недоступен. Повторная попытка…</value></data>
+  <data name="PartyPeople" xml:space="preserve"><value>Участники</value></data>
+  <data name="PartyRoomSettings" xml:space="preserve"><value>Настройки комнаты</value></data>
+  <data name="PartySpeaking" xml:space="preserve"><value>Говорит</value></data>
+  <data name="PartyCopyInvite" xml:space="preserve"><value>Копировать ссылку-приглашение</value></data>
+  <data name="PartyPreviewAction" xml:space="preserve"><value>Предпросмотр комнаты</value></data>
+  <data name="PartyWatchHere" xml:space="preserve"><value>Выбрать источник</value></data>
+  <data name="PartyJoinCompanion" xml:space="preserve"><value>Войти без видео</value></data>
+  <data name="PartyEpisodeUnavailable" xml:space="preserve"><value>У этого провайдера не найден эпизод для совместного просмотра. Попробуйте другого.</value></data>
+  <data name="PartyChooseSource" xml:space="preserve"><value>Выберите источник для входа</value></data>
+  <data name="PartyFull" xml:space="preserve"><value>Комната заполнена.</value></data>
+  <data name="PartyWrongVideo" xml:space="preserve"><value>Откройте приглашение из профиля, чтобы посмотреть этот фильм или эпизод.</value></data>
+  <data name="PartyEmptyChat" xml:space="preserve"><value>Сообщений пока нет. Поздоровайтесь!</value></data>
+  <data name="PartyVoiceTab" xml:space="preserve"><value>Голос</value></data>
+  <data name="PartyInviteHint" xml:space="preserve"><value>Введите код комнаты или вставьте ссылку-приглашение.</value></data>
+  <data name="PartyJoining" xml:space="preserve"><value>Подключение к совместному просмотру…</value></data>
+  <data name="PartyDeafened" xml:space="preserve"><value>Звук отключён</value></data>
 </root>

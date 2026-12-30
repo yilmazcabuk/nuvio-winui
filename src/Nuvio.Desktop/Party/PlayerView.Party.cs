@@ -1,29 +1,37 @@
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using Nuvio.Application.Localization;
 using Nuvio.Application.Party;
+using Nuvio.Application.Player;
+using Nuvio.Application.Player.Controls;
 using Nuvio.Desktop.Party;
-using Nuvio.Domain.Playback;
 using Nuvio.Domain.Party;
+using Nuvio.Domain.Playback;
 
 namespace Nuvio.Desktop.Player;
 
-// The panel owns the heartbeat timer even while its dialog is closed.
+// The panel owns the heartbeat, including while collapsed or between player instances.
 internal sealed record SuspendedParty(PartySession Session, PartyPanel Panel);
 
 public sealed partial class PlayerView
 {
     private PartySession? party;
     private PartyPanel? partyPanel;
-    private ContentDialog? partyDialog;
+    private Button? partyReturnTo;
+    private bool PartyOpen => PartyDock.Visibility == Visibility.Visible;
+    internal PartyPreview? PendingPartyPreview { get; private set; }
+    internal Func<PartyMedia, string?>? PreviewArtwork { get; set; }
+    internal Func<PartyMedia, CancellationToken, Task<string?>>? PreviewArtworkAsync { get; set; }
 
     internal void EnableParty(PartyService service, PlaybackSession session, SuspendedParty? suspended = null)
     {
         if (suspended != null && suspended.Session.TryResumePlayer(session, _player))
         {
             party = suspended.Session;
-            partyPanel = suspended.Panel;
-            partyPanel.MicrophoneChanged += ShowMicrophone;
+            AttachPartyPanel(suspended.Panel);
         }
         else
         {
@@ -31,43 +39,190 @@ public sealed partial class PlayerView
             if (PartyMedia.From(session) == null) return;
             party = service.Open(session, _player);
         }
-        WatchParty.Visibility = Visibility.Visible;
+        UpdatePartyStatus();
     }
 
-    private async void ShowParty(object sender, RoutedEventArgs args)
+    private void AttachPartyPanel(PartyPanel panel)
     {
-        if (_detached || party == null || partyDialog != null) return;
-        if (partyPanel == null)
+        partyPanel = panel;
+        panel.PreviewArtwork = PreviewArtwork;
+        panel.PreviewArtworkAsync = PreviewArtworkAsync;
+        panel.MicrophoneChanged += ShowMicrophone;
+        panel.StatusChanged += UpdatePartyStatus;
+        panel.SetVisible(false);
+        PartyContent.Child = panel;
+    }
+
+    internal void JoinPartyWhenReady(PartyPreview preview)
+    {
+        if (_detached || party == null || party.Snapshot != null || PendingPartyPreview != null) return;
+        PendingPartyPreview = preview;
+        UpdateSeekControls(false);
+        Sample += JoinOnReady;
+        ArrangePartyBar();
+    }
+
+    private async void JoinOnReady(PlaybackSnapshot state)
+    {
+        if (state.IsEnded || _detached || party == null || PendingPartyPreview is not { } invitation) return;
+        Sample -= JoinOnReady;
+        if (!state.IsPaused) _player.SetPaused(true);
+        if (partyPanel == null) AttachPartyPanel(new PartyPanel(party));
+        var panel = partyPanel!;
+        bool joined = await panel.JoinInvitationAsync(invitation);
+        // A failed source can already have handed the pending invitation to its replacement.
+        if (_detached || Failed || partyPanel != panel) return;
+        PendingPartyPreview = null;
+        UpdateSeekControls(_player.Snapshot.CanSeek);
+        UpdatePartyStatus();
+        Reveal();
+        if (!joined)
         {
-            partyPanel = new PartyPanel(party);
-            partyPanel.MicrophoneChanged += ShowMicrophone;
-        }
-        var styles = Microsoft.UI.Xaml.Application.Current.Resources;
-        partyDialog = new ContentDialog
-        {
-            Style = (Style)styles["SystemSettingsDialog"],
-            XamlRoot = XamlRoot,
-            Title = new TextBlock { Text = UiStrings.Current[LabelKey.PartyTitle], Style = (Style)styles["DialogHeading"] },
-            Content = partyPanel,
-            CloseButtonText = UiStrings.Current[LabelKey.ActionBack]
-        };
-        try { await partyDialog.ShowDismissibleAsync(); }
-        catch (System.Runtime.InteropServices.COMException) when (_detached) { }
-        finally
-        {
-            // The panel and room outlive the dialog, but a destructive prompt belongs to this opening.
-            partyPanel?.CancelConfirmation();
-            partyDialog.Content = null;
-            partyDialog = null;
+            CloseMenu();
+            ShowParty(WatchParty, new());
         }
     }
 
-    private void ShowMicrophone(bool active) => LiveMic.Visibility = VisibleWhen(active);
+    private void ShowParty(object sender, RoutedEventArgs args)
+    {
+        if (_detached || Failed || party == null || PendingPartyPreview != null) return;
+        if (_compact) RestorePresenter();
+        CancelHold();
+        Reveal();
+        if (partyPanel == null) AttachPartyPanel(new PartyPanel(party));
+        partyReturnTo = sender is Button { FocusState: FocusState.Keyboard } button ? button : null;
+        PartyDock.Visibility = Visibility.Visible;
+        ArrangePartyDock();
+        partyPanel!.SetVisible(true);
+        UpdatePartyStatus();
+        ClosePartyDock.Focus(partyReturnTo == null ? FocusState.Programmatic : FocusState.Keyboard);
+        if (ReferenceEquals(sender, PartyChat)) partyPanel.OpenChat();
+        if (ReferenceEquals(sender, PartyVoice)) partyPanel.OpenVoice();
+    }
+
+    private void DismissParty(object sender, RoutedEventArgs args) => HidePartyDock();
+
+    private void HidePartyDock(bool restoreFocus = true)
+    {
+        if (!PartyOpen) return;
+        partyPanel?.CancelConfirmation();
+        partyPanel?.SetVisible(false);
+        PartyDock.Visibility = PartyShade.Visibility = Visibility.Collapsed;
+        if (restoreFocus && !_detached && !Failed)
+        {
+            Reveal();
+            ArrangePartyBar();
+            if (partyReturnTo != null) UpdateLayout();
+            if (partyReturnTo?.Focus(FocusState.Keyboard) != true) Focus(FocusState.Programmatic);
+        }
+        partyReturnTo = null;
+    }
+
+    private void FitPartyDock(object sender, SizeChangedEventArgs args) => ArrangePartyDock();
+
+    private void ArrangePartyDock()
+    {
+        if (!PartyOpen) return;
+        // Preserve a usable video and transport area. Only the smallest windows need a light-dismiss pane.
+        bool side = ActualWidth >= 720;
+        bool below = !side && ActualHeight >= 560;
+        bool overlay = !side && !below;
+        Grid.SetColumn(PartyDock, side ? 1 : 0);
+        Grid.SetRow(PartyDock, below ? 1 : 0);
+        PartyDock.Width = below ? double.NaN : Math.Min(ActualWidth, Math.Clamp(ActualWidth * .32, 348, 420));
+        PartyDock.Height = below ? Math.Round(ActualHeight * .58) : double.NaN;
+        PartyDock.HorizontalAlignment = overlay ? HorizontalAlignment.Right : HorizontalAlignment.Stretch;
+        PartyDock.BorderThickness = below ? new(0, 1, 0, 0) : new(1, 0, 0, 0);
+        PartyDock.TabFocusNavigation = overlay ? KeyboardNavigationMode.Cycle : KeyboardNavigationMode.Local;
+        Show(PartyShade, overlay);
+        if (overlay && !PartyHasFocus()) ClosePartyDock.Focus(FocusState.Programmatic);
+    }
+
+    private bool PartyHasFocus()
+    {
+        if (!PartyOpen || XamlRoot == null) return false;
+        for (var node = FocusManager.GetFocusedElement(XamlRoot) as DependencyObject; node != null;
+             node = VisualTreeHelper.GetParent(node))
+            if (node == PartyDock) return true;
+        return false;
+    }
+
+    private void UpdatePartyStatus()
+    {
+        if (party?.Snapshot is { } room)
+        {
+            var labels = UiStrings.Current;
+            PartyCount.Text = room.Members.Length.ToString();
+            PartyStatusIcon.Glyph = party.Connected ? "\uE716" : "\uE895";
+            PartyConnection.Text = labels[!party.Connected ? LabelKey.PartyReconnecting :
+                room.Party?.Playback?.Waiting == true ? LabelKey.PartyBuffering : LabelKey.PartyReady];
+            Describe(PartyStatus, $"{labels[LabelKey.PartyTitle]} · {labels[LabelKey.PartyPeople]} {PartyCount.Text} · {PartyConnection.Text}");
+            int unread = partyPanel?.UnreadCount ?? 0;
+            Show(UnreadBadge, unread > 0);
+            UnreadCount.Text = unread > 99 ? "99+" : unread.ToString();
+            Describe(PartyChat, unread > 0 ? $"{labels[LabelKey.PartyChatNewMessages]} {unread}" : labels[LabelKey.PartyTabChat]);
+            bool muted = party.Voice is { Connected: true, Muted: true };
+            bool deafened = party.Voice is { Connected: true, Deafened: true };
+            PartyVoiceIcon.Glyph = deafened ? "\uE74F" : muted ? "\uEC54" : "\uE720";
+            var voice = labels[LabelKey.WindowsVoice];
+            if (muted) voice += $" · {labels[deafened ? LabelKey.PartyDeafened : LabelKey.ComposePlayerMuted]}";
+            Describe(PartyVoice, voice);
+        }
+        ArrangePartyBar();
+
+        static void Describe(Button button, string label)
+        {
+            if (AutomationProperties.GetName(button) == label) return;
+            AutomationProperties.SetName(button, label);
+            ToolTipService.SetToolTip(button, label);
+        }
+    }
+
+    private void ArrangePartyBar()
+    {
+        double width = PlayerStage.ActualWidth;
+        var layout = PlayerLayout.For(width, PlayerStage.ActualHeight);
+        bool available = !_compact && !PartyOpen && PendingPartyPreview == null && party != null;
+        bool inRoom = available && party?.Snapshot != null;
+        bool visible = Chrome.IsHitTestVisible;
+        Show(WatchParty, available && !inRoom && width >= 300);
+        bool showChat = inRoom && (visible || partyPanel?.UnreadCount > 0);
+        Show(PartyStatus, showChat || inRoom && party?.Connected == false);
+        Show(PartyChat, showChat);
+        Show(PartyVoice, inRoom && visible && party?.VoiceAvailable == true && LiveMic.Visibility != Visibility.Visible);
+        if (!inRoom && LiveMic.Visibility != Visibility.Visible) return;
+
+        PartyBar.Margin = new(layout.Side, layout.Inset, 0, 0);
+        foreach (Button button in PartyBar.Children) button.Height = layout.Button;
+        Show(LiveMicLabel, true);
+        Show(PartyConnection, true);
+        var size = new global::Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity);
+        Header.Measure(size);
+        // DesiredSize already includes each stack's outer margin.
+        double space = width - Header.DesiredSize.Width - 6;
+        // Measure translated labels and scaled type before dropping shortcuts. Live mute always wins.
+        foreach (var optional in new UIElement[] { PartyConnection, LiveMicLabel, PartyVoice, PartyChat, PartyStatus })
+        {
+            PartyBar.Measure(size);
+            if (PartyBar.DesiredSize.Width <= space) break;
+            Show(optional, false);
+        }
+        if (inRoom && visible && PartyStatus.Visibility != Visibility.Visible && width >= 300)
+            Show(WatchParty, true);
+    }
+
+    private void ShowMicrophone(bool active)
+    {
+        if (LiveMic.Visibility == VisibleWhen(active)) return;
+        Show(LiveMic, active);
+        ArrangePartyBar();
+    }
 
     private void MutePartyMic(object sender, RoutedEventArgs args) => partyPanel?.MuteMic();
 
     private bool TryPartyControl(bool? paused = null, long? position = null)
     {
+        if (PendingPartyPreview != null) return true;
         if (party?.Snapshot == null || partyPanel == null) return false;
         if (!party.CanControl) ShowMessage(UiStrings.Current[party.Connected ? LabelKey.PartyHostOnlyNote : LabelKey.PartyReconnecting]);
         else partyPanel.ChangePlayback(paused, position);
@@ -81,31 +236,40 @@ public sealed partial class PlayerView
             CloseParty();
             return;
         }
+        HidePartyDock(false);
         party.SuspendPlayer();
         partyPanel.PlayerSuspended();
-        partyPanel.CancelConfirmation();
-        partyDialog?.Hide();
     }
 
     internal SuspendedParty? TakeParty()
     {
         if (party?.Snapshot == null || partyPanel == null) return null;
         SuspendParty();
-        partyPanel.MicrophoneChanged -= ShowMicrophone;
         var suspended = new SuspendedParty(party, partyPanel);
-        party = null;
-        partyPanel = null;
+        ReleasePartyPanel();
         return suspended;
+    }
+
+    private void ReleasePartyPanel()
+    {
+        Sample -= JoinOnReady;
+        if (partyPanel != null)
+        {
+            partyPanel.MicrophoneChanged -= ShowMicrophone;
+            partyPanel.StatusChanged -= UpdatePartyStatus;
+            PartyContent.Child = null;
+            partyPanel = null;
+        }
+        party = null;
+        Show(LiveMic, false);
+        ArrangePartyBar();
     }
 
     private void CloseParty()
     {
-        partyDialog?.Hide();
-        if (partyPanel != null)
-        {
-            partyPanel.MicrophoneChanged -= ShowMicrophone;
-            partyPanel.Detach();
-        }
+        HidePartyDock(false);
+        if (partyPanel != null) partyPanel.Detach();
         else if (party != null) _ = party.DisposeAsync();
+        ReleasePartyPanel();
     }
 }

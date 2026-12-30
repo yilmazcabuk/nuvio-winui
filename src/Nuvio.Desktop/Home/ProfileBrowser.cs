@@ -6,6 +6,7 @@ using Nuvio.Application.Accounts;
 using Nuvio.Application.Downloads;
 using Nuvio.Application.Library;
 using Nuvio.Application.Localization;
+using Nuvio.Application.Party;
 using Nuvio.Desktop.Cloud;
 using Nuvio.Desktop.Downloads;
 using Nuvio.Application.Playback;
@@ -17,6 +18,7 @@ using Nuvio.Desktop.Player;
 using Nuvio.Desktop.Plugins;
 using Nuvio.Desktop.Servers;
 using Nuvio.Desktop.Streams;
+using Nuvio.Domain.Party;
 using Nuvio.Domain.Streams;
 
 namespace Nuvio.Desktop.Home;
@@ -123,23 +125,48 @@ internal sealed partial class ProfileBrowser
         });
     }
 
-    private void OpenParty(string? code = null)
+    private string? PreviewArtwork(PartyMedia media)
+    {
+        var local = model.Find(media.CatalogEntry());
+        return local?.Title.Poster ?? local?.CatalogPoster ?? local?.Title.Background ?? local?.CatalogBackdrop;
+    }
+
+    private async Task<string?> PreviewArtworkAsync(PartyMedia media, CancellationToken ct)
+    {
+        using var request = CancellationTokenSource.CreateLinkedTokenSource(model.Lifetime, ct);
+        var details = await profile.Details.LoadAsync(media.CatalogEntry().Title, ct: request.Token);
+        request.Token.ThrowIfCancellationRequested();
+        return details.Data.Title.Poster ?? details.Data.Title.Background;
+    }
+
+    private async void OpenParty(string? code = null)
     {
         if (profile.Party == null)
         {
             model.Error = "Choose a signed-in profile with watch party support to join a room.";
             return;
         }
-        RunAsync(async () =>
+        PartyPreview? invitation = null;
+        await RunCommandAsync(async () =>
         {
-            var panel = new PartyPanel(profile.Party);
-            if (code != null) panel.Prefill(code);
+            var panel = new PartyPanel(profile.Party)
+            {
+                PreviewArtwork = PreviewArtwork,
+                PreviewArtworkAsync = PreviewArtworkAsync
+            };
             var dialog = new ContentDialog
             {
                 XamlRoot = screen.XamlRoot, Content = panel,
                 CloseButtonText = UiStrings.Current[LabelKey.ActionDone],
                 Style = DesignMetrics.Style("SystemSettingsDialog")
             };
+            ProfileDialogLayout.Apply(dialog, panel, maxWidth: 380);
+            panel.WatchRequested += preview =>
+            {
+                invitation = preview;
+                dialog.Hide();
+            };
+            if (code != null) panel.Prefill(code);
             home.SetCovered(true);
             try { await home.ShowProfileDialogAsync(dialog); }
             finally
@@ -148,6 +175,8 @@ internal sealed partial class ProfileBrowser
                 if (!cancelled && CurrentPage == null) home.SetCovered(false);
             }
         });
+        if (invitation?.Media is { } media && !cancelled)
+            Inspect(media.CatalogEntry(), invitation: invitation);
     }
 
     private async Task<bool> ConfigureAsync(string? address = null, bool forPlayback = false)
@@ -208,7 +237,8 @@ internal sealed partial class ProfileBrowser
         }
     }
 
-    private void Inspect(LibraryEntry entry, bool resume = false, bool direct = false, Episode? selected = null)
+    private void Inspect(LibraryEntry entry, bool resume = false, bool direct = false, Episode? selected = null,
+        PartyPreview? invitation = null)
     {
         if (busy || cancelled) return;
         entry = model.Find(entry) ?? entry;
@@ -277,7 +307,8 @@ internal sealed partial class ProfileBrowser
             });
         }
         ShowOverlay(details);
-        if (selected != null) RunAsync(() => FindSourcesAsync(details, selected: selected));
+        if (invitation != null) RunAsync(() => FindSourcesAsync(details, invitation: invitation));
+        else if (selected != null) RunAsync(() => FindSourcesAsync(details, selected: selected));
         else if (autoPlay) RunAsync(() => FindSourcesAsync(details));
     }
 
@@ -316,7 +347,7 @@ internal sealed partial class ProfileBrowser
         details.SetNeedsProvider(details.Entry.File == null && !streams.CanSearch(details.Entry.Title, details.TmdbId));
 
     private async Task FindSourcesAsync(DetailsView details, bool changeProvider = false, Episode? selected = null,
-        bool configured = false)
+        bool configured = false, PartyPreview? invitation = null)
     {
         if (!configured && (changeProvider || !streams.CanSearch(details.Entry.Title, details.TmdbId)))
         {
@@ -328,10 +359,10 @@ internal sealed partial class ProfileBrowser
             if (CurrentPage is StreamsView) GoBack();
             return;
         }
-        ShowSources(details, selected, changeProvider);
+        ShowSources(details, selected, changeProvider, invitation);
     }
 
-    private void ShowSources(DetailsView details, Episode? selected, bool changeProvider)
+    private void ShowSources(DetailsView details, Episode? selected, bool changeProvider, PartyPreview? invitation = null)
     {
         var catalog = profile.Catalog.Current;
         sources?.Cancel();
@@ -339,7 +370,7 @@ internal sealed partial class ProfileBrowser
         var audio = profile.Settings.Current.TrackLanguages()
             .ForContent(catalog?.OriginalLanguageFor(title) ?? title.OriginalLanguage)
             .AudioTargets(CultureInfo.CurrentUICulture.Name);
-        var choices = new StreamsView(details.Entry, streams, details.TmdbId, selected, changeProvider, audio);
+        var choices = new StreamsView(details.Entry, streams, details.TmdbId, selected, changeProvider, audio, invitation);
         // Details stays mounted. Direct resume can reach Streams before the logo finishes loading.
         choices.SetTitleLogo(details.TitleLogo);
         choices.SetArtworkAccent(details.BackdropAccent);
@@ -359,7 +390,8 @@ internal sealed partial class ProfileBrowser
         sources = choices;
         choices.BackRequested += (_, _) => GoBack();
         choices.DownloadsRequested += ShowDownloads;
-        choices.ChangeProviderRequested += (_, _) => RunAsync(() => FindSourcesAsync(details, true, choices.SelectedEpisode));
+        choices.ChangeProviderRequested += (_, _) => RunAsync(() =>
+            FindSourcesAsync(details, true, choices.SelectedEpisode, invitation: choices.Invitation));
         choices.WatchedRequested += (episode, watched) => RunAsync(() => EditHistoryAsync(details,
             profile.Library.MarkWatchedAsync(details.Entry, episode, watched, model.Lifetime)));
         choices.DownloadRequested += (option, episode) => RunAsync(async () =>
@@ -374,10 +406,11 @@ internal sealed partial class ProfileBrowser
         });
         choices.PlayRequested += (plan, episode) => RunAsync(() =>
         {
+            if (CurrentPage != choices) return Task.CompletedTask;
             var episodes = choices.Episodes ?? details.LoadedTitle?.Episodes.Select(row => row.Video).ToArray() ?? [];
             var menu = new PlaybackSources(streams, details.Entry.Title, details.TmdbId, episode, episodes, profile.Details.Now);
             return PlayAsync(profile.Library.CatalogPlayback(details.Entry.Title, plan.Current, episode, catalog),
-                plan, context: new(details, menu));
+                plan, context: new(details, menu), invitation: choices.TakeInvitation());
         });
         ShowOverlay(choices);
     }
@@ -445,9 +478,11 @@ internal sealed partial class ProfileBrowser
     }
 
     private async Task PlayAsync(PlaybackRequest request, StreamPlan? plan = null, ServerPlayback? server = null,
-        PlayerContext? context = null, bool switching = false)
+        PlayerContext? context = null, bool switching = false, PartyPreview? invitation = null)
     {
         if (cancelled || playback != null) return;
+        if (invitation != null && (profile.Party == null || invitation.Media == null ||
+            PartyMedia.From(request.Session)?.Key != invitation.Media.Key)) return;
         home.StopPreview();
         if (CurrentPage is DetailsView details) details.StopPreview();
         await profile.Trailers.StopAsync();
@@ -488,12 +523,15 @@ internal sealed partial class ProfileBrowser
             automaticFullscreen = true;
             ToggleFullscreen();
         }
-        var player = await playback.OpenAsync(request, Fullscreen);
+        var player = await playback.OpenAsync(invitation != null ? request.ForParty() : request, Fullscreen);
         if (player == null || cancelled) return;
         if (server == null && request.Session.IsCatalog && profile.Party != null)
         {
+            player.PreviewArtwork = PreviewArtwork;
+            player.PreviewArtworkAsync = PreviewArtworkAsync;
             player.EnableParty(profile.Party, request.Session, suspendedParty);
             suspendedParty = null;
+            if (invitation != null) player.JoinPartyWhenReady(invitation);
         }
         else DiscardSuspendedParty();
         player.ReturnsToStreams = context != null && sources != null;

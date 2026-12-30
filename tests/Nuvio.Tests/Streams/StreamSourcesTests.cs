@@ -1,8 +1,10 @@
 using Nuvio.Application.Library;
+using Nuvio.Application.Party;
 using Nuvio.Application.Plugins;
 using Nuvio.Application.Profiles;
 using Nuvio.Application.Streams;
 using Nuvio.Domain.Accounts;
+using Nuvio.Domain.Party;
 using Nuvio.Domain.Streams;
 
 namespace Nuvio.Tests.Streams;
@@ -82,6 +84,29 @@ public sealed class StreamSourcesTests
         var conflict = new PlaybackSources(sources, Show, null, order[0],
             [order[0], order[1], order[1] with { VideoId = "other" }], now);
         Assert.Null(conflict.Next);
+    }
+
+    [Fact]
+    public async Task PartyUsesOnlyTheGuestsUniqueEpisodeIdAndSkipsAmbiguousCatalogs()
+    {
+        var fixture = new Provider();
+        var catalog = new ProfileCatalog(new(fixture), fixture);
+        using var plugins = new ProfilePlugins(fixture, fixture);
+        await catalog.InstallAsync("local");
+        await catalog.InstallAsync("ambiguous");
+        var sources = new StreamSources(catalog, plugins, TimeProvider.System);
+        var media = new PartyMedia("series", "show", "series", "Series · S01E02", 1, 2);
+        var requested = media.RequestedEpisode()!;
+        Assert.Equal(Show, media.CatalogEntry().Title);
+        Assert.Null(media.CatalogEntry().File);
+        Assert.Empty(requested.VideoId);
+        Assert.Empty(await sources.EpisodesAsync(Show, default, requested with { Number = 3 }));
+        var match = Assert.Single(await sources.EpisodesAsync(Show, default, requested));
+        Assert.Equal("local-video", match.VideoId);
+        Assert.Equal("local:local-video", Assert.Single(await sources.FindAsync(Show, null, match, default)).Name);
+        Assert.Equal(1, fixture.Calls);
+        await catalog.SetEnabledAsync(catalog.Installed[1], false);
+        Assert.Empty(await sources.EpisodesAsync(Show, default, requested));
     }
 
     [Fact]

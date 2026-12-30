@@ -11,7 +11,8 @@ public sealed partial class StreamSources(ProfileCatalog catalog, ProfilePlugins
     public bool CanSearch(LibraryTitle title, int? tmdb) => catalog.Current != null ||
         ResolveId(title, tmdb) != null && plugins.Repositories.Any(r => r.Scripts.Any(s => s.Enabled));
 
-    public async Task<IReadOnlyList<Episode>> EpisodesAsync(LibraryTitle title, CancellationToken ct)
+    public async Task<IReadOnlyList<Episode>> EpisodesAsync(LibraryTitle title, CancellationToken ct,
+        Episode? required = null)
     {
         var installed = catalog.Installed;
         foreach (var item in Enabled(installed, title))
@@ -19,12 +20,16 @@ public sealed partial class StreamSources(ProfileCatalog catalog, ProfilePlugins
             try
             {
                 var list = await catalog.Streams.EpisodesAsync(item.Manifest, title.ContentId, ct).ConfigureAwait(false);
-                if (catalog.Installed == installed && list.Count != 0) return list;
+                // A party guest needs the host's exact episode. A partial or ambiguous first catalog
+                // must not prevent another installed provider from supplying its own unique ID.
+                if (catalog.Installed == installed && list.Count != 0 &&
+                    (required == null || required.ResolveForResume(list) is { VideoId.Length: > 0 })) return list;
             }
             catch (StreamDiscoveryException) { }
             if (catalog.Installed != installed) throw ProvidersChanged();
         }
         ct.ThrowIfCancellationRequested();
+        if (required != null) return [];
         throw new StreamDiscoveryException("Couldn't find episodes. Check your add-ons or retry.");
     }
 

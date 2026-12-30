@@ -566,7 +566,7 @@
   <data name="WindowsUnmuteMic" xml:space="preserve"><value>Увімкнути мікрофон</value></data>
   <data name="WindowsListen" xml:space="preserve"><value>Слухати учасників</value></data>
   <data name="WindowsSilence" xml:space="preserve"><value>Вимкнути звук і мікрофон</value></data>
-  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>Учасники бачать ім’я профілю й те, чим ви ділитеся.</value></data>
+  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>Усі, хто має код, можуть бачити назву й імена учасників.</value></data>
   <data name="WindowsVoiceOffline" xml:space="preserve"><value>Голосовий зв’язок перервано. Перевірте мікрофон або з’єднання й увійдіть знову.</value></data>
   <data name="WindowsVoiceHint" xml:space="preserve"><value>Слухайте інших користувачів Windows. Мікрофон вимкнено, доки ви його не ввімкнете.</value></data>
   <data name="WindowsAddonTrust" xml:space="preserve"><value>Виберіть надійне доповнення. Активні постачальники отримують пошукові запити, відкриті назви й нещодавно переглянуті серіали для вибору наступної серії.</value></data>
@@ -685,4 +685,20 @@
   <data name="PartyBuffering" xml:space="preserve"><value>Буферизація…</value></data>
   <data name="PartyCompanion" xml:space="preserve"><value>Супутник</value></data>
   <data name="PartyChatRetrying" xml:space="preserve"><value>Чат недоступний. Повторна спроба…</value></data>
+  <data name="PartyPeople" xml:space="preserve"><value>Учасники</value></data>
+  <data name="PartyRoomSettings" xml:space="preserve"><value>Налаштування кімнати</value></data>
+  <data name="PartySpeaking" xml:space="preserve"><value>Говорить</value></data>
+  <data name="PartyCopyInvite" xml:space="preserve"><value>Копіювати посилання на запрошення</value></data>
+  <data name="PartyPreviewAction" xml:space="preserve"><value>Переглянути кімнату</value></data>
+  <data name="PartyWatchHere" xml:space="preserve"><value>Вибрати джерело</value></data>
+  <data name="PartyJoinCompanion" xml:space="preserve"><value>Приєднатися без відео</value></data>
+  <data name="PartyEpisodeUnavailable" xml:space="preserve"><value>У цього постачальника немає епізоду для спільного перегляду. Спробуйте іншого.</value></data>
+  <data name="PartyChooseSource" xml:space="preserve"><value>Виберіть джерело, щоб приєднатися</value></data>
+  <data name="PartyFull" xml:space="preserve"><value>Кімната заповнена.</value></data>
+  <data name="PartyWrongVideo" xml:space="preserve"><value>Відкрийте запрошення зі свого профілю, щоб переглянути цей фільм або епізод.</value></data>
+  <data name="PartyEmptyChat" xml:space="preserve"><value>Повідомлень ще немає. Привітайтеся!</value></data>
+  <data name="PartyVoiceTab" xml:space="preserve"><value>Голос</value></data>
+  <data name="PartyInviteHint" xml:space="preserve"><value>Введіть код кімнати або вставте посилання на запрошення.</value></data>
+  <data name="PartyJoining" xml:space="preserve"><value>Приєднання до спільного перегляду…</value></data>
+  <data name="PartyDeafened" xml:space="preserve"><value>Звук вимкнено</value></data>
 </root>

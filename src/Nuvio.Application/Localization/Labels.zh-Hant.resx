@@ -562,7 +562,7 @@
   <data name="WindowsUnmuteMic" xml:space="preserve"><value>開啟麥克風</value></data>
   <data name="WindowsListen" xml:space="preserve"><value>聆聽房間聲音</value></data>
   <data name="WindowsSilence" xml:space="preserve"><value>關閉聲音和麥克風</value></data>
-  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>房間成員可以看到你的個人檔案名稱和分享的內容。</value></data>
+  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>任何持有房間代碼的人都能看到片名和參與者姓名。</value></data>
   <data name="WindowsVoiceOffline" xml:space="preserve"><value>語音連線已中斷。請檢查麥克風或網路後重新加入。</value></data>
   <data name="WindowsVoiceHint" xml:space="preserve"><value>聆聽其他 Windows 使用者的聲音。麥克風預設關閉，需手動開啟。</value></data>
   <data name="WindowsAddonTrust" xml:space="preserve"><value>請選擇可信任的附加元件。已啟用的供應商會收到搜尋內容、開啟的影片和用於判斷下一集的最近觀看影集。</value></data>
@@ -681,4 +681,20 @@
   <data name="PartyBuffering" xml:space="preserve"><value>正在緩衝…</value></data>
   <data name="PartyCompanion" xml:space="preserve"><value>陪伴模式</value></data>
   <data name="PartyChatRetrying" xml:space="preserve"><value>無法聊天。正在重試…</value></data>
+  <data name="PartyPeople" xml:space="preserve"><value>成員</value></data>
+  <data name="PartyRoomSettings" xml:space="preserve"><value>房間設定</value></data>
+  <data name="PartySpeaking" xml:space="preserve"><value>正在說話</value></data>
+  <data name="PartyCopyInvite" xml:space="preserve"><value>複製邀請連結</value></data>
+  <data name="PartyPreviewAction" xml:space="preserve"><value>預覽房間</value></data>
+  <data name="PartyWatchHere" xml:space="preserve"><value>選擇片源</value></data>
+  <data name="PartyJoinCompanion" xml:space="preserve"><value>不播放影片直接加入</value></data>
+  <data name="PartyEpisodeUnavailable" xml:space="preserve"><value>此供應商找不到要一起觀看的集數。請嘗試其他供應商。</value></data>
+  <data name="PartyChooseSource" xml:space="preserve"><value>選擇片源以加入</value></data>
+  <data name="PartyFull" xml:space="preserve"><value>房間已滿。</value></data>
+  <data name="PartyWrongVideo" xml:space="preserve"><value>請從個人檔案開啟邀請，以觀看此影片或劇集。</value></data>
+  <data name="PartyEmptyChat" xml:space="preserve"><value>還沒有訊息。打個招呼吧！</value></data>
+  <data name="PartyVoiceTab" xml:space="preserve"><value>語音</value></data>
+  <data name="PartyInviteHint" xml:space="preserve"><value>輸入房間代碼或貼上邀請連結。</value></data>
+  <data name="PartyJoining" xml:space="preserve"><value>正在加入觀影派對…</value></data>
+  <data name="PartyDeafened" xml:space="preserve"><value>已關閉聲音</value></data>
 </root>

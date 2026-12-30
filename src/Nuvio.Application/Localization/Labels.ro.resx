@@ -564,7 +564,7 @@
   <data name="WindowsUnmuteMic" xml:space="preserve"><value>Pornește microfonul</value></data>
   <data name="WindowsListen" xml:space="preserve"><value>Ascultă camera</value></data>
   <data name="WindowsSilence" xml:space="preserve"><value>Oprește sunetul și microfonul</value></data>
-  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>Participanții văd numele profilului și ce distribui.</value></data>
+  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>Oricine are codul poate vedea titlul și numele participanților.</value></data>
   <data name="WindowsVoiceOffline" xml:space="preserve"><value>Conexiunea vocală s-a întrerupt. Verifică microfonul sau conexiunea și intră din nou.</value></data>
   <data name="WindowsVoiceHint" xml:space="preserve"><value>Ascultă ceilalți utilizatori Windows. Microfonul rămâne oprit până îl pornești.</value></data>
   <data name="WindowsAddonTrust" xml:space="preserve"><value>Alege un supliment de încredere. Furnizorii activi primesc căutările, titlurile deschise și serialele vizionate recent pentru a determina episodul următor.</value></data>
@@ -683,4 +683,20 @@
   <data name="PartyBuffering" xml:space="preserve"><value>Se încarcă…</value></data>
   <data name="PartyCompanion" xml:space="preserve"><value>Însoțitor</value></data>
   <data name="PartyChatRetrying" xml:space="preserve"><value>Chat indisponibil. Se reîncearcă…</value></data>
+  <data name="PartyPeople" xml:space="preserve"><value>Persoane</value></data>
+  <data name="PartyRoomSettings" xml:space="preserve"><value>Setările camerei</value></data>
+  <data name="PartySpeaking" xml:space="preserve"><value>Vorbește</value></data>
+  <data name="PartyCopyInvite" xml:space="preserve"><value>Copiază linkul de invitație</value></data>
+  <data name="PartyPreviewAction" xml:space="preserve"><value>Previzualizează camera</value></data>
+  <data name="PartyWatchHere" xml:space="preserve"><value>Alege o sursă</value></data>
+  <data name="PartyJoinCompanion" xml:space="preserve"><value>Intră fără video</value></data>
+  <data name="PartyEpisodeUnavailable" xml:space="preserve"><value>Acest furnizor nu a găsit episodul vizionat în grup. Încearcă alt furnizor.</value></data>
+  <data name="PartyChooseSource" xml:space="preserve"><value>Alege o sursă pentru a intra</value></data>
+  <data name="PartyFull" xml:space="preserve"><value>Camera este plină.</value></data>
+  <data name="PartyWrongVideo" xml:space="preserve"><value>Deschide invitația din profil pentru a viziona acest titlu și episod.</value></data>
+  <data name="PartyEmptyChat" xml:space="preserve"><value>Niciun mesaj încă. Salută grupul!</value></data>
+  <data name="PartyVoiceTab" xml:space="preserve"><value>Voce</value></data>
+  <data name="PartyInviteHint" xml:space="preserve"><value>Introdu codul camerei sau lipește un link de invitație.</value></data>
+  <data name="PartyJoining" xml:space="preserve"><value>Conectare la vizionarea în grup…</value></data>
+  <data name="PartyDeafened" xml:space="preserve"><value>Sunet oprit</value></data>
 </root>

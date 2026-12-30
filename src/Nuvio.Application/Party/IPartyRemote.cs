@@ -2,7 +2,7 @@ using Nuvio.Domain.Party;
 
 namespace Nuvio.Application.Party;
 
-public sealed record PartyIdentity(string DeviceId, string DisplayName, int ProfileIndex);
+public sealed record PartyIdentity(string DeviceId, string DisplayName, int ProfileIndex, string? AvatarColor = null);
 public enum RoomAction { Create, Join, Heartbeat, ChangePlayback, HostOnly, Remove, Leave, End }
 
 public sealed record RoomRequest(RoomAction Action, PartyIdentity Identity, Guid? Room = null,

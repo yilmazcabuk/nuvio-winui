@@ -562,7 +562,7 @@
   <data name="WindowsUnmuteMic" xml:space="preserve"><value>Unmute microphone</value><comment>windows_unmute_mic</comment></data>
   <data name="WindowsListen" xml:space="preserve"><value>Hear the room</value><comment>windows_listen</comment></data>
   <data name="WindowsSilence" xml:space="preserve"><value>Mute sound and mic</value><comment>windows_silence</comment></data>
-  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>The room can see your profile name and what you share.</value><comment>windows_who_sees_party</comment></data>
+  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>Anyone with the code can see the title and participant names.</value><comment>windows_who_sees_party</comment></data>
   <data name="WindowsVoiceOffline" xml:space="preserve"><value>Voice disconnected. Check your microphone or connection and rejoin.</value><comment>windows_voice_offline</comment></data>
   <data name="WindowsVoiceHint" xml:space="preserve"><value>Listen to other Windows participants. Your mic stays off until you turn it on.</value><comment>windows_voice_hint</comment></data>
   <data name="WindowsAddonTrust" xml:space="preserve"><value>Choose a trusted add-on. Enabled providers receive searches, opened titles and recently watched series used for Next Up.</value><comment>windows_addon_trust</comment></data>
@@ -681,4 +681,20 @@
   <data name="PartyBuffering" xml:space="preserve"><value>Buffering…</value><comment>party_buffering</comment></data>
   <data name="PartyCompanion" xml:space="preserve"><value>Companion</value><comment>party_companion</comment></data>
   <data name="PartyChatRetrying" xml:space="preserve"><value>Chat unavailable. Retrying…</value><comment>party_chat_retrying</comment></data>
+  <data name="PartyPeople" xml:space="preserve"><value>People</value><comment>party_people</comment></data>
+  <data name="PartyRoomSettings" xml:space="preserve"><value>Room settings</value><comment>party_room_settings</comment></data>
+  <data name="PartySpeaking" xml:space="preserve"><value>Speaking</value><comment>party_speaking</comment></data>
+  <data name="PartyCopyInvite" xml:space="preserve"><value>Copy invite link</value><comment>party_copy_invite</comment></data>
+  <data name="PartyPreviewAction" xml:space="preserve"><value>Preview room</value><comment>party_preview_action</comment></data>
+  <data name="PartyWatchHere" xml:space="preserve"><value>Choose a source</value><comment>party_watch_here</comment></data>
+  <data name="PartyJoinCompanion" xml:space="preserve"><value>Join without video</value><comment>party_join_companion</comment></data>
+  <data name="PartyEpisodeUnavailable" xml:space="preserve"><value>This provider couldn’t match the party episode. Try another provider.</value><comment>party_episode_unavailable</comment></data>
+  <data name="PartyChooseSource" xml:space="preserve"><value>Choose a source to join</value><comment>party_choose_source</comment></data>
+  <data name="PartyFull" xml:space="preserve"><value>This room is full.</value><comment>party_full</comment></data>
+  <data name="PartyWrongVideo" xml:space="preserve"><value>Open the invitation from your profile to watch this title and episode.</value><comment>party_wrong_video</comment></data>
+  <data name="PartyEmptyChat" xml:space="preserve"><value>No messages yet. Say hello!</value><comment>party_empty_chat</comment></data>
+  <data name="PartyVoiceTab" xml:space="preserve"><value>Voice</value><comment>party_voice_tab</comment></data>
+  <data name="PartyInviteHint" xml:space="preserve"><value>Enter a party code or paste an invite link.</value><comment>party_invite_hint</comment></data>
+  <data name="PartyJoining" xml:space="preserve"><value>Joining watch party…</value><comment>party_joining</comment></data>
+  <data name="PartyDeafened" xml:space="preserve"><value>Deafened</value><comment>party_deafened</comment></data>
 </root>

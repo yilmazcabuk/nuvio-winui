@@ -560,7 +560,7 @@
   <data name="WindowsUnmuteMic" xml:space="preserve"><value>マイクをオン</value></data>
   <data name="WindowsListen" xml:space="preserve"><value>ルームの音声を聞く</value></data>
   <data name="WindowsSilence" xml:space="preserve"><value>音声とマイクをオフ</value></data>
-  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>参加者にはプロフィール名と共有内容が表示されます。</value></data>
+  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>コードを知っている人は誰でも作品名と参加者の名前を見ることができます。</value></data>
   <data name="WindowsVoiceOffline" xml:space="preserve"><value>音声接続が切れました。マイクや接続を確認して再参加してください。</value></data>
   <data name="WindowsVoiceHint" xml:space="preserve"><value>他の Windows 参加者の声を聞けます。マイクは自分でオンにするまで無効です。</value></data>
   <data name="WindowsAddonTrust" xml:space="preserve"><value>信頼できるアドオンを選んでください。有効なプロバイダーには検索内容、開いた作品、次のエピソードの選択に使う最近視聴したシリーズが送信されます。</value></data>
@@ -679,4 +679,20 @@
   <data name="PartyBuffering" xml:space="preserve"><value>バッファリング中…</value></data>
   <data name="PartyCompanion" xml:space="preserve"><value>コンパニオン</value></data>
   <data name="PartyChatRetrying" xml:space="preserve"><value>チャットを利用できません。再試行中…</value></data>
+  <data name="PartyPeople" xml:space="preserve"><value>参加者</value></data>
+  <data name="PartyRoomSettings" xml:space="preserve"><value>ルーム設定</value></data>
+  <data name="PartySpeaking" xml:space="preserve"><value>発話中</value></data>
+  <data name="PartyCopyInvite" xml:space="preserve"><value>招待リンクをコピー</value></data>
+  <data name="PartyPreviewAction" xml:space="preserve"><value>ルームをプレビュー</value></data>
+  <data name="PartyWatchHere" xml:space="preserve"><value>再生元を選択</value></data>
+  <data name="PartyJoinCompanion" xml:space="preserve"><value>映像なしで参加</value></data>
+  <data name="PartyEpisodeUnavailable" xml:space="preserve"><value>このプロバイダーではルームのエピソードが見つかりませんでした。別のプロバイダーをお試しください。</value></data>
+  <data name="PartyChooseSource" xml:space="preserve"><value>参加するには再生元を選択してください</value></data>
+  <data name="PartyFull" xml:space="preserve"><value>ルームは満員です。</value></data>
+  <data name="PartyWrongVideo" xml:space="preserve"><value>この作品とエピソードを視聴するには、プロフィールから招待を開いてください。</value></data>
+  <data name="PartyEmptyChat" xml:space="preserve"><value>まだメッセージがありません。挨拶してみましょう！</value></data>
+  <data name="PartyVoiceTab" xml:space="preserve"><value>音声</value></data>
+  <data name="PartyInviteHint" xml:space="preserve"><value>ルームコードを入力するか招待リンクを貼り付けてください。</value></data>
+  <data name="PartyJoining" xml:space="preserve"><value>ウォッチパーティーに参加中…</value></data>
+  <data name="PartyDeafened" xml:space="preserve"><value>音声オフ</value></data>
 </root>

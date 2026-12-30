@@ -562,7 +562,7 @@
   <data name="WindowsUnmuteMic" xml:space="preserve"><value>Slå på mikrofon</value></data>
   <data name="WindowsListen" xml:space="preserve"><value>Hør rommet</value></data>
   <data name="WindowsSilence" xml:space="preserve"><value>Demp lyd og mikrofon</value></data>
-  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>Deltakerne ser profilnavnet ditt og det du deler.</value></data>
+  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>Alle med koden kan se tittelen og navnene på deltakerne.</value></data>
   <data name="WindowsVoiceOffline" xml:space="preserve"><value>Taleforbindelsen ble brutt. Sjekk mikrofonen eller tilkoblingen og bli med igjen.</value></data>
   <data name="WindowsVoiceHint" xml:space="preserve"><value>Hør andre Windows-brukere. Mikrofonen er av til du slår den på.</value></data>
   <data name="WindowsAddonTrust" xml:space="preserve"><value>Velg et pålitelig tillegg. Aktive leverandører mottar søk, åpnede titler og nylig sette serier som brukes til å velge neste episode.</value></data>
@@ -681,4 +681,20 @@
   <data name="PartyBuffering" xml:space="preserve"><value>Bufrer…</value></data>
   <data name="PartyCompanion" xml:space="preserve"><value>Følgesvenn</value></data>
   <data name="PartyChatRetrying" xml:space="preserve"><value>Chatten er utilgjengelig. Prøver igjen…</value></data>
+  <data name="PartyPeople" xml:space="preserve"><value>Deltakere</value></data>
+  <data name="PartyRoomSettings" xml:space="preserve"><value>Rominnstillinger</value></data>
+  <data name="PartySpeaking" xml:space="preserve"><value>Snakker</value></data>
+  <data name="PartyCopyInvite" xml:space="preserve"><value>Kopier invitasjonslenke</value></data>
+  <data name="PartyPreviewAction" xml:space="preserve"><value>Forhåndsvis rom</value></data>
+  <data name="PartyWatchHere" xml:space="preserve"><value>Velg kilde</value></data>
+  <data name="PartyJoinCompanion" xml:space="preserve"><value>Bli med uten video</value></data>
+  <data name="PartyEpisodeUnavailable" xml:space="preserve"><value>Denne leverandøren fant ikke episoden som vises i rommet. Prøv en annen.</value></data>
+  <data name="PartyChooseSource" xml:space="preserve"><value>Velg en kilde for å bli med</value></data>
+  <data name="PartyFull" xml:space="preserve"><value>Rommet er fullt.</value></data>
+  <data name="PartyWrongVideo" xml:space="preserve"><value>Åpne invitasjonen fra profilen din for å se denne tittelen og episoden.</value></data>
+  <data name="PartyEmptyChat" xml:space="preserve"><value>Ingen meldinger ennå. Si hei!</value></data>
+  <data name="PartyVoiceTab" xml:space="preserve"><value>Tale</value></data>
+  <data name="PartyInviteHint" xml:space="preserve"><value>Skriv inn romkoden eller lim inn en invitasjonslenke.</value></data>
+  <data name="PartyJoining" xml:space="preserve"><value>Blir med i visningen…</value></data>
+  <data name="PartyDeafened" xml:space="preserve"><value>Lyd av</value></data>
 </root>

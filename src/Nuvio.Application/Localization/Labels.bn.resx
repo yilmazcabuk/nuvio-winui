@@ -562,7 +562,7 @@
   <data name="WindowsUnmuteMic" xml:space="preserve"><value>মাইক চালু করুন</value></data>
   <data name="WindowsListen" xml:space="preserve"><value>রুমের কথা শুনুন</value></data>
   <data name="WindowsSilence" xml:space="preserve"><value>শব্দ ও মাইক বন্ধ করুন</value></data>
-  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>রুমের সবাই আপনার প্রোফাইলের নাম ও শেয়ার করা তথ্য দেখেন।</value></data>
+  <data name="WindowsWhoSeesParty" xml:space="preserve"><value>কোড আছে এমন যে কেউ শিরোনাম এবং অংশগ্রহণকারীদের নাম দেখতে পাবেন।</value></data>
   <data name="WindowsVoiceOffline" xml:space="preserve"><value>ভয়েস সংযোগ বিচ্ছিন্ন। মাইক বা সংযোগ পরীক্ষা করে আবার যোগ দিন।</value></data>
   <data name="WindowsVoiceHint" xml:space="preserve"><value>অন্য Windows ব্যবহারকারীদের কথা শুনুন। চালু না করা পর্যন্ত মাইক বন্ধ থাকবে।</value></data>
   <data name="WindowsAddonTrust" xml:space="preserve"><value>বিশ্বস্ত অ্যাড-অন বেছে নিন। সক্রিয় সরবরাহকারীরা অনুসন্ধান, খোলা শিরোনাম এবং পরবর্তী পর্ব দেখানোর জন্য সম্প্রতি দেখা সিরিজের তথ্য পায়।</value></data>
@@ -681,4 +681,20 @@
   <data name="PartyBuffering" xml:space="preserve"><value>বাফার হচ্ছে…</value></data>
   <data name="PartyCompanion" xml:space="preserve"><value>সঙ্গী</value></data>
   <data name="PartyChatRetrying" xml:space="preserve"><value>চ্যাট করা যাচ্ছে না। আবার চেষ্টা করা হচ্ছে…</value></data>
+  <data name="PartyPeople" xml:space="preserve"><value>সদস্য</value></data>
+  <data name="PartyRoomSettings" xml:space="preserve"><value>রুমের সেটিংস</value></data>
+  <data name="PartySpeaking" xml:space="preserve"><value>কথা বলছেন</value></data>
+  <data name="PartyCopyInvite" xml:space="preserve"><value>আমন্ত্রণের লিঙ্ক কপি করুন</value></data>
+  <data name="PartyPreviewAction" xml:space="preserve"><value>রুমের পূর্বরূপ</value></data>
+  <data name="PartyWatchHere" xml:space="preserve"><value>উৎস বেছে নিন</value></data>
+  <data name="PartyJoinCompanion" xml:space="preserve"><value>ভিডিও ছাড়া যোগ দিন</value></data>
+  <data name="PartyEpisodeUnavailable" xml:space="preserve"><value>এই প্রদানকারীর কাছে পার্টির পর্বটি পাওয়া যায়নি। অন্য প্রদানকারী বেছে নিন।</value></data>
+  <data name="PartyChooseSource" xml:space="preserve"><value>যোগ দিতে উৎস বেছে নিন</value></data>
+  <data name="PartyFull" xml:space="preserve"><value>রুমে আর জায়গা নেই।</value></data>
+  <data name="PartyWrongVideo" xml:space="preserve"><value>এই শিরোনাম ও পর্বটি দেখতে আপনার প্রোফাইল থেকে আমন্ত্রণ খুলুন।</value></data>
+  <data name="PartyEmptyChat" xml:space="preserve"><value>এখনও কোনো বার্তা নেই। শুভেচ্ছা জানান!</value></data>
+  <data name="PartyVoiceTab" xml:space="preserve"><value>ভয়েস</value></data>
+  <data name="PartyInviteHint" xml:space="preserve"><value>পার্টির কোড লিখুন বা আমন্ত্রণের লিঙ্ক পেস্ট করুন।</value></data>
+  <data name="PartyJoining" xml:space="preserve"><value>ওয়াচ পার্টিতে যোগ দেওয়া হচ্ছে…</value></data>
+  <data name="PartyDeafened" xml:space="preserve"><value>শব্দ ও মাইক বন্ধ</value></data>
 </root>
