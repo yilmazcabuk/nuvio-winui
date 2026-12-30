@@ -11,6 +11,8 @@ public sealed record WindowsPreferences(bool CloseToTray = false, WindowIcon Ico
     public static bool IsApplicationId(string? value) => value is { Length: >= 16 and <= 20 } &&
         value[0] != '0' && value.All(char.IsAsciiDigit) && ulong.TryParse(value, out _);
 
+    public Stream OpenIcon(string installation) => File.OpenRead(IconPath(installation));
+
     public string IconPath(string installation)
     {
         string? file = Icon switch

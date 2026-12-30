@@ -160,10 +160,10 @@ public sealed partial class SettingsDialog
     {
         // A URI-backed Image displays the first (16px) frame. Use the largest
         // embedded frame for both previews, including on high-DPI screens.
-        var path = new WindowsPreferences(Icon: icon).IconPath(AppContext.BaseDirectory);
+        var preferences = new WindowsPreferences(Icon: icon);
         try
         {
-            using var input = File.OpenRead(path).AsRandomAccessStream();
+            using var input = preferences.OpenIcon(AppContext.BaseDirectory).AsRandomAccessStream();
             var decoder = await BitmapDecoder.CreateAsync(input);
             var frame = await decoder.GetFrameAsync(decoder.FrameCount - 1);
             using var bitmap = await frame.GetSoftwareBitmapAsync(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied);
@@ -174,7 +174,7 @@ public sealed partial class SettingsDialog
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or
             ArgumentException or System.Runtime.InteropServices.COMException)
         {
-            return new BitmapImage(new Uri(path));
+            return new BitmapImage(new Uri(preferences.IconPath(AppContext.BaseDirectory)));
         }
     }
 
