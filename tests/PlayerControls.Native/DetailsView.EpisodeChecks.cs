@@ -207,6 +207,7 @@ public sealed partial class DetailsView
             check(view.Save.FocusState == FocusState.Keyboard && view.HasDirectAction(view.Save, LabelKey.HeroAddToLibrary) && !view.actionsOpen,
                 $"Removing an action while More is open leaves just the direct button at {width}");
         }
+        view.CheckTrailerLayout(check);
         view.Width = 320;
         view.UpdateLayout();
         var compactTop = Bounds(view.Save).Top;

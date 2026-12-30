@@ -40,7 +40,7 @@
             <Setter Property="Background" Value="{StaticResource CinematicSurface}"/>
             <Setter Property="BorderThickness" Value="1"/>
         </Style>
-        <Style x:Key="LibraryPill" TargetType="Button" BasedOn="{StaticResource HeroAction}">
+        <Style x:Key="HeroPill" TargetType="Button" BasedOn="{StaticResource HeroAction}">
             <Setter Property="Width" Value="Auto"/>
             <Setter Property="Height" Value="Auto"/>
             <Setter Property="MinHeight" Value="{StaticResource CommandHeight}"/>
@@ -71,9 +71,8 @@
                 </LinearGradientBrush>
             </Border.Background>
         </Border>
-        <Grid RowDefinitions="Auto,*" Padding="{Binding Inset, Source={StaticResource TitleBarLayout}}">
-            <!-- The fade can extend behind the trailer controls when the episode list scrolls to the top. -->
-            <Canvas Grid.Row="1" IsHitTestVisible="False">
+        <Grid Padding="{Binding Inset, Source={StaticResource TitleBarLayout}}">
+            <Canvas IsHitTestVisible="False">
                 <Grid x:Name="SupplementGradient" Visibility="{Binding Visibility, ElementName=Supplement}">
                     <Grid.Background>
                         <LinearGradientBrush MappingMode="Absolute" StartPoint="0,0" EndPoint="0,280">
@@ -88,19 +87,7 @@
                     <Border x:Name="SecondaryGlow"/>
                 </Grid>
             </Canvas>
-            <StackPanel x:Name="TrailerControls" Orientation="Horizontal" HorizontalAlignment="Right"
-                        Margin="0,32,28,16" Spacing="{StaticResource SpaceXS}" Visibility="Collapsed" Padding="4" CornerRadius="26" Background="{StaticResource ArtworkCaption}">
-                <Button x:Name="TrailerToggle" Style="{StaticResource FilterPill}" Height="44" Content="{loc:Label Key=DetailTabTrailer}" Click="ToggleTrailer"/>
-                <Button x:Name="TrailerSound" Style="{StaticResource IconButton}" Click="TrailerVolume"
-                        Visibility="Collapsed" Width="44" Height="44">
-                    <FontIcon x:Name="TrailerSoundIcon" FontSize="18"/>
-                </Button>
-                <Button x:Name="TrailerStop" Style="{StaticResource IconButton}" Click="CloseTrailer"
-                        AutomationProperties.Name="{loc:Label Key=TrailerClose}" Visibility="Collapsed" Width="44" Height="44">
-                    <FontIcon Glyph="&#xE711;" FontSize="16"/>
-                </Button>
-            </StackPanel>
-            <ScrollViewer x:Name="PageScroll" Grid.Row="1" HorizontalContentAlignment="Stretch"
+            <ScrollViewer x:Name="PageScroll" HorizontalContentAlignment="Stretch"
                           HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
                           IsTabStop="False" SizeChanged="ViewportChanged" Loaded="AttachGradientScroll">
                 <StackPanel>
@@ -145,55 +132,75 @@
                                     </FontIcon>
                                 </StackPanel>
                             </Button>
-                            <Grid x:Name="Actions" Grid.Row="5" Grid.ColumnSpan="2" ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto"
-                                  Margin="0,28,0,0" HorizontalAlignment="Left" VerticalAlignment="Center">
-                                <Button x:Name="Play" Style="{StaticResource PrimaryButton}" Click="StartPlayback" AutomationProperties.AutomationId="DetailsPlay"
-                                        Background="{StaticResource CinematicAccent}" Foreground="{StaticResource CinematicInk}">
-                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpaceS}">
-                                        <Viewbox Width="20" Height="20" FlowDirection="LeftToRight">
-                                            <Canvas Width="24" Height="24">
-                                                <Path Fill="{Binding Foreground, ElementName=PlayText}" Data="M20.4086 9.35258C22.5305 10.5065 22.5305 13.4935 20.4086 14.6474L7.59662 21.6145C5.53435 22.736 3 21.2763 3 18.9671L3 5.0329C3 2.72368 5.53435 1.26402 7.59661 2.38548L20.4086 9.35258Z"/>
-                                            </Canvas>
-                                        </Viewbox>
-                                        <TextBlock Grid.Column="1" x:Name="PlayText" VerticalAlignment="Center" Text="{loc:Label Key=ActionPlay}" TextTrimming="CharacterEllipsis"/>
-                                    </Grid>
-                                </Button>
-                                <Button x:Name="More" Grid.Column="2" Style="{StaticResource HeroAction}" Click="MoreActions"
-                                        ToolTipService.ToolTip="{loc:Label Key=DetailsActionsMenuLabel}" AutomationProperties.Name="{loc:Label Key=DetailsActionsMenuLabel}"
-                                        AutomationProperties.AutomationId="DetailsActions">
-                                    <FontIcon x:Name="MoreIcon" Glyph="&#xE712;" FontSize="21" RenderTransformOrigin="0.5,0.5">
-                                        <FontIcon.RenderTransform>
-                                            <RotateTransform x:Name="MoreRotation"/>
-                                        </FontIcon.RenderTransform>
-                                    </FontIcon>
-                                </Button>
-                                <StackPanel x:Name="SecondaryActions" Grid.Column="1" Orientation="Horizontal" Visibility="Collapsed"
-                                            RenderTransformOrigin="0.5,0.5" SizeChanged="ClipActions">
-                                    <StackPanel.Clip>
-                                        <RectangleGeometry x:Name="ActionClip"/>
-                                    </StackPanel.Clip>
-                                    <StackPanel.RenderTransform>
-                                        <ScaleTransform x:Name="ActionScale"/>
-                                    </StackPanel.RenderTransform>
-                                    <Button x:Name="History" Style="{StaticResource HeroAction}" Click="ToggleHistory"
-                                            AutomationProperties.AutomationId="DetailsHistory">
-                                        <FontIcon x:Name="HistoryIcon" FontSize="21"/>
-                                    </Button>
-                                    <Button x:Name="Watched" Style="{StaticResource HeroAction}" Click="ToggleWatched"
-                                            AutomationProperties.AutomationId="DetailsWatched">
-                                        <FontIcon x:Name="WatchIcon" FontSize="21"/>
-                                    </Button>
-                                    <Button x:Name="Save" Style="{StaticResource HeroAction}" Click="ToggleSaved"
-                                            AutomationProperties.AutomationId="DetailsSave">
-                                        <Grid ColumnDefinitions="Auto,*">
-                                            <FontIcon x:Name="SaveIcon" FontSize="21"/>
-                                            <TextBlock x:Name="SaveText" Grid.Column="1" Visibility="Collapsed"
-                                                       Margin="8,0,0,0" VerticalAlignment="Center"
-                                                       TextWrapping="Wrap" AutomationProperties.AccessibilityView="Raw"/>
+                            <details:InlineWrapPanel x:Name="CommandRow" Grid.Row="5" Grid.ColumnSpan="2" Spacing="10"
+                                                     HorizontalAlignment="Left" VerticalAlignment="Center">
+                                <Grid x:Name="Actions" ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto">
+                                    <Button x:Name="Play" Style="{StaticResource PrimaryButton}" Click="StartPlayback" AutomationProperties.AutomationId="DetailsPlay"
+                                            Background="{StaticResource CinematicAccent}" Foreground="{StaticResource CinematicInk}">
+                                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpaceS}">
+                                            <Viewbox Width="20" Height="20" FlowDirection="LeftToRight">
+                                                <Canvas Width="24" Height="24">
+                                                    <Path Fill="{Binding Foreground, ElementName=PlayText}" Data="M20.4086 9.35258C22.5305 10.5065 22.5305 13.4935 20.4086 14.6474L7.59662 21.6145C5.53435 22.736 3 21.2763 3 18.9671L3 5.0329C3 2.72368 5.53435 1.26402 7.59661 2.38548L20.4086 9.35258Z"/>
+                                                </Canvas>
+                                            </Viewbox>
+                                            <TextBlock Grid.Column="1" x:Name="PlayText" VerticalAlignment="Center" Text="{loc:Label Key=ActionPlay}" TextTrimming="CharacterEllipsis"/>
                                         </Grid>
                                     </Button>
+                                    <Button x:Name="More" Grid.Column="2" Style="{StaticResource HeroAction}" Click="MoreActions"
+                                            ToolTipService.ToolTip="{loc:Label Key=DetailsActionsMenuLabel}" AutomationProperties.Name="{loc:Label Key=DetailsActionsMenuLabel}"
+                                            AutomationProperties.AutomationId="DetailsActions">
+                                        <FontIcon x:Name="MoreIcon" Glyph="&#xE712;" FontSize="21" RenderTransformOrigin="0.5,0.5">
+                                            <FontIcon.RenderTransform>
+                                                <RotateTransform x:Name="MoreRotation"/>
+                                            </FontIcon.RenderTransform>
+                                        </FontIcon>
+                                    </Button>
+                                    <StackPanel x:Name="SecondaryActions" Grid.Column="1" Orientation="Horizontal" Visibility="Collapsed"
+                                                RenderTransformOrigin="0.5,0.5" SizeChanged="ClipActions">
+                                        <StackPanel.Clip>
+                                            <RectangleGeometry x:Name="ActionClip"/>
+                                        </StackPanel.Clip>
+                                        <StackPanel.RenderTransform>
+                                            <ScaleTransform x:Name="ActionScale"/>
+                                        </StackPanel.RenderTransform>
+                                        <Button x:Name="History" Style="{StaticResource HeroAction}" Click="ToggleHistory"
+                                                AutomationProperties.AutomationId="DetailsHistory">
+                                            <FontIcon x:Name="HistoryIcon" FontSize="21"/>
+                                        </Button>
+                                        <Button x:Name="Watched" Style="{StaticResource HeroAction}" Click="ToggleWatched"
+                                                AutomationProperties.AutomationId="DetailsWatched">
+                                            <FontIcon x:Name="WatchIcon" FontSize="21"/>
+                                        </Button>
+                                        <Button x:Name="Save" Style="{StaticResource HeroAction}" Click="ToggleSaved"
+                                                AutomationProperties.AutomationId="DetailsSave">
+                                            <Grid ColumnDefinitions="Auto,*">
+                                                <FontIcon x:Name="SaveIcon" FontSize="21"/>
+                                                <TextBlock x:Name="SaveText" Grid.Column="1" Visibility="Collapsed"
+                                                           Margin="8,0,0,0" VerticalAlignment="Center"
+                                                           TextWrapping="Wrap" AutomationProperties.AccessibilityView="Raw"/>
+                                            </Grid>
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
+                                <StackPanel x:Name="TrailerControls" Orientation="Horizontal" Spacing="{StaticResource SpaceXS}" Visibility="Collapsed">
+                                    <Button x:Name="TrailerToggle" Style="{StaticResource HeroPill}" Margin="0" Click="ToggleTrailer"
+                                            VerticalAlignment="Center" AutomationProperties.AutomationId="TrailerToggle">
+                                        <Grid ColumnDefinitions="Auto,*">
+                                            <FontIcon x:Name="TrailerIcon" Glyph="&#xE768;" FontSize="16"/>
+                                            <TextBlock x:Name="TrailerText" Grid.Column="1" Text="{loc:Label Key=DetailTabTrailer}"
+                                                       Margin="8,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                        </Grid>
+                                    </Button>
+                                    <Button x:Name="TrailerSound" Style="{StaticResource IconButton}" Click="TrailerVolume" Visibility="Collapsed">
+                                        <FontIcon x:Name="TrailerSoundIcon" FontSize="18"/>
+                                    </Button>
+                                    <Button x:Name="TrailerStop" Style="{StaticResource IconButton}" Click="CloseTrailer"
+                                            AutomationProperties.Name="{loc:Label Key=TrailerClose}" ToolTipService.ToolTip="{loc:Label Key=TrailerClose}"
+                                            Visibility="Collapsed">
+                                        <FontIcon Glyph="&#xE711;" FontSize="16"/>
+                                    </Button>
                                 </StackPanel>
-                            </Grid>
+                            </details:InlineWrapPanel>
                             <Grid x:Name="Unavailable" Grid.Row="6" Grid.ColumnSpan="2" Margin="0,28,0,0" ColumnDefinitions="Auto,*" ColumnSpacing="10">
                                 <FontIcon Glyph="&#xE946;" FontSize="18" Foreground="{StaticResource SecondaryText}"/>
                                 <TextBlock Grid.Column="1" Text="{loc:Label Key=WindowsPlaybackUnavailable}" Style="{StaticResource SupportingText}"/>

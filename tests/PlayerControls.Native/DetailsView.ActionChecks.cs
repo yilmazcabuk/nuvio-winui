@@ -71,6 +71,11 @@ public sealed partial class DetailsView
         series.UpdateLayout();
         check(series.Actions.Visibility == Visibility.Collapsed && series.More.Visibility == Visibility.Collapsed,
             "A series with no commands leaves no empty action strip");
+        series.ShowSampleTrailer();
+        series.UpdateLayout();
+        series.FocusPrimaryAction();
+        check(series.TrailerToggle.ActualWidth > 0 && series.TrailerToggle.FocusState != FocusState.Unfocused,
+            "A trailer remains reachable without library or playback actions");
 
         var movie = await Mount(new(new("tt1122336", "movie", "Film"), null, null));
         check(movie.Play.Visibility == Visibility.Visible && movie.HasDirectAction(movie.Watched, LabelKey.HeroMarkWatched),

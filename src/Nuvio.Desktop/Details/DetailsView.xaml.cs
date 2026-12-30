@@ -214,6 +214,7 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         if (Actions.Visibility == Visibility.Visible && availableActions.Length > 0)
             (SingleAction ?? More).Focus(state);
         else if (Actions.Visibility == Visibility.Visible) Play.Focus(state);
+        else if (TrailerControls.Visibility == Visibility.Visible) TrailerToggle.Focus(state);
         else Focus(state);
     }
 
@@ -251,19 +252,31 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
     {
         var noPlayback = Play.Visibility == Visibility.Collapsed;
         var libraryPill = noPlayback && SingleAction == Save;
+        var hasTrailer = TrailerControls.Visibility == Visibility.Visible;
+        var hasActions = Actions.Visibility == Visibility.Visible;
+        CommandRow.Visibility = Show(hasActions || hasTrailer);
+        var trailerWidth = 0d;
+        if (hasTrailer)
+        {
+            TrailerControls.MinHeight = hasActions && !libraryPill ? More.Height : 0;
+            TrailerToggle.MaxWidth = double.IsFinite(Info.Width) ? Info.Width : double.PositiveInfinity;
+            TrailerControls.Measure(new(double.PositiveInfinity, double.PositiveInfinity));
+            trailerWidth = Math.Ceiling(TrailerControls.DesiredSize.Width) + CommandRow.Spacing;
+        }
+        var remaining = Info.Width - trailerWidth;
         // Keep room for the year, runtime and rating. On small screens the pill sits below
         // the synopsis in both states, so saving a title never moves it between rows.
-        var stacked = libraryPill && Info.Width < 340;
+        var stacked = noPlayback && (libraryPill || hasTrailer) && remaining < 340;
         var inline = noPlayback && !stacked;
         if (SaveText.Visibility != Show(libraryPill))
         {
-            Save.Style = (Style)Resources[libraryPill ? "LibraryPill" : "HeroAction"];
+            Save.Style = (Style)Resources[libraryPill ? "HeroPill" : "HeroAction"];
             SaveText.Visibility = Show(libraryPill);
             SaveIcon.FontSize = libraryPill ? 16 : 21;
         }
-        Save.Margin = stacked ? default : More.Margin;
+        Save.Margin = stacked && libraryPill ? default : More.Margin;
         Save.MaxWidth = libraryPill && double.IsFinite(Info.Width)
-            ? stacked ? Info.Width : Info.Width / 2 - Save.Margin.Left
+            ? stacked ? Info.Width : remaining / 2 - Save.Margin.Left
             : double.PositiveInfinity;
 
         // Measure the translated pill, or reserve all reachable icons so opening More
@@ -275,21 +288,22 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
             Save.Measure(new(double.PositiveInfinity, double.PositiveInfinity));
             actionWidth = Save.DesiredSize.Width;
         }
-        Facts.MaxWidth = Genres.MaxWidth = inline && double.IsFinite(Info.Width) && commands > 0
-            ? Math.Max(0, Info.Width - actionWidth) : double.PositiveInfinity;
+        Facts.MaxWidth = Genres.MaxWidth = inline && double.IsFinite(Info.Width) && (commands > 0 || hasTrailer)
+            ? Math.Max(0, remaining - actionWidth) : double.PositiveInfinity;
         Grid.SetColumnSpan(Facts, inline ? 1 : 2);
         Grid.SetColumnSpan(Genres, inline ? 1 : 2);
-        Grid.SetRow(Actions, inline ? 1 : 5);
-        Grid.SetRowSpan(Actions, inline ? 2 : 1);
-        Grid.SetColumn(Actions, inline ? 1 : 0);
-        Grid.SetColumnSpan(Actions, inline ? 1 : 2);
-        Actions.Margin = new Thickness(0, inline ? 20 : stacked ? 12 : 28, 0, 0);
-        Actions.Width = noPlayback ? double.NaN : Math.Min(520, Info.Width);
+        Grid.SetRow(CommandRow, inline ? 1 : 5);
+        Grid.SetRowSpan(CommandRow, inline ? 2 : 1);
+        Grid.SetColumn(CommandRow, inline ? 1 : 0);
+        Grid.SetColumnSpan(CommandRow, inline ? 1 : 2);
+        CommandRow.Margin = new Thickness(inline && !hasActions ? CommandRow.Spacing : 0, inline ? 20 : stacked ? 12 : 28, 0, 0);
+        // Let the trailer wrap below a usable Play button on narrow windows.
+        Actions.Width = noPlayback ? double.NaN : Math.Min(520, remaining >= 220 ? remaining : Info.Width);
         bool compact = !inline && More.Visibility == Visibility.Visible && Actions.Width < 480;
         if (compact != (Grid.GetRow(SecondaryActions) == 1)) StopActionMotion();
         Grid.SetRow(SecondaryActions, compact ? 1 : 0);
-        Grid.SetColumn(More, inline ? 1 : 2);
-        Grid.SetColumn(SecondaryActions, compact ? 0 : inline ? 2 : 1);
+        Grid.SetColumn(More, noPlayback ? 1 : 2);
+        Grid.SetColumn(SecondaryActions, compact ? 0 : noPlayback ? 2 : 1);
         Grid.SetColumnSpan(SecondaryActions, compact ? 3 : 1);
         SecondaryActions.Margin = compact ? new Thickness(-12, 12, 0, 0) : new Thickness();
     }

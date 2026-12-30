@@ -86,10 +86,13 @@ public sealed partial class DetailsView
                 double.IsNaN(view.SecondaryActions.Height), "Compact actions open on a separate row");
             CheckGradient();
             view.CheckDetailActions(Check);
+            view.CheckTrailerLayout(Check);
             // Realize the active trailer toolbar without starting media or contacting a provider.
             view.TrailerControls.Visibility = view.TrailerSound.Visibility = view.TrailerStop.Visibility = Visibility.Visible;
+            view.ArrangeActions();
             DesignGallery.CheckHovers(view.TrailerControls, "Trailer", Check);
             view.TrailerControls.Visibility = view.TrailerSound.Visibility = view.TrailerStop.Visibility = Visibility.Collapsed;
+            view.ArrangeActions();
             await view.CheckTitleArtworkAsync(title, Check);
             await view.CheckCreditsAsync(title, portraits, Check);
             await CheckCatalogPreviewAsync(Check);

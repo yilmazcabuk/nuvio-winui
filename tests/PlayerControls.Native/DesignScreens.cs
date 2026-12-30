@@ -5,12 +5,16 @@ using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
+using Nuvio.Application.Details;
 using Nuvio.Desktop.Accounts;
 using Nuvio.Desktop.Artwork;
 using Nuvio.Desktop.Home;
 using Nuvio.Desktop.Settings;
 using Nuvio.Domain.Accounts;
+using Nuvio.Domain.Metadata;
 using Nuvio.Domain.Settings;
+using Nuvio.Infrastructure.Metadata;
+using Nuvio.Infrastructure.Streams;
 using Windows.UI.ViewManagement;
 
 namespace Nuvio.Desktop;
@@ -45,6 +49,30 @@ internal static class DesignScreens
             var directory = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(source)!, "../VisualFixtures"));
             var catalog = await DesktopServices.ReadCatalogAsync(directory, default);
             await Home("home", catalog.Name, catalog.Titles);
+            // Populate Details from the same offline artwork, including the real episode layout.
+            using var addons = new AddonStreamProvider();
+            using var client = new HttpClient();
+            var store = new ProtectedMetadataStore(sandbox, bytes => bytes.ToArray(), bytes => bytes.ToArray());
+            var service = new DetailService(profile.Catalog, new MetadataProvider(addons, client, "", ""),
+                store, TimeProvider.System, Random.Shared);
+            foreach (var type in new[] { "series", "movie" })
+            {
+                var title = catalog.Titles[0] with { ContentType = type };
+                EpisodeDetails[] episodes = type == "movie" ? [] : catalog.Titles.Skip(1).Take(8)
+                    .Select((item, index) => new EpisodeDetails(new(item.ContentId, 1, index + 1, item.Name)
+                        { Thumbnail = item.Background }, item.Description)).ToArray();
+                var data = new TitleDetails(title, episodes) { Trailer = Trailer.YouTube("abcdefghijk") };
+                await store.WriteAsync(new([], type, title.ContentId, ""), "title", new DetailResult(data, service.Now), default);
+                var details = new Details.DetailsView(new(title, null, null), editable: true, service);
+                details.EnableTrailers(profile.Trailers);
+                // RenderTargetBitmap includes the offscreen episode gradient unless we clip to the window.
+                details.SizeChanged += (_, args) => details.Clip = new RectangleGeometry
+                    { Rect = new(0, 0, args.NewSize.Width, args.NewSize.Height) };
+                root.Children.Clear();
+                root.Children.Add(details);
+                await Check(() => ((Button)details.FindName("TrailerToggle")).ActualWidth > 0, $"Offline {type} trailer is visible");
+                await Capture("trailer-" + type, root);
+            }
         }
         finally
         {

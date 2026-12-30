@@ -26,13 +26,19 @@ public sealed partial class DetailsView
         if (preview == null) return;
         var clip = titleDetails?.Trailer;
         TrailerControls.Visibility = Show(clip != null);
-        TrailerToggle.Content = clip?.YouTubeId != null ? "Trailer on YouTube"
-            : !preview.Active ? UiStrings.Current[LabelKey.DetailTabTrailer] : preview.Paused ? "Resume trailer" : "Pause trailer";
+        var external = clip?.YouTubeId != null;
+        var toggle = external ? $"{TrailerText.Text} · YouTube"
+            : !preview.Active ? TrailerText.Text : preview.Paused ? "Resume trailer" : "Pause trailer";
+        TrailerIcon.Glyph = external ? "\uE8A7" : preview.Active && !preview.Paused ? "\uE769" : "\uE768";
+        TrailerText.Visibility = Show(!preview.Active);
+        AutomationProperties.SetName(TrailerToggle, toggle);
+        ToolTipService.SetToolTip(TrailerToggle, toggle);
         TrailerStop.Visibility = TrailerSound.Visibility = Show(preview.Active);
         TrailerSoundIcon.Glyph = preview.Muted ? "\uE74F" : "\uE767";
         var label = preview.Muted ? "Unmute trailer" : "Mute trailer";
         AutomationProperties.SetName(TrailerSound, label);
         ToolTipService.SetToolTip(TrailerSound, label);
+        ArrangeActions();
     }
 
     private async void ToggleTrailer(object sender, RoutedEventArgs args)
