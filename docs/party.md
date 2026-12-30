@@ -14,9 +14,23 @@ A native Nuvio account with the server’s `watch_party` capability is required.
 Closing the sidebar keeps your seat. Open it again from the player controls. Narrow windows put the panel below the video or over it when space is limited. Escape cancels a confirmation before closing the panel.
 
 * **Chat** shows message times in local time. Press Enter to send. New messages from others appear in the unread count when the sidebar is closed, another tab is selected or you are reading older messages. Select **New messages** to catch up.
-* **People** shows profile initials, the host and each participant’s reported status. A buffering player catches up when ready. Other players keep watching. Windows shares a profile color for the avatar and never requests a participant’s image URL.
+* **People** shows who is loading, buffering, ready, paused, away, disconnected or watching as a companion. Use **Show me as away** to change your status. This leaves playback and your microphone unchanged. Windows shares a profile color for the avatar and never requests a participant’s image URL.
 * **Voice** shows who is speaking and who has muted or deafened. Speaking indicators use microphone level, so background noise can activate them.
-* **Settings** contains the invitation, playback controls and host actions. The host can restrict controls, remove a guest or end the room. Removing someone and ending a party require confirmation. If the host switches titles in another client, Windows leaves the mismatched room.
+* **Settings** contains the invitation, playback controls and host actions. The host can restrict controls, remove a guest or end the room. To pass control to another participant, select them under **Guests**, choose **Make host** and confirm. Both participants stay in the room. The current playback position, wait and control policy stay in effect.
+
+### Watch the next episode
+
+The host can choose **Next episode** during playback. At the end of an episode, the player offers the next source menu when another episode is available. Guests who finish first stay in the room and wait for the host. The room advances when the host selects a source.
+
+Windows opens the matching episode in each guest’s own source picker, including for guests watching a downloaded catalog episode. Choosing the next episode as host requires a player with a next episode available from the catalog. The room code, seats and chat carry over. Companions follow the title without opening video. If the host advances again, the picker follows the latest episode. Pick another source if opening the first one fails. Backing out of the picker leaves the room. Switching to an unrelated title requires a new invitation.
+
+The new episode starts paused at zero. Open **People** to check readiness. Participants who have loaded the current episode and connected companions count as ready. A status from an earlier episode cannot mark a player ready. An absent status may mean a participant has an older client. A viewer marked away or disconnected is excluded from the ready count.
+
+Use **Wait for everyone** in **People** to pause the room at other times. Only the host can release a wait, even when everyone usually has playback controls. Choose **Play** when everyone is ready or **Play anyway** to start early. Viewers still choosing a source catch up once their video opens. Rejoin voice after changing players.
+
+### Reactions
+
+On a live connection, choose a reaction above the chat message field. It briefly appears with your name over the video or in the companion panel. Reactions never enter chat history or unread counts. Windows limits each participant to one reaction per second. Clear **Show reactions in this room** in the room’s **Settings** to hide the controls and incoming reactions for this visit.
 
 ## Voice
 
@@ -40,7 +54,7 @@ The [drift calculation](../src/Nuvio.Domain/Party/PartyPlayback.cs) follows Kotl
 
 The regular tests use no network. Run `dotnet test tests/Nuvio.Tests -c Release --filter FullyQualifiedName~Party`.
 
-The [standalone smoke test](../tests/PartySmoke/Program.cs) accepts a trusted local `nuvio-api` executable and starts its own API and disposable PostgreSQL container on loopback. Use API revision `1e1ce9ee446390678ef70bed6e220e6079b32e49` or later for the preview roster, and a local Docker engine with `postgres:17-alpine` already available. Set `$api` to the executable path and run from the repository root.
+The [standalone smoke test](../tests/PartySmoke/Program.cs) accepts a trusted local `nuvio-api` executable and starts its own API and disposable PostgreSQL container on loopback. Use API revision `953486732ff807b6cd73bedce598b74a2cecb77b` or later for host transfers, enforced waits and reactions, and a local Docker engine with `postgres:17-alpine` already available. Once playback has a media key, older clients that omit it cannot change playback in that room. Set `$api` to the executable path and run from the repository root.
 
 ```powershell
 dotnet build tests/PartySmoke -c Release --artifacts-path artifacts/party-smoke -p:RestoreLockedMode=true
@@ -49,4 +63,4 @@ dotnet artifacts/party-smoke/bin/PartySmoke/release/PartySmoke.dll --run-disposa
 
 Append `--wsl-docker` when the local Docker engine runs in the default WSL distribution. The [shared fixture](../tests/SyncRecovery/DisposableApi.cs) checks the service origin, uses an empty database and removes the container on exit. Three synthetic accounts exercise previews without joining, player and companion joins, concurrent seeks, socket delivery without polling, readiness, source replacement, heartbeat recovery, chat failure, guest removal, ending a room and host transfer. Two voice sockets exchange synthetic audio and test speaking indicators, mute, deafen and a delayed exit. The runner uses in-memory players and audio endpoints.
 
-Native Windows checks use synthetic rooms and playback to exercise the [invitation flow](../tests/PlayerControls.Native/ProfileBrowser.PartyChecks.cs) and [player sidebar](../tests/PlayerControls.Native/PlaybackRecovery.Checks.cs). Actual microphone and speaker hardware, acoustic quality, public networks and live mixed-client playback require separate verification.
+The smoke test also follows an episode change across two providers, transfers hosting during a wait and checks that reactions stay out of history. Native Windows checks use synthetic rooms and playback to exercise [invitations and continuous episodes](../tests/PlayerControls.Native/ProfileBrowser.PartyChecks.cs) and the [player sidebar](../tests/PlayerControls.Native/PlaybackRecovery.Checks.cs). Actual microphone and speaker hardware, acoustic quality, public networks and live mixed-client playback require separate verification.

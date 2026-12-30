@@ -40,10 +40,16 @@ public sealed partial class StreamsView : UserControl, IBackTarget, ITitleBarSea
     internal event Action? DownloadsRequested;
     private void ViewDownloads(object sender, RoutedEventArgs args) => DownloadsRequested?.Invoke();
 
-    internal void NotifyDownload(string message, bool success)
+    internal void NotifyDownload(string message, bool success) =>
+        ShowNotice(message, success ? InfoBarSeverity.Success : InfoBarSeverity.Error, success);
+
+    internal void NotifySourceFailed() =>
+        ShowNotice(UiStrings.Current[LabelKey.WindowsStreamLoadFailed], InfoBarSeverity.Error);
+
+    private void ShowNotice(string message, InfoBarSeverity severity, bool openDownloads = false)
     {
-        DownloadNotice.Severity = success ? InfoBarSeverity.Success : InfoBarSeverity.Error;
-        OpenDownloads.Visibility = VisibleWhen(success);
+        DownloadNotice.Severity = severity;
+        OpenDownloads.Visibility = VisibleWhen(openDownloads);
         DownloadNotice.Title = message;
         DownloadNotice.IsOpen = true;
     }
@@ -74,6 +80,18 @@ public sealed partial class StreamsView : UserControl, IBackTarget, ITitleBarSea
     internal IReadOnlyList<Episode>? Episodes => _episodes;
     internal Episode? SelectedEpisode => _episode;
     internal PartyPreview? Invitation { get; private set; }
+    internal PartyMedia? RoomEpisode { get; private set; }
+    private PartyMedia? PartyTarget => RoomEpisode ?? Invitation?.Media;
+
+    // A continuing seat already belongs to the room. A selection reattaches playback
+    // to it, without another preview, membership request or personal resume lookup.
+    internal void ReleaseRoomEpisode(bool ended = false)
+    {
+        if (RoomEpisode == null) return;
+        RoomEpisode = null;
+        UpdateHeading();
+        if (ended) ShowNotice(UiStrings.Current[LabelKey.PartyRoomClosed], InfoBarSeverity.Warning);
+    }
 
     // Only the selected player owns the invitation. Returning to this list must not join again.
     internal PartyPreview? TakeInvitation()
@@ -85,14 +103,16 @@ public sealed partial class StreamsView : UserControl, IBackTarget, ITitleBarSea
     }
 
     public StreamsView(LibraryEntry entry, StreamSources service, int? tmdb, Episode? selected = null,
-        bool changedProvider = false, IReadOnlyList<string>? preferredAudio = null, PartyPreview? invitation = null)
+        bool changedProvider = false, IReadOnlyList<string>? preferredAudio = null, PartyPreview? invitation = null,
+        PartyMedia? roomEpisode = null)
     {
         _title = entry.Title;
         _preferredAudio = (preferredAudio ?? []).Select(ContentLanguage.Normalize).OfType<string>().Distinct().ToArray();
         _labels = new PlaybackLabels(entry);
         Invitation = invitation;
-        _episode = invitation == null ? selected ?? _labels.ResumeEpisode : invitation.Media!.RequestedEpisode();
-        _resolved = invitation == null && selected != null && !changedProvider;
+        RoomEpisode = roomEpisode;
+        _episode = PartyTarget is { } media ? media.RequestedEpisode() : selected ?? _labels.ResumeEpisode;
+        _resolved = PartyTarget == null && selected != null && !changedProvider;
         _service = service;
         _tmdb = tmdb;
         InitializeComponent();
@@ -156,6 +176,7 @@ public sealed partial class StreamsView : UserControl, IBackTarget, ITitleBarSea
     {
         _closed = true;
         Invitation = null;
+        RoomEpisode = null;
         _request?.Cancel();
     }
 
@@ -187,7 +208,7 @@ public sealed partial class StreamsView : UserControl, IBackTarget, ITitleBarSea
             if (_labels.IsSeries && _episodes == null && (!_resolved || _episode == null))
             {
                 var episodes = await _service.EpisodesAsync(_title, request.Token,
-                    required: Invitation != null ? _episode : null);
+                    required: PartyTarget != null ? _episode : null);
                 if (request.IsCancellationRequested) return;
                 _episodes = episodes;
                 if (_episode != null)
@@ -195,11 +216,11 @@ public sealed partial class StreamsView : UserControl, IBackTarget, ITitleBarSea
                     _previousEpisode = _episode;
                     var match = _episode.ResolveForResume(episodes);
                     _resolved = match != null;
-                    _episode = match ?? (Invitation != null ? _previousEpisode : null);
+                    _episode = match ?? (PartyTarget != null ? _previousEpisode : null);
                     UpdateHeading();
                 }
             }
-            if (Invitation != null && _labels.IsSeries && !_resolved)
+            if (PartyTarget != null && _labels.IsSeries && !_resolved)
             {
                 _episodes = null;
                 ShowStatus(UiStrings.Current[LabelKey.PartyEpisodeUnavailable]);
@@ -244,7 +265,7 @@ public sealed partial class StreamsView : UserControl, IBackTarget, ITitleBarSea
         Heading.Text = UiStrings.Current[ChoosingEpisode ? LabelKey.ComposePlayerEpisodes : LabelKey.ComposePlayerPanelStreams];
         AutomationProperties.SetName(Choices, Heading.Text);
         if (!ChoosingEpisode || _episodes == null) Seasons.Visibility = Visibility.Collapsed;
-        ChangeEpisode.Visibility = Mark.Visibility = VisibleWhen(_episode != null && Invitation == null);
+        ChangeEpisode.Visibility = Mark.Visibility = VisibleWhen(_episode != null && PartyTarget == null);
         Subtitle.Visibility = VisibleWhen(_episode != null);
         if (_episode is { } episode)
         {
@@ -256,10 +277,10 @@ public sealed partial class StreamsView : UserControl, IBackTarget, ITitleBarSea
             Subtitle.Text = UiStrings.Current.Format(LabelKey.ComposePlayerEpisodeCodeFull, episode.Season, episode.Number);
             if (!string.IsNullOrEmpty(episode.Title)) Subtitle.Text += $"  •  {episode.Title}";
         }
-        Resume.Text = Invitation == null ? _labels.Status(_episode) :
-            $"{UiStrings.Current[LabelKey.PartyTitle]}  ·  {UiStrings.Current[LabelKey.PartyChooseSource]}";
+        Resume.Text = PartyTarget == null ? _labels.Status(_episode) :
+            $"{UiStrings.Current[LabelKey.PartyTitle]}  ·  {UiStrings.Current[RoomEpisode != null ? LabelKey.PartyChooseEpisodeSource : LabelKey.PartyChooseSource]}";
         ResumeLine.Visibility = VisibleWhen(!ChoosingEpisode && Resume.Text.Length > 0);
-        ResumeProgress.Value = Invitation == null ? _labels.Percent(_episode) : 0;
+        ResumeProgress.Value = PartyTarget == null ? _labels.Percent(_episode) : 0;
         LayoutHeader(ActualWidth, ActualHeight);
     }
 
@@ -350,7 +371,7 @@ public sealed partial class StreamsView : UserControl, IBackTarget, ITitleBarSea
     public void GoBack()
     {
         if (_closed) return;
-        if (_episode != null && Invitation == null)
+        if (_episode != null && PartyTarget == null)
         {
             _previousEpisode = _episode;
             _episode = null;

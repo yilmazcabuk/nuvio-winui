@@ -205,6 +205,7 @@ namespace Nuvio.Desktop.Player
             if (partyPanel.FindName("PeoplePage") is not FrameworkElement { Visibility: Visibility.Visible })
                 throw new InvalidOperationException("The people tab did not show the room.");
             await CapturePartyAsync("people");
+            await partyPanel.CheckSocialAsync(CapturePartyAsync, results);
             Focus(FocusState.Programmatic);
             if (!RouteKey(VirtualKey.K) || !PartyOpen)
                 throw new InvalidOperationException("The dock blocked the player's keyboard controls.");
@@ -296,7 +297,8 @@ namespace Nuvio.Desktop.Player
             }
         }
 
-        private sealed class HostFixture(PartyMedia? invitation = null) : IPartyRemote, IPartyVoiceRemote
+        private sealed class HostFixture(PartyMedia? invitation = null) :
+            IPartyRemote, IPartyVoiceRemote, IPartyRealtimeRemote, IPartyChannel
         {
             private readonly bool guest = invitation != null;
             private readonly Guid id = Guid.NewGuid();
@@ -305,6 +307,21 @@ namespace Nuvio.Desktop.Player
             private PartyPlayback? playback;
             public bool PartiesEnabled => true;
             public bool VoiceEnabled => true;
+            public Task<IPartyChannel> ConnectPartyAsync(Guid room, Guid seat, CancellationToken ct) =>
+                Task.FromResult<IPartyChannel>(this);
+            public Task TrackAsync(PartyPresence presence, CancellationToken ct) => Task.CompletedTask;
+            public Task ReactAsync(PartyReaction reaction, CancellationToken ct) => Task.CompletedTask;
+            private bool sentPresence;
+            public Task<PartyUpdate> ReceiveAsync(CancellationToken ct)
+            {
+                if (sentPresence || guest) return new TaskCompletionSource<PartyUpdate>().Task.WaitAsync(ct);
+                sentPresence = true;
+                return Task.FromResult<PartyUpdate>(new PartyUpdate.Presence(new Dictionary<Guid, PartyPresence>
+                {
+                    [members[1].Id] = new(PartyReadiness.Loading, media?.Key)
+                }));
+            }
+            public void Dispose() { }
             public SilentVoice Audio { get; } = new();
             public Task<IVoiceChannel> ConnectVoiceAsync(Guid room, Guid seat, CancellationToken ct)
             {
@@ -320,7 +337,8 @@ namespace Nuvio.Desktop.Player
             public Task<long> ClockAsync(CancellationToken ct) => Task.FromResult(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
             public Task<PartySnapshot> UpdateRoomAsync(RoomRequest request, CancellationToken ct)
             {
-                if (request.Action is RoomAction.End or RoomAction.Remove) throw new InvalidOperationException("Unconfirmed action.");
+                if (request.Action is RoomAction.End or RoomAction.Remove or RoomAction.TransferHost)
+                    throw new InvalidOperationException("Unconfirmed action.");
                 if (request.Action == RoomAction.ChangePlayback) Changes++;
                 media ??= request.Media!;
                 playback = request.Playback ?? playback;
@@ -354,6 +372,67 @@ namespace Nuvio.Desktop.Party
     public sealed partial class PartyPanel
     {
         internal bool HeartbeatActive => !detached && timer.IsEnabled;
+
+        internal async Task CheckSocialAsync(Func<string, Task> capture, List<string> results)
+        {
+            session.MaintainRealtime();
+            RefreshSocialState();
+            MarkAway.IsChecked = true;
+            ToggleAway(MarkAway, new());
+            if (session.Readiness(session.Snapshot!.MemberId!.Value) != PartyReadiness.Away ||
+                session.ReadyCount != 0 || session.AllReady)
+                throw new InvalidOperationException("Away did not update the ready count.");
+            MarkAway.IsChecked = false;
+            ToggleAway(MarkAway, new());
+            WaitForEveryone(HoldRoom, new());
+            session.Follow(force: true);
+            RefreshSocialState();
+            UpdateLayout();
+            if (session.Snapshot.Party?.Playback is not { Waiting: true, Paused: true } ||
+                session.ReadyCount != 1 || !PeopleTitle.Text.EndsWith("1/2") || !RoomInfo.Text.EndsWith("1/2") ||
+                StartTogether.Visibility != Visibility.Visible ||
+                !Equals(StartTogether.Content, UiStrings.Current[LabelKey.PartyPlayAnyway]))
+                throw new InvalidOperationException($"The host could not hold the room for a missing viewer. Waiting {session.Snapshot.Party?.Playback?.Waiting}, paused {session.Snapshot.Party?.Playback?.Paused}, ready {session.ReadyCount}, local {session.Readiness(session.Snapshot.MemberId.Value)}, start {StartTogether.Visibility}, {StartTogether.Content}.");
+            await capture("waiting");
+            ResumeRoom(StartTogether, new());
+            if (session.Snapshot.Party.Playback is not { Waiting: false, Paused: false })
+                throw new InvalidOperationException("Play anyway did not release the room.");
+            results.Add("Away updates readiness and the host can pause for everyone or resume early");
+
+            SelectTab(SettingsTab);
+            UpdateLayout();
+            TransferHost(MakeHost, new());
+            if (pendingGuest != guests.Single().Id || !Equals(ProceedButton.Content, UiStrings.Current[LabelKey.PartyMakeHost]))
+                throw new InvalidOperationException("Host handoff did not require confirmation of the selected member.");
+            await capture("transfer");
+            CancelConfirmation();
+            if (!ReferenceEquals(FocusManager.GetFocusedElement(XamlRoot), MakeHost))
+                throw new InvalidOperationException("Cancel did not restore host handoff focus.");
+            results.Add("Host handoff requires confirmation and restores focus after cancellation");
+
+            OpenChat();
+            UpdateLayout();
+            if (QuickReactions.Visibility != Visibility.Visible || QuickReactions.Children.Count != 6)
+                throw new InvalidOperationException("Missing quick reactions on a connected room.");
+            var chatCount = Chat.Children.Count;
+            var button = QuickReactions.Children.OfType<Button>().Single(b =>
+                AutomationProperties.GetAutomationId(b) == "PartyReactionClap");
+            var peer = new ButtonAutomationPeer(button);
+            ((IInvokeProvider)peer.GetPattern(PatternInterface.Invoke)).Invoke();
+            for (int i = 0; i < 60 && ReactionLayer.Children.Count == 0; i++) await Task.Delay(20);
+            if (ReactionLayer.Children.Count != 1 || !AutomationProperties.GetName(ReactionLayer.Children[0])
+                .Contains(UiStrings.Current[LabelKey.PartyClap]) || Chat.Children.Count != chatCount || UnreadCount != 0)
+                throw new InvalidOperationException("The live reaction was missing or added to chat.");
+            await capture("reaction");
+            ShowReactions.IsChecked = false;
+            ToggleReactions(ShowReactions, new());
+            ReceiveReaction(guests.Single().Id, PartyReaction.Fire);
+            if (QuickReactions.Visibility == Visibility.Visible || ReactionLayer.Children.Count != 0)
+                throw new InvalidOperationException("Disabling reactions did not clear and hide them.");
+            ShowReactions.IsChecked = true;
+            ToggleReactions(ShowReactions, new());
+            results.Add("Reactions appear over the video, stay out of chat and respect the local preference");
+        }
 
         internal void StartConfirmation(bool end)
         {

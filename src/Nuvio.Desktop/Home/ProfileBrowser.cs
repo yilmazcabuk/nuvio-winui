@@ -234,6 +234,7 @@ internal sealed partial class ProfileBrowser
             }
             restoreFocus = null;
             restoringPage = false;
+            FollowPartyEpisode();
         }
     }
 
@@ -248,6 +249,15 @@ internal sealed partial class ProfileBrowser
             RunAsync(() => PlayAsync(profile.Library.LocalPlayback(local)));
             return;
         }
+        var details = CreateDetails(entry);
+        ShowOverlay(details);
+        if (invitation != null) RunAsync(() => FindSourcesAsync(details, invitation: invitation));
+        else if (selected != null) RunAsync(() => FindSourcesAsync(details, selected: selected));
+        else if (autoPlay) RunAsync(() => FindSourcesAsync(details));
+    }
+
+    private DetailsView CreateDetails(LibraryEntry entry)
+    {
         var details = new DetailsView(entry, model.CanEdit(entry), profile.Details, profile.Settings.Current);
         details.BackdropAccentChanged += () =>
         {
@@ -306,10 +316,7 @@ internal sealed partial class ProfileBrowser
                 UpdateDetails(details);
             });
         }
-        ShowOverlay(details);
-        if (invitation != null) RunAsync(() => FindSourcesAsync(details, invitation: invitation));
-        else if (selected != null) RunAsync(() => FindSourcesAsync(details, selected: selected));
-        else if (autoPlay) RunAsync(() => FindSourcesAsync(details));
+        return details;
     }
 
     private async Task EditHistoryAsync(DetailsView details, Task edit)
@@ -370,7 +377,9 @@ internal sealed partial class ProfileBrowser
         var audio = profile.Settings.Current.TrackLanguages()
             .ForContent(catalog?.OriginalLanguageFor(title) ?? title.OriginalLanguage)
             .AudioTargets(CultureInfo.CurrentUICulture.Name);
-        var choices = new StreamsView(details.Entry, streams, details.TmdbId, selected, changeProvider, audio, invitation);
+        var roomEpisode = suspendedParty?.Session.Snapshot?.Party?.Media;
+        var choices = new StreamsView(details.Entry, streams, details.TmdbId, selected, changeProvider, audio, invitation,
+            roomEpisode is { MetaType: "series" } ? roomEpisode : null);
         // Details stays mounted. Direct resume can reach Streams before the logo finishes loading.
         choices.SetTitleLogo(details.TitleLogo);
         choices.SetArtworkAccent(details.BackdropAccent);
@@ -483,6 +492,9 @@ internal sealed partial class ProfileBrowser
         if (cancelled || playback != null) return;
         if (invitation != null && (profile.Party == null || invitation.Media == null ||
             PartyMedia.From(request.Session)?.Key != invitation.Media.Key)) return;
+        bool SeatMatches() => suspendedParty == null || suspendedParty.Session.Snapshot?.Party is { } room &&
+            room.Media.Key == PartyMedia.From(request.Session)?.Key;
+        if (!SeatMatches()) return;
         home.StopPreview();
         if (CurrentPage is DetailsView details) details.StopPreview();
         await profile.Trailers.StopAsync();
@@ -523,14 +535,41 @@ internal sealed partial class ProfileBrowser
             automaticFullscreen = true;
             ToggleFullscreen();
         }
-        var player = await playback.OpenAsync(invitation != null ? request.ForParty() : request, Fullscreen);
+        PlayerView? player;
+        try
+        {
+            var opening = invitation != null || suspendedParty != null ? request.ForParty() : request;
+            player = await playback.OpenAsync(opening, Fullscreen);
+        }
+        catch (Exception error) when (suspendedParty != null && context != null &&
+            error is IOException or InvalidDataException or ArgumentException or UnauthorizedAccessException or
+                System.Runtime.InteropServices.COMException)
+        {
+            // A decoder can reject the source before a PlayerView exists to offer Retry.
+            await ClosePlayerAsync();
+            if (cancelled || suspendedParty?.Session.Snapshot?.Party == null) return;
+            if (CurrentPage is PlayerView) RemoveSources(keepParty: true);
+            ShowSources(context.Details, context.Sources.Current, changeProvider: false);
+            sources?.NotifySourceFailed();
+            return;
+        }
         if (player == null || cancelled) return;
+        if (!SeatMatches())
+        {
+            // The newly opened player is still paused. The command's completion will
+            // redirect the chooser to the latest episode or release the expired seat.
+            await ClosePlayerAsync();
+            return;
+        }
         if (server == null && request.Session.IsCatalog && profile.Party != null)
         {
             player.PreviewArtwork = PreviewArtwork;
             player.PreviewArtworkAsync = PreviewArtworkAsync;
-            player.EnableParty(profile.Party, request.Session, suspendedParty);
-            suspendedParty = null;
+            var seat = TakeSuspendedParty();
+            player.EnableParty(profile.Party, request.Session, seat);
+            if (seat != null) sources?.ReleaseRoomEpisode();
+            if (player.CurrentParty is { } party && party != seat?.Session)
+                party.EpisodeChanged += QueueEpisodeChange;
             if (invitation != null) player.JoinPartyWhenReady(invitation);
         }
         else DiscardSuspendedParty();

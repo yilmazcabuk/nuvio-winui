@@ -697,4 +697,26 @@
   <data name="PartyInviteHint" xml:space="preserve"><value>Voer een kamercode in of plak een uitnodigingslink.</value></data>
   <data name="PartyJoining" xml:space="preserve"><value>Deelnemen aan de kijkgroep…</value></data>
   <data name="PartyDeafened" xml:space="preserve"><value>Geluid uit</value></data>
+  <data name="PartyWaitHost" xml:space="preserve"><value>Wachten op de host</value></data>
+  <data name="PartyWaiting" xml:space="preserve"><value>Wachten op iedereen</value></data>
+  <data name="PartyChooseEpisodeSource" xml:space="preserve"><value>Kies een bron voor deze aflevering</value></data>
+  <data name="PartyRoomClosed" xml:space="preserve"><value>De kijksessie is afgelopen.</value></data>
+  <data name="PartyPaused" xml:space="preserve"><value>Gepauzeerd</value></data>
+  <data name="PartyLoading" xml:space="preserve"><value>Laden…</value></data>
+  <data name="PartyDisconnected" xml:space="preserve"><value>Verbinding verbroken</value></data>
+  <data name="PartyAway" xml:space="preserve"><value>Afwezig</value></data>
+  <data name="PartyMarkAway" xml:space="preserve"><value>Mij als afwezig tonen</value></data>
+  <data name="PartyWaitEveryone" xml:space="preserve"><value>Op iedereen wachten</value></data>
+  <data name="PartyAllReady" xml:space="preserve"><value>Iedereen is klaar</value></data>
+  <data name="PartyPlayAnyway" xml:space="preserve"><value>Toch afspelen</value></data>
+  <data name="PartyMakeHost" xml:space="preserve"><value>Host maken</value></data>
+  <data name="PartyMakeHostPrompt" xml:space="preserve"><value>%1$s host maken? Je geeft de controle over de kamer door.</value></data>
+  <data name="PartyShowReactions" xml:space="preserve"><value>Reacties in deze kamer weergeven</value></data>
+  <data name="PartyReactions" xml:space="preserve"><value>Reacties</value></data>
+  <data name="PartyHeart" xml:space="preserve"><value>Liefde</value></data>
+  <data name="PartyLaugh" xml:space="preserve"><value>Lachen</value></data>
+  <data name="PartyWow" xml:space="preserve"><value>Wauw</value></data>
+  <data name="PartyClap" xml:space="preserve"><value>Applaus</value></data>
+  <data name="PartySad" xml:space="preserve"><value>Verdrietig</value></data>
+  <data name="PartyFire" xml:space="preserve"><value>Vuur</value></data>
 </root>

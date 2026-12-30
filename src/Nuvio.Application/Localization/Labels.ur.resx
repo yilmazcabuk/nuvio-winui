@@ -697,4 +697,26 @@
   <data name="PartyInviteHint" xml:space="preserve"><value>پارٹی کا کوڈ درج کریں یا دعوت کا لنک پیسٹ کریں۔</value></data>
   <data name="PartyJoining" xml:space="preserve"><value>واچ پارٹی میں شامل ہو رہے ہیں…</value></data>
   <data name="PartyDeafened" xml:space="preserve"><value>آواز بند ہے</value></data>
+  <data name="PartyWaitHost" xml:space="preserve"><value>میزبان کا انتظار ہے</value></data>
+  <data name="PartyWaiting" xml:space="preserve"><value>سب کا انتظار ہے</value></data>
+  <data name="PartyChooseEpisodeSource" xml:space="preserve"><value>اس قسط کے لیے ذریعہ منتخب کریں</value></data>
+  <data name="PartyRoomClosed" xml:space="preserve"><value>واچ پارٹی ختم ہو گئی۔</value></data>
+  <data name="PartyPaused" xml:space="preserve"><value>موقوف</value></data>
+  <data name="PartyLoading" xml:space="preserve"><value>لوڈ ہو رہا ہے…</value></data>
+  <data name="PartyDisconnected" xml:space="preserve"><value>کنکشن منقطع</value></data>
+  <data name="PartyAway" xml:space="preserve"><value>غیر حاضر</value></data>
+  <data name="PartyMarkAway" xml:space="preserve"><value>مجھے غیر حاضر دکھائیں</value></data>
+  <data name="PartyWaitEveryone" xml:space="preserve"><value>سب کا انتظار کریں</value></data>
+  <data name="PartyAllReady" xml:space="preserve"><value>سب تیار ہیں</value></data>
+  <data name="PartyPlayAnyway" xml:space="preserve"><value>پھر بھی چلائیں</value></data>
+  <data name="PartyMakeHost" xml:space="preserve"><value>میزبان بنائیں</value></data>
+  <data name="PartyMakeHostPrompt" xml:space="preserve"><value>کیا %1$s کو میزبان بنائیں؟ کمرے کا اختیار ان کو مل جائے گا۔</value></data>
+  <data name="PartyShowReactions" xml:space="preserve"><value>اس کمرے میں ردعمل دکھائیں</value></data>
+  <data name="PartyReactions" xml:space="preserve"><value>ردعمل</value></data>
+  <data name="PartyHeart" xml:space="preserve"><value>محبت</value></data>
+  <data name="PartyLaugh" xml:space="preserve"><value>ہنسی</value></data>
+  <data name="PartyWow" xml:space="preserve"><value>حیرت</value></data>
+  <data name="PartyClap" xml:space="preserve"><value>تالیاں</value></data>
+  <data name="PartySad" xml:space="preserve"><value>اداسی</value></data>
+  <data name="PartyFire" xml:space="preserve"><value>آگ</value></data>
 </root>

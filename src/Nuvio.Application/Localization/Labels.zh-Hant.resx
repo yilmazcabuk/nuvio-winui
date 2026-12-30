@@ -697,4 +697,26 @@
   <data name="PartyInviteHint" xml:space="preserve"><value>輸入房間代碼或貼上邀請連結。</value></data>
   <data name="PartyJoining" xml:space="preserve"><value>正在加入觀影派對…</value></data>
   <data name="PartyDeafened" xml:space="preserve"><value>已關閉聲音</value></data>
+  <data name="PartyWaitHost" xml:space="preserve"><value>正在等待房主</value></data>
+  <data name="PartyWaiting" xml:space="preserve"><value>正在等待所有人</value></data>
+  <data name="PartyChooseEpisodeSource" xml:space="preserve"><value>為本集選擇片源</value></data>
+  <data name="PartyRoomClosed" xml:space="preserve"><value>觀影派對已結束。</value></data>
+  <data name="PartyPaused" xml:space="preserve"><value>已暫停</value></data>
+  <data name="PartyLoading" xml:space="preserve"><value>載入中…</value></data>
+  <data name="PartyDisconnected" xml:space="preserve"><value>已中斷連線</value></data>
+  <data name="PartyAway" xml:space="preserve"><value>暫離</value></data>
+  <data name="PartyMarkAway" xml:space="preserve"><value>將我顯示為暫離</value></data>
+  <data name="PartyWaitEveryone" xml:space="preserve"><value>等待所有人</value></data>
+  <data name="PartyAllReady" xml:space="preserve"><value>所有人都已就緒</value></data>
+  <data name="PartyPlayAnyway" xml:space="preserve"><value>立即播放</value></data>
+  <data name="PartyMakeHost" xml:space="preserve"><value>設為房主</value></data>
+  <data name="PartyMakeHostPrompt" xml:space="preserve"><value>將 %1$s 設為房主？你將把房間控制權交給對方。</value></data>
+  <data name="PartyShowReactions" xml:space="preserve"><value>在此房間顯示表情回應</value></data>
+  <data name="PartyReactions" xml:space="preserve"><value>表情回應</value></data>
+  <data name="PartyHeart" xml:space="preserve"><value>喜歡</value></data>
+  <data name="PartyLaugh" xml:space="preserve"><value>大笑</value></data>
+  <data name="PartyWow" xml:space="preserve"><value>驚訝</value></data>
+  <data name="PartyClap" xml:space="preserve"><value>鼓掌</value></data>
+  <data name="PartySad" xml:space="preserve"><value>難過</value></data>
+  <data name="PartyFire" xml:space="preserve"><value>火焰</value></data>
 </root>

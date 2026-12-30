@@ -699,4 +699,26 @@
   <data name="PartyInviteHint" xml:space="preserve"><value>Zadejte kód nebo vložte odkaz na pozvánku.</value></data>
   <data name="PartyJoining" xml:space="preserve"><value>Připojování ke společnému sledování…</value></data>
   <data name="PartyDeafened" xml:space="preserve"><value>Zvuk vypnut</value></data>
+  <data name="PartyWaitHost" xml:space="preserve"><value>Čeká se na hostitele</value></data>
+  <data name="PartyWaiting" xml:space="preserve"><value>Čeká se na všechny</value></data>
+  <data name="PartyChooseEpisodeSource" xml:space="preserve"><value>Vyberte zdroj pro tuto epizodu</value></data>
+  <data name="PartyRoomClosed" xml:space="preserve"><value>Společné sledování skončilo.</value></data>
+  <data name="PartyPaused" xml:space="preserve"><value>Pozastaveno</value></data>
+  <data name="PartyLoading" xml:space="preserve"><value>Načítání…</value></data>
+  <data name="PartyDisconnected" xml:space="preserve"><value>Odpojeno</value></data>
+  <data name="PartyAway" xml:space="preserve"><value>Pryč</value></data>
+  <data name="PartyMarkAway" xml:space="preserve"><value>Zobrazit mě jako nepřítomného</value></data>
+  <data name="PartyWaitEveryone" xml:space="preserve"><value>Počkat na všechny</value></data>
+  <data name="PartyAllReady" xml:space="preserve"><value>Všichni jsou připraveni</value></data>
+  <data name="PartyPlayAnyway" xml:space="preserve"><value>Přesto přehrát</value></data>
+  <data name="PartyMakeHost" xml:space="preserve"><value>Předat roli hostitele</value></data>
+  <data name="PartyMakeHostPrompt" xml:space="preserve"><value>Předat roli hostitele uživateli %1$s? Získá kontrolu nad místností.</value></data>
+  <data name="PartyShowReactions" xml:space="preserve"><value>Zobrazovat reakce v této místnosti</value></data>
+  <data name="PartyReactions" xml:space="preserve"><value>Reakce</value></data>
+  <data name="PartyHeart" xml:space="preserve"><value>Láska</value></data>
+  <data name="PartyLaugh" xml:space="preserve"><value>Smích</value></data>
+  <data name="PartyWow" xml:space="preserve"><value>Úžas</value></data>
+  <data name="PartyClap" xml:space="preserve"><value>Potlesk</value></data>
+  <data name="PartySad" xml:space="preserve"><value>Smutek</value></data>
+  <data name="PartyFire" xml:space="preserve"><value>Oheň</value></data>
 </root>

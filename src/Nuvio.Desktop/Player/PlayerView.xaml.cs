@@ -142,7 +142,8 @@ public sealed partial class PlayerView : UserControl, IBackTarget
         }
         if (_speechMonitor != null && now >= _nextSpeechPoll) PollSpeech(state, now);
         if (state.IsReady) Sample?.Invoke(state);
-        if (state.IsEnded)
+        if (!state.IsEnded) offeredNext = false;
+        else if (!StayForNextEpisode())
         {
             RequestBack();
             return;

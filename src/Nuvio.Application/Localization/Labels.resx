@@ -697,4 +697,26 @@
   <data name="PartyInviteHint" xml:space="preserve"><value>Enter a party code or paste an invite link.</value><comment>party_invite_hint</comment></data>
   <data name="PartyJoining" xml:space="preserve"><value>Joining watch party…</value><comment>party_joining</comment></data>
   <data name="PartyDeafened" xml:space="preserve"><value>Deafened</value><comment>party_deafened</comment></data>
+  <data name="PartyWaitHost" xml:space="preserve"><value>Waiting for the host</value><comment>party_wait_host</comment></data>
+  <data name="PartyWaiting" xml:space="preserve"><value>Waiting for everyone</value><comment>party_waiting</comment></data>
+  <data name="PartyChooseEpisodeSource" xml:space="preserve"><value>Choose your source for this episode</value><comment>party_choose_episode_source</comment></data>
+  <data name="PartyRoomClosed" xml:space="preserve"><value>The party has ended.</value><comment>party_room_closed</comment></data>
+  <data name="PartyPaused" xml:space="preserve"><value>Paused</value><comment>party_paused</comment></data>
+  <data name="PartyLoading" xml:space="preserve"><value>Loading…</value><comment>party_loading</comment></data>
+  <data name="PartyDisconnected" xml:space="preserve"><value>Disconnected</value><comment>party_disconnected</comment></data>
+  <data name="PartyAway" xml:space="preserve"><value>Away</value><comment>party_away</comment></data>
+  <data name="PartyMarkAway" xml:space="preserve"><value>Show me as away</value><comment>party_mark_away</comment></data>
+  <data name="PartyWaitEveryone" xml:space="preserve"><value>Wait for everyone</value><comment>party_wait_everyone</comment></data>
+  <data name="PartyAllReady" xml:space="preserve"><value>Everyone is ready</value><comment>party_all_ready</comment></data>
+  <data name="PartyPlayAnyway" xml:space="preserve"><value>Play anyway</value><comment>party_play_anyway</comment></data>
+  <data name="PartyMakeHost" xml:space="preserve"><value>Make host</value><comment>party_make_host</comment></data>
+  <data name="PartyMakeHostPrompt" xml:space="preserve"><value>Make %1$s the host? You’ll give them control of the room.</value><comment>party_make_host_prompt</comment></data>
+  <data name="PartyShowReactions" xml:space="preserve"><value>Show reactions in this room</value><comment>party_show_reactions</comment></data>
+  <data name="PartyReactions" xml:space="preserve"><value>Reactions</value><comment>party_reactions</comment></data>
+  <data name="PartyHeart" xml:space="preserve"><value>Love</value><comment>party_heart</comment></data>
+  <data name="PartyLaugh" xml:space="preserve"><value>Laugh</value><comment>party_laugh</comment></data>
+  <data name="PartyWow" xml:space="preserve"><value>Wow</value><comment>party_wow</comment></data>
+  <data name="PartyClap" xml:space="preserve"><value>Applause</value><comment>party_clap</comment></data>
+  <data name="PartySad" xml:space="preserve"><value>Sad</value><comment>party_sad</comment></data>
+  <data name="PartyFire" xml:space="preserve"><value>Fire</value><comment>party_fire</comment></data>
 </root>

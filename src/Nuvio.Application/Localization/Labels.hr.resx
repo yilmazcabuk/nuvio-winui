@@ -699,4 +699,26 @@
   <data name="PartyInviteHint" xml:space="preserve"><value>Unesi kod sobe ili zalijepi poveznicu pozivnice.</value></data>
   <data name="PartyJoining" xml:space="preserve"><value>Pridruživanje zajedničkom gledanju…</value></data>
   <data name="PartyDeafened" xml:space="preserve"><value>Zvuk isključen</value></data>
+  <data name="PartyWaitHost" xml:space="preserve"><value>Čeka se domaćin</value></data>
+  <data name="PartyWaiting" xml:space="preserve"><value>Čekaju se svi</value></data>
+  <data name="PartyChooseEpisodeSource" xml:space="preserve"><value>Odaberi izvor za ovu epizodu</value></data>
+  <data name="PartyRoomClosed" xml:space="preserve"><value>Zajedničko gledanje je završilo.</value></data>
+  <data name="PartyPaused" xml:space="preserve"><value>Pauzirano</value></data>
+  <data name="PartyLoading" xml:space="preserve"><value>Učitavanje…</value></data>
+  <data name="PartyDisconnected" xml:space="preserve"><value>Veza prekinuta</value></data>
+  <data name="PartyAway" xml:space="preserve"><value>Odsutan</value></data>
+  <data name="PartyMarkAway" xml:space="preserve"><value>Prikaži me kao odsutnog</value></data>
+  <data name="PartyWaitEveryone" xml:space="preserve"><value>Pričekaj sve</value></data>
+  <data name="PartyAllReady" xml:space="preserve"><value>Svi su spremni</value></data>
+  <data name="PartyPlayAnyway" xml:space="preserve"><value>Ipak pokreni</value></data>
+  <data name="PartyMakeHost" xml:space="preserve"><value>Postavi za domaćina</value></data>
+  <data name="PartyMakeHostPrompt" xml:space="preserve"><value>Postaviti korisnika %1$s za domaćina? Preuzet će upravljanje sobom.</value></data>
+  <data name="PartyShowReactions" xml:space="preserve"><value>Prikaži reakcije u ovoj sobi</value></data>
+  <data name="PartyReactions" xml:space="preserve"><value>Reakcije</value></data>
+  <data name="PartyHeart" xml:space="preserve"><value>Ljubav</value></data>
+  <data name="PartyLaugh" xml:space="preserve"><value>Smijeh</value></data>
+  <data name="PartyWow" xml:space="preserve"><value>Oduševljenje</value></data>
+  <data name="PartyClap" xml:space="preserve"><value>Pljesak</value></data>
+  <data name="PartySad" xml:space="preserve"><value>Tuga</value></data>
+  <data name="PartyFire" xml:space="preserve"><value>Vatra</value></data>
 </root>

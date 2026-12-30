@@ -12,6 +12,7 @@ public sealed partial class PartyPanel : UserControl
     private readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromMilliseconds(250) };
     private PartyMember[] guests = [];
     private Func<Task>? confirm;
+    private Button? confirmationOrigin;
     private Guid? pendingGuest;
     private long nextRefresh;
     private VoiceMember[]? displayedVoiceMembers;
@@ -37,8 +38,10 @@ public sealed partial class PartyPanel : UserControl
         if (session.IsCompanion) PreviewButton.Style = DesignMetrics.Style("WrappedDialogPrimaryAction");
         else Watch.Content = strings[LabelKey.PartyJoinAction];
         ConfigureTabs();
+        ConfigureReactions();
         timer.Tick += Tick;
         session.RealtimeChanged += RealtimeChanged;
+        session.EpisodeChanged += Render;
     }
 
     private static Visibility VisibleWhen(bool value) => value ? Visibility.Visible : Visibility.Collapsed;
@@ -51,6 +54,9 @@ public sealed partial class PartyPanel : UserControl
         timer.Stop();
         timer.Tick -= Tick;
         session.RealtimeChanged -= RealtimeChanged;
+        session.EpisodeChanged -= Render;
+        session.ReactionReceived -= ReceiveReaction;
+        ClearReactions();
         _ = session.DisposeAsync();
     }
 
@@ -66,6 +72,7 @@ public sealed partial class PartyPanel : UserControl
         if (detached) return;
         session.Follow();
         session.MaintainRealtime();
+        RefreshSocialState();
         if (displayedVoiceMembers != (session.Voice is { Connected: true } voice ? voice.Members : null))
             RenderVoice();
         if (busy || refreshing || Environment.TickCount64 < nextRefresh && !session.RefreshRequested) return;
@@ -173,11 +180,22 @@ public sealed partial class PartyPanel : UserControl
         Ask(UiStrings.Current.Format(LabelKey.PartyRemoveTitle, guest.DisplayName), () => session.RemoveAsync(guest.Id), guest.Id);
     }
 
-    private void Ask(string prompt, Func<Task> action, Guid? guest = null)
+    private void TransferHost(object sender, RoutedEventArgs args)
+    {
+        if (Guests.SelectedIndex < 0 || Guests.SelectedIndex >= guests.Length) return;
+        var guest = guests[Guests.SelectedIndex];
+        Ask(UiStrings.Current.Format(LabelKey.PartyMakeHostPrompt, guest.DisplayName),
+            () => session.TransferHostAsync(guest.Id), guest.Id, transfer: true);
+    }
+
+    private void Ask(string prompt, Func<Task> action, Guid? guest = null, bool transfer = false)
     {
         pendingGuest = guest;
         confirm = action;
-        ProceedButton.Content = UiStrings.Current[guest.HasValue ? LabelKey.ActionRemove : LabelKey.PartyEnd];
+        confirmationOrigin = transfer ? MakeHost : guest.HasValue ? RemoveMember : EndRoom;
+        ProceedButton.Content = UiStrings.Current[transfer ? LabelKey.PartyMakeHost :
+            guest.HasValue ? LabelKey.ActionRemove : LabelKey.PartyEnd];
+        ProceedButton.Foreground = Ink(transfer ? "PrimaryText" : "ErrorText");
         Controls.Opacity = 0;
         Controls.IsEnabled = false;
         Confirm.Visibility = Visibility.Visible;
@@ -201,7 +219,8 @@ public sealed partial class PartyPanel : UserControl
     {
         if (confirm == null) return;
         confirm = null;
-        var previous = pendingGuest.HasValue ? RemoveMember : EndRoom;
+        var previous = confirmationOrigin!;
+        confirmationOrigin = null;
         pendingGuest = null;
         Confirm.Visibility = Visibility.Collapsed;
         Controls.Opacity = 1;
@@ -270,6 +289,8 @@ public sealed partial class PartyPanel : UserControl
             guests = [];
             Guests.ItemsSource = null;
             ResetChat();
+            ClearReactions();
+            ShowReactions.IsChecked = true;
             Message.Text = "";
             return;
         }
@@ -286,16 +307,13 @@ public sealed partial class PartyPanel : UserControl
         Entry.Visibility = Visibility.Collapsed;
         Code.Text = "";
         RoomCode.Text = room.Code.Insert(3, " ");
-        RoomTitle.Text = Title(room.Media);
-        var count = $"{UiStrings.Current[LabelKey.PartyPeople]} · {state.Members.Length}/{room.MaxMembers}";
-        PeopleTitle.Text = count;
-        RoomInfo.Text = !session.Connected ? UiStrings.Current[LabelKey.PartyReconnecting] :
-            Episode(room.Media) is { Length: > 0 } episode ? $"{episode} · {count}" : count;
+        RenderReadiness();
+        UpdateReactions();
         ChatStatus.Visibility = VisibleWhen(session.ChatUnavailable);
         Access.Text = UiStrings.Current[!session.Connected ? LabelKey.PartyReconnecting :
             room.HostOnly ? LabelKey.PartyHostOnlyNote : LabelKey.PartyControlEveryone];
         Access.Visibility = VisibleWhen(!session.Connected || !state.IsHost);
-        Transport.Visibility = VisibleWhen(session.CanControl);
+        Transport.Visibility = VisibleWhen(session.CanControl && room.Playback?.Waiting != true);
         Pause.Content = UiStrings.Current[room.Playback?.Paused == true ? LabelKey.ActionPlay : LabelKey.ComposeActionPause];
         HostControls.Visibility = EndRoom.Visibility = VisibleWhen(session.Connected && state.IsHost);
         HostOnly.IsChecked = room.HostOnly;
@@ -305,12 +323,12 @@ public sealed partial class PartyPanel : UserControl
     }
 
     private void GuestChanged(object sender, SelectionChangedEventArgs args) =>
-        RemoveMember.IsEnabled = Guests.SelectedIndex >= 0;
+        MakeHost.IsEnabled = RemoveMember.IsEnabled = Guests.SelectedIndex >= 0;
 
     private void UpdateGuests(PartyMember[] others)
     {
-        Guests.Visibility = RemoveMember.Visibility = VisibleWhen(others.Length > 0);
-        if (others.Length == 0) RemoveMember.IsEnabled = false;
+        Guests.Visibility = MakeHost.Visibility = RemoveMember.Visibility = VisibleWhen(others.Length > 0);
+        if (others.Length == 0) MakeHost.IsEnabled = RemoveMember.IsEnabled = false;
         if (others.SequenceEqual(guests)) return;
         var index = Guests.SelectedIndex;
         var selectedId = index >= 0 && index < guests.Length ? guests[index].Id : (Guid?)null;
@@ -318,7 +336,7 @@ public sealed partial class PartyPanel : UserControl
         guests = others;
         Guests.ItemsSource = guests.Select(m => m.DisplayName).ToArray();
         Guests.SelectedIndex = initial && guests.Length > 0 ? 0 : Array.FindIndex(guests, m => m.Id == selectedId);
-        RemoveMember.IsEnabled = Guests.SelectedIndex >= 0;
+        MakeHost.IsEnabled = RemoveMember.IsEnabled = Guests.SelectedIndex >= 0;
         if (pendingGuest.HasValue && guests.All(m => m.Id != pendingGuest)) CancelConfirmation();
     }
 }

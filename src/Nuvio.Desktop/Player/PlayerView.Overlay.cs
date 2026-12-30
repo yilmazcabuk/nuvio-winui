@@ -54,7 +54,8 @@ public sealed partial class PlayerView
 
     private void RefreshOverlays(PlaybackSnapshot state, long now)
     {
-        bool loading = !state.IsReady || PendingPartyPreview != null;
+        bool waitingForHost = state.IsEnded && party?.Snapshot is { IsHost: false, Party.Media.MetaType: "series" };
+        bool loading = !state.IsReady || PendingPartyPreview != null || waitingForHost;
         if (!loading && _chapters.Count == 0 && _controls?.Chapters is { Count: > 0 } chapters)
         {
             ConfigureOverlay(GuideLabel.Text, chapters, _skip);
@@ -65,7 +66,8 @@ public sealed partial class PlayerView
             Opening.Visibility = VisibleWhen(loading);
             LoadingRing.IsActive = loading && _overlay.Animate;
         }
-        string? text = loading ? UiStrings.Current[state.IsReady ? LabelKey.PartyJoining :
+        string? text = loading ? UiStrings.Current[waitingForHost ? LabelKey.PartyWaitHost :
+            state.IsReady ? LabelKey.PartyJoining :
             state.Duration > TimeSpan.Zero ? LabelKey.WindowsPreparingVideo : LabelKey.WindowsOpeningVideo] : null;
         if (text != null && LoadingLabel.Text != text) LoadingLabel.Text = text;
         if (_overlay.StartLoadingAnimation(text))
@@ -179,6 +181,7 @@ public sealed partial class PlayerView
         Show(Forward, jumps);
         Show(Rewind, jumps);
         Show(Next, _canPlayNext && width >= 450);
+        Next.IsEnabled = CanPlayNext;
         Show(VolumeTrack, width >= 850);
         Show(Speed, _controls != null && width >= 635);
         Show(Audio, _controls != null && width >= 540);

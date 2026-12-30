@@ -3,11 +3,11 @@ using Nuvio.Domain.Party;
 namespace Nuvio.Application.Party;
 
 public sealed record PartyIdentity(string DeviceId, string DisplayName, int ProfileIndex, string? AvatarColor = null);
-public enum RoomAction { Create, Join, Heartbeat, ChangePlayback, HostOnly, Remove, Leave, End }
+public enum RoomAction { Create, Join, Heartbeat, ChangePlayback, HostOnly, Remove, Leave, End, AdvanceEpisode, TransferHost }
 
 public sealed record RoomRequest(RoomAction Action, PartyIdentity Identity, Guid? Room = null,
     string? Code = null, PartyMedia? Media = null, PartyPlayback? Playback = null,
-    bool HostOnly = false, Guid? RemoveMember = null);
+    bool HostOnly = false, Guid? RemoveMember = null, Guid? TransferTo = null);
 
 public sealed class PartyException(string message, bool closed = false) : Exception(message)
 {

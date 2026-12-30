@@ -697,4 +697,26 @@
   <data name="PartyInviteHint" xml:space="preserve"><value>Írd be a szoba kódját, vagy illeszd be a meghívólinket.</value></data>
   <data name="PartyJoining" xml:space="preserve"><value>Csatlakozás a közös nézéshez…</value></data>
   <data name="PartyDeafened" xml:space="preserve"><value>Hang kikapcsolva</value></data>
+  <data name="PartyWaitHost" xml:space="preserve"><value>Várakozás a házigazdára</value></data>
+  <data name="PartyWaiting" xml:space="preserve"><value>Várakozás mindenkire</value></data>
+  <data name="PartyChooseEpisodeSource" xml:space="preserve"><value>Válassz forrást ehhez az epizódhoz</value></data>
+  <data name="PartyRoomClosed" xml:space="preserve"><value>A közös nézés véget ért.</value></data>
+  <data name="PartyPaused" xml:space="preserve"><value>Szüneteltetve</value></data>
+  <data name="PartyLoading" xml:space="preserve"><value>Betöltés…</value></data>
+  <data name="PartyDisconnected" xml:space="preserve"><value>Kapcsolat megszakadt</value></data>
+  <data name="PartyAway" xml:space="preserve"><value>Távol</value></data>
+  <data name="PartyMarkAway" xml:space="preserve"><value>Megjelenés távollevőként</value></data>
+  <data name="PartyWaitEveryone" xml:space="preserve"><value>Várakozás mindenkire</value></data>
+  <data name="PartyAllReady" xml:space="preserve"><value>Mindenki készen áll</value></data>
+  <data name="PartyPlayAnyway" xml:space="preserve"><value>Lejátszás most</value></data>
+  <data name="PartyMakeHost" xml:space="preserve"><value>Házigazda kijelölése</value></data>
+  <data name="PartyMakeHostPrompt" xml:space="preserve"><value>Legyen %1$s a házigazda? Ezzel átadod a szoba irányítását.</value></data>
+  <data name="PartyShowReactions" xml:space="preserve"><value>Reakciók megjelenítése ebben a szobában</value></data>
+  <data name="PartyReactions" xml:space="preserve"><value>Reakciók</value></data>
+  <data name="PartyHeart" xml:space="preserve"><value>Szeretet</value></data>
+  <data name="PartyLaugh" xml:space="preserve"><value>Nevetés</value></data>
+  <data name="PartyWow" xml:space="preserve"><value>Ámulat</value></data>
+  <data name="PartyClap" xml:space="preserve"><value>Taps</value></data>
+  <data name="PartySad" xml:space="preserve"><value>Szomorúság</value></data>
+  <data name="PartyFire" xml:space="preserve"><value>Tűz</value></data>
 </root>

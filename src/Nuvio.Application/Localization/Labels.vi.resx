@@ -697,4 +697,26 @@
   <data name="PartyInviteHint" xml:space="preserve"><value>Nhập mã phòng hoặc dán liên kết mời.</value></data>
   <data name="PartyJoining" xml:space="preserve"><value>Đang tham gia xem chung…</value></data>
   <data name="PartyDeafened" xml:space="preserve"><value>Đã tắt âm thanh</value></data>
+  <data name="PartyWaitHost" xml:space="preserve"><value>Đang chờ chủ phòng</value></data>
+  <data name="PartyWaiting" xml:space="preserve"><value>Đang chờ mọi người</value></data>
+  <data name="PartyChooseEpisodeSource" xml:space="preserve"><value>Chọn nguồn cho tập này</value></data>
+  <data name="PartyRoomClosed" xml:space="preserve"><value>Buổi xem chung đã kết thúc.</value></data>
+  <data name="PartyPaused" xml:space="preserve"><value>Đã tạm dừng</value></data>
+  <data name="PartyLoading" xml:space="preserve"><value>Đang tải…</value></data>
+  <data name="PartyDisconnected" xml:space="preserve"><value>Mất kết nối</value></data>
+  <data name="PartyAway" xml:space="preserve"><value>Vắng mặt</value></data>
+  <data name="PartyMarkAway" xml:space="preserve"><value>Hiện tôi là vắng mặt</value></data>
+  <data name="PartyWaitEveryone" xml:space="preserve"><value>Chờ mọi người</value></data>
+  <data name="PartyAllReady" xml:space="preserve"><value>Mọi người đã sẵn sàng</value></data>
+  <data name="PartyPlayAnyway" xml:space="preserve"><value>Vẫn phát</value></data>
+  <data name="PartyMakeHost" xml:space="preserve"><value>Chuyển quyền chủ phòng</value></data>
+  <data name="PartyMakeHostPrompt" xml:space="preserve"><value>Đặt %1$s làm chủ phòng? Bạn sẽ chuyển quyền điều khiển phòng cho họ.</value></data>
+  <data name="PartyShowReactions" xml:space="preserve"><value>Hiển thị cảm xúc trong phòng này</value></data>
+  <data name="PartyReactions" xml:space="preserve"><value>Cảm xúc</value></data>
+  <data name="PartyHeart" xml:space="preserve"><value>Yêu thích</value></data>
+  <data name="PartyLaugh" xml:space="preserve"><value>Cười</value></data>
+  <data name="PartyWow" xml:space="preserve"><value>Ngạc nhiên</value></data>
+  <data name="PartyClap" xml:space="preserve"><value>Vỗ tay</value></data>
+  <data name="PartySad" xml:space="preserve"><value>Buồn</value></data>
+  <data name="PartyFire" xml:space="preserve"><value>Lửa</value></data>
 </root>

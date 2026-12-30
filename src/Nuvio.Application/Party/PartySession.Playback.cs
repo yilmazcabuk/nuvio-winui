@@ -26,17 +26,39 @@ public sealed partial class PartySession
         SetRate(personalRate);
     }
 
-    public Task PlaybackAsync(bool? paused = null, long? position = null) => RunAsync(async ct =>
+    public Task AdvanceEpisodeAsync(PartyMedia media) => RunAsync(async ct =>
     {
-        if (!CanControl || Snapshot?.Party is not { } room)
-            throw new PartyException("The host has restricted the controls.");
-        var current = room.Playback;
-        var time = RoomTime;
-        var target = position ?? current?.Position(time) ?? 0;
-        var state = new PartyPlayback((current?.Seq ?? 0) + 1, paused ?? current?.Paused ?? true,
-            Math.Clamp(target, 0, 31536000000), time, Snapshot.MemberId, room.Media.Key, current?.Rate ?? 1);
-        await ChangeAsync(new(RoomAction.ChangePlayback, identity, room.Id, Playback: state), ct);
+        var id = RequireHost();
+        var room = Snapshot!.Party!;
+        if (!media.IsLaterEpisodeOf(room.Media)) throw new PartyException("Choose a later episode of this series.");
+        var state = new PartyPlayback((room.Playback?.Seq ?? 0) + 1, true, 0, RoomTime,
+            Snapshot.MemberId, media.Key, Waiting: true);
+        await ChangeAsync(new(RoomAction.AdvanceEpisode, identity, id, Media: media, Playback: state), ct);
     });
+
+    public Task SetWaitingAsync(bool waiting) => UpdatePlaybackAsync(waiting, null, waiting);
+
+    public Task PlaybackAsync(bool? paused = null, long? position = null) => UpdatePlaybackAsync(paused, position, null);
+
+    private Task UpdatePlaybackAsync(bool? paused, long? position, bool? waiting)
+    {
+        var key = Snapshot?.Party?.Media.Key;
+        return RunAsync(async ct =>
+        {
+            if (waiting.HasValue) RequireHost();
+            if (!CanControl || Snapshot?.Party is not { } room)
+                throw new PartyException("The host has restricted the controls.");
+            // A seek queued before an episode change must never be applied to the new video.
+            if (room.Media.Key != key) throw new PartyException("The room has changed episodes.");
+            var current = room.Playback;
+            var time = RoomTime;
+            var target = position ?? current?.Position(time) ?? 0;
+            bool hold = waiting ?? (current?.Waiting == true && paused != false);
+            var state = new PartyPlayback((current?.Seq ?? 0) + 1, hold || (paused ?? current?.Paused ?? true),
+                Math.Clamp(target, 0, 31536000000), time, Snapshot.MemberId, room.Media.Key, current?.Rate ?? 1, hold);
+            await ChangeAsync(new(RoomAction.ChangePlayback, identity, room.Id, Playback: state), ct);
+        });
+    }
 
     /// <summary>Runs on the player thread. Remote corrections never publish another local command.</summary>
     public void Follow(bool force = false)

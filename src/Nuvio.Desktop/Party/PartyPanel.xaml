@@ -76,13 +76,16 @@
                     <Grid x:Name="Summary" ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="2,0">
                         <StackPanel VerticalAlignment="Center" Spacing="3">
                             <TextBlock x:Name="RoomTitle" Style="{StaticResource ItemTitle}" MaxLines="1"/>
-                            <TextBlock x:Name="RoomInfo" Style="{StaticResource CaptionText}" MaxLines="1" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock x:Name="RoomInfo" Style="{StaticResource CaptionText}" MaxLines="2" AutomationProperties.LiveSetting="Polite" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
-                        <Button Grid.Column="1" Style="{StaticResource RoundIconButton}" Click="CopyInvite"
+                        <Button x:Name="InviteShortcut" Grid.Column="1" Style="{StaticResource RoundIconButton}" Click="CopyInvite"
                                 ToolTipService.ToolTip="{loc:Label Key=PartyCopyInvite}" AutomationProperties.Name="{loc:Label Key=PartyCopyInvite}"
                                 AutomationProperties.AutomationId="PartyQuickInvite">
                             <FontIcon Glyph="&#xE71B;" Style="{StaticResource SectionIcon}"/>
                         </Button>
+                        <Button x:Name="StartTogether" Grid.Column="1" Click="ResumeRoom" Visibility="Collapsed"
+                                Style="{StaticResource WrappedDialogPrimaryAction}" MaxWidth="138" Padding="12,6"
+                                AutomationProperties.AutomationId="PartyStartTogether"/>
                     </Grid>
                     <Grid x:Name="Tabs" Grid.Row="1" ColumnDefinitions="*,*,*,*" ColumnSpacing="3"
                           Padding="3" Background="{StaticResource FieldSurface}" CornerRadius="{StaticResource MediaCorner}">
@@ -117,7 +120,7 @@
                             </StackPanel>
                         </ui:ChoiceButton>
                     </Grid>
-                    <Grid x:Name="ChatPage" Grid.Row="2" RowDefinitions="Auto,*,Auto,Auto" RowSpacing="6">
+                    <Grid x:Name="ChatPage" Grid.Row="2" RowDefinitions="Auto,*,Auto,Auto,Auto" RowSpacing="4">
                         <TextBlock x:Name="ChatStatus" Text="{loc:Label Key=PartyChatRetrying}" Visibility="Collapsed"
                                    AutomationProperties.LiveSetting="Polite" Style="{StaticResource SecondaryBody}"/>
                         <TextBlock x:Name="EmptyChat" Text="{loc:Label Key=PartyEmptyChat}" Style="{StaticResource EmptyDescription}"
@@ -128,7 +131,10 @@
                         </ScrollViewer>
                         <Button x:Name="Unread" Grid.Row="2" Content="{loc:Label Key=PartyChatNewMessages}" Visibility="Collapsed"
                                 Click="ShowLatest" Style="{StaticResource WrappedDialogAction}" AutomationProperties.AutomationId="PartyUnread"/>
-                        <Grid Grid.Row="3" ColumnDefinitions="*,Auto" ColumnSpacing="7" Padding="3,4">
+                        <Grid x:Name="QuickReactions" Grid.Row="3" ColumnDefinitions="*,*,*,*,*,*" Visibility="Collapsed"
+                              Padding="2" Background="{StaticResource FieldSurface}" CornerRadius="{StaticResource MediaCorner}"
+                              AutomationProperties.Name="{loc:Label Key=PartyReactions}" AutomationProperties.AutomationId="PartyReactions"/>
+                        <Grid Grid.Row="4" ColumnDefinitions="*,Auto" ColumnSpacing="7" Padding="3,4">
                             <TextBox x:Name="Message" Style="{StaticResource DialogTextBox}" PlaceholderText="{loc:Label Key=PartyChatPlaceholder}"
                                      AutomationProperties.Name="{loc:Label Key=PartyChatPlaceholder}" KeyDown="MessageKey" MaxLength="500"
                                      CornerRadius="12" AutomationProperties.AutomationId="PartyMessage"/>
@@ -142,7 +148,11 @@
                     <ScrollViewer x:Name="PeoplePage" Grid.Row="2" Visibility="Collapsed">
                         <StackPanel Spacing="14" Padding="3,6,7,6">
                             <TextBlock x:Name="PeopleTitle" Style="{StaticResource GroupHeading}"/>
+                            <Button x:Name="HoldRoom" Click="WaitForEveryone" Style="{StaticResource WrappedDialogAction}"
+                                    Content="{loc:Label Key=PartyWaitEveryone}" AutomationProperties.AutomationId="PartyWaitEveryone"/>
                             <StackPanel x:Name="Members" Spacing="12" AutomationProperties.AutomationId="PartyMembers"/>
+                            <CheckBox x:Name="MarkAway" Content="{loc:Label Key=PartyMarkAway}" Style="{StaticResource DialogCheck}"
+                                      Click="ToggleAway" AutomationProperties.AutomationId="PartyMarkAway"/>
                         </StackPanel>
                     </ScrollViewer>
                     <ScrollViewer x:Name="VoicePage" Grid.Row="2" Visibility="Collapsed">
@@ -173,6 +183,8 @@
                                 <Button Content="{loc:Label Key=PartyCopyInvite}" Click="CopyInvite" Style="{StaticResource WrappedDialogAction}"
                                         AutomationProperties.AutomationId="PartyCopyInvite"/>
                             </StackPanel>
+                            <CheckBox x:Name="ShowReactions" IsChecked="True" Content="{loc:Label Key=PartyShowReactions}"
+                                      Click="ToggleReactions" Style="{StaticResource DialogCheck}" AutomationProperties.AutomationId="PartyShowReactions"/>
                             <TextBlock x:Name="Access" Style="{StaticResource SecondaryBody}"/>
                             <StackPanel x:Name="Transport" Spacing="8">
                                 <Button x:Name="Pause" Click="TogglePlayback" Style="{StaticResource WrappedDialogAction}"
@@ -187,6 +199,8 @@
                                           AutomationProperties.AutomationId="PartyHostOnly"/>
                                 <ComboBox x:Name="Guests" Header="{loc:Label Key=WindowsGuests}" Style="{StaticResource DialogChoice}"
                                           SelectionChanged="GuestChanged" AutomationProperties.AutomationId="PartyGuests"/>
+                                <Button x:Name="MakeHost" Content="{loc:Label Key=PartyMakeHost}" Click="TransferHost"
+                                        Style="{StaticResource WrappedDialogAction}" AutomationProperties.AutomationId="PartyMakeHost"/>
                                 <Button x:Name="RemoveMember" Content="{loc:Label Key=ActionRemove}" Click="Remove" Style="{StaticResource WrappedDialogAction}"
                                         AutomationProperties.AutomationId="PartyRemove"/>
                             </StackPanel>
@@ -196,6 +210,8 @@
                                     Click="End" AutomationProperties.AutomationId="PartyEnd"/>
                         </StackPanel>
                     </ScrollViewer>
+                    <Border x:Name="CompanionReactions" Grid.Row="2" VerticalAlignment="Top" HorizontalAlignment="Right"
+                            Margin="6,0,12,0" IsHitTestVisible="False"/>
                 </Grid>
             </Grid>
         </ContentControl>

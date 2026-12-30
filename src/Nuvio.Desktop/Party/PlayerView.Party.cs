@@ -22,6 +22,10 @@ public sealed partial class PlayerView
     private PartyPanel? partyPanel;
     private Button? partyReturnTo;
     private bool PartyOpen => PartyDock.Visibility == Visibility.Visible;
+    private bool offeredNext;
+    internal PartySession? CurrentParty => party;
+    private bool CanPlayNext => _canPlayNext && PendingPartyPreview == null &&
+        (party?.Snapshot == null || party is { Connected: true, NeedsEpisodeSource: false, Snapshot.IsHost: true });
     internal PartyPreview? PendingPartyPreview { get; private set; }
     internal Func<PartyMedia, string?>? PreviewArtwork { get; set; }
     internal Func<PartyMedia, CancellationToken, Task<string?>>? PreviewArtworkAsync { get; set; }
@@ -49,6 +53,7 @@ public sealed partial class PlayerView
         panel.PreviewArtworkAsync = PreviewArtworkAsync;
         panel.MicrophoneChanged += ShowMicrophone;
         panel.StatusChanged += UpdatePartyStatus;
+        AttachReactions(panel);
         panel.SetVisible(false);
         PartyContent.Child = panel;
     }
@@ -149,13 +154,15 @@ public sealed partial class PlayerView
 
     private void UpdatePartyStatus()
     {
+        Next.IsEnabled = CanPlayNext;
         if (party?.Snapshot is { } room)
         {
             var labels = UiStrings.Current;
             PartyCount.Text = room.Members.Length.ToString();
             PartyStatusIcon.Glyph = party.Connected ? "\uE716" : "\uE895";
             PartyConnection.Text = labels[!party.Connected ? LabelKey.PartyReconnecting :
-                room.Party?.Playback?.Waiting == true ? LabelKey.PartyBuffering : LabelKey.PartyReady];
+                room.Party?.Playback?.Waiting == true ? party.AllReady ? LabelKey.PartyAllReady : LabelKey.PartyWaiting :
+                room.Party?.Playback?.Paused == true ? LabelKey.PartyPaused : LabelKey.PartyReady];
             Describe(PartyStatus, $"{labels[LabelKey.PartyTitle]} · {labels[LabelKey.PartyPeople]} {PartyCount.Text} · {PartyConnection.Text}");
             int unread = partyPanel?.UnreadCount ?? 0;
             Show(UnreadBadge, unread > 0);
@@ -220,6 +227,29 @@ public sealed partial class PlayerView
 
     private void MutePartyMic(object sender, RoutedEventArgs args) => partyPanel?.MuteMic();
 
+    // A guest can finish early. Keep the current room alive until the host changes episode,
+    // leaves, or the viewer chooses Back. A host chooses the next source on their own device.
+    private bool StayForNextEpisode()
+    {
+        if (party?.Snapshot?.Party?.Media.MetaType != "series") return false;
+        if (party.NeedsEpisodeSource || !party.Snapshot.IsHost || !party.Connected) return true;
+        if (!_canPlayNext) return false;
+        if (!offeredNext && !MenuOpen && !_locked && !PartyHasFocus())
+        {
+            offeredNext = true;
+            OpenStreams(Next, true);
+        }
+        return true;
+    }
+
+    internal void NotifyPartyFailure(string message)
+    {
+        if (_detached) return;
+        Reveal();
+        ShowMessage(message);
+        _hideMessageAt = Environment.TickCount64 + 4000;
+    }
+
     private bool TryPartyControl(bool? paused = null, long? position = null)
     {
         if (PendingPartyPreview != null) return true;
@@ -257,6 +287,7 @@ public sealed partial class PlayerView
         {
             partyPanel.MicrophoneChanged -= ShowMicrophone;
             partyPanel.StatusChanged -= UpdatePartyStatus;
+            DetachReactions(partyPanel);
             PartyContent.Child = null;
             partyPanel = null;
         }

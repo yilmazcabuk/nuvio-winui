@@ -697,4 +697,26 @@
   <data name="PartyInviteHint" xml:space="preserve"><value>Skriv inn romkoden eller lim inn en invitasjonslenke.</value></data>
   <data name="PartyJoining" xml:space="preserve"><value>Blir med i visningen…</value></data>
   <data name="PartyDeafened" xml:space="preserve"><value>Lyd av</value></data>
+  <data name="PartyWaitHost" xml:space="preserve"><value>Venter på verten</value></data>
+  <data name="PartyWaiting" xml:space="preserve"><value>Venter på alle</value></data>
+  <data name="PartyChooseEpisodeSource" xml:space="preserve"><value>Velg en kilde for denne episoden</value></data>
+  <data name="PartyRoomClosed" xml:space="preserve"><value>Visningen er avsluttet.</value></data>
+  <data name="PartyPaused" xml:space="preserve"><value>Satt på pause</value></data>
+  <data name="PartyLoading" xml:space="preserve"><value>Laster …</value></data>
+  <data name="PartyDisconnected" xml:space="preserve"><value>Frakoblet</value></data>
+  <data name="PartyAway" xml:space="preserve"><value>Borte</value></data>
+  <data name="PartyMarkAway" xml:space="preserve"><value>Vis meg som borte</value></data>
+  <data name="PartyWaitEveryone" xml:space="preserve"><value>Vent på alle</value></data>
+  <data name="PartyAllReady" xml:space="preserve"><value>Alle er klare</value></data>
+  <data name="PartyPlayAnyway" xml:space="preserve"><value>Spill av nå</value></data>
+  <data name="PartyMakeHost" xml:space="preserve"><value>Gjør til vert</value></data>
+  <data name="PartyMakeHostPrompt" xml:space="preserve"><value>Gjøre %1$s til vert? Du gir fra deg kontrollen over rommet.</value></data>
+  <data name="PartyShowReactions" xml:space="preserve"><value>Vis reaksjoner i dette rommet</value></data>
+  <data name="PartyReactions" xml:space="preserve"><value>Reaksjoner</value></data>
+  <data name="PartyHeart" xml:space="preserve"><value>Kjærlighet</value></data>
+  <data name="PartyLaugh" xml:space="preserve"><value>Latter</value></data>
+  <data name="PartyWow" xml:space="preserve"><value>Wow</value></data>
+  <data name="PartyClap" xml:space="preserve"><value>Applaus</value></data>
+  <data name="PartySad" xml:space="preserve"><value>Trist</value></data>
+  <data name="PartyFire" xml:space="preserve"><value>Flammer</value></data>
 </root>

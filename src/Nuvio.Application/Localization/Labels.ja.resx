@@ -695,4 +695,26 @@
   <data name="PartyInviteHint" xml:space="preserve"><value>ルームコードを入力するか招待リンクを貼り付けてください。</value></data>
   <data name="PartyJoining" xml:space="preserve"><value>ウォッチパーティーに参加中…</value></data>
   <data name="PartyDeafened" xml:space="preserve"><value>音声オフ</value></data>
+  <data name="PartyWaitHost" xml:space="preserve"><value>ホストを待っています</value></data>
+  <data name="PartyWaiting" xml:space="preserve"><value>全員の準備を待っています</value></data>
+  <data name="PartyChooseEpisodeSource" xml:space="preserve"><value>このエピソードの再生元を選択してください</value></data>
+  <data name="PartyRoomClosed" xml:space="preserve"><value>ウォッチパーティーは終了しました。</value></data>
+  <data name="PartyPaused" xml:space="preserve"><value>一時停止中</value></data>
+  <data name="PartyLoading" xml:space="preserve"><value>読み込み中…</value></data>
+  <data name="PartyDisconnected" xml:space="preserve"><value>切断済み</value></data>
+  <data name="PartyAway" xml:space="preserve"><value>離席中</value></data>
+  <data name="PartyMarkAway" xml:space="preserve"><value>離席中と表示</value></data>
+  <data name="PartyWaitEveryone" xml:space="preserve"><value>全員の準備を待つ</value></data>
+  <data name="PartyAllReady" xml:space="preserve"><value>全員の準備ができました</value></data>
+  <data name="PartyPlayAnyway" xml:space="preserve"><value>今すぐ再生</value></data>
+  <data name="PartyMakeHost" xml:space="preserve"><value>ホストにする</value></data>
+  <data name="PartyMakeHostPrompt" xml:space="preserve"><value>%1$s さんをホストにしますか？ルームの管理権限が移ります。</value></data>
+  <data name="PartyShowReactions" xml:space="preserve"><value>このルームでリアクションを表示</value></data>
+  <data name="PartyReactions" xml:space="preserve"><value>リアクション</value></data>
+  <data name="PartyHeart" xml:space="preserve"><value>ハート</value></data>
+  <data name="PartyLaugh" xml:space="preserve"><value>笑い</value></data>
+  <data name="PartyWow" xml:space="preserve"><value>驚き</value></data>
+  <data name="PartyClap" xml:space="preserve"><value>拍手</value></data>
+  <data name="PartySad" xml:space="preserve"><value>悲しい</value></data>
+  <data name="PartyFire" xml:space="preserve"><value>炎</value></data>
 </root>

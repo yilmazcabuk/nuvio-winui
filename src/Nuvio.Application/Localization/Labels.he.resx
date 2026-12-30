@@ -699,4 +699,26 @@
   <data name="PartyInviteHint" xml:space="preserve"><value>הזינו קוד לחדר או הדביקו קישור להזמנה.</value></data>
   <data name="PartyJoining" xml:space="preserve"><value>מצטרף לצפייה המשותפת…</value></data>
   <data name="PartyDeafened" xml:space="preserve"><value>השמע כבוי</value></data>
+  <data name="PartyWaitHost" xml:space="preserve"><value>ממתינים למארח</value></data>
+  <data name="PartyWaiting" xml:space="preserve"><value>ממתינים לכולם</value></data>
+  <data name="PartyChooseEpisodeSource" xml:space="preserve"><value>בחרו מקור לפרק הזה</value></data>
+  <data name="PartyRoomClosed" xml:space="preserve"><value>הצפייה המשותפת הסתיימה.</value></data>
+  <data name="PartyPaused" xml:space="preserve"><value>בהשהיה</value></data>
+  <data name="PartyLoading" xml:space="preserve"><value>בטעינה…</value></data>
+  <data name="PartyDisconnected" xml:space="preserve"><value>מנותק</value></data>
+  <data name="PartyAway" xml:space="preserve"><value>לא זמין</value></data>
+  <data name="PartyMarkAway" xml:space="preserve"><value>הצגה כלא זמין</value></data>
+  <data name="PartyWaitEveryone" xml:space="preserve"><value>המתנה לכולם</value></data>
+  <data name="PartyAllReady" xml:space="preserve"><value>כולם מוכנים</value></data>
+  <data name="PartyPlayAnyway" xml:space="preserve"><value>לנגן בכל זאת</value></data>
+  <data name="PartyMakeHost" xml:space="preserve"><value>מינוי מארח</value></data>
+  <data name="PartyMakeHostPrompt" xml:space="preserve"><value>למנות את %1$s למארח? השליטה בחדר תעבור אליו.</value></data>
+  <data name="PartyShowReactions" xml:space="preserve"><value>הצגת תגובות בחדר הזה</value></data>
+  <data name="PartyReactions" xml:space="preserve"><value>תגובות</value></data>
+  <data name="PartyHeart" xml:space="preserve"><value>אהבה</value></data>
+  <data name="PartyLaugh" xml:space="preserve"><value>צחוק</value></data>
+  <data name="PartyWow" xml:space="preserve"><value>וואו</value></data>
+  <data name="PartyClap" xml:space="preserve"><value>מחיאות כפיים</value></data>
+  <data name="PartySad" xml:space="preserve"><value>עצב</value></data>
+  <data name="PartyFire" xml:space="preserve"><value>אש</value></data>
 </root>

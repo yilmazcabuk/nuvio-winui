@@ -250,7 +250,7 @@ public sealed partial class PlayerView
         if (_chapters.Count > 0 && _player.Snapshot.CanSeek)
             Row(UiStrings.Current[LabelKey.ComposePlayerChapters], () => ShowChapters(sender, args));
         if (_changeSource != null) Row(UiStrings.Current[LabelKey.ComposePlayerSources], () => ShowSources(sender, args));
-        if (_canPlayNext) Row(UiStrings.Current[LabelKey.PlayerNextEpisode], () => PlayNext(sender, args));
+        if (CanPlayNext) Row(UiStrings.Current[LabelKey.PlayerNextEpisode], () => PlayNext(sender, args));
         if (_external != null) Row(AutomationProperties.GetName(External), () => Complete(_external));
         if (party != null && PendingPartyPreview == null)
             Row(UiStrings.Current[LabelKey.PartyTitle], () => Complete(() => ShowParty(sender, args)));
@@ -283,6 +283,7 @@ public sealed partial class PlayerView
 
     private void OpenStreams(object sender, bool next)
     {
+        if (next && !CanPlayNext) return;
         if (_loadStreams == null || _playStream == null)
         {
             if (!next) Complete(_changeSource);

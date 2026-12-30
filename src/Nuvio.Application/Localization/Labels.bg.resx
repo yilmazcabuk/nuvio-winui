@@ -697,4 +697,26 @@
   <data name="PartyInviteHint" xml:space="preserve"><value>Въведете код или поставете връзка за покана.</value></data>
   <data name="PartyJoining" xml:space="preserve"><value>Присъединяване към общото гледане…</value></data>
   <data name="PartyDeafened" xml:space="preserve"><value>Звукът е изключен</value></data>
+  <data name="PartyWaitHost" xml:space="preserve"><value>Изчакване на домакина</value></data>
+  <data name="PartyWaiting" xml:space="preserve"><value>Изчакване на всички</value></data>
+  <data name="PartyChooseEpisodeSource" xml:space="preserve"><value>Изберете източник за този епизод</value></data>
+  <data name="PartyRoomClosed" xml:space="preserve"><value>Гледането приключи.</value></data>
+  <data name="PartyPaused" xml:space="preserve"><value>На пауза</value></data>
+  <data name="PartyLoading" xml:space="preserve"><value>Зареждане…</value></data>
+  <data name="PartyDisconnected" xml:space="preserve"><value>Връзката прекъсна</value></data>
+  <data name="PartyAway" xml:space="preserve"><value>Отсъства</value></data>
+  <data name="PartyMarkAway" xml:space="preserve"><value>Показвай ме като отсъстващ</value></data>
+  <data name="PartyWaitEveryone" xml:space="preserve"><value>Изчакай всички</value></data>
+  <data name="PartyAllReady" xml:space="preserve"><value>Всички са готови</value></data>
+  <data name="PartyPlayAnyway" xml:space="preserve"><value>Пусни въпреки това</value></data>
+  <data name="PartyMakeHost" xml:space="preserve"><value>Направи домакин</value></data>
+  <data name="PartyMakeHostPrompt" xml:space="preserve"><value>Искате ли %1$s да стане домакин? Ще получи контрол над стаята.</value></data>
+  <data name="PartyShowReactions" xml:space="preserve"><value>Показвай реакции в тази стая</value></data>
+  <data name="PartyReactions" xml:space="preserve"><value>Реакции</value></data>
+  <data name="PartyHeart" xml:space="preserve"><value>Обич</value></data>
+  <data name="PartyLaugh" xml:space="preserve"><value>Смях</value></data>
+  <data name="PartyWow" xml:space="preserve"><value>Уау</value></data>
+  <data name="PartyClap" xml:space="preserve"><value>Аплодисменти</value></data>
+  <data name="PartySad" xml:space="preserve"><value>Тъга</value></data>
+  <data name="PartyFire" xml:space="preserve"><value>Огън</value></data>
 </root>

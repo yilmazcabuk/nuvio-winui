@@ -697,4 +697,26 @@
   <data name="PartyInviteHint" xml:space="preserve"><value>Gib den Partycode ein oder füge den Einladungslink ein.</value></data>
   <data name="PartyJoining" xml:space="preserve"><value>Watchparty wird beigetreten…</value></data>
   <data name="PartyDeafened" xml:space="preserve"><value>Ton ausgeschaltet</value></data>
+  <data name="PartyWaitHost" xml:space="preserve"><value>Warten auf den Gastgeber</value></data>
+  <data name="PartyWaiting" xml:space="preserve"><value>Warten auf alle</value></data>
+  <data name="PartyChooseEpisodeSource" xml:space="preserve"><value>Quelle für diese Folge wählen</value></data>
+  <data name="PartyRoomClosed" xml:space="preserve"><value>Die Watchparty ist beendet.</value></data>
+  <data name="PartyPaused" xml:space="preserve"><value>Pausiert</value></data>
+  <data name="PartyLoading" xml:space="preserve"><value>Wird geladen…</value></data>
+  <data name="PartyDisconnected" xml:space="preserve"><value>Getrennt</value></data>
+  <data name="PartyAway" xml:space="preserve"><value>Abwesend</value></data>
+  <data name="PartyMarkAway" xml:space="preserve"><value>Als abwesend anzeigen</value></data>
+  <data name="PartyWaitEveryone" xml:space="preserve"><value>Auf alle warten</value></data>
+  <data name="PartyAllReady" xml:space="preserve"><value>Alle sind bereit</value></data>
+  <data name="PartyPlayAnyway" xml:space="preserve"><value>Trotzdem starten</value></data>
+  <data name="PartyMakeHost" xml:space="preserve"><value>Gastgeber wechseln</value></data>
+  <data name="PartyMakeHostPrompt" xml:space="preserve"><value>%1$s zum Gastgeber machen? Damit übergibst du die Kontrolle über den Raum.</value></data>
+  <data name="PartyShowReactions" xml:space="preserve"><value>Reaktionen in diesem Raum anzeigen</value></data>
+  <data name="PartyReactions" xml:space="preserve"><value>Reaktionen</value></data>
+  <data name="PartyHeart" xml:space="preserve"><value>Liebe</value></data>
+  <data name="PartyLaugh" xml:space="preserve"><value>Lachen</value></data>
+  <data name="PartyWow" xml:space="preserve"><value>Staunen</value></data>
+  <data name="PartyClap" xml:space="preserve"><value>Applaus</value></data>
+  <data name="PartySad" xml:space="preserve"><value>Traurig</value></data>
+  <data name="PartyFire" xml:space="preserve"><value>Feuer</value></data>
 </root>

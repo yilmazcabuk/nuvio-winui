@@ -697,4 +697,26 @@
   <data name="PartyInviteHint" xml:space="preserve"><value>Εισαγάγετε κωδικό ομάδας ή επικολλήστε σύνδεσμο πρόσκλησης.</value></data>
   <data name="PartyJoining" xml:space="preserve"><value>Σύνδεση στην κοινή προβολή…</value></data>
   <data name="PartyDeafened" xml:space="preserve"><value>Ήχος κλειστός</value></data>
+  <data name="PartyWaitHost" xml:space="preserve"><value>Αναμονή για τον οικοδεσπότη</value></data>
+  <data name="PartyWaiting" xml:space="preserve"><value>Αναμονή για όλους</value></data>
+  <data name="PartyChooseEpisodeSource" xml:space="preserve"><value>Επιλέξτε πηγή για αυτό το επεισόδιο</value></data>
+  <data name="PartyRoomClosed" xml:space="preserve"><value>Η κοινή προβολή έληξε.</value></data>
+  <data name="PartyPaused" xml:space="preserve"><value>Σε παύση</value></data>
+  <data name="PartyLoading" xml:space="preserve"><value>Φόρτωση…</value></data>
+  <data name="PartyDisconnected" xml:space="preserve"><value>Εκτός σύνδεσης</value></data>
+  <data name="PartyAway" xml:space="preserve"><value>Απουσιάζει</value></data>
+  <data name="PartyMarkAway" xml:space="preserve"><value>Εμφάνιση ως απών</value></data>
+  <data name="PartyWaitEveryone" xml:space="preserve"><value>Αναμονή για όλους</value></data>
+  <data name="PartyAllReady" xml:space="preserve"><value>Όλοι είναι έτοιμοι</value></data>
+  <data name="PartyPlayAnyway" xml:space="preserve"><value>Αναπαραγωγή τώρα</value></data>
+  <data name="PartyMakeHost" xml:space="preserve"><value>Ορισμός οικοδεσπότη</value></data>
+  <data name="PartyMakeHostPrompt" xml:space="preserve"><value>Να γίνει οικοδεσπότης ο χρήστης %1$s; Θα αποκτήσει τον έλεγχο του δωματίου.</value></data>
+  <data name="PartyShowReactions" xml:space="preserve"><value>Εμφάνιση αντιδράσεων στο δωμάτιο</value></data>
+  <data name="PartyReactions" xml:space="preserve"><value>Αντιδράσεις</value></data>
+  <data name="PartyHeart" xml:space="preserve"><value>Αγάπη</value></data>
+  <data name="PartyLaugh" xml:space="preserve"><value>Γέλιο</value></data>
+  <data name="PartyWow" xml:space="preserve"><value>Έκπληξη</value></data>
+  <data name="PartyClap" xml:space="preserve"><value>Χειροκρότημα</value></data>
+  <data name="PartySad" xml:space="preserve"><value>Λύπη</value></data>
+  <data name="PartyFire" xml:space="preserve"><value>Φωτιά</value></data>
 </root>

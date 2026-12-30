@@ -705,4 +705,26 @@
   <data name="PartyInviteHint" xml:space="preserve"><value>أدخل رمز المجموعة أو الصق رابط الدعوة.</value></data>
   <data name="PartyJoining" xml:space="preserve"><value>جارٍ الانضمام إلى مجموعة المشاهدة…</value></data>
   <data name="PartyDeafened" xml:space="preserve"><value>الصوت والميكروفون مكتومان</value></data>
+  <data name="PartyWaitHost" xml:space="preserve"><value>بانتظار المضيف</value></data>
+  <data name="PartyWaiting" xml:space="preserve"><value>بانتظار الجميع</value></data>
+  <data name="PartyChooseEpisodeSource" xml:space="preserve"><value>اختر مصدرًا لهذه الحلقة</value></data>
+  <data name="PartyRoomClosed" xml:space="preserve"><value>انتهت جلسة المشاهدة.</value></data>
+  <data name="PartyPaused" xml:space="preserve"><value>متوقف مؤقتًا</value></data>
+  <data name="PartyLoading" xml:space="preserve"><value>جارٍ التحميل…</value></data>
+  <data name="PartyDisconnected" xml:space="preserve"><value>غير متصل</value></data>
+  <data name="PartyAway" xml:space="preserve"><value>بعيد</value></data>
+  <data name="PartyMarkAway" xml:space="preserve"><value>إظهار حالتي كغائب</value></data>
+  <data name="PartyWaitEveryone" xml:space="preserve"><value>انتظار الجميع</value></data>
+  <data name="PartyAllReady" xml:space="preserve"><value>الجميع جاهز</value></data>
+  <data name="PartyPlayAnyway" xml:space="preserve"><value>التشغيل على أي حال</value></data>
+  <data name="PartyMakeHost" xml:space="preserve"><value>تعيين مضيف</value></data>
+  <data name="PartyMakeHostPrompt" xml:space="preserve"><value>هل تريد تعيين %1$s مضيفًا؟ سيحصل على التحكم في الغرفة.</value></data>
+  <data name="PartyShowReactions" xml:space="preserve"><value>عرض التفاعلات في هذه الغرفة</value></data>
+  <data name="PartyReactions" xml:space="preserve"><value>التفاعلات</value></data>
+  <data name="PartyHeart" xml:space="preserve"><value>حب</value></data>
+  <data name="PartyLaugh" xml:space="preserve"><value>ضحك</value></data>
+  <data name="PartyWow" xml:space="preserve"><value>دهشة</value></data>
+  <data name="PartyClap" xml:space="preserve"><value>تصفيق</value></data>
+  <data name="PartySad" xml:space="preserve"><value>حزن</value></data>
+  <data name="PartyFire" xml:space="preserve"><value>نار</value></data>
 </root>

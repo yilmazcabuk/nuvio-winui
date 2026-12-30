@@ -23,7 +23,7 @@ public sealed partial class PartySession : IAsyncDisposable
     private string? retryText;
     private long Now => clock.GetUtcNow().ToUnixTimeMilliseconds();
     public long RoomTime => Now + offset;
-    public PartyMedia? Media { get; }
+    public PartyMedia? Media { get; private set; }
     public PartySnapshot? Snapshot { get; private set; }
     public bool Connected { get; private set; }
     public bool IsCompanion { get; }
@@ -114,6 +114,14 @@ public sealed partial class PartySession : IAsyncDisposable
     public Task SetHostOnlyAsync(bool value) => RunAsync(ct =>
         ChangeAsync(new(RoomAction.HostOnly, identity, RequireHost(), HostOnly: value), ct));
 
+    public Task TransferHostAsync(Guid member) => RunAsync(ct =>
+    {
+        var room = RequireHost();
+        if (member == Snapshot!.MemberId || !Snapshot.Members.Any(m => m.Id == member))
+            throw new PartyException("Choose another member.");
+        return ChangeAsync(new(RoomAction.TransferHost, identity, room, TransferTo: member), ct);
+    });
+
     public Task RemoveAsync(Guid member) => RunAsync(ct =>
     {
         var room = RequireHost();
@@ -197,6 +205,7 @@ public sealed partial class PartySession : IAsyncDisposable
     {
         var ct = lifetime.Token;
         await gate.WaitAsync(ct);
+        var previousKey = Snapshot?.Party?.Media.Key;
         try
         {
             guard(ct);
@@ -215,6 +224,9 @@ public sealed partial class PartySession : IAsyncDisposable
             throw;
         }
         finally { gate.Release(); }
+        // Navigation may immediately call back into the session to replace the player.
+        if (previousKey != null && Snapshot?.Party is { } current && previousKey != current.Media.Key)
+            EpisodeChanged?.Invoke();
     }
 
     private void SetClock(long server, long started)
@@ -256,11 +268,17 @@ public sealed partial class PartySession : IAsyncDisposable
             Snapshot is { } current && (current.Party!.Id != room.Id || current.MemberId != seat))
             throw new PartyException("The room could not be verified.", true);
 
-        if (!room.Media.HasCatalogIdentity() || !IsCompanion && room.Media.Key != Media?.Key ||
+        if (!room.Media.HasCatalogIdentity())
+            throw new PartyException("The room could not be verified.", true);
+        var previous = Snapshot?.Party;
+        bool changed = previous != null && room.Media.Key != previous.Media.Key;
+        if (changed && !room.Media.IsLaterEpisodeOf(previous!.Media) ||
+            !changed && !IsCompanion && room.Media.Key != Media?.Key ||
             expected != null && (room.Media.Key != expected.Media!.Key ||
                 expected.Host is { } host && room.HostMemberId != host.Id))
             throw new PartyException("The room has changed. Check the invitation again.", true);
-        var previous = Snapshot?.Party;
+        if (request.Action == RoomAction.AdvanceEpisode && !changed)
+            throw new PartyException("The room did not change episodes.");
         if (room.Playback != null && !room.Playback.ValidFor(room.Media.Key))
             throw new PartyException("The room returned an invalid playback state.");
         // A heartbeat is authoritative on equal sequences (older servers allow simultaneous writers).
@@ -270,6 +288,13 @@ public sealed partial class PartySession : IAsyncDisposable
         SetClock(response.ServerTimeMs, start);
         var recovered = !Connected;
         if (previous == null) ResetPlayerTracking();
+        if (changed) SwitchEpisode(room.Media);
+        foreach (var member in Snapshot?.Members ?? [])
+        {
+            if (response.Members.Any(m => m.Id == member.Id)) continue;
+            presence.TryRemove(member.Id, out _);
+            reactionTimes.TryRemove(member.Id, out _);
+        }
         Snapshot = response with { Party = room };
         Connected = true;
         if (recovered || previous?.Playback != room.Playback) Follow(force: true);
@@ -285,6 +310,7 @@ public sealed partial class PartySession : IAsyncDisposable
             "party_ended" => new PartyException("The party ended.", true),
             "party_full" => new PartyException("This room is full."),
             "not_host" => new PartyException("The host has restricted the controls."),
+            "target_not_found" => new PartyException("This member has left the room."),
             "rate_limited" => new PartyException("Please wait before trying again."),
             _ => new PartyException("The service could not complete this action.")
         };
@@ -302,6 +328,10 @@ public sealed partial class PartySession : IAsyncDisposable
     {
         Disconnect();
         Snapshot = null;
+        NeedsEpisodeSource = false;
+        if (IsCompanion) Media = null;
+        Away = false;
+        reactionTimes.Clear();
         Chat = [];
         backoff = 0;
         chatGeneration++;

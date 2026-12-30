@@ -34,7 +34,8 @@ public sealed partial class PartyPanel
     private void FitPanel(object sender, SizeChangedEventArgs args)
     {
         var size = args.NewSize;
-        Summary.Visibility = VisibleWhen(size.Height >= 330);
+        Summary.Visibility = VisibleWhen(size.Height >= 330 || session.Snapshot?.Party?.Playback?.Waiting == true);
+        UpdateReactions();
         double width = (size.Width - 16) / (session.VoiceAvailable ? 4 : 3);
         bool showText = size.Height >= 270;
         foreach (var (button, caption, _) in tabs)
@@ -70,6 +71,41 @@ public sealed partial class PartyPanel
         if (current == ChatTab) ResumeChat();
     }
 
+    private void WaitForEveryone(object sender, RoutedEventArgs args) => Run(() => session.SetWaitingAsync(true));
+
+    private void ResumeRoom(object sender, RoutedEventArgs args) => Run(() => session.SetWaitingAsync(false));
+
+    private void ToggleAway(object sender, RoutedEventArgs args)
+    {
+        session.Away = MarkAway.IsChecked == true;
+        session.MaintainRealtime();
+        Render();
+    }
+
+    private void RenderReadiness()
+    {
+        if (session.Snapshot is not { Party: { } room } state) return;
+        var labels = UiStrings.Current;
+        bool waiting = room.Playback?.Waiting == true;
+        bool host = session.Connected && state.IsHost;
+        var episode = Episode(room.Media);
+        var count = $"{labels[LabelKey.PartyPeople]} · {state.Members.Length}/{room.MaxMembers}";
+        var ready = $"{labels[LabelKey.PartyReady]} · {session.ReadyCount}/{state.Members.Length}";
+        PeopleTitle.Text = ready;
+        Summary.Visibility = VisibleWhen(waiting || Active.ActualHeight >= 330);
+        RoomTitle.Text = waiting && episode.Length > 0 ? $"{episode} · {Title(room.Media)}" : Title(room.Media);
+        RoomInfo.Text = !session.Connected ? labels[LabelKey.PartyReconnecting] :
+            waiting ? session.AllReady ? labels[LabelKey.PartyAllReady] :
+                $"{labels[LabelKey.PartyWaiting]} · {session.ReadyCount}/{state.Members.Length}" :
+            episode.Length > 0 ? $"{episode} · {count}" : count;
+        InviteShortcut.Visibility = VisibleWhen(!waiting || !host);
+        StartTogether.Visibility = VisibleWhen(waiting && host);
+        StartTogether.Content = labels[session.AllReady ? LabelKey.ActionPlay : LabelKey.PartyPlayAnyway];
+        HoldRoom.Visibility = VisibleWhen(host && !waiting);
+        MarkAway.IsChecked = session.Away;
+        MarkAway.IsEnabled = session.RealtimeConnected;
+    }
+
     private void RenderPeople()
     {
         if (session.Snapshot is not { Party: { } room } state)
@@ -81,6 +117,9 @@ public sealed partial class PartyPanel
         }
         var people = state.Members.Select(m => new Person(m, m.Id == room.HostMemberId, m.Id == state.MemberId,
             session.Readiness(m.Id), displayedVoiceMembers?.FirstOrDefault(v => v.MemberId == m.Id))).ToArray();
+        // A command can briefly show Buffering between two timer ticks. Compare the next
+        // decoder sample with what is actually on screen, even when it changed twice.
+        myReadiness = people.FirstOrDefault(person => person.Me)?.Readiness ?? PartyReadiness.Unknown;
         if (roster.SequenceEqual(people)) return;
         roster = people;
         Members.Children.Clear();
@@ -130,6 +169,10 @@ public sealed partial class PartyPanel
         LabelKey? playback = person.Readiness switch
         {
             PartyReadiness.Ready => LabelKey.PartyReady,
+            PartyReadiness.Loading => LabelKey.PartyLoading,
+            PartyReadiness.Paused => LabelKey.PartyPaused,
+            PartyReadiness.Away => LabelKey.PartyAway,
+            PartyReadiness.Disconnected => LabelKey.PartyDisconnected,
             PartyReadiness.Buffering => LabelKey.PartyBuffering,
             PartyReadiness.Companion => LabelKey.PartyCompanion,
             _ => null

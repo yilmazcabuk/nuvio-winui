@@ -697,4 +697,26 @@
   <data name="PartyInviteHint" xml:space="preserve"><value>அறைக் குறியீட்டை உள்ளிடவும் அல்லது அழைப்பு இணைப்பை ஒட்டவும்.</value></data>
   <data name="PartyJoining" xml:space="preserve"><value>குழுவில் இணைகிறது…</value></data>
   <data name="PartyDeafened" xml:space="preserve"><value>ஒலி முடக்கப்பட்டது</value></data>
+  <data name="PartyWaitHost" xml:space="preserve"><value>நடத்துநருக்காகக் காத்திருக்கிறது</value></data>
+  <data name="PartyWaiting" xml:space="preserve"><value>அனைவருக்காகவும் காத்திருக்கிறது</value></data>
+  <data name="PartyChooseEpisodeSource" xml:space="preserve"><value>இந்த அத்தியாயத்திற்கான மூலத்தைத் தேர்வுசெய்யவும்</value></data>
+  <data name="PartyRoomClosed" xml:space="preserve"><value>குழுப் பார்வை முடிந்தது.</value></data>
+  <data name="PartyPaused" xml:space="preserve"><value>இடைநிறுத்தப்பட்டது</value></data>
+  <data name="PartyLoading" xml:space="preserve"><value>ஏற்றுகிறது…</value></data>
+  <data name="PartyDisconnected" xml:space="preserve"><value>இணைப்பு துண்டிக்கப்பட்டது</value></data>
+  <data name="PartyAway" xml:space="preserve"><value>விலகியுள்ளார்</value></data>
+  <data name="PartyMarkAway" xml:space="preserve"><value>நான் விலகியுள்ளதாகக் காட்டு</value></data>
+  <data name="PartyWaitEveryone" xml:space="preserve"><value>அனைவருக்கும் காத்திரு</value></data>
+  <data name="PartyAllReady" xml:space="preserve"><value>அனைவரும் தயார்</value></data>
+  <data name="PartyPlayAnyway" xml:space="preserve"><value>இப்போதே இயக்கு</value></data>
+  <data name="PartyMakeHost" xml:space="preserve"><value>நடத்துநராக்கு</value></data>
+  <data name="PartyMakeHostPrompt" xml:space="preserve"><value>%1$s என்பவரை நடத்துநராக்கவா? அறையின் கட்டுப்பாடு அவருக்கு மாற்றப்படும்.</value></data>
+  <data name="PartyShowReactions" xml:space="preserve"><value>இந்த அறையில் எதிர்வினைகளைக் காட்டு</value></data>
+  <data name="PartyReactions" xml:space="preserve"><value>எதிர்வினைகள்</value></data>
+  <data name="PartyHeart" xml:space="preserve"><value>அன்பு</value></data>
+  <data name="PartyLaugh" xml:space="preserve"><value>சிரிப்பு</value></data>
+  <data name="PartyWow" xml:space="preserve"><value>வியப்பு</value></data>
+  <data name="PartyClap" xml:space="preserve"><value>கைதட்டல்</value></data>
+  <data name="PartySad" xml:space="preserve"><value>சோகம்</value></data>
+  <data name="PartyFire" xml:space="preserve"><value>நெருப்பு</value></data>
 </root>

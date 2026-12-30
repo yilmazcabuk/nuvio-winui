@@ -1,5 +1,6 @@
 using Nuvio.Application.Accounts;
 using Nuvio.Application.Party;
+using Nuvio.Domain.Party;
 using Nuvio.Domain.Playback;
 using Nuvio.Infrastructure.Accounts;
 
@@ -39,8 +40,10 @@ try
     var follower = new SyntheticPlayer();
     var source = new SyntheticAudio();
     var sink = new SyntheticAudio();
-    await using var host = (await LoginAsync(left, source)).Open(movie, local);
-    await using var guest = (await LoginAsync(right, sink)).Open(movie, follower);
+    var hostProfile = await LoginAsync(left, source);
+    var guestProfile = await LoginAsync(right, sink);
+    await using var host = hostProfile.Open(movie, local);
+    await using var guest = guestProfile.Open(movie, follower);
     await using var companion = (await LoginAsync(third, new SyntheticAudio())).Open();
     Check(await fixture.SqlAsync("SELECT count(*) FROM users;") == "3", "Sign-ins did not use the fixture.");
 
@@ -83,12 +86,12 @@ try
 
     phase = "live playback, chat and presence";
     var seat = guest.Snapshot!.MemberId!.Value;
-    await UntilAsync(() => host.Readiness(seat) == PartyReadiness.Ready &&
+    await UntilAsync(() => host.Readiness(seat) == PartyReadiness.Paused &&
         guest.Readiness(companion.Snapshot!.MemberId!.Value) == PartyReadiness.Companion, host, guest, companion);
     follower.Buffer(true);
     await UntilAsync(() => host.Readiness(seat) == PartyReadiness.Buffering, host, guest);
     follower.Buffer(false);
-    await UntilAsync(() => host.Readiness(seat) == PartyReadiness.Ready, host, guest);
+    await UntilAsync(() => host.Readiness(seat) == PartyReadiness.Paused, host, guest);
     await host.PlaybackAsync(true, 55_000);
     await UntilAsync(() => follower.Snapshot.Position.TotalSeconds == 55 &&
         companion.Snapshot!.Party!.Playback!.PositionMs == 55_000, guest, companion);
@@ -115,7 +118,7 @@ try
     await guest.RefreshAsync();
     Check(guest.Connected && seat == guest.Snapshot.MemberId && guest.Chat.Length == 2 &&
         replacement.Snapshot.Position.TotalSeconds == 77, "Missed a change during the outage.");
-    await UntilAsync(() => guest.RealtimeConnected && guest.Readiness(host.Snapshot.MemberId!.Value) == PartyReadiness.Ready, host, guest);
+    await UntilAsync(() => guest.RealtimeConnected && guest.Readiness(host.Snapshot.MemberId!.Value) == PartyReadiness.Paused, host, guest);
     await host.PlaybackAsync(true, 83_000);
     await UntilAsync(() => replacement.Snapshot.Position.TotalSeconds == 83, guest);
     Console.WriteLine("PASS three accounts, seek correction, chat, heartbeat outage, seat recovery");
@@ -201,6 +204,83 @@ try
     await ExpectFailureAsync(host.RefreshAsync, closed: true);
     await companion.LeaveAsync(end: true);
     Console.WriteLine("PASS host handoff after heartbeat grace period");
+
+    phase = "live episode room";
+    var episode = new PlaybackSession(1, "tt1234567", "episode-a", "Synthetic series", 1, 1) { IsCatalog = true };
+    using var firstHost = new SyntheticPlayer();
+    using var firstGuest = new SyntheticPlayer();
+    await using var leader = hostProfile.Open(episode, firstHost);
+    await using var viewer = guestProfile.Open(episode with { VideoId = "other-provider" }, firstGuest);
+    await leader.CreateAsync();
+    var seriesRoom = leader.Snapshot!.Party!;
+    var ownerId = leader.Snapshot.MemberId!.Value;
+    await viewer.JoinAsync(seriesRoom.Code);
+    var viewerId = viewer.Snapshot!.MemberId!.Value;
+    await companion.JoinAsync(seriesRoom.Code);
+    await Task.WhenAll(leader.RefreshAsync(), viewer.RefreshAsync(), companion.RefreshAsync());
+    await UntilAsync(() => leader.AllReady && viewer.AllReady && companion.AllReady, leader, viewer, companion);
+    await leader.SendAsync("Keep this between episodes");
+    await UntilAsync(() => viewer.Chat.Length == 1 && companion.Chat.Length == 1, leader, viewer, companion);
+
+    phase = "ephemeral reactions and away";
+    int localEcho = 0, received = 0, listened = 0;
+    leader.ReactionReceived += (id, kind) => { if (id == viewerId && kind == PartyReaction.Clap) Interlocked.Increment(ref received); };
+    viewer.ReactionReceived += (id, kind) => { if (id == viewerId && kind == PartyReaction.Clap) Interlocked.Increment(ref localEcho); };
+    companion.ReactionReceived += (id, kind) => { if (id == viewerId && kind == PartyReaction.Clap) Interlocked.Increment(ref listened); };
+    await viewer.SendReactionAsync(PartyReaction.Clap);
+    await viewer.SendReactionAsync(PartyReaction.Clap);
+    await UntilAsync(() => localEcho == 1 && received == 1 && listened == 1, leader, viewer, companion);
+    viewer.Away = true;
+    await UntilAsync(() => leader.Readiness(viewerId) == PartyReadiness.Away, leader, viewer);
+    Check(!leader.AllReady && leader.ReadyCount == 2, "Away viewer counted as ready.");
+    viewer.Away = false;
+    await UntilAsync(() => leader.AllReady, leader, viewer);
+    await leader.RefreshAsync();
+    Check(localEcho == 1 && received == 1 && listened == 1 && leader.Chat.Length == 1,
+        "Reaction was duplicated or entered message history.");
+    Console.WriteLine("PASS transient reactions, sender attribution, cooldown, away and return");
+
+    phase = "move to the next episode";
+    var next = new PlaybackSession(1, "tt1234567", "episode-b", "Synthetic series", 1, 2) { IsCatalog = true };
+    var nextMedia = PartyMedia.From(next)!;
+    await leader.PlaybackAsync(false, 60_000);
+    await UntilAsync(() => !firstGuest.Snapshot.IsPaused, leader, viewer);
+    await ExpectFailureAsync(() => viewer.AdvanceEpisodeAsync(nextMedia));
+    await leader.AdvanceEpisodeAsync(nextMedia);
+    Check(firstHost.Snapshot.IsPaused && leader.NeedsEpisodeSource && !leader.AllReady,
+        "Advancing did not suspend the old player.");
+    await Task.WhenAll(viewer.RefreshAsync(), companion.RefreshAsync());
+    Check(firstGuest.Snapshot.IsPaused && viewer.NeedsEpisodeSource && !companion.NeedsEpisodeSource &&
+        viewer.Snapshot!.MemberId == viewerId && leader.Snapshot.MemberId == ownerId &&
+        viewer.Snapshot.Party!.Id == seriesRoom.Id && companion.Snapshot!.Party!.Media.Key == nextMedia.Key &&
+        viewer.Snapshot.Party.Playback is { Paused: true, Waiting: true, PositionMs: 0 } &&
+        viewer.Chat.Length == 1 && companion.Chat.Length == 1, "Episode change lost state.");
+    using var hostNext = new SyntheticPlayer();
+    using var guestNext = new SyntheticPlayer();
+    Check(leader.TryResumePlayer(next, hostNext) && !viewer.TryResumePlayer(episode, guestNext),
+        "Source selection accepted the wrong episode.");
+    await UntilAsync(() => leader.Readiness(viewerId) == PartyReadiness.Loading, leader, viewer, companion);
+    Check(!leader.AllReady && !viewer.CanControl, "Stale readiness or controls carried over to the next episode.");
+    Check(viewer.TryResumePlayer(next with { VideoId = "provider-b" }, guestNext), "Guest could not choose its own source.");
+    await UntilAsync(() => leader.AllReady && viewer.AllReady && companion.AllReady, leader, viewer, companion);
+    Check(hostNext.Snapshot.IsPaused && guestNext.Snapshot.IsPaused, "Playback started without a host command.");
+    await leader.SetWaitingAsync(false);
+    await UntilAsync(() => !guestNext.Snapshot.IsPaused && !hostNext.Snapshot.IsPaused, leader, viewer);
+    Console.WriteLine("PASS continuous episode, independent source choice, retained chat and seats, host release");
+
+    phase = "manual host transfer during a wait";
+    await leader.SetWaitingAsync(true);
+    await UntilAsync(() => guestNext.Snapshot.IsPaused && !viewer.CanControl, leader, viewer);
+    await leader.TransferHostAsync(viewerId);
+    await Task.WhenAll(viewer.RefreshAsync(), companion.RefreshAsync());
+    Check(!leader.Snapshot.IsHost && viewer.Snapshot is { IsHost: true, Party.Playback.Waiting: true } &&
+        companion.Snapshot?.Party?.HostMemberId == viewerId, "Host transfer failed to preserve wait state.");
+    await ExpectFailureAsync(() => leader.SetWaitingAsync(false));
+    await viewer.SetWaitingAsync(false);
+    await UntilAsync(() => !hostNext.Snapshot.IsPaused, leader, viewer);
+    await viewer.LeaveAsync(end: true);
+    await UntilAsync(() => leader.Snapshot == null && companion.Snapshot == null, leader, companion);
+    Console.WriteLine("PASS host transfer preserves the wait and hands control to the selected member");
     foreach (var (service, account) in sessions) await service.LogoutAsync(account);
     Console.WriteLine("PASS stale permissions, companion control, removal, end, logout");
     return 0;

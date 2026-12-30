@@ -206,7 +206,7 @@ public sealed class UiStringsTests
                 {
                     LabelKey.WindowsPendingRemoval => strings.Format(key, 2),
                     LabelKey.LibraryRemoveFromListMessage => strings.Format(key, "Movie", "List"),
-                    LabelKey.ProfileDeleteConfirmMessage or LabelKey.SettingsTrackingDisconnectTitle or
+                    LabelKey.ProfileDeleteConfirmMessage or LabelKey.PartyMakeHostPrompt or LabelKey.SettingsTrackingDisconnectTitle or
                         LabelKey.WindowsPluginRemoval or LabelKey.WindowsDeleteOffline => strings.Format(key, "Sample"),
                     LabelKey.ComposePlayerPanelChapters or LabelKey.ProfileLabelNumber
                         or LabelKey.EpisodesSeason or LabelKey.WindowsShortcutsDenied
@@ -221,6 +221,7 @@ public sealed class UiStringsTests
                     _ => strings[key]
                 };
                 Assert.False(string.IsNullOrWhiteSpace(value), $"{locale} {key}");
+                if (key == LabelKey.PartyMakeHostPrompt) Assert.Contains("Sample", value);
                 Assert.DoesNotContain('%', value);
             }
             foreach (var key in Enum.GetValues<CountKey>())

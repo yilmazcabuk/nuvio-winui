@@ -30,10 +30,10 @@ internal sealed partial class ProfileBrowser
             first.Focus(FocusState.Programmatic);
     }
 
-    private void RemoveSources()
+    private void RemoveSources(bool keepParty = false)
     {
         if (sources == null) return;
-        DiscardSuspendedParty();
+        if (!keepParty) DiscardSuspendedParty();
         sources.Cancel();
         if (CurrentPage is PlayerView player) returnTo[player] = returnTo[sources];
         returnTo.Remove(sources);
@@ -98,9 +98,9 @@ internal sealed partial class ProfileBrowser
         if (returningFromPage) DesktopMotion.Reveal(home);
     }
 
-    private void ShowOverlay(UIElement content)
+    private void ShowOverlay(UIElement content, bool keepParty = false)
     {
-        if (content is not StreamsView) DiscardSuspendedParty();
+        if (!keepParty && content is not StreamsView) DiscardSuspendedParty();
         var previous = CurrentPage;
         var focus = busy ? restoreFocus : FocusedControl();
         restoringPage = false;
