@@ -132,15 +132,26 @@
                 <FontIcon Grid.Column="3" Glyph="&#xE76C;" FontSize="13" Foreground="{StaticResource MutedText}" MirroredWhenRightToLeft="True"/>
             </Grid>
         </DataTemplate>
+        <!-- A checkpoint has one short tween. The stock ProgressBar also starts a
+             reposition transition on each Value update, including the initial bind. -->
+        <ControlTemplate x:Key="ContinuationProgress" TargetType="ProgressBar">
+            <Grid x:Name="LayoutRoot">
+                <Border x:Name="ProgressBarRoot" Background="{TemplateBinding Background}" CornerRadius="2">
+                    <Rectangle x:Name="DeterminateProgressBarIndicator" Fill="{TemplateBinding Foreground}"
+                               HorizontalAlignment="Left" RadiusX="2" RadiusY="2"/>
+                </Border>
+            </Grid>
+        </ControlTemplate>
         <DataTemplate x:Key="ContinueCard">
             <Grid Width="{Binding CardWidth, Source={StaticResource ShelfLayout}}"
                   Height="{Binding CardHeight, Source={StaticResource ShelfLayout}}"
-                  Margin="{Binding Layout.Size.Spacing}" Style="{StaticResource MediaTile}"
-                  PointerEntered="LiftCard" PointerExited="LowerCard" Unloaded="ResetCard"
+                  Margin="{Binding Layout.Size.Spacing}" Style="{StaticResource PosterFrame}"
+                  PointerEntered="EnterPoster" PointerExited="LeavePoster" DataContextChanged="RebindPoster" Unloaded="ResetPoster"
                   AutomationProperties.Name="{Binding ContinuationName}">
                 <FontIcon Glyph="&#xE714;" FontSize="36" Foreground="{StaticResource MutedText}"/>
-                <art:CoverImage Landscape="{Binding ContinuationImage}" VideoPath="{Binding VideoPath}" DecodeWidth="692"
+                <art:CoverImage x:Name="PosterArt" Landscape="{Binding ContinuationImage}" VideoPath="{Binding VideoPath}" DecodeWidth="692"
                                 Obscure="{Binding Obscure}"/>
+                <Border x:Name="HoverTint" Style="{StaticResource PosterTint}"/>
                 <Rectangle>
                     <Rectangle.Fill>
                         <LinearGradientBrush StartPoint="0,.28" EndPoint="0,1">
@@ -156,22 +167,23 @@
                     <TextBlock Text="{Binding ContinuationInfo}" Style="{StaticResource CaptionText}" TextWrapping="NoWrap"
                                TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{Binding EpisodeTitle}"/>
                 </StackPanel>
-                <ProgressBar Style="{StaticResource MediaProgress}" Visibility="{Binding HasProgress}" Height="3"
-                             Loaded="ShowProgress" DataContextChanged="RebindProgress"
+                <ProgressBar x:Name="Checkpoint" Style="{StaticResource MediaProgress}" Template="{StaticResource ContinuationProgress}"
+                             Visibility="{Binding HasProgress}" Height="3" MinHeight="0"
+                             Loaded="ShowProgress" DataContextChanged="RebindProgress" Unloaded="HideProgress"
                              Margin="14,0,14,8" Value="{Binding Percent}" VerticalAlignment="Bottom"/>
             </Grid>
         </DataTemplate>
         <DataTemplate x:Key="ContinueWide">
             <Grid Width="{Binding Layout.Size.Width}" Height="{Binding Layout.Size.Height}" Margin="{Binding Layout.Size.Spacing}"
-                  PointerEntered="LiftCard" PointerExited="LowerCard" Unloaded="ResetCard"
+                  PointerEntered="EnterPoster" PointerExited="LeavePoster" DataContextChanged="RebindPoster" Unloaded="ResetPoster"
+                  Control.IsTemplateFocusTarget="True" FocusVisualMargin="0"
                   ColumnDefinitions="Auto,*" Background="{StaticResource ElevatedSurface}" CornerRadius="{StaticResource MediaCorner}"
                   BorderBrush="{StaticResource DividerBrush}" BorderThickness="1" AutomationProperties.Name="{Binding ContinuationName}">
-                <Grid Width="{Binding Layout.Size.Strip}" Background="{StaticResource PosterSurface}">
+                <Grid Width="{Binding Layout.Size.Strip}" Background="{StaticResource PosterSurface}" CornerRadius="1">
                     <FontIcon Glyph="&#xE714;" FontSize="24" Foreground="{StaticResource MutedText}"/>
-                    <Viewbox Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <art:CoverImage SourcePath="{Binding WideImage}" VideoPath="{Binding VideoPath}" DecodeWidth="200"
-                                        Obscure="{Binding Obscure}"/>
-                    </Viewbox>
+                    <art:CoverImage x:Name="PosterArt" SourcePath="{Binding WideImage}" VideoPath="{Binding VideoPath}"
+                                    DecodeWidth="200" Obscure="{Binding Obscure}"/>
+                    <Border x:Name="HoverTint" Style="{StaticResource PosterTint}"/>
                 </Grid>
                 <Grid Grid.Column="1" Padding="{Binding Layout.Size.Padding}" RowDefinitions="Auto,*,Auto">
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
@@ -191,8 +203,9 @@
                                    TextTrimming="CharacterEllipsis"/>
                     </StackPanel>
                     <StackPanel Grid.Row="2" Spacing="4" Visibility="{Binding HasProgress}">
-                        <ProgressBar Style="{StaticResource MediaProgress}" Height="{Binding Layout.Size.Progress}" Value="{Binding Percent}"
-                                     Loaded="ShowProgress" DataContextChanged="RebindProgress"/>
+                        <ProgressBar x:Name="Checkpoint" Style="{StaticResource MediaProgress}" Template="{StaticResource ContinuationProgress}"
+                                     Height="{Binding Layout.Size.Progress}" Value="{Binding Percent}"
+                                     Loaded="ShowProgress" DataContextChanged="RebindProgress" Unloaded="HideProgress"/>
                         <TextBlock Text="{Binding WatchedLabel}" FontSize="{Binding Layout.Size.ProgressLabel}"
                                    Foreground="{StaticResource SecondaryText}"/>
                     </StackPanel>
@@ -217,8 +230,9 @@
                     </Border>
                     <Border Visibility="{Binding HasProgress}" Background="{StaticResource ArtworkCaption}" CornerRadius="10"
                             VerticalAlignment="Bottom" Margin="10" Padding="6">
-                        <ProgressBar Style="{StaticResource MediaProgress}" Value="{Binding Percent}" Height="{Binding Layout.Size.Progress}"
-                                     Loaded="ShowProgress" DataContextChanged="RebindProgress"/>
+                        <ProgressBar x:Name="Checkpoint" Style="{StaticResource MediaProgress}" Template="{StaticResource ContinuationProgress}"
+                                     Value="{Binding Percent}" Height="{Binding Layout.Size.Progress}"
+                                     Loaded="ShowProgress" DataContextChanged="RebindProgress" Unloaded="HideProgress"/>
                     </Border>
                 </Grid>
                 <Grid Height="{Binding Layout.Size.PosterTitleHeight}" Padding="4,0" ColumnDefinitions="*,Auto">
@@ -265,9 +279,9 @@
         </Style>
         <Style x:Key="ContinuationRow" TargetType="GridView" BasedOn="{StaticResource Row}">
             <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Hidden"/>
-            <!-- Leave room for the first card to grow without shifting the shelf heading. -->
-            <Setter Property="Margin" Value="-9,0,0,0"/>
-            <Setter Property="Padding" Value="9,0,0,10"/>
+            <Setter Property="Padding" Value="0,0,0,10"/>
+            <!-- Provider replies can insert or replace cards in an already visible row. -->
+            <Setter Property="ItemContainerTransitions"><Setter.Value><TransitionCollection/></Setter.Value></Setter>
         </Style>
         <Style x:Key="ShelfArrow" TargetType="Button" BasedOn="{StaticResource RoundIconButton}">
             <Setter Property="Margin" Value="8,0,8,10"/>
@@ -384,9 +398,10 @@
                                         </Grid>
                                     </Grid>
                                     <ProgressBar Style="{StaticResource MediaProgress}" Visibility="{Binding Featured.LocalProgress}"
+                                                 Foreground="{StaticResource CinematicAccent}"
                                                  Value="{Binding Featured.LocalPercent}" Margin="0,12,0,0" Background="{StaticResource PosterSurface}"/>
                                     <StackPanel x:Name="FeaturedActions" Orientation="Horizontal" Spacing="10" Margin="0,24,0,0">
-                                        <Button x:Name="PlayFeature" Style="{StaticResource HeroButton}" Click="PlayFeatured"
+                                        <Button x:Name="PlayFeature" Style="{StaticResource ArtworkHeroButton}" Click="PlayFeatured"
                                                 AutomationProperties.AutomationId="PlayFeatured"
                                                 AutomationProperties.Name="{Binding Featured.PlayAction}" ToolTipService.ToolTip="{Binding Featured.PlayAction}">
                                             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpaceS}">
@@ -400,8 +415,7 @@
                                                 <Button x:Name="SaveFeature" Style="{StaticResource SplitIconButton}" Click="SaveFeatured"
                                                         AutomationProperties.AutomationId="SaveFeatured" AutomationProperties.Name="{Binding Featured.SaveAction}"
                                                         ToolTipService.ToolTip="{Binding Featured.SaveAction}">
-                                                    <Path x:Name="Bookmark" Style="{StaticResource LineIcon}" Stroke="{StaticResource PrimaryText}"
-                                                          StrokeThickness="1.8" Data="M6 4 Q6 3 7 3 H17 Q18 3 18 4 V21 L12 17 L6 21 Z"/>
+                                                    <FontIcon x:Name="FeaturedLibraryIcon" FontSize="20" AutomationProperties.AccessibilityView="Raw"/>
                                                 </Button>
                                                 <Button x:Name="ViewDetails" Style="{StaticResource SplitIconButton}" Click="InspectFeatured"
                                                         AutomationProperties.AutomationId="ViewDetails" AutomationProperties.Name="{loc:Label Key=HomeViewDetails}"
@@ -426,7 +440,7 @@
                                         <TextBlock x:Name="FeaturedIndex" HorizontalAlignment="Center" VerticalAlignment="Center" FontFamily="{StaticResource StrongFace}"/>
                                         <Border x:Name="CompactProgress" Width="32" Height="3" CornerRadius="1.5" Background="{StaticResource CinematicEdge}"
                                                 VerticalAlignment="Bottom" Margin="0,0,0,4" Visibility="Collapsed" IsHitTestVisible="False">
-                                            <Border Background="{StaticResource Accent}" CornerRadius="1.5">
+                                            <Border Background="{StaticResource CinematicAccent}" CornerRadius="1.5">
                                                 <Border.RenderTransform><TranslateTransform x:Name="CompactFillOffset"/></Border.RenderTransform>
                                             </Border>
                                         </Border>
@@ -551,7 +565,7 @@
                                    HorizontalAlignment="Left" Style="{StaticResource WelcomeBody}"/>
                         <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" Margin="0,16,0,0"
                               ColumnSpacing="{StaticResource SpaceM}" RowSpacing="{StaticResource SpaceM}">
-                            <Button x:Name="GuestVideo" Style="{StaticResource HeroButton}" Click="Pick"
+                            <Button x:Name="GuestVideo" Style="{StaticResource ArtworkHeroButton}" Click="Pick"
                                     Height="Auto" MinHeight="{StaticResource HeroHeight}" Padding="20,10"
                                     AutomationProperties.AutomationId="OpenVideo" AutomationProperties.Name="{loc:Label Key=WindowsOpenVideo}">
                                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpaceS}">
@@ -710,7 +724,7 @@
             <Border x:Name="NavigationSurface" Grid.RowSpan="2" Style="{StaticResource SplitControlGroup}"
                     IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center"/>
             <Grid x:Name="TabTrack" HorizontalAlignment="Center" VerticalAlignment="Center">
-                <Border x:Name="SelectionMarker" Background="{StaticResource Accent}" IsHitTestVisible="False"
+                <Border x:Name="SelectionMarker" Background="{StaticResource CinematicAccent}" IsHitTestVisible="False"
                         CornerRadius="{StaticResource SplitPillCorner}"
                         HorizontalAlignment="Left" VerticalAlignment="Top">
                     <Border.RenderTransform><TranslateTransform x:Name="SelectionOffset"/></Border.RenderTransform>

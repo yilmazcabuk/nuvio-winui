@@ -186,7 +186,9 @@ public sealed partial class HomeView
         if (displayedFeature == null && featured != null && ShowingHome)
         {
             DesktopMotion.Reveal(HeroInfo);
-            DesktopMotion.Reveal(Shelves);
+            // A late hero must not fade out checkpoints that are already on screen.
+            if (model.HasRecent != Visibility.Visible && model.HasUpcoming != Visibility.Visible)
+                DesktopMotion.Reveal(Shelves);
         }
         if (displayedFeature != featured) StopRotation();
         displayedFeature = featured;
@@ -200,7 +202,7 @@ public sealed partial class HomeView
             var width = selected ? SelectedPillWidth : 8;
             var opacity = selected || contrast ? 1 : .46;
             pill.Background = Brush(selected && !contrast ? "CinematicEdge" : "PrimaryText");
-            ((Border)pill.Child).Background = selected && !contrast ? Brush("Accent") : null;
+            ((Border)pill.Child).Background = selected && !contrast ? Brush("CinematicAccent") : null;
             if (ShowingHome && DesktopMotion.Enabled && pill.ActualWidth > 0 && pill.ActualWidth != width)
             {
                 DesktopMotion.Tween(transition, pill, "Width", pill.ActualWidth, width, DesktopMotion.Slow, dependent: true);

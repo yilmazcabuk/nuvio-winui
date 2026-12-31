@@ -15,6 +15,7 @@ public sealed partial class HomeView
     private (bool Sidebar, double Step, int Index)? markerPosition;
     internal readonly record struct HeaderSlot(double CenterY, double ProfileInset, bool ShowSearchButton);
     internal HeaderSlot? HeaderCommands { get; private set; }
+    internal bool HasSettingsButton => !covered && (HeaderCommands != null || UsesSidebar);
     public event Action? SearchContextChanged;
 
     private void LayoutNavigation()
@@ -36,7 +37,7 @@ public sealed partial class HomeView
         Full.Width = side ? SidebarSettings.Width : Full.Height;
 
         var contrast = ProfileAppearance.Contrast.HighContrast;
-        SelectionMarker.Background = Brush(contrast ? "Selection" : "Accent");
+        SelectionMarker.Background = Brush(contrast ? "Selection" : "CinematicAccent");
         HeaderShade.Visibility = !side && active == HomeTab && !contrast
             ? Visibility.Visible : Visibility.Collapsed;
         UpdateNavigationSurface();
@@ -64,7 +65,7 @@ public sealed partial class HomeView
         var selected = button == active;
         var highlight = selected && ProfileAppearance.Contrast.HighContrast;
         button.SetSelection(selected, label.Text);
-        button.Foreground = Brush(highlight ? "SelectionForeground" : selected ? "AccentForeground" : "PrimaryText");
+        button.Foreground = Brush(highlight ? "SelectionForeground" : selected ? "CinematicInk" : "PrimaryText");
         glyph.Stroke = button.Foreground;
         glyph.Fill = selected ? glyph.Stroke : null;
         if (detail != null)

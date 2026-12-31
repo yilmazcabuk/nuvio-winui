@@ -134,6 +134,15 @@ public sealed partial class MainWindow
     internal static double SearchBackWidth(IBackTarget? page, double width) =>
         page is HomeView or { CanGoBack: true } ? width : 0;
 
+    // A dialog takes over the search field. The page behind it still owns the
+    // profile slot, including when the Home shortcut hides the normal editor.
+    internal static (HomeView.HeaderSlot? Profile, bool ShowSearch) CaptionControls(object? page, ITitleBarSearch? search)
+    {
+        var slot = (page as HomeView)?.HeaderCommands;
+        var shortcut = ReferenceEquals(page, search) && slot?.ShowSearchButton == true;
+        return (slot, !shortcut && !string.IsNullOrEmpty(search?.SearchPlaceholder));
+    }
+
     private void UpdateTitleBar()
     {
         if (lifetime.IsCancellationRequested || Root.XamlRoot is not { } root) return;
@@ -171,7 +180,6 @@ public sealed partial class MainWindow
         TitleBarBack.Visibility = showBack ? Visibility.Visible : Visibility.Collapsed;
         TitleBarBack.Height = TitleBarProfile.Height = height;
         TitleBarBack.Margin = new Thickness(leading, 0, 0, 0);
-        TitleBarProfile.Margin = new Thickness(0, 0, trailing, 0);
         TitleBarProfile.Visibility = showProfile ? Visibility.Visible : Visibility.Collapsed;
         if (!ReferenceEquals(TitleBarProfile.Content, profile)) TitleBarProfile.Content = profile;
         profile?.SetPage(page);
@@ -185,14 +193,11 @@ public sealed partial class MainWindow
         var end = (showProfile ? profileX : width - trailing) - gap;
         var fieldHeight = TitleBarLayout.SearchHeight(DesktopMotion.SystemSettings.TextScaleFactor);
         var (x, y, fieldWidth, below) = TitleBarLayout.PlaceSearch(width, start, end, height, fieldHeight);
-        var slot = (search as HomeView)?.HeaderCommands;
-        var showSearch = slot?.ShowSearchButton != true && !string.IsNullOrEmpty(search?.SearchPlaceholder);
+        var (slot, showSearch) = CaptionControls(page, search);
         var inset = showSearch && below ? y + fieldHeight + 4 : height;
-        if (slot is { } header)
-        {
-            var center = inset + header.CenterY;
-            TitleBarProfile.Margin = new Thickness(0, center - height / 2, header.ProfileInset, 0);
-        }
+        TitleBarProfile.Margin = slot is { } header
+            ? new Thickness(0, inset + header.CenterY - height / 2, header.ProfileInset, 0)
+            : new Thickness(0, 0, trailing, 0);
         field.Visibility = showSearch ? Visibility.Visible : Visibility.Collapsed;
         field.Width = fieldWidth;
         field.Height = fieldHeight;

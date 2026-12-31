@@ -18,6 +18,7 @@ public sealed partial class ProfileButton : Button
         CloudLink.Click += home.OpenCloud;
         PartyLink.Click += home.OpenParty;
         UpdatesLink.Click += home.OpenUpdates;
+        Flyout.Opening += (_, _) => SettingsLink.Visibility = home.HasSettingsButton ? Visibility.Collapsed : Visibility.Visible;
         SettingsLink.Click += home.Settings;
         SignOut.Click += home.SignOut;
     }

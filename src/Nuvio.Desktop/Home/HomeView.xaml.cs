@@ -469,7 +469,12 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         PlayFeature.Visibility = model.Featured?.CanPlay == true ? Visibility.Visible : Visibility.Collapsed;
         SaveFeature.Visibility = entry is { File: null } ? Visibility.Visible : Visibility.Collapsed;
         SaveFeature.IsEnabled = entry != null && model.CanEdit(entry);
-        Bookmark.Fill = entry?.InLibrary == true ? Bookmark.Stroke : null;
+        var saved = entry?.InLibrary == true;
+        FeaturedLibraryIcon.Glyph = (string)App.Current.Resources[saved ? "LibrarySavedGlyph" : "LibraryAddGlyph"];
+        SaveFeature.Foreground = Brush(saved ? "CinematicInk" : "PrimaryText");
+        if (saved) SaveFeature.Background = Brush("CinematicAccent");
+        else SaveFeature.ClearValue(BackgroundProperty);
+        AutomationProperties.SetItemStatus(SaveFeature, saved ? UiStrings.Current[LabelKey.ActionSaved] : "");
         ResizeHome(Front.ActualWidth, Front.ActualHeight);
         UpdatePager();
         UpdateHero();

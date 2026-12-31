@@ -206,6 +206,7 @@ public sealed partial class DetailsView
             }
             var gap = Bounds(view.Section).Top - Bounds(view.Synopsis).Bottom;
             check(view.HasDirectAction(view.Save, LabelKey.HeroAddToLibrary) &&
+                view.SaveIcon.Glyph == "\uE710" && AutomationProperties.GetItemStatus(view.Save) == "" &&
                 view.SaveText.Text == UiStrings.Current[LabelKey.HeroAddToLibrary] && view.SaveText.ActualWidth > 0 &&
                 view.Save.ActualHeight == DesignMetrics.Size("CommandHeight") && view.Save.ActualWidth > view.Save.ActualHeight &&
                 Bounds(view.Save).Left >= Bounds(view.Facts).Right && Bounds(view.Save).Right <= Bounds(view.Info).Right + 1 &&
@@ -216,6 +217,9 @@ public sealed partial class DetailsView
             view.UpdateEntry(unplayed with { InLibrary = true });
             view.UpdateLayout();
             check(view.HasDirectAction(view.Save, LabelKey.HeroRemoveFromLibrary) &&
+                view.SaveIcon.Glyph == "\uE73E" && AutomationProperties.GetItemStatus(view.Save) == UiStrings.Current[LabelKey.ActionSaved] &&
+                ReferenceEquals(view.Save.Background, App.Current.Resources["Accent"]) &&
+                ReferenceEquals(view.Save.Foreground, App.Current.Resources["AccentForeground"]) &&
                 view.SaveText.Text == UiStrings.Current[LabelKey.ActionSaved] && view.SaveText.ActualWidth > 0 &&
                 Math.Abs(Bounds(view.Synopsis).Top - synopsisTop) < 1 && view.PageScroll.ScrollableWidth == 0,
                 $"Saving updates the pill and its removal action without shifting the synopsis at {width}");

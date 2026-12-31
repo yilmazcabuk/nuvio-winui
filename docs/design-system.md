@@ -28,7 +28,7 @@ Arrange commands in small groups with a single purpose. On Home, the brand ancho
 - Use one `SplitControlGroup` for each related set. It supplies a 1-unit rim, 5 units of inset and a shared `SplitGlass` acrylic backdrop. Leave space between groups so the artwork can show through.
 - Give each icon a 40 × 40 target with `SplitIconButton`. Use `RoundIconButton` for an isolated icon that needs its own fill. Put a localized name and tooltip on each icon button.
 - Use `SplitTabButton` and `SplitSelectedTabButton` for alternatives. `ChoiceButton.SetFilterPill` sets both the style and the accessible selection state for text filters. Navigation animates a single selection background between destinations.
-- Give Play or Resume a solid profile accent with contrasting ink. For the filled play icon, use the `PlaySymbol` template on an 18 × 18 `ContentControl`. Keep Save, Details and other secondary actions in a separate group. Preserve the selected tab and primary action when labels collapse or tools move into an overflow menu.
+- On Home, give Play or Resume the featured artwork accent and its contrasting ink. Use the profile accent on other pages. For the filled play icon, use the `PlaySymbol` template on an 18 × 18 `ContentControl`. Keep Save, Details and other secondary actions in a separate group. Preserve the selected tab and primary action when labels collapse or tools move into an overflow menu.
 - Let pages, forms and long lists scroll independently of command groups. Use `PanelCorner` for reading surfaces and `MediaCorner` for artwork.
 
 This example groups the Calendar actions. The surrounding grid keeps its page heading independent of the width of either button.
@@ -86,7 +86,7 @@ In code, use `DesignMetrics.Style("DialogTextBox")` for a generated field and `D
 - On [Guest Home](../src/Nuvio.Desktop/Home/HomeView.xaml), place the actions beside one another when the area beyond the sidebar is at least 820 units wide. For a narrower area, stack the actions and move the horizon up. Use `WelcomeShade` for text at the leading edge, `WelcomeCaptionShade` for a caption along the bottom and `WelcomeCompactShade` when there is less room for artwork. The template uses its bottom padding to reserve space under the image and paints `BackdropScrim` last for contrast themes.
 - [Navigation](../src/Nuvio.Desktop/Home/HomeView.Navigation.cs) measures all three translated destinations at the current Windows text scale. On Home at 800 units or wider, the utility group can host Search, Settings and Profile alongside the window and available party controls. Search opens Discover and focuses the caption editor. A release notice, large text or a narrower window moves controls back into the caption. The three tabs switch to icons together when labels no longer fit.
 - The [shell](../src/Nuvio.Desktop/Integration/MainWindow.TitleBar.cs) keeps one editor across browsing destinations. Only controls inside the native caption need passthrough rectangles. Ctrl+F focuses search, and the shortcut hint yields to the caret and native Clear button. A modal uses its own editor so the browsing query survives a Settings search.
-- The side rail applies at 768 units wide and 240 units tall or larger. Settings and fullscreen sit below the three destinations, clear of scrolling shelf actions. Smaller windows use the top row and keep Settings available from Profile.
+- The side rail applies at 768 units wide and 240 units tall or larger. Settings and fullscreen sit below the three destinations, clear of scrolling shelf actions. Profile offers Settings only on pages or window sizes without a visible gear. Opening Settings keeps the profile button in the same place while the dialog takes over search.
 - Both layouts mark the current destination with a filled icon and a solid selected pill. Hover and press brighten the fill. Keep the system focus ring for keyboard navigation and use `ChoiceButton.SetSelection` to expose selection to assistive technology. Fullscreen uses a pair of arrows that point outward to expand and inward to restore.
 - Give each filter a marker and an accessible label with its current value even when the toolbar has room for icons alone. [Settings](../src/Nuvio.Desktop/Settings/SettingsDialog.xaml) reuses one localized icon and label template for the sidebar and compact picker.
 
@@ -98,6 +98,12 @@ Generated [Dusk.png](../src/Nuvio.Desktop/Assets/Dusk.png) with the built-in ima
 > An original premium cinematic landscape illustration for a desktop cinema app welcome background, landscape 3:2, full bleed. Dusk in a vast tranquil alpine valley with a glassy winding lake, deep layers of jagged mountains and dark silhouetted pine forests. A distinct oversized pale apricot disk of the setting sun nestled behind the distant mountains at 68 percent from the left and 55 percent from the top, its long, delicate luminous reflection ripples on the water below. A few tiny birds in flight cut across the bright sky. A sweep of lightly textured violet and rose clouds glows above the horizon. Upper third dissolves to rich midnight blue with delicate scattered pinprick stars. Subtle cyan blue rim light on closer ridges. Dark near-black framing ridge at the left, with pines, passes down to the bottom edge. Keep the left third and lower left very dark and quiet, to leave room for typography that will be laid over it in the app. Gorgeous atmospheric perspective and refined, clean, layered shapes of a sophisticated hand-painted animated film background, fine painterly textures and subtle soft edges, dramatic scale, understated, evocative. Deep navy shadows, cool indigo, periwinkle, sharply focused coral and honey light. No text of any kind, no logo, no mockup, no typography, no border, no people, no buildings, no artificial lights.
 
 </details>
+
+### Library and Continue Watching
+
+Use a plus to save a title and a checkmark for a saved title. The tooltip and accessible name describe the available action. Announce the saved state separately.
+
+On Continue Watching cards, hover zooms the artwork inside a stationary frame. Keep labels and progress in place. Render the existing progress immediately and animate only a new checkpoint for the same video. With reduced motion, use a static hover tint and update progress immediately.
 
 ### Dropdowns
 
@@ -111,7 +117,7 @@ Use Poster preview for [Library sorting](reference/winui/library-sort-menu.png),
 
 [ArtworkGlow](../src/Nuvio.Desktop/Artwork/ArtworkGlow.cs) adds soft radial gradients behind the text and controls. Sign-in and Guest Home use fixed indigo, rose and blue tones picked for the bundled Dusk illustration. On a wide sign-in screen, `SignInEdge` blends the landscape into the form background.
 
-Featured Home samples the displayed banner, fallback poster or local thumbnail once it is visible. [ArtworkPalette](../src/Nuvio.Windows/Artwork/ArtworkPalette.cs) groups similar hues and selects a dominant color and a second tint. Compare the gold and plum in [The Last Eclipse](reference/winui/featured-eclipse.png) with the teal and blue in [A Blue Horizon](reference/winui/featured-lagoon.png). Artwork influences gradients, secondary highlights and search focus. The primary playback action and selected navigation keep the profile accent across titles. When artwork is missing, neutral or out of view, secondary highlights return to that accent too.
+Featured Home samples the displayed banner, fallback poster or local thumbnail once it is visible. [ArtworkPalette](../src/Nuvio.Windows/Artwork/ArtworkPalette.cs) groups similar hues and selects a dominant color and a second tint. Compare the gold and plum in [The Last Eclipse](reference/winui/featured-eclipse.png) with the teal and blue in [A Blue Horizon](reference/winui/featured-lagoon.png). The selected navigation tab, Play or Resume, the saved checkmark and the active pager use the sampled color. Their foreground uses the matching `CinematicInk`. Missing, neutral or scrolled-off artwork restores the profile accent. Settings and the player keep their own colors.
 
 The compositor moves each gradient up to 38 units horizontally and 22 vertically over a 16–22 second loop. Featured colors fade over 400 ms. Stop the drift when Home is covered or the feature scrolls out of view. Reduced motion keeps the colors still and switches palettes immediately. A Windows contrast theme hides the gradients.
 
@@ -168,7 +174,7 @@ Use [DialogPresentation.Prompt](../src/Nuvio.Desktop/DialogPresentation.cs) for 
 
 | Pattern | When to use it |
 | --- | --- |
-| `HeroButton`, `HeroSecondaryButton` | The featured action and its alternative, both 48 high. Give Play or Resume priority when available. |
+| `ArtworkHeroButton`, `HeroButton`, `HeroSecondaryButton` | Home playback, standard primary and secondary actions, each 48 high. Give Play or Resume priority when available. |
 | `PrimaryButton`, `NuvioButton` | Full-width 56-unit commands |
 | `AuthPrimaryAction`, `AuthAction` | Account actions with a 48-unit minimum height, pill corners and wrapping labels |
 | `SectionIcon` | A decorative 16-unit glyph next to a label. Set the accessible name on the parent control. |

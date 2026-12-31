@@ -132,15 +132,19 @@ internal static class DesignScreens
                     var action = (Button)page.FindName("PlayFeature");
                     var accent = (SolidColorBrush)App.Current.Resources["CinematicAccent"];
                     var profileAccent = (SolidColorBrush)App.Current.Resources["Accent"];
-                    await Check(() => accent.Color.R > accent.Color.B && action.Background == profileAccent,
-                        "Warm artwork retains the profile's primary action color");
+                    var marker = (Border)page.FindName("SelectionMarker");
+                    var ink = (SolidColorBrush)App.Current.Resources["CinematicInk"];
+                    await Check(() => accent.Color.R > accent.Color.B && action.Background == accent &&
+                        action.Foreground == ink && marker.Background == accent,
+                        "Warm artwork colors the selected tab and Play with contrasting ink");
                     model.Select(1);
                     model.Select(2);
                     model.Select(3);
                     await Check(() => glow.Palette is { } sea && sea != eclipse &&
                         (sea.Primary >> 8 & 255) > (sea.Primary >> 16), "Rapid selection settles on the cool lagoon palette");
-                    await Check(() => accent.Color.G > accent.Color.R && action.Background == profileAccent,
-                        "The primary action stays stable while the artwork accent follows rapid selection");
+                    await Check(() => accent.Color.G > accent.Color.R && action.Background == accent &&
+                        marker.Background == accent && !accent.Color.Equals(profileAccent.Color),
+                        "Play and the selected tab follow the final title after rapid changes");
                     await Save("home-lagoon", 1200, root);
                     await CaptureNavigation();
                     try
@@ -199,7 +203,7 @@ internal static class DesignScreens
                         {
                             await Check(() => menu.IsOpen && menu.Items.Where(item => item.Visibility == Visibility.Visible)
                                 .OfType<MenuFlyoutItem>().Select(item => item.Name).SequenceEqual(new[] { "ProfileHeader", "SwitchProfile",
-                                    "CalendarLink", "DownloadsLink", "CloudLink", "PartyLink", "SettingsLink", "SignOut" }) &&
+                                    "CalendarLink", "DownloadsLink", "CloudLink", "PartyLink", "SignOut" }) &&
                                 menu.Items[0] is MenuFlyoutItem { Text: "Alex", ActualHeight: > 0 },
                                 "The signed-in menu shows the active profile, switch action and available media commands");
                             DependencyObject presenter = menu.Items[0];

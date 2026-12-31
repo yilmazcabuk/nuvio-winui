@@ -74,16 +74,16 @@ public sealed partial class HomeView
                 "Desktop search, tabs, fullscreen and profile have separate slots beside the wordmark");
             Check(host.NavigationSurface.Background == Brush("SplitGlass") &&
                 host.NavigationSurface.BorderBrush == Brush("CinematicStroke") &&
-                host.SelectionMarker.Background == Brush(ProfileAppearance.Contrast.HighContrast ? "Selection" : "Accent") &&
-                host.HomeGlyph.Fill == Brush(ProfileAppearance.Contrast.HighContrast ? "SelectionForeground" : "AccentForeground"),
+                host.SelectionMarker.Background == Brush(ProfileAppearance.Contrast.HighContrast ? "Selection" : "CinematicAccent") &&
+                host.HomeGlyph.Fill == Brush(ProfileAppearance.Contrast.HighContrast ? "SelectionForeground" : "CinematicInk"),
                 "The selected destination uses live surface, highlight and icon brushes");
             CheckFullscreen();
             CheckNavigationHovers("Top bar");
             DesignGallery.CheckHover(host.Avatar, "Profile", Check);
             DesignGallery.CheckHover(query, "Search field", Check);
             Check(host.HomeGlyph.Fill != null && host.DiscoverGlyph.Fill == null && host.LibraryGlyph.Fill == null &&
-                host.SidebarSettings.Visibility == Visibility.Collapsed && host.Avatar.SettingsItem.Visibility == Visibility.Visible,
-                "The active icon is filled and Settings is in the profile menu");
+                host.SidebarSettings.Visibility == Visibility.Collapsed && host.HasSettingsButton,
+                "The active icon is filled and Settings is in the desktop header");
             Check(new ButtonAutomationPeer(host.Avatar).GetName() == model.ProfileMenuLabel &&
                 model.ProfileMenuLabel.Contains(UiStrings.Current[LabelKey.WindowsProfileMenu], StringComparison.Ordinal) &&
                 new ButtonAutomationPeer(host.SearchTab).GetName() == UiStrings.Current[LabelKey.ComposeSearchDiscoverTitle],
@@ -173,29 +173,31 @@ public sealed partial class HomeView
             host.GoBack();
             await Settle();
 
+            var browsing = MainWindow.CaptionControls(host, host);
             host.Avatar.Focus(FocusState.Keyboard);
             await Settle();
             Check(host.Avatar.FocusState == FocusState.Keyboard && host.Tabs.ActualWidth == desktopTabs,
                 "Keyboard focus on the profile leaves the three navigation tabs still");
             await Invoke(host.Avatar);
-            for (int i = 0; i < 60 && host.Avatar.SettingsItem.ActualWidth == 0; i++) await Task.Delay(25);
-            Check(host.Avatar.Flyout.IsOpen && host.Avatar.SettingsItem.ActualWidth > 0,
-                $"Opening the profile menu exposes Settings (open {host.Avatar.Flyout.IsOpen}, row width {host.Avatar.SettingsItem.ActualWidth})");
+            Check(host.Avatar.Flyout.IsOpen && host.Avatar.SettingsItem.Visibility == Visibility.Collapsed,
+                "The profile menu omits Settings when the header already shows it");
             foreach (var item in ((MenuFlyout)host.Avatar.Flyout).Items.OfType<MenuFlyoutItem>()
                          .Where(item => item.IsEnabled && item.Visibility == Visibility.Visible))
                 DesignGallery.CheckHover(item, $"Profile menu {item.Name}", Check);
             await CheckProfileMenu();
-            var settingsPeer = new MenuFlyoutItemAutomationPeer(host.Avatar.SettingsItem);
-            ((IInvokeProvider)settingsPeer.GetPattern(PatternInterface.Invoke)).Invoke();
-            await Settle();
+            await Invoke(host.HeaderSettings);
             var dialog = VisualTreeHelper.GetOpenPopupsForXamlRoot(host.XamlRoot)
                 .Select(popup => FindSettings(popup.Child)).FirstOrDefault(candidate => candidate != null)
-                ?? throw new InvalidOperationException("Opening Settings through the profile menu failed.");
+                ?? throw new InvalidOperationException("Opening Settings through the header failed.");
             var choices = ((Grid)dialog.FindName("NavigationPicker")).Children.Cast<ChoiceButton>().ToArray();
             var caption = (TitleBarLayout)Microsoft.UI.Xaml.Application.Current.Resources["TitleBarLayout"];
             var modal = caption.DialogSearch ?? throw new InvalidOperationException("Settings has no title-bar search.");
             Check(ReferenceEquals(modal.Page, dialog) && modal.Field.IsLoaded && modal.Field != search,
                 "Settings hosts a separate search field inside the modal focus scope");
+            var inSettings = MainWindow.CaptionControls(host, modal.Page);
+            Check(!browsing.ShowSearch && browsing.Profile != null && inSettings.ShowSearch &&
+                inSettings.Profile == browsing.Profile,
+                "Settings shows its editor while the desktop profile stays in the same Home control group");
             modal.Field.SetTarget(modal.Page);
             var settingsQuery = (TextBox)modal.Field.FindName("Query");
             settingsQuery.Text = UiStrings.Current[LabelKey.ComposeNavSearch];
@@ -267,9 +269,11 @@ public sealed partial class HomeView
             host.Width = 296;
             await Settle();
             Check(host.HeaderCommands == null && host.Tabs.Orientation == Orientation.Horizontal && host.HomeTab.ActualWidth >= 40 &&
-                host.Avatar.SettingsItem.Visibility == Visibility.Visible && host.HomeLabel.Visibility == Visibility.Collapsed &&
+                !host.HasSettingsButton && host.HomeLabel.Visibility == Visibility.Collapsed &&
                 host.Brand.Width == 28 && ClearOfCommands() && MarkerAligned(),
                 "Compact windows keep the mark, three targets and fullscreen separate");
+            Check(MainWindow.CaptionControls(host, host) is { Profile: null, ShowSearch: true },
+                "Compact navigation keeps the editor and profile in the caption");
             CheckNavigationHovers("Compact bar");
             host.Width = 1024;
             await Settle();
@@ -303,19 +307,30 @@ public sealed partial class HomeView
 
         async Task CheckSettingsFocus(TitleBarLayout caption)
         {
+            await Invoke(host.Avatar);
+            Check(host.Avatar.SettingsItem.Visibility == Visibility.Collapsed, "The sidebar gear replaces the Settings menu entry");
+            host.Avatar.Flyout.Hide();
+            await Settle();
+            var desktopWidth = host.Width;
             foreach (var opener in new Button[] { host.SidebarSettings, host.Avatar })
             foreach (var input in new[] { FocusState.Pointer, FocusState.Keyboard })
             {
+                host.Width = opener == host.Avatar ? 580 : desktopWidth;
+                await Settle();
                 opener.Focus(input);
                 await Invoke(opener);
                 if (opener == host.Avatar)
                 {
+                    Check(host.Avatar.SettingsItem.Visibility == Visibility.Visible && host.Avatar.SettingsItem.ActualWidth > 0,
+                        "The profile menu provides Settings in compact mode");
                     host.Avatar.SettingsItem.Focus(input);
                     new MenuFlyoutItemAutomationPeer(host.Avatar.SettingsItem).Invoke();
                     await Settle();
                 }
                 var settings = caption.DialogSearch?.Page as SettingsDialog
                     ?? throw new InvalidOperationException("Settings did not open for focus checks.");
+                Check(MainWindow.CaptionControls(host, settings) is { Profile: null, ShowSearch: true },
+                    "Settings leaves the profile in the caption for compact and sidebar navigation");
                 // Match keyboard dismissal after interacting with a Settings control.
                 DialogPresentation.Part(settings, "CloseButton")!.Focus(FocusState.Keyboard);
                 settings.Hide();
@@ -324,6 +339,8 @@ public sealed partial class HomeView
                 Check(opener.FocusState == input && opener.UseSystemFocusVisuals && !host.Avatar.Flyout.IsOpen,
                     $"Dismissing Settings restores {input} focus to {(opener == host.Avatar ? "Profile" : "the sidebar")} (got {opener.FocusState})");
             }
+            host.Width = desktopWidth;
+            await Settle();
         }
 
         async Task CheckSettingsSources(TitleBarLayout caption)
@@ -355,16 +372,22 @@ public sealed partial class HomeView
             var visible = menu.Items.Where(item => item.Visibility == Visibility.Visible).ToArray();
             Check(visible is [MenuFlyoutItem { Name: "ProfileHeader", IsEnabled: false, IsTabStop: false },
                 MenuFlyoutSeparator, MenuFlyoutItem { Name: "CalendarLink" }, MenuFlyoutItem { Name: "DownloadsLink" },
-                MenuFlyoutItem { Name: "CloudLink" }, MenuFlyoutSeparator, MenuFlyoutItem { Name: "SettingsLink" },
+                MenuFlyoutItem { Name: "CloudLink" }, MenuFlyoutSeparator,
                 MenuFlyoutItem { Name: "SignOut" }] && ((MenuFlyoutItem)visible[0]).Text == model.ProfileName
                 && ((MenuFlyoutItem)visible[^1]).Text == UiStrings.Current[LabelKey.WindowsBackToSignIn],
-                "Guest Profile shows the current identity, media shortcuts, Settings and Back to sign in");
+                "Guest Profile shows the current identity, media shortcuts and Back to sign in");
             var requests = 0;
             host.CloudRequested += () => requests++;
             new MenuFlyoutItemAutomationPeer((MenuFlyoutItem)visible[4]).Invoke();
             await Settle();
             Check(requests == 1 && !menu.IsOpen, "Cloud library opens directly from Profile");
+            host.SetCovered(true);
             await Invoke(host.Avatar);
+            Check(host.Avatar.SettingsItem.Visibility == Visibility.Visible,
+                "Secondary pages keep Settings available through Profile");
+            menu.Hide();
+            host.SetCovered(false);
+            await Settle();
         }
 
         async Task CheckLibrarySources()

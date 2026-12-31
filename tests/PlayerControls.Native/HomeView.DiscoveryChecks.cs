@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
@@ -41,6 +42,22 @@ public sealed partial class HomeView
         UpdateLayout();
         check(hadPager && CompactPager.Visibility == Visibility.Collapsed && Math.Abs(Top(Shelves) - firstShelf) < 1,
             "A single catalog result and multiple compact pages use the same hero height");
+        // The catalog fixtures themselves are read-only. Use an editable copy to exercise both actions.
+        var editable = original[0].Entry with { Title = original[0].Entry.Title with { } };
+        var buttonSize = SaveFeature.ActualSize;
+        foreach (var inLibrary in new[] { true, false })
+        {
+            model.SetFeaturedFixture(new[] { new TitleCard(editable with { InLibrary = inLibrary }) });
+            UpdateLayout();
+            var command = UiStrings.Current[inLibrary ? LabelKey.HeroRemoveFromLibrary : LabelKey.HeroAddToLibrary];
+            check(SaveFeature.IsEnabled && SaveFeature.ActualSize == buttonSize &&
+                FeaturedLibraryIcon.Glyph == (inLibrary ? "\uE73E" : "\uE710") &&
+                SaveFeature.Foreground == Brush(inLibrary ? "CinematicInk" : "PrimaryText") &&
+                (SaveFeature.Background == Brush("CinematicAccent")) == inLibrary &&
+                AutomationProperties.GetName(SaveFeature) == command && ToolTipService.GetToolTip(SaveFeature) as string == command &&
+                AutomationProperties.GetItemStatus(SaveFeature) == (inLibrary ? UiStrings.Current[LabelKey.ActionSaved] : ""),
+                $"The featured library icon, tooltip and accessible name agree for {command}");
+        }
         model.SetFeaturedFixture(original);
 
         Width = FullPagerWidth + (model.Settings.Current.DesktopNavigation == DesktopNavigationLayout.Sidebar ? SidebarWidth : 0) - 1;

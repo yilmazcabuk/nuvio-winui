@@ -57,7 +57,7 @@ public sealed partial class HomeView
             home.UpdateLayout();
             model.BeginProfileLoad();
             Check(model.RefreshingTitles && !model.WaitingForTitles && model.Empty == Visibility.Collapsed &&
-                home.PlayFeature.Background == Brush("Accent") && home.PlayFeature.Foreground == Brush("AccentForeground") &&
+                home.PlayFeature.Background == Brush("CinematicAccent") && home.PlayFeature.Foreground == Brush("CinematicInk") &&
                 home.FeatureTools.Background == Brush("SplitGlass") && home.ViewDetails.Visibility == Visibility.Visible,
                 "Cached titles retain the primary playback action and the secondary control group");
             model.EndProfileLoad(false);
@@ -202,6 +202,45 @@ public sealed partial class HomeView
                 home.SelectionOffset.Y == 0 && home.SelectionMarker.Height == home.HomeTab.Height,
                 "Reduced motion skips the intro, sidebar travel, paging and rotation");
             DesktopMotion.Reduced = false;
+            Check(home.RecentRow.ItemContainerTransitions.Count == 0 && home.UpcomingRow.ItemContainerTransitions.Count == 0,
+                "Refreshing Continue Watching or Upcoming does not replay item entrance and reorder animations");
+            foreach (var template in new[] { "ContinueCard", "ContinueWide", "ContinuePoster" })
+            {
+                var card = (Panel)((DataTemplate)home.Resources[template]).LoadContent();
+                card.DataContext = Checkpoint(template, 25);
+                root.Children.Add(card);
+                var checkpoint = (ProgressBar)card.FindName("Checkpoint");
+                var art = (FrameworkElement)card.FindName("PosterArt");
+                var tint = (Border)card.FindName("HoverTint");
+                await Until(() => checkpoint.IsLoaded && checkpoint.ActualWidth > 0);
+                var track = (Border)((Grid)VisualTreeHelper.GetChild(checkpoint, 0)).Children.Single();
+                var fill = (FrameworkElement)track.Child;
+                var origin = checkpoint.TransformToVisual(root).TransformPoint(default);
+                Check(checkpoint.Tag == null && checkpoint.Value == 25 &&
+                    Math.Abs(fill.ActualWidth - track.ActualWidth / 4) <= 1,
+                    $"{template} draws the saved checkpoint immediately with a proportional fill");
+                SetPosterHover(card, true);
+                Check(card.Scale == Vector3.One && checkpoint.Scale == Vector3.One &&
+                    checkpoint.TransformToVisual(root).TransformPoint(default).Equals(origin) &&
+                    (!DesktopMotion.Enabled || contrast || art.Scale == new Vector3(1.025f, 1.025f, 1)),
+                    $"{template} keeps the hit area and progress fixed while only the artwork zooms");
+                SetPosterHover(card, false);
+                SetPosterHover(card, true);
+                card.DataContext = Checkpoint(template, 55);
+                var change = checkpoint.Tag;
+                card.DataContext = Checkpoint(template, 55);
+                Check(art.ScaleTransition == null && art.Scale == Vector3.One && tint.Opacity == 0 &&
+                    (change != null) == DesktopMotion.Enabled && ReferenceEquals(change, checkpoint.Tag),
+                    $"{template} clears a recycled hover and retains a single active checkpoint animation");
+                DesktopMotion.Reduced = true;
+                SetPosterHover(card, true);
+                Check(checkpoint.Tag == null && checkpoint.Value == 55 && art.Scale == Vector3.One &&
+                    (tint.Opacity > 0) == !contrast, $"{template} settles progress and uses static reduced-motion feedback");
+                DesktopMotion.Reduced = false;
+                card.DataContext = Checkpoint(template, 60);
+                root.Children.Remove(card);
+                await Until(() => !checkpoint.IsLoaded && checkpoint.Tag == null);
+            }
             var progress = new ProgressBar { Minimum = 0, Maximum = 100 };
             progress.DataContextChanged += home.RebindProgress;
             root.Children.Add(progress);
@@ -216,10 +255,15 @@ public sealed partial class HomeView
 
             void ChangeProgress(string video, int percent)
             {
+                progress.Value = percent;
+                progress.DataContext = Checkpoint(video, percent);
+            }
+
+            ContinuationCard Checkpoint(string video, int percent)
+            {
                 var point = new Domain.Playback.PlaybackProgress(new(1, "show", video, "Test"), video,
                     percent * 10000, 1000000, 1, false, percent);
-                progress.Value = percent;
-                progress.DataContext = new ContinuationCard(new(fixtures[0], null, point), model.Layout, model.Settings.Current);
+                return new(new(fixtures[0], null, point), model.Layout, model.Settings.Current);
             }
 
             home.ResumePanel.Visibility = Visibility.Visible;

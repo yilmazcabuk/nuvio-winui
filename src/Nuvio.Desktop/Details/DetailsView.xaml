@@ -157,7 +157,7 @@
                                             <Button x:Name="Save" Style="{StaticResource HeroAction}" Click="ToggleSaved"
                                                     AutomationProperties.AutomationId="DetailsSave">
                                                 <Grid ColumnDefinitions="Auto,*">
-                                                    <FontIcon x:Name="SaveIcon" FontSize="20"/>
+                                                    <FontIcon x:Name="SaveIcon" FontSize="20" AutomationProperties.AccessibilityView="Raw"/>
                                                     <TextBlock x:Name="SaveText" Grid.Column="1" Visibility="Collapsed"
                                                                Margin="8,0,0,0" VerticalAlignment="Center"
                                                                TextWrapping="Wrap" AutomationProperties.AccessibilityView="Raw"/>

@@ -1,9 +1,6 @@
-using System.Numerics;
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Hosting;
-using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media.Animation;
 
 namespace Nuvio.Desktop.Home;
@@ -12,33 +9,55 @@ public sealed partial class HomeView
 {
     private readonly Dictionary<(string Title, string Video), double> lastProgress = [];
 
+    private sealed record CheckpointTween((string Title, string Video) Key, double Target, Storyboard Change, Action Stop);
+
     private void RebindProgress(FrameworkElement sender, DataContextChangedEventArgs args)
     {
-        if (sender.Tag is Storyboard previous)
-        {
-            previous.Stop();
-            sender.Tag = null;
-        }
         if (sender.IsLoaded) UpdateProgress((ProgressBar)sender);
     }
 
     private void ShowProgress(object sender, RoutedEventArgs args) => UpdateProgress((ProgressBar)sender);
 
+    private void HideProgress(object sender, RoutedEventArgs args)
+    {
+        if (((ProgressBar)sender).Tag is CheckpointTween tween) tween.Stop();
+    }
+
     private void UpdateProgress(ProgressBar bar)
     {
-        if (!ShowingHome || bar.DataContext is not ContinuationCard card ||
-            !card.Entry.CanResume || card.Entry.Progress?.Session is not { } session) return;
-        // Show the saved position immediately on first sight. Only tween the difference
-        // after playback, never the recycled container's previous title or episode.
+        var previous = bar.Tag as CheckpointTween;
+        if (bar.DataContext is not ContinuationCard card || !card.Entry.CanResume ||
+            card.Entry.Progress?.Session is not { } session)
+        {
+            previous?.Stop();
+            return;
+        }
+
+        // Keep an in-flight checkpoint when artwork or metadata refreshes. When a newer
+        // checkpoint arrives for that video, start from the position currently on screen.
         var key = (session.ParentMetaId, session.VideoId);
         var target = card.Percent;
-        var start = lastProgress.GetValueOrDefault(key, target);
+        bool animate = ShowingHome && DesktopMotion.Enabled;
+        if (animate && previous != null && previous.Key == key && previous.Target == target) return;
+        var start = previous != null && previous.Key == key ? bar.Value : lastProgress.GetValueOrDefault(key, target);
+        previous?.Stop();
         lastProgress[key] = target;
-        if (start == target || !DesktopMotion.Enabled) return;
+        if (start == target || !animate) return;
+
         var change = new Storyboard { FillBehavior = FillBehavior.Stop };
         DesktopMotion.Tween(change, bar, "Value", start, target, DesktopMotion.Normal, dependent: true);
-        bar.Tag = change;
+        bar.Tag = new CheckpointTween(key, target, change, Stop);
+        change.Completed += (_, _) => Stop();
+        DesktopMotion.ReducedChanged += Stop;
         change.Begin();
+
+        void Stop()
+        {
+            DesktopMotion.ReducedChanged -= Stop;
+            if ((bar.Tag as CheckpointTween)?.Change != change) return;
+            bar.Tag = null;
+            change.Stop();
+        }
     }
 
     private void ConfigureContinuationRow(Grid shelf, GridView row, Button previous, Button next)
@@ -90,40 +109,5 @@ public sealed partial class HomeView
             var target = viewport.HorizontalOffset + direction * .9 * viewport.ViewportWidth;
             viewport.ChangeView(Math.Clamp(target, 0, viewport.ScrollableWidth), null, null, !DesktopMotion.Enabled);
         }
-    }
-
-    private void LiftCard(object sender, PointerRoutedEventArgs args)
-    {
-        if (args.Pointer.PointerDeviceType == PointerDeviceType.Touch || !DesktopMotion.Enabled) return;
-        var card = (FrameworkElement)sender;
-        card.CenterPoint = new Vector3(card.ActualSize / 2, 0);
-        SpringCard(card, 1.045f);
-    }
-
-    private void LowerCard(object sender, PointerRoutedEventArgs args)
-    {
-        var card = (FrameworkElement)sender;
-        if (card.CenterPoint == Vector3.Zero) return;
-        if (DesktopMotion.Enabled) SpringCard(card, 1);
-        else ResetCard(card, args);
-    }
-
-    private void SpringCard(FrameworkElement card, float scale)
-    {
-        // Compose's non-bouncy, medium-low spring has stiffness 400 and a unit mass.
-        var spring = ElementCompositionPreview.GetElementVisual(this).Compositor.CreateSpringVector3Animation();
-        spring.Target = "Scale";
-        spring.DampingRatio = 1;
-        spring.Period = TimeSpan.FromSeconds(2 * Math.PI / Math.Sqrt(400));
-        spring.FinalValue = new(scale, scale, 1);
-        card.StartAnimation(spring);
-    }
-
-    private void ResetCard(object sender, RoutedEventArgs args)
-    {
-        var card = (FrameworkElement)sender;
-        if (card.CenterPoint == Vector3.Zero) return;
-        card.Scale = Vector3.One;
-        card.CenterPoint = Vector3.Zero;
     }
 }

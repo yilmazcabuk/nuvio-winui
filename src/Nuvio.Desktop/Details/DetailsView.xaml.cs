@@ -168,7 +168,9 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         SetAction(Watched, WatchIcon, entry.WasWatched, UiStrings.Current[LabelKey.HeroMarkWatched], UiStrings.Current[LabelKey.HeroMarkUnwatched], "\uECCA", "\uE930");
         SetAction(History, HistoryIcon, IsHidden, UiStrings.Current[LabelKey.WindowsHideHistory],
             UiStrings.Current[LabelKey.WindowsRestoreHistory], "\uED1A", "\uE7B3");
-        SetAction(Save, SaveIcon, entry.InLibrary, UiStrings.Current[LabelKey.HeroAddToLibrary], UiStrings.Current[LabelKey.HeroRemoveFromLibrary], "\uE710", "\uE73E");
+        SetAction(Save, SaveIcon, entry.InLibrary, UiStrings.Current[LabelKey.HeroAddToLibrary], UiStrings.Current[LabelKey.HeroRemoveFromLibrary],
+            (string)App.Current.Resources["LibraryAddGlyph"], (string)App.Current.Resources["LibrarySavedGlyph"]);
+        AutomationProperties.SetItemStatus(Save, entry.InLibrary ? UiStrings.Current[LabelKey.ActionSaved] : "");
         SaveText.Text = UiStrings.Current[entry.InLibrary ? LabelKey.ActionSaved : LabelKey.HeroAddToLibrary];
         Unavailable.Visibility = labels.CanOpen ? Visibility.Collapsed : Visibility.Visible;
         RemoveUnavailable.Visibility = Show(!labels.CanOpen && editable && entry.InLibrary);
