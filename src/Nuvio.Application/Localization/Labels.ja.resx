@@ -22,7 +22,6 @@
   <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>アカウントを作成</value></data>
   <data name="ComposeAuthDontHaveAccount" xml:space="preserve"><value>アカウントをお持ちでないですか？</value></data>
   <data name="ComposeAuthEmail" xml:space="preserve"><value>メールアドレス</value></data>
-  <data name="ComposeAuthLinkSignIn" xml:space="preserve"><value>リンクでサインイン</value></data>
   <data name="ComposeAuthOrSeparator" xml:space="preserve"><value>または</value></data>
   <data name="ComposeAuthPassword" xml:space="preserve"><value>パスワード</value></data>
   <data name="ComposeAuthSignIn" xml:space="preserve"><value>サインイン</value></data>
@@ -180,7 +179,6 @@
   <data name="AddonsSectionAddAddon" xml:space="preserve"><value>アドオンを追加</value></data>
   <data name="AddonsSectionInstalled" xml:space="preserve"><value>インストール済みアドオン</value></data>
   <data name="CollectionsEditorSaveChanges" xml:space="preserve"><value>変更を保存</value></data>
-  <data name="ComposeAuthLinkTryAgain" xml:space="preserve"><value>再試行</value></data>
   <data name="ComposePlayerEpisodes" xml:space="preserve"><value>エピソード</value></data>
   <data name="ComposeSettingsPageAddons" xml:space="preserve"><value>アドオン</value></data>
   <data name="ContinueWatchingUpNextEpisode" xml:space="preserve"><value>次のエピソード • S%1$d E%2$d</value></data>
@@ -450,13 +448,11 @@
   <data name="SettingsSaveHint" xml:space="preserve"><value>「完了」で変更を保存します。ダイアログの外をクリックすると変更は破棄されます。</value></data>
   <data name="SettingsSortTitles" xml:space="preserve"><value>作品の並べ替え</value></data>
   <data name="SettingsShowTitles" xml:space="preserve"><value>表示する作品</value></data>
-  <data name="ActionCopy" xml:space="preserve"><value>コピー</value></data>
   <data name="ActionCopied" xml:space="preserve"><value>コピーしました</value></data>
-  <data name="AuthLinkInstructions" xml:space="preserve"><value>このサーバーにログイン済みの別の端末でこのコードを入力し、ログインを承認してください。</value></data>
   <data name="AuthShowPassword" xml:space="preserve"><value>パスワードを表示</value></data>
   <data name="AuthHidePassword" xml:space="preserve"><value>パスワードを隠す</value></data>
   <data name="AuthSignupDisabled" xml:space="preserve"><value>このサーバーでは新規登録できません。</value></data>
-  <data name="AuthCopyFailed" xml:space="preserve"><value>コードを選択して手動でコピーしてください。</value></data>
+  <data name="PartyCopyFailed" xml:space="preserve"><value>コードを選択して手動でコピーしてください。</value></data>
   <data name="SettingsImport" xml:space="preserve"><value>インポート…</value></data>
   <data name="SettingsExport" xml:space="preserve"><value>エクスポート…</value></data>
   <data name="SettingsApplyImport" xml:space="preserve"><value>インポート内容を適用</value></data>
@@ -493,9 +489,8 @@
   <data name="SettingsAppearanceAmoledBlack" xml:space="preserve"><value>AMOLED ブラック</value></data>
   <data name="SettingsContentDiscoveryRecentSearches" xml:space="preserve"><value>最近の検索</value></data>
   <data name="SettingsPlaybackTimeoutSeconds" xml:space="preserve"><value>%1$s 秒</value></data>
-  <data name="ComposeAuthLinkCreatingCode" xml:space="preserve"><value>コードを作成中…</value></data>
-  <data name="ComposeAuthLinkWaiting" xml:space="preserve"><value>承認を待っています…</value></data>
-  <data name="ComposeAuthLinkSigningIn" xml:space="preserve"><value>サインイン中…</value></data>
+  <data name="TrackingWaitingForApproval" xml:space="preserve"><value>承認を待っています…</value></data>
+  <data name="AuthSigningIn" xml:space="preserve"><value>サインイン中…</value></data>
   <data name="WindowsDownloadAdded" xml:space="preserve"><value>ダウンロードに追加しました</value></data>
   <data name="AddonsEmptySubtitle" xml:space="preserve"><value>マニフェストURLを追加して、カタログ・メタデータ・ストリーム・字幕をNuvioに読み込みましょう。</value></data>
   <data name="AddonsBadgeDisabled" xml:space="preserve"><value>無効</value></data>

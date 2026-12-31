@@ -24,7 +24,7 @@ public sealed partial class NativeAccountTests
 
     private async Task<PartySession> OpenPartyCompanionAsync(string profiles = Profiles)
     {
-        handler.Reply(Discovery.Replace("\"tv_login\":true", "\"watch_party\":true,\"voice_chat\":true"));
+        handler.Reply(Discovery.Replace("\"capabilities\":{", "\"capabilities\":{\"watch_party\":true,\"voice_chat\":true,"));
         handler.Reply(Tokens);
         var signed = await accounts.LoginAsync(Server, "guest@example.invalid", "fixture", false);
         handler.Reply(profiles);

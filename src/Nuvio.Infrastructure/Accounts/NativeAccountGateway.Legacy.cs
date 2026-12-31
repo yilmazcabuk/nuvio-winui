@@ -37,7 +37,6 @@ public sealed partial class NativeAccountGateway
         public bool IsLegacy => true;
         public bool PasswordEnabled => true;
         public bool SignupEnabled => false;
-        public bool LinkEnabled => false;
         public bool DueForRenewal(Tokens tokens) => gateway.DueForRenewal(tokens);
 
         public Task<T> PostAsync<T>(string path, object? body, string? token, CancellationToken ct) =>
@@ -55,8 +54,6 @@ public sealed partial class NativeAccountGateway
             var tokens = await TokenAsync("password", new { email, password }, ct).ConfigureAwait(false);
             return new LegacyConnection(this, tokens);
         }
-
-        public Task<IDeviceLink> StartLinkAsync(CancellationToken ct) => throw LegacyReadOnly();
     }
 
     private sealed partial class LegacyConnection(LegacyEndpoint endpoint, Tokens initial) : ILegacyAccountConnection

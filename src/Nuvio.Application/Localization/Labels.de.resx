@@ -273,7 +273,6 @@
   <data name="ActionExitFullscreen" xml:space="preserve"><value>Vollbild beenden</value></data>
   <data name="ActionFullscreen" xml:space="preserve"><value>Vollbild</value></data>
   <data name="CalendarTitle" xml:space="preserve"><value>Kalender</value></data>
-  <data name="ComposeAuthLinkSignIn" xml:space="preserve"><value>Mit Link anmelden</value></data>
   <data name="ComposePlayerChapterRemaining" xml:space="preserve"><value>Noch %1$s</value></data>
   <data name="ComposePlayerChapters" xml:space="preserve"><value>Kapitel</value></data>
   <data name="ComposePlayerMute" xml:space="preserve"><value>Stummschalten</value></data>
@@ -371,7 +370,6 @@
   <data name="UpdatesNoReleaseNotes" xml:space="preserve"><value>Für diese Version sind keine Versionshinweise verfügbar.</value></data>
   <data name="UpdatesWaitingForStable" xml:space="preserve"><value>Du erhältst die nächste stabile Version, sobald sie verfügbar ist</value></data>
   <data name="UsenetRankingDiscard" xml:space="preserve"><value>Änderungen verwerfen</value></data>
-  <data name="ComposeAuthLinkTryAgain" xml:space="preserve"><value>Erneut versuchen</value></data>
   <data name="LibraryCreateListAction" xml:space="preserve"><value>Erstellen</value></data>
   <data name="ProfileBackgroundCustom" xml:space="preserve"><value>Benutzerdefiniert</value></data>
   <data name="ProfileBackgroundNormal" xml:space="preserve"><value>Normal</value></data>
@@ -452,13 +450,11 @@
   <data name="SettingsSaveHint" xml:space="preserve"><value>Mit „Fertig“ speicherst du die Änderungen. Klicke außerhalb des Dialogs, um sie zu verwerfen.</value></data>
   <data name="SettingsSortTitles" xml:space="preserve"><value>Titel sortieren</value></data>
   <data name="SettingsShowTitles" xml:space="preserve"><value>Titel anzeigen</value></data>
-  <data name="ActionCopy" xml:space="preserve"><value>Kopieren</value></data>
   <data name="ActionCopied" xml:space="preserve"><value>Kopiert</value></data>
-  <data name="AuthLinkInstructions" xml:space="preserve"><value>Gib diesen Code auf einem anderen Gerät ein, das bei diesem Server angemeldet ist, um die Anmeldung zu bestätigen.</value></data>
   <data name="AuthShowPassword" xml:space="preserve"><value>Passwort anzeigen</value></data>
   <data name="AuthHidePassword" xml:space="preserve"><value>Passwort verbergen</value></data>
   <data name="AuthSignupDisabled" xml:space="preserve"><value>Die Registrierung ist auf diesem Server nicht verfügbar.</value></data>
-  <data name="AuthCopyFailed" xml:space="preserve"><value>Markiere den Code, um ihn manuell zu kopieren.</value></data>
+  <data name="PartyCopyFailed" xml:space="preserve"><value>Markiere den Code, um ihn manuell zu kopieren.</value></data>
   <data name="SettingsImport" xml:space="preserve"><value>Importieren…</value></data>
   <data name="SettingsExport" xml:space="preserve"><value>Exportieren…</value></data>
   <data name="SettingsApplyImport" xml:space="preserve"><value>Import übernehmen</value></data>
@@ -495,9 +491,8 @@
   <data name="SettingsAppearanceAmoledBlack" xml:space="preserve"><value>AMOLED-Schwarz</value></data>
   <data name="SettingsContentDiscoveryRecentSearches" xml:space="preserve"><value>Letzte Suchanfragen</value></data>
   <data name="SettingsPlaybackTimeoutSeconds" xml:space="preserve"><value>%1$s s</value></data>
-  <data name="ComposeAuthLinkCreatingCode" xml:space="preserve"><value>Code wird erstellt…</value></data>
-  <data name="ComposeAuthLinkWaiting" xml:space="preserve"><value>Warten auf Bestätigung…</value></data>
-  <data name="ComposeAuthLinkSigningIn" xml:space="preserve"><value>Anmeldung läuft…</value></data>
+  <data name="TrackingWaitingForApproval" xml:space="preserve"><value>Warten auf Bestätigung…</value></data>
+  <data name="AuthSigningIn" xml:space="preserve"><value>Anmeldung läuft…</value></data>
   <data name="WindowsDownloadAdded" xml:space="preserve"><value>Zu Downloads hinzugefügt</value></data>
   <data name="AddonsEmptySubtitle" xml:space="preserve"><value>Füge eine Manifest-URL hinzu, um Kataloge, Metadaten, Streams oder Untertitel in Nuvio zu laden.</value></data>
   <data name="AddonsBadgeDisabled" xml:space="preserve"><value>Deaktiviert</value></data>

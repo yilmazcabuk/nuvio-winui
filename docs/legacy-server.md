@@ -11,7 +11,7 @@ The C# account gateway at `b3a9aa4` read a protected profile and a two-page libr
 
 ## Results
 
-Discovery reported version 1 and the expected origin. WinUI exposed neither registration nor device linking. Both PIN results were correct. Slot 1 returned zero items. Slot 2 returned 101 unique movies with the original integer timestamps. Logout succeeded. The gateway issued no library or profile mutations.
+Discovery reported version 1 and the expected origin. WinUI offered password sign-in with registration disabled. Both PIN results were correct. Slot 1 returned zero items. Slot 2 returned 101 unique movies with the original integer timestamps. Logout succeeded. The gateway issued no library or profile mutations.
 
 The deployed `library_items` table names the slot `profile_id`. [The reader](../src/Nuvio.Infrastructure/Accounts/NativeAccountGateway.LegacyProfiles.cs) checks this field and the alternate `profile_index` field whenever present. [Regression cases](../tests/Nuvio.Tests/Accounts/LegacyAccountTests.cs) reject either spelling when it conflicts with the selected slot, even when the other matches.
 

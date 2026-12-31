@@ -22,7 +22,6 @@
   <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>Stvori račun</value></data>
   <data name="ComposeAuthDontHaveAccount" xml:space="preserve"><value>Nemate račun?</value></data>
   <data name="ComposeAuthEmail" xml:space="preserve"><value>E-pošta</value></data>
-  <data name="ComposeAuthLinkSignIn" xml:space="preserve"><value>Prijavite se putem veze</value></data>
   <data name="ComposeAuthOrSeparator" xml:space="preserve"><value>ili</value></data>
   <data name="ComposeAuthPassword" xml:space="preserve"><value>Lozinka</value></data>
   <data name="ComposeAuthSignIn" xml:space="preserve"><value>Prijava</value></data>
@@ -185,7 +184,6 @@
   <data name="AddonsSectionAddAddon" xml:space="preserve"><value>Dodaj dodatak</value></data>
   <data name="AddonsSectionInstalled" xml:space="preserve"><value>Instalirani dodaci</value></data>
   <data name="CollectionsEditorSaveChanges" xml:space="preserve"><value>Spremi promjene</value></data>
-  <data name="ComposeAuthLinkTryAgain" xml:space="preserve"><value>Pokušaj ponovno</value></data>
   <data name="ComposePlayerEpisodes" xml:space="preserve"><value>Epizode</value></data>
   <data name="ComposeSettingsPageAddons" xml:space="preserve"><value>Dodaci</value></data>
   <data name="ContinueWatchingUpNextEpisode" xml:space="preserve"><value>Sljedeće • S%1$d E%2$d</value></data>
@@ -454,13 +452,11 @@
   <data name="SettingsSaveHint" xml:space="preserve"><value>Odaberite „Gotovo” za spremanje promjena. Kliknite izvan dijaloškog okvira da biste ih odbacili.</value></data>
   <data name="SettingsSortTitles" xml:space="preserve"><value>Razvrstaj naslove</value></data>
   <data name="SettingsShowTitles" xml:space="preserve"><value>Prikaži naslove</value></data>
-  <data name="ActionCopy" xml:space="preserve"><value>Kopiraj</value></data>
   <data name="ActionCopied" xml:space="preserve"><value>Kopirano</value></data>
-  <data name="AuthLinkInstructions" xml:space="preserve"><value>Za odobrenje prijave unesite ovaj kod na drugom uređaju prijavljenom na taj poslužitelj.</value></data>
   <data name="AuthShowPassword" xml:space="preserve"><value>Prikaži lozinku</value></data>
   <data name="AuthHidePassword" xml:space="preserve"><value>Sakrij lozinku</value></data>
   <data name="AuthSignupDisabled" xml:space="preserve"><value>Registracija nije dostupna na ovom poslužitelju.</value></data>
-  <data name="AuthCopyFailed" xml:space="preserve"><value>Odaberite kod da biste ga ručno kopirali.</value></data>
+  <data name="PartyCopyFailed" xml:space="preserve"><value>Odaberite kod da biste ga ručno kopirali.</value></data>
   <data name="SettingsImport" xml:space="preserve"><value>Uvezi…</value></data>
   <data name="SettingsExport" xml:space="preserve"><value>Izvezi…</value></data>
   <data name="SettingsApplyImport" xml:space="preserve"><value>Primijeni uvoz</value></data>
@@ -497,9 +493,8 @@
   <data name="SettingsAppearanceAmoledBlack" xml:space="preserve"><value>AMOLED crna</value></data>
   <data name="SettingsContentDiscoveryRecentSearches" xml:space="preserve"><value>Nedavna pretraživanja</value></data>
   <data name="SettingsPlaybackTimeoutSeconds" xml:space="preserve"><value>%1$s s</value></data>
-  <data name="ComposeAuthLinkCreatingCode" xml:space="preserve"><value>Stvaranje kôda…</value></data>
-  <data name="ComposeAuthLinkWaiting" xml:space="preserve"><value>Čeka se odobrenje…</value></data>
-  <data name="ComposeAuthLinkSigningIn" xml:space="preserve"><value>Prijava…</value></data>
+  <data name="TrackingWaitingForApproval" xml:space="preserve"><value>Čeka se odobrenje…</value></data>
+  <data name="AuthSigningIn" xml:space="preserve"><value>Prijava…</value></data>
   <data name="WindowsDownloadAdded" xml:space="preserve"><value>Dodano u preuzimanja</value></data>
   <data name="AddonsEmptySubtitle" xml:space="preserve"><value>Dodajte URL manifesta kako biste započeli učitavanje kataloga, metapodataka, streamova ili titlova u Nuvio.</value></data>
   <data name="AddonsBadgeDisabled" xml:space="preserve"><value>Onemogućeno</value></data>

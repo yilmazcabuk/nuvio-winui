@@ -11,7 +11,7 @@ public sealed partial class NativeAccountTests : IDisposable
     private const string Discovery = """
         {"service":"nuvio","version":2,"api_version":"v1","self_hosted":true,
          "backend_url":"https://fixture.invalid/base/",
-         "capabilities":{"email_password_auth":true,"tv_login":true,"signup_enabled":true}}
+         "capabilities":{"email_password_auth":true,"signup_enabled":true}}
         """;
     private const string Tokens = """
         {"access_token":"access","refresh_token":"refresh","expires_in":900,"token_type":"Bearer",
@@ -217,54 +217,5 @@ public sealed partial class NativeAccountTests : IDisposable
         handler.Reply("""{"error":"unauthorized","message":"password or token"}""", HttpStatusCode.Unauthorized);
         var error = await Assert.ThrowsAsync<AccountException>(() => accounts.LoginAsync(Server, "mail", "password", false));
         Assert.DoesNotContain("token", error.Message);
-    }
-
-    private sealed class Reporter(Action<string> report) : IProgress<string>
-    {
-        public void Report(string value) => report(value);
-    }
-
-    private const string Challenge = """
-        {"code":"ABCD-1234","device_nonce":"a+/b","expires_at":"2099-01-01T00:00:00Z","poll_interval_seconds":1}
-        """;
-
-    [Fact]
-    public async Task ExchangesOnlyApprovedCodesWithTheOriginalNonce()
-    {
-        handler.Reply(Discovery);
-        handler.Reply(Challenge, HttpStatusCode.Created);
-        const string pending = """{"status":"pending","expires_at":"2099-01-01T00:00:00Z","poll_interval_seconds":1}""";
-        handler.Reply(pending);
-        handler.Reply(pending.Replace("pending", "approved"));
-        handler.Reply(Tokens);
-        var result = await accounts.LinkAsync(Server, new Reporter(value => Assert.Equal("ABCD-1234", value)));
-        Assert.Equal("account-1", result.UserId);
-        Assert.Equal(Server + "/v1/auth/tv-login/start", handler.Calls[1].Address);
-        Assert.Equal(Server + "/v1/auth/tv-login/poll?code=ABCD-1234&device_nonce=a%2B%2Fb", handler.Calls[2].Address);
-        Assert.Equal(handler.Calls[2], handler.Calls[3]);
-        var exchange = handler.Calls[4];
-        Assert.Equal(Server + "/v1/auth/tv-login/exchange", exchange.Address);
-        Assert.Equal("a+/b", exchange.Data.GetProperty("device_nonce").GetString());
-        Assert.Equal("ABCD-1234", exchange.Data.GetProperty("code").GetString());
-    }
-
-    [Fact]
-    public async Task CancelledDeviceLoginStopsBeforePolling()
-    {
-        handler.Reply(Discovery);
-        handler.Reply(Challenge);
-        using var cancel = new CancellationTokenSource();
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            accounts.LinkAsync(Server, new Reporter(_ => cancel.Cancel()), cancel.Token));
-        Assert.Equal(2, handler.Calls.Count);
-    }
-
-    [Fact]
-    public async Task ExpiredDeviceLoginStopsBeforePolling()
-    {
-        handler.Reply(Discovery);
-        handler.Reply(Challenge.Replace("2099", "2000"));
-        await Assert.ThrowsAsync<AccountException>(() => accounts.LinkAsync(Server, new Reporter(_ => { })));
-        Assert.Equal(2, handler.Calls.Count);
     }
 }

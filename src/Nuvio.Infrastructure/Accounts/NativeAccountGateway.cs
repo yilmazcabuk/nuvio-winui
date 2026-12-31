@@ -28,7 +28,7 @@ public sealed partial class NativeAccountGateway(HttpClient client, ISessionStor
     private sealed record Discovery(
         int Version, string Service, bool SelfHosted, string BackendUrl, Capabilities Capabilities,
         string? ApiVersion = null, string? PublishableKey = null);
-    private sealed record Capabilities(bool EmailPasswordAuth, bool TvLogin = false, bool SignupEnabled = false,
+    private sealed record Capabilities(bool EmailPasswordAuth, bool SignupEnabled = false,
         bool WatchParty = false, bool VoiceChat = false);
     private sealed record User(string Id, string Email, bool IsAnonymous = false);
     private sealed record Tokens(string AccessToken, string RefreshToken, User User, long? ExpiresIn = null)
@@ -49,8 +49,6 @@ public sealed partial class NativeAccountGateway(HttpClient client, ISessionStor
     // Refresh on demand shortly before expiry, with a smaller margin for short-lived tokens.
     private bool DueForRenewal(Tokens tokens) => tokens.ExpiresIn is { } lifetime &&
         clock.GetElapsedTime(tokens.IssuedAt).TotalSeconds >= lifetime - Math.Min(30, lifetime / 10d);
-    private sealed record Challenge(string Code, string DeviceNonce, int PollIntervalSeconds, DateTimeOffset ExpiresAt);
-    private sealed record LinkStatus(string Status, DateTimeOffset ExpiresAt, int PollIntervalSeconds);
     private sealed class TokenExpiredException : Exception;
     private sealed class RefreshRejectedException : Exception;
 
@@ -178,7 +176,6 @@ public sealed partial class NativeAccountGateway(HttpClient client, ISessionStor
     {
         public bool PasswordEnabled => capabilities.EmailPasswordAuth;
         public bool SignupEnabled => capabilities.SignupEnabled;
-        public bool LinkEnabled => capabilities.TvLogin;
         public bool PartiesEnabled => capabilities.WatchParty;
         public bool VoiceEnabled => capabilities.VoiceChat;
         public string Server => server;
@@ -200,50 +197,6 @@ public sealed partial class NativeAccountGateway(HttpClient client, ISessionStor
             var tokens = await AuthenticateAsync(signUp ? "signup" : "login",
                 new { email, password, Device }, ct).ConfigureAwait(false);
             return new Connection(this, tokens);
-        }
-
-        public async Task<IDeviceLink> StartLinkAsync(CancellationToken ct)
-        {
-            var challenge = await SendAsync<Challenge>("auth/tv-login/start",
-                new { DeviceName = "Windows" }, ct).ConfigureAwait(false);
-            if (string.IsNullOrWhiteSpace(challenge.Code) || string.IsNullOrWhiteSpace(challenge.DeviceNonce))
-                throw InvalidResponse();
-            return new DeviceLink(this, challenge);
-        }
-    }
-
-    private sealed class DeviceLink(Endpoint endpoint, Challenge challenge) : IDeviceLink
-    {
-        public string Code => challenge.Code;
-        private DateTimeOffset deadline = challenge.ExpiresAt;
-        private int interval = challenge.PollIntervalSeconds;
-
-        private static AccountException Expired() => new("The device code expired. Request a new code.");
-
-        public async Task<bool> PollAsync(CancellationToken ct)
-        {
-            var delay = TimeSpan.FromSeconds(Math.Max(interval, 1));
-            if (DateTimeOffset.UtcNow + delay >= deadline) throw Expired();
-            await Task.Delay(delay, ct).ConfigureAwait(false);
-            if (DateTimeOffset.UtcNow >= deadline) throw Expired();
-            var path = $"auth/tv-login/poll?code={Uri.EscapeDataString(Code)}&device_nonce={Uri.EscapeDataString(challenge.DeviceNonce)}";
-            var result = await endpoint.SendAsync<LinkStatus>(path, null, ct).ConfigureAwait(false);
-            interval = result.PollIntervalSeconds;
-            if (result.ExpiresAt < deadline) deadline = result.ExpiresAt;
-            return result.Status switch
-            {
-                "pending" => false,
-                "approved" => true,
-                _ => throw Expired()
-            };
-        }
-
-        public async Task<IAccountConnection> ExchangeAsync(CancellationToken ct)
-        {
-            if (DateTimeOffset.UtcNow >= deadline) throw Expired();
-            var tokens = await endpoint.AuthenticateAsync("tv-login/exchange",
-                new { Code, challenge.DeviceNonce, Device }, ct).ConfigureAwait(false);
-            return new Connection(endpoint, tokens);
         }
     }
 

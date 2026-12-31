@@ -22,7 +22,6 @@
   <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>Създай акаунт</value></data>
   <data name="ComposeAuthDontHaveAccount" xml:space="preserve"><value>Нямате акаунт?</value></data>
   <data name="ComposeAuthEmail" xml:space="preserve"><value>Имейл</value></data>
-  <data name="ComposeAuthLinkSignIn" xml:space="preserve"><value>Влез чрез линк</value></data>
   <data name="ComposeAuthOrSeparator" xml:space="preserve"><value>или</value></data>
   <data name="ComposeAuthPassword" xml:space="preserve"><value>Парола</value></data>
   <data name="ComposeAuthSignIn" xml:space="preserve"><value>Влез</value></data>
@@ -188,7 +187,6 @@
   <data name="AddonsSectionAddAddon" xml:space="preserve"><value>Добави добавка</value></data>
   <data name="AddonsSectionInstalled" xml:space="preserve"><value>Инсталирани добавки</value></data>
   <data name="CollectionsEditorSaveChanges" xml:space="preserve"><value>Запази промените</value></data>
-  <data name="ComposeAuthLinkTryAgain" xml:space="preserve"><value>Опитайте отново</value></data>
   <data name="ComposePlayerEpisodes" xml:space="preserve"><value>Епизоди</value></data>
   <data name="ComposeSettingsPageAddons" xml:space="preserve"><value>Добавки</value></data>
   <data name="ContinueWatchingUpNextEpisode" xml:space="preserve"><value>Следва • Сезон %1$d еп. %2$d</value></data>
@@ -452,13 +450,11 @@
   <data name="SettingsSaveHint" xml:space="preserve"><value>„Готово“ запазва промените. Щракнете извън диалоговия прозорец, за да ги отхвърлите.</value></data>
   <data name="SettingsSortTitles" xml:space="preserve"><value>Сортиране на заглавията</value></data>
   <data name="SettingsShowTitles" xml:space="preserve"><value>Показване на заглавия</value></data>
-  <data name="ActionCopy" xml:space="preserve"><value>Копиране</value></data>
   <data name="ActionCopied" xml:space="preserve"><value>Копирано</value></data>
-  <data name="AuthLinkInstructions" xml:space="preserve"><value>За да одобрите влизането, въведете кода на друго устройство, на което сте влезли в този сървър.</value></data>
   <data name="AuthShowPassword" xml:space="preserve"><value>Показване на паролата</value></data>
   <data name="AuthHidePassword" xml:space="preserve"><value>Скриване на паролата</value></data>
   <data name="AuthSignupDisabled" xml:space="preserve"><value>Регистрацията не е достъпна на този сървър.</value></data>
-  <data name="AuthCopyFailed" xml:space="preserve"><value>Изберете кода, за да го копирате ръчно.</value></data>
+  <data name="PartyCopyFailed" xml:space="preserve"><value>Изберете кода, за да го копирате ръчно.</value></data>
   <data name="SettingsImport" xml:space="preserve"><value>Импортиране…</value></data>
   <data name="SettingsExport" xml:space="preserve"><value>Експортиране…</value></data>
   <data name="SettingsApplyImport" xml:space="preserve"><value>Прилагане на импорта</value></data>
@@ -495,9 +491,8 @@
   <data name="SettingsAppearanceAmoledBlack" xml:space="preserve"><value>AMOLED черно</value></data>
   <data name="SettingsContentDiscoveryRecentSearches" xml:space="preserve"><value>Последни търсения</value></data>
   <data name="SettingsPlaybackTimeoutSeconds" xml:space="preserve"><value>%1$sс</value></data>
-  <data name="ComposeAuthLinkCreatingCode" xml:space="preserve"><value>Създаване на код…</value></data>
-  <data name="ComposeAuthLinkWaiting" xml:space="preserve"><value>Изчакване на одобрение…</value></data>
-  <data name="ComposeAuthLinkSigningIn" xml:space="preserve"><value>Влизане…</value></data>
+  <data name="TrackingWaitingForApproval" xml:space="preserve"><value>Изчакване на одобрение…</value></data>
+  <data name="AuthSigningIn" xml:space="preserve"><value>Влизане…</value></data>
   <data name="WindowsDownloadAdded" xml:space="preserve"><value>Добавено в изтеглянията</value></data>
   <data name="AddonsEmptySubtitle" xml:space="preserve"><value>Добавете URL на манифест, за да започнете да зареждате каталози, метаданни, източници или субтитри в Nuvio.</value></data>
   <data name="AddonsBadgeDisabled" xml:space="preserve"><value>Деактивирана</value></data>

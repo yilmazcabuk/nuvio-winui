@@ -22,7 +22,6 @@
   <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>Vytvořit účet</value></data>
   <data name="ComposeAuthDontHaveAccount" xml:space="preserve"><value>Nemáte účet?</value></data>
   <data name="ComposeAuthEmail" xml:space="preserve"><value>E-mail</value></data>
-  <data name="ComposeAuthLinkSignIn" xml:space="preserve"><value>Přihlásit se pomocí odkazu</value></data>
   <data name="ComposeAuthOrSeparator" xml:space="preserve"><value>nebo</value></data>
   <data name="ComposeAuthPassword" xml:space="preserve"><value>Heslo</value></data>
   <data name="ComposeAuthSignIn" xml:space="preserve"><value>Přihlásit se</value></data>
@@ -167,7 +166,6 @@
   <data name="AddonsSectionAddAddon" xml:space="preserve"><value>Přidat doplněk</value></data>
   <data name="AddonsSectionInstalled" xml:space="preserve"><value>Nainstalované doplňky</value></data>
   <data name="CollectionsEditorSaveChanges" xml:space="preserve"><value>Uložit změny</value></data>
-  <data name="ComposeAuthLinkTryAgain" xml:space="preserve"><value>Zkusit znovu</value></data>
   <data name="ComposePlayerEpisodes" xml:space="preserve"><value>Epizody</value></data>
   <data name="ComposeSettingsPageAddons" xml:space="preserve"><value>Doplňky</value></data>
   <data name="ContinueWatchingUpNextEpisode" xml:space="preserve"><value>Další na řadě • S%1$d E%2$d</value></data>
@@ -454,13 +452,11 @@
   <data name="SettingsSaveHint" xml:space="preserve"><value>Tlačítkem „Hotovo“ uložíte změny. Kliknutím mimo dialog změny zahodíte.</value></data>
   <data name="SettingsSortTitles" xml:space="preserve"><value>Řadit tituly</value></data>
   <data name="SettingsShowTitles" xml:space="preserve"><value>Zobrazit tituly</value></data>
-  <data name="ActionCopy" xml:space="preserve"><value>Kopírovat</value></data>
   <data name="ActionCopied" xml:space="preserve"><value>Zkopírováno</value></data>
-  <data name="AuthLinkInstructions" xml:space="preserve"><value>Pro schválení přihlášení zadejte tento kód na jiném zařízení přihlášeném k tomuto serveru.</value></data>
   <data name="AuthShowPassword" xml:space="preserve"><value>Zobrazit heslo</value></data>
   <data name="AuthHidePassword" xml:space="preserve"><value>Skrýt heslo</value></data>
   <data name="AuthSignupDisabled" xml:space="preserve"><value>Na tomto serveru není dostupná registrace.</value></data>
-  <data name="AuthCopyFailed" xml:space="preserve"><value>Vyberte kód a zkopírujte ho ručně.</value></data>
+  <data name="PartyCopyFailed" xml:space="preserve"><value>Vyberte kód a zkopírujte ho ručně.</value></data>
   <data name="SettingsImport" xml:space="preserve"><value>Importovat…</value></data>
   <data name="SettingsExport" xml:space="preserve"><value>Exportovat…</value></data>
   <data name="SettingsApplyImport" xml:space="preserve"><value>Použít import</value></data>
@@ -497,9 +493,8 @@
   <data name="SettingsAppearanceAmoledBlack" xml:space="preserve"><value>AMOLED černá</value></data>
   <data name="SettingsContentDiscoveryRecentSearches" xml:space="preserve"><value>Nedávná hledání</value></data>
   <data name="SettingsPlaybackTimeoutSeconds" xml:space="preserve"><value>%1$s s</value></data>
-  <data name="ComposeAuthLinkCreatingCode" xml:space="preserve"><value>Vytváření kódu…</value></data>
-  <data name="ComposeAuthLinkWaiting" xml:space="preserve"><value>Čekání na schválení…</value></data>
-  <data name="ComposeAuthLinkSigningIn" xml:space="preserve"><value>Přihlašování…</value></data>
+  <data name="TrackingWaitingForApproval" xml:space="preserve"><value>Čekání na schválení…</value></data>
+  <data name="AuthSigningIn" xml:space="preserve"><value>Přihlašování…</value></data>
   <data name="WindowsDownloadAdded" xml:space="preserve"><value>Přidáno do stahování</value></data>
   <data name="AddonsEmptySubtitle" xml:space="preserve"><value>Přidejte URL manifestu, abyste mohli do Nuvio začít načítat katalogy, metadata, streamy nebo titulky.</value></data>
   <data name="AddonsBadgeDisabled" xml:space="preserve"><value>Vypnuto</value></data>

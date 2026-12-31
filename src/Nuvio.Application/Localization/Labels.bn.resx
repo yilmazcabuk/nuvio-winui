@@ -22,7 +22,6 @@
   <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>অ্যাকাউন্ট তৈরি করুন</value></data>
   <data name="ComposeAuthDontHaveAccount" xml:space="preserve"><value>কোনো অ্যাকাউন্ট নেই?</value></data>
   <data name="ComposeAuthEmail" xml:space="preserve"><value>ইমেইল</value></data>
-  <data name="ComposeAuthLinkSignIn" xml:space="preserve"><value>লিঙ্ক দিয়ে সাইন ইন করুন</value></data>
   <data name="ComposeAuthOrSeparator" xml:space="preserve"><value>অথবা</value></data>
   <data name="ComposeAuthPassword" xml:space="preserve"><value>পাসওয়ার্ড</value></data>
   <data name="ComposeAuthSignIn" xml:space="preserve"><value>সাইন ইন</value></data>
@@ -189,7 +188,6 @@
   <data name="AddonsSectionAddAddon" xml:space="preserve"><value>অ্যাডন যোগ করুন</value></data>
   <data name="AddonsSectionInstalled" xml:space="preserve"><value>ইনস্টল করা অ্যাডন</value></data>
   <data name="CollectionsEditorSaveChanges" xml:space="preserve"><value>পরিবর্তনগুলো সেভ করুন</value></data>
-  <data name="ComposeAuthLinkTryAgain" xml:space="preserve"><value>আবার চেষ্টা করুন</value></data>
   <data name="ComposePlayerEpisodes" xml:space="preserve"><value>পর্ব</value></data>
   <data name="ComposeSettingsPageAddons" xml:space="preserve"><value>অ্যাডন</value></data>
   <data name="ContinueWatchingUpNextEpisode" xml:space="preserve"><value>পরবর্তী পর্ব • S%1$d E%2$d</value></data>
@@ -452,13 +450,11 @@
   <data name="SettingsSaveHint" xml:space="preserve"><value>পরিবর্তনগুলো সংরক্ষণ করতে “সম্পন্ন” বেছে নিন। বাতিল করতে বাইরে ক্লিক করুন।</value></data>
   <data name="SettingsSortTitles" xml:space="preserve"><value>শিরোনাম সাজান</value></data>
   <data name="SettingsShowTitles" xml:space="preserve"><value>শিরোনাম দেখান</value></data>
-  <data name="ActionCopy" xml:space="preserve"><value>কপি করুন</value></data>
   <data name="ActionCopied" xml:space="preserve"><value>কপি হয়েছে</value></data>
-  <data name="AuthLinkInstructions" xml:space="preserve"><value>সাইন-ইন অনুমোদন করতে এই সার্ভারে সাইন ইন করা অন্য একটি ডিভাইসে কোডটি লিখুন।</value></data>
   <data name="AuthShowPassword" xml:space="preserve"><value>পাসওয়ার্ড দেখান</value></data>
   <data name="AuthHidePassword" xml:space="preserve"><value>পাসওয়ার্ড লুকান</value></data>
   <data name="AuthSignupDisabled" xml:space="preserve"><value>এই সার্ভারে নিবন্ধন করা যায় না।</value></data>
-  <data name="AuthCopyFailed" xml:space="preserve"><value>নিজে কপি করতে কোডটি নির্বাচন করুন।</value></data>
+  <data name="PartyCopyFailed" xml:space="preserve"><value>নিজে কপি করতে কোডটি নির্বাচন করুন।</value></data>
   <data name="SettingsImport" xml:space="preserve"><value>আমদানি…</value></data>
   <data name="SettingsExport" xml:space="preserve"><value>রপ্তানি…</value></data>
   <data name="SettingsApplyImport" xml:space="preserve"><value>আমদানি করা সেটিংস প্রয়োগ করুন</value></data>
@@ -495,9 +491,8 @@
   <data name="SettingsAppearanceAmoledBlack" xml:space="preserve"><value>AMOLED ব্ল্যাক</value></data>
   <data name="SettingsContentDiscoveryRecentSearches" xml:space="preserve"><value>সাম্প্রতিক সার্চ</value></data>
   <data name="SettingsPlaybackTimeoutSeconds" xml:space="preserve"><value>%1$s সে</value></data>
-  <data name="ComposeAuthLinkCreatingCode" xml:space="preserve"><value>কোড তৈরি করা হচ্ছে…</value></data>
-  <data name="ComposeAuthLinkWaiting" xml:space="preserve"><value>অনুমোদনের অপেক্ষায়…</value></data>
-  <data name="ComposeAuthLinkSigningIn" xml:space="preserve"><value>সাইন ইন করা হচ্ছে…</value></data>
+  <data name="TrackingWaitingForApproval" xml:space="preserve"><value>অনুমোদনের অপেক্ষায়…</value></data>
+  <data name="AuthSigningIn" xml:space="preserve"><value>সাইন ইন করা হচ্ছে…</value></data>
   <data name="WindowsDownloadAdded" xml:space="preserve"><value>ডাউনলোডে যোগ করা হয়েছে</value></data>
   <data name="AddonsEmptySubtitle" xml:space="preserve"><value>Nuvio-তে ক্যাটালগ, মেটাডেটা, স্ট্রিম বা সাবটাইটেল লোড করা শুরু করতে একটি ম্যানিফেস্ট URL যোগ করুন।</value></data>
   <data name="AddonsBadgeDisabled" xml:space="preserve"><value>নিষ্ক্রিয়</value></data>

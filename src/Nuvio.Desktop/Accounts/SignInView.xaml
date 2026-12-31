@@ -58,19 +58,7 @@
                     <TextBlock Text="{Binding Heading}" AutomationProperties.HeadingLevel="Level1" TextWrapping="Wrap"
                                Style="{StaticResource CatalogHeading}" CharacterSpacing="-24"/>
                     <TextBlock Text="{Binding Subtitle}" Style="{StaticResource SupportingText}" Margin="0,6,0,24"/>
-                    <StackPanel x:Name="LinkPanel" Visibility="{Binding ShowLinkStatus}" Spacing="12" Margin="0,4,0,16">
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Visibility="{Binding ShowCode}">
-                            <TextBlock x:Name="DeviceCode" Text="{Binding LinkCode}" FontFamily="{StaticResource StrongFace}"
-                                       FlowDirection="LeftToRight" IsTextSelectionEnabled="True" TextWrapping="Wrap"
-                                       VerticalAlignment="Center" FontSize="26" AutomationProperties.AutomationId="LinkCode"/>
-                            <Button Grid.Column="1" Style="{StaticResource DialogAction}" Click="CopyCode" Padding="16,0"
-                                    AutomationProperties.AutomationId="CopyCode" Content="{loc:Label Key=ActionCopy}"/>
-                        </Grid>
-                        <TextBlock x:Name="CopyStatus" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite"/>
-                        <TextBlock Text="{Binding LinkStatus}" TextWrapping="Wrap" Foreground="{StaticResource SecondaryText}"
-                                   AutomationProperties.LiveSetting="Polite"/>
-                    </StackPanel>
-                    <Border Style="{StaticResource AuthField}" Visibility="{Binding ShowPasswordFields}">
+                    <Border Style="{StaticResource AuthField}">
                         <Grid ColumnDefinitions="20,*" ColumnSpacing="12">
                             <Viewbox Width="20" Height="20">
                                 <Canvas Width="24" Height="24">
@@ -83,7 +71,7 @@
                                      AutomationProperties.Name="{loc:Label Key=ComposeAuthEmail}" AutomationProperties.AutomationId="Email"/>
                         </Grid>
                     </Border>
-                    <Border Style="{StaticResource AuthField}" Margin="0,12,0,0" Padding="16,0,6,0" Visibility="{Binding ShowPasswordFields}">
+                    <Border Style="{StaticResource AuthField}" Margin="0,12,0,0" Padding="16,0,6,0">
                         <Grid ColumnDefinitions="20,*,40" ColumnSpacing="12">
                             <Viewbox Width="20" Height="20">
                                 <Canvas Width="24" Height="24">
@@ -116,7 +104,9 @@
                         <Run Text="{loc:Label Key=ComposeAuthTermsPrefix}"/> <Hyperlink NavigateUri="https://nuvio.tv/terms"><Run Text="{loc:Label Key=ComposeAuthTermsLink}"/></Hyperlink>
                     </TextBlock>
                     <Button x:Name="SubmitButton" Style="{StaticResource AuthPrimaryAction}" Content="{Binding SubmitLabel}" Margin="0,18,0,0"
-                            Visibility="{Binding ShowPasswordFields}" AutomationProperties.AutomationId="Submit" Click="Submit" IsEnabled="{Binding CanSubmit}"/>
+                            AutomationProperties.AutomationId="Submit" Click="Submit" IsEnabled="{Binding CanSubmit}"/>
+                    <Button x:Name="CancelRestoreButton" Style="{StaticResource WrappedDialogAction}" Visibility="{Binding ShowCancelRestore}"
+                            Content="{loc:Label Key=ActionCancel}" AutomationProperties.AutomationId="CancelRestore" Click="CancelRestore" Margin="0,12,0,0"/>
                     <Button Style="{StaticResource WrappedDialogAction}" Visibility="{Binding ShowRetry}" Content="{loc:Label Key=ActionRetry}"
                             AutomationProperties.AutomationId="RetryRestore" Click="RetryRestore" Margin="0,12,0,0"/>
                     <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Center" Margin="0,10,0,0"
@@ -125,20 +115,12 @@
                         <Button Grid.Column="1" Style="{StaticResource SubtleAction}" Padding="6,0" FontFamily="{StaticResource StrongFace}"
                                 MinHeight="40" Foreground="{StaticResource Accent}" FontWeight="SemiBold" FontSize="{StaticResource LabelSize}" Command="{Binding ToggleMode}" Content="{Binding ToggleLabel}"/>
                     </Grid>
-                    <Grid ColumnSpacing="16" Margin="0,14,0,14" MinHeight="19" Visibility="{Binding ShowPasswordFields}">
+                    <Grid ColumnSpacing="16" Margin="0,14,0,14" MinHeight="19">
                         <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
                         <Rectangle Height="1" Fill="{StaticResource FineBorder}"/>
                         <TextBlock Text="{loc:Label Key=ComposeAuthOrSeparator}" Grid.Column="1" FontSize="{StaticResource UtilityBodySize}" Foreground="{StaticResource MutedText}"/>
                         <Rectangle Height="1" Fill="{StaticResource FineBorder}" Grid.Column="2"/>
                     </Grid>
-                    <Button x:Name="LinkButton" Style="{StaticResource AuthAction}" Visibility="{Binding ShowLink}" Margin="0,0,0,10"
-                            AutomationProperties.AutomationId="LinkSignIn" AutomationProperties.Name="{Binding LinkLabel}"
-                            Click="Link" IsEnabled="{Binding CanLink}">
-                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpaceM}">
-                            <FontIcon Glyph="&#xE71B;" Style="{StaticResource SectionIcon}" Visibility="{Binding ShowPasswordFields}"/>
-                            <TextBlock Grid.Column="1" Text="{Binding LinkLabel}" TextWrapping="Wrap"/>
-                        </Grid>
-                    </Button>
                     <Button Style="{StaticResource AuthAction}" Command="{Binding Guest}" AutomationProperties.AutomationId="Guest"
                             AutomationProperties.Name="{loc:Label Key=ComposeAuthContinueWithoutAccount}">
                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpaceM}">

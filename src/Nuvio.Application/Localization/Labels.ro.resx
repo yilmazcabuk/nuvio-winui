@@ -309,7 +309,6 @@
   <data name="WindowsPlayerLaunchFailed" xml:space="preserve"><value>Nu s-a putut deschide playerul selectat.</value></data>
   <data name="WindowsOpenInPlayer" xml:space="preserve"><value>Deschide în %1$s</value></data>
   <data name="CalendarTitle" xml:space="preserve"><value>Calendar</value></data>
-  <data name="ComposeAuthLinkSignIn" xml:space="preserve"><value>Conectează-te prin link</value></data>
   <data name="ComposePlayerChapterRemaining" xml:space="preserve"><value>Au mai rămas %1$s</value></data>
   <data name="ComposePlayerChapters" xml:space="preserve"><value>Capitole</value></data>
   <data name="ComposePlayerPanelChapters" xml:space="preserve"><value>Capitole (%1$d)</value></data>
@@ -372,7 +371,6 @@
   <data name="UpdatesNoReleaseNotes" xml:space="preserve"><value>Nu au fost furnizate note de lansare.</value></data>
   <data name="UpdatesWaitingForStable" xml:space="preserve"><value>Vei primi următoarea versiune stabilă când devine disponibilă</value></data>
   <data name="UsenetRankingDiscard" xml:space="preserve"><value>Renunță la modificări</value></data>
-  <data name="ComposeAuthLinkTryAgain" xml:space="preserve"><value>Încearcă din nou</value></data>
   <data name="LibraryCreateListAction" xml:space="preserve"><value>Creează</value></data>
   <data name="ProfileBackgroundCustom" xml:space="preserve"><value>Personalizat</value></data>
   <data name="ProfileBackgroundNormal" xml:space="preserve"><value>Normal</value></data>
@@ -454,13 +452,11 @@
   <data name="SettingsSaveHint" xml:space="preserve"><value>Alege „Gata” pentru a salva modificările. Dă clic în afara casetei de dialog pentru a renunța la ele.</value></data>
   <data name="SettingsSortTitles" xml:space="preserve"><value>Sortează titlurile</value></data>
   <data name="SettingsShowTitles" xml:space="preserve"><value>Afișează titlurile</value></data>
-  <data name="ActionCopy" xml:space="preserve"><value>Copiază</value></data>
   <data name="ActionCopied" xml:space="preserve"><value>Copiat</value></data>
-  <data name="AuthLinkInstructions" xml:space="preserve"><value>Pentru a aproba conectarea, introdu acest cod pe un alt dispozitiv autentificat pe acest server.</value></data>
   <data name="AuthShowPassword" xml:space="preserve"><value>Afișează parola</value></data>
   <data name="AuthHidePassword" xml:space="preserve"><value>Ascunde parola</value></data>
   <data name="AuthSignupDisabled" xml:space="preserve"><value>Înregistrarea nu este disponibilă pe acest server.</value></data>
-  <data name="AuthCopyFailed" xml:space="preserve"><value>Selectează codul pentru a-l copia manual.</value></data>
+  <data name="PartyCopyFailed" xml:space="preserve"><value>Selectează codul pentru a-l copia manual.</value></data>
   <data name="SettingsImport" xml:space="preserve"><value>Importă…</value></data>
   <data name="SettingsExport" xml:space="preserve"><value>Exportă…</value></data>
   <data name="SettingsApplyImport" xml:space="preserve"><value>Aplică importul</value></data>
@@ -497,9 +493,8 @@
   <data name="SettingsAppearanceAmoledBlack" xml:space="preserve"><value>Negru AMOLED</value></data>
   <data name="SettingsContentDiscoveryRecentSearches" xml:space="preserve"><value>Căutări recente</value></data>
   <data name="SettingsPlaybackTimeoutSeconds" xml:space="preserve"><value>%1$s s</value></data>
-  <data name="ComposeAuthLinkCreatingCode" xml:space="preserve"><value>Se creează codul…</value></data>
-  <data name="ComposeAuthLinkWaiting" xml:space="preserve"><value>Se așteaptă aprobarea…</value></data>
-  <data name="ComposeAuthLinkSigningIn" xml:space="preserve"><value>Se realizează autentificarea…</value></data>
+  <data name="TrackingWaitingForApproval" xml:space="preserve"><value>Se așteaptă aprobarea…</value></data>
+  <data name="AuthSigningIn" xml:space="preserve"><value>Se realizează autentificarea…</value></data>
   <data name="WindowsDownloadAdded" xml:space="preserve"><value>Adăugat la descărcări</value></data>
   <data name="AddonsEmptySubtitle" xml:space="preserve"><value>Adaugă un URL de manifest pentru a începe încărcarea de cataloage, metadate, fluxuri sau subtitrări în Nuvio.</value></data>
   <data name="AddonsBadgeDisabled" xml:space="preserve"><value>Dezactivat</value></data>

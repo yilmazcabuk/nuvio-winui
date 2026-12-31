@@ -22,7 +22,6 @@
   <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>اکاؤنٹ بنائیں</value></data>
   <data name="ComposeAuthDontHaveAccount" xml:space="preserve"><value>اکاؤنٹ نہیں ہے؟</value></data>
   <data name="ComposeAuthEmail" xml:space="preserve"><value>ای میل</value></data>
-  <data name="ComposeAuthLinkSignIn" xml:space="preserve"><value>لنک کے ذریعے سائن اِن کریں</value></data>
   <data name="ComposeAuthOrSeparator" xml:space="preserve"><value>یا</value></data>
   <data name="ComposeAuthPassword" xml:space="preserve"><value>پاس ورڈ</value></data>
   <data name="ComposeAuthSignIn" xml:space="preserve"><value>سائن اِن</value></data>
@@ -175,7 +174,6 @@
   <data name="AddonsSectionAddAddon" xml:space="preserve"><value>Addon شامل کریں</value></data>
   <data name="AddonsSectionInstalled" xml:space="preserve"><value>انسٹال شدہ Addons</value></data>
   <data name="CollectionsEditorSaveChanges" xml:space="preserve"><value>تبدیلیاں محفوظ کریں</value></data>
-  <data name="ComposeAuthLinkTryAgain" xml:space="preserve"><value>دوبارہ کوشش کریں</value></data>
   <data name="ComposePlayerEpisodes" xml:space="preserve"><value>اقساط</value></data>
   <data name="ComposeSettingsPageAddons" xml:space="preserve"><value>Addons</value></data>
   <data name="ContinueWatchingUpNextEpisode" xml:space="preserve"><value>اگلی قسط • S%1$d E%2$d</value></data>
@@ -452,13 +450,11 @@
   <data name="SettingsSaveHint" xml:space="preserve"><value>تبدیلیاں محفوظ کرنے کے لیے ”مکمل“ منتخب کریں۔ تبدیلیاں منسوخ کرنے کے لیے ڈائیلاگ باکس سے باہر کلک کریں۔</value></data>
   <data name="SettingsSortTitles" xml:space="preserve"><value>عنوانات ترتیب دیں</value></data>
   <data name="SettingsShowTitles" xml:space="preserve"><value>عنوانات دکھائیں</value></data>
-  <data name="ActionCopy" xml:space="preserve"><value>کاپی کریں</value></data>
   <data name="ActionCopied" xml:space="preserve"><value>کاپی ہو گیا</value></data>
-  <data name="AuthLinkInstructions" xml:space="preserve"><value>سائن ان کی منظوری کے لیے یہ کوڈ کسی دوسرے آلے پر درج کریں جس پر آپ اس سرور میں سائن ان ہیں۔</value></data>
   <data name="AuthShowPassword" xml:space="preserve"><value>پاس ورڈ دکھائیں</value></data>
   <data name="AuthHidePassword" xml:space="preserve"><value>پاس ورڈ چھپائیں</value></data>
   <data name="AuthSignupDisabled" xml:space="preserve"><value>اس سرور پر رجسٹریشن دستیاب نہیں ہے۔</value></data>
-  <data name="AuthCopyFailed" xml:space="preserve"><value>خود کاپی کرنے کے لیے کوڈ منتخب کریں۔</value></data>
+  <data name="PartyCopyFailed" xml:space="preserve"><value>خود کاپی کرنے کے لیے کوڈ منتخب کریں۔</value></data>
   <data name="SettingsImport" xml:space="preserve"><value>درآمد کریں…</value></data>
   <data name="SettingsExport" xml:space="preserve"><value>برآمد کریں…</value></data>
   <data name="SettingsApplyImport" xml:space="preserve"><value>درآمد شدہ ترجیحات لاگو کریں</value></data>
@@ -495,9 +491,8 @@
   <data name="SettingsAppearanceAmoledBlack" xml:space="preserve"><value>AMOLED بلیک</value></data>
   <data name="SettingsContentDiscoveryRecentSearches" xml:space="preserve"><value>حالیہ تلاشیں</value></data>
   <data name="SettingsPlaybackTimeoutSeconds" xml:space="preserve"><value>%1$s سیکنڈ</value></data>
-  <data name="ComposeAuthLinkCreatingCode" xml:space="preserve"><value>کوڈ بنایا جا رہا ہے…</value></data>
-  <data name="ComposeAuthLinkWaiting" xml:space="preserve"><value>منظوری کا انتظار ہے…</value></data>
-  <data name="ComposeAuthLinkSigningIn" xml:space="preserve"><value>سائن اِن کیا جا رہا ہے…</value></data>
+  <data name="TrackingWaitingForApproval" xml:space="preserve"><value>منظوری کا انتظار ہے…</value></data>
+  <data name="AuthSigningIn" xml:space="preserve"><value>سائن اِن کیا جا رہا ہے…</value></data>
   <data name="WindowsDownloadAdded" xml:space="preserve"><value>ڈاؤن لوڈز میں شامل کیا گیا</value></data>
   <data name="AddonsEmptySubtitle" xml:space="preserve"><value>Nuvio میں کیٹلاگز، میٹاڈیٹا، اسٹریمز یا سب ٹائٹلز لوڈ کرنے کے لیے Manifest URL شامل کریں۔</value></data>
   <data name="AddonsBadgeDisabled" xml:space="preserve"><value>غیر فعال</value></data>

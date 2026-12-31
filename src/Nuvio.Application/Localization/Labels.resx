@@ -25,7 +25,6 @@
   <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>Create Account</value><comment>compose_auth_create_account</comment></data>
   <data name="ComposeAuthDontHaveAccount" xml:space="preserve"><value>Don't have an account?</value><comment>compose_auth_dont_have_account</comment></data>
   <data name="ComposeAuthEmail" xml:space="preserve"><value>Email</value><comment>compose_auth_email</comment></data>
-  <data name="ComposeAuthLinkSignIn" xml:space="preserve"><value>Sign In with Link</value><comment>compose_auth_link_sign_in</comment></data>
   <data name="ComposeAuthOrSeparator" xml:space="preserve"><value>or</value><comment>compose_auth_or_separator</comment></data>
   <data name="ComposeAuthPassword" xml:space="preserve"><value>Password</value><comment>compose_auth_password</comment></data>
   <data name="ComposeAuthSignIn" xml:space="preserve"><value>Sign In</value><comment>compose_auth_sign_in</comment></data>
@@ -227,7 +226,6 @@
   <data name="AddonsSectionAddAddon" xml:space="preserve"><value>Connect an add-on</value><comment>addons_section_add_addon</comment></data>
   <data name="AddonsSectionInstalled" xml:space="preserve"><value>Installed on this profile</value><comment>addons_section_installed</comment></data>
   <data name="CollectionsEditorSaveChanges" xml:space="preserve"><value>Save changes</value><comment>collections_editor_save_changes</comment></data>
-  <data name="ComposeAuthLinkTryAgain" xml:space="preserve"><value>Try again</value><comment>compose_auth_link_try_again</comment></data>
   <data name="ComposePlayerEpisodes" xml:space="preserve"><value>Episodes</value><comment>compose_player_episodes</comment></data>
   <data name="ComposeSettingsPageAddons" xml:space="preserve"><value>Add-ons</value><comment>compose_settings_page_addons</comment></data>
   <data name="ContinueWatchingUpNextEpisode" xml:space="preserve"><value>Next up S%1$d E%2$d</value><comment>continue_watching_up_next_episode</comment></data>
@@ -452,13 +450,11 @@
   <data name="SettingsSaveHint" xml:space="preserve"><value>Done saves changes. Click outside to discard.</value><comment>settings_save_hint</comment></data>
   <data name="SettingsSortTitles" xml:space="preserve"><value>Sort titles</value><comment>settings_sort_titles</comment></data>
   <data name="SettingsShowTitles" xml:space="preserve"><value>Show titles</value><comment>settings_show_titles</comment></data>
-  <data name="ActionCopy" xml:space="preserve"><value>Copy</value><comment>action_copy</comment></data>
   <data name="ActionCopied" xml:space="preserve"><value>Copied</value><comment>action_copied</comment></data>
-  <data name="AuthLinkInstructions" xml:space="preserve"><value>On another device signed in to this server, enter this code to approve sign-in.</value><comment>auth_link_instructions</comment></data>
   <data name="AuthShowPassword" xml:space="preserve"><value>Show password</value><comment>auth_show_password</comment></data>
   <data name="AuthHidePassword" xml:space="preserve"><value>Hide password</value><comment>auth_hide_password</comment></data>
   <data name="AuthSignupDisabled" xml:space="preserve"><value>Registration is unavailable on this server.</value><comment>auth_signup_disabled</comment></data>
-  <data name="AuthCopyFailed" xml:space="preserve"><value>Select the code to copy it manually.</value><comment>auth_copy_failed</comment></data>
+  <data name="PartyCopyFailed" xml:space="preserve"><value>Select the code to copy it manually.</value><comment>party_copy_failed</comment></data>
   <data name="SettingsImport" xml:space="preserve"><value>Import…</value><comment>settings_import</comment></data>
   <data name="SettingsExport" xml:space="preserve"><value>Export…</value><comment>settings_export</comment></data>
   <data name="SettingsApplyImport" xml:space="preserve"><value>Apply import</value><comment>settings_apply_import</comment></data>
@@ -495,9 +491,8 @@
   <data name="SettingsAppearanceAmoledBlack" xml:space="preserve"><value>AMOLED Black</value><comment>settings_appearance_amoled_black</comment></data>
   <data name="SettingsContentDiscoveryRecentSearches" xml:space="preserve"><value>Recent Searches</value><comment>settings_content_discovery_recent_searches</comment></data>
   <data name="SettingsPlaybackTimeoutSeconds" xml:space="preserve"><value>%1$ss</value><comment>settings_playback_timeout_seconds</comment></data>
-  <data name="ComposeAuthLinkCreatingCode" xml:space="preserve"><value>Creating code…</value><comment>compose_auth_link_creating_code</comment></data>
-  <data name="ComposeAuthLinkWaiting" xml:space="preserve"><value>Waiting for approval…</value><comment>compose_auth_link_waiting</comment></data>
-  <data name="ComposeAuthLinkSigningIn" xml:space="preserve"><value>Signing in…</value><comment>compose_auth_link_signing_in</comment></data>
+  <data name="TrackingWaitingForApproval" xml:space="preserve"><value>Waiting for approval…</value><comment>tracking_waiting_for_approval</comment></data>
+  <data name="AuthSigningIn" xml:space="preserve"><value>Signing in…</value><comment>auth_signing_in</comment></data>
   <data name="WindowsDownloadAdded" xml:space="preserve"><value>Added to Downloads</value><comment>windows_download_added</comment></data>
   <data name="AddonsEmptySubtitle" xml:space="preserve"><value>Add a manifest URL to start loading catalogs, metadata, streams or subtitles into Nuvio.</value><comment>addons_empty_subtitle</comment></data>
   <data name="AddonsBadgeDisabled" xml:space="preserve"><value>Disabled</value><comment>addons_badge_disabled</comment></data>

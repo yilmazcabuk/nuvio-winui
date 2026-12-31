@@ -233,7 +233,7 @@
                     </Grid>
                     <TextBlock x:Name="Status" Style="{StaticResource SecondaryBody}"
                                AutomationProperties.LiveSetting="Polite" Visibility="Collapsed"/>
-                    <Button x:Name="RetryDetails" Content="{loc:Label Key=ComposeAuthLinkTryAgain}"
+                    <Button x:Name="RetryDetails" Content="{loc:Label Key=ActionRetry}"
                             Style="{StaticResource FilterPill}" HorizontalAlignment="Left" Click="TryAgain"
                             AutomationProperties.AutomationId="RetryDetails" Visibility="Collapsed"/>
                     <StackPanel x:Name="Episodes" Spacing="14" Visibility="Collapsed">

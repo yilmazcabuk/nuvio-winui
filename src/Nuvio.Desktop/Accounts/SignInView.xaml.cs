@@ -3,7 +3,6 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Nuvio.Application.Localization;
-using Windows.ApplicationModel.DataTransfer;
 using Windows.System;
 using CredentialError = Nuvio.Application.Accounts.AccountService.CredentialError;
 
@@ -24,14 +23,12 @@ public sealed partial class SignInView : UserControl
         ValidateInput();
         Loaded += EnterSignIn;
         var mode = model.SigningUp;
-        var fields = model.ShowPasswordFields;
         var error = model.Error;
         model.PropertyChanged += (_, _) =>
         {
-            if (mode != model.SigningUp || fields != model.ShowPasswordFields)
+            if (mode != model.SigningUp)
             {
                 mode = model.SigningUp;
-                fields = model.ShowPasswordFields;
                 ValidateInput();
                 if (IsLoaded) DesktopMotion.Reveal(FormBox, offsetY: 5);
             }
@@ -80,6 +77,7 @@ public sealed partial class SignInView : UserControl
 
     private async void ChangeServer(object sender, RoutedEventArgs args) => await ChooseServerAsync();
     private async void RetryRestore(object sender, RoutedEventArgs args) => await model.RestoreAsync();
+    private async void CancelRestore(object sender, RoutedEventArgs args) => await model.StopAsync();
 
     private async Task<bool> ChooseServerAsync()
     {
@@ -88,7 +86,7 @@ public sealed partial class SignInView : UserControl
         var result = await dialog.ShowDismissibleAsync();
         if (dialog.ForgetRequested) await model.ForgetAsync();
         if (result != ContentDialogResult.Primary) return false;
-        if (previous.Length != 0 || model.ShowPasswordFields == Visibility.Collapsed)
+        if (previous.Length != 0)
         {
             Password.Password = string.Empty;
             SetPasswordVisible(false);
@@ -104,7 +102,7 @@ public sealed partial class SignInView : UserControl
         var invalid = issue != CredentialError.None;
         var message = UiStrings.Current[issue == CredentialError.RegistrationLength
             ? LabelKey.WindowsPasswordLength : LabelKey.WindowsCredentialsRequired];
-        var show = submit && invalid && model.ShowPasswordFields == Visibility.Visible;
+        var show = submit && invalid;
         Validation.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
         Validation.Text = show ? message : "";
         PasswordHint.Visibility = show && issue == CredentialError.RegistrationLength ? Visibility.Collapsed : model.SigningUp;
@@ -129,32 +127,6 @@ public sealed partial class SignInView : UserControl
         // Do not turn a pending registration into a login when the server disables sign-up.
         if (model.SigningUp != mode || !ValidateInput(submit: true)) return;
         await model.SubmitAsync(Email.Text, Password.Password);
-    }
-
-    private async void Link(object sender, RoutedEventArgs args)
-    {
-        if (model.Available && model.Server.Length == 0 && !await ChooseServerAsync()) return;
-        CopyStatus.Visibility = Visibility.Collapsed;
-        SetPasswordVisible(false);
-        if (model.Link.CanExecute(null)) await model.Link.ExecuteAsync(null);
-    }
-
-    private void CopyCode(object sender, RoutedEventArgs args)
-    {
-        if (model.LinkCode.Length == 0) return;
-        var copied = false;
-        try
-        {
-            var data = new DataPackage();
-            data.SetText(model.LinkCode);
-            copied = Clipboard.SetContentWithOptions(data, new ClipboardContentOptions
-            {
-                IsAllowedInHistory = false, IsRoamable = false
-            });
-        }
-        catch (Exception error) when (error is UnauthorizedAccessException or System.Runtime.InteropServices.COMException) { }
-        CopyStatus.Text = UiStrings.Current[copied ? LabelKey.ActionCopied : LabelKey.AuthCopyFailed];
-        CopyStatus.Visibility = Visibility.Visible;
     }
 
     private async void InputKey(object sender, KeyRoutedEventArgs args)

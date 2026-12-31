@@ -22,7 +22,6 @@
   <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>Crear cuenta</value></data>
   <data name="ComposeAuthDontHaveAccount" xml:space="preserve"><value>¿No tienes una cuenta?</value></data>
   <data name="ComposeAuthEmail" xml:space="preserve"><value>Correo electrónico</value></data>
-  <data name="ComposeAuthLinkSignIn" xml:space="preserve"><value>Iniciar sesión con enlace</value></data>
   <data name="ComposeAuthOrSeparator" xml:space="preserve"><value>o</value></data>
   <data name="ComposeAuthPassword" xml:space="preserve"><value>Contraseña</value></data>
   <data name="ComposeAuthSignIn" xml:space="preserve"><value>Iniciar sesión</value></data>
@@ -203,7 +202,6 @@
   <data name="AddonsSectionAddAddon" xml:space="preserve"><value>Añadir complemento</value></data>
   <data name="AddonsSectionInstalled" xml:space="preserve"><value>Complementos instalados</value></data>
   <data name="CollectionsEditorSaveChanges" xml:space="preserve"><value>Guardar cambios</value></data>
-  <data name="ComposeAuthLinkTryAgain" xml:space="preserve"><value>Reintentar</value></data>
   <data name="ComposePlayerEpisodes" xml:space="preserve"><value>Episodios</value></data>
   <data name="ComposeSettingsPageAddons" xml:space="preserve"><value>Complementos</value></data>
   <data name="ContinueWatchingUpNextEpisode" xml:space="preserve"><value>A continuación • T%1$d E%2$d</value></data>
@@ -454,13 +452,11 @@
   <data name="SettingsSaveHint" xml:space="preserve"><value>Pulsa «Listo» para guardar los cambios. Haz clic fuera del cuadro de diálogo para descartarlos.</value></data>
   <data name="SettingsSortTitles" xml:space="preserve"><value>Ordenar títulos</value></data>
   <data name="SettingsShowTitles" xml:space="preserve"><value>Mostrar títulos</value></data>
-  <data name="ActionCopy" xml:space="preserve"><value>Copiar</value></data>
   <data name="ActionCopied" xml:space="preserve"><value>Copiado</value></data>
-  <data name="AuthLinkInstructions" xml:space="preserve"><value>Para aprobar el inicio de sesión, introduce este código en otro dispositivo con la sesión iniciada en este servidor.</value></data>
   <data name="AuthShowPassword" xml:space="preserve"><value>Mostrar contraseña</value></data>
   <data name="AuthHidePassword" xml:space="preserve"><value>Ocultar contraseña</value></data>
   <data name="AuthSignupDisabled" xml:space="preserve"><value>El registro no está disponible en este servidor.</value></data>
-  <data name="AuthCopyFailed" xml:space="preserve"><value>Selecciona el código para copiarlo manualmente.</value></data>
+  <data name="PartyCopyFailed" xml:space="preserve"><value>Selecciona el código para copiarlo manualmente.</value></data>
   <data name="SettingsImport" xml:space="preserve"><value>Importar…</value></data>
   <data name="SettingsExport" xml:space="preserve"><value>Exportar…</value></data>
   <data name="SettingsApplyImport" xml:space="preserve"><value>Aplicar importación</value></data>
@@ -497,9 +493,8 @@
   <data name="SettingsAppearanceAmoledBlack" xml:space="preserve"><value>Negro AMOLED</value></data>
   <data name="SettingsContentDiscoveryRecentSearches" xml:space="preserve"><value>Búsquedas recientes</value></data>
   <data name="SettingsPlaybackTimeoutSeconds" xml:space="preserve"><value>%1$s s</value></data>
-  <data name="ComposeAuthLinkCreatingCode" xml:space="preserve"><value>Creando código…</value></data>
-  <data name="ComposeAuthLinkWaiting" xml:space="preserve"><value>Esperando aprobación…</value></data>
-  <data name="ComposeAuthLinkSigningIn" xml:space="preserve"><value>Iniciando sesión…</value></data>
+  <data name="TrackingWaitingForApproval" xml:space="preserve"><value>Esperando aprobación…</value></data>
+  <data name="AuthSigningIn" xml:space="preserve"><value>Iniciando sesión…</value></data>
   <data name="WindowsDownloadAdded" xml:space="preserve"><value>Añadido a Descargas</value></data>
   <data name="AddonsEmptySubtitle" xml:space="preserve"><value>Agrega una URL de manifiesto para empezar a cargar catálogos, metadatos, streams o subtítulos en Nuvio.</value></data>
   <data name="AddonsBadgeDisabled" xml:space="preserve"><value>Desactivado</value></data>

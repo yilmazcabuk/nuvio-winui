@@ -168,6 +168,6 @@ public sealed partial class PartyPanel
         }
         catch (Exception error) when (error is UnauthorizedAccessException or System.Runtime.InteropServices.COMException) { }
         if (!copied) SelectTab(SettingsTab);
-        Notify(UiStrings.Current[copied ? LabelKey.ActionCopied : LabelKey.AuthCopyFailed]);
+        Notify(UiStrings.Current[copied ? LabelKey.ActionCopied : LabelKey.PartyCopyFailed]);
     }
 }

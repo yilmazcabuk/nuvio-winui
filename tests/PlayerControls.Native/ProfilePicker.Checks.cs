@@ -6,7 +6,6 @@ using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Nuvio.Application.Accounts;
-using Nuvio.Application.Localization;
 using Nuvio.Desktop.Accounts;
 using Nuvio.Infrastructure.Accounts;
 using Nuvio.Windows.Accounts;
@@ -32,7 +31,7 @@ public sealed partial class ProfilePicker
         ProfilePicker? picker = null;
         try
         {
-            await CheckLinkAsync();
+            await CheckSignInAsync();
             account = await new AccountEntry(service).SignInAsync(
                 ct => service.LoginAsync("https://fixture.invalid", "viewer@example.invalid", "sample", false, ct),
                 remember: true, default);
@@ -118,9 +117,10 @@ public sealed partial class ProfilePicker
             await Task.Yield();
         }
 
-        async Task CheckLinkAsync()
+        async Task CheckSignInAsync()
         {
-            var model = new SignInViewModel(service, "", () => throw new InvalidOperationException(),
+            var accounts = new AccountService(new PendingRestoreGateway());
+            var model = new SignInViewModel(accounts, "", () => throw new InvalidOperationException(),
                 (_, _) => throw new InvalidOperationException());
             var view = new SignInView(model);
             window.Content = view;
@@ -166,22 +166,22 @@ public sealed partial class ProfilePicker
             Check(!model.CanSubmit, "A 129-character registration password is blocked");
             password.Password = "";
             model.ToggleMode.Execute(null);
-            await model.SelectServerAsync("https://link.invalid", false);
-            var request = model.Link.ExecuteAsync(null);
+
+            var cancel = (Button)view.FindName("CancelRestoreButton");
+            Check(cancel.Visibility == Visibility.Collapsed, "Cancel is hidden during normal sign-in");
+            var restore = model.RestoreAsync();
             try
             {
-                for (int i = 0; i < 60 && (model.LinkCode.Length == 0 || !view.IsLoaded); i++) await Task.Delay(25);
-                var code = (TextBlock)view.FindName("DeviceCode");
-                Check(model.ShowPasswordFields == Visibility.Collapsed && !model.CanSubmit &&
-                    model.ShowRegistration == Visibility.Collapsed, "Link-only server hides password and account creation");
-                Check(code.IsTextSelectionEnabled && code.Text == "135790" &&
-                    model.LinkLabel == UiStrings.Current[LabelKey.ActionCancel],
-                    "Device code is selectable and separate from Cancel");
-                DesignGallery.CheckHovers(view, "Device link", Check);
+                await Task.Yield();
+                Check(cancel.Visibility == Visibility.Visible && cancel.IsEnabled &&
+                    AutomationProperties.GetAutomationId(cancel) == "CancelRestore",
+                    "A pending saved sign-in can be cancelled");
+                ((IInvokeProvider)new ButtonAutomationPeer(cancel).GetPattern(PatternInterface.Invoke)).Invoke();
+                await restore.WaitAsync(TimeSpan.FromSeconds(5));
             }
             finally { await model.StopAsync(); }
-            await request;
-            Check(model.Available && model.LinkCode.Length == 0, "Cancelling a link clears the code and stops polling");
+            Check(model.Available && model.ShowRetry == Visibility.Visible && cancel.Visibility == Visibility.Collapsed,
+                "Cancelling restore returns to sign-in and offers a retry");
 
             async Task WaitForSubmitAsync(bool expected)
             {
@@ -262,6 +262,18 @@ public sealed partial class ProfilePicker
         }
     }
 
+    private sealed class PendingRestoreGateway : IAccountGateway
+    {
+        public async Task<IAccountConnection?> RestoreAsync(CancellationToken ct)
+        {
+            await Task.Delay(Timeout.Infinite, ct);
+            return null;
+        }
+
+        public Task<IAccountEndpoint> DiscoverAsync(string server, CancellationToken ct) => throw new InvalidOperationException();
+        public Task ForgetAsync(CancellationToken ct) => throw new InvalidOperationException();
+    }
+
     private sealed class ProfilesFixture : HttpMessageHandler
     {
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
@@ -269,13 +281,6 @@ public sealed partial class ProfilePicker
             var body = request.Content == null ? "" : await request.Content.ReadAsStringAsync(ct);
             var data = request.RequestUri!.AbsolutePath switch
             {
-                "/.well-known/nuvio" when request.RequestUri.Host == "link.invalid" => """
-                    {"service":"nuvio","version":2,"api_version":"v1","self_hosted":true,
-                     "backend_url":"https://link.invalid","capabilities":{"email_password_auth":false,"tv_login":true}}
-                    """,
-                "/v1/auth/tv-login/start" => """
-                    {"code":"135790","device_nonce":"fixture","poll_interval_seconds":30,"expires_at":"2099-01-01T00:00:00Z"}
-                    """,
                 "/.well-known/nuvio" => """
                     {"service":"nuvio","version":2,"api_version":"v1","self_hosted":true,
                      "backend_url":"https://fixture.invalid","capabilities":{"email_password_auth":true}}

@@ -23,7 +23,6 @@
   <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>Crea account</value></data>
   <data name="ComposeAuthDontHaveAccount" xml:space="preserve"><value>Non hai un account?</value></data>
   <data name="ComposeAuthEmail" xml:space="preserve"><value>Email</value></data>
-  <data name="ComposeAuthLinkSignIn" xml:space="preserve"><value>Accedi tramite link</value></data>
   <data name="ComposeAuthOrSeparator" xml:space="preserve"><value>o</value></data>
   <data name="ComposeAuthPassword" xml:space="preserve"><value>Password</value></data>
   <data name="ComposeAuthSignIn" xml:space="preserve"><value>Accedi</value></data>
@@ -219,7 +218,6 @@
   <data name="AddonsSectionAddAddon" xml:space="preserve"><value>Aggiungi Addon</value></data>
   <data name="AddonsSectionInstalled" xml:space="preserve"><value>Addon Installati</value></data>
   <data name="CollectionsEditorSaveChanges" xml:space="preserve"><value>Salva Modifiche</value></data>
-  <data name="ComposeAuthLinkTryAgain" xml:space="preserve"><value>Riprova</value></data>
   <data name="ComposePlayerEpisodes" xml:space="preserve"><value>Episodi</value></data>
   <data name="ComposeSettingsPageAddons" xml:space="preserve"><value>Addon</value></data>
   <data name="ContinueWatchingUpNextEpisode" xml:space="preserve"><value>Prossimo • S%1$d E%2$d</value></data>
@@ -454,13 +452,11 @@
   <data name="SettingsSaveHint" xml:space="preserve"><value>Seleziona «Fatto» per salvare le modifiche. Fai clic fuori dalla finestra di dialogo per annullarle.</value></data>
   <data name="SettingsSortTitles" xml:space="preserve"><value>Ordina titoli</value></data>
   <data name="SettingsShowTitles" xml:space="preserve"><value>Mostra titoli</value></data>
-  <data name="ActionCopy" xml:space="preserve"><value>Copia</value></data>
   <data name="ActionCopied" xml:space="preserve"><value>Copiato</value></data>
-  <data name="AuthLinkInstructions" xml:space="preserve"><value>Per approvare l’accesso, inserisci il codice su un altro dispositivo già connesso a questo server.</value></data>
   <data name="AuthShowPassword" xml:space="preserve"><value>Mostra password</value></data>
   <data name="AuthHidePassword" xml:space="preserve"><value>Nascondi password</value></data>
   <data name="AuthSignupDisabled" xml:space="preserve"><value>Registrazione non disponibile su questo server.</value></data>
-  <data name="AuthCopyFailed" xml:space="preserve"><value>Seleziona il codice per copiarlo manualmente.</value></data>
+  <data name="PartyCopyFailed" xml:space="preserve"><value>Seleziona il codice per copiarlo manualmente.</value></data>
   <data name="SettingsImport" xml:space="preserve"><value>Importa…</value></data>
   <data name="SettingsExport" xml:space="preserve"><value>Esporta…</value></data>
   <data name="SettingsApplyImport" xml:space="preserve"><value>Applica importazione</value></data>
@@ -497,9 +493,8 @@
   <data name="SettingsAppearanceAmoledBlack" xml:space="preserve"><value>Nero AMOLED</value></data>
   <data name="SettingsContentDiscoveryRecentSearches" xml:space="preserve"><value>Ricerche recenti</value></data>
   <data name="SettingsPlaybackTimeoutSeconds" xml:space="preserve"><value>%1$s s</value></data>
-  <data name="ComposeAuthLinkCreatingCode" xml:space="preserve"><value>Generazione del codice…</value></data>
-  <data name="ComposeAuthLinkWaiting" xml:space="preserve"><value>In attesa dell'approvazione…</value></data>
-  <data name="ComposeAuthLinkSigningIn" xml:space="preserve"><value>Accesso in corso\u2026</value></data>
+  <data name="TrackingWaitingForApproval" xml:space="preserve"><value>In attesa dell'approvazione…</value></data>
+  <data name="AuthSigningIn" xml:space="preserve"><value>Accesso in corso\u2026</value></data>
   <data name="WindowsDownloadAdded" xml:space="preserve"><value>Aggiunto ai download</value></data>
   <data name="AddonsEmptySubtitle" xml:space="preserve"><value>Aggiungi un manifest URL per iniziare a caricare cataloghi , metadata, flussi o sottotitoli dentro Nuvio.</value></data>
   <data name="AddonsBadgeDisabled" xml:space="preserve"><value>Disattivato</value></data>

@@ -41,17 +41,7 @@ public interface IAccountEndpoint
     bool IsLegacy => false;
     bool PasswordEnabled { get; }
     bool SignupEnabled { get; }
-    bool LinkEnabled { get; }
     Task<IAccountConnection> LoginAsync(string email, string password, bool signUp, CancellationToken ct);
-    Task<IDeviceLink> StartLinkAsync(CancellationToken ct);
-}
-
-public interface IDeviceLink
-{
-    string Code { get; }
-    /// <summary>Wait until the next allowed poll. An expired link fails the operation.</summary>
-    Task<bool> PollAsync(CancellationToken ct);
-    Task<IAccountConnection> ExchangeAsync(CancellationToken ct);
 }
 
 public readonly record struct PinVerification(bool Unlocked, long RetryAfterSeconds);

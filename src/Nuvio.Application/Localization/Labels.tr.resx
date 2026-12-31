@@ -25,7 +25,6 @@
   <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>Hesap oluştur</value></data>
   <data name="ComposeAuthDontHaveAccount" xml:space="preserve"><value>Hesabın yok mu?</value></data>
   <data name="ComposeAuthEmail" xml:space="preserve"><value>E-posta</value></data>
-  <data name="ComposeAuthLinkSignIn" xml:space="preserve"><value>Bağlantı ile Giriş Yap</value></data>
   <data name="ComposeAuthOrSeparator" xml:space="preserve"><value>veya</value></data>
   <data name="ComposeAuthPassword" xml:space="preserve"><value>Şifre</value></data>
   <data name="ComposeAuthSignIn" xml:space="preserve"><value>Giriş yap</value></data>
@@ -227,7 +226,6 @@
   <data name="AddonsSectionAddAddon" xml:space="preserve"><value>Eklenti ekle</value></data>
   <data name="AddonsSectionInstalled" xml:space="preserve"><value>Kurulu eklentiler</value></data>
   <data name="CollectionsEditorSaveChanges" xml:space="preserve"><value>Değişiklikleri kaydet</value></data>
-  <data name="ComposeAuthLinkTryAgain" xml:space="preserve"><value>Tekrar Dene</value></data>
   <data name="ComposePlayerEpisodes" xml:space="preserve"><value>Bölümler</value></data>
   <data name="ComposeSettingsPageAddons" xml:space="preserve"><value>Eklentiler</value></data>
   <data name="ContinueWatchingUpNextEpisode" xml:space="preserve"><value>Sıradaki • S%1$d B%2$d</value></data>
@@ -452,13 +450,11 @@
   <data name="SettingsSaveHint" xml:space="preserve"><value>Değişiklikleri kaydetmek için “Tamam”ı seçin. Değişiklikleri iptal etmek için iletişim kutusunun dışına tıklayın.</value></data>
   <data name="SettingsSortTitles" xml:space="preserve"><value>Yapımları sırala</value></data>
   <data name="SettingsShowTitles" xml:space="preserve"><value>Yapımları göster</value></data>
-  <data name="ActionCopy" xml:space="preserve"><value>Kopyala</value></data>
   <data name="ActionCopied" xml:space="preserve"><value>Kopyalandı</value></data>
-  <data name="AuthLinkInstructions" xml:space="preserve"><value>Girişi onaylamak için bu sunucuda oturum açmış başka bir cihazda bu kodu girin.</value></data>
   <data name="AuthShowPassword" xml:space="preserve"><value>Parolayı göster</value></data>
   <data name="AuthHidePassword" xml:space="preserve"><value>Parolayı gizle</value></data>
   <data name="AuthSignupDisabled" xml:space="preserve"><value>Bu sunucuda kayıt yapılamıyor.</value></data>
-  <data name="AuthCopyFailed" xml:space="preserve"><value>Kodu elle kopyalamak için seçin.</value></data>
+  <data name="PartyCopyFailed" xml:space="preserve"><value>Kodu elle kopyalamak için seçin.</value></data>
   <data name="SettingsImport" xml:space="preserve"><value>İçe aktar…</value></data>
   <data name="SettingsExport" xml:space="preserve"><value>Dışa aktar…</value></data>
   <data name="SettingsApplyImport" xml:space="preserve"><value>İçe aktarılanları uygula</value></data>
@@ -495,9 +491,8 @@
   <data name="SettingsAppearanceAmoledBlack" xml:space="preserve"><value>AMOLED siyah</value></data>
   <data name="SettingsContentDiscoveryRecentSearches" xml:space="preserve"><value>Son Aramalar</value></data>
   <data name="SettingsPlaybackTimeoutSeconds" xml:space="preserve"><value>%1$ssn</value></data>
-  <data name="ComposeAuthLinkCreatingCode" xml:space="preserve"><value>Kod oluşturuluyor…</value></data>
-  <data name="ComposeAuthLinkWaiting" xml:space="preserve"><value>Onay bekleniyor…</value></data>
-  <data name="ComposeAuthLinkSigningIn" xml:space="preserve"><value>Giriş yapılıyor…</value></data>
+  <data name="TrackingWaitingForApproval" xml:space="preserve"><value>Onay bekleniyor…</value></data>
+  <data name="AuthSigningIn" xml:space="preserve"><value>Giriş yapılıyor…</value></data>
   <data name="WindowsDownloadAdded" xml:space="preserve"><value>İndirilenlere eklendi</value></data>
   <data name="AddonsEmptySubtitle" xml:space="preserve"><value>Nuvio'ya katalog, meta veri, yayın veya altyazı yüklemeye başlamak için bir manifest URL'si ekle.</value></data>
   <data name="AddonsBadgeDisabled" xml:space="preserve"><value>Devre dışı</value></data>

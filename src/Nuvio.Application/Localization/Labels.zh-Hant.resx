@@ -23,7 +23,6 @@
   <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>建立帳戶</value></data>
   <data name="ComposeAuthDontHaveAccount" xml:space="preserve"><value>還沒有帳戶？</value></data>
   <data name="ComposeAuthEmail" xml:space="preserve"><value>電子郵件</value></data>
-  <data name="ComposeAuthLinkSignIn" xml:space="preserve"><value>使用連結登入</value></data>
   <data name="ComposeAuthOrSeparator" xml:space="preserve"><value>或</value></data>
   <data name="ComposeAuthPassword" xml:space="preserve"><value>密碼</value></data>
   <data name="ComposeAuthSignIn" xml:space="preserve"><value>登入</value></data>
@@ -219,7 +218,6 @@
   <data name="AddonsSectionAddAddon" xml:space="preserve"><value>新增附加元件</value></data>
   <data name="AddonsSectionInstalled" xml:space="preserve"><value>已安裝的附加元件</value></data>
   <data name="CollectionsEditorSaveChanges" xml:space="preserve"><value>儲存變更</value></data>
-  <data name="ComposeAuthLinkTryAgain" xml:space="preserve"><value>再試一次</value></data>
   <data name="ComposePlayerEpisodes" xml:space="preserve"><value>集數</value></data>
   <data name="ComposeSettingsPageAddons" xml:space="preserve"><value>附加元件</value></data>
   <data name="ContinueWatchingUpNextEpisode" xml:space="preserve"><value>下一集 • S%1$d E%2$d</value></data>
@@ -452,13 +450,11 @@
   <data name="SettingsSaveHint" xml:space="preserve"><value>點選「完成」即可儲存變更。按一下對話方塊外部即可捨棄變更。</value></data>
   <data name="SettingsSortTitles" xml:space="preserve"><value>排序方式</value></data>
   <data name="SettingsShowTitles" xml:space="preserve"><value>顯示內容</value></data>
-  <data name="ActionCopy" xml:space="preserve"><value>複製</value></data>
   <data name="ActionCopied" xml:space="preserve"><value>已複製</value></data>
-  <data name="AuthLinkInstructions" xml:space="preserve"><value>請在另一部已登入此伺服器的裝置輸入此代碼，核准登入。</value></data>
   <data name="AuthShowPassword" xml:space="preserve"><value>顯示密碼</value></data>
   <data name="AuthHidePassword" xml:space="preserve"><value>隱藏密碼</value></data>
   <data name="AuthSignupDisabled" xml:space="preserve"><value>此伺服器未開放註冊。</value></data>
-  <data name="AuthCopyFailed" xml:space="preserve"><value>請選取代碼並手動複製。</value></data>
+  <data name="PartyCopyFailed" xml:space="preserve"><value>請選取代碼並手動複製。</value></data>
   <data name="SettingsImport" xml:space="preserve"><value>匯入…</value></data>
   <data name="SettingsExport" xml:space="preserve"><value>匯出…</value></data>
   <data name="SettingsApplyImport" xml:space="preserve"><value>套用匯入的設定</value></data>
@@ -495,9 +491,8 @@
   <data name="SettingsAppearanceAmoledBlack" xml:space="preserve"><value>AMOLED 純黑</value></data>
   <data name="SettingsContentDiscoveryRecentSearches" xml:space="preserve"><value>最近搜尋</value></data>
   <data name="SettingsPlaybackTimeoutSeconds" xml:space="preserve"><value>%1$s 秒</value></data>
-  <data name="ComposeAuthLinkCreatingCode" xml:space="preserve"><value>正在建立代碼…</value></data>
-  <data name="ComposeAuthLinkWaiting" xml:space="preserve"><value>等待核准…</value></data>
-  <data name="ComposeAuthLinkSigningIn" xml:space="preserve"><value>登入中…</value></data>
+  <data name="TrackingWaitingForApproval" xml:space="preserve"><value>等待核准…</value></data>
+  <data name="AuthSigningIn" xml:space="preserve"><value>登入中…</value></data>
   <data name="WindowsDownloadAdded" xml:space="preserve"><value>已加入下載</value></data>
   <data name="AddonsEmptySubtitle" xml:space="preserve"><value>新增 manifest URL，開始將目錄、中繼資料、串流或字幕載入 Nuvio。</value></data>
   <data name="AddonsBadgeDisabled" xml:space="preserve"><value>已停用</value></data>

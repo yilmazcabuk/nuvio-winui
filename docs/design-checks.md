@@ -27,7 +27,7 @@ Use the [native host](../tests/PlayerControls.Native/Controls.targets) built bel
 | 11 | Settings | Jumping to a group focuses a field. Narrowing the window keeps that group visible. Clearing a search restores the previous group. Windows and update links preserve the draft, query and focus on return. |
 | 12 | Seek | Automation exposes seconds and a formatted elapsed and total time. |
 | 13 | Color | Accent, selection, secondary and muted labels meet 4.5∶1 in every palette. |
-| 14 | Link sign-in | The code has a copy action independent of Cancel, and the server can be changed. |
+| 14 | Sign-in | Cancel appears while restoring a saved session. Cancelling returns to the email and password form with Retry available. |
 | 15 | Validation | A rejected PIN, invalid port or invalid file index leaves the form open with the draft intact. |
 | 16 | Search scope | Local results include loaded tracking and folder items. Provider status is separate. |
 | 17 | Library | An empty filtered view offers a way to show all saved titles. |

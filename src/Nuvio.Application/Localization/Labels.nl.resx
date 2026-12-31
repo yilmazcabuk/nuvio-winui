@@ -22,7 +22,6 @@
   <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>Account aanmaken</value></data>
   <data name="ComposeAuthDontHaveAccount" xml:space="preserve"><value>Heb je nog geen account?</value></data>
   <data name="ComposeAuthEmail" xml:space="preserve"><value>E-mail</value></data>
-  <data name="ComposeAuthLinkSignIn" xml:space="preserve"><value>Inloggen met link</value></data>
   <data name="ComposeAuthOrSeparator" xml:space="preserve"><value>of</value></data>
   <data name="ComposeAuthPassword" xml:space="preserve"><value>Wachtwoord</value></data>
   <data name="ComposeAuthSignIn" xml:space="preserve"><value>Inloggen</value></data>
@@ -190,7 +189,6 @@
   <data name="AddonsSectionAddAddon" xml:space="preserve"><value>Add-on toevoegen</value></data>
   <data name="AddonsSectionInstalled" xml:space="preserve"><value>Geïnstalleerde Add-ons</value></data>
   <data name="CollectionsEditorSaveChanges" xml:space="preserve"><value>Wijzigingen opslaan</value></data>
-  <data name="ComposeAuthLinkTryAgain" xml:space="preserve"><value>Opnieuw proberen</value></data>
   <data name="ComposePlayerEpisodes" xml:space="preserve"><value>Afleveringen</value></data>
   <data name="ComposeSettingsPageAddons" xml:space="preserve"><value>Add-ons</value></data>
   <data name="ContinueWatchingUpNextEpisode" xml:space="preserve"><value>Volgende • S%1$d E%2$d</value></data>
@@ -452,13 +450,11 @@
   <data name="SettingsSaveHint" xml:space="preserve"><value>Met ‘Gereed’ sla je de wijzigingen op. Klik buiten het dialoogvenster om ze te verwerpen.</value></data>
   <data name="SettingsSortTitles" xml:space="preserve"><value>Titels sorteren</value></data>
   <data name="SettingsShowTitles" xml:space="preserve"><value>Titels weergeven</value></data>
-  <data name="ActionCopy" xml:space="preserve"><value>Kopiëren</value></data>
   <data name="ActionCopied" xml:space="preserve"><value>Gekopieerd</value></data>
-  <data name="AuthLinkInstructions" xml:space="preserve"><value>Voer deze code in op een ander apparaat dat bij deze server is aangemeld om het aanmelden goed te keuren.</value></data>
   <data name="AuthShowPassword" xml:space="preserve"><value>Wachtwoord tonen</value></data>
   <data name="AuthHidePassword" xml:space="preserve"><value>Wachtwoord verbergen</value></data>
   <data name="AuthSignupDisabled" xml:space="preserve"><value>Registreren is niet beschikbaar op deze server.</value></data>
-  <data name="AuthCopyFailed" xml:space="preserve"><value>Selecteer de code om deze handmatig te kopiëren.</value></data>
+  <data name="PartyCopyFailed" xml:space="preserve"><value>Selecteer de code om deze handmatig te kopiëren.</value></data>
   <data name="SettingsImport" xml:space="preserve"><value>Importeren…</value></data>
   <data name="SettingsExport" xml:space="preserve"><value>Exporteren…</value></data>
   <data name="SettingsApplyImport" xml:space="preserve"><value>Import toepassen</value></data>
@@ -495,9 +491,8 @@
   <data name="SettingsAppearanceAmoledBlack" xml:space="preserve"><value>AMOLED-zwart</value></data>
   <data name="SettingsContentDiscoveryRecentSearches" xml:space="preserve"><value>Recente zoekopdrachten</value></data>
   <data name="SettingsPlaybackTimeoutSeconds" xml:space="preserve"><value>%1$s s</value></data>
-  <data name="ComposeAuthLinkCreatingCode" xml:space="preserve"><value>Code aanmaken...</value></data>
-  <data name="ComposeAuthLinkWaiting" xml:space="preserve"><value>Wachten op goedkeuring...</value></data>
-  <data name="ComposeAuthLinkSigningIn" xml:space="preserve"><value>Bezig met inloggen...</value></data>
+  <data name="TrackingWaitingForApproval" xml:space="preserve"><value>Wachten op goedkeuring...</value></data>
+  <data name="AuthSigningIn" xml:space="preserve"><value>Bezig met inloggen...</value></data>
   <data name="WindowsDownloadAdded" xml:space="preserve"><value>Toegevoegd aan downloads</value></data>
   <data name="AddonsEmptySubtitle" xml:space="preserve"><value>Voeg een manifest-URL toe om catalogi, metadata, streams of ondertitels in Nuvio te laden.</value></data>
   <data name="AddonsBadgeDisabled" xml:space="preserve"><value>Uitgeschakeld</value></data>

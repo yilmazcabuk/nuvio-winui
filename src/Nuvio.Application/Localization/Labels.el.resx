@@ -23,7 +23,6 @@
   <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>Δημιουργία λογαριασμού</value></data>
   <data name="ComposeAuthDontHaveAccount" xml:space="preserve"><value>Δεν έχετε λογαριασμό;</value></data>
   <data name="ComposeAuthEmail" xml:space="preserve"><value>Ηλεκτρονικό ταχυδρομείο</value></data>
-  <data name="ComposeAuthLinkSignIn" xml:space="preserve"><value>Σύνδεση με σύνδεσμο</value></data>
   <data name="ComposeAuthOrSeparator" xml:space="preserve"><value>ή</value></data>
   <data name="ComposeAuthPassword" xml:space="preserve"><value>Κωδικός</value></data>
   <data name="ComposeAuthSignIn" xml:space="preserve"><value>Σύνδεση</value></data>
@@ -219,7 +218,6 @@
   <data name="AddonsSectionAddAddon" xml:space="preserve"><value>Προσθήκη πρόσθετου</value></data>
   <data name="AddonsSectionInstalled" xml:space="preserve"><value>Εγκατεστημένα πρόσθετα</value></data>
   <data name="CollectionsEditorSaveChanges" xml:space="preserve"><value>Αποθήκευση αλλαγών</value></data>
-  <data name="ComposeAuthLinkTryAgain" xml:space="preserve"><value>Δοκιμάστε ξανά</value></data>
   <data name="ComposePlayerEpisodes" xml:space="preserve"><value>Επεισόδια</value></data>
   <data name="ComposeSettingsPageAddons" xml:space="preserve"><value>Πρόσθετα</value></data>
   <data name="ContinueWatchingUpNextEpisode" xml:space="preserve"><value>Επόμενο • S%1$d E%2$d</value></data>
@@ -452,13 +450,11 @@
   <data name="SettingsSaveHint" xml:space="preserve"><value>Επιλέξτε «Τέλος» για να αποθηκεύσετε τις αλλαγές. Κάντε κλικ έξω από το πλαίσιο διαλόγου για να τις απορρίψετε.</value></data>
   <data name="SettingsSortTitles" xml:space="preserve"><value>Ταξινόμηση τίτλων</value></data>
   <data name="SettingsShowTitles" xml:space="preserve"><value>Εμφάνιση τίτλων</value></data>
-  <data name="ActionCopy" xml:space="preserve"><value>Αντιγραφή</value></data>
   <data name="ActionCopied" xml:space="preserve"><value>Αντιγράφηκε</value></data>
-  <data name="AuthLinkInstructions" xml:space="preserve"><value>Για έγκριση της σύνδεσης, εισαγάγετε αυτόν τον κωδικό σε άλλη συσκευή που είναι ήδη συνδεδεμένη σε αυτόν τον διακομιστή.</value></data>
   <data name="AuthShowPassword" xml:space="preserve"><value>Εμφάνιση κωδικού πρόσβασης</value></data>
   <data name="AuthHidePassword" xml:space="preserve"><value>Απόκρυψη κωδικού πρόσβασης</value></data>
   <data name="AuthSignupDisabled" xml:space="preserve"><value>Η εγγραφή δεν είναι διαθέσιμη σε αυτόν τον διακομιστή.</value></data>
-  <data name="AuthCopyFailed" xml:space="preserve"><value>Επιλέξτε τον κωδικό για να τον αντιγράψετε χειροκίνητα.</value></data>
+  <data name="PartyCopyFailed" xml:space="preserve"><value>Επιλέξτε τον κωδικό για να τον αντιγράψετε χειροκίνητα.</value></data>
   <data name="SettingsImport" xml:space="preserve"><value>Εισαγωγή…</value></data>
   <data name="SettingsExport" xml:space="preserve"><value>Εξαγωγή…</value></data>
   <data name="SettingsApplyImport" xml:space="preserve"><value>Εφαρμογή εισαγωγής</value></data>
@@ -495,9 +491,8 @@
   <data name="SettingsAppearanceAmoledBlack" xml:space="preserve"><value>AMOLED Μαύρο</value></data>
   <data name="SettingsContentDiscoveryRecentSearches" xml:space="preserve"><value>Πρόσφατες αναζητήσεις</value></data>
   <data name="SettingsPlaybackTimeoutSeconds" xml:space="preserve"><value>%1$s δευτ.</value></data>
-  <data name="ComposeAuthLinkCreatingCode" xml:space="preserve"><value>Δημιουργία κωδικού…</value></data>
-  <data name="ComposeAuthLinkWaiting" xml:space="preserve"><value>Αναμονή έγκρισης…</value></data>
-  <data name="ComposeAuthLinkSigningIn" xml:space="preserve"><value>Γίνεται σύνδεση…</value></data>
+  <data name="TrackingWaitingForApproval" xml:space="preserve"><value>Αναμονή έγκρισης…</value></data>
+  <data name="AuthSigningIn" xml:space="preserve"><value>Γίνεται σύνδεση…</value></data>
   <data name="WindowsDownloadAdded" xml:space="preserve"><value>Προστέθηκε στις λήψεις</value></data>
   <data name="AddonsEmptySubtitle" xml:space="preserve"><value>Προσθέστε μια διεύθυνση URL του μανιφέστου για να ξεκινήσετε τη φόρτωση καταλόγων, μεταδεδομένων, ροών ή υποτίτλων στο Nuvio.</value></data>
   <data name="AddonsBadgeDisabled" xml:space="preserve"><value>Απενεργοποιημένο</value></data>

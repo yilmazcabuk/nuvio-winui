@@ -22,7 +22,6 @@
   <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>கணக்கை உருவாக்கு</value></data>
   <data name="ComposeAuthDontHaveAccount" xml:space="preserve"><value>கணக்கு இல்லையா?</value></data>
   <data name="ComposeAuthEmail" xml:space="preserve"><value>மின்னஞ்சல்</value></data>
-  <data name="ComposeAuthLinkSignIn" xml:space="preserve"><value>இணைப்பு மூலம் உள்நுழைக</value></data>
   <data name="ComposeAuthOrSeparator" xml:space="preserve"><value>அல்லது</value></data>
   <data name="ComposeAuthPassword" xml:space="preserve"><value>கடவுச்சொல்</value></data>
   <data name="ComposeAuthSignIn" xml:space="preserve"><value>உள்நுழைக</value></data>
@@ -187,7 +186,6 @@
   <data name="AddonsSectionAddAddon" xml:space="preserve"><value>துணைநிரலைச் சேர்</value></data>
   <data name="AddonsSectionInstalled" xml:space="preserve"><value>நிறுவப்பட்ட துணைநிரல்கள்</value></data>
   <data name="CollectionsEditorSaveChanges" xml:space="preserve"><value>மாற்றங்களைச் சேமி</value></data>
-  <data name="ComposeAuthLinkTryAgain" xml:space="preserve"><value>மீண்டும் முயற்சி</value></data>
   <data name="ComposePlayerEpisodes" xml:space="preserve"><value>எபிசோடுகள்</value></data>
   <data name="ComposeSettingsPageAddons" xml:space="preserve"><value>துணைநிரல்கள்</value></data>
   <data name="ContinueWatchingUpNextEpisode" xml:space="preserve"><value>அடுத்து • சீ.%1$d எபி.%2$d</value></data>
@@ -452,13 +450,11 @@
   <data name="SettingsSaveHint" xml:space="preserve"><value>மாற்றங்களைச் சேமிக்க “முடிந்தது” என்பதைத் தேர்ந்தெடுக்கவும். மாற்றங்களை நிராகரிக்கச் உரையாடல் பெட்டிக்கு வெளியே கிளிக் செய்யவும்.</value></data>
   <data name="SettingsSortTitles" xml:space="preserve"><value>தலைப்புகளை வரிசைப்படுத்து</value></data>
   <data name="SettingsShowTitles" xml:space="preserve"><value>தலைப்புகளைக் காட்டு</value></data>
-  <data name="ActionCopy" xml:space="preserve"><value>நகலெடு</value></data>
   <data name="ActionCopied" xml:space="preserve"><value>நகலெடுக்கப்பட்டது</value></data>
-  <data name="AuthLinkInstructions" xml:space="preserve"><value>உள்நுழைவை அங்கீகரிக்க, இந்தச் சேவையகத்தில் உள்நுழைந்துள்ள மற்றொரு சாதனத்தில் இந்தக் குறியீட்டை உள்ளிடவும்.</value></data>
   <data name="AuthShowPassword" xml:space="preserve"><value>கடவுச்சொல்லைக் காட்டு</value></data>
   <data name="AuthHidePassword" xml:space="preserve"><value>கடவுச்சொல்லை மறை</value></data>
   <data name="AuthSignupDisabled" xml:space="preserve"><value>இந்தச் சேவையகத்தில் பதிவு செய்ய இயலாது.</value></data>
-  <data name="AuthCopyFailed" xml:space="preserve"><value>குறியீட்டைத் தேர்ந்தெடுத்து நீங்களே நகலெடுக்கவும்.</value></data>
+  <data name="PartyCopyFailed" xml:space="preserve"><value>குறியீட்டைத் தேர்ந்தெடுத்து நீங்களே நகலெடுக்கவும்.</value></data>
   <data name="SettingsImport" xml:space="preserve"><value>இறக்குமதி…</value></data>
   <data name="SettingsExport" xml:space="preserve"><value>ஏற்றுமதி…</value></data>
   <data name="SettingsApplyImport" xml:space="preserve"><value>இறக்குமதியைப் பயன்படுத்து</value></data>
@@ -495,9 +491,8 @@
   <data name="SettingsAppearanceAmoledBlack" xml:space="preserve"><value>AMOLED கருப்பு</value></data>
   <data name="SettingsContentDiscoveryRecentSearches" xml:space="preserve"><value>சமீபத்திய தேடல்கள்</value></data>
   <data name="SettingsPlaybackTimeoutSeconds" xml:space="preserve"><value>%1$s வி</value></data>
-  <data name="ComposeAuthLinkCreatingCode" xml:space="preserve"><value>குறியீட்டை உருவாக்குகிறது…</value></data>
-  <data name="ComposeAuthLinkWaiting" xml:space="preserve"><value>அனுமதிக்காகக் காத்திருக்கிறது…</value></data>
-  <data name="ComposeAuthLinkSigningIn" xml:space="preserve"><value>உள்நுழைகிறது…</value></data>
+  <data name="TrackingWaitingForApproval" xml:space="preserve"><value>அனுமதிக்காகக் காத்திருக்கிறது…</value></data>
+  <data name="AuthSigningIn" xml:space="preserve"><value>உள்நுழைகிறது…</value></data>
   <data name="WindowsDownloadAdded" xml:space="preserve"><value>பதிவிறக்கங்களில் சேர்க்கப்பட்டது</value></data>
   <data name="AddonsEmptySubtitle" xml:space="preserve"><value>Nuvio-வில் பட்டியல்கள், மெட்டாடேட்டா, ஸ்ட்ரீம்கள் அல்லது வசன வரிகளை ஏற்ற, manifest URL-ஐச் சேர்க்கவும்.</value></data>
   <data name="AddonsBadgeDisabled" xml:space="preserve"><value>முடக்கப்பட்டது</value></data>

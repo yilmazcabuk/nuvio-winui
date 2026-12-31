@@ -55,7 +55,7 @@ public sealed partial class NativeAccountTests
         else
         {
             var endpoint = await gateway.DiscoverAsync(Server, default);
-            Assert.False(endpoint.LinkEnabled);
+            Assert.True(endpoint.PasswordEnabled);
             Assert.False(endpoint.SignupEnabled);
             handler.Reply(Tokens);
             await endpoint.LoginAsync("email", "pw", false, default);

@@ -22,7 +22,6 @@
   <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>إنشاء حساب</value></data>
   <data name="ComposeAuthDontHaveAccount" xml:space="preserve"><value>ليس لديك حساب؟</value></data>
   <data name="ComposeAuthEmail" xml:space="preserve"><value>البريد الإلكتروني</value></data>
-  <data name="ComposeAuthLinkSignIn" xml:space="preserve"><value>تسجيل الدخول عبر الرابط</value></data>
   <data name="ComposeAuthOrSeparator" xml:space="preserve"><value>أو</value></data>
   <data name="ComposeAuthPassword" xml:space="preserve"><value>كلمة المرور</value></data>
   <data name="ComposeAuthSignIn" xml:space="preserve"><value>تسجيل الدخول</value></data>
@@ -190,7 +189,6 @@
   <data name="AddonsSectionAddAddon" xml:space="preserve"><value>إضافة جديدة</value></data>
   <data name="AddonsSectionInstalled" xml:space="preserve"><value>الإضافات المثبتة</value></data>
   <data name="CollectionsEditorSaveChanges" xml:space="preserve"><value>حفظ التغييرات</value></data>
-  <data name="ComposeAuthLinkTryAgain" xml:space="preserve"><value>حاول مرة أخرى</value></data>
   <data name="ComposePlayerEpisodes" xml:space="preserve"><value>الحلقات</value></data>
   <data name="ComposeSettingsPageAddons" xml:space="preserve"><value>الإضافات</value></data>
   <data name="ContinueWatchingUpNextEpisode" xml:space="preserve"><value>التالي • S%1$d E%2$d</value></data>
@@ -460,13 +458,11 @@
   <data name="SettingsSaveHint" xml:space="preserve"><value>اختر «تم» لحفظ التغييرات. انقر خارج مربع الحوار لتجاهل التغييرات.</value></data>
   <data name="SettingsSortTitles" xml:space="preserve"><value>ترتيب العناوين</value></data>
   <data name="SettingsShowTitles" xml:space="preserve"><value>عرض العناوين</value></data>
-  <data name="ActionCopy" xml:space="preserve"><value>نسخ</value></data>
   <data name="ActionCopied" xml:space="preserve"><value>تم النسخ</value></data>
-  <data name="AuthLinkInstructions" xml:space="preserve"><value>للموافقة على تسجيل الدخول، أدخل هذا الرمز على جهاز آخر مسجّل دخوله إلى هذا الخادم.</value></data>
   <data name="AuthShowPassword" xml:space="preserve"><value>إظهار كلمة المرور</value></data>
   <data name="AuthHidePassword" xml:space="preserve"><value>إخفاء كلمة المرور</value></data>
   <data name="AuthSignupDisabled" xml:space="preserve"><value>التسجيل غير متاح على هذا الخادم.</value></data>
-  <data name="AuthCopyFailed" xml:space="preserve"><value>حدّد الرمز لنسخه يدويًا.</value></data>
+  <data name="PartyCopyFailed" xml:space="preserve"><value>حدّد الرمز لنسخه يدويًا.</value></data>
   <data name="SettingsImport" xml:space="preserve"><value>استيراد…</value></data>
   <data name="SettingsExport" xml:space="preserve"><value>تصدير…</value></data>
   <data name="SettingsApplyImport" xml:space="preserve"><value>تطبيق الاستيراد</value></data>
@@ -503,9 +499,8 @@
   <data name="SettingsAppearanceAmoledBlack" xml:space="preserve"><value>أسود AMOLED</value></data>
   <data name="SettingsContentDiscoveryRecentSearches" xml:space="preserve"><value>عمليات البحث الأخيرة</value></data>
   <data name="SettingsPlaybackTimeoutSeconds" xml:space="preserve"><value>%1$s ث</value></data>
-  <data name="ComposeAuthLinkCreatingCode" xml:space="preserve"><value>جارٍ إنشاء الرمز…</value></data>
-  <data name="ComposeAuthLinkWaiting" xml:space="preserve"><value>في انتظار الموافقة…</value></data>
-  <data name="ComposeAuthLinkSigningIn" xml:space="preserve"><value>جارٍ تسجيل الدخول…</value></data>
+  <data name="TrackingWaitingForApproval" xml:space="preserve"><value>في انتظار الموافقة…</value></data>
+  <data name="AuthSigningIn" xml:space="preserve"><value>جارٍ تسجيل الدخول…</value></data>
   <data name="WindowsDownloadAdded" xml:space="preserve"><value>تمت الإضافة إلى التنزيلات</value></data>
   <data name="AddonsEmptySubtitle" xml:space="preserve"><value>أضف رابط Manifest لبدء تحميل الكتالوجات والبيانات الوصفية ومصادر البث أو الترجمات إلى Nuvio.</value></data>
   <data name="AddonsBadgeDisabled" xml:space="preserve"><value>معطل</value></data>

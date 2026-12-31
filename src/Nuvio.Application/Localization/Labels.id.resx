@@ -296,7 +296,6 @@
   <data name="ActionExitFullscreen" xml:space="preserve"><value>Keluar dari layar penuh</value></data>
   <data name="ActionFullscreen" xml:space="preserve"><value>Layar penuh</value></data>
   <data name="CalendarTitle" xml:space="preserve"><value>Kalender</value></data>
-  <data name="ComposeAuthLinkSignIn" xml:space="preserve"><value>Masuk dengan tautan</value></data>
   <data name="ComposePlayerChapterRemaining" xml:space="preserve"><value>Tersisa %1$s</value></data>
   <data name="ComposePlayerChapters" xml:space="preserve"><value>Bab</value></data>
   <data name="ComposePlayerMute" xml:space="preserve"><value>Bisukan</value></data>
@@ -372,7 +371,6 @@
   <data name="UpdatesNoReleaseNotes" xml:space="preserve"><value>Catatan rilis tidak tersedia.</value></data>
   <data name="UpdatesWaitingForStable" xml:space="preserve"><value>Anda akan menerima rilis stabil berikutnya saat tersedia</value></data>
   <data name="UsenetRankingDiscard" xml:space="preserve"><value>Buang perubahan</value></data>
-  <data name="ComposeAuthLinkTryAgain" xml:space="preserve"><value>Coba lagi</value></data>
   <data name="LibraryCreateListAction" xml:space="preserve"><value>Buat</value></data>
   <data name="ProfileBackgroundCustom" xml:space="preserve"><value>Kustom</value></data>
   <data name="ProfileBackgroundNormal" xml:space="preserve"><value>Normal</value></data>
@@ -450,13 +448,11 @@
   <data name="SettingsSaveHint" xml:space="preserve"><value>Pilih “Selesai” untuk menyimpan perubahan. Klik di luar kotak dialog untuk membatalkannya.</value></data>
   <data name="SettingsSortTitles" xml:space="preserve"><value>Urutkan judul</value></data>
   <data name="SettingsShowTitles" xml:space="preserve"><value>Tampilkan judul</value></data>
-  <data name="ActionCopy" xml:space="preserve"><value>Salin</value></data>
   <data name="ActionCopied" xml:space="preserve"><value>Disalin</value></data>
-  <data name="AuthLinkInstructions" xml:space="preserve"><value>Untuk menyetujui proses masuk, masukkan kode ini di perangkat lain yang sudah masuk ke server ini.</value></data>
   <data name="AuthShowPassword" xml:space="preserve"><value>Tampilkan kata sandi</value></data>
   <data name="AuthHidePassword" xml:space="preserve"><value>Sembunyikan kata sandi</value></data>
   <data name="AuthSignupDisabled" xml:space="preserve"><value>Pendaftaran tidak tersedia di server ini.</value></data>
-  <data name="AuthCopyFailed" xml:space="preserve"><value>Pilih kode untuk menyalinnya secara manual.</value></data>
+  <data name="PartyCopyFailed" xml:space="preserve"><value>Pilih kode untuk menyalinnya secara manual.</value></data>
   <data name="SettingsImport" xml:space="preserve"><value>Impor…</value></data>
   <data name="SettingsExport" xml:space="preserve"><value>Ekspor…</value></data>
   <data name="SettingsApplyImport" xml:space="preserve"><value>Terapkan hasil impor</value></data>
@@ -493,9 +489,8 @@
   <data name="SettingsAppearanceAmoledBlack" xml:space="preserve"><value>Hitam AMOLED</value></data>
   <data name="SettingsContentDiscoveryRecentSearches" xml:space="preserve"><value>Pencarian terbaru</value></data>
   <data name="SettingsPlaybackTimeoutSeconds" xml:space="preserve"><value>%1$sd</value></data>
-  <data name="ComposeAuthLinkCreatingCode" xml:space="preserve"><value>Membuat kode…</value></data>
-  <data name="ComposeAuthLinkWaiting" xml:space="preserve"><value>Menunggu persetujuan…</value></data>
-  <data name="ComposeAuthLinkSigningIn" xml:space="preserve"><value>Sedang masuk…</value></data>
+  <data name="TrackingWaitingForApproval" xml:space="preserve"><value>Menunggu persetujuan…</value></data>
+  <data name="AuthSigningIn" xml:space="preserve"><value>Sedang masuk…</value></data>
   <data name="WindowsDownloadAdded" xml:space="preserve"><value>Ditambahkan ke Unduhan</value></data>
   <data name="AddonsEmptySubtitle" xml:space="preserve"><value>Tambahkan URL manifes untuk mulai memuat katalog, metadata, streaming, atau subtitle ke Nuvio.</value></data>
   <data name="AddonsBadgeDisabled" xml:space="preserve"><value>Tidak Aktif</value></data>

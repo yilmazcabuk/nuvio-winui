@@ -24,7 +24,6 @@
   <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>Создать учетную запись</value></data>
   <data name="ComposeAuthDontHaveAccount" xml:space="preserve"><value>У вас нет учетной записи?</value></data>
   <data name="ComposeAuthEmail" xml:space="preserve"><value>Эл. почта</value></data>
-  <data name="ComposeAuthLinkSignIn" xml:space="preserve"><value>Войти по ссылке</value></data>
   <data name="ComposeAuthOrSeparator" xml:space="preserve"><value>or</value></data>
   <data name="ComposeAuthPassword" xml:space="preserve"><value>Пароль</value></data>
   <data name="ComposeAuthSignIn" xml:space="preserve"><value>Войти</value></data>
@@ -173,7 +172,6 @@
   <data name="AddonsSectionAddAddon" xml:space="preserve"><value>Добавить аддон</value></data>
   <data name="AddonsSectionInstalled" xml:space="preserve"><value>Установленные дополнения</value></data>
   <data name="CollectionsEditorSaveChanges" xml:space="preserve"><value>Сохранить изменения</value></data>
-  <data name="ComposeAuthLinkTryAgain" xml:space="preserve"><value>Попробуйте еще раз</value></data>
   <data name="ComposePlayerEpisodes" xml:space="preserve"><value>Эпизоды</value></data>
   <data name="ComposeSettingsPageAddons" xml:space="preserve"><value>Аддоны</value></data>
   <data name="ContinueWatchingUpNextEpisode" xml:space="preserve"><value>Далее • S%1$d E%2$d</value></data>
@@ -456,13 +454,11 @@
   <data name="SettingsSaveHint" xml:space="preserve"><value>Нажмите «Готово», чтобы сохранить изменения. Чтобы отменить их, нажмите за пределами диалогового окна.</value></data>
   <data name="SettingsSortTitles" xml:space="preserve"><value>Сортировать названия</value></data>
   <data name="SettingsShowTitles" xml:space="preserve"><value>Показать названия</value></data>
-  <data name="ActionCopy" xml:space="preserve"><value>Копировать</value></data>
   <data name="ActionCopied" xml:space="preserve"><value>Скопировано</value></data>
-  <data name="AuthLinkInstructions" xml:space="preserve"><value>Для подтверждения входа введите этот код на другом устройстве, где вы уже вошли в учётную запись на этом сервере.</value></data>
   <data name="AuthShowPassword" xml:space="preserve"><value>Показать пароль</value></data>
   <data name="AuthHidePassword" xml:space="preserve"><value>Скрыть пароль</value></data>
   <data name="AuthSignupDisabled" xml:space="preserve"><value>На этом сервере регистрация недоступна.</value></data>
-  <data name="AuthCopyFailed" xml:space="preserve"><value>Выделите код, чтобы скопировать его вручную.</value></data>
+  <data name="PartyCopyFailed" xml:space="preserve"><value>Выделите код, чтобы скопировать его вручную.</value></data>
   <data name="SettingsImport" xml:space="preserve"><value>Импорт…</value></data>
   <data name="SettingsExport" xml:space="preserve"><value>Экспорт…</value></data>
   <data name="SettingsApplyImport" xml:space="preserve"><value>Применить импорт</value></data>
@@ -499,9 +495,8 @@
   <data name="SettingsAppearanceAmoledBlack" xml:space="preserve"><value>AMOLED Черный</value></data>
   <data name="SettingsContentDiscoveryRecentSearches" xml:space="preserve"><value>Недавние запросы</value></data>
   <data name="SettingsPlaybackTimeoutSeconds" xml:space="preserve"><value>%1$s с</value></data>
-  <data name="ComposeAuthLinkCreatingCode" xml:space="preserve"><value>Создание кода…</value></data>
-  <data name="ComposeAuthLinkWaiting" xml:space="preserve"><value>Ожидание одобрения…</value></data>
-  <data name="ComposeAuthLinkSigningIn" xml:space="preserve"><value>Вход в систему…</value></data>
+  <data name="TrackingWaitingForApproval" xml:space="preserve"><value>Ожидание одобрения…</value></data>
+  <data name="AuthSigningIn" xml:space="preserve"><value>Вход в систему…</value></data>
   <data name="WindowsDownloadAdded" xml:space="preserve"><value>Добавлено в загрузки</value></data>
   <data name="AddonsEmptySubtitle" xml:space="preserve"><value>Добавьте манифест URL, чтобы начать загрузку каталогов, метаданных, потоков или субтитров в Nuvio.</value></data>
   <data name="AddonsBadgeDisabled" xml:space="preserve"><value>Отключено</value></data>

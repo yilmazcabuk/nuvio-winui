@@ -115,25 +115,11 @@ public sealed partial class AccountService(IAccountGateway gateway)
         if (problem == CredentialError.RegistrationLength)
             throw new AccountException("Use a password between 8 and 128 characters.");
 
-        var endpoint = await gateway.DiscoverAsync(server, ct).ConfigureAwait(false);
+        var endpoint = await DiscoverForSignInAsync(server, ct).ConfigureAwait(false);
         selection?.Verify(endpoint);
-        if (!endpoint.PasswordEnabled) throw new AccountException("Password sign-in is unavailable on this server.");
         if (signUp && !endpoint.SignupEnabled) throw new AccountException("Sign-up is disabled on this server.");
         var account = await endpoint.LoginAsync(email.Trim(), password, signUp, ct).ConfigureAwait(false);
         return new Session(account);
-    }
-
-    public async Task<IAccountSession> LinkAsync(
-        string server, IProgress<string> code, CancellationToken ct = default, SignInServer? selection = null)
-    {
-        var endpoint = await gateway.DiscoverAsync(server, ct).ConfigureAwait(false);
-        selection?.Verify(endpoint);
-        if (!endpoint.LinkEnabled) throw new AccountException("Device linking is disabled on this server.");
-        var link = await endpoint.StartLinkAsync(ct).ConfigureAwait(false);
-        code.Report(link.Code);
-        while (!await link.PollAsync(ct).ConfigureAwait(false)) ct.ThrowIfCancellationRequested();
-        ct.ThrowIfCancellationRequested();
-        return new Session(await link.ExchangeAsync(ct).ConfigureAwait(false));
     }
 
     private static Session Active(IAccountSession account) =>

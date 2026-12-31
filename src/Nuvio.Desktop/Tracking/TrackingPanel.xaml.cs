@@ -244,7 +244,7 @@ public sealed partial class TrackingPanel : UserControl
             await service.ConnectAsync(provider, id, secret, (code, url) => DispatcherQueue.TryEnqueue(() =>
             {
                 if (!ct.IsCancellationRequested && operation != null)
-                    NoticeText($"{UiStrings.Current[LabelKey.SettingsDebridDeviceAuthInstructions]}\n\u2066{url}\u2069\n\u2066{code}\u2069\n{UiStrings.Current[LabelKey.ComposeAuthLinkWaiting]}");
+                    NoticeText($"{UiStrings.Current[LabelKey.SettingsDebridDeviceAuthInstructions]}\n\u2066{url}\u2069\n\u2066{code}\u2069\n{UiStrings.Current[LabelKey.TrackingWaitingForApproval]}");
             }), ct);
             await service.RefreshAsync(provider, ct);
         });

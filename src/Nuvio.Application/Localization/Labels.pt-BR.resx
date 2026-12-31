@@ -23,7 +23,6 @@
   <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>Criar conta</value></data>
   <data name="ComposeAuthDontHaveAccount" xml:space="preserve"><value>Não tem uma conta?</value></data>
   <data name="ComposeAuthEmail" xml:space="preserve"><value>E-mail</value></data>
-  <data name="ComposeAuthLinkSignIn" xml:space="preserve"><value>Entrar com link</value></data>
   <data name="ComposeAuthOrSeparator" xml:space="preserve"><value>ou</value></data>
   <data name="ComposeAuthPassword" xml:space="preserve"><value>Senha</value></data>
   <data name="ComposeAuthSignIn" xml:space="preserve"><value>Entrar</value></data>
@@ -220,7 +219,6 @@
   <data name="AddonsSectionAddAddon" xml:space="preserve"><value>Adicionar addon</value></data>
   <data name="AddonsSectionInstalled" xml:space="preserve"><value>Addons instalados</value></data>
   <data name="CollectionsEditorSaveChanges" xml:space="preserve"><value>Salvar alterações</value></data>
-  <data name="ComposeAuthLinkTryAgain" xml:space="preserve"><value>Tentar novamente</value></data>
   <data name="ComposePlayerEpisodes" xml:space="preserve"><value>Episódios</value></data>
   <data name="ComposeSettingsPageAddons" xml:space="preserve"><value>Addons</value></data>
   <data name="ContinueWatchingUpNextEpisode" xml:space="preserve"><value>A seguir • T%1$d E%2$d</value></data>
@@ -454,13 +452,11 @@
   <data name="SettingsSaveHint" xml:space="preserve"><value>Selecione “Concluído” para salvar as alterações. Clique fora da caixa de diálogo para descartá-las.</value></data>
   <data name="SettingsSortTitles" xml:space="preserve"><value>Ordenar títulos</value></data>
   <data name="SettingsShowTitles" xml:space="preserve"><value>Exibir títulos</value></data>
-  <data name="ActionCopy" xml:space="preserve"><value>Copiar</value></data>
   <data name="ActionCopied" xml:space="preserve"><value>Copiado</value></data>
-  <data name="AuthLinkInstructions" xml:space="preserve"><value>Para aprovar o login, digite este código em outro dispositivo com sessão iniciada neste servidor.</value></data>
   <data name="AuthShowPassword" xml:space="preserve"><value>Mostrar senha</value></data>
   <data name="AuthHidePassword" xml:space="preserve"><value>Ocultar senha</value></data>
   <data name="AuthSignupDisabled" xml:space="preserve"><value>O cadastro não está disponível neste servidor.</value></data>
-  <data name="AuthCopyFailed" xml:space="preserve"><value>Selecione o código para copiá-lo manualmente.</value></data>
+  <data name="PartyCopyFailed" xml:space="preserve"><value>Selecione o código para copiá-lo manualmente.</value></data>
   <data name="SettingsImport" xml:space="preserve"><value>Importar…</value></data>
   <data name="SettingsExport" xml:space="preserve"><value>Exportar…</value></data>
   <data name="SettingsApplyImport" xml:space="preserve"><value>Aplicar importação</value></data>
@@ -497,9 +493,8 @@
   <data name="SettingsAppearanceAmoledBlack" xml:space="preserve"><value>Preto AMOLED</value></data>
   <data name="SettingsContentDiscoveryRecentSearches" xml:space="preserve"><value>Buscas recentes</value></data>
   <data name="SettingsPlaybackTimeoutSeconds" xml:space="preserve"><value>%1$s s</value></data>
-  <data name="ComposeAuthLinkCreatingCode" xml:space="preserve"><value>Criando código…</value></data>
-  <data name="ComposeAuthLinkWaiting" xml:space="preserve"><value>Aguardando aprovação…</value></data>
-  <data name="ComposeAuthLinkSigningIn" xml:space="preserve"><value>Entrando…</value></data>
+  <data name="TrackingWaitingForApproval" xml:space="preserve"><value>Aguardando aprovação…</value></data>
+  <data name="AuthSigningIn" xml:space="preserve"><value>Entrando…</value></data>
   <data name="WindowsDownloadAdded" xml:space="preserve"><value>Adicionado aos downloads</value></data>
   <data name="AddonsEmptySubtitle" xml:space="preserve"><value>Adicione uma URL de manifesto para começar a carregar catálogos, metadados, streams ou legendas no Nuvio.</value></data>
   <data name="AddonsBadgeDisabled" xml:space="preserve"><value>Desativado</value></data>

@@ -23,7 +23,6 @@
   <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>Fiók létrehozása</value></data>
   <data name="ComposeAuthDontHaveAccount" xml:space="preserve"><value>Nincs még fiókod?</value></data>
   <data name="ComposeAuthEmail" xml:space="preserve"><value>E-mail</value></data>
-  <data name="ComposeAuthLinkSignIn" xml:space="preserve"><value>Bejelentkezés hivatkozással</value></data>
   <data name="ComposeAuthOrSeparator" xml:space="preserve"><value>vagy</value></data>
   <data name="ComposeAuthPassword" xml:space="preserve"><value>Jelszó</value></data>
   <data name="ComposeAuthSignIn" xml:space="preserve"><value>Bejelentkezés</value></data>
@@ -220,7 +219,6 @@
   <data name="AddonsSectionAddAddon" xml:space="preserve"><value>Kiegészítő hozzáadása</value></data>
   <data name="AddonsSectionInstalled" xml:space="preserve"><value>Telepített kiegészítők</value></data>
   <data name="CollectionsEditorSaveChanges" xml:space="preserve"><value>Módosítások mentése</value></data>
-  <data name="ComposeAuthLinkTryAgain" xml:space="preserve"><value>Próbáld újra</value></data>
   <data name="ComposePlayerEpisodes" xml:space="preserve"><value>Epizódok</value></data>
   <data name="ComposeSettingsPageAddons" xml:space="preserve"><value>Kiegészítők</value></data>
   <data name="ContinueWatchingUpNextEpisode" xml:space="preserve"><value>Következő • S%1$d E%2$d</value></data>
@@ -452,13 +450,11 @@
   <data name="SettingsSaveHint" xml:space="preserve"><value>A „Kész” gombbal mentheted a módosításokat. Az elvetésükhöz kattints a párbeszédablakon kívülre.</value></data>
   <data name="SettingsSortTitles" xml:space="preserve"><value>Címek rendezése</value></data>
   <data name="SettingsShowTitles" xml:space="preserve"><value>Címek megjelenítése</value></data>
-  <data name="ActionCopy" xml:space="preserve"><value>Másolás</value></data>
   <data name="ActionCopied" xml:space="preserve"><value>Másolva</value></data>
-  <data name="AuthLinkInstructions" xml:space="preserve"><value>A bejelentkezés jóváhagyásához adja meg ezt a kódot egy másik, erre a kiszolgálóra bejelentkezett eszközön.</value></data>
   <data name="AuthShowPassword" xml:space="preserve"><value>Jelszó megjelenítése</value></data>
   <data name="AuthHidePassword" xml:space="preserve"><value>Jelszó elrejtése</value></data>
   <data name="AuthSignupDisabled" xml:space="preserve"><value>A regisztráció ezen a kiszolgálón nem érhető el.</value></data>
-  <data name="AuthCopyFailed" xml:space="preserve"><value>A kézi másoláshoz jelölje ki a kódot.</value></data>
+  <data name="PartyCopyFailed" xml:space="preserve"><value>A kézi másoláshoz jelölje ki a kódot.</value></data>
   <data name="SettingsImport" xml:space="preserve"><value>Importálás…</value></data>
   <data name="SettingsExport" xml:space="preserve"><value>Exportálás…</value></data>
   <data name="SettingsApplyImport" xml:space="preserve"><value>Importált értékek alkalmazása</value></data>
@@ -495,9 +491,8 @@
   <data name="SettingsAppearanceAmoledBlack" xml:space="preserve"><value>AMOLED fekete</value></data>
   <data name="SettingsContentDiscoveryRecentSearches" xml:space="preserve"><value>Legutóbbi keresések</value></data>
   <data name="SettingsPlaybackTimeoutSeconds" xml:space="preserve"><value>%1$s mp</value></data>
-  <data name="ComposeAuthLinkCreatingCode" xml:space="preserve"><value>Kód létrehozása...</value></data>
-  <data name="ComposeAuthLinkWaiting" xml:space="preserve"><value>Várakozás a jóváhagyásra...</value></data>
-  <data name="ComposeAuthLinkSigningIn" xml:space="preserve"><value>Bejelentkezés...</value></data>
+  <data name="TrackingWaitingForApproval" xml:space="preserve"><value>Várakozás a jóváhagyásra...</value></data>
+  <data name="AuthSigningIn" xml:space="preserve"><value>Bejelentkezés...</value></data>
   <data name="WindowsDownloadAdded" xml:space="preserve"><value>Hozzáadva a letöltésekhez</value></data>
   <data name="AddonsEmptySubtitle" xml:space="preserve"><value>Adj meg egy manifest URL-t, hogy katalógusokat, metaadatokat, streameket vagy feliratokat tölthess be a Nuvióba.</value></data>
   <data name="AddonsBadgeDisabled" xml:space="preserve"><value>Kikapcsolva</value></data>

@@ -23,7 +23,6 @@
   <data name="ComposeAuthCreateAccount" xml:space="preserve"><value>Tạo tài khoản</value></data>
   <data name="ComposeAuthDontHaveAccount" xml:space="preserve"><value>Chưa có tài khoản?</value></data>
   <data name="ComposeAuthEmail" xml:space="preserve"><value>Email</value></data>
-  <data name="ComposeAuthLinkSignIn" xml:space="preserve"><value>Đăng nhập bằng liên kết</value></data>
   <data name="ComposeAuthOrSeparator" xml:space="preserve"><value>hoặc</value></data>
   <data name="ComposeAuthPassword" xml:space="preserve"><value>Mật khẩu</value></data>
   <data name="ComposeAuthSignIn" xml:space="preserve"><value>Đăng nhập</value></data>
@@ -219,7 +218,6 @@
   <data name="AddonsSectionAddAddon" xml:space="preserve"><value>Thêm tiện ích</value></data>
   <data name="AddonsSectionInstalled" xml:space="preserve"><value>Tiện ích đã cài đặt</value></data>
   <data name="CollectionsEditorSaveChanges" xml:space="preserve"><value>Lưu thay đổi</value></data>
-  <data name="ComposeAuthLinkTryAgain" xml:space="preserve"><value>Thử lại</value></data>
   <data name="ComposePlayerEpisodes" xml:space="preserve"><value>Tập phim</value></data>
   <data name="ComposeSettingsPageAddons" xml:space="preserve"><value>Tiện ích</value></data>
   <data name="ContinueWatchingUpNextEpisode" xml:space="preserve"><value>Tiếp theo • M%1$d T%2$d</value></data>
@@ -452,13 +450,11 @@
   <data name="SettingsSaveHint" xml:space="preserve"><value>Chọn “Xong” để lưu thay đổi. Nhấp ra ngoài hộp thoại để hủy thay đổi.</value></data>
   <data name="SettingsSortTitles" xml:space="preserve"><value>Sắp xếp phim</value></data>
   <data name="SettingsShowTitles" xml:space="preserve"><value>Hiện phim</value></data>
-  <data name="ActionCopy" xml:space="preserve"><value>Sao chép</value></data>
   <data name="ActionCopied" xml:space="preserve"><value>Đã sao chép</value></data>
-  <data name="AuthLinkInstructions" xml:space="preserve"><value>Để chấp thuận đăng nhập, hãy nhập mã này trên một thiết bị khác đã đăng nhập vào máy chủ này.</value></data>
   <data name="AuthShowPassword" xml:space="preserve"><value>Hiện mật khẩu</value></data>
   <data name="AuthHidePassword" xml:space="preserve"><value>Ẩn mật khẩu</value></data>
   <data name="AuthSignupDisabled" xml:space="preserve"><value>Máy chủ này không cho phép đăng ký.</value></data>
-  <data name="AuthCopyFailed" xml:space="preserve"><value>Chọn mã để sao chép thủ công.</value></data>
+  <data name="PartyCopyFailed" xml:space="preserve"><value>Chọn mã để sao chép thủ công.</value></data>
   <data name="SettingsImport" xml:space="preserve"><value>Nhập…</value></data>
   <data name="SettingsExport" xml:space="preserve"><value>Xuất…</value></data>
   <data name="SettingsApplyImport" xml:space="preserve"><value>Áp dụng tùy chọn đã nhập</value></data>
@@ -495,9 +491,8 @@
   <data name="SettingsAppearanceAmoledBlack" xml:space="preserve"><value>Đen AMOLED</value></data>
   <data name="SettingsContentDiscoveryRecentSearches" xml:space="preserve"><value>Các tìm kiếm gần đây</value></data>
   <data name="SettingsPlaybackTimeoutSeconds" xml:space="preserve"><value>%1$s giây</value></data>
-  <data name="ComposeAuthLinkCreatingCode" xml:space="preserve"><value>Đang tạo mã…</value></data>
-  <data name="ComposeAuthLinkWaiting" xml:space="preserve"><value>Đang chờ phê duyệt…</value></data>
-  <data name="ComposeAuthLinkSigningIn" xml:space="preserve"><value>Đang đăng nhập…</value></data>
+  <data name="TrackingWaitingForApproval" xml:space="preserve"><value>Đang chờ phê duyệt…</value></data>
+  <data name="AuthSigningIn" xml:space="preserve"><value>Đang đăng nhập…</value></data>
   <data name="WindowsDownloadAdded" xml:space="preserve"><value>Đã thêm vào mục tải xuống</value></data>
   <data name="AddonsEmptySubtitle" xml:space="preserve"><value>Thêm URL tệp kê khai của tiện ích để Nuvio bắt đầu tải danh mục, siêu dữ liệu, luồng phát hoặc phụ đề.</value></data>
   <data name="AddonsBadgeDisabled" xml:space="preserve"><value>Đã tắt</value></data>
