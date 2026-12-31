@@ -14,6 +14,7 @@ internal sealed class ScrollPaging
     private ScrollViewer? viewer;
     private long extentToken;
     private bool queued;
+    private bool waitingForPanel;
 
     public ScrollPaging(FrameworkElement host, bool horizontal, Action request)
     {
@@ -44,10 +45,22 @@ internal sealed class ScrollPaging
 
     private void Detach()
     {
+        if (waitingForPanel)
+        {
+            host.LayoutUpdated -= PanelReady;
+            waitingForPanel = false;
+        }
         if (viewer == null) return;
         viewer.ViewChanged -= Scrolled;
         viewer.UnregisterPropertyChangedCallback(Extent, extentToken);
         viewer = null;
+    }
+
+    private void PanelReady(object? sender, object args)
+    {
+        if (host is ListViewBase list && Viewport(list) == null) return;
+        Detach();
+        Check();
     }
 
     private void Scrolled(object? sender, ScrollViewerViewChangedEventArgs args)
@@ -66,6 +79,18 @@ internal sealed class ScrollPaging
         queued = false;
         if (!host.IsLoaded || host.Visibility != Visibility.Visible || host.ActualWidth <= 0 || host.ActualHeight <= 0) return;
         var current = host is ListViewBase list ? Viewport(list) : host as ScrollViewer;
+        // Replacing a query can briefly remove ItemsPanelRoot without unloading or
+        // resizing the grid. Reconnect after layout realizes its replacement panel.
+        if (current == null && host is ListViewBase)
+        {
+            if (!waitingForPanel)
+            {
+                Detach();
+                waitingForPanel = true;
+                host.LayoutUpdated += PanelReady;
+            }
+            return;
+        }
         if (viewer != current)
         {
             Detach();

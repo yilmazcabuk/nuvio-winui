@@ -66,6 +66,7 @@ public sealed partial class HomeView
             home.Search("probe");
             await until(() => model.Results.Count == 24 && model.SearchProgress == Visibility.Collapsed);
             home.UpdateLayout();
+            viewport = ScrollPaging.Viewport(home.ResultGrid)!;
             var search = model.Results;
             viewport.ChangeView(null, viewport.ScrollableHeight, null, true);
             await until(() => model.Results.Count == 48);
