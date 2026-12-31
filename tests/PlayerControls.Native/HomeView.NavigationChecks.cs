@@ -64,15 +64,18 @@ public sealed partial class HomeView
             var desktopTabs = host.Tabs.ActualWidth;
             var fullscreen = Bounds(host.Full);
             Check(host.Navigation.ActualWidth == host.ActualWidth && host.HomeLabel.Visibility == Visibility.Visible &&
-                host.HeaderSearch is { Width: >= 280 } slot && Bounds(host.NavigationSurface).Right + 24 <= slot.X &&
-                slot.X + slot.Width + 12 <= fullscreen.Left &&
+                host.HeaderCommands is { ShowSearchButton: true } slot &&
+                Math.Abs(Center(host.NavigationSurface).X - host.ActualWidth / 2) < 1 &&
+                host.LaunchSearch.Visibility == Visibility.Visible && host.HeaderSettings.Visibility == Visibility.Visible &&
+                Bounds(host.UtilitySurface).Left < Bounds(host.LaunchSearch).Left &&
+                Bounds(host.LaunchSearch).Right <= Bounds(host.HeaderSettings).Left && Bounds(host.HeaderSettings).Right <= fullscreen.Left &&
                 fullscreen.Right + host.Avatar.Width <= host.ActualWidth - slot.ProfileInset && host.Avatar.ActualWidth == 48 &&
                 host.Brand.Visibility == Visibility.Visible && ClearOfCommands() && MarkerAligned(),
                 "Desktop search, tabs, fullscreen and profile have separate slots beside the wordmark");
-            Check(host.NavigationSurface.Background == Brush("CinematicSurface") &&
+            Check(host.NavigationSurface.Background == Brush("SplitGlass") &&
                 host.NavigationSurface.BorderBrush == Brush("CinematicStroke") &&
-                host.SelectionMarker.Background == Brush(ProfileAppearance.Contrast.HighContrast ? "Selection" : "CinematicTint") &&
-                host.HomeGlyph.Fill == Brush(ProfileAppearance.Contrast.HighContrast ? "SelectionForeground" : "CinematicAccent"),
+                host.SelectionMarker.Background == Brush(ProfileAppearance.Contrast.HighContrast ? "Selection" : "Accent") &&
+                host.HomeGlyph.Fill == Brush(ProfileAppearance.Contrast.HighContrast ? "SelectionForeground" : "AccentForeground"),
                 "The selected destination uses live surface, highlight and icon brushes");
             CheckFullscreen();
             CheckNavigationHovers("Top bar");
@@ -99,8 +102,9 @@ public sealed partial class HomeView
                 "UI Automation exposes the active destination");
             Check(!host.CanGoBack, "Home has no back destination");
             var idleSize = query.ActualSize;
-            await Invoke(host.SearchTab);
+            await Invoke(host.LaunchSearch);
             Check(host.CanGoBack && Selected(host.SearchTab) && !Selected(host.HomeTab) && host.active == host.SearchTab && query.FocusState != FocusState.Unfocused &&
+                host.HeaderCommands is { ShowSearchButton: false } && host.LaunchSearch.Visibility == Visibility.Collapsed &&
                 host.Tabs.ActualWidth == desktopTabs && host.Avatar.ActualWidth == 48 && Bounds(host.Full) == fullscreen &&
                 MarkerAligned() && host.DiscoverGlyph.Fill != null && host.HomeGlyph.Fill == null &&
                 host.Library.Margin.Top >= host.Navigation.Margin.Top + host.Navigation.ActualHeight,
@@ -230,7 +234,7 @@ public sealed partial class HomeView
             Check(caption.DialogSearch == null && search.IsLoaded, "Closing Settings releases the modal search field");
             Check(model.Settings.Current.DesktopNavigation == DesktopNavigationLayout.Sidebar,
                 "Save applies the selected layout");
-            Check(host.HeaderSearch == null && host.Navigation.ActualWidth == SidebarWidth && host.Tabs.Orientation == Orientation.Vertical &&
+            Check(host.HeaderCommands == null && host.Navigation.ActualWidth == SidebarWidth && host.Tabs.Orientation == Orientation.Vertical &&
                 host.Brand.Visibility == Visibility.Collapsed && MarkerAligned() &&
                 host.SidebarSettings.Visibility == Visibility.Visible && host.Avatar.ActualWidth == 48,
                 $"Sidebar preference takes effect in place ({host.Navigation.ActualWidth})");
@@ -262,7 +266,7 @@ public sealed partial class HomeView
                 $"(rail {rail}, settings {Bounds(host.SidebarSettings)}, fullscreen {Bounds(host.Full)})");
             host.Width = 296;
             await Settle();
-            Check(host.HeaderSearch == null && host.Tabs.Orientation == Orientation.Horizontal && host.HomeTab.ActualWidth >= 40 &&
+            Check(host.HeaderCommands == null && host.Tabs.Orientation == Orientation.Horizontal && host.HomeTab.ActualWidth >= 40 &&
                 host.Avatar.SettingsItem.Visibility == Visibility.Visible && host.HomeLabel.Visibility == Visibility.Collapsed &&
                 host.Brand.Width == 28 && ClearOfCommands() && MarkerAligned(),
                 "Compact windows keep the mark, three targets and fullscreen separate");
@@ -414,8 +418,8 @@ public sealed partial class HomeView
         bool ClearOfCommands()
         {
             var tabs = Bounds(host.NavigationSurface);
-            var brand = Bounds(host.Brand);
-            var full = Bounds(host.Full);
+            var brand = Bounds(host.BrandSurface);
+            var full = Bounds(host.UtilitySurface);
             // TransformToVisual(host) returns the host's logical coordinates, even in RTL.
             return brand.Right <= tabs.Left && tabs.Right <= full.Left;
         }

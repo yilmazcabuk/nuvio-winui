@@ -76,6 +76,7 @@ internal sealed partial class ProfileBrowser
         home.DetailsRequested += entry => Inspect(entry);
         home.ContinueRequested += entry => Inspect(entry, true);
         home.ResumeRequested += entry => Inspect(entry, direct: true);
+        home.SaveRequested += entry => RunAsync(() => model.SetSavedAsync(entry, !entry.InLibrary));
         if (profile.Party != null)
         {
             home.EnableParty();

@@ -35,7 +35,7 @@ public sealed partial class PlayerView : UserControl, IBackTarget
     private bool _idle;
     private bool _detached;
     private bool _updating;
-    private bool _remaining;
+    private bool _remaining = true;
     private bool _fullscreen;
     private double _lastAudibleVolume = 100;
     internal double LastAudibleVolume { get => _lastAudibleVolume; set => _lastAudibleVolume = value; }
@@ -207,8 +207,7 @@ public sealed partial class PlayerView : UserControl, IBackTarget
                 // UI Automation reads elapsed and total seconds. Only the visual progress bar needs subsecond ticks.
                 SeekSlider.Maximum = Math.Max(1, Math.Ceiling(state.Duration.TotalSeconds));
                 SeekSlider.Value = Math.Clamp(Math.Floor(state.Position.TotalSeconds), 0, SeekSlider.Maximum);
-                Played.Width = state.Duration > TimeSpan.Zero
-                    ? SeekTrack.ActualWidth * Math.Clamp(state.Position / state.Duration, 0, 1) : 0;
+                SetProgress(state.Duration > TimeSpan.Zero ? state.Position / state.Duration : 0);
                 UpdateClock(state.Position, state.Duration);
             }
             _previous = state;
@@ -232,7 +231,7 @@ public sealed partial class PlayerView : UserControl, IBackTarget
         if (RetryRequested != null || _changeSource != null) SuspendParty();
         else CloseParty();
         LoadingRing.IsActive = false;
-        foreach (var item in new UIElement[] { Chrome, Header, Footer, Opening, PauseInfo, Captions, SkipPrompt,
+        foreach (var item in new UIElement[] { Chrome, TopBar, Footer, Opening, PauseInfo, Captions, SkipPrompt,
                      Guide, MessagePanel, PartyBar })
             item.Visibility = Visibility.Collapsed;
         ProtectedCursor = _arrow;
@@ -267,9 +266,18 @@ public sealed partial class PlayerView : UserControl, IBackTarget
         var time = PositionText(position, duration);
         AutomationProperties.SetHelpText(Clock, time);
         AutomationProperties.SetHelpText(SeekSlider, time);
+        if (_durationSeconds != total)
+        {
+            DrawChapters(duration);
+            var action = _remaining ? $"{UiStrings.Current[LabelKey.WindowsPlaybackInfo]} · {NumericText(FormatTime(total))}"
+                : UiStrings.Current[LabelKey.ComposePlayerShowRemainingTime];
+            AutomationProperties.SetName(Clock, action);
+            ToolTipService.SetToolTip(Clock, action);
+        }
         _clockSeconds = elapsed;
         _durationSeconds = total;
-        ClockText.Text = _remaining ? $"−{FormatTime(Math.Max(0, total - elapsed))}" : $"{FormatTime(elapsed)} / {FormatTime(total)}";
+        Elapsed.Text = FormatTime(elapsed);
+        ClockText.Text = _remaining ? $"−{FormatTime(Math.Max(0, total - elapsed))}" : FormatTime(total);
     }
 
     private static string FormatTime(long seconds) => seconds >= 3600
@@ -279,10 +287,7 @@ public sealed partial class PlayerView : UserControl, IBackTarget
     private void ToggleRemaining(object sender, RoutedEventArgs args)
     {
         _remaining = !_remaining;
-        var action = UiStrings.Current[_remaining ? LabelKey.ComposePlayerShowElapsedTime : LabelKey.ComposePlayerShowRemainingTime];
-        AutomationProperties.SetName(Clock, action);
-        ToolTipService.SetToolTip(Clock, action);
-        _clockSeconds = -1;
+        _durationSeconds = -1;
         var state = _player.Snapshot;
         UpdateClock(state.Position, state.Duration);
     }
@@ -337,8 +342,7 @@ public sealed partial class PlayerView : UserControl, IBackTarget
     {
         _crop = !_crop;
         Video.SetFit(_crop);
-        FitLabel.Text = UiStrings.Current[_crop ? LabelKey.ComposePlayerResizeFill : LabelKey.ComposePlayerResizeFit];
-        ShowMessage(FitLabel.Text);
+        ShowMessage(UiStrings.Current[_crop ? LabelKey.ComposePlayerResizeFill : LabelKey.ComposePlayerResizeFit]);
     }
 
     private void CloseClicked(object sender, RoutedEventArgs args) => RequestBack();
@@ -395,10 +399,44 @@ public sealed partial class PlayerView : UserControl, IBackTarget
         _seekAt = Environment.TickCount64 + 60;
     }
 
+    private void TrackResized(object sender, SizeChangedEventArgs args)
+    {
+        if (_detached) return;
+        SetProgress(SeekSlider.Value / SeekSlider.Maximum);
+        DrawChapters(_player.Snapshot.Duration);
+        if (SeekBubble.Visibility == Visibility.Visible)
+        {
+            _seekPoint.X = previewFraction * SeekTrack.ActualWidth - SeekPoint.Width / 2;
+            PositionPreview();
+        }
+    }
+
+    private void SetProgress(double ratio)
+    {
+        Played.Width = SeekTrack.ActualWidth * Math.Clamp(ratio, 0, 1);
+        PlayheadOffset.X = Played.Width - Playhead.Width / 2;
+    }
+
+    private void DrawChapters(TimeSpan duration)
+    {
+        ChapterMarks.Children.Clear();
+        if (duration <= TimeSpan.Zero) return;
+        double last = 0;
+        foreach (var chapter in _chapters)
+        {
+            double x = SeekTrack.ActualWidth * (chapter.Start / duration);
+            if (x < last + 6 || x > SeekTrack.ActualWidth - 6) continue;
+            var mark = new Border { Width = 2, Height = ChapterMarks.Height, Background = Screen.Background };
+            Canvas.SetLeft(mark, x - 1);
+            ChapterMarks.Children.Add(mark);
+            last = x;
+        }
+    }
+
     private void SeekChanged(object sender, RangeBaseValueChangedEventArgs args)
     {
         var ratio = args.NewValue / SeekSlider.Maximum;
-        Played.Width = SeekTrack.ActualWidth * ratio;
+        SetProgress(ratio);
         if (!_updating) SeekTo(args.NewValue);
         // Playback ticks move the slider under a stationary pointer. Keep its chapter until exit or input.
         if (_updating && _pointerPreview) return;

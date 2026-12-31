@@ -82,7 +82,7 @@
                                 AutomationProperties.Name="{loc:Label Key=AudioSyncModelDownload}" AutomationProperties.AutomationId="StreamDownload">
                             <FontIcon Glyph="&#xE896;" FontSize="16" Foreground="{StaticResource SecondaryText}"/>
                         </Button>
-                        <Button x:Name="PlayButton" Grid.Column="1" Style="{StaticResource RoundIconButton}" Background="{StaticResource FieldSurface}"
+                        <Button x:Name="PlayButton" Grid.Column="1" Style="{StaticResource RoundIconButton}"
                                 Click="PlayStream" AutomationProperties.AutomationId="StreamPlay" AutomationProperties.Name="{loc:Label Key=ActionPlay}"
                                 ToolTipService.ToolTip="{loc:Label Key=ActionPlay}">
                             <Path Width="12" Height="14" Stretch="Uniform" FlowDirection="LeftToRight" Fill="{StaticResource PrimaryText}"
@@ -117,7 +117,7 @@
         <Grid Padding="{Binding Inset, Source={StaticResource TitleBarLayout}}">
             <Grid x:Name="ContentArea" RowDefinitions="Auto,*" Margin="24,18,24,20">
                 <Grid x:Name="Info" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" RowSpacing="0" Margin="0,0,0,18">
-                    <Border x:Name="PosterFrame" Width="68" Height="92" CornerRadius="9" Margin="0,0,16,0" Background="{StaticResource PosterSurface}">
+                    <Border x:Name="PosterFrame" Width="68" Height="92" CornerRadius="{StaticResource UtilityOverlayCorner}" Margin="0,0,16,0" Background="{StaticResource PosterSurface}">
                         <art:CoverImage x:Name="Poster" DecodeWidth="200"/>
                     </Border>
                     <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center" Margin="0,0,8,0">
@@ -129,7 +129,7 @@
                         </Grid>
                         <TextBlock x:Name="Subtitle" Style="{StaticResource Cell}" Margin="0" Visibility="Collapsed"/>
                         <Grid x:Name="ResumeLine" ColumnDefinitions="Auto,*" VerticalAlignment="Center" Visibility="Collapsed">
-                            <ProgressBar x:Name="ResumeProgress" Style="{StaticResource MediaProgress}" Foreground="{StaticResource CinematicAccent}"
+                            <ProgressBar x:Name="ResumeProgress" Style="{StaticResource MediaProgress}"
                                          VerticalAlignment="Center" Width="96" Margin="0,0,10,0" Visibility="Collapsed"/>
                             <TextBlock x:Name="Resume" Grid.Column="1" Style="{StaticResource CellHint}" FontSize="13" Margin="0"/>
                         </Grid>
@@ -151,35 +151,16 @@
                                 Height="42" CornerRadius="21" Click="StartAutomatic" AutomationProperties.AutomationId="Autoplay"
                                 AutomationProperties.Name="{loc:Label Key=StreamsAutoplay}" ToolTipService.ToolTip="{loc:Label Key=StreamsAutoplayHint}">
                             <StackPanel Orientation="Horizontal" Spacing="9">
-                                <Path Width="14" Height="16" Stretch="Uniform" FlowDirection="LeftToRight" Fill="{StaticResource CinematicInk}"
-                                      Data="M20.41 9.35 C22.53 10.51 22.53 13.49 20.41 14.65 L7.6 21.61 C5.53 22.74 3 21.28 3 18.97 L3 5.03 C3 2.72 5.53 1.26 7.6 2.39 Z"/>
+                                <ContentControl Width="14" Height="16" Template="{StaticResource PlaySymbol}"/>
                                 <TextBlock x:Name="AutoLabel" Text="{loc:Label Key=StreamsAutoplay}"/>
                             </StackPanel>
                         </Button>
                     </Grid>
                 </Grid>
-                <Grid x:Name="Panel" Grid.Row="1" RowDefinitions="Auto,Auto,*,Auto" CornerRadius="16" BorderThickness="1">
-                    <Grid.Background>
-                        <AcrylicBrush TintColor="#15161E" TintOpacity=".68" TintLuminosityOpacity=".78" FallbackColor="#FF17191F"/>
-                    </Grid.Background>
-                    <Grid.BorderBrush>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint=".75,1">
-                            <GradientStop Color="#48FFFFFF"/>
-                            <GradientStop Offset=".52" Color="#1BFFFFFF"/>
-                            <GradientStop Offset="1" Color="#29FFFFFF"/>
-                        </LinearGradientBrush>
-                    </Grid.BorderBrush>
-                    <Border Grid.RowSpan="4" IsHitTestVisible="False">
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,.7">
-                                <GradientStop Color="#0EFFFFFF"/>
-                                <GradientStop Offset=".5" Color="#00FFFFFF"/>
-                                <GradientStop Offset="1" Color="#05FFFFFF"/>
-                            </LinearGradientBrush>
-                        </Border.Background>
-                    </Border>
+                <Grid x:Name="Panel" Grid.Row="1" RowDefinitions="Auto,Auto,*,Auto" CornerRadius="{StaticResource PanelCorner}"
+                      BorderThickness="1" BorderBrush="{StaticResource CinematicStroke}" Background="{StaticResource SplitGlass}">
                     <Border Grid.RowSpan="4" Background="{StaticResource BackdropScrim}" IsHitTestVisible="False"/>
-                    <Grid x:Name="Toolbar" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Padding="18,10">
+                    <Grid x:Name="Toolbar" ColumnDefinitions="*,Auto" ColumnSpacing="8" Padding="18,10">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="9" HorizontalAlignment="Left">
                             <TextBlock x:Name="Heading" Style="{StaticResource SectionHeading}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
                             <Border x:Name="CountBadge" Grid.Column="1" Background="{StaticResource FieldSurface}" Padding="7,2" CornerRadius="7"
@@ -187,22 +168,26 @@
                                 <TextBlock x:Name="ResultCount" Style="{StaticResource CellHint}" Margin="0" AutomationProperties.LiveSetting="Polite"/>
                             </Border>
                         </Grid>
-                        <Button x:Name="Provider" Grid.Column="1" Style="{StaticResource SubtleAction}" Click="ChangeProvider" Padding="9,0" Height="40"
-                                AutomationProperties.Name="{loc:Label Key=StreamsChangeProvider}" AutomationProperties.AutomationId="StreamsProvider"
-                                ToolTipService.ToolTip="{loc:Label Key=StreamsChangeProvider}">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon x:Name="ProviderIcon" Glyph="&#xE774;" FontSize="16"/>
-                                <TextBlock x:Name="ProviderText" Text="{loc:Label Key=StreamsChangeProvider}" MaxWidth="220" TextTrimming="CharacterEllipsis"/>
-                                <Border x:Name="ServiceBadge" CornerRadius="5" Padding="5,1" Background="{StaticResource CinematicTint}" Visibility="Collapsed">
-                                    <TextBlock x:Name="ServiceText" Foreground="{StaticResource CinematicAccent}" FontSize="12"/>
-                                </Border>
+                        <Border Grid.Column="1" Style="{StaticResource SplitControlGroup}">
+                            <StackPanel Orientation="Horizontal">
+                                <Button x:Name="Provider" Style="{StaticResource SplitTabButton}" Click="ChangeProvider" Padding="9,0" Height="40"
+                                        AutomationProperties.Name="{loc:Label Key=StreamsChangeProvider}" AutomationProperties.AutomationId="StreamsProvider"
+                                        ToolTipService.ToolTip="{loc:Label Key=StreamsChangeProvider}">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <FontIcon x:Name="ProviderIcon" Glyph="&#xE774;" FontSize="16"/>
+                                        <TextBlock x:Name="ProviderText" Text="{loc:Label Key=StreamsChangeProvider}" MaxWidth="220" TextTrimming="CharacterEllipsis"/>
+                                        <Border x:Name="ServiceBadge" CornerRadius="5" Padding="5,1" Background="{StaticResource CinematicTint}" Visibility="Collapsed">
+                                            <TextBlock x:Name="ServiceText" Foreground="{StaticResource CinematicAccent}" FontSize="12"/>
+                                        </Border>
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="Refresh" Style="{StaticResource SplitIconButton}"
+                                        Click="RetryLoading" AutomationProperties.Name="{loc:Label Key=ActionRefresh}" ToolTipService.ToolTip="{loc:Label Key=ActionRefresh}"
+                                        AutomationProperties.AutomationId="StreamsRefresh">
+                                    <FontIcon Glyph="&#xE72C;" FontSize="16"/>
+                                </Button>
                             </StackPanel>
-                        </Button>
-                        <Button x:Name="Refresh" Grid.Column="2" Style="{StaticResource RoundIconButton}" Background="{StaticResource FieldSurface}"
-                                Click="RetryLoading" AutomationProperties.Name="{loc:Label Key=ActionRefresh}" ToolTipService.ToolTip="{loc:Label Key=ActionRefresh}"
-                                AutomationProperties.AutomationId="StreamsRefresh">
-                            <FontIcon Glyph="&#xE72C;" FontSize="16"/>
-                        </Button>
+                        </Border>
                     </Grid>
                     <Grid x:Name="Columns" Grid.Row="1" Height="44" Background="#08FFFFFF" BorderThickness="0,1" BorderBrush="{StaticResource DividerBrush}">
                         <ComboBox x:Name="Seasons" Style="{StaticResource DialogChoice}" Visibility="Collapsed" DisplayMemberPath="Label"

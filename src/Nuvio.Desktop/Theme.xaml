@@ -6,27 +6,28 @@
     <FontFamily x:Key="DisplayFace">ms-appx:///Assets/Fonts/jetbrains_sans_bold.ttf#JetBrains Sans</FontFamily>
 
     <!-- Live semantic brushes. ProfileAppearance mutates these instances, including in contrast themes. -->
-    <SolidColorBrush x:Key="Surface" Color="#0D0F14"/>
-    <SolidColorBrush x:Key="ElevatedSurface" Color="#191D26"/>
-    <SolidColorBrush x:Key="PosterSurface" Color="#252B37"/>
-    <Color x:Key="DefaultAccent">#F4F6FA</Color>
+    <SolidColorBrush x:Key="Surface" Color="#0C0D11"/>
+    <SolidColorBrush x:Key="ElevatedSurface" Color="#1A1B20"/>
+    <SolidColorBrush x:Key="PosterSurface" Color="#26282F"/>
+    <Color x:Key="DefaultAccent">#FFFFFF</Color>
     <SolidColorBrush x:Key="Accent" Color="{StaticResource DefaultAccent}"/>
     <SolidColorBrush x:Key="AccentPointerOver" Color="{StaticResource DefaultAccent}" Opacity="0.93"/>
     <SolidColorBrush x:Key="AccentPressed" Color="{StaticResource DefaultAccent}" Opacity="0.84"/>
     <SolidColorBrush x:Key="AccentForeground" Color="#000000"/>
     <SolidColorBrush x:Key="Selection" Color="{StaticResource DefaultAccent}"/>
     <SolidColorBrush x:Key="SelectionForeground" Color="#000000"/>
-    <SolidColorBrush x:Key="SelectionTint" Color="#1FF4F6FA"/>
-    <!-- Navigation and media actions follow the visible artwork. Other commands retain the profile palette. -->
-    <SolidColorBrush x:Key="CinematicSurface" Color="#CB191629"/>
+    <SolidColorBrush x:Key="SelectionTint" Color="#1FFFFFFF"/>
+    <!-- Use acrylic once per group. The solid tint is for controls drawn on video or nested in glass. -->
+    <AcrylicBrush x:Key="SplitGlass" TintColor="#15171C" TintOpacity=".64" TintLuminosityOpacity=".78" FallbackColor="#F21A1B20"/>
+    <SolidColorBrush x:Key="CinematicSurface" Color="#C5181A20"/>
     <SolidColorBrush x:Key="CinematicStroke" Color="#33FFFFFF"/>
     <SolidColorBrush x:Key="CinematicAccent" Color="{StaticResource DefaultAccent}"/>
     <SolidColorBrush x:Key="CinematicInk" Color="#000000"/>
     <SolidColorBrush x:Key="CinematicTint" Color="#33F4F6FA"/>
     <SolidColorBrush x:Key="CinematicEdge" Color="#59F4F6FA"/>
     <SolidColorBrush x:Key="PrimaryText" Color="#F5F7FB"/>
-    <SolidColorBrush x:Key="SecondaryText" Color="#BAC3D1"/>
-    <SolidColorBrush x:Key="MutedText" Color="#A0ABBC"/>
+    <SolidColorBrush x:Key="SecondaryText" Color="#D5D8DE"/>
+    <SolidColorBrush x:Key="MutedText" Color="#B3B7C1"/>
     <SolidColorBrush x:Key="ArtworkCaption" Color="#BF0D0D0F"/>
     <SolidColorBrush x:Key="BackdropScrim" Color="Transparent"/>
     <SolidColorBrush x:Key="ImdbRatingText" Color="#F5C518"/>
@@ -41,7 +42,6 @@
     <SolidColorBrush x:Key="ErrorText" Color="#FF9999"/>
     <SolidColorBrush x:Key="FineBorder" Color="#25FFFFFF"/>
     <SolidColorBrush x:Key="DividerBrush" Color="#18FFFFFF"/>
-    <x:String x:Key="PlayGlyph">&#xE768;</x:String>
     <x:String x:Key="DetailsGlyph">&#xE946;</x:String>
 
     <!-- Effective pixels. Windows handles DPI and text scaling. -->
@@ -55,13 +55,18 @@
     <Thickness x:Key="CardPadding">16,12</Thickness>
     <Thickness x:Key="ActionPadding">8,0</Thickness>
     <Thickness x:Key="WrappedActionPadding">12,8</Thickness>
-    <CornerRadius x:Key="UtilityCorner">4</CornerRadius>
-    <CornerRadius x:Key="ActionCorner">13</CornerRadius>
-    <CornerRadius x:Key="UtilityOverlayCorner">8</CornerRadius>
-    <CornerRadius x:Key="MediaCorner">12</CornerRadius>
-    <CornerRadius x:Key="IconCorner">14</CornerRadius>
-    <CornerRadius x:Key="RoundCorner">20</CornerRadius>
+    <Thickness x:Key="SplitGroupPadding">5</Thickness>
+    <!-- Match half the target height. Oversized radii turn wide WinUI buttons into ellipses. -->
+    <CornerRadius x:Key="SplitPillCorner">20</CornerRadius>
     <CornerRadius x:Key="HeroCorner">24</CornerRadius>
+    <CornerRadius x:Key="SplitGroupCorner">26</CornerRadius>
+    <CornerRadius x:Key="PanelCorner">20</CornerRadius>
+    <CornerRadius x:Key="UtilityCorner">10</CornerRadius>
+    <CornerRadius x:Key="ActionCorner">20</CornerRadius>
+    <CornerRadius x:Key="UtilityOverlayCorner">12</CornerRadius>
+    <CornerRadius x:Key="MediaCorner">16</CornerRadius>
+    <CornerRadius x:Key="IconCorner">20</CornerRadius>
+    <CornerRadius x:Key="RoundCorner">20</CornerRadius>
     <x:Double x:Key="CommandHeight">40</x:Double>
     <x:Double x:Key="HeroHeight">48</x:Double>
     <x:Double x:Key="ButtonHeight">56</x:Double>

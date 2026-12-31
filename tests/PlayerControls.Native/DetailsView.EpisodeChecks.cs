@@ -40,6 +40,10 @@ public sealed partial class DetailsView
             pills[^1].Label == UiStrings.Current[LabelKey.EpisodesSpecials] &&
             view.displayedRows.All(row => row.Card.Video.Season == 2),
             $"Season pills select the season in progress and put specials last ({pills.Length} pills, season {view.CurrentSeason})");
+        check(view.SeasonGroup.ActualWidth > view.Seasons.ActualWidth &&
+            ReferenceEquals(pills[1].Background, App.Current.Resources["Accent"]) &&
+            ReferenceEquals(pills[1].Foreground, App.Current.Resources["AccentForeground"]),
+            "The active season uses the profile accent inside one group");
         check(view.FindName("ShuffleButton") == null && view.FindName("IncludeWatched") == null &&
             view.Reveal.Visibility == Visibility.Visible, "Episode options retain spoiler controls without shuffle");
         DesignGallery.CheckHover(view.Reveal, "Hidden spoilers", check);
@@ -100,6 +104,10 @@ public sealed partial class DetailsView
         var art = (Grid)card.FindName("EpisodeArt");
         check(card.Children.IndexOf(play) > card.Children.IndexOf(art) && !art.IsHitTestVisible &&
             Bounds(play).Equals(Bounds(art)), "The episode hover layer covers the full thumbnail above the artwork");
+        var titleBounds = Bounds((TextBlock)card.FindName("EpisodeTitle"));
+        check(titleBounds.Height > 0 && titleBounds.Bottom < Bounds(art).Bottom &&
+            titleBounds.Top > Bounds((Button)card.FindName("EpisodeWatched")).Bottom,
+            "Episode captions sit inside the thumbnail clear of the watched action");
         DesignGallery.CheckHover(play, "Episode thumbnail", check);
         DesignGallery.CheckHover((Button)card.FindName("EpisodeWatched"), "Episode watched action", check);
         DesignGallery.CheckHover(view.Reveal, "Revealed spoilers", check);
@@ -214,8 +222,9 @@ public sealed partial class DetailsView
             view.UpdateEntry(hidden);
             view.UpdateLayout();
             check(view.More.Visibility == Visibility.Visible && !view.actionsOpen &&
-                view.SecondaryActions.Visibility == Visibility.Collapsed && view.More.FocusState == FocusState.Keyboard,
-                $"A second series action restores a closed, keyboard-accessible More button at {width}");
+                view.SecondaryActions.Visibility == Visibility.Collapsed && view.Save.FocusState == FocusState.Keyboard &&
+                view.More.Focus(FocusState.Keyboard),
+                $"A second series action keeps Save focused and adds a closed, keyboard-accessible More button at {width}");
             gap = Bounds(view.Section).Top - Bounds(view.Synopsis).Bottom;
             var before = Bounds(view.More);
             view.MoreActions(view.More, new());
@@ -231,6 +240,14 @@ public sealed partial class DetailsView
             check(view.Save.FocusState == FocusState.Keyboard && view.HasDirectAction(view.Save, LabelKey.HeroAddToLibrary) && !view.actionsOpen,
                 $"Removing an action while More is open leaves just the direct button at {width}");
         }
+        view.ApplyPreferences(view.preferences with { DetailsLayout = DetailsLayout.Cinematic });
+        view.UpdateLayout();
+        check(view.Play.Visibility == Visibility.Collapsed && Bounds(view.Save).Top >= Bounds(view.Synopsis).Bottom &&
+            view.Save.ActualHeight == DesignMetrics.Size("HeroHeight"),
+            "Cinematic series keep the direct library action below the synopsis until an episode can resume");
+        view.CheckTrailerLayout(check);
+        view.ApplyPreferences(view.preferences with { DetailsLayout = DetailsLayout.Compact });
+        view.UpdateLayout();
         view.CheckTrailerLayout(check);
         view.Width = 320;
         view.UpdateLayout();

@@ -20,6 +20,7 @@ public sealed partial class DesignGallery : UserControl
     public DesignGallery()
     {
         InitializeComponent();
+        ChooseScene(FeaturedTab, new());
         SceneGlow.UseDusk();
         foreach (var key in new[] { "Surface", "ElevatedSurface", "PosterSurface", "Accent", "PrimaryText",
             "SecondaryText", "MutedText", "ErrorText" })
@@ -71,7 +72,7 @@ public sealed partial class DesignGallery : UserControl
         Scene.Background = (Brush)App.Current.Resources[compact ? "WelcomeCompactShade" : "WelcomeShade"];
         Scene.Padding = new(0, 0, 0, compact ? 110 : 0);
         Feature.FontSize = compact ? DesignMetrics.Size("CatalogHeadingSize") : DesignMetrics.MediaHeadingSize;
-        FeatureInfo.Margin = compact ? new(20, 150, 20, 24) : new(36, 24, 36, 24);
+        FeatureInfo.Margin = compact ? new(20, 90, 20, 28) : new(36, 24, 36, 28);
         Actions.Orientation = width < 390 ? Orientation.Vertical : Orientation.Horizontal;
         Play.Padding = Details.Padding = compact ? new(16, 0, 16, 0) : new(23, 0, 23, 0);
 
@@ -143,10 +144,35 @@ public sealed partial class DesignGallery : UserControl
     private void PlayClick(object sender, RoutedEventArgs args)
     {
         playing = !playing;
-        PlayIcon.Glyph = playing ? "\uE769" : "\uE768";
+        ToggleIcon.Template = PlayIcon.Template = (ControlTemplate)(playing ? Resources["PauseSymbol"] : App.Current.Resources["PlaySymbol"]);
         PlayText.Text = playing ? "Pause" : "Play";
         AutomationProperties.SetName(Play, PlayText.Text);
+        AutomationProperties.SetName(Toggle, PlayText.Text);
         Status.Text = playing ? "Previewing the playing state." : "Preview paused.";
+    }
+
+    private void ChooseScene(object sender, RoutedEventArgs args)
+    {
+        bool playback = ReferenceEquals(sender, PlayerTab);
+        FeaturedTab.SetFilterPill(!playback, "Featured");
+        PlayerTab.SetFilterPill(playback, "Playback");
+        Progress.Margin = new Thickness(24, 0, 24, playback ? 110 : 12);
+        FeatureInfo.Visibility = playback ? Visibility.Collapsed : Visibility.Visible;
+        Playback.Visibility = playback ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void MuteClick(object sender, RoutedEventArgs args)
+    {
+        var mute = SoundIcon.Glyph == "\uE767";
+        SoundIcon.Glyph = mute ? "\uE74F" : "\uE767";
+        AutomationProperties.SetName(Mute, mute ? "Unmute" : "Mute");
+        Status.Text = mute ? "Preview muted." : "Preview unmuted.";
+    }
+
+    private void Seek(object sender, RoutedEventArgs args)
+    {
+        Progress.Value = Math.Clamp(Progress.Value + (ReferenceEquals(sender, Forward) ? 10 : -10), 0, 100);
+        Status.Text = $"Preview position {Progress.Value:0}%.";
     }
 
     private void ShowProgress(object sender, RoutedEventArgs args) =>
@@ -161,6 +187,9 @@ public sealed partial class DesignGallery : UserControl
     private void Reset(object sender, RoutedEventArgs args)
     {
         if (playing) PlayClick(sender, args);
+        if (SoundIcon.Glyph == "\uE74F") MuteClick(sender, args);
+        ChooseScene(FeaturedTab, args);
+        Progress.Value = 34;
         Black.IsChecked = false;
         Palette.SelectedIndex = 0;
         ChangeTheme(sender, args);
@@ -202,8 +231,8 @@ public sealed partial class DesignGallery : UserControl
         await view.CheckSelectionAsync(Check);
         CheckHovers(view, "Design gallery", Check);
         Check(view.Play.ActualHeight == 48 && Math.Abs(view.Save.ActualHeight - 40) < 1 &&
-            view.Editor.ActualHeight >= 40 && view.Save.CornerRadius.TopLeft == 13 &&
-            view.Play.CornerRadius == view.Save.CornerRadius, "Media and utility action sizes and shared corners");
+            view.Editor.ActualHeight >= 40 && view.Save.CornerRadius == (CornerRadius)App.Current.Resources["SplitPillCorner"] &&
+            view.Play.CornerRadius.TopLeft == view.Play.ActualHeight / 2 && view.Save.CornerRadius.TopLeft == 20, "Media and utility action sizes and shared corners");
         Check(view.Feature.FontSize == (view.ActualWidth < 740 ? DesignMetrics.Size("CatalogHeadingSize") :
             DesignMetrics.MediaHeadingSize) && !view.Feature.IsTextTrimmed, "Display heading uses the appropriate scale once");
         Check(view.swatches.All(s => s.Value.Text.Length == 7), "All color readouts initialized");
@@ -215,6 +244,34 @@ public sealed partial class DesignGallery : UserControl
         var bitmap = new RenderTargetBitmap();
         await bitmap.RenderAsync(view);
         await Integration.UpdatesDialog.SaveImage(bitmap, Path.Combine(AppContext.BaseDirectory, "design-system.png"));
+
+        var glass = (AcrylicBrush)App.Current.Resources["SplitGlass"];
+        view.ChooseScene(view.PlayerTab, new());
+        view.UpdateLayout();
+        Check(view.PreviewGroup.Background == glass && view.Transport.Background == glass &&
+              view.Transport.Padding == (Thickness)App.Current.Resources["SplitGroupPadding"],
+            "Tab and playback groups share a glass surface and insets");
+        // WinUI snaps the 1-unit stroke and 5-unit inset independently at fractional display scales.
+        foreach (var group in new[] { view.PreviewGroup, view.Transport })
+            Check(Math.Abs(group.CornerRadius.TopLeft * 2 - group.ActualHeight) <= 1.5,
+                $"{group.Name} radius {group.CornerRadius.TopLeft} matches its {group.ActualHeight:0.##} height");
+        Check(view.PlayerTab.Selected && !view.FeaturedTab.Selected &&
+              view.PlayerTab.Background == accent && view.PlayerTab.Foreground == view.Save.Foreground,
+            "Selected scene uses the primary ink and exposes selection");
+        Check(view.Mute.ActualWidth == 40 && view.Mute.ActualHeight == 40 && view.Forward.ActualWidth == 40,
+            "Volume and transport controls keep 40-unit targets");
+        CheckHovers(view.Playback, "Split playback", Check);
+        Check(VisualTreeHelper.GetChild(view.PlayIcon, 0) is Microsoft.UI.Xaml.Shapes.Path { Data: { } primary } &&
+              VisualTreeHelper.GetChild(view.ToggleIcon, 0) is Microsoft.UI.Xaml.Shapes.Path { Data: { } transport } &&
+              !ReferenceEquals(primary, transport), "Each play button has independent icon geometry");
+        view.PlayClick(view.Toggle, new());
+        view.Seek(view.Forward, new());
+        view.UpdateLayout();
+        Check(view.ToggleIcon.Template == view.PlayIcon.Template && view.Progress.Value == 44 &&
+              AutomationProperties.GetName(view.Toggle) == "Pause", "Playback and featured samples share state");
+        await bitmap.RenderAsync(view);
+        await Integration.UpdatesDialog.SaveImage(bitmap, Path.Combine(AppContext.BaseDirectory, "design-system-playback.png"));
+        view.Reset(view, new());
 
         foreach (var theme in view.themes)
         {
@@ -242,15 +299,17 @@ public sealed partial class DesignGallery : UserControl
                 $"{state} keeps the ink, accent and target in place while the button face responds");
         }
         ProfileAppearance.SetArtworkAccent(0x3020E0);
-        var media = (SolidColorBrush)view.Play.Background;
+        var media = (SolidColorBrush)App.Current.Resources["CinematicAccent"];
         Check(media.Color.B > media.Color.R && media.Color.R >= 130 && !media.Color.Equals(accent.Color) &&
-            view.Save.Background == accent, "Artwork tints media actions independently of settings commands");
+            view.Play.Background == accent && view.Save.Background == accent && view.FeaturedTab.Background == accent,
+            "Artwork tints highlights without changing the profile's primary actions or selected tab");
         view.Black.IsChecked = true;
         view.ChangeTheme(view, new());
         Check(surface.Color.Equals(Microsoft.UI.Colors.Black), "Pure black updates the existing surface");
         ProfileAppearance.ApplyContrast(role => role is UIElementType.Window or UIElementType.HighlightText
             ? Microsoft.UI.Colors.White : Microsoft.UI.Colors.Black);
-        Check(media.Color.Equals(Microsoft.UI.Colors.Black) &&
+        Check(media.Color.Equals(Microsoft.UI.Colors.Black) && glass.AlwaysUseFallback &&
+            glass.FallbackColor.Equals(Microsoft.UI.Colors.White) &&
             ((SolidColorBrush)view.Play.Foreground).Color.Equals(Microsoft.UI.Colors.White),
             "System contrast replaces the artwork accent and its foreground together");
         ProfileAppearance.SetArtworkAccent(null);
@@ -260,7 +319,7 @@ public sealed partial class DesignGallery : UserControl
               tint.Color.Equals(surface.Color) && ((SolidColorBrush)App.Current.Resources["DividerBrush"]).Color.Equals(accent.Color),
             "Contrast mode covers artwork and preserves highlight roles");
         view.Reset(view, new());
-        Check(surface.Color.Equals(original) && view.SceneGlow.Visibility == Visibility.Visible &&
+        Check(surface.Color.Equals(original) && !glass.AlwaysUseFallback && view.SceneGlow.Visibility == Visibility.Visible &&
               ((SolidColorBrush)App.Current.Resources["BackdropScrim"]).Color.A == 0,
             "Restoring the default profile restores the XAML brushes");
         view.Track.IsOn = false;
@@ -281,6 +340,12 @@ public sealed partial class DesignGallery : UserControl
             Grid.GetRow(view.Appearance) == 1, "Compact gallery stacks sections and swatches without horizontal scrolling");
         await bitmap.RenderAsync(view);
         await Integration.UpdatesDialog.SaveImage(bitmap, Path.Combine(AppContext.BaseDirectory, "design-system-compact.png"));
+        view.ChooseScene(view.PlayerTab, new());
+        view.UpdateLayout();
+        Check(view.Mute.TransformToVisual(view.Playback).TransformPoint(new(view.Mute.ActualWidth, 0)).X <
+              view.Transport.TransformToVisual(view.Playback).TransformPoint(default).X &&
+              view.Transport.TransformToVisual(view.Playback).TransformPoint(new(view.Transport.ActualWidth, 0)).X <
+              view.Info.TransformToVisual(view.Playback).TransformPoint(default).X, "Compact playback keeps three separate groups");
 
         void Check(bool passed, string message)
         {

@@ -185,19 +185,18 @@ public sealed partial class MainWindow
         var end = (showProfile ? profileX : width - trailing) - gap;
         var fieldHeight = TitleBarLayout.SearchHeight(DesktopMotion.SystemSettings.TextScaleFactor);
         var (x, y, fieldWidth, below) = TitleBarLayout.PlaceSearch(width, start, end, height, fieldHeight);
-        var slot = (search as HomeView)?.HeaderSearch;
+        var slot = (search as HomeView)?.HeaderCommands;
+        var showSearch = slot?.ShowSearchButton != true && !string.IsNullOrEmpty(search?.SearchPlaceholder);
+        var inset = showSearch && below ? y + fieldHeight + 4 : height;
         if (slot is { } header)
         {
-            var center = height + header.CenterY;
-            (x, y, fieldWidth, below) = (header.X, center - fieldHeight / 2, header.Width, false);
+            var center = inset + header.CenterY;
             TitleBarProfile.Margin = new Thickness(0, center - height / 2, header.ProfileInset, 0);
         }
-        var showSearch = !string.IsNullOrEmpty(search?.SearchPlaceholder);
         field.Visibility = showSearch ? Visibility.Visible : Visibility.Collapsed;
         field.Width = fieldWidth;
         field.Height = fieldHeight;
         field.Margin = new Thickness(x, y, 0, 0);
-        var inset = showSearch && below ? y + fieldHeight + 4 : height;
         Caption.SetHeight(inset);
         CaptionShade.Height = ProfileAppearance.Contrast.HighContrast ? inset : inset + height;
 
@@ -212,7 +211,7 @@ public sealed partial class MainWindow
         // The wide browsing row sits below the drag region and needs no passthrough rectangles.
         var regions = new List<RectInt32>(3);
         if (showBack) Add(leading, 0, TitleBarBack.Width, height);
-        if (slot == null && showSearch && !below) Add(x, y, fieldWidth, fieldHeight);
+        if (showSearch && !below) Add(x, y, fieldWidth, fieldHeight);
         if (slot == null && showProfile) Add(profileX, 0, TitleBarProfile.Width, height);
         if (regions.Count == 0) input.ClearRegionRects(NonClientRegionKind.Passthrough);
         else input.SetRegionRects(NonClientRegionKind.Passthrough, regions.ToArray());

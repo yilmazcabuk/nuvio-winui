@@ -30,11 +30,11 @@
     </Style>
     <!-- The last fifth of the sign-in landscape dissolves into the form's canvas. -->
     <LinearGradientBrush x:Key="SignInEdge" StartPoint="0,0" EndPoint="1,0">
-        <GradientStop Color="#000D0F14" Offset=".79"/>
-        <GradientStop Color="#080D0F14" Offset=".86"/>
-        <GradientStop Color="#3F0D0F14" Offset=".925"/>
-        <GradientStop Color="#BB0D0F14" Offset=".97"/>
-        <GradientStop Color="#FF0D0F14" Offset="1"/>
+        <GradientStop Color="#000C0D11" Offset=".79"/>
+        <GradientStop Color="#080C0D11" Offset=".86"/>
+        <GradientStop Color="#3F0C0D11" Offset=".925"/>
+        <GradientStop Color="#BB0C0D11" Offset=".97"/>
+        <GradientStop Color="#FF0C0D11" Offset="1"/>
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="WelcomeShade" StartPoint="0,0" EndPoint="1,0">
         <GradientStop Color="#F2080E1B"/>
@@ -87,11 +87,11 @@
         <Setter Property="Background" Value="{StaticResource FineBorder}"/>
     </Style>
     <Style x:Key="ArtworkProgress" TargetType="ProgressBar" BasedOn="{StaticResource MediaProgress}">
-        <Setter Property="Background" Value="{StaticResource ArtworkCaption}"/>
+        <Setter Property="Background" Value="{StaticResource PlayerTrack}"/>
     </Style>
     <Style x:Key="PosterTile" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource PosterSurface}"/>
-        <Setter Property="CornerRadius" Value="{StaticResource UtilityOverlayCorner}"/>
+        <Setter Property="CornerRadius" Value="{StaticResource MediaCorner}"/>
     </Style>
     <Style x:Key="MediaPlaceholder" TargetType="Border" BasedOn="{StaticResource PosterTile}">
         <Setter Property="Width" Value="48"/>
@@ -101,10 +101,15 @@
         <Setter Property="ColumnSpacing" Value="{StaticResource SpaceM}"/>
         <Setter Property="Padding" Value="0,12"/>
     </Style>
+    <!-- Each icon needs its own geometry, even when several Play buttons share the same page. -->
+    <ControlTemplate x:Key="PlaySymbol" TargetType="ContentControl">
+        <Path Stretch="Uniform" FlowDirection="LeftToRight" Fill="{StaticResource AccentForeground}"
+              Data="M20.4086 9.35258C22.5305 10.5065 22.5305 13.4935 20.4086 14.6474L7.59662 21.6145C5.53435 22.736 3 21.2763 3 18.9671L3 5.0329C3 2.72368 5.53435 1.26402 7.59661 2.38548L20.4086 9.35258Z"/>
+    </ControlTemplate>
     <Style x:Key="HeroButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
-        <Setter Property="Background" Value="{StaticResource CinematicAccent}"/>
-        <Setter Property="Foreground" Value="{StaticResource CinematicInk}"/>
+        <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="Height" Value="{StaticResource HeroHeight}"/>
+        <Setter Property="CornerRadius" Value="{StaticResource HeroCorner}"/>
         <Setter Property="Padding" Value="23,0"/>
         <Setter Property="FontSize" Value="{StaticResource LabelSize}"/>
         <Setter Property="HorizontalAlignment" Value="Left"/>
@@ -112,23 +117,23 @@
     <Style x:Key="HeroSecondaryButton" TargetType="Button" BasedOn="{StaticResource NuvioButton}">
         <Setter Property="Background" Value="{StaticResource CinematicSurface}"/>
         <Setter Property="Height" Value="{StaticResource HeroHeight}"/>
+        <Setter Property="CornerRadius" Value="{StaticResource HeroCorner}"/>
         <Setter Property="Padding" Value="23,0"/>
         <Setter Property="FontSize" Value="{StaticResource LabelSize}"/>
         <Setter Property="HorizontalAlignment" Value="Left"/>
     </Style>
     <Style x:Key="PlayerPrimaryButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
-        <Setter Property="Width" Value="{StaticResource HeroHeight}"/>
-        <Setter Property="Height" Value="{StaticResource HeroHeight}"/>
-        <Setter Property="CornerRadius" Value="{StaticResource HeroCorner}"/>
+        <Setter Property="Width" Value="52"/>
+        <Setter Property="Height" Value="52"/>
+        <Setter Property="MinWidth" Value="0"/>
+        <Setter Property="MinHeight" Value="0"/>
+        <Setter Property="CornerRadius" Value="{StaticResource SplitGroupCorner}"/>
         <Setter Property="Padding" Value="0"/>
         <Setter Property="BorderThickness" Value="0"/>
     </Style>
-    <Style x:Key="PlayerButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
-        <Setter Property="Width" Value="{StaticResource HeroHeight}"/>
-        <Setter Property="Height" Value="{StaticResource HeroHeight}"/>
+    <Style x:Key="PlayerButton" TargetType="Button" BasedOn="{StaticResource SplitIconButton}">
         <Setter Property="MinHeight" Value="0"/>
         <Setter Property="MinWidth" Value="0"/>
-        <Setter Property="CornerRadius" Value="{StaticResource HeroCorner}"/>
         <Setter Property="Foreground" Value="{StaticResource PlayerInk}"/>
         <Setter Property="HorizontalContentAlignment" Value="Center"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>

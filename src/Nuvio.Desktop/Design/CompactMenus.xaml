@@ -6,7 +6,7 @@
         <Setter Property="Background" Value="{StaticResource ElevatedSurface}"/>
         <Setter Property="BorderBrush" Value="{StaticResource FineBorder}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="{StaticResource MediaCorner}"/>
+        <Setter Property="CornerRadius" Value="{StaticResource PanelCorner}"/>
         <Setter Property="Padding" Value="5"/>
         <Setter Property="MinWidth" Value="218"/>
         <Setter Property="MaxWidth" Value="360"/>
@@ -17,7 +17,7 @@
     </Style>
     <Style x:Key="CompactSubMenu" TargetType="MenuFlyoutSubItem" BasedOn="{StaticResource DefaultMenuFlyoutSubItemStyle}">
         <Setter Property="MinHeight" Value="{StaticResource CommandHeight}"/>
-        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="CornerRadius" Value="{StaticResource UtilityCorner}"/>
         <Setter Property="FontFamily" Value="{StaticResource BodyFace}"/>
         <Setter Property="FontSize" Value="{StaticResource UtilityBodySize}"/>
         <Setter Property="Foreground" Value="{StaticResource PrimaryText}"/>
@@ -72,7 +72,7 @@
     <Style x:Key="CompactMenuItem" TargetType="MenuFlyoutItem" BasedOn="{StaticResource DefaultMenuFlyoutItemStyle}">
         <Setter Property="MinHeight" Value="{StaticResource CommandHeight}"/>
         <Setter Property="Padding" Value="12,7"/>
-        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="CornerRadius" Value="{StaticResource UtilityCorner}"/>
         <Setter Property="FontFamily" Value="{StaticResource BodyFace}"/>
         <Setter Property="FontSize" Value="{StaticResource UtilityBodySize}"/>
         <Setter Property="Foreground" Value="{StaticResource PrimaryText}"/>

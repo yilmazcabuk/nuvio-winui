@@ -6,19 +6,45 @@ Use the gallery to try the same XAML styles that ship in Nuvio. On Windows x64, 
 ./tools/Show-DesignSystem.ps1
 ```
 
-Choose a profile theme, toggle pure black, edit the sample title or open the details dialog. Select a hex value to copy it. Play switches the example between playing and paused states. The reset button restores the defaults. The [gallery](../tests/PlayerControls.Native/DesignGallery.xaml) runs in an isolated host with no account, video source or saved preferences.
+Switch between Featured and Playback to try the split controls. Choose a profile theme, toggle pure black, edit the sample title or open the details dialog. Select a hex value to copy it. Play switches the example between playing and paused states. The reset button restores the defaults. The [gallery](../tests/PlayerControls.Native/DesignGallery.xaml) runs in an isolated host with no account, video source or saved preferences.
 
 ![Native Nuvio gallery showing the White profile, media actions, color roles, type scale and settings controls](reference/winui/design-system.png)
 
 | Preview | Desktop | Compact |
 | --- | --- | --- |
-| Gallery | [1120 units](reference/winui/design-system.png) | [420 units](reference/winui/design-system-compact.png) |
+| Gallery | [Featured](reference/winui/design-system.png) · [Playback](reference/winui/design-system-playback.png) | [420 units](reference/winui/design-system-compact.png) |
 | Sign-in | [Split view](reference/winui/welcome-sign-in.png) | [Single column](reference/winui/welcome-sign-in-compact.png) |
 | Guest Home | [Inline actions](reference/winui/welcome-home.png) | [Stacked actions](reference/winui/welcome-home-compact.png) |
-| Featured Home | [Warm](reference/winui/featured-eclipse.png) · [Cool](reference/winui/featured-lagoon.png) | [Compact pager](reference/winui/featured-eclipse-compact.png) |
-| Cinematic navigation | [Top bar](reference/winui/navigation-top.png) · [Side rail](reference/winui/navigation-side.png) | [Icon tabs](reference/winui/library-filters-compact.png) |
+| Featured Home | [Warm](reference/winui/featured-eclipse.png) · [Cool](reference/winui/featured-lagoon.png) · [Continue Watching](reference/winui/featured-continue.png) | [Compact pager](reference/winui/featured-eclipse-compact.png) |
+| Details | [Movie](reference/winui/split-movie.png) · [Series](reference/winui/split-series.png) | [Episodes](reference/winui/split-series-compact.png) |
+| Navigation | [Top bar](reference/winui/navigation-top.png) · [Side rail](reference/winui/navigation-side.png) | [Icon tabs](reference/winui/library-filters-compact.png) |
 | Settings | [Sidebar](reference/winui/settings-sections.png) | [Section picker](reference/winui/settings-sections-compact.png) |
 | Library | [Filter labels](reference/winui/library-filters.png) | [Filter markers](reference/winui/library-filters-compact.png) |
+
+## Split controls
+
+Arrange commands in small groups with a single purpose. On Home, the brand anchors the leading edge, the destinations stay centered and utilities sit at the trailing edge. In the [player](player-controls.md), the timeline spans the video above three separate groups for volume, transport and tools. The play button stays centered as the side groups change width. Compare the native player in [English](reference/winui/split-player.png) and [Arabic](reference/winui/split-player-rtl.png). The test host leaves the video surface black so you can inspect the controls.
+
+- Use one `SplitControlGroup` for each related set. It supplies a 1-unit rim, 5 units of inset and a shared `SplitGlass` acrylic backdrop. Leave space between groups so the artwork can show through.
+- Give each icon a 40 × 40 target with `SplitIconButton`. Use `RoundIconButton` for an isolated icon that needs its own fill. Put a localized name and tooltip on each icon button.
+- Use `SplitTabButton` and `SplitSelectedTabButton` for alternatives. `ChoiceButton.SetFilterPill` sets both the style and the accessible selection state for text filters. Navigation animates a single selection background between destinations.
+- Give Play or Resume a solid profile accent with contrasting ink. For the filled play icon, use the `PlaySymbol` template on an 18 × 18 `ContentControl`. Keep Save, Details and other secondary actions in a separate group. Preserve the selected tab and primary action when labels collapse or tools move into an overflow menu.
+- Let pages, forms and long lists scroll independently of command groups. Use `PanelCorner` for reading surfaces and `MediaCorner` for artwork.
+
+This example groups the Calendar actions. The surrounding grid keeps its page heading independent of the width of either button.
+
+```xml
+<Border Grid.Column="1" Style="{StaticResource SplitControlGroup}">
+    <StackPanel Orientation="Horizontal">
+        <Button Style="{StaticResource SplitTabButton}" Content="{loc:Label Key=CwAirsTodayShort}" Click="Today"/>
+        <Button Style="{StaticResource SplitIconButton}" Click="RefreshSchedule"
+                AutomationProperties.Name="{loc:Label Key=ActionRefresh}"
+                ToolTipService.ToolTip="{loc:Label Key=ActionRefresh}">
+            <FontIcon Glyph="&#xE72C;" FontSize="16"/>
+        </Button>
+    </StackPanel>
+</Border>
+```
 
 ## Find a resource
 
@@ -58,10 +84,10 @@ In code, use `DesignMetrics.Style("DialogTextBox")` for a generated field and `D
 
 - At 900 units and wider, [sign-in](../src/Nuvio.Desktop/Accounts/SignInView.xaml) pairs a `WelcomeScene` illustration with a form up to 384 units wide. Below that breakpoint the wordmark moves beside the server picker. Keep all account actions inside the scrollable form so a short window or a translated message can add height.
 - On [Guest Home](../src/Nuvio.Desktop/Home/HomeView.xaml), place the actions beside one another when the area beyond the sidebar is at least 820 units wide. For a narrower area, stack the actions and move the horizon up. Use `WelcomeShade` for text at the leading edge, `WelcomeCaptionShade` for a caption along the bottom and `WelcomeCompactShade` when there is less room for artwork. The template uses its bottom padding to reserve space under the image and paints `BackdropScrim` last for contrast themes.
-- [Navigation](../src/Nuvio.Desktop/Home/HomeView.Navigation.cs) measures all three translated destinations at the current Windows text scale. At 960 units and wider, the top bar fits search and Profile beside the tabs when at least 280 units remain for editing. A release notice, large text or a narrower window moves search to the caption area. Tabs then center under the field and switch to icons together when labels no longer fit.
+- [Navigation](../src/Nuvio.Desktop/Home/HomeView.Navigation.cs) measures all three translated destinations at the current Windows text scale. On Home at 800 units or wider, the utility group can host Search, Settings and Profile alongside the window and available party controls. Search opens Discover and focuses the caption editor. A release notice, large text or a narrower window moves controls back into the caption. The three tabs switch to icons together when labels no longer fit.
 - The [shell](../src/Nuvio.Desktop/Integration/MainWindow.TitleBar.cs) keeps one editor across browsing destinations. Only controls inside the native caption need passthrough rectangles. Ctrl+F focuses search, and the shortcut hint yields to the caret and native Clear button. A modal uses its own editor so the browsing query survives a Settings search.
 - The side rail applies at 768 units wide and 240 units tall or larger. Settings and fullscreen sit below the three destinations, clear of scrolling shelf actions. Smaller windows use the top row and keep Settings available from Profile.
-- Both layouts mark the current destination with a filled icon and a rounded, borderless tint. Hover and press brighten the fill. Keep the system focus ring for keyboard navigation and use `ChoiceButton.SetSelection` to expose selection to assistive technology. Fullscreen uses a pair of arrows that point outward to expand and inward to restore.
+- Both layouts mark the current destination with a filled icon and a solid selected pill. Hover and press brighten the fill. Keep the system focus ring for keyboard navigation and use `ChoiceButton.SetSelection` to expose selection to assistive technology. Fullscreen uses a pair of arrows that point outward to expand and inward to restore.
 - Give each filter a marker and an accessible label with its current value even when the toolbar has room for icons alone. [Settings](../src/Nuvio.Desktop/Settings/SettingsDialog.xaml) reuses one localized icon and label template for the sidebar and compact picker.
 
 <details>
@@ -75,7 +101,7 @@ Generated [Dusk.png](../src/Nuvio.Desktop/Assets/Dusk.png) with the built-in ima
 
 ### Dropdowns
 
-Use [Compact list](reference/winui/theme-menu.png) for pickers and commands. Apply `DialogChoice` to a native ComboBox. Its item container reserves room for a trailing check and a leading selection bar, so custom content such as theme swatches, avatars and typefaces stays aligned. [ChoicePopup](../src/Nuvio.Desktop/Design/ChoicePopup.cs) rounds the popup after WinUI positions it.
+Use a compact list for pickers and commands. Apply `DialogChoice` to a native ComboBox. Its item container reserves room for a trailing check and a leading selection bar, so custom content such as theme swatches, avatars and typefaces stays aligned. [ChoicePopup](../src/Nuvio.Desktop/Design/ChoicePopup.cs) rounds the popup after WinUI positions it.
 
 For commands, set `MenuFlyoutPresenterStyle` to `CompactMenu`. Apply `CompactMenuItem` to each command, `CompactMenuChoice` to checked options, `CompactSubMenu` to submenu triggers and `CompactMenuSeparator` between groups. Keep the same styles when creating items in code.
 
@@ -85,7 +111,7 @@ Use Poster preview for [Library sorting](reference/winui/library-sort-menu.png),
 
 [ArtworkGlow](../src/Nuvio.Desktop/Artwork/ArtworkGlow.cs) adds soft radial gradients behind the text and controls. Sign-in and Guest Home use fixed indigo, rose and blue tones picked for the bundled Dusk illustration. On a wide sign-in screen, `SignInEdge` blends the landscape into the form background.
 
-Featured Home samples the displayed banner, fallback poster or local thumbnail once it is visible. [ArtworkPalette](../src/Nuvio.Windows/Artwork/ArtworkPalette.cs) groups similar hues and selects a dominant color and a second tint. Compare the gold and plum in [The Last Eclipse](reference/winui/featured-eclipse.png) with the teal and blue in [A Blue Horizon](reference/winui/featured-lagoon.png). Home and Details reuse these samples to color media actions, selected navigation and search focus. The controls return to the profile accent when artwork is missing, neutral or out of view. Settings, account actions and player controls keep the profile palette.
+Featured Home samples the displayed banner, fallback poster or local thumbnail once it is visible. [ArtworkPalette](../src/Nuvio.Windows/Artwork/ArtworkPalette.cs) groups similar hues and selects a dominant color and a second tint. Compare the gold and plum in [The Last Eclipse](reference/winui/featured-eclipse.png) with the teal and blue in [A Blue Horizon](reference/winui/featured-lagoon.png). Artwork influences gradients, secondary highlights and search focus. The primary playback action and selected navigation keep the profile accent across titles. When artwork is missing, neutral or out of view, secondary highlights return to that accent too.
 
 The compositor moves each gradient up to 38 units horizontally and 22 vertically over a 16–22 second loop. Featured colors fade over 400 ms. Stop the drift when Home is covered or the feature scrolls out of view. Reduced motion keeps the colors still and switches palettes immediately. A Windows contrast theme hides the gradients.
 
@@ -97,9 +123,10 @@ The compositor moves each gradient up to 38 units horizontally and 22 vertically
 | `FieldSurface`, `FineBorder`, `DividerBrush` | Translucent control fill, control outline and quieter row divider |
 | `PrimaryText`, `SecondaryText`, `MutedText` | Main label, supporting text and lower-emphasis information |
 | `Accent` with `AccentForeground` | Primary action and its label or glyph |
-| `CinematicAccent` with `CinematicInk` | Artwork-aware action and its contrasting label or glyph |
+| `SplitGlass` | Acrylic for grouped controls. The fallback is a dark tint. Windows contrast mode uses the system window color. |
+| `CinematicAccent` with `CinematicInk` | Artwork-aware highlight and its contrasting label or glyph |
 | `CinematicSurface`, `CinematicStroke` | Translucent backing and rim for search, navigation and controls over artwork |
-| `CinematicTint`, `CinematicEdge` | Navigation selection fill, portrait edges and search focus halo |
+| `CinematicTint`, `CinematicEdge` | Secondary tint, portrait edges and search focus halo |
 | `Selection` with `SelectionForeground` | Selected day, tab or badge |
 | `SelectionTint` | Subtle background using the profile accent at 12% opacity. Pair it with a marker, rail or check. |
 | `ErrorText` | A readable explanation of the failure. `ErrorMessage` also requests a polite announcement. |
@@ -128,7 +155,7 @@ All sizes are WinUI effective pixels. Windows handles monitor DPI. Use the bundl
 
 - Use `SpaceXS`, `SpaceS`, `SpaceM`, `SpaceL`, `SpaceXL` and `SpaceXXL` for 4, 8, 12, 16, 20 and 24 units. `PagePadding` is 20 horizontally and 12 vertically. `CardPadding` is 16 and 12.
 - Media page gutters start at 16 and increase to 24, 28 and 32 when width reaches 768, 1024 and 1440. Use `DesignMetrics.PageGutter(width)`. The shell owns caption insets.
-- Use `ActionCorner` (13) for buttons, `UtilityCorner` (4) for ordinary fields, `UtilityOverlayCorner` (8) for dialogs and cards and `MediaCorner` (12) for cover art. Round buttons use a radius that matches half their height.
+- Use half the target height for pills. Pair `SplitPillCorner` (20) with 40-unit tabs, `HeroCorner` (24) with 48-unit actions and `SplitGroupCorner` (26) with 52-unit groups. Oversized WinUI radii can turn a wide control into an ellipse. Use `UtilityCorner` (10) for fields, `UtilityOverlayCorner` (12) for small overlays, `MediaCorner` (16) for artwork and `PanelCorner` (20) for menus, dialogs and cards.
 - Follow [DesktopMotion](../src/Nuvio.Desktop/DesktopMotion.cs) for transitions. Fast, normal and slow are 150, 220 and 400 ms. Lay out the final state first. Honor both the system and app reduced-motion preferences. Keep the hit target stationary during hover effects.
 
 ### Actions and states
@@ -143,7 +170,7 @@ Use [DialogPresentation.Prompt](../src/Nuvio.Desktop/DialogPresentation.cs) for 
 | --- | --- |
 | `HeroButton`, `HeroSecondaryButton` | The featured action and its alternative, both 48 high. Give Play or Resume priority when available. |
 | `PrimaryButton`, `NuvioButton` | Full-width 56-unit commands |
-| `AuthPrimaryAction`, `AuthAction` | Account actions with a 48-unit minimum height, 12-unit corners and wrapping labels |
+| `AuthPrimaryAction`, `AuthAction` | Account actions with a 48-unit minimum height, pill corners and wrapping labels |
 | `SectionIcon` | A decorative 16-unit glyph next to a label. Set the accessible name on the parent control. |
 | `SystemSettingsDialog` | A native dialog with matched 40-unit `DialogPrimaryAction` and `DialogAction` footers |
 | `WrappedDialogAction`, `WrappedDialogPrimaryAction`, `DialogCommand` | Translated string actions that can grow beyond a 40 or 56 minimum |
@@ -151,17 +178,17 @@ Use [DialogPresentation.Prompt](../src/Nuvio.Desktop/DialogPresentation.cs) for 
 | `IconButton`, `RoundIconButton`, `LineIcon` | A 40-unit hit target with a transparent or filled background. Supply a localized name and tooltip. Use a 24-unit canvas and a 1.5-unit rounded stroke for line paths. |
 | `MediaTile`, `MediaRow`, `MediaPlaceholder` | Artwork grids and list rows. Show `ArtworkProgress` over imagery and `MediaProgress` on an ordinary surface. |
 | `EmptyPanel`, `EmptyIcon`, `EmptyHeading`, `EmptyDescription` | Centered empty state with a concise explanation and a next action when available |
-| `PlayerButton`, `PlayerPrimaryButton` | 48-unit transport targets. Keep video time and directional playback controls in their established order. |
+| `PlayerButton`, `PlayerPrimaryButton` | 40-unit secondary targets and a 52-unit primary play button. Keep video time and directional playback controls in their established order. |
 
 ## Verify a change
 
 Run `./tools/Show-DesignSystem.ps1 -Check -Screens` to check the gallery and render the reference views. Both switches can be used independently. The results are written to `artifacts/native-player-checks-design/bin/Nuvio.Desktop/release_win-x64/`.
 
-- `-Check` captures the gallery up to 1120 units wide and at 420. The palette controls move under the title and the swatches reflow into four or two columns as the window narrows.
-- `-Screens` uses an isolated guest and the [offline catalog](../tests/VisualFixtures/films.json). It captures sign-in, Guest Home, Settings, populated Home and a filtered Library at 1200 × 780 and 420 × 700 in `design-screens/`. Compare `home-1200.png` and `home-lagoon-1200.png` to check the change in color. The host checks the gradient states and verifies that the welcome controls fit at the reference text size. The images show the WinUI content without the window frame or title bar. Review them at the current display scale before updating references.
+- `-Check` captures Featured at up to 1120 and at 420 units wide, plus Playback at desktop width. The palette controls move under the title and the swatches reflow into four or two columns as the window narrows.
+- `-Screens` uses an isolated guest and the [offline catalog](../tests/VisualFixtures/films.json). It captures sign-in, Guest Home, Settings, populated Home, a filtered Library and movie and series Details at 1200 × 780 and 420 × 700 in `design-screens/`. Compare `home-1200.png` and `home-lagoon-1200.png` to check the change in color. The host checks the gradient states and verifies that the welcome controls fit at the reference text size. The images show the WinUI content without the window frame or title bar. Review them at the current display scale before updating references.
 
 The additional `navigation-top-1200.png` and `navigation-side-1200.png` captures include the production search and profile controls with space reserved for the window caption. Compare them on the same artwork to check alignment and accent colors.
 
-The `theme-menu-1200.png`, `library-sort-menu-1200.png` and `library-filter-menu-1200.png` captures show the open native menus. The checks verify the selected rows and decoded poster stacks.
+The `settings-themes-1200.png` capture shows the profile theme picker. The `library-sort-menu-1200.png` and `library-filter-menu-1200.png` captures show the open native menus. The checks verify the selected rows and decoded poster stacks.
 
 Run `dotnet test tests/Nuvio.Tests -c Release` for the regression suite. Use the [native interaction checks](windows-design-verification.md#repeating-the-checks) and [dialog matrix](design-checks.md#repeat-the-dialog-checks) for navigation, long labels and right-to-left layouts. Check keyboard focus, Narrator, actual Windows contrast switching, text scaling and mixed-DPI displays on the target machine.

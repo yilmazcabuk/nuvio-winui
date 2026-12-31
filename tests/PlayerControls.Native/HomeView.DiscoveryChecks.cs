@@ -81,7 +81,7 @@ public sealed partial class HomeView
             "A compact window can advance the featured title without motion");
         StepFeatured(FeaturedPrevious, new());
         check(model.SelectedIndex == 0, "Compact Previous restores the first title");
-        DesignGallery.CheckHovers(CompactPager, "Compact featured pager", check);
+        DesignGallery.CheckHovers(PagerSurface, "Compact featured pager", check);
 
         await CollectionDialog.CheckDraftAsync(XamlRoot, model, check);
         model.ProjectCollections();
@@ -163,22 +163,22 @@ public sealed partial class HomeView
         ResumeRequested += entry => started = entry.File != null && entry.CanResume;
         PlayFeatured(FeaturedActions, new());
         check(Hero.ActualHeight < 400 && started && model.Featured!.Metadata.Contains("02:30", StringComparison.Ordinal) &&
-            model.Featured.LocalAction.Contains("00:15", StringComparison.Ordinal),
+            model.Featured.PlayAction.Contains("00:15", StringComparison.Ordinal),
             "An uncached local video has a compact, playable resume action and duration");
-        var play = Top(PlayLocal);
+        var play = Top(PlayFeature);
         var shelf = Top(Shelves);
         foreach (var ready in new[] { true, false })
         {
             ShowHeroImage(ready);
             UpdateLayout();
-            check(Math.Abs(Top(PlayLocal) - play) < 1 && Math.Abs(Top(Shelves) - shelf) < 1,
+            check(Math.Abs(Top(PlayFeature) - play) < 1 && Math.Abs(Top(Shelves) - shelf) < 1,
                 $"Local thumbnail availability ({ready}) keeps Resume and the first shelf stationary");
         }
         Width = 376;
         Height = 291;
         UpdateLayout();
-        var playTop = PlayLocal.TransformToVisual(this).TransformPoint(default).Y;
-        check(playTop > Navigation.ActualHeight + Navigation.Margin.Top && playTop + PlayLocal.ActualHeight <= Height,
+        var playTop = PlayFeature.TransformToVisual(this).TransformPoint(default).Y;
+        check(playTop > Navigation.ActualHeight + Navigation.Margin.Top && playTop + PlayFeature.ActualHeight <= Height,
             "Local resume stays below navigation and above the fold in a short snapped window");
         DesktopMotion.Reduced = false;
     }
@@ -209,14 +209,14 @@ public sealed partial class HomeView
             if (layout == HomeLayout.Cinematic)
             {
                 var available = Front.ActualWidth - (UsesSidebar ? SidebarWidth : 0);
-                check(Hero.ActualHeight / Front.ActualHeight is >= .88 and <= .90 &&
+                check(Hero.ActualHeight / Front.ActualHeight is >= .67 and <= .69 &&
                     Top(shelf) < Front.ActualHeight && HeroInfo.MaxWidth / available is >= .44 and <= .46 &&
                     Synopsis.MaxLines == 2 && FeatureExtras.ActualHeight < 4 * Synopsis.LineHeight,
                     "Cinematic keeps the first shelf heading visible and the summary in the lower left");
                 // Measure horizontal coverage of a 16:9 backdrop after scaling to fill the artwork.
                 var coverage = Artwork.ActualWidth / (Artwork.ActualHeight * 16 / 9);
-                check(coverage >= .88 && ArtworkTopShade.ActualHeight <= 100 && ArtworkFade.ActualHeight <= 150,
-                    $"Cinematic preserves at least 88% of the photo width with shorter fades ({coverage:P1})");
+                check(coverage >= .88 && ArtworkTopShade.ActualHeight <= 100 && ArtworkFade.ActualHeight <= 260,
+                    $"Cinematic preserves at least 88% of the photo width through the shelf fade ({coverage:P1})");
             }
 
             Width = 541;

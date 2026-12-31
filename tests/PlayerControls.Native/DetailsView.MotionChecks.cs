@@ -58,6 +58,12 @@ public sealed partial class DetailsView
                 "Cinematic movies keep the synopsis to one side and delay the fade into credits");
             DesignGallery.CheckHover(view.Expand, "Expand synopsis", Check);
             DesignGallery.CheckHover(view.More, "Closed movie actions", Check);
+            var groupWidth = view.ActionGroup.ActualWidth;
+            var groupStart = view.ActionGroup.TransformToVisual(view.Actions).TransformPoint(default).X;
+            Check(view.Save.ActualWidth > 0 && view.Save.IsTabStop && view.More.IsTabStop &&
+                groupWidth > view.Save.ActualWidth + view.More.ActualWidth &&
+                Math.Abs(groupStart - width - view.CommandRow.Spacing) < 1,
+                "Save and More share a group beside the fitted Play button");
 
             view.ToggleSynopsis(view.Expand, new());
             view.MoreActions(view.More, new());
@@ -67,7 +73,8 @@ public sealed partial class DetailsView
             Check(view.Synopsis.ActualHeight > height && view.SynopsisRotation.Angle == 180 && double.IsNaN(view.Synopsis.Height),
                 "Expanded synopsis returns to automatic height");
             Check(view.SecondaryActions.ActualWidth > 0 && view.ActionClip.Rect.Width > 0 &&
-                view.Play.ActualWidth < width && view.MoreRotation.Angle == 90,
+                view.ActionGroup.ActualWidth > groupWidth && Math.Abs(view.Play.ActualWidth - width) < 1 &&
+                view.MoreRotation.Angle == 90,
                 $"Actions open beside Play ({view.SecondaryActions.ActualWidth}, {view.Play.ActualWidth}, {view.MoreRotation.Angle})");
 
             view.MoreActions(view.More, new());
@@ -157,7 +164,7 @@ public sealed partial class DetailsView
         ApplyPreferences(cinematic with { DetailsLayout = DetailsLayout.Compact });
         UpdateLayout();
         check(Hero.ActualHeight < hero && Math.Abs(Hero.MinHeight - PageScroll.ActualHeight * .60) < 1 &&
-            Play.ActualWidth >= PlayText.ActualWidth + 28 && Play.ActualWidth < width / 2 &&
+            Play.ActualWidth >= PlayText.ActualWidth + 28 && Play.ActualWidth < width &&
             Play.ActualHeight == DesignMetrics.Size("CommandHeight"),
             $"Compact movie fits Play to the label and brings credits higher ({Play.ActualWidth}, {Hero.ActualHeight})");
         CheckDetailActions(check);

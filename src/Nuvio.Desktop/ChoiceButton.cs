@@ -2,7 +2,6 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Media;
 using Nuvio.Application.Localization;
 
 namespace Nuvio.Desktop;
@@ -17,8 +16,7 @@ public sealed class ChoiceButton : Button
     {
         Content = label;
         SetSelection(selected, label);
-        Background = (Brush)App.Current.Resources[selected ? "CinematicAccent" : "FieldSurface"];
-        Foreground = (Brush)App.Current.Resources[selected ? "CinematicInk" : "PrimaryText"];
+        Style = DesignMetrics.Style(selected ? "SplitSelectedTabButton" : "SplitTabButton");
     }
 
     internal void SetSelection(bool selected, string label)

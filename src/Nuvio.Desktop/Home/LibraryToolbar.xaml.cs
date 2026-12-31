@@ -68,11 +68,10 @@ public sealed partial class LibraryToolbar : UserControl
         var ui = UiStrings.Current;
         PreviewCount(null);
         var selected = model.LibraryKind switch { "movie" => Movies, "series" => Series, _ => AllTitles };
-        Grid.SetColumn(SelectedKind, Grid.GetColumn(selected));
         foreach (var tab in new[] { AllTitles, Movies, Series })
         {
-            tab.Foreground = Brush(tab == selected ? "PrimaryText" : "SecondaryText");
-            Label(tab, (string)tab.Content, tab == selected);
+            tab.SetFilterPill(tab == selected, (string)tab.Content);
+            ToolTipService.SetToolTip(tab, tab.Content);
         }
 
         KindLabel.Text = (string)selected.Content;
@@ -296,9 +295,9 @@ public sealed partial class LibraryToolbar : UserControl
     private void UpdateMode()
     {
         (ListView ? GridMode : ListMode).ClearValue(BackgroundProperty);
-        (ListView ? ListMode : GridMode).Background = Brush("Selection");
-        GridMode.Foreground = Brush(ListView ? "SecondaryText" : "SelectionForeground");
-        ListMode.Foreground = Brush(ListView ? "SelectionForeground" : "SecondaryText");
+        (ListView ? ListMode : GridMode).Background = Brush("Accent");
+        GridMode.Foreground = Brush(ListView ? "PrimaryText" : "AccentForeground");
+        ListMode.Foreground = Brush(ListView ? "AccentForeground" : "PrimaryText");
         Label(GridMode, UiStrings.Current[LabelKey.WindowsGridView], !ListView);
         Label(ListMode, UiStrings.Current[LabelKey.WindowsListView], ListView);
     }

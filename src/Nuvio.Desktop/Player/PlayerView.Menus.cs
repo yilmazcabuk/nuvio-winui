@@ -284,6 +284,8 @@ public sealed partial class PlayerView
         Label(UiStrings.Current[LabelKey.WindowsCurrentVideoOnly], true);
         Row(UiStrings.Current[_crop ? LabelKey.WindowsFitVideo : LabelKey.WindowsFillScreen],
             () => Complete(() => ToggleFit(this, args)));
+        if (Fullscreen.Visibility == Visibility.Collapsed)
+            Row(AutomationProperties.GetName(Fullscreen), () => Complete(ToggleFullscreen));
         if (_controls != null)
         {
             if (_controls.HardwareAvailable)

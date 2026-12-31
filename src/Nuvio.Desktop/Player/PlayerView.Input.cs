@@ -172,7 +172,6 @@ public sealed partial class PlayerView
         PreviewChapter.Text = preview.Chapter ?? "";
         PreviewChapter.Visibility = VisibleWhen(!string.IsNullOrEmpty(preview.Chapter));
         SeekPoint.Visibility = SeekBubble.Visibility = Visibility.Visible;
-        MediaTitle.Opacity = 0;
         _seekPoint.X = fraction * width - 8;
         SeekRail.Scale = Played.Scale = new(1, 1.6f, 1);
         previewFraction = fraction;
@@ -190,7 +189,6 @@ public sealed partial class PlayerView
     private void ClearPreview()
     {
         _pointerPreview = false;
-        MediaTitle.Opacity = 1;
         ResetThumbnail();
         SeekRail.Scale = Played.Scale = System.Numerics.Vector3.One;
         SeekPoint.Visibility = SeekBubble.Visibility = Visibility.Collapsed;

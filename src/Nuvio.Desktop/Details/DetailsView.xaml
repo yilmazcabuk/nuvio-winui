@@ -31,28 +31,30 @@
                 </StackPanel>
             </Button>
         </DataTemplate>
-        <Style x:Key="HeroAction" TargetType="Button" BasedOn="{StaticResource IconButton}">
+        <Style x:Key="HeroAction" TargetType="Button" BasedOn="{StaticResource SplitIconButton}">
             <Setter Property="ToolTipService.Placement" Value="Top"/>
-            <Setter Property="Height" Value="{StaticResource ButtonHeight}"/>
-            <Setter Property="Width" Value="{StaticResource ButtonHeight}"/>
-            <Setter Property="Margin" Value="12,0,0,0"/>
-            <Setter Property="CornerRadius" Value="28"/>
-            <Setter Property="Background" Value="{StaticResource CinematicSurface}"/>
-            <Setter Property="BorderThickness" Value="1"/>
         </Style>
         <Style x:Key="HeroPill" TargetType="Button" BasedOn="{StaticResource HeroAction}">
             <Setter Property="Width" Value="Auto"/>
             <Setter Property="Height" Value="Auto"/>
             <Setter Property="MinHeight" Value="{StaticResource CommandHeight}"/>
-            <Setter Property="CornerRadius" Value="{StaticResource RoundCorner}"/>
             <Setter Property="Padding" Value="14,6"/>
         </Style>
-        <Style x:Key="CompactHeroAction" TargetType="Button" BasedOn="{StaticResource HeroAction}">
-            <Setter Property="Width" Value="{StaticResource CommandHeight}"/>
-            <Setter Property="Height" Value="{StaticResource CommandHeight}"/>
+        <Style x:Key="LibraryPill" TargetType="Button" BasedOn="{StaticResource HeroPill}">
+            <Setter Property="Background" Value="{StaticResource SplitGlass}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource CinematicStroke}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+        <Style x:Key="LibraryHeroPill" TargetType="Button" BasedOn="{StaticResource LibraryPill}">
+            <Setter Property="CornerRadius" Value="{StaticResource HeroCorner}"/>
+            <Setter Property="MinHeight" Value="{StaticResource HeroHeight}"/>
+            <Setter Property="Padding" Value="22,6"/>
+        </Style>
+        <Style x:Key="CinematicPlay" TargetType="Button" BasedOn="{StaticResource HeroButton}">
+            <Setter Property="MinWidth" Value="136"/>
         </Style>
         <Style x:Key="CompactPlay" TargetType="Button" BasedOn="{StaticResource DialogPrimaryAction}">
-            <Setter Property="MinWidth" Value="116"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
             <Setter Property="Padding" Value="18,0"/>
         </Style>
     </UserControl.Resources>
@@ -142,72 +144,74 @@
                             </Button>
                             <details:InlineWrapPanel x:Name="CommandRow" Grid.Row="5" Grid.ColumnSpan="2" Spacing="10"
                                                      HorizontalAlignment="Left" VerticalAlignment="Center">
-                                <Grid x:Name="Actions" ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto">
-                                    <Button x:Name="Play" Style="{StaticResource PrimaryButton}" Click="StartPlayback" AutomationProperties.AutomationId="DetailsPlay"
-                                            Background="{StaticResource CinematicAccent}" Foreground="{StaticResource CinematicInk}">
+                                <Grid x:Name="Actions" ColumnDefinitions="*,Auto">
+                                    <Button x:Name="Play" Style="{StaticResource CinematicPlay}" Click="StartPlayback" VerticalAlignment="Center"
+                                            AutomationProperties.AutomationId="DetailsPlay">
                                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpaceS}">
-                                            <Viewbox Width="20" Height="20" FlowDirection="LeftToRight">
-                                                <Canvas Width="24" Height="24">
-                                                    <Path Fill="{Binding Foreground, ElementName=PlayText}" Data="M20.4086 9.35258C22.5305 10.5065 22.5305 13.4935 20.4086 14.6474L7.59662 21.6145C5.53435 22.736 3 21.2763 3 18.9671L3 5.0329C3 2.72368 5.53435 1.26402 7.59661 2.38548L20.4086 9.35258Z"/>
-                                                </Canvas>
-                                            </Viewbox>
+                                            <ContentControl Width="18" Height="18" VerticalAlignment="Center" Template="{StaticResource PlaySymbol}"/>
                                             <TextBlock Grid.Column="1" x:Name="PlayText" VerticalAlignment="Center" Text="{loc:Label Key=ActionPlay}" TextTrimming="CharacterEllipsis"/>
                                         </Grid>
                                     </Button>
-                                    <Button x:Name="More" Grid.Column="2" Style="{StaticResource HeroAction}" Click="MoreActions"
-                                            ToolTipService.ToolTip="{loc:Label Key=DetailsActionsMenuLabel}" AutomationProperties.Name="{loc:Label Key=DetailsActionsMenuLabel}"
-                                            AutomationProperties.AutomationId="DetailsActions">
-                                        <FontIcon x:Name="MoreIcon" Glyph="&#xE712;" FontSize="21" RenderTransformOrigin="0.5,0.5">
-                                            <FontIcon.RenderTransform>
-                                                <RotateTransform x:Name="MoreRotation"/>
-                                            </FontIcon.RenderTransform>
-                                        </FontIcon>
-                                    </Button>
-                                    <StackPanel x:Name="SecondaryActions" Grid.Column="1" Orientation="Horizontal" Visibility="Collapsed"
-                                                RenderTransformOrigin="0.5,0.5" SizeChanged="ClipActions">
-                                        <StackPanel.Clip>
-                                            <RectangleGeometry x:Name="ActionClip"/>
-                                        </StackPanel.Clip>
-                                        <StackPanel.RenderTransform>
-                                            <ScaleTransform x:Name="ActionScale"/>
-                                        </StackPanel.RenderTransform>
-                                        <Button x:Name="History" Style="{StaticResource HeroAction}" Click="ToggleHistory"
-                                                AutomationProperties.AutomationId="DetailsHistory">
-                                            <FontIcon x:Name="HistoryIcon" FontSize="21"/>
-                                        </Button>
-                                        <Button x:Name="Watched" Style="{StaticResource HeroAction}" Click="ToggleWatched"
-                                                AutomationProperties.AutomationId="DetailsWatched">
-                                            <FontIcon x:Name="WatchIcon" FontSize="21"/>
-                                        </Button>
-                                        <Button x:Name="Save" Style="{StaticResource HeroAction}" Click="ToggleSaved"
-                                                AutomationProperties.AutomationId="DetailsSave">
+                                    <Border x:Name="ActionGroup" Grid.Column="1" Style="{StaticResource SplitControlGroup}" VerticalAlignment="Center">
+                                        <Grid ColumnDefinitions="Auto,Auto,Auto" RowDefinitions="Auto,Auto">
+                                            <Button x:Name="Save" Style="{StaticResource HeroAction}" Click="ToggleSaved"
+                                                    AutomationProperties.AutomationId="DetailsSave">
+                                                <Grid ColumnDefinitions="Auto,*">
+                                                    <FontIcon x:Name="SaveIcon" FontSize="20"/>
+                                                    <TextBlock x:Name="SaveText" Grid.Column="1" Visibility="Collapsed"
+                                                               Margin="8,0,0,0" VerticalAlignment="Center"
+                                                               TextWrapping="Wrap" AutomationProperties.AccessibilityView="Raw"/>
+                                                </Grid>
+                                            </Button>
+                                            <Button x:Name="More" Grid.Column="1" Style="{StaticResource HeroAction}" Click="MoreActions"
+                                                    ToolTipService.ToolTip="{loc:Label Key=DetailsActionsMenuLabel}" AutomationProperties.Name="{loc:Label Key=DetailsActionsMenuLabel}"
+                                                    AutomationProperties.AutomationId="DetailsActions">
+                                                <FontIcon x:Name="MoreIcon" Glyph="&#xE712;" FontSize="20" RenderTransformOrigin="0.5,0.5">
+                                                    <FontIcon.RenderTransform>
+                                                        <RotateTransform x:Name="MoreRotation"/>
+                                                    </FontIcon.RenderTransform>
+                                                </FontIcon>
+                                            </Button>
+                                            <StackPanel x:Name="SecondaryActions" Grid.Column="2" Orientation="Horizontal" Visibility="Collapsed"
+                                                        HorizontalAlignment="Center" RenderTransformOrigin="0.5,0.5" SizeChanged="ClipActions">
+                                                <StackPanel.Clip>
+                                                    <RectangleGeometry x:Name="ActionClip"/>
+                                                </StackPanel.Clip>
+                                                <StackPanel.RenderTransform>
+                                                    <ScaleTransform x:Name="ActionScale"/>
+                                                </StackPanel.RenderTransform>
+                                                <Button x:Name="History" Style="{StaticResource HeroAction}" Click="ToggleHistory"
+                                                        AutomationProperties.AutomationId="DetailsHistory">
+                                                    <FontIcon x:Name="HistoryIcon" FontSize="20"/>
+                                                </Button>
+                                                <Button x:Name="Watched" Style="{StaticResource HeroAction}" Click="ToggleWatched"
+                                                        AutomationProperties.AutomationId="DetailsWatched">
+                                                    <FontIcon x:Name="WatchIcon" FontSize="20"/>
+                                                </Button>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </Grid>
+                                <Border x:Name="TrailerControls" Style="{StaticResource SplitControlGroup}" Visibility="Collapsed">
+                                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceXS}">
+                                        <Button x:Name="TrailerToggle" Style="{StaticResource HeroPill}" Click="ToggleTrailer"
+                                                VerticalAlignment="Center" AutomationProperties.AutomationId="TrailerToggle">
                                             <Grid ColumnDefinitions="Auto,*">
-                                                <FontIcon x:Name="SaveIcon" FontSize="21"/>
-                                                <TextBlock x:Name="SaveText" Grid.Column="1" Visibility="Collapsed"
-                                                           Margin="8,0,0,0" VerticalAlignment="Center"
-                                                           TextWrapping="Wrap" AutomationProperties.AccessibilityView="Raw"/>
+                                                <FontIcon x:Name="TrailerIcon" Glyph="&#xE768;" FontSize="16"/>
+                                                <TextBlock x:Name="TrailerText" Grid.Column="1" Text="{loc:Label Key=DetailTabTrailer}"
+                                                           Margin="8,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap"/>
                                             </Grid>
                                         </Button>
+                                        <Button x:Name="TrailerSound" Style="{StaticResource SplitIconButton}" Click="TrailerVolume" Visibility="Collapsed">
+                                            <FontIcon x:Name="TrailerSoundIcon" FontSize="18"/>
+                                        </Button>
+                                        <Button x:Name="TrailerStop" Style="{StaticResource SplitIconButton}" Click="CloseTrailer"
+                                                AutomationProperties.Name="{loc:Label Key=TrailerClose}" ToolTipService.ToolTip="{loc:Label Key=TrailerClose}"
+                                                Visibility="Collapsed">
+                                            <FontIcon Glyph="&#xE711;" FontSize="16"/>
+                                        </Button>
                                     </StackPanel>
-                                </Grid>
-                                <StackPanel x:Name="TrailerControls" Orientation="Horizontal" Spacing="{StaticResource SpaceXS}" Visibility="Collapsed">
-                                    <Button x:Name="TrailerToggle" Style="{StaticResource HeroPill}" Margin="0" Click="ToggleTrailer"
-                                            VerticalAlignment="Center" AutomationProperties.AutomationId="TrailerToggle">
-                                        <Grid ColumnDefinitions="Auto,*">
-                                            <FontIcon x:Name="TrailerIcon" Glyph="&#xE768;" FontSize="16"/>
-                                            <TextBlock x:Name="TrailerText" Grid.Column="1" Text="{loc:Label Key=DetailTabTrailer}"
-                                                       Margin="8,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap"/>
-                                        </Grid>
-                                    </Button>
-                                    <Button x:Name="TrailerSound" Style="{StaticResource IconButton}" Click="TrailerVolume" Visibility="Collapsed">
-                                        <FontIcon x:Name="TrailerSoundIcon" FontSize="18"/>
-                                    </Button>
-                                    <Button x:Name="TrailerStop" Style="{StaticResource IconButton}" Click="CloseTrailer"
-                                            AutomationProperties.Name="{loc:Label Key=TrailerClose}" ToolTipService.ToolTip="{loc:Label Key=TrailerClose}"
-                                            Visibility="Collapsed">
-                                        <FontIcon Glyph="&#xE711;" FontSize="16"/>
-                                    </Button>
-                                </StackPanel>
+                                </Border>
                             </details:InlineWrapPanel>
                             <Grid x:Name="Unavailable" Grid.Row="6" Grid.ColumnSpan="2" Margin="0,28,0,0" ColumnDefinitions="Auto,*" ColumnSpacing="10">
                                 <FontIcon Glyph="&#xE946;" FontSize="18" Foreground="{StaticResource SecondaryText}"/>
@@ -225,9 +229,13 @@
                             <TextBlock x:Name="Section" Text="{loc:Label Key=WindowsMoreInformation}"
                                        Style="{StaticResource SectionHeading}" VerticalAlignment="Center"/>
                         </Grid>
-                        <details:InlineWrapPanel x:Name="Seasons" Grid.Row="1" Grid.ColumnSpan="3" Visibility="Collapsed"
-                                                 XYFocusKeyboardNavigation="Enabled" AutomationProperties.AutomationId="DetailsSeasons"
-                                                 AutomationProperties.Name="{loc:Label Key=WindowsSeason}"/>
+                        <Border x:Name="SeasonGroup" Grid.Row="1" Grid.ColumnSpan="3" HorizontalAlignment="Left"
+                                VerticalAlignment="Top" Style="{StaticResource SplitControlGroup}"
+                                Visibility="{Binding Visibility, ElementName=Seasons}">
+                            <details:InlineWrapPanel x:Name="Seasons" Spacing="{StaticResource SpaceXS}" Visibility="Collapsed"
+                                                     XYFocusKeyboardNavigation="Enabled" AutomationProperties.AutomationId="DetailsSeasons"
+                                                     AutomationProperties.Name="{loc:Label Key=WindowsSeason}"/>
+                        </Border>
                         <ProgressRing x:Name="BusyRing" Grid.Column="2" Width="20" Height="20"
                                       IsActive="False" Visibility="Collapsed"/>
                     </Grid>
@@ -248,7 +256,7 @@
                             </ItemsRepeater.Layout>
                             <ItemsRepeater.ItemTemplate>
                                 <DataTemplate>
-                                    <Grid VerticalAlignment="Top" RowDefinitions="Auto,Auto,Auto" RowSpacing="{StaticResource SpaceS}">
+                                    <Grid VerticalAlignment="Top" RowDefinitions="Auto,Auto" RowSpacing="{StaticResource SpaceS}">
                                         <!-- The image sets the aspect ratio. Keep it below the button's hover layer. -->
                                         <Grid x:Name="EpisodeArt" CornerRadius="{StaticResource MediaCorner}" Background="{StaticResource PosterSurface}"
                                               IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw">
@@ -256,33 +264,45 @@
                                             <Viewbox>
                                                 <art:CoverImage Width="320" Height="180" SourcePath="{Binding Thumbnail}" Obscure="{Binding Obscured}"/>
                                             </Viewbox>
+                                            <Border>
+                                                <Border.Background>
+                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                        <GradientStop Offset="0.24" Color="#0007080B"/>
+                                                        <GradientStop Offset="0.72" Color="#B807080B"/>
+                                                        <GradientStop Offset="1" Color="#EE07080B"/>
+                                                    </LinearGradientBrush>
+                                                </Border.Background>
+                                            </Border>
+                                            <Border Background="{StaticResource BackdropScrim}"/>
                                         </Grid>
                                         <Button x:Name="EpisodePlay" Style="{StaticResource SubtleAction}" Padding="0" CornerRadius="{StaticResource MediaCorner}"
                                                 HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                                                 VerticalAlignment="Stretch" VerticalContentAlignment="Stretch"
                                                 IsEnabled="{Binding Released}" Click="ChooseEpisode" AutomationProperties.Name="{Binding PlayLabel}"
-                                                AutomationProperties.AutomationId="{Binding AutomationId}">
-                                            <Grid CornerRadius="{StaticResource MediaCorner}">
-                                                <Border HorizontalAlignment="Left" VerticalAlignment="Top" Background="{StaticResource ArtworkCaption}" CornerRadius="{StaticResource UtilityOverlayCorner}"
-                                                        Padding="9,4" Margin="10">
-                                                    <TextBlock Text="{Binding Number}" FontFamily="{StaticResource StrongFace}" FontSize="{StaticResource CaptionSize}" Foreground="{StaticResource PrimaryText}"/>
+                                                AutomationProperties.AutomationId="{Binding AutomationId}" AutomationProperties.ItemStatus="{Binding Subtitle}"
+                                                ToolTipService.ToolTip="{Binding PlayLabel}">
+                                            <Grid RowDefinitions="*,Auto" CornerRadius="{StaticResource MediaCorner}">
+                                                <Border HorizontalAlignment="Left" VerticalAlignment="Top" Background="{StaticResource ArtworkCaption}"
+                                                        CornerRadius="{StaticResource UtilityOverlayCorner}" Padding="10,4" Margin="10,10,56,0">
+                                                    <TextBlock Text="{Binding Number}" FontFamily="{StaticResource StrongFace}" FontSize="{StaticResource CaptionSize}"
+                                                               Foreground="{StaticResource PrimaryText}" TextTrimming="CharacterEllipsis"/>
                                                 </Border>
-                                                <ProgressBar Style="{StaticResource ArtworkProgress}" Height="4" VerticalAlignment="Bottom"
-                                                             Value="{Binding Progress}" Visibility="{Binding ProgressVisible}"/>
+                                                <StackPanel Grid.Row="1" Margin="14,4,14,12" Spacing="2">
+                                                    <TextBlock x:Name="EpisodeTitle" Text="{Binding Title}" Style="{StaticResource MediaTitle}"/>
+                                                    <TextBlock Text="{Binding Subtitle}" Visibility="{Binding SubtitleVisible}" Style="{StaticResource CaptionText}"
+                                                               TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                                                    <ProgressBar Style="{StaticResource ArtworkProgress}" Height="3" Margin="0,6,0,0"
+                                                                 Value="{Binding Progress}" Visibility="{Binding ProgressVisible}"/>
+                                                </StackPanel>
                                             </Grid>
                                         </Button>
-                                        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="6">
-                                            <StackPanel Spacing="4" VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding Title}" Style="{StaticResource MediaTitle}"/>
-                                                <TextBlock Text="{Binding Subtitle}" Style="{StaticResource CaptionText}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
-                                            </StackPanel>
-                                            <Button x:Name="EpisodeWatched" Grid.Column="1" Style="{StaticResource IconButton}" Click="WatchEpisode"
-                                                    AutomationProperties.AutomationId="{Binding MarkId}" Visibility="{Binding MarkVisible}"
-                                                    AutomationProperties.Name="{Binding MarkLabel}" ToolTipService.ToolTip="{Binding MarkLabel}">
-                                                <FontIcon Glyph="{Binding MarkGlyph}" FontSize="18"/>
-                                            </Button>
-                                        </Grid>
-                                        <TextBlock Text="{Binding Summary}" Grid.Row="2" Style="{StaticResource CaptionText}"
+                                        <Button x:Name="EpisodeWatched" Style="{StaticResource RoundIconButton}" Click="WatchEpisode"
+                                                HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8" Background="{StaticResource ArtworkCaption}"
+                                                AutomationProperties.AutomationId="{Binding MarkId}" Visibility="{Binding MarkVisible}"
+                                                AutomationProperties.Name="{Binding MarkLabel}" ToolTipService.ToolTip="{Binding MarkLabel}">
+                                            <FontIcon Glyph="{Binding MarkGlyph}" FontSize="18"/>
+                                        </Button>
+                                        <TextBlock Text="{Binding Summary}" Grid.Row="1" Style="{StaticResource CaptionText}"
                                                    ToolTipService.ToolTip="{Binding Summary}"
                                                    MaxLines="{Binding SummaryLines}" TextTrimming="CharacterEllipsis"/>
                                     </Grid>

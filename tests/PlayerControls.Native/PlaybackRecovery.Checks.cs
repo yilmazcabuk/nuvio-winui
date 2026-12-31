@@ -26,6 +26,14 @@ namespace Nuvio.Desktop.Player
             var item = new PlaybackSession(1, "movie", "movie", "Fixture") { IsCatalog = true };
             await CheckInvitationAsync(item, media, results);
             EnableParty(service, item);
+            Width = 1024;
+            Height = 576;
+            Reveal();
+            UpdateLayout();
+            if (WatchLabel.Visibility != Visibility.Visible || MediaTitle.Visibility != Visibility.Visible ||
+                WatchParty.ActualWidth <= WatchParty.ActualHeight)
+                throw new InvalidOperationException("The wide player header did not expose the title and labeled Watch Together control.");
+            await CapturePartyAsync("split-player");
             ShowParty(WatchParty, new());
             UpdateLayout();
             if (partyPanel?.FindName("CreateRoom") is not Button create)
@@ -180,7 +188,7 @@ namespace Nuvio.Desktop.Player
                 !AutomationProperties.GetName(PartyChat).Contains(UiStrings.Current[LabelKey.PartyChatNewMessages]))
                 throw new InvalidOperationException("The collapsed chat did not announce new messages.");
             await CapturePartyAsync("closed");
-            if (PartyBar.ActualWidth + Header.ActualWidth > ActualWidth - 2 * Header.Margin.Right)
+            if (PartyBar.Margin.Left + PartyBar.ActualWidth + Header.ActualWidth + TopBar.Margin.Right > ActualWidth)
                 throw new InvalidOperationException("Compact watch party controls overlap the player header.");
             DesignGallery.CheckHovers(PartyBar, "Compact watch party", results);
             PartyChat.Focus(FocusState.Keyboard);
@@ -246,7 +254,8 @@ namespace Nuvio.Desktop.Player
             Height = 220;
             UpdateLayout();
             if (!_compact || PartyOpen || PartyStatus.Visibility == Visibility.Visible ||
-                PartyBar.ActualWidth + Header.ActualWidth + 16 > ActualWidth || LiveMic.Visibility != Visibility.Visible)
+                PartyBar.Margin.Left + PartyBar.ActualWidth + Header.ActualWidth + TopBar.Margin.Right > ActualWidth ||
+                LiveMic.Visibility != Visibility.Visible)
                 throw new InvalidOperationException("Picture in picture failed to reserve space for the live microphone.");
             await CapturePartyAsync("pip");
             LockControls(LockPlayer, new());

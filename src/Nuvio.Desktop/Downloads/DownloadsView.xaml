@@ -8,7 +8,7 @@
     Loaded="Opened" Unloaded="Closed" KeyDown="HandleKey">
     <UserControl.Resources>
         <DataTemplate x:Key="Transfer">
-            <Grid ColumnDefinitions="Auto,*,Auto,Auto" Style="{StaticResource MediaRow}">
+            <Grid ColumnDefinitions="Auto,*,Auto" Style="{StaticResource MediaRow}">
                 <Border Style="{StaticResource MediaPlaceholder}">
                     <FontIcon Glyph="{Binding Icon}" FontSize="24" Foreground="{StaticResource SecondaryText}"/>
                 </Border>
@@ -18,49 +18,57 @@
                     <ProgressBar Visibility="{Binding Progress}" Value="{Binding Percent}" IsIndeterminate="{Binding UnknownSize}"
                                  Style="{StaticResource MediaProgress}" Height="3"/>
                 </StackPanel>
-                <Button Grid.Column="2" Style="{StaticResource RoundIconButton}" Click="Activate" IsEnabled="{Binding Available}"
-                        AutomationProperties.Name="{Binding Action}" ToolTipService.ToolTip="{Binding Action}">
-                    <FontIcon Glyph="{Binding ActionIcon}" FontSize="17"/>
-                </Button>
-                <Button Grid.Column="3" Style="{StaticResource IconButton}" Click="Actions"
-                        AutomationProperties.Name="{Binding More}" ToolTipService.ToolTip="{loc:Label Key=DetailsActionsMenuLabel}">
-                    <FontIcon Glyph="&#xE712;" FontSize="18"/>
-                </Button>
+                <Border Grid.Column="2" Style="{StaticResource SplitControlGroup}">
+                    <StackPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource SplitIconButton}" Click="Activate" IsEnabled="{Binding Available}"
+                                AutomationProperties.Name="{Binding Action}" ToolTipService.ToolTip="{Binding Action}">
+                            <FontIcon Glyph="{Binding ActionIcon}" FontSize="17"/>
+                        </Button>
+                        <Button Style="{StaticResource SplitIconButton}" Click="Actions"
+                                AutomationProperties.Name="{Binding More}" ToolTipService.ToolTip="{loc:Label Key=DetailsActionsMenuLabel}">
+                            <FontIcon Glyph="&#xE712;" FontSize="18"/>
+                        </Button>
+                    </StackPanel>
+                </Border>
             </Grid>
         </DataTemplate>
     </UserControl.Resources>
     <Grid RowDefinitions="Auto,Auto,*" Padding="{StaticResource PagePadding}">
-        <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="{StaticResource SpaceS}" SizeChanged="FitHeader">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceS}" SizeChanged="FitHeader">
             <desktop:PageHeader x:Name="Header" Title="{loc:Label Key=ComposeSettingsRootDownloadsTitle}"/>
-            <Button x:Name="NewDownload" Grid.Column="1" Style="{StaticResource IconButton}" Click="Add" AutomationProperties.Name="{loc:Label Key=WindowsAddDownload}"
-                    AutomationProperties.AutomationId="NewDownload" ToolTipService.ToolTip="{loc:Label Key=WindowsAddDownload}">
-                <FontIcon Glyph="&#xE710;" FontSize="18"/>
-            </Button>
-            <Button Grid.Column="2" x:Name="Fullscreen" Style="{StaticResource IconButton}" Click="Expand"
-                    AutomationProperties.Name="{loc:Label Key=TrailerEnterFullscreen}" ToolTipService.ToolTip="{loc:Label Key=ActionFullscreen, Shortcut=F11}">
-                <Grid Width="24" Height="24">
-                    <Path x:Name="Enlarge" Data="M22 14Q22 22 20 22H14 M10 22Q2 22 2 20V14 M2 10Q2 2 4 2H10 M14 2Q22 2 22 4V10"
-                          Style="{StaticResource LineIcon}" Stroke="{StaticResource PrimaryText}"/>
-                    <Path x:Name="Reduce" Visibility="Collapsed" Data="M14 22Q14 14 16 14H22 M2 14Q10 14 10 16V22 M2 10Q10 10 10 8V2 M22 10Q14 10 14 8V2"
-                          Style="{StaticResource LineIcon}" Stroke="{StaticResource PrimaryText}"/>
-                </Grid>
-            </Button>
-            <Button Grid.Column="3" x:Name="ShowFolder" Style="{StaticResource IconButton}" Click="Reveal"
-                    AutomationProperties.Name="{loc:Label Key=DownloadsOpenDirectory}" ToolTipService.ToolTip="{loc:Label Key=DownloadsOpenDirectory}">
-                <Path Data="M13 10H18 M2 7Q2 2 6 2H7C10 2 10 6 14 6H17Q22 6 22 11V15Q22 22 15 22H9Q2 22 2 15Z"
-                      Style="{StaticResource LineIcon}" Stroke="{StaticResource PrimaryText}"/>
-            </Button>
-            <Button Grid.Column="2" x:Name="MoreCommands" Style="{StaticResource IconButton}" Visibility="Collapsed"
-                    AutomationProperties.Name="{loc:Label Key=DetailsActionsMenuLabel}" ToolTipService.ToolTip="{loc:Label Key=DetailsActionsMenuLabel}">
-                <Button.Flyout>
-                    <MenuFlyout MenuFlyoutPresenterStyle="{StaticResource CompactMenu}">
-                        <MenuFlyoutItem x:Name="FullscreenItem" Style="{StaticResource CompactMenuItem}" Icon="FullScreen"
-                                        Text="{loc:Label Key=TrailerEnterFullscreen}" Click="Expand"/>
-                        <MenuFlyoutItem Style="{StaticResource CompactMenuItem}" Icon="Folder" Text="{loc:Label Key=DownloadsOpenDirectory}" Click="Reveal"/>
-                    </MenuFlyout>
-                </Button.Flyout>
-                <FontIcon Glyph="&#xE712;" FontSize="18"/>
-            </Button>
+            <Border Grid.Column="1" Style="{StaticResource SplitControlGroup}">
+                <StackPanel Orientation="Horizontal">
+                    <Button x:Name="NewDownload" Style="{StaticResource SplitIconButton}" Click="Add" AutomationProperties.Name="{loc:Label Key=WindowsAddDownload}"
+                            AutomationProperties.AutomationId="NewDownload" ToolTipService.ToolTip="{loc:Label Key=WindowsAddDownload}">
+                        <FontIcon Glyph="&#xE710;" FontSize="18"/>
+                    </Button>
+                    <Button x:Name="Fullscreen" Style="{StaticResource SplitIconButton}" Click="Expand"
+                            AutomationProperties.Name="{loc:Label Key=TrailerEnterFullscreen}" ToolTipService.ToolTip="{loc:Label Key=ActionFullscreen, Shortcut=F11}">
+                        <Grid Width="24" Height="24">
+                            <Path x:Name="Enlarge" Data="M22 14Q22 22 20 22H14 M10 22Q2 22 2 20V14 M2 10Q2 2 4 2H10 M14 2Q22 2 22 4V10"
+                                  Style="{StaticResource LineIcon}" Stroke="{StaticResource PrimaryText}"/>
+                            <Path x:Name="Reduce" Visibility="Collapsed" Data="M14 22Q14 14 16 14H22 M2 14Q10 14 10 16V22 M2 10Q10 10 10 8V2 M22 10Q14 10 14 8V2"
+                                  Style="{StaticResource LineIcon}" Stroke="{StaticResource PrimaryText}"/>
+                        </Grid>
+                    </Button>
+                    <Button x:Name="ShowFolder" Style="{StaticResource SplitIconButton}" Click="Reveal"
+                            AutomationProperties.Name="{loc:Label Key=DownloadsOpenDirectory}" ToolTipService.ToolTip="{loc:Label Key=DownloadsOpenDirectory}">
+                        <Path Data="M13 10H18 M2 7Q2 2 6 2H7C10 2 10 6 14 6H17Q22 6 22 11V15Q22 22 15 22H9Q2 22 2 15Z"
+                              Style="{StaticResource LineIcon}" Stroke="{StaticResource PrimaryText}"/>
+                    </Button>
+                    <Button x:Name="MoreCommands" Style="{StaticResource SplitIconButton}" Visibility="Collapsed"
+                            AutomationProperties.Name="{loc:Label Key=DetailsActionsMenuLabel}" ToolTipService.ToolTip="{loc:Label Key=DetailsActionsMenuLabel}">
+                        <Button.Flyout>
+                            <MenuFlyout MenuFlyoutPresenterStyle="{StaticResource CompactMenu}">
+                                <MenuFlyoutItem x:Name="FullscreenItem" Style="{StaticResource CompactMenuItem}" Icon="FullScreen"
+                                                Text="{loc:Label Key=TrailerEnterFullscreen}" Click="Expand"/>
+                                <MenuFlyoutItem Style="{StaticResource CompactMenuItem}" Icon="Folder" Text="{loc:Label Key=DownloadsOpenDirectory}" Click="Reveal"/>
+                            </MenuFlyout>
+                        </Button.Flyout>
+                        <FontIcon Glyph="&#xE712;" FontSize="18"/>
+                    </Button>
+                </StackPanel>
+            </Border>
         </Grid>
         <InfoBar Grid.Row="1" x:Name="Alert" Severity="Error"/>
         <ScrollViewer Grid.Row="2" x:Name="Empty" VerticalContentAlignment="Center" Visibility="Collapsed">
@@ -78,12 +86,16 @@
         <ScrollViewer x:Name="ContentList" Grid.Row="2" HorizontalContentAlignment="Stretch" Margin="0,24,0,0" MaxWidth="930">
             <StackPanel Padding="0,0,16,16" Spacing="{StaticResource SpaceXXL}">
                 <StackPanel x:Name="Pending" Visibility="Collapsed">
-                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{StaticResource SpaceS}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceS}">
                         <TextBlock Text="{loc:Label Key=DownloadsSectionActive}" Style="{StaticResource SectionHeading}" VerticalAlignment="Center"/>
-                        <Button Grid.Column="1" Style="{StaticResource RoundIconButton}" Click="PauseAll" ToolTipService.ToolTip="{loc:Label Key=DownloadsPauseAll}"
-                                AutomationProperties.Name="{loc:Label Key=DownloadsPauseAll}"><FontIcon Glyph="&#xE769;" FontSize="16"/></Button>
-                        <Button Grid.Column="2" Style="{StaticResource RoundIconButton}" Click="ResumeAll" ToolTipService.ToolTip="{loc:Label Key=DownloadsResumeAll}"
-                                AutomationProperties.Name="{loc:Label Key=DownloadsResumeAll}"><FontIcon Glyph="&#xE768;" FontSize="16"/></Button>
+                        <Border Grid.Column="1" Style="{StaticResource SplitControlGroup}">
+                            <StackPanel Orientation="Horizontal">
+                                <Button Style="{StaticResource SplitIconButton}" Click="PauseAll" ToolTipService.ToolTip="{loc:Label Key=DownloadsPauseAll}"
+                                        AutomationProperties.Name="{loc:Label Key=DownloadsPauseAll}"><FontIcon Glyph="&#xE769;" FontSize="16"/></Button>
+                                <Button Style="{StaticResource SplitIconButton}" Click="ResumeAll" ToolTipService.ToolTip="{loc:Label Key=DownloadsResumeAll}"
+                                        AutomationProperties.Name="{loc:Label Key=DownloadsResumeAll}"><FontIcon Glyph="&#xE768;" FontSize="16"/></Button>
+                            </StackPanel>
+                        </Border>
                     </Grid>
                     <ItemsControl x:Name="Active" ItemTemplate="{StaticResource Transfer}"/>
                 </StackPanel>

@@ -30,6 +30,7 @@
             </Grid>
         </DataTemplate>
         <Style x:Key="DestinationAction" TargetType="Button" BasedOn="{StaticResource WrappedDialogAction}">
+            <Setter Property="CornerRadius" Value="{StaticResource MediaCorner}"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Setter Property="ContentTemplate" Value="{StaticResource DestinationCaption}"/>
             <Setter Property="Padding" Value="14,8"/>
@@ -48,7 +49,6 @@
             <Setter Property="MinHeight" Value="58"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderBrush" Value="Transparent"/>
-            <Setter Property="CornerRadius" Value="6"/>
         </Style>
         <DataTemplate x:Key="SectionCaption">
             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpaceM}">
@@ -56,22 +56,18 @@
                 <TextBlock Grid.Column="1" Text="{Binding Label}" TextWrapping="Wrap" VerticalAlignment="Center"/>
             </Grid>
         </DataTemplate>
-        <Style x:Key="SectionLink" TargetType="Button" BasedOn="{StaticResource DialogAction}">
+        <Style x:Key="SectionLink" TargetType="Button" BasedOn="{StaticResource SplitTabButton}">
             <Setter Property="ContentTemplate" Value="{StaticResource SectionCaption}"/>
             <Setter Property="Height" Value="Auto"/>
             <Setter Property="Foreground" Value="{StaticResource SecondaryText}"/>
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderBrush" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="3,0,0,0"/>
-            <Setter Property="CornerRadius" Value="{StaticResource UtilityOverlayCorner}"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-            <Setter Property="Padding" Value="13,8,12,8"/>
+            <Setter Property="Padding" Value="16,8"/>
             <Setter Property="MinHeight" Value="44"/>
         </Style>
         <Style x:Key="SelectedSectionLink" TargetType="Button" BasedOn="{StaticResource SectionLink}">
-            <Setter Property="Background" Value="{StaticResource SelectionTint}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource Selection}"/>
-            <Setter Property="Foreground" Value="{StaticResource PrimaryText}"/>
+            <Setter Property="Background" Value="{StaticResource Accent}"/>
+            <Setter Property="Foreground" Value="{StaticResource AccentForeground}"/>
             <Setter Property="FontFamily" Value="{StaticResource StrongFace}"/>
         </Style>
         <Style x:Key="SettingsChoice" TargetType="ComboBox" BasedOn="{StaticResource DialogChoice}">
@@ -95,7 +91,7 @@
             <Setter Property="Height" Value="Auto"/>
             <Setter Property="Padding" Value="8"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="{StaticResource UtilityOverlayCorner}"/>
+            <Setter Property="CornerRadius" Value="{StaticResource MediaCorner}"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
         </Style>
         <Style x:Key="WatchStylePreview" TargetType="Grid">
@@ -117,15 +113,18 @@
         <Grid x:Name="SettingsHeader" ColumnDefinitions="Auto,*" Margin="12,6,12,16" ColumnSpacing="{StaticResource SpaceS}">
             <TextBlock x:Name="SettingsTitle" Text="{loc:Label Key=ComposeNavSettings}" Style="{StaticResource DialogHeading}" MaxWidth="228"/>
             <ComboBox x:Name="SectionPicker" Grid.Column="1" Visibility="Collapsed" Style="{StaticResource DialogChoice}"
+                      CornerRadius="{StaticResource SplitPillCorner}"
                       ItemTemplate="{StaticResource SectionCaption}" VerticalAlignment="Center" SelectionChanged="PickSection"
                       AutomationProperties.Name="{loc:Label Key=ComposeNavSettings}" AutomationProperties.AutomationId="SettingsSection"/>
         </Grid>
-        <ScrollViewer x:Name="Sidebar" Grid.Row="1" Width="226" IsTabStop="False"
-                      VerticalScrollBarVisibility="Auto" HorizontalScrollMode="Disabled">
-            <StackPanel x:Name="Links" Margin="0,0,16,0" Spacing="{StaticResource SpaceXS}"/>
-        </ScrollViewer>
-        <Border Grid.RowSpan="2" Width="1" HorizontalAlignment="Right" Background="{StaticResource DividerBrush}"
-                Visibility="{Binding Visibility, ElementName=Sidebar}" IsHitTestVisible="False"/>
+        <Grid x:Name="Sidebar" Grid.Row="1" Width="226">
+            <Border x:Name="SectionRail" Style="{StaticResource SplitControlGroup}" VerticalAlignment="Top" Margin="0,0,8,0">
+                <ScrollViewer IsTabStop="False" VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollMode="Disabled" HorizontalContentAlignment="Stretch">
+                    <StackPanel x:Name="Links" Spacing="{StaticResource SpaceXS}"/>
+                </ScrollViewer>
+            </Border>
+        </Grid>
         <ScrollViewer x:Name="Preferences" Grid.Column="1" Grid.RowSpan="2" VerticalScrollBarVisibility="Auto"
                       HorizontalScrollMode="Disabled" IsTabStop="False" HorizontalContentAlignment="Stretch">
         <StackPanel x:Name="Fields" Spacing="{StaticResource SpaceM}" Margin="8,8,14,12">
@@ -149,7 +148,7 @@
                                     MinHeight="{StaticResource CommandHeight}" Padding="{StaticResource WrappedActionPadding}"
                                     HorizontalContentAlignment="Stretch" Click="ToggleThemes" AutomationProperties.AutomationId="ProfileTheme">
                                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource SpaceM}">
-                                    <Border x:Name="ThemeSwatch" Width="16" Height="16" CornerRadius="4"/>
+                                    <Border x:Name="ThemeSwatch" Width="16" Height="16" CornerRadius="{StaticResource SplitPillCorner}"/>
                                     <TextBlock x:Name="CurrentTheme" Grid.Column="1" VerticalAlignment="Center" TextWrapping="Wrap"/>
                                     <FontIcon x:Name="ThemeArrow" Grid.Column="2" FontSize="12" Glyph="&#xE70D;"/>
                                 </Grid>

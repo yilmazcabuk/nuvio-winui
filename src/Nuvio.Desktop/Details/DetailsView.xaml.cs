@@ -154,7 +154,9 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         Watched.Visibility = labels.IsSeries ? Visibility.Collapsed : Visibility.Visible;
         var canHide = entry.CanToggleHistory || entry.HasNextUp;
         History.Visibility = canHide ? Visibility.Visible : Visibility.Collapsed;
-        var visible = SecondaryActions.Children.OfType<Button>().Where(button => button.Visibility == Visibility.Visible).ToArray();
+        // Save stays directly reachable beside playback. The remaining actions expand after More.
+        var visible = new[] { History, Watched, Save }.Where(button => button.Visibility == Visibility.Visible).ToArray();
+        ActionGroup.Visibility = Show(visible.Length > 0);
         More.Visibility = Show(visible.Length > 1);
         if (!availableActions.SequenceEqual(visible))
         {
@@ -259,9 +261,7 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         BottomShade.StartPoint = new(0, Compact ? 0 : .2);
         SupplementFade.EndPoint = new(0, Compact ? 280 : 160);
         PositionGradient();
-        Play.Style = Compact ? (Style)Resources["CompactPlay"] : DesignMetrics.Style("PrimaryButton");
-        History.Style = Watched.Style = More.Style = (Style)Resources[Compact ? "CompactHeroAction" : "HeroAction"];
-        if (SaveText.Visibility == Visibility.Collapsed) Save.Style = More.Style;
+        Play.Style = (Style)Resources[Compact ? "CompactPlay" : "CinematicPlay"];
         Facts.Margin = new Thickness(0, Compact ? 12 : 20, 0, 0);
         Genres.Margin = new Thickness(0, Compact ? 6 : 12, 0, 0);
         Synopsis.Margin = new Thickness(0, Compact ? 10 : 16, 0, 0);
@@ -302,57 +302,60 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         var trailerWidth = 0d;
         if (hasTrailer)
         {
-            TrailerControls.MinHeight = hasActions && !libraryPill ? More.Height : 0;
-            TrailerToggle.MaxWidth = double.IsFinite(Info.Width) ? Info.Width : double.PositiveInfinity;
+            TrailerToggle.MaxWidth = double.IsFinite(Info.Width)
+                ? Math.Max(0, Info.Width - GroupInsets(TrailerControls)) : double.PositiveInfinity;
             TrailerControls.Measure(new(double.PositiveInfinity, double.PositiveInfinity));
             trailerWidth = Math.Ceiling(TrailerControls.DesiredSize.Width) + CommandRow.Spacing;
         }
+        Actions.MinHeight = hasTrailer ? TrailerControls.DesiredSize.Height : 0;
         var remaining = Info.Width - trailerWidth;
-        // Keep room for the year, runtime and rating. On small screens the pill sits below
-        // the synopsis in both states, so saving a title never moves it between rows.
-        var stacked = noPlayback && (libraryPill || hasTrailer) && remaining < 340;
-        var inline = noPlayback && !stacked;
+        // Compact can share the facts row when there is room for either library label.
+        // Cinematic always keeps the actions together below the synopsis.
+        var inline = Compact && noPlayback && (!(libraryPill || hasTrailer) || remaining >= 340);
+        Save.Style = libraryPill ? (Style)Resources[Compact ? "LibraryPill" : "LibraryHeroPill"] : More.Style;
         if (SaveText.Visibility != Show(libraryPill))
         {
-            Save.Style = libraryPill ? (Style)Resources["HeroPill"] : More.Style;
             SaveText.Visibility = Show(libraryPill);
-            SaveIcon.FontSize = libraryPill ? 16 : 21;
+            SaveIcon.FontSize = libraryPill ? 16 : 20;
         }
-        Save.Margin = stacked && libraryPill ? default : More.Margin;
         Save.MaxWidth = libraryPill && double.IsFinite(Info.Width)
-            ? stacked ? Info.Width : remaining / 2 - Save.Margin.Left
+            ? inline ? remaining / 2 - CommandRow.Spacing : Info.Width
             : double.PositiveInfinity;
+
+        // Keep the main action at its intrinsic width. On narrow windows the extra
+        // commands expand into a second line inside the same glass group.
+        var budget = Math.Min(520, remaining >= 240 ? remaining : Info.Width);
+        Actions.MaxWidth = !noPlayback && double.IsFinite(budget) ? budget : double.PositiveInfinity;
+        var wrap = !noPlayback && More.Visibility == Visibility.Visible && budget < 480;
+        if (wrap != (Grid.GetRow(SecondaryActions) == 1)) StopActionMotion();
+        Grid.SetRow(SecondaryActions, wrap ? 1 : 0);
+        Grid.SetColumn(SecondaryActions, wrap ? 0 : 2);
+        Grid.SetColumnSpan(SecondaryActions, wrap ? 3 : 1);
+        ActionGroup.Style = libraryPill ? null : DesignMetrics.Style("SplitControlGroup");
+        ActionGroup.Margin = noPlayback ? default : new Thickness(CommandRow.Spacing, 0, 0, 0);
 
         // Measure the translated pill, or reserve all reachable icons so opening More
         // never reflows the title facts.
         var commands = availableActions.Length + (More.Visibility == Visibility.Visible ? 1 : 0);
-        var actionWidth = commands * (More.Width + More.Margin.Left);
+        var actionWidth = commands == 0 ? 0 : commands * More.Width + GroupInsets(ActionGroup);
         if (inline && libraryPill)
         {
             Save.Measure(new(double.PositiveInfinity, double.PositiveInfinity));
             actionWidth = Save.DesiredSize.Width;
         }
         Facts.MaxWidth = Genres.MaxWidth = inline && double.IsFinite(Info.Width) && (commands > 0 || hasTrailer)
-            ? Math.Max(0, remaining - actionWidth) : double.PositiveInfinity;
+            ? Math.Max(0, remaining - actionWidth - CommandRow.Spacing) : double.PositiveInfinity;
         Grid.SetColumnSpan(Facts, inline ? 1 : 2);
         Grid.SetColumnSpan(Genres, inline ? 1 : 2);
         Grid.SetRow(CommandRow, inline ? 1 : 5);
         Grid.SetRowSpan(CommandRow, inline ? 2 : 1);
         Grid.SetColumn(CommandRow, inline ? 1 : 0);
         Grid.SetColumnSpan(CommandRow, inline ? 1 : 2);
-        CommandRow.Margin = new Thickness(inline && !hasActions ? CommandRow.Spacing : 0,
-            inline ? Facts.Margin.Top : stacked || Compact ? 12 : 28, 0, 0);
-        // Let the trailer wrap below a usable Play button on narrow windows.
-        var budget = Math.Min(520, remaining >= 220 ? remaining : Info.Width);
-        Actions.Width = noPlayback || Compact ? double.NaN : budget;
-        Actions.MaxWidth = !noPlayback && Compact && double.IsFinite(budget) ? budget : double.PositiveInfinity;
-        var wrap = !inline && !noPlayback && More.Visibility == Visibility.Visible && budget < 480;
-        if (wrap != (Grid.GetRow(SecondaryActions) == 1)) StopActionMotion();
-        Grid.SetRow(SecondaryActions, wrap ? 1 : 0);
-        Grid.SetColumn(More, noPlayback ? 1 : 2);
-        Grid.SetColumn(SecondaryActions, wrap ? 0 : noPlayback ? 2 : 1);
-        Grid.SetColumnSpan(SecondaryActions, wrap ? 3 : 1);
-        SecondaryActions.Margin = wrap ? new Thickness(-12, 12, 0, 0) : new Thickness();
+        CommandRow.Margin = new Thickness(inline ? CommandRow.Spacing : 0,
+            inline ? Facts.Margin.Top : Compact ? 12 : 28, 0, 0);
+
+        static double GroupInsets(Border group) =>
+            group.Padding.Left + group.Padding.Right + group.BorderThickness.Left + group.BorderThickness.Right;
     }
 
     private bool HasEpisodeSection => CanReadDetails && Entry.Title.CatalogType() == "series";
@@ -447,8 +450,8 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
             DesktopMotion.Reveal(icon);
         icon.Glyph = next;
         button.Foreground = (Microsoft.UI.Xaml.Media.Brush)global::Microsoft.UI.Xaml.Application.Current.Resources[
-            active ? "CinematicInk" : "PrimaryText"];
-        if (active) button.Background = (Microsoft.UI.Xaml.Media.Brush)global::Microsoft.UI.Xaml.Application.Current.Resources["CinematicAccent"];
+            active ? "AccentForeground" : "PrimaryText"];
+        if (active) button.Background = (Microsoft.UI.Xaml.Media.Brush)global::Microsoft.UI.Xaml.Application.Current.Resources["Accent"];
         else button.ClearValue(BackgroundProperty);
     }
 }

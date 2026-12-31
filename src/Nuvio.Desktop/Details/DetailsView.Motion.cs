@@ -89,7 +89,7 @@ public sealed partial class DetailsView
 
     private void UpdateActionVisibility(bool animating = false)
     {
-        var interactive = actionsOpen || SingleAction != null;
+        var interactive = actionsOpen || SingleAction != null && SingleAction != Save;
         MoreRotation.Angle = actionsOpen ? 90 : 0;
         SecondaryActions.IsHitTestVisible = interactive;
         foreach (Button action in SecondaryActions.Children) action.IsTabStop = interactive;
@@ -107,8 +107,7 @@ public sealed partial class DetailsView
         UpdateActionVisibility(animate);
         if (!animate) return;
 
-        // The compact layout reveals a second row. The wide layout gives space
-        // back to Play as the action buttons close.
+        // The compact layout reveals a second row. Wider groups expand horizontally.
         SecondaryActions.Measure(new(double.PositiveInfinity, double.PositiveInfinity));
         var size = compact ? SecondaryActions.DesiredSize.Height : SecondaryActions.DesiredSize.Width;
         var end = actionsOpen ? 1d : 0d;

@@ -28,14 +28,16 @@
         <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceM}" MaxWidth="940">
             <TextBlock x:Name="Status" Style="{StaticResource SecondaryBody}" VerticalAlignment="Center"
                        IsTextSelectionEnabled="True" AutomationProperties.LiveSetting="Polite"/>
-            <StackPanel Grid.Column="1" x:Name="Tools" Visibility="Collapsed" Orientation="Horizontal" Spacing="{StaticResource SpaceM}">
-                <Button x:Name="CacheButton" Style="{StaticResource DialogAction}" Click="Debrid"
-                        AutomationProperties.AutomationId="CloudDebrid" Content="Debrid"/>
-                <Button x:Name="RefreshButton" Style="{StaticResource RoundIconButton}" Click="Refresh"
-                        AutomationProperties.Name="Refresh library" ToolTipService.ToolTip="Refresh library">
-                    <FontIcon Glyph="&#xE72C;" FontSize="16"/>
-                </Button>
-            </StackPanel>
+            <Border Grid.Column="1" x:Name="Tools" Visibility="Collapsed" Style="{StaticResource SplitControlGroup}">
+                <StackPanel Orientation="Horizontal">
+                    <Button x:Name="CacheButton" Style="{StaticResource SplitTabButton}" Click="Debrid"
+                            AutomationProperties.AutomationId="CloudDebrid" Content="Debrid"/>
+                    <Button x:Name="RefreshButton" Style="{StaticResource SplitIconButton}" Click="Refresh"
+                            AutomationProperties.Name="Refresh library" ToolTipService.ToolTip="Refresh library">
+                        <FontIcon Glyph="&#xE72C;" FontSize="16"/>
+                    </Button>
+                </StackPanel>
+            </Border>
             <Button Grid.Column="1" x:Name="Cancel" Style="{StaticResource DialogAction}" Content="{loc:Label Key=ActionCancel}"
                     Visibility="Collapsed" Click="CancelRequest"/>
         </Grid>
@@ -53,7 +55,7 @@
                   ItemContainerStyle="{StaticResource StretchListItem}">
             <ListView.ItemTemplate>
                 <DataTemplate>
-                    <Grid ColumnDefinitions="Auto,*,Auto,Auto" Style="{StaticResource MediaRow}">
+                    <Grid ColumnDefinitions="Auto,*,Auto" Style="{StaticResource MediaRow}">
                         <Border Style="{StaticResource MediaPlaceholder}">
                             <FontIcon Glyph="&#xE714;" FontSize="24" Foreground="{StaticResource SecondaryText}"/>
                         </Border>
@@ -62,12 +64,16 @@
                             <TextBlock Text="{Binding Detail}" Style="{StaticResource SecondaryBody}"
                                        MaxLines="2" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
-                        <Button Grid.Column="2" Style="{StaticResource RoundIconButton}" Click="Play" AutomationProperties.Name="{Binding Play}"
-                                ToolTipService.ToolTip="{loc:Label Key=ActionPlay}"><FontIcon Glyph="&#xE768;" FontSize="16"/></Button>
-                        <Button Grid.Column="3" Style="{StaticResource IconButton}" Click="Download"
-                                AutomationProperties.Name="{Binding Download}" ToolTipService.ToolTip="{loc:Label Key=AudioSyncModelDownload}">
-                            <FontIcon Glyph="&#xE896;" FontSize="17"/>
-                        </Button>
+                        <Border Grid.Column="2" Style="{StaticResource SplitControlGroup}">
+                            <StackPanel Orientation="Horizontal">
+                                <Button Style="{StaticResource SplitIconButton}" Click="Play" AutomationProperties.Name="{Binding Play}"
+                                        ToolTipService.ToolTip="{loc:Label Key=ActionPlay}"><FontIcon Glyph="&#xE768;" FontSize="16"/></Button>
+                                <Button Style="{StaticResource SplitIconButton}" Click="Download"
+                                        AutomationProperties.Name="{Binding Download}" ToolTipService.ToolTip="{loc:Label Key=AudioSyncModelDownload}">
+                                    <FontIcon Glyph="&#xE896;" FontSize="17"/>
+                                </Button>
+                            </StackPanel>
+                        </Border>
                     </Grid>
                 </DataTemplate>
             </ListView.ItemTemplate>

@@ -28,8 +28,8 @@ internal sealed class SettingsIllustration(double width, double height)
     private void Box(double x, double y, double w, double h, Brush fill, double radius = 3, double opacity = 1) =>
         Place(new Border { Width = w, Height = h, CornerRadius = new(radius), Background = fill, Opacity = opacity }, x, y);
 
-    private void Symbol(string glyph, double x, double y, double size) =>
-        Place(new FontIcon { Glyph = glyph, FontSize = size, Foreground = Ink, IsTextScaleFactorEnabled = false }, x, y);
+    private void Symbol(string glyph, double x, double y, double size, Brush? foreground = null) =>
+        Place(new FontIcon { Glyph = glyph, FontSize = size, Foreground = foreground ?? Ink, IsTextScaleFactorEnabled = false }, x, y);
 
     private FrameworkElement Screen(Brush background)
     {
@@ -46,28 +46,39 @@ internal sealed class SettingsIllustration(double width, double height)
     {
         var art = new SettingsIllustration(230, 134);
         var side = navigation == DesktopNavigationLayout.Sidebar;
+        var glass = Rgb(0x353740);
+        var text = Rgb(0xe5e8f0);
+        art.Box(6, 5, 30, 20, glass, 10);
+        art.Symbol("\uE700", 15, 9, 12, text);
+        art.Box(182, 5, 42, 20, glass, 10);
+        art.Symbol("\uE721", 188, 9, 12, text);
+        art.Box(205, 9, 12, 12, Accent, 6);
         if (side)
         {
-            art.Box(6, 31, 20, 74, Accent, 10);
-            art.Box(69, 7, 110, 15, Rgb(0x38333f), 5);
+            art.Box(6, 31, 20, 74, glass, 10);
+            art.Box(8, 36, 16, 16, Accent, 8);
         }
-        else art.Box(78, 5, 74, 20, Accent, 10);
+        else
+        {
+            art.Box(78, 5, 74, 20, glass, 10);
+            art.Box(82, 7, 18, 16, Accent, 8);
+        }
         art.Symbol("\uE80F", side ? 10 : 85, side ? 38 : 9, 12);
         art.Place(new Grid
         {
             Children =
             {
-                new Ellipse { Width = 12, Height = 12, Stroke = Ink, StrokeThickness = 1 },
-                new Polygon { Points = [new(9.5, 2.5), new(7, 7), new(2.5, 9.5), new(5, 5)], Fill = Ink }
+                new Ellipse { Width = 12, Height = 12, Stroke = text, StrokeThickness = 1 },
+                new Polygon { Points = [new(9.5, 2.5), new(7, 7), new(2.5, 9.5), new(5, 5)], Fill = text }
             }
         }, side ? 10 : 109, side ? 62 : 9);
         var libraryX = side ? 10 : 133;
         var libraryY = side ? 86 : 9;
-        art.Box(libraryX + 3, libraryY, 6, 1, Ink);
-        art.Box(libraryX + 1, libraryY + 2, 10, 1, Ink);
-        art.Place(new Border { Width = 12, Height = 7, BorderBrush = Ink, BorderThickness = new(1), CornerRadius = new(1) },
+        art.Box(libraryX + 3, libraryY, 6, 1, text);
+        art.Box(libraryX + 1, libraryY + 2, 10, 1, text);
+        art.Place(new Border { Width = 12, Height = 7, BorderBrush = text, BorderThickness = new(1), CornerRadius = new(1) },
             libraryX, libraryY + 4);
-        art.Box(libraryX + 4, libraryY + 6, 4, 1, Ink);
+        art.Box(libraryX + 4, libraryY + 6, 4, 1, text);
         var x = side ? 32 : 10;
         var w = 220 - x;
         art.Box(x, 31, w, 43, Rgb(0x403b4e));
@@ -139,9 +150,9 @@ internal sealed class SettingsIllustration(double width, double height)
         Box(x + 11, y + 8, w * .28, 3, Rgb(0xe5dbe9));
         Box(x + 11, y + 19, 29, 13, Accent, 7);
         Symbol("\uE768", x + 22, y + 22, 7);
-        if (!details) return;
-        Box(x + 45, y + 19, 19, 13, Rgb(0xffffff), 6, .28);
-        Box(x + 68, y + 19, 19, 13, Rgb(0xffffff), 6, .28);
+        Box(x + 44, y + 19, 30, 13, Rgb(0x20212b), 7, .9);
+        Symbol("\uE710", x + 48, y + 22, 7, Rgb(0xffffff));
+        Symbol(details ? "\uE712" : "\uE946", x + 62, y + 22, 7, Rgb(0xffffff));
     }
 
     internal static FrameworkElement Home(HomeLayout layout)
@@ -149,8 +160,9 @@ internal sealed class SettingsIllustration(double width, double height)
         var art = new SettingsIllustration(198, 126);
         var banner = layout switch { HomeLayout.Cinematic => 105, HomeLayout.Balanced => 79, _ => 45 };
         art.Banner(24, 174, banner);
+        art.Box(4, 10, 16, 84, Rgb(0x292b32), 8);
         for (var i = 0; i < 5; i++)
-            art.Box(8, 14 + i * 17, 8, 8, i == 1 ? Accent : Rgb(0x52505c), 4);
+            art.Box(8, 14 + i * 17, 8, 8, i == 1 ? Accent : Rgb(0x91949f), 4);
         int[] colors = [0x466368, 0x804454, 0x907033, 0x43587a, 0x634180, 0x626c49];
         for (var row = 0; row < (layout == HomeLayout.Compact ? 2 : 1); row++)
         for (var i = 0; i < colors.Length; i++)
@@ -178,7 +190,11 @@ internal sealed class SettingsIllustration(double width, double height)
                 Points = [new(0, 20), new(13, 16), new(35, 22), new(52, 12 + i % 3 * 4), new(52, 31), new(0, 31)],
                 Fill = Rgb(0x19142f), Opacity = .55
             });
-            art.Place(tile, 9 + i % 4 * 58, (compact ? 73 : 111) + i / 4 * 38);
+            var x = 9 + i % 4 * 58;
+            var y = (compact ? 73 : 111) + i / 4 * 38;
+            art.Place(tile, x, y);
+            art.Box(x + 4, y + 21, 30, 2, Rgb(0xffffff), 1);
+            if (i == 0) art.Box(x + 4, y + 26, 18, 1, Accent, 1);
         }
         return art.Screen(Rgb(0x17151e));
     }

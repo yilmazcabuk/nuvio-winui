@@ -6,19 +6,28 @@
         <Setter Property="Foreground" Value="{StaticResource PrimaryText}"/>
         <Setter Property="FontFamily" Value="{StaticResource BodyFace}"/>
     </Style>
+    <Style x:Key="SplitControlGroup" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource SplitGlass}"/>
+        <Setter Property="BackgroundSizing" Value="OuterBorderEdge"/>
+        <Setter Property="BorderBrush" Value="{StaticResource CinematicStroke}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="{StaticResource SplitGroupCorner}"/>
+        <Setter Property="Padding" Value="{StaticResource SplitGroupPadding}"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
     <Style x:Key="SystemSettingsDialog" TargetType="ContentDialog">
         <Setter Property="RequestedTheme" Value="Dark"/>
         <Setter Property="FontFamily" Value="{StaticResource BodyFace}"/>
         <Setter Property="Foreground" Value="{StaticResource PrimaryText}"/>
         <Setter Property="Background" Value="{StaticResource Surface}"/>
-        <Setter Property="CornerRadius" Value="{StaticResource UtilityOverlayCorner}"/>
+        <Setter Property="CornerRadius" Value="{StaticResource PanelCorner}"/>
         <Setter Property="PrimaryButtonStyle" Value="{StaticResource DialogPrimaryAction}"/>
         <Setter Property="SecondaryButtonStyle" Value="{StaticResource DialogAction}"/>
         <Setter Property="CloseButtonStyle" Value="{StaticResource DialogAction}"/>
     </Style>
     <Style x:Key="DialogCard" TargetType="StackPanel">
         <Setter Property="Background" Value="{StaticResource ElevatedSurface}"/>
-        <Setter Property="CornerRadius" Value="{StaticResource UtilityOverlayCorner}"/>
+        <Setter Property="CornerRadius" Value="{StaticResource PanelCorner}"/>
         <Setter Property="Padding" Value="{StaticResource CardPadding}"/>
         <Setter Property="Spacing" Value="{StaticResource SpaceM}"/>
     </Style>
@@ -26,7 +35,7 @@
         <Setter Property="Background" Value="{StaticResource ElevatedSurface}"/>
         <Setter Property="BorderBrush" Value="{StaticResource DividerBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="{StaticResource UtilityOverlayCorner}"/>
+        <Setter Property="CornerRadius" Value="{StaticResource PanelCorner}"/>
         <Setter Property="Padding" Value="{StaticResource CardPadding}"/>
     </Style>
     <Style x:Key="SettingsCard" TargetType="Border" BasedOn="{StaticResource SurfaceCard}">

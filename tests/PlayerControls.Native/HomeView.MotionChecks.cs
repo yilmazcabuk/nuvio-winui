@@ -57,8 +57,9 @@ public sealed partial class HomeView
             home.UpdateLayout();
             model.BeginProfileLoad();
             Check(model.RefreshingTitles && !model.WaitingForTitles && model.Empty == Visibility.Collapsed &&
-                home.ViewDetails.Background == Brush("CinematicAccent") && home.ViewDetails.Foreground == Brush("CinematicInk"),
-                "Cached titles remain visible with progress and a matching primary Details action");
+                home.PlayFeature.Background == Brush("Accent") && home.PlayFeature.Foreground == Brush("AccentForeground") &&
+                home.FeatureTools.Background == Brush("SplitGlass") && home.ViewDetails.Visibility == Visibility.Visible,
+                "Cached titles retain the primary playback action and the secondary control group");
             model.EndProfileLoad(false);
             home.SelectFeatured(1);
             Check((home.PreviousImage.Source != null) == DesktopMotion.Enabled, "Only an animated change keeps an outgoing frame");
@@ -74,7 +75,7 @@ public sealed partial class HomeView
             DesignGallery.CheckHovers(home.HeroInfo, "Featured actions", Check);
             home.PagerEntered(home.Dots, null!);
             Check(home.readingPager && (home.rotation == null || home.rotationPaused), "Hovering over the featured pager pauses rotation");
-            DesignGallery.CheckHovers(home.Dots, "Featured pager", Check);
+            DesignGallery.CheckHovers(home.PagerSurface, "Featured pager", Check);
             home.PagerExited(home.Dots, null!);
             Check(!home.readingPager && model.SelectedIndex == 2, "Leaving the pager releases rotation without changing titles");
 

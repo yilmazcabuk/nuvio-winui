@@ -61,6 +61,7 @@ internal class TitleCard(LibraryEntry entry)
     public Visibility HasSuggestion => entry.NextEpisode == null ? Visibility.Collapsed : Visibility.Visible;
     public Visibility HasEpisode => EpisodeLabel.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
     public string ContinuationName => $"{Name} {EpisodeLabel} · {Badge}";
+    public string ContinuationInfo => EpisodeLabel.Length > 0 ? $"{EpisodeLabel}  ·  {Badge}" : Badge;
     public string Badge
     {
         get

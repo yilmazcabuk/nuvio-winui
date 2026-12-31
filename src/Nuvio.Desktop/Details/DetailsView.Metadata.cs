@@ -155,13 +155,14 @@ public sealed partial class DetailsView
         {
             var label = season == 0 ? UiStrings.Current[LabelKey.EpisodesSpecials]
                 : UiStrings.Current.Format(LabelKey.EpisodesSeason, season);
-            var pill = new ChoiceButton { Tag = season, Style = DesignMetrics.Style("FilterPill") };
+            var pill = new ChoiceButton { Tag = season };
             AutomationProperties.SetAutomationId(pill, $"DetailsSeason-{season}");
             pill.SetFilterPill(season == current, label);
             if (season == current) selectedSeason = pill;
             pill.Click += SeasonChanged;
             Seasons.Children.Add(pill);
         }
+        SizeEpisodes(ActualWidth - Supplement.Padding.Left - Supplement.Padding.Right);
     }
 
     private async void SeasonChanged(object sender, RoutedEventArgs args)
@@ -260,6 +261,7 @@ public sealed class EpisodeItem(EpisodeCard card, int summaryLines) : Observable
     public string PlayLabel => $"{Number}  {Title}";
     public string MarkLabel => $"{UiStrings.Current[Card.Watched ? LabelKey.EpisodeMarkUnwatched : LabelKey.EpisodeMarkWatched]} · {Number}";
     public string MarkGlyph => Card.Watched ? "\uE930" : "\uECCA";
+    public Visibility SubtitleVisible => Subtitle.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
     public string Subtitle => string.Join("   ", new[]
     {
         Card.Upcoming ? UiStrings.Current[LabelKey.UpcomingSectionTitle] : Card.Watched ? UiStrings.Current[LabelKey.EpisodesCdWatched] : null,

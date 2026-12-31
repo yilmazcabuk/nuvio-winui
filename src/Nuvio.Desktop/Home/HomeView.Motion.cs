@@ -200,7 +200,7 @@ public sealed partial class HomeView
             var width = selected ? SelectedPillWidth : 8;
             var opacity = selected || contrast ? 1 : .46;
             pill.Background = Brush(selected && !contrast ? "CinematicEdge" : "PrimaryText");
-            ((Border)pill.Child).Background = selected && !contrast ? Brush("CinematicAccent") : null;
+            ((Border)pill.Child).Background = selected && !contrast ? Brush("Accent") : null;
             if (ShowingHome && DesktopMotion.Enabled && pill.ActualWidth > 0 && pill.ActualWidth != width)
             {
                 DesktopMotion.Tween(transition, pill, "Width", pill.ActualWidth, width, DesktopMotion.Slow, dependent: true);

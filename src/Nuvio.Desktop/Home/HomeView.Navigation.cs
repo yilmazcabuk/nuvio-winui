@@ -13,8 +13,8 @@ public sealed partial class HomeView
     private const double SidebarWidth = 68, SidebarHeight = 224, HeaderHeight = 60;
     private Storyboard? selectionMotion;
     private (bool Sidebar, double Step, int Index)? markerPosition;
-    internal readonly record struct SearchSlot(double X, double Width, double CenterY, double ProfileInset);
-    internal SearchSlot? HeaderSearch { get; private set; }
+    internal readonly record struct HeaderSlot(double CenterY, double ProfileInset, bool ShowSearchButton);
+    internal HeaderSlot? HeaderCommands { get; private set; }
     public event Action? SearchContextChanged;
 
     private void LayoutNavigation()
@@ -34,12 +34,9 @@ public sealed partial class HomeView
         Full.HorizontalAlignment = side ? HorizontalAlignment.Center : HorizontalAlignment.Right;
         Full.VerticalAlignment = VerticalAlignment.Center;
         Full.Width = side ? SidebarSettings.Width : Full.Height;
-        Full.BorderThickness = new(side ? 0 : 1);
-        if (side) Full.ClearValue(BackgroundProperty);
-        else Full.Background = Brush("CinematicSurface");
 
         var contrast = ProfileAppearance.Contrast.HighContrast;
-        SelectionMarker.Background = Brush(contrast ? "Selection" : "CinematicTint");
+        SelectionMarker.Background = Brush(contrast ? "Selection" : "Accent");
         HeaderShade.Visibility = !side && active == HomeTab && !contrast
             ? Visibility.Visible : Visibility.Collapsed;
         UpdateNavigationSurface();
@@ -67,11 +64,11 @@ public sealed partial class HomeView
         var selected = button == active;
         var highlight = selected && ProfileAppearance.Contrast.HighContrast;
         button.SetSelection(selected, label.Text);
-        button.Foreground = Brush(highlight ? "SelectionForeground" : selected ? "PrimaryText" : "SecondaryText");
-        glyph.Stroke = selected && !highlight ? Brush("CinematicAccent") : button.Foreground;
+        button.Foreground = Brush(highlight ? "SelectionForeground" : selected ? "AccentForeground" : "PrimaryText");
+        glyph.Stroke = button.Foreground;
         glyph.Fill = selected ? glyph.Stroke : null;
         if (detail != null)
-            detail.Stroke = selected ? Brush(highlight ? "Selection" : "CinematicInk") : glyph.Stroke;
+            detail.Stroke = selected ? SelectionMarker.Background : glyph.Stroke;
     }
 
     private void ResizeNavigation(bool side, double gutter)
@@ -79,15 +76,33 @@ public sealed partial class HomeView
         // The bundled wordmark starts with the play symbol. Keep just the symbol at compact widths.
         Brand.Width = ActualWidth >= 680 && !ProfileAppearance.Contrast.HighContrast ? 88 : 28;
         BrandClip.Rect = new global::Windows.Foundation.Rect(0, 0, Brand.Width, Brand.Height);
-        Brand.Margin = new Thickness(gutter, 0, 0, 0);
-        Brand.Visibility = side || ActualWidth < 248 ? Visibility.Collapsed : Visibility.Visible;
+        BrandSurface.Margin = new Thickness(gutter, 0, 0, 0);
+        BrandSurface.Padding = new Thickness(Brand.Width == 88 ? 18 : 11, 0, Brand.Width == 88 ? 18 : 11, 0);
+        BrandSurface.Visibility = Brand.Visibility = side || ActualWidth < 276 ? Visibility.Collapsed : Visibility.Visible;
 
-        // The narrow layout reserves equal end space so the tabs center under search.
-        var edge = gutter + Math.Max(Full.Width, Brand.Width) + 8;
-        var room = Math.Floor((ActualWidth - 2 * edge - 8) / 3);
+        // The shell owns the profile and the editor. Keep the editor in the caption when
+        // browsing results, and replace it with a shortcut in Home's utility group.
+        var inline = !side && ActualWidth >= 800 && ReleaseBanner.Visibility == Visibility.Collapsed &&
+            TitleBarLayout.SearchHeight(DesktopMotion.SystemSettings.TextScaleFactor) <= HeaderHeight - 8;
+        var launch = inline && active == HomeTab;
+        Utilities.Visibility = inline ? Visibility.Visible : Visibility.Collapsed;
+        LaunchSearch.Visibility = launch ? Visibility.Visible : Visibility.Collapsed;
+        UtilitySurface.Visibility = side ? Visibility.Collapsed : Visibility.Visible;
+        UtilitySurface.Margin = new Thickness(0, 0, gutter, 0);
+        var settingsWidth = inline ? HeaderSettings.Width + (HeaderParty.Visibility == Visibility.Visible ? HeaderParty.Width : 0) : 0;
+        var end = 6 + (inline ? Avatar.Width : 0);
+        Full.Margin = side ? new Thickness(0, 0, 0, 4) : new Thickness(0, 0, gutter + end, 0);
+        Utilities.Margin = new Thickness(0, 0, gutter + end + Full.Width, 0);
+        UtilitySurface.Width = end + Full.Width + settingsWidth + (launch ? LaunchSearch.Width : 0) + 6;
+
+        // Reserve matching end spaces, including the search shortcut even when the editor
+        // is open, so that the selected tab never shifts between destinations.
+        var edge = gutter + Math.Max(end + Full.Width + settingsWidth + (inline ? LaunchSearch.Width : 0) + 6,
+            Brand.Width + BrandSurface.Padding.Left * 2 + 2) + 8;
+        var room = Math.Floor((ActualWidth - 2 * edge - 12) / 3);
         var labels = !side && room >= 94;
         var width = side ? SidebarSettings.Width : Math.Clamp(room, 40, 76);
-        HomeTab.Height = SearchTab.Height = LibraryTab.Height = side ? 44 : DesignMetrics.Size("CommandHeight");
+        HomeTab.Height = SearchTab.Height = LibraryTab.Height = side ? 44 : Full.Height;
         if (labels)
         {
             // Measure the localized rows, including the icon and the current Windows text scale.
@@ -110,27 +125,13 @@ public sealed partial class HomeView
             HomeLabel.Visibility = SearchLabel.Visibility = LibraryLabel.Visibility = Visibility.Collapsed;
         }
         HomeTab.Width = SearchTab.Width = LibraryTab.Width = width;
-        NavigationSurface.Width = (side ? width : 3 * width) + 8;
-        NavigationSurface.Height = side ? SidebarHeight : HomeTab.Height + 8;
+        NavigationSurface.Width = (side ? width : 3 * width) + 12;
+        NavigationSurface.Height = side ? SidebarHeight : HomeTab.Height + 12;
 
-        // The shell owns one editor across pages. Give it a slot beside the measured
-        // tabs on desktop, keeping the same text, keyboard focus and native Clear button.
-        var tabsLeft = gutter + Brand.Width + Math.Clamp(ActualWidth * .045, 28, 64);
-        var fieldEnd = ActualWidth - gutter - Avatar.Width - 8 - Full.Width - 16;
-        var available = fieldEnd - tabsLeft - NavigationSurface.Width - 32;
-        var inline = !side && ActualWidth >= 960 && available >= 280 && ReleaseBanner.Visibility == Visibility.Collapsed &&
-            TitleBarLayout.SearchHeight(DesktopMotion.SystemSettings.TextScaleFactor) <= HeaderHeight - 8;
-        TabTrack.HorizontalAlignment = NavigationSurface.HorizontalAlignment =
-            inline ? HorizontalAlignment.Left : HorizontalAlignment.Center;
-        NavigationSurface.Margin = inline ? new Thickness(tabsLeft, 0, 0, 0) : default;
-        TabTrack.Margin = inline ? new Thickness(tabsLeft + 4, 0, 0, 0) : default;
-        Full.Margin = side ? new Thickness(0, 0, 0, 4) :
-            new Thickness(0, 0, gutter + (inline ? Avatar.Width + 8 : 0), 0);
-        var fieldWidth = Math.Min(available, Math.Min(ActualWidth * .31, 380));
-        SearchSlot? slot = inline ? new(fieldEnd - fieldWidth, fieldWidth, HeaderHeight / 2, gutter) : null;
-        if (HeaderSearch != slot)
+        HeaderSlot? slot = inline ? new(HeaderHeight / 2, gutter + 6, launch) : null;
+        if (HeaderCommands != slot)
         {
-            HeaderSearch = slot;
+            HeaderCommands = slot;
             SearchContextChanged?.Invoke();
         }
 

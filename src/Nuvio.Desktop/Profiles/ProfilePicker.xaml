@@ -6,7 +6,7 @@
     xmlns:art="using:Nuvio.Desktop.Artwork"
     Foreground="{StaticResource PrimaryText}" FontFamily="{StaticResource BodyFace}"
     KeyDown="HandleKey">
-    <Grid Background="Black" SizeChanged="Resize" Margin="{Binding BackdropMargin, Source={StaticResource TitleBarLayout}}">
+    <Grid Background="{StaticResource Surface}" SizeChanged="Resize" Margin="{Binding BackdropMargin, Source={StaticResource TitleBarLayout}}">
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup>
                 <VisualState x:Name="WidePicker"/>
@@ -26,9 +26,9 @@
                         <StateTrigger IsActive="{Binding Managing}"/>
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
-                        <Setter Target="ManageButton.Background" Value="#26F5F7F8"/>
-                        <Setter Target="ManageButton.BorderBrush" Value="#66F5F7F8"/>
-                        <Setter Target="ManageButton.Foreground" Value="{StaticResource PrimaryText}"/>
+                        <Setter Target="ManageButton.Background" Value="{StaticResource Accent}"/>
+                        <Setter Target="ManageButton.BorderBrush" Value="{StaticResource Accent}"/>
+                        <Setter Target="ManageButton.Foreground" Value="{StaticResource AccentForeground}"/>
                     </VisualState.Setters>
                 </VisualState>
             </VisualStateGroup>
@@ -50,6 +50,7 @@
             </Rectangle.Fill>
         </Rectangle>
         <art:CoverImage x:Name="Backdrop" DecodeWidth="1600" Opacity="0.72"/>
+        <Border Background="{StaticResource BackdropScrim}" IsHitTestVisible="False"/>
         <ScrollViewer x:Name="Chooser" VerticalAlignment="Center" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
                       VerticalContentAlignment="Center" HorizontalContentAlignment="Center"
                       Margin="{Binding Inset, Source={StaticResource TitleBarLayout}}">
@@ -72,14 +73,11 @@
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Button Width="150" Style="{StaticResource SubtleAction}" CornerRadius="20" Padding="8"
+                                        <Button Width="150" Style="{StaticResource CinematicButton}" CornerRadius="{StaticResource PanelCorner}" Padding="8,14"
+                                                Background="{StaticResource CinematicSurface}" BorderBrush="{StaticResource CinematicStroke}" BorderThickness="1"
                                                 HorizontalContentAlignment="Center" Click="ChooseProfile" Loaded="RevealCard"
                                                 PointerEntered="Hover" PointerExited="Leave" GotFocus="FocusCard" LostFocus="BlurCard"
                                                 AutomationProperties.Name="{Binding Label}" AutomationProperties.AutomationId="{Binding AutomationId}">
-                                            <Button.Resources>
-                                                <SolidColorBrush x:Key="ButtonBackground" Color="#00000000"/>
-                                                <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#12FFFFFF"/>
-                                            </Button.Resources>
                                             <StackPanel Spacing="12">
                                                 <Grid Width="110" Height="110" HorizontalAlignment="Center">
                                                     <Border Width="100" Height="100" CornerRadius="50" BorderThickness="2"
@@ -106,7 +104,7 @@
                                                                   Data="M4 22H20 M6 12L14.6 3A3.15 3.15 0 0 1 19 7.4L10 16L4 18Z M14 4Q14.4 7.6 18 8"/>
                                                         </Viewbox>
                                                     </Border>
-                                                    <Border Width="30" Height="30" CornerRadius="15" BorderThickness="2" Background="#212121"
+                                                    <Border Width="30" Height="30" CornerRadius="15" BorderThickness="2" Background="{StaticResource ElevatedSurface}"
                                                             BorderBrush="#0D0D0D" HorizontalAlignment="Right" VerticalAlignment="Bottom"
                                                             Visibility="{Binding LockVisible}">
                                                         <Viewbox Width="14" Height="14" IsHitTestVisible="False">
@@ -149,7 +147,7 @@
                           AutomationProperties.AutomationId="RememberLastProfile"/>
                 <Button x:Name="ManageButton" Style="{StaticResource NuvioButton}" Click="Manage" Content="{Binding ManageLabel}"
                         FontSize="15.12"
-                        Background="Transparent" BorderBrush="#4D969CA3" Foreground="{StaticResource SecondaryText}"
+                        Background="{StaticResource SplitGlass}" BorderBrush="{StaticResource CinematicStroke}" Foreground="{StaticResource PrimaryText}"
                         Margin="0,28,0,0" HorizontalAlignment="Center" Height="40" Padding="24,0"
                         Visibility="{Binding ManageVisible}" IsEnabled="{Binding Available}" AutomationProperties.AutomationId="ManageProfiles"/>
                 <TextBlock Visibility="{Binding LegacyVisible}" Margin="0,24,0,0" Foreground="{StaticResource SecondaryText}"

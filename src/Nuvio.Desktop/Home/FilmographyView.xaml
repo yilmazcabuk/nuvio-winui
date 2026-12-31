@@ -29,14 +29,13 @@
             </Grid>
             <ScrollViewer Grid.Row="1" HorizontalScrollMode="Enabled" HorizontalScrollBarVisibility="Hidden"
                           VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled" IsTabStop="False">
-                <StackPanel x:Name="Choices" Orientation="Horizontal" Spacing="{StaticResource SpaceS}" Margin="2,3">
-                    <desktop:ChoiceButton x:Name="All" Style="{StaticResource FilterPill}" Click="Choose"
-                                          AutomationProperties.AutomationId="FilmographyAll"/>
-                    <desktop:ChoiceButton x:Name="Movies" Style="{StaticResource FilterPill}" Click="Choose"
-                                          AutomationProperties.AutomationId="FilmographyMovies"/>
-                    <desktop:ChoiceButton x:Name="Series" Style="{StaticResource FilterPill}" Click="Choose"
-                                          AutomationProperties.AutomationId="FilmographySeries"/>
-                </StackPanel>
+                <Border Style="{StaticResource SplitControlGroup}" HorizontalAlignment="Left">
+                    <StackPanel x:Name="Choices" Orientation="Horizontal">
+                        <desktop:ChoiceButton x:Name="All" Click="Choose" AutomationProperties.AutomationId="FilmographyAll"/>
+                        <desktop:ChoiceButton x:Name="Movies" Click="Choose" AutomationProperties.AutomationId="FilmographyMovies"/>
+                        <desktop:ChoiceButton x:Name="Series" Click="Choose" AutomationProperties.AutomationId="FilmographySeries"/>
+                    </StackPanel>
+                </Border>
             </ScrollViewer>
             <Grid Grid.Row="2">
                 <GridView x:Name="Titles" Margin="-8,0,-8,0" SelectionMode="None" IsItemClickEnabled="True"

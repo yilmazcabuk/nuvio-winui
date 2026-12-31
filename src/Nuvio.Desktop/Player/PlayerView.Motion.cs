@@ -21,7 +21,7 @@ public sealed partial class PlayerView
         // The parent already fades. Hold the controls for the same duration instead of
         // removing their visuals in the first frame and fading just the gradients.
         var hold = enabled ? Fade(160, 1, 1) : null;
-        ElementCompositionPreview.SetImplicitHideAnimation(Header, hold);
+        ElementCompositionPreview.SetImplicitHideAnimation(TopBar, hold);
         ElementCompositionPreview.SetImplicitHideAnimation(Footer, hold);
         Overlay(PauseInfo, 220, 180);
         Overlay(Guide, 300, 300);
@@ -30,10 +30,9 @@ public sealed partial class PlayerView
         Overlay(SeekBubble, 120, 120);
         Overlay(PreviewFrame, 110, 80);
         Overlay(StallActions, 140, 100);
-        MediaTitle.OpacityTransition = enabled ? new ScalarTransition { Duration = TimeSpan.FromMilliseconds(120) } : null;
         foreach (var rail in new[] { Played, SeekRail })
         {
-            rail.CenterPoint = new(0, 3, 0);
+            rail.CenterPoint = new(0, 2, 0);
             rail.ScaleTransition = enabled ? new Vector3Transition { Duration = TimeSpan.FromMilliseconds(120) } : null;
         }
         Overlay(SkipPrompt, 300, 300, "Scale", new(.8f, .8f, 1), Vector3.One, 300);
@@ -89,7 +88,8 @@ public sealed partial class PlayerView
     }
 
     private IEnumerable<Button> TransportButtons() =>
-        Header.Children.OfType<Button>().Concat(Transport.Children.OfType<Button>()).Append(Mute);
+        Header.Children.OfType<Button>().Append(ClosePlayer).Append(Mute)
+            .Concat(Transport.Children.OfType<Button>()).Concat(Tools.Children.OfType<Button>());
 
     private void RegisterButtonMotion()
     {

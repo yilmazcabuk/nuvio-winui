@@ -49,11 +49,17 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
     private Button active = null!;
     public event Action<LibraryEntry>? DetailsRequested;
     public event Action<LibraryEntry>? ContinueRequested;
+    internal event Action<LibraryEntry>? SaveRequested;
     public event Action? OpenRequested;
     public event Action? PluginsRequested;
     internal void OpenPlugins(object sender, RoutedEventArgs args) => PluginsRequested?.Invoke();
     public event Action? PartyRequested;
-    internal void EnableParty() => Avatar.EnableParty();
+    internal void EnableParty()
+    {
+        Avatar.EnableParty();
+        HeaderParty.Visibility = Visibility.Visible;
+        LayoutNavigation();
+    }
     internal void OpenParty(object sender, RoutedEventArgs args) => PartyRequested?.Invoke();
     public event Action? ServersRequested;
     internal void OpenServers(object sender, RoutedEventArgs args) => ServersRequested?.Invoke();
@@ -217,6 +223,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
 
     private void UpdateHero()
     {
+        SearchShortcut.IsEnabled = ShowingHome && LaunchSearch.Visibility == Visibility.Visible;
         UpdateGlowActivity();
         SetVisibleFeature(ShowingHome && (Feed.VerticalOffset == 0 || Feed.VerticalOffset < Hero.ActualHeight)
             ? model.Featured : null);
@@ -284,12 +291,12 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         var dense = layout == HomeLayout.Compact;
         var cinematic = layout == HomeLayout.Cinematic;
         var shortWindow = height < 460;
-        var cinemaDesktop = cinematic && !singleLocal && !shortWindow && content >= 960;
+        var desktop = !singleLocal && !shortWindow && content >= 960;
+        var cinemaDesktop = cinematic && desktop;
         // Reserve the compact controls and their bottom margin in the minimum hero
         // height. Ease the action inset back to normal as the full pager gains room.
-        var pagerRow = pagerHeight + CompactPager.Margin.Bottom;
+        var pagerRow = pagerHeight + 16;
         var pagerSpace = singleLocal ? 0 : Math.Clamp(pagerRow - (content - FullPagerWidth) / 2, 0, pagerRow);
-        ViewDetails.Style = DesignMetrics.Style(local ? "HeroSecondaryButton" : "HeroButton");
         // Interpolate the original desktop insets from 16:9 to 32:9 in logical pixels.
         var wide = singleLocal || shortWindow ? 0 : Math.Clamp(width / height * 9 / 16 - 1, 0, 1);
         var inset = gutter + (120 - gutter) * wide;
@@ -297,11 +304,11 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         // A lone local video has no catalog summary, so keep its resume action near the top.
         var ideal = layout switch
         {
-            // Leave the first shelf heading visible even on a short desktop display.
-            HomeLayout.Cinematic when cinemaDesktop => Math.Min(height * .89, height - 54),
+            // Leave space for the first row of artwork below the feature.
+            HomeLayout.Cinematic when cinemaDesktop => Math.Max(400, height * .68),
             HomeLayout.Cinematic => Math.Max(418 + pagerSpace, height * .80),
             HomeLayout.Compact => Math.Max(220 + pagerSpace, height * .30),
-            _ => Math.Max(322 + pagerSpace, height * .50)
+            _ => Math.Max(322 + pagerSpace, height * .52)
         };
         if (singleLocal) ideal = Math.Min(ideal, width < 650 ? 366 : 310);
         Hero.MinHeight = shortWindow ? Math.Min(ideal, Math.Max(278, height - 4)) : ideal;
@@ -309,33 +316,19 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         if (cinemaDesktop) bottom = 24 + 20 * wide;
         HeroInfo.Margin = new Thickness(rail + inset, UsesSidebar ? 16 : HeaderHeight + 12, 32, bottom + pagerSpace);
         var copyWidth = Math.Max(0, content - inset - 32) * (singleLocal || content < 650 ? 1 : .58);
-        if (cinemaDesktop) copyWidth = Math.Max(local ? 500 : 0, content * .45);
+        if (desktop) copyWidth = content * .45;
         HeroInfo.MaxWidth = Math.Min(copyWidth, 760);
-        var stacked = local && HeroInfo.MaxWidth < 500 && (!shortWindow || pagerSpace == 0);
-        FeaturedActions.Orientation = stacked ? Orientation.Vertical : Orientation.Horizontal;
         FeaturedActions.Margin = new Thickness(0, shortWindow || dense ? 12 : cinematic && !cinemaDesktop ? 24 : 16, 0, 0);
-        // In short windows the pager leaves room for just one row of actions.
-        var inline = local && !stacked;
-        var compactDetails = inline && HeroInfo.MaxWidth < 500;
-        DetailsLabel.Visibility = compactDetails ? Visibility.Collapsed : Visibility.Visible;
-        if (compactDetails)
-        {
-            ViewDetails.Width = ViewDetails.Height;
-            ViewDetails.Padding = default;
-        }
-        else
-        {
-            ViewDetails.ClearValue(WidthProperty);
-            ViewDetails.ClearValue(PaddingProperty);
-        }
-        ViewDetails.MaxWidth = compactDetails ? ViewDetails.Height : inline ? HeroInfo.MaxWidth * .45 : HeroInfo.MaxWidth;
-        PlayLocal.MaxWidth = inline ? Math.Max(0, HeroInfo.MaxWidth - ViewDetails.MaxWidth - FeaturedActions.Spacing) : HeroInfo.MaxWidth;
+        var tools = ViewDetails.Width + (local ? 0 : SaveFeature.Width) + 8;
+        var actionWidth = HeroInfo.MaxWidth - tools - FeaturedActions.Spacing;
+        PlayFeature.MaxWidth = Math.Max(0, actionWidth);
+        PlayFeature.Padding = new Thickness(actionWidth < 160 ? 12 : 23, 0, actionWidth < 160 ? 12 : 23, 0);
         FeatureExtras.Visibility = shortWindow ? Visibility.Collapsed : Visibility.Visible;
         FeatureMetadata.Margin = new Thickness(0, dense ? 6 : cinematic ? 12 : 8, 0, 0);
         FeatureSummary.Margin = new Thickness(0, dense ? 6 : cinematic && !cinemaDesktop ? 16 : 8, 0, 0);
         // Short previews grow with their content. Reserve space for late metadata on longer ones.
-        Synopsis.MaxLines = dense ? 1 : cinemaDesktop ? 2 : cinematic ? 4 : 3;
-        FeatureExtras.Height = local || Synopsis.MaxLines <= 2 ? double.NaN : Synopsis.LineHeight * Synopsis.MaxLines;
+        Synopsis.MaxLines = dense ? 1 : desktop ? 2 : cinematic ? 4 : 3;
+        FeatureExtras.Height = local || dense || cinemaDesktop ? double.NaN : Synopsis.LineHeight * Math.Max(3, Synopsis.MaxLines);
         TitleArtwork.Width = HeroInfo.MaxWidth * .74;
         TitleArtwork.MaxHeight = dense ? 44 : shortWindow ? 56 : cinematic ? 120 : 84;
         Heading.FontSize = shortWindow ? 26 : Math.Clamp(content * .055, 30,
@@ -343,13 +336,13 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         Heading.MaxLines = shortWindow || dense ? 1 : cinematic && !singleLocal ? 3 : 2;
         Shelves.Margin = new Thickness(rail + gutter, 14, 0, 24);
         ResizeWelcome(width, height, rail, shortWindow);
-        Dots.Margin = new Thickness(0, 0, inset - 4, dense ? 16 : cinematic ? 32 : 24);
+        var compactPager = content < FullPagerWidth;
+        PagerSurface.HorizontalAlignment = compactPager ? HorizontalAlignment.Center : HorizontalAlignment.Right;
+        PagerSurface.Margin = compactPager ? new Thickness(rail, 0, 0, 8) : new Thickness(0, 0, inset, bottom);
         Alert.Margin = new Thickness(rail + gutter, UsesSidebar ? 16 : 72, gutter, 16);
-        ArtworkTopShade.Height = cinemaDesktop ? 100 : 160;
-        ArtworkFade.Height = dense ? 160 : cinemaDesktop ? 150 : cinematic ? 300 : 230;
-        // UniformToFill also scales the photo to cover the overlap beneath the shelf.
-        // Limit it on a tall cinematic banner to keep more of the landscape in view.
-        artworkOverlap = cinemaDesktop ? 56 : ArtworkFade.Height * .6;
+        ArtworkTopShade.Height = desktop ? 100 : 160;
+        ArtworkFade.Height = dense ? 160 : desktop ? 260 : cinematic ? 300 : 230;
+        artworkOverlap = ArtworkFade.Height * .6;
         FitArtwork();
     }
 
@@ -391,17 +384,17 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
 
     // Size for the full pager before the remaining providers finish populating it.
     private const int MaxFeatured = 8;
-    private double FullPagerWidth => MaxFeatured * pagerHeight + 464;
+    private double FullPagerWidth => (MaxFeatured + 2) * pagerHeight + 464;
 
     private void UpdatePagerVisibility()
     {
         // Let the pager scroll up to the top bar. The side rail stays outside the feed.
-        var top = Hero.ActualHeight - Feed.VerticalOffset - Dots.Margin.Bottom - pagerHeight;
+        var top = Hero.ActualHeight - Feed.VerticalOffset - PagerSurface.Margin.Bottom - pagerHeight - 8;
         var compact = ActualWidth - (UsesSidebar ? SidebarWidth : 0) < FullPagerWidth;
-        var visible = !compact && top >= (UsesSidebar ? 0 : HeaderHeight);
-        var visibility = visible ? Visibility.Visible : Visibility.Collapsed;
-        if (Dots.Visibility != visibility) Dots.Visibility = visibility;
-        CompactPager.Visibility = compact && Dots.Children.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
+        var visible = Dots.Children.Count > 1 && top >= (UsesSidebar ? 0 : HeaderHeight);
+        PagerSurface.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+        Dots.Visibility = visible && !compact ? Visibility.Visible : Visibility.Collapsed;
+        CompactPager.Visibility = visible && compact ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void StepFeatured(object sender, RoutedEventArgs args)
@@ -411,6 +404,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
     }
 
     private void Navigate(object sender, RoutedEventArgs args) => ShowPage((Button)sender);
+    private void OpenSearch(object sender, RoutedEventArgs args) => ShowPage(SearchTab);
 
     internal event Action? BackChanged;
     public bool CanGoBack => active != HomeTab;
@@ -459,7 +453,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
             {
                 var dot = new ChoiceButton
                 {
-                    Style = DesignMetrics.Style("IconButton"), Tag = index,
+                    Style = DesignMetrics.Style("SplitIconButton"), Tag = index,
                     Content = new Border
                     {
                         Height = 8, CornerRadius = new(4),
@@ -471,6 +465,11 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
             }
         }
         FeaturedIndex.Text = $"{model.SelectedIndex + 1} / {count}";
+        var entry = model.Featured?.Entry;
+        PlayFeature.Visibility = model.Featured?.CanPlay == true ? Visibility.Visible : Visibility.Collapsed;
+        SaveFeature.Visibility = entry is { File: null } ? Visibility.Visible : Visibility.Collapsed;
+        SaveFeature.IsEnabled = entry != null && model.CanEdit(entry);
+        Bookmark.Fill = entry?.InLibrary == true ? Bookmark.Stroke : null;
         ResizeHome(Front.ActualWidth, Front.ActualHeight);
         UpdatePager();
         UpdateHero();
@@ -519,7 +518,8 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
                 {
                     case SettingsDestination.None:
                         // The sidebar may have been replaced by the top bar on Save.
-                        var opener = ReferenceEquals(sender, SidebarSettings) && UsesSidebar ? SidebarSettings : Avatar;
+                        var opener = ReferenceEquals(sender, SidebarSettings) && UsesSidebar ? SidebarSettings :
+                            ReferenceEquals(sender, HeaderSettings) && HeaderCommands != null ? HeaderSettings : Avatar;
                         if (opener.IsLoaded && opener.IsEnabled) opener.Focus(focus);
                         break;
                     case SettingsDestination.Windows when WindowsFromSettings != null:
@@ -565,7 +565,12 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
 
     private void PlayFeatured(object sender, RoutedEventArgs args)
     {
-        if (model.Featured?.Entry is { File: not null } local) ResumeRequested?.Invoke(local);
+        if (model.Featured is { CanPlay: true } feature) ResumeRequested?.Invoke(feature.Entry);
+    }
+
+    private void SaveFeatured(object sender, RoutedEventArgs args)
+    {
+        if (model.Featured?.Entry is { File: null } entry && model.CanEdit(entry)) SaveRequested?.Invoke(entry);
     }
 
     private (ListViewBase List, TitleCard Card)? posterOrigin;

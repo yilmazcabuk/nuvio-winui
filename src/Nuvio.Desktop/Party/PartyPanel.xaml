@@ -8,9 +8,9 @@
     FontFamily="{StaticResource BodyFace}" Foreground="{StaticResource PrimaryText}"
     HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
     <UserControl.Resources>
-        <Style x:Key="RoomTab" TargetType="Button" BasedOn="{StaticResource SubtleAction}">
+        <Style x:Key="RoomTab" TargetType="Button" BasedOn="{StaticResource SplitTabButton}">
             <Setter Property="HorizontalAlignment" Value="Stretch"/>
-            <Setter Property="CornerRadius" Value="{StaticResource UtilityOverlayCorner}"/>
+            <Setter Property="Height" Value="Auto"/>
             <Setter Property="MinWidth" Value="0"/>
             <Setter Property="Padding" Value="2,8"/>
             <Setter Property="MinHeight" Value="40"/>
@@ -87,39 +87,40 @@
                                 Style="{StaticResource WrappedDialogPrimaryAction}" MaxWidth="138" Padding="12,6"
                                 AutomationProperties.AutomationId="PartyStartTogether"/>
                     </Grid>
-                    <Grid x:Name="Tabs" Grid.Row="1" ColumnDefinitions="*,*,*,*" ColumnSpacing="3"
-                          Padding="3" Background="{StaticResource FieldSurface}" CornerRadius="{StaticResource MediaCorner}">
-                        <ui:ChoiceButton x:Name="ChatTab" Style="{StaticResource RoomTab}" Click="ChangeTab" AutomationProperties.AutomationId="PartyChatTab">
-                            <StackPanel Spacing="4">
-                                <FontIcon Glyph="&#xE8F2;" Style="{StaticResource SectionIcon}"/>
-                                <TextBlock x:Name="ChatLabel" Text="{loc:Label Key=PartyTabChat}" Style="{StaticResource TabText}"/>
-                            </StackPanel>
-                        </ui:ChoiceButton>
-                        <Border x:Name="Badge" MinWidth="17" Height="17" CornerRadius="9" Padding="4,0"
-                                Background="{StaticResource Accent}" HorizontalAlignment="Right" VerticalAlignment="Top"
-                                Visibility="Collapsed" IsHitTestVisible="False">
-                            <TextBlock x:Name="BadgeText" Foreground="{StaticResource AccentForeground}" FontSize="11" FontWeight="SemiBold"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" IsTextScaleFactorEnabled="False"/>
-                        </Border>
-                        <ui:ChoiceButton x:Name="PeopleTab" Grid.Column="1" Style="{StaticResource RoomTab}" Click="ChangeTab" AutomationProperties.AutomationId="PartyPeopleTab">
-                            <StackPanel Spacing="4">
-                                <FontIcon Glyph="&#xE716;" Style="{StaticResource SectionIcon}"/>
-                                <TextBlock x:Name="PeopleLabel" Text="{loc:Label Key=PartyPeople}" Style="{StaticResource TabText}"/>
-                            </StackPanel>
-                        </ui:ChoiceButton>
-                        <ui:ChoiceButton x:Name="VoiceTab" Grid.Column="2" Style="{StaticResource RoomTab}" Click="ChangeTab" AutomationProperties.AutomationId="PartyVoiceTab">
-                            <StackPanel Spacing="4">
-                                <FontIcon Glyph="&#xE720;" Style="{StaticResource SectionIcon}"/>
-                                <TextBlock x:Name="VoiceLabel" Text="{loc:Label Key=PartyVoiceTab}" Style="{StaticResource TabText}"/>
-                            </StackPanel>
-                        </ui:ChoiceButton>
-                        <ui:ChoiceButton x:Name="SettingsTab" Grid.Column="3" Style="{StaticResource RoomTab}" Click="ChangeTab" AutomationProperties.AutomationId="PartySettingsTab">
-                            <StackPanel Spacing="4">
-                                <FontIcon Glyph="&#xE713;" Style="{StaticResource SectionIcon}"/>
-                                <TextBlock x:Name="SettingsLabel" Text="{loc:Label Key=ComposeNavSettings}" Style="{StaticResource TabText}"/>
-                            </StackPanel>
-                        </ui:ChoiceButton>
-                    </Grid>
+                    <Border Grid.Row="1" Style="{StaticResource SplitControlGroup}">
+                        <Grid x:Name="Tabs" ColumnDefinitions="*,*,*,*" ColumnSpacing="3">
+                            <ui:ChoiceButton x:Name="ChatTab" Style="{StaticResource RoomTab}" Click="ChangeTab" AutomationProperties.AutomationId="PartyChatTab">
+                                <StackPanel Spacing="4">
+                                    <FontIcon Glyph="&#xE8F2;" Style="{StaticResource SectionIcon}"/>
+                                    <TextBlock x:Name="ChatLabel" Text="{loc:Label Key=PartyTabChat}" Style="{StaticResource TabText}"/>
+                                </StackPanel>
+                            </ui:ChoiceButton>
+                            <Border x:Name="Badge" MinWidth="17" Height="17" CornerRadius="9" Padding="4,0"
+                                    Background="{StaticResource Accent}" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                    Visibility="Collapsed" IsHitTestVisible="False">
+                                <TextBlock x:Name="BadgeText" Foreground="{StaticResource AccentForeground}" FontSize="11" FontWeight="SemiBold"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" IsTextScaleFactorEnabled="False"/>
+                            </Border>
+                            <ui:ChoiceButton x:Name="PeopleTab" Grid.Column="1" Style="{StaticResource RoomTab}" Click="ChangeTab" AutomationProperties.AutomationId="PartyPeopleTab">
+                                <StackPanel Spacing="4">
+                                    <FontIcon Glyph="&#xE716;" Style="{StaticResource SectionIcon}"/>
+                                    <TextBlock x:Name="PeopleLabel" Text="{loc:Label Key=PartyPeople}" Style="{StaticResource TabText}"/>
+                                </StackPanel>
+                            </ui:ChoiceButton>
+                            <ui:ChoiceButton x:Name="VoiceTab" Grid.Column="2" Style="{StaticResource RoomTab}" Click="ChangeTab" AutomationProperties.AutomationId="PartyVoiceTab">
+                                <StackPanel Spacing="4">
+                                    <FontIcon Glyph="&#xE720;" Style="{StaticResource SectionIcon}"/>
+                                    <TextBlock x:Name="VoiceLabel" Text="{loc:Label Key=PartyVoiceTab}" Style="{StaticResource TabText}"/>
+                                </StackPanel>
+                            </ui:ChoiceButton>
+                            <ui:ChoiceButton x:Name="SettingsTab" Grid.Column="3" Style="{StaticResource RoomTab}" Click="ChangeTab" AutomationProperties.AutomationId="PartySettingsTab">
+                                <StackPanel Spacing="4">
+                                    <FontIcon Glyph="&#xE713;" Style="{StaticResource SectionIcon}"/>
+                                    <TextBlock x:Name="SettingsLabel" Text="{loc:Label Key=ComposeNavSettings}" Style="{StaticResource TabText}"/>
+                                </StackPanel>
+                            </ui:ChoiceButton>
+                        </Grid>
+                    </Border>
                     <Grid x:Name="ChatPage" Grid.Row="2" RowDefinitions="Auto,*,Auto,Auto,Auto" RowSpacing="4">
                         <TextBlock x:Name="ChatStatus" Text="{loc:Label Key=PartyChatRetrying}" Visibility="Collapsed"
                                    AutomationProperties.LiveSetting="Polite" Style="{StaticResource SecondaryBody}"/>

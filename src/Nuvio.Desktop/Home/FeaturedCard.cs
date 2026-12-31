@@ -24,9 +24,11 @@ internal sealed class FeaturedCard(TitleCard card) : ObservableObject
         preview.Genres.Length == 0 || preview.ImdbRating is not (> 0 and <= 10);
     public string Metadata => Entry is { File: not null, Progress.DurationMs: > 0 } &&
         Entry.Progress is { } progress ? $"{Labels.Summary}  •  {PlaybackLabels.Clock(progress.DurationMs)}" : Labels.Summary;
-    public Visibility LocalControls => Show(Entry.File != null);
+    private PlaybackLabels Playback => field ??= new(Entry);
+    public bool CanPlay => Playback.CanOpen && !Entry.IsUpcoming;
+    public string PlayAction => Playback.Action.Length > 0 ? Playback.Action : UiStrings.Current[LabelKey.ActionPlay];
+    public string SaveAction => UiStrings.Current[Entry.InLibrary ? LabelKey.HeroRemoveFromLibrary : LabelKey.HeroAddToLibrary];
     public Visibility LocalProgress => Show(Entry.File != null && Entry.CanResume && card.Percent > 0);
-    public string LocalAction => Entry.File == null ? "" : new PlaybackLabels(Entry).Action;
     public double LocalPercent => card.Percent;
     public string Status => Labels.Status;
     public string Rating => Labels.Rating;

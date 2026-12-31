@@ -47,7 +47,8 @@ public sealed partial class DetailsView
 
     private bool HasDirectAction(Button button, LabelKey label) =>
         Actions.Visibility == Visibility.Visible && More.Visibility == Visibility.Collapsed &&
-        SecondaryActions.Visibility == Visibility.Visible && SecondaryActions.IsHitTestVisible &&
+        ActionGroup.Visibility == Visibility.Visible && ActionGroup.IsHitTestVisible &&
+        (button == Save || SecondaryActions.Visibility == Visibility.Visible && SecondaryActions.IsHitTestVisible) &&
         button.Visibility == Visibility.Visible && button.ActualWidth > 0 && button.IsTabStop &&
         AutomationProperties.GetName(button) == UiStrings.Current[label] &&
         ToolTipService.GetToolTip(button) as string == UiStrings.Current[label] && button.Focus(FocusState.Keyboard);

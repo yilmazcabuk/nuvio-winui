@@ -36,7 +36,7 @@ public sealed partial class PartyPanel
         var size = args.NewSize;
         Summary.Visibility = VisibleWhen(size.Height >= 330 || session.Snapshot?.Party?.Playback?.Waiting == true);
         UpdateReactions();
-        double width = (size.Width - 16) / (session.VoiceAvailable ? 4 : 3);
+        double width = (size.Width - 21) / (session.VoiceAvailable ? 4 : 3);
         bool showText = size.Height >= 270;
         foreach (var (button, caption, _) in tabs)
         {
@@ -65,8 +65,8 @@ public sealed partial class PartyPanel
             bool selected = button == current;
             page.Visibility = VisibleWhen(selected);
             button.SetSelection(selected, button == ChatTab ? ChatTabName : caption.Text);
-            button.Background = selected ? Ink("SelectionTint") : null;
-            button.Foreground = Ink(selected ? "Accent" : "SecondaryText");
+            button.Background = selected ? Ink("Accent") : null;
+            button.Foreground = Ink(selected ? "AccentForeground" : "SecondaryText");
         }
         if (current == ChatTab) ResumeChat();
     }

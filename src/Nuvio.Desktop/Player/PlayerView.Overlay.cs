@@ -30,6 +30,15 @@ public sealed partial class PlayerView
     {
         GuideLabel.Text = guide?.Trim() ?? "";
         _chapters = chapters.OrderBy(c => c.Start).ToArray();
+        DrawChapters(_player.Snapshot.Duration);
+        if (ShellSession is { SeasonNumber: int season, EpisodeNumber: int episode } session)
+        {
+            // Catalog sessions include the code for history. It has a separate localized line here.
+            var suffix = FormattableString.Invariant($" · S{season:00}E{episode:00}");
+            MediaTitle.Text = session.Title.EndsWith(suffix, StringComparison.Ordinal)
+                ? session.Title[..^suffix.Length] : session.Title;
+            EpisodeCode.Text = UiStrings.Current.Format(LabelKey.ComposePlayerEpisodeCodeFull, season, episode);
+        }
         _skip = skip ?? PlayerSkip.Opening(_chapters);
         SkipLabel.Text = _skip?.Label ?? "";
     }
@@ -113,8 +122,9 @@ public sealed partial class PlayerView
         if (_shownRate != _controls.Rate)
         {
             _shownRate = _controls.Rate;
-            SpeedLabel.Text = $"{_shownRate:0.##}×";
-            if (SpeedLabel.Visibility == Visibility.Visible) ArrangeControls();
+            var speed = $"{UiStrings.Current[LabelKey.ComposePlayerSpeed]} · {NumericText($"{_shownRate:0.##}×")}";
+            AutomationProperties.SetName(Speed, speed);
+            ToolTipService.SetToolTip(Speed, speed);
         }
         if (MenuOpen && now >= _nextMenuUpdate)
         {
@@ -145,7 +155,7 @@ public sealed partial class PlayerView
         Chrome.IsHitTestVisible = visible;
         if (!visible) ClearPreview();
         Chrome.Opacity = visible ? 1 : 0;
-        Header.Visibility = Footer.Visibility = VisibleWhen(visible);
+        TopBar.Visibility = Footer.Visibility = VisibleWhen(visible);
         ArrangePartyBar();
         if (!visible && !_locked && !PartyHasFocus()) Focus(FocusState.Programmatic);
         ProtectedCursor = visible || _locked || PartyOpen || LiveMic.Visibility == Visibility.Visible ||
@@ -179,82 +189,81 @@ public sealed partial class PlayerView
         var width = PlayerStage.ActualWidth;
         ArrangeSubtitleMenu();
         var layout = PlayerLayout.For(width, PlayerStage.ActualHeight);
-        Header.Margin = new Thickness(0, layout.Inset, layout.Side, 0);
+        TopBar.Margin = new Thickness(layout.Side, layout.Inset, layout.Side, 0);
         Footer.Margin = new Thickness(layout.Side, 0, layout.Side, layout.Inset);
         MediaTitle.FontSize = layout.Title;
-        foreach (Button button in Header.Children) button.Width = button.Height = layout.Button;
+        foreach (var button in Header.Children.OfType<Button>().Append(ClosePlayer))
+        {
+            button.Width = button.Height = layout.Button;
+            button.CornerRadius = new(layout.Button / 2d);
+        }
         CloseIcon.Width = CloseIcon.Height = ExpandIcon.Width = ExpandIcon.Height = RestoreIcon.Width = RestoreIcon.Height = layout.Icon;
-        Clock.FontSize = width > 760 ? 18 : 12;
-        Status.Spacing = width > 760 ? 18 : 4;
-        Transport.Spacing = width > 1040 ? 6 : 0;
-        Transport.HorizontalAlignment = FlowDirection == FlowDirection.RightToLeft
-            ? HorizontalAlignment.Right : HorizontalAlignment.Left;
-        // Separate transport from track and source controls without adding more separators.
-        Resize.Margin = new Thickness(width >= 980 ? 14 : 0, 0, 0, 0);
         Header.Spacing = width > 440 ? 10 : 2;
-        // The player supplies its own exit controls only when the window caption is unavailable.
+        // In a regular window the native caption already provides the back action.
         var hasCaption = _window is { Presenter.Kind: AppWindowPresenterKind.Overlapped, TitleBar.ExtendsContentIntoTitleBar: true };
         Show(ClosePlayer, !hasCaption);
         Show(RecoveryBack, !hasCaption);
+        Identity.Margin = new Thickness(hasCaption ? 0 : 14, 0, 14, 0);
         Show(LockPlayer, _compact);
         Show(PictureInPicture, _window != null);
         Show(External, _external != null && width >= 400);
-        Show(Fullscreen, width >= 254);
         ArrangePartyBar();
-        Show(Clock, width >= 252);
-        Show(MediaTitle, !layout.Short && !_compact);
-        Show(Resize, width >= 480);
-        bool jumps = width >= 940;
-        Show(Forward, jumps);
-        Show(Rewind, jumps);
-        Show(Next, _canPlayNext && width >= 450);
-        Next.IsEnabled = CanPlayNext;
-        Show(VolumeTrack, width >= 850);
-        Show(Speed, _controls != null && width >= 635);
-        Show(Audio, _controls != null && width >= 540);
-        Show(Subtitles, _controls != null && width >= 390);
-        Show(Sources, _changeSource != null && width >= 730);
-        Show(Chapters, _chapters.Count > 0 && width >= 800);
-        bool labels = width >= 1170 && (_chapters.Count == 0 || _changeSource == null || width >= 1310);
-        Show(FitLabel, false);
-        Show(SpeedLabel, labels || _shownRate != 1 && width >= 900);
-        Show(SubtitlesLabel, labels);
-        Show(AudioLabel, labels);
-        Show(SourcesLabel, labels);
-        Show(ChaptersLabel, false);
-        FitTransport(width - 2 * layout.Side, labels);
-        Played.Width = Math.Max(0, width - 2 * layout.Side) * SeekSlider.Value / SeekSlider.Maximum;
-        if (SeekBubble.Visibility == Visibility.Visible)
-        {
-            if (width < 230 || PlayerStage.ActualHeight < 320) ResetThumbnail();
-            PositionPreview();
-        }
+
+        bool narrow = width < 540 || layout.Short;
+        Elapsed.FontSize = Clock.FontSize = narrow ? 12 : 14;
+        Timeline.ColumnSpacing = narrow ? 10 : 16;
+        Footer.RowSpacing = narrow ? 0 : 8;
+        Show(Clock, width >= 280);
+        Show(Elapsed, width >= 210);
+        FitTransport(width - 2 * layout.Side, layout.Button, narrow);
+        if (SeekBubble.Visibility == Visibility.Visible && (width < 230 || PlayerStage.ActualHeight < 320))
+            ResetThumbnail();
         PositionCaptions();
     }
 
-    private void FitTransport(double width, bool labels)
+    private void FitTransport(double width, double button, bool narrow)
     {
-        // Long localized labels, long runtimes and larger accessibility text can exceed a nominal breakpoint.
-        var available = new global::Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity);
-        bool Fits()
+        // Equal side columns keep play centered, even when a source has extra actions.
+        if (narrow) button = 34;
+        foreach (Button tool in Tools.Children) tool.Width = tool.Height = button;
+        Mute.Width = Mute.Height = Rewind.Width = Rewind.Height = Forward.Width = Forward.Height = button;
+        PlayPause.Width = PlayPause.Height = narrow ? 40 : button + 10;
+        Transport.Spacing = narrow ? 2 : 10;
+        TransportGroup.Padding = narrow ? new Thickness(4, 3, 4, 3) : new Thickness(12, 6, 12, 6);
+        VolumeGroup.Padding = ToolsGroup.Padding = new Thickness(narrow ? 3 : 5);
+        // Oversized WinUI radii form ellipses. Match each capsule to its actual height.
+        PlayPause.CornerRadius = new(PlayPause.Height / 2);
+        TransportGroup.CornerRadius = new(PlayPause.Height / 2 + TransportGroup.Padding.Top + TransportGroup.BorderThickness.Top);
+        VolumeGroup.CornerRadius = ToolsGroup.CornerRadius = new(button / 2 + ToolsGroup.Padding.Top + ToolsGroup.BorderThickness.Top);
+        Tools.Spacing = narrow ? 0 : 2;
+        bool jumps = width >= 230;
+        Show(Rewind, jumps);
+        Show(Forward, jumps);
+        double center = PlayPause.Width + 2 * (TransportGroup.Padding.Left + TransportGroup.BorderThickness.Left);
+        if (jumps) center += 2 * (button + Transport.Spacing);
+        double side = (width - center) / 2 - (narrow ? 3 : 12);
+        double inside = side - 2 * (ToolsGroup.Padding.Left + ToolsGroup.BorderThickness.Left);
+        Show(VolumeTrack, width >= 640 && inside >= button + VolumeTrack.Width + VolumeTrack.Margin.Right + 4);
+        Show(VolumeGroup, inside >= button);
+
+        // Reserve Settings and keep the tools compact even on a very wide display.
+        int capacity = (int)Math.Floor((inside + Tools.Spacing) / (button + Tools.Spacing));
+        int slots = Math.Min(capacity, width >= 1200 ? 6 : 5) - 1;
+        Offer(Fullscreen, true);
+        Offer(Subtitles, _controls != null);
+        Offer(Next, _canPlayNext);
+        Next.IsEnabled = CanPlayNext;
+        Offer(Chapters, _chapters.Count > 0);
+        Offer(Audio, _controls != null && width >= 1060);
+        Offer(Sources, _changeSource != null && width >= 1200);
+        Offer(Speed, _controls != null && width >= 1320);
+        Offer(Resize, width >= 1500);
+
+        void Offer(Button item, bool available)
         {
-            Transport.Measure(available);
-            Status.Measure(available);
-            return Transport.DesiredSize.Width + Status.DesiredSize.Width <= width;
-        }
-        if (Fits()) return;
-        if (labels)
-        {
-            foreach (var label in new[] { FitLabel, SpeedLabel, SubtitlesLabel, AudioLabel, SourcesLabel, ChaptersLabel })
-                Show(label, false);
-            if (Fits()) return;
-        }
-        foreach (var optional in new FrameworkElement[] { Chapters, Resize, Speed, Sources, VolumeTrack, Forward, Rewind, Audio, Next, Subtitles, Clock })
-        {
-            if (optional.Visibility == Visibility.Collapsed) continue;
-            Show(optional, false);
-            if (optional == Forward) Show(Rewind, false);
-            if (Fits()) return;
+            bool visible = available && slots > 0;
+            Show(item, visible);
+            if (visible) slots--;
         }
     }
 

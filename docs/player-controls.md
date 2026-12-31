@@ -1,6 +1,12 @@
 # Native player controls
 
-The [WinUI player](../src/Nuvio.Desktop/Player/PlayerView.xaml) keeps the original vector icons, gradients, timeline, rounded track lists and logical breakpoints. [Player input and timing](../src/Nuvio.Application/Player/Controls/) accept elapsed milliseconds independently of WinUI, rendering and the chosen decoder. The [native surface](../src/Nuvio.Desktop/Player/VideoSurface.cs) presents below the controls. The UI checks playback status at 40 ms intervals while active and slows to 250 ms on an idle pause.
+The [WinUI player](../src/Nuvio.Desktop/Player/PlayerView.xaml) uses the app’s split controls. The title and episode number sit above the picture, opposite Watch Together and picture in picture. In a room, conversation and microphone controls take the title’s place. The window caption provides Back in a regular window. The player supplies its own back arrow when the caption is hidden.
+
+The timeline shows elapsed time on the left and remaining time on the right. Select the remaining time to switch to total duration. A small playhead follows playback. Chapter boundaries appear as breaks in the rail when the source supplies them. Hovering or scrubbing adds a separate preview marker.
+
+Below the timeline, three [control groups](../src/Nuvio.Desktop/Design/Surfaces.xaml) separate volume, playback and tools. Play stays centered between the ten-second jumps as tools appear or disappear. The side groups mirror for right-to-left languages. The timeline and jump buttons keep chronological order. In smaller windows, the volume slider and optional tools move into **Video settings**.
+
+[Player input and timing](../src/Nuvio.Application/Player/Controls/) accept elapsed milliseconds independently of WinUI, rendering and the chosen decoder. The [native surface](../src/Nuvio.Desktop/Player/VideoSurface.cs) presents below the controls. The UI checks playback status at 40 ms intervals while active and slows to 250 ms on an idle pause.
 
 ## Using the player
 
@@ -58,7 +64,9 @@ Get-Content "$folder/player-checks.txt"
 if ($run.ExitCode) { throw "Control check failed" }
 ```
 
-Use `--check-player-controls-rtl` for Arabic. The controls checks exercise live thumbnails on the bundled MP4, buffer and seek deadlines, compact volume, keyboard and controller shortcuts, metadata arriving after initial readiness, subtitle rejection and retry. Run `--check-routes` in the same build to check provider changes at 92% completion, guest permissions, reconnection and episode switches. Copy each report before the next run. See the [native dialog checks](design-checks.md#repeat-the-dialog-checks) for the other layout mode in this build.
+Use `--check-player-controls-rtl` for Arabic. Set `$env:NUVIO_CAPTURE_PARTY = '1'` before launching the test executable to save the native player, timeline preview and room captures beside the report. The unobstructed 1024 × 576 fixture is named `party-{locale}-split-player.png`. The synthetic video surface is black.
+
+The native checks cover the separation of all three groups and the play button’s center at widths from 320 to 1440 logical pixels and heights of 338 and 660. They also exercise live thumbnails on the bundled MP4, buffer and seek deadlines, compact volume, keyboard and controller shortcuts, metadata arriving after initial readiness, subtitle rejection and retry. Run `--check-routes` in the same build to check provider changes at 92% completion, guest permissions, reconnection and episode switches. Copy each report before the next run. See the [native dialog checks](design-checks.md#repeat-the-dialog-checks) for the other layout mode in this build.
 
 | Reference cases | WinUI observation |
 | --- | --- |

@@ -8,7 +8,7 @@ The earlier Windows 11 pass used the app at `41a72ac` and 150% display scaling. 
 
 The production [dialog helper](../src/Nuvio.Desktop/DialogPresentation.cs) keeps the card below the measured title bar. In Settings, **Save** commits the profile draft. **Cancel**, Escape and clicking outside discard it. Escape in a populated search field clears the query first. Canceling an import or reset preview restores the previous draft. Only **Apply import** or **Apply defaults** commits the preview. With unsaved edits, choosing Sync now, sign out or add-ons prompts you to save, discard or return to editing.
 
-The [profile palette](../src/Nuvio.Desktop/Settings/ProfileAppearance.cs) uses a default surface of `#0D0F14`, an elevated surface of `#191D26`, a card color of `#252B37` and an accent of `#F4F6FA`. Pure black is still optional. Across the twelve palettes the lowest solid-color contrast is 7.27∶1 for text on accents and 5.97∶1 for muted text on the three base surfaces. These figures exclude imagery and transparency.
+The [profile palette](../src/Nuvio.Desktop/Settings/ProfileAppearance.cs) uses a default surface of `#0C0D11`, an elevated surface of `#1A1B20`, a card color of `#26282F` and an accent of `#FFFFFF`. Pure black is still optional. Across the twelve palettes the lowest solid-color contrast is 7.27∶1 for text on accents and 6.91∶1 for muted text on the three base surfaces. These figures exclude imagery and transparency.
 
 Use the [native host](../tests/PlayerControls.Native/Controls.targets) built below. Run each option separately and read `player-checks.txt` before starting the next one. The list pairs each audit item with the behavior to check. Live services, system high contrast, text scaling and screen-reader output need separate visual and accessibility passes.
 
@@ -47,13 +47,15 @@ The `--check-routes` fixture covers Back, focus, add-on confirmation, outside cl
 
 ### Verification
 
-The [design system gallery](design-system.md) passed 36 native checks, including live palette changes on existing controls and selection backgrounds, pointer and pressed states, pure black, simulated Windows contrast colors, validation and compact layout. The English gallery references were captured at 150% scaling. The x64 publish check found all four design dictionaries and the welcome artwork and confirmed the gallery was absent from the client.
+The [design system gallery](design-system.md) checks the geometry and separation of split controls, switching between Featured and Playback, live palette changes, pointer and pressed states, pure black, simulated Windows contrast colors, validation and compact layout. The English gallery references use 150% display scaling.
 
-Run `./tools/Show-DesignSystem.ps1 -Screens` to capture five production views at 1200 × 780 and 420 × 700 effective pixels without shell chrome. At the reference text size, the compact sign-in form must fit including the local storage note, password reveal and server picker. Guest Home must keep both actions in view. Check the section icons against the Settings labels and confirm that active Library filters remain visible when the toolbar collapses.
+Run `./tools/Show-DesignSystem.ps1 -Screens` to capture production views at 1200 × 780 and 420 × 700 effective pixels without shell chrome. At the reference text size, the compact sign-in form must fit including the local storage note, password reveal and server picker. Guest Home must keep both actions in view. Check the section icons against the Settings labels and confirm that active Library filters remain visible when the toolbar collapses.
 
 The [screen checks](../tests/PlayerControls.Native/DesignScreens.cs) also exercise the [artwork gradients](design-system.md#artwork-gradients). Compare the two featured titles at desktop width. Verify that rapid paging settles on the selected picture, a covered page defers sampling and a missing image clears the tint. Reduced motion should leave the gradient still. Simulated contrast colors should hide it.
 
-The design system also passed the [Windows design regression checks](windows-design-verification.md). The Release suite passed 1,147 tests. The native host passed 458 interaction and appearance checks, including English and Arabic navigation, Settings, player and update flows. Its layout matrix passed 180 cases across 30 languages for update preferences, a synthetic release and Windows settings. The outside-click check uses WinUI hit testing on the margin and invokes the corresponding button through UI Automation. The test host uses simulated data for accounts, services and playback.
+The split controls pass covered 92 gallery checks and 135 dialog layouts across English, Arabic and German. The player and navigation checks ran in English and Arabic. The motion checks also exercise replacing a Discover query, scrolling through its results and loading another page when the first one is too short to scroll.
+
+The [earlier Windows design regression checks](windows-design-verification.md) recorded 1,147 passing Release tests. The native host passed 458 interaction and appearance checks, including English and Arabic navigation, Settings, player and update flows. Its layout matrix passed 180 cases across 30 languages for update preferences, a synthetic release and Windows settings. The outside-click check uses WinUI hit testing on the margin and invokes the corresponding button through UI Automation. The test host uses simulated data for accounts, services and playback.
 
 ## Earlier visual baseline at `41a72ac`
 

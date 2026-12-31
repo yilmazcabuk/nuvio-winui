@@ -103,7 +103,11 @@ public partial class App : Microsoft.UI.Xaml.Application
                 Environment.ExitCode = 0;
                 return;
             }
-            view = new(fixture, "Test video", window.AppWindow, Media.Alignment.AlignmentServices.Create(AppContext.BaseDirectory));
+            var session = new Domain.Playback.PlaybackSession(1, "series", "series:1:3", "Afterlight · S01E03", 1, 3) { IsCatalog = true };
+            view = new(fixture, session.Title, window.AppWindow, Media.Alignment.AlignmentServices.Create(AppContext.BaseDirectory))
+            {
+                ShellSession = session
+            };
             var loaded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             view.Loaded += (_, _) => loaded.TrySetResult();
             window.Content = view;

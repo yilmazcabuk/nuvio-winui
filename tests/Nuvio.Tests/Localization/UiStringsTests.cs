@@ -73,7 +73,7 @@ public sealed class UiStringsTests
         var path = Path.Combine(ResourceFolder(), "../../Nuvio.Desktop/Player/PlayerView.xaml");
         var controls = XDocument.Load(path).Descendants();
         XNamespace xaml = "http://schemas.microsoft.com/winfx/2006/xaml";
-        foreach (var name in new[] { "Screen", "SeekTrack", "Transport", "Clock" })
+        foreach (var name in new[] { "Screen", "Timeline", "Elapsed", "SeekTrack", "Transport", "Next", "Clock", "VolumeTrack" })
         {
             var element = Assert.Single(controls, item => item.Attribute(xaml + "Name")?.Value == name);
             Assert.Equal("LeftToRight", element.Attribute("FlowDirection")?.Value);

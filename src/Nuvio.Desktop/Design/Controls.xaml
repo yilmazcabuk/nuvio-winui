@@ -127,6 +127,7 @@
         <Setter Property="BorderThickness" Value="0"/>
     </Style>
     <Style x:Key="NuvioButton" TargetType="Button" BasedOn="{StaticResource CinematicButton}">
+        <Setter Property="CornerRadius" Value="{StaticResource SplitPillCorner}"/>
         <Setter Property="HorizontalAlignment" Value="Stretch"/>
         <Setter Property="Height" Value="{StaticResource ButtonHeight}"/>
     </Style>
@@ -159,6 +160,7 @@
         <Setter Property="ContentTemplate" Value="{StaticResource WrappedControlLabel}"/>
     </Style>
     <Style x:Key="DialogCommand" TargetType="Button" BasedOn="{StaticResource WrappedDialogAction}">
+        <Setter Property="CornerRadius" Value="{StaticResource MediaCorner}"/>
         <Setter Property="MinHeight" Value="{StaticResource ButtonHeight}"/>
     </Style>
     <Style x:Key="IconButton" TargetType="Button" BasedOn="{StaticResource SubtleAction}">
@@ -167,8 +169,20 @@
         <Setter Property="Padding" Value="0"/>
         <Setter Property="CornerRadius" Value="{StaticResource IconCorner}"/>
     </Style>
-    <Style x:Key="RoundIconButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
-        <Setter Property="CornerRadius" Value="{StaticResource RoundCorner}"/>
+    <!-- Buttons inside the same capsule share one rim and backdrop. -->
+    <Style x:Key="SplitIconButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+        <Setter Property="CornerRadius" Value="{StaticResource SplitPillCorner}"/>
+    </Style>
+    <Style x:Key="SplitTabButton" TargetType="Button" BasedOn="{StaticResource SubtleAction}">
+        <Setter Property="CornerRadius" Value="{StaticResource SplitPillCorner}"/>
+        <Setter Property="Height" Value="{StaticResource CommandHeight}"/>
+        <Setter Property="Padding" Value="16,0"/>
+    </Style>
+    <Style x:Key="SplitSelectedTabButton" TargetType="Button" BasedOn="{StaticResource SplitTabButton}">
+        <Setter Property="Foreground" Value="{StaticResource AccentForeground}"/>
+        <Setter Property="Background" Value="{StaticResource Accent}"/>
+    </Style>
+    <Style x:Key="RoundIconButton" TargetType="Button" BasedOn="{StaticResource SplitIconButton}">
         <Setter Property="Background" Value="{StaticResource CinematicSurface}"/>
         <Setter Property="BorderThickness" Value="1"/>
     </Style>
@@ -203,7 +217,7 @@
         <Setter Property="Foreground" Value="{StaticResource PrimaryText}"/>
         <Setter Property="FontFamily" Value="{StaticResource BodyFace}"/>
         <Setter Property="FontSize" Value="{StaticResource UtilityBodySize}"/>
-        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="CornerRadius" Value="{StaticResource UtilityCorner}"/>
         <Setter Property="Padding" Value="13,6,38,6"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="FocusVisualMargin" Value="-2"/>

@@ -381,6 +381,10 @@ public sealed partial class PlayerView
                 $"{button.Name} scales its content on hover and press, then resets without moving the target");
         }
         ConfigureOverlay(null, (PlayerChapter[])[new(TimeSpan.Zero, "Opening"), new(TimeSpan.FromMinutes(1), "Finale")], null);
+        Check(MediaTitle.Text == "Afterlight" && EpisodeCode.Text == strings.Format(LabelKey.ComposePlayerEpisodeCodeFull, 1, 3) &&
+            PauseTitle.Text == "Afterlight · S01E03", "The header separates localized episode details from the catalog title");
+        Check(ChapterMarks.Children.Count == 1 && Math.Abs(Canvas.GetLeft(ChapterMarks.Children[0]) + 1 - .6 * SeekTrack.ActualWidth) < 1,
+            "The timeline marks chapter boundaries inside the video");
         int seeks = media.Seeks;
         PreviewAt(.75, fromPointer: true);
         bool preview = PreviewTime.Text == "01:15" && PreviewChapter.Text == "Finale" && media.Seeks == seeks;
@@ -489,18 +493,34 @@ public sealed partial class PlayerView
 
         EnableChangeSource(() => { });
         await CheckPlayerUpdatesAsync(media, Check);
-        foreach (var width in new[] { 767, 768, 1023, 1024, 1439, 1440 })
+        Reveal();
+        bool SplitControlsFit()
+        {
+            static double End(FrameworkElement element, FrameworkElement parent) =>
+                element.TransformToVisual(parent).TransformBounds(new(0, 0, element.ActualWidth, element.ActualHeight)).Right;
+            static double Start(FrameworkElement element, FrameworkElement parent) =>
+                element.TransformToVisual(parent).TransformBounds(new(0, 0, element.ActualWidth, element.ActualHeight)).Left;
+            double playCenter = (Start(PlayPause, Footer) + End(PlayPause, Footer)) / 2;
+            return Math.Abs(playCenter - Footer.ActualWidth / 2) <= 1.5 &&
+                VolumeGroup.ActualWidth > 0 && TransportGroup.ActualWidth > 0 && ToolsGroup.ActualWidth > 0 &&
+                new[] { VolumeGroup, TransportGroup, ToolsGroup }.All(group =>
+                    Math.Abs(group.CornerRadius.TopLeft * 2 - group.ActualHeight) <= 1.5) &&
+                End(VolumeGroup, Footer) < Start(TransportGroup, Footer) &&
+                End(TransportGroup, Footer) < Start(ToolsGroup, Footer) &&
+                Tools.ActualWidth >= Tools.DesiredSize.Width - 1 && PlayerSettings.ActualWidth > 0 &&
+                Rewind.ActualWidth > 0 && Forward.ActualWidth > 0;
+        }
+        foreach (var width in new[] { 320, 380, 540, 640, 767, 768, 1023, 1024, 1439, 1440 })
         {
             Width = width;
             Height = 338;
             UpdateLayout();
-            bool shortView = MediaTitle.Visibility == Visibility.Collapsed;
+            bool shortView = MediaTitle.Visibility == Visibility.Collapsed && SplitControlsFit();
             Height = 660;
             UpdateLayout();
             var expected = PlayerLayout.For(width, 660);
             Check(shortView && MediaTitle.FontSize == expected.Title && Footer.Margin.Left == expected.Side &&
-                Transport.DesiredSize.Width + Status.DesiredSize.Width <= width - 2 * expected.Side,
-                $"Logical width {width}, short and regular heights");
+                SplitControlsFit(), $"Split controls, centered playback at {width}, short and regular heights");
         }
         Reveal();
         DesignGallery.CheckHovers(Chrome, "Player header, transport and clock", Check);
@@ -514,6 +534,9 @@ public sealed partial class PlayerView
         var beforeDuration = MutePosition();
         UpdateClock(TimeSpan.FromHours(1), TimeSpan.FromHours(12));
         var afterHour = MutePosition();
+        Check(Elapsed.Text == "1:00:00" && ClockText.Text == "−11:00:00" &&
+            Math.Abs(PlayheadOffset.X + Playhead.Width / 2 - Played.Width) < 0.1,
+            "Timeline separates elapsed and remaining time and anchors the playhead to the fill");
         ToggleRemaining(Clock, new());
         var remaining = MutePosition();
         ToggleRemaining(Clock, new());
@@ -521,12 +544,17 @@ public sealed partial class PlayerView
             beforeDuration == afterHour && remaining == afterHour && MutePosition() == beforeDuration,
             "Volume controls stay put as duration arrives, playback passes an hour and the clock switches modes");
 
-        FitLabel.Text = AudioLabel.Text = SubtitlesLabel.Text = "Very long translated action";
+        var audioName = AutomationProperties.GetName(Audio);
+        var title = MediaTitle.Text;
+        MediaTitle.Text = string.Concat(Enumerable.Repeat("A long series title ", 25));
+        AutomationProperties.SetName(Audio, MediaTitle.Text);
         ArrangeControls();
         UpdateLayout();
-        Check(AudioLabel.Visibility == Visibility.Collapsed && Audio.Visibility == Visibility.Visible &&
-            Transport.DesiredSize.Width + Status.DesiredSize.Width <= ActualWidth - 2 * Footer.Margin.Left,
+        Check(MediaTitle.IsTextTrimmed && Audio.Visibility == Visibility.Visible &&
+            AutomationProperties.GetName(Audio) == MediaTitle.Text && SplitControlsFit(),
             "Long localized text keeps action targets accessible");
+        MediaTitle.Text = title;
+        AutomationProperties.SetName(Audio, audioName);
         media.SetPaused(false);
         RenderFrame(Environment.TickCount64);
         Focus(FocusState.Programmatic);
@@ -610,7 +638,7 @@ public sealed partial class PlayerView
         {
             Recovery.Visibility = Visibility.Collapsed;
             Chrome.Visibility = Visibility.Visible;
-            MediaTitle.Visibility = Footer.Visibility = Header.Visibility = Visibility.Visible;
+            MediaTitle.Visibility = Footer.Visibility = TopBar.Visibility = Visibility.Visible;
             Focus(FocusState.Programmatic);
             _overlay.Hover = false;
             Reveal();

@@ -289,6 +289,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
     {
         sectionLinks = pages.Where(page => page.Link.Visibility == Visibility.Visible).Select(page => page.Link).ToArray();
         updatingPicker = true;
+        SectionRail.Visibility = Show(sectionLinks.Length > 0);
         SectionPicker.ItemsSource = sectionLinks.Select(button => button.Content).ToArray();
         updatingPicker = false;
         if (stacked is bool compact) UpdateSectionHeader(Sidebar.Visibility == Visibility.Visible, compact);

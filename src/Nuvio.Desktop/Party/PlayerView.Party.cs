@@ -210,6 +210,13 @@ public sealed partial class PlayerView
         bool available = !_compact && !PartyOpen && PendingPartyPreview == null && party != null;
         bool inRoom = available && party?.Snapshot != null;
         bool visible = Chrome.IsHitTestVisible;
+        bool identity = !layout.Short && !_compact && !inRoom && LiveMic.Visibility != Visibility.Visible;
+        Show(MediaTitle, identity);
+        Show(EpisodeCode, identity && !string.IsNullOrEmpty(EpisodeCode.Text));
+        bool labeled = width >= 660 && !layout.Short;
+        Show(WatchLabel, labeled);
+        WatchParty.Width = labeled ? double.NaN : layout.Button;
+        WatchParty.Padding = labeled ? new Thickness(14, 0, 14, 0) : new Thickness(0);
         Show(WatchParty, available && !inRoom && width >= 300);
         bool showChat = inRoom && (visible || partyPanel?.UnreadCount > 0);
         Show(PartyStatus, showChat || inRoom && party?.Connected == false);
@@ -217,14 +224,19 @@ public sealed partial class PlayerView
         Show(PartyVoice, inRoom && visible && party?.VoiceAvailable == true && LiveMic.Visibility != Visibility.Visible);
         if (!inRoom && LiveMic.Visibility != Visibility.Visible) return;
 
-        PartyBar.Margin = new(layout.Side, layout.Inset, 0, 0);
-        foreach (Button button in PartyBar.Children) button.Height = layout.Button;
+        double back = visible && ClosePlayer.Visibility == Visibility.Visible ? layout.Button + 8 : 0;
+        PartyBar.Margin = new(layout.Side + back, layout.Inset, 0, 0);
+        foreach (Button button in PartyBar.Children)
+        {
+            button.Height = layout.Button;
+            button.CornerRadius = new(layout.Button / 2d);
+        }
         Show(LiveMicLabel, true);
         Show(PartyConnection, true);
         var size = new global::Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity);
         Header.Measure(size);
-        // DesiredSize already includes each stack's outer margin.
-        double space = width - Header.DesiredSize.Width - 6;
+        // PartyBar's measured margin already reserves the back button and leading inset.
+        double space = width - layout.Side - (visible ? Header.DesiredSize.Width : 0) - 6;
         // Measure translated labels and scaled type before dropping shortcuts. Live mute always wins.
         foreach (var optional in new UIElement[] { PartyConnection, LiveMicLabel, PartyVoice, PartyChat, PartyStatus })
         {

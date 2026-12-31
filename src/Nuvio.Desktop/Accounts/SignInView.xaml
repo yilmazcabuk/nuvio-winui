@@ -39,8 +39,9 @@
             <Grid ColumnDefinitions="Auto,*" Margin="24,18,24,0" ColumnSpacing="{StaticResource SpaceM}">
                 <Image FlowDirection="LeftToRight" x:Name="CompactLogo" Visibility="Collapsed" Height="32" Width="101"
                        Source="ms-appx:///Assets/Wordmark.png" AutomationProperties.Name="Nuvio"/>
-                <Button x:Name="ServerPicker" Grid.Column="1" Style="{StaticResource SubtleAction}" HorizontalAlignment="Right" MaxWidth="308"
-                        HorizontalContentAlignment="Stretch" CornerRadius="{StaticResource UtilityOverlayCorner}"
+                <Button x:Name="ServerPicker" Grid.Column="1" Style="{StaticResource SplitTabButton}" HorizontalAlignment="Right" MaxWidth="308"
+                        HorizontalContentAlignment="Stretch" Background="{StaticResource SplitGlass}"
+                        BorderBrush="{StaticResource CinematicStroke}" BorderThickness="1"
                         Height="{StaticResource CommandHeight}" Padding="10,0" Foreground="{StaticResource SecondaryText}"
                         AutomationProperties.AutomationId="ServerConnection" AutomationProperties.Name="{Binding ServerLabel}"
                         ToolTipService.ToolTip="{loc:Label Key=WindowsServerConnection}" IsEnabled="{Binding Available}" Click="ChangeServer">

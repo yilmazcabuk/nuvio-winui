@@ -15,9 +15,8 @@
             <Setter Property="MaxLines" Value="2"/>
             <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
         </Style>
-        <Style x:Key="NavigationButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
-            <Setter Property="Foreground" Value="{StaticResource SecondaryText}"/>
-            <Setter Property="CornerRadius" Value="{StaticResource RoundCorner}"/>
+        <Style x:Key="NavigationButton" TargetType="Button" BasedOn="{StaticResource SplitIconButton}">
+            <Setter Property="Height" Value="40"/>
             <Setter Property="FocusVisualMargin" Value="0"/>
         </Style>
         <Style x:Key="NavigationLabel" TargetType="TextBlock">
@@ -144,27 +143,18 @@
                                 Obscure="{Binding Obscure}"/>
                 <Rectangle>
                     <Rectangle.Fill>
-                        <LinearGradientBrush StartPoint="0,.22" EndPoint="0,1">
+                        <LinearGradientBrush StartPoint="0,.28" EndPoint="0,1">
                             <!-- WinUI's Transparent is transparent white. Keep the same RGB as the dark stops. -->
                             <GradientStop Offset="0" Color="#000D0D0F"/>
-                            <GradientStop Offset=".38" Color="#BC0D0D0F"/>
+                            <GradientStop Offset=".44" Color="#800D0D0F"/>
                             <GradientStop Offset="1" Color="#F50D0D0F"/>
                         </LinearGradientBrush>
                     </Rectangle.Fill>
                 </Rectangle>
-                <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="10" Padding="9,4"
-                        CornerRadius="{StaticResource UtilityOverlayCorner}" Background="{StaticResource ArtworkCaption}">
-                    <TextBlock Text="{Binding Badge}" Foreground="{StaticResource PrimaryText}" FontFamily="{StaticResource StrongFace}"
-                               FontSize="{StaticResource CaptionSize}" TextTrimming="CharacterEllipsis"/>
-                </Border>
-                <StackPanel VerticalAlignment="Bottom" Padding="14,6,14,16" Spacing="2" Background="{StaticResource BackdropScrim}">
+                <StackPanel VerticalAlignment="Bottom" Padding="14,6,14,20" Spacing="2" Background="{StaticResource BackdropScrim}">
                     <TextBlock Text="{Binding Name}" Style="{StaticResource MediaTitle}" Foreground="{StaticResource PrimaryText}"/>
-                    <Grid ColumnDefinitions="Auto,*">
-                        <TextBlock Visibility="{Binding HasEpisode}" Text="{Binding EpisodeLabel}" Margin="0,0,8,0" Foreground="{StaticResource PrimaryText}"
-                                   FontFamily="{StaticResource StrongFace}" FontSize="{StaticResource CaptionSize}"/>
-                        <TextBlock Grid.Column="1" Visibility="{Binding HasEpisodeTitle}" Text="{Binding EpisodeTitle}" Style="{StaticResource CaptionText}"
-                                   TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
-                    </Grid>
+                    <TextBlock Text="{Binding ContinuationInfo}" Style="{StaticResource CaptionText}" TextWrapping="NoWrap"
+                               TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{Binding EpisodeTitle}"/>
                 </StackPanel>
                 <ProgressBar Style="{StaticResource MediaProgress}" Visibility="{Binding HasProgress}" Height="3"
                              Loaded="ShowProgress" DataContextChanged="RebindProgress"
@@ -396,49 +386,57 @@
                                     <ProgressBar Style="{StaticResource MediaProgress}" Visibility="{Binding Featured.LocalProgress}"
                                                  Value="{Binding Featured.LocalPercent}" Margin="0,12,0,0" Background="{StaticResource PosterSurface}"/>
                                     <StackPanel x:Name="FeaturedActions" Orientation="Horizontal" Spacing="10" Margin="0,24,0,0">
-                                        <Button x:Name="PlayLocal" Style="{StaticResource HeroButton}" Click="PlayFeatured"
-                                                Visibility="{Binding Featured.LocalControls}" AutomationProperties.AutomationId="PlayLocalFeatured"
-                                                AutomationProperties.Name="{Binding Featured.LocalAction}" ToolTipService.ToolTip="{Binding Featured.LocalAction}">
+                                        <Button x:Name="PlayFeature" Style="{StaticResource HeroButton}" Click="PlayFeatured"
+                                                AutomationProperties.AutomationId="PlayFeatured"
+                                                AutomationProperties.Name="{Binding Featured.PlayAction}" ToolTipService.ToolTip="{Binding Featured.PlayAction}">
                                             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpaceS}">
-                                                <FontIcon Glyph="{StaticResource PlayGlyph}" Style="{StaticResource SectionIcon}" FlowDirection="LeftToRight"/>
-                                                <TextBlock Grid.Column="1" Text="{Binding Featured.LocalAction}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                                <ContentControl Width="18" Height="18" Template="{StaticResource PlaySymbol}"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding Featured.PlayAction}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                             </Grid>
                                         </Button>
-                                        <Button x:Name="ViewDetails" Style="{StaticResource HeroButton}" Click="InspectFeatured"
-                                                AutomationProperties.AutomationId="ViewDetails" AutomationProperties.Name="{loc:Label Key=HomeViewDetails}"
-                                                ToolTipService.ToolTip="{loc:Label Key=HomeViewDetails}">
-                                            <Grid ColumnDefinitions="Auto,*">
-                                                <FontIcon Glyph="{StaticResource DetailsGlyph}" Style="{StaticResource SectionIcon}"/>
-                                                <TextBlock x:Name="DetailsLabel" Grid.Column="1" Text="{loc:Label Key=HomeViewDetails}"
-                                                           Margin="8,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                            </Grid>
-                                        </Button>
+                                        <Border x:Name="FeatureTools" Style="{StaticResource SplitControlGroup}" Padding="3"
+                                                CornerRadius="{StaticResource HeroCorner}" HorizontalAlignment="Left">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Button x:Name="SaveFeature" Style="{StaticResource SplitIconButton}" Click="SaveFeatured"
+                                                        AutomationProperties.AutomationId="SaveFeatured" AutomationProperties.Name="{Binding Featured.SaveAction}"
+                                                        ToolTipService.ToolTip="{Binding Featured.SaveAction}">
+                                                    <Path x:Name="Bookmark" Style="{StaticResource LineIcon}" Stroke="{StaticResource PrimaryText}"
+                                                          StrokeThickness="1.8" Data="M6 4 Q6 3 7 3 H17 Q18 3 18 4 V21 L12 17 L6 21 Z"/>
+                                                </Button>
+                                                <Button x:Name="ViewDetails" Style="{StaticResource SplitIconButton}" Click="InspectFeatured"
+                                                        AutomationProperties.AutomationId="ViewDetails" AutomationProperties.Name="{loc:Label Key=HomeViewDetails}"
+                                                        ToolTipService.ToolTip="{loc:Label Key=HomeViewDetails}">
+                                                    <FontIcon Glyph="{StaticResource DetailsGlyph}" FontSize="19"/>
+                                                </Button>
+                                            </StackPanel>
+                                        </Border>
                                     </StackPanel>
                                 </StackPanel>
                             </Grid>
-                            <StackPanel x:Name="Dots" PointerEntered="PagerEntered" PointerExited="PagerExited" Orientation="Horizontal" HorizontalAlignment="Right"
-                                        VerticalAlignment="Bottom"/>
-                            <StackPanel x:Name="CompactPager" PointerEntered="PagerEntered" PointerExited="PagerExited" HorizontalAlignment="Center" VerticalAlignment="Bottom"
-                                        Background="{StaticResource CinematicSurface}" CornerRadius="{StaticResource RoundCorner}"
-                                        Orientation="Horizontal" Margin="0,0,0,8" Spacing="10" Visibility="Collapsed">
-                                <Button x:Name="FeaturedPrevious" Style="{StaticResource IconButton}" Click="StepFeatured"
-                                        AutomationProperties.Name="{loc:Label Key=ActionPrevious}" ToolTipService.ToolTip="{loc:Label Key=ActionPrevious}">
-                                    <FontIcon Glyph="&#xE76B;" Style="{StaticResource SectionIcon}" MirroredWhenRightToLeft="True"/>
-                                </Button>
-                                <Grid MinWidth="32">
-                                    <TextBlock x:Name="FeaturedIndex" HorizontalAlignment="Center" VerticalAlignment="Center" FontFamily="{StaticResource StrongFace}"/>
-                                    <Border x:Name="CompactProgress" Width="32" Height="3" CornerRadius="1.5" Background="{StaticResource CinematicEdge}"
-                                            VerticalAlignment="Bottom" Margin="0,0,0,4" Visibility="Collapsed" IsHitTestVisible="False">
-                                        <Border Background="{StaticResource CinematicAccent}" CornerRadius="1.5">
-                                            <Border.RenderTransform><TranslateTransform x:Name="CompactFillOffset"/></Border.RenderTransform>
+                            <Border x:Name="PagerSurface" Style="{StaticResource SplitControlGroup}" Padding="3" CornerRadius="{StaticResource HeroCorner}"
+                                    VerticalAlignment="Bottom"
+                                    PointerEntered="PagerEntered" PointerExited="PagerExited" Visibility="Collapsed">
+                                <StackPanel Orientation="Horizontal">
+                                    <Button x:Name="FeaturedPrevious" Style="{StaticResource SplitIconButton}" Click="StepFeatured"
+                                            AutomationProperties.Name="{loc:Label Key=ActionPrevious}" ToolTipService.ToolTip="{loc:Label Key=ActionPrevious}">
+                                        <FontIcon Glyph="&#xE76B;" Style="{StaticResource SectionIcon}" MirroredWhenRightToLeft="True"/>
+                                    </Button>
+                                    <StackPanel x:Name="Dots" Orientation="Horizontal"/>
+                                    <Grid x:Name="CompactPager" MinWidth="32" Margin="10,0" Visibility="Collapsed">
+                                        <TextBlock x:Name="FeaturedIndex" HorizontalAlignment="Center" VerticalAlignment="Center" FontFamily="{StaticResource StrongFace}"/>
+                                        <Border x:Name="CompactProgress" Width="32" Height="3" CornerRadius="1.5" Background="{StaticResource CinematicEdge}"
+                                                VerticalAlignment="Bottom" Margin="0,0,0,4" Visibility="Collapsed" IsHitTestVisible="False">
+                                            <Border Background="{StaticResource Accent}" CornerRadius="1.5">
+                                                <Border.RenderTransform><TranslateTransform x:Name="CompactFillOffset"/></Border.RenderTransform>
+                                            </Border>
                                         </Border>
-                                    </Border>
-                                </Grid>
-                                <Button x:Name="FeaturedNext" Style="{StaticResource IconButton}" Click="StepFeatured"
-                                        AutomationProperties.Name="{loc:Label Key=ActionNext}" ToolTipService.ToolTip="{loc:Label Key=ActionNext}">
-                                    <FontIcon Glyph="&#xE76C;" Style="{StaticResource SectionIcon}" MirroredWhenRightToLeft="True"/>
-                                </Button>
-                            </StackPanel>
+                                    </Grid>
+                                    <Button x:Name="FeaturedNext" Style="{StaticResource SplitIconButton}" Click="StepFeatured"
+                                            AutomationProperties.Name="{loc:Label Key=ActionNext}" ToolTipService.ToolTip="{loc:Label Key=ActionNext}">
+                                        <FontIcon Glyph="&#xE76C;" Style="{StaticResource SectionIcon}" MirroredWhenRightToLeft="True"/>
+                                    </Button>
+                                </StackPanel>
+                            </Border>
                         </Grid>
                         <StackPanel x:Name="Shelves">
                             <StackPanel x:Name="RecentSection" Visibility="Collapsed" CanBeScrollAnchor="True">
@@ -557,7 +555,7 @@
                                     Height="Auto" MinHeight="{StaticResource HeroHeight}" Padding="20,10"
                                     AutomationProperties.AutomationId="OpenVideo" AutomationProperties.Name="{loc:Label Key=WindowsOpenVideo}">
                                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpaceS}">
-                                    <FontIcon Style="{StaticResource SectionIcon}" Glyph="{StaticResource PlayGlyph}" FlowDirection="LeftToRight"/>
+                                    <ContentControl Width="18" Height="18" Template="{StaticResource PlaySymbol}"/>
                                     <TextBlock Grid.Column="1" Text="{loc:Label Key=WindowsOpenVideo}" TextWrapping="Wrap"/>
                                 </Grid>
                             </Button>
@@ -691,28 +689,29 @@
                     <Border.Background>
                         <LinearGradientBrush EndPoint="0,1">
                             <GradientStop Color="#00000000"/>
-                            <GradientStop Color="#AB000000" Offset=".23"/>
-                            <GradientStop Color="#A6000000" Offset=".58"/>
+                            <GradientStop Color="#50000000" Offset=".23"/>
+                            <GradientStop Color="#42000000" Offset=".58"/>
                             <GradientStop Color="#00000000" Offset="1"/>
                         </LinearGradientBrush>
                     </Border.Background>
                 </Border>
             </Grid>
-            <Border x:Name="HeaderSurface" Background="{StaticResource Surface}" BorderThickness="0,0,0,1"
+            <Border x:Name="HeaderSurface" Background="{StaticResource Surface}"
                     Margin="{Binding BackdropMargin, Source={StaticResource TitleBarLayout}}"
-                    BorderBrush="{StaticResource DividerBrush}" IsHitTestVisible="False"/>
-            <Canvas x:Name="Brand" Width="88" Height="28" HorizontalAlignment="Left" VerticalAlignment="Center"
-                    FlowDirection="LeftToRight" IsHitTestVisible="False">
-                <Canvas.Clip><RectangleGeometry x:Name="BrandClip" Rect="0,0,88,28"/></Canvas.Clip>
-                <Image Source="ms-appx:///Assets/Wordmark.png" FlowDirection="LeftToRight"
-                       Width="88" Height="28" AutomationProperties.Name="Nuvio"/>
-            </Canvas>
-            <Border x:Name="NavigationSurface" Grid.RowSpan="2" Background="{StaticResource CinematicSurface}" BorderThickness="1"
-                    CornerRadius="{StaticResource HeroCorner}"
-                    BorderBrush="{StaticResource CinematicStroke}" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    IsHitTestVisible="False"/>
+            <Border x:Name="BrandSurface" Style="{StaticResource SplitControlGroup}" Height="52"
+                    HorizontalAlignment="Left" VerticalAlignment="Center" IsHitTestVisible="False">
+                <Canvas x:Name="Brand" Width="88" Height="28" VerticalAlignment="Center" FlowDirection="LeftToRight">
+                    <Canvas.Clip><RectangleGeometry x:Name="BrandClip" Rect="0,0,88,28"/></Canvas.Clip>
+                    <Image Source="ms-appx:///Assets/Wordmark.png" FlowDirection="LeftToRight"
+                           Width="88" Height="28" AutomationProperties.Name="Nuvio"/>
+                </Canvas>
+            </Border>
+            <Border x:Name="NavigationSurface" Grid.RowSpan="2" Style="{StaticResource SplitControlGroup}"
+                    IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center"/>
             <Grid x:Name="TabTrack" HorizontalAlignment="Center" VerticalAlignment="Center">
-                <Border x:Name="SelectionMarker" Background="{StaticResource CinematicTint}" IsHitTestVisible="False"
-                        CornerRadius="{StaticResource RoundCorner}"
+                <Border x:Name="SelectionMarker" Background="{StaticResource Accent}" IsHitTestVisible="False"
+                        CornerRadius="{StaticResource SplitPillCorner}"
                         HorizontalAlignment="Left" VerticalAlignment="Top">
                     <Border.RenderTransform><TranslateTransform x:Name="SelectionOffset"/></Border.RenderTransform>
                 </Border>
@@ -768,13 +767,33 @@
                     </Button>
                 </StackPanel>
             </Grid>
-            <Button x:Name="Full" Style="{StaticResource NavigationButton}" BorderBrush="{StaticResource CinematicStroke}"
+            <Border x:Name="UtilitySurface" Style="{StaticResource SplitControlGroup}" Height="52"
+                    VerticalAlignment="Center" HorizontalAlignment="Right" IsHitTestVisible="False"/>
+            <StackPanel x:Name="Utilities" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button x:Name="LaunchSearch" Style="{StaticResource SplitIconButton}" Click="OpenSearch"
+                        AutomationProperties.Name="{loc:Label Key=ComposeNavSearch}" AutomationProperties.AcceleratorKey="Ctrl+F"
+                        ToolTipService.ToolTip="{loc:Label Key=ComposeNavSearch}">
+                    <Button.KeyboardAccelerators>
+                        <KeyboardAccelerator x:Name="SearchShortcut" Modifiers="Control" Key="F"/>
+                    </Button.KeyboardAccelerators>
+                    <FontIcon Glyph="&#xE721;" FontSize="18"/>
+                </Button>
+                <Button x:Name="HeaderParty" Style="{StaticResource SplitIconButton}" Click="OpenParty" Visibility="Collapsed"
+                        AutomationProperties.Name="{loc:Label Key=PartyTitle}" ToolTipService.ToolTip="{loc:Label Key=PartyTitle}">
+                    <FontIcon Glyph="&#xE716;" FontSize="19"/>
+                </Button>
+                <Button x:Name="HeaderSettings" Style="{StaticResource SplitIconButton}" Click="Settings"
+                        AutomationProperties.Name="{loc:Label Key=ComposeNavSettings}" ToolTipService.ToolTip="{loc:Label Key=ComposeNavSettings}">
+                    <FontIcon Glyph="&#xE713;" FontSize="19"/>
+                </Button>
+            </StackPanel>
+            <Button x:Name="Full" Style="{StaticResource NavigationButton}"
                     AutomationProperties.AutomationId="HomeFullscreen" Click="Expand">
                 <Viewbox Width="22" Height="22" FlowDirection="LeftToRight">
                     <Canvas Width="24" Height="24">
-                        <Path x:Name="EnterFull" Style="{StaticResource LineIcon}" Stroke="{StaticResource SecondaryText}" StrokeThickness="1.8"
+                        <Path x:Name="EnterFull" Style="{StaticResource LineIcon}" Stroke="{StaticResource PrimaryText}" StrokeThickness="1.8"
                               Data="M13.5 3.5 H20.5 V10.5 M20.5 3.5 L14 10 M10 14 L3.5 20.5 M3.5 13.5 V20.5 H10.5"/>
-                        <Path x:Name="ExitFull" Style="{StaticResource LineIcon}" Stroke="{StaticResource SecondaryText}" StrokeThickness="1.8"
+                        <Path x:Name="ExitFull" Style="{StaticResource LineIcon}" Stroke="{StaticResource PrimaryText}" StrokeThickness="1.8"
                               Visibility="Collapsed" Data="M14 3 V10 H21 M14 10 L20.5 3.5 M3.5 20.5 L10 14 M3 14 H10 V21"/>
                     </Canvas>
                 </Viewbox>

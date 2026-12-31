@@ -13,6 +13,7 @@ using Nuvio.Desktop.Home;
 using Nuvio.Desktop.Settings;
 using Nuvio.Domain.Accounts;
 using Nuvio.Domain.Metadata;
+using Nuvio.Domain.Playback;
 using Nuvio.Domain.Settings;
 using Nuvio.Infrastructure.Metadata;
 using Nuvio.Infrastructure.Streams;
@@ -97,6 +98,21 @@ internal static class DesignScreens
             var page = new HomeView(model, window.AppWindow.Id);
             root.Children.Clear();
             root.Children.Add(page);
+            // Include the profile in the command group even in captures without a window caption.
+            page.Avatar.HorizontalAlignment = HorizontalAlignment.Right;
+            page.Avatar.VerticalAlignment = VerticalAlignment.Top;
+            root.Children.Add(page.Avatar);
+            page.SearchContextChanged += PositionProfile;
+            PositionProfile();
+            void PositionProfile()
+            {
+                if (page.HeaderCommands is { } slot)
+                {
+                    page.Avatar.Margin = new Thickness(0, page.Margin.Top + slot.CenterY - page.Avatar.Height / 2, slot.ProfileInset, 0);
+                    page.Avatar.Visibility = Visibility.Visible;
+                }
+                else page.Avatar.Visibility = page.Margin.Top > 0 ? Visibility.Visible : Visibility.Collapsed;
+            }
             try
             {
                 await model.RestoreAsync();
@@ -113,17 +129,18 @@ internal static class DesignScreens
 
                     // The initial decode may have happened in a compact window. Compare hues, not exact pixels.
                     var eclipse = glow.Palette ?? throw new InvalidOperationException("Eclipse artwork has no palette.");
-                    var action = (Button)page.FindName("ViewDetails");
-                    var accent = (SolidColorBrush)action.Background;
+                    var action = (Button)page.FindName("PlayFeature");
+                    var accent = (SolidColorBrush)App.Current.Resources["CinematicAccent"];
                     var profileAccent = (SolidColorBrush)App.Current.Resources["Accent"];
-                    await Check(() => accent.Color.R > accent.Color.B, "The featured button follows the warm backdrop");
+                    await Check(() => accent.Color.R > accent.Color.B && action.Background == profileAccent,
+                        "Warm artwork retains the profile's primary action color");
                     model.Select(1);
                     model.Select(2);
                     model.Select(3);
                     await Check(() => glow.Palette is { } sea && sea != eclipse &&
                         (sea.Primary >> 8 & 255) > (sea.Primary >> 16), "Rapid selection settles on the cool lagoon palette");
-                    await Check(() => accent.Color.G > accent.Color.R && action.Background == accent,
-                        "The same button follows the latest artwork after rapid selection");
+                    await Check(() => accent.Color.G > accent.Color.R && action.Background == profileAccent,
+                        "The primary action stays stable while the artwork accent follows rapid selection");
                     await Save("home-lagoon", 1200, root);
                     await CaptureNavigation();
                     try
@@ -163,24 +180,19 @@ internal static class DesignScreens
                     };
                     search.SetTarget(page);
                     search.Margin = new Thickness(0, (48 - search.Height) / 2, 0, 0);
-                    page.Avatar.HorizontalAlignment = HorizontalAlignment.Right;
-                    page.Avatar.VerticalAlignment = VerticalAlignment.Top;
-                    page.Avatar.Margin = new Thickness(0, 0, 24, 0);
                     root.Children.Add(search);
-                    root.Children.Add(page.Avatar);
                     caption.SetHeight(48);
                     page.Margin = caption.Inset;
+                    page.EnableParty();
                     try
                     {
                         await Task.Delay(250);
-                        var slot = page.HeaderSearch ?? throw new InvalidOperationException("No desktop search slot.");
-                        search.HorizontalAlignment = HorizontalAlignment.Left;
-                        search.Width = slot.Width;
-                        search.Margin = new Thickness(slot.X, caption.Inset.Top + slot.CenterY - search.Height / 2, 0, 0);
-                        page.Avatar.Margin = new Thickness(0, caption.Inset.Top + slot.CenterY - page.Avatar.Height / 2, slot.ProfileInset, 0);
+                        var slot = page.HeaderCommands ?? throw new InvalidOperationException("No desktop command slot.");
+                        search.Visibility = slot.ShowSearchButton ? Visibility.Collapsed : Visibility.Visible;
+                        PositionProfile();
                         page.UpdateLayout();
                         await Save("navigation-top", 1200, root);
-                        page.Avatar.EnableParty();
+                        await CaptureContinueWatching();
                         var menu = (MenuFlyout)page.Avatar.Flyout;
                         menu.ShowAt(page.Avatar);
                         try
@@ -201,6 +213,7 @@ internal static class DesignScreens
                         await Check(() => ((StackPanel)page.FindName("Tabs")).Orientation == Orientation.Vertical,
                             "The same populated feed can move its controls into the side rail");
                         search.HorizontalAlignment = HorizontalAlignment.Center;
+                        search.Visibility = Visibility.Visible;
                         search.Width = 480;
                         search.Margin = new Thickness(0, (48 - search.Height) / 2, 0, 0);
                         page.Avatar.Margin = new Thickness(0, 0, 24, 0);
@@ -218,11 +231,38 @@ internal static class DesignScreens
                     {
                         search.SetTarget(null);
                         root.Children.Remove(search);
-                        root.Children.Remove(page.Avatar);
                         caption.SetHeight(0);
                         page.Margin = caption.Inset;
                         await profile.Settings.SaveAsync(settings);
                         model.ApplySettings();
+                    }
+                }
+                async Task CaptureContinueWatching()
+                {
+                    var row = (GridView)page.FindName("RecentRow");
+                    var section = (StackPanel)page.FindName("RecentSection");
+                    var previous = section.Visibility;
+                    try
+                    {
+                        // Add checkpoints to the in-memory gallery only. Exercise the real card template and progress bar.
+                        foreach (var (title, minutes) in titles.Take(4).Zip(new[] { 23, 52, 7, 45 }))
+                        {
+                            var progress = PlaybackProgress.Capture(new(1, title.ContentId, title.ContentId, title.Name),
+                                minutes * 60_000, 93 * 60_000, false, 1);
+                            model.Recent.Add(new(new(title, null, progress), model.Layout, profile.Settings.Current));
+                        }
+                        section.Visibility = Visibility.Visible;
+                        await Check(() => row.ContainerFromIndex(0) is GridViewItem { ContentTemplateRoot: Grid tile } &&
+                            tile.Children.OfType<CoverImage>().Single().Picture != null &&
+                            tile.Children.OfType<ProgressBar>().Single() is { Value: > 0, Visibility: Visibility.Visible },
+                            "Continue Watching renders landscape artwork with playback progress");
+                        await Task.Delay(450);
+                        await Save("home-continue", 1200, root);
+                    }
+                    finally
+                    {
+                        section.Visibility = previous;
+                        model.Recent.Clear();
                     }
                 }
                 if (titles.Count != 0)

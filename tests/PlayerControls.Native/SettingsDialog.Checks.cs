@@ -200,6 +200,11 @@ public sealed partial class SettingsDialog
                     Check(dialog.sectionLinks.Length == 6 && OnlyPage(dialog, dialog.AppearancePage) &&
                         dialog.FindName("SortOrder") == null && dialog.FindName("WatchFilter") == null,
                         "Settings opens on Appearance with six pages and leaves sorting and filtering in Library");
+                    Check(dialog.SectionRail.ActualHeight > 0 && dialog.SectionRail.ActualWidth > dialog.Links.ActualWidth &&
+                        dialog.currentSection is { Selected: true } activePage &&
+                        ReferenceEquals(activePage.Background, App.Current.Resources["Accent"]) &&
+                        ReferenceEquals(activePage.Foreground, App.Current.Resources["AccentForeground"]),
+                        "The Settings rail encloses the section buttons and highlights the current page in the profile accent");
                     Invoke(dialog.ThemePicker);
                     await Task.Delay(200);
                     Check(dialog.ThemeCards.Visibility == Visibility.Visible && dialog.ThemeCards.Children.Count == 12 &&
@@ -300,7 +305,7 @@ public sealed partial class SettingsDialog
                         "Searching for a tracker focuses its row and hides unrelated services and sources");
                     dialog.Search("no-such-setting-032");
                     Check(dialog.NoResults.Visibility == Visibility.Visible && dialog.sectionLinks.Length == 0 &&
-                        dialog.ClearSearch.Visibility == Visibility.Visible,
+                        dialog.SectionRail.Visibility == Visibility.Collapsed && dialog.ClearSearch.Visibility == Visibility.Visible,
                         "An unmatched setting leaves no phantom sections");
                     dialog.UpdateLayout();
                     DesignGallery.CheckHover(dialog.ClearSearch, "Clear settings search", Check);

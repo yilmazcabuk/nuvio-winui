@@ -36,7 +36,7 @@ The numbers below refer to the [Windows design audit](windows-design-audit.md). 
 | 19 | Use the system double-click interval and separate hold gestures. | Tested 150, 350 and 490 ms intervals and both play states. A real double-click entered fullscreen while playback continued. |
 | 20 | Search Windows and update preferences from Settings. Preserve the current draft, section and return focus. | English and Arabic tests followed tray, motion and update links, cleared searches and returned to the original settings. |
 | 21 | Keep Play or Resume primary when available. Give Details the primary treatment otherwise. | The local clip showed Resume at 00:21 next to a secondary Details button and resumed at that time. Catalog titles retained primary Details. |
-| 22 | Share 4-unit control corners, 8-unit overlay corners, utility type styles and 40-unit footer actions. | The dialog matrix checked clipping, reading direction, horizontal overflow, scrolling and footer sizing. |
+| 22 | Use shared corner sizes for controls and overlays, utility type styles and 40-unit footer actions. | The dialog matrix checked clipping, reading direction, horizontal overflow, scrolling and footer sizing. |
 | 23 | Release display wake while minimized or hidden and reacquire it for visible playback. | A fake wake adapter covered pause, tray hiding, minimize, restore, picture in picture, failed requests and cleanup. |
 
 ## Repeating the checks

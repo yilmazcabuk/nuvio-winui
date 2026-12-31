@@ -26,6 +26,8 @@ internal static class ProfileAppearance
 
     private static readonly Dictionary<string, Color> Defaults = ContrastRoles.Values
         .SelectMany(names => names).ToDictionary(name => name, name => Brush(name).Color);
+    private static readonly AcrylicBrush GroupGlass = (AcrylicBrush)App.Current.Resources["SplitGlass"];
+    private static readonly Color GlassFallback = GroupGlass.FallbackColor;
 
     private static int? artwork;
     private static Storyboard? accentFade;
@@ -86,6 +88,8 @@ internal static class ProfileAppearance
             return ApplyContrast(DesktopMotion.SystemSettings.UIElementColor);
 
         var palette = PaletteFor(settings.ColorTheme);
+        GroupGlass.FallbackColor = GlassFallback;
+        GroupGlass.AlwaysUseFallback = false;
         var background = settings.Amoled ? ColorOf(0) : palette.Surface;
         var foreground = ContrastInk(palette.Accent);
         foreach (var (name, normal) in Defaults)
@@ -110,6 +114,8 @@ internal static class ProfileAppearance
     {
         accentFade?.Stop();
         accentFade = null;
+        GroupGlass.FallbackColor = read(UIElementType.Window);
+        GroupGlass.AlwaysUseFallback = true;
         foreach (var (role, names) in ContrastRoles)
         {
             var color = read(role);
