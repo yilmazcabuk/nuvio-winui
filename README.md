@@ -4,9 +4,32 @@ This is the Windows client rewrite in C# and WinUI 3. The [solution](Nuvio.slnx)
 
 **Development preview.** Browse catalogs, organize collections, play local or remote media, save offline copies and join a watch party. Native accounts sync saved titles, streaming progress, watched status and WinUI preferences. All 12 themes are available to everyone, including offline guests. See the [roadmap](docs/roadmap.md) and [34-area checklist](docs/rewrite-checklist.md) for the full migration.
 
+## Screenshots
+
+The Home tab and Play button match the featured artwork. Here they pick up the teal from *A Blue Horizon* in the sample catalog.
+
+![Nuvio Home with A Blue Horizon featured above Continue Watching cards and their progress bars](docs/reference/winui/featured-continue.png)
+
+| Series details | Library |
+| --- | --- |
+| ![The Last Eclipse with a season picker and four episode thumbnails](docs/reference/winui/split-series.png) | ![Saved movies in a poster grid with filters for title type and watch status](docs/reference/winui/library-filters.png) |
+
+| Player controls | Appearance settings |
+| --- | --- |
+| ![Player timeline above separate groups for volume, playback and viewing options](docs/reference/winui/split-player.png) | ![Top bar and sidebar previews with the Violet theme selected](docs/reference/winui/settings-sections.png) |
+
+<details>
+<summary>See how the layout adapts to narrow windows</summary>
+
+| Home | Series details | Library |
+| --- | --- | --- |
+| ![Compact Home with icon tabs and a featured title pager](docs/reference/winui/featured-eclipse-compact.png) | ![Series description and actions stacked above the episode list](docs/reference/winui/split-series-compact.png) | ![Two-column library with compact filter and sort buttons](docs/reference/winui/library-filters-compact.png) |
+
+</details>
+
 ## Design system
 
-Explore the [WinUI design system](docs/design-system.md) and its split controls on [Home](docs/reference/winui/navigation-top.png) and in the [player](docs/reference/winui/split-player.png). Run `./tools/Show-DesignSystem.ps1` to switch between Featured and Playback and try all twelve profile themes. Use `-Screens` to render desktop and compact previews of sign-in, Home, Details, Settings and Library with offline sample data. Both modes leave your accounts and preferences untouched.
+Explore the [WinUI design system](docs/design-system.md) or run `./tools/Show-DesignSystem.ps1` to try the split controls and all twelve profile themes in the Featured and Playback views. Use `-Screens` to render desktop and compact previews of sign-in, Home, Details, Settings and Library with offline sample data. Both modes leave your accounts and preferences untouched.
 
 ## Build on Windows x64
 
