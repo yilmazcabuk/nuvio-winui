@@ -1,3 +1,5 @@
+![Nuvio for Windows with split player controls over a mountain lake at sunset](.github/social-preview.png)
+
 # Nuvio WinUI
 
 This is the Windows client rewrite in C# and WinUI 3. The [solution](Nuvio.slnx) builds the core, platform adapters and desktop executable together. The existing Nuvio API remains a separately deployed service.
