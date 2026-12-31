@@ -18,6 +18,8 @@ public sealed partial class SignInView : UserControl
         InitializeComponent();
         SignInGlow.UseDusk(signIn: true);
         DataContext = model;
+        FormFeedback.TrackFieldFocus(Email, EmailField);
+        FormFeedback.TrackFieldFocus(Password, PasswordField);
         Email.TextChanging += (_, _) => ValidateInput();
         Password.PasswordChanged += (_, _) => ValidateInput();
         ValidateInput();

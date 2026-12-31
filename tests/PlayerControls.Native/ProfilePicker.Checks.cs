@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using Nuvio.Application.Accounts;
 using Nuvio.Desktop.Accounts;
 using Nuvio.Infrastructure.Accounts;
@@ -130,6 +131,9 @@ public sealed partial class ProfilePicker
             var password = (PasswordBox)view.FindName("Password");
             var submit = (Button)view.FindName("SubmitButton");
             Check(!submit.IsEnabled && !model.CanSubmit && model.Server == "", "Blank sign-in cannot open server selection");
+            var serverPicker = (Button)view.FindName("ServerPicker");
+            await CheckFieldFocusAsync(email, (Border)view.FindName("EmailField"), serverPicker);
+            await CheckFieldFocusAsync(password, (Border)view.FindName("PasswordField"), serverPicker);
             var server = new ServerConnectionDialog(model) { XamlRoot = view.XamlRoot };
             var opened = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             server.Opened += (_, _) => opened.TrySetResult();
@@ -137,6 +141,8 @@ public sealed partial class ProfilePicker
             try
             {
                 await opened.Task.WaitAsync(TimeSpan.FromSeconds(10));
+                await CheckFieldFocusAsync((TextBox)server.FindName("Address"), (Border)server.FindName("AddressField"),
+                    (CheckBox)server.FindName("Remember"));
                 DesignGallery.CheckHovers(server, "Server connection", Check);
             }
             finally
@@ -182,6 +188,40 @@ public sealed partial class ProfilePicker
             finally { await model.StopAsync(); }
             Check(model.Available && model.ShowRetry == Visibility.Visible && cancel.Visibility == Visibility.Collapsed,
                 "Cancelling restore returns to sign-in and offers a retry");
+
+            async Task CheckFieldFocusAsync(Control input, Border field, Control other)
+            {
+                // A ContentDialog can raise Opened before its controls accept focus.
+                for (int i = 0; i < 40 && !other.Focus(FocusState.Programmatic); i++) await Task.Delay(25);
+                await WaitForOutlineAsync("FineBorder");
+                var editor = (Grid)DialogPresentation.Part(input, "Editor")!;
+                var content = DialogPresentation.Part(input, "ContentElement")!;
+                var placeholder = DialogPresentation.Part(input, "PlaceholderTextContentPresenter")!;
+                global::Windows.Foundation.Rect Bounds(FrameworkElement part) => part.TransformToVisual(field)
+                    .TransformBounds(new(0, 0, part.ActualWidth, part.ActualHeight));
+
+                var bounds = (field.ActualSize, Bounds(content), Bounds(placeholder));
+                foreach (var state in new[] { FocusState.Pointer, FocusState.Keyboard })
+                {
+                    input.Focus(state);
+                    await WaitForOutlineAsync("Accent");
+                    Check(input.FocusState == state && editor.BorderThickness.Bottom == 0,
+                        $"{input.Name} {state} focus highlights the field without an inner underline");
+                    Check(bounds == (field.ActualSize, Bounds(content), Bounds(placeholder)),
+                        $"{input.Name} {state} focus keeps the text and placeholder stationary");
+                    other.Focus(FocusState.Programmatic);
+                    await WaitForOutlineAsync("FineBorder");
+                    Check(input.FocusState == FocusState.Unfocused, $"{input.Name} restores its border after {state} focus");
+                }
+
+                async Task WaitForOutlineAsync(string key)
+                {
+                    var brush = (Brush)App.Current.Resources[key];
+                    for (int i = 0; i < 40 && field.BorderBrush != brush; i++) await Task.Delay(25);
+                    if (field.BorderBrush != brush) throw new InvalidOperationException($"{input.Name} outline did not update ({input.FocusState}).");
+                    field.UpdateLayout();
+                }
+            }
 
             async Task WaitForSubmitAsync(bool expected)
             {
