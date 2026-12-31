@@ -737,4 +737,9 @@
   <data name="SettingsDetailsCompactHint" xml:space="preserve"><value>查看更多集数</value></data>
   <data name="SettingsDetailsLayoutHint" xml:space="preserve"><value>适用于电影和剧集页面。</value></data>
   <data name="WindowsTaskbarPreview" xml:space="preserve"><value>任务栏预览</value></data>
+  <data name="WindowsSubtitleOpenFailed" xml:space="preserve"><value>无法打开这些字幕。请重试或选择其他轨道。</value></data>
+  <data name="WindowsSubtitleOpening" xml:space="preserve"><value>正在打开字幕…</value></data>
+  <data name="WindowsSeeking" xml:space="preserve"><value>正在跳转…</value></data>
+  <data name="WindowsPlaybackInfo" xml:space="preserve"><value>播放信息</value></data>
+  <data name="PartySyncingPlayback" xml:space="preserve"><value>正在同步播放…</value></data>
 </root>

@@ -741,4 +741,9 @@
   <data name="SettingsDetailsCompactHint" xml:space="preserve"><value>Vezi mai multe episoade</value></data>
   <data name="SettingsDetailsLayoutHint" xml:space="preserve"><value>Se aplică paginilor filmelor și serialelor.</value></data>
   <data name="WindowsTaskbarPreview" xml:space="preserve"><value>Previzualizarea barei de activități</value></data>
+  <data name="WindowsSubtitleOpenFailed" xml:space="preserve"><value>Nu s-au putut deschide subtitrările. Încearcă din nou sau alege altă pistă.</value></data>
+  <data name="WindowsSubtitleOpening" xml:space="preserve"><value>Se deschid subtitrările…</value></data>
+  <data name="WindowsSeeking" xml:space="preserve"><value>Se caută poziția…</value></data>
+  <data name="WindowsPlaybackInfo" xml:space="preserve"><value>Informații despre redare</value></data>
+  <data name="PartySyncingPlayback" xml:space="preserve"><value>Se sincronizează redarea…</value></data>
 </root>

@@ -739,4 +739,9 @@
   <data name="SettingsDetailsCompactHint" xml:space="preserve"><value>Mehr Folgen anzeigen</value></data>
   <data name="SettingsDetailsLayoutHint" xml:space="preserve"><value>Gilt für Film- und Serienseiten.</value></data>
   <data name="WindowsTaskbarPreview" xml:space="preserve"><value>Vorschau der Taskleiste</value></data>
+  <data name="WindowsSubtitleOpenFailed" xml:space="preserve"><value>Untertitel konnten nicht geöffnet werden. Versuche es erneut oder wähle eine andere Spur.</value></data>
+  <data name="WindowsSubtitleOpening" xml:space="preserve"><value>Untertitel werden geöffnet…</value></data>
+  <data name="WindowsSeeking" xml:space="preserve"><value>Spulen…</value></data>
+  <data name="WindowsPlaybackInfo" xml:space="preserve"><value>Wiedergabeinformationen</value></data>
+  <data name="PartySyncingPlayback" xml:space="preserve"><value>Wiedergabe wird synchronisiert…</value></data>
 </root>

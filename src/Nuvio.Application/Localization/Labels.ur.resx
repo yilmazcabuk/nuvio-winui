@@ -739,4 +739,9 @@
   <data name="SettingsDetailsCompactHint" xml:space="preserve"><value>مزید اقساط دیکھیں</value></data>
   <data name="SettingsDetailsLayoutHint" xml:space="preserve"><value>فلموں اور سیریز کے صفحات پر لاگو ہوتا ہے۔</value></data>
   <data name="WindowsTaskbarPreview" xml:space="preserve"><value>ٹاسک بار کا پیش منظر</value></data>
+  <data name="WindowsSubtitleOpenFailed" xml:space="preserve"><value>سب ٹائٹلز نہیں کھول سکے۔ دوبارہ کوشش کریں یا دوسرا ٹریک منتخب کریں۔</value></data>
+  <data name="WindowsSubtitleOpening" xml:space="preserve"><value>سب ٹائٹلز کھولے جا رہے ہیں…</value></data>
+  <data name="WindowsSeeking" xml:space="preserve"><value>مقام تلاش کیا جا رہا ہے…</value></data>
+  <data name="WindowsPlaybackInfo" xml:space="preserve"><value>پلے بیک کی معلومات</value></data>
+  <data name="PartySyncingPlayback" xml:space="preserve"><value>پلے بیک ہم آہنگ ہو رہا ہے…</value></data>
 </root>

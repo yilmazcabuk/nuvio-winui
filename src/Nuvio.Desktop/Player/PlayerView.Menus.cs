@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
+using Nuvio.Application.Player;
 using Nuvio.Application.Player.Controls;
 using Nuvio.Domain.Streams;
 using Nuvio.Application.Localization;
@@ -24,6 +25,9 @@ public sealed partial class PlayerView
     private const string ResolutionName = "RTX Super Resolution";
     private ToggleSwitch? _resolution;
     private TextBlock? _resolutionStatus;
+    private TextBlock? _videoInfo;
+    private TextBlock? _waitInfo;
+    private Slider? _compactVolume;
 
     private bool MenuOpen => Modal.Visibility == Visibility.Visible;
 
@@ -54,6 +58,8 @@ public sealed partial class PlayerView
         _operation = null;
         _resolution = null;
         _resolutionStatus = null;
+        _videoInfo = _waitInfo = null;
+        _compactVolume = null;
         PanelRows.Children.Clear();
         _trackRows = null;
         if (_subtitleMenu != null)
@@ -70,6 +76,7 @@ public sealed partial class PlayerView
     private void OpenMenu(string title, object? from = null, SubtitleMenu? subtitles = null)
     {
         CancelHold();
+        ClearPreview();
         bool opening = !MenuOpen;
         if (opening) _returnTo = from is Button { FocusState: FocusState.Keyboard } focused ? focused : null;
         Reveal();
@@ -218,9 +225,61 @@ public sealed partial class PlayerView
         PanelRows.Children.Add(slider);
     }
 
+    private void AddCompactVolume()
+    {
+        if (VolumeTrack.Visibility == Visibility.Visible) return;
+        var strings = UiStrings.Current;
+        var volume = new Slider
+        {
+            Minimum = 0, Maximum = 150, StepFrequency = 1, Value = _player.Snapshot.Volume,
+            Margin = new(12, 2, 12, 4)
+        };
+        _compactVolume = volume;
+        AutomationProperties.SetName(volume, strings[LabelKey.ComposePlayerVolume]);
+        AutomationProperties.SetAutomationId(volume, "CompactVolume");
+        void Describe() => volume.Header = strings.Format(LabelKey.ComposePlayerVolumeLevel, NumericText($"{volume.Value:0}%"));
+        Describe();
+        volume.ValueChanged += (_, args) =>
+        {
+            Describe();
+            if (!_updating && volume == _compactVolume) SetVolume(args.NewValue);
+        };
+        PanelRows.Children.Add(volume);
+    }
+
+    private void ShowPlaybackInfo(object sender)
+    {
+        OpenMenu(UiStrings.Current[LabelKey.WindowsPlaybackInfo], sender);
+        _videoInfo = Label("", true);
+        _waitInfo = Label("");
+        RefreshPlaybackInfo(Environment.TickCount64);
+    }
+
+    private void RefreshPlaybackInfo(long now)
+    {
+        if (_waitInfo == null || _videoInfo == null) return;
+        var labels = UiStrings.Current;
+        var state = _player.Snapshot;
+        string info = PositionText(state.Position, state.Duration);
+        if (_player is IVideoDetails { Details: { Width: > 0, Height: > 0 } data })
+        {
+            var active = labels[data.Hardware ? LabelKey.WindowsResolutionActive : LabelKey.ComposeActionOff];
+            var output = labels.Format(LabelKey.WindowsVideoOutput, data.HdrOutput ? "HDR" : "SDR");
+            var fps = double.IsFinite(data.FramesPerSecond) && data.FramesPerSecond > 0
+                ? $"  ·  {data.FramesPerSecond:0.##} fps" : "";
+            info = $"{data.Width} × {data.Height}{fps}\n{output}\n" +
+                $"{labels[LabelKey.WindowsHardwareDecoding]}  ·  {active}";
+        }
+        var waits = $"{labels[LabelKey.PartyBuffering]}  × {_wait.Interruptions}  ·  " +
+            FormatTime(_wait.BufferingMs(now) / 1000);
+        if (_videoInfo.Text != info) _videoInfo.Text = info;
+        if (_waitInfo.Text != waits) _waitInfo.Text = waits;
+    }
+
     private void ShowSettings(object sender, RoutedEventArgs args)
     {
         OpenMenu(UiStrings.Current[LabelKey.PlayerActionVideoSettings], sender);
+        AddCompactVolume();
         if (_controls is Nuvio.Application.Player.IVideoAdjustments profileVideo) ShowBrightness(profileVideo);
         Label(UiStrings.Current[LabelKey.WindowsCurrentVideoOnly], true);
         Row(UiStrings.Current[_crop ? LabelKey.WindowsFitVideo : LabelKey.WindowsFillScreen],
@@ -247,13 +306,15 @@ public sealed partial class PlayerView
             Row(UiStrings.Current[LabelKey.ComposePlayerSubtitles], () => ShowSubtitles(sender, args));
             Row(UiStrings.Current[LabelKey.ComposePlayerAudio], () => ShowAudio(sender, args));
         }
-        if (_chapters.Count > 0 && _player.Snapshot.CanSeek)
+        if (_chapters.Count > 0 && _player.Snapshot.CanSeek && TransportAllowed)
             Row(UiStrings.Current[LabelKey.ComposePlayerChapters], () => ShowChapters(sender, args));
         if (_changeSource != null) Row(UiStrings.Current[LabelKey.ComposePlayerSources], () => ShowSources(sender, args));
         if (CanPlayNext) Row(UiStrings.Current[LabelKey.PlayerNextEpisode], () => PlayNext(sender, args));
         if (_external != null) Row(AutomationProperties.GetName(External), () => Complete(_external));
         if (party != null && PendingPartyPreview == null)
             Row(UiStrings.Current[LabelKey.PartyTitle], () => Complete(() => ShowParty(sender, args)));
+        var info = Row(UiStrings.Current[LabelKey.WindowsPlaybackInfo], () => ShowPlaybackInfo(sender));
+        AutomationProperties.SetAcceleratorKey(info, "I");
     }
 
     private void ShowSpeed(object sender, RoutedEventArgs args)
@@ -271,7 +332,7 @@ public sealed partial class PlayerView
 
     private void ShowChapters(object sender, RoutedEventArgs args)
     {
-        if (!_player.Snapshot.CanSeek) return;
+        if (!TransportAllowed || !_player.Snapshot.CanSeek) return;
         OpenMenu(UiStrings.Current.Format(LabelKey.ComposePlayerPanelChapters, _chapters.Count), sender);
         foreach (var chapter in _chapters)
             Row(chapter.Title, () => Complete(() => SeekTo(chapter.Start.TotalSeconds)),

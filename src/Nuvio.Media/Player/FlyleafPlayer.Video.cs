@@ -4,8 +4,23 @@ using EnginePlayer = FlyleafLib.MediaPlayer.Player;
 
 namespace Nuvio.Media.Player;
 
-public sealed partial class FlyleafPlayer : IVideoAdjustments
+public sealed partial class FlyleafPlayer : IVideoAdjustments, IVideoDetails, ILocalSeekPreview
 {
+    string? ILocalSeekPreview.LocalVideoPath => Alignment.LocalAlignmentMedia.IsLocal(Source) ? Source : null;
+
+    public VideoDetails? Details
+    {
+        get
+        {
+            lock (gate)
+            {
+                if (!ready || closing || engine is not { } active) return null;
+                var video = active.Video;
+                return new(video.Width, video.Height, video.FPS, video.HWAcceleration, active.Renderer.SwapChain.HDR);
+            }
+        }
+    }
+
     private bool brightnessEdited;
     public float Brightness { get; private set; } = .5f;
 

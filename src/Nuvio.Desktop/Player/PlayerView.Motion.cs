@@ -28,6 +28,14 @@ public sealed partial class PlayerView
         Overlay(Opening, 180, 180);
         Overlay(SeekPoint, 120, 120);
         Overlay(SeekBubble, 120, 120);
+        Overlay(PreviewFrame, 110, 80);
+        Overlay(StallActions, 140, 100);
+        MediaTitle.OpacityTransition = enabled ? new ScalarTransition { Duration = TimeSpan.FromMilliseconds(120) } : null;
+        foreach (var rail in new[] { Played, SeekRail })
+        {
+            rail.CenterPoint = new(0, 3, 0);
+            rail.ScaleTransition = enabled ? new Vector3Transition { Duration = TimeSpan.FromMilliseconds(120) } : null;
+        }
         Overlay(SkipPrompt, 300, 300, "Scale", new(.8f, .8f, 1), Vector3.One, 300);
         Overlay(MessagePanel, 260, 260, "Translation", new(0, -12, 0), Vector3.Zero, 280);
 

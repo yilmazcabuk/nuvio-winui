@@ -168,14 +168,14 @@
             </StackPanel>
 
             <Grid x:Name="Footer" VerticalAlignment="Bottom" Background="{StaticResource PlayerControlsSurface}" SizeChanged="OverlayResized"
-                  PointerEntered="ControlsEntered" PointerExited="ControlsExited" RowDefinitions="Auto,30,Auto">
+                  PointerEntered="ControlsEntered" PointerExited="ControlsExited" RowDefinitions="Auto,38,Auto">
                 <TextBlock x:Name="MediaTitle" FontFamily="{StaticResource DisplayFace}" FontWeight="Bold" FontSize="24"
                            MaxWidth="760" HorizontalAlignment="Left" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxLines="2"/>
                 <Grid Grid.Row="1" x:Name="SeekTrack" FlowDirection="LeftToRight">
                     <Border x:Name="SeekOutline" CornerRadius="10" BorderBrush="{StaticResource PlayerInk}" BorderThickness="2"
                             Visibility="Collapsed" IsHitTestVisible="False"/>
-                    <Border Background="{StaticResource PlayerTrack}" BorderBrush="{StaticResource FineBorder}" BorderThickness="1" Height="10" CornerRadius="5"/>
-                    <Border x:Name="Played" Background="{StaticResource Accent}" Height="10" Width="0" CornerRadius="5" HorizontalAlignment="Left"/>
+                    <Border x:Name="SeekRail" Background="{StaticResource PlayerTrack}" BorderBrush="{StaticResource FineBorder}" BorderThickness="1" Height="6" CornerRadius="5"/>
+                    <Border x:Name="Played" Background="{StaticResource Accent}" Height="6" Width="0" CornerRadius="5" HorizontalAlignment="Left"/>
                     <local:PlaybackSlider x:Name="SeekSlider" Opacity="0" Maximum="1" StepFrequency="0.1"
                             AutomationProperties.Name="{loc:Label Key=PlayerSeekPosition}" IsThumbToolTipEnabled="False"
                             GotFocus="SliderFocusChanged" LostFocus="SliderFocusChanged"
@@ -183,18 +183,23 @@
                             ValueChanged="SeekChanged"/>
                     <Ellipse x:Name="SeekPoint" HorizontalAlignment="Left" Width="16" Height="16" Fill="{StaticResource PlayerInk}"
                              Visibility="Collapsed" IsHitTestVisible="False"/>
-                    <Border x:Name="SeekBubble" Padding="12,7" VerticalAlignment="Bottom" HorizontalAlignment="Left" CornerRadius="12"
-                            Background="{StaticResource ElevatedSurface}" Visibility="Collapsed" IsHitTestVisible="False">
-                        <StackPanel MaxWidth="260">
+                    <Border x:Name="SeekBubble" Padding="8,6" Margin="0,-220,0,0" VerticalAlignment="Bottom" HorizontalAlignment="Left" CornerRadius="12"
+                            Background="{StaticResource ElevatedSurface}" BorderThickness="1" BorderBrush="{StaticResource FineBorder}"
+                            Visibility="Collapsed" IsHitTestVisible="False">
+                        <StackPanel MaxWidth="240" Spacing="2">
+                            <Border x:Name="PreviewFrame" CornerRadius="7" Margin="0,0,0,4" Visibility="Collapsed"
+                                    Width="160" Height="90" Background="Black">
+                                <Image x:Name="PreviewPicture" Stretch="Uniform" AutomationProperties.AccessibilityView="Raw"/>
+                            </Border>
                             <TextBlock x:Name="PreviewTime" FontFamily="{StaticResource StrongFace}" FontSize="14"
-                                       HorizontalAlignment="Center"/>
+                                       Typography.NumeralAlignment="Tabular" HorizontalAlignment="Center"/>
                             <TextBlock x:Name="PreviewChapter" FontFamily="{StaticResource BodyFace}" FontSize="13"
-                                       TextTrimming="CharacterEllipsis" Visibility="Collapsed"/>
+                                       TextAlignment="Center" TextTrimming="CharacterEllipsis" Visibility="Collapsed"/>
                         </StackPanel>
                     </Border>
                 </Grid>
 
-                <Grid Grid.Row="2" Margin="0,6,0,0" ColumnDefinitions="*,Auto">
+                <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
                     <StackPanel x:Name="Transport" FlowDirection="LeftToRight" Orientation="Horizontal" Spacing="10">
                         <Button x:Name="PlayPause" Style="{StaticResource PlayerPrimaryButton}" Click="TogglePlayback"
                                 AutomationProperties.Name="{loc:Label Key=ActionPlay}" ToolTipService.ToolTip="{loc:Label Key=WindowsPlayPause}">
@@ -267,7 +272,7 @@
                             </StackPanel>
                         </Button>
                         <Button x:Name="Subtitles" Style="{StaticResource ActionButton}" Click="ShowSubtitles" Visibility="Collapsed"
-                                AutomationProperties.Name="{loc:Label Key=ComposePlayerSubtitles}" ToolTipService.ToolTip="{loc:Label Key=ComposePlayerSubtitles}">
+                                AutomationProperties.Name="{loc:Label Key=ComposePlayerSubtitles}" ToolTipService.ToolTip="{loc:Label Key=ComposePlayerSubtitles, Shortcut=C}">
                             <StackPanel Spacing="8" Orientation="Horizontal">
                                 <Viewbox Width="24" Height="24">
                                     <Canvas Width="24" Height="24">
@@ -284,7 +289,7 @@
                             </StackPanel>
                         </Button>
                         <Button x:Name="Audio" Style="{StaticResource ActionButton}" Click="ShowAudio" Visibility="Collapsed"
-                                AutomationProperties.Name="{loc:Label Key=ComposePlayerAudioTracks}" ToolTipService.ToolTip="{loc:Label Key=ComposePlayerAudioTracks}">
+                                AutomationProperties.Name="{loc:Label Key=ComposePlayerAudioTracks}" ToolTipService.ToolTip="{loc:Label Key=ComposePlayerAudioTracks, Shortcut=A}">
                             <StackPanel Spacing="8" Orientation="Horizontal">
                                 <Viewbox Width="24" Height="24">
                                     <Canvas Width="24" Height="24">
@@ -344,7 +349,7 @@
                                     </Viewbox>
                                 </Grid>
                             </Button>
-                            <Grid x:Name="VolumeTrack" Width="150" VerticalAlignment="Center">
+                            <Grid x:Name="VolumeTrack" Width="126" VerticalAlignment="Center">
                                 <Border x:Name="VolumeOutline" CornerRadius="16" BorderBrush="{StaticResource PlayerInk}" BorderThickness="2"
                                         Visibility="Collapsed" IsHitTestVisible="False"/>
                                 <Border CornerRadius="3" Height="6" Background="{StaticResource PlayerTrack}" BorderBrush="{StaticResource FineBorder}" BorderThickness="1"/>
@@ -432,11 +437,20 @@
                 <ProgressBar x:Name="SkipProgress" Maximum="1" Foreground="{StaticResource AccentForeground}"/>
             </StackPanel>
         </Button>
-        <StackPanel x:Name="Opening" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="16"
-                    IsHitTestVisible="False">
-            <ProgressRing x:Name="LoadingRing" Width="52" Height="52" Foreground="White" IsActive="False"/>
-            <TextBlock x:Name="LoadingLabel" FontFamily="{StaticResource StrongFace}" FontSize="18" TextAlignment="Center" TextWrapping="Wrap"
-                       Text="{loc:Label Key=WindowsOpeningVideo}" AutomationProperties.LiveSetting="Polite"/>
+        <StackPanel x:Name="Opening" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10"
+                    Background="#DF151518" CornerRadius="16" Padding="16,12" Margin="8" MaxWidth="360">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" IsHitTestVisible="False">
+                <ProgressRing x:Name="LoadingRing" Width="24" Height="24" Foreground="{StaticResource PlayerInk}" IsActive="False"/>
+                <TextBlock x:Name="LoadingLabel" Grid.Column="1" VerticalAlignment="Center" FontFamily="{StaticResource StrongFace}"
+                           FontSize="16" TextAlignment="Center" TextWrapping="Wrap"
+                           Text="{loc:Label Key=WindowsOpeningVideo}" AutomationProperties.LiveSetting="Polite"/>
+            </Grid>
+            <StackPanel x:Name="StallActions" Spacing="6" Visibility="Collapsed">
+                <Button x:Name="StallRetry" Content="{loc:Label Key=ActionRetry}" Style="{StaticResource DialogPrimaryAction}"
+                        Click="RetryFailedPlayback" AutomationProperties.AutomationId="PlayerStallRetry"/>
+                <Button x:Name="StallSources" Content="{loc:Label Key=ComposePlayerSources}" Style="{StaticResource DialogAction}"
+                        Click="ShowSources" AutomationProperties.AutomationId="PlayerStallSources"/>
+            </StackPanel>
         </StackPanel>
         <Border x:Name="MessagePanel" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="540"
                 Background="#CC131315" CornerRadius="18" Padding="22,14" Visibility="Collapsed" IsHitTestVisible="False">
@@ -496,8 +510,12 @@
           BorderBrush="{StaticResource FineBorder}" BorderThickness="1,0,0,0" Padding="14,6,14,12"
           Visibility="Collapsed" AutomationProperties.AutomationId="PlayerPartyDock">
         <Grid ColumnDefinitions="*,Auto" Margin="3,0,0,6">
-            <TextBlock Text="{loc:Label Key=PartyTitle}" FontFamily="{StaticResource StrongFace}" FontSize="20"
-                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="{loc:Label Key=PartyTitle}" FontFamily="{StaticResource StrongFace}" FontSize="20"
+                           TextTrimming="CharacterEllipsis"/>
+                <TextBlock x:Name="DockPlaybackStatus" FontSize="13" Opacity="0.82" TextTrimming="CharacterEllipsis"
+                           Visibility="Collapsed" AutomationProperties.LiveSetting="Polite"/>
+            </StackPanel>
             <Button x:Name="ClosePartyDock" Grid.Column="1" Style="{StaticResource PlayerButton}" Click="DismissParty"
                     AutomationProperties.AutomationId="PlayerCloseParty" AutomationProperties.Name="{loc:Label Key=ActionClose}"
                     ToolTipService.ToolTip="{loc:Label Key=ActionClose, Shortcut=Esc}">

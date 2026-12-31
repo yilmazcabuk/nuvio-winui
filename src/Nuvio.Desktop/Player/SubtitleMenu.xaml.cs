@@ -23,6 +23,8 @@ public sealed partial class SubtitleMenu : UserControl
     private bool secondary;
     private bool online;
     private bool pickerError;
+    private bool opening;
+    private Func<CancellationToken, Task<bool>>? retryPrimary;
     private int? primaryId;
     private int? secondaryId;
     private bool failed;
@@ -102,6 +104,7 @@ public sealed partial class SubtitleMenu : UserControl
         secondary = !secondary;
         pickerError = false;
         if (download != null) EndDownload();
+        else if (!online) CancelRequest();
         RefreshTracks(force: true);
         if (editor != null) ShowEditor();
     }
@@ -257,14 +260,17 @@ public sealed partial class SubtitleMenu : UserControl
 
     private void UpdateHint()
     {
+        if (!online) Retry.Visibility = Visible(retryPrimary != null);
         var hint = online ? "" : pickerError ? Labels[LabelKey.WindowsPickerError]
+            : opening ? Labels[LabelKey.WindowsSubtitleOpening]
+            : retryPrimary != null ? Labels[LabelKey.WindowsSubtitleOpenFailed]
             : !secondary ? "" : failed ? Labels[LabelKey.WindowsSecondSubtitleFailed]
             : addons == null && (tracks.Rows.Count == 0 || tracks.Rows.Any(t => !t.SupportsSecondLine))
                 ? Labels[LabelKey.WindowsSecondSubtitleLocal] : "";
         if (Hint.Text == hint) return;
         Hint.Text = hint;
         Hint.Visibility = Visible(hint.Length > 0);
-        if (failed || pickerError) Hint.StartBringIntoView();
+        if (failed || pickerError || retryPrimary != null) Hint.StartBringIntoView();
     }
 
     private void ShowStatus(LabelKey key)
@@ -317,8 +323,42 @@ public sealed partial class SubtitleMenu : UserControl
 
     private void Choose(int? id)
     {
-        controls.SelectSubtitle(id, secondary);
-        // A second layer decodes asynchronously. Keep it open for confirmation or a recovery hint.
-        if (!secondary || id == null) close();
+        if (!secondary) OpenPrimary(ct => controls.SelectPrimarySubtitleAsync(id, ct));
+        else
+        {
+            controls.SelectSubtitle(id, secondary: true);
+            if (id == null) close();
+        }
+    }
+
+    internal void LoadFile(string path, bool second)
+    {
+        if (second) controls.LoadSubtitle(path, secondary: true);
+        else OpenPrimary(ct => controls.LoadPrimarySubtitleAsync(path, ct));
+    }
+
+    private async void OpenPrimary(Func<CancellationToken, Task<bool>> apply)
+    {
+        CancelRequest();
+        using var current = request = new CancellationTokenSource();
+        pickerError = false;
+        opening = true;
+        if (online) RenderAddons();
+        else UpdateHint();
+        try
+        {
+            bool applied = await apply(current.Token);
+            if (current.IsCancellationRequested) return;
+            opening = false;
+            if (applied) close();
+            else
+            {
+                retryPrimary = apply;
+                if (online) RenderAddons();
+                else UpdateHint();
+            }
+        }
+        catch (OperationCanceledException) when (current.IsCancellationRequested) { }
+        finally { if (request == current) request = null; }
     }
 }

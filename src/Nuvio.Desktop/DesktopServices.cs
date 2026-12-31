@@ -133,6 +133,14 @@ internal sealed class DesktopServices : IDisposable
 
     public static void ResetCatalog() => CoverSource.AllowCatalogDirectory(null);
 
+    internal static async Task<global::Windows.Media.Editing.MediaClip?> OpenLocalPreviewAsync(
+        string source, CancellationToken ct)
+    {
+        if (!CoverSource.IsLocalVideo(source)) return null;
+        var file = await global::Windows.Storage.StorageFile.GetFileFromPathAsync(source).AsTask(ct);
+        return await global::Windows.Media.Editing.MediaClip.CreateFromFileAsync(file).AsTask(ct);
+    }
+
     private ProfileServices Create(string directory, int slot, UnlockedProfile? remote = null, bool migrated = false)
     {
         var playback = new EditPlaybackPreferences(new DpapiPlaybackPreferenceStore(directory));

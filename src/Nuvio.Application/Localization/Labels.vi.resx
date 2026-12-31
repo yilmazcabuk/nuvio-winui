@@ -739,4 +739,9 @@
   <data name="SettingsDetailsCompactHint" xml:space="preserve"><value>Xem nhiều tập hơn</value></data>
   <data name="SettingsDetailsLayoutHint" xml:space="preserve"><value>Áp dụng cho trang phim lẻ và phim bộ.</value></data>
   <data name="WindowsTaskbarPreview" xml:space="preserve"><value>Xem trước thanh tác vụ</value></data>
+  <data name="WindowsSubtitleOpenFailed" xml:space="preserve"><value>Không thể mở phụ đề. Hãy thử lại hoặc chọn bản khác.</value></data>
+  <data name="WindowsSubtitleOpening" xml:space="preserve"><value>Đang mở phụ đề…</value></data>
+  <data name="WindowsSeeking" xml:space="preserve"><value>Đang tua…</value></data>
+  <data name="WindowsPlaybackInfo" xml:space="preserve"><value>Thông tin phát lại</value></data>
+  <data name="PartySyncingPlayback" xml:space="preserve"><value>Đang đồng bộ phát lại…</value></data>
 </root>

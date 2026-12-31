@@ -425,7 +425,8 @@ internal sealed partial class ProfileBrowser
             if (CurrentPage != choices) return Task.CompletedTask;
             var episodes = choices.Episodes ?? details.LoadedTitle?.Episodes.Select(row => row.Video).ToArray() ?? [];
             var menu = new PlaybackSources(streams, details.Entry.Title, details.TmdbId, episode, episodes, profile.Details.Now);
-            return PlayAsync(profile.Library.CatalogPlayback(details.Entry.Title, plan.Current, episode, catalog),
+            var request = profile.Library.CatalogPlayback(details.Entry.Title, plan.Current, episode, catalog);
+            return PlayAsync(request.Continuing(pendingReplacement),
                 plan, context: new(details, menu), invitation: choices.TakeInvitation());
         });
         ShowOverlay(choices);
@@ -553,6 +554,7 @@ internal sealed partial class ProfileBrowser
                 System.Runtime.InteropServices.COMException)
         {
             // A decoder can reject the source before a PlayerView exists to offer Retry.
+            pendingReplacement = request.Transition;
             await ClosePlayerAsync();
             if (cancelled || suspendedParty?.Session.Snapshot?.Party == null) return;
             if (CurrentPage is PlayerView) RemoveSources(keepParty: true);
@@ -602,7 +604,7 @@ internal sealed partial class ProfileBrowser
 
             void OnStarted(Nuvio.Application.Player.PlaybackSnapshot state)
             {
-                if (state.Position <= TimeSpan.Zero) return;
+                if (!state.CanReportProgress || state.Position <= TimeSpan.Zero) return;
                 plan.Started();
                 player.Sample -= OnStarted;
             }

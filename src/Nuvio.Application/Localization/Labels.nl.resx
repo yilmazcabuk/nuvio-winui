@@ -739,4 +739,9 @@
   <data name="SettingsDetailsCompactHint" xml:space="preserve"><value>Meer afleveringen tonen</value></data>
   <data name="SettingsDetailsLayoutHint" xml:space="preserve"><value>Geldt voor pagina’s van films en series.</value></data>
   <data name="WindowsTaskbarPreview" xml:space="preserve"><value>Voorbeeld van de taakbalk</value></data>
+  <data name="WindowsSubtitleOpenFailed" xml:space="preserve"><value>Kan deze ondertitels niet openen. Probeer het opnieuw of kies een ander spoor.</value></data>
+  <data name="WindowsSubtitleOpening" xml:space="preserve"><value>Ondertitels openen…</value></data>
+  <data name="WindowsSeeking" xml:space="preserve"><value>Positie zoeken…</value></data>
+  <data name="WindowsPlaybackInfo" xml:space="preserve"><value>Afspeelinformatie</value></data>
+  <data name="PartySyncingPlayback" xml:space="preserve"><value>Afspelen synchroniseren…</value></data>
 </root>

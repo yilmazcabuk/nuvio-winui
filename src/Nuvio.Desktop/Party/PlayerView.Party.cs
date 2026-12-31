@@ -23,6 +23,8 @@ public sealed partial class PlayerView
     private Button? partyReturnTo;
     private bool PartyOpen => PartyDock.Visibility == Visibility.Visible;
     private bool offeredNext;
+    private bool syncing;
+    private PlaybackDelayKind displayedWait;
     internal PartySession? CurrentParty => party;
     private bool CanPlayNext => _canPlayNext && PendingPartyPreview == null &&
         (party?.Snapshot == null || party is { Connected: true, NeedsEpisodeSource: false, Snapshot.IsHost: true });
@@ -129,13 +131,13 @@ public sealed partial class PlayerView
     {
         if (!PartyOpen) return;
         // Preserve a usable video and transport area. Only the smallest windows need a light-dismiss pane.
-        bool side = ActualWidth >= 720;
+        bool side = ActualWidth >= 820 || ActualWidth >= 720 && ActualHeight < 560;
         bool below = !side && ActualHeight >= 560;
         bool overlay = !side && !below;
         Grid.SetColumn(PartyDock, side ? 1 : 0);
         Grid.SetRow(PartyDock, below ? 1 : 0);
         PartyDock.Width = below ? double.NaN : Math.Min(ActualWidth, Math.Clamp(ActualWidth * .32, 348, 420));
-        PartyDock.Height = below ? Math.Round(ActualHeight * .58) : double.NaN;
+        PartyDock.Height = below ? Math.Clamp(ActualHeight * .5, 280, 460) : double.NaN;
         PartyDock.HorizontalAlignment = overlay ? HorizontalAlignment.Right : HorizontalAlignment.Stretch;
         PartyDock.BorderThickness = below ? new(0, 1, 0, 0) : new(1, 0, 0, 0);
         PartyDock.TabFocusNavigation = overlay ? KeyboardNavigationMode.Cycle : KeyboardNavigationMode.Local;
@@ -154,15 +156,30 @@ public sealed partial class PlayerView
 
     private void UpdatePartyStatus()
     {
+        syncing = party?.Synchronizing == true;
+        displayedWait = _wait.Kind;
         Next.IsEnabled = CanPlayNext;
+        UpdateSeekControls(_player.Snapshot.CanSeek);
+        var reason = TransportAllowed ? "" : UiStrings.Current[PendingPartyPreview != null ? LabelKey.PartyJoining :
+            party?.Connected == false ? LabelKey.PartyReconnecting : LabelKey.PartyHostOnlyNote];
+        if (AutomationProperties.GetHelpText(PlayPause) != reason)
+        {
+            AutomationProperties.SetHelpText(PlayPause, reason);
+            if (!TransportAllowed) CancelHold();
+        }
         if (party?.Snapshot is { } room)
         {
             var labels = UiStrings.Current;
             PartyCount.Text = room.Members.Length.ToString();
-            PartyStatusIcon.Glyph = party.Connected ? "\uE716" : "\uE895";
+            bool buffering = displayedWait == PlaybackDelayKind.Buffering || room.Members.Any(member =>
+                member.Id != room.MemberId && party.Readiness(member.Id) == PartyReadiness.Buffering);
+            PartyStatusIcon.Glyph = !party.Connected || syncing ? "\uE895" : buffering ? "\uE916" : "\uE716";
             PartyConnection.Text = labels[!party.Connected ? LabelKey.PartyReconnecting :
+                syncing ? LabelKey.PartySyncingPlayback :
+                buffering ? LabelKey.PartyBuffering :
                 room.Party?.Playback?.Waiting == true ? party.AllReady ? LabelKey.PartyAllReady : LabelKey.PartyWaiting :
                 room.Party?.Playback?.Paused == true ? LabelKey.PartyPaused : LabelKey.PartyReady];
+            DockPlaybackStatus.Text = PartyConnection.Text;
             Describe(PartyStatus, $"{labels[LabelKey.PartyTitle]} · {labels[LabelKey.PartyPeople]} {PartyCount.Text} · {PartyConnection.Text}");
             int unread = partyPanel?.UnreadCount ?? 0;
             Show(UnreadBadge, unread > 0);
@@ -175,6 +192,7 @@ public sealed partial class PlayerView
             if (muted) voice += $" · {labels[deafened ? LabelKey.PartyDeafened : LabelKey.ComposePlayerMuted]}";
             Describe(PartyVoice, voice);
         }
+        Show(DockPlaybackStatus, party?.Snapshot != null);
         ArrangePartyBar();
 
         static void Describe(Button button, string label)
@@ -254,7 +272,7 @@ public sealed partial class PlayerView
     {
         if (PendingPartyPreview != null) return true;
         if (party?.Snapshot == null || partyPanel == null) return false;
-        if (!party.CanControl) ShowMessage(UiStrings.Current[party.Connected ? LabelKey.PartyHostOnlyNote : LabelKey.PartyReconnecting]);
+        if (!TransportAllowed) ShowMessage(UiStrings.Current[party.Connected ? LabelKey.PartyHostOnlyNote : LabelKey.PartyReconnecting]);
         else partyPanel.ChangePlayback(paused, position);
         return true;
     }

@@ -67,6 +67,18 @@ public sealed partial class PlayerView
         DesignGallery.CheckHover(SubtitleControl<Button>("SubtitleRetry"), "Retry subtitle download", check);
         check(SubtitleControl<TextBlock>("SubtitleStatus").Text == strings[LabelKey.UpdatesDownloadFailed] &&
             media.LoadedSubtitle == null, "An unavailable add-on track offers recovery");
+        var decoder = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        media.ConfirmPrimary = _ => decoder.Task;
+        await Click("SubtitleRetry");
+        await WaitFor(() => SubtitleControl<TextBlock>("SubtitleStatus").Text == strings[LabelKey.WindowsSubtitleOpening],
+            "pending primary track");
+        check(MenuOpen && !HasSubtitleControl("SubtitleRetry") && media.LoadedSubtitle == null,
+            "The panel waits for the decoder after a successful download");
+        decoder.SetResult(false);
+        await WaitFor(() => HasSubtitleControl("SubtitleRetry"), "decoder recovery");
+        check(MenuOpen && SubtitleControl<TextBlock>("SubtitleStatus").Text == strings[LabelKey.WindowsSubtitleOpenFailed] &&
+            media.LoadedSubtitle == null, "Decoder rejection preserves the current subtitles and offers another attempt");
+        media.ConfirmPrimary = null;
         await Click("SubtitleRetry");
         await WaitFor(() => !MenuOpen, "primary subtitle download");
         check(media.LoadedSubtitle is { Secondary: false } first && first.Path.EndsWith(".tr.srt") &&
@@ -92,6 +104,17 @@ public sealed partial class PlayerView
         check(source.RefreshToken.IsCancellationRequested && HasSubtitleControl("SubtitleOff") &&
             SubtitleControl<ChoiceButton>("SubtitleTracks").Selected,
             "Returning to tracks cancels the pending add-on refresh");
+        await Click("SubtitlePrimary");
+        var delayed = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        CancellationToken selection = default;
+        media.ConfirmPrimary = ct => { selection = ct; return delayed.Task; };
+        await Click("SubtitleOff");
+        await Click("SubtitleSecondary");
+        delayed.SetResult(true);
+        await Task.Delay(40);
+        check(selection.IsCancellationRequested && MenuOpen && SubtitleControl<ChoiceButton>("SubtitleSecondary").Selected,
+            "Late confirmation cannot dismiss a different layer");
+        media.ConfirmPrimary = null;
         CloseMenu();
         AddonSubtitles = null;
     }

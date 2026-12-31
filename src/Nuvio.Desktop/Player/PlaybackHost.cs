@@ -69,6 +69,7 @@ internal sealed class PlaybackHost
         {
             IsFullscreen = fullscreen, ShellSession = request.Session, AddonSubtitles = subtitles
         };
+        if (request.Transition is { } previous) view.LastAudibleVolume = previous.LastAudibleVolume;
         view.ConfigureOverlay(Guide, Chapters, Skip);
         if (CanOpenExternal) view.EnableExternal(ExternalPlayerName, () => OpenExternal?.Invoke());
         if (CanChangeSource) view.EnableChangeSource(() => ChangeSource?.Invoke());
@@ -78,12 +79,15 @@ internal sealed class PlaybackHost
         view.FullscreenRequested += (_, _) => ToggleFullscreen?.Invoke();
         view.Paused += OnCheckpoint;
         reports = tracking?.StartPlayback(request.Session);
-        if (reports != null || server != null) view.Sample += Report;
+        view.Sample += Report;
         if (reports != null) view.Seeking += reports.Seek;
         if (server != null) view.Seeking += server.Seek;
         checkpoint.Start();
         return view;
     }
+
+    public PlaybackTransition? CaptureTransition() =>
+        view == null || closing ? null : coordinator.CaptureTransition(view.LastAudibleVolume);
 
     public Task HandoffAsync(PlaybackRequest request, IVideoFileLauncher launcher) =>
         view?.HandoffAsync(async () =>
@@ -94,6 +98,8 @@ internal sealed class PlaybackHost
 
     private void Report(PlaybackSnapshot state)
     {
+        if (!state.CanReportProgress) return;
+        coordinator.Observe(state);
         long position = (long)state.Position.TotalMilliseconds;
         long duration = (long)state.Duration.TotalMilliseconds;
         reports?.Update(position, duration, state.IsPaused, state.IsEnded);

@@ -18,13 +18,22 @@ public sealed partial class PlayerView
     private bool _scrubbing;
     private bool _pointerPreview;
     private bool _allowBoost = true;
+    private Point? _lastMouse;
 
     private bool CanBoost => _allowBoost && _controls != null && party?.Snapshot == null && PendingPartyPreview == null;
 
     private void RevealControls(object sender, PointerRoutedEventArgs args)
     {
         // A touch can generate movement before Tapped. Only the press decides whether the first tap is consumed.
-        if (args.Pointer.PointerDeviceType != PointerDeviceType.Touch) Reveal();
+        if (args.Pointer.PointerDeviceType != PointerDeviceType.Touch)
+        {
+            var mouse = args.GetCurrentPoint(PlayerStage).Position;
+            // Ignore subpixel noise from a stationary mouse after the controls fade away.
+            if (_heldPointer == null && _lastMouse is { } previous &&
+                Math.Abs(mouse.X - previous.X) < 2 && Math.Abs(mouse.Y - previous.Y) < 2) return;
+            _lastMouse = mouse;
+            Reveal();
+        }
         if (_heldPointer != args.Pointer.PointerId) return;
         var point = args.GetCurrentPoint(Screen).Position;
         if (Math.Abs(point.X - _pressOrigin.X) > 10 || Math.Abs(point.Y - _pressOrigin.Y) > 10)
@@ -132,7 +141,7 @@ public sealed partial class PlayerView
 
     private void StartScrub(object sender, PointerRoutedEventArgs args)
     {
-        if (_locked || PendingPartyPreview != null || !_player.Snapshot.CanSeek) return;
+        if (_locked || !TransportAllowed || !_player.Snapshot.CanSeek) return;
         _scrubbing = true;
         Reveal();
         ShowSeekPreview(sender, args);
@@ -163,10 +172,12 @@ public sealed partial class PlayerView
         PreviewChapter.Text = preview.Chapter ?? "";
         PreviewChapter.Visibility = VisibleWhen(!string.IsNullOrEmpty(preview.Chapter));
         SeekPoint.Visibility = SeekBubble.Visibility = Visibility.Visible;
+        MediaTitle.Opacity = 0;
         _seekPoint.X = fraction * width - 8;
-        SeekBubble.Measure(new Size(width, double.PositiveInfinity));
-        double bubble = SeekBubble.DesiredSize.Width;
-        _seekBubble.X = Math.Clamp(fraction * width - bubble / 2, 0, Math.Max(0, width - bubble));
+        SeekRail.Scale = Played.Scale = new(1, 1.6f, 1);
+        previewFraction = fraction;
+        RequestPreview(preview.Position);
+        PositionPreview();
     }
 
     private void HideSeekPreview(object sender, PointerRoutedEventArgs args)
@@ -179,6 +190,9 @@ public sealed partial class PlayerView
     private void ClearPreview()
     {
         _pointerPreview = false;
+        MediaTitle.Opacity = 1;
+        ResetThumbnail();
+        SeekRail.Scale = Played.Scale = System.Numerics.Vector3.One;
         SeekPoint.Visibility = SeekBubble.Visibility = Visibility.Collapsed;
     }
 
@@ -293,6 +307,12 @@ public sealed partial class PlayerView
             case VirtualKey.F11:
             case VirtualKey.GamepadY: ToggleFullscreen(); break;
             case VirtualKey.P: ToggleCompact(); break;
+            case VirtualKey.I: ShowPlaybackInfo(PlayerSettings); break;
+            case VirtualKey.C when _controls != null: ShowSubtitles(Subtitles, new()); break;
+            case VirtualKey.A when _controls != null: ShowAudio(Audio, new()); break;
+            case VirtualKey.GamepadX when _controls != null: ShowSubtitles(Subtitles, new()); break;
+            case VirtualKey.GamepadView when _controls != null: ShowAudio(Audio, new()); break;
+            case VirtualKey.Home when focus is PlayerFocus.Surface or PlayerFocus.Timeline: SeekTo(0); break;
             case VirtualKey.GamepadMenu: ShowSettings(PlayerSettings, new RoutedEventArgs()); break;
             case VirtualKey.GamepadA when focus == PlayerFocus.Surface:
             case VirtualKey.K: TogglePlayback(); break;

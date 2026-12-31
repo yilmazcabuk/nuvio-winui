@@ -37,10 +37,10 @@ public sealed class EditPlaybackPreferences(IPlaybackPreferenceStore store)
     }
 
     private static TrackPreference Audio(PlaybackTrack track) =>
-        TrackPreference.From(track.Id, track.Label, track.Language, track.IsExternal, false);
+        TrackPreference.From(track.Id, track.Label, track.Language, track.IsExternal, false, track.Role);
 
     private static TrackPreference Subtitle(PlaybackTrack track) => TrackPreference.From(track.Id, track.Label,
-        track.Language, track.IsExternal, new SubtitleTrack(track.Id, track.Language, track.Label, track.IsForced).IsForced);
+        track.Language, track.IsExternal, new SubtitleTrack(track.Id, track.Language, track.Label, track.IsForced).IsForced, track.Role);
 
     public void SelectAudio(string contentId, PlaybackTrack? track) =>
         Update(contentId, current => current with { Audio = track == null ? null : Audio(track) });
@@ -53,13 +53,27 @@ public sealed class EditPlaybackPreferences(IPlaybackPreferenceStore store)
     }
 
     public int? ResolveAudio(string contentId, IReadOnlyList<PlaybackTrack> tracks) =>
-        Tracks(contentId)?.Audio?.Match(tracks.Select(Audio));
+        Tracks(contentId)?.Audio?.Match(tracks.OrderByDescending(t => t.IsDefault).Select(Audio));
+
+    public static int? AutomaticAudio(TrackLanguages? languages, string deviceLanguage, IReadOnlyList<PlaybackTrack> tracks)
+    {
+        // A commentary stream may be marked default or be the only stream matching a language.
+        // A deliberate selection still wins through ResolveAudio above.
+        var available = tracks.OrderByDescending(t => t.IsDefault).Select(Audio)
+            .Where(t => t.Role != TrackRole.Commentary).ToArray();
+        var main = available.Where(t => t.Role == TrackRole.Standard).ToArray();
+        if (main.Length == 0) main = available;
+        if (languages != null && AudioSelection.Choose(languages, deviceLanguage,
+                main.Select(t => (t.Id, t.Language)).ToArray()) is { } selected) return selected;
+        return main.Length != tracks.Count ? main.FirstOrDefault()?.Id : null;
+    }
 
     public bool TryResolveSubtitle(string contentId, IReadOnlyList<PlaybackTrack> tracks, out int? id, bool secondary = false)
     {
         var saved = Tracks(contentId);
         var preference = secondary ? saved?.Secondary : saved?.Primary;
-        id = preference?.Track?.Match(tracks.Select(Subtitle));
+        id = preference?.Track?.Match(tracks.Where(t => !secondary || t.SupportsSecondLine)
+            .OrderByDescending(t => t.IsDefault).Select(Subtitle));
         return preference != null && (preference.Track == null || id != null);
     }
 

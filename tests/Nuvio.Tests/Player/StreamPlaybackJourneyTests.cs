@@ -19,6 +19,65 @@ public sealed class StreamPlaybackJourneyTests : IDisposable
 {
     private readonly DirectoryInfo root = Directory.CreateTempSubdirectory("nuvio-stream-journey-");
 
+    [Fact]
+    public async Task ASeekBurstReportsOnlyConfirmedPositionsAndSettlesOnTheLastDestination()
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        var clip = Path.Combine(AppContext.BaseDirectory, "Fixtures", "resume.mp4");
+        await using var player = new FlyleafPlayer(clip, 320, 180, paused: true, volume: 0);
+        await WaitForFrameAsync(player, 0, timeout.Token);
+        foreach (var second in new[] { 10, 138, 13, 144, 44, 130, 29 })
+        {
+            player.Seek(TimeSpan.FromSeconds(second));
+            var state = player.Snapshot;
+            if (state.IsSeeking)
+            {
+                Assert.True(state.IsBuffering);
+                Assert.False(state.CanReportProgress);
+                Assert.NotEqual(TimeSpan.FromSeconds(second), state.Position);
+            }
+            await Task.Delay(3, timeout.Token);
+        }
+        await WaitForFrameAsync(player, 29, timeout.Token, requireSeek: true);
+        var result = player.Snapshot;
+        Assert.True(result.CanReportProgress);
+        Assert.Equal(TimeSpan.FromSeconds(29), result.LastSeek?.Target);
+        Assert.True(result.LastSeek?.Succeeded);
+    }
+
+    [Fact]
+    public async Task FlyleafRestoresAPausedMutedReplacementAfterTheCompletionThreshold()
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        var clip = Path.Combine(AppContext.BaseDirectory, "Fixtures", "resume.mp4");
+        var episode = new Nuvio.Domain.Playback.PlaybackSession(1, "series", "source-a", "Pilot", 1, 1) { IsCatalog = true };
+        var progress = new PlaybackProgressService(new JsonPlaybackProgressStore(root.FullName), TimeProvider.System);
+        var first = new PlaybackCoordinator(progress, new PausedPlayerFactory());
+        PlaybackTransition transition;
+        try
+        {
+            var player = await first.OpenAsync(new(episode, clip), timeout.Token);
+            await WaitForFrameAsync(player, 0, timeout.Token);
+            player.Seek(TimeSpan.FromSeconds(140));
+            await WaitForFrameAsync(player, 140, timeout.Token, requireSeek: true);
+            transition = Assert.IsType<PlaybackTransition>(first.CaptureTransition(37));
+        }
+        finally { await first.CloseAsync(); }
+        Assert.Equal(0, await progress.ResumeAsync(episode, 0, timeout.Token));
+        var second = new PlaybackCoordinator(progress, new FlyleafPlayerFactory());
+        try
+        {
+            var request = new PlaybackRequest(episode with { VideoId = "source-b" }, clip);
+            var replacement = await second.OpenAsync(request.Continuing(transition), timeout.Token);
+            Assert.Equal(0, replacement.Snapshot.Volume);
+            await WaitForFrameAsync(replacement, 140, timeout.Token);
+            Assert.True(replacement.Snapshot.IsPaused);
+            Assert.Equal(0, replacement.Snapshot.Volume);
+        }
+        finally { await second.CloseAsync(); }
+        Assert.Equal(1, Assert.Single(await progress.ListAsync(1, timeout.Token)).Watched?.PlayCount);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

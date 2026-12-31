@@ -6,6 +6,12 @@ using Nuvio.Media.Player;
 using Nuvio.Tests.PlaybackProbe;
 
 // Diagnostics for the pinned adapter. No URLs, player text, device identifiers or profile state leave the process.
+if (args is ["--source-cycles", var directory, var cycles])
+{
+    await SourceCycles.RunAsync(directory, cycles);
+    return;
+}
+
 if (args.Length != 2 || !File.Exists(args[0]) || !int.TryParse(args[1], out int count) || count is < 1 or > 512)
     throw new ArgumentException("Supply a local test clip and 1 to 512 cycles.");
 using var process = Process.GetCurrentProcess();

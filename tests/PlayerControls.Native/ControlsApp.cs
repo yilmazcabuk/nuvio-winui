@@ -126,8 +126,10 @@ public partial class App : Microsoft.UI.Xaml.Application
     }
 }
 
-internal sealed class MediaFixture : IVideoPlayer, IPlaybackControls, IVideoSurface, IVideoAdjustments
+internal sealed class MediaFixture : IVideoPlayer, IPlaybackControls, IVideoSurface, IVideoAdjustments, ILocalSeekPreview, IVideoDetails
 {
+    public string? LocalVideoPath { get; set; }
+    public VideoDetails? Details { get; set; } = new VideoDetails(1920, 1080, 23.976, true, false);
     public PlaybackSnapshot Snapshot { get; set; } =
         new(TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(100), true, false, false, 50, null);
     public int PauseChanges { get; private set; }
@@ -182,6 +184,21 @@ internal sealed class MediaFixture : IVideoPlayer, IPlaybackControls, IVideoSurf
     }
     public (string Path, bool Secondary)? LoadedSubtitle { get; private set; }
     public void LoadSubtitle(string path, bool secondary = false) => LoadedSubtitle = (path, secondary);
+    public Func<CancellationToken, Task<bool>>? ConfirmPrimary { get; set; }
+    public async Task<bool> SelectPrimarySubtitleAsync(int? id, CancellationToken ct)
+    {
+        if (ConfirmPrimary != null && !await ConfirmPrimary(ct)) return false;
+        ct.ThrowIfCancellationRequested();
+        SelectSubtitle(id);
+        return true;
+    }
+    public async Task<bool> LoadPrimarySubtitleAsync(string path, CancellationToken ct)
+    {
+        if (ConfirmPrimary != null && !await ConfirmPrimary(ct)) return false;
+        ct.ThrowIfCancellationRequested();
+        LoadSubtitle(path);
+        return true;
+    }
     public void LoadAudio(string path) { }
     public void Dispose() { }
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;

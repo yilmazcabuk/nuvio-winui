@@ -739,4 +739,9 @@
   <data name="SettingsDetailsCompactHint" xml:space="preserve"><value>Δείτε περισσότερα επεισόδια</value></data>
   <data name="SettingsDetailsLayoutHint" xml:space="preserve"><value>Ισχύει για τις σελίδες ταινιών και σειρών.</value></data>
   <data name="WindowsTaskbarPreview" xml:space="preserve"><value>Προεπισκόπηση γραμμής εργασιών</value></data>
+  <data name="WindowsSubtitleOpenFailed" xml:space="preserve"><value>Αδυναμία ανοίγματος υποτίτλων. Δοκιμάστε ξανά ή επιλέξτε άλλο κομμάτι.</value></data>
+  <data name="WindowsSubtitleOpening" xml:space="preserve"><value>Άνοιγμα υποτίτλων…</value></data>
+  <data name="WindowsSeeking" xml:space="preserve"><value>Μετάβαση…</value></data>
+  <data name="WindowsPlaybackInfo" xml:space="preserve"><value>Πληροφορίες αναπαραγωγής</value></data>
+  <data name="PartySyncingPlayback" xml:space="preserve"><value>Συγχρονισμός αναπαραγωγής…</value></data>
 </root>

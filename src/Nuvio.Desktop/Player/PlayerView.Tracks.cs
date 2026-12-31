@@ -66,6 +66,7 @@ public sealed partial class PlayerView
     {
         if (_controls == null) return;
         OpenMenu(UiStrings.Current[LabelKey.ComposePlayerAudio], sender);
+        AddCompactVolume();
         _tracks = new();
         if (_window != null)
             Row(UiStrings.Current[LabelKey.WindowsAddAudioFile], () => PickTrack(true, false));
@@ -112,7 +113,7 @@ public sealed partial class PlayerView
             var selected = await picker.PickSingleFileAsync().AsTask(request.Token);
             if (selected == null || _detached || request.IsCancellationRequested) return;
             if (audio) _controls.LoadAudio(selected.Path);
-            else _controls.LoadSubtitle(selected.Path, secondary);
+            else _subtitleMenu?.LoadFile(selected.Path, secondary);
         }
         catch (OperationCanceledException) { }
         catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or IOException or UnauthorizedAccessException)

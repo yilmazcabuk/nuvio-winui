@@ -19,7 +19,7 @@ public sealed partial class FlyleafPlayer
     private string? audioLanguage;
     private bool audioOutput;
     private CancellationTokenSource? secondaryRequest;
-    private volatile TimedCue[] cues = [];
+    private volatile CaptionIndex? cues;
     private volatile bool secondaryFailed;
     private Task secondaryLoad = Task.CompletedTask;
 
@@ -48,29 +48,22 @@ public sealed partial class FlyleafPlayer
         }
     }
 
-    public string SecondarySubtitleText
-    {
-        get
-        {
-            var items = cues;
-            if (items.Length == 0) return "";
-            var ms = (long)(Snapshot.Position - SecondarySubtitleDelay).TotalMilliseconds;
-            int low = 0, high = items.Length;
-            while (low < high)
-            {
-                var mid = low + (high - low) / 2;
-                if (items[mid].StartMs <= ms) low = mid + 1;
-                else high = mid;
-            }
-            return low > 0 && items[low - 1].EndMs > ms ? items[low - 1].Text : "";
-        }
-    }
+    public string SecondarySubtitleText =>
+        cues?.TextAt((long)(Snapshot.Position - SecondarySubtitleDelay).TotalMilliseconds) ?? "";
 
     private static string? Tag(StreamBase stream) =>
         stream.Metadata.GetValueOrDefault("language") ?? stream.Language?.Culture?.ThreeLetterISOLanguageName;
 
-    private static PlaybackTrack Describe(StreamBase stream) => new(stream.StreamIndex,
-        stream.Title ?? stream.Language?.TopEnglishName ?? $"Track {stream.StreamIndex + 1}", Tag(stream));
+    private static unsafe PlaybackTrack Describe(StreamBase stream)
+    {
+        var disposition = (int)stream.AVStream->disposition;
+        // FFmpeg AV_DISPOSITION_COMMENT, VISUAL_IMPAIRED and HEARING_IMPAIRED.
+        var role = (disposition & 0x08) != 0 ? TrackRole.Commentary :
+            (disposition & 0x100) != 0 ? TrackRole.AudioDescription :
+            (disposition & 0x80) != 0 ? TrackRole.HearingImpaired : TrackRole.Standard;
+        return new(stream.StreamIndex, stream.Title ?? stream.Language?.TopEnglishName ?? $"Track {stream.StreamIndex + 1}",
+            Tag(stream)) { IsDefault = DefaultTrack(stream), Role = TrackPreference.RoleOf(stream.Title, role) };
+    }
 
     private static unsafe bool DefaultTrack(StreamBase stream) => ((int)stream.AVStream->disposition & 1) != 0;
 
@@ -90,8 +83,8 @@ public sealed partial class FlyleafPlayer
             SupportsSecondLine = local && MediaReader.IsTextSubtitle(t.AVStream)
         }).ToArray();
         FindSidecars();
-        var preferred = settings?.PreferredAudio(AudioTracks) ?? (preferences == null ? null :
-            AudioSelection.Choose(preferences, deviceLanguage, AudioTracks.Select(t => (t.Id, t.Language)).ToArray()));
+        var preferred = settings?.PreferredAudio(AudioTracks) ??
+            EditPlaybackPreferences.AutomaticAudio(preferences, deviceLanguage, AudioTracks);
         if (audioOutput && preferred is { } selected && selected != player.Audio.StreamIndex)
             player.Open(player.Audio.Streams.First(t => t.StreamIndex == selected), resync: false);
         // Keep the selected language for subtitles and preferences even on a silent endpoint.
@@ -114,7 +107,9 @@ public sealed partial class FlyleafPlayer
             }
         }
         if (preferences == null) return;
-        var choices = SubtitleTracks.Select(t => new SubtitleTrack(t.Id, t.Language, t.Label, t.IsForced)).ToArray();
+        var choices = SubtitleTracks.Where(t => TrackPreference.RoleOf(t.Label, t.Role) != TrackRole.Commentary)
+            .OrderByDescending(t => t.IsDefault)
+            .Select(t => new SubtitleTrack(t.Id, t.Language, t.Label, t.IsForced)).ToArray();
         if (SubtitleSelection.Choose(preferences, deviceLanguage, audioLanguage, choices) is { } id)
             OpenCaption(player, (int)id);
     }
@@ -184,36 +179,84 @@ public sealed partial class FlyleafPlayer
 
     public void SelectSubtitle(int? id, bool secondary = false) => Post(p => OpenCaption(p, id, secondary, remember: true));
 
+    public Task<bool> SelectPrimarySubtitleAsync(int? id, CancellationToken ct) =>
+        ApplyPrimaryAsync(player => OpenPrimary(player, id, remember: true), ct);
+
+    public Task<bool> LoadPrimarySubtitleAsync(string path, CancellationToken ct) =>
+        ApplyPrimaryAsync(player => File.Exists(path) && OpenPrimary(player, RegisterCaption(path), remember: true), ct);
+
+    private async Task<bool> ApplyPrimaryAsync(Func<EnginePlayer, bool> apply, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        var result = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        if (!commands.Writer.TryWrite(player =>
+        {
+            if (ct.IsCancellationRequested) { result.TrySetCanceled(ct); return; }
+            try { result.TrySetResult(apply(player)); }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException
+                or ArgumentException or NotSupportedException)
+            {
+                result.TrySetResult(false);
+            }
+        })) return false;
+        // Startup failure or closing can stop the worker before it consumes the command.
+        var done = await Task.WhenAny(result.Task, worker).WaitAsync(ct).ConfigureAwait(false);
+        return done == result.Task && await result.Task.ConfigureAwait(false);
+    }
+
     private void OpenCaption(EnginePlayer player, int? id, bool secondary = false, bool remember = false)
     {
-        var selectedTrack = SubtitleTracks.FirstOrDefault(t => t.Id == id);
-        if (id != null && selectedTrack == null) return;
-        if (secondary)
+        if (!secondary)
         {
-            secondaryRequest?.Cancel();
-            secondaryRequest?.Dispose();
-            secondaryRequest = null;
-            secondaryFailed = false;
-            if (id == null)
-            {
-                lock (gate)
-                {
-                    cues = [];
-                    SecondarySubtitleId = null;
-                }
-                if (remember) settings?.SubtitleSelected(null, true);
-            }
-            else if (selectedTrack?.SupportsSecondLine == true)
-            {
-                // Keep the old track selected and visible while its replacement is being decoded.
-                var path = captions.GetValueOrDefault(id.Value);
-                secondaryRequest = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
-                secondaryLoad = LoadSecondaryAsync(secondaryLoad, path ?? Source, id.Value, path != null, secondaryRequest.Token, remember);
-            }
-            else secondaryFailed = remember;
+            OpenPrimary(player, id, remember);
             return;
         }
 
+        var selectedTrack = SubtitleTracks.FirstOrDefault(t => t.Id == id);
+        if (id != null && selectedTrack == null) return;
+        secondaryRequest?.Cancel();
+        secondaryRequest?.Dispose();
+        secondaryRequest = null;
+        secondaryFailed = false;
+        if (id == null)
+        {
+            lock (gate)
+            {
+                cues = null;
+                SecondarySubtitleId = null;
+            }
+            if (remember) settings?.SubtitleSelected(null, true);
+        }
+        else if (selectedTrack?.SupportsSecondLine == true)
+        {
+            // Keep the old track selected and visible while its replacement is being decoded.
+            var path = captions.GetValueOrDefault(id.Value);
+            secondaryRequest = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
+            secondaryLoad = LoadSecondaryAsync(secondaryLoad, path ?? Source, id.Value, path != null, secondaryRequest.Token, remember);
+        }
+        else secondaryFailed = remember;
+    }
+
+    private bool OpenPrimary(EnginePlayer player, int? id, bool remember)
+    {
+        var selectedTrack = SubtitleTracks.FirstOrDefault(t => t.Id == id);
+        if (id != null && selectedTrack == null) return false;
+        if (id is int key && captions.TryGetValue(key, out var sidecar) && !File.Exists(sidecar)) return false;
+
+        if (!TryOpenPrimary(player, id))
+        {
+            // Flyleaf can close the previous decoder before rejecting a replacement.
+            // Reopen it, or reflect Off if it is no longer available. Keep the saved preference.
+            if (SubtitleId is int previous && !TryOpenPrimary(player, previous))
+                TryOpenPrimary(player, null);
+            return false;
+        }
+        if (remember) settings?.SubtitleSelected(selectedTrack, false);
+        return true;
+    }
+
+    private bool TryOpenPrimary(EnginePlayer player, int? id)
+    {
         // WinUI can move plain text above transport controls. Preserve authored ASS positions on the video.
         if (textCaptions && id is int selected && player.Config.Plugins.TryGetValue("LibAss", out var options))
         {
@@ -227,14 +270,14 @@ public sealed partial class FlyleafPlayer
         if (id == null) player.Subtitles.Enabled = false;
         else if (captions.TryGetValue(id.Value, out external))
         {
-            if (!player.Open(external, forceSubtitles: true).Success) return;
+            if (!player.Open(external, forceSubtitles: true).Success) return false;
         }
         else if (player.Subtitles.Streams.FirstOrDefault(t => t.StreamIndex == id) is not { } track ||
-            !player.Open(track).Success) return;
-        if (remember) settings?.SubtitleSelected(selectedTrack, false);
+            !player.Open(track).Success) return false;
         SubtitleId = id;
         ExternalSubtitlePath = external;
         if (id.HasValue) player.Subtitles.Delay = SubtitleDelay.Ticks;
+        return true;
     }
 
     private async Task LoadSecondaryAsync(Task previous, string path, int id, bool external, CancellationToken ct, bool remember)
@@ -245,7 +288,7 @@ public sealed partial class FlyleafPlayer
             ct.ThrowIfCancellationRequested();
             var items = await AlignmentServices.ReadCuesAsync(path, external ? null : id, ct).ConfigureAwait(false);
             if (items.Count == 0) throw new AlignmentException("No text cues found.");
-            var sorted = items.OrderBy(t => t.StartMs).ToArray();
+            var sorted = new CaptionIndex(items);
             lock (gate)
             {
                 if (closing || ct.IsCancellationRequested) return;

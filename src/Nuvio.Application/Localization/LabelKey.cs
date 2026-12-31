@@ -735,4 +735,9 @@ public enum LabelKey
     SettingsDetailsCompactHint,
     SettingsDetailsLayoutHint,
     WindowsTaskbarPreview,
+    WindowsSubtitleOpenFailed,
+    WindowsSubtitleOpening,
+    WindowsSeeking,
+    WindowsPlaybackInfo,
+    PartySyncingPlayback,
 }

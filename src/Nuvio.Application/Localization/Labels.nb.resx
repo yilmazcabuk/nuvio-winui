@@ -739,4 +739,9 @@
   <data name="SettingsDetailsCompactHint" xml:space="preserve"><value>Vis flere episoder</value></data>
   <data name="SettingsDetailsLayoutHint" xml:space="preserve"><value>Gjelder sider for filmer og serier.</value></data>
   <data name="WindowsTaskbarPreview" xml:space="preserve"><value>Forhåndsvisning av oppgavelinjen</value></data>
+  <data name="WindowsSubtitleOpenFailed" xml:space="preserve"><value>Kunne ikke åpne undertekstene. Prøv igjen eller velg et annet spor.</value></data>
+  <data name="WindowsSubtitleOpening" xml:space="preserve"><value>Åpner undertekster…</value></data>
+  <data name="WindowsSeeking" xml:space="preserve"><value>Spoler…</value></data>
+  <data name="WindowsPlaybackInfo" xml:space="preserve"><value>Avspillingsinformasjon</value></data>
+  <data name="PartySyncingPlayback" xml:space="preserve"><value>Synkroniserer avspillingen…</value></data>
 </root>

@@ -743,4 +743,9 @@
   <data name="SettingsDetailsCompactHint" xml:space="preserve"><value>Показати більше серій</value></data>
   <data name="SettingsDetailsLayoutHint" xml:space="preserve"><value>Застосовується до сторінок фільмів і серіалів.</value></data>
   <data name="WindowsTaskbarPreview" xml:space="preserve"><value>Попередній перегляд панелі завдань</value></data>
+  <data name="WindowsSubtitleOpenFailed" xml:space="preserve"><value>Не вдалося відкрити субтитри. Повторіть спробу або виберіть іншу доріжку.</value></data>
+  <data name="WindowsSubtitleOpening" xml:space="preserve"><value>Відкриття субтитрів…</value></data>
+  <data name="WindowsSeeking" xml:space="preserve"><value>Перемотування…</value></data>
+  <data name="WindowsPlaybackInfo" xml:space="preserve"><value>Відомості про відтворення</value></data>
+  <data name="PartySyncingPlayback" xml:space="preserve"><value>Синхронізація відтворення…</value></data>
 </root>

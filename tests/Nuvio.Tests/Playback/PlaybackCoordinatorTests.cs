@@ -351,7 +351,7 @@ public sealed partial class PlaybackCoordinatorTests
         public bool TryCopyFrame(Span<byte> destination) => false;
         public void SetPaused(bool paused) => Snapshot = Snapshot with { IsPaused = paused };
         public void Seek(TimeSpan position) => throw new NotSupportedException();
-        public void SetVolume(double volume) => throw new NotSupportedException();
+        public void SetVolume(double volume) => Snapshot = Snapshot with { Volume = volume };
 
         public void Dispose() => Disposals++;
 

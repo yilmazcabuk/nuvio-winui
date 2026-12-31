@@ -739,4 +739,9 @@
   <data name="SettingsDetailsCompactHint" xml:space="preserve"><value>See more episodes</value><comment>settings_details_compact_hint</comment></data>
   <data name="SettingsDetailsLayoutHint" xml:space="preserve"><value>Applies to movie and series pages.</value><comment>settings_details_layout_hint</comment></data>
   <data name="WindowsTaskbarPreview" xml:space="preserve"><value>Taskbar preview</value><comment>windows_taskbar_preview</comment></data>
+  <data name="WindowsSubtitleOpenFailed" xml:space="preserve"><value>Could not open these subtitles. Try again or choose another track.</value><comment>windows_subtitle_open_failed</comment></data>
+  <data name="WindowsSubtitleOpening" xml:space="preserve"><value>Opening subtitles…</value><comment>windows_subtitle_opening</comment></data>
+  <data name="WindowsSeeking" xml:space="preserve"><value>Seeking…</value><comment>windows_seeking</comment></data>
+  <data name="WindowsPlaybackInfo" xml:space="preserve"><value>Playback information</value><comment>windows_playback_info</comment></data>
+  <data name="PartySyncingPlayback" xml:space="preserve"><value>Syncing playback…</value><comment>party_syncing_playback</comment></data>
 </root>

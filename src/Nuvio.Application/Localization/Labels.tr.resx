@@ -739,4 +739,9 @@
   <data name="SettingsDetailsCompactHint" xml:space="preserve"><value>Daha fazla bölüm göster</value></data>
   <data name="SettingsDetailsLayoutHint" xml:space="preserve"><value>Film ve dizi sayfaları için geçerlidir.</value></data>
   <data name="WindowsTaskbarPreview" xml:space="preserve"><value>Görev çubuğu önizlemesi</value></data>
+  <data name="WindowsSubtitleOpenFailed" xml:space="preserve"><value>Bu altyazı açılamadı. Tekrar deneyin veya başka bir parça seçin.</value></data>
+  <data name="WindowsSubtitleOpening" xml:space="preserve"><value>Altyazı açılıyor…</value></data>
+  <data name="WindowsSeeking" xml:space="preserve"><value>Konuma gidiliyor…</value></data>
+  <data name="WindowsPlaybackInfo" xml:space="preserve"><value>Oynatma bilgileri</value></data>
+  <data name="PartySyncingPlayback" xml:space="preserve"><value>Oynatma eşitleniyor…</value></data>
 </root>

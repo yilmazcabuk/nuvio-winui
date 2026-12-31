@@ -242,7 +242,12 @@ public sealed partial class AlignmentPanel : UserControl
                 var path = await alignment.RetimeAsync(result, ct);
                 ct.ThrowIfCancellationRequested();
                 if (!StillSelected(result.Selection)) { Status(Labels[LabelKey.WindowsTrackChanged]); return; }
-                controls.LoadSubtitle(path);
+                if (!await controls.LoadPrimarySubtitleAsync(path, ct))
+                {
+                    Status(Labels[LabelKey.WindowsSubtitleOpenFailed]);
+                    proposed = result;
+                    return;
+                }
                 controls.SetSubtitleDelay(TimeSpan.Zero);
             }
             CloseRequested?.Invoke();

@@ -38,6 +38,7 @@ public sealed partial class PlayerView : UserControl, IBackTarget
     private bool _remaining;
     private bool _fullscreen;
     private double _lastAudibleVolume = 100;
+    internal double LastAudibleVolume { get => _lastAudibleVolume; set => _lastAudibleVolume = value; }
     private long _hideMessageAt;
     private long _seekAt;
     private bool _awaitingSeek;
@@ -114,6 +115,7 @@ public sealed partial class PlayerView : UserControl, IBackTarget
         if (_detached) return;
         CancelHold();
         _detached = true;
+        ClearPreview();
         ApplyMotion(false);
         MonitorSpeech(false);
         CloseMenu();
@@ -149,7 +151,8 @@ public sealed partial class PlayerView : UserControl, IBackTarget
             return;
         }
         if (!_locked && !MenuOpen) ApplyInput(_input.Tick(now));
-        if (_previous?.CanSeek != state.CanSeek) UpdateSeekControls(state.CanSeek);
+        if (_previous?.CanSeek != state.CanSeek || PlayPause.IsEnabled != TransportAllowed)
+            UpdateSeekControls(state.CanSeek);
         if (_awaitingSeek && state.LastSeek is { } result && _previous?.LastSeek?.Sequence != result.Sequence &&
             (long)_requestedPosition.TotalMilliseconds == (long)result.Target.TotalMilliseconds)
         {
@@ -162,6 +165,7 @@ public sealed partial class PlayerView : UserControl, IBackTarget
         if (!_scrubbing && _seekAt != 0 && now >= _seekAt)
         {
             _seekAt = 0;
+            _timelineDirty = true;
             if (!TryPartyControl(position: (long)_requestedPosition.TotalMilliseconds))
             {
                 Seeking?.Invoke();
@@ -178,7 +182,7 @@ public sealed partial class PlayerView : UserControl, IBackTarget
         RefreshOverlays(state, now);
         SetIdle(state.IsPaused && state.IsReady && !_input.TapPending && _seekAt == 0 && !_input.Holding &&
             _hideMessageAt == 0 && now - _overlay.Activity >= 500);
-        if (_previous == state) return;
+        if (_previous == state && !_timelineDirty) return;
         _updating = true;
         try
         {
@@ -194,10 +198,12 @@ public sealed partial class PlayerView : UserControl, IBackTarget
             if (_previous?.Volume != state.Volume)
             {
                 VolumeSlider.Value = state.Volume;
+                if (_compactVolume != null) _compactVolume.Value = state.Volume;
                 UpdateVolume(state.Volume);
             }
             if (!_scrubbing && _seekAt == 0)
             {
+                _timelineDirty = false;
                 // UI Automation reads elapsed and total seconds. Only the visual progress bar needs subsecond ticks.
                 SeekSlider.Maximum = Math.Max(1, Math.Ceiling(state.Duration.TotalSeconds));
                 SeekSlider.Value = Math.Clamp(Math.Floor(state.Position.TotalSeconds), 0, SeekSlider.Maximum);
@@ -218,6 +224,8 @@ public sealed partial class PlayerView : UserControl, IBackTarget
         if (Recovery.Visibility == Visibility.Visible) return;
         _timer.Stop();
         _seekAt = 0;
+        ClearPreview();
+        StallActions.Visibility = Visibility.Collapsed;
         CancelHold();
         CloseMenu();
         UnlockControls();
@@ -351,11 +359,17 @@ public sealed partial class PlayerView : UserControl, IBackTarget
         SeekTo(start.TotalSeconds + seconds);
     }
 
+    private bool _timelineDirty;
+    private bool TransportAllowed => PendingPartyPreview == null &&
+        (party?.Snapshot == null || (party.CanControl && !party.NeedsEpisodeSource));
+
     private void UpdateSeekControls(bool available)
     {
-        available &= PendingPartyPreview == null;
+        PlayPause.IsEnabled = TransportAllowed;
+        available &= TransportAllowed;
         Rewind.IsEnabled = Forward.IsEnabled = Chapters.IsEnabled = SeekSlider.IsEnabled = available;
         if (available) return;
+        _timelineDirty |= _scrubbing || _seekAt != 0;
         _awaitingSeek = _scrubbing = false;
         _seekAt = 0;
         ClearPreview();
@@ -364,7 +378,17 @@ public sealed partial class PlayerView : UserControl, IBackTarget
     private void SeekTo(double seconds)
     {
         var state = _player.Snapshot;
-        if (!state.CanSeek || PendingPartyPreview != null) return;
+        if (!state.CanSeek || PendingPartyPreview != null)
+        {
+            _timelineDirty = true;
+            return;
+        }
+        if (!TransportAllowed)
+        {
+            _timelineDirty = true;
+            TryPartyControl(position: (long)state.Position.TotalMilliseconds);
+            return;
+        }
         Reveal();
         _awaitingSeek = false;
         _requestedPosition = TimeSpan.FromSeconds(Math.Clamp(seconds, 0, state.Duration.TotalSeconds));

@@ -128,7 +128,9 @@ namespace Nuvio.Desktop.Player
                 remote.Verified.SetResult(full ? preview with { Members = 6 } : preview);
                 for (int i = 0; i < 100 && PendingPartyPreview != null; i++) await Task.Delay(20);
                 RenderFrame(Environment.TickCount64);
-                if (PendingPartyPreview != null || Opening.Visibility != Visibility.Collapsed || !SeekSlider.IsEnabled ||
+                // A full room returns to solo playback. A joined guest in this host-only room cannot seek.
+                if (PendingPartyPreview != null || Opening.Visibility != Visibility.Collapsed ||
+                    SeekSlider.IsEnabled != full || PlayPause.IsEnabled != full ||
                     partyPanel == null || PartyOpen != full || media.Snapshot.IsPaused != full)
                     throw new InvalidOperationException("An invitation did not show a failure or follow the host.");
                 if (full)

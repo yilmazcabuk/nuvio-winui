@@ -24,6 +24,7 @@ public sealed partial class PlayerView
     private bool _showPause = true;
     private long _nextMenuUpdate;
     private Storyboard? _loadingAnimation;
+    private readonly PlaybackWait _wait = new();
 
     internal void ConfigureOverlay(string? guide, IReadOnlyList<PlayerChapter> chapters, PlayerSkip? skip)
     {
@@ -48,6 +49,7 @@ public sealed partial class PlayerView
             _loadingAnimation?.Stop();
             _panelAnimation?.Stop();
         }
+        Show(LoadingRing, _overlay.Animate);
         LoadingRing.IsActive = _overlay.Animate && Opening.Visibility == Visibility.Visible;
         SkipProgress.Visibility = VisibleWhen(_overlay.Animate);
     }
@@ -55,7 +57,24 @@ public sealed partial class PlayerView
     private void RefreshOverlays(PlaybackSnapshot state, long now)
     {
         bool waitingForHost = state.IsEnded && party?.Snapshot is { IsHost: false, Party.Media.MetaType: "series" };
-        bool loading = !state.IsReady || PendingPartyPreview != null || waitingForHost;
+        bool joining = PendingPartyPreview != null && state.IsReady;
+        _wait.Update(state, now, joining || waitingForHost);
+        if (party?.Snapshot != null && (syncing != party.Synchronizing || displayedWait != _wait.Kind))
+            UpdatePartyStatus();
+        bool loading = _wait.Kind != PlaybackDelayKind.None || joining || waitingForHost;
+        bool offer = _wait.OfferRecovery && !_locked && !MenuOpen && (RetryRequested != null || _changeSource != null);
+        if (StallActions.Visibility != VisibleWhen(offer))
+        {
+            bool focused = StallRetry.FocusState != FocusState.Unfocused || StallSources.FocusState != FocusState.Unfocused;
+            Show(StallActions, offer);
+            if (!offer && focused && !MenuOpen) Focus(FocusState.Programmatic);
+        }
+        if (offer)
+        {
+            Show(StallRetry, RetryRequested != null);
+            Show(StallSources, _changeSource != null);
+        }
+        Opening.IsHitTestVisible = offer;
         if (!loading && _chapters.Count == 0 && _controls?.Chapters is { Count: > 0 } chapters)
         {
             ConfigureOverlay(GuideLabel.Text, chapters, _skip);
@@ -67,7 +86,9 @@ public sealed partial class PlayerView
             LoadingRing.IsActive = loading && _overlay.Animate;
         }
         string? text = loading ? UiStrings.Current[waitingForHost ? LabelKey.PartyWaitHost :
-            state.IsReady ? LabelKey.PartyJoining :
+            joining ? LabelKey.PartyJoining :
+            _wait.Kind == PlaybackDelayKind.Seeking ? LabelKey.WindowsSeeking :
+            _wait.Kind == PlaybackDelayKind.Buffering ? LabelKey.PartyBuffering :
             state.Duration > TimeSpan.Zero ? LabelKey.WindowsPreparingVideo : LabelKey.WindowsOpeningVideo] : null;
         if (text != null && LoadingLabel.Text != text) LoadingLabel.Text = text;
         if (_overlay.StartLoadingAnimation(text))
@@ -79,10 +100,10 @@ public sealed partial class PlayerView
         bool pinned = loading || MenuOpen || _scrubbing || _input.Holding || (!_showPause && state.IsPaused) ||
             FocusManager.GetFocusedElement(XamlRoot) is Control { FocusState: FocusState.Keyboard } control &&
             control != this && !PartyHasFocus();
-        bool inSegment = state.CanSeek && _skip != null && state.Position >= _skip.Start && state.Position < _skip.End;
+        bool inSegment = TransportAllowed && state.CanSeek && _skip != null && state.Position >= _skip.Start && state.Position < _skip.End;
         _overlay.Update(now, !state.IsPaused, pinned, inSegment && !loading, !loading && GuideLabel.Text.Length > 0);
         ApplyChrome();
-        Show(PauseInfo, _overlay.ShowPauseInfo && !_compact && _subtitleMenu == null);
+        Show(PauseInfo, !loading && _overlay.ShowPauseInfo && !_compact && _subtitleMenu == null);
         Show(Guide, _overlay.ShowGuide && !_compact && !MenuOpen);
         Show(SkipPrompt, _overlay.ShowSkip && !_locked && !MenuOpen);
         if (_overlay.ShowSkip && _overlay.Animate) SkipProgress.Value = _overlay.SkipProgress;
@@ -101,6 +122,7 @@ public sealed partial class PlayerView
             RefreshAudioTracks();
             _subtitleMenu?.RefreshTracks();
             RefreshResolution();
+            RefreshPlaybackInfo(now);
         }
     }
 
@@ -121,6 +143,7 @@ public sealed partial class PlayerView
         bool visible = !_locked && _overlay.Visible;
         if (Chrome.IsHitTestVisible == visible) return;
         Chrome.IsHitTestVisible = visible;
+        if (!visible) ClearPreview();
         Chrome.Opacity = visible ? 1 : 0;
         Header.Visibility = Footer.Visibility = VisibleWhen(visible);
         ArrangePartyBar();
@@ -163,7 +186,11 @@ public sealed partial class PlayerView
         CloseIcon.Width = CloseIcon.Height = ExpandIcon.Width = ExpandIcon.Height = RestoreIcon.Width = RestoreIcon.Height = layout.Icon;
         Clock.FontSize = width > 760 ? 18 : 12;
         Status.Spacing = width > 760 ? 18 : 4;
-        Transport.Spacing = width > 1040 ? 8 : 0;
+        Transport.Spacing = width > 1040 ? 6 : 0;
+        Transport.HorizontalAlignment = FlowDirection == FlowDirection.RightToLeft
+            ? HorizontalAlignment.Right : HorizontalAlignment.Left;
+        // Separate transport from track and source controls without adding more separators.
+        Resize.Margin = new Thickness(width >= 980 ? 14 : 0, 0, 0, 0);
         Header.Spacing = width > 440 ? 10 : 2;
         // The player supplies its own exit controls only when the window caption is unavailable.
         var hasCaption = _window is { Presenter.Kind: AppWindowPresenterKind.Overlapped, TitleBar.ExtendsContentIntoTitleBar: true };
@@ -177,7 +204,7 @@ public sealed partial class PlayerView
         Show(Clock, width >= 252);
         Show(MediaTitle, !layout.Short && !_compact);
         Show(Resize, width >= 480);
-        bool jumps = width >= 1330 || (width >= 1000 && _changeSource == null && _chapters.Count == 0);
+        bool jumps = width >= 940;
         Show(Forward, jumps);
         Show(Rewind, jumps);
         Show(Next, _canPlayNext && width >= 450);
@@ -189,14 +216,19 @@ public sealed partial class PlayerView
         Show(Sources, _changeSource != null && width >= 730);
         Show(Chapters, _chapters.Count > 0 && width >= 800);
         bool labels = width >= 1170 && (_chapters.Count == 0 || _changeSource == null || width >= 1310);
-        Show(FitLabel, labels);
-        Show(SpeedLabel, labels);
+        Show(FitLabel, false);
+        Show(SpeedLabel, labels || _shownRate != 1 && width >= 900);
         Show(SubtitlesLabel, labels);
         Show(AudioLabel, labels);
         Show(SourcesLabel, labels);
-        Show(ChaptersLabel, labels);
+        Show(ChaptersLabel, false);
         FitTransport(width - 2 * layout.Side, labels);
         Played.Width = Math.Max(0, width - 2 * layout.Side) * SeekSlider.Value / SeekSlider.Maximum;
+        if (SeekBubble.Visibility == Visibility.Visible)
+        {
+            if (width < 230 || PlayerStage.ActualHeight < 320) ResetThumbnail();
+            PositionPreview();
+        }
         PositionCaptions();
     }
 
@@ -217,10 +249,11 @@ public sealed partial class PlayerView
                 Show(label, false);
             if (Fits()) return;
         }
-        foreach (var optional in new FrameworkElement[] { Chapters, Sources, Speed, Resize, Audio, VolumeTrack, Next, Subtitles, Clock })
+        foreach (var optional in new FrameworkElement[] { Chapters, Resize, Speed, Sources, VolumeTrack, Forward, Rewind, Audio, Next, Subtitles, Clock })
         {
             if (optional.Visibility == Visibility.Collapsed) continue;
             Show(optional, false);
+            if (optional == Forward) Show(Rewind, false);
             if (Fits()) return;
         }
     }

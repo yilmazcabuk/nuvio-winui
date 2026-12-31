@@ -11,6 +11,7 @@ public sealed partial class PartySession
     private long? pendingRevision;
     private long? previousSeek;
     private long retrySeekAt;
+    public bool Synchronizing => Connected && (pendingRevision != null || nudging);
 
     private void ResetPlayerTracking()
     {

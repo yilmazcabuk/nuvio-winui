@@ -10,15 +10,28 @@ The [WinUI player](../src/Nuvio.Desktop/Player/PlayerView.xaml) keeps the origin
 | J/L or left/right | Seek ten seconds. Hold Shift for one second. Number keys seek to tenths. The timeline, jumps and chapters require a seekable source with a known duration. Seek announcements use the position confirmed by the player. |
 | Wheel, M, up/down | The wheel changes volume unless over the timeline or held with Shift, where it seeks five seconds. Menus keep their own scroll input. M toggles mute. Up and down adjust volume. Global shortcuts and the wheel stop increasing at 100%. Focus the volume slider to use all four arrows across its full 0–150% range. |
 | F, F11, P, Escape | Toggle fullscreen or picture in picture. Escape dismisses menus, unlocks controls or restores the presenter before leaving. |
-| Controller | Shoulders jump. A plays or pauses on the video. Y toggles fullscreen. Menu opens settings. B goes back. Native controls handle directional focus and activation. |
+| A, C, I, Home | Open audio, subtitles or playback information. Home jumps to the beginning from the video or timeline. These shortcuts stay out of chat and menus. |
+| Controller | Shoulders jump. A plays or pauses on the video. Y toggles fullscreen. X opens subtitles and View opens audio. Menu opens settings. B goes back. Native controls handle directional focus and activation. |
 | Video settings | Choose speed, crop, hardware decoding where exposed, reduced motion, the pause title and hold behavior. Compact layouts keep actions in this menu. |
 | Subtitles and audio | Select embedded tracks or local files and adjust each delay independently. In a narrow window, open **Video settings** to reach both menus. |
+
+### Playback and recovery
+
+Switching sources for the same title or episode preserves the confirmed position, pause state, volume and mute. This also works after the 90% watched threshold. A new episode has its own progress. On retry, the last confirmed frame takes precedence over a requested seek. A watch party supplies its own position and pause state while audio controls stay local.
+
+In a host-only room the guest timeline and playback buttons are disabled. Transferring control or losing the connection cancels any outstanding drag. The room shows when it is syncing, waiting for someone, buffering or reconnecting. A narrow, tall window fits the party below the video.
+
+Hover, drag or focus the timeline to see the time and chapter. Supported local videos also show a nearby keyframe, decoded independently by Windows. The player keeps up to 12 thumbnails per view in memory. Unsupported formats and network streams retain the time and chapter. When the volume slider does not fit, use **Audio** or **Video settings** to reach the same 0–150% range.
+
+Buffering and seeking appear after 450 ms. If video time stops without a buffering signal, the player waits for three seconds of stationary samples. After ten seconds of continued waiting, **Retry** and **Sources** appear where available. The player keeps trying until you choose a different action. **Playback information** shows the video dimensions, source frame rate, display output, effective hardware decoding and buffering count and duration. See [4K playback and source cycle measurements](player-performance.md).
 
 ### Subtitles
 
 The WinUI player shows [track selection](reference/winui/subtitle-tracks.png), [appearance](reference/winui/subtitle-appearance.png) and [timing](reference/winui/subtitle-timing.png) in the same side panel. These captures use the native test player with sample tracks at 150% display scale.
 
-Choose **Primary** or **Secondary** at the top of the panel. Both show the current language or **Off**. The second line lists only compatible text tracks. Choosing a primary track closes the menu. The second line keeps the panel open while the player confirms the selection.
+Choose **Primary** or **Secondary** at the top of the panel. Both show the current language or **Off**. The second line lists only compatible text tracks and preserves overlapping cues. The primary menu closes after the decoder confirms the selection. If a replacement fails, the player tries to reopen the previous track and offers a retry. The secondary panel stays open.
+
+When choosing tracks for a subsequent episode, the player checks language, track role, forced flags and titles. Commentary and accessibility tracks are identified from container flags and recognizable titles. A deliberate selection takes priority. An unlabeled commentary track without a disposition flag may still be indistinguishable from ordinary dialogue.
 
 **Tracks** shows the source and forced flag for each track. Lists with five or more tracks include a search box for languages, codes and filenames. Use the file button to add an SRT, VTT, ASS or SSA file. For supported catalog videos, **Add-ons** looks up languages on demand. Search includes providers and release names across all pages. Opening a language with several releases shows the choices before downloading.
 
@@ -32,7 +45,7 @@ The RTX switch shows the requested setting and a separate output label reports r
 
 [Headless tests](../tests/Nuvio.Tests/PlayerControls/PlaybackInteractionTests.cs) cover the [19 reference interactions](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/desktopTest/player-ui/controls.test.cjs), chapter boundaries and layout rules. The [native runner](../tests/PlayerControls.Native/PlayerView.Checks.cs) exercises the production XAML, buttons, visual tree, focus, sliders, automation peers, timers and source lists with a synthetic player. It dispatches decoded input to the same handlers as the app. It avoids sending system keystrokes or synthesizing operating system touch events.
 
-From the checkout in PowerShell on Windows x64, run the following in a test session. The opt-in build replaces the entry point only in its dedicated artifacts directory. It does not open profiles or contact providers. A successful run exits with code 0 and writes `player-checks.txt` beside that executable.
+From the checkout in PowerShell on Windows x64, run the following in a dedicated test session. Keep the test window focused while it runs. Switching windows can cancel a held gesture or move focus out of chat. The opt-in build replaces the entry point only in its dedicated artifacts directory. It does not open profiles or contact providers. A successful run exits with code 0 and writes `player-checks.txt` beside that executable.
 
 ```powershell
 dotnet test tests/Nuvio.Tests/Nuvio.Tests.csproj --filter FullyQualifiedName~Nuvio.Tests.PlayerControls
@@ -45,7 +58,7 @@ Get-Content "$folder/player-checks.txt"
 if ($run.ExitCode) { throw "Control check failed" }
 ```
 
-Use `--check-player-controls-rtl` for Arabic. At `41a72ac` both English and Arabic passed 40 checks each. These include translated keyboard hints, selected track announcements, independent secondary offsets, caption color values and renderer status. See the [native dialog checks](design-checks.md#repeat-the-dialog-checks) for the other layout mode in this build.
+Use `--check-player-controls-rtl` for Arabic. The controls checks exercise live thumbnails on the bundled MP4, buffer and seek deadlines, compact volume, keyboard and controller shortcuts, metadata arriving after initial readiness, subtitle rejection and retry. Run `--check-routes` in the same build to check provider changes at 92% completion, guest permissions, reconnection and episode switches. Copy each report before the next run. See the [native dialog checks](design-checks.md#repeat-the-dialog-checks) for the other layout mode in this build.
 
 | Reference cases | WinUI observation |
 | --- | --- |

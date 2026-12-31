@@ -16,6 +16,8 @@ public partial class App : Microsoft.UI.Xaml.Application
     {
         Environment.ExitCode = 1;
         var command = Environment.GetCommandLineArgs();
+        bool frameStats = command.Length > 3 && command[^1] == "--frame-stats";
+        if (frameStats) command = command[..^1];
         var seconds = 6;
         if (command is not [_, "--check-dxgi", var path, ..] || command.Length > 5 ||
             command.Length > 3 && (!int.TryParse(command[3], out seconds) || seconds is < 2 or > 1800) ||
@@ -47,7 +49,7 @@ public partial class App : Microsoft.UI.Xaml.Application
             }
             results.Add($"{window.AppWindow.Presenter.Kind} {window.AppWindow.Size.Width}x{window.AppWindow.Size.Height}");
             // Read the engine on a worker without recording UI callbacks or blocking the XAML dispatcher.
-            await Task.Run(() => MeasureAsync(video, command.Length == 3 ? null : seconds, results));
+            await Task.Run(() => MeasureAsync(video, command.Length == 3 ? null : seconds, frameStats, results));
             Environment.ExitCode = 0;
         }
         catch (Exception error) { results.Add($"Failed: {error.GetType().Name}"); }
@@ -67,7 +69,7 @@ public partial class App : Microsoft.UI.Xaml.Application
         }
     }
 
-    private static async Task MeasureAsync(FlyleafPlayer video, int? seconds, List<string> results)
+    private static async Task MeasureAsync(FlyleafPlayer video, int? seconds, bool frameStats, List<string> results)
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30 + seconds.GetValueOrDefault()));
         while (video.Snapshot is not { IsReady: true, IsPaused: true })
@@ -76,6 +78,13 @@ public partial class App : Microsoft.UI.Xaml.Application
             await Task.Delay(10, timeout.Token);
         }
         var engine = DxgiTrace.Engine(video);
+        if (frameStats)
+        {
+            // Flyleaf publishes compositor counters on its UI polling thread. This test process
+            // hosts one player and exits after the run. Production keeps polling disabled.
+            FlyleafLib.Engine.Config.UIRefresh = true;
+            engine.Stats = true;
+        }
         var trace = new DxgiTrace();
         var duration = video.Snapshot.Duration.TotalSeconds;
         var until = seconds ?? Math.Min(6, duration * .8);
@@ -105,6 +114,10 @@ public partial class App : Microsoft.UI.Xaml.Application
             $"Wall={wall.Elapsed.TotalSeconds:F2}s CPU={(process.TotalProcessorTime - cpu).TotalSeconds:F2}s peak={process.PeakWorkingSet64 / 1048576}MiB"));
         results.Add($"Source {engine.Video.Width}x{engine.Video.Height} fps={engine.Video.FPS}");
         results.Add($"Hardware decode={video.HardwareEnabled} HDR output={video.HdrActive} CPU frame misses={DxgiTrace.Missed(engine)}");
+        if (frameStats)
+            results.Add(engine.Video.FramesDisplayed > 0
+                ? $"Flyleaf DWM displayed={engine.Video.FramesDisplayed} dropped={engine.Video.FramesDropped}"
+                : "Flyleaf DWM statistics unavailable.");
         results.AddRange(trace.Describe());
     }
 }

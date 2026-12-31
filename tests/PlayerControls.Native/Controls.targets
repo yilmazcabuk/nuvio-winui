@@ -3,6 +3,8 @@
   <ItemGroup Condition="'$(MSBuildProjectName)' == 'Nuvio.Desktop'">
     <Compile Remove="App.xaml.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)*.cs" />
+    <Content Include="$(MSBuildThisFileDirectory)../Nuvio.Tests/Fixtures/resume.mp4"
+             Link="Fixtures/resume.mp4" CopyToOutputDirectory="PreserveNewest"/>
     <Page Include="$(MSBuildThisFileDirectory)DesignGallery.xaml" Link="DesignGallery.xaml" />
   </ItemGroup>
   <Target Name="RequireIsolatedPlayerCheck" BeforeTargets="PrepareForBuild"

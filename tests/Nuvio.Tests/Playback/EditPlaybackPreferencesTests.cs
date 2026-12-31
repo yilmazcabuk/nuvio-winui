@@ -68,6 +68,60 @@ public sealed class EditPlaybackPreferencesTests
     }
 
     [Fact]
+    public void ChangingEpisodesRespectsRoleAndDefaultBeforeStreamOrder()
+    {
+        var store = new Store();
+        var editor = new EditPlaybackPreferences(store);
+        var first = new PlaybackPreferences(editor, new(2, "show", "one", "Show", 1, 1));
+        var next = new PlaybackPreferences(editor, new(2, "show", "two", "Show", 1, 2));
+        first.AudioSelected(new(1, "Original", "eng"));
+        PlaybackTrack[] choices = [
+            new(1, "Original commentary", "eng"),
+            new(2, "Original", "eng") { Role = TrackRole.AudioDescription },
+            new(3, "Stereo", "eng"),
+            new(4, "Main", "en") { IsDefault = true }];
+        Assert.Equal(4, next.PreferredAudio(choices));
+        Assert.Equal(4, next.PreferredAudio(choices.Reverse().ToArray()));
+        Assert.Null(next.PreferredAudio(choices[..2]));
+        first.AudioSelected(choices[1]);
+        Assert.Equal(2, next.PreferredAudio(choices));
+        first.AudioSelected(choices[0]);
+        Assert.Equal(9, next.PreferredAudio([choices[3], new(9, "Director's commentary", "en")]));
+        Assert.Null(next.PreferredAudio(choices[1..]));
+    }
+
+    [Fact]
+    public void AutomaticLanguageNeverPrefersCommentaryOverMainAudio()
+    {
+        PlaybackTrack[] available = [
+            new(1, "English", "en") { Role = TrackRole.Commentary, IsDefault = true },
+            new(2, "Director Commentary", "eng"),
+            new(3, "Audio Description", "eng"),
+            new(4, "Stereo", "fr"),
+            new(5, "Main", "es") ];
+        Assert.Equal(5, EditPlaybackPreferences.AutomaticAudio(new("en", "none", "es"), "en", available));
+        Assert.Equal(4, EditPlaybackPreferences.AutomaticAudio(null, "en", available));
+        Assert.Equal(3, EditPlaybackPreferences.AutomaticAudio(null, "en", available[..3]));
+        Assert.Null(EditPlaybackPreferences.AutomaticAudio(null, "en", available[3..]));
+        Assert.Equal(7, EditPlaybackPreferences.AutomaticAudio(new("en", "none"), "en",
+            [.. available, new(6, "Original", "en"), new(7, "Main", "en") { IsDefault = true }]));
+    }
+
+    [Fact]
+    public void RestoringTheSecondLineSkipsUnsupportedTracksAndKeepsAccessibilityChoices()
+    {
+        var edit = new EditPlaybackPreferences(new Store());
+        edit.SelectInternalSubtitle("show", new(3, "English SDH", "eng"), secondary: true);
+        PlaybackTrack[] tracks = [
+            new(3, "English SDH", "eng") { SupportsSecondLine = false },
+            new(4, "English", "en"),
+            new(5, "English", "en") { Role = TrackRole.HearingImpaired } ];
+        Assert.True(edit.TryResolveSubtitle("show", tracks, out var selected, secondary: true));
+        Assert.Equal(5, selected);
+        Assert.False(edit.TryResolveSubtitle("show", tracks[..2], out _, secondary: true));
+    }
+
+    [Fact]
     public void SidecarsRequireAVisibleMatchingFileAndNeverPersistArbitraryPaths()
     {
         var edit = new EditPlaybackPreferences(new Store());

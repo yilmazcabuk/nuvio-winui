@@ -133,11 +133,11 @@
                 <StackPanel x:Name="Browser" Padding="12,8,12,12" Spacing="4">
                     <TextBlock x:Name="Hint" Visibility="Collapsed" Style="{StaticResource SecondaryBody}"
                                AutomationProperties.AutomationId="SubtitleHint" AutomationProperties.LiveSetting="Polite" Margin="8,4"/>
-                    <StackPanel x:Name="Rows" Spacing="2"/>
                     <TextBlock x:Name="Status" Visibility="Collapsed" Style="{StaticResource EmptyDescription}" Margin="12,22"
                                AutomationProperties.AutomationId="SubtitleStatus" AutomationProperties.LiveSetting="Polite"/>
                     <Button x:Name="Retry" Visibility="Collapsed" Style="{StaticResource ToolButton}" Margin="6,0"
                             Content="{loc:Label Key=ActionRetry}" Click="RetryClicked" AutomationProperties.AutomationId="SubtitleRetry"/>
+                    <StackPanel x:Name="Rows" Spacing="2"/>
                 </StackPanel>
                 <Border x:Name="Editor" Visibility="Collapsed" Padding="20,14,20,20"/>
             </StackPanel>

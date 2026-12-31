@@ -737,4 +737,9 @@
   <data name="SettingsDetailsCompactHint" xml:space="preserve"><value>Lihat lebih banyak episode</value></data>
   <data name="SettingsDetailsLayoutHint" xml:space="preserve"><value>Berlaku untuk halaman film dan serial.</value></data>
   <data name="WindowsTaskbarPreview" xml:space="preserve"><value>Pratinjau bilah tugas</value></data>
+  <data name="WindowsSubtitleOpenFailed" xml:space="preserve"><value>Tidak dapat membuka subtitel ini. Coba lagi atau pilih trek lain.</value></data>
+  <data name="WindowsSubtitleOpening" xml:space="preserve"><value>Membuka subtitel…</value></data>
+  <data name="WindowsSeeking" xml:space="preserve"><value>Mencari posisi…</value></data>
+  <data name="WindowsPlaybackInfo" xml:space="preserve"><value>Informasi pemutaran</value></data>
+  <data name="PartySyncingPlayback" xml:space="preserve"><value>Menyinkronkan pemutaran…</value></data>
 </root>

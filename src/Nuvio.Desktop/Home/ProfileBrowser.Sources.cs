@@ -13,6 +13,8 @@ internal sealed partial class ProfileBrowser
 {
     private sealed record PlayerContext(DetailsView Details, PlaybackSources Sources);
     private SuspendedParty? suspendedParty;
+    // Only live while a replacement source is being chosen, including room episode changes.
+    private PlaybackTransition? pendingReplacement;
 
     private void SuspendParty(PlayerView player)
     {
@@ -30,6 +32,7 @@ internal sealed partial class ProfileBrowser
 
     private void DiscardSuspendedParty()
     {
+        pendingReplacement = null;
         if (TakeSuspendedParty() is not { } seat) return;
         sources?.ReleaseRoomEpisode(ended: seat.Session.Snapshot == null);
         seat.Panel.Detach();
@@ -62,6 +65,7 @@ internal sealed partial class ProfileBrowser
         {
             if (player != null)
             {
+                pendingReplacement = playback?.CaptureTransition() ?? pendingReplacement;
                 if (suspendedParty == null) SuspendParty(player);
                 await ClosePlayerAsync();
                 if (cancelled) return;
@@ -83,6 +87,7 @@ internal sealed partial class ProfileBrowser
 
     private async Task ReplaceSourceAsync(PlaybackRequest request, StreamPlan? plan, PlayerContext? context, bool next = false)
     {
+        request = request.Continuing(playback?.CaptureTransition());
         PartyPreview? invitation = null;
         if (CurrentPage is PlayerView player)
         {
@@ -109,6 +114,7 @@ internal sealed partial class ProfileBrowser
             if (playback != host || !await ConfigureAsync(forPlayback: true) || cancelled) return;
             var player = CurrentPage as PlayerView;
             var invitation = player?.PendingPartyPreview;
+            pendingReplacement = host.CaptureTransition();
             if (player != null) SuspendParty(player);
             await ClosePlayerAsync();
             if (cancelled) return;

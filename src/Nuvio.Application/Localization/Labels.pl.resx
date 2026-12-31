@@ -743,4 +743,9 @@
   <data name="SettingsDetailsCompactHint" xml:space="preserve"><value>Pokaż więcej odcinków</value></data>
   <data name="SettingsDetailsLayoutHint" xml:space="preserve"><value>Dotyczy stron filmów i seriali.</value></data>
   <data name="WindowsTaskbarPreview" xml:space="preserve"><value>Podgląd paska zadań</value></data>
+  <data name="WindowsSubtitleOpenFailed" xml:space="preserve"><value>Nie można otworzyć napisów. Spróbuj ponownie lub wybierz inną ścieżkę.</value></data>
+  <data name="WindowsSubtitleOpening" xml:space="preserve"><value>Otwieranie napisów…</value></data>
+  <data name="WindowsSeeking" xml:space="preserve"><value>Przewijanie…</value></data>
+  <data name="WindowsPlaybackInfo" xml:space="preserve"><value>Informacje o odtwarzaniu</value></data>
+  <data name="PartySyncingPlayback" xml:space="preserve"><value>Synchronizacja odtwarzania…</value></data>
 </root>

@@ -27,6 +27,8 @@ public sealed partial class FlyleafPlayer : IVideoPlayer, IVideoSurface, IPlayba
     private SeekResult? lastSeek;
     private int? seeking;
     private long? pendingSeek;
+    private long confirmedTicks;
+    private long? rejectedTicks;
     private double volume;
     private string? error;
     private readonly TimeSpan start;
@@ -62,15 +64,25 @@ public sealed partial class FlyleafPlayer : IVideoPlayer, IVideoSurface, IPlayba
             {
                 if (engine is not { } p || !ready || closing)
                     return new(start, default, false, paused, false, volume, error);
-                var ended = p.Status == Status.Ended;
+                var seekingNow = pendingSeek.HasValue || seeking.HasValue;
+                // CurTime jumps as soon as a seek is queued. A rejected seek can also leave
+                // that clock unchanged until the next frame. Never present either as playback.
+                var ticks = Math.Max(0, p.CurTime);
+                if (!seekingNow && ticks != rejectedTicks)
+                {
+                    rejectedTicks = null;
+                    confirmedTicks = ticks;
+                }
+                var ended = p.Status == Status.Ended && !seekingNow && !rejectedTicks.HasValue;
                 var failure = error ?? (p.Status == Status.Failed || !string.IsNullOrEmpty(p.LastError)
                     ? "Playback was interrupted. Try another source." : null);
-                return new(TimeSpan.FromTicks(Math.Max(0, p.CurTime)), TimeSpan.FromTicks(Math.Max(0, p.Duration)),
+                return new(TimeSpan.FromTicks(confirmedTicks), TimeSpan.FromTicks(Math.Max(0, p.Duration)),
                     true, ended || p.Status == Status.Paused, ended, volume, failure)
                 {
                     AudioLanguage = audioLanguage, HasUserSeek = userSeek,
                     IsSeekable = seekable == true, LastSeek = lastSeek,
-                    IsBuffering = buffering || pendingSeek.HasValue || seeking.HasValue
+                    IsSeeking = seekingNow,
+                    IsBuffering = buffering || seekingNow
                 };
             }
         }
@@ -116,21 +128,23 @@ public sealed partial class FlyleafPlayer : IVideoPlayer, IVideoSurface, IPlayba
 
     private void OnSeek(object? sender, FlyleafSeekResult result)
     {
-        if (result.Cancelled) return;
         lock (gate)
         {
             if (closing) return;
-            if (seeking is { } target && (target == result.Milliseconds || result.Milliseconds < 0))
+            if (seeking is { } target && (target == result.Milliseconds || result.Milliseconds < 0 && !result.Cancelled))
             {
-                bool success = result.Milliseconds >= 0;
+                bool success = !result.Cancelled && result.Milliseconds >= 0;
                 lastSeek = new((lastSeek?.Sequence ?? 0) + 1, TimeSpan.FromMilliseconds(target), success);
                 seeking = null;
                 if (success)
                 {
+                    rejectedTicks = null;
                     userSeek = true;
                     lastFrame = -1;
                 }
+                else rejectedTicks = engine?.CurTime;
             }
+            if (result.Cancelled) return;
             ready = true;
             if (!paused) Post(p => { if (p.Status == Status.Paused) p.Play(); });
         }

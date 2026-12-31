@@ -737,4 +737,9 @@
   <data name="SettingsDetailsCompactHint" xml:space="preserve"><value>より多くのエピソードを表示</value></data>
   <data name="SettingsDetailsLayoutHint" xml:space="preserve"><value>映画とシリーズのページに適用されます。</value></data>
   <data name="WindowsTaskbarPreview" xml:space="preserve"><value>タスクバーのプレビュー</value></data>
+  <data name="WindowsSubtitleOpenFailed" xml:space="preserve"><value>字幕を開けませんでした。もう一度試すか、別のトラックを選んでください。</value></data>
+  <data name="WindowsSubtitleOpening" xml:space="preserve"><value>字幕を開いています…</value></data>
+  <data name="WindowsSeeking" xml:space="preserve"><value>シーク中…</value></data>
+  <data name="WindowsPlaybackInfo" xml:space="preserve"><value>再生情報</value></data>
+  <data name="PartySyncingPlayback" xml:space="preserve"><value>再生を同期中…</value></data>
 </root>

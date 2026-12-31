@@ -739,4 +739,9 @@
   <data name="SettingsDetailsCompactHint" xml:space="preserve"><value>மேலும் அத்தியாயங்களைக் காட்டு</value></data>
   <data name="SettingsDetailsLayoutHint" xml:space="preserve"><value>திரைப்படங்கள் மற்றும் தொடர்களின் பக்கங்களுக்குப் பொருந்தும்.</value></data>
   <data name="WindowsTaskbarPreview" xml:space="preserve"><value>பணிப்பட்டியின் முன்னோட்டம்</value></data>
+  <data name="WindowsSubtitleOpenFailed" xml:space="preserve"><value>வசனங்களைத் திறக்க முடியவில்லை. மீண்டும் முயலவும் அல்லது வேறு தடத்தைத் தேர்வு செய்யவும்.</value></data>
+  <data name="WindowsSubtitleOpening" xml:space="preserve"><value>வசனங்கள் திறக்கப்படுகின்றன…</value></data>
+  <data name="WindowsSeeking" xml:space="preserve"><value>நிலையைத் தேடுகிறது…</value></data>
+  <data name="WindowsPlaybackInfo" xml:space="preserve"><value>பின்னணி தகவல்</value></data>
+  <data name="PartySyncingPlayback" xml:space="preserve"><value>பின்னணி ஒத்திசைக்கப்படுகிறது…</value></data>
 </root>

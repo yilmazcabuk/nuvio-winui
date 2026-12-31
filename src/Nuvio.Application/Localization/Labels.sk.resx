@@ -741,4 +741,9 @@
   <data name="SettingsDetailsCompactHint" xml:space="preserve"><value>Zobraziť viac epizód</value></data>
   <data name="SettingsDetailsLayoutHint" xml:space="preserve"><value>Platí pre stránky filmov a seriálov.</value></data>
   <data name="WindowsTaskbarPreview" xml:space="preserve"><value>Ukážka panela úloh</value></data>
+  <data name="WindowsSubtitleOpenFailed" xml:space="preserve"><value>Titulky sa nepodarilo otvoriť. Skúste to znova alebo vyberte inú stopu.</value></data>
+  <data name="WindowsSubtitleOpening" xml:space="preserve"><value>Otváranie titulkov…</value></data>
+  <data name="WindowsSeeking" xml:space="preserve"><value>Pretáčanie…</value></data>
+  <data name="WindowsPlaybackInfo" xml:space="preserve"><value>Informácie o prehrávaní</value></data>
+  <data name="PartySyncingPlayback" xml:space="preserve"><value>Synchronizácia prehrávania…</value></data>
 </root>

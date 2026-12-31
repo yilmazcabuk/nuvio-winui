@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
+using Nuvio.Application.Accounts;
 using Nuvio.Application.Library;
 using Nuvio.Application.Localization;
 using Nuvio.Application.Party;
@@ -128,6 +129,51 @@ internal sealed partial class ProfileBrowser
         var session = initial.CurrentParty!;
         var panel = ((Border)initial.FindName("PartyContent")).Child;
         var originalSeat = session.Snapshot!.MemberId;
+        var play = (Button)initial.FindName("PlayPause");
+        var seek = (Slider)initial.FindName("SeekSlider");
+        var mute = (Button)initial.FindName("Mute");
+        var jumps = new[] { "Rewind", "Forward", "Chapters" }.Select(name => (Button)initial.FindName(name)).ToArray();
+        await UntilAsync(() => !play.IsEnabled && seek.Value == 42 && !busy);
+        check(!seek.IsEnabled && jumps.All(button => !button.IsEnabled) && mute.IsEnabled &&
+            AutomationProperties.GetHelpText(play) == UiStrings.Current[LabelKey.PartyHostOnlyNote],
+            "A guest in a host-only room has disabled transport with an explanation and keeps local audio control");
+        fixture.Media.SetVolume(26);
+        invoke(mute);
+        await UntilAsync(() => fixture.Media.Snapshot.Volume == 0);
+        check(fixture.Media.Snapshot.Volume == 0 && initial.LastAudibleVolume == 26,
+            "Host-only playback still lets a guest mute local audio");
+        var seeks = fixture.Media.Seeks;
+        // Simulate a queued slider change delivered after permission was revoked.
+        seek.Value = 73;
+        await UntilAsync(() => seek.Value == 42);
+        var track = (Grid)initial.FindName("SeekTrack");
+        var played = (Border)initial.FindName("Played");
+        check(fixture.Media.Snapshot.IsPaused && fixture.Media.Seeks == seeks && fixture.PlaybackWrites == 0 &&
+            Math.Abs(played.Width - track.ActualWidth * .42) < 1,
+            "A denied paused seek restores the confirmed thumb and fill without seeking or sending a room command");
+
+        fixture.Host = true;
+        await session.RefreshAsync();
+        await UntilAsync(() => play.IsEnabled && seek.IsEnabled);
+        check(jumps.All(button => button.IsEnabled) && session.CanControl,
+            "Promotion enables transport even when the paused media has not changed");
+        fixture.Offline = true;
+        try { await session.RefreshAsync(); }
+        catch (PartyException) when (!session.Connected) { }
+        await UntilAsync(() => !play.IsEnabled && !seek.IsEnabled);
+        check(!session.CanControl && mute.IsEnabled && session.Snapshot?.MemberId == originalSeat,
+            "Losing contact disables even the host's transport and keeps the seat and local mute");
+        fixture.Offline = false;
+        await session.RefreshAsync();
+        await UntilAsync(() => play.IsEnabled && seek.IsEnabled);
+        check(session.CanControl && fixture.Media.Snapshot.Volume == 0,
+            "Reconnecting restores the host's controls without unmuting");
+        seek.Value = 91;
+        fixture.Host = false;
+        await session.RefreshAsync();
+        await UntilAsync(() => !play.IsEnabled && !seek.IsEnabled && seek.Value == 42);
+        check(fixture.Media.Seeks == seeks && fixture.PlaybackWrites == 0 && session.Snapshot?.MemberId == originalSeat,
+            "Transferring host cancels a pending scrub and restores the room position without a stale command");
         fixture.Finish();
         await UntilAsync(() => ((TextBlock)initial.FindName("LoadingLabel")).Text == UiStrings.Current[LabelKey.PartyWaitHost]);
         check(CurrentPage == initial && !((Button)initial.FindName("Next")).IsEnabled && fixture.Leaves == 2,
@@ -161,6 +207,8 @@ internal sealed partial class ProfileBrowser
             fixture.Media.Snapshot.IsPaused && fixture.Media.Snapshot.Position == TimeSpan.Zero &&
             ((Border)fourth.FindName("PartyContent")).Child == panel && fixture.Joins == 3 && fixture.Leaves == 2,
             "The guest's selected source opens paused at zero without another join or another seat");
+        check(fixture.Media.Snapshot.Volume == 0 && fourth.LastAudibleVolume == 26,
+            "A guest keeps mute and the prior audio level through superseded episodes and a failed source");
 
         fixture.Host = true;
         await session.RefreshAsync();
@@ -210,6 +258,48 @@ internal sealed partial class ProfileBrowser
             "Leaving a downloaded episode's source picker releases its seat and returns to Details");
         ShowFeed();
 
+        // Exercise the full solo route. Changing provider briefly returns to Streams and
+        // the durable history already treats 92% as watched with no resume position.
+        fixture.MoveTo(2);
+        Inspect(invitation.Media!.CatalogEntry(), selected: new("guest-episode", 1, 2, "Second"));
+        await UntilAsync(() => !busy && sources?.FindName("AutoPlay") is Button { Visibility: Visibility.Visible });
+        var originalSources = sources!;
+        invoke((Button)originalSources.FindName("AutoPlay"));
+        await UntilAsync(() => !busy && CurrentPage is PlayerView);
+        var solo = (PlayerView)CurrentPage!;
+        var at = TimeSpan.FromSeconds(138);
+        fixture.Media.Snapshot = fixture.Media.Snapshot with
+        {
+            IsReady = true, IsPaused = true, Position = at, Duration = TimeSpan.FromSeconds(150), Volume = 26
+        };
+        await UntilAsync(() => ((Slider)solo.FindName("SeekSlider")).Value == 138);
+        invoke((Button)solo.FindName("Mute"));
+        await UntilAsync(() => fixture.Media.Snapshot.Volume == 0);
+        var options = (StackPanel)solo.FindName("PanelRows");
+        Button? ActionRow(LabelKey key) => options.Children.OfType<Button>().FirstOrDefault(button =>
+            AutomationProperties.GetName(button) == UiStrings.Current[key]);
+        invoke((Button)solo.FindName("PlayerSettings"));
+        await UntilAsync(() => ActionRow(LabelKey.ComposePlayerSources) != null);
+        invoke(ActionRow(LabelKey.ComposePlayerSources)!);
+        await UntilAsync(() => ActionRow(LabelKey.WindowsAnotherProvider) != null);
+        invoke(ActionRow(LabelKey.WindowsAnotherProvider)!);
+        ProviderDialog? Provider() => VisualTreeHelper.GetOpenPopupsForXamlRoot(screen.XamlRoot)
+            .Select(popup => popup.Child).OfType<ProviderDialog>().FirstOrDefault(dialog => dialog.IsLoaded);
+        await UntilAsync(() => Provider() != null);
+        invoke((Button)Provider()!.FindName("Refresh"));
+        await UntilAsync(() => !busy && sources != originalSources && CurrentPage == sources &&
+            sources?.FindName("AutoPlay") is Button { Visibility: Visibility.Visible });
+        fixture.ExpectedStart = at;
+        invoke((Button)sources!.FindName("AutoPlay"));
+        await UntilAsync(() => !busy && CurrentPage is PlayerView);
+        fixture.Ready();
+        check(CurrentPage is PlayerView replacement && replacement != solo && replacement.LastAudibleVolume == 26 &&
+            fixture.Media.Snapshot is { IsPaused: true, Volume: 0 } restored && restored.Position == at,
+            "Another provider restores a paused, muted solo source at 92% through the full Streams picker");
+        ReturnFromPlayback();
+        await UntilAsync(() => !busy && CurrentPage == sources);
+        ShowFeed();
+
         static async Task UntilAsync(Func<bool> ready, [System.Runtime.CompilerServices.CallerArgumentExpression("ready")] string? expression = null)
         {
             for (int i = 0; i < 160 && !ready(); ++i) await Task.Delay(25);
@@ -225,8 +315,9 @@ internal sealed partial class ProfileBrowser
         private readonly PartyMember guest = new(Guid.NewGuid(), "Guest");
         private PartyMedia title = new("series", "fixture-show", "series", "Northern Lights · S01E02", 1, 2);
         private readonly Guid room = Guid.NewGuid();
-        public int Previews, Joins, Leaves, Advances;
-        public bool Opened, HasEpisode, Host, FailOpening;
+        public int Previews, Joins, Leaves, Advances, PlaybackWrites;
+        public bool Opened, HasEpisode, Host, FailOpening, Offline;
+        public TimeSpan ExpectedStart;
         public string? StreamId;
         public MediaFixture Media { get; } = new();
         public bool PartiesEnabled => true;
@@ -238,14 +329,18 @@ internal sealed partial class ProfileBrowser
 
         public IVideoPlayer Create(string source, TimeSpan start, string? originalLanguage)
         {
-            if (source != "https://guest.invalid/video" || start != TimeSpan.Zero) throw new InvalidOperationException();
+            if (source != "https://guest.invalid/video" || start != ExpectedStart)
+                throw new InvalidOperationException($"Expected start {ExpectedStart}, received {start}.");
             if (FailOpening)
             {
                 FailOpening = false;
                 throw new IOException("Fixture decoder failed before player attachment.");
             }
             Opened = true;
-            Media.Snapshot = Media.Snapshot with { Position = start, IsReady = false, IsEnded = false };
+            Media.Snapshot = Media.Snapshot with
+            {
+                Position = start, IsReady = false, IsPaused = false, IsEnded = false, Volume = 100
+            };
             return Media;
         }
 
@@ -258,6 +353,8 @@ internal sealed partial class ProfileBrowser
 
         public Task<PartySnapshot> UpdateRoomAsync(RoomRequest request, CancellationToken ct)
         {
+            if (Offline && request.Action == RoomAction.Heartbeat) throw new AccountException("Simulated disconnect");
+            if (request.Action == RoomAction.ChangePlayback) PlaybackWrites++;
             if (request.Action == RoomAction.Join) Joins++;
             if (request.Action == RoomAction.Leave) Leaves++;
             if (request.Action == RoomAction.AdvanceEpisode)

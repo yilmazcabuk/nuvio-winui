@@ -739,4 +739,9 @@
   <data name="SettingsDetailsCompactHint" xml:space="preserve"><value>Вижте повече епизоди</value></data>
   <data name="SettingsDetailsLayoutHint" xml:space="preserve"><value>Важи за страниците на филми и сериали.</value></data>
   <data name="WindowsTaskbarPreview" xml:space="preserve"><value>Преглед на лентата на задачите</value></data>
+  <data name="WindowsSubtitleOpenFailed" xml:space="preserve"><value>Субтитрите не се отвориха. Опитайте пак или изберете други.</value></data>
+  <data name="WindowsSubtitleOpening" xml:space="preserve"><value>Отваряне на субтитри…</value></data>
+  <data name="WindowsSeeking" xml:space="preserve"><value>Превъртане…</value></data>
+  <data name="WindowsPlaybackInfo" xml:space="preserve"><value>Информация за възпроизвеждането</value></data>
+  <data name="PartySyncingPlayback" xml:space="preserve"><value>Синхронизиране на възпроизвеждането…</value></data>
 </root>

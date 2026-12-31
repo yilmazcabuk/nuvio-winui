@@ -741,4 +741,9 @@
   <data name="SettingsDetailsCompactHint" xml:space="preserve"><value>Prikaži više epizoda</value></data>
   <data name="SettingsDetailsLayoutHint" xml:space="preserve"><value>Primjenjuje se na stranice filmova i serija.</value></data>
   <data name="WindowsTaskbarPreview" xml:space="preserve"><value>Pretpregled programske trake</value></data>
+  <data name="WindowsSubtitleOpenFailed" xml:space="preserve"><value>Titlovi se ne mogu otvoriti. Pokušajte ponovno ili odaberite drugi zapis.</value></data>
+  <data name="WindowsSubtitleOpening" xml:space="preserve"><value>Otvaranje titlova…</value></data>
+  <data name="WindowsSeeking" xml:space="preserve"><value>Premotavanje…</value></data>
+  <data name="WindowsPlaybackInfo" xml:space="preserve"><value>Podaci o reprodukciji</value></data>
+  <data name="PartySyncingPlayback" xml:space="preserve"><value>Sinkronizacija reprodukcije…</value></data>
 </root>

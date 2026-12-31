@@ -741,4 +741,9 @@
   <data name="SettingsDetailsCompactHint" xml:space="preserve"><value>Ver más episodios</value></data>
   <data name="SettingsDetailsLayoutHint" xml:space="preserve"><value>Se aplica a las páginas de películas y series.</value></data>
   <data name="WindowsTaskbarPreview" xml:space="preserve"><value>Vista previa de la barra de tareas</value></data>
+  <data name="WindowsSubtitleOpenFailed" xml:space="preserve"><value>No se pudieron abrir los subtítulos. Vuelve a intentarlo o elige otra pista.</value></data>
+  <data name="WindowsSubtitleOpening" xml:space="preserve"><value>Abriendo subtítulos…</value></data>
+  <data name="WindowsSeeking" xml:space="preserve"><value>Buscando posición…</value></data>
+  <data name="WindowsPlaybackInfo" xml:space="preserve"><value>Información de reproducción</value></data>
+  <data name="PartySyncingPlayback" xml:space="preserve"><value>Sincronizando la reproducción…</value></data>
 </root>

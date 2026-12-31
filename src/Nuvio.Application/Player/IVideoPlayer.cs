@@ -20,6 +20,10 @@ public readonly record struct PlaybackSnapshot(
 
     public bool IsSeekable { get; init; } = true;
     public bool IsBuffering { get; init; }
+    public bool IsSeeking { get; init; }
+    // Some decoders publish the requested position before presenting its frame.
+    public bool CanReportProgress => IsReady && Error == null && !IsSeeking && !IsBuffering &&
+        (LastSeek is not { Succeeded: false } rejected || rejected.Target != Position);
     public bool CanSeek => IsSeekable && IsReady && !IsEnded && Error == null && Duration > TimeSpan.Zero;
     public SeekResult? LastSeek { get; init; }
 }

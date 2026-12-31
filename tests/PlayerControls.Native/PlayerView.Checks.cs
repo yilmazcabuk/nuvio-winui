@@ -342,11 +342,11 @@ public sealed partial class PlayerView
         Focus(FocusState.Programmatic);
         long now = Environment.TickCount64;
         RefreshOverlays(media.Snapshot, now);
-        RefreshOverlays(media.Snapshot, now + 4000);
+        RefreshOverlays(media.Snapshot with { Position = TimeSpan.FromSeconds(44) }, now + 4000);
         bool guideVisible = Guide.Visibility == Visibility.Visible;
-        RefreshOverlays(media.Snapshot, now + 5500);
+        RefreshOverlays(media.Snapshot with { Position = TimeSpan.FromSeconds(45.5) }, now + 5500);
         bool guideEnded = Guide.Visibility == Visibility.Collapsed;
-        RefreshOverlays(media.Snapshot, now + 9000);
+        RefreshOverlays(media.Snapshot with { Position = TimeSpan.FromSeconds(49) }, now + 9000);
         bool skipVisible = SkipPrompt.Visibility == Visibility.Visible && SkipProgress.Visibility == Visibility.Collapsed;
         DesignGallery.CheckHovers(SkipPrompt, "Skip prompt with reduced motion", Check);
         media.SetPaused(true);
@@ -488,6 +488,7 @@ public sealed partial class PlayerView
         Check(media.Snapshot.Position.TotalSeconds == 95 && menu && !MenuOpen, "Controller shoulder, menu and back");
 
         EnableChangeSource(() => { });
+        await CheckPlayerUpdatesAsync(media, Check);
         foreach (var width in new[] { 767, 768, 1023, 1024, 1439, 1440 })
         {
             Width = width;
@@ -613,7 +614,8 @@ public sealed partial class PlayerView
             Focus(FocusState.Programmatic);
             _overlay.Hover = false;
             Reveal();
-            if (hidden) RefreshOverlays(media.Snapshot, Environment.TickCount64 + 4000);
+            if (hidden) RefreshOverlays(media.Snapshot with { Position = media.Snapshot.Position + TimeSpan.FromSeconds(4) },
+                Environment.TickCount64 + 4000);
             if (Chrome.IsHitTestVisible == hidden) throw new InvalidOperationException("Incorrect initial control visibility.");
             var before = media.Snapshot;
             media.Snapshot = before with { Error = "Fixture failure" };

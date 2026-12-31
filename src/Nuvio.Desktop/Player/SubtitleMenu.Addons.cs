@@ -22,6 +22,8 @@ public sealed partial class SubtitleMenu
         request?.Cancel();
         request = null;
         appendPage = null;
+        opening = false;
+        retryPrimary = null;
     }
 
     private void RefreshAddons(object sender, RoutedEventArgs args) => LoadAddons(refresh: true);
@@ -57,8 +59,9 @@ public sealed partial class SubtitleMenu
         appendPage = null;
         if (download != null)
         {
-            ShowStatus(downloadFailed ? LabelKey.UpdatesDownloadFailed : LabelKey.PlayerExternalDownloadingSubtitles);
-            Retry.Visibility = Visible(downloadFailed);
+            ShowStatus(downloadFailed ? LabelKey.UpdatesDownloadFailed : retryPrimary != null ? LabelKey.WindowsSubtitleOpenFailed
+                : opening ? LabelKey.WindowsSubtitleOpening : LabelKey.PlayerExternalDownloadingSubtitles);
+            Retry.Visibility = Visible(downloadFailed || retryPrimary != null);
             return;
         }
         if (results == null)
@@ -135,6 +138,7 @@ public sealed partial class SubtitleMenu
     private void RetryClicked(object sender, RoutedEventArgs args)
     {
         if (download != null) Download(download);
+        else if (retryPrimary != null) OpenPrimary(retryPrimary);
         else LoadAddons(refresh: true);
     }
 
@@ -157,13 +161,12 @@ public sealed partial class SubtitleMenu
         {
             var path = await addons.DownloadAsync(choice, current.Token);
             if (current.IsCancellationRequested) return;
-            controls.LoadSubtitle(path, secondary);
+            LoadFile(path, secondary);
             if (secondary)
             {
                 ShowTracks();
                 TracksTab.Focus(FocusState.Programmatic);
             }
-            else close();
         }
         catch (OperationCanceledException) when (current.IsCancellationRequested) { }
         catch (StreamDiscoveryException)
