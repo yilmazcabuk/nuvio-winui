@@ -68,7 +68,9 @@ public sealed partial class PlayerView
         bool waitingForHost = state.IsEnded && party?.Snapshot is { IsHost: false, Party.Media.MetaType: "series" };
         bool joining = PendingPartyPreview != null && state.IsReady;
         _wait.Update(state, now, joining || waitingForHost);
-        if (party?.Snapshot != null && (syncing != party.Synchronizing || displayedWait != _wait.Kind))
+        // A host handoff can change next-episode permission between party panel refreshes.
+        if (party?.Snapshot != null && (syncing != party.Synchronizing || displayedWait != _wait.Kind ||
+            Next.IsEnabled != CanPlayNext))
             UpdatePartyStatus();
         bool loading = _wait.Kind != PlaybackDelayKind.None || joining || waitingForHost;
         bool offer = _wait.OfferRecovery && !_locked && !MenuOpen && (RetryRequested != null || _changeSource != null);
