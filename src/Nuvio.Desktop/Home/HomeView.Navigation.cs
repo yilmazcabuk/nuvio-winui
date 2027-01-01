@@ -191,7 +191,7 @@ public sealed partial class HomeView
     {
         // Let the artwork fade out under both rows as the feed passes behind the header.
         var opacity = HeaderShade.Visibility == Visibility.Visible ? Math.Clamp(Feed.VerticalOffset / HeaderHeight, 0, 1) : 1;
-        HeaderSurface.Opacity = UsesSidebar ? 0 : opacity;
+        HeaderSurface.Opacity = UsesSidebar || active != HomeTab ? 0 : opacity;
         HeaderShade.Opacity = 1 - opacity;
     }
 }

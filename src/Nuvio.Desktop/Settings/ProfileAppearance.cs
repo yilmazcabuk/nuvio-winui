@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 using Nuvio.Domain.Settings;
+using Nuvio.Windows.Artwork;
 using global::Windows.UI;
 using global::Windows.UI.ViewManagement;
 
@@ -31,6 +32,21 @@ internal static class ProfileAppearance
 
     private static int? artwork;
     private static Storyboard? accentFade;
+    internal static AmbientSettings Ambient { get; private set; } = new();
+    internal static event Action? AmbientChanged;
+    private static ProfileTheme ambientTheme = ProfileTheme.White;
+
+    // Secondary pages without a cover use the current profile's color. White needs
+    // a chromatic fallback so it doesn't illuminate the whole page in gray.
+    internal static ArtworkPalette AmbientPalette
+    {
+        get
+        {
+            var color = Swatch(ambientTheme);
+            var rgb = color.R << 16 | color.G << 8 | color.B;
+            return new(ambientTheme == ProfileTheme.White ? 0x7561CA : rgb, 0x376FAB);
+        }
+    }
 
     public static void Reset()
     {
@@ -47,6 +63,7 @@ internal static class ProfileAppearance
 
     private static void ApplyArtworkAccent(bool animate = false)
     {
+        UpdateMenuSurface();
         // The backdrop tints are deliberately dark. Mix with white for the smaller controls,
         // retaining the sampled hue and a readable foreground even for deep blues.
         var accent = Brush("Accent").Color;
@@ -82,8 +99,26 @@ internal static class ProfileAppearance
         accentFade.Begin();
     }
 
+    // Keep native flyouts opaque so artwork behind them cannot reduce label contrast.
+    private static void UpdateMenuSurface(bool contrast = false)
+    {
+        var stops = ((RadialGradientBrush)App.Current.Resources["MenuSurface"]).GradientStops;
+        var surface = Brush("ElevatedSurface").Color;
+        var tint = ColorOf(artwork ?? AmbientPalette.Primary);
+        var strength = !contrast && Ambient.Enabled && Ambient.Other ? Ambient.Intensity * .0015 : 0;
+        byte Mix(byte from, byte to) => (byte)Math.Round(from + (to - from) * strength);
+        stops[0].Color = Color.FromArgb(255, Mix(surface.R, tint.R), Mix(surface.G, tint.G), Mix(surface.B, tint.B));
+        stops[1].Color = surface;
+    }
+
     public static Color Apply(ProfileSettings settings)
     {
+        if (Ambient != settings.Ambient || ambientTheme != settings.ColorTheme)
+        {
+            Ambient = settings.Ambient;
+            ambientTheme = settings.ColorTheme;
+            AmbientChanged?.Invoke();
+        }
         if (Contrast.HighContrast)
             return ApplyContrast(DesktopMotion.SystemSettings.UIElementColor);
 
@@ -121,6 +156,7 @@ internal static class ProfileAppearance
             var color = read(role);
             foreach (var name in names) Set(name, color);
         }
+        UpdateMenuSurface(contrast: true);
         return Brush("Surface").Color;
     }
 

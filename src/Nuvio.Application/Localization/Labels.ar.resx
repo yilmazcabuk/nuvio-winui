@@ -742,4 +742,11 @@
   <data name="WindowsUpdates" xml:space="preserve"><value>التحديثات</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>قناة التحديثات والتحقق التلقائي</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>سطح المكتب وقائمة ابدأ</value></data>
+  <data name="AmbientMode" xml:space="preserve"><value>الإضاءة المحيطية</value></data>
+  <data name="AmbientIntensity" xml:space="preserve"><value>الشدة</value></data>
+  <data name="AmbientGentleMotion" xml:space="preserve"><value>حركة خفيفة</value></data>
+  <data name="AmbientApplyTo" xml:space="preserve"><value>تطبيق على</value></data>
+  <data name="AmbientPlayer" xml:space="preserve"><value>المشغّل</value></data>
+  <data name="AmbientBrowse" xml:space="preserve"><value>الاستكشاف والمكتبة</value></data>
+  <data name="AmbientOther" xml:space="preserve"><value>القوائم والملفات الشخصية</value></data>
 </root>

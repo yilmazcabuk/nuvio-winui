@@ -25,7 +25,8 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
     private readonly SolidColorBrush scrim = (SolidColorBrush)App.Current.Resources["BackdropScrim"];
     private long colorCallback;
     private int backdropVersion;
-    internal int? BackdropAccent { get; private set; }
+    internal ArtworkPalette? BackdropPalette { get; private set; }
+    internal int? BackdropAccent => BackdropPalette?.Primary;
     internal event Action? BackdropAccentChanged;
     private string metadata = "";
     private bool _expanded;
@@ -55,11 +56,8 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         ApplyLayoutPreset();
         if (entry.Title.CatalogType() == "series") TrackEpisodeHover();
         Backdrop.PictureChanged += RevealBackdrop;
-        if (CanReadDetails)
-        {
-            UpdateSupplementGradient(false);
-            Backdrop.PictureChanged += UpdateSupplementGradient;
-        }
+        UpdateBackdrop(false);
+        Backdrop.PictureChanged += UpdateBackdrop;
         TitleArtwork.LoadWith(this);
         TitleArtwork.PictureChanged += _ => UpdateArtworkVisibility();
         Synopsis.IsTextTrimmedChanged += (_, _) => RefreshExpandButton();
@@ -118,18 +116,17 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         return landscape.TitleLogo ?? new LandscapeArtwork(preview.Background, preview.Poster).TitleLogo;
     }
 
-    private async void UpdateSupplementGradient(bool ready)
+    private async void UpdateBackdrop(bool ready)
     {
         // A metadata refresh can replace the backdrop while its thumbnail is being sampled.
         var version = ++backdropVersion;
         var palette = ready ? await Backdrop.SamplePaletteAsync() : null;
         if (version != backdropVersion) return;
 
-        BackdropAccent = palette?.Primary;
+        BackdropPalette = palette;
         BackdropAccentChanged?.Invoke();
-        var colors = palette ?? new ArtworkPalette(0x607EAC, 0x876BAC);
-        PrimaryGlow.Background = ArtworkGlow.LightBrush(.85, .84, .78, .84, colors.Primary, 100);
-        SecondaryGlow.Background = ArtworkGlow.LightBrush(.06, .9, .72, .9, colors.Secondary, 66);
+        if (palette.HasValue) SceneGlow.SetArtwork(palette);
+        else SceneGlow.UseTheme();
     }
 
     private void UpdateArtworkVisibility()

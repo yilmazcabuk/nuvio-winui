@@ -734,4 +734,11 @@
   <data name="WindowsUpdates" xml:space="preserve"><value>புதுப்பிப்புகள்</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>புதுப்பிப்பு சேனல் மற்றும் தானியங்கிச் சரிபார்ப்புகள்</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>டெஸ்க்டாப் மற்றும் தொடக்க மெனு</value></data>
+  <data name="AmbientMode" xml:space="preserve"><value>சுற்றுப்புற ஒளி</value></data>
+  <data name="AmbientIntensity" xml:space="preserve"><value>தீவிரம்</value></data>
+  <data name="AmbientGentleMotion" xml:space="preserve"><value>மென்மையான அசைவு</value></data>
+  <data name="AmbientApplyTo" xml:space="preserve"><value>பயன்படுத்தும் இடங்கள்</value></data>
+  <data name="AmbientPlayer" xml:space="preserve"><value>இயக்கி</value></data>
+  <data name="AmbientBrowse" xml:space="preserve"><value>கண்டறிதல் மற்றும் நூலகம்</value></data>
+  <data name="AmbientOther" xml:space="preserve"><value>மெனுக்களும் சுயவிவரங்களும்</value></data>
 </root>

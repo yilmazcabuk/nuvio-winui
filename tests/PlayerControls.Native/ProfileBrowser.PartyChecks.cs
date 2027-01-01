@@ -280,6 +280,10 @@ internal sealed partial class ProfileBrowser
             AutomationProperties.GetName(button) == UiStrings.Current[key]);
         invoke((Button)solo.FindName("PlayerSettings"));
         await UntilAsync(() => ActionRow(LabelKey.ComposePlayerSources) != null);
+        var light = options.Children.OfType<ToggleSwitch>().Single(toggle =>
+            AutomationProperties.GetName(toggle) == UiStrings.Current[LabelKey.AmbientMode]);
+        light.IsOn = !light.IsOn;
+        var overrideValue = light.IsOn;
         invoke(ActionRow(LabelKey.ComposePlayerSources)!);
         await UntilAsync(() => ActionRow(LabelKey.WindowsAnotherProvider) != null);
         invoke(ActionRow(LabelKey.WindowsAnotherProvider)!);
@@ -293,6 +297,8 @@ internal sealed partial class ProfileBrowser
         invoke((Button)sources!.FindName("AutoPlay"));
         await UntilAsync(() => !busy && CurrentPage is PlayerView);
         fixture.Ready();
+        check(CurrentPage is PlayerView { AmbientOverride: { } restoredLight } && restoredLight == overrideValue,
+            "Switching providers preserves the ambient override for the same episode");
         check(CurrentPage is PlayerView replacement && replacement != solo && replacement.LastAudibleVolume == 26 &&
             fixture.Media.Snapshot is { IsPaused: true, Volume: 0 } restored && restored.Position == at,
             "Another provider restores a paused, muted solo source at 92% through the full Streams picker");

@@ -734,4 +734,11 @@
   <data name="WindowsUpdates" xml:space="preserve"><value>Frissítések</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>Frissítési csatorna és automatikus ellenőrzés</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>Asztal és Start menü</value></data>
+  <data name="AmbientMode" xml:space="preserve"><value>Környezeti fény</value></data>
+  <data name="AmbientIntensity" xml:space="preserve"><value>Erősség</value></data>
+  <data name="AmbientGentleMotion" xml:space="preserve"><value>Finom mozgás</value></data>
+  <data name="AmbientApplyTo" xml:space="preserve"><value>Alkalmazás itt</value></data>
+  <data name="AmbientPlayer" xml:space="preserve"><value>Lejátszó</value></data>
+  <data name="AmbientBrowse" xml:space="preserve"><value>Felfedezés és Könyvtár</value></data>
+  <data name="AmbientOther" xml:space="preserve"><value>Menük és profilok</value></data>
 </root>

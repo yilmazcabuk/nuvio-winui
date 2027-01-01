@@ -79,8 +79,7 @@ public sealed partial class NativeAccountGateway
             var root = snapshot.Raw.Deserialize<JsonObject>(SettingsJson)!;
             root["version"] = 1;
             var preferences = root["preferences"] as JsonObject ?? new JsonObject();
-            foreach (var (name, field) in JsonProfileSettingsStore.PortableFields(update.Preferences))
-                preferences[name] = field?.DeepClone();
+            JsonProfileSettingsStore.ApplyFields(preferences, JsonProfileSettingsStore.PortableFields(update.Preferences));
             if (root["preferences"] == null) root["preferences"] = preferences;
             if (!basis.HiddenNextUp.SequenceEqual(update.HiddenNextUp))
                 root["hiddenNextUp"] = MergeHiddenRows(root, snapshot.HiddenNextUp, update.HiddenNextUp);

@@ -3,7 +3,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!-- Keep the native scroll host, light dismissal, keyboard navigation and submenu placement. -->
     <Style x:Key="CompactMenu" TargetType="MenuFlyoutPresenter" BasedOn="{StaticResource DefaultMenuFlyoutPresenterStyle}">
-        <Setter Property="Background" Value="{StaticResource ElevatedSurface}"/>
+        <Setter Property="Background" Value="{StaticResource MenuSurface}"/>
         <Setter Property="BorderBrush" Value="{StaticResource FineBorder}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="{StaticResource PanelCorner}"/>

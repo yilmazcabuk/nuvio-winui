@@ -51,6 +51,13 @@ Run `./tools/Show-DesignSystem.ps1 -Screens` to capture production views at 1200
 
 The [screen checks](../tests/PlayerControls.Native/DesignScreens.cs) also exercise the [artwork gradients](design-system.md#artwork-gradients). Compare the two featured titles at desktop width. Verify that rapid paging settles on the selected picture, a covered page defers sampling and a missing image clears the tint. Reduced motion should leave the gradient still. Simulated contrast colors should hide it.
 
+### Ambient mode
+
+1. In **Settings → Appearance**, check that a new profile starts at 74% with all areas enabled. Preview 0% and 100%, cancel, then reopen. Save a different intensity and verify that it survives a restart and stays separate from another profile.
+2. Disable one area at a time. Change the featured title, open Details and Streams, then move between posters in Discover and Library with the pointer and keyboard. Check that only enabled areas respond. Switch profiles and sign out to check the return to default lighting.
+3. In the [published player](player-controls.md#check-the-published-player), try a wide video and a portrait clip. Resize through a matching aspect ratio. Check that only unused margins light up, captions stay readable and a session override in **Video settings** leaves the saved profile unchanged.
+4. Turn off **Gentle motion** and repeat with system animation effects disabled. The artwork lighting should remain still. Enable a Windows contrast theme and check that the glow disappears, including in the player and settings preview.
+
 ### Native checks
 
 Build the test host using the commands below. Pass one option at a time to the test executable. Save each report before running the next check.

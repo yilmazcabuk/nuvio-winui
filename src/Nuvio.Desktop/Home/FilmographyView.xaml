@@ -10,7 +10,7 @@
     <Grid>
         <Grid x:Name="Backdrop" Background="{StaticResource Surface}" IsHitTestVisible="False"
               Margin="{Binding BackdropMargin, Source={StaticResource TitleBarLayout}}">
-            <Border x:Name="Glow"/>
+            <art:ArtworkGlow x:Name="Glow" Area="Details"/>
             <Border Background="{StaticResource BackdropScrim}"/>
         </Grid>
         <Grid x:Name="Layout" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="{StaticResource SpaceL}">

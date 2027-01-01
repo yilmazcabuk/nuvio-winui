@@ -732,4 +732,11 @@
   <data name="WindowsUpdates" xml:space="preserve"><value>アップデート</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>アップデートチャンネルと自動チェック</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>デスクトップとスタートメニュー</value></data>
+  <data name="AmbientMode" xml:space="preserve"><value>アンビエント モード</value></data>
+  <data name="AmbientIntensity" xml:space="preserve"><value>明るさ</value></data>
+  <data name="AmbientGentleMotion" xml:space="preserve"><value>ゆるやかな動き</value></data>
+  <data name="AmbientApplyTo" xml:space="preserve"><value>適用先</value></data>
+  <data name="AmbientPlayer" xml:space="preserve"><value>プレーヤー</value></data>
+  <data name="AmbientBrowse" xml:space="preserve"><value>見つけるとライブラリ</value></data>
+  <data name="AmbientOther" xml:space="preserve"><value>メニューとプロフィール</value></data>
 </root>

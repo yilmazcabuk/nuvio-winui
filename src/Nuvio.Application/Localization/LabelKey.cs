@@ -730,4 +730,11 @@ public enum LabelKey
     WindowsUpdates,
     WindowsUpdatesHint,
     WindowsShortcutTargets,
+    AmbientMode,
+    AmbientIntensity,
+    AmbientGentleMotion,
+    AmbientApplyTo,
+    AmbientPlayer,
+    AmbientBrowse,
+    AmbientOther,
 }

@@ -138,6 +138,7 @@ public sealed partial class CalendarView : UserControl, IBackTarget, ITitleBarSe
         Grid.SetColumnSpan(MonthPanel, narrow ? 2 : 1);
         Agenda.Margin = narrow ? new(0, DesignMetrics.Size("SpaceL"), 0, 0) : new(DesignMetrics.Size("SpaceXXL"), 0, 0, 0);
         Shell.Padding = narrow ? new Thickness(DesignMetrics.Size("SpaceM")) : (Thickness)App.Current.Resources["PagePadding"];
+        CalendarGlow.Margin = new(-Shell.Padding.Left, -Shell.Padding.Top, -Shell.Padding.Right, -Shell.Padding.Bottom);
         MonthGrid.Height = Math.Clamp(narrow ? args.NewSize.Width * 0.68 : args.NewSize.Height - 192, 352, 780);
     }
 
@@ -234,6 +235,12 @@ public sealed partial class CalendarView : UserControl, IBackTarget, ITitleBarSe
             HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch
         };
         if (date == selected) button.BorderBrush = Color("Accent");
+        if (tile.Children.FirstOrDefault() is CoverImage cover)
+        {
+            if (date == selected) CalendarGlow.Follow(cover);
+            button.PointerEntered += (_, _) => CalendarGlow.Follow(cover);
+            button.GotFocus += (_, _) => CalendarGlow.Follow(cover);
+        }
         var label = $"{date:D}, {UiStrings.Current[LabelKey.ComposePlayerEpisodes]} {items.Length:N0}";
         if (today) label = $"{UiStrings.Current[LabelKey.CwAirsTodayShort]}, {label}";
         button.SetSelection(date == selected, label);

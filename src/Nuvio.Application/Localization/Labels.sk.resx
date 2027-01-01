@@ -736,4 +736,11 @@
   <data name="WindowsUpdates" xml:space="preserve"><value>Aktualizácie</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>Kanál aktualizácií a automatické kontroly</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>Pracovná plocha a ponuka Štart</value></data>
+  <data name="AmbientMode" xml:space="preserve"><value>Okolité osvetlenie</value></data>
+  <data name="AmbientIntensity" xml:space="preserve"><value>Intenzita</value></data>
+  <data name="AmbientGentleMotion" xml:space="preserve"><value>Jemný pohyb</value></data>
+  <data name="AmbientApplyTo" xml:space="preserve"><value>Použiť pre</value></data>
+  <data name="AmbientPlayer" xml:space="preserve"><value>Prehrávač</value></data>
+  <data name="AmbientBrowse" xml:space="preserve"><value>Objavovanie a knižnica</value></data>
+  <data name="AmbientOther" xml:space="preserve"><value>Ponuky a profily</value></data>
 </root>

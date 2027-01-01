@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Nuvio.Application.Localization;
+using Nuvio.Desktop.Artwork;
 
 namespace Nuvio.Desktop;
 
@@ -40,6 +41,7 @@ internal static class DialogPresentation
         var caption = (TitleBarLayout)Microsoft.UI.Xaml.Application.Current.Resources["TitleBarLayout"];
         Button? backdrop = null;
         FrameworkElement? card = null;
+        ArtworkGlow? light = null;
         dialog.ClearValue(OutsideProperty);
         dialog.Opened += Opened;
         try { return await dialog.ShowAsync(); }
@@ -53,6 +55,8 @@ internal static class DialogPresentation
 
         void DetachTemplate()
         {
+            if (light?.Parent is Panel panel) panel.Children.Remove(light);
+            light = null;
             if (caption.DialogSearch is { } search && ReferenceEquals(search.Page, dialog))
             {
                 caption.SetDialogSearch(null);
@@ -82,6 +86,24 @@ internal static class DialogPresentation
             DetachTemplate();
             // Keep the dimmer edge to edge. Inset only the card, including when fullscreen changes.
             card = current;
+            // Keep the light inside the rounded dialog and behind the form and footer.
+            var surface = card as Grid ?? (card as Border)?.Child as Grid;
+            if (surface != null)
+            {
+                var padding = surface.Padding;
+                var inset = (card as Border)?.Padding ?? default;
+                light = new ArtworkGlow
+                {
+                    Name = "DialogGlow",
+                    Margin = new Thickness(-padding.Left - inset.Left, -padding.Top - inset.Top,
+                        -padding.Right - inset.Right, -padding.Bottom - inset.Bottom),
+                    CornerRadius = dialog.CornerRadius,
+                    Area = dialog is Home.CollectionDialog ? AmbientArea.Browse : AmbientArea.Other
+                };
+                Grid.SetRowSpan(light, Math.Max(1, surface.RowDefinitions.Count));
+                Grid.SetColumnSpan(light, Math.Max(1, surface.ColumnDefinitions.Count));
+                surface.Children.Insert(0, light);
+            }
             // WinUI keeps the second column for Close even if it is the only action.
             if (dialog is not Settings.SettingsDialog && string.IsNullOrEmpty(dialog.SecondaryButtonText)
                 && Part(dialog, "CommandSpace") is { } footer)

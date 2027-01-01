@@ -738,4 +738,11 @@
   <data name="WindowsUpdates" xml:space="preserve"><value>Оновлення</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>Канал оновлень і автоматичні перевірки</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>Робочий стіл і меню «Пуск»</value></data>
+  <data name="AmbientMode" xml:space="preserve"><value>Фонове підсвічування</value></data>
+  <data name="AmbientIntensity" xml:space="preserve"><value>Інтенсивність</value></data>
+  <data name="AmbientGentleMotion" xml:space="preserve"><value>Плавний рух</value></data>
+  <data name="AmbientApplyTo" xml:space="preserve"><value>Застосувати до</value></data>
+  <data name="AmbientPlayer" xml:space="preserve"><value>Програвач</value></data>
+  <data name="AmbientBrowse" xml:space="preserve"><value>Огляд і бібліотека</value></data>
+  <data name="AmbientOther" xml:space="preserve"><value>Меню та профілі</value></data>
 </root>

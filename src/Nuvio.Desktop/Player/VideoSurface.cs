@@ -15,6 +15,7 @@ public sealed class VideoSurface : Grid
 {
     private readonly SwapChainPanel panel = new();
     private IVideoSurface? source;
+    private VideoLighting? lighting;
     private bool crop;
     private DispatcherTimer? previewTimer;
     private TrailerFrameSize? previewSize;
@@ -49,6 +50,12 @@ public sealed class VideoSurface : Grid
     {
         this.crop = crop;
         Resize();
+    }
+
+    internal void UpdateLight(VideoAmbientFrame? sample, int intensity = 0, bool animate = false)
+    {
+        if (sample is not { } frame || crop || !IsLoaded) lighting?.Hide();
+        else (lighting ??= new VideoLighting(this)).Update(frame, intensity, animate);
     }
 
     internal void Detach()
@@ -96,6 +103,11 @@ public sealed class VideoSurface : Grid
 
     private void Clear()
     {
+        if (lighting != null)
+        {
+            Microsoft.UI.Xaml.Hosting.ElementCompositionPreview.SetElementChildVisual(this, null);
+            lighting = null;
+        }
         if (owner != null) owner.Changed -= OnWindowChanged;
         owner = null;
         if (display != null)
@@ -110,6 +122,7 @@ public sealed class VideoSurface : Grid
 
     private void Resize()
     {
+        lighting?.Hide();
         if (!IsLoaded || source == null || panel.ActualWidth <= 0 || panel.ActualHeight <= 0) return;
         var x = panel.CompositionScaleX;
         var y = panel.CompositionScaleY;

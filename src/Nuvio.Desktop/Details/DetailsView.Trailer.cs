@@ -24,6 +24,7 @@ public sealed partial class DetailsView
     private void UpdateTrailer()
     {
         if (preview == null) return;
+        SceneGlow.Suppressed = preview.Active;
         var clip = titleDetails?.Trailer;
         TrailerControls.Visibility = Show(clip != null);
         var external = clip?.YouTubeId != null;

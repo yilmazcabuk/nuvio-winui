@@ -130,8 +130,10 @@ public partial class App : Microsoft.UI.Xaml.Application
     }
 }
 
-internal sealed class MediaFixture : IVideoPlayer, IPlaybackControls, IVideoSurface, IVideoAdjustments, ILocalSeekPreview, IVideoDetails
+internal sealed class MediaFixture : IVideoPlayer, IPlaybackControls, IVideoSurface, IVideoAdjustments, ILocalSeekPreview, IVideoDetails, IVideoAmbientSource
 {
+    public VideoAmbientFrame? AmbientFrame { get; set; }
+    public VideoAmbientFrame? PollAmbient() => AmbientFrame;
     public string? LocalVideoPath { get; set; }
     public VideoDetails? Details { get; set; } = new VideoDetails(1920, 1080, 23.976, true, false);
     public PlaybackSnapshot Snapshot { get; set; } =

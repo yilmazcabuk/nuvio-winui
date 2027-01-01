@@ -67,7 +67,8 @@ internal sealed class PlaybackHost
         if (closing) return null;
         view = new(player, request.Session.Title, window, alignment)
         {
-            IsFullscreen = fullscreen, ShellSession = request.Session, AddonSubtitles = subtitles
+            IsFullscreen = fullscreen, ShellSession = request.Session, AddonSubtitles = subtitles,
+            AmbientOverride = request.Transition?.AmbientOverride
         };
         if (request.Transition is { } previous) view.LastAudibleVolume = previous.LastAudibleVolume;
         view.ConfigureOverlay(Guide, Chapters, Skip);
@@ -87,7 +88,7 @@ internal sealed class PlaybackHost
     }
 
     public PlaybackTransition? CaptureTransition() =>
-        view == null || closing ? null : coordinator.CaptureTransition(view.LastAudibleVolume);
+        view == null || closing ? null : coordinator.CaptureTransition(view.LastAudibleVolume, view.AmbientOverride);
 
     public Task HandoffAsync(PlaybackRequest request, IVideoFileLauncher launcher) =>
         view?.HandoffAsync(async () =>

@@ -81,6 +81,7 @@
                 </LinearGradientBrush>
             </Border.Background>
         </Border>
+        <art:ArtworkGlow x:Name="SceneGlow" Area="Details"/>
         <Grid Padding="{Binding Inset, Source={StaticResource TitleBarLayout}}">
             <Canvas IsHitTestVisible="False">
                 <Grid x:Name="SupplementGradient" Visibility="{Binding Visibility, ElementName=Supplement}">
@@ -93,8 +94,6 @@
                             <GradientStop Offset="1" Color="#EF0E0F16"/>
                         </LinearGradientBrush>
                     </Grid.Background>
-                    <Border x:Name="PrimaryGlow"/>
-                    <Border x:Name="SecondaryGlow"/>
                 </Grid>
             </Canvas>
             <ScrollViewer x:Name="PageScroll" HorizontalContentAlignment="Stretch"

@@ -10,6 +10,34 @@ public sealed class FlyleafPlayerTests
     private static readonly string Clip = Path.Combine(AppContext.BaseDirectory, "Fixtures", "video.mp4");
 
     [Fact]
+    public async Task AmbientLightUsesTheVideoViewportAndLeavesTheRetainedFrameAvailable()
+    {
+        var source = Path.Combine(AppContext.BaseDirectory, "Fixtures", "resume.mp4");
+        await using var player = new FlyleafPlayer(source, 320, 180, paused: true, volume: 0);
+        await WaitFor(player, s => s.IsReady && s.IsPaused);
+        player.Resize(320, 320, 1, 1, false);
+        await WaitFor(player, _ => player.PollAmbient().HasValue);
+        var light = player.PollAmbient()!.Value;
+        Assert.False(light.Vertical);
+        Assert.InRange(light.Fraction, .21, .22);
+        foreach (var edge in new[] { light.First, light.Last })
+        foreach (var rgb in new[] { edge.Start, edge.Middle, edge.End })
+        {
+            Assert.InRange(rgb >> 16, 28, 40);
+            Assert.InRange((rgb >> 8) & 255, 80, 90);
+            Assert.InRange(rgb & 255, 165, 175);
+        }
+        Assert.True(player.TryCopyFrame(new byte[320 * 180 * 4]));
+        player.Resize(640, 180, 1, 1, false);
+        Assert.Null(player.PollAmbient());
+        await WaitFor(player, _ => player.PollAmbient() is { Vertical: true, Fraction: > .24 and < .25 });
+        player.Resize(640, 180, 1, 1, true);
+        Assert.Null(player.PollAmbient());
+        await player.DisposeAsync();
+        Assert.Null(player.PollAmbient());
+    }
+
+    [Fact]
     public async Task PlaysTheBundledClipWithOpaqueFramesAndTransportControls()
     {
         await using IVideoPlayer player = new FlyleafPlayer(Clip, 320, 180, paused: true, volume: 0);

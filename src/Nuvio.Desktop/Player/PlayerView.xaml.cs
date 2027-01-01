@@ -11,6 +11,7 @@ using Nuvio.Application.Alignment;
 using Nuvio.Application.Localization;
 using Nuvio.Application.Player.Controls;
 using Nuvio.Application.Player;
+using Nuvio.Desktop.Settings;
 using global::Windows.UI.ViewManagement;
 
 namespace Nuvio.Desktop.Player;
@@ -32,6 +33,8 @@ public sealed partial class PlayerView : UserControl, IBackTarget
     private readonly TranslateTransform _seekBubble = new() { Y = -31 };
     private readonly TranslateTransform _volumePoint = new();
     private bool _crop;
+    internal bool? AmbientOverride { get; set; }
+    private long _nextAmbient;
     private bool _idle;
     private bool _detached;
     private bool _updating;
@@ -133,15 +136,35 @@ public sealed partial class PlayerView : UserControl, IBackTarget
 
     private void RefreshPlayer(object? sender, object args) => RenderFrame(Environment.TickCount64);
 
+    private bool AmbientEnabled => AmbientOverride ?? (ProfileAppearance.Ambient is { Enabled: true, Player: true, Intensity: > 0 });
+
+    private void RefreshAmbient(PlaybackSnapshot state, long now)
+    {
+        if (_player is not IVideoAmbientSource source || now < _nextAmbient) return;
+        _nextAmbient = now + 400;
+        var prefs = ProfileAppearance.Ambient;
+        if (_crop || !AmbientEnabled || !state.IsReady || state.IsEnded ||
+            XamlRoot is not { IsHostVisible: true } || ProfileAppearance.Contrast.HighContrast)
+        {
+            Video.UpdateLight(null);
+            return;
+        }
+        if (state.IsBuffering || state.IsSeeking) return;
+        Video.UpdateLight(source.PollAmbient(), prefs.Intensity > 0 ? prefs.Intensity : 74,
+            prefs.Motion && _overlay.Animate);
+    }
+
     private void RenderFrame(long now)
     {
         if (_detached) return;
         var state = _player.Snapshot;
         if (state.Error != null)
         {
+            Video.UpdateLight(null);
             ShowRecovery(state.Error);
             return;
         }
+        RefreshAmbient(state, now);
         if (_speechMonitor != null && now >= _nextSpeechPoll) PollSpeech(state, now);
         if (state.IsReady) Sample?.Invoke(state);
         if (!state.IsEnded) offeredNext = false;

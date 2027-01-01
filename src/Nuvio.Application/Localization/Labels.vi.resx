@@ -734,4 +734,11 @@
   <data name="WindowsUpdates" xml:space="preserve"><value>Cập nhật</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>Kênh cập nhật và kiểm tra tự động</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>Màn hình nền và menu Bắt đầu</value></data>
+  <data name="AmbientMode" xml:space="preserve"><value>Chế độ ánh sáng xung quanh</value></data>
+  <data name="AmbientIntensity" xml:space="preserve"><value>Cường độ</value></data>
+  <data name="AmbientGentleMotion" xml:space="preserve"><value>Chuyển động nhẹ</value></data>
+  <data name="AmbientApplyTo" xml:space="preserve"><value>Áp dụng cho</value></data>
+  <data name="AmbientPlayer" xml:space="preserve"><value>Trình phát</value></data>
+  <data name="AmbientBrowse" xml:space="preserve"><value>Khám phá và Thư viện</value></data>
+  <data name="AmbientOther" xml:space="preserve"><value>Trình đơn và hồ sơ</value></data>
 </root>

@@ -736,4 +736,11 @@
   <data name="WindowsUpdates" xml:space="preserve"><value>Actualizaciones</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>Canal de actualizaciones y comprobaciones automáticas</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>Escritorio y menú Inicio</value></data>
+  <data name="AmbientMode" xml:space="preserve"><value>Modo ambiente</value></data>
+  <data name="AmbientIntensity" xml:space="preserve"><value>Intensidad</value></data>
+  <data name="AmbientGentleMotion" xml:space="preserve"><value>Movimiento suave</value></data>
+  <data name="AmbientApplyTo" xml:space="preserve"><value>Aplicar a</value></data>
+  <data name="AmbientPlayer" xml:space="preserve"><value>Reproductor</value></data>
+  <data name="AmbientBrowse" xml:space="preserve"><value>Explorar y Biblioteca</value></data>
+  <data name="AmbientOther" xml:space="preserve"><value>Menús y perfiles</value></data>
 </root>

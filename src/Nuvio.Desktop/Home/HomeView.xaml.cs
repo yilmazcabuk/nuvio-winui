@@ -100,6 +100,12 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         ShadeText(Synopsis, SynopsisShadow, 3);
         ConfigurePosterPresenter(Shelves, true);
         GettingFocus += FitPosterFocus;
+        ResultGrid.ContainerContentChanging += (_, args) =>
+        {
+            if (active != HomeTab && !args.InRecycleQueue && args.ItemIndex == 0 &&
+                args.ItemContainer.ContentTemplateRoot is FrameworkElement poster)
+                HighlightPoster(poster);
+        };
         ConfigureContinuationRow(RecentShelf, RecentRow, RecentPrevious, RecentNext);
         ConfigureContinuationRow(UpcomingShelf, UpcomingRow, UpcomingPrevious, UpcomingNext);
         resultPaging = new ScrollPaging(ResultGrid, horizontal: false, () =>
@@ -206,9 +212,14 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
 
     private void UpdateGlowActivity()
     {
+        HeroGlow.Suppressed = preview is { Active: true, Opacity: > 0 };
         HeroGlow.Active = ShowingHome && model.Populated == Visibility.Visible &&
-            Feed.VerticalOffset < Hero.ActualHeight && HeroGlow.Opacity > 0;
+            Feed.VerticalOffset < Hero.ActualHeight && !HeroGlow.Suppressed;
+        ShelfGlow.Suppressed = HeroGlow.Suppressed;
+        ShelfGlow.Active = ShowingHome && model.Populated == Visibility.Visible;
         GuestGlow.Active = ShowingHome && model.Empty == Visibility.Visible;
+        BrowseGlow.Suppressed = active == HomeTab;
+        BrowseGlow.Active = IsLoaded && !covered && !settingsOpen && active != HomeTab;
         UpdateControlAccent();
         if (HeroGlow.Active && palettePending) SampleHeroPalette();
     }
@@ -429,6 +440,11 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         var search = ReferenceEquals(SearchTab, page);
         Front.Visibility = home ? Visibility.Visible : Visibility.Collapsed;
         Library.Visibility = home ? Visibility.Collapsed : Visibility.Visible;
+        if (changed)
+        {
+            BrowseGlow.Follow(null);
+            ShelfGlow.Follow(null);
+        }
         model.Search(query ?? (changed || search ? "" : SearchText), search);
         RefreshSearches();
         if (changed && !home) ChangeLibraryLayout();

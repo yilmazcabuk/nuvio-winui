@@ -736,4 +736,11 @@
   <data name="WindowsUpdates" xml:space="preserve"><value>Ažuriranja</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>Kanal ažuriranja i automatske provjere</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>Radna površina i izbornik Start</value></data>
+  <data name="AmbientMode" xml:space="preserve"><value>Ambijentalno osvjetljenje</value></data>
+  <data name="AmbientIntensity" xml:space="preserve"><value>Intenzitet</value></data>
+  <data name="AmbientGentleMotion" xml:space="preserve"><value>Blago kretanje</value></data>
+  <data name="AmbientApplyTo" xml:space="preserve"><value>Primijeni na</value></data>
+  <data name="AmbientPlayer" xml:space="preserve"><value>Reproduktor</value></data>
+  <data name="AmbientBrowse" xml:space="preserve"><value>Istraživanje i biblioteka</value></data>
+  <data name="AmbientOther" xml:space="preserve"><value>Izbornici i profili</value></data>
 </root>

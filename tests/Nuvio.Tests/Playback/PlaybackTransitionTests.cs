@@ -42,7 +42,7 @@ public sealed partial class PlaybackCoordinatorTests
         var first = Create();
         await first.OpenAsync(new(episode, Source));
         factory.Player.Snapshot = factory.Player.Snapshot with { Volume = 0, IsEnded = true, IsPaused = true };
-        var previous = Assert.IsType<PlaybackTransition>(first.CaptureTransition(35));
+        var previous = Assert.IsType<PlaybackTransition>(first.CaptureTransition(35, ambientOverride: true));
         await first.CloseAsync();
         Assert.False(previous.Paused);
         Assert.Null(previous.Position);
@@ -56,6 +56,7 @@ public sealed partial class PlaybackCoordinatorTests
         Assert.False(player.Snapshot.IsPaused);
         Assert.Equal(0, player.Snapshot.Volume);
         Assert.Equal(35, switched.Transition?.LastAudibleVolume);
+        Assert.Null(switched.Transition?.AmbientOverride);
         await second.CloseAsync();
         Assert.Null(request.Continuing(previous with { Session = episode with { ProfileId = 3 } }).Transition);
         Assert.Null(request.Continuing(previous with { Session = episode with { ParentMetaId = "other" } }).Transition);
@@ -94,7 +95,8 @@ public sealed partial class PlaybackCoordinatorTests
         Assert.False(speculative.CanReportProgress);
         factory.Player.Snapshot = speculative;
         coordinator.Observe(speculative);
-        var retry = Assert.IsType<PlaybackTransition>(coordinator.CaptureTransition(62));
+        var retry = Assert.IsType<PlaybackTransition>(coordinator.CaptureTransition(62, ambientOverride: false));
+        Assert.False(Request.Continuing(retry).Transition?.AmbientOverride);
         Assert.Equal(previous.Position, retry.Position);
         Assert.True(retry.Paused);
         await coordinator.CloseAsync();

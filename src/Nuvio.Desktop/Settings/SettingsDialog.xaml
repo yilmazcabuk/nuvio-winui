@@ -3,6 +3,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:desktop="using:Nuvio.Desktop"
+    xmlns:art="using:Nuvio.Desktop.Artwork"
     xmlns:loc="using:Nuvio.Desktop.Localization"
     AutomationProperties.Name="{loc:Label Key=ComposeNavSettings}" Style="{StaticResource SystemSettingsDialog}"
     PrimaryButtonText="{loc:Label Key=ActionSave}" CloseButtonText="{loc:Label Key=ActionCancel}" Closing="SaveOnClose"
@@ -234,6 +235,88 @@
                         </Grid>
                     </StackPanel>
                 </Border>
+                <StackPanel x:Name="AmbientBlock" Spacing="{StaticResource SpaceM}">
+                    <Border Style="{StaticResource SettingsCard}" Padding="14">
+                        <Grid x:Name="AmbientLayout" ColumnSpacing="18" RowSpacing="{StaticResource SpaceS}">
+                            <Grid x:Name="AmbientFrame" Background="#060608" CornerRadius="14" MinHeight="144"
+                                  IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw">
+                                <art:ArtworkGlow x:Name="AmbientPreview"/>
+                                <Grid Margin="22,24" CornerRadius="8">
+                                    <ContentControl Style="{StaticResource WelcomeScene}"/>
+                                </Grid>
+                            </Grid>
+                            <StackPanel VerticalAlignment="Center">
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" MinHeight="44">
+                                    <FontIcon Glyph="&#xE706;" FontSize="19" Foreground="{StaticResource Accent}"
+                                              AutomationProperties.AccessibilityView="Raw"/>
+                                    <TextBlock x:Name="AmbientLabel" Grid.Column="1" VerticalAlignment="Center"
+                                               Style="{StaticResource GroupHeading}" Text="{loc:Label Key=AmbientMode}"/>
+                                    <ToggleSwitch x:Name="AmbientEnabled" Grid.Column="2" Style="{StaticResource SettingsSwitch}"
+                                                  AutomationProperties.LabeledBy="{Binding ElementName=AmbientLabel}" AutomationProperties.AutomationId="AmbientMode"/>
+                                </Grid>
+                                <Border Style="{StaticResource DividerLine}"/>
+                                <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto,Auto"
+                                      ColumnSpacing="10" Padding="0,6" MinHeight="48">
+                                    <TextBlock x:Name="IntensityLabel" Style="{StaticResource Label}" Text="{loc:Label Key=AmbientIntensity}"/>
+                                    <TextBlock x:Name="IntensityValue" Grid.Column="1" Style="{StaticResource Label}" Foreground="{StaticResource Accent}"/>
+                                    <Slider x:Name="AmbientIntensity" Grid.Column="2" VerticalAlignment="Center" Minimum="0" Maximum="100"
+                                            StepFrequency="1" SmallChange="1" LargeChange="10" IsThumbToolTipEnabled="False"
+                                            AutomationProperties.LabeledBy="{Binding ElementName=IntensityLabel}" AutomationProperties.AutomationId="AmbientIntensity">
+                                        <Slider.Resources>
+                                            <StaticResource x:Key="SliderTrackValueFill" ResourceKey="Accent"/>
+                                            <StaticResource x:Key="SliderTrackValueFillPointerOver" ResourceKey="AccentPointerOver"/>
+                                            <StaticResource x:Key="SliderTrackValueFillPressed" ResourceKey="AccentPressed"/>
+                                            <StaticResource x:Key="SliderThumbBackground" ResourceKey="Accent"/>
+                                            <StaticResource x:Key="SliderThumbBackgroundPointerOver" ResourceKey="AccentPointerOver"/>
+                                            <StaticResource x:Key="SliderThumbBackgroundPressed" ResourceKey="AccentPressed"/>
+                                        </Slider.Resources>
+                                    </Slider>
+                                </Grid>
+                                <Border Style="{StaticResource DividerLine}"/>
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" MinHeight="44">
+                                    <TextBlock x:Name="AmbientMotionLabel" Style="{StaticResource Label}" Text="{loc:Label Key=AmbientGentleMotion}"/>
+                                    <ToggleSwitch x:Name="AmbientMotion" Grid.Column="1" Style="{StaticResource SettingsSwitch}"
+                                                  AutomationProperties.LabeledBy="{Binding ElementName=AmbientMotionLabel}" AutomationProperties.AutomationId="AmbientMotion"/>
+                                </Grid>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <TextBlock x:Name="ApplyAmbientLabel" Style="{StaticResource GroupHeading}" Text="{loc:Label Key=AmbientApplyTo}"/>
+                    <Border Style="{StaticResource SettingsCard}">
+                        <Grid x:Name="AmbientSections" ColumnSpacing="32" AutomationProperties.LabeledBy="{Binding ElementName=ApplyAmbientLabel}">
+                            <Grid ColumnDefinitions="*,Auto" Style="{StaticResource SettingsRow}">
+                                <TextBlock x:Name="AmbientPlayerLabel" Style="{StaticResource Label}" Text="{loc:Label Key=AmbientPlayer}"/>
+                                <ToggleSwitch x:Name="AmbientPlayer" Grid.Column="1" Style="{StaticResource SettingsSwitch}"
+                                              AutomationProperties.LabeledBy="{Binding ElementName=AmbientPlayerLabel}" AutomationProperties.AutomationId="AmbientPlayer"/>
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto" Style="{StaticResource SettingsRow}">
+                                <TextBlock x:Name="AmbientHomeLabel" Style="{StaticResource Label}" Text="{loc:Label Key=ComposeNavHome}"/>
+                                <ToggleSwitch x:Name="AmbientHome" Grid.Column="1" Style="{StaticResource SettingsSwitch}"
+                                              AutomationProperties.LabeledBy="{Binding ElementName=AmbientHomeLabel}" AutomationProperties.AutomationId="AmbientHome"/>
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto" Style="{StaticResource SettingsRow}">
+                                <TextBlock x:Name="AmbientDetailsLabel" Style="{StaticResource Label}" Text="{loc:Label Key=SettingsMetaDetails}"/>
+                                <ToggleSwitch x:Name="AmbientDetails" Grid.Column="1" Style="{StaticResource SettingsSwitch}"
+                                              AutomationProperties.LabeledBy="{Binding ElementName=AmbientDetailsLabel}" AutomationProperties.AutomationId="AmbientDetails"/>
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto" Style="{StaticResource SettingsRow}">
+                                <TextBlock x:Name="AmbientStreamsLabel" Style="{StaticResource Label}" Text="{loc:Label Key=ComposePlayerPanelStreams}"/>
+                                <ToggleSwitch x:Name="AmbientStreams" Grid.Column="1" Style="{StaticResource SettingsSwitch}"
+                                              AutomationProperties.LabeledBy="{Binding ElementName=AmbientStreamsLabel}" AutomationProperties.AutomationId="AmbientStreams"/>
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto" Style="{StaticResource SettingsRow}">
+                                <TextBlock x:Name="AmbientBrowseLabel" Style="{StaticResource Label}" Text="{loc:Label Key=AmbientBrowse}"/>
+                                <ToggleSwitch x:Name="AmbientBrowse" Grid.Column="1" Style="{StaticResource SettingsSwitch}"
+                                              AutomationProperties.LabeledBy="{Binding ElementName=AmbientBrowseLabel}" AutomationProperties.AutomationId="AmbientBrowse"/>
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto" Style="{StaticResource SettingsRow}">
+                                <TextBlock x:Name="AmbientOtherLabel" Style="{StaticResource Label}" Text="{loc:Label Key=AmbientOther}"/>
+                                <ToggleSwitch x:Name="AmbientOther" Grid.Column="1" Style="{StaticResource SettingsSwitch}"
+                                              AutomationProperties.LabeledBy="{Binding ElementName=AmbientOtherLabel}" AutomationProperties.AutomationId="AmbientOther"/>
+                            </Grid>
+                        </Grid>
+                    </Border>
+                </StackPanel>
                 <TextBlock x:Name="DetailsLabel" Style="{StaticResource GroupHeading}" Text="{loc:Label Key=SettingsDetailsLayout}"/>
                 <Grid x:Name="DetailsLayouts" ColumnSpacing="{StaticResource SpaceM}" RowSpacing="{StaticResource SpaceS}"/>
                 <TextBlock x:Name="DetailsHint" Style="{StaticResource CaptionText}" Text="{loc:Label Key=SettingsDetailsLayoutHint}"/>

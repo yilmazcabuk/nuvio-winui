@@ -57,6 +57,9 @@ public sealed partial class SettingsDialog
         FilterChoices(AppearanceSection, NavigationLabel, NavigationPicker);
         FilterCard(AppearanceSection, AppearanceCard);
         ShowThemes(themesExpanded || (filtering && ThemeRow.Visibility == Visibility.Visible));
+        var ambientTarget = MatchAmbient();
+        AmbientBlock.Visibility = Show(ambientTarget != null);
+        if (ambientTarget != null) searchTargets.TryAdd(AppearanceSection.Name, ambientTarget);
         FilterChoices(AppearanceSection, DetailsLabel, DetailsLayouts, DetailsHint.Text);
         DetailsHint.Visibility = DetailsLayouts.Visibility;
         FilterChoices(HomeSection, LayoutLabel, HomeLayouts);
@@ -137,6 +140,22 @@ public sealed partial class SettingsDialog
 
         bool Matches(string labels) => words.All(word => CultureInfo.CurrentUICulture.CompareInfo.IndexOf(
             labels, word, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0);
+
+        UIElement? MatchAmbient()
+        {
+            var group = $"{AppearanceSection.Text} {AmbientLabel.Text} ambient";
+            if (Matches(group)) return AmbientEnabled;
+            if (Matches($"{group} {IntensityLabel.Text}")) return AmbientIntensity.IsEnabled ? AmbientIntensity : AmbientEnabled;
+            if (Matches($"{group} {AmbientMotionLabel.Text}")) return AmbientMotion.IsEnabled ? AmbientMotion : AmbientEnabled;
+            // "Home" still goes to Home. "Ambient Home" goes to the Home switch.
+            foreach (var row in AmbientSections.Children)
+            {
+                var area = Labels(row);
+                if (!Matches(area) && Matches($"{group} {ApplyAmbientLabel.Text} {area}"))
+                    return AmbientEnabled.IsOn ? row : AmbientEnabled;
+            }
+            return null;
+        }
 
         Control? FilterDevice(DisclosureButton link, bool available, string title, string glyph, LabelKey hint,
             params (string Name, LabelKey Label, string Aliases)[] controls)

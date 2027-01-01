@@ -4,7 +4,7 @@ namespace Nuvio.Application.Playback;
 
 /// <summary>Temporary transport state for a replacement player. Contains no provider URL.</summary>
 public sealed record PlaybackTransition(PlaybackSession Session, TimeSpan? Position, bool Paused,
-    double Volume, double LastAudibleVolume);
+    double Volume, double LastAudibleVolume, bool? AmbientOverride = null);
 
 /// <summary>The player may receive an expiring URL. Only the session belongs in history.</summary>
 public sealed class PlaybackRequest(PlaybackSession session, string source, string? originalLanguage = null)
@@ -27,7 +27,8 @@ public sealed class PlaybackRequest(PlaybackSession session, string source, stri
         return new(Session, Source, OriginalLanguage)
         {
             WaitForRoom = WaitForRoom,
-            Transition = previous.Session.IsSameItem(Session) ? previous : previous with { Position = null }
+            Transition = previous.Session.IsSameItem(Session) ? previous :
+                previous with { Position = null, AmbientOverride = null }
         };
     }
     internal string Source { get; } = !string.IsNullOrWhiteSpace(source)

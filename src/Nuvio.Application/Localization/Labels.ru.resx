@@ -738,4 +738,11 @@
   <data name="WindowsUpdates" xml:space="preserve"><value>Обновления</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>Канал обновлений и автоматические проверки</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>Рабочий стол и меню «Пуск»</value></data>
+  <data name="AmbientMode" xml:space="preserve"><value>Фоновая подсветка</value></data>
+  <data name="AmbientIntensity" xml:space="preserve"><value>Яркость</value></data>
+  <data name="AmbientGentleMotion" xml:space="preserve"><value>Плавное движение</value></data>
+  <data name="AmbientApplyTo" xml:space="preserve"><value>Применить к</value></data>
+  <data name="AmbientPlayer" xml:space="preserve"><value>Плеер</value></data>
+  <data name="AmbientBrowse" xml:space="preserve"><value>Обзор и библиотека</value></data>
+  <data name="AmbientOther" xml:space="preserve"><value>Меню и профили</value></data>
 </root>

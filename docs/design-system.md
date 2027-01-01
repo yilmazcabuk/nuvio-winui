@@ -122,11 +122,17 @@ Use Poster preview for [Library sorting](reference/winui/library-sort-menu.png),
 
 ### Artwork gradients
 
+[Ambient mode](guide.md#ambient-mode) belongs to the current profile. Use the [profile preferences](../src/Nuvio.Domain/Settings/ProfileSettings.cs) for intensity, motion and the six area switches. **Settings → Appearance** previews the draft before Save. Pair the preview and controls [side by side](reference/winui/settings-ambient.png) or [stack them in a narrow window](reference/winui/settings-ambient-compact.png). Keep the profile accent and text contrast independent of glow intensity.
+
 [ArtworkGlow](../src/Nuvio.Desktop/Artwork/ArtworkGlow.cs) adds soft radial gradients behind the text and controls. Sign-in and Guest Home use fixed indigo, rose and blue tones picked for the bundled Dusk illustration. On a wide sign-in screen, `SignInEdge` blends the landscape into the form background.
 
-Featured Home samples the displayed banner, fallback poster or local thumbnail once it is visible. [ArtworkPalette](../src/Nuvio.Windows/Artwork/ArtworkPalette.cs) groups similar hues and selects a dominant color and a second tint. Compare the gold and plum in [The Last Eclipse](reference/winui/featured-eclipse.png) with the teal and blue in [A Blue Horizon](reference/winui/featured-lagoon.png). The selected navigation tab, Play or Resume, the saved checkmark and the active pager use the sampled color. Their foreground uses the matching `CinematicInk`. Missing, neutral or scrolled-off artwork restores the profile accent. Settings and the player keep their own colors.
+Featured Home samples the displayed banner, fallback poster or local thumbnail once it is visible. [ArtworkPalette](../src/Nuvio.Windows/Artwork/ArtworkPalette.cs) groups similar hues and selects a dominant color and a second tint. Compare the gold and plum in [The Last Eclipse](reference/winui/featured-eclipse.png) with the teal and blue in [A Blue Horizon](reference/winui/featured-lagoon.png). The selected navigation tab, Play or Resume, the saved checkmark and the active pager use the sampled color. Their foreground uses the matching `CinematicInk`. Missing, neutral or scrolled-off artwork restores the profile accent. The selected theme still supplies the controls in Settings and the player.
 
-The compositor moves each gradient up to 38 units horizontally and 22 vertically over a 16–22 second loop. Featured colors fade over 400 ms. Stop the drift when Home is covered or the feature scrolls out of view. Reduced motion keeps the colors still and switches palettes immediately. A Windows contrast theme hides the gradients.
+Use the current backdrop for Details and Streams. Follow the poster under the pointer or keyboard focus in Discover and [Library](reference/winui/library-ambient.png). On Home, keep the card colors near the bottom so the featured artwork retains its own palette. Use the available profile artwork on profile screens. Clear the previous tint when its source disappears. Menus use an opaque gradient so text remains legible over bright scenes.
+
+[Flyleaf](../src/Nuvio.Media/Player/FlyleafPlayer.Ambient.cs) samples opposite edges of the decoded frame. [Video lighting](../src/Nuvio.Desktop/Player/VideoLighting.cs) fades those colors outward into the unused margins. Keep the picture and subtitles clear. Hide the light when the picture fills the window. The **Video settings** override lasts for the current session.
+
+With **Gentle motion** enabled, the compositor moves each artwork gradient up to 38 units horizontally and 22 vertically over a 16–22 second loop. Featured colors fade over 400 ms. Stop the drift when Home is covered or the feature scrolls out of view. Reduced motion keeps the colors still and switches palettes immediately. A Windows contrast theme hides the gradients.
 
 ### Color and contrast
 

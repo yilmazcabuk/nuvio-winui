@@ -263,6 +263,14 @@ internal static class DesignScreens
                             "Continue Watching renders landscape artwork with playback progress");
                         await Task.Delay(450);
                         await Save("home-continue", 1200, root);
+                        if (!ProfileAppearance.Contrast.HighContrast)
+                        {
+                            var shelf = (ArtworkGlow)page.FindName("ShelfGlow");
+                            ((GridViewItem)row.ContainerFromIndex(0)).Focus(FocusState.Keyboard);
+                            await Check(() => shelf.Palette.HasValue, "Continue Watching lights the lower Home feed");
+                            ((Button)page.FindName("HomeTab")).Focus(FocusState.Keyboard);
+                            await Check(() => !shelf.Palette.HasValue, "Leaving the shelf clears its lighting");
+                        }
                     }
                     finally
                     {
@@ -285,6 +293,24 @@ internal static class DesignScreens
                         throw new InvalidOperationException("Could not display the offline library with active filters.");
                     await Capture("library", root, async () =>
                     {
+                        var ambient = (ArtworkGlow)page.FindName("BrowseGlow");
+                        var grid = (GridView)page.FindName("ResultGrid");
+                        await Check(() => grid.ContainerFromIndex(1) is GridViewItem { ContentTemplateRoot: not null },
+                            "Library realizes a second poster");
+                        if (!ProfileAppearance.Contrast.HighContrast)
+                        {
+                            await Check(() => ambient.Palette.HasValue && ambient.Palette != ProfileAppearance.AmbientPalette,
+                                "The first poster lights the Library on entry");
+                            var first = ambient.Palette;
+                            ((GridViewItem)grid.ContainerFromIndex(1)).Focus(FocusState.Keyboard);
+                            await Check(() => ambient.Palette.HasValue && ambient.Palette != first &&
+                                ambient.Palette != ProfileAppearance.AmbientPalette,
+                                "Keyboard focus lights the Library with the displayed poster");
+                            ProfileAppearance.Apply(profile.Settings.Current with { Ambient = new(Browse: false) });
+                            await Check(() => ambient.Visibility == Visibility.Collapsed, "Browse lights can be disabled separately");
+                            ProfileAppearance.Apply(profile.Settings.Current);
+                            await Save("library-ambient", 1200, root);
+                        }
                         foreach (var name in new[] { "Sort", "Filter" })
                         {
                             var trigger = (Button)tools.FindName(name);
@@ -326,12 +352,16 @@ internal static class DesignScreens
                     { XamlRoot = root.XamlRoot };
                 var opened = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
                 dialog.Opened += (_, _) => opened.TrySetResult();
-                var showing = dialog.ShowAsync().AsTask();
+                var showing = dialog.ShowDismissibleAsync();
                 try
                 {
                     await opened.Task.WaitAsync(TimeSpan.FromSeconds(10));
                     // Capture only the opaque settings surface. The native popup's dimmer is a separate visual.
                     var surface = DialogPresentation.Part(dialog, "BackgroundElement")!;
+                    if (!ProfileAppearance.Contrast.HighContrast)
+                        await Check(() => DialogPresentation.Part(surface, "DialogGlow") is ArtworkGlow
+                            { ActualWidth: > 0, ActualHeight: > 0, IsHitTestVisible: false },
+                            "Settings has a decorative light below its content");
                     async Task CaptureSection(string name, int width)
                     {
                         var link = ((StackPanel)dialog.FindName("Links")).Children.OfType<ChoiceButton>()
@@ -380,8 +410,24 @@ internal static class DesignScreens
                         }
                     }
 
+                    async Task CaptureAmbient(int width)
+                    {
+                        dialog.Search(UiStrings.Current[LabelKey.AmbientMode]);
+                        var block = (FrameworkElement)dialog.FindName("AmbientBlock");
+                        var viewport = (ScrollViewer)dialog.FindName("Preferences");
+                        await Check(() => block.ActualWidth > 0 && block.Visibility == Visibility.Visible &&
+                            viewport.ScrollableWidth < 1, $"Ambient settings fit at {width}");
+                        if (DialogPresentation.Part(surface, "DialogGlow") is ArtworkGlow glow && !ProfileAppearance.Contrast.HighContrast)
+                            await Check(() => Math.Abs(glow.ActualWidth - surface.ActualWidth) < 5 &&
+                                Math.Abs(glow.ActualHeight - surface.ActualHeight) < 5, $"Ambient lighting reaches the dialog edges at {width}");
+                        await Task.Delay(240);
+                        await Save("settings-ambient", width, surface);
+                        dialog.Search("");
+                    }
+
                     await Capture("settings", surface, async () =>
                     {
+                        await CaptureAmbient(1200);
                         foreach (var (key, name) in new[]
                         {
                             (LabelKey.SettingsColorTheme, "themes"),
@@ -411,6 +457,7 @@ internal static class DesignScreens
                         await Check(() => editor.Visibility == Visibility.Collapsed, "Tracking collapses its editor");
                     }, async () =>
                     {
+                        await CaptureAmbient(420);
                         await CaptureSection("Profile", 420);
                         await CaptureSection("Device", 420);
                         foreach (var (key, name, gridName) in new[]
@@ -464,6 +511,15 @@ internal static class DesignScreens
                 DesktopMotion.Reduced = false;
                 var animate = DesktopMotion.Enabled && root.XamlRoot.IsHostVisible;
                 await Check(() => glow.IsDrifting == animate, $"{glow.Name} follows system motion settings");
+                ProfileAppearance.Apply(new() { Ambient = new(Intensity: 43, Motion: false) });
+                await Check(() => Math.Abs(glow.Opacity - .43) < .001 && !glow.IsDrifting && glow.Visibility == Visibility.Visible,
+                    $"{glow.Name} supports static ambient lighting at the chosen intensity");
+                ProfileAppearance.Apply(new() { Ambient = new(Enabled: false) });
+                await Check(() => !glow.IsDrifting && glow.Visibility == Visibility.Collapsed,
+                    $"{glow.Name} respects the master switch");
+                ProfileAppearance.Apply(new());
+                await Check(() => glow.IsDrifting == animate && glow.Visibility == Visibility.Visible,
+                    $"{glow.Name} restores the default lighting");
                 if (home != null)
                 {
                     home.SetCovered(true);
@@ -497,8 +553,8 @@ internal static class DesignScreens
             {
                 window.AppWindow.ResizeClient(new((int)(width * scale), (int)(height * scale)));
                 await Task.Delay(450);
-                if (Math.Abs(root.ActualWidth - width) > 1 || Math.Abs(root.ActualHeight - height) > 1)
-                    throw new InvalidOperationException($"Unexpected viewport for {name} at {width} × {height}.");
+                await Check(() => Math.Abs(root.ActualWidth - width) <= 1 && Math.Abs(root.ActualHeight - height) <= 1,
+                    $"{name} reaches the {width} × {height} viewport");
                 if (name is "sign-in" or "guest")
                 {
                     var page = (FrameworkElement)root.Children[0];

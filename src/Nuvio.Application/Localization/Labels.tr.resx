@@ -734,4 +734,11 @@
   <data name="WindowsUpdates" xml:space="preserve"><value>Güncellemeler</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>Güncelleme kanalı ve otomatik denetimler</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>Masaüstü ve Başlat menüsü</value></data>
+  <data name="AmbientMode" xml:space="preserve"><value>Ambiyans modu</value></data>
+  <data name="AmbientIntensity" xml:space="preserve"><value>Yoğunluk</value></data>
+  <data name="AmbientGentleMotion" xml:space="preserve"><value>Yumuşak hareket</value></data>
+  <data name="AmbientApplyTo" xml:space="preserve"><value>Uygulanacak alanlar</value></data>
+  <data name="AmbientPlayer" xml:space="preserve"><value>Oynatıcı</value></data>
+  <data name="AmbientBrowse" xml:space="preserve"><value>Keşfet ve Kitaplık</value></data>
+  <data name="AmbientOther" xml:space="preserve"><value>Menüler ve profiller</value></data>
 </root>

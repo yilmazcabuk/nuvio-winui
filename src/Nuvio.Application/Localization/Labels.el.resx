@@ -734,4 +734,11 @@
   <data name="WindowsUpdates" xml:space="preserve"><value>Ενημερώσεις</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>Κανάλι ενημερώσεων και αυτόματοι έλεγχοι</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>Επιφάνεια εργασίας και μενού Έναρξη</value></data>
+  <data name="AmbientMode" xml:space="preserve"><value>Φωτισμός περιβάλλοντος</value></data>
+  <data name="AmbientIntensity" xml:space="preserve"><value>Ένταση</value></data>
+  <data name="AmbientGentleMotion" xml:space="preserve"><value>Απαλή κίνηση</value></data>
+  <data name="AmbientApplyTo" xml:space="preserve"><value>Εφαρμογή σε</value></data>
+  <data name="AmbientPlayer" xml:space="preserve"><value>Πρόγραμμα αναπαραγωγής</value></data>
+  <data name="AmbientBrowse" xml:space="preserve"><value>Εξερεύνηση και βιβλιοθήκη</value></data>
+  <data name="AmbientOther" xml:space="preserve"><value>Μενού και προφίλ</value></data>
 </root>

@@ -1,7 +1,7 @@
 namespace Nuvio.Domain.Settings;
 
 [Flags]
-public enum PreferenceFields
+public enum PreferenceFields : long
 {
     None = 0,
     RotateFeatured = 1,
@@ -30,8 +30,19 @@ public enum PreferenceFields
     DesktopNavigation = 8388608,
     HomeLayout = 16777216,
     DetailsLayout = 33554432,
+    AmbientEnabled = 1L << 26,
+    AmbientIntensity = 1L << 27,
+    AmbientMotion = 1L << 28,
+    AmbientPlayer = 1L << 29,
+    AmbientHome = 1L << 30,
+    AmbientDetails = 1L << 31,
+    AmbientStreams = 1L << 32,
+    AmbientBrowse = 1L << 33,
+    AmbientOther = 1L << 34,
+    Ambient = AmbientEnabled | AmbientIntensity | AmbientMotion | AmbientPlayer | AmbientHome |
+        AmbientDetails | AmbientStreams | AmbientBrowse | AmbientOther,
     All = RotateFeatured | RotationSeconds | ShowContinueWatching | StartFullscreen | Sort | Filter |
-        ColorTheme | DesktopNavigation | HomeLayout | DetailsLayout | Amoled | RecentSearchesEnabled |
+        ColorTheme | DesktopNavigation | HomeLayout | DetailsLayout | Amoled | Ambient | RecentSearchesEnabled |
         PreferredAudioLanguage | PreferredSubtitleLanguage |
         WatchStyle | WatchOrder | WatchAction | PreferFurthestEpisode | ShowUnairedNextUp | UseEpisodeThumbnails |
         BlurNextUp | ShowPremieres | ResumePromptOnLaunch | SecondaryAudioLanguage | SecondarySubtitleLanguage | UseForcedSubtitles
@@ -72,7 +83,7 @@ public sealed record ProfileSettingsState(ProfileSettings Value, PreferenceField
 
     private static PreferenceFields Difference(ProfileSettings before, ProfileSettings after)
     {
-        var result = PreferenceFields.None;
+        var result = Difference(before.Ambient, after.Ambient);
         if (before.RotateFeatured != after.RotateFeatured) result |= PreferenceFields.RotateFeatured;
         if (before.RotationSeconds != after.RotationSeconds) result |= PreferenceFields.RotationSeconds;
         if (before.ShowContinueWatching != after.ShowContinueWatching) result |= PreferenceFields.ShowContinueWatching;
@@ -102,6 +113,33 @@ public sealed record ProfileSettingsState(ProfileSettings Value, PreferenceField
         return result;
     }
 
+    private static PreferenceFields Difference(AmbientSettings before, AmbientSettings after)
+    {
+        var result = PreferenceFields.None;
+        if (before.Enabled != after.Enabled) result |= PreferenceFields.AmbientEnabled;
+        if (before.Intensity != after.Intensity) result |= PreferenceFields.AmbientIntensity;
+        if (before.Motion != after.Motion) result |= PreferenceFields.AmbientMotion;
+        if (before.Player != after.Player) result |= PreferenceFields.AmbientPlayer;
+        if (before.Home != after.Home) result |= PreferenceFields.AmbientHome;
+        if (before.Details != after.Details) result |= PreferenceFields.AmbientDetails;
+        if (before.Streams != after.Streams) result |= PreferenceFields.AmbientStreams;
+        if (before.Browse != after.Browse) result |= PreferenceFields.AmbientBrowse;
+        if (before.Other != after.Other) result |= PreferenceFields.AmbientOther;
+        return result;
+    }
+
+    private static AmbientSettings Overlay(AmbientSettings target, AmbientSettings source, PreferenceFields fields) =>
+        (fields & PreferenceFields.Ambient) == 0 ? target : new(
+            Enabled: fields.HasFlag(PreferenceFields.AmbientEnabled) ? source.Enabled : target.Enabled,
+            Intensity: fields.HasFlag(PreferenceFields.AmbientIntensity) ? source.Intensity : target.Intensity,
+            Motion: fields.HasFlag(PreferenceFields.AmbientMotion) ? source.Motion : target.Motion,
+            Player: fields.HasFlag(PreferenceFields.AmbientPlayer) ? source.Player : target.Player,
+            Home: fields.HasFlag(PreferenceFields.AmbientHome) ? source.Home : target.Home,
+            Details: fields.HasFlag(PreferenceFields.AmbientDetails) ? source.Details : target.Details,
+            Streams: fields.HasFlag(PreferenceFields.AmbientStreams) ? source.Streams : target.Streams,
+            Browse: fields.HasFlag(PreferenceFields.AmbientBrowse) ? source.Browse : target.Browse,
+            Other: fields.HasFlag(PreferenceFields.AmbientOther) ? source.Other : target.Other);
+
     private static ProfileSettings Overlay(ProfileSettings target, ProfileSettings source, PreferenceFields fields) =>
         target with
         {
@@ -115,6 +153,7 @@ public sealed record ProfileSettingsState(ProfileSettings Value, PreferenceField
             DesktopNavigation = fields.HasFlag(PreferenceFields.DesktopNavigation) ? source.DesktopNavigation : target.DesktopNavigation,
             HomeLayout = fields.HasFlag(PreferenceFields.HomeLayout) ? source.HomeLayout : target.HomeLayout,
             DetailsLayout = fields.HasFlag(PreferenceFields.DetailsLayout) ? source.DetailsLayout : target.DetailsLayout,
+            Ambient = Overlay(target.Ambient, source.Ambient, fields),
             Amoled = fields.HasFlag(PreferenceFields.Amoled) ? source.Amoled : target.Amoled,
             RecentSearchesEnabled = fields.HasFlag(PreferenceFields.RecentSearchesEnabled)
                 ? source.RecentSearchesEnabled : target.RecentSearchesEnabled,

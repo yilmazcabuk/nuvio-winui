@@ -390,10 +390,10 @@ internal sealed partial class ProfileBrowser
             roomEpisode is { MetaType: "series" } ? roomEpisode : null);
         // Details stays mounted. Direct resume can reach Streams before the logo finishes loading.
         choices.SetTitleLogo(details.TitleLogo);
-        choices.SetArtworkAccent(details.BackdropAccent);
+        choices.SetArtwork(details.BackdropPalette);
         void UpdateStreamAccent()
         {
-            choices.SetArtworkAccent(details.BackdropAccent);
+            choices.SetArtwork(details.BackdropPalette);
             if (!cancelled && CurrentPage == choices)
                 Settings.ProfileAppearance.SetArtworkAccent(choices.Accent, transition: true);
         }
