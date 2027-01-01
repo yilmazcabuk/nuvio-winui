@@ -4,7 +4,7 @@
 
 ## Recovery image
 
-The separate, local-only copy is at `%LOCALAPPDATA%\Nuvio-Recovery\0.1.44-beta\Nuvio-Windows-x64-0.1.44-beta.msi` on the verification machine. Its 183,726,936 bytes have SHA-256 `989D797DCEFA76A451BEE5B74E93022DF531EA5BA70C237EA2206475C9E9E9B4`. This matches the [pinned Windows reference](reference/README.md#kotlin-reference-setup), product version 1.1.44. Keep the recovery binary outside source control and distribution artifacts.
+The separate, local-only copy is at `%LOCALAPPDATA%\Nuvio-Recovery\0.1.44-beta\Nuvio-Windows-x64-0.1.44-beta.msi` on the verification machine. Its 183,726,936 bytes have SHA-256 `989D797DCEFA76A451BEE5B74E93022DF531EA5BA70C237EA2206475C9E9E9B4`. The [installer probe](../tests/InstallerImage/Package.cs) pins this [Kotlin release](reference/README.md#kotlin-reference-setup) to product version `1.1.44` and ProductCode `{F595C415-A8BB-3A4F-834C-C56C447EEC44}`. Keep the recovery binary outside source control and distribution artifacts.
 
 The harness read the original release image at `composeApp/build/compose/binaries/main-release/app/Nuvio/app` from the Kotlin checkout. It compared all 146 application JARs to the read-only MSI file and hash tables using `MsiGetFileHashW`. All matched. The DLL extracted into the isolated player cache matched the embedded `native/windows/libmpv-2.dll` by SHA-256. The WinUI package has no dependency on this test runtime.
 
@@ -31,4 +31,4 @@ A temporary Java harness invoked the original Kotlin classes directly. The two J
 
 ## Remaining baseline check
 
-The software surface normally plays inline trailers. The main Windows player creates [WebView2 and shader cache directories](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/desktopMain/native/windows/player_bridge.cpp#L497-L524) using the Windows known-folder API. Redirecting environment variables alone cannot isolate those writes. On a disposable Windows system, install the pinned MSI, play an offline download in the full Kotlin app, close it, restart offline and verify the same guest resumes while another profile stays empty. Record the UI, position and shutdown result before closing the [baseline checklist](rewrite-checklist.md#0--preserve-the-baseline).
+The software surface normally plays inline trailers. The main Windows player creates [WebView2 and shader cache directories](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/desktopMain/native/windows/player_bridge.cpp#L497-L524) using the Windows known-folder API. Redirecting environment variables alone cannot isolate those writes. On a disposable Windows system, install the pinned MSI, play an offline download in the full Kotlin app, close it, restart offline and verify the same guest resumes while another profile stays empty. Record the UI, position and shutdown result for the [remaining release checks](roadmap.md).

@@ -204,4 +204,4 @@ The additional `navigation-top-1200.png` and `navigation-side-1200.png` captures
 
 The `settings-themes-1200.png` capture shows the profile theme picker. The `library-sort-menu-1200.png` and `library-filter-menu-1200.png` captures show the open native menus. The checks verify the selected rows and decoded poster stacks.
 
-Run `dotnet test tests/Nuvio.Tests -c Release` for the regression suite. Use the [native interaction checks](windows-design-verification.md#repeating-the-checks) and [dialog matrix](design-checks.md#repeat-the-dialog-checks) for navigation, long labels and right-to-left layouts. Check keyboard focus, Narrator, actual Windows contrast switching, text scaling and mixed-DPI displays on the target machine.
+Run `dotnet test tests/Nuvio.Tests -c Release` for the regression suite. Use the [native interaction checks](design-checks.md#native-checks) and [dialog matrix](design-checks.md#repeat-the-dialog-checks) for navigation, long labels and right-to-left layouts. Check keyboard focus, Narrator, actual Windows contrast switching, text scaling and mixed-DPI displays on the target machine.

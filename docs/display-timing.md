@@ -27,7 +27,30 @@ These are per-chain compositor observations. The isolated desktop cannot establi
 
 ## Reproduce
 
-Use the [Stage 5 synthetic H.264 test pattern](stage5.md#performance-and-lifetime) and a 3840 × 2160 60 fps H.264 clip with silent AAC. The test filenames were `av5.mp4` and `uhd-s6.mp4`, with SHA-256 prefixes `37db1d9cbb85bb6f` and `34f28a9280e7d280`. Keep fixtures local. Use a dedicated Windows test session with the display configuration recorded. The opt-in target replaces only the test build's entry point.
+Generate the two SDR fixtures from the repository root in PowerShell. Use an FFmpeg executable with the libx264 and AAC encoders on the test machine. The app does not require this command-line tool. Keep the files local and use fresh output paths. The original SHA-256 prefixes were `37db1d9cbb85bb6f` for 720p30 and `34f28a9280e7d280` for 2160p60. Different encoder builds can produce different hashes.
+
+```powershell
+New-Item -ItemType Directory -Path artifacts -Force | Out-Null
+ffmpeg -n -f lavfi -i 'testsrc2=size=1280x720:rate=30:duration=12' `
+    -f lavfi -i 'anullsrc=sample_rate=48000:channel_layout=stereo:d=12' `
+    -c:v libx264 -preset veryfast -crf 24 -pix_fmt yuv420p -c:a aac artifacts/av5.mp4
+if ($LASTEXITCODE) { throw '720p fixture generation failed.' }
+ffmpeg -n -f lavfi -i 'testsrc2=size=3840x2160:rate=60:duration=16' `
+    -f lavfi -i 'anullsrc=sample_rate=48000:channel_layout=stereo:d=16' `
+    -c:v libx264 -threads 6 -preset veryfast -crf 23 -pix_fmt yuv420p -c:a aac artifacts/uhd-s6.mp4
+if ($LASTEXITCODE) { throw 'UHD fixture generation failed.' }
+```
+
+To check repeated opens and closes, run the [headless lifetime probe](../tests/PlaybackProbe/Program.cs) separately. Watch for retained players, adapter and engine references, and increasing handle counts after idle.
+
+```powershell
+dotnet run --project tests/PlaybackProbe -c Release -- artifacts/av5.mp4 96
+if ($LASTEXITCODE) { throw '720p lifetime probe failed.' }
+dotnet run --project tests/PlaybackProbe -c Release -- artifacts/uhd-s6.mp4 256
+if ($LASTEXITCODE) { throw 'UHD lifetime probe failed.' }
+```
+
+For presentation timing, use a dedicated Windows test session and record the display configuration. The opt-in target replaces only the test build's entry point.
 
 ```powershell
 $target = (Resolve-Path tests/PlaybackProbe/WinUI/Timing.targets).Path
@@ -61,7 +84,7 @@ Both runs recorded zero invalid refresh pairs, a 307 MiB peak working set, a 277
 
 The first source had eleven long intervals at the sixteen-second joins. Its sorted video presentation timestamps advanced by 584 ticks at those joins instead of the usual 256 ticks per frame on a 15,360 Hz clock. The DXGI histogram also included eleven intervals above 35 ms. There was no frame-by-frame correlation. The second fixture keeps all 11,519 video intervals at 256 ticks. Use that fixture to avoid introducing the join gaps.
 
-Using the [existing 16-second UHD clip](stage5.md#uhd-playback-and-windows-follow-up) and the timing build above, run the following in a dedicated test session. Use fresh filenames for each capture.
+Use the [16-second UHD clip and timing build](#reproduce) above. Run the following in a dedicated test session. Use fresh filenames for each capture.
 
 ```powershell
 ffmpeg -stream_loop 11 -i artifacts/uhd-s6.mp4 -map 0:v -map 0:a -c copy artifacts/uhd-sustained.mp4

@@ -77,46 +77,12 @@ The native checks cover the separation of all three groups and the play button�
 
 The native fixture passed all 31 checks with `59cbd82`. The [handoff follow-up](profile-acceptance.md) at `843d76d` raised that total to 34 with successful dispatch and cancellation from playing and paused states. Explicit Reload at `0406e45` brought the count to 35. The command bypasses cached links for the displayed episode. Selecting next episode reuses the displayed results, disables automatic playback when results are empty and retains ranked fallback. Beyond the 19 reference cases it exercises controller commands and heights of 338 and 660 logical pixels at widths 767, 768, 1023, 1024, 1439 and 1440. Extra checks cover long translated action labels, restoring idle hiding when a pointer menu closes, holding the video after keyboard focus and live renderer status. Physical touch panels, controller drivers, screen readers and mixed-monitor transitions still need device checks.
 
-## Release playback on a private desktop
+## Check the published player
 
-A published x64 build with the dual-caption change in `5e875de` ran in disposable guest sandboxes. Its desktop assembly SHA-256 begins `14B674C5B8E2BD92`. UI Automation selected two generated SRT sidecars next to a copy of the [resume fixture](../tests/Nuvio.Tests/Fixtures/resume.mp4). Both strings appeared in separate native text elements above the timeline. The earlier renderer placed the primary line over the timeline. The [updated capture](reference/stage5/dual-subtitles.png) shows both lines clear of controls.
+Run the [published application](../README.md#build-on-windows-x64) in a disposable guest profile. The native controls host uses simulated playback for several checks. Use the actual decoder for these cases.
 
-At 150% scale the 1920 × 1230 window had 72 × 72 physical pixel transport targets and a 1826 × 45 timeline. Fullscreen expanded to 2560 × 1600. [Picture in picture](reference/stage5/picture-in-picture.png) used 640 × 400. Both returned to 1920 × 1230. The paused picture survived lock and unlock. Two local launches found the app window by 422 and 429 ms, and a blue fixture pixel by 1186 and 1214 ms. Timings include process creation, polling and PrintWindow capture latency.
+1. Put two SRT sidecars beside a copy of the [resume fixture](../tests/Nuvio.Tests/Fixtures/resume.mp4) and select one for each caption line. Verify that the [two lines](reference/stage5/dual-subtitles.png) stay clear of the timeline at different window sizes.
+2. Switch to fullscreen, return, then repeat with [picture in picture](reference/stage5/picture-in-picture.png). Check that the original bounds and paused picture survive each transition and that locking and unlocking preserves playback state.
+3. Play a moving clip and inspect [video settings](../src/Nuvio.Media/Player/FlyleafPlayer.Video.cs). On supported hardware, enable RTX Super Resolution for the session. The open menu should show [the active renderer state](reference/stage5/rtx-active.png). Verify output quality and HDR separately on a compatible display.
 
-The active adapter was an NVIDIA GeForce RTX 4080 Laptop GPU with driver 32.0.16.2101 at 240 Hz. Intel UHD Graphics was also enumerated. Windows reported one active path and 8 bits per RGB channel. The display supported advanced color with that option turned off. HDR output remains unverified.
-
-Two later Release builds with [video adjustments](../src/Nuvio.Media/Player/FlyleafPlayer.Video.cs) opened the motion sample described below. UI Automation found hardware decoding enabled, SDR output and RTX Super Resolution off. It enabled only the session-level option. On the first build (`6F00B7C747422826`), reopening the menu after 1.6 seconds showed an active renderer. With the live status update (`697BF82C286F48DE`), the open menu changed to [RTX Super Resolution · Active](reference/stage5/rtx-active.png). This label reads the renderer state independently of the request flag. No Windows or NVIDIA control panel settings changed. This check does not quantify image quality.
-
-## Captured playback comparison
-
-The comparison used the preserved Stage 4 preview and Stage 5 stream build on the same Windows x64 workstation. Desktop assembly SHA-256 prefixes were `E6B27EE0496B34F6` and `55FF3D24A21BCE28`. The local `motion.mp4` sample (`5B94BDB57230789B`) contained 1,800 H.264 frames at 480 × 270 over 150 seconds. Each process opened it through `--play` in a fresh disposable guest sandbox on a private desktop. All windows measured 1920 × 1230 and all six processes exited with code 0.
-
-| Run | Preview | CPU time / wall time (ms) | CPU, one logical core | Median working set | Median handles | Captured changes / samples | Change interval p50 / p95 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Stage 4 | 1094 / 10324 | 10.60% | 230.5 MiB | 1532 | 72 / 191 | 91 / 97 ms |
-| 2 | Stage 5 | 406 / 10296 | 3.94% | 236.6 MiB | 1785 | 71 / 189 | 91 / 99 ms |
-| 3 | Stage 5 | 734 / 10305 | 7.12% | 235.3 MiB | 1789 | 71 / 190 | 91 / 98 ms |
-| 4 | Stage 4 | 2281 / 10311 | 22.12% | 227.1 MiB | 1529 | 72 / 180 | 92 / 99 ms |
-| 5 | Stage 4 | 5531 / 10301 | 53.69% | 226.4 MiB | 1528 | 72 / 189 | 91 / 101 ms |
-| 6 | Stage 5 | 547 / 10310 | 5.31% | 235.1 MiB | 1792 | 70 / 181 | 91 / 99 ms |
-
-After five seconds of warmup, each run sampled the app process 21 times about half a second apart. The median CPU share fell from 22.12% to 5.31%, with substantial variation between launches. The median working set rose by 8.2 MiB and handles by 260. The Stage 5 process ended the sampling interval within one handle of its starting count in all three launches. Investigate the higher baseline during repeat-open and shutdown checks. This short test cannot establish long-term handle stability, total process-tree cost or performance on higher-resolution material.
-
-Only after resource sampling, a separate six-second PrintWindow loop observed 35 interior pixels per capture. A change required three pixels to move more than two levels in at least one RGB channel. The median capture interval was 31–33 ms. Both previews produced a median run p95 of 99 ms between detected changes. The 12 fps source has 72 frames per six seconds. There were 70–71 detected changes on Stage 5 and 72 on Stage 4. Sampling can miss transitions and the first observation has no predecessor. A compositor trace is needed to identify actual drops or display timing.
-
-## Paired WinUI preview check
-
-The [Windows 11 follow-up](stage6.md#local-verification-at-d2bbf99) compared `ad4b2ff` (A) with `d2bbf99` (B). The same 480 × 270 motion clip, 1920 × 1230 window, per-process sampling and pixel change threshold from the earlier comparison were used. All six launches used the extracted client, a fresh synthetic profile, a System32-only PATH and external HTTP routed to an unused loopback port on a private desktop. Run order was A, B, B, A, A, B.
-
-The first attempt on A exceeded a seven-second exit limit immediately after capture. It was stopped and excluded from these matched runs. For both builds the repeat harness allowed 250 ms after the last capture, checked the main frame and close request, then timed shutdown with the same 15-second limit as the installer test. This changed harness cannot establish why the initial attempt timed out.
-
-| Run | Build | CPU ms / elapsed ms | CPU, one core | Median RSS | Median handles | Changes / captures | Change interval p50 / p95 | Exit time |
-| ---: | :---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | A | 266 / 10313 | 2.58% | 249.6 MiB | 1883 | 72 / 191 | 92 / 96 ms | 218 ms |
-| 2 | B | 297 / 10324 | 2.88% | 249.9 MiB | 1878 | 71 / 145 | 81 / 111 ms | 535 ms |
-| 3 | B | 219 / 10315 | 2.12% | 249.2 MiB | 1870 | 71 / 177 | 91 / 100 ms | 542 ms |
-| 4 | A | 188 / 10338 | 1.82% | 249.4 MiB | 1871 | 72 / 151 | 80 / 109 ms | 547 ms |
-| 5 | A | 547 / 10317 | 5.30% | 249.1 MiB | 1868 | 72 / 152 | 81 / 110 ms | 555 ms |
-| 6 | B | 156 / 10305 | 1.51% | 249.4 MiB | 1874 | 72 / 145 | 90 / 112 ms | 240 ms |
-
-All six processes exited with code zero. Median CPU was 2.58% on A and 2.12% on B with overlapping samples. Both had a median working set of 249.4 MiB. The median handle count rose from 1871 to 1874. Each B run ended its resource sample with the same handle count it started with. The median p95 time between captured changes rose from 109 to 111 ms. The capture counts varied substantially. These samples do not establish a speedup or a change in actual frame delivery. See the separate [DXGI measurements](display-timing.md#sustained-fullscreen-playback).
+The linked images document earlier decoder tests. Use the [Split Controls gallery](design-system.md) for current styling. For repeatable measurements, see [player performance](player-performance.md) and [display timing](display-timing.md).

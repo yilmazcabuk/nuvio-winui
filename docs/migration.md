@@ -19,7 +19,8 @@ foreach ($set in 'Fixtures', 'PreferenceFixtures') {
 dotnet $tool inspect $source 2
 dotnet $tool import $source 2 "$run/work"
 
-# In Settings, choose Poster and Sort titles → Oldest added. Select Done and close the window.
+# Choose Settings → Home → Continue Watching → Poster, then Save.
+# In Library, open the sort menu (Title A–Z), select Oldest added and close the window.
 & ./artifacts/win-x64/Nuvio.Desktop.exe --profile-copy "$run/work" | Out-Null
 if ($LASTEXITCODE) { throw 'Preview exited unexpectedly' }
 

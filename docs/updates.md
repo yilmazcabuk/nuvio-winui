@@ -10,27 +10,28 @@ Choose **Download** to stage the matching x64 MSI. Choose **Install** separately
 
 ## WinUI acceptance
 
-Run the [native test executable](player-controls.md#repeatable-checks) with `--check-updates` and `--check-updates-rtl`. Read `player-checks.txt` after each run. Both English and Arabic passed fifteen checks at `ad4b2ff`. A [synthetic release](../tests/PlayerControls.Native/UpdatesDialog.Checks.cs) appeared in the real Home profile menu with a badge and an accessible version. Dismissal removed all three. Refusing a preferences write restored the previous channel. Switching to Stable excluded the beta. Closing the confirmation discarded the verified download. These UI Automation checks did not exercise speech output from Narrator.
+Run the [native test executable](player-controls.md#repeatable-checks) once with `--check-updates` and once with `--check-updates-rtl`. Save `player-checks.txt` after each run. The [synthetic release](../tests/PlayerControls.Native/UpdatesDialog.Checks.cs) exercises the Home banner, profile menu and inline [Updates panel](../src/Nuvio.Desktop/Integration/UpdatesPanel.xaml.cs).
 
-The [original banner](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/commonMain/kotlin/com/nuvio/app/features/updater/AppUpdaterBanner.kt#L193-L299) sets a 68-unit minimum height, 16-unit side insets, a 24-unit cloud and 40-unit actions. [WinUI](../src/Nuvio.Desktop/Home/HomeView.xaml) uses those dimensions, the existing typefaces and the 180 ms fade when Windows allows motion. It reserves space above the feed. The size moves to the dialog when the label has less than 220 logical pixels. From the Home banner, progress and install confirmation appear in the update dialog. From Settings, they appear inside the expanded Updates section. The full expansion and dismissal animation differs from Compose.
+- Check that the [Home banner](../src/Nuvio.Desktop/Home/HomeView.xaml) reserves space above the feed. The information button opens the notes. **Update** downloads the package and requires confirmation to install.
+- In Settings, check the selected channel before saving. A failed preferences write keeps the draft available for retry. Closing the confirmation must discard the verified download.
+- Simulate feed and checksum failures. Verify the translated status, retry action and blocked install. The status uses a live region. Check actual speech with Narrator separately.
 
-At `41a72ac` the native runner passed 21 checks per language. The [application service](../src/Nuvio.Application/Updates/UpdateService.cs) distinguishes ten failure reasons. WinUI maps each reason to a translated message and exposes status through a live region. The empty status row collapses. The tests simulate a failed feed, a denied write and a rejected checksum. A retry stays available and a rejected download cannot be installed. The [desktop design check](design-checks.md) also covers long labels and the unavailable feed in the published client.
-
-The control host rendered the same synthetic release at 150% scaling in [English](reference/stage6/banner-en.png), [compact English](reference/stage6/narrow-en.png) and [compact Arabic](reference/stage6/narrow-rtl.png). The test window has system chrome. The release uses the app title bar. The check confirmed placement, size and action routing. A pixel comparison with a live Kotlin release notice is still outstanding.
+Use the [desktop design checks](design-checks.md) to inspect compact layouts, long labels and right-to-left text.
 
 ## Deployment status
 
-**A public feed and a signed two-version rehearsal are still required before rollout.** On 27 December 2026 the source repository `yilmazcabuk/nuvio-winui` was private. An anonymous request to its releases endpoint returned HTTP 404. The authenticated release list was empty. The preview reports an unavailable feed in this case. A failed check never means that the installation is up to date.
+Before rollout, verify anonymous access to the release assets and rehearse an upgrade between two signed versions on a disposable system. See the [release checklist](roadmap.md). A failed check reports an unavailable feed or another error. Only a successful check can establish that there is no newer compatible installer.
 
 The [Kotlin updater](https://github.com/yilmazcabuk/nuvio-desktop/blob/ad7db437e6bbc6d7416398f92fd6b36b89af4b23/composeApp/src/desktopMain/kotlin/com/nuvio/app/features/updater/AppUpdaterPlatform.desktop.kt) queries `NuvioMedia/NuvioDesktop`. Plan a direct first MSI upgrade from the supported Kotlin build. A WinUI binary cannot change the address embedded in an already installed Kotlin client.
 
 ## Choose the distribution repository
 
-Keep source private by using a separate, publicly readable GitHub repository for signed binaries. Set [NuvioUpdateRepository](../packaging/ClientConfiguration.targets) to its exact `owner/repository` name when publishing **both** the first WinUI client and each successor. Use the canonical spelling from its public asset URLs. The owner and repository name are public assembly metadata. Keep any publishing credentials on the release system.
+[NuvioUpdateRepository](../packaging/ClientConfiguration.targets) defaults to `yilmazcabuk/nuvio-winui`. To distribute signed binaries from a separate public GitHub repository, set this value to its exact `owner/repository` name when publishing **both** the first WinUI client and each successor. Use the canonical spelling from the asset URLs. The owner and repository name are public assembly metadata. Keep publishing credentials on the release system.
 
-The following example expects an approved public repository in the environment and checks it without credentials. Run the [locked restore and build](../README.md#build-on-windows-x64) first. Choose a fresh publish folder for each version.
+The following example checks the configured repository without credentials. It defaults to the source repository when no override is set. Run the [locked restore and build](../README.md#build-on-windows-x64) first. Choose a fresh publish folder for each version.
 
 ```powershell
+if (!$env:NuvioUpdateRepository) { $env:NuvioUpdateRepository = 'yilmazcabuk/nuvio-winui' }
 $feed = $env:NuvioUpdateRepository
 if ($feed -cnotmatch '\A[a-zA-Z0-9][a-zA-Z0-9-]{0,38}/[a-zA-Z0-9][a-zA-Z0-9_.-]{0,99}\z') {
     throw 'Set NuvioUpdateRepository to the public owner/repository pair.'
@@ -94,8 +95,8 @@ dotnet run --project tests/InstallerImage -c Release --no-restore -- --preflight
 if ($LASTEXITCODE) { throw 'Offline preflight failed.' }
 ```
 
-The updated preflight passed against the [unsigned 154,935,296-byte preview](stage6.md#final-preview-on-windows-11) of `0.1.45-beta` (SHA-256 prefix `de9efefa0b75ae90`). It rejected six disposable copies with a changed scope, mismatched launcher version, external cabinet, missing cabinet, ARM64 platform or administrative source flag. A separate check distinguished the actual extracted database from the distributable package.
+The updated preflight passed against the [unsigned 154,935,296-byte preview](windows-installer.md#evidence-and-outstanding-checks) of `0.1.45-beta` (SHA-256 prefix `de9efefa0b75ae90`). It rejected six disposable copies with a changed scope, mismatched launcher version, external cabinet, missing cabinet, ARM64 platform or administrative source flag. A separate check distinguished the actual extracted database from the distributable package.
 
-The [publisher check](../src/Nuvio.Windows/Updates/WindowsPublisher.cs) rejected the unsigned launcher and MSI with `--signed`. No manifest was created beside the test copy. [Application tests](../tests/Nuvio.Tests/Updates/UpdateServiceTests.cs) used synthetic publisher identities to cover matching, missing and different verified certificates. A real trusted pair and an anonymously accessible feed remain unverified.
+The [publisher check](../src/Nuvio.Windows/Updates/WindowsPublisher.cs) rejected the unsigned launcher and MSI with `--signed`. No manifest was created beside the test copy. [Application tests](../tests/Nuvio.Tests/Updates/UpdateServiceTests.cs) used synthetic publisher identities to cover matching, missing and different verified certificates. These tests do not verify a real signed release on the configured feed.
 
 For release acceptance use a disposable Windows system. Verify the direct first upgrade, then check from that installed client against the chosen anonymous feed. Confirm the next signed build installs, keeps pending edits and starts offline. Repeat with a bad checksum and a cancelled installer. Verify the prior version still launches. Record both revisions, versions, signatures, file hashes, recovery behavior and the result of a final uninstall. Keep the previous installer available until these checks pass.

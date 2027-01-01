@@ -4,7 +4,7 @@ The [self-contained Windows check](../tests/OfflineHelpers/Program.cs) reuses th
 
 ## Build on the development machine
 
-Use one clean checkout for the [client, MSI and administrative image](windows-installer.md#build-and-inspect) and the verification folder. A new commit can change the version metadata of an otherwise identical assembly. Use the same Release configuration and debugging options for both publishes.
+Use one clean checkout for the [client, MSI and administrative image](windows-installer.md#build-and-inspect) and the verification folder. A new commit can change the version metadata of an otherwise identical assembly. Use the same Release configuration and debugging options for both publishes. Keep `$image` from the extraction step in the same PowerShell session.
 
 ```powershell
 dotnet restore tests/OfflineHelpers --locked-mode
@@ -12,7 +12,7 @@ if ($LASTEXITCODE) { throw 'Helper restore failed.' }
 dotnet publish tests/OfflineHelpers -c Release -r win-x64 --self-contained true --no-restore `
     -p:DebugType=None -o artifacts/offline-helpers
 if ($LASTEXITCODE) { throw 'Helper publish failed.' }
-& ./artifacts/offline-helpers/OfflineHelpers.exe ./artifacts/admin/PFiles64/Nuvio
+& ./artifacts/offline-helpers/OfflineHelpers.exe $image
 if ($LASTEXITCODE) { throw 'Offline verification failed.' }
 ```
 
