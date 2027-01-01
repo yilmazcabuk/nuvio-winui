@@ -741,4 +741,9 @@
   <data name="WindowsSeeking" xml:space="preserve"><value>Recherche de la position…</value></data>
   <data name="WindowsPlaybackInfo" xml:space="preserve"><value>Informations de lecture</value></data>
   <data name="PartySyncingPlayback" xml:space="preserve"><value>Synchronisation de la lecture…</value></data>
+  <data name="SettingsProfileLocal" xml:space="preserve"><value>Sur ce PC uniquement</value></data>
+  <data name="SettingsProfileSignedIn" xml:space="preserve"><value>Session ouverte</value></data>
+  <data name="SettingsTransferJson" xml:space="preserve"><value>Transfert via JSON</value></data>
+  <data name="SettingsResetHint" xml:space="preserve"><value>Vérifiez les modifications avant de les appliquer.</value></data>
+  <data name="SettingsUnsavedChanges" xml:space="preserve"><value>Modifications non enregistrées</value></data>
 </root>

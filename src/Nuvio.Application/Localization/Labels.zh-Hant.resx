@@ -739,4 +739,9 @@
   <data name="WindowsSeeking" xml:space="preserve"><value>正在跳轉…</value></data>
   <data name="WindowsPlaybackInfo" xml:space="preserve"><value>播放資訊</value></data>
   <data name="PartySyncingPlayback" xml:space="preserve"><value>正在同步播放…</value></data>
+  <data name="SettingsProfileLocal" xml:space="preserve"><value>僅限這部電腦</value></data>
+  <data name="SettingsProfileSignedIn" xml:space="preserve"><value>已登入</value></data>
+  <data name="SettingsTransferJson" xml:space="preserve"><value>透過 JSON 傳輸</value></data>
+  <data name="SettingsResetHint" xml:space="preserve"><value>套用前請先檢查變更。</value></data>
+  <data name="SettingsUnsavedChanges" xml:space="preserve"><value>尚未儲存的變更</value></data>
 </root>

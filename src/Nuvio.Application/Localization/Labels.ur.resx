@@ -739,4 +739,9 @@
   <data name="WindowsSeeking" xml:space="preserve"><value>مقام تلاش کیا جا رہا ہے…</value></data>
   <data name="WindowsPlaybackInfo" xml:space="preserve"><value>پلے بیک کی معلومات</value></data>
   <data name="PartySyncingPlayback" xml:space="preserve"><value>پلے بیک ہم آہنگ ہو رہا ہے…</value></data>
+  <data name="SettingsProfileLocal" xml:space="preserve"><value>صرف اس پی سی پر</value></data>
+  <data name="SettingsProfileSignedIn" xml:space="preserve"><value>سائن ان ہو چکا ہے</value></data>
+  <data name="SettingsTransferJson" xml:space="preserve"><value>JSON کے ذریعے منتقلی</value></data>
+  <data name="SettingsResetHint" xml:space="preserve"><value>تبدیلیاں لاگو کرنے سے پہلے ان کا جائزہ لیں۔</value></data>
+  <data name="SettingsUnsavedChanges" xml:space="preserve"><value>غیر محفوظ شدہ تبدیلیاں</value></data>
 </root>

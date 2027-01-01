@@ -741,4 +741,9 @@
   <data name="WindowsSeeking" xml:space="preserve"><value>Se caută poziția…</value></data>
   <data name="WindowsPlaybackInfo" xml:space="preserve"><value>Informații despre redare</value></data>
   <data name="PartySyncingPlayback" xml:space="preserve"><value>Se sincronizează redarea…</value></data>
+  <data name="SettingsProfileLocal" xml:space="preserve"><value>Doar pe acest PC</value></data>
+  <data name="SettingsProfileSignedIn" xml:space="preserve"><value>Te-ai conectat</value></data>
+  <data name="SettingsTransferJson" xml:space="preserve"><value>Transfer prin JSON</value></data>
+  <data name="SettingsResetHint" xml:space="preserve"><value>Verifică modificările înainte de a le aplica.</value></data>
+  <data name="SettingsUnsavedChanges" xml:space="preserve"><value>Modificări nesalvate</value></data>
 </root>

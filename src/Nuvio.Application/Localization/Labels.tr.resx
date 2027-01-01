@@ -739,4 +739,9 @@
   <data name="WindowsSeeking" xml:space="preserve"><value>Konuma gidiliyor…</value></data>
   <data name="WindowsPlaybackInfo" xml:space="preserve"><value>Oynatma bilgileri</value></data>
   <data name="PartySyncingPlayback" xml:space="preserve"><value>Oynatma eşitleniyor…</value></data>
+  <data name="SettingsProfileLocal" xml:space="preserve"><value>Yalnızca bu bilgisayarda</value></data>
+  <data name="SettingsProfileSignedIn" xml:space="preserve"><value>Oturum açıldı</value></data>
+  <data name="SettingsTransferJson" xml:space="preserve"><value>JSON ile aktarım</value></data>
+  <data name="SettingsResetHint" xml:space="preserve"><value>Değişiklikleri uygulamadan önce gözden geçirin.</value></data>
+  <data name="SettingsUnsavedChanges" xml:space="preserve"><value>Kaydedilmemiş değişiklikler</value></data>
 </root>

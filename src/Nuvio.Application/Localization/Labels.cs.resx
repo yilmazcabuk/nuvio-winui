@@ -741,4 +741,9 @@
   <data name="WindowsSeeking" xml:space="preserve"><value>Přesouvání…</value></data>
   <data name="WindowsPlaybackInfo" xml:space="preserve"><value>Informace o přehrávání</value></data>
   <data name="PartySyncingPlayback" xml:space="preserve"><value>Synchronizace přehrávání…</value></data>
+  <data name="SettingsProfileLocal" xml:space="preserve"><value>Jen na tomto počítači</value></data>
+  <data name="SettingsProfileSignedIn" xml:space="preserve"><value>Přihlášeno</value></data>
+  <data name="SettingsTransferJson" xml:space="preserve"><value>Přenos přes JSON</value></data>
+  <data name="SettingsResetHint" xml:space="preserve"><value>Před použitím změny zkontrolujte.</value></data>
+  <data name="SettingsUnsavedChanges" xml:space="preserve"><value>Neuložené změny</value></data>
 </root>

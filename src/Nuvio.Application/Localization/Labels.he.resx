@@ -741,4 +741,9 @@
   <data name="WindowsSeeking" xml:space="preserve"><value>מעבר למיקום…</value></data>
   <data name="WindowsPlaybackInfo" xml:space="preserve"><value>פרטי הפעלה</value></data>
   <data name="PartySyncingPlayback" xml:space="preserve"><value>סנכרון ההפעלה…</value></data>
+  <data name="SettingsProfileLocal" xml:space="preserve"><value>במחשב זה בלבד</value></data>
+  <data name="SettingsProfileSignedIn" xml:space="preserve"><value>התחברתם לחשבון</value></data>
+  <data name="SettingsTransferJson" xml:space="preserve"><value>העברה באמצעות JSON</value></data>
+  <data name="SettingsResetHint" xml:space="preserve"><value>בדקו את השינויים לפני החלתם.</value></data>
+  <data name="SettingsUnsavedChanges" xml:space="preserve"><value>שינויים שלא נשמרו</value></data>
 </root>

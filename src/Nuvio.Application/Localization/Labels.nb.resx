@@ -739,4 +739,9 @@
   <data name="WindowsSeeking" xml:space="preserve"><value>Spoler…</value></data>
   <data name="WindowsPlaybackInfo" xml:space="preserve"><value>Avspillingsinformasjon</value></data>
   <data name="PartySyncingPlayback" xml:space="preserve"><value>Synkroniserer avspillingen…</value></data>
+  <data name="SettingsProfileLocal" xml:space="preserve"><value>Bare på denne PC-en</value></data>
+  <data name="SettingsProfileSignedIn" xml:space="preserve"><value>Logget på</value></data>
+  <data name="SettingsTransferJson" xml:space="preserve"><value>Overføring via JSON</value></data>
+  <data name="SettingsResetHint" xml:space="preserve"><value>Se gjennom endringene før du tar dem i bruk.</value></data>
+  <data name="SettingsUnsavedChanges" xml:space="preserve"><value>Ulagrede endringer</value></data>
 </root>

@@ -747,4 +747,9 @@
   <data name="WindowsSeeking" xml:space="preserve"><value>جارٍ الانتقال…</value></data>
   <data name="WindowsPlaybackInfo" xml:space="preserve"><value>معلومات التشغيل</value></data>
   <data name="PartySyncingPlayback" xml:space="preserve"><value>جارٍ مزامنة التشغيل…</value></data>
+  <data name="SettingsProfileLocal" xml:space="preserve"><value>على هذا الكمبيوتر فقط</value></data>
+  <data name="SettingsProfileSignedIn" xml:space="preserve"><value>تم تسجيل الدخول</value></data>
+  <data name="SettingsTransferJson" xml:space="preserve"><value>نقل عبر JSON</value></data>
+  <data name="SettingsResetHint" xml:space="preserve"><value>راجع التغييرات قبل تطبيقها.</value></data>
+  <data name="SettingsUnsavedChanges" xml:space="preserve"><value>تغييرات غير محفوظة</value></data>
 </root>

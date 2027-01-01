@@ -739,4 +739,9 @@
   <data name="WindowsSeeking" xml:space="preserve"><value>Spulen…</value></data>
   <data name="WindowsPlaybackInfo" xml:space="preserve"><value>Wiedergabeinformationen</value></data>
   <data name="PartySyncingPlayback" xml:space="preserve"><value>Wiedergabe wird synchronisiert…</value></data>
+  <data name="SettingsProfileLocal" xml:space="preserve"><value>Nur auf diesem PC</value></data>
+  <data name="SettingsProfileSignedIn" xml:space="preserve"><value>Angemeldet</value></data>
+  <data name="SettingsTransferJson" xml:space="preserve"><value>Übertragung per JSON</value></data>
+  <data name="SettingsResetHint" xml:space="preserve"><value>Prüfe die Änderungen, bevor du sie übernimmst.</value></data>
+  <data name="SettingsUnsavedChanges" xml:space="preserve"><value>Ungespeicherte Änderungen</value></data>
 </root>

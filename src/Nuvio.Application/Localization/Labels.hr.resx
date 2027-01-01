@@ -741,4 +741,9 @@
   <data name="WindowsSeeking" xml:space="preserve"><value>Premotavanje…</value></data>
   <data name="WindowsPlaybackInfo" xml:space="preserve"><value>Podaci o reprodukciji</value></data>
   <data name="PartySyncingPlayback" xml:space="preserve"><value>Sinkronizacija reprodukcije…</value></data>
+  <data name="SettingsProfileLocal" xml:space="preserve"><value>Samo na ovom računalu</value></data>
+  <data name="SettingsProfileSignedIn" xml:space="preserve"><value>Prijavljeni ste</value></data>
+  <data name="SettingsTransferJson" xml:space="preserve"><value>Prijenos putem JSON-a</value></data>
+  <data name="SettingsResetHint" xml:space="preserve"><value>Pregledajte promjene prije primjene.</value></data>
+  <data name="SettingsUnsavedChanges" xml:space="preserve"><value>Nespremljene promjene</value></data>
 </root>

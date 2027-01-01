@@ -66,6 +66,63 @@ public sealed partial class SettingsDialog
             Check(Ready(), $"Selecting {heading} displays just that page and focuses {firstSetting.Name}");
         }
 
+        async Task CheckProfileLayout(SettingsDialog dialog, bool signedIn)
+        {
+            var status = signedIn ? LabelKey.SettingsProfileSignedIn : LabelKey.SettingsProfileLocal;
+            var profileType = signedIn ? "Signed-in" : "Guest";
+            Check(dialog.WatchingAs.Text == "Fixture" && dialog.ProfileStatus.Text == UiStrings.Current[status] &&
+                dialog.Sync.Visibility == (signedIn ? Visibility.Visible : Visibility.Collapsed),
+                $"{profileType} Profile shows the name, localized status and available account actions");
+
+            foreach (var width in new[] { 1070, 420 })
+            {
+                if (Math.Abs(host.ActualWidth - width) > 1) await ResizeWindow(width);
+                dialog.UpdateLayout();
+                var save = Bounds(DialogPresentation.Part(dialog, "PrimaryButton")!);
+                var cancel = Bounds(DialogPresentation.Part(dialog, "CloseButton")!);
+                // Bounds are in the page's logical coordinates, including in right-to-left locales.
+                Check(Beside(save, cancel) && save.Width >= 72 && cancel.Width >= 72 && save.X > cancel.X,
+                    $"{profileType} footer keeps separate Cancel and Save buttons in reading order at {width}");
+                var name = Bounds(dialog.WatchingAs);
+                var actions = Bounds(dialog.ProfileActions);
+                Check(Fits(dialog.WatchingAs, dialog.ProfileSummary) && Fits(dialog.ProfileStatus, dialog.ProfileSummary) &&
+                    Fits(dialog.ProfileActions, dialog.ProfileSummary) && Fits(dialog.Session, dialog.ProfileActions) &&
+                    (width == 420 ? actions.Y >= Bounds(dialog.ProfileStatus).Bottom - 1 : Beside(name, actions)),
+                    $"{profileType} account actions fit beside or below the identity at {width}");
+                if (signedIn)
+                {
+                    var session = Bounds(dialog.Session);
+                    var sync = Bounds(dialog.Sync);
+                    Check(Fits(dialog.Sync, dialog.ProfileActions) &&
+                        (Beside(session, sync) || session.Bottom <= sync.Y + 1 || sync.Bottom <= session.Y + 1),
+                        $"Sign out and Sync have separate targets at {width}");
+                }
+                Check(Fits(dialog.TransferPill, dialog.TransferRow) && Fits(dialog.ImportButton, dialog.TransferPill) &&
+                    Fits(dialog.ExportButton, dialog.TransferPill) && Beside(Bounds(dialog.ImportButton), Bounds(dialog.ExportButton)),
+                    $"{profileType} Import and Export share a horizontal control at {width}");
+                Check(dialog.Preferences.ScrollableWidth < 1 && Fits(dialog.ResetButton, dialog.FileActions) &&
+                    dialog.ResetButton.ActualWidth >= dialog.TransferRow.ActualWidth - 1 &&
+                    Bounds(dialog.ResetButton).Y >= Bounds(dialog.TransferRow).Bottom - 1,
+                    $"{profileType} Restore defaults fills its own row without horizontal scrolling at {width}");
+            }
+            await ResizeWindow(1070);
+
+            global::Windows.Foundation.Rect Bounds(FrameworkElement child) => child.TransformToVisual(dialog.ProfilePage)
+                .TransformBounds(new(0, 0, child.ActualWidth, child.ActualHeight));
+
+            bool Fits(FrameworkElement child, FrameworkElement parent)
+            {
+                var bounds = Bounds(child);
+                var container = Bounds(parent);
+                return child.Visibility == Visibility.Visible && bounds.Width > 0 && bounds.Height > 0 &&
+                    bounds.X >= container.X - 1 && bounds.Y >= container.Y - 1 &&
+                    bounds.Right <= container.Right + 1 && bounds.Bottom <= container.Bottom + 1;
+            }
+
+            static bool Beside(global::Windows.Foundation.Rect a, global::Windows.Foundation.Rect b) =>
+                (a.Right <= b.X + 1 || b.Right <= a.X + 1) && a.Y < b.Bottom && b.Y < a.Bottom;
+        }
+
         async Task CheckCommitAsync()
         {
             var store = new PreferenceFixture();
@@ -74,7 +131,8 @@ public sealed partial class SettingsDialog
             foreach (var action in new[] { "Cancel", "Hide", "Discard", "Retry" })
             {
                 var dialog = new SettingsDialog(settings, new WindowsSettingsPicker(window.AppWindow.Id),
-                    "Fixture", Visibility.Visible, true, default, null, "Add-ons", "Sign out") { XamlRoot = host.XamlRoot };
+                    "Fixture", Visibility.Visible, true, default, null, "Add-ons", UiStrings.Current[LabelKey.SettingsAccountSignOut])
+                    { XamlRoot = host.XamlRoot };
                 var opened = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
                 dialog.Opened += (_, _) => opened.TrySetResult();
                 var showing = dialog.ShowDismissibleAsync();
@@ -85,6 +143,19 @@ public sealed partial class SettingsDialog
                 if (action == "Cancel") DesignGallery.CheckHovers(dialog, "Settings", Check);
                 Check(dialog.Rotate.IsOn && dialog.Interval.IsEnabled && dialog.PrimaryButtonText == UiStrings.Current[LabelKey.ActionSave] &&
                       dialog.CloseButtonText == UiStrings.Current[LabelKey.ActionCancel], $"Reopened preferences are unchanged before {action}");
+                if (action == "Cancel")
+                {
+                    await SelectPage(dialog, nameof(ProfileSection), dialog.ProfilePage, dialog.RememberSearches);
+                    var pending = DialogPresentation.Part(dialog, "UnsavedChanges");
+                    Check(pending?.Visibility == Visibility.Collapsed, "Profile opens without a pending edit");
+                    var initial = dialog.RememberSearches.IsOn;
+                    dialog.RememberSearches.IsOn = !initial;
+                    dialog.UpdateLayout();
+                    Check(pending is { Visibility: Visibility.Visible, ActualWidth: > 0, ActualHeight: > 0 },
+                        "Editing privacy shows the unsaved changes indicator");
+                    dialog.RememberSearches.IsOn = initial;
+                    Check(pending?.Visibility == Visibility.Collapsed, "Reverting privacy clears the unsaved changes indicator");
+                }
                 await SelectPage(dialog, nameof(HomeSection), dialog.HomePage, dialog.homeLayouts.Current);
                 dialog.Rotate.IsOn = false;
                 if (action is "Discard" or "Retry")
@@ -93,18 +164,22 @@ public sealed partial class SettingsDialog
                 if (action == "Hide") dialog.Hide();
                 if (action == "Discard")
                 {
+                    await CheckProfileLayout(dialog, signedIn: true);
                     var editorSize = dialog.Pane.ActualSize;
                     Invoke(dialog.Session);
                     await Task.Delay(250);
                     Check(dialog.confirming && dialog.Destination == SettingsDestination.Account &&
                         close.FocusState != FocusState.Unfocused, "Sign out with edits offers Save or Discard and focuses Cancel");
                     var card = DialogPresentation.Part(dialog, "BackgroundElement")!;
+                    bool ConfirmationActionsVisible() => new[] { "PrimaryButton", "SecondaryButton", "CloseButton" }
+                        .All(name => DialogPresentation.Part(dialog, name) is
+                            { Visibility: Visibility.Visible, ActualWidth: > 0, ActualHeight: > 0 });
                     Check(card.ActualWidth is > 0 and <= 517 && dialog.Pane.ActualHeight is > 0 and < 180 &&
-                        dialog.Confirmation.ScrollableHeight < 1, "The unsaved changes prompt fits its message and actions");
+                        dialog.Confirmation.ScrollableHeight < 1 && ConfirmationActionsVisible(),
+                        "The unsaved changes prompt fits its message and all three actions");
                     await ResizeWindow(420, 380);
                     Check(card.ActualWidth <= host.ActualWidth - 15 && card.ActualHeight <= host.ActualHeight - caption.Inset.Top &&
-                        dialog.Confirmation.ScrollableWidth < 1 && new[] { "PrimaryButton", "SecondaryButton", "CloseButton" }
-                            .All(name => DialogPresentation.Part(dialog, name) is { ActualWidth: > 0, ActualHeight: > 0 }),
+                        dialog.Confirmation.ScrollableWidth < 1 && ConfirmationActionsVisible(),
                         "Compact confirmation keeps all three actions and the message within the window");
                     await ResizeWindow(1070);
                     Invoke(close);
@@ -182,7 +257,8 @@ public sealed partial class SettingsDialog
         async Task CheckDialog(bool apply, bool dismissOutside = false)
         {
             var dialog = new SettingsDialog(profile.Settings, new WindowsSettingsPicker(window.AppWindow.Id),
-                "Fixture", Visibility.Collapsed, true, default, profile.Tracking, UiStrings.Current[LabelKey.AddonsConfigure], "Sign in",
+                "Fixture", Visibility.Collapsed, true, default, profile.Tracking, UiStrings.Current[LabelKey.AddonsConfigure],
+                UiStrings.Current[LabelKey.WindowsBackToSignIn],
                 new(savedIcon, false, icon => savedIcon = icon))
                 { XamlRoot = host.XamlRoot };
             var opened = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -240,6 +316,7 @@ public sealed partial class SettingsDialog
                     Check(dialog.ProfileSummary.Visibility == Visibility.Visible &&
                         dialog.PrivacySection.Visibility == Visibility.Visible && dialog.FileActions.Visibility == Visibility.Visible,
                         "Profile groups account actions, privacy and settings files");
+                    await CheckProfileLayout(dialog, signedIn: false);
                     dialog.RememberSearches.IsOn = true;
                     await SelectPage(dialog, nameof(DeviceSection), dialog.DevicePage, dialog.icons.Current);
                     Check(dialog.UpdateOptions.Visibility == Visibility.Visible, "Device includes Windows and updates");
@@ -294,6 +371,12 @@ public sealed partial class SettingsDialog
                     Check(dialog.ProfilePage.Visibility == Visibility.Visible && dialog.RememberSearches.IsOn &&
                         dialog.RememberSearches.FocusState != FocusState.Unfocused && dialog.FileActions.Visibility == Visibility.Collapsed,
                         "Privacy search focuses the edited Profile preference and hides unrelated file actions");
+                    dialog.Search(UiStrings.Current[LabelKey.SettingsExport]);
+                    dialog.SubmitSearch();
+                    for (int i = 0; i < 80 && dialog.ExportButton.FocusState == FocusState.Unfocused; i++) await Task.Delay(25);
+                    Check(dialog.ExportButton.FocusState != FocusState.Unfocused && dialog.TransferRow.Visibility == Visibility.Visible &&
+                        dialog.TransferDivider.Visibility == Visibility.Collapsed && dialog.ResetButton.Visibility == Visibility.Collapsed,
+                        "Searching for Export focuses its half of the transfer control and hides the reset row");
                     await CheckSourceActions(dialog);
                     var tracking = (FrameworkElement)dialog.Tracker.Child;
                     var mdbList = (Button)tracking.FindName("MdbList");
@@ -403,7 +486,12 @@ public sealed partial class SettingsDialog
                         "Compact search with no results replaces the empty section picker with the title");
                 }
                 dialog.Search((string)dialog.ResetButton.Content);
-                dialog.Reset(dialog.ResetButton, new RoutedEventArgs());
+                dialog.SubmitSearch();
+                for (int i = 0; i < 80 && dialog.ResetButton.FocusState == FocusState.Unfocused; i++) await Task.Delay(25);
+                Check(dialog.ResetButton.FocusState != FocusState.Unfocused && dialog.TransferRow.Visibility == Visibility.Collapsed &&
+                    dialog.TransferDivider.Visibility == Visibility.Collapsed,
+                    "Searching for Restore defaults focuses the reset row without the transfer control");
+                Invoke(dialog.ResetButton);
                 await Task.Delay(350);
                 Check(dialog.SearchText.Length == 0 && dialog.sectionLinks.Length == 4 &&
                     dialog.sectionLinks.All(link => link.Tag as string is not (nameof(ConnectionsSection) or nameof(DeviceSection))) &&
@@ -464,7 +552,7 @@ public sealed partial class SettingsDialog
             window.AppWindow.ResizeClient(new SizeInt32((int)(width * scale), (int)(height * scale)));
             bool Resized() => Math.Abs(host.ActualWidth - width) <= 1 && Math.Abs(host.ActualHeight - height) <= 1;
             for (int i = 0; i < 100 && !Resized(); i++) await Task.Delay(25);
-            Check(Resized(), $"Settings host resized to {width} × {height}");
+            Check(Resized(), $"Settings host resized to {width} × {height} (got {host.ActualWidth} × {host.ActualHeight})");
             host.UpdateLayout();
         }
 

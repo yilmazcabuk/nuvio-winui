@@ -739,4 +739,9 @@
   <data name="WindowsSeeking" xml:space="preserve"><value>Đang tua…</value></data>
   <data name="WindowsPlaybackInfo" xml:space="preserve"><value>Thông tin phát lại</value></data>
   <data name="PartySyncingPlayback" xml:space="preserve"><value>Đang đồng bộ phát lại…</value></data>
+  <data name="SettingsProfileLocal" xml:space="preserve"><value>Chỉ trên PC này</value></data>
+  <data name="SettingsProfileSignedIn" xml:space="preserve"><value>Đã đăng nhập</value></data>
+  <data name="SettingsTransferJson" xml:space="preserve"><value>Chuyển qua JSON</value></data>
+  <data name="SettingsResetHint" xml:space="preserve"><value>Xem lại các thay đổi trước khi áp dụng.</value></data>
+  <data name="SettingsUnsavedChanges" xml:space="preserve"><value>Thay đổi chưa lưu</value></data>
 </root>

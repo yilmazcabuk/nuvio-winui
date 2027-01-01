@@ -735,4 +735,9 @@ public enum LabelKey
     WindowsSeeking,
     WindowsPlaybackInfo,
     PartySyncingPlayback,
+    SettingsProfileLocal,
+    SettingsProfileSignedIn,
+    SettingsTransferJson,
+    SettingsResetHint,
+    SettingsUnsavedChanges,
 }

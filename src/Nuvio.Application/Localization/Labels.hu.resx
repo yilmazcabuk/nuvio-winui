@@ -739,4 +739,9 @@
   <data name="WindowsSeeking" xml:space="preserve"><value>Tekerés…</value></data>
   <data name="WindowsPlaybackInfo" xml:space="preserve"><value>Lejátszási adatok</value></data>
   <data name="PartySyncingPlayback" xml:space="preserve"><value>Lejátszás szinkronizálása…</value></data>
+  <data name="SettingsProfileLocal" xml:space="preserve"><value>Csak ezen a gépen</value></data>
+  <data name="SettingsProfileSignedIn" xml:space="preserve"><value>Bejelentkezve</value></data>
+  <data name="SettingsTransferJson" xml:space="preserve"><value>Átvitel JSON-fájllal</value></data>
+  <data name="SettingsResetHint" xml:space="preserve"><value>Alkalmazás előtt nézd át a módosításokat.</value></data>
+  <data name="SettingsUnsavedChanges" xml:space="preserve"><value>Nem mentett módosítások</value></data>
 </root>

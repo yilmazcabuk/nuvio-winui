@@ -739,4 +739,9 @@
   <data name="WindowsSeeking" xml:space="preserve"><value>Μετάβαση…</value></data>
   <data name="WindowsPlaybackInfo" xml:space="preserve"><value>Πληροφορίες αναπαραγωγής</value></data>
   <data name="PartySyncingPlayback" xml:space="preserve"><value>Συγχρονισμός αναπαραγωγής…</value></data>
+  <data name="SettingsProfileLocal" xml:space="preserve"><value>Μόνο σε αυτόν τον υπολογιστή</value></data>
+  <data name="SettingsProfileSignedIn" xml:space="preserve"><value>Έχετε συνδεθεί</value></data>
+  <data name="SettingsTransferJson" xml:space="preserve"><value>Μεταφορά μέσω JSON</value></data>
+  <data name="SettingsResetHint" xml:space="preserve"><value>Ελέγξτε τις αλλαγές πριν τις εφαρμόσετε.</value></data>
+  <data name="SettingsUnsavedChanges" xml:space="preserve"><value>Μη αποθηκευμένες αλλαγές</value></data>
 </root>

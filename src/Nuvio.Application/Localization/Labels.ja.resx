@@ -737,4 +737,9 @@
   <data name="WindowsSeeking" xml:space="preserve"><value>シーク中…</value></data>
   <data name="WindowsPlaybackInfo" xml:space="preserve"><value>再生情報</value></data>
   <data name="PartySyncingPlayback" xml:space="preserve"><value>再生を同期中…</value></data>
+  <data name="SettingsProfileLocal" xml:space="preserve"><value>この PC のみ</value></data>
+  <data name="SettingsProfileSignedIn" xml:space="preserve"><value>サインイン中</value></data>
+  <data name="SettingsTransferJson" xml:space="preserve"><value>JSON で転送</value></data>
+  <data name="SettingsResetHint" xml:space="preserve"><value>適用する前に変更内容を確認してください。</value></data>
+  <data name="SettingsUnsavedChanges" xml:space="preserve"><value>未保存の変更</value></data>
 </root>

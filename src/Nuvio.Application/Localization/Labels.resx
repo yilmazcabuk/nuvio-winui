@@ -739,4 +739,9 @@
   <data name="WindowsSeeking" xml:space="preserve"><value>Seeking…</value><comment>windows_seeking</comment></data>
   <data name="WindowsPlaybackInfo" xml:space="preserve"><value>Playback information</value><comment>windows_playback_info</comment></data>
   <data name="PartySyncingPlayback" xml:space="preserve"><value>Syncing playback…</value><comment>party_syncing_playback</comment></data>
+  <data name="SettingsProfileLocal" xml:space="preserve"><value>Local to this PC</value><comment>settings_profile_local</comment></data>
+  <data name="SettingsProfileSignedIn" xml:space="preserve"><value>Signed in</value><comment>settings_profile_signed_in</comment></data>
+  <data name="SettingsTransferJson" xml:space="preserve"><value>Transfer via JSON</value><comment>settings_transfer_json</comment></data>
+  <data name="SettingsResetHint" xml:space="preserve"><value>Review changes before applying them.</value><comment>settings_reset_hint</comment></data>
+  <data name="SettingsUnsavedChanges" xml:space="preserve"><value>Unsaved changes</value><comment>settings_unsaved_changes</comment></data>
 </root>

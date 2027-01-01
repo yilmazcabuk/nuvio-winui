@@ -737,4 +737,9 @@
   <data name="WindowsSeeking" xml:space="preserve"><value>Mencari posisi…</value></data>
   <data name="WindowsPlaybackInfo" xml:space="preserve"><value>Informasi pemutaran</value></data>
   <data name="PartySyncingPlayback" xml:space="preserve"><value>Menyinkronkan pemutaran…</value></data>
+  <data name="SettingsProfileLocal" xml:space="preserve"><value>Hanya di PC ini</value></data>
+  <data name="SettingsProfileSignedIn" xml:space="preserve"><value>Sudah masuk</value></data>
+  <data name="SettingsTransferJson" xml:space="preserve"><value>Transfer melalui JSON</value></data>
+  <data name="SettingsResetHint" xml:space="preserve"><value>Tinjau perubahan sebelum menerapkannya.</value></data>
+  <data name="SettingsUnsavedChanges" xml:space="preserve"><value>Perubahan belum disimpan</value></data>
 </root>

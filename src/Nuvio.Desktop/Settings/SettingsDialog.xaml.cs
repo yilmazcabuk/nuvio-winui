@@ -134,15 +134,22 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
             panel.PlaceEditorBelowLists(ConnectionsPage);
             Tracker.Child = panel;
         }
-        SetSource(Provider, LabelKey.ComposeSettingsPageAddons, "\uE710");
-        SetSource(Plugins, LabelKey.ComposeSettingsPagePlugins, "\uE8A9");
-        SetSource(Servers, LabelKey.ComposeSettingsPageMediaServers, "\uE968");
-        WatchingAs.Text = $"{UiStrings.Current[LabelKey.WindowsProfile]} · {profileName}";
+        SetIconLabel(Provider, LabelKey.ComposeSettingsPageAddons, "\uE710");
+        SetIconLabel(Plugins, LabelKey.ComposeSettingsPagePlugins, "\uE8A9");
+        SetIconLabel(Servers, LabelKey.ComposeSettingsPageMediaServers, "\uE968");
+        SetIconLabel(Sync, LabelKey.SettingsSimklSyncNow, "\uE895");
+        SetIconLabel(ImportButton, LabelKey.SettingsImport, "\uE896");
+        SetIconLabel(ExportButton, LabelKey.SettingsExport, "\uE898");
+        AutomationProperties.SetHelpText(ResetButton, UiStrings.Current[LabelKey.SettingsResetHint]);
+        WatchingAs.Text = profileName;
+        ToolTipService.SetToolTip(WatchingAs, profileName);
         ToolTipService.SetToolTip(Provider, providerLabel);
         AutomationProperties.SetHelpText(Provider, providerLabel);
         Session.Content = accountLabel;
         canSync = signedIn == Visibility.Visible;
         Sync.Visibility = signedIn;
+        ProfileStatus.Text = UiStrings.Current[canSync ? LabelKey.SettingsProfileSignedIn : LabelKey.SettingsProfileLocal];
+        ProfileStatusIcon.Glyph = canSync ? "\uE73E" : "\uE7F8";
         AutomationProperties.SetName(ClearSearch, $"{UiStrings.Current[LabelKey.ActionClear]} · {UiStrings.Current[LabelKey.ComposeNavSearch]}");
         ReducedMotion.Visibility = animationsEnabled ? Visibility.Collapsed : Visibility.Visible;
         Interval.ItemsSource = ProfileSettings.RotationIntervals.Select(seconds =>
@@ -154,9 +161,10 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         SecondaryAudio.ItemsSource = SecondaryAudioChoices.Labels;
         SecondarySubtitle.ItemsSource = SecondarySubtitleChoices.Labels;
         Populate(opened);
+        RememberSearches.Toggled += (_, _) => UpdateProfileStatus();
     }
 
-    private static void SetSource(Button button, LabelKey key, string glyph)
+    private static void SetIconLabel(Button button, LabelKey key, string glyph)
     {
         var label = UiStrings.Current[key];
         button.Content = new SectionEntry(label, glyph);
@@ -183,7 +191,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         Destination = SettingsDestination.None;
         XamlRoot.Changed += Resize;
         Caption.PropertyChanged += CaptionChanged;
-        if (DialogPresentation.Part(this, "CommandSpace") is { } footer) footer.MaxWidth = 520;
+        SetUpProfileFooter();
         Resize(XamlRoot, null);
         ApplySearch(currentSection);
         if (returnTo == null && AppearancePage.Visibility == Visibility.Visible) navigation.Current.Focus(FocusState.Programmatic);
@@ -217,6 +225,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         // room for the dialog padding and footer even on a short, high-DPI display.
         Pane.MaxHeight = Math.Clamp(root.Size.Height - Caption.Inset.Top - 144, 0, 536);
         Pane.Height = confirming ? double.NaN : Pane.MaxHeight;
+        ArrangeProfileFooter(compact);
         if (confirming) return;
         Sidebar.Visibility = wide ? Visibility.Visible : Visibility.Collapsed;
         foreach (var page in pages) page.Heading.Visibility = Show(wide);
@@ -227,7 +236,9 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         Grid.SetColumn(SettingsHeader, wide ? 0 : 1);
         Grid.SetRow(Preferences, wide ? 0 : 1);
         Grid.SetRowSpan(Preferences, wide ? 2 : 1);
-        ArrangePreviews(formWidth - (compact ? 12 : 30));
+        var contentWidth = formWidth - (compact ? 12 : 30);
+        ArrangePreviews(contentWidth);
+        ArrangeProfile(contentWidth);
         var twoColumns = formWidth >= 648;
         if (stacked == compact && paired == twoColumns) return;
         stacked = compact;
@@ -246,7 +257,6 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         ArrangeGrid(LanguageChoicesGrid, paired);
         ArrangeGrid(DeviceActions, stacked == false);
         ArrangeGrid(ProfileActions, stacked == false);
-        ArrangeGrid(TransferActions, stacked == false);
     }
 
     private static void ArrangeGrid(Grid grid, bool twoColumns) => ArrangeGrid(grid, twoColumns ? 2 : 1);
@@ -309,6 +319,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
             page.Link.SetSelection(active, page.Heading.Text);
             page.Link.Style = (Style)Resources[active ? "SelectedSectionLink" : "SectionLink"];
         }
+        ArrangeProfileFooter(stacked == true);
     }
 
     private void PickSection(object sender, SelectionChangedEventArgs args)
@@ -561,7 +572,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         }
         confirming = true;
         PendingAction.Text = trigger.Content.ToString();
-        PendingProfile.Text = WatchingAs.Text;
+        PendingProfile.Text = $"{UiStrings.Current[LabelKey.WindowsProfile]} · {WatchingAs.Text}";
         Sidebar.Visibility = SettingsHeader.Visibility = Preferences.Visibility = Visibility.Collapsed;
         Confirmation.Visibility = Visibility.Visible;
         PrimaryButtonText = UiStrings.Current[LabelKey.CollectionsEditorSaveChanges];

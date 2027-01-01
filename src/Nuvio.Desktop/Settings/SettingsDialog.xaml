@@ -22,6 +22,57 @@
         <Style x:Key="SettingsSaveAction" TargetType="Button" BasedOn="{StaticResource WrappedDialogPrimaryAction}">
             <Setter Property="Padding" Value="8,4"/>
         </Style>
+        <Style x:Key="ProfileBadge" TargetType="Border">
+            <Setter Property="Width" Value="36"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="CornerRadius" Value="18"/>
+            <Setter Property="Background" Value="{StaticResource SelectionTint}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,12,0"/>
+        </Style>
+        <Style x:Key="ProfileAction" TargetType="Button" BasedOn="{StaticResource WrappedDialogAction}">
+            <Setter Property="Background" Value="{StaticResource CinematicSurface}"/>
+            <Setter Property="FontSize" Value="{StaticResource CaptionSize}"/>
+            <Setter Property="Padding" Value="14,6"/>
+            <Setter Property="MinHeight" Value="36"/>
+        </Style>
+        <Style x:Key="TransferAction" TargetType="Button" BasedOn="{StaticResource SplitTabButton}">
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="FontSize" Value="{StaticResource CaptionSize}"/>
+            <Setter Property="Height" Value="Auto"/>
+            <Setter Property="MinHeight" Value="36"/>
+            <Setter Property="Padding" Value="12,4"/>
+        </Style>
+        <DataTemplate x:Key="ProfileCommandCaption">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                <FontIcon Glyph="{Binding Glyph}" Style="{StaticResource SectionIcon}" FontSize="14"/>
+                <TextBlock Grid.Column="1" Text="{Binding Label}" TextWrapping="Wrap"/>
+            </Grid>
+        </DataTemplate>
+        <DataTemplate x:Key="ProfileFooterCaption">
+            <Grid BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,1,0,0" Margin="0,10,0,0"
+                  Padding="0,13,0,0" IsHitTestVisible="False">
+                <Grid x:Name="UnsavedChanges" ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpaceS}"
+                      VerticalAlignment="Center" Visibility="Collapsed">
+                    <Ellipse Width="6" Height="6" Fill="{StaticResource Accent}"/>
+                    <TextBlock Grid.Column="1" Text="{loc:Label Key=SettingsUnsavedChanges}" Style="{StaticResource CaptionText}"
+                               TextTrimming="CharacterEllipsis" MaxLines="2" AutomationProperties.LiveSetting="Polite"/>
+                </Grid>
+            </Grid>
+        </DataTemplate>
+        <DataTemplate x:Key="ResetCaption">
+            <Grid ColumnDefinitions="Auto,*,Auto" SizeChanged="ProfileRowResized">
+                <Border Style="{StaticResource ProfileBadge}" Background="{StaticResource FieldSurface}">
+                    <FontIcon Style="{StaticResource SectionIcon}" Glyph="&#xE777;" Foreground="{StaticResource SecondaryText}"/>
+                </Border>
+                <StackPanel Grid.Column="1" Spacing="{StaticResource SpaceXS}">
+                    <TextBlock Style="{StaticResource Label}" Text="{Binding}"/>
+                    <TextBlock Style="{StaticResource CaptionText}" FontWeight="Normal" Text="{loc:Label Key=SettingsResetHint}"/>
+                </StackPanel>
+                <FontIcon Grid.Column="2" Glyph="&#xE76C;" FontSize="12" Foreground="{StaticResource SecondaryText}"
+                          Margin="12,0,0,0" MirroredWhenRightToLeft="True" AutomationProperties.AccessibilityView="Raw"/>
+            </Grid>
+        </DataTemplate>
         <DataTemplate x:Key="DestinationCaption">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceM}">
                 <TextBlock Text="{Binding}" TextWrapping="Wrap" VerticalAlignment="Center"/>
@@ -419,47 +470,105 @@
             </StackPanel>
             <StackPanel x:Name="ProfilePage" Spacing="{StaticResource SpaceM}" Visibility="Collapsed">
                 <TextBlock x:Name="ProfileSection" Style="{StaticResource GroupTitle}" Text="{loc:Label Key=SettingsProfile}"/>
-                <StackPanel x:Name="ProfileSummary" Spacing="{StaticResource SpaceS}">
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpaceM}" Margin="0,0,0,4">
-                        <Border Background="{StaticResource SelectionTint}" Width="32" Height="32" CornerRadius="16">
-                            <FontIcon Glyph="&#xE77B;" Style="{StaticResource SectionIcon}"/>
-                        </Border>
-                        <TextBlock Grid.Column="1" x:Name="WatchingAs" Style="{StaticResource GroupHeading}"
-                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="2"/>
+                <Grid x:Name="ProfileSummary" MinHeight="108" CornerRadius="{StaticResource MediaCorner}"
+                      BorderThickness="1" BorderBrush="{StaticResource FineBorder}">
+                    <ContentControl x:Name="ProfileScene" Style="{StaticResource WelcomeScene}">
+                        <ContentControl.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#DD0B0B1D" Offset="0"/>
+                                <GradientStop Color="#980B0B1D" Offset="0.38"/>
+                                <GradientStop Color="#250B0B1D" Offset="0.7"/>
+                                <GradientStop Color="#500B0B1D" Offset="1"/>
+                            </LinearGradientBrush>
+                        </ContentControl.Background>
+                    </ContentControl>
+                    <Grid x:Name="ProfileIdentity" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Padding="20,16"
+                          VerticalAlignment="Center">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14" VerticalAlignment="Center">
+                            <Border x:Name="ProfileAvatar" Width="58" Height="58" CornerRadius="29" BorderThickness="1"
+                                    BorderBrush="{StaticResource CinematicStroke}" VerticalAlignment="Center">
+                                <Grid Background="{StaticResource SelectionTint}">
+                                    <Border Background="{StaticResource Accent}" Opacity=".16"/>
+                                    <FontIcon Glyph="&#xE77B;" FontSize="24" IsTextScaleFactorEnabled="False"
+                                              AutomationProperties.AccessibilityView="Raw"/>
+                                </Grid>
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="{StaticResource SpaceXS}">
+                                <TextBlock x:Name="WatchingAs" Style="{StaticResource SectionHeading}"
+                                           TextTrimming="CharacterEllipsis" MaxLines="2"/>
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpaceS}">
+                                    <FontIcon x:Name="ProfileStatusIcon" Style="{StaticResource SectionIcon}" FontSize="14"/>
+                                    <TextBlock x:Name="ProfileStatus" Grid.Column="1" Style="{StaticResource BodyText}"
+                                               FontSize="{StaticResource CaptionSize}"/>
+                                </Grid>
+                            </StackPanel>
+                        </Grid>
+                        <Grid x:Name="ProfileActions" Grid.Column="1" VerticalAlignment="Center"
+                              ColumnSpacing="{StaticResource SpaceS}" RowSpacing="{StaticResource SpaceS}">
+                            <Button x:Name="Session" Style="{StaticResource ProfileAction}" Click="ChooseDestination"
+                                    AutomationProperties.AutomationId="SettingsAccount">
+                                <Button.ContentTemplate>
+                                    <DataTemplate>
+                                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpaceS}">
+                                            <Path Width="14" Height="14" Stroke="{StaticResource PrimaryText}" StrokeThickness="1.3"
+                                                  VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw"
+                                                  Data="M0,7 L8,7 M4,3 L8,7 L4,11 M8,1 L13,1 L13,13 L8,13"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding}" TextWrapping="Wrap"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </Button.ContentTemplate>
+                            </Button>
+                            <Button x:Name="Sync" Style="{StaticResource ProfileAction}" Click="ChooseDestination"
+                                    ContentTemplate="{StaticResource ProfileCommandCaption}" AutomationProperties.AutomationId="SyncLibrary"/>
+                        </Grid>
                     </Grid>
-                    <Grid x:Name="ProfileActions" HorizontalAlignment="Left" ColumnSpacing="{StaticResource SpaceS}" RowSpacing="{StaticResource SpaceS}">
-                        <Button x:Name="Session" Style="{StaticResource SettingsAction}" Click="ChooseDestination"
-                                AutomationProperties.AutomationId="SettingsAccount"/>
-                        <Button x:Name="Sync" Style="{StaticResource SettingsAction}"
-                                Content="{loc:Label Key=SettingsSimklSyncNow}" Click="ChooseDestination"
-                                AutomationProperties.AutomationId="SyncLibrary"/>
-                    </Grid>
-                </StackPanel>
-                <TextBlock x:Name="PrivacySection" Style="{StaticResource GroupHeading}" Text="{loc:Label Key=SettingsPrivacy}"/>
+                </Grid>
+                <TextBlock x:Name="PrivacySection" Style="{StaticResource GroupHeading}" Text="{loc:Label Key=SettingsPrivacy}" Margin="0,4,0,0"/>
                 <Border x:Name="PrivacyCard" Style="{StaticResource SettingsCard}">
-                    <Grid ColumnDefinitions="*,Auto" Style="{StaticResource SettingsRow}">
-                        <StackPanel Spacing="{StaticResource SpaceXS}">
+                    <Grid ColumnDefinitions="Auto,*,Auto" Padding="0,10" SizeChanged="ProfileRowResized">
+                        <Border Style="{StaticResource ProfileBadge}">
+                            <FontIcon Style="{StaticResource SectionIcon}" Glyph="&#xE81C;" Foreground="{StaticResource Accent}"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" Spacing="{StaticResource SpaceXS}" VerticalAlignment="Center">
                             <TextBlock x:Name="SearchLabel" Style="{StaticResource Label}" Text="{loc:Label Key=SettingsRememberSearches}"/>
-                            <TextBlock Style="{StaticResource CaptionText}"
-                                       Text="{loc:Label Key=SettingsSearchHint}"/>
+                            <TextBlock Style="{StaticResource CaptionText}" Text="{loc:Label Key=SettingsSearchHint}"/>
                         </StackPanel>
-                        <ToggleSwitch x:Name="RememberSearches" Grid.Column="1" Style="{StaticResource SettingsSwitch}"
+                        <ToggleSwitch x:Name="RememberSearches" Grid.Column="2" Style="{StaticResource SettingsSwitch}" Margin="12,0,0,0"
                                       AutomationProperties.LabeledBy="{Binding ElementName=SearchLabel}" AutomationProperties.AutomationId="RememberSearches"/>
                     </Grid>
                 </Border>
-                <StackPanel x:Name="FileActions" Spacing="{StaticResource SpaceM}">
+                <StackPanel x:Name="FileActions" Spacing="{StaticResource SpaceM}" Margin="0,4,0,0">
                     <TextBlock x:Name="ProfilePreferencesSection" Style="{StaticResource GroupHeading}" Text="{loc:Label Key=SettingsProfilePreferences}"/>
-                    <TextBlock Style="{StaticResource CaptionText}"
-                               Text="{loc:Label Key=SettingsFilesHint}"/>
-                    <Grid x:Name="TransferActions" ColumnSpacing="{StaticResource SpaceS}" RowSpacing="{StaticResource SpaceS}" HorizontalAlignment="Left">
-                        <Button x:Name="ImportButton" Style="{StaticResource SettingsAction}"
-                                Content="{loc:Label Key=SettingsImport}" Click="Import" AutomationProperties.AutomationId="SettingsImport"/>
-                        <Button x:Name="ExportButton" Grid.Column="1" Style="{StaticResource SettingsAction}"
-                                Content="{loc:Label Key=SettingsExport}" Click="Export" AutomationProperties.AutomationId="SettingsExport"/>
-                    </Grid>
+                    <Border Style="{StaticResource SettingsCard}" Padding="0">
+                        <StackPanel>
+                            <Grid x:Name="TransferRow" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto"
+                                  Padding="16,14" SizeChanged="ProfileRowResized">
+                                <Border Style="{StaticResource ProfileBadge}">
+                                    <FontIcon Style="{StaticResource SectionIcon}" Glyph="&#xE943;" Foreground="{StaticResource Accent}"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" Spacing="{StaticResource SpaceXS}" VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource Label}" Text="{loc:Label Key=SettingsTransferJson}"/>
+                                    <TextBlock Style="{StaticResource CaptionText}" Text="{loc:Label Key=SettingsFilesHint}"/>
+                                </StackPanel>
+                                <Border x:Name="TransferPill" Grid.Column="2" Style="{StaticResource SplitControlGroup}" Padding="1"
+                                        Background="{StaticResource FieldSurface}" BorderBrush="{StaticResource FineBorder}">
+                                    <Grid ColumnDefinitions="*,Auto,*">
+                                        <Button x:Name="ImportButton" Style="{StaticResource TransferAction}" Click="Import"
+                                                ContentTemplate="{StaticResource ProfileCommandCaption}" AutomationProperties.AutomationId="SettingsImport"/>
+                                        <Border Grid.Column="1" Width="1" Height="16" Background="{StaticResource CinematicStroke}"/>
+                                        <Button x:Name="ExportButton" Grid.Column="2" Style="{StaticResource TransferAction}" Click="Export"
+                                                ContentTemplate="{StaticResource ProfileCommandCaption}" AutomationProperties.AutomationId="SettingsExport"/>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                            <Border x:Name="TransferDivider" Style="{StaticResource DividerLine}" Margin="16,0"/>
+                            <Button x:Name="ResetButton" Style="{StaticResource SubtleAction}" HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Stretch" Padding="16,14" CornerRadius="{StaticResource MediaCorner}"
+                                    Content="{loc:Label Key=SettingsRestoreDefaults}" ContentTemplate="{StaticResource ResetCaption}"
+                                    Click="Reset" AutomationProperties.AutomationId="SettingsReset"/>
+                        </StackPanel>
+                    </Border>
                     <TextBlock x:Name="TransferNotice" Style="{StaticResource BodyText}" AutomationProperties.LiveSetting="Polite" Visibility="Collapsed"/>
-                    <Button x:Name="ResetButton" Style="{StaticResource WrappedDialogAction}"
-                            HorizontalAlignment="Left" Content="{loc:Label Key=SettingsRestoreDefaults}" Click="Reset" AutomationProperties.AutomationId="SettingsReset"/>
                 </StackPanel>
             </StackPanel>
             <StackPanel x:Name="DevicePage" Spacing="{StaticResource SpaceM}" Visibility="Collapsed">

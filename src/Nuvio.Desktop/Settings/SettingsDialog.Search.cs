@@ -78,7 +78,7 @@ public sealed partial class SettingsDialog
         TrackingArea.Visibility = Show(service != null);
         if (service != null) searchTargets.TryAdd(ConnectionsSection.Name, service);
 
-        var account = $"{ProfileSection.Text} {ui[LabelKey.WindowsProfile]}";
+        var account = $"{ProfileSection.Text} {ui[LabelKey.WindowsProfile]} {ProfileStatus.Text}";
         Session.Visibility = Show(!PreviewingChanges && Matches($"{account} {Session.Content}"));
         Sync.Visibility = Show(!PreviewingChanges && canSync && Matches($"{account} {Sync.Content}"));
         var profileAction = ProfileActions.Children.OfType<Button>().FirstOrDefault(button => button.Visibility == Visibility.Visible);
@@ -94,8 +94,12 @@ public sealed partial class SettingsDialog
         }
         else
         {
-            FilterActions(ProfileSection, FileActions, [ImportButton, ExportButton, ResetButton],
-                $"{ProfilePreferencesSection.Text} {ui[LabelKey.SettingsFilesHint]}");
+            FilterActions(ProfileSection, TransferRow, [ImportButton, ExportButton],
+                $"{ProfilePreferencesSection.Text} {ui[LabelKey.SettingsTransferJson]} {ui[LabelKey.SettingsFilesHint]}");
+            FilterActions(ProfileSection, ResetButton, [ResetButton],
+                $"{ProfilePreferencesSection.Text} {ui[LabelKey.SettingsResetHint]}");
+            TransferDivider.Visibility = Show(TransferRow.Visibility == Visibility.Visible && ResetButton.Visibility == Visibility.Visible);
+            FileActions.Visibility = Show(TransferRow.Visibility == Visibility.Visible || ResetButton.Visibility == Visibility.Visible);
             if (appIcons != null)
             {
                 var iconPrefix = $"{DeviceSection.Text} Windows {IconLabel.Text} {TaskbarLabel.Text}";

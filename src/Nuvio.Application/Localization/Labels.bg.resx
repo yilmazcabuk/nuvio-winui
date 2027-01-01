@@ -739,4 +739,9 @@
   <data name="WindowsSeeking" xml:space="preserve"><value>Превъртане…</value></data>
   <data name="WindowsPlaybackInfo" xml:space="preserve"><value>Информация за възпроизвеждането</value></data>
   <data name="PartySyncingPlayback" xml:space="preserve"><value>Синхронизиране на възпроизвеждането…</value></data>
+  <data name="SettingsProfileLocal" xml:space="preserve"><value>Само на този компютър</value></data>
+  <data name="SettingsProfileSignedIn" xml:space="preserve"><value>Входът е осъществен</value></data>
+  <data name="SettingsTransferJson" xml:space="preserve"><value>Прехвърляне чрез JSON</value></data>
+  <data name="SettingsResetHint" xml:space="preserve"><value>Прегледайте промените, преди да ги приложите.</value></data>
+  <data name="SettingsUnsavedChanges" xml:space="preserve"><value>Незапазени промени</value></data>
 </root>

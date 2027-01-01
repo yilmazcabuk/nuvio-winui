@@ -329,7 +329,22 @@ internal static class DesignScreens
                 {
                     await opened.Task.WaitAsync(TimeSpan.FromSeconds(10));
                     // Capture only the opaque settings surface. The native popup's dimmer is a separate visual.
-                    await Capture("settings", DialogPresentation.Part(dialog, "BackgroundElement")!, async () =>
+                    var surface = DialogPresentation.Part(dialog, "BackgroundElement")!;
+                    async Task CaptureSection(string name, int width)
+                    {
+                        var link = ((StackPanel)dialog.FindName("Links")).Children.OfType<ChoiceButton>()
+                            .Single(link => Equals(link.Tag, name + "Section"));
+                        var picker = (ComboBox)dialog.FindName("SectionPicker");
+                        if (picker.Visibility == Visibility.Visible) picker.SelectedItem = link.Content;
+                        else ((IInvokeProvider)new ButtonAutomationPeer(link).GetPattern(PatternInterface.Invoke)).Invoke();
+                        var pageBody = (FrameworkElement)dialog.FindName(name + "Page");
+                        await Check(() => link.Selected && pageBody.Visibility == Visibility.Visible && pageBody.ActualHeight > 0,
+                            $"Settings opens {name} at {width}");
+                        await Task.Delay(120);
+                        await Save($"settings-{name.ToLowerInvariant()}", width, surface);
+                    }
+
+                    await Capture("settings", surface, async () =>
                     {
                         foreach (var (key, name) in new[]
                         {
@@ -342,20 +357,11 @@ internal static class DesignScreens
                             var grid = (Grid)dialog.FindName(name == "themes" ? "ThemeCards" : "DetailsLayouts");
                             await Check(() => grid.ActualWidth > 0 && grid.Children.Cast<ChoiceButton>().Count(card => card.Selected) == 1,
                                 $"The {name} picker displays one current selection");
-                            await Save("settings-" + name, 1200, DialogPresentation.Part(dialog, "BackgroundElement")!);
+                            await Save("settings-" + name, 1200, surface);
                             dialog.Search("");
                         }
                         foreach (var name in new[] { "Home", "Playback", "Profile", "Device", "Connections" })
-                        {
-                            var link = ((StackPanel)dialog.FindName("Links")).Children.OfType<ChoiceButton>()
-                                .Single(link => Equals(link.Tag, name + "Section"));
-                            ((IInvokeProvider)new ButtonAutomationPeer(link).GetPattern(PatternInterface.Invoke)).Invoke();
-                            var pageBody = (FrameworkElement)dialog.FindName(name + "Page");
-                            await Check(() => link.Selected && pageBody.Visibility == Visibility.Visible && pageBody.ActualHeight > 0,
-                                $"Settings opens {name}");
-                            await Task.Delay(120);
-                            await Save($"settings-{name.ToLowerInvariant()}", 1200, DialogPresentation.Part(dialog, "BackgroundElement")!);
-                        }
+                            await CaptureSection(name, 1200);
                         var tracking = (FrameworkElement)((Border)dialog.FindName("Tracker")).Child;
                         var trakt = (Button)tracking.FindName("Trakt");
                         var editor = (Border)DialogPresentation.Part(dialog, "Editor")!;
@@ -364,11 +370,12 @@ internal static class DesignScreens
                         await Check(() => editor.Visibility == Visibility.Visible && editor.ActualWidth > 0,
                             "Tracking opens the selected account editor");
                         await Task.Delay(200);
-                        await Save("settings-tracking", 1200, DialogPresentation.Part(dialog, "BackgroundElement")!);
+                        await Save("settings-tracking", 1200, surface);
                         invoke.Invoke();
                         await Check(() => editor.Visibility == Visibility.Collapsed, "Tracking collapses its editor");
                     }, async () =>
                     {
+                        await CaptureSection("Profile", 420);
                         foreach (var (key, name, gridName) in new[]
                         {
                             (LabelKey.SettingsAppearanceDesktopNavigation, "navigation", "NavigationPicker"),
@@ -390,7 +397,7 @@ internal static class DesignScreens
                                 await Check(() => cards.ColumnDefinitions.Count == 3 &&
                                     cards.Children.Cast<ChoiceButton>().Select(c => c.ActualHeight).Distinct().Count() == 1,
                                     "Narrow Home previews stay aligned when their captions wrap");
-                            await Save("settings-" + name, 420, DialogPresentation.Part(dialog, "BackgroundElement")!);
+                            await Save("settings-" + name, 420, surface);
                         }
                     });
                 }

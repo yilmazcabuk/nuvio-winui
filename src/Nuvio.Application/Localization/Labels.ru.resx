@@ -743,4 +743,9 @@
   <data name="WindowsSeeking" xml:space="preserve"><value>Перемотка…</value></data>
   <data name="WindowsPlaybackInfo" xml:space="preserve"><value>Информация о воспроизведении</value></data>
   <data name="PartySyncingPlayback" xml:space="preserve"><value>Синхронизация воспроизведения…</value></data>
+  <data name="SettingsProfileLocal" xml:space="preserve"><value>Только на этом ПК</value></data>
+  <data name="SettingsProfileSignedIn" xml:space="preserve"><value>Вход выполнен</value></data>
+  <data name="SettingsTransferJson" xml:space="preserve"><value>Перенос через JSON</value></data>
+  <data name="SettingsResetHint" xml:space="preserve"><value>Проверьте изменения перед применением.</value></data>
+  <data name="SettingsUnsavedChanges" xml:space="preserve"><value>Несохранённые изменения</value></data>
 </root>

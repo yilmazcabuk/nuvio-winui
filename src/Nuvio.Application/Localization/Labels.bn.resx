@@ -739,4 +739,9 @@
   <data name="WindowsSeeking" xml:space="preserve"><value>সময় পরিবর্তন হচ্ছে…</value></data>
   <data name="WindowsPlaybackInfo" xml:space="preserve"><value>প্লেব্যাকের তথ্য</value></data>
   <data name="PartySyncingPlayback" xml:space="preserve"><value>প্লেব্যাক সিঙ্ক হচ্ছে…</value></data>
+  <data name="SettingsProfileLocal" xml:space="preserve"><value>শুধু এই পিসিতে</value></data>
+  <data name="SettingsProfileSignedIn" xml:space="preserve"><value>সাইন ইন করা আছে</value></data>
+  <data name="SettingsTransferJson" xml:space="preserve"><value>JSON দিয়ে স্থানান্তর</value></data>
+  <data name="SettingsResetHint" xml:space="preserve"><value>পরিবর্তনগুলো প্রয়োগ করার আগে দেখে নিন।</value></data>
+  <data name="SettingsUnsavedChanges" xml:space="preserve"><value>অসংরক্ষিত পরিবর্তন</value></data>
 </root>
