@@ -748,6 +748,7 @@
   <data name="WindowsShortcutHint" xml:space="preserve"><value>Χρησιμοποιήστε το εικονίδιο «%1$s» για τις υπάρχουσες συντομεύσεις στην επιφάνεια εργασίας και στο μενού Έναρξη.</value></data>
   <data name="WindowsShortcutConfirm" xml:space="preserve"><value>Να ενημερωθούν τώρα οι υπάρχουσες συντομεύσεις του Nuvio; Αποθηκεύστε το εικονίδιο του παραθύρου ξεχωριστά στις Ρυθμίσεις.</value></data>
   <data name="WindowsOptionsHint" xml:space="preserve"><value>Περιοχή ειδοποιήσεων, κίνηση και Discord</value></data>
+  <data name="WindowsUpdates" xml:space="preserve"><value>Ενημερώσεις</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>Κανάλι ενημερώσεων και αυτόματοι έλεγχοι</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>Επιφάνεια εργασίας και μενού Έναρξη</value></data>
 </root>

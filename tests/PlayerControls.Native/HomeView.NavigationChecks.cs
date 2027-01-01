@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Media;
 using Nuvio.Application.Localization;
 using Nuvio.Desktop.Settings;
 using Nuvio.Domain.Settings;
+using Nuvio.Windows.Integration;
 
 namespace Nuvio.Desktop.Home;
 
@@ -185,6 +186,8 @@ public sealed partial class HomeView
                          .Where(item => item.IsEnabled && item.Visibility == Visibility.Visible))
                 DesignGallery.CheckHover(item, $"Profile menu {item.Name}", Check);
             await CheckProfileMenu();
+            host.DeviceSettings = () => new(new WindowsPreferences(Icon: WindowIcon.RoseGold), _ => null);
+            host.CreateUpdates = () => new Integration.UpdatesPanel(services.Updates, false, inline: true);
             await Invoke(host.HeaderSettings);
             var dialog = VisualTreeHelper.GetOpenPopupsForXamlRoot(host.XamlRoot)
                 .Select(popup => FindSettings(popup.Child)).FirstOrDefault(candidate => candidate != null)
@@ -208,27 +211,37 @@ public sealed partial class HomeView
             await Settle();
             Check(choices.Length == 2 && choices[0].Selected && !choices[1].Selected, "Appearance exposes both layouts");
             await Invoke(choices[1]);
-            string? target = null;
-            host.WindowsFromSettings = host.UpdatesFromSettings = control =>
-            {
-                target = control;
-                return Task.CompletedTask;
-            };
-            foreach (var (queryText, buttonName, expected) in new[]
-                     {
-                         ("tray", "WindowsOptions", "Tray"),
-                         (UiStrings.Current[LabelKey.UpdatesChannelTitle], "UpdateOptions", "Channel")
-                     })
-            {
-                dialog.Search(queryText);
-                var button = (Button)dialog.FindName(buttonName);
-                await Invoke(button);
-                await Settle();
-                Check(target == expected && ReferenceEquals(caption.DialogSearch?.Page, dialog) && dialog.SearchText == queryText &&
-                    button.FocusState != FocusState.Unfocused && choices[1].Selected && !choices[0].Selected &&
-                    model.Settings.Current.DesktopNavigation == DesktopNavigationLayout.TopBar,
-                    $"Returning from {expected} restores search, link focus and unsaved profile changes");
-            }
+            var device = ((StackPanel)dialog.FindName("Links")).Children.OfType<ChoiceButton>()
+                .Single(link => Equals(link.Tag, "DeviceSection"));
+            var picker = (ComboBox)dialog.FindName("SectionPicker");
+            if (picker.Visibility == Visibility.Visible) picker.SelectedItem = device.Content;
+            else await Invoke(device);
+            await Settle();
+            var updates = (Border)dialog.FindName("UpdatesHost");
+            var updateOptions = (Button)dialog.FindName("UpdateOptions");
+            await Invoke(updateOptions);
+            Check(ReferenceEquals(caption.DialogSearch?.Page, dialog) && ReferenceEquals(caption.DialogSearch?.Field, modal.Field) &&
+                updates.Visibility == Visibility.Visible && updates.Child is Integration.UpdatesPanel { IsLoaded: true, IsBusy: false },
+                "Update options expand in the same Settings dialog and are ready to use");
+            await Invoke(updateOptions);
+            Check(updates.Visibility == Visibility.Collapsed, "Update options collapse without leaving On this PC");
+
+            dialog.Search("tray");
+            dialog.SubmitSearch();
+            await Settle();
+            Check(((StackPanel)dialog.FindName("WindowsPanel")).Visibility == Visibility.Visible &&
+                ((ToggleSwitch)dialog.FindName("Tray")).FocusState != FocusState.Unfocused && dialog.SearchText == "tray",
+                "Searching for tray reveals and focuses the inline Windows switch");
+            var channel = UiStrings.Current[LabelKey.UpdatesChannelTitle];
+            dialog.Search(channel);
+            dialog.SubmitSearch();
+            await Settle();
+            Check(updates.Visibility == Visibility.Visible && updates.Child is FrameworkElement panel &&
+                ((ComboBox)panel.FindName("Channel")).FocusState != FocusState.Unfocused && dialog.SearchText == channel,
+                "Release channel search reveals and focuses the inline channel picker");
+            Check(ReferenceEquals(caption.DialogSearch?.Page, dialog) && ReferenceEquals(caption.DialogSearch?.Field, modal.Field) &&
+                choices[1].Selected && !choices[0].Selected && model.Settings.Current.DesktopNavigation == DesktopNavigationLayout.TopBar,
+                "Searching device options keeps the original search field and unsaved profile changes");
             dialog.Search("");
             await Invoke((Button)DialogPresentation.Part(dialog, "PrimaryButton")!);
             await host.DialogClosed.WaitAsync(TimeSpan.FromSeconds(5));

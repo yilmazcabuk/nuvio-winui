@@ -26,6 +26,17 @@ public sealed class UpdateCenter(UpdateService service, IUpdatePreferences store
     public DesktopUpdate? Notice { get; private set; }
     public event Action? Changed;
 
+    // Checks against a different channel need their own offer and revision. Keep the
+    // live notification and its download guard intact until Settings is saved.
+    public UpdateCenter Preview(UpdateChannel channel) =>
+        new(service, new PreviewPreferences(Preferences.Select(channel)), Version);
+
+    private sealed class PreviewPreferences(UpdatePreferences current) : IUpdatePreferences
+    {
+        public UpdatePreferences Load() => current;
+        public void Save(UpdatePreferences preferences) => current = preferences;
+    }
+
     public void Save(UpdatePreferences preferences)
     {
         if (preferences != Preferences) store.Save(preferences);

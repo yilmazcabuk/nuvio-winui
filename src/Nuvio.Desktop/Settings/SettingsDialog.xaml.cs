@@ -9,7 +9,7 @@ using Nuvio.Application.Localization;
 
 namespace Nuvio.Desktop.Settings;
 
-internal enum SettingsDestination { None, Addons, Plugins, Servers, Account, Sync, Windows, Updates }
+internal enum SettingsDestination { None, Addons, Plugins, Servers, Account, Sync, Install }
 
 internal sealed class ThemeChoice(ProfileTheme theme)
 {
@@ -80,8 +80,9 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         (ContinueWatchingAction.Details, UiStrings.Current[LabelKey.SettingsContinueWatchingClickActionDetails]),
         (ContinueWatchingAction.DetailsForUpcoming, UiStrings.Current[LabelKey.SettingsContinueWatchingClickActionDetailsUpcoming])
     ];
-    private sealed record SectionEntry(string Label, string Glyph, string? Hint = null)
+    private sealed record SectionEntry(string Label, string Glyph, string? Hint = null, bool Expanded = false)
     {
+        public string Chevron => Expanded ? "\uE70E" : "\uE70D";
         public override string ToString() => Label;
     }
 
@@ -111,24 +112,26 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
 
     internal SettingsDialog(ProfileSettingsService settings, WindowsSettingsPicker picker, string profileName, Visibility signedIn,
         bool animationsEnabled, CancellationToken lifetime, Nuvio.Application.Tracking.TrackingService? tracking,
-        string providerLabel, string accountLabel, AppIconSettings? appIcons = null)
+        string providerLabel, string accountLabel, DeviceSettings? device = null, Integration.UpdatesPanel? updates = null)
     {
         this.settings = settings;
         draftBase = opened = settings.Current;
         this.picker = picker;
         this.lifetime = lifetime;
-        this.appIcons = appIcons;
+        this.device = device;
+        this.updates = updates;
         InitializeComponent();
         PrimaryButtonStyle = (Style)Resources["SettingsSaveAction"];
         SecondaryButtonStyle = CloseButtonStyle = (Style)Resources["SettingsAction"];
         if (UiStrings.Current.IsRightToLeft) FlowDirection = FlowDirection.RightToLeft;
         BuildPreviews();
+        InitializeDevice();
         AddSection(AppearanceSection, AppearancePage, () => navigation.Current, "\uE790", "JumpAppearance");
         AddSection(HomeSection, HomePage, () => homeLayouts.Current, "\uE80F", "JumpHome");
         AddSection(PlaybackSection, PlaybackPage, () => Fullscreen, "\uE768", "JumpPlayback");
         AddSection(ConnectionsSection, ConnectionsPage, () => Provider, "\uE71B", "JumpConnections");
         AddSection(ProfileSection, ProfilePage, () => RememberSearches, "\uE77B", "JumpProfile");
-        AddSection(DeviceSection, DevicePage, () => appIcons == null ? WindowsOptions : icons.Current, "\uE7F8", "JumpDevice");
+        AddSection(DeviceSection, DevicePage, () => device != null ? icons.Current : UpdateOptions, "\uE7F8", "JumpDevice");
         if (tracking != null)
         {
             var panel = new Tracking.TrackingPanel(tracking, lifetime);
@@ -195,12 +198,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         SetUpSplitFooter();
         Resize(XamlRoot, null);
         ApplySearch(currentSection);
-        if (returnTo == null && AppearancePage.Visibility == Visibility.Visible) navigation.Current.Focus(FocusState.Programmatic);
-        if (returnTo != null)
-        {
-            ReducedMotion.Visibility = Show(!DesktopMotion.Enabled);
-            RestoreActionFocus();
-        }
+        if (AppearancePage.Visibility == Visibility.Visible) navigation.Current.Focus(FocusState.Programmatic);
     }
 
     private void SettingsClosed(ContentDialog sender, ContentDialogClosedEventArgs args)
@@ -560,25 +558,27 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
     {
         if (saving || transferring || PreviewingChanges || confirming) return;
         var trigger = (Button)sender;
-        Destination = trigger.Name switch
+        var destination = trigger.Name switch
         {
             nameof(Session) => SettingsDestination.Account,
             nameof(Sync) => SettingsDestination.Sync,
             nameof(Provider) => SettingsDestination.Addons,
             nameof(Plugins) => SettingsDestination.Plugins,
             nameof(Servers) => SettingsDestination.Servers,
-            nameof(WindowsOptions) => SettingsDestination.Windows,
-            nameof(UpdateOptions) => SettingsDestination.Updates,
             _ => throw new InvalidOperationException($"Unknown settings destination '{trigger.Name}'")
         };
-        // Device dialogs return to this same editor. Leaving it with a draft needs a decision.
-        if (Destination is SettingsDestination.Windows or SettingsDestination.Updates || (!IconChanged && Draft() == opened))
+        LeaveSettings(trigger, destination, trigger.Content.ToString() ?? "");
+    }
+
+    private void LeaveSettings(Button trigger, SettingsDestination destination, string action)
+    {
+        Destination = destination;
+        if (!DeviceChanged && Draft() == opened)
         {
-            returnTo = trigger;
             Hide();
             return;
         }
-        PendingAction.Text = trigger.Content.ToString();
+        PendingAction.Text = action;
         PendingProfile.Text = $"{UiStrings.Current[LabelKey.WindowsProfile]} · {WatchingAs.Text}";
         ShowConfirmation(trigger);
     }
@@ -659,7 +659,12 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         }
         var draft = Draft();
         var saveProfile = PreviewingChanges || draft != opened;
-        if (!saveProfile && !IconChanged) return;
+        if (!saveProfile && !DeviceChanged) return;
+        if (!ValidateWindows())
+        {
+            args.Cancel = true;
+            return;
+        }
 
         // Finish saving this profile before the host can open a provider dialog, sync or sign out.
         var deferral = args.GetDeferral();
@@ -668,7 +673,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         try
         {
             if (saveProfile) await settings.SaveDraftAsync(PreviewingChanges ? null : opened, draft, lifetime);
-            if (IconChanged && !lifetime.IsCancellationRequested) appIcons!.Save(icons.Value);
+            if (!lifetime.IsCancellationRequested && !SaveDevice()) args.Cancel = true;
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException

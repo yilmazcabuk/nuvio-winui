@@ -319,9 +319,10 @@ internal static class DesignScreens
                     ColorTheme = ProfileTheme.Violet, DesktopNavigation = DesktopNavigationLayout.Sidebar, RotationSeconds = 5
                 });
                 ProfileAppearance.Apply(model.Settings.Current);
+                using var updates = new Integration.UpdatesPanel(services.Updates, false, inline: true);
                 var dialog = new SettingsDialog(model.Settings, new WindowsSettingsPicker(window.AppWindow.Id),
                     model.ProfileName, model.CanSync, true, model.Lifetime, model.Tracking, model.ProviderLabel, model.SignOutLabel,
-                    new(WindowIcon.RoseGold, _ => { }, _ => new[] { ShortcutResult.Updated }))
+                    new(new(Icon: WindowIcon.RoseGold), _ => null, _ => new[] { ShortcutResult.Updated }), updates)
                     { XamlRoot = root.XamlRoot };
                 var opened = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
                 dialog.Opened += (_, _) => opened.TrySetResult();
@@ -365,6 +366,18 @@ internal static class DesignScreens
                         ((IInvokeProvider)new ButtonAutomationPeer(close).GetPattern(PatternInterface.Invoke)).Invoke();
                         await Check(() => shortcuts.FocusState != FocusState.Unfocused,
                             $"Closing the confirmation returns to Update shortcuts at {width}");
+                        foreach (var (button, label) in new[] { ("WindowsOptions", "windows"), ("UpdateOptions", "updates") })
+                        {
+                            var header = (DisclosureButton)dialog.FindName(button);
+                            header.Focus(FocusState.Pointer);
+                            var invoke = (IInvokeProvider)new ButtonAutomationPeer(header).GetPattern(PatternInterface.Invoke);
+                            invoke.Invoke();
+                            await Check(() => header.Expanded, $"Inline {label} opens at {width}");
+                            await Task.Delay(200);
+                            await Save("settings-" + label, width, surface);
+                            invoke.Invoke();
+                            await Check(() => !header.Expanded, $"Inline {label} closes at {width}");
+                        }
                     }
 
                     await Capture("settings", surface, async () =>

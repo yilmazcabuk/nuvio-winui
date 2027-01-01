@@ -10,7 +10,8 @@ namespace Nuvio.Desktop.Home;
 public sealed partial class HomeView
 {
     internal event Action<bool>? UpdatesRequested;
-    internal Func<string?, Task>? UpdatesFromSettings { get; set; }
+    internal Func<UpdatesPanel>? CreateUpdates { get; set; }
+    internal Func<DesktopUpdate, IVerifiedUpdate, Task>? InstallFromSettings { get; set; }
     internal event Action? NoticeDismissed;
     internal void OpenUpdates(object sender, RoutedEventArgs args) => UpdatesRequested?.Invoke(false);
     private void StartUpdate(object sender, RoutedEventArgs args) => UpdatesRequested?.Invoke(true);
@@ -58,13 +59,14 @@ internal sealed partial class ProfileBrowser
                 model.Error = UiStrings.Current[LabelKey.WindowsUpdatePreferencesFailed];
             }
         };
-        home.UpdatesRequested += download => RunAsync(() => ShowAsync(download, null));
-        home.UpdatesFromSettings = target => RunCommandAsync(() => ShowAsync(false, target));
+        home.CreateUpdates = () => new UpdatesPanel(center, allowInstall, inline: true);
+        if (allowInstall)
+            home.InstallFromSettings = (release, package) => RunCommandAsync(() => install(release, package));
+        home.UpdatesRequested += download => RunAsync(() => ShowAsync(download));
 
-        async Task ShowAsync(bool download, string? target)
+        async Task ShowAsync(bool download)
         {
             using var dialog = new UpdatesDialog(center, allowInstall, download) { XamlRoot = screen.XamlRoot };
-            FocusSetting(dialog, target);
             home.SetCovered(true);
             try
             {

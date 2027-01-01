@@ -748,6 +748,7 @@
   <data name="WindowsShortcutHint" xml:space="preserve"><value>ڈیسک ٹاپ اور اسٹارٹ مینیو کے موجودہ شارٹ کٹس کے لیے ”%1$s“ استعمال کریں۔</value></data>
   <data name="WindowsShortcutConfirm" xml:space="preserve"><value>کیا ابھی Nuvio کے موجودہ شارٹ کٹس اپ ڈیٹ کریں؟ ونڈو کا آئیکن ترتیبات میں الگ سے محفوظ کریں۔</value></data>
   <data name="WindowsOptionsHint" xml:space="preserve"><value>اطلاع کا حصہ، حرکت اور Discord</value></data>
+  <data name="WindowsUpdates" xml:space="preserve"><value>اپ ڈیٹس</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>اپ ڈیٹ چینل اور خودکار جانچ</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>ڈیسک ٹاپ اور اسٹارٹ مینیو</value></data>
 </root>

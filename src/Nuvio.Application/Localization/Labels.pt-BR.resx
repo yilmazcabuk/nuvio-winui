@@ -750,6 +750,7 @@
   <data name="WindowsShortcutHint" xml:space="preserve"><value>Use “%1$s” nos atalhos existentes da área de trabalho e do menu Iniciar.</value></data>
   <data name="WindowsShortcutConfirm" xml:space="preserve"><value>Atualizar os atalhos existentes do Nuvio agora? Salve o ícone da janela separadamente nas configurações.</value></data>
   <data name="WindowsOptionsHint" xml:space="preserve"><value>Área de notificação, movimento e Discord</value></data>
+  <data name="WindowsUpdates" xml:space="preserve"><value>Atualizações</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>Canal de atualizações e verificações automáticas</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>Área de trabalho e menu Iniciar</value></data>
 </root>

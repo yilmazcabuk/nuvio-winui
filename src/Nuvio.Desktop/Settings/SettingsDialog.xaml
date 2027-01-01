@@ -82,8 +82,8 @@
                     <TextBlock Text="{Binding Label}" Style="{StaticResource Label}"/>
                     <TextBlock Text="{Binding Hint}" Style="{StaticResource CaptionText}" FontWeight="Normal"/>
                 </StackPanel>
-                <FontIcon Grid.Column="2" Glyph="&#xE76C;" FontSize="12" Foreground="{StaticResource SecondaryText}"
-                          Margin="12,0,0,0" MirroredWhenRightToLeft="True" AutomationProperties.AccessibilityView="Raw"/>
+                <FontIcon Grid.Column="2" Glyph="{Binding Chevron}" FontSize="12" Foreground="{StaticResource SecondaryText}"
+                          Margin="12,0,0,0" AutomationProperties.AccessibilityView="Raw"/>
             </Grid>
         </DataTemplate>
         <Style x:Key="DestinationAction" TargetType="Button" BasedOn="{StaticResource SubtleAction}">
@@ -671,11 +671,54 @@
                 </StackPanel>
                 <Border x:Name="DeviceActions" Style="{StaticResource SettingsCard}" Padding="0">
                     <StackPanel>
-                        <Button x:Name="WindowsOptions" Style="{StaticResource DestinationAction}" Click="ChooseDestination"
-                                AutomationProperties.AutomationId="SettingsWindows"/>
+                        <desktop:DisclosureButton x:Name="WindowsOptions" Style="{StaticResource DestinationAction}" Click="ToggleDevicePanel"
+                                                  AutomationProperties.AutomationId="SettingsWindows"/>
+                        <StackPanel x:Name="WindowsPanel" Visibility="Collapsed" Padding="16,0,16,6">
+                            <Border Style="{StaticResource DividerLine}"/>
+                            <Grid ColumnDefinitions="*,Auto" Style="{StaticResource SettingsRow}" Padding="0,8">
+                                <StackPanel Spacing="{StaticResource SpaceXS}">
+                                    <TextBlock x:Name="TrayLabel" Style="{StaticResource Label}" Text="{loc:Label Key=WindowsCloseToTray}"/>
+                                    <TextBlock Style="{StaticResource CaptionText}" Text="{loc:Label Key=WindowsTrayHint}"/>
+                                </StackPanel>
+                                <ToggleSwitch x:Name="Tray" Grid.Column="1" Style="{StaticResource SettingsSwitch}"
+                                              AutomationProperties.LabeledBy="{Binding ElementName=TrayLabel}" AutomationProperties.AutomationId="WindowsTray"/>
+                            </Grid>
+                            <Border Style="{StaticResource DividerLine}"/>
+                            <Grid ColumnDefinitions="*,Auto" Style="{StaticResource SettingsRow}" Padding="0,8">
+                                <TextBlock x:Name="MotionLabel" Style="{StaticResource Label}" Text="{loc:Label Key=SettingsAppearanceReduceMotion}"/>
+                                <ToggleSwitch x:Name="ReduceMotion" Grid.Column="1" Style="{StaticResource SettingsSwitch}"
+                                              AutomationProperties.LabeledBy="{Binding ElementName=MotionLabel}" AutomationProperties.AutomationId="WindowsReduceMotion"/>
+                            </Grid>
+                            <Border Style="{StaticResource DividerLine}"/>
+                            <Grid ColumnDefinitions="*,Auto" Style="{StaticResource SettingsRow}" Padding="0,8">
+                                <StackPanel Spacing="{StaticResource SpaceXS}">
+                                    <TextBlock x:Name="DiscordLabel" Style="{StaticResource Label}" Text="{loc:Label Key=WindowsDiscordSharing}"/>
+                                    <TextBlock Style="{StaticResource CaptionText}" Text="{loc:Label Key=WindowsDiscordHint}"/>
+                                </StackPanel>
+                                <ToggleSwitch x:Name="Discord" Grid.Column="1" Style="{StaticResource SettingsSwitch}"
+                                              AutomationProperties.LabeledBy="{Binding ElementName=DiscordLabel}" AutomationProperties.AutomationId="WindowsDiscord"/>
+                            </Grid>
+                            <TextBox x:Name="ApplicationId" Header="{loc:Label Key=WindowsDiscordId}" Margin="0,0,0,10"
+                                     AutomationProperties.Name="{loc:Label Key=WindowsDiscordId}" AutomationProperties.AutomationId="WindowsDiscordId"
+                                     PlaceholderText="{loc:Label Key=WindowsDiscordPlaceholder}" MaxLength="20"
+                                     Style="{StaticResource DialogTextBox}" Visibility="Collapsed"/>
+                            <StackPanel x:Name="LastFailure" Visibility="Collapsed" Spacing="{StaticResource SpaceS}" Padding="0,0,0,10">
+                                <Border Style="{StaticResource DividerLine}"/>
+                                <TextBlock Text="{loc:Label Key=WindowsLastError}" Style="{StaticResource Label}"/>
+                                <TextBlock x:Name="Report" AutomationProperties.AutomationId="WindowsReport" Style="{StaticResource BodyText}"
+                                           IsTextSelectionEnabled="True"/>
+                                <TextBlock Text="{loc:Label Key=WindowsRetention}" Style="{StaticResource CaptionText}"/>
+                                <Button x:Name="ClearReport" Content="{loc:Label Key=WindowsClearReport}" Style="{StaticResource WrappedDialogAction}"
+                                        Click="ClearLocalReport" AutomationProperties.AutomationId="WindowsClearReport"/>
+                            </StackPanel>
+                            <TextBlock x:Name="WindowsWarning" AutomationProperties.AutomationId="WindowsWarning" AutomationProperties.LiveSetting="Polite"
+                                       Visibility="Collapsed" Style="{StaticResource ErrorMessage}" Margin="0,0,0,10"/>
+                        </StackPanel>
                         <Border x:Name="DeviceDivider" Style="{StaticResource DividerLine}" Margin="16,0"/>
-                        <Button x:Name="UpdateOptions" Style="{StaticResource DestinationAction}" Click="ChooseDestination"
-                                AutomationProperties.AutomationId="SettingsUpdates"/>
+                        <desktop:DisclosureButton x:Name="UpdateOptions" Style="{StaticResource DestinationAction}" Click="ToggleDevicePanel"
+                                                  AutomationProperties.AutomationId="SettingsUpdates"/>
+                        <Border x:Name="UpdatesHost" Visibility="Collapsed" Margin="16,0" Padding="0,12,0,16"
+                                BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,1,0,0"/>
                     </StackPanel>
                 </Border>
             </StackPanel>

@@ -50,24 +50,18 @@ public sealed partial class MainWindow
         active.PageChanged += UpdatePlayback;
         active.RegisterUpdates(services.Updates, !sandbox, (release, package) => InstallUpdateAsync(active, release, package));
         CheckAtLaunch();
-        active.RegisterWindowsDialog(() => new Integration.WindowsDialog(preferences.Load(directory), diagnostics, sandbox, services.DiscordDefault,
-            choices =>
-            {
-                if (active != browser || lifetime.IsCancellationRequested)
-                    return UiStrings.Current[LabelKey.WindowsProfileClosed];
-                preferences.Save(directory, choices);
+        active.RegisterWindowsSettings(() => new(preferences.Load(directory), choices =>
+        {
+            if (active != browser || lifetime.IsCancellationRequested)
+                return UiStrings.Current[LabelKey.WindowsProfileClosed];
+            var previous = preferences.Load(directory);
+            preferences.Save(directory, choices);
+            if (choices.DiscordApplicationId != previous.DiscordApplicationId)
                 ChangeSharing(choices.DiscordApplicationId);
-                ApplyWindowPreferences(choices);
-                return choices.CloseToTray && tray?.Installed != true
-                    ? UiStrings.Current[LabelKey.WindowsTrayUnavailable] : null;
-            }), () => new(preferences.Load(directory).Icon, icon =>
-            {
-                if (active != browser || lifetime.IsCancellationRequested) return;
-                // Keep device changes made through the Windows subdialog while Settings was open.
-                var choices = preferences.Load(directory) with { Icon = icon };
-                preferences.Save(directory, choices);
-                ApplyWindowPreferences(choices);
-            }, sandbox ? null : icon => ShortcutIcons.Apply(new(Icon: icon))));
+            ApplyWindowPreferences(choices);
+            return choices.CloseToTray && tray?.Installed != true
+                ? UiStrings.Current[LabelKey.WindowsTrayUnavailable] : null;
+        }, sandbox ? null : icon => ShortcutIcons.Apply(new(Icon: icon)), diagnostics, sandbox, services.DiscordDefault));
         ChangeSharing(preferences.Load(directory).DiscordApplicationId);
     }
 

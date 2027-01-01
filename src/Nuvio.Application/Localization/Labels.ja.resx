@@ -746,6 +746,7 @@
   <data name="WindowsShortcutHint" xml:space="preserve"><value>デスクトップとスタートメニューの既存のショートカットに「%1$s」を適用します。</value></data>
   <data name="WindowsShortcutConfirm" xml:space="preserve"><value>既存の Nuvio ショートカットを今すぐ更新しますか？ウィンドウのアイコンは設定で別途保存してください。</value></data>
   <data name="WindowsOptionsHint" xml:space="preserve"><value>通知領域、視差効果、Discord</value></data>
+  <data name="WindowsUpdates" xml:space="preserve"><value>アップデート</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>アップデートチャンネルと自動チェック</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>デスクトップとスタートメニュー</value></data>
 </root>

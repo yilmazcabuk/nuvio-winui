@@ -752,6 +752,7 @@
   <data name="WindowsShortcutHint" xml:space="preserve"><value>Примените значок «%1$s» к существующим ярлыкам на рабочем столе и в меню «Пуск».</value></data>
   <data name="WindowsShortcutConfirm" xml:space="preserve"><value>Обновить существующие ярлыки Nuvio сейчас? Сохраните значок окна отдельно в настройках.</value></data>
   <data name="WindowsOptionsHint" xml:space="preserve"><value>Область уведомлений, анимация и Discord</value></data>
+  <data name="WindowsUpdates" xml:space="preserve"><value>Обновления</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>Канал обновлений и автоматические проверки</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>Рабочий стол и меню «Пуск»</value></data>
 </root>

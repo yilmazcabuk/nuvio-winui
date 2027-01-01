@@ -7,7 +7,6 @@ using Nuvio.Application.Localization;
 using Nuvio.Application.Updates;
 using Nuvio.Desktop.Home;
 using Nuvio.Desktop.Plugins;
-using Nuvio.Windows.Integration;
 using Windows.Graphics;
 using Windows.Graphics.Imaging;
 
@@ -54,9 +53,6 @@ public sealed partial class UpdatesDialog
         await center.CheckAsync(true, default);
         using (var offer = new UpdatesDialog(center, true))
             await Capture(offer, "release");
-        // Sandbox mode disables shortcut writes and the real notification area.
-        var diagnostics = new LocalDiagnostics(output.FullName, TimeProvider.System);
-        await Capture(new WindowsDialog(new(), diagnostics, true, null, _ => null), "windows");
         await CaptureProfileSamples(Capture);
         var host = root.XamlRoot;
         await Capture(DialogPresentation.Prompt(host, Strings[LabelKey.ServersRemoveConfirmTitle],

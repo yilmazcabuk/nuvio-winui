@@ -748,6 +748,7 @@
   <data name="WindowsShortcutHint" xml:space="preserve"><value>ডেস্কটপ ও স্টার্ট মেনুর বর্তমান শর্টকাটগুলোর জন্য ‘%1$s’ ব্যবহার করুন।</value></data>
   <data name="WindowsShortcutConfirm" xml:space="preserve"><value>Nuvio-এর বর্তমান শর্টকাটগুলো এখনই আপডেট করবেন? সেটিংসে উইন্ডোর আইকন আলাদাভাবে সংরক্ষণ করুন।</value></data>
   <data name="WindowsOptionsHint" xml:space="preserve"><value>বিজ্ঞপ্তি এলাকা, অ্যানিমেশন ও Discord</value></data>
+  <data name="WindowsUpdates" xml:space="preserve"><value>আপডেট</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>আপডেট চ্যানেল ও স্বয়ংক্রিয়ভাবে আপডেট পরীক্ষা</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>ডেস্কটপ ও স্টার্ট মেনু</value></data>
 </root>

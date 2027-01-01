@@ -23,7 +23,7 @@ public sealed partial class SettingsDialog
 
     private void ArrangeDevice(double width)
     {
-        if (appIcons == null) return;
+        if (device == null) return;
         var available = width / DesktopMotion.SystemSettings.TextScaleFactor;
         var narrow = available < 460;
         DeviceIcon.Width = DeviceIcon.Height = narrow ? 46 : 66;
@@ -90,6 +90,6 @@ public sealed partial class SettingsDialog
     private void UpdateDraftStatus()
     {
         if (splitFooter is { } footer)
-            footer.Status.Visibility = Show(EditingSplitPage && (IconChanged || Draft() != opened));
+            footer.Status.Visibility = Show(EditingSplitPage && (DeviceChanged || Draft() != opened));
     }
 }

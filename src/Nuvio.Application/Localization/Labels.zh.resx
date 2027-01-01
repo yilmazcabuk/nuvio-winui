@@ -746,6 +746,7 @@
   <data name="WindowsShortcutHint" xml:space="preserve"><value>将“%1$s”应用于桌面和开始菜单中的现有快捷方式。</value></data>
   <data name="WindowsShortcutConfirm" xml:space="preserve"><value>现在更新现有的 Nuvio 快捷方式吗？请在设置中单独保存窗口图标。</value></data>
   <data name="WindowsOptionsHint" xml:space="preserve"><value>通知区域、动态效果和 Discord</value></data>
+  <data name="WindowsUpdates" xml:space="preserve"><value>更新</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>更新通道和自动检查</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>桌面和开始菜单</value></data>
 </root>

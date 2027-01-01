@@ -746,6 +746,7 @@
   <data name="WindowsShortcutHint" xml:space="preserve"><value>Gunakan %1$s untuk pintasan yang ada di desktop dan menu Mulai.</value></data>
   <data name="WindowsShortcutConfirm" xml:space="preserve"><value>Perbarui pintasan Nuvio yang ada sekarang? Simpan ikon jendela secara terpisah di Pengaturan.</value></data>
   <data name="WindowsOptionsHint" xml:space="preserve"><value>Area notifikasi, gerakan, dan Discord</value></data>
+  <data name="WindowsUpdates" xml:space="preserve"><value>Pembaruan</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>Saluran pembaruan dan pemeriksaan otomatis</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>Desktop dan menu Mulai</value></data>
 </root>

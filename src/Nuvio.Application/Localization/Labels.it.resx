@@ -750,6 +750,7 @@
   <data name="WindowsShortcutHint" xml:space="preserve"><value>Usa «%1$s» per i collegamenti esistenti sul desktop e nel menu Start.</value></data>
   <data name="WindowsShortcutConfirm" xml:space="preserve"><value>Aggiornare ora i collegamenti esistenti di Nuvio? Salva l’icona della finestra separatamente nelle impostazioni.</value></data>
   <data name="WindowsOptionsHint" xml:space="preserve"><value>Area di notifica, movimento e Discord</value></data>
+  <data name="WindowsUpdates" xml:space="preserve"><value>Aggiornamenti</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>Canale di aggiornamento e controlli automatici</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>Desktop e menu Start</value></data>
 </root>

@@ -43,6 +43,25 @@ public sealed class UpdateCenterTests
     }
 
     [Fact]
+    public async Task PreviewUsesADifferentChannelWithoutReplacingOrCancellingTheSavedChannelsOffer()
+    {
+        var feed = new Feed { Wait = new(TaskCreationOptions.RunContinuationsAsynchronously) };
+        var center = new UpdateCenter(new UpdateService(feed, "0.1.44-beta"), new Settings(), "0.1.44-beta");
+        center.Save(center.Preferences with { CheckAtLaunch = true });
+        var live = center.CheckAsync(false, default);
+        var stable = center.Preview(UpdateChannel.Stable);
+        var preview = stable.CheckAsync(true, default);
+        feed.Wait.SetResult();
+        Assert.True((await preview)!.WaitingForStable);
+        var offer = Assert.IsType<DesktopUpdate>((await live)!.Available);
+        Assert.Equal(UpdateChannel.AllReleases, center.Preferences.Channel);
+        Assert.Equal(offer, center.Notice);
+        Assert.Null(stable.Notice);
+        var error = await Assert.ThrowsAsync<UpdateException>(() => stable.DownloadAsync(offer, new Progress<double>(), default));
+        Assert.Equal(UpdateFailure.Recheck, error.Reason);
+    }
+
+    [Fact]
     public async Task StaleChannelOfferRequiresANewCheckBeforeDownloading()
     {
         var center = new UpdateCenter(new UpdateService(new Feed(), "0.1.44-beta"), new Settings(), "0.1.44-beta");

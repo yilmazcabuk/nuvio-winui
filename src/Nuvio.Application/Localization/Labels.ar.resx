@@ -756,6 +756,7 @@
   <data name="WindowsShortcutHint" xml:space="preserve"><value>استخدم «%1$s» للاختصارات الحالية على سطح المكتب وفي قائمة ابدأ.</value></data>
   <data name="WindowsShortcutConfirm" xml:space="preserve"><value>هل تريد تحديث اختصارات Nuvio الحالية الآن؟ احفظ أيقونة النافذة بشكل منفصل في الإعدادات.</value></data>
   <data name="WindowsOptionsHint" xml:space="preserve"><value>منطقة الإعلام والحركة وDiscord</value></data>
+  <data name="WindowsUpdates" xml:space="preserve"><value>التحديثات</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>قناة التحديثات والتحقق التلقائي</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>سطح المكتب وقائمة ابدأ</value></data>
 </root>

@@ -750,6 +750,7 @@
   <data name="WindowsShortcutHint" xml:space="preserve"><value>Folosește „%1$s” pentru comenzile rapide existente pe desktop și în meniul Start.</value></data>
   <data name="WindowsShortcutConfirm" xml:space="preserve"><value>Actualizezi acum comenzile rapide existente pentru Nuvio? Salvează separat pictograma ferestrei în Setări.</value></data>
   <data name="WindowsOptionsHint" xml:space="preserve"><value>Zona de notificare, mișcare și Discord</value></data>
+  <data name="WindowsUpdates" xml:space="preserve"><value>Actualizări</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>Canal de actualizare și verificări automate</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>Desktop și meniul Start</value></data>
 </root>

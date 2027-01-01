@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices.WindowsRuntime;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
@@ -10,9 +11,6 @@ using global::Windows.Graphics.Imaging;
 
 namespace Nuvio.Desktop.Settings;
 
-internal sealed record AppIconSettings(WindowIcon Current, Action<WindowIcon> Save,
-    Func<WindowIcon, IReadOnlyList<ShortcutResult>>? UpdateShortcuts = null);
-
 public sealed partial class SettingsDialog
 {
     private readonly PreviewGroup<DesktopNavigationLayout> navigation = new();
@@ -20,10 +18,8 @@ public sealed partial class SettingsDialog
     private readonly PreviewGroup<HomeLayout> homeLayouts = new();
     private readonly PreviewGroup<DetailsLayout> detailsLayouts = new();
     private readonly PreviewGroup<WindowIcon> icons = new();
-    private readonly AppIconSettings? appIcons;
     private readonly Dictionary<WindowIcon, Image> iconImages = [];
     private bool themesExpanded;
-    private bool IconChanged => appIcons != null && icons.Value != appIcons.Current;
 
     private sealed class PreviewGroup<T> where T : struct, Enum
     {
@@ -131,7 +127,7 @@ public sealed partial class SettingsDialog
             AddCard(themes, ThemeCards, theme, new ThemeChoice(theme).Label, SettingsIllustration.Theme(theme), 61);
 
         themes.Changed = RefreshTheme;
-        if (appIcons == null) return;
+        if (device == null) return;
         icons.Changed = icon =>
         {
             PreviewIcon(iconImages[icon].Source);
@@ -165,9 +161,9 @@ public sealed partial class SettingsDialog
                 if (icons.Value == icon) PreviewIcon(picture.Source);
             }
         }
-        icons.Select(appIcons.Current);
+        icons.Select(device.Current.Icon);
         SetIconLabel(Shortcuts, LabelKey.WindowsUpdateShortcuts, "\uE895");
-        Shortcuts.IsEnabled = appIcons.UpdateShortcuts != null;
+        Shortcuts.IsEnabled = device.UpdateShortcuts != null;
         ToolTipService.SetToolTip(Shortcuts, ui[LabelKey.WindowsIconHint]);
         AutomationProperties.SetHelpText(Shortcuts, ui[LabelKey.WindowsIconHint]);
     }
@@ -209,9 +205,14 @@ public sealed partial class SettingsDialog
             using var input = preferences.OpenIcon(AppContext.BaseDirectory).AsRandomAccessStream();
             var decoder = await BitmapDecoder.CreateAsync(input);
             var frame = await decoder.GetFrameAsync(decoder.FrameCount - 1);
-            using var bitmap = await frame.GetSoftwareBitmapAsync(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied);
-            var source = new SoftwareBitmapSource();
-            await source.SetBitmapAsync(bitmap);
+            // WinUI can upload the icon again after the panel is hidden. The XAML bitmap
+            // needs to own the pixels for every upload, even after the decoder stream closes.
+            var data = await frame.GetPixelDataAsync(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied,
+                new BitmapTransform(), ExifOrientationMode.IgnoreExifOrientation, ColorManagementMode.DoNotColorManage);
+            var source = new WriteableBitmap((int)frame.PixelWidth, (int)frame.PixelHeight);
+            using var buffer = source.PixelBuffer.AsStream();
+            buffer.Write(data.DetachPixelData());
+            source.Invalidate();
             return source;
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or
@@ -266,7 +267,7 @@ public sealed partial class SettingsDialog
 
     private void ConfirmShortcuts(object sender, RoutedEventArgs args)
     {
-        if (saving || transferring || confirming || PreviewingChanges || appIcons?.UpdateShortcuts == null) return;
+        if (saving || transferring || confirming || PreviewingChanges || device?.UpdateShortcuts == null) return;
         ShowConfirmation(Shortcuts);
     }
 
@@ -274,7 +275,7 @@ public sealed partial class SettingsDialog
 
     private void UpdateShortcuts()
     {
-        if (appIcons?.UpdateShortcuts is not { } update) return;
+        if (device?.UpdateShortcuts is not { } update) return;
         var results = update(icons.Value);
         var count = results.Count(status => status == ShortcutResult.Updated);
         var ui = UiStrings.Current;

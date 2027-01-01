@@ -744,6 +744,7 @@ public enum LabelKey
     WindowsShortcutHint,
     WindowsShortcutConfirm,
     WindowsOptionsHint,
+    WindowsUpdates,
     WindowsUpdatesHint,
     WindowsShortcutTargets,
 }

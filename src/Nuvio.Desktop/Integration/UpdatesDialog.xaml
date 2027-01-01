@@ -10,35 +10,5 @@
         <TextBlock Text="{loc:Label Key=ComposeSettingsRootCheckUpdatesTitle}"
                    Style="{StaticResource DialogHeading}"/>
     </ContentDialog.Title>
-    <ScrollViewer x:Name="Editor" HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto">
-        <StackPanel Spacing="14" Padding="0,4,12,4">
-            <TextBlock x:Name="Installed" Style="{StaticResource FieldLabel}" Foreground="{StaticResource SecondaryText}"/>
-            <StackPanel Style="{StaticResource DialogCard}">
-                <ComboBox x:Name="Channel" Header="{loc:Label Key=UpdatesChannelTitle}" Style="{StaticResource DialogChoice}"
-                          AutomationProperties.AutomationId="ReleaseChannel">
-                    <ComboBoxItem Content="{loc:Label Key=UpdatesChannelStable}"/>
-                    <ComboBoxItem Content="{loc:Label Key=UpdatesChannelBeta}"/>
-                    <ComboBoxItem Content="{loc:Label Key=UpdatesChannelAllReleases}"/>
-                </ComboBox>
-                <CheckBox x:Name="Automatic" Style="{StaticResource DialogCheck}"
-                          Content="{loc:Label Key=WindowsCheckUpdatesAtLaunch}" AutomationProperties.AutomationId="LaunchUpdates"/>
-                <Button x:Name="CheckButton" Style="{StaticResource DialogCommand}" Click="Check" Content="{loc:Label Key=ComposeSettingsRootCheckUpdatesTitle}"
-                        AutomationProperties.AutomationId="CheckUpdates"/>
-            </StackPanel>
-            <TextBlock x:Name="Status" Visibility="Collapsed" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
-            <ProgressBar x:Name="Transfer" Visibility="Collapsed" Maximum="1" Foreground="{StaticResource Accent}"
-                         AutomationProperties.Name="{loc:Label Key=UpdatesTitleStatus}"/>
-            <StackPanel x:Name="ReleasePanel" Style="{StaticResource DialogCard}" Visibility="Collapsed">
-                <TextBlock x:Name="ReleaseTitle" Style="{StaticResource SectionHeading}"/>
-                <TextBlock Text="{loc:Label Key=UpdatesReleaseNotes}" Style="{StaticResource SecondaryBody}"/>
-                <TextBlock x:Name="Notes" Style="{StaticResource BodyText}" IsTextSelectionEnabled="True"/>
-                <StackPanel Spacing="{StaticResource SpaceS}">
-                    <Button x:Name="Download" Style="{StaticResource PrimaryButton}" Content="{loc:Label Key=AudioSyncModelDownload}"
-                            Click="DownloadUpdate" AutomationProperties.AutomationId="DownloadUpdate"/>
-                    <Button x:Name="SkipVersion" Style="{StaticResource DialogCommand}" Content="{loc:Label Key=UpdatesSkipVersion}"
-                            Click="Dismiss" AutomationProperties.AutomationId="DismissUpdate"/>
-                </StackPanel>
-            </StackPanel>
-        </StackPanel>
-    </ScrollViewer>
+    <ScrollViewer x:Name="Editor" HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto"/>
 </ContentDialog>

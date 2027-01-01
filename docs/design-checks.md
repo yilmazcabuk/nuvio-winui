@@ -96,6 +96,6 @@ foreach ($locale in $locales) {
 }
 ```
 
-Each locale runs at 360 × 430, 420 × 560 and 1268 × 814 effective pixels. The host checks empty and populated Collections, Add-ons, Plugins, updates, a synthetic release, Windows options, server connection, profile editing, watch party, and five common prompts. Use the navigation checks for the six-page Settings editor and its unsaved-changes prompt.
+Each locale runs at 360 × 430, 420 × 560 and 1268 × 814 effective pixels. The host checks empty and populated Collections, Add-ons, Plugins, updates, a synthetic release, server connection, profile editing, watch party, and five common prompts. Use the navigation checks for the six-page Settings editor, including the inline Windows and Updates controls and the unsaved-changes prompt.
 
 Review the card PNGs and `player-checks.txt` under `dialogs/<locale>` beside the test executable. The host saves an extra `-end.png` when the tested scroll viewer overflows vertically. A successful trimming check alone cannot detect a covered control, a poor translation or an incorrect glyph. Inspect long labels, focus outlines, directional signs, scroll limits and the footer. Recheck at 100% and 200%, across monitors, with high contrast and with a live screen reader before signing off the [release checklist](rewrite-checklist.md).

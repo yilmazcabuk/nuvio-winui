@@ -748,6 +748,7 @@
   <data name="WindowsShortcutHint" xml:space="preserve"><value>Masaüstündeki ve Başlat menüsündeki mevcut kısayollar için “%1$s” simgesini kullanın.</value></data>
   <data name="WindowsShortcutConfirm" xml:space="preserve"><value>Mevcut Nuvio kısayolları şimdi güncellensin mi? Pencere simgesini Ayarlar’da ayrıca kaydedin.</value></data>
   <data name="WindowsOptionsHint" xml:space="preserve"><value>Bildirim alanı, hareket ve Discord</value></data>
+  <data name="WindowsUpdates" xml:space="preserve"><value>Güncellemeler</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>Güncelleme kanalı ve otomatik denetimler</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>Masaüstü ve Başlat menüsü</value></data>
 </root>

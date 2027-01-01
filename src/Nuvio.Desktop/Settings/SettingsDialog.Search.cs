@@ -11,10 +11,7 @@ public sealed partial class SettingsDialog
     private readonly Dictionary<string, UIElement> searchTargets = [];
     private double unfilteredOffset;
     private ChoiceButton? unfilteredSection;
-    private string? windowsTarget;
-    private string? updatesTarget;
 
-    internal string? DeviceTarget => Destination == SettingsDestination.Windows ? windowsTarget : updatesTarget;
     public string SearchPlaceholder => confirming ? "" : ITitleBarSearch.Placeholder(UiStrings.Current[LabelKey.ComposeNavSettings]);
     public string SearchText { get; private set; } = "";
     public event Action? SearchContextChanged;
@@ -100,7 +97,7 @@ public sealed partial class SettingsDialog
                 $"{ProfilePreferencesSection.Text} {ui[LabelKey.SettingsResetHint]}");
             TransferDivider.Visibility = Show(TransferRow.Visibility == Visibility.Visible && ResetButton.Visibility == Visibility.Visible);
             FileActions.Visibility = Show(TransferRow.Visibility == Visibility.Visible || ResetButton.Visibility == Visibility.Visible);
-            if (appIcons != null)
+            if (device != null)
             {
                 var iconPrefix = $"{DeviceSection.Text} Windows {IconLabel.Text} {ui[LabelKey.WindowsTaskbarPreview]}";
                 var icon = IconCards.Children.OfType<ChoiceButton>().FirstOrDefault(card => Matches($"{iconPrefix} {card.Label}"));
@@ -109,17 +106,18 @@ public sealed partial class SettingsDialog
                 if (icon != null || shortcut) searchTargets.TryAdd(DeviceSection.Name, icon ?? (Button)Shortcuts);
             }
             // Index the destination's labels, never a profile name, identifier or diagnostic message.
-            windowsTarget = FilterDevice(WindowsOptions, "Windows", "\uE8A1", LabelKey.WindowsOptionsHint,
+            var windowsTarget = FilterDevice(WindowsOptions, device != null, "Windows", "\uE8A1", LabelKey.WindowsOptionsHint,
                 ("Tray", LabelKey.WindowsCloseToTray, $"tray {ui[LabelKey.WindowsTrayHint]}"),
                 ("ReduceMotion", LabelKey.SettingsAppearanceReduceMotion, "reduce motion"),
                 ("Discord", LabelKey.WindowsDiscordSharing, ui[LabelKey.WindowsProfile]),
                 ("ApplicationId", LabelKey.WindowsDiscordId, ""),
                 ("ClearReport", LabelKey.WindowsClearReport, ui[LabelKey.WindowsLastError]));
-            updatesTarget = FilterDevice(UpdateOptions, ui[LabelKey.ComposeSettingsRootCheckUpdatesTitle], "\uE896", LabelKey.WindowsUpdatesHint,
+            var updatesTarget = FilterDevice(UpdateOptions, updates != null, ui[LabelKey.WindowsUpdates], "\uE896", LabelKey.WindowsUpdatesHint,
                 ("Channel", LabelKey.UpdatesChannelTitle,
                     $"{ui[LabelKey.UpdatesChannelStable]} {ui[LabelKey.UpdatesChannelBeta]} {ui[LabelKey.UpdatesChannelAllReleases]}"),
                 ("Automatic", LabelKey.WindowsCheckUpdatesAtLaunch, ""),
-                ("CheckButton", LabelKey.UpdatesTitleStatus, ""));
+                ("CheckButton", LabelKey.ComposeSettingsRootCheckUpdatesTitle, ui[LabelKey.UpdatesTitleStatus]));
+            ExpandDevice(!filtering ? expandedDevice : windowsTarget != null ? WindowsOptions : updatesTarget != null ? UpdateOptions : null);
             DeviceDivider.Visibility = Show(WindowsOptions.Visibility == Visibility.Visible && UpdateOptions.Visibility == Visibility.Visible);
             DeviceActions.Visibility = Show(WindowsOptions.Visibility == Visibility.Visible || UpdateOptions.Visibility == Visibility.Visible);
         }
@@ -140,7 +138,7 @@ public sealed partial class SettingsDialog
         bool Matches(string labels) => words.All(word => CultureInfo.CurrentUICulture.CompareInfo.IndexOf(
             labels, word, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0);
 
-        string? FilterDevice(Button link, string title, string glyph, LabelKey hint,
+        Control? FilterDevice(DisclosureButton link, bool available, string title, string glyph, LabelKey hint,
             params (string Name, LabelKey Label, string Aliases)[] controls)
         {
             var prefix = $"{DeviceSection.Text} {title}";
@@ -148,13 +146,21 @@ public sealed partial class SettingsDialog
             var target = group ? default : controls.FirstOrDefault(control => Matches($"{prefix} {ui[control.Label]}"));
             if (!group && target.Name == null)
                 target = controls.FirstOrDefault(control => Matches($"{prefix} {ui[control.Label]} {control.Aliases}"));
-            var label = target.Name == null ? title : $"{title} · {ui[target.Label]}";
-            link.Content = new SectionEntry(label, glyph, ui[hint]);
-            AutomationProperties.SetName(link, label);
+            link.Visibility = Show(available && (group || target.Name != null || Matches($"{prefix} {ui[hint]}")));
+            if (link.Visibility != Visibility.Visible) return null;
+            link.Content ??= new SectionEntry(title, glyph, ui[hint]);
+            AutomationProperties.SetName(link, title);
             AutomationProperties.SetHelpText(link, ui[hint]);
-            link.Visibility = Show(group || target.Name != null || Matches($"{prefix} {ui[hint]}"));
-            if (link.Visibility == Visibility.Visible) searchTargets.TryAdd(DeviceSection.Name, link);
-            return target.Name;
+            Control? match = target.Name switch
+            {
+                null => null,
+                "Tray" when !Tray.IsEnabled => WindowsOptions,
+                "ApplicationId" when !Discord.IsOn => Discord,
+                "ClearReport" when LastFailure.Visibility != Visibility.Visible => WindowsOptions,
+                _ => (link == WindowsOptions ? FindName(target.Name) : updates?.FindName(target.Name)) as Control
+            };
+            searchTargets.TryAdd(DeviceSection.Name, match ?? link);
+            return match;
         }
 
         void FilterChoices(TextBlock section, TextBlock title, Grid choices, string hint = "")

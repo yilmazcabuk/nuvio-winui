@@ -748,6 +748,7 @@
   <data name="WindowsShortcutHint" xml:space="preserve"><value>Използвайте „%1$s“ за съществуващите преки пътища на работния плот и в менюто „Старт“.</value></data>
   <data name="WindowsShortcutConfirm" xml:space="preserve"><value>Да се обновят ли съществуващите преки пътища на Nuvio сега? Запазете иконата на прозореца отделно в настройките.</value></data>
   <data name="WindowsOptionsHint" xml:space="preserve"><value>Област за уведомяване, движение и Discord</value></data>
+  <data name="WindowsUpdates" xml:space="preserve"><value>Актуализации</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>Канал за актуализации и автоматични проверки</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>Работен плот и меню „Старт“</value></data>
 </root>

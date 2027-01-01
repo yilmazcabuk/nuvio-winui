@@ -748,6 +748,7 @@
   <data name="WindowsShortcutHint" xml:space="preserve"><value>Dùng “%1$s” cho các lối tắt hiện có trên màn hình nền và menu Bắt đầu.</value></data>
   <data name="WindowsShortcutConfirm" xml:space="preserve"><value>Cập nhật ngay các lối tắt hiện có của Nuvio? Hãy lưu riêng biểu tượng cửa sổ trong phần Cài đặt.</value></data>
   <data name="WindowsOptionsHint" xml:space="preserve"><value>Vùng thông báo, chuyển động và Discord</value></data>
+  <data name="WindowsUpdates" xml:space="preserve"><value>Cập nhật</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>Kênh cập nhật và kiểm tra tự động</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>Màn hình nền và menu Bắt đầu</value></data>
 </root>

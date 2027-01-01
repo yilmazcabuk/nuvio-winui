@@ -748,6 +748,7 @@
   <data name="WindowsShortcutHint" xml:space="preserve"><value>Use %1$s for existing Desktop and Start menu shortcuts.</value><comment>windows_shortcut_hint</comment></data>
   <data name="WindowsShortcutConfirm" xml:space="preserve"><value>Update existing Nuvio shortcuts now? Save the window icon separately in Settings.</value><comment>windows_shortcut_confirm</comment></data>
   <data name="WindowsOptionsHint" xml:space="preserve"><value>System tray, motion and Discord</value><comment>windows_options_hint</comment></data>
+  <data name="WindowsUpdates" xml:space="preserve"><value>Updates</value><comment>windows_updates</comment></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>Release channel and automatic checks</value><comment>windows_updates_hint</comment></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>Desktop and Start menu</value><comment>windows_shortcut_targets</comment></data>
 </root>

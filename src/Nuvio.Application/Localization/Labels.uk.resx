@@ -752,6 +752,7 @@
   <data name="WindowsShortcutHint" xml:space="preserve"><value>Застосуйте піктограму «%1$s» до наявних ярликів на робочому столі й у меню «Пуск».</value></data>
   <data name="WindowsShortcutConfirm" xml:space="preserve"><value>Оновити наявні ярлики Nuvio зараз? Збережіть піктограму вікна окремо в налаштуваннях.</value></data>
   <data name="WindowsOptionsHint" xml:space="preserve"><value>Область сповіщень, рух і Discord</value></data>
+  <data name="WindowsUpdates" xml:space="preserve"><value>Оновлення</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>Канал оновлень і автоматичні перевірки</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>Робочий стіл і меню «Пуск»</value></data>
 </root>

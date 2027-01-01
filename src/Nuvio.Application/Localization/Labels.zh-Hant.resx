@@ -748,6 +748,7 @@
   <data name="WindowsShortcutHint" xml:space="preserve"><value>將「%1$s」套用至桌面和開始功能表中的現有捷徑。</value></data>
   <data name="WindowsShortcutConfirm" xml:space="preserve"><value>要立即更新現有的 Nuvio 捷徑嗎？請在設定中另行儲存視窗圖示。</value></data>
   <data name="WindowsOptionsHint" xml:space="preserve"><value>通知區域、動態效果和 Discord</value></data>
+  <data name="WindowsUpdates" xml:space="preserve"><value>更新</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>更新頻道和自動檢查</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>桌面和開始功能表</value></data>
 </root>

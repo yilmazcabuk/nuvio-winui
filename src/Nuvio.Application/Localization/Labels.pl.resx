@@ -752,6 +752,7 @@
   <data name="WindowsShortcutHint" xml:space="preserve"><value>Użyj ikony „%1$s” dla istniejących skrótów na pulpicie i w menu Start.</value></data>
   <data name="WindowsShortcutConfirm" xml:space="preserve"><value>Zaktualizować teraz istniejące skróty do Nuvio? Ikonę okna zapisz osobno w ustawieniach.</value></data>
   <data name="WindowsOptionsHint" xml:space="preserve"><value>Obszar powiadomień, ruch i Discord</value></data>
+  <data name="WindowsUpdates" xml:space="preserve"><value>Aktualizacje</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>Kanał aktualizacji i automatyczne sprawdzanie</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>Pulpit i menu Start</value></data>
 </root>

@@ -14,6 +14,7 @@ using Nuvio.Domain.Playback;
 using Nuvio.Infrastructure.Metadata;
 using Nuvio.Infrastructure.Streams;
 using Nuvio.Windows.Artwork;
+using Nuvio.Windows.Integration;
 using global::Windows.UI.ViewManagement;
 
 namespace Nuvio.Desktop.Home;
@@ -84,6 +85,7 @@ internal sealed partial class ProfileBrowser
             await model.RetryTitlesAsync();
             Check(model.Empty == Visibility.Visible && model.LoadFailure == Visibility.Collapsed &&
                 !model.WaitingForTitles, "A successful empty retry reveals library actions");
+            await CheckWindowsSettings();
 
             var first = new PlaybackSession(1, "first", "a", "A");
             var second = new PlaybackSession(1, "second", "b", "B");
@@ -218,6 +220,82 @@ internal sealed partial class ProfileBrowser
             ProfileAppearance.Reset();
             await host.StopAsync();
             window.Content = null;
+        }
+
+        async Task CheckWindowsSettings()
+        {
+            var original = new WindowsPreferences(Icon: WindowIcon.RoseGold);
+            var writes = new List<WindowsPreferences>();
+            var diagnostics = new LocalDiagnostics(profile.DirectoryPath, TimeProvider.System);
+            host.RegisterWindowsSettings(() => new DeviceSettings(original, choices =>
+            {
+                writes.Add(choices);
+                return null;
+            }, Diagnostics: diagnostics));
+            var caption = (TitleBarLayout)App.Current.Resources["TitleBarLayout"];
+            foreach (var save in new[] { false, true })
+            {
+                Invoke((Button)host.home.FindName("HeaderSettings"));
+                await WaitFor(() => caption.DialogSearch?.Page is SettingsDialog, "Home opens Settings");
+                var settings = (SettingsDialog)caption.DialogSearch!.Value.Page;
+                var device = ((StackPanel)settings.FindName("Links")).Children.OfType<ChoiceButton>()
+                    .Single(link => Equals(link.Tag, "DeviceSection"));
+                var picker = (ComboBox)settings.FindName("SectionPicker");
+                if (picker.Visibility == Visibility.Visible) picker.SelectedItem = device.Content;
+                else Invoke(device);
+                var icons = (Grid)settings.FindName("IconCards");
+                await WaitFor(() => device.Selected && icons.ActualHeight > 0 && icons.Children.Count == 7,
+                    "On this PC shows all seven icon choices");
+                var graphite = icons.Children.Cast<ChoiceButton>().Single(card => card.Name == icons.Name + WindowIcon.Graphite);
+                Invoke(graphite);
+                await WaitFor(() => graphite.Selected, "Graphite is selected before opening Windows");
+
+                var link = (Button)settings.FindName("WindowsOptions");
+                var panel = (StackPanel)settings.FindName("WindowsPanel");
+                Invoke(link);
+                await WaitFor(() => ReferenceEquals(caption.DialogSearch?.Page, settings) && device.Selected &&
+                    panel.Visibility == Visibility.Visible && panel.ActualHeight > 0 && graphite.Selected,
+                    "Windows expands inside On this PC without losing the selected icon");
+                var tray = (ToggleSwitch)settings.FindName("Tray");
+                Check(tray.IsEnabled && !tray.IsOn, "Windows starts with the saved tray preference");
+                tray.IsOn = true;
+                Invoke(link);
+                await WaitFor(() => panel.Visibility == Visibility.Collapsed && tray.IsOn && graphite.Selected && writes.Count == 0,
+                    "Collapsing Windows keeps both changes pending");
+                if (!save)
+                {
+                    Invoke((Button)DialogPresentation.Part(settings, "CloseButton")!);
+                    await host.home.DialogClosed.WaitAsync(TimeSpan.FromSeconds(5));
+                    Check(writes.Count == 0, "Cancel discards the icon and Windows changes together");
+                    continue;
+                }
+
+                Invoke(link);
+                await WaitFor(() => panel.Visibility == Visibility.Visible && tray.IsOn, "Reopening Windows retains edits");
+                ((ToggleSwitch)settings.FindName("ReduceMotion")).IsOn = true;
+                ((ToggleSwitch)settings.FindName("Discord")).IsOn = true;
+                var id = (TextBox)settings.FindName("ApplicationId");
+                var warning = (TextBlock)settings.FindName("WindowsWarning");
+                id.Text = "invalid";
+                var primary = (Button)DialogPresentation.Part(settings, "PrimaryButton")!;
+                Invoke(primary);
+                await WaitFor(() => warning.Visibility == Visibility.Visible, "An invalid Discord ID shows a warning");
+                await WaitFor(() => id.FocusState != FocusState.Unfocused, "The invalid ID field receives focus");
+                Check(ReferenceEquals(caption.DialogSearch?.Page, settings) && writes.Count == 0 && graphite.Selected,
+                    "An invalid Discord ID keeps Settings open without saving any edits");
+                const string validId = "123456789012345678";
+                id.Text = validId;
+                Invoke(primary);
+                await host.home.DialogClosed.WaitAsync(TimeSpan.FromSeconds(5));
+                Check(writes is [var saved] && saved == new WindowsPreferences(true, WindowIcon.Graphite, validId, true),
+                    "Save applies the icon, tray, motion and corrected Discord preferences once");
+            }
+
+            async Task WaitFor(Func<bool> ready, string description)
+            {
+                for (int i = 0; i < 160 && !ready(); i++) await Task.Delay(25);
+                Check(ready(), description);
+            }
         }
 
         static double Ratio(string text, string surface)

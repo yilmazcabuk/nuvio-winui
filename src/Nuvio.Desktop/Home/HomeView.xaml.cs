@@ -505,41 +505,36 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         DismissResume();
         settingsOpen = true;
         UpdateHero();
+        using var updates = CreateUpdates?.Invoke();
         var dialog = new SettingsDialog(model.Settings, settingsPicker, model.ProfileName, model.CanSync,
-            DesktopMotion.Enabled, model.Lifetime, model.Tracking, model.ProviderLabel, model.SignOutLabel, AppIcons?.Invoke())
+            DesktopMotion.Enabled, model.Lifetime, model.Tracking, model.ProviderLabel, model.SignOutLabel, DeviceSettings?.Invoke(), updates)
             { XamlRoot = XamlRoot };
         try
         {
-            while (!model.Lifetime.IsCancellationRequested)
+            var previous = model.Settings.Current;
+            var result = await ShowProfileDialogAsync(dialog);
+            if (model.Lifetime.IsCancellationRequested) return;
+            model.UpdateTracking();
+            if (previous != model.Settings.Current) model.ApplySettings();
+            if (result == ContentDialogResult.Primary && dialog.Destination != SettingsDestination.Sync &&
+                model.Settings.HasPendingChanges) model.RequestSync(ProfileResources.Preferences);
+            switch (dialog.Destination)
             {
-                var previous = model.Settings.Current;
-                var result = await ShowProfileDialogAsync(dialog);
-                if (model.Lifetime.IsCancellationRequested) return;
-                model.UpdateTracking();
-                if (previous != model.Settings.Current) model.ApplySettings();
-                if (result == ContentDialogResult.Primary && dialog.Destination != SettingsDestination.Sync &&
-                    model.Settings.HasPendingChanges) model.RequestSync(ProfileResources.Preferences);
-                switch (dialog.Destination)
-                {
-                    case SettingsDestination.None:
-                        // The sidebar may have been replaced by the top bar on Save.
-                        var opener = ReferenceEquals(sender, SidebarSettings) && UsesSidebar ? SidebarSettings :
-                            ReferenceEquals(sender, HeaderSettings) && HeaderCommands != null ? HeaderSettings : Avatar;
-                        if (opener.IsLoaded && opener.IsEnabled) opener.Focus(focus);
-                        break;
-                    case SettingsDestination.Windows when WindowsFromSettings != null:
-                        await WindowsFromSettings(dialog.DeviceTarget);
-                        continue;
-                    case SettingsDestination.Updates when UpdatesFromSettings != null:
-                        await UpdatesFromSettings(dialog.DeviceTarget);
-                        continue;
-                    case SettingsDestination.Addons: ProviderRequested?.Invoke(); break;
-                    case SettingsDestination.Plugins: PluginsRequested?.Invoke(); break;
-                    case SettingsDestination.Servers: ServersRequested?.Invoke(); break;
-                    case SettingsDestination.Account: ExitRequested?.Invoke(); break;
-                    case SettingsDestination.Sync when model.CanSync == Visibility.Visible: SyncRequested?.Invoke(); break;
-                }
-                return;
+                case SettingsDestination.None:
+                    // The sidebar may have been replaced by the top bar on Save.
+                    var opener = ReferenceEquals(sender, SidebarSettings) && UsesSidebar ? SidebarSettings :
+                        ReferenceEquals(sender, HeaderSettings) && HeaderCommands != null ? HeaderSettings : Avatar;
+                    if (opener.IsLoaded && opener.IsEnabled) opener.Focus(focus);
+                    break;
+                case SettingsDestination.Install when InstallFromSettings != null &&
+                    updates?.Release is { } release && updates.Package is { } package:
+                    await InstallFromSettings(release, package);
+                    break;
+                case SettingsDestination.Addons: ProviderRequested?.Invoke(); break;
+                case SettingsDestination.Plugins: PluginsRequested?.Invoke(); break;
+                case SettingsDestination.Servers: ServersRequested?.Invoke(); break;
+                case SettingsDestination.Account: ExitRequested?.Invoke(); break;
+                case SettingsDestination.Sync when model.CanSync == Visibility.Visible: SyncRequested?.Invoke(); break;
             }
         }
         finally

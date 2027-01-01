@@ -151,6 +151,22 @@ public sealed partial class SettingsDialog
                     dialog.UpdateOptions.TransformToVisual(dialog.WindowsOptions).TransformPoint(default).Y >= dialog.WindowsOptions.ActualHeight - 1,
                     $"Windows and updates occupy separate rows at {width}");
 
+                foreach (var header in new[] { dialog.WindowsOptions, dialog.UpdateOptions })
+                {
+                    Invoke(header);
+                    for (int i = 0; i < 80 && !header.Expanded; i++) await Task.Delay(25);
+                    dialog.UpdateLayout();
+                    var windows = header == dialog.WindowsOptions;
+                    Check(header.Expanded && dialog.WindowsOptions.Expanded != dialog.UpdateOptions.Expanded &&
+                        dialog.Preferences.ScrollableWidth < 1 && dialog.icons.Value == WindowIcon.Graphite &&
+                        (windows ? Fits(dialog.Tray, dialog.WindowsPanel) && Fits(dialog.Discord, dialog.WindowsPanel)
+                            : Fits((ComboBox)dialog.updates!.FindName("Channel"), dialog.UpdatesHost)),
+                        $"{header.Name} expands inline without horizontal scrolling or losing edits at {width}");
+                }
+                Invoke(dialog.UpdateOptions);
+                for (int i = 0; i < 80 && dialog.UpdateOptions.Expanded; i++) await Task.Delay(25);
+                Check(!dialog.UpdateOptions.Expanded, $"On this PC collapses the update options at {width}");
+
                 // Cancel on desktop, then confirm in compact mode using only the recording callback.
                 var update = width == 420;
                 Invoke(dialog.Shortcuts);
@@ -169,6 +185,9 @@ public sealed partial class SettingsDialog
                         dialog.ShortcutStatus.Text == UiStrings.Current[LabelKey.WindowsShortcutUpdated],
                         "Confirm updates only the selected shortcut icon and announces the result");
                 else Check(shortcuts.Count == 0, "Cancel leaves shortcuts alone");
+                // Focus returns before the native dialog has finished its layout transition.
+                // Let the restored editor finish arranging before resizing the host window.
+                await Task.Delay(200);
             }
             await ResizeWindow(1070);
         }
@@ -313,10 +332,11 @@ public sealed partial class SettingsDialog
                 return new[] { ShortcutResult.Updated };
             }
 
+            using var updates = new Integration.UpdatesPanel(services.Updates, false, inline: true);
             var dialog = new SettingsDialog(profile.Settings, new WindowsSettingsPicker(window.AppWindow.Id),
                 "Fixture", Visibility.Collapsed, true, default, profile.Tracking, UiStrings.Current[LabelKey.AddonsConfigure],
                 UiStrings.Current[LabelKey.WindowsBackToSignIn],
-                new(savedIcon, icon => savedIcon = icon, dismissOutside ? null : RecordShortcut))
+                new(new(Icon: savedIcon), choices => { savedIcon = choices.Icon; return null; }, dismissOutside ? null : RecordShortcut), updates)
                 { XamlRoot = host.XamlRoot };
             var opened = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             dialog.Opened += (_, _) => opened.TrySetResult();
@@ -353,7 +373,7 @@ public sealed partial class SettingsDialog
                     for (int i = 0; i < 80 && dialog.iconImages.Values.Any(picture => picture.Source == null); i++) await Task.Delay(25);
                     if (!dismissOutside) await CheckDeviceLayout(dialog, shortcuts);
                     await Pick(dialog.IconCards, WindowIcon.Emerald);
-                    Check(dialog.iconImages.Values.All(picture => picture.Source is Microsoft.UI.Xaml.Media.Imaging.SoftwareBitmapSource) &&
+                    Check(dialog.iconImages.Values.All(picture => picture.Source is Microsoft.UI.Xaml.Media.Imaging.WriteableBitmap) &&
                         dialog.TaskbarIcon.Source == dialog.iconImages[WindowIcon.Emerald].Source && dialog.DeviceIcon.Source == dialog.TaskbarIcon.Source &&
                         dialog.ShortcutStatus.Visibility == Visibility.Collapsed && savedIcon == WindowIcon.Original,
                         "Selecting Emerald refreshes both previews and clears any previous shortcut result without saving");
@@ -416,15 +436,17 @@ public sealed partial class SettingsDialog
                     dialog.Search("tray");
                     dialog.SubmitSearch();
                     await Task.Delay(250);
-                    Check(dialog.windowsTarget == "Tray" && dialog.WindowsOptions.FocusState != FocusState.Unfocused,
-                        "Searching tray focuses the Windows link and targets the notification area control");
+                    Check(dialog.WindowsOptions.Expanded && dialog.Tray.FocusState != FocusState.Unfocused,
+                        "Searching tray expands Windows and focuses the notification area control");
                     dialog.Search(UiStrings.Current[LabelKey.SettingsAppearanceReduceMotion]);
-                    Check(dialog.windowsTarget == "ReduceMotion", "Localized motion settings target Windows");
+                    dialog.SubmitSearch();
+                    Check(dialog.WindowsOptions.Expanded && dialog.ReduceMotion.FocusState != FocusState.Unfocused,
+                        "Localized motion search focuses Reduce motion in Windows");
                     dialog.Search(UiStrings.Current[LabelKey.UpdatesChannelTitle]);
                     dialog.SubmitSearch();
                     await Task.Delay(250);
-                    Check(dialog.updatesTarget == "Channel" && dialog.UpdateOptions.FocusState != FocusState.Unfocused,
-                        "Localized update channel search focuses the Updates link");
+                    Check(dialog.UpdateOptions.Expanded && ((ComboBox)updates.FindName("Channel")).FocusState != FocusState.Unfocused,
+                        "Localized update channel search focuses the channel picker");
                     dialog.Search(dialog.PrivacySection.Text);
                     dialog.SubmitSearch();
                     await Task.Delay(250);

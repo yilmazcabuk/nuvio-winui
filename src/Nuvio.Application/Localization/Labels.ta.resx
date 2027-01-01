@@ -748,6 +748,7 @@
   <data name="WindowsShortcutHint" xml:space="preserve"><value>டெஸ்க்டாப்பிலும் தொடக்க மெனுவிலும் உள்ள குறுக்குவழிகளுக்கு “%1$s” சின்னத்தைப் பயன்படுத்தவும்.</value></data>
   <data name="WindowsShortcutConfirm" xml:space="preserve"><value>ஏற்கெனவே உள்ள Nuvio குறுக்குவழிகளை இப்போது புதுப்பிக்கவா? சாளரச் சின்னத்தை அமைப்புகளில் தனியாகச் சேமிக்கவும்.</value></data>
   <data name="WindowsOptionsHint" xml:space="preserve"><value>அறிவிப்புப் பகுதி, இயக்க விளைவுகள் மற்றும் Discord</value></data>
+  <data name="WindowsUpdates" xml:space="preserve"><value>புதுப்பிப்புகள்</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>புதுப்பிப்பு சேனல் மற்றும் தானியங்கிச் சரிபார்ப்புகள்</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>டெஸ்க்டாப் மற்றும் தொடக்க மெனு</value></data>
 </root>

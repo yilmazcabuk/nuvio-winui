@@ -750,6 +750,7 @@
   <data name="WindowsShortcutHint" xml:space="preserve"><value>Usa «%1$s» para los accesos directos existentes del escritorio y del menú Inicio.</value></data>
   <data name="WindowsShortcutConfirm" xml:space="preserve"><value>¿Actualizar ahora los accesos directos existentes de Nuvio? Guarda el icono de la ventana por separado en Configuración.</value></data>
   <data name="WindowsOptionsHint" xml:space="preserve"><value>Área de notificación, movimiento y Discord</value></data>
+  <data name="WindowsUpdates" xml:space="preserve"><value>Actualizaciones</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>Canal de actualizaciones y comprobaciones automáticas</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>Escritorio y menú Inicio</value></data>
 </root>

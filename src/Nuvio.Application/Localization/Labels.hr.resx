@@ -750,6 +750,7 @@
   <data name="WindowsShortcutHint" xml:space="preserve"><value>Upotrijebite ikonu „%1$s” za postojeće prečace na radnoj površini i u izborniku Start.</value></data>
   <data name="WindowsShortcutConfirm" xml:space="preserve"><value>Ažurirati postojeće prečace za Nuvio sada? Ikonu prozora spremite zasebno u postavkama.</value></data>
   <data name="WindowsOptionsHint" xml:space="preserve"><value>Područje obavijesti, kretanje i Discord</value></data>
+  <data name="WindowsUpdates" xml:space="preserve"><value>Ažuriranja</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>Kanal ažuriranja i automatske provjere</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>Radna površina i izbornik Start</value></data>
 </root>
