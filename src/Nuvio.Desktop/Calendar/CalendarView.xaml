@@ -27,7 +27,7 @@
             <TextBlock x:Name="Status" Style="{StaticResource ErrorMessage}" Visibility="Collapsed"/>
         </StackPanel>
         <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" IsTabStop="False">
-            <Grid x:Name="Panels" ColumnDefinitions="3*,2*" RowDefinitions="Auto,Auto">
+            <Grid ColumnDefinitions="3*,2*" RowDefinitions="Auto,Auto">
                 <StackPanel x:Name="MonthPanel" Spacing="{StaticResource SpaceM}">
                     <Grid ColumnDefinitions="Auto,*,Auto">
                         <Button x:Name="Previous" Click="PreviousMonth" Style="{StaticResource RoundIconButton}" AutomationProperties.Name="{loc:Label Key=CalendarPreviousMonth}"

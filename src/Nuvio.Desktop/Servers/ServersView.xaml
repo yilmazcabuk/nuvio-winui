@@ -139,7 +139,7 @@
                          Foreground="{StaticResource Selection}" Visibility="Collapsed"/>
         </Grid>
         <ScrollViewer x:Name="Form" Grid.Row="2" Visibility="Collapsed" IsTabStop="False" VerticalScrollBarVisibility="Auto">
-            <StackPanel x:Name="Fields" MaxWidth="520" HorizontalAlignment="Center" Spacing="{StaticResource SpaceL}"
+            <StackPanel MaxWidth="520" HorizontalAlignment="Center" Spacing="{StaticResource SpaceL}"
                         Padding="20" Background="{StaticResource ElevatedSurface}" CornerRadius="{StaticResource UtilityOverlayCorner}">
                 <ComboBox x:Name="TypePicker" Header="{loc:Label Key=WindowsServersType}" SelectionChanged="TypeChanged"
                           Style="{StaticResource DialogChoice}" AutomationProperties.AutomationId="ServerType"/>

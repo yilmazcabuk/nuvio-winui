@@ -56,7 +56,6 @@
   <data name="ComposePlayerSeekForward10" xml:space="preserve"><value>Μετακίνηση 10 δευτερόλεπτα μπροστά</value></data>
   <data name="ComposePlayerSources" xml:space="preserve"><value>Πηγές</value></data>
   <data name="ComposePlayerSpeed" xml:space="preserve"><value>Ταχύτητα αναπαραγωγής</value></data>
-  <data name="ComposePlayerSubs" xml:space="preserve"><value>Υπότιτλοι</value></data>
   <data name="ComposePlayerSubtitleDelay" xml:space="preserve"><value>Καθυστέρηση υποτίτλων</value></data>
   <data name="ComposePlayerSubtitles" xml:space="preserve"><value>Υπότιτλοι</value></data>
   <data name="ComposePlayerUnlockControls" xml:space="preserve"><value>Ξεκλείδωμα ελέγχων αναπαραγωγής</value></data>
@@ -154,7 +153,6 @@
   <data name="SettingsPlaybackSubtitleUseForced" xml:space="preserve"><value>Χρήση αναγκαστικών υποτίτλων</value></data>
   <data name="TrailerEnterFullscreen" xml:space="preserve"><value>Μετάβαση σε πλήρη οθόνη</value></data>
   <data name="UpcomingSectionTitle" xml:space="preserve"><value>Επερχόμενα</value></data>
-  <data name="ActionLater" xml:space="preserve"><value>Αργότερα</value><comment>action_later</comment></data>
   <data name="ActionRetry" xml:space="preserve"><value>Επανάληψη</value><comment>action_retry</comment></data>
   <data name="ActionSave" xml:space="preserve"><value>Αποθήκευση</value><comment>action_save</comment></data>
   <data name="ActionUpdate" xml:space="preserve"><value>Ενημέρωση</value><comment>action_update</comment></data>
@@ -177,7 +175,6 @@
   <data name="PartyLeave" xml:space="preserve"><value>Αποχώρηση από το πάρτι</value><comment>party_leave</comment></data>
   <data name="PartyTabChat" xml:space="preserve"><value>Συνομιλία</value><comment>party_tab_chat</comment></data>
   <data name="ProfileNamePlaceholder" xml:space="preserve"><value>Όνομα προφίλ</value><comment>profile_name_placeholder</comment></data>
-  <data name="RandomEpisodeTitle" xml:space="preserve"><value>Ανακάτεμα</value><comment>random_episode_title</comment></data>
   <data name="ServerConnectChecking" xml:space="preserve"><value>Έλεγχος…</value><comment>server_connect_checking</comment></data>
   <data name="ServersAddress" xml:space="preserve"><value>Διεύθυνση διακομιστή</value><comment>servers_address</comment></data>
   <data name="ServersConnect" xml:space="preserve"><value>Σύνδεση</value><comment>servers_connect</comment></data>
@@ -250,20 +247,15 @@
   <data name="ProfileLabelNumber" xml:space="preserve"><value>Προφίλ %1$d</value></data>
   <data name="ProfileRemovePinLock" xml:space="preserve"><value>Αφαίρεση κλειδώματος PIN</value></data>
   <data name="ProfileSetPinLock" xml:space="preserve"><value>Ορισμός κλειδώματος PIN</value></data>
-  <data name="RandomEpisodeEmptySubtitle" xml:space="preserve"><value>Δεν υπάρχουν διαθέσιμα επεισόδια για ανακάτεμα.</value></data>
-  <data name="RandomEpisodeIncludeWatched" xml:space="preserve"><value>Όλα τα επεισόδια</value></data>
   <data name="RandomEpisodeLoading" xml:space="preserve"><value>Φόρτωση επεισοδίων…</value></data>
-  <data name="SettingsMetaCast" xml:space="preserve"><value>Καστ</value></data>
   <data name="StreamsEpisodeFallbackTitle" xml:space="preserve"><value>Επεισόδιο</value></data>
   <data name="StreamsFindingStreams" xml:space="preserve"><value>Εύρεση ροών…</value></data>
   <data name="StreamsResumeFromTime" xml:space="preserve"><value>Συνέχεια από %1$s</value></data>
   <data name="TrailerClose" xml:space="preserve"><value>Κλείσιμο τρέιλερ</value></data>
   <data name="WindowsBackToSignIn" xml:space="preserve"><value>Επιστροφή στη σύνδεση</value></data>
-  <data name="WindowsChooseEpisode" xml:space="preserve"><value>Επιλογή επεισοδίου</value></data>
   <data name="WindowsClearRecentSearches" xml:space="preserve"><value>Εκκαθάριση πρόσφατων αναζητήσεων</value></data>
   <data name="WindowsGuest" xml:space="preserve"><value>Επισκέπτης</value></data>
   <data name="WindowsGuestHint" xml:space="preserve"><value>Ανοίξτε ένα βίντεο σε αυτόν τον υπολογιστή ή περιηγηθείτε στον κατάλογο ενός πρόσθετου.</value></data>
-  <data name="WindowsLoadMore" xml:space="preserve"><value>Φόρτωση περισσότερων</value></data>
   <data name="WindowsLocalVideo" xml:space="preserve"><value>Τοπικό βίντεο</value></data>
   <data name="WindowsMoreInformation" xml:space="preserve"><value>Περισσότερες πληροφορίες</value></data>
   <data name="WindowsOpenVideo" xml:space="preserve"><value>Άνοιγμα βίντεο</value></data>
@@ -273,7 +265,6 @@
   <data name="WindowsTitles" xml:space="preserve"><value>Τίτλοι</value></data>
   <data name="ComposePlayerBrightness" xml:space="preserve"><value>Φωτεινότητα</value></data>
   <data name="ComposePlayerBrightnessLevel" xml:space="preserve"><value>Φωτεινότητα %1$s</value></data>
-  <data name="ComposePlayerShowElapsedTime" xml:space="preserve"><value>Εμφάνιση χρόνου που έχει περάσει</value></data>
   <data name="ComposePlayerShowRemainingTime" xml:space="preserve"><value>Εμφάνιση χρόνου που απομένει</value></data>
   <data name="StreamsOpenExternalPlayer" xml:space="preserve"><value>Άνοιγμα σε εξωτερικό πρόγραμμα αναπαραγωγής</value></data>
   <data name="SubtitleFont" xml:space="preserve"><value>Γραμματοσειρά</value></data>
@@ -291,7 +282,6 @@
   <data name="ThemeWhite" xml:space="preserve"><value>Λευκό</value></data>
   <data name="WindowsAddAudioFile" xml:space="preserve"><value>Προσθήκη αρχείου ήχου</value></data>
   <data name="WindowsAddSubtitleFile" xml:space="preserve"><value>Προσθήκη αρχείου υποτίτλων</value></data>
-  <data name="WindowsBackToTracks" xml:space="preserve"><value>Πίσω στα κομμάτια</value></data>
   <data name="WindowsBothLayers" xml:space="preserve"><value>Και τα δύο επίπεδα  %1$s</value></data>
   <data name="WindowsCyan" xml:space="preserve"><value>Κυανό</value></data>
   <data name="WindowsDarkBackground" xml:space="preserve"><value>Σκούρο φόντο</value></data>
@@ -433,8 +423,6 @@
   <data name="WindowsRestoreHistory" xml:space="preserve"><value>Επαναφορά στη «Συνέχεια παρακολούθησης»</value></data>
   <data name="WindowsCloseActions" xml:space="preserve"><value>Κλείσιμο ενεργειών</value></data>
   <data name="WindowsRevealSpoilers" xml:space="preserve"><value>Εμφάνιση σπόιλερ</value></data>
-  <data name="WindowsRefreshDetails" xml:space="preserve"><value>Ανανέωση λεπτομερειών</value></data>
-  <data name="WindowsLibraryFilterFailed" xml:space="preserve"><value>Αποτυχία επαναφοράς του φίλτρου βιβλιοθήκης. Δοκιμάστε ξανά.</value></data>
   <data name="WindowsConnectToPlay" xml:space="preserve"><value>Συνδέστε ένα πρόσθετο για αναπαραγωγή</value></data>
   <data name="UpdatesSkipVersion" xml:space="preserve"><value>Παράλειψη έκδοσης</value></data>
   <data name="SettingsRestoreDefaults" xml:space="preserve"><value>Επαναφορά προεπιλογών</value></data>
@@ -447,9 +435,7 @@
   <data name="SettingsStartFullscreen" xml:space="preserve"><value>Έναρξη αναπαραγωγής σε πλήρη οθόνη</value></data>
   <data name="SettingsPreferredSubtitles" xml:space="preserve"><value>Προτιμώμενη γλώσσα υποτίτλων</value></data>
   <data name="SettingsSecondarySubtitles" xml:space="preserve"><value>Δεύτερη γλώσσα υποτίτλων</value></data>
-  <data name="SettingsSaveHint" xml:space="preserve"><value>Επιλέξτε «Τέλος» για να αποθηκεύσετε τις αλλαγές. Κάντε κλικ έξω από το πλαίσιο διαλόγου για να τις απορρίψετε.</value></data>
   <data name="SettingsSortTitles" xml:space="preserve"><value>Ταξινόμηση τίτλων</value></data>
-  <data name="SettingsShowTitles" xml:space="preserve"><value>Εμφάνιση τίτλων</value></data>
   <data name="ActionCopied" xml:space="preserve"><value>Αντιγράφηκε</value></data>
   <data name="AuthShowPassword" xml:space="preserve"><value>Εμφάνιση κωδικού πρόσβασης</value></data>
   <data name="AuthHidePassword" xml:space="preserve"><value>Απόκρυψη κωδικού πρόσβασης</value></data>
@@ -463,7 +449,6 @@
   <data name="SettingsLanguageHint" xml:space="preserve"><value>Το πρόγραμμα αναπαραγωγής δοκιμάζει πρώτα την προτιμώμενη γλώσσα και μετά τη δεύτερη.</value></data>
   <data name="SettingsHistoryHint" xml:space="preserve"><value>Η απόκρυψη αυτής της σειράς διατηρεί το ιστορικό προβολής.</value></data>
   <data name="SettingsFilesHint" xml:space="preserve"><value>Το αρχείο JSON μεταφέρει μόνο τις προτιμήσεις του προφίλ.</value></data>
-  <data name="SettingsSaveAndSync" xml:space="preserve"><value>Επιλέξτε «Τέλος» για να αποθηκεύσετε και να συγχρονίσετε τις αλλαγές αυτού του προφίλ. Κάντε κλικ έξω από το πλαίσιο διαλόγου για να τις απορρίψετε.</value></data>
   <data name="SettingsReviewImport" xml:space="preserve"><value>Ελέγξτε τις προτιμήσεις που εισαγάγατε πριν τις εφαρμόσετε.</value></data>
   <data name="SettingsSaveFailed" xml:space="preserve"><value>Αδυναμία αποθήκευσης προτιμήσεων. Δοκιμάστε ξανά ή απορρίψτε τις αλλαγές.</value></data>
   <data name="SettingsExported" xml:space="preserve"><value>Οι προτιμήσεις εξήχθησαν.</value></data>
@@ -510,8 +495,6 @@
   <data name="PartyReconnecting" xml:space="preserve"><value>Επανασύνδεση</value></data>
   <data name="PartyHostHint" xml:space="preserve"><value>Για να διοργανώσετε, ξεκινήστε ένα πάρτι από το πρόγραμμα αναπαραγωγής.</value></data>
   <data name="PartyStartDescription" xml:space="preserve"><value>Προσκαλέστε τους φίλους σας. Όλοι αναπαράγουν από τις δικές τους πηγές και μένουν συγχρονισμένοι.</value></data>
-  <data name="PartyJoinDescription" xml:space="preserve"><value>Εισάγετε τον κωδικό 6 χαρακτήρων που μοιράστηκε μαζί σας ο φίλος σας.</value></data>
-  <data name="ActionYes" xml:space="preserve"><value>Ναι</value></data>
   <data name="AudioSyncSettingTitle" xml:space="preserve"><value>Συγχρονισμός υποτίτλων με τον ήχο</value></data>
   <data name="ServersEmpty" xml:space="preserve"><value>Δεν έχουν συνδεθεί ακόμα διακομιστές.</value></data>
   <data name="ServersAddDescription" xml:space="preserve"><value>Συνδεθείτε με τη διεύθυνση του διακομιστή σας και τον χρήστη %1$s.</value></data>

@@ -54,7 +54,6 @@
   <data name="ComposePlayerSeekForward10" xml:space="preserve"><value>10 সেকেন্ড এগিয়ে যান</value></data>
   <data name="ComposePlayerSources" xml:space="preserve"><value>সোর্স</value></data>
   <data name="ComposePlayerSpeed" xml:space="preserve"><value>প্লেব্যাক স্পিড</value></data>
-  <data name="ComposePlayerSubs" xml:space="preserve"><value>সাবটাইটেল</value></data>
   <data name="ComposePlayerSubtitleDelay" xml:space="preserve"><value>সাবটাইটেল ডিলে</value></data>
   <data name="ComposePlayerSubtitles" xml:space="preserve"><value>সাবটাইটেল</value></data>
   <data name="ComposePlayerUnlockControls" xml:space="preserve"><value>প্লেয়ার কন্ট্রোল আনলক করুন</value></data>
@@ -129,7 +128,6 @@
   <data name="SettingsPlaybackSubtitleUseForced" xml:space="preserve"><value>ফোর্সড সাবটাইটেল ব্যবহার করুন</value></data>
   <data name="TrailerEnterFullscreen" xml:space="preserve"><value>ফুলস্ক্রিন করুন</value></data>
   <data name="UpcomingSectionTitle" xml:space="preserve"><value>আসন্ন</value></data>
-  <data name="ActionLater" xml:space="preserve"><value>পরে</value><comment>action_later</comment></data>
   <data name="ActionRetry" xml:space="preserve"><value>আবার চেষ্টা করুন</value><comment>action_retry</comment></data>
   <data name="ActionSave" xml:space="preserve"><value>সেভ</value><comment>action_save</comment></data>
   <data name="ActionUpdate" xml:space="preserve"><value>আপডেট করুন</value><comment>action_update</comment></data>
@@ -149,7 +147,6 @@
   <data name="PartyLeave" xml:space="preserve"><value>পার্টি ত্যাগ করুন</value><comment>party_leave</comment></data>
   <data name="PartyTabChat" xml:space="preserve"><value>চ্যাট</value><comment>party_tab_chat</comment></data>
   <data name="ProfileNamePlaceholder" xml:space="preserve"><value>প্রোফাইল নাম</value><comment>profile_name_placeholder</comment></data>
-  <data name="RandomEpisodeTitle" xml:space="preserve"><value>শাফেল</value><comment>random_episode_title</comment></data>
   <data name="ServerConnectChecking" xml:space="preserve"><value>পরীক্ষা করা হচ্ছে…</value><comment>server_connect_checking</comment></data>
   <data name="ServersAddress" xml:space="preserve"><value>সার্ভার অ্যাড্রেস</value><comment>servers_address</comment></data>
   <data name="ServersConnect" xml:space="preserve"><value>সংযুক্ত করুন</value><comment>servers_connect</comment></data>
@@ -220,20 +217,15 @@
   <data name="ProfileLabelNumber" xml:space="preserve"><value>প্রোফাইল %1$d</value></data>
   <data name="ProfileRemovePinLock" xml:space="preserve"><value>পিন লক সরান</value></data>
   <data name="ProfileSetPinLock" xml:space="preserve"><value>পিন লক সেট করুন</value></data>
-  <data name="RandomEpisodeEmptySubtitle" xml:space="preserve"><value>শাফেল করার জন্য কোনো পর্ব উপলব্ধ নেই।</value></data>
-  <data name="RandomEpisodeIncludeWatched" xml:space="preserve"><value>সমস্ত পর্ব</value></data>
   <data name="RandomEpisodeLoading" xml:space="preserve"><value>পর্ব লোড হচ্ছে…</value></data>
-  <data name="SettingsMetaCast" xml:space="preserve"><value>কাস্ট</value></data>
   <data name="StreamsEpisodeFallbackTitle" xml:space="preserve"><value>পর্ব</value></data>
   <data name="StreamsFindingStreams" xml:space="preserve"><value>স্ট্রিম খোঁজা হচ্ছে…</value></data>
   <data name="StreamsResumeFromTime" xml:space="preserve"><value>%1$s থেকে আবার শুরু করুন</value></data>
   <data name="TrailerClose" xml:space="preserve"><value>ট্রেলার বন্ধ করুন</value></data>
   <data name="WindowsBackToSignIn" xml:space="preserve"><value>সাইন ইনে ফিরুন</value></data>
-  <data name="WindowsChooseEpisode" xml:space="preserve"><value>পর্ব বাছুন</value></data>
   <data name="WindowsClearRecentSearches" xml:space="preserve"><value>সাম্প্রতিক অনুসন্ধান মুছুন</value></data>
   <data name="WindowsGuest" xml:space="preserve"><value>অতিথি</value></data>
   <data name="WindowsGuestHint" xml:space="preserve"><value>এই কম্পিউটারে একটি ভিডিও খুলুন বা কোনো অ্যাড-অনের ক্যাটালগ দেখুন।</value></data>
-  <data name="WindowsLoadMore" xml:space="preserve"><value>আরও লোড করুন</value></data>
   <data name="WindowsLocalVideo" xml:space="preserve"><value>স্থানীয় ভিডিও</value></data>
   <data name="WindowsMoreInformation" xml:space="preserve"><value>আরও তথ্য</value></data>
   <data name="WindowsOpenVideo" xml:space="preserve"><value>ভিডিও খুলুন</value></data>
@@ -243,7 +235,6 @@
   <data name="WindowsTitles" xml:space="preserve"><value>শিরোনাম</value></data>
   <data name="ComposePlayerBrightness" xml:space="preserve"><value>উজ্জ্বলতা</value></data>
   <data name="ComposePlayerBrightnessLevel" xml:space="preserve"><value>উজ্জ্বলতা %1$s</value></data>
-  <data name="ComposePlayerShowElapsedTime" xml:space="preserve"><value>অতিবাহিত সময় দেখান</value></data>
   <data name="ComposePlayerShowRemainingTime" xml:space="preserve"><value>বাকি সময় দেখান</value></data>
   <data name="StreamsOpenExternalPlayer" xml:space="preserve"><value>এক্সটার্নাল প্লেয়ারে খুলুন</value></data>
   <data name="SubtitleFont" xml:space="preserve"><value>ফন্ট</value></data>
@@ -261,7 +252,6 @@
   <data name="ThemeWhite" xml:space="preserve"><value>সাদা</value></data>
   <data name="WindowsAddAudioFile" xml:space="preserve"><value>অডিও ফাইল যোগ করুন</value></data>
   <data name="WindowsAddSubtitleFile" xml:space="preserve"><value>সাবটাইটেল ফাইল যোগ করুন</value></data>
-  <data name="WindowsBackToTracks" xml:space="preserve"><value>ট্র্যাকে ফিরুন</value></data>
   <data name="WindowsBothLayers" xml:space="preserve"><value>উভয় স্তর  %1$s</value></data>
   <data name="WindowsCyan" xml:space="preserve"><value>সায়ান</value></data>
   <data name="WindowsDarkBackground" xml:space="preserve"><value>গাঢ় পটভূমি</value></data>
@@ -433,8 +423,6 @@
   <data name="WindowsRestoreHistory" xml:space="preserve"><value>‘দেখা চালিয়ে যান’-এ ফিরিয়ে আনুন</value></data>
   <data name="WindowsCloseActions" xml:space="preserve"><value>অ্যাকশন বন্ধ করুন</value></data>
   <data name="WindowsRevealSpoilers" xml:space="preserve"><value>স্পয়লার দেখান</value></data>
-  <data name="WindowsRefreshDetails" xml:space="preserve"><value>বিস্তারিত তথ্য হালনাগাদ করুন</value></data>
-  <data name="WindowsLibraryFilterFailed" xml:space="preserve"><value>লাইব্রেরির ফিল্টার রিসেট করা যায়নি। আবার চেষ্টা করুন।</value></data>
   <data name="WindowsConnectToPlay" xml:space="preserve"><value>চালাতে একটি অ্যাড-অন সংযুক্ত করুন</value></data>
   <data name="UpdatesSkipVersion" xml:space="preserve"><value>এই সংস্করণটি এড়িয়ে যান</value></data>
   <data name="SettingsRestoreDefaults" xml:space="preserve"><value>ডিফল্ট ফিরিয়ে আনুন</value></data>
@@ -447,9 +435,7 @@
   <data name="SettingsStartFullscreen" xml:space="preserve"><value>পূর্ণ স্ক্রিনে চালু করুন</value></data>
   <data name="SettingsPreferredSubtitles" xml:space="preserve"><value>সাবটাইটেলের পছন্দের ভাষা</value></data>
   <data name="SettingsSecondarySubtitles" xml:space="preserve"><value>সাবটাইটেলের দ্বিতীয় ভাষা</value></data>
-  <data name="SettingsSaveHint" xml:space="preserve"><value>পরিবর্তনগুলো সংরক্ষণ করতে “সম্পন্ন” বেছে নিন। বাতিল করতে বাইরে ক্লিক করুন।</value></data>
   <data name="SettingsSortTitles" xml:space="preserve"><value>শিরোনাম সাজান</value></data>
-  <data name="SettingsShowTitles" xml:space="preserve"><value>শিরোনাম দেখান</value></data>
   <data name="ActionCopied" xml:space="preserve"><value>কপি হয়েছে</value></data>
   <data name="AuthShowPassword" xml:space="preserve"><value>পাসওয়ার্ড দেখান</value></data>
   <data name="AuthHidePassword" xml:space="preserve"><value>পাসওয়ার্ড লুকান</value></data>
@@ -463,7 +449,6 @@
   <data name="SettingsLanguageHint" xml:space="preserve"><value>প্লেয়ার প্রথমে পছন্দের ভাষা, তারপর দ্বিতীয় ভাষা ব্যবহারের চেষ্টা করে।</value></data>
   <data name="SettingsHistoryHint" xml:space="preserve"><value>এই সারি লুকালেও দেখার ইতিহাস সংরক্ষিত থাকে।</value></data>
   <data name="SettingsFilesHint" xml:space="preserve"><value>JSON ফাইলে শুধু প্রোফাইলের পছন্দগুলো স্থানান্তরিত হয়।</value></data>
-  <data name="SettingsSaveAndSync" xml:space="preserve"><value>এই প্রোফাইলের পরিবর্তনগুলো সংরক্ষণ ও সিঙ্ক করতে “সম্পন্ন” বেছে নিন। বাতিল করতে বাইরে ক্লিক করুন।</value></data>
   <data name="SettingsReviewImport" xml:space="preserve"><value>আমদানি করা পছন্দগুলো প্রয়োগের আগে দেখে নিন।</value></data>
   <data name="SettingsSaveFailed" xml:space="preserve"><value>পছন্দগুলো সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন বা পরিবর্তনগুলো বাতিল করুন।</value></data>
   <data name="SettingsExported" xml:space="preserve"><value>পছন্দগুলো রপ্তানি হয়েছে।</value></data>
@@ -510,8 +495,6 @@
   <data name="PartyReconnecting" xml:space="preserve"><value>পুনরায় সংযুক্ত করা হচ্ছে</value></data>
   <data name="PartyHostHint" xml:space="preserve"><value>হোস্ট করতে প্লেয়ার থেকে একটি পার্টি শুরু করুন।</value></data>
   <data name="PartyStartDescription" xml:space="preserve"><value>আপনার বন্ধুদের আমন্ত্রণ জানান। প্রত্যেকে তাদের নিজস্ব সোর্স থেকে প্লে করবেন এবং সিঙ্কে থাকবেন।</value></data>
-  <data name="PartyJoinDescription" xml:space="preserve"><value>আপনার বন্ধুর শেয়ার করা ৬ অক্ষরের কোডটি লিখুন।</value></data>
-  <data name="ActionYes" xml:space="preserve"><value>হ্যাঁ</value></data>
   <data name="AudioSyncSettingTitle" xml:space="preserve"><value>অডিওর সঙ্গে সাবটাইটেল মেলান</value></data>
   <data name="ServersEmpty" xml:space="preserve"><value>এখনো কোনো সার্ভার সংযুক্ত করা হয়নি।</value></data>
   <data name="ServersAddDescription" xml:space="preserve"><value>আপনার সার্ভার অ্যাড্রেস এবং %1$s ইউজার দিয়ে সাইন ইন করুন।</value></data>

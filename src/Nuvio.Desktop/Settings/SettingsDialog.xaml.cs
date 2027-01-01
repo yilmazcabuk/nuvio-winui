@@ -615,17 +615,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
     {
         if (returnTo is not { } action) return;
         returnTo = null;
-        // A reopened dialog can raise Opened before the link has rejoined the visual tree.
-        if (action.IsLoaded) Restore();
-        else action.Loaded += LoadedAction;
-
-        void LoadedAction(object sender, RoutedEventArgs args)
-        {
-            action.Loaded -= LoadedAction;
-            Restore();
-        }
-
-        void Restore() => DispatcherQueue.TryEnqueue(() =>
+        DispatcherQueue.TryEnqueue(() =>
         {
             if (!action.IsLoaded) return;
             action.UpdateLayout();

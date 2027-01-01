@@ -56,7 +56,6 @@
   <data name="ComposePlayerSeekForward10" xml:space="preserve"><value>Előretekerés 10 másodperccel</value></data>
   <data name="ComposePlayerSources" xml:space="preserve"><value>Források</value></data>
   <data name="ComposePlayerSpeed" xml:space="preserve"><value>Lejátszási sebesség</value></data>
-  <data name="ComposePlayerSubs" xml:space="preserve"><value>Feliratok</value></data>
   <data name="ComposePlayerSubtitleDelay" xml:space="preserve"><value>Feliratkésleltetés</value></data>
   <data name="ComposePlayerSubtitles" xml:space="preserve"><value>Feliratok</value></data>
   <data name="ComposePlayerUnlockControls" xml:space="preserve"><value>Vezérlők feloldása</value></data>
@@ -155,7 +154,6 @@
   <data name="SettingsPlaybackSubtitleUseForced" xml:space="preserve"><value>Kényszerített feliratok használata</value></data>
   <data name="TrailerEnterFullscreen" xml:space="preserve"><value>Teljes képernyő</value></data>
   <data name="UpcomingSectionTitle" xml:space="preserve"><value>Hamarosan</value></data>
-  <data name="ActionLater" xml:space="preserve"><value>Később</value><comment>action_later</comment></data>
   <data name="ActionRetry" xml:space="preserve"><value>Újra</value><comment>action_retry</comment></data>
   <data name="ActionSave" xml:space="preserve"><value>Mentés</value><comment>action_save</comment></data>
   <data name="ActionUpdate" xml:space="preserve"><value>Frissítés</value><comment>action_update</comment></data>
@@ -178,7 +176,6 @@
   <data name="PartyLeave" xml:space="preserve"><value>Kilépés a partiból</value><comment>party_leave</comment></data>
   <data name="PartyTabChat" xml:space="preserve"><value>Csevegés</value><comment>party_tab_chat</comment></data>
   <data name="ProfileNamePlaceholder" xml:space="preserve"><value>Profil neve</value><comment>profile_name_placeholder</comment></data>
-  <data name="RandomEpisodeTitle" xml:space="preserve"><value>Véletlen lejátszás</value><comment>random_episode_title</comment></data>
   <data name="ServerConnectChecking" xml:space="preserve"><value>Ellenőrzés...</value><comment>server_connect_checking</comment></data>
   <data name="ServersAddress" xml:space="preserve"><value>Szerver címe</value><comment>servers_address</comment></data>
   <data name="ServersConnect" xml:space="preserve"><value>Csatlakozás</value><comment>servers_connect</comment></data>
@@ -251,20 +248,15 @@
   <data name="ProfileLabelNumber" xml:space="preserve"><value>%1$d. profil</value></data>
   <data name="ProfileRemovePinLock" xml:space="preserve"><value>PIN-kódos zárolás eltávolítása</value></data>
   <data name="ProfileSetPinLock" xml:space="preserve"><value>PIN-kódos zárolás beállítása</value></data>
-  <data name="RandomEpisodeEmptySubtitle" xml:space="preserve"><value>Nincsenek elérhető epizódok a véletlen lejátszáshoz.</value></data>
-  <data name="RandomEpisodeIncludeWatched" xml:space="preserve"><value>Összes epizód</value></data>
   <data name="RandomEpisodeLoading" xml:space="preserve"><value>Epizódok betöltése...</value></data>
-  <data name="SettingsMetaCast" xml:space="preserve"><value>Szereplők</value></data>
   <data name="StreamsEpisodeFallbackTitle" xml:space="preserve"><value>Epizód</value></data>
   <data name="StreamsFindingStreams" xml:space="preserve"><value>Streamek keresése...</value></data>
   <data name="StreamsResumeFromTime" xml:space="preserve"><value>Folytatás innen: %1$s</value></data>
   <data name="TrailerClose" xml:space="preserve"><value>Előzetes bezárása</value></data>
   <data name="WindowsBackToSignIn" xml:space="preserve"><value>Vissza a bejelentkezéshez</value></data>
-  <data name="WindowsChooseEpisode" xml:space="preserve"><value>Epizód kiválasztása</value></data>
   <data name="WindowsClearRecentSearches" xml:space="preserve"><value>Legutóbbi keresések törlése</value></data>
   <data name="WindowsGuest" xml:space="preserve"><value>Vendég</value></data>
   <data name="WindowsGuestHint" xml:space="preserve"><value>Nyiss meg egy videót ezen a számítógépen, vagy böngéssz egy kiegészítő katalógusában.</value></data>
-  <data name="WindowsLoadMore" xml:space="preserve"><value>Továbbiak betöltése</value></data>
   <data name="WindowsLocalVideo" xml:space="preserve"><value>Helyi videó</value></data>
   <data name="WindowsMoreInformation" xml:space="preserve"><value>További információk</value></data>
   <data name="WindowsOpenVideo" xml:space="preserve"><value>Videó megnyitása</value></data>
@@ -274,7 +266,6 @@
   <data name="WindowsTitles" xml:space="preserve"><value>Címek</value></data>
   <data name="ComposePlayerBrightness" xml:space="preserve"><value>Fényerő</value></data>
   <data name="ComposePlayerBrightnessLevel" xml:space="preserve"><value>Fényerő: %1$s</value></data>
-  <data name="ComposePlayerShowElapsedTime" xml:space="preserve"><value>Eltelt idő megjelenítése</value></data>
   <data name="ComposePlayerShowRemainingTime" xml:space="preserve"><value>Hátralévő idő megjelenítése</value></data>
   <data name="StreamsOpenExternalPlayer" xml:space="preserve"><value>Megnyitás külső lejátszóban</value></data>
   <data name="SubtitleFont" xml:space="preserve"><value>Betűtípus</value></data>
@@ -292,7 +283,6 @@
   <data name="ThemeWhite" xml:space="preserve"><value>Fehér</value></data>
   <data name="WindowsAddAudioFile" xml:space="preserve"><value>Hangfájl hozzáadása</value></data>
   <data name="WindowsAddSubtitleFile" xml:space="preserve"><value>Feliratfájl hozzáadása</value></data>
-  <data name="WindowsBackToTracks" xml:space="preserve"><value>Vissza a sávokhoz</value></data>
   <data name="WindowsBothLayers" xml:space="preserve"><value>Mindkét réteg  %1$s</value></data>
   <data name="WindowsCyan" xml:space="preserve"><value>Cián</value></data>
   <data name="WindowsDarkBackground" xml:space="preserve"><value>Sötét háttér</value></data>
@@ -433,8 +423,6 @@
   <data name="WindowsRestoreHistory" xml:space="preserve"><value>Visszaállítás a „Megtekintés folytatása” részbe</value></data>
   <data name="WindowsCloseActions" xml:space="preserve"><value>Műveletek bezárása</value></data>
   <data name="WindowsRevealSpoilers" xml:space="preserve"><value>Spoilerek megjelenítése</value></data>
-  <data name="WindowsRefreshDetails" xml:space="preserve"><value>Részletek frissítése</value></data>
-  <data name="WindowsLibraryFilterFailed" xml:space="preserve"><value>A könyvtár szűrőjét nem sikerült alaphelyzetbe állítani. Próbáld újra.</value></data>
   <data name="WindowsConnectToPlay" xml:space="preserve"><value>A lejátszáshoz csatlakoztass egy bővítményt</value></data>
   <data name="UpdatesSkipVersion" xml:space="preserve"><value>Verzió kihagyása</value></data>
   <data name="SettingsRestoreDefaults" xml:space="preserve"><value>Alapértékek visszaállítása</value></data>
@@ -447,9 +435,7 @@
   <data name="SettingsStartFullscreen" xml:space="preserve"><value>Lejátszás indítása teljes képernyőn</value></data>
   <data name="SettingsPreferredSubtitles" xml:space="preserve"><value>Elsődleges feliratnyelv</value></data>
   <data name="SettingsSecondarySubtitles" xml:space="preserve"><value>Másodlagos feliratnyelv</value></data>
-  <data name="SettingsSaveHint" xml:space="preserve"><value>A „Kész” gombbal mentheted a módosításokat. Az elvetésükhöz kattints a párbeszédablakon kívülre.</value></data>
   <data name="SettingsSortTitles" xml:space="preserve"><value>Címek rendezése</value></data>
-  <data name="SettingsShowTitles" xml:space="preserve"><value>Címek megjelenítése</value></data>
   <data name="ActionCopied" xml:space="preserve"><value>Másolva</value></data>
   <data name="AuthShowPassword" xml:space="preserve"><value>Jelszó megjelenítése</value></data>
   <data name="AuthHidePassword" xml:space="preserve"><value>Jelszó elrejtése</value></data>
@@ -463,7 +449,6 @@
   <data name="SettingsLanguageHint" xml:space="preserve"><value>A lejátszó először az elsődleges, majd a másodlagos nyelvvel próbálkozik.</value></data>
   <data name="SettingsHistoryHint" xml:space="preserve"><value>A sor elrejtése megőrzi a megtekintési előzményeket.</value></data>
   <data name="SettingsFilesHint" xml:space="preserve"><value>A JSON-fájl csak a profilbeállításokat viszi át.</value></data>
-  <data name="SettingsSaveAndSync" xml:space="preserve"><value>A „Kész” gombbal mentheted és szinkronizálhatod a profil módosításait. Az elvetésükhöz kattints a párbeszédablakon kívülre.</value></data>
   <data name="SettingsReviewImport" xml:space="preserve"><value>Alkalmazás előtt ellenőrizze az importált beállításokat.</value></data>
   <data name="SettingsSaveFailed" xml:space="preserve"><value>A beállítások mentése sikertelen. Próbálja újra, vagy vesse el a módosításokat.</value></data>
   <data name="SettingsExported" xml:space="preserve"><value>A beállítások exportálva.</value></data>
@@ -510,8 +495,6 @@
   <data name="PartyReconnecting" xml:space="preserve"><value>Újracsatlakozás</value></data>
   <data name="PartyHostHint" xml:space="preserve"><value>Ha te szeretnél a házigazda lenni, indíts egy partit a lejátszóból.</value></data>
   <data name="PartyStartDescription" xml:space="preserve"><value>Hívd meg a barátaidat. Mindenki a saját forrásából nézi, és a lejátszás szinkronban marad.</value></data>
-  <data name="PartyJoinDescription" xml:space="preserve"><value>Add meg a barátodtól kapott, 6 karakteres kódot.</value></data>
-  <data name="ActionYes" xml:space="preserve"><value>Igen</value></data>
   <data name="AudioSyncSettingTitle" xml:space="preserve"><value>Feliratok szinkronizálása a hanggal</value></data>
   <data name="ServersEmpty" xml:space="preserve"><value>Még nincs csatlakoztatott szerver.</value></data>
   <data name="ServersAddDescription" xml:space="preserve"><value>Jelentkezz be a szervered címével és a(z) %1$s-felhasználóddal.</value></data>

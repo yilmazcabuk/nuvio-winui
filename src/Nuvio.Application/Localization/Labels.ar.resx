@@ -55,7 +55,6 @@
   <data name="ComposePlayerSeekForward10" xml:space="preserve"><value>تقديم 10 ثوانٍ</value></data>
   <data name="ComposePlayerSources" xml:space="preserve"><value>المصادر</value></data>
   <data name="ComposePlayerSpeed" xml:space="preserve"><value>سرعة التشغيل</value></data>
-  <data name="ComposePlayerSubs" xml:space="preserve"><value>الترجمات</value></data>
   <data name="ComposePlayerSubtitleDelay" xml:space="preserve"><value>تأخير الترجمة</value></data>
   <data name="ComposePlayerSubtitles" xml:space="preserve"><value>الترجمات</value></data>
   <data name="ComposePlayerUnlockControls" xml:space="preserve"><value>إلغاء قفل عناصر تحكم المشغّل</value></data>
@@ -130,7 +129,6 @@
   <data name="SettingsPlaybackSubtitleUseForced" xml:space="preserve"><value>استخدام الترجمات الإجبارية</value></data>
   <data name="TrailerEnterFullscreen" xml:space="preserve"><value>الدخول إلى ملء الشاشة</value></data>
   <data name="UpcomingSectionTitle" xml:space="preserve"><value>يعرض قريباً</value></data>
-  <data name="ActionLater" xml:space="preserve"><value>لاحقًا</value><comment>action_later</comment></data>
   <data name="ActionRetry" xml:space="preserve"><value>إعادة المحاولة</value><comment>action_retry</comment></data>
   <data name="ActionSave" xml:space="preserve"><value>حفظ</value><comment>action_save</comment></data>
   <data name="ActionUpdate" xml:space="preserve"><value>تحديث</value><comment>action_update</comment></data>
@@ -150,7 +148,6 @@
   <data name="PartyLeave" xml:space="preserve"><value>مغادرة الحفلة</value><comment>party_leave</comment></data>
   <data name="PartyTabChat" xml:space="preserve"><value>الدردشة</value><comment>party_tab_chat</comment></data>
   <data name="ProfileNamePlaceholder" xml:space="preserve"><value>اسم الملف الشخصي</value><comment>profile_name_placeholder</comment></data>
-  <data name="RandomEpisodeTitle" xml:space="preserve"><value>عشوائي</value><comment>random_episode_title</comment></data>
   <data name="ServerConnectChecking" xml:space="preserve"><value>جارٍ الفحص…</value><comment>server_connect_checking</comment></data>
   <data name="ServersAddress" xml:space="preserve"><value>عنوان الخادم</value><comment>servers_address</comment></data>
   <data name="ServersConnect" xml:space="preserve"><value>اتصال</value><comment>servers_connect</comment></data>
@@ -221,20 +218,15 @@
   <data name="ProfileLabelNumber" xml:space="preserve"><value>الملف الشخصي %1$d</value></data>
   <data name="ProfileRemovePinLock" xml:space="preserve"><value>إزالة قفل PIN</value></data>
   <data name="ProfileSetPinLock" xml:space="preserve"><value>تعيين قفل PIN</value></data>
-  <data name="RandomEpisodeEmptySubtitle" xml:space="preserve"><value>لا توجد حلقات متاحة للتشغيل العشوائي.</value></data>
-  <data name="RandomEpisodeIncludeWatched" xml:space="preserve"><value>كل الحلقات</value></data>
   <data name="RandomEpisodeLoading" xml:space="preserve"><value>جارٍ تحميل الحلقات…</value></data>
-  <data name="SettingsMetaCast" xml:space="preserve"><value>طاقم العمل</value></data>
   <data name="StreamsEpisodeFallbackTitle" xml:space="preserve"><value>حلقة</value></data>
   <data name="StreamsFindingStreams" xml:space="preserve"><value>جارٍ البحث عن مصادر البث…</value></data>
   <data name="StreamsResumeFromTime" xml:space="preserve"><value>الاستئناف من %1$s</value></data>
   <data name="TrailerClose" xml:space="preserve"><value>إغلاق الإعلان</value></data>
   <data name="WindowsBackToSignIn" xml:space="preserve"><value>العودة لتسجيل الدخول</value></data>
-  <data name="WindowsChooseEpisode" xml:space="preserve"><value>اختيار حلقة</value></data>
   <data name="WindowsClearRecentSearches" xml:space="preserve"><value>مسح عمليات البحث الأخيرة</value></data>
   <data name="WindowsGuest" xml:space="preserve"><value>ضيف</value></data>
   <data name="WindowsGuestHint" xml:space="preserve"><value>افتح فيديو على هذا الكمبيوتر أو تصفّح كتالوج إحدى الإضافات.</value></data>
-  <data name="WindowsLoadMore" xml:space="preserve"><value>تحميل المزيد</value></data>
   <data name="WindowsLocalVideo" xml:space="preserve"><value>فيديو محلي</value></data>
   <data name="WindowsMoreInformation" xml:space="preserve"><value>معلومات إضافية</value></data>
   <data name="WindowsOpenVideo" xml:space="preserve"><value>فتح فيديو</value></data>
@@ -244,7 +236,6 @@
   <data name="WindowsTitles" xml:space="preserve"><value>العناوين</value></data>
   <data name="ComposePlayerBrightness" xml:space="preserve"><value>السطوع</value></data>
   <data name="ComposePlayerBrightnessLevel" xml:space="preserve"><value>السطوع %1$s</value></data>
-  <data name="ComposePlayerShowElapsedTime" xml:space="preserve"><value>إظهار الوقت المنقضي</value></data>
   <data name="ComposePlayerShowRemainingTime" xml:space="preserve"><value>إظهار الوقت المتبقي</value></data>
   <data name="StreamsOpenExternalPlayer" xml:space="preserve"><value>فتح في مشغل خارجي</value></data>
   <data name="SubtitleFont" xml:space="preserve"><value>الخط</value></data>
@@ -262,7 +253,6 @@
   <data name="ThemeWhite" xml:space="preserve"><value>الأبيض</value></data>
   <data name="WindowsAddAudioFile" xml:space="preserve"><value>إضافة ملف صوتي</value></data>
   <data name="WindowsAddSubtitleFile" xml:space="preserve"><value>إضافة ملف ترجمة</value></data>
-  <data name="WindowsBackToTracks" xml:space="preserve"><value>العودة إلى المسارات</value></data>
   <data name="WindowsBothLayers" xml:space="preserve"><value>كلتا الطبقتين  %1$s</value></data>
   <data name="WindowsCyan" xml:space="preserve"><value>سماوي</value></data>
   <data name="WindowsDarkBackground" xml:space="preserve"><value>خلفية داكنة</value></data>
@@ -441,8 +431,6 @@
   <data name="WindowsRestoreHistory" xml:space="preserve"><value>إعادة إلى «متابعة المشاهدة»</value></data>
   <data name="WindowsCloseActions" xml:space="preserve"><value>إغلاق الإجراءات</value></data>
   <data name="WindowsRevealSpoilers" xml:space="preserve"><value>إظهار تفاصيل قد تحرق الأحداث</value></data>
-  <data name="WindowsRefreshDetails" xml:space="preserve"><value>تحديث التفاصيل</value></data>
-  <data name="WindowsLibraryFilterFailed" xml:space="preserve"><value>تعذّرت إعادة ضبط فلتر المكتبة. حاول مرة أخرى.</value></data>
   <data name="WindowsConnectToPlay" xml:space="preserve"><value>اربط إضافة للتشغيل</value></data>
   <data name="UpdatesSkipVersion" xml:space="preserve"><value>تخط هذا الإصدار</value></data>
   <data name="SettingsRestoreDefaults" xml:space="preserve"><value>استعادة الإعدادات الافتراضية</value></data>
@@ -455,9 +443,7 @@
   <data name="SettingsStartFullscreen" xml:space="preserve"><value>بدء التشغيل بملء الشاشة</value></data>
   <data name="SettingsPreferredSubtitles" xml:space="preserve"><value>لغة الترجمة المفضلة</value></data>
   <data name="SettingsSecondarySubtitles" xml:space="preserve"><value>لغة الترجمة الثانية</value></data>
-  <data name="SettingsSaveHint" xml:space="preserve"><value>اختر «تم» لحفظ التغييرات. انقر خارج مربع الحوار لتجاهل التغييرات.</value></data>
   <data name="SettingsSortTitles" xml:space="preserve"><value>ترتيب العناوين</value></data>
-  <data name="SettingsShowTitles" xml:space="preserve"><value>عرض العناوين</value></data>
   <data name="ActionCopied" xml:space="preserve"><value>تم النسخ</value></data>
   <data name="AuthShowPassword" xml:space="preserve"><value>إظهار كلمة المرور</value></data>
   <data name="AuthHidePassword" xml:space="preserve"><value>إخفاء كلمة المرور</value></data>
@@ -471,7 +457,6 @@
   <data name="SettingsLanguageHint" xml:space="preserve"><value>يحاول المشغل استخدام اللغة المفضلة أولًا ثم اللغة الثانية.</value></data>
   <data name="SettingsHistoryHint" xml:space="preserve"><value>يظل سجل المشاهدة محفوظًا عند إخفاء هذا الصف.</value></data>
   <data name="SettingsFilesHint" xml:space="preserve"><value>ينقل ملف JSON تفضيلات الملف الشخصي فقط.</value></data>
-  <data name="SettingsSaveAndSync" xml:space="preserve"><value>اختر «تم» لحفظ تغييرات هذا الملف الشخصي ومزامنتها. انقر خارج مربع الحوار لتجاهل التغييرات.</value></data>
   <data name="SettingsReviewImport" xml:space="preserve"><value>راجع التفضيلات المستوردة قبل تطبيقها.</value></data>
   <data name="SettingsSaveFailed" xml:space="preserve"><value>تعذّر حفظ التفضيلات. أعد المحاولة أو تجاهل التغييرات.</value></data>
   <data name="SettingsExported" xml:space="preserve"><value>تم تصدير التفضيلات.</value></data>
@@ -518,8 +503,6 @@
   <data name="PartyReconnecting" xml:space="preserve"><value>جارٍ إعادة الاتصال</value></data>
   <data name="PartyHostHint" xml:space="preserve"><value>للاستضافة، ابدأ حفلة من المشغّل.</value></data>
   <data name="PartyStartDescription" xml:space="preserve"><value>ادعُ أصدقاءك. يشغّل كل شخص المحتوى من مصادره الخاصة ويبقى الجميع متزامنين.</value></data>
-  <data name="PartyJoinDescription" xml:space="preserve"><value>أدخل الرمز المكوّن من 6 أحرف الذي شاركه صديقك.</value></data>
-  <data name="ActionYes" xml:space="preserve"><value>نعم</value></data>
   <data name="AudioSyncSettingTitle" xml:space="preserve"><value>مزامنة الترجمة مع الصوت</value></data>
   <data name="ServersEmpty" xml:space="preserve"><value>لا توجد خوادم متصلة بعد.</value></data>
   <data name="ServersAddDescription" xml:space="preserve"><value>سجّل الدخول باستخدام عنوان الخادم ومستخدم %1$s.</value></data>

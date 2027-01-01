@@ -56,7 +56,6 @@
   <data name="ComposePlayerSeekForward10" xml:space="preserve"><value>Posunúť vpred o 10 sekúnd</value></data>
   <data name="ComposePlayerSources" xml:space="preserve"><value>Zdroje</value></data>
   <data name="ComposePlayerSpeed" xml:space="preserve"><value>Rýchlosť prehrávania</value></data>
-  <data name="ComposePlayerSubs" xml:space="preserve"><value>Titulky</value></data>
   <data name="ComposePlayerSubtitleDelay" xml:space="preserve"><value>Oneskorenie titulkov</value></data>
   <data name="ComposePlayerSubtitles" xml:space="preserve"><value>Titulky</value></data>
   <data name="ComposePlayerUnlockControls" xml:space="preserve"><value>Odomknúť ovládacie prvky prehrávača</value></data>
@@ -150,7 +149,6 @@
   <data name="SettingsPlaybackSubtitleUseForced" xml:space="preserve"><value>Použiť vynútené titulky</value></data>
   <data name="TrailerEnterFullscreen" xml:space="preserve"><value>Režim na celú obrazovku</value></data>
   <data name="UpcomingSectionTitle" xml:space="preserve"><value>Neodvysielané</value></data>
-  <data name="ActionLater" xml:space="preserve"><value>Neskôr</value><comment>action_later</comment></data>
   <data name="ActionRetry" xml:space="preserve"><value>Skúsiť znova</value><comment>action_retry</comment></data>
   <data name="ActionSave" xml:space="preserve"><value>Uložiť</value><comment>action_save</comment></data>
   <data name="ActionUpdate" xml:space="preserve"><value>Aktualizovať</value><comment>action_update</comment></data>
@@ -172,7 +170,6 @@
   <data name="PartyLeave" xml:space="preserve"><value>Opustiť skupinu</value><comment>party_leave</comment></data>
   <data name="PartyTabChat" xml:space="preserve"><value>Čet</value><comment>party_tab_chat</comment></data>
   <data name="ProfileNamePlaceholder" xml:space="preserve"><value>Názov profilu</value><comment>profile_name_placeholder</comment></data>
-  <data name="RandomEpisodeTitle" xml:space="preserve"><value>Náhodný výber</value><comment>random_episode_title</comment></data>
   <data name="ServerConnectChecking" xml:space="preserve"><value>Kontroluje sa…</value><comment>server_connect_checking</comment></data>
   <data name="ServersAddress" xml:space="preserve"><value>Adresa servera</value><comment>servers_address</comment></data>
   <data name="ServersConnect" xml:space="preserve"><value>Pripojiť</value><comment>servers_connect</comment></data>
@@ -243,20 +240,15 @@
   <data name="ProfileLabelNumber" xml:space="preserve"><value>Profil %1$d</value></data>
   <data name="ProfileRemovePinLock" xml:space="preserve"><value>Odstrániť zámok PIN</value></data>
   <data name="ProfileSetPinLock" xml:space="preserve"><value>Nastaviť zámok PIN</value></data>
-  <data name="RandomEpisodeEmptySubtitle" xml:space="preserve"><value>Nie sú k dispozícii žiadne epizódy na náhodné prehrávanie.</value></data>
-  <data name="RandomEpisodeIncludeWatched" xml:space="preserve"><value>Všetky epizódy</value></data>
   <data name="RandomEpisodeLoading" xml:space="preserve"><value>Načítavajú sa epizódy…</value></data>
-  <data name="SettingsMetaCast" xml:space="preserve"><value>Obsadenie</value></data>
   <data name="StreamsEpisodeFallbackTitle" xml:space="preserve"><value>Epizóda</value></data>
   <data name="StreamsFindingStreams" xml:space="preserve"><value>Hľadanie streamov…</value></data>
   <data name="StreamsResumeFromTime" xml:space="preserve"><value>Pokračovať od %1$s</value></data>
   <data name="TrailerClose" xml:space="preserve"><value>Zavrieť trailer</value></data>
   <data name="WindowsBackToSignIn" xml:space="preserve"><value>Späť na prihlásenie</value></data>
-  <data name="WindowsChooseEpisode" xml:space="preserve"><value>Vybrať epizódu</value></data>
   <data name="WindowsClearRecentSearches" xml:space="preserve"><value>Vymazať posledné vyhľadávania</value></data>
   <data name="WindowsGuest" xml:space="preserve"><value>Hosť</value></data>
   <data name="WindowsGuestHint" xml:space="preserve"><value>Otvorte video v tomto počítači alebo prehliadajte katalóg doplnku.</value></data>
-  <data name="WindowsLoadMore" xml:space="preserve"><value>Načítať ďalšie</value></data>
   <data name="WindowsLocalVideo" xml:space="preserve"><value>Miestne video</value></data>
   <data name="WindowsMoreInformation" xml:space="preserve"><value>Ďalšie informácie</value></data>
   <data name="WindowsOpenVideo" xml:space="preserve"><value>Otvoriť video</value></data>
@@ -266,7 +258,6 @@
   <data name="WindowsTitles" xml:space="preserve"><value>Tituly</value></data>
   <data name="ComposePlayerBrightness" xml:space="preserve"><value>Jas</value></data>
   <data name="ComposePlayerBrightnessLevel" xml:space="preserve"><value>Jas %1$s</value></data>
-  <data name="ComposePlayerShowElapsedTime" xml:space="preserve"><value>Zobraziť uplynulý čas</value></data>
   <data name="ComposePlayerShowRemainingTime" xml:space="preserve"><value>Zobraziť zostávajúci čas</value></data>
   <data name="StreamsOpenExternalPlayer" xml:space="preserve"><value>Otvoriť v externom prehrávači</value></data>
   <data name="SubtitleFont" xml:space="preserve"><value>Písmo</value></data>
@@ -284,7 +275,6 @@
   <data name="ThemeWhite" xml:space="preserve"><value>Biela</value></data>
   <data name="WindowsAddAudioFile" xml:space="preserve"><value>Pridať zvukový súbor</value></data>
   <data name="WindowsAddSubtitleFile" xml:space="preserve"><value>Pridať súbor s titulkami</value></data>
-  <data name="WindowsBackToTracks" xml:space="preserve"><value>Späť na stopy</value></data>
   <data name="WindowsBothLayers" xml:space="preserve"><value>Obe vrstvy  %1$s</value></data>
   <data name="WindowsCyan" xml:space="preserve"><value>Azúrová</value></data>
   <data name="WindowsDarkBackground" xml:space="preserve"><value>Tmavé pozadie</value></data>
@@ -435,8 +425,6 @@
   <data name="WindowsRestoreHistory" xml:space="preserve"><value>Obnoviť v časti Pokračovať v sledovaní</value></data>
   <data name="WindowsCloseActions" xml:space="preserve"><value>Zavrieť akcie</value></data>
   <data name="WindowsRevealSpoilers" xml:space="preserve"><value>Zobraziť spojlery</value></data>
-  <data name="WindowsRefreshDetails" xml:space="preserve"><value>Obnoviť podrobnosti</value></data>
-  <data name="WindowsLibraryFilterFailed" xml:space="preserve"><value>Filter knižnice sa nepodarilo obnoviť. Skúste to znova.</value></data>
   <data name="WindowsConnectToPlay" xml:space="preserve"><value>Na prehrávanie pripojte doplnok</value></data>
   <data name="UpdatesSkipVersion" xml:space="preserve"><value>Preskočiť túto verziu</value></data>
   <data name="SettingsRestoreDefaults" xml:space="preserve"><value>Obnoviť predvolené nastavenia</value></data>
@@ -449,9 +437,7 @@
   <data name="SettingsStartFullscreen" xml:space="preserve"><value>Spustiť prehrávanie na celej obrazovke</value></data>
   <data name="SettingsPreferredSubtitles" xml:space="preserve"><value>Preferovaný jazyk titulkov</value></data>
   <data name="SettingsSecondarySubtitles" xml:space="preserve"><value>Druhý jazyk titulkov</value></data>
-  <data name="SettingsSaveHint" xml:space="preserve"><value>Tlačidlom „Hotovo“ uložíte zmeny. Kliknutím mimo dialógového okna zmeny zahodíte.</value></data>
   <data name="SettingsSortTitles" xml:space="preserve"><value>Zoradiť tituly</value></data>
-  <data name="SettingsShowTitles" xml:space="preserve"><value>Zobraziť tituly</value></data>
   <data name="ActionCopied" xml:space="preserve"><value>Skopírované</value></data>
   <data name="AuthShowPassword" xml:space="preserve"><value>Zobraziť heslo</value></data>
   <data name="AuthHidePassword" xml:space="preserve"><value>Skryť heslo</value></data>
@@ -465,7 +451,6 @@
   <data name="SettingsLanguageHint" xml:space="preserve"><value>Prehrávač najskôr skúsi preferovaný jazyk, potom druhý.</value></data>
   <data name="SettingsHistoryHint" xml:space="preserve"><value>Pri skrytí tohto riadka sa história sledovania zachová.</value></data>
   <data name="SettingsFilesHint" xml:space="preserve"><value>Súbor JSON prenáša iba nastavenia profilu.</value></data>
-  <data name="SettingsSaveAndSync" xml:space="preserve"><value>Tlačidlom „Hotovo“ uložíte a synchronizujete zmeny tohto profilu. Kliknutím mimo dialógového okna zmeny zahodíte.</value></data>
   <data name="SettingsReviewImport" xml:space="preserve"><value>Pred použitím skontrolujte importované nastavenia.</value></data>
   <data name="SettingsSaveFailed" xml:space="preserve"><value>Nastavenia sa nepodarilo uložiť. Skúste to znova alebo zahoďte zmeny.</value></data>
   <data name="SettingsExported" xml:space="preserve"><value>Nastavenia boli exportované.</value></data>
@@ -512,8 +497,6 @@
   <data name="PartyReconnecting" xml:space="preserve"><value>Opätovné pripájanie</value></data>
   <data name="PartyHostHint" xml:space="preserve"><value>Ak chcete byť hostiteľom, spustite spoločné sledovanie priamo z prehrávača.</value></data>
   <data name="PartyStartDescription" xml:space="preserve"><value>Pozvite svojich priateľov. Každý prehráva z vlastných zdrojov a synchronizuje sa s ostatnými.</value></data>
-  <data name="PartyJoinDescription" xml:space="preserve"><value>Zadajte 6-miestny kód, ktorý vám poslal priateľ.</value></data>
-  <data name="ActionYes" xml:space="preserve"><value>Áno</value></data>
   <data name="AudioSyncSettingTitle" xml:space="preserve"><value>Synchronizovať titulky so zvukom</value></data>
   <data name="ServersEmpty" xml:space="preserve"><value>Zatiaľ nie sú pripojené žiadne servery.</value></data>
   <data name="ServersAddDescription" xml:space="preserve"><value>Prihláste sa pomocou adresy servera a používateľského účtu %1$s.</value></data>

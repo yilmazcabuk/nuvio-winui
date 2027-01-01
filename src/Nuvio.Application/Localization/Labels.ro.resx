@@ -55,7 +55,6 @@
   <data name="ComposePlayerSeekBack10" xml:space="preserve"><value>Sari înapoi 10 secunde</value></data>
   <data name="ComposePlayerSeekForward10" xml:space="preserve"><value>Sari înainte 10 secunde</value></data>
   <data name="ComposePlayerSources" xml:space="preserve"><value>Surse</value></data>
-  <data name="ComposePlayerSubs" xml:space="preserve"><value>Subtitrări</value></data>
   <data name="ComposePlayerSubtitleDelay" xml:space="preserve"><value>Decalaj subtitrare</value></data>
   <data name="ComposePlayerSubtitles" xml:space="preserve"><value>Subtitrări</value></data>
   <data name="ComposePlayerUnlockControls" xml:space="preserve"><value>Deblochează comenzile playerului</value></data>
@@ -118,7 +117,6 @@
   <data name="SettingsPlaybackSubtitleSize" xml:space="preserve"><value>Dimensiune subtitrare</value></data>
   <data name="SettingsPlaybackSubtitleTextColor" xml:space="preserve"><value>Culoare text</value></data>
   <data name="SettingsPlaybackSubtitleUseForced" xml:space="preserve"><value>Folosește subtitrări forțate</value></data>
-  <data name="ActionLater" xml:space="preserve"><value>Mai târziu</value><comment>action_later</comment></data>
   <data name="ActionRetry" xml:space="preserve"><value>Reîncearcă</value><comment>action_retry</comment></data>
   <data name="ActionSave" xml:space="preserve"><value>Salvează</value><comment>action_save</comment></data>
   <data name="ActionUpdate" xml:space="preserve"><value>Actualizează</value><comment>action_update</comment></data>
@@ -187,17 +185,14 @@
   <data name="ProfileLabelNumber" xml:space="preserve"><value>Profilul %1$d</value></data>
   <data name="ProfileRemovePinLock" xml:space="preserve"><value>Elimină blocarea prin PIN</value></data>
   <data name="ProfileSetPinLock" xml:space="preserve"><value>Setează blocarea prin PIN</value></data>
-  <data name="SettingsMetaCast" xml:space="preserve"><value>Distribuție</value></data>
   <data name="StreamsEpisodeFallbackTitle" xml:space="preserve"><value>Episod</value></data>
   <data name="StreamsFindingStreams" xml:space="preserve"><value>Se caută fluxuri…</value></data>
   <data name="StreamsResumeFromTime" xml:space="preserve"><value>Reia de la %1$s</value></data>
   <data name="TrailerClose" xml:space="preserve"><value>Închide trailerul</value></data>
   <data name="WindowsBackToSignIn" xml:space="preserve"><value>Înapoi la autentificare</value></data>
-  <data name="WindowsChooseEpisode" xml:space="preserve"><value>Alege episodul</value></data>
   <data name="WindowsClearRecentSearches" xml:space="preserve"><value>Șterge căutările recente</value></data>
   <data name="WindowsGuest" xml:space="preserve"><value>Oaspete</value></data>
   <data name="WindowsGuestHint" xml:space="preserve"><value>Deschide un fișier video pe acest PC sau explorează catalogul unei extensii.</value></data>
-  <data name="WindowsLoadMore" xml:space="preserve"><value>Încarcă mai multe</value></data>
   <data name="WindowsLocalVideo" xml:space="preserve"><value>Fișier video local</value></data>
   <data name="WindowsMoreInformation" xml:space="preserve"><value>Mai multe informații</value></data>
   <data name="WindowsOpenVideo" xml:space="preserve"><value>Deschide video</value></data>
@@ -221,7 +216,6 @@
   <data name="ThemeWhite" xml:space="preserve"><value>Alb</value></data>
   <data name="WindowsAddAudioFile" xml:space="preserve"><value>Adaugă fișier audio</value></data>
   <data name="WindowsAddSubtitleFile" xml:space="preserve"><value>Adaugă fișier de subtitrări</value></data>
-  <data name="WindowsBackToTracks" xml:space="preserve"><value>Înapoi la piste</value></data>
   <data name="WindowsBothLayers" xml:space="preserve"><value>Ambele straturi  %1$s</value></data>
   <data name="WindowsCyan" xml:space="preserve"><value>Cyan</value></data>
   <data name="WindowsDarkBackground" xml:space="preserve"><value>Fundal întunecat</value></data>
@@ -355,7 +349,6 @@
   <data name="PartyHostOnlyNote" xml:space="preserve"><value>Doar gazda poate controla redarea</value></data>
   <data name="PartyLeave" xml:space="preserve"><value>Părăsește grupul</value></data>
   <data name="PartyTabChat" xml:space="preserve"><value>Chat</value></data>
-  <data name="RandomEpisodeTitle" xml:space="preserve"><value>Redare aleatorie</value></data>
   <data name="ServerConnectChecking" xml:space="preserve"><value>Se verifică…</value></data>
   <data name="ServersAddress" xml:space="preserve"><value>Adresa serverului</value></data>
   <data name="ServersConnect" xml:space="preserve"><value>Conectează-te</value></data>
@@ -375,11 +368,8 @@
   <data name="ProfileBackgroundCustom" xml:space="preserve"><value>Personalizat</value></data>
   <data name="ProfileBackgroundNormal" xml:space="preserve"><value>Normal</value></data>
   <data name="ProfileChooseBackground" xml:space="preserve"><value>Fundalul profilului</value></data>
-  <data name="RandomEpisodeEmptySubtitle" xml:space="preserve"><value>Nu există episoade lansate pentru redare aleatorie.</value></data>
-  <data name="RandomEpisodeIncludeWatched" xml:space="preserve"><value>Include episoadele vizionate</value></data>
   <data name="RandomEpisodeLoading" xml:space="preserve"><value>Se încarcă episoadele…</value></data>
   <data name="ComposePlayerBrightness" xml:space="preserve"><value>Luminozitate</value></data>
-  <data name="ComposePlayerShowElapsedTime" xml:space="preserve"><value>Arată timpul scurs</value></data>
   <data name="ComposePlayerShowRemainingTime" xml:space="preserve"><value>Arată timpul rămas</value></data>
   <data name="SubtitleFont" xml:space="preserve"><value>Font</value></data>
   <data name="DownloadsTitles_one" xml:space="preserve"><value>%1$d titlu</value></data>
@@ -435,8 +425,6 @@
   <data name="WindowsRestoreHistory" xml:space="preserve"><value>Restabilește în „Continuă vizionarea”</value></data>
   <data name="WindowsCloseActions" xml:space="preserve"><value>Închide acțiunile</value></data>
   <data name="WindowsRevealSpoilers" xml:space="preserve"><value>Arată spoilere</value></data>
-  <data name="WindowsRefreshDetails" xml:space="preserve"><value>Actualizează detaliile</value></data>
-  <data name="WindowsLibraryFilterFailed" xml:space="preserve"><value>Filtrul bibliotecii nu a putut fi resetat. Încearcă din nou.</value></data>
   <data name="WindowsConnectToPlay" xml:space="preserve"><value>Conectează o extensie pentru redare</value></data>
   <data name="UpdatesSkipVersion" xml:space="preserve"><value>Omite această versiune</value></data>
   <data name="SettingsRestoreDefaults" xml:space="preserve"><value>Restabilește valorile implicite</value></data>
@@ -449,9 +437,7 @@
   <data name="SettingsStartFullscreen" xml:space="preserve"><value>Pornește redarea pe tot ecranul</value></data>
   <data name="SettingsPreferredSubtitles" xml:space="preserve"><value>Limba preferată pentru subtitrări</value></data>
   <data name="SettingsSecondarySubtitles" xml:space="preserve"><value>Limba secundară pentru subtitrări</value></data>
-  <data name="SettingsSaveHint" xml:space="preserve"><value>Alege „Gata” pentru a salva modificările. Dă clic în afara casetei de dialog pentru a renunța la ele.</value></data>
   <data name="SettingsSortTitles" xml:space="preserve"><value>Sortează titlurile</value></data>
-  <data name="SettingsShowTitles" xml:space="preserve"><value>Afișează titlurile</value></data>
   <data name="ActionCopied" xml:space="preserve"><value>Copiat</value></data>
   <data name="AuthShowPassword" xml:space="preserve"><value>Afișează parola</value></data>
   <data name="AuthHidePassword" xml:space="preserve"><value>Ascunde parola</value></data>
@@ -465,7 +451,6 @@
   <data name="SettingsLanguageHint" xml:space="preserve"><value>Playerul încearcă mai întâi limba preferată, apoi limba secundară.</value></data>
   <data name="SettingsHistoryHint" xml:space="preserve"><value>Ascunderea acestui rând păstrează istoricul vizionărilor.</value></data>
   <data name="SettingsFilesHint" xml:space="preserve"><value>Fișierul JSON transferă doar preferințele profilului.</value></data>
-  <data name="SettingsSaveAndSync" xml:space="preserve"><value>Alege „Gata” pentru a salva și a sincroniza modificările acestui profil. Dă clic în afara casetei de dialog pentru a renunța la ele.</value></data>
   <data name="SettingsReviewImport" xml:space="preserve"><value>Verifică preferințele importate înainte de aplicare.</value></data>
   <data name="SettingsSaveFailed" xml:space="preserve"><value>Nu s-au putut salva preferințele. Reîncearcă sau renunță la modificări.</value></data>
   <data name="SettingsExported" xml:space="preserve"><value>Preferințe exportate.</value></data>
@@ -512,8 +497,6 @@
   <data name="PartyReconnecting" xml:space="preserve"><value>Reconectare</value></data>
   <data name="PartyHostHint" xml:space="preserve"><value>Pentru a găzdui, pornește o sesiune din player.</value></data>
   <data name="PartyStartDescription" xml:space="preserve"><value>Invită prieteni. Fiecare redă sincron propria sursă.</value></data>
-  <data name="PartyJoinDescription" xml:space="preserve"><value>Introdu codul de șase caractere primit de la un prieten.</value></data>
-  <data name="ActionYes" xml:space="preserve"><value>Da</value></data>
   <data name="AudioSyncSettingTitle" xml:space="preserve"><value>Sincronizează subtitrările cu sunetul</value></data>
   <data name="ServersEmpty" xml:space="preserve"><value>Nu ai conectat încă niciun server.</value></data>
   <data name="ServersAddDescription" xml:space="preserve"><value>Conectează-te cu adresa serverului și contul %1$s.</value></data>

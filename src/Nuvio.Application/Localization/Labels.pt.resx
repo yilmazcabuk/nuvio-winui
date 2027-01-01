@@ -55,7 +55,6 @@
   <data name="ComposePlayerSeekForward10" xml:space="preserve"><value>Avançar 10 segundos</value></data>
   <data name="ComposePlayerSources" xml:space="preserve"><value>Fontes</value></data>
   <data name="ComposePlayerSpeed" xml:space="preserve"><value>Velocidade de reprodução</value></data>
-  <data name="ComposePlayerSubs" xml:space="preserve"><value>Legendas</value></data>
   <data name="ComposePlayerSubtitleDelay" xml:space="preserve"><value>Atraso de legendas</value></data>
   <data name="ComposePlayerSubtitles" xml:space="preserve"><value>Legendas</value></data>
   <data name="ComposePlayerUnlockControls" xml:space="preserve"><value>Desbloquear controlos do leitor</value></data>
@@ -143,7 +142,6 @@
   <data name="SettingsPlaybackSubtitleUseForced" xml:space="preserve"><value>Usar legendas forçadas</value></data>
   <data name="TrailerEnterFullscreen" xml:space="preserve"><value>Entrar em ecrã inteiro</value></data>
   <data name="UpcomingSectionTitle" xml:space="preserve"><value>Futuros</value></data>
-  <data name="ActionLater" xml:space="preserve"><value>Mais tarde</value><comment>action_later</comment></data>
   <data name="ActionRetry" xml:space="preserve"><value>Tentar novamente</value><comment>action_retry</comment></data>
   <data name="ActionSave" xml:space="preserve"><value>Guardar</value><comment>action_save</comment></data>
   <data name="ActionUpdate" xml:space="preserve"><value>Atualizar</value><comment>action_update</comment></data>
@@ -163,7 +161,6 @@
   <data name="PartyLeave" xml:space="preserve"><value>Sair da sessão</value><comment>party_leave</comment></data>
   <data name="PartyTabChat" xml:space="preserve"><value>Chat</value><comment>party_tab_chat</comment></data>
   <data name="ProfileNamePlaceholder" xml:space="preserve"><value>Nome do perfil</value><comment>profile_name_placeholder</comment></data>
-  <data name="RandomEpisodeTitle" xml:space="preserve"><value>Aleatório</value><comment>random_episode_title</comment></data>
   <data name="ServerConnectChecking" xml:space="preserve"><value>A verificar…</value><comment>server_connect_checking</comment></data>
   <data name="ServersAddress" xml:space="preserve"><value>Endereço do servidor</value><comment>servers_address</comment></data>
   <data name="ServersConnect" xml:space="preserve"><value>Ligar</value><comment>servers_connect</comment></data>
@@ -234,20 +231,15 @@
   <data name="ProfileLabelNumber" xml:space="preserve"><value>Perfil %1$d</value></data>
   <data name="ProfileRemovePinLock" xml:space="preserve"><value>Remover bloqueio por PIN</value></data>
   <data name="ProfileSetPinLock" xml:space="preserve"><value>Definir bloqueio por PIN</value></data>
-  <data name="RandomEpisodeEmptySubtitle" xml:space="preserve"><value>Nenhuns episódios disponíveis para reprodução aleatória.</value></data>
-  <data name="RandomEpisodeIncludeWatched" xml:space="preserve"><value>Todos os episódios</value></data>
   <data name="RandomEpisodeLoading" xml:space="preserve"><value>A carregar episódios…</value></data>
-  <data name="SettingsMetaCast" xml:space="preserve"><value>Elenco</value></data>
   <data name="StreamsEpisodeFallbackTitle" xml:space="preserve"><value>Episódio</value></data>
   <data name="StreamsFindingStreams" xml:space="preserve"><value>A procurar fontes…</value></data>
   <data name="StreamsResumeFromTime" xml:space="preserve"><value>Retomar a partir de %1$s</value></data>
   <data name="TrailerClose" xml:space="preserve"><value>Fechar trailer</value></data>
   <data name="WindowsBackToSignIn" xml:space="preserve"><value>Voltar ao início de sessão</value></data>
-  <data name="WindowsChooseEpisode" xml:space="preserve"><value>Escolher episódio</value></data>
   <data name="WindowsClearRecentSearches" xml:space="preserve"><value>Limpar pesquisas recentes</value></data>
   <data name="WindowsGuest" xml:space="preserve"><value>Convidado</value></data>
   <data name="WindowsGuestHint" xml:space="preserve"><value>Abra um vídeo neste PC ou explore o catálogo de um suplemento.</value></data>
-  <data name="WindowsLoadMore" xml:space="preserve"><value>Carregar mais</value></data>
   <data name="WindowsLocalVideo" xml:space="preserve"><value>Vídeo local</value></data>
   <data name="WindowsMoreInformation" xml:space="preserve"><value>Mais informações</value></data>
   <data name="WindowsOpenVideo" xml:space="preserve"><value>Abrir vídeo</value></data>
@@ -257,7 +249,6 @@
   <data name="WindowsTitles" xml:space="preserve"><value>Títulos</value></data>
   <data name="ComposePlayerBrightness" xml:space="preserve"><value>Brilho</value></data>
   <data name="ComposePlayerBrightnessLevel" xml:space="preserve"><value>Brilho %1$s</value></data>
-  <data name="ComposePlayerShowElapsedTime" xml:space="preserve"><value>Mostrar tempo decorrido</value></data>
   <data name="ComposePlayerShowRemainingTime" xml:space="preserve"><value>Mostrar tempo restante</value></data>
   <data name="StreamsOpenExternalPlayer" xml:space="preserve"><value>Abrir no leitor externo</value></data>
   <data name="SubtitleFont" xml:space="preserve"><value>Tipo de letra</value></data>
@@ -275,7 +266,6 @@
   <data name="ThemeWhite" xml:space="preserve"><value>Branco</value></data>
   <data name="WindowsAddAudioFile" xml:space="preserve"><value>Adicionar ficheiro de áudio</value></data>
   <data name="WindowsAddSubtitleFile" xml:space="preserve"><value>Adicionar ficheiro de legendas</value></data>
-  <data name="WindowsBackToTracks" xml:space="preserve"><value>Voltar às faixas</value></data>
   <data name="WindowsBothLayers" xml:space="preserve"><value>Ambas as camadas  %1$s</value></data>
   <data name="WindowsCyan" xml:space="preserve"><value>Ciano</value></data>
   <data name="WindowsDarkBackground" xml:space="preserve"><value>Fundo escuro</value></data>
@@ -435,8 +425,6 @@
   <data name="WindowsRestoreHistory" xml:space="preserve"><value>Restaurar em «Continuar a ver»</value></data>
   <data name="WindowsCloseActions" xml:space="preserve"><value>Fechar ações</value></data>
   <data name="WindowsRevealSpoilers" xml:space="preserve"><value>Mostrar spoilers</value></data>
-  <data name="WindowsRefreshDetails" xml:space="preserve"><value>Atualizar detalhes</value></data>
-  <data name="WindowsLibraryFilterFailed" xml:space="preserve"><value>Não foi possível repor o filtro da biblioteca. Tente novamente.</value></data>
   <data name="WindowsConnectToPlay" xml:space="preserve"><value>Ligue um complemento para reproduzir</value></data>
   <data name="UpdatesSkipVersion" xml:space="preserve"><value>Ignorar esta versão</value></data>
   <data name="SettingsRestoreDefaults" xml:space="preserve"><value>Repor predefinições</value></data>
@@ -449,9 +437,7 @@
   <data name="SettingsStartFullscreen" xml:space="preserve"><value>Iniciar reprodução em ecrã inteiro</value></data>
   <data name="SettingsPreferredSubtitles" xml:space="preserve"><value>Idioma preferido das legendas</value></data>
   <data name="SettingsSecondarySubtitles" xml:space="preserve"><value>Idioma secundário das legendas</value></data>
-  <data name="SettingsSaveHint" xml:space="preserve"><value>Selecione «Concluído» para guardar as alterações. Clique fora da caixa de diálogo para as descartar.</value></data>
   <data name="SettingsSortTitles" xml:space="preserve"><value>Ordenar títulos</value></data>
-  <data name="SettingsShowTitles" xml:space="preserve"><value>Mostrar títulos</value></data>
   <data name="ActionCopied" xml:space="preserve"><value>Copiado</value></data>
   <data name="AuthShowPassword" xml:space="preserve"><value>Mostrar palavra-passe</value></data>
   <data name="AuthHidePassword" xml:space="preserve"><value>Ocultar palavra-passe</value></data>
@@ -465,7 +451,6 @@
   <data name="SettingsLanguageHint" xml:space="preserve"><value>A reprodução tenta primeiro o idioma preferido e depois o secundário.</value></data>
   <data name="SettingsHistoryHint" xml:space="preserve"><value>Ocultar esta linha mantém o histórico de visualização.</value></data>
   <data name="SettingsFilesHint" xml:space="preserve"><value>O ficheiro JSON transfere apenas as preferências do perfil.</value></data>
-  <data name="SettingsSaveAndSync" xml:space="preserve"><value>Selecione «Concluído» para guardar e sincronizar as alterações deste perfil. Clique fora da caixa de diálogo para as descartar.</value></data>
   <data name="SettingsReviewImport" xml:space="preserve"><value>Reveja as preferências importadas antes de as aplicar.</value></data>
   <data name="SettingsSaveFailed" xml:space="preserve"><value>Não foi possível guardar as preferências. Tente de novo ou descarte as alterações.</value></data>
   <data name="SettingsExported" xml:space="preserve"><value>Preferências exportadas.</value></data>
@@ -512,8 +497,6 @@
   <data name="PartyReconnecting" xml:space="preserve"><value>A ligar novamente</value></data>
   <data name="PartyHostHint" xml:space="preserve"><value>Para seres anfitrião, inicia uma sessão a partir do leitor.</value></data>
   <data name="PartyStartDescription" xml:space="preserve"><value>Convidar amigos. Cada um reproduz a partir das suas próprias fontes e mantém-se sincronizado.</value></data>
-  <data name="PartyJoinDescription" xml:space="preserve"><value>Introduz o código de 6 caracteres que o teu amigo partilhou.</value></data>
-  <data name="ActionYes" xml:space="preserve"><value>Sim</value></data>
   <data name="AudioSyncSettingTitle" xml:space="preserve"><value>Sincronizar legendas com o áudio</value></data>
   <data name="ServersEmpty" xml:space="preserve"><value>Ainda nenhum servidor ligado.</value></data>
   <data name="ServersAddDescription" xml:space="preserve"><value>Inicia sessão com o endereço do teu servidor e o utilizador do %1$s.</value></data>

@@ -647,7 +647,7 @@
             <ScrollViewer x:Name="LibraryEmpty" Grid.Row="1" Visibility="Collapsed" VerticalScrollBarVisibility="Auto"
                           HorizontalScrollMode="Disabled" HorizontalContentAlignment="Stretch" IsTabStop="False">
                 <StackPanel Style="{StaticResource EmptyPanel}" Padding="6,24">
-                    <Grid x:Name="EmptyArtwork" Width="104" Height="84" Margin="0,0,0,10" AutomationProperties.AccessibilityView="Raw">
+                    <Grid Width="104" Height="84" Margin="0,0,0,10" AutomationProperties.AccessibilityView="Raw">
                         <Border Height="60" Width="44" CornerRadius="7" Background="{StaticResource PosterSurface}" BorderBrush="{StaticResource FineBorder}" BorderThickness="1">
                             <Border.RenderTransform><CompositeTransform CenterX="22" CenterY="30" Rotation="-18" TranslateX="-22" TranslateY="5"/></Border.RenderTransform>
                         </Border>

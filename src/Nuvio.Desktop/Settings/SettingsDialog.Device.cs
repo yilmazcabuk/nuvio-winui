@@ -131,9 +131,9 @@ public sealed partial class SettingsDialog
 
     private bool SaveDevice()
     {
-        if (device != null && WindowsDraft() != device.Current)
+        var choices = WindowsDraft();
+        if (device != null && choices != device.Current)
         {
-            var choices = WindowsDraft();
             string? notice;
             try
             {

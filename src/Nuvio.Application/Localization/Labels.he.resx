@@ -58,7 +58,6 @@
   <data name="ComposePlayerSeekForward10" xml:space="preserve"><value>דילוג קדימה 10 שניות</value></data>
   <data name="ComposePlayerSources" xml:space="preserve"><value>מקורות</value></data>
   <data name="ComposePlayerSpeed" xml:space="preserve"><value>מהירות הפעלה</value></data>
-  <data name="ComposePlayerSubs" xml:space="preserve"><value>כתוביות</value></data>
   <data name="ComposePlayerSubtitleDelay" xml:space="preserve"><value>השהיית כתוביות</value></data>
   <data name="ComposePlayerSubtitles" xml:space="preserve"><value>כתוביות</value></data>
   <data name="ComposePlayerUnlockControls" xml:space="preserve"><value>ביטול נעילת פקדי הנגן</value></data>
@@ -152,7 +151,6 @@
   <data name="SettingsPlaybackSubtitleUseForced" xml:space="preserve"><value>שימוש בכתוביות כפויות</value></data>
   <data name="TrailerEnterFullscreen" xml:space="preserve"><value>כניסה למסך מלא</value></data>
   <data name="UpcomingSectionTitle" xml:space="preserve"><value>עתידי</value></data>
-  <data name="ActionLater" xml:space="preserve"><value>מאוחר יותר</value><comment>action_later</comment></data>
   <data name="ActionRetry" xml:space="preserve"><value>ניסיון נוסף</value><comment>action_retry</comment></data>
   <data name="ActionSave" xml:space="preserve"><value>שמירה</value><comment>action_save</comment></data>
   <data name="ActionUpdate" xml:space="preserve"><value>עדכון</value><comment>action_update</comment></data>
@@ -172,7 +170,6 @@
   <data name="PartyLeave" xml:space="preserve"><value>עזיבת המסיבה</value><comment>party_leave</comment></data>
   <data name="PartyTabChat" xml:space="preserve"><value>צ׳אט</value><comment>party_tab_chat</comment></data>
   <data name="ProfileNamePlaceholder" xml:space="preserve"><value>שם פרופיל</value><comment>profile_name_placeholder</comment></data>
-  <data name="RandomEpisodeTitle" xml:space="preserve"><value>ערבוב</value><comment>random_episode_title</comment></data>
   <data name="ServerConnectChecking" xml:space="preserve"><value>בודק…</value><comment>server_connect_checking</comment></data>
   <data name="ServersAddress" xml:space="preserve"><value>כתובת השרת</value><comment>servers_address</comment></data>
   <data name="ServersConnect" xml:space="preserve"><value>התחברות</value><comment>servers_connect</comment></data>
@@ -245,20 +242,15 @@
   <data name="ProfileLabelNumber" xml:space="preserve"><value>פרופיל %1$d</value></data>
   <data name="ProfileRemovePinLock" xml:space="preserve"><value>הסרת נעילת PIN</value></data>
   <data name="ProfileSetPinLock" xml:space="preserve"><value>הגדרת נעילת PIN</value></data>
-  <data name="RandomEpisodeEmptySubtitle" xml:space="preserve"><value>אין פרקים זמינים לערבוב.</value></data>
-  <data name="RandomEpisodeIncludeWatched" xml:space="preserve"><value>כל הפרקים</value></data>
   <data name="RandomEpisodeLoading" xml:space="preserve"><value>טוען פרקים…</value></data>
-  <data name="SettingsMetaCast" xml:space="preserve"><value>שחקנים</value></data>
   <data name="StreamsEpisodeFallbackTitle" xml:space="preserve"><value>פרק</value></data>
   <data name="StreamsFindingStreams" xml:space="preserve"><value>מחפש מקורות…</value></data>
   <data name="StreamsResumeFromTime" xml:space="preserve"><value>המשך מ-%1$s</value></data>
   <data name="TrailerClose" xml:space="preserve"><value>סגירת הטריילר</value></data>
   <data name="WindowsBackToSignIn" xml:space="preserve"><value>חזרה לכניסה</value></data>
-  <data name="WindowsChooseEpisode" xml:space="preserve"><value>בחירת פרק</value></data>
   <data name="WindowsClearRecentSearches" xml:space="preserve"><value>ניקוי חיפושים אחרונים</value></data>
   <data name="WindowsGuest" xml:space="preserve"><value>אורח</value></data>
   <data name="WindowsGuestHint" xml:space="preserve"><value>אפשר לפתוח סרטון במחשב הזה או לעיין בקטלוג של תוסף.</value></data>
-  <data name="WindowsLoadMore" xml:space="preserve"><value>טעינת עוד</value></data>
   <data name="WindowsLocalVideo" xml:space="preserve"><value>סרטון מקומי</value></data>
   <data name="WindowsMoreInformation" xml:space="preserve"><value>מידע נוסף</value></data>
   <data name="WindowsOpenVideo" xml:space="preserve"><value>פתיחת סרטון</value></data>
@@ -268,7 +260,6 @@
   <data name="WindowsTitles" xml:space="preserve"><value>כותרים</value></data>
   <data name="ComposePlayerBrightness" xml:space="preserve"><value>בהירות</value></data>
   <data name="ComposePlayerBrightnessLevel" xml:space="preserve"><value>בהירות %1$s</value></data>
-  <data name="ComposePlayerShowElapsedTime" xml:space="preserve"><value>הצגת זמן שחלף</value></data>
   <data name="ComposePlayerShowRemainingTime" xml:space="preserve"><value>הצגת זמן שנותר</value></data>
   <data name="StreamsOpenExternalPlayer" xml:space="preserve"><value>פתיחה בנגן חיצוני</value></data>
   <data name="SubtitleFont" xml:space="preserve"><value>גופן</value></data>
@@ -286,7 +277,6 @@
   <data name="ThemeWhite" xml:space="preserve"><value>לבן</value></data>
   <data name="WindowsAddAudioFile" xml:space="preserve"><value>הוספת קובץ שמע</value></data>
   <data name="WindowsAddSubtitleFile" xml:space="preserve"><value>הוספת קובץ כתוביות</value></data>
-  <data name="WindowsBackToTracks" xml:space="preserve"><value>חזרה לרצועות</value></data>
   <data name="WindowsBothLayers" xml:space="preserve"><value>שתי השכבות  %1$s</value></data>
   <data name="WindowsCyan" xml:space="preserve"><value>ציאן</value></data>
   <data name="WindowsDarkBackground" xml:space="preserve"><value>רקע כהה</value></data>
@@ -435,8 +425,6 @@
   <data name="WindowsRestoreHistory" xml:space="preserve"><value>החזרה ל״המשך צפייה״</value></data>
   <data name="WindowsCloseActions" xml:space="preserve"><value>סגירת הפעולות</value></data>
   <data name="WindowsRevealSpoilers" xml:space="preserve"><value>הצגת ספוילרים</value></data>
-  <data name="WindowsRefreshDetails" xml:space="preserve"><value>רענון פרטים</value></data>
-  <data name="WindowsLibraryFilterFailed" xml:space="preserve"><value>לא ניתן לאפס את מסנן הספרייה. יש לנסות שוב.</value></data>
   <data name="WindowsConnectToPlay" xml:space="preserve"><value>יש לחבר תוסף כדי להפעיל</value></data>
   <data name="UpdatesSkipVersion" xml:space="preserve"><value>דילוג על גרסה זו</value></data>
   <data name="SettingsRestoreDefaults" xml:space="preserve"><value>שחזור ברירות המחדל</value></data>
@@ -449,9 +437,7 @@
   <data name="SettingsStartFullscreen" xml:space="preserve"><value>התחלת ניגון במסך מלא</value></data>
   <data name="SettingsPreferredSubtitles" xml:space="preserve"><value>שפת כתוביות מועדפת</value></data>
   <data name="SettingsSecondarySubtitles" xml:space="preserve"><value>שפת כתוביות משנית</value></data>
-  <data name="SettingsSaveHint" xml:space="preserve"><value>לחצו על ״סיום״ כדי לשמור את השינויים. לחצו מחוץ לתיבת הדו־שיח כדי לבטל אותם.</value></data>
   <data name="SettingsSortTitles" xml:space="preserve"><value>מיון כותרים</value></data>
-  <data name="SettingsShowTitles" xml:space="preserve"><value>הצגת כותרים</value></data>
   <data name="ActionCopied" xml:space="preserve"><value>הועתק</value></data>
   <data name="AuthShowPassword" xml:space="preserve"><value>הצגת סיסמה</value></data>
   <data name="AuthHidePassword" xml:space="preserve"><value>הסתרת סיסמה</value></data>
@@ -465,7 +451,6 @@
   <data name="SettingsLanguageHint" xml:space="preserve"><value>הנגן מנסה קודם את השפה המועדפת ואז את השפה המשנית.</value></data>
   <data name="SettingsHistoryHint" xml:space="preserve"><value>היסטוריית הצפייה נשמרת גם בהסתרת השורה.</value></data>
   <data name="SettingsFilesHint" xml:space="preserve"><value>רק העדפות הפרופיל מועברות בקובץ JSON.</value></data>
-  <data name="SettingsSaveAndSync" xml:space="preserve"><value>לחצו על ״סיום״ כדי לשמור ולסנכרן את השינויים בפרופיל הזה. לחצו מחוץ לתיבת הדו־שיח כדי לבטל אותם.</value></data>
   <data name="SettingsReviewImport" xml:space="preserve"><value>יש לבדוק את ההעדפות שיובאו לפני החלתן.</value></data>
   <data name="SettingsSaveFailed" xml:space="preserve"><value>שמירת ההעדפות נכשלה. אפשר לנסות שוב או לבטל את השינויים.</value></data>
   <data name="SettingsExported" xml:space="preserve"><value>ההעדפות יוצאו.</value></data>
@@ -512,8 +497,6 @@
   <data name="PartyReconnecting" xml:space="preserve"><value>מתבצע חיבור מחדש</value></data>
   <data name="PartyHostHint" xml:space="preserve"><value>כדי לארח, יש לפתוח מסיבה מתוך הנגן.</value></data>
   <data name="PartyStartDescription" xml:space="preserve"><value>אפשר להזמין חברים. כל אחד מפעיל מהמקורות שלו וכולם נשארים מסונכרנים.</value></data>
-  <data name="PartyJoinDescription" xml:space="preserve"><value>יש להזין את הקוד בן 6 התווים ששותף איתך.</value></data>
-  <data name="ActionYes" xml:space="preserve"><value>כן</value></data>
   <data name="AudioSyncSettingTitle" xml:space="preserve"><value>סנכרון כתוביות לשמע</value></data>
   <data name="ServersEmpty" xml:space="preserve"><value>עדיין לא חובר אף שרת.</value></data>
   <data name="ServersAddDescription" xml:space="preserve"><value>יש להתחבר עם כתובת השרת ומשתמש %1$s.</value></data>

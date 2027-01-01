@@ -139,7 +139,7 @@
                             <TextBox x:Name="Message" Style="{StaticResource DialogTextBox}" PlaceholderText="{loc:Label Key=PartyChatPlaceholder}"
                                      AutomationProperties.Name="{loc:Label Key=PartyChatPlaceholder}" KeyDown="MessageKey" MaxLength="500"
                                      CornerRadius="12" AutomationProperties.AutomationId="PartyMessage"/>
-                            <Button x:Name="SendMessage" Grid.Column="1" Style="{StaticResource PrimaryButton}" Click="Send"
+                            <Button Grid.Column="1" Style="{StaticResource PrimaryButton}" Click="Send"
                                     Width="42" Height="42" Padding="0" CornerRadius="14" AutomationProperties.AutomationId="PartySend"
                                     AutomationProperties.Name="{loc:Label Key=PartyChatSend}" ToolTipService.ToolTip="{loc:Label Key=PartyChatSend}">
                                 <FontIcon Glyph="&#xE724;" FontSize="17"/>
@@ -157,7 +157,7 @@
                         </StackPanel>
                     </ScrollViewer>
                     <ScrollViewer x:Name="VoicePage" Grid.Row="2" Visibility="Collapsed">
-                        <StackPanel x:Name="VoiceControls" Spacing="12" Padding="3,6,7,6">
+                        <StackPanel Spacing="12" Padding="3,6,7,6">
                             <TextBlock Text="{loc:Label Key=WindowsVoice}" Style="{StaticResource GroupHeading}"/>
                             <TextBlock x:Name="VoiceInfo" Style="{StaticResource SecondaryBody}"/>
                             <StackPanel x:Name="VoiceRoster" Spacing="10"/>

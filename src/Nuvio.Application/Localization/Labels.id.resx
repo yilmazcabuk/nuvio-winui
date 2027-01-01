@@ -51,7 +51,6 @@
   <data name="ComposePlayerSeekBack10" xml:space="preserve"><value>Mundur 10 detik</value></data>
   <data name="ComposePlayerSeekForward10" xml:space="preserve"><value>Maju 10 detik</value></data>
   <data name="ComposePlayerSources" xml:space="preserve"><value>Sumber</value></data>
-  <data name="ComposePlayerSubs" xml:space="preserve"><value>Sub</value></data>
   <data name="ComposePlayerSubtitleDelay" xml:space="preserve"><value>Jeda Terjemahan</value></data>
   <data name="ComposePlayerSubtitles" xml:space="preserve"><value>Subtitle</value></data>
   <data name="ComposePlayerUnlockControls" xml:space="preserve"><value>Buka kunci kontrol pemutar</value></data>
@@ -106,7 +105,6 @@
   <data name="SettingsPlaybackSubtitleSize" xml:space="preserve"><value>Ukuran Terjemahan</value></data>
   <data name="SettingsPlaybackSubtitleTextColor" xml:space="preserve"><value>Warna Teks</value></data>
   <data name="SettingsPlaybackSubtitleUseForced" xml:space="preserve"><value>Gunakan Forced Subtitles</value></data>
-  <data name="ActionLater" xml:space="preserve"><value>Nanti</value><comment>action_later</comment></data>
   <data name="ActionRetry" xml:space="preserve"><value>Coba Lagi</value><comment>action_retry</comment></data>
   <data name="ActionSave" xml:space="preserve"><value>Simpan</value><comment>action_save</comment></data>
   <data name="ActionUpdate" xml:space="preserve"><value>Perbarui</value><comment>action_update</comment></data>
@@ -172,17 +170,14 @@
   <data name="ProfileLabelNumber" xml:space="preserve"><value>Profil %1$d</value></data>
   <data name="ProfileRemovePinLock" xml:space="preserve"><value>Hapus Kunci PIN</value></data>
   <data name="ProfileSetPinLock" xml:space="preserve"><value>Atur Kunci PIN</value></data>
-  <data name="SettingsMetaCast" xml:space="preserve"><value>Pemeran</value></data>
   <data name="StreamsEpisodeFallbackTitle" xml:space="preserve"><value>Episode</value></data>
   <data name="StreamsFindingStreams" xml:space="preserve"><value>Mencari stream…</value></data>
   <data name="StreamsResumeFromTime" xml:space="preserve"><value>Lanjutkan dari %1$s</value></data>
   <data name="TrailerClose" xml:space="preserve"><value>Tutup trailer</value></data>
   <data name="WindowsBackToSignIn" xml:space="preserve"><value>Kembali untuk masuk</value></data>
-  <data name="WindowsChooseEpisode" xml:space="preserve"><value>Pilih episode</value></data>
   <data name="WindowsClearRecentSearches" xml:space="preserve"><value>Hapus pencarian terbaru</value></data>
   <data name="WindowsGuest" xml:space="preserve"><value>Tamu</value></data>
   <data name="WindowsGuestHint" xml:space="preserve"><value>Buka video di PC ini atau telusuri katalog pengaya.</value></data>
-  <data name="WindowsLoadMore" xml:space="preserve"><value>Muat lainnya</value></data>
   <data name="WindowsLocalVideo" xml:space="preserve"><value>Video lokal</value></data>
   <data name="WindowsMoreInformation" xml:space="preserve"><value>Informasi lainnya</value></data>
   <data name="WindowsOpenVideo" xml:space="preserve"><value>Buka video</value></data>
@@ -206,7 +201,6 @@
   <data name="ThemeWhite" xml:space="preserve"><value>Putih</value></data>
   <data name="WindowsAddAudioFile" xml:space="preserve"><value>Tambahkan berkas audio</value></data>
   <data name="WindowsAddSubtitleFile" xml:space="preserve"><value>Tambahkan berkas subtitel</value></data>
-  <data name="WindowsBackToTracks" xml:space="preserve"><value>Kembali ke trek</value></data>
   <data name="WindowsBothLayers" xml:space="preserve"><value>Kedua lapisan  %1$s</value></data>
   <data name="WindowsCyan" xml:space="preserve"><value>Sian</value></data>
   <data name="WindowsDarkBackground" xml:space="preserve"><value>Latar gelap</value></data>
@@ -353,7 +347,6 @@
   <data name="PartyHostOnlyNote" xml:space="preserve"><value>Hanya penyelenggara yang dapat mengontrol pemutaran</value></data>
   <data name="PartyLeave" xml:space="preserve"><value>Keluar dari nonton bareng</value></data>
   <data name="PartyTabChat" xml:space="preserve"><value>Obrolan</value></data>
-  <data name="RandomEpisodeTitle" xml:space="preserve"><value>Acak</value></data>
   <data name="ServerConnectChecking" xml:space="preserve"><value>Memeriksa…</value></data>
   <data name="ServersAddress" xml:space="preserve"><value>Alamat server</value></data>
   <data name="ServersConnect" xml:space="preserve"><value>Hubungkan</value></data>
@@ -375,11 +368,8 @@
   <data name="ProfileBackgroundCustom" xml:space="preserve"><value>Kustom</value></data>
   <data name="ProfileBackgroundNormal" xml:space="preserve"><value>Normal</value></data>
   <data name="ProfileChooseBackground" xml:space="preserve"><value>Latar belakang profil</value></data>
-  <data name="RandomEpisodeEmptySubtitle" xml:space="preserve"><value>Belum ada episode yang dirilis untuk diacak.</value></data>
-  <data name="RandomEpisodeIncludeWatched" xml:space="preserve"><value>Sertakan yang sudah ditonton</value></data>
   <data name="RandomEpisodeLoading" xml:space="preserve"><value>Memuat episode…</value></data>
   <data name="ComposePlayerBrightness" xml:space="preserve"><value>Kecerahan</value></data>
-  <data name="ComposePlayerShowElapsedTime" xml:space="preserve"><value>Tampilkan waktu yang berlalu</value></data>
   <data name="ComposePlayerShowRemainingTime" xml:space="preserve"><value>Tampilkan sisa waktu</value></data>
   <data name="SubtitleFont" xml:space="preserve"><value>Fon</value></data>
   <data name="DownloadsTitles_other" xml:space="preserve"><value>%1$d judul</value></data>
@@ -431,8 +421,6 @@
   <data name="WindowsRestoreHistory" xml:space="preserve"><value>Kembalikan ke Lanjutkan Menonton</value></data>
   <data name="WindowsCloseActions" xml:space="preserve"><value>Tutup tindakan</value></data>
   <data name="WindowsRevealSpoilers" xml:space="preserve"><value>Tampilkan spoiler</value></data>
-  <data name="WindowsRefreshDetails" xml:space="preserve"><value>Segarkan detail</value></data>
-  <data name="WindowsLibraryFilterFailed" xml:space="preserve"><value>Filter pustaka tidak dapat diatur ulang. Coba lagi.</value></data>
   <data name="WindowsConnectToPlay" xml:space="preserve"><value>Hubungkan pengaya untuk memutar</value></data>
   <data name="UpdatesSkipVersion" xml:space="preserve"><value>Lewati versi ini</value></data>
   <data name="SettingsRestoreDefaults" xml:space="preserve"><value>Pulihkan pengaturan awal</value></data>
@@ -445,9 +433,7 @@
   <data name="SettingsStartFullscreen" xml:space="preserve"><value>Mulai pemutaran dalam layar penuh</value></data>
   <data name="SettingsPreferredSubtitles" xml:space="preserve"><value>Bahasa takarir utama</value></data>
   <data name="SettingsSecondarySubtitles" xml:space="preserve"><value>Bahasa takarir kedua</value></data>
-  <data name="SettingsSaveHint" xml:space="preserve"><value>Pilih “Selesai” untuk menyimpan perubahan. Klik di luar kotak dialog untuk membatalkannya.</value></data>
   <data name="SettingsSortTitles" xml:space="preserve"><value>Urutkan judul</value></data>
-  <data name="SettingsShowTitles" xml:space="preserve"><value>Tampilkan judul</value></data>
   <data name="ActionCopied" xml:space="preserve"><value>Disalin</value></data>
   <data name="AuthShowPassword" xml:space="preserve"><value>Tampilkan kata sandi</value></data>
   <data name="AuthHidePassword" xml:space="preserve"><value>Sembunyikan kata sandi</value></data>
@@ -461,7 +447,6 @@
   <data name="SettingsLanguageHint" xml:space="preserve"><value>Pemutar mencoba bahasa utama, lalu bahasa kedua.</value></data>
   <data name="SettingsHistoryHint" xml:space="preserve"><value>Menyembunyikan baris ini tidak menghapus riwayat tontonan.</value></data>
   <data name="SettingsFilesHint" xml:space="preserve"><value>Hanya preferensi profil yang ditransfer dalam berkas JSON.</value></data>
-  <data name="SettingsSaveAndSync" xml:space="preserve"><value>Pilih “Selesai” untuk menyimpan dan menyinkronkan perubahan pada profil ini. Klik di luar kotak dialog untuk membatalkannya.</value></data>
   <data name="SettingsReviewImport" xml:space="preserve"><value>Tinjau preferensi yang diimpor sebelum menerapkannya.</value></data>
   <data name="SettingsSaveFailed" xml:space="preserve"><value>Preferensi gagal disimpan. Coba lagi atau batalkan perubahan.</value></data>
   <data name="SettingsExported" xml:space="preserve"><value>Preferensi diekspor.</value></data>
@@ -508,8 +493,6 @@
   <data name="PartyReconnecting" xml:space="preserve"><value>Menyambung kembali</value></data>
   <data name="PartyHostHint" xml:space="preserve"><value>Mulai sesi dari pemutar untuk menjadi tuan rumah.</value></data>
   <data name="PartyStartDescription" xml:space="preserve"><value>Undang teman. Setiap orang memutar sumber sendiri secara sinkron.</value></data>
-  <data name="PartyJoinDescription" xml:space="preserve"><value>Masukkan kode enam karakter dari teman.</value></data>
-  <data name="ActionYes" xml:space="preserve"><value>Ya</value></data>
   <data name="AudioSyncSettingTitle" xml:space="preserve"><value>Sinkronkan subtitel dengan audio</value></data>
   <data name="ServersEmpty" xml:space="preserve"><value>Belum ada server yang terhubung.</value></data>
   <data name="ServersAddDescription" xml:space="preserve"><value>Masuk dengan alamat server dan akun %1$s Anda.</value></data>

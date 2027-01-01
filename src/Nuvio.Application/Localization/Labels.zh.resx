@@ -54,7 +54,6 @@
   <data name="ComposePlayerSeekForward10" xml:space="preserve"><value>快进 10 秒</value></data>
   <data name="ComposePlayerSources" xml:space="preserve"><value>来源</value></data>
   <data name="ComposePlayerSpeed" xml:space="preserve"><value>播放速度</value></data>
-  <data name="ComposePlayerSubs" xml:space="preserve"><value>字幕</value></data>
   <data name="ComposePlayerSubtitleDelay" xml:space="preserve"><value>字幕延迟</value></data>
   <data name="ComposePlayerSubtitles" xml:space="preserve"><value>字幕</value></data>
   <data name="ComposePlayerUnlockControls" xml:space="preserve"><value>解锁播放器控制</value></data>
@@ -129,7 +128,6 @@
   <data name="SettingsPlaybackSubtitleUseForced" xml:space="preserve"><value>使用强制字幕</value></data>
   <data name="TrailerEnterFullscreen" xml:space="preserve"><value>进入全屏</value></data>
   <data name="UpcomingSectionTitle" xml:space="preserve"><value>即将播出</value></data>
-  <data name="ActionLater" xml:space="preserve"><value>稍后</value><comment>action_later</comment></data>
   <data name="ActionRetry" xml:space="preserve"><value>重试</value><comment>action_retry</comment></data>
   <data name="ActionSave" xml:space="preserve"><value>保存</value><comment>action_save</comment></data>
   <data name="ActionUpdate" xml:space="preserve"><value>更新</value><comment>action_update</comment></data>
@@ -149,7 +147,6 @@
   <data name="PartyLeave" xml:space="preserve"><value>离开房间</value><comment>party_leave</comment></data>
   <data name="PartyTabChat" xml:space="preserve"><value>聊天</value><comment>party_tab_chat</comment></data>
   <data name="ProfileNamePlaceholder" xml:space="preserve"><value>个人资料名称</value><comment>profile_name_placeholder</comment></data>
-  <data name="RandomEpisodeTitle" xml:space="preserve"><value>随机播放</value><comment>random_episode_title</comment></data>
   <data name="ServerConnectChecking" xml:space="preserve"><value>正在检查…</value><comment>server_connect_checking</comment></data>
   <data name="ServersAddress" xml:space="preserve"><value>服务器地址</value><comment>servers_address</comment></data>
   <data name="ServersConnect" xml:space="preserve"><value>连接</value><comment>servers_connect</comment></data>
@@ -220,20 +217,15 @@
   <data name="ProfileLabelNumber" xml:space="preserve"><value>个人资料 %1$d</value></data>
   <data name="ProfileRemovePinLock" xml:space="preserve"><value>移除 PIN 锁</value></data>
   <data name="ProfileSetPinLock" xml:space="preserve"><value>设置 PIN 锁</value></data>
-  <data name="RandomEpisodeEmptySubtitle" xml:space="preserve"><value>没有可随机播放的剧集。</value></data>
-  <data name="RandomEpisodeIncludeWatched" xml:space="preserve"><value>全部剧集</value></data>
   <data name="RandomEpisodeLoading" xml:space="preserve"><value>正在加载剧集…</value></data>
-  <data name="SettingsMetaCast" xml:space="preserve"><value>演员</value></data>
   <data name="StreamsEpisodeFallbackTitle" xml:space="preserve"><value>剧集</value></data>
   <data name="StreamsFindingStreams" xml:space="preserve"><value>正在查找播放源…</value></data>
   <data name="StreamsResumeFromTime" xml:space="preserve"><value>从 %1$s 处继续</value></data>
   <data name="TrailerClose" xml:space="preserve"><value>关闭预告片</value></data>
   <data name="WindowsBackToSignIn" xml:space="preserve"><value>返回登录</value></data>
-  <data name="WindowsChooseEpisode" xml:space="preserve"><value>选择剧集</value></data>
   <data name="WindowsClearRecentSearches" xml:space="preserve"><value>清除最近的搜索</value></data>
   <data name="WindowsGuest" xml:space="preserve"><value>访客</value></data>
   <data name="WindowsGuestHint" xml:space="preserve"><value>打开此电脑上的视频，或浏览插件目录。</value></data>
-  <data name="WindowsLoadMore" xml:space="preserve"><value>加载更多</value></data>
   <data name="WindowsLocalVideo" xml:space="preserve"><value>本地视频</value></data>
   <data name="WindowsMoreInformation" xml:space="preserve"><value>更多信息</value></data>
   <data name="WindowsOpenVideo" xml:space="preserve"><value>打开视频</value></data>
@@ -243,7 +235,6 @@
   <data name="WindowsTitles" xml:space="preserve"><value>影片</value></data>
   <data name="ComposePlayerBrightness" xml:space="preserve"><value>亮度</value></data>
   <data name="ComposePlayerBrightnessLevel" xml:space="preserve"><value>亮度 %1$s</value></data>
-  <data name="ComposePlayerShowElapsedTime" xml:space="preserve"><value>显示已播放时间</value></data>
   <data name="ComposePlayerShowRemainingTime" xml:space="preserve"><value>显示剩余时间</value></data>
   <data name="StreamsOpenExternalPlayer" xml:space="preserve"><value>用外部播放器打开</value></data>
   <data name="SubtitleFont" xml:space="preserve"><value>字体</value></data>
@@ -261,7 +252,6 @@
   <data name="ThemeWhite" xml:space="preserve"><value>白色</value></data>
   <data name="WindowsAddAudioFile" xml:space="preserve"><value>添加音频文件</value></data>
   <data name="WindowsAddSubtitleFile" xml:space="preserve"><value>添加字幕文件</value></data>
-  <data name="WindowsBackToTracks" xml:space="preserve"><value>返回轨道列表</value></data>
   <data name="WindowsBothLayers" xml:space="preserve"><value>两个字幕层  %1$s</value></data>
   <data name="WindowsCyan" xml:space="preserve"><value>青色</value></data>
   <data name="WindowsDarkBackground" xml:space="preserve"><value>深色背景</value></data>
@@ -431,8 +421,6 @@
   <data name="WindowsRestoreHistory" xml:space="preserve"><value>恢复到“继续观看”</value></data>
   <data name="WindowsCloseActions" xml:space="preserve"><value>关闭操作菜单</value></data>
   <data name="WindowsRevealSpoilers" xml:space="preserve"><value>显示剧透</value></data>
-  <data name="WindowsRefreshDetails" xml:space="preserve"><value>刷新详情</value></data>
-  <data name="WindowsLibraryFilterFailed" xml:space="preserve"><value>无法重置媒体库筛选条件。请重试。</value></data>
   <data name="WindowsConnectToPlay" xml:space="preserve"><value>连接附加组件以播放</value></data>
   <data name="UpdatesSkipVersion" xml:space="preserve"><value>跳过此版本</value></data>
   <data name="SettingsRestoreDefaults" xml:space="preserve"><value>恢复默认设置</value></data>
@@ -445,9 +433,7 @@
   <data name="SettingsStartFullscreen" xml:space="preserve"><value>以全屏模式开始播放</value></data>
   <data name="SettingsPreferredSubtitles" xml:space="preserve"><value>首选字幕语言</value></data>
   <data name="SettingsSecondarySubtitles" xml:space="preserve"><value>备选字幕语言</value></data>
-  <data name="SettingsSaveHint" xml:space="preserve"><value>点击“完成”保存更改。点击对话框外部可放弃更改。</value></data>
   <data name="SettingsSortTitles" xml:space="preserve"><value>排序方式</value></data>
-  <data name="SettingsShowTitles" xml:space="preserve"><value>显示内容</value></data>
   <data name="ActionCopied" xml:space="preserve"><value>已复制</value></data>
   <data name="AuthShowPassword" xml:space="preserve"><value>显示密码</value></data>
   <data name="AuthHidePassword" xml:space="preserve"><value>隐藏密码</value></data>
@@ -461,7 +447,6 @@
   <data name="SettingsLanguageHint" xml:space="preserve"><value>播放时先尝试首选语言，再尝试备选语言。</value></data>
   <data name="SettingsHistoryHint" xml:space="preserve"><value>隐藏此行会保留观看记录。</value></data>
   <data name="SettingsFilesHint" xml:space="preserve"><value>JSON 文件仅传输个人资料偏好设置。</value></data>
-  <data name="SettingsSaveAndSync" xml:space="preserve"><value>点击“完成”保存并同步此个人资料的更改。点击对话框外部可放弃更改。</value></data>
   <data name="SettingsReviewImport" xml:space="preserve"><value>请先检查导入的偏好设置，再应用。</value></data>
   <data name="SettingsSaveFailed" xml:space="preserve"><value>无法保存偏好设置。请重试或放弃更改。</value></data>
   <data name="SettingsExported" xml:space="preserve"><value>偏好设置已导出。</value></data>
@@ -508,8 +493,6 @@
   <data name="PartyReconnecting" xml:space="preserve"><value>正在重新连接</value></data>
   <data name="PartyHostHint" xml:space="preserve"><value>如需创建房间，请在播放器中发起。</value></data>
   <data name="PartyStartDescription" xml:space="preserve"><value>邀请好友，大家用各自的播放源播放并保持同步。</value></data>
-  <data name="PartyJoinDescription" xml:space="preserve"><value>输入朋友分享的 6 位代码。</value></data>
-  <data name="ActionYes" xml:space="preserve"><value>是</value></data>
   <data name="AudioSyncSettingTitle" xml:space="preserve"><value>将字幕与音频同步</value></data>
   <data name="ServersEmpty" xml:space="preserve"><value>还没有连接任何服务器。</value></data>
   <data name="ServersAddDescription" xml:space="preserve"><value>使用服务器地址和 %1$s 用户登录。</value></data>

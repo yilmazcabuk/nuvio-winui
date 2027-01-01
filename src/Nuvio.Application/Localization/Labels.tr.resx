@@ -60,7 +60,6 @@
   <data name="ComposePlayerSeekForward10" xml:space="preserve"><value>10 saniye ileri sar</value></data>
   <data name="ComposePlayerSources" xml:space="preserve"><value>Kaynaklar</value></data>
   <data name="ComposePlayerSpeed" xml:space="preserve"><value>Oynatma hızı</value></data>
-  <data name="ComposePlayerSubs" xml:space="preserve"><value>Altyazı</value></data>
   <data name="ComposePlayerSubtitleDelay" xml:space="preserve"><value>Altyazı Gecikmesi</value></data>
   <data name="ComposePlayerSubtitles" xml:space="preserve"><value>Altyazılar</value></data>
   <data name="ComposePlayerUnlockControls" xml:space="preserve"><value>Oynatıcı kontrollerinin kilidini aç</value></data>
@@ -161,7 +160,6 @@
   <data name="SettingsPlaybackSubtitleUseForced" xml:space="preserve"><value>Zorunlu Altyazıları Kullan</value></data>
   <data name="TrailerEnterFullscreen" xml:space="preserve"><value>Tam ekrana geç</value></data>
   <data name="UpcomingSectionTitle" xml:space="preserve"><value>Yakında</value></data>
-  <data name="ActionLater" xml:space="preserve"><value>Sonra</value><comment>action_later</comment></data>
   <data name="ActionRetry" xml:space="preserve"><value>Tekrar dene</value><comment>action_retry</comment></data>
   <data name="ActionSave" xml:space="preserve"><value>Kaydet</value><comment>action_save</comment></data>
   <data name="ActionUpdate" xml:space="preserve"><value>Güncelle</value><comment>action_update</comment></data>
@@ -184,7 +182,6 @@
   <data name="PartyLeave" xml:space="preserve"><value>Odadan ayrıl</value><comment>party_leave</comment></data>
   <data name="PartyTabChat" xml:space="preserve"><value>Sohbet</value><comment>party_tab_chat</comment></data>
   <data name="ProfileNamePlaceholder" xml:space="preserve"><value>Profil adı</value><comment>profile_name_placeholder</comment></data>
-  <data name="RandomEpisodeTitle" xml:space="preserve"><value>Karıştır</value><comment>random_episode_title</comment></data>
   <data name="ServerConnectChecking" xml:space="preserve"><value>Kontrol ediliyor…</value><comment>server_connect_checking</comment></data>
   <data name="ServersAddress" xml:space="preserve"><value>Sunucu adresi</value><comment>servers_address</comment></data>
   <data name="ServersConnect" xml:space="preserve"><value>Bağlan</value><comment>servers_connect</comment></data>
@@ -258,20 +255,15 @@
   <data name="ProfileLabelNumber" xml:space="preserve"><value>Profil %1$d</value></data>
   <data name="ProfileRemovePinLock" xml:space="preserve"><value>PIN kilidini kaldır</value></data>
   <data name="ProfileSetPinLock" xml:space="preserve"><value>PIN kilidi koy</value></data>
-  <data name="RandomEpisodeEmptySubtitle" xml:space="preserve"><value>Karıştırılacak bölüm bulunamadı.</value></data>
-  <data name="RandomEpisodeIncludeWatched" xml:space="preserve"><value>Tüm Bölümler</value></data>
   <data name="RandomEpisodeLoading" xml:space="preserve"><value>Bölümler yükleniyor…</value></data>
-  <data name="SettingsMetaCast" xml:space="preserve"><value>Oyuncular</value></data>
   <data name="StreamsEpisodeFallbackTitle" xml:space="preserve"><value>Bölüm</value></data>
   <data name="StreamsFindingStreams" xml:space="preserve"><value>Yayınlar bulunuyor…</value></data>
   <data name="StreamsResumeFromTime" xml:space="preserve"><value>%1$s konumundan devam et</value></data>
   <data name="TrailerClose" xml:space="preserve"><value>Fragmanı kapat</value></data>
   <data name="WindowsBackToSignIn" xml:space="preserve"><value>Giriş ekranına dön</value></data>
-  <data name="WindowsChooseEpisode" xml:space="preserve"><value>Bölüm seç</value></data>
   <data name="WindowsClearRecentSearches" xml:space="preserve"><value>Son aramaları temizle</value></data>
   <data name="WindowsGuest" xml:space="preserve"><value>Misafir</value></data>
   <data name="WindowsGuestHint" xml:space="preserve"><value>Bu bilgisayarda bir video açın veya bir eklentinin kataloğuna göz atın.</value></data>
-  <data name="WindowsLoadMore" xml:space="preserve"><value>Daha fazla yükle</value></data>
   <data name="WindowsLocalVideo" xml:space="preserve"><value>Yerel video</value></data>
   <data name="WindowsMoreInformation" xml:space="preserve"><value>Daha fazla bilgi</value></data>
   <data name="WindowsOpenVideo" xml:space="preserve"><value>Video aç</value></data>
@@ -281,7 +273,6 @@
   <data name="WindowsTitles" xml:space="preserve"><value>Başlıklar</value></data>
   <data name="ComposePlayerBrightness" xml:space="preserve"><value>Parlaklık</value></data>
   <data name="ComposePlayerBrightnessLevel" xml:space="preserve"><value>Parlaklık %1$s</value></data>
-  <data name="ComposePlayerShowElapsedTime" xml:space="preserve"><value>Geçen süreyi göster</value></data>
   <data name="ComposePlayerShowRemainingTime" xml:space="preserve"><value>Kalan süreyi göster</value></data>
   <data name="StreamsOpenExternalPlayer" xml:space="preserve"><value>Harici oynatıcıda aç</value></data>
   <data name="SubtitleFont" xml:space="preserve"><value>Yazı Tipi</value></data>
@@ -299,7 +290,6 @@
   <data name="ThemeWhite" xml:space="preserve"><value>Beyaz</value></data>
   <data name="WindowsAddAudioFile" xml:space="preserve"><value>Ses dosyası ekle</value></data>
   <data name="WindowsAddSubtitleFile" xml:space="preserve"><value>Altyazı dosyası ekle</value></data>
-  <data name="WindowsBackToTracks" xml:space="preserve"><value>Parçalara geri dön</value></data>
   <data name="WindowsBothLayers" xml:space="preserve"><value>Her iki katman  %1$s</value></data>
   <data name="WindowsCyan" xml:space="preserve"><value>Camgöbeği</value></data>
   <data name="WindowsDarkBackground" xml:space="preserve"><value>Koyu arka plan</value></data>
@@ -433,8 +423,6 @@
   <data name="WindowsRestoreHistory" xml:space="preserve"><value>İzlemeye Devam Et bölümüne geri yükle</value></data>
   <data name="WindowsCloseActions" xml:space="preserve"><value>İşlemleri kapat</value></data>
   <data name="WindowsRevealSpoilers" xml:space="preserve"><value>Spoilerları göster</value></data>
-  <data name="WindowsRefreshDetails" xml:space="preserve"><value>Ayrıntıları yenile</value></data>
-  <data name="WindowsLibraryFilterFailed" xml:space="preserve"><value>Kitaplık filtresi sıfırlanamadı. Tekrar deneyin.</value></data>
   <data name="WindowsConnectToPlay" xml:space="preserve"><value>Oynatmak için bir eklenti bağlayın</value></data>
   <data name="UpdatesSkipVersion" xml:space="preserve"><value>Bu sürümü atla</value></data>
   <data name="SettingsRestoreDefaults" xml:space="preserve"><value>Varsayılanlara dön</value></data>
@@ -447,9 +435,7 @@
   <data name="SettingsStartFullscreen" xml:space="preserve"><value>Oynatmayı tam ekranda başlat</value></data>
   <data name="SettingsPreferredSubtitles" xml:space="preserve"><value>Tercih edilen altyazı dili</value></data>
   <data name="SettingsSecondarySubtitles" xml:space="preserve"><value>İkinci altyazı dili</value></data>
-  <data name="SettingsSaveHint" xml:space="preserve"><value>Değişiklikleri kaydetmek için “Tamam”ı seçin. Değişiklikleri iptal etmek için iletişim kutusunun dışına tıklayın.</value></data>
   <data name="SettingsSortTitles" xml:space="preserve"><value>Yapımları sırala</value></data>
-  <data name="SettingsShowTitles" xml:space="preserve"><value>Yapımları göster</value></data>
   <data name="ActionCopied" xml:space="preserve"><value>Kopyalandı</value></data>
   <data name="AuthShowPassword" xml:space="preserve"><value>Parolayı göster</value></data>
   <data name="AuthHidePassword" xml:space="preserve"><value>Parolayı gizle</value></data>
@@ -463,7 +449,6 @@
   <data name="SettingsLanguageHint" xml:space="preserve"><value>Oynatma sırasında önce tercih edilen dil, ardından ikinci dil denenir.</value></data>
   <data name="SettingsHistoryHint" xml:space="preserve"><value>Bu satırı gizlediğinizde izleme geçmişiniz korunur.</value></data>
   <data name="SettingsFilesHint" xml:space="preserve"><value>JSON dosyasıyla yalnızca profil tercihleri aktarılır.</value></data>
-  <data name="SettingsSaveAndSync" xml:space="preserve"><value>Bu profilin değişikliklerini kaydedip eşitlemek için “Tamam”ı seçin. Değişiklikleri iptal etmek için iletişim kutusunun dışına tıklayın.</value></data>
   <data name="SettingsReviewImport" xml:space="preserve"><value>İçe aktarılan tercihleri uygulamadan önce gözden geçirin.</value></data>
   <data name="SettingsSaveFailed" xml:space="preserve"><value>Tercihler kaydedilemedi. Yeniden deneyin veya değişiklikleri iptal edin.</value></data>
   <data name="SettingsExported" xml:space="preserve"><value>Tercihler dışa aktarıldı.</value></data>
@@ -510,8 +495,6 @@
   <data name="PartyReconnecting" xml:space="preserve"><value>Yeniden bağlanılıyor</value></data>
   <data name="PartyHostHint" xml:space="preserve"><value>Ev sahibi olmak için odayı oynatıcıdan başlatın.</value></data>
   <data name="PartyStartDescription" xml:space="preserve"><value>Arkadaşlarınızı çağırın. Herkes kendi kaynağından oynatır, herkes aynı anda kalır.</value></data>
-  <data name="PartyJoinDescription" xml:space="preserve"><value>Arkadaşınızın paylaştığı 6 karakterlik kodu girin.</value></data>
-  <data name="ActionYes" xml:space="preserve"><value>Evet</value></data>
   <data name="AudioSyncSettingTitle" xml:space="preserve"><value>Altyazıları sesle eşitle</value></data>
   <data name="ServersEmpty" xml:space="preserve"><value>Henüz bağlı sunucu yok.</value></data>
   <data name="ServersAddDescription" xml:space="preserve"><value>Sunucu adresiniz ve %1$s kullanıcınız ile giriş yapın.</value></data>

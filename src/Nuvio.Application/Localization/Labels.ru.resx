@@ -55,7 +55,6 @@
   <data name="ComposePlayerSeekBack10" xml:space="preserve"><value>Перейти назад на 10 секунд</value></data>
   <data name="ComposePlayerSeekForward10" xml:space="preserve"><value>Перейти вперед на 10 секунд</value></data>
   <data name="ComposePlayerSources" xml:space="preserve"><value>Источники</value></data>
-  <data name="ComposePlayerSubs" xml:space="preserve"><value>Субтитры</value></data>
   <data name="ComposePlayerSubtitleDelay" xml:space="preserve"><value>Задержка субтитров</value></data>
   <data name="ComposePlayerSubtitles" xml:space="preserve"><value>Субтитры</value></data>
   <data name="ComposePlayerUnlockControls" xml:space="preserve"><value>Разблокировать управление проигрывателем</value></data>
@@ -125,7 +124,6 @@
   <data name="SettingsPlaybackSubtitleTextColor" xml:space="preserve"><value>Цвет текста</value></data>
   <data name="SettingsPlaybackSubtitleUseForced" xml:space="preserve"><value>Используйте принудительные субтитры</value></data>
   <data name="UpcomingSectionTitle" xml:space="preserve"><value>Предстоящие</value></data>
-  <data name="ActionLater" xml:space="preserve"><value>Позже</value><comment>action_later</comment></data>
   <data name="ActionRetry" xml:space="preserve"><value>Повторить попытку</value><comment>action_retry</comment></data>
   <data name="ActionSave" xml:space="preserve"><value>Сохранить</value><comment>action_save</comment></data>
   <data name="ActionUpdate" xml:space="preserve"><value>Обновить</value><comment>action_update</comment></data>
@@ -203,17 +201,14 @@
   <data name="ProfileLabelNumber" xml:space="preserve"><value>Профиль %1$d</value></data>
   <data name="ProfileRemovePinLock" xml:space="preserve"><value>Удалить блокировку PIN</value></data>
   <data name="ProfileSetPinLock" xml:space="preserve"><value>Установить замок PIN</value></data>
-  <data name="SettingsMetaCast" xml:space="preserve"><value>В ролях</value></data>
   <data name="StreamsEpisodeFallbackTitle" xml:space="preserve"><value>Эпизод</value></data>
   <data name="StreamsFindingStreams" xml:space="preserve"><value>Поиск потоков…</value></data>
   <data name="StreamsResumeFromTime" xml:space="preserve"><value>Продолжить с %1$s</value></data>
   <data name="TrailerClose" xml:space="preserve"><value>Закрыть трейлер</value></data>
   <data name="WindowsBackToSignIn" xml:space="preserve"><value>Вернуться ко входу</value></data>
-  <data name="WindowsChooseEpisode" xml:space="preserve"><value>Выбрать серию</value></data>
   <data name="WindowsClearRecentSearches" xml:space="preserve"><value>Очистить недавние запросы</value></data>
   <data name="WindowsGuest" xml:space="preserve"><value>Гость</value></data>
   <data name="WindowsGuestHint" xml:space="preserve"><value>Откройте видео на этом компьютере или просмотрите каталог дополнения.</value></data>
-  <data name="WindowsLoadMore" xml:space="preserve"><value>Загрузить ещё</value></data>
   <data name="WindowsLocalVideo" xml:space="preserve"><value>Локальное видео</value></data>
   <data name="WindowsMoreInformation" xml:space="preserve"><value>Подробнее</value></data>
   <data name="WindowsOpenVideo" xml:space="preserve"><value>Открыть видео</value></data>
@@ -237,7 +232,6 @@
   <data name="ThemeWhite" xml:space="preserve"><value>Белый</value></data>
   <data name="WindowsAddAudioFile" xml:space="preserve"><value>Добавить аудиофайл</value></data>
   <data name="WindowsAddSubtitleFile" xml:space="preserve"><value>Добавить файл субтитров</value></data>
-  <data name="WindowsBackToTracks" xml:space="preserve"><value>Назад к дорожкам</value></data>
   <data name="WindowsBothLayers" xml:space="preserve"><value>Оба слоя  %1$s</value></data>
   <data name="WindowsCyan" xml:space="preserve"><value>Бирюзовый</value></data>
   <data name="WindowsDarkBackground" xml:space="preserve"><value>Тёмный фон</value></data>
@@ -363,7 +357,6 @@
   <data name="PartyHostOnlyNote" xml:space="preserve"><value>Только организатор может управлять воспроизведением</value></data>
   <data name="PartyLeave" xml:space="preserve"><value>Покинуть сеанс</value></data>
   <data name="PartyTabChat" xml:space="preserve"><value>Чат</value></data>
-  <data name="RandomEpisodeTitle" xml:space="preserve"><value>В случайном порядке</value></data>
   <data name="ServersAddress" xml:space="preserve"><value>Адрес сервера</value></data>
   <data name="ServersConnect" xml:space="preserve"><value>Подключиться</value></data>
   <data name="ServersSectionAdd" xml:space="preserve"><value>ДОБАВИТЬ СЕРВЕР</value></data>
@@ -375,11 +368,8 @@
   <data name="UpdatesWaitingForStable" xml:space="preserve"><value>Вы получите следующую стабильную версию, когда она станет доступна</value></data>
   <data name="UsenetRankingDiscard" xml:space="preserve"><value>Отменить изменения</value></data>
   <data name="LibraryCreateListAction" xml:space="preserve"><value>Создать</value></data>
-  <data name="RandomEpisodeEmptySubtitle" xml:space="preserve"><value>Нет вышедших эпизодов для случайного выбора.</value></data>
-  <data name="RandomEpisodeIncludeWatched" xml:space="preserve"><value>Включить просмотренные</value></data>
   <data name="RandomEpisodeLoading" xml:space="preserve"><value>Загрузка эпизодов…</value></data>
   <data name="ComposePlayerBrightness" xml:space="preserve"><value>Яркость</value></data>
-  <data name="ComposePlayerShowElapsedTime" xml:space="preserve"><value>Показывать прошедшее время</value></data>
   <data name="ComposePlayerShowRemainingTime" xml:space="preserve"><value>Показывать оставшееся время</value></data>
   <data name="SubtitleFont" xml:space="preserve"><value>Шрифт</value></data>
   <data name="DownloadsTitles_one" xml:space="preserve"><value>%1$d название</value></data>
@@ -437,8 +427,6 @@
   <data name="WindowsRestoreHistory" xml:space="preserve"><value>Вернуть в раздел «Продолжить просмотр»</value></data>
   <data name="WindowsCloseActions" xml:space="preserve"><value>Закрыть меню действий</value></data>
   <data name="WindowsRevealSpoilers" xml:space="preserve"><value>Показать спойлеры</value></data>
-  <data name="WindowsRefreshDetails" xml:space="preserve"><value>Обновить сведения</value></data>
-  <data name="WindowsLibraryFilterFailed" xml:space="preserve"><value>Не удалось сбросить фильтр библиотеки. Повторите попытку.</value></data>
   <data name="WindowsConnectToPlay" xml:space="preserve"><value>Подключите дополнение для просмотра</value></data>
   <data name="UpdatesSkipVersion" xml:space="preserve"><value>Пропустить эту версию</value></data>
   <data name="SettingsRestoreDefaults" xml:space="preserve"><value>Восстановить настройки по умолчанию</value></data>
@@ -451,9 +439,7 @@
   <data name="SettingsStartFullscreen" xml:space="preserve"><value>Начинать воспроизведение на весь экран</value></data>
   <data name="SettingsPreferredSubtitles" xml:space="preserve"><value>Предпочитаемый язык субтитров</value></data>
   <data name="SettingsSecondarySubtitles" xml:space="preserve"><value>Второй язык субтитров</value></data>
-  <data name="SettingsSaveHint" xml:space="preserve"><value>Нажмите «Готово», чтобы сохранить изменения. Чтобы отменить их, нажмите за пределами диалогового окна.</value></data>
   <data name="SettingsSortTitles" xml:space="preserve"><value>Сортировать названия</value></data>
-  <data name="SettingsShowTitles" xml:space="preserve"><value>Показать названия</value></data>
   <data name="ActionCopied" xml:space="preserve"><value>Скопировано</value></data>
   <data name="AuthShowPassword" xml:space="preserve"><value>Показать пароль</value></data>
   <data name="AuthHidePassword" xml:space="preserve"><value>Скрыть пароль</value></data>
@@ -467,7 +453,6 @@
   <data name="SettingsLanguageHint" xml:space="preserve"><value>Плеер сначала пробует предпочитаемый язык, затем второй.</value></data>
   <data name="SettingsHistoryHint" xml:space="preserve"><value>При скрытии этой строки история просмотра сохраняется.</value></data>
   <data name="SettingsFilesHint" xml:space="preserve"><value>В файле JSON передаются только настройки профиля.</value></data>
-  <data name="SettingsSaveAndSync" xml:space="preserve"><value>Нажмите «Готово», чтобы сохранить и синхронизировать изменения в этом профиле. Чтобы отменить их, нажмите за пределами диалогового окна.</value></data>
   <data name="SettingsReviewImport" xml:space="preserve"><value>Проверьте импортированные настройки перед применением.</value></data>
   <data name="SettingsSaveFailed" xml:space="preserve"><value>Не удалось сохранить настройки. Повторите попытку или отмените изменения.</value></data>
   <data name="SettingsExported" xml:space="preserve"><value>Настройки экспортированы.</value></data>
@@ -514,8 +499,6 @@
   <data name="PartyReconnecting" xml:space="preserve"><value>Повторное подключение</value></data>
   <data name="PartyHostHint" xml:space="preserve"><value>Создайте комнату в плеере, чтобы стать организатором.</value></data>
   <data name="PartyStartDescription" xml:space="preserve"><value>Пригласите друзей. Каждый синхронно смотрит видео из своего источника.</value></data>
-  <data name="PartyJoinDescription" xml:space="preserve"><value>Введите код из шести символов, полученный от друга.</value></data>
-  <data name="ActionYes" xml:space="preserve"><value>Да</value></data>
   <data name="AudioSyncSettingTitle" xml:space="preserve"><value>Синхронизировать субтитры со звуком</value></data>
   <data name="ServersEmpty" xml:space="preserve"><value>Пока нет подключённых серверов.</value></data>
   <data name="ServersAddDescription" xml:space="preserve"><value>Войдите с адресом сервера и учётной записью %1$s.</value></data>
