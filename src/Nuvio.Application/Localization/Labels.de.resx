@@ -744,4 +744,10 @@
   <data name="SettingsTransferJson" xml:space="preserve"><value>Übertragung per JSON</value></data>
   <data name="SettingsResetHint" xml:space="preserve"><value>Prüfe die Änderungen, bevor du sie übernimmst.</value></data>
   <data name="SettingsUnsavedChanges" xml:space="preserve"><value>Ungespeicherte Änderungen</value></data>
+  <data name="WindowsShortcuts" xml:space="preserve"><value>Verknüpfungen</value></data>
+  <data name="WindowsShortcutHint" xml:space="preserve"><value>Verwende „%1$s“ für vorhandene Verknüpfungen auf dem Desktop und im Startmenü.</value></data>
+  <data name="WindowsShortcutConfirm" xml:space="preserve"><value>Vorhandene Nuvio-Verknüpfungen jetzt aktualisieren? Speichere das Fenstersymbol separat in den Einstellungen.</value></data>
+  <data name="WindowsOptionsHint" xml:space="preserve"><value>Infobereich, Bewegung und Discord</value></data>
+  <data name="WindowsUpdatesHint" xml:space="preserve"><value>Updatekanal und automatische Suche nach Updates</value></data>
+  <data name="WindowsShortcutTargets" xml:space="preserve"><value>Desktop und Startmenü</value></data>
 </root>

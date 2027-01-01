@@ -336,7 +336,7 @@
   <data name="WindowsCloseToTray" xml:space="preserve"><value>Zamykaj do obszaru powiadomień</value></data>
   <data name="WindowsTrayHint" xml:space="preserve"><value>Odtwarzanie trwa po zamknięciu okna. Kliknij prawym przyciskiem ikonę Nuvio, aby sterować odtwarzaniem lub zakończyć aplikację.</value></data>
   <data name="WindowsIconHint" xml:space="preserve"><value>Zapisanie zmieni ikonę okna. Osobno zastosuj wybraną ikonę do odpowiednich skrótów na pulpicie i w menu Start.</value></data>
-  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>Aktualizuj istniejące skróty</value></data>
+  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>Aktualizuj skróty</value></data>
   <data name="WindowsProfile" xml:space="preserve"><value>Ten profil</value></data>
   <data name="WindowsDiscordSharing" xml:space="preserve"><value>Udostępniaj aktywność na Discordzie</value></data>
   <data name="WindowsDiscordHint" xml:space="preserve"><value>Pokazuje przeglądanie, tytuły z katalogu, numery odcinków i postęp odtwarzania. Pliki lokalne są widoczne jako „Local video”. Discord musi być uruchomiony na tym komputerze.</value></data>
@@ -748,4 +748,10 @@
   <data name="SettingsTransferJson" xml:space="preserve"><value>Przenoszenie przez JSON</value></data>
   <data name="SettingsResetHint" xml:space="preserve"><value>Sprawdź zmiany przed ich zastosowaniem.</value></data>
   <data name="SettingsUnsavedChanges" xml:space="preserve"><value>Niezapisane zmiany</value></data>
+  <data name="WindowsShortcuts" xml:space="preserve"><value>Skróty</value></data>
+  <data name="WindowsShortcutHint" xml:space="preserve"><value>Użyj ikony „%1$s” dla istniejących skrótów na pulpicie i w menu Start.</value></data>
+  <data name="WindowsShortcutConfirm" xml:space="preserve"><value>Zaktualizować teraz istniejące skróty do Nuvio? Ikonę okna zapisz osobno w ustawieniach.</value></data>
+  <data name="WindowsOptionsHint" xml:space="preserve"><value>Obszar powiadomień, ruch i Discord</value></data>
+  <data name="WindowsUpdatesHint" xml:space="preserve"><value>Kanał aktualizacji i automatyczne sprawdzanie</value></data>
+  <data name="WindowsShortcutTargets" xml:space="preserve"><value>Pulpit i menu Start</value></data>
 </root>

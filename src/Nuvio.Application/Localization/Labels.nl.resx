@@ -744,4 +744,10 @@
   <data name="SettingsTransferJson" xml:space="preserve"><value>Overdracht via JSON</value></data>
   <data name="SettingsResetHint" xml:space="preserve"><value>Controleer de wijzigingen voordat je ze toepast.</value></data>
   <data name="SettingsUnsavedChanges" xml:space="preserve"><value>Niet-opgeslagen wijzigingen</value></data>
+  <data name="WindowsShortcuts" xml:space="preserve"><value>Snelkoppelingen</value></data>
+  <data name="WindowsShortcutHint" xml:space="preserve"><value>Gebruik ‘%1$s’ voor bestaande snelkoppelingen op het bureaublad en in het startmenu.</value></data>
+  <data name="WindowsShortcutConfirm" xml:space="preserve"><value>Bestaande Nuvio-snelkoppelingen nu bijwerken? Sla het vensterpictogram apart op in Instellingen.</value></data>
+  <data name="WindowsOptionsHint" xml:space="preserve"><value>Systeemvak, beweging en Discord</value></data>
+  <data name="WindowsUpdatesHint" xml:space="preserve"><value>Updatekanaal en automatische controles</value></data>
+  <data name="WindowsShortcutTargets" xml:space="preserve"><value>Bureaublad en startmenu</value></data>
 </root>

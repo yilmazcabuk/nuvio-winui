@@ -744,4 +744,10 @@
   <data name="SettingsTransferJson" xml:space="preserve"><value>Прехвърляне чрез JSON</value></data>
   <data name="SettingsResetHint" xml:space="preserve"><value>Прегледайте промените, преди да ги приложите.</value></data>
   <data name="SettingsUnsavedChanges" xml:space="preserve"><value>Незапазени промени</value></data>
+  <data name="WindowsShortcuts" xml:space="preserve"><value>Преки пътища</value></data>
+  <data name="WindowsShortcutHint" xml:space="preserve"><value>Използвайте „%1$s“ за съществуващите преки пътища на работния плот и в менюто „Старт“.</value></data>
+  <data name="WindowsShortcutConfirm" xml:space="preserve"><value>Да се обновят ли съществуващите преки пътища на Nuvio сега? Запазете иконата на прозореца отделно в настройките.</value></data>
+  <data name="WindowsOptionsHint" xml:space="preserve"><value>Област за уведомяване, движение и Discord</value></data>
+  <data name="WindowsUpdatesHint" xml:space="preserve"><value>Канал за актуализации и автоматични проверки</value></data>
+  <data name="WindowsShortcutTargets" xml:space="preserve"><value>Работен плот и меню „Старт“</value></data>
 </root>

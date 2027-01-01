@@ -335,7 +335,7 @@
   <data name="WindowsCloseToTray" xml:space="preserve"><value>סגירה לאזור ההודעות</value></data>
   <data name="WindowsTrayHint" xml:space="preserve"><value>הניגון יימשך גם לאחר סגירת החלון. לחיצה ימנית על סמל Nuvio מאפשרת לשלוט בניגון או לצאת.</value></data>
   <data name="WindowsIconHint" xml:space="preserve"><value>שמירה משנה את סמל החלון. יש לעדכן בנפרד את קיצורי הדרך המתאימים בשולחן העבודה ובתפריט התחל בסמל שנבחר.</value></data>
-  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>עדכון קיצורי דרך קיימים</value></data>
+  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>עדכון קיצורי דרך</value></data>
   <data name="WindowsProfile" xml:space="preserve"><value>פרופיל זה</value></data>
   <data name="WindowsDiscordSharing" xml:space="preserve"><value>שיתוף פעילות ב־Discord</value></data>
   <data name="WindowsDiscordHint" xml:space="preserve"><value>מציג גלישה, כותרים מהקטלוג, מספרי פרקים והתקדמות בניגון. קבצים מקומיים יוצגו בתור “Local video”. יש להפעיל את Discord במחשב זה.</value></data>
@@ -746,4 +746,10 @@
   <data name="SettingsTransferJson" xml:space="preserve"><value>העברה באמצעות JSON</value></data>
   <data name="SettingsResetHint" xml:space="preserve"><value>בדקו את השינויים לפני החלתם.</value></data>
   <data name="SettingsUnsavedChanges" xml:space="preserve"><value>שינויים שלא נשמרו</value></data>
+  <data name="WindowsShortcuts" xml:space="preserve"><value>קיצורי דרך</value></data>
+  <data name="WindowsShortcutHint" xml:space="preserve"><value>שימוש בסמל „%1$s” לקיצורי הדרך הקיימים בשולחן העבודה ובתפריט התחל.</value></data>
+  <data name="WindowsShortcutConfirm" xml:space="preserve"><value>לעדכן כעת את קיצורי הדרך הקיימים של Nuvio? יש לשמור את סמל החלון בנפרד בהגדרות.</value></data>
+  <data name="WindowsOptionsHint" xml:space="preserve"><value>אזור ההודעות, תנועה ו־Discord</value></data>
+  <data name="WindowsUpdatesHint" xml:space="preserve"><value>ערוץ עדכון ובדיקות אוטומטיות</value></data>
+  <data name="WindowsShortcutTargets" xml:space="preserve"><value>שולחן העבודה ותפריט התחל</value></data>
 </root>

@@ -17,6 +17,7 @@ using Nuvio.Domain.Playback;
 using Nuvio.Domain.Settings;
 using Nuvio.Infrastructure.Metadata;
 using Nuvio.Infrastructure.Streams;
+using Nuvio.Windows.Integration;
 using Windows.UI.ViewManagement;
 
 namespace Nuvio.Desktop;
@@ -320,7 +321,7 @@ internal static class DesignScreens
                 ProfileAppearance.Apply(model.Settings.Current);
                 var dialog = new SettingsDialog(model.Settings, new WindowsSettingsPicker(window.AppWindow.Id),
                     model.ProfileName, model.CanSync, true, model.Lifetime, model.Tracking, model.ProviderLabel, model.SignOutLabel,
-                    new(Nuvio.Windows.Integration.WindowIcon.Original, false, _ => { }))
+                    new(WindowIcon.RoseGold, _ => { }, _ => new[] { ShortcutResult.Updated }))
                     { XamlRoot = root.XamlRoot };
                 var opened = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
                 dialog.Opened += (_, _) => opened.TrySetResult();
@@ -340,8 +341,30 @@ internal static class DesignScreens
                         var pageBody = (FrameworkElement)dialog.FindName(name + "Page");
                         await Check(() => link.Selected && pageBody.Visibility == Visibility.Visible && pageBody.ActualHeight > 0,
                             $"Settings opens {name} at {width}");
+                        if (name == "Device")
+                        {
+                            var icon = (Image)dialog.FindName("DeviceIcon");
+                            var taskbar = (Image)dialog.FindName("TaskbarIcon");
+                            await Check(() => icon.Source != null && taskbar.Source == icon.Source,
+                                $"Window and taskbar preview the same icon at {width}");
+                        }
                         await Task.Delay(120);
-                        await Save($"settings-{name.ToLowerInvariant()}", width, surface);
+                        if (name != "Device" || width == 1200)
+                            await Save($"settings-{name.ToLowerInvariant()}", width, surface);
+                        if (name != "Device") return;
+
+                        await Save("settings-pc", width, surface);
+                        var shortcuts = (Button)dialog.FindName("Shortcuts");
+                        ((IInvokeProvider)new ButtonAutomationPeer(shortcuts).GetPattern(PatternInterface.Invoke)).Invoke();
+                        var prompt = (FrameworkElement)dialog.FindName("ShortcutPrompt");
+                        await Check(() => prompt.Visibility == Visibility.Visible && prompt.ActualHeight > 0 && surface.ActualWidth <= 400,
+                            $"Shortcut confirmation opens at {width}");
+                        await Task.Delay(120);
+                        await Save("settings-shortcuts", width, surface);
+                        var close = (Button)dialog.FindName("CloseShortcutPrompt");
+                        ((IInvokeProvider)new ButtonAutomationPeer(close).GetPattern(PatternInterface.Invoke)).Invoke();
+                        await Check(() => shortcuts.FocusState != FocusState.Unfocused,
+                            $"Closing the confirmation returns to Update shortcuts at {width}");
                     }
 
                     await Capture("settings", surface, async () =>
@@ -376,6 +399,7 @@ internal static class DesignScreens
                     }, async () =>
                     {
                         await CaptureSection("Profile", 420);
+                        await CaptureSection("Device", 420);
                         foreach (var (key, name, gridName) in new[]
                         {
                             (LabelKey.SettingsAppearanceDesktopNavigation, "navigation", "NavigationPicker"),

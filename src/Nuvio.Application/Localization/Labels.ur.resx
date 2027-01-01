@@ -295,7 +295,7 @@
   <data name="WindowsCloseToTray" xml:space="preserve"><value>بند کرنے پر اطلاع کے حصے میں بھیجیں</value></data>
   <data name="WindowsTrayHint" xml:space="preserve"><value>ونڈو بند کرنے پر بھی ویڈیو چلتی رہے گی۔ پلے بیک کو کنٹرول کرنے یا باہر نکلنے کے لیے Nuvio کے آئیکن پر دایاں کلک کریں۔</value></data>
   <data name="WindowsIconHint" xml:space="preserve"><value>محفوظ کرنے سے ونڈو کا آئیکن بدل جائے گا۔ ڈیسک ٹاپ اور اسٹارٹ مینیو کے متعلقہ شارٹ کٹس کو منتخب آئیکن کے ساتھ الگ سے اپ ڈیٹ کریں۔</value></data>
-  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>موجودہ شارٹ کٹس اپ ڈیٹ کریں</value></data>
+  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>شارٹ کٹس اپ ڈیٹ کریں</value></data>
   <data name="WindowsProfile" xml:space="preserve"><value>یہ پروفائل</value></data>
   <data name="WindowsDiscordSharing" xml:space="preserve"><value>Discord پر سرگرمی شیئر کریں</value></data>
   <data name="WindowsDiscordHint" xml:space="preserve"><value>براؤزنگ، کیٹلاگ کے عنوانات، قسطوں کے نمبر اور پلے بیک کی پیش رفت دکھائیں۔ مقامی فائلیں “Local video” کے نام سے دکھائی دیں گی۔ اس کمپیوٹر پر Discord چلنا ضروری ہے۔</value></data>
@@ -744,4 +744,10 @@
   <data name="SettingsTransferJson" xml:space="preserve"><value>JSON کے ذریعے منتقلی</value></data>
   <data name="SettingsResetHint" xml:space="preserve"><value>تبدیلیاں لاگو کرنے سے پہلے ان کا جائزہ لیں۔</value></data>
   <data name="SettingsUnsavedChanges" xml:space="preserve"><value>غیر محفوظ شدہ تبدیلیاں</value></data>
+  <data name="WindowsShortcuts" xml:space="preserve"><value>شارٹ کٹس</value></data>
+  <data name="WindowsShortcutHint" xml:space="preserve"><value>ڈیسک ٹاپ اور اسٹارٹ مینیو کے موجودہ شارٹ کٹس کے لیے ”%1$s“ استعمال کریں۔</value></data>
+  <data name="WindowsShortcutConfirm" xml:space="preserve"><value>کیا ابھی Nuvio کے موجودہ شارٹ کٹس اپ ڈیٹ کریں؟ ونڈو کا آئیکن ترتیبات میں الگ سے محفوظ کریں۔</value></data>
+  <data name="WindowsOptionsHint" xml:space="preserve"><value>اطلاع کا حصہ، حرکت اور Discord</value></data>
+  <data name="WindowsUpdatesHint" xml:space="preserve"><value>اپ ڈیٹ چینل اور خودکار جانچ</value></data>
+  <data name="WindowsShortcutTargets" xml:space="preserve"><value>ڈیسک ٹاپ اور اسٹارٹ مینیو</value></data>
 </root>

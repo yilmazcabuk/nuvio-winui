@@ -310,7 +310,7 @@
   <data name="WindowsCloseToTray" xml:space="preserve"><value>বন্ধ করলে বিজ্ঞপ্তি এলাকায় রাখুন</value></data>
   <data name="WindowsTrayHint" xml:space="preserve"><value>উইন্ডো বন্ধ করলেও ভিডিও চলবে। নিয়ন্ত্রণ করতে বা বেরোতে Nuvio আইকনে ডান ক্লিক করুন।</value></data>
   <data name="WindowsIconHint" xml:space="preserve"><value>সংরক্ষণ করলে উইন্ডোর আইকন বদলাবে। নির্বাচিত আইকন দিয়ে ডেস্কটপ ও স্টার্ট মেনুর সংশ্লিষ্ট শর্টকাট আলাদাভাবে আপডেট করুন।</value></data>
-  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>বর্তমান শর্টকাট আপডেট করুন</value></data>
+  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>শর্টকাট আপডেট করুন</value></data>
   <data name="WindowsProfile" xml:space="preserve"><value>এই প্রোফাইল</value></data>
   <data name="WindowsDiscordSharing" xml:space="preserve"><value>Discord-এ কার্যকলাপ শেয়ার করুন</value></data>
   <data name="WindowsDiscordHint" xml:space="preserve"><value>ব্রাউজিং, ক্যাটালগের শিরোনাম, পর্বের নম্বর ও দেখার অগ্রগতি দেখায়। স্থানীয় ফাইল “Local video” হিসেবে দেখা যায়। এই পিসিতে Discord চালু থাকতে হবে।</value></data>
@@ -744,4 +744,10 @@
   <data name="SettingsTransferJson" xml:space="preserve"><value>JSON দিয়ে স্থানান্তর</value></data>
   <data name="SettingsResetHint" xml:space="preserve"><value>পরিবর্তনগুলো প্রয়োগ করার আগে দেখে নিন।</value></data>
   <data name="SettingsUnsavedChanges" xml:space="preserve"><value>অসংরক্ষিত পরিবর্তন</value></data>
+  <data name="WindowsShortcuts" xml:space="preserve"><value>শর্টকাট</value></data>
+  <data name="WindowsShortcutHint" xml:space="preserve"><value>ডেস্কটপ ও স্টার্ট মেনুর বর্তমান শর্টকাটগুলোর জন্য ‘%1$s’ ব্যবহার করুন।</value></data>
+  <data name="WindowsShortcutConfirm" xml:space="preserve"><value>Nuvio-এর বর্তমান শর্টকাটগুলো এখনই আপডেট করবেন? সেটিংসে উইন্ডোর আইকন আলাদাভাবে সংরক্ষণ করুন।</value></data>
+  <data name="WindowsOptionsHint" xml:space="preserve"><value>বিজ্ঞপ্তি এলাকা, অ্যানিমেশন ও Discord</value></data>
+  <data name="WindowsUpdatesHint" xml:space="preserve"><value>আপডেট চ্যানেল ও স্বয়ংক্রিয়ভাবে আপডেট পরীক্ষা</value></data>
+  <data name="WindowsShortcutTargets" xml:space="preserve"><value>ডেস্কটপ ও স্টার্ট মেনু</value></data>
 </root>

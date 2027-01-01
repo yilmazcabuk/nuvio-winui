@@ -22,7 +22,7 @@
         <Style x:Key="SettingsSaveAction" TargetType="Button" BasedOn="{StaticResource WrappedDialogPrimaryAction}">
             <Setter Property="Padding" Value="8,4"/>
         </Style>
-        <Style x:Key="ProfileBadge" TargetType="Border">
+        <Style x:Key="SettingsBadge" TargetType="Border">
             <Setter Property="Width" Value="36"/>
             <Setter Property="Height" Value="36"/>
             <Setter Property="CornerRadius" Value="18"/>
@@ -43,13 +43,13 @@
             <Setter Property="MinHeight" Value="36"/>
             <Setter Property="Padding" Value="12,4"/>
         </Style>
-        <DataTemplate x:Key="ProfileCommandCaption">
+        <DataTemplate x:Key="IconCommandCaption">
             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                 <FontIcon Glyph="{Binding Glyph}" Style="{StaticResource SectionIcon}" FontSize="14"/>
                 <TextBlock Grid.Column="1" Text="{Binding Label}" TextWrapping="Wrap"/>
             </Grid>
         </DataTemplate>
-        <DataTemplate x:Key="ProfileFooterCaption">
+        <DataTemplate x:Key="SplitFooterCaption">
             <Grid BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,1,0,0" Margin="0,10,0,0"
                   Padding="0,13,0,0" IsHitTestVisible="False">
                 <Grid x:Name="UnsavedChanges" ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpaceS}"
@@ -61,8 +61,8 @@
             </Grid>
         </DataTemplate>
         <DataTemplate x:Key="ResetCaption">
-            <Grid ColumnDefinitions="Auto,*,Auto" SizeChanged="ProfileRowResized">
-                <Border Style="{StaticResource ProfileBadge}" Background="{StaticResource FieldSurface}">
+            <Grid ColumnDefinitions="Auto,*,Auto" SizeChanged="SettingsRowResized">
+                <Border Style="{StaticResource SettingsBadge}" Background="{StaticResource FieldSurface}">
                     <FontIcon Style="{StaticResource SectionIcon}" Glyph="&#xE777;" Foreground="{StaticResource SecondaryText}"/>
                 </Border>
                 <StackPanel Grid.Column="1" Spacing="{StaticResource SpaceXS}">
@@ -74,17 +74,25 @@
             </Grid>
         </DataTemplate>
         <DataTemplate x:Key="DestinationCaption">
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceM}">
-                <TextBlock Text="{Binding}" TextWrapping="Wrap" VerticalAlignment="Center"/>
-                <FontIcon Grid.Column="1" Glyph="&#xE974;" FontSize="12" Foreground="{StaticResource SecondaryText}"
-                          MirroredWhenRightToLeft="True" AutomationProperties.AccessibilityView="Raw"/>
+            <Grid ColumnDefinitions="Auto,*,Auto" SizeChanged="SettingsRowResized">
+                <Border Style="{StaticResource SettingsBadge}">
+                    <FontIcon Style="{StaticResource SectionIcon}" Glyph="{Binding Glyph}" Foreground="{StaticResource Accent}"/>
+                </Border>
+                <StackPanel Grid.Column="1" Spacing="{StaticResource SpaceXS}">
+                    <TextBlock Text="{Binding Label}" Style="{StaticResource Label}"/>
+                    <TextBlock Text="{Binding Hint}" Style="{StaticResource CaptionText}" FontWeight="Normal"/>
+                </StackPanel>
+                <FontIcon Grid.Column="2" Glyph="&#xE76C;" FontSize="12" Foreground="{StaticResource SecondaryText}"
+                          Margin="12,0,0,0" MirroredWhenRightToLeft="True" AutomationProperties.AccessibilityView="Raw"/>
             </Grid>
         </DataTemplate>
-        <Style x:Key="DestinationAction" TargetType="Button" BasedOn="{StaticResource WrappedDialogAction}">
+        <Style x:Key="DestinationAction" TargetType="Button" BasedOn="{StaticResource SubtleAction}">
             <Setter Property="CornerRadius" Value="{StaticResource MediaCorner}"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Setter Property="ContentTemplate" Value="{StaticResource DestinationCaption}"/>
-            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="Padding" Value="16,12"/>
+            <Setter Property="MinHeight" Value="66"/>
         </Style>
         <DataTemplate x:Key="SourceCaption">
             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource SpaceM}">
@@ -95,8 +103,11 @@
                           MirroredWhenRightToLeft="True" AutomationProperties.AccessibilityView="Raw"/>
             </Grid>
         </DataTemplate>
-        <Style x:Key="SourceAction" TargetType="Button" BasedOn="{StaticResource DestinationAction}">
+        <Style x:Key="SourceAction" TargetType="Button" BasedOn="{StaticResource WrappedDialogAction}">
+            <Setter Property="CornerRadius" Value="{StaticResource MediaCorner}"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Setter Property="ContentTemplate" Value="{StaticResource SourceCaption}"/>
+            <Setter Property="Padding" Value="14,8"/>
             <Setter Property="MinHeight" Value="58"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderBrush" Value="Transparent"/>
@@ -142,8 +153,16 @@
             <Setter Property="Height" Value="Auto"/>
             <Setter Property="Padding" Value="8"/>
             <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="{StaticResource FineBorder}"/>
             <Setter Property="CornerRadius" Value="{StaticResource MediaCorner}"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        </Style>
+        <Style x:Key="IconOption" TargetType="Button" BasedOn="{StaticResource WatchStyleOption}">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="CornerRadius" Value="{StaticResource UtilityOverlayCorner}"/>
+            <Setter Property="Padding" Value="3,5"/>
+            <Setter Property="MinHeight" Value="74"/>
         </Style>
         <Style x:Key="WatchStylePreview" TargetType="Grid">
             <Setter Property="CornerRadius" Value="{StaticResource UtilityCorner}"/>
@@ -519,14 +538,14 @@
                                 </Button.ContentTemplate>
                             </Button>
                             <Button x:Name="Sync" Style="{StaticResource ProfileAction}" Click="ChooseDestination"
-                                    ContentTemplate="{StaticResource ProfileCommandCaption}" AutomationProperties.AutomationId="SyncLibrary"/>
+                                    ContentTemplate="{StaticResource IconCommandCaption}" AutomationProperties.AutomationId="SyncLibrary"/>
                         </Grid>
                     </Grid>
                 </Grid>
                 <TextBlock x:Name="PrivacySection" Style="{StaticResource GroupHeading}" Text="{loc:Label Key=SettingsPrivacy}" Margin="0,4,0,0"/>
                 <Border x:Name="PrivacyCard" Style="{StaticResource SettingsCard}">
-                    <Grid ColumnDefinitions="Auto,*,Auto" Padding="0,10" SizeChanged="ProfileRowResized">
-                        <Border Style="{StaticResource ProfileBadge}">
+                    <Grid ColumnDefinitions="Auto,*,Auto" Padding="0,10" SizeChanged="SettingsRowResized">
+                        <Border Style="{StaticResource SettingsBadge}">
                             <FontIcon Style="{StaticResource SectionIcon}" Glyph="&#xE81C;" Foreground="{StaticResource Accent}"/>
                         </Border>
                         <StackPanel Grid.Column="1" Spacing="{StaticResource SpaceXS}" VerticalAlignment="Center">
@@ -542,8 +561,8 @@
                     <Border Style="{StaticResource SettingsCard}" Padding="0">
                         <StackPanel>
                             <Grid x:Name="TransferRow" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto"
-                                  Padding="16,14" SizeChanged="ProfileRowResized">
-                                <Border Style="{StaticResource ProfileBadge}">
+                                  Padding="16,14" SizeChanged="SettingsRowResized">
+                                <Border Style="{StaticResource SettingsBadge}">
                                     <FontIcon Style="{StaticResource SectionIcon}" Glyph="&#xE943;" Foreground="{StaticResource Accent}"/>
                                 </Border>
                                 <StackPanel Grid.Column="1" Spacing="{StaticResource SpaceXS}" VerticalAlignment="Center">
@@ -554,10 +573,10 @@
                                         Background="{StaticResource FieldSurface}" BorderBrush="{StaticResource FineBorder}">
                                     <Grid ColumnDefinitions="*,Auto,*">
                                         <Button x:Name="ImportButton" Style="{StaticResource TransferAction}" Click="Import"
-                                                ContentTemplate="{StaticResource ProfileCommandCaption}" AutomationProperties.AutomationId="SettingsImport"/>
+                                                ContentTemplate="{StaticResource IconCommandCaption}" AutomationProperties.AutomationId="SettingsImport"/>
                                         <Border Grid.Column="1" Width="1" Height="16" Background="{StaticResource CinematicStroke}"/>
                                         <Button x:Name="ExportButton" Grid.Column="2" Style="{StaticResource TransferAction}" Click="Export"
-                                                ContentTemplate="{StaticResource ProfileCommandCaption}" AutomationProperties.AutomationId="SettingsExport"/>
+                                                ContentTemplate="{StaticResource IconCommandCaption}" AutomationProperties.AutomationId="SettingsExport"/>
                                     </Grid>
                                 </Border>
                             </Grid>
@@ -573,56 +592,123 @@
             </StackPanel>
             <StackPanel x:Name="DevicePage" Spacing="{StaticResource SpaceM}" Visibility="Collapsed">
                 <TextBlock x:Name="DeviceSection" Style="{StaticResource GroupTitle}" Text="{loc:Label Key=WindowsDevice}"/>
-                <Border x:Name="IconPanel" Style="{StaticResource SurfaceCard}">
-                    <StackPanel Spacing="{StaticResource SpaceM}">
-                        <TextBlock x:Name="IconLabel" Style="{StaticResource GroupHeading}" Text="{loc:Label Key=WindowsAppIcon}"/>
-                        <Grid x:Name="IconCards" ColumnSpacing="{StaticResource SpaceS}" RowSpacing="{StaticResource SpaceS}"
-                              AutomationProperties.AutomationId="WindowsIcon"/>
-                        <TextBlock x:Name="TaskbarLabel" Style="{StaticResource GroupHeading}" Text="{loc:Label Key=WindowsTaskbarPreview}"/>
-                        <Border Background="{StaticResource Surface}" BorderBrush="{StaticResource FineBorder}" BorderThickness="1"
-                                Padding="0,10" CornerRadius="{StaticResource UtilityOverlayCorner}" AutomationProperties.AccessibilityView="Raw">
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="24" FlowDirection="LeftToRight">
-                                <Grid Width="22" Height="22" ColumnDefinitions="*,*" RowDefinitions="*,*" ColumnSpacing="1" RowSpacing="1">
-                                    <Border Background="#3AA9FB"/>
-                                    <Border Grid.Column="1" Background="#3AA9FB"/>
-                                    <Border Grid.Row="1" Background="#2498ED"/>
-                                    <Border Grid.Row="1" Grid.Column="1" Background="#2498ED"/>
-                                </Grid>
-                                <FontIcon Glyph="&#xE721;" FontSize="20"/>
-                                <FontIcon Glyph="&#xE8B7;" FontSize="22" Foreground="#FFCC54"/>
-                                <Grid>
-                                    <Image x:Name="TaskbarIcon" Width="30" Height="30"/>
-                                    <Border CornerRadius="2" Background="{StaticResource Accent}" Width="18" Height="3"
-                                            Margin="0,0,0,-6" VerticalAlignment="Bottom"/>
-                                </Grid>
-                            </StackPanel>
-                        </Border>
-                        <Border Style="{StaticResource DividerLine}"/>
-                        <Grid x:Name="ShortcutRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12">
-                            <TextBlock x:Name="IconHint" Text="{loc:Label Key=WindowsIconHint}" Style="{StaticResource CaptionText}"
-                                       VerticalAlignment="Center"/>
-                            <Button x:Name="Shortcuts" Grid.Column="1" Content="{loc:Label Key=WindowsUpdateShortcuts}"
-                                    Style="{StaticResource SettingsAction}" Click="UpdateShortcuts" AutomationProperties.AutomationId="WindowsShortcut"/>
+                <StackPanel x:Name="IconPanel" Spacing="10">
+                    <Grid x:Name="DeviceBanner" MinHeight="120" CornerRadius="{StaticResource MediaCorner}"
+                          BorderBrush="{StaticResource FineBorder}" BorderThickness="1">
+                        <ContentControl x:Name="DeviceScene" Style="{StaticResource WelcomeScene}">
+                            <ContentControl.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#ED0E0B21" Offset="0"/>
+                                    <GradientStop Color="#9D0F1125" Offset="0.5"/>
+                                    <GradientStop Color="#14201126" Offset="0.78"/>
+                                    <GradientStop Color="#42110927" Offset="1"/>
+                                </LinearGradientBrush>
+                            </ContentControl.Background>
+                        </ContentControl>
+                        <Grid x:Name="DeviceIdentity" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Padding="20,16"
+                              VerticalAlignment="Center">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpaceM}" VerticalAlignment="Center">
+                                <Image x:Name="DeviceIcon" Width="66" Height="66" FlowDirection="LeftToRight"
+                                       AutomationProperties.AccessibilityView="Raw"/>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                    <TextBlock x:Name="IconLabel" Text="{loc:Label Key=WindowsAppIcon}" Style="{StaticResource Label}"
+                                               FontSize="{StaticResource CaptionSize}"/>
+                                    <TextBlock x:Name="DeviceIconName" Style="{StaticResource SectionHeading}"/>
+                                </StackPanel>
+                            </Grid>
+                            <Border x:Name="TaskbarPreview" Grid.Column="1" Style="{StaticResource SplitControlGroup}"
+                                    Padding="19,5,9,5" AutomationProperties.AutomationId="TaskbarPreview">
+                                <StackPanel Orientation="Horizontal" Spacing="19" FlowDirection="LeftToRight"
+                                            AutomationProperties.AccessibilityView="Raw">
+                                    <Grid Width="19" Height="19" ColumnDefinitions="*,*" RowDefinitions="*,*"
+                                          ColumnSpacing="1" RowSpacing="1" VerticalAlignment="Center">
+                                        <Border Background="#3AA9FB"/>
+                                        <Border Grid.Column="1" Background="#3AA9FB"/>
+                                        <Border Grid.Row="1" Background="#2498ED"/>
+                                        <Border Grid.Row="1" Grid.Column="1" Background="#2498ED"/>
+                                    </Grid>
+                                    <FontIcon Style="{StaticResource SectionIcon}" Glyph="&#xE721;" FontSize="19" IsTextScaleFactorEnabled="False"/>
+                                    <Grid Width="24" Height="22" VerticalAlignment="Center">
+                                        <Path Fill="#E69729" Data="M0,3 Q0,1 2,1 L9,1 12,4 22,4 Q24,4 24,6 L24,18 Q24,20 22,20 L2,20 Q0,20 0,18 Z"/>
+                                        <Border Background="#FFECB0" Margin="2,5,2,7" CornerRadius="1"/>
+                                        <Path Fill="#FFD258" Data="M0,8 L10,8 13,6 24,6 24,14 0,14 Z"/>
+                                        <Border Background="#2887CC" Margin="0,13,0,2" CornerRadius="0,0,2,2"/>
+                                        <Border Background="#103E6D" Margin="8,13,8,7" CornerRadius="0,0,1,1"/>
+                                    </Grid>
+                                    <Grid Width="40" Height="40" Margin="-5,0,0,0" CornerRadius="{StaticResource UtilityOverlayCorner}"
+                                          Background="{StaticResource FieldSurface}">
+                                        <Image x:Name="TaskbarIcon" Width="26" Height="26" Margin="0,0,0,2"
+                                               AutomationProperties.AccessibilityView="Raw"/>
+                                        <Border CornerRadius="2" Background="{StaticResource Accent}" Width="15" Height="3"
+                                                Margin="0,0,0,2" VerticalAlignment="Bottom"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
                         </Grid>
-                        <TextBlock x:Name="ShortcutStatus" AutomationProperties.AutomationId="WindowsShortcutStatus"
-                                   Visibility="Collapsed" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                    </Grid>
+                    <Border Style="{StaticResource SurfaceCard}" Padding="5" CornerRadius="{StaticResource MediaCorner}">
+                        <Grid x:Name="IconCards" ColumnSpacing="3" RowSpacing="3" AutomationProperties.AutomationId="WindowsIcon"
+                              AutomationProperties.LabeledBy="{Binding ElementName=IconLabel}"/>
+                    </Border>
+                    <Border Style="{StaticResource SettingsCard}" Padding="0" Margin="0,2,0,0">
+                        <Grid x:Name="ShortcutRow" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto" Padding="16,14">
+                            <Border x:Name="ShortcutBadge" Style="{StaticResource SettingsBadge}">
+                                <FontIcon Glyph="&#xE8A7;" Style="{StaticResource SectionIcon}" Foreground="{StaticResource Accent}"
+                                          MirroredWhenRightToLeft="True"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" Spacing="{StaticResource SpaceXS}" VerticalAlignment="Center">
+                                <TextBlock Style="{StaticResource Label}" Text="{loc:Label Key=WindowsShortcuts}"/>
+                                <TextBlock x:Name="IconHint" Style="{StaticResource CaptionText}"/>
+                            </StackPanel>
+                            <Button x:Name="Shortcuts" Grid.Column="2" Style="{StaticResource WrappedDialogAction}"
+                                    ContentTemplate="{StaticResource IconCommandCaption}" FontSize="{StaticResource CaptionSize}"
+                                    MinHeight="37" Padding="14,6" Click="ConfirmShortcuts" AutomationProperties.AutomationId="WindowsShortcut"/>
+                            <TextBlock x:Name="ShortcutStatus" Grid.Row="2" Grid.ColumnSpan="3" Margin="0,10,0,0"
+                                       AutomationProperties.AutomationId="WindowsShortcutStatus" Visibility="Collapsed"
+                                       Style="{StaticResource BodyText}" AutomationProperties.LiveSetting="Polite"/>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+                <Border x:Name="DeviceActions" Style="{StaticResource SettingsCard}" Padding="0">
+                    <StackPanel>
+                        <Button x:Name="WindowsOptions" Style="{StaticResource DestinationAction}" Click="ChooseDestination"
+                                AutomationProperties.AutomationId="SettingsWindows"/>
+                        <Border x:Name="DeviceDivider" Style="{StaticResource DividerLine}" Margin="16,0"/>
+                        <Button x:Name="UpdateOptions" Style="{StaticResource DestinationAction}" Click="ChooseDestination"
+                                AutomationProperties.AutomationId="SettingsUpdates"/>
                     </StackPanel>
                 </Border>
-                <Grid x:Name="DeviceActions" ColumnSpacing="{StaticResource SpaceM}" RowSpacing="{StaticResource SpaceS}">
-                    <Button x:Name="WindowsOptions" Style="{StaticResource DestinationAction}" Click="ChooseDestination"
-                            AutomationProperties.AutomationId="SettingsWindows" Content="Windows"/>
-                    <Button x:Name="UpdateOptions" Style="{StaticResource DestinationAction}" Click="ChooseDestination"
-                            AutomationProperties.AutomationId="SettingsUpdates" Content="{loc:Label Key=ComposeSettingsRootCheckUpdatesTitle}"/>
-                </Grid>
             </StackPanel>
         </StackPanel>
         </ScrollViewer>
         <ScrollViewer x:Name="Confirmation" Grid.ColumnSpan="2" Grid.RowSpan="2" Visibility="Collapsed"
                       HorizontalScrollMode="Disabled" VerticalScrollBarVisibility="Auto" IsTabStop="False">
             <StackPanel Spacing="{StaticResource SpaceS}" Padding="4,4,12,4">
-                <TextBlock x:Name="PendingAction" Style="{StaticResource DialogHeading}"/>
-                <TextBlock Text="{loc:Label Key=SettingsProfilePreferences}" Style="{StaticResource GroupTitle}"/>
-                <TextBlock x:Name="PendingProfile" Style="{StaticResource CaptionText}"/>
+                <StackPanel x:Name="DeparturePrompt" Spacing="{StaticResource SpaceS}">
+                    <TextBlock x:Name="PendingAction" Style="{StaticResource DialogHeading}"/>
+                    <TextBlock Text="{loc:Label Key=SettingsProfilePreferences}" Style="{StaticResource GroupTitle}"/>
+                    <TextBlock x:Name="PendingProfile" Style="{StaticResource CaptionText}"/>
+                </StackPanel>
+                <StackPanel x:Name="ShortcutPrompt" Spacing="{StaticResource SpaceM}" Visibility="Collapsed">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceS}">
+                        <TextBlock Text="{loc:Label Key=WindowsUpdateShortcuts}" Style="{StaticResource SectionHeading}" VerticalAlignment="Center"/>
+                        <Button x:Name="CloseShortcutPrompt" Grid.Column="1" Style="{StaticResource SplitIconButton}" Click="CancelShortcuts"
+                                AutomationProperties.Name="{loc:Label Key=ActionCancel}" ToolTipService.ToolTip="{loc:Label Key=ActionCancel}">
+                            <FontIcon Glyph="&#xE711;" Style="{StaticResource SectionIcon}" FontSize="14"/>
+                        </Button>
+                    </Grid>
+                    <Border Style="{StaticResource SurfaceCard}" Padding="14" CornerRadius="{StaticResource UtilityOverlayCorner}">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpaceM}">
+                            <Image x:Name="PendingIcon" Width="42" Height="42"
+                                   FlowDirection="LeftToRight" AutomationProperties.AccessibilityView="Raw"/>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                <TextBlock x:Name="PendingIconName" Style="{StaticResource Label}"/>
+                                <TextBlock Text="{loc:Label Key=WindowsShortcutTargets}" Style="{StaticResource CaptionText}"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <TextBlock Text="{loc:Label Key=WindowsShortcutConfirm}" Style="{StaticResource SecondaryBody}"/>
+                </StackPanel>
             </StackPanel>
         </ScrollViewer>
     </Grid>

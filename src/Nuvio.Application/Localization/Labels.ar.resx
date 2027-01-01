@@ -311,7 +311,7 @@
   <data name="WindowsCloseToTray" xml:space="preserve"><value>الإغلاق إلى منطقة الإعلام</value></data>
   <data name="WindowsTrayHint" xml:space="preserve"><value>يستمر التشغيل عند إغلاق النافذة. انقر بزر الماوس الأيمن على أيقونة Nuvio للتحكم في التشغيل أو الخروج.</value></data>
   <data name="WindowsIconHint" xml:space="preserve"><value>يغيّر الحفظ أيقونة النافذة. حدّث اختصارات سطح المكتب وقائمة ابدأ المطابقة بشكل منفصل بالأيقونة المحددة.</value></data>
-  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>تحديث الاختصارات الحالية</value></data>
+  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>تحديث الاختصارات</value></data>
   <data name="WindowsProfile" xml:space="preserve"><value>هذا الملف الشخصي</value></data>
   <data name="WindowsDiscordSharing" xml:space="preserve"><value>مشاركة النشاط على Discord</value></data>
   <data name="WindowsDiscordHint" xml:space="preserve"><value>عرض التصفح وعناوين الكتالوج وأرقام الحلقات وتقدّم التشغيل. تظهر الملفات المحلية باسم “Local video”. يجب تشغيل Discord على هذا الكمبيوتر.</value></data>
@@ -752,4 +752,10 @@
   <data name="SettingsTransferJson" xml:space="preserve"><value>نقل عبر JSON</value></data>
   <data name="SettingsResetHint" xml:space="preserve"><value>راجع التغييرات قبل تطبيقها.</value></data>
   <data name="SettingsUnsavedChanges" xml:space="preserve"><value>تغييرات غير محفوظة</value></data>
+  <data name="WindowsShortcuts" xml:space="preserve"><value>الاختصارات</value></data>
+  <data name="WindowsShortcutHint" xml:space="preserve"><value>استخدم «%1$s» للاختصارات الحالية على سطح المكتب وفي قائمة ابدأ.</value></data>
+  <data name="WindowsShortcutConfirm" xml:space="preserve"><value>هل تريد تحديث اختصارات Nuvio الحالية الآن؟ احفظ أيقونة النافذة بشكل منفصل في الإعدادات.</value></data>
+  <data name="WindowsOptionsHint" xml:space="preserve"><value>منطقة الإعلام والحركة وDiscord</value></data>
+  <data name="WindowsUpdatesHint" xml:space="preserve"><value>قناة التحديثات والتحقق التلقائي</value></data>
+  <data name="WindowsShortcutTargets" xml:space="preserve"><value>سطح المكتب وقائمة ابدأ</value></data>
 </root>

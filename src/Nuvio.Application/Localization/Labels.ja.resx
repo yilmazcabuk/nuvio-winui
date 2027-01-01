@@ -300,7 +300,7 @@
   <data name="WindowsCloseToTray" xml:space="preserve"><value>閉じると通知領域に格納</value></data>
   <data name="WindowsTrayHint" xml:space="preserve"><value>ウィンドウを閉じても再生を続けます。再生の操作や終了には Nuvio アイコンを右クリックします。</value></data>
   <data name="WindowsIconHint" xml:space="preserve"><value>保存するとウィンドウのアイコンが変わります。選択したアイコンをデスクトップやスタートメニューの該当するショートカットに反映するには、別途更新してください。</value></data>
-  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>既存のショートカットを更新</value></data>
+  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>ショートカットを更新</value></data>
   <data name="WindowsProfile" xml:space="preserve"><value>このプロフィール</value></data>
   <data name="WindowsDiscordSharing" xml:space="preserve"><value>Discord でアクティビティを共有</value></data>
   <data name="WindowsDiscordHint" xml:space="preserve"><value>閲覧状況、カタログのタイトル、エピソード番号、再生状況を表示します。ローカルファイルは「Local video」と表示されます。この PC で Discord を起動しておく必要があります。</value></data>
@@ -742,4 +742,10 @@
   <data name="SettingsTransferJson" xml:space="preserve"><value>JSON で転送</value></data>
   <data name="SettingsResetHint" xml:space="preserve"><value>適用する前に変更内容を確認してください。</value></data>
   <data name="SettingsUnsavedChanges" xml:space="preserve"><value>未保存の変更</value></data>
+  <data name="WindowsShortcuts" xml:space="preserve"><value>ショートカット</value></data>
+  <data name="WindowsShortcutHint" xml:space="preserve"><value>デスクトップとスタートメニューの既存のショートカットに「%1$s」を適用します。</value></data>
+  <data name="WindowsShortcutConfirm" xml:space="preserve"><value>既存の Nuvio ショートカットを今すぐ更新しますか？ウィンドウのアイコンは設定で別途保存してください。</value></data>
+  <data name="WindowsOptionsHint" xml:space="preserve"><value>通知領域、視差効果、Discord</value></data>
+  <data name="WindowsUpdatesHint" xml:space="preserve"><value>アップデートチャンネルと自動チェック</value></data>
+  <data name="WindowsShortcutTargets" xml:space="preserve"><value>デスクトップとスタートメニュー</value></data>
 </root>

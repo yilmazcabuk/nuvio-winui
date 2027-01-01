@@ -305,7 +305,7 @@
   <data name="WindowsCloseToTray" xml:space="preserve"><value>Zatvori u područje obavijesti</value></data>
   <data name="WindowsTrayHint" xml:space="preserve"><value>Reprodukcija se nastavlja kada zatvorite prozor. Desnom tipkom miša kliknite ikonu Nuvio za upravljanje reprodukcijom ili izlaz.</value></data>
   <data name="WindowsIconHint" xml:space="preserve"><value>Spremanje mijenja ikonu prozora. Zasebno ažurirajte odgovarajuće prečace na radnoj površini i izborniku Start odabranom ikonom.</value></data>
-  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>Ažuriraj postojeće prečace</value></data>
+  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>Ažuriraj prečace</value></data>
   <data name="WindowsProfile" xml:space="preserve"><value>Ovaj profil</value></data>
   <data name="WindowsDiscordSharing" xml:space="preserve"><value>Dijeli aktivnost na Discordu</value></data>
   <data name="WindowsDiscordHint" xml:space="preserve"><value>Prikazuje pregledavanje, naslove iz kataloga, brojeve epizoda i tijek reprodukcije. Lokalne datoteke prikazuju se kao „Local video”. Discord mora raditi na ovom računalu.</value></data>
@@ -746,4 +746,10 @@
   <data name="SettingsTransferJson" xml:space="preserve"><value>Prijenos putem JSON-a</value></data>
   <data name="SettingsResetHint" xml:space="preserve"><value>Pregledajte promjene prije primjene.</value></data>
   <data name="SettingsUnsavedChanges" xml:space="preserve"><value>Nespremljene promjene</value></data>
+  <data name="WindowsShortcuts" xml:space="preserve"><value>Prečaci</value></data>
+  <data name="WindowsShortcutHint" xml:space="preserve"><value>Upotrijebite ikonu „%1$s” za postojeće prečace na radnoj površini i u izborniku Start.</value></data>
+  <data name="WindowsShortcutConfirm" xml:space="preserve"><value>Ažurirati postojeće prečace za Nuvio sada? Ikonu prozora spremite zasebno u postavkama.</value></data>
+  <data name="WindowsOptionsHint" xml:space="preserve"><value>Područje obavijesti, kretanje i Discord</value></data>
+  <data name="WindowsUpdatesHint" xml:space="preserve"><value>Kanal ažuriranja i automatske provjere</value></data>
+  <data name="WindowsShortcutTargets" xml:space="preserve"><value>Radna površina i izbornik Start</value></data>
 </root>

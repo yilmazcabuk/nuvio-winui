@@ -291,7 +291,7 @@
   <data name="WindowsCloseToTray" xml:space="preserve"><value>Lukk til systemstatusfeltet</value></data>
   <data name="WindowsTrayHint" xml:space="preserve"><value>Avspillingen fortsetter når du lukker vinduet. Høyreklikk på Nuvio-ikonet for å styre avspillingen eller avslutte.</value></data>
   <data name="WindowsIconHint" xml:space="preserve"><value>Når du lagrer, endres vindusikonet. Oppdater de aktuelle snarveiene på skrivebordet og i Start-menyen separat med det valgte ikonet.</value></data>
-  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>Oppdater eksisterende snarveier</value></data>
+  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>Oppdater snarveier</value></data>
   <data name="WindowsProfile" xml:space="preserve"><value>Denne profilen</value></data>
   <data name="WindowsDiscordSharing" xml:space="preserve"><value>Del aktivitet på Discord</value></data>
   <data name="WindowsDiscordHint" xml:space="preserve"><value>Viser hva du blar gjennom, katalogtitler, episodenumre og avspillingsfremdrift. Lokale filer vises som «Local video». Discord må kjøre på denne PC-en.</value></data>
@@ -744,4 +744,10 @@
   <data name="SettingsTransferJson" xml:space="preserve"><value>Overføring via JSON</value></data>
   <data name="SettingsResetHint" xml:space="preserve"><value>Se gjennom endringene før du tar dem i bruk.</value></data>
   <data name="SettingsUnsavedChanges" xml:space="preserve"><value>Ulagrede endringer</value></data>
+  <data name="WindowsShortcuts" xml:space="preserve"><value>Snarveier</value></data>
+  <data name="WindowsShortcutHint" xml:space="preserve"><value>Bruk «%1$s» på eksisterende snarveier på skrivebordet og i Start-menyen.</value></data>
+  <data name="WindowsShortcutConfirm" xml:space="preserve"><value>Vil du oppdatere eksisterende Nuvio-snarveier nå? Lagre vindusikonet separat i Innstillinger.</value></data>
+  <data name="WindowsOptionsHint" xml:space="preserve"><value>Systemstatusfelt, bevegelse og Discord</value></data>
+  <data name="WindowsUpdatesHint" xml:space="preserve"><value>Oppdateringskanal og automatiske søk etter oppdateringer</value></data>
+  <data name="WindowsShortcutTargets" xml:space="preserve"><value>Skrivebord og Start-meny</value></data>
 </root>

@@ -746,4 +746,10 @@
   <data name="SettingsTransferJson" xml:space="preserve"><value>Transferir mediante JSON</value></data>
   <data name="SettingsResetHint" xml:space="preserve"><value>Revisa los cambios antes de aplicarlos.</value></data>
   <data name="SettingsUnsavedChanges" xml:space="preserve"><value>Cambios sin guardar</value></data>
+  <data name="WindowsShortcuts" xml:space="preserve"><value>Accesos directos</value></data>
+  <data name="WindowsShortcutHint" xml:space="preserve"><value>Usa «%1$s» para los accesos directos existentes del escritorio y del menú Inicio.</value></data>
+  <data name="WindowsShortcutConfirm" xml:space="preserve"><value>¿Actualizar ahora los accesos directos existentes de Nuvio? Guarda el icono de la ventana por separado en Configuración.</value></data>
+  <data name="WindowsOptionsHint" xml:space="preserve"><value>Área de notificación, movimiento y Discord</value></data>
+  <data name="WindowsUpdatesHint" xml:space="preserve"><value>Canal de actualizaciones y comprobaciones automáticas</value></data>
+  <data name="WindowsShortcutTargets" xml:space="preserve"><value>Escritorio y menú Inicio</value></data>
 </root>

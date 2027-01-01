@@ -746,4 +746,10 @@
   <data name="SettingsTransferJson" xml:space="preserve"><value>Transfert via JSON</value></data>
   <data name="SettingsResetHint" xml:space="preserve"><value>Vérifiez les modifications avant de les appliquer.</value></data>
   <data name="SettingsUnsavedChanges" xml:space="preserve"><value>Modifications non enregistrées</value></data>
+  <data name="WindowsShortcuts" xml:space="preserve"><value>Raccourcis</value></data>
+  <data name="WindowsShortcutHint" xml:space="preserve"><value>Utilisez « %1$s » pour les raccourcis existants du Bureau et du menu Démarrer.</value></data>
+  <data name="WindowsShortcutConfirm" xml:space="preserve"><value>Actualiser les raccourcis Nuvio existants maintenant ? Enregistrez l’icône de la fenêtre séparément dans les paramètres.</value></data>
+  <data name="WindowsOptionsHint" xml:space="preserve"><value>Zone de notification, animations et Discord</value></data>
+  <data name="WindowsUpdatesHint" xml:space="preserve"><value>Canal de mise à jour et vérifications automatiques</value></data>
+  <data name="WindowsShortcutTargets" xml:space="preserve"><value>Bureau et menu Démarrer</value></data>
 </root>

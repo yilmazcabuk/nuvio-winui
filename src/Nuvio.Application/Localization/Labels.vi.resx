@@ -340,7 +340,7 @@
   <data name="WindowsCloseToTray" xml:space="preserve"><value>Đóng xuống vùng thông báo</value></data>
   <data name="WindowsTrayHint" xml:space="preserve"><value>Tiếp tục phát khi bạn đóng cửa sổ. Nhấp chuột phải vào biểu tượng Nuvio để điều khiển phát hoặc thoát.</value></data>
   <data name="WindowsIconHint" xml:space="preserve"><value>Lưu sẽ đổi biểu tượng cửa sổ. Hãy cập nhật riêng các lối tắt tương ứng trên màn hình nền và menu Bắt đầu bằng biểu tượng đã chọn.</value></data>
-  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>Cập nhật lối tắt hiện có</value></data>
+  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>Cập nhật lối tắt</value></data>
   <data name="WindowsProfile" xml:space="preserve"><value>Hồ sơ này</value></data>
   <data name="WindowsDiscordSharing" xml:space="preserve"><value>Chia sẻ hoạt động trên Discord</value></data>
   <data name="WindowsDiscordHint" xml:space="preserve"><value>Hiển thị hoạt động duyệt, tiêu đề trong danh mục, số tập và tiến độ phát. Tệp cục bộ hiển thị là “Local video”. Discord phải đang chạy trên máy tính này.</value></data>
@@ -744,4 +744,10 @@
   <data name="SettingsTransferJson" xml:space="preserve"><value>Chuyển qua JSON</value></data>
   <data name="SettingsResetHint" xml:space="preserve"><value>Xem lại các thay đổi trước khi áp dụng.</value></data>
   <data name="SettingsUnsavedChanges" xml:space="preserve"><value>Thay đổi chưa lưu</value></data>
+  <data name="WindowsShortcuts" xml:space="preserve"><value>Lối tắt</value></data>
+  <data name="WindowsShortcutHint" xml:space="preserve"><value>Dùng “%1$s” cho các lối tắt hiện có trên màn hình nền và menu Bắt đầu.</value></data>
+  <data name="WindowsShortcutConfirm" xml:space="preserve"><value>Cập nhật ngay các lối tắt hiện có của Nuvio? Hãy lưu riêng biểu tượng cửa sổ trong phần Cài đặt.</value></data>
+  <data name="WindowsOptionsHint" xml:space="preserve"><value>Vùng thông báo, chuyển động và Discord</value></data>
+  <data name="WindowsUpdatesHint" xml:space="preserve"><value>Kênh cập nhật và kiểm tra tự động</value></data>
+  <data name="WindowsShortcutTargets" xml:space="preserve"><value>Màn hình nền và menu Bắt đầu</value></data>
 </root>

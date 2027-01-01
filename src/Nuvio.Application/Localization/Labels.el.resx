@@ -744,4 +744,10 @@
   <data name="SettingsTransferJson" xml:space="preserve"><value>Μεταφορά μέσω JSON</value></data>
   <data name="SettingsResetHint" xml:space="preserve"><value>Ελέγξτε τις αλλαγές πριν τις εφαρμόσετε.</value></data>
   <data name="SettingsUnsavedChanges" xml:space="preserve"><value>Μη αποθηκευμένες αλλαγές</value></data>
+  <data name="WindowsShortcuts" xml:space="preserve"><value>Συντομεύσεις</value></data>
+  <data name="WindowsShortcutHint" xml:space="preserve"><value>Χρησιμοποιήστε το εικονίδιο «%1$s» για τις υπάρχουσες συντομεύσεις στην επιφάνεια εργασίας και στο μενού Έναρξη.</value></data>
+  <data name="WindowsShortcutConfirm" xml:space="preserve"><value>Να ενημερωθούν τώρα οι υπάρχουσες συντομεύσεις του Nuvio; Αποθηκεύστε το εικονίδιο του παραθύρου ξεχωριστά στις Ρυθμίσεις.</value></data>
+  <data name="WindowsOptionsHint" xml:space="preserve"><value>Περιοχή ειδοποιήσεων, κίνηση και Discord</value></data>
+  <data name="WindowsUpdatesHint" xml:space="preserve"><value>Κανάλι ενημερώσεων και αυτόματοι έλεγχοι</value></data>
+  <data name="WindowsShortcutTargets" xml:space="preserve"><value>Επιφάνεια εργασίας και μενού Έναρξη</value></data>
 </root>

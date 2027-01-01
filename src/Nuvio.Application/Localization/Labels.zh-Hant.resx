@@ -340,7 +340,7 @@
   <data name="WindowsCloseToTray" xml:space="preserve"><value>關閉時縮到通知區域</value></data>
   <data name="WindowsTrayHint" xml:space="preserve"><value>關閉視窗後繼續播放。以滑鼠右鍵按一下 Nuvio 圖示即可控制播放或結束程式。</value></data>
   <data name="WindowsIconHint" xml:space="preserve"><value>儲存後會變更視窗圖示。請另外使用選取的圖示更新桌面和開始功能表中相符的捷徑。</value></data>
-  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>更新現有捷徑</value></data>
+  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>更新捷徑</value></data>
   <data name="WindowsProfile" xml:space="preserve"><value>這個個人檔案</value></data>
   <data name="WindowsDiscordSharing" xml:space="preserve"><value>在 Discord 分享動態</value></data>
   <data name="WindowsDiscordHint" xml:space="preserve"><value>顯示瀏覽狀態、目錄中的片名、集數及播放進度。本機檔案會顯示為「Local video」。此電腦必須執行 Discord。</value></data>
@@ -744,4 +744,10 @@
   <data name="SettingsTransferJson" xml:space="preserve"><value>透過 JSON 傳輸</value></data>
   <data name="SettingsResetHint" xml:space="preserve"><value>套用前請先檢查變更。</value></data>
   <data name="SettingsUnsavedChanges" xml:space="preserve"><value>尚未儲存的變更</value></data>
+  <data name="WindowsShortcuts" xml:space="preserve"><value>捷徑</value></data>
+  <data name="WindowsShortcutHint" xml:space="preserve"><value>將「%1$s」套用至桌面和開始功能表中的現有捷徑。</value></data>
+  <data name="WindowsShortcutConfirm" xml:space="preserve"><value>要立即更新現有的 Nuvio 捷徑嗎？請在設定中另行儲存視窗圖示。</value></data>
+  <data name="WindowsOptionsHint" xml:space="preserve"><value>通知區域、動態效果和 Discord</value></data>
+  <data name="WindowsUpdatesHint" xml:space="preserve"><value>更新頻道和自動檢查</value></data>
+  <data name="WindowsShortcutTargets" xml:space="preserve"><value>桌面和開始功能表</value></data>
 </root>

@@ -348,7 +348,7 @@
   <data name="WindowsCloseToTray" xml:space="preserve"><value>Close to the notification area</value><comment>windows_close_to_tray</comment></data>
   <data name="WindowsTrayHint" xml:space="preserve"><value>Keep playback running when you close the window. Right-click the Nuvio icon to control playback or quit.</value><comment>windows_tray_hint</comment></data>
   <data name="WindowsIconHint" xml:space="preserve"><value>Save changes the window icon. Update matching Desktop and Start menu shortcuts separately with the selected icon.</value><comment>windows_icon_hint</comment></data>
-  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>Update existing shortcuts</value><comment>windows_update_shortcuts</comment></data>
+  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>Update shortcuts</value><comment>windows_update_shortcuts</comment></data>
   <data name="WindowsProfile" xml:space="preserve"><value>This profile</value><comment>windows_profile</comment></data>
   <data name="WindowsDiscordSharing" xml:space="preserve"><value>Share activity on Discord</value><comment>windows_discord_sharing</comment></data>
   <data name="WindowsDiscordHint" xml:space="preserve"><value>Show browsing, catalog titles, episode numbers and playback progress. Local files appear as “Local video”. Discord must be running on this PC.</value><comment>windows_discord_hint</comment></data>
@@ -744,4 +744,10 @@
   <data name="SettingsTransferJson" xml:space="preserve"><value>Transfer via JSON</value><comment>settings_transfer_json</comment></data>
   <data name="SettingsResetHint" xml:space="preserve"><value>Review changes before applying them.</value><comment>settings_reset_hint</comment></data>
   <data name="SettingsUnsavedChanges" xml:space="preserve"><value>Unsaved changes</value><comment>settings_unsaved_changes</comment></data>
+  <data name="WindowsShortcuts" xml:space="preserve"><value>Shortcuts</value><comment>windows_shortcuts</comment></data>
+  <data name="WindowsShortcutHint" xml:space="preserve"><value>Use %1$s for existing Desktop and Start menu shortcuts.</value><comment>windows_shortcut_hint</comment></data>
+  <data name="WindowsShortcutConfirm" xml:space="preserve"><value>Update existing Nuvio shortcuts now? Save the window icon separately in Settings.</value><comment>windows_shortcut_confirm</comment></data>
+  <data name="WindowsOptionsHint" xml:space="preserve"><value>System tray, motion and Discord</value><comment>windows_options_hint</comment></data>
+  <data name="WindowsUpdatesHint" xml:space="preserve"><value>Release channel and automatic checks</value><comment>windows_updates_hint</comment></data>
+  <data name="WindowsShortcutTargets" xml:space="preserve"><value>Desktop and Start menu</value><comment>windows_shortcut_targets</comment></data>
 </root>

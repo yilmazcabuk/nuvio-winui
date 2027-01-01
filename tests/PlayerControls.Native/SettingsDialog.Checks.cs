@@ -110,17 +110,67 @@ public sealed partial class SettingsDialog
             global::Windows.Foundation.Rect Bounds(FrameworkElement child) => child.TransformToVisual(dialog.ProfilePage)
                 .TransformBounds(new(0, 0, child.ActualWidth, child.ActualHeight));
 
-            bool Fits(FrameworkElement child, FrameworkElement parent)
-            {
-                var bounds = Bounds(child);
-                var container = Bounds(parent);
-                return child.Visibility == Visibility.Visible && bounds.Width > 0 && bounds.Height > 0 &&
-                    bounds.X >= container.X - 1 && bounds.Y >= container.Y - 1 &&
-                    bounds.Right <= container.Right + 1 && bounds.Bottom <= container.Bottom + 1;
-            }
-
             static bool Beside(global::Windows.Foundation.Rect a, global::Windows.Foundation.Rect b) =>
                 (a.Right <= b.X + 1 || b.Right <= a.X + 1) && a.Y < b.Bottom && b.Y < a.Bottom;
+        }
+
+        static bool Fits(FrameworkElement child, FrameworkElement parent)
+        {
+            var bounds = child.TransformToVisual(parent).TransformBounds(new(0, 0, child.ActualWidth, child.ActualHeight));
+            return child.Visibility == Visibility.Visible && bounds.Width > 0 && bounds.Height > 0 &&
+                bounds.X >= -1 && bounds.Y >= -1 && bounds.Right <= parent.ActualWidth + 1 && bounds.Bottom <= parent.ActualHeight + 1;
+        }
+
+        async Task CheckDeviceLayout(SettingsDialog dialog, List<WindowIcon> shortcuts)
+        {
+            var draft = dialog.Draft();
+            await Pick(dialog.IconCards, WindowIcon.Graphite);
+            var graphite = UiStrings.Current[LabelKey.WindowsAppIconGraphite];
+            Check(dialog.DeviceIconName.Text == graphite && dialog.IconHint.Text.Contains(graphite) &&
+                dialog.DeviceIcon.Source == dialog.iconImages[WindowIcon.Graphite].Source &&
+                dialog.TaskbarIcon.Source == dialog.DeviceIcon.Source && savedIcon == WindowIcon.Original &&
+                DialogPresentation.Part(dialog, "UnsavedChanges")?.Visibility == Visibility.Visible,
+                "On this PC previews Graphite in the banner, taskbar and shortcut hint before Save");
+
+            foreach (var width in new[] { 1070, 420 })
+            {
+                if (width == 420) await ResizeWindow(width);
+                dialog.UpdateLayout();
+                var cards = dialog.IconCards.Children.Cast<ChoiceButton>().ToArray();
+                var columns = width == 420 ? 4 : 7;
+                Check(cards.Length == 7 && cards.All(card => Fits(card, dialog.IconCards)) &&
+                    cards.Select(Grid.GetRow).SequenceEqual(Enumerable.Range(0, 7).Select(i => i / columns)) &&
+                    dialog.Preferences.ScrollableWidth < 1,
+                    $"All seven device icons fit in rows of up to {columns} at {width}");
+                var commandRow = width == 420 ? 1 : 0;
+                Check(Grid.GetRow(dialog.TaskbarPreview) == commandRow && Grid.GetRow(dialog.Shortcuts) == commandRow &&
+                    Fits(dialog.DeviceIcon, dialog.DeviceBanner) && Fits(dialog.DeviceIconName, dialog.DeviceBanner) &&
+                    Fits(dialog.TaskbarPreview, dialog.DeviceBanner) && Fits(dialog.TaskbarIcon, dialog.TaskbarPreview) &&
+                    Fits(dialog.Shortcuts, dialog.ShortcutRow), $"The taskbar and shortcut action fit beside or below the text at {width}");
+                Check(Fits(dialog.WindowsOptions, dialog.DeviceActions) && Fits(dialog.UpdateOptions, dialog.DeviceActions) &&
+                    dialog.UpdateOptions.TransformToVisual(dialog.WindowsOptions).TransformPoint(default).Y >= dialog.WindowsOptions.ActualHeight - 1,
+                    $"Windows and updates occupy separate rows at {width}");
+
+                // Cancel on desktop, then confirm in compact mode using only the recording callback.
+                var update = width == 420;
+                Invoke(dialog.Shortcuts);
+                for (int i = 0; i < 80 && !dialog.confirming; i++) await Task.Delay(25);
+                Check(dialog.confirming && dialog.returnTo == dialog.Shortcuts && shortcuts.Count == 0 &&
+                    dialog.ShortcutPrompt.Visibility == Visibility.Visible && dialog.PendingIconName.Text.Contains(graphite) &&
+                    dialog.PendingIcon.Source == dialog.DeviceIcon.Source,
+                    $"Shortcut confirmation previews Graphite before updating at {width}");
+                Invoke((Button)DialogPresentation.Part(dialog, update ? "PrimaryButton" : "CloseButton")!);
+                for (int i = 0; i < 80 && (dialog.confirming || dialog.Shortcuts.FocusState == FocusState.Unfocused); i++) await Task.Delay(25);
+                Check(!dialog.confirming && dialog.Shortcuts.FocusState != FocusState.Unfocused &&
+                    dialog.icons.Value == WindowIcon.Graphite && savedIcon == WindowIcon.Original && dialog.Draft() == draft,
+                    $"Leaving shortcut confirmation restores focus and preserves the unsaved window icon and profile at {width}");
+                if (update)
+                    Check(shortcuts is [WindowIcon.Graphite] && dialog.ShortcutStatus.Visibility == Visibility.Visible &&
+                        dialog.ShortcutStatus.Text == UiStrings.Current[LabelKey.WindowsShortcutUpdated],
+                        "Confirm updates only the selected shortcut icon and announces the result");
+                else Check(shortcuts.Count == 0, "Cancel leaves shortcuts alone");
+            }
+            await ResizeWindow(1070);
         }
 
         async Task CheckCommitAsync()
@@ -256,10 +306,17 @@ public sealed partial class SettingsDialog
 
         async Task CheckDialog(bool apply, bool dismissOutside = false)
         {
+            var shortcuts = new List<WindowIcon>();
+            IReadOnlyList<ShortcutResult> RecordShortcut(WindowIcon icon)
+            {
+                shortcuts.Add(icon);
+                return new[] { ShortcutResult.Updated };
+            }
+
             var dialog = new SettingsDialog(profile.Settings, new WindowsSettingsPicker(window.AppWindow.Id),
                 "Fixture", Visibility.Collapsed, true, default, profile.Tracking, UiStrings.Current[LabelKey.AddonsConfigure],
                 UiStrings.Current[LabelKey.WindowsBackToSignIn],
-                new(savedIcon, false, icon => savedIcon = icon))
+                new(savedIcon, icon => savedIcon = icon, dismissOutside ? null : RecordShortcut))
                 { XamlRoot = host.XamlRoot };
             var opened = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             dialog.Opened += (_, _) => opened.TrySetResult();
@@ -291,12 +348,15 @@ public sealed partial class SettingsDialog
                     await Task.Delay(120);
                     await Pick(dialog.DetailsLayouts, DetailsLayout.Cinematic);
                     await SelectPage(dialog, nameof(DeviceSection), dialog.DevicePage, dialog.icons.Current);
-                    Check(dialog.IconCards.Children.Count == 7 && !dialog.Shortcuts.IsEnabled, "All icons are offered without touching real shortcuts");
-                    await Pick(dialog.IconCards, WindowIcon.Emerald);
+                    Check(dialog.IconCards.Children.Count == 7 && dialog.Shortcuts.IsEnabled != dismissOutside,
+                        "All icons are offered and the shortcut action requires an updater");
                     for (int i = 0; i < 80 && dialog.iconImages.Values.Any(picture => picture.Source == null); i++) await Task.Delay(25);
+                    if (!dismissOutside) await CheckDeviceLayout(dialog, shortcuts);
+                    await Pick(dialog.IconCards, WindowIcon.Emerald);
                     Check(dialog.iconImages.Values.All(picture => picture.Source is Microsoft.UI.Xaml.Media.Imaging.SoftwareBitmapSource) &&
-                        dialog.TaskbarIcon.Source == dialog.iconImages[WindowIcon.Emerald].Source && savedIcon == WindowIcon.Original,
-                        "Taskbar previews the device icon before committing it");
+                        dialog.TaskbarIcon.Source == dialog.iconImages[WindowIcon.Emerald].Source && dialog.DeviceIcon.Source == dialog.TaskbarIcon.Source &&
+                        dialog.ShortcutStatus.Visibility == Visibility.Collapsed && savedIcon == WindowIcon.Original,
+                        "Selecting Emerald refreshes both previews and clears any previous shortcut result without saving");
                     if (dismissOutside)
                     {
                         var card = DialogPresentation.Part(dialog, "BackgroundElement")!;

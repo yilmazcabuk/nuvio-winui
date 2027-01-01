@@ -310,7 +310,7 @@
   <data name="WindowsCloseToTray" xml:space="preserve"><value>关闭时最小化到通知区域</value></data>
   <data name="WindowsTrayHint" xml:space="preserve"><value>关闭窗口后继续播放。右键单击 Nuvio 图标可控制播放或退出。</value></data>
   <data name="WindowsIconHint" xml:space="preserve"><value>保存后窗口图标将更改。请另行使用所选图标更新桌面和开始菜单中对应的快捷方式。</value></data>
-  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>更新现有快捷方式</value></data>
+  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>更新快捷方式</value></data>
   <data name="WindowsProfile" xml:space="preserve"><value>此个人资料</value></data>
   <data name="WindowsDiscordSharing" xml:space="preserve"><value>在 Discord 上分享动态</value></data>
   <data name="WindowsDiscordHint" xml:space="preserve"><value>显示浏览状态、目录中的片名、集数和播放进度。本地文件显示为“Local video”。此电脑上必须运行 Discord。</value></data>
@@ -742,4 +742,10 @@
   <data name="SettingsTransferJson" xml:space="preserve"><value>通过 JSON 传输</value></data>
   <data name="SettingsResetHint" xml:space="preserve"><value>应用前请先检查更改。</value></data>
   <data name="SettingsUnsavedChanges" xml:space="preserve"><value>未保存的更改</value></data>
+  <data name="WindowsShortcuts" xml:space="preserve"><value>快捷方式</value></data>
+  <data name="WindowsShortcutHint" xml:space="preserve"><value>将“%1$s”应用于桌面和开始菜单中的现有快捷方式。</value></data>
+  <data name="WindowsShortcutConfirm" xml:space="preserve"><value>现在更新现有的 Nuvio 快捷方式吗？请在设置中单独保存窗口图标。</value></data>
+  <data name="WindowsOptionsHint" xml:space="preserve"><value>通知区域、动态效果和 Discord</value></data>
+  <data name="WindowsUpdatesHint" xml:space="preserve"><value>更新通道和自动检查</value></data>
+  <data name="WindowsShortcutTargets" xml:space="preserve"><value>桌面和开始菜单</value></data>
 </root>

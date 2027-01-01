@@ -80,7 +80,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         (ContinueWatchingAction.Details, UiStrings.Current[LabelKey.SettingsContinueWatchingClickActionDetails]),
         (ContinueWatchingAction.DetailsForUpcoming, UiStrings.Current[LabelKey.SettingsContinueWatchingClickActionDetailsUpcoming])
     ];
-    private sealed record SectionEntry(string Label, string Glyph)
+    private sealed record SectionEntry(string Label, string Glyph, string? Hint = null)
     {
         public override string ToString() => Label;
     }
@@ -97,6 +97,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
     private ProfileSettings? beforePreview;
     private Button? returnTo;
     private bool confirming;
+    private bool ConfirmingShortcuts => confirming && returnTo == Shortcuts;
     private sealed record SettingsPage(ChoiceButton Link, TextBlock Heading, StackPanel Body, Func<Control> FirstControl);
     private readonly List<SettingsPage> pages = [];
     private bool paired;
@@ -161,7 +162,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         SecondaryAudio.ItemsSource = SecondaryAudioChoices.Labels;
         SecondarySubtitle.ItemsSource = SecondarySubtitleChoices.Labels;
         Populate(opened);
-        RememberSearches.Toggled += (_, _) => UpdateProfileStatus();
+        RememberSearches.Toggled += (_, _) => UpdateDraftStatus();
     }
 
     private static void SetIconLabel(Button button, LabelKey key, string glyph)
@@ -191,7 +192,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         Destination = SettingsDestination.None;
         XamlRoot.Changed += Resize;
         Caption.PropertyChanged += CaptionChanged;
-        SetUpProfileFooter();
+        SetUpSplitFooter();
         Resize(XamlRoot, null);
         ApplySearch(currentSection);
         if (returnTo == null && AppearancePage.Visibility == Visibility.Visible) navigation.Current.Focus(FocusState.Programmatic);
@@ -218,14 +219,14 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         // WinUI reports logical units. Applying the raster scale again would hide the sidebar on high-DPI screens.
         var wide = root.Size.Width >= 960;
         var compact = root.Size.Width < 560;
-        Pane.Width = Math.Clamp(root.Size.Width - 52, 0, confirming ? 480 : 1040);
+        Pane.Width = Math.Clamp(root.Size.Width - 52, 0, ConfirmingShortcuts ? 360 : confirming ? 480 : 1040);
         if (DialogPresentation.Part(this, "BackgroundElement") is { } surface)
             surface.Width = Math.Min(Pane.Width + 36, Math.Max(0, root.Size.Width - 16));
         // The shared dialog host reserves the native caption. Size the form below it, leaving
         // room for the dialog padding and footer even on a short, high-DPI display.
         Pane.MaxHeight = Math.Clamp(root.Size.Height - Caption.Inset.Top - 144, 0, 536);
         Pane.Height = confirming ? double.NaN : Pane.MaxHeight;
-        ArrangeProfileFooter(compact);
+        ArrangeSplitFooter(compact);
         if (confirming) return;
         Sidebar.Visibility = wide ? Visibility.Visible : Visibility.Collapsed;
         foreach (var page in pages) page.Heading.Visibility = Show(wide);
@@ -239,6 +240,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         var contentWidth = formWidth - (compact ? 12 : 30);
         ArrangePreviews(contentWidth);
         ArrangeProfile(contentWidth);
+        ArrangeDevice(contentWidth);
         var twoColumns = formWidth >= 648;
         if (stacked == compact && paired == twoColumns) return;
         stacked = compact;
@@ -255,26 +257,32 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
     {
         ArrangeGrid(ConnectionGroups, paired);
         ArrangeGrid(LanguageChoicesGrid, paired);
-        ArrangeGrid(DeviceActions, stacked == false);
         ArrangeGrid(ProfileActions, stacked == false);
     }
 
     private static void ArrangeGrid(Grid grid, bool twoColumns) => ArrangeGrid(grid, twoColumns ? 2 : 1);
 
-    private static void ArrangeGrid(Grid grid, int maxColumns)
+    private static void ArrangeGrid(Grid grid, int maxColumns, bool centerLastRow = false)
     {
         // Repack only visible controls. Filtered results never reserve an empty column.
         var items = grid.Children.OfType<FrameworkElement>().Where(child => child.Visibility == Visibility.Visible).ToArray();
         var columns = Math.Clamp(items.Length, 1, maxColumns);
         var rows = (items.Length + columns - 1) / columns;
-        while (grid.ColumnDefinitions.Count < columns) grid.ColumnDefinitions.Add(new());
-        while (grid.ColumnDefinitions.Count > columns) grid.ColumnDefinitions.RemoveAt(columns);
+        // Half-width tracks center an incomplete row without changing the size of its buttons.
+        var spare = rows * columns - items.Length;
+        var span = centerLastRow && spare % 2 != 0 ? 2 : 1;
+        var tracks = span * columns;
+        while (grid.ColumnDefinitions.Count < tracks) grid.ColumnDefinitions.Add(new());
+        while (grid.ColumnDefinitions.Count > tracks) grid.ColumnDefinitions.RemoveAt(tracks);
         while (grid.RowDefinitions.Count < rows) grid.RowDefinitions.Add(new() { Height = GridLength.Auto });
         while (grid.RowDefinitions.Count > rows) grid.RowDefinitions.RemoveAt(rows);
         for (var i = 0; i < items.Length; i++)
         {
-            Grid.SetColumn(items[i], i % columns);
-            Grid.SetRow(items[i], i / columns);
+            var row = i / columns;
+            var offset = centerLastRow && row == rows - 1 ? spare * span / 2 : 0;
+            if (centerLastRow) Grid.SetColumnSpan(items[i], span);
+            Grid.SetColumn(items[i], i % columns * span + offset);
+            Grid.SetRow(items[i], row);
         }
     }
 
@@ -319,7 +327,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
             page.Link.SetSelection(active, page.Heading.Text);
             page.Link.Style = (Style)Resources[active ? "SelectedSectionLink" : "SectionLink"];
         }
-        ArrangeProfileFooter(stacked == true);
+        ArrangeSplitFooter(stacked == true);
     }
 
     private void PickSection(object sender, SelectionChangedEventArgs args)
@@ -563,31 +571,39 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
             nameof(UpdateOptions) => SettingsDestination.Updates,
             _ => throw new InvalidOperationException($"Unknown settings destination '{trigger.Name}'")
         };
-        returnTo = trigger;
         // Device dialogs return to this same editor. Leaving it with a draft needs a decision.
         if (Destination is SettingsDestination.Windows or SettingsDestination.Updates || (!IconChanged && Draft() == opened))
         {
+            returnTo = trigger;
             Hide();
             return;
         }
-        confirming = true;
         PendingAction.Text = trigger.Content.ToString();
         PendingProfile.Text = $"{UiStrings.Current[LabelKey.WindowsProfile]} · {WatchingAs.Text}";
+        ShowConfirmation(trigger);
+    }
+
+    private void ShowConfirmation(Button trigger)
+    {
+        confirming = true;
+        returnTo = trigger;
+        ShortcutPrompt.Visibility = Show(ConfirmingShortcuts);
+        DeparturePrompt.Visibility = Show(!ConfirmingShortcuts);
         Sidebar.Visibility = SettingsHeader.Visibility = Preferences.Visibility = Visibility.Collapsed;
         Confirmation.Visibility = Visibility.Visible;
-        PrimaryButtonText = UiStrings.Current[LabelKey.CollectionsEditorSaveChanges];
-        SecondaryButtonText = UiStrings.Current[LabelKey.UsenetRankingDiscard];
+        PrimaryButtonText = UiStrings.Current[ConfirmingShortcuts ? LabelKey.ActionUpdate : LabelKey.CollectionsEditorSaveChanges];
+        SecondaryButtonText = ConfirmingShortcuts ? "" : UiStrings.Current[LabelKey.UsenetRankingDiscard];
         Resize(XamlRoot, null);
         SearchContextChanged?.Invoke();
         DialogPresentation.Part(this, "CloseButton")?.Focus(FocusState.Keyboard);
     }
 
-    private void CancelDestination()
+    private void RestoreEditor()
     {
         Destination = SettingsDestination.None;
         confirming = false;
         Confirmation.Visibility = Visibility.Collapsed;
-        PrimaryButtonText = UiStrings.Current[LabelKey.ActionSave];
+        PrimaryButtonText = UiStrings.Current[Failure.Visibility == Visibility.Visible ? LabelKey.ActionRetry : LabelKey.ActionSave];
         SecondaryButtonText = "";
         SettingsHeader.Visibility = Preferences.Visibility = Visibility.Visible;
         Resize(XamlRoot, null);
@@ -622,6 +638,14 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
     {
         if (lifetime.IsCancellationRequested) return;
         if (saving || transferring) { args.Cancel = true; return; }
+        // Updating existing shortcuts never saves the window icon or the profile draft.
+        if (ConfirmingShortcuts)
+        {
+            args.Cancel = true;
+            RestoreEditor();
+            if (args.Result == ContentDialogResult.Primary) UpdateShortcuts();
+            return;
+        }
         if (args.Result != ContentDialogResult.Primary)
         {
             // Cancel, Escape, Back and light dismiss leave a nested step before leaving Settings.
@@ -629,7 +653,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
             else if (confirming && args.Result != ContentDialogResult.Secondary)
             {
                 args.Cancel = true;
-                CancelDestination();
+                RestoreEditor();
             }
             return;
         }
@@ -651,7 +675,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
             or System.Runtime.InteropServices.COMException)
         {
             args.Cancel = true;
-            if (confirming) CancelDestination();
+            if (confirming) RestoreEditor();
             if (!PreviewingChanges) PrimaryButtonText = UiStrings.Current[LabelKey.ActionRetry];
             Failure.Visibility = Visibility.Visible;
             FormFeedback.Announce(Failure);

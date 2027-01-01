@@ -746,4 +746,10 @@
   <data name="SettingsTransferJson" xml:space="preserve"><value>Transfer prin JSON</value></data>
   <data name="SettingsResetHint" xml:space="preserve"><value>Verifică modificările înainte de a le aplica.</value></data>
   <data name="SettingsUnsavedChanges" xml:space="preserve"><value>Modificări nesalvate</value></data>
+  <data name="WindowsShortcuts" xml:space="preserve"><value>Comenzi rapide</value></data>
+  <data name="WindowsShortcutHint" xml:space="preserve"><value>Folosește „%1$s” pentru comenzile rapide existente pe desktop și în meniul Start.</value></data>
+  <data name="WindowsShortcutConfirm" xml:space="preserve"><value>Actualizezi acum comenzile rapide existente pentru Nuvio? Salvează separat pictograma ferestrei în Setări.</value></data>
+  <data name="WindowsOptionsHint" xml:space="preserve"><value>Zona de notificare, mișcare și Discord</value></data>
+  <data name="WindowsUpdatesHint" xml:space="preserve"><value>Canal de actualizare și verificări automate</value></data>
+  <data name="WindowsShortcutTargets" xml:space="preserve"><value>Desktop și meniul Start</value></data>
 </root>

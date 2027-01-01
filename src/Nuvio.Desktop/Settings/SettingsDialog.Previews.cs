@@ -10,7 +10,8 @@ using global::Windows.Graphics.Imaging;
 
 namespace Nuvio.Desktop.Settings;
 
-internal sealed record AppIconSettings(WindowIcon Current, bool CanUpdateShortcuts, Action<WindowIcon> Save);
+internal sealed record AppIconSettings(WindowIcon Current, Action<WindowIcon> Save,
+    Func<WindowIcon, IReadOnlyList<ShortcutResult>>? UpdateShortcuts = null);
 
 public sealed partial class SettingsDialog
 {
@@ -49,8 +50,16 @@ public sealed partial class SettingsDialog
     private static void MarkChoice(ChoiceButton button, Border check, string label, bool active)
     {
         var resources = App.Current.Resources;
-        button.BorderBrush = (Brush)resources[active ? "Selection" : "FineBorder"];
-        button.Background = (Brush)resources[active ? "SelectionTint" : "FieldSurface"];
+        if (active)
+        {
+            button.BorderBrush = (Brush)resources["Selection"];
+            button.Background = (Brush)resources["SelectionTint"];
+        }
+        else
+        {
+            button.ClearValue(Control.BorderBrushProperty);
+            button.ClearValue(Control.BackgroundProperty);
+        }
         var reveal = active && !button.Selected && button.IsLoaded;
         check.Visibility = Show(active);
         button.SetSelection(active, label);
@@ -125,8 +134,12 @@ public sealed partial class SettingsDialog
         if (appIcons == null) return;
         icons.Changed = icon =>
         {
-            TaskbarIcon.Source = iconImages[icon].Source;
+            PreviewIcon(iconImages[icon].Source);
+            DeviceIconName.Text = PendingIconName.Text = icons.Current.Label;
+            IconHint.Text = ui.Format(LabelKey.WindowsShortcutHint, icons.Current.Label);
+            AutomationProperties.SetName(TaskbarPreview, $"{ui[LabelKey.WindowsTaskbarPreview]} · {icons.Current.Label}");
             ShortcutStatus.Visibility = Visibility.Collapsed;
+            UpdateDraftStatus();
         };
         foreach (var icon in Enum.GetValues<WindowIcon>())
         {
@@ -140,20 +153,50 @@ public sealed partial class SettingsDialog
                 WindowIcon.RoseGold => LabelKey.WindowsAppIconRoseGold,
                 _ => LabelKey.WindowsAppIconOriginal
             }];
-            var picture = new Image { Width = 64, Height = 64, FlowDirection = FlowDirection.LeftToRight };
+            var picture = new Image { Width = 38, Height = 38, FlowDirection = FlowDirection.LeftToRight };
             iconImages.Add(icon, picture);
             picture.Loaded += LoadIcon;
-            AddCard(icons, IconCards, icon, label, picture, 60);
+            AddIconOption(icon, label, picture);
 
             async void LoadIcon(object sender, RoutedEventArgs args)
             {
                 picture.Loaded -= LoadIcon;
                 picture.Source = await IconSourceAsync(icon);
-                if (icons.Value == icon) TaskbarIcon.Source = picture.Source;
+                if (icons.Value == icon) PreviewIcon(picture.Source);
             }
         }
         icons.Select(appIcons.Current);
-        Shortcuts.IsEnabled = appIcons.CanUpdateShortcuts;
+        SetIconLabel(Shortcuts, LabelKey.WindowsUpdateShortcuts, "\uE895");
+        Shortcuts.IsEnabled = appIcons.UpdateShortcuts != null;
+        ToolTipService.SetToolTip(Shortcuts, ui[LabelKey.WindowsIconHint]);
+        AutomationProperties.SetHelpText(Shortcuts, ui[LabelKey.WindowsIconHint]);
+    }
+
+    private void PreviewIcon(ImageSource? source) =>
+        DeviceIcon.Source = TaskbarIcon.Source = PendingIcon.Source = source;
+
+    private void AddIconOption(WindowIcon icon, string label, Image picture)
+    {
+        var check = new Border
+        {
+            Style = (Style)Resources["WatchStyleCheck"], Width = 15, Height = 15,
+            Child = new FontIcon { Glyph = "\uE73E", FontSize = 10, IsTextScaleFactorEnabled = false,
+                Foreground = (Brush)App.Current.Resources["SelectionForeground"] }
+        };
+        var content = new StackPanel
+        {
+            Spacing = 5,
+            Children = { picture, new TextBlock { Text = label, Style = (Style)Resources["StyleName"], FontSize = 12 } }
+        };
+        var button = new ChoiceButton
+        {
+            Name = IconCards.Name + icon, Style = (Style)Resources["IconOption"],
+            VerticalAlignment = VerticalAlignment.Stretch,
+            Content = new Grid { Children = { content, check } }
+        };
+        AutomationProperties.SetAutomationId(button, button.Name);
+        icons.Add(icon, button, check, label);
+        IconCards.Children.Add(button);
     }
 
     private static async Task<ImageSource> IconSourceAsync(WindowIcon icon)
@@ -212,11 +255,7 @@ public sealed partial class SettingsDialog
         ArrangeGrid(DetailsLayouts, columns);
         ArrangeGrid(HomeLayouts, labelWidth >= 332 ? 3 : 1);
         ArrangeGrid(ThemeCards, width >= 600 ? 4 : width >= 420 ? 3 : 2);
-        ArrangeGrid(IconCards, width >= 754 ? 7 : width >= 476 ? 4 : width >= 356 ? 3 : 2);
         var narrow = width < 510;
-        Grid.SetColumn(Shortcuts, narrow ? 0 : 1);
-        Grid.SetRow(Shortcuts, narrow ? 1 : 0);
-        Shortcuts.Margin = new Thickness(0, narrow ? 8 : 0, 0, 0);
         Grid.SetRow(ThemeCards, narrow ? 2 : 1);
         Grid.SetRow(ThemePicker, narrow ? 1 : 0);
         Grid.SetColumn(ThemePicker, narrow ? 0 : 1);
@@ -225,10 +264,18 @@ public sealed partial class SettingsDialog
         ThemePicker.Margin = new Thickness(0, narrow ? 6 : 0, 0, 0);
     }
 
-    private void UpdateShortcuts(object sender, RoutedEventArgs args)
+    private void ConfirmShortcuts(object sender, RoutedEventArgs args)
     {
-        if (appIcons?.CanUpdateShortcuts != true) return;
-        var results = ShortcutIcons.Apply(new(Icon: icons.Value));
+        if (saving || transferring || confirming || PreviewingChanges || appIcons?.UpdateShortcuts == null) return;
+        ShowConfirmation(Shortcuts);
+    }
+
+    private void CancelShortcuts(object sender, RoutedEventArgs args) => RestoreEditor();
+
+    private void UpdateShortcuts()
+    {
+        if (appIcons?.UpdateShortcuts is not { } update) return;
+        var results = update(icons.Value);
         var count = results.Count(status => status == ShortcutResult.Updated);
         var ui = UiStrings.Current;
         ShortcutStatus.Text = count switch

@@ -102,24 +102,25 @@ public sealed partial class SettingsDialog
             FileActions.Visibility = Show(TransferRow.Visibility == Visibility.Visible || ResetButton.Visibility == Visibility.Visible);
             if (appIcons != null)
             {
-                var iconPrefix = $"{DeviceSection.Text} Windows {IconLabel.Text} {TaskbarLabel.Text}";
+                var iconPrefix = $"{DeviceSection.Text} Windows {IconLabel.Text} {ui[LabelKey.WindowsTaskbarPreview]}";
                 var icon = IconCards.Children.OfType<ChoiceButton>().FirstOrDefault(card => Matches($"{iconPrefix} {card.Label}"));
-                var shortcut = Matches($"{DeviceSection.Text} {Shortcuts.Content} {IconHint.Text}");
+                var shortcut = Matches($"{DeviceSection.Text} {ui[LabelKey.WindowsShortcuts]} {Shortcuts.Content} {IconHint.Text} {ui[LabelKey.WindowsIconHint]}");
                 IconPanel.Visibility = Show(icon != null || shortcut);
                 if (icon != null || shortcut) searchTargets.TryAdd(DeviceSection.Name, icon ?? (Button)Shortcuts);
             }
             // Index the destination's labels, never a profile name, identifier or diagnostic message.
-            windowsTarget = FilterDevice(WindowsOptions, "Windows",
+            windowsTarget = FilterDevice(WindowsOptions, "Windows", "\uE8A1", LabelKey.WindowsOptionsHint,
                 ("Tray", LabelKey.WindowsCloseToTray, $"tray {ui[LabelKey.WindowsTrayHint]}"),
                 ("ReduceMotion", LabelKey.SettingsAppearanceReduceMotion, "reduce motion"),
                 ("Discord", LabelKey.WindowsDiscordSharing, ui[LabelKey.WindowsProfile]),
                 ("ApplicationId", LabelKey.WindowsDiscordId, ""),
                 ("ClearReport", LabelKey.WindowsClearReport, ui[LabelKey.WindowsLastError]));
-            updatesTarget = FilterDevice(UpdateOptions, ui[LabelKey.ComposeSettingsRootCheckUpdatesTitle],
+            updatesTarget = FilterDevice(UpdateOptions, ui[LabelKey.ComposeSettingsRootCheckUpdatesTitle], "\uE896", LabelKey.WindowsUpdatesHint,
                 ("Channel", LabelKey.UpdatesChannelTitle,
                     $"{ui[LabelKey.UpdatesChannelStable]} {ui[LabelKey.UpdatesChannelBeta]} {ui[LabelKey.UpdatesChannelAllReleases]}"),
                 ("Automatic", LabelKey.WindowsCheckUpdatesAtLaunch, ""),
                 ("CheckButton", LabelKey.UpdatesTitleStatus, ""));
+            DeviceDivider.Visibility = Show(WindowsOptions.Visibility == Visibility.Visible && UpdateOptions.Visibility == Visibility.Visible);
             DeviceActions.Visibility = Show(WindowsOptions.Visibility == Visibility.Visible || UpdateOptions.Visibility == Visibility.Visible);
         }
 
@@ -139,15 +140,19 @@ public sealed partial class SettingsDialog
         bool Matches(string labels) => words.All(word => CultureInfo.CurrentUICulture.CompareInfo.IndexOf(
             labels, word, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0);
 
-        string? FilterDevice(Button link, string title, params (string Name, LabelKey Label, string Aliases)[] controls)
+        string? FilterDevice(Button link, string title, string glyph, LabelKey hint,
+            params (string Name, LabelKey Label, string Aliases)[] controls)
         {
             var prefix = $"{DeviceSection.Text} {title}";
             var group = Matches(prefix);
             var target = group ? default : controls.FirstOrDefault(control => Matches($"{prefix} {ui[control.Label]}"));
             if (!group && target.Name == null)
                 target = controls.FirstOrDefault(control => Matches($"{prefix} {ui[control.Label]} {control.Aliases}"));
-            link.Content = target.Name == null ? title : $"{title} · {ui[target.Label]}";
-            link.Visibility = Show(group || target.Name != null);
+            var label = target.Name == null ? title : $"{title} · {ui[target.Label]}";
+            link.Content = new SectionEntry(label, glyph, ui[hint]);
+            AutomationProperties.SetName(link, label);
+            AutomationProperties.SetHelpText(link, ui[hint]);
+            link.Visibility = Show(group || target.Name != null || Matches($"{prefix} {ui[hint]}"));
             if (link.Visibility == Visibility.Visible) searchTargets.TryAdd(DeviceSection.Name, link);
             return target.Name;
         }

@@ -255,7 +255,7 @@
   <data name="WindowsCloseToTray" xml:space="preserve"><value>Tutup ke area notifikasi</value></data>
   <data name="WindowsTrayHint" xml:space="preserve"><value>Pemutaran berlanjut saat jendela ditutup. Klik kanan ikon Nuvio untuk mengontrol pemutaran atau keluar.</value></data>
   <data name="WindowsIconHint" xml:space="preserve"><value>Menyimpan akan mengubah ikon jendela. Perbarui pintasan terkait di desktop dan menu Mulai secara terpisah dengan ikon pilihan.</value></data>
-  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>Perbarui pintasan yang ada</value></data>
+  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>Perbarui pintasan</value></data>
   <data name="WindowsProfile" xml:space="preserve"><value>Profil ini</value></data>
   <data name="WindowsDiscordSharing" xml:space="preserve"><value>Bagikan aktivitas di Discord</value></data>
   <data name="WindowsDiscordHint" xml:space="preserve"><value>Menampilkan penelusuran, judul katalog, nomor episode, dan progres pemutaran. File lokal tampil sebagai “Local video”. Discord harus berjalan di PC ini.</value></data>
@@ -742,4 +742,10 @@
   <data name="SettingsTransferJson" xml:space="preserve"><value>Transfer melalui JSON</value></data>
   <data name="SettingsResetHint" xml:space="preserve"><value>Tinjau perubahan sebelum menerapkannya.</value></data>
   <data name="SettingsUnsavedChanges" xml:space="preserve"><value>Perubahan belum disimpan</value></data>
+  <data name="WindowsShortcuts" xml:space="preserve"><value>Pintasan</value></data>
+  <data name="WindowsShortcutHint" xml:space="preserve"><value>Gunakan %1$s untuk pintasan yang ada di desktop dan menu Mulai.</value></data>
+  <data name="WindowsShortcutConfirm" xml:space="preserve"><value>Perbarui pintasan Nuvio yang ada sekarang? Simpan ikon jendela secara terpisah di Pengaturan.</value></data>
+  <data name="WindowsOptionsHint" xml:space="preserve"><value>Area notifikasi, gerakan, dan Discord</value></data>
+  <data name="WindowsUpdatesHint" xml:space="preserve"><value>Saluran pembaruan dan pemeriksaan otomatis</value></data>
+  <data name="WindowsShortcutTargets" xml:space="preserve"><value>Desktop dan menu Mulai</value></data>
 </root>

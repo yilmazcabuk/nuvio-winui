@@ -341,7 +341,7 @@
   <data name="WindowsCloseToTray" xml:space="preserve"><value>Fechar para a área de notificação</value></data>
   <data name="WindowsTrayHint" xml:space="preserve"><value>A reprodução continua ao fechar a janela. Clique com o botão direito no ícone do Nuvio para controlar a reprodução ou sair.</value></data>
   <data name="WindowsIconHint" xml:space="preserve"><value>Salvar altera o ícone da janela. Atualize separadamente os atalhos correspondentes da área de trabalho e do menu Iniciar com o ícone escolhido.</value></data>
-  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>Atualizar atalhos existentes</value></data>
+  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>Atualizar atalhos</value></data>
   <data name="WindowsProfile" xml:space="preserve"><value>Este perfil</value></data>
   <data name="WindowsDiscordSharing" xml:space="preserve"><value>Compartilhar atividade no Discord</value></data>
   <data name="WindowsDiscordHint" xml:space="preserve"><value>Mostra a navegação, títulos do catálogo, números dos episódios e progresso da reprodução. Arquivos locais aparecem como “Local video”. O Discord precisa estar aberto neste computador.</value></data>
@@ -746,4 +746,10 @@
   <data name="SettingsTransferJson" xml:space="preserve"><value>Transferir via JSON</value></data>
   <data name="SettingsResetHint" xml:space="preserve"><value>Revise as alterações antes de aplicá-las.</value></data>
   <data name="SettingsUnsavedChanges" xml:space="preserve"><value>Alterações não salvas</value></data>
+  <data name="WindowsShortcuts" xml:space="preserve"><value>Atalhos</value></data>
+  <data name="WindowsShortcutHint" xml:space="preserve"><value>Use “%1$s” nos atalhos existentes da área de trabalho e do menu Iniciar.</value></data>
+  <data name="WindowsShortcutConfirm" xml:space="preserve"><value>Atualizar os atalhos existentes do Nuvio agora? Salve o ícone da janela separadamente nas configurações.</value></data>
+  <data name="WindowsOptionsHint" xml:space="preserve"><value>Área de notificação, movimento e Discord</value></data>
+  <data name="WindowsUpdatesHint" xml:space="preserve"><value>Canal de atualizações e verificações automáticas</value></data>
+  <data name="WindowsShortcutTargets" xml:space="preserve"><value>Área de trabalho e menu Iniciar</value></data>
 </root>

@@ -746,4 +746,10 @@
   <data name="SettingsTransferJson" xml:space="preserve"><value>Prenos cez JSON</value></data>
   <data name="SettingsResetHint" xml:space="preserve"><value>Pred použitím zmeny skontrolujte.</value></data>
   <data name="SettingsUnsavedChanges" xml:space="preserve"><value>Neuložené zmeny</value></data>
+  <data name="WindowsShortcuts" xml:space="preserve"><value>Odkazy</value></data>
+  <data name="WindowsShortcutHint" xml:space="preserve"><value>Pre existujúce odkazy na pracovnej ploche a v ponuke Štart použite ikonu „%1$s“.</value></data>
+  <data name="WindowsShortcutConfirm" xml:space="preserve"><value>Aktualizovať existujúce odkazy na Nuvio teraz? Ikonu okna uložte samostatne v nastaveniach.</value></data>
+  <data name="WindowsOptionsHint" xml:space="preserve"><value>Oblasť oznámení, pohyb a Discord</value></data>
+  <data name="WindowsUpdatesHint" xml:space="preserve"><value>Kanál aktualizácií a automatické kontroly</value></data>
+  <data name="WindowsShortcutTargets" xml:space="preserve"><value>Pracovná plocha a ponuka Štart</value></data>
 </root>

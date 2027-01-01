@@ -20,6 +20,7 @@ Switch between Featured and Playback to try the split controls. Choose a profile
 | Navigation | [Top bar](reference/winui/navigation-top.png) · [Side rail](reference/winui/navigation-side.png) | [Icon tabs](reference/winui/library-filters-compact.png) |
 | Settings | [Sidebar](reference/winui/settings-sections.png) | [Section picker](reference/winui/settings-sections-compact.png) |
 | Profile settings | [Inline controls](reference/winui/settings-profile.png) | [Stacked controls](reference/winui/settings-profile-compact.png) |
+| On this PC | [Icon strip](reference/winui/settings-pc.png) | [Wrapped choices](reference/winui/settings-pc-compact.png) |
 | Library | [Filter labels](reference/winui/library-filters.png) | [Filter markers](reference/winui/library-filters-compact.png) |
 
 ## Split controls
@@ -31,7 +32,8 @@ Arrange commands in small groups with a single purpose. On Home, the brand ancho
 - Use `SplitTabButton` and `SplitSelectedTabButton` for alternatives. `ChoiceButton.SetFilterPill` sets both the style and the accessible selection state for text filters. Navigation animates a single selection background between destinations.
 - On Home, give Play or Resume the featured artwork accent and its contrasting ink. Use the profile accent on other pages. For the filled play icon, use the `PlaySymbol` template on an 18 × 18 `ContentControl`. Keep Save, Details and other secondary actions in a separate group. Preserve the selected tab and primary action when labels collapse or tools move into an overflow menu.
 - In [Profile settings](../src/Nuvio.Desktop/Settings/SettingsDialog.xaml), place account actions beside the profile name and pair Import and Export in one pill. On narrow screens, move each group below its label and keep the two file actions side by side. Give Restore defaults a separate full-width row that opens the settings review.
-- Keep Cancel and Save at the trailing edge of the Profile footer. Show the unsaved changes indicator only while the draft differs from the saved settings. Review and confirmation steps use the shared dialog footer.
+- In **On this PC**, preview the selected icon in both the banner and the taskbar. Keep the checkmark visible and center the last row when the icon strip wraps. **Save** applies the window icon. [Update shortcuts](reference/winui/settings-shortcuts.png) asks for confirmation before changing matching Desktop and Start menu shortcuts. Keep the Settings draft open and return focus to the shortcut button.
+- Keep Cancel and Save at the trailing edge of the [shared footer](../src/Nuvio.Desktop/Settings/SettingsDialog.SplitControls.cs) on Profile and On this PC. Show the unsaved changes indicator only while the draft differs from the saved settings. Review and confirmation steps use the shared dialog footer.
 - Let pages, forms and long lists scroll independently of command groups. Use `PanelCorner` for reading surfaces and `MediaCorner` for artwork.
 
 This example groups the Calendar actions. The surrounding grid keeps its page heading independent of the width of either button.

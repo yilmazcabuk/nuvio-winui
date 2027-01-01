@@ -60,14 +60,14 @@ public sealed partial class MainWindow
                 ApplyWindowPreferences(choices);
                 return choices.CloseToTray && tray?.Installed != true
                     ? UiStrings.Current[LabelKey.WindowsTrayUnavailable] : null;
-            }), () => new(preferences.Load(directory).Icon, !sandbox, icon =>
+            }), () => new(preferences.Load(directory).Icon, icon =>
             {
                 if (active != browser || lifetime.IsCancellationRequested) return;
                 // Keep device changes made through the Windows subdialog while Settings was open.
                 var choices = preferences.Load(directory) with { Icon = icon };
                 preferences.Save(directory, choices);
                 ApplyWindowPreferences(choices);
-            }));
+            }, sandbox ? null : icon => ShortcutIcons.Apply(new(Icon: icon))));
         ChangeSharing(preferences.Load(directory).DiscordApplicationId);
     }
 

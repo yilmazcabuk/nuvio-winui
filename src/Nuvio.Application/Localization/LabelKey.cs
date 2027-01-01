@@ -740,4 +740,10 @@ public enum LabelKey
     SettingsTransferJson,
     SettingsResetHint,
     SettingsUnsavedChanges,
+    WindowsShortcuts,
+    WindowsShortcutHint,
+    WindowsShortcutConfirm,
+    WindowsOptionsHint,
+    WindowsUpdatesHint,
+    WindowsShortcutTargets,
 }

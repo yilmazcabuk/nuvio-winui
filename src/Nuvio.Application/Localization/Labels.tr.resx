@@ -348,7 +348,7 @@
   <data name="WindowsCloseToTray" xml:space="preserve"><value>Kapatınca bildirim alanına küçült</value></data>
   <data name="WindowsTrayHint" xml:space="preserve"><value>Pencereyi kapattığınızda oynatma devam eder. Oynatmayı yönetmek veya çıkmak için Nuvio simgesine sağ tıklayın.</value></data>
   <data name="WindowsIconHint" xml:space="preserve"><value>Kaydet düğmesi pencere simgesini değiştirir. Masaüstü ve Başlat menüsündeki ilgili kısayolları seçili simgeyle ayrıca güncelleyin.</value></data>
-  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>Mevcut kısayolları güncelle</value></data>
+  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>Kısayolları güncelle</value></data>
   <data name="WindowsProfile" xml:space="preserve"><value>Bu profil</value></data>
   <data name="WindowsDiscordSharing" xml:space="preserve"><value>Etkinliği Discord’da paylaş</value></data>
   <data name="WindowsDiscordHint" xml:space="preserve"><value>Gezinme durumunu, katalog başlıklarını, bölüm numaralarını ve oynatma ilerlemesini gösterir. Yerel dosyalar “Local video” olarak görünür. Discord bu bilgisayarda çalışıyor olmalıdır.</value></data>
@@ -744,4 +744,10 @@
   <data name="SettingsTransferJson" xml:space="preserve"><value>JSON ile aktarım</value></data>
   <data name="SettingsResetHint" xml:space="preserve"><value>Değişiklikleri uygulamadan önce gözden geçirin.</value></data>
   <data name="SettingsUnsavedChanges" xml:space="preserve"><value>Kaydedilmemiş değişiklikler</value></data>
+  <data name="WindowsShortcuts" xml:space="preserve"><value>Kısayollar</value></data>
+  <data name="WindowsShortcutHint" xml:space="preserve"><value>Masaüstündeki ve Başlat menüsündeki mevcut kısayollar için “%1$s” simgesini kullanın.</value></data>
+  <data name="WindowsShortcutConfirm" xml:space="preserve"><value>Mevcut Nuvio kısayolları şimdi güncellensin mi? Pencere simgesini Ayarlar’da ayrıca kaydedin.</value></data>
+  <data name="WindowsOptionsHint" xml:space="preserve"><value>Bildirim alanı, hareket ve Discord</value></data>
+  <data name="WindowsUpdatesHint" xml:space="preserve"><value>Güncelleme kanalı ve otomatik denetimler</value></data>
+  <data name="WindowsShortcutTargets" xml:space="preserve"><value>Masaüstü ve Başlat menüsü</value></data>
 </root>

@@ -303,7 +303,7 @@
   <data name="WindowsCloseToTray" xml:space="preserve"><value>Згортати в область сповіщень</value></data>
   <data name="WindowsTrayHint" xml:space="preserve"><value>Відтворення триватиме після закриття вікна. Клацніть правою кнопкою миші піктограму Nuvio, щоб керувати відтворенням або вийти.</value></data>
   <data name="WindowsIconHint" xml:space="preserve"><value>Після збереження зміниться піктограма вікна. Окремо оновіть відповідні ярлики на робочому столі й у меню «Пуск», застосувавши вибрану піктограму.</value></data>
-  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>Оновити наявні ярлики</value></data>
+  <data name="WindowsUpdateShortcuts" xml:space="preserve"><value>Оновити ярлики</value></data>
   <data name="WindowsProfile" xml:space="preserve"><value>Цей профіль</value></data>
   <data name="WindowsDiscordSharing" xml:space="preserve"><value>Ділитися активністю в Discord</value></data>
   <data name="WindowsDiscordHint" xml:space="preserve"><value>Показує перегляд каталогу, назви, номери епізодів і перебіг відтворення. Локальні файли відображаються як «Local video». На цьому комп’ютері має працювати Discord.</value></data>
@@ -748,4 +748,10 @@
   <data name="SettingsTransferJson" xml:space="preserve"><value>Перенесення через JSON</value></data>
   <data name="SettingsResetHint" xml:space="preserve"><value>Перевірте зміни перед застосуванням.</value></data>
   <data name="SettingsUnsavedChanges" xml:space="preserve"><value>Незбережені зміни</value></data>
+  <data name="WindowsShortcuts" xml:space="preserve"><value>Ярлики</value></data>
+  <data name="WindowsShortcutHint" xml:space="preserve"><value>Застосуйте піктограму «%1$s» до наявних ярликів на робочому столі й у меню «Пуск».</value></data>
+  <data name="WindowsShortcutConfirm" xml:space="preserve"><value>Оновити наявні ярлики Nuvio зараз? Збережіть піктограму вікна окремо в налаштуваннях.</value></data>
+  <data name="WindowsOptionsHint" xml:space="preserve"><value>Область сповіщень, рух і Discord</value></data>
+  <data name="WindowsUpdatesHint" xml:space="preserve"><value>Канал оновлень і автоматичні перевірки</value></data>
+  <data name="WindowsShortcutTargets" xml:space="preserve"><value>Робочий стіл і меню «Пуск»</value></data>
 </root>
