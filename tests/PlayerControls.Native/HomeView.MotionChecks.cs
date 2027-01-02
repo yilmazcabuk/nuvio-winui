@@ -58,7 +58,7 @@ public sealed partial class HomeView
             model.BeginProfileLoad();
             Check(model.RefreshingTitles && !model.WaitingForTitles && model.Empty == Visibility.Collapsed &&
                 home.PlayFeature.Background == Brush("CinematicAccent") && home.PlayFeature.Foreground == Brush("CinematicInk") &&
-                home.FeatureTools.Background == Brush("SplitGlass") && home.ViewDetails.Visibility == Visibility.Visible,
+                home.FeatureTools.Background == Brush("ArtworkGlass") && home.ViewDetails.Visibility == Visibility.Visible,
                 "Cached titles retain the primary playback action and the secondary control group");
             model.EndProfileLoad(false);
             home.SelectFeatured(1);
@@ -260,6 +260,51 @@ public sealed partial class HomeView
             wide.UpdateLayout();
             Check(image.SourcePath == posterUrl && !image.Obscure && series.EpisodeTitle == "Return",
                 "Wide keeps the series poster when the episode title and still arrive");
+            var regular = model.Layout.Size;
+            var episodeProgress = Domain.Playback.PlaybackProgress.Capture(
+                new(1, "series", "scaled-episode", "Eclipse", 1, 2), 9 * 60_000, 47 * 60_000, false, 1);
+            var scaledEpisode = new ContinuationCard(new(fixtures[^1] with { Name = "Eclipse" }, null, episodeProgress),
+                model.Layout, model.Settings.Current);
+            scaledEpisode.ShowResumeArtwork(new("scaled-episode", 1, 2, "The last night of the winter expedition"));
+            wide.DataContext = scaledEpisode;
+            var copy = (Grid)wide.Children[1];
+            var titleLine = (TextBlock)((Grid)copy.Children[0]).Children[0];
+            var episodeLines = (StackPanel)copy.Children[1];
+            var timeLeft = (TextBlock)wide.FindName("RemainingTime");
+            var bar = (ProgressBar)wide.FindName("Checkpoint");
+            foreach (var width in new[] { 420, 810, 1200, 1500 })
+            {
+                model.Layout.Resize(width, 1);
+                var baseline = model.Layout.Size;
+                model.Layout.Resize(width, 2);
+                var scaled = model.Layout.Size;
+                Check(scaled.Width == baseline.Width && scaled.Height > baseline.Height + 50 &&
+                    scaled.PosterTitleHeight > baseline.PosterTitleHeight && !model.Layout.Resize(width + 1, 2),
+                    $"200% text expands Wide and Poster rows once at {width} without widening them");
+                // Exercise the actual template without changing the user's Windows text settings.
+                static void DoubleSize(TextBlock block, double size)
+                {
+                    block.IsTextScaleFactorEnabled = false;
+                    block.FontSize = size * 2;
+                }
+                DoubleSize(titleLine, scaled.Title);
+                foreach (var line in episodeLines.Children.Cast<TextBlock>()) DoubleSize(line, scaled.Metadata);
+                DoubleSize(timeLeft, scaled.ProgressLabel);
+                wide.UpdateLayout();
+                var episodeTitle = (TextBlock)episodeLines.Children[1];
+                double Top(FrameworkElement element) => element.TransformToVisual(wide).TransformPoint(default).Y;
+                var sample = new RenderTargetBitmap();
+                await sample.RenderAsync(wide);
+                await Integration.UpdatesDialog.SaveImage(sample, Path.Combine(AppContext.BaseDirectory, $"wide-200-{width}.png"));
+                Check(episodeTitle.IsTextTrimmed && episodeTitle.ActualHeight > 0 && timeLeft.Text == "38m left" &&
+                    Top(episodeTitle) + episodeTitle.ActualHeight <= Top(bar) + 1 &&
+                    Top(bar) + bar.ActualHeight <= Top(timeLeft) && !timeLeft.IsTextTrimmed &&
+                    Top(timeLeft) + timeLeft.ActualHeight <= wide.ActualHeight && Control.GetIsTemplateFocusTarget(wide),
+                    $"Wide at 200% and {width} separates the episode, progress and remaining time within {wide.ActualHeight:0.#} units");
+            }
+            model.Layout.Resize(home.Front.ActualWidth - (home.UsesSidebar ? SidebarWidth : 0),
+                DesktopMotion.SystemSettings.TextScaleFactor);
+            Check(model.Layout.Size == regular, "The original card metrics return after the text scale changes");
             root.Children.Remove(wide);
 
             var progress = new ProgressBar { Minimum = 0, Maximum = 100 };

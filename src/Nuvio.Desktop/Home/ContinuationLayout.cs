@@ -47,17 +47,24 @@ internal sealed class ContinuationLayout : ObservableObject
             // Measure once per breakpoint and scale. Reserve both episode lines even
             // before metadata arrives so the shelf doesn't jump when it fills in.
             var sample = new TextBlock { Text = "Ag", IsTextScaleFactorEnabled = false };
+            var systemFace = sample.FontFamily;
+            var unconstrained = new global::Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity);
             double Line(double points, string face = "BodyFace")
             {
-                sample.FontFamily = (FontFamily)App.Current.Resources[face];
                 sample.FontSize = points * textScale;
-                sample.Measure(new(double.PositiveInfinity, double.PositiveInfinity));
-                return Math.Ceiling(sample.DesiredSize.Height);
+                // A fallback glyph can be taller than the bundled face. Reserve
+                // the larger line box and round each line before summing them.
+                sample.FontFamily = systemFace;
+                sample.Measure(unconstrained);
+                var fallback = sample.DesiredSize.Height;
+                sample.FontFamily = (FontFamily)App.Current.Resources[face];
+                sample.Measure(unconstrained);
+                return Math.Ceiling(Math.Max(fallback, sample.DesiredSize.Height));
             }
 
             var title = Math.Max(Line(layout.Title, "DisplayFace"), Line(12, "StrongFace") + 4);
             var text = title + 2 * Line(layout.Metadata) + Line(layout.ProgressLabel);
-            var gaps = 2 * layout.Pad + 2 + 6 + 3 + 4;
+            var gaps = 2 * layout.Pad + 2 + 6 + 3 + 4 + 4; // border, metadata, lines, progress and bottom clearance
             layout = layout with
             {
                 Height = Math.Max(layout.Height, text + gaps + layout.Progress),

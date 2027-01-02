@@ -207,14 +207,15 @@
                                    Foreground="{StaticResource SecondaryText}" TextTrimming="CharacterEllipsis"/>
                         <TextBlock Visibility="{Binding HasEpisodeTitle}" Text="{Binding EpisodeTitle}"
                                    FontSize="{Binding Layout.Size.Metadata}" Foreground="{StaticResource SecondaryText}"
-                                   TextTrimming="CharacterEllipsis"/>
+                                   TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{Binding EpisodeTitle}"/>
                     </StackPanel>
                     <StackPanel Grid.Row="2" Spacing="4" Visibility="{Binding HasProgress}">
                         <ProgressBar x:Name="Checkpoint" Style="{StaticResource MediaProgress}" Template="{StaticResource ContinuationProgress}"
                                      Height="{Binding Layout.Size.Progress}" Value="{Binding Percent}"
                                      Loaded="ShowProgress" DataContextChanged="RebindProgress" Unloaded="HideProgress"/>
                         <TextBlock x:Name="RemainingTime" Text="{Binding Badge}" FontSize="{Binding Layout.Size.ProgressLabel}"
-                                   Foreground="{StaticResource SecondaryText}" TextTrimming="CharacterEllipsis"/>
+                                   Foreground="{StaticResource SecondaryText}" TextTrimming="CharacterEllipsis"
+                                   ToolTipService.ToolTip="{Binding Badge}"/>
                     </StackPanel>
                 </Grid>
             </Grid>
