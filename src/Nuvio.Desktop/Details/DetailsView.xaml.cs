@@ -22,6 +22,8 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
 {
     private readonly bool _local;
     private readonly bool editable;
+    private readonly bool syncHistory;
+    private LibraryEntry? historyUndo;
     private readonly SolidColorBrush scrim = (SolidColorBrush)App.Current.Resources["BackdropScrim"];
     private long colorCallback;
     private int backdropVersion;
@@ -37,16 +39,18 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
     public event EventHandler? SourcesRequested;
     public event EventHandler? SaveRequested;
     public event Action<bool>? WatchedRequested;
-    public event Action<bool>? HiddenRequested;
+    internal event Action<LibraryEntry, bool>? HiddenRequested;
     internal LibraryEntry Entry { get; private set; }
     internal ImageSource? TitleLogo => scrim.Color.A == 0 ? TitleArtwork.Picture : null;
     internal event Action<ImageSource?>? TitleLogoChanged;
 
-    internal DetailsView(LibraryEntry entry, bool editable, DetailService? service = null, ProfileSettings? preferences = null)
+    internal DetailsView(LibraryEntry entry, bool editable, DetailService? service = null, ProfileSettings? preferences = null,
+        bool syncHistory = false)
     {
         InitializeComponent();
         Entry = entry;
         this.editable = editable;
+        this.syncHistory = syncHistory;
         _local = entry.File != null;
         Backdrop.VideoPath = entry.File?.Path;
         this.service = service;
@@ -148,6 +152,12 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         var focused = IsLoaded ? FocusManager.GetFocusedElement(XamlRoot) as Button : null;
         var focusState = focused?.FocusState ?? FocusState.Unfocused;
         var hadActionFocus = focused != null && availableActions.Contains(focused);
+        if (Entry.Progress != entry.Progress)
+        {
+            historyUndo = null;
+            HistoryFeedback.Visibility = Visibility.Collapsed;
+            HistoryStatus.Text = "";
+        }
         Entry = entry;
         Metadata.Text = metadata;
         var labels = new PlaybackLabels(entry);
@@ -161,7 +171,8 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         HistoryIcon.Glyph = IsHidden ? "\uE7B3" : "\uED1A";
         SaveIcon.Template = MediaSymbols.Library(entry.InLibrary);
         SetAction(Watched, WatchIcon, entry.WasWatched, LabelKey.HeroMarkWatched, LabelKey.HeroMarkUnwatched);
-        SetAction(History, HistoryIcon, IsHidden, LabelKey.WindowsHideHistory, LabelKey.WindowsRestoreHistory);
+        SetAction(History, HistoryIcon, IsHidden,
+            SyncsProgress(entry) ? LabelKey.WindowsHideSyncedHistory : LabelKey.WindowsHideHistory, LabelKey.WindowsRestoreHistory);
         SetAction(Save, SaveIcon, entry.InLibrary, LabelKey.HeroAddToLibrary, LabelKey.HeroRemoveFromLibrary);
         AutomationProperties.SetItemStatus(Save, entry.InLibrary ? UiStrings.Current[LabelKey.ActionSaved] : "");
         SaveText.Text = UiStrings.Current[entry.InLibrary ? LabelKey.ActionSaved : LabelKey.HeroAddToLibrary];
@@ -396,7 +407,30 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
     private void ToggleSaved(object sender, RoutedEventArgs args) => SaveRequested?.Invoke(this, EventArgs.Empty);
     private void ToggleWatched(object sender, RoutedEventArgs args) => WatchedRequested?.Invoke(!Entry.WasWatched);
     private bool IsHidden => Entry.HasNextUp ? Entry.NextUpHidden : Entry.Progress?.HistoryOnly == true;
-    private void ToggleHistory(object sender, RoutedEventArgs args) => HiddenRequested?.Invoke(!IsHidden);
+    private bool SyncsProgress(LibraryEntry entry) =>
+        syncHistory && !entry.HasNextUp && entry.File == null && entry.Progress?.Session.IsCatalog == true;
+
+    private void ToggleHistory(object sender, RoutedEventArgs args) => HiddenRequested?.Invoke(Entry, !IsHidden);
+
+    internal void ShowHistoryFeedback(LibraryEntry target, bool hidden)
+    {
+        if (!SyncsProgress(target) || Entry.Progress?.HistoryOnly != hidden ||
+            Entry.Progress.Session != target.Progress?.Session) return;
+
+        // A freshly resolved Next Up suggestion can replace the history action.
+        // Undo always addresses the checkpoint the user just hid.
+        historyUndo = hidden ? target : null;
+        HistoryStatus.Text = UiStrings.Current[hidden ? LabelKey.WindowsSyncedHistoryHidden : LabelKey.WindowsSyncedHistoryRestored];
+        UndoHistory.Visibility = Show(hidden);
+        HistoryFeedback.Visibility = Visibility.Visible;
+        HistoryFeedback.StartBringIntoView();
+        FormFeedback.Announce(HistoryStatus);
+    }
+
+    private void RestoreHistory(object sender, RoutedEventArgs args)
+    {
+        if (historyUndo != null) HiddenRequested?.Invoke(historyUndo, false);
+    }
 
     private void SetAction(Button button, FrameworkElement icon, bool active, LabelKey label, LabelKey activeLabel)
     {

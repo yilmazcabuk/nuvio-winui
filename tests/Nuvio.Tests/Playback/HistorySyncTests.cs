@@ -84,6 +84,22 @@ public sealed class HistorySyncTests : IDisposable
             => throw new InvalidOperationException();
     }
 
+    [Fact]
+    public async Task UndoBeforeTheNextSyncKeepsBothClientsAtTheSameCheckpoint()
+    {
+        await Play("A").RecordAsync(Episode, 17000, 180000);
+        await Sync("A").SyncAsync();
+        await Sync("B").SyncAsync();
+        await Play("B").SetHiddenAsync(Episode, true);
+        Assert.Equal(0, await Play("B").ResumeAsync(Episode, 0));
+        await Play("B").SetHiddenAsync(Episode, false);
+        await Sync("B").SyncAsync();
+        await Sync("A").SyncAsync();
+        Assert.Equal(17000, Assert.Single(server.Progress.Values).Position);
+        Assert.Equal(17000, await Play("A").ResumeAsync(Episode, 0));
+        Assert.Equal(17000, await Play("B").ResumeAsync(Episode, 0));
+    }
+
     [Theory]
     [InlineData("A")]
     [InlineData("B")]

@@ -266,7 +266,8 @@ internal sealed partial class ProfileBrowser
 
     private DetailsView CreateDetails(LibraryEntry entry)
     {
-        var details = new DetailsView(entry, model.CanEdit(entry), profile.Details, profile.Settings.Current);
+        var details = new DetailsView(entry, model.CanEdit(entry), profile.Details, profile.Settings.Current,
+            syncHistory: profile.Sync != null);
         details.BackdropAccentChanged += () =>
         {
             if (!cancelled && CurrentPage == details)
@@ -295,16 +296,20 @@ internal sealed partial class ProfileBrowser
         details.BackRequested += (_, _) => GoBack();
         details.WatchedRequested += watched => RunAsync(() => EditHistoryAsync(details,
             profile.Library.MarkWatchedAsync(details.Entry, null, watched, model.Lifetime)));
-        details.HiddenRequested += hidden => RunAsync(async () =>
+        details.HiddenRequested += (target, hidden) => RunAsync(async () =>
         {
-            if (details.Entry.HasNextUp && details.Entry.Completion is { } seed)
+            if (target.HasNextUp && target.Completion is { } seed)
             {
                 await profile.Settings.SetNextUpHiddenAsync(seed.Key, hidden, model.Lifetime);
                 if (cancelled) return;
                 model.RefreshNextUp();
                 model.RequestSync(ProfileResources.Preferences);
             }
-            else await EditHistoryAsync(details, profile.Library.SetHiddenAsync(details.Entry, hidden, model.Lifetime));
+            else
+            {
+                await EditHistoryAsync(details, profile.Library.SetHiddenAsync(target, hidden, model.Lifetime));
+                if (!cancelled && CurrentPage == details) details.ShowHistoryFeedback(target, hidden);
+            }
         });
         if (entry.File is { } video)
         {

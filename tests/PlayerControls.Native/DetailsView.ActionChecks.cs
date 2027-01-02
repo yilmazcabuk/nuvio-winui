@@ -44,6 +44,17 @@ public sealed partial class DetailsView
         check(source.Requests == 3 && view.Heading.Text == "Recovered" && view.People.Children.Count == 1 &&
             view.RetryDetails.Visibility == Visibility.Collapsed && view.Status.Visibility == Visibility.Collapsed,
             "Trying again restores the credits and clears the error action");
+
+        var session = new PlaybackSession(1, "show", "episode", "Series", 1, 1) { IsCatalog = true };
+        var show = BrowseLibrary.Project([], [new(session, "episode", 150000, 150000, 1, true)],
+            [new("show", "series", "Series")]).Single();
+        var next = await new NextUpResolver(catalog, TimeProvider.System)
+            .ResolveAsync([show], [show.Completion!.Key], default).SingleAsync();
+        var suggestion = new DetailsView(next, false, syncHistory: true);
+        suggestion.ShowHistoryFeedback(next, false);
+        check(next.NextUpHidden && suggestion.HistoryFeedback.Visibility == Visibility.Collapsed &&
+            AutomationProperties.GetName(suggestion.History) == UiStrings.Current[LabelKey.WindowsRestoreHistory],
+            "Restoring a Next Up preference never announces a synced progress edit");
     }
 
     private bool HasDirectAction(Button button, LabelKey label) =>
@@ -55,9 +66,9 @@ public sealed partial class DetailsView
 
     private static async Task CheckDirectActionsAsync(Window window, LibraryEntry hidden, Action<bool, string> check)
     {
-        async Task<DetailsView> Mount(LibraryEntry entry, bool editable = false)
+        async Task<DetailsView> Mount(LibraryEntry entry, bool editable = false, bool syncHistory = false)
         {
-            var page = new DetailsView(entry, editable) { Width = 400, Height = 640 };
+            var page = new DetailsView(entry, editable, syncHistory: syncHistory) { Width = 400, Height = 640 };
             window.Content = new Grid { Children = { page } };
             for (var i = 0; i < 100 && !page.IsLoaded; i++) await Task.Delay(25);
             page.UpdateLayout();
@@ -103,6 +114,45 @@ public sealed partial class DetailsView
             ReferenceEquals(resume.WatchIcon.Template, App.Current.Resources["WatchedSymbol"]) &&
             ReferenceEquals(resume.SaveIcon.Template, App.Current.Resources["SavedSymbol"]),
             "Marking a saved movie watched fills the eye and preserves the bookmark");
+
+        var checkpoint = PlaybackProgress.Capture(session with { IsCatalog = true }, 15000, 150000, false, 1)!;
+        var alias = title with { Name = "Another name" };
+        var card = new Home.TitleCard(LibraryQuery.CatalogPage([new(title, null, checkpoint)], [alias]).Single());
+        var synced = await Mount(card.Entry, syncHistory: true);
+        check(card.HasProgress == Visibility.Visible && synced.Entry.CanResume && synced.Heading.Text == card.Name &&
+            synced.HasDirectAction(synced.History, LabelKey.WindowsHideSyncedHistory),
+            "A paged alias shows saved progress and Details explains the effect of hiding it on synced devices");
+        var edits = new List<(LibraryEntry Entry, bool Hidden)>();
+        synced.HiddenRequested += (target, hide) =>
+        {
+            edits.Add((target, hide));
+            synced.UpdateEntry(target with { Progress = synced.Entry.Progress!.SetHidden(hide) });
+            synced.ShowHistoryFeedback(target, hide);
+        };
+        async Task InvokeHistory(Button button, int count)
+        {
+            ((IInvokeProvider)new ButtonAutomationPeer(button).GetPattern(PatternInterface.Invoke)).Invoke();
+            for (var i = 0; i < 80 && edits.Count < count; i++) await Task.Delay(25);
+            synced.UpdateLayout();
+        }
+        await InvokeHistory(synced.History, 1);
+        check(edits is [(_, true)] && synced.HasDirectAction(synced.History, LabelKey.WindowsRestoreHistory) &&
+            synced.HistoryFeedback.Visibility == Visibility.Visible && synced.UndoHistory.ActualWidth > 0 &&
+            synced.HistoryStatus.Text == UiStrings.Current[LabelKey.WindowsSyncedHistoryHidden] &&
+            AutomationProperties.GetLiveSetting(synced.HistoryStatus) == AutomationLiveSetting.Polite,
+            "Hiding synced progress offers Undo immediately, announces the scope and keeps Restore");
+        await InvokeHistory(synced.UndoHistory, 2);
+        check(edits is [(_, true), (_, false)] && ReferenceEquals(edits[0].Entry, edits[1].Entry) &&
+            synced.Entry.Progress?.ResumePosition(0) == 15000 && synced.UndoHistory.Visibility == Visibility.Collapsed &&
+            synced.HistoryStatus.Text == UiStrings.Current[LabelKey.WindowsSyncedHistoryRestored],
+            "Undo restores the same checkpoint and announces restoration");
+        synced.UpdateEntry(synced.Entry with { Progress = checkpoint.MarkWatched(true, 2) });
+        check(synced.HistoryFeedback.Visibility == Visibility.Collapsed, "A later history change clears stale feedback");
+
+        var local = await Mount(new(new("sample.mp4", "local", "Sample"), new("sample.mp4", "Sample"),
+            PlaybackProgress.Capture(session, 15000, 150000, false, 1)), syncHistory: true);
+        check(local.HasDirectAction(local.History, LabelKey.WindowsHideHistory),
+            "Local files keep the device-only history command on a synced profile");
 
         var unsupported = await Mount(new(new("unknown", "radio", "Radio"), null, null), editable: true);
         check(unsupported.Unavailable.Visibility == Visibility.Visible && unsupported.RemoveUnavailable.Visibility == Visibility.Visible &&
