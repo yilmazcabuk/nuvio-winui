@@ -253,6 +253,15 @@ public sealed partial class HomeView
         var shelf = SavedSection.Children.OfType<GridView>().Single();
         var previousHeight = double.PositiveInfinity;
         var previousWidth = double.PositiveInfinity;
+        void CheckActionSpacing()
+        {
+            double Left(FrameworkElement button) => button.TransformToVisual(FeatureTools).TransformPoint(default).X;
+            var size = DesignMetrics.Size("CommandHeight");
+            var gap = Math.Abs(Left(ViewDetails) - Left(SaveFeature)) - SaveFeature.ActualWidth;
+            check(SaveFeature.ActualWidth == size && SaveFeature.ActualHeight == size && ViewDetails.ActualSize == SaveFeature.ActualSize &&
+                Math.Abs(gap - DesignMetrics.Size("SpaceS")) < 1,
+                $"Library and Info keep full-size targets with a small gap at {Width} wide ({gap:0.#})");
+        }
         foreach (var layout in new[] { HomeLayout.Cinematic, HomeLayout.Balanced, HomeLayout.Compact })
         {
             double Top(FrameworkElement element) => element.TransformToVisual(Hero).TransformPoint(default).Y;
@@ -261,6 +270,7 @@ public sealed partial class HomeView
             await profile.Settings.SaveAsync(original with { HomeLayout = layout });
             model.ApplySettings();
             UpdateLayout();
+            CheckActionSpacing();
             var poster = (FrameworkElement)((GridViewItem)shelf.ContainerFromIndex(0)).ContentTemplateRoot;
             check(model.Featured == featured && Hero.ActualHeight < previousHeight - 72 &&
                 poster.ActualWidth < previousWidth && poster.ActualHeight <= shelf.ActualHeight &&
@@ -285,6 +295,7 @@ public sealed partial class HomeView
             Width = 541;
             Height = 339;
             UpdateLayout();
+            CheckActionSpacing();
             check(Top(Heading) >= HeaderHeight && Top(ViewDetails) + ViewDetails.ActualHeight <= Top(CompactPager) &&
                 Top(CompactPager) + CompactPager.ActualHeight <= Height,
                 $"{layout} keeps title, actions and the pager clear of one another at snapped size");

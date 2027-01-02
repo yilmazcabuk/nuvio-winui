@@ -319,8 +319,8 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         if (desktop) copyWidth = content * .45;
         HeroInfo.MaxWidth = Math.Min(copyWidth, 760);
         FeaturedActions.Margin = new Thickness(0, shortWindow || dense ? 12 : cinematic && !cinemaDesktop ? 24 : 16, 0, 0);
-        var tools = ViewDetails.Width + (local ? 0 : SaveFeature.Width) + 8;
-        var actionWidth = HeroInfo.MaxWidth - tools - FeaturedActions.Spacing;
+        FeatureTools.Measure(new(double.PositiveInfinity, double.PositiveInfinity));
+        var actionWidth = HeroInfo.MaxWidth - FeatureTools.DesiredSize.Width - FeaturedActions.Spacing;
         PlayFeature.MaxWidth = Math.Max(0, actionWidth);
         PlayFeature.Padding = new Thickness(actionWidth < 160 ? 12 : 23, 0, actionWidth < 160 ? 12 : 23, 0);
         FeatureExtras.Visibility = shortWindow ? Visibility.Collapsed : Visibility.Visible;

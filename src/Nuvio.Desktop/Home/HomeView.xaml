@@ -416,7 +416,7 @@
                                         </Button>
                                         <Border x:Name="FeatureTools" Style="{StaticResource SplitControlGroup}" Padding="3"
                                                 CornerRadius="{StaticResource HeroCorner}" HorizontalAlignment="Left">
-                                            <StackPanel Orientation="Horizontal">
+                                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceS}">
                                                 <Button x:Name="SaveFeature" Style="{StaticResource SplitIconButton}" Click="SaveFeatured"
                                                         AutomationProperties.AutomationId="SaveFeatured" AutomationProperties.Name="{Binding Featured.SaveAction}"
                                                         ToolTipService.ToolTip="{Binding Featured.SaveAction}">
