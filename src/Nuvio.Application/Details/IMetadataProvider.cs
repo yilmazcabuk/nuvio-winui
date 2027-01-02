@@ -21,6 +21,11 @@ public interface ICreditPortraits
     Task<string?> PersonIdAsync(string name, CancellationToken ct);
 }
 
+public interface IImdbRatings
+{
+    Task<float?> FindAsync(string imdbId, CancellationToken ct);
+}
+
 public sealed record CharacterCredits(CreditProfile[] People, long? WikipediaPageId = null);
 
 public interface IPersonFilmography

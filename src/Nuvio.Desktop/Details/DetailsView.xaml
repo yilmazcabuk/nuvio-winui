@@ -116,6 +116,7 @@
                             <details:InlineWrapPanel x:Name="Facts" Grid.Row="1" Grid.ColumnSpan="2" Spacing="16" Margin="0,20,0,0">
                                 <TextBlock x:Name="Metadata" Style="{StaticResource MediaMetadata}"/>
                                 <StackPanel x:Name="Rating" Orientation="Horizontal" VerticalAlignment="Center" Spacing="5"
+                                            ToolTipService.ToolTip="{StaticResource ImdbAttribution}"
                                             Visibility="Collapsed">
                                     <Border Background="#F5C518" CornerRadius="3" Padding="4,0">
                                         <TextBlock Text="IMDb" Foreground="#101010" FontWeight="Bold"

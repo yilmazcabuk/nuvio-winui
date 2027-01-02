@@ -15,7 +15,8 @@ public sealed record DetailResult(TitleDetails Data, DateTimeOffset? FetchedAt =
 }
 
 public sealed partial class DetailService(ProfileCatalog catalog, IMetadataProvider provider, IMetadataStore store,
-    TimeProvider clock, Random random, ICreditPortraits? portraits = null, IPersonFilmography? filmography = null)
+    TimeProvider clock, Random random, ICreditPortraits? portraits = null, IPersonFilmography? filmography = null,
+    IImdbRatings? ratings = null)
 {
     public DateTimeOffset Now => clock.GetUtcNow();
     public bool TranslationsEnabled => provider.Locale.Length > 0;
@@ -51,6 +52,16 @@ public sealed partial class DetailService(ProfileCatalog catalog, IMetadataProvi
     // Only an open Details page retries. Background lookups keep their own request budgets.
     public Task<DetailResult> LoadForDisplayAsync(LibraryTitle title, CancellationToken ct) =>
         LoadAsync(title, Key(title), refresh: false, ct, retry: true);
+
+    // Only visible titles need this fallback. Keep it out of library sync and provider snapshots.
+    public Task<float?> MissingRatingAsync(DetailResult result, CancellationToken ct)
+    {
+        var title = result.Data.Title;
+        if (ratings == null || result.PublicCredits != true || title.ImdbRating is > 0 and <= 10 ||
+            result.Data.ImdbId is { Length: > 0 } id && id != title.ContentId)
+            return Task.FromResult<float?>(null);
+        return ratings.FindAsync(title.ContentId, ct);
+    }
 
     // Called only by the visible Details page. Home previews and background jobs never look people up.
     public Task<string?> PortraitAsync(DetailResult result, string name, CancellationToken ct)

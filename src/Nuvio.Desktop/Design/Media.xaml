@@ -1,6 +1,7 @@
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <x:String x:Key="ImdbAttribution">Information courtesy of IMDb (https://www.imdb.com). Used with permission.</x:String>
     <Style x:Key="MediaHeading" TargetType="TextBlock" BasedOn="{StaticResource CatalogHeading}">
         <Setter Property="FontSize" Value="{StaticResource MediaHeadingSize}"/>
         <Setter Property="MaxLines" Value="3"/>

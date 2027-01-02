@@ -58,6 +58,7 @@ internal sealed class DesktopServices : IDisposable
 {
     private readonly string root = ProfileRoot();
     private readonly AddonStreamProvider addons = new();
+    private readonly ImdbRatings ratings;
 
     internal static string ProfileRoot()
     {
@@ -87,6 +88,7 @@ internal sealed class DesktopServices : IDisposable
 
     public DesktopServices()
     {
+        ratings = new(Path.Combine(root, "Ratings"), client, TimeProvider.System);
         Accounts = new(new NativeAccountGateway(client, new DpapiSessionStore(root), allowLegacy: true));
         var metadata = typeof(DesktopServices).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
             .Where(a => a.Key.StartsWith("Nuvio", StringComparison.Ordinal)).ToDictionary(a => a.Key, a => a.Value);
@@ -161,7 +163,7 @@ internal sealed class DesktopServices : IDisposable
             TransferServices.Create(directory, slot, DpapiProtector.Protect, DpapiProtector.Unprotect),
             new DetailService(catalog, new MetadataProvider(addons),
                 new ProtectedMetadataStore(directory, DpapiProtector.Protect, DpapiProtector.Unprotect), clock, Random.Shared,
-                new ImdbPortraits(), new WikidataFilmography()),
+                new ImdbPortraits(), new WikidataFilmography(), ratings),
             migrated ? null : new TrackingService(
                 new ProtectedTrackingStore(directory, DpapiProtector.Protect, DpapiProtector.Unprotect),
                 new TrackingRemote(client, clock), slot, clock),

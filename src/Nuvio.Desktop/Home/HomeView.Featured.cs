@@ -38,6 +38,8 @@ public sealed partial class HomeView
             var result = await details!.LoadAsync(card.Entry.Title, ct: ct);
             if (ct.IsCancellationRequested || visibleFeature != card || model.Featured != card) return null;
             card.ShowDetails(result.Data.Title);
+            // Trailer hover should not wait for a missing score.
+            if (card.Rating.Length == 0) _ = FillRatingAsync(card, result, ct);
             return result.Data.Trailer;
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { return null; }
@@ -45,5 +47,16 @@ public sealed partial class HomeView
         {
             return null;
         }
+    }
+
+    private async Task FillRatingAsync(FeaturedCard card, DetailResult result, CancellationToken ct)
+    {
+        try
+        {
+            var score = await details!.MissingRatingAsync(result, ct);
+            if (score is > 0 and <= 10 && !ct.IsCancellationRequested && visibleFeature == card && model.Featured == card)
+                card.ShowDetails(result.Data.Title with { ImdbRating = score });
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
     }
 }

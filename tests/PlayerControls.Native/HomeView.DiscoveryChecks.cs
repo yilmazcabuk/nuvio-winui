@@ -31,13 +31,15 @@ public sealed partial class HomeView
         check(Synopsis.ActualHeight > 0 && Math.Abs(Top(Heading) - heading) < 1 && Math.Abs(Top(ViewDetails) - details) < 1,
             "Late status, rating and description leave the featured title and action in place");
         double Left(FrameworkElement element) => element.TransformToVisual(FeatureExtras).TransformPoint(default).X;
-        void CheckBadgeSpacing()
+        static string? Score(FrameworkElement row) => (DialogPresentation.Part(row, "RatingValue") as TextBlock)?.Text;
+        void CheckBadgeSpacing(string expected)
         {
             var gap = Left(FeatureScore) - Left(FeatureStatus) - FeatureStatus.ActualWidth;
-            check(FeatureStatus.ActualWidth > 0 && FeatureScore.ActualWidth > 0 && Math.Abs(gap - DesignMetrics.Size("SpaceM")) < 1,
-                $"Completed and IMDb have a medium gap at {Width} wide ({gap:0.#})");
+            check(FeatureStatus.ActualWidth > 0 && FeatureScore.ActualWidth > 0 && Score(FeatureScore) == expected &&
+                Math.Abs(gap - DesignMetrics.Size("SpaceM")) < 1,
+                $"Completed and IMDb {expected} have a medium gap at {Width} wide ({gap:0.#})");
         }
-        CheckBadgeSpacing();
+        CheckBadgeSpacing("8.4");
         await CheckHomeLayoutsAsync(profile, check);
 
         Width = 600;
@@ -47,21 +49,28 @@ public sealed partial class HomeView
         var hadPager = CompactPager.Visibility == Visibility.Visible;
         var original = model.Shelf;
         var title = original[0].Entry.Title;
-        foreach (var statusOnly in new[] { true, false })
+        void ShowTitle(string type, string? status, float? rating)
         {
-            var single = title with
-            {
-                ContentType = "series", Status = statusOnly ? "Completed" : null, ImdbRating = statusOnly ? null : 8.4f
-            };
+            var single = title with { ContentType = type, Status = status, ImdbRating = rating };
             model.SetFeaturedFixture(new[] { new TitleCard(original[0].Entry with { Title = single }) });
             UpdateLayout();
-            FrameworkElement badge = statusOnly ? FeatureStatus : FeatureScore;
-            check(badge.ActualWidth > 0 && Math.Abs(Left(badge)) < 1,
-                $"A standalone {badge.Name} aligns with the Home metadata");
         }
+        ShowTitle("movie", "Completed", null);
+        check(FeatureScore.Visibility == Visibility.Collapsed && FeatureStatus.ActualWidth > 0 && Math.Abs(Left(FeatureStatus)) < 1,
+            "An unrated Completed title hides the previous IMDb badge and keeps its status aligned");
+        var completed = model.Featured!;
+        completed.ShowDetails(completed.Entry.Title with { ImdbRating = 6.2f });
+        UpdateLayout();
+        CheckBadgeSpacing("6.2");
+        ShowTitle("series", null, 7.1f);
+        check(FeatureStatus.Visibility == Visibility.Collapsed && FeatureScore.ActualWidth > 0 && Math.Abs(Left(FeatureScore)) < 1 &&
+            Score(FeatureScore) == "7.1", "A standalone IMDb badge reads the new series rating and aligns with the metadata");
+        ShowTitle("movie", null, 6.3f);
+        check(FeatureScore.Visibility == Visibility.Collapsed && Score(FeatureMetadata) == "6.3",
+            "A movie without a status shows its own IMDb rating inline");
         model.SetFeaturedFixture(new[] { original[0] });
         UpdateLayout();
-        CheckBadgeSpacing();
+        CheckBadgeSpacing("8.4");
         check(hadPager && CompactPager.Visibility == Visibility.Collapsed && Math.Abs(Top(Shelves) - firstShelf) < 1,
             "A single catalog result and multiple compact pages use the same hero height");
         // The catalog fixtures themselves are read-only. Use an editable copy to exercise both actions.

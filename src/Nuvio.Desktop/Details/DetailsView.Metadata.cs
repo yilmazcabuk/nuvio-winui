@@ -94,7 +94,7 @@ public sealed partial class DetailsView
         Supplement.Visibility = Visibility.Visible;
         Section.Text = series ? UiStrings.Current[LabelKey.ComposePlayerEpisodes] : UiStrings.Current[LabelKey.WindowsMoreInformation];
         SetDetailsBusy(true);
-        Task portraits = Task.CompletedTask;
+        Task extras = Task.CompletedTask;
         try
         {
             var result = refresh
@@ -112,7 +112,7 @@ public sealed partial class DetailsView
             Attribution.Visibility = Show(data.Localized);
             TmdbScore.Text = data.TmdbRating?.ToString("0.0") ?? "";
             var people = ShowCredits(data, series);
-            portraits = FillCreditsAsync(result, people, ct);
+            extras = Task.WhenAll(FillCreditsAsync(result, people, ct), FillRatingAsync(result, ct));
             RetryDetails.Visibility = Show(result.Offline || result.TranslationFailed);
             Status.Text = result.Offline ? result.FetchedAt.HasValue
                 ? "Showing saved details." : "Details unavailable. Check your provider."
@@ -132,7 +132,19 @@ public sealed partial class DetailsView
         {
             if (!ct.IsCancellationRequested) SetDetailsBusy(false);
         }
-        await portraits;
+        await extras;
+    }
+
+    private async Task FillRatingAsync(DetailResult result, CancellationToken ct)
+    {
+        if (service == null || Rating.Visibility == Visibility.Visible) return;
+        try
+        {
+            var score = await service.MissingRatingAsync(result, ct);
+            if (score is > 0 and <= 10 && !ct.IsCancellationRequested && Rating.Visibility == Visibility.Collapsed)
+                ShowImdbRating(score.Value);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
     }
 
     private int? CurrentSeason => selectedSeason?.Tag as int?;

@@ -93,11 +93,7 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
                 _ => title.ContentType
             };
         }
-        if (title.ImdbRating is > 0 and <= 10)
-        {
-            RatingValue.Text = title.ImdbRating.Value.ToString("0.0", CultureInfo.InvariantCulture);
-            ShowRating(Rating, true);
-        }
+        if (title.ImdbRating is > 0 and <= 10) ShowImdbRating(title.ImdbRating.Value);
 
         Genres.Text = string.Join(" • ", title.Genres.Where(g => !string.IsNullOrWhiteSpace(g)).Take(4));
         Genres.Visibility = Show(Genres.Text.Length > 0);
@@ -106,6 +102,12 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
 
         metadata = Metadata.Text;
         UpdateEntry(Entry);
+    }
+
+    private void ShowImdbRating(float score)
+    {
+        RatingValue.Text = score.ToString("0.0", CultureInfo.InvariantCulture);
+        ShowRating(Rating, true);
     }
 
     private static string? ResolveLogo(LibraryTitle title, LibraryTitle preview, LandscapeArtwork landscape)
