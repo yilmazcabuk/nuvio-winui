@@ -179,7 +179,7 @@ public sealed partial class DetailsView
         view.SaveRequested += (_, _) => saves++;
         ((IInvokeProvider)new ButtonAutomationPeer(view.Save).GetPattern(PatternInterface.Invoke)).Invoke();
         for (var i = 0; i < 100 && saves == 0; i++) await Task.Delay(25);
-        check(saves == 1 && !view.actionsOpen, "The direct library button invokes Save once without opening More");
+        check(saves == 1, "The direct library button invokes Save once");
         foreach (var width in new[] { 400, 1024 })
         {
             view.Width = width;
@@ -234,24 +234,15 @@ public sealed partial class DetailsView
                 $"Saving updates the pill and its removal action without shifting the synopsis at {width}");
             view.UpdateEntry(hidden);
             view.UpdateLayout();
-            check(view.More.Visibility == Visibility.Visible && !view.actionsOpen &&
-                view.SecondaryActions.Visibility == Visibility.Collapsed && view.Save.FocusState == FocusState.Keyboard &&
-                view.More.Focus(FocusState.Keyboard),
-                $"A second series action keeps Save focused and adds a closed, keyboard-accessible More button at {width}");
-            gap = Bounds(view.Section).Top - Bounds(view.Synopsis).Bottom;
-            var before = Bounds(view.More);
-            view.MoreActions(view.More, new());
-            view.StopActionMotion();
-            view.UpdateLayout();
-            check(Math.Abs(Bounds(view.More).Left - before.Left) < 1 &&
-                Math.Abs(Bounds(view.Synopsis).Bottom - Bounds(view.Section).Top + gap) < 1 &&
-                view.SaveText.Visibility == Visibility.Collapsed && view.Save.ActualWidth == view.More.ActualWidth &&
-                view.History.FocusState == FocusState.Keyboard && view.PageScroll.ScrollableWidth == 0,
-                $"Opening series actions keeps More and the episode section in place at {width}");
+            check(view.Save.FocusState == FocusState.Keyboard && view.SaveText.Visibility == Visibility.Collapsed &&
+                view.Save.ActualWidth == view.History.ActualWidth && view.Watched.Visibility == Visibility.Collapsed &&
+                view.HasDirectAction(view.History, LabelKey.WindowsRestoreHistory) && view.PageScroll.ScrollableWidth == 0,
+                $"Adding Restore history preserves Save focus and places both buttons directly on the series page at {width}");
             view.UpdateEntry(unplayed);
             view.UpdateLayout();
-            check(view.Save.FocusState == FocusState.Keyboard && view.HasDirectAction(view.Save, LabelKey.HeroAddToLibrary) && !view.actionsOpen,
-                $"Removing an action while More is open leaves just the direct button at {width}");
+            check(view.History.Visibility == Visibility.Collapsed && view.Save.FocusState == FocusState.Keyboard &&
+                view.HasDirectAction(view.Save, LabelKey.HeroAddToLibrary),
+                $"Removing the focused history action returns keyboard focus to Save at {width}");
         }
         view.ApplyPreferences(view.preferences with { DetailsLayout = DetailsLayout.Cinematic });
         view.UpdateLayout();
@@ -277,7 +268,7 @@ public sealed partial class DetailsView
         view.titleDetails = new(title, []);
         view.SetNeedsProvider(true);
         check(view.Play.Visibility == Visibility.Visible && view.PlayText.Text == UiStrings.Current[LabelKey.WindowsConnectToPlay] &&
-            view.SaveText.Visibility == Visibility.Collapsed && view.Save.Width == view.More.Width,
+            view.SaveText.Visibility == Visibility.Collapsed && view.Save.Width == view.Save.Height,
             "Provider setup remains reachable for a series with no episodes");
         view.SetNeedsProvider(false);
         view.UpdateEntry(resumable);

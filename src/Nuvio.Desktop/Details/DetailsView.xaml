@@ -156,7 +156,7 @@
                                         </Grid>
                                     </Button>
                                     <Border x:Name="ActionGroup" Grid.Column="1" Style="{StaticResource SplitControlGroup}" VerticalAlignment="Center">
-                                        <Grid ColumnDefinitions="Auto,Auto,Auto" RowDefinitions="Auto,Auto">
+                                        <StackPanel x:Name="ActionButtons" Orientation="Horizontal" Spacing="{StaticResource SpaceXS}">
                                             <Button x:Name="Save" Style="{StaticResource HeroAction}" Click="ToggleSaved"
                                                     AutomationProperties.AutomationId="DetailsSave">
                                                 <Grid ColumnDefinitions="Auto,*">
@@ -166,33 +166,15 @@
                                                                TextWrapping="Wrap" AutomationProperties.AccessibilityView="Raw"/>
                                                 </Grid>
                                             </Button>
-                                            <Button x:Name="More" Grid.Column="1" Style="{StaticResource HeroAction}" Click="MoreActions"
-                                                    ToolTipService.ToolTip="{loc:Label Key=DetailsActionsMenuLabel}" AutomationProperties.Name="{loc:Label Key=DetailsActionsMenuLabel}"
-                                                    AutomationProperties.AutomationId="DetailsActions">
-                                                <FontIcon x:Name="MoreIcon" Glyph="&#xE712;" FontSize="20" RenderTransformOrigin="0.5,0.5">
-                                                    <FontIcon.RenderTransform>
-                                                        <RotateTransform x:Name="MoreRotation"/>
-                                                    </FontIcon.RenderTransform>
-                                                </FontIcon>
+                                            <Button x:Name="Watched" Style="{StaticResource HeroAction}" Click="ToggleWatched"
+                                                    AutomationProperties.AutomationId="DetailsWatched">
+                                                <FontIcon x:Name="WatchIcon" FontSize="20"/>
                                             </Button>
-                                            <StackPanel x:Name="SecondaryActions" Grid.Column="2" Orientation="Horizontal" Visibility="Collapsed"
-                                                        HorizontalAlignment="Center" RenderTransformOrigin="0.5,0.5" SizeChanged="ClipActions">
-                                                <StackPanel.Clip>
-                                                    <RectangleGeometry x:Name="ActionClip"/>
-                                                </StackPanel.Clip>
-                                                <StackPanel.RenderTransform>
-                                                    <ScaleTransform x:Name="ActionScale"/>
-                                                </StackPanel.RenderTransform>
-                                                <Button x:Name="History" Style="{StaticResource HeroAction}" Click="ToggleHistory"
-                                                        AutomationProperties.AutomationId="DetailsHistory">
-                                                    <FontIcon x:Name="HistoryIcon" FontSize="20"/>
-                                                </Button>
-                                                <Button x:Name="Watched" Style="{StaticResource HeroAction}" Click="ToggleWatched"
-                                                        AutomationProperties.AutomationId="DetailsWatched">
-                                                    <FontIcon x:Name="WatchIcon" FontSize="20"/>
-                                                </Button>
-                                            </StackPanel>
-                                        </Grid>
+                                            <Button x:Name="History" Style="{StaticResource HeroAction}" Click="ToggleHistory"
+                                                    AutomationProperties.AutomationId="DetailsHistory">
+                                                <FontIcon x:Name="HistoryIcon" FontSize="20"/>
+                                            </Button>
+                                        </StackPanel>
                                     </Border>
                                 </Grid>
                                 <Border x:Name="TrailerControls" Style="{StaticResource SplitControlGroup}" Visibility="Collapsed">

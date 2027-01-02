@@ -46,19 +46,12 @@ public sealed partial class DetailsView
             if (size == 1268)
                 check(Math.Abs((action.Top + action.Bottom) - (trailer.Top + trailer.Bottom)) <= 2,
                     $"Trailer sits alongside {primary.Name} on desktop");
-            if (More.Visibility == Visibility.Visible)
-            {
-                MoreActions(More, new());
-                StopActionMotion();
-                UpdateLayout();
-                var commands = Bounds(Actions);
-                trailer = Bounds(TrailerToggle);
-                check(trailer.Top >= commands.Bottom - 1 || trailer.Left >= commands.Right - 1 ||
-                    trailer.Right <= commands.Left + 1, $"Expanded movie controls stay clear of Trailer at {size}");
-                CloseActions();
-                StopActionMotion();
-                UpdateLayout();
-            }
+            var group = Bounds(ActionGroup);
+            check(group.Width > 0 && group.Left >= info.Left - 1 && group.Right <= info.Right + 1 &&
+                (primary == Save || group.Top >= action.Bottom - 1 || group.Left >= action.Right - 1 ||
+                    group.Right <= action.Left + 1) &&
+                (trailer.Top >= group.Bottom - 1 || trailer.Left >= group.Right - 1 || trailer.Right <= group.Left + 1),
+                $"Direct actions fit within the details area and stay clear of Play and Trailer at {size}");
         }
         titleDetails = original;
         Width = width;

@@ -45,9 +45,7 @@ public sealed partial class DetailsView
             window.Content = new Grid { Children = { view } };
             window.Activate();
             await loaded.Task.WaitAsync(TimeSpan.FromSeconds(10));
-            // Text trimming is reported after the first layout and font pass.
-            for (var i = 0; i < 50 && view.Expand.Visibility != Visibility.Visible; i++) await Task.Delay(30);
-            view.UpdateLayout();
+            await WaitForTrimmedSynopsisAsync();
             var height = view.Synopsis.ActualHeight;
             var width = view.Play.ActualWidth;
             Check(height > 0 && view.Expand.Visibility == Visibility.Visible && width > 0,
@@ -57,48 +55,33 @@ public sealed partial class DetailsView
                 Math.Abs(view.Hero.ActualHeight - Canvas.GetTop(view.SupplementGradient) - 100) < 1,
                 "Cinematic movies keep the synopsis to one side and delay the fade into credits");
             DesignGallery.CheckHover(view.Expand, "Expand synopsis", Check);
-            DesignGallery.CheckHover(view.More, "Closed movie actions", Check);
             var groupWidth = view.ActionGroup.ActualWidth;
             var groupStart = view.ActionGroup.TransformToVisual(view.Actions).TransformPoint(default).X;
-            Check(view.Save.ActualWidth > 0 && view.Save.IsTabStop && view.More.IsTabStop &&
-                groupWidth > view.Save.ActualWidth + view.More.ActualWidth &&
+            Check(view.Save.ActualWidth > 0 && view.Watched.ActualWidth > 0 &&
+                groupWidth >= view.Save.ActualWidth + view.Watched.ActualWidth &&
                 Math.Abs(groupStart - width - view.CommandRow.Spacing) < 1,
-                "Save and More share a group beside the fitted Play button");
+                "Save and Watched share a group beside the fitted Play button");
 
             view.ToggleSynopsis(view.Expand, new());
-            view.MoreActions(view.More, new());
-            Check((view.synopsisMotion != null) == DesktopMotion.Enabled && (view.actionMotion != null) == DesktopMotion.Enabled,
+            Check((view.synopsisMotion != null) == DesktopMotion.Enabled,
                 "Details respects Windows motion settings");
-            await Settle();
-            Check(view.Synopsis.ActualHeight > height && view.SynopsisRotation.Angle == 180 && double.IsNaN(view.Synopsis.Height),
+            for (var i = 0; i < 100 && view.synopsisMotion != null; i++) await Task.Delay(30);
+            view.UpdateLayout();
+            Check(view.synopsisMotion == null && view.Synopsis.ActualHeight > height &&
+                view.SynopsisRotation.Angle == 180 && double.IsNaN(view.Synopsis.Height),
                 "Expanded synopsis returns to automatic height");
-            Check(view.SecondaryActions.ActualWidth > 0 && view.ActionClip.Rect.Width > 0 &&
-                view.ActionGroup.ActualWidth > groupWidth && Math.Abs(view.Play.ActualWidth - width) < 1 &&
-                view.MoreRotation.Angle == 90,
-                $"Actions open beside Play ({view.SecondaryActions.ActualWidth}, {view.Play.ActualWidth}, {view.MoreRotation.Angle})");
-
-            view.MoreActions(view.More, new());
-            await Task.Delay(45);
-            view.MoreActions(view.More, new());
-            await Settle();
-            Check(view.SecondaryActions.Visibility == Visibility.Visible && view.SecondaryActions.IsHitTestVisible &&
-                view.Save.IsTabStop, "Reopening actions during close keeps the latest controls interactive");
+            Check(view.ActionGroup.ActualWidth == groupWidth && view.Play.ActualWidth == width,
+                "Expanding the synopsis preserves the widths of Play and the direct actions");
 
             DesktopMotion.Reduced = true;
             view.ToggleSynopsis(view.Expand, new());
-            view.MoreActions(view.More, new());
             view.UpdateLayout();
-            Check(view.synopsisMotion == null && view.actionMotion == null && view.Synopsis.ActualHeight == height &&
-                view.SecondaryActions.Visibility == Visibility.Collapsed && view.Play.ActualWidth == width,
-                "Reduced motion restores both controls immediately");
+            Check(view.synopsisMotion == null && view.Synopsis.ActualHeight == height,
+                "Reduced motion restores the synopsis immediately");
 
             DesktopMotion.Reduced = false;
             view.Width = 400;
             view.UpdateLayout();
-            view.MoreActions(view.More, new());
-            await Settle();
-            Check(Grid.GetRow(view.SecondaryActions) == 1 && view.SecondaryActions.ActualHeight > 0 &&
-                double.IsNaN(view.SecondaryActions.Height), "Compact actions open on a separate row");
             CheckGradient();
             view.CheckDetailActions(Check);
             view.CheckTrailerLayout(Check);
@@ -109,6 +92,7 @@ public sealed partial class DetailsView
             DesignGallery.CheckHovers(view.TrailerControls, "Trailer", Check);
             view.TrailerControls.Visibility = view.TrailerSound.Visibility = view.TrailerStop.Visibility = Visibility.Collapsed;
             view.ArrangeActions();
+            await WaitForTrimmedSynopsisAsync();
             await view.CheckTitleArtworkAsync(title, Check);
             await view.CheckCreditsAsync(title, portraits, Check);
             var bare = title with { ContentId = "tt1122337", Description = null };
@@ -140,13 +124,11 @@ public sealed partial class DetailsView
                 $"The gradient overlaps the hero and covers the information section without adding scroll space at {view.Width}");
         }
 
-        async Task Settle()
+        async Task WaitForTrimmedSynopsisAsync()
         {
-            for (var i = 0; i < 100 && (view.synopsisMotion != null || view.actionMotion != null); i++)
-                await Task.Delay(30);
+            // WinUI reports trimming after layout, including after collapsing and resizing the synopsis.
+            for (var i = 0; i < 50 && view.Expand.Visibility != Visibility.Visible; i++) await Task.Delay(30);
             view.UpdateLayout();
-            if (view.synopsisMotion != null || view.actionMotion != null)
-                throw new TimeoutException("Details transitions did not settle.");
         }
 
         void Check(bool ok, string label)

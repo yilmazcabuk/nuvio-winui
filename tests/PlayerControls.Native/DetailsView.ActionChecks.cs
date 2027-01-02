@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Controls;
 using Nuvio.Application.Details;
 using Nuvio.Application.Library;
 using Nuvio.Application.Localization;
+using Nuvio.Domain.Playback;
 using Nuvio.Infrastructure.Metadata;
 using Nuvio.Infrastructure.Streams;
 
@@ -46,10 +47,9 @@ public sealed partial class DetailsView
     }
 
     private bool HasDirectAction(Button button, LabelKey label) =>
-        Actions.Visibility == Visibility.Visible && More.Visibility == Visibility.Collapsed &&
+        Actions.Visibility == Visibility.Visible && Actions.IsHitTestVisible &&
         ActionGroup.Visibility == Visibility.Visible && ActionGroup.IsHitTestVisible &&
-        (button == Save || SecondaryActions.Visibility == Visibility.Visible && SecondaryActions.IsHitTestVisible) &&
-        button.Visibility == Visibility.Visible && button.ActualWidth > 0 && button.IsTabStop &&
+        button.Visibility == Visibility.Visible && button.IsHitTestVisible && button.ActualWidth > 0 && button.IsTabStop &&
         AutomationProperties.GetName(button) == UiStrings.Current[label] &&
         ToolTipService.GetToolTip(button) as string == UiStrings.Current[label] && button.Focus(FocusState.Keyboard);
 
@@ -70,7 +70,7 @@ public sealed partial class DetailsView
         DesignGallery.CheckHover(series.History, "Restore series history", check);
         series.UpdateEntry(hidden with { Progress = null });
         series.UpdateLayout();
-        check(series.Actions.Visibility == Visibility.Collapsed && series.More.Visibility == Visibility.Collapsed,
+        check(series.Actions.Visibility == Visibility.Collapsed,
             "A series with no commands leaves no empty action strip");
         series.ShowSampleTrailer();
         series.UpdateLayout();
@@ -82,6 +82,20 @@ public sealed partial class DetailsView
         check(movie.Play.Visibility == Visibility.Visible && movie.HasDirectAction(movie.Watched, LabelKey.HeroMarkWatched),
             "A non-editable movie shows Mark watched directly alongside playback");
         DesignGallery.CheckHover(movie.Watched, "Mark movie watched", check);
+        var marks = new List<bool>();
+        movie.WatchedRequested += marks.Add;
+        ((IInvokeProvider)new ButtonAutomationPeer(movie.Watched).GetPattern(PatternInterface.Invoke)).Invoke();
+        for (var i = 0; i < 100 && marks.Count == 0; i++) await Task.Delay(25);
+        check(marks is [true], "The direct movie button requests Mark watched once");
+
+        var title = movie.Entry.Title;
+        var session = new PlaybackSession(1, title.ContentId, title.ContentId, title.Name);
+        var resume = await Mount(new(title, null, PlaybackProgress.Capture(session, 15000, 150000, false, 1)), editable: true);
+        check(resume.HasDirectAction(resume.Save, LabelKey.HeroRemoveFromLibrary) &&
+            resume.HasDirectAction(resume.Watched, LabelKey.HeroMarkWatched) &&
+            resume.HasDirectAction(resume.History, LabelKey.WindowsHideHistory),
+            "A resumable movie exposes library, watched and history actions together");
+        resume.CheckTrailerLayout(check);
 
         var unsupported = await Mount(new(new("unknown", "radio", "Radio"), null, null), editable: true);
         check(unsupported.Unavailable.Visibility == Visibility.Visible && unsupported.RemoveUnavailable.Visibility == Visibility.Visible &&
@@ -92,29 +106,14 @@ public sealed partial class DetailsView
     private void CheckDetailActions(Action<bool, string> check)
     {
         DesktopMotion.Reduced = true;
-        if (actionsOpen) CloseActions();
         foreach (var width in new[] { 400, 1024 })
         {
             Width = width;
             UpdateLayout();
-            More.Focus(FocusState.Keyboard);
-            var playTop = Play.TransformToVisual(Hero).TransformPoint(default).Y;
-            var contentHeight = Info.ActualHeight - Actions.ActualHeight;
-            MoreActions(More, new());
-            UpdateLayout();
             DesignGallery.CheckHovers(Actions, $"Movie actions at {width}", check);
-            check(Watched.FocusState == FocusState.Keyboard, $"Keyboard activation focuses the first action at {width}");
-            check(new[] { History, Watched, Save, More }.All(button =>
-                    ToolTipService.GetToolTip(button) is string { Length: > 0 } label && label == AutomationProperties.GetName(button)) &&
-                ToolTipService.GetToolTip(More) as string == UiStrings.Current[LabelKey.WindowsCloseActions],
-                $"Hover titles match the current accessible action names at {width}");
-            check(Math.Abs(Info.ActualHeight - Actions.ActualHeight - contentHeight) < 1 &&
-                (Grid.GetRow(SecondaryActions) == 1 || Math.Abs(Play.TransformToVisual(Hero).TransformPoint(default).Y - playTop) < 1),
-                $"Opening More adds no caption space and keeps inline actions in place at {width}");
-            CloseActions();
-            check(More.FocusState == FocusState.Keyboard && SecondaryActions.Visibility == Visibility.Collapsed &&
-                ToolTipService.GetToolTip(More) as string == UiStrings.Current[LabelKey.DetailsActionsMenuLabel],
-                "Closing actions restores focus and the More tooltip");
+            check(DesignGallery.HoverTargets(ActionGroup).SequenceEqual(new[] { Save, Watched }) &&
+                HasDirectAction(Save, LabelKey.HeroRemoveFromLibrary) && HasDirectAction(Watched, LabelKey.HeroMarkWatched),
+                $"An unplayed movie offers just the library and watched buttons beside Play at {width}");
             Supplement.Visibility = Visibility.Visible;
             SetDetailsBusy(true);
             UpdateLayout();

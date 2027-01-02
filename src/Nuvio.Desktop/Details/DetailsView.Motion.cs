@@ -8,8 +8,8 @@ namespace Nuvio.Desktop.Details;
 
 public sealed partial class DetailsView
 {
-    private Storyboard? synopsisMotion, actionMotion;
-    private bool metadataShown, actionsOpen;
+    private Storyboard? synopsisMotion;
+    private bool metadataShown;
 
     private void SizeGradient(object sender, SizeChangedEventArgs args) => PositionGradient();
 
@@ -64,8 +64,7 @@ public sealed partial class DetailsView
     {
         var height = Synopsis.ActualHeight;
         var angle = SynopsisRotation.Angle;
-        synopsisMotion?.Stop();
-        synopsisMotion = null;
+        StopSynopsisMotion();
         Synopsis.MaxLines = _expanded ? 0 : 4;
         SynopsisRotation.Angle = _expanded ? 180 : 0;
         if (!DesktopMotion.Enabled || height <= 0 || Synopsis.ActualWidth <= 0) return;
@@ -84,61 +83,8 @@ public sealed partial class DetailsView
         transition.Begin();
     }
 
-    private void ClipActions(object sender, SizeChangedEventArgs args) =>
-        ActionClip.Rect = new(0, 0, args.NewSize.Width, args.NewSize.Height);
-
-    private void UpdateActionVisibility(bool animating = false)
+    private void StopSynopsisMotion()
     {
-        var interactive = actionsOpen || SingleAction != null && SingleAction != Save;
-        MoreRotation.Angle = actionsOpen ? 90 : 0;
-        SecondaryActions.IsHitTestVisible = interactive;
-        foreach (Button action in SecondaryActions.Children) action.IsTabStop = interactive;
-        SecondaryActions.Visibility = Show(interactive || animating);
-    }
-
-    private void AnimateActions()
-    {
-        var compact = Grid.GetRow(SecondaryActions) == 1;
-        var current = compact ? SecondaryActions.ActualHeight : SecondaryActions.ActualWidth;
-        var reversing = actionMotion != null;
-        actionMotion?.Stop();
-        actionMotion = null;
-        var animate = DesktopMotion.Enabled;
-        UpdateActionVisibility(animate);
-        if (!animate) return;
-
-        // The compact layout reveals a second row. Wider groups expand horizontally.
-        SecondaryActions.Measure(new(double.PositiveInfinity, double.PositiveInfinity));
-        var size = compact ? SecondaryActions.DesiredSize.Height : SecondaryActions.DesiredSize.Width;
-        var end = actionsOpen ? 1d : 0d;
-        var start = reversing && size > 0 ? Math.Clamp(current / size, 0, 1) : 1 - end;
-        var transition = actionMotion = new Storyboard();
-        Add(SecondaryActions, compact ? "Height" : "Width", 0, size, dependent: true);
-        Add(SecondaryActions, "Opacity", 0, 1);
-        Add(ActionScale, "ScaleX", .86, 1);
-        Add(ActionScale, "ScaleY", .86, 1);
-        Add(MoreRotation, "Angle", 0, 90);
-        transition.Completed += (_, _) =>
-        {
-            if (transition == actionMotion) StopActionMotion();
-        };
-        transition.Begin();
-
-        void Add(DependencyObject target, string property, double min, double max, bool dependent = false) =>
-            DesktopMotion.Tween(transition, target, property, min + start * (max - min), min + end * (max - min),
-                240, dependent, DesktopMotion.FastOutSlowIn());
-    }
-
-    private void StopActionMotion()
-    {
-        actionMotion?.Stop();
-        actionMotion = null;
-        UpdateActionVisibility();
-    }
-
-    private void StopMotion()
-    {
-        StopActionMotion();
         synopsisMotion?.Stop();
         synopsisMotion = null;
     }
