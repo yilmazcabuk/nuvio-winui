@@ -26,12 +26,15 @@
             <Setter Property="AutomationProperties.AccessibilityView" Value="Raw"/>
         </Style>
         <ControlTemplate x:Key="FeaturedRating" TargetType="ContentControl">
-            <StackPanel Orientation="Horizontal" Spacing="5" FlowDirection="LeftToRight" VerticalAlignment="Center"
-                        ToolTipService.ToolTip="{StaticResource ImdbAttribution}">
-                <Image Source="ms-appx:///Assets/Details/rating_imdb.png" Width="30" Height="15"
-                       FlowDirection="LeftToRight" AutomationProperties.Name="IMDb"/>
-                <TextBlock x:Name="RatingValue" Foreground="{StaticResource ImdbRatingText}" Text="{Binding Featured.Rating}"
-                           Style="{StaticResource MediaMetadata}"/>
+            <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceM}" FlowDirection="LeftToRight" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="5" Visibility="{Binding Featured.HasRating}"
+                            ToolTipService.ToolTip="{StaticResource ImdbAttribution}">
+                    <Image Source="ms-appx:///Assets/Details/rating_imdb.png" Width="30" Height="15"
+                           FlowDirection="LeftToRight" AutomationProperties.Name="IMDb"/>
+                    <TextBlock x:Name="RatingValue" Foreground="{StaticResource ImdbRatingText}" Text="{Binding Featured.Rating}"
+                               Style="{StaticResource MediaMetadata}"/>
+                </StackPanel>
+                <desktop:TomatometerBadge x:Name="CriticScore" Score="{Binding Featured.Critics}"/>
             </StackPanel>
         </ControlTemplate>
         <Style x:Key="PosterFrame" TargetType="Grid" BasedOn="{StaticResource MediaTile}">

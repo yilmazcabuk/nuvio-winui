@@ -59,10 +59,23 @@ public sealed partial class HomeView
         check(FeatureScore.Visibility == Visibility.Collapsed && FeatureStatus.ActualWidth > 0 && Math.Abs(Left(FeatureStatus)) < 1,
             "An unrated Completed title hides the previous IMDb badge and keeps its status aligned");
         var completed = model.Featured!;
+        completed.ShowCritics(new(82, "m/fixture", null));
+        UpdateLayout();
+        var critics = (TomatometerBadge)DialogPresentation.Part(FeatureScore, "CriticScore")!;
+        var link = (HyperlinkButton)DialogPresentation.Part(critics, "SourceLink")!;
+        check(critics.ActualWidth > 0 && Math.Abs(Left(critics) - Left(FeatureScore)) < 1 &&
+            link.NavigateUri.AbsoluteUri == "https://www.rottentomatoes.com/m/fixture" &&
+            AutomationProperties.GetName(link).Contains("82%"),
+            "Rotten Tomatoes links to the selected title and leaves no empty IMDb space");
         completed.ShowDetails(completed.Entry.Title with { ImdbRating = 6.2f });
         UpdateLayout();
         CheckBadgeSpacing("6.2");
+        var imdb = (TextBlock)DialogPresentation.Part(FeatureScore, "RatingValue")!;
+        check(Math.Abs(Left(critics) - Left(imdb) - imdb.ActualWidth - DesignMetrics.Size("SpaceM")) < 1,
+            "Rotten Tomatoes and IMDb stay separated when a score arrives late");
         ShowTitle("series", null, 7.1f);
+        check(critics.Visibility == Visibility.Collapsed && link.NavigateUri == null,
+            "Switching titles clears the previous Tomatometer and its link");
         check(FeatureStatus.Visibility == Visibility.Collapsed && FeatureScore.ActualWidth > 0 && Math.Abs(Left(FeatureScore)) < 1 &&
             Score(FeatureScore) == "7.1", "A standalone IMDb badge reads the new series rating and aligns with the metadata");
         ShowTitle("movie", null, 6.3f);

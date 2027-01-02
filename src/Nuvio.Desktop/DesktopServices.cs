@@ -159,11 +159,12 @@ internal sealed class DesktopServices : IDisposable
         var sync = remote == null ? null : new ProfileSyncService(settings, saved,
             new HistorySyncService(history, slot, remote), new ProfileProviders(remote));
         var prompt = new ResumePrompt(new JsonResumePromptStore(directory), slot);
+        var wiki = new WikidataFilmography();
         return new(new BrowseLibrary(files, progress, slot), catalog, saved, settings, sync, new(catalog, clock), prompt,
             TransferServices.Create(directory, slot, DpapiProtector.Protect, DpapiProtector.Unprotect),
             new DetailService(catalog, new MetadataProvider(addons),
                 new ProtectedMetadataStore(directory, DpapiProtector.Protect, DpapiProtector.Unprotect), clock, Random.Shared,
-                new ImdbPortraits(), new WikidataFilmography(), ratings),
+                new ImdbPortraits(), wiki, ratings, wiki),
             migrated ? null : new TrackingService(
                 new ProtectedTrackingStore(directory, DpapiProtector.Protect, DpapiProtector.Unprotect),
                 new TrackingRemote(client, clock), slot, clock),

@@ -16,7 +16,7 @@ public sealed record DetailResult(TitleDetails Data, DateTimeOffset? FetchedAt =
 
 public sealed partial class DetailService(ProfileCatalog catalog, IMetadataProvider provider, IMetadataStore store,
     TimeProvider clock, Random random, ICreditPortraits? portraits = null, IPersonFilmography? filmography = null,
-    IImdbRatings? ratings = null)
+    IImdbRatings? ratings = null, ITomatometerSource? tomatoes = null)
 {
     public DateTimeOffset Now => clock.GetUtcNow();
     public bool TranslationsEnabled => provider.Locale.Length > 0;
@@ -61,6 +61,29 @@ public sealed partial class DetailService(ProfileCatalog catalog, IMetadataProvi
             result.Data.ImdbId is { Length: > 0 } id && id != title.ContentId)
             return Task.FromResult<float?>(null);
         return ratings.FindAsync(title.ContentId, ct);
+    }
+
+    public bool CanLoadTomatometer(LibraryTitle title) => tomatoes != null && portraits != null &&
+        Key(title).Manifests.FirstOrDefault() is { } manifest && portraits.Supports(manifest, title.ContentId);
+
+    private sealed record CriticSnapshot(DateTimeOffset At, Tomatometer? Score);
+
+    public async Task<Tomatometer?> TomatometerAsync(DetailResult result, CancellationToken ct)
+    {
+        var title = result.Data.Title;
+        if (tomatoes == null || result.PublicCredits != true || title.CatalogType() is not { } type ||
+            result.Data.ImdbId is { Length: > 0 } id && id != title.ContentId) return null;
+
+        var key = Key(title);
+        var cached = await ReadAsync<CriticSnapshot>(key, "tomatometer", ct).ConfigureAwait(false);
+        ct.ThrowIfCancellationRequested();
+        if (result.Offline || cached != null && cached.At <= Now &&
+            cached.At > (cached.Score == null ? Now.AddMinutes(-15) : Now.AddDays(-1))) return cached?.Score;
+
+        var score = await tomatoes.FindTomatometerAsync(title.ContentId, type, ct).ConfigureAwait(false);
+        ct.ThrowIfCancellationRequested();
+        await WriteAsync(key, "tomatometer", new CriticSnapshot(Now, score), ct).ConfigureAwait(false);
+        return score;
     }
 
     // Called only by the visible Details page. Home previews and background jobs never look people up.

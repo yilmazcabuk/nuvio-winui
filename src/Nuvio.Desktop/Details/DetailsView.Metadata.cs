@@ -112,7 +112,7 @@ public sealed partial class DetailsView
             Attribution.Visibility = Show(data.Localized);
             TmdbScore.Text = data.TmdbRating?.ToString("0.0") ?? "";
             var people = ShowCredits(data, series);
-            extras = Task.WhenAll(FillCreditsAsync(result, people, ct), FillRatingAsync(result, ct));
+            extras = Task.WhenAll(FillCreditsAsync(result, people, ct), FillRatingAsync(result, ct), FillCriticsAsync(result, ct));
             RetryDetails.Visibility = Show(result.Offline || result.TranslationFailed);
             Status.Text = result.Offline ? result.FetchedAt.HasValue
                 ? "Showing saved details." : "Details unavailable. Check your provider."
@@ -133,6 +133,16 @@ public sealed partial class DetailsView
             if (!ct.IsCancellationRequested) SetDetailsBusy(false);
         }
         await extras;
+    }
+
+    private async Task FillCriticsAsync(DetailResult result, CancellationToken ct)
+    {
+        try
+        {
+            var score = await service!.TomatometerAsync(result, ct);
+            if (!ct.IsCancellationRequested) CriticScore.Score = score;
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
     }
 
     private async Task FillRatingAsync(DetailResult result, CancellationToken ct)

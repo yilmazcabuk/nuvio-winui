@@ -22,7 +22,8 @@ public sealed partial class HomeView
         featuredRequest = null;
         featuredLoad = null;
         visibleFeature = card;
-        if (card is not { NeedsDetails: true }) return;
+        if (card == null || details == null || !card.NeedsDetails &&
+            (card.Critics != null || !details.CanLoadTomatometer(card.Entry.Title))) return;
 
         // A hover can reuse this request. Leaving the artwork only cancels trailer playback.
         featuredRequest = CancellationTokenSource.CreateLinkedTokenSource(model.Lifetime);
@@ -40,6 +41,7 @@ public sealed partial class HomeView
             card.ShowDetails(result.Data.Title);
             // Trailer hover should not wait for a missing score.
             if (card.Rating.Length == 0) _ = FillRatingAsync(card, result, ct);
+            if (card.Critics == null) _ = FillCriticsAsync(card, result, ct);
             return result.Data.Trailer;
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { return null; }
@@ -47,6 +49,17 @@ public sealed partial class HomeView
         {
             return null;
         }
+    }
+
+    private async Task FillCriticsAsync(FeaturedCard card, DetailResult result, CancellationToken ct)
+    {
+        try
+        {
+            var score = await details!.TomatometerAsync(result, ct);
+            if (score != null && !ct.IsCancellationRequested && visibleFeature == card && model.Featured == card)
+                card.ShowCritics(score);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
     }
 
     private async Task FillRatingAsync(FeaturedCard card, DetailResult result, CancellationToken ct)

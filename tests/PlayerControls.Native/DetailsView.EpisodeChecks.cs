@@ -189,6 +189,15 @@ public sealed partial class DetailsView
                 Bounds(view.Rating).Bottom <= Bounds(view.Facts).Bottom + 1 &&
                 Bounds(view.Genres).Top >= Bounds(view.Rating).Bottom + view.Genres.Margin.Top - 1,
                 $"IMDb stays beside the runtime and clear of the genres at {width}");
+            view.CriticScore.Score = new(100, "tv/series", null);
+            view.UpdateLayout();
+            check(view.CriticScore.ActualWidth > 0 &&
+                (Bounds(view.CriticScore).Left >= Bounds(view.Rating).Right || Bounds(view.CriticScore).Top >= Bounds(view.Rating).Bottom) &&
+                Bounds(view.CriticScore).Bottom <= Bounds(view.Facts).Bottom + 1 &&
+                Bounds(view.Genres).Top >= Bounds(view.CriticScore).Bottom + view.Genres.Margin.Top - 1,
+                $"Rotten Tomatoes fits alongside IMDb or wraps above the genres at {width}");
+            view.CriticScore.Score = null;
+            view.UpdateLayout();
             if (width == 400)
             {
                 var genreTop = Bounds(view.Genres).Top;

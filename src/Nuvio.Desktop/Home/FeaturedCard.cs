@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.UI.Xaml;
+using Nuvio.Application.Details;
 using Nuvio.Application.Library;
 using Nuvio.Application.Localization;
 using Nuvio.Domain.Accounts;
@@ -32,16 +33,23 @@ internal sealed class FeaturedCard(TitleCard card) : ObservableObject
     public double LocalPercent => card.Percent;
     public string Status => Labels.Status;
     public string Rating => Labels.Rating;
+    public Tomatometer? Critics { get; private set; }
     public Visibility HasDescription => Show(!string.IsNullOrWhiteSpace(Description));
     public Visibility HasStatus => Show(Status.Length > 0);
     public Visibility HasRating => Show(Rating.Length > 0);
     public Visibility HasPrimaryRating => Show(Labels.InlineRating);
-    public Visibility HasSecondaryRating => Show(Rating.Length > 0 && !Labels.InlineRating);
+    public Visibility HasSecondaryRating => Show((Rating.Length > 0 || Critics != null) && !Labels.InlineRating);
     public double BadgeSpacing => HasStatus == Visibility.Visible && HasSecondaryRating == Visibility.Visible
         ? DesignMetrics.Size("SpaceM") : 0;
     public Visibility HasSecondaryRow => Show(Status.Length > 0 || HasSecondaryRating == Visibility.Visible);
 
     private static Visibility Show(bool present) => present ? Visibility.Visible : Visibility.Collapsed;
+
+    public void ShowCritics(Tomatometer score)
+    {
+        Critics = score;
+        OnPropertyChanged(string.Empty);
+    }
 
     public void ShowDetails(LibraryTitle details)
     {

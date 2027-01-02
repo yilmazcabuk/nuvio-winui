@@ -26,6 +26,13 @@ public interface IImdbRatings
     Task<float?> FindAsync(string imdbId, CancellationToken ct);
 }
 
+public sealed record Tomatometer(int Percent, string Path, DateOnly? AsOf);
+
+public interface ITomatometerSource
+{
+    Task<Tomatometer?> FindTomatometerAsync(string imdbTitleId, string type, CancellationToken ct);
+}
+
 public sealed record CharacterCredits(CreditProfile[] People, long? WikipediaPageId = null);
 
 public interface IPersonFilmography

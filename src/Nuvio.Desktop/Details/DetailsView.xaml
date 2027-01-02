@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:loc="using:Nuvio.Desktop.Localization"
     xmlns:art="using:Nuvio.Desktop.Artwork"
+    xmlns:desktop="using:Nuvio.Desktop"
     xmlns:details="using:Nuvio.Desktop.Details"
     Style="{StaticResource NuvioPage}"
     IsTabStop="True" Loaded="ViewLoaded" PreviewKeyDown="NavigateBack" PointerPressed="HandleMouseButton"
@@ -124,6 +125,7 @@
                                     </Border>
                                     <TextBlock x:Name="RatingValue" Foreground="{StaticResource ImdbRatingText}" Style="{StaticResource MediaMetadata}"/>
                                 </StackPanel>
+                                <desktop:TomatometerBadge x:Name="CriticScore"/>
                                 <StackPanel x:Name="Tmdb" Visibility="Collapsed" Orientation="Horizontal" Spacing="6">
                                     <Image Width="42" Source="ms-appx:///Assets/Details/rating_tmdb.png" FlowDirection="LeftToRight" AutomationProperties.Name="TMDB"/>
                                     <TextBlock x:Name="TmdbScore" Style="{StaticResource MediaMetadata}" Foreground="{StaticResource TmdbRatingText}"/>

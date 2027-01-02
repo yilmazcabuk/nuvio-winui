@@ -65,10 +65,10 @@ internal sealed class MetadataFixture : TimeProvider, IDisposable
     public Task InstallAsync(string manifest) => catalog.InstallAsync(manifest);
 
     public DetailService Service(string language = "", string profile = "one", ICreditPortraits? portraits = null,
-        IPersonFilmography? filmography = null, IImdbRatings? ratings = null) => new(catalog,
+        IPersonFilmography? filmography = null, IImdbRatings? ratings = null, ITomatometerSource? tomatoes = null) => new(catalog,
         new MetadataProvider(addons, tmdb, language == "" ? "" : "test-token", language),
         new ProtectedMetadataStore(Path.Combine(Root, profile), DpapiProtector.Protect, DpapiProtector.Unprotect), this,
-        new Random(121), portraits, filmography, ratings);
+        new Random(121), portraits, filmography, ratings, tomatoes);
 
     public void Dispose()
     {

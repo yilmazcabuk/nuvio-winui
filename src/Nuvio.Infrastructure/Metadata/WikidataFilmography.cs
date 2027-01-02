@@ -6,8 +6,8 @@ using Nuvio.Domain.Metadata;
 
 namespace Nuvio.Infrastructure.Metadata;
 
-/// <summary>Resolve public film, series and person IDs to their credits.</summary>
-public sealed class WikidataFilmography(HttpClient client) : IPersonFilmography
+/// <summary>Resolve credits and critic scores for public film and series IDs.</summary>
+public sealed class WikidataFilmography(HttpClient client) : IPersonFilmography, ITomatometerSource
 {
     private static readonly HttpClient Public = new(new HttpClientHandler
     {
@@ -24,6 +24,51 @@ public sealed class WikidataFilmography(HttpClient client) : IPersonFilmography
 
     public Task<FilmographyCredit[]?> FindByTmdbIdAsync(int tmdbPersonId, CancellationToken ct) =>
         TitlesAsync("P4985", tmdbPersonId > 0 ? tmdbPersonId.ToString(CultureInfo.InvariantCulture) : null, ct);
+
+    private sealed record ScoreRow(string Work, Tomatometer Rating);
+
+    public async Task<Tomatometer?> FindTomatometerAsync(string imdbTitleId, string type, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        if (!ImdbId(imdbTitleId, "tt") || type is not ("movie" or "series")) return null;
+        // Require both Rotten Tomatoes and its Tomatometer method. Other P444 statements
+        // include audience scores and an average of critics' ratings out of ten.
+        var query = $$"""
+            SELECT DISTINCT ?id ?work ?path ?score ?date WHERE {
+              VALUES ?id { "{{imdbTitleId}}" }
+              ?work wdt:P345 ?id ; wdt:P1258 ?path ; p:P444 ?statement .
+              ?statement ps:P444 ?score ; pq:P447 wd:Q105584 ; pq:P459 wd:Q108403393 ; a wikibase:BestRank .
+              OPTIONAL { ?statement pq:P585 ?date . }
+            }
+            ORDER BY DESC(?date)
+            LIMIT 32
+            """;
+        var prefix = type == "movie" ? "m/" : "tv/";
+        var rows = await QueryAsync(query, ReadScore, ct).ConfigureAwait(false);
+        if (rows is not { Length: > 0 and < 32 } || rows.Any(r =>
+            r.Work != rows[0].Work || r.Rating.Path != rows[0].Rating.Path)) return null;
+        var latest = rows.Max(r => r.Rating.AsOf);
+        var matches = rows.Select(r => r.Rating).Where(r => r.AsOf == latest).Distinct().ToArray();
+        return matches is [var only] ? only : null;
+
+        ScoreRow? ReadScore(JsonElement row)
+        {
+            if (Value(row, "id") != imdbTitleId || Value(row, "work") is not { Length: > 0 } work ||
+                Value(row, "path") is not { Length: <= 256 } path || !path.StartsWith(prefix, StringComparison.Ordinal) ||
+                path.Length == prefix.Length || !path.Skip(prefix.Length).All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-') ||
+                Value(row, "score") is not { Length: >= 2 and <= 4 } raw || !raw.EndsWith('%') ||
+                !int.TryParse(raw.AsSpan(0, raw.Length - 1), NumberStyles.None, CultureInfo.InvariantCulture, out var percent) ||
+                percent is < 0 or > 100) return null;
+            DateOnly? asOf = null;
+            if (Value(row, "date") is { } rawDate)
+            {
+                if (!DateTimeOffset.TryParseExact(rawDate, "yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture,
+                    DateTimeStyles.AssumeUniversal, out var date)) return null;
+                asOf = DateOnly.FromDateTime(date.UtcDateTime);
+            }
+            return new(work, new(percent, path, asOf));
+        }
+    }
 
     private static string Languages()
     {
