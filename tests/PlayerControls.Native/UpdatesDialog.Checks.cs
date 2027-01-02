@@ -43,7 +43,8 @@ public sealed partial class UpdatesDialog
         var feed = new SyntheticRelease();
         var service = new UpdateCenter(new UpdateService(feed, "0.1.44-beta"), feed, "0.1.44-beta");
 
-        service.Changed += () => host.ShowUpdateNotice(service.Notice);
+        service.Changed += () => host.ShowUpdateNotice(service.Notice, service.ShowBanner);
+        host.NoticeDismissed += service.DismissBanner;
         using (var dialog = new UpdatesDialog(service, true) { XamlRoot = host.XamlRoot })
         {
             var opened = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -153,10 +154,11 @@ public sealed partial class UpdatesDialog
                 await displaying;
             }
         }
-        var dismissed = false;
-        host.NoticeDismissed += () => dismissed = true;
+        AssertUi(new ButtonAutomationPeer(host.DismissButton).GetName() == Strings[LabelKey.UpdatesDismissForSession],
+            "The banner close action announces its temporary scope");
         await Invoke(host.DismissButton);
-        AssertUi(dismissed && feed.Discarded, "Close dismisses the notice after cancelling install");
+        AssertUi(host.HasReleaseIndicator("0.1.45-beta", showBanner: false) && feed.Discarded &&
+            service.Preferences.IgnoredTag == null, "Close hides the banner but keeps the update in the profile menu");
         await CheckInline();
         model.Cancel();
 

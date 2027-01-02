@@ -20,9 +20,9 @@ public sealed partial class HomeView
             ReleaseClose.ActualWidth >= 40 && ReleaseLabel.ActualWidth > 0;
     }
 
-    internal bool HasReleaseIndicator(string? version) =>
-        ReleaseBanner.Visibility == (version == null ? Visibility.Collapsed : Visibility.Visible) &&
-        (version == null || ReleaseLabel.Text.Contains(version, StringComparison.Ordinal)) && Avatar.HasIndicator(version);
+    internal bool HasReleaseIndicator(string? version, bool showBanner = true) =>
+        ReleaseBanner.Visibility == (version == null || !showBanner ? Visibility.Collapsed : Visibility.Visible) &&
+        (version == null || !showBanner || ReleaseLabel.Text.Contains(version, StringComparison.Ordinal)) && Avatar.HasIndicator(version);
 }
 
 public sealed partial class ProfileButton

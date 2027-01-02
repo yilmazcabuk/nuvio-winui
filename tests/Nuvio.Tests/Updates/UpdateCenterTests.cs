@@ -7,6 +7,29 @@ namespace Nuvio.Tests.Updates;
 public sealed class UpdateCenterTests
 {
     [Fact]
+    public async Task DismissingBannerKeepsOfferAndOnlyHidesItsBannerUntilRestart()
+    {
+        var feed = new Feed();
+        var store = new Settings();
+        UpdateCenter Open() => new(new UpdateService(feed, "0.1.44-beta"), store, "0.1.44-beta");
+        var center = Open();
+        center.Save(center.Preferences with { CheckAtLaunch = true });
+        await center.CheckAsync(false, default);
+        var release = Assert.IsType<DesktopUpdate>(center.Notice);
+        Assert.True(center.ShowBanner);
+        center.DismissBanner();
+        Assert.False(center.ShowBanner);
+        Assert.Same(release, center.Notice);
+        Assert.Null(center.Preferences.IgnoredTag);
+        await center.CheckAsync(true, default);
+        Assert.False(center.ShowBanner);
+
+        var restarted = Open();
+        await restarted.CheckAsync(false, default);
+        Assert.True(restarted.ShowBanner);
+    }
+
+    [Fact]
     public async Task OnlyOptedInLaunchChecksNotifyOnceAndManualChecksCanResurfaceDismissedVersions()
     {
         var folder = Directory.CreateTempSubdirectory();
@@ -87,8 +110,9 @@ public sealed class UpdateCenterTests
 
     private sealed class Settings : IUpdatePreferences
     {
-        public UpdatePreferences Load() => new();
-        public void Save(UpdatePreferences preferences) { }
+        private UpdatePreferences current = new();
+        public UpdatePreferences Load() => current;
+        public void Save(UpdatePreferences preferences) => current = preferences;
     }
 
     private sealed class Feed : IUpdateFeed

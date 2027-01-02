@@ -1,6 +1,5 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Nuvio.Application.Localization;
 using Nuvio.Application.Updates;
 using Nuvio.Desktop.Integration;
 using Nuvio.Domain.Updates;
@@ -28,9 +27,10 @@ public sealed partial class HomeView
             $"{bannerRelease.Tag} • {bannerRelease.SizeBytes / 1048576d:N1} MiB";
     }
 
-    internal void ShowUpdateNotice(DesktopUpdate? update)
+    internal void ShowUpdateNotice(DesktopUpdate? update, bool showBanner)
     {
         Avatar.ShowUpdateNotice(update);
+        if (!showBanner) update = null;
         var reveal = update != null && ReleaseBanner.Visibility == Visibility.Collapsed;
         ReleaseBanner.Visibility = update == null ? Visibility.Collapsed : Visibility.Visible;
         LayoutNavigation();
@@ -46,18 +46,13 @@ internal sealed partial class ProfileBrowser
     internal void RegisterUpdates(UpdateCenter center, bool allowInstall,
         Func<DesktopUpdate, IVerifiedUpdate, Task> install)
     {
-        void Refresh() => home.ShowUpdateNotice(center.Notice);
+        void Refresh() => home.ShowUpdateNotice(center.Notice, center.ShowBanner);
         Refresh();
         center.Changed += Refresh;
         model.Lifetime.Register(() => center.Changed -= Refresh);
         home.NoticeDismissed += () =>
         {
-            if (cancelled || center.Notice is not { } notice) return;
-            try { center.Save(center.Preferences with { IgnoredTag = notice.Tag }); }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
-            {
-                model.Error = UiStrings.Current[LabelKey.WindowsUpdatePreferencesFailed];
-            }
+            if (!cancelled) center.DismissBanner();
         };
         home.CreateUpdates = () => new UpdatesPanel(center, allowInstall, inline: true);
         if (allowInstall)

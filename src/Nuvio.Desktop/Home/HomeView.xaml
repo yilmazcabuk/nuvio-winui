@@ -318,7 +318,7 @@
                     CornerRadius="{StaticResource RoundCorner}" Padding="12,0" MaxWidth="150"
                     Content="{loc:Label Key=ActionUpdate}" AutomationProperties.AutomationId="UpdateFromBanner"/>
             <Button Grid.Column="4" x:Name="ReleaseClose" Click="CloseNotice" Style="{StaticResource IconButton}"
-                    ToolTipService.ToolTip="{loc:Label Key=UpdatesSkipVersion}" AutomationProperties.Name="{loc:Label Key=UpdatesSkipVersion}">
+                    ToolTipService.ToolTip="{loc:Label Key=UpdatesDismissForSession}" AutomationProperties.Name="{loc:Label Key=UpdatesDismissForSession}">
                 <Path Style="{StaticResource LineIcon}" Stroke="{StaticResource PrimaryText}" Data="M5 5 L19 19 M5 19 L19 5"/>
             </Button>
         </Grid>
