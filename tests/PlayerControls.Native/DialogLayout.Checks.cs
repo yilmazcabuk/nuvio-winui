@@ -57,14 +57,18 @@ public sealed partial class UpdatesDialog
         var host = root.XamlRoot;
         await Capture(DialogPresentation.Prompt(host, Strings[LabelKey.ServersRemoveConfirmTitle],
             Strings.Format(LabelKey.ServersRemoveConfirmMessage, "Media server"), Strings[LabelKey.ServersRemove]), "remove-server");
-        await Capture(DialogPresentation.Prompt(host, "Connect Premiumize", new StackPanel
+        await Capture(DialogPresentation.Prompt(host,
+            Strings.Format(LabelKey.WindowsActionTarget, Strings[LabelKey.ServersConnect], "Premiumize"), new StackPanel
         {
-            Spacing = 12, Children = { new PasswordBox { Header = "API key or access token" },
-                new TextBox { Header = "Client ID for device sign-in" } }
-        }, "Use key", "Device code"), "cloud");
+            Spacing = DesignMetrics.Size("SpaceM"), Children = {
+                new PasswordBox { Style = DesignMetrics.Style("DialogPasswordBox"), Header = Strings[LabelKey.WindowsCloudKey] },
+                new TextBox { Style = DesignMetrics.Style("DialogTextBox"), Header = Strings[LabelKey.WindowsTrackerClientId] },
+                new TextBlock { Style = DesignMetrics.Style("SecondaryBody"), Text = Strings[LabelKey.WindowsCloudSignIn] } }
+        }, Strings[LabelKey.ServersConnect], Strings[LabelKey.WindowsCloudCode]), "cloud");
         await Capture(DialogPresentation.Prompt(host, Strings[LabelKey.WindowsAddDownload],
             new ScrollViewer { Content = new StackPanel { Spacing = 12, Children = {
-                new TextBox { Header = "Title" }, new TextBox { Header = "Direct video URL" } } } },
+                new TextBox { Style = DesignMetrics.Style("DialogTextBox"), Header = Strings[LabelKey.WindowsVideoTitle] },
+                new TextBox { Style = DesignMetrics.Style("DialogTextBox"), Header = $"{Strings[LabelKey.WindowsDirectVideo]} · URL" } } } },
             Strings[LabelKey.AudioSyncModelDownload]), "download");
         await Capture(DialogPresentation.Prompt(host, Strings[LabelKey.WindowsInstallFailed],
             "The update could not be installed.", close: Strings[LabelKey.ActionDone]), "update-error");
