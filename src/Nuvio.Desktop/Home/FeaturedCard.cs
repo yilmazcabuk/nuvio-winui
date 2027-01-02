@@ -37,7 +37,8 @@ internal sealed class FeaturedCard(TitleCard card) : ObservableObject
     public Visibility HasRating => Show(Rating.Length > 0);
     public Visibility HasPrimaryRating => Show(Labels.InlineRating);
     public Visibility HasSecondaryRating => Show(Rating.Length > 0 && !Labels.InlineRating);
-    public Visibility HasStatusSeparator => Show(Status.Length > 0 && Rating.Length > 0);
+    public double BadgeSpacing => HasStatus == Visibility.Visible && HasSecondaryRating == Visibility.Visible
+        ? DesignMetrics.Size("SpaceM") : 0;
     public Visibility HasSecondaryRow => Show(Status.Length > 0 || HasSecondaryRating == Visibility.Visible);
 
     private static Visibility Show(bool present) => present ? Visibility.Visible : Visibility.Collapsed;

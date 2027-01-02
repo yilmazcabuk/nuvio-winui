@@ -381,15 +381,13 @@
                                     </Grid>
                                     <Grid x:Name="FeatureExtras" RowDefinitions="Auto,*">
                                         <Grid Visibility="{Binding Featured.HasSecondaryRow}" Margin="0,6,0,0"
-                                              ColumnDefinitions="*,Auto,Auto" HorizontalAlignment="Left">
-                                            <Border Visibility="{Binding Featured.HasStatus}" Padding="7,2" CornerRadius="6"
+                                              ColumnDefinitions="*,Auto" ColumnSpacing="{Binding Featured.BadgeSpacing}" HorizontalAlignment="Left">
+                                            <Border x:Name="FeatureStatus" Visibility="{Binding Featured.HasStatus}" Padding="7,2" CornerRadius="6"
                                                     BorderThickness="1.2" BorderBrush="#80FFFFFF">
                                                 <TextBlock Text="{Binding Featured.Status}" FontFamily="{StaticResource StrongFace}" FontSize="{StaticResource CaptionSize}"
                                                            CharacterSpacing="65" TextTrimming="CharacterEllipsis"/>
                                             </Border>
-                                            <Ellipse Grid.Column="1" Visibility="{Binding Featured.HasStatusSeparator}"
-                                                     Width="4" Height="4" Margin="8,0" Fill="{StaticResource SecondaryText}"/>
-                                            <ContentPresenter Grid.Column="2" VerticalAlignment="Center" Visibility="{Binding Featured.HasSecondaryRating}"
+                                            <ContentPresenter x:Name="FeatureScore" Grid.Column="1" VerticalAlignment="Center" Visibility="{Binding Featured.HasSecondaryRating}"
                                                               Content="{Binding Featured}" ContentTemplate="{StaticResource FeaturedRating}"/>
                                         </Grid>
                                         <Grid x:Name="FeatureSummary" Grid.Row="1" Visibility="{Binding Featured.HasDescription}" Margin="0,16,0,0">
