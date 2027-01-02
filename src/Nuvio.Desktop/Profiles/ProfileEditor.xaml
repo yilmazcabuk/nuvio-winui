@@ -71,7 +71,9 @@
             <PasswordBox x:Name="ConfirmPin" Header="{loc:Label Key=WindowsConfirmPin}" InputScope="NumericPin" PasswordRevealMode="Hidden"
                          MaxLength="4" Style="{StaticResource DialogPasswordBox}" AutomationProperties.AutomationId="ConfirmProfilePin"/>
         </StackPanel>
-        <ProgressBar x:Name="Saving" Visibility="Collapsed" IsIndeterminate="True"/>
+        <ProgressBar x:Name="Saving" Visibility="Collapsed"/>
+        <TextBlock x:Name="SaveStatus" Visibility="Collapsed" Style="{StaticResource SecondaryBody}"
+                   Text="{loc:Label Key=PartyLoading}" AutomationProperties.LiveSetting="Polite"/>
         <TextBlock x:Name="Error" Visibility="Collapsed" Style="{StaticResource ErrorMessage}"/>
     </StackPanel>
 </ContentDialog>

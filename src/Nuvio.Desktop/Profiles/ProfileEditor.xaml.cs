@@ -175,7 +175,8 @@ public sealed partial class ProfileEditor : ContentDialog
 
         var deferral = args.GetDeferral();
         Error.Visibility = Visibility.Collapsed;
-        Saving.Visibility = Visibility.Visible;
+        DesktopMotion.EffectsChanged += RefreshSaving;
+        RefreshSaving();
         Fields.IsHitTestVisible = false;
         try { await ApplyAsync(); }
         catch (AccountException rejected) when (rejected.PinRejected)
@@ -185,11 +186,21 @@ public sealed partial class ProfileEditor : ContentDialog
         }
         finally
         {
+            DesktopMotion.EffectsChanged -= RefreshSaving;
             Fields.IsHitTestVisible = true;
-            Saving.Visibility = Visibility.Collapsed;
+            Saving.IsIndeterminate = false;
+            Saving.Visibility = SaveStatus.Visibility = Visibility.Collapsed;
             deferral.Complete();
         }
         if (args.Cancel && IsLoaded) CurrentPin.Focus(FocusState.Keyboard);
+    }
+
+    private void RefreshSaving()
+    {
+        var animate = DesktopMotion.EffectsEnabled;
+        Saving.IsIndeterminate = animate;
+        Saving.Visibility = Visible(animate);
+        SaveStatus.Visibility = Visible(!animate);
     }
 
     private void ShowError(Control field, string message)
@@ -199,7 +210,7 @@ public sealed partial class ProfileEditor : ContentDialog
         AutomationProperties.SetHelpText(field, message);
         field.Focus(FocusState.Keyboard);
         DesktopMotion.Reveal(Error);
-        Error.StartBringIntoView();
+        Error.StartBringIntoView(new BringIntoViewOptions { AnimationDesired = false });
         FormFeedback.Announce(Error);
     }
 

@@ -124,9 +124,27 @@ public sealed partial class ProfilePicker
             var model = new SignInViewModel(accounts, "", () => throw new InvalidOperationException(),
                 (_, _) => throw new InvalidOperationException());
             var view = new SignInView(model);
-            window.Content = view;
+            var layer = new Grid { Children = { view } };
+            window.Content = layer;
             window.Activate();
             for (int i = 0; i < 60 && !view.IsLoaded; i++) await Task.Delay(25);
+            var reduced = DesktopMotion.Reduced;
+            try
+            {
+                DesktopMotion.Reduced = false;
+                if (DesktopMotion.EffectsEnabled)
+                {
+                    LaunchMark.Show(layer);
+                    Check(layer.Children.Count == 2 && !LaunchMark.Revealing.IsCompleted,
+                        "Launch overlay starts before the profile entrance");
+                }
+                DesktopMotion.Reduced = true;
+                Check(layer.Children.Count == 1 && LaunchMark.Revealing.IsCompletedSuccessfully,
+                    "Enabling reduced motion releases the launch overlay and any waiting profile entrance immediately");
+                LaunchMark.Show(layer);
+                Check(layer.Children.Count == 1, "Reduced motion skips the launch overlay");
+            }
+            finally { DesktopMotion.Reduced = reduced; }
             var email = (TextBox)view.FindName("Email");
             var password = (PasswordBox)view.FindName("Password");
             var submit = (Button)view.FindName("SubmitButton");

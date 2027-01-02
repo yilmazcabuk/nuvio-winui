@@ -17,7 +17,7 @@ internal static class LaunchMark
 
     internal static void Show(Grid root)
     {
-        if (!DesktopMotion.Enabled) return;
+        if (!DesktopMotion.EffectsEnabled) return;
 
         var ready = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         Revealing = ready.Task;
@@ -54,6 +54,7 @@ internal static class LaunchMark
         fade.InsertKeyFrame(1, 0, compositor.CreateCubicBezierEasingFunction(new(.4f, 0), new(.2f, 1)));
 
         var dismissed = false;
+        DesktopMotion.EffectsChanged += CheckMotion;
         layer.PointerPressed += SkipPointer;
         root.PreviewKeyDown += Skip;
         root.Unloaded += Unload;
@@ -78,6 +79,11 @@ internal static class LaunchMark
             playback.End();
         }
 
+        void CheckMotion()
+        {
+            if (!DesktopMotion.EffectsEnabled) Dismiss();
+        }
+
         void SkipPointer(object sender, PointerRoutedEventArgs args) => Dismiss();
         void Skip(object sender, KeyRoutedEventArgs args) => Dismiss();
         void Unload(object sender, RoutedEventArgs args) => Dismiss();
@@ -87,6 +93,7 @@ internal static class LaunchMark
         {
             if (dismissed) return;
             dismissed = true;
+            DesktopMotion.EffectsChanged -= CheckMotion;
             ready.TrySetResult();
             sheet.ImageOpened -= Opened;
             sheet.ImageFailed -= Failed;

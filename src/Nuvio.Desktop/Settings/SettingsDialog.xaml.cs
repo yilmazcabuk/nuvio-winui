@@ -354,9 +354,11 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
     {
         if (link.Visibility != Visibility.Visible) return;
         var page = pages.First(page => page.Link == link);
+        var changed = link != currentSection;
         MarkSection(link);
         Preferences.UpdateLayout();
         Preferences.ChangeView(null, 0, null, true);
+        if (changed) DesktopMotion.Reveal(page.Body);
         if (!focus) return;
 
         Control? target = page.FirstControl();
@@ -499,7 +501,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         {
             TransferNotice.Visibility = Visibility.Visible;
             FormFeedback.Announce(TransferNotice);
-            TransferNotice.StartBringIntoView();
+            TransferNotice.StartBringIntoView(new BringIntoViewOptions { AnimationDesired = DesktopMotion.EffectsEnabled });
         }
     }
 
@@ -549,7 +551,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         SearchContextChanged?.Invoke();
         FormFeedback.Announce(SaveHint);
         navigation.Current.Focus(FocusState.Programmatic);
-        SaveHint.StartBringIntoView(new BringIntoViewOptions { VerticalAlignmentRatio = 0, AnimationDesired = DesktopMotion.Enabled });
+        SaveHint.StartBringIntoView(new BringIntoViewOptions { VerticalAlignmentRatio = 0, AnimationDesired = DesktopMotion.EffectsEnabled });
     }
 
     private void FinishPreview(bool restoreDraft)
@@ -720,7 +722,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
             Failure.Text = $"{UiStrings.Current[LabelKey.SettingsProfilePreferences]} · {UiStrings.Current[LabelKey.SettingsSaveFailed]}";
             Failure.Visibility = Visibility.Visible;
             FormFeedback.Announce(Failure);
-            Failure.StartBringIntoView();
+            Failure.StartBringIntoView(new BringIntoViewOptions { AnimationDesired = false });
         }
         finally
         {

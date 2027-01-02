@@ -135,7 +135,7 @@
                 <TextBlock x:Name="PinError" Text="{Binding Error}" Visibility="{Binding HasError}" TextAlignment="Center" Foreground="{StaticResource ErrorText}"
                            TextWrapping="Wrap" MaxWidth="340" Margin="0,16,0,0" AutomationProperties.LiveSetting="Polite"/>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10" Margin="0,16,0,0" Visibility="{Binding Busy}">
-                    <ProgressRing Width="20" Height="20" IsActive="True"/>
+                    <ProgressRing x:Name="BusyRing" Width="20" Height="20" Visibility="Collapsed" IsActive="False"/>
                     <TextBlock Foreground="{StaticResource SecondaryText}" Text="{Binding BusyLabel}"/>
                 </StackPanel>
                 <Button Style="{StaticResource PrimaryButton}" Content="{loc:Label Key=WindowsRefreshProfiles}" Click="Refresh"

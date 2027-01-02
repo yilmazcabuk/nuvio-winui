@@ -23,14 +23,35 @@ public sealed partial class ProfilePicker : UserControl, IBackTarget
         model = new ProfilePickerViewModel(accounts, session, profiles, selected, signOut, profilesChanged);
         InitializeComponent();
         DataContext = model;
-        model.PropertyChanged += (_, _) => BackChanged?.Invoke();
+        model.PropertyChanged += (_, _) =>
+        {
+            UpdateBusyRing();
+            BackChanged?.Invoke();
+        };
         SetAccent(model.DefaultColor);
         Backdrop.PictureChanged += ready =>
         {
-            if (ready) DesktopMotion.Reveal(Backdrop, DesktopMotion.Slow, fastOutSlowIn: true);
+            if (ready) DesktopMotion.Reveal(Backdrop, DesktopMotion.Normal);
+        };
+        Loaded += (_, _) =>
+        {
+            DesktopMotion.EffectsChanged += UpdateBusyRing;
+            UpdateBusyRing();
+        };
+        Unloaded += (_, _) =>
+        {
+            DesktopMotion.EffectsChanged -= UpdateBusyRing;
+            BusyRing.IsActive = false;
         };
         Loaded += RevealHeading;
         Loaded += RestoreSelection;
+    }
+
+    private void UpdateBusyRing()
+    {
+        var active = IsLoaded && !model.Available && DesktopMotion.EffectsEnabled;
+        BusyRing.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
+        BusyRing.IsActive = active;
     }
 
     private async void RevealHeading(object sender, RoutedEventArgs args)
@@ -38,10 +59,9 @@ public sealed partial class ProfilePicker : UserControl, IBackTarget
         Loaded -= RevealHeading;
         await LaunchMark.Revealing;
         if (!IsLoaded || model.Locked != null) return;
-        var offset = 20f / (float)XamlRoot.RasterizationScale;
-        DesktopMotion.Reveal(Wordmark, 600, offsetY: offset, fastOutSlowIn: true);
-        DesktopMotion.Reveal(Heading, 600, offsetY: offset, fastOutSlowIn: true);
-        DesktopMotion.Reveal(ManageButton, 500, delay: 300, fastOutSlowIn: true);
+        DesktopMotion.Reveal(Wordmark, DesktopMotion.Normal, offsetY: 4);
+        DesktopMotion.Reveal(Heading, DesktopMotion.Normal, offsetY: 4);
+        DesktopMotion.Reveal(ManageButton, DesktopMotion.Normal);
     }
 
     private async void RevealCard(object sender, RoutedEventArgs args)
@@ -51,8 +71,9 @@ public sealed partial class ProfilePicker : UserControl, IBackTarget
         if (sender is not Button { IsLoaded: true, DataContext: ProfileCard card } button ||
             model.Locked != null || !revealedCards.Add(card.AutomationId)) return;
         var index = model.Rows.SelectMany(row => row).TakeWhile(item => item != card).Count();
-        DesktopMotion.Reveal(button, 500, offsetY: 30f / (float)XamlRoot.RasterizationScale,
-            startScale: .85f, delay: 150 + index * 80, fastOutSlowIn: true, fadeMillis: 450);
+        // Keep the button and its focus ring fixed. Let only the avatar and label settle.
+        if (button.Content is StackPanel content && button.FocusState == FocusState.Unfocused)
+            DesktopMotion.Reveal(content, DesktopMotion.Normal, offsetY: 6, delay: Math.Min(index, 4) * 24);
     }
 
     private async void RestoreSelection(object sender, RoutedEventArgs args)
@@ -146,7 +167,7 @@ public sealed partial class ProfilePicker : UserControl, IBackTarget
         if (IsLoaded && model.Locked != null)
         {
             SetAccent(card.Accent.Color, card.Profile);
-            DesktopMotion.Reveal(PinForm, offsetY: 5);
+            DesktopMotion.Reveal(PinForm);
             AutomationProperties.SetHelpText(Pin, "");
             Pin.Focus(FocusState.Programmatic);
         }

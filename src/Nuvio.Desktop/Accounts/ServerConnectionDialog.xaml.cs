@@ -55,7 +55,7 @@ public sealed partial class ServerConnectionDialog : ContentDialog
             if (args.Cancel)
             {
                 DesktopMotion.Reveal(Status);
-                Status.StartBringIntoView(new BringIntoViewOptions { AnimationDesired = DesktopMotion.Enabled });
+                Status.StartBringIntoView(new BringIntoViewOptions { AnimationDesired = DesktopMotion.EffectsEnabled });
             }
         }
     }

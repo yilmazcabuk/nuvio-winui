@@ -74,6 +74,7 @@ public sealed partial class SettingsDialog
         var button = (DisclosureButton)sender;
         ExpandDevice(button.Expanded ? null : button);
         Preferences.UpdateLayout();
+        if (button.Expanded) DesktopMotion.Reveal(button == WindowsOptions ? WindowsPanel : UpdatesHost);
         button.StartBringIntoView(new BringIntoViewOptions { VerticalAlignmentRatio = 0, AnimationDesired = false });
     }
 

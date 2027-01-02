@@ -48,7 +48,8 @@ public sealed partial class SignInView : UserControl
         Loaded -= EnterSignIn;
         if (model.Error.Length > 0) FormFeedback.Announce(SignInError);
         await LaunchMark.Revealing;
-        if (IsLoaded) DesktopMotion.Reveal(Backdrop, DesktopMotion.Slow, startScale: .94f, fastOutSlowIn: true);
+        // Keep the form, caret and server controls at their final size during launch.
+        if (IsLoaded && BrandBox.Visibility == Visibility.Visible) DesktopMotion.Reveal(BrandBox, DesktopMotion.Normal);
     }
 
     private void Resize(object sender, SizeChangedEventArgs args)
@@ -115,7 +116,7 @@ public sealed partial class SignInView : UserControl
         {
             Control field = issue == CredentialError.Email ? Email : Password;
             field.Focus(FocusState.Keyboard);
-            field.StartBringIntoView();
+            field.StartBringIntoView(new BringIntoViewOptions { AnimationDesired = false });
             FormFeedback.Announce(Validation);
         }
         return model.CanSubmit;
