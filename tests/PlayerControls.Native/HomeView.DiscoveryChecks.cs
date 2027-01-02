@@ -174,8 +174,7 @@ public sealed partial class HomeView
             UpdateLayout();
             check(ResultGrid.ActualHeight > 100 && query.ActualHeight > 0 && RecentQueries.Visibility == Visibility.Visible &&
                 ToggleFilters.Visibility == Visibility.Visible, $"Search keeps its query and poster viewport at {size}");
-            ShowFilters(ToggleFilters, new());
-            UpdateLayout();
+            await OpenFiltersAsync();
             check(FilterBar.Visibility == Visibility.Visible && FilterBar.Orientation == Orientation.Vertical &&
                 Genres.ActualWidth > 0 && Genres.ActualWidth <= ResultGrid.ActualWidth, "Compact filters fit the grid");
             if (Width == 376) DesignGallery.CheckHovers(Library, "Compact Discover filters", check);
@@ -381,6 +380,41 @@ public sealed partial class HomeView
             "Removing the selected shelf restores all catalogs and hides paging");
     }
 
+    private async Task OpenFiltersAsync()
+    {
+        // StartBringIntoView is queued. A synchronous UpdateLayout can leave the
+        // header moving between the hover test's before and after measurements.
+        var viewport = ScrollPaging.Viewport(ResultGrid)!;
+        var requested = false;
+        var scrolling = false;
+        void Requested(UIElement sender, BringIntoViewRequestedEventArgs args) => requested |= args.TargetElement == FilterBar;
+        void Scrolled(object? sender, ScrollViewerViewChangedEventArgs args) => scrolling = args.IsIntermediate;
+        FilterBar.BringIntoViewRequested += Requested;
+        viewport.ViewChanged += Scrolled;
+        try
+        {
+            ShowFilters(ToggleFilters, new());
+            UpdateLayout();
+            var origin = Kinds.TransformToVisual(null).TransformPoint(default);
+            var stable = 0;
+            for (var i = 0; i < 100; i++)
+            {
+                await Task.Delay(20);
+                UpdateLayout();
+                var current = Kinds.TransformToVisual(null).TransformPoint(default);
+                stable = requested && !scrolling && current.Equals(origin) ? stable + 1 : 0;
+                if (stable >= 3) return;
+                origin = current;
+            }
+            throw new TimeoutException("Discover filters did not settle after scrolling into view.");
+        }
+        finally
+        {
+            FilterBar.BringIntoViewRequested -= Requested;
+            viewport.ViewChanged -= Scrolled;
+        }
+    }
+
     private async Task CheckLibraryAsync(TextBox query, Action<bool, string> check)
     {
         async Task InvokeTool(string name)
@@ -459,6 +493,11 @@ public sealed partial class HomeView
         await LibraryTools.SaveAsync(model.Settings.Current.Sort, LibraryFilter.Unwatched);
         check(model.Settings.Current.Sort == LibrarySort.TitleDescending && model.Results[0].Name == "Title 4",
             "The library uses the same saved order as Settings");
+        var summary = (Grid)LibraryTools.FindName("CompactSummary");
+        var values = (TextBlock)LibraryTools.FindName("ActiveChoices");
+        Width = 1280;
+        UpdateLayout();
+        check(summary.Visibility == Visibility.Collapsed, "Full-size Library keeps values in the menu buttons");
         await InvokeTool("ListMode");
         DesignGallery.CheckHovers(Library, "Library list view", check);
         check(ResultGrid.ItemsPanelRoot is ItemsStackPanel && ResultGrid.ContainerFromIndex(0) is GridViewItem row &&
@@ -474,6 +513,15 @@ public sealed partial class HomeView
         current = model.CurrentLibrary;
         committed = ResultGrid.ItemsSource;
         await CheckPreview("Kind", 1, 3, "Title 3");
+        Width = 420;
+        UpdateLayout();
+        await Task.Delay(100);
+        var ui = UiStrings.Current;
+        check(summary.Visibility == Visibility.Visible && values.ActualWidth > 0 &&
+            values.Text == $"{ui[LabelKey.LibraryWatchedFilterUnwatched]} · {ui[LabelKey.LibrarySortTitleDesc]}" &&
+            ResultGrid.ContainerFromIndex(0) is GridViewItem firstPoster &&
+            firstPoster.TransformToVisual(ResultGrid).TransformPoint(default).Y < ResultGrid.ActualHeight,
+            "At 420, Library shows the active filter and order above a reachable first poster");
         model.FilterLibrary("series", "Drama");
         ShowPage(SearchTab);
         query.Text = "Title 1";
@@ -481,8 +529,12 @@ public sealed partial class HomeView
         check(model.Results.Single().Name == "Title 1", "Discover ignores Library type and genre");
         ShowPage(LibraryTab);
         check(model.Results.Single().Name == "Title 4", "Returning to Library restores its filters");
+        check(values.Text.Contains("Drama"), "The compact summary includes the active genre");
+        await InvokeTool("ClearChoices");
+        for (var i = 0; i < 80 && summary.Visibility == Visibility.Visible; i++) await Task.Delay(25);
+        check(model.CurrentLibrary == new LibraryPreview(LibrarySort.Default, LibraryFilter.All, "series", null) &&
+            summary.Visibility == Visibility.Collapsed, "Clear resets status, genre and sort while keeping the type picker");
         model.FilterLibrary(null, null);
-        await LibraryTools.SaveAsync(LibrarySort.Default, LibraryFilter.All);
     }
 }
 

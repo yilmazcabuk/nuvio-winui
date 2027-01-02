@@ -14,7 +14,7 @@ internal sealed partial class HomeViewModel
     private string[]? libraryGenres;
     internal IReadOnlyList<string> LibraryGenres => libraryGenres ??= entries.Where(entry => entry.InLibrary)
         .SelectMany(entry => entry.Title.Genres).Where(genre => !string.IsNullOrWhiteSpace(genre))
-        .Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.CurrentCultureIgnoreCase).ToArray();
+        .Distinct(LibraryQuery.GenreComparer).Order(LibraryQuery.GenreComparer).ToArray();
     internal int LibraryCount { get; private set; }
 
     private void RefreshLibraryOptions()
@@ -23,7 +23,10 @@ internal sealed partial class HomeViewModel
         libraryGenres = null;
         LibraryCount = entries.Count(entry => entry.InLibrary);
         if (LibraryGenre != null)
-            LibraryGenre = LibraryGenres.FirstOrDefault(genre => string.Equals(genre, LibraryGenre, StringComparison.OrdinalIgnoreCase));
+        {
+            var comparer = LibraryQuery.GenreComparer;
+            LibraryGenre = LibraryGenres.FirstOrDefault(genre => comparer.Equals(genre, LibraryGenre));
+        }
     }
 
     private void ProjectSaved()

@@ -74,6 +74,7 @@ internal sealed partial class HomeViewModel
     private CatalogFeed? activeFeed;
     private CatalogShelf? selectedShelf;
     private string? kind, genre;
+    private StringComparer genreComparer = LibraryQuery.GenreComparer;
     public event Action? CatalogFiltersChanged;
 
     public void FilterCatalogs(CatalogShelf? row, string? type, string? genreName)
@@ -88,6 +89,7 @@ internal sealed partial class HomeViewModel
         selectedShelf = row;
         kind = type;
         genre = genreName;
+        genreComparer = LibraryQuery.GenreComparer;
         if (!searching || !string.IsNullOrWhiteSpace(search)) return;
         FilterResults();
     }
@@ -109,7 +111,7 @@ internal sealed partial class HomeViewModel
 
     private bool MatchesDiscovery(TitleCard card) =>
         (kind == null || card.Entry.Title.CatalogType() == kind) &&
-        (genre == null || card.Entry.Title.Genres.Contains(genre, StringComparer.OrdinalIgnoreCase));
+        (genre == null || card.Entry.Title.Genres.Contains(genre, genreComparer));
 
     private IReadOnlyList<LibraryTitle> matches = [];
     public IReadOnlyList<CatalogShelf> Catalogs { get; private set; } = [];
@@ -245,7 +247,7 @@ internal sealed partial class HomeViewModel
                 var start = matches.Count;
                 matches = titles;
                 searchFailed = failed;
-                AppendResults(titles.Skip(start).Select(title => new TitleCard(new(title, null, null) { InLibrary = false })));
+                AppendResults(LibraryQuery.CatalogPage(entries, titles.Skip(start)).Select(entry => new TitleCard(entry)));
                 NotifySearchState();
             }, ct, retry);
         }

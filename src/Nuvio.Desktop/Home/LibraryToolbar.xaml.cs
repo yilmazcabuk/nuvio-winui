@@ -58,6 +58,7 @@ public sealed partial class LibraryToolbar : UserControl
         Kind.Visibility = Show(width < 560);
         var labels = width >= 800;
         FilterLabel.Visibility = SortLabel.Visibility = FilterArrow.Visibility = SortArrow.Visibility = Show(labels);
+        UpdateSummaryVisibility();
         AllTitles.MaxWidth = Movies.MaxWidth = Series.MaxWidth = Math.Clamp((width - (labels ? 526 : 222)) / 3, 88, 132);
 
         static Thickness ActionPadding(bool text) => text ? new Thickness(16, 0, 16, 0) : new Thickness(10, 0, 10, 0);
@@ -88,6 +89,22 @@ public sealed partial class LibraryToolbar : UserControl
         SortLabel.Text = settings.Sort == LibrarySort.Default ? ui[LabelKey.SettingsContinueWatchingSortModeTitle] : order;
         MarkTool(Sort, SortActive, settings.Sort != LibrarySort.Default);
         Label(Sort, $"{ui[LabelKey.SettingsSortTitles]} · {order}");
+        if (settings.Sort != LibrarySort.Default) filters.Add(order);
+        ActiveChoices.Text = string.Join(" · ", filters);
+        ToolTipService.SetToolTip(ActiveChoices, ActiveChoices.Text);
+        Label(ClearChoices, $"{ui[LabelKey.ActionClear]} · {ActiveChoices.Text}");
+        UpdateSummaryVisibility();
+    }
+
+    private void UpdateSummaryVisibility() =>
+        CompactSummary.Visibility = Show(FilterLabel.Visibility == Visibility.Collapsed && ActiveChoices.Text.Length > 0);
+
+    private async void ResetChoices(object sender, RoutedEventArgs args)
+    {
+        var focus = ClearChoices.FocusState;
+        if (!await SaveAsync(LibrarySort.Default, LibraryFilter.All)) return;
+        model.FilterLibrary(model.LibraryKind, null);
+        if (focus == FocusState.Keyboard) Filter.Focus(FocusState.Keyboard);
     }
 
     internal void PreviewCount(int? count) =>
@@ -265,7 +282,7 @@ public sealed partial class LibraryToolbar : UserControl
     {
         if (saving || model.Lifetime.IsCancellationRequested) return false;
         saving = true;
-        Sort.IsEnabled = Filter.IsEnabled = false;
+        Sort.IsEnabled = Filter.IsEnabled = ClearChoices.IsEnabled = false;
         try
         {
             await model.SaveLibraryPreferencesAsync(sort, filter);
@@ -280,7 +297,7 @@ public sealed partial class LibraryToolbar : UserControl
         finally
         {
             saving = false;
-            Sort.IsEnabled = Filter.IsEnabled = true;
+            Sort.IsEnabled = Filter.IsEnabled = ClearChoices.IsEnabled = true;
         }
     }
 

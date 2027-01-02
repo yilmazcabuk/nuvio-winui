@@ -1,3 +1,4 @@
+using System.Globalization;
 using Nuvio.Application.Library;
 using Nuvio.Domain.Accounts;
 using Nuvio.Domain.Playback;
@@ -29,6 +30,60 @@ public sealed class LibraryQueryTests
         Assert.Same(saved, results[2]);
         Assert.False(results[0].InLibrary);
         Assert.Same(broad, results[^1]);
+    }
+
+    [Fact]
+    public void DisplayTextUsesTheUiCultureForSearchRankingAndGenreFilters()
+    {
+        var original = CultureInfo.CurrentUICulture;
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("fr-FR");
+            var exact = Saved("id", "Amélie");
+            var prefix = Saved("prefix", "Amélie au Japon");
+            var other = Saved("other", "Une Amélie");
+            var comedy = new LibraryEntry(new("genre", "movie", "Paris") { Genres = ["Comédie"] }, null, null);
+            LibraryEntry[] entries = [other, prefix, exact, comedy];
+            Assert.Equal([exact, prefix, other], LibraryQuery.SearchCatalog(entries, " AMELIE ", []));
+            Assert.Same(comedy, Assert.Single(LibraryQuery.Search(entries, "comedie")));
+            Assert.Same(comedy, Assert.Single(LibraryQuery.FilterSaved(entries, "paris", "movie", "COMEDIE")));
+            Assert.Single(new[] { "Comédie", "COMEDIE" }.Distinct(LibraryQuery.GenreComparer));
+
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("tr-TR");
+            var city = Saved("istanbul", "İstanbul");
+            Assert.Same(city, Assert.Single(LibraryQuery.Search([city], "istanbul")));
+            Assert.Same(city, Assert.Single(LibraryQuery.FilterSaved([city], "istanbul", null, null)));
+            Assert.Empty(LibraryQuery.Search([Saved("other", "Istanbul")], "istanbul"));
+        }
+        finally { CultureInfo.CurrentUICulture = original; }
+    }
+
+    [Fact]
+    public void FirstAndLaterProviderPagesResolveAliasesWithoutFoldingCatalogIds()
+    {
+        var saved = Movie("Le Fabuleux Destin", 2);
+        var alias = new LibraryTitle(saved.Title.ContentId, "MOVIE", "Amélie");
+        var otherType = alias with { ContentType = "series" };
+        var otherId = alias with { ContentId = saved.Title.ContentId.ToLowerInvariant() };
+        var hits = new[] { alias, otherType, otherId, alias };
+        foreach (var page in new[] { LibraryQuery.SearchCatalog([saved], "Amelie", hits),
+                     LibraryQuery.CatalogPage([saved], hits).ToArray() })
+        {
+            Assert.Equal(3, page.Count);
+            Assert.Same(saved, page[0]);
+            Assert.Same(saved.Progress, page[0].Progress);
+            Assert.Same(otherType, page[1].Title);
+            Assert.Same(otherId, page[2].Title);
+            Assert.All(page.Skip(1), entry =>
+            {
+                Assert.False(entry.InLibrary);
+                Assert.Null(entry.Progress);
+            });
+        }
+        var folder = new LibraryEntry(alias, null, null) { InLibrary = false };
+        Assert.Same(saved, Assert.Single(LibraryQuery.SearchCatalog([saved, folder], "Amelie", [])));
+        var unsaved = saved with { InLibrary = false };
+        Assert.Same(unsaved, Assert.Single(LibraryQuery.CatalogPage([unsaved], hits.Take(1))));
     }
 
     [Fact]

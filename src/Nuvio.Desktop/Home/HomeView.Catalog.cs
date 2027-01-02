@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Nuvio.Application.Library;
 using Nuvio.Application.Localization;
 
 namespace Nuvio.Desktop.Home;
@@ -145,15 +146,16 @@ public sealed partial class HomeView
     private void UpdateGenres()
     {
         if (active != SearchTab || !string.IsNullOrWhiteSpace(SearchText)) return;
+        var comparer = LibraryQuery.GenreComparer;
         var tags = model.Shelf.Concat(model.Tracked).Concat(model.Catalogs.SelectMany(row => row.Items))
             .Concat(model.Folders.SelectMany(folder => folder.Items)).SelectMany(c => c.Entry.Title.Genres)
-            .Distinct(StringComparer.OrdinalIgnoreCase).Order().Prepend(UiStrings.Current[LabelKey.DiscoverAllGenres]).ToArray();
+            .Distinct(comparer).Order(comparer).Prepend(UiStrings.Current[LabelKey.DiscoverAllGenres]).ToArray();
         if (Genres.ItemsSource is string[] current && current.SequenceEqual(tags)) return;
         var previous = updatingFilters;
         updatingFilters = true;
         var genre = Genres.SelectedItem as string;
         Genres.ItemsSource = tags;
-        Genres.SelectedIndex = Math.Max(0, Array.IndexOf(tags, genre ?? ""));
+        Genres.SelectedIndex = Math.Max(0, Array.FindIndex(tags, tag => comparer.Equals(tag, genre)));
         updatingFilters = previous;
     }
 

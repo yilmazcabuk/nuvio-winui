@@ -141,7 +141,7 @@
                 </Button>
             </StackPanel>
         </Grid>
-        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="6" RowDefinitions="Auto,Auto">
             <Border x:Name="Scopes" Style="{StaticResource SplitControlGroup}" HorizontalAlignment="Left">
                 <StackPanel Orientation="Horizontal">
                     <desktop:ChoiceButton x:Name="AllTitles" Click="SelectKind"
@@ -204,6 +204,14 @@
                     </StackPanel>
                 </Border>
             </StackPanel>
+            <Grid x:Name="CompactSummary" Grid.Row="1" Grid.ColumnSpan="2" ColumnDefinitions="*,Auto"
+                  ColumnSpacing="8" Margin="4,4,0,0" Visibility="Collapsed">
+                <TextBlock x:Name="ActiveChoices" Style="{StaticResource SecondaryBody}" VerticalAlignment="Center"
+                           TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite"
+                           AutomationProperties.AutomationId="LibraryActiveChoices"/>
+                <Button x:Name="ClearChoices" Grid.Column="1" Style="{StaticResource MenuTrigger}"
+                        Content="{loc:Label Key=ActionClear}" Click="ResetChoices" AutomationProperties.AutomationId="LibraryClearChoices"/>
+            </Grid>
         </Grid>
     </Grid>
 </UserControl>

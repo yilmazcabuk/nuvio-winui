@@ -1,3 +1,4 @@
+using System.Globalization;
 using Nuvio.Domain.Accounts;
 using Nuvio.Domain.Settings;
 using Nuvio.Domain.Streams;
@@ -131,8 +132,12 @@ public static class LibraryQuery
     {
         var text = query.Trim();
         if (text.Length == 0) return entries;
-        return entries.Where(entry => Matches(entry, text)).ToArray();
+        var compare = CultureInfo.CurrentUICulture.CompareInfo;
+        return entries.Where(entry => Matches(entry, text, compare)).ToArray();
     }
+
+    private const CompareOptions DisplayOptions = CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace;
+    public static StringComparer GenreComparer => StringComparer.Create(CultureInfo.CurrentUICulture, DisplayOptions);
 
     // Keep the saved order and let thumbnail strips stop after their first few matches.
     public static IEnumerable<LibraryEntry> FilterSaved(IReadOnlyList<LibraryEntry> saved,
@@ -140,10 +145,12 @@ public static class LibraryQuery
     {
         var text = query.Trim();
         if (text.Length == 0 && kind == null && genre == null) return saved;
+        var compare = CultureInfo.CurrentUICulture.CompareInfo;
+        var genres = genre == null ? null : GenreComparer;
         return saved.Where(entry =>
             (kind == null || entry.Title.CatalogType() == kind) &&
-            (genre == null || entry.Title.Genres.Contains(genre, StringComparer.OrdinalIgnoreCase)) &&
-            (text.Length == 0 || Matches(entry, text)));
+            (genre == null || entry.Title.Genres.Contains(genre, genres)) &&
+            (text.Length == 0 || Matches(entry, text, compare)));
     }
 
     /// <summary>Prefer exact titles across sources. Preserve library state when the same title is returned twice.</summary>
@@ -153,25 +160,52 @@ public static class LibraryQuery
         var text = query.Trim();
         if (text.Length == 0) return entries;
         var local = Search(entries, text);
-        var result = new List<LibraryEntry>(local.Count + matches.Count);
-        var seen = new HashSet<(string Type, string Id)>();
-        foreach (var entry in local)
-            if (entry.Title.CatalogKey() is not { } key || seen.Add(key)) result.Add(entry);
-
-        foreach (var title in matches)
-            if (title.CatalogKey() is { } key && seen.Add(key))
-                result.Add(new(title, null, null) { InLibrary = false });
-
-        // OrderBy is stable. Keep provider ranking and local precedence within each tier.
-        return result.OrderBy(entry => entry.Title.Name.Equals(text, StringComparison.OrdinalIgnoreCase) ? 0
-            : entry.Title.Name.StartsWith(text, StringComparison.OrdinalIgnoreCase) ? 1 : 2).ToArray();
+        var compare = CultureInfo.CurrentUICulture.CompareInfo;
+        // Rank the matching name (possibly a provider alias) before resolving the card
+        // to its authoritative entry. Stable sorting preserves source order within a tier.
+        var ranked = local.Concat(ProviderEntries(matches)).OrderBy(entry =>
+            compare.Compare(entry.Title.Name, text, DisplayOptions) == 0 ? 0 :
+            compare.IsPrefix(entry.Title.Name, text, DisplayOptions) ? 1 : 2);
+        return ResolveCatalogHits(entries, ranked).ToArray();
     }
 
-    private static bool Matches(LibraryEntry entry, string text)
+    public static IEnumerable<LibraryEntry> CatalogPage(IReadOnlyList<LibraryEntry> entries,
+        IEnumerable<LibraryTitle> titles) => ResolveCatalogHits(entries, ProviderEntries(titles));
+
+    private static IEnumerable<LibraryEntry> ProviderEntries(IEnumerable<LibraryTitle> titles) =>
+        titles.Where(title => title.CatalogKey() != null).Select(title => new LibraryEntry(title, null, null) { InLibrary = false });
+
+    private static IEnumerable<LibraryEntry> ResolveCatalogHits(IReadOnlyList<LibraryEntry> entries,
+        IEnumerable<LibraryEntry> hits)
     {
-        if (entry.Title.Name.Contains(text, StringComparison.OrdinalIgnoreCase)) return true;
+        var seen = new HashSet<(string Type, string Id)>();
+        Dictionary<(string Type, string Id), LibraryEntry>? state = null;
+        foreach (var hit in hits)
+        {
+            if (hit.Title.CatalogKey() is not { } key)
+            {
+                yield return hit;
+                continue;
+            }
+            if (!seen.Add(key)) continue;
+            // Saved titles precede discovered, tracked and folder entries, just as in Details.
+            // Skip building an index for searches that only return saved titles.
+            if (!hit.InLibrary && state == null)
+            {
+                state = [];
+                foreach (var entry in entries)
+                    if ((entry.InLibrary || entry.Progress != null) && entry.Title.CatalogKey() is { } identity)
+                        state.TryAdd(identity, entry);
+            }
+            yield return state?.GetValueOrDefault(key) ?? hit;
+        }
+    }
+
+    private static bool Matches(LibraryEntry entry, string text, CompareInfo compare)
+    {
+        if (compare.IndexOf(entry.Title.Name, text, DisplayOptions) >= 0) return true;
         foreach (var genre in entry.Title.Genres)
-            if (genre?.Contains(text, StringComparison.OrdinalIgnoreCase) == true) return true;
+            if (genre != null && compare.IndexOf(genre, text, DisplayOptions) >= 0) return true;
         return false;
     }
 }
