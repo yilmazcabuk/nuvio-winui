@@ -3,6 +3,7 @@ using Microsoft.UI.Composition;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Hosting;
+using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 
 namespace Nuvio.Desktop.Player;
@@ -92,6 +93,7 @@ public sealed partial class PlayerView
 
     private void RegisterButtonMotion()
     {
+        DesktopMotion.WatchEffects(this, StopPanelMotion);
         ElementCompositionPreview.SetIsTranslationEnabled(MessagePanel, true);
         SkipPrompt.SizeChanged += static (sender, _) =>
         {
@@ -120,23 +122,61 @@ public sealed partial class PlayerView
         icon.Scale = new(scale, scale, 1);
     }
 
-    private Storyboard EnterPanel()
-    {
-        var storyboard = new Storyboard { FillBehavior = FillBehavior.Stop };
-        var panel = _subtitleMenu == null ? PanelCard : SubtitleCard;
-        var transform = _subtitleMenu == null ? PanelTransform : SubtitleTransform;
-        foreach (var layer in new[] { ModalShade, panel })
-            DesktopMotion.Tween(storyboard, layer, "Opacity", 0, 1, 180,
-                spline: new() { ControlPoint1 = new(.25, .1), ControlPoint2 = new(.25, 1) });
-        Slide("TranslateY", 14, 0);
-        Slide("ScaleX", .985, 1);
-        Slide("ScaleY", .985, 1);
-        storyboard.Begin();
-        return storyboard;
+    private bool AnimatePanels => _overlay.Animate && DesktopMotion.EffectsEnabled && !_detached;
 
-        void Slide(string property, double from, double to) =>
-            DesktopMotion.Tween(storyboard, transform, property, from, to, 220,
-                spline: new() { ControlPoint1 = new(.2, .8), ControlPoint2 = new(.2, 1) });
+    private void StopPanelMotion()
+    {
+        _panelAnimation?.Stop();
+        _sourceAnimation?.Stop();
+        _panelAnimation = _sourceAnimation = null;
+    }
+
+    private void EnterPanel(bool opening)
+    {
+        if (!AnimatePanels) return;
+        var motion = _panelAnimation = new Storyboard { FillBehavior = FillBehavior.Stop };
+        var side = _subtitleMenu != null;
+        var transform = side ? SubtitleTransform : PanelTransform;
+        if (opening) DesktopMotion.Tween(motion, ModalShade, "Opacity", 0, 1, 180);
+        DesktopMotion.Tween(motion, side ? SubtitleCard : PanelCard, "Opacity", 0, 1, 180);
+
+        // Compress along the travel axis, then settle once. XAML mirrors the
+        // trailing edge of the subtitle card in right-to-left layouts.
+        DesktopMotion.Tween(motion, transform, side ? "TranslateX" : "TranslateY", 14, 0, DesktopMotion.Normal);
+        DesktopMotion.Tween(motion, transform, side ? "ScaleY" : "ScaleX", .985, 1, DesktopMotion.Normal);
+        var stretch = new DoubleAnimationUsingKeyFrames();
+        stretch.KeyFrames.Add(new DiscreteDoubleKeyFrame { KeyTime = TimeSpan.Zero, Value = .96 });
+        stretch.KeyFrames.Add(new SplineDoubleKeyFrame
+        {
+            KeyTime = TimeSpan.FromMilliseconds(170), Value = 1.005, KeySpline = DesktopMotion.StandardSpline()
+        });
+        stretch.KeyFrames.Add(new SplineDoubleKeyFrame
+        {
+            KeyTime = TimeSpan.FromMilliseconds(270), Value = 1, KeySpline = DesktopMotion.FastOutSlowIn()
+        });
+        Storyboard.SetTarget(stretch, transform);
+        Storyboard.SetTargetProperty(stretch, side ? "ScaleX" : "ScaleY");
+        motion.Children.Add(stretch);
+        motion.Begin();
+    }
+
+    // Only the new page moves. The shade, back/close buttons and focus stay put.
+    private void RevealPanelPage(FrameworkElement body, bool forward)
+    {
+        StopPanelMotion();
+        if (!AnimatePanels) return;
+        var motion = _panelAnimation = new Storyboard { FillBehavior = FillBehavior.Stop };
+        if (body == PanelRows) RevealPagePart(PanelTitle);
+        RevealPagePart(body);
+        motion.Begin();
+
+        void RevealPagePart(FrameworkElement part)
+        {
+            if (part.RenderTransform is not TranslateTransform offset)
+                part.RenderTransform = offset = new TranslateTransform();
+            DesktopMotion.Tween(motion, offset, "X", forward ? 10 : -10, 0, DesktopMotion.Normal);
+            DesktopMotion.Tween(motion, part, "Opacity", .25, 1, DesktopMotion.Fast);
+        }
     }
 
     private static Storyboard FadeIn(UIElement target)

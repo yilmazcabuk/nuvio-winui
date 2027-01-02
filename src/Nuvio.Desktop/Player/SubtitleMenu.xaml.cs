@@ -19,6 +19,7 @@ public sealed partial class SubtitleMenu : UserControl
     private readonly Action<bool>? pick;
     private readonly Func<bool, UserControl> appearance;
     private readonly Func<bool, UserControl> timing;
+    private readonly Action<FrameworkElement, bool> revealPage;
     private readonly PlaybackMenu<PlaybackTrack> tracks = new();
     private bool secondary;
     private bool online;
@@ -34,7 +35,8 @@ public sealed partial class SubtitleMenu : UserControl
     private string Query => Search.Text.Trim();
 
     internal SubtitleMenu(IPlaybackControls controls, PlaybackSubtitles? addons, Action close,
-        Action<bool>? pick, Func<bool, UserControl> appearance, Func<bool, UserControl> timing)
+        Action<bool>? pick, Func<bool, UserControl> appearance, Func<bool, UserControl> timing,
+        Action<FrameworkElement, bool> revealPage)
     {
         this.controls = controls;
         this.addons = addons;
@@ -42,6 +44,7 @@ public sealed partial class SubtitleMenu : UserControl
         this.pick = pick;
         this.appearance = appearance;
         this.timing = timing;
+        this.revealPage = revealPage;
         InitializeComponent();
         SearchField.TrackFocus(Search, FocusHalo, Magnifier);
         if (addons != null) paging = new(Body, horizontal: false, () => appendPage?.Invoke());
@@ -107,6 +110,7 @@ public sealed partial class SubtitleMenu : UserControl
         else if (!online) CancelRequest();
         RefreshTracks(force: true);
         if (editor != null) ShowEditor();
+        revealPage(editor == null ? Browser : Editor, secondary);
     }
 
     private void OpenEditor(object sender, RoutedEventArgs args)
@@ -117,6 +121,7 @@ public sealed partial class SubtitleMenu : UserControl
         CancelRequest();
         ShowEditor();
         Back.Focus(focus);
+        revealPage(Editor, true);
     }
 
     private void ShowEditor()
@@ -152,10 +157,12 @@ public sealed partial class SubtitleMenu : UserControl
             RenderList();
             (releases != null ? Back : AddonsTab).Focus(focus);
         }
+        revealPage(Browser, false);
     }
 
     private void ChangeSource(object sender, RoutedEventArgs args)
     {
+        var wasOnline = online;
         if (ReferenceEquals(sender, TracksTab)) ShowTracks();
         else if (!online || releases != null)
         {
@@ -164,6 +171,7 @@ public sealed partial class SubtitleMenu : UserControl
             Search.Text = "";
             LoadAddons();
         }
+        if (online != wasOnline) revealPage(Browser, online);
     }
 
     private void ShowTracks()

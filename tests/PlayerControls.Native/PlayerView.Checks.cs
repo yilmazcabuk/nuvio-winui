@@ -4,7 +4,9 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Hosting;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Animation;
 using Nuvio.Application.Localization;
 using Nuvio.Application.Player.Controls;
 using Nuvio.Desktop.Settings;
@@ -85,12 +87,20 @@ public sealed partial class PlayerView
                 VolumeRail.Background == SeekRail.Background,
                 $"Live {(light ? "light" : "dark")} contrast separates the title, played and unplayed rails");
             await CapturePartyAsync(light ? "contrast-light" : "contrast-dark");
+            ShowAudio(Audio, new RoutedEventArgs());
+            Check(MenuOpen && _panelAnimation == null && PanelCard.Opacity == 1,
+                "A contrast theme presents the player panel at full visibility immediately");
+            CloseMenu();
         }
         ProfileAppearance.Reset();
         Check(ProfileAppearance.Contrast.HighContrast || (SeekRail.Height == 4 && Played.Height == 4 &&
             VolumeRail.Height == 4 && VolumeFill.Height == 4 && VolumeBoostTint.Visibility == Visibility.Visible &&
             Identity.Padding.Left == 0), "Ordinary playback restores its overlay after contrast mode");
         ShowAudio(Audio, new RoutedEventArgs());
+        bool StretchesAlong(string property) => _panelAnimation?.Children.OfType<DoubleAnimationUsingKeyFrames>()
+            .Any(tween => Storyboard.GetTargetProperty(tween) == property && tween.KeyFrames.Count == 3 &&
+                ((SplineDoubleKeyFrame)tween.KeyFrames[1]).Value > 1 && ((SplineDoubleKeyFrame)tween.KeyFrames[2]).Value == 1) == true;
+        Check(!AnimatePanels || StretchesAlong("ScaleY"), "The center panel stretches vertically and settles at full size");
         DesignGallery.CheckHovers(PanelCard, "Audio tracks and delay", Check);
         var tracks = _trackRows!;
         var original = tracks.Children[0];
@@ -110,6 +120,10 @@ public sealed partial class PlayerView
             "Transport help uses the active UI language");
         Task ClickSubtitle(string id) => Invoke(SubtitleControl<Button>(id));
         ShowSubtitles(Subtitles, new RoutedEventArgs());
+        Check(!AnimatePanels || StretchesAlong("ScaleX"), "Subtitles settle horizontally from the trailing edge");
+        bool PageEntersFrom(double offset) => _panelAnimation?.Children.OfType<DoubleAnimationUsingKeyFrames>()
+            .Any(tween => Storyboard.GetTargetProperty(tween) == "X" &&
+                tween.KeyFrames[0] is DiscreteDoubleKeyFrame start && start.Value == offset) == true;
         var second = SubtitleControl<ChoiceButton>("SubtitleSecondary");
         DesignGallery.CheckHovers(SubtitleCard, "Subtitle layers and tools", Check);
         Check(!second.Selected && AutomationProperties.GetName(second).Contains(strings[LabelKey.WindowsSecondSubtitles]) &&
@@ -119,6 +133,8 @@ public sealed partial class PlayerView
             "Layer controls announce the current selection and omit unavailable providers");
         await Invoke(second);
         await ClickSubtitle("SubtitleTiming");
+        Check(!AnimatePanels || (PageEntersFrom(10) && SubtitleTransform.ScaleX == 1 && ModalShade.Opacity == 1),
+            "Entering subtitle timing moves the page inside the settled panel");
         var earlier = SubtitleControl<Button>("SubtitleDelay-100");
         await Invoke(earlier);
         string offset = strings.IsRightToLeft ? "\u200e-100\u200e" : "-100";
@@ -133,6 +149,7 @@ public sealed partial class PlayerView
             "Primary timing exposes auto-sync and speech controls");
         await ClickSubtitle("SubtitleSecondary");
         await ClickSubtitle("SubtitleBack");
+        Check(!AnimatePanels || PageEntersFrom(-10), "Back reverses the subtitle page transition");
         await ClickSubtitle("SubtitleAppearance");
         var originalColor = SecondaryCaption.Foreground;
         var cyan = SubtitleControl<ChoiceButton>("SubtitleColorCyan");
@@ -358,10 +375,31 @@ public sealed partial class PlayerView
         Check(fast && restored && media.Rate == 1.25, $"Hold restores speed on release or blur ({fast}, {restored}, {media.Rate})");
         ShowAudio(Audio, new RoutedEventArgs());
         Check(!RouteWheel(false, 1, false, true, false) && _seekAt == 0, "Panel wheel does not seek");
+        ShowSpeed(Audio, new RoutedEventArgs());
+        Check((!AnimatePanels || PageEntersFrom(10)) && ModalShade.Opacity == 1 && PanelCard.Opacity == 1,
+            "Replacing the current player page retains the shade and panel");
+        bool reduced = DesktopMotion.Reduced;
+        DesktopMotion.Reduced = true;
+        Check(MenuOpen && _panelAnimation == null && PanelRows.Opacity == 1 && PanelTitle.Opacity == 1 &&
+            PanelRows.RenderTransform is not TranslateTransform { X: not 0 },
+            "Reducing motion during a page change keeps its controls visible in place");
+        DesktopMotion.Reduced = reduced;
         CloseMenu();
 
+        _glassLights[1].Follow(TransportGroup.ActualSize / 2);
+        Check(!AnimatePanels || !DesktopMotion.SystemSettings.AdvancedEffectsEnabled ||
+            ElementCompositionPreview.GetElementChildVisual(TransportGroup) != null,
+            "The player transport can reflect a pointer without moving its buttons");
         _overlay.ReduceMotion = true;
         ApplyMotion(true);
+        _glassLights[1].Follow(TransportGroup.ActualSize / 2);
+        Check(ElementCompositionPreview.GetElementChildVisual(TransportGroup) == null,
+            "Player-only reduced motion removes and suppresses the transport reflection");
+        ShowAudio(Audio, new RoutedEventArgs());
+        ShowSpeed(Audio, new RoutedEventArgs());
+        Check(MenuOpen && _panelAnimation == null && PanelCard.Opacity == 1 && PanelRows.Opacity == 1,
+            "Player-only reduced motion skips panel and page travel");
+        CloseMenu();
         UpdateIconScale(PlayPause, pointerOver: true, pressed: false);
         Check(PlayPause.Content is UIElement { ScaleTransition: null } still && still.Scale == Vector3.One,
             "Reduced motion keeps the playback icon still on hover");

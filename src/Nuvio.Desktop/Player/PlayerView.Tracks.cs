@@ -28,7 +28,7 @@ public sealed partial class PlayerView
     {
         if (_controls == null) return;
         var menu = new SubtitleMenu(_controls, AddonSubtitles, CloseMenu,
-            _window == null ? null : secondary => PickTrack(false, secondary), EditAppearance, EditTiming);
+            _window == null ? null : secondary => PickTrack(false, secondary), EditAppearance, EditTiming, RevealPanelPage);
         OpenMenu(UiStrings.Current[LabelKey.ComposePlayerSubtitles], sender, menu);
     }
 

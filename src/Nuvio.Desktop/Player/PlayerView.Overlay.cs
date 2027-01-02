@@ -71,7 +71,8 @@ public sealed partial class PlayerView
         if (!_overlay.Animate)
         {
             _loadingAnimation?.Stop();
-            _panelAnimation?.Stop();
+            StopPanelMotion();
+            foreach (var light in _glassLights) light.Reset();
         }
         Show(LoadingRing, _overlay.Animate);
         LoadingRing.IsActive = _overlay.Animate && Opening.Visibility == Visibility.Visible;

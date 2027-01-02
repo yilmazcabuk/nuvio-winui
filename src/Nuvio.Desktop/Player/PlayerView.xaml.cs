@@ -32,6 +32,7 @@ public sealed partial class PlayerView : UserControl, IBackTarget
     private readonly TranslateTransform _seekBubble = new() { Y = -31 };
     private readonly TranslateTransform _volumePoint = new();
     private readonly SolidColorBrush _controlSurface = (SolidColorBrush)App.Current.Resources["PlayerControlsSurface"];
+    private readonly GlassLight[] _glassLights;
     private readonly long _contrastToken;
     private bool _crop;
     private bool _idle;
@@ -91,6 +92,12 @@ public sealed partial class PlayerView : UserControl, IBackTarget
             window.Changed += WindowChanged;
         }
         _system.AnimationsEnabledChanged += AnimationsChanged;
+        DesktopMotion.ReducedChanged += UpdateMotion;
+        _glassLights = [
+            GlassLight.Attach(VolumeGroup, allowed: () => _overlay.Animate),
+            GlassLight.Attach(TransportGroup, allowed: () => _overlay.Animate),
+            GlassLight.Attach(ToolsGroup, allowed: () => _overlay.Animate)
+        ];
         RegisterButtonMotion();
         UpdateMotion();
         PlayerStage.AddHandler(PointerWheelChangedEvent, new PointerEventHandler(WheelInput), true);
@@ -125,6 +132,7 @@ public sealed partial class PlayerView : UserControl, IBackTarget
         CloseMenu();
         if (_activation != null) _activation.InputActivationChanged -= ActivationChanged;
         _system.AnimationsEnabledChanged -= AnimationsChanged;
+        DesktopMotion.ReducedChanged -= UpdateMotion;
         _controlSurface.UnregisterPropertyChangedCallback(SolidColorBrush.ColorProperty, _contrastToken);
         if (_window != null) _window.Changed -= WindowChanged;
         if (_compact) RestorePresenter();

@@ -110,6 +110,7 @@ public sealed partial class SubtitleMenu
                         releases = language;
                         RenderList();
                         Back.Focus(FocusState.Programmatic);
+                        revealPage(Browser, true);
                     }, actionGlyph: "\uE76C");
         });
     }

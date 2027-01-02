@@ -21,7 +21,7 @@ public sealed partial class PlayerView
     private Action<bool, StreamPlan>? _playStream;
     private CancellationTokenSource? _operation;
     private Control? _returnTo;
-    private Storyboard? _panelAnimation;
+    private Storyboard? _panelAnimation, _sourceAnimation;
     private const string ResolutionName = "RTX Super Resolution";
     private ToggleSwitch? _resolution;
     private TextBlock? _resolutionStatus;
@@ -53,7 +53,7 @@ public sealed partial class PlayerView
 
     private void ClearMenu()
     {
-        _panelAnimation?.Stop();
+        StopPanelMotion();
         _operation?.Cancel();
         _operation = null;
         _resolution = null;
@@ -100,7 +100,8 @@ public sealed partial class PlayerView
             SubtitleCard.Visibility = Visibility.Visible;
             subtitles.FocusClose(focus);
         }
-        if (_overlay.Animate) _panelAnimation = opening ? EnterPanel() : FadeIn(subtitles == null ? PanelRows : SubtitleCard);
+        if (opening || subtitles != null) EnterPanel(opening);
+        else RevealPanelPage(PanelRows, forward: true);
     }
 
     private void CloseMenu(object sender, RoutedEventArgs args) => CloseMenu();
@@ -397,7 +398,11 @@ public sealed partial class PlayerView
                 Row(item.Name, () => Complete(() => _playStream?.Invoke(next, StreamPlan.Manual(item))),
                     container: list, detail: item.Description);
             }
-            if (_overlay.Animate && list.Children.Count > 0 && change == MenuChange.Replace) FadeIn(list);
+            if (change == MenuChange.Replace)
+            {
+                _sourceAnimation?.Stop();
+                _sourceAnimation = AnimatePanels && list.Children.Count > 0 ? FadeIn(list) : null;
+            }
         }
         catch (OperationCanceledException) when (request.IsCancellationRequested) { }
         catch (Exception)
