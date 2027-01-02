@@ -48,6 +48,9 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         bool syncHistory = false)
     {
         InitializeComponent();
+        // A lone labeled Save owns its pill. Its unstyled parent has square corners.
+        GlassLight.Attach(ActionGroup, allowed: () => ActionGroup.Style != null);
+        DesktopMotion.WatchEffects(this, StopActionMotion);
         Entry = entry;
         this.editable = editable;
         this.syncHistory = syncHistory;
@@ -149,11 +152,14 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
 
     internal void UpdateEntry(LibraryEntry entry)
     {
+        var previous = Entry;
+        var wasHidden = IsHidden;
         var focused = IsLoaded ? FocusManager.GetFocusedElement(XamlRoot) as Button : null;
         var focusState = focused?.FocusState ?? FocusState.Unfocused;
         var hadActionFocus = focused != null && availableActions.Contains(focused);
         if (Entry.Progress != entry.Progress)
         {
+            StopFeedback(HistoryStatus);
             historyUndo = null;
             HistoryFeedback.Visibility = Visibility.Collapsed;
             HistoryStatus.Text = "";
@@ -170,10 +176,10 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         WatchIcon.Template = MediaSymbols.Watch(entry.WasWatched);
         HistoryIcon.Glyph = IsHidden ? "\uE7B3" : "\uED1A";
         SaveIcon.Template = MediaSymbols.Library(entry.InLibrary);
-        SetAction(Watched, WatchIcon, entry.WasWatched, LabelKey.HeroMarkWatched, LabelKey.HeroMarkUnwatched);
-        SetAction(History, HistoryIcon, IsHidden,
+        SetAction(Watched, entry.WasWatched, LabelKey.HeroMarkWatched, LabelKey.HeroMarkUnwatched);
+        SetAction(History, IsHidden,
             SyncsProgress(entry) ? LabelKey.WindowsHideSyncedHistory : LabelKey.WindowsHideHistory, LabelKey.WindowsRestoreHistory);
-        SetAction(Save, SaveIcon, entry.InLibrary, LabelKey.HeroAddToLibrary, LabelKey.HeroRemoveFromLibrary);
+        SetAction(Save, entry.InLibrary, LabelKey.HeroAddToLibrary, LabelKey.HeroRemoveFromLibrary);
         AutomationProperties.SetItemStatus(Save, entry.InLibrary ? UiStrings.Current[LabelKey.ActionSaved] : "");
         SaveText.Text = UiStrings.Current[entry.InLibrary ? LabelKey.ActionSaved : LabelKey.HeroAddToLibrary];
         Unavailable.Visibility = labels.CanOpen ? Visibility.Collapsed : Visibility.Visible;
@@ -187,6 +193,10 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         }
         if (entry.WasWatched && !labels.IsSeries) Metadata.Text += "    " + UiStrings.Current[LabelKey.EpisodesCdWatched];
         UpdatePlayLabel(labels);
+        // The same entry can be rebound for artwork or localized labels. Animate only committed changes.
+        if (entry.InLibrary != previous.InLibrary) AnimateAction(Save, SaveIcon, entry.InLibrary);
+        if (entry.WasWatched != previous.WasWatched) AnimateAction(Watched, WatchIcon, entry.WasWatched);
+        if (wasHidden != IsHidden) AnimateAction(History, HistoryIcon, IsHidden);
         if (hadActionFocus && focusState != FocusState.Unfocused && focused?.FocusState == FocusState.Unfocused)
             FocusSecondaryAction(focusState);
         PopulateEpisodes();
@@ -420,9 +430,12 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         // A freshly resolved Next Up suggestion can replace the history action.
         // Undo always addresses the checkpoint the user just hid.
         historyUndo = hidden ? target : null;
-        HistoryStatus.Text = UiStrings.Current[hidden ? LabelKey.WindowsSyncedHistoryHidden : LabelKey.WindowsSyncedHistoryRestored];
+        var message = UiStrings.Current[hidden ? LabelKey.WindowsSyncedHistoryHidden : LabelKey.WindowsSyncedHistoryRestored];
+        if (HistoryFeedback.Visibility == Visibility.Visible && HistoryStatus.Text == message) return;
+        HistoryStatus.Text = message;
         UndoHistory.Visibility = Show(hidden);
         HistoryFeedback.Visibility = Visibility.Visible;
+        AnimateHistoryStatus();
         HistoryFeedback.StartBringIntoView();
         FormFeedback.Announce(HistoryStatus);
     }
@@ -432,11 +445,9 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         if (historyUndo != null) HiddenRequested?.Invoke(historyUndo, false);
     }
 
-    private void SetAction(Button button, FrameworkElement icon, bool active, LabelKey label, LabelKey activeLabel)
+    private static void SetAction(Button button, bool active, LabelKey label, LabelKey activeLabel)
     {
         var name = UiStrings.Current[active ? activeLabel : label];
-        if (IsLoaded && button.Visibility == Visibility.Visible && AutomationProperties.GetName(button) != name)
-            DesktopMotion.Reveal(icon);
         ToolTipService.SetToolTip(button, name);
         AutomationProperties.SetName(button, name);
         button.Foreground = (Microsoft.UI.Xaml.Media.Brush)global::Microsoft.UI.Xaml.Application.Current.Resources[

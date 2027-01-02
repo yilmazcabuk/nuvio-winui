@@ -2,6 +2,7 @@ using Microsoft.UI.Composition;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Hosting;
+using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 
 namespace Nuvio.Desktop.Details;
@@ -10,6 +11,75 @@ public sealed partial class DetailsView
 {
     private Storyboard? synopsisMotion;
     private bool metadataShown;
+    private readonly Dictionary<FrameworkElement, Storyboard> actionMotion = [];
+
+    private void AnimateAction(Button button, FrameworkElement icon, bool active)
+    {
+        // Reverse an unfinished change from its current size.
+        var start = icon.RenderTransform is ScaleTransform previous ? previous.ScaleX : .82;
+        StopFeedback(icon);
+        if (!IsLoaded || !DesktopMotion.EffectsEnabled || Actions.Visibility != Visibility.Visible ||
+            button.Visibility != Visibility.Visible) return;
+
+        // Keep the button, focus rectangle and hit area fixed. The new glyph opens
+        // slightly past its normal size on activation and settles back into place.
+        icon.RenderTransformOrigin = new(.5, .5);
+        var scale = new ScaleTransform();
+        icon.RenderTransform = scale;
+        var change = new Storyboard { FillBehavior = FillBehavior.Stop };
+        foreach (var axis in new[] { "ScaleX", "ScaleY" })
+        {
+            var animation = new DoubleAnimationUsingKeyFrames();
+            animation.KeyFrames.Add(new DiscreteDoubleKeyFrame { KeyTime = TimeSpan.Zero, Value = start });
+            if (active) animation.KeyFrames.Add(new SplineDoubleKeyFrame
+            {
+                KeyTime = TimeSpan.FromMilliseconds(105), Value = 1.08, KeySpline = DesktopMotion.StandardSpline()
+            });
+            animation.KeyFrames.Add(new SplineDoubleKeyFrame
+            {
+                KeyTime = TimeSpan.FromMilliseconds(active ? DesktopMotion.Normal : DesktopMotion.Fast),
+                Value = 1, KeySpline = DesktopMotion.StandardSpline()
+            });
+            Storyboard.SetTarget(animation, scale);
+            Storyboard.SetTargetProperty(animation, axis);
+            change.Children.Add(animation);
+        }
+        StartFeedback(icon, change);
+    }
+
+    private void AnimateHistoryStatus()
+    {
+        StopFeedback(HistoryStatus);
+        if (!IsLoaded || !DesktopMotion.EffectsEnabled) return;
+        var lift = new TranslateTransform();
+        HistoryStatus.RenderTransform = lift;
+        var change = new Storyboard { FillBehavior = FillBehavior.Stop };
+        DesktopMotion.Tween(change, lift, "Y", 4, 0, DesktopMotion.Normal);
+        DesktopMotion.Tween(change, HistoryStatus, "Opacity", .7, 1, DesktopMotion.Fast);
+        StartFeedback(HistoryStatus, change);
+    }
+
+    private void StartFeedback(FrameworkElement target, Storyboard change)
+    {
+        actionMotion[target] = change;
+        change.Completed += (_, _) =>
+        {
+            if (actionMotion.GetValueOrDefault(target) == change) StopFeedback(target);
+        };
+        change.Begin();
+    }
+
+    private void StopFeedback(FrameworkElement target)
+    {
+        if (!actionMotion.Remove(target, out var change)) return;
+        change.Stop();
+        target.ClearValue(RenderTransformProperty);
+    }
+
+    private void StopActionMotion()
+    {
+        foreach (var target in actionMotion.Keys.ToArray()) StopFeedback(target);
+    }
 
     private void SizeGradient(object sender, SizeChangedEventArgs args) => PositionGradient();
 

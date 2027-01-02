@@ -106,13 +106,35 @@ public sealed partial class DetailsView
         var title = movie.Entry.Title;
         var session = new PlaybackSession(1, title.ContentId, title.ContentId, title.Name);
         var resume = await Mount(new(title, null, PlaybackProgress.Capture(session, 15000, 150000, false, 1)), editable: true);
+        var reduced = DesktopMotion.Reduced;
+        DesktopMotion.Reduced = false;
+        var saveSize = resume.Save.ActualSize;
+        var saveStart = resume.Save.TransformToVisual(resume.ActionGroup).TransformPoint(default);
+        resume.UpdateEntry(resume.Entry with { InLibrary = false });
+        var unsave = resume.actionMotion.GetValueOrDefault(resume.SaveIcon);
+        resume.ApplyTitle();
+        resume.UpdateLayout();
+        check((unsave != null) == DesktopMotion.EffectsEnabled &&
+            ReferenceEquals(unsave, resume.actionMotion.GetValueOrDefault(resume.SaveIcon)) &&
+            resume.Save.ActualSize == saveSize && resume.Save.TransformToVisual(resume.ActionGroup).TransformPoint(default).Equals(saveStart),
+            "Only the bookmark moves when Save changes and metadata binding preserves the in-flight motion");
+        resume.UpdateEntry(resume.Entry with { InLibrary = true });
+        check(!DesktopMotion.EffectsEnabled || resume.actionMotion.TryGetValue(resume.SaveIcon, out var save) &&
+            !ReferenceEquals(save, unsave) && resume.actionMotion.Count == 1,
+            "Rapidly reversing Save replaces the previous glyph animation");
+        DesktopMotion.Reduced = true;
+        check(resume.actionMotion.Count == 0 && resume.SaveIcon.Opacity == 1,
+            "Enabling reduced motion immediately settles Details feedback");
         check(resume.HasDirectAction(resume.Save, LabelKey.HeroRemoveFromLibrary) &&
             resume.HasDirectAction(resume.Watched, LabelKey.HeroMarkWatched) &&
             ReferenceEquals(resume.WatchIcon.Template, App.Current.Resources["UnwatchedSymbol"]) &&
             resume.HasDirectAction(resume.History, LabelKey.WindowsHideHistory),
             "A resumable movie exposes library, watched and history actions together");
         resume.CheckTrailerLayout(check);
+        DesktopMotion.Reduced = false;
         resume.UpdateEntry(resume.Entry with { Progress = resume.Entry.Progress!.MarkWatched(true, 2) });
+        check(resume.actionMotion.ContainsKey(resume.WatchIcon) == DesktopMotion.EffectsEnabled &&
+            !resume.actionMotion.ContainsKey(resume.SaveIcon), "Changing watched state animates the eye independently of Save");
         resume.UpdateLayout();
         check(resume.HasDirectAction(resume.Watched, LabelKey.HeroMarkUnwatched) &&
             ReferenceEquals(resume.WatchIcon.Template, App.Current.Resources["WatchedSymbol"]) &&
@@ -124,6 +146,8 @@ public sealed partial class DetailsView
         var saved = new LibraryEntry(title, null, checkpoint);
         var card = new Home.TitleCard(LibraryQuery.CatalogPage(new[] { saved }, new[] { alias }).Single());
         var synced = await Mount(card.Entry, syncHistory: true);
+        check(resume.actionMotion.Count == 0 && synced.actionMotion.Count == 0,
+            "Leaving Details clears active glyph feedback and initial binding stays still");
         check(card.HasProgress == Visibility.Visible && synced.Entry.CanResume && synced.Heading.Text == card.Name &&
             synced.HasDirectAction(synced.History, LabelKey.WindowsHideSyncedHistory),
             "A paged alias shows saved progress and Details explains the effect of hiding it on synced devices");
@@ -133,6 +157,10 @@ public sealed partial class DetailsView
             edits.Add((target, hide));
             synced.UpdateEntry(target with { Progress = synced.Entry.Progress!.SetHidden(hide) });
             synced.ShowHistoryFeedback(target, hide);
+            check(synced.actionMotion.ContainsKey(synced.HistoryStatus) == DesktopMotion.EffectsEnabled &&
+                synced.actionMotion.ContainsKey(synced.HistoryIcon) == DesktopMotion.EffectsEnabled &&
+                !synced.actionMotion.ContainsKey(synced.UndoHistory),
+                "History changes animate the status and icon while leaving the Undo target fixed");
         };
         async Task InvokeHistory(Button button, int count)
         {
@@ -151,8 +179,14 @@ public sealed partial class DetailsView
             synced.Entry.Progress?.ResumePosition(0) == 15000 && synced.UndoHistory.Visibility == Visibility.Collapsed &&
             synced.HistoryStatus.Text == UiStrings.Current[LabelKey.WindowsSyncedHistoryRestored],
             "Undo restores the same checkpoint and announces restoration");
+        for (var i = 0; i < 80 && synced.actionMotion.Count != 0; i++) await Task.Delay(25);
+        check(synced.actionMotion.Count == 0 && synced.HistoryStatus.Opacity == 1,
+            "Restored history settles into fully visible text");
+        DesktopMotion.Reduced = true;
         synced.UpdateEntry(synced.Entry with { Progress = checkpoint.MarkWatched(true, 2) });
-        check(synced.HistoryFeedback.Visibility == Visibility.Collapsed, "A later history change clears stale feedback");
+        check(synced.HistoryFeedback.Visibility == Visibility.Collapsed && synced.actionMotion.Count == 0,
+            "A later history change clears stale feedback and respects reduced motion");
+        DesktopMotion.Reduced = reduced;
 
         var local = await Mount(new(new("sample.mp4", "local", "Sample"), new("sample.mp4", "Sample"),
             PlaybackProgress.Capture(session, 15000, 150000, false, 1)), syncHistory: true);
