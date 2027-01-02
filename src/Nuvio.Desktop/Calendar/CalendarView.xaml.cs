@@ -147,7 +147,7 @@ public sealed partial class CalendarView : UserControl, IBackTarget, ITitleBarSe
     private bool FocusedDay() => XamlRoot != null &&
         FocusManager.GetFocusedElement(XamlRoot) is ChoiceButton button && button.Parent == Days;
 
-    private void Render(DateOnly? focus = null)
+    private void Render(DateOnly? focus = null, bool refreshAgenda = true)
     {
         var restore = FocusedDay();
         cursor = focus ?? selected;
@@ -178,7 +178,7 @@ public sealed partial class CalendarView : UserControl, IBackTarget, ITitleBarSe
             Grid.SetRow(button, index / 7);
             Days.Children.Add(button);
         }
-        RenderAgenda(lookup[selected]);
+        if (refreshAgenda) RenderAgenda(lookup[selected]);
         if (restore) FocusCursor();
     }
 
@@ -253,7 +253,7 @@ public sealed partial class CalendarView : UserControl, IBackTarget, ITitleBarSe
     {
         var current = (ChoiceButton)Days.Children[cursor.Day - 1];
         current.Focus(FocusState.Keyboard);
-        current.StartBringIntoView();
+        current.StartBringIntoView(new BringIntoViewOptions { AnimationDesired = false });
     }
 
     private void MoveDay(int step)
@@ -262,7 +262,7 @@ public sealed partial class CalendarView : UserControl, IBackTarget, ITitleBarSe
         var target = cursor.AddDays(step);
         if (target.Month != cursor.Month || target.Year != cursor.Year)
         {
-            Render(target);
+            ChangeMonth(target, refreshAgenda: false);
             return;
         }
         ((ChoiceButton)Days.Children[cursor.Day - 1]).IsTabStop = false;
@@ -271,20 +271,30 @@ public sealed partial class CalendarView : UserControl, IBackTarget, ITitleBarSe
         FocusCursor();
     }
 
+    private void ChangeMonth(DateOnly day, bool refreshAgenda)
+    {
+        // Keyboard focus may cross the month boundary before the user commits a date.
+        // In both cases slide only the dates, leaving the weekday headings fixed.
+        var forward = FlowDirection == FlowDirection.RightToLeft ? -12 : 12;
+        var distance = day < cursor ? -forward : forward;
+        Render(day, refreshAgenda);
+        DesktopMotion.Reveal(Days, DesktopMotion.Normal, offsetX: distance, fadeMillis: DesktopMotion.Fast);
+    }
+
     private void Select(DateOnly day)
     {
         interacted = true;
-        var displayed = cursor;
-        cursor = selected = day;
-        // Only the new dates move. Keep the header, weekdays and navigation targets fixed.
-        if (day.Year != displayed.Year || day.Month != displayed.Month)
+        var changed = day != selected;
+        if (!changed && day == cursor) return;
+        selected = day;
+        if (day.Year != cursor.Year || day.Month != cursor.Month)
         {
-            Render();
-            DesktopMotion.Reveal(Days, DesktopMotion.Normal, offsetX: day < displayed ? -12 : 12);
+            ChangeMonth(day, changed);
         }
         else
         {
             // Preserve artwork, focus and any in-flight month animation when only the day changes.
+            cursor = day;
             foreach (var button in Days.Children.OfType<ChoiceButton>())
             {
                 var chosen = Equals(button.Tag, day.Day);
@@ -293,9 +303,9 @@ public sealed partial class CalendarView : UserControl, IBackTarget, ITitleBarSe
                 else button.ClearValue(Button.BorderBrushProperty);
                 button.SetSelection(chosen, button.Label);
             }
-            RenderAgenda(releases.Where(row => row.Day == selected));
+            if (changed) RenderAgenda(releases.Where(row => row.Day == selected));
         }
-        DesktopMotion.Reveal(Agenda);
+        if (changed) DesktopMotion.Reveal(Agenda);
     }
 
     private void PreviousMonth(object sender, RoutedEventArgs args) => Select(cursor.AddMonths(-1));

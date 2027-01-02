@@ -59,6 +59,11 @@ public sealed partial class CalendarView
             DesignGallery.CheckHovers(view, "Calendar and agenda", Check);
             Check(view.selected == february && view.Rows.Items.Single() is CalendarRow { Series: "Example" },
                 "Calendar search jumps to matching dates and filters the agenda");
+            var agenda = view.Rows.ItemsSource;
+            view.SelectDay(DayButton(18), new());
+            view.MoveDay(14);
+            Check(view.cursor.Month == 3 && view.selected == february && ReferenceEquals(agenda, view.Rows.ItemsSource),
+                "Reselecting a date and moving focus across months leave the displayed agenda intact");
             view.Search("");
             Check(view.selected == february.AddMonths(1) && view.releases.Length == 2,
                 "Clearing calendar search restores the original date and schedule");
@@ -70,8 +75,10 @@ public sealed partial class CalendarView
                 view.Days.Children.OfType<Button>().Count(b => b.IsTabStop) == 1,
                 "One tab stop follows keyboard focus to leap day without committing it");
             view.SelectDay(DayButton(29), new());
+            var leapAgenda = view.Rows.ItemsSource;
             view.MoveDay(7);
             Check(view.cursor == new DateOnly(2024, 3, 7) && view.selected.Month == 2 &&
+                ReferenceEquals(leapAgenda, view.Rows.ItemsSource) &&
                 DayButton(7).FocusState != FocusState.Unfocused, "Week navigation crosses months without losing focus");
             view.MoveDay(-7);
             view.Filter(refresh: true);

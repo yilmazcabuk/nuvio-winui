@@ -41,8 +41,14 @@ namespace Nuvio.Desktop.Streams
             DesignGallery.CheckHovers(view, "Stream seasons", results);
             var size = row.ActualSize;
             view.SetRowSurface(row, true);
-            if ((row.BackgroundTransition != null) != DesktopMotion.Enabled || !ReferenceEquals(row.Background, view.Resources["RowHover"]))
+            if ((row.BackgroundTransition != null) != DesktopMotion.EffectsEnabled || !ReferenceEquals(row.Background, view.Resources["RowHover"]))
                 throw new InvalidOperationException("Unexpected hover policy.");
+            var reduced = DesktopMotion.Reduced;
+            DesktopMotion.Reduced = true;
+            if (row.BackgroundTransition != null || !ReferenceEquals(row.Background, view.Resources["RowHover"]))
+                throw new InvalidOperationException("Reduced motion lost the hovered surface or left a brush transition running.");
+            DesktopMotion.Reduced = reduced;
+            results.Add("Live reduced motion preserves the hovered stream row and stops its brush transition");
             view.LeaveRow(row, null!);
             view.UpdateLayout();
             if (!ReferenceEquals(row.Background, view.Resources["RowSurface"]) || size != row.ActualSize)
@@ -73,6 +79,11 @@ namespace Nuvio.Desktop.Streams
             if (view.Choices.Items.Count != 0 || view.AutoPlay.Visibility == Visibility.Visible)
                 throw new InvalidOperationException("Search matched a private stream URL.");
             view.Search(" hls ");
+            var filteredRows = view.Choices.ItemsSource;
+            view.Search("HLS");
+            if (!ReferenceEquals(view.Choices.ItemsSource, filteredRows))
+                throw new InvalidOperationException("An equivalent search rebound the visible rows.");
+            results.Add("Equivalent stream searches preserve the visible rows without replaying their reveal");
             StreamPlan? plan = null;
             view.PlayRequested += (request, _) => plan = request;
             view.StartAutomatic(view.AutoPlay, new());

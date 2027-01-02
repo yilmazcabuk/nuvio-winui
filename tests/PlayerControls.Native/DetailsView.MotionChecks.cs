@@ -63,8 +63,8 @@ public sealed partial class DetailsView
                 "Save and Watched share a group beside the fitted Play button");
 
             view.ToggleSynopsis(view.Expand, new());
-            Check((view.synopsisMotion != null) == DesktopMotion.Enabled,
-                "Details respects Windows motion settings");
+            Check((view.synopsisMotion != null) == DesktopMotion.EffectsEnabled,
+                "Details respects motion and contrast settings");
             for (var i = 0; i < 100 && view.synopsisMotion != null; i++) await Task.Delay(30);
             view.UpdateLayout();
             Check(view.synopsisMotion == null && view.Synopsis.ActualHeight > height &&
@@ -79,6 +79,15 @@ public sealed partial class DetailsView
             Check(view.synopsisMotion == null && view.Synopsis.ActualHeight == height,
                 "Reduced motion restores the synopsis immediately");
 
+            DesktopMotion.Reduced = false;
+            view.ToggleSynopsis(view.Expand, new());
+            DesktopMotion.Reduced = true;
+            view.UpdateLayout();
+            Check(view.synopsisMotion == null && view.Synopsis.MaxLines == 0 &&
+                view.SynopsisRotation.Angle == 180 && double.IsNaN(view.Synopsis.Height),
+                "Enabling reduced motion releases the animated height and keeps the expanded synopsis");
+            view.ToggleSynopsis(view.Expand, new());
+            view.UpdateLayout();
             DesktopMotion.Reduced = false;
             view.Width = 400;
             view.UpdateLayout();
@@ -162,8 +171,16 @@ public sealed partial class DetailsView
         check(Heading.Opacity == 1 && TitleArtwork.SourcePath == null, "Missing logos leave the title visible");
         var assets = Path.Combine(AppContext.BaseDirectory, "Assets");
         CoverSource.AllowCatalogDirectory(assets);
+        var reduced = DesktopMotion.Reduced;
+        bool animated = false;
+        void ObserveLogo(ImageSource? source)
+        {
+            if (source != null) animated = logoMotion != null;
+        }
         try
         {
+            DesktopMotion.Reduced = false;
+            TitleLogoChanged += ObserveLogo;
             Supplement.Visibility = Visibility.Visible;
             var fallback = ((RadialGradientBrush)PrimaryGlow.Background).GradientStops[0].Color;
             var artwork = title with
@@ -177,6 +194,8 @@ public sealed partial class DetailsView
             var top = PlayTop();
             check(Heading.Opacity == 1 && TitleArtwork.Opacity == 0, "The title stays readable while its logo loads");
             for (var i = 0; i < 100 && TitleArtwork.Picture == null; i++) await Task.Delay(25);
+            check(animated == DesktopMotion.EffectsEnabled, "Only a decoded logo starts the title crossfade when motion is enabled");
+            for (var i = 0; i < 100 && logoMotion != null; i++) await Task.Delay(25);
             UpdateLayout();
             var contrast = ProfileAppearance.Contrast.HighContrast;
             check(TitleArtwork.Picture != null && TitleArtwork.ActualHeight > 0 && TitleArtwork.Opacity == (contrast ? 0 : 1) &&
@@ -203,6 +222,8 @@ public sealed partial class DetailsView
             check(SupplementGradient.Opacity == 0 && Supplement.Background is SolidColorBrush { Color.A: 255 },
                 "High contrast replaces the information gradient with an opaque surface");
             ProfileAppearance.Reset();
+            UpdateArtworkVisibility(decoded: true);
+            check(logoMotion == null, "Rebinding artwork keeps a visible logo from replaying its entrance");
             ApplyTitle(title with { Logo = new Uri(Path.Combine(assets, "missing-logo.png")).AbsoluteUri });
             await Task.Delay(80);
             check(!Tinted() && SupplementGradient.Opacity == (contrast ? 0 : 1),
@@ -222,6 +243,8 @@ public sealed partial class DetailsView
         }
         finally
         {
+            TitleLogoChanged -= ObserveLogo;
+            DesktopMotion.Reduced = reduced;
             ProfileAppearance.Reset();
             CoverSource.AllowCatalogDirectory(null);
         }

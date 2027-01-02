@@ -32,13 +32,13 @@
                     <Grid ColumnDefinitions="Auto,*,Auto">
                         <Button x:Name="Previous" Click="PreviousMonth" Style="{StaticResource RoundIconButton}" AutomationProperties.Name="{loc:Label Key=CalendarPreviousMonth}"
                                 AutomationProperties.AutomationId="PreviousMonth">
-                            <FontIcon Glyph="&#xE76B;" FontSize="17"/>
+                            <FontIcon Glyph="&#xE76B;" FontSize="17" MirroredWhenRightToLeft="True"/>
                         </Button>
                         <TextBlock x:Name="MonthLabel" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center"
                                    Style="{StaticResource SectionHeading}" TextAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
                         <Button x:Name="Next" Grid.Column="2" Click="NextMonth" Style="{StaticResource RoundIconButton}" AutomationProperties.Name="{loc:Label Key=CalendarNextMonth}"
                                 AutomationProperties.AutomationId="NextMonth">
-                            <FontIcon Glyph="&#xE76C;" FontSize="17"/>
+                            <FontIcon Glyph="&#xE76C;" FontSize="17" MirroredWhenRightToLeft="True"/>
                         </Button>
                     </Grid>
                     <Grid x:Name="MonthGrid" RowDefinitions="Auto,*" RowSpacing="{StaticResource SpaceXS}">

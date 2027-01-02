@@ -29,6 +29,7 @@ public sealed partial class StreamsView : UserControl, IBackTarget, ITitleBarSea
     private CancellationTokenSource? _request;
     private Episode? _episode;
     private bool _resolved;
+    private bool _logoShown;
     private bool _sharedProvider;
     private Episode? _previousEpisode;
     private IReadOnlyList<Episode>? _episodes;
@@ -116,21 +117,27 @@ public sealed partial class StreamsView : UserControl, IBackTarget, ITitleBarSea
         _service = service;
         _tmdb = tmdb;
         InitializeComponent();
+        DesktopMotion.WatchEffects(this, StopRowTransitions);
         Title.Text = _title.Name;
         var type = UiStrings.Current[_labels.IsSeries ? LabelKey.MediaSeries : LabelKey.MediaMovie];
         Kind.Text = entry.Preview().ReleaseInfo?.Trim() is { Length: > 0 } year ? $"{type}  ·  {year}" : type;
+        RevealOnce(Poster);
         Poster.SourcePath = _title.Poster ?? entry.CatalogPoster;
         PosterFrame.Visibility = VisibleWhen(Poster.SourcePath != null);
-        Backdrop.PictureChanged += RevealBackdrop;
+        RevealOnce(Backdrop);
         Backdrop.Landscape = new(_title.Background, _title.Poster, entry.CatalogBackdrop, entry.CatalogPoster);
         InitializeSort();
     }
 
-    private void RevealBackdrop(bool ready)
+    private static void RevealOnce(CoverImage image)
     {
-        if (!ready) return;
-        Backdrop.PictureChanged -= RevealBackdrop;
-        DesktopMotion.Reveal(Backdrop, DesktopMotion.Normal);
+        image.PictureChanged += Ready;
+        void Ready(bool ready)
+        {
+            if (!ready) return;
+            image.PictureChanged -= Ready;
+            DesktopMotion.Reveal(image, DesktopMotion.Normal);
+        }
     }
 
     private bool ChoosingEpisode => _labels.IsSeries && _episode == null;
@@ -145,8 +152,15 @@ public sealed partial class StreamsView : UserControl, IBackTarget, ITitleBarSea
 
     internal void SetTitleLogo(ImageSource? logo)
     {
-        TitleArtwork.Source = Poster.SourcePath == null ? logo : null;
-        Title.Opacity = TitleArtwork.Source == null ? 1 : 0;
+        var source = Poster.SourcePath == null ? logo : null;
+        if (ReferenceEquals(TitleArtwork.Source, source)) return;
+        TitleArtwork.Source = source;
+        Title.Opacity = source == null ? 1 : 0;
+        if (source != null && !_logoShown)
+        {
+            _logoShown = true;
+            if (IsLoaded) DesktopMotion.Reveal(TitleArtwork);
+        }
     }
 
     internal void UpdateEntry(LibraryEntry entry)
@@ -154,7 +168,8 @@ public sealed partial class StreamsView : UserControl, IBackTarget, ITitleBarSea
         var previous = WatchIcon.Template;
         _labels = new PlaybackLabels(entry);
         UpdateHeading();
-        if (IsLoaded && previous != WatchIcon.Template) DesktopMotion.Reveal(WatchIcon);
+        if (IsLoaded && Mark.Visibility == Visibility.Visible && previous != WatchIcon.Template)
+            DesktopMotion.Reveal(WatchIcon, startScale: .82f, fadeMillis: 100);
     }
 
     private void ToggleWatched(object sender, RoutedEventArgs args)
@@ -327,9 +342,16 @@ public sealed partial class StreamsView : UserControl, IBackTarget, ITitleBarSea
 
     private void SetRowSurface(Grid row, bool hover, bool reset = false)
     {
-        if (reset || !DesktopMotion.Enabled) row.BackgroundTransition = null;
+        if (reset || !DesktopMotion.EffectsEnabled) row.BackgroundTransition = null;
         else row.BackgroundTransition ??= new BrushTransition { Duration = TimeSpan.FromMilliseconds(DesktopMotion.Fast) };
         row.Background = (Brush)Resources[hover ? "RowHover" : "RowSurface"];
+    }
+
+    private void StopRowTransitions()
+    {
+        if (Choices.ItemsPanelRoot is not { } panel) return;
+        foreach (var item in panel.Children.OfType<ListViewItem>())
+            if (item.ContentTemplateRoot is Grid row) row.BackgroundTransition = null;
     }
 
     private void FocusResults()

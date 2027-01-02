@@ -50,7 +50,7 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         InitializeComponent();
         // A lone labeled Save owns its pill. Its unstyled parent has square corners.
         GlassLight.Attach(ActionGroup, allowed: () => ActionGroup.Style != null);
-        DesktopMotion.WatchEffects(this, StopActionMotion);
+        DesktopMotion.WatchEffects(this, StopDetailsMotion);
         Entry = entry;
         this.editable = editable;
         this.syncHistory = syncHistory;
@@ -67,14 +67,13 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
             Backdrop.PictureChanged += UpdateSupplementGradient;
         }
         TitleArtwork.LoadWith(this);
-        TitleArtwork.PictureChanged += _ => UpdateArtworkVisibility();
+        TitleArtwork.PictureChanged += UpdateArtworkVisibility;
         Synopsis.IsTextTrimmedChanged += (_, _) => RefreshExpandButton();
         ApplyTitle();
         Unloaded += (_, _) =>
         {
             scrim.UnregisterPropertyChangedCallback(SolidColorBrush.ColorProperty, colorCallback);
             StopLoading();
-            StopSynopsisMotion();
         };
     }
 
@@ -140,13 +139,19 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         SecondaryGlow.Background = ArtworkGlow.LightBrush(.06, .9, .72, .9, colors.Secondary, 66);
     }
 
-    private void UpdateArtworkVisibility()
+    private void UpdateArtworkVisibility(bool decoded = false)
     {
         SupplementGradient.Opacity = scrim.Color.A == 0 ? 1 : 0;
         // Keep the text as the accessible heading and measure both states so a late logo never moves the actions.
         var logo = TitleLogo;
+        StopLogoMotion();
         Heading.Opacity = logo == null ? 1 : 0;
         TitleArtwork.Opacity = logo == null ? 0 : 1;
+        if (decoded && !logoShown)
+        {
+            logoShown = true;
+            if (logo != null && IsLoaded && DesktopMotion.EffectsEnabled) RevealLogo();
+        }
         TitleLogoChanged?.Invoke(logo);
     }
 

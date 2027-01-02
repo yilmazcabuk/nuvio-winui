@@ -53,7 +53,11 @@ public sealed partial class StreamsView
     private void Filter()
     {
         var term = SearchText.Trim();
-        _matches = term.Length == 0 ? _choices : _choices.Where(row => row.Matches(term)).ToArray();
+        var matches = term.Length == 0 ? _choices : _choices.Where(row => row.Matches(term)).ToArray();
+        var entering = Choices.ItemsSource == null;
+        // Typing another character should not flash the list or reset an unchanged viewport.
+        if (!entering && _matches.SequenceEqual(matches)) return;
+        _matches = matches;
         if (_expanded != null && !_matches.Contains(_expanded)) ToggleDetails(_expanded);
         AutoPlay.Visibility = VisibleWhen(Comparing && _matches.Length > 0);
         ResultCount.Text = _matches.Length.ToString("N0");
@@ -73,7 +77,7 @@ public sealed partial class StreamsView
             var previous = _matches.FirstOrDefault(item => item.Episode!.VideoId == _previousEpisode?.VideoId);
             Choices.ScrollIntoView(previous ?? _matches[0]);
         }
-        DesktopMotion.Reveal(Choices);
+        if (entering) DesktopMotion.Reveal(Choices);
     }
 
     private void InitializeSort()

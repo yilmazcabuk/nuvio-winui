@@ -9,8 +9,8 @@ namespace Nuvio.Desktop.Details;
 
 public sealed partial class DetailsView
 {
-    private Storyboard? synopsisMotion;
-    private bool metadataShown;
+    private Storyboard? synopsisMotion, logoMotion;
+    private bool metadataShown, logoShown;
     private readonly Dictionary<FrameworkElement, Storyboard> actionMotion = [];
 
     private void AnimateAction(Button button, FrameworkElement icon, bool active)
@@ -76,8 +76,10 @@ public sealed partial class DetailsView
         target.ClearValue(RenderTransformProperty);
     }
 
-    private void StopActionMotion()
+    private void StopDetailsMotion()
     {
+        StopSynopsisMotion();
+        StopLogoMotion();
         foreach (var target in actionMotion.Keys.ToArray()) StopFeedback(target);
     }
 
@@ -123,6 +125,25 @@ public sealed partial class DetailsView
         DesktopMotion.Reveal(Backdrop, DesktopMotion.Normal);
     }
 
+    private void RevealLogo()
+    {
+        // Both layers share a fixed slot. Never fade the text while the image is still decoding.
+        var fade = logoMotion = new Storyboard { FillBehavior = FillBehavior.Stop };
+        DesktopMotion.Tween(fade, Heading, "Opacity", 1, 0, DesktopMotion.Fast);
+        DesktopMotion.Tween(fade, TitleArtwork, "Opacity", 0, 1, DesktopMotion.Fast);
+        fade.Completed += (_, _) =>
+        {
+            if (logoMotion == fade) StopLogoMotion();
+        };
+        fade.Begin();
+    }
+
+    private void StopLogoMotion()
+    {
+        logoMotion?.Stop();
+        logoMotion = null;
+    }
+
     private void ShowRating(UIElement row, bool visible)
     {
         var reveal = IsLoaded && visible && row.Visibility == Visibility.Collapsed;
@@ -137,7 +158,7 @@ public sealed partial class DetailsView
         StopSynopsisMotion();
         Synopsis.MaxLines = _expanded ? 0 : 4;
         SynopsisRotation.Angle = _expanded ? 180 : 0;
-        if (!DesktopMotion.Enabled || height <= 0 || Synopsis.ActualWidth <= 0) return;
+        if (!DesktopMotion.EffectsEnabled || height <= 0 || Synopsis.ActualWidth <= 0) return;
 
         Synopsis.Measure(new(Synopsis.ActualWidth, double.PositiveInfinity));
         var target = Synopsis.DesiredSize.Height - Synopsis.Margin.Top - Synopsis.Margin.Bottom;
