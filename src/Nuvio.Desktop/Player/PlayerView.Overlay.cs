@@ -8,7 +8,6 @@ using Microsoft.UI.Xaml.Media.Animation;
 using Nuvio.Application.Localization;
 using Nuvio.Application.Player;
 using Nuvio.Application.Player.Controls;
-using global::Windows.UI.ViewManagement;
 
 namespace Nuvio.Desktop.Player;
 
@@ -43,10 +42,7 @@ public sealed partial class PlayerView
         SkipLabel.Text = _skip?.Label ?? "";
     }
 
-    private void AnimationsChanged(UISettings sender, object args) =>
-        DispatcherQueue.TryEnqueue(() => { if (!_detached) UpdateMotion(); });
-
-    private void UpdateMotion() => ApplyMotion(DesktopMotion.Enabled);
+    private void UpdateMotion() => ApplyMotion(!_detached && _windowActive && DesktopMotion.EffectsEnabled);
 
     private void ApplyContrastLayout()
     {
@@ -66,11 +62,14 @@ public sealed partial class PlayerView
     private void ApplyMotion(bool systemAnimations)
     {
         _overlay.SystemAnimations = systemAnimations;
-        Chrome.OpacityTransition = _overlay.Animate ? new ScalarTransition { Duration = TimeSpan.FromMilliseconds(160) } : null;
+        MotionStateManager.SetReduced(this, !_overlay.Animate);
+        Chrome.OpacityTransition = _overlay.Animate
+            ? new ScalarTransition { Duration = TimeSpan.FromMilliseconds(DesktopMotion.Fast) } : null;
         ConfigureTransitions(_overlay.Animate);
         if (!_overlay.Animate)
         {
             _loadingAnimation?.Stop();
+            _loadingAnimation = null;
             StopPanelMotion();
             foreach (var light in _glassLights) light.Reset();
         }
@@ -107,8 +106,11 @@ public sealed partial class PlayerView
             ConfigureOverlay(GuideLabel.Text, chapters, _skip);
             ArrangeControls();
         }
-        if (loading != (Opening.Visibility == Visibility.Visible))
+        bool loadingChanged = loading != (Opening.Visibility == Visibility.Visible);
+        if (loadingChanged)
         {
+            _loadingAnimation?.Stop();
+            _loadingAnimation = null;
             Opening.Visibility = VisibleWhen(loading);
             LoadingRing.IsActive = loading && _overlay.Animate;
         }
@@ -118,7 +120,8 @@ public sealed partial class PlayerView
             _wait.Kind == PlaybackDelayKind.Buffering ? LabelKey.PartyBuffering :
             state.Duration > TimeSpan.Zero ? LabelKey.WindowsPreparingVideo : LabelKey.WindowsOpeningVideo] : null;
         if (text != null && LoadingLabel.Text != text) LoadingLabel.Text = text;
-        if (_overlay.StartLoadingAnimation(text))
+        // Opening fades the entire surface. Only later status changes need their own fade.
+        if (_overlay.StartLoadingAnimation(text) && !loadingChanged)
         {
             _loadingAnimation?.Stop();
             _loadingAnimation = FadeIn(LoadingLabel);

@@ -18,6 +18,7 @@ public sealed partial class PlayerView
     private bool _scrubbing;
     private bool _pointerPreview;
     private bool _allowBoost = true;
+    private bool _windowActive;
     private Point? _lastMouse;
 
     private bool CanBoost => _allowBoost && _controls != null && party?.Snapshot == null && PendingPartyPreview == null;
@@ -107,9 +108,16 @@ public sealed partial class PlayerView
         ApplyInput(_input.Cancel());
     }
 
-    private void ActivationChanged(InputActivationListener listener, InputActivationListenerActivationChangedEventArgs args)
+    private void ActivationChanged(InputActivationListener listener, InputActivationListenerActivationChangedEventArgs args) =>
+        SetWindowActive(listener.State == InputActivationState.Activated);
+
+    private void SetWindowActive(bool active)
     {
-        if (!_detached && listener.State != InputActivationState.Activated) CancelHold();
+        if (_detached) return;
+        if (!active) CancelHold();
+        if (_windowActive == active) return;
+        _windowActive = active;
+        if (IsLoaded) UpdateMotion();
     }
 
     private void FocusChanged(UIElement sender, LosingFocusEventArgs args)

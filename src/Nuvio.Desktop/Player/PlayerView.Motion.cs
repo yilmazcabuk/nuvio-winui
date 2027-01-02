@@ -10,7 +10,6 @@ namespace Nuvio.Desktop.Player;
 
 public sealed partial class PlayerView
 {
-    // The desktop player uses controls.css timings independently of the Compose shell.
     private void ConfigureTransitions(bool enabled)
     {
         // Let WinUI retain the visuals during collapse. Hit testing, focus, visibility and
@@ -21,22 +20,22 @@ public sealed partial class PlayerView
 
         // The parent already fades. Hold the controls for the same duration instead of
         // removing their visuals in the first frame and fading just the gradients.
-        var hold = enabled ? Fade(160, 1, 1) : null;
+        var hold = enabled ? Fade(DesktopMotion.Fast, 1, 1) : null;
         ElementCompositionPreview.SetImplicitHideAnimation(TopBar, hold);
         ElementCompositionPreview.SetImplicitHideAnimation(Footer, hold);
-        Overlay(PauseInfo, 220, 180);
-        Overlay(Guide, 300, 300);
-        Overlay(Opening, 180, 180);
+        Overlay(PauseInfo, DesktopMotion.Normal, DesktopMotion.Fast);
+        Overlay(Guide, DesktopMotion.Normal, DesktopMotion.Fast);
+        Overlay(Opening, DesktopMotion.Fast, DesktopMotion.Fast);
         Overlay(SeekPoint, 120, 120);
+        // Reveal the preview as one unit. Replacing frames during a scrub stays instant.
         Overlay(SeekBubble, 120, 120);
-        Overlay(PreviewFrame, 110, 80);
-        Overlay(StallActions, 140, 100);
+        Overlay(StallActions, DesktopMotion.Fast, 100);
         foreach (var rail in new[] { Played, SeekRail })
         {
             rail.ScaleTransition = enabled ? new Vector3Transition { Duration = TimeSpan.FromMilliseconds(120) } : null;
         }
-        Overlay(SkipPrompt, 300, 300, "Scale", new(.8f, .8f, 1), Vector3.One, 300);
-        Overlay(MessagePanel, 260, 260, "Translation", new(0, -12, 0), Vector3.Zero, 280);
+        Overlay(SkipPrompt, DesktopMotion.Normal, DesktopMotion.Fast, "Scale", new(.96f, .96f, 1), Vector3.One);
+        Overlay(MessagePanel, DesktopMotion.Normal, DesktopMotion.Fast, "Translation", new(0, -6, 0), Vector3.Zero);
 
         foreach (var button in TransportButtons())
         {
@@ -58,7 +57,7 @@ public sealed partial class PlayerView
         }
 
         void Overlay(UIElement target, int enter, int exit, string? property = null,
-            Vector3 hidden = default, Vector3 visible = default, int duration = 0)
+            Vector3 hidden = default, Vector3 visible = default)
         {
             ElementCompositionPreview.SetImplicitShowAnimation(target, enabled ? Transition(true) : null);
             ElementCompositionPreview.SetImplicitHideAnimation(target, enabled ? Transition(false) : null);
@@ -78,7 +77,7 @@ public sealed partial class PlayerView
                 group.Add(fade);
                 var transform = compositor.CreateVector3KeyFrameAnimation();
                 transform.Target = property;
-                transform.Duration = TimeSpan.FromMilliseconds(duration);
+                transform.Duration = fade.Duration;
                 transform.InsertKeyFrame(0, show ? hidden : visible);
                 transform.InsertKeyFrame(1, show ? visible : hidden, easeOut);
                 group.Add(transform);
@@ -93,7 +92,6 @@ public sealed partial class PlayerView
 
     private void RegisterButtonMotion()
     {
-        DesktopMotion.WatchEffects(this, StopPanelMotion);
         ElementCompositionPreview.SetIsTranslationEnabled(MessagePanel, true);
         SkipPrompt.SizeChanged += static (sender, _) =>
         {
@@ -113,11 +111,11 @@ public sealed partial class PlayerView
         }
     }
 
-    // Scale the contents only so a press at the edge stays inside the original hit box.
+    // The shared button template already compresses on press. Only lift the icon on hover.
     private static void UpdateIconScale(Button button, bool pointerOver, bool pressed)
     {
         if (button.Content is not UIElement { ScaleTransition: not null } icon) return;
-        float scale = pressed ? (button.Name == nameof(PlayPause) ? .91f : .94f) : pointerOver ? 1.04f : 1;
+        float scale = pointerOver && !pressed ? 1.03f : 1;
         icon.CenterPoint = new(icon.ActualSize / 2, 0);
         icon.Scale = new(scale, scale, 1);
     }
@@ -137,8 +135,8 @@ public sealed partial class PlayerView
         var motion = _panelAnimation = new Storyboard { FillBehavior = FillBehavior.Stop };
         var side = _subtitleMenu != null;
         var transform = side ? SubtitleTransform : PanelTransform;
-        if (opening) DesktopMotion.Tween(motion, ModalShade, "Opacity", 0, 1, 180);
-        DesktopMotion.Tween(motion, side ? SubtitleCard : PanelCard, "Opacity", 0, 1, 180);
+        if (opening) DesktopMotion.Tween(motion, ModalShade, "Opacity", 0, 1, DesktopMotion.Fast);
+        DesktopMotion.Tween(motion, side ? SubtitleCard : PanelCard, "Opacity", 0, 1, DesktopMotion.Fast);
 
         // Compress along the travel axis, then settle once. XAML mirrors the
         // trailing edge of the subtitle card in right-to-left layouts.

@@ -47,6 +47,7 @@ public sealed partial class PlayerView
     internal async Task CheckInteractionsAsync(MediaFixture media, List<string> results)
     {
         _timer.Stop();
+        SetWindowActive(true);
         var strings = UiStrings.Current;
         FlowDirection = strings.IsRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
         void Check(bool ok, string title)
@@ -88,8 +89,9 @@ public sealed partial class PlayerView
                 $"Live {(light ? "light" : "dark")} contrast separates the title, played and unplayed rails");
             await CapturePartyAsync(light ? "contrast-light" : "contrast-dark");
             ShowAudio(Audio, new RoutedEventArgs());
-            Check(MenuOpen && _panelAnimation == null && PanelCard.Opacity == 1,
-                "A contrast theme presents the player panel at full visibility immediately");
+            Check(MenuOpen && _panelAnimation == null && PanelCard.Opacity == 1 && Chrome.OpacityTransition == null &&
+                PlayPause.Content is UIElement { ScaleTransition: null },
+                "A contrast theme keeps the player panel, controls and hover icons still");
             CloseMenu();
         }
         ProfileAppearance.Reset();
@@ -378,6 +380,14 @@ public sealed partial class PlayerView
         ShowSpeed(Audio, new RoutedEventArgs());
         Check((!AnimatePanels || PageEntersFrom(10)) && ModalShade.Opacity == 1 && PanelCard.Opacity == 1,
             "Replacing the current player page retains the shade and panel");
+        SetWindowActive(false);
+        Check(MenuOpen && _panelAnimation == null && Chrome.OpacityTransition == null && !LoadingRing.IsActive &&
+            PanelRows.Opacity == 1 && PlayPause.Content is UIElement { ScaleTransition: null },
+            "Deactivation stops player motion without hiding the current page");
+        SetWindowActive(true);
+        ShowAudio(Audio, new RoutedEventArgs());
+        Check(!DesktopMotion.EffectsEnabled || (PageEntersFrom(10) && Chrome.OpacityTransition != null),
+            "Player motion resumes on the next page after activation");
         bool reduced = DesktopMotion.Reduced;
         DesktopMotion.Reduced = true;
         Check(MenuOpen && _panelAnimation == null && PanelRows.Opacity == 1 && PanelTitle.Opacity == 1 &&
@@ -403,6 +413,12 @@ public sealed partial class PlayerView
         UpdateIconScale(PlayPause, pointerOver: true, pressed: false);
         Check(PlayPause.Content is UIElement { ScaleTransition: null } still && still.Scale == Vector3.One,
             "Reduced motion keeps the playback icon still on hover");
+        var wash = DialogPresentation.Part(PlayPause, "Wash")!;
+        var press = (ScaleTransform)((Grid)wash.Parent).RenderTransform;
+        VisualStateManager.GoToState(PlayPause, "Pressed", true);
+        Check(wash.Opacity == 1 && press.ScaleX == 1 && press.ScaleY == 1,
+            "Player-only reduced motion preserves the button tint without press scaling");
+        VisualStateManager.GoToState(PlayPause, "Normal", false);
         ConfigureOverlay("Guide", [], new(TimeSpan.Zero, TimeSpan.FromSeconds(60), "Skip intro"));
         Focus(FocusState.Programmatic);
         long now = Environment.TickCount64;
@@ -428,7 +444,8 @@ public sealed partial class PlayerView
         ApplyMotion(false);
         bool systemOverride = Chrome.OpacityTransition == null;
         ApplyMotion(true);
-        Check(appOverride && systemOverride && Chrome.OpacityTransition != null, "Live motion policy");
+        Check(appOverride && systemOverride && Chrome.OpacityTransition?.Duration == TimeSpan.FromMilliseconds(DesktopMotion.Fast),
+            "Live motion policy restores the short controls fade");
         Reveal();
         UpdateLayout();
         // VisualStateManager does not change the read-only IsPointerOver or IsPressed flags.
@@ -440,10 +457,10 @@ public sealed partial class PlayerView
             bool hovered = icon.Scale.X > 1 && icon.Scale.X == icon.Scale.Y &&
                 icon.CenterPoint == new Vector3(icon.ActualSize / 2, 0) && button.Scale == Vector3.One;
             UpdateIconScale(button, pointerOver: true, pressed: true);
-            bool pressed = icon.Scale.X < 1 && icon.Scale.X == icon.Scale.Y;
+            bool pressed = icon.Scale == Vector3.One;
             UpdateIconScale(button, pointerOver: false, pressed: false);
             Check(hovered && pressed && icon.Scale == Vector3.One && button.ActualSize == size,
-                $"{button.Name} scales its content on hover and press, then resets without moving the target");
+                $"{button.Name} lifts its icon on hover and leaves press feedback to the button face");
         }
         ConfigureOverlay(null, (PlayerChapter[])[new(TimeSpan.Zero, "Opening"), new(TimeSpan.FromMinutes(1), "Finale")], null);
         Check(MediaTitle.Text == "Afterlight" && EpisodeCode.Text == strings.Format(LabelKey.ComposePlayerEpisodeCodeFull, 1, 3) &&
@@ -498,13 +515,16 @@ public sealed partial class PlayerView
         media.Snapshot = media.Snapshot with { IsSeekable = true };
         RenderFrame(Environment.TickCount64 + 650);
         var loading = media.Snapshot with { IsReady = false };
+        RefreshOverlays(loading with { Duration = TimeSpan.Zero }, now);
+        Check(_loadingAnimation == null && LoadingRing.IsActive, "Opening reveals the loading surface and label together");
         RefreshOverlays(loading, now);
         var animation = _loadingAnimation;
         RefreshOverlays(loading, now);
         bool one = animation != null && animation == _loadingAnimation;
         ApplyMotion(false);
-        Check(one && !LoadingRing.IsActive, "Loading animates once per message");
+        Check(one && !LoadingRing.IsActive && _loadingAnimation == null, "Loading animates once per changed message");
         RefreshOverlays(media.Snapshot, now);
+        ApplyMotion(true);
         ShowSpeed(Speed, new());
         DesignGallery.CheckHovers(PanelCard, "Playback speeds", Check);
         ShowChapters(Chapters, new());
@@ -522,6 +542,7 @@ public sealed partial class PlayerView
             return Task.FromResult<IReadOnlyList<StreamOption>>(items);
         }, (_, plan) => selectedPlan = plan, canPlayNext: true);
         OpenStreams(Sources, false);
+        Check(_sourceAnimation == null, "Cached streams enter with the panel without a second fade");
         var list = (StackPanel)PanelRows.Children.Last();
         var first = list.Children[0];
         UpdateLayout();

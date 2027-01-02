@@ -91,15 +91,13 @@ public sealed partial class PlayerView : UserControl, IBackTarget
             _activation.InputActivationChanged += ActivationChanged;
             window.Changed += WindowChanged;
         }
-        _system.AnimationsEnabledChanged += AnimationsChanged;
-        DesktopMotion.ReducedChanged += UpdateMotion;
+        Unloaded += ViewUnloaded;
         _glassLights = [
             GlassLight.Attach(VolumeGroup, allowed: () => _overlay.Animate),
             GlassLight.Attach(TransportGroup, allowed: () => _overlay.Animate),
             GlassLight.Attach(ToolsGroup, allowed: () => _overlay.Animate)
         ];
         RegisterButtonMotion();
-        UpdateMotion();
         PlayerStage.AddHandler(PointerWheelChangedEvent, new PointerEventHandler(WheelInput), true);
         SeekSlider.AddHandler(PointerPressedEvent, new PointerEventHandler(StartScrub), true);
         SeekSlider.AddHandler(PointerReleasedEvent, new PointerEventHandler(EndScrub), true);
@@ -116,9 +114,19 @@ public sealed partial class PlayerView : UserControl, IBackTarget
     private void ViewLoaded(object sender, RoutedEventArgs args)
     {
         if (_detached) return;
+        DesktopMotion.EffectsChanged += UpdateMotion;
+        _windowActive = _activation == null || _activation.State == InputActivationState.Activated;
+        UpdateMotion();
         Focus(FocusState.Programmatic);
         Reveal();
         _timer.Start();
+    }
+
+    private void ViewUnloaded(object sender, RoutedEventArgs args)
+    {
+        if (_detached) return;
+        DesktopMotion.EffectsChanged -= UpdateMotion;
+        ApplyMotion(false);
     }
 
     public void Detach()
@@ -131,8 +139,7 @@ public sealed partial class PlayerView : UserControl, IBackTarget
         MonitorSpeech(false);
         CloseMenu();
         if (_activation != null) _activation.InputActivationChanged -= ActivationChanged;
-        _system.AnimationsEnabledChanged -= AnimationsChanged;
-        DesktopMotion.ReducedChanged -= UpdateMotion;
+        DesktopMotion.EffectsChanged -= UpdateMotion;
         _controlSurface.UnregisterPropertyChangedCallback(SolidColorBrush.ColorProperty, _contrastToken);
         if (_window != null) _window.Changed -= WindowChanged;
         if (_compact) RestorePresenter();

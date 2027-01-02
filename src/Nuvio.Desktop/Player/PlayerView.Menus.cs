@@ -379,7 +379,9 @@ public sealed partial class PlayerView
         Show(status, true);
         try
         {
-            var items = await _loadStreams!(next, request.Token, refresh);
+            var pending = _loadStreams!(next, request.Token, refresh);
+            bool immediate = pending.IsCompleted;
+            var items = await pending;
             if (request.IsCancellationRequested || _detached) return;
             if (next) action.IsEnabled = items.Count != 0;
             Show(status, items.Count == 0);
@@ -401,7 +403,9 @@ public sealed partial class PlayerView
             if (change == MenuChange.Replace)
             {
                 _sourceAnimation?.Stop();
-                _sourceAnimation = AnimatePanels && list.Children.Count > 0 ? FadeIn(list) : null;
+                // The panel already reveals cached results and fast provider responses.
+                _sourceAnimation = !immediate && AnimatePanels && list.Children.Count > 0 &&
+                    _panelAnimation?.GetCurrentState() != ClockState.Active ? FadeIn(list) : null;
             }
         }
         catch (OperationCanceledException) when (request.IsCancellationRequested) { }
