@@ -154,6 +154,16 @@
                                         <Setter Target="KnobShape.ScaleX" Value="1.25"/>
                                     </VisualState.Setters>
                                 </VisualState>
+                                <VisualState x:Name="StaticPointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="SwitchOutline.Opacity" Value=".55"/>
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="StaticPressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="SwitchOutline.Opacity" Value="1"/>
+                                    </VisualState.Setters>
+                                </VisualState>
                                 <VisualState x:Name="Disabled">
                                     <VisualState.Setters>
                                         <Setter Target="SwitchSurface.Opacity" Value="0.52"/>
@@ -219,6 +229,8 @@
                             <Rectangle Width="48" Height="28" RadiusX="14" RadiusY="14" Stroke="{StaticResource FineBorder}"/>
                             <Rectangle x:Name="SwitchKnobBounds" Width="48" Height="28" RadiusX="14" RadiusY="14"
                                        Fill="{StaticResource Accent}" Opacity="0"/>
+                            <Rectangle x:Name="SwitchOutline" Width="48" Height="28" RadiusX="14" RadiusY="14"
+                                       Stroke="{StaticResource PrimaryText}" Opacity="0" IsHitTestVisible="False"/>
                             <Grid x:Name="SwitchKnob" Width="28" Height="28" HorizontalAlignment="Left">
                                 <Grid.RenderTransform>
                                     <TranslateTransform x:Name="KnobTranslateTransform"/>

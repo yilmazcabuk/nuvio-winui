@@ -102,9 +102,11 @@ public sealed partial class DesignGallery
                 if (DialogPresentation.Part(toggle, "SwitchKnobOn")?.Parent is not Grid { RenderTransform: ScaleTransform shape })
                     return _ => toggle.IsOn == on;
                 var position = (TranslateTransform)Part("SwitchKnob").RenderTransform;
+                var outline = Part("SwitchOutline");
                 var x = position.X;
                 return over => toggle.IsOn == on && position.X == x && shape.ScaleX == shape.ScaleY &&
-                    (over ? shape.ScaleX > 1 : shape.ScaleX == 1);
+                    (over && DesktopMotion.EffectsEnabled ? shape.ScaleX > 1 :
+                        shape.ScaleX == 1 && (outline.Opacity > 0) == over);
             case ComboBox choice:
                 var selection = choice.SelectedIndex;
                 return _ => choice.SelectedIndex == selection && !choice.IsDropDownOpen;

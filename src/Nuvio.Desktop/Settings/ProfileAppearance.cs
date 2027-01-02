@@ -55,7 +55,15 @@ internal static class ProfileAppearance
     {
         if (artwork == rgb) return;
         artwork = rgb;
-        if (!Contrast.HighContrast) ApplyArtworkAccent(transition && DesktopMotion.Enabled);
+        if (!DesktopMotion.InContrast) ApplyArtworkAccent(transition && DesktopMotion.EffectsEnabled);
+    }
+
+    private static void StopAccentFade()
+    {
+        if (accentFade == null) return;
+        DesktopMotion.EffectsChanged -= StopAccentFade;
+        accentFade.Stop();
+        accentFade = null;
     }
 
     private static void ApplyArtworkAccent(bool animate = false)
@@ -72,14 +80,13 @@ internal static class ProfileAppearance
         // Read the displayed color before interrupting a transition. A fast title change
         // can clear the old picture and complete the next decode a few frames later.
         var previous = Brush("CinematicAccent").Color;
-        accentFade?.Stop();
-        accentFade = null;
+        StopAccentFade();
         Set("CinematicAccent", accent);
         Set("CinematicInk", ContrastInk(accent));
         Set("CinematicTint", Color.FromArgb(Defaults["CinematicTint"].A, accent.R, accent.G, accent.B));
         Set("CinematicEdge", Color.FromArgb(Defaults["CinematicEdge"].A, accent.R, accent.G, accent.B));
         if (!animate || previous.Equals(accent)) return;
-        accentFade = new Storyboard { FillBehavior = FillBehavior.Stop };
+        var fade = accentFade = new Storyboard { FillBehavior = FillBehavior.Stop };
         foreach (var key in new[] { "CinematicAccent", "CinematicTint", "CinematicEdge" })
         {
             var brush = Brush(key);
@@ -90,9 +97,11 @@ internal static class ProfileAppearance
             };
             Storyboard.SetTarget(change, brush);
             Storyboard.SetTargetProperty(change, "Color");
-            accentFade.Children.Add(change);
+            fade.Children.Add(change);
         }
-        accentFade.Begin();
+        DesktopMotion.EffectsChanged += StopAccentFade;
+        fade.Completed += (_, _) => { if (accentFade == fade) StopAccentFade(); };
+        fade.Begin();
     }
 
     public static Color Apply(ProfileSettings settings)
@@ -124,8 +133,7 @@ internal static class ProfileAppearance
 
     internal static Color ApplyContrast(Func<UIElementType, Color> read)
     {
-        accentFade?.Stop();
-        accentFade = null;
+        StopAccentFade();
         SetGlass(read(UIElementType.Window), read(UIElementType.WindowText));
         foreach (var (role, names) in ContrastRoles)
         {

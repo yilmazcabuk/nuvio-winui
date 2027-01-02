@@ -29,20 +29,10 @@ public sealed partial class DetailsView
         var change = new Storyboard { FillBehavior = FillBehavior.Stop };
         foreach (var axis in new[] { "ScaleX", "ScaleY" })
         {
-            var animation = new DoubleAnimationUsingKeyFrames();
-            animation.KeyFrames.Add(new DiscreteDoubleKeyFrame { KeyTime = TimeSpan.Zero, Value = start });
-            if (active) animation.KeyFrames.Add(new SplineDoubleKeyFrame
-            {
-                KeyTime = TimeSpan.FromMilliseconds(105), Value = 1.08, KeySpline = DesktopMotion.StandardSpline()
-            });
-            animation.KeyFrames.Add(new SplineDoubleKeyFrame
-            {
-                KeyTime = TimeSpan.FromMilliseconds(active ? DesktopMotion.Normal : DesktopMotion.Fast),
-                Value = 1, KeySpline = DesktopMotion.StandardSpline()
-            });
-            Storyboard.SetTarget(animation, scale);
-            Storyboard.SetTargetProperty(animation, axis);
-            change.Children.Add(animation);
+            if (active)
+                DesktopMotion.Keyframes(change, scale, axis, start,
+                    (105, 1.08, DesktopMotion.StandardSpline()), (DesktopMotion.Normal, 1, DesktopMotion.StandardSpline()));
+            else DesktopMotion.Tween(change, scale, axis, start, 1, DesktopMotion.Fast);
         }
         StartFeedback(icon, change);
     }

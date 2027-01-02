@@ -142,19 +142,8 @@ public sealed partial class PlayerView
         // trailing edge of the subtitle card in right-to-left layouts.
         DesktopMotion.Tween(motion, transform, side ? "TranslateX" : "TranslateY", 14, 0, DesktopMotion.Normal);
         DesktopMotion.Tween(motion, transform, side ? "ScaleY" : "ScaleX", .985, 1, DesktopMotion.Normal);
-        var stretch = new DoubleAnimationUsingKeyFrames();
-        stretch.KeyFrames.Add(new DiscreteDoubleKeyFrame { KeyTime = TimeSpan.Zero, Value = .96 });
-        stretch.KeyFrames.Add(new SplineDoubleKeyFrame
-        {
-            KeyTime = TimeSpan.FromMilliseconds(170), Value = 1.005, KeySpline = DesktopMotion.StandardSpline()
-        });
-        stretch.KeyFrames.Add(new SplineDoubleKeyFrame
-        {
-            KeyTime = TimeSpan.FromMilliseconds(270), Value = 1, KeySpline = DesktopMotion.FastOutSlowIn()
-        });
-        Storyboard.SetTarget(stretch, transform);
-        Storyboard.SetTargetProperty(stretch, side ? "ScaleX" : "ScaleY");
-        motion.Children.Add(stretch);
+        DesktopMotion.Keyframes(motion, transform, side ? "ScaleX" : "ScaleY", .96,
+            (170, 1.005, DesktopMotion.StandardSpline()), (270, 1, DesktopMotion.FastOutSlowIn()));
         motion.Begin();
     }
 

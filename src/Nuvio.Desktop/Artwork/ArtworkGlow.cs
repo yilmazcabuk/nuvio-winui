@@ -8,15 +8,12 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 using Nuvio.Windows.Artwork;
 using Windows.UI;
-using Windows.UI.ViewManagement;
 
 namespace Nuvio.Desktop.Artwork;
 
 /// <summary>Ambient light behind the copy. Only the compositor moves the gradient layers.</summary>
 public sealed partial class ArtworkGlow : Grid
 {
-    private readonly SolidColorBrush scrim = (SolidColorBrush)App.Current.Resources["BackdropScrim"];
-    private long colorCallback;
     private XamlRoot? root;
     private Grid? lights;
     private Storyboard? fading;
@@ -43,9 +40,7 @@ public sealed partial class ArtworkGlow : Grid
         {
             root = XamlRoot;
             root.Changed += HostChanged;
-            DesktopMotion.ReducedChanged += Refresh;
-            DesktopMotion.SystemSettings.AnimationsEnabledChanged += MotionChanged;
-            colorCallback = scrim.RegisterPropertyChangedCallback(SolidColorBrush.ColorProperty, (_, _) => Refresh());
+            DesktopMotion.EffectsChanged += Refresh;
             var visual = ElementCompositionPreview.GetElementVisual(this);
             visual.Clip = visual.Compositor.CreateInsetClip();
             Refresh();
@@ -54,9 +49,7 @@ public sealed partial class ArtworkGlow : Grid
         {
             if (root != null) root.Changed -= HostChanged;
             root = null;
-            DesktopMotion.ReducedChanged -= Refresh;
-            DesktopMotion.SystemSettings.AnimationsEnabledChanged -= MotionChanged;
-            scrim.UnregisterPropertyChangedCallback(SolidColorBrush.ColorProperty, colorCallback);
+            DesktopMotion.EffectsChanged -= Refresh;
             Refresh();
         };
     }
@@ -148,13 +141,12 @@ public sealed partial class ArtworkGlow : Grid
         });
     }
 
-    private bool CanAnimate => Active && root is { IsHostVisible: true } && scrim.Color.A == 0 && DesktopMotion.Enabled;
+    private bool CanAnimate => Active && root is { IsHostVisible: true } && DesktopMotion.EffectsEnabled;
     private void HostChanged(XamlRoot sender, XamlRootChangedEventArgs args) => Refresh();
-    private void MotionChanged(UISettings sender, object args) => DispatcherQueue.TryEnqueue(Refresh);
 
     private void Refresh()
     {
-        Visibility = scrim.Color.A == 0 ? Visibility.Visible : Visibility.Collapsed;
+        Visibility = DesktopMotion.InContrast ? Visibility.Collapsed : Visibility.Visible;
         var animate = CanAnimate;
         if (!animate)
         {

@@ -2,7 +2,6 @@ using System.Numerics;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
-using Nuvio.Desktop.Settings;
 
 namespace Nuvio.Desktop;
 
@@ -14,11 +13,15 @@ internal static class SearchField
         editor.Loaded += StyleClearButton;
         editor.GotFocus += Update;
         editor.LostFocus += Update;
+        editor.Loaded += (_, _) => DesktopMotion.EffectsChanged += Apply;
+        editor.Unloaded += (_, _) => DesktopMotion.EffectsChanged -= Apply;
 
-        void Update(object sender, RoutedEventArgs args)
+        void Update(object sender, RoutedEventArgs args) => Apply();
+
+        void Apply()
         {
-            var accent = ((TextBox)sender).FocusState != FocusState.Unfocused && !ProfileAppearance.Contrast.HighContrast;
-            var animate = DesktopMotion.Enabled && !ProfileAppearance.Contrast.HighContrast;
+            var accent = editor.FocusState != FocusState.Unfocused && !DesktopMotion.InContrast;
+            var animate = DesktopMotion.EffectsEnabled;
             var duration = TimeSpan.FromMilliseconds(DesktopMotion.Fast);
             halo.OpacityTransition = animate ? new ScalarTransition { Duration = duration } : null;
             halo.Opacity = accent ? 1 : 0;

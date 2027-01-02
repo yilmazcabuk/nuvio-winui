@@ -86,6 +86,12 @@
                                         <Setter Target="Press.ScaleY" Value=".965"/>
                                     </VisualState.Setters>
                                 </VisualState>
+                                <VisualState x:Name="StaticPressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Wash.Opacity" Value="1"/>
+                                        <Setter Target="Highlight.Opacity" Value=".15"/>
+                                    </VisualState.Setters>
+                                </VisualState>
                                 <VisualState x:Name="Disabled">
                                     <VisualState.Setters>
                                         <Setter Target="Face.Background" Value="{ThemeResource ButtonBackgroundDisabled}"/>

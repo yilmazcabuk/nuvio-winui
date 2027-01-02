@@ -300,9 +300,23 @@ public sealed partial class DesignGallery : UserControl
             await Task.Delay(250);
             Check(face.Background == accent && presenter.Foreground == (Brush)App.Current.Resources["AccentForeground"] &&
                 wash.Opacity == (state == "Normal" ? 0 : 1) && view.Save.ActualSize == size &&
-                (state == "Pressed" ? press.ScaleX < 1 : press.ScaleX == 1),
+                (state == "Pressed" && DesktopMotion.EffectsEnabled ? press.ScaleX < 1 : press.ScaleX == 1),
                 $"{state} keeps the ink, accent and target in place while the button face responds");
         }
+        var reduced = DesktopMotion.Reduced;
+        DesktopMotion.Reduced = true;
+        VisualStateManager.GoToState(view.Save, "Pressed", true);
+        Check(wash.Opacity == 1 && press.ScaleX == 1 && press.ScaleY == 1 && view.Save.ActualSize == size,
+            "Reduced motion keeps press feedback without scaling the button");
+        VisualStateManager.GoToState(view.Save, "Normal", false);
+        CheckHover(view.Track, "Reduced motion switch", Check);
+        VisualStateManager.GoToState(view.Track, "Pressed", true);
+        Check(DialogPresentation.Part(view.Track, "SwitchOutline")?.Opacity == 1 &&
+            DialogPresentation.Part(view.Track, "SwitchKnobOn")?.Parent is Grid
+                { RenderTransform: ScaleTransform { ScaleX: 1, ScaleY: 1 } },
+            "A stationary outline confirms the switch press without stretching the knob");
+        VisualStateManager.GoToState(view.Track, "Normal", false);
+        DesktopMotion.Reduced = reduced;
         ProfileAppearance.SetArtworkAccent(0x3020E0);
         var media = (SolidColorBrush)App.Current.Resources["CinematicAccent"];
         Check(media.Color.B > media.Color.R && media.Color.R >= 130 && !media.Color.Equals(accent.Color) &&
