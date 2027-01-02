@@ -736,4 +736,48 @@
   <data name="WindowsUpdates" xml:space="preserve"><value>Ažuriranja</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>Kanal ažuriranja i automatske provjere</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>Radna površina i izbornik Start</value></data>
+  <data name="UpdatesDismissForSession" xml:space="preserve"><value>Sakrij do ponovnog pokretanja</value></data>
+  <data name="ActionUndo" xml:space="preserve"><value>Poništi</value></data>
+  <data name="WindowsHideSyncedHistory" xml:space="preserve"><value>Sakrij iz odjeljka Nastavi gledati na sinkroniziranim uređajima</value></data>
+  <data name="WindowsSyncedHistoryHidden" xml:space="preserve"><value>Skriveno iz odjeljka Nastavi gledati na sinkroniziranim uređajima.</value></data>
+  <data name="WindowsSyncedHistoryRestored" xml:space="preserve"><value>Vraćeno u odjeljak Nastavi gledati na sinkroniziranim uređajima.</value></data>
+  <data name="WindowsVideoTitle" xml:space="preserve"><value>Naslov videozapisa</value></data>
+  <data name="WindowsRequiredField" xml:space="preserve"><value>Ovo je polje obavezno.</value></data>
+  <data name="WindowsAddSubtitles" xml:space="preserve"><value>Dodaj titlove</value></data>
+  <data name="WindowsDirectVideo" xml:space="preserve"><value>Izravni videozapis</value></data>
+  <data name="WindowsQueued" xml:space="preserve"><value>Na čekanju</value></data>
+  <data name="WindowsDownloading" xml:space="preserve"><value>Preuzimanje</value></data>
+  <data name="WindowsRemoving" xml:space="preserve"><value>Uklanjanje</value></data>
+  <data name="WindowsTorrent" xml:space="preserve"><value>Torrent</value></data>
+  <data name="WindowsTorrentLink" xml:space="preserve"><value>URL torrenta ili magnetna poveznica</value></data>
+  <data name="WindowsFileIndex" xml:space="preserve"><value>Indeks datoteke (neobavezno)</value></data>
+  <data name="WindowsLargestVideo" xml:space="preserve"><value>Najveći videozapis</value></data>
+  <data name="WindowsStreamNow" xml:space="preserve"><value>Reproduciraj sada umjesto izvanmrežnog spremanja</value></data>
+  <data name="WindowsPeerConsent" xml:space="preserve"><value>Pristajem dijeliti dijelove ovog videozapisa. Ostali sudionici mogu vidjeti moju IP adresu.</value></data>
+  <data name="WindowsNzbLinks" xml:space="preserve"><value>Do 50 NZB poveznica prema prioritetu, jedna HTTPS poveznica po retku</value></data>
+  <data name="WindowsNewsServer" xml:space="preserve"><value>Poslužitelj novosti</value></data>
+  <data name="WindowsTlsPort" xml:space="preserve"><value>TLS priključak</value></data>
+  <data name="WindowsReleaseFallback" xml:space="preserve"><value>Ako je nedostupno, pokušaj sljedeće izdanje</value></data>
+  <data name="WindowsPreferResolution" xml:space="preserve"><value>Daj prednost većoj razlučivosti</value></data>
+  <data name="WindowsUsenetHint" xml:space="preserve"><value>Za nearhivirane yEnc videozapise. Windows štiti spremljene podatke za prijavu na poslužitelj.</value></data>
+  <data name="WindowsTrailerOpenFailed" xml:space="preserve"><value>Nije moguće otvoriti najavu u pregledniku.</value></data>
+  <data name="WindowsProvider" xml:space="preserve"><value>Pružatelj usluge</value></data>
+  <data name="WindowsCachedFiles" xml:space="preserve"><value>Datoteke u predmemoriji</value></data>
+  <data name="WindowsMyFiles" xml:space="preserve"><value>Moje datoteke</value></data>
+  <data name="WindowsNoVideos" xml:space="preserve"><value>Još nema videozapisa</value></data>
+  <data name="WindowsCloudSearchHint" xml:space="preserve"><value>Pokušajte drugi naziv datoteke ili mape.</value></data>
+  <data name="WindowsCloudEmptyHint" xml:space="preserve"><value>Osvježite nakon dodavanja videozapisa kod pružatelja usluge.</value></data>
+  <data name="WindowsInvalidDownloadLink" xml:space="preserve"><value>Unesite izravnu HTTPS ili lokalnu HTTP poveznicu.</value></data>
+  <data name="WindowsInvalidTorrent" xml:space="preserve"><value>Unesite URL datoteke .torrent ili magnetnu poveznicu s podržanim pratiteljima.</value></data>
+  <data name="WindowsActionTarget" xml:space="preserve"><value>%1$s · %2$s</value></data>
+  <data name="WindowsCloudKey" xml:space="preserve"><value>API ključ ili pristupni token</value></data>
+  <data name="WindowsCloudCode" xml:space="preserve"><value>Kôd uređaja</value></data>
+  <data name="WindowsCloudSignIn" xml:space="preserve"><value>Windows štiti ovu vezu. Premiumize zahtijeva ID klijenta za kodove uređaja.</value></data>
+  <data name="WindowsCloudDisconnect" xml:space="preserve"><value>Prekid veze briše popis datoteka profila. Datoteke u oblaku i preuzimanja ostaju sačuvani.</value></data>
+  <data name="WindowsCloudHash" xml:space="preserve"><value>Magnetna poveznica ili sažetak torrenta</value></data>
+  <data name="WindowsCloudHashHint" xml:space="preserve"><value>Pružatelju se šalje samo sažetak torrenta.</value></data>
+  <data name="WindowsCloudCheck" xml:space="preserve"><value>Provjeri predmemoriju</value></data>
+  <data name="WindowsCloudMiss" xml:space="preserve"><value>Ovaj videozapis nije u predmemoriji.</value></data>
+  <data name="WindowsCloudOpen" xml:space="preserve"><value>Otvori datoteke</value></data>
+  <data name="WindowsCloudTorboxHint" xml:space="preserve"><value>Otvaranjem ovih datoteka torrent se može dodati u vaš TorBox oblak.</value></data>
 </root>

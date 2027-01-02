@@ -734,4 +734,48 @@
   <data name="WindowsUpdates" xml:space="preserve"><value>புதுப்பிப்புகள்</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>புதுப்பிப்பு சேனல் மற்றும் தானியங்கிச் சரிபார்ப்புகள்</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>டெஸ்க்டாப் மற்றும் தொடக்க மெனு</value></data>
+  <data name="UpdatesDismissForSession" xml:space="preserve"><value>மீண்டும் தொடங்கும் வரை மறை</value></data>
+  <data name="ActionUndo" xml:space="preserve"><value>செயல்தவிர்</value></data>
+  <data name="WindowsHideSyncedHistory" xml:space="preserve"><value>ஒத்திசைத்த சாதனங்களில் தொடர்ந்து பார்க்கும் பட்டியலிலிருந்து மறை</value></data>
+  <data name="WindowsSyncedHistoryHidden" xml:space="preserve"><value>ஒத்திசைத்த சாதனங்களில் தொடர்ந்து பார்க்கும் பட்டியலிலிருந்து மறைக்கப்பட்டது.</value></data>
+  <data name="WindowsSyncedHistoryRestored" xml:space="preserve"><value>ஒத்திசைத்த சாதனங்களில் தொடர்ந்து பார்க்கும் பட்டியலுக்கு மீட்டமைக்கப்பட்டது.</value></data>
+  <data name="WindowsVideoTitle" xml:space="preserve"><value>காணொளித் தலைப்பு</value></data>
+  <data name="WindowsRequiredField" xml:space="preserve"><value>இந்தப் புலம் கட்டாயம்.</value></data>
+  <data name="WindowsAddSubtitles" xml:space="preserve"><value>வசனங்களைச் சேர்</value></data>
+  <data name="WindowsDirectVideo" xml:space="preserve"><value>நேரடிக் காணொளி</value></data>
+  <data name="WindowsQueued" xml:space="preserve"><value>வரிசையில் உள்ளது</value></data>
+  <data name="WindowsDownloading" xml:space="preserve"><value>பதிவிறக்குகிறது</value></data>
+  <data name="WindowsRemoving" xml:space="preserve"><value>நீக்குகிறது</value></data>
+  <data name="WindowsTorrent" xml:space="preserve"><value>டோரன்ட்</value></data>
+  <data name="WindowsTorrentLink" xml:space="preserve"><value>டோரன்ட் URL அல்லது மேக்னட் இணைப்பு</value></data>
+  <data name="WindowsFileIndex" xml:space="preserve"><value>கோப்புக் குறியீடு (விருப்பம்)</value></data>
+  <data name="WindowsLargestVideo" xml:space="preserve"><value>மிகப் பெரிய காணொளி</value></data>
+  <data name="WindowsStreamNow" xml:space="preserve"><value>ஆஃப்லைனில் சேமிப்பதற்குப் பதில் இப்போது இயக்கு</value></data>
+  <data name="WindowsPeerConsent" xml:space="preserve"><value>இக்காணொளியின் பகுதிகளைப் பகிர ஒப்புக்கொள்கிறேன். பிற பயனர்கள் எனது IP முகவரியைக் காணலாம்.</value></data>
+  <data name="WindowsNzbLinks" xml:space="preserve"><value>விருப்ப வரிசையில் 50 NZB இணைப்புகள் வரை, ஒரு வரிக்கு ஒரு HTTPS இணைப்பு</value></data>
+  <data name="WindowsNewsServer" xml:space="preserve"><value>செய்திச் சேவையகம்</value></data>
+  <data name="WindowsTlsPort" xml:space="preserve"><value>TLS போர்ட்</value></data>
+  <data name="WindowsReleaseFallback" xml:space="preserve"><value>கிடைக்காவிட்டால் அடுத்த வெளியீட்டை முயல்க</value></data>
+  <data name="WindowsPreferResolution" xml:space="preserve"><value>அதிகத் தெளிவுத்திறனுக்கு முன்னுரிமை அளி</value></data>
+  <data name="WindowsUsenetHint" xml:space="preserve"><value>காப்பகப்படுத்தாத yEnc காணொளிகளுக்கு. சேமித்த சேவையக உள்நுழைவு விவரங்களை Windows பாதுகாக்கிறது.</value></data>
+  <data name="WindowsTrailerOpenFailed" xml:space="preserve"><value>உலாவியில் இந்த முன்னோட்டத்தைத் திறக்க முடியவில்லை.</value></data>
+  <data name="WindowsProvider" xml:space="preserve"><value>வழங்குநர்</value></data>
+  <data name="WindowsCachedFiles" xml:space="preserve"><value>தற்காலிகச் சேமிப்பில் உள்ள கோப்புகள்</value></data>
+  <data name="WindowsMyFiles" xml:space="preserve"><value>எனது கோப்புகள்</value></data>
+  <data name="WindowsNoVideos" xml:space="preserve"><value>இன்னும் காணொளிகள் இல்லை</value></data>
+  <data name="WindowsCloudSearchHint" xml:space="preserve"><value>வேறு கோப்பு அல்லது கோப்புறைப் பெயரை முயலவும்.</value></data>
+  <data name="WindowsCloudEmptyHint" xml:space="preserve"><value>வழங்குநரிடம் காணொளியைச் சேர்த்த பின் புதுப்பிக்கவும்.</value></data>
+  <data name="WindowsInvalidDownloadLink" xml:space="preserve"><value>நேரடி HTTPS இணைப்பு அல்லது உள்ளூர் HTTP இணைப்பை உள்ளிடவும்.</value></data>
+  <data name="WindowsInvalidTorrent" xml:space="preserve"><value>.torrent URL அல்லது ஆதரிக்கப்படும் டிராக்கர்களுடன் கூடிய மேக்னட் இணைப்பை உள்ளிடவும்.</value></data>
+  <data name="WindowsActionTarget" xml:space="preserve"><value>%2$s · %1$s</value></data>
+  <data name="WindowsCloudKey" xml:space="preserve"><value>API விசை அல்லது அணுகல் டோக்கன்</value></data>
+  <data name="WindowsCloudCode" xml:space="preserve"><value>சாதனக் குறியீடு</value></data>
+  <data name="WindowsCloudSignIn" xml:space="preserve"><value>Windows இந்த இணைப்பைப் பாதுகாக்கிறது. Premiumize சாதனக் குறியீடுகளுக்கு உங்கள் கிளையன்ட் ஐடி தேவை.</value></data>
+  <data name="WindowsCloudDisconnect" xml:space="preserve"><value>இணைப்பைத் துண்டித்தால் இந்த சுயவிவரத்தின் கோப்புப் பட்டியல் அழியும். மேகக் கோப்புகளும் பதிவிறக்கங்களும் அப்படியே இருக்கும்.</value></data>
+  <data name="WindowsCloudHash" xml:space="preserve"><value>மேக்னட் இணைப்பு அல்லது டோரன்ட் ஹாஷ்</value></data>
+  <data name="WindowsCloudHashHint" xml:space="preserve"><value>வழங்குநருக்கு டோரன்ட் ஹாஷ் மட்டுமே அனுப்பப்படும்.</value></data>
+  <data name="WindowsCloudCheck" xml:space="preserve"><value>தற்காலிகச் சேமிப்பைச் சரிபார்</value></data>
+  <data name="WindowsCloudMiss" xml:space="preserve"><value>இந்தக் காணொளி தற்காலிகச் சேமிப்பில் இல்லை.</value></data>
+  <data name="WindowsCloudOpen" xml:space="preserve"><value>கோப்புகளைத் திற</value></data>
+  <data name="WindowsCloudTorboxHint" xml:space="preserve"><value>இக்கோப்புகளைத் திறந்தால் டோரன்ட் உங்கள் TorBox மேகத்தில் சேர்க்கப்படலாம்.</value></data>
 </root>

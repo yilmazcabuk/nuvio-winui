@@ -736,4 +736,48 @@
   <data name="WindowsUpdates" xml:space="preserve"><value>Actualizări</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>Canal de actualizare și verificări automate</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>Desktop și meniul Start</value></data>
+  <data name="UpdatesDismissForSession" xml:space="preserve"><value>Ascunde până la repornire</value></data>
+  <data name="ActionUndo" xml:space="preserve"><value>Anulează</value></data>
+  <data name="WindowsHideSyncedHistory" xml:space="preserve"><value>Ascunde din „Continuă vizionarea” pe dispozitivele sincronizate</value></data>
+  <data name="WindowsSyncedHistoryHidden" xml:space="preserve"><value>Ascuns din „Continuă vizionarea” pe dispozitivele sincronizate.</value></data>
+  <data name="WindowsSyncedHistoryRestored" xml:space="preserve"><value>Restabilit în „Continuă vizionarea” pe dispozitivele sincronizate.</value></data>
+  <data name="WindowsVideoTitle" xml:space="preserve"><value>Titlul videoclipului</value></data>
+  <data name="WindowsRequiredField" xml:space="preserve"><value>Acest câmp este obligatoriu.</value></data>
+  <data name="WindowsAddSubtitles" xml:space="preserve"><value>Adaugă subtitrări</value></data>
+  <data name="WindowsDirectVideo" xml:space="preserve"><value>Video direct</value></data>
+  <data name="WindowsQueued" xml:space="preserve"><value>În așteptare</value></data>
+  <data name="WindowsDownloading" xml:space="preserve"><value>Se descarcă</value></data>
+  <data name="WindowsRemoving" xml:space="preserve"><value>Se elimină</value></data>
+  <data name="WindowsTorrent" xml:space="preserve"><value>Torrent</value></data>
+  <data name="WindowsTorrentLink" xml:space="preserve"><value>URL torrent sau link magnet</value></data>
+  <data name="WindowsFileIndex" xml:space="preserve"><value>Index fișier (opțional)</value></data>
+  <data name="WindowsLargestVideo" xml:space="preserve"><value>Cel mai mare videoclip</value></data>
+  <data name="WindowsStreamNow" xml:space="preserve"><value>Redă acum în loc să salvezi offline</value></data>
+  <data name="WindowsPeerConsent" xml:space="preserve"><value>Accept să partajez fragmente din acest videoclip. Alți participanți îmi pot vedea adresa IP.</value></data>
+  <data name="WindowsNzbLinks" xml:space="preserve"><value>Până la 50 de linkuri NZB în ordinea preferințelor, un link HTTPS pe linie</value></data>
+  <data name="WindowsNewsServer" xml:space="preserve"><value>Server de știri</value></data>
+  <data name="WindowsTlsPort" xml:space="preserve"><value>Port TLS</value></data>
+  <data name="WindowsReleaseFallback" xml:space="preserve"><value>Încearcă versiunea următoare dacă nu este disponibilă</value></data>
+  <data name="WindowsPreferResolution" xml:space="preserve"><value>Preferă rezoluții mai mari</value></data>
+  <data name="WindowsUsenetHint" xml:space="preserve"><value>Pentru fișiere video yEnc nearhivate. Windows protejează datele de conectare salvate pentru server.</value></data>
+  <data name="WindowsTrailerOpenFailed" xml:space="preserve"><value>Nu s-a putut deschide acest trailer în browser.</value></data>
+  <data name="WindowsProvider" xml:space="preserve"><value>Furnizor</value></data>
+  <data name="WindowsCachedFiles" xml:space="preserve"><value>Fișiere în cache</value></data>
+  <data name="WindowsMyFiles" xml:space="preserve"><value>Fișierele mele</value></data>
+  <data name="WindowsNoVideos" xml:space="preserve"><value>Încă nu există videoclipuri</value></data>
+  <data name="WindowsCloudSearchHint" xml:space="preserve"><value>Încearcă alt nume de fișier sau dosar.</value></data>
+  <data name="WindowsCloudEmptyHint" xml:space="preserve"><value>Reîmprospătează după ce adaugi un videoclip la furnizor.</value></data>
+  <data name="WindowsInvalidDownloadLink" xml:space="preserve"><value>Introdu un link HTTPS direct sau un link HTTP local.</value></data>
+  <data name="WindowsInvalidTorrent" xml:space="preserve"><value>Introdu un URL .torrent sau un link magnet cu trackere acceptate.</value></data>
+  <data name="WindowsActionTarget" xml:space="preserve"><value>%1$s · %2$s</value></data>
+  <data name="WindowsCloudKey" xml:space="preserve"><value>Cheie API sau token de acces</value></data>
+  <data name="WindowsCloudCode" xml:space="preserve"><value>Cod dispozitiv</value></data>
+  <data name="WindowsCloudSignIn" xml:space="preserve"><value>Windows protejează această conexiune. Premiumize necesită ID-ul clientului pentru codurile de dispozitiv.</value></data>
+  <data name="WindowsCloudDisconnect" xml:space="preserve"><value>Deconectarea șterge lista de fișiere a profilului. Fișierele din cloud și descărcările se păstrează.</value></data>
+  <data name="WindowsCloudHash" xml:space="preserve"><value>Link magnet sau hash torrent</value></data>
+  <data name="WindowsCloudHashHint" xml:space="preserve"><value>Doar hashul torrentului este trimis furnizorului.</value></data>
+  <data name="WindowsCloudCheck" xml:space="preserve"><value>Verifică memoria cache</value></data>
+  <data name="WindowsCloudMiss" xml:space="preserve"><value>Acest videoclip nu este în cache.</value></data>
+  <data name="WindowsCloudOpen" xml:space="preserve"><value>Deschide fișierele</value></data>
+  <data name="WindowsCloudTorboxHint" xml:space="preserve"><value>Deschiderea acestor fișiere poate adăuga torrentul în cloudul tău TorBox.</value></data>
 </root>

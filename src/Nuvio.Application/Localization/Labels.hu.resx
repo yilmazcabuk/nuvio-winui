@@ -734,4 +734,48 @@
   <data name="WindowsUpdates" xml:space="preserve"><value>Frissítések</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>Frissítési csatorna és automatikus ellenőrzés</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>Asztal és Start menü</value></data>
+  <data name="UpdatesDismissForSession" xml:space="preserve"><value>Elrejtés az újraindításig</value></data>
+  <data name="ActionUndo" xml:space="preserve"><value>Visszavonás</value></data>
+  <data name="WindowsHideSyncedHistory" xml:space="preserve"><value>Elrejtés a Nézés folytatása részből a szinkronizált eszközökön</value></data>
+  <data name="WindowsSyncedHistoryHidden" xml:space="preserve"><value>Elrejtve a Nézés folytatása részből a szinkronizált eszközökön.</value></data>
+  <data name="WindowsSyncedHistoryRestored" xml:space="preserve"><value>Visszaállítva a Nézés folytatása részbe a szinkronizált eszközökön.</value></data>
+  <data name="WindowsVideoTitle" xml:space="preserve"><value>Videó címe</value></data>
+  <data name="WindowsRequiredField" xml:space="preserve"><value>A mező kitöltése kötelező.</value></data>
+  <data name="WindowsAddSubtitles" xml:space="preserve"><value>Felirat hozzáadása</value></data>
+  <data name="WindowsDirectVideo" xml:space="preserve"><value>Közvetlen videó</value></data>
+  <data name="WindowsQueued" xml:space="preserve"><value>Várólistán</value></data>
+  <data name="WindowsDownloading" xml:space="preserve"><value>Letöltés</value></data>
+  <data name="WindowsRemoving" xml:space="preserve"><value>Eltávolítás</value></data>
+  <data name="WindowsTorrent" xml:space="preserve"><value>Torrent</value></data>
+  <data name="WindowsTorrentLink" xml:space="preserve"><value>Torrent URL vagy magnet hivatkozás</value></data>
+  <data name="WindowsFileIndex" xml:space="preserve"><value>Fájlindex (nem kötelező)</value></data>
+  <data name="WindowsLargestVideo" xml:space="preserve"><value>Legnagyobb videó</value></data>
+  <data name="WindowsStreamNow" xml:space="preserve"><value>Azonnali lejátszás offline mentés helyett</value></data>
+  <data name="WindowsPeerConsent" xml:space="preserve"><value>Hozzájárulok a videó részeinek megosztásához. A többi résztvevő láthatja az IP-címemet.</value></data>
+  <data name="WindowsNzbLinks" xml:space="preserve"><value>Legfeljebb 50 NZB-hivatkozás fontossági sorrendben, soronként egy HTTPS-hivatkozás</value></data>
+  <data name="WindowsNewsServer" xml:space="preserve"><value>Hírkiszolgáló</value></data>
+  <data name="WindowsTlsPort" xml:space="preserve"><value>TLS-port</value></data>
+  <data name="WindowsReleaseFallback" xml:space="preserve"><value>Ha nem érhető el, próbálja a következő kiadást</value></data>
+  <data name="WindowsPreferResolution" xml:space="preserve"><value>Nagyobb felbontások előnyben részesítése</value></data>
+  <data name="WindowsUsenetHint" xml:space="preserve"><value>Nem archivált yEnc-videókhoz. A Windows védi a mentett kiszolgálói hitelesítő adatokat.</value></data>
+  <data name="WindowsTrailerOpenFailed" xml:space="preserve"><value>Az előzetest nem sikerült megnyitni a böngészőben.</value></data>
+  <data name="WindowsProvider" xml:space="preserve"><value>Szolgáltató</value></data>
+  <data name="WindowsCachedFiles" xml:space="preserve"><value>Gyorsítótárazott fájlok</value></data>
+  <data name="WindowsMyFiles" xml:space="preserve"><value>Saját fájlok</value></data>
+  <data name="WindowsNoVideos" xml:space="preserve"><value>Még nincsenek videók</value></data>
+  <data name="WindowsCloudSearchHint" xml:space="preserve"><value>Próbáljon másik fájl- vagy mappanevet.</value></data>
+  <data name="WindowsCloudEmptyHint" xml:space="preserve"><value>Frissítsen, miután hozzáadott egy videót a szolgáltatónál.</value></data>
+  <data name="WindowsInvalidDownloadLink" xml:space="preserve"><value>Adjon meg közvetlen HTTPS- vagy helyi HTTP-hivatkozást.</value></data>
+  <data name="WindowsInvalidTorrent" xml:space="preserve"><value>Adjon meg egy .torrent URL-t vagy támogatott követőkkel rendelkező magnet hivatkozást.</value></data>
+  <data name="WindowsActionTarget" xml:space="preserve"><value>%2$s · %1$s</value></data>
+  <data name="WindowsCloudKey" xml:space="preserve"><value>API-kulcs vagy hozzáférési jogkivonat</value></data>
+  <data name="WindowsCloudCode" xml:space="preserve"><value>Eszközkód</value></data>
+  <data name="WindowsCloudSignIn" xml:space="preserve"><value>A Windows védi ezt a kapcsolatot. A Premiumize eszközkódjaihoz ügyfél-azonosító szükséges.</value></data>
+  <data name="WindowsCloudDisconnect" xml:space="preserve"><value>A leválasztás törli a profil fájllistáját. A felhőben lévő fájlok és a letöltések megmaradnak.</value></data>
+  <data name="WindowsCloudHash" xml:space="preserve"><value>Magnet hivatkozás vagy torrentkivonat</value></data>
+  <data name="WindowsCloudHashHint" xml:space="preserve"><value>Csak a torrentkivonat kerül a szolgáltatóhoz.</value></data>
+  <data name="WindowsCloudCheck" xml:space="preserve"><value>Gyorsítótár ellenőrzése</value></data>
+  <data name="WindowsCloudMiss" xml:space="preserve"><value>A videó nincs a gyorsítótárban.</value></data>
+  <data name="WindowsCloudOpen" xml:space="preserve"><value>Fájlok megnyitása</value></data>
+  <data name="WindowsCloudTorboxHint" xml:space="preserve"><value>Ezen fájlok megnyitásával a torrent bekerülhet a TorBox felhőbe.</value></data>
 </root>

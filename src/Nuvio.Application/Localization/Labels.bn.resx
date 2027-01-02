@@ -734,4 +734,48 @@
   <data name="WindowsUpdates" xml:space="preserve"><value>আপডেট</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>আপডেট চ্যানেল ও স্বয়ংক্রিয়ভাবে আপডেট পরীক্ষা</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>ডেস্কটপ ও স্টার্ট মেনু</value></data>
+  <data name="UpdatesDismissForSession" xml:space="preserve"><value>পুনরায় চালু করা পর্যন্ত লুকান</value></data>
+  <data name="ActionUndo" xml:space="preserve"><value>পূর্বাবস্থায় ফেরান</value></data>
+  <data name="WindowsHideSyncedHistory" xml:space="preserve"><value>সিঙ্ক করা ডিভাইসে ‘দেখা চালিয়ে যান’ থেকে লুকান</value></data>
+  <data name="WindowsSyncedHistoryHidden" xml:space="preserve"><value>সিঙ্ক করা ডিভাইসে ‘দেখা চালিয়ে যান’ থেকে লুকানো হয়েছে।</value></data>
+  <data name="WindowsSyncedHistoryRestored" xml:space="preserve"><value>সিঙ্ক করা ডিভাইসে ‘দেখা চালিয়ে যান’-এ ফিরিয়ে দেওয়া হয়েছে।</value></data>
+  <data name="WindowsVideoTitle" xml:space="preserve"><value>ভিডিওর শিরোনাম</value></data>
+  <data name="WindowsRequiredField" xml:space="preserve"><value>এই ঘরটি পূরণ করা আবশ্যক।</value></data>
+  <data name="WindowsAddSubtitles" xml:space="preserve"><value>সাবটাইটেল যোগ করুন</value></data>
+  <data name="WindowsDirectVideo" xml:space="preserve"><value>সরাসরি ভিডিও</value></data>
+  <data name="WindowsQueued" xml:space="preserve"><value>সারিতে আছে</value></data>
+  <data name="WindowsDownloading" xml:space="preserve"><value>ডাউনলোড হচ্ছে</value></data>
+  <data name="WindowsRemoving" xml:space="preserve"><value>সরানো হচ্ছে</value></data>
+  <data name="WindowsTorrent" xml:space="preserve"><value>টরেন্ট</value></data>
+  <data name="WindowsTorrentLink" xml:space="preserve"><value>টরেন্ট URL বা ম্যাগনেট লিংক</value></data>
+  <data name="WindowsFileIndex" xml:space="preserve"><value>ফাইল সূচক (ঐচ্ছিক)</value></data>
+  <data name="WindowsLargestVideo" xml:space="preserve"><value>সবচেয়ে বড় ভিডিও</value></data>
+  <data name="WindowsStreamNow" xml:space="preserve"><value>অফলাইনে সংরক্ষণ না করে এখনই দেখুন</value></data>
+  <data name="WindowsPeerConsent" xml:space="preserve"><value>আমি এই ভিডিওর অংশ শেয়ার করতে সম্মত। অন্য পিয়াররা আমার IP ঠিকানা দেখতে পাবেন।</value></data>
+  <data name="WindowsNzbLinks" xml:space="preserve"><value>পছন্দের ক্রমে সর্বাধিক ৫০টি NZB লিংক, প্রতি লাইনে একটি HTTPS লিংক</value></data>
+  <data name="WindowsNewsServer" xml:space="preserve"><value>নিউজ সার্ভার</value></data>
+  <data name="WindowsTlsPort" xml:space="preserve"><value>TLS পোর্ট</value></data>
+  <data name="WindowsReleaseFallback" xml:space="preserve"><value>না পাওয়া গেলে পরবর্তী সংস্করণ চেষ্টা করুন</value></data>
+  <data name="WindowsPreferResolution" xml:space="preserve"><value>বেশি রেজোলিউশনকে অগ্রাধিকার দিন</value></data>
+  <data name="WindowsUsenetHint" xml:space="preserve"><value>আর্কাইভ না করা yEnc ভিডিওর জন্য। Windows সার্ভারের সংরক্ষিত লগইন তথ্য সুরক্ষিত রাখে।</value></data>
+  <data name="WindowsTrailerOpenFailed" xml:space="preserve"><value>ব্রাউজারে এই ট্রেলার খোলা যায়নি।</value></data>
+  <data name="WindowsProvider" xml:space="preserve"><value>পরিষেবা প্রদানকারী</value></data>
+  <data name="WindowsCachedFiles" xml:space="preserve"><value>ক্যাশ করা ফাইল</value></data>
+  <data name="WindowsMyFiles" xml:space="preserve"><value>আমার ফাইল</value></data>
+  <data name="WindowsNoVideos" xml:space="preserve"><value>এখনও কোনো ভিডিও নেই</value></data>
+  <data name="WindowsCloudSearchHint" xml:space="preserve"><value>অন্য ফাইল বা ফোল্ডারের নাম চেষ্টা করুন।</value></data>
+  <data name="WindowsCloudEmptyHint" xml:space="preserve"><value>পরিষেবা প্রদানকারীর কাছে ভিডিও যোগ করার পর রিফ্রেশ করুন।</value></data>
+  <data name="WindowsInvalidDownloadLink" xml:space="preserve"><value>সরাসরি HTTPS লিংক বা স্থানীয় HTTP লিংক দিন।</value></data>
+  <data name="WindowsInvalidTorrent" xml:space="preserve"><value>একটি .torrent URL বা সমর্থিত ট্র্যাকারসহ ম্যাগনেট লিংক দিন।</value></data>
+  <data name="WindowsActionTarget" xml:space="preserve"><value>%2$s · %1$s</value></data>
+  <data name="WindowsCloudKey" xml:space="preserve"><value>API কী বা অ্যাক্সেস টোকেন</value></data>
+  <data name="WindowsCloudCode" xml:space="preserve"><value>ডিভাইস কোড</value></data>
+  <data name="WindowsCloudSignIn" xml:space="preserve"><value>Windows এই সংযোগ সুরক্ষিত রাখে। Premiumize ডিভাইস কোডের জন্য ক্লায়েন্ট আইডি প্রয়োজন।</value></data>
+  <data name="WindowsCloudDisconnect" xml:space="preserve"><value>সংযোগ বিচ্ছিন্ন করলে এই প্রোফাইলের ফাইল তালিকা মুছে যায়। ক্লাউড ফাইল ও ডাউনলোড অক্ষত থাকে।</value></data>
+  <data name="WindowsCloudHash" xml:space="preserve"><value>ম্যাগনেট লিংক বা টরেন্ট হ্যাশ</value></data>
+  <data name="WindowsCloudHashHint" xml:space="preserve"><value>শুধু টরেন্ট হ্যাশ পরিষেবা প্রদানকারীর কাছে পাঠানো হয়।</value></data>
+  <data name="WindowsCloudCheck" xml:space="preserve"><value>ক্যাশ পরীক্ষা করুন</value></data>
+  <data name="WindowsCloudMiss" xml:space="preserve"><value>এই ভিডিও ক্যাশে নেই।</value></data>
+  <data name="WindowsCloudOpen" xml:space="preserve"><value>ফাইল খুলুন</value></data>
+  <data name="WindowsCloudTorboxHint" xml:space="preserve"><value>এই ফাইলগুলি খুললে আপনার TorBox ক্লাউডে টরেন্ট যোগ হতে পারে।</value></data>
 </root>

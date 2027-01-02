@@ -734,4 +734,48 @@
   <data name="WindowsUpdates" xml:space="preserve"><value>Ενημερώσεις</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>Κανάλι ενημερώσεων και αυτόματοι έλεγχοι</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>Επιφάνεια εργασίας και μενού Έναρξη</value></data>
+  <data name="UpdatesDismissForSession" xml:space="preserve"><value>Απόκρυψη μέχρι την επανεκκίνηση</value></data>
+  <data name="ActionUndo" xml:space="preserve"><value>Αναίρεση</value></data>
+  <data name="WindowsHideSyncedHistory" xml:space="preserve"><value>Απόκρυψη από τη «Συνέχεια παρακολούθησης» στις συγχρονισμένες συσκευές</value></data>
+  <data name="WindowsSyncedHistoryHidden" xml:space="preserve"><value>Έγινε απόκρυψη από τη «Συνέχεια παρακολούθησης» στις συγχρονισμένες συσκευές.</value></data>
+  <data name="WindowsSyncedHistoryRestored" xml:space="preserve"><value>Έγινε επαναφορά στη «Συνέχεια παρακολούθησης» στις συγχρονισμένες συσκευές.</value></data>
+  <data name="WindowsVideoTitle" xml:space="preserve"><value>Τίτλος βίντεο</value></data>
+  <data name="WindowsRequiredField" xml:space="preserve"><value>Αυτό το πεδίο είναι υποχρεωτικό.</value></data>
+  <data name="WindowsAddSubtitles" xml:space="preserve"><value>Προσθήκη υποτίτλων</value></data>
+  <data name="WindowsDirectVideo" xml:space="preserve"><value>Άμεσο βίντεο</value></data>
+  <data name="WindowsQueued" xml:space="preserve"><value>Σε αναμονή</value></data>
+  <data name="WindowsDownloading" xml:space="preserve"><value>Γίνεται λήψη</value></data>
+  <data name="WindowsRemoving" xml:space="preserve"><value>Γίνεται αφαίρεση</value></data>
+  <data name="WindowsTorrent" xml:space="preserve"><value>Torrent</value></data>
+  <data name="WindowsTorrentLink" xml:space="preserve"><value>URL torrent ή σύνδεσμος magnet</value></data>
+  <data name="WindowsFileIndex" xml:space="preserve"><value>Δείκτης αρχείου (προαιρετικό)</value></data>
+  <data name="WindowsLargestVideo" xml:space="preserve"><value>Μεγαλύτερο βίντεο</value></data>
+  <data name="WindowsStreamNow" xml:space="preserve"><value>Άμεση αναπαραγωγή αντί για αποθήκευση εκτός σύνδεσης</value></data>
+  <data name="WindowsPeerConsent" xml:space="preserve"><value>Συμφωνώ να μοιράζομαι τμήματα αυτού του βίντεο. Οι άλλοι χρήστες μπορούν να δουν τη διεύθυνση IP μου.</value></data>
+  <data name="WindowsNzbLinks" xml:space="preserve"><value>Έως 50 σύνδεσμοι NZB κατά σειρά προτίμησης, ένας σύνδεσμος HTTPS ανά γραμμή</value></data>
+  <data name="WindowsNewsServer" xml:space="preserve"><value>Διακομιστής ειδήσεων</value></data>
+  <data name="WindowsTlsPort" xml:space="preserve"><value>Θύρα TLS</value></data>
+  <data name="WindowsReleaseFallback" xml:space="preserve"><value>Δοκιμή επόμενης έκδοσης αν δεν είναι διαθέσιμη</value></data>
+  <data name="WindowsPreferResolution" xml:space="preserve"><value>Προτίμηση υψηλότερης ανάλυσης</value></data>
+  <data name="WindowsUsenetHint" xml:space="preserve"><value>Για μη αρχειοθετημένα βίντεο yEnc. Τα Windows προστατεύουν τα αποθηκευμένα διαπιστευτήρια του διακομιστή.</value></data>
+  <data name="WindowsTrailerOpenFailed" xml:space="preserve"><value>Δεν ήταν δυνατό το άνοιγμα του τρέιλερ στο πρόγραμμα περιήγησης.</value></data>
+  <data name="WindowsProvider" xml:space="preserve"><value>Πάροχος</value></data>
+  <data name="WindowsCachedFiles" xml:space="preserve"><value>Αρχεία προσωρινής μνήμης</value></data>
+  <data name="WindowsMyFiles" xml:space="preserve"><value>Τα αρχεία μου</value></data>
+  <data name="WindowsNoVideos" xml:space="preserve"><value>Δεν υπάρχουν ακόμη βίντεο</value></data>
+  <data name="WindowsCloudSearchHint" xml:space="preserve"><value>Δοκιμάστε άλλο όνομα αρχείου ή φακέλου.</value></data>
+  <data name="WindowsCloudEmptyHint" xml:space="preserve"><value>Ανανεώστε μετά την προσθήκη βίντεο στον πάροχό σας.</value></data>
+  <data name="WindowsInvalidDownloadLink" xml:space="preserve"><value>Εισαγάγετε άμεσο σύνδεσμο HTTPS ή τοπικό σύνδεσμο HTTP.</value></data>
+  <data name="WindowsInvalidTorrent" xml:space="preserve"><value>Εισαγάγετε URL .torrent ή σύνδεσμο magnet με υποστηριζόμενους ιχνηλάτες.</value></data>
+  <data name="WindowsActionTarget" xml:space="preserve"><value>%1$s · %2$s</value></data>
+  <data name="WindowsCloudKey" xml:space="preserve"><value>Κλειδί API ή διακριτικό πρόσβασης</value></data>
+  <data name="WindowsCloudCode" xml:space="preserve"><value>Κωδικός συσκευής</value></data>
+  <data name="WindowsCloudSignIn" xml:space="preserve"><value>Τα Windows προστατεύουν αυτή τη σύνδεση. Το Premiumize απαιτεί το αναγνωριστικό πελάτη για κωδικούς συσκευής.</value></data>
+  <data name="WindowsCloudDisconnect" xml:space="preserve"><value>Η αποσύνδεση διαγράφει τη λίστα αρχείων του προφίλ. Τα αρχεία στο cloud και οι λήψεις σας διατηρούνται.</value></data>
+  <data name="WindowsCloudHash" xml:space="preserve"><value>Σύνδεσμος magnet ή κατακερματισμός torrent</value></data>
+  <data name="WindowsCloudHashHint" xml:space="preserve"><value>Μόνο ο κατακερματισμός του torrent αποστέλλεται στον πάροχο.</value></data>
+  <data name="WindowsCloudCheck" xml:space="preserve"><value>Έλεγχος προσωρινής μνήμης</value></data>
+  <data name="WindowsCloudMiss" xml:space="preserve"><value>Το βίντεο δεν υπάρχει στην προσωρινή μνήμη.</value></data>
+  <data name="WindowsCloudOpen" xml:space="preserve"><value>Άνοιγμα αρχείων</value></data>
+  <data name="WindowsCloudTorboxHint" xml:space="preserve"><value>Το άνοιγμα αυτών των αρχείων μπορεί να προσθέσει το torrent στο cloud του TorBox.</value></data>
 </root>

@@ -742,4 +742,48 @@
   <data name="WindowsUpdates" xml:space="preserve"><value>التحديثات</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>قناة التحديثات والتحقق التلقائي</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>سطح المكتب وقائمة ابدأ</value></data>
+  <data name="UpdatesDismissForSession" xml:space="preserve"><value>إخفاء حتى إعادة التشغيل</value></data>
+  <data name="ActionUndo" xml:space="preserve"><value>تراجع</value></data>
+  <data name="WindowsHideSyncedHistory" xml:space="preserve"><value>إخفاء من «متابعة المشاهدة» على الأجهزة المتزامنة</value></data>
+  <data name="WindowsSyncedHistoryHidden" xml:space="preserve"><value>تم الإخفاء من «متابعة المشاهدة» على الأجهزة المتزامنة.</value></data>
+  <data name="WindowsSyncedHistoryRestored" xml:space="preserve"><value>تمت الاستعادة إلى «متابعة المشاهدة» على الأجهزة المتزامنة.</value></data>
+  <data name="WindowsVideoTitle" xml:space="preserve"><value>عنوان الفيديو</value></data>
+  <data name="WindowsRequiredField" xml:space="preserve"><value>هذا الحقل مطلوب.</value></data>
+  <data name="WindowsAddSubtitles" xml:space="preserve"><value>إضافة ترجمة</value></data>
+  <data name="WindowsDirectVideo" xml:space="preserve"><value>فيديو مباشر</value></data>
+  <data name="WindowsQueued" xml:space="preserve"><value>في قائمة الانتظار</value></data>
+  <data name="WindowsDownloading" xml:space="preserve"><value>جارٍ التنزيل</value></data>
+  <data name="WindowsRemoving" xml:space="preserve"><value>جارٍ الإزالة</value></data>
+  <data name="WindowsTorrent" xml:space="preserve"><value>تورنت</value></data>
+  <data name="WindowsTorrentLink" xml:space="preserve"><value>عنوان URL للتورنت أو رابط مغناطيسي</value></data>
+  <data name="WindowsFileIndex" xml:space="preserve"><value>فهرس الملف (اختياري)</value></data>
+  <data name="WindowsLargestVideo" xml:space="preserve"><value>أكبر فيديو</value></data>
+  <data name="WindowsStreamNow" xml:space="preserve"><value>تشغيل الآن بدلًا من الحفظ للمشاهدة دون اتصال</value></data>
+  <data name="WindowsPeerConsent" xml:space="preserve"><value>أوافق على مشاركة أجزاء من هذا الفيديو. يمكن للأقران الآخرين رؤية عنوان IP الخاص بي.</value></data>
+  <data name="WindowsNzbLinks" xml:space="preserve"><value>حتى 50 رابط NZB حسب الأفضلية، رابط HTTPS واحد في كل سطر</value></data>
+  <data name="WindowsNewsServer" xml:space="preserve"><value>خادم الأخبار</value></data>
+  <data name="WindowsTlsPort" xml:space="preserve"><value>منفذ TLS</value></data>
+  <data name="WindowsReleaseFallback" xml:space="preserve"><value>تجربة الإصدار التالي إن لم يكن متاحًا</value></data>
+  <data name="WindowsPreferResolution" xml:space="preserve"><value>تفضيل الدقة الأعلى</value></data>
+  <data name="WindowsUsenetHint" xml:space="preserve"><value>لفيديو yEnc غير المؤرشف. يحمي Windows بيانات دخول الخادم المحفوظة.</value></data>
+  <data name="WindowsTrailerOpenFailed" xml:space="preserve"><value>تعذّر فتح هذا الإعلان الترويجي في المتصفح.</value></data>
+  <data name="WindowsProvider" xml:space="preserve"><value>المزوّد</value></data>
+  <data name="WindowsCachedFiles" xml:space="preserve"><value>الملفات المخزّنة مؤقتًا</value></data>
+  <data name="WindowsMyFiles" xml:space="preserve"><value>ملفاتي</value></data>
+  <data name="WindowsNoVideos" xml:space="preserve"><value>لا توجد فيديوهات بعد</value></data>
+  <data name="WindowsCloudSearchHint" xml:space="preserve"><value>جرّب اسم ملف أو مجلد آخر.</value></data>
+  <data name="WindowsCloudEmptyHint" xml:space="preserve"><value>حدّث القائمة بعد إضافة فيديو لدى المزوّد.</value></data>
+  <data name="WindowsInvalidDownloadLink" xml:space="preserve"><value>أدخل رابط HTTPS مباشرًا أو رابط HTTP محليًا.</value></data>
+  <data name="WindowsInvalidTorrent" xml:space="preserve"><value>أدخل عنوان URL لملف ‎.torrent أو رابطًا مغناطيسيًا بأدوات تتبّع مدعومة.</value></data>
+  <data name="WindowsActionTarget" xml:space="preserve"><value>%1$s · %2$s</value></data>
+  <data name="WindowsCloudKey" xml:space="preserve"><value>مفتاح API أو رمز الوصول</value></data>
+  <data name="WindowsCloudCode" xml:space="preserve"><value>رمز الجهاز</value></data>
+  <data name="WindowsCloudSignIn" xml:space="preserve"><value>يحمي Windows هذا الاتصال. يتطلب Premiumize معرّف العميل للحصول على رموز الجهاز.</value></data>
+  <data name="WindowsCloudDisconnect" xml:space="preserve"><value>يؤدي قطع الاتصال إلى مسح قائمة ملفات هذا الملف الشخصي. تبقى ملفاتك السحابية وتنزيلاتك محفوظة.</value></data>
+  <data name="WindowsCloudHash" xml:space="preserve"><value>رابط مغناطيسي أو تجزئة التورنت</value></data>
+  <data name="WindowsCloudHashHint" xml:space="preserve"><value>تُرسل تجزئة التورنت فقط إلى المزوّد.</value></data>
+  <data name="WindowsCloudCheck" xml:space="preserve"><value>فحص ذاكرة التخزين المؤقت</value></data>
+  <data name="WindowsCloudMiss" xml:space="preserve"><value>هذا الفيديو غير مخزّن مؤقتًا.</value></data>
+  <data name="WindowsCloudOpen" xml:space="preserve"><value>فتح الملفات</value></data>
+  <data name="WindowsCloudTorboxHint" xml:space="preserve"><value>قد تؤدي عملية فتح هذه الملفات إلى إضافة التورنت إلى سحابة TorBox.</value></data>
 </root>

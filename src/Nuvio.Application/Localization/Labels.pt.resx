@@ -736,4 +736,48 @@
   <data name="WindowsUpdates" xml:space="preserve"><value>Atualizações</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>Canal de atualizações e verificações automáticas</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>Ambiente de Trabalho e menu Iniciar</value></data>
+  <data name="UpdatesDismissForSession" xml:space="preserve"><value>Ocultar até reiniciar</value></data>
+  <data name="ActionUndo" xml:space="preserve"><value>Anular</value></data>
+  <data name="WindowsHideSyncedHistory" xml:space="preserve"><value>Ocultar de «Continuar a ver» nos dispositivos sincronizados</value></data>
+  <data name="WindowsSyncedHistoryHidden" xml:space="preserve"><value>Ocultado de «Continuar a ver» nos dispositivos sincronizados.</value></data>
+  <data name="WindowsSyncedHistoryRestored" xml:space="preserve"><value>Reposto em «Continuar a ver» nos dispositivos sincronizados.</value></data>
+  <data name="WindowsVideoTitle" xml:space="preserve"><value>Título do vídeo</value></data>
+  <data name="WindowsRequiredField" xml:space="preserve"><value>Este campo é obrigatório.</value></data>
+  <data name="WindowsAddSubtitles" xml:space="preserve"><value>Adicionar legendas</value></data>
+  <data name="WindowsDirectVideo" xml:space="preserve"><value>Vídeo direto</value></data>
+  <data name="WindowsQueued" xml:space="preserve"><value>Em fila</value></data>
+  <data name="WindowsDownloading" xml:space="preserve"><value>A transferir</value></data>
+  <data name="WindowsRemoving" xml:space="preserve"><value>A remover</value></data>
+  <data name="WindowsTorrent" xml:space="preserve"><value>Torrent</value></data>
+  <data name="WindowsTorrentLink" xml:space="preserve"><value>URL do torrent ou ligação magnet</value></data>
+  <data name="WindowsFileIndex" xml:space="preserve"><value>Índice do ficheiro (opcional)</value></data>
+  <data name="WindowsLargestVideo" xml:space="preserve"><value>Vídeo maior</value></data>
+  <data name="WindowsStreamNow" xml:space="preserve"><value>Reproduzir agora em vez de guardar offline</value></data>
+  <data name="WindowsPeerConsent" xml:space="preserve"><value>Aceito partilhar partes deste vídeo. Outros pares podem ver o meu endereço IP.</value></data>
+  <data name="WindowsNzbLinks" xml:space="preserve"><value>Até 50 ligações NZB por ordem de preferência, uma ligação HTTPS por linha</value></data>
+  <data name="WindowsNewsServer" xml:space="preserve"><value>Servidor de notícias</value></data>
+  <data name="WindowsTlsPort" xml:space="preserve"><value>Porta TLS</value></data>
+  <data name="WindowsReleaseFallback" xml:space="preserve"><value>Tentar a versão seguinte se indisponível</value></data>
+  <data name="WindowsPreferResolution" xml:space="preserve"><value>Preferir resoluções mais altas</value></data>
+  <data name="WindowsUsenetHint" xml:space="preserve"><value>Para vídeos yEnc não arquivados. O Windows protege as credenciais do servidor guardadas.</value></data>
+  <data name="WindowsTrailerOpenFailed" xml:space="preserve"><value>Não foi possível abrir este trailer no navegador.</value></data>
+  <data name="WindowsProvider" xml:space="preserve"><value>Fornecedor</value></data>
+  <data name="WindowsCachedFiles" xml:space="preserve"><value>Ficheiros em cache</value></data>
+  <data name="WindowsMyFiles" xml:space="preserve"><value>Os meus ficheiros</value></data>
+  <data name="WindowsNoVideos" xml:space="preserve"><value>Ainda não há vídeos</value></data>
+  <data name="WindowsCloudSearchHint" xml:space="preserve"><value>Tente outro nome de ficheiro ou pasta.</value></data>
+  <data name="WindowsCloudEmptyHint" xml:space="preserve"><value>Atualize após adicionar um vídeo ao seu fornecedor.</value></data>
+  <data name="WindowsInvalidDownloadLink" xml:space="preserve"><value>Introduza uma ligação HTTPS direta ou uma ligação HTTP local.</value></data>
+  <data name="WindowsInvalidTorrent" xml:space="preserve"><value>Introduza um URL .torrent ou uma ligação magnet com trackers compatíveis.</value></data>
+  <data name="WindowsActionTarget" xml:space="preserve"><value>%1$s · %2$s</value></data>
+  <data name="WindowsCloudKey" xml:space="preserve"><value>Chave de API ou token de acesso</value></data>
+  <data name="WindowsCloudCode" xml:space="preserve"><value>Código do dispositivo</value></data>
+  <data name="WindowsCloudSignIn" xml:space="preserve"><value>O Windows protege esta ligação. O Premiumize requer o ID de cliente para códigos de dispositivo.</value></data>
+  <data name="WindowsCloudDisconnect" xml:space="preserve"><value>Desligar limpa a lista de ficheiros do perfil. Os ficheiros na nuvem e as transferências são mantidos.</value></data>
+  <data name="WindowsCloudHash" xml:space="preserve"><value>Ligação magnet ou hash do torrent</value></data>
+  <data name="WindowsCloudHashHint" xml:space="preserve"><value>Só o hash do torrent é enviado ao seu fornecedor.</value></data>
+  <data name="WindowsCloudCheck" xml:space="preserve"><value>Verificar cache</value></data>
+  <data name="WindowsCloudMiss" xml:space="preserve"><value>Este vídeo não está em cache.</value></data>
+  <data name="WindowsCloudOpen" xml:space="preserve"><value>Abrir ficheiros</value></data>
+  <data name="WindowsCloudTorboxHint" xml:space="preserve"><value>Abrir estes ficheiros pode adicionar o torrent à sua nuvem TorBox.</value></data>
 </root>

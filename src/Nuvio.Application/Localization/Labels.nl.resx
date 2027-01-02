@@ -734,4 +734,48 @@
   <data name="WindowsUpdates" xml:space="preserve"><value>Updates</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>Updatekanaal en automatische controles</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>Bureaublad en startmenu</value></data>
+  <data name="UpdatesDismissForSession" xml:space="preserve"><value>Verbergen tot herstart</value></data>
+  <data name="ActionUndo" xml:space="preserve"><value>Ongedaan maken</value></data>
+  <data name="WindowsHideSyncedHistory" xml:space="preserve"><value>Verbergen in Verder kijken op gesynchroniseerde apparaten</value></data>
+  <data name="WindowsSyncedHistoryHidden" xml:space="preserve"><value>Verborgen in Verder kijken op gesynchroniseerde apparaten.</value></data>
+  <data name="WindowsSyncedHistoryRestored" xml:space="preserve"><value>Teruggezet in Verder kijken op gesynchroniseerde apparaten.</value></data>
+  <data name="WindowsVideoTitle" xml:space="preserve"><value>Videotitel</value></data>
+  <data name="WindowsRequiredField" xml:space="preserve"><value>Dit veld is verplicht.</value></data>
+  <data name="WindowsAddSubtitles" xml:space="preserve"><value>Ondertiteling toevoegen</value></data>
+  <data name="WindowsDirectVideo" xml:space="preserve"><value>Directe video</value></data>
+  <data name="WindowsQueued" xml:space="preserve"><value>In wachtrij</value></data>
+  <data name="WindowsDownloading" xml:space="preserve"><value>Bezig met downloaden</value></data>
+  <data name="WindowsRemoving" xml:space="preserve"><value>Bezig met verwijderen</value></data>
+  <data name="WindowsTorrent" xml:space="preserve"><value>Torrent</value></data>
+  <data name="WindowsTorrentLink" xml:space="preserve"><value>Torrent-URL of magnetlink</value></data>
+  <data name="WindowsFileIndex" xml:space="preserve"><value>Bestandsindex (optioneel)</value></data>
+  <data name="WindowsLargestVideo" xml:space="preserve"><value>Grootste video</value></data>
+  <data name="WindowsStreamNow" xml:space="preserve"><value>Nu streamen in plaats van offline opslaan</value></data>
+  <data name="WindowsPeerConsent" xml:space="preserve"><value>Ik ga akkoord met het delen van delen van deze video. Andere peers kunnen mijn IP-adres zien.</value></data>
+  <data name="WindowsNzbLinks" xml:space="preserve"><value>Maximaal 50 NZB-links in volgorde van voorkeur, één HTTPS-link per regel</value></data>
+  <data name="WindowsNewsServer" xml:space="preserve"><value>Nieuwsserver</value></data>
+  <data name="WindowsTlsPort" xml:space="preserve"><value>TLS-poort</value></data>
+  <data name="WindowsReleaseFallback" xml:space="preserve"><value>Probeer de volgende versie indien niet beschikbaar</value></data>
+  <data name="WindowsPreferResolution" xml:space="preserve"><value>Geef de voorkeur aan hogere resoluties</value></data>
+  <data name="WindowsUsenetHint" xml:space="preserve"><value>Voor niet-gearchiveerde yEnc-video’s. Windows beveiligt de opgeslagen aanmeldgegevens van je server.</value></data>
+  <data name="WindowsTrailerOpenFailed" xml:space="preserve"><value>Deze trailer kan niet worden geopend in je browser.</value></data>
+  <data name="WindowsProvider" xml:space="preserve"><value>Aanbieder</value></data>
+  <data name="WindowsCachedFiles" xml:space="preserve"><value>Bestanden in cache</value></data>
+  <data name="WindowsMyFiles" xml:space="preserve"><value>Mijn bestanden</value></data>
+  <data name="WindowsNoVideos" xml:space="preserve"><value>Nog geen video’s</value></data>
+  <data name="WindowsCloudSearchHint" xml:space="preserve"><value>Probeer een andere bestands- of mapnaam.</value></data>
+  <data name="WindowsCloudEmptyHint" xml:space="preserve"><value>Vernieuw nadat je een video hebt toegevoegd bij je aanbieder.</value></data>
+  <data name="WindowsInvalidDownloadLink" xml:space="preserve"><value>Voer een directe HTTPS-link of een lokale HTTP-link in.</value></data>
+  <data name="WindowsInvalidTorrent" xml:space="preserve"><value>Voer een .torrent-URL of een magnetlink met ondersteunde trackers in.</value></data>
+  <data name="WindowsActionTarget" xml:space="preserve"><value>%1$s · %2$s</value></data>
+  <data name="WindowsCloudKey" xml:space="preserve"><value>API-sleutel of toegangstoken</value></data>
+  <data name="WindowsCloudCode" xml:space="preserve"><value>Apparaatcode</value></data>
+  <data name="WindowsCloudSignIn" xml:space="preserve"><value>Windows beveiligt deze verbinding. Premiumize vereist je client-ID voor apparaatcodes.</value></data>
+  <data name="WindowsCloudDisconnect" xml:space="preserve"><value>Bij verbreken wordt de bestandslijst van dit profiel gewist. Je cloudbestanden en downloads blijven bewaard.</value></data>
+  <data name="WindowsCloudHash" xml:space="preserve"><value>Magnetlink of torrenthash</value></data>
+  <data name="WindowsCloudHashHint" xml:space="preserve"><value>Alleen de torrenthash wordt naar je aanbieder verzonden.</value></data>
+  <data name="WindowsCloudCheck" xml:space="preserve"><value>Cache controleren</value></data>
+  <data name="WindowsCloudMiss" xml:space="preserve"><value>Deze video staat niet in de cache.</value></data>
+  <data name="WindowsCloudOpen" xml:space="preserve"><value>Bestanden openen</value></data>
+  <data name="WindowsCloudTorboxHint" xml:space="preserve"><value>Door deze bestanden te openen kan de torrent aan je TorBox-cloud worden toegevoegd.</value></data>
 </root>

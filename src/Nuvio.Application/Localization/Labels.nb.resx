@@ -734,4 +734,48 @@
   <data name="WindowsUpdates" xml:space="preserve"><value>Oppdateringer</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>Oppdateringskanal og automatiske søk etter oppdateringer</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>Skrivebord og Start-meny</value></data>
+  <data name="UpdatesDismissForSession" xml:space="preserve"><value>Skjul til omstart</value></data>
+  <data name="ActionUndo" xml:space="preserve"><value>Angre</value></data>
+  <data name="WindowsHideSyncedHistory" xml:space="preserve"><value>Skjul fra Fortsett å se på synkroniserte enheter</value></data>
+  <data name="WindowsSyncedHistoryHidden" xml:space="preserve"><value>Skjult fra Fortsett å se på synkroniserte enheter.</value></data>
+  <data name="WindowsSyncedHistoryRestored" xml:space="preserve"><value>Gjenopprettet i Fortsett å se på synkroniserte enheter.</value></data>
+  <data name="WindowsVideoTitle" xml:space="preserve"><value>Videotittel</value></data>
+  <data name="WindowsRequiredField" xml:space="preserve"><value>Dette feltet er obligatorisk.</value></data>
+  <data name="WindowsAddSubtitles" xml:space="preserve"><value>Legg til undertekster</value></data>
+  <data name="WindowsDirectVideo" xml:space="preserve"><value>Direkte video</value></data>
+  <data name="WindowsQueued" xml:space="preserve"><value>I kø</value></data>
+  <data name="WindowsDownloading" xml:space="preserve"><value>Laster ned</value></data>
+  <data name="WindowsRemoving" xml:space="preserve"><value>Fjerner</value></data>
+  <data name="WindowsTorrent" xml:space="preserve"><value>Torrent</value></data>
+  <data name="WindowsTorrentLink" xml:space="preserve"><value>Torrent-URL eller magnetlenke</value></data>
+  <data name="WindowsFileIndex" xml:space="preserve"><value>Filindeks (valgfritt)</value></data>
+  <data name="WindowsLargestVideo" xml:space="preserve"><value>Største video</value></data>
+  <data name="WindowsStreamNow" xml:space="preserve"><value>Strøm nå i stedet for å lagre lokalt</value></data>
+  <data name="WindowsPeerConsent" xml:space="preserve"><value>Jeg samtykker til å dele deler av denne videoen. Andre deltakere kan se IP-adressen min.</value></data>
+  <data name="WindowsNzbLinks" xml:space="preserve"><value>Opptil 50 NZB-lenker i prioritert rekkefølge, én HTTPS-lenke per linje</value></data>
+  <data name="WindowsNewsServer" xml:space="preserve"><value>Nyhetsserver</value></data>
+  <data name="WindowsTlsPort" xml:space="preserve"><value>TLS-port</value></data>
+  <data name="WindowsReleaseFallback" xml:space="preserve"><value>Prøv neste utgivelse hvis den er utilgjengelig</value></data>
+  <data name="WindowsPreferResolution" xml:space="preserve"><value>Foretrekk høyere oppløsning</value></data>
+  <data name="WindowsUsenetHint" xml:space="preserve"><value>For uarkivert yEnc-video. Windows beskytter lagret påloggingsinformasjon for serveren.</value></data>
+  <data name="WindowsTrailerOpenFailed" xml:space="preserve"><value>Kunne ikke åpne denne traileren i nettleseren.</value></data>
+  <data name="WindowsProvider" xml:space="preserve"><value>Leverandør</value></data>
+  <data name="WindowsCachedFiles" xml:space="preserve"><value>Bufrede filer</value></data>
+  <data name="WindowsMyFiles" xml:space="preserve"><value>Mine filer</value></data>
+  <data name="WindowsNoVideos" xml:space="preserve"><value>Ingen videoer ennå</value></data>
+  <data name="WindowsCloudSearchHint" xml:space="preserve"><value>Prøv et annet fil- eller mappenavn.</value></data>
+  <data name="WindowsCloudEmptyHint" xml:space="preserve"><value>Oppdater etter at du har lagt til en video hos leverandøren.</value></data>
+  <data name="WindowsInvalidDownloadLink" xml:space="preserve"><value>Angi en direkte HTTPS-lenke eller en lokal HTTP-lenke.</value></data>
+  <data name="WindowsInvalidTorrent" xml:space="preserve"><value>Angi en .torrent-URL eller en magnetlenke med støttede sporere.</value></data>
+  <data name="WindowsActionTarget" xml:space="preserve"><value>%1$s · %2$s</value></data>
+  <data name="WindowsCloudKey" xml:space="preserve"><value>API-nøkkel eller tilgangstoken</value></data>
+  <data name="WindowsCloudCode" xml:space="preserve"><value>Enhetskode</value></data>
+  <data name="WindowsCloudSignIn" xml:space="preserve"><value>Windows beskytter denne tilkoblingen. Premiumize krever klient-ID for enhetskoder.</value></data>
+  <data name="WindowsCloudDisconnect" xml:space="preserve"><value>Frakobling tømmer fillisten til profilen. Skyfiler og nedlastinger beholdes.</value></data>
+  <data name="WindowsCloudHash" xml:space="preserve"><value>Magnetlenke eller torrent-hash</value></data>
+  <data name="WindowsCloudHashHint" xml:space="preserve"><value>Bare torrent-hashen sendes til leverandøren.</value></data>
+  <data name="WindowsCloudCheck" xml:space="preserve"><value>Sjekk hurtigbuffer</value></data>
+  <data name="WindowsCloudMiss" xml:space="preserve"><value>Denne videoen er ikke bufret.</value></data>
+  <data name="WindowsCloudOpen" xml:space="preserve"><value>Åpne filer</value></data>
+  <data name="WindowsCloudTorboxHint" xml:space="preserve"><value>Hvis du åpner disse filene, kan torrenten legges til i TorBox-skyen din.</value></data>
 </root>

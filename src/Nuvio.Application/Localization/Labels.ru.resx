@@ -738,4 +738,48 @@
   <data name="WindowsUpdates" xml:space="preserve"><value>Обновления</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>Канал обновлений и автоматические проверки</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>Рабочий стол и меню «Пуск»</value></data>
+  <data name="UpdatesDismissForSession" xml:space="preserve"><value>Скрыть до перезапуска</value></data>
+  <data name="ActionUndo" xml:space="preserve"><value>Отменить</value></data>
+  <data name="WindowsHideSyncedHistory" xml:space="preserve"><value>Скрыть из раздела «Продолжить просмотр» на синхронизированных устройствах</value></data>
+  <data name="WindowsSyncedHistoryHidden" xml:space="preserve"><value>Скрыто из раздела «Продолжить просмотр» на синхронизированных устройствах.</value></data>
+  <data name="WindowsSyncedHistoryRestored" xml:space="preserve"><value>Возвращено в раздел «Продолжить просмотр» на синхронизированных устройствах.</value></data>
+  <data name="WindowsVideoTitle" xml:space="preserve"><value>Название видео</value></data>
+  <data name="WindowsRequiredField" xml:space="preserve"><value>Обязательное поле.</value></data>
+  <data name="WindowsAddSubtitles" xml:space="preserve"><value>Добавить субтитры</value></data>
+  <data name="WindowsDirectVideo" xml:space="preserve"><value>Прямая ссылка на видео</value></data>
+  <data name="WindowsQueued" xml:space="preserve"><value>В очереди</value></data>
+  <data name="WindowsDownloading" xml:space="preserve"><value>Скачивание</value></data>
+  <data name="WindowsRemoving" xml:space="preserve"><value>Удаление</value></data>
+  <data name="WindowsTorrent" xml:space="preserve"><value>Торрент</value></data>
+  <data name="WindowsTorrentLink" xml:space="preserve"><value>URL торрента или магнет-ссылка</value></data>
+  <data name="WindowsFileIndex" xml:space="preserve"><value>Индекс файла (необязательно)</value></data>
+  <data name="WindowsLargestVideo" xml:space="preserve"><value>Самое большое видео</value></data>
+  <data name="WindowsStreamNow" xml:space="preserve"><value>Смотреть сейчас вместо сохранения офлайн</value></data>
+  <data name="WindowsPeerConsent" xml:space="preserve"><value>Я соглашаюсь раздавать части этого видео. Другие участники могут видеть мой IP-адрес.</value></data>
+  <data name="WindowsNzbLinks" xml:space="preserve"><value>До 50 ссылок NZB в порядке приоритета, по одной HTTPS-ссылке на строку</value></data>
+  <data name="WindowsNewsServer" xml:space="preserve"><value>Сервер новостей</value></data>
+  <data name="WindowsTlsPort" xml:space="preserve"><value>Порт TLS</value></data>
+  <data name="WindowsReleaseFallback" xml:space="preserve"><value>Если недоступно, попробовать следующий релиз</value></data>
+  <data name="WindowsPreferResolution" xml:space="preserve"><value>Предпочитать высокое разрешение</value></data>
+  <data name="WindowsUsenetHint" xml:space="preserve"><value>Для видео yEnc без архива. Windows защищает сохранённые данные для входа на сервер.</value></data>
+  <data name="WindowsTrailerOpenFailed" xml:space="preserve"><value>Не удалось открыть трейлер в браузере.</value></data>
+  <data name="WindowsProvider" xml:space="preserve"><value>Провайдер</value></data>
+  <data name="WindowsCachedFiles" xml:space="preserve"><value>Файлы в кеше</value></data>
+  <data name="WindowsMyFiles" xml:space="preserve"><value>Мои файлы</value></data>
+  <data name="WindowsNoVideos" xml:space="preserve"><value>Видео пока нет</value></data>
+  <data name="WindowsCloudSearchHint" xml:space="preserve"><value>Попробуйте другое имя файла или папки.</value></data>
+  <data name="WindowsCloudEmptyHint" xml:space="preserve"><value>Обновите список после добавления видео у провайдера.</value></data>
+  <data name="WindowsInvalidDownloadLink" xml:space="preserve"><value>Введите прямую HTTPS-ссылку или локальную HTTP-ссылку.</value></data>
+  <data name="WindowsInvalidTorrent" xml:space="preserve"><value>Введите URL файла .torrent или магнет-ссылку с поддерживаемыми трекерами.</value></data>
+  <data name="WindowsActionTarget" xml:space="preserve"><value>%1$s · %2$s</value></data>
+  <data name="WindowsCloudKey" xml:space="preserve"><value>Ключ API или токен доступа</value></data>
+  <data name="WindowsCloudCode" xml:space="preserve"><value>Код устройства</value></data>
+  <data name="WindowsCloudSignIn" xml:space="preserve"><value>Windows защищает это подключение. Для кодов устройств Premiumize нужен идентификатор клиента.</value></data>
+  <data name="WindowsCloudDisconnect" xml:space="preserve"><value>При отключении список файлов профиля очищается. Облачные файлы и загрузки сохраняются.</value></data>
+  <data name="WindowsCloudHash" xml:space="preserve"><value>Магнет-ссылка или хеш торрента</value></data>
+  <data name="WindowsCloudHashHint" xml:space="preserve"><value>Провайдеру передаётся только хеш торрента.</value></data>
+  <data name="WindowsCloudCheck" xml:space="preserve"><value>Проверить кеш</value></data>
+  <data name="WindowsCloudMiss" xml:space="preserve"><value>Этого видео нет в кеше.</value></data>
+  <data name="WindowsCloudOpen" xml:space="preserve"><value>Открыть файлы</value></data>
+  <data name="WindowsCloudTorboxHint" xml:space="preserve"><value>При открытии этих файлов торрент может добавиться в ваше облако TorBox.</value></data>
 </root>

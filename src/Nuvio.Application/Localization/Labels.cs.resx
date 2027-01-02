@@ -736,4 +736,48 @@
   <data name="WindowsUpdates" xml:space="preserve"><value>Aktualizace</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>Kanál aktualizací a automatické kontroly</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>Plocha a nabídka Start</value></data>
+  <data name="UpdatesDismissForSession" xml:space="preserve"><value>Skrýt do restartu</value></data>
+  <data name="ActionUndo" xml:space="preserve"><value>Zpět</value></data>
+  <data name="WindowsHideSyncedHistory" xml:space="preserve"><value>Skrýt ze sekce Pokračovat ve sledování na synchronizovaných zařízeních</value></data>
+  <data name="WindowsSyncedHistoryHidden" xml:space="preserve"><value>Skryto ze sekce Pokračovat ve sledování na synchronizovaných zařízeních.</value></data>
+  <data name="WindowsSyncedHistoryRestored" xml:space="preserve"><value>Obnoveno v sekci Pokračovat ve sledování na synchronizovaných zařízeních.</value></data>
+  <data name="WindowsVideoTitle" xml:space="preserve"><value>Název videa</value></data>
+  <data name="WindowsRequiredField" xml:space="preserve"><value>Toto pole je povinné.</value></data>
+  <data name="WindowsAddSubtitles" xml:space="preserve"><value>Přidat titulky</value></data>
+  <data name="WindowsDirectVideo" xml:space="preserve"><value>Přímé video</value></data>
+  <data name="WindowsQueued" xml:space="preserve"><value>Ve frontě</value></data>
+  <data name="WindowsDownloading" xml:space="preserve"><value>Stahování</value></data>
+  <data name="WindowsRemoving" xml:space="preserve"><value>Odebírání</value></data>
+  <data name="WindowsTorrent" xml:space="preserve"><value>Torrent</value></data>
+  <data name="WindowsTorrentLink" xml:space="preserve"><value>URL torrentu nebo odkaz magnet</value></data>
+  <data name="WindowsFileIndex" xml:space="preserve"><value>Index souboru (volitelné)</value></data>
+  <data name="WindowsLargestVideo" xml:space="preserve"><value>Největší video</value></data>
+  <data name="WindowsStreamNow" xml:space="preserve"><value>Přehrát nyní místo uložení offline</value></data>
+  <data name="WindowsPeerConsent" xml:space="preserve"><value>Souhlasím se sdílením částí tohoto videa. Ostatní účastníci mohou vidět mou IP adresu.</value></data>
+  <data name="WindowsNzbLinks" xml:space="preserve"><value>Až 50 odkazů NZB podle priority, jeden odkaz HTTPS na řádek</value></data>
+  <data name="WindowsNewsServer" xml:space="preserve"><value>Diskusní server</value></data>
+  <data name="WindowsTlsPort" xml:space="preserve"><value>Port TLS</value></data>
+  <data name="WindowsReleaseFallback" xml:space="preserve"><value>Při nedostupnosti zkusit další vydání</value></data>
+  <data name="WindowsPreferResolution" xml:space="preserve"><value>Upřednostnit vyšší rozlišení</value></data>
+  <data name="WindowsUsenetHint" xml:space="preserve"><value>Pro nearchivovaná videa yEnc. Windows chrání uložené přihlašovací údaje k serveru.</value></data>
+  <data name="WindowsTrailerOpenFailed" xml:space="preserve"><value>Upoutávku se nepodařilo otevřít v prohlížeči.</value></data>
+  <data name="WindowsProvider" xml:space="preserve"><value>Poskytovatel</value></data>
+  <data name="WindowsCachedFiles" xml:space="preserve"><value>Soubory v mezipaměti</value></data>
+  <data name="WindowsMyFiles" xml:space="preserve"><value>Moje soubory</value></data>
+  <data name="WindowsNoVideos" xml:space="preserve"><value>Zatím žádná videa</value></data>
+  <data name="WindowsCloudSearchHint" xml:space="preserve"><value>Zkuste jiný název souboru nebo složky.</value></data>
+  <data name="WindowsCloudEmptyHint" xml:space="preserve"><value>Po přidání videa u poskytovatele seznam obnovte.</value></data>
+  <data name="WindowsInvalidDownloadLink" xml:space="preserve"><value>Zadejte přímý odkaz HTTPS nebo místní odkaz HTTP.</value></data>
+  <data name="WindowsInvalidTorrent" xml:space="preserve"><value>Zadejte URL souboru .torrent nebo odkaz magnet s podporovanými trackery.</value></data>
+  <data name="WindowsActionTarget" xml:space="preserve"><value>%1$s · %2$s</value></data>
+  <data name="WindowsCloudKey" xml:space="preserve"><value>Klíč API nebo přístupový token</value></data>
+  <data name="WindowsCloudCode" xml:space="preserve"><value>Kód zařízení</value></data>
+  <data name="WindowsCloudSignIn" xml:space="preserve"><value>Windows toto připojení chrání. Premiumize vyžaduje pro kódy zařízení ID klienta.</value></data>
+  <data name="WindowsCloudDisconnect" xml:space="preserve"><value>Odpojením se vymaže seznam souborů profilu. Soubory v cloudu a stažené soubory zůstanou zachovány.</value></data>
+  <data name="WindowsCloudHash" xml:space="preserve"><value>Odkaz magnet nebo hash torrentu</value></data>
+  <data name="WindowsCloudHashHint" xml:space="preserve"><value>Poskytovateli se odešle pouze hash torrentu.</value></data>
+  <data name="WindowsCloudCheck" xml:space="preserve"><value>Ověřit mezipaměť</value></data>
+  <data name="WindowsCloudMiss" xml:space="preserve"><value>Video není v mezipaměti.</value></data>
+  <data name="WindowsCloudOpen" xml:space="preserve"><value>Otevřít soubory</value></data>
+  <data name="WindowsCloudTorboxHint" xml:space="preserve"><value>Otevření těchto souborů může přidat torrent do cloudu TorBox.</value></data>
 </root>

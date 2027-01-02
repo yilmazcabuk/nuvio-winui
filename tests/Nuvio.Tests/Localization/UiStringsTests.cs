@@ -188,6 +188,18 @@ public sealed class UiStringsTests
     }
 
     [Fact]
+    public void DownloadAndCloudActionsKeepMediaNamesAndLocalizedWordOrder()
+    {
+        const string media = "Test %2$s";
+        var turkish = new UiStrings("tr");
+        var arabic = new UiStrings("ar");
+        Assert.Equal($"{media} · {turkish[LabelKey.ActionPlay]}",
+            turkish.Format(LabelKey.WindowsActionTarget, turkish[LabelKey.ActionPlay], media));
+        Assert.Equal($"{arabic[LabelKey.ActionPlay]} · {media}",
+            arabic.Format(LabelKey.WindowsActionTarget, arabic[LabelKey.ActionPlay], media));
+    }
+
+    [Fact]
     public void ThirtyResourceSetsAreDistinctAndEveryControlKeyRenders()
     {
         var locales = UiLocale.Supported;
@@ -199,13 +211,17 @@ public sealed class UiStringsTests
             var resources = manager.GetResourceSet(culture, createIfNotExists: true, tryParents: false);
             Assert.NotNull(resources);
             Assert.False(string.IsNullOrWhiteSpace(resources.GetString(nameof(LabelKey.ComposeNavHome))));
+            foreach (var key in new[] { LabelKey.WindowsPeerConsent, LabelKey.WindowsActionTarget,
+                LabelKey.WindowsCloudHashHint, LabelKey.WindowsRequiredField, LabelKey.WindowsHideSyncedHistory,
+                LabelKey.UpdatesDismissForSession, LabelKey.WindowsInvalidDownloadLink, LabelKey.WindowsTrailerOpenFailed })
+                Assert.False(string.IsNullOrWhiteSpace(resources.GetString(key.ToString())), $"{locale} {key}");
             var strings = new UiStrings(locale);
             foreach (var key in Enum.GetValues<LabelKey>())
             {
                 var value = key switch
                 {
                     LabelKey.WindowsPendingRemoval => strings.Format(key, 2),
-                    LabelKey.LibraryRemoveFromListMessage => strings.Format(key, "Movie", "List"),
+                    LabelKey.LibraryRemoveFromListMessage or LabelKey.WindowsActionTarget => strings.Format(key, "Movie", "List"),
                     LabelKey.ProfileDeleteConfirmMessage or LabelKey.PartyMakeHostPrompt or LabelKey.SettingsTrackingDisconnectTitle or
                         LabelKey.WindowsPluginRemoval or LabelKey.WindowsDeleteOffline or LabelKey.WindowsShortcutHint => strings.Format(key, "Sample"),
                     LabelKey.ComposePlayerPanelChapters or LabelKey.ProfileLabelNumber

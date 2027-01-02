@@ -734,4 +734,48 @@
   <data name="WindowsUpdates" xml:space="preserve"><value>Güncellemeler</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>Güncelleme kanalı ve otomatik denetimler</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>Masaüstü ve Başlat menüsü</value></data>
+  <data name="UpdatesDismissForSession" xml:space="preserve"><value>Yeniden başlatana kadar kapat</value></data>
+  <data name="ActionUndo" xml:space="preserve"><value>Geri al</value></data>
+  <data name="WindowsHideSyncedHistory" xml:space="preserve"><value>Eşitlenen cihazlarda “İzlemeye devam” bölümünden gizle</value></data>
+  <data name="WindowsSyncedHistoryHidden" xml:space="preserve"><value>Eşitlenen cihazlarda “İzlemeye devam” bölümünden gizlendi.</value></data>
+  <data name="WindowsSyncedHistoryRestored" xml:space="preserve"><value>Eşitlenen cihazlarda “İzlemeye devam” bölümüne geri eklendi.</value></data>
+  <data name="WindowsVideoTitle" xml:space="preserve"><value>Video başlığı</value></data>
+  <data name="WindowsRequiredField" xml:space="preserve"><value>Bu alan zorunludur.</value></data>
+  <data name="WindowsAddSubtitles" xml:space="preserve"><value>Altyazı ekle</value></data>
+  <data name="WindowsDirectVideo" xml:space="preserve"><value>Doğrudan video</value></data>
+  <data name="WindowsQueued" xml:space="preserve"><value>Sırada</value></data>
+  <data name="WindowsDownloading" xml:space="preserve"><value>İndiriliyor</value></data>
+  <data name="WindowsRemoving" xml:space="preserve"><value>Kaldırılıyor</value></data>
+  <data name="WindowsTorrent" xml:space="preserve"><value>Torrent</value></data>
+  <data name="WindowsTorrentLink" xml:space="preserve"><value>Torrent URL’si veya magnet bağlantısı</value></data>
+  <data name="WindowsFileIndex" xml:space="preserve"><value>Dosya dizini (isteğe bağlı)</value></data>
+  <data name="WindowsLargestVideo" xml:space="preserve"><value>En büyük video</value></data>
+  <data name="WindowsStreamNow" xml:space="preserve"><value>Çevrimdışı kaydetmek yerine şimdi oynat</value></data>
+  <data name="WindowsPeerConsent" xml:space="preserve"><value>Bu videonun parçalarını paylaşmayı kabul ediyorum. Diğer eşler IP adresimi görebilir.</value></data>
+  <data name="WindowsNzbLinks" xml:space="preserve"><value>Tercih sırasıyla en fazla 50 NZB bağlantısı, her satıra bir HTTPS bağlantısı</value></data>
+  <data name="WindowsNewsServer" xml:space="preserve"><value>Haber sunucusu</value></data>
+  <data name="WindowsTlsPort" xml:space="preserve"><value>TLS bağlantı noktası</value></data>
+  <data name="WindowsReleaseFallback" xml:space="preserve"><value>Kullanılamıyorsa sonraki sürümü dene</value></data>
+  <data name="WindowsPreferResolution" xml:space="preserve"><value>Yüksek çözünürlükleri tercih et</value></data>
+  <data name="WindowsUsenetHint" xml:space="preserve"><value>Arşivlenmemiş yEnc videoları içindir. Windows, kayıtlı sunucu kimlik bilgilerinizi korur.</value></data>
+  <data name="WindowsTrailerOpenFailed" xml:space="preserve"><value>Fragman tarayıcınızda açılamadı.</value></data>
+  <data name="WindowsProvider" xml:space="preserve"><value>Sağlayıcı</value></data>
+  <data name="WindowsCachedFiles" xml:space="preserve"><value>Önbellekteki dosyalar</value></data>
+  <data name="WindowsMyFiles" xml:space="preserve"><value>Dosyalarım</value></data>
+  <data name="WindowsNoVideos" xml:space="preserve"><value>Henüz video yok</value></data>
+  <data name="WindowsCloudSearchHint" xml:space="preserve"><value>Başka bir dosya veya klasör adı deneyin.</value></data>
+  <data name="WindowsCloudEmptyHint" xml:space="preserve"><value>Sağlayıcınıza bir video ekledikten sonra yenileyin.</value></data>
+  <data name="WindowsInvalidDownloadLink" xml:space="preserve"><value>Doğrudan HTTPS veya yerel HTTP bağlantısı girin.</value></data>
+  <data name="WindowsInvalidTorrent" xml:space="preserve"><value>Bir .torrent URL’si veya desteklenen izleyicilere sahip magnet bağlantısı girin.</value></data>
+  <data name="WindowsActionTarget" xml:space="preserve"><value>%2$s · %1$s</value></data>
+  <data name="WindowsCloudKey" xml:space="preserve"><value>API anahtarı veya erişim belirteci</value></data>
+  <data name="WindowsCloudCode" xml:space="preserve"><value>Cihaz kodu</value></data>
+  <data name="WindowsCloudSignIn" xml:space="preserve"><value>Windows bu bağlantıyı korur. Premiumize cihaz kodları için istemci kimliğiniz gerekir.</value></data>
+  <data name="WindowsCloudDisconnect" xml:space="preserve"><value>Bağlantı kesilince bu profilin dosya listesi temizlenir. Bulut dosyalarınız ve indirmeleriniz korunur.</value></data>
+  <data name="WindowsCloudHash" xml:space="preserve"><value>Magnet bağlantısı veya torrent karması</value></data>
+  <data name="WindowsCloudHashHint" xml:space="preserve"><value>Sağlayıcınıza yalnızca torrent karması gönderilir.</value></data>
+  <data name="WindowsCloudCheck" xml:space="preserve"><value>Önbelleği denetle</value></data>
+  <data name="WindowsCloudMiss" xml:space="preserve"><value>Bu video önbellekte yok.</value></data>
+  <data name="WindowsCloudOpen" xml:space="preserve"><value>Dosyaları aç</value></data>
+  <data name="WindowsCloudTorboxHint" xml:space="preserve"><value>Bu dosyaları açmak torrent’i TorBox bulutunuza ekleyebilir.</value></data>
 </root>
