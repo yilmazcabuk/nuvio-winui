@@ -47,6 +47,7 @@ internal sealed class FeaturedCard(TitleCard card) : ObservableObject
 
     public void ShowCritics(Tomatometer score)
     {
+        if (Critics == score) return;
         Critics = score;
         OnPropertyChanged(string.Empty);
     }

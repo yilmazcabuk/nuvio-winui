@@ -19,14 +19,15 @@ public sealed partial class HomeView
         var catalog = new ProfileCatalog(new(addons), source);
         await catalog.RestoreAsync();
         var service = new DetailService(catalog, new MetadataProvider(addons, client, "", ""),
-            new ProtectedMetadataStore(profile.DirectoryPath, DpapiProtector.Protect, DpapiProtector.Unprotect), TimeProvider.System, Random.Shared);
+            new ProtectedMetadataStore(profile.DirectoryPath, DpapiProtector.Protect, DpapiProtector.Unprotect),
+            TimeProvider.System, Random.Shared, new ImdbPortraits(client), tomatoes: source);
         var sparse = new LibraryTitle("show", "series", "Saved show") { Status = "Planned", ImdbRating = 8.4f };
         var complete = new LibraryTitle("full", "movie", "Complete")
         {
             Description = "Already present", Runtime = "88", ReleaseInfo = "2024", Genres = ["Drama"], ImdbRating = 6
         };
         var model = new HomeViewModel(profile.Library, catalog, profile.Saved, profile.Settings, null, profile.NextUp,
-            new LibraryTitle[] { sparse, new("slow", "movie", "Slow"), complete }, null, "Test", null, profile.Collections);
+            new LibraryTitle[] { sparse, source.Slow, complete }, null, "Test", null, profile.Collections);
         var home = new HomeView(model, window.AppWindow.Id, service) { Width = 1040, Height = 650 };
         var reduced = DesktopMotion.Reduced;
         DesktopMotion.Reduced = true;
@@ -43,7 +44,14 @@ public sealed partial class HomeView
                 $"Enrichment preserves the saved title and rating ({card.Name}, {card.Rating})");
             check(home.Synopsis.ActualHeight > 0 && source.Requests.Count == 1,
                 $"The visible summary loads once ({home.Synopsis.ActualHeight} height, {string.Join(", ", source.Requests)})");
+            await until(() => model.Shelf[1].Feature.Critics?.Percent == 73);
+            check(card.Critics == null && source.Requests.Count == 1 && source.ScoreRequests == 1,
+                "Home prepares the next public score without changing the current badge or loading another synopsis");
             home.SelectFeatured(1);
+            home.UpdateLayout();
+            check(model.Featured is { Rating: "7.3", Critics.Percent: 73 } &&
+                DialogPresentation.Part(home.FeatureScore, "CriticScore") is TomatometerBadge { Visibility: Visibility.Visible } &&
+                !source.Started.Task.IsCompleted, "IMDb and Rotten Tomatoes appear together before the next metadata request");
             await source.Started.Task.WaitAsync(TimeSpan.FromSeconds(3));
             var pending = home.featuredLoad!;
             home.SelectFeatured(2);
@@ -69,14 +77,23 @@ public sealed partial class HomeView
         }
     }
 
-    private sealed class FeaturedSource : HttpMessageHandler, IProfileCatalogStore
+    private sealed class FeaturedSource : HttpMessageHandler, IProfileCatalogStore, ITomatometerSource
     {
+        public readonly LibraryTitle Slow = new("tt1234987", "movie", "Slow") { ImdbRating = 7.3f, Status = "Completed" };
+        public int ScoreRequests;
+        public Task<Tomatometer?> FindTomatometerAsync(string imdbTitleId, string type, CancellationToken ct)
+        {
+            if (imdbTitleId != Slow.ContentId || type != "movie") throw new InvalidOperationException("Unexpected ratings request");
+            Interlocked.Increment(ref ScoreRequests);
+            return Task.FromResult<Tomatometer?>(new(73, "m/slow", null));
+        }
+
         public readonly System.Collections.Concurrent.ConcurrentQueue<string> Requests = new();
         public CancellationToken SlowToken;
         public readonly TaskCompletionSource Started = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public readonly TaskCompletionSource Finish = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public Task<SavedCatalog?> ReadAsync(CancellationToken ct) =>
-            Task.FromResult<SavedCatalog?>(new("https://catalog.test/manifest.json", Array.Empty<LibraryTitle>())
+            Task.FromResult<SavedCatalog?>(new("https://v3-cinemeta.strem.io/manifest.json", new[] { Slow })
                 { ManifestLoaded = true });
         public Task ReplaceAsync(SavedCatalog? catalog, CancellationToken ct) => throw new NotSupportedException();
 
@@ -89,12 +106,12 @@ public sealed partial class HomeView
                       "genres":["Crime"],"runtime":"53 min","releaseInfo":"2026–","imdbRating":7.7,
                       "videos":[{"id":"show:1:1","season":1,"episode":1,"title":"Pilot"}]}}
                     """) };
-            if (request.RequestUri.AbsolutePath != "/meta/movie/slow.json")
+            if (request.RequestUri.AbsolutePath != $"/meta/movie/{Slow.ContentId}.json")
                 throw new InvalidOperationException("Unexpected background request");
             SlowToken = ct;
             Started.TrySetResult();
             await Finish.Task;
-            return new() { Content = new StringContent("""{"meta":{"id":"slow","description":"Late response"}}""") };
+            return new() { Content = new StringContent("""{"meta":{"id":"tt1234987","description":"Late response"}}""") };
         }
     }
 }

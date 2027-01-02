@@ -22,12 +22,32 @@ public sealed partial class HomeView
         featuredRequest = null;
         featuredLoad = null;
         visibleFeature = card;
-        if (card == null || details == null || !card.NeedsDetails &&
-            (card.Critics != null || !details.CanLoadTomatometer(card.Entry.Title))) return;
+        if (card == null || details == null) return;
 
-        // A hover can reuse this request. Leaving the artwork only cancels trailer playback.
         featuredRequest = CancellationTokenSource.CreateLinkedTokenSource(model.Lifetime);
-        featuredLoad = LoadFeaturedAsync(card, featuredRequest.Token, debounce: true);
+        var ct = featuredRequest.Token;
+        if (card.Critics == null) _ = FillCriticsAsync(card, null, ct);
+        var count = Math.Min(model.Shelf.Count, MaxFeatured);
+        if (count > 1)
+        {
+            var next = model.Shelf[(model.SelectedIndex + 1) % count].Feature;
+            if (next.Entry.File == null && next.Critics == null) _ = PrepareNextScoreAsync(next, ct);
+        }
+        // A hover can reuse this request. Leaving the artwork only cancels trailer playback.
+        if (card.NeedsDetails || card.Critics == null && details.CanLoadTomatometer(card.Entry.Title))
+            featuredLoad = LoadFeaturedAsync(card, ct, debounce: true);
+    }
+
+    private async Task PrepareNextScoreAsync(FeaturedCard next, CancellationToken ct)
+    {
+        try
+        {
+            // Avoid lookahead for slides passed over during rapid paging.
+            await Task.Delay(350, ct);
+            var score = await details!.PreviewTomatometerAsync(next.Entry.Title, ct);
+            if (!ct.IsCancellationRequested && score != null) next.ShowCritics(score);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
     }
 
     private async Task<Trailer?> LoadFeaturedAsync(FeaturedCard card, CancellationToken ct, bool debounce = false)
@@ -51,11 +71,13 @@ public sealed partial class HomeView
         }
     }
 
-    private async Task FillCriticsAsync(FeaturedCard card, DetailResult result, CancellationToken ct)
+    private async Task FillCriticsAsync(FeaturedCard card, DetailResult? result, CancellationToken ct)
     {
         try
         {
-            var score = await details!.TomatometerAsync(result, ct);
+            var score = result == null
+                ? await details!.PreviewTomatometerAsync(card.Entry.Title, ct)
+                : await details!.TomatometerAsync(result, ct);
             if (score != null && !ct.IsCancellationRequested && visibleFeature == card && model.Featured == card)
                 card.ShowCritics(score);
         }
