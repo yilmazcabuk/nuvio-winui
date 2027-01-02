@@ -43,7 +43,7 @@ public sealed partial class HomeView
             window.Activate();
             await ready.Task.WaitAsync(TimeSpan.FromSeconds(10));
             LaunchMark.Show(root);
-            if (DesktopMotion.Enabled)
+            if (DesktopMotion.EffectsEnabled)
             {
                 var sheet = (Image)((Canvas)((Grid)root.Children[1]).Children[0]).Children[0];
                 await Until(() => sheet.Source is BitmapImage { PixelWidth: 2688, PixelHeight: 3024 });
@@ -62,7 +62,7 @@ public sealed partial class HomeView
                 "Cached titles retain the primary playback action and the secondary control group");
             model.EndProfileLoad(false);
             home.SelectFeatured(1);
-            Check((home.PreviousImage.Source != null) == DesktopMotion.Enabled, "Only an animated change keeps an outgoing frame");
+            Check((home.PreviousImage.Source != null) == DesktopMotion.EffectsEnabled, "Only an animated change keeps an outgoing frame");
             await Task.Delay(60);
             home.SelectFeatured(3);
             home.SelectFeatured(2);
@@ -79,7 +79,7 @@ public sealed partial class HomeView
             home.PagerExited(home.Dots, null!);
             Check(!home.readingPager && model.SelectedIndex == 2, "Leaving the pager releases rotation without changing titles");
 
-            if (DesktopMotion.Enabled)
+            if (DesktopMotion.EffectsEnabled)
             {
                 // Keep the real pointer outside the test while exercising hover explicitly.
                 home.IsHitTestVisible = false;
@@ -173,9 +173,9 @@ public sealed partial class HomeView
                 Check(poster.Scale == Vector3.One && frame.Scale == Vector3.One && poster.Background != null &&
                     Control.GetIsTemplateFocusTarget(frame) && frame.Children.Contains(tint) &&
                     tint.BorderBrush == null && !tint.IsHitTestVisible &&
-                    (tint.Opacity > 0) == (!contrast && !DesktopMotion.Enabled),
+                    (tint.Opacity > 0) == (!contrast && !DesktopMotion.EffectsEnabled),
                     $"{template} hovers without an outline or moving the caption");
-                if (DesktopMotion.Enabled && !contrast)
+                if (DesktopMotion.EffectsEnabled && !contrast)
                     Check(art.Scale == new Vector3(1.025f, 1.025f, 1) &&
                         art.ScaleTransition?.Duration == TimeSpan.FromMilliseconds(110),
                         $"{template} zooms only the artwork for 110 ms");
@@ -225,7 +225,7 @@ public sealed partial class HomeView
                 SetPosterHover(card, true);
                 Check(card.Scale == Vector3.One && checkpoint.Scale == Vector3.One &&
                     checkpoint.TransformToVisual(root).TransformPoint(default).Equals(origin) &&
-                    (!DesktopMotion.Enabled || contrast || art.Scale == new Vector3(1.025f, 1.025f, 1)),
+                    (!DesktopMotion.EffectsEnabled || contrast || art.Scale == new Vector3(1.025f, 1.025f, 1)),
                     $"{template} keeps the hit area and progress fixed while only the artwork zooms");
                 SetPosterHover(card, false);
                 SetPosterHover(card, true);
@@ -236,7 +236,7 @@ public sealed partial class HomeView
                         "The remaining time updates when a checkpoint changes");
                 card.DataContext = Checkpoint(template, 55);
                 Check(art.ScaleTransition == null && art.Scale == Vector3.One && tint.Opacity == 0 &&
-                    (change != null) == DesktopMotion.Enabled && ReferenceEquals(change, checkpoint.Tag),
+                    (change != null) == DesktopMotion.EffectsEnabled && ReferenceEquals(change, checkpoint.Tag),
                     $"{template} clears a recycled hover and retains a single active checkpoint animation");
                 DesktopMotion.Reduced = true;
                 SetPosterHover(card, true);
@@ -314,7 +314,7 @@ public sealed partial class HomeView
             ChangeProgress("first", 20);
             Check(progress.Tag == null, "A new title starts at its actual progress");
             ChangeProgress("first", 42);
-            Check((progress.Tag != null) == DesktopMotion.Enabled, "Only a changed checkpoint animates");
+            Check((progress.Tag != null) == DesktopMotion.EffectsEnabled, "Only a changed checkpoint animates");
             ChangeProgress("second", 10);
             Check(progress.Tag == null && progress.Value == 10, "Rebinding to a different episode cancels the previous fill");
             root.Children.Remove(progress);
@@ -339,6 +339,14 @@ public sealed partial class HomeView
             home.AnimateResume(show: false);
             await Until(() => home.ResumePanel.Visibility == Visibility.Collapsed);
             Check(home.ResumeOffset.Y == 0, "Interrupted resume prompt releases the offset on dismissal");
+            home.ResumePanel.Visibility = Visibility.Visible;
+            home.AnimateResume(show: true);
+            DesktopMotion.Reduced = true;
+            Check(home.motion == null && home.ResumeOffset.Y == 0 && home.ResumePanel.Opacity == 1 &&
+                home.ResumePanel.Visibility == Visibility.Visible, "Reducing motion settles an incoming resume prompt");
+            home.AnimateResume(show: false);
+            Check(home.ResumePanel.Visibility == Visibility.Collapsed, "A static dismissal completes immediately");
+            DesktopMotion.Reduced = false;
             await home.CheckDiscoveryAsync(profile, query, Check);
             await CheckPagingAsync(window, profile, Until, Check);
             await CheckFeaturedAsync(window, profile, Until, Check);

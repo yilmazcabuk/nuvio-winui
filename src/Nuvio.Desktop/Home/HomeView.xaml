@@ -372,37 +372,39 @@
                                 <Border Background="{StaticResource BackdropScrim}" IsHitTestVisible="False"
                                         CornerRadius="{StaticResource UtilityOverlayCorner}" Margin="-8"/>
                                 <StackPanel>
-                                    <art:CoverImage x:Name="TitleArtwork" SourcePath="{Binding Featured.Logo}"
-                                                    HorizontalAlignment="Left" Height="0" FitToBounds="True" DecodeWidth="1125"
-                                                    AutomationProperties.HeadingLevel="Level1" AutomationProperties.Name="{Binding Featured.Name}"/>
-                                    <Grid x:Name="TextHeading">
-                                        <Border x:Name="HeadingShadow" IsHitTestVisible="False"/>
-                                        <TextBlock x:Name="Heading" Text="{Binding Featured.Name}" Style="{StaticResource MediaHeading}"/>
-                                    </Grid>
-                                    <Grid x:Name="FeatureMetadata" ColumnDefinitions="*,Auto" HorizontalAlignment="Left" Margin="0,12,0,0">
-                                        <TextBlock Text="{Binding Featured.Metadata}" Style="{StaticResource MediaMetadata}" VerticalAlignment="Center"/>
-                                        <StackPanel Grid.Column="1" Margin="8,0,0,0" Orientation="Horizontal" Spacing="8"
-                                                    Visibility="{Binding Featured.HasPrimaryRating}">
-                                            <Ellipse Width="4" Height="4" Fill="{StaticResource SecondaryText}"/>
-                                            <ContentControl Template="{StaticResource FeaturedRating}" IsTabStop="False"/>
-                                        </StackPanel>
-                                    </Grid>
-                                    <Grid x:Name="FeatureExtras" RowDefinitions="Auto,*">
-                                        <Grid Visibility="{Binding Featured.HasSecondaryRow}" Margin="0,6,0,0"
-                                              ColumnDefinitions="*,Auto" ColumnSpacing="{Binding Featured.BadgeSpacing}" HorizontalAlignment="Left">
-                                            <Border x:Name="FeatureStatus" Visibility="{Binding Featured.HasStatus}" Padding="7,2" CornerRadius="6"
-                                                    BorderThickness="1.2" BorderBrush="#80FFFFFF">
-                                                <TextBlock Text="{Binding Featured.Status}" FontFamily="{StaticResource StrongFace}" FontSize="{StaticResource CaptionSize}"
-                                                           CharacterSpacing="65" TextTrimming="CharacterEllipsis"/>
-                                            </Border>
-                                            <ContentControl x:Name="FeatureScore" Grid.Column="1" VerticalAlignment="Center" IsTabStop="False"
-                                                            Visibility="{Binding Featured.HasSecondaryRating}" Template="{StaticResource FeaturedRating}"/>
+                                    <StackPanel x:Name="FeatureCopy">
+                                        <art:CoverImage x:Name="TitleArtwork" SourcePath="{Binding Featured.Logo}"
+                                                        HorizontalAlignment="Left" Height="0" FitToBounds="True" DecodeWidth="1125"
+                                                        AutomationProperties.HeadingLevel="Level1" AutomationProperties.Name="{Binding Featured.Name}"/>
+                                        <Grid x:Name="TextHeading">
+                                            <Border x:Name="HeadingShadow" IsHitTestVisible="False"/>
+                                            <TextBlock x:Name="Heading" Text="{Binding Featured.Name}" Style="{StaticResource MediaHeading}"/>
                                         </Grid>
-                                        <Grid x:Name="FeatureSummary" Grid.Row="1" Visibility="{Binding Featured.HasDescription}" Margin="0,16,0,0">
-                                            <Border x:Name="SynopsisShadow" IsHitTestVisible="False"/>
-                                            <TextBlock x:Name="Synopsis" Text="{Binding Featured.Description}" Style="{StaticResource MediaSynopsis}"/>
+                                        <Grid x:Name="FeatureMetadata" ColumnDefinitions="*,Auto" HorizontalAlignment="Left" Margin="0,12,0,0">
+                                            <TextBlock Text="{Binding Featured.Metadata}" Style="{StaticResource MediaMetadata}" VerticalAlignment="Center"/>
+                                            <StackPanel Grid.Column="1" Margin="8,0,0,0" Orientation="Horizontal" Spacing="8"
+                                                        Visibility="{Binding Featured.HasPrimaryRating}">
+                                                <Ellipse Width="4" Height="4" Fill="{StaticResource SecondaryText}"/>
+                                                <ContentControl Template="{StaticResource FeaturedRating}" IsTabStop="False"/>
+                                            </StackPanel>
                                         </Grid>
-                                    </Grid>
+                                        <Grid x:Name="FeatureExtras" RowDefinitions="Auto,*">
+                                            <Grid Visibility="{Binding Featured.HasSecondaryRow}" Margin="0,6,0,0"
+                                                  ColumnDefinitions="*,Auto" ColumnSpacing="{Binding Featured.BadgeSpacing}" HorizontalAlignment="Left">
+                                                <Border x:Name="FeatureStatus" Visibility="{Binding Featured.HasStatus}" Padding="7,2" CornerRadius="6"
+                                                        BorderThickness="1.2" BorderBrush="#80FFFFFF">
+                                                    <TextBlock Text="{Binding Featured.Status}" FontFamily="{StaticResource StrongFace}" FontSize="{StaticResource CaptionSize}"
+                                                               CharacterSpacing="65" TextTrimming="CharacterEllipsis"/>
+                                                </Border>
+                                                <ContentControl x:Name="FeatureScore" Grid.Column="1" VerticalAlignment="Center" IsTabStop="False"
+                                                                Visibility="{Binding Featured.HasSecondaryRating}" Template="{StaticResource FeaturedRating}"/>
+                                            </Grid>
+                                            <Grid x:Name="FeatureSummary" Grid.Row="1" Visibility="{Binding Featured.HasDescription}" Margin="0,16,0,0">
+                                                <Border x:Name="SynopsisShadow" IsHitTestVisible="False"/>
+                                                <TextBlock x:Name="Synopsis" Text="{Binding Featured.Description}" Style="{StaticResource MediaSynopsis}"/>
+                                            </Grid>
+                                        </Grid>
+                                    </StackPanel>
                                     <ProgressBar Style="{StaticResource MediaProgress}" Visibility="{Binding Featured.LocalProgress}"
                                                  Foreground="{StaticResource CinematicAccent}"
                                                  Value="{Binding Featured.LocalPercent}" Margin="0,12,0,0" Background="{StaticResource PosterSurface}"/>
@@ -733,7 +735,12 @@
                 <Border x:Name="SelectionMarker" Background="{StaticResource CinematicAccent}" IsHitTestVisible="False"
                         CornerRadius="{StaticResource SplitPillCorner}"
                         HorizontalAlignment="Left" VerticalAlignment="Top">
-                    <Border.RenderTransform><TranslateTransform x:Name="SelectionOffset"/></Border.RenderTransform>
+                    <Border.RenderTransform>
+                        <TransformGroup>
+                            <ScaleTransform x:Name="SelectionStretch"/>
+                            <TranslateTransform x:Name="SelectionOffset"/>
+                        </TransformGroup>
+                    </Border.RenderTransform>
                 </Border>
                 <Border x:Name="SidebarDivider" Width="24" Height="1" Background="{StaticResource CinematicStroke}"
                         VerticalAlignment="Bottom" Margin="0,0,0,42" IsHitTestVisible="False" Visibility="Collapsed"/>

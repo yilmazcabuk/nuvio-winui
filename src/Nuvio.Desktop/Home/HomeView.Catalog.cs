@@ -184,11 +184,11 @@ public sealed partial class HomeView
             return;
         }
         if (model.SearchProgress == Visibility.Visible && model.Results.Count == 0) return;
-        // A provider can append several batches for the same query. Reveal the group only once.
-        var key = (query, model.Results.Count != 0);
-        if (shownSearch == key) return;
-        shownSearch = key;
-        RevealResults();
+        // Keep a populated grid visible while typing or receiving more provider pages.
+        var hasItems = model.Results.Count != 0;
+        var changed = shownSearch?.HasItems != hasItems;
+        shownSearch = (query, hasItems);
+        if (changed) RevealResults();
     }
 
     private void RevealResults()

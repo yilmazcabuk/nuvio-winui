@@ -37,7 +37,7 @@ public sealed partial class HomeView
         // checkpoint arrives for that video, start from the position currently on screen.
         var key = (session.ParentMetaId, session.VideoId);
         var target = card.Percent;
-        bool animate = ShowingHome && DesktopMotion.Enabled;
+        bool animate = ShowingHome && DesktopMotion.EffectsEnabled;
         if (animate && previous != null && previous.Key == key && previous.Target == target) return;
         var start = previous != null && previous.Key == key ? bar.Value : lastProgress.GetValueOrDefault(key, target);
         previous?.Stop();
@@ -48,12 +48,12 @@ public sealed partial class HomeView
         DesktopMotion.Tween(change, bar, "Value", start, target, DesktopMotion.Normal, dependent: true);
         bar.Tag = new CheckpointTween(key, target, change, Stop);
         change.Completed += (_, _) => Stop();
-        DesktopMotion.ReducedChanged += Stop;
+        DesktopMotion.EffectsChanged += Stop;
         change.Begin();
 
         void Stop()
         {
-            DesktopMotion.ReducedChanged -= Stop;
+            DesktopMotion.EffectsChanged -= Stop;
             if ((bar.Tag as CheckpointTween)?.Change != change) return;
             bar.Tag = null;
             change.Stop();
@@ -107,7 +107,7 @@ public sealed partial class HomeView
         {
             if (viewport == null) return;
             var target = viewport.HorizontalOffset + direction * .9 * viewport.ViewportWidth;
-            viewport.ChangeView(Math.Clamp(target, 0, viewport.ScrollableWidth), null, null, !DesktopMotion.Enabled);
+        viewport.ChangeView(Math.Clamp(target, 0, viewport.ScrollableWidth), null, null, !DesktopMotion.EffectsEnabled);
         }
     }
 }

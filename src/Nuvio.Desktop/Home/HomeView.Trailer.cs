@@ -29,7 +29,7 @@ public sealed partial class HomeView
 
     private async Task HoverAsync()
     {
-        if (preview == null || !DesktopMotion.Enabled || visibleFeature is not { } card) return;
+        if (preview == null || !DesktopMotion.EffectsEnabled || visibleFeature is not { } card) return;
         StopPreview();
         hover = CancellationTokenSource.CreateLinkedTokenSource(model.Lifetime);
         var ct = hover.Token;

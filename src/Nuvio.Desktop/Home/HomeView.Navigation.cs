@@ -3,6 +3,7 @@ using Nuvio.Desktop.Settings;
 using global::Windows.System;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 using NavPath = Microsoft.UI.Xaml.Shapes.Path;
 
@@ -12,6 +13,7 @@ public sealed partial class HomeView
 {
     private const double SidebarWidth = 68, SidebarHeight = 224, HeaderHeight = 60;
     private Storyboard? selectionMotion;
+    private readonly List<GradientStopCollection> selectionInk = [];
     private (bool Sidebar, double Step, int Index)? markerPosition;
     internal readonly record struct HeaderSlot(double CenterY, double ProfileInset, bool ShowSearchButton);
     internal HeaderSlot? HeaderCommands { get; private set; }
@@ -43,9 +45,7 @@ public sealed partial class HomeView
         UpdateNavigationSurface();
         ResizeNavigation(side, gutter);
         MoveSelection(side);
-        StyleDestination(HomeTab, HomeLabel, HomeGlyph);
-        StyleDestination(SearchTab, SearchLabel, DiscoverGlyph, CompassNeedle);
-        StyleDestination(LibraryTab, LibraryLabel, LibraryGlyph, LibraryHandle);
+        if (selectionMotion == null) StyleDestinations();
 
         var shortWindow = ActualHeight < 460;
         if (active == LibraryTab)
@@ -60,16 +60,25 @@ public sealed partial class HomeView
             ResizeHome(Front.ActualWidth, Front.ActualHeight);
     }
 
-    private void StyleDestination(ChoiceButton button, TextBlock label, NavPath glyph, NavPath? detail = null)
+    private void StyleDestinations(Func<FrameworkElement, Brush>? movingInk = null)
     {
-        var selected = button == active;
-        var highlight = selected && ProfileAppearance.Contrast.HighContrast;
-        button.SetSelection(selected, label.Text);
-        button.Foreground = Brush(highlight ? "SelectionForeground" : selected ? "CinematicInk" : "PrimaryText");
-        glyph.Stroke = button.Foreground;
-        glyph.Fill = selected ? glyph.Stroke : null;
-        if (detail != null)
-            detail.Stroke = selected ? SelectionMarker.Background : glyph.Stroke;
+        StyleDestination(HomeTab, HomeLabel, HomeGlyph);
+        StyleDestination(SearchTab, SearchLabel, DiscoverGlyph, CompassNeedle);
+        StyleDestination(LibraryTab, LibraryLabel, LibraryGlyph, LibraryHandle);
+
+        void StyleDestination(ChoiceButton button, TextBlock label, NavPath glyph, NavPath? detail = null)
+        {
+            var selected = button == active;
+            var highlight = selected && ProfileAppearance.Contrast.HighContrast;
+            button.SetSelection(selected, label.Text);
+            button.Foreground = Brush(highlight ? "SelectionForeground" : selected ? "CinematicInk" : "PrimaryText");
+            label.Foreground = movingInk != null && label.Visibility == Visibility.Visible
+                ? movingInk(label) : button.Foreground;
+            glyph.Stroke = movingInk?.Invoke(glyph) ?? button.Foreground;
+            glyph.Fill = selected && movingInk == null ? glyph.Stroke : null;
+            if (detail != null)
+                detail.Stroke = glyph.Fill != null ? SelectionMarker.Background : glyph.Stroke;
+        }
     }
 
     private void ResizeNavigation(bool side, double gutter)
@@ -143,37 +152,109 @@ public sealed partial class HomeView
         }
     }
 
+    // XAML otherwise samples an independent transform and dependent gradient
+    // stops on different frames. One clock keeps the contrast boundary on the pill.
+    public static readonly DependencyProperty SelectionPositionProperty = DependencyProperty.Register(
+        nameof(SelectionPosition), typeof(double), typeof(HomeView),
+        new PropertyMetadata(0d, (view, change) => ((HomeView)view).PositionMarker((double)change.NewValue)));
+
+    public double SelectionPosition
+    {
+        get => (double)GetValue(SelectionPositionProperty);
+        set => SetValue(SelectionPositionProperty, value);
+    }
+
+    private void PositionMarker(double position)
+    {
+        if (markerPosition is not { } track) return;
+        SelectionOffset.X = track.Sidebar ? 0 : position * track.Step;
+        SelectionOffset.Y = track.Sidebar ? position * track.Step : 0;
+        foreach (var stops in selectionInk)
+        {
+            stops[0].Offset = position / 3;
+            stops[1].Offset = (position + .004) / 3;
+            stops[2].Offset = (position + .996) / 3;
+            stops[3].Offset = (position + 1) / 3;
+        }
+    }
+
     private void MoveSelection(bool side)
     {
         SelectionMarker.Width = HomeTab.Width;
         SelectionMarker.Height = HomeTab.Height;
+        SelectionStretch.CenterX = HomeTab.Width / 2;
+        SelectionStretch.CenterY = HomeTab.Height / 2;
         var step = side ? HomeTab.Height : HomeTab.Width;
         var index = Tabs.Children.IndexOf(active);
-        if (markerPosition == (side, step, index))
-        {
-            if (!DesktopMotion.Enabled || ProfileAppearance.Contrast.HighContrast) StopSelectionMotion();
-            return;
-        }
+        if (markerPosition == (side, step, index)) return;
         var animate = markerPosition is { } previous && previous.Sidebar == side && previous.Step == step &&
-            IsLoaded && DesktopMotion.Enabled && !ProfileAppearance.Contrast.HighContrast;
+            IsLoaded && !covered && DesktopMotion.EffectsEnabled;
         markerPosition = (side, step, index);
-        var start = side ? SelectionOffset.Y : SelectionOffset.X;
+        var start = SelectionPosition;
+        var scaleX = SelectionStretch.ScaleX;
+        var scaleY = SelectionStretch.ScaleY;
         StopSelectionMotion();
 
         // Start at the leading tab. XAML mirrors horizontal translation in RTL.
-        var target = index * step;
-        SelectionOffset.X = side ? 0 : target;
-        SelectionOffset.Y = side ? target : 0;
+        SelectionPosition = index;
+        PositionMarker(index);
         if (!animate) return;
-        selectionMotion = new Storyboard { FillBehavior = FillBehavior.Stop };
-        DesktopMotion.Tween(selectionMotion, SelectionOffset, side ? "Y" : "X", start, target, DesktopMotion.Fast);
-        selectionMotion.Begin();
+        // Stretch only the moving background. Text, focus and hit areas stay at
+        // their final positions. Start a reversal at the current animated values.
+        var travel = Math.Min(1, Math.Abs(index - start));
+        var stretch = 1 + Math.Min(.19, 15 / step) * travel;
+        var squeeze = 1 - .09 * travel;
+        var motion = selectionMotion = new Storyboard { FillBehavior = FillBehavior.Stop };
+        DesktopMotion.Tween(motion, this, nameof(SelectionPosition), start, index, 190, dependent: true);
+        Shape("ScaleX", scaleX, side ? squeeze : stretch);
+        Shape("ScaleY", scaleY, side ? stretch : squeeze);
+        StyleDestinations(MovingInk);
+        PositionMarker(start);
+        motion.Completed += (_, _) =>
+        {
+            if (selectionMotion != motion) return;
+            selectionMotion = null;
+            selectionInk.Clear();
+            StyleDestinations();
+        };
+        motion.Begin();
+
+        void Shape(string axis, double from, double peak) =>
+            DesktopMotion.Keyframes(motion, SelectionStretch, axis, from,
+                (65, peak, DesktopMotion.FastOutSlowIn()),
+                (175, 1 - (peak - 1) * .16, DesktopMotion.StandardSpline()),
+                (270, 1, DesktopMotion.StandardSpline()));
+
+        // The foreground must change where the moving pill crosses each letter,
+        // including an intermediate tab. Map the track into each glyph's local units.
+        Brush MovingInk(FrameworkElement part)
+        {
+            if (part.ActualWidth <= 0 || part.ActualHeight <= 0) return Brush("PrimaryText");
+            var transform = TabTrack.TransformToVisual(part);
+            var origin = transform.TransformPoint(default);
+            var end = transform.TransformPoint(new(3 * step, 3 * step));
+            var outside = ((SolidColorBrush)Brush("PrimaryText")).Color;
+            var inside = ((SolidColorBrush)Brush("CinematicInk")).Color;
+            var ink = new LinearGradientBrush
+            {
+                StartPoint = side ? new(0, origin.Y / part.ActualHeight) : new(origin.X / part.ActualWidth, 0),
+                EndPoint = side ? new(0, end.Y / part.ActualHeight) : new(end.X / part.ActualWidth, 0)
+            };
+            foreach (var color in new[] { outside, inside, inside, outside })
+                ink.GradientStops.Add(new GradientStop { Color = color });
+            selectionInk.Add(ink.GradientStops);
+            return ink;
+        }
     }
 
     private void StopSelectionMotion()
     {
-        selectionMotion?.Stop();
+        if (selectionMotion == null) return;
+        selectionMotion.Stop();
         selectionMotion = null;
+        selectionInk.Clear();
+        PositionMarker(SelectionPosition);
+        StyleDestinations();
     }
 
     private void MoveTabFocus(object sender, KeyRoutedEventArgs args)

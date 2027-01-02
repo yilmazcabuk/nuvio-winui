@@ -6,7 +6,6 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
-using Nuvio.Desktop.Settings;
 using Nuvio.Domain.Settings;
 
 namespace Nuvio.Desktop.Home;
@@ -62,28 +61,40 @@ public sealed partial class HomeView
             Control.SetIsTemplateFocusTarget(presenter, content.FindName("HoverTint") is null);
     }
 
+    private FrameworkElement? hoveredPoster;
+
     private void EnterPoster(object sender, PointerRoutedEventArgs args)
     {
-        if (args.Pointer.PointerDeviceType != PointerDeviceType.Touch) SetPosterHover((FrameworkElement)sender, true);
+        if (args.Pointer.PointerDeviceType == PointerDeviceType.Touch) return;
+        hoveredPoster = (FrameworkElement)sender;
+        SetPosterHover(hoveredPoster, true);
     }
 
     private void LeavePoster(object sender, PointerRoutedEventArgs args)
     {
-        if (args.Pointer.PointerDeviceType != PointerDeviceType.Touch) SetPosterHover((FrameworkElement)sender, false);
+        if (args.Pointer.PointerDeviceType == PointerDeviceType.Touch) return;
+        if (ReferenceEquals(hoveredPoster, sender)) hoveredPoster = null;
+        SetPosterHover((FrameworkElement)sender, false);
     }
 
     private void RebindPoster(FrameworkElement sender, DataContextChangedEventArgs args)
     {
-        if (sender.IsLoaded) SetPosterHover(sender, false, reset: true);
+        if (sender.IsLoaded) ClearPosterHover(sender);
     }
 
-    private void ResetPoster(object sender, RoutedEventArgs args) => SetPosterHover((FrameworkElement)sender, false, reset: true);
+    private void ResetPoster(object sender, RoutedEventArgs args) => ClearPosterHover((FrameworkElement)sender);
+
+    private void ClearPosterHover(FrameworkElement sender)
+    {
+        if (hoveredPoster == sender) hoveredPoster = null;
+        SetPosterHover(sender, false, reset: true);
+    }
 
     private static void SetPosterHover(FrameworkElement poster, bool over, bool reset = false)
     {
         if (poster.FindName("PosterArt") is not FrameworkElement art ||
             poster.FindName("HoverTint") is not Border tint) return;
-        var contrast = ProfileAppearance.Contrast.HighContrast;
+        var contrast = DesktopMotion.InContrast;
         var animate = !reset && !contrast && DesktopMotion.Enabled;
         tint.Opacity = over && !animate && !contrast ? .08 : 0;
         if (!animate)

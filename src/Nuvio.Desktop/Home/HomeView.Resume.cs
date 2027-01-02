@@ -11,6 +11,7 @@ public sealed partial class HomeView
     private ResumeTarget? resumeTarget;
     private readonly DispatcherTimer resumeTimeout = new() { Interval = TimeSpan.FromSeconds(15) };
     private Storyboard? motion;
+    private bool resumeLeaving;
 
     internal event Action<LibraryEntry>? ResumeRequested;
 
@@ -69,42 +70,44 @@ public sealed partial class HomeView
         if (animate && ResumePanel.Visibility == Visibility.Visible) AnimateResume(show: false);
         else
         {
-            motion?.Stop();
+            SettleResume();
             ResumePanel.Visibility = Visibility.Collapsed;
         }
+    }
+
+    private void SettleResume()
+    {
+        motion?.Stop();
+        motion = null;
+        ResumeOffset.Y = 0;
+        if (resumeLeaving) ResumePanel.Visibility = Visibility.Collapsed;
+        resumeLeaving = false;
     }
 
     private void AnimateResume(bool show)
     {
         var offset = ResumeOffset.Y;
-        motion?.Stop();
-        if (!DesktopMotion.Enabled)
-        {
-            ResumeOffset.Y = 0;
-            if (!show) ResumePanel.Visibility = Visibility.Collapsed;
-            return;
-        }
+        var opacity = ResumePanel.Opacity;
+        resumeLeaving = !show;
+        if (!DesktopMotion.EffectsEnabled) { SettleResume(); return; }
 
+        motion?.Stop();
         var transition = motion = new Storyboard { FillBehavior = FillBehavior.Stop };
-        var duration = show ? DesktopMotion.Slow : offset > 0 ? DesktopMotion.Normal : 300;
-        var distance = Math.Max(160, ResumePanel.ActualHeight + 24);
+        var duration = show ? DesktopMotion.Normal : DesktopMotion.Fast;
         ResumeOffset.Y = 0;
-        DesktopMotion.Tween(transition, ResumeOffset, "Y", show ? distance : offset,
-            show ? 0 : Math.Max(offset, distance), duration, spline: DesktopMotion.FastOutSlowIn());
-        DesktopMotion.Tween(transition, ResumePanel, "Opacity", show ? 0 : 1, show ? 1 : 0,
-            duration, spline: DesktopMotion.FastOutSlowIn());
+        DesktopMotion.Tween(transition, ResumeOffset, "Y", show ? 16 : offset, show ? 0 : offset + 12, duration);
+        DesktopMotion.Tween(transition, ResumePanel, "Opacity", show ? 0 : opacity, show ? 1 : 0, DesktopMotion.Fast);
         transition.Completed += (_, _) =>
         {
             if (motion != transition) return;
-            motion = null;
-            if (!show) ResumePanel.Visibility = Visibility.Collapsed;
+            SettleResume();
         };
         transition.Begin();
     }
 
     private void DragResume(object sender, ManipulationDeltaRoutedEventArgs args)
     {
-        motion?.Stop();
+        SettleResume();
         ResumeOffset.Y = Math.Max(0, args.Cumulative.Translation.Y);
         args.Handled = true;
     }
@@ -116,11 +119,12 @@ public sealed partial class HomeView
         else
         {
             ResumeOffset.Y = 0;
-            if (offset > 0 && DesktopMotion.Enabled)
+            if (offset > 0 && DesktopMotion.EffectsEnabled)
             {
-                motion = new Storyboard { FillBehavior = FillBehavior.Stop };
-                DesktopMotion.Tween(motion, ResumeOffset, "Y", offset, 0, DesktopMotion.Fast, spline: DesktopMotion.FastOutSlowIn());
-                motion.Begin();
+                var snap = motion = new Storyboard { FillBehavior = FillBehavior.Stop };
+                DesktopMotion.Tween(snap, ResumeOffset, "Y", offset, 0, DesktopMotion.Fast, spline: DesktopMotion.FastOutSlowIn());
+                snap.Completed += (_, _) => { if (motion == snap) motion = null; };
+                snap.Begin();
             }
         }
         args.Handled = true;

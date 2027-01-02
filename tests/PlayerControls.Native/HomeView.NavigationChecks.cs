@@ -1,7 +1,9 @@
+using Microsoft.UI.Composition;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Hosting;
 using Microsoft.UI.Xaml.Media;
 using Nuvio.Application.Localization;
 using Nuvio.Desktop.Settings;
@@ -105,6 +107,7 @@ public sealed partial class HomeView
             Check(Selected(host.HomeTab) && !Selected(host.SearchTab) && !Selected(host.LibraryTab),
                 "UI Automation exposes the active destination");
             Check(!host.CanGoBack, "Home has no back destination");
+            await CheckSelectionMotion(false);
             var idleSize = query.ActualSize;
             await Invoke(host.LaunchSearch);
             Check(host.CanGoBack && Selected(host.SearchTab) && !Selected(host.HomeTab) && host.active == host.SearchTab && query.FocusState != FocusState.Unfocused &&
@@ -258,6 +261,7 @@ public sealed partial class HomeView
                 $"Sidebar preference takes effect in place ({host.Navigation.ActualWidth})");
             CheckFullscreen();
             CheckNavigationHovers("Sidebar");
+            await CheckSelectionMotion(true);
             await CheckSettingsFocus(caption);
             await CheckSettingsSources(caption);
             Check(host.HomeTab.Focus(FocusState.Keyboard) && host.HomeTab.FocusState == FocusState.Keyboard &&
@@ -445,6 +449,48 @@ public sealed partial class HomeView
             new MenuFlyoutItemAutomationPeer((MenuFlyoutItem)sources.Items[0]).Invoke();
             await Settle();
             Check(requests == 1 && !menu.IsOpen, "Add-ons closes the Library menu and requests the provider editor once");
+        }
+
+        async Task CheckSelectionMotion(bool side)
+        {
+            if (!DesktopMotion.EffectsEnabled) return;
+            var bounds = Bounds(host.HomeTab);
+            var surface = host.NavigationSurface;
+            var light = host.navigationLight;
+            try
+            {
+                host.ShowPage(host.LibraryTab);
+                var forward = host.selectionMotion ?? throw new InvalidOperationException("Missing selection animation");
+                forward.Pause();
+                forward.Seek(TimeSpan.FromMilliseconds(65));
+                await Task.Delay(70);
+                var stretch = host.SelectionStretch;
+                Check((side ? stretch.ScaleY > 1 && stretch.ScaleX < 1 : stretch.ScaleX > 1 && stretch.ScaleY < 1)
+                    && Bounds(host.HomeTab) == bounds, "Only the selection stretches along its axis of travel");
+                Check(host.DiscoverGlyph.Stroke is LinearGradientBrush { GradientStops.Count: 4 } &&
+                    (side || host.SearchLabel.Foreground is LinearGradientBrush),
+                    "The intermediate tab tracks the passing highlight without changing its selection");
+                host.ShowPage(host.HomeTab);
+                Check(host.selectionMotion != null && host.selectionMotion != forward,
+                    "A quick reversal replaces the outgoing selection animation");
+                light.Follow(new(20, 20));
+                light.Follow(new(25, 25), pressed: true);
+                var reflection = ElementCompositionPreview.GetElementChildVisual(surface);
+                Check(DesktopMotion.SystemSettings.AdvancedEffectsEnabled
+                        ? reflection is ShapeVisual { Shapes.Count: 1 } shape &&
+                            shape.Shapes[0] is CompositionSpriteShape { FillBrush: CompositionRadialGradientBrush fill } &&
+                            fill.EllipseCenter == new System.Numerics.Vector2(25, 25)
+                        : reflection == null, "One local reflection follows input only with transparency enabled");
+                DesktopMotion.Reduced = true;
+                light.Follow(new(20, 20), pressed: true);
+                host.UpdateLayout();
+                Check(host.selectionMotion == null && stretch.ScaleX == 1 && stretch.ScaleY == 1 && MarkerAligned() &&
+                    host.DiscoverGlyph.Stroke == Brush("PrimaryText") && host.HomeLabel.Foreground == Brush("CinematicInk") &&
+                    ElementCompositionPreview.GetElementChildVisual(surface) == null,
+                    "Reducing motion immediately settles a reversal and disables glass reflections");
+            }
+            finally { DesktopMotion.Reduced = false; }
+            await Settle();
         }
 
         void CheckNavigationHovers(string layout)

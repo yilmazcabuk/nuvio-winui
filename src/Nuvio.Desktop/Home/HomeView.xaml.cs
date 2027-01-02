@@ -28,6 +28,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
     public string SearchText => model.SearchText;
     private readonly WindowsSettingsPicker settingsPicker;
     private CompositionPropertySet? feedMotion;
+    private readonly GlassLight navigationLight, utilityLight, featureLight, pagerLight;
     private double artworkOverlap;
     private Task<ContentDialogResult>? openDialog;
 
@@ -83,6 +84,10 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         this.details = details;
         settingsPicker = new WindowsSettingsPicker(owner);
         InitializeComponent();
+        navigationLight = GlassLight.Attach(NavigationSurface, Navigation);
+        utilityLight = GlassLight.Attach(UtilitySurface, Navigation);
+        featureLight = GlassLight.Attach(FeatureTools);
+        pagerLight = GlassLight.Attach(PagerSurface);
         GuestGlow.UseDusk();
         Avatar = new ProfileButton(this, model);
         LibraryTools.Attach(this, model);
@@ -114,17 +119,15 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         SizeChanged += (_, _) => LayoutNavigation();
         Loaded += (_, _) =>
         {
-            DesktopMotion.SystemSettings.AnimationsEnabledChanged += MotionChanged;
-            DesktopMotion.ReducedChanged += RefreshMotion;
+            DesktopMotion.EffectsChanged += RefreshMotion;
             ApplyPreferences();
         };
         Unloaded += (_, _) =>
         {
             PreviewLibrary(null);
-            DesktopMotion.SystemSettings.AnimationsEnabledChanged -= MotionChanged;
-            DesktopMotion.ReducedChanged -= RefreshMotion;
+            DesktopMotion.EffectsChanged -= RefreshMotion;
+            StopHomeMotion();
             SetVisibleFeature(null);
-            StopRotation();
             DismissResume();
         };
         Feed.ViewChanged += (_, _) =>
@@ -183,7 +186,13 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
     {
         if (!covered && value) ProfileAppearance.SetArtworkAccent(null);
         covered = value;
-        if (covered) { PreviewLibrary(null); StopPreview(); DismissResume(); }
+        if (covered)
+        {
+            StopHomeMotion();
+            PreviewLibrary(null);
+            StopPreview();
+            DismissResume();
+        }
         else
         {
             UpdateArtworkMotion();
@@ -428,9 +437,15 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
     private void ShowPage(Button page, string? query = null)
     {
         var changed = active != null && active != page;
+        // Navigation remains on screen through the page change, including its press feedback.
+        if (changed && active == HomeTab)
+        {
+            featureLight.Reset();
+            pagerLight.Reset();
+        }
         if (!ReferenceEquals(page, HomeTab)) { StopPreview(); DismissResume(); }
         if (ReferenceEquals(active, HomeTab) && ReferenceEquals(page, HomeTab))
-            Feed.ChangeView(null, 0, null, !DesktopMotion.Enabled);
+            Feed.ChangeView(null, 0, null, !DesktopMotion.EffectsEnabled);
         active = page;
         LayoutNavigation();
         var home = ReferenceEquals(HomeTab, page);

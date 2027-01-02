@@ -5,7 +5,6 @@ using Microsoft.UI.Xaml.Hosting;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
-using Windows.UI.ViewManagement;
 
 namespace Nuvio.Desktop.Home;
 
@@ -21,23 +20,34 @@ public sealed partial class HomeView
     private bool palettePending;
     private bool ShowingHome => IsLoaded && !covered && !settingsOpen && active == HomeTab;
 
-    private void MotionChanged(UISettings sender, object args) => DispatcherQueue.TryEnqueue(RefreshMotion);
-
     private void RefreshMotion()
     {
         if (!IsLoaded) return;
-        if (!DesktopMotion.Enabled)
+        if (!DesktopMotion.EffectsEnabled)
         {
             StopPreview();
-            StopSelectionMotion();
-            outgoingMotion?.Stop();
-            outgoingMotion = null;
-            PreviousImage.Source = null;
-            pagerMotion?.Stop();
-            pagerMotion = null;
+            StopHomeMotion();
         }
+        if (hoveredPoster is { IsLoaded: true }) SetPosterHover(hoveredPoster, true);
         UpdateArtworkMotion();
         UpdateHero();
+    }
+
+    private void StopHomeMotion()
+    {
+        navigationLight.Reset();
+        utilityLight.Reset();
+        featureLight.Reset();
+        pagerLight.Reset();
+        StopSelectionMotion();
+        SettleResume();
+        StopRotation();
+        outgoingMotion?.Stop();
+        outgoingMotion = null;
+        incomingOffset = 0;
+        PreviousImage.Source = null;
+        pagerMotion?.Stop();
+        pagerMotion = null;
     }
 
     private void UpdateArtworkMotion()
@@ -55,8 +65,8 @@ public sealed partial class HomeView
             artworkParameters.InsertScalar("height", 0);
             artworkParameters.InsertScalar("strength", 0);
             const string distance = "Clamp(-feed.Translation.Y, 0.0, layout.height)";
-            Follow("Translation.Y", $"{distance} * 0.38 * layout.strength");
-            var scale = $"(1.0 + Min(0.30, {distance} * 0.0001) * layout.strength)";
+            Follow("Translation.Y", $"Min(60.0, {distance} * 0.16) * layout.strength");
+            var scale = $"(1.0 + Min(0.025, {distance} * 0.00006) * layout.strength)";
             Follow("Scale", $"Vector3({scale}, {scale}, 1.0)");
 
             void Follow(string property, string expression)
@@ -71,7 +81,7 @@ public sealed partial class HomeView
             new((float)Front.ActualWidth / 2, (float)Artwork.Height / 2, 0);
         var wide = Math.Clamp(Front.ActualWidth / Front.ActualHeight * 9 / 16 - 1, 0, 1);
         artworkParameters.InsertScalar("height", (float)Hero.ActualHeight);
-        artworkParameters.InsertScalar("strength", DesktopMotion.Enabled ? (float)(1 - wide) : 0);
+        artworkParameters.InsertScalar("strength", DesktopMotion.EffectsEnabled ? (float)(1 - wide) : 0);
     }
 
     private void SelectFeatured(int index, bool automatic = false)
@@ -82,9 +92,11 @@ public sealed partial class HomeView
         if (automatic) delta = 1;
         else if (2 * delta >= Dots.Children.Count) delta -= Dots.Children.Count;
         else if (-2 * delta > Dots.Children.Count) delta += Dots.Children.Count;
-        var distance = Math.Sign(delta) * (float)Front.ActualWidth;
-        var animate = ShowingHome && DesktopMotion.Enabled;
-        incomingOffset = animate ? distance * .055f : 0;
+        // Keep the buttons still. A large monitor shouldn't make the copy slide
+        // across half the screen, or expose a bare edge behind the incoming image.
+        var direction = Math.Sign(delta) * (FlowDirection == FlowDirection.RightToLeft ? -1 : 1);
+        var animate = ShowingHome && DesktopMotion.EffectsEnabled;
+        incomingOffset = animate ? direction * Math.Min(28, (float)Front.ActualWidth * .025f) : 0;
         outgoingMotion?.Stop();
         outgoingMotion = null;
         PreviousImage.Source = null;
@@ -102,7 +114,7 @@ public sealed partial class HomeView
             motion.Begin();
         }
         model.Select(index);
-        if (animate) DesktopMotion.Reveal(HeroInfo, DesktopMotion.Slow, offsetX: distance * .18f);
+        if (animate) DesktopMotion.Reveal(FeatureCopy, DesktopMotion.Normal, offsetX: direction * 14, fadeMillis: DesktopMotion.Fast);
     }
 
     private void ShowHeroImage(bool ready)
@@ -146,7 +158,7 @@ public sealed partial class HomeView
     private void UpdateRotation()
     {
         var settings = model.Settings.Current;
-        if (!ShowingHome || Feed.VerticalOffset >= Hero.ActualHeight / 2 || !settings.CanRotate(DesktopMotion.Enabled) ||
+        if (!ShowingHome || Feed.VerticalOffset >= Hero.ActualHeight / 2 || !settings.CanRotate(DesktopMotion.EffectsEnabled) ||
             Dots.Children.Count < 2 || model.SelectedIndex >= Dots.Children.Count)
         {
             StopRotation();
@@ -176,7 +188,7 @@ public sealed partial class HomeView
         clock.Completed += (_, _) =>
         {
             if (rotation != clock) return;
-            if (rotationPaused || !model.Settings.Current.CanRotate(DesktopMotion.Enabled)) StopRotation();
+            if (rotationPaused || !model.Settings.Current.CanRotate(DesktopMotion.EffectsEnabled)) StopRotation();
             else SelectFeatured((model.SelectedIndex + 1) % Dots.Children.Count, automatic: true);
         };
         clock.Begin();
@@ -214,10 +226,10 @@ public sealed partial class HomeView
             var opacity = selected || contrast ? 1 : .46;
             pill.Background = Brush(selected && !contrast ? "CinematicEdge" : "PrimaryText");
             ((Border)pill.Child).Background = selected && !contrast ? Brush("CinematicAccent") : null;
-            if (ShowingHome && DesktopMotion.Enabled && pill.ActualWidth > 0 && pill.ActualWidth != width)
+            if (ShowingHome && DesktopMotion.EffectsEnabled && pill.ActualWidth > 0 && pill.ActualWidth != width)
             {
-                DesktopMotion.Tween(transition, pill, "Width", pill.ActualWidth, width, DesktopMotion.Slow, dependent: true);
-                DesktopMotion.Tween(transition, pill, "Opacity", pill.Opacity, opacity, DesktopMotion.Slow);
+                DesktopMotion.Tween(transition, pill, "Width", pill.ActualWidth, width, DesktopMotion.Normal, dependent: true);
+                DesktopMotion.Tween(transition, pill, "Opacity", pill.Opacity, opacity, DesktopMotion.Fast);
             }
             pill.Width = width;
             pill.Opacity = opacity;
