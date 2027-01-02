@@ -736,11 +736,4 @@
   <data name="WindowsUpdates" xml:space="preserve"><value>Actualizări</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>Canal de actualizare și verificări automate</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>Desktop și meniul Start</value></data>
-  <data name="AmbientMode" xml:space="preserve"><value>Lumină ambientală</value></data>
-  <data name="AmbientIntensity" xml:space="preserve"><value>Intensitate</value></data>
-  <data name="AmbientGentleMotion" xml:space="preserve"><value>Mișcare lină</value></data>
-  <data name="AmbientApplyTo" xml:space="preserve"><value>Aplică la</value></data>
-  <data name="AmbientPlayer" xml:space="preserve"><value>Player</value></data>
-  <data name="AmbientBrowse" xml:space="preserve"><value>Descoperă și Bibliotecă</value></data>
-  <data name="AmbientOther" xml:space="preserve"><value>Meniuri și profiluri</value></data>
 </root>

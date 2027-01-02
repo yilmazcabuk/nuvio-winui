@@ -8,7 +8,7 @@ Start with the [Windows preview](../README.md#build-on-windows-x64). To explore 
 - The player supports Space to pause, Left and Right to seek, M to mute, F for fullscreen and Escape to return. The existing progress rules ignore known durations below 121 seconds and mark titles watched at 90%. For a repeatable resume check, use the bundled 150-second silent blue clip.
 - Open **Audio** or **Subtitles** to choose tracks, load a local file, adjust delays or add a second caption line. [Subtitle sync](alignment.md) can compare local tracks or estimate timing from speech. The model runs locally. Track choices, delays and video brightness are private to the profile on this PC.
 - For a catalog movie or episode, choose **Subtitles → Add-ons** on either caption line. Nuvio asks enabled, compatible add-ons for matches using the video ID and any available release filename, hash and size. Preferred languages appear first. Search by language, provider or release and choose a result to download its text track. Nuvio removes temporary subtitle files when the player closes.
-- Open **Video settings** for fit, per-video rendering options and motion preferences. Toggle [Ambient mode](#ambient-mode) here for this playback session only. Press **P** for picture in picture. **Sources** changes streams while retaining progress. **Next episode** appears for eligible episodes. Local videos can open in another player through the Windows app picker.
+- Open **Video settings** for fit, per-video rendering options and motion preferences. Press **P** for picture in picture. **Sources** changes streams while retaining progress. **Next episode** appears for eligible episodes. Local videos can open in another player through the Windows app picker.
 - Hover over a featured title or select **Trailer** in Details for supported direct previews. They start muted and never create viewing history. **Trailer on YouTube** opens the public link only when selected.
 
 ## Connect an account
@@ -42,14 +42,6 @@ Start with the [Windows preview](../README.md#build-on-windows-x64). To explore 
 - Under **Appearance**, choose **Top Bar** or **Sidebar**, expand **Color theme** to compare the 12 palettes, or turn on **AMOLED Black**. For **Details page layout**, choose **Cinematic** for a larger backdrop or **Compact** (the default) to see more episodes.
 - Under [**Home**](reference/winui/settings-home.png), choose **Cinematic** for larger featured artwork, **Balanced** (the default) for a mix of artwork and titles or **Compact** for smaller posters and more rows. Featured rotation and Continue Watching are independent of the layout. **Playback** includes fullscreen playback, audio and subtitles.
 
-### Ambient mode
-
-Open [**Settings → Appearance → Ambient mode**](reference/winui/settings-ambient.png). Move **Intensity** to preview the glow, then select **Save**. New profiles start at 74% with **Gentle motion** and all six areas enabled. Turn off **Gentle motion** to keep the light still as you browse.
-
-Under **Apply to**, choose **Player**, **Home**, **Details**, **Streams**, **Discover and Library**, or **Menus and profiles** independently. For example, leave **Player** on and turn off **Discover and Library** to browse posters without the glow. Signed-out screens use the default lighting until you open a profile.
-
-In the player, colors from the video fill any unused space above and below the picture or along its sides. When the picture fills the window, there is no space to light. The **Video settings** switch stays in effect when you retry or change sources for the same video. A new episode uses your saved preference. Reduced motion stops the drift, and Windows contrast themes hide the glow.
-
 ### On this PC
 
 - Under [**On this PC**](reference/winui/settings-pc.png), select an app icon to preview it on the taskbar. **Save** applies it to this device. **Update shortcuts** asks for confirmation before changing matching Desktop and Start menu shortcuts.
@@ -64,8 +56,7 @@ In the player, colors from the video fill any unused space above and below the p
 ### Profile and privacy
 
 - Under **Settings → Profile → Privacy**, turn on **Remember recent searches** to keep up to ten successful searches per profile on this PC. Turning this off hides the list. Clear the list in Search to delete it. Only the on/off preference syncs.
-- Open [**Settings → Profile**](reference/winui/settings-profile.png) to sign out or return to sign-in, restore defaults, or transfer profile preferences as JSON. Review imported values and choose **Apply import** to save. Ambient mode choices transfer with the profile. Older files leave any missing choices as they are in your draft. Transfers exclude search terms, credentials, providers and playback history.
-- Native sync uses the separate `settings/winui` document, leaving Kotlin's `settings/desktop` untouched. When two devices edit settings, compatible servers reject stale writes and WinUI merges the latest changes once. A second conflict leaves the edits pending for **Sync now**. See [sync recovery](sync-recovery.md) for older servers.
+- Open [**Settings → Profile**](reference/winui/settings-profile.png) to sign out or return to sign-in, restore defaults, or transfer profile preferences as JSON. Review imported values and choose **Apply import** to save. Transfers exclude search terms, credentials, providers and playback history. Native sync uses the separate `settings/winui` document, leaving Kotlin's `settings/desktop` untouched. When two devices edit settings, compatible servers reject stale writes and WinUI merges the latest changes once. A second conflict leaves the edits pending for **Sync now**. See [sync recovery](sync-recovery.md) for older servers.
 
 ## Try a streaming add-on
 

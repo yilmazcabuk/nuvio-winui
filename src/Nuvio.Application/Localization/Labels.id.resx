@@ -732,11 +732,4 @@
   <data name="WindowsUpdates" xml:space="preserve"><value>Pembaruan</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>Saluran pembaruan dan pemeriksaan otomatis</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>Desktop dan menu Mulai</value></data>
-  <data name="AmbientMode" xml:space="preserve"><value>Mode ambien</value></data>
-  <data name="AmbientIntensity" xml:space="preserve"><value>Intensitas</value></data>
-  <data name="AmbientGentleMotion" xml:space="preserve"><value>Gerakan lembut</value></data>
-  <data name="AmbientApplyTo" xml:space="preserve"><value>Terapkan pada</value></data>
-  <data name="AmbientPlayer" xml:space="preserve"><value>Pemutar</value></data>
-  <data name="AmbientBrowse" xml:space="preserve"><value>Jelajahi dan Koleksi</value></data>
-  <data name="AmbientOther" xml:space="preserve"><value>Menu dan profil</value></data>
 </root>

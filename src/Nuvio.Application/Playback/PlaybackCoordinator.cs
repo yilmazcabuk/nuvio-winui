@@ -103,7 +103,7 @@ public sealed class PlaybackCoordinator
         }
     }
 
-    public PlaybackTransition? CaptureTransition(double lastAudibleVolume, bool? ambientOverride = null)
+    public PlaybackTransition? CaptureTransition(double lastAudibleVolume)
     {
         if (player == null || session == null || closing.IsCancellationRequested) return null;
         var current = player.Snapshot;
@@ -114,7 +114,7 @@ public sealed class PlaybackCoordinator
             position = TimeSpan.FromMilliseconds(resumePositionMs);
         var paused = current.Error == null ? current.IsPaused : frame?.IsPaused ?? current.IsPaused;
         return new(session, frame?.IsEnded == true ? null : position, paused && frame?.IsEnded != true,
-            current.Volume, current.Volume > 0 ? current.Volume : lastAudibleVolume, ambientOverride);
+            current.Volume, current.Volume > 0 ? current.Volume : lastAudibleVolume);
     }
 
     /// <returns>True only when a new checkpoint was persisted.</returns>

@@ -571,29 +571,6 @@ public sealed partial class PlayerView
         CancelHold();
         RouteKey(VirtualKey.GamepadMenu);
         var settings = _resolution!;
-        var ambient = PanelRows.Children.OfType<ToggleSwitch>()
-            .Single(t => AutomationProperties.GetName(t) == strings[LabelKey.AmbientMode]);
-        var profileLight = Settings.ProfileAppearance.Ambient;
-        ambient.IsOn = false;
-        media.AmbientFrame = new(false, .125, new(0x224477, 0x88BBCC, 0xFF9900), new(0x004477, 0x224488, 0xAA2200));
-        ambient.IsOn = true;
-        var lighting = Microsoft.UI.Xaml.Hosting.ElementCompositionPreview.GetElementChildVisual(Video)
-            as Microsoft.UI.Composition.ContainerVisual;
-        Check(lighting is { IsVisible: true } && lighting.Children.Count() == 2 &&
-            lighting.Children.All(strip => strip.RelativeSizeAdjustment == new Vector2(1, .125f)),
-            "Ambient mode adds two strips confined to the letterbox bars");
-        media.AmbientFrame = media.AmbientFrame.Value with { Vertical = true, Fraction = .25 };
-        RefreshAmbient(media.Snapshot, Environment.TickCount64 + 500);
-        Check(lighting!.Children.All(strip => strip.RelativeSizeAdjustment == new Vector2(.25f, 1)),
-            "Ambient mode follows a change to pillarbox bars");
-        Video.SetFit(true);
-        Check(!lighting.IsVisible, "Zoom to fill immediately clears ambient strips");
-        Video.SetFit(false);
-        ambient.IsOn = false;
-        Check(!lighting.IsVisible && profileLight == Settings.ProfileAppearance.Ambient,
-            "Video lighting overrides leave profile settings intact");
-        media.AmbientFrame = null;
-        ambient.IsOn = true;
         DesignGallery.CheckHovers(PanelCard, "Playback settings", Check);
         CheckSliderHover(PanelRows.Children.OfType<Slider>().Single(), "Player brightness");
         var sections = PanelRows.Children.OfType<TextBlock>().Select(item => item.Text).ToList();

@@ -37,17 +37,6 @@ public static class PlaybackLanguages
     public static bool IsSecondarySubtitle(string? value) => value != null && SecondarySubtitles.Contains(value);
 }
 
-public sealed record AmbientSettings(
-    bool Enabled = true,
-    int Intensity = 74,
-    bool Motion = true,
-    bool Player = true,
-    bool Home = true,
-    bool Details = true,
-    bool Streams = true,
-    bool Browse = true,
-    bool Other = true);
-
 public sealed record ProfileSettings(
     bool RotateFeatured = true,
     int RotationSeconds = 8,
@@ -76,8 +65,6 @@ public sealed record ProfileSettings(
     HomeLayout HomeLayout = HomeLayout.Balanced,
     DetailsLayout DetailsLayout = DetailsLayout.Compact)
 {
-    public AmbientSettings Ambient { get; init; } = new();
-
     public static IReadOnlyList<int> RotationIntervals { get; } = Array.AsReadOnly<int>([5, 8, 12, 20, 30]);
 
     public bool IsValid() =>
@@ -85,7 +72,6 @@ public sealed record ProfileSettings(
         Enum.IsDefined(WatchStyle) && Enum.IsDefined(WatchOrder) && Enum.IsDefined(WatchAction) &&
         Enum.IsDefined(ColorTheme) && Enum.IsDefined(DesktopNavigation) &&
         Enum.IsDefined(HomeLayout) && Enum.IsDefined(DetailsLayout) &&
-        Ambient is { Intensity: >= 0 and <= 100 } &&
         PlaybackLanguages.IsAudio(PreferredAudioLanguage) &&
         PlaybackLanguages.IsSubtitle(PreferredSubtitleLanguage) &&
         PlaybackLanguages.IsSecondaryAudio(SecondaryAudioLanguage) &&

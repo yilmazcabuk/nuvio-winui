@@ -57,10 +57,6 @@ public sealed partial class NativeAccountTests
     [Fact]
     public async Task NativeSettingsPreserveRemoteKeysWithoutSendingLocalExtensionData()
     {
-        const string remote = """
-            {"settings":{"version":1,"preferences":{"StartFullscreen":true,"FutureChoice":"future",
-              "Ambient":{"Home":false,"FutureGlow":true}},"later":{"flag":true}}}
-            """;
         var (_, profile) = await OpenFirstProfileAsync();
         var root = Directory.CreateTempSubdirectory("nuvio-native-settings-");
         try
@@ -69,12 +65,14 @@ public sealed partial class NativeAccountTests
             await File.WriteAllTextAsync(local, """
                 {"Version":1,"Settings":{"RotationSeconds":20,"ProviderToken":"local-secret",
                  "ColorTheme":"Jade","Amoled":true,"RecentSearchesEnabled":true,
-                 "Ambient":{"Intensity":63,"PrivateKey":"local-draft"},
                  "PreferredAudioLanguage":"es-419","PreferredSubtitleLanguage":"tr"},
                  "Private":"local-private","LocalSearches":["local-query"]}
                 """);
             var settings = new ProfileSettingsService(new JsonProfileSettingsStore(root.FullName), profile, 1);
-            QueueSettingsWrite(remote);
+            handler.Reply(WinUISettings);
+            handler.Reply(Profiles);
+            handler.Reply(Profiles);
+            handler.Reply(WinUISettings);
             ConfirmSettingsPut();
             Assert.True(await settings.SyncAsync());
             Assert.True(settings.Current.StartFullscreen);
@@ -93,10 +91,6 @@ public sealed partial class NativeAccountTests
             Assert.Equal(1, sent.GetProperty("version").GetInt32());
             Assert.True(sent.GetProperty("later").GetProperty("flag").GetBoolean());
             var fields = sent.GetProperty("preferences");
-            var ambient = fields.GetProperty("Ambient");
-            Assert.Equal(63, ambient.GetProperty("Intensity").GetInt32());
-            Assert.False(ambient.GetProperty("Home").GetBoolean());
-            Assert.True(ambient.GetProperty("FutureGlow").GetBoolean());
             Assert.Equal("future", fields.GetProperty("FutureChoice").GetString());
             Assert.Equal(20, fields.GetProperty("RotationSeconds").GetInt32());
             Assert.True(fields.GetProperty("StartFullscreen").GetBoolean());
@@ -107,10 +101,7 @@ public sealed partial class NativeAccountTests
             Assert.Equal("tr", fields.GetProperty("PreferredSubtitleLanguage").GetString());
             Assert.DoesNotContain("local-", sent.GetRawText());
             Assert.DoesNotContain("Pending", sent.GetRawText());
-            var saved = await File.ReadAllTextAsync(local);
-            Assert.DoesNotContain("FutureChoice", saved);
-            Assert.DoesNotContain("FutureGlow", saved);
-            Assert.Contains("local-draft", saved);
+            Assert.DoesNotContain("FutureChoice", await File.ReadAllTextAsync(local));
         }
         finally { root.Delete(true); }
     }
@@ -131,8 +122,7 @@ public sealed partial class NativeAccountTests
         Assert.Equal("show", Assert.Single(keys.EnumerateArray()).GetProperty("ContentId").GetString());
         var fields = handler.Calls[^2].Data.GetProperty("settings").GetProperty("preferences");
         Assert.Equal("Unwatched", fields.GetProperty("Filter").GetString());
-        Assert.Equal(27, fields.EnumerateObject().Count());
-        Assert.Equal(74, fields.GetProperty("Ambient").GetProperty("Intensity").GetInt32());
+        Assert.Equal(26, fields.EnumerateObject().Count());
         Assert.Equal("TopBar", fields.GetProperty("DesktopNavigation").GetString());
         Assert.Equal("Balanced", fields.GetProperty("HomeLayout").GetString());
         Assert.Equal("Compact", fields.GetProperty("DetailsLayout").GetString());
@@ -147,8 +137,6 @@ public sealed partial class NativeAccountTests
     [InlineData("""{"settings":{"version":4,"features":{"debrid_settings":{"key":"private"}}}}""")]
     [InlineData("""{"settings":{"version":1,"preferences":{"UnknownOnly":true}}}""")]
     [InlineData("""{"settings":{"version":1,"preferences":{"RotationSeconds":-1}}}""")]
-    [InlineData("""{"settings":{"version":1,"preferences":{"Ambient":{"Intensity":101}}}}""")]
-    [InlineData("""{"settings":{"version":1,"preferences":{"Ambient":{"Motion":"yes"}}}}""")]
     [InlineData("""{"settings":{"version":1,"preferences":{"Sort":"unexpected"}}}""")]
     [InlineData("""{"settings":{"version":1,"preferences":{"PreferredAudioLanguage":"en,fr"}}}""")]
     [InlineData("""{"settings":{"version":1,"preferences":{"PreferredSubtitleLanguage":"default"}}}""")]

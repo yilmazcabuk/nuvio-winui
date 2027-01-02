@@ -8,7 +8,6 @@
     Loaded="OpenCalendar" Unloaded="LeaveCalendar" PreviewKeyDown="Navigate" PointerPressed="MouseBack"
     SizeChanged="ResizePanel">
     <Grid x:Name="Shell" RowDefinitions="Auto,Auto,*" RowSpacing="{StaticResource SpaceS}">
-        <art:ArtworkGlow x:Name="CalendarGlow" Area="Browse" Grid.RowSpan="3"/>
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceS}">
             <desktop:PageHeader Title="{loc:Label Key=CalendarTitle}"/>
             <Border Grid.Column="1" Style="{StaticResource SplitControlGroup}">

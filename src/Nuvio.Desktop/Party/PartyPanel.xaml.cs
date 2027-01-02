@@ -28,7 +28,6 @@ public sealed partial class PartyPanel : UserControl
     {
         this.session = session;
         InitializeComponent();
-        Loaded += (_, _) => RoomGlow.Follow(Poster);
         Heading.Visibility = VisibleWhen(session.IsCompanion);
         var strings = UiStrings.Current;
         shown = session.IsCompanion;

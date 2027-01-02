@@ -13,7 +13,6 @@ using Nuvio.Domain.Accounts;
 using Nuvio.Domain.Party;
 using Nuvio.Domain.Playback;
 using Nuvio.Domain.Streams;
-using Nuvio.Windows.Artwork;
 using global::Windows.System;
 using global::Windows.UI.Core;
 
@@ -138,11 +137,10 @@ public sealed partial class StreamsView : UserControl, IBackTarget, ITitleBarSea
 
     internal int? Accent { get; private set; }
 
-    internal void SetArtwork(ArtworkPalette? palette)
+    internal void SetArtworkAccent(int? accent)
     {
-        Accent = palette?.Primary;
-        if (palette.HasValue) ArtworkLight.SetArtwork(palette);
-        else ArtworkLight.UseTheme();
+        Accent = accent;
+        ArtworkLight.Background = ArtworkGlow.LightBrush(.76, .28, .78, .86, accent ?? 0x548879, 52);
     }
 
     internal void SetTitleLogo(ImageSource? logo)

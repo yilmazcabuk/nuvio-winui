@@ -23,6 +23,7 @@ public sealed partial class HomeView
 
     private void UpdateTrailerGlow()
     {
+        HeroGlow.Opacity = preview is { Active: true, Opacity: > 0 } ? 0 : 1;
         UpdateGlowActivity();
     }
 

@@ -357,7 +357,6 @@
                         </Rectangle.Fill>
                     </Rectangle>
                 </Grid>
-                <art:ArtworkGlow x:Name="ShelfGlow" Area="Shelves"/>
                 <ScrollViewer x:Name="Feed" HorizontalContentAlignment="Stretch" Loaded="AttachArtworkScroll" VerticalAnchorRatio="0">
                     <StackPanel>
                         <Grid x:Name="Hero" CanBeScrollAnchor="True" SizeChanged="HeroResized">
@@ -587,8 +586,6 @@
                 </ScrollViewer>
             </Grid>
         </Grid>
-        <art:ArtworkGlow Grid.Row="1" x:Name="BrowseGlow" Area="Browse"
-                         Margin="{Binding BackdropMargin, Source={StaticResource TitleBarLayout}}"/>
         <Grid Grid.Row="1" x:Name="Library" RowDefinitions="Auto,*" Visibility="Collapsed">
             <home:LibraryToolbar x:Name="LibraryTools" Visibility="Collapsed"/>
             <Grid x:Name="DiscoverHeading" ColumnDefinitions="*,Auto" ColumnSpacing="10">

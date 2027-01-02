@@ -165,7 +165,6 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         SecondaryAudio.ItemsSource = SecondaryAudioChoices.Labels;
         SecondarySubtitle.ItemsSource = SecondarySubtitleChoices.Labels;
         Populate(opened);
-        InitializeAmbient();
         RememberSearches.Toggled += (_, _) => UpdateDraftStatus();
     }
 
@@ -238,7 +237,6 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         Grid.SetRowSpan(Preferences, wide ? 2 : 1);
         var contentWidth = formWidth - (compact ? 12 : 30);
         ArrangePreviews(contentWidth);
-        ArrangeAmbient(contentWidth);
         ArrangeProfile(contentWidth);
         ArrangeDevice(contentWidth);
         var twoColumns = formWidth >= 648;
@@ -372,7 +370,6 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         homeLayouts.Select(value.HomeLayout);
         detailsLayouts.Select(value.DetailsLayout);
         PureBlack.IsOn = value.Amoled;
-        PopulateAmbient(value.Ambient);
         RememberSearches.IsOn = value.RecentSearchesEnabled;
         Rotate.IsOn = value.RotateFeatured;
         Interval.IsEnabled = value.RotateFeatured;
@@ -443,7 +440,6 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         HomeLayout = homeLayouts.Value,
         DetailsLayout = detailsLayouts.Value,
         Amoled = PureBlack.IsOn,
-        Ambient = AmbientDraft(),
         RecentSearchesEnabled = RememberSearches.IsOn,
         PreferredAudioLanguage = AudioChoices.Selected(AudioLanguage, opened.PreferredAudioLanguage),
         PreferredSubtitleLanguage = SubtitleChoices.Selected(SubtitleLanguage, opened.PreferredSubtitleLanguage),
@@ -508,8 +504,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         {
             if ((changed & mask) != 0) groups.Add(header.Text);
         }
-        Include(AppearanceSection, PreferenceFields.ColorTheme | PreferenceFields.Amoled | PreferenceFields.DesktopNavigation |
-            PreferenceFields.DetailsLayout | PreferenceFields.Ambient);
+        Include(AppearanceSection, PreferenceFields.ColorTheme | PreferenceFields.Amoled | PreferenceFields.DesktopNavigation | PreferenceFields.DetailsLayout);
         Include(HomeSection, PreferenceFields.HomeLayout | PreferenceFields.RotateFeatured | PreferenceFields.RotationSeconds | PreferenceFields.ShowContinueWatching);
         Include(ContinueWatchingSection, PreferenceFields.WatchStyle | PreferenceFields.WatchOrder | PreferenceFields.WatchAction |
             PreferenceFields.PreferFurthestEpisode | PreferenceFields.ShowUnairedNextUp | PreferenceFields.UseEpisodeThumbnails |

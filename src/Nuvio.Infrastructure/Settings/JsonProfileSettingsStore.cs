@@ -58,7 +58,7 @@ public sealed class JsonProfileSettingsStore(string profileDirectory) : IProfile
                 // Earlier files could mark every known field as "All". Newly introduced defaults
                 // must not overwrite choices that already exist on another device.
                 foreach (var field in Enum.GetValues<PreferenceFields>())
-                    if (field is not (PreferenceFields.All or PreferenceFields.Ambient) && !ContainsField(document.Settings, field))
+                    if (field != PreferenceFields.All && !document.Settings.ContainsKey(field.ToString()))
                         pending &= ~field;
             }
             return ProfileSettingsState.Restore(value, pending) with
@@ -71,22 +71,15 @@ public sealed class JsonProfileSettingsStore(string profileDirectory) : IProfile
         catch (DirectoryNotFoundException) { return null; }
     }
 
-    private static bool ContainsField(JsonObject settings, PreferenceFields field)
-    {
-        const string ambient = nameof(ProfileSettings.Ambient);
-        var name = field.ToString();
-        return name.StartsWith(ambient, StringComparison.Ordinal)
-            ? settings[ambient] is JsonObject options && options.ContainsKey(name[ambient.Length..])
-            : settings.ContainsKey(name);
-    }
-
     public async Task WriteAsync(ProfileSettingsState value, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         // Keep unknown keys from this profile locally. Never transfer them to another profile.
-        var fields = original?.Settings.DeepClone().AsObject() ?? new JsonObject();
-        ApplyFields(fields, JsonSerializer.SerializeToNode(value.Value, Json)!.AsObject());
+        var fields = JsonSerializer.SerializeToNode(value.Value, Json)!.AsObject();
+        if (original != null)
+            foreach (var (name, data) in original.Settings)
+                if (!fields.ContainsKey(name)) fields[name] = data?.DeepClone();
         var document = new Document(Version, fields, Pending: value.Pending,
             LocalSearches: value.LocalSearches.Count == 0 ? null : value.LocalSearches,
             NextUp: value.NextUp is { Hidden.Count: 0, Pending.Count: 0 } ? null : value.NextUp) { Other = original?.Other };
@@ -111,27 +104,15 @@ public sealed class JsonProfileSettingsStore(string profileDirectory) : IProfile
     internal static ProfileSettings DecodePortable(JsonObject incoming, ProfileSettings defaults)
     {
         var fields = PortableFields(defaults);
-        if (!ApplyFields(fields, incoming, knownOnly: true)) throw new InvalidDataException("No supported preferences found.");
-        return Decode(fields);
-    }
-
-    // A partial import overlays only known keys on the draft. For a local save or sync push,
-    // overlay the written preferences on that same document to preserve its unknown nested keys.
-    internal static bool ApplyFields(JsonObject fields, JsonObject incoming, bool knownOnly = false)
-    {
         var recognized = false;
         foreach (var (name, data) in incoming)
         {
-            if (knownOnly && !fields.ContainsKey(name)) continue;
-            if (fields[name] is JsonObject target && data is JsonObject nested)
-            {
-                recognized |= ApplyFields(target, nested, knownOnly);
-                continue;
-            }
+            if (!fields.ContainsKey(name)) continue;
             fields[name] = data?.DeepClone();
             recognized = true;
         }
-        return recognized;
+        if (!recognized) throw new InvalidDataException("No supported preferences found.");
+        return Decode(fields);
     }
 
     // Explicit allowlist, independent of future additions to the on-disk profile.
@@ -147,18 +128,6 @@ public sealed class JsonProfileSettingsStore(string profileDirectory) : IProfile
         [nameof(value.DesktopNavigation)] = value.DesktopNavigation.ToString(),
         [nameof(value.HomeLayout)] = value.HomeLayout.ToString(),
         [nameof(value.DetailsLayout)] = value.DetailsLayout.ToString(),
-        [nameof(value.Ambient)] = new JsonObject
-        {
-            [nameof(value.Ambient.Enabled)] = value.Ambient.Enabled,
-            [nameof(value.Ambient.Intensity)] = value.Ambient.Intensity,
-            [nameof(value.Ambient.Motion)] = value.Ambient.Motion,
-            [nameof(value.Ambient.Player)] = value.Ambient.Player,
-            [nameof(value.Ambient.Home)] = value.Ambient.Home,
-            [nameof(value.Ambient.Details)] = value.Ambient.Details,
-            [nameof(value.Ambient.Streams)] = value.Ambient.Streams,
-            [nameof(value.Ambient.Browse)] = value.Ambient.Browse,
-            [nameof(value.Ambient.Other)] = value.Ambient.Other
-        },
         [nameof(value.Amoled)] = value.Amoled,
         [nameof(value.RecentSearchesEnabled)] = value.RecentSearchesEnabled,
         [nameof(value.PreferredAudioLanguage)] = value.PreferredAudioLanguage,

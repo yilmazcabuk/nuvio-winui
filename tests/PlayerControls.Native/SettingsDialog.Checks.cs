@@ -41,8 +41,7 @@ public sealed partial class SettingsDialog
             await CheckCommitAsync();
             await CheckDialog(false);
             Check(profile.Settings.Current is { ColorTheme: ProfileTheme.Ocean, StartFullscreen: true, RecentSearchesEnabled: true,
-                HomeLayout: HomeLayout.Compact, DetailsLayout: DetailsLayout.Cinematic,
-                Ambient: { Enabled: true, Intensity: 38, Motion: false, Streams: false, Player: true } } && savedIcon == WindowIcon.Emerald,
+                HomeLayout: HomeLayout.Compact, DetailsLayout: DetailsLayout.Cinematic } && savedIcon == WindowIcon.Emerald,
                 "Explicit Save keeps the edits from before the previews");
             await CheckDialog(true);
             Check(profile.Settings.Current == new ProfileSettings() && savedIcon == WindowIcon.Emerald, "Apply defaults resets only the profile, keeping the device icon");
@@ -359,30 +358,6 @@ public sealed partial class SettingsDialog
                         ReferenceEquals(activePage.Background, App.Current.Resources["Accent"]) &&
                         ReferenceEquals(activePage.Foreground, App.Current.Resources["AccentForeground"]),
                         "The Settings rail encloses the section buttons and highlights the current page in the profile accent");
-                    Check(dialog.AmbientLayout.ColumnDefinitions.Count == 2 && dialog.AmbientSections.ColumnDefinitions.Count == 2,
-                        "Wide Appearance pairs the live ambient preview with its controls");
-                    dialog.Search(dialog.IntensityLabel.Text);
-                    dialog.SubmitSearch();
-                    Check(OnlyPage(dialog, dialog.AppearancePage) && dialog.AmbientIntensity.FocusState != FocusState.Unfocused &&
-                          dialog.AppearanceCard.Visibility == Visibility.Collapsed,
-                        "Searching for ambient intensity focuses its slider");
-                    dialog.AmbientIntensity.Value = 38;
-                    dialog.AmbientMotion.IsOn = false;
-                    dialog.AmbientStreams.IsOn = false;
-                    Check(Math.Abs(dialog.AmbientPreview.Opacity - .38) < .001 && !dialog.AmbientPreview.IsDrifting &&
-                          profile.Settings.Current.Ambient == new AmbientSettings(),
-                        "Ambient preview follows intensity and motion without writing to the profile");
-                    dialog.AmbientEnabled.IsOn = false;
-                    Check(dialog.AmbientPreview.Visibility == Visibility.Collapsed && !dialog.AmbientIntensity.IsEnabled &&
-                        !dialog.AmbientPlayer.IsEnabled && !dialog.AmbientMotion.IsEnabled,
-                        "Switching off ambient mode hides the light and disables its dependent settings");
-                    dialog.AmbientEnabled.IsOn = true;
-                    dialog.Search($"{dialog.AmbientLabel.Text} {dialog.AmbientStreamsLabel.Text}");
-                    dialog.SubmitSearch();
-                    Check(dialog.AmbientStreams.FocusState != FocusState.Unfocused && dialog.AmbientPlayer.IsOn &&
-                        !dialog.AmbientStreams.IsOn && dialog.AmbientIntensity.Value == 38,
-                        "Ambient search finds a section switch and retains the previous intensity and section choices");
-                    dialog.Search("");
                     Invoke(dialog.ThemePicker);
                     await Task.Delay(200);
                     Check(dialog.ThemeCards.Visibility == Visibility.Visible && dialog.ThemeCards.Children.Count == 12 &&
@@ -576,9 +551,6 @@ public sealed partial class SettingsDialog
                     Check(dialog.currentSection == connections && dialog.SectionPicker.SelectedItem == connections.Content,
                         "A queued pick does not override a newer page selection");
                     await SelectPage(dialog, nameof(AppearanceSection), dialog.AppearancePage, dialog.navigation.Current);
-                    Check(dialog.AmbientLayout.ColumnDefinitions.Count == 1 && dialog.AmbientSections.ColumnDefinitions.Count == 1 &&
-                        dialog.AmbientFrame.ActualWidth > 0 && dialog.AmbientIntensity.Value == 38,
-                        "Compact Appearance stacks the ambient controls and keeps the edited intensity");
                     await SelectPage(dialog, nameof(ConnectionsSection), dialog.ConnectionsPage, dialog.Provider);
                     Check(dialog.Plugins.Visibility == Visibility.Visible && dialog.Servers.Visibility == Visibility.Visible,
                         "Compact Connections navigation keeps all source actions available");
@@ -608,7 +580,6 @@ public sealed partial class SettingsDialog
                     dialog.FileActions.Visibility == Visibility.Collapsed,
                     "Reset from filtered Settings clears the query and keeps unavailable actions hidden");
                 Check(dialog.PrimaryButtonText == UiStrings.Current[LabelKey.SettingsApplyDefaults] &&
-                    dialog.Draft().Ambient == new AmbientSettings() &&
                     dialog.SaveHint.Text.Contains(dialog.AppearanceSection.Text) &&
                     dialog.SaveHint.Text.Contains(dialog.PlaybackSection.Text) &&
                     dialog.SaveHint.Text.Contains(dialog.PrivacySection.Text),

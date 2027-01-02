@@ -734,11 +734,4 @@
   <data name="WindowsUpdates" xml:space="preserve"><value>اپ ڈیٹس</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>اپ ڈیٹ چینل اور خودکار جانچ</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>ڈیسک ٹاپ اور اسٹارٹ مینیو</value></data>
-  <data name="AmbientMode" xml:space="preserve"><value>محیطی روشنی</value></data>
-  <data name="AmbientIntensity" xml:space="preserve"><value>شدت</value></data>
-  <data name="AmbientGentleMotion" xml:space="preserve"><value>ہلکی حرکت</value></data>
-  <data name="AmbientApplyTo" xml:space="preserve"><value>یہاں لاگو کریں</value></data>
-  <data name="AmbientPlayer" xml:space="preserve"><value>پلیئر</value></data>
-  <data name="AmbientBrowse" xml:space="preserve"><value>دریافت اور لائبریری</value></data>
-  <data name="AmbientOther" xml:space="preserve"><value>مینوز اور پروفائلز</value></data>
 </root>

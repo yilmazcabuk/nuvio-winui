@@ -20,7 +20,6 @@ public sealed partial class FlyleafPlayer
             {
                 output?.Dispose();
                 output = next;
-                ambient = null;
                 if (!closing) OutputChanged?.Invoke();
             }
         }, 0);
@@ -44,7 +43,6 @@ public sealed partial class FlyleafPlayer
         {
             if (closing || layout == next) return;
             layout = next;
-            ambient = null;
         }
         Post(player =>
         {

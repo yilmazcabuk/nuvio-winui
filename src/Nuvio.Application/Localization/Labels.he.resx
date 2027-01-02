@@ -736,11 +736,4 @@
   <data name="WindowsUpdates" xml:space="preserve"><value>עדכונים</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>ערוץ עדכון ובדיקות אוטומטיות</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>שולחן העבודה ותפריט התחל</value></data>
-  <data name="AmbientMode" xml:space="preserve"><value>תאורת אווירה</value></data>
-  <data name="AmbientIntensity" xml:space="preserve"><value>עוצמה</value></data>
-  <data name="AmbientGentleMotion" xml:space="preserve"><value>תנועה עדינה</value></data>
-  <data name="AmbientApplyTo" xml:space="preserve"><value>החלה על</value></data>
-  <data name="AmbientPlayer" xml:space="preserve"><value>נגן</value></data>
-  <data name="AmbientBrowse" xml:space="preserve"><value>גילוי וספרייה</value></data>
-  <data name="AmbientOther" xml:space="preserve"><value>תפריטים ופרופילים</value></data>
 </root>

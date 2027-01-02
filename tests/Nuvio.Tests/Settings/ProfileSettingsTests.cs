@@ -76,8 +76,6 @@ public sealed class ProfileSettingsTests : IDisposable
     [InlineData("not json")]
     [InlineData("""{"Version":2,"Settings":{}}""")]
     [InlineData("""{"Version":1,"Settings":{"RotationSeconds":-1}}""")]
-    [InlineData("""{"Version":1,"Settings":{"Ambient":null}}""")]
-    [InlineData("""{"Version":1,"Settings":{"Ambient":{"Intensity":101}}}""")]
     [InlineData("""{"Version":1,"Settings":{"Filter":"invalid"}}""")]
     [InlineData("""{"Version":1,"Settings":{"Sort":42}}""")]
     public async Task InvalidFilesAreNotSilentlyOverwritten(string text)

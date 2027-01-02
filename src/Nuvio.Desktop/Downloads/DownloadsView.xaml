@@ -2,7 +2,6 @@
     x:Class="Nuvio.Desktop.Downloads.DownloadsView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:art="using:Nuvio.Desktop.Artwork"
     xmlns:loc="using:Nuvio.Desktop.Localization"
     xmlns:desktop="using:Nuvio.Desktop"
     Style="{StaticResource NuvioPage}"
@@ -35,7 +34,6 @@
         </DataTemplate>
     </UserControl.Resources>
     <Grid RowDefinitions="Auto,Auto,*" Padding="{StaticResource PagePadding}">
-        <art:ArtworkGlow Area="Browse" Grid.RowSpan="3" Margin="{StaticResource PageAmbientMargin}"/>
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceS}" SizeChanged="FitHeader">
             <desktop:PageHeader x:Name="Header" Title="{loc:Label Key=ComposeSettingsRootDownloadsTitle}"/>
             <Border Grid.Column="1" Style="{StaticResource SplitControlGroup}">

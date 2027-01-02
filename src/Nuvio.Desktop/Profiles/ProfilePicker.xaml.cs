@@ -22,7 +22,6 @@ public sealed partial class ProfilePicker : UserControl, IBackTarget
     {
         model = new ProfilePickerViewModel(accounts, session, profiles, selected, signOut, profilesChanged);
         InitializeComponent();
-        Loaded += (_, _) => ProfileGlow.Follow(Backdrop);
         DataContext = model;
         model.PropertyChanged += (_, _) => BackChanged?.Invoke();
         SetAccent(model.DefaultColor);

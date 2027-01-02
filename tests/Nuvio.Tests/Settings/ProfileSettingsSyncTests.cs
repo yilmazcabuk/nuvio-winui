@@ -108,27 +108,6 @@ public sealed class ProfileSettingsSyncTests : IDisposable
     }
 
     [Fact]
-    public async Task OfflineAmbientEditsMergePerControlAndCanBeReset()
-    {
-        var first = Open();
-        var second = Open("b");
-        await first.SaveAsync(new() { Ambient = new(Intensity: 100, Motion: false, Home: false, Streams: false) });
-        await second.SaveAsync(new() { Ambient = new(Enabled: false, Player: false, Details: false, Browse: false, Other: false) });
-        await first.SyncAsync();
-        var restarted = Open("b");
-        Assert.True(await restarted.SyncAsync());
-        Assert.True(await first.SyncAsync());
-        Assert.Equal(new AmbientSettings(Enabled: false, Intensity: 100, Motion: false, Player: false, Home: false,
-            Details: false, Streams: false, Browse: false, Other: false), first.Current.Ambient);
-        Assert.Equal(first.Current, restarted.Current);
-
-        await first.SaveAsync(new());
-        await Open().SyncAsync();
-        Assert.True(await restarted.SyncAsync());
-        Assert.Equal(new AmbientSettings(), restarted.Current.Ambient);
-    }
-
-    [Fact]
     public async Task OfflineHomeAndDetailsLayoutEditsMergeIndependentlyAndCanBeReset()
     {
         var first = Open();
@@ -167,21 +146,19 @@ public sealed class ProfileSettingsSyncTests : IDisposable
         Assert.False(restarted.HasPendingChanges);
     }
 
-    [Theory]
-    [InlineData("""{"StartFullscreen":true}""", true)]
-    [InlineData("""{"StartFullscreen":true,"Ambient":{"Player":false}}""", false)]
-    public async Task OlderAllFieldsMarkerDoesNotOverwriteNewerRemotePreferences(string saved, bool player)
+    [Fact]
+    public async Task OlderAllFieldsMarkerDoesNotOverwriteNewerRemotePreferences()
     {
         var folder = root.CreateSubdirectory("a");
         await File.WriteAllTextAsync(Path.Combine(folder.FullName, "settings.json"),
-            $$"""{"Version":1,"Settings":{{saved}},"Pending":"All"}""");
+            """{"Version":1,"Settings":{"StartFullscreen":true},"Pending":"All"}""");
         var remote = new ProfileSettings(PreferredAudioLanguage: "tr", PreferredSubtitleLanguage: "zh-TW",
             SecondaryAudioLanguage: "ja", SecondarySubtitleLanguage: "en",
-            HomeLayout: HomeLayout.Compact, DetailsLayout: DetailsLayout.Cinematic) { Ambient = new(Intensity: 32, Other: false) };
+            HomeLayout: HomeLayout.Compact, DetailsLayout: DetailsLayout.Cinematic);
         server.Saved = remote;
         var client = Open();
         await client.SyncAsync();
-        Assert.Equal(remote with { StartFullscreen = true, Ambient = remote.Ambient with { Player = player } }, server.Saved);
+        Assert.Equal(remote with { StartFullscreen = true }, server.Saved);
         Assert.Equal(server.Saved, client.Current);
     }
 

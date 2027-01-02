@@ -736,11 +736,4 @@
   <data name="WindowsUpdates" xml:space="preserve"><value>Aggiornamenti</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>Canale di aggiornamento e controlli automatici</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>Desktop e menu Start</value></data>
-  <data name="AmbientMode" xml:space="preserve"><value>Luce ambientale</value></data>
-  <data name="AmbientIntensity" xml:space="preserve"><value>Intensità</value></data>
-  <data name="AmbientGentleMotion" xml:space="preserve"><value>Movimento delicato</value></data>
-  <data name="AmbientApplyTo" xml:space="preserve"><value>Applica a</value></data>
-  <data name="AmbientPlayer" xml:space="preserve"><value>Lettore</value></data>
-  <data name="AmbientBrowse" xml:space="preserve"><value>Esplora e Libreria</value></data>
-  <data name="AmbientOther" xml:space="preserve"><value>Menu e profili</value></data>
 </root>

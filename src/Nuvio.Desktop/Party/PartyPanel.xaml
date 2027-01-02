@@ -22,7 +22,6 @@
         </Style>
     </UserControl.Resources>
     <Grid RowDefinitions="Auto,*,Auto">
-        <art:ArtworkGlow x:Name="RoomGlow" Area="Other" Grid.RowSpan="3"/>
         <StackPanel Spacing="8">
             <TextBlock x:Name="Heading" Text="{loc:Label Key=PartyTitle}" Style="{StaticResource DialogHeading}" Margin="0,0,0,12"/>
             <TextBlock x:Name="Notice" Style="{StaticResource BodyText}" Visibility="Collapsed"

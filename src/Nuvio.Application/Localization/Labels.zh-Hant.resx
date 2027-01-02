@@ -734,11 +734,4 @@
   <data name="WindowsUpdates" xml:space="preserve"><value>更新</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>更新頻道和自動檢查</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>桌面和開始功能表</value></data>
-  <data name="AmbientMode" xml:space="preserve"><value>環境光模式</value></data>
-  <data name="AmbientIntensity" xml:space="preserve"><value>強度</value></data>
-  <data name="AmbientGentleMotion" xml:space="preserve"><value>柔和動態效果</value></data>
-  <data name="AmbientApplyTo" xml:space="preserve"><value>套用範圍</value></data>
-  <data name="AmbientPlayer" xml:space="preserve"><value>播放器</value></data>
-  <data name="AmbientBrowse" xml:space="preserve"><value>探索和媒體庫</value></data>
-  <data name="AmbientOther" xml:space="preserve"><value>選單和個人檔案</value></data>
 </root>

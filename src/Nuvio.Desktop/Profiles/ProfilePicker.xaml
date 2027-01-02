@@ -33,8 +33,7 @@
                 </VisualState>
             </VisualStateGroup>
         </VisualStateManager.VisualStateGroups>
-        <Rectangle IsHitTestVisible="False" Visibility="{Binding Visibility, ElementName=ProfileGlow}"
-                   Opacity="{Binding Opacity, ElementName=ProfileGlow}">
+        <Rectangle IsHitTestVisible="False">
             <Rectangle.Fill>
                 <RadialGradientBrush Center="0.16,0.18" GradientOrigin="0.16,0.18" RadiusX="0.43" RadiusY="0.73">
                     <GradientStop x:Name="Accent" Color="#591E88E5" Offset="0"/>
@@ -42,8 +41,7 @@
                 </RadialGradientBrush>
             </Rectangle.Fill>
         </Rectangle>
-        <Rectangle IsHitTestVisible="False" Visibility="{Binding Visibility, ElementName=ProfileGlow}"
-                   Opacity="{Binding Opacity, ElementName=ProfileGlow}">
+        <Rectangle IsHitTestVisible="False">
             <Rectangle.Fill>
                 <RadialGradientBrush Center="0.90,0.12" GradientOrigin="0.90,0.12" RadiusX="0.34" RadiusY="0.55">
                     <GradientStop x:Name="Highlight" Color="#241E88E5" Offset="0"/>
@@ -52,7 +50,6 @@
             </Rectangle.Fill>
         </Rectangle>
         <art:CoverImage x:Name="Backdrop" DecodeWidth="1600" Opacity="0.72"/>
-        <art:ArtworkGlow x:Name="ProfileGlow" Area="Other"/>
         <Border Background="{StaticResource BackdropScrim}" IsHitTestVisible="False"/>
         <ScrollViewer x:Name="Chooser" VerticalAlignment="Center" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
                       VerticalContentAlignment="Center" HorizontalContentAlignment="Center"

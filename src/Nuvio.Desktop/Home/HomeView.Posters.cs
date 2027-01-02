@@ -6,7 +6,6 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
-using Nuvio.Desktop.Artwork;
 using Nuvio.Desktop.Settings;
 using Nuvio.Domain.Settings;
 
@@ -54,34 +53,22 @@ public sealed partial class HomeView
         };
     }
 
-    private void FitPosterFocus(UIElement sender, GettingFocusEventArgs args)
+    private static void FitPosterFocus(UIElement sender, GettingFocusEventArgs args)
     {
         // The default focus target includes the caption and the gap to the next poster.
         // Let WinUI draw its indicator on the rounded artwork in poster templates.
         if (args.NewFocusedElement is GridViewItem { ContentTemplateRoot: FrameworkElement content } item &&
             VisualTreeHelper.GetChildrenCount(item) > 0 && VisualTreeHelper.GetChild(item, 0) is ListViewItemPresenter presenter)
-        {
             Control.SetIsTemplateFocusTarget(presenter, content.FindName("HoverTint") is null);
-            HighlightPoster(content);
-        }
-        else if (active == HomeTab) ShelfGlow.Follow(null);
     }
 
     private void EnterPoster(object sender, PointerRoutedEventArgs args)
     {
-        HighlightPoster((FrameworkElement)sender);
         if (args.Pointer.PointerDeviceType != PointerDeviceType.Touch) SetPosterHover((FrameworkElement)sender, true);
-    }
-
-    private void HighlightPoster(FrameworkElement poster)
-    {
-        if (!covered && poster.FindName("PosterArt") is CoverImage image)
-            (active == HomeTab ? ShelfGlow : BrowseGlow).Follow(image);
     }
 
     private void LeavePoster(object sender, PointerRoutedEventArgs args)
     {
-        if (active == HomeTab) ShelfGlow.Follow(null);
         if (args.Pointer.PointerDeviceType != PointerDeviceType.Touch) SetPosterHover((FrameworkElement)sender, false);
     }
 

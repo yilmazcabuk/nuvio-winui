@@ -734,11 +734,4 @@
   <data name="WindowsUpdates" xml:space="preserve"><value>Updates</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>Updatekanaal en automatische controles</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>Bureaublad en startmenu</value></data>
-  <data name="AmbientMode" xml:space="preserve"><value>Sfeerverlichting</value></data>
-  <data name="AmbientIntensity" xml:space="preserve"><value>Intensiteit</value></data>
-  <data name="AmbientGentleMotion" xml:space="preserve"><value>Rustige beweging</value></data>
-  <data name="AmbientApplyTo" xml:space="preserve"><value>Toepassen op</value></data>
-  <data name="AmbientPlayer" xml:space="preserve"><value>Speler</value></data>
-  <data name="AmbientBrowse" xml:space="preserve"><value>Ontdekken en bibliotheek</value></data>
-  <data name="AmbientOther" xml:space="preserve"><value>Menu’s en profielen</value></data>
 </root>

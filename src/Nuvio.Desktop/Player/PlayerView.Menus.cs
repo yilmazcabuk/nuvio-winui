@@ -282,13 +282,6 @@ public sealed partial class PlayerView
         AddCompactVolume();
         if (_controls is Nuvio.Application.Player.IVideoAdjustments profileVideo) ShowBrightness(profileVideo);
         Label(UiStrings.Current[LabelKey.WindowsCurrentVideoOnly], true);
-        if (_player is Nuvio.Application.Player.IVideoAmbientSource)
-            Option(UiStrings.Current[LabelKey.AmbientMode], AmbientEnabled, value =>
-            {
-                AmbientOverride = value;
-                _nextAmbient = 0;
-                RefreshAmbient(_player.Snapshot, Environment.TickCount64);
-            });
         Row(UiStrings.Current[_crop ? LabelKey.WindowsFitVideo : LabelKey.WindowsFillScreen],
             () => Complete(() => ToggleFit(this, args)));
         if (Fullscreen.Visibility == Visibility.Collapsed)

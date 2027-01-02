@@ -734,11 +734,4 @@
   <data name="WindowsUpdates" xml:space="preserve"><value>Oppdateringer</value></data>
   <data name="WindowsUpdatesHint" xml:space="preserve"><value>Oppdateringskanal og automatiske søk etter oppdateringer</value></data>
   <data name="WindowsShortcutTargets" xml:space="preserve"><value>Skrivebord og Start-meny</value></data>
-  <data name="AmbientMode" xml:space="preserve"><value>Omgivelseslys</value></data>
-  <data name="AmbientIntensity" xml:space="preserve"><value>Intensitet</value></data>
-  <data name="AmbientGentleMotion" xml:space="preserve"><value>Rolig bevegelse</value></data>
-  <data name="AmbientApplyTo" xml:space="preserve"><value>Bruk på</value></data>
-  <data name="AmbientPlayer" xml:space="preserve"><value>Spiller</value></data>
-  <data name="AmbientBrowse" xml:space="preserve"><value>Utforsk og bibliotek</value></data>
-  <data name="AmbientOther" xml:space="preserve"><value>Menyer og profiler</value></data>
 </root>

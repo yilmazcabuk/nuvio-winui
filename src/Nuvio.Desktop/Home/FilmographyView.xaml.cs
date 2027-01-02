@@ -42,7 +42,7 @@ public sealed partial class FilmographyView : UserControl, IBackTarget, ITitleBa
         this.identities = identities;
         this.person = person;
         Accent = accent;
-        if (accent.HasValue) Glow.SetArtwork(new(accent.Value, 0x785EB4));
+        Glow.Background = ArtworkGlow.LightBrush(.08, 0, .88, .64, accent ?? 0x785EB4, 76);
         Identity.DataContext = person;
         UpdateContext();
         person.PropertyChanged += PersonChanged;

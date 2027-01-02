@@ -21,7 +21,7 @@
             <ContentControl Style="{StaticResource WelcomeScene}" Background="{StaticResource WelcomeCaptionShade}"/>
             <Border Background="{StaticResource SignInEdge}" Visibility="{Binding Visibility, ElementName=SignInGlow}"/>
         </Grid>
-        <art:ArtworkGlow x:Name="SignInGlow" Area="Other" Grid.ColumnSpan="2"/>
+        <art:ArtworkGlow x:Name="SignInGlow" Grid.ColumnSpan="2"/>
         <Grid Padding="{Binding Inset, Source={StaticResource TitleBarLayout}}" RowDefinitions="Auto,*"
               Visibility="{Binding Visibility, ElementName=BrandBox}">
             <Image FlowDirection="LeftToRight" Source="ms-appx:///Assets/Wordmark.png" Height="44" Margin="48,36"

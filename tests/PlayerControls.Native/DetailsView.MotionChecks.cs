@@ -183,7 +183,7 @@ public sealed partial class DetailsView
         try
         {
             Supplement.Visibility = Visibility.Visible;
-            var fallback = SceneGlow.Palette;
+            var fallback = ((RadialGradientBrush)PrimaryGlow.Background).GradientStops[0].Color;
             var artwork = title with
             {
                 Logo = new Uri(Path.Combine(assets, "Wordmark.png")).AbsoluteUri,
@@ -200,10 +200,10 @@ public sealed partial class DetailsView
             check(TitleArtwork.Picture != null && TitleArtwork.ActualHeight > 0 && TitleArtwork.Opacity == (contrast ? 0 : 1) &&
                 Heading.Text == title.Name && Heading.Opacity == (contrast ? 1 : 0) && Math.Abs(PlayTop() - top) < 1,
                 "A decoded logo preserves the heading and playback position");
-            bool Tinted() => SceneGlow.Palette is { } colors && colors != fallback && colors == BackdropPalette;
+            bool Tinted() => ((RadialGradientBrush)PrimaryGlow.Background).GradientStops[0].Color != fallback;
             for (var i = 0; i < 100 && !Tinted(); i++) await Task.Delay(25);
-            check(Tinted() && SceneGlow.Children.Count > 0,
-                "The backdrop replaces the default Details glow with both artwork colors");
+            check(Tinted() && SecondaryGlow.Background is RadialGradientBrush,
+                "The backdrop replaces the default information gradient with artwork colors");
             Width = 400;
             Height = 390;
             UpdateLayout();

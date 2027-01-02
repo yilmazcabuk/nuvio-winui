@@ -103,7 +103,7 @@
     </UserControl.Resources>
     <Grid Margin="{Binding BackdropMargin, Source={StaticResource TitleBarLayout}}">
         <art:CoverImage x:Name="Backdrop" Obscure="True" Opacity=".36"/>
-        <art:ArtworkGlow x:Name="ArtworkLight" Area="Streams"/>
+        <Border x:Name="ArtworkLight" IsHitTestVisible="False"/>
         <Border IsHitTestVisible="False">
             <Border.Background>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,0.75">
