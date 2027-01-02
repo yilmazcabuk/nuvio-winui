@@ -31,6 +31,8 @@ public sealed partial class PlayerView : UserControl, IBackTarget
     private readonly TranslateTransform _seekPoint = new();
     private readonly TranslateTransform _seekBubble = new() { Y = -31 };
     private readonly TranslateTransform _volumePoint = new();
+    private readonly SolidColorBrush _controlSurface = (SolidColorBrush)App.Current.Resources["PlayerControlsSurface"];
+    private readonly long _contrastToken;
     private bool _crop;
     private bool _idle;
     private bool _detached;
@@ -78,6 +80,8 @@ public sealed partial class PlayerView : UserControl, IBackTarget
         _window = window;
         _alignment = alignment;
         InitializeComponent();
+        _contrastToken = _controlSurface.RegisterPropertyChangedCallback(SolidColorBrush.ColorProperty, (_, _) => ApplyContrastLayout());
+        ApplyContrastLayout();
         UpdateSeekControls(player.Snapshot.CanSeek);
         Video.Attach(player);
         if (window != null)
@@ -121,6 +125,7 @@ public sealed partial class PlayerView : UserControl, IBackTarget
         CloseMenu();
         if (_activation != null) _activation.InputActivationChanged -= ActivationChanged;
         _system.AnimationsEnabledChanged -= AnimationsChanged;
+        _controlSurface.UnregisterPropertyChangedCallback(SolidColorBrush.ColorProperty, _contrastToken);
         if (_window != null) _window.Changed -= WindowChanged;
         if (_compact) RestorePresenter();
         CloseParty();
@@ -426,7 +431,8 @@ public sealed partial class PlayerView : UserControl, IBackTarget
         {
             double x = SeekTrack.ActualWidth * (chapter.Start / duration);
             if (x < last + 6 || x > SeekTrack.ActualWidth - 6) continue;
-            var mark = new Border { Width = 2, Height = ChapterMarks.Height, Background = Screen.Background };
+            var mark = new Border { Width = 2, Height = ChapterMarks.Height,
+                Background = _controlSurface.Color.A == 0 ? Screen.Background : _controlSurface };
             Canvas.SetLeft(mark, x - 1);
             ChapterMarks.Children.Add(mark);
             last = x;

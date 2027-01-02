@@ -20,7 +20,7 @@ public sealed partial class PlayerView
     private PlayerStreamLoader? _loadStreams;
     private Action<bool, StreamPlan>? _playStream;
     private CancellationTokenSource? _operation;
-    private Button? _returnTo;
+    private Control? _returnTo;
     private Storyboard? _panelAnimation;
     private const string ResolutionName = "RTX Super Resolution";
     private ToggleSwitch? _resolution;
@@ -78,7 +78,8 @@ public sealed partial class PlayerView
         CancelHold();
         ClearPreview();
         bool opening = !MenuOpen;
-        if (opening) _returnTo = from is Button { FocusState: FocusState.Keyboard } focused ? focused : null;
+        if (opening) _returnTo = from is Control { FocusState: FocusState.Keyboard } focused && focused != this
+            ? focused : null;
         Reveal();
         ClearMenu();
         PanelCard.Visibility = VisibleWhen(subtitles == null);
@@ -113,7 +114,8 @@ public sealed partial class PlayerView
         if (_detached) return;
         Reveal();
         if (Recovery.Visibility == Visibility.Visible) FocusRecovery();
-        else if (_returnTo?.Focus(FocusState.Keyboard) != true) Focus(FocusState.Programmatic);
+        else if (_returnTo is not { IsLoaded: true, IsEnabled: true, Visibility: Visibility.Visible } control ||
+                 !control.Focus(FocusState.Keyboard)) Focus(FocusState.Programmatic);
         _returnTo = null;
     }
 
@@ -360,6 +362,7 @@ public sealed partial class PlayerView
         }) : Row(UiStrings.Current[LabelKey.WindowsAnotherProvider], () => Complete(_changeSource));
         var list = new StackPanel { Spacing = 4 };
         var status = Label("");
+        AutomationProperties.SetLiveSetting(status, AutomationLiveSetting.Polite);
         Row(UiStrings.Current[LabelKey.ComposePlayerReload], () => LoadStreams(next, status, list, results, action, refresh: true));
         PanelRows.Children.Add(list);
         LoadStreams(next, status, list, results, action, refresh: false);
@@ -380,6 +383,11 @@ public sealed partial class PlayerView
             if (next) action.IsEnabled = items.Count != 0;
             Show(status, items.Count == 0);
             status.Text = items.Count == 0 ? UiStrings.Current[LabelKey.ComposePlayerNoStreamsFound] : "";
+            if (items.Count == 0) FormFeedback.Announce(status);
+            else if (refresh)
+                FrameworkElementAutomationPeer.CreatePeerForElement(PanelTitle)?.RaiseNotificationEvent(
+                    AutomationNotificationKind.ActionCompleted, AutomationNotificationProcessing.MostRecent,
+                    $"{UiStrings.Current[LabelKey.ComposePlayerSources]} · {items.Count}", "Nuvio.Streams");
             var change = results.Update(items);
             if (change == MenuChange.None) return;
             if (change == MenuChange.Replace) list.Children.Clear();
@@ -396,7 +404,10 @@ public sealed partial class PlayerView
         {
             // The provider error can include credentials or a private URL.
             if (!request.IsCancellationRequested && !_detached)
+            {
                 status.Text = UiStrings.Current[LabelKey.WindowsStreamLoadFailed];
+                FormFeedback.Announce(status);
+            }
         }
         finally
         {

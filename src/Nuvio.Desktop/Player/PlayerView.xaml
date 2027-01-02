@@ -42,7 +42,8 @@
                     <GradientStop Offset="1" Color="#18000000"/>
                 </LinearGradientBrush>
             </Grid.Background>
-            <StackPanel Margin="32,16" VerticalAlignment="Center" Spacing="8">
+            <StackPanel x:Name="PauseIdentity" Margin="32,16" VerticalAlignment="Center" HorizontalAlignment="Left"
+                        Background="{StaticResource PlayerControlsSurface}" CornerRadius="14" Spacing="8">
                 <TextBlock Text="{loc:Label Key=ComposePlayerYoureWatching}" FontFamily="{StaticResource BodyFace}" FontSize="18"/>
                 <TextBlock x:Name="PauseTitle" FontFamily="{StaticResource DisplayFace}" FontSize="32"
                            TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxLines="3"/>
@@ -59,7 +60,7 @@
                 <TextBlock x:Name="PrimaryCaption" Style="{StaticResource Caption}" Foreground="White"/>
             </Border>
         </StackPanel>
-        <Border x:Name="Guide" Background="#AA000000" HorizontalAlignment="Left" VerticalAlignment="Top"
+        <Border x:Name="Guide" Background="{StaticResource ArtworkCaption}" HorizontalAlignment="Left" VerticalAlignment="Top"
                 BorderThickness="4,0,0,0" BorderBrush="{StaticResource PlayerInk}" Padding="14,8" Margin="24,84,24,0"
                 IsHitTestVisible="False" Visibility="Collapsed">
             <TextBlock x:Name="GuideLabel" TextWrapping="Wrap" FontFamily="{StaticResource StrongFace}"
@@ -95,7 +96,8 @@
                         </Canvas>
                     </Viewbox>
                 </Button>
-                <StackPanel x:Name="Identity" Grid.Column="1" Margin="14,0" VerticalAlignment="Center" IsHitTestVisible="False">
+                <StackPanel x:Name="Identity" Grid.Column="1" Margin="14,0" VerticalAlignment="Center" HorizontalAlignment="Left"
+                            Background="{StaticResource PlayerControlsSurface}" CornerRadius="14" IsHitTestVisible="False">
                     <TextBlock x:Name="MediaTitle" FontFamily="{StaticResource DisplayFace}" FontWeight="Bold" FontSize="22"
                                TextTrimming="CharacterEllipsis" MaxLines="1"/>
                     <TextBlock x:Name="EpisodeCode" FontFamily="{StaticResource StrongFace}" FontSize="14"
@@ -223,9 +225,9 @@
                             <Grid x:Name="VolumeTrack" Width="100" Margin="0,0,14,0" FlowDirection="LeftToRight" VerticalAlignment="Center">
                                 <Border x:Name="VolumeOutline" CornerRadius="16" BorderBrush="{StaticResource PlayerInk}" BorderThickness="2"
                                         Visibility="Collapsed" IsHitTestVisible="False"/>
-                                <Border CornerRadius="3" Height="4" Background="{StaticResource PlayerTrack}"/>
+                                <Border x:Name="VolumeRail" CornerRadius="3" Height="4" Background="{StaticResource PlayerTrack}"/>
                                 <Border x:Name="VolumeFill" CornerRadius="3" Height="4" Background="{StaticResource Accent}" HorizontalAlignment="Left"/>
-                                <Border Height="4" CornerRadius="3">
+                                <Border x:Name="VolumeBoostTint" Height="4" CornerRadius="3">
                                     <Border.Background>
                                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
                                             <GradientStop Offset="0.667" Color="#00E0BD55"/>

@@ -299,19 +299,20 @@ public sealed partial class PlayerView
         }
         if (repeat && key is not (VirtualKey.Left or VirtualKey.Right or VirtualKey.Up or VirtualKey.Down))
             return false;
+        // Shortcuts can start on a slider or another button, even when the toolbar
+        // command for this panel is in overflow. Keep the original keyboard position.
+        object ShortcutOrigin() => FocusManager.GetFocusedElement(XamlRoot) ?? this;
         switch (key)
         {
             case VirtualKey.F:
             case VirtualKey.F11:
             case VirtualKey.GamepadY: ToggleFullscreen(); break;
             case VirtualKey.P: ToggleCompact(); break;
-            case VirtualKey.I: ShowPlaybackInfo(PlayerSettings); break;
-            case VirtualKey.C when _controls != null: ShowSubtitles(Subtitles, new()); break;
-            case VirtualKey.A when _controls != null: ShowAudio(Audio, new()); break;
-            case VirtualKey.GamepadX when _controls != null: ShowSubtitles(Subtitles, new()); break;
-            case VirtualKey.GamepadView when _controls != null: ShowAudio(Audio, new()); break;
+            case VirtualKey.I: ShowPlaybackInfo(ShortcutOrigin()); break;
+            case VirtualKey.C or VirtualKey.GamepadX when _controls != null: ShowSubtitles(ShortcutOrigin(), new()); break;
+            case VirtualKey.A or VirtualKey.GamepadView when _controls != null: ShowAudio(ShortcutOrigin(), new()); break;
             case VirtualKey.Home when focus is PlayerFocus.Surface or PlayerFocus.Timeline: SeekTo(0); break;
-            case VirtualKey.GamepadMenu: ShowSettings(PlayerSettings, new RoutedEventArgs()); break;
+            case VirtualKey.GamepadMenu: ShowSettings(ShortcutOrigin(), new RoutedEventArgs()); break;
             case VirtualKey.GamepadA when focus == PlayerFocus.Surface:
             case VirtualKey.K: TogglePlayback(); break;
             case VirtualKey.J:

@@ -32,7 +32,6 @@ public sealed partial class PlayerView
         Overlay(StallActions, 140, 100);
         foreach (var rail in new[] { Played, SeekRail })
         {
-            rail.CenterPoint = new(0, 2, 0);
             rail.ScaleTransition = enabled ? new Vector3Transition { Duration = TimeSpan.FromMilliseconds(120) } : null;
         }
         Overlay(SkipPrompt, 300, 300, "Scale", new(.8f, .8f, 1), Vector3.One, 300);

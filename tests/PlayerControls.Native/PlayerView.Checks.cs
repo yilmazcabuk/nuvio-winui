@@ -7,8 +7,10 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Nuvio.Application.Localization;
 using Nuvio.Application.Player.Controls;
+using Nuvio.Desktop.Settings;
 using Nuvio.Domain.Streams;
 using global::Windows.System;
+using global::Windows.UI.ViewManagement;
 
 namespace Nuvio.Desktop.Player;
 
@@ -70,6 +72,24 @@ public sealed partial class PlayerView
         }
 
         RenderFrame(Environment.TickCount64);
+        foreach (var light in new[] { true, false })
+        {
+            ProfileAppearance.ApplyContrast(role => (role is UIElementType.Window or UIElementType.HighlightText) == light
+                ? Microsoft.UI.Colors.White : Microsoft.UI.Colors.Black);
+            UpdateLayout();
+            Check(SeekRail.Height == 2 && Played.Height == 6 && ChapterMarks.Height == Played.Height &&
+                VolumeRail.Height == 2 && VolumeFill.Height == 6 && VolumeBoostTint.Visibility == Visibility.Collapsed &&
+                Identity.Background == Footer.Background && PauseIdentity.Background == Footer.Background &&
+                Identity.Padding.Left > 0 && EpisodeCode.Opacity == 1 &&
+                ((SolidColorBrush)SeekRail.Background).Color != _controlSurface.Color &&
+                VolumeRail.Background == SeekRail.Background,
+                $"Live {(light ? "light" : "dark")} contrast separates the title, played and unplayed rails");
+            await CapturePartyAsync(light ? "contrast-light" : "contrast-dark");
+        }
+        ProfileAppearance.Reset();
+        Check(ProfileAppearance.Contrast.HighContrast || (SeekRail.Height == 4 && Played.Height == 4 &&
+            VolumeRail.Height == 4 && VolumeFill.Height == 4 && VolumeBoostTint.Visibility == Visibility.Visible &&
+            Identity.Padding.Left == 0), "Ordinary playback restores its overlay after contrast mode");
         ShowAudio(Audio, new RoutedEventArgs());
         DesignGallery.CheckHovers(PanelCard, "Audio tracks and delay", Check);
         var tracks = _trackRows!;
@@ -168,6 +188,13 @@ public sealed partial class PlayerView
         await Task.Delay(80);
         Check(!MenuOpen && Chrome.Visibility == Visibility.Visible && Subtitles.FocusState == FocusState.Keyboard,
             "Escape restores keyboard focus to the subtitle opener");
+        foreach (var origin in new Control[] { SeekSlider, PlayPause })
+        foreach (var key in new[] { VirtualKey.A, VirtualKey.C, VirtualKey.I, VirtualKey.GamepadView,
+                                   VirtualKey.GamepadX, VirtualKey.GamepadMenu })
+        {
+            Check(origin.Focus(FocusState.Keyboard) && RouteKey(key) && MenuOpen && RouteKey(VirtualKey.Escape) &&
+                !MenuOpen && origin.FocusState == FocusState.Keyboard, $"{key} restores keyboard focus to {origin.Name}");
+        }
         ShowSubtitles(Subtitles, new RoutedEventArgs());
         await ClickSubtitle("SubtitleSecondary");
         var sidecar = SubtitleControl<ChoiceButton>("SecondaryTrack-1");
@@ -449,8 +476,10 @@ public sealed partial class PlayerView
         var items = Enumerable.Range(0, 40).Select(i => new StreamOption("Stream " + i, "", "https://example.test/" + i)).ToList();
         StreamPlan? selectedPlan = null;
         List<(bool Next, bool Refresh)> loads = [];
+        var failReload = false;
         EnableStreams((next, _, refresh) =>
         {
+            if (failReload) throw new IOException("private URL");
             loads.Add((next, refresh));
             return Task.FromResult<IReadOnlyList<StreamOption>>(items);
         }, (_, plan) => selectedPlan = plan, canPlayNext: true);
@@ -474,6 +503,15 @@ public sealed partial class PlayerView
         await Invoke((Button)PanelRows.Children[2]);
         var autoplay = (Button)PanelRows.Children[0];
         bool cleared = list.Children.Count == 0 && !autoplay.IsEnabled;
+        var sourceStatus = (TextBlock)PanelRows.Children[1];
+        Check(AutomationProperties.GetLiveSetting(sourceStatus) == AutomationLiveSetting.Polite &&
+            sourceStatus.Text == strings[LabelKey.ComposePlayerNoStreamsFound],
+            "Empty reload results use a localized live region");
+        failReload = true;
+        await Invoke((Button)PanelRows.Children[2]);
+        Check(sourceStatus.Visibility == Visibility.Visible && sourceStatus.Text == strings[LabelKey.WindowsStreamLoadFailed],
+            "The live region announces a failed reload without provider details");
+        failReload = false;
         items = originalItems;
         await Invoke((Button)PanelRows.Children[2]);
         Check(cleared && list.Children.Count == 41 && autoplay.IsEnabled, "Episode results return after empty refresh");
@@ -516,6 +554,10 @@ public sealed partial class PlayerView
             Height = 338;
             UpdateLayout();
             bool shortView = MediaTitle.Visibility == Visibility.Collapsed && SplitControlsFit();
+            if (width == 380)
+                Check(SeekSlider.Focus(FocusState.Keyboard) && RouteKey(VirtualKey.A) && MenuOpen &&
+                    RouteKey(VirtualKey.Escape) && SeekSlider.FocusState == FocusState.Keyboard,
+                    "Seek retains keyboard focus when the audio command is in overflow");
             Height = 660;
             UpdateLayout();
             var expected = PlayerLayout.For(width, 660);

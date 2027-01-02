@@ -211,6 +211,7 @@ public sealed partial class PlayerView
         bool inRoom = available && party?.Snapshot != null;
         bool visible = Chrome.IsHitTestVisible;
         bool identity = !layout.Short && !_compact && !inRoom && LiveMic.Visibility != Visibility.Visible;
+        Show(Identity, identity);
         Show(MediaTitle, identity);
         Show(EpisodeCode, identity && !string.IsNullOrEmpty(EpisodeCode.Text));
         bool labeled = width >= 660 && !layout.Short;

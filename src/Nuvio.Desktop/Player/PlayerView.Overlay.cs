@@ -48,6 +48,21 @@ public sealed partial class PlayerView
 
     private void UpdateMotion() => ApplyMotion(DesktopMotion.Enabled);
 
+    private void ApplyContrastLayout()
+    {
+        // The window foreground and highlight can be identical. Distinguish the
+        // played segment by weight and leave the native slider hit areas intact.
+        var contrast = _controlSurface.Color.A != 0;
+        Identity.Padding = PauseIdentity.Padding = contrast ? new Thickness(12, 4, 12, 4) : default;
+        EpisodeCode.Opacity = contrast ? 1 : .76;
+        SeekRail.Height = VolumeRail.Height = contrast ? 2 : 4;
+        Played.Height = VolumeFill.Height = ChapterMarks.Height = contrast ? 6 : 4;
+        SeekRail.CenterPoint = new(0, (float)SeekRail.Height / 2, 0);
+        Played.CenterPoint = new(0, (float)Played.Height / 2, 0);
+        Show(VolumeBoostTint, !contrast);
+        DrawChapters(_player.Snapshot.Duration);
+    }
+
     private void ApplyMotion(bool systemAnimations)
     {
         _overlay.SystemAnimations = systemAnimations;
