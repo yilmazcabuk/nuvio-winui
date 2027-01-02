@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Hosting;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 using Nuvio.Application.Localization;
@@ -67,6 +68,44 @@ public sealed partial class PlayerView
             ((IInvokeProvider)peer.GetPattern(PatternInterface.Invoke)).Invoke();
             await Task.Delay(100);
         }
+
+        bool HasKeyboardFocus(Control origin) => origin.FocusState == FocusState.Keyboard &&
+            ReferenceEquals(FocusManager.GetFocusedElement(XamlRoot), origin);
+
+        async Task CheckShortcutFocus(Control origin, VirtualKey key, string title)
+        {
+            if (!HasKeyboardFocus(origin)) await FocusManager.TryFocusAsync(origin, FocusState.Keyboard);
+            if (!HasKeyboardFocus(origin))
+                throw new InvalidOperationException($"{origin.Name} did not receive keyboard focus before {key}");
+            if (!RouteKey(key) || !MenuOpen)
+                throw new InvalidOperationException($"{key} did not open a menu from {origin.Name} (modified={Modified})");
+            await CheckEscapeFocus(origin, title);
+        }
+
+        async Task CheckEscapeFocus(Control origin, string title)
+        {
+            // Listen before Escape so a delayed GotFocus cannot race the next shortcut.
+            var restored = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            void OnFocus(object sender, RoutedEventArgs args)
+            {
+                if (HasKeyboardFocus(origin)) restored.TrySetResult();
+            }
+            origin.GotFocus += OnFocus;
+            try
+            {
+                if (!RouteKey(VirtualKey.Escape) || MenuOpen)
+                    throw new InvalidOperationException($"Escape did not close the menu opened from {origin.Name}");
+                await restored.Task.WaitAsync(TimeSpan.FromSeconds(3));
+            }
+            catch (TimeoutException error)
+            {
+                var focused = FocusManager.GetFocusedElement(XamlRoot) as FrameworkElement;
+                throw new InvalidOperationException($"{title} (focus={focused?.Name}, state={origin.FocusState})", error);
+            }
+            finally { origin.GotFocus -= OnFocus; }
+            Check(Chrome.Visibility == Visibility.Visible && HasKeyboardFocus(origin), title);
+        }
+
         void Idle()
         {
             Focus(FocusState.Programmatic);
@@ -203,16 +242,12 @@ public sealed partial class PlayerView
         SubtitleControl<TextBox>("SubtitleSearch").Focus(FocusState.Keyboard);
         Check(Chrome.Visibility == Visibility.Collapsed && !RouteKey(VirtualKey.M) &&
             !RouteWheel(false, 1, false, false, false), "Search keeps keyboard shortcuts and the wheel away from playback");
-        RouteKey(VirtualKey.Escape);
-        await Task.Delay(80);
-        Check(!MenuOpen && Chrome.Visibility == Visibility.Visible && Subtitles.FocusState == FocusState.Keyboard,
-            "Escape restores keyboard focus to the subtitle opener");
+        await CheckEscapeFocus(Subtitles, "Escape restores keyboard focus to the subtitle opener");
         foreach (var origin in new Control[] { SeekSlider, PlayPause })
         foreach (var key in new[] { VirtualKey.A, VirtualKey.C, VirtualKey.I, VirtualKey.GamepadView,
                                    VirtualKey.GamepadX, VirtualKey.GamepadMenu })
         {
-            Check(origin.Focus(FocusState.Keyboard) && RouteKey(key) && MenuOpen && RouteKey(VirtualKey.Escape) &&
-                !MenuOpen && origin.FocusState == FocusState.Keyboard, $"{key} restores keyboard focus to {origin.Name}");
+            await CheckShortcutFocus(origin, key, $"{key} restores keyboard focus to {origin.Name}");
         }
         ShowSubtitles(Subtitles, new RoutedEventArgs());
         await ClickSubtitle("SubtitleSecondary");
@@ -614,8 +649,7 @@ public sealed partial class PlayerView
             UpdateLayout();
             bool shortView = MediaTitle.Visibility == Visibility.Collapsed && SplitControlsFit();
             if (width == 380)
-                Check(SeekSlider.Focus(FocusState.Keyboard) && RouteKey(VirtualKey.A) && MenuOpen &&
-                    RouteKey(VirtualKey.Escape) && SeekSlider.FocusState == FocusState.Keyboard,
+                await CheckShortcutFocus(SeekSlider, VirtualKey.A,
                     "Seek retains keyboard focus when the audio command is in overflow");
             Height = 660;
             UpdateLayout();
