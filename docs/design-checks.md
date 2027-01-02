@@ -4,11 +4,11 @@ For the current resources, component examples and gallery, see the [WinUI design
 
 ## Current interaction checks
 
-The production [dialog helper](../src/Nuvio.Desktop/DialogPresentation.cs) keeps the card below the measured title bar. In Settings, **Save** commits the profile draft. **Cancel**, Escape and clicking outside discard it. Escape in a populated search field clears the query first. Canceling an import or reset preview restores the previous draft. Only **Apply import** or **Apply defaults** commits the preview. With unsaved edits, choosing Sync now, sign out or add-ons prompts you to save, discard or return to editing.
+The production [dialog helper](../src/Nuvio.Desktop/DialogPresentation.cs) keeps the card below the measured title bar. In Settings, **Save** commits the profile and device drafts. After a partial failure, compare each draft with its last successful write. **Cancel** and Escape discard pending edits. Escape in a populated search field clears the query first. Clicking outside closes a clean editor. With unsaved edits, clicking outside or choosing Sync now, sign out or add-ons prompts you to save, discard or return to editing. Canceling an import or reset preview restores the previous draft. Only **Apply import** or **Apply defaults** commits the preview.
 
 The [profile palette](../src/Nuvio.Desktop/Settings/ProfileAppearance.cs) uses a default surface of `#0C0D11`, an elevated surface of `#1A1B20`, a card color of `#26282F` and an accent of `#FFFFFF`. Pure black is still optional. Across the twelve palettes the lowest solid-color contrast is 7.27∶1 for text on accents and 6.91∶1 for muted text on the three base surfaces. These figures exclude imagery and transparency.
 
-Live services, system high contrast, text scaling and screen-reader output need separate visual and accessibility passes.
+The [native samples](design-system.md) include simulated light and dark contrast colors and a Wide card with doubled font sizes. Set `NUVIO_CAPTURE_PARTY=1` for the player captures. The motion check saves `wide-200-420.png` and the other three card widths. Live services, system high contrast, text scaling and screen-reader output need separate visual and accessibility passes.
 
 | # | Area | Expected behavior |
 | --- | --- | --- |
@@ -20,7 +20,7 @@ Live services, system high contrast, text scaling and screen-reader output need 
 | 6 | Watch party | Closing an unanswered prompt releases host controls. |
 | 7 | Second subtitles | Unsupported embedded tracks are excluded. A failed selection reports the problem. |
 | 8 | Profile | The profile menu has its own accessible name. Show Settings once, using the profile menu only when the navigation has no Settings command. Opening Settings keeps the profile button in place. |
-| 9 | Details | Keyboard users can reach revealed actions and return to More. |
+| 9 | Details | Keyboard users can reach history actions directly. Hiding synced progress explains the effect and offers Undo at the original position. |
 | 10 | First playback | Setup explains the need for an add-on and returns focus to Play on cancellation. |
 | 11 | Settings | Jumping to a group focuses a field. Narrowing the window keeps that group visible. Clearing a search restores the previous group. Windows and Updates expand in place under On this PC. A search reveals the matching control. Switching groups preserves the draft until Save or Cancel. |
 | 12 | Seek | Automation exposes seconds and a formatted elapsed and total time. |
@@ -39,7 +39,10 @@ Live services, system high contrast, text scaling and screen-reader output need 
 | 25 | Local Home | A single local video has a compact play or resume action even without artwork. |
 | 26 | Secondary pages | Page headings stay legible at narrow widths, with commands reachable and profile colors applied. |
 | 27 | Tracking | Selection follows the same item or a nearby surviving row after refresh. |
-| 28 | Updates | Skipping a version in Settings takes effect on Save. Skipping from the update banner takes effect immediately. Manual checks can still retrieve the skipped release. |
+| 28 | Updates | Closing the Home banner dismisses it for this session. Explicitly skipping a version persists across restarts. Manual checks can still retrieve that release. |
+| 29 | Player | Opening panels with A, C or I and pressing Escape returns to Seek or Play. Check both contrast palettes and the live status after an empty or failed reload. |
+| 30 | Text size | At 200% test a 900 × 320 client with the sidebar selected. The header stays horizontal. At 348 units high with a 48-unit caption, the rail fits. Check Wide cards with both episode lines and remaining time. |
+| 31 | Downloads and Cloud | Check rejected input and failed submissions with the typed values preserved. Escape clears the query before leaving fullscreen or canceling a refresh. |
 
 The `--check-routes` fixture covers Back, focus, add-on confirmation, outside clicks and palette contrast. The [motion and navigation checks](motion.md) exercise compact layouts, filters, Settings, PIN entry and player actions. Use `--check-updates` and `--check-updates-rtl` for a synthetic release and `--check-dialog-layout` for the rendering matrix below.
 

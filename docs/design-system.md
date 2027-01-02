@@ -21,20 +21,23 @@ Switch between Featured and Playback to try the split controls. Choose a profile
 | Settings | [Sidebar](reference/winui/settings-sections.png) | [Section picker](reference/winui/settings-sections-compact.png) |
 | Profile settings | [Inline controls](reference/winui/settings-profile.png) | [Stacked controls](reference/winui/settings-profile-compact.png) |
 | On this PC | [Icon strip](reference/winui/settings-pc.png) | [Wrapped choices](reference/winui/settings-pc-compact.png) |
-| Library | [Filter labels](reference/winui/library-filters.png) | [Filter markers](reference/winui/library-filters-compact.png) |
+| Library | [Filter labels](reference/winui/library-filters.png) | [Active filters and Clear](reference/winui/library-filters-compact.png) |
+| Accessibility simulations | [Light player](reference/winui/player-contrast-light.png) · [Dark player](reference/winui/player-contrast-dark.png) | [Wide card at 200%](reference/winui/wide-200.png) |
 
 ## Split controls
 
 Arrange commands in small groups with a single purpose. On Home, the brand anchors the leading edge, the destinations stay centered and utilities sit at the trailing edge. In the [player](player-controls.md), the timeline spans the video above three separate groups for volume, transport and tools. The play button stays centered as the side groups change width. Compare the native player in [English](reference/winui/split-player.png) and [Arabic](reference/winui/split-player-rtl.png). The test host leaves the video surface black so you can inspect the controls.
 
 - Use one `SplitControlGroup` for each related set. It supplies a 1-unit rim, 5 units of inset and a shared `SplitGlass` acrylic backdrop. Leave space between groups so the artwork can show through.
+- Home and Details adapt Liquid Glass with WinUI acrylic. Use `ArtworkControlGroup` for the floating navigation, utilities, featured actions, Details actions and pager. The directional highlight follows the perimeter. Leave the wordmark on the shaded artwork. The selected destination and Play carry the sampled accent.
+- Keep a solid surface under long lists, text menus, dialogs and the Settings section rail. In Streams, only the provider and refresh commands share glass. Use solid fills for repeated row commands in Downloads and Cloud.
 - Give each icon a 40 × 40 target with `SplitIconButton`. Use `RoundIconButton` for an isolated icon that needs its own fill. Put a localized name and tooltip on each icon button.
 - Use `SplitTabButton` and `SplitSelectedTabButton` for alternatives. `ChoiceButton.SetFilterPill` sets both the style and the accessible selection state for text filters. Navigation animates a single selection background between destinations.
 - On Home, give Play or Resume the featured artwork accent and its contrasting ink. Use the profile accent on other pages. For the filled play icon, use the `PlaySymbol` template on an 18 × 18 `ContentControl`. Keep Save, Details and other secondary actions in a separate group. Preserve the selected tab and primary action when labels collapse or tools move into an overflow menu.
 - In [Profile settings](../src/Nuvio.Desktop/Settings/SettingsDialog.xaml), place account actions beside the profile name and pair Import and Export in one pill. On narrow screens, move each group below its label and keep the two file actions side by side. Give Restore defaults a separate full-width row that opens the settings review.
 - In **On this PC**, preview the selected icon in both the banner and the taskbar. Keep the checkmark visible and center the last row when the icon strip wraps. **Save** applies the window icon. [Update shortcuts](reference/winui/settings-shortcuts.png) asks for confirmation before changing matching Desktop and Start menu shortcuts. Keep the Settings draft open and return focus to the shortcut button.
 - Expand [Windows](reference/winui/settings-windows.png) and [Updates](reference/winui/settings-updates.png) within On this PC. Keep one group open at a time. Search reveals the matching control and Enter focuses it. Use the main Save and Cancel buttons for icon, tray, motion, Discord and update preferences. A manual update check uses the selected channel without committing it. Installation requires a separate click on Install after verification.
-- Keep Cancel and Save at the trailing edge of the [shared footer](../src/Nuvio.Desktop/Settings/SettingsDialog.SplitControls.cs) on Profile and On this PC. Show the unsaved changes indicator only while the draft differs from the saved settings. Review and confirmation steps use the shared dialog footer.
+- Keep Save then Cancel at the trailing edge of the [shared footer](../src/Nuvio.Desktop/Settings/SettingsDialog.SplitControls.cs) across all six Settings sections. Mirror the order in right-to-left languages. Show the unsaved indicator while either draft differs from its saved state. Confirmation uses the native three-command footer.
 - Let pages, forms and long lists scroll independently of command groups. Use `PanelCorner` for reading surfaces and `MediaCorner` for artwork.
 
 This example groups the Calendar actions. The surrounding grid keeps its page heading independent of the width of either button.
@@ -93,9 +96,9 @@ In code, use `DesignMetrics.Style("DialogTextBox")` for a generated field and `D
 - On [Guest Home](../src/Nuvio.Desktop/Home/HomeView.xaml), place the actions beside one another when the area beyond the sidebar is at least 820 units wide. For a narrower area, stack the actions and move the horizon up. Use `WelcomeShade` for text at the leading edge, `WelcomeCaptionShade` for a caption along the bottom and `WelcomeCompactShade` when there is less room for artwork. The template uses its bottom padding to reserve space under the image and paints `BackdropScrim` last for contrast themes.
 - [Navigation](../src/Nuvio.Desktop/Home/HomeView.Navigation.cs) measures all three translated destinations at the current Windows text scale. On Home at 800 units or wider, the utility group can host Search, Settings and Profile alongside the window and available party controls. Search opens Discover and focuses the caption editor. A release notice, large text or a narrower window moves controls back into the caption. The three tabs switch to icons together when labels no longer fit.
 - The [shell](../src/Nuvio.Desktop/Integration/MainWindow.TitleBar.cs) keeps one editor across browsing destinations. Only controls inside the native caption need passthrough rectangles. Ctrl+F focuses search, and the shortcut hint yields to the caret and native Clear button. A modal uses its own editor so the browsing query survives a Settings search.
-- The side rail applies at 768 units wide and 240 units tall or larger. Settings and fullscreen sit below the three destinations, clear of scrolling shelf actions. Profile offers Settings only on pages or window sizes without a visible gear. Opening Settings keeps the profile button in the same place while the dialog takes over search.
+- The side rail requires 768 units of width and 240 units of height after reserving the caption and the full search editor. Measure that space even if the current Home header displays a search shortcut. Settings and fullscreen sit below the three destinations. Profile offers Settings only on pages or window sizes without a visible gear.
 - Both layouts mark the current destination with a filled icon and a solid selected pill. Hover and press brighten the fill. Keep the system focus ring for keyboard navigation and use `ChoiceButton.SetSelection` to expose selection to assistive technology. Fullscreen uses a pair of arrows that point outward to expand and inward to restore.
-- Give each filter a marker and an accessible label with its current value even when the toolbar has room for icons alone. [Settings](../src/Nuvio.Desktop/Settings/SettingsDialog.xaml) reuses one localized icon and label template for the sidebar and compact picker.
+- Give each filter a marker and an accessible label with its current value. The compact Library toolbar summarizes the active filters and sort order with a clear action that keeps the media type. [Settings](../src/Nuvio.Desktop/Settings/SettingsDialog.xaml) reuses one localized icon and label template for the sidebar and compact picker.
 
 <details>
 <summary>Welcome artwork generation prompt</summary>
@@ -110,7 +113,7 @@ Generated [Dusk.png](../src/Nuvio.Desktop/Assets/Dusk.png) with the built-in ima
 
 Use an outlined bookmark with a plus for **Add to library** and a filled bookmark for a saved title. Use an outlined eye for unwatched titles and episodes and a filled eye for watched ones. The tooltip and accessible name describe the available action. Announce the saved state separately.
 
-On Continue Watching cards, hover zooms the artwork inside a stationary frame. Keep labels and progress in place. Wide cards show the time left below the progress bar, or **Resume** when the duration is unknown. Render the existing progress immediately and animate only a new checkpoint for the same video. With reduced motion, use a static hover tint and update progress immediately.
+On Continue Watching cards, hover zooms the artwork inside a stationary frame. Keep labels and progress in place. Wide cards show the time left below the progress bar, or **Resume** when the duration is unknown. At larger text sizes, measure the title, two episode lines and remaining time once per width range and text scale. Reserve that height before the episode metadata arrives. Render the existing progress immediately and animate only a new checkpoint for the same video. With reduced motion, use a static hover tint and update progress immediately.
 
 ### Dropdowns
 
@@ -136,7 +139,9 @@ The compositor moves each gradient up to 38 units horizontally and 22 vertically
 | `FieldSurface`, `FineBorder`, `DividerBrush` | Translucent control fill, control outline and quieter row divider |
 | `PrimaryText`, `SecondaryText`, `MutedText` | Main label, supporting text and lower-emphasis information |
 | `Accent` with `AccentForeground` | Primary action and its label or glyph |
-| `SplitGlass` | Acrylic for grouped controls. The fallback is a dark tint. Windows contrast mode uses the system window color. |
+| `SplitGlass` | Denser acrylic for video and other grouped controls. Both glass brushes fall back to the opaque elevated profile color or the system window color in contrast mode. |
+| `ArtworkGlass`, `ArtworkRim` | Lighter acrylic and a directional edge over shaded artwork. The edge becomes a solid system foreground in contrast mode. |
+| `PlayerTrack`, `PlayerControlsSurface` | Contrast themes pair foreground rails with a window-colored footer and title backing. The played segment is 6 units thick and the remaining track is 2. |
 | `CinematicAccent` with `CinematicInk` | Artwork-aware highlight and its contrasting label or glyph |
 | `CinematicSurface`, `CinematicStroke` | Translucent backing and rim for search, navigation and controls over artwork |
 | `CinematicTint`, `CinematicEdge` | Secondary tint, portrait edges and search focus halo |
