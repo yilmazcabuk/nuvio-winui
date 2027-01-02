@@ -30,6 +30,7 @@ Arrange commands in small groups with a single purpose. On Home, the brand ancho
 
 - Use one `SplitControlGroup` for each related set. It supplies a 1-unit rim, 5 units of inset and a shared `SplitGlass` acrylic backdrop. Leave space between groups so the artwork can show through.
 - Home and Details adapt Liquid Glass with WinUI acrylic. Use `ArtworkControlGroup` for the floating navigation, utilities, featured actions, Details actions and pager. The directional highlight follows the perimeter. Leave the wordmark on the shaded artwork. The selected destination and Play carry the sampled accent.
+- Attach [GlassLight](../src/Nuvio.Desktop/Design/GlassLight.cs) once per floating group on Home, Details and the player. The reflection follows the mouse or pen and pulses on touch. It stays inside the rounded surface and turns off with reduced motion, contrast themes or disabled Windows transparency effects.
 - Keep a solid surface under long lists, text menus, dialogs and the Settings section rail. In Streams, only the provider and refresh commands share glass. Use solid fills for repeated row commands in Downloads and Cloud.
 - Give each icon a 40 × 40 target with `SplitIconButton`. Use `RoundIconButton` for an isolated icon that needs its own fill. Put a localized name and tooltip on each icon button.
 - Use `SplitTabButton` and `SplitSelectedTabButton` for alternatives. `ChoiceButton.SetFilterPill` sets both the style and the accessible selection state for text filters. Navigation animates a single selection background between destinations.
@@ -129,7 +130,7 @@ Use Poster preview for [Library sorting](reference/winui/library-sort-menu.png),
 
 Featured Home samples the displayed banner, fallback poster or local thumbnail once it is visible. [ArtworkPalette](../src/Nuvio.Windows/Artwork/ArtworkPalette.cs) groups similar hues and selects a dominant color and a second tint. Compare the gold and plum in [The Last Eclipse](reference/winui/featured-eclipse.png) with the teal and blue in [A Blue Horizon](reference/winui/featured-lagoon.png). The selected navigation tab, Play or Resume, the saved bookmark button and the active pager use the sampled color. Their foreground uses the matching `CinematicInk`. Missing, neutral or scrolled-off artwork restores the profile accent. Settings and the player keep their own colors.
 
-The compositor moves each gradient up to 38 units horizontally and 22 vertically over a 16–22 second loop. Featured colors fade over 400 ms. Stop the drift when Home is covered or the feature scrolls out of view. Reduced motion keeps the colors still and switches palettes immediately. A Windows contrast theme hides the gradients.
+The compositor moves each gradient up to 38 units horizontally and 22 vertically over a 16–22 second loop. Gradients crossfade over 400 ms. The sampled control accent changes over 220 ms. Stop the drift when Home is covered or the feature scrolls out of view. Reduced motion keeps the colors still and switches palettes immediately. A Windows contrast theme hides the gradients.
 
 ### Color and contrast
 
@@ -174,11 +175,11 @@ All sizes are WinUI effective pixels. Windows handles monitor DPI. Use the bundl
 - Use `SpaceXS`, `SpaceS`, `SpaceM`, `SpaceL`, `SpaceXL` and `SpaceXXL` for 4, 8, 12, 16, 20 and 24 units. `PagePadding` is 20 horizontally and 12 vertically. `CardPadding` is 16 and 12.
 - Media page gutters start at 16 and increase to 24, 28 and 32 when width reaches 768, 1024 and 1440. Use `DesignMetrics.PageGutter(width)`. The shell owns caption insets.
 - Use half the target height for pills. Pair `SplitPillCorner` (20) with 40-unit tabs, `HeroCorner` (24) with 48-unit actions and `SplitGroupCorner` (26) with 52-unit groups. Oversized WinUI radii can turn a wide control into an ellipse. Use `UtilityCorner` (10) for fields, `UtilityOverlayCorner` (12) for small overlays, `MediaCorner` (16) for artwork and `PanelCorner` (20) for menus, dialogs and cards.
-- Follow [DesktopMotion](../src/Nuvio.Desktop/DesktopMotion.cs) for transitions. Fast, normal and slow are 150, 220 and 400 ms. Lay out the final state first. Honor both the system and app reduced-motion preferences. Keep the hit target stationary during hover effects.
+- Follow [DesktopMotion](../src/Nuvio.Desktop/DesktopMotion.cs) for transitions. Fast, normal and slow are 150, 220 and 400 ms. Lay out the final state first. Use `Reveal` for incoming groups. For custom animations, check `EffectsEnabled` and use `WatchEffects` to settle the view if motion is disabled or the view unloads. See the [motion checks](motion.md).
 
 ### Actions and states
 
-Build local button styles on `CinematicButton` or `SubtleAction`. The hit target and focus outline stay fixed while the face compresses on press. The hover layer uses the button's own foreground, preserving the distinction between primary and secondary actions. [MotionStateManager](../src/Nuvio.Desktop/Design/MotionStateManager.cs) applies state changes immediately when motion is reduced.
+Build local button styles on `CinematicButton` or `SubtleAction`. The hit target and focus outline stay fixed while the face compresses on press. The hover layer uses the button's own foreground, preserving the distinction between primary and secondary actions. With reduced motion, [MotionStateManager](../src/Nuvio.Desktop/Design/MotionStateManager.cs) applies states immediately and uses a static press tint.
 
 `DialogCheck` wraps long labels and supports checked, unchecked, indeterminate and disabled states. `SettingsSwitch` displays a 48 × 28 track within a 40-unit target. Use `CinematicSwitch` when a native header and localized on/off text belong inside the control.
 

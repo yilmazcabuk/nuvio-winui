@@ -50,7 +50,7 @@ Start with the [Windows preview](../README.md#build-on-windows-x64). To explore 
 - Under [**On this PC**](reference/winui/settings-pc.png), select an app icon to preview it on the taskbar. **Save** applies it to this device. **Update shortcuts** asks for confirmation before changing matching Desktop and Start menu shortcuts.
 - Expand [**Settings → On this PC → Updates**](reference/winui/settings-updates.png) to check for updates or select a channel. Choose **Save** to keep your channel and launch preferences. [Release instructions](updates.md) cover the public feed, signing and verification.
 - Search Settings for **tray**, **reduce motion** or **update channel** to find options under **On this PC**. [**Windows**](reference/winui/settings-windows.png) and **Updates** expand in place. Switching between them keeps your edits until you choose **Save** or **Cancel**.
-- Choose **Settings → On this PC → Windows → Reduce motion** to skip the launch animation, transitions, automatic featured rotation and hover previews on this PC. Turning off animation effects in Windows also reduces motion. The player's own motion setting applies during playback. See the [motion checks](motion.md).
+- Choose **Settings → On this PC → Windows → Reduce motion** and save to skip the launch animation, transitions, automatic featured rotation and hover previews. Turning off Windows animation effects or choosing a contrast theme also reduces motion. The player has an additional motion setting under **Video settings**. See the [motion checks](motion.md).
 
 ### Playback
 
