@@ -70,8 +70,10 @@ public sealed partial class DetailsView
         async Task<DetailsView> Mount(LibraryEntry entry, bool editable = false, bool syncHistory = false)
         {
             var page = new DetailsView(entry, editable, syncHistory: syncHistory) { Width = 400, Height = 640 };
+            var loaded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            page.Loaded += (_, _) => loaded.TrySetResult();
             window.Content = new Grid { Children = { page } };
-            for (var i = 0; i < 100 && !page.IsLoaded; i++) await Task.Delay(25);
+            await loaded.Task.WaitAsync(TimeSpan.FromSeconds(10));
             page.UpdateLayout();
             return page;
         }
@@ -145,9 +147,14 @@ public sealed partial class DetailsView
         var alias = title with { Name = "Another name" };
         var saved = new LibraryEntry(title, null, checkpoint);
         var card = new Home.TitleCard(LibraryQuery.CatalogPage(new[] { saved }, new[] { alias }).Single());
+        // WinUI can load the incoming view before it dispatches Unloaded to the outgoing view.
+        var unloaded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        resume.Unloaded += (_, _) => unloaded.TrySetResult();
         var synced = await Mount(card.Entry, syncHistory: true);
-        check(resume.actionMotion.Count == 0 && synced.actionMotion.Count == 0,
-            "Leaving Details clears active glyph feedback and initial binding stays still");
+        check(synced.actionMotion.Count == 0, "Initial Details binding leaves glyphs still");
+        await unloaded.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        check(!resume.IsLoaded && resume.actionMotion.Count == 0,
+            "Leaving Details clears active glyph feedback on unload");
         check(card.HasProgress == Visibility.Visible && synced.Entry.CanResume && synced.Heading.Text == card.Name &&
             synced.HasDirectAction(synced.History, LabelKey.WindowsHideSyncedHistory),
             "A paged alias shows saved progress and Details explains the effect of hiding it on synced devices");
