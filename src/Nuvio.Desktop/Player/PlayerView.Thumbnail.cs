@@ -25,8 +25,8 @@ public sealed partial class PlayerView
 
     private void RequestPreview(TimeSpan position)
     {
-        if (_custom.PreviewWidth == 0 || previewsUnavailable || _player is not ILocalSeekPreview { LocalVideoPath: { } path }) return;
-        if (PlayerStage.ActualHeight < 320 || SeekTrack.ActualWidth < PreviewFrame.Width + 24)
+        if (previewsUnavailable || _player is not ILocalSeekPreview { LocalVideoPath: { } path }) return;
+        if (PlayerStage.ActualHeight < 320 || SeekTrack.ActualWidth < 200)
         {
             ResetThumbnail();
             return;

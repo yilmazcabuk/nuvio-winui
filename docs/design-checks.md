@@ -57,7 +57,7 @@ Build the test host using the commands below. Pass one option at a time to the t
 
 | Area | Options |
 | --- | --- |
-| Settings, search and navigation | `--check-navigation`, `--check-navigation-rtl`, `--check-settings` |
+| Settings, search and navigation | `--check-navigation`, `--check-navigation-rtl` |
 | Back, focus and session recovery | `--check-routes`, `--check-profile-restore` |
 | Desktop and motion | `--check-windows-shell`, `--check-motion` |
 | Player | `--check-player-controls`, `--check-player-controls-rtl` |

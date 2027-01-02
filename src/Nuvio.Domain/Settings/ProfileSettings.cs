@@ -65,18 +65,9 @@ public sealed record ProfileSettings(
     HomeLayout HomeLayout = HomeLayout.Balanced,
     DetailsLayout DetailsLayout = DetailsLayout.Compact)
 {
-    public AppearanceCustomization Appearance { get; init; } = new();
-    public HomeCustomization Home { get; init; } = new();
-    public LibraryCustomization Library { get; init; } = new();
-    public PlayerCustomization Player { get; init; } = new();
-    public PresetBook Presets { get; init; } = new();
-
     public static IReadOnlyList<int> RotationIntervals { get; } = Array.AsReadOnly<int>([5, 8, 12, 20, 30]);
 
     public bool IsValid() =>
-        Appearance is not null && Appearance.IsValid() && Home is not null && Home.IsValid() &&
-        Library is not null && Library.IsValid() && Player is not null && Player.IsValid() &&
-        Presets is not null && Presets.IsValid() &&
         RotationIntervals.Contains(RotationSeconds) && Enum.IsDefined(Sort) && Enum.IsDefined(Filter) &&
         Enum.IsDefined(WatchStyle) && Enum.IsDefined(WatchOrder) && Enum.IsDefined(WatchAction) &&
         Enum.IsDefined(ColorTheme) && Enum.IsDefined(DesktopNavigation) &&

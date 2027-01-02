@@ -67,7 +67,7 @@ public sealed partial class PlayerView : UserControl, IBackTarget
             RestoreIcon.Visibility = VisibleWhen(value);
             var label = UiStrings.Current[value ? LabelKey.ActionExitFullscreen : LabelKey.TrailerEnterFullscreen];
             AutomationProperties.SetName(Fullscreen, label);
-            ShortcutTip(Fullscreen, label, _custom.Shortcuts.Fullscreen, value);
+            ToolTipService.SetToolTip(Fullscreen, value ? $"{label} (F, Esc)" : $"{label} (F)");
         }
     }
 
@@ -144,13 +144,12 @@ public sealed partial class PlayerView : UserControl, IBackTarget
         }
         if (_speechMonitor != null && now >= _nextSpeechPoll) PollSpeech(state, now);
         if (state.IsReady) Sample?.Invoke(state);
-        if (_sleep.Expired(now) || !ContinuePlayback(state, now))
+        if (!state.IsEnded) offeredNext = false;
+        else if (!StayForNextEpisode())
         {
             RequestBack();
             return;
         }
-        // A cached next source may have replaced this view synchronously.
-        if (_detached) return;
         if (!_locked && !MenuOpen) ApplyInput(_input.Tick(now));
         if (_previous?.CanSeek != state.CanSeek || PlayPause.IsEnabled != TransportAllowed)
             UpdateSeekControls(state.CanSeek);
@@ -354,8 +353,8 @@ public sealed partial class PlayerView : UserControl, IBackTarget
         BackRequested?.Invoke(this, EventArgs.Empty);
     }
 
-    private void JumpBackward(object sender, RoutedEventArgs args) => Jump(-_custom.BackSeconds);
-    private void JumpForward(object sender, RoutedEventArgs args) => Jump(_custom.ForwardSeconds);
+    private void GoBackTen(object sender, RoutedEventArgs args) => Jump(-10);
+    private void GoForwardTen(object sender, RoutedEventArgs args) => Jump(10);
 
     private void Jump(int seconds)
     {
@@ -421,7 +420,7 @@ public sealed partial class PlayerView : UserControl, IBackTarget
     private void DrawChapters(TimeSpan duration)
     {
         ChapterMarks.Children.Clear();
-        if (duration <= TimeSpan.Zero || !_custom.ChapterMarkers) return;
+        if (duration <= TimeSpan.Zero) return;
         double last = 0;
         foreach (var chapter in _chapters)
         {

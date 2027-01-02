@@ -81,7 +81,7 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         var landscape = new LandscapeArtwork(title.Background, title.Poster, Entry.CatalogBackdrop, Entry.CatalogPoster);
         if (Backdrop.Landscape != landscape) Backdrop.Landscape = landscape;
         TitleArtwork.SourcePath = _local ? null : ResolveLogo(title, preview, landscape);
-        TitleArtwork.Visibility = Show(CanReadDetails || TitleArtwork.SourcePath != null || TitleArtwork.UserImage != null);
+        TitleArtwork.Visibility = Show(CanReadDetails || TitleArtwork.SourcePath != null);
         string? year = title.ReleaseInfo?.Trim() is { Length: >= 4 } release ? release[..4] : null;
         Metadata.Text = string.Join("    ", new[] { year, title.Runtime }.Where(value => value != null));
         if (Metadata.Text.Length == 0)
@@ -157,8 +157,7 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         var canHide = entry.CanToggleHistory || entry.HasNextUp;
         History.Visibility = canHide ? Visibility.Visible : Visibility.Collapsed;
         // Save stays directly reachable beside playback. The remaining actions expand after More.
-        var visible = new[] { History, Watched, ChooseArtwork, Save }
-            .Where(button => button.Visibility == Visibility.Visible).ToArray();
+        var visible = new[] { History, Watched, Save }.Where(button => button.Visibility == Visibility.Visible).ToArray();
         ActionGroup.Visibility = Show(visible.Length > 0);
         More.Visibility = Show(visible.Length > 1);
         if (!availableActions.SequenceEqual(visible))
@@ -424,21 +423,6 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
     private void ToggleWatched(object sender, RoutedEventArgs args) => WatchedRequested?.Invoke(!Entry.WasWatched);
     private bool IsHidden => Entry.HasNextUp ? Entry.NextUpHidden : Entry.Progress?.HistoryOnly == true;
     private void ToggleHistory(object sender, RoutedEventArgs args) => HiddenRequested?.Invoke(!IsHidden);
-
-    internal void EnableArtwork(Action edit, Nuvio.Domain.Library.TitleArtworkChoice? current)
-    {
-        ChooseArtwork.Click += (_, _) => edit();
-        ChooseArtwork.Visibility = Visibility.Visible;
-        SetArtwork(current);
-        UpdateEntry(Entry);
-    }
-
-    internal void SetArtwork(Nuvio.Domain.Library.TitleArtworkChoice? choice)
-    {
-        Backdrop.UserImage = choice?.Backdrop;
-        TitleArtwork.UserImage = choice?.Logo;
-        TitleArtwork.Visibility = Show(CanReadDetails || TitleArtwork.SourcePath != null || TitleArtwork.UserImage != null);
-    }
 
     private void MoreActions(object sender, RoutedEventArgs args)
     {

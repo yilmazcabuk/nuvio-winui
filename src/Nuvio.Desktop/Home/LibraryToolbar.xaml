@@ -119,10 +119,7 @@
                         AutomationProperties.AutomationId="LibraryMore">
                     <FontIcon Glyph="&#xE712;" FontSize="18"/>
                     <Button.Flyout>
-                        <MenuFlyout MenuFlyoutPresenterStyle="{StaticResource CompactMenu}" Opening="PrepareViews">
-                            <MenuFlyoutSubItem x:Name="SavedViews" Icon="Favorite" Text="Saved views"
-                                               AutomationProperties.AutomationId="LibrarySavedViews" Style="{StaticResource CompactSubMenu}"/>
-                            <MenuFlyoutSeparator Style="{StaticResource CompactMenuSeparator}"/>
+                        <MenuFlyout MenuFlyoutPresenterStyle="{StaticResource CompactMenu}">
                             <MenuFlyoutItem x:Name="Downloads" Text="{loc:Label Key=ComposeSettingsRootDownloadsTitle}"
                                             AutomationProperties.AutomationId="LibraryDownloads" Icon="Download" Style="{StaticResource CompactMenuItem}"/>
                             <MenuFlyoutItem x:Name="Calendar" Text="{loc:Label Key=CalendarTitle}"

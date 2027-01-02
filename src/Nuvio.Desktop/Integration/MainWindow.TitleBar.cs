@@ -62,7 +62,6 @@ public sealed partial class MainWindow
     private void TrackTitleBar(XamlRoot root)
     {
         var window = AppWindow;
-        ProfileAppearance.Changed += ApplyWindowAppearance;
         Root.KeyDown += WindowKeyDown;
         root.Changed += Resize;
         DesktopMotion.SystemSettings.TextScaleFactorChanged += TextScaleChanged;
@@ -89,7 +88,6 @@ public sealed partial class MainWindow
         };
         Closed += (_, _) =>
         {
-            ProfileAppearance.Changed -= ApplyWindowAppearance;
             root.Changed -= Resize;
             DesktopMotion.SystemSettings.TextScaleFactorChanged -= TextScaleChanged;
             if (trackingContrast) ProfileAppearance.Contrast.HighContrastChanged -= ContrastChanged;
@@ -198,7 +196,7 @@ public sealed partial class MainWindow
         var (slot, showSearch) = CaptionControls(page, search);
         var inset = showSearch && below ? y + fieldHeight + 4 : height;
         TitleBarProfile.Margin = slot is { } header
-            ? new Thickness(0, inset + header.CenterY * Viewport.Factor - height / 2, Math.Max(0, header.ProfileInset * Viewport.Factor + (Viewport.Factor - 1) * TitleBarProfile.Width / 2), 0)
+            ? new Thickness(0, inset + header.CenterY - height / 2, header.ProfileInset, 0)
             : new Thickness(0, 0, trailing, 0);
         field.Visibility = showSearch ? Visibility.Visible : Visibility.Collapsed;
         field.Width = fieldWidth;

@@ -11,21 +11,8 @@ using global::Windows.Storage.FileProperties;
 namespace Nuvio.Desktop.Artwork;
 
 /// <summary>A recyclable poster or hero image. Missing artwork leaves the host's fallback visible.</summary>
-public partial class CoverImage : UserControl
+public sealed partial class CoverImage : UserControl
 {
-    private string? userImage;
-
-    // Separate from SourcePath, which can be supplied by an untrusted provider.
-    internal string? UserImage
-    {
-        get => userImage;
-        set
-        {
-            if (userImage == value) return;
-            userImage = value;
-            ScheduleLoad();
-        }
-    }
     public static readonly DependencyProperty SourcePathProperty = DependencyProperty.Register(
         nameof(SourcePath), typeof(string), typeof(CoverImage), new PropertyMetadata(null, SourceChanged));
     public static readonly DependencyProperty LandscapeProperty = DependencyProperty.Register(
@@ -121,20 +108,6 @@ public partial class CoverImage : UserControl
     }
 
     private static readonly SemaphoreSlim PendingLoads = new(6);
-    internal static async Task<uint> LocalVideoHeightAsync(string source, CancellationToken ct)
-    {
-        if (!CoverSource.IsLocalVideo(source)) return 0;
-        await PendingLoads.WaitAsync(ct);
-        try
-        {
-            var file = await StorageFile.GetFileFromPathAsync(source).AsTask(ct);
-            var properties = await file.Properties.GetVideoPropertiesAsync().AsTask(ct);
-            return properties.Height;
-        }
-        catch (Exception ex) when (ex is not OutOfMemoryException && !ct.IsCancellationRequested) { return 0; }
-        finally { PendingLoads.Release(); }
-    }
-
     private readonly Image _image = new() { Stretch = Stretch.UniformToFill };
     private FrameworkElement? _loadOwner;
     private bool CanLoad => (_loadOwner ?? this).IsLoaded;
@@ -169,18 +142,14 @@ public partial class CoverImage : UserControl
 
     private static void SourceChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
-        ((CoverImage)sender).ScheduleLoad();
-    }
-
-    private void ScheduleLoad()
-    {
-        Reset();
-        if (!CanLoad || queued) return;
+        var cover = (CoverImage)sender;
+        cover.Reset();
+        if (!cover.CanLoad || cover.queued) return;
         // Read path and spoiler policy together after all bindings on a recycled card have settled.
-        queued = DispatcherQueue.TryEnqueue(() =>
+        cover.queued = cover.DispatcherQueue.TryEnqueue(() =>
         {
-            queued = false;
-            if (CanLoad) LoadImage();
+            cover.queued = false;
+            if (cover.CanLoad) cover.LoadImage();
         });
     }
 
@@ -202,8 +171,7 @@ public partial class CoverImage : UserControl
         var obscure = Obscure;
         var server = BuiltInServer;
         var landscape = local || server != null ? null : Landscape;
-        var selected = userImage;
-        if (!CanLoad || selected == null && landscape == null && string.IsNullOrWhiteSpace(path)) return;
+        if (!CanLoad || landscape == null && string.IsNullOrWhiteSpace(path)) return;
 
         using var request = new CancellationTokenSource();
         _request = request;
@@ -213,11 +181,9 @@ public partial class CoverImage : UserControl
             await PendingLoads.WaitAsync(request.Token);
             try
             {
-                var picture = selected == null ? null : await ReadUserImageAsync(selected, width, request.Token);
-                if (picture == null && landscape != null)
-                    picture = await DecodeLandscapeAsync(landscape, width, obscure, request.Token);
-                else if (picture == null && !string.IsNullOrWhiteSpace(path))
-                    picture = await DecodeAsync(path, local, server, width, obscure, request.Token);
+                var picture = landscape == null
+                    ? await DecodeAsync(path!, local, server, width, obscure, request.Token)
+                    : await DecodeLandscapeAsync(landscape, width, obscure, request.Token);
                 if (!ReferenceEquals(request, _request) || !CanLoad) return;
                 var portrait = landscape != null && picture is { PixelWidth: > 0 } && picture.PixelWidth < picture.PixelHeight;
                 if (picture is not { PixelWidth: > 0, PixelHeight: > 0 }) return;
@@ -240,32 +206,6 @@ public partial class CoverImage : UserControl
         finally
         {
             if (ReferenceEquals(request, _request)) _request = null;
-        }
-    }
-
-    internal static async Task<BitmapSource?> ReadUserImageAsync(string path, int width, CancellationToken ct)
-    {
-        try
-        {
-            using var input = await CoverSource.OpenUserImageAsync(path, ct);
-            if (input == null) return null;
-            using var stream = input.AsRandomAccessStream();
-            var decoder = await BitmapDecoder.CreateAsync(stream).AsTask(ct);
-            if (decoder.PixelWidth is 0 or > 16384 || decoder.PixelHeight is 0 or > 16384 ||
-                (long)decoder.PixelWidth * decoder.PixelHeight > 64_000_000) return null;
-            stream.Seek(0);
-            var picture = new BitmapImage { DecodePixelWidth = Math.Min((int)decoder.PixelWidth, width),
-                DecodePixelHeight = Math.Min((int)decoder.PixelHeight, 4096), AutoPlay = false };
-            // Constrain the long edge without stretching transparent logos.
-            if ((double)decoder.PixelHeight / decoder.PixelWidth * width <= 4096) picture.DecodePixelHeight = 0;
-            else picture.DecodePixelWidth = 0;
-            await picture.SetSourceAsync(stream).AsTask(ct);
-            return picture.PixelWidth > 0 && picture.PixelHeight > 0 ? picture : null;
-        }
-        catch (Exception ex) when (ex is not OutOfMemoryException && !ct.IsCancellationRequested)
-        {
-            // A moved or missing file falls back to ordinary artwork.
-            return null;
         }
     }
 

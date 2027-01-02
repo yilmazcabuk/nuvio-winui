@@ -127,8 +127,8 @@ public sealed partial class PlayerView
             case InputCommand.Boost when _controls != null:
                 _boostPaused = _player.Snapshot.IsPaused;
                 if (_boostPaused) TogglePlayback();
-                _controls.SetRate(_custom.HoldSpeed);
-                ShowMessage($"{_custom.HoldSpeed:0.##}×");
+                _controls.SetRate(2);
+                ShowMessage("2×");
                 _hideMessageAt = 0;
                 break;
             case InputCommand.Restore when _controls != null:
@@ -299,12 +299,6 @@ public sealed partial class PlayerView
         }
         if (repeat && key is not (VirtualKey.Left or VirtualKey.Right or VirtualKey.Up or VirtualKey.Down))
             return false;
-        if (key is >= VirtualKey.A and <= VirtualKey.Z)
-        {
-            var index = _keys.IndexOf((char)key);
-            if (index < 0) return false;
-            key = (VirtualKey)Nuvio.Domain.Settings.PlayerShortcuts.Defaults[index];
-        }
         switch (key)
         {
             case VirtualKey.F:
@@ -321,15 +315,15 @@ public sealed partial class PlayerView
             case VirtualKey.GamepadA when focus == PlayerFocus.Surface:
             case VirtualKey.K: TogglePlayback(); break;
             case VirtualKey.J:
-            case VirtualKey.GamepadLeftShoulder: Jump(Down(VirtualKey.Shift) ? -1 : -_custom.BackSeconds); break;
+            case VirtualKey.GamepadLeftShoulder: Jump(Down(VirtualKey.Shift) ? -1 : -10); break;
             case VirtualKey.L:
-            case VirtualKey.GamepadRightShoulder: Jump(Down(VirtualKey.Shift) ? 1 : _custom.ForwardSeconds); break;
+            case VirtualKey.GamepadRightShoulder: Jump(Down(VirtualKey.Shift) ? 1 : 10); break;
             case VirtualKey.M: ToggleMute(); break;
             case VirtualKey.Left or VirtualKey.Right or VirtualKey.Up or VirtualKey.Down:
                 int sign = key is VirtualKey.Left or VirtualKey.Down ? -1 : 1;
                 if (PlaybackInput.Arrow(focus, key is VirtualKey.Up or VirtualKey.Down) == InputCommand.Volume)
                     AdjustVolume(sign, focus == PlayerFocus.Volume);
-                else Jump(sign * (Down(VirtualKey.Shift) ? 1 : sign < 0 ? _custom.BackSeconds : _custom.ForwardSeconds));
+                else Jump(sign * (Down(VirtualKey.Shift) ? 1 : 10));
                 break;
             case >= VirtualKey.Number0 and <= VirtualKey.Number9:
                 SeekTo(_player.Snapshot.Duration.TotalSeconds * ((int)key - (int)VirtualKey.Number0) / 10);

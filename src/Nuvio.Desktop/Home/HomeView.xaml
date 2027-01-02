@@ -1,7 +1,6 @@
 <UserControl
     x:Class="Nuvio.Desktop.Home.HomeView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:profile="using:Nuvio.Desktop.Settings"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:loc="using:Nuvio.Desktop.Localization"
     xmlns:art="using:Nuvio.Desktop.Artwork"
@@ -43,7 +42,6 @@
             <Setter Property="FocusVisualMargin" Value="0"/>
         </Style>
         <Style x:Key="PosterTint" TargetType="Border">
-            <Setter Property="Tag" Value="{StaticResource ShelfLayout}"/>
             <Setter Property="Background" Value="{StaticResource PrimaryText}"/>
             <Setter Property="IsHitTestVisible" Value="False"/>
             <Setter Property="Opacity" Value="0"/>
@@ -55,18 +53,12 @@
                         DataContextChanged="RebindPoster" Unloaded="ResetPoster">
                 <Grid Height="{Binding PosterHeight, Source={StaticResource ShelfLayout}}" Style="{StaticResource PosterFrame}">
                     <FontIcon Glyph="&#xE714;" FontSize="36" Foreground="{StaticResource MutedText}"/>
-                    <home:PosterImage x:Name="PosterArt" LayoutSource="{StaticResource ShelfLayout}"
-                                      SourcePath="{Binding Cover}" VideoPath="{Binding VideoPath}" DecodeWidth="512"/>
+                    <art:CoverImage x:Name="PosterArt" SourcePath="{Binding Cover}" VideoPath="{Binding VideoPath}" DecodeWidth="352"/>
                     <Border x:Name="HoverTint" Style="{StaticResource PosterTint}"/>
-                    <Grid Visibility="{Binding Bars, Source={StaticResource ShelfLayout}}">
-                        <ProgressBar Style="{StaticResource ArtworkProgress}" Visibility="{Binding HasProgress}"
-                                     Height="{Binding Thickness, Source={StaticResource ShelfLayout}}"
-                                     Value="{Binding Percent}" VerticalAlignment="Bottom"/>
-                    </Grid>
-                    <home:PosterMarks LayoutSource="{StaticResource ShelfLayout}"/>
+                    <ProgressBar Style="{StaticResource ArtworkProgress}" Visibility="{Binding HasProgress}"
+                                 Value="{Binding Percent}" VerticalAlignment="Bottom"/>
                 </Grid>
-                <TextBlock Text="{Binding Name}" Style="{StaticResource MediaTitle}" ToolTipService.ToolTip="{Binding Name}"
-                           Visibility="{Binding Caption, Source={StaticResource ShelfLayout}}"/>
+                <TextBlock Text="{Binding Name}" Style="{StaticResource MediaTitle}" ToolTipService.ToolTip="{Binding Name}"/>
             </StackPanel>
         </DataTemplate>
         <DataTemplate x:Key="LibraryPoster">
@@ -75,48 +67,44 @@
                   DataContextChanged="RebindPoster" Unloaded="ResetPoster">
                 <Grid Style="{StaticResource PosterFrame}">
                     <FontIcon Glyph="&#xE714;" FontSize="36" Foreground="{StaticResource MutedText}"/>
-                    <home:PosterImage x:Name="PosterArt" LayoutSource="{StaticResource ShelfLayout}" Placement="Grid"
-                                      SourcePath="{Binding Cover}" VideoPath="{Binding VideoPath}" DecodeWidth="512"/>
+                    <art:CoverImage x:Name="PosterArt" SourcePath="{Binding Cover}" VideoPath="{Binding VideoPath}" DecodeWidth="432"/>
                     <Border x:Name="HoverTint" Style="{StaticResource PosterTint}"/>
-                    <Border BorderBrush="{StaticResource DividerBrush}" BorderThickness="1" CornerRadius="{Binding MediaCorner, Source={StaticResource ProfileChrome}}" IsHitTestVisible="False"/>
-                    <Grid Visibility="{Binding Bars, Source={StaticResource ShelfLayout}}">
-                        <Grid Visibility="{Binding HasProgress}" VerticalAlignment="Bottom" Height="56">
-                            <Grid.Background>
-                                <LinearGradientBrush EndPoint="0,1">
-                                    <GradientStop Color="#00000000" Offset="0"/>
-                                    <GradientStop Color="#DC000000" Offset="1"/>
-                                </LinearGradientBrush>
-                            </Grid.Background>
-                            <ProgressBar Style="{StaticResource MediaProgress}" Value="{Binding Percent}"
-                                         Height="{Binding Thickness, Source={StaticResource ShelfLayout}}"
-                                         Margin="10,0,10,10" VerticalAlignment="Bottom"/>
-                        </Grid>
+                    <Border BorderBrush="{StaticResource DividerBrush}" BorderThickness="1" CornerRadius="{StaticResource MediaCorner}" IsHitTestVisible="False"/>
+                    <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="9" Width="26" Height="26"
+                            Background="{StaticResource ArtworkCaption}" CornerRadius="13" Visibility="{Binding Watched}">
+                        <FontIcon Glyph="&#xE73E;" FontSize="14" Foreground="{StaticResource PrimaryText}"
+                                  AutomationProperties.Name="{loc:Label Key=LibraryWatchedFilterWatched}"/>
+                    </Border>
+                    <Grid Visibility="{Binding HasProgress}" VerticalAlignment="Bottom" Height="56">
+                        <Grid.Background>
+                            <LinearGradientBrush EndPoint="0,1">
+                                <GradientStop Color="#00000000" Offset="0"/>
+                                <GradientStop Color="#DC000000" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Grid.Background>
+                        <ProgressBar Style="{StaticResource MediaProgress}" Value="{Binding Percent}"
+                                     Margin="10,0,10,10" Height="4" VerticalAlignment="Bottom"/>
                     </Grid>
-                    <home:PosterMarks LayoutSource="{StaticResource ShelfLayout}" Placement="Grid"/>
                 </Grid>
                 <TextBlock Grid.Row="1" Text="{Binding Name}" Style="{StaticResource MediaTitle}" Margin="1,9,0,0"
                            ToolTipService.ToolTip="{Binding Name}"/>
                 <TextBlock x:Name="CharacterName" Grid.Row="{Binding CharacterRow}" Text="{Binding Character}" Visibility="{Binding CharacterLine}"
                            Style="{StaticResource CaptionText}" Foreground="{StaticResource CinematicAccent}" Margin="1,3,1,0"
                            TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{Binding Character}"/>
-                <Grid Grid.Row="3" ColumnDefinitions="*,Auto" ColumnSpacing="5" Margin="1,3,1,0"
-                      Visibility="{Binding Metadata, Source={StaticResource ShelfLayout}}">
+                <Grid Grid.Row="3" ColumnDefinitions="*,Auto" ColumnSpacing="5" Margin="1,3,1,0">
                     <TextBlock x:Name="PosterMetadata" Text="{Binding LibraryMetadata}" Style="{StaticResource CaptionText}" Foreground="{StaticResource MutedText}"
                                TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
-                    <Grid Grid.Column="1" Visibility="{Binding Ratings, Source={StaticResource ShelfLayout}}">
-                        <StackPanel Orientation="Horizontal" Spacing="4" Visibility="{Binding Feature.HasRating}">
-                            <FontIcon Glyph="&#xE735;" FontSize="11" Foreground="{StaticResource ImdbRatingText}"/>
-                            <TextBlock Text="{Binding Feature.Rating}" Style="{StaticResource CaptionText}"/>
-                        </StackPanel>
-                    </Grid>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" Visibility="{Binding Feature.HasRating}">
+                        <FontIcon Glyph="&#xE735;" FontSize="11" Foreground="{StaticResource ImdbRatingText}"/>
+                        <TextBlock Text="{Binding Feature.Rating}" Style="{StaticResource CaptionText}"/>
+                    </StackPanel>
                 </Grid>
             </Grid>
         </DataTemplate>
         <DataTemplate x:Key="CompactResult">
             <Grid Margin="4,6" ColumnDefinitions="56,*" ColumnSpacing="{StaticResource SpaceM}" AutomationProperties.Name="{Binding LibraryLabel}">
-                <Grid Height="84" Style="{StaticResource MediaTile}" CornerRadius="{Binding UtilityOverlayCorner, Source={StaticResource ProfileChrome}}">
-                    <home:PosterImage LayoutSource="{StaticResource ShelfLayout}" Placement="Thumbnail"
-                                      SourcePath="{Binding Cover}" VideoPath="{Binding VideoPath}" DecodeWidth="144"/>
+                <Grid Height="84" Style="{StaticResource MediaTile}" CornerRadius="{StaticResource UtilityOverlayCorner}">
+                    <art:CoverImage SourcePath="{Binding Cover}" VideoPath="{Binding VideoPath}" DecodeWidth="144"/>
                 </Grid>
                 <StackPanel Grid.Column="1" Spacing="{StaticResource SpaceXS}" VerticalAlignment="Center">
                     <TextBlock Text="{Binding Name}" Style="{StaticResource MediaTitle}" TextWrapping="Wrap" MaxLines="3"
@@ -128,16 +116,11 @@
         <DataTemplate x:Key="LibraryRow">
             <Grid Margin="8,0" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="14" Padding="2,12,6,12"
                   BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,0,0,1" AutomationProperties.Name="{Binding LibraryLabel}">
-                <Grid Width="60" Height="90" Style="{StaticResource MediaTile}" CornerRadius="{Binding UtilityOverlayCorner, Source={StaticResource ProfileChrome}}">
+                <Grid Width="60" Height="90" Style="{StaticResource MediaTile}" CornerRadius="{StaticResource UtilityOverlayCorner}">
                     <FontIcon Glyph="&#xE714;" FontSize="20" Foreground="{StaticResource MutedText}"/>
-                    <home:PosterImage LayoutSource="{StaticResource ShelfLayout}" Placement="Thumbnail"
-                                      SourcePath="{Binding Cover}" VideoPath="{Binding VideoPath}" DecodeWidth="144"/>
-                    <Grid Visibility="{Binding Bars, Source={StaticResource ShelfLayout}}">
-                        <ProgressBar Style="{StaticResource ArtworkProgress}" Visibility="{Binding HasProgress}"
-                                     Height="{Binding Thickness, Source={StaticResource ShelfLayout}}"
-                                     Value="{Binding Percent}" VerticalAlignment="Bottom"/>
-                    </Grid>
-                    <home:PosterMarks LayoutSource="{StaticResource ShelfLayout}" Placement="Thumbnail"/>
+                    <art:CoverImage SourcePath="{Binding Cover}" VideoPath="{Binding VideoPath}" DecodeWidth="144"/>
+                    <ProgressBar Style="{StaticResource ArtworkProgress}" Visibility="{Binding HasProgress}"
+                                 Value="{Binding Percent}" VerticalAlignment="Bottom"/>
                 </Grid>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="5">
                     <TextBlock Text="{Binding Name}" Style="{StaticResource ItemTitle}" MaxLines="1"/>
@@ -146,14 +129,10 @@
                                Foreground="{StaticResource MutedText}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
-                    <Grid Visibility="{Binding Watched, Source={StaticResource ShelfLayout}}">
-                        <FontIcon Visibility="{Binding Watched}" Glyph="&#xE73E;" FontSize="15" Margin="0,0,8,0"
-                                  AutomationProperties.Name="{loc:Label Key=LibraryWatchedFilterWatched}"/>
-                    </Grid>
-                    <StackPanel Orientation="Horizontal" Spacing="5" Visibility="{Binding Ratings, Source={StaticResource ShelfLayout}}">
-                        <FontIcon Visibility="{Binding Feature.HasRating}" Glyph="&#xE735;" FontSize="13" Foreground="{StaticResource ImdbRatingText}"/>
-                        <TextBlock Visibility="{Binding Feature.HasRating}" Text="{Binding Feature.Rating}" FontFamily="{StaticResource StrongFace}"/>
-                    </StackPanel>
+                    <FontIcon Visibility="{Binding Watched}" Glyph="&#xE73E;" FontSize="15" Margin="0,0,8,0"
+                              AutomationProperties.Name="{loc:Label Key=LibraryWatchedFilterWatched}"/>
+                    <FontIcon Visibility="{Binding Feature.HasRating}" Glyph="&#xE735;" FontSize="13" Foreground="{StaticResource ImdbRatingText}"/>
+                    <TextBlock Visibility="{Binding Feature.HasRating}" Text="{Binding Feature.Rating}" FontFamily="{StaticResource StrongFace}"/>
                 </StackPanel>
                 <FontIcon Grid.Column="3" Glyph="&#xE76C;" FontSize="13" Foreground="{StaticResource MutedText}" MirroredWhenRightToLeft="True"/>
             </Grid>
@@ -175,9 +154,8 @@
                   PointerEntered="EnterPoster" PointerExited="LeavePoster" DataContextChanged="RebindPoster" Unloaded="ResetPoster"
                   AutomationProperties.Name="{Binding ContinuationName}">
                 <FontIcon Glyph="&#xE714;" FontSize="36" Foreground="{StaticResource MutedText}"/>
-                <home:PosterImage x:Name="PosterArt" LayoutSource="{StaticResource ShelfLayout}" Placement="Card"
-                                  Landscape="{Binding ContinuationImage}" VideoPath="{Binding VideoPath}" DecodeWidth="692"
-                                  Obscure="{Binding Obscure}"/>
+                <art:CoverImage x:Name="PosterArt" Landscape="{Binding ContinuationImage}" VideoPath="{Binding VideoPath}" DecodeWidth="692"
+                                Obscure="{Binding Obscure}"/>
                 <Border x:Name="HoverTint" Style="{StaticResource PosterTint}"/>
                 <Rectangle>
                     <Rectangle.Fill>
@@ -194,28 +172,23 @@
                     <TextBlock Text="{Binding ContinuationInfo}" Style="{StaticResource CaptionText}" TextWrapping="NoWrap"
                                TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{Binding EpisodeTitle}"/>
                 </StackPanel>
-                <Grid Visibility="{Binding Bars, Source={StaticResource ShelfLayout}}">
-                    <ProgressBar x:Name="Checkpoint" Style="{StaticResource MediaProgress}" Template="{StaticResource ContinuationProgress}"
-                                 Visibility="{Binding HasProgress}" Height="{Binding CheckpointThickness, Source={StaticResource ShelfLayout}}" MinHeight="0"
-                                 Loaded="ShowProgress" DataContextChanged="RebindProgress" Unloaded="HideProgress"
-                                 Margin="14,0,14,8" Value="{Binding Percent}" VerticalAlignment="Bottom"/>
-                </Grid>
-                <home:PosterMarks LayoutSource="{StaticResource ShelfLayout}" Placement="Card"/>
+                <ProgressBar x:Name="Checkpoint" Style="{StaticResource MediaProgress}" Template="{StaticResource ContinuationProgress}"
+                             Visibility="{Binding HasProgress}" Height="3" MinHeight="0"
+                             Loaded="ShowProgress" DataContextChanged="RebindProgress" Unloaded="HideProgress"
+                             Margin="14,0,14,8" Value="{Binding Percent}" VerticalAlignment="Bottom"/>
             </Grid>
         </DataTemplate>
         <DataTemplate x:Key="ContinueWide">
             <Grid Width="{Binding Layout.Size.Width}" Height="{Binding Layout.Size.Height}" Margin="{Binding Layout.Size.Spacing}"
                   PointerEntered="EnterPoster" PointerExited="LeavePoster" DataContextChanged="RebindPoster" Unloaded="ResetPoster"
                   Control.IsTemplateFocusTarget="True" FocusVisualMargin="0"
-                  ColumnDefinitions="Auto,*" Background="{StaticResource ElevatedSurface}" CornerRadius="{Binding MediaCorner, Source={StaticResource ProfileChrome}}"
+                  ColumnDefinitions="Auto,*" Background="{StaticResource ElevatedSurface}" CornerRadius="{StaticResource MediaCorner}"
                   BorderBrush="{StaticResource DividerBrush}" BorderThickness="1" AutomationProperties.Name="{Binding ContinuationName}">
                 <Grid Width="{Binding Layout.Size.Strip}" Background="{StaticResource PosterSurface}" CornerRadius="1">
                     <FontIcon Glyph="&#xE714;" FontSize="24" Foreground="{StaticResource MutedText}"/>
-                    <home:PosterImage x:Name="PosterArt" LayoutSource="{StaticResource ShelfLayout}" Placement="Strip"
-                                      SourcePath="{Binding WideImage}" VideoPath="{Binding VideoPath}"
-                                      DecodeWidth="200" Obscure="{Binding Obscure}"/>
+                    <art:CoverImage x:Name="PosterArt" SourcePath="{Binding WideImage}" VideoPath="{Binding VideoPath}"
+                                    DecodeWidth="200" Obscure="{Binding Obscure}"/>
                     <Border x:Name="HoverTint" Style="{StaticResource PosterTint}"/>
-                    <home:PosterMarks LayoutSource="{StaticResource ShelfLayout}" Placement="Strip"/>
                 </Grid>
                 <Grid Grid.Column="1" Padding="{Binding Layout.Size.Padding}" RowDefinitions="Auto,*,Auto">
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
@@ -234,15 +207,13 @@
                                    FontSize="{Binding Layout.Size.Metadata}" Foreground="{StaticResource SecondaryText}"
                                    TextTrimming="CharacterEllipsis"/>
                     </StackPanel>
-                    <Grid Grid.Row="2" Visibility="{Binding Bars, Source={StaticResource ShelfLayout}}">
-                        <StackPanel Spacing="4" Visibility="{Binding HasProgress}">
-                            <ProgressBar x:Name="Checkpoint" Style="{StaticResource MediaProgress}" Template="{StaticResource ContinuationProgress}"
-                                         Height="{Binding Thickness, Source={StaticResource ShelfLayout}}" Value="{Binding Percent}"
-                                         Loaded="ShowProgress" DataContextChanged="RebindProgress" Unloaded="HideProgress"/>
-                            <TextBlock Text="{Binding WatchedLabel}" FontSize="{Binding Layout.Size.ProgressLabel}"
-                                       Foreground="{StaticResource SecondaryText}"/>
-                        </StackPanel>
-                    </Grid>
+                    <StackPanel Grid.Row="2" Spacing="4" Visibility="{Binding HasProgress}">
+                        <ProgressBar x:Name="Checkpoint" Style="{StaticResource MediaProgress}" Template="{StaticResource ContinuationProgress}"
+                                     Height="{Binding Layout.Size.Progress}" Value="{Binding Percent}"
+                                     Loaded="ShowProgress" DataContextChanged="RebindProgress" Unloaded="HideProgress"/>
+                        <TextBlock Text="{Binding WatchedLabel}" FontSize="{Binding Layout.Size.ProgressLabel}"
+                                   Foreground="{StaticResource SecondaryText}"/>
+                    </StackPanel>
                 </Grid>
             </Grid>
         </DataTemplate>
@@ -254,8 +225,7 @@
                 <Grid Height="{Binding PosterHeight, Source={StaticResource ShelfLayout}}" Style="{StaticResource PosterFrame}">
                     <FontIcon Glyph="&#xE714;" FontSize="36" Foreground="{StaticResource MutedText}"/>
                     <Viewbox x:Name="PosterArt" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <home:PosterImage LayoutSource="{StaticResource ShelfLayout}" SourcePath="{Binding Cover}"
-                                          VideoPath="{Binding VideoPath}" DecodeWidth="512"/>
+                        <art:CoverImage SourcePath="{Binding Cover}" VideoPath="{Binding VideoPath}" DecodeWidth="352"/>
                     </Viewbox>
                     <Border x:Name="HoverTint" Style="{StaticResource PosterTint}"/>
                     <Border Visibility="{Binding HasSuggestion}" HorizontalAlignment="Right" VerticalAlignment="Top"
@@ -263,15 +233,12 @@
                         <TextBlock Text="{Binding Badge}" Foreground="{StaticResource AccentForeground}"
                                    FontFamily="{StaticResource StrongFace}" FontSize="14"/>
                     </Border>
-                    <Grid Visibility="{Binding Bars, Source={StaticResource ShelfLayout}}">
-                        <Border Visibility="{Binding HasProgress}" Background="{StaticResource ArtworkCaption}" CornerRadius="10"
-                                VerticalAlignment="Bottom" Margin="10" Padding="6">
-                            <ProgressBar x:Name="Checkpoint" Style="{StaticResource MediaProgress}" Template="{StaticResource ContinuationProgress}"
-                                         Value="{Binding Percent}" Height="{Binding Thickness, Source={StaticResource ShelfLayout}}"
-                                         Loaded="ShowProgress" DataContextChanged="RebindProgress" Unloaded="HideProgress"/>
-                        </Border>
-                    </Grid>
-                    <home:PosterMarks LayoutSource="{StaticResource ShelfLayout}"/>
+                    <Border Visibility="{Binding HasProgress}" Background="{StaticResource ArtworkCaption}" CornerRadius="10"
+                            VerticalAlignment="Bottom" Margin="10" Padding="6">
+                        <ProgressBar x:Name="Checkpoint" Style="{StaticResource MediaProgress}" Template="{StaticResource ContinuationProgress}"
+                                     Value="{Binding Percent}" Height="{Binding Layout.Size.Progress}"
+                                     Loaded="ShowProgress" DataContextChanged="RebindProgress" Unloaded="HideProgress"/>
+                    </Border>
                 </Grid>
                 <Grid Height="{Binding Layout.Size.PosterTitleHeight}" Padding="4,0" ColumnDefinitions="*,Auto">
                     <TextBlock Text="{Binding Name}" FontFamily="{StaticResource StrongFace}"
@@ -285,7 +252,7 @@
         <Style x:Key="PosterItem" TargetType="GridViewItem">
             <Setter Property="Margin" Value="0"/>
             <Setter Property="Padding" Value="0"/>
-            <Setter Property="profile:ProfileChrome.Role" Value="MediaCorner"/>
+            <Setter Property="CornerRadius" Value="{StaticResource MediaCorner}"/>
         </Style>
         <ItemsPanelTemplate x:Key="LibraryRows">
             <ItemsStackPanel Orientation="Vertical"/>
@@ -327,37 +294,8 @@
             <Setter Property="IsTabStop" Value="False"/>
             <Setter Property="AllowFocusOnInteraction" Value="False"/>
         </Style>
-        <DataTemplate x:Key="FoldersTemplate">
-            <StackPanel CanBeScrollAnchor="True">
-                <TextBlock Style="{StaticResource Section}" Text="{Binding Heading}"/>
-                <GridView Style="{StaticResource Row}" ItemsSource="{Binding Items}"
-                          Height="{Binding RowHeight, Source={StaticResource ShelfLayout}}"
-                          ItemClick="Inspect" AutomationProperties.Name="{Binding Heading}"/>
-            </StackPanel>
-        </DataTemplate>
-        <DataTemplate x:Key="CatalogsTemplate">
-            <StackPanel Visibility="{Binding Visible}" CanBeScrollAnchor="True">
-                <Grid ColumnDefinitions="*,Auto" Margin="0,0,25,0">
-                    <Button Click="BrowseCatalog" Style="{StaticResource SubtleAction}" Padding="10,6" Margin="-10,0,0,12"
-                            HorizontalAlignment="Left" AutomationProperties.Name="{Binding Heading}">
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                            <TextBlock Style="{StaticResource Section}" Text="{Binding Heading}" Margin="0"/>
-                            <FontIcon Grid.Column="1" Glyph="&#xE76C;" FontSize="13" MirroredWhenRightToLeft="True"/>
-                        </Grid>
-                    </Button>
-                    <Grid Grid.Column="1" MinHeight="{StaticResource CommandHeight}" Margin="0,0,0,8">
-                        <ProgressRing Width="22" Height="22" Visibility="{Binding Loading}"/>
-                        <Button Style="{StaticResource DialogAction}" Click="RetryShelf"
-                                Visibility="{Binding RetryVisible}" Content="{loc:Label Key=ActionRetry}"/>
-                    </Grid>
-                </Grid>
-                <GridView Style="{StaticResource Row}" ItemsSource="{Binding Items}" Loaded="WatchCatalog"
-                          Height="{Binding RowHeight, Source={StaticResource ShelfLayout}}"
-                          ItemClick="Inspect" AutomationProperties.Name="{Binding Heading}"/>
-            </StackPanel>
-        </DataTemplate>
     </UserControl.Resources>
-    <Grid RowDefinitions="Auto,*" Background="Transparent">
+    <Grid RowDefinitions="Auto,*" Background="{StaticResource Surface}">
         <Grid x:Name="ReleaseBanner" Visibility="Collapsed" Canvas.ZIndex="1" Background="{StaticResource ElevatedSurface}"
               BorderBrush="{StaticResource FineBorder}" BorderThickness="0,0,0,1" MinHeight="68" Padding="16,8"
               ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="8" AutomationProperties.AutomationId="ReleaseBanner">
@@ -429,7 +367,7 @@
                         <Grid x:Name="Hero" CanBeScrollAnchor="True" SizeChanged="HeroResized">
                             <Grid x:Name="HeroInfo" VerticalAlignment="Bottom" HorizontalAlignment="Left">
                                 <Border Background="{StaticResource BackdropScrim}" IsHitTestVisible="False"
-                                        CornerRadius="{Binding UtilityOverlayCorner, Source={StaticResource ProfileChrome}}" Margin="-8"/>
+                                        CornerRadius="{StaticResource UtilityOverlayCorner}" Margin="-8"/>
                                 <StackPanel>
                                     <art:CoverImage x:Name="TitleArtwork" SourcePath="{Binding Featured.Logo}"
                                                     HorizontalAlignment="Left" Height="0" FitToBounds="True" DecodeWidth="1125"
@@ -475,7 +413,7 @@
                                             </Grid>
                                         </Button>
                                         <Border x:Name="FeatureTools" Style="{StaticResource SplitControlGroup}" Padding="3"
-                                                CornerRadius="{Binding HeroCorner, Source={StaticResource ProfileChrome}}" HorizontalAlignment="Left">
+                                                CornerRadius="{StaticResource HeroCorner}" HorizontalAlignment="Left">
                                             <StackPanel Orientation="Horizontal">
                                                 <Button x:Name="SaveFeature" Style="{StaticResource SplitIconButton}" Click="SaveFeatured"
                                                         AutomationProperties.AutomationId="SaveFeatured" AutomationProperties.Name="{Binding Featured.SaveAction}"
@@ -492,7 +430,7 @@
                                     </StackPanel>
                                 </StackPanel>
                             </Grid>
-                            <Border x:Name="PagerSurface" Style="{StaticResource SplitControlGroup}" Padding="3" CornerRadius="{Binding HeroCorner, Source={StaticResource ProfileChrome}}"
+                            <Border x:Name="PagerSurface" Style="{StaticResource SplitControlGroup}" Padding="3" CornerRadius="{StaticResource HeroCorner}"
                                     VerticalAlignment="Bottom"
                                     PointerEntered="PagerEntered" PointerExited="PagerExited" Visibility="Collapsed">
                                 <StackPanel Orientation="Horizontal">
@@ -534,7 +472,7 @@
                                     </Button>
                                 </Grid>
                             </StackPanel>
-                            <StackPanel x:Name="UpcomingSection" Visibility="{Binding HasUpcoming}" CanBeScrollAnchor="True">
+                            <StackPanel Visibility="{Binding HasUpcoming}" CanBeScrollAnchor="True">
                                 <TextBlock Style="{StaticResource Section}" Text="{loc:Label Key=UpcomingSectionTitle}"/>
                                 <Grid x:Name="UpcomingShelf" Background="Transparent">
                                     <GridView x:Name="UpcomingRow" Style="{StaticResource ContinuationRow}" ItemsSource="{Binding Upcoming}" Height="222"
@@ -556,15 +494,50 @@
                                           Height="{Binding RowHeight, Source={StaticResource ShelfLayout}}"
                                           ItemClick="Inspect" AutomationProperties.Name="{Binding ShelfName}"/>
                             </StackPanel>
-                            <StackPanel x:Name="TrackedSection" Visibility="{Binding HasTracked}" CanBeScrollAnchor="True">
+                            <ItemsControl ItemsSource="{Binding Folders}" HorizontalContentAlignment="Stretch">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel CanBeScrollAnchor="True">
+                                            <TextBlock Style="{StaticResource Section}" Text="{Binding Heading}"/>
+                                            <GridView Style="{StaticResource Row}" ItemsSource="{Binding Items}"
+                                                      Height="{Binding RowHeight, Source={StaticResource ShelfLayout}}"
+                                                      ItemClick="Inspect" AutomationProperties.Name="{Binding Heading}"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <StackPanel Visibility="{Binding HasTracked}" CanBeScrollAnchor="True">
                                 <TextBlock Style="{StaticResource Section}" Text="{Binding TrackingName}"/>
                                 <GridView Style="{StaticResource Row}" ItemsSource="{Binding Tracked}"
                                           Height="{Binding RowHeight, Source={StaticResource ShelfLayout}}"
                                           ItemClick="Inspect" AutomationProperties.Name="{Binding TrackingName}"/>
                             </StackPanel>
+                            <ItemsControl ItemsSource="{Binding Catalogs}" HorizontalContentAlignment="Stretch">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Visibility="{Binding Visible}" CanBeScrollAnchor="True">
+                                            <Grid ColumnDefinitions="*,Auto" Margin="0,0,25,0">
+                                                <Button Click="BrowseCatalog" Style="{StaticResource SubtleAction}" Padding="10,6" Margin="-10,0,0,12"
+                                                        HorizontalAlignment="Left" AutomationProperties.Name="{Binding Heading}">
+                                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                                        <TextBlock Style="{StaticResource Section}" Text="{Binding Heading}" Margin="0"/>
+                                                        <FontIcon Grid.Column="1" Glyph="&#xE76C;" FontSize="13" MirroredWhenRightToLeft="True"/>
+                                                    </Grid>
+                                                </Button>
+                                                <Grid Grid.Column="1" MinHeight="{StaticResource CommandHeight}" Margin="0,0,0,8">
+                                                    <ProgressRing Width="22" Height="22" Visibility="{Binding Loading}"/>
+                                                    <Button Style="{StaticResource DialogAction}" Click="RetryShelf"
+                                                            Visibility="{Binding RetryVisible}" Content="{loc:Label Key=ActionRetry}"/>
+                                                </Grid>
+                                            </Grid>
+                                            <GridView Style="{StaticResource Row}" ItemsSource="{Binding Items}" Loaded="WatchCatalog"
+                                                      Height="{Binding RowHeight, Source={StaticResource ShelfLayout}}"
+                                                      ItemClick="Inspect" AutomationProperties.Name="{Binding Heading}"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </StackPanel>
-                        <Button x:Name="EmptyHomeAction" Style="{StaticResource DialogAction}" HorizontalAlignment="Center"
-                                Click="Settings" Visibility="Collapsed" Content="{loc:Label Key=ComposeNavSettings}"/>
                     </StackPanel>
                 </ScrollViewer>
             </Grid>
@@ -755,7 +728,7 @@
                     IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center"/>
             <Grid x:Name="TabTrack" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <Border x:Name="SelectionMarker" Background="{StaticResource CinematicAccent}" IsHitTestVisible="False"
-                        CornerRadius="{Binding SplitPillCorner, Source={StaticResource ProfileChrome}}"
+                        CornerRadius="{StaticResource SplitPillCorner}"
                         HorizontalAlignment="Left" VerticalAlignment="Top">
                     <Border.RenderTransform><TranslateTransform x:Name="SelectionOffset"/></Border.RenderTransform>
                 </Border>
@@ -853,8 +826,7 @@
                     <Grid Height="78" CornerRadius="10" Background="{StaticResource FieldSurface}">
                         <FontIcon Glyph="&#xE714;" FontSize="18" Foreground="{StaticResource MutedText}"/>
                         <Viewbox Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center">
-                            <home:PosterImage LayoutSource="{StaticResource ShelfLayout}" Placement="Thumbnail"
-                                              SourcePath="{Binding Cover}" VideoPath="{Binding VideoPath}" DecodeWidth="108"/>
+                            <art:CoverImage SourcePath="{Binding Cover}" VideoPath="{Binding VideoPath}" DecodeWidth="108"/>
                         </Viewbox>
                     </Grid>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
@@ -871,7 +843,7 @@
                               Data="M0,3 Q0,-1 4,1 L16,8 Q19,10 16,12 L4,19 Q0,21 0,17 Z"/>
                     </Button>
                 </Grid>
-                <Border Grid.Row="1" CornerRadius="{Binding UtilityCorner, Source={StaticResource ProfileChrome}}" Background="{StaticResource FineBorder}" Padding="1">
+                <Border Grid.Row="1" CornerRadius="{StaticResource UtilityCorner}" Background="{StaticResource FineBorder}" Padding="1">
                     <ProgressBar Style="{StaticResource MediaProgress}" Value="{Binding Percent}" Background="Transparent"
                                  Height="6"/>
                 </Border>

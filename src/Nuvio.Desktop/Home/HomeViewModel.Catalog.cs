@@ -12,11 +12,6 @@ namespace Nuvio.Desktop.Home;
 internal sealed class CatalogShelf(CatalogRow row) : ObservableObject
 {
     public CatalogRow Row => row;
-    public string Id { get; } = HomeRow.Key("catalog", $"{row.Request.Manifest}\n{row.Request.Catalog.Type}\n{row.Request.Catalog.Id}");
-    internal bool IsExplicitlyTrending => Matches("trending");
-    internal bool IsTrending => IsExplicitlyTrending || Matches("popular") || row.Request.Catalog.Id == "top";
-    private bool Matches(string term) => row.Request.Catalog.Id.Contains(term, StringComparison.OrdinalIgnoreCase) ||
-        row.Request.Catalog.Name?.Contains(term, StringComparison.OrdinalIgnoreCase) == true;
     public string Heading { get; private set; } = row.Request.Catalog.Name?.Trim() is { Length: > 0 } name
         ? name : MediaType(row);
     public ObservableCollection<TitleCard> Items { get; } = [];
@@ -193,8 +188,7 @@ internal sealed partial class HomeViewModel
             await load;
             ct.ThrowIfCancellationRequested();
             RefreshVisibleSearch();
-            if (collections.Current.Collections.Length != 0 || Settings.Current.Home.BannerSource != "automatic")
-                ProjectCollections();
+            if (collections.Current.Collections.Length != 0) ProjectCollections();
             catalogFailed = feed.Rows.Any(r => r.Failed) || installed.Any(item => item.Enabled && !item.ManifestLoaded);
             await catalog.CacheAsync(installed, feed, ct);
             if (!ct.IsCancellationRequested && installed == catalog.Installed && feed.Rows.Count > 0)
@@ -301,8 +295,7 @@ internal sealed partial class HomeViewModel
             shelf.Render();
             if (!shelf.Row.Failed && (count != shelf.Items.Count || first != shelf.Items.FirstOrDefault()))
             {
-                if (collections.Current.Collections.Length > 0 || Settings.Current.Home.BannerSource != "automatic")
-                    ProjectCollections(refreshResults: false);
+                if (collections.Current.Collections.Length > 0) ProjectCollections(refreshResults: false);
                 if (searching && !HasQuery && MatchesFilter(shelf))
                 {
                     // Retrying a failed first page can replace an offline snapshot.

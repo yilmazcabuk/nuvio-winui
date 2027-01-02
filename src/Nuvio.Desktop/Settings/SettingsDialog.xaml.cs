@@ -125,7 +125,6 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         SecondaryButtonStyle = CloseButtonStyle = (Style)Resources["SettingsAction"];
         if (UiStrings.Current.IsRightToLeft) FlowDirection = FlowDirection.RightToLeft;
         BuildPreviews();
-        BuildCustomization();
         InitializeDevice();
         AddSection(AppearanceSection, AppearancePage, () => navigation.Current, "\uE790", "JumpAppearance");
         AddSection(HomeSection, HomePage, () => homeLayouts.Current, "\uE80F", "JumpHome");
@@ -228,7 +227,6 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         ArrangeSplitFooter(compact);
         if (confirming) return;
         Sidebar.Visibility = wide ? Visibility.Visible : Visibility.Collapsed;
-        ArrangePreview();
         foreach (var page in pages) page.Heading.Visibility = Show(wide);
         UpdateSectionHeader(wide, compact);
         var formWidth = Pane.Width - (wide ? Sidebar.Width : 0);
@@ -327,9 +325,6 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
             page.Link.SetSelection(active, page.Heading.Text);
             page.Link.Style = (Style)Resources[active ? "SelectedSectionLink" : "SectionLink"];
         }
-        ArrangePreview();
-        if (selected?.Tag as string == nameof(PlaybackSection)) livePreview.ShowPlayer();
-        if (selected?.Tag as string == nameof(HomeSection)) livePreview.ShowHome();
         ArrangeSplitFooter(stacked == true);
     }
 
@@ -369,12 +364,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
     private void Populate(ProfileSettings value)
     {
         // Preserve the library choices from the profile, imported file or reset preview.
-        populating = true;
         draftBase = value;
-        appearance.Value = value.Appearance;
-        library.Value = value.Library;
-        HomePanel.Value = value.Home;
-        player.Value = value.Player;
         themes.Select(value.ColorTheme);
         navigation.Select(value.DesktopNavigation);
         homeLayouts.Select(value.HomeLayout);
@@ -400,9 +390,6 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         SubtitleLanguage.SelectedIndex = SubtitleChoices.Index(value.PreferredSubtitleLanguage);
         SecondaryAudio.SelectedIndex = SecondaryAudioChoices.Index(value.SecondaryAudioLanguage);
         SecondarySubtitle.SelectedIndex = SecondarySubtitleChoices.Index(value.SecondarySubtitleLanguage);
-        populating = false;
-        RefreshPresets();
-        RefreshPreview();
     }
 
     private void RotationChanged(object sender, RoutedEventArgs args) => Interval.IsEnabled = Rotate.IsOn;
@@ -414,7 +401,6 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
     private void SelectStyle(ContinueWatchingStyle selected)
     {
         style = selected;
-        RefreshPreview();
         ThumbnailHint.Text = UiStrings.Current[selected == ContinueWatchingStyle.Poster
             ? LabelKey.SettingsPosterHint : LabelKey.SettingsContinueWatchingUseEpisodeThumbnailsDescription];
         Mark(StyleCard, SelectedCard, ContinueWatchingStyle.Card);
@@ -435,10 +421,6 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
 
     private ProfileSettings Draft() => draftBase with
     {
-        Appearance = appearance.Value,
-        Home = HomePanel.Value,
-        Library = library.Value,
-        Player = player.Value,
         RotateFeatured = Rotate.IsOn,
         RotationSeconds = Interval.SelectedIndex >= 0 ? ProfileSettings.RotationIntervals[Interval.SelectedIndex] : opened.RotationSeconds,
         ShowContinueWatching = ContinueWatching.IsOn,
@@ -522,15 +504,15 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         {
             if ((changed & mask) != 0) groups.Add(header.Text);
         }
-        Include(AppearanceSection, PreferenceFields.Appearance | PreferenceFields.Presets | PreferenceFields.ColorTheme | PreferenceFields.Amoled | PreferenceFields.DesktopNavigation | PreferenceFields.DetailsLayout);
-        Include(HomeSection, PreferenceFields.Home | PreferenceFields.HomeLayout | PreferenceFields.RotateFeatured | PreferenceFields.RotationSeconds | PreferenceFields.ShowContinueWatching);
+        Include(AppearanceSection, PreferenceFields.ColorTheme | PreferenceFields.Amoled | PreferenceFields.DesktopNavigation | PreferenceFields.DetailsLayout);
+        Include(HomeSection, PreferenceFields.HomeLayout | PreferenceFields.RotateFeatured | PreferenceFields.RotationSeconds | PreferenceFields.ShowContinueWatching);
         Include(ContinueWatchingSection, PreferenceFields.WatchStyle | PreferenceFields.WatchOrder | PreferenceFields.WatchAction |
             PreferenceFields.PreferFurthestEpisode | PreferenceFields.ShowUnairedNextUp | PreferenceFields.UseEpisodeThumbnails |
             PreferenceFields.BlurNextUp | PreferenceFields.ShowPremieres | PreferenceFields.ResumePromptOnLaunch);
-        if ((changed & (PreferenceFields.Sort | PreferenceFields.Filter | PreferenceFields.Library)) != 0)
+        if ((changed & (PreferenceFields.Sort | PreferenceFields.Filter)) != 0)
             groups.Add(UiStrings.Current[LabelKey.ComposeNavLibrary]);
         Include(PrivacySection, PreferenceFields.RecentSearchesEnabled);
-        Include(PlaybackSection, PreferenceFields.Player | PreferenceFields.StartFullscreen | PreferenceFields.PreferredAudioLanguage |
+        Include(PlaybackSection, PreferenceFields.StartFullscreen | PreferenceFields.PreferredAudioLanguage |
             PreferenceFields.SecondaryAudioLanguage | PreferenceFields.PreferredSubtitleLanguage |
             PreferenceFields.SecondarySubtitleLanguage | PreferenceFields.UseForcedSubtitles);
         Preview(new ProfileSettings(), LabelKey.SettingsApplyDefaults,
@@ -668,15 +650,6 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         var draft = Draft();
         var saveProfile = PreviewingChanges || draft != opened;
         if (!saveProfile && !DeviceChanged) return;
-        if (!draft.IsValid())
-        {
-            args.Cancel = true;
-            if (confirming) RestoreEditor();
-            Failure.Visibility = Visibility.Visible;
-            FormFeedback.Announce(Failure);
-            Failure.StartBringIntoView();
-            return;
-        }
         if (!ValidateWindows())
         {
             args.Cancel = true;

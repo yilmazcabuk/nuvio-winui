@@ -28,7 +28,6 @@ public sealed class PlaybackOverlay
     private string? loading;
     public long Activity { get; private set; }
     public bool Hover { get; set; }
-    public int AutoHideMilliseconds { get; set; } = 3500;
     public bool Visible { get; private set; } = true;
     public bool ShowPauseInfo { get; private set; }
     public bool ShowGuide { get; private set; }
@@ -49,10 +48,10 @@ public sealed class PlaybackOverlay
     {
         if (playing) paused = null;
         else paused ??= now;
-        bool pinned = focusInside || Hover || AutoHideMilliseconds == 0;
+        bool pinned = focusInside || Hover;
         long idle = now - Activity;
         ShowPauseInfo = !pinned && paused.HasValue && now - paused >= 5000 && idle >= 5000;
-        if (Visible && !pinned && (playing ? idle >= AutoHideMilliseconds : ShowPauseInfo)) Visible = false;
+        if (Visible && !pinned && (playing ? idle >= 3500 : ShowPauseInfo)) Visible = false;
         if (skipAvailable) skipStarted ??= now;
         else skipStarted = null;
         SkipProgress = skipStarted.HasValue ? Math.Clamp((now - skipStarted.Value) / 10000d, 0, 1) : 1;

@@ -34,7 +34,6 @@ internal sealed partial class ProfileBrowser
     private readonly AppWindow window;
     private readonly HomeViewModel model;
     private readonly HomeView home;
-    private readonly Nuvio.Application.Player.Controls.PlaybackSleepTimer playerSleepTimer = new();
     private PlaybackHost? playback;
     private StreamsView? sources;
     private bool cancelled;
@@ -53,7 +52,6 @@ internal sealed partial class ProfileBrowser
         this.overlay = overlay;
         this.window = window;
         this.model = model;
-        model.DownloadQueue = profile.Downloads;
         home = new HomeView(model, window.Id, profile.Details);
         home.Avatar.Flyout.Opening += (_, _) => (CurrentPage as DetailsView)?.StopPreview();
         home.BackChanged += () => PageChanged?.Invoke();
@@ -95,16 +93,6 @@ internal sealed partial class ProfileBrowser
             finally { if (!cancelled && CurrentPage == null) home.SetCovered(false); }
         });
         home.DownloadsRequested += ShowDownloads;
-        home.PlayDownloadRequested += id => RunAsync(async () =>
-        {
-            try { await PlayAsync(await profile.Downloads.PlaybackAsync(id, model.Lifetime)); }
-            catch (DownloadException ex)
-            {
-                if (cancelled) return;
-                model.Error = ex.Message;
-                model.RefreshDownloads();
-            }
-        });
         home.ProviderRequested += () => RunAsync(() => ConfigureAsync());
         home.RetryTitlesRequested += () => RunAsync(model.RetryTitlesAsync);
         home.SyncRequested += () => model.RequestSync(reconcile: true);
@@ -135,11 +123,7 @@ internal sealed partial class ProfileBrowser
                 if (video == null)
                 {
                     await model.ReloadAsync();
-                    if (!cancelled)
-                    {
-                        home.OpenStartupPage();
-                        home.OfferResume(hint);
-                    }
+                    if (!cancelled) home.OfferResume(hint);
                 }
                 else await PlayAsync(profile.Library.LocalPlayback(await model.AddAsync(video)));
                 failed = false;
@@ -283,7 +267,6 @@ internal sealed partial class ProfileBrowser
     private DetailsView CreateDetails(LibraryEntry entry)
     {
         var details = new DetailsView(entry, model.CanEdit(entry), profile.Details, profile.Settings.Current);
-        details.EnableArtwork(() => EditArtwork(details), model.Personal.ArtworkFor(entry));
         details.BackdropAccentChanged += () =>
         {
             if (!cancelled && CurrentPage == details)
@@ -528,8 +511,6 @@ internal sealed partial class ProfileBrowser
         playback = new PlaybackHost(profile.CreatePlayback(request.Session), profile.Tracking,
             server, window: window, alignment: profile.Alignment,
             subtitles: server == null ? profile.CreateSubtitles(request.Session, plan?.Current) : null);
-        playback.Customization = profile.Settings.Current.Player;
-        playback.SleepTimer = playerSleepTimer;
         playback.ToggleFullscreen += ToggleFullscreen;
         playback.SaveFailed += () => model.Notices.ReportPlayback(request.Session, saved: false);
         playback.FinalCheckpointSaved += () => model.Notices.ReportPlayback(request.Session, saved: true);
@@ -663,7 +644,6 @@ internal sealed partial class ProfileBrowser
             if (!cancelled) await profile.Downloads.EndPreviewAsync();
             if (!switching)
             {
-                playerSleepTimer.Cancel();
                 if (automaticFullscreen && !cancelled && Fullscreen) ToggleFullscreen();
                 automaticFullscreen = false;
             }

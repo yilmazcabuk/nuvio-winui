@@ -43,23 +43,6 @@ public sealed partial class ProfileSettingsService(IProfileSettingsStore store, 
         finally { gate.Release(); }
     }
 
-    // Navigation state stays local. It never touches the pending profile sync mask.
-    public string LastTab => state.LastTab;
-
-    public async Task SetLastTabAsync(string tab, CancellationToken ct = default)
-    {
-        if (tab is not ("Home" or "Discover" or "Library")) throw new ArgumentOutOfRangeException(nameof(tab));
-        await gate.WaitAsync(ct).ConfigureAwait(false);
-        try
-        {
-            if (state.LastTab == tab) return;
-            var updated = state with { LastTab = tab };
-            await store.WriteAsync(updated, ct).ConfigureAwait(false);
-            state = updated;
-        }
-        finally { gate.Release(); }
-    }
-
     // An import is a draft. Only an explicit SaveAsync can publish it to the active profile.
     public async Task<ProfileSettings> PreviewImportAsync(string path, ProfileSettings draft, CancellationToken ct = default)
     {

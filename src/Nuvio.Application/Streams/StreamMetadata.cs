@@ -70,7 +70,13 @@ public sealed partial record StreamMetadata(
         var text = $"{name} {filename} {description}".Replace('_', ' ');
         var resolution = VideoTag().Match(text);
         var source = SourceTag().Match(text);
-        var height = Pixels(resolution);
+        int? height = resolution.Groups["pixels"].Value switch
+        {
+            "4" => 2160,
+            "8" => 4320,
+            var pixels when int.TryParse(pixels, out var value) => value,
+            _ => null
+        };
         var type = source.Groups.Skip<Group>(1).FirstOrDefault(g => g.Success)?.Name ?? "";
         if (type == "BluRay" && RemuxTag().IsMatch(text)) type = "Remux";
         var count = PeerTag().Match(labels).Groups[1].Value.Replace(",", "");
@@ -90,16 +96,6 @@ public sealed partial record StreamMetadata(
             option.VideoSize is > 0 ? option.VideoSize : bytes, peers, provider, service.Groups[1].Value,
             indexer, CodecTag().Match(text).Value, ReleaseText(release, provider, name), string.Join(" / ", flags));
     }
-
-    public static int? ResolutionTag(string title) => Pixels(VideoTag().Match(title.Replace('_', ' ')));
-
-    private static int? Pixels(Match resolution) => resolution.Groups["pixels"].Value switch
-    {
-        "4" => 2160,
-        "8" => 4320,
-        var pixels when int.TryParse(pixels, out var value) => value,
-        _ => null
-    };
 
     /// <summary>Returns displayable lines of provider text, excluding URLs, paths and signed query strings.</summary>
     public static string DisplayText(string value) => string.Join("\n",

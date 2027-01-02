@@ -2,19 +2,18 @@
     x:Class="Nuvio.Desktop.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:profile="using:Nuvio.Desktop.Settings"
     xmlns:local="using:Nuvio.Desktop"
     xmlns:loc="using:Nuvio.Desktop.Localization"
     Title="Nuvio">
     <Grid x:Name="Root" Background="{StaticResource Surface}">
-        <profile:ProfileViewport x:Name="Viewport" Margin="{Binding Inset, Source={StaticResource TitleBarLayout}}">
-            <ContentControl x:Name="Screen" HorizontalContentAlignment="Stretch"
-                            VerticalContentAlignment="Stretch" FontFamily="{StaticResource BodyFace}">
-                <Image FlowDirection="LeftToRight" Source="ms-appx:///Assets/Wordmark.png" Width="200" AutomationProperties.Name="Nuvio"/>
-            </ContentControl>
-            <ContentControl x:Name="Overlay" HorizontalContentAlignment="Stretch" Visibility="Collapsed"
-                            VerticalContentAlignment="Stretch" FontFamily="{StaticResource BodyFace}"/>
-        </profile:ProfileViewport>
+        <ContentControl x:Name="Screen" HorizontalContentAlignment="Stretch"
+                        Margin="{Binding Inset, Source={StaticResource TitleBarLayout}}"
+                        VerticalContentAlignment="Stretch" FontFamily="{StaticResource BodyFace}">
+            <Image FlowDirection="LeftToRight" Source="ms-appx:///Assets/Wordmark.png" Width="200" AutomationProperties.Name="Nuvio"/>
+        </ContentControl>
+        <ContentControl x:Name="Overlay" HorizontalContentAlignment="Stretch" Visibility="Collapsed"
+                        Margin="{Binding Inset, Source={StaticResource TitleBarLayout}}"
+                        VerticalContentAlignment="Stretch" FontFamily="{StaticResource BodyFace}"/>
         <Grid Margin="{Binding Inset, Source={StaticResource TitleBarLayout}}" HorizontalAlignment="Center"
               MaxWidth="720" VerticalAlignment="Top">
             <ScrollViewer x:Name="Notices" Margin="8,64,8,4" MaxHeight="200" IsTabStop="False"

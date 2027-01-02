@@ -30,13 +30,7 @@ public enum PreferenceFields
     DesktopNavigation = 8388608,
     HomeLayout = 16777216,
     DetailsLayout = 33554432,
-    Appearance = 1 << 26,
-    Home = 1 << 27,
-    Library = 1 << 28,
-    Player = 1 << 29,
-    Presets = 1 << 30,
-    All = Appearance | Home | Library | Player | Presets |
-        RotateFeatured | RotationSeconds | ShowContinueWatching | StartFullscreen | Sort | Filter |
+    All = RotateFeatured | RotationSeconds | ShowContinueWatching | StartFullscreen | Sort | Filter |
         ColorTheme | DesktopNavigation | HomeLayout | DetailsLayout | Amoled | RecentSearchesEnabled |
         PreferredAudioLanguage | PreferredSubtitleLanguage |
         WatchStyle | WatchOrder | WatchAction | PreferFurthestEpisode | ShowUnairedNextUp | UseEpisodeThumbnails |
@@ -45,7 +39,6 @@ public enum PreferenceFields
 
 public sealed record ProfileSettingsState(ProfileSettings Value, PreferenceFields Pending = PreferenceFields.None)
 {
-    public string LastTab { get; init; } = "Home";
     public IReadOnlyList<string> LocalSearches { get; init; } = [];
     public NextUpVisibility NextUp { get; init; } = NextUpVisibility.Empty;
 
@@ -53,7 +46,7 @@ public sealed record ProfileSettingsState(ProfileSettings Value, PreferenceField
     public static ProfileSettingsState Restore(ProfileSettings value, PreferenceFields? pending) =>
         new(value, pending ?? Difference(new ProfileSettings(), value));
 
-    public bool IsValid() => Value.IsValid() && LastTab is "Home" or "Discover" or "Library" && (Pending & ~PreferenceFields.All) == 0 &&
+    public bool IsValid() => Value.IsValid() && (Pending & ~PreferenceFields.All) == 0 &&
         NextUpVisibility.Valid(NextUp.Hidden) && NextUpVisibility.Valid(NextUp.Pending);
 
     public ProfileSettingsState Edit(ProfileSettings original, ProfileSettings draft, bool syncEnabled)
@@ -106,22 +99,12 @@ public sealed record ProfileSettingsState(ProfileSettings Value, PreferenceField
         if (before.BlurNextUp != after.BlurNextUp) result |= PreferenceFields.BlurNextUp;
         if (before.ShowPremieres != after.ShowPremieres) result |= PreferenceFields.ShowPremieres;
         if (before.ResumePromptOnLaunch != after.ResumePromptOnLaunch) result |= PreferenceFields.ResumePromptOnLaunch;
-        if (before.Appearance != after.Appearance) result |= PreferenceFields.Appearance;
-        if (before.Home != after.Home) result |= PreferenceFields.Home;
-        if (before.Library != after.Library) result |= PreferenceFields.Library;
-        if (before.Player != after.Player) result |= PreferenceFields.Player;
-        if (!Equals(before.Presets, after.Presets)) result |= PreferenceFields.Presets;
         return result;
     }
 
     private static ProfileSettings Overlay(ProfileSettings target, ProfileSettings source, PreferenceFields fields) =>
         target with
         {
-            Appearance = fields.HasFlag(PreferenceFields.Appearance) ? source.Appearance : target.Appearance,
-            Home = fields.HasFlag(PreferenceFields.Home) ? source.Home : target.Home,
-            Library = fields.HasFlag(PreferenceFields.Library) ? source.Library : target.Library,
-            Player = fields.HasFlag(PreferenceFields.Player) ? source.Player : target.Player,
-            Presets = fields.HasFlag(PreferenceFields.Presets) ? source.Presets : target.Presets,
             RotateFeatured = fields.HasFlag(PreferenceFields.RotateFeatured) ? source.RotateFeatured : target.RotateFeatured,
             RotationSeconds = fields.HasFlag(PreferenceFields.RotationSeconds) ? source.RotationSeconds : target.RotationSeconds,
             ShowContinueWatching = fields.HasFlag(PreferenceFields.ShowContinueWatching) ? source.ShowContinueWatching : target.ShowContinueWatching,

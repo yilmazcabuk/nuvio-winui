@@ -1,6 +1,5 @@
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:profile="using:Nuvio.Desktop.Settings"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:Nuvio.Desktop">
     <ResourceDictionary.ThemeDictionaries>
@@ -54,7 +53,7 @@
         <Setter Property="Foreground" Value="{StaticResource PrimaryText}"/>
         <Setter Property="Background" Value="{StaticResource FieldSurface}"/>
         <Setter Property="BorderBrush" Value="{StaticResource CinematicStroke}"/>
-        <Setter Property="profile:ProfileChrome.Role" Value="ActionCorner"/>
+        <Setter Property="CornerRadius" Value="{StaticResource ActionCorner}"/>
         <Setter Property="UseSystemFocusVisuals" Value="True"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -128,7 +127,7 @@
         <Setter Property="BorderThickness" Value="0"/>
     </Style>
     <Style x:Key="NuvioButton" TargetType="Button" BasedOn="{StaticResource CinematicButton}">
-        <Setter Property="profile:ProfileChrome.Role" Value="SplitPillCorner"/>
+        <Setter Property="CornerRadius" Value="{StaticResource SplitPillCorner}"/>
         <Setter Property="HorizontalAlignment" Value="Stretch"/>
         <Setter Property="Height" Value="{StaticResource ButtonHeight}"/>
     </Style>
@@ -161,21 +160,21 @@
         <Setter Property="ContentTemplate" Value="{StaticResource WrappedControlLabel}"/>
     </Style>
     <Style x:Key="DialogCommand" TargetType="Button" BasedOn="{StaticResource WrappedDialogAction}">
-        <Setter Property="profile:ProfileChrome.Role" Value="MediaCorner"/>
+        <Setter Property="CornerRadius" Value="{StaticResource MediaCorner}"/>
         <Setter Property="MinHeight" Value="{StaticResource ButtonHeight}"/>
     </Style>
     <Style x:Key="IconButton" TargetType="Button" BasedOn="{StaticResource SubtleAction}">
         <Setter Property="Width" Value="{StaticResource CommandHeight}"/>
         <Setter Property="Height" Value="{StaticResource CommandHeight}"/>
         <Setter Property="Padding" Value="0"/>
-        <Setter Property="profile:ProfileChrome.Role" Value="IconCorner"/>
+        <Setter Property="CornerRadius" Value="{StaticResource IconCorner}"/>
     </Style>
     <!-- Buttons inside the same capsule share one rim and backdrop. -->
     <Style x:Key="SplitIconButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
-        <Setter Property="profile:ProfileChrome.Role" Value="SplitPillCorner"/>
+        <Setter Property="CornerRadius" Value="{StaticResource SplitPillCorner}"/>
     </Style>
     <Style x:Key="SplitTabButton" TargetType="Button" BasedOn="{StaticResource SubtleAction}">
-        <Setter Property="profile:ProfileChrome.Role" Value="SplitPillCorner"/>
+        <Setter Property="CornerRadius" Value="{StaticResource SplitPillCorner}"/>
         <Setter Property="Height" Value="{StaticResource CommandHeight}"/>
         <Setter Property="Padding" Value="16,0"/>
     </Style>
@@ -207,7 +206,7 @@
 
     <Style x:Key="DialogField" TargetType="Control">
         <Setter Property="HorizontalAlignment" Value="Stretch"/>
-        <Setter Property="profile:ProfileChrome.Role" Value="UtilityCorner"/>
+        <Setter Property="CornerRadius" Value="{StaticResource UtilityCorner}"/>
         <Setter Property="MinHeight" Value="{StaticResource CommandHeight}"/>
         <Setter Property="FontFamily" Value="{StaticResource BodyFace}"/>
         <Setter Property="FontSize" Value="{StaticResource UtilityBodySize}"/>
@@ -218,7 +217,7 @@
         <Setter Property="Foreground" Value="{StaticResource PrimaryText}"/>
         <Setter Property="FontFamily" Value="{StaticResource BodyFace}"/>
         <Setter Property="FontSize" Value="{StaticResource UtilityBodySize}"/>
-        <Setter Property="profile:ProfileChrome.Role" Value="UtilityCorner"/>
+        <Setter Property="CornerRadius" Value="{StaticResource UtilityCorner}"/>
         <Setter Property="Padding" Value="13,6,38,6"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="FocusVisualMargin" Value="-2"/>
@@ -315,7 +314,7 @@
     <Style x:Key="DialogChoice" TargetType="ComboBox" BasedOn="{StaticResource DialogField}">
         <Setter Property="ItemContainerStyle" Value="{StaticResource CompactChoiceItem}"/>
         <Setter Property="local:ChoicePopup.CornerRadius" Value="{StaticResource MediaCorner}"/>
-        <Setter Property="profile:ProfileChrome.Role" Value="UtilityOverlayCorner"/>
+        <Setter Property="CornerRadius" Value="{StaticResource UtilityOverlayCorner}"/>
         <Setter Property="Foreground" Value="{StaticResource PrimaryText}"/>
         <Setter Property="Background" Value="{StaticResource FieldSurface}"/>
         <Setter Property="BorderBrush" Value="{StaticResource FineBorder}"/>

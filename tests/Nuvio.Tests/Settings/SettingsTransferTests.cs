@@ -32,7 +32,7 @@ public sealed class SettingsTransferTests : IDisposable
         using var json = JsonDocument.Parse(text);
         Assert.Equal("nuvio-winui.preferences", json.RootElement.GetProperty("Format").GetString());
         Assert.Equal(1, json.RootElement.GetProperty("Version").GetInt32());
-        Assert.Equal(31, json.RootElement.GetProperty("Settings").EnumerateObject().Count());
+        Assert.Equal(26, json.RootElement.GetProperty("Settings").EnumerateObject().Count());
         var before = await File.ReadAllTextAsync(Active);
         var draft = await settings.PreviewImportAsync(Transfer, settings.Current);
         Assert.Equal(custom, draft);
@@ -76,12 +76,6 @@ public sealed class SettingsTransferTests : IDisposable
     [InlineData("""{"Format":"nuvio-winui.preferences","Version":1,"Settings":{"PreferredAudioLanguage":null}}""")]
     [InlineData("""{"Format":"nuvio-winui.preferences","Version":1,"Settings":{"SecondaryAudioLanguage":"device"}}""")]
     [InlineData("""{"Format":"nuvio-winui.preferences","Version":1,"Settings":{"SecondarySubtitleLanguage":"en,fr"}}""")]
-    [InlineData("""{"Format":"nuvio-winui.preferences","Version":1,"Settings":{"Appearance":{"Scale":500}}}""")]
-    [InlineData("""{"Format":"nuvio-winui.preferences","Version":1,"Settings":{"Home":{"Rows":"saved,saved"}}}""")]
-    [InlineData("""{"Format":"nuvio-winui.preferences","Version":1,"Settings":{"Library":{"PosterWidth":10}}}""")]
-    [InlineData("""{"Format":"nuvio-winui.preferences","Version":1,"Settings":{"Player":{"ToolOrder":"unknown"}}}""")]
-    [InlineData("""{"Format":"nuvio-winui.preferences","Version":1,"Settings":{"Presets":{"Items":[null]}}}""")]
-    [InlineData("""{"Format":"nuvio-winui.preferences","Version":1,"Settings":{"Presets":{"Items":null}}}""")]
     [InlineData("""{"Format":"nuvio-winui.preferences","Version":1,"Settings":{"Filter":null}}""")]
     [InlineData("""{"Format":"nuvio-winui.preferences","Version":1,"Settings":{"Filter":"All","Filter":"Watched"}}""")]
     [InlineData("""{"Format":"nuvio-winui.preferences","Version":1,"Settings":null}""")]

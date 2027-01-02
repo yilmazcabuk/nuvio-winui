@@ -259,7 +259,7 @@ internal static class DesignScreens
                         section.Visibility = Visibility.Visible;
                         await Check(() => row.ContainerFromIndex(0) is GridViewItem { ContentTemplateRoot: Grid tile } &&
                             tile.Children.OfType<CoverImage>().Single().Picture != null &&
-                            tile.FindName("Checkpoint") is ProgressBar { Value: > 0, Visibility: Visibility.Visible },
+                            tile.Children.OfType<ProgressBar>().Single() is { Value: > 0, Visibility: Visibility.Visible },
                             "Continue Watching renders landscape artwork with playback progress");
                         await Task.Delay(450);
                         await Save("home-continue", 1200, root);

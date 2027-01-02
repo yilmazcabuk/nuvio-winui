@@ -76,15 +76,11 @@ public sealed partial class LibraryToolbar : UserControl
 
         KindLabel.Text = (string)selected.Content;
         Label(Kind, KindLabel.Text);
-        var settings = model.CurrentLibrary;
-        Heading.Text = model.ActiveView?.Name ?? ui[LabelKey.ComposeNavLibrary];
-        ToolTipService.SetToolTip(Heading, Heading.Text);
+        var settings = model.Settings.Current;
         var filters = new List<string>();
         if (settings.Filter != LibraryFilter.All)
             filters.Add(LibraryOptions.FilterChoices.First(choice => choice.Value == settings.Filter).Label);
         if (model.LibraryGenre != null) filters.Add(model.LibraryGenre);
-        if (model.ActiveView is { } view && (view.FromYear != null || view.ThroughYear != null))
-            filters.Add($"{view.FromYear}–{view.ThroughYear}");
         FilterLabel.Text = filters.Count == 0 ? ui[LabelKey.WindowsFilters] : string.Join(" · ", filters);
         MarkTool(Filter, FilterActive, filters.Count != 0);
         Label(Filter, filters.Count == 0 ? FilterLabel.Text : $"{ui[LabelKey.WindowsFilters]} · {FilterLabel.Text}");
@@ -113,9 +109,8 @@ public sealed partial class LibraryToolbar : UserControl
             trigger.ClearValue(BorderBrushProperty);
             trigger.ClearValue(ForegroundProperty);
             trigger.ClearValue(BackgroundProperty);
-            if (trigger == Sort) MarkTool(Sort, SortActive, model.CurrentLibrary.Sort != LibrarySort.Default);
-            if (trigger == Filter) MarkTool(Filter, FilterActive, model.CurrentLibrary.Filter != LibraryFilter.All ||
-                model.LibraryGenre != null || model.ActiveView?.FromYear != null || model.ActiveView?.ThroughYear != null);
+            if (trigger == Sort) MarkTool(Sort, SortActive, model.Settings.Current.Sort != LibrarySort.Default);
+            if (trigger == Filter) MarkTool(Filter, FilterActive, model.Settings.Current.Filter != LibraryFilter.All || model.LibraryGenre != null);
             if (openMenu == menu)
             {
                 openMenu = null;
@@ -158,7 +153,7 @@ public sealed partial class LibraryToolbar : UserControl
         items.Clear();
         foreach (var (sort, label) in LibraryOptions.SortChoices)
             items.Add(Choice(label, model.CurrentLibrary with { Sort = sort },
-                async () => await SaveAsync(sort, model.CurrentLibrary.Filter)));
+                async () => await SaveAsync(sort, model.Settings.Current.Filter)));
     }
 
     private void PrepareFilters(object sender, object args)
@@ -167,7 +162,7 @@ public sealed partial class LibraryToolbar : UserControl
         items.Clear();
         foreach (var (filter, label) in LibraryOptions.FilterChoices)
             items.Add(Choice(label, model.CurrentLibrary with { Filter = filter },
-                async () => await SaveAsync(model.CurrentLibrary.Sort, filter)));
+                async () => await SaveAsync(model.Settings.Current.Sort, filter)));
 
         if (model.LibraryGenres.Count == 0) return;
         items.Add(new MenuFlyoutSeparator { Style = DesignMetrics.Style("CompactMenuSeparator") });
@@ -220,7 +215,7 @@ public sealed partial class LibraryToolbar : UserControl
         return item;
     }
 
-    private void FillPosters(Grid stack, IEnumerable<LibraryEntry> entries)
+    private static void FillPosters(Grid stack, IEnumerable<LibraryEntry> entries)
     {
         foreach (var entry in entries.Take(3))
         {
@@ -232,8 +227,7 @@ public sealed partial class LibraryToolbar : UserControl
                 HorizontalAlignment = HorizontalAlignment.Left, Margin = new(stack.Children.Count * 18, 0, 0, 0)
             };
             tile.Children.Add(new FontIcon { Glyph = "\uE714", FontSize = 13, Foreground = Brush("MutedText") });
-            tile.Children.Add(new CoverImage { SourcePath = card.Cover, VideoPath = card.VideoPath, DecodeWidth = 64,
-                UserImage = model.Personal.ArtworkFor(entry)?.Poster });
+            tile.Children.Add(new CoverImage { SourcePath = card.Cover, VideoPath = card.VideoPath, DecodeWidth = 64 });
             stack.Children.Insert(0, tile);
         }
         if (stack.Children.Count == 0)

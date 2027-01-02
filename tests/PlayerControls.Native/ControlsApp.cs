@@ -21,7 +21,7 @@ public partial class App : Microsoft.UI.Xaml.Application
         var layout = command is [_, "--check-dialog-layout", var tag] && UiLocale.Supported.Contains(tag);
         if (!layout && command is not [_, "--check-player-controls" or "--check-player-controls-rtl"
             or "--check-routes" or "--check-windows-shell" or "--check-profile-restore"
-            or "--check-navigation" or "--check-navigation-rtl" or "--check-settings" or "--check-motion"
+            or "--check-navigation" or "--check-navigation-rtl" or "--check-motion"
             or "--check-updates" or "--check-updates-rtl" or "--check-design-system" or "--design-system"
             or "--capture-design-screens"])
         {
@@ -78,9 +78,9 @@ public partial class App : Microsoft.UI.Xaml.Application
                 Environment.ExitCode = 0;
                 return;
             }
-            if (command[1] is "--check-navigation" or "--check-navigation-rtl" or "--check-settings")
+            if (command[1] is "--check-navigation" or "--check-navigation-rtl")
             {
-                if (command[1] != "--check-settings") await Home.HomeView.CheckNavigationAsync(window, results);
+                await Home.HomeView.CheckNavigationAsync(window, results);
                 await Settings.SettingsDialog.CheckPreferencesAsync(window, results);
                 Environment.ExitCode = 0;
                 return;
@@ -114,8 +114,6 @@ public partial class App : Microsoft.UI.Xaml.Application
             window.Activate();
             await loaded.Task.WaitAsync(TimeSpan.FromSeconds(10));
             await view.CheckInteractionsAsync(fixture, results);
-            view.Detach();
-            await PlayerView.CheckCustomizationsAsync(window, results);
             Environment.ExitCode = 0;
         }
         catch (Exception error)

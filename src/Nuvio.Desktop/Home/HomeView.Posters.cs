@@ -7,7 +7,6 @@ using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Nuvio.Desktop.Settings;
-using Nuvio.Domain.Library;
 using Nuvio.Domain.Settings;
 
 namespace Nuvio.Desktop.Home;
@@ -17,76 +16,23 @@ namespace Nuvio.Desktop.Home;
 public sealed class HomeShelfLayout : ObservableObject
 {
     private HomeLayout layout = HomeLayout.Balanced;
-    private PosterStyle? gridStyle;
-    internal HomeViewModel? Model { get; set; }
-    internal LibraryCustomization Options { get; private set; } = new();
-    internal PosterStyle GridStyle => gridStyle ?? Options.Style;
 
-    internal void Apply(HomeLayout value, LibraryCustomization? options = null)
-    {
-        options ??= new();
-        if (layout == value && Options == options) return;
-        (layout, Options) = (value, options);
-        OnPropertyChanged(string.Empty);
-    }
+    internal void Apply(HomeLayout value) => SetProperty(ref layout, value, string.Empty);
 
-    internal void SetGrid(SavedLibraryView? view) => SetProperty(ref gridStyle, view?.Style, string.Empty);
-    internal void RefreshArtwork() => OnPropertyChanged(string.Empty);
-    internal static double Aspect(PosterStyle style) => style switch
-    {
-        PosterStyle.Square => 1,
-        PosterStyle.Landscape => 9d / 16,
-        _ => 1.5
-    };
-
-    public Visibility Metadata => Show(GridStyle != PosterStyle.Minimal);
-    public Visibility Caption => Show(Options.Style != PosterStyle.Minimal);
-    public Visibility Ratings => Show(Options.ShowRatings);
-    public Visibility Watched => Show(Options.ShowWatched);
-    public Visibility Bars => Show(Options.Progress is PosterProgress.Thin or PosterProgress.Thick);
-    public double Thickness => Options.Progress == PosterProgress.Thick ? 8 : 4;
-    public double CheckpointThickness => Options.Progress == PosterProgress.Thick ? 7 : 3;
-    private static Visibility Show(bool value) => value ? Visibility.Visible : Visibility.Collapsed;
-    public double PosterWidth => Options.PosterWidth > 0 ? Options.PosterWidth :
-        Options.Style == PosterStyle.Landscape ? CardWidth * .8 : layout switch
+    public double PosterWidth => layout switch
     {
         HomeLayout.Cinematic => 176,
         HomeLayout.Compact => 112,
         _ => 156
     };
-    public double PosterHeight => Math.Round(PosterWidth * Aspect(Options.Style));
-    public double RowHeight => PosterHeight + (Options.Style == PosterStyle.Minimal ? 30 : 60);
+    public double PosterHeight => PosterWidth * 1.5;
+    public double RowHeight => PosterHeight + 60;
     public double CardWidth => layout == HomeLayout.Compact ? 272 : 346;
     public double CardHeight => Math.Round(CardWidth * 9 / 16);
 }
 
 public sealed partial class HomeView
 {
-    private void AttachPosterSettings()
-    {
-        var shelves = (HomeShelfLayout)Resources["ShelfLayout"];
-        shelves.Model = model;
-        model.PropertyChanged += (_, change) =>
-        {
-            if (string.IsNullOrEmpty(change.PropertyName) || change.PropertyName == nameof(model.Featured))
-                ApplyFeaturedArtwork();
-        };
-        ApplyFeaturedArtwork();
-    }
-
-    private void ApplyFeaturedArtwork()
-    {
-        var art = model.Featured is { } featured ? model.Personal.ArtworkFor(featured.Entry) : null;
-        HeroImage.UserImage = art?.Backdrop;
-        TitleArtwork.UserImage = art?.Logo;
-    }
-
-    internal void RefreshUserArtwork()
-    {
-        ApplyFeaturedArtwork();
-        ((HomeShelfLayout)Resources["ShelfLayout"]).RefreshArtwork();
-    }
-
     private static void ConfigurePosterPresenter(FrameworkElement host, bool posters)
     {
         // The native presenter spans the caption and gutter. Keep its focus and contrast visuals.
@@ -138,15 +84,10 @@ public sealed partial class HomeView
         if (poster.FindName("PosterArt") is not FrameworkElement art ||
             poster.FindName("HoverTint") is not Border tint) return;
         var contrast = ProfileAppearance.Contrast.HighContrast;
-        var effect = (tint.Tag as HomeShelfLayout)?.Options.Hover ?? PosterHover.Zoom;
-        var animate = !reset && !contrast && DesktopMotion.Enabled && effect is PosterHover.Zoom or PosterHover.Lift;
-        tint.Opacity = over && !animate && !contrast && effect != PosterHover.None
-            ? effect == PosterHover.Highlight ? .18 : .08
-            : 0;
+        var animate = !reset && !contrast && DesktopMotion.Enabled;
+        tint.Opacity = over && !animate && !contrast ? .08 : 0;
         if (!animate)
         {
-            art.TranslationTransition = null;
-            art.Translation = Vector3.Zero;
             art.ScaleTransition = null;
             art.Scale = Vector3.One;
             art.CenterPoint = Vector3.Zero;
@@ -156,10 +97,6 @@ public sealed partial class HomeView
         // Only the picture moves inside the rounded tile. Keep the pointer target and badges fixed.
         art.ScaleTransition ??= new Vector3Transition { Duration = TimeSpan.FromMilliseconds(110) };
         art.CenterPoint = new(art.ActualSize / 2, 0);
-        var lift = effect == PosterHover.Lift;
-        if (lift) art.TranslationTransition ??= new Vector3Transition { Duration = TimeSpan.FromMilliseconds(110) };
-        art.Translation = over && lift ? new Vector3(0, -3, 0) : Vector3.Zero;
-        var zoom = lift ? 1.07f : 1.025f;
-        art.Scale = over ? new(zoom, zoom, 1) : Vector3.One;
+        art.Scale = over ? new(1.025f, 1.025f, 1) : Vector3.One;
     }
 }

@@ -57,8 +57,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
     internal void EnableParty()
     {
         Avatar.EnableParty();
-        partyAvailable = true;
-        configuredOrder = null;
+        HeaderParty.Visibility = Visibility.Visible;
         LayoutNavigation();
     }
     internal void OpenParty(object sender, RoutedEventArgs args) => PartyRequested?.Invoke();
@@ -84,8 +83,6 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         this.details = details;
         settingsPicker = new WindowsSettingsPicker(owner);
         InitializeComponent();
-        AttachPosterSettings();
-        InitializeNavigation();
         GuestGlow.UseDusk();
         Avatar = new ProfileButton(this, model);
         LibraryTools.Attach(this, model);
@@ -111,7 +108,6 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         });
         model.PagingChanged += UpdatePaging;
         model.CatalogPageAdded += UpdateGenres;
-        model.CatalogPageAdded += RefreshHomeRows;
         DataContext = model;
         model.CatalogFiltersChanged += UpdateCatalogFilters;
         UpdateCatalogFilters();
@@ -119,14 +115,14 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         Loaded += (_, _) =>
         {
             DesktopMotion.SystemSettings.AnimationsEnabledChanged += MotionChanged;
-            DesktopMotion.ReducedChanged += UpdateHero;
+            DesktopMotion.ReducedChanged += UpdateRotation;
             ApplyPreferences();
         };
         Unloaded += (_, _) =>
         {
             PreviewLibrary(null);
             DesktopMotion.SystemSettings.AnimationsEnabledChanged -= MotionChanged;
-            DesktopMotion.ReducedChanged -= UpdateHero;
+            DesktopMotion.ReducedChanged -= UpdateRotation;
             SetVisibleFeature(null);
             StopRotation();
             DismissResume();
@@ -144,11 +140,6 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         Hero.LostFocus += (_, _) => UpdateHero();
         model.PropertyChanged += (_, change) =>
         {
-            if (string.IsNullOrEmpty(change.PropertyName) || change.PropertyName is nameof(model.Folders)
-                or nameof(model.PinnedViews) or nameof(model.Catalogs) or nameof(model.Tracked) or nameof(model.DownloadShelf))
-                RefreshHomeRows();
-            if (change.PropertyName is nameof(model.HasSaved) or nameof(model.HasUpcoming))
-                UpdateEmptyHome();
             if (string.IsNullOrEmpty(change.PropertyName) || change.PropertyName == nameof(model.HasRecent))
                 ApplyPreferences();
             if (string.IsNullOrEmpty(change.PropertyName) || change.PropertyName == nameof(model.Featured))
@@ -170,14 +161,13 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         var current = model.Settings.Current;
         ApplyCardStyle();
         RecentSection.Visibility = current.ShowContinueWatching ? model.HasRecent : Visibility.Collapsed;
-        ApplyBanner();
         UpdateHero();
     }
 
     private void ApplyCardStyle()
     {
         var shelves = (HomeShelfLayout)Resources["ShelfLayout"];
-        shelves.Apply(model.Settings.Current.HomeLayout, model.Settings.Current.Library);
+        shelves.Apply(model.Settings.Current.HomeLayout);
         var (key, height) = model.Settings.Current.WatchStyle switch
         {
             ContinueWatchingStyle.Wide => ("ContinueWide", model.Layout.Size.Height + 27),
@@ -197,7 +187,6 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         else
         {
             UpdateArtworkMotion();
-            model.RefreshDownloads();
             resultPaging.Check();
         }
         UpdateHero();
@@ -217,7 +206,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
 
     private void UpdateGlowActivity()
     {
-        HeroGlow.Active = ShowingHome && BannerVisible &&
+        HeroGlow.Active = ShowingHome && model.Populated == Visibility.Visible &&
             Feed.VerticalOffset < Hero.ActualHeight && HeroGlow.Opacity > 0;
         GuestGlow.Active = ShowingHome && model.Empty == Visibility.Visible;
         UpdateControlAccent();
@@ -236,9 +225,8 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
     {
         SearchShortcut.IsEnabled = ShowingHome && LaunchSearch.Visibility == Visibility.Visible;
         UpdateGlowActivity();
-        SetVisibleFeature(ShowingHome && BannerVisible && (Feed.VerticalOffset == 0 || Feed.VerticalOffset < Hero.ActualHeight)
+        SetVisibleFeature(ShowingHome && (Feed.VerticalOffset == 0 || Feed.VerticalOffset < Hero.ActualHeight)
             ? model.Featured : null);
-        UpdatePreview();
         UpdateRotation();
     }
 
@@ -292,13 +280,13 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
     private void ResizeHome(double width, double height)
     {
         if (width <= 0 || height <= 0) return;
-        var rail = UsesSidebar ? railInset : 0;
+        var rail = UsesSidebar ? SidebarWidth : 0;
         var content = width - rail;
         if (model.Layout.Resize(content)) ApplyCardStyle();
         var gutter = DesignMetrics.PageGutter(width);
         var local = model.Featured?.Entry.File != null;
         // A cached video thumbnail can arrive or be released after the feed is visible.
-        var singleLocal = local && model.FeaturedItems.Count == 1;
+        var singleLocal = local && model.Shelf.Count == 1;
         var layout = model.Settings.Current.HomeLayout;
         var dense = layout == HomeLayout.Compact;
         var cinematic = layout == HomeLayout.Cinematic;
@@ -323,9 +311,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
             _ => Math.Max(322 + pagerSpace, height * .52)
         };
         if (singleLocal) ideal = Math.Min(ideal, width < 650 ? 366 : 310);
-        var options = model.Settings.Current.Home;
-        Hero.MinHeight = options.BannerHeight >= 0 ? height * options.BannerHeight / 100 :
-            shortWindow ? Math.Min(ideal, Math.Max(278, height - 4)) : ideal;
+        Hero.MinHeight = shortWindow ? Math.Min(ideal, Math.Max(278, height - 4)) : ideal;
         var bottom = shortWindow || dense ? 16 : cinematic ? 40 + 152 * wide : 24;
         if (cinemaDesktop) bottom = 24 + 20 * wide;
         HeroInfo.Margin = new Thickness(rail + inset, UsesSidebar ? 16 : HeaderHeight + 12, 32, bottom + pagerSpace);
@@ -342,14 +328,13 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         FeatureSummary.Margin = new Thickness(0, dense ? 6 : cinematic && !cinemaDesktop ? 16 : 8, 0, 0);
         // Short previews grow with their content. Reserve space for late metadata on longer ones.
         Synopsis.MaxLines = dense ? 1 : desktop ? 2 : cinematic ? 4 : 3;
-        FeatureExtras.Height = local || dense || cinemaDesktop || !options.ShowSynopsis || options.BannerHeight >= 0
-            ? double.NaN : Synopsis.LineHeight * Math.Max(3, Synopsis.MaxLines);
+        FeatureExtras.Height = local || dense || cinemaDesktop ? double.NaN : Synopsis.LineHeight * Math.Max(3, Synopsis.MaxLines);
         TitleArtwork.Width = HeroInfo.MaxWidth * .74;
         TitleArtwork.MaxHeight = dense ? 44 : shortWindow ? 56 : cinematic ? 120 : 84;
         Heading.FontSize = shortWindow ? 26 : Math.Clamp(content * .055, 30,
             singleLocal || dense ? DesignMetrics.Size("CatalogHeadingSize") : cinematic ? DesignMetrics.MediaHeadingSize : 40);
         Heading.MaxLines = shortWindow || dense ? 1 : cinematic && !singleLocal ? 3 : 2;
-        Shelves.Margin = new Thickness(rail + gutter, BannerVisible || UsesSidebar ? 14 : HeaderHeight + 16, 0, 24);
+        Shelves.Margin = new Thickness(rail + gutter, 14, 0, 24);
         ResizeWelcome(width, height, rail, shortWindow);
         var compactPager = content < FullPagerWidth;
         PagerSurface.HorizontalAlignment = compactPager ? HorizontalAlignment.Center : HorizontalAlignment.Right;
@@ -405,7 +390,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
     {
         // Let the pager scroll up to the top bar. The side rail stays outside the feed.
         var top = Hero.ActualHeight - Feed.VerticalOffset - PagerSurface.Margin.Bottom - pagerHeight - 8;
-        var compact = ActualWidth - (UsesSidebar ? railInset : 0) < FullPagerWidth;
+        var compact = ActualWidth - (UsesSidebar ? SidebarWidth : 0) < FullPagerWidth;
         var visible = Dots.Children.Count > 1 && top >= (UsesSidebar ? 0 : HeaderHeight);
         PagerSurface.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
         Dots.Visibility = visible && !compact ? Visibility.Visible : Visibility.Collapsed;
@@ -439,11 +424,9 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         if (ReferenceEquals(active, HomeTab) && ReferenceEquals(page, HomeTab))
             Feed.ChangeView(null, 0, null, !DesktopMotion.Enabled);
         active = page;
-        if (changed) RememberTab();
         LayoutNavigation();
         var home = ReferenceEquals(HomeTab, page);
         var search = ReferenceEquals(SearchTab, page);
-        if (home && IsLoaded) model.RefreshDownloads();
         Front.Visibility = home ? Visibility.Visible : Visibility.Collapsed;
         Library.Visibility = home ? Visibility.Collapsed : Visibility.Visible;
         model.Search(query ?? (changed || search ? "" : SearchText), search);
@@ -461,8 +444,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
 
     private void RefreshDots()
     {
-        ApplyBanner();
-        var count = model.FeaturedItems.Count > 1 ? Math.Min(model.FeaturedItems.Count, MaxFeatured) : 0;
+        var count = model.Shelf.Count > 1 ? Math.Min(model.Shelf.Count, MaxFeatured) : 0;
         if (Dots.Children.Count != count)
         {
             StopRotation();
@@ -527,7 +509,6 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         var dialog = new SettingsDialog(model.Settings, settingsPicker, model.ProfileName, model.CanSync,
             DesktopMotion.Enabled, model.Lifetime, model.Tracking, model.ProviderLabel, model.SignOutLabel, DeviceSettings?.Invoke(), updates)
             { XamlRoot = XamlRoot };
-        dialog.HomePanel.Configure(model, partyAvailable);
         try
         {
             var previous = model.Settings.Current;
@@ -535,7 +516,6 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
             if (model.Lifetime.IsCancellationRequested) return;
             model.UpdateTracking();
             if (previous != model.Settings.Current) model.ApplySettings();
-            if (previous.Home.StartupPage != model.Settings.Current.Home.StartupPage) RememberTab();
             if (result == ContentDialogResult.Primary && dialog.Destination != SettingsDestination.Sync &&
                 model.Settings.HasPendingChanges) model.RequestSync(ProfileResources.Preferences);
             switch (dialog.Destination)
@@ -622,11 +602,6 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
     private void Inspect(object sender, ItemClickEventArgs args)
     {
         posterOrigin = ((ListViewBase)sender, (TitleCard)args.ClickedItem);
-        if (args.ClickedItem is DownloadCard download)
-        {
-            PlayDownloadRequested?.Invoke(download.DownloadId);
-            return;
-        }
         if (active == SearchTab) UpdateSearches(SearchText);
         DetailsRequested?.Invoke(((TitleCard)args.ClickedItem).Entry);
     }

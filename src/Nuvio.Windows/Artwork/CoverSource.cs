@@ -27,17 +27,6 @@ public static class CoverSource
     public static bool IsLocalVideo(string source) =>
         IsDrivePath(source) && LocalVideo.Supports(Path.GetExtension(source));
 
-    // Called only for a local file picker result or the protected, profile-local artwork book.
-    // This does not widen the URI policy for images supplied by a catalog or network provider.
-    public static Task<Stream?> OpenUserImageAsync(string path, CancellationToken ct) => Task.Run<Stream?>(() =>
-    {
-        if (!IsDrivePath(path)) return null;
-        var file = new FileInfo(path);
-        if (file.Extension.ToLowerInvariant() is not (".jpg" or ".jpeg" or ".png" or ".webp") ||
-            !file.Exists || file.LinkTarget != null || file.Length is <= 0 or > MaxBytes) return null;
-        return file.OpenRead();
-    }, ct);
-
     private static bool IsDrivePath(string path) =>
         path.Length >= 3 && char.IsAsciiLetter(path[0]) && path[1] == ':' &&
         path[2] is '\\' or '/' && !path.AsSpan(2).Contains(':');
