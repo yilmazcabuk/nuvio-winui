@@ -188,7 +188,8 @@
                       AutomationProperties.Name="{loc:Label Key=ComposeNavSettings}" AutomationProperties.AutomationId="SettingsSection"/>
         </Grid>
         <Grid x:Name="Sidebar" Grid.Row="1" Width="226">
-            <Border x:Name="SectionRail" Style="{StaticResource SplitControlGroup}" VerticalAlignment="Top" Margin="0,0,8,0">
+            <Border x:Name="SectionRail" Style="{StaticResource SurfaceCard}" VerticalAlignment="Top" Margin="0,0,8,0"
+                    CornerRadius="{StaticResource SplitGroupCorner}" Padding="{StaticResource SplitGroupPadding}">
                 <ScrollViewer IsTabStop="False" VerticalScrollBarVisibility="Auto"
                               HorizontalScrollMode="Disabled" HorizontalContentAlignment="Stretch">
                     <StackPanel x:Name="Links" Spacing="{StaticResource SpaceXS}"/>
@@ -200,7 +201,7 @@
         <StackPanel x:Name="Fields" Spacing="{StaticResource SpaceM}" Margin="8,8,14,12">
             <TextBlock x:Name="SaveHint" Style="{StaticResource CaptionText}" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite"/>
             <TextBlock x:Name="Failure" Visibility="Collapsed" Style="{StaticResource ErrorMessage}"
-                       AutomationProperties.LiveSetting="Assertive" Text="{loc:Label Key=SettingsSaveFailed}"/>
+                       AutomationProperties.LiveSetting="Assertive"/>
             <TextBlock x:Name="NoResults" Visibility="Collapsed" Style="{StaticResource GroupTitle}"
                        AutomationProperties.LiveSetting="Polite" AutomationProperties.AutomationId="SettingsNoResults"/>
             <Button x:Name="ClearSearch" Visibility="Collapsed" Style="{StaticResource SettingsAction}" HorizontalAlignment="Left"
@@ -729,7 +730,7 @@
             <StackPanel Spacing="{StaticResource SpaceS}" Padding="4,4,12,4">
                 <StackPanel x:Name="DeparturePrompt" Spacing="{StaticResource SpaceS}">
                     <TextBlock x:Name="PendingAction" Style="{StaticResource DialogHeading}"/>
-                    <TextBlock Text="{loc:Label Key=SettingsProfilePreferences}" Style="{StaticResource GroupTitle}"/>
+                    <TextBlock x:Name="PendingScope" Style="{StaticResource GroupTitle}"/>
                     <TextBlock x:Name="PendingProfile" Style="{StaticResource CaptionText}"/>
                 </StackPanel>
                 <StackPanel x:Name="ShortcutPrompt" Spacing="{StaticResource SpaceM}" Visibility="Collapsed">

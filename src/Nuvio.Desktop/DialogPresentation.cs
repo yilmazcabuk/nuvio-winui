@@ -126,6 +126,7 @@ internal static class DialogPresentation
 
         void Dismiss(object sender, RoutedEventArgs args)
         {
+            if (dialog is Settings.SettingsDialog settings && settings.HandleOutsideClick()) return;
             dialog.SetValue(OutsideProperty, true);
             dialog.Hide();
         }

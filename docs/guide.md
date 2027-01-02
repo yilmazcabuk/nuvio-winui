@@ -39,7 +39,8 @@ Start with the [Windows preview](../README.md#build-on-windows-x64). To explore 
 
 ## Settings
 
-- Open **Settings** with the gear in the top bar or sidebar. You can switch pages while editing. Choose **Save** to keep your changes or **Cancel** to discard them. Canceling a reset or import preview restores your earlier draft.
+- Open **Settings** with the gear in the top bar or sidebar. You can switch pages while editing. Each page shows whether you have unsaved changes. Choose **Save** to keep them or **Cancel** to discard them. If you click outside with unsaved changes, Nuvio asks whether to save, discard or keep editing. Canceling a reset or import preview restores your earlier draft.
+- If one part of Settings fails to save, Nuvio identifies it and keeps the editor open. Changes already saved remain in effect. You can edit them again before retrying.
 - Under **Appearance**, choose **Top Bar** or **Sidebar**, expand **Color theme** to compare the 12 palettes, or turn on **AMOLED Black**. For **Details page layout**, choose **Cinematic** for a larger backdrop or **Compact** (the default) to see more episodes.
 - Under [**Home**](reference/winui/settings-home.png), choose **Cinematic** for larger featured artwork, **Balanced** (the default) for a mix of artwork and titles or **Compact** for smaller posters and more rows. Featured rotation and Continue Watching are independent of the layout. **Playback** includes fullscreen playback, audio and subtitles.
 

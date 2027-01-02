@@ -268,7 +268,7 @@ public sealed partial class SettingsDialog
     private void ConfirmShortcuts(object sender, RoutedEventArgs args)
     {
         if (saving || transferring || confirming || PreviewingChanges || device?.UpdateShortcuts == null) return;
-        ShowConfirmation(Shortcuts);
+        ShowConfirmation(Shortcuts, shortcuts: true);
     }
 
     private void CancelShortcuts(object sender, RoutedEventArgs args) => RestoreEditor();

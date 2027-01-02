@@ -88,7 +88,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
 
     private ContinueWatchingStyle style;
     private readonly ProfileSettingsService settings;
-    private readonly ProfileSettings opened;
+    private ProfileSettings savedProfile;
     private readonly WindowsSettingsPicker picker;
     private readonly CancellationToken lifetime;
     private readonly bool canSync;
@@ -96,9 +96,9 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
     private bool transferring;
     private bool saving;
     private ProfileSettings? beforePreview;
-    private Button? returnTo;
+    private Control? returnTo;
     private bool confirming;
-    private bool ConfirmingShortcuts => confirming && returnTo == Shortcuts;
+    private bool ConfirmingShortcuts => confirming && ShortcutPrompt.Visibility == Visibility.Visible;
     private sealed record SettingsPage(ChoiceButton Link, TextBlock Heading, StackPanel Body, Func<Control> FirstControl);
     private readonly List<SettingsPage> pages = [];
     private bool paired;
@@ -108,6 +108,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
     private bool updatingPicker;
     private static TitleBarLayout Caption => (TitleBarLayout)Microsoft.UI.Xaml.Application.Current.Resources["TitleBarLayout"];
     internal SettingsDestination Destination { get; private set; }
+    internal bool ProfileSaved { get; private set; }
     private bool PreviewingChanges => beforePreview != null;
 
     internal SettingsDialog(ProfileSettingsService settings, WindowsSettingsPicker picker, string profileName, Visibility signedIn,
@@ -115,7 +116,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         string providerLabel, string accountLabel, DeviceSettings? device = null, Integration.UpdatesPanel? updates = null)
     {
         this.settings = settings;
-        draftBase = opened = settings.Current;
+        draftBase = savedProfile = settings.Current;
         this.picker = picker;
         this.lifetime = lifetime;
         this.device = device;
@@ -164,8 +165,16 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         SubtitleLanguage.ItemsSource = SubtitleChoices.Labels;
         SecondaryAudio.ItemsSource = SecondaryAudioChoices.Labels;
         SecondarySubtitle.ItemsSource = SecondarySubtitleChoices.Labels;
-        Populate(opened);
-        RememberSearches.Toggled += (_, _) => UpdateDraftStatus();
+        Populate(savedProfile);
+        foreach (var toggle in new[] { PureBlack, RememberSearches, Rotate, ContinueWatching, PreferFurthestEpisode,
+            ShowUnairedNextUp, UseEpisodeThumbnails, ShowPremieres, BlurNextUp, ResumePromptOnLaunch, Fullscreen, ForcedCaptions })
+            toggle.Toggled += (_, _) => UpdateDraftStatus();
+        foreach (var choice in new[] { Interval, WatchOrder, WatchAction, AudioLanguage, SubtitleLanguage, SecondaryAudio, SecondarySubtitle })
+            choice.SelectionChanged += (_, _) => UpdateDraftStatus();
+        themes.Changed += _ => UpdateDraftStatus();
+        navigation.Changed += _ => UpdateDraftStatus();
+        homeLayouts.Changed += _ => UpdateDraftStatus();
+        detailsLayouts.Changed += _ => UpdateDraftStatus();
     }
 
     private static void SetIconLabel(Button button, LabelKey key, string glyph)
@@ -406,6 +415,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         Mark(StyleCard, SelectedCard, ContinueWatchingStyle.Card);
         Mark(StyleWide, SelectedWide, ContinueWatchingStyle.Wide);
         Mark(StylePoster, SelectedPoster, ContinueWatchingStyle.Poster);
+        UpdateDraftStatus();
 
         void Mark(ChoiceButton button, Border check, ContinueWatchingStyle choice)
         {
@@ -422,11 +432,11 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
     private ProfileSettings Draft() => draftBase with
     {
         RotateFeatured = Rotate.IsOn,
-        RotationSeconds = Interval.SelectedIndex >= 0 ? ProfileSettings.RotationIntervals[Interval.SelectedIndex] : opened.RotationSeconds,
+        RotationSeconds = Interval.SelectedIndex >= 0 ? ProfileSettings.RotationIntervals[Interval.SelectedIndex] : savedProfile.RotationSeconds,
         ShowContinueWatching = ContinueWatching.IsOn,
         WatchStyle = style,
-        WatchOrder = WatchOrder.SelectedIndex >= 0 ? Orders[WatchOrder.SelectedIndex].Value : opened.WatchOrder,
-        WatchAction = WatchAction.SelectedIndex >= 0 ? Actions[WatchAction.SelectedIndex].Value : opened.WatchAction,
+        WatchOrder = WatchOrder.SelectedIndex >= 0 ? Orders[WatchOrder.SelectedIndex].Value : savedProfile.WatchOrder,
+        WatchAction = WatchAction.SelectedIndex >= 0 ? Actions[WatchAction.SelectedIndex].Value : savedProfile.WatchAction,
         PreferFurthestEpisode = PreferFurthestEpisode.IsOn,
         ShowUnairedNextUp = ShowUnairedNextUp.IsOn,
         UseEpisodeThumbnails = UseEpisodeThumbnails.IsOn,
@@ -441,10 +451,10 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         DetailsLayout = detailsLayouts.Value,
         Amoled = PureBlack.IsOn,
         RecentSearchesEnabled = RememberSearches.IsOn,
-        PreferredAudioLanguage = AudioChoices.Selected(AudioLanguage, opened.PreferredAudioLanguage),
-        PreferredSubtitleLanguage = SubtitleChoices.Selected(SubtitleLanguage, opened.PreferredSubtitleLanguage),
-        SecondaryAudioLanguage = SecondaryAudioChoices.Selected(SecondaryAudio, opened.SecondaryAudioLanguage),
-        SecondarySubtitleLanguage = SecondarySubtitleChoices.Selected(SecondarySubtitle, opened.SecondarySubtitleLanguage)
+        PreferredAudioLanguage = AudioChoices.Selected(AudioLanguage, savedProfile.PreferredAudioLanguage),
+        PreferredSubtitleLanguage = SubtitleChoices.Selected(SubtitleLanguage, savedProfile.PreferredSubtitleLanguage),
+        SecondaryAudioLanguage = SecondaryAudioChoices.Selected(SecondaryAudio, savedProfile.SecondaryAudioLanguage),
+        SecondarySubtitleLanguage = SecondarySubtitleChoices.Selected(SecondarySubtitle, savedProfile.SecondarySubtitleLanguage)
     };
 
     private async void Import(object sender, RoutedEventArgs args) => await TransferAsync(import: true);
@@ -542,16 +552,17 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         SaveHint.StartBringIntoView(new BringIntoViewOptions { VerticalAlignmentRatio = 0, AnimationDesired = DesktopMotion.Enabled });
     }
 
-    private void CancelPreview()
+    private void FinishPreview(bool restoreDraft)
     {
-        Populate(beforePreview!);
+        if (restoreDraft) Populate(beforePreview!);
         beforePreview = null;
         PrimaryButtonText = UiStrings.Current[LabelKey.ActionSave];
         SaveHint.Visibility = Failure.Visibility = Visibility.Collapsed;
         SearchText = "";
         ApplySearch(pages.First(page => page.Body == ProfilePage).Link);
         SearchContextChanged?.Invoke();
-        RestoreActionFocus();
+        if (restoreDraft) RestoreActionFocus();
+        else returnTo = null;
     }
 
     private void ChooseDestination(object sender, RoutedEventArgs args)
@@ -573,22 +584,42 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
     private void LeaveSettings(Button trigger, SettingsDestination destination, string action)
     {
         Destination = destination;
-        if (!DeviceChanged && Draft() == opened)
-        {
-            Hide();
-            return;
-        }
-        PendingAction.Text = action;
-        PendingProfile.Text = $"{UiStrings.Current[LabelKey.WindowsProfile]} · {WatchingAs.Text}";
-        ShowConfirmation(trigger);
+        if (!ConfirmDeparture(trigger, action)) Hide();
     }
 
-    private void ShowConfirmation(Button trigger)
+    internal bool HandleOutsideClick()
+    {
+        if (lifetime.IsCancellationRequested) return false;
+        if (saving || transferring) return true;
+        if (!EditingPreferences)
+        {
+            // Closing a nested step returns to the editor without dismissing the dialog.
+            Hide();
+            return true;
+        }
+        return ConfirmDeparture(FocusManager.GetFocusedElement(XamlRoot) as Control, UiStrings.Current[LabelKey.SettingsUnsavedChanges]);
+    }
+
+    private bool ConfirmDeparture(Control? trigger, string action)
+    {
+        var profileChanged = Draft() != savedProfile;
+        var deviceChanged = DeviceChanged;
+        if (!profileChanged && !deviceChanged) return false;
+        PendingAction.Text = action;
+        var profile = UiStrings.Current[LabelKey.SettingsProfilePreferences];
+        PendingScope.Text = !profileChanged ? DeviceSection.Text : deviceChanged ? $"{profile} · {DeviceSection.Text}" : profile;
+        PendingProfile.Text = $"{UiStrings.Current[LabelKey.WindowsProfile]} · {WatchingAs.Text}";
+        PendingProfile.Visibility = Show(profileChanged);
+        ShowConfirmation(trigger);
+        return true;
+    }
+
+    private void ShowConfirmation(Control? trigger, bool shortcuts = false)
     {
         confirming = true;
         returnTo = trigger;
-        ShortcutPrompt.Visibility = Show(ConfirmingShortcuts);
-        DeparturePrompt.Visibility = Show(!ConfirmingShortcuts);
+        ShortcutPrompt.Visibility = Show(shortcuts);
+        DeparturePrompt.Visibility = Show(!shortcuts);
         Sidebar.Visibility = SettingsHeader.Visibility = Preferences.Visibility = Visibility.Collapsed;
         Confirmation.Visibility = Visibility.Visible;
         PrimaryButtonText = UiStrings.Current[ConfirmingShortcuts ? LabelKey.ActionUpdate : LabelKey.CollectionsEditorSaveChanges];
@@ -639,7 +670,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         if (args.Result != ContentDialogResult.Primary)
         {
             // Cancel, Escape, Back and light dismiss leave a nested step before leaving Settings.
-            if (PreviewingChanges) { args.Cancel = true; CancelPreview(); }
+            if (PreviewingChanges) { args.Cancel = true; FinishPreview(restoreDraft: true); }
             else if (confirming && args.Result != ContentDialogResult.Secondary)
             {
                 args.Cancel = true;
@@ -648,7 +679,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
             return;
         }
         var draft = Draft();
-        var saveProfile = PreviewingChanges || draft != opened;
+        var saveProfile = PreviewingChanges || draft != savedProfile;
         if (!saveProfile && !DeviceChanged) return;
         if (!ValidateWindows())
         {
@@ -662,8 +693,22 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
         Preferences.IsEnabled = false;
         try
         {
-            if (saveProfile) await settings.SaveDraftAsync(PreviewingChanges ? null : opened, draft, lifetime);
-            if (!lifetime.IsCancellationRequested && !SaveDevice()) args.Cancel = true;
+            if (saveProfile)
+            {
+                await settings.SaveDraftAsync(PreviewingChanges ? null : savedProfile, draft, lifetime);
+                // A later device write can fail. Compare the next edit with the profile we just committed.
+                savedProfile = draft;
+                ProfileSaved = true;
+                if (PreviewingChanges && !lifetime.IsCancellationRequested) FinishPreview(restoreDraft: false);
+            }
+            if (lifetime.IsCancellationRequested) return;
+            Failure.Visibility = Visibility.Collapsed;
+            if (!SaveDevice())
+            {
+                args.Cancel = true;
+                PrimaryButtonText = UiStrings.Current[DeviceChanged ? LabelKey.ActionRetry : LabelKey.ActionSave];
+                UpdateDraftStatus();
+            }
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException
@@ -672,6 +717,7 @@ public sealed partial class SettingsDialog : ContentDialog, ITitleBarSearch
             args.Cancel = true;
             if (confirming) RestoreEditor();
             if (!PreviewingChanges) PrimaryButtonText = UiStrings.Current[LabelKey.ActionRetry];
+            Failure.Text = $"{UiStrings.Current[LabelKey.SettingsProfilePreferences]} · {UiStrings.Current[LabelKey.SettingsSaveFailed]}";
             Failure.Visibility = Visibility.Visible;
             FormFeedback.Announce(Failure);
             Failure.StartBringIntoView();

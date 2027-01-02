@@ -37,8 +37,10 @@ public sealed partial class SettingsDialog
         {
             await ResizeWindow(1070);
             await CheckDialog(false, dismissOutside: true);
-            Check(profile.Settings.Current == new ProfileSettings() && savedIcon == WindowIcon.Original, "Outside click abandons the Settings draft");
+            Check(profile.Settings.Current == new ProfileSettings() && savedIcon == WindowIcon.Original,
+                "Discard after an outside click leaves the profile and PC preferences unchanged");
             await CheckCommitAsync();
+            await CheckPartialSaveAsync();
             await CheckDialog(false);
             Check(profile.Settings.Current is { ColorTheme: ProfileTheme.Ocean, StartFullscreen: true, RecentSearchesEnabled: true,
                 HomeLayout: HomeLayout.Compact, DetailsLayout: DetailsLayout.Cinematic } && savedIcon == WindowIcon.Emerald,
@@ -81,8 +83,8 @@ public sealed partial class SettingsDialog
                 var save = Bounds(DialogPresentation.Part(dialog, "PrimaryButton")!);
                 var cancel = Bounds(DialogPresentation.Part(dialog, "CloseButton")!);
                 // Bounds are in the page's logical coordinates, including in right-to-left locales.
-                Check(Beside(save, cancel) && save.Width >= 72 && cancel.Width >= 72 && save.X > cancel.X,
-                    $"{profileType} footer keeps separate Cancel and Save buttons in reading order at {width}");
+                Check(Beside(save, cancel) && save.Width >= 72 && cancel.Width >= 72 && save.X < cancel.X,
+                    $"{profileType} footer keeps separate Save and Cancel buttons in reading order at {width}");
                 var name = Bounds(dialog.WatchingAs);
                 var actions = Bounds(dialog.ProfileActions);
                 Check(Fits(dialog.WatchingAs, dialog.ProfileSummary) && Fits(dialog.ProfileStatus, dialog.ProfileSummary) &&
@@ -224,9 +226,16 @@ public sealed partial class SettingsDialog
                         "Editing privacy shows the unsaved changes indicator");
                     dialog.RememberSearches.IsOn = initial;
                     Check(pending?.Visibility == Visibility.Collapsed, "Reverting privacy clears the unsaved changes indicator");
+                    var interval = dialog.Interval.SelectedIndex;
+                    dialog.Interval.SelectedIndex = interval == 0 ? 1 : 0;
+                    Check(pending?.Visibility == Visibility.Visible, "Changing a Home picker marks the draft");
+                    dialog.Interval.SelectedIndex = interval;
+                    Check(pending?.Visibility == Visibility.Collapsed, "Reverting the picker clears the draft indicator");
                 }
                 await SelectPage(dialog, nameof(HomeSection), dialog.HomePage, dialog.homeLayouts.Current);
                 dialog.Rotate.IsOn = false;
+                Check(DialogPresentation.Part(dialog, "UnsavedChanges")?.Visibility == Visibility.Visible,
+                    $"Home shows a pending rotation change before {action}");
                 if (action is "Discard" or "Retry")
                     await SelectPage(dialog, nameof(ProfileSection), dialog.ProfilePage, dialog.RememberSearches);
                 if (action == "Cancel") Invoke(close);
@@ -286,6 +295,90 @@ public sealed partial class SettingsDialog
                         (action != "Discard" || dialog.Destination == SettingsDestination.Sync),
                         $"{action} leaves stored preferences and pending sync unchanged");
             }
+        }
+
+        async Task CheckPartialSaveAsync()
+        {
+            var store = new PreferenceFixture();
+            var settings = new ProfileSettingsService(store, store);
+            await settings.LoadAsync();
+            var windows = new WindowsPreferences();
+            var writes = 0;
+            string? SaveWindows(WindowsPreferences choices)
+            {
+                if (++writes == 1) throw new IOException("Fixture");
+                windows = choices;
+                return null;
+            }
+            SettingsDialog CreateDialog() => new(settings, new WindowsSettingsPicker(window.AppWindow.Id),
+                "Fixture", Visibility.Visible, true, default, null, "Add-ons", UiStrings.Current[LabelKey.SettingsAccountSignOut],
+                new(windows, SaveWindows)) { XamlRoot = host.XamlRoot };
+
+            var dialog = CreateDialog();
+            var opened = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            dialog.Opened += (_, _) => opened.TrySetResult();
+            var showing = dialog.ShowDismissibleAsync();
+            await opened.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            await Task.Delay(250);
+            dialog.Rotate.IsOn = false;
+            dialog.ReduceMotion.IsOn = true;
+            var save = (Button)DialogPresentation.Part(dialog, "PrimaryButton")!;
+            Invoke(save);
+            for (int i = 0; i < 80 && (writes == 0 || dialog.saving); i++) await Task.Delay(25);
+            Check(!showing.IsCompleted && dialog.ProfileSaved && store.Saved is { Value.RotateFeatured: false } &&
+                !windows.ReduceMotion && dialog.WindowsWarning.Visibility == Visibility.Visible &&
+                dialog.WindowsWarning.Text == UiStrings.Current[LabelKey.WindowsSettingsFailed] &&
+                dialog.PrimaryButtonText == UiStrings.Current[LabelKey.ActionRetry] && OnlyPage(dialog, dialog.DevicePage),
+                "A Windows failure after a profile write identifies the failed section and leaves it editable");
+            var pending = DialogPresentation.Part(dialog, "UnsavedChanges")!;
+            dialog.ReduceMotion.IsOn = false;
+            Check(pending.Visibility == Visibility.Collapsed, "The committed profile change no longer counts as unsaved");
+            dialog.Rotate.IsOn = true;
+            Check(pending.Visibility == Visibility.Visible, "Restoring the original value edits the just-saved profile");
+            dialog.ReduceMotion.IsOn = true;
+            Invoke((Button)DialogPresentation.Part(dialog, "DialogBackdrop")!);
+            await Task.Delay(250);
+            Check(dialog.confirming && dialog.Destination == SettingsDestination.None,
+                "A corrected draft can also be saved after an outside click");
+            Invoke(save);
+            Check(await showing.WaitAsync(TimeSpan.FromSeconds(5)) == ContentDialogResult.Primary &&
+                writes == 2 && windows.ReduceMotion && store.Saved is { Value.RotateFeatured: true, Pending: PreferenceFields.RotateFeatured },
+                "Retry writes the correction and keeps its sync field pending");
+
+            await settings.LoadAsync();
+            var reopened = CreateDialog();
+            var reopenedReady = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            reopened.Opened += (_, _) => reopenedReady.TrySetResult();
+            var reopenedShowing = reopened.ShowDismissibleAsync();
+            await reopenedReady.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            await Task.Delay(250);
+            Check(reopened.Rotate.IsOn && reopened.ReduceMotion.IsOn && settings.HasPendingChanges &&
+                DialogPresentation.Part(reopened, "UnsavedChanges")?.Visibility == Visibility.Collapsed,
+                "Reopened Settings agrees with the stored correction and has no unsaved draft");
+            Invoke((Button)DialogPresentation.Part(reopened, "DialogBackdrop")!);
+            Check(await reopenedShowing.WaitAsync(TimeSpan.FromSeconds(5)) == ContentDialogResult.None &&
+                reopened.DismissedOutside() && writes == 2, "Outside click closes clean Settings without prompting or writing");
+        }
+
+        void CheckSharedFooter(SettingsDialog dialog)
+        {
+            var save = DialogPresentation.Part(dialog, "PrimaryButton")!;
+            var cancel = DialogPresentation.Part(dialog, "CloseButton")!;
+            var pending = DialogPresentation.Part(dialog, "UnsavedChanges")!;
+            dialog.UpdateLayout();
+            var original = dialog.currentSection!;
+            var saveOrigin = save.TransformToVisual(dialog).TransformPoint(default);
+            var cancelOrigin = cancel.TransformToVisual(dialog).TransformPoint(default);
+            foreach (var link in dialog.sectionLinks)
+            {
+                dialog.Jump(link, focus: false);
+                dialog.UpdateLayout();
+                Check(save.TransformToVisual(dialog).TransformPoint(default).Equals(saveOrigin) &&
+                    cancel.TransformToVisual(dialog).TransformPoint(default).Equals(cancelOrigin) &&
+                    pending is { Visibility: Visibility.Visible, ActualWidth: > 0, ActualHeight: > 0 },
+                    $"{link.Tag} keeps the same Save and Cancel targets and shows the pending theme edit");
+            }
+            dialog.Jump(original, focus: false);
         }
 
         async Task CheckSourceActions(SettingsDialog dialog)
@@ -354,16 +447,18 @@ public sealed partial class SettingsDialog
                         dialog.FindName("SortOrder") == null && dialog.FindName("WatchFilter") == null,
                         "Settings opens on Appearance with six pages and leaves sorting and filtering in Library");
                     Check(dialog.SectionRail.ActualHeight > 0 && dialog.SectionRail.ActualWidth > dialog.Links.ActualWidth &&
+                        ReferenceEquals(dialog.SectionRail.Background, App.Current.Resources["ElevatedSurface"]) &&
                         dialog.currentSection is { Selected: true } activePage &&
                         ReferenceEquals(activePage.Background, App.Current.Resources["Accent"]) &&
                         ReferenceEquals(activePage.Foreground, App.Current.Resources["AccentForeground"]),
-                        "The Settings rail encloses the section buttons and highlights the current page in the profile accent");
+                        "The solid Settings rail encloses the section buttons and highlights the current page in the profile accent");
                     Invoke(dialog.ThemePicker);
                     await Task.Delay(200);
                     Check(dialog.ThemeCards.Visibility == Visibility.Visible && dialog.ThemeCards.Children.Count == 12 &&
                           dialog.ThemeCards.ColumnDefinitions.Count == 4, "Theme picker expands to show all twelve palettes");
                     await Pick(dialog.ThemeCards, ProfileTheme.Ocean);
                     Check(dialog.themes.Current.Label == dialog.CurrentTheme.Text, "Theme button reflects the preview selection");
+                    if (dismissOutside) CheckSharedFooter(dialog);
                     Invoke(dialog.ThemePicker);
                     await Task.Delay(120);
                     await Pick(dialog.DetailsLayouts, DetailsLayout.Cinematic);
@@ -383,9 +478,23 @@ public sealed partial class SettingsDialog
                         var backdrop = (Button)DialogPresentation.Part(dialog, "DialogBackdrop")!;
                         Check(card.TransformToVisual(dialog).TransformPoint(default).Y >= 48 &&
                             backdrop.ActualWidth > card.ActualWidth, "The entire Settings card clears the caption buttons");
+                        var draft = dialog.Draft();
                         Invoke(backdrop);
-                        Check(await showing.WaitAsync(TimeSpan.FromSeconds(5)) == ContentDialogResult.None &&
-                            dialog.DismissedOutside(), "Outside closes Settings without triggering a footer action");
+                        await Task.Delay(250);
+                        Check(!showing.IsCompleted && dialog.confirming && dialog.Destination == SettingsDestination.None &&
+                            dialog.PendingAction.Text == UiStrings.Current[LabelKey.SettingsUnsavedChanges] &&
+                            dialog.PendingScope.Text.Contains(dialog.DeviceSection.Text) &&
+                            dialog.PendingScope.Text.Contains(UiStrings.Current[LabelKey.SettingsProfilePreferences]) &&
+                            !dialog.DismissedOutside(), "Outside click asks before discarding profile and device edits");
+                        Invoke((Button)DialogPresentation.Part(dialog, "CloseButton")!);
+                        await Task.Delay(250);
+                        Check(!dialog.confirming && dialog.Draft() == draft && dialog.icons.Value == WindowIcon.Emerald,
+                            "Cancel returns to the complete Settings draft");
+                        Invoke(backdrop);
+                        await Task.Delay(250);
+                        Invoke((Button)DialogPresentation.Part(dialog, "SecondaryButton")!);
+                        Check(await showing.WaitAsync(TimeSpan.FromSeconds(5)) == ContentDialogResult.Secondary,
+                            "Discard explicitly abandons the draft after an outside click");
                         return;
                     }
                     await SelectPage(dialog, nameof(HomeSection), dialog.HomePage, dialog.homeLayouts.Current);

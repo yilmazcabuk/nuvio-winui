@@ -52,37 +52,31 @@ public sealed partial class SettingsDialog
         row.Children[0].Visibility = Show(args.NewSize.Width >= 320 * DesktopMotion.SystemSettings.TextScaleFactor);
     }
 
-    private sealed record SplitFooter(Grid Commands, Button Save, Button Cancel, int TrailingColumn, Grid Caption, FrameworkElement Status);
+    private sealed record SplitFooter(Grid Commands, Grid Caption, FrameworkElement Status);
     private SplitFooter? splitFooter;
 
     private void SetUpSplitFooter()
     {
         if (DialogPresentation.Part(this, "CommandSpace") is not Grid commands || splitFooter?.Commands == commands) return;
         commands.MaxWidth = 520;
-        // Leave the native button spans and column widths intact for the three-action confirmation.
-        if (VisualTreeHelper.GetParent(commands) is not Grid host ||
-            DialogPresentation.Part(commands, "PrimaryButton") is not Button save ||
-            DialogPresentation.Part(commands, "CloseButton") is not Button cancel) return;
+        if (VisualTreeHelper.GetParent(commands) is not Grid host) return;
         var caption = (Grid)((DataTemplate)Resources["SplitFooterCaption"]).LoadContent();
         Grid.SetRow(caption, Grid.GetRow(commands));
         host.Children.Add(caption);
-        splitFooter = new(commands, save, cancel, Grid.GetColumn(cancel), caption, (FrameworkElement)caption.FindName("UnsavedChanges"));
+        splitFooter = new(commands, caption, (FrameworkElement)caption.FindName("UnsavedChanges"));
     }
 
-    private bool EditingSplitPage => !confirming && !PreviewingChanges &&
-        (ProfilePage.Visibility == Visibility.Visible || DevicePage.Visibility == Visibility.Visible);
+    private bool EditingPreferences => !confirming && !PreviewingChanges;
 
     private void ArrangeSplitFooter(bool compact)
     {
         if (splitFooter is not { } footer) return;
-        var split = EditingSplitPage || ConfirmingShortcuts;
+        var split = EditingPreferences || ConfirmingShortcuts;
         var width = Math.Min(compact || ConfirmingShortcuts ? 184 : 224, Pane.Width * .76);
-        footer.Caption.Visibility = Show(EditingSplitPage);
+        footer.Caption.Visibility = Show(EditingPreferences);
         footer.Commands.Width = split ? width : double.NaN;
         footer.Commands.ColumnSpacing = split ? 6 : 0;
         footer.Commands.HorizontalAlignment = split ? HorizontalAlignment.Right : HorizontalAlignment.Stretch;
-        Grid.SetColumn(footer.Cancel, split ? 0 : footer.TrailingColumn);
-        Grid.SetColumn(footer.Save, split ? footer.TrailingColumn : 0);
         footer.Status.Margin = new Thickness(0, 0, width + 12, 0);
         UpdateDraftStatus();
     }
@@ -90,6 +84,6 @@ public sealed partial class SettingsDialog
     private void UpdateDraftStatus()
     {
         if (splitFooter is { } footer)
-            footer.Status.Visibility = Show(EditingSplitPage && (DeviceChanged || Draft() != opened));
+            footer.Status.Visibility = Show(EditingPreferences && (DeviceChanged || Draft() != savedProfile));
     }
 }

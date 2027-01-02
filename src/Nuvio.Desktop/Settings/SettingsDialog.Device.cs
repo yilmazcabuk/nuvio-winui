@@ -96,7 +96,7 @@ public sealed partial class SettingsDialog
     private void RevealDevice(DisclosureButton header, Control? focus = null)
     {
         if (confirming) RestoreEditor();
-        if (PreviewingChanges) CancelPreview();
+        if (PreviewingChanges) FinishPreview(restoreDraft: true);
         if (!string.IsNullOrEmpty(SearchText))
         {
             Search("");
@@ -131,6 +131,7 @@ public sealed partial class SettingsDialog
 
     private bool SaveDevice()
     {
+        WindowsWarning.Visibility = Visibility.Collapsed;
         var choices = WindowsDraft();
         if (device != null && choices != device.Current)
         {
