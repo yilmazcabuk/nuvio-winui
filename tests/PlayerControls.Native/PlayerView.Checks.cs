@@ -761,6 +761,13 @@ public sealed partial class PlayerView
             "Leaving picture in picture preserves the position and clears the restore hint");
         await CheckPartyDismissalAsync(media, results);
         CheckPlaybackRecovery(media, results);
+        // Recovery was collapsed and reopened twice in the same dispatcher turn.
+        // Measure its controls only after WinUI has presented their final bounds.
+        var ready = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        void OnFrame(object? sender, object args) => ready.TrySetResult();
+        CompositionTarget.Rendering += OnFrame;
+        try { await ready.Task.WaitAsync(TimeSpan.FromSeconds(5)); }
+        finally { CompositionTarget.Rendering -= OnFrame; }
         DesignGallery.CheckHovers(Recovery, "Playback recovery", Check);
     }
 
