@@ -193,8 +193,12 @@ public sealed partial class MainWindow
         var end = (showProfile ? profileX : width - trailing) - gap;
         var fieldHeight = TitleBarLayout.SearchHeight(DesktopMotion.SystemSettings.TextScaleFactor);
         var (x, y, fieldWidth, below) = TitleBarLayout.PlaceSearch(width, start, end, height, fieldHeight);
+        // A sidebar always needs the editor. Base its fit on that prospective space,
+        // independent of the current top bar's shortcut and the previous layout pass.
+        var editorInset = below ? y + fieldHeight + 4 : height;
+        if (page is HomeView home && dialog == null) home.SetSidebarAvailableHeight(root.Size.Height - editorInset);
         var (slot, showSearch) = CaptionControls(page, search);
-        var inset = showSearch && below ? y + fieldHeight + 4 : height;
+        var inset = showSearch ? editorInset : height;
         TitleBarProfile.Margin = slot is { } header
             ? new Thickness(0, inset + header.CenterY - height / 2, header.ProfileInset, 0)
             : new Thickness(0, 0, trailing, 0);

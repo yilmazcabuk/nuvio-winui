@@ -73,8 +73,11 @@ public sealed partial class HomeView
                 fullscreen.Right + host.Avatar.Width <= host.ActualWidth - slot.ProfileInset && host.Avatar.ActualWidth == 48 &&
                 host.Brand.Visibility == Visibility.Visible && ClearOfCommands() && MarkerAligned(),
                 "Desktop search, tabs, fullscreen and profile have separate slots beside the wordmark");
-            Check(host.NavigationSurface.Background == Brush("SplitGlass") &&
-                host.NavigationSurface.BorderBrush == Brush("CinematicStroke") &&
+            Check(host.BrandSurface.Background == null && host.BrandSurface.BorderBrush == null &&
+                host.NavigationSurface.Background == Brush("ArtworkGlass") &&
+                host.NavigationSurface.BorderBrush == Brush("ArtworkRim") &&
+                host.UtilitySurface.Background == host.NavigationSurface.Background &&
+                host.PagerSurface.Background == host.NavigationSurface.Background &&
                 host.SelectionMarker.Background == Brush(ProfileAppearance.Contrast.HighContrast ? "Selection" : "CinematicAccent") &&
                 host.HomeGlyph.Fill == Brush(ProfileAppearance.Contrast.HighContrast ? "SelectionForeground" : "CinematicInk"),
                 "The selected destination uses live surface, highlight and icon brushes");
@@ -296,6 +299,24 @@ public sealed partial class HomeView
             await Settle();
             Check(host.Tabs.Orientation == Orientation.Horizontal && MarkerAligned() && ClearOfCommands(),
                 "A short window falls back to the row without losing the current selection");
+            host.Width = 900;
+            var fieldHeight = TitleBarLayout.SearchHeight(2);
+            var field = TitleBarLayout.PlaceSearch(host.Width, 16, 660, 48, fieldHeight);
+            var editorInset = field.Y + fieldHeight + 4;
+            host.HomeTab.Focus(FocusState.Keyboard);
+            foreach (var clientHeight in new[] { 288, 320, 347, 348, 320 })
+            {
+                var fits = clientHeight >= 348;
+                for (var pass = 0; pass < 4; pass++)
+                {
+                    host.SetSidebarAvailableHeight(clientHeight - editorInset);
+                    host.Height = clientHeight - (MainWindow.CaptionControls(host, host).ShowSearch ? editorInset : 48);
+                    host.UpdateLayout();
+                    Check(field.Below && host.UsesSidebar == fits && host.HomeTab.FocusState == FocusState.Keyboard &&
+                        (host.Tabs.Orientation == Orientation.Vertical) == fits,
+                        $"200% search fits a stable layout at 900 × {clientHeight} on pass {pass + 1}");
+                }
+            }
         }
         finally
         {

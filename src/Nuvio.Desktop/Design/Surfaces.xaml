@@ -15,6 +15,10 @@
         <Setter Property="Padding" Value="{StaticResource SplitGroupPadding}"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
+    <Style x:Key="ArtworkControlGroup" TargetType="Border" BasedOn="{StaticResource SplitControlGroup}">
+        <Setter Property="Background" Value="{StaticResource ArtworkGlass}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource ArtworkRim}"/>
+    </Style>
     <Style x:Key="SystemSettingsDialog" TargetType="ContentDialog">
         <Setter Property="RequestedTheme" Value="Dark"/>
         <Setter Property="FontFamily" Value="{StaticResource BodyFace}"/>

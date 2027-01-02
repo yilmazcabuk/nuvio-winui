@@ -42,8 +42,8 @@
             <Setter Property="Padding" Value="14,6"/>
         </Style>
         <Style x:Key="LibraryPill" TargetType="Button" BasedOn="{StaticResource HeroPill}">
-            <Setter Property="Background" Value="{StaticResource SplitGlass}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource CinematicStroke}"/>
+            <Setter Property="Background" Value="{StaticResource ArtworkGlass}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource ArtworkRim}"/>
             <Setter Property="BorderThickness" Value="1"/>
         </Style>
         <Style x:Key="LibraryHeroPill" TargetType="Button" BasedOn="{StaticResource LibraryPill}">
@@ -155,7 +155,7 @@
                                             <TextBlock Grid.Column="1" x:Name="PlayText" VerticalAlignment="Center" Text="{loc:Label Key=ActionPlay}" TextTrimming="CharacterEllipsis"/>
                                         </Grid>
                                     </Button>
-                                    <Border x:Name="ActionGroup" Grid.Column="1" Style="{StaticResource SplitControlGroup}" VerticalAlignment="Center">
+                                    <Border x:Name="ActionGroup" Grid.Column="1" Style="{StaticResource ArtworkControlGroup}" VerticalAlignment="Center">
                                         <StackPanel x:Name="ActionButtons" Orientation="Horizontal" Spacing="{StaticResource SpaceXS}">
                                             <Button x:Name="Save" Style="{StaticResource HeroAction}" Click="ToggleSaved"
                                                     AutomationProperties.AutomationId="DetailsSave">

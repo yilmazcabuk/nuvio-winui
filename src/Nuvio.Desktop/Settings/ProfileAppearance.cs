@@ -15,10 +15,10 @@ internal static class ProfileAppearance
     private static readonly Dictionary<UIElementType, string[]> ContrastRoles = new()
     {
         [UIElementType.Window] = ["Surface", "ElevatedSurface", "PosterSurface", "FieldSurface",
-            "SelectionTint", "ArtworkCaption", "BackdropScrim", "PlayerControlsSurface", "PlayerButtonSurface", "PlayerTrack",
+            "SelectionTint", "ArtworkCaption", "BackdropScrim", "PlayerControlsSurface", "PlayerButtonSurface", "ArtworkTrack",
             "CinematicSurface", "CinematicTint"],
         [UIElementType.WindowText] = ["PrimaryText", "SecondaryText", "MutedText", "FineBorder", "ErrorText",
-            "PlayerInk", "ImdbRatingText", "TmdbRatingText", "DividerBrush", "CinematicStroke"],
+            "PlayerInk", "PlayerTrack", "ImdbRatingText", "TmdbRatingText", "DividerBrush", "CinematicStroke"],
         [UIElementType.Highlight] = ["Accent", "AccentPointerOver", "AccentPressed", "Selection", "PlayerSelection",
             "CinematicAccent", "CinematicEdge"],
         [UIElementType.HighlightText] = ["AccentForeground", "SelectionForeground", "PlayerSelectionInk", "CinematicInk"]
@@ -26,8 +26,21 @@ internal static class ProfileAppearance
 
     private static readonly Dictionary<string, Color> Defaults = ContrastRoles.Values
         .SelectMany(names => names).ToDictionary(name => name, name => Brush(name).Color);
-    private static readonly AcrylicBrush GroupGlass = (AcrylicBrush)App.Current.Resources["SplitGlass"];
-    private static readonly Color GlassFallback = GroupGlass.FallbackColor;
+    private static readonly AcrylicBrush[] Glass = [
+        (AcrylicBrush)App.Current.Resources["SplitGlass"], (AcrylicBrush)App.Current.Resources["ArtworkGlass"]
+    ];
+    private static readonly (GradientStop Stop, Color Normal)[] Rim =
+        ((LinearGradientBrush)App.Current.Resources["ArtworkRim"]).GradientStops.Select(stop => (stop, stop.Color)).ToArray();
+
+    private static void SetGlass(Color background, Color? outline = null)
+    {
+        foreach (var glass in Glass)
+        {
+            glass.FallbackColor = background;
+            glass.AlwaysUseFallback = outline.HasValue;
+        }
+        foreach (var (stop, normal) in Rim) stop.Color = outline ?? normal;
+    }
 
     private static int? artwork;
     private static Storyboard? accentFade;
@@ -88,8 +101,7 @@ internal static class ProfileAppearance
             return ApplyContrast(DesktopMotion.SystemSettings.UIElementColor);
 
         var palette = PaletteFor(settings.ColorTheme);
-        GroupGlass.FallbackColor = GlassFallback;
-        GroupGlass.AlwaysUseFallback = false;
+        SetGlass(palette.Elevated);
         var background = settings.Amoled ? ColorOf(0) : palette.Surface;
         var foreground = ContrastInk(palette.Accent);
         foreach (var (name, normal) in Defaults)
@@ -114,8 +126,7 @@ internal static class ProfileAppearance
     {
         accentFade?.Stop();
         accentFade = null;
-        GroupGlass.FallbackColor = read(UIElementType.Window);
-        GroupGlass.AlwaysUseFallback = true;
+        SetGlass(read(UIElementType.Window), read(UIElementType.WindowText));
         foreach (var (role, names) in ContrastRoles)
         {
             var color = read(role);

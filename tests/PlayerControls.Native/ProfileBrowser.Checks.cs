@@ -202,9 +202,15 @@ internal sealed partial class ProfileBrowser
                 ProfileAppearance.ApplyContrast(key => (key is UIElementType.Window or UIElementType.HighlightText) == light
                     ? Microsoft.UI.Colors.White : Microsoft.UI.Colors.Black);
                 Check(Ratio("PrimaryText", "Surface") >= 20 && Ratio("FineBorder", "FieldSurface") >= 20 &&
+                    Ratio("PlayerTrack", "PlayerControlsSurface") >= 20 &&
                     Ratio("PlayerInk", "PlayerControlsSurface") >= 20 && Ratio("PlayerSelectionInk", "PlayerSelection") >= 20 &&
                     Ratio("PrimaryText", "ArtworkCaption") >= 20 && Ratio("ErrorText", "ElevatedSurface") >= 20 && Ratio("SelectionForeground", "Selection") >= 20,
                     $"System contrast pairs for {(light ? "light" : "dark")} surfaces");
+                var glass = (AcrylicBrush)App.Current.Resources["ArtworkGlass"];
+                var rim = (LinearGradientBrush)App.Current.Resources["ArtworkRim"];
+                Check(glass.AlwaysUseFallback && glass.FallbackColor == ((SolidColorBrush)App.Current.Resources["Surface"]).Color &&
+                    rim.GradientStops.All(stop => stop.Color == ((SolidColorBrush)App.Current.Resources["PrimaryText"]).Color),
+                    "Artwork groups switch to an opaque system surface with a solid foreground outline");
             }
             foreach (var theme in Enum.GetValues<ProfileTheme>())
             {

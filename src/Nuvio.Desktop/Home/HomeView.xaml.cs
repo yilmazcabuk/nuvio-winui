@@ -115,14 +115,14 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         Loaded += (_, _) =>
         {
             DesktopMotion.SystemSettings.AnimationsEnabledChanged += MotionChanged;
-            DesktopMotion.ReducedChanged += UpdateRotation;
+            DesktopMotion.ReducedChanged += RefreshMotion;
             ApplyPreferences();
         };
         Unloaded += (_, _) =>
         {
             PreviewLibrary(null);
             DesktopMotion.SystemSettings.AnimationsEnabledChanged -= MotionChanged;
-            DesktopMotion.ReducedChanged -= UpdateRotation;
+            DesktopMotion.ReducedChanged -= RefreshMotion;
             SetVisibleFeature(null);
             StopRotation();
             DismissResume();
@@ -171,7 +171,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         var (key, height) = model.Settings.Current.WatchStyle switch
         {
             ContinueWatchingStyle.Wide => ("ContinueWide", model.Layout.Size.Height + 27),
-            ContinueWatchingStyle.Poster => ("ContinuePoster", shelves.PosterHeight + 74),
+            ContinueWatchingStyle.Poster => ("ContinuePoster", shelves.PosterHeight + model.Layout.Size.PosterTitleHeight + 35),
             _ => ("ContinueCard", shelves.CardHeight + 27)
         };
         var template = (DataTemplate)Resources[key];
@@ -272,8 +272,16 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         UpdateArtworkMotion();
     }
 
-    private bool UsesSidebar => ActualWidth >= 768 && ActualHeight >= SidebarHeight + 16 &&
+    private double? sidebarAvailableHeight;
+    private bool UsesSidebar => ActualWidth >= 768 && (sidebarAvailableHeight ?? ActualHeight) >= SidebarHeight + 16 &&
         model.Settings.Current.DesktopNavigation == DesktopNavigationLayout.Sidebar;
+
+    internal void SetSidebarAvailableHeight(double available)
+    {
+        var previous = UsesSidebar;
+        sidebarAvailableHeight = available;
+        if (previous != UsesSidebar) LayoutNavigation();
+    }
 
     private void Resize(object sender, SizeChangedEventArgs args) => ResizeHome(args.NewSize.Width, args.NewSize.Height);
 
@@ -282,7 +290,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         if (width <= 0 || height <= 0) return;
         var rail = UsesSidebar ? SidebarWidth : 0;
         var content = width - rail;
-        if (model.Layout.Resize(content)) ApplyCardStyle();
+        if (model.Layout.Resize(content, DesktopMotion.SystemSettings.TextScaleFactor)) ApplyCardStyle();
         var gutter = DesignMetrics.PageGutter(width);
         var local = model.Featured?.Entry.File != null;
         // A cached video thumbnail can arrive or be released after the feed is visible.
@@ -516,7 +524,7 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
             if (model.Lifetime.IsCancellationRequested) return;
             model.UpdateTracking();
             if (previous != model.Settings.Current) model.ApplySettings();
-            if (result == ContentDialogResult.Primary && dialog.Destination != SettingsDestination.Sync &&
+            if ((result == ContentDialogResult.Primary || dialog.ProfileSaved) && dialog.Destination != SettingsDestination.Sync &&
                 model.Settings.HasPendingChanges) model.RequestSync(ProfileResources.Preferences);
             switch (dialog.Destination)
             {

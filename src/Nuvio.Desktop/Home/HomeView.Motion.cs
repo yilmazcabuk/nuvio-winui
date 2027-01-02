@@ -21,13 +21,24 @@ public sealed partial class HomeView
     private bool palettePending;
     private bool ShowingHome => IsLoaded && !covered && !settingsOpen && active == HomeTab;
 
-    private void MotionChanged(UISettings sender, object args) => DispatcherQueue.TryEnqueue(() =>
+    private void MotionChanged(UISettings sender, object args) => DispatcherQueue.TryEnqueue(RefreshMotion);
+
+    private void RefreshMotion()
     {
         if (!IsLoaded) return;
-        if (!DesktopMotion.Enabled) StopPreview();
+        if (!DesktopMotion.Enabled)
+        {
+            StopPreview();
+            StopSelectionMotion();
+            outgoingMotion?.Stop();
+            outgoingMotion = null;
+            PreviousImage.Source = null;
+            pagerMotion?.Stop();
+            pagerMotion = null;
+        }
         UpdateArtworkMotion();
         UpdateHero();
-    });
+    }
 
     private void UpdateArtworkMotion()
     {

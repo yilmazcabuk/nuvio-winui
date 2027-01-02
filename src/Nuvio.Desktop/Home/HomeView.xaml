@@ -245,7 +245,7 @@
                 <Grid Height="{Binding Layout.Size.PosterTitleHeight}" Padding="4,0" ColumnDefinitions="*,Auto">
                     <TextBlock Text="{Binding Name}" FontFamily="{StaticResource StrongFace}"
                                FontSize="{Binding Layout.Size.PosterTitle}" TextWrapping="Wrap" MaxLines="2"
-                               LineHeight="19" LineStackingStrategy="BlockLineHeight" TextTrimming="CharacterEllipsis"/>
+                               LineHeight="{Binding Layout.Size.PosterLineHeight}" LineStackingStrategy="BlockLineHeight" TextTrimming="CharacterEllipsis"/>
                     <TextBlock Grid.Column="1" Margin="6,0,0,0" Visibility="{Binding HasEpisode}" Text="{Binding EpisodeLabel}"
                                FontSize="{Binding Layout.Size.PosterMetadata}" Foreground="{StaticResource SecondaryText}"/>
                 </Grid>
@@ -414,7 +414,7 @@
                                                 <TextBlock Grid.Column="1" Text="{Binding Featured.PlayAction}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                             </Grid>
                                         </Button>
-                                        <Border x:Name="FeatureTools" Style="{StaticResource SplitControlGroup}" Padding="3"
+                                        <Border x:Name="FeatureTools" Style="{StaticResource ArtworkControlGroup}" Padding="3"
                                                 CornerRadius="{StaticResource HeroCorner}" HorizontalAlignment="Left">
                                             <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpaceS}">
                                                 <Button x:Name="SaveFeature" Style="{StaticResource SplitIconButton}" Click="SaveFeatured"
@@ -432,7 +432,7 @@
                                     </StackPanel>
                                 </StackPanel>
                             </Grid>
-                            <Border x:Name="PagerSurface" Style="{StaticResource SplitControlGroup}" Padding="3" CornerRadius="{StaticResource HeroCorner}"
+                            <Border x:Name="PagerSurface" Style="{StaticResource ArtworkControlGroup}" Padding="3" CornerRadius="{StaticResource HeroCorner}"
                                     VerticalAlignment="Bottom"
                                     PointerEntered="PagerEntered" PointerExited="PagerExited" Visibility="Collapsed">
                                 <StackPanel Orientation="Horizontal">
@@ -718,7 +718,7 @@
             <Border x:Name="HeaderSurface" Background="{StaticResource Surface}"
                     Margin="{Binding BackdropMargin, Source={StaticResource TitleBarLayout}}"
                     IsHitTestVisible="False"/>
-            <Border x:Name="BrandSurface" Style="{StaticResource SplitControlGroup}" Height="52"
+            <Border x:Name="BrandSurface" Height="52" BorderThickness="1"
                     HorizontalAlignment="Left" VerticalAlignment="Center" IsHitTestVisible="False">
                 <Canvas x:Name="Brand" Width="88" Height="28" VerticalAlignment="Center" FlowDirection="LeftToRight">
                     <Canvas.Clip><RectangleGeometry x:Name="BrandClip" Rect="0,0,88,28"/></Canvas.Clip>
@@ -726,7 +726,7 @@
                            Width="88" Height="28" AutomationProperties.Name="Nuvio"/>
                 </Canvas>
             </Border>
-            <Border x:Name="NavigationSurface" Grid.RowSpan="2" Style="{StaticResource SplitControlGroup}"
+            <Border x:Name="NavigationSurface" Grid.RowSpan="2" Style="{StaticResource ArtworkControlGroup}"
                     IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center"/>
             <Grid x:Name="TabTrack" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <Border x:Name="SelectionMarker" Background="{StaticResource CinematicAccent}" IsHitTestVisible="False"
@@ -786,7 +786,7 @@
                     </Button>
                 </StackPanel>
             </Grid>
-            <Border x:Name="UtilitySurface" Style="{StaticResource SplitControlGroup}" Height="52"
+            <Border x:Name="UtilitySurface" Style="{StaticResource ArtworkControlGroup}" Height="52"
                     VerticalAlignment="Center" HorizontalAlignment="Right" IsHitTestVisible="False"/>
             <StackPanel x:Name="Utilities" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                 <Button x:Name="LaunchSearch" Style="{StaticResource SplitIconButton}" Click="OpenSearch"

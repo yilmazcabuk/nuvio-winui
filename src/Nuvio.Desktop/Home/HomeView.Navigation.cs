@@ -149,13 +149,16 @@ public sealed partial class HomeView
         SelectionMarker.Height = HomeTab.Height;
         var step = side ? HomeTab.Height : HomeTab.Width;
         var index = Tabs.Children.IndexOf(active);
-        if (markerPosition == (side, step, index)) return;
+        if (markerPosition == (side, step, index))
+        {
+            if (!DesktopMotion.Enabled || ProfileAppearance.Contrast.HighContrast) StopSelectionMotion();
+            return;
+        }
         var animate = markerPosition is { } previous && previous.Sidebar == side && previous.Step == step &&
             IsLoaded && DesktopMotion.Enabled && !ProfileAppearance.Contrast.HighContrast;
         markerPosition = (side, step, index);
         var start = side ? SelectionOffset.Y : SelectionOffset.X;
-        selectionMotion?.Stop();
-        selectionMotion = null;
+        StopSelectionMotion();
 
         // Start at the leading tab. XAML mirrors horizontal translation in RTL.
         var target = index * step;
@@ -163,8 +166,14 @@ public sealed partial class HomeView
         SelectionOffset.Y = side ? target : 0;
         if (!animate) return;
         selectionMotion = new Storyboard { FillBehavior = FillBehavior.Stop };
-        DesktopMotion.Tween(selectionMotion, SelectionOffset, side ? "Y" : "X", start, target, DesktopMotion.Normal);
+        DesktopMotion.Tween(selectionMotion, SelectionOffset, side ? "Y" : "X", start, target, DesktopMotion.Fast);
         selectionMotion.Begin();
+    }
+
+    private void StopSelectionMotion()
+    {
+        selectionMotion?.Stop();
+        selectionMotion = null;
     }
 
     private void MoveTabFocus(object sender, KeyRoutedEventArgs args)

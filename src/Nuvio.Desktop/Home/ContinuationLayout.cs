@@ -1,6 +1,8 @@
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using Nuvio.Application.Library;
 using Nuvio.Domain.Settings;
 using Nuvio.Domain.Streams;
@@ -17,6 +19,7 @@ internal sealed class ContinuationLayout : ObservableObject
     {
         public Thickness Padding => new(Pad);
         public Thickness Spacing => new(0, 0, Gap, 0);
+        public double PosterLineHeight => PosterTitleHeight / 2;
     }
 
     private static readonly Dimensions Compact = new(280, 120, 80, 12, 16, 17.28, 14.04, 4, 11.88, 15.12, 12.96, 38);
@@ -26,13 +29,43 @@ internal sealed class ContinuationLayout : ObservableObject
     private Dimensions size = Regular;
     public Dimensions Size => size;
 
-    public bool Resize(double width) => SetProperty(ref size, width switch
+    private (Dimensions Base, double Scale)? measured;
+
+    public bool Resize(double width, double textScale)
     {
-        >= 1440 => Large,
-        >= 1024 => Regular,
-        >= 768 => Medium,
-        _ => Compact
-    }, nameof(Size));
+        var layout = width switch
+        {
+            >= 1440 => Large,
+            >= 1024 => Regular,
+            >= 768 => Medium,
+            _ => Compact
+        };
+        if (measured == (layout, textScale)) return false;
+        measured = (layout, textScale);
+        if (textScale > 1)
+        {
+            // Measure once per breakpoint and scale. Reserve both episode lines even
+            // before metadata arrives so the shelf doesn't jump when it fills in.
+            var sample = new TextBlock { Text = "Ag", IsTextScaleFactorEnabled = false };
+            double Line(double points, string face = "BodyFace")
+            {
+                sample.FontFamily = (FontFamily)App.Current.Resources[face];
+                sample.FontSize = points * textScale;
+                sample.Measure(new(double.PositiveInfinity, double.PositiveInfinity));
+                return Math.Ceiling(sample.DesiredSize.Height);
+            }
+
+            var title = Math.Max(Line(layout.Title, "DisplayFace"), Line(12, "StrongFace") + 4);
+            var text = title + 2 * Line(layout.Metadata) + Line(layout.ProgressLabel);
+            var gaps = 2 * layout.Pad + 2 + 6 + 3 + 4;
+            layout = layout with
+            {
+                Height = Math.Max(layout.Height, text + gaps + layout.Progress),
+                PosterTitleHeight = Math.Max(layout.PosterTitleHeight, 2 * Line(layout.PosterTitle, "StrongFace"))
+            };
+        }
+        return SetProperty(ref size, layout, nameof(Size));
+    }
 }
 
 internal sealed class ContinuationCard(LibraryEntry entry, ContinuationLayout layout, ProfileSettings preferences)

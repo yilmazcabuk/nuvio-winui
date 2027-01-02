@@ -18,7 +18,15 @@
     <SolidColorBrush x:Key="SelectionForeground" Color="#000000"/>
     <SolidColorBrush x:Key="SelectionTint" Color="#1FFFFFFF"/>
     <!-- Use acrylic once per group. The solid tint is for controls drawn on video or nested in glass. -->
-    <AcrylicBrush x:Key="SplitGlass" TintColor="#15171C" TintOpacity=".64" TintLuminosityOpacity=".78" FallbackColor="#F21A1B20"/>
+    <AcrylicBrush x:Key="SplitGlass" TintColor="#15171C" TintOpacity=".64" TintLuminosityOpacity=".78" FallbackColor="#1A1B20"/>
+    <!-- Lighter glass for floating controls over shaded artwork. Use the denser tint over video. -->
+    <AcrylicBrush x:Key="ArtworkGlass" TintColor="#12151C" TintOpacity=".31" TintLuminosityOpacity=".40" FallbackColor="#1A1B20"/>
+    <LinearGradientBrush x:Key="ArtworkRim" StartPoint="0,0" EndPoint=".025,1">
+        <GradientStop Offset="0" Color="#81FFFFFF"/>
+        <GradientStop Offset=".34" Color="#2EFFFFFF"/>
+        <GradientStop Offset=".75" Color="#18FFFFFF"/>
+        <GradientStop Offset="1" Color="#48FFFFFF"/>
+    </LinearGradientBrush>
     <SolidColorBrush x:Key="CinematicSurface" Color="#C5181A20"/>
     <SolidColorBrush x:Key="CinematicStroke" Color="#33FFFFFF"/>
     <SolidColorBrush x:Key="CinematicAccent" Color="{StaticResource DefaultAccent}"/>
@@ -29,6 +37,7 @@
     <SolidColorBrush x:Key="SecondaryText" Color="#D5D8DE"/>
     <SolidColorBrush x:Key="MutedText" Color="#B3B7C1"/>
     <SolidColorBrush x:Key="ArtworkCaption" Color="#BF0D0D0F"/>
+    <SolidColorBrush x:Key="ArtworkTrack" Color="#4DFFFFFF"/>
     <SolidColorBrush x:Key="BackdropScrim" Color="Transparent"/>
     <SolidColorBrush x:Key="ImdbRatingText" Color="#F5C518"/>
     <SolidColorBrush x:Key="TmdbRatingText" Color="#64DDC5"/>

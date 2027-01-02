@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Controls;
 using Nuvio.Application.Details;
 using Nuvio.Application.Library;
 using Nuvio.Application.Localization;
+using Nuvio.Domain.Accounts;
 using Nuvio.Domain.Playback;
 using Nuvio.Infrastructure.Metadata;
 using Nuvio.Infrastructure.Streams;
@@ -46,10 +47,10 @@ public sealed partial class DetailsView
             "Trying again restores the credits and clears the error action");
 
         var session = new PlaybackSession(1, "show", "episode", "Series", 1, 1) { IsCatalog = true };
-        var show = BrowseLibrary.Project([], [new(session, "episode", 150000, 150000, 1, true)],
-            [new("show", "series", "Series")]).Single();
+        var show = BrowseLibrary.Project([], new PlaybackProgress[] { new(session, "episode", 150000, 150000, 1, true) },
+            new LibraryTitle[] { new("show", "series", "Series") }).Single();
         var next = await new NextUpResolver(catalog, TimeProvider.System)
-            .ResolveAsync([show], [show.Completion!.Key], default).SingleAsync();
+            .ResolveAsync(new[] { show }, new[] { show.Completion!.Key }, default).SingleAsync();
         var suggestion = new DetailsView(next, false, syncHistory: true);
         suggestion.ShowHistoryFeedback(next, false);
         check(next.NextUpHidden && suggestion.HistoryFeedback.Visibility == Visibility.Collapsed &&
@@ -90,6 +91,9 @@ public sealed partial class DetailsView
             "A trailer remains reachable without library or playback actions");
 
         var movie = await Mount(new(new("tt1122336", "movie", "Film"), null, null));
+        check(ReferenceEquals(movie.ActionGroup.Background, App.Current.Resources["ArtworkGlass"]) &&
+            ReferenceEquals(movie.ActionGroup.BorderBrush, App.Current.Resources["ArtworkRim"]),
+            "Details floating actions use one shared glass surface over the artwork");
         check(movie.Play.Visibility == Visibility.Visible && movie.HasDirectAction(movie.Watched, LabelKey.HeroMarkWatched),
             "A non-editable movie shows Mark watched directly alongside playback");
         DesignGallery.CheckHover(movie.Watched, "Mark movie watched", check);
@@ -117,7 +121,8 @@ public sealed partial class DetailsView
 
         var checkpoint = PlaybackProgress.Capture(session with { IsCatalog = true }, 15000, 150000, false, 1)!;
         var alias = title with { Name = "Another name" };
-        var card = new Home.TitleCard(LibraryQuery.CatalogPage([new(title, null, checkpoint)], [alias]).Single());
+        var saved = new LibraryEntry(title, null, checkpoint);
+        var card = new Home.TitleCard(LibraryQuery.CatalogPage(new[] { saved }, new[] { alias }).Single());
         var synced = await Mount(card.Entry, syncHistory: true);
         check(card.HasProgress == Visibility.Visible && synced.Entry.CanResume && synced.Heading.Text == card.Name &&
             synced.HasDirectAction(synced.History, LabelKey.WindowsHideSyncedHistory),

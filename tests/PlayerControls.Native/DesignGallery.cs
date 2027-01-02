@@ -246,6 +246,11 @@ public sealed partial class DesignGallery : UserControl
         await Integration.UpdatesDialog.SaveImage(bitmap, Path.Combine(AppContext.BaseDirectory, "design-system.png"));
 
         var glass = (AcrylicBrush)App.Current.Resources["SplitGlass"];
+        var artworkGlass = (AcrylicBrush)App.Current.Resources["ArtworkGlass"];
+        var rim = (LinearGradientBrush)App.Current.Resources["ArtworkRim"];
+        Check(artworkGlass.TintOpacity < glass.TintOpacity && artworkGlass.FallbackColor.A == 255 &&
+            glass.FallbackColor.A == 255 && rim.GradientStops[0].Color.A > rim.GradientStops[1].Color.A,
+            "Artwork controls have a lighter tint, a highlighted edge and an opaque fallback");
         view.ChooseScene(view.PlayerTab, new());
         view.UpdateLayout();
         Check(view.PreviewGroup.Background == glass && view.Transport.Background == glass &&
@@ -319,7 +324,8 @@ public sealed partial class DesignGallery : UserControl
               tint.Color.Equals(surface.Color) && ((SolidColorBrush)App.Current.Resources["DividerBrush"]).Color.Equals(accent.Color),
             "Contrast mode covers artwork and preserves highlight roles");
         view.Reset(view, new());
-        Check(surface.Color.Equals(original) && !glass.AlwaysUseFallback && view.SceneGlow.Visibility == Visibility.Visible &&
+        Check(surface.Color.Equals(original) && !glass.AlwaysUseFallback && !artworkGlass.AlwaysUseFallback &&
+              rim.GradientStops[0].Color.A > rim.GradientStops[1].Color.A && view.SceneGlow.Visibility == Visibility.Visible &&
               ((SolidColorBrush)App.Current.Resources["BackdropScrim"]).Color.A == 0,
             "Restoring the default profile restores the XAML brushes");
         view.Track.IsOn = false;

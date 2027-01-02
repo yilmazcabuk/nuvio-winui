@@ -329,7 +329,7 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
 
         // CommandRow wraps the trailer below Play and the action group when space is tight.
         Actions.MaxWidth = noPlayback ? double.PositiveInfinity : 520;
-        ActionGroup.Style = libraryPill ? null : DesignMetrics.Style("SplitControlGroup");
+        ActionGroup.Style = libraryPill ? null : DesignMetrics.Style("ArtworkControlGroup");
         ActionGroup.Margin = noPlayback ? default : new Thickness(CommandRow.Spacing, 0, 0, 0);
 
         if (inline) ActionGroup.Measure(new(double.PositiveInfinity, double.PositiveInfinity));
