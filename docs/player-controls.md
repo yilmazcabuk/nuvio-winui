@@ -8,6 +8,19 @@ Below the timeline, three [control groups](../src/Nuvio.Desktop/Design/Surfaces.
 
 [Player input and timing](../src/Nuvio.Application/Player/Controls/) accept elapsed milliseconds independently of WinUI, rendering and the chosen decoder. The [native surface](../src/Nuvio.Desktop/Player/VideoSurface.cs) presents below the controls. The UI checks playback status at 40 ms intervals while active and slows to 250 ms on an idle pause.
 
+## Customize playback
+
+Open **Settings → Playback** to edit the current profile. The preview reflects the draft. Save it before opening a video.
+
+- **Player controls** offers floating groups, a unified toolbar and minimal controls. Move a tool up to prioritize it on narrower screens. Hidden tools remain available in Video settings. The controls can stay visible or hide after 1–10 seconds. The default is 3.5 seconds.
+- **Playback and next episode** sets separate jump lengths and a hold speed from 1.5× to 3×. For episodes with a known successor, choose manual playback, automatic playback or a countdown of 1–30 seconds. During the countdown choose Play now, pick a source, or cancel. Automatic playback uses the existing ranked stream selection. Watch parties keep manual control.
+- **Skip marked intros** shows a button by default. Choose automatic to jump once per video when a labeled opening chapter has a known end. Choose disabled to hide the button. In a party the automatic option shows a button for viewers with playback control.
+- **Timeline and previews** controls thickness, color, chapter markers and the size of local video thumbnails. Hiding markers leaves chapter navigation available.
+- **Keyboard shortcuts** lets you assign letters to nine actions. Assigning a letter already in use swaps the two bindings. Space, F11, arrow and number keys remain available. The table below shows the defaults.
+- **Subtitle presets** saves up to three named styles. Choose a slot and edit its name, font, size, primary and secondary colors, background and placement. The active preset applies to new videos. Use **Video settings → Subtitle presets** to switch for the current video.
+
+Open **Video settings → Sleep timer** while watching to stop playback after 5–120 minutes, or after 1–6 episodes when another episode is available outside a party. An episode limit includes the current episode and continues automatically until that limit. Choose Off to cancel. Leaving playback clears the timer.
+
 ## Using the player
 
 | Input | Behavior |

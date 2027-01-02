@@ -1,11 +1,12 @@
 using System.Globalization;
 using Nuvio.Domain.Accounts;
+using Nuvio.Domain.Settings;
 
 namespace Nuvio.Application.Localization;
 
 public sealed record FeaturedMetadata(string Summary, string Status, string Rating, bool InlineRating)
 {
-    public static FeaturedMetadata From(LibraryTitle title, UiStrings labels, bool local = false)
+    public static FeaturedMetadata From(LibraryTitle title, UiStrings labels, bool local = false, HomeCustomization? options = null)
     {
         var type = title.CatalogType();
         var kind = type switch
@@ -16,10 +17,12 @@ public sealed record FeaturedMetadata(string Summary, string Status, string Rati
         };
         var summary = string.Join("  •  ", new[]
         {
-            kind, title.Genres.FirstOrDefault(), title.Runtime, title.ReleaseInfo
+            kind, options?.ShowGenres == false ? null : title.Genres.FirstOrDefault(),
+            options?.ShowRuntime == false ? null : title.Runtime,
+            options?.ShowYear == false ? null : title.ReleaseInfo
         }.Where(value => !string.IsNullOrWhiteSpace(value)));
         var status = StatusLabel(title.Status?.Trim() ?? "", type == "series", labels);
-        var rating = title.ImdbRating is > 0 and <= 10
+        var rating = options?.ShowRatings != false && title.ImdbRating is > 0 and <= 10
             ? title.ImdbRating.Value.ToString("0.0", CultureInfo.InvariantCulture) : "";
         return new(summary, status, rating, rating.Length > 0 && status.Length == 0 && type == "movie");
     }

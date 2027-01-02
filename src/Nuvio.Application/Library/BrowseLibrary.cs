@@ -37,8 +37,11 @@ public sealed record LibraryEntry(LibraryTitle Title, LocalVideo? File, Playback
         Episodes?.GetValueOrDefault((episode.Season, episode.Number));
 }
 
-public sealed class BrowseLibrary(LocalLibraryService files, PlaybackProgressService progress, int profileId)
+public sealed class BrowseLibrary(LocalLibraryService files, PlaybackProgressService progress, int profileId,
+    PersonalLibrary? customization = null)
 {
+    public PersonalLibrary Personal { get; } = customization ?? new();
+
     public async Task<IReadOnlyList<LibraryEntry>> LoadProfileAsync(ProfileCatalog catalog,
         SavedLibraryService saved, IReadOnlyList<LibraryTitle> fixtures, CancellationToken ct)
     {

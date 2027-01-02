@@ -1,6 +1,7 @@
 <ContentDialog
     x:Class="Nuvio.Desktop.Settings.SettingsDialog"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:profile="using:Nuvio.Desktop.Settings"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:desktop="using:Nuvio.Desktop"
     xmlns:loc="using:Nuvio.Desktop.Localization"
@@ -87,7 +88,7 @@
             </Grid>
         </DataTemplate>
         <Style x:Key="DestinationAction" TargetType="Button" BasedOn="{StaticResource SubtleAction}">
-            <Setter Property="CornerRadius" Value="{StaticResource MediaCorner}"/>
+            <Setter Property="profile:ProfileChrome.Role" Value="MediaCorner"/>
             <Setter Property="HorizontalAlignment" Value="Stretch"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Setter Property="ContentTemplate" Value="{StaticResource DestinationCaption}"/>
@@ -104,7 +105,7 @@
             </Grid>
         </DataTemplate>
         <Style x:Key="SourceAction" TargetType="Button" BasedOn="{StaticResource WrappedDialogAction}">
-            <Setter Property="CornerRadius" Value="{StaticResource MediaCorner}"/>
+            <Setter Property="profile:ProfileChrome.Role" Value="MediaCorner"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Setter Property="ContentTemplate" Value="{StaticResource SourceCaption}"/>
             <Setter Property="Padding" Value="14,8"/>
@@ -154,18 +155,18 @@
             <Setter Property="Padding" Value="8"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="BorderBrush" Value="{StaticResource FineBorder}"/>
-            <Setter Property="CornerRadius" Value="{StaticResource MediaCorner}"/>
+            <Setter Property="profile:ProfileChrome.Role" Value="MediaCorner"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
         </Style>
         <Style x:Key="IconOption" TargetType="Button" BasedOn="{StaticResource WatchStyleOption}">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderBrush" Value="Transparent"/>
-            <Setter Property="CornerRadius" Value="{StaticResource UtilityOverlayCorner}"/>
+            <Setter Property="profile:ProfileChrome.Role" Value="UtilityOverlayCorner"/>
             <Setter Property="Padding" Value="3,5"/>
             <Setter Property="MinHeight" Value="74"/>
         </Style>
         <Style x:Key="WatchStylePreview" TargetType="Grid">
-            <Setter Property="CornerRadius" Value="{StaticResource UtilityCorner}"/>
+            <Setter Property="profile:ProfileChrome.Role" Value="UtilityCorner"/>
             <Setter Property="Background" Value="{StaticResource PosterSurface}"/>
             <Setter Property="BorderBrush" Value="{StaticResource FineBorder}"/>
             <Setter Property="BorderThickness" Value="1"/>
@@ -180,20 +181,22 @@
         </Style>
     </ContentDialog.Resources>
     <Grid x:Name="Pane" HorizontalAlignment="Center" ColumnDefinitions="Auto,*" RowDefinitions="Auto,*">
-        <Grid x:Name="SettingsHeader" ColumnDefinitions="Auto,*" Margin="12,6,12,16" ColumnSpacing="{StaticResource SpaceS}">
+        <Grid x:Name="SettingsHeader" RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*" Margin="12,6,12,16" ColumnSpacing="{StaticResource SpaceS}">
             <TextBlock x:Name="SettingsTitle" Text="{loc:Label Key=ComposeNavSettings}" Style="{StaticResource DialogHeading}" MaxWidth="228"/>
             <ComboBox x:Name="SectionPicker" Grid.Column="1" Visibility="Collapsed" Style="{StaticResource DialogChoice}"
-                      CornerRadius="{StaticResource SplitPillCorner}"
+                      CornerRadius="{Binding SplitPillCorner, Source={StaticResource ProfileChrome}}"
                       ItemTemplate="{StaticResource SectionCaption}" VerticalAlignment="Center" SelectionChanged="PickSection"
                       AutomationProperties.Name="{loc:Label Key=ComposeNavSettings}" AutomationProperties.AutomationId="SettingsSection"/>
+            <Border x:Name="SmallPreview" Grid.Row="1" Grid.ColumnSpan="2" Margin="0,8,0,0" Visibility="Collapsed"/>
         </Grid>
-        <Grid x:Name="Sidebar" Grid.Row="1" Width="226">
+        <Grid x:Name="Sidebar" Grid.Row="1" Width="226" RowDefinitions="*,Auto">
             <Border x:Name="SectionRail" Style="{StaticResource SplitControlGroup}" VerticalAlignment="Top" Margin="0,0,8,0">
                 <ScrollViewer IsTabStop="False" VerticalScrollBarVisibility="Auto"
                               HorizontalScrollMode="Disabled" HorizontalContentAlignment="Stretch">
                     <StackPanel x:Name="Links" Spacing="{StaticResource SpaceXS}"/>
                 </ScrollViewer>
             </Border>
+            <Border x:Name="WidePreview" Grid.Row="1" Margin="0,8,8,0" Visibility="Collapsed"/>
         </Grid>
         <ScrollViewer x:Name="Preferences" Grid.Column="1" Grid.RowSpan="2" VerticalScrollBarVisibility="Auto"
                       HorizontalScrollMode="Disabled" IsTabStop="False" HorizontalContentAlignment="Stretch">
@@ -218,7 +221,7 @@
                                     MinHeight="{StaticResource CommandHeight}" Padding="{StaticResource WrappedActionPadding}"
                                     HorizontalContentAlignment="Stretch" Click="ToggleThemes" AutomationProperties.AutomationId="ProfileTheme">
                                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource SpaceM}">
-                                    <Border x:Name="ThemeSwatch" Width="16" Height="16" CornerRadius="{StaticResource SplitPillCorner}"/>
+                                    <Border x:Name="ThemeSwatch" Width="16" Height="16" CornerRadius="{Binding SplitPillCorner, Source={StaticResource ProfileChrome}}"/>
                                     <TextBlock x:Name="CurrentTheme" Grid.Column="1" VerticalAlignment="Center" TextWrapping="Wrap"/>
                                     <FontIcon x:Name="ThemeArrow" Grid.Column="2" FontSize="12" Glyph="&#xE70D;"/>
                                 </Grid>
@@ -489,7 +492,7 @@
             </StackPanel>
             <StackPanel x:Name="ProfilePage" Spacing="{StaticResource SpaceM}" Visibility="Collapsed">
                 <TextBlock x:Name="ProfileSection" Style="{StaticResource GroupTitle}" Text="{loc:Label Key=SettingsProfile}"/>
-                <Grid x:Name="ProfileSummary" MinHeight="108" CornerRadius="{StaticResource MediaCorner}"
+                <Grid x:Name="ProfileSummary" MinHeight="108" CornerRadius="{Binding MediaCorner, Source={StaticResource ProfileChrome}}"
                       BorderThickness="1" BorderBrush="{StaticResource FineBorder}">
                     <ContentControl x:Name="ProfileScene" Style="{StaticResource WelcomeScene}">
                         <ContentControl.Background>
@@ -582,7 +585,7 @@
                             </Grid>
                             <Border x:Name="TransferDivider" Style="{StaticResource DividerLine}" Margin="16,0"/>
                             <Button x:Name="ResetButton" Style="{StaticResource SubtleAction}" HorizontalAlignment="Stretch"
-                                    HorizontalContentAlignment="Stretch" Padding="16,14" CornerRadius="{StaticResource MediaCorner}"
+                                    HorizontalContentAlignment="Stretch" Padding="16,14" CornerRadius="{Binding MediaCorner, Source={StaticResource ProfileChrome}}"
                                     Content="{loc:Label Key=SettingsRestoreDefaults}" ContentTemplate="{StaticResource ResetCaption}"
                                     Click="Reset" AutomationProperties.AutomationId="SettingsReset"/>
                         </StackPanel>
@@ -593,7 +596,7 @@
             <StackPanel x:Name="DevicePage" Spacing="{StaticResource SpaceM}" Visibility="Collapsed">
                 <TextBlock x:Name="DeviceSection" Style="{StaticResource GroupTitle}" Text="{loc:Label Key=WindowsDevice}"/>
                 <StackPanel x:Name="IconPanel" Spacing="10">
-                    <Grid x:Name="DeviceBanner" MinHeight="120" CornerRadius="{StaticResource MediaCorner}"
+                    <Grid x:Name="DeviceBanner" MinHeight="120" CornerRadius="{Binding MediaCorner, Source={StaticResource ProfileChrome}}"
                           BorderBrush="{StaticResource FineBorder}" BorderThickness="1">
                         <ContentControl x:Name="DeviceScene" Style="{StaticResource WelcomeScene}">
                             <ContentControl.Background>
@@ -635,7 +638,7 @@
                                         <Border Background="#2887CC" Margin="0,13,0,2" CornerRadius="0,0,2,2"/>
                                         <Border Background="#103E6D" Margin="8,13,8,7" CornerRadius="0,0,1,1"/>
                                     </Grid>
-                                    <Grid Width="40" Height="40" Margin="-5,0,0,0" CornerRadius="{StaticResource UtilityOverlayCorner}"
+                                    <Grid Width="40" Height="40" Margin="-5,0,0,0" CornerRadius="{Binding UtilityOverlayCorner, Source={StaticResource ProfileChrome}}"
                                           Background="{StaticResource FieldSurface}">
                                         <Image x:Name="TaskbarIcon" Width="26" Height="26" Margin="0,0,0,2"
                                                AutomationProperties.AccessibilityView="Raw"/>
@@ -646,7 +649,7 @@
                             </Border>
                         </Grid>
                     </Grid>
-                    <Border Style="{StaticResource SurfaceCard}" Padding="5" CornerRadius="{StaticResource MediaCorner}">
+                    <Border Style="{StaticResource SurfaceCard}" Padding="5" CornerRadius="{Binding MediaCorner, Source={StaticResource ProfileChrome}}">
                         <Grid x:Name="IconCards" ColumnSpacing="3" RowSpacing="3" AutomationProperties.AutomationId="WindowsIcon"
                               AutomationProperties.LabeledBy="{Binding ElementName=IconLabel}"/>
                     </Border>
@@ -740,7 +743,7 @@
                             <FontIcon Glyph="&#xE711;" Style="{StaticResource SectionIcon}" FontSize="14"/>
                         </Button>
                     </Grid>
-                    <Border Style="{StaticResource SurfaceCard}" Padding="14" CornerRadius="{StaticResource UtilityOverlayCorner}">
+                    <Border Style="{StaticResource SurfaceCard}" Padding="14" CornerRadius="{Binding UtilityOverlayCorner, Source={StaticResource ProfileChrome}}">
                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpaceM}">
                             <Image x:Name="PendingIcon" Width="42" Height="42"
                                    FlowDirection="LeftToRight" AutomationProperties.AccessibilityView="Raw"/>

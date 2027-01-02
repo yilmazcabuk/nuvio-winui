@@ -36,6 +36,7 @@ public sealed partial class SettingsDialog
         try
         {
             await ResizeWindow(1070);
+            await CheckAppearanceAsync();
             await CheckDialog(false, dismissOutside: true);
             Check(profile.Settings.Current == new ProfileSettings() && savedIcon == WindowIcon.Original, "Outside click abandons the Settings draft");
             await CheckCommitAsync();
@@ -323,6 +324,48 @@ public sealed partial class SettingsDialog
             }
         }
 
+        async Task CheckAppearanceAsync()
+        {
+            var sample = new Border { Style = DesignMetrics.Style("SplitControlGroup") };
+            var view = new Grid { Children = { sample } };
+            var viewport = new ProfileViewport { Children = { view }, Width = 500, Height = 360 };
+            host.Children.Add(viewport);
+            try
+            {
+                var options = new AppearanceCustomization
+                {
+                    CustomAccent = 0x5FA8D3, Accent = AccentSource.Custom, DynamicAccent = false,
+                    Corners = CornerStyle.Slight, Scale = 125, Background = BackgroundStyle.Gradient,
+                    NavigationOpacity = 42, MenuOpacity = 65, PlayerOpacity = 40,
+                    SurfaceColor = 0x1D2839, BorderColor = 0x3F4353, BaseColor = 0x080A0F
+                };
+                var draft = new ProfileSettings { Appearance = options };
+                ProfileAppearance.Apply(draft);
+                viewport.ApplyScale(options.Scale);
+                ProfileAppearance.SetArtworkAccent(0xFF0000);
+                await Task.Delay(100);
+                Check(Math.Abs(view.ActualWidth - 400) < 1 && Math.Abs(view.ActualHeight - 288) < 1,
+                    "The profile scale reflows content into a smaller effective viewport");
+                if (!ProfileAppearance.Contrast.HighContrast)
+                {
+                    Check(sample.CornerRadius.TopLeft == 5 && ((Microsoft.UI.Xaml.Media.SolidColorBrush)
+                        App.Current.Resources["CinematicAccent"]).Color.Equals(ProfileAppearance.ColorOf(options.CustomAccent)),
+                        "Existing components follow custom corners and respect a fixed accent over artwork");
+                    Check(((Microsoft.UI.Xaml.Media.SolidColorBrush)App.Current.Resources["MenuSurface"]).Color.A == 166 &&
+                        Math.Abs(((Microsoft.UI.Xaml.Media.AcrylicBrush)App.Current.Resources["PlayerGroupGlass"]).TintOpacity - .4) < .001,
+                        "Player and menu opacity are independent");
+                    ProfileAppearance.Apply(draft with { Appearance = options with { Corners = CornerStyle.Sharp } });
+                    await Task.Delay(50);
+                    Check(sample.CornerRadius.TopLeft == 0, "Existing controls update their shape without recreating a view");
+                }
+            }
+            finally
+            {
+                ProfileAppearance.Reset();
+                host.Children.Remove(viewport);
+            }
+        }
+
         async Task CheckDialog(bool apply, bool dismissOutside = false)
         {
             var shortcuts = new List<WindowIcon>();
@@ -358,6 +401,26 @@ public sealed partial class SettingsDialog
                         ReferenceEquals(activePage.Background, App.Current.Resources["Accent"]) &&
                         ReferenceEquals(activePage.Foreground, App.Current.Resources["AccentForeground"]),
                         "The Settings rail encloses the section buttons and highlights the current page in the profile accent");
+                    var beforePresets = dialog.Draft();
+                    var television = dialog.presetButtons.Children.OfType<Button>()
+                        .Single(item => AutomationProperties.GetAutomationId(item) == "PresetTV");
+                    Invoke(television);
+                    await Task.Delay(100);
+                    Check(dialog.Draft() == InterfacePreset.Apply(InterfaceStyle.TV, beforePresets) &&
+                        dialog.WidePreview.Child == dialog.livePreview && profile.Settings.Current == beforePresets,
+                        "TV mode previews a larger layout and controls without publishing the draft");
+                    var presetEditor = dialog.presetPanel.Children.OfType<Expander>().Single();
+                    presetEditor.IsExpanded = true;
+                    await Task.Delay(150);
+                    dialog.presetName.Text = "Living room";
+                    for (var i = 0; i < 20 && !dialog.savePreset.IsEnabled; i++) await Task.Delay(25);
+                    Invoke(dialog.savePreset);
+                    await Task.Delay(100);
+                    Check(dialog.Draft().Presets.Items.Single().Name == "Living room",
+                        "A named preset captures all four panels");
+                    presetEditor.IsExpanded = false;
+                    dialog.Populate(beforePresets);
+                    Check(dialog.Draft() == beforePresets, "Restoring an earlier draft clears an unsaved preset");
                     Invoke(dialog.ThemePicker);
                     await Task.Delay(200);
                     Check(dialog.ThemeCards.Visibility == Visibility.Visible && dialog.ThemeCards.Children.Count == 12 &&

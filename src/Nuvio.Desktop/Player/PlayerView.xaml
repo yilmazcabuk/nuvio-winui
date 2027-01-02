@@ -9,7 +9,7 @@
     PreviewKeyUp="ReleaseShortcut" LosingFocus="FocusChanged" XYFocusKeyboardNavigation="Enabled">
     <UserControl.Resources>
         <Style x:Key="HeaderButton" TargetType="Button" BasedOn="{StaticResource PlayerButton}">
-            <Setter Property="Background" Value="{StaticResource CinematicSurface}"/>
+            <Setter Property="Background" Value="{StaticResource PlayerGlass}"/>
             <Setter Property="BorderBrush" Value="{StaticResource CinematicStroke}"/>
             <Setter Property="BorderThickness" Value="1"/>
         </Style>
@@ -196,8 +196,8 @@
                         <TextBlock x:Name="ClockText" Typography.NumeralAlignment="Tabular"/>
                     </Button>
                 </Grid>
-                <Grid Grid.Row="1" ColumnDefinitions="*,Auto,*">
-                    <Border x:Name="VolumeGroup" Style="{StaticResource SplitControlGroup}" HorizontalAlignment="Left">
+                <Grid x:Name="TransportBar" Grid.Row="1" ColumnDefinitions="*,Auto,*">
+                    <Border x:Name="VolumeGroup" Style="{StaticResource SplitControlGroup}" Background="{StaticResource PlayerGroupGlass}" HorizontalAlignment="Left">
                         <StackPanel Orientation="Horizontal" Spacing="4">
                             <Button x:Name="Mute" Style="{StaticResource PlayerButton}" Click="ToggleMute"
                                     ToolTipService.ToolTip="{loc:Label Key=WindowsMuteUnmute, Shortcut=M}" AutomationProperties.Name="{loc:Label Key=ComposePlayerMute}">
@@ -242,9 +242,9 @@
                             </Grid>
                         </StackPanel>
                     </Border>
-                    <Border x:Name="TransportGroup" Grid.Column="1" Style="{StaticResource SplitControlGroup}" Padding="12,6">
+                    <Border x:Name="TransportGroup" Grid.Column="1" Style="{StaticResource SplitControlGroup}" Background="{StaticResource PlayerGroupGlass}" Padding="12,6">
                         <StackPanel x:Name="Transport" FlowDirection="LeftToRight" Orientation="Horizontal" Spacing="10">
-                            <Button x:Name="Rewind" Style="{StaticResource PlayerButton}" Click="GoBackTen"
+                            <Button x:Name="Rewind" Style="{StaticResource PlayerButton}" Click="JumpBackward"
                                     ToolTipService.ToolTip="{loc:Label Key=ComposePlayerSeekBack10, Shortcut=J}" AutomationProperties.Name="{loc:Label Key=ComposePlayerSeekBack10}">
                                 <Viewbox Width="24" Height="24">
                                     <Canvas Width="24" Height="24">
@@ -270,7 +270,7 @@
                                     </Viewbox>
                                 </Grid>
                             </Button>
-                            <Button x:Name="Forward" Style="{StaticResource PlayerButton}" Click="GoForwardTen"
+                            <Button x:Name="Forward" Style="{StaticResource PlayerButton}" Click="JumpForward"
                                     ToolTipService.ToolTip="{loc:Label Key=ComposePlayerSeekForward10, Shortcut=L}" AutomationProperties.Name="{loc:Label Key=ComposePlayerSeekForward10}">
                                 <Viewbox Width="24" Height="24">
                                     <Canvas Width="24" Height="24">
@@ -282,7 +282,7 @@
                             </Button>
                         </StackPanel>
                     </Border>
-                    <Border x:Name="ToolsGroup" Grid.Column="2" Style="{StaticResource SplitControlGroup}" HorizontalAlignment="Right">
+                    <Border x:Name="ToolsGroup" Grid.Column="2" Style="{StaticResource SplitControlGroup}" Background="{StaticResource PlayerGroupGlass}" HorizontalAlignment="Right">
                         <StackPanel x:Name="Tools" Orientation="Horizontal" Spacing="2">
                             <Button x:Name="Next" FlowDirection="LeftToRight" Style="{StaticResource PlayerButton}" Click="PlayNext" Visibility="Collapsed"
                                     ToolTipService.ToolTip="{loc:Label Key=PlayerNextEpisode}" AutomationProperties.Name="{loc:Label Key=PlayerNextEpisode}">
@@ -453,7 +453,7 @@
                         Click="ShowSources" AutomationProperties.AutomationId="PlayerStallSources"/>
             </StackPanel>
         </StackPanel>
-        <Border x:Name="MessagePanel" Style="{StaticResource SplitControlGroup}" HorizontalAlignment="Center" MaxWidth="540"
+        <Border x:Name="MessagePanel" Style="{StaticResource SplitControlGroup}" Background="{StaticResource PlayerGroupGlass}" HorizontalAlignment="Center" MaxWidth="540"
                 Padding="22,14" Visibility="Collapsed" IsHitTestVisible="False">
             <TextBlock x:Name="Message" FontFamily="{StaticResource StrongFace}" TextWrapping="Wrap"
                        FontSize="18" TextAlignment="Center" AutomationProperties.LiveSetting="Polite"/>

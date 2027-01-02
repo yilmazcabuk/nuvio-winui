@@ -42,9 +42,9 @@ public sealed partial class HomeView
     private void UpdateTitleArtwork()
     {
         // Artwork cannot follow the user's contrast colors. Show the accessible text title instead.
-        var contrast = ProfileAppearance.Contrast.HighContrast;
-        TitleArtwork.Visibility = contrast ? Visibility.Collapsed : Visibility.Visible;
-        TextHeading.Visibility = contrast || TitleArtwork.Height == 0 ? Visibility.Visible : Visibility.Collapsed;
+        var textOnly = ProfileAppearance.Contrast.HighContrast || !model.Settings.Current.Home.UseLogos;
+        TitleArtwork.Visibility = textOnly ? Visibility.Collapsed : Visibility.Visible;
+        TextHeading.Visibility = textOnly || TitleArtwork.Height == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void ClearSearches(object sender, RoutedEventArgs args) => UpdateSearches(null);

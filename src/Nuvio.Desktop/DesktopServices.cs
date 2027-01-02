@@ -160,7 +160,9 @@ internal sealed class DesktopServices : IDisposable
             new HistorySyncService(history, slot, remote), new ProfileProviders(remote));
         var prompt = new ResumePrompt(new JsonResumePromptStore(directory), slot);
         var wiki = new WikidataFilmography();
-        return new(new BrowseLibrary(files, progress, slot), catalog, saved, settings, sync, new(catalog, clock), prompt,
+        var personal = new PersonalLibrary(new ProtectedProfileSnapshot<Nuvio.Domain.Library.LibraryPersonalization>(
+            directory, "personalLibrary", DpapiProtector.Protect, DpapiProtector.Unprotect));
+        return new(new BrowseLibrary(files, progress, slot, personal), catalog, saved, settings, sync, new(catalog, clock), prompt,
             TransferServices.Create(directory, slot, DpapiProtector.Protect, DpapiProtector.Unprotect),
             new DetailService(catalog, new MetadataProvider(addons),
                 new ProtectedMetadataStore(directory, DpapiProtector.Protect, DpapiProtector.Unprotect), clock, Random.Shared,

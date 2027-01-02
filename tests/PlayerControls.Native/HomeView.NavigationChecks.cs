@@ -296,6 +296,56 @@ public sealed partial class HomeView
             await Settle();
             Check(host.Tabs.Orientation == Orientation.Horizontal && MarkerAligned() && ClearOfCommands(),
                 "A short window falls back to the row without losing the current selection");
+
+            host.Height = 680;
+            var original = model.Settings.Current;
+            var home = new HomeCustomization
+            {
+                Navigation = "Library,Downloads,Discover,Home,Collections,Calendar",
+                StartupPage = StartupPage.LastTab, ExpandSidebar = true, BannerHeight = 0,
+                Rows = "saved,-recent,unwatched", UseLogos = false, ShowRuntime = false, Shortcuts = "Library=L"
+            };
+            await model.Settings.SaveAsync(original with { Home = home });
+            await model.Settings.SetLastTabAsync("Discover");
+            model.ShowLocalFixture();
+            host.OpenStartupPage();
+            await Settle();
+            Check(host.active == host.SearchTab && host.Tabs.Children[0] == host.LibraryTab &&
+                host.visibleTabs.Length == 6 && MarkerAligned(), "Custom sidebar order restores Discover by identity");
+            host.ExpandRail(true);
+            await Settle();
+            Check(host.Navigation.ActualWidth > SidebarWidth && host.HomeLabel.Visibility == Visibility.Visible &&
+                host.railInset == SidebarWidth && MarkerAligned(), "Hover expands labels without shifting content");
+            host.ExpandRail(false);
+            await Invoke(host.HomeTab);
+            Check(host.Hero.Visibility == Visibility.Collapsed && host.Artwork.Visibility == Visibility.Collapsed &&
+                host.Shelves.Children[0] == host.SavedSection && !host.Shelves.Children.Contains(host.RecentSection) &&
+                host.rowHosts.ContainsKey("unwatched") && model.Settings.LastTab == "Home",
+                "Home can start with the library, hide Continue Watching and pin unwatched titles");
+            host.Width = 376;
+            await Settle();
+            Check(host.visibleTabs.Contains(host.overflow) && host.overflow.Flyout is MenuFlyout { Items.Count: 3 } &&
+                MarkerAligned(), "Compact navigation keeps pinned shortcuts in an overflow menu");
+            host.Width = 1268;
+            await model.Settings.SaveAsync(original with { DesktopNavigation = DesktopNavigationLayout.TopBar,
+                Home = home with { Navigation = "Discover,Library,Home", NavigationStyle = NavigationStyle.Text,
+                    BannerHeight = 100, Rows = "" } });
+            model.ApplySettings();
+            await Settle();
+            Check(host.HomeIcon.Visibility == Visibility.Collapsed && host.HomeLabel.Visibility == Visibility.Visible &&
+                host.TitleArtwork.Visibility == Visibility.Collapsed && host.Hero.ActualHeight >= host.Front.ActualHeight &&
+                !model.Featured!.Metadata.Contains("02:30", StringComparison.Ordinal) && MarkerAligned(),
+                "Text-only tabs, plain titles and hidden runtime apply to a full-height banner");
+            query.Focus(FocusState.Keyboard);
+            await Settle();
+            Check(!host.InvokeNavigationShortcut("Library") && host.active == host.HomeTab,
+                "The search editor retains Ctrl shortcuts while typing");
+            host.HomeTab.Focus(FocusState.Keyboard);
+            await Settle();
+            Check(host.KeyboardAccelerators.Single().Key == global::Windows.System.VirtualKey.L &&
+                host.InvokeNavigationShortcut("Library") && host.active == host.LibraryTab,
+                "A custom Ctrl shortcut selects its tab by identity");
+            await host.CheckHomeEditorAsync((Grid)window.Content, Check);
         }
         finally
         {
@@ -408,7 +458,8 @@ public sealed partial class HomeView
             var more = (Button)host.LibraryTools.FindName("More");
             await Invoke(more);
             var menu = (MenuFlyout)more.Flyout;
-            var sources = menu.Items.OfType<MenuFlyoutSubItem>().Single();
+            var sources = menu.Items.OfType<MenuFlyoutSubItem>()
+                .Single(item => item.Text == UiStrings.Current[LabelKey.ComposePlayerSources]);
             var expected = new[] { LabelKey.ComposeSettingsPageAddons, LabelKey.ComposeSettingsPagePlugins,
                 LabelKey.ComposeSettingsPageMediaServers, LabelKey.SettingsDebridCloudLibrary };
             Check(sources.Text == UiStrings.Current[LabelKey.ComposePlayerSources] &&

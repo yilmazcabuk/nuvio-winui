@@ -1,4 +1,5 @@
 using Nuvio.Domain.Accounts;
+using Nuvio.Domain.Library;
 using Nuvio.Domain.Settings;
 using Nuvio.Domain.Streams;
 
@@ -138,6 +139,22 @@ public static class LibraryQuery
             (kind == null || entry.Title.CatalogType() == kind) &&
             (genre == null || entry.Title.Genres.Contains(genre, StringComparer.OrdinalIgnoreCase)) &&
             (text.Length == 0 || Matches(entry, text)));
+    }
+
+    public static IEnumerable<LibraryEntry> SavedView(IReadOnlyList<LibraryEntry> entries, SavedLibraryView view)
+    {
+        var saved = Saved(entries, new ProfileSettings(Sort: view.Sort, Filter: view.Filter));
+        return FilterYears(FilterSaved(saved, "", view.Kind, view.Genre), view.FromYear, view.ThroughYear);
+    }
+
+    public static IEnumerable<LibraryEntry> FilterYears(IEnumerable<LibraryEntry> entries, int? from, int? through)
+    {
+        if (from == null && through == null) return entries;
+        // Series metadata can be a range. Match the premiere year, never unknown dates.
+        return entries.Where(entry => entry.Title.ReleaseInfo?.TrimStart() is { Length: >= 4 } release &&
+            int.TryParse(release.AsSpan(0, 4), System.Globalization.NumberStyles.None,
+                System.Globalization.CultureInfo.InvariantCulture, out var year) &&
+            year >= (from ?? 1000) && year <= (through ?? 9999));
     }
 
     /// <summary>Prefer exact titles across sources. Preserve library state when the same title is returned twice.</summary>

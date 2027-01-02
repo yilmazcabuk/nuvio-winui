@@ -67,6 +67,11 @@ public sealed partial class SettingsDialog
         FilterCard(PlaybackSection, PlaybackCard);
         LanguageHint.Visibility = LanguageChoicesGrid.Visibility;
 
+        FilterPanel(AppearanceSection, presetPanel, "interface presets cinema minimal information rich TV desktop OLED");
+        FilterPanel(AppearanceSection, themeEditor, "custom accent color colour theme editor background gradient acrylic mica solid Windows dynamic artwork scale interface corners radius border cards surfaces transparency navigation player controls menu opacity");
+        FilterPanel(AppearanceSection, posterPanel, "library posters size style width hover effect progress indicator shape badges ratings resolution watched episodes");
+        FilterPanel(HomeSection, HomePanel, "edit home rows catalogues genres collections downloads unwatched banner height source logo metadata ratings year runtime synopsis trailer previews delay navigation icons text tabs sidebar startup last tab calendar party keyboard shortcuts");
+        FilterPanel(PlaybackSection, player, "player controls layout timing auto hide seek jumps intervals hold speed shortcuts keyboard timeline thickness thumbnail chapters intro skip next episode countdown caption subtitle presets");
         var showSources = !PreviewingChanges && FilterRows(ConnectionsSection, SourceActions.Children, SourcesSection.Text);
         SourceGroup.Visibility = SourceActions.Visibility = Show(showSources);
         var service = !PreviewingChanges && Tracker.Child is Tracking.TrackingPanel panel
@@ -125,6 +130,9 @@ public sealed partial class SettingsDialog
         foreach (var page in pages)
             page.Link.Visibility = Show(searchTargets.ContainsKey(page.Heading.Name));
         ArrangeGroups();
+        // The exact Windows group takes priority over the optional Windows accent.
+        if (preferred == null && SearchText.Trim().Equals("Windows", StringComparison.OrdinalIgnoreCase))
+            preferred = pages.First(page => page.Body == DevicePage).Link;
         RefreshSections(preferred);
         NoResults.Text = ITitleBarSearch.NoResults;
         var empty = filtering && sectionLinks.Length == 0;
@@ -161,6 +169,12 @@ public sealed partial class SettingsDialog
             };
             searchTargets.TryAdd(DeviceSection.Name, match ?? link);
             return match;
+        }
+
+        void FilterPanel(TextBlock section, FrameworkElement panel, string keywords)
+        {
+            panel.Visibility = Show(Matches($"{section.Text} {keywords}"));
+            if (panel.Visibility == Visibility.Visible) searchTargets.TryAdd(section.Name, panel);
         }
 
         void FilterChoices(TextBlock section, TextBlock title, Grid choices, string hint = "")

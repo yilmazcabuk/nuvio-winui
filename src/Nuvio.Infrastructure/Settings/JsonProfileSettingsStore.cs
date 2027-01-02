@@ -10,12 +10,13 @@ namespace Nuvio.Infrastructure.Settings;
 public sealed class JsonProfileSettingsStore(string profileDirectory) : IProfileSettingsStore
 {
     private const int Version = 1;
-    private const int MaxPortableBytes = 16 * 1024;
+    private const int MaxPortableBytes = 512 * 1024;
     // Local hidden and pending episode keys can each contain 300 escaped provider IDs.
     private const int MaxLocalBytes = 4 * 1024 * 1024;
     private const string PortableFormat = "nuvio-winui.preferences";
     private sealed record Document(int Version, JsonObject Settings, string? Format = null,
-        PreferenceFields? Pending = null, IReadOnlyList<string>? LocalSearches = null, NextUpVisibility? NextUp = null)
+        PreferenceFields? Pending = null, IReadOnlyList<string>? LocalSearches = null, NextUpVisibility? NextUp = null,
+        string? LastTab = null)
     {
         [JsonExtensionData] public Dictionary<string, JsonElement>? Other { get; init; }
     }
@@ -28,16 +29,7 @@ public sealed class JsonProfileSettingsStore(string profileDirectory) : IProfile
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
         Converters =
         {
-            new JsonStringEnumConverter<LibrarySort>(allowIntegerValues: false),
-            new JsonStringEnumConverter<PreferenceFields>(allowIntegerValues: false),
-            new JsonStringEnumConverter<DesktopNavigationLayout>(allowIntegerValues: false),
-            new JsonStringEnumConverter<HomeLayout>(allowIntegerValues: false),
-            new JsonStringEnumConverter<DetailsLayout>(allowIntegerValues: false),
-            new JsonStringEnumConverter<ProfileTheme>(allowIntegerValues: false),
-            new JsonStringEnumConverter<ContinueWatchingStyle>(allowIntegerValues: false),
-            new JsonStringEnumConverter<ContinueWatchingOrder>(allowIntegerValues: false),
-            new JsonStringEnumConverter<ContinueWatchingAction>(allowIntegerValues: false),
-            new JsonStringEnumConverter<LibraryFilter>(allowIntegerValues: false)
+            new JsonStringEnumConverter(allowIntegerValues: false)
         }
     };
 
@@ -63,6 +55,7 @@ public sealed class JsonProfileSettingsStore(string profileDirectory) : IProfile
             }
             return ProfileSettingsState.Restore(value, pending) with
             {
+                LastTab = document.LastTab is "Discover" or "Library" ? document.LastTab : "Home",
                 LocalSearches = SearchHistory.Normalize(document.LocalSearches ?? []),
                 NextUp = document.NextUp ?? NextUpVisibility.Empty
             };
@@ -81,6 +74,7 @@ public sealed class JsonProfileSettingsStore(string profileDirectory) : IProfile
             foreach (var (name, data) in original.Settings)
                 if (!fields.ContainsKey(name)) fields[name] = data?.DeepClone();
         var document = new Document(Version, fields, Pending: value.Pending,
+            LastTab: value.LastTab == "Home" ? null : value.LastTab,
             LocalSearches: value.LocalSearches.Count == 0 ? null : value.LocalSearches,
             NextUp: value.NextUp is { Hidden.Count: 0, Pending.Count: 0 } ? null : value.NextUp) { Other = original?.Other };
         await PublishAsync(path, document, ct).ConfigureAwait(false);
@@ -118,6 +112,11 @@ public sealed class JsonProfileSettingsStore(string profileDirectory) : IProfile
     // Explicit allowlist, independent of future additions to the on-disk profile.
     internal static JsonObject PortableFields(ProfileSettings value) => new()
     {
+        [nameof(value.Appearance)] = JsonSerializer.SerializeToNode(value.Appearance, Json),
+        [nameof(value.Home)] = JsonSerializer.SerializeToNode(value.Home, Json),
+        [nameof(value.Library)] = JsonSerializer.SerializeToNode(value.Library, Json),
+        [nameof(value.Player)] = JsonSerializer.SerializeToNode(value.Player, Json),
+        [nameof(value.Presets)] = JsonSerializer.SerializeToNode(value.Presets, Json),
         [nameof(value.RotateFeatured)] = value.RotateFeatured,
         [nameof(value.RotationSeconds)] = value.RotationSeconds,
         [nameof(value.ShowContinueWatching)] = value.ShowContinueWatching,

@@ -8,6 +8,7 @@ using Microsoft.UI.Xaml.Media.Animation;
 using Nuvio.Application.Localization;
 using Nuvio.Application.Player;
 using Nuvio.Application.Player.Controls;
+using Nuvio.Domain.Settings;
 using global::Windows.UI.ViewManagement;
 
 namespace Nuvio.Desktop.Player;
@@ -112,7 +113,14 @@ public sealed partial class PlayerView
             FocusManager.GetFocusedElement(XamlRoot) is Control { FocusState: FocusState.Keyboard } control &&
             control != this && !PartyHasFocus();
         bool inSegment = TransportAllowed && state.CanSeek && _skip != null && state.Position >= _skip.Start && state.Position < _skip.End;
-        _overlay.Update(now, !state.IsPaused, pinned, inSegment && !loading, !loading && GuideLabel.Text.Length > 0);
+        bool offerIntro = _custom.Intro != IntroMode.Disabled && inSegment && !loading;
+        if (offerIntro && _custom.Intro == IntroMode.Automatic && party?.Snapshot == null && !_skippedIntro &&
+            !_scrubbing && !_awaitingSeek && _seekAt == 0 && !state.IsPaused && !MenuOpen && _skip!.End <= state.Duration)
+        {
+            _skippedIntro = true;
+            SeekTo(_skip.End.TotalSeconds);
+        }
+        _overlay.Update(now, !state.IsPaused, pinned, offerIntro && !_skippedIntro, !loading && GuideLabel.Text.Length > 0);
         ApplyChrome();
         Show(PauseInfo, !loading && _overlay.ShowPauseInfo && !_compact && _subtitleMenu == null);
         Show(Guide, _overlay.ShowGuide && !_compact && !MenuOpen);
@@ -207,8 +215,8 @@ public sealed partial class PlayerView
         Show(RecoveryBack, !hasCaption);
         Identity.Margin = new Thickness(hasCaption ? 0 : 14, 0, 14, 0);
         Show(LockPlayer, _compact);
-        Show(PictureInPicture, _window != null);
-        Show(External, _external != null && width >= 400);
+        Show(PictureInPicture, _window != null && VisibleTool(PlayerTool.PictureInPicture));
+        Show(External, _external != null && width >= 400 && VisibleTool(PlayerTool.External));
         ArrangePartyBar();
 
         bool narrow = width < 540 || layout.Short;
@@ -218,7 +226,7 @@ public sealed partial class PlayerView
         Show(Clock, width >= 280);
         Show(Elapsed, width >= 210);
         FitTransport(width - 2 * layout.Side, layout.Button, narrow);
-        if (SeekBubble.Visibility == Visibility.Visible && (width < 230 || PlayerStage.ActualHeight < 320))
+        if (SeekBubble.Visibility == Visibility.Visible && (SeekTrack.ActualWidth < PreviewFrame.Width + 24 || PlayerStage.ActualHeight < 320))
             ResetThumbnail();
         PositionCaptions();
     }
@@ -238,33 +246,38 @@ public sealed partial class PlayerView
         TransportGroup.CornerRadius = new(PlayPause.Height / 2 + TransportGroup.Padding.Top + TransportGroup.BorderThickness.Top);
         VolumeGroup.CornerRadius = ToolsGroup.CornerRadius = new(button / 2 + ToolsGroup.Padding.Top + ToolsGroup.BorderThickness.Top);
         Tools.Spacing = narrow ? 0 : 2;
-        bool jumps = width >= 230;
-        Show(Rewind, jumps);
-        Show(Forward, jumps);
+        bool rewind = width >= 230 && VisibleTool(PlayerTool.Rewind);
+        bool forward = width >= 230 && VisibleTool(PlayerTool.Forward);
+        Show(Rewind, rewind);
+        Show(Forward, forward);
         double center = PlayPause.Width + 2 * (TransportGroup.Padding.Left + TransportGroup.BorderThickness.Left);
-        if (jumps) center += 2 * (button + Transport.Spacing);
+        if (rewind) center += button + Transport.Spacing;
+        if (forward) center += button + Transport.Spacing;
         double side = (width - center) / 2 - (narrow ? 3 : 12);
         double inside = side - 2 * (ToolsGroup.Padding.Left + ToolsGroup.BorderThickness.Left);
-        Show(VolumeTrack, width >= 640 && inside >= button + VolumeTrack.Width + VolumeTrack.Margin.Right + 4);
-        Show(VolumeGroup, inside >= button);
+        Show(VolumeTrack, VisibleTool(PlayerTool.Volume) && width >= 640 && inside >= button + VolumeTrack.Width + VolumeTrack.Margin.Right + 4);
+        Show(VolumeGroup, VisibleTool(PlayerTool.Volume) && inside >= button);
 
         // Reserve Settings and keep the tools compact even on a very wide display.
         int capacity = (int)Math.Floor((inside + Tools.Spacing) / (button + Tools.Spacing));
         int slots = Math.Min(capacity, width >= 1200 ? 6 : 5) - 1;
-        Offer(Fullscreen, true);
-        Offer(Subtitles, _controls != null);
-        Offer(Next, _canPlayNext);
         Next.IsEnabled = CanPlayNext;
-        Offer(Chapters, _chapters.Count > 0);
-        Offer(Audio, _controls != null && width >= 1060);
-        Offer(Sources, _changeSource != null && width >= 1200);
-        Offer(Speed, _controls != null && width >= 1320);
-        Offer(Resize, width >= 1500);
-
-        void Offer(Button item, bool available)
+        bool customOrder = _custom.ToolOrder != PlayerCustomization.DefaultOrder;
+        foreach (var tool in _priority)
         {
-            bool visible = available && slots > 0;
-            Show(item, visible);
+            bool available = tool switch
+            {
+                PlayerTool.Next => _canPlayNext,
+                PlayerTool.Chapters => _chapters.Count > 0,
+                PlayerTool.Audio => _controls != null && (customOrder || width >= 1060),
+                PlayerTool.Subtitles => _controls != null,
+                PlayerTool.Sources => _changeSource != null && (customOrder || width >= 1200),
+                PlayerTool.Speed => _controls != null && (customOrder || width >= 1320),
+                PlayerTool.Resize => customOrder || width >= 1500,
+                _ => true
+            };
+            bool visible = available && slots > 0 && VisibleTool(tool);
+            Show(ToolButton(tool), visible);
             if (visible) slots--;
         }
     }
@@ -278,7 +291,7 @@ public sealed partial class PlayerView
         if (!_compact && _locked) UnlockControls();
         var label = UiStrings.Current[_compact ? LabelKey.WindowsExitPip : LabelKey.ComposePlayerPictureInPicture];
         AutomationProperties.SetName(PictureInPicture, label);
-        ToolTipService.SetToolTip(PictureInPicture, _compact ? $"{label} (P, Esc)" : $"{label} (P)");
+        ShortcutTip(PictureInPicture, label, _custom.Shortcuts.PictureInPicture, _compact);
         ArrangeControls();
     }
 

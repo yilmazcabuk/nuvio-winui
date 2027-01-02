@@ -1,12 +1,17 @@
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:profile="using:Nuvio.Desktop.Settings">
+    <profile:ProfileChrome x:Key="ProfileChrome"/>
     <FontFamily x:Key="BodyFace">ms-appx:///Assets/Fonts/jetbrains_sans_regular.ttf#JetBrains Sans</FontFamily>
     <FontFamily x:Key="StrongFace">ms-appx:///Assets/Fonts/jetbrains_sans_semibold.ttf#JetBrains Sans</FontFamily>
     <FontFamily x:Key="DisplayFace">ms-appx:///Assets/Fonts/jetbrains_sans_bold.ttf#JetBrains Sans</FontFamily>
 
     <!-- Live semantic brushes. ProfileAppearance mutates these instances, including in contrast themes. -->
     <SolidColorBrush x:Key="Surface" Color="#0C0D11"/>
+    <SolidColorBrush x:Key="MenuSurface" Color="#1A1B20"/>
+    <SolidColorBrush x:Key="PlayerGlass" Color="#C5181A20"/>
+    <AcrylicBrush x:Key="PlayerGroupGlass" TintColor="#15171C" TintOpacity=".64" TintLuminosityOpacity=".78" FallbackColor="#F21A1B20"/>
     <SolidColorBrush x:Key="ElevatedSurface" Color="#1A1B20"/>
     <SolidColorBrush x:Key="PosterSurface" Color="#26282F"/>
     <Color x:Key="DefaultAccent">#FFFFFF</Color>

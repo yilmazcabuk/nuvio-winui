@@ -36,6 +36,12 @@ public sealed partial class HomeView
 
     private void ResultsLoaded(object sender, RoutedEventArgs args) => SizeLibraryItems();
 
+    internal void ClearViewSearch()
+    {
+        Search("");
+        SearchContextChanged?.Invoke();
+    }
+
     private void PreviewSizeChanged(object sender, SizeChangedEventArgs args) => SizeLibraryItems();
 
     private void SizeLibraryItems()
@@ -43,9 +49,9 @@ public sealed partial class HomeView
         if (active == HomeTab) return;
         if (showingCompactResults != CompactResults) ChangeLibraryLayout();
         if (LibraryPreviewLayer.Visibility == Visibility.Visible && LibraryPreviewGrid.ItemsPanelRoot is ItemsWrapGrid preview)
-            SizePosters(LibraryPreviewGrid, preview);
+            SizePosters(LibraryPreviewGrid, preview, appearance: model.GridAppearance);
         if (showingCompactResults || ResultGrid.ItemsPanelRoot is not ItemsWrapGrid panel) return;
-        SizePosters(ResultGrid, panel);
+        SizePosters(ResultGrid, panel, appearance: active == LibraryTab ? model.GridAppearance : model.Settings.Current.Library);
     }
 
     internal void ConfigureFilmography(GridView grid)
@@ -56,16 +62,22 @@ public sealed partial class HomeView
         grid.GettingFocus += FitPosterFocus;
     }
 
-    internal static void SizePosters(GridView grid, ItemsWrapGrid panel, bool showCharacters = false)
+    internal static void SizePosters(GridView grid, ItemsWrapGrid panel, bool showCharacters = false,
+        LibraryCustomization? appearance = null)
     {
-        // Use complete columns of equal 2:3 covers, with room for the native scrollbar.
+        // Fit complete columns with room for the native scrollbar.
         if (grid.ActualWidth <= 4) return;
+        appearance ??= new();
         var available = grid.ActualWidth - 4;
         var scale = DesktopMotion.SystemSettings.TextScaleFactor;
-        var columns = Math.Max(available >= 276 * scale ? 2 : 1, (int)Math.Round(available / (194 * scale)));
+        var desired = appearance.PosterWidth != 0 ? appearance.PosterWidth + 16 :
+            appearance.Style == PosterStyle.Landscape ? 288 : 194;
+        var columns = Math.Max(desired == 194 && available >= 276 * scale ? 2 : 1,
+            (int)Math.Round(available / (desired * scale)));
         var width = Math.Floor(available / columns);
-        var caption = 32 + Math.Ceiling(41 * scale) + (showCharacters ? 3 + Math.Ceiling(18 * scale) : 0);
-        var height = Math.Max(90, Math.Round((width - 16) * 1.5) + caption);
+        var caption = 32 + Math.Ceiling((appearance.Style == PosterStyle.Minimal ? 22 : 41) * scale)
+            + (showCharacters ? 3 + Math.Ceiling(18 * scale) : 0);
+        var height = Math.Max(90, Math.Round((width - 16) * HomeShelfLayout.Aspect(appearance.Style)) + caption);
         if (panel.ItemWidth == width && panel.ItemHeight == height) return;
         panel.ItemWidth = width;
         panel.ItemHeight = height;
@@ -90,7 +102,7 @@ public sealed partial class HomeView
         LibraryPreviewGrid.ItemsPanel = ResultGrid.ItemsPanel;
         // The preview cannot scroll. Bound the card projections to the visible viewport
         // even for very large libraries, including a partially visible last row.
-        var columns = LibraryTools.ListView ? 1 : Math.Max(2, (int)Math.Ceiling((Library.ActualWidth + 16) / 194));
+        var columns = LibraryTools.ListView ? 1 : Math.Max(2, (int)Math.Ceiling((Library.ActualWidth + 16) / 96));
         var rows = Math.Max(1, (int)Math.Ceiling(Library.ActualHeight / 90));
         LibraryPreviewGrid.ItemsSource = matches.Take(columns * rows).Select(entry => new TitleCard(entry)).ToArray();
         LibraryPreviewLayer.Visibility = Visibility.Visible;
@@ -100,6 +112,8 @@ public sealed partial class HomeView
     {
         PreviewLibrary(null);
         if (active == HomeTab) return;
+        ((HomeShelfLayout)Resources["ShelfLayout"]).SetGrid(active == LibraryTab ? model.ActiveView : null);
+        SizeLibraryItems();
         var empty = active == LibraryTab && model.Results.Count == 0;
         ResultGrid.Visibility = empty ? Visibility.Collapsed : Visibility.Visible;
         LibraryEmpty.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
@@ -125,6 +139,7 @@ public sealed partial class HomeView
         ShowAll.IsEnabled = false;
         try
         {
+            if (model.ActiveView != null) LibraryTools.OpenView(null);
             if (!await LibraryTools.SaveAsync(model.Settings.Current.Sort, LibraryFilter.All) || active != LibraryTab) return;
             model.FilterLibrary(null, null);
             Search("");

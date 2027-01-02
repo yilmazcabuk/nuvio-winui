@@ -53,6 +53,7 @@ public sealed partial class PlayerView
 
     private void ClearMenu()
     {
+        _countdown = null;
         _panelAnimation?.Stop();
         _operation?.Cancel();
         _operation = null;
@@ -286,6 +287,9 @@ public sealed partial class PlayerView
             () => Complete(() => ToggleFit(this, args)));
         if (Fullscreen.Visibility == Visibility.Collapsed)
             Row(AutomationProperties.GetName(Fullscreen), () => Complete(ToggleFullscreen));
+        if (_window != null && PictureInPicture.Visibility == Visibility.Collapsed)
+            Row(AutomationProperties.GetName(PictureInPicture), () => Complete(ToggleCompact));
+        Row(SleepLabel(), ShowSleepTimer);
         if (_controls != null)
         {
             if (_controls.HardwareAvailable)
@@ -293,7 +297,8 @@ public sealed partial class PlayerView
             else Label(UiStrings.Current[LabelKey.WindowsHardwareUnavailable]);
             if (_controls is Nuvio.Application.Player.IVideoAdjustments video) ShowVideoOptions(video);
             if (party?.Snapshot == null && PendingPartyPreview == null)
-                Option(UiStrings.Current[LabelKey.WindowsHoldDoubleSpeed], _allowBoost, value => _allowBoost = value);
+                Option(UiStrings.Current[LabelKey.WindowsHoldDoubleSpeed].Replace("2×", $"{_custom.HoldSpeed:0.##}×"),
+                    _allowBoost, value => _allowBoost = value);
             Row(UiStrings.Current[LabelKey.ComposePlayerSpeed], () => ShowSpeed(sender, args));
         }
         Option(UiStrings.Current[LabelKey.SettingsAppearanceReduceMotion], _overlay.ReduceMotion, value =>
@@ -306,6 +311,8 @@ public sealed partial class PlayerView
         {
             Label(UiStrings.Current[LabelKey.ComposeSettingsPagePlayback], true);
             Row(UiStrings.Current[LabelKey.ComposePlayerSubtitles], () => ShowSubtitles(sender, args));
+            if (_custom.Caption1 != null || _custom.Caption2 != null || _custom.Caption3 != null)
+                Row("Subtitle presets", ShowCaptionPresets);
             Row(UiStrings.Current[LabelKey.ComposePlayerAudio], () => ShowAudio(sender, args));
         }
         if (_chapters.Count > 0 && _player.Snapshot.CanSeek && TransportAllowed)
@@ -316,7 +323,7 @@ public sealed partial class PlayerView
         if (party != null && PendingPartyPreview == null)
             Row(UiStrings.Current[LabelKey.PartyTitle], () => Complete(() => ShowParty(sender, args)));
         var info = Row(UiStrings.Current[LabelKey.WindowsPlaybackInfo], () => ShowPlaybackInfo(sender));
-        AutomationProperties.SetAcceleratorKey(info, "I");
+        AutomationProperties.SetAcceleratorKey(info, _custom.Shortcuts.Information.ToString());
     }
 
     private void ShowSpeed(object sender, RoutedEventArgs args)
@@ -344,7 +351,7 @@ public sealed partial class PlayerView
     private void ShowSources(object sender, RoutedEventArgs args) => OpenStreams(sender, false);
     private void PlayNext(object sender, RoutedEventArgs args) => OpenStreams(sender, true);
 
-    private void OpenStreams(object sender, bool next)
+    private void OpenStreams(object sender, bool next, bool automatic = false)
     {
         if (next && !CanPlayNext) return;
         if (_loadStreams == null || _playStream == null)
@@ -362,11 +369,11 @@ public sealed partial class PlayerView
         var status = Label("");
         Row(UiStrings.Current[LabelKey.ComposePlayerReload], () => LoadStreams(next, status, list, results, action, refresh: true));
         PanelRows.Children.Add(list);
-        LoadStreams(next, status, list, results, action, refresh: false);
+        LoadStreams(next, status, list, results, action, refresh: false, automatic);
     }
 
     private async void LoadStreams(bool next, TextBlock status, StackPanel list, PlaybackMenu<StreamOption> results,
-        Button action, bool refresh)
+        Button action, bool refresh, bool automatic = false)
     {
         _operation?.Cancel();
         using var request = _operation = new CancellationTokenSource();
@@ -377,6 +384,12 @@ public sealed partial class PlayerView
         {
             var items = await _loadStreams!(next, request.Token, refresh);
             if (request.IsCancellationRequested || _detached) return;
+            if (automatic && next && items.Count > 0 && CanPlayNext && party?.Snapshot == null &&
+                _player.Snapshot.IsEnded && !_sleep.Expired(Environment.TickCount64))
+            {
+                Complete(() => _playStream?.Invoke(true, StreamPlan.Automatic(items)));
+                return;
+            }
             if (next) action.IsEnabled = items.Count != 0;
             Show(status, items.Count == 0);
             status.Text = items.Count == 0 ? UiStrings.Current[LabelKey.ComposePlayerNoStreamsFound] : "";

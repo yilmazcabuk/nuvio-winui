@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Nuvio.Desktop.Settings;
+using Nuvio.Domain.Settings;
 using global::Windows.System;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
@@ -10,7 +11,7 @@ namespace Nuvio.Desktop.Home;
 
 public sealed partial class HomeView
 {
-    private const double SidebarWidth = 68, SidebarHeight = 224, HeaderHeight = 60;
+    private const double SidebarWidth = 68, HeaderHeight = 60;
     private Storyboard? selectionMotion;
     private (bool Sidebar, double Step, int Index)? markerPosition;
     internal readonly record struct HeaderSlot(double CenterY, double ProfileInset, bool ShowSearchButton);
@@ -20,11 +21,11 @@ public sealed partial class HomeView
 
     private void LayoutNavigation()
     {
+        ConfigureTabs();
         var side = UsesSidebar;
         var gutter = DesignMetrics.PageGutter(ActualWidth);
         Navigation.HorizontalAlignment = side ? HorizontalAlignment.Left : HorizontalAlignment.Stretch;
         Navigation.VerticalAlignment = side ? VerticalAlignment.Center : VerticalAlignment.Top;
-        Navigation.Width = side ? SidebarWidth : double.NaN;
         Navigation.Height = side ? SidebarHeight : HeaderHeight;
         Tabs.Orientation = side ? Orientation.Vertical : Orientation.Horizontal;
         SidebarDivider.Visibility = SidebarSettings.Visibility = side ? Visibility.Visible : Visibility.Collapsed;
@@ -38,7 +39,7 @@ public sealed partial class HomeView
 
         var contrast = ProfileAppearance.Contrast.HighContrast;
         SelectionMarker.Background = Brush(contrast ? "Selection" : "CinematicAccent");
-        HeaderShade.Visibility = !side && active == HomeTab && !contrast
+        HeaderShade.Visibility = !side && active == HomeTab && !contrast && model.Settings.Current.Home.BannerHeight != 0
             ? Visibility.Visible : Visibility.Collapsed;
         UpdateNavigationSurface();
         ResizeNavigation(side, gutter);
@@ -51,9 +52,9 @@ public sealed partial class HomeView
         if (active == LibraryTab)
         {
             var inset = ActualWidth switch { >= 1150 => 36, >= 760 => 26, _ => 16 };
-            Library.Margin = new Thickness((side ? SidebarWidth : 0) + inset, side || shortWindow ? 68 : 84, inset, 0);
+            Library.Margin = new Thickness((side ? railInset : 0) + inset, side || shortWindow ? 68 : 84, inset, 0);
         }
-        else Library.Margin = side ? new Thickness(SidebarWidth + 27, shortWindow ? 12 : 52, 25, 0)
+        else Library.Margin = side ? new Thickness(railInset + 27, shortWindow ? 12 : 52, 25, 0)
             : new Thickness(16, shortWindow ? 68 : 88, 16, 0);
         PageTitle.FontSize = DesignMetrics.Size(shortWindow ? "PageHeadingSize" : "CatalogHeadingSize");
         if (active == HomeTab && Front.ActualWidth > 0)
@@ -100,17 +101,28 @@ public sealed partial class HomeView
         // is open, so that the selected tab never shifts between destinations.
         var edge = gutter + Math.Max(end + Full.Width + settingsWidth + (inline ? LaunchSearch.Width : 0) + 6,
             Brand.Width + BrandSurface.Padding.Left * 2 + 2) + 8;
-        var room = Math.Floor((ActualWidth - 2 * edge - 12) / 3);
-        var labels = !side && room >= 94;
+        var available = ActualWidth - 2 * edge - 12;
+        ArrangeTabs(!side && configuredTabs.Length > 3 && available < 40 * configuredTabs.Length);
+        var shift = !side && visibleTabs.Length > 3 && available < 40 * visibleTabs.Length;
+        if (shift)
+        {
+            BrandSurface.Visibility = Brand.Visibility = Visibility.Collapsed;
+            available = ActualWidth - 2 * gutter - UtilitySurface.Width - 20;
+        }
+        NavigationSurface.Margin = TabTrack.Margin = shift ? new Thickness(0, 0, UtilitySurface.Width + 8, 0) : default;
+        var room = side ? Math.Min(260, ActualWidth * .32) : Math.Floor(available / visibleTabs.Length);
+        var home = model.Settings.Current.Home;
+        var style = home.NavigationStyle;
+        var labels = side ? home.ExpandSidebar ? hoveringSidebar : style is NavigationStyle.Text or NavigationStyle.IconsAndText :
+            style != NavigationStyle.Icons && room >= (style == NavigationStyle.Text ? 56 : 94);
         var width = side ? SidebarSettings.Width : Math.Clamp(room, 40, 76);
-        HomeTab.Height = SearchTab.Height = LibraryTab.Height = side ? 44 : Full.Height;
+        foreach (var tab in visibleTabs) tab.Height = side ? 44 : Full.Height;
         if (labels)
         {
             // Measure the localized rows, including the icon and the current Windows text scale.
-            SizeIcons(18);
-            HomeLabel.Visibility = SearchLabel.Visibility = LibraryLabel.Visibility = Visibility.Visible;
+            ShowContent(true, style != NavigationStyle.Text);
             var required = 0d;
-            foreach (var tab in new[] { HomeTab, SearchTab, LibraryTab })
+            foreach (var tab in visibleTabs)
             {
                 var row = (StackPanel)tab.Content;
                 row.Measure(new global::Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
@@ -120,13 +132,12 @@ public sealed partial class HomeView
             labels &= required <= room;
             if (labels) width = Math.Max(Math.Ceiling(required), Math.Min(room, 116));
         }
-        if (!labels)
-        {
-            SizeIcons(22);
-            HomeLabel.Visibility = SearchLabel.Visibility = LibraryLabel.Visibility = Visibility.Collapsed;
-        }
-        HomeTab.Width = SearchTab.Width = LibraryTab.Width = width;
-        NavigationSurface.Width = (side ? width : 3 * width) + 12;
+        if (!labels) ShowContent(false, true);
+        foreach (var tab in visibleTabs) tab.Width = width;
+        NavigationSurface.Width = (side ? width : visibleTabs.Length * width) + 12;
+        Navigation.Width = side ? Math.Max(SidebarWidth, width + 22) : double.NaN;
+        // A hover expansion floats over the feed, keeping all poster hit targets stationary.
+        railInset = side && !home.ExpandSidebar ? Navigation.Width : SidebarWidth;
         NavigationSurface.Height = side ? SidebarHeight : HomeTab.Height + 12;
 
         HeaderSlot? slot = inline ? new(HeaderHeight / 2, gutter + 6, launch) : null;
@@ -136,10 +147,16 @@ public sealed partial class HomeView
             SearchContextChanged?.Invoke();
         }
 
-        void SizeIcons(double size)
+        void ShowContent(bool text, bool icons)
         {
-            HomeIcon.Width = HomeIcon.Height = DiscoverIcon.Width = DiscoverIcon.Height =
-                LibraryIcon.Width = LibraryIcon.Height = size;
+            foreach (var tab in visibleTabs)
+            {
+                var row = (StackPanel)tab.Content;
+                var icon = (FrameworkElement)row.Children[0];
+                icon.Visibility = icons ? Visibility.Visible : Visibility.Collapsed;
+                icon.Width = icon.Height = text ? 18 : 22;
+                row.Children[1].Visibility = text ? Visibility.Visible : Visibility.Collapsed;
+            }
         }
     }
 
@@ -179,9 +196,7 @@ public sealed partial class HomeView
         if (step == 0 || Microsoft.UI.Input.InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Menu)
             .HasFlag(global::Windows.UI.Core.CoreVirtualKeyStates.Down)) return;
         if (!UsesSidebar && FlowDirection == FlowDirection.RightToLeft) step *= -1;
-        Button[] items = UsesSidebar
-            ? [HomeTab, SearchTab, LibraryTab, SidebarSettings, Full]
-            : [HomeTab, SearchTab, LibraryTab];
+        Button[] items = UsesSidebar ? [.. visibleTabs, SidebarSettings, Full] : visibleTabs;
         var index = Array.IndexOf(items, current);
         if (index >= 0)
             args.Handled = items[(index + step + items.Length) % items.Length].Focus(FocusState.Keyboard);

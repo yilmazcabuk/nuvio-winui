@@ -135,7 +135,7 @@ public sealed partial class HomeView
     private void UpdateRotation()
     {
         var settings = model.Settings.Current;
-        if (!ShowingHome || Feed.VerticalOffset >= Hero.ActualHeight / 2 || !settings.CanRotate(DesktopMotion.Enabled) ||
+        if (!ShowingHome || !BannerVisible || Feed.VerticalOffset >= Hero.ActualHeight / 2 || !settings.CanRotate(DesktopMotion.Enabled) ||
             Dots.Children.Count < 2 || model.SelectedIndex >= Dots.Children.Count)
         {
             StopRotation();
@@ -145,7 +145,8 @@ public sealed partial class HomeView
         var interval = TimeSpan.FromSeconds(settings.RotationSeconds);
         if (rotation != null && rotation.Duration.TimeSpan != interval) StopRotation();
         rotation ??= StartRotation(interval);
-        var pause = reading || readingPager ||
+        // Automatic previews may be delayed longer than one rotation interval.
+        var pause = reading || readingPager || waitingForPreview || preview?.Active == true ||
             FocusManager.GetFocusedElement(XamlRoot) is Button { FocusState: FocusState.Keyboard };
         if (pause == rotationPaused) return;
         rotationPaused = pause;
@@ -210,7 +211,7 @@ public sealed partial class HomeView
             }
             pill.Width = width;
             pill.Opacity = opacity;
-            dot.SetSelection(selected, model.Shelf[index].Name);
+            dot.SetSelection(selected, model.FeaturedItems[index].Name);
         }
         pagerMotion?.Stop();
         pagerMotion = null;

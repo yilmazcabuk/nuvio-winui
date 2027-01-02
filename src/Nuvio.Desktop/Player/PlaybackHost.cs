@@ -8,6 +8,7 @@ using Nuvio.Application.Servers;
 using Nuvio.Application.Streams;
 using Nuvio.Application.Tracking;
 using Nuvio.Domain.Streams;
+using Nuvio.Domain.Settings;
 
 namespace Nuvio.Desktop.Player;
 
@@ -47,6 +48,8 @@ internal sealed class PlaybackHost
     public string? Guide { get; set; }
     public IReadOnlyList<PlayerChapter> Chapters { get; set; } = [];
     public PlayerSkip? Skip { get; set; }
+    public PlayerCustomization Customization { get; set; } = new();
+    public PlaybackSleepTimer SleepTimer { get; set; } = new();
 
     public PlaybackHost(PlaybackCoordinator coordinator, TrackingService? tracking = null,
         ServerPlayback? server = null, AppWindow? window = null, SubtitleAlignment? alignment = null,
@@ -70,6 +73,7 @@ internal sealed class PlaybackHost
             IsFullscreen = fullscreen, ShellSession = request.Session, AddonSubtitles = subtitles
         };
         if (request.Transition is { } previous) view.LastAudibleVolume = previous.LastAudibleVolume;
+        view.Customize(Customization, SleepTimer);
         view.ConfigureOverlay(Guide, Chapters, Skip);
         if (CanOpenExternal) view.EnableExternal(ExternalPlayerName, () => OpenExternal?.Invoke());
         if (CanChangeSource) view.EnableChangeSource(() => ChangeSource?.Invoke());

@@ -49,18 +49,20 @@ public sealed partial class PlayerView
     }
 
     private SubtitleAppearance EditAppearance(bool secondary) =>
-        new(secondary ? SecondaryCaption : PrimaryCaption, _captionScale, _shade, _topCaptions, (scale, shade, top) =>
-        {
-            var updateRenderer = !secondary || scale != _captionScale;
-            _captionScale = scale;
-            _shade = shade;
-            _topCaptions = top;
-            SecondaryLine.Background = PrimaryLine.Background =
-                new SolidColorBrush(shade ? ColorHelper.FromArgb(173, 0, 0, 0) : Colors.Transparent);
-            Captions.VerticalAlignment = top ? VerticalAlignment.Top : VerticalAlignment.Bottom;
-            PositionCaptions();
-            if (updateRenderer) ApplyPrimaryStyle();
-        });
+        new(secondary ? SecondaryCaption : PrimaryCaption, _captionScale, _shade, _topCaptions,
+            (scale, shade, top) => ApplyCaptions(scale, shade, top, !secondary || scale != _captionScale));
+
+    private void ApplyCaptions(double scale, bool shade, bool top, bool updateRenderer)
+    {
+        _captionScale = scale;
+        _shade = shade;
+        _topCaptions = top;
+        SecondaryLine.Background = PrimaryLine.Background =
+            new SolidColorBrush(shade ? ColorHelper.FromArgb(173, 0, 0, 0) : Colors.Transparent);
+        Captions.VerticalAlignment = top ? VerticalAlignment.Top : VerticalAlignment.Bottom;
+        PositionCaptions();
+        if (updateRenderer) ApplyPrimaryStyle();
+    }
 
     private void ShowAudio(object sender, RoutedEventArgs args)
     {

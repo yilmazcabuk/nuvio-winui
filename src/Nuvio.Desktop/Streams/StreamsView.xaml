@@ -117,7 +117,7 @@
         <Grid Padding="{Binding Inset, Source={StaticResource TitleBarLayout}}">
             <Grid x:Name="ContentArea" RowDefinitions="Auto,*" Margin="24,18,24,20">
                 <Grid x:Name="Info" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" RowSpacing="0" Margin="0,0,0,18">
-                    <Border x:Name="PosterFrame" Width="68" Height="92" CornerRadius="{StaticResource UtilityOverlayCorner}" Margin="0,0,16,0" Background="{StaticResource PosterSurface}">
+                    <Border x:Name="PosterFrame" Width="68" Height="92" CornerRadius="{Binding UtilityOverlayCorner, Source={StaticResource ProfileChrome}}" Margin="0,0,16,0" Background="{StaticResource PosterSurface}">
                         <art:CoverImage x:Name="Poster" DecodeWidth="200"/>
                     </Border>
                     <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center" Margin="0,0,8,0">
@@ -157,7 +157,7 @@
                         </Button>
                     </Grid>
                 </Grid>
-                <Grid x:Name="Panel" Grid.Row="1" RowDefinitions="Auto,Auto,*,Auto" CornerRadius="{StaticResource PanelCorner}"
+                <Grid x:Name="Panel" Grid.Row="1" RowDefinitions="Auto,Auto,*,Auto" CornerRadius="{Binding PanelCorner, Source={StaticResource ProfileChrome}}"
                       BorderThickness="1" BorderBrush="{StaticResource CinematicStroke}" Background="{StaticResource SplitGlass}">
                     <Border Grid.RowSpan="4" Background="{StaticResource BackdropScrim}" IsHitTestVisible="False"/>
                     <Grid x:Name="Toolbar" ColumnDefinitions="*,Auto" ColumnSpacing="8" Padding="18,10">
@@ -203,7 +203,7 @@
                         <Grid x:Name="CompactSorting" ColumnDefinitions="Auto,*" Margin="12,0" ColumnSpacing="9" Visibility="Collapsed">
                             <TextBlock Text="{loc:Label Key=StreamsSortBy}" Style="{StaticResource CellHint}" Margin="0"/>
                             <Button x:Name="CompactSort" Grid.Column="1" Style="{StaticResource FilterPill}" HorizontalAlignment="Left"
-                                    Height="36" CornerRadius="{StaticResource UtilityOverlayCorner}" Padding="12,0"
+                                    Height="36" CornerRadius="{Binding UtilityOverlayCorner, Source={StaticResource ProfileChrome}}" Padding="12,0"
                                     Visibility="Collapsed" AutomationProperties.AutomationId="StreamsSort">
                                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                                     <TextBlock x:Name="SortText" TextTrimming="CharacterEllipsis"/>

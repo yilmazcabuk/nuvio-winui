@@ -14,7 +14,7 @@ internal static class ProfileAppearance
     // Keep the brush instances alive for controls already on screen and realized templates.
     private static readonly Dictionary<UIElementType, string[]> ContrastRoles = new()
     {
-        [UIElementType.Window] = ["Surface", "ElevatedSurface", "PosterSurface", "FieldSurface",
+        [UIElementType.Window] = ["Surface", "MenuSurface", "PlayerGlass", "ElevatedSurface", "PosterSurface", "FieldSurface",
             "SelectionTint", "ArtworkCaption", "BackdropScrim", "PlayerControlsSurface", "PlayerButtonSurface", "PlayerTrack",
             "CinematicSurface", "CinematicTint"],
         [UIElementType.WindowText] = ["PrimaryText", "SecondaryText", "MutedText", "FineBorder", "ErrorText",
@@ -27,8 +27,11 @@ internal static class ProfileAppearance
     private static readonly Dictionary<string, Color> Defaults = ContrastRoles.Values
         .SelectMany(names => names).ToDictionary(name => name, name => Brush(name).Color);
     private static readonly AcrylicBrush GroupGlass = (AcrylicBrush)App.Current.Resources["SplitGlass"];
+    private static readonly AcrylicBrush PlayerGlass = (AcrylicBrush)App.Current.Resources["PlayerGroupGlass"];
     private static readonly Color GlassFallback = GroupGlass.FallbackColor;
 
+    internal static event Action<AppearanceCustomization>? Changed;
+    private static bool dynamicAccent = true;
     private static int? artwork;
     private static Storyboard? accentFade;
 
@@ -50,7 +53,7 @@ internal static class ProfileAppearance
         // The backdrop tints are deliberately dark. Mix with white for the smaller controls,
         // retaining the sampled hue and a readable foreground even for deep blues.
         var accent = Brush("Accent").Color;
-        if (artwork is { } rgb)
+        if (dynamicAccent && artwork is { } rgb)
         {
             var tint = ColorOf(rgb);
             static byte Lift(byte value) => (byte)(130 + (value * 125 + 127) / 255);
@@ -84,13 +87,16 @@ internal static class ProfileAppearance
 
     public static Color Apply(ProfileSettings settings)
     {
+        currentScale = settings.Appearance.Scale;
         if (Contrast.HighContrast)
             return ApplyContrast(DesktopMotion.SystemSettings.UIElementColor);
 
-        var palette = PaletteFor(settings.ColorTheme);
-        GroupGlass.FallbackColor = GlassFallback;
-        GroupGlass.AlwaysUseFallback = false;
-        var background = settings.Amoled ? ColorOf(0) : palette.Surface;
+        var options = settings.Appearance;
+        var palette = Resolve(settings);
+        dynamicAccent = options.DynamicAccent;
+        ApplyGlass(GroupGlass, options.NavigationOpacity, 64);
+        ApplyGlass(PlayerGlass, options.PlayerOpacity, 77);
+        var background = palette.Surface;
         var foreground = ContrastInk(palette.Accent);
         foreach (var (name, normal) in Defaults)
         {
@@ -99,6 +105,10 @@ internal static class ProfileAppearance
             {
                 "Surface" => background,
                 "ElevatedSurface" => palette.Elevated,
+                "MenuSurface" => WithOpacity(palette.Elevated, options.MenuOpacity),
+                "PlayerGlass" => options.PlayerOpacity == 77 ? normal : WithOpacity(normal, options.PlayerOpacity),
+                "CinematicSurface" => options.NavigationOpacity == 64 ? normal : WithOpacity(normal, options.NavigationOpacity),
+                "CinematicStroke" or "FineBorder" or "DividerBrush" when options.BorderColor is int line => ColorOf(line),
                 "PosterSurface" => palette.Card,
                 "SelectionTint" => Color.FromArgb(normal.A, palette.Accent.R, palette.Accent.G, palette.Accent.B),
                 "Accent" or "AccentPointerOver" or "AccentPressed" or "Selection" => palette.Accent,
@@ -107,6 +117,7 @@ internal static class ProfileAppearance
             });
         }
         ApplyArtworkAccent();
+        ApplyChrome(settings.Amoled ? options with { Background = BackgroundStyle.Solid } : options);
         return background;
     }
 
@@ -114,14 +125,59 @@ internal static class ProfileAppearance
     {
         accentFade?.Stop();
         accentFade = null;
-        GroupGlass.FallbackColor = read(UIElementType.Window);
-        GroupGlass.AlwaysUseFallback = true;
+        PlayerGlass.FallbackColor = GroupGlass.FallbackColor = read(UIElementType.Window);
+        PlayerGlass.AlwaysUseFallback = GroupGlass.AlwaysUseFallback = true;
         foreach (var (role, names) in ContrastRoles)
         {
             var color = read(role);
             foreach (var name in names) Set(name, color);
         }
+        ApplyChrome(new() { Scale = currentScale });
         return Brush("Surface").Color;
+    }
+
+    private static int currentScale = 100;
+
+    private static void ApplyChrome(AppearanceCustomization options)
+    {
+        ((ProfileChrome)App.Current.Resources["ProfileChrome"]).Update(options.Corners);
+        Changed?.Invoke(options);
+    }
+
+    private static Color WithOpacity(Color value, int percent) =>
+        Color.FromArgb((byte)Math.Round(percent * 2.55), value.R, value.G, value.B);
+
+    private static void ApplyGlass(AcrylicBrush brush, int percent, int normal)
+    {
+        brush.AlwaysUseFallback = percent == 100;
+        brush.TintOpacity = percent == normal ? .64 : percent / 100d;
+        brush.TintLuminosityOpacity = percent == normal ? .78 : percent / 100d;
+        brush.FallbackColor = percent == normal ? GlassFallback : WithOpacity(GlassFallback, percent);
+    }
+
+    internal static Palette Resolve(ProfileSettings settings)
+    {
+        var options = settings.Appearance;
+        var theme = PaletteFor(settings.ColorTheme);
+        var accent = options.Accent switch
+        {
+            AccentSource.Custom => ColorOf(options.CustomAccent),
+            AccentSource.Windows => DesktopMotion.SystemSettings.GetColorValue(UIColorType.Accent),
+            _ => theme.Accent
+        };
+        var background = settings.Amoled ? ColorOf(0) : options.BaseColor is int rgb ? DarkSurface(rgb) : theme.Surface;
+        return new(accent, background, options.SurfaceColor is int panel ? DarkSurface(panel) : theme.Elevated,
+            options.SurfaceColor is int tile ? DarkSurface(tile) : theme.Card);
+    }
+
+    // Keep light labels readable on user-selected surfaces, preserving the hue.
+    // Accent and border colours can use the full colour range.
+    private static Color DarkSurface(int rgb)
+    {
+        var color = ColorOf(rgb);
+        while (Luminance(color) > .062)
+            color = Color.FromArgb(255, (byte)(color.R * .94), (byte)(color.G * .94), (byte)(color.B * .94));
+        return color;
     }
 
     private static SolidColorBrush Brush(string name) => (SolidColorBrush)App.Current.Resources[name];
@@ -134,17 +190,22 @@ internal static class ProfileAppearance
 
     public static Color Swatch(ProfileTheme theme) => PaletteFor(theme).Accent;
 
-    private static Color ColorOf(int rgb) => Color.FromArgb(255, (byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb);
+    internal static Color ColorOf(int rgb) => Color.FromArgb(255, (byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb);
 
-    // Compare both inks using linear sRGB. Profile accents are also used for selected badges.
-    private static Color ContrastInk(Color background)
+    private static double Luminance(Color background)
     {
         static double Linear(byte channel)
         {
             var c = channel / 255d;
             return c <= 0.04045 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
         }
-        var luminance = 0.2126 * Linear(background.R) + 0.7152 * Linear(background.G) + 0.0722 * Linear(background.B);
+        return 0.2126 * Linear(background.R) + 0.7152 * Linear(background.G) + 0.0722 * Linear(background.B);
+    }
+
+    // Compare both inks using linear sRGB. Profile accents are also used for selected badges.
+    internal static Color ContrastInk(Color background)
+    {
+        var luminance = Luminance(background);
         var white = 1.05 / (luminance + 0.05);
         var black = (luminance + 0.05) / 0.05;
         return ColorOf(white > black ? 0xFFFFFF : 0x000000);

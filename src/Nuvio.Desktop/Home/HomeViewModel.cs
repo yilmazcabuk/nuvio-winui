@@ -17,7 +17,7 @@ using Nuvio.Windows.Artwork;
 
 namespace Nuvio.Desktop.Home;
 
-internal sealed record CollectionShelf(string Heading, TitleCard[] Items);
+internal sealed record CollectionShelf(string Heading, TitleCard[] Items, string Id);
 
 internal class TitleCard(LibraryEntry entry)
 {
@@ -127,8 +127,9 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
                     row.Row.Request.Catalog.Id == source.CatalogId).SelectMany(row => row.Row.Titles),
                 "tracking" => Tracked.Select(c => c.Entry.Title),
                 _ => []
-            }).Select(t => new TitleCard(new(t, null, null) { InLibrary = false })).ToArray())))
+            }).Select(t => new TitleCard(new(t, null, null) { InLibrary = false })).ToArray(), $"folder-{folder.Id:N}")))
             .Where(row => row.Items.Length > 0).ToArray();
+        RefreshFeaturedSource();
         OnPropertyChanged(nameof(Folders));
         if (refreshResults) RefreshVisibleSearch();
         OnPropertyChanged(nameof(Featured));
@@ -185,7 +186,7 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
     public Visibility SignedIn => profile is null ? Visibility.Collapsed : Visibility.Visible;
     public string SignOutLabel => profile is null ? UiStrings.Current[LabelKey.WindowsBackToSignIn] : UiStrings.Current[LabelKey.SettingsAccountSignOut];
     public string ShelfName => shelfName;
-    public FeaturedCard? Featured => (Shelf.ElementAtOrDefault(SelectedIndex) ?? Tracked.FirstOrDefault() ??
+    public FeaturedCard? Featured => (FeaturedItems.ElementAtOrDefault(SelectedIndex) ?? Tracked.FirstOrDefault() ??
         Folders.FirstOrDefault()?.Items.FirstOrDefault())?.Feature;
     public IReadOnlyList<LibraryEntry> Entries => entries;
     public int SelectedIndex { get; private set; }
@@ -195,15 +196,16 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
     public ObservableCollection<ContinuationCard> Recent { get; private set; } = [];
     public ObservableCollection<ContinuationCard> Upcoming { get; private set; } = [];
     public IReadOnlyList<TitleCard> Results { get; private set; } = [];
-    public Visibility Populated => Featured != null ? Visibility.Visible : Visibility.Collapsed;
+    private bool HasContent => Featured != null || DownloadShelf != null;
+    public Visibility Populated => HasContent ? Visibility.Visible : Visibility.Collapsed;
     private bool loadingProfile, loadingCatalogs, profileFailed, catalogFailed;
-    public bool WaitingForTitles => (loadingProfile || loadingCatalogs) && Featured == null;
-    public bool RefreshingTitles => (loadingProfile || loadingCatalogs) && Featured != null;
+    public bool WaitingForTitles => (loadingProfile || loadingCatalogs) && !HasContent;
+    public bool RefreshingTitles => (loadingProfile || loadingCatalogs) && HasContent;
     public Visibility Loading => WaitingForTitles ? Visibility.Visible : Visibility.Collapsed;
     public Visibility Refreshing => RefreshingTitles ? Visibility.Visible : Visibility.Collapsed;
-    public Visibility LoadFailure => Featured == null && !WaitingForTitles && (profileFailed || catalogFailed)
+    public Visibility LoadFailure => !HasContent && !WaitingForTitles && (profileFailed || catalogFailed)
         ? Visibility.Visible : Visibility.Collapsed;
-    public Visibility Empty => Featured == null && !WaitingForTitles && LoadFailure == Visibility.Collapsed
+    public Visibility Empty => !HasContent && !WaitingForTitles && LoadFailure == Visibility.Collapsed
         ? Visibility.Visible : Visibility.Collapsed;
 
     internal void BeginProfileLoad()
@@ -257,7 +259,7 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
 
     public void Select(int index)
     {
-        if (index < 0 || index >= Shelf.Count) return;
+        if (index < 0 || index >= FeaturedItems.Count) return;
         SelectedIndex = index;
         OnPropertyChanged(nameof(Featured));
     }
@@ -275,6 +277,7 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
         {
             Error = "Collections couldn't be loaded on this PC.";
         }
+        await RestorePersonalLibraryAsync();
         try { await catalog.RestoreAsync(lifetime.Token); }
         catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException or StreamDiscoveryException)
         {
@@ -308,6 +311,8 @@ internal sealed partial class HomeViewModel(BrowseLibrary library, ProfileCatalo
     public void ApplySettings()
     {
         ProjectSaved();
+        RefreshFeaturedSource();
+        RefreshDownloads();
         Results = Filter();
         RefreshNextUp();
         OnPropertyChanged(string.Empty);

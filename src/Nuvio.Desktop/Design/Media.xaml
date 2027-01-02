@@ -1,5 +1,6 @@
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:profile="using:Nuvio.Desktop.Settings"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <x:String x:Key="ImdbAttribution">Information courtesy of IMDb (https://www.imdb.com). Used with permission.</x:String>
     <Style x:Key="MediaHeading" TargetType="TextBlock" BasedOn="{StaticResource CatalogHeading}">
@@ -81,7 +82,7 @@
     </Style>
     <Style x:Key="MediaTile" TargetType="Grid">
         <Setter Property="Background" Value="{StaticResource PosterSurface}"/>
-        <Setter Property="CornerRadius" Value="{StaticResource MediaCorner}"/>
+        <Setter Property="profile:ProfileChrome.Role" Value="MediaCorner"/>
     </Style>
     <Style x:Key="MediaProgress" TargetType="ProgressBar">
         <Setter Property="Foreground" Value="{StaticResource Accent}"/>
@@ -92,7 +93,7 @@
     </Style>
     <Style x:Key="PosterTile" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource PosterSurface}"/>
-        <Setter Property="CornerRadius" Value="{StaticResource MediaCorner}"/>
+        <Setter Property="profile:ProfileChrome.Role" Value="MediaCorner"/>
     </Style>
     <Style x:Key="MediaPlaceholder" TargetType="Border" BasedOn="{StaticResource PosterTile}">
         <Setter Property="Width" Value="48"/>
@@ -110,7 +111,7 @@
     <Style x:Key="HeroButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="Height" Value="{StaticResource HeroHeight}"/>
-        <Setter Property="CornerRadius" Value="{StaticResource HeroCorner}"/>
+        <Setter Property="profile:ProfileChrome.Role" Value="HeroCorner"/>
         <Setter Property="Padding" Value="23,0"/>
         <Setter Property="FontSize" Value="{StaticResource LabelSize}"/>
         <Setter Property="HorizontalAlignment" Value="Left"/>
@@ -122,7 +123,7 @@
     <Style x:Key="HeroSecondaryButton" TargetType="Button" BasedOn="{StaticResource NuvioButton}">
         <Setter Property="Background" Value="{StaticResource CinematicSurface}"/>
         <Setter Property="Height" Value="{StaticResource HeroHeight}"/>
-        <Setter Property="CornerRadius" Value="{StaticResource HeroCorner}"/>
+        <Setter Property="profile:ProfileChrome.Role" Value="HeroCorner"/>
         <Setter Property="Padding" Value="23,0"/>
         <Setter Property="FontSize" Value="{StaticResource LabelSize}"/>
         <Setter Property="HorizontalAlignment" Value="Left"/>
@@ -132,7 +133,7 @@
         <Setter Property="Height" Value="52"/>
         <Setter Property="MinWidth" Value="0"/>
         <Setter Property="MinHeight" Value="0"/>
-        <Setter Property="CornerRadius" Value="{StaticResource SplitGroupCorner}"/>
+        <Setter Property="profile:ProfileChrome.Role" Value="SplitGroupCorner"/>
         <Setter Property="Padding" Value="0"/>
         <Setter Property="BorderThickness" Value="0"/>
     </Style>
