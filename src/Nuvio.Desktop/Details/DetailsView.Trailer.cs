@@ -27,15 +27,18 @@ public sealed partial class DetailsView
         var clip = titleDetails?.Trailer;
         TrailerControls.Visibility = Show(clip != null);
         var external = clip?.YouTubeId != null;
+        var strings = UiStrings.Current;
         var toggle = external ? $"{TrailerText.Text} · YouTube"
-            : !preview.Active ? TrailerText.Text : preview.Paused ? "Resume trailer" : "Pause trailer";
+            : !preview.Active ? TrailerText.Text : strings.Format(LabelKey.WindowsActionTarget,
+                strings[preview.Paused ? LabelKey.ActionResume : LabelKey.ComposeActionPause], TrailerText.Text);
         TrailerIcon.Glyph = external ? "\uE8A7" : preview.Active && !preview.Paused ? "\uE769" : "\uE768";
         TrailerText.Visibility = Show(!preview.Active);
         AutomationProperties.SetName(TrailerToggle, toggle);
         ToolTipService.SetToolTip(TrailerToggle, toggle);
         TrailerStop.Visibility = TrailerSound.Visibility = Show(preview.Active);
         TrailerSoundIcon.Glyph = preview.Muted ? "\uE74F" : "\uE767";
-        var label = preview.Muted ? "Unmute trailer" : "Mute trailer";
+        var label = strings.Format(LabelKey.WindowsActionTarget,
+            strings[preview.Muted ? LabelKey.ComposePlayerUnmute : LabelKey.ComposePlayerMute], TrailerText.Text);
         AutomationProperties.SetName(TrailerSound, label);
         ToolTipService.SetToolTip(TrailerSound, label);
         ArrangeActions();
@@ -54,7 +57,8 @@ public sealed partial class DetailsView
                 if (await global::Windows.System.Launcher.LaunchUriAsync(url)) return;
             }
             catch (System.Runtime.InteropServices.COMException) { }
-            Status.Text = "Couldn’t open this trailer in your browser.";
+            Status.Text = UiStrings.Current[LabelKey.WindowsTrailerOpenFailed];
+            FormFeedback.Announce(Status);
             Supplement.Visibility = Status.Visibility = Visibility.Visible;
         }
     }

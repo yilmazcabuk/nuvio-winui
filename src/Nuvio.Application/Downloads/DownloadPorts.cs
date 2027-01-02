@@ -2,7 +2,12 @@ using Nuvio.Domain.Downloads;
 
 namespace Nuvio.Application.Downloads;
 
-public sealed class DownloadException(string message) : Exception(message);
+public enum DownloadInput { DirectLink, TorrentLink, NewsServer, NzbLinks }
+
+public sealed class DownloadException(string message, DownloadInput? input = null) : Exception(message)
+{
+    public DownloadInput? Input { get; } = input;
+}
 
 // The persisted record includes secrets. Only its Item is published in the downloads list.
 public sealed record DownloadRecord(Download Item, string Source, string? OriginalLanguage = null,

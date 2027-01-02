@@ -1,6 +1,6 @@
 using Microsoft.UI.Xaml.Controls;
-using Nuvio.Application.Downloads;
 using Nuvio.Application.Localization;
+using Nuvio.Application.Playback;
 using Nuvio.Domain.Torrents;
 
 namespace Nuvio.Desktop.Downloads;
@@ -11,37 +11,35 @@ public sealed partial class DownloadsView
     {
         var field = DesignMetrics.Style("DialogTextBox");
         var check = DesignMetrics.Style("DialogCheck");
-        var title = new TextBox { Style = field, Header = "Title", MaxLength = 256 };
-        var url = new TextBox { Style = field, Header = "Torrent URL or magnet link", MaxLength = 8192 };
-        var index = new TextBox { Style = field, Header = "File index (optional)", PlaceholderText = "Largest video", MaxLength = 5 };
-        var stream = new CheckBox { Style = check, Content = "Stream now instead of saving offline" };
-        var consent = new CheckBox
-        {
-            Style = check,
-            Content = "I agree to share pieces of this video. Other peers can see my IP address."
-        };
+        var strings = UiStrings.Current;
+        var title = new TextBox { Style = field, Header = strings[LabelKey.WindowsVideoTitle], MaxLength = 256 };
+        var url = new TextBox { Style = field, Header = strings[LabelKey.WindowsTorrentLink], MaxLength = 8192 };
+        var index = new TextBox { Style = field, Header = strings[LabelKey.WindowsFileIndex],
+            PlaceholderText = strings[LabelKey.WindowsLargestVideo], MaxLength = 5 };
+        var stream = new CheckBox { Style = check, Content = strings[LabelKey.WindowsStreamNow] };
+        var consent = new CheckBox { Style = check, Content = strings[LabelKey.WindowsPeerConsent] };
         var form = new StackPanel { Spacing = DesignMetrics.Size("SpaceM"), Children = { title, url, index, stream, consent } };
         int? selected = null;
-        if (!await ConfirmAsync("Peer-to-peer video", form, "Continue", () =>
+        PlaybackRequest? request = null;
+        var accepted = await SubmitFormAsync(strings[LabelKey.WindowsTorrent], form, strings[LabelKey.ActionNext], url, () =>
         {
-            if (string.IsNullOrWhiteSpace(index.Text)) return null;
-            if (!int.TryParse(index.Text, out var number) || number < 0)
-                return (index, UiStrings.Current[LabelKey.WindowsInvalidFileIndex]);
-            selected = number;
-            return null;
-        })) return;
-        var source = new TorrentSource(url.Text.Trim(), selected);
-        Execute(async ct =>
-        {
-            if (stream.IsChecked != true)
+            if (Required(title, url) is { } empty) return empty;
+            selected = null;
+            if (!string.IsNullOrWhiteSpace(index.Text))
             {
-                await queue.AddTorrentAsync(title.Text, source, consent.IsChecked == true, ct);
-                return;
+                if (!int.TryParse(index.Text, out var number) || number < 0)
+                    return (index, LabelKey.WindowsInvalidFileIndex);
+                selected = number;
             }
-            Alert.IsOpen = false;
-            var request = await queue.PreviewAsync(title.Text, source, consent.IsChecked == true, ct);
-            if (!ct.IsCancellationRequested && PlayRequested != null) PlayRequested(request);
-            else await queue.EndPreviewAsync();
+            return consent.IsChecked == true ? null : (consent, LabelKey.WindowsRequiredField);
+        }, async ct =>
+        {
+            var source = new TorrentSource(url.Text.Trim(), selected);
+            if (stream.IsChecked == true) request = await queue.PreviewAsync(title.Text, source, consent.IsChecked == true, ct);
+            else await queue.AddTorrentAsync(title.Text, source, consent.IsChecked == true, ct);
         });
+        if (request == null) return;
+        if (accepted && IsLoaded && PlayRequested != null) PlayRequested(request);
+        else await queue.EndPreviewAsync();
     }
 }

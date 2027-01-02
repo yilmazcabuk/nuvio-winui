@@ -53,7 +53,7 @@
                     <Button Style="{StaticResource AccountRow}" x:Name="Torbox" Click="Manage" AutomationProperties.AutomationId="ConnectCloud">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceS}">
                             <StackPanel>
-                                <TextBlock Text="Torbox" Style="{StaticResource FieldLabel}"/>
+                                <TextBlock Text="TorBox" Style="{StaticResource FieldLabel}"/>
                                 <TextBlock x:Name="TorboxHint" Style="{StaticResource SecondaryBody}"/>
                             </StackPanel>
                             <TextBlock Grid.Column="1" x:Name="TorboxStatus" VerticalAlignment="Center" Style="{StaticResource BodyText}"/>

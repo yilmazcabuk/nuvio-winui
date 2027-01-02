@@ -9,6 +9,12 @@ internal interface ITitleBarSearch
     string SearchText { get; }
     void Search(string text);
     void SubmitSearch();
+    bool EscapeSearch()
+    {
+        if (this is not IBackTarget { CanGoBack: true } page) return false;
+        page.GoBack();
+        return true;
+    }
     event Action? SearchContextChanged { add { } remove { } }
 
     static string Placeholder(string scope) => $"{UiStrings.Current[LabelKey.ComposeNavSearch]} · {scope}";

@@ -13,13 +13,14 @@ internal sealed class CloudRow(CloudFile file)
 {
     public CloudFile File => file;
     public string Name => file.Name;
-    public string Play => "Play " + Name;
-    public string Download => "Download " + Name;
+    public string Play => UiStrings.Current.Format(LabelKey.WindowsActionTarget, UiStrings.Current[LabelKey.ActionPlay], Name);
+    public string Download => UiStrings.Current.Format(LabelKey.WindowsActionTarget, UiStrings.Current[LabelKey.AudioSyncModelDownload], Name);
     public string Detail => file.Collection + (file.Size is { } bytes ? $" · {bytes / 1048576d:N0} MB" : "");
 }
 
 public sealed partial class CloudView : UserControl, IBackTarget, ITitleBarSearch
 {
+    private static UiStrings Strings => UiStrings.Current;
     private readonly CloudLibrary cloud;
     private CloudListing? listing;
     private CloudFile[]? cached;
@@ -95,8 +96,20 @@ public sealed partial class CloudView : UserControl, IBackTarget, ITitleBarSearc
     {
         if (e.Key != VirtualKey.Escape || dialog != null) return;
         e.Handled = true;
-        if (pending != null) pending.Cancel();
+        if (!e.KeyStatus.WasKeyDown) EscapeSearch();
+    }
+
+    public bool EscapeSearch()
+    {
+        if (dialog != null) return false;
+        if (SearchText.Length > 0)
+        {
+            Search("");
+            SearchContextChanged?.Invoke();
+        }
+        else if (pending != null) pending.Cancel();
         else GoBack();
+        return true;
     }
 
     private void CancelRequest(object sender, RoutedEventArgs e) => pending?.Cancel();
@@ -120,7 +133,7 @@ public sealed partial class CloudView : UserControl, IBackTarget, ITitleBarSearc
         pending = operation;
         Alert.IsOpen = false;
         OpenDownloads.Visibility = Visibility.Collapsed;
-        Status.Text = "Working…";
+        Status.Text = UiStrings.Current[LabelKey.PartyLoading];
         Toggle(true);
         try { await action(operation.Token); }
         catch (OperationCanceledException) { }
@@ -149,7 +162,8 @@ public sealed partial class CloudView : UserControl, IBackTarget, ITitleBarSearc
 
     private void Label()
     {
-        Status.Text = cached != null ? "Cached files" : Services.Visibility == Visibility.Visible ? "" : "My files";
+        Status.Text = cached != null ? UiStrings.Current[LabelKey.WindowsCachedFiles] :
+            Services.Visibility == Visibility.Visible ? "" : UiStrings.Current[LabelKey.WindowsMyFiles];
     }
 
     private async Task ShowAsync(CloudListing value, CancellationToken ct)
@@ -159,7 +173,7 @@ public sealed partial class CloudView : UserControl, IBackTarget, ITitleBarSearc
         Render(value);
         if (value.Connected && value.LibraryEnabled)
         {
-            Status.Text = "Updating files…";
+            Status.Text = UiStrings.Current[LabelKey.PartyLoading];
             var fresh = await cloud.RefreshAsync(ct);
             ct.ThrowIfCancellationRequested();
             Render(fresh);
@@ -202,8 +216,8 @@ public sealed partial class CloudView : UserControl, IBackTarget, ITitleBarSearc
         Files.ItemsSource = rows;
         Files.Visibility = rows.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         Empty.Visibility = rows.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
-        Heading.Text = term != "" ? ITitleBarSearch.NoResults : "No videos yet";
-        Hint.Text = term != "" ? "Try another file or folder name." : "Refresh after adding a video to your provider.";
+        Heading.Text = term != "" ? ITitleBarSearch.NoResults : UiStrings.Current[LabelKey.WindowsNoVideos];
+        Hint.Text = UiStrings.Current[term != "" ? LabelKey.WindowsCloudSearchHint : LabelKey.WindowsCloudEmptyHint];
         if (term == "" && rows.FirstOrDefault(row => row.File.StableKey == listing.Selected) is { } last)
             Files.ScrollIntoView(last);
     }
@@ -256,35 +270,36 @@ public sealed partial class CloudView : UserControl, IBackTarget, ITitleBarSearc
         }
     });
 
-    private async void ShowHelp() => await PromptAsync("Connected services",
-        "Use an API key or request a device code. For Premiumize device codes, supply your registered client ID. " +
-        "Choose a provider above the file list. Resolve playable links enables the Debrid action for magnets or torrent hashes. " +
-        "A cache check sends only the hash to your provider. Opening a result can add it to your cloud.", "OK");
+    private async void ShowHelp() => await PromptAsync(Strings[LabelKey.SettingsDebridSectionTitle],
+        $"{Strings[LabelKey.WindowsCloudKey]} / {Strings[LabelKey.WindowsCloudCode]}\n{Strings[LabelKey.WindowsCloudSignIn]}\n\n" +
+        $"{Strings[LabelKey.SettingsDebridEnable]} · Debrid\n{Strings[LabelKey.SettingsDebridEnableDescription]} " +
+        Strings[LabelKey.WindowsCloudHashHint], Strings[LabelKey.ActionDone]);
 
     private async void ManageProvider(CloudProvider provider)
     {
         if (listing == null) return;
+        var name = provider == CloudProvider.Torbox ? "TorBox" : "Premiumize";
         if (listing.Accounts.Contains(provider))
         {
-            if (await PromptAsync($"Disconnect {provider}?", "This removes the saved connection and file list from this profile. " +
-                "Your cloud files and local downloads stay in place.", "Disconnect") == ContentDialogResult.Primary)
+            if (await PromptAsync(Strings.Format(LabelKey.SettingsTrackingDisconnectTitle, name),
+                Strings[LabelKey.WindowsCloudDisconnect], Strings[LabelKey.SettingsDebridDisconnect]) == ContentDialogResult.Primary)
                 Run(async ct => await ShowAsync(await cloud.DisconnectAsync(provider, ct), ct));
             return;
         }
-        var key = new PasswordBox { Style = DesignMetrics.Style("DialogPasswordBox"), Header = "API key or access token", MaxLength = 4096 };
+        var key = new PasswordBox { Style = DesignMetrics.Style("DialogPasswordBox"), Header = Strings[LabelKey.WindowsCloudKey], MaxLength = 4096 };
         var client = new TextBox
         {
-            Style = DesignMetrics.Style("DialogTextBox"), Header = "Client ID for device sign-in", MaxLength = 256,
+            Style = DesignMetrics.Style("DialogTextBox"), Header = Strings[LabelKey.WindowsTrackerClientId], MaxLength = 256,
             Visibility = provider == CloudProvider.Premiumize ? Visibility.Visible : Visibility.Collapsed
         };
         var hint = new TextBlock
         {
             Style = DesignMetrics.Style("SecondaryBody"),
-            Text = "Enter a key or request a device code. Windows protects this connection for this profile."
+            Text = Strings[LabelKey.WindowsCloudSignIn]
         };
         var content = new StackPanel { Spacing = DesignMetrics.Size("SpaceM"), Children = { key, client, hint } };
-        var choice = await PromptAsync("Connect " + (provider == CloudProvider.Torbox ? "TorBox" : "Premiumize"),
-            content, "Use key", "Device code");
+        var choice = await PromptAsync(Strings.Format(LabelKey.WindowsActionTarget, Strings[LabelKey.ServersConnect], name),
+            content, Strings[LabelKey.ServersConnect], Strings[LabelKey.WindowsCloudCode]);
         if (choice == ContentDialogResult.Primary)
             Run(async ct => await ShowAsync(await cloud.ConnectAsync(provider, key.Password, ct), ct));
         else if (choice == ContentDialogResult.Secondary)
@@ -293,7 +308,7 @@ public sealed partial class CloudView : UserControl, IBackTarget, ITitleBarSearc
                 var code = new Progress<DeviceCode>(value =>
                 {
                     if (pending?.Token == ct && !ct.IsCancellationRequested)
-                        Status.Text = $"Visit {value.VerificationUrl} and enter {value.UserCode}";
+                        Status.Text = $"{Strings[LabelKey.SettingsDebridDeviceAuthInstructions]}\n{value.VerificationUrl} · {value.UserCode}";
                 });
                 await ShowAsync(await cloud.AuthorizeAsync(provider, client.Text, code, ct), ct);
             });
@@ -302,18 +317,18 @@ public sealed partial class CloudView : UserControl, IBackTarget, ITitleBarSearc
 
     private async void Debrid(object sender, RoutedEventArgs e)
     {
-        var source = new TextBox { Style = DesignMetrics.Style("DialogTextBox"), Header = "Magnet or torrent hash", MaxLength = 8192 };
-        var hint = new TextBlock { Style = DesignMetrics.Style("SecondaryBody"), Text = "Only the torrent hash is sent to your provider." };
+        var source = new TextBox { Style = DesignMetrics.Style("DialogTextBox"), Header = Strings[LabelKey.WindowsCloudHash], MaxLength = 8192 };
+        var hint = new TextBlock { Style = DesignMetrics.Style("SecondaryBody"), Text = Strings[LabelKey.WindowsCloudHashHint] };
         var form = new StackPanel { Spacing = DesignMetrics.Size("SpaceM"), Children = { source, hint } };
-        if (await PromptAsync("Check debrid cache", form, "Check") != ContentDialogResult.Primary) return;
+        if (await PromptAsync("Debrid", form, Strings[LabelKey.WindowsCloudCheck]) != ContentDialogResult.Primary) return;
         Run(async ct =>
         {
             var match = await cloud.IsCachedAsync(source.Text, ct);
             ct.ThrowIfCancellationRequested();
-            if (!match) throw new CloudException("This video is not cached.");
-            if (await PromptAsync("Cached video", listing?.Provider == CloudProvider.Torbox
-                ? "Opening these files may add the torrent to your TorBox cloud."
-                : "Open the cached files with Premiumize?", "Open files") != ContentDialogResult.Primary) return;
+            if (!match) throw new CloudException(Strings[LabelKey.WindowsCloudMiss]);
+            if (await PromptAsync(Strings[LabelKey.WindowsCachedFiles], listing?.Provider == CloudProvider.Torbox
+                ? Strings[LabelKey.WindowsCloudTorboxHint]
+                : Strings.Format(LabelKey.WindowsOpenInPlayer, "Premiumize"), Strings[LabelKey.WindowsCloudOpen]) != ContentDialogResult.Primary) return;
             var files = await cloud.OpenCachedAsync(source.Text, ct);
             ct.ThrowIfCancellationRequested();
             if (listing != null) Render(listing, files);

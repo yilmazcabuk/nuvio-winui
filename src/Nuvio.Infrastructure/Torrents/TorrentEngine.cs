@@ -51,7 +51,7 @@ public sealed class TorrentEngine : ITorrentEngine
     }
 
     private static DownloadException Unsupported() =>
-        new("Choose a .torrent URL or magnet with supported trackers.");
+        new("Choose a .torrent URL or magnet with supported trackers.", DownloadInput.TorrentLink);
 
     private static bool TrackerAllowed(string value) => Uri.TryCreate(value, UriKind.Absolute, out var uri)
         && uri.UserInfo.Length == 0 && uri.Host.Length > 0 && uri.Fragment.Length == 0 &&

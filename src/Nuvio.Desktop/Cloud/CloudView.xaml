@@ -10,14 +10,14 @@
     <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="{StaticResource SpaceS}" Padding="{StaticResource PagePadding}">
         <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="{StaticResource SpaceS}" SizeChanged="FitHeader">
             <desktop:PageHeader x:Name="Header" Title="{loc:Label Key=LibrarySourceCloud}"/>
-            <ComboBox Grid.Column="1" x:Name="Provider" AutomationProperties.Name="Provider" MinWidth="144"
+            <ComboBox Grid.Column="1" x:Name="Provider" AutomationProperties.Name="{loc:Label Key=WindowsProvider}" MinWidth="144"
                       Style="{StaticResource DialogChoice}" VerticalAlignment="Center" SelectionChanged="SwitchProvider">
                 <ComboBoxItem Content="TorBox"/>
                 <ComboBoxItem Content="Premiumize"/>
             </ComboBox>
             <Button Grid.Column="2" x:Name="Account" Style="{StaticResource RoundIconButton}" Click="AccountClick"
-                    AutomationProperties.AutomationId="CloudAccount" AutomationProperties.Name="Connected services"
-                    ToolTipService.ToolTip="Connected services"><FontIcon Glyph="&#xE77B;" FontSize="18"/></Button>
+                    AutomationProperties.AutomationId="CloudAccount" AutomationProperties.Name="{loc:Label Key=SettingsDebridSectionTitle}"
+                    ToolTipService.ToolTip="{loc:Label Key=SettingsDebridSectionTitle}"><FontIcon Glyph="&#xE77B;" FontSize="18"/></Button>
         </Grid>
         <InfoBar x:Name="Alert" Grid.Row="1" Severity="Error">
             <InfoBar.ActionButton>
@@ -33,7 +33,7 @@
                     <Button x:Name="CacheButton" Style="{StaticResource SplitTabButton}" Click="Debrid"
                             AutomationProperties.AutomationId="CloudDebrid" Content="Debrid"/>
                     <Button x:Name="RefreshButton" Style="{StaticResource SplitIconButton}" Click="Refresh"
-                            AutomationProperties.Name="Refresh library" ToolTipService.ToolTip="Refresh library">
+                            AutomationProperties.Name="{loc:Label Key=ActionRefresh}" ToolTipService.ToolTip="{loc:Label Key=ActionRefresh}">
                         <FontIcon Glyph="&#xE72C;" FontSize="16"/>
                     </Button>
                 </StackPanel>
@@ -64,7 +64,8 @@
                             <TextBlock Text="{Binding Detail}" Style="{StaticResource SecondaryBody}"
                                        MaxLines="2" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
-                        <Border Grid.Column="2" Style="{StaticResource SplitControlGroup}">
+                        <Border Grid.Column="2" Style="{StaticResource SplitControlGroup}"
+                                Background="{StaticResource ElevatedSurface}" BorderBrush="{StaticResource DividerBrush}">
                             <StackPanel Orientation="Horizontal">
                                 <Button Style="{StaticResource SplitIconButton}" Click="Play" AutomationProperties.Name="{Binding Play}"
                                         ToolTipService.ToolTip="{loc:Label Key=ActionPlay}"><FontIcon Glyph="&#xE768;" FontSize="16"/></Button>

@@ -28,12 +28,12 @@ internal sealed class UsenetEngine(DownloadFiles files) : IUsenetEngine
             !server.Tls && !(IPAddress.TryParse(server.Host, out var ip) && IPAddress.IsLoopback(ip)) ||
             server.User.Length > 256 || server.Password.Length > 512 ||
             server.User.Any(char.IsControl) || server.Password.Any(char.IsControl))
-            throw new DownloadException("Choose a valid news server with TLS.");
+            throw new DownloadException("Choose a valid news server with TLS.", DownloadInput.NewsServer);
         if (source.Releases.Length is 0 or > 50 || source.Selected < 0 || source.Selected >= source.Releases.Length ||
             source.Releases.Any(item => item.Url.Length > 8192 || item.Url.IndexOfAny(['#','\\']) >= 0 ||
                 !Uri.TryCreate(item.Url, UriKind.Absolute, out var uri) || uri.UserInfo.Length != 0 ||
                 !(uri.Scheme == "https" || uri.Scheme == "http" && uri.IsLoopback)))
-            throw new DownloadException("Supply up to 50 HTTPS NZB links.");
+            throw new DownloadException("Supply up to 50 HTTPS NZB links.", DownloadInput.NzbLinks);
         return source;
     }
 

@@ -93,10 +93,10 @@ public sealed partial class TitleBarSearchBox : UserControl
         }
         else if (args.Key == VirtualKey.Escape)
         {
-            if (Query.Text.Length > 0) Query.Text = "";
-            else if (target is IBackTarget { CanGoBack: true } page) page.GoBack();
-            else return;
             args.Handled = true;
+            if (args.KeyStatus.WasKeyDown) return;
+            if (Query.Text.Length > 0) Query.Text = "";
+            else args.Handled = target?.EscapeSearch() == true;
         }
     }
 

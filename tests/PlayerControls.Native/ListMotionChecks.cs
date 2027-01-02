@@ -288,7 +288,13 @@ namespace Nuvio.Desktop.Downloads
             view.Search("missing");
             if (view.Empty.Visibility != Visibility.Visible || view.EmptyHint.Visibility == Visibility.Visible)
                 throw new InvalidOperationException("Downloads search showed an empty-queue hint.");
-            view.Search("");
+            view.SetFullscreen(true);
+            var back = 0;
+            view.BackRequested += (_, _) => back++;
+            ITitleBarSearch target = view;
+            if (!target.EscapeSearch() || !view.fullscreen || view.SearchText.Length != 0 || back != 0 ||
+                !target.EscapeSearch() || view.fullscreen || back != 0 || !target.EscapeSearch() || back != 1)
+                throw new InvalidOperationException("Downloads Escape must clear the query, then exit fullscreen, then go back.");
             if (view.pending.Single().Item != item || view.finished.Single().Item != done)
                 throw new InvalidOperationException("Clearing search lost a download.");
             results.Add("Search filters active and completed downloads without changing the queue");
@@ -303,36 +309,88 @@ namespace Nuvio.Desktop.Downloads
             if (view.MoreCommands.Visibility != Visibility.Collapsed || view.ShowFolder.Visibility != Visibility.Visible)
                 throw new InvalidOperationException("Downloads actions did not return at desktop width.");
             results.Add("Downloads exposes compact overflow and restores visible actions on resize");
-            await view.CheckInvalidFieldAsync(false, results);
-            await view.CheckInvalidFieldAsync(true, results);
-            results.Add("Invalid torrent index and Usenet port keep the original draft open for correction");
+            foreach (var kind in Enum.GetValues<DownloadKind>()) await view.CheckInvalidFieldAsync(kind, results);
+            results.Add("Download forms retain drafts and focus missing titles, consent, index, port and rejected links");
+            await view.CheckSubmitRetryAsync();
+            results.Add("Download storage failures retain the draft until a successful retry");
             window.Content = null;
             await Cloud.CloudView.CheckSearchAsync(window, profile, results);
             await Servers.ServersView.CheckRetryAsync(window, results);
         }
 
-        private async Task CheckInvalidFieldAsync(bool usenet, List<string> results)
+        private async Task CheckSubmitRetryAsync()
         {
-            var showing = usenet ? AddUsenetAsync() : AddTorrentAsync();
+            var source = new TextBox { Text = "My draft" };
+            var form = new StackPanel { Children = { source } };
+            var attempts = 0;
+            var showing = SubmitFormAsync("Storage retry", form, "Submit", source, () => null,
+                _ => ++attempts == 1 ? Task.FromException(new UnauthorizedAccessException("private path")) : Task.CompletedTask);
+            var modal = dialog ?? throw new InvalidOperationException("Test form did not open.");
+            try
+            {
+                for (int i = 0; i < 80 && !source.IsLoaded; i++) await Task.Delay(25);
+                var button = (Button)DialogPresentation.Part(modal, "PrimaryButton")!;
+                var invoke = (IInvokeProvider)new ButtonAutomationPeer(button).GetPattern(PatternInterface.Invoke);
+                invoke.Invoke();
+                for (int i = 0; i < 80 && !form.Children.OfType<TextBlock>().Any(); i++) await Task.Delay(25);
+                if (showing.IsCompleted || source.Text != "My draft" || !source.IsEnabled || !modal.IsPrimaryButtonEnabled ||
+                    form.Children.OfType<TextBlock>().Single().Text != UiStrings.Current[LabelKey.SettingsFileFailed])
+                    throw new InvalidOperationException("A storage failure did not leave the form ready to retry.");
+                invoke.Invoke();
+                if (!await showing.WaitAsync(TimeSpan.FromSeconds(5)) || attempts != 2)
+                    throw new InvalidOperationException("Successful retry did not dismiss the download form.");
+            }
+            finally { if (!showing.IsCompleted) modal.Hide(); }
+        }
+
+        private async Task CheckInvalidFieldAsync(DownloadKind kind, List<string> results)
+        {
+            var showing = kind switch
+            {
+                DownloadKind.Direct => AddVideoAsync(),
+                DownloadKind.Torrent => AddTorrentAsync(),
+                _ => AddUsenetAsync()
+            };
             var modal = dialog ?? throw new InvalidOperationException("Transfer form did not open.");
             try
             {
                 var form = (StackPanel)((ScrollViewer)modal.Content).Content;
                 var boxes = form.Children.OfType<TextBox>().ToArray();
-                var field = boxes[usenet ? 3 : 2];
-                boxes[0].Text = "Keep this title";
-                field.Text = "abc";
-                for (int i = 0; i < 80 && !field.IsLoaded; i++) await Task.Delay(25);
-                DesignGallery.CheckHovers(modal, usenet ? "Usenet form" : "Torrent form", results);
+                for (int i = 0; i < 80 && !boxes[0].IsLoaded; i++) await Task.Delay(25);
+                DesignGallery.CheckHovers(modal, $"{kind} form", results);
                 var button = (Button)DialogPresentation.Part(modal, "PrimaryButton")!;
-                ((IInvokeProvider)new ButtonAutomationPeer(button).GetPattern(PatternInterface.Invoke)).Invoke();
-                var message = UiStrings.Current[usenet ? LabelKey.WindowsInvalidPort : LabelKey.WindowsInvalidFileIndex];
-                for (int i = 0; i < 80 && !form.Children.OfType<TextBlock>().Any(t => t.Text == message); i++)
-                    await Task.Delay(25);
-                if (showing.IsCompleted || boxes[0].Text != "Keep this title" ||
-                    !form.Children.OfType<TextBlock>().Any(t => t.Text == message))
-                    throw new InvalidOperationException("The transfer form dropped the draft or failed to show its error.");
-                field.Text = usenet ? "563" : "0";
+                boxes[1].Text = "https://example.invalid/video.mp4";
+                await ExpectErrorAsync(boxes[0], LabelKey.WindowsRequiredField);
+                boxes[0].Text = "Keep this title";
+                if (kind == DownloadKind.Direct)
+                {
+                    boxes[1].Text = "invalid";
+                    await ExpectErrorAsync(boxes[1], LabelKey.WindowsInvalidDownloadLink);
+                    return;
+                }
+                if (kind == DownloadKind.Usenet)
+                {
+                    boxes[2].Text = "example.invalid";
+                    boxes[3].Text = "abc";
+                    await ExpectErrorAsync(boxes[3], LabelKey.WindowsInvalidPort);
+                    return;
+                }
+                boxes[1].Text = "https://example.invalid/video.torrent";
+                boxes[2].Text = "abc";
+                await ExpectErrorAsync(boxes[2], LabelKey.WindowsInvalidFileIndex);
+                boxes[2].Text = "0";
+                await ExpectErrorAsync(form.Children.OfType<CheckBox>().Last(), LabelKey.WindowsRequiredField);
+
+                async Task ExpectErrorAsync(Control field, LabelKey key)
+                {
+                    var draft = boxes.Select(box => box.Text).ToArray();
+                    ((IInvokeProvider)new ButtonAutomationPeer(button).GetPattern(PatternInterface.Invoke)).Invoke();
+                    bool CorrectError() => form.Children.OfType<TextBlock>().Any(t => t.Text == UiStrings.Current[key]) &&
+                        field.FocusState != FocusState.Unfocused;
+                    for (int i = 0; i < 80 && !CorrectError(); i++) await Task.Delay(25);
+                    if (showing.IsCompleted || !draft.SequenceEqual(boxes.Select(box => box.Text)) || !CorrectError())
+                        throw new InvalidOperationException($"{kind} lost the draft or failed to focus the field for {key}.");
+                }
             }
             finally
             {
@@ -365,6 +423,14 @@ namespace Nuvio.Desktop.Cloud
             view.Search("SECOND");
             if (view.Files.Items.Single() is not CloudRow row || row.File != other)
                 throw new InvalidOperationException("Cloud search missed the matching folder.");
+            using var request = new CancellationTokenSource();
+            view.pending = request;
+            ITitleBarSearch target = view;
+            if (!target.EscapeSearch() || view.SearchText.Length != 0 || request.IsCancellationRequested ||
+                !target.EscapeSearch() || !request.IsCancellationRequested)
+                throw new InvalidOperationException("Cloud Escape must clear the query, then cancel pending work.");
+            view.pending = null;
+            view.Search("SECOND");
             view.Render(listing, [file]);
             if (view.SearchText.Length != 0 || view.Files.Items.Count != 1)
                 throw new InvalidOperationException("Cached files inherited a previous folder filter.");

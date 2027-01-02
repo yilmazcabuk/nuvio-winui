@@ -24,11 +24,30 @@ internal sealed class DownloadRow(Download item) : ObservableObject
     public double Percent => Item.Percent;
     public Visibility Progress => Item.CanPause || Item.CanResume ? Visibility.Visible : Visibility.Collapsed;
     public string ActionIcon => Item.CanPause ? "\uE769" : Item.Status == DownloadStatus.Failed ? "\uE72C" : "\uE768";
-    public string More => $"More actions for {Name}";
-    public string Action => (Item.CanPause ? "Pause " : Item.CanResume ? "Resume " : "Play ") + Name;
-    public string Status => Item.Error ?? (Item.Status == DownloadStatus.Completed
-        ? $"{Item.Kind} · {FormatBytes(Item.Bytes)}" + (Item.CaptionLanguage is { } lang ? $" · Captions ({lang})" : "")
-        : $"{Item.Status} · {FormatBytes(Item.Bytes)}" + (Item.Total is long size ? $" / {FormatBytes(size)}" : ""));
+    private static UiStrings Strings => UiStrings.Current;
+    public string More => Strings.Format(LabelKey.WindowsActionTarget, Strings[LabelKey.DetailsActionsMenuLabel], Name);
+    public string Action => Strings.Format(LabelKey.WindowsActionTarget, Strings[Item.CanPause ? LabelKey.ComposeActionPause :
+        Item.Status == DownloadStatus.Failed ? LabelKey.ActionRetry : Item.CanResume ? LabelKey.ActionResume : LabelKey.ActionPlay], Name);
+    public string Status => Item.Status switch
+    {
+        DownloadStatus.Completed => $"{Source} · {FormatBytes(Item.Bytes)}" + (Item.CaptionLanguage is { } lang
+            ? $" · {Strings[LabelKey.ComposePlayerSubtitles]} ({UiStrings.LanguageName(lang)})" : ""),
+        DownloadStatus.Failed => Strings[LabelKey.UpdatesDownloadFailed] + (Item.Error is { } error ? $" · {error}" : ""),
+        _ => $"{State} · {FormatBytes(Item.Bytes)}" + (Item.Total is long size ? $" / {FormatBytes(size)}" : "")
+    };
+    private string Source => Item.Kind switch
+    {
+        DownloadKind.Torrent => Strings[LabelKey.WindowsTorrent],
+        DownloadKind.Usenet => "Usenet",
+        _ => Strings[LabelKey.WindowsDirectVideo]
+    };
+    private string State => Strings[Item.Status switch
+    {
+        DownloadStatus.Downloading => LabelKey.WindowsDownloading,
+        DownloadStatus.Paused => LabelKey.PartyPaused,
+        DownloadStatus.Removing => LabelKey.WindowsRemoving,
+        _ => LabelKey.WindowsQueued
+    }];
 
     private static string FormatBytes(long value) => value switch
     {
@@ -59,6 +78,7 @@ public sealed partial class DownloadsView : UserControl, IBackTarget, ITitleBarS
     public event Action? ToggleFullscreen;
     public event EventHandler? BackRequested;
     public event Action<PlaybackRequest>? PlayRequested;
+    public event Action? SearchContextChanged;
     public string SearchPlaceholder => ITitleBarSearch.Placeholder(UiStrings.Current[LabelKey.ComposeSettingsRootDownloadsTitle]);
     public string SearchText { get; private set; } = "";
 
@@ -126,7 +146,9 @@ public sealed partial class DownloadsView : UserControl, IBackTarget, ITitleBarS
         FullscreenItem.Icon = new SymbolIcon(enabled ? Symbol.BackToWindow : Symbol.FullScreen);
     }
 
-    private void Expand(object sender, RoutedEventArgs e)
+    private void Expand(object sender, RoutedEventArgs e) => ChangeFullscreen();
+
+    private void ChangeFullscreen()
     {
         SetFullscreen(!fullscreen);
         ToggleFullscreen?.Invoke();
@@ -138,8 +160,22 @@ public sealed partial class DownloadsView : UserControl, IBackTarget, ITitleBarS
     {
         if (dialog != null || e.Key is not (VirtualKey.F11 or VirtualKey.Escape)) return;
         e.Handled = true;
-        if (e.Key == VirtualKey.F11 || fullscreen) Expand(sender, e);
+        if (e.KeyStatus.WasKeyDown) return;
+        if (e.Key == VirtualKey.F11) ChangeFullscreen();
+        else EscapeSearch();
+    }
+
+    public bool EscapeSearch()
+    {
+        if (dialog != null) return false;
+        if (SearchText.Length > 0)
+        {
+            Search("");
+            SearchContextChanged?.Invoke();
+        }
+        else if (fullscreen) ChangeFullscreen();
         else GoBack();
+        return true;
     }
 
     // Reuse each row so progress changes never take keyboard focus away from its buttons.
@@ -231,31 +267,95 @@ public sealed partial class DownloadsView : UserControl, IBackTarget, ITitleBarS
         });
     }
 
-    private async Task<bool> ConfirmAsync(string title, object content, string action,
-        Func<(Control Field, string Message)?>? validate = null)
+    private async Task<bool> ConfirmAsync(string title, object content, string action)
     {
         if (!IsLoaded || dialog != null) return false;
-        dialog = DialogPresentation.Prompt(XamlRoot, title,
-            validate == null ? content : new ScrollViewer { Content = content }, action);
-        if (validate != null && content is StackPanel form)
-        {
-            var error = new TextBlock { Style = DesignMetrics.Style("ErrorMessage"), Visibility = Visibility.Collapsed };
-            AutomationProperties.SetLiveSetting(error, Microsoft.UI.Xaml.Automation.Peers.AutomationLiveSetting.Assertive);
-            dialog.PrimaryButtonClick += (_, args) =>
-            {
-                if (form.Children.Contains(error)) form.Children.Remove(error);
-                if (validate() is not { } invalid) return;
-                args.Cancel = true;
-                form.Children.Insert(form.Children.IndexOf(invalid.Field) + 1, error);
-                error.Text = invalid.Message;
-                error.Visibility = Visibility.Visible;
-                invalid.Field.Focus(FocusState.Keyboard);
-                if (invalid.Field is TextBox box) box.SelectAll();
-                error.StartBringIntoView();
-            };
-        }
+        dialog = DialogPresentation.Prompt(XamlRoot, title, content, action);
         try { return await dialog.ShowDismissibleAsync() == ContentDialogResult.Primary; }
         finally { dialog = null; }
+    }
+
+    private static (Control, LabelKey)? Required(params TextBox[] fields) =>
+        fields.FirstOrDefault(field => string.IsNullOrWhiteSpace(field.Text)) is { } empty
+            ? (empty, LabelKey.WindowsRequiredField) : null;
+
+    private async Task<bool> SubmitFormAsync(string title, StackPanel form, string action, TextBox source,
+        Func<(Control Field, LabelKey Message)?> validate, Func<CancellationToken, Task> submit, TextBox? server = null)
+    {
+        if (!IsLoaded || dialog != null || lifetime == null) return false;
+        using var operation = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
+        var prompt = dialog = DialogPresentation.Prompt(XamlRoot, title, new ScrollViewer { Content = form }, action);
+        var error = new TextBlock { Style = DesignMetrics.Style("ErrorMessage") };
+        AutomationProperties.SetLiveSetting(error, Microsoft.UI.Xaml.Automation.Peers.AutomationLiveSetting.Assertive);
+        var fields = form.Children.OfType<Control>().ToArray();
+        var accepted = false;
+        var submission = Task.CompletedTask;
+        Alert.IsOpen = false;
+        // Keep Cancel and Escape available during network work, including torrent previews.
+        prompt.Closing += (_, _) => operation.Cancel();
+        prompt.PrimaryButtonClick += (_, args) =>
+        {
+            args.Cancel = true;
+            if (!submission.IsCompleted || operation.IsCancellationRequested) return;
+            if (form.Children.Contains(error)) form.Children.Remove(error);
+            if (validate() is { } invalid) ShowError(invalid.Field, UiStrings.Current[invalid.Message]);
+            else submission = SubmitAsync();
+        };
+        try
+        {
+            await prompt.ShowDismissibleAsync();
+            await submission;
+        }
+        finally { dialog = null; }
+        await RefreshAsync();
+        return accepted;
+
+        void ShowError(Control field, string message)
+        {
+            error.Text = message;
+            form.Children.Insert(form.Children.IndexOf(field) + 1, error);
+            field.Focus(FocusState.Keyboard);
+            if (field is TextBox box) box.SelectAll();
+            error.StartBringIntoView();
+            FormFeedback.Announce(error);
+        }
+
+        async Task SubmitAsync()
+        {
+            prompt.IsPrimaryButtonEnabled = false;
+            prompt.PrimaryButtonText = UiStrings.Current[LabelKey.PartyLoading];
+            foreach (var field in fields) field.IsEnabled = false;
+            // Let the canceled primary click finish even if the queue completes synchronously.
+            await Task.Yield();
+            try
+            {
+                operation.Token.ThrowIfCancellationRequested();
+                await submit(operation.Token);
+            }
+            catch (Exception failure) when (failure is not OutOfMemoryException)
+            {
+                if (operation.IsCancellationRequested) return;
+                prompt.PrimaryButtonText = action;
+                prompt.IsPrimaryButtonEnabled = true;
+                foreach (var field in fields) field.IsEnabled = true;
+                // Raw transport and storage exceptions may contain private URLs or local paths.
+                var input = (failure as DownloadException)?.Input;
+                ShowError(input == DownloadInput.NewsServer ? server ?? source : source, input switch
+                {
+                    DownloadInput.DirectLink => UiStrings.Current[LabelKey.WindowsInvalidDownloadLink],
+                    DownloadInput.TorrentLink => UiStrings.Current[LabelKey.WindowsInvalidTorrent],
+                    DownloadInput.NewsServer => UiStrings.Current[LabelKey.ServersErrorAddress],
+                    DownloadInput.NzbLinks => UiStrings.Current[LabelKey.WindowsNzbLinks],
+                    _ when failure is DownloadException => failure.Message,
+                    _ when failure is IOException or UnauthorizedAccessException => UiStrings.Current[LabelKey.SettingsFileFailed],
+                    _ => UiStrings.Current[LabelKey.UpdatesDownloadFailed]
+                });
+                return;
+            }
+            if (operation.IsCancellationRequested) return;
+            accepted = true;
+            prompt.Hide();
+        }
     }
 
     private static MenuFlyoutItem Command(string text, Symbol icon) =>
@@ -268,20 +368,22 @@ public sealed partial class DownloadsView : UserControl, IBackTarget, ITitleBarS
         var menu = new MenuFlyout { MenuFlyoutPresenterStyle = DesignMetrics.Style("CompactMenu") };
         if (item.Status == DownloadStatus.Completed)
         {
-            var captions = Command("Add captions", Symbol.ClosedCaption);
+            var captions = Command(UiStrings.Current[LabelKey.WindowsAddSubtitles], Symbol.ClosedCaption);
             captions.Click += async (_, _) =>
             {
-                var url = new TextBox { Style = DesignMetrics.Style("DialogTextBox"), Header = "Subtitle URL (.srt)", MaxLength = 8192 };
+                var url = new TextBox { Style = DesignMetrics.Style("DialogTextBox"),
+                    Header = $"{UiStrings.Current[LabelKey.ComposePlayerSubtitles]} · URL (.srt)", MaxLength = 8192 };
+                var tags = PlaybackLanguages.Subtitles.Where(tag => tag is not ("device" or "none" or "forced")).ToArray();
                 var languages = new ComboBox
                 {
                     Style = DesignMetrics.Style("DialogChoice"),
-                    Header = "Language", ItemsSource = PlaybackLanguages.Subtitles.Where(tag =>
-                        tag is not ("device" or "none" or "forced")).ToArray(), SelectedItem = "en"
+                    Header = UiStrings.Current[LabelKey.StreamsLanguage],
+                    ItemsSource = tags.Select(UiStrings.LanguageName).ToArray(), SelectedIndex = Array.IndexOf(tags, "en")
                 };
-                if (await ConfirmAsync("Add offline captions",
-                    new StackPanel { Spacing = DesignMetrics.Size("SpaceM"), Children = { url, languages } }, "Save") &&
-                    languages.SelectedItem is string language)
-                    Execute(ct => queue.SaveCaptionAsync(item.Id, url.Text, language, ct));
+                var form = new StackPanel { Spacing = DesignMetrics.Size("SpaceM"), Children = { url, languages } };
+                await SubmitFormAsync(captions.Text, form, UiStrings.Current[LabelKey.ActionSave], url,
+                    () => Required(url) ?? (languages.SelectedIndex < 0 ? (languages, LabelKey.WindowsRequiredField) : null),
+                    ct => queue.SaveCaptionAsync(item.Id, url.Text.Trim(), tags[languages.SelectedIndex], ct));
             };
             menu.Items.Add(captions);
         }
@@ -299,9 +401,9 @@ public sealed partial class DownloadsView : UserControl, IBackTarget, ITitleBarS
     private void Add(object sender, RoutedEventArgs e)
     {
         var menu = new MenuFlyout { MenuFlyoutPresenterStyle = DesignMetrics.Style("CompactMenu") };
-        var video = Command("Direct video", Symbol.Video);
+        var video = Command(UiStrings.Current[LabelKey.WindowsDirectVideo], Symbol.Video);
         video.Click += async (_, _) => await AddVideoAsync();
-        var torrent = Command("Torrent", Symbol.Share);
+        var torrent = Command(UiStrings.Current[LabelKey.WindowsTorrent], Symbol.Share);
         torrent.Click += async (_, _) => await AddTorrentAsync();
         var usenet = Command("Usenet", Symbol.World);
         usenet.Click += async (_, _) => await AddUsenetAsync();
@@ -314,10 +416,10 @@ public sealed partial class DownloadsView : UserControl, IBackTarget, ITitleBarS
     private async Task AddVideoAsync()
     {
         var field = DesignMetrics.Style("DialogTextBox");
-        var title = new TextBox { Style = field, Header = "Title", MaxLength = 256 };
-        var url = new TextBox { Style = field, Header = "Direct video URL", MaxLength = 8192 };
-        if (await ConfirmAsync(UiStrings.Current[LabelKey.WindowsAddDownload],
-            new StackPanel { Spacing = DesignMetrics.Size("SpaceM"), Children = { title, url } }, UiStrings.Current[LabelKey.AudioSyncModelDownload]))
-            Execute(ct => queue.AddVideoAsync(title.Text, url.Text, ct));
+        var title = new TextBox { Style = field, Header = UiStrings.Current[LabelKey.WindowsVideoTitle], MaxLength = 256 };
+        var url = new TextBox { Style = field, Header = $"{UiStrings.Current[LabelKey.WindowsDirectVideo]} · URL", MaxLength = 8192 };
+        var form = new StackPanel { Spacing = DesignMetrics.Size("SpaceM"), Children = { title, url } };
+        await SubmitFormAsync(UiStrings.Current[LabelKey.WindowsAddDownload], form, UiStrings.Current[LabelKey.AudioSyncModelDownload],
+            url, () => Required(title, url), ct => queue.AddVideoAsync(title.Text, url.Text.Trim(), ct));
     }
 }

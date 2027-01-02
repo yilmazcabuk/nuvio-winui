@@ -19,7 +19,7 @@ internal sealed class DirectTransfer(DownloadFiles files, HttpMessageHandler? ha
     public void Validate(string source)
     {
         if (!AddonStreamProvider.TryGetDirectUrl(source, out var url) || !DirectDownload.SupportsStream(url))
-            throw new DownloadException("Choose a direct HTTPS video file or local HTTP file.");
+            throw new DownloadException("Choose a direct HTTPS video file or local HTTP file.", DownloadInput.DirectLink);
     }
 
     public async Task<long> TransferAsync(DownloadRecord record, Func<DownloadCheckpoint, Task> checkpoint,
@@ -144,7 +144,7 @@ internal sealed class DirectTransfer(DownloadFiles files, HttpMessageHandler? ha
     {
         var path = files.Caption(id, language);
         if (!AddonStreamProvider.TryGetDirectUrl(url, out var endpoint))
-            throw new DownloadException("Use a direct HTTPS subtitle link or local HTTP link.");
+            throw new DownloadException("Use a direct HTTPS subtitle link or local HTTP link.", DownloadInput.DirectLink);
         byte[] bytes;
         try { bytes = await client.GetByteArrayAsync(endpoint, ct).ConfigureAwait(false); }
         catch (Exception e) when (e is HttpRequestException || e is OperationCanceledException && !ct.IsCancellationRequested)

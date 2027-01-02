@@ -18,7 +18,8 @@
                     <ProgressBar Visibility="{Binding Progress}" Value="{Binding Percent}" IsIndeterminate="{Binding UnknownSize}"
                                  Style="{StaticResource MediaProgress}" Height="3"/>
                 </StackPanel>
-                <Border Grid.Column="2" Style="{StaticResource SplitControlGroup}">
+                <Border Grid.Column="2" Style="{StaticResource SplitControlGroup}"
+                        Background="{StaticResource ElevatedSurface}" BorderBrush="{StaticResource DividerBrush}">
                     <StackPanel Orientation="Horizontal">
                         <Button Style="{StaticResource SplitIconButton}" Click="Activate" IsEnabled="{Binding Available}"
                                 AutomationProperties.Name="{Binding Action}" ToolTipService.ToolTip="{Binding Action}">

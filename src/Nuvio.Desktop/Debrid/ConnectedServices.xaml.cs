@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Nuvio.Application.Cloud;
+using Nuvio.Application.Localization;
 using Nuvio.Domain.Cloud;
 
 namespace Nuvio.Desktop.Debrid;
@@ -32,9 +33,12 @@ public sealed partial class ConnectedServices : UserControl
     private static void Status(Button button, TextBlock status, TextBlock hint, CloudProvider provider, CloudListing listing)
     {
         var linked = listing.Accounts.Contains(provider);
-        status.Text = linked ? "Connected" : "Not set";
-        hint.Text = linked ? $"Disconnect your {provider} account." : $"Link your {provider} account in the browser.";
-        AutomationProperties.SetName(button, (linked ? "Disconnect " : "Connect ") + provider);
+        var strings = UiStrings.Current;
+        status.Text = strings[linked ? LabelKey.TrackerConnected : LabelKey.PartyDisconnected];
+        hint.Text = strings.Format(LabelKey.WindowsActionTarget,
+            strings[linked ? LabelKey.SettingsDebridDisconnect : LabelKey.ServersConnect],
+            provider == CloudProvider.Torbox ? "TorBox" : "Premiumize");
+        AutomationProperties.SetName(button, hint.Text);
     }
 
     private void Changed(object sender, RoutedEventArgs e)
