@@ -87,6 +87,8 @@ public sealed partial class HomeView
         check(hadPager && CompactPager.Visibility == Visibility.Collapsed && Math.Abs(Top(Shelves) - firstShelf) < 1,
             "A single catalog result and multiple compact pages use the same hero height");
         // The catalog fixtures themselves are read-only. Use an editable copy to exercise both actions.
+        check(!SaveFeature.IsEnabled && SaveFeature.Foreground == Brush("MutedText"),
+            "A read-only featured bookmark stays visible on the disabled button");
         var editable = original[0].Entry with { Title = original[0].Entry.Title with { } };
         var buttonSize = SaveFeature.ActualSize;
         foreach (var inLibrary in new[] { true, false })
@@ -95,7 +97,7 @@ public sealed partial class HomeView
             UpdateLayout();
             var command = UiStrings.Current[inLibrary ? LabelKey.HeroRemoveFromLibrary : LabelKey.HeroAddToLibrary];
             check(SaveFeature.IsEnabled && SaveFeature.ActualSize == buttonSize &&
-                FeaturedLibraryIcon.Glyph == (inLibrary ? "\uE73E" : "\uE710") &&
+                ReferenceEquals(FeaturedLibraryIcon.Template, App.Current.Resources[inLibrary ? "SavedSymbol" : "AddToLibrarySymbol"]) &&
                 SaveFeature.Foreground == Brush(inLibrary ? "CinematicInk" : "PrimaryText") &&
                 (SaveFeature.Background == Brush("CinematicAccent")) == inLibrary &&
                 AutomationProperties.GetName(SaveFeature) == command && ToolTipService.GetToolTip(SaveFeature) as string == command &&

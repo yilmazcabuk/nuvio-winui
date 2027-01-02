@@ -93,9 +93,16 @@ public sealed partial class DetailsView
         var resume = await Mount(new(title, null, PlaybackProgress.Capture(session, 15000, 150000, false, 1)), editable: true);
         check(resume.HasDirectAction(resume.Save, LabelKey.HeroRemoveFromLibrary) &&
             resume.HasDirectAction(resume.Watched, LabelKey.HeroMarkWatched) &&
+            ReferenceEquals(resume.WatchIcon.Template, App.Current.Resources["UnwatchedSymbol"]) &&
             resume.HasDirectAction(resume.History, LabelKey.WindowsHideHistory),
             "A resumable movie exposes library, watched and history actions together");
         resume.CheckTrailerLayout(check);
+        resume.UpdateEntry(resume.Entry with { Progress = resume.Entry.Progress!.MarkWatched(true, 2) });
+        resume.UpdateLayout();
+        check(resume.HasDirectAction(resume.Watched, LabelKey.HeroMarkUnwatched) &&
+            ReferenceEquals(resume.WatchIcon.Template, App.Current.Resources["WatchedSymbol"]) &&
+            ReferenceEquals(resume.SaveIcon.Template, App.Current.Resources["SavedSymbol"]),
+            "Marking a saved movie watched fills the eye and preserves the bookmark");
 
         var unsupported = await Mount(new(new("unknown", "radio", "Radio"), null, null), editable: true);
         check(unsupported.Unavailable.Visibility == Visibility.Visible && unsupported.RemoveUnavailable.Visibility == Visibility.Visible &&

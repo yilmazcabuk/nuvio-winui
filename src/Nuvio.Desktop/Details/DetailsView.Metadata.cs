@@ -286,7 +286,7 @@ public sealed class EpisodeItem(EpisodeCard card, int summaryLines) : Observable
     public Visibility MarkVisible => Released ? Visibility.Visible : Visibility.Collapsed;
     public string PlayLabel => $"{Number}  {Title}";
     public string MarkLabel => $"{UiStrings.Current[Card.Watched ? LabelKey.EpisodeMarkUnwatched : LabelKey.EpisodeMarkWatched]} · {Number}";
-    public string MarkGlyph => Card.Watched ? "\uE930" : "\uECCA";
+    public ControlTemplate MarkSymbol => MediaSymbols.Watch(Card.Watched);
     public Visibility SubtitleVisible => Subtitle.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
     public string Subtitle => string.Join("   ", new[]
     {

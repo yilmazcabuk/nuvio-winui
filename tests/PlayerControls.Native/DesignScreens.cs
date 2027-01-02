@@ -77,6 +77,13 @@ internal static class DesignScreens
                 await Capture("trailer-" + type, root);
                 details.ApplyPreferences(new(DetailsLayout: DetailsLayout.Cinematic));
                 await Capture("cinematic-" + type, root);
+                if (type == "movie")
+                {
+                    var completed = PlaybackProgress.Capture(new(1, title.ContentId, title.ContentId, title.Name),
+                        93 * 60_000, 93 * 60_000, true, 1);
+                    details.UpdateEntry(details.Entry with { Progress = completed });
+                    await Capture("watched-movie", root);
+                }
             }
         }
         finally
@@ -247,6 +254,7 @@ internal static class DesignScreens
                     var row = (GridView)page.FindName("RecentRow");
                     var section = (StackPanel)page.FindName("RecentSection");
                     var previous = section.Visibility;
+                    var settings = profile.Settings.Current;
                     try
                     {
                         // Add checkpoints to the in-memory gallery only. Exercise the real card template and progress bar.
@@ -263,9 +271,31 @@ internal static class DesignScreens
                             "Continue Watching renders landscape artwork with playback progress");
                         await Task.Delay(450);
                         await Save("home-continue", 1200, root);
+
+                        var entries = model.Recent.Select(card => card.Entry).ToArray();
+                        await profile.Settings.SaveAsync(settings with { WatchStyle = ContinueWatchingStyle.Wide });
+                        model.ApplySettings();
+                        var series = entries[1].Title with { ContentType = "series" };
+                        entries[1] = new(series, null, PlaybackProgress.Capture(
+                            new(1, series.ContentId, "episode-2", series.Name, 1, 2), 7 * 60_000, 48 * 60_000, false, 1));
+                        foreach (var entry in entries)
+                            model.Recent.Add(new(entry, model.Layout, profile.Settings.Current));
+                        model.Recent[1].ShowResumeArtwork(new("episode-2", 1, 2, "New Growth") { Thumbnail = titles[2].Background });
+                        section.Visibility = Visibility.Visible;
+                        await Check(() => row.ContainerFromIndex(0) is GridViewItem { ContentTemplateRoot: Grid tile } &&
+                            tile.FindName("RemainingTime") is TextBlock { Text: "1h 10m left", ActualWidth: > 0 } &&
+                            tile.FindName("PosterArt") is CoverImage { Picture: not null },
+                            "Wide pairs the portrait strip with hours and minutes left");
+                        await Check(() => row.ContainerFromIndex(1) is GridViewItem { ContentTemplateRoot: Grid tile } &&
+                            tile.FindName("RemainingTime") is TextBlock { Text: "41m left" } &&
+                            tile.FindName("PosterArt") is CoverImage { Picture: not null } poster && poster.SourcePath == series.Poster,
+                            "Wide keeps the series poster and shows the time left in the current episode");
+                        await Save("home-continue-wide", 1200, root);
                     }
                     finally
                     {
+                        await profile.Settings.SaveAsync(settings);
+                        model.ApplySettings();
                         section.Visibility = previous;
                         model.Recent.Clear();
                     }

@@ -157,11 +157,12 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         History.Visibility = canHide ? Visibility.Visible : Visibility.Collapsed;
         availableActions = ActionButtons.Children.OfType<Button>().Where(button => button.Visibility == Visibility.Visible).ToArray();
         ActionGroup.Visibility = Show(availableActions.Length > 0);
-        SetAction(Watched, WatchIcon, entry.WasWatched, UiStrings.Current[LabelKey.HeroMarkWatched], UiStrings.Current[LabelKey.HeroMarkUnwatched], "\uECCA", "\uE930");
-        SetAction(History, HistoryIcon, IsHidden, UiStrings.Current[LabelKey.WindowsHideHistory],
-            UiStrings.Current[LabelKey.WindowsRestoreHistory], "\uED1A", "\uE7B3");
-        SetAction(Save, SaveIcon, entry.InLibrary, UiStrings.Current[LabelKey.HeroAddToLibrary], UiStrings.Current[LabelKey.HeroRemoveFromLibrary],
-            (string)App.Current.Resources["LibraryAddGlyph"], (string)App.Current.Resources["LibrarySavedGlyph"]);
+        WatchIcon.Template = MediaSymbols.Watch(entry.WasWatched);
+        HistoryIcon.Glyph = IsHidden ? "\uE7B3" : "\uED1A";
+        SaveIcon.Template = MediaSymbols.Library(entry.InLibrary);
+        SetAction(Watched, WatchIcon, entry.WasWatched, LabelKey.HeroMarkWatched, LabelKey.HeroMarkUnwatched);
+        SetAction(History, HistoryIcon, IsHidden, LabelKey.WindowsHideHistory, LabelKey.WindowsRestoreHistory);
+        SetAction(Save, SaveIcon, entry.InLibrary, LabelKey.HeroAddToLibrary, LabelKey.HeroRemoveFromLibrary);
         AutomationProperties.SetItemStatus(Save, entry.InLibrary ? UiStrings.Current[LabelKey.ActionSaved] : "");
         SaveText.Text = UiStrings.Current[entry.InLibrary ? LabelKey.ActionSaved : LabelKey.HeroAddToLibrary];
         Unavailable.Visibility = labels.CanOpen ? Visibility.Collapsed : Visibility.Visible;
@@ -309,7 +310,7 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
         if (SaveText.Visibility != Show(libraryPill))
         {
             SaveText.Visibility = Show(libraryPill);
-            SaveIcon.FontSize = libraryPill ? 16 : 20;
+            SaveIcon.Width = SaveIcon.Height = libraryPill ? 19 : 24;
         }
         Save.MaxWidth = libraryPill && double.IsFinite(Info.Width)
             ? inline ? remaining / 2 - CommandRow.Spacing : Info.Width
@@ -397,16 +398,13 @@ public sealed partial class DetailsView : UserControl, IBackTarget, ITitleBarSea
     private bool IsHidden => Entry.HasNextUp ? Entry.NextUpHidden : Entry.Progress?.HistoryOnly == true;
     private void ToggleHistory(object sender, RoutedEventArgs args) => HiddenRequested?.Invoke(!IsHidden);
 
-    private void SetAction(Button button, FontIcon icon, bool active, string label, string activeLabel,
-        string glyph, string activeGlyph)
+    private void SetAction(Button button, FrameworkElement icon, bool active, LabelKey label, LabelKey activeLabel)
     {
-        var name = active ? activeLabel : label;
+        var name = UiStrings.Current[active ? activeLabel : label];
+        if (IsLoaded && button.Visibility == Visibility.Visible && AutomationProperties.GetName(button) != name)
+            DesktopMotion.Reveal(icon);
         ToolTipService.SetToolTip(button, name);
         AutomationProperties.SetName(button, name);
-        var next = active ? activeGlyph : glyph;
-        if (icon.Glyph != next && IsLoaded && button.Visibility == Visibility.Visible)
-            DesktopMotion.Reveal(icon);
-        icon.Glyph = next;
         button.Foreground = (Microsoft.UI.Xaml.Media.Brush)global::Microsoft.UI.Xaml.Application.Current.Resources[
             active ? "AccentForeground" : "PrimaryText"];
         if (active) button.Background = (Microsoft.UI.Xaml.Media.Brush)global::Microsoft.UI.Xaml.Application.Current.Resources["Accent"];

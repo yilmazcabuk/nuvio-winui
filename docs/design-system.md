@@ -108,9 +108,9 @@ Generated [Dusk.png](../src/Nuvio.Desktop/Assets/Dusk.png) with the built-in ima
 
 ### Library and Continue Watching
 
-Use a plus to save a title and a checkmark for a saved title. The tooltip and accessible name describe the available action. Announce the saved state separately.
+Use an outlined bookmark with a plus for **Add to library** and a filled bookmark for a saved title. Use an outlined eye for unwatched titles and episodes and a filled eye for watched ones. The tooltip and accessible name describe the available action. Announce the saved state separately.
 
-On Continue Watching cards, hover zooms the artwork inside a stationary frame. Keep labels and progress in place. Render the existing progress immediately and animate only a new checkpoint for the same video. With reduced motion, use a static hover tint and update progress immediately.
+On Continue Watching cards, hover zooms the artwork inside a stationary frame. Keep labels and progress in place. Wide cards show the time left below the progress bar, or **Resume** when the duration is unknown. Render the existing progress immediately and animate only a new checkpoint for the same video. With reduced motion, use a static hover tint and update progress immediately.
 
 ### Dropdowns
 
@@ -124,7 +124,7 @@ Use Poster preview for [Library sorting](reference/winui/library-sort-menu.png),
 
 [ArtworkGlow](../src/Nuvio.Desktop/Artwork/ArtworkGlow.cs) adds soft radial gradients behind the text and controls. Sign-in and Guest Home use fixed indigo, rose and blue tones picked for the bundled Dusk illustration. On a wide sign-in screen, `SignInEdge` blends the landscape into the form background.
 
-Featured Home samples the displayed banner, fallback poster or local thumbnail once it is visible. [ArtworkPalette](../src/Nuvio.Windows/Artwork/ArtworkPalette.cs) groups similar hues and selects a dominant color and a second tint. Compare the gold and plum in [The Last Eclipse](reference/winui/featured-eclipse.png) with the teal and blue in [A Blue Horizon](reference/winui/featured-lagoon.png). The selected navigation tab, Play or Resume, the saved checkmark and the active pager use the sampled color. Their foreground uses the matching `CinematicInk`. Missing, neutral or scrolled-off artwork restores the profile accent. Settings and the player keep their own colors.
+Featured Home samples the displayed banner, fallback poster or local thumbnail once it is visible. [ArtworkPalette](../src/Nuvio.Windows/Artwork/ArtworkPalette.cs) groups similar hues and selects a dominant color and a second tint. Compare the gold and plum in [The Last Eclipse](reference/winui/featured-eclipse.png) with the teal and blue in [A Blue Horizon](reference/winui/featured-lagoon.png). The selected navigation tab, Play or Resume, the saved bookmark button and the active pager use the sampled color. Their foreground uses the matching `CinematicInk`. Missing, neutral or scrolled-off artwork restores the profile accent. Settings and the player keep their own colors.
 
 The compositor moves each gradient up to 38 units horizontally and 22 vertically over a 16–22 second loop. Featured colors fade over 400 ms. Stop the drift when Home is covered or the feature scrolls out of view. Reduced motion keeps the colors still and switches palettes immediately. A Windows contrast theme hides the gradients.
 

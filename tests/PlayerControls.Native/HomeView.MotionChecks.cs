@@ -213,6 +213,9 @@ public sealed partial class HomeView
                 var art = (FrameworkElement)card.FindName("PosterArt");
                 var tint = (Border)card.FindName("HoverTint");
                 await Until(() => checkpoint.IsLoaded && checkpoint.ActualWidth > 0);
+                if (template == "ContinueWide")
+                    Check(card.FindName("RemainingTime") is TextBlock { Text: "12m left", ActualWidth: > 0 },
+                        "Wide shows the remaining time below the progress bar");
                 var track = (Border)((Grid)VisualTreeHelper.GetChild(checkpoint, 0)).Children.Single();
                 var fill = (FrameworkElement)track.Child;
                 var origin = checkpoint.TransformToVisual(root).TransformPoint(default);
@@ -228,6 +231,9 @@ public sealed partial class HomeView
                 SetPosterHover(card, true);
                 card.DataContext = Checkpoint(template, 55);
                 var change = checkpoint.Tag;
+                if (template == "ContinueWide")
+                    Check(((TextBlock)card.FindName("RemainingTime")).Text == "7m left",
+                        "The remaining time updates when a checkpoint changes");
                 card.DataContext = Checkpoint(template, 55);
                 Check(art.ScaleTransition == null && art.Scale == Vector3.One && tint.Opacity == 0 &&
                     (change != null) == DesktopMotion.Enabled && ReferenceEquals(change, checkpoint.Tag),
@@ -241,6 +247,21 @@ public sealed partial class HomeView
                 root.Children.Remove(card);
                 await Until(() => !checkpoint.IsLoaded && checkpoint.Tag == null);
             }
+            var wide = (Panel)((DataTemplate)home.Resources["ContinueWide"]).LoadContent();
+            var posterUrl = new Uri(Path.Combine(assets, "LaunchMark.png")).AbsoluteUri;
+            var series = new ContinuationCard(new(fixtures[^1] with { Poster = posterUrl }, null, null), model.Layout,
+                new(WatchStyle: ContinueWatchingStyle.Wide, BlurNextUp: true));
+            wide.DataContext = series;
+            root.Children.Add(wide);
+            var image = (Artwork.CoverImage)wide.FindName("PosterArt");
+            await Until(() => image.IsLoaded && image.SourcePath == posterUrl);
+            series.ShowResumeArtwork(new("second", 1, 2, "Return")
+                { Thumbnail = new Uri(Path.Combine(assets, "Dusk.png")).AbsoluteUri });
+            wide.UpdateLayout();
+            Check(image.SourcePath == posterUrl && !image.Obscure && series.EpisodeTitle == "Return",
+                "Wide keeps the series poster when the episode title and still arrive");
+            root.Children.Remove(wide);
+
             var progress = new ProgressBar { Minimum = 0, Maximum = 100 };
             progress.DataContextChanged += home.RebindProgress;
             root.Children.Add(progress);

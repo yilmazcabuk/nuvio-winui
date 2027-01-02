@@ -72,8 +72,9 @@
                     <Border BorderBrush="{StaticResource DividerBrush}" BorderThickness="1" CornerRadius="{StaticResource MediaCorner}" IsHitTestVisible="False"/>
                     <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="9" Width="26" Height="26"
                             Background="{StaticResource ArtworkCaption}" CornerRadius="13" Visibility="{Binding Watched}">
-                        <FontIcon Glyph="&#xE73E;" FontSize="14" Foreground="{StaticResource PrimaryText}"
-                                  AutomationProperties.Name="{loc:Label Key=LibraryWatchedFilterWatched}"/>
+                        <ContentControl Template="{StaticResource WatchedSymbol}" Width="17" Height="17"
+                                        HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource PrimaryText}"
+                                        AutomationProperties.Name="{loc:Label Key=LibraryWatchedFilterWatched}"/>
                     </Border>
                     <Grid Visibility="{Binding HasProgress}" VerticalAlignment="Bottom" Height="56">
                         <Grid.Background>
@@ -129,8 +130,9 @@
                                Foreground="{StaticResource MutedText}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
-                    <FontIcon Visibility="{Binding Watched}" Glyph="&#xE73E;" FontSize="15" Margin="0,0,8,0"
-                              AutomationProperties.Name="{loc:Label Key=LibraryWatchedFilterWatched}"/>
+                    <ContentControl Visibility="{Binding Watched}" Template="{StaticResource WatchedSymbol}" Width="18" Height="18"
+                                    Margin="0,0,8,0" VerticalAlignment="Center" Foreground="{StaticResource PrimaryText}"
+                                    AutomationProperties.Name="{loc:Label Key=LibraryWatchedFilterWatched}"/>
                     <FontIcon Visibility="{Binding Feature.HasRating}" Glyph="&#xE735;" FontSize="13" Foreground="{StaticResource ImdbRatingText}"/>
                     <TextBlock Visibility="{Binding Feature.HasRating}" Text="{Binding Feature.Rating}" FontFamily="{StaticResource StrongFace}"/>
                 </StackPanel>
@@ -211,8 +213,8 @@
                         <ProgressBar x:Name="Checkpoint" Style="{StaticResource MediaProgress}" Template="{StaticResource ContinuationProgress}"
                                      Height="{Binding Layout.Size.Progress}" Value="{Binding Percent}"
                                      Loaded="ShowProgress" DataContextChanged="RebindProgress" Unloaded="HideProgress"/>
-                        <TextBlock Text="{Binding WatchedLabel}" FontSize="{Binding Layout.Size.ProgressLabel}"
-                                   Foreground="{StaticResource SecondaryText}"/>
+                        <TextBlock x:Name="RemainingTime" Text="{Binding Badge}" FontSize="{Binding Layout.Size.ProgressLabel}"
+                                   Foreground="{StaticResource SecondaryText}" TextTrimming="CharacterEllipsis"/>
                     </StackPanel>
                 </Grid>
             </Grid>
@@ -418,7 +420,7 @@
                                                 <Button x:Name="SaveFeature" Style="{StaticResource SplitIconButton}" Click="SaveFeatured"
                                                         AutomationProperties.AutomationId="SaveFeatured" AutomationProperties.Name="{Binding Featured.SaveAction}"
                                                         ToolTipService.ToolTip="{Binding Featured.SaveAction}">
-                                                    <FontIcon x:Name="FeaturedLibraryIcon" FontSize="20" AutomationProperties.AccessibilityView="Raw"/>
+                                                    <ContentControl x:Name="FeaturedLibraryIcon" Width="24" Height="24" AutomationProperties.AccessibilityView="Raw"/>
                                                 </Button>
                                                 <Button x:Name="ViewDetails" Style="{StaticResource SplitIconButton}" Click="InspectFeatured"
                                                         AutomationProperties.AutomationId="ViewDetails" AutomationProperties.Name="{loc:Label Key=HomeViewDetails}"

@@ -43,8 +43,6 @@
     <SolidColorBrush x:Key="FineBorder" Color="#25FFFFFF"/>
     <SolidColorBrush x:Key="DividerBrush" Color="#18FFFFFF"/>
     <x:String x:Key="DetailsGlyph">&#xE946;</x:String>
-    <x:String x:Key="LibraryAddGlyph">&#xE710;</x:String>
-    <x:String x:Key="LibrarySavedGlyph">&#xE73E;</x:String>
 
     <!-- Effective pixels. Windows handles DPI and text scaling. -->
     <x:Double x:Key="SpaceXS">4</x:Double>

@@ -48,11 +48,10 @@ internal sealed class ContinuationCard(LibraryEntry entry, ContinuationLayout la
     }
 
     public ContinuationLayout Layout => layout;
-    public string WatchedLabel => $"{Math.Clamp(Math.Round(Percent, MidpointRounding.AwayFromZero), 1, 99)}% watched";
     private Episode? DisplayedEpisode => Entry.NextEpisode ?? metadata;
     public string EpisodeTitle => DisplayedEpisode?.Title ?? "";
     public Visibility HasEpisodeTitle => EpisodeTitle.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
-    private string? Thumbnail => preferences.UseEpisodeThumbnails ? DisplayedEpisode?.Thumbnail : null;
+    private string? Thumbnail => LibraryQuery.ContinuationThumbnail(Entry, DisplayedEpisode, preferences);
     public bool Obscure => LibraryQuery.ShouldBlurThumbnail(Entry, DisplayedEpisode, preferences);
     public LandscapeArtwork ContinuationImage => Thumbnail is { } still ? Backdrop with { Thumbnail = still } : Backdrop;
     public string? WideImage => Thumbnail ?? Cover;

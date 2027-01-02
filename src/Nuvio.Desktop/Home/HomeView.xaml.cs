@@ -470,8 +470,8 @@ public sealed partial class HomeView : UserControl, IBackTarget, ITitleBarSearch
         SaveFeature.Visibility = entry is { File: null } ? Visibility.Visible : Visibility.Collapsed;
         SaveFeature.IsEnabled = entry != null && model.CanEdit(entry);
         var saved = entry?.InLibrary == true;
-        FeaturedLibraryIcon.Glyph = (string)App.Current.Resources[saved ? "LibrarySavedGlyph" : "LibraryAddGlyph"];
-        SaveFeature.Foreground = Brush(saved ? "CinematicInk" : "PrimaryText");
+        FeaturedLibraryIcon.Template = MediaSymbols.Library(saved);
+        SaveFeature.Foreground = Brush(!SaveFeature.IsEnabled ? "MutedText" : saved ? "CinematicInk" : "PrimaryText");
         if (saved) SaveFeature.Background = Brush("CinematicAccent");
         else SaveFeature.ClearValue(BackgroundProperty);
         AutomationProperties.SetItemStatus(SaveFeature, saved ? UiStrings.Current[LabelKey.ActionSaved] : "");

@@ -115,6 +115,9 @@ public sealed class CatalogIdentityTests : IDisposable
         Assert.Same(first, entry.Title);
         Assert.Equal(other.Background, entry.CatalogBackdrop);
         Assert.Equal(last.Poster, entry.CatalogPoster);
+        Assert.Equal(last.Poster, entry.Poster);
+        Assert.Null(LibraryQuery.ContinuationThumbnail(entry, episode with { Thumbnail = "still" },
+            new(WatchStyle: Domain.Settings.ContinueWatchingStyle.Wide)));
     }
 
     [Fact]

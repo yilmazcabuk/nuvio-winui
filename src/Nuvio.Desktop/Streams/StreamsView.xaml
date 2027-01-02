@@ -145,7 +145,7 @@
                         </Button>
                         <Button x:Name="Mark" Grid.Column="1" Style="{StaticResource RoundIconButton}" Click="ToggleWatched"
                                 Visibility="Collapsed" AutomationProperties.AutomationId="EpisodeWatched">
-                            <FontIcon x:Name="WatchIcon" FontSize="18"/>
+                            <ContentControl x:Name="WatchIcon" Width="22" Height="22" AutomationProperties.AccessibilityView="Raw"/>
                         </Button>
                         <Button x:Name="AutoPlay" Grid.Column="2" Visibility="Collapsed" Style="{StaticResource HeroButton}"
                                 Height="42" CornerRadius="21" Click="StartAutomatic" AutomationProperties.AutomationId="Autoplay"

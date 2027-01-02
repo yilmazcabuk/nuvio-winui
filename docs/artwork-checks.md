@@ -15,7 +15,7 @@ In **Settings → Home → Continue Watching**, select **Card**. Choose **Save**
 | Prefer episode thumbnails off | Neither card shows episode artwork. |
 | Thumbnails on, blur off again | The original image returns on both cards. |
 
-Repeat with **Wide**. Check that **Poster** and series artwork stay clear. Verify the saved choices after restarting.
+Repeat with **Wide**. Then supply portrait series posters for both titles and turn on thumbnails and blur. Check that the **Wide** row keeps both posters clear when episode titles arrive. **Card** should still show blurred episode thumbnails and **Poster** should show clear posters. Verify the saved choices after restarting.
 
 ## Resume prompt
 

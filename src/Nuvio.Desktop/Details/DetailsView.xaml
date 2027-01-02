@@ -160,7 +160,8 @@
                                             <Button x:Name="Save" Style="{StaticResource HeroAction}" Click="ToggleSaved"
                                                     AutomationProperties.AutomationId="DetailsSave">
                                                 <Grid ColumnDefinitions="Auto,*">
-                                                    <FontIcon x:Name="SaveIcon" FontSize="20" AutomationProperties.AccessibilityView="Raw"/>
+                                                    <ContentControl x:Name="SaveIcon" Width="24" Height="24" VerticalAlignment="Center"
+                                                                    AutomationProperties.AccessibilityView="Raw"/>
                                                     <TextBlock x:Name="SaveText" Grid.Column="1" Visibility="Collapsed"
                                                                Margin="8,0,0,0" VerticalAlignment="Center"
                                                                TextWrapping="Wrap" AutomationProperties.AccessibilityView="Raw"/>
@@ -168,7 +169,7 @@
                                             </Button>
                                             <Button x:Name="Watched" Style="{StaticResource HeroAction}" Click="ToggleWatched"
                                                     AutomationProperties.AutomationId="DetailsWatched">
-                                                <FontIcon x:Name="WatchIcon" FontSize="20"/>
+                                                <ContentControl x:Name="WatchIcon" Width="24" Height="24" AutomationProperties.AccessibilityView="Raw"/>
                                             </Button>
                                             <Button x:Name="History" Style="{StaticResource HeroAction}" Click="ToggleHistory"
                                                     AutomationProperties.AutomationId="DetailsHistory">
@@ -285,7 +286,7 @@
                                                 HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8" Background="{StaticResource ArtworkCaption}"
                                                 AutomationProperties.AutomationId="{Binding MarkId}" Visibility="{Binding MarkVisible}"
                                                 AutomationProperties.Name="{Binding MarkLabel}" ToolTipService.ToolTip="{Binding MarkLabel}">
-                                            <FontIcon Glyph="{Binding MarkGlyph}" FontSize="18"/>
+                                            <ContentControl Template="{Binding MarkSymbol}" Width="22" Height="22" AutomationProperties.AccessibilityView="Raw"/>
                                         </Button>
                                         <TextBlock Text="{Binding Summary}" Grid.Row="1" Style="{StaticResource CaptionText}"
                                                    ToolTipService.ToolTip="{Binding Summary}"

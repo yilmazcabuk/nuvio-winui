@@ -151,10 +151,10 @@ public sealed partial class StreamsView : UserControl, IBackTarget, ITitleBarSea
 
     internal void UpdateEntry(LibraryEntry entry)
     {
-        var previous = WatchIcon.Glyph;
+        var previous = WatchIcon.Template;
         _labels = new PlaybackLabels(entry);
         UpdateHeading();
-        if (IsLoaded && previous != WatchIcon.Glyph) DesktopMotion.Reveal(WatchIcon);
+        if (IsLoaded && previous != WatchIcon.Template) DesktopMotion.Reveal(WatchIcon);
     }
 
     private void ToggleWatched(object sender, RoutedEventArgs args)
@@ -273,7 +273,7 @@ public sealed partial class StreamsView : UserControl, IBackTarget, ITitleBarSea
             var action = UiStrings.Current[watched ? LabelKey.EpisodeMarkUnwatched : LabelKey.EpisodeMarkWatched];
             AutomationProperties.SetName(Mark, action);
             ToolTipService.SetToolTip(Mark, action);
-            WatchIcon.Glyph = watched ? "\uE930" : "\uECCA";
+            WatchIcon.Template = MediaSymbols.Watch(watched);
             Subtitle.Text = UiStrings.Current.Format(LabelKey.ComposePlayerEpisodeCodeFull, episode.Season, episode.Number);
             if (!string.IsNullOrEmpty(episode.Title)) Subtitle.Text += $"  •  {episode.Title}";
         }

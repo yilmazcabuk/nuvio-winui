@@ -83,11 +83,17 @@ public static class LibraryQuery
         url != entry.Title.Poster?.Trim() && url != entry.Title.Background?.Trim() &&
         url != entry.CatalogPoster?.Trim() && url != entry.CatalogBackdrop?.Trim();
 
+    public static string? ContinuationThumbnail(LibraryEntry entry, Episode? episode, ProfileSettings settings)
+    {
+        // Wide has a portrait strip beside the episode text. Keep the poster when metadata arrives.
+        if (!settings.UseEpisodeThumbnails || settings.WatchStyle == ContinueWatchingStyle.Poster ||
+            settings.WatchStyle == ContinueWatchingStyle.Wide && entry.Poster != null) return null;
+        return episode != null && HasEpisodeThumbnail(entry, episode) ? episode.Thumbnail : null;
+    }
+
     public static bool ShouldBlurThumbnail(LibraryEntry entry, Episode? episode, ProfileSettings settings)
     {
-        if (!settings.BlurNextUp || !settings.UseEpisodeThumbnails ||
-            settings.WatchStyle == ContinueWatchingStyle.Poster || episode == null || !HasEpisodeThumbnail(entry, episode))
-            return false;
+        if (!settings.BlurNextUp || episode == null || ContinuationThumbnail(entry, episode, settings) == null) return false;
         return entry.ProgressFor(episode) is not ({ IsCompleted: true } or { Watched: not null });
     }
 

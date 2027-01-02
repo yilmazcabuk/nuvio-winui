@@ -87,7 +87,7 @@ internal class TitleCard(LibraryEntry entry)
         }
     }
     public string? VideoPath => entry.File?.Path;
-    public string? Cover => entry.Title.Poster ?? entry.CatalogPoster ?? entry.Title.Background ?? entry.CatalogBackdrop;
+    public string? Cover => entry.Poster ?? entry.Title.Background ?? entry.CatalogBackdrop;
     public LandscapeArtwork Backdrop
     {
         get => field ??= new(entry.Title.Background, entry.Title.Poster, entry.CatalogBackdrop, entry.CatalogPoster);

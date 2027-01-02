@@ -12,6 +12,7 @@ public sealed record LibraryEntry(LibraryTitle Title, LocalVideo? File, Playback
     // Display-only alternatives. The original title remains authoritative for sync and playback.
     public string? CatalogBackdrop { get; internal init; }
     public string? CatalogPoster { get; internal init; }
+    public string? Poster => Title.Poster?.Trim() is { Length: > 0 } poster ? poster : CatalogPoster;
     internal LibraryTitle? CatalogSupplement { get; init; }
     public LibraryTitle Preview() => Title.FillPreview(CatalogSupplement);
     public bool WasWatched => Progress is { IsCompleted: true } or { Watched: not null };
