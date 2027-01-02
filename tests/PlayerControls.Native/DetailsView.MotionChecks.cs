@@ -119,7 +119,16 @@ public sealed partial class DetailsView
         finally
         {
             DesktopMotion.Reduced = reduced;
-            window.Content = null;
+            // Let the last view release its animation callbacks before the host
+            // closes the window and shuts down the XAML dispatcher.
+            if (window.Content is FrameworkElement { IsLoaded: true } last)
+            {
+                var unloaded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                last.Unloaded += (_, _) => unloaded.TrySetResult();
+                window.Content = null;
+                await unloaded.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            }
+            else window.Content = null;
         }
 
         void CheckGradient()
