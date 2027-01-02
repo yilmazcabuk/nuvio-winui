@@ -24,6 +24,9 @@ namespace Nuvio.Desktop.Streams
             view.ShowStatus("Loading", loading: true);
             view.UpdateLayout();
             var loadingTop = view.Status.TransformToVisual(view.Panel).TransformPoint(default).Y;
+            if (!ReferenceEquals(view.Panel.Background, App.Current.Resources["ElevatedSurface"]) ||
+                !ReferenceEquals(((Border)view.Toolbar.Children[1]).Background, App.Current.Resources["SplitGlass"]))
+                throw new InvalidOperationException("Only the floating provider commands should use acrylic in Streams.");
             view._episodes = new Episode[] { new("one", 1, 1, "First"), new("two", 2, 1, "Second") };
             view.ShowSeasons(view._episodes);
             view.Seasons.SelectedIndex = 1;
